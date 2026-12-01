@@ -23,8 +23,8 @@ const NAV = [
 ] as const;
 
 export function App() {
-  const { t, pref, lang, cycle: langCycle } = useT();
-  const { style, cycle } = useTheme();
+  const { t, pref, cycle: langCycle } = useT();
+  const { style } = useTheme();
 
   // the tab title follows the UI language
   useEffect(() => {

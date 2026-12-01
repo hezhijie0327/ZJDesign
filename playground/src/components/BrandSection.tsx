@@ -42,7 +42,13 @@ export function BrandSection() {
             ["design", "ZJDesign"],
           ].map(([product, name]) => (
             <figure className="text-center" key={product}>
-              <img alt={name + " favicon"} className="mx-auto" height={64} src={"/favicons/" + product + ".svg"} width={64} />
+              <img
+                alt={`${name} favicon`}
+                className="mx-auto"
+                height={64}
+                src={`/favicons/${product}.svg`}
+                width={64}
+              />
               <figcaption className="mt-2 font-serif text-xs text-ink-2">{name}</figcaption>
             </figure>
           ))}

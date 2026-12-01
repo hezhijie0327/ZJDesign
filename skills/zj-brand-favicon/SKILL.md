@@ -1,4 +1,5 @@
 ---
+
 name: zj-brand-favicon
 description: Generate consistent SVG favicons and brand icons following the ZJ product matrix design system (warm amber gradient, rounded thick strokes, golden-ratio layout, and signature bottom-right anchor dot). Use whenever the user asks to create, design, or update an SVG favicon, app icon, or project logo for a new service or sub-project in their ecosystem.
 ---

@@ -74,7 +74,7 @@
 <script>
   const GOLD_START = "#f5c84c", GOLD_END = "#e09f0a";
   function mark(glyph, size = 88) {
-    const id = "g" + Math.abs(hash(glyph));
+    const id = `g${Math.abs(hash(glyph))}`;
     return `<svg width="${size}" height="${size}" viewBox="-8 -8 116 116" fill="none">
       <defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="92" y2="92">
         <stop offset="0" stop-color="${GOLD_START}"/><stop offset="1" stop-color="${GOLD_END}"/>
@@ -121,14 +121,14 @@
     );
   }
   function markFill(glyph, fill) {
-    const id = "gf" + Math.abs(hash(glyph));
-    const paint = fill ? `url(#${id})` : `url(#${id})`;
+    const id = `gf${Math.abs(hash(glyph))}`;
+    const fillAttr = fill ? `url(#${id})` : "none";
     const strokeAttr = fill ? "" : ` stroke="url(#${id})" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"`;
     return `<svg width="88" height="88" viewBox="-8 -8 116 116" fill="none">
       <defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="92" y2="92">
         <stop offset="0" stop-color="${GOLD_START}"/><stop offset="1" stop-color="${GOLD_END}"/>
       </linearGradient></defs>
-      <path d="${glyph}" fill="${fill ? paint : \"none\"}"${strokeAttr}/>
+      <path d="${glyph}" fill="${fillAttr}"${strokeAttr}/>
       <circle cx="85" cy="85" r="7" fill="url(#${id})"/>
     </svg>`;
   }
