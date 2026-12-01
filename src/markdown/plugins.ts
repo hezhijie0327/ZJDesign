@@ -190,6 +190,11 @@ const SHARED_TAIL: PluggableList = [
 
 export const SHARED_REMARK: PluggableList = [remarkGfm, ...SHARED_TAIL];
 
+/** Slot the lazy math plugins right after remark-gfm (the blog's own
+ *  position). `math` must be a LIST of plugins — pass [[remarkMath, options]]
+ *  (wrapping the tuple) or [remarkMath]; a bare tuple would spread its
+ *  options OBJECT into the chain, which unified reads as an (empty) preset
+ *  and crashes. */
 export const sharedRemarkWithMath = (math: PluggableList): PluggableList => [remarkGfm, ...math, ...SHARED_TAIL];
 
 /** Model artifacts: a closing `**` preceded by whitespace is NOT

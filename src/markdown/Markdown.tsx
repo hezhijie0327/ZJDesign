@@ -56,7 +56,11 @@ export function Markdown({ children, normalize = false, className, components }:
   );
 }
 
-/** Lazy math pipeline ([remarkPlugins, rehypePlugins]); null until loaded. */
+/** Lazy math pipeline ([remarkPlugins, rehypePlugins]); null until loaded.
+ *  The remark slot is a LIST wrapping the tuple ([[math, options]]) —
+ *  spreading a bare tuple into the chain would land the options OBJECT in
+ *  the top-level list, which unified reads as an (empty) preset and
+ *  crashes ("Expected usable value but received an empty preset"). */
 export function useMathPlugins(enabled: boolean): [PluggableList, PluggableList] | null {
   const [plugins, setPlugins] = useState<[PluggableList, PluggableList] | null>(null);
   useEffect(() => {
@@ -67,7 +71,10 @@ export function useMathPlugins(enabled: boolean): [PluggableList, PluggableList]
     void Promise.all([import("remark-math"), import("rehype-katex"), import("katex/dist/katex.min.css")]).then(
       ([rm, rh]) => {
         if (!cancelled) {
-          setPlugins([[rm.default, { singleDollarTextMath: false }] as PluggableList, [rh.default] as PluggableList]);
+          setPlugins([
+            [[rm.default, { singleDollarTextMath: false }]] as unknown as PluggableList,
+            [rh.default] as PluggableList,
+          ]);
         }
       },
     );

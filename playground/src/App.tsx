@@ -11,6 +11,7 @@ import { MarkdownSection } from "./components/MarkdownSection.tsx";
 import { OverlaySection } from "./components/OverlaySection.tsx";
 import { PaperSection } from "./components/PaperSection.tsx";
 import { SectionHeading } from "./components/SectionHeading.tsx";
+import { TokensSection } from "./components/TokensSection.tsx";
 import { useT } from "./lib/i18n.tsx";
 
 const NAV = [
@@ -95,7 +96,7 @@ export function App() {
               {item.id === "charts" && <ChartsSection />}
               {item.id === "paper" && <PaperSection />}
               {item.id === "markdown" && <MarkdownSection />}
-              {item.id === "tokens" && <MarkdownSection />}
+              {item.id === "tokens" && <TokensSection />}
               {item.id === "overlay" && <OverlaySection />}
               {item.id === "brand" && <BrandSection />}
             </section>
