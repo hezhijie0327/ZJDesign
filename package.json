@@ -66,7 +66,8 @@
     "test": "vitest run",
     "dev": "vite serve playground",
     "playground:build": "vite build playground",
-    "deploy:playground": "vite build playground --config playground/vite.config.ts && wrangler deploy -c playground/wrangler.jsonc"
+    "deploy:playground": "vite build playground --config playground/vite.config.ts && wrangler deploy -c playground/wrangler.jsonc",
+    "bump-compat": "node scripts/bump-compat-date.cjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
