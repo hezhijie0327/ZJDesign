@@ -30,6 +30,24 @@ export function BrandSection() {
       <section className="flex items-center justify-center rounded-2xl border border-line bg-surface p-6">
         <ScrollTo direction="bottom" label="Jump to bottom" />
       </section>
+
+      <section className="xl:col-span-2">
+        <h3 className="mb-4 text-sm font-semibold text-ink">Family favicons</h3>
+        <div className="flex flex-wrap items-center justify-center gap-8 rounded-2xl border border-line bg-surface p-6">
+          {[
+            ["blog", "ZJBlog"],
+            ["search", "ZJSearch"],
+            ["kvm", "ZJKVM"],
+            ["studio", "ZJStudio"],
+            ["design", "ZJDesign"],
+          ].map(([product, name]) => (
+            <figure className="text-center" key={product}>
+              <img alt={name + " favicon"} className="mx-auto" height={64} src={"/favicons/" + product + ".svg"} width={64} />
+              <figcaption className="mt-2 font-serif text-xs text-ink-2">{name}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

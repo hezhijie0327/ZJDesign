@@ -14,7 +14,7 @@ export const GLYPHS = {
   /** ZJStudio — the canvas: picture frame with a mountain cut (content inside) */
   studio: "M16 20 H76 V72 H16 Z M30 56 L44 42 L54 52 L64 40",
   /** ZJDesign — the D: spine + round bowl (candidate A) */
-  design: 'M22 14 V78 M22 14 H50 A32 32 0 0 1 50 78 H22',
+  design: "M22 14 V78 M22 14 H50 A32 32 0 0 1 50 78 H22",
 } as const;
 
 /** Design candidates for the pending glyph decisions (rendered side by
@@ -22,16 +22,16 @@ export const GLYPHS = {
  *  GLYPHS, delete the rest). */
 export const GLYPH_CANDIDATES = {
   kvm: {
-    a: 'M20 16 V76 M20 50 L64 16 M20 50 L64 76',
-    b: 'M22 16 V76 M64 16 L34 48 L64 78',
+    a: "M20 16 V76 M20 50 L64 16 M20 50 L64 76",
+    b: "M22 16 V76 M64 16 L34 48 L64 78",
   },
   studio: {
-    a: 'M16 20 H76 V72 H16 Z M30 56 L44 42 L54 52 L64 40',
-    b: 'M16 16 H76 V76 H16 Z M26 60 L42 44 L52 54 L62 42 L62 60',
+    a: "M16 20 H76 V72 H16 Z M30 56 L44 42 L54 52 L64 40",
+    b: "M16 16 H76 V76 H16 Z M26 60 L42 44 L52 54 L62 42 L62 60",
   },
   design: {
-    a: 'M22 14 V78 M22 14 H50 A32 32 0 0 1 50 78 H22',
-    b: 'M22 78 V14 C66 14 66 78 22 78',
+    a: "M22 14 V78 M22 14 H50 A32 32 0 0 1 50 78 H22",
+    b: "M22 78 V14 C66 14 66 78 22 78",
   },
 } as const;
 
