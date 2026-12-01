@@ -56,6 +56,7 @@ export {
 export { Meter, type MeterProps } from "./Meter/index.ts";
 export { Modal, type ModalProps } from "./Modal/index.ts";
 export { Popover, type PopoverProps } from "./Popover/index.ts";
+export { PostNav, type PostNavLinkItem, type PostNavProps } from "./PostNav/index.ts";
 export { ProgressBar } from "./ProgressBar/index.ts";
 export { ProjectCard, type ProjectCardProps, projectDomain } from "./ProjectCard/index.ts";
 export { SearchBox, type SearchBoxProps, type SearchSuggestion } from "./SearchBox/index.ts";

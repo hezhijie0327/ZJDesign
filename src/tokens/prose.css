@@ -258,28 +258,24 @@ details summary {
 /* ── GeoJSON projected svg (GeoBlock, the ZJBlog build recipe at runtime):
    canvas steps down to surface-2 so the world-atlas land reads against it;
    both cross-fade with the page light/dark ── */
-.zjs-prose .geo-map-bg,
-.markdown-body .geo-map-bg {
+.geo-map-bg {
   fill: var(--surface-2);
 }
 
-.zjs-prose .geo-land,
-.markdown-body .geo-land {
+.geo-land {
   fill: color-mix(in oklab, var(--accent) 10%, var(--surface-2));
   stroke: var(--line);
   stroke-width: 0.6;
 }
 
-.zjs-prose .geo-polygon,
-.markdown-body .geo-polygon {
+.geo-polygon {
   fill: color-mix(in oklab, var(--accent) 20%, transparent);
   stroke: var(--accent-strong);
   stroke-width: 1.5;
   stroke-linejoin: round;
 }
 
-.zjs-prose .geo-line,
-.markdown-body .geo-line {
+.geo-line {
   fill: none;
   stroke: var(--accent-strong);
   stroke-width: 2;
@@ -287,16 +283,14 @@ details summary {
   stroke-linejoin: round;
 }
 
-.zjs-prose .geo-point,
-.markdown-body .geo-point {
+.geo-point {
   fill: var(--accent-strong);
   stroke: var(--surface);
   stroke-width: 1.5;
 }
 
 /* map point labels: a stroke halo keeps them readable over the map fill */
-.zjs-prose .geo-label,
-.markdown-body .geo-label {
+.geo-label {
   fill: var(--ink);
   font-size: 13px;
   font-weight: 600;

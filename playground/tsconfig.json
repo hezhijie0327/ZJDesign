@@ -13,7 +13,8 @@
     "paths": {
       "@hezhijie0327/zjdesign": ["../src/index.ts"],
       "@hezhijie0327/zjdesign/*": ["../src/*"],
-      "mdast-util-mark": ["../src/types/mdast-util-mark.d.ts"]
+      "mdast-util-mark": ["../src/types/mdast-util-mark.d.ts"],
+      "markdown-it-deflist": ["../src/types/markdown-it-deflist.d.ts"]
     }
   },
   "include": ["src", "vite.config.ts"]

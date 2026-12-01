@@ -381,8 +381,9 @@ export function AppFencesDemo() {
   return (
     <DemoCard>
       <p className="mb-4 text-xs text-ink-3">
-        geojson / topojson / stl / plantuml fences render as code blocks in the package — the projection and 3D runners
-        are app-side plugins (ZJBlog build). The contract document carries them; the package stays dependency-free.
+        geojson / topojson project to inline SVG (the world-atlas 110m basemap ships with the package), stl renders
+        through the optional three.js peer, plantuml rides the public rendering service — the same maps the ZJBlog build
+        pipeline serves, now at runtime.
       </p>
       <Markdown htmlMode="allow" normalize>
         {APP_FENCES_SECTION}

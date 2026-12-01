@@ -54,6 +54,12 @@ export const GROUPS: DemoGroup[] = [
       { id: "chips", title: "Chips & meta", descKey: "demo.display.chips", component: display.ChipsDemo },
       { id: "card-list", title: "Card & list", descKey: "demo.display.cardList", component: display.CardListDemo },
       {
+        id: "post-nav",
+        title: "PostNav",
+        descKey: "demo.display.postNav",
+        component: display.PostNavDemo,
+      },
+      {
         id: "progress-bar",
         title: "ProgressBar",
         descKey: "demo.display.progressBar",

@@ -20,6 +20,7 @@ import type { PluggableList } from "unified";
 import { LightboxRoot } from "../media/index.ts";
 import { CodeCard } from "./CodeCard.tsx";
 import { GeoBlock } from "./GeoBlock.tsx";
+import { MarpBlock } from "./MarpBlock.tsx";
 import { codeTextOf, MermaidBlock } from "./MermaidBlock.tsx";
 import { MD } from "./md.ts";
 import { PlantUmlBlock } from "./PlantUmlBlock.tsx";
@@ -34,7 +35,7 @@ import { slugifyHeading } from "./slug.ts";
 const FAMILY_MAP: Record<string, (props: Record<string, unknown>) => ReactNode> = buildFamilyMap();
 
 const MATH_FENCE = /\$\$[\s\S]+?\$\$|^```math/m;
-const DIAGRAM_LANGS = /^(language-)?(mermaid|sequence|flow|geojson|topojson|stl|plantuml)(-nobasemap)?$/;
+const DIAGRAM_LANGS = /^(language-)?(mermaid|sequence|flow|geojson|topojson|stl|plantuml|marp|deck)(-nobasemap)?$/;
 
 /** A heading with its anchor id stamped (the slugifyHeading rule — the
  *  same ids extractToc derives, so the reading pane's TOC links land). */
@@ -176,6 +177,9 @@ function diagramBlock(lang: string, code: string): ReactNode | null {
       return <StlBlock code={code} />;
     case "plantuml":
       return <PlantUmlBlock code={code} />;
+    case "marp":
+    case "deck":
+      return <MarpBlock code={code} />;
     default:
       return null;
   }
@@ -224,8 +228,27 @@ export function buildFamilyMap(): Record<string, (props: Record<string, unknown>
       return <Tag className={MD.code}>{props.children as ReactNode}</Tag>;
     }) as (props: Record<string, unknown>) => ReactNode,
     pre: styled("pre", MD.pre),
-    th: styled("th", MD.th),
-    td: styled("td", MD.td),
+    // GFM alignment rides the cell's style="text-align:*" (the `:---:` colons
+    // compile to it) and colspan/rowspan ride the raw-HTML subset — the cell
+    // mapping keeps every attribute, the class stays the family recipe
+    th: ((props: Record<string, unknown>) => {
+      const Tag = "th" as "th";
+      const { children, className: _drop, ...rest } = props;
+      return (
+        <Tag className={MD.th} {...(rest as object)}>
+          {children as ReactNode}
+        </Tag>
+      );
+    }) as (props: Record<string, unknown>) => ReactNode,
+    td: ((props: Record<string, unknown>) => {
+      const Tag = "td" as "td";
+      const { children, className: _drop, ...rest } = props;
+      return (
+        <Tag className={MD.td} {...(rest as object)}>
+          {children as ReactNode}
+        </Tag>
+      );
+    }) as (props: Record<string, unknown>) => ReactNode,
     dt: styled("dt", MD.dt),
     dd: styled("dd", MD.dd),
     mark: styled("mark", MD.mark),
@@ -238,10 +261,13 @@ export function buildFamilyMap(): Record<string, (props: Record<string, unknown>
         </div>
       );
     },
-    img: (props) => {
+    img: ((props: Record<string, unknown>) => {
       const Tag = "img" as "img";
-      return <Tag alt={String(props.alt ?? "")} className={MD.img} src={String(props.src ?? "")} />;
-    },
+      const { className: _drop, ...rest } = props;
+      return (
+        <Tag className={MD.img} {...(rest as object)} alt={String(props.alt ?? "")} src={String(props.src ?? "")} />
+      );
+    }) as (props: Record<string, unknown>) => ReactNode,
     video: (props) => {
       const Tag = "video" as "video";
       return (

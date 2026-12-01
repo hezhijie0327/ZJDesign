@@ -1,12 +1,5 @@
-import { feature as topoFeature } from "topojson-client";
-
-/** The runtime API accepts any Topology/GeometryObject pair; the shipped
- *  @types are stricter than the world-atlas JSON — one bridge keeps both
- *  honest. */
-const featureOf = (topo: unknown, obj: unknown): unknown => topoFeature(topo as never, obj as never);
-
 import { useMemo } from "react";
-import worldTopo from "world-atlas/countries-110m.json";
+import worldGeo from "./geo/world-110m.json";
 
 import { MD } from "./md.ts";
 
@@ -20,14 +13,7 @@ const GEO_PAD = 28;
 /** The world-atlas 110m countries (Natural Earth, public domain) decoded
  *  once — the build pipeline's basemap source, shipped with the package so
  *  a runtime renderer can draw the real earth without a build step. */
-const WORLD_FEATURES: Json[] = (() => {
-  try {
-    const geo = featureOf(worldTopo, worldTopo.objects.countries);
-    return ((geo as unknown as { features?: Json[] }).features ?? []) as Json[];
-  } catch {
-    return [];
-  }
-})();
+const WORLD_FEATURES: Json[] = ((worldGeo as unknown as { features?: Json[] }).features ?? []) as Json[];
 
 /** Nesting depth of the coordinate array per Geometry type (a coordinate =
  *  an array whose elements are numbers directly) */
@@ -173,13 +159,76 @@ export function GeoBlock({ code, lang }: GeoBlockProps) {
       const nobasemap = lang.includes("nobasemap");
       let geo: Json;
       if (lang.startsWith("topojson")) {
+        // topojson in user content: decode with the quantized transform
         const topo = JSON.parse(code) as Json;
-        const objects = topo.objects as Json | undefined;
+        const objects = topo.objects as Record<string, Json> | undefined;
+        const transform = topo.transform as { scale?: [number, number]; translate?: [number, number] } | undefined;
+        const scale = transform?.scale;
+        const translate = transform?.translate;
         const key = objects ? Object.keys(objects)[0] : undefined;
-        if (!objects || !key) {
+        if (!objects || !key || !scale || !translate) {
           return null;
         }
-        geo = featureOf(topo, objects[key]) as Json;
+        // a minimal arc decoder: delta-decode each arc, apply the quantized
+        // scale/translate, then stitch the geometry — the same math
+        // topojson-client runs, inlined to keep the runtime dependency-free
+        const arcs = (topo.arcs as number[][][]).map((arc) => {
+          let x = 0;
+          let y = 0;
+          return arc.map((pair) => {
+            x += pair[0] ?? 0;
+            y += pair[1] ?? 0;
+            return [x * scale[0] + translate[0], y * scale[1] + translate[1]] as Coord;
+          });
+        });
+        const deref = (indexList: number[]): Coord[] => {
+          const out: Coord[] = [];
+          for (const i of indexList) {
+            const ring = i >= 0 ? arcs[i] : arcs[~i]?.slice().reverse();
+            if (!ring) {
+              continue;
+            }
+            out.push(...(i === 0 || out.length === 0 ? ring : ring.slice(1)));
+          }
+          return out;
+        };
+        const obj = objects[key] as Json;
+        const geoms: Json[] = obj.type === "GeometryCollection" ? (obj.geometries as Json[]) : [obj];
+        geo = {
+          type: "FeatureCollection",
+          features: geoms.map((g) => {
+            const t = String(g.type);
+            if (t === "Point") return { type: "Feature", properties: g.properties ?? {}, geometry: g };
+            if (t === "LineString")
+              return {
+                type: "Feature",
+                properties: g.properties ?? {},
+                geometry: { type: "LineString", coordinates: deref(g.arcs as number[]) },
+              };
+            if (t === "MultiLineString")
+              return {
+                type: "Feature",
+                properties: g.properties ?? {},
+                geometry: { type: "MultiLineString", coordinates: (g.arcs as number[][]).map(deref) },
+              };
+            if (t === "Polygon")
+              return {
+                type: "Feature",
+                properties: g.properties ?? {},
+                geometry: { type: "Polygon", coordinates: (g.arcs as number[][]).map(deref) },
+              };
+            if (t === "MultiPolygon")
+              return {
+                type: "Feature",
+                properties: g.properties ?? {},
+                geometry: {
+                  type: "MultiPolygon",
+                  coordinates: (g.arcs as number[][][]).map((rings) => rings.map(deref)),
+                },
+              };
+            return { type: "Feature", properties: {}, geometry: null };
+          }),
+        } as Json;
       } else {
         geo = JSON.parse(code) as Json;
       }

@@ -55,7 +55,7 @@
       }
     },
     {
-      "includes": ["src/markdown/CodeCard.tsx", "src/markdown/GeoBlock.tsx"],
+      "includes": ["src/markdown/CodeCard.tsx", "src/markdown/GeoBlock.tsx", "src/markdown/MarpBlock.tsx"],
       "linter": {
         "rules": {
           "security": {

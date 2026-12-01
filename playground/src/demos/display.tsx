@@ -4,6 +4,7 @@ import {
   EmptyState,
   Icon,
   Meter,
+  PostNav,
   ProgressBar,
   ProjectCard,
   SectionHeading,
@@ -331,6 +332,24 @@ export function AutoGrowDemo() {
         }}
         placeholder="Write something…"
         value={text}
+      />
+    </DemoCard>
+  );
+}
+
+export function PostNavDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <PostNav
+        hrefBase="#/display/"
+        labels={{
+          nav: t("demo.display.postNav"),
+          prev: t("demo.display.postNavPrev"),
+          next: t("demo.display.postNavNext"),
+        }}
+        next={{ slug: "postnav-demo-next", title: t("demo.display.postNavNextTitle") }}
+        prev={{ slug: "postnav-demo-prev", title: t("demo.display.postNavPrevTitle") }}
       />
     </DemoCard>
   );
