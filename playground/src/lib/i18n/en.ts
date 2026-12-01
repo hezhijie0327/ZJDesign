@@ -13,6 +13,7 @@ export const EN = {
   "header.install": "Install the playground as an app",
 
   // site
+  "index.search": '"Search components…"',
   "site.title": "ZJDesign Playground",
 
   // hero

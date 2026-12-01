@@ -15,6 +15,7 @@ export const ZH: Record<StringKey, string> = {
   "header.install": "将组件演示安装为应用",
 
   // site
+  "index.search": '"搜索组件…"',
   "site.title": "ZJDesign 组件演示",
 
   // hero

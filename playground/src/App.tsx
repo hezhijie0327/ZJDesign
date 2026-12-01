@@ -1,7 +1,7 @@
-import { ThemeToggle, usePwaInstall, useTheme } from "@hezhijie0327/zjdesign";
+import { SearchBox, ThemeToggle, usePwaInstall, useTheme } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { ScrollTo } from "@hezhijie0327/zjdesign/layout";
-import { cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
+import { CARD, cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
 import { Languages, Menu, MonitorDown, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ActionsSection } from "./components/ActionsSection.tsx";
@@ -27,6 +27,54 @@ const NAV = [
 ] as const;
 
 type SectionId = (typeof NAV)[number]["id"];
+
+/** The component catalog: every family component with its section — the
+ *  searchable index page's rows. */
+const CATALOG: Array<{ section: SectionId; items: string[] }> = [
+  {
+    section: "actions",
+    items: [
+      "Button",
+      "IconButton",
+      "Segmented",
+      "Switch",
+      "Slider",
+      "Dropdown",
+      "SearchBox",
+      "MarkdownEditor",
+      "Kbd",
+      "CopyButton",
+    ],
+  },
+  {
+    section: "display",
+    items: ["Typography", "Icon", "Chips", "ProgressBar", "Table", "Card", "ListRow", "PhotoFrame"],
+  },
+  {
+    section: "charts",
+    items: ["StatCard", "Sparkline", "AreaChart", "BarList", "DonutChart", "PieChart", "SegmentLine", "RangeLine"],
+  },
+  {
+    section: "paper",
+    items: [
+      "Tape",
+      "paper-note",
+      "paper-strip",
+      "paper-chapter",
+      "hollow-text",
+      "film-number",
+      "marker-strip",
+      "paper-postmark",
+    ],
+  },
+  {
+    section: "overlay",
+    items: ["Modal", "Popover", "Collapse", "MobileMenu", "Alert", "Toaster", "Lightbox", "ClampReveal"],
+  },
+  { section: "markdown", items: ["Markdown", "Streamdown", "Mermaid", "KaTeX", "Reader", "TableOfContents"] },
+  { section: "tokens", items: ["Palette", "DesignTokens", "Spacing", "Motion"] },
+  { section: "brand", items: ["Wordmark", "FamilyMark", "Favicons", "ScrollTo"] },
+];
 
 /** The hash route: "#/charts" renders that section alone, "#" the whole
  *  showcase. Plain hash — the playground stays a static file bundle with
@@ -62,11 +110,6 @@ export function App() {
   const route = useHashRoute();
   const { installable, promptInstall } = usePwaInstall();
 
-  // the tab title follows the UI language
-  useEffect(() => {
-    document.title = t("site.title");
-  }, [t]); // t flips when the locale (or its resolved language) changes
-
   const themeLabel =
     style === "auto"
       ? t("header.themeAuto")
@@ -83,6 +126,8 @@ export function App() {
   // capped dropdown sheet listing every section (capped + scrollable — a
   // menu taller than the viewport would trap its own tail)
   const [menuOpen, setMenuOpen] = useState(false);
+  // the index page's component filter
+  const [filter, setFilter] = useState("");
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-ink">
@@ -180,13 +225,53 @@ export function App() {
                 {t("hero.title")}
                 <span style={{ color: "var(--accent-strong)" }}>.</span>
               </h1>
-              <p className="mb-10 text-sm text-ink-2">{t("hero.subtitle")}</p>
-              {NAV.map((item) => (
-                <section key={item.id} aria-labelledby={item.id}>
-                  <SectionHeading id={item.id} eyebrow={item.eyebrow} title={t(item.key)} />
-                  <SectionBody id={item.id} />
-                </section>
-              ))}
+              <p className="mb-6 text-sm text-ink-2">{t("hero.subtitle")}</p>
+              {/* the searchable component index: every family component,
+                  one card, jumping straight to its section page */}
+              <div className="mb-8 max-w-md">
+                <SearchBox
+                  label={t("nav.components")}
+                  onChange={setFilter}
+                  onSubmit={() => {}}
+                  placeholder={t("index.search")}
+                  suggestions={[]}
+                  value={filter}
+                />
+              </div>
+              <div className="grid gap-[var(--card-gap)] sm:grid-cols-2 xl:grid-cols-3">
+                {NAV.filter((item) => {
+                  const items = CATALOG.find((c) => c.section === item.id)?.items ?? [];
+                  const q = filter.trim().toLowerCase();
+                  return (
+                    q === "" ||
+                    t(item.key).toLowerCase().includes(q) ||
+                    items.some((name) => name.toLowerCase().includes(q))
+                  );
+                }).map((item) => {
+                  const items = CATALOG.find((c) => c.section === item.id)?.items ?? [];
+                  const q = filter.trim().toLowerCase();
+                  const shown = q ? items.filter((name) => name.toLowerCase().includes(q)) : items;
+                  return (
+                    <a
+                      className={cn(CARD, "flex flex-col gap-2 p-4 transition-shadow hover:shadow-pop")}
+                      href={`#/${item.id}`}
+                      key={item.id}
+                    >
+                      <div className="flex items-baseline gap-2">
+                        <span className={META}>{item.eyebrow}</span>
+                        <span className="font-serif text-lg font-bold text-ink">{t(item.key)}</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {(shown.length > 0 ? shown : items).map((name) => (
+                          <span className={cn(META, "rounded bg-surface-2 px-1.5 py-0.5")} key={name}>
+                            {name}
+                          </span>
+                        ))}
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
             </>
           ) : (
             <section aria-labelledby={current.id}>
