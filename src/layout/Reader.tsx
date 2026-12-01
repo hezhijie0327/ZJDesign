@@ -6,7 +6,7 @@ import { TableOfContents, type TocItem } from "./TableOfContents.tsx";
 export interface ReaderProps {
   /** The article body (a rendered markdown tree) */
   children: ReactNode;
-  /** The heading outline — renders the sticky right rail when present */
+  /** The heading outline — renders the sticky right rail on wide screens */
   toc?: TocItem[];
   /** The rail's accessible label / eyebrow */
   tocLabel?: string;
@@ -14,8 +14,9 @@ export interface ReaderProps {
 }
 
 /** The article reading pane (the ZJBlog post layout, family-wide): the
- *  body column at reading width with the TOC rail pinned beside it on
- *  wide screens; the rail drops away (single column) without an outline. */
+ *  body column at reading width, the TOC rail pinned beside it from `lg`
+ *  up (below that the page is single-column — the rail is a wide-screen
+ *  affordance); without an outline the body simply centers. */
 export function Reader({ children, toc, tocLabel, className }: ReaderProps) {
   const body = <div className={cn("min-w-0 max-w-[72ch] flex-1", className)}>{children}</div>;
   if (!toc || toc.length === 0) {
@@ -24,7 +25,9 @@ export function Reader({ children, toc, tocLabel, className }: ReaderProps) {
   return (
     <div className="mx-auto flex w-full items-start justify-center gap-10">
       {body}
-      <TableOfContents items={toc} label={tocLabel} />
+      <div className="hidden shrink-0 lg:block">
+        <TableOfContents items={toc} label={tocLabel} />
+      </div>
     </div>
   );
 }
