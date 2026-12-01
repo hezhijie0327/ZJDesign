@@ -22,6 +22,7 @@ export {
 } from "./Charts/index.ts";
 export { Collapse } from "./Collapse/index.ts";
 export { ClickToCopy, type ClickToCopyProps, CopyButton, type CopyButtonProps } from "./CopyButton/index.ts";
+export { Drawer, type DrawerProps } from "./Drawer/index.ts";
 export { Dropdown, type DropdownOption, type DropdownProps } from "./Dropdown/index.ts";
 export { IconButton, type IconButtonProps } from "./IconButton/index.ts";
 export { Kbd, ROW_LABEL } from "./Kbd/index.ts";
