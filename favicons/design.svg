@@ -6,6 +6,6 @@
     </linearGradient>
   </defs>
   <rect x="16" y="16" width="34" height="68" rx="9" fill="url(#zjDesignGrad)" />
-  <rect x="60" y="16" width="26" height="38" rx="9" fill="url(#zjDesignGrad)" />
-  <circle cx="75" cy="75" r="10.5" fill="#E2A318" />
+  <rect x="60" y="16" width="26" height="42" rx="9" fill="url(#zjDesignGrad)" />
+  <circle cx="80" cy="80" r="8" fill="#E2A318" />
 </svg>
