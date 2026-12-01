@@ -13,6 +13,10 @@ export interface SliderProps {
   display?: string;
   /** Non-interactive read-only state (the row stays at 50% ink) */
   disabled?: boolean;
+  /** Committed at the END of a drag (pointer up) / keyboard step — the
+   *  heavy-render contract (a 3D canvas or a filter chain re-runs once,
+   *  not per pixel). Absent = live changes only. */
+  onCommit?: () => void;
   className?: string;
 }
 
@@ -27,21 +31,24 @@ export function Slider({
   label,
   display,
   disabled = false,
+  onCommit,
   className,
 }: SliderProps) {
   const handle = (event: ChangeEvent<HTMLInputElement>) => onChange(Number(event.target.value));
   return (
     <div className={cn("flex items-center gap-3", disabled && "opacity-50", className)}>
       <input
-        type="range"
         className="zj-range min-w-0 flex-1"
         disabled={disabled}
-        value={value}
-        min={min}
         max={max}
+        min={min}
+        onKeyUp={onCommit}
+        onPointerUp={onCommit}
         step={step}
-        aria-label={label}
         title={label}
+        type="range"
+        value={value}
+        aria-label={label}
         onChange={handle}
       />
       {display !== undefined && <span className={cn(META, "w-10 text-right tabular-nums")}>{display}</span>}
