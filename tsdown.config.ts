@@ -23,8 +23,10 @@ export default defineConfig([
     // emit .js / .d.ts (matches the package.json exports map)
     fixedExtension: true,
     clean: true,
-    // peer deps stay external — the consumer provides react/lucide/tailwind
-    external: [/^react(?:-dom)?(?:\/|$)/, /^lucide-react(?:\/|$)/],
+    // peer deps stay external — the consumer provides react/lucide/tailwind;
+    // the OPTIONAL peers (mermaid / three) stay external too — an app that
+    // rides them installs them, the rest never pay the bytes
+    external: [/^react(?:-dom)?(?:\/|$)/, /^lucide-react(?:\/|$)/, /^mermaid$/, /^three(?:\/|$)/],
     copy: [
       { from: "src/tokens", to: "dist/tokens" },
       { from: "favicons", to: "dist/favicons" },
