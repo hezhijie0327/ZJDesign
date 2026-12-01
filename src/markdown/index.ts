@@ -1,4 +1,5 @@
 export { buildFamilyMap, Markdown, type MarkdownProps, useMathPlugins } from "./Markdown.tsx";
+export { codeTextOf, MermaidBlock, type MermaidBlockProps } from "./MermaidBlock.tsx";
 export { inlineMdHtml, MD } from "./md.ts";
 export {
   holdBackTail,

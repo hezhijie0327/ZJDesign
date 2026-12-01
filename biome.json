@@ -32,7 +32,7 @@
   },
   "overrides": [
     {
-      "includes": ["src/media/Lightbox.tsx"],
+      "includes": ["src/media/Lightbox.tsx", "src/markdown/MermaidBlock.tsx"],
       "linter": {
         "rules": {
           "security": {

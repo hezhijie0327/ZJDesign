@@ -12,6 +12,7 @@ import ReactMarkdown from "react-markdown";
 import type { PluggableList } from "unified";
 
 import { LightboxRoot } from "../media/index.ts";
+import { codeTextOf, MermaidBlock } from "./MermaidBlock.tsx";
 import { MD } from "./md.ts";
 import { slugifyHeading } from "./slug.ts";
 
@@ -151,7 +152,14 @@ export function buildFamilyMap(): Record<string, (props: Record<string, unknown>
     ol: styled("ol", MD.ol),
     li: styled("li", MD.li),
     hr: styled("hr", MD.hr),
-    code: styled("code", MD.code),
+    code: ((props: Record<string, unknown>) => {
+      const className = typeof props.className === "string" ? props.className : "";
+      if (/(^|\s)language-mermaid(?:\s|$)/.test(className)) {
+        return <MermaidBlock chart={codeTextOf(props.children as ReactNode)} />;
+      }
+      const Tag = "code";
+      return <Tag className={MD.code}>{props.children as ReactNode}</Tag>;
+    }) as (props: Record<string, unknown>) => ReactNode,
     pre: styled("pre", MD.pre),
     th: styled("th", MD.th),
     td: styled("td", MD.td),
