@@ -23,6 +23,8 @@ export const ZH: Record<StringKey, string> = {
   "section.display": "展示",
   "section.paper": "纸张语言",
   "section.overlay": "浮层与反馈",
+  "section.markdown": "Markdown",
+  "section.tokens": "设计令牌",
   "section.brand": "品牌",
   "nav.components": "组件",
 

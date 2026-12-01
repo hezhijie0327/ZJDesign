@@ -5,6 +5,7 @@ import { Languages } from "lucide-react";
 import { ActionsSection } from "./components/ActionsSection.tsx";
 import { BrandSection } from "./components/BrandSection.tsx";
 import { DisplaySection } from "./components/DisplaySection.tsx";
+import { MarkdownSection } from "./components/MarkdownSection.tsx";
 import { OverlaySection } from "./components/OverlaySection.tsx";
 import { PaperSection } from "./components/PaperSection.tsx";
 import { SectionHeading } from "./components/SectionHeading.tsx";
@@ -15,7 +16,9 @@ const NAV = [
   { id: "display", eyebrow: "02", key: "section.display" },
   { id: "paper", eyebrow: "03", key: "section.paper" },
   { id: "overlay", eyebrow: "04", key: "section.overlay" },
-  { id: "brand", eyebrow: "05", key: "section.brand" },
+  { id: "markdown", eyebrow: "05", key: "section.markdown" },
+  { id: "tokens", eyebrow: "06", key: "section.tokens" },
+  { id: "brand", eyebrow: "07", key: "section.brand" },
 ] as const;
 
 export function App() {
@@ -84,6 +87,8 @@ export function App() {
               {item.id === "actions" && <ActionsSection />}
               {item.id === "display" && <DisplaySection />}
               {item.id === "paper" && <PaperSection />}
+              {item.id === "markdown" && <MarkdownSection />}
+              {item.id === "tokens" && <MarkdownSection />}
               {item.id === "overlay" && <OverlaySection />}
               {item.id === "brand" && <BrandSection />}
             </section>

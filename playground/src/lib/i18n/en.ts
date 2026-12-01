@@ -21,6 +21,8 @@ export const EN = {
   "section.display": "Display",
   "section.paper": "Paper language",
   "section.overlay": "Overlay & feedback",
+  "section.markdown": "Markdown",
+  "section.tokens": "Design tokens",
   "section.brand": "Brand",
   "nav.components": "Components",
 
