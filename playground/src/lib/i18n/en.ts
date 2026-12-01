@@ -51,12 +51,15 @@ export const EN = {
   "brand.jumpTop": "Back to top",
   "brand.jumpBottom": "Jump to bottom",
   "brand.lightbox": "Open the photo in the lightbox",
+  "brand.jumpNote":
+    "Floating jump buttons appear at the viewport corners once the page scrolls (the live pair sits top-right now).",
 
   // actions
   "button.primary": "Primary",
   "button.outline": "Outline",
   "button.ghost": "Ghost",
   "button.danger": "Danger",
+  "button.disabled": "Disabled",
   "control.mode": "Mode",
   "control.quick": "Quick",
   "control.pro": "Pro",

@@ -53,12 +53,14 @@ export const ZH: Record<StringKey, string> = {
   "brand.jumpTop": "回到顶部",
   "brand.jumpBottom": "跳到底部",
   "brand.lightbox": "在灯箱中查看照片",
+  "brand.jumpNote": "页面滚动后，浮动跳转按钮出现在视口角落（活的按钮组已在右上角）。",
 
   // actions
   "button.primary": "主要",
   "button.outline": "描边",
   "button.ghost": "幽灵",
   "button.danger": "危险",
+  "button.disabled": "禁用",
   "control.mode": "模式",
   "control.quick": "快速",
   "control.pro": "专业",

@@ -1,7 +1,6 @@
 import { FAMILY_GLYPHS, FamilyMark, Wordmark } from "@hezhijie0327/zjdesign/brand";
-import { ScrollTo } from "@hezhijie0327/zjdesign/layout";
 import { LightboxRoot } from "@hezhijie0327/zjdesign/media";
-import { Moon, Sun, SunMoon } from "lucide-react";
+import { ChevronDown, Moon, Sun, SunMoon } from "lucide-react";
 
 import { useT } from "../lib/i18n.tsx";
 
@@ -30,9 +29,25 @@ export function BrandSection() {
         </div>
       </section>
 
-      <section className="flex flex-wrap items-center justify-center gap-6 rounded-2xl border border-line bg-surface p-6">
-        <ScrollTo direction="top" label={t("brand.jumpTop")} threshold={100} />
-        <ScrollTo direction="bottom" label={t("brand.jumpBottom")} threshold={100} />
+      <section className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-line bg-surface p-6">
+        {/* the scroll-jump pair, shown in place: the live buttons are fixed
+            overlays (viewport corners once you scroll) — a demo card would
+            sit empty until then */}
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="grid size-9 rotate-180 place-items-center rounded-full border border-line bg-surface shadow-pop"
+          >
+            <ChevronDown className="size-4" />
+          </span>
+          <span
+            aria-hidden="true"
+            className="grid size-9 place-items-center rounded-full border border-line bg-surface shadow-pop"
+          >
+            <ChevronDown className="size-4" />
+          </span>
+        </div>
+        <p className="text-xs text-ink-3">{t("brand.jumpNote")}</p>
       </section>
 
       <section className="flex items-center justify-center rounded-2xl border border-line bg-surface p-6">

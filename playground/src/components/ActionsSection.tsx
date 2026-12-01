@@ -43,6 +43,28 @@ export function ActionsSection() {
             {t("button.danger")}
           </Button>
         </div>
+        {/* the states every interactive element must answer for */}
+        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line/60 pt-4">
+          <Button disabled variant="primary">
+            {t("button.disabled")}
+          </Button>
+          <Button disabled variant="outline">
+            {t("button.disabled")}
+          </Button>
+          <Switch checked={false} label="Demo switch off" onChange={() => {}} />
+          <Switch checked label="Demo switch on" onChange={() => {}} />
+          <div className="w-full opacity-50">
+            <Slider
+              disabled
+              value={40}
+              min={0}
+              max={100}
+              onChange={() => {}}
+              label={t("control.volume")}
+              display="40%"
+            />
+          </div>
+        </div>
       </section>
 
       <section className={CARD} style={{ padding: "1.25rem" }}>

@@ -2,7 +2,7 @@ import { ThemeToggle, usePwaInstall, useTheme } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { ScrollTo } from "@hezhijie0327/zjdesign/layout";
 import { cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
-import { Languages, MonitorDown } from "lucide-react";
+import { Languages, Menu, MonitorDown, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ActionsSection } from "./components/ActionsSection.tsx";
 import { BrandSection } from "./components/BrandSection.tsx";
@@ -79,6 +79,10 @@ export function App() {
     pref === "system" ? t("header.langSystem") : pref === "en" ? t("header.langEn") : t("header.langZh");
   const current = NAV.find((item) => item.id === route);
   const overview = !current;
+  // the mobile hamburger: the sidebar is desktop-only, so the phone gets a
+  // capped dropdown sheet listing every section (capped + scrollable — a
+  // menu taller than the viewport would trap its own tail)
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-ink">
@@ -110,8 +114,43 @@ export function App() {
           <button aria-label={langLabel} className={cn(ICON_BTN)} onClick={langCycle} title={langLabel} type="button">
             <Languages aria-hidden="true" className="size-4" />
           </button>
+          <button
+            aria-expanded={menuOpen}
+            aria-label={t("nav.components")}
+            className={cn(ICON_BTN, "md:hidden")}
+            onClick={() => {
+              setMenuOpen((v) => !v);
+            }}
+            title={t("nav.components")}
+            type="button"
+          >
+            {menuOpen ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
+          </button>
         </div>
       </header>
+      {menuOpen ? (
+        <nav
+          aria-label={t("nav.components")}
+          className="absolute inset-x-0 top-14 z-40 border-b border-line bg-bg/95 shadow-pop backdrop-blur-md md:hidden"
+        >
+          <ul className="max-h-[60dvh] overflow-y-auto p-3">
+            {NAV.map((item) => (
+              <li key={item.id}>
+                <a
+                  className={cn(
+                    "flex items-baseline gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-surface-2 hover:text-ink",
+                    route === item.id ? "bg-surface-2 text-accent" : "text-ink-2",
+                  )}
+                  href={`#/${item.id}`}
+                >
+                  <span className={cn(META)}>{item.eyebrow}</span>
+                  {t(item.key)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
 
       <div className="container mx-auto flex min-w-0 flex-1 gap-8 px-4 pb-20 pt-10">
         <nav aria-label={t("nav.components")} className="sticky top-[4.5rem] hidden h-fit w-44 shrink-0 md:block">
@@ -159,7 +198,7 @@ export function App() {
       </div>
       {/* the global jump pair: back-to-top after the fold; the bottom twin
           demos inside the brand section */}
-      <ScrollTo direction="top" />
+      <ScrollTo direction="top" label={t("brand.jumpTop")} />
     </div>
   );
 }
