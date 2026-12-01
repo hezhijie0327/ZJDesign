@@ -2,6 +2,13 @@ packages:
   - "."
   - "playground"
 
+# Supply-chain overrides (family contract, sync with ZJBlog/ZJSearch):
+# katex ≥ 0.18.2 clears the prototype-pollution advisory; the direct
+# dependency is 0.19.1 so rehype-katex/remark-math ride the same tree
+# (the katex.min.css import stays version-aligned).
+overrides:
+  katex: ^0.19.1
+
 allowBuilds:
   esbuild: true
   workerd: true
