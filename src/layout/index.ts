@@ -3,3 +3,4 @@ export { BackToTop } from "./BackToTop.tsx";
 export { Footer } from "./Footer.tsx";
 export { NavBar, type NavBarProps } from "./NavBar.tsx";
 export { type ScrollDirection, ScrollTo } from "./ScrollTo.tsx";
+export { TableOfContents, type TableOfContentsProps, type TocItem } from "./TableOfContents.tsx";
