@@ -1,5 +1,13 @@
 export { AudioPlayer, type AudioPlayerProps } from "./AudioPlayer.tsx";
 export { CameraPreview, type CameraPreviewProps } from "./CameraPreview.tsx";
-export { Lightbox, type LightboxProps } from "./Lightbox.tsx";
+export {
+  Lightbox,
+  type LightboxItem,
+  type LightboxLabels,
+  type LightboxProps,
+  LightboxViewer,
+  type LightboxViewerProps,
+} from "./Lightbox.tsx";
+export { LightboxRoot, type LightboxRootProps } from "./LightboxRoot.tsx";
 export { MediaEmbed, type MediaEmbedProps } from "./MediaEmbed.tsx";
 export { VideoPlayer, type VideoPlayerProps } from "./VideoPlayer.tsx";

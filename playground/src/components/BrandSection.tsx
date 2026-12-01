@@ -1,17 +1,16 @@
 import { FAMILY_GLYPHS, FamilyMark, Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { ScrollTo } from "@hezhijie0327/zjdesign/layout";
-import { Lightbox } from "@hezhijie0327/zjdesign/media";
+import { LightboxRoot } from "@hezhijie0327/zjdesign/media";
 import { Moon, Sun, SunMoon } from "lucide-react";
-import { useState } from "react";
 
 import { useT } from "../lib/i18n.tsx";
 
 /** Brand tier: the FamilyMark golden frame, the serif wordmark, the
  *  tri-state theme glyphs, the scroll-jump pair, the family favicon suite
- *  (served from the package's favicons/) and the lightbox. */
+ *  (served from the package's favicons/) and the lightbox binding (the
+ *  photo opens the zoomable viewer straight from its frame). */
 export function BrandSection() {
   const { t } = useT();
-  const [lightbox, setLightbox] = useState(false);
   return (
     <div className="grid gap-6 xl:grid-cols-2">
       <section className="flex items-center justify-center rounded-2xl border border-line bg-surface p-6">
@@ -37,22 +36,14 @@ export function BrandSection() {
       </section>
 
       <section className="flex items-center justify-center rounded-2xl border border-line bg-surface p-6">
-        <figure className="photo-frame w-44">
-          <button
-            aria-label={t("brand.lightbox")}
-            className="block cursor-zoom-in"
-            onClick={() => {
-              setLightbox(true);
-            }}
-            type="button"
-          >
-            <img alt="Demo" height={220} src="/media/paper-photo.webp" width={320} />
-          </button>
-          <figcaption className="mt-2 text-center font-serif text-xs text-ink-2">moments · 01</figcaption>
-        </figure>
-        <Lightbox label={t("brand.lightbox")} onClose={() => setLightbox(false)} open={lightbox}>
-          <img alt="Demo" className="max-h-[85dvh] rounded-xl" src="/media/paper-photo.webp" />
-        </Lightbox>
+        {/* the lightbox binding: no per-image wiring — the root delegates
+            clicks on any img it contains to the zoomable viewer */}
+        <LightboxRoot labels={{ close: t("brand.lightbox") }}>
+          <figure className="photo-frame w-44">
+            <img alt="Demo" className="cursor-zoom-in" height={220} src="/media/paper-photo.webp" width={320} />
+            <figcaption className="mt-2 text-center font-serif text-xs text-ink-2">moments · 01</figcaption>
+          </figure>
+        </LightboxRoot>
       </section>
 
       <section className="xl:col-span-2">

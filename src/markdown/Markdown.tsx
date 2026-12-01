@@ -11,6 +11,7 @@ import { type JSX, type ReactNode, useEffect, useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import type { PluggableList } from "unified";
 
+import { LightboxRoot } from "../media/index.ts";
 import { MD } from "./md.ts";
 
 /** Module-level singleton: a stable identity for the mapping — a fresh
@@ -31,10 +32,22 @@ export interface MarkdownProps {
   className?: string;
   /** Extra/override component mapping (citations, galleries — app-side hooks) */
   components?: Record<string, (props: Record<string, unknown>) => ReactNode>;
+  /** Bind the figure lightbox: body images (and [data-zjs-figure] blocks)
+   *  open the family viewer as one document-order gallery */
+  lightbox?: boolean;
+  /** Accessible labels forwarded to the lightbox viewer */
+  lightboxLabels?: Parameters<typeof LightboxRoot>[0]["labels"];
 }
 
 /** The family static markdown renderer. */
-export function Markdown({ children, normalize = false, className, components }: MarkdownProps) {
+export function Markdown({
+  children,
+  normalize = false,
+  className,
+  components,
+  lightbox,
+  lightboxLabels,
+}: MarkdownProps) {
   const text = normalize ? normalizeEmphasis(children) : children;
   const needsMath = MATH_FENCE.test(text);
   const math = useMathPlugins(needsMath);
@@ -43,7 +56,7 @@ export function Markdown({ children, normalize = false, className, components }:
   const remarkPlugins = useMemo(() => (math ? [...math[0], ...SHARED_REMARK] : SHARED_REMARK), [math]);
   const rehypePlugins = useMemo(() => math?.[1] ?? [], [math]);
 
-  return (
+  const body = (
     <div className={className}>
       <ReactMarkdown
         components={components ? { ...FAMILY_MAP, ...components } : FAMILY_MAP}
@@ -54,6 +67,10 @@ export function Markdown({ children, normalize = false, className, components }:
       </ReactMarkdown>
     </div>
   );
+  if (lightbox) {
+    return <LightboxRoot labels={lightboxLabels}>{body}</LightboxRoot>;
+  }
+  return body;
 }
 
 /** Lazy math pipeline ([remarkPlugins, rehypePlugins]); null until loaded.

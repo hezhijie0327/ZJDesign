@@ -1,0 +1,108 @@
+import { type ReactNode, useEffect, useRef, useState } from "react";
+
+import { cn } from "../styles/index.ts";
+import { type LightboxItem, LightboxViewer, type LightboxViewerProps } from "./Lightbox.tsx";
+
+export interface LightboxRootProps {
+  children: ReactNode;
+  /** Accessible labels forwarded to the viewer */
+  labels?: LightboxViewerProps["labels"];
+  /** Also delegate clicks on rendered figure blocks (`[data-zjs-figure]`
+   *  — mermaid cards, photo frames); default true */
+  figures?: boolean;
+  className?: string;
+}
+
+/** The document-order figure lightbox (the ZJBlog Prose mechanism,
+ *  family-wide): delegates clicks on body images (and rendered figure
+ *  blocks) inside the container into one gallery — prev/next walks every
+ *  member in document order. Buttons keep their own click semantics and
+ *  are doubly excluded. SVG must be inline-cloned into the viewer's svg
+ *  item (serialized at click time, consistent with the current theme):
+ *  <img src>'s secure static mode does not render htmlLabels'
+ *  foreignObject. Wrap ANY content — a markdown surface, a figure grid —
+ *  and every image inside benefits automatically. */
+export function LightboxRoot({ children, labels, figures = true, className }: LightboxRootProps) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [preview, setPreview] = useState<{ items: LightboxItem[]; index: number } | null>(null);
+  // Focus returns to the trigger element after the lightbox closes
+  // (keyboard/screen-reader users land back where they started)
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const container = ref.current;
+    if (!container) {
+      return;
+    }
+    const selector = figures ? "img, [data-zjs-figure]" : "img";
+    const onClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element) || !container.contains(target)) {
+        return;
+      }
+      if (target.closest("button")) {
+        return; // gallery thumbnails / citation chips keep their own click semantics, out of the lightbox
+      }
+      const image = target.closest("img");
+      const figure = image ? null : target.closest<HTMLElement>("[data-zjs-figure]");
+      if (!image && !figure) {
+        return;
+      }
+      // Gallery = every image (+ every rendered figure), in document order
+      const items: LightboxItem[] = [];
+      let index = -1;
+      for (const node of container.querySelectorAll(selector)) {
+        if (node.closest("button")) {
+          continue;
+        }
+        if (node instanceof HTMLImageElement) {
+          if (node === image) {
+            index = items.length;
+          }
+          items.push({ alt: node.alt, kind: "img", src: node.currentSrc || node.src });
+        } else {
+          const svg = node.querySelector("svg");
+          if (!svg) {
+            continue;
+          }
+          if (node === figure) {
+            index = items.length;
+          }
+          items.push({
+            alt: node.getAttribute("aria-label") ?? "",
+            html: svg.outerHTML,
+            kind: "svg",
+          });
+        }
+      }
+      if (index === -1) {
+        return;
+      }
+      event.preventDefault();
+      lastTriggerRef.current = (image ?? figure) as HTMLElement;
+      setPreview({ items, index });
+    };
+    container.addEventListener("click", onClick);
+    return () => container.removeEventListener("click", onClick);
+  }, [figures]);
+
+  // The dialog's close event fires (top layer already released): return
+  // focus to the trigger first, then unmount
+  const closePreview = () => {
+    const trigger = lastTriggerRef.current;
+    if (trigger) {
+      trigger.tabIndex = -1;
+      trigger.focus({ preventScroll: true });
+    }
+    setPreview(null);
+  };
+
+  return (
+    <div className={cn(className)} ref={ref}>
+      {children}
+      {preview && preview.items.length > 0 && (
+        <LightboxViewer initialIndex={preview.index} items={preview.items} labels={labels} onClose={closePreview} />
+      )}
+    </div>
+  );
+}
