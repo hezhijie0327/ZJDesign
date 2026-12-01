@@ -1,4 +1,4 @@
-import type { ComponentType, MouseEvent } from "react";
+import type { ComponentType, MouseEvent, ReactNode } from "react";
 
 import { cn } from "../../styles/index.ts";
 
@@ -8,20 +8,68 @@ export interface TabItem<Id extends string> {
   /** Leading icon (a Lucide component — receives size/class from the tab) */
   icon?: ComponentType<{ className?: string }>;
   title?: string;
+  /** pill variant: content after the label — a count, a status dot (the
+   *  ZJStudio registry strip's numbers and gap dots) */
+  badge?: ReactNode;
 }
 
 export interface TabsProps<Id extends string> {
   tabs: Array<TabItem<Id>>;
   selected: Id;
   onSelect: (id: Id, event: MouseEvent<HTMLButtonElement>) => void;
+  /** "underline" (default — the ZJSearch results-tab language) or "pill"
+   *  (the ZJStudio registry strip: rounded chips with the active one
+   *  ink-filled) */
+  variant?: "underline" | "pill";
+  /** accessibility label for the row (a tablist of one) */
+  ariaLabel?: string;
   className?: string;
 }
 
-/** The underline tab row (the ZJSearch results-tab language, family-wide):
- *  icon + label, the selected tab in accent text over the amber underline.
- *  The row itself is a shrink-0 horizontal strip inside whatever scroller
- *  the host provides. */
-export function Tabs<Id extends string>({ tabs, selected, onSelect, className }: TabsProps<Id>) {
+/** The family tab row: "underline" (icon + label, the selected tab in
+ *  accent text over the amber underline — the ZJSearch results-tab
+ *  language) or "pill" (rounded chips, the active one ink-filled — the
+ *  ZJStudio registry strip). The row itself is a shrink-0 horizontal
+ *  strip inside whatever scroller the host provides; the role=tablist
+ *  semantics ride either variant. */
+export function Tabs<Id extends string>({
+  tabs,
+  selected,
+  onSelect,
+  variant = "underline",
+  ariaLabel,
+  className,
+}: TabsProps<Id>) {
+  if (variant === "pill") {
+    return (
+      <div aria-label={ariaLabel} className={cn("flex shrink-0 items-center gap-2", className)} role="tablist">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const active = tab.id === selected;
+          return (
+            <button
+              aria-selected={active}
+              className={cn(
+                "flex shrink-0 cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-sm transition-colors",
+                active
+                  ? "border-accent-strong bg-accent-soft text-accent"
+                  : "border-line text-ink-2 hover:border-accent hover:text-ink",
+              )}
+              key={tab.id}
+              onClick={(event) => onSelect(tab.id, event)}
+              role="tab"
+              title={tab.title}
+              type="button"
+            >
+              {Icon ? <Icon className="size-4" /> : null}
+              {tab.label}
+              {tab.badge}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
   return (
     <div className={cn("flex shrink-0 items-center", className)}>
       {tabs.map((tab) => {
