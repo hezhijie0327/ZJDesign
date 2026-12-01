@@ -46,6 +46,10 @@ export const EN = {
   "charts.stat.latency": "Average latency",
   "charts.statNote": "Mono headline + signed delta + baseline trend — one card per metric (the dashboard first row).",
 
+  // markdown
+  "markdown.demoNote":
+    "The family's full-syntax live sample (markdown-demo.md) — every construct the pipeline renders, one document.",
+
   // brand
   "brand.favicons": "Family favicons",
   "brand.jumpTop": "Back to top",

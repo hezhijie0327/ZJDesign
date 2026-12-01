@@ -1,7 +1,9 @@
-import { Streamdown } from "@hezhijie0327/zjdesign/markdown";
+import { Markdown, Streamdown } from "@hezhijie0327/zjdesign/markdown";
 import { AudioPlayer, MediaEmbed, VideoPlayer } from "@hezhijie0327/zjdesign/media";
 import { CARD } from "@hezhijie0327/zjdesign/styles";
 import { useEffect, useState } from "react";
+import DEMO_MD from "../../tests/fixtures/markdown-demo.md?raw";
+import { useT } from "../lib/i18n.tsx";
 
 const STREAM_SAMPLE = [
   "## Streaming answer",
@@ -22,6 +24,7 @@ const STREAM_SAMPLE = [
 /** Static + streaming markdown and the media chrome. The design-token
  *  scales live in TokensSection (the tokens row). */
 export function MarkdownSection() {
+  const { t } = useT();
   const [streamed, setStreamed] = useState("");
   const [playing, setPlaying] = useState(false);
 
@@ -60,27 +63,25 @@ export function MarkdownSection() {
       </section>
 
       <section className={CARD} style={{ padding: "1.25rem" }}>
-        <h3 className="mb-4 text-sm font-semibold text-ink">Markdown (static) + video</h3>
-        <div className="text-sm text-ink">
-          <p className="my-2">
-            The{" "}
-            <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.875em] text-accent-hover">
-              Markdown
-            </code>{" "}
-            entry carries the EDITORIAL mapping — serif headings, amber quote bars, hairline tables:
-          </p>
-          <blockquote className="my-3 border-s-2 border-accent-strong ps-4 text-ink-2">
-            THINK vs CONTENT still splits at a glance.
-          </blockquote>
-          <video
-            className="my-3 w-full rounded-xl border border-line bg-surface-2"
-            controls
-            poster=""
-            src="/media/flower.mp4"
-          >
-            <track kind="captions" />
-          </video>
+        <h3 className="mb-4 text-sm font-semibold text-ink">Markdown (static demo)</h3>
+        <p className="mb-3 text-xs text-ink-3">{t("markdown.demoNote")}</p>
+        {/* the family's full-syntax live sample (tests/fixtures/markdown-demo.md):
+            every construct the pipeline renders, in one document. Heavy blocks
+            (mermaid/geojson/stl) surface as code fences here — the plugin
+            runners live app-side. */}
+        <div className="max-h-[32rem] overflow-y-auto rounded-xl border border-line bg-surface-2/20 p-4">
+          <Markdown className="text-sm" normalize>
+            {DEMO_MD}
+          </Markdown>
         </div>
+        <video
+          className="mt-4 w-full rounded-xl border border-line bg-surface-2"
+          controls
+          poster=""
+          src="/media/flower.mp4"
+        >
+          <track kind="captions" />
+        </video>
       </section>
 
       <section className={CARD} style={{ padding: "1.25rem" }}>

@@ -48,6 +48,9 @@ export const ZH: Record<StringKey, string> = {
   "charts.stat.latency": "平均延迟",
   "charts.statNote": "等宽大数 + 带符号环比 + 底部趋势——一卡一指标（仪表盘首行）。",
 
+  // markdown
+  "markdown.demoNote": "家族全量语法活样例（markdown-demo.md）——管线能渲染的语法都在这一篇里。",
+
   // brand
   "brand.favicons": "家族 favicon",
   "brand.jumpTop": "回到顶部",
