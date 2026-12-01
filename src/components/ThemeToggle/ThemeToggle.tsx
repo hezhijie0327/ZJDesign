@@ -1,5 +1,5 @@
 import { Languages, MonitorCog, Moon, Sun, SunMoon } from "lucide-react";
-import { type ThemeStyle, useTheme } from "../../hooks/index.ts";
+import { type ThemeStorage, type ThemeStyle, useTheme } from "../../hooks/index.ts";
 import { cn, ICON_BTN } from "../../styles/index.ts";
 
 export interface ThemeToggleProps {
@@ -7,6 +7,10 @@ export interface ThemeToggleProps {
   labels: Partial<Record<ThemeStyle, string>> & { auto: string };
   /** Cycle order; default follows the useTheme hook (auto → light → dark) */
   order?: ThemeStyle[];
+  /** Persisted preference storage; defaults to localStorage — server-rendered
+   *  apps pass the cookie adapter (cookieThemeStorage) to keep the first
+   *  paint contract */
+  storage?: ThemeStorage;
   /** Icon set: "tri" shows auto/light/dark glyphs swapped by CSS
    *  (behaviors.css, correct from pre-paint); "dynamic" renders the active
    *  glyph from state (supports the black tier with the monitor glyph). */
@@ -17,8 +21,8 @@ export interface ThemeToggleProps {
 /** The family theme toggle (ZJBlog design): an ICON_BTN cycling the theme
  *  preference. The tri variant relies on behaviors.css's
  *  [data-theme-mode] .theme-icon rules; the dynamic variant reads state. */
-export function ThemeToggle({ labels, order, variant = "tri", className }: ThemeToggleProps) {
-  const { style, cycle } = useTheme({ order });
+export function ThemeToggle({ labels, order, storage, variant = "tri", className }: ThemeToggleProps) {
+  const { style, cycle } = useTheme({ order, storage });
   const label = labels[style] ?? labels.auto;
 
   if (variant === "dynamic") {
