@@ -3,7 +3,7 @@
 // browser language) / en / zh — cycled by the header toggle and persisted in
 // localStorage ("zj-design-lang"), the family i18n contract.
 
-import { createContext, useContext, useMemo, useState } from "react";
+import { type ReactNode, createContext, useContext, useMemo, useState } from "react";
 import { EN, type StringKey } from "./i18n/en.ts";
 import { ZH } from "./i18n/zh.ts";
 
@@ -55,7 +55,7 @@ export interface I18n {
 
 const I18nContext = createContext<I18n | null>(null);
 
-export function I18nProvider({ children }: { children: React.ReactNode }) {
+export function I18nProvider({ children }: { children: ReactNode }) {
   const [pref, setPref] = useState<LangPref>(readLangPref);
   const lang = resolveLang(pref);
   const value = useMemo<I18n>(

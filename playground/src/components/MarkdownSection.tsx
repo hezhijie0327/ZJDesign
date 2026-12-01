@@ -4,7 +4,7 @@ import { CARD } from "@hezhijie0327/zjdesign/styles";
 import { useEffect, useMemo, useState } from "react";
 
 const STREAM_SAMPLE = [
-  "## `$$` Streaming answer",
+  "## Streaming answer",
   "",
   "The **family streamdown** renders markdown as it arrives —",
   "a half link like [docs](https://… stays hidden, an unclosed",

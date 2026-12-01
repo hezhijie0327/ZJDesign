@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "pnpm --filter @hezhijie0327/zjdesign run build && vite build",
     "deploy": "pnpm run build && wrangler deploy",
     "bump-compat": "node ../scripts/bump-compat-date.cjs"
   },

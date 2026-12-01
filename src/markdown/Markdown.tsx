@@ -38,7 +38,9 @@ export function Markdown({ children, normalize = false, className, components }:
   const text = normalize ? normalizeEmphasis(children) : children;
   const needsMath = MATH_FENCE.test(text);
   const math = useMathPlugins(needsMath);
-  const remarkPlugins = useMemo(() => (math ? sharedRemarkWithMath(math[0]) : SHARED_REMARK), [math]);
+  // math = [remarkPlugins, rehypePlugins] — spread each list separately;
+  // passing the tuple itself lands as an empty preset and crashes unified
+  const remarkPlugins = useMemo(() => (math ? [...math[0], ...SHARED_REMARK] : SHARED_REMARK), [math]);
   const rehypePlugins = useMemo(() => math?.[1] ?? [], [math]);
 
   return (
