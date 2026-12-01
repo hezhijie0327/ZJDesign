@@ -1,0 +1,213 @@
+import {
+  Button,
+  ClampReveal,
+  Collapse,
+  Drawer,
+  IconButton,
+  LightboxRoot,
+  Modal,
+  Popover,
+  toast,
+} from "@hezhijie0327/zjdesign";
+import { useExitPresence } from "@hezhijie0327/zjdesign/hooks";
+import { ALERT_DANGER, DIVIDE_LIST, LIST_ROW, META } from "@hezhijie0327/zjdesign/styles";
+import { Check, Menu, Send, X } from "lucide-react";
+import { useState } from "react";
+import { useT } from "../lib/i18n.tsx";
+import { DemoCard } from "./shared.tsx";
+
+export function ModalDemo() {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  return (
+    <DemoCard>
+      <Button onClick={() => setOpen(true)} variant="outline">
+        {t("overlay.openModal")}
+      </Button>
+      <Modal label={t("modal.title")} onClose={() => setOpen(false)} open={open}>
+        <div className="p-6">
+          <h3 className="mb-2 font-serif text-xl font-semibold">{t("modal.title")}</h3>
+          <p className="text-sm text-ink-2">{t("modal.body")}</p>
+          <div className="mt-5 flex justify-end gap-2">
+            <Button onClick={() => setOpen(false)} variant="ghost">
+              {t("modal.cancel")}
+            </Button>
+            <Button
+              onClick={() => {
+                setOpen(false);
+                toast(t("toast.done"));
+              }}
+              variant="primary"
+            >
+              {t("modal.confirm")}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    </DemoCard>
+  );
+}
+
+export function PopoverDemo() {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  return (
+    <DemoCard>
+      <div className="relative inline-block">
+        <button
+          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[13px]"
+          onClick={() => setOpen(true)}
+          type="button"
+        >
+          Popover <Check aria-hidden="true" className="size-3.5" />
+        </button>
+        <Popover anchorRef={{ current: null }} onClose={() => setOpen(false)} open={open}>
+          <div className={DIVIDE_LIST}>
+            <div className={LIST_ROW}>
+              <span className="text-sm">{t("overlay.popoverRow")}</span>
+              <Send aria-hidden="true" className="size-4 text-ink-3" />
+            </div>
+          </div>
+        </Popover>
+      </div>
+    </DemoCard>
+  );
+}
+
+export function CollapseDemo() {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  return (
+    <DemoCard>
+      <button className={META} onClick={() => setOpen((v) => !v)} type="button">
+        {open ? t("overlay.hide") : t("overlay.show")}
+      </button>
+      <Collapse open={open}>
+        <p className="pt-2 text-sm text-ink-2">{t("overlay.collapsed")}</p>
+      </Collapse>
+    </DemoCard>
+  );
+}
+
+export function MobileMenuDemo() {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  return (
+    <DemoCard>
+      <p className="mb-3 text-xs text-ink-3">{t("overlay.burgerNote")}</p>
+      <div className="flex items-center justify-between border-line/70 border-b pb-2">
+        <span className="font-serif text-lg font-semibold text-ink">Demo</span>
+        <IconButton
+          aria-expanded={open}
+          label={t("overlay.burger")}
+          onClick={() => {
+            setOpen((v) => !v);
+          }}
+        >
+          {open ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
+        </IconButton>
+      </div>
+      <Collapse open={open}>
+        <nav aria-label={t("overlay.burger")} className="py-2">
+          <ul className={DIVIDE_LIST}>
+            {(["actions", "display", "charts"] as const).map((id) => (
+              <li className={LIST_ROW} key={id}>
+                <a className="text-sm text-ink-2 hover:text-accent" href={`#/${id}`}>
+                  {t(`section.${id}`)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </Collapse>
+    </DemoCard>
+  );
+}
+
+export function AlertDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <div className={ALERT_DANGER} role="alert">
+        {t("alert.body")}
+      </div>
+    </DemoCard>
+  );
+}
+
+export function ToastDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <div className="flex flex-wrap gap-3">
+        <Button onClick={() => toast(t("toast.saved"))} variant="outline">
+          {t("toast.saved")}
+        </Button>
+        <Button onClick={() => toast(t("toast.failed"), "danger")} variant="outline">
+          {t("toast.failed")}
+        </Button>
+        <Button onClick={() => toast(t("toast.done"))} variant="ghost">
+          {t("toast.done")}
+        </Button>
+      </div>
+    </DemoCard>
+  );
+}
+
+export function LightboxDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <p className="mb-4 text-xs text-ink-3">
+        LightboxRoot delegates clicks on any contained img to the zoomable viewer.
+      </p>
+      <LightboxRoot labels={{ close: t("brand.lightbox") }}>
+        <figure className="photo-frame w-44">
+          <img alt="Demo" className="cursor-zoom-in" height={220} src="/media/paper-photo.webp" width={320} />
+          <figcaption className="mt-2 text-center font-serif text-xs text-ink-2">moments · 01</figcaption>
+        </figure>
+      </LightboxRoot>
+    </DemoCard>
+  );
+}
+
+export function ClampRevealDemo() {
+  return (
+    <DemoCard>
+      <ClampReveal
+        buttonClassName="inline-flex h-8 items-center rounded-full border border-line px-3 text-xs hover:border-accent hover:text-accent"
+        previewPx={96}
+      >
+        <div className="space-y-2 text-sm leading-relaxed text-ink-2">
+          <p>Clamped content previews at a fixed height with a scrim; expanding interpolates to full height.</p>
+          <p>
+            The AI overview, infobox abstracts and stream answers all ride this — long content folds, short content
+            renders without any clamp chrome.
+          </p>
+          <p>A third paragraph makes sure the demo actually overflows the 96px preview.</p>
+        </div>
+      </ClampReveal>
+    </DemoCard>
+  );
+}
+
+export function DrawerDemo() {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  // the drawer stays mounted through its slide-out window (useExitPresence)
+  const { render, closing } = useExitPresence(open, 260);
+  return (
+    <DemoCard>
+      <Button onClick={() => setOpen(true)} variant="outline">
+        {t("drawer.open")}
+      </Button>
+      {render ? (
+        <Drawer closing={closing} label={t("drawer.title")} onClose={() => setOpen(false)} title={t("drawer.title")}>
+          <div className="px-5 pb-8">
+            <p className="text-sm text-ink-2">{t("drawer.body")}</p>
+          </div>
+        </Drawer>
+      ) : null}
+    </DemoCard>
+  );
+}

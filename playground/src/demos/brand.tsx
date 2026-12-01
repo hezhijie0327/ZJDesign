@@ -1,0 +1,93 @@
+import { FAMILY_GLYPHS, FamilyMark, Wordmark } from "@hezhijie0327/zjdesign/brand";
+import { ScrollTo } from "@hezhijie0327/zjdesign/layout";
+import { cn, META } from "@hezhijie0327/zjdesign/styles";
+import { ChevronDown, Moon, Sun, SunMoon } from "lucide-react";
+import { useT } from "../lib/i18n.tsx";
+import { DemoCard } from "./shared.tsx";
+
+export function WordmarkDemo() {
+  return (
+    <DemoCard>
+      <div className="flex flex-wrap items-center gap-10">
+        <Wordmark className="text-xl">ZJBlog</Wordmark>
+        <Wordmark className="text-xl">ZJSearch</Wordmark>
+        <Wordmark className="text-2xl">ZJDesign</Wordmark>
+      </div>
+    </DemoCard>
+  );
+}
+
+export function FamilyMarkDemo() {
+  return (
+    <DemoCard>
+      <div className="flex flex-wrap items-center gap-8">
+        <div className="text-center">
+          <FamilyMark glyph={FAMILY_GLYPHS.blog} label="ZJBlog brand mark" size={48} />
+          <p className="mt-2 font-mono text-xs text-ink-3">blog — the single-stroke Z (the reference glyph)</p>
+        </div>
+      </div>
+    </DemoCard>
+  );
+}
+
+export function ThemeGlyphsDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <div className="flex items-center gap-4">
+        <SunMoon aria-hidden="true" className="theme-icon theme-icon-auto size-5 text-ink" />
+        <Sun aria-hidden="true" className="theme-icon theme-icon-light size-5 text-ink" />
+        <Moon aria-hidden="true" className="theme-icon theme-icon-dark size-5 text-ink" />
+        <span className="font-mono text-xs text-ink-3">{t("header.themeAuto")} → light / dark</span>
+      </div>
+    </DemoCard>
+  );
+}
+
+export function ScrollToDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <div className="flex flex-col items-center gap-3">
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="grid size-9 rotate-180 place-items-center rounded-full border border-line bg-surface shadow-pop"
+          >
+            <ChevronDown className="size-4" />
+          </span>
+          <span
+            aria-hidden="true"
+            className="grid size-9 place-items-center rounded-full border border-line bg-surface shadow-pop"
+          >
+            <ChevronDown className="size-4" />
+          </span>
+        </div>
+        <p className="text-xs text-ink-3">{t("brand.jumpNote")}</p>
+      </div>
+      {/* the live pair: appears at the viewport corners once the page scrolls */}
+      <ScrollTo direction="top" label={t("brand.jumpTop")} />
+    </DemoCard>
+  );
+}
+
+export function FaviconsDemo() {
+  return (
+    <DemoCard>
+      <div className="flex flex-wrap items-center justify-center gap-8">
+        {[
+          ["blog", "ZJBlog"],
+          ["search", "ZJSearch"],
+          ["kvm", "ZJKVM"],
+          ["studio", "ZJStudio"],
+          ["design", "ZJDesign"],
+        ].map(([product, name]) => (
+          <figure className="text-center" key={product}>
+            <img alt={`${name} favicon`} className="mx-auto" height={64} src={`/favicons/${product}.svg`} width={64} />
+            <figcaption className={cn("mt-2 font-serif text-xs text-ink-2", META)}>{name}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </DemoCard>
+  );
+}

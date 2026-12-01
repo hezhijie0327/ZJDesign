@@ -1,108 +1,29 @@
 import { SearchBox, ThemeToggle, usePwaInstall, useTheme } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
-import { ScrollTo } from "@hezhijie0327/zjdesign/layout";
-import { CARD, cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
+import { cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
 import { Languages, Menu, MonitorDown, X } from "lucide-react";
-import { useEffect, useState } from "react";
-import { ActionsSection } from "./components/ActionsSection.tsx";
-import { BrandSection } from "./components/BrandSection.tsx";
-import { ChartsSection } from "./components/ChartsSection.tsx";
-import { DisplaySection } from "./components/DisplaySection.tsx";
-import { MarkdownSection } from "./components/MarkdownSection.tsx";
-import { OverlaySection } from "./components/OverlaySection.tsx";
-import { PaperSection } from "./components/PaperSection.tsx";
-import { SectionHeading } from "./components/SectionHeading.tsx";
-import { TokensSection } from "./components/TokensSection.tsx";
+import { useEffect, useMemo, useState } from "react";
+import { GROUPS, resolveRoute } from "./lib/demos.ts";
 import { useT } from "./lib/i18n.tsx";
 
-const NAV = [
-  { id: "actions", eyebrow: "01", key: "section.actions" },
-  { id: "display", eyebrow: "02", key: "section.display" },
-  { id: "charts", eyebrow: "03", key: "section.charts" },
-  { id: "paper", eyebrow: "04", key: "section.paper" },
-  { id: "overlay", eyebrow: "05", key: "section.overlay" },
-  { id: "markdown", eyebrow: "06", key: "section.markdown" },
-  { id: "tokens", eyebrow: "07", key: "section.tokens" },
-  { id: "brand", eyebrow: "08", key: "section.brand" },
-] as const;
-
-type SectionId = (typeof NAV)[number]["id"];
-
-/** The component catalog: every family component with its section — the
- *  searchable index page's rows. */
-const CATALOG: Array<{ section: SectionId; items: string[] }> = [
-  {
-    section: "actions",
-    items: [
-      "Button",
-      "IconButton",
-      "Segmented",
-      "Switch",
-      "Slider",
-      "Dropdown",
-      "SearchBox",
-      "MarkdownEditor",
-      "Kbd",
-      "CopyButton",
-    ],
-  },
-  {
-    section: "display",
-    items: ["Typography", "Icon", "Chips", "ProgressBar", "Table", "Card", "ListRow", "PhotoFrame"],
-  },
-  {
-    section: "charts",
-    items: ["StatCard", "Sparkline", "AreaChart", "BarList", "DonutChart", "PieChart", "SegmentLine", "RangeLine"],
-  },
-  {
-    section: "paper",
-    items: [
-      "Tape",
-      "paper-note",
-      "paper-strip",
-      "paper-chapter",
-      "hollow-text",
-      "film-number",
-      "marker-strip",
-      "paper-postmark",
-    ],
-  },
-  {
-    section: "overlay",
-    items: ["Modal", "Popover", "Collapse", "MobileMenu", "Alert", "Toaster", "Lightbox", "ClampReveal"],
-  },
-  { section: "markdown", items: ["Markdown", "Streamdown", "Mermaid", "KaTeX", "Reader", "TableOfContents"] },
-  { section: "tokens", items: ["Palette", "DesignTokens", "Spacing", "Motion"] },
-  { section: "brand", items: ["Wordmark", "FamilyMark", "Favicons", "ScrollTo"] },
-];
-
-/** The hash route: "#/charts" renders that section alone, "#" the whole
- *  showcase. Plain hash — the playground stays a static file bundle with
- *  no router dependency. */
+/** The hash route: "#/<group>/<demo>" renders that demo alone, "#" the
+ *  searchable index. Plain hash — the playground stays a static file
+ *  bundle with no router dependency. */
 function useHashRoute(): string {
   const [route, setRoute] = useState(() => window.location.hash.replace(/^#\/?/, ""));
   useEffect(() => {
-    const onHash = () => setRoute(window.location.hash.replace(/^#\/?/, ""));
+    const onHash = () => {
+      setRoute(window.location.hash.replace(/^#\/?/, ""));
+      window.scrollTo(0, 0);
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
   return route;
 }
 
-function SectionBody({ id }: { id: SectionId }) {
-  return (
-    <>
-      {id === "actions" && <ActionsSection />}
-      {id === "display" && <DisplaySection />}
-      {id === "charts" && <ChartsSection />}
-      {id === "paper" && <PaperSection />}
-      {id === "markdown" && <MarkdownSection />}
-      {id === "tokens" && <TokensSection />}
-      {id === "overlay" && <OverlaySection />}
-      {id === "brand" && <BrandSection />}
-    </>
-  );
-}
+/** The family index numeral for a group ("01"…). */
+const groupIndex = (id: string): string => String(GROUPS.findIndex((g) => g.id === id) + 1).padStart(2, "0");
 
 export function App() {
   const { t, pref, cycle: langCycle } = useT();
@@ -120,19 +41,32 @@ export function App() {
           : t("header.themeBlack");
   const langLabel =
     pref === "system" ? t("header.langSystem") : pref === "en" ? t("header.langEn") : t("header.langZh");
-  const current = NAV.find((item) => item.id === route);
-  const overview = !current;
-  // the mobile hamburger: the sidebar is desktop-only, so the phone gets a
-  // capped dropdown sheet listing every section (capped + scrollable — a
-  // menu taller than the viewport would trap its own tail)
+  const current = resolveRoute(route);
+  // the mobile sheet: one dropdown listing every group with its demos
   const [menuOpen, setMenuOpen] = useState(false);
+  // close the mobile sheet on navigation: route is the trigger, not a read value
+  // biome-ignore lint/correctness/useExhaustiveDependencies: route is the trigger
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [route]);
   // the index page's component filter
   const [filter, setFilter] = useState("");
+
+  const filtered = useMemo(() => {
+    const q = filter.trim().toLowerCase();
+    if (!q) {
+      return GROUPS;
+    }
+    return GROUPS.map((group) => ({
+      ...group,
+      demos: group.demos.filter((d) => d.title.toLowerCase().includes(q) || d.id.includes(q)),
+    })).filter((group) => group.demos.length > 0 || t(group.nameKey).toLowerCase().includes(q));
+  }, [filter, t]);
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-ink">
       <header className="app-bar sticky top-0 z-50 border-b border-line/80 bg-bg/80 backdrop-blur-md">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4">
+        <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between px-4">
           <div className="flex items-baseline gap-3">
             <a className="text-ink" href="#/">
               <Wordmark className="text-xl">{t("brand.wordmark")}</Wordmark>
@@ -163,7 +97,7 @@ export function App() {
             <button
               aria-expanded={menuOpen}
               aria-label={t("nav.components")}
-              className={cn(ICON_BTN, "md:hidden")}
+              className={cn(ICON_BTN, "lg:hidden")}
               onClick={() => {
                 setMenuOpen((v) => !v);
               }}
@@ -178,49 +112,79 @@ export function App() {
       {menuOpen ? (
         <nav
           aria-label={t("nav.components")}
-          className="absolute inset-x-0 top-14 z-40 border-b border-line bg-bg/95 shadow-pop backdrop-blur-md md:hidden"
+          className="absolute inset-x-0 top-14 z-40 border-line border-b bg-bg/95 shadow-pop backdrop-blur-md lg:hidden"
         >
-          <ul className="max-h-[60dvh] overflow-y-auto p-3">
-            {NAV.map((item) => (
-              <li key={item.id}>
-                <a
-                  className={cn(
-                    "flex items-baseline gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-surface-2 hover:text-ink",
-                    route === item.id ? "bg-surface-2 text-accent" : "text-ink-2",
-                  )}
-                  href={`#/${item.id}`}
-                >
-                  <span className={cn(META)}>{item.eyebrow}</span>
-                  {t(item.key)}
-                </a>
+          <ul className="max-h-[65dvh] overflow-y-auto p-3">
+            {GROUPS.map((group) => (
+              <li key={group.id} className="mb-3 [&:last-child]:mb-0">
+                <p className={cn(EYEBROW, "mb-1.5 px-3")}>
+                  {groupIndex(group.id)} · {t(group.nameKey)}
+                </p>
+                <ul>
+                  {group.demos.map((demo) => (
+                    <li key={demo.id}>
+                      <a
+                        className={cn(
+                          "block rounded-lg px-3 py-1.5 text-sm transition-colors hover:bg-surface-2 hover:text-ink",
+                          current?.entry.id === demo.id ? "bg-surface-2 text-accent" : "text-ink-2",
+                        )}
+                        href={`#/${group.id}/${demo.id}`}
+                      >
+                        {demo.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </li>
             ))}
           </ul>
         </nav>
       ) : null}
 
-      <div className="container mx-auto flex min-w-0 flex-1 gap-8 px-4 pb-20 pt-10">
-        <nav aria-label={t("nav.components")} className="sticky top-[4.5rem] hidden h-fit w-44 shrink-0 md:block">
-          <p className={cn(EYEBROW, "mb-3")}>{t("nav.components")}</p>
-          <ul className="space-y-1.5">
-            {NAV.map((item) => (
-              <li key={item.id}>
-                <a
-                  className={cn(
-                    "block rounded-lg px-2 py-1 text-sm transition-colors hover:bg-surface-2 hover:text-ink",
-                    route === item.id ? "bg-surface-2 text-accent" : "text-ink-2",
-                  )}
-                  href={`#/${item.id}`}
-                >
-                  {t(item.key)}
-                </a>
-              </li>
-            ))}
-          </ul>
+      <div className="mx-auto flex w-full max-w-7xl min-w-0 flex-1 gap-8 px-4 pb-20 pt-8">
+        {/* the sidebar: every group with its demo pages (desktop only; the
+            phone gets the header's capped sheet) */}
+        <nav
+          aria-label={t("nav.components")}
+          className="sticky top-[4.5rem] hidden max-h-[calc(100dvh-6rem)] w-56 shrink-0 overflow-y-auto pb-8 lg:block"
+        >
+          {GROUPS.map((group) => (
+            <div className="mb-5" key={group.id}>
+              <p className={cn(EYEBROW, "mb-1.5 px-2")}>
+                {groupIndex(group.id)} · {t(group.nameKey)}
+              </p>
+              <ul>
+                {group.demos.map((demo) => (
+                  <li key={demo.id}>
+                    <a
+                      className={cn(
+                        "block rounded-lg px-2 py-1 text-[13px] leading-relaxed transition-colors hover:bg-surface-2 hover:text-ink",
+                        current?.entry.id === demo.id ? "bg-surface-2 font-medium text-accent" : "text-ink-2",
+                      )}
+                      href={`#/${group.id}/${demo.id}`}
+                    >
+                      {demo.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
 
         <main className="min-w-0 flex-1">
-          {overview ? (
+          {current ? (
+            <>
+              <header className="mb-8">
+                <p className={cn(EYEBROW, "mb-2")}>
+                  {groupIndex(current.group.id)} · {t(current.group.nameKey)}
+                </p>
+                <h1 className="font-serif text-2xl font-black text-ink md:text-3xl">{current.entry.title}</h1>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-2">{t(current.entry.descKey)}</p>
+              </header>
+              <current.entry.component />
+            </>
+          ) : (
             <>
               <p className={EYEBROW}>{t("hero.eyebrow")}</p>
               <h1 className="mb-1 font-serif text-3xl font-black">
@@ -228,8 +192,8 @@ export function App() {
                 <span style={{ color: "var(--accent-strong)" }}>.</span>
               </h1>
               <p className="mb-6 text-sm text-ink-2">{t("hero.subtitle")}</p>
-              {/* the searchable component index: every family component,
-                  one card, jumping straight to its section page */}
+              {/* the searchable index: one card per group, chips jumping
+                  straight to each demo page */}
               <div className="mb-8 max-w-md">
                 <SearchBox
                   label={t("nav.components")}
@@ -241,51 +205,30 @@ export function App() {
                 />
               </div>
               <div className="grid gap-[var(--card-gap)] sm:grid-cols-2 xl:grid-cols-3">
-                {NAV.filter((item) => {
-                  const items = CATALOG.find((c) => c.section === item.id)?.items ?? [];
-                  const q = filter.trim().toLowerCase();
-                  return (
-                    q === "" ||
-                    t(item.key).toLowerCase().includes(q) ||
-                    items.some((name) => name.toLowerCase().includes(q))
-                  );
-                }).map((item) => {
-                  const items = CATALOG.find((c) => c.section === item.id)?.items ?? [];
-                  const q = filter.trim().toLowerCase();
-                  const shown = q ? items.filter((name) => name.toLowerCase().includes(q)) : items;
-                  return (
-                    <a
-                      className={cn(CARD, "flex flex-col gap-2 p-4 transition-shadow hover:shadow-pop")}
-                      href={`#/${item.id}`}
-                      key={item.id}
-                    >
-                      <div className="flex items-baseline gap-2">
-                        <span className={META}>{item.eyebrow}</span>
-                        <span className="font-serif text-lg font-bold text-ink">{t(item.key)}</span>
-                      </div>
-                      <div className="flex flex-wrap gap-1">
-                        {(shown.length > 0 ? shown : items).map((name) => (
-                          <span className={cn(META, "rounded bg-surface-2 px-1.5 py-0.5")} key={name}>
-                            {name}
-                          </span>
-                        ))}
-                      </div>
-                    </a>
-                  );
-                })}
+                {filtered.map((group) => (
+                  <section className="border-line/70 border-b py-4" key={group.id}>
+                    <p className="mb-2 flex items-baseline gap-2">
+                      <span className={META}>{groupIndex(group.id)}</span>
+                      <span className="font-serif text-lg font-bold text-ink">{t(group.nameKey)}</span>
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {group.demos.map((demo) => (
+                        <a
+                          className="border-line rounded-full border px-2.5 py-0.5 text-xs text-ink-2 transition-colors hover:border-accent hover:text-accent"
+                          href={`#/${group.id}/${demo.id}`}
+                          key={demo.id}
+                        >
+                          {demo.title}
+                        </a>
+                      ))}
+                    </div>
+                  </section>
+                ))}
               </div>
             </>
-          ) : (
-            <section aria-labelledby={current.id}>
-              <SectionHeading id={current.id} eyebrow={current.eyebrow} title={t(current.key)} />
-              <SectionBody id={current.id} />
-            </section>
           )}
         </main>
       </div>
-      {/* the global jump pair: back-to-top after the fold; the bottom twin
-          demos inside the brand section */}
-      <ScrollTo direction="top" label={t("brand.jumpTop")} />
     </div>
   );
 }
