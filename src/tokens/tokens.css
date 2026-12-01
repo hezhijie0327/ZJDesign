@@ -216,15 +216,12 @@
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   /* Layout rhythm (the family's section spacing contract): the gap ABOVE a
-     section heading — SectionHeading consumes it, so every surface that
-     renders the component inherits the same breathing room and no project
-     re-derives the number. Mobile breathes deeper than desktop. */
-  --card-gap: 1.75rem;
+     section heading and BETWEEN cards — SectionHeading and the CARD grids
+     consume them, so every surface inherits the same breathing room and no
+     project re-derives the numbers. Static values: @theme pipelines reject
+     media blocks, and one rhythm everywhere is the simpler contract. */
+  --card-gap: 1.5rem;
   --section-gap: 4.5rem;
-  @media (min-width: 768px) {
-    --card-gap: 1.5rem;
-    --section-gap: 3.5rem;
-  }
 
   --animate-fade-up: fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade-in: fade-in 0.2s ease-out both;
