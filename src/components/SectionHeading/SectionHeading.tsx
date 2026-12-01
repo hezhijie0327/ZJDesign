@@ -1,4 +1,3 @@
-import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Tape } from "../../paper/index.ts";
 import { cn, EYEBROW, META } from "../../styles/index.ts";
@@ -77,7 +76,7 @@ export function SectionHeading({
 
 export interface EmptyStateProps {
   /** Top icon, rendered inside the accent-soft disc */
-  icon?: LucideIcon;
+  icon?: ReactNode;
   /** Eyebrow line above the title (mono, tracked out) */
   eyebrow?: string;
   title: ReactNode;
@@ -120,9 +119,9 @@ export function EmptyState({
       {Icon ? (
         <span
           aria-hidden="true"
-          className="mx-auto grid size-14 place-items-center rounded-full bg-accent-soft text-accent"
+          className="mx-auto grid size-14 place-items-center rounded-full bg-accent-soft text-accent [&>svg]:size-7"
         >
-          <Icon aria-hidden="true" className="size-7" />
+          {Icon}
         </span>
       ) : null}
       {eyebrow ? <p className="mt-3 font-mono text-xs tracking-[0.2em] text-ink-3">{eyebrow}</p> : null}
