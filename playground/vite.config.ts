@@ -14,6 +14,7 @@ const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url),
 const src = (p: string) => fileURLToPath(new URL(`../src/${p}`, import.meta.url));
 
 export default defineConfig({
+  build: { sourcemap: true },
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: [

@@ -156,7 +156,7 @@ export function MarkdownSection() {
       <section className={CARD} style={{ padding: "1.25rem" }}>
         <h3 className="mb-4 text-sm font-semibold text-ink">photo-frame</h3>
         <figure className="photo-frame w-48" style={{ transform: "rotate(-0.35deg)" }}>
-          <img alt="Demo" src="https://picsum.photos/320/220" />
+          <img alt="Demo" height={220} src="https://picsum.photos/320/220" width={320} />
           <figcaption className="mt-2 text-center font-serif text-xs text-ink-2">moments · 01</figcaption>
         </figure>
       </section>

@@ -81,13 +81,16 @@
     "deploy:playground": "pnpm --filter zjdesign-playground run deploy",
     "bump-compat": "node scripts/bump-compat-date.cjs",
     "bump-version": "node scripts/bump-version.mjs",
-    "ci": "pnpm build && pnpm lint && pnpm check && pnpm test"
+    "ci": "pnpm build && pnpm lint && pnpm check && pnpm test",
+    "audit": "vite build playground --config playground/vite.config.ts && node scripts/audit.mjs"
   },
   "dependencies": {
     "@types/mdast": "^4.0.4",
     "@types/unist": "^3.0.3",
+    "chrome-launcher": "^1.2.3",
     "clsx": "^2.1.1",
     "katex": "^0.19.1",
+    "lighthouse": "^13.6.0",
     "mdast": "^3.0.0",
     "mdast-util-mark": "^1.0.0",
     "micromark-extension-mark": "^1.0.2",

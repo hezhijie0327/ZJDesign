@@ -9,7 +9,7 @@ const VARIANTS: Record<Variant, string> = {
   outline: BTN_OUTLINE,
   ghost: BTN_GHOST,
   danger:
-    "inline-flex h-10 items-center gap-2 rounded-full border border-danger/60 bg-danger/10 px-5 text-sm font-medium text-danger transition-colors hover:bg-danger/20",
+    "inline-flex h-10 items-center gap-2 rounded-full border border-danger/60 bg-danger/10 px-5 text-sm font-medium text-[color:color-mix(in_oklab,var(--danger)_82%,var(--ink))] transition-colors hover:bg-danger/20",
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

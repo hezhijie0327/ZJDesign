@@ -80,7 +80,6 @@ export function Dropdown({
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={label}
         title={label}
         disabled={disabled || options.length === 0}
         onKeyDown={(event) => {
@@ -98,6 +97,7 @@ export function Dropdown({
         }}
         className="inline-flex h-9 w-full items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 text-[13px] text-ink transition-colors hover:bg-surface-2 disabled:opacity-50"
       >
+        <span className="sr-only">{label}: </span>
         <span className="min-w-0 flex-1 truncate text-left">{current?.label ?? "—"}</span>
         <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
       </button>

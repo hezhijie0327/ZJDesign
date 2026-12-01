@@ -1,0 +1,3 @@
+# ZJDesign playground
+
+The component showcase for the ZJ family design system (warm paper / ink / amber gold). Tokens, Tailwind fragments, hooks and React components.
