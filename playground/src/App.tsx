@@ -5,6 +5,7 @@ import { Languages } from "lucide-react";
 import { useEffect } from "react";
 import { ActionsSection } from "./components/ActionsSection.tsx";
 import { BrandSection } from "./components/BrandSection.tsx";
+import { ChartsSection } from "./components/ChartsSection.tsx";
 import { DisplaySection } from "./components/DisplaySection.tsx";
 import { MarkdownSection } from "./components/MarkdownSection.tsx";
 import { OverlaySection } from "./components/OverlaySection.tsx";
@@ -15,11 +16,12 @@ import { useT } from "./lib/i18n.tsx";
 const NAV = [
   { id: "actions", eyebrow: "01", key: "section.actions" },
   { id: "display", eyebrow: "02", key: "section.display" },
-  { id: "paper", eyebrow: "03", key: "section.paper" },
-  { id: "overlay", eyebrow: "04", key: "section.overlay" },
-  { id: "markdown", eyebrow: "05", key: "section.markdown" },
-  { id: "tokens", eyebrow: "06", key: "section.tokens" },
-  { id: "brand", eyebrow: "07", key: "section.brand" },
+  { id: "charts", eyebrow: "03", key: "section.charts" },
+  { id: "paper", eyebrow: "04", key: "section.paper" },
+  { id: "overlay", eyebrow: "05", key: "section.overlay" },
+  { id: "markdown", eyebrow: "06", key: "section.markdown" },
+  { id: "tokens", eyebrow: "07", key: "section.tokens" },
+  { id: "brand", eyebrow: "08", key: "section.brand" },
 ] as const;
 
 export function App() {
@@ -90,6 +92,7 @@ export function App() {
               <SectionHeading id={item.id} eyebrow={item.eyebrow} title={t(item.key)} />
               {item.id === "actions" && <ActionsSection />}
               {item.id === "display" && <DisplaySection />}
+              {item.id === "charts" && <ChartsSection />}
               {item.id === "paper" && <PaperSection />}
               {item.id === "markdown" && <MarkdownSection />}
               {item.id === "tokens" && <MarkdownSection />}

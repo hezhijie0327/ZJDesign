@@ -24,12 +24,18 @@ export const ZH: Record<StringKey, string> = {
   // sections
   "section.actions": "操作",
   "section.display": "展示",
+  "section.charts": "图表",
   "section.paper": "纸张语言",
   "section.overlay": "浮层与反馈",
   "section.markdown": "Markdown",
   "section.tokens": "设计令牌",
   "section.brand": "品牌",
   "nav.components": "组件",
+
+  // charts
+  "charts.sparkline": "请求量，近 12 小时",
+  "charts.sparklineNote": "令牌描边，零图表库——仪表盘瓦片（规划：ZJDNS）。",
+  "charts.barListNote": "权重条 + 等宽表格数字——排行列表、流量 Top-N。",
 
   // actions
   "button.primary": "主要",

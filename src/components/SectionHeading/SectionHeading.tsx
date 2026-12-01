@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { META } from "../../styles/index.ts";
+import { cn, META } from "../../styles/index.ts";
 
 /** Section heading: mono eyebrow number + serif title + a hairline running
  *  to the edge — the ZJBlog section-separator rhythm, reused across the
@@ -39,5 +39,3 @@ export function EmptyState({ eyebrow, title, children, action, className }: Empt
     </section>
   );
 }
-
-import { cn } from "../../styles/index.ts";

@@ -22,12 +22,18 @@ export const EN = {
   // sections
   "section.actions": "Actions",
   "section.display": "Display",
+  "section.charts": "Charts",
   "section.paper": "Paper language",
   "section.overlay": "Overlay & feedback",
   "section.markdown": "Markdown",
   "section.tokens": "Design tokens",
   "section.brand": "Brand",
   "nav.components": "Components",
+
+  // charts
+  "charts.sparkline": "Requests, last 12 hours",
+  "charts.sparklineNote": "Token stroke, no chart library — dashboard tiles (planned: ZJDNS).",
+  "charts.barListNote": "Weight bars with mono tabular figures — ranked lists, traffic top-N.",
 
   // actions
   "button.primary": "Primary",
