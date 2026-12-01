@@ -90,7 +90,30 @@ Class strategy: `html.dark` (+ `html.black` OLED tier). `data-theme-mode` drives
 - Unmount windows are plain timers sized to the animation (`useExitPresence`), doubling as the timeout fallback (animation contract).
 - Global reduced-motion gate collapses everything to 0.01ms.
 
-## 7. Governance
+## 7. Component roadmap
+
+Phase 1 — components the family already uses (extract next):
+
+| Component family  | Entry               | Source provenance                                        | Notes                                                                                                                                   |
+| ----------------- | ------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Markdown renderer | `zjdesign/markdown` | ZJBlog markdown.tsx + ZJSearch prose + ZJStudio markdown | unified react-markdown preset: GFM, callouts, katex, mermaid, the code-card; streaming-friendly `content` prop (Streamdown API shape)   |
+| Layout            | `zjdesign/layout`   | ZJBlog Shell / ZJStudio AppShell / ZJKVM Navigation      | NavBar (glass blur + Wordmark + icon buttons + ThemeToggle), AppShell (ProgressBar + NavBar + main + Footer + BackToTop), page sections |
+| ThemeToggle       | main entry          | ZJBlog/ZJKVM/ZJSearch                                    | the tri/tetra-state icon button over the package theme hooks                                                                            |
+| Table             | main entry          | ZJStudio JobsPage                                        | the family table fragment set (hairline rows, LIST_ROW rhythm)                                                                          |
+| Camera / media    | `zjdesign/media`    | ZJKVM media/camera + ZJBlog Lightbox                     | CameraPreview (getUserMedia + permission flow), Lightbox (dialog + scrim)                                                               |
+
+Phase 2 — lobe-ecosystem counterparts, adopted when a family app needs them:
+
+| lobe package          | ZJ counterpart                                                                          | Trigger                      |
+| --------------------- | --------------------------------------------------------------------------------------- | ---------------------------- |
+| `@lobehub/streamdown` | streaming Markdown over the Phase-1 renderer                                            | ZJSearch AI-answer streaming |
+| `@lobehub/charts`     | lightweight SVG charts (Sparkline, BarList first)                                       | first dashboard need         |
+| `@lobehub/editor`     | CodeMirror wrapper                                                                      | first code-editing need      |
+| `@lobehub/icons`      | `FamilyMark` brand glyphs (blog/kvm/search/studio), lucide-react stays the UI icon peer | brand icon consolidation     |
+
+Governance per addition: playground demo + three-tier visual check + one consumer migrated before the fragment/component is declared stable.
+
+## 8. Governance
 
 1. Spec change → DESIGN.md (family) → tokens.css → release.
 2. New fragment → fragments.ts + this doc §3 → release.

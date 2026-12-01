@@ -1,5 +1,5 @@
 {
-  "name": "zjdesign-playground",
+  "name": "design",
   // Track the newest compatibility date supported by the repo's pinned
   // wrangler (bump it forward when upgrading wrangler; a pure static-assets
   // Worker consumes no runtime semantics, so the risk is near zero).
