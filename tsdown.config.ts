@@ -12,6 +12,7 @@ export default defineConfig([
       "src/brand/index.ts",
       "src/markdown/index.ts",
       "src/editor/index.ts",
+      "src/deck/index.ts",
       "src/layout/index.ts",
       "src/media/index.ts",
     ],

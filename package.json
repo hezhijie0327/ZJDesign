@@ -33,6 +33,10 @@
       "types": "./dist/brand/index.d.mts",
       "import": "./dist/brand/index.mjs"
     },
+    "./deck": {
+      "types": "./dist/deck/index.d.mts",
+      "import": "./dist/deck/index.mjs"
+    },
     "./hooks": {
       "types": "./dist/hooks/index.d.mts",
       "import": "./dist/hooks/index.mjs"
