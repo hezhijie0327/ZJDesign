@@ -131,46 +131,48 @@ export function App() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-ink">
-      <header className="app-bar sticky top-0 z-50 flex h-14 items-center justify-between border-b border-line/80 bg-bg/80 px-4 backdrop-blur-md">
-        <div className="flex items-baseline gap-3">
-          <a className="text-ink" href="#/">
-            <Wordmark className="text-xl">{t("brand.wordmark")}</Wordmark>
-          </a>
-          <span className={META}>{__APP_VERSION__}</span>
-        </div>
-        <div className="flex items-center gap-0.5">
-          {installable ? (
+      <header className="app-bar sticky top-0 z-50 border-b border-line/80 bg-bg/80 backdrop-blur-md">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4">
+          <div className="flex items-baseline gap-3">
+            <a className="text-ink" href="#/">
+              <Wordmark className="text-xl">{t("brand.wordmark")}</Wordmark>
+            </a>
+            <span className={META}>{__APP_VERSION__}</span>
+          </div>
+          <div className="flex items-center gap-0.5">
+            {installable ? (
+              <button
+                aria-label={t("header.install")}
+                className={cn(ICON_BTN)}
+                onClick={() => {
+                  void promptInstall();
+                }}
+                title={t("header.install")}
+                type="button"
+              >
+                <MonitorDown aria-hidden="true" className="size-4" />
+              </button>
+            ) : null}
+            <ThemeToggle
+              labels={{ auto: themeLabel, light: themeLabel, dark: themeLabel, black: themeLabel }}
+              variant="dynamic"
+            />
+            <button aria-label={langLabel} className={cn(ICON_BTN)} onClick={langCycle} title={langLabel} type="button">
+              <Languages aria-hidden="true" className="size-4" />
+            </button>
             <button
-              aria-label={t("header.install")}
-              className={cn(ICON_BTN)}
+              aria-expanded={menuOpen}
+              aria-label={t("nav.components")}
+              className={cn(ICON_BTN, "md:hidden")}
               onClick={() => {
-                void promptInstall();
+                setMenuOpen((v) => !v);
               }}
-              title={t("header.install")}
+              title={t("nav.components")}
               type="button"
             >
-              <MonitorDown aria-hidden="true" className="size-4" />
+              {menuOpen ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
             </button>
-          ) : null}
-          <ThemeToggle
-            labels={{ auto: themeLabel, light: themeLabel, dark: themeLabel, black: themeLabel }}
-            variant="dynamic"
-          />
-          <button aria-label={langLabel} className={cn(ICON_BTN)} onClick={langCycle} title={langLabel} type="button">
-            <Languages aria-hidden="true" className="size-4" />
-          </button>
-          <button
-            aria-expanded={menuOpen}
-            aria-label={t("nav.components")}
-            className={cn(ICON_BTN, "md:hidden")}
-            onClick={() => {
-              setMenuOpen((v) => !v);
-            }}
-            title={t("nav.components")}
-            type="button"
-          >
-            {menuOpen ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
-          </button>
+          </div>
         </div>
       </header>
       {menuOpen ? (
