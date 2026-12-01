@@ -21,7 +21,7 @@ export {
   type StatCardProps,
 } from "./Charts/index.ts";
 export { Collapse } from "./Collapse/index.ts";
-export { CopyButton, type CopyButtonProps } from "./CopyButton/index.ts";
+export { ClickToCopy, type ClickToCopyProps, CopyButton, type CopyButtonProps } from "./CopyButton/index.ts";
 export { Dropdown, type DropdownOption, type DropdownProps } from "./Dropdown/index.ts";
 export { IconButton, type IconButtonProps } from "./IconButton/index.ts";
 export { Kbd, ROW_LABEL } from "./Kbd/index.ts";
@@ -29,7 +29,8 @@ export { Modal, type ModalProps } from "./Modal/index.ts";
 export { Popover, type PopoverProps } from "./Popover/index.ts";
 export { ProgressBar } from "./ProgressBar/index.ts";
 export { SearchBox, type SearchBoxProps, type SearchSuggestion } from "./SearchBox/index.ts";
-export { EmptyState, type EmptyStateProps, SectionHeading } from "./SectionHeading/index.ts";
+export { EmptyState, type EmptyStateProps, SectionHeading, type SectionHeadingProps } from "./SectionHeading/index.ts";
+
 export { Segmented, type SegmentedProps } from "./Segmented/index.ts";
 export { Slider, type SliderProps } from "./Slider/index.ts";
 export { Switch, type SwitchProps } from "./Switch/index.ts";

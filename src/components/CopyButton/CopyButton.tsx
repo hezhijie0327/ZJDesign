@@ -1,42 +1,108 @@
 import { Check, Copy } from "lucide-react";
-import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 
+import { type CopyValue, useCopy } from "../../hooks/index.ts";
+import { cn } from "../../styles/index.ts";
 import { IconButton, type IconButtonProps } from "../IconButton/index.ts";
 
-export interface CopyButtonProps extends Omit<IconButtonProps, "label" | "children" | "onClick"> {
-  /** Text (or any clipboard payload) copied on click */
-  value: string;
+const PILL = "inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[13px] transition-colors";
+const PILL_IDLE = "text-ink-2 hover:border-accent hover:text-accent";
+
+export interface CopyButtonProps extends Omit<IconButtonProps, "label" | "children" | "onClick" | "value"> {
+  /** Text — or an async/computed getter (a markdown fetch, an export) */
+  value: CopyValue;
   /** Accessibility label; defaults to "Copy" */
   label?: string;
-  /** Success feedback duration in ms (default 2000) */
+  /** "icon" (default) renders the IconButton; "pill" renders the labelled
+   *  action pill (the share-card / copy-markdown shape) */
+  variant?: "icon" | "pill";
+  /** Pill-only: content before the label (an icon node) */
+  icon?: ReactNode;
+  /** Pill-only: visible text; defaults to the label */
+  text?: string;
+  /** Success feedback duration in ms (default 1600) */
   feedbackMs?: number;
 }
 
-/** Copy-to-clipboard icon button: swaps the icon for a check for a short
- *  feedback window after a successful write. */
-export function CopyButton({ value, label = "Copy", feedbackMs = 2000, ...props }: CopyButtonProps) {
-  const [copied, setCopied] = useState(false);
+/** Copy-to-clipboard button: swaps the glyph for a check during the
+ *  feedback window. Two shapes — the icon button (toolbars, meta rows)
+ *  and the labelled pill (share cards, copy-markdown actions). */
+export function CopyButton({
+  value,
+  label = "Copy",
+  variant = "icon",
+  icon,
+  text,
+  feedbackMs = 1600,
+  className,
+  ...props
+}: CopyButtonProps) {
+  const { copied, copy } = useCopy(feedbackMs);
 
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), feedbackMs);
-    return () => window.clearTimeout(timer);
-  }, [copied, feedbackMs]);
-
+  if (variant === "pill") {
+    return (
+      <button
+        aria-label={label}
+        className={cn(PILL, copied ? "border-ok text-ok" : PILL_IDLE, className)}
+        onClick={() => {
+          void copy(value);
+        }}
+        type="button"
+      >
+        {copied ? (
+          <Check aria-hidden="true" className="size-4" />
+        ) : (
+          (icon ?? <Copy aria-hidden="true" className="size-4" />)
+        )}
+        {text ?? label}
+      </button>
+    );
+  }
   return (
     <IconButton
       {...props}
+      className={className}
       label={label}
       onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(value);
-          setCopied(true);
-        } catch {
-          // clipboard unavailable (insecure context / denied permission)
-        }
+        await copy(value);
       }}
     >
       {copied ? <Check aria-hidden="true" className="text-ok" /> : <Copy aria-hidden="true" />}
     </IconButton>
+  );
+}
+
+export interface ClickToCopyProps {
+  value: CopyValue;
+  label?: string;
+  children: ReactNode;
+  className?: string;
+}
+
+/** Click-to-copy wrapper: the content itself is the copy trigger — click
+ *  (or Enter/Space) copies; the affordance costs no layout (cursor +
+ *  title only). Pair with a toast from the `copied`-capable `useCopy` or
+ *  let the browser's own copy semantics speak. */
+export function ClickToCopy({ value, label = "Copy", children, className }: ClickToCopyProps) {
+  const { copy } = useCopy();
+  return (
+    <div
+      aria-label={label}
+      className={cn("cursor-pointer", className)}
+      onClick={() => {
+        void copy(value);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          void copy(value);
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      title={label}
+    >
+      {children}
+    </div>
   );
 }
