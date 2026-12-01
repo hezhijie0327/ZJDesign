@@ -47,6 +47,12 @@ export { Drawer, type DrawerProps } from "./Drawer/index.ts";
 export { Dropdown, type DropdownOption, type DropdownProps } from "./Dropdown/index.ts";
 export { IconButton, type IconButtonProps } from "./IconButton/index.ts";
 export { Kbd, ROW_LABEL } from "./Kbd/index.ts";
+export {
+  attachMapController,
+  type MapApi,
+  type MapControllerOptions,
+  useMapZoom,
+} from "./MapShowcase/index.ts";
 export { Meter, type MeterProps } from "./Meter/index.ts";
 export { Modal, type ModalProps } from "./Modal/index.ts";
 export { Popover, type PopoverProps } from "./Popover/index.ts";
