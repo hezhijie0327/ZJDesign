@@ -59,7 +59,8 @@
     "./markdown": {
       "types": "./dist/markdown/index.d.mts",
       "import": "./dist/markdown/index.mjs"
-    }
+    },
+    "./favicons/*": "./dist/favicons/*"
   },
   "main": "./dist/index.mjs",
   "types": "./dist/index.d.mts",

@@ -20,6 +20,6 @@ export default defineConfig([
     clean: true,
     // peer deps stay external — the consumer provides react/lucide/tailwind
     external: [/^react(?:-dom)?(?:\/|$)/, /^lucide-react(?:\/|$)/],
-    copy: [{ from: "src/tokens", to: "dist/tokens" }],
+    copy: [{ from: "src/tokens", to: "dist/tokens" }, { from: "favicons", to: "dist/favicons" }],
   },
 ]);
