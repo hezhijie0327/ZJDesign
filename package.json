@@ -87,7 +87,9 @@
     "bump-compat": "node scripts/bump-compat-date.cjs",
     "bump-version": "node scripts/bump-version.mjs",
     "ci": "pnpm build && pnpm lint && pnpm check && pnpm test",
-    "audit": "vite build playground --config playground/vite.config.ts && node scripts/audit.mjs"
+    "audit": "vite build playground --config playground/vite.config.ts && node scripts/audit.mjs",
+    "precommit": "pnpm run ci",
+    "install-hooks": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "@types/mdast": "^4.0.4",

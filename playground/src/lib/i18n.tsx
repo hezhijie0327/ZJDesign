@@ -3,7 +3,7 @@
 // browser language) / en / zh — cycled by the header toggle and persisted in
 // localStorage ("zj-design-lang"), the family i18n contract.
 
-import { type ReactNode, createContext, useContext, useMemo, useState } from "react";
+import { createContext, type ReactNode, useContext, useMemo, useState } from "react";
 import { EN, type StringKey } from "./i18n/en.ts";
 import { ZH } from "./i18n/zh.ts";
 

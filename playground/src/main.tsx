@@ -9,10 +9,7 @@ import { I18nProvider } from "./lib/i18n.tsx";
 
 declare const __APP_VERSION__: string;
 
-class ErrorBoundary extends Component<
-  { children?: ReactNode },
-  { error: Error | null }
-> {
+class ErrorBoundary extends Component<{ children?: ReactNode }, { error: Error | null }> {
   state: { error: Error | null } = { error: null };
   static getDerivedStateFromError(error: Error) {
     return { error };
