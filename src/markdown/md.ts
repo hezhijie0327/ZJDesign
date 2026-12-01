@@ -43,3 +43,26 @@ export const MD = {
   /** ==mark==: the blog prose recipe — accent-soft chip, ink text */
   mark: "rounded bg-accent-soft px-0.5 text-ink",
 };
+
+/** The inline-code chip for the HTML-STRING renderers (the MD.code recipe
+    at string scale — react-markdown is not available to one-line chrome
+    like the intent narration or the run title). */
+const INLINE_CODE_CLS = "rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.875em] text-accent-hover";
+
+/** One-shot INLINE markdown -> safe html for the small chrome lines (the
+    run title, intent narrations, the think stream, ledger facts): escape
+    first, then pair up  and **bold** spans — an unpaired marker
+    stays literal.  Block syntax is not a one-liner's vocabulary and
+    passes through untouched.  Pure string in, safe html out (the caller
+    owns the dangerouslySetInnerHTML). */
+export function inlineMdHtml(text: string): string {
+  const escaped = text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+  return escaped
+    .replace(/`([^`\n]+)`/g, `<code class="${INLINE_CODE_CLS}">$1</code>`)
+    .replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>");
+}
