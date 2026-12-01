@@ -10,3 +10,4 @@ export {
   sharedRemarkWithMath,
 } from "./plugins.ts";
 export { Streamdown, type StreamdownProps } from "./Streamdown.tsx";
+export { extractToc, slugifyHeading, type TocItem as SlugTocItem } from "./slug.ts";

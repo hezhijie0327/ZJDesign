@@ -1,8 +1,13 @@
-import { Markdown, Streamdown } from "@hezhijie0327/zjdesign/markdown";
+import { Reader } from "@hezhijie0327/zjdesign/layout";
+import { extractToc, Markdown, Streamdown } from "@hezhijie0327/zjdesign/markdown";
 import { AudioPlayer, MediaEmbed, VideoPlayer } from "@hezhijie0327/zjdesign/media";
 import { CARD } from "@hezhijie0327/zjdesign/styles";
 import { useEffect, useState } from "react";
-import DEMO_MD from "../../../tests/fixtures/markdown-demo.md?raw";
+import DEMO_MD_RAW from "../../../tests/fixtures/markdown-demo.md?raw";
+
+/** the sample without its frontmatter — the document starts at the intro */
+const DEMO_BODY = DEMO_MD_RAW.replace(/^---[\s\S]*?---\n/, "");
+
 import { useT } from "../lib/i18n.tsx";
 
 const STREAM_SAMPLE = [
@@ -69,11 +74,11 @@ export function MarkdownSection() {
             every construct the pipeline renders, in one document. Heavy blocks
             (mermaid/geojson/stl) surface as code fences here — the plugin
             runners live app-side. */}
-        <div className="max-h-[32rem] overflow-y-auto rounded-xl border border-line bg-surface-2/20 p-4">
+        <Reader toc={extractToc(DEMO_BODY)} tocLabel={t("markdown.toc")}>
           <Markdown className="text-sm" normalize>
-            {DEMO_MD.replace(/^---[\s\S]*?---\n/, "")}
+            {DEMO_BODY}
           </Markdown>
-        </div>
+        </Reader>
         <video
           className="mt-4 w-full rounded-xl border border-line bg-surface-2"
           controls

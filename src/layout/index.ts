@@ -2,5 +2,6 @@ export { AppShell, type AppShellProps } from "./AppShell.tsx";
 export { BackToTop } from "./BackToTop.tsx";
 export { Footer } from "./Footer.tsx";
 export { NavBar, type NavBarProps } from "./NavBar.tsx";
+export { Reader, type ReaderProps } from "./Reader.tsx";
 export { type ScrollDirection, ScrollTo } from "./ScrollTo.tsx";
 export { TableOfContents, type TableOfContentsProps, type TocItem } from "./TableOfContents.tsx";

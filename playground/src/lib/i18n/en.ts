@@ -47,6 +47,7 @@ export const EN = {
   "charts.statNote": "Mono headline + signed delta + baseline trend — one card per metric (the dashboard first row).",
 
   // markdown
+  "markdown.toc": '"On this page"',
   "markdown.demoNote":
     "The family's full-syntax live sample (markdown-demo.md) — every construct the pipeline renders, one document.",
 

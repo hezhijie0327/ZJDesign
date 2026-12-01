@@ -13,6 +13,7 @@ import type { PluggableList } from "unified";
 
 import { LightboxRoot } from "../media/index.ts";
 import { MD } from "./md.ts";
+import { slugifyHeading } from "./slug.ts";
 
 /** Module-level singleton: a stable identity for the mapping — a fresh
  *  object per render makes react-markdown rebuild the whole tree on every
@@ -22,6 +23,29 @@ const FAMILY_MAP: Record<string, (props: Record<string, unknown>) => ReactNode> 
 import { normalizeEmphasis, SHARED_REMARK } from "./plugins.ts";
 
 const MATH_FENCE = /\$\$[\s\S]+?\$\$|^```math/m;
+
+/** A heading with its anchor id stamped (the slugifyHeading rule — the
+ *  same ids extractToc derives, so the reading pane's TOC links land). */
+function heading(tag: "h1" | "h2" | "h3" | "h4" | "h5" | "h6", cls: string) {
+  return ((props: Record<string, unknown>) => {
+    const Tag = tag;
+    const text = toStringChildren(props.children);
+    return (
+      <Tag className={cls} id={slugifyHeading(text)}>
+        {props.children as ReactNode}
+      </Tag>
+    );
+  }) as (props: Record<string, unknown>) => ReactNode;
+}
+
+function toStringChildren(node: unknown): string {
+  if (typeof node === "string") return node;
+  if (Array.isArray(node)) return node.map(toStringChildren).join("");
+  if (node !== null && typeof node === "object" && "props" in node) {
+    return toStringChildren((node as { props: { children?: unknown } }).props.children);
+  }
+  return "";
+}
 
 export interface MarkdownProps {
   /** Raw markdown text (static content or a settled stream) */
@@ -114,12 +138,12 @@ export function buildFamilyMap(): Record<string, (props: Record<string, unknown>
     }) as (props: Record<string, unknown>) => ReactNode;
 
   return {
-    h1: styled("h1", MD.h1),
-    h2: styled("h2", MD.h2),
-    h3: styled("h3", MD.h3),
-    h4: styled("h4", MD.h4),
-    h5: styled("h5", MD.h5),
-    h6: styled("h6", MD.h6),
+    h1: heading("h1", MD.h1),
+    h2: heading("h2", MD.h2),
+    h3: heading("h3", MD.h3),
+    h4: heading("h4", MD.h4),
+    h5: heading("h5", MD.h5),
+    h6: heading("h6", MD.h6),
     p: styled("p", MD.p),
     a: styled("a", MD.a),
     blockquote: styled("blockquote", MD.blockquote),
