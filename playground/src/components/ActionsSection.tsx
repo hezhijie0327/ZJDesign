@@ -1,6 +1,18 @@
-import { Button, CopyButton, Dropdown, Kbd, Segmented, Slider, Switch, Toaster, toast } from "@hezhijie0327/zjdesign";
+import {
+  Button,
+  CopyButton,
+  Dropdown,
+  Icon,
+  Kbd,
+  Segmented,
+  Slider,
+  Switch,
+  Toaster,
+  Typography,
+  toast,
+} from "@hezhijie0327/zjdesign";
 import { CARD, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
-import { Save } from "lucide-react";
+import { Camera, Save } from "lucide-react";
 import { useState } from "react";
 
 import { useT } from "../lib/i18n.tsx";
@@ -78,6 +90,21 @@ export function ActionsSection() {
             <Kbd>K</Kbd>
           </span>
           <CopyButton value="hello zjdesign" label={t("label.copy")} />
+          <Typography size="xs" tone="ink-3" font="mono">
+            12px meta floor
+          </Typography>
+          <Typography size="base" tone="ink">
+            16px body
+          </Typography>
+          <Typography size="lg" tone="accent" font="serif">
+            18px serif accent
+          </Typography>
+          <Icon size={4}>
+            <Save aria-hidden="true" />
+          </Icon>
+          <Icon size={5}>
+            <Camera aria-hidden="true" />
+          </Icon>
         </div>
       </section>
 

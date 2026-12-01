@@ -9,7 +9,12 @@
     "noEmit": true,
     "skipLibCheck": true,
     "types": ["vite/client"],
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@hezhijie0327/zjdesign": ["../src/index.ts"],
+      "@hezhijie0327/zjdesign/*": ["../src/*"],
+      "mdast-util-mark": ["../src/types/mdast-util-mark.d.ts"]
+    }
   },
   "include": ["src", "vite.config.ts"]
 }

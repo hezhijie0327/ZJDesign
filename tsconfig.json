@@ -14,7 +14,9 @@
     "noEmit": true,
     "forceConsistentCasingInFileNames": true,
     "paths": {
-      "mdast-util-mark": ["./src/types/mdast-util-mark.d.ts"]
+      "mdast-util-mark": ["./src/types/mdast-util-mark.d.ts"],
+      "@hezhijie0327/zjdesign": ["./src/index.ts"],
+      "@hezhijie0327/zjdesign/*": ["./src/*"]
     }
   },
   "include": ["src", "playground", "tests", "src/types"]
