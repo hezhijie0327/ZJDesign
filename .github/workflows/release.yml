@@ -76,4 +76,6 @@ jobs:
           echo "releasing ${STAMPED}"
 
       - name: Publish (OIDC trusted publishing — provenance is automatic)
-        run: npm publish --access public
+        # prerelease versions require an explicit dist-tag; latest is exactly
+        # what we want — the newest commit always becomes the install target
+        run: npm publish --access public --tag latest
