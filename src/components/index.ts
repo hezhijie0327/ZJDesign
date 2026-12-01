@@ -32,6 +32,7 @@ export { SearchBox, type SearchBoxProps, type SearchSuggestion } from "./SearchB
 export { EmptyState, type EmptyStateProps, SectionHeading, type SectionHeadingProps } from "./SectionHeading/index.ts";
 export { Segmented, type SegmentedProps } from "./Segmented/index.ts";
 export {
+  Card,
   CompactPager,
   type CompactPagerProps,
   SectionLabel,
