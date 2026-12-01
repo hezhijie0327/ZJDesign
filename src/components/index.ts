@@ -10,4 +10,6 @@ export { ProgressBar } from "./ProgressBar/index.ts";
 export { Segmented, type SegmentedProps } from "./Segmented/index.ts";
 export { Slider, type SliderProps } from "./Slider/index.ts";
 export { Switch, type SwitchProps } from "./Switch/index.ts";
+export { Table, type TableColumn, type TableProps } from "./Table/index.ts";
+export { LanguageToggle, ThemeToggle } from "./ThemeToggle/index.ts";
 export { getToasts, subscribeToasts, Toaster, type ToastItem, toast } from "./Toast/index.ts";

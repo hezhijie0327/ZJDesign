@@ -29,25 +29,33 @@
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
     },
-    "./styles": {
-      "types": "./dist/styles/index.d.mts",
-      "import": "./dist/styles/index.mjs"
+    "./brand": {
+      "types": "./dist/brand/index.d.mts",
+      "import": "./dist/brand/index.mjs"
     },
     "./hooks": {
       "types": "./dist/hooks/index.d.mts",
       "import": "./dist/hooks/index.mjs"
     },
+    "./layout": {
+      "types": "./dist/layout/index.d.mts",
+      "import": "./dist/layout/index.mjs"
+    },
+    "./media": {
+      "types": "./dist/media/index.d.mts",
+      "import": "./dist/media/index.mjs"
+    },
+    "./package.json": "./package.json",
     "./paper": {
       "types": "./dist/paper/index.d.mts",
       "import": "./dist/paper/index.mjs"
     },
-    "./brand": {
-      "types": "./dist/brand/index.d.mts",
-      "import": "./dist/brand/index.mjs"
+    "./styles": {
+      "types": "./dist/styles/index.d.mts",
+      "import": "./dist/styles/index.mjs"
     },
     "./tokens": "./dist/tokens/index.css",
-    "./tokens/*.css": "./dist/tokens/*.css",
-    "./package.json": "./package.json"
+    "./tokens/*.css": "./dist/tokens/*.css"
   },
   "main": "./dist/index.mjs",
   "types": "./dist/index.d.mts",
@@ -64,10 +72,11 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "vitest run",
-    "dev": "vite serve playground",
-    "playground:build": "vite build playground",
-    "deploy:playground": "vite build playground --config playground/vite.config.ts && wrangler deploy -c playground/wrangler.jsonc",
-    "bump-compat": "node scripts/bump-compat-date.cjs"
+    "dev": "pnpm --filter zjdesign-playground run dev",
+    "playground:build": "pnpm --filter zjdesign-playground run build",
+    "deploy:playground": "pnpm --filter zjdesign-playground run deploy",
+    "bump-compat": "node scripts/bump-compat-date.cjs",
+    "bump-version": "node scripts/bump-version.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

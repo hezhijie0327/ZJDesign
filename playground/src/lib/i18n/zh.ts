@@ -1,0 +1,68 @@
+// 简体中文词库：与 en.ts 的 StringKey 一一对应，缺 key / 拼错 key 编译报错。
+// EN（en.ts）是基准，本文件提供全量中文文案。
+
+import type { StringKey } from "./en.ts";
+
+export const ZH: Record<StringKey, string> = {
+  // header
+  "header.themeAuto": "主题：跟随系统",
+  "header.themeLight": "主题：亮色",
+  "header.themeDark": "主题：暗色",
+  "header.themeBlack": "主题：纯黑（OLED）",
+  "header.langSystem": "语言：跟随系统",
+  "header.langEn": "语言：English",
+  "header.langZh": "语言：中文",
+
+  // hero
+  "hero.eyebrow": "组件演示",
+  "hero.title": "暖纸墨金",
+  "hero.subtitle": "家族全部组件，落在家族的纸面上。",
+
+  // sections
+  "section.actions": "操作",
+  "section.display": "展示",
+  "section.paper": "纸张语言",
+  "section.overlay": "浮层与反馈",
+  "section.brand": "品牌",
+  "nav.components": "组件",
+
+  // actions
+  "button.primary": "主要",
+  "button.outline": "描边",
+  "button.ghost": "幽灵",
+  "button.danger": "危险",
+  "control.mode": "模式",
+  "control.quick": "快速",
+  "control.pro": "专业",
+  "control.device": "设备",
+  "device.macbook": "MacBook Pro",
+  "device.display": "Studio 显示器",
+  "control.volume": "音量",
+  "label.keybinds": "快捷键",
+  "label.copy": "复制",
+  "label.chips": "徽章与元信息",
+
+  // paper
+  "paper.goldStrip": "金色纸条",
+  "paper.noteTitle": "种子物理胶带的便签纸",
+  "paper.noteMeta": "确定性 ±4..7° 微倾角",
+
+  // overlay & feedback
+  "overlay.openModal": "打开模态",
+  "overlay.show": "展开",
+  "overlay.hide": "收起",
+  "overlay.collapsed": "折叠内容经 grid-rows 0fr → 1fr 平滑过渡。",
+  "overlay.popoverRow": "气泡行",
+  "modal.title": "家族模态",
+  "modal.body": "墨色遮罩 + 模糊，纸面板浮起，240ms 退场窗口。",
+  "modal.cancel": "取消",
+  "modal.confirm": "确认",
+  "alert.body": "危险警示内容（role=alert 留在调用点）",
+  "toast.saved": "已保存",
+  "toast.failed": "连接失败",
+  "toast.done": "完成",
+
+  // brand
+  "brand.wordmark": "ZJDesign",
+  "brand.ghost": "ZJ",
+};

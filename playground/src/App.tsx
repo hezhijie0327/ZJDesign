@@ -1,0 +1,96 @@
+import { ThemeToggle, useTheme } from "@hezhijie0327/zjdesign";
+import { Wordmark } from "@hezhijie0327/zjdesign/brand";
+import { cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
+import { Languages } from "lucide-react";
+import { ActionsSection } from "./components/ActionsSection.tsx";
+import { BrandSection } from "./components/BrandSection.tsx";
+import { DisplaySection } from "./components/DisplaySection.tsx";
+import { OverlaySection } from "./components/OverlaySection.tsx";
+import { PaperSection } from "./components/PaperSection.tsx";
+import { SectionHeading } from "./components/SectionHeading.tsx";
+import { useT } from "./lib/i18n.tsx";
+
+const NAV = [
+  { id: "actions", eyebrow: "01", key: "section.actions" },
+  { id: "display", eyebrow: "02", key: "section.display" },
+  { id: "paper", eyebrow: "03", key: "section.paper" },
+  { id: "overlay", eyebrow: "04", key: "section.overlay" },
+  { id: "brand", eyebrow: "05", key: "section.brand" },
+] as const;
+
+export function App() {
+  const { t, pref } = useT();
+  const { style, cycle } = useTheme();
+  void pref;
+  void cycle;
+
+  const themeLabel =
+    style === "auto"
+      ? t("header.themeAuto")
+      : style === "light"
+        ? t("header.themeLight")
+        : style === "dark"
+          ? t("header.themeDark")
+          : t("header.themeBlack");
+  const langLabel =
+    pref === "system" ? t("header.langSystem") : pref === "en" ? t("header.langEn") : t("header.langZh");
+
+  return (
+    <div className="flex min-h-dvh flex-col bg-bg text-ink">
+      <header className="app-bar sticky top-0 z-50 flex h-14 items-center justify-between border-b border-line/80 bg-bg/80 px-4 backdrop-blur-md">
+        <div className="flex items-baseline gap-3">
+          <Wordmark className="text-xl">{t("brand.wordmark")}</Wordmark>
+          <span className={META}>{__APP_VERSION__}</span>
+        </div>
+        <div className="flex items-center gap-0.5">
+          <span className={cn(META, "me-2 hidden sm:inline")}>{style}</span>
+          <ThemeToggle
+            labels={{ auto: themeLabel, light: themeLabel, dark: themeLabel, black: themeLabel }}
+            variant="dynamic"
+          />
+          <button aria-label={langLabel} className={cn(ICON_BTN)} onClick={cycle} title={langLabel} type="button">
+            <Languages aria-hidden="true" className="size-4" />
+          </button>
+        </div>
+      </header>
+
+      <div className="container mx-auto flex min-w-0 flex-1 gap-8 px-4 pb-20 pt-10">
+        <nav aria-label={t("nav.components")} className="sticky top-[4.5rem] hidden h-fit w-44 shrink-0 md:block">
+          <p className={cn(EYEBROW, "mb-3")}>{t("nav.components")}</p>
+          <ul className="space-y-1.5">
+            {NAV.map((item) => (
+              <li key={item.id}>
+                <a
+                  className="block rounded-lg px-2 py-1 text-sm text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+                  href={`#${item.id}`}
+                >
+                  {t(item.key)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <main className="min-w-0 flex-1">
+          <p className={EYEBROW}>{t("hero.eyebrow")}</p>
+          <h1 className="mb-1 font-serif text-3xl font-black">
+            {t("hero.title")}
+            <span style={{ color: "var(--accent-strong)" }}>.</span>
+          </h1>
+          <p className="mb-10 text-sm text-ink-2">{t("hero.subtitle")}</p>
+
+          {NAV.map((item) => (
+            <section key={item.id} aria-labelledby={item.id}>
+              <SectionHeading id={item.id} eyebrow={item.eyebrow} title={t(item.key)} />
+              {item.id === "actions" && <ActionsSection />}
+              {item.id === "display" && <DisplaySection />}
+              {item.id === "paper" && <PaperSection />}
+              {item.id === "overlay" && <OverlaySection />}
+              {item.id === "brand" && <BrandSection />}
+            </section>
+          ))}
+        </main>
+      </div>
+    </div>
+  );
+}

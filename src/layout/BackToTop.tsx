@@ -1,0 +1,44 @@
+import { useEffect, useState } from "react";
+
+import { cn, ICON_BTN } from "../styles/index.ts";
+
+/** Back-to-top: a floating icon button that appears after scrolling past the
+ *  fold (the ZJBlog threshold is 400px), with the reduced-motion guard
+ *  collapsing the transition. */
+export function BackToTop({ label = "Back to top", threshold = 400 }: { label?: string; threshold?: number }) {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > threshold);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [threshold]);
+
+  return (
+    <button
+      aria-label={label}
+      className={cn(
+        ICON_BTN,
+        "fixed bottom-6 end-6 z-40 border border-line bg-surface shadow-pop transition-opacity",
+        visible ? "opacity-100" : "pointer-events-none opacity-0",
+      )}
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      title={label}
+      type="button"
+    >
+      <svg
+        aria-hidden="true"
+        className="size-4"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+        viewBox="0 0 24 24"
+      >
+        <path d="m18 15-6-6-6 6" />
+      </svg>
+    </button>
+  );
+}
