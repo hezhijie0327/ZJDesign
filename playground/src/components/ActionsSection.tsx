@@ -9,8 +9,8 @@ import {
   Slider,
   Switch,
   Toaster,
-  toast,
   Typography,
+  toast,
 } from "@hezhijie0327/zjdesign";
 import { CARD, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { Camera, Save } from "lucide-react";

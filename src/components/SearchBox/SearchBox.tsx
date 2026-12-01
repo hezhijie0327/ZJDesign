@@ -67,6 +67,9 @@ export function SearchBox({
           "flex items-center gap-1 rounded-full border border-line bg-surface shadow-card transition-shadow focus-within:border-ink-3/40",
           bare ? "pe-2 ps-4" : "h-12 w-full pe-2 ps-5",
         )}
+        onBlur={(event) => {
+          if (!rootRef.current?.contains(event.relatedTarget as Node)) setOpen(false);
+        }}
         onSubmit={(event) => {
           event.preventDefault();
           setOpen(false);
