@@ -21,7 +21,7 @@ const ROOT = resolve(HERE, "..");
 const OUT_DIR = join(ROOT, "playground", "dist");
 let BASE = "http://127.0.0.1:0";
 const ARCHIVE_ROOT = process.env.LH_ARCHIVE_DIR ?? join(ROOT, ".lighthouse-archive");
-const MOBILE = process.env.LH_FORM_FACTOR === "mobile";
+const FORM_FACTORS = process.env.LH_FORM_FACTOR ? [process.env.LH_FORM_FACTOR] : ["desktop", "mobile"];
 
 const THRESHOLDS = {
   performance: 90,
@@ -137,26 +137,20 @@ function reserveFreePort() {
   });
 }
 
-async function main() {
-  if (!existsSync(join(OUT_DIR, "index.html"))) {
-    throw new Error("dist/ missing or not built — run pnpm build first");
-  }
-  resolveBrowserPath();
-
-  const server = await serveStatic(OUT_DIR, 0);
+async function runOnce(MOBILE, server) {
   const address = server.address();
   if (!address || typeof address === "string") {
     throw new Error("audit server did not report a listen port");
   }
   BASE = `http://127.0.0.1:${address.port}`;
-
-  /** @type {import("chrome-launcher").LaunchedChrome | undefined} */
-  let chrome;
   let failed = false;
   const runDir = join(
     ARCHIVE_ROOT,
     `${new Date().toISOString().replace(/[:.]/g, "-")}${MOBILE ? "-mobile" : "-desktop"}`,
   );
+
+  /** @type {import("chrome-launcher").LaunchedChrome | undefined} */
+  let chrome;
 
   try {
     await waitFor(`${BASE}/`);
@@ -171,7 +165,8 @@ async function main() {
     chrome = await launch({ port: debugPort, chromeFlags: ["--headless=new"] });
     const port = chrome.port;
     const url = `${BASE}/`;
-    console.log(`\n/${MOBILE ? "  (mobile)" : ""}`);
+    console.log(`
+/${MOBILE ? "  (mobile)" : ""}`);
 
     const result = await lighthouse(url, { port, output: "json" }, config);
     const lhr = result?.lhr;
@@ -211,7 +206,42 @@ async function main() {
       join(runDir, "scores.json"),
       JSON.stringify({ form_factor: MOBILE ? "mobile" : "desktop", pages: { "/": pageScores } }, null, 2),
     );
-    console.log(`\narchived: ${runDir}`);
+    console.log(`
+archived: ${runDir}`);
+  } finally {
+    if (chrome) {
+      try {
+        await chrome.kill();
+      } catch {
+        // cleanup errors do not affect the audit result
+      }
+    }
+  }
+
+  return failed;
+}
+
+async function main() {
+  if (!existsSync(join(OUT_DIR, "index.html"))) {
+    throw new Error("dist/ missing or not built — run pnpm build first");
+  }
+  resolveBrowserPath();
+
+  const server = await serveStatic(OUT_DIR, 0);
+  const address = server.address();
+  if (!address || typeof address === "string") {
+    throw new Error("audit server did not report a listen port");
+  }
+  BASE = `http://127.0.0.1:${address.port}`;
+
+  /** @type {import("chrome-launcher").LaunchedChrome | undefined} */
+  let chrome;
+  const failures = [];
+
+  try {
+    for (const MOBILE of FORM_FACTORS) {
+      failures.push(await runOnce(MOBILE, server));
+    }
   } finally {
     if (chrome) {
       try {
@@ -223,8 +253,7 @@ async function main() {
     server.close();
   }
 
-  console.log(failed ? "\naudit FAILED" : "\naudit passed");
-  process.exitCode = failed ? 1 : 0;
+  process.exitCode = failures.some(Boolean) ? 1 : 0;
 }
 
 main().catch((error) => {

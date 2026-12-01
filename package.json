@@ -60,7 +60,11 @@
       "types": "./dist/markdown/index.d.mts",
       "import": "./dist/markdown/index.mjs"
     },
-    "./favicons/*": "./dist/favicons/*"
+    "./favicons/*": "./dist/favicons/*",
+    "./editor": {
+      "types": "./dist/editor/index.d.mts",
+      "import": "./dist/editor/index.mjs"
+    }
   },
   "main": "./dist/index.mjs",
   "types": "./dist/index.d.mts",

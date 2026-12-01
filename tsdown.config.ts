@@ -11,6 +11,7 @@ export default defineConfig([
       "src/paper/index.ts",
       "src/brand/index.ts",
       "src/markdown/index.ts",
+      "src/editor/index.ts",
     ],
     outDir: "dist",
     format: "esm",
@@ -20,6 +21,9 @@ export default defineConfig([
     clean: true,
     // peer deps stay external — the consumer provides react/lucide/tailwind
     external: [/^react(?:-dom)?(?:\/|$)/, /^lucide-react(?:\/|$)/],
-    copy: [{ from: "src/tokens", to: "dist/tokens" }, { from: "favicons", to: "dist/favicons" }],
+    copy: [
+      { from: "src/tokens", to: "dist/tokens" },
+      { from: "favicons", to: "dist/favicons" },
+    ],
   },
 ]);
