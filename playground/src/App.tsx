@@ -30,7 +30,7 @@ export function App() {
   // the tab title follows the UI language
   useEffect(() => {
     document.title = t("site.title");
-  }, [lang, t]);
+  }, [t]); // t flips when the locale (or its resolved language) changes
 
   const themeLabel =
     style === "auto"
