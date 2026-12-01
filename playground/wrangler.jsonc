@@ -1,0 +1,25 @@
+{
+  "name": "zjdesign-playground",
+  // Track the newest compatibility date supported by the repo's pinned
+  // wrangler (bump it forward when upgrading wrangler; a pure static-assets
+  // Worker consumes no runtime semantics, so the risk is near zero).
+  "compatibility_date": "2026-11-13",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  "cache": {
+    "enabled": true
+  },
+  "placement": {
+    "mode": "smart"
+  },
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    }
+  }
+}

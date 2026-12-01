@@ -59,10 +59,14 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Stamp the commit sha (X.Y.Z+sha7 build metadata)
+      - name: Stamp the commit sha (X.Y.Z-sha7 prerelease)
+        # npm strips `+build-metadata` on publish ("version was cleaned"), so
+        # the per-commit suffix uses the prerelease slot instead: 0.1.4-82a5a71
+        # — unique per commit, never burns a semver number, and the latest
+        # dist-tag always lands on the newest publish.
         run: |
-          VERSION=$(node -p "require('./package.json').version.split('+')[0]")
-          STAMPED="${VERSION}+${GITHUB_SHA::7}"
+          VERSION=$(node -p "require('./package.json').version.split('-')[0].split('+')[0]")
+          STAMPED="${VERSION}-${GITHUB_SHA::7}"
           node -e "
             const fs = require('fs');
             const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));

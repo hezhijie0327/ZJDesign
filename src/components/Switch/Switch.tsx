@@ -30,7 +30,7 @@ export function Switch({ checked, onChange, label, className, disabled }: Switch
         aria-hidden="true"
         className={cn(
           "absolute top-1/2 size-4 -translate-y-1/2 rounded-full shadow-card transition-all",
-          checked ? "left-[calc(100%-1.125rem)] bg-accent-contrast" : "left-0.5 bg-ink-3",
+          checked ? "left-[calc(100%-1.125rem)] bg-surface" : "left-0.5 border border-line bg-surface",
         )}
       />
     </button>

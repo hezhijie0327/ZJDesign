@@ -1,7 +1,8 @@
-import { Camera, Check, Printer, Save, Send, Settings, SunMoon } from "lucide-react";
-import "./global.css";
+import { Camera, Check, Languages, Printer, Save, Send, Settings, SunMoon } from "lucide-react";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
+
+import "./global.css";
 
 import { Wordmark } from "../../src/brand/index.ts";
 import {
@@ -34,6 +35,88 @@ import {
   SECTION,
 } from "../../src/styles/index.ts";
 
+/** Playground i18n: EN is the baseline dictionary; zh mirrors it. */
+const STRINGS = {
+  en: {
+    langLabel: "中文",
+    hero: "Warm paper",
+    eyebrow: "PLAYGROUND",
+    buttons: "Buttons",
+    icons: "Icon buttons + chips",
+    controls: "Segmented + Switch + Slider",
+    paper: "Paper language",
+    overlays: "Popover + Modal + Collapse",
+    feedback: "Alert + progress",
+    primary: "Primary",
+    outline: "Outline",
+    ghost: "Ghost",
+    danger: "Danger",
+    mode: "Mode",
+    quick: "Quick",
+    pro: "Pro",
+    device: "Device",
+    macbook: "MacBook Pro",
+    display: "Studio Display",
+    volume: "Volume",
+    goldStrip: "Gold strip",
+    paperNote: "Paper note with seeded tape",
+    paperNoteMeta: "deterministic ±4..7° rotation",
+    openModal: "Open modal",
+    showDetails: "Show",
+    hideDetails: "Hide",
+    collapsed: "Collapsed content folds via grid-rows 0fr → 1fr.",
+    popoverRow: "Popover row",
+    modalTitle: "Family modal",
+    modalBody: "Ink scrim + blur, paper panel floats up, 240 ms exit window.",
+    cancel: "Cancel",
+    confirm: "Confirm",
+    alertBody: "Danger alert body (role=alert stays at the call site)",
+    saved: "Saved",
+    failed: "Failed to connect",
+    done: "Done",
+  },
+  zh: {
+    langLabel: "English",
+    hero: "暖纸墨金",
+    eyebrow: "组件演示",
+    buttons: "按钮",
+    icons: "图标按钮 + 徽章",
+    controls: "分段控件 + 开关 + 滑杆",
+    paper: "纸张语言",
+    overlays: "气泡 + 模态 + 折叠",
+    feedback: "警示 + 进度",
+    primary: "主要",
+    outline: "描边",
+    ghost: "幽灵",
+    danger: "危险",
+    mode: "模式",
+    quick: "快速",
+    pro: "专业",
+    device: "设备",
+    macbook: "MacBook Pro",
+    display: "Studio 显示器",
+    volume: "音量",
+    goldStrip: "金色纸条",
+    paperNote: "种子物理胶带的便签纸",
+    paperNoteMeta: "确定性 ±4..7° 微倾角",
+    openModal: "打开模态",
+    showDetails: "展开",
+    hideDetails: "收起",
+    collapsed: "折叠内容经 grid-rows 0fr → 1fr 平滑过渡。",
+    popoverRow: "气泡行",
+    modalTitle: "家族模态",
+    modalBody: "墨色遮罩 + 模糊，纸面板浮起，240ms 退场窗口。",
+    cancel: "取消",
+    confirm: "确认",
+    alertBody: "危险警示内容（role=alert 留在调用点）",
+    saved: "已保存",
+    failed: "连接失败",
+    done: "完成",
+  },
+} as const;
+
+type Lang = keyof typeof STRINGS;
+
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className={CARD} style={{ padding: "1.25rem" }}>
@@ -45,6 +128,8 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 
 function App() {
   const { style, dark, cycle } = useTheme();
+  const [lang, setLang] = useState<Lang>("en");
+  const t = STRINGS[lang];
   const [segment, setSegment] = useState<"quick" | "pro">("quick");
   const [switchOn, setSwitchOn] = useState(true);
   const [slider, setSlider] = useState(72);
@@ -65,28 +150,32 @@ function App() {
               className={dark ? "theme-icon theme-icon-dark" : "theme-icon theme-icon-light"}
             />
           </IconButton>
+          <IconButton label={t.langLabel} onClick={() => setLang(lang === "en" ? "zh" : "en")}>
+            <Languages aria-hidden="true" />
+          </IconButton>
         </div>
       </header>
 
       <main className={SECTION}>
-        <p className={EYEBROW}>PLAYGROUND</p>
+        <p className={EYEBROW}>{t.eyebrow}</p>
         <h1 className="mb-8 font-serif text-3xl font-black">
-          Warm paper<span style={{ color: "var(--accent-strong)" }}>.</span>
+          {t.hero}
+          <span style={{ color: "var(--accent-strong)" }}>.</span>
         </h1>
 
         <div className="grid gap-6 md:grid-cols-2">
-          <Card title="Buttons">
-            <Button variant="primary" onClick={() => toast("Saved", "ok")}>
-              <Save aria-hidden="true" className="size-4" /> Primary
+          <Card title={t.buttons}>
+            <Button variant="primary" onClick={() => toast(t.saved)}>
+              <Save aria-hidden="true" className="size-4" /> {t.primary}
             </Button>
-            <Button variant="outline">Outline</Button>
-            <Button variant="ghost">Ghost</Button>
-            <Button variant="danger" onClick={() => toast("Failed to connect", "danger")}>
-              Danger
+            <Button variant="outline">{t.outline}</Button>
+            <Button variant="ghost">{t.ghost}</Button>
+            <Button variant="danger" onClick={() => toast(t.failed, "danger")}>
+              {t.danger}
             </Button>
           </Card>
 
-          <Card title="Icon buttons + chips">
+          <Card title={t.icons}>
             <IconButton label="Camera">
               <Camera aria-hidden="true" />
             </IconButton>
@@ -102,48 +191,48 @@ function App() {
             <span className={META}>2026-12-01</span>
           </Card>
 
-          <Card title="Segmented + Switch + Slider">
+          <Card title={t.controls}>
             <Segmented
-              label="Mode"
+              label={t.mode}
               value={segment}
               options={[
-                { value: "quick", label: "Quick" },
-                { value: "pro", label: "Pro" },
+                { value: "quick", label: t.quick },
+                { value: "pro", label: t.pro },
               ]}
               onChange={setSegment}
             />
             <Switch checked={switchOn} onChange={setSwitchOn} label="Demo switch" />
             <div className="w-full">
-              <Slider value={slider} min={0} max={100} onChange={setSlider} label="Volume" display={`${slider}%`} />
+              <Slider value={slider} min={0} max={100} onChange={setSlider} label={t.volume} display={slider + "%"} />
             </div>
             <div className="w-full">
               <Dropdown
-                label="Device"
+                label={t.device}
                 value={dropdown}
                 options={[
-                  { value: "a", label: "MacBook Pro" },
-                  { value: "b", label: "Studio Display" },
+                  { value: "a", label: t.macbook },
+                  { value: "b", label: t.display },
                 ]}
                 onChange={setDropdown}
               />
             </div>
           </Card>
 
-          <Card title="Paper language">
+          <Card title={t.paper}>
             <button
               type="button"
-              className="inline-flex h-10 items-center gap-2 px-5 text-sm font-medium text-ink transition-all hover:-translate-y-0.5 hover:rotate-0 -rotate-1 [--strip:var(--accent-strong)] paper-strip"
+              className="paper-strip -rotate-1 inline-flex h-10 items-center gap-2 px-5 text-sm font-medium text-ink transition-all hover:-translate-y-0.5 hover:rotate-0 [--strip:var(--accent-strong)]"
             >
-              Gold strip
+              {t.goldStrip}
             </button>
-            <div className="relative mt-4 p-4 paper-note" style={{ transform: "rotate(-0.35deg)" }}>
+            <div className="paper-note relative mt-4 p-4" style={{ transform: "rotate(-0.35deg)" }}>
               <Tape seed="demo-note" corner="center" className="w-20 opacity-80" />
-              <p className="font-serif text-lg">Paper note with seeded tape</p>
-              <p className={META}>deterministic ±4..7° rotation</p>
+              <p className="font-serif text-lg">{t.paperNote}</p>
+              <p className={META}>{t.paperNoteMeta}</p>
             </div>
           </Card>
 
-          <Card title="Popover + Modal + Collapse">
+          <Card title={t.overlays}>
             <button
               type="button"
               onClick={() => setPopover(true)}
@@ -152,19 +241,19 @@ function App() {
               Popover <Check aria-hidden="true" className="size-3.5" />
             </button>
             <Button variant="outline" onClick={() => setModal(true)}>
-              Open modal
+              {t.openModal}
             </Button>
             <button type="button" onClick={() => setCollapse((v) => !v)} className={META}>
-              {collapse ? "Hide" : "Show"} details
+              {collapse ? t.hideDetails : t.showDetails}
             </button>
             <Collapse open={collapse}>
-              <p className="pt-2 text-sm text-ink-2">Collapsed content folds via grid-rows 0fr → 1fr.</p>
+              <p className="pt-2 text-sm text-ink-2">{t.collapsed}</p>
             </Collapse>
             <div className="relative">
               <Popover open={popover} onClose={() => setPopover(false)} anchorRef={{ current: null }}>
                 <div className={DIVIDE_LIST}>
                   <div className={LIST_ROW}>
-                    <span className="text-sm">Popover row</span>
+                    <span className="text-sm">{t.popoverRow}</span>
                     <Send aria-hidden="true" className="size-4 text-ink-3" />
                   </div>
                 </div>
@@ -172,9 +261,9 @@ function App() {
             </div>
           </Card>
 
-          <Card title="Alert + progress">
+          <Card title={t.feedback}>
             <div role="alert" className={ALERT_DANGER}>
-              Danger alert body (role=alert stays at the call site)
+              {t.alertBody}
             </div>
             <div className="w-full">
               <ProgressBar />
@@ -184,22 +273,22 @@ function App() {
         </div>
       </main>
 
-      <Modal open={modal} onClose={() => setModal(false)} label="Demo modal">
+      <Modal open={modal} onClose={() => setModal(false)} label={t.modalTitle}>
         <div className="p-6">
-          <h3 className="mb-2 font-serif text-xl font-semibold">Family modal</h3>
-          <p className="text-sm text-ink-2">Ink scrim + blur, paper panel floats up, 240 ms exit window.</p>
+          <h3 className="mb-2 font-serif text-xl font-semibold">{t.modalTitle}</h3>
+          <p className="text-sm text-ink-2">{t.modalBody}</p>
           <div className="mt-5 flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setModal(false)}>
-              Cancel
+              {t.cancel}
             </Button>
             <Button
               variant="primary"
               onClick={() => {
                 setModal(false);
-                toast("Done");
+                toast(t.done);
               }}
             >
-              Confirm
+              {t.confirm}
             </Button>
           </div>
         </div>
