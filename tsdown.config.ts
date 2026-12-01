@@ -1,0 +1,18 @@
+import { defineConfig } from "tsdown";
+
+// Multi-entry build (lobe-ui style): one ESM entry per public subpath, shared
+// chunks extracted automatically; CSS ships verbatim under dist/tokens/.
+export default defineConfig([
+  {
+    entry: ["src/index.ts", "src/styles/index.ts", "src/hooks/index.ts", "src/paper/index.ts", "src/brand/index.ts"],
+    outDir: "dist",
+    format: "esm",
+    dts: true,
+    // emit .js / .d.ts (matches the package.json exports map)
+    fixedExtension: true,
+    clean: true,
+    // peer deps stay external — the consumer provides react/lucide/tailwind
+    external: [/^react(?:-dom)?(?:\/|$)/, /^lucide-react(?:\/|$)/],
+    copy: [{ from: "src/tokens", to: "dist/tokens" }],
+  },
+]);

@@ -1,0 +1,9 @@
+/* Playground CSS entry: the consumer setup ZJDesign documents. */
+@import "tailwindcss";
+@import "../../src/tokens/index.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Scan the library sources for fragment/utility classes (in a real consumer
+   this points at node_modules/@hezhijie0327/zjdesign/dist). */
+@source "../../src";

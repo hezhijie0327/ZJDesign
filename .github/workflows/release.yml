@@ -1,0 +1,68 @@
+name: Release
+
+# Publish @hezhijie0327/zjdesign to npm via OIDC trusted publishing —
+# no NPM_TOKEN secret is required. The npm CLI (>= 11.5.1, bundled with
+# Node 24) exchanges the GitHub Actions OIDC token for a short-lived
+# publish credential; the package must list this repo + workflow in its
+# npmjs.com "Trusted Publisher" settings (one-time setup).
+#
+# Tag flow: bump package.json version → commit → tag v<version> → push.
+# Manual flow: run from the Actions tab (skips the tag/version match check).
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # OIDC: npm trusted publishing / provenance
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: npm
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org/
+          cache: pnpm
+
+      - name: Verify tag matches package version (tag builds only)
+        if: github.event_name == 'push'
+        run: |
+          PKG_VERSION="v$(node -p "require('./package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "${PKG_VERSION}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match package.json version ${PKG_VERSION}"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm check
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Publish (OIDC trusted publishing)
+        run: npm publish --access public --provenance

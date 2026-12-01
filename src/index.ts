@@ -1,0 +1,8 @@
+/** ZJ Design — main entry: React components + hooks.
+ *  Styles fragments: `@hezhijie0327/zjdesign/styles`
+ *  CSS tokens:       `@hezhijie0327/zjdesign/tokens` (import in global.css)
+ *  Paper language:   `@hezhijie0327/zjdesign/paper`
+ *  Brand:            `@hezhijie0327/zjdesign/brand` */
+
+export * from "./components/index.ts";
+export * from "./hooks/index.ts";

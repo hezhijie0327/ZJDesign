@@ -1,0 +1,8 @@
+/* ZJ Design tokens — single CSS entry.
+   Import AFTER `@import "tailwindcss"` in the consumer's global.css.
+   Import order is cascade order — behaviors.css deliberately stays out of
+   layers and must come last. */
+@import "./tokens.css";
+@import "./base.css";
+@import "./paper.css";
+@import "./behaviors.css";

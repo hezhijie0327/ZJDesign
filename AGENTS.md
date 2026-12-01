@@ -1,0 +1,168 @@
+# AGENTS.md
+
+ZJ Design (`@hezhijie0327/zjdesign`) — the shared design system of the ZJ product family (ZJBlog / ZJKVM / ZJSearch / ZJStudio): warm paper, ink text, amber gold. It packages the family's design tokens (CSS), Tailwind class fragments, theme hooks and React components so the four apps consume one versioned source instead of repo-local copies. Design language reference: [DESIGN.md](DESIGN.md); human-facing docs: [README.md](README.md).
+
+## HANDOVER.md
+
+When a multi-step task is interrupted, write progress to `HANDOVER.md` so the next session can pick up where you left off. Include: what was done, what remains, key decisions made, and the next concrete step. Delete the file when the task is complete.
+
+## Behavioral Guidelines
+
+**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+
+### 1. Think Before Coding
+
+**Don't assume. Don't hide confusion. Surface tradeoffs.**
+
+Before implementing:
+
+- State your assumptions explicitly. If uncertain, ask.
+- If multiple interpretations exist, present them — don't pick silently.
+- If a simpler approach exists, say so. Push back when warranted.
+- If something is unclear, stop. Name what's confusing. Ask.
+
+### 2. Simplicity First
+
+**Minimum code that solves the problem. Nothing speculative.**
+
+- No features beyond what was asked.
+- No abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't requested.
+- No error handling for impossible scenarios.
+- If you write 200 lines and it could be 50, rewrite it.
+
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+### 3. Surgical Changes
+
+**Touch only what you must. Clean up only your own mess.**
+
+When editing existing code:
+
+- Don't "improve" adjacent code, comments, or formatting.
+- Don't refactor things that aren't broken.
+- Match existing style, even if you'd do it differently.
+- If you notice unrelated dead code, mention it — don't delete it.
+
+When your changes create orphans:
+
+- Remove imports/variables/functions that YOUR changes made unused.
+- Don't remove pre-existing dead code unless asked.
+
+The test: Every changed line should trace directly to the user's request.
+
+### 4. Goal-Driven Execution
+
+**Define success criteria. Loop until verified.**
+
+Transform tasks into verifiable goals:
+
+- "Add validation" → "Write tests for invalid inputs, then make them pass"
+- "Fix the bug" → "Write a test that reproduces it, then make it pass"
+- "Refactor X" → "Ensure tests pass before and after"
+
+For multi-step tasks, state a brief plan:
+
+```
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
+3. [Step] → verify: [check]
+```
+
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+**Additional rules:**
+
+- Be concise in output but thorough in reasoning.
+- Do not re-read files you have already read.
+- User instructions always override this file.
+- Don't wrestle with indentation in the Edit tool — focus on logic, let the project's formatter fix formatting. Use `sed` or `python3` freely when the Edit tool struggles with whitespace.
+
+## Git commit convention
+
+Every commit subject starts with a type prefix — `feat` / `fix` / `chore` / `docs` / `revert` / `refactor` / `perf` / `test` / `build` — optionally scoped: `fix(toolbar): ...`. Subject: imperative, lowercase start, no trailing period, aim ≤ 72 chars; detail goes in the body after a blank line (why, not what); breaking changes take `!` before the colon or a `BREAKING CHANGE:` body footer. Never rewrite pushed history.
+
+- Commit incrementally — one logical change per commit, after lint and tests pass. Present changes for review before committing.
+- PRs: link the issue, summarize the change and verification (tests/benchmarks), and include config/log/pprof evidence for bug fixes.
+
+### Co-Author Format
+
+- Always add co-author information. If closing an issue in commit text, verify against `main` first: `gh issue view <issue-id>`.
+- Only ONE co-author line is allowed. If multiple agents contributed, aggregate into ONE entry.
+
+Format: `Co-authored-by: <AgentName> <Email>`
+
+Valid examples (choose EXACTLY ONE):
+
+```
+Co-authored-by: ZCode <noreply@z.ai>
+```
+
+## Documentation format
+
+Family-wide Markdown rules, shared verbatim across all ZJ projects:
+
+- **Language**: AGENTS.md, AUDIT.md, DESIGN.md and other agent-facing docs are English; README.md is Chinese (human-facing). Keep literal UI strings and code identifiers verbatim.
+- **AGENTS.md skeleton** — generic sections first, then project; omit sections that don't apply, keep the order:
+  `# AGENTS.md` → 1–2 sentence intro (what the project is + key doc links) → Behavioral Guidelines → Git commit convention → Documentation format → Project → Commands → Architecture → Conventions (Gotchas as a subsection) → project-specific sections → Key Docs.
+- **README.md skeleton**: `# <project>` → badge block → one-line positioning + stack + key links → 特性 → 快速开始 → 配置 / 用法 → 文档 → License (omit as needed).
+- **README badges** (shields.io, after the title, in order): Version (only where a real version exists, linked to the repo's GitHub releases), License (Apache 2.0 with Commons Clause — every project), primary-language badge (Go / TypeScript / Bash / Python / Docker), Biome for TypeScript projects; pure data/config repos get License only. Version links use the real GitHub repo name.
+- **Formatting**: ATX headings (`#`), never skip a level; code fences always carry a language tag (`bash`, `go`, `json`, `text` for trees); tables for structured reference; no decorative emoji in headings or bullets; bold for key terms only.
+
+## Project
+
+**Architecture: single package, multi-entry** (lobe-ui style). One npm package `@hezhijie0327/zjdesign`, five JS subpaths plus a CSS subpath:
+
+| Subpath    | Contents                                                            |
+| ---------- | ------------------------------------------------------------------- |
+| `.`        | React components + hooks (re-exports `components/` and `hooks/`)    |
+| `./styles` | `cn()` + class fragments (`fragments.ts`)                           |
+| `./hooks`  | theme controller / `useTheme` / `useExitPresence` / `reducedMotion` |
+| `./paper`  | `Tape` + `tapePhysics` (seed physics)                               |
+| `./brand`  | `Wordmark`                                                          |
+| `./tokens` | CSS entry (also `./tokens/*.css` per file)                          |
+
+Layering (strict, top depends on bottom only):
+
+```
+tokens (CSS)  ←  styles (fragments + cn)  ←  hooks  ←  components / paper / brand
+```
+
+**Key constraints:**
+
+1. **Tokens are the family contract.** `src/tokens/tokens.css` values must stay byte-identical to the family contract (ZJBlog DESIGN.md §3). Changing a value is a spec change: update DESIGN.md first, then sync, then release a minor bump. Never add raw colors anywhere else.
+2. **Fragments before classes.** Recurring Tailwind combinations must be added to `src/styles/fragments.ts` and consumed via `className={FRAGMENT}` + `cn()` overrides — never hand-write long class strings inside components.
+3. **Styling = Tailwind utilities only** inside components. CSS files under `src/tokens/` carry only what utilities cannot reach (@property registrations, pseudo-elements, clip-path paper language, document behaviors). If a widget skin is needed (e.g. `.zj-range` for range pseudo-elements), it lives there and must be token-driven.
+4. **Peer deps only.** `react`, `react-dom`, `lucide-react`, `tailwindcss` are peer dependencies; runtime deps are limited to `clsx` + `tailwind-merge`. Do not add state libraries (jotai etc.) — the Toast bus is deliberately dependency-free.
+5. **Consumers scan the dist.** Fragment classes live in shipped JS; consumer Tailwind setup must `@source` the package (see README). Never rely on utilities that only exist in an app's own source.
+
+## Commands
+
+```bash
+pnpm install            # install
+pnpm build              # tsdown build → dist/ (JS + dts + copied CSS)
+pnpm check              # tsc --noEmit
+pnpm lint               # biome check .
+pnpm lint:fix           # biome check --write .
+pnpm test               # vitest run (jsdom)
+pnpm dev                # vite playground (visual verification, :5199 in docs)
+```
+
+Release: bump version in `package.json`, commit, tag `v<version>`, push — `.github/workflows/release.yml` gates on lint + typecheck + tests + build and publishes with npm provenance (`NPM_TOKEN` secret required in the GitHub repo; tag must match package.json). Manual local publish: `npm publish --access public --provenance` (publishConfig pins the official registry). npm package names are lowercase — the scope is `@hezhijie0327`, package `zjdesign`.
+
+## Conventions
+
+- **Named export only**, no default exports; explicit `.ts` / `.tsx` import extensions (bundler resolution + `allowImportingTsExtensions`).
+- **Biome 2.6**: 2-space indent, 120 cols, double quotes, semicolons, trailing commas.
+- TypeScript strict + `noUncheckedIndexedAccess` + `verbatimModuleSyntax`.
+- Every component directory: `Widget.tsx` + `index.ts` (lobe-ui layout). Tests live in `/tests` (flat, family repo style).
+- Gotcha: `tapePhysics` shifts MUST use logical `>>>` (arithmetic `>>` sign-extends int32 and breaks the spec range — see DESIGN.md §7). Do not change its constants; the visual spec lives in DESIGN.md and is two-way synced with the family repos.
+- Gotcha: jsdom lacks `matchMedia` — `tests/setup.ts` stubs it globally; add new matchMedia-dependent setup there.
+
+## Key Docs
+
+- [DESIGN.md](DESIGN.md) — design language spec (tokens, fragments, paper physics, motion)
+- [README.md](README.md) — Chinese user docs: install, consumer setup, component list
+- Family repos: `C:\Users\zhijie.he\Lab\{blog,ZJKVM,searxng,ZJStudio}` (consumer apps during migration)

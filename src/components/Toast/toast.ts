@@ -1,0 +1,42 @@
+/** Toast notifications: a tiny global bus so any code path (React or not) can
+ *  push a toast; <Toaster /> subscribes and renders the stack. Queue caps at
+ *  the last 4 items, auto-dismiss after 3 s.
+ *  (Family provenance: same behavior as the ZJKVM pushToast, decoupled from
+ *  jotai so the library stays dependency-free.) */
+
+import type { ToastItem } from "./types.ts";
+
+type Listener = (toasts: ToastItem[]) => void;
+
+const listeners = new Set<Listener>();
+
+let toasts: ToastItem[] = [];
+let nextId = 1;
+
+function emit() {
+  for (const listener of listeners) {
+    listener(toasts);
+  }
+}
+
+/** Push a toast; `tone` picks the border/text treatment ("ok" default). */
+export function toast(text: string, tone: ToastItem["tone"] = "ok"): void {
+  const id = nextId++;
+  toasts = [...toasts.slice(-3), { id, text, tone }];
+  emit();
+  window.setTimeout(() => {
+    toasts = toasts.filter((item) => item.id !== id);
+    emit();
+  }, 3000);
+}
+
+export function subscribeToasts(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function getToasts(): ToastItem[] {
+  return toasts;
+}
