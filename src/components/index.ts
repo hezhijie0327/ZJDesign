@@ -1,5 +1,24 @@
 export { Button, type ButtonProps } from "./Button/index.ts";
-export { BarList, type BarListProps, Sparkline, type SparklineProps } from "./Charts/index.ts";
+export {
+  AreaChart,
+  type AreaChartProps,
+  BarList,
+  type BarListProps,
+  CHART_SERIES,
+  DonutChart,
+  type DonutChartProps,
+  makeChartScale,
+  PieChart,
+  type PieChartProps,
+  RangeLine,
+  type RangeLineProps,
+  SegmentLine,
+  type SegmentLineProps,
+  Sparkline,
+  type SparklineProps,
+  StatCard,
+  type StatCardProps,
+} from "./Charts/index.ts";
 export { Collapse } from "./Collapse/index.ts";
 export { CopyButton, type CopyButtonProps } from "./CopyButton/index.ts";
 export { Dropdown, type DropdownOption, type DropdownProps } from "./Dropdown/index.ts";

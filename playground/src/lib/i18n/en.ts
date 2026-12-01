@@ -34,6 +34,16 @@ export const EN = {
   "charts.sparkline": "Requests, last 12 hours",
   "charts.sparklineNote": "Token stroke, no chart library — dashboard tiles (planned: ZJDNS).",
   "charts.barListNote": "Weight bars with mono tabular figures — ranked lists, traffic top-N.",
+  "charts.requests": "requests",
+  "charts.donutLabel": "Requests by product",
+  "charts.donutNote": "Share-of-total ring with the family gold ladder — category mix, storage split.",
+  "charts.pieLabel": "Requests by product",
+  "charts.pieNote": "The donut's solid sibling — filled wedges, same ladder and legend rhythm.",
+  "charts.stat.queries": "DNS queries",
+  "charts.stat.blocked": "Blocked by filters",
+  "charts.stat.malware": "Malware domains",
+  "charts.stat.latency": "Average latency",
+  "charts.statNote": "Mono headline + signed delta + baseline trend — one card per metric (the dashboard first row).",
 
   // actions
   "button.primary": "Primary",

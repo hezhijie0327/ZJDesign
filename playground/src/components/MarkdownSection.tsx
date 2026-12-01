@@ -76,7 +76,7 @@ export function MarkdownSection() {
             className="my-3 w-full rounded-xl border border-line bg-surface-2"
             controls
             poster=""
-            src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+            src="/media/flower.mp4"
           >
             <track kind="captions" />
           </video>
@@ -86,26 +86,20 @@ export function MarkdownSection() {
       <section className={CARD} style={{ padding: "1.25rem" }}>
         <h3 className="mb-4 text-sm font-semibold text-ink">Audio / Embed</h3>
         <div className="grid gap-3">
-          <AudioPlayer
-            src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3"
-            title="T-Rex roar (demo)"
-          />
-          <MediaEmbed src="https://www.youtube.com/embed/aircAruvnKk" title="Embed demo" />
+          <AudioPlayer src="/media/t-rex-roar.opus" title="T-Rex roar (demo)" />
+          <MediaEmbed src="/media/embed-demo.html" title="Embed demo" />
         </div>
       </section>
 
       <section className={CARD} style={{ padding: "1.25rem" }}>
         <h3 className="mb-4 text-sm font-semibold text-ink">VideoPlayer</h3>
-        <VideoPlayer
-          label="Demo video"
-          src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-        />
+        <VideoPlayer label="Demo video" src="/media/flower.mp4" />
       </section>
 
       <section className={CARD} style={{ padding: "1.25rem" }}>
         <h3 className="mb-4 text-sm font-semibold text-ink">photo-frame</h3>
         <figure className="photo-frame w-48" style={{ transform: "rotate(-0.35deg)" }}>
-          <img alt="Demo" height={220} src="https://picsum.photos/320/220" width={320} />
+          <img alt="Demo" height={220} src="/media/paper-photo.webp" width={320} />
           <figcaption className="mt-2 text-center font-serif text-xs text-ink-2">moments · 01</figcaption>
         </figure>
       </section>

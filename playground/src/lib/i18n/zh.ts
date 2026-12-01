@@ -36,6 +36,16 @@ export const ZH: Record<StringKey, string> = {
   "charts.sparkline": "请求量，近 12 小时",
   "charts.sparklineNote": "令牌描边，零图表库——仪表盘瓦片（规划：ZJDNS）。",
   "charts.barListNote": "权重条 + 等宽表格数字——排行列表、流量 Top-N。",
+  "charts.requests": "次请求",
+  "charts.donutLabel": "各产品请求占比",
+  "charts.donutNote": "占比环 + 家族金色阶梯——类别构成、存储分布。",
+  "charts.pieLabel": "各产品请求占比",
+  "charts.pieNote": "环形图的实心版——扇形填充，同一阶梯与图例节奏。",
+  "charts.stat.queries": "DNS 查询",
+  "charts.stat.blocked": "过滤器拦截",
+  "charts.stat.malware": "恶意域名",
+  "charts.stat.latency": "平均延迟",
+  "charts.statNote": "等宽大数 + 带符号环比 + 底部趋势——一卡一指标（仪表盘首行）。",
 
   // actions
   "button.primary": "主要",
