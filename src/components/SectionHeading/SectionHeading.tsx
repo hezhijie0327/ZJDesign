@@ -79,7 +79,7 @@ export interface EmptyStateProps {
   icon?: ReactNode;
   /** Eyebrow line above the title (mono, tracked out) */
   eyebrow?: string;
-  title: ReactNode;
+  title?: ReactNode;
   /** The one muted line under the title */
   line?: ReactNode;
   /** Supporting copy under the title (the action slot lives in `action`) */
