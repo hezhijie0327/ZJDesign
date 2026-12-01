@@ -1,11 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 116 116">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
   <title>ZJDesign</title>
   <defs>
-    <linearGradient id="zj-gold" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="92" y2="92">
-      <stop offset="0" stop-color="#f5c84c"/>
-      <stop offset="1" stop-color="#e09f0a"/>
+    <linearGradient id="zjDesignGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6C84C" />
+      <stop offset="100%" stop-color="#E2A318" />
     </linearGradient>
   </defs>
-  <path d="M17 17 H72 L17 72 H72" fill="none" stroke="url(#zj-gold)" stroke-linecap="round" stroke-linejoin="round" stroke-width="14"/>
-  <circle cx="85" cy="85" r="7" fill="url(#zj-gold)"/>
+  <rect x="18" y="18" width="42" height="64" rx="8" fill="url(#zjDesignGrad)" />
+  <rect x="70" y="18" width="14" height="44" rx="7" fill="url(#zjDesignGrad)" />
+  <circle cx="81" cy="81" r="8" fill="#E2A318" />
 </svg>

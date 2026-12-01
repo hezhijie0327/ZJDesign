@@ -10,6 +10,7 @@ export const EN = {
   "header.langSystem": "Language: system",
   "header.langEn": "Language: English",
   "header.langZh": "Language: 中文",
+  "header.install": "Install the playground as an app",
 
   // site
   "site.title": "ZJDesign Playground",

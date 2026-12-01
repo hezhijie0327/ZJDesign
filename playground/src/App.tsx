@@ -1,8 +1,8 @@
-import { ThemeToggle, useTheme } from "@hezhijie0327/zjdesign";
+import { ThemeToggle, usePwaInstall, useTheme } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
-import { Languages } from "lucide-react";
-import { useEffect } from "react";
+import { Languages, MonitorDown } from "lucide-react";
+import { useEffect, useState } from "react";
 import { ActionsSection } from "./components/ActionsSection.tsx";
 import { BrandSection } from "./components/BrandSection.tsx";
 import { ChartsSection } from "./components/ChartsSection.tsx";
@@ -25,9 +25,41 @@ const NAV = [
   { id: "brand", eyebrow: "08", key: "section.brand" },
 ] as const;
 
+type SectionId = (typeof NAV)[number]["id"];
+
+/** The hash route: "#/charts" renders that section alone, "#" the whole
+ *  showcase. Plain hash — the playground stays a static file bundle with
+ *  no router dependency. */
+function useHashRoute(): string {
+  const [route, setRoute] = useState(() => window.location.hash.replace(/^#\/?/, ""));
+  useEffect(() => {
+    const onHash = () => setRoute(window.location.hash.replace(/^#\/?/, ""));
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  return route;
+}
+
+function SectionBody({ id }: { id: SectionId }) {
+  return (
+    <>
+      {id === "actions" && <ActionsSection />}
+      {id === "display" && <DisplaySection />}
+      {id === "charts" && <ChartsSection />}
+      {id === "paper" && <PaperSection />}
+      {id === "markdown" && <MarkdownSection />}
+      {id === "tokens" && <TokensSection />}
+      {id === "overlay" && <OverlaySection />}
+      {id === "brand" && <BrandSection />}
+    </>
+  );
+}
+
 export function App() {
   const { t, pref, cycle: langCycle } = useT();
   const { style } = useTheme();
+  const route = useHashRoute();
+  const { installable, promptInstall } = usePwaInstall();
 
   // the tab title follows the UI language
   useEffect(() => {
@@ -44,15 +76,32 @@ export function App() {
           : t("header.themeBlack");
   const langLabel =
     pref === "system" ? t("header.langSystem") : pref === "en" ? t("header.langEn") : t("header.langZh");
+  const current = NAV.find((item) => item.id === route);
+  const overview = !current;
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-ink">
       <header className="app-bar sticky top-0 z-50 flex h-14 items-center justify-between border-b border-line/80 bg-bg/80 px-4 backdrop-blur-md">
         <div className="flex items-baseline gap-3">
-          <Wordmark className="text-xl">{t("brand.wordmark")}</Wordmark>
+          <a className="text-ink" href="#/">
+            <Wordmark className="text-xl">{t("brand.wordmark")}</Wordmark>
+          </a>
           <span className={META}>{__APP_VERSION__}</span>
         </div>
         <div className="flex items-center gap-0.5">
+          {installable ? (
+            <button
+              aria-label={t("header.install")}
+              className={cn(ICON_BTN)}
+              onClick={() => {
+                void promptInstall();
+              }}
+              title={t("header.install")}
+              type="button"
+            >
+              <MonitorDown aria-hidden="true" className="size-4" />
+            </button>
+          ) : null}
           <ThemeToggle
             labels={{ auto: themeLabel, light: themeLabel, dark: themeLabel, black: themeLabel }}
             variant="dynamic"
@@ -70,8 +119,11 @@ export function App() {
             {NAV.map((item) => (
               <li key={item.id}>
                 <a
-                  className="block rounded-lg px-2 py-1 text-sm text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
-                  href={`#${item.id}`}
+                  className={cn(
+                    "block rounded-lg px-2 py-1 text-sm transition-colors hover:bg-surface-2 hover:text-ink",
+                    route === item.id ? "bg-surface-2 text-accent" : "text-ink-2",
+                  )}
+                  href={`#/${item.id}`}
                 >
                   {t(item.key)}
                 </a>
@@ -81,26 +133,27 @@ export function App() {
         </nav>
 
         <main className="min-w-0 flex-1">
-          <p className={EYEBROW}>{t("hero.eyebrow")}</p>
-          <h1 className="mb-1 font-serif text-3xl font-black">
-            {t("hero.title")}
-            <span style={{ color: "var(--accent-strong)" }}>.</span>
-          </h1>
-          <p className="mb-10 text-sm text-ink-2">{t("hero.subtitle")}</p>
-
-          {NAV.map((item) => (
-            <section key={item.id} aria-labelledby={item.id}>
-              <SectionHeading id={item.id} eyebrow={item.eyebrow} title={t(item.key)} />
-              {item.id === "actions" && <ActionsSection />}
-              {item.id === "display" && <DisplaySection />}
-              {item.id === "charts" && <ChartsSection />}
-              {item.id === "paper" && <PaperSection />}
-              {item.id === "markdown" && <MarkdownSection />}
-              {item.id === "tokens" && <TokensSection />}
-              {item.id === "overlay" && <OverlaySection />}
-              {item.id === "brand" && <BrandSection />}
+          {overview ? (
+            <>
+              <p className={EYEBROW}>{t("hero.eyebrow")}</p>
+              <h1 className="mb-1 font-serif text-3xl font-black">
+                {t("hero.title")}
+                <span style={{ color: "var(--accent-strong)" }}>.</span>
+              </h1>
+              <p className="mb-10 text-sm text-ink-2">{t("hero.subtitle")}</p>
+              {NAV.map((item) => (
+                <section key={item.id} aria-labelledby={item.id}>
+                  <SectionHeading id={item.id} eyebrow={item.eyebrow} title={t(item.key)} />
+                  <SectionBody id={item.id} />
+                </section>
+              ))}
+            </>
+          ) : (
+            <section aria-labelledby={current.id}>
+              <SectionHeading id={current.id} eyebrow={current.eyebrow} title={t(current.key)} />
+              <SectionBody id={current.id} />
             </section>
-          ))}
+          )}
         </main>
       </div>
     </div>

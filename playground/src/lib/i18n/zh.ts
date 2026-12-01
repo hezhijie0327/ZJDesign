@@ -12,6 +12,7 @@ export const ZH: Record<StringKey, string> = {
   "header.langSystem": "语言：跟随系统",
   "header.langEn": "语言：English",
   "header.langZh": "语言：中文",
+  "header.install": "将组件演示安装为应用",
 
   // site
   "site.title": "ZJDesign 组件演示",
