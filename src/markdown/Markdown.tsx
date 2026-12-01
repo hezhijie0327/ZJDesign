@@ -12,6 +12,12 @@ import ReactMarkdown from "react-markdown";
 import type { PluggableList } from "unified";
 
 import { MD } from "./md.ts";
+
+/** Module-level singleton: a stable identity for the mapping — a fresh
+ *  object per render makes react-markdown rebuild the whole tree on every
+ *  stream tick (jitter, remounted diagrams, GC churn). */
+const FAMILY_MAP: Record<string, (props: Record<string, unknown>) => ReactNode> = buildFamilyMap();
+
 import { normalizeEmphasis, SHARED_REMARK, sharedRemarkWithMath } from "./plugins.ts";
 
 const MATH_FENCE = /\$\$[\s\S]+?\$\$|^```math/m;
@@ -38,7 +44,7 @@ export function Markdown({ children, normalize = false, className, components }:
   return (
     <div className={className}>
       <ReactMarkdown
-        components={{ ...THE_FAMILY_MAP(), ...components }}
+        components={components ? { ...FAMILY_MAP, ...components } : FAMILY_MAP}
         rehypePlugins={rehypePlugins}
         remarkPlugins={remarkPlugins}
       >
@@ -74,7 +80,7 @@ export function useMathPlugins(enabled: boolean): [PluggableList, PluggableList]
  *  A factory so callers can spread overrides per-surface without mutating
  *  the shared object. Video rides the same hairline frame as images and
  *  passes through native controls. */
-export function THE_FAMILY_MAP(): Record<string, (props: Record<string, unknown>) => ReactNode> {
+export function buildFamilyMap(): Record<string, (props: Record<string, unknown>) => ReactNode> {
   const styled = (tag: keyof JSX.IntrinsicElements, cls: string) =>
     ((props: Record<string, unknown>) => {
       const Tag = tag as "p";

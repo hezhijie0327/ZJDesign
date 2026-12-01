@@ -8,3 +8,4 @@ export * from "./components/index.ts";
 export * from "./hooks/index.ts";
 export * from "./layout/index.ts";
 export * from "./media/index.ts";
+export * from "./motion.ts";

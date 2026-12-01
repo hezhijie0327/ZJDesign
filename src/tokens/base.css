@@ -114,8 +114,9 @@ input[type="range"].zj-range::-webkit-slider-thumb {
   width: 0.875rem;
   height: 0.875rem;
   border-radius: 9999px;
-  background: var(--accent-strong);
-  border: 2px solid var(--accent-contrast);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
 }
 
 input[type="range"].zj-range::-moz-range-track {
@@ -128,6 +129,7 @@ input[type="range"].zj-range::-moz-range-thumb {
   width: 0.875rem;
   height: 0.875rem;
   border-radius: 9999px;
-  background: var(--accent-strong);
-  border: 2px solid var(--accent-contrast);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
 }

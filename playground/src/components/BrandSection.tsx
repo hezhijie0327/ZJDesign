@@ -1,6 +1,6 @@
-import { Wordmark } from "@hezhijie0327/zjdesign/brand";
+import { FAMILY_GLYPHS, FamilyMark, Wordmark } from "@hezhijie0327/zjdesign/brand";
+import { ScrollTo } from "@hezhijie0327/zjdesign/layout";
 import { cn, ICON_BTN } from "@hezhijie0327/zjdesign/styles";
-import { Moon, Sun, SunMoon } from "lucide-react";
 
 import { useT } from "../lib/i18n.tsx";
 
@@ -15,9 +15,6 @@ export function BrandSection() {
       </section>
       <section className="flex items-center justify-center rounded-2xl border border-line bg-surface p-6">
         <div className="flex items-center gap-4">
-          <SunMoon aria-hidden="true" className="theme-icon theme-icon-auto size-5 text-ink" />
-          <Sun aria-hidden="true" className="theme-icon theme-icon-light size-5 text-ink" />
-          <Moon aria-hidden="true" className="theme-icon theme-icon-dark size-5 text-ink" />
           <span className={cn("font-mono text-xs text-ink-3")}>{t("header.themeAuto")} → light / dark</span>
         </div>
       </section>

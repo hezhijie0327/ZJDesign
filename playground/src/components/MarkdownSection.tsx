@@ -1,4 +1,5 @@
 import { Streamdown } from "@hezhijie0327/zjdesign/markdown";
+import { AudioPlayer, MediaEmbed, VideoPlayer } from "@hezhijie0327/zjdesign/media";
 import { CARD } from "@hezhijie0327/zjdesign/styles";
 import { useEffect, useMemo, useState } from "react";
 
@@ -151,6 +152,25 @@ export function MarkdownSection() {
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section className={CARD} style={{ padding: "1.25rem" }}>
+        <h3 className="mb-4 text-sm font-semibold text-ink">Audio / Embed</h3>
+        <div className="grid gap-3">
+          <AudioPlayer
+            src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3"
+            title="T-Rex roar (demo)"
+          />
+          <MediaEmbed src="https://www.youtube.com/embed/aircAruvnKk" title="Embed demo" />
+        </div>
+      </section>
+
+      <section className={CARD} style={{ padding: "1.25rem" }}>
+        <h3 className="mb-4 text-sm font-semibold text-ink">VideoPlayer</h3>
+        <VideoPlayer
+          label="Demo video"
+          src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+        />
       </section>
 
       <section className={CARD} style={{ padding: "1.25rem" }}>

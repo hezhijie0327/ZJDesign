@@ -1,4 +1,4 @@
-export { Markdown, type MarkdownProps, THE_FAMILY_MAP, useMathPlugins } from "./Markdown.tsx";
+export { buildFamilyMap, Markdown, type MarkdownProps, useMathPlugins } from "./Markdown.tsx";
 export { MD } from "./md.ts";
 export {
   holdBackTail,
