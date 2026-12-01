@@ -5,7 +5,7 @@ import { cn } from "../styles/index.ts";
 /** The family brand-mark frame (ICON-FAMILY.md contract, golden geometry):
  *  viewBox `-8 -8 116 116` (≈15% optical margin), the glyph inked at
  *  stroke-width 14 with round caps inside the 10..92 optical box, the gold
- *  gradient `#f5c84c → #e09f0a` shared across the diagonal (10,10)-(92,92),
+ *  gradient `#F6C84C → #E2A318` shared across the diagonal (10,10)-(92,92),
  *  and the family full stop — a solid circle at (85,85) r=7 — bottom-right.
  *  Product glyphs plug in as a `d` path (ZJBlog's single-stroke Z is the
  *  reference); `hideDot` renders the glyph alone. */
@@ -37,8 +37,8 @@ export function FamilyMark({ glyph, size = 30, label, hideDot = false, className
     >
       <defs>
         <linearGradient gradientUnits="userSpaceOnUse" id={gradientId} x1="10" x2="92" y1="10" y2="92">
-          <stop offset="0" stopColor="#f5c84c" />
-          <stop offset="1" stopColor="#e09f0a" />
+          <stop offset="0" stopColor="#F6C84C" />
+          <stop offset="1" stopColor="#E2A318" />
         </linearGradient>
       </defs>
       <path d={glyph} stroke={`url(#${gradientId})`} strokeLinecap="round" strokeLinejoin="round" strokeWidth="14" />
