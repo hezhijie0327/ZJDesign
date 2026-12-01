@@ -49,6 +49,10 @@
       "types": "./dist/media/index.d.mts",
       "import": "./dist/media/index.mjs"
     },
+    "./print": {
+      "types": "./dist/print/index.d.mts",
+      "import": "./dist/print/index.mjs"
+    },
     "./package.json": "./package.json",
     "./paper": {
       "types": "./dist/paper/index.d.mts",

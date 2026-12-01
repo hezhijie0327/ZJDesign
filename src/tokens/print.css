@@ -1,0 +1,221 @@
+/* The print pipeline face (src/print/print.ts's document) — family
+   contract DESIGN.md §5.3.  PAPER IS ALWAYS THE LIGHT THEME — a white
+   ground and the warm light palette — but every value stays the theme's
+   own: the color tokens are @property-registered <color>s whose
+   registered initial-value IS the light palette, so neutralizing the
+   dark/black overrides with `initial` restores them from the one source
+   of truth (tokens.css) with no hex duplication to drift (a browser
+   without @property prints plain black-on-white instead — readable,
+   just unaccented).  Special case --bg: on a pure white sheet, the
+   light theme's warm off-white background next to the @page white
+   margin reads as a yellow stain.
+   This file is the PIPELINE only (the injected document, its preview
+   face, its furniture); content rules (chrome lists, prose, sheets,
+   clamps, link reveals) stay with each app's print.css. */
+
+/* Paper size/orientation deliberately stay with the print dialog: declaring
+   `size` here would lock the dialog's controls instead of following them
+   (@page cannot be scoped by class — this rule is inherently document-wide).
+   The a4 clone is fluid and reflows to whatever paper the dialog names; the
+   deck sheets re-assert their own fixed 16:9 size inside the injected
+   document (src/print/print.ts) — slides ARE fixed-size paper. */
+@page {
+  margin: 16mm 14mm;
+}
+
+@media print {
+  /* ── palette: paper is always the LIGHT theme ─────────────────────
+     the dark/black token overrides neutralize on paper: `initial` on a
+     registered custom property computes to its registered initial-value,
+     which tokens.css pins to the light palette. */
+  .dark,
+  .black {
+    --bg: #ffffff;
+    --surface: initial;
+    --surface-2: initial;
+    --line: initial;
+    --ink: initial;
+    --ink-2: initial;
+    --ink-3: initial;
+    --accent: initial;
+    --accent-hover: initial;
+    --accent-strong: initial;
+    --accent-strong-hover: initial;
+    --accent-soft: initial;
+    --accent-contrast: initial;
+    --highlight-bg: initial;
+    --danger: initial;
+    --warning: initial;
+    --ok: initial;
+    --shadow-card: initial;
+    --shadow-pop: initial;
+    --code-bg: initial;
+    --code-fg: initial;
+    color-scheme: light;
+  }
+
+  * {
+    print-color-adjust: exact;
+  }
+
+  /* the palette cross-fade must never bleed into a print snapshot: the
+     light force applies ATOMICALLY on paper */
+  html {
+    transition: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* ── the dedicated print view: while body.zjs-print-view is set, ONLY
+     the injected document prints — the app underneath disappears. ── */
+  body.zjs-print-view > *:not(#zjs-print-view-root) {
+    display: none !important;
+  }
+
+  #zjs-print-view-root {
+    display: block !important;
+    background: #ffffff !important;
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 40px;
+  }
+
+  /* the preview furniture never prints */
+  #zjs-print-view-root.zjs-print-preview {
+    position: static;
+    overflow: visible;
+    padding: 0;
+  }
+
+  #zjs-print-view-root .zjs-print-close {
+    display: none !important;
+  }
+
+  #zjs-print-view-root .zjs-print-hint {
+    display: none !important;
+  }
+}
+
+/* The injected document's base: line rhythm and the ink color; the clone
+   keeps its own content classes (the app's prose) and prints as the
+   screen reads it — paper is the view.  Nothing here re-states a body
+   size or a palette value beyond the sheet ground. */
+.zjs-print-sheet {
+  line-height: 1.8;
+  color: var(--ink);
+}
+
+.zjs-print-sheet img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* any paper: text the clone carries never loses characters to the screen
+   ellipsis — narrow sheets (custom/receipt sizes) let it wrap instead */
+.zjs-print-sheet .truncate {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+}
+
+/* ── the webview preview: embedded browsers silently no-op window.print()
+   (no dialog, no afterprint), so printDocument flips the root to a
+   readable on-screen preview after a short wait — the same light paper,
+   scrollable, capped to the paper measure, with a close chip (Escape
+   works too).  The light force mirrors the @media print block above,
+   scoped to the sheet (keep the two lists in sync). ── */
+#zjs-print-view-root {
+  display: none;
+}
+
+#zjs-print-view-root.zjs-print-preview {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #ffffff;
+  padding: 48px 40px 72px;
+}
+
+.zjs-print-hint {
+  position: fixed;
+  top: 16px;
+  inset-inline-end: 64px;
+  z-index: 95;
+  max-width: 340px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  text-align: end;
+}
+
+#zjs-print-view-root.zjs-print-preview > * {
+  max-width: 210mm;
+  margin-inline: auto;
+}
+
+/* the DECK paper: 16:9 landscape sheets -- the preview face shows the
+   slides at the marpit canvas width (the stage's cqw scale follows), not
+   the 210mm portrait measure */
+#zjs-print-view-root.zjs-print-deck.zjs-print-preview {
+  padding: 32px 24px 64px;
+}
+
+#zjs-print-view-root.zjs-print-deck.zjs-print-preview > * {
+  max-width: 1280px;
+}
+
+.dark #zjs-print-view-root.zjs-print-preview,
+.black #zjs-print-view-root.zjs-print-preview {
+  --bg: #ffffff;
+  --surface: initial;
+  --surface-2: initial;
+  --line: initial;
+  --ink: initial;
+  --ink-2: initial;
+  --ink-3: initial;
+  --accent: initial;
+  --accent-hover: initial;
+  --accent-strong: initial;
+  --accent-strong-hover: initial;
+  --accent-soft: initial;
+  --accent-contrast: initial;
+  --highlight-bg: initial;
+  --danger: initial;
+  --warning: initial;
+  --ok: initial;
+  --shadow-card: initial;
+  --shadow-pop: initial;
+  --code-bg: initial;
+  --code-fg: initial;
+  color-scheme: light;
+}
+
+#zjs-print-view-root .zjs-print-close {
+  position: fixed;
+  top: 14px;
+  inset-inline-end: 14px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 9999px;
+  background: #ffffff;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 150ms;
+}
+
+#zjs-print-view-root .zjs-print-close:hover {
+  color: var(--ink);
+}

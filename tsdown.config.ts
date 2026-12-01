@@ -15,6 +15,7 @@ export default defineConfig([
       "src/deck/index.ts",
       "src/layout/index.ts",
       "src/media/index.ts",
+      "src/print/index.ts",
     ],
     outDir: "dist",
     format: "esm",
