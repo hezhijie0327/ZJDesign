@@ -23,6 +23,26 @@ export {
 export { ClampReveal } from "./ClampReveal/index.ts";
 export { Collapse } from "./Collapse/index.ts";
 export { ClickToCopy, type ClickToCopyProps, CopyButton, type CopyButtonProps } from "./CopyButton/index.ts";
+export {
+  DOSSIER_ICON_NAMES,
+  type DossierBand,
+  type DossierBlock,
+  type DossierChipGroup,
+  type DossierContact,
+  type DossierDef,
+  type DossierEntry,
+  type DossierFact,
+  type DossierIconName,
+  type DossierLetterhead,
+  type DossierPhoto,
+  type DossierSection,
+  type DossierSheet,
+  DossierSheetView,
+  type DossierSheetViewProps,
+  type DossierStat,
+  fullYearsSince,
+  parseDossierSheet,
+} from "./DossierSheet/index.ts";
 export { Drawer, type DrawerProps } from "./Drawer/index.ts";
 export { Dropdown, type DropdownOption, type DropdownProps } from "./Dropdown/index.ts";
 export { IconButton, type IconButtonProps } from "./IconButton/index.ts";

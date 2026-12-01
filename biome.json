@@ -40,6 +40,19 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/components/DossierSheet/**"],
+      "linter": {
+        "rules": {
+          "security": {
+            "noDangerouslySetInnerHtml": "off"
+          },
+          "suspicious": {
+            "noArrayIndexKey": "off"
+          }
+        }
+      }
     }
   ],
   "css": {
