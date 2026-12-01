@@ -26,7 +26,9 @@ export function MarkdownDemo() {
   const { t } = useT();
   return (
     <DemoCard>
-      <Markdown normalize>{SAMPLE}</Markdown>
+      <Markdown htmlMode="allow" normalize>
+        {SAMPLE}
+      </Markdown>
       <p className="mt-4 text-xs text-ink-3">{t("demo.markdown.markdownNote")}</p>
     </DemoCard>
   );
@@ -97,7 +99,9 @@ const INLINE_SAMPLE = `## 强调与行内元素
 export function InlineDemo() {
   return (
     <DemoCard>
-      <Markdown normalize>{INLINE_SAMPLE}</Markdown>
+      <Markdown htmlMode="allow" normalize>
+        {INLINE_SAMPLE}
+      </Markdown>
     </DemoCard>
   );
 }
@@ -124,7 +128,9 @@ const HEADINGS_SAMPLE = `## 标题层级与锚点
 export function HeadingsDemo() {
   return (
     <DemoCard>
-      <Markdown normalize>{HEADINGS_SAMPLE}</Markdown>
+      <Markdown htmlMode="allow" normalize>
+        {HEADINGS_SAMPLE}
+      </Markdown>
     </DemoCard>
   );
 }
@@ -154,7 +160,9 @@ const LISTS_SAMPLE = `## 引用、列表与链接
 export function ListsDemo() {
   return (
     <DemoCard>
-      <Markdown normalize>{LISTS_SAMPLE}</Markdown>
+      <Markdown htmlMode="allow" normalize>
+        {LISTS_SAMPLE}
+      </Markdown>
     </DemoCard>
   );
 }
@@ -192,7 +200,9 @@ CSR
 export function TablesDemo() {
   return (
     <DemoCard>
-      <Markdown normalize>{TABLES_SAMPLE}</Markdown>
+      <Markdown htmlMode="allow" normalize>
+        {TABLES_SAMPLE}
+      </Markdown>
     </DemoCard>
   );
 }
@@ -235,7 +245,9 @@ plain fenced block, no language tag
 export function CodeDemo() {
   return (
     <DemoCard>
-      <Markdown normalize>{CODE_SAMPLE}</Markdown>
+      <Markdown htmlMode="allow" normalize>
+        {CODE_SAMPLE}
+      </Markdown>
     </DemoCard>
   );
 }
@@ -284,7 +296,9 @@ Callout 可以嵌套，每层各用各的配色：
 export function CalloutDemo() {
   return (
     <DemoCard>
-      <Markdown normalize>{CALLOUT_SAMPLE}</Markdown>
+      <Markdown htmlMode="allow" normalize>
+        {CALLOUT_SAMPLE}
+      </Markdown>
     </DemoCard>
   );
 }
@@ -312,7 +326,9 @@ const DETAILS_SAMPLE = `## 折叠与脚注
 export function DetailsDemo() {
   return (
     <DemoCard>
-      <Markdown normalize>{DETAILS_SAMPLE}</Markdown>
+      <Markdown htmlMode="allow" normalize>
+        {DETAILS_SAMPLE}
+      </Markdown>
     </DemoCard>
   );
 }
@@ -334,7 +350,9 @@ e^{i\\pi} + 1 = 0
 export function MathDemo() {
   return (
     <DemoCard>
-      <Markdown normalize>{MATH_SAMPLE}</Markdown>
+      <Markdown htmlMode="allow" normalize>
+        {MATH_SAMPLE}
+      </Markdown>
     </DemoCard>
   );
 }
@@ -347,7 +365,9 @@ const MERMAID_SECTION = DEMO_BODY.slice(DEMO_BODY.indexOf("## 图表"), DEMO_BOD
 export function MermaidDemo() {
   return (
     <DemoCard>
-      <Markdown normalize>{MERMAID_SECTION}</Markdown>
+      <Markdown htmlMode="allow" normalize>
+        {MERMAID_SECTION}
+      </Markdown>
     </DemoCard>
   );
 }
@@ -364,7 +384,9 @@ export function AppFencesDemo() {
         geojson / topojson / stl / plantuml fences render as code blocks in the package — the projection and 3D runners
         are app-side plugins (ZJBlog build). The contract document carries them; the package stays dependency-free.
       </p>
-      <Markdown normalize>{APP_FENCES_SECTION}</Markdown>
+      <Markdown htmlMode="allow" normalize>
+        {APP_FENCES_SECTION}
+      </Markdown>
     </DemoCard>
   );
 }
@@ -383,7 +405,7 @@ export function ImagesDemo() {
   const { t } = useT();
   return (
     <DemoCard className="max-w-none">
-      <Markdown lightboxLabels={{ close: t("brand.lightbox") }} lightbox normalize>
+      <Markdown htmlMode="allow" lightboxLabels={{ close: t("brand.lightbox") }} lightbox normalize>
         {IMAGES_SAMPLE}
       </Markdown>
     </DemoCard>
@@ -397,7 +419,7 @@ export function ReaderDemo() {
   const { t } = useT();
   return (
     <Reader toc={extractToc(DEMO_BODY)} tocLabel={t("markdown.toc")}>
-      <Markdown className="text-sm" normalize>
+      <Markdown htmlMode="allow" className="text-sm" normalize>
         {DEMO_BODY}
       </Markdown>
     </Reader>

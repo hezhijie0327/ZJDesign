@@ -24,6 +24,13 @@ export const MD = {
   ol: "my-3 list-decimal space-y-1.5 ps-6 first:mt-0 marker:text-ink-3",
   li: "break-words",
   hr: "my-4 border-line",
+  /** native disclosure (the editorial html subset, htmlMode="allow"): the
+      summary reads as the callout title line, the body keeps the prose
+      rhythm; an open disclosure indents its content like the blog's */
+  details:
+    "my-3 rounded-xl border border-line bg-surface-2/40 py-2 ps-4 pe-3 [&[open]]:pb-3 [&[open]>p:last-child]:mb-0",
+  summary: "cursor-pointer select-none font-semibold text-ink marker:text-ink-3",
+  kbd: "rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.85em] text-ink-2",
   img: "my-3 max-w-full rounded-xl border border-line",
   /** Video: the family media chrome — rounded hairline frame like img,
       letterboxed on the muted ground; controls are native. */

@@ -254,3 +254,71 @@ details summary {
   font-weight: 600;
   color: var(--ink);
 }
+
+/* ── GeoJSON projected svg (GeoBlock, the ZJBlog build recipe at runtime):
+   canvas steps down to surface-2 so the world-atlas land reads against it;
+   both cross-fade with the page light/dark ── */
+.zjs-prose .geo-map-bg,
+.markdown-body .geo-map-bg {
+  fill: var(--surface-2);
+}
+
+.zjs-prose .geo-land,
+.markdown-body .geo-land {
+  fill: color-mix(in oklab, var(--accent) 10%, var(--surface-2));
+  stroke: var(--line);
+  stroke-width: 0.6;
+}
+
+.zjs-prose .geo-polygon,
+.markdown-body .geo-polygon {
+  fill: color-mix(in oklab, var(--accent) 20%, transparent);
+  stroke: var(--accent-strong);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.zjs-prose .geo-line,
+.markdown-body .geo-line {
+  fill: none;
+  stroke: var(--accent-strong);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.zjs-prose .geo-point,
+.markdown-body .geo-point {
+  fill: var(--accent-strong);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+/* map point labels: a stroke halo keeps them readable over the map fill */
+.zjs-prose .geo-label,
+.markdown-body .geo-label {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* ── CodeCard (shiki dual themes): the rendered html carries BOTH theme
+   variables; `.dark` re-points which tier wins — no re-highlight on a
+   palette flip. Engine: shiki's own vars, mirrored into the family names
+   so prose.css's dark switch keeps working. ── */
+/* light tier: shiki inlines the light values as the primary styles —
+   nothing to re-state here. dark tier: re-point the colors at the
+   --shiki-dark variables the dual-theme render carries inline. */
+.dark .code-card pre,
+.black .code-card pre {
+  color: var(--shiki-dark);
+  background-color: var(--shiki-dark-bg);
+}
+.dark .code-card span,
+.black .code-card span {
+  color: var(--shiki-dark);
+}

@@ -206,6 +206,113 @@ export function normalizeEmphasis(text: string): string {
   return text.replace(/\*\*([^*\n]+?)\s*\*\*/g, "**$1**");
 }
 
+/** js-sequence-diagrams syntax → mermaid sequenceDiagram (the ZJBlog build
+ *  translator, family contract).  Note/participant syntax matches mermaid
+ *  exactly and passes through; Title case normalizes; `->` becomes `->>`
+ *  (solid line, filled head), `-->` becomes `-->>`, `-->>` stays. */
+export function translateSequenceToMermaid(code: string): string {
+  const lines = code
+    .split("\n")
+    .map((raw) => {
+      const line = raw.trim();
+      if (!line) {
+        return "";
+      }
+      if (/^title\s*:/i.test(line)) {
+        return `title:${line.slice(line.indexOf(":") + 1)}`;
+      }
+      const dashed = line.match(/^(\S+)\s*-->>?\s*(\S+?)\s*:\s*(.+)$/);
+      if (dashed) {
+        return `${dashed[1]} -->> ${dashed[2]}: ${dashed[3]}`;
+      }
+      const solid = line.match(/^(\S+)\s*->\s*(\S+?)\s*:\s*(.+)$/);
+      if (solid) {
+        return `${solid[1]} ->> ${solid[2]}: ${solid[3]}`;
+      }
+      return line;
+    })
+    .filter(Boolean);
+  return ["sequenceDiagram", ...lines].join("\n");
+}
+
+/** flowchart.js node types → mermaid node shape wrappers (labels uniformly
+ *  quoted to guard special characters). */
+const FLOW_SHAPES: Record<string, [string, string]> = {
+  start: ["([", "])"],
+  end: ["([", "])"],
+  operation: ["[", "]"],
+  subroutine: ["[[", "]]"],
+  condition: ["{", "}"],
+  inputoutput: ["[/", "/]"],
+};
+
+/** flowchart.js syntax → mermaid flowchart (the ZJBlog build translator).
+ *  Definition lines `tag=>type: label` become quoted-label nodes one by
+ *  one; connection lines `a->b->c` become mermaid chained edges, the
+ *  `(yes)/(no)` hints on condition branches become edge labels, and a
+ *  `(right)` hint switches the whole chart to the horizontal layout
+ *  (mermaid cannot express a per-edge direction hint — intentionally
+ *  dropped, as in the build translator). */
+export function translateFlowToMermaid(code: string): string {
+  const defs = new Map<string, { type: string; label: string }>();
+  const edges: { from: string; label?: string; to: string }[] = [];
+  let horizontal = false;
+
+  for (const raw of code.split("\n")) {
+    const line = raw.trim();
+    if (!line) {
+      continue;
+    }
+    if (!line.includes("->")) {
+      const def = line.match(/^(\w+)=>(\w+)(?::\s*(.*))?$/);
+      if (def) {
+        const tag = def[1] ?? "";
+        const type = (def[2] ?? "operation").toLowerCase();
+        // Trailing :>url link annotations have no static equivalent; strip them
+        const label = (def[3] ?? "").replace(/\s*:>\s*\S+$/, "").trim();
+        defs.set(tag, { type, label });
+      }
+      continue;
+    }
+    let prev: { tag: string; hint?: string } | null = null;
+    for (const part of line.split("->")) {
+      const m = part.trim().match(/^(\w+)(?:\(([^)]*)\))?$/);
+      if (!m) {
+        continue;
+      }
+      const tag = m[1] ?? "";
+      const hint = m[2]?.split(",")[0]?.trim();
+      if (hint === "right") {
+        horizontal = true;
+      }
+      if (prev) {
+        edges.push({
+          from: prev.tag,
+          label: prev.hint === "yes" || prev.hint === "no" ? prev.hint : undefined,
+          to: tag,
+        });
+      }
+      prev = { tag, hint };
+    }
+  }
+
+  const defLines = [...defs.entries()].map(([tag, { type, label }]) => {
+    const shape = FLOW_SHAPES[type] ?? (["[", "]"] as [string, string]);
+    const quoted = `"${label.replaceAll('"', "'")}"`;
+    return `${tag}${shape[0]}${quoted}${shape[1]}`;
+  });
+  const edgeLines = edges.map(({ from, label, to }) => (label ? `${from} -- ${label} --> ${to}` : `${from} --> ${to}`));
+  return [`flowchart ${horizontal ? "LR" : "TD"}`, ...defLines, ...edgeLines].join("\n");
+}
+
+/** The PlantUML public rendering service's hex URL format (`~h<hex>`): no
+ *  deflate alphabet dance, a plain case-insensitive hex encoding the
+ *  service accepts — the same diagrams the ZJBlog build pipeline serves. */
+export function plantumlUrl(code: string, format: "svg" | "png" = "svg"): string {
+  const hex = [...new TextEncoder().encode(code)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `https://www.plantuml.com/plantuml/${format}/~h${hex}`;
+}
+
 /** The family EDITORIAL recipe (DESIGN.md §5.1): every AI-content markdown
     surface (answers, report documents, the knowledge inspector) renders in
     ZJBlog's prose voice — serif body and headings, amber quote bars,
@@ -247,6 +354,11 @@ export const MD = {
   dd: "ms-5 text-ink-2",
   /** ==mark==: the blog prose recipe — accent-soft chip, ink text */
   mark: "rounded bg-accent-soft px-0.5 text-ink",
+  /** native disclosure (the editorial html subset): the summary reads as
+      the callout title line, the body keeps the prose rhythm */
+  details: "my-3 rounded-xl border border-line bg-surface-2/40 py-2 ps-4 [&[open]]:pb-3 [&[open]>p:last-child]:mb-0",
+  summary: "cursor-pointer select-none font-semibold text-ink marker:text-ink-3",
+  kbd: "rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.85em] text-ink-2",
 };
 
 /** The streaming tail-holdback (scira's markdownJoinerTransform, in the

@@ -6,14 +6,26 @@
 // placeholder's own pattern). DELIBERATE FAMILY DIVERGENCE: singleDollarTextMath
 // is OFF — model output is unaudited, and a currency pair would ride straight
 // into KaTeX as garbled formulas. Inline math is `$$..$$` only.
+//
+// HTML modes: the default ESCAPES raw html (the AI doctrine — model output is
+// unaudited, so an html block becomes visible fenced text, never executed);
+// htmlMode="allow" lets the editorial subset through (rehype-raw under a
+// sanitize schema: tables with colspan, native details/summary, kbd/mark/u/
+// sub/sup, images — the ZJBlog article vocabulary) for TRUSTED content.
 
 import { type JSX, type ReactNode, useEffect, useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import type { PluggableList } from "unified";
 
 import { LightboxRoot } from "../media/index.ts";
+import { CodeCard } from "./CodeCard.tsx";
+import { GeoBlock } from "./GeoBlock.tsx";
 import { codeTextOf, MermaidBlock } from "./MermaidBlock.tsx";
 import { MD } from "./md.ts";
+import { PlantUmlBlock } from "./PlantUmlBlock.tsx";
+import { normalizeEmphasis, SHARED_REMARK, translateFlowToMermaid, translateSequenceToMermaid } from "./plugins.ts";
+import { rehypeRawAllow } from "./rawHtml.ts";
+import { StlBlock } from "./StlBlock.tsx";
 import { slugifyHeading } from "./slug.ts";
 
 /** Module-level singleton: a stable identity for the mapping — a fresh
@@ -21,9 +33,8 @@ import { slugifyHeading } from "./slug.ts";
  *  stream tick (jitter, remounted diagrams, GC churn). */
 const FAMILY_MAP: Record<string, (props: Record<string, unknown>) => ReactNode> = buildFamilyMap();
 
-import { normalizeEmphasis, SHARED_REMARK } from "./plugins.ts";
-
 const MATH_FENCE = /\$\$[\s\S]+?\$\$|^```math/m;
+const DIAGRAM_LANGS = /^(language-)?(mermaid|sequence|flow|geojson|topojson|stl|plantuml)(-nobasemap)?$/;
 
 /** A heading with its anchor id stamped (the slugifyHeading rule — the
  *  same ids extractToc derives, so the reading pane's TOC links land). */
@@ -55,6 +66,11 @@ export interface MarkdownProps {
   normalize?: boolean;
   /** Class on the root wrapper (the prose voice comes from the mapping) */
   className?: string;
+  /** Raw-HTML policy: "escape" (default — untrusted model output) turns an
+   *  html block into visible fenced text; "allow" (trusted editorial
+   *  content) renders the ZJBlog article subset through rehype-raw under a
+   *  sanitize schema */
+  htmlMode?: "escape" | "allow";
   /** Extra/override component mapping (citations, galleries — app-side hooks) */
   components?: Record<string, (props: Record<string, unknown>) => ReactNode>;
   /** Bind the figure lightbox: body images (and [data-zjs-figure] blocks)
@@ -69,6 +85,7 @@ export function Markdown({
   children,
   normalize = false,
   className,
+  htmlMode = "escape",
   components,
   lightbox,
   lightboxLabels,
@@ -76,10 +93,20 @@ export function Markdown({
   const text = normalize ? normalizeEmphasis(children) : children;
   const needsMath = MATH_FENCE.test(text);
   const math = useMathPlugins(needsMath);
+  const allowHtml = htmlMode === "allow";
+  // The escape mode's remark tail includes remarkHtmlFallback (raw html →
+  // visible text/fence — the AI doctrine); the allow mode DROPS it, or it
+  // would convert the html to code before rehype-raw ever sees it. The
+  // fallback is the LAST member of SHARED_TAIL, so slicing the chain off
+  // the shared list keeps one source of truth.
+  const sharedRemark = allowHtml ? ([...SHARED_REMARK.slice(0, -1)] as PluggableList) : SHARED_REMARK;
   // math = [remarkPlugins, rehypePlugins] — spread each list separately;
   // passing the tuple itself lands as an empty preset and crashes unified
-  const remarkPlugins = useMemo(() => (math ? [...math[0], ...SHARED_REMARK] : SHARED_REMARK), [math]);
-  const rehypePlugins = useMemo(() => math?.[1] ?? [], [math]);
+  const remarkPlugins = useMemo(() => (math ? [...math[0], ...sharedRemark] : sharedRemark), [math, sharedRemark]);
+  const rehypePlugins = useMemo<PluggableList>(
+    () => (allowHtml ? [...(math?.[1] ?? []), ...rehypeRawAllow] : (math?.[1] ?? [])),
+    [math, allowHtml],
+  );
 
   const body = (
     <div className={className}>
@@ -127,6 +154,33 @@ export function useMathPlugins(enabled: boolean): [PluggableList, PluggableList]
   return plugins;
 }
 
+/** The diagram/heavy fences (the language tag decides the block): mermaid
+ *  renders natively; the Typora-era sequence/flow fences translate to
+ *  mermaid first (the ZJBlog build translator, now runtime); geojson/
+ *  topojson/stl/plantuml mount their own viewers. */
+function diagramBlock(lang: string, code: string): ReactNode | null {
+  const norm = lang.replace(/^language-/, "");
+  switch (norm) {
+    case "mermaid":
+      return <MermaidBlock chart={code} />;
+    case "sequence":
+      return <MermaidBlock chart={translateSequenceToMermaid(code)} />;
+    case "flow":
+      return <MermaidBlock chart={translateFlowToMermaid(code)} />;
+    case "geojson":
+    case "topojson":
+    case "geojson-nobasemap":
+    case "topojson-nobasemap":
+      return <GeoBlock code={code} lang={norm} />;
+    case "stl":
+      return <StlBlock code={code} />;
+    case "plantuml":
+      return <PlantUmlBlock code={code} />;
+    default:
+      return null;
+  }
+}
+
 /** The EDITORIAL component mapping (md.ts class strings on native elements).
  *  A factory so callers can spread overrides per-surface without mutating
  *  the shared object. Video rides the same hairline frame as images and
@@ -152,10 +206,19 @@ export function buildFamilyMap(): Record<string, (props: Record<string, unknown>
     ol: styled("ol", MD.ol),
     li: styled("li", MD.li),
     hr: styled("hr", MD.hr),
+    details: styled("details", MD.details ?? ""),
+    summary: styled("summary", MD.summary ?? ""),
     code: ((props: Record<string, unknown>) => {
       const className = typeof props.className === "string" ? props.className : "";
-      if (/(^|\s)language-mermaid(?:\s|$)/.test(className)) {
-        return <MermaidBlock chart={codeTextOf(props.children as ReactNode)} />;
+      const lang = /language-([\w-]+)/.exec(className)?.[1] ?? "";
+      const code = codeTextOf(props.children as ReactNode);
+      if (DIAGRAM_LANGS.test(lang)) {
+        return diagramBlock(lang, code) ?? <CodeCard code={code} lang={lang} />;
+      }
+      // a fenced block with a language tag renders as the family code card
+      // (shiki dual themes); a bare fence / inline code keeps the chip
+      if (lang) {
+        return <CodeCard code={code} lang={lang} />;
       }
       const Tag = "code";
       return <Tag className={MD.code}>{props.children as ReactNode}</Tag>;
@@ -166,6 +229,7 @@ export function buildFamilyMap(): Record<string, (props: Record<string, unknown>
     dt: styled("dt", MD.dt),
     dd: styled("dd", MD.dd),
     mark: styled("mark", MD.mark),
+    kbd: styled("kbd", MD.kbd),
     table: (props) => {
       const Tag = "table" as "table";
       return (

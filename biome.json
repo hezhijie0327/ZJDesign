@@ -53,6 +53,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/markdown/CodeCard.tsx", "src/markdown/GeoBlock.tsx"],
+      "linter": {
+        "rules": {
+          "security": {
+            "noDangerouslySetInnerHtml": "off"
+          }
+        }
+      }
     }
   ],
   "css": {
