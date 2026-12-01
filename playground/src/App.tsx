@@ -1,4 +1,4 @@
-import { SearchBox, ThemeToggle, usePwaInstall, useTheme } from "@hezhijie0327/zjdesign";
+import { PostNav, SearchBox, ThemeToggle, usePwaInstall, useTheme } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { Footer } from "@hezhijie0327/zjdesign/layout";
 import { cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
@@ -131,7 +131,7 @@ export function App() {
                         )}
                         href={`#/${group.id}/${demo.id}`}
                       >
-                        {demo.title}
+                        {t(demo.titleKey)}
                       </a>
                     </li>
                   ))}
@@ -164,7 +164,7 @@ export function App() {
                       )}
                       href={`#/${group.id}/${demo.id}`}
                     >
-                      {demo.title}
+                      {t(demo.titleKey)}
                     </a>
                   </li>
                 ))}
@@ -180,10 +180,37 @@ export function App() {
                 <p className={cn(EYEBROW, "mb-2")}>
                   {groupIndex(current.group.id)} · {t(current.group.nameKey)}
                 </p>
-                <h1 className="font-serif text-2xl font-black text-ink md:text-3xl">{current.entry.title}</h1>
+                <h1 className="font-serif text-2xl font-black text-ink md:text-3xl">{t(current.entry.titleKey)}</h1>
                 <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-2">{t(current.entry.descKey)}</p>
               </header>
               <current.entry.component />
+              {/* the previous / next demo (the PostNav contract): the whole
+                  flat demo sequence is the adjacency list */}
+              {(() => {
+                const flat = GROUPS.flatMap((g) => g.demos.map((d) => ({ demo: d, group: g })));
+                const at = flat.findIndex((x) => x.demo.id === current.entry.id && x.group.id === current.group.id);
+                if (at === -1) {
+                  return null;
+                }
+                const item = (x: (typeof flat)[number]) => ({
+                  slug: `${x.group.id}/${x.demo.id}`,
+                  title: t(x.demo.titleKey),
+                });
+                return (
+                  <PostNav
+                    className="print-hide"
+                    hrefFor={(item2) => `#${item2.slug}`}
+                    labels={{ nav: t("demo.navLabel"), next: t("demo.nextLabel"), prev: t("demo.prevLabel") }}
+                    linkComponent={(props) => (
+                      <a className={props.className} href={props.href}>
+                        {props.children}
+                      </a>
+                    )}
+                    next={flat[at + 1] ? item(flat[at + 1]!) : undefined}
+                    prev={flat[at - 1] ? item(flat[at - 1]!) : undefined}
+                  />
+                );
+              })()}
             </>
           ) : (
             <>
@@ -219,7 +246,7 @@ export function App() {
                           href={`#/${group.id}/${demo.id}`}
                           key={demo.id}
                         >
-                          {demo.title}
+                          {t(demo.titleKey)}
                         </a>
                       ))}
                     </div>
