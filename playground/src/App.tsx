@@ -2,6 +2,7 @@ import { ThemeToggle, useTheme } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
 import { Languages } from "lucide-react";
+import { useEffect } from "react";
 import { ActionsSection } from "./components/ActionsSection.tsx";
 import { BrandSection } from "./components/BrandSection.tsx";
 import { DisplaySection } from "./components/DisplaySection.tsx";
@@ -22,10 +23,14 @@ const NAV = [
 ] as const;
 
 export function App() {
-  const { t, pref } = useT();
+  const { t, pref, lang, cycle: langCycle } = useT();
   const { style, cycle } = useTheme();
-  void pref;
   void cycle;
+
+  // the tab title follows the UI language
+  useEffect(() => {
+    document.title = t("site.title");
+  }, [lang, t]);
 
   const themeLabel =
     style === "auto"
@@ -50,7 +55,7 @@ export function App() {
             labels={{ auto: themeLabel, light: themeLabel, dark: themeLabel, black: themeLabel }}
             variant="dynamic"
           />
-          <button aria-label={langLabel} className={cn(ICON_BTN)} onClick={cycle} title={langLabel} type="button">
+          <button aria-label={langLabel} className={cn(ICON_BTN)} onClick={langCycle} title={langLabel} type="button">
             <Languages aria-hidden="true" className="size-4" />
           </button>
         </div>

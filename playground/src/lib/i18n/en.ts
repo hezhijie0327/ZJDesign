@@ -11,6 +11,9 @@ export const EN = {
   "header.langEn": "Language: English",
   "header.langZh": "Language: 中文",
 
+  // site
+  "site.title": "ZJDesign Playground",
+
   // hero
   "hero.eyebrow": "PLAYGROUND",
   "hero.title": "Warm paper",

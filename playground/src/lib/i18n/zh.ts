@@ -13,6 +13,9 @@ export const ZH: Record<StringKey, string> = {
   "header.langEn": "语言：English",
   "header.langZh": "语言：中文",
 
+  // site
+  "site.title": "ZJDesign 组件演示",
+
   // hero
   "hero.eyebrow": "组件演示",
   "hero.title": "暖纸墨金",
