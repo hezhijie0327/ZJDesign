@@ -6,11 +6,13 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   /** accessibility label (aria-label + title) */
   label: string;
   active?: boolean;
+  /** aria-expanded passthrough for triggers (popovers / drawers) */
+  expanded?: boolean;
 }
 
 /** Round icon button (ICON_BTN fragment); `active` lights the accent. */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { label, active = false, className, type = "button", children, ...props },
+  { label, active = false, expanded, className, type = "button", children, ...props },
   ref,
 ) {
   return (
@@ -20,6 +22,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       aria-label={label}
       title={label}
       aria-pressed={active || undefined}
+      aria-expanded={expanded}
       className={cn(ICON_BTN, active && "bg-accent-soft text-accent hover:text-accent", className)}
       {...props}
     >

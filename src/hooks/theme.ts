@@ -136,6 +136,16 @@ export const readThemeStyle = defaultController.readThemeStyle;
 export const applyThemeStyle = defaultController.applyThemeStyle;
 export const setThemeStyle = defaultController.setThemeStyle;
 
+/** Advance a preference along a cycle order (default: the four-state loop
+ *  including the OLED tier; pass a three-step order for black-less UIs). */
+export function nextThemeStyle(
+  style: ThemeStyle,
+  order: ThemeStyle[] = ["auto", "light", "dark", "black"],
+): ThemeStyle {
+  const index = order.indexOf(style);
+  return order[(index + 1) % order.length] ?? "auto";
+}
+
 /** In auto mode, follow the system light/dark switch in real time.
  *  Returns an unsubscribe function (call it on teardown). */
 export function watchSystemTheme(storage: ThemeStorage = localStorageThemeStorage()): () => void {

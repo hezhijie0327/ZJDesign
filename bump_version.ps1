@@ -3,10 +3,10 @@
 #   powershell -ExecutionPolicy Bypass -File bump_version.ps1 [-Bump <X>]
 #   # -Bump: major|minor|patch|X.Y.Z, default patch
 #
-# After bumping, release = commit + tag + push (the release.yml workflow
-# publishes via OIDC trusted publishing on v* tags):
-#   git add package.json && git commit -m "chore(release): v<next>"
-#   git tag "v<next>" && git push origin main "v<next>"
+# The baseline moves only here — pushing to main stamps the release as
+# <next>+<short-sha> and publishes it (release.yml, OIDC trusted publishing):
+#   git add package.json && git commit -m "chore(release): bump baseline to <next>"
+#   git push origin main
 #
 # Shell twin: bump_version.sh - keep the two in sync.
 
@@ -54,5 +54,5 @@ Write-Host "bumped: $current -> $next"
 Write-Host "  $pkg"
 Write-Host ""
 Write-Host "release:"
-Write-Host "  git add package.json && git commit -m `"chore(release): v$next`""
-Write-Host "  git tag `"v$next`" && git push origin main `"v$next`""
+Write-Host "  git add package.json && git commit -m `"chore(release): bump baseline to $next`""
+Write-Host "  git push origin main   # CI stamps $next+<sha> and publishes"

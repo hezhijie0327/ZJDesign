@@ -1,18 +1,23 @@
 name: Release
 
-# Publish @hezhijie0327/zjdesign to npm via OIDC trusted publishing —
-# no NPM_TOKEN secret is required. The npm CLI (>= 11.5.1, bundled with
-# Node 24) exchanges the GitHub Actions OIDC token for a short-lived
-# publish credential; the package must list this repo + workflow in its
-# npmjs.com "Trusted Publisher" settings (one-time setup).
-#
-# Tag flow: bump package.json version → commit → tag v<version> → push.
-# Manual flow: run from the Actions tab (skips the tag/version match check).
+# Publish @hezhijie0327/zjdesign via OIDC trusted publishing — no NPM_TOKEN
+# secret. Every push to main that touches the package stamps the release as
+# `X.Y.Z+<short-sha>` (npm build metadata: unique per commit, never burns a
+# semver number) and publishes it; `latest` always ends up on the newest.
+# The semver baseline moves only through bump_version.sh|.ps1 (major/minor/
+# patch). The package must list this repo + workflow in its npmjs.com
+# "Trusted Publisher" settings (one-time setup; no environment field).
+# Manual flow: run from the Actions tab.
 
 on:
   push:
-    tags:
-      - "v*"
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - "package.json"
+      - "tsdown.config.ts"
+      - ".github/workflows/release.yml"
   workflow_dispatch:
 
 permissions:
@@ -39,15 +44,6 @@ jobs:
           registry-url: https://registry.npmjs.org/
           cache: pnpm
 
-      - name: Verify tag matches package version (tag builds only)
-        if: github.event_name == 'push'
-        run: |
-          PKG_VERSION="v$(node -p "require('./package.json').version")"
-          if [ "${GITHUB_REF_NAME}" != "${PKG_VERSION}" ]; then
-            echo "::error::tag ${GITHUB_REF_NAME} does not match package.json version ${PKG_VERSION}"
-            exit 1
-          fi
-
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -62,6 +58,18 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Stamp the commit sha (X.Y.Z+sha7 build metadata)
+        run: |
+          VERSION=$(node -p "require('./package.json').version.split('+')[0]")
+          STAMPED="${VERSION}+${GITHUB_SHA::7}"
+          node -e "
+            const fs = require('fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            pkg.version = '${STAMPED}';
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+          "
+          echo "releasing ${STAMPED}"
 
       - name: Publish (OIDC trusted publishing — provenance is automatic)
         run: npm publish --access public

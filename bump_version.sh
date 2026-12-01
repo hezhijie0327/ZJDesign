@@ -3,10 +3,10 @@
 #
 #   ./bump_version.sh [major|minor|patch|X.Y.Z]   # default: patch
 #
-# After bumping, release = commit + tag + push (the release.yml workflow
-# publishes via OIDC trusted publishing on v* tags):
-#   git add package.json && git commit -m "chore(release): v$next"
-#   git tag "v$next" && git push origin main "v$next"
+# The baseline moves only here — pushing to main stamps the release as
+# $next+<short-sha> and publishes it (release.yml, OIDC trusted publishing):
+#   git add package.json && git commit -m "chore(release): bump baseline to $next"
+#   git push origin main
 #
 # PowerShell twin: bump_version.ps1 - keep the two in sync.
 
@@ -60,5 +60,5 @@ echo "bumped: $current -> $next"
 echo "  $pkg"
 echo ""
 echo "release:"
-echo "  git add package.json && git commit -m \"chore(release): v$next\""
-echo "  git tag \"v$next\" && git push origin main \"v$next\""
+echo "  git add package.json && git commit -m \"chore(release): bump baseline to $next\""
+echo "  git push origin main   # CI stamps $next+<sha> and publishes"
