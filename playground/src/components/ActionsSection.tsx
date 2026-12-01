@@ -30,7 +30,7 @@ export function ActionsSection() {
   const [query, setQuery] = useState("");
 
   return (
-    <div className="grid gap-6 xl:grid-cols-2">
+    <div className="grid gap-[var(--card-gap)] xl:grid-cols-2">
       <section className={CARD} style={{ padding: "1.25rem" }}>
         <h3 className="mb-4 text-sm font-semibold text-ink">Button</h3>
         <div className="flex flex-wrap items-center gap-3">

@@ -15,7 +15,7 @@ export function OverlaySection() {
   const [burger, setBurger] = useState(false);
 
   return (
-    <div className="grid gap-6 xl:grid-cols-2">
+    <div className="grid gap-[var(--card-gap)] xl:grid-cols-2">
       <section className={CARD} style={{ padding: "1.25rem" }}>
         <h3 className="mb-4 text-sm font-semibold text-ink">Popover / Modal / Collapse</h3>
         <div className="flex flex-wrap items-center gap-3">
@@ -71,7 +71,7 @@ export function OverlaySection() {
           </IconButton>
         </div>
         <Collapse open={burger}>
-          <nav aria-label={t("overlay.burger")} className="pt-2">
+          <nav aria-label={t("overlay.burger")} className="py-2">
             <ul className={DIVIDE_LIST}>
               {(["actions", "display", "charts"] as const).map((id) => (
                 <li className={LIST_ROW} key={id}>

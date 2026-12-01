@@ -11,7 +11,7 @@ import { useT } from "../lib/i18n.tsx";
 export function BrandSection() {
   const { t } = useT();
   return (
-    <div className="grid gap-6 xl:grid-cols-2">
+    <div className="grid gap-[var(--card-gap)] xl:grid-cols-2">
       <section className="flex items-center justify-center rounded-2xl border border-line bg-surface p-6">
         <FamilyMark glyph={FAMILY_GLYPHS.blog} label="ZJBlog brand mark" size={48} />
       </section>

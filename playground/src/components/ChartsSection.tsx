@@ -26,10 +26,10 @@ const TREND = [42, 38, 51, 47, 63, 58, 72, 66, 81, 74, 90, 84];
 export function ChartsSection() {
   const { t } = useT();
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-[var(--card-gap)]">
       <section className={CARD} style={{ padding: "1.25rem" }}>
         <h3 className="mb-4 text-sm font-semibold text-ink">StatCard</h3>
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-[var(--card-gap)] sm:grid-cols-2 xl:grid-cols-4">
           <StatCard delta="-12.4%" label={t("charts.stat.queries")} trend={TREND} value="112,235" />
           <StatCard delta="+3.1%" label={t("charts.stat.blocked")} trend={TREND} value="18,402" />
           <StatCard delta="+0.8%" label={t("charts.stat.malware")} trend={TREND} value="1,187" />
@@ -38,7 +38,7 @@ export function ChartsSection() {
         <p className="mt-3 text-xs text-ink-3">{t("charts.statNote")}</p>
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-[var(--card-gap)] xl:grid-cols-2">
         <section className={CARD} style={{ padding: "1.25rem" }}>
           <h3 className="mb-4 text-sm font-semibold text-ink">Sparkline / Area</h3>
           <div className="space-y-4">

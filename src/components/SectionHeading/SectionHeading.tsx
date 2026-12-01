@@ -65,7 +65,10 @@ export function SectionHeading({
     );
   }
   return (
-    <Heading id={id} className={cn("mb-5 mt-14 flex scroll-mt-20 items-baseline gap-3 first:mt-0", className)}>
+    <Heading
+      id={id}
+      className={cn("mb-5 flex scroll-mt-20 items-baseline gap-3 first:mt-0 mt-[var(--section-gap)]", className)}
+    >
       {eyebrow && <span className={META}>{eyebrow}</span>}
       <span className={cn("font-serif font-bold text-ink", level === 1 ? "text-3xl" : "text-xl")}>{title}</span>
       <span className="h-px flex-1 bg-line" />

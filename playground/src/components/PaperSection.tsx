@@ -7,7 +7,7 @@ import { useT } from "../lib/i18n.tsx";
 export function PaperSection() {
   const { t } = useT();
   return (
-    <div className="grid gap-6 xl:grid-cols-2">
+    <div className="grid gap-[var(--card-gap)] xl:grid-cols-2">
       <section className={CARD} style={{ padding: "1.25rem" }}>
         <h3 className="mb-4 text-sm font-semibold text-ink">paper-strip / Tape</h3>
         <button
