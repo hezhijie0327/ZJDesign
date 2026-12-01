@@ -20,12 +20,14 @@ export {
   StatCard,
   type StatCardProps,
 } from "./Charts/index.ts";
+export { ClampReveal } from "./ClampReveal/index.ts";
 export { Collapse } from "./Collapse/index.ts";
 export { ClickToCopy, type ClickToCopyProps, CopyButton, type CopyButtonProps } from "./CopyButton/index.ts";
 export { Drawer, type DrawerProps } from "./Drawer/index.ts";
 export { Dropdown, type DropdownOption, type DropdownProps } from "./Dropdown/index.ts";
 export { IconButton, type IconButtonProps } from "./IconButton/index.ts";
 export { Kbd, ROW_LABEL } from "./Kbd/index.ts";
+export { Meter, type MeterProps } from "./Meter/index.ts";
 export { Modal, type ModalProps } from "./Modal/index.ts";
 export { Popover, type PopoverProps } from "./Popover/index.ts";
 export { ProgressBar } from "./ProgressBar/index.ts";
@@ -44,6 +46,8 @@ export {
   SettingsCard,
 } from "./SettingParts/index.ts";
 export { Slider, type SliderProps } from "./Slider/index.ts";
+export { SortHeader, type SortHeaderProps } from "./SortHeader/index.ts";
+export { type SortState, useSortState } from "./SortHeader/tableSort.ts";
 export { Switch, type SwitchProps } from "./Switch/index.ts";
 export { Table, type TableColumn, type TableProps } from "./Table/index.ts";
 export { type TabItem, Tabs, type TabsProps } from "./Tabs/index.ts";
