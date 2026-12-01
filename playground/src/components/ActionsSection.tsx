@@ -4,13 +4,14 @@ import {
   Dropdown,
   Icon,
   Kbd,
+  MarkdownEditor,
   SearchBox,
   Segmented,
   Slider,
   Switch,
   Toaster,
-  Typography,
   toast,
+  Typography,
 } from "@hezhijie0327/zjdesign";
 import { CARD, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { Camera, Save } from "lucide-react";
@@ -25,6 +26,7 @@ export function ActionsSection() {
   const [switchOn, setSwitchOn] = useState(true);
   const [slider, setSlider] = useState(72);
   const [dropdown, setDropdown] = useState("a");
+  const [draft, setDraft] = useState("## Draft\n\n**Hello** family.");
   const [query, setQuery] = useState("");
 
   return (
@@ -82,6 +84,19 @@ export function ActionsSection() {
               { value: "display", label: t("device.display") },
             ]}
             value={query}
+          />
+        </div>
+      </section>
+
+      <section className={CARD} style={{ padding: "1.25rem" }}>
+        <h3 className="mb-4 text-sm font-semibold text-ink">MarkdownEditor</h3>
+        <div className="w-full">
+          <MarkdownEditor
+            label="Demo editor"
+            onChange={setDraft}
+            placeholder="Write markdown…"
+            preview
+            value={draft}
           />
         </div>
       </section>
