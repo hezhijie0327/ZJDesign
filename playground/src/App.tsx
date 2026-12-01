@@ -1,6 +1,6 @@
-import { PostNav, SearchBox, ThemeToggle, usePwaInstall, useTheme } from "@hezhijie0327/zjdesign";
+import { MobileMenu, PostNav, SearchBox, ThemeToggle, usePwaInstall, useTheme } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
-import { Footer } from "@hezhijie0327/zjdesign/layout";
+import { AppShell, NavBar } from "@hezhijie0327/zjdesign/layout";
 import { cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
 import { Languages, Menu, MonitorDown, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -65,16 +65,16 @@ export function App() {
   }, [filter, t]);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-bg text-ink">
-      <header className="app-bar sticky top-0 z-50 border-b border-line/80 bg-bg/80 backdrop-blur-md">
-        <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between px-4">
-          <div className="flex items-baseline gap-3">
-            <a className="text-ink" href="#/">
-              <Wordmark className="text-xl">{t("brand.wordmark")}</Wordmark>
-            </a>
-            <span className={META}>{__APP_VERSION__}</span>
-          </div>
-          <div className="flex items-center gap-0.5">
+    <AppShell
+      footer={
+        <p className="text-center text-xs text-ink-3" suppressHydrationWarning>
+          © {new Date().getFullYear()} Zhijie Online
+        </p>
+      }
+    >
+      <NavBar
+        actions={
+          <>
             {installable ? (
               <button
                 aria-label={t("header.install")}
@@ -107,44 +107,43 @@ export function App() {
             >
               {menuOpen ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
             </button>
+          </>
+        }
+      >
+        <a className="flex items-baseline gap-3 text-ink" href="#/">
+          <Wordmark className="text-xl">{t("brand.wordmark")}</Wordmark>
+          <span className={META}>{__APP_VERSION__}</span>
+        </a>
+      </NavBar>
+
+      <MobileMenu label={t("nav.components")} open={menuOpen}>
+        {GROUPS.map((group) => (
+          <div key={group.id} className="mb-3 [&:last-child]:mb-0">
+            <p className={cn(EYEBROW, "mb-1.5 px-3")}>
+              {groupIndex(group.id)} · {t(group.nameKey)}
+            </p>
+            <ul>
+              {group.demos.map((demo) => (
+                <li key={demo.id}>
+                  <a
+                    className={cn(
+                      "block rounded-lg px-3 py-1.5 text-sm transition-colors hover:bg-surface-2 hover:text-ink",
+                      current?.entry.id === demo.id ? "bg-surface-2 text-accent" : "text-ink-2",
+                    )}
+                    href={`#/${group.id}/${demo.id}`}
+                  >
+                    {t(demo.titleKey)}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
-      </header>
-      {menuOpen ? (
-        <nav
-          aria-label={t("nav.components")}
-          className="fixed inset-x-0 bottom-0 top-14 z-40 border-line border-b bg-bg/95 shadow-pop backdrop-blur-md lg:hidden"
-        >
-          <ul className="max-h-full overflow-y-auto p-3">
-            {GROUPS.map((group) => (
-              <li key={group.id} className="mb-3 [&:last-child]:mb-0">
-                <p className={cn(EYEBROW, "mb-1.5 px-3")}>
-                  {groupIndex(group.id)} · {t(group.nameKey)}
-                </p>
-                <ul>
-                  {group.demos.map((demo) => (
-                    <li key={demo.id}>
-                      <a
-                        className={cn(
-                          "block rounded-lg px-3 py-1.5 text-sm transition-colors hover:bg-surface-2 hover:text-ink",
-                          current?.entry.id === demo.id ? "bg-surface-2 text-accent" : "text-ink-2",
-                        )}
-                        href={`#/${group.id}/${demo.id}`}
-                      >
-                        {t(demo.titleKey)}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      ) : null}
+        ))}
+      </MobileMenu>
 
       <div className="mx-auto flex w-full max-w-7xl min-w-0 flex-1 gap-8 px-4 pb-20 pt-8">
         {/* the sidebar: every group with its demo pages (desktop only; the
-            phone gets the header's capped sheet) */}
+            phone gets the header's sheet) */}
         <nav
           aria-label={t("nav.components")}
           className="sticky top-[4.5rem] hidden max-h-[calc(100dvh-6rem)] w-56 shrink-0 overflow-y-auto pb-8 lg:block"
@@ -199,7 +198,7 @@ export function App() {
                 return (
                   <PostNav
                     className="print-hide"
-                    hrefFor={(item2) => `#${item2.slug}`}
+                    hrefFor={(linked) => `#${linked.slug}`}
                     labels={{ nav: t("demo.navLabel"), next: t("demo.nextLabel"), prev: t("demo.prevLabel") }}
                     linkComponent={(props) => (
                       <a className={props.className} href={props.href}>
@@ -257,11 +256,6 @@ export function App() {
           )}
         </main>
       </div>
-      <Footer className="mx-auto w-full max-w-7xl">
-        <p className="text-center text-xs text-ink-3" suppressHydrationWarning>
-          © {new Date().getFullYear()} Zhijie Online
-        </p>
-      </Footer>
-    </div>
+    </AppShell>
   );
 }
