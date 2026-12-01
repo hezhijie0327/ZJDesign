@@ -43,6 +43,8 @@ export interface DropdownProps {
   /** Optional icon shown before the label in the trigger; defaults to the
    *  selected option's icon */
   icon?: ReactNode;
+  /** Extra classes on the wrapping container */
+  className?: string;
   /** Extra classes on the menu panel */
   menuClassName?: string;
   disabled?: boolean;
@@ -72,6 +74,7 @@ export function Dropdown({
   isSelected,
   icon,
   menuClassName,
+  className,
   disabled,
   id,
 }: DropdownProps) {
@@ -216,7 +219,7 @@ export function Dropdown({
     (open ? "bg-surface-2 text-ink" : (triggerClassName ?? "hover:bg-surface-2 hover:text-ink"));
 
   return (
-    <div className="relative" ref={rootRef}>
+    <div className={cn("relative", className)} ref={rootRef}>
       <button
         aria-expanded={open}
         aria-haspopup="listbox"
