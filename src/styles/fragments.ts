@@ -167,3 +167,7 @@ export const META_TOGGLE = "inline-flex min-h-6 items-center gap-1 transition-co
  *  family fragment, same name same value. */
 export const READ_PANE =
   "rounded-lg bg-surface-2/50 py-2 ps-3 pe-10 text-xs leading-relaxed whitespace-pre-wrap break-words text-ink-2";
+
+/** Hidden-scrollbar containers (long menus, snap strips): the scroll stays,
+ *  the gutter disappears — viewport clipping still applies. */
+export const SCROLLBAR_NONE = "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
