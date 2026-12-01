@@ -229,6 +229,13 @@ export function App() {
           )}
         </main>
       </div>
+      <footer className="border-line/80 border-t bg-bg">
+        <div className="mx-auto w-full max-w-7xl px-4 py-6">
+          <p className="text-center text-xs text-ink-3" suppressHydrationWarning>
+            © {new Date().getFullYear()} Zhijie Online
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
