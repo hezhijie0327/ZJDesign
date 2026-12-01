@@ -180,3 +180,77 @@
     color: var(--ink);
   }
 }
+
+/* ── Callouts (the remarkCallouts output — the family answer/post language) ──
+   Category → --callout-color; border and background both derive from this one
+   variable, the background being the semantic color one transparency layer
+   above the surface. Global classes: the callouts render inside ANY markdown
+   surface (React or HTML-string), not only .prose. */
+.callout {
+  --callout-color: var(--accent-strong);
+  margin-block: 1.5em;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--callout-color);
+  border-radius: 0.25rem 0.75rem 0.25rem 0.75rem;
+  background: color-mix(in oklab, var(--callout-color) 7%, var(--surface));
+}
+
+.callout > :last-child {
+  margin-bottom: 0;
+}
+
+.callout-title {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+  /* The raw decorative color as title color lacks contrast (amber note on
+     its own tinted background is only 1.53:1): pulled 55% toward ink to keep
+     the hue; every type in both modes is ≥ 4.5:1 (worst is light note 5.56) */
+  color: color-mix(in oklab, var(--callout-color) 45%, var(--ink));
+}
+
+details.callout > .callout-title {
+  cursor: pointer;
+  user-select: none;
+}
+
+.callout-info,
+.callout-todo {
+  --callout-color: var(--accent);
+}
+
+.callout-tip,
+.callout-success {
+  --callout-color: var(--ok);
+}
+
+.callout-question,
+.callout-warning {
+  --callout-color: var(--warning);
+}
+
+.callout-danger {
+  --callout-color: var(--danger);
+}
+
+.callout-example {
+  --callout-color: var(--accent-strong);
+}
+
+.callout-quote {
+  --callout-color: var(--ink-3);
+}
+
+/* ── <details> disclosure block ── */
+details {
+  margin-block: 1.25em;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+}

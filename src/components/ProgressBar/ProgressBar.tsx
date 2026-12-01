@@ -8,7 +8,7 @@ export function ProgressBar({ className }: { className?: string }) {
     <div
       aria-hidden="true"
       role="presentation"
-      className={cn("animate-progress fixed inset-x-0 top-0 z-50 h-0.5 bg-accent-strong", className)}
+      className={cn("animate-progress fixed inset-x-0 top-0 z-60 h-0.5 bg-accent-strong", className)}
     />
   );
 }

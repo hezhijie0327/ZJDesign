@@ -22,8 +22,10 @@ export interface TocItem {
 /** Extract the h2/h3 outline from raw markdown (the reading pane's TOC
  *  source). Fenced blocks are skipped so `#` lines inside code do not
  *  leak in; ids run through slugifyHeading — the same rule the Markdown
- *  component stamps onto its rendered headings. */
-export function extractToc(markdown: string): TocItem[] {
+ *  component stamps onto its rendered headings. `maxDepth` caps the
+ *  levels collected (2 = h2 only — long outline-driven documents read
+ *  better without the third level crowding the rail). */
+export function extractToc(markdown: string, maxDepth: 2 | 3 = 3): TocItem[] {
   const items: TocItem[] = [];
   let inFence = false;
   for (const line of markdown.split("\n")) {
@@ -36,8 +38,12 @@ export function extractToc(markdown: string): TocItem[] {
     }
     const match = /^(#{2,3})\s+(.+?)\s*#*\s*$/.exec(line);
     if (match) {
+      const level = (match[1]?.length ?? 2) as 2 | 3;
+      if (level > maxDepth) {
+        continue;
+      }
       const text = (match[2] ?? "").replace(/`/g, "");
-      items.push({ depth: (match[1]?.length ?? 2) === 3 ? 3 : 2, id: slugifyHeading(text), text });
+      items.push({ depth: level, id: slugifyHeading(text), text });
     }
   }
   return items;
