@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { getToasts, subscribeToasts, toast } from "../src/components/Toast/toast.ts";
 
 describe("toast bus", () => {
-  it("pushes a toast and auto-dismisses after 3s", () => {
+  it("pushes a toast and auto-dismisses (ok 3s, danger 6s)", () => {
     vi.useFakeTimers();
     const seen: number[] = [];
     const unsubscribe = subscribeToasts((list) => seen.push(list.length));
@@ -13,6 +13,12 @@ describe("toast bus", () => {
     expect(getToasts()[0]?.tone).toBe("ok");
 
     vi.advanceTimersByTime(3100);
+    expect(getToasts()).toHaveLength(0);
+
+    toast("Failed", "danger");
+    vi.advanceTimersByTime(3100);
+    expect(getToasts()).toHaveLength(1); // danger lingers past 3s
+    vi.advanceTimersByTime(3000);
     expect(getToasts()).toHaveLength(0);
     unsubscribe();
   });

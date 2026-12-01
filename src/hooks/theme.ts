@@ -136,14 +136,18 @@ export const readThemeStyle = defaultController.readThemeStyle;
 export const applyThemeStyle = defaultController.applyThemeStyle;
 export const setThemeStyle = defaultController.setThemeStyle;
 
-/** In auto mode, follow the system light/dark switch in real time. */
-export function watchSystemTheme(storage: ThemeStorage = localStorageThemeStorage()) {
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+/** In auto mode, follow the system light/dark switch in real time.
+ *  Returns an unsubscribe function (call it on teardown). */
+export function watchSystemTheme(storage: ThemeStorage = localStorageThemeStorage()): () => void {
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  const onChange = () => {
     const controller = createThemeController(storage);
     if (controller.readThemeStyle() === "auto") {
       controller.applyThemeStyle("auto");
     }
-  });
+  };
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
 }
 
 /** Subscribe to the dark state (html.dark is the single source of truth; both in-site

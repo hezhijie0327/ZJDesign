@@ -19,15 +19,24 @@ function emit() {
   }
 }
 
-/** Push a toast; `tone` picks the border/text treatment ("ok" default). */
+/** Push a toast; `tone` picks the border/text treatment ("ok" default).
+ *  Danger lingers longer — failure text that vanishes as fast as success
+ *  text gets missed, and burst failures would otherwise replace each other
+ *  unread. */
+const OK_MS = 3000;
+const DANGER_MS = 6000;
+
 export function toast(text: string, tone: ToastItem["tone"] = "ok"): void {
   const id = nextId++;
   toasts = [...toasts.slice(-3), { id, text, tone }];
   emit();
-  window.setTimeout(() => {
-    toasts = toasts.filter((item) => item.id !== id);
-    emit();
-  }, 3000);
+  window.setTimeout(
+    () => {
+      toasts = toasts.filter((item) => item.id !== id);
+      emit();
+    },
+    tone === "danger" ? DANGER_MS : OK_MS,
+  );
 }
 
 export function subscribeToasts(listener: Listener): () => void {
