@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Glyph Lab — ZJDesign</title>
+<style>
+  :root {
+    --bg: #faf9f6; --surface: #ffffff; --surface-2: #f1efe8; --line: #e6e2d7;
+    --ink: #201d17; --ink-2: #6b675c; --ink-3: #716c61;
+    --accent: #8c6800; --accent-strong: #f5c84c; --accent-soft: #faf0cf;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2rem 3rem; background: var(--bg); color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  h1 { font-size: 1.25rem; font-weight: 700; }
+  h1 span { color: var(--accent-strong); }
+  p.sub { color: var(--ink-2); font-size: 0.875rem; margin-top: 0.25rem; }
+  .group { margin-top: 2.5rem; }
+  .group h2 {
+    font-size: 0.8rem; font-weight: 600; color: var(--ink-3); letter-spacing: 0.12em;
+    text-transform: uppercase; border-bottom: 1px solid var(--line); padding-bottom: 0.5rem;
+  }
+  .row { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1rem; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 1rem;
+    padding: 1rem; width: 180px; text-align: center;
+  }
+  .card svg { display: block; margin: 0 auto; }
+  .card .name { font-size: 0.75rem; color: var(--ink-2); margin-top: 0.5rem; font-family: ui-monospace, "SF Mono", Consolas, monospace; }
+  .card .path { font-size: 0.625rem; color: var(--ink-3); margin-top: 0.25rem; word-break: break-all; line-height: 1.4; }
+  .dark {
+    background: #1b1a18; color: #eceae4;
+  }
+  .dark .card { background: #232120; border-color: #38342f; }
+  .dark .card .name { color: #a8a399; }
+  .dark .card .path { color: #9b958a; }
+  .dark h1, .dark h2 { color: #eceae4; }
+  .dark .group h2 { border-color: #38342f; }
+  .dark p.sub { color: #a8a399; }
+</style>
+</head>
+<body>
+<h1>Family Glyph Lab <span>.</span></h1>
+<p class="sub">ICON-FAMILY golden frame · viewBox -8 -8 116 116 · stroke 14 round · gold (10,10)→(92,92) · dot (85,85) r7 — pick per product, then promote into src/brand/glyphs.ts.</p>
+
+<div class="group">
+  <h2>Settled</h2>
+  <div class="row" id="settled"></div>
+</div>
+
+<div class="group dark">
+  <h2>Settled · dark preview</h2>
+  <div class="row" id="settled-dark"></div>
+</div>
+
+<div class="group">
+  <h2>KVM — K candidates</h2>
+  <div class="row" id="kvm"></div>
+</div>
+
+<div class="group">
+  <h2>Studio — canvas candidates</h2>
+  <div class="row" id="studio"></div>
+</div>
+
+<div class="group">
+  <h2>Design — D candidates</h2>
+  <div class="row" id="design"></div>
+</div>
+
+<script>
+  const GOLD_START = "#f5c84c", GOLD_END = "#e09f0a";
+  function mark(glyph, size = 88) {
+    const id = "g" + Math.abs(hash(glyph));
+    return `<svg width="${size}" height="${size}" viewBox="-8 -8 116 116" fill="none">
+      <defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="92" y2="92">
+        <stop offset="0" stop-color="${GOLD_START}"/><stop offset="1" stop-color="${GOLD_END}"/>
+      </linearGradient></defs>
+      <path d="${glyph}" stroke="url(#${id})" stroke-linecap="round" stroke-linejoin="round" stroke-width="14"/>
+      <circle cx="85" cy="85" r="7" fill="url(#${id})"/>
+    </svg>`;
+  }
+  function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return h; }
+  function card(rowId, name, glyph, path) {
+    document.getElementById(rowId).insertAdjacentHTML(
+      "beforeend",
+      `<div class="card">${mark(glyph)}<div class="name">${name}</div><div class="path">${path}</div></div>`
+    );
+  }
+  const SETTLED = {
+    blog: "M17 17 H72 L17 72 H72",
+    search: "M51 16 A35 35 0 1 0 51.01 16 M64 60 L82 78",
+  };
+  for (const [n, g] of Object.entries(SETTLED)) card("settled", n, g, g);
+  for (const [n, g] of Object.entries(SETTLED)) card("settled-dark", n, g, g);
+  const CAND = {
+    kvm: [
+      ["K · three-stroke", "M20 16 V76 M20 50 L64 16 M20 50 L64 76"],
+      ["K · connected", "M22 16 V76 M64 16 L34 48 L64 78"],
+    ],
+    studio: [
+      ["Canvas · mountain", "M16 20 H76 V72 H16 Z M30 56 L44 42 L54 52 L64 40"],
+      ["Canvas · wide peak", "M16 16 H76 V76 H16 Z M26 60 L42 44 L52 54 L62 42 L62 60"],
+    ],
+    design: [
+      ["D · spine + bowl", "M22 14 V78 M22 14 H50 A32 32 0 0 1 50 78 H22"],
+      ["D · connected curve", "M22 78 V14 C66 14 66 78 22 78"],
+    ],
+  };
+  const KVM_FN = [
+    ["Cursor only", "M18 14 L64 56 L46 58 L58 82 L46 86 L34 62 L18 68 Z", true],
+    ["Screen + cursor", "M14 18 H78 V66 H14 Z M44 30 L64 50 L52 51 L60 66 L50 68 L44 54 Z", false],
+  ];
+  for (const [name, glyph, fill] of KVM_FN) {
+    document.getElementById("kvm-fn").insertAdjacentHTML(
+      "beforeend",
+      `<div class="card">${markFill(glyph, fill)}<div class="name">KVM · ${name}</div><div class="path">${glyph}</div></div>`
+    );
+  }
+  function markFill(glyph, fill) {
+    const id = "gf" + Math.abs(hash(glyph));
+    const paint = fill ? `url(#${id})` : `url(#${id})`;
+    const strokeAttr = fill ? "" : ` stroke="url(#${id})" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"`;
+    return `<svg width="88" height="88" viewBox="-8 -8 116 116" fill="none">
+      <defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="92" y2="92">
+        <stop offset="0" stop-color="${GOLD_START}"/><stop offset="1" stop-color="${GOLD_END}"/>
+      </linearGradient></defs>
+      <path d="${glyph}" fill="${fill ? paint : \"none\"}"${strokeAttr}/>
+      <circle cx="85" cy="85" r="7" fill="url(#${id})"/>
+    </svg>`;
+  }
+  for (const [group, variants] of Object.entries(CAND)) {
+    for (const [name, glyph] of variants) card(group, name, glyph, glyph);
+  }
+</script>
+</body>
+</html>
