@@ -4,12 +4,13 @@ import {
   Dropdown,
   Icon,
   Kbd,
+  SearchBox,
   Segmented,
   Slider,
   Switch,
   Toaster,
-  Typography,
   toast,
+  Typography,
 } from "@hezhijie0327/zjdesign";
 import { CARD, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { Camera, Save } from "lucide-react";
@@ -24,6 +25,7 @@ export function ActionsSection() {
   const [switchOn, setSwitchOn] = useState(true);
   const [slider, setSlider] = useState(72);
   const [dropdown, setDropdown] = useState("a");
+  const [query, setQuery] = useState("");
 
   return (
     <div className="grid gap-6 xl:grid-cols-2">
@@ -64,6 +66,23 @@ export function ActionsSection() {
               display={`${slider}%`}
             />
           </div>
+        </div>
+      </section>
+
+      <section className={CARD} style={{ padding: "1.25rem" }}>
+        <h3 className="mb-4 text-sm font-semibold text-ink">SearchBox</h3>
+        <div className="w-full">
+          <SearchBox
+            label="Search"
+            onChange={setQuery}
+            onSubmit={(query) => toast(`searched: ${query}`)}
+            placeholder={t("control.device")}
+            suggestions={[
+              { value: "macbook", label: t("device.macbook") },
+              { value: "display", label: t("device.display") },
+            ]}
+            value={query}
+          />
         </div>
       </section>
 

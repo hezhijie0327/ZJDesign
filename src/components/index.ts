@@ -7,6 +7,7 @@ export { Kbd, ROW_LABEL } from "./Kbd/index.ts";
 export { Modal, type ModalProps } from "./Modal/index.ts";
 export { Popover, type PopoverProps } from "./Popover/index.ts";
 export { ProgressBar } from "./ProgressBar/index.ts";
+export { SearchBox, type SearchBoxProps, type SearchSuggestion } from "./SearchBox/index.ts";
 export { Segmented, type SegmentedProps } from "./Segmented/index.ts";
 export { Slider, type SliderProps } from "./Slider/index.ts";
 export { Switch, type SwitchProps } from "./Switch/index.ts";
