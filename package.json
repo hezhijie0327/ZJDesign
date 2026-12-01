@@ -99,13 +99,5 @@
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "workerd",
-      "sharp",
-      "@tailwindcss/oxide"
-    ]
   }
 }
