@@ -30,6 +30,7 @@ export function VideoPlayer({ src, poster, label, className }: VideoPlayerProps)
     return () => {
       video.removeEventListener("play", onPlay);
       video.removeEventListener("pause", onPause);
+    video.removeEventListener("ended", onPause);
     };
   }, []);
 

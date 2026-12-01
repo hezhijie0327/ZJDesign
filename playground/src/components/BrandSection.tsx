@@ -2,7 +2,6 @@ import { Moon, Sun, SunMoon } from "lucide-react";
 
 import { FAMILY_GLYPHS, FamilyMark, Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { ScrollTo } from "@hezhijie0327/zjdesign/layout";
-import { cn } from "@hezhijie0327/zjdesign/styles";
 
 import { useT } from "../lib/i18n.tsx";
 
