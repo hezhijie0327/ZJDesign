@@ -10,8 +10,8 @@ import {
   Slider,
   Switch,
   Toaster,
-  toast,
   Typography,
+  toast,
 } from "@hezhijie0327/zjdesign";
 import { CARD, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { Camera, Save } from "lucide-react";
@@ -91,13 +91,7 @@ export function ActionsSection() {
       <section className={CARD} style={{ padding: "1.25rem" }}>
         <h3 className="mb-4 text-sm font-semibold text-ink">MarkdownEditor</h3>
         <div className="w-full">
-          <MarkdownEditor
-            label="Demo editor"
-            onChange={setDraft}
-            placeholder="Write markdown…"
-            preview
-            value={draft}
-          />
+          <MarkdownEditor label="Demo editor" onChange={setDraft} placeholder="Write markdown…" preview value={draft} />
         </div>
       </section>
 
