@@ -30,7 +30,7 @@ export function VideoPlayer({ src, poster, label, className }: VideoPlayerProps)
     return () => {
       video.removeEventListener("play", onPlay);
       video.removeEventListener("pause", onPause);
-    video.removeEventListener("ended", onPause);
+      video.removeEventListener("ended", onPause);
     };
   }, []);
 
@@ -50,7 +50,7 @@ export function VideoPlayer({ src, poster, label, className }: VideoPlayerProps)
         <track kind="captions" />
       </video>
       <button
-        aria-label={playing ? "Pause" : "Play"}
+        aria-label={label}
         aria-pressed={playing}
         className="absolute inset-0 grid place-items-center bg-transparent"
         onClick={toggle}
