@@ -55,13 +55,7 @@ export function SearchBox({
   const hasSuggestions = (suggestions?.length ?? 0) > 0 && open;
 
   return (
-    <div
-      className={cn("relative", className)}
-      onBlur={(event) => {
-        if (!rootRef.current?.contains(event.relatedTarget as Node)) setOpen(false);
-      }}
-      ref={rootRef}
-    >
+    <div className={cn("relative", className)} ref={rootRef}>
       <form
         className={cn(
           "flex items-center gap-1 rounded-full border border-line bg-surface shadow-card transition-shadow focus-within:border-ink-3/40",
