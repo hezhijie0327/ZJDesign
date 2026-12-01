@@ -17,7 +17,11 @@ export function Toaster() {
           role="status"
           className={cn(
             "animate-fade-up max-w-full rounded-xl border px-4 py-2 text-sm shadow-pop backdrop-blur-md",
-            item.tone === "danger" ? "border-danger/60 bg-danger/10 text-danger" : "border-line bg-surface/95 text-ink",
+            item.tone === "danger"
+              ? "border-danger/60 bg-danger/10 text-danger"
+              : item.tone === "accent"
+                ? "border-accent/60 bg-surface/95 text-ink"
+                : "border-line bg-surface/95 text-ink",
           )}
         >
           {item.text}
