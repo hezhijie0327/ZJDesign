@@ -34,7 +34,11 @@ export function useTheme({
 }: UseThemeOptions = {}): UseThemeResult {
   const controller = createThemeController(storage);
   const [style, setStyleState] = useState<ThemeStyle>(controller.readThemeStyle);
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
+  // SSR-safe: no document on the server — the client effects below sync it up
+  // right after hydration (html.dark is the single source of truth).
+  const [dark, setDark] = useState(() =>
+    typeof document === "undefined" ? false : document.documentElement.classList.contains("dark"),
+  );
 
   const setStyle = useCallback(
     (next: ThemeStyle) => {
