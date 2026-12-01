@@ -1,16 +1,18 @@
-import { Button, Collapse, Modal, Popover, toast } from "@hezhijie0327/zjdesign";
+import { Button, Collapse, IconButton, Modal, Popover, toast } from "@hezhijie0327/zjdesign";
 import { ALERT_DANGER, CARD, DIVIDE_LIST, LIST_ROW, META } from "@hezhijie0327/zjdesign/styles";
-import { Check, Send } from "lucide-react";
+import { Check, Menu, Send, X } from "lucide-react";
 import { useState } from "react";
 
 import { useT } from "../lib/i18n.tsx";
 
-/** Popover, modal, collapse — the overlay + feedback tier. */
+/** Popover, modal, collapse, the mobile hamburger menu — the overlay +
+ *  feedback tier. */
 export function OverlaySection() {
   const { t } = useT();
   const [collapse, setCollapse] = useState(false);
   const [modal, setModal] = useState(false);
   const [popover, setPopover] = useState(false);
+  const [burger, setBurger] = useState(false);
 
   return (
     <div className="grid gap-6 xl:grid-cols-2">
@@ -51,6 +53,36 @@ export function OverlaySection() {
         <div role="alert" className={ALERT_DANGER}>
           {t("alert.body")}
         </div>
+      </section>
+
+      <section className={CARD} style={{ padding: "1.25rem" }}>
+        <h3 className="mb-4 text-sm font-semibold text-ink">{t("overlay.burger")}</h3>
+        <p className="mb-3 text-xs text-ink-3">{t("overlay.burgerNote")}</p>
+        <div className="flex items-center justify-between border-b border-line/70 pb-2">
+          <span className="font-serif text-lg font-semibold text-ink">Demo</span>
+          <IconButton
+            aria-expanded={burger}
+            label={t("overlay.burger")}
+            onClick={() => {
+              setBurger((v) => !v);
+            }}
+          >
+            {burger ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
+          </IconButton>
+        </div>
+        <Collapse open={burger}>
+          <nav aria-label={t("overlay.burger")} className="pt-2">
+            <ul className={DIVIDE_LIST}>
+              {(["actions", "display", "charts"] as const).map((id) => (
+                <li className={LIST_ROW} key={id}>
+                  <a className="text-sm text-ink-2 hover:text-accent" href={`#/${id}`}>
+                    {t(`section.${id}`)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </Collapse>
       </section>
 
       <Modal open={modal} onClose={() => setModal(false)} label={t("modal.title")}>

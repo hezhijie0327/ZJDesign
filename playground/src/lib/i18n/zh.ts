@@ -48,6 +48,12 @@ export const ZH: Record<StringKey, string> = {
   "charts.stat.latency": "平均延迟",
   "charts.statNote": "等宽大数 + 带符号环比 + 底部趋势——一卡一指标（仪表盘首行）。",
 
+  // brand
+  "brand.favicons": "家族 favicon",
+  "brand.jumpTop": "回到顶部",
+  "brand.jumpBottom": "跳到底部",
+  "brand.lightbox": "在灯箱中查看照片",
+
   // actions
   "button.primary": "主要",
   "button.outline": "描边",
@@ -75,6 +81,8 @@ export const ZH: Record<StringKey, string> = {
   "overlay.hide": "收起",
   "overlay.collapsed": "折叠内容经 grid-rows 0fr → 1fr 平滑过渡。",
   "overlay.popoverRow": "气泡行",
+  "overlay.burger": "汉堡菜单",
+  "overlay.burgerNote": "汉堡图标切换下拉面板（ZJBlog 的导航节奏）。",
   "modal.title": "家族模态",
   "modal.body": "墨色遮罩 + 模糊，纸面板浮起，240ms 退场窗口。",
   "modal.cancel": "取消",

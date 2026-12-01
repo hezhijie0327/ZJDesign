@@ -1,5 +1,6 @@
 import { ThemeToggle, usePwaInstall, useTheme } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
+import { ScrollTo } from "@hezhijie0327/zjdesign/layout";
 import { cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
 import { Languages, MonitorDown } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -156,6 +157,9 @@ export function App() {
           )}
         </main>
       </div>
+      {/* the global jump pair: back-to-top after the fold; the bottom twin
+          demos inside the brand section */}
+      <ScrollTo direction="top" />
     </div>
   );
 }

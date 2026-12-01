@@ -46,6 +46,12 @@ export const EN = {
   "charts.stat.latency": "Average latency",
   "charts.statNote": "Mono headline + signed delta + baseline trend — one card per metric (the dashboard first row).",
 
+  // brand
+  "brand.favicons": "Family favicons",
+  "brand.jumpTop": "Back to top",
+  "brand.jumpBottom": "Jump to bottom",
+  "brand.lightbox": "Open the photo in the lightbox",
+
   // actions
   "button.primary": "Primary",
   "button.outline": "Outline",
@@ -72,6 +78,8 @@ export const EN = {
   "overlay.show": "Show",
   "overlay.hide": "Hide",
   "overlay.collapsed": "Collapsed content folds via grid-rows 0fr → 1fr.",
+  "overlay.burger": "Mobile menu",
+  "overlay.burgerNote": "The hamburger (the ZJBlog navigation rhythm): one icon toggling a dropdown panel.",
   "overlay.popoverRow": "Popover row",
   "modal.title": "Family modal",
   "modal.body": "Ink scrim + blur, paper panel floats up, 240 ms exit window.",
