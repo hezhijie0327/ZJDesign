@@ -1,3 +1,4 @@
+export { AutoGrowTextarea } from "./AutoGrowTextarea.tsx";
 export { Button, type ButtonProps } from "./Button/index.ts";
 export {
   AreaChart,
