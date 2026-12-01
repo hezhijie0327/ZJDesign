@@ -122,3 +122,6 @@ export function SectionLabel({ actions, label }: SectionLabelProps) {
     </div>
   );
 }
+
+/** The search panels' name for SettingsCard. */
+export { SettingsCard as Card } from "./SettingParts.tsx";

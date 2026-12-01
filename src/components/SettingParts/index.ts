@@ -1,4 +1,5 @@
 export {
+  Card,
   CompactPager,
   type CompactPagerProps,
   SectionLabel,
