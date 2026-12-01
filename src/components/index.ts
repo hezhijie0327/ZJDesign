@@ -28,6 +28,7 @@ export { Kbd, ROW_LABEL } from "./Kbd/index.ts";
 export { Modal, type ModalProps } from "./Modal/index.ts";
 export { Popover, type PopoverProps } from "./Popover/index.ts";
 export { ProgressBar } from "./ProgressBar/index.ts";
+export { ProjectCard, type ProjectCardProps, projectDomain } from "./ProjectCard/index.ts";
 export { SearchBox, type SearchBoxProps, type SearchSuggestion } from "./SearchBox/index.ts";
 export { EmptyState, type EmptyStateProps, SectionHeading, type SectionHeadingProps } from "./SectionHeading/index.ts";
 export { Segmented, type SegmentedProps } from "./Segmented/index.ts";
