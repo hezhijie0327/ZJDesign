@@ -80,7 +80,8 @@
     "playground:build": "pnpm --filter zjdesign-playground run build",
     "deploy:playground": "pnpm --filter zjdesign-playground run deploy",
     "bump-compat": "node scripts/bump-compat-date.cjs",
-    "bump-version": "node scripts/bump-version.mjs"
+    "bump-version": "node scripts/bump-version.mjs",
+    "ci": "pnpm lint && pnpm check && pnpm test && pnpm build"
   },
   "dependencies": {
     "@types/mdast": "^4.0.4",

@@ -2,7 +2,6 @@ import { Streamdown } from "@hezhijie0327/zjdesign/markdown";
 import { CARD } from "@hezhijie0327/zjdesign/styles";
 import { useEffect, useMemo, useState } from "react";
 
-
 const STREAM_SAMPLE = [
   "## `$$` Streaming answer",
   "",
