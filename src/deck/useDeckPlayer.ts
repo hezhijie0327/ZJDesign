@@ -44,8 +44,8 @@ export interface DeckPlayer {
    *  full form; embeds attach it to the focusable container's onKeyDown */
   onKey: (event: { key: string; preventDefault: () => void; target: EventTarget | null }) => void;
   /** Horizontal swipe handlers for the stage (touch page turns) */
-  onTouchStart: (event: { touches: Array<{ clientX: number | undefined }> }) => void;
-  onTouchEnd: (event: { changedTouches: Array<{ clientX: number | undefined }> }) => void;
+  onTouchStart: (event: { touches: ArrayLike<{ clientX: number | undefined }> }) => void;
+  onTouchEnd: (event: { changedTouches: ArrayLike<{ clientX: number | undefined }> }) => void;
 }
 
 /** The deck player's shared state machine (DESIGN.md §5.2 family
@@ -294,12 +294,12 @@ export function useDeckPlayer({
     }
   }, [rootRef, pseudoFs]);
 
-  const onTouchStart = useCallback((event: { touches: Array<{ clientX: number | undefined }> }) => {
+  const onTouchStart = useCallback((event: { touches: ArrayLike<{ clientX: number | undefined }> }) => {
     touchX.current = event.touches[0]?.clientX ?? null;
   }, []);
 
   const onTouchEnd = useCallback(
-    (event: { changedTouches: Array<{ clientX: number | undefined }> }) => {
+    (event: { changedTouches: ArrayLike<{ clientX: number | undefined }> }) => {
       const start = touchX.current;
       touchX.current = null;
       if (start === null || mode !== "paged") {
