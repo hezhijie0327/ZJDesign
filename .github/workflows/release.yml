@@ -47,6 +47,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build
+        # first: the playground tsc passes resolve the package through its
+        # dist exports — the library must exist before the checks run
+        run: pnpm build
+
       - name: Lint
         run: pnpm lint
 
@@ -55,9 +60,6 @@ jobs:
 
       - name: Test
         run: pnpm test
-
-      - name: Build
-        run: pnpm build
 
       - name: Stamp the commit sha (X.Y.Z-sha7 prerelease)
         # npm strips `+build-metadata` on publish ("version was cleaned"), so
