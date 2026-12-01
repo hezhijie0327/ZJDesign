@@ -52,14 +52,62 @@
   filter: drop-shadow(0 10px 18px color-mix(in oklab, var(--ink) 14%, transparent));
 }
 
-/* Blank variant of the note ground: the same torn edge and drop-shadow,
-   NO ruled lines.  The ruled ground only works for STATIC lists — an
-   interactive note whose middle scrolls would drift text across fixed
-   lines, so it pins on the blank slip instead.  (Plain class: the `--`
-   suffix is not valid @utility syntax.) */
 @layer components {
+  /* Blank variant of the note ground: the same torn edge and drop-shadow,
+     NO ruled lines.  The ruled ground only works for STATIC lists — an
+     interactive note whose middle scrolls would drift text across fixed
+     lines, so it pins on the blank slip instead.  (Plain class: the `--`
+     suffix is not valid @utility syntax.) */
   .paper-note--blank {
     background: var(--surface);
+  }
+
+  /* Instant-photo frame (the moments/postcard frame, redesigned on the
+     family recipe): paper-white mat, thickened bottom for the caption/film
+     index; the tape slot is a sibling Tape (never a child — clip-path).
+     Photo fills via .photo-frame img. */
+  .photo-frame {
+    border-radius: 0.5rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 0.375rem 0.375rem 1.75rem;
+    box-shadow: var(--shadow-card);
+
+    & img {
+      display: block;
+      width: 100%;
+      border-radius: 0.25rem;
+      object-fit: cover;
+    }
+  }
+
+  /* Round postmark (the SEALED stamp on a sealed letter): a dashed outer
+     ring + a solid inner ring via ::before, sandwiching the real metadata
+     text at the center (date/label) — unlike the decorative pieces above,
+     the postmark carries information and is not aria-hidden.  Size and the
+     deterministic rotation come from the consumer.  Ships its own display,
+     so it must live in the components layer for utilities (hidden / sm:grid)
+     to be able to override it. */
+  .paper-postmark {
+    position: relative;
+    display: grid;
+    place-content: center;
+    /* Items must center within their tracks too: place-content only centers
+       the track group, so the icon would start-align inside the track of the
+       widest child (the stamp text), making the whole thing look askew */
+    place-items: center;
+    gap: 0.125rem;
+    border-radius: 9999px;
+    border: 1px dashed color-mix(in oklab, var(--ink-3) 60%, transparent);
+  }
+
+  .paper-postmark::before {
+    content: "";
+    position: absolute;
+    inset: 0.625rem;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in oklab, var(--ink-3) 50%, transparent);
+    pointer-events: none;
   }
 }
 
@@ -180,35 +228,4 @@
   background:
     repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 6px) left top / 100% 2px repeat-x,
     repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 6px) left bottom / 100% 2px repeat-x;
-}
-
-/* Round postmark (the SEALED stamp on a sealed letter): a dashed outer ring
-   + a solid inner ring via ::before, sandwiching the real metadata text at
-   the center (date/label) — unlike the decorative pieces above, the postmark
-   carries information and is not aria-hidden.  Size and the deterministic
-   rotation come from the consumer.  Ships its own display, so it must live
-   in the components layer for utilities (hidden / sm:grid) to be able to
-   override it. */
-@layer components {
-  .paper-postmark {
-    position: relative;
-    display: grid;
-    place-content: center;
-    /* Items must center within their tracks too: place-content only centers
-       the track group, so the icon would start-align inside the track of the
-       widest child (the stamp text), making the whole thing look askew */
-    place-items: center;
-    gap: 0.125rem;
-    border-radius: 9999px;
-    border: 1px dashed color-mix(in oklab, var(--ink-3) 60%, transparent);
-  }
-
-  .paper-postmark::before {
-    content: "";
-    position: absolute;
-    inset: 0.625rem;
-    border-radius: 9999px;
-    border: 1px solid color-mix(in oklab, var(--ink-3) 50%, transparent);
-    pointer-events: none;
-  }
 }

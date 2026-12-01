@@ -43,7 +43,6 @@ export function App() {
           <span className={META}>{__APP_VERSION__}</span>
         </div>
         <div className="flex items-center gap-0.5">
-          <span className={cn(META, "me-2 hidden sm:inline")}>{style}</span>
           <ThemeToggle
             labels={{ auto: themeLabel, light: themeLabel, dark: themeLabel, black: themeLabel }}
             variant="dynamic"

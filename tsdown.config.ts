@@ -4,7 +4,14 @@ import { defineConfig } from "tsdown";
 // chunks extracted automatically; CSS ships verbatim under dist/tokens/.
 export default defineConfig([
   {
-    entry: ["src/index.ts", "src/styles/index.ts", "src/hooks/index.ts", "src/paper/index.ts", "src/brand/index.ts"],
+    entry: [
+      "src/index.ts",
+      "src/styles/index.ts",
+      "src/hooks/index.ts",
+      "src/paper/index.ts",
+      "src/brand/index.ts",
+      "src/markdown/index.ts",
+    ],
     outDir: "dist",
     format: "esm",
     dts: true,

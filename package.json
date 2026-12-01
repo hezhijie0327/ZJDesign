@@ -55,7 +55,11 @@
       "import": "./dist/styles/index.mjs"
     },
     "./tokens": "./dist/tokens/index.css",
-    "./tokens/*.css": "./dist/tokens/*.css"
+    "./tokens/*.css": "./dist/tokens/*.css",
+    "./markdown": {
+      "types": "./dist/markdown/index.d.mts",
+      "import": "./dist/markdown/index.mjs"
+    }
   },
   "main": "./dist/index.mjs",
   "types": "./dist/index.d.mts",
@@ -79,8 +83,25 @@
     "bump-version": "node scripts/bump-version.mjs"
   },
   "dependencies": {
+    "@types/mdast": "^4.0.4",
+    "@types/unist": "^3.0.3",
     "clsx": "^2.1.1",
-    "tailwind-merge": "^3.3.1"
+    "katex": "^0.19.1",
+    "mdast": "^3.0.0",
+    "mdast-util-mark": "^1.0.0",
+    "micromark-extension-mark": "^1.0.2",
+    "react-markdown": "^10.1.0",
+    "rehype-katex": "^7.0.1",
+    "remark-cjk-friendly": "^1.2.0",
+    "remark-cjk-friendly-gfm-strikethrough": "^1.0.0",
+    "remark-deflist": "^1.0.0",
+    "remark-emoji": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "tailwind-merge": "^3.3.1",
+    "unified": "^11.0.5",
+    "unist": "^0.0.1",
+    "unist-util-visit": "^5.2.0"
   },
   "peerDependencies": {
     "lucide-react": "^1.60.0",

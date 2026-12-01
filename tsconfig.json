@@ -12,7 +12,10 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "paths": {
+      "mdast-util-mark": ["./src/types/mdast-util-mark.d.ts"]
+    }
   },
-  "include": ["src", "playground", "tests"]
+  "include": ["src", "playground", "tests", "src/types"]
 }

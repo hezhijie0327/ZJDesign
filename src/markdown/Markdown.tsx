@@ -1,0 +1,131 @@
+// The family markdown renderer: react-markdown over the shared remark chain
+// (plugins.ts — the ONE vocabulary every AI-content surface speaks), the
+// EDITORIAL component mapping (md.ts) and the lazy math pipeline. The math
+// plugins load only when the content actually carries `$$..$$` (a sizable
+// dependency; until then the body renders as plain markdown — the mermaid
+// placeholder's own pattern). DELIBERATE FAMILY DIVERGENCE: singleDollarTextMath
+// is OFF — model output is unaudited, and a currency pair would ride straight
+// into KaTeX as garbled formulas. Inline math is `$$..$$` only.
+
+import { type JSX, type ReactNode, useEffect, useMemo, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import type { PluggableList } from "unified";
+
+import { MD } from "./md.ts";
+import { normalizeEmphasis, SHARED_REMARK, sharedRemarkWithMath } from "./plugins.ts";
+
+const MATH_FENCE = /\$\$[\s\S]+?\$\$|^```math/m;
+
+export interface MarkdownProps {
+  /** Raw markdown text (static content or a settled stream) */
+  children: string;
+  /** Normalize CJK emphasis spacing before parse (model-output hygiene) */
+  normalize?: boolean;
+  /** Class on the root wrapper (the prose voice comes from the mapping) */
+  className?: string;
+  /** Extra/override component mapping (citations, galleries — app-side hooks) */
+  components?: Record<string, (props: Record<string, unknown>) => ReactNode>;
+}
+
+/** The family static markdown renderer. */
+export function Markdown({ children, normalize = false, className, components }: MarkdownProps) {
+  const text = normalize ? normalizeEmphasis(children) : children;
+  const needsMath = MATH_FENCE.test(text);
+  const math = useMathPlugins(needsMath);
+  const remarkPlugins = useMemo(() => (math ? sharedRemarkWithMath(math[0]) : SHARED_REMARK), [math]);
+  const rehypePlugins = useMemo(() => math?.[1] ?? [], [math]);
+
+  return (
+    <div className={className}>
+      <ReactMarkdown
+        components={{ ...THE_FAMILY_MAP(), ...components }}
+        rehypePlugins={rehypePlugins}
+        remarkPlugins={remarkPlugins}
+      >
+        {text}
+      </ReactMarkdown>
+    </div>
+  );
+}
+
+/** Lazy math pipeline ([remarkPlugins, rehypePlugins]); null until loaded. */
+export function useMathPlugins(enabled: boolean): [PluggableList, PluggableList] | null {
+  const [plugins, setPlugins] = useState<[PluggableList, PluggableList] | null>(null);
+  useEffect(() => {
+    if (!enabled || plugins) {
+      return;
+    }
+    let cancelled = false;
+    void Promise.all([import("remark-math"), import("rehype-katex"), import("katex/dist/katex.min.css")]).then(
+      ([rm, rh]) => {
+        if (!cancelled) {
+          setPlugins([[rm.default, { singleDollarTextMath: false }] as PluggableList, [rh.default] as PluggableList]);
+        }
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, plugins]);
+  return plugins;
+}
+
+/** The EDITORIAL component mapping (md.ts class strings on native elements).
+ *  A factory so callers can spread overrides per-surface without mutating
+ *  the shared object. Video rides the same hairline frame as images and
+ *  passes through native controls. */
+export function THE_FAMILY_MAP(): Record<string, (props: Record<string, unknown>) => ReactNode> {
+  const styled = (tag: keyof JSX.IntrinsicElements, cls: string) =>
+    ((props: Record<string, unknown>) => {
+      const Tag = tag as "p";
+      return <Tag className={cls}>{props.children as ReactNode}</Tag>;
+    }) as (props: Record<string, unknown>) => ReactNode;
+
+  return {
+    h1: styled("h1", MD.h1),
+    h2: styled("h2", MD.h2),
+    h3: styled("h3", MD.h3),
+    h4: styled("h4", MD.h4),
+    h5: styled("h5", MD.h5),
+    h6: styled("h6", MD.h6),
+    p: styled("p", MD.p),
+    a: styled("a", MD.a),
+    blockquote: styled("blockquote", MD.blockquote),
+    ul: styled("ul", MD.ul),
+    ol: styled("ol", MD.ol),
+    li: styled("li", MD.li),
+    hr: styled("hr", MD.hr),
+    code: styled("code", MD.code),
+    pre: styled("pre", MD.pre),
+    th: styled("th", MD.th),
+    td: styled("td", MD.td),
+    dt: styled("dt", MD.dt),
+    dd: styled("dd", MD.dd),
+    mark: styled("mark", MD.mark),
+    table: (props) => {
+      const Tag = "table" as "table";
+      return (
+        <div className={MD.tableWrap}>
+          <Tag className={MD.table}>{props.children as ReactNode}</Tag>
+        </div>
+      );
+    },
+    img: (props) => {
+      const Tag = "img" as "img";
+      return <Tag alt={String(props.alt ?? "")} className={MD.img} src={String(props.src ?? "")} />;
+    },
+    video: (props) => {
+      const Tag = "video" as "video";
+      return (
+        <Tag
+          className={MD.video}
+          controls
+          poster={typeof props.poster === "string" ? props.poster : undefined}
+          src={String(props.src ?? "")}
+        >
+          {props.children as ReactNode}
+        </Tag>
+      );
+    },
+  };
+}
