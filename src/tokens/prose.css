@@ -304,15 +304,15 @@ details summary {
    variables; `.dark` re-points which tier wins — no re-highlight on a
    palette flip. Engine: shiki's own vars, mirrored into the family names
    so prose.css's dark switch keeps working. ── */
-/* light tier: shiki inlines the light values as the primary styles —
-   nothing to re-state here. dark tier: re-point the colors at the
-   --shiki-dark variables the dual-theme render carries inline. */
+/* light tier: shiki inlines the light values as the primary styles.
+   dark tier: the inline values beat any class rule, so the official
+   dual-theme switch (re-point at --shiki-dark) runs with !important. */
 .dark .code-card pre,
 .black .code-card pre {
-  color: var(--shiki-dark);
-  background-color: var(--shiki-dark-bg);
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
 }
 .dark .code-card span,
 .black .code-card span {
-  color: var(--shiki-dark);
+  color: var(--shiki-dark) !important;
 }

@@ -149,6 +149,7 @@ export function SortHeaderDemo() {
     { id: "b", name: "Studio Display", kind: "display" },
     { id: "c", name: "Magic Keyboard", kind: "input" },
   ];
+  const sortKey = sort.key;
   const sorted = [...rows].sort((a, b) => {
     if (!sortKey) {
       return 0;
@@ -159,7 +160,6 @@ export function SortHeaderDemo() {
   const cycle = (key: SortKey): void => {
     setSort((prev) => (prev.key === key ? { key, asc: !prev.asc } : { key, asc: true }));
   };
-  const sortKey = sort.key;
   return (
     <DemoCard className="overflow-x-auto">
       <table className="w-full border-collapse text-left text-sm">

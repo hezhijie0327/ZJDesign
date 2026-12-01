@@ -1,0 +1,52 @@
+# Manual playground deploy (workflow_dispatch): the same quality gates as the
+# pre-commit hook (lint + typecheck + tests + the package build), then the
+# playground bundle, then wrangler (pinned in the playground devDependencies)
+# pushes dist/ to Cloudflare Workers.
+#
+# Two repo Secrets are required (Settings → Secrets and variables → Actions):
+# - CLOUDFLARE_API_TOKEN: the "Edit Cloudflare Workers" template (dist is pure
+#   static assets, no DNS permission needed)
+# - CLOUDFLARE_ACCOUNT_ID: the Account ID in Dashboard "Workers & Pages"
+#   (wrangler.jsonc does not set account_id; CI passes it explicitly)
+
+name: Deploy Playground
+
+on:
+  workflow_dispatch:
+
+# one deploy at a time; a new dispatch cancels the in-flight one
+concurrency:
+  group: deploy-playground-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # pnpm version read from package.json's packageManager (pnpm@12.5.1)
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Gates (lint + typecheck + tests + package build)
+        run: pnpm lint && pnpm check && pnpm test && pnpm build
+
+      - name: Build playground
+        run: pnpm --filter zjdesign-playground run build
+
+      - name: Deploy to Cloudflare Workers
+        run: pnpm --filter zjdesign-playground run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

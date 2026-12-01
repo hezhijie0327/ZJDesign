@@ -23,7 +23,7 @@ export function PaperStripDemo() {
   return (
     <DemoCard>
       <button
-        className="paper-strip -rotate-1 inline-flex h-10 items-center gap-2 px-5 text-sm font-medium text-ink transition-all hover:-translate-y-0.5 hover:rotate-0 [--strip:var(--accent-strong)]"
+        className="paper-strip -rotate-1 inline-flex h-10 items-center gap-2 px-5 text-sm font-medium text-[#201d17] transition-all hover:-translate-y-0.5 hover:rotate-0 [--strip:var(--accent-strong)]"
         type="button"
       >
         {t("paper.goldStrip")}

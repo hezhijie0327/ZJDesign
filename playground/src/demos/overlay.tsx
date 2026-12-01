@@ -12,7 +12,7 @@ import {
 import { useExitPresence } from "@hezhijie0327/zjdesign/hooks";
 import { ALERT_DANGER, DIVIDE_LIST, LIST_ROW, META } from "@hezhijie0327/zjdesign/styles";
 import { Check, Menu, Send, X } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard } from "./shared.tsx";
 
@@ -51,17 +51,19 @@ export function ModalDemo() {
 export function PopoverDemo() {
   const { t } = useT();
   const [open, setOpen] = useState(false);
+  const anchorRef = useRef<HTMLButtonElement | null>(null);
   return (
     <DemoCard>
       <div className="relative inline-block">
         <button
           className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[13px]"
           onClick={() => setOpen(true)}
+          ref={anchorRef}
           type="button"
         >
           Popover <Check aria-hidden="true" className="size-3.5" />
         </button>
-        <Popover anchorRef={{ current: null }} onClose={() => setOpen(false)} open={open}>
+        <Popover anchorRef={anchorRef} onClose={() => setOpen(false)} open={open}>
           <div className={DIVIDE_LIST}>
             <div className={LIST_ROW}>
               <span className="text-sm">{t("overlay.popoverRow")}</span>

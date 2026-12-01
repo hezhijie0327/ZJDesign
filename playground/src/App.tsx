@@ -1,5 +1,6 @@
 import { SearchBox, ThemeToggle, usePwaInstall, useTheme } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
+import { Footer } from "@hezhijie0327/zjdesign/layout";
 import { cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
 import { Languages, Menu, MonitorDown, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -112,9 +113,9 @@ export function App() {
       {menuOpen ? (
         <nav
           aria-label={t("nav.components")}
-          className="absolute inset-x-0 top-14 z-40 border-line border-b bg-bg/95 shadow-pop backdrop-blur-md lg:hidden"
+          className="fixed inset-x-0 bottom-0 top-14 z-40 border-line border-b bg-bg/95 shadow-pop backdrop-blur-md lg:hidden"
         >
-          <ul className="max-h-[65dvh] overflow-y-auto p-3">
+          <ul className="overflow-y-auto p-3">
             {GROUPS.map((group) => (
               <li key={group.id} className="mb-3 [&:last-child]:mb-0">
                 <p className={cn(EYEBROW, "mb-1.5 px-3")}>
@@ -229,13 +230,11 @@ export function App() {
           )}
         </main>
       </div>
-      <footer className="border-line/80 border-t bg-bg">
-        <div className="mx-auto w-full max-w-7xl px-4 py-6">
-          <p className="text-center text-xs text-ink-3" suppressHydrationWarning>
-            © {new Date().getFullYear()} Zhijie Online
-          </p>
-        </div>
-      </footer>
+      <Footer className="mx-auto w-full max-w-7xl">
+        <p className="text-center text-xs text-ink-3" suppressHydrationWarning>
+          © {new Date().getFullYear()} Zhijie Online
+        </p>
+      </Footer>
     </div>
   );
 }

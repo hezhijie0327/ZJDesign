@@ -60,9 +60,15 @@ export function MarpBlock({ code, html = false }: MarpBlockProps) {
       className="deck-root mt-4 overflow-hidden rounded-xl border border-line"
       data-zjs-marp=""
       // the compiled deck: theme css + the slide stream (trusted local
-      // compilation — the fence source is the audit trail)
+      // compilation — the fence source is the audit trail), plus the
+      // DeckViewer scaling contract: the slides are a fixed 1280×720
+      // canvas, and the container-query zoom scales it to the host width —
+      // without it a phone viewport reads one cropped column of the slide
       dangerouslySetInnerHTML={{
-        __html: `<style>${result.css}</style><div class="marpit deck-embed-body" data-deck-content>${result.html}</div>`,
+        __html: `<style>
+[data-zjs-marp] { container-type: inline-size; }
+[data-zjs-marp] div.marpit { zoom: tan(atan2(100cqw, 1280px)); }
+</style>${result.css}<div class="marpit deck-embed-body" data-deck-content>${result.html}</div>`,
       }}
     />
   );
