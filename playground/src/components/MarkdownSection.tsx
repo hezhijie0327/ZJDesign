@@ -2,7 +2,7 @@ import { Markdown, Streamdown } from "@hezhijie0327/zjdesign/markdown";
 import { AudioPlayer, MediaEmbed, VideoPlayer } from "@hezhijie0327/zjdesign/media";
 import { CARD } from "@hezhijie0327/zjdesign/styles";
 import { useEffect, useState } from "react";
-import DEMO_MD from "../../tests/fixtures/markdown-demo.md?raw";
+import DEMO_MD from "../../../tests/fixtures/markdown-demo.md?raw";
 import { useT } from "../lib/i18n.tsx";
 
 const STREAM_SAMPLE = [
@@ -71,7 +71,7 @@ export function MarkdownSection() {
             runners live app-side. */}
         <div className="max-h-[32rem] overflow-y-auto rounded-xl border border-line bg-surface-2/20 p-4">
           <Markdown className="text-sm" normalize>
-            {DEMO_MD}
+            {DEMO_MD.replace(/^---[\s\S]*?---\n/, "")}
           </Markdown>
         </div>
         <video
