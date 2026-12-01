@@ -153,15 +153,6 @@ export const remarkHtmlFallback = function remarkHtmlFallback() {
       }
       const value = String((node as { value?: string }).value ?? "");
       const holder = parent as unknown as { type: string; children: unknown[] };
-      // <details>/<summary> pass THROUGH: pure structural tags (open/close
-      // markers, no attribute surface) — the disclosure block is taught
-      // grammar, and the marker-less passthrough renders the real element
-      const bare = value.trim();
-      const passThrough = /^<\/?(details|summary)(>|$)/.test(bare);
-      if (passThrough) {
-        (node as { data?: { hName?: string } }).data = { hName: bare.replace(/^<\/?|>$/g, "") };
-        return;
-      }
       // inline tags become literal text inside their paragraph; a
       // flow-level html block becomes a code block (the raw source,
       // mono-bounded -- visible, honest, never executed)

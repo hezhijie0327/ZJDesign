@@ -235,6 +235,29 @@
   --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
 }
 
+/* Tailwind's color registry: the family tokens as utility colors, `inline`
+   so generated utilities reference the registered @property vars directly —
+   bg-ink/30, border-ok/60 and every opacity-suffixed token utility resolve
+   against the live palette (and keep cross-fading with it). Without this
+   block, opacity-suffixed token utilities generate no CSS at all. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-accent-hover: var(--accent-hover);
+  --color-ok: var(--ok);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+}
+
 @keyframes fade-up {
   from {
     opacity: 0;
