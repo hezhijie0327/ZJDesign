@@ -18,7 +18,7 @@ import { MD } from "./md.ts";
  *  stream tick (jitter, remounted diagrams, GC churn). */
 const FAMILY_MAP: Record<string, (props: Record<string, unknown>) => ReactNode> = buildFamilyMap();
 
-import { normalizeEmphasis, SHARED_REMARK, sharedRemarkWithMath } from "./plugins.ts";
+import { normalizeEmphasis, SHARED_REMARK } from "./plugins.ts";
 
 const MATH_FENCE = /\$\$[\s\S]+?\$\$|^```math/m;
 
