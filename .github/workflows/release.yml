@@ -26,7 +26,6 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
-    environment: npm
     steps:
       - uses: actions/checkout@v4
 
@@ -64,5 +63,5 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Publish (OIDC trusted publishing)
-        run: npm publish --access public --provenance
+      - name: Publish (OIDC trusted publishing — provenance is automatic)
+        run: npm publish --access public

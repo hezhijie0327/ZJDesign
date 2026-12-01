@@ -150,7 +150,7 @@ pnpm test               # vitest run (jsdom)
 pnpm dev                # vite playground (visual verification, :5199 in docs)
 ```
 
-Release: bump version in `package.json`, commit, tag `v<version>`, push — `.github/workflows/release.yml` gates on lint + typecheck + tests + build and publishes with npm provenance (`NPM_TOKEN` secret required in the GitHub repo; tag must match package.json). Manual local publish: `npm publish --access public --provenance` (publishConfig pins the official registry). npm package names are lowercase — the scope is `@hezhijie0327`, package `zjdesign`.
+Release (OIDC trusted publishing — no NPM_TOKEN secret): `./bump_version.sh [major|minor|patch|X.Y.Z]` (PowerShell twin: `bump_version.ps1`), then commit, tag `v<version>`, push — `.github/workflows/release.yml` gates on lint + typecheck + tests + build and publishes via the GitHub Actions OIDC token (requires the one-time "Trusted Publisher" binding on npmjs.com: repo `hezhijie0327/ZJDesign` + workflow `release.yml`; npm CLI ≥ 11.5.1, provided by Node 24). Provenance is automatic; the tag must match package.json. npm package names are lowercase — the scope is `@hezhijie0327`, package `zjdesign`.
 
 ## Conventions
 

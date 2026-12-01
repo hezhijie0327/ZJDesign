@@ -1,0 +1,2 @@
+# shell scripts must stay LF (CRLF breaks bash on Linux CI and Git Bash)
+*.sh text eol=lf
