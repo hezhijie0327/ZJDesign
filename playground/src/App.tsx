@@ -115,7 +115,7 @@ export function App() {
           aria-label={t("nav.components")}
           className="fixed inset-x-0 bottom-0 top-14 z-40 border-line border-b bg-bg/95 shadow-pop backdrop-blur-md lg:hidden"
         >
-          <ul className="overflow-y-auto p-3">
+          <ul className="max-h-full overflow-y-auto p-3">
             {GROUPS.map((group) => (
               <li key={group.id} className="mb-3 [&:last-child]:mb-0">
                 <p className={cn(EYEBROW, "mb-1.5 px-3")}>
