@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-import { type DeckPlayerLabels, DeckViewer, type DeckViewerProps } from "../deck/index.ts";
+import { DeckViewer, type DeckViewerLabels, type DeckViewerProps } from "../deck/index.ts";
 import { copyText } from "../hooks/index.ts";
 import { delegateImgFallback, type LightboxItem, LightboxViewer } from "../media/index.ts";
 import { cn } from "../styles/index.ts";
@@ -33,7 +33,7 @@ export interface ProseLabels {
   /** Copied confirmation label (defaults to "Copied") */
   copied?: string;
   /** Localized labels forwarded to embedded `DeckViewer` islands */
-  deck?: Partial<DeckPlayerLabels>;
+  deck?: DeckViewerLabels;
 }
 
 export interface ProseProps {
