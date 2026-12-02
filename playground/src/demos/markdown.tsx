@@ -4,7 +4,7 @@ import { extractToc, Markdown, Streamdown } from "@hezhijie0327/zjdesign/markdow
 import { useEffect, useState } from "react";
 import DEMO_MD_RAW from "../../../tests/fixtures/markdown-demo.md?raw";
 import { useT } from "../lib/i18n.tsx";
-import { DemoCard } from "./shared.tsx";
+import { DemoCard, DemoRow } from "./shared.tsx";
 
 /** the sample without its frontmatter — the document starts at the intro */
 const DEMO_BODY = DEMO_MD_RAW.replace(/^---[\s\S]*?---\n/, "");
@@ -443,9 +443,57 @@ export function TocDemo() {
 
 export function EditorDemo() {
   const [draft, setDraft] = useState("## Draft\n\n**Hello** family.");
+  const [ask, setAsk] = useState("");
+  const [sent, setSent] = useState<string[]>([]);
+  const submit = () => {
+    if (ask.trim()) {
+      setSent((v) => [...v, ask]);
+      setAsk("");
+    }
+  };
   return (
     <DemoCard>
-      <MarkdownEditor label="Demo editor" onChange={setDraft} placeholder="Write markdown…" preview value={draft} />
+      <div className="space-y-6">
+        <MarkdownEditor label="Demo editor" onChange={setDraft} placeholder="Write markdown…" preview value={draft} />
+        <DemoRow label="composer shape (autoGrow + Enter-to-send, Shift+Enter newline)">
+          <form
+            className="overflow-hidden rounded-2xl border bg-surface shadow-card transition-colors focus-within:border-accent"
+            onSubmit={(event) => {
+              event.preventDefault();
+              submit();
+            }}
+          >
+            <MarkdownEditor
+              autoGrow
+              className="border-0 focus-within:border-transparent"
+              label="Ask the demo"
+              onChange={setAsk}
+              onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing || event.key !== "Enter" || event.shiftKey) {
+                  return;
+                }
+                event.preventDefault();
+                submit();
+              }}
+              placeholder="Ask… (Enter sends, Shift+Enter breaks)"
+              textareaClassName="text-base"
+              value={ask}
+            />
+            <div className="px-5 pb-3 text-end">
+              <button className="text-xs text-accent hover:underline" type="submit">
+                send
+              </button>
+            </div>
+          </form>
+          {sent.length > 0 && (
+            <ul className="mt-2 space-y-1 font-mono text-xs text-ink-3">
+              {sent.map((line) => (
+                <li key={line}>› {line}</li>
+              ))}
+            </ul>
+          )}
+        </DemoRow>
+      </div>
     </DemoCard>
   );
 }
