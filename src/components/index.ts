@@ -22,7 +22,13 @@ export {
 } from "./Charts/index.ts";
 export { ClampReveal } from "./ClampReveal/index.ts";
 export { Collapse } from "./Collapse/index.ts";
-export { ClickToCopy, type ClickToCopyProps, CopyButton, type CopyButtonProps } from "./CopyButton/index.ts";
+export {
+  ClickToCopy,
+  type ClickToCopyProps,
+  CopyButton,
+  type CopyButtonProps,
+  type CopyFeedback,
+} from "./CopyButton/index.ts";
 export {
   DOSSIER_ICON_NAMES,
   type DossierBand,
