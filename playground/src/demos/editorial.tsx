@@ -1,0 +1,303 @@
+import {
+  AuthorCard,
+  BackLink,
+  Button,
+  CommandPalette,
+  Kbd,
+  LockScreen,
+  NotFound,
+  PostList,
+  SiteNav,
+  TagList,
+  toast,
+  ViewAllLink,
+} from "@hezhijie0327/zjdesign";
+import { Wordmark } from "@hezhijie0327/zjdesign/brand";
+import { GiscusComments } from "@hezhijie0327/zjdesign/comments";
+import { StoryBar } from "@hezhijie0327/zjdesign/layout";
+import { Prose } from "@hezhijie0327/zjdesign/markdown";
+import { FailedImage } from "@hezhijie0327/zjdesign/media";
+import { FileText, FolderGit2, ImageOff, Search, UserRound } from "lucide-react";
+import { useState } from "react";
+
+import { DemoCard, DemoRow } from "./shared.tsx";
+
+export function PostListDemo() {
+  return (
+    <DemoCard>
+      <div className="space-y-6">
+        <DemoRow label="BackLink / TagList / ViewAllLink">
+          <div className="space-y-4">
+            <BackLink href="#/display/post-list" label="BLOG / All Posts" />
+            <TagList
+              hrefFor={(tag) => `#/display/post-list?tag=${encodeURIComponent(tag)}`}
+              tags={["design-system", "tailwind", "paper-craft", "react"]}
+            />
+            <ViewAllLink className="mt-2" href="#/display/post-list" label="View all posts" />
+          </div>
+        </DemoRow>
+        <DemoRow label="PostList">
+          <PostList
+            hrefFor={(item) => `#/display/post-list?post=${item.slug}`}
+            items={[
+              {
+                slug: "warm-paper-tokens",
+                title: "Warm Paper, Ink & Amber Gold",
+                date: "2026-12-02",
+                dateLabel: "2026/12/02",
+                meta: "6 min read",
+                category: "Design",
+                description: "Packaging the four-app ZJ family design contract into one multi-entry npm package.",
+                tags: ["Design", "tokens", "css"],
+              },
+              {
+                slug: "sealed-envelopes",
+                title: "Browser-Side Argon2id + AES-GCM Envelopes",
+                date: "2026-11-18",
+                dateLabel: "2026/11/18",
+                meta: "8 min read",
+                category: "Security",
+                description: "Fail-closed build-time sealing with zero plaintext in release artifacts.",
+                tags: ["Security", "crypto"],
+                locked: true,
+              },
+              {
+                slug: "marpit-slides",
+                title: "Slides in the Paper Language",
+                date: "2026-10-29",
+                dateLabel: "2026/10/29",
+                meta: "5 min read",
+                category: "Slides",
+                tags: ["Slides", "marp"],
+                deck: true,
+              },
+            ]}
+          />
+        </DemoRow>
+      </div>
+    </DemoCard>
+  );
+}
+
+export function AuthorCardDemo() {
+  return (
+    <DemoCard>
+      <div className="space-y-4">
+        <AuthorCard
+          className="mt-0"
+          name="Zhijie He"
+          postmark={{ top: "CC", bottom: "BY-NC-SA" }}
+          subtitle={
+            <>
+              <a
+                className="transition-colors hover:text-accent"
+                href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                CC BY-NC-SA 4.0
+              </a>{" "}
+              · keep attribution and link when sharing
+            </>
+          }
+          title="Written by Zhijie He"
+        />
+      </div>
+    </DemoCard>
+  );
+}
+
+export function NotFoundDemo() {
+  return (
+    <DemoCard>
+      <NotFound
+        className="py-10"
+        onAction={() => {
+          toast("Returned home", "ok");
+        }}
+      />
+    </DemoCard>
+  );
+}
+
+export function GiscusCommentsDemo() {
+  return (
+    <DemoCard>
+      <GiscusComments category="" categoryId="" className="mt-0 border-t-0 pt-0" repo="" repoId="" routeKey="/demo" />
+    </DemoCard>
+  );
+}
+
+const PALETTE_ITEMS = [
+  {
+    id: "blog-1",
+    title: "Warm Paper & Token Cross-Fade",
+    description: "Using @property color registrations for smooth 0.3s light/dark transitions.",
+    tags: ["css", "tokens", "design"],
+    badge: "Blog",
+    icon: <FileText aria-hidden="true" className="size-4 shrink-0 text-ink-3" />,
+  },
+  {
+    id: "proj-1",
+    title: "ZJSearch",
+    description: "AI research & meta-search console built on the ZJ family design system.",
+    tags: ["search", "ai", "react"],
+    badge: "Project",
+    icon: <FolderGit2 aria-hidden="true" className="size-4 shrink-0 text-ink-3" />,
+  },
+  {
+    id: "proj-2",
+    title: "ZJKVM",
+    description: "Browser USB KVM console using Web Serial and getUserMedia.",
+    tags: ["hardware", "serial", "kvm"],
+    badge: "Project",
+    icon: <FolderGit2 aria-hidden="true" className="size-4 shrink-0 text-ink-3" />,
+  },
+];
+
+export function CommandPaletteDemo() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <DemoCard>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button onClick={() => setOpen(true)} variant="primary">
+          <Search aria-hidden="true" className="size-4" />
+          Open CommandPalette
+        </Button>
+        <span className="flex items-center gap-1.5 text-xs text-ink-3">
+          <Kbd>Ctrl</Kbd>+<Kbd>K</Kbd>
+        </span>
+      </div>
+      <CommandPalette
+        items={PALETTE_ITEMS}
+        onOpenChange={setOpen}
+        onSelect={(item) => {
+          toast(`Selected: ${item.title}`, "ok");
+        }}
+        open={open}
+      />
+    </DemoCard>
+  );
+}
+
+export function LockScreenDemo() {
+  const [unlocked, setUnlocked] = useState(false);
+
+  return (
+    <DemoCard>
+      {unlocked ? (
+        <div className="paper-note mx-auto max-w-lg px-7 py-8 text-center">
+          <p className="font-serif text-lg font-semibold text-ink">Envelope opened</p>
+          <p className="mt-2 text-sm text-ink-2">Demo passphrase matched ("paper").</p>
+          <div className="mt-5">
+            <Button onClick={() => setUnlocked(false)} variant="outline">
+              Seal again
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <p className="text-center font-mono text-xs text-ink-3">Demo passphrase: paper</p>
+          <LockScreen
+            onSubmit={async (password) => {
+              if (password === "paper") {
+                setUnlocked(true);
+                return true;
+              }
+              return false;
+            }}
+            seed="playground-lock"
+          />
+        </div>
+      )}
+    </DemoCard>
+  );
+}
+
+export function SiteNavDemo() {
+  const [active, setActive] = useState("/blogs/");
+  const links = [
+    { href: "/", label: "Home" },
+    { href: "/projects/", label: "Projects" },
+    { href: "/blogs/", label: "Blog" },
+    { href: "/about/", label: "About" },
+  ];
+
+  return (
+    <DemoCard className="p-0 overflow-hidden">
+      <SiteNav
+        brand={<Wordmark className="text-xl">ZJBlog</Wordmark>}
+        className="static"
+        collapseKey={active}
+        items={links.map((item) => ({ ...item, active: item.href === active }))}
+        linkComponent={({ href, className, ariaCurrent, onClick, children }) => (
+          <button
+            aria-current={ariaCurrent}
+            className={className}
+            onClick={() => {
+              onClick?.();
+              setActive(href);
+            }}
+            type="button"
+          >
+            {children}
+          </button>
+        )}
+        menuId="demo-site-nav"
+      />
+      <p className="px-6 py-4 font-mono text-xs text-ink-3">Active route: {active}</p>
+    </DemoCard>
+  );
+}
+
+export function StoryBarDemo() {
+  return (
+    <DemoCard className="p-0 overflow-hidden">
+      <StoryBar
+        className="static block"
+        label="SECTIONS"
+        onJump={(e, id) => {
+          e.preventDefault();
+          toast(`Jump → #${id}`, "ok");
+        }}
+        sections={[
+          { id: "projects", no: "01", label: "Projects" },
+          { id: "blogs", no: "02", label: "Writing" },
+          { id: "study", no: "03", label: "Study" },
+          { id: "travels", no: "04", label: "Travels" },
+        ]}
+      />
+    </DemoCard>
+  );
+}
+
+const SAMPLE_PROSE_HTML = `
+<h2>Build-time HTML Prose</h2>
+<p>Rendered HTML carries <mark>highlighted phrases</mark>, keycaps like <kbd>⌘K</kbd>, and cloze blanks like <span class="blank">42</span>.</p>
+<div class="callout callout-tip"><p class="callout-title">Delegated copy-code &amp; lightbox</p><p>Click Copy on the code card below — Prose wires clipboard copy and localized button feedback via event delegation.</p></div>
+<div class="code-card" data-lang="ts"><div class="code-card-head"><span class="code-lang">ts</span><button class="copy-code" type="button">Copy</button></div><pre><code>export const theme = "warm-paper";</code></pre></div>
+`;
+
+export function ProseDemo() {
+  return (
+    <DemoCard>
+      <Prose html={SAMPLE_PROSE_HTML} />
+    </DemoCard>
+  );
+}
+
+export function FailedImageDemo() {
+  return (
+    <DemoCard>
+      <div className="flex flex-wrap items-center gap-6">
+        <FailedImage alt="Missing avatar" className="size-16 rounded-full ring-1 ring-line">
+          <UserRound aria-hidden="true" className="size-6" />
+        </FailedImage>
+        <FailedImage alt="Cover image failed to load" caption className="h-32 w-56 rounded-xl border border-line">
+          <ImageOff aria-hidden="true" className="size-6" />
+        </FailedImage>
+      </div>
+    </DemoCard>
+  );
+}

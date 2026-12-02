@@ -150,7 +150,7 @@ export const EN = {
     "The travel-map controller on the shipped world-atlas basemap: zoom/pan gestures, buttons, fly-through replay.",
   "demo.media.camera": "getUserMedia preview; permission and errors stay with the caller.",
   "demo.layout.backToTop": "The floating back-to-top (the fixed corner button past the fold).",
-  "demo.layout.footer": "The family footer: the bordered page band and the bare centered line.",
+  "demo.layout.footer": "The family footer: a hairline-topped band with centered ink-3 copyright copy.",
   "demo.print.print": "The print pipeline: clone → print view (wordmark, light paper) → browser dialog.",
   "drawer.open": "Open the drawer",
   "drawer.title": "Family drawer",
@@ -251,8 +251,6 @@ export const EN = {
   // layout extras
   "layout.backToTop": "Back to top",
   "layout.backToTopNote": "The floating back-to-top appears past the fold (400px) — scroll the page to meet it.",
-  "layout.footerBordered": "Bordered (the page footer band)",
-  "layout.footerBare": "Bare (the single centered line)",
 
   // map
   "map.zoomIn": "Zoom in",
@@ -360,6 +358,34 @@ export const EN = {
   "demoTitle.layout.backToTop": "BackToTop",
   "demoTitle.layout.footer": "Footer",
   "demoTitle.print.print": "printDocument",
+  "demoTitle.display.postList": "PostList / TagList / Links",
+  "demo.display.postList": "Editorial post list with ghost date watermark, tag rows, back link, and view-all entry.",
+  "demoTitle.display.authorCard": "AuthorCard",
+  "demo.display.authorCard":
+    "Blank torn-edge letter signoff card with single corner tape, avatar fallback, and CC postmark.",
+  "demoTitle.display.notFound": "NotFound",
+  "demo.display.notFound": "Family 404 / missing-resource notice paper with two corner tapes and paper-strip CTA.",
+  "demoTitle.display.giscusComments": "GiscusComments",
+  "demo.display.giscusComments":
+    "Viewport-lazy GitHub Discussions widget synced to html.dark with unconfigured placeholder card.",
+  "demoTitle.overlay.commandPalette": "CommandPalette",
+  "demo.overlay.commandPalette":
+    "Ctrl/⌘+K global jump palette riding useExitPresence, useDialogFocus, MODAL_SCRIM, and Kbd.",
+  "demoTitle.markdown.prose": "Prose",
+  "demo.markdown.prose":
+    "Build-time HTML renderer with delegated copy-code, lightbox gallery, mermaid/stl/deck islands, and failed-image fallback.",
+  "demoTitle.media.failedImage": "FailedImage",
+  "demo.media.failedImage":
+    "Unified failed-image slot preserving geometry and optional figure caption (plus delegateImgFallback).",
+  "demoTitle.layout.siteNav": "SiteNav",
+  "demo.layout.siteNav":
+    "Family top navigation framework combining NavBar, desktop active pill links, and MobileMenu sheet.",
+  "demoTitle.layout.storyBar": "StoryBar",
+  "demo.layout.storyBar": "Sticky chapter navigation strip with film-sprocket numerals and rAF scrollspy.",
+  "demoTitle.crypto.lockScreen": "LockScreen",
+  "demo.crypto.lockScreen": "Sealed-letter passphrase gate on torn-edge paper with reveal toggle and SEALED postmark.",
+  "demoTitle.brand.ogCard": "OgCard",
+  "demo.brand.ogCard": "Fixed 1200×630 light-baseline OpenGraph share card canvas in the warm-paper voice.",
 } as const;
 
 export type StringKey = keyof typeof EN;

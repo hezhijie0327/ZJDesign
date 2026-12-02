@@ -11,6 +11,7 @@ import { CryptoDemo } from "../demos/crypto-page.tsx";
 import { DeckDemo } from "../demos/deck-page.tsx";
 import * as display from "../demos/display.tsx";
 import { DossierSheetDemo } from "../demos/dossier.tsx";
+import * as editorial from "../demos/editorial.tsx";
 import { BackToTopDemo, FooterDemo } from "../demos/layout.tsx";
 import { MapShowcaseDemo } from "../demos/map.tsx";
 import * as markdown from "../demos/markdown.tsx";
@@ -230,6 +231,34 @@ export const GROUPS: DemoGroup[] = [
         titleKey: `demoTitle.display.map` as StringKey,
         component: MapShowcaseDemo,
       },
+      {
+        id: "post-list",
+        title: "PostList / TagList / Links",
+        descKey: "demo.display.postList",
+        titleKey: `demoTitle.display.postList` as StringKey,
+        component: editorial.PostListDemo,
+      },
+      {
+        id: "author-card",
+        title: "AuthorCard",
+        descKey: "demo.display.authorCard",
+        titleKey: `demoTitle.display.authorCard` as StringKey,
+        component: editorial.AuthorCardDemo,
+      },
+      {
+        id: "not-found",
+        title: "NotFound",
+        descKey: "demo.display.notFound",
+        titleKey: `demoTitle.display.notFound` as StringKey,
+        component: editorial.NotFoundDemo,
+      },
+      {
+        id: "giscus-comments",
+        title: "GiscusComments",
+        descKey: "demo.display.giscusComments",
+        titleKey: `demoTitle.display.giscusComments` as StringKey,
+        component: editorial.GiscusCommentsDemo,
+      },
     ],
   },
   {
@@ -423,6 +452,13 @@ export const GROUPS: DemoGroup[] = [
         descKey: "demo.overlay.drawer",
         component: overlay.DrawerDemo,
       },
+      {
+        id: "command-palette",
+        title: "CommandPalette",
+        titleKey: `demoTitle.overlay.commandPalette` as StringKey,
+        descKey: "demo.overlay.commandPalette",
+        component: editorial.CommandPaletteDemo,
+      },
     ],
   },
   {
@@ -548,6 +584,13 @@ export const GROUPS: DemoGroup[] = [
         descKey: "demo.markdown.toc",
         component: markdown.TocDemo,
       },
+      {
+        id: "prose",
+        title: "Prose",
+        titleKey: `demoTitle.markdown.prose` as StringKey,
+        descKey: "demo.markdown.prose",
+        component: editorial.ProseDemo,
+      },
     ],
   },
   {
@@ -582,12 +625,33 @@ export const GROUPS: DemoGroup[] = [
         titleKey: `demoTitle.media.camera` as StringKey,
         component: media.CameraPreviewDemo,
       },
+      {
+        id: "failed-image",
+        title: "FailedImage",
+        descKey: "demo.media.failedImage",
+        titleKey: `demoTitle.media.failedImage` as StringKey,
+        component: editorial.FailedImageDemo,
+      },
     ],
   },
   {
     id: "layout",
     nameKey: "section.layout",
     demos: [
+      {
+        id: "site-nav",
+        title: "SiteNav",
+        descKey: "demo.layout.siteNav",
+        titleKey: `demoTitle.layout.siteNav` as StringKey,
+        component: editorial.SiteNavDemo,
+      },
+      {
+        id: "story-bar",
+        title: "StoryBar",
+        descKey: "demo.layout.storyBar",
+        titleKey: `demoTitle.layout.storyBar` as StringKey,
+        component: editorial.StoryBarDemo,
+      },
       {
         id: "back-to-top",
         title: "BackToTop",
@@ -655,6 +719,13 @@ export const GROUPS: DemoGroup[] = [
         descKey: "demo.crypto.sealed",
         component: CryptoDemo,
       },
+      {
+        id: "lock-screen",
+        title: "LockScreen",
+        titleKey: `demoTitle.crypto.lockScreen` as StringKey,
+        descKey: "demo.crypto.lockScreen",
+        component: editorial.LockScreenDemo,
+      },
     ],
   },
   {
@@ -667,6 +738,13 @@ export const GROUPS: DemoGroup[] = [
         titleKey: `demoTitle.brand.wordmark` as StringKey,
         descKey: "demo.brand.wordmark",
         component: brand.WordmarkDemo,
+      },
+      {
+        id: "og-card",
+        title: "OgCard",
+        titleKey: `demoTitle.brand.ogCard` as StringKey,
+        descKey: "demo.brand.ogCard",
+        component: brand.OgCardDemo,
       },
       {
         id: "family-mark",

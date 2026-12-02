@@ -1,8 +1,17 @@
-import { MobileMenu, PostNav, ScrollTo, SearchBox, ThemeToggle, usePwaInstall, useTheme } from "@hezhijie0327/zjdesign";
+import {
+  InstallAppButton,
+  LanguageToggle,
+  MobileMenu,
+  PostNav,
+  ScrollTo,
+  SearchBox,
+  ThemeToggle,
+  useTheme,
+} from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { AppShell } from "@hezhijie0327/zjdesign/layout";
 import { cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
-import { Languages, Menu, MonitorDown, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { GROUPS, resolveRoute } from "./lib/demos.ts";
 import { useT } from "./lib/i18n.tsx";
@@ -30,7 +39,6 @@ export function App() {
   const { t, pref, cycle: langCycle } = useT();
   const { style } = useTheme();
   const route = useHashRoute();
-  const { installable, promptInstall } = usePwaInstall();
 
   const themeLabel =
     style === "auto"
@@ -68,26 +76,12 @@ export function App() {
     <AppShell
       actions={
         <>
-          {installable ? (
-            <button
-              aria-label={t("header.install")}
-              className={cn(ICON_BTN)}
-              onClick={() => {
-                void promptInstall();
-              }}
-              title={t("header.install")}
-              type="button"
-            >
-              <MonitorDown aria-hidden="true" className="size-4" />
-            </button>
-          ) : null}
+          <InstallAppButton label={t("header.install")} />
           <ThemeToggle
             labels={{ auto: themeLabel, light: themeLabel, dark: themeLabel, black: themeLabel }}
             variant="dynamic"
           />
-          <button aria-label={langLabel} className={cn(ICON_BTN)} onClick={langCycle} title={langLabel} type="button">
-            <Languages aria-hidden="true" className="size-4" />
-          </button>
+          <LanguageToggle label={langLabel} onClick={langCycle} />
           <button
             aria-expanded={menuOpen}
             aria-label={t("nav.components")}

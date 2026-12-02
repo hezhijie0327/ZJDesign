@@ -1,7 +1,8 @@
-import { FAMILY_GLYPHS, FamilyMark, Wordmark } from "@hezhijie0327/zjdesign/brand";
+import { FAMILY_GLYPHS, FamilyMark, OgCard, Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { ScrollTo } from "@hezhijie0327/zjdesign/layout";
 import { cn, META } from "@hezhijie0327/zjdesign/styles";
 import { ChevronDown, Moon, Sun, SunMoon } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard } from "./shared.tsx";
 
@@ -87,6 +88,49 @@ export function FaviconsDemo() {
             <figcaption className={cn("mt-2 font-serif text-xs text-ink-2", META)}>{name}</figcaption>
           </figure>
         ))}
+      </div>
+    </DemoCard>
+  );
+}
+
+export function OgCardDemo() {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const canvas = canvasRef.current;
+    if (!wrap || !canvas) {
+      return;
+    }
+    const sync = () => {
+      canvas.style.setProperty("--og-scale", String(wrap.clientWidth / 1200));
+    };
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(wrap);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <DemoCard>
+      <div className="overflow-hidden rounded-xl border border-line bg-bg">
+        <div className="relative aspect-[1200/630] w-full overflow-hidden" ref={wrapRef}>
+          <div
+            className="origin-top-left"
+            ref={canvasRef}
+            style={{ transform: "scale(var(--og-scale, 0.5))", width: 1200, height: 630 }}
+          >
+            <OgCard
+              author="ZHIJIE HE"
+              forceLight={false}
+              host="www.zhijie.online"
+              kicker="WELCOME TO MY CORNER OF THE WEB"
+              motto="Stay Hungry, Stay Foolish."
+              title="ZJDesign"
+            />
+          </div>
+        </div>
       </div>
     </DemoCard>
   );

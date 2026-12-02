@@ -19,6 +19,8 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: "@hezhijie0327/zjdesign/brand", replacement: src("brand/index.ts") },
+      { find: "@hezhijie0327/zjdesign/comments", replacement: src("comments/index.ts") },
+      { find: "@hezhijie0327/zjdesign/i18n", replacement: src("i18n/index.ts") },
       { find: "@hezhijie0327/zjdesign/paper", replacement: src("paper/index.ts") },
       { find: "@hezhijie0327/zjdesign/styles", replacement: src("styles/index.ts") },
       { find: "@hezhijie0327/zjdesign/hooks", replacement: src("hooks/index.ts") },

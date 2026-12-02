@@ -3,6 +3,7 @@
 // browser language) / en / zh — cycled by the header toggle and persisted in
 // localStorage ("zj-design-lang"), the family i18n contract.
 
+import { LocaleProvider } from "@hezhijie0327/zjdesign/i18n";
 import { createContext, type ReactNode, useContext, useMemo, useState } from "react";
 import { EN, type StringKey } from "./i18n/en.ts";
 import { ZH } from "./i18n/zh.ts";
@@ -71,7 +72,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     }),
     [pref, lang],
   );
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+  return (
+    <LocaleProvider locale={lang === "zh" ? "zh-CN" : "en"} syncDocumentLang={false}>
+      <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
+    </LocaleProvider>
+  );
 }
 
 /** The family translate hook — same call shape as every family app. */
