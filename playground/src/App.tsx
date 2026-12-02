@@ -68,7 +68,13 @@ export function App() {
     }
     return GROUPS.map((group) => ({
       ...group,
-      demos: group.demos.filter((d) => d.title.toLowerCase().includes(q) || d.id.includes(q)),
+      demos: group.demos.filter(
+        (d) =>
+          d.title.toLowerCase().includes(q) ||
+          d.id.includes(q) ||
+          t(d.titleKey).toLowerCase().includes(q) ||
+          t(d.descKey).toLowerCase().includes(q),
+      ),
     })).filter((group) => group.demos.length > 0 || t(group.nameKey).toLowerCase().includes(q));
   }, [filter, t]);
 
