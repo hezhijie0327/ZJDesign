@@ -1,6 +1,6 @@
 import { MobileMenu, PostNav, ScrollTo, SearchBox, ThemeToggle, usePwaInstall, useTheme } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
-import { AppShell, NavBar } from "@hezhijie0327/zjdesign/layout";
+import { AppShell } from "@hezhijie0327/zjdesign/layout";
 import { cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
 import { Languages, Menu, MonitorDown, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -66,56 +66,54 @@ export function App() {
 
   return (
     <AppShell
+      actions={
+        <>
+          {installable ? (
+            <button
+              aria-label={t("header.install")}
+              className={cn(ICON_BTN)}
+              onClick={() => {
+                void promptInstall();
+              }}
+              title={t("header.install")}
+              type="button"
+            >
+              <MonitorDown aria-hidden="true" className="size-4" />
+            </button>
+          ) : null}
+          <ThemeToggle
+            labels={{ auto: themeLabel, light: themeLabel, dark: themeLabel, black: themeLabel }}
+            variant="dynamic"
+          />
+          <button aria-label={langLabel} className={cn(ICON_BTN)} onClick={langCycle} title={langLabel} type="button">
+            <Languages aria-hidden="true" className="size-4" />
+          </button>
+          <button
+            aria-expanded={menuOpen}
+            aria-label={t("nav.components")}
+            className={cn(ICON_BTN, "lg:hidden")}
+            onClick={() => {
+              setMenuOpen((v) => !v);
+            }}
+            title={t("nav.components")}
+            type="button"
+          >
+            {menuOpen ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
+          </button>
+        </>
+      }
+      brand={
+        <a className="flex items-baseline gap-3 text-ink" href="#/">
+          <Wordmark className="text-xl">{t("brand.wordmark")}</Wordmark>
+          <span className={META}>{__APP_VERSION__}</span>
+        </a>
+      }
       footer={
         <p className="text-center text-xs text-ink-3" suppressHydrationWarning>
           © {new Date().getFullYear()} Zhijie Online
         </p>
       }
     >
-      <NavBar
-        actions={
-          <>
-            {installable ? (
-              <button
-                aria-label={t("header.install")}
-                className={cn(ICON_BTN)}
-                onClick={() => {
-                  void promptInstall();
-                }}
-                title={t("header.install")}
-                type="button"
-              >
-                <MonitorDown aria-hidden="true" className="size-4" />
-              </button>
-            ) : null}
-            <ThemeToggle
-              labels={{ auto: themeLabel, light: themeLabel, dark: themeLabel, black: themeLabel }}
-              variant="dynamic"
-            />
-            <button aria-label={langLabel} className={cn(ICON_BTN)} onClick={langCycle} title={langLabel} type="button">
-              <Languages aria-hidden="true" className="size-4" />
-            </button>
-            <button
-              aria-expanded={menuOpen}
-              aria-label={t("nav.components")}
-              className={cn(ICON_BTN, "lg:hidden")}
-              onClick={() => {
-                setMenuOpen((v) => !v);
-              }}
-              title={t("nav.components")}
-              type="button"
-            >
-              {menuOpen ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
-            </button>
-          </>
-        }
-      >
-        <a className="flex items-baseline gap-3 text-ink" href="#/">
-          <Wordmark className="text-xl">{t("brand.wordmark")}</Wordmark>
-          <span className={META}>{__APP_VERSION__}</span>
-        </a>
-      </NavBar>
-
       <MobileMenu label={t("nav.components")} open={menuOpen}>
         {GROUPS.map((group) => (
           <div key={group.id} className="mb-3 [&:last-child]:mb-0">
