@@ -1,5 +1,6 @@
 import { Menu, X } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
+import { useZjT } from "../../i18n/index.ts";
 import { NavBar } from "../../layout/NavBar.tsx";
 import { cn, ICON_BTN } from "../../styles/index.ts";
 import { BareLink, type LinkComponent } from "../link.tsx";
@@ -29,7 +30,8 @@ export interface SiteNavProps {
   actions?: ReactNode;
   /** The host's SPA link (the family LinkComponent contract) */
   linkComponent?: LinkComponent;
-  labels: SiteNavLabels;
+  /** Localized labels (defaults to package i18n catalog) */
+  labels?: Partial<SiteNavLabels>;
   /** Element id for the mobile sheet (matches the trigger's aria-controls) */
   menuId?: string;
   /** Collapse the sheet when this value changes (pass the SPA route/href) */
@@ -50,7 +52,13 @@ export function SiteNav({
   collapseKey,
   className,
 }: SiteNavProps) {
+  const t = useZjT();
   const [open, setOpen] = useState(false);
+  const L: SiteNavLabels = {
+    open: labels?.open ?? t("nav.openMenu"),
+    close: labels?.close ?? t("nav.closeMenu"),
+    menu: labels?.menu ?? t("nav.mobileNav"),
+  };
 
   // Fold the sheet after navigation (including back/forward) so it never
   // covers the new page.
@@ -71,12 +79,12 @@ export function SiteNav({
             <button
               aria-controls={menuId}
               aria-expanded={open}
-              aria-label={open ? labels.close : labels.open}
+              aria-label={open ? L.close : L.open}
               className={cn(ICON_BTN, "md:hidden")}
               onClick={() => {
                 setOpen(!open);
               }}
-              title={open ? labels.close : labels.open}
+              title={open ? L.close : L.open}
               type="button"
             >
               {open ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
@@ -109,7 +117,7 @@ export function SiteNav({
       </NavBar>
 
       {/* Mobile sheet: page links only — everything else already lives in the action row */}
-      <MobileMenu id={menuId} label={labels.menu} onClose={() => setOpen(false)} open={open}>
+      <MobileMenu id={menuId} label={L.menu} onClose={() => setOpen(false)} open={open}>
         {items.map((item) => (
           <Link
             ariaCurrent={item.active ? "page" : undefined}

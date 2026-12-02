@@ -213,3 +213,159 @@ export function createEnvPasswordLoader({ prefix, cwd = process.cwd() }: EnvPass
     return password;
   };
 }
+
+const IMG_TAG = /<img[^>]*?src="(\/images\/[^"]+)"/g;
+const CSS_URL = /\burl\(\s*"?(\/images\/[^)"]*?)"?\s*\)/g;
+
+function mimeForSrc(src: string): string {
+  const ext = src.split(".").pop()?.toLowerCase();
+  switch (ext) {
+    case "webp":
+      return "image/webp";
+    case "gif":
+      return "image/gif";
+    case "svg":
+      return "image/svg+xml";
+    case "avif":
+      return "image/avif";
+    case "jpg":
+    case "jpeg":
+      return "image/jpeg";
+    case "png":
+      return "image/png";
+    default:
+      return "application/octet-stream";
+  }
+}
+
+export interface LockedImageRegistryOptions {
+  /** Map a site image URL (e.g. `/images/…`) to an absolute file path on disk */
+  resolveFile: (src: string) => string;
+  /** Optional pre-encryption transform (e.g. re-encoding jpg/png to webp via sharp).
+   *  Return `{ bytes, contentType }` to override the raw file bytes and MIME. */
+  transform?: (absPath: string, src: string) => Promise<{ bytes: Buffer; contentType: string } | null>;
+  /** MIME override predicted synchronously before encryption (must agree with `transform`) */
+  predictContentType?: (src: string) => string;
+}
+
+export interface LockedImageRegistry {
+  noteImageRefs: (key: string, html: string, locked: boolean) => void;
+  sealImagesForPost: (key: string, slug: string) => Record<string, { iv: string; ct: string }>;
+  allLockedSharedSrcs: () => string[];
+  imageBinBytes: (rel: string) => Promise<Buffer> | undefined;
+  allSealedImages: () => Array<{ rel: string; src: string; bytes: Promise<Buffer> }>;
+  isLockedImageSrc: (src: string) => boolean;
+}
+
+/** Build-time exclusive-image sealing registry: tracks image refs across all
+ *  public & sealed content, encrypts images exclusive to sealed posts into
+ *  `<orig>.<slug>.bin` under the post's derived key, and flags shared images
+ *  so the host's compression step keeps their plaintext files intact. */
+export function createLockedImageRegistry(options: LockedImageRegistryOptions): LockedImageRegistry {
+  interface SealedImage {
+    key: string;
+    slug: string;
+    src: string;
+    iv: Buffer;
+    ct: string;
+  }
+
+  const refsByKey = new Map<string, Set<string>>();
+  const publicRefs = new Set<string>();
+  const sharedLockedSrcs = new Set<string>();
+  const sealedByRel = new Map<string, SealedImage>();
+  const bytesCache = new Map<string, Promise<Buffer>>();
+  const warnedShared = new Set<string>();
+
+  const noteImageRefs = (key: string, html: string, locked: boolean): void => {
+    let refs: Set<string> | undefined;
+    const note = (src: string | undefined) => {
+      if (!src) {
+        return;
+      }
+      refs ??= new Set();
+      refs.add(src);
+      if (!locked) {
+        publicRefs.add(src);
+      }
+    };
+    for (const match of html.matchAll(IMG_TAG)) {
+      note(match[1]);
+    }
+    for (const match of html.matchAll(CSS_URL)) {
+      note(match[1]);
+    }
+    if (refs) {
+      refsByKey.set(key, refs);
+    }
+  };
+
+  const sealImagesForPost = (key: string, slug: string): Record<string, { iv: string; ct: string }> => {
+    const images: Record<string, { iv: string; ct: string }> = {};
+    for (const src of refsByKey.get(key) ?? []) {
+      if (publicRefs.has(src)) {
+        if (!warnedShared.has(src)) {
+          warnedShared.add(src);
+          console.warn(
+            `[crypto] ${src} is also referenced by public content and cannot be encrypted (kept plaintext) — private photos must use files exclusive to the locked post`,
+          );
+        }
+        sharedLockedSrcs.add(src);
+        continue;
+      }
+      const iv = randomBytes(12);
+      const rel = `${src}.${slug}.bin`.replace(/^\/images\//, "");
+      const existing = sealedByRel.get(rel);
+      if (existing && existing.key !== key) {
+        throw new Error(
+          `[crypto] ${rel}: exclusive-image asset name collision (${existing.key} and ${key} share a slug) — rename the slug of one of them`,
+        );
+      }
+      const ct = options.predictContentType ? options.predictContentType(src) : mimeForSrc(src);
+      sealedByRel.set(rel, { key, slug, src, iv, ct });
+      images[src] = { iv: iv.toString("base64"), ct };
+    }
+    return images;
+  };
+
+  const encryptImage = async (sealed: SealedImage): Promise<Buffer> => {
+    const abs = options.resolveFile(sealed.src);
+    const transformed = options.transform ? await options.transform(abs, sealed.src) : null;
+    const payload = transformed ? transformed.bytes : readFileSync(abs);
+    return sealBytes(sealed.key, payload, sealed.iv);
+  };
+
+  const imageBinBytes = (rel: string): Promise<Buffer> | undefined => {
+    const sealed = sealedByRel.get(rel);
+    if (!sealed) {
+      return undefined;
+    }
+    let pending = bytesCache.get(rel);
+    if (!pending) {
+      pending = encryptImage(sealed);
+      bytesCache.set(rel, pending);
+    }
+    return pending;
+  };
+
+  return {
+    noteImageRefs,
+    sealImagesForPost,
+    allLockedSharedSrcs: () => [...sharedLockedSrcs],
+    imageBinBytes,
+    allSealedImages: () =>
+      [...sealedByRel.entries()].map(([rel, sealed]) => ({
+        rel,
+        src: sealed.src,
+        bytes: imageBinBytes(rel) as Promise<Buffer>,
+      })),
+    isLockedImageSrc: (src: string) => {
+      for (const sealed of sealedByRel.values()) {
+        if (sealed.src === src) {
+          return true;
+        }
+      }
+      return false;
+    },
+  };
+}

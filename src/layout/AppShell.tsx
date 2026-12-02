@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { ProgressBar } from "../components/ProgressBar/index.ts";
+import { useZjT } from "../i18n/index.ts";
 import { cn } from "../styles/index.ts";
 import { BackToTop } from "./BackToTop.tsx";
 import { Footer } from "./Footer.tsx";
@@ -19,16 +20,16 @@ export interface AppShellProps {
   actions?: ReactNode;
   /** Render the top indeterminate loading bar */
   loading?: boolean;
-  /** Accessible skip-to-content link label; renders a focus-only jump link to `#${mainId}` */
-  skipLabel?: string;
+  /** Skip-to-content link label, or `true` to use the package i18n default */
+  skipLabel?: string | boolean;
   /** Main landmark id (defaults to "main-content") */
   mainId?: string;
   /** Page content */
   children: ReactNode;
   /** Optional footer body rendered inside the family `Footer` (hidden when `fullBleed`) */
   footer?: ReactNode;
-  /** Floating `BackToTop` accessible label (hidden when omitted or `fullBleed`) */
-  backToTopLabel?: string;
+  /** Floating `BackToTop` accessible label, or `true` to use the package i18n default (hidden when omitted/false or `fullBleed`) */
+  backToTopLabel?: string | boolean;
   /** Viewport-owning canvas mode: hides footer, back-to-top, and default bottom padding */
   fullBleed?: boolean;
   className?: string;
@@ -52,15 +53,18 @@ export function AppShell({
   fullBleed = false,
   className,
 }: AppShellProps) {
+  const t = useZjT();
+  const resolvedSkip = skipLabel === true ? t("misc.skipToContent") : skipLabel || undefined;
+  const resolvedBackToTop = backToTopLabel === true ? t("misc.backToTop") : backToTopLabel || undefined;
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-ink">
       {loading ? <ProgressBar /> : null}
-      {skipLabel ? (
+      {resolvedSkip ? (
         <a
           className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-100 focus:rounded-full focus:bg-accent-strong focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-contrast"
           href={`#${mainId}`}
         >
-          {skipLabel}
+          {resolvedSkip}
         </a>
       ) : null}
       {header ?? (
@@ -72,7 +76,7 @@ export function AppShell({
         {children}
       </main>
       {!fullBleed && footer ? <Footer>{footer}</Footer> : null}
-      {!fullBleed && backToTopLabel ? <BackToTop label={backToTopLabel} /> : null}
+      {!fullBleed && resolvedBackToTop ? <BackToTop label={resolvedBackToTop} /> : null}
     </div>
   );
 }

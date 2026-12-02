@@ -1,6 +1,7 @@
 import { Printer } from "lucide-react";
 import { useEffect, useRef } from "react";
 
+import { useZjT } from "../i18n/index.ts";
 import { cn, ICON_BTN } from "../styles/index.ts";
 import { type PrintSource, printDocument } from "./print.ts";
 
@@ -11,11 +12,11 @@ export interface PrintButtonProps {
   title: string;
   /** Brand wordmark text & filename prefix (e.g. "ZJBlog") */
   brand?: string;
-  /** Accessible button label and tooltip */
-  label: string;
-  /** Preview bar close button label */
+  /** Accessible button label and tooltip (defaults to package i18n catalog) */
+  label?: string;
+  /** Preview bar close button label (defaults to package i18n catalog) */
   closeLabel?: string;
-  /** Preview bar hint text (for embedded webviews where window.print is a no-op) */
+  /** Preview bar hint text (defaults to package i18n catalog) */
   hint?: string;
   /** CSS selector locating the print source; defaults to `[data-print-deck]`
    *  for deck paper and `[data-print-source]` for a4 */
@@ -55,12 +56,14 @@ export function PrintButton({
   fileTag,
   className,
 }: PrintButtonProps) {
+  const t = useZjT();
+  const text = label ?? t("print.button");
   const teardownRef = useRef<(() => void) | null>(null);
   useEffect(() => () => teardownRef.current?.(), []);
 
   return (
     <button
-      aria-label={label}
+      aria-label={text}
       className={cn(ICON_BTN, "print-hide", className)}
       onClick={() => {
         const selector = sourceSelector ?? (paper === "deck" ? "[data-print-deck]" : "[data-print-source]");
@@ -71,11 +74,11 @@ export function PrintButton({
         teardownRef.current?.();
         teardownRef.current = printDocument({
           brand,
-          closeLabel,
+          closeLabel: closeLabel ?? t("print.close"),
           dropSelectors,
           fileTag,
           heading,
-          hint,
+          hint: hint ?? t("print.hint"),
           paper,
           source,
           sources,
@@ -84,7 +87,7 @@ export function PrintButton({
           wordmark,
         });
       }}
-      title={label}
+      title={text}
       type="button"
     >
       <Printer aria-hidden="true" className="size-4" />

@@ -3,6 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 
 import { DeckViewer, type DeckViewerLabels, type DeckViewerProps } from "../deck/index.ts";
 import { copyText } from "../hooks/index.ts";
+import { useZjT } from "../i18n/index.ts";
 import { delegateImgFallback, type LightboxItem, LightboxViewer } from "../media/index.ts";
 import { cn } from "../styles/index.ts";
 import { MermaidBlock } from "./MermaidBlock.tsx";
@@ -56,12 +57,13 @@ export interface ProseProps {
  *  `StlBlock`), delegated `.copy-code` buttons, delegated image + Mermaid
  *  `LightboxViewer` gallery, and delegated `FailedImage` fallback. */
 export function Prose({ html, needsKatex, onNeedsKatex, labels, deckPrint, className }: ProseProps) {
+  const t = useZjT();
   const ref = useRef<HTMLDivElement>(null);
   const [preview, setPreview] = useState<{ items: LightboxItem[]; index: number } | null>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
 
-  const copyLabel = labels?.copyCode ?? "Copy";
-  const copiedLabel = labels?.copied ?? "Copied";
+  const copyLabel = labels?.copyCode ?? t("copy.idle");
+  const copiedLabel = labels?.copied ?? t("copy.copied");
   const deckLabelsRef = useRef(labels?.deck);
   deckLabelsRef.current = labels?.deck;
   const deckPrintRef = useRef(deckPrint);

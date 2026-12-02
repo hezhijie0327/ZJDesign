@@ -1,11 +1,12 @@
 import { type ReactNode, useEffect } from "react";
+import { useZjT } from "../../i18n/index.ts";
 import { cn } from "../../styles/index.ts";
 import { Collapse } from "../Collapse/index.ts";
 
 export interface MobileMenuProps {
   open: boolean;
-  /** Accessible label for the menu region */
-  label: string;
+  /** Accessible label for the menu region (defaults to package i18n catalog) */
+  label?: string;
   /** Optional element id (matches the trigger button's aria-controls) */
   id?: string;
   /** Called on Escape while open */
@@ -40,6 +41,8 @@ export function MobileMenu({
   maxHeightClass = "max-h-[calc(100dvh-3.5rem)]",
   className,
 }: MobileMenuProps) {
+  const t = useZjT();
+  const navLabel = label ?? t("nav.mobileNav");
   useEffect(() => {
     if (!open || !onClose) {
       return;
@@ -69,7 +72,7 @@ export function MobileMenu({
       )}
       open={open}
     >
-      <nav aria-label={label} className="overflow-hidden" id={id}>
+      <nav aria-label={navLabel} className="overflow-hidden" id={id}>
         <div className={cn("overflow-y-auto overscroll-contain p-3", maxHeightClass)}>
           <div className="flex flex-col py-1">{children}</div>
         </div>

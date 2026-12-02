@@ -6,7 +6,13 @@ export { ensureKatexStyles } from "./katex.ts";
 export { buildFamilyMap, Markdown, type MarkdownProps, useMathPlugins } from "./Markdown.tsx";
 export { codeTextOf, MermaidBlock, type MermaidBlockProps } from "./MermaidBlock.tsx";
 export { MARP_THEME_CSS } from "./marp-theme.ts";
-export { compileDeck, createMarp, type DeckResult } from "./marpCompile.ts";
+export {
+  compileDeck,
+  createMarp,
+  type DeckCompileOptions,
+  type DeckResult,
+  renderDeckEmbed,
+} from "./marpCompile.ts";
 export { inlineMdHtml, MD } from "./md.ts";
 export { PlantUmlBlock } from "./PlantUmlBlock.tsx";
 export { mountDeckIslands, Prose, type ProseLabels, type ProseProps } from "./Prose.tsx";

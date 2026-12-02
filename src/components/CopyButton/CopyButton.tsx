@@ -2,6 +2,7 @@ import { Check, Copy } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { type CopyValue, useCopy } from "../../hooks/index.ts";
+import { useZjT } from "../../i18n/index.ts";
 import { cn } from "../../styles/index.ts";
 import { IconButton, type IconButtonProps } from "../IconButton/index.ts";
 import { toast } from "../Toast/index.ts";
@@ -38,7 +39,7 @@ export interface CopyButtonProps extends Omit<IconButtonProps, "label" | "childr
  *  and the labelled pill (share cards, copy-markdown actions). */
 export function CopyButton({
   value,
-  label = "Copy",
+  label,
   variant = "icon",
   icon,
   text,
@@ -48,11 +49,14 @@ export function CopyButton({
   className,
   ...props
 }: CopyButtonProps) {
+  const t = useZjT();
+  const resolvedLabel = label ?? t("copy.idle");
+  const resolvedToast = toastText ?? t("copy.copied");
   const { copied, copy } = useCopy(feedback === "toast" ? 0 : feedbackMs);
   const onCopy = () => {
     void copy(value).then((ok) => {
       if (ok && feedback === "toast") {
-        toast(toastText ?? "Copied", "ok");
+        toast(resolvedToast, "ok");
       }
     });
   };
@@ -60,7 +64,7 @@ export function CopyButton({
   if (variant === "pill") {
     return (
       <button
-        aria-label={label}
+        aria-label={resolvedLabel}
         className={cn(PILL, copied ? "border-ok text-ok" : PILL_IDLE, className)}
         onClick={onCopy}
         type="button"
@@ -70,12 +74,12 @@ export function CopyButton({
         ) : (
           (icon ?? <Copy aria-hidden="true" className="size-4" />)
         )}
-        {text ?? label}
+        {text ?? resolvedLabel}
       </button>
     );
   }
   return (
-    <IconButton {...props} className={className} label={label} onClick={onCopy}>
+    <IconButton {...props} className={className} label={resolvedLabel} onClick={onCopy}>
       {copied ? <Check aria-hidden="true" className="text-ok" /> : <Copy aria-hidden="true" />}
     </IconButton>
   );
@@ -96,25 +100,21 @@ export interface ClickToCopyProps {
 /** Click-to-copy wrapper: the content itself is the copy trigger — click
  *  (or Enter/Space) copies; the affordance costs no layout (cursor +
  *  title only). */
-export function ClickToCopy({
-  value,
-  label = "Copy",
-  feedback = "swap",
-  toastText,
-  children,
-  className,
-}: ClickToCopyProps) {
+export function ClickToCopy({ value, label, feedback = "swap", toastText, children, className }: ClickToCopyProps) {
+  const t = useZjT();
+  const resolvedLabel = label ?? t("copy.idle");
+  const resolvedToast = toastText ?? t("copy.copied");
   const { copy } = useCopy();
   const onCopy = () => {
     void copy(value).then((ok) => {
       if (ok && feedback === "toast") {
-        toast(toastText ?? "Copied", "ok");
+        toast(resolvedToast, "ok");
       }
     });
   };
   return (
     <div
-      aria-label={label}
+      aria-label={resolvedLabel}
       className={cn("cursor-pointer", className)}
       onClick={onCopy}
       onKeyDown={(event) => {
@@ -125,7 +125,7 @@ export function ClickToCopy({
       }}
       role="button"
       tabIndex={0}
-      title={label}
+      title={resolvedLabel}
     >
       {children}
     </div>

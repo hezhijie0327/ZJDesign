@@ -120,6 +120,7 @@ Family-wide Markdown rules, shared verbatim across all ZJ projects:
 | `.`             | React components + hooks (re-exports `components/` and `hooks/`)             |
 | `./styles`      | `cn()` + class fragments (`fragments.ts`)                                    |
 | `./hooks`       | theme controller / `useTheme` / `useExitPresence` / `useZoomPan` / scroll    |
+| `./i18n`        | `LocaleProvider` / `useZjLocale` / `useZjT` / `createTranslator` + catalogs  |
 | `./paper`       | `Tape` + `tapePhysics` (seed physics)                                        |
 | `./brand`       | `Wordmark` + favicons                                                        |
 | `./comments`    | `GiscusComments` (optional `@giscus/react` peer — lazy + theme-synced)       |

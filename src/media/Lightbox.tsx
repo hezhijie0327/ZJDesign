@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { useZoomPan, ZOOM_MAX, ZOOM_MIN } from "../hooks/index.ts";
+import { useZjT } from "../i18n/index.ts";
 import { cn, ICON_BTN } from "../styles/index.ts";
 
 export interface LightboxProps {
@@ -97,12 +98,13 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
   const [failed, setFailed] = useState(false);
   const item = items[index];
   const { contentProps, pct, resetZoom, stageRef, zoom, zoomBy, zoomed } = useZoomPan();
+  const zjT = useZjT();
   const t = {
-    close: labels?.close ?? "Close",
-    zoomIn: labels?.zoomIn ?? "Zoom in",
-    zoomOut: labels?.zoomOut ?? "Zoom out",
-    prev: labels?.prev ?? "Previous",
-    next: labels?.next ?? "Next",
+    close: labels?.close ?? zjT("lightbox.close"),
+    zoomIn: labels?.zoomIn ?? zjT("lightbox.zoomIn"),
+    zoomOut: labels?.zoomOut ?? zjT("lightbox.zoomOut"),
+    prev: labels?.prev ?? zjT("lightbox.prev"),
+    next: labels?.next ?? zjT("lightbox.next"),
   };
 
   // Modal on mount; every close path funnels through the native close()

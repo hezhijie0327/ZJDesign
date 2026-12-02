@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { useZjT } from "../i18n/index.ts";
 import { cn, EYEBROW } from "../styles/index.ts";
 
 export interface TocItem {
@@ -21,7 +22,9 @@ export interface TableOfContentsProps {
  *  family-wide): a sticky right rail on wide screens; the current section
  *  highlights while scrolling (an IntersectionObserver enhancement that
  *  degrades to a plain link list). Empty items render nothing. */
-export function TableOfContents({ items, label = "On this page", className }: TableOfContentsProps) {
+export function TableOfContents({ items, label, className }: TableOfContentsProps) {
+  const t = useZjT();
+  const heading = label ?? t("toc.label");
   const [activeId, setActiveId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -60,13 +63,13 @@ export function TableOfContents({ items, label = "On this page", className }: Ta
 
   return (
     <nav
-      aria-label={label}
+      aria-label={heading}
       className={cn(
         "sticky top-[calc(5rem+env(safe-area-inset-top))] max-h-[calc(100dvh-6rem-env(safe-area-inset-top))] overflow-y-auto py-2",
         className,
       )}
     >
-      <p className={cn(EYEBROW, "mb-3")}>{label}</p>
+      <p className={cn(EYEBROW, "mb-3")}>{heading}</p>
       <ul className="space-y-1 border-l border-line">
         {items.map((item) => {
           const active = item.id === activeId;

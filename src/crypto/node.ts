@@ -6,10 +6,13 @@
 export {
   ARGON2ID_PARAMS,
   createEnvPasswordLoader,
+  createLockedImageRegistry,
   deriveSecretKeys,
   type EnvPasswordLoaderOptions,
   type KeyMaterial,
   keyFor,
+  type LockedImageRegistry,
+  type LockedImageRegistryOptions,
   type PasswordLoader,
   type SecretRef,
   seal,

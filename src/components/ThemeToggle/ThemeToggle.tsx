@@ -1,10 +1,11 @@
 import { Languages, MonitorCog, Moon, Sun, SunMoon } from "lucide-react";
 import { type ThemeStorage, type ThemeStyle, useTheme } from "../../hooks/index.ts";
+import { useZjT } from "../../i18n/index.ts";
 import { cn, ICON_BTN } from "../../styles/index.ts";
 
 export interface ThemeToggleProps {
-  /** Accessible labels per preference (order: auto / light / dark / black) */
-  labels: Partial<Record<ThemeStyle, string>> & { auto: string };
+  /** Accessible labels per preference (defaults to package i18n catalog) */
+  labels?: Partial<Record<ThemeStyle, string>>;
   /** Cycle order; default follows the useTheme hook (auto → light → dark) */
   order?: ThemeStyle[];
   /** Persisted preference storage; defaults to localStorage — server-rendered
@@ -23,7 +24,14 @@ export interface ThemeToggleProps {
  *  [data-theme-mode] .theme-icon rules; the dynamic variant reads state. */
 export function ThemeToggle({ labels, order, storage, variant = "tri", className }: ThemeToggleProps) {
   const { style, cycle } = useTheme({ order, storage });
-  const label = labels[style] ?? labels.auto;
+  const t = useZjT();
+  const defaults: Record<ThemeStyle, string> = {
+    auto: t("theme.auto"),
+    light: t("theme.light"),
+    dark: t("theme.dark"),
+    black: t("theme.black"),
+  };
+  const label = labels?.[style] ?? defaults[style] ?? labels?.auto ?? defaults.auto;
 
   if (variant === "dynamic") {
     const Icon = style === "light" ? Sun : style === "auto" ? SunMoon : style === "black" ? MonitorCog : Moon;
@@ -49,12 +57,14 @@ export function LanguageToggle({
   onClick,
   className,
 }: {
-  label: string;
+  label?: string;
   onClick: () => void;
   className?: string;
 }) {
+  const t = useZjT();
+  const text = label ?? t("nav.language");
   return (
-    <button aria-label={label} className={cn(ICON_BTN, className)} onClick={onClick} title={label} type="button">
+    <button aria-label={text} className={cn(ICON_BTN, className)} onClick={onClick} title={text} type="button">
       <Languages aria-hidden="true" className="size-4" />
     </button>
   );

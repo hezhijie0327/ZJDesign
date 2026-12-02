@@ -9,6 +9,7 @@
 export * from "./components/index.ts";
 export * from "./crypto/index.ts";
 export * from "./hooks/index.ts";
+export * from "./i18n/index.ts";
 export * from "./layout/index.ts";
 export {
   capitalize,

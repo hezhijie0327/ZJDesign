@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useZjT } from "../../i18n/index.ts";
 import { CARD, cn } from "../../styles/index.ts";
 import { BareLink, type LinkComponent } from "../link.tsx";
 
@@ -17,8 +18,8 @@ export interface PostNavProps {
   hrefFor?: (item: PostNavLinkItem) => string;
   /** The host's SPA link (the family LinkComponent contract) */
   linkComponent?: LinkComponent;
-  /** Localized labels: the nav's aria-label and the two direction words */
-  labels: { nav: string; prev: string; next: string };
+  /** Localized labels (defaults to package i18n catalog) */
+  labels?: Partial<{ nav: string; prev: string; next: string }>;
   className?: string;
 }
 
@@ -27,22 +28,28 @@ export interface PostNavProps {
  *  one right — adjacent links computed by the host, hidden at the
  *  boundaries.  Off the paper (`.print-hide`). */
 export function PostNav({ prev, next, hrefBase = "/", hrefFor, linkComponent, labels, className }: PostNavProps) {
+  const t = useZjT();
   const hrefOf = (item: PostNavLinkItem): string => (hrefFor ? hrefFor(item) : `${hrefBase}${item.slug}/`);
   if (!prev && !next) {
     return null;
   }
+  const L = {
+    nav: labels?.nav ?? t("post.nav"),
+    prev: labels?.prev ?? t("post.prev"),
+    next: labels?.next ?? t("post.next"),
+  };
   const Link = linkComponent ?? BareLink;
   const cardClass = cn(CARD, "p-4 transition-all hover:-translate-y-0.5 hover:border-accent hover:shadow-pop");
   return (
     <nav
-      aria-label={labels.nav}
+      aria-label={L.nav}
       className={cn("print-hide mt-12 grid grid-cols-1 gap-3 border-t border-line pt-8 sm:grid-cols-2", className)}
     >
       {prev ? (
         <Link className={cn(cardClass, "group")} href={hrefOf(prev)}>
           <span className="flex items-center gap-1.5 font-mono text-xs text-ink-3">
             <ArrowLeft aria-hidden="true" className="size-3" />
-            {labels.prev}
+            {L.prev}
           </span>
           <span className="mt-1.5 block truncate text-sm font-medium text-ink transition-colors group-hover:text-accent">
             {prev.title}
@@ -54,7 +61,7 @@ export function PostNav({ prev, next, hrefBase = "/", hrefFor, linkComponent, la
       {next && (
         <Link className={cn(cardClass, "group text-right")} href={hrefOf(next)}>
           <span className="flex items-center justify-end gap-1.5 font-mono text-xs text-ink-3">
-            {labels.next}
+            {L.next}
             <ArrowRight aria-hidden="true" className="size-3" />
           </span>
           <span className="mt-1.5 block truncate text-sm font-medium text-ink transition-colors group-hover:text-accent">

@@ -8,6 +8,7 @@ export default defineConfig([
       "src/index.ts",
       "src/styles/index.ts",
       "src/hooks/index.ts",
+      "src/i18n/index.ts",
       "src/paper/index.ts",
       "src/brand/index.ts",
       "src/comments/index.ts",

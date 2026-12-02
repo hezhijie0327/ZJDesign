@@ -1,5 +1,6 @@
 import { Compass } from "lucide-react";
 import type { ReactNode } from "react";
+import { useZjT } from "../../i18n/index.ts";
 import { Tape } from "../../paper/index.ts";
 import { cn, PAPER_STRIP, STRIP_PRIMARY } from "../../styles/index.ts";
 import { BareLink, type LinkComponent } from "../link.tsx";
@@ -8,10 +9,10 @@ import { EmptyState } from "../SectionHeading/index.ts";
 export interface NotFoundProps {
   /** Large status heading (defaults to "404") */
   title?: string;
-  /** Supporting notice text */
-  description: string;
-  /** Return-home button label */
-  actionLabel: string;
+  /** Supporting notice text (defaults to package i18n catalog) */
+  description?: string;
+  /** Return-home button label (defaults to package i18n catalog) */
+  actionLabel?: string;
   /** Return destination href (defaults to "/") */
   href?: string;
   /** Host SPA link component (defaults to plain anchor) */
@@ -33,6 +34,7 @@ export function NotFound({
   icon,
   className,
 }: NotFoundProps) {
+  const t = useZjT();
   const Link = linkComponent ?? BareLink;
 
   return (
@@ -49,14 +51,14 @@ export function NotFound({
         <EmptyState
           action={
             <Link className={cn(PAPER_STRIP, STRIP_PRIMARY)} href={href}>
-              {actionLabel}
+              {actionLabel ?? t("notFound.action")}
             </Link>
           }
           bare
           className="paper-note px-6 py-14 sm:px-10"
           heading="h1"
           icon={icon ?? <Compass className="size-7" />}
-          line={description}
+          line={description ?? t("notFound.description")}
           title={title}
         />
       </div>

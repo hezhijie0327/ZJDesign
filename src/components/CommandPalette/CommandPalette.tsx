@@ -12,6 +12,7 @@ import {
 import { createPortal } from "react-dom";
 
 import { useDialogFocus, useExitPresence } from "../../hooks/index.ts";
+import { useZjT } from "../../i18n/index.ts";
 import { CARD, CHIP, cn, META, MODAL_SCRIM } from "../../styles/index.ts";
 import { Kbd } from "../Kbd/index.ts";
 
@@ -53,7 +54,8 @@ export interface CommandPaletteProps<T extends CommandPaletteItem = CommandPalet
   hotkey?: boolean;
   /** Optional window CustomEvent name that opens the palette */
   openEvent?: string;
-  labels: CommandPaletteLabels;
+  /** Localized labels (defaults to package i18n catalog) */
+  labels?: Partial<CommandPaletteLabels>;
   /** Max items shown when query is empty (default 8) */
   emptyLimit?: number;
   /** Max items shown when query is non-empty (default 12) */
@@ -153,6 +155,19 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
   resultLimit = 12,
   className,
 }: CommandPaletteProps<T>) {
+  const t = useZjT();
+  const L: CommandPaletteLabels = {
+    title: labels?.title ?? t("search.title"),
+    inputLabel: labels?.inputLabel ?? t("search.inputLabel"),
+    placeholder: labels?.placeholder ?? t("search.placeholder"),
+    results: labels?.results ?? t("search.results"),
+    loading: labels?.loading ?? t("search.loading"),
+    noResults: labels?.noResults ?? t("search.noResults"),
+    empty: labels?.empty ?? t("search.empty"),
+    hintSelect: labels?.hintSelect ?? t("search.hintSelect"),
+    hintOpen: labels?.hintOpen ?? t("search.hintOpen"),
+    hintClose: labels?.hintClose ?? t("search.hintClose"),
+  };
   const listId = useId();
   const optionPrefix = `${listId}-opt`;
   const [internalOpen, setInternalOpen] = useState(false);
@@ -315,7 +330,7 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
       role="presentation"
     >
       <div
-        aria-label={labels.title}
+        aria-label={L.title}
         aria-modal="true"
         className={cn("w-full max-w-xl overflow-hidden", CARD, "shadow-pop", className)}
         ref={dialogRef}
@@ -330,7 +345,7 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
             aria-autocomplete="list"
             aria-controls={listId}
             aria-expanded="true"
-            aria-label={labels.inputLabel}
+            aria-label={L.inputLabel}
             autoComplete="off"
             className="h-12 min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
             onChange={(e) => {
@@ -338,7 +353,7 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
               setActiveIndex(0);
             }}
             onKeyDown={onInputKeydown}
-            placeholder={labels.placeholder}
+            placeholder={L.placeholder}
             ref={inputRef}
             role="combobox"
             type="text"
@@ -348,11 +363,11 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
         </div>
 
         {/* Result list: listbox semantics; active entry announced via aria-activedescendant */}
-        <div aria-label={labels.results} className="max-h-80 overflow-y-auto p-2" id={listId} role="listbox">
+        <div aria-label={L.results} className="max-h-80 overflow-y-auto p-2" id={listId} role="listbox">
           {source === null ? (
-            <p className={cn(META, "px-3 py-6 text-center")}>{labels.loading}</p>
+            <p className={cn(META, "px-3 py-6 text-center")}>{L.loading}</p>
           ) : results.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-ink-3">{query.trim() ? labels.noResults : labels.empty}</p>
+            <p className="px-3 py-6 text-center text-sm text-ink-3">{query.trim() ? L.noResults : L.empty}</p>
           ) : (
             results.map((item, i) => {
               const q = query.trim();
@@ -405,15 +420,15 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
           <span className="flex items-center gap-1.5">
             <Kbd className="font-sans">↑</Kbd>
             <Kbd className="font-sans">↓</Kbd>
-            {labels.hintSelect}
+            {L.hintSelect}
           </span>
           <span className="flex items-center gap-1.5">
             <Kbd className="font-sans">↵</Kbd>
-            {labels.hintOpen}
+            {L.hintOpen}
           </span>
           <span className="flex items-center gap-1.5">
             <Kbd className="font-sans">ESC</Kbd>
-            {labels.hintClose}
+            {L.hintClose}
           </span>
         </div>
       </div>

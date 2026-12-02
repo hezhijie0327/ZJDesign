@@ -1,4 +1,5 @@
 import { ArrowUpRight, Lock, Presentation } from "lucide-react";
+import { useZjT } from "../../i18n/index.ts";
 import { CHIP, cn, DIVIDE_LIST, GHOST_DATE } from "../../styles/index.ts";
 import { BareLink, type LinkComponent } from "../link.tsx";
 import { TagList } from "../TagList/index.ts";
@@ -36,10 +37,11 @@ export interface PostListProps {
  *  title + meta row + excerpt + tag row. The watermark is purely decorative
  *  (aria-hidden, clipped horizontally to prevent overflow). */
 export function PostList({ items, hrefBase = "/blogs/", hrefFor, linkComponent, labels, className }: PostListProps) {
+  const t = useZjT();
   const Link = linkComponent ?? BareLink;
   const hrefOf = (item: PostListItem): string => item.href ?? (hrefFor ? hrefFor(item) : `${hrefBase}${item.slug}/`);
-  const lockedLabel = labels?.locked ?? "Locked";
-  const deckLabel = labels?.deck ?? "Slides";
+  const lockedLabel = labels?.locked ?? t("post.locked");
+  const deckLabel = labels?.deck ?? t("post.deck");
 
   return (
     <div className={cn(DIVIDE_LIST, className)}>

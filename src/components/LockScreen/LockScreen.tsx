@@ -1,6 +1,7 @@
 import { Eye, EyeOff, Lock } from "lucide-react";
 import { type SyntheticEvent, useId, useRef, useState } from "react";
 
+import { useZjT } from "../../i18n/index.ts";
 import { Tape } from "../../paper/index.ts";
 import { cn, EYEBROW, PAPER_STRIP, STRIP_PRIMARY } from "../../styles/index.ts";
 
@@ -25,7 +26,8 @@ export interface LockScreenProps {
   /** Attempt unlock with the entered passphrase; return `false` to display the
    *  inline wrong-passphrase error and preserve the typed value. */
   onSubmit: (password: string) => Promise<boolean>;
-  labels: LockScreenLabels;
+  /** Localized labels (defaults to package i18n catalog) */
+  labels?: Partial<LockScreenLabels>;
   className?: string;
 }
 
@@ -34,6 +36,20 @@ export interface LockScreenProps {
  *  postmark, and a passphrase input with reveal toggle. Does not auto-focus on
  *  mount so inline embeds never scroll-jump or pop the touch keyboard. */
 export function LockScreen({ seed, onSubmit, labels, className }: LockScreenProps) {
+  const t = useZjT();
+  const L: LockScreenLabels = {
+    eyebrow: labels?.eyebrow ?? t("lock.eyebrow"),
+    title: labels?.title ?? t("lock.title"),
+    description: labels?.description ?? t("lock.description"),
+    label: labels?.label ?? t("lock.label"),
+    placeholder: labels?.placeholder ?? t("lock.placeholder"),
+    show: labels?.show ?? t("lock.show"),
+    hide: labels?.hide ?? t("lock.hide"),
+    submit: labels?.submit ?? t("lock.submit"),
+    pending: labels?.pending ?? t("lock.pending"),
+    wrong: labels?.wrong ?? t("lock.wrong"),
+    stamp: labels?.stamp ?? t("lock.stamp"),
+  };
   const inputId = useId();
   const errorId = `${inputId}-error`;
   const [password, setPassword] = useState("");
@@ -71,19 +87,17 @@ export function LockScreen({ seed, onSubmit, labels, className }: LockScreenProp
         className="paper-postmark pointer-events-none absolute bottom-6 right-6 z-10 hidden size-20 rotate-12 text-ink-3 sm:grid"
       >
         <Lock className="size-4" />
-        <span className="-mr-[0.22em] font-mono text-[8px] leading-none tracking-[0.22em]">
-          {labels.stamp ?? "SEALED"}
-        </span>
+        <span className="-mr-[0.22em] font-mono text-[8px] leading-none tracking-[0.22em]">{L.stamp}</span>
       </div>
 
       <div className="paper-note px-7 pb-10 pt-12 sm:px-10">
-        <p className={EYEBROW}>{labels.eyebrow}</p>
-        <h2 className="mt-3 font-serif text-2xl font-semibold tracking-tight text-ink">{labels.title}</h2>
-        <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-2">{labels.description}</p>
+        <p className={EYEBROW}>{L.eyebrow}</p>
+        <h2 className="mt-3 font-serif text-2xl font-semibold tracking-tight text-ink">{L.title}</h2>
+        <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-2">{L.description}</p>
 
         <form className="mt-7 max-w-sm" onSubmit={handleSubmit}>
           <label className={cn(EYEBROW, "block")} htmlFor={inputId}>
-            {labels.label}
+            {L.label}
           </label>
           <div className="relative mt-2">
             <input
@@ -100,17 +114,17 @@ export function LockScreen({ seed, onSubmit, labels, className }: LockScreenProp
                 setPassword(event.target.value);
                 setFailed(false);
               }}
-              placeholder={labels.placeholder}
+              placeholder={L.placeholder}
               ref={inputRef}
               type={reveal ? "text" : "password"}
               value={password}
             />
             <button
-              aria-label={reveal ? labels.hide : labels.show}
+              aria-label={reveal ? L.hide : L.show}
               aria-pressed={reveal}
               className="absolute inset-y-0 right-0 grid w-10 place-items-center text-ink-3 transition-colors hover:text-ink"
               onClick={() => setReveal((current) => !current)}
-              title={reveal ? labels.hide : labels.show}
+              title={reveal ? L.hide : L.show}
               type="button"
             >
               {reveal ? (
@@ -125,11 +139,11 @@ export function LockScreen({ seed, onSubmit, labels, className }: LockScreenProp
             disabled={pending || password === ""}
             type="submit"
           >
-            {pending ? labels.pending : labels.submit}
+            {pending ? L.pending : L.submit}
           </button>
           {failed && (
             <p className="mt-4 text-sm text-danger" id={errorId} role="alert">
-              {labels.wrong}
+              {L.wrong}
             </p>
           )}
         </form>

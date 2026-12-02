@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Maximize, Minimize, Printer, StickyNote } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 
+import { useZjT } from "../i18n/index.ts";
 import { CHIP, cn, ICON_BTN, META } from "../styles/index.ts";
 import { useDeckPlayer } from "./useDeckPlayer.ts";
 
@@ -205,7 +206,7 @@ export interface DeckViewerProps {
   labels?: DeckViewerLabels;
   /** The print action (the family deck-paper pipeline); omit to hide the
    *  button — brand/title name the saved PDF */
-  print?: { brand?: string; title: string; hint?: string } | false;
+  print?: { brand?: string; title?: string; hint?: string } | false;
   /** Extra chrome after the print button (host-owned actions) */
   toolbarExtra?: ReactNode;
   /** Host enhancements mounted onto the canvas once its content lands
@@ -245,16 +246,17 @@ export function DeckViewer({
   toolbarExtra,
   className,
 }: DeckViewerProps) {
+  const t = useZjT();
   const L: Required<Omit<DeckViewerLabels, "slideN">> & Pick<DeckViewerLabels, "slideN"> = {
-    prev: "Previous",
-    next: "Next",
-    modeStacked: "Continuous",
-    modePaged: "Slides",
-    notes: "Notes",
-    fullscreen: "Fullscreen",
-    exitFullscreen: "Exit fullscreen",
-    slide: "Slide",
-    slideN: (m, n) => `${n} / ${m}`,
+    prev: t("deck.prev"),
+    next: t("deck.next"),
+    modeStacked: t("deck.modeStacked"),
+    modePaged: t("deck.modePaged"),
+    notes: t("deck.notes"),
+    fullscreen: t("deck.fullscreen"),
+    exitFullscreen: t("deck.exitFullscreen"),
+    slide: t("deck.slide"),
+    slideN: (m, n) => t("deck.slideN", { m, n }),
     ...labels,
   };
   const rootRef = useRef<HTMLDivElement>(null);
@@ -402,7 +404,7 @@ export function DeckViewer({
           </button>
           {print ? (
             <button
-              aria-label="Print"
+              aria-label={t("deck.print")}
               className={ICON_BTN}
               onClick={() => {
                 // the deck paper: flip to stacked, then clone the root into
@@ -418,19 +420,19 @@ export function DeckViewer({
                   void import("../print/index.ts").then(({ printDocument }) => {
                     printTeardownRef.current = printDocument({
                       brand: print.brand,
-                      closeLabel: "Close",
+                      closeLabel: t("print.close"),
                       dropSelectors: ["[data-deck-chrome]"],
-                      hint: print.hint,
+                      hint: print.hint ?? t("deck.printHint"),
                       paper: "deck",
                       source,
                       sources: [],
-                      title: print.title,
+                      title: print.title ?? t("deck.print"),
                       wordmark: false,
                     });
                   });
                 }, 120);
               }}
-              title="Print"
+              title={t("deck.print")}
               type="button"
             >
               <Printer aria-hidden="true" className="size-4" />

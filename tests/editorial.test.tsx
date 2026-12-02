@@ -1,6 +1,7 @@
 import { SiGithub } from "@icons-pack/react-simple-icons";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { OgCard } from "../src/brand/index.ts";
 import { GiscusComments } from "../src/comments/index.ts";
 import {
   AuthorCard,
@@ -15,9 +16,10 @@ import {
   ViewAllLink,
 } from "../src/components/index.ts";
 import { DECK_NOSCRIPT_CSS } from "../src/deck/index.ts";
+import { LocaleProvider } from "../src/i18n/index.ts";
 import { StoryBar } from "../src/layout/index.ts";
 import { formatDateISO } from "../src/lib/format.ts";
-import { deckCallouts, ensureKatexStyles, MARP_THEME_CSS, Prose } from "../src/markdown/index.ts";
+import { deckCallouts, ensureKatexStyles, MARP_THEME_CSS, Prose, renderDeckEmbed } from "../src/markdown/index.ts";
 import { FailedImage } from "../src/media/index.ts";
 import { PrintButton } from "../src/print/index.ts";
 
@@ -232,19 +234,27 @@ describe("editorial atoms & cards", () => {
     expect(document.head.querySelectorAll("link[data-katex]")).toHaveLength(1);
   });
 
-  it("renders GiscusComments placeholder when config is incomplete", () => {
+  it("renders GiscusComments, NotFound, and OgCard with built-in LocaleProvider catalogs", () => {
     render(
-      <GiscusComments
-        category=""
-        categoryId=""
-        labels={{ notConfigured: "Coming soon", notConfiguredBlurb: "Configure giscus", title: "Comments" }}
-        lang="en"
-        repo=""
-        repoId=""
-        routeKey="/blogs/hello/"
-      />,
+      <LocaleProvider locale="zh-CN" syncDocumentLang={false}>
+        <GiscusComments category="" categoryId="" repo="" repoId="" routeKey="/blogs/hello/" />
+        <NotFound />
+        <OgCard
+          author="ZHIJIE HE"
+          forceLight={false}
+          host="www.zhijie.online"
+          kicker="WELCOME"
+          motto="Stay curious"
+          title="ZJBlog"
+        />
+      </LocaleProvider>,
     );
-    expect(screen.getByText("Comments")).toBeTruthy();
-    expect(screen.getByText("Coming soon")).toBeTruthy();
+    expect(screen.getByText("评论与讨论")).toBeTruthy();
+    expect(screen.getByText("评论区准备中")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "返回首页" }).getAttribute("href")).toBe("/");
+    expect(screen.getByText("ZJBlog")).toBeTruthy();
+    expect(
+      renderDeckEmbed({ slides: ["<section>1</section>"], css: "@page { size: 1280px 720px; } .a{}", count: 1 }),
+    ).not.toContain("@page");
   });
 });

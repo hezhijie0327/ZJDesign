@@ -7,6 +7,7 @@ import {
   type UnlockedBundle,
   unlockCachedEnvelope,
 } from "../../crypto/index.ts";
+import { useZjT } from "../../i18n/index.ts";
 import { PrintButton } from "../../print/PrintButton.tsx";
 import { CopyButton } from "../CopyButton/index.ts";
 import { LockScreen, type LockScreenLabels } from "../LockScreen/index.ts";
@@ -26,11 +27,11 @@ export interface DossierVariant {
 export interface SealedDossierLabels {
   sectionTitle: string;
   sectionEn?: string;
-  copyMarkdown: string;
-  print: string;
-  printClose: string;
-  printHint: string;
-  lock: LockScreenLabels;
+  copyMarkdown?: string;
+  print?: string;
+  printClose?: string;
+  printHint?: string;
+  lock?: Partial<LockScreenLabels>;
   units?: { age?: string; experience?: string; year?: string };
 }
 
@@ -68,6 +69,7 @@ export function SealedDossier({
   labels,
   className,
 }: SealedDossierProps) {
+  const t = useZjT();
   type Variant = "base" | "alt";
   const variants: Array<[Variant, DossierVariant]> = alt
     ? [
@@ -131,7 +133,11 @@ export function SealedDossier({
             actions={
               <>
                 {unlocked?.markdown !== undefined && (
-                  <CopyButton className="print-hide" label={labels.copyMarkdown} value={unlocked.markdown} />
+                  <CopyButton
+                    className="print-hide"
+                    label={labels.copyMarkdown ?? t("copy.markdown")}
+                    value={unlocked.markdown}
+                  />
                 )}
                 <PrintButton
                   brand={brand}
@@ -148,7 +154,11 @@ export function SealedDossier({
             postmarkLabel={postmarkLabel}
             renderProse={(html) => renderProse(html)}
             sheet={sheet}
-            unitLabels={labels.units}
+            unitLabels={{
+              age: labels.units?.age ?? t("dossier.ageUnit"),
+              experience: labels.units?.experience ?? t("dossier.expUnit"),
+              year: labels.units?.year ?? t("dossier.yearUnit"),
+            }}
           />
         </div>
       ) : (
