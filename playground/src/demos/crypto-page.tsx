@@ -49,7 +49,9 @@ export function CryptoDemo() {
             <LockOpen aria-hidden="true" className="size-4" />
             {t("crypto.unlocked")}
           </div>
-          <Markdown className="text-sm">{unlocked.html}</Markdown>
+          <Markdown htmlMode="allow" className="text-sm">
+            {unlocked.html}
+          </Markdown>
           <button
             className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[13px] text-ink-2 transition-colors hover:border-accent hover:text-accent"
             onClick={() => {
