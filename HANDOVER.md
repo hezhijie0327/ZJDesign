@@ -6,14 +6,51 @@ reached zero residual UI (round 7, pushed). The remaining repos (ZJKVM /
 zjsearch / ZJStudio) should adopt the same bricks next. Delete this file when
 the list is empty.
 
-## State: blog COMPLETE showcase (361ecd4) — ready to sweep ZJKVM / zjsearch / ZJStudio
+## State: blog / ZJKVM / zjsearch DONE — ZJStudio + family docs remain
 
-ZJDesign published through `0.2.0-3cfc5a4` (npm `latest`). blog committed &
-pushed rounds 7–9 (`e9e9f2e`, `9bce955`, `361ecd4`; down from 103 to **67**
-source files total, net −5,061 lines across the 3 commits): every UI brick,
-shared UI i18n catalog, stylesheet, deck compiler, and sealing helper comes
-from `@hezhijie0327/zjdesign`. Verified `pnpm run ci` green against
-`0.2.0-3cfc5a4`.
+ZJDesign published through `0.2.0-a447e2b` (npm `latest`). Three consumers
+have completed the full consolidation & shared-i18n pass:
+
+- ZJBlog (`361ecd4`, 67 files, net −5,061 lines across rounds 7–9)
+- ZJKVM (`9dea06e`, 46 files, net −78 lines)
+- ZJSearch (`0a87669f` + language/header fix, 245 files, net −1,342 lines,
+  19 redundant deps dropped)
+
+## Done in round 10 (pushed)
+
+- ZJDesign (`a447e2b`):
+  - Merged `section a[href^="#ref-"]` citation chip rules and
+    `var(--shiki-light, var(--ink))` fallback into `MARP_THEME_CSS`.
+  - Added optional `className` to `BackToTop` and `onAction` to `NotFound`.
+- ZJKVM (`9dea06e`):
+  - Rebuilt `lib/i18n.tsx` on `@hezhijie0327/zjdesign/i18n` (`LocaleProvider`
+    - `createTranslator`, preserving `zjkvm-language` storage) and dropped 7
+      package-owned theme/nav keys.
+  - Adopted `InstallAppButton`, default `ThemeToggle`/`LanguageToggle` labels,
+    `Tape`, `IconButton`; deleted redundant `shell/Statusbar.tsx` (unified
+    onto package `Footer`).
+- ZJSearch (`0a87669f` + follow-up fix):
+  - Deleted 12 local duplicate/re-export files: `lib/format.ts`,
+    `lib/deck/{compile.ts,deckCallouts.ts,deckTheme.css}`,
+    `lib/{cn,markdownParts}.ts`, `components/{SettingParts,Brand}.tsx`,
+    `pages/results/BackToTop.tsx`, `src/types/*.d.ts`.
+  - Wrapped `App` in package `LocaleProvider`; unified 404 + thread-not-found
+    onto package `NotFound`; adopted `InstallAppButton`, `Footer`, `Wordmark`,
+    `BackToTop`, `compileDeck`, `copyText`.
+  - Dropped 19 redundant deps from `client/zjsearch/package.json`.
+  - Fixed `LanguageButton` en → zh-CN switch (live `useLocale()` + map
+    `"zh-CN"` → SearXNG's `"zh-Hans-CN"` on `POST /preferences`).
+  - Slimmed `HeaderActions` to 4 permanent icons by folding Engine Stats and
+    About into `PreferencesPage`.
+
+## Next queue (user-directed)
+
+1. ZJStudio: full sweep onto ZJDesign `0.2.0-a447e2b` (shared `i18n`,
+   `JobsPage` ledger table, `library/Lightbox` darkroom chrome, dead deps,
+   local wrapper cleanup).
+2. Family-wide doc sync across all 5 repos (`ZJDesign`, `ZJBlog`, `ZJKVM`,
+   `ZJSearch`, `ZJStudio`): refresh `README.md`, `AGENTS.md`, `DESIGN.md`,
+   and `AUDIT.md` after the code sweeps settle.
 
 ## Done in round 9 (pushed)
 
