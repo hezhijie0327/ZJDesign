@@ -171,3 +171,79 @@ export const READ_PANE =
 /** Hidden-scrollbar containers (long menus, snap strips): the scroll stays,
  *  the gutter disappears — viewport clipping still applies. */
 export const SCROLLBAR_NONE = "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+
+// ---------------------------------------------------------------- chips &
+// controls promoted from the ZJSearch control tier (same name same value
+// family-wide — app-local copies are being retired onto these)
+
+/** Auxiliary circular ghost button, 28px with 14px icons -- the compact
+ *  action tier for in-card rows (row actions, edit/delete); the 36px
+ *  ICON_BTN stays the chrome-level tier. */
+export const CHIP_BTN =
+  "grid size-7 place-items-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink";
+
+/** Floating hover chip over media/cards: invisible until the row/card is
+ *  hovered or keyboard-focused (focus-within keeps it tab-reachable). */
+export const HOVER_CHIP =
+  "grid size-7 place-items-center rounded-lg bg-surface/80 text-ink-3 backdrop-blur transition-opacity hover:text-ink opacity-0 group-hover:opacity-100 group-focus-within:opacity-100";
+
+/** Outlined chip on the 13px control tier (choice chips, filter pills):
+ *  one shape, two states -- pair with CHIP_OUTLINE_IDLE / CHIP_OUTLINE_ACTIVE. */
+export const CHIP_OUTLINE =
+  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] transition-colors";
+export const CHIP_OUTLINE_IDLE = "border-line text-ink-3 hover:bg-surface-2 hover:text-ink";
+export const CHIP_OUTLINE_ACTIVE =
+  "border-accent-strong bg-accent-soft font-medium text-accent hover:text-accent-hover";
+
+/** Borderless ghost pill on the same tier: the quiet half of a pill pair
+ *  (cancel/dismiss beside a primary pill). */
+export const CHIP_GHOST =
+  "inline-flex items-center rounded-full px-3 py-1.5 text-[13px] text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink";
+
+/** Accent action chip on the 13px control tier (in-flow continue /
+ *  regenerate-style actions): the solid accent fill. */
+export const CHIP_SOLID =
+  "inline-flex items-center gap-1.5 rounded-full bg-accent-strong px-4 py-2 text-[13px] font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover";
+
+/** The destructive confirm pill: the solid-danger sibling of CHIP_SOLID. */
+export const CHIP_DANGER =
+  "inline-flex items-center gap-1.5 rounded-full bg-danger px-4 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-danger/85";
+
+/** Accent chip with the hairline ring (highlighted states that must not
+ *  read as buttons). */
+export const CHIP_ACCENT =
+  "inline-flex items-center gap-1.5 rounded-full border border-accent-strong/40 bg-accent-soft px-3 py-1.5 text-[13px] font-medium text-accent transition-colors hover:text-accent-hover";
+
+/** Soft accent action pill without the ring (empty-state actions, card
+ *  download chips); hover deepens to the accent-strong fill. */
+export const CHIP_ACCENT_SOFT =
+  "inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 text-[13px] font-medium text-accent transition-colors hover:bg-accent-strong hover:text-accent-contrast";
+
+/** Corner badge over media (duration / filesize): the 12px meta floor on a
+ *  fixed-dark scrim, tabular numerals so grid rows align. */
+export const TILE_BADGE = "absolute rounded bg-black/70 px-1.5 py-0.5 text-xs font-medium tabular-nums text-white";
+
+/** Touch-height touch-tier controls (the 36px+ mobile action rows): the
+ *  family control sizes with the mobile tap floor. */
+export const SEGMENT_TOUCH =
+  "inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-[13px] transition-colors";
+export const SEGMENT_TOUCH_ACTIVE = "bg-accent-strong font-medium text-accent-contrast";
+export const SEGMENT_TOUCH_IDLE = "text-ink-2 hover:bg-surface-2 hover:text-ink";
+
+/** The 12px chip tier (in-row badges, festival chips, mirror chips): the
+ *  compact halves of CHIP_SOLID / CHIP_DANGER / CHIP_ACCENT_SOFT /
+ *  CHIP_OUTLINE — min-h-6 so text-only chips still hit the inline floor. */
+export const CHIP_SOLID_SM =
+  "inline-flex min-h-6 items-center gap-1 rounded-full bg-accent-strong px-2.5 py-0.5 text-xs font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover";
+export const CHIP_DANGER_SM =
+  "inline-flex min-h-6 items-center gap-1 rounded-full bg-danger px-2.5 py-0.5 text-xs font-medium text-white transition-colors hover:bg-danger/85";
+export const CHIP_ACCENT_SOFT_SM =
+  "inline-flex min-h-6 items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent transition-colors hover:bg-accent-strong hover:text-accent-contrast";
+export const CHIP_OUTLINE_SM =
+  "inline-flex min-h-6 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs transition-colors";
+export const CHIP_OUTLINE_SM_IDLE = "border-line text-ink-3 hover:bg-surface-2 hover:text-ink";
+export const CHIP_OUTLINE_SM_ACTIVE = "border-accent-strong bg-accent-soft font-medium text-accent";
+
+/** Elevated body cell (tool-call result bodies, key-value panes): the
+ *  machine-output cell on the muted tier. */
+export const BODY_CELL = "min-w-0 rounded-md bg-surface-2/60 px-2.5 py-2";
