@@ -117,6 +117,7 @@ export const EN = {
   "demo.markdown.images": "Local images bound to the zoomable lightbox — Markdown imgs benefit automatically.",
   "demo.markdown.streamdown": "Streaming markdown: partial fences/links stay hidden until complete.",
   "demo.markdown.editor": "Write/preview editor with autogrow.",
+  "demo.markdown.deckDemo": "Deck demo (the ZJBlog marp-deck-demo article) — the full player, paged and stacked.",
   "demo.markdown.reader": "The full-syntax document (markdown-demo.md) through the family reading view.",
   "demo.markdown.toc": "extractToc over the demo document, depth 2.",
   "demo.media.audio": "Paper-styled audio player (opus).",
@@ -203,6 +204,17 @@ export const EN = {
   // brand
   "brand.wordmark": "ZJDesign",
   "brand.ghost": "ZJ",
+
+  // deck player
+  "deck.exitFullscreen": "Exit fullscreen",
+  "deck.fullscreen": "Fullscreen",
+  "deck.modePaged": "Slides",
+  "deck.modeStacked": "Continuous",
+  "deck.next": "Next",
+  "deck.notes": "Speaker notes",
+  "deck.prev": "Previous",
+  "deck.slide": "Slide",
+  "deck.slideN": "Slide {n} of {m}",
 
   // ── demo titles (the component names carry i18n: EN keeps the verbatim
   // name, ZH gets the family name) ──

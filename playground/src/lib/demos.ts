@@ -7,6 +7,7 @@ import type { ComponentType } from "react";
 import * as actions from "../demos/actions.tsx";
 import * as brand from "../demos/brand.tsx";
 import * as charts from "../demos/charts.tsx";
+import { DeckDemo } from "../demos/deck-page.tsx";
 import * as display from "../demos/display.tsx";
 import * as markdown from "../demos/markdown.tsx";
 import * as media from "../demos/media.tsx";
@@ -499,6 +500,13 @@ export const GROUPS: DemoGroup[] = [
         descKey: "demo.markdown.editor",
         titleKey: `demoTitle.markdown.editor` as StringKey,
         component: markdown.EditorDemo,
+      },
+      {
+        id: "deck-demo",
+        title: "Deck demo",
+        titleKey: `demoTitle.markdown.deck-demo` as StringKey,
+        descKey: "demo.markdown.deckDemo",
+        component: DeckDemo,
       },
       {
         id: "reader",

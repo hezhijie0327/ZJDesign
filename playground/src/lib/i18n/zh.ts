@@ -184,6 +184,7 @@ export const ZH: Record<StringKey, string> = {
   "demo.markdown.images": "本站图片绑进缩放灯箱——Markdown 图片自动受益。",
   "demo.markdown.streamdown": "流式 Markdown：残缺围栏/链接在补全前保持隐藏。",
   "demo.markdown.editor": "书写/预览编辑器，自动长高。",
+  "demo.markdown.deckDemo": "Deck 演示（ZJBlog 的 marp-deck-demo 全量语法文章）——完整播放器，翻页与连续两种视图。",
   "demo.markdown.reader": "全量语法文档（markdown-demo.md）走进家族阅读视图。",
   "demo.markdown.toc": "对演示文档跑 extractToc，深度 2。",
   "demo.media.audio": "纸面风格的音频播放器（opus）。",
@@ -200,6 +201,17 @@ export const ZH: Record<StringKey, string> = {
   "drawer.open": "打开抽屉",
   "drawer.title": "家族抽屉",
   "drawer.body": "滑入式侧栏：标题 + 关闭按钮的头、可滚动内容列。数据管线留在宿主；这里只是外壳。",
+
+  // deck player
+  "deck.exitFullscreen": "退出全屏",
+  "deck.fullscreen": "全屏",
+  "deck.modePaged": "翻页",
+  "deck.modeStacked": "连续",
+  "deck.next": "下一个",
+  "deck.notes": "演讲者备注",
+  "deck.prev": "上一个",
+  "deck.slide": "幻灯片",
+  "deck.slideN": "第 {n} / {m} 页",
 
   // ── demo titles（组件名的中文名）──
   "demoTitle.actions.button": "按钮",

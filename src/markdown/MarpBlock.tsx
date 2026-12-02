@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { DeckViewer, type DeckViewerLabels } from "../deck/DeckViewer.tsx";
 import { MD } from "./md.ts";
 
 export interface MarpBlockProps {
@@ -7,6 +8,9 @@ export interface MarpBlockProps {
   code: string;
   /** Trusted editorial decks may pass raw html through */
   html?: boolean;
+  /** Localized labels for the player chrome (the DeckViewer defaults are
+   *  the English forms) */
+  labels?: DeckViewerLabels;
 }
 
 /** The marp fence: marp-core compiles at runtime into the static stacked
@@ -15,7 +19,7 @@ export interface MarpBlockProps {
  *  the readable no-JS view.  mermaid/sequence/flow inside slides land as
  *  mermaid placeholders for the host's renderer.  A failed compile keeps
  *  the fence source visible. */
-export function MarpBlock({ code, html = false }: MarpBlockProps) {
+export function MarpBlock({ code, html = false, labels }: MarpBlockProps) {
   const [result, setResult] = useState<{ html: string; css: string } | null>(null);
   /** The compile error after the final attempt (null = still trying/served) */
   const [failedMsg, setFailedMsg] = useState<string | null>(null);
@@ -77,22 +81,9 @@ export function MarpBlock({ code, html = false }: MarpBlockProps) {
   if (!result) {
     return <div className="mt-3 min-h-24 rounded-xl border border-line bg-surface-2/40" data-zjs-marp="" />;
   }
-  return (
-    <div
-      className="deck-root mt-4 overflow-hidden rounded-xl border border-line"
-      data-zjs-marp=""
-      // the compiled deck: theme css + the slide stream (trusted local
-      // compilation — the fence source is the audit trail), plus the
-      // DeckViewer scaling contract: the slides are a fixed 1280×720
-      // canvas, and the container-query zoom scales it to the host width —
-      // without it a phone viewport reads one cropped column of the slide
-      dangerouslySetInnerHTML={{
-        __html: `<style>
-[data-zjs-marp] { container-type: inline-size; }
-[data-zjs-marp] div.marpit { zoom: tan(atan2(100cqw, 1280px)); }
-${result.css}
-</style><div class="marpit deck-embed-body" data-deck-content>${result.html}</div>`,
-      }}
-    />
-  );
+  // the compiled deck rides the package player: paged ↔ stacked (the two
+  // view modes), keyboard/buttons/swipes, speaker notes — the slides and
+  // theme css arrive from the runtime compile (trusted local — the fence
+  // source is the audit trail)
+  return <DeckViewer className="mt-4" css={result.css} html={result.html} labels={labels} print={false} />;
 }

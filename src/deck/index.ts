@@ -1,3 +1,4 @@
+export { DeckViewer, type DeckViewerProps } from "./DeckViewer.tsx";
 export { fitVisibleSlides, observeLateContent } from "./deckFit.ts";
 export {
   type DeckMode,

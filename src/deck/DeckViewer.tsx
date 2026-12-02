@@ -1,0 +1,383 @@
+import { ChevronLeft, ChevronRight, Maximize, Minimize, Printer, StickyNote } from "lucide-react";
+import { type ReactNode, useEffect, useMemo, useRef } from "react";
+
+import { CHIP, cn, ICON_BTN, META } from "../styles/index.ts";
+import { useDeckPlayer } from "./useDeckPlayer.ts";
+
+/** Host styles: only the rules utility classes cannot reach — they target
+ *  the inert sections injected via dangerouslySetInnerHTML (mode show/hide,
+ *  shiki dark-theme switching, decoration beyond marpit scoping); colors
+ *  are always tokens. */
+const HOST_CSS = `
+.deck-root { --deck-canvas-w: 1280px; }
+.deck-stage {
+  position: relative;
+  container-type: inline-size;
+  --deck-scale: calc(tan(atan2(100cqw, var(--deck-canvas-w))));
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+.deck-canvas {
+  width: var(--deck-canvas-w);
+  transform: scale(var(--deck-scale));
+  transform-origin: top left;
+}
+.deck-root[data-mode="paged"] .deck-stage { aspect-ratio: 16 / 9; }
+.deck-root[data-mode="paged"] .deck-canvas { position: absolute; left: 0; top: 0; }
+.deck-root[data-mode="paged"] .deck-canvas section { animation: deck-slide-in 0.28s ease; }
+@keyframes deck-slide-in {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: none; }
+}
+.deck-root[data-mode="stacked"] .deck-canvas section + section { border-top: 1px solid var(--line); }
+.deck-root .marpit section .deck-notes { display: none; }
+.dark .deck-root .marpit section pre { color: var(--shiki-dark); }
+.dark .deck-root .marpit section pre span { color: var(--shiki-dark); }
+.deck-root[data-fullscreen] {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--bg);
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  overflow: auto;
+}
+.deck-root[data-fullscreen] .deck-stage {
+  width: min(100%, calc((100dvh - 48px - 64px) * 16 / 9));
+  margin-inline: auto;
+}
+.deck-stage { touch-action: pan-y; }
+.deck-canvas section[data-slide-hidden] { display: none !important; }
+@media print {
+  .deck-root [data-deck-chrome] { display: none !important; }
+  .dark .deck-root .marpit section pre,
+  .dark .deck-root .marpit section pre span {
+    color: var(--shiki-light) !important;
+  }
+  .deck-root .deck-stage {
+    aspect-ratio: auto !important;
+    overflow: visible !important;
+    height: auto !important;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+    margin-inline: auto !important;
+  }
+  .deck-root .deck-canvas {
+    position: static !important;
+    transform: none !important;
+    zoom: var(--deck-scale) !important;
+  }
+  .deck-root .deck-canvas section[data-slide-hidden] { display: block !important; }
+  .deck-root .deck-canvas section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-after: page;
+  }
+  .deck-root .deck-canvas section:last-child { break-after: auto; }
+}
+.zjs-print-preview .deck-root [data-deck-chrome] { display: none !important; }
+.zjs-print-preview .deck-root .deck-stage {
+  aspect-ratio: auto !important;
+  overflow: visible !important;
+  height: auto !important;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  margin-inline: auto !important;
+}
+.zjs-print-preview .deck-root .deck-canvas {
+  position: static !important;
+  transform: none !important;
+  zoom: var(--deck-scale) !important;
+}
+.zjs-print-preview .deck-root .deck-canvas section[data-slide-hidden] { display: block !important; }
+.zjs-print-preview .deck-root .deck-canvas section { break-inside: avoid; break-after: page; }
+.zjs-print-preview .deck-root .deck-canvas section:last-child { break-after: auto; }
+.dark .zjs-print-preview .deck-root .marpit section pre,
+.dark .zjs-print-preview .deck-root .marpit section pre span {
+  color: var(--shiki-light) !important;
+}
+`;
+
+export interface DeckViewerLabels {
+  prev?: string;
+  next?: string;
+  modeStacked?: string;
+  modePaged?: string;
+  notes?: string;
+  fullscreen?: string;
+  exitFullscreen?: string;
+  /** aria-roledescription of the visible slide */
+  slide?: string;
+  /** aria-label of the visible slide — (m) total, (n) current, 1-based */
+  slideN?: (m: number, n: number) => string;
+}
+
+export interface DeckViewerProps {
+  /** The compiled slide stream (marpit sections; one deck's full DOM) */
+  html: string;
+  /** The deck theme css (marpit output — injected beside HOST_CSS) */
+  css?: string;
+  /** Embed form: keyboard rides the focused container, no deep links */
+  embedded?: boolean;
+  /** Localized labels (defaults are the English forms) */
+  labels?: DeckViewerLabels;
+  /** The print action (the family deck-paper pipeline); omit to hide the
+   *  button — brand/title name the saved PDF */
+  print?: { brand?: string; title: string; hint?: string } | false;
+  /** Extra chrome after the print button (host-owned actions) */
+  toolbarExtra?: ReactNode;
+  /** Host enhancements mounted onto the canvas once its content lands
+   *  (mermaid islands, image fallbacks) — return the detach function.
+   *  Re-runs when the slide html changes. */
+  mountExtras?: (canvas: HTMLElement) => (() => void) | undefined;
+  className?: string;
+}
+
+interface ParsedSlide {
+  slide: string;
+  notes: string;
+}
+
+/** Split into per-slide pages (marpit sections never nest, so non-greedy
+ *  matching is safe). */
+function splitSlides(html: string): ParsedSlide[] {
+  return [...html.matchAll(/<section\b[\s\S]*?<\/section>/g)].map((match) => {
+    const raw = match[0] ?? "";
+    const notes = /<aside class="deck-notes">([\s\S]*?)<\/aside>/.exec(raw)?.[1] ?? "";
+    return { slide: raw.replace(/<aside class="deck-notes">[\s\S]*?<\/aside>/, ""), notes };
+  });
+}
+
+/** The slide player (the ZJBlog DeckViewer's shell, family-wide): paged
+ *  ↔ stacked modes with the toggle chip, page counter, speaker notes and
+ *  the optional print action, over the shared player state machine.  The
+ *  slides' mermaid placeholders, image fallbacks and other host artifacts
+ *  stay with the host (mount them onto the canvas after render). */
+export function DeckViewer({
+  html,
+  css,
+  embedded = false,
+  labels,
+  print,
+  mountExtras,
+  toolbarExtra,
+  className,
+}: DeckViewerProps) {
+  const L: Required<Omit<DeckViewerLabels, "slideN">> & Pick<DeckViewerLabels, "slideN"> = {
+    prev: "Previous",
+    next: "Next",
+    modeStacked: "Continuous",
+    modePaged: "Slides",
+    notes: "Notes",
+    fullscreen: "Fullscreen",
+    exitFullscreen: "Exit fullscreen",
+    slide: "Slide",
+    slideN: (m, n) => `${n} / ${m}`,
+    ...labels,
+  };
+  const rootRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const printTeardownRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => printTeardownRef.current?.(), []);
+
+  const slides = useMemo(() => splitSlides(html), [html]);
+  const total = slides.length;
+
+  const {
+    mode,
+    setMode,
+    active,
+    goTo,
+    showNotes,
+    setShowNotes,
+    fullscreen,
+    toggleFullscreen,
+    onKey,
+    onTouchStart,
+    onTouchEnd,
+  } = useDeckPlayer({
+    total,
+    rootRef,
+    stageRef,
+    canvasRef,
+    embedded,
+    contentKey: html,
+    deepLink: !embedded,
+    labels: {
+      slide: L.slide,
+      slideN: (m: number, n: number) => (L.slideN ? L.slideN(m, n) : `${n} / ${m}`),
+    },
+  });
+
+  // the host's canvas enhancements (mermaid islands, image fallbacks) —
+  // re-armed whenever the slide html changes
+  const mountExtrasRef = useRef(mountExtras);
+  void mountExtras;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: html is intentional — new slide content re-arms the host enhancements
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !mountExtrasRef.current) {
+      return;
+    }
+    const detach = mountExtrasRef.current(canvas);
+    return () => {
+      if (typeof detach === "function") {
+        detach();
+      }
+    };
+  }, [html, canvasRef]);
+
+  const current = slides[active];
+
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: the root hosts the embed keyboard handler (embedded form)
+    <div
+      className={cn("deck-root", className)}
+      data-embedded={embedded || undefined}
+      data-fullscreen={fullscreen || undefined}
+      data-mode={mode}
+      onKeyDown={embedded ? (event) => onKey(event) : undefined}
+      ref={rootRef}
+      tabIndex={embedded ? 0 : undefined}
+    >
+      <style dangerouslySetInnerHTML={{ __html: HOST_CSS }} />
+      {css ? <style dangerouslySetInnerHTML={{ __html: css }} /> : null}
+
+      {/* Slide canvas: always the full DOM (slide changes toggle hidden per
+          section via the shared player) */}
+      <div className="deck-stage" onTouchEnd={onTouchEnd} onTouchStart={onTouchStart} ref={stageRef}>
+        {/* marpit theme CSS scopes under div.marpit > section, so this
+            container class is required */}
+        <div
+          className="deck-canvas marpit"
+          dangerouslySetInnerHTML={{ __html: html }}
+          data-deck-content
+          ref={canvasRef}
+        />
+      </div>
+
+      {/* Speaker notes panel: follows the current slide in paged mode
+          (escaped at compile time) */}
+      {showNotes && mode === "paged" && (current?.notes ?? "") !== "" ? (
+        <div
+          className="mt-3 rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm leading-relaxed text-ink-2 [&_p]:m-0 [&_p+p]:mt-1.5"
+          dangerouslySetInnerHTML={{ __html: current?.notes ?? "" }}
+          data-deck-chrome
+        />
+      ) : null}
+
+      {/* Control bar: always rendered (mount-time insertion would push the
+          content below down, counting as CLS). Stacked mode keeps only the
+          mode toggle and fullscreen. */}
+      {total > 0 ? (
+        <div className="mt-3 flex items-center gap-1.5" data-deck-chrome>
+          {mode === "paged" ? (
+            <>
+              <button
+                aria-label={L.prev}
+                className={ICON_BTN}
+                disabled={active === 0}
+                onClick={() => goTo((p) => p - 1)}
+                type="button"
+              >
+                <ChevronLeft aria-hidden="true" className="size-4" />
+              </button>
+              <span className={cn(META, "min-w-14 text-center tabular-nums")}>
+                {active + 1} / {total}
+              </span>
+              <button
+                aria-label={L.next}
+                className={ICON_BTN}
+                disabled={active === total - 1}
+                onClick={() => goTo((p) => p + 1)}
+                type="button"
+              >
+                <ChevronRight aria-hidden="true" className="size-4" />
+              </button>
+            </>
+          ) : null}
+
+          <span className="flex-1" />
+
+          {mode === "paged" ? (
+            <button
+              aria-label={L.notes}
+              aria-pressed={showNotes}
+              className={cn(ICON_BTN, showNotes && "bg-surface-2 text-ink")}
+              onClick={() => setShowNotes((v) => !v)}
+              type="button"
+            >
+              <StickyNote aria-hidden="true" className="size-4" />
+            </button>
+          ) : null}
+          <button
+            className={cn(CHIP, "transition-colors hover:border-accent hover:text-accent")}
+            onClick={() => setMode(mode === "paged" ? "stacked" : "paged")}
+            type="button"
+          >
+            {mode === "paged" ? L.modeStacked : L.modePaged}
+          </button>
+          {print ? (
+            <button
+              aria-label="Print"
+              className={ICON_BTN}
+              onClick={() => {
+                // the deck paper: flip to stacked, then clone the root into
+                // the family print document (the 120ms lets the mode flip
+                // flush to the DOM first)
+                setMode("stacked");
+                printTeardownRef.current?.();
+                window.setTimeout(() => {
+                  const source = rootRef.current;
+                  if (!source) {
+                    return;
+                  }
+                  void import("../print/index.ts").then(({ printDocument }) => {
+                    printTeardownRef.current = printDocument({
+                      brand: print.brand,
+                      closeLabel: "Close",
+                      dropSelectors: ["[data-deck-chrome]"],
+                      hint: print.hint,
+                      paper: "deck",
+                      source,
+                      sources: [],
+                      title: print.title,
+                      wordmark: false,
+                    });
+                  });
+                }, 120);
+              }}
+              title="Print"
+              type="button"
+            >
+              <Printer aria-hidden="true" className="size-4" />
+            </button>
+          ) : null}
+          <button
+            aria-label={fullscreen ? L.exitFullscreen : L.fullscreen}
+            className={ICON_BTN}
+            onClick={toggleFullscreen}
+            title={fullscreen ? L.exitFullscreen : L.fullscreen}
+            type="button"
+          >
+            {fullscreen ? (
+              <Minimize aria-hidden="true" className="size-4" />
+            ) : (
+              <Maximize aria-hidden="true" className="size-4" />
+            )}
+          </button>
+          {toolbarExtra}
+        </div>
+      ) : null}
+    </div>
+  );
+}
