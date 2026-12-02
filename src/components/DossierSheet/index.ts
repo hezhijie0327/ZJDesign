@@ -16,3 +16,9 @@ export {
   type DossierStat,
   parseDossierSheet,
 } from "./dossier.ts";
+export {
+  type DossierVariant,
+  SealedDossier,
+  type SealedDossierLabels,
+  type SealedDossierProps,
+} from "./SealedDossier.tsx";

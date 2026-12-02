@@ -1,0 +1,178 @@
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+
+import {
+  createUnlockSubmit,
+  getCachedUnlock,
+  type LockedEnvelope,
+  type UnlockedBundle,
+  unlockCachedEnvelope,
+} from "../../crypto/index.ts";
+import { PrintButton } from "../../print/PrintButton.tsx";
+import { CopyButton } from "../CopyButton/index.ts";
+import { LockScreen, type LockScreenLabels } from "../LockScreen/index.ts";
+import { SectionHeading } from "../SectionHeading/index.ts";
+import { DossierSheetView } from "./DossierSheet.tsx";
+import { parseDossierSheet } from "./dossier.ts";
+
+export interface DossierVariant {
+  slug: string;
+  title: string;
+  date?: string;
+  locked?: LockedEnvelope;
+  contentHtml?: string;
+  needsKatex?: boolean;
+}
+
+export interface SealedDossierLabels {
+  sectionTitle: string;
+  sectionEn?: string;
+  copyMarkdown: string;
+  print: string;
+  printClose: string;
+  printHint: string;
+  lock: LockScreenLabels;
+  units?: { age?: string; experience?: string; year?: string };
+}
+
+export interface SealedDossierProps {
+  /** Base document variant */
+  base: DossierVariant;
+  /** Optional sibling-language variant sealed under the same key material */
+  alt?: DossierVariant;
+  /** Active variant ("base" | "alt"); falls back to "base" when `alt` is absent */
+  active?: "base" | "alt";
+  /** Session cache namespace prefix (defaults to "dossier") */
+  namespace?: string;
+  /** Brand wordmark / filename prefix for printing */
+  brand?: string;
+  /** Postmark label stamped at the sheet's tail (defaults to "RESUME") */
+  postmarkLabel?: string;
+  /** Renderer for HTML prose runs inside the sheet and unsealed fallback */
+  renderProse: (html: string, needsKatex?: boolean) => ReactNode;
+  labels: SealedDossierLabels;
+  className?: string;
+}
+
+/** Sealed bilingual dossier controller: renders `LockScreen` until unlocked,
+ *  silently unlocks sibling-language variants sharing the same key material,
+ *  scrolls back to the letterhead on tall screens, and renders `DossierSheetView`
+ *  with Markdown copy + bare-sheet print actions. */
+export function SealedDossier({
+  base,
+  alt,
+  active = "base",
+  namespace = "dossier",
+  brand,
+  postmarkLabel = "RESUME",
+  renderProse,
+  labels,
+  className,
+}: SealedDossierProps) {
+  type Variant = "base" | "alt";
+  const variants: Array<[Variant, DossierVariant]> = alt
+    ? [
+        ["base", base],
+        ["alt", alt],
+      ]
+    : [["base", base]];
+
+  const unlockKeyFor = (variant: Variant): string => `${namespace}:${base.slug}${variant === "alt" ? "-alt" : ""}`;
+
+  const [bundles, setBundles] = useState<Partial<Record<Variant, UnlockedBundle>>>(() => {
+    const initial: Partial<Record<Variant, UnlockedBundle>> = {};
+    for (const [variant] of variants) {
+      const cached = getCachedUnlock(unlockKeyFor(variant));
+      if (cached) {
+        initial[variant] = cached;
+      }
+    }
+    return initial;
+  });
+
+  const lang: Variant = active === "alt" && alt ? "alt" : "base";
+  const post = lang === "alt" && alt ? alt : base;
+  const unlocked = bundles[lang] ?? null;
+  const sheet = useMemo(() => (unlocked ? parseDossierSheet(unlocked.html) : null), [unlocked]);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const revealSheet = useRef(false);
+
+  useEffect(() => {
+    if (sheet && revealSheet.current) {
+      revealSheet.current = false;
+      const top = sheetRef.current?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY;
+      const appBar = document.querySelector(".app-bar");
+      const clear = (appBar?.getBoundingClientRect().height ?? 0) + 40;
+      if (top < clear) {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollBy({ top: top - clear, behavior: reduced ? "instant" : "smooth" });
+      }
+    }
+  }, [sheet]);
+
+  // Sibling variant shares the same key material: switching languages opens it
+  // silently once either variant is unlocked in this session.
+  useEffect(() => {
+    const target = lang === "alt" ? alt : base;
+    const cacheKey = `${namespace}:${base.slug}${lang === "alt" ? "-alt" : ""}`;
+    if (!target?.locked || bundles[lang] || Object.keys(bundles).length === 0) {
+      return;
+    }
+    void unlockCachedEnvelope(cacheKey, target.locked, "", { assetSlug: base.slug })
+      .then((bundle) => setBundles((prev) => ({ ...prev, [lang]: bundle })))
+      .catch(() => {});
+  }, [lang, bundles, alt, base, namespace]);
+
+  return (
+    <div className={className}>
+      <SectionHeading className="print-hide" en={labels.sectionEn} title={labels.sectionTitle} variant="plain" />
+      {sheet ? (
+        <div data-print-source="" ref={sheetRef}>
+          <DossierSheetView
+            actions={
+              <>
+                {unlocked?.markdown !== undefined && (
+                  <CopyButton className="print-hide" label={labels.copyMarkdown} value={unlocked.markdown} />
+                )}
+                <PrintButton
+                  brand={brand}
+                  closeLabel={labels.printClose}
+                  hint={labels.printHint}
+                  label={labels.print}
+                  title={post.title}
+                  wordmark={false}
+                />
+              </>
+            }
+            fallbackName={post.title}
+            postmark={post.date?.slice(0, 7).replaceAll("-", ".")}
+            postmarkLabel={postmarkLabel}
+            renderProse={(html) => renderProse(html)}
+            sheet={sheet}
+            unitLabels={labels.units}
+          />
+        </div>
+      ) : (
+        <div className="mx-auto max-w-3xl">
+          {post.locked ? (
+            <LockScreen
+              key={post.slug}
+              labels={labels.lock}
+              onSubmit={createUnlockSubmit(
+                unlockKeyFor(lang),
+                post.locked,
+                (bundle) => {
+                  revealSheet.current = true;
+                  setBundles((prev) => ({ ...prev, [lang]: bundle }));
+                },
+                { assetSlug: base.slug },
+              )}
+              seed={base.slug}
+            />
+          ) : (
+            renderProse(post.contentHtml ?? "", post.needsKatex)
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

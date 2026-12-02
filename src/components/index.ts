@@ -54,8 +54,12 @@ export {
   DossierSheetView,
   type DossierSheetViewProps,
   type DossierStat,
+  type DossierVariant,
   fullYearsSince,
   parseDossierSheet,
+  SealedDossier,
+  type SealedDossierLabels,
+  type SealedDossierProps,
 } from "./DossierSheet/index.ts";
 export { Drawer, type DrawerProps } from "./Drawer/index.ts";
 export { Dropdown, type DropdownOption, type DropdownProps } from "./Dropdown/index.ts";
