@@ -1,7 +1,6 @@
+import { SiGithub } from "@icons-pack/react-simple-icons";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-
-import { SiGithub } from "../src/brand/index.ts";
 import {
   AuthorCard,
   BackLink,
