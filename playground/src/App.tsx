@@ -1,4 +1,4 @@
-import { MobileMenu, PostNav, SearchBox, ThemeToggle, usePwaInstall, useTheme } from "@hezhijie0327/zjdesign";
+import { MobileMenu, PostNav, ScrollTo, SearchBox, ThemeToggle, usePwaInstall, useTheme } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { AppShell, NavBar } from "@hezhijie0327/zjdesign/layout";
 import { cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
@@ -140,6 +140,10 @@ export function App() {
           </div>
         ))}
       </MobileMenu>
+
+      {/* the global jump pair: back-to-top on every long page (the family
+          rhythm — the reader page is where it earns its keep) */}
+      <ScrollTo direction="top" label={t("brand.jumpTop")} />
 
       <div className="mx-auto flex w-full max-w-7xl min-w-0 flex-1 gap-8 px-4 pb-20 pt-8">
         {/* the sidebar: every group with its demo pages (desktop only; the

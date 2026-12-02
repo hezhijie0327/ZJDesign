@@ -166,7 +166,7 @@ export function Dropdown({
     if (!open || !menu || active < 0) {
       return;
     }
-    (menu.children[active] as HTMLElement | undefined)?.scrollIntoView({ block: "nearest" });
+    (menu.children[active] as HTMLElement | undefined)?.scrollIntoView({ block: "nearest", behavior: "instant" });
   }, [active, open]);
 
   const pick = (index: number) => {

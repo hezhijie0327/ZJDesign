@@ -104,7 +104,9 @@ function animateWindow(target: ScrollTarget, opts?: { durationMs?: number }): vo
   }
   if (reducedMotion()) {
     stopTween(window);
-    window.scrollTo(left ?? window.scrollX, top ?? window.scrollY);
+    // behavior: "instant" — the page-level scroll-behavior: smooth would
+    // otherwise promote this two-argument form into a nested animation
+    window.scrollTo({ left: left ?? window.scrollX, top: top ?? window.scrollY, behavior: "instant" });
     return;
   }
   const topFrom = window.scrollY;
@@ -116,10 +118,14 @@ function animateWindow(target: ScrollTarget, opts?: { durationMs?: number }): vo
   tweenScroll(
     window,
     (eased) => {
-      window.scrollTo(
-        left === undefined ? window.scrollX : Math.round(leftFrom + (left - leftFrom) * eased),
-        top === undefined ? window.scrollY : Math.round(topFrom + (top - topFrom) * eased),
-      );
+      // behavior: "instant" per frame — the page-level scroll-behavior: smooth
+      // would otherwise turn every tween frame into a nested smooth animation
+      // (the browser cancels the previous one each frame: chase-stutter)
+      window.scrollTo({
+        left: left === undefined ? window.scrollX : Math.round(leftFrom + (left - leftFrom) * eased),
+        top: top === undefined ? window.scrollY : Math.round(topFrom + (top - topFrom) * eased),
+        behavior: "instant",
+      });
     },
     distance,
     opts,

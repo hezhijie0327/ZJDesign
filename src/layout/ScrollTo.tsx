@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { animateScroll } from "../hooks/index.ts";
 import { cn, ICON_BTN } from "../styles/index.ts";
 
 export type ScrollDirection = "top" | "bottom";
@@ -44,9 +45,8 @@ export function ScrollTo({
         className,
       )}
       onClick={() =>
-        window.scrollTo({
+        animateScroll(window, {
           top: direction === "top" ? 0 : document.documentElement.scrollHeight,
-          behavior: "smooth",
         })
       }
       title={text}

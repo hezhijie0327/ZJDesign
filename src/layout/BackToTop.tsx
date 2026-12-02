@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { animateScroll } from "../hooks/index.ts";
 import { cn, ICON_BTN } from "../styles/index.ts";
 
 /** Back-to-top: a floating icon button that appears after scrolling past the
@@ -23,7 +24,7 @@ export function BackToTop({ label = "Back to top", threshold = 400 }: { label?: 
         "fixed bottom-6 end-6 z-40 border border-line bg-surface shadow-pop transition-opacity",
         visible ? "opacity-100" : "pointer-events-none opacity-0",
       )}
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      onClick={() => animateScroll(window, { top: 0 })}
       title={label}
       type="button"
     >
