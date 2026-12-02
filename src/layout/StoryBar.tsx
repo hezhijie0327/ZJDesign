@@ -1,7 +1,7 @@
 import { Clapperboard } from "lucide-react";
 import { type MouseEvent, type ReactNode, useEffect, useState } from "react";
 
-import { scrollIntoViewAnimated } from "../hooks/index.ts";
+import { jumpToSection } from "../hooks/index.ts";
 import { cn } from "../styles/index.ts";
 
 export interface StorySection {
@@ -16,26 +16,9 @@ export interface StoryBarProps {
   label: string;
   /** Optional right-hand trailing slot (e.g. an archive/blog link) */
   trailing?: ReactNode;
-  /** Custom anchor jump handler; defaults to smooth scrolling + replaceState + focus follow */
+  /** Custom anchor jump handler; defaults to `jumpToSection` */
   onJump?: (event: MouseEvent<HTMLAnchorElement>, id: string) => void;
   className?: string;
-}
-
-function defaultJump(event: MouseEvent<HTMLAnchorElement>, id: string): void {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
-    return;
-  }
-  const target = document.getElementById(id);
-  if (!target) {
-    return;
-  }
-  event.preventDefault();
-  scrollIntoViewAnimated(target, "start");
-  window.history.replaceState(null, "", `#${id}`);
-  if (!target.hasAttribute("tabindex")) {
-    target.setAttribute("tabindex", "-1");
-  }
-  target.focus({ preventScroll: true });
 }
 
 /** Sticky in-flow chapter navigation bar (md+): sits below the top NavBar and
@@ -90,7 +73,7 @@ export function StoryBar({ sections, label, trailing, onJump, className }: Story
     };
   }, [sections]);
 
-  const handleJump = onJump ?? defaultJump;
+  const handleJump = onJump ?? jumpToSection;
 
   return (
     <nav

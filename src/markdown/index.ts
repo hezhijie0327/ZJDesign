@@ -1,10 +1,13 @@
 export { CODE_LANGS, CodeCard } from "./CodeCard.tsx";
+export { deckCallouts } from "./deckCallouts.ts";
 export { GeoBlock } from "./GeoBlock.tsx";
 export { buildFamilyMap, Markdown, type MarkdownProps, useMathPlugins } from "./Markdown.tsx";
 export { codeTextOf, MermaidBlock, type MermaidBlockProps } from "./MermaidBlock.tsx";
+export { MARP_THEME_CSS } from "./marp-theme.ts";
 export { compileDeck, type DeckResult } from "./marpCompile.ts";
 export { inlineMdHtml, MD } from "./md.ts";
 export { PlantUmlBlock } from "./PlantUmlBlock.tsx";
+export { mountDeckIslands, Prose, type ProseLabels, type ProseProps } from "./Prose.tsx";
 export {
   holdBackTail,
   normalizeEmphasis,

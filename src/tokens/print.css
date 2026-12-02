@@ -71,6 +71,12 @@
     overflow: visible !important;
   }
 
+  /* Dossier sheet descendants drop box-shadows on paper (placed before the
+     #zjs-print-view-root universal rule for ascending specificity) */
+  [data-dossier-sheet] article * {
+    box-shadow: none !important;
+  }
+
   /* ── the dedicated print view: while body.zjs-print-view is set, ONLY
      the injected document prints — the app underneath disappears. ── */
   body.zjs-print-view > *:not(#zjs-print-view-root) {
@@ -98,6 +104,111 @@
 
   #zjs-print-view-root .zjs-print-hint {
     display: none !important;
+  }
+
+  /* ── chrome: vanishes from the paper (.print-hide hook + structural selectors) ── */
+  .print-hide,
+  .zjs-print-hide,
+  .app-bar,
+  footer,
+  aside {
+    display: none !important;
+  }
+
+  /* position-fixed/sticky furniture (back-to-top etc.) must not break print flow */
+  .fixed,
+  .sticky {
+    position: static !important;
+  }
+
+  /* Entrance animations must not print as blank pages at opacity:0 */
+  [class*="animate-"] {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  main article {
+    max-width: none !important;
+  }
+
+  .container {
+    padding-inline: 0 !important;
+  }
+
+  /* Full-deck pages (marker .deck-page): strip page chrome so fixed 720px slides fit 1:1 */
+  main:has(.deck-page),
+  main:has(.deck-page) .container {
+    padding: 0 !important;
+  }
+
+  main:has(.deck-page) header {
+    display: none !important;
+  }
+
+  /* Dossier sheet (DossierSheetView, marker [data-dossier-sheet]): print the sheet bare */
+  main:has([data-dossier-sheet]) .container {
+    padding-block: 0 !important;
+  }
+
+  [data-dossier-sheet] article {
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  body {
+    padding-bottom: 0 !important;
+  }
+
+  /* External links reveal their target URL on paper (in-page anchors skipped) */
+  .prose a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.75em;
+    color: var(--ink-3);
+    word-break: break-all;
+  }
+
+  /* Dossier sheet links already show their address as text */
+  [data-dossier-sheet] .prose a[href^="http"]::after {
+    content: none;
+  }
+
+  /* Interactive copy button stays off paper */
+  .prose .copy-code {
+    display: none;
+  }
+
+  /* Pagination: never split code/media/tables/quotes; never strand headings */
+  .code-card,
+  pre,
+  .table-scroll,
+  blockquote,
+  img {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  /* Shiki dual-theme blocks always print in the light theme on white paper */
+  .dark .prose .code-card pre,
+  .black .prose .code-card pre,
+  .dark .prose .code-card span,
+  .black .prose .code-card span,
+  .dark .prose .code-card pre span,
+  .black .prose .code-card pre span {
+    color: var(--shiki-light) !important;
+  }
+}
+
+/* Wide paper: dossier reference band keeps its four-column layout on landscape sheets */
+@media print and (min-width: 900px) {
+  [data-dossier-sheet] ul.band-wide {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

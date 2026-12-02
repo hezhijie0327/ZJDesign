@@ -1,0 +1,245 @@
+import { useEffect, useRef, useState } from "react";
+import { createRoot, type Root } from "react-dom/client";
+
+import { type DeckPlayerLabels, DeckViewer, type DeckViewerProps } from "../deck/index.ts";
+import { copyText } from "../hooks/index.ts";
+import { delegateImgFallback, type LightboxItem, LightboxViewer } from "../media/index.ts";
+import { cn } from "../styles/index.ts";
+import { MermaidBlock } from "./MermaidBlock.tsx";
+import { StlBlock } from "./StlBlock.tsx";
+
+/** Mounts lazy Mermaid islands and the delegated failed-image fallback inside
+ *  a rendered slide deck canvas (`DeckViewer`'s `mountExtras` hook). Returns
+ *  the cleanup function. */
+export function mountDeckIslands(canvas: HTMLElement): () => void {
+  const roots: Root[] = [];
+  for (const el of canvas.querySelectorAll<HTMLElement>(".mermaid-placeholder")) {
+    const root = createRoot(el);
+    root.render(<MermaidBlock chart={el.dataset.chart ?? ""} />);
+    roots.push(root);
+  }
+  const stopFallback = delegateImgFallback(canvas);
+  return () => {
+    for (const root of roots) {
+      root.unmount();
+    }
+    stopFallback();
+  };
+}
+
+export interface ProseLabels {
+  /** Idle label for delegated `.copy-code` buttons (defaults to "Copy") */
+  copyCode?: string;
+  /** Copied confirmation label (defaults to "Copied") */
+  copied?: string;
+  /** Localized labels forwarded to embedded `DeckViewer` islands */
+  deck?: Partial<DeckPlayerLabels>;
+}
+
+export interface ProseProps {
+  /** Pre-compiled HTML body (build-time output or decrypted plaintext) */
+  html: string;
+  /** Trigger `onNeedsKatex` when the article carries math formulas */
+  needsKatex?: boolean;
+  /** Host callback injecting the KaTeX stylesheet on demand */
+  onNeedsKatex?: () => void;
+  /** Localized labels for code-card copy buttons and embedded decks */
+  labels?: ProseLabels;
+  /** Print metadata forwarded to embedded decks */
+  deckPrint?: DeckViewerProps["print"];
+  className?: string;
+}
+
+/** Build-time HTML article renderer: injects pre-compiled HTML into `.prose`
+ *  and progressively hydrates lazy islands (`.mermaid-placeholder` →
+ *  `MermaidBlock`, `.deck-embed` → `DeckViewer`, `.stl-placeholder` →
+ *  `StlBlock`), delegated `.copy-code` buttons, delegated image + Mermaid
+ *  `LightboxViewer` gallery, and delegated `FailedImage` fallback. */
+export function Prose({ html, needsKatex, onNeedsKatex, labels, deckPrint, className }: ProseProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [preview, setPreview] = useState<{ items: LightboxItem[]; index: number } | null>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
+
+  const copyLabel = labels?.copyCode ?? "Copy";
+  const copiedLabel = labels?.copied ?? "Copied";
+  const deckLabelsRef = useRef(labels?.deck);
+  deckLabelsRef.current = labels?.deck;
+  const deckPrintRef = useRef(deckPrint);
+  deckPrintRef.current = deckPrint;
+  const onNeedsKatexRef = useRef(onNeedsKatex);
+  onNeedsKatexRef.current = onNeedsKatex;
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: html is intentional so islands remount on body swap
+  useEffect(() => {
+    const container = ref.current;
+    if (!container) {
+      return;
+    }
+    if (needsKatex) {
+      onNeedsKatexRef.current?.();
+    }
+    const roots: Root[] = [];
+    for (const el of container.querySelectorAll<HTMLElement>(".mermaid-placeholder")) {
+      const root = createRoot(el);
+      root.render(<MermaidBlock chart={el.dataset.chart ?? ""} lightbox />);
+      roots.push(root);
+    }
+    for (const el of container.querySelectorAll<HTMLElement>(".deck-embed")) {
+      const css = el.querySelector("style[data-deck-css]")?.textContent ?? "";
+      const body = el.querySelector("[data-deck-content]")?.innerHTML ?? "";
+      if (body === "") {
+        continue;
+      }
+      const root = createRoot(el);
+      root.render(
+        <DeckViewer
+          css={css}
+          embedded
+          html={body}
+          labels={deckLabelsRef.current}
+          mountExtras={mountDeckIslands}
+          print={deckPrintRef.current}
+        />,
+      );
+      roots.push(root);
+    }
+    for (const el of container.querySelectorAll<HTMLElement>(".stl-placeholder")) {
+      const root = createRoot(el);
+      root.render(<StlBlock code={el.dataset.stl ?? ""} />);
+      roots.push(root);
+    }
+    return () => {
+      for (const root of roots) {
+        root.unmount();
+      }
+    };
+  }, [html, needsKatex]);
+
+  // Delegated copy-code buttons (updates static build-time button labels to
+  // the current UI locale on mount/switch and copies on click).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: html is intentional so unlocked/swapped bodies sync labels
+  useEffect(() => {
+    const container = ref.current;
+    if (!container) {
+      return;
+    }
+    for (const button of container.querySelectorAll<HTMLButtonElement>(".copy-code")) {
+      if (!button.dataset.copied) {
+        button.textContent = copyLabel;
+      }
+    }
+    const onClick = (event: MouseEvent) => {
+      const button = (event.target as HTMLElement).closest(".copy-code");
+      const code = button?.closest(".code-card")?.querySelector("pre code");
+      if (!(button instanceof HTMLButtonElement) || !code) {
+        return;
+      }
+      const text = code.textContent ?? "";
+      void copyText(text)
+        .then(() => {
+          button.textContent = copiedLabel;
+          button.dataset.copied = "true";
+          window.setTimeout(() => {
+            button.textContent = copyLabel;
+            delete button.dataset.copied;
+          }, 1600);
+        })
+        .catch(() => {});
+    };
+    container.addEventListener("click", onClick);
+    return () => {
+      container.removeEventListener("click", onClick);
+    };
+  }, [copyLabel, copiedLabel, html]);
+
+  // Delegated lightbox gallery for article images and rendered mermaid figures.
+  useEffect(() => {
+    const container = ref.current;
+    if (!container) {
+      return;
+    }
+    const onClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element) || !container.contains(target)) {
+        return;
+      }
+      if (target.closest(".deck-embed")) {
+        return;
+      }
+      const image = target.closest("img");
+      const mermaid = image ? null : target.closest<HTMLElement>("[data-mermaid-figure]");
+      if (!image && !mermaid) {
+        return;
+      }
+      const items: LightboxItem[] = [];
+      let index = -1;
+      for (const node of container.querySelectorAll("img, [data-mermaid-figure]")) {
+        if (node.closest(".deck-embed")) {
+          continue;
+        }
+        if (node instanceof HTMLImageElement) {
+          if (node === image) {
+            index = items.length;
+          }
+          items.push({ alt: node.alt, kind: "img", src: node.currentSrc || node.src });
+        } else {
+          const svg = node.querySelector("svg");
+          if (!svg) {
+            continue;
+          }
+          if (node === mermaid) {
+            index = items.length;
+          }
+          items.push({
+            alt: node.querySelector('[role="img"]')?.getAttribute("aria-label") ?? "",
+            html: svg.outerHTML,
+            kind: "svg",
+          });
+        }
+      }
+      if (index === -1) {
+        return;
+      }
+      event.preventDefault();
+      lastTriggerRef.current = image ?? mermaid;
+      setPreview({ items, index });
+    };
+    container.addEventListener("click", onClick);
+    return () => {
+      container.removeEventListener("click", onClick);
+    };
+  }, []);
+
+  // Delegated failed-image door for build-time HTML images.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: html is intentional so a new body's images go through the door
+  useEffect(() => {
+    const container = ref.current;
+    if (!container) {
+      return;
+    }
+    return delegateImgFallback(container);
+  }, [html]);
+
+  const closePreview = () => {
+    const trigger = lastTriggerRef.current;
+    if (trigger) {
+      trigger.tabIndex = -1;
+      trigger.focus({ preventScroll: true });
+    }
+    setPreview(null);
+  };
+
+  return (
+    <>
+      <div
+        className={cn("prose max-w-none", className)}
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: trusted build-time or decrypted article HTML
+        dangerouslySetInnerHTML={{ __html: html }}
+        ref={ref}
+      />
+      {preview && preview.items.length > 0 && (
+        <LightboxViewer initialIndex={preview.index} items={preview.items} onClose={closePreview} />
+      )}
+    </>
+  );
+}

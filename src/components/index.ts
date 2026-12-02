@@ -74,6 +74,7 @@ export {
 export { Meter, type MeterProps } from "./Meter/index.ts";
 export { MobileMenu, type MobileMenuProps } from "./MobileMenu/index.ts";
 export { Modal, type ModalProps } from "./Modal/index.ts";
+export { NotFound, type NotFoundProps } from "./NotFound/index.ts";
 export { Popover, type PopoverProps } from "./Popover/index.ts";
 export { PostList, type PostListItem, type PostListProps } from "./PostList/index.ts";
 export { PostNav, type PostNavLinkItem, type PostNavProps } from "./PostNav/index.ts";

@@ -199,7 +199,8 @@
   margin-bottom: 0;
 }
 
-.callout-title {
+.callout-title,
+.prose .callout-title {
   margin: 0 0 0.35rem;
   font-weight: 600;
   /* The raw decorative color as title color lacks contrast (amber note on
@@ -307,6 +308,241 @@ details summary {
   stroke-linejoin: round;
 }
 
+/* ── Tailwind Typography plugin token wiring & editorial prose overrides ──
+   Kept un-layered so apps loading `@plugin "@tailwindcss/typography"` get the
+   warm-paper tokens, CJK fluid serif base (16px @320 → 17px @≥1067), six-step
+   heading scale, and build-time prose card skins (code-card / diagram-card /
+   mermaid / stl / table-scroll / cloze blanks / katex error). */
+.prose {
+  --tw-prose-body: color-mix(in oklab, var(--ink) 85%, transparent);
+  --tw-prose-headings: var(--ink);
+  --tw-prose-lead: var(--ink-2);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--ink);
+  --tw-prose-counters: var(--ink-2);
+  --tw-prose-bullets: color-mix(in oklab, var(--ink-3) 60%, transparent);
+  --tw-prose-hr: var(--line);
+  --tw-prose-quotes: color-mix(in oklab, var(--ink) 90%, transparent);
+  --tw-prose-quote-borders: var(--accent-strong);
+  --tw-prose-captions: var(--ink-2);
+  --tw-prose-code: var(--accent-hover);
+  --tw-prose-pre-code: var(--code-fg);
+  --tw-prose-pre-bg: var(--code-bg);
+  --tw-prose-th-borders: var(--line);
+  --tw-prose-td-borders: var(--line);
+  font-family: var(--font-serif);
+  font-size: clamp(1rem, 0.97rem + 0.14vw, 1.0625rem);
+  line-height: 1.8;
+}
+
+.prose :where(a):not(:where([class~="not-prose"] *)) {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  font-weight: 500;
+}
+
+.prose :where(h1, h2, h3, h4):not(:where([class~="not-prose"] *)) {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+}
+
+.prose :where(h1):not(:where([class~="not-prose"] *)) {
+  font-size: 2em;
+}
+
+.prose :where(h4):not(:where([class~="not-prose"] *)) {
+  font-size: 1.125em;
+}
+
+.prose :where(h5):not(:where([class~="not-prose"] *)) {
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.prose :where(h6):not(:where([class~="not-prose"] *)) {
+  font-size: 0.875em;
+  font-weight: 600;
+}
+
+.prose :where(.footnotes):not(:where([class~="not-prose"] *)) {
+  font-size: 0.875em;
+}
+
+.prose :where(pre):not(:where([class~="not-prose"] *)) {
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+}
+
+.prose :where(code):not(:where([class~="not-prose"] *))::before,
+.prose :where(code):not(:where([class~="not-prose"] *))::after {
+  content: "";
+}
+
+.prose :where(code):not(:where([class~="not-prose"] *)) {
+  font-family: var(--font-mono);
+}
+
+.prose :where(:not(pre) > code):not(:where([class~="not-prose"] *)) {
+  background: var(--surface-2);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+
+.prose :where(a.data-footnote-backref):not(:where([class~="not-prose"] *)) {
+  display: inline-block;
+  padding: 0.45em 0.55em;
+  margin: -0.45em -0.55em;
+}
+
+.prose :where(.task-list-item):not(:where([class~="not-prose"] *)) {
+  list-style: none;
+  padding-left: 0;
+}
+
+.prose :where(.contains-task-list):not(:where([class~="not-prose"] *)) {
+  padding-left: 0.5rem;
+}
+
+.prose :where(.blank):not(:where([class~="not-prose"] *)) {
+  display: inline-block;
+  min-width: 2.25em;
+  padding: 0 0.35em;
+  border-bottom: 1.5px solid var(--ink);
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink);
+}
+
+.mermaid-placeholder {
+  min-height: 2rem;
+}
+
+.prose .diagram-card {
+  margin-block: 1.5em;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.prose .diagram-card > .geo-map,
+.prose .diagram-card > .plantuml-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.prose .stl-placeholder {
+  min-height: 280px;
+}
+
+.prose .stl-stage canvas {
+  display: block;
+  width: 100%;
+  cursor: grab;
+}
+
+.prose .stl-stage canvas:active {
+  cursor: grabbing;
+}
+
+.prose .code-card {
+  margin-block: 1.5em;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--code-bg);
+}
+
+.prose .code-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.3rem 0.5rem 0.3rem 1rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--line) 55%, transparent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.prose .code-lang {
+  color: color-mix(in oklab, var(--code-fg) 75%, var(--code-bg));
+  text-transform: lowercase;
+}
+
+.prose .copy-code {
+  cursor: pointer;
+  border-radius: 0.375rem;
+  padding: 0.15rem 0.5rem;
+  color: color-mix(in oklab, var(--code-fg) 75%, var(--code-bg));
+  background: transparent;
+  transition: color 0.15s ease;
+}
+
+.prose .copy-code:hover,
+.prose .copy-code[data-copied] {
+  color: var(--code-fg);
+}
+
+.prose .code-card pre {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: var(--code-bg) !important;
+  color: var(--shiki-light);
+}
+
+.prose .code-card pre code {
+  display: block;
+  padding: 1rem;
+}
+
+.prose .code-card span {
+  color: var(--shiki-light);
+}
+
+.prose .mermaid-placeholder pre {
+  background: transparent;
+  border: none;
+  padding-inline: 0;
+  color: inherit;
+}
+
+.prose .table-scroll {
+  overflow-x: auto;
+}
+
+.prose .table-scroll table {
+  min-width: 36rem;
+}
+
+.prose :where(img):not(:where([class~="not-prose"] *)) {
+  cursor: zoom-in;
+}
+
+.prose :where(mark):not(:where([class~="not-prose"] *)) {
+  padding: 0.05em 0.25em;
+  border-radius: 0.25rem;
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.prose :where(kbd):not(:where([class~="not-prose"] *)) {
+  display: inline-block;
+  padding: 0.1em 0.45em;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 0.3rem;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  line-height: 1.4;
+}
+
+.prose :where(.katex-error):not(:where([class~="not-prose"] *)) {
+  color: var(--danger) !important;
+}
+
 /* ── CodeCard (shiki dual themes): the rendered html carries BOTH theme
    variables; `.dark` re-points which tier wins — no re-highlight on a
    palette flip. Engine: shiki's own vars, mirrored into the family names
@@ -322,4 +558,9 @@ details summary {
 .dark .code-card span,
 .black .code-card span {
   color: var(--shiki-dark) !important;
+}
+/* Build-time prose code cards keep the warm-paper --code-bg surface in dark mode */
+.dark .prose .code-card pre,
+.black .prose .code-card pre {
+  background: var(--code-bg) !important;
 }

@@ -8,12 +8,15 @@ import {
   CommandPalette,
   LockScreen,
   MobileMenu,
+  NotFound,
   PostList,
   SiteNav,
   TagList,
   ViewAllLink,
 } from "../src/components/index.ts";
+import { DECK_NOSCRIPT_CSS } from "../src/deck/index.ts";
 import { StoryBar } from "../src/layout/index.ts";
+import { deckCallouts, MARP_THEME_CSS, Prose } from "../src/markdown/index.ts";
 import { FailedImage } from "../src/media/index.ts";
 import { PrintButton } from "../src/print/index.ts";
 
@@ -198,5 +201,28 @@ describe("editorial atoms & cards", () => {
     const sheet = await screen.findByRole("navigation", { name: "Mobile navigation" });
     fireEvent.click(sheet.querySelector('a[href="/about/"]') as HTMLElement);
     expect(screen.getByRole("button", { name: "Open menu" }).getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("renders NotFound, Prose code-card copy labels, and exports deck helpers", () => {
+    const onKatex = vi.fn();
+    render(
+      <div>
+        <NotFound actionLabel="Back home" description="Page missing" />
+        <Prose
+          html='<div class="code-card"><div class="code-card-head"><button class="copy-code" type="button">Raw</button></div><pre><code>hello</code></pre></div>'
+          labels={{ copyCode: "Copy snippet" }}
+          needsKatex
+          onNeedsKatex={onKatex}
+        />
+      </div>,
+    );
+
+    expect(screen.getByRole("heading", { level: 1, name: "404" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Back home" }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("button", { name: "Copy snippet" })).toBeTruthy();
+    expect(onKatex).toHaveBeenCalledTimes(1);
+    expect(DECK_NOSCRIPT_CSS).toContain("deck-stage");
+    expect(MARP_THEME_CSS).toContain("@theme zjblog");
+    expect(typeof deckCallouts).toBe("function");
   });
 });

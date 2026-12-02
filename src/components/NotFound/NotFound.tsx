@@ -1,0 +1,65 @@
+import { Compass } from "lucide-react";
+import type { ReactNode } from "react";
+import { Tape } from "../../paper/index.ts";
+import { cn, PAPER_STRIP, STRIP_PRIMARY } from "../../styles/index.ts";
+import { BareLink, type LinkComponent } from "../link.tsx";
+import { EmptyState } from "../SectionHeading/index.ts";
+
+export interface NotFoundProps {
+  /** Large status heading (defaults to "404") */
+  title?: string;
+  /** Supporting notice text */
+  description: string;
+  /** Return-home button label */
+  actionLabel: string;
+  /** Return destination href (defaults to "/") */
+  href?: string;
+  /** Host SPA link component (defaults to plain anchor) */
+  linkComponent?: LinkComponent;
+  /** Custom leading icon (defaults to Compass) */
+  icon?: ReactNode;
+  className?: string;
+}
+
+/** Family 404 / not-found notice sheet (DESIGN.md §7 & §9): torn-edge note
+ *  paper pinned with two corner tapes + bare EmptyState + gold paper-strip
+ *  action button. */
+export function NotFound({
+  title = "404",
+  description,
+  actionLabel,
+  href = "/",
+  linkComponent,
+  icon,
+  className,
+}: NotFoundProps) {
+  const Link = linkComponent ?? BareLink;
+
+  return (
+    <div
+      className={cn(
+        "mx-auto flex w-full flex-1 flex-col items-center justify-center px-4 pb-24 pt-24 animate-fade-up",
+        className,
+      )}
+    >
+      {/* Tape hangs on the untilted/clipped outer layer (§7: sibling of .paper-note) */}
+      <div className="relative w-full max-w-xl rotate-[0.6deg]">
+        <Tape className="-top-3 left-10 w-24 -rotate-3 bg-accent-soft/80" />
+        <Tape className="-top-3 right-10 w-20 rotate-[4deg] bg-accent-soft/60" />
+        <EmptyState
+          action={
+            <Link className={cn(PAPER_STRIP, STRIP_PRIMARY)} href={href}>
+              {actionLabel}
+            </Link>
+          }
+          bare
+          className="paper-note px-6 py-14 sm:px-10"
+          heading="h1"
+          icon={icon ?? <Compass className="size-7" />}
+          line={description}
+          title={title}
+        />
+      </div>
+    </div>
+  );
+}

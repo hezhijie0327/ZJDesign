@@ -181,3 +181,33 @@ export function scrollIntoViewAnimated(el: HTMLElement, block: "start" | "center
       : rect.top + window.scrollY - (window.innerHeight - rect.height) / 2;
   animateScroll(window, { top });
 }
+
+/** Smooth-scroll to the `#id` section with `replaceState` (keeps router back
+    semantics) and focus follow for keyboard / screen-reader users; modified
+    clicks (new tab etc.) are left to browser defaults. */
+export function jumpToSection(
+  event: {
+    metaKey: boolean;
+    ctrlKey: boolean;
+    shiftKey: boolean;
+    altKey: boolean;
+    button?: number;
+    preventDefault: () => void;
+  },
+  id: string,
+): void {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (event.button ?? 0) !== 0) {
+    return;
+  }
+  const target = document.getElementById(id);
+  if (!target) {
+    return;
+  }
+  event.preventDefault();
+  scrollIntoViewAnimated(target, "start");
+  window.history.replaceState(null, "", `#${id}`);
+  if (!target.hasAttribute("tabindex")) {
+    target.setAttribute("tabindex", "-1");
+  }
+  target.focus({ preventScroll: true });
+}

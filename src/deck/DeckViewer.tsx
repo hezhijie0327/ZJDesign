@@ -4,6 +4,16 @@ import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { CHIP, cn, ICON_BTN, META } from "../styles/index.ts";
 import { useDeckPlayer } from "./useDeckPlayer.ts";
 
+/** No-JS `<noscript>` stylesheet for SSR-rendered decks: expands the paged
+ *  16:9 stage into a stacked flow scaled by `zoom` so all slides stay readable
+ *  when JavaScript is disabled. */
+export const DECK_NOSCRIPT_CSS = `
+.deck-root .deck-stage { aspect-ratio: auto !important; overflow: visible !important; }
+.deck-root .deck-canvas { position: static !important; transform: none !important; zoom: var(--deck-scale); }
+.deck-root .deck-canvas section + section { border-top: 1px solid var(--line) !important; }
+.deck-root [data-deck-chrome] { display: none !important; }
+`;
+
 /** Host styles: only the rules utility classes cannot reach — they target
  *  the inert sections injected via dangerouslySetInnerHTML (mode show/hide,
  *  shiki dark-theme switching, decoration beyond marpit scoping); colors
