@@ -4,4 +4,13 @@
 // server cannot tree-shake it away: the externalized-module stub throws as
 // soon as the barrel is evaluated).
 export type { LockedEnvelope, UnlockedBundle } from "./types.ts";
-export { decryptEnvelope, decryptImageToBlobUrl, UnlockError, type UnlockOptions, unlockEnvelope } from "./unlock.ts";
+export {
+  createUnlockSubmit,
+  decryptEnvelope,
+  decryptImageToBlobUrl,
+  getCachedUnlock,
+  UnlockError,
+  type UnlockOptions,
+  unlockCachedEnvelope,
+  unlockEnvelope,
+} from "./unlock.ts";

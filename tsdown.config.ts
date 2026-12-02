@@ -10,6 +10,7 @@ export default defineConfig([
       "src/hooks/index.ts",
       "src/paper/index.ts",
       "src/brand/index.ts",
+      "src/comments/index.ts",
       "src/markdown/index.ts",
       "src/editor/index.ts",
       "src/deck/index.ts",
@@ -28,7 +29,13 @@ export default defineConfig([
     // peer deps stay external — the consumer provides react/lucide/tailwind;
     // the OPTIONAL peers (mermaid / three) stay external too — an app that
     // rides them installs them, the rest never pay the bytes
-    external: [/^react(?:-dom)?(?:\/|$)/, /^lucide-react(?:\/|$)/, /^mermaid$/, /^three(?:\/|$)/],
+    external: [
+      /^react(?:-dom)?(?:\/|$)/,
+      /^lucide-react(?:\/|$)/,
+      /^mermaid$/,
+      /^three(?:\/|$)/,
+      /^@giscus\/react(?:\/|$)/,
+    ],
     copy: [
       { from: "src/tokens", to: "dist/tokens" },
       { from: "favicons", to: "dist/favicons" },

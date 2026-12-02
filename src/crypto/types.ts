@@ -24,9 +24,9 @@ export interface LockedEnvelope {
 /** The decrypted body bundle (isomorphic to the build-time envelope
  *  plaintext).  `toc` is the host's own outline shape (the package never
  *  interprets it). */
-export interface UnlockedBundle {
+export interface UnlockedBundle<TToc = unknown> {
   html: string;
-  toc?: unknown;
+  toc?: TToc;
   /** The exclusive-image IV table (src → IV + decrypted MIME), with .bin
    *  assets fetched by the host's own convention */
   images?: Record<string, { iv: string; ct: string }>;

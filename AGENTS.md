@@ -122,6 +122,7 @@ Family-wide Markdown rules, shared verbatim across all ZJ projects:
 | `./hooks`       | theme controller / `useTheme` / `useExitPresence` / `useZoomPan` / scroll    |
 | `./paper`       | `Tape` + `tapePhysics` (seed physics)                                        |
 | `./brand`       | `Wordmark` + favicons                                                        |
+| `./comments`    | `GiscusComments` (optional `@giscus/react` peer — lazy + theme-synced)       |
 | `./tokens`      | CSS entry (also `./tokens/*.css` per file)                                   |
 | `./layout`      | `AppShell` / `NavBar` / `Footer` / `Reader` / `TableOfContents` / scroll UI  |
 | `./media`       | `Lightbox` / `VideoPlayer` / `AudioPlayer` / `CameraPreview` / `MediaEmbed`  |

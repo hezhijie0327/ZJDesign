@@ -269,6 +269,9 @@ importers:
       '@biomejs/biome':
         specifier: ^2.6.4
         version: 2.6.9
+      '@giscus/react':
+        specifier: ^3.1.0
+        version: 3.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@resvg/resvg-js':
         specifier: ^2.6.2
         version: 2.6.2
@@ -322,13 +325,13 @@ importers:
         version: 5.9.3
       vite:
         specifier: ^8.3.5
-        version: 8.4.0(@types/node@18.19.130)(esbuild@0.28.2)(jiti@2.7.0)
+        version: 8.4.0(esbuild@0.28.2)(jiti@2.7.0)
       vitest:
         specifier: ^4.0.0
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@18.19.130)(jsdom@27.4.0(supports-color@10.2.2))(vite@8.4.0(@types/node@18.19.130)(esbuild@0.28.2)(jiti@2.7.0))
+        version: 4.1.12(@opentelemetry/api@1.10.0)(jsdom@27.4.0(supports-color@10.2.2))(vite@8.4.0(esbuild@0.28.2)(jiti@2.7.0))
       wrangler:
         specifier: ^4.156.2
-        version: 4.169.1(@types/node@18.19.130)(vitest@4.1.12(@opentelemetry/api@1.10.0)(@types/node@18.19.130)(jsdom@27.4.0(supports-color@10.2.2))(vite@8.4.0(@types/node@18.19.130)(esbuild@0.28.2)(jiti@2.7.0)))
+        version: 4.169.1(vitest@4.1.12(@opentelemetry/api@1.10.0)(jsdom@27.4.0(supports-color@10.2.2))(vite@8.4.0(esbuild@0.28.2)(jiti@2.7.0)))
 
   playground:
     dependencies:
@@ -371,10 +374,10 @@ importers:
         version: 0.187.0
       vite:
         specifier: ^8.3.5
-        version: 8.4.0(@types/node@18.19.130)(esbuild@0.28.2)(jiti@2.7.0)
+        version: 8.4.0(esbuild@0.28.2)(jiti@2.7.0)
       wrangler:
         specifier: ^4.156.2
-        version: 4.169.1(@types/node@18.19.130)(vitest@4.1.12(@opentelemetry/api@1.10.0)(@types/node@18.19.130)(jsdom@27.4.0(supports-color@10.2.2))(vite@8.4.0(@types/node@18.19.130)(esbuild@0.28.2)(jiti@2.7.0)))
+        version: 4.169.1(vitest@4.1.12(@opentelemetry/api@1.10.0)(jsdom@27.4.0(supports-color@10.2.2))(vite@8.4.0(esbuild@0.28.2)(jiti@2.7.0)))
 
 packages:
 
@@ -859,6 +862,12 @@ packages:
   '@formatjs/intl-localematcher@0.6.2':
     resolution: {integrity: sha512-XOMO2Hupl0wdd172Y06h6kLpBz6Dv+J4okPLl4LPtzbr8f66WbIoy4ev98EBuZ6ZK4h5ydTN6XneT4QVpD7cdA==}
 
+  '@giscus/react@3.1.0':
+    resolution: {integrity: sha512-0TCO2TvL43+oOdyVVGHDItwxD1UMKP2ZYpT6gXmhFOqfAJtZxTzJ9hkn34iAF/b6YzyJ4Um89QIt9z/ajmAEeg==}
+    peerDependencies:
+      react: ^16 || ^17 || ^18 || ^19
+      react-dom: ^16 || ^17 || ^18 || ^19
+
   '@iconify/types@2.0.0':
     resolution: {integrity: sha512-+wluvCrRhXrhyOmRDJ3q8mux9JkKy5SJ/v8ol2tu4FVjyYvtEzkc/3pK15ET6RKg4b4w4BmTk1+gsCUhf21Ykg==}
 
@@ -1050,6 +1059,12 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
+
+  '@lit-labs/ssr-dom-shim@1.6.0':
+    resolution: {integrity: sha512-VHb0ALPMTlgKjM6yIxxoQNnpKyUKLD04VzeQdsiXkMqkvYlAHxq9glGLmgbb889/1GsohSOAjvQYoiBppXFqrQ==}
+
+  '@lit/reactive-element@2.1.2':
+    resolution: {integrity: sha512-pbCDiVMnne1lYUIaYNN5wrwQXDtHaYtg7YEFPeW+hws6U47WeFvISGUWekPGKWOP1ygrs0ef0o1VJMk1exos5A==}
 
   '@marp-team/marp-core@4.4.0':
     resolution: {integrity: sha512-YTiS0oIo25KiqjfMtDchTMc/uuFhR48weKNVw4QPPAM/9UQ71QI0JnDkC1qenJSmFPMlXQK72wQ8vlhmgQS3Cg==}
@@ -2714,6 +2729,9 @@ packages:
   get-tsconfig@4.14.3:
     resolution: {integrity: sha512-++QEw4DIY7WGoukz+/+A/8dGYPT9l9yIadnmSgZ8Rjr3YVSVDipQSO9CdnJo9ePqFqUUqh+wk9uIaoiAwsiPkA==}
 
+  giscus@1.6.0:
+    resolution: {integrity: sha512-Zrsi8r4t1LVW950keaWcsURuZUQwUaMKjvJgTCY125vkW6OiEBkatE7ScJDbpqKHdZwb///7FVC21SE3iFK3PQ==}
+
   glob@14.0.7:
     resolution: {integrity: sha512-ob8P0VbyEjcLG2ycNYmzYhZj65kkcN5b7tt5moGhTq3rkXtuU8MB+i0GIzPtLnSHVF2DkK4M+nQRojDvsOGVJw==}
     engines: {node: 18 || 20 || >=22}
@@ -3028,6 +3046,15 @@ packages:
 
   linkify-it@5.0.2:
     resolution: {integrity: sha512-ONTm2jCMAVZjgQa/Fy1kScXsuOoF5NPTsoFBdE1KVIZ2vAh/r9+Bqo+0jINCBYnavTPQZz38QzFTme79ENoN3Q==}
+
+  lit-element@4.2.2:
+    resolution: {integrity: sha512-aFKhNToWxoyhkNDmWZwEva2SlQia+jfG0fjIWV//YeTaWrVnOxD89dPKfigCUspXFmjzOEUQpOkejH5Ly6sG0w==}
+
+  lit-html@3.3.3:
+    resolution: {integrity: sha512-el8M6jK2o3RXBnrSHX3ZKrsN8zEV63pSExTO1wYJz7QndGYZ8353e2a5PPX+qHe2aGayfnchQmkAojaWAREOIA==}
+
+  lit@3.3.3:
+    resolution: {integrity: sha512-fycuvZg/hkpozL00lm1pEJH5nN/lr9ZXd6mJI2HSN4+Bzc+LDNdEApJ6HFbPkdFNHLvOplIIuJvxkS4XUxqirw==}
 
   lodash-es@4.18.1:
     resolution: {integrity: sha512-J8xewKD/Gk22OZbhpOVSwcs60zhd95ESDwezOFuA3/099925PdHJ7OFHNTGtajL3AlZkykD32HykiMo+BIBI8A==}
@@ -4425,7 +4452,7 @@ snapshots:
       dotenv: 16.3.1
       undici: 7.30.2
     optionalDependencies:
-      vitest: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@18.19.130)(jsdom@27.4.0(supports-color@10.2.2))(vite@8.4.0(@types/node@18.19.130)(esbuild@0.28.2)(jiti@2.7.0))
+      vitest: 4.1.12(@opentelemetry/api@1.10.0)(jsdom@27.4.0(supports-color@10.2.2))(vite@8.4.0(esbuild@0.28.2)(jiti@2.7.0))
 
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
@@ -4598,6 +4625,12 @@ snapshots:
     dependencies:
       tslib: 2.9.1
 
+  '@giscus/react@3.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      giscus: 1.6.0
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+
   '@iconify/types@2.0.0': {}
 
   '@iconify/utils@3.1.7':
@@ -4741,6 +4774,12 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@lit-labs/ssr-dom-shim@1.6.0': {}
+
+  '@lit/reactive-element@2.1.2':
+    dependencies:
+      '@lit-labs/ssr-dom-shim': 1.6.0
 
   '@marp-team/marp-core@4.4.0':
     dependencies:
@@ -5256,7 +5295,7 @@ snapshots:
       '@tailwindcss/node': 4.3.5
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
-      vite: 8.4.0(@types/node@18.19.130)(esbuild@0.28.2)(jiti@2.7.0)
+      vite: 8.4.0(esbuild@0.28.2)(jiti@2.7.0)
 
   '@testing-library/dom@10.4.2':
     dependencies:
@@ -5489,8 +5528,7 @@ snapshots:
       fflate: 0.8.3
       meshoptimizer: 1.1.1
 
-  '@types/trusted-types@2.0.7':
-    optional: true
+  '@types/trusted-types@2.0.7': {}
 
   '@types/unist@2.0.11': {}
 
@@ -5519,7 +5557,7 @@ snapshots:
       '@rolldown/pluginutils': 1.0.0-rc.3
       '@types/babel__core': 7.20.5
       react-refresh: 0.18.0
-      vite: 8.4.0(@types/node@18.19.130)(esbuild@0.28.2)(jiti@2.7.0)
+      vite: 8.4.0(esbuild@0.28.2)(jiti@2.7.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -5538,7 +5576,7 @@ snapshots:
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 8.4.0(@types/node@18.19.130)(esbuild@0.28.2)(jiti@2.7.0)
+      vite: 8.4.0(esbuild@0.28.2)(jiti@2.7.0)
 
   '@vitest/pretty-format@4.1.12':
     dependencies:
@@ -6171,6 +6209,10 @@ snapshots:
     dependencies:
       resolve-pkg-maps: 1.0.0
 
+  giscus@1.6.0:
+    dependencies:
+      lit: 3.3.3
+
   glob@14.0.7:
     dependencies:
       minimatch: 11.0.9
@@ -6555,6 +6597,22 @@ snapshots:
   linkify-it@5.0.2:
     dependencies:
       uc.micro: 2.1.0
+
+  lit-element@4.2.2:
+    dependencies:
+      '@lit-labs/ssr-dom-shim': 1.6.0
+      '@lit/reactive-element': 2.1.2
+      lit-html: 3.3.3
+
+  lit-html@3.3.3:
+    dependencies:
+      '@types/trusted-types': 2.0.7
+
+  lit@3.3.3:
+    dependencies:
+      '@lit/reactive-element': 2.1.2
+      lit-element: 4.2.2
+      lit-html: 3.3.3
 
   lodash-es@4.18.1: {}
 
@@ -7249,10 +7307,10 @@ snapshots:
     dependencies:
       mime-db: 1.52.0
 
-  miniflare@5.20261127.1-beta(@types/node@18.19.130):
+  miniflare@5.20261127.1-beta:
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
-      sharp: 0.35.5(@types/node@18.19.130)
+      sharp: 0.35.5
       undici: 7.30.2
       workerd: 1.20261127.1
       ws: 8.21.0
@@ -7689,7 +7747,7 @@ snapshots:
 
   sentry@0.50.0: {}
 
-  sharp@0.35.5(@types/node@18.19.130):
+  sharp@0.35.5:
     dependencies:
       '@img/colour': 1.1.0
       detect-libc: 2.1.2
@@ -7720,7 +7778,6 @@ snapshots:
       '@img/sharp-win32-arm64': 0.35.5
       '@img/sharp-win32-ia32': 0.35.5
       '@img/sharp-win32-x64': 0.35.5
-      '@types/node': 18.19.130
 
   shiki@4.6.0:
     dependencies:
@@ -8002,7 +8059,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  vite@8.4.0(@types/node@18.19.130)(esbuild@0.28.2)(jiti@2.7.0):
+  vite@8.4.0(esbuild@0.28.2)(jiti@2.7.0):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -8010,13 +8067,12 @@ snapshots:
       rolldown: 1.3.4
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 18.19.130
       esbuild: 0.28.2
       fsevents: 2.3.3
       jiti: 2.7.0
       napi-windows-process-start-time: 0.1.0
 
-  vitest@4.1.12(@opentelemetry/api@1.10.0)(@types/node@18.19.130)(jsdom@27.4.0(supports-color@10.2.2))(vite@8.4.0(@types/node@18.19.130)(esbuild@0.28.2)(jiti@2.7.0)):
+  vitest@4.1.12(@opentelemetry/api@1.10.0)(jsdom@27.4.0(supports-color@10.2.2))(vite@8.4.0(esbuild@0.28.2)(jiti@2.7.0)):
     dependencies:
       '@vitest/expect': 4.1.12
       '@vitest/mocker': 4.1.12(vite@8.4.0(esbuild@0.28.2)(jiti@2.7.0))
@@ -8036,11 +8092,10 @@ snapshots:
       tinyexec: 1.4.0
       tinyglobby: 0.2.17
       tinyrainbow: 3.2.0
-      vite: 8.4.0(@types/node@18.19.130)(esbuild@0.28.2)(jiti@2.7.0)
+      vite: 8.4.0(esbuild@0.28.2)(jiti@2.7.0)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
-      '@types/node': 18.19.130
       jsdom: 27.4.0(supports-color@10.2.2)
     transitivePeerDependencies:
       - msw
@@ -8090,7 +8145,7 @@ snapshots:
       '@cloudflare/workerd-linux-arm64': 1.20261127.1
       '@cloudflare/workerd-windows-64': 1.20261127.1
 
-  wrangler@4.169.1(@types/node@18.19.130)(vitest@4.1.12(@opentelemetry/api@1.10.0)(@types/node@18.19.130)(jsdom@27.4.0(supports-color@10.2.2))(vite@8.4.0(@types/node@18.19.130)(esbuild@0.28.2)(jiti@2.7.0))):
+  wrangler@4.169.1(vitest@4.1.12(@opentelemetry/api@1.10.0)(jsdom@27.4.0(supports-color@10.2.2))(vite@8.4.0(esbuild@0.28.2)(jiti@2.7.0))):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.1
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261127.1)
@@ -8100,7 +8155,7 @@ snapshots:
       cloudflare: 5.2.0
       devtools-protocol: 0.0.1182435
       esbuild: 0.28.2
-      miniflare: 5.20261127.1-beta(@types/node@18.19.130)
+      miniflare: 5.20261127.1-beta
       path-to-regexp: 6.3.0
       undici: 7.30.2
       unenv: 2.0.0-rc.24

@@ -1,6 +1,7 @@
 import { SiGithub } from "@icons-pack/react-simple-icons";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { GiscusComments } from "../src/comments/index.ts";
 import {
   AuthorCard,
   BackLink,
@@ -15,7 +16,8 @@ import {
 } from "../src/components/index.ts";
 import { DECK_NOSCRIPT_CSS } from "../src/deck/index.ts";
 import { StoryBar } from "../src/layout/index.ts";
-import { deckCallouts, MARP_THEME_CSS, Prose } from "../src/markdown/index.ts";
+import { formatDateISO } from "../src/lib/format.ts";
+import { deckCallouts, ensureKatexStyles, MARP_THEME_CSS, Prose } from "../src/markdown/index.ts";
 import { FailedImage } from "../src/media/index.ts";
 import { PrintButton } from "../src/print/index.ts";
 
@@ -223,5 +225,26 @@ describe("editorial atoms & cards", () => {
     expect(DECK_NOSCRIPT_CSS).toContain("deck-stage");
     expect(MARP_THEME_CSS).toContain("@theme zjblog");
     expect(typeof deckCallouts).toBe("function");
+    expect(formatDateISO("2026-12-02")).toBe("2026/12/02");
+
+    ensureKatexStyles("/katex.min.css");
+    ensureKatexStyles("/katex.min.css");
+    expect(document.head.querySelectorAll("link[data-katex]")).toHaveLength(1);
+  });
+
+  it("renders GiscusComments placeholder when config is incomplete", () => {
+    render(
+      <GiscusComments
+        category=""
+        categoryId=""
+        labels={{ notConfigured: "Coming soon", notConfiguredBlurb: "Configure giscus", title: "Comments" }}
+        lang="en"
+        repo=""
+        repoId=""
+        routeKey="/blogs/hello/"
+      />,
+    );
+    expect(screen.getByText("Comments")).toBeTruthy();
+    expect(screen.getByText("Coming soon")).toBeTruthy();
   });
 });

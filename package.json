@@ -33,6 +33,10 @@
       "types": "./dist/brand/index.d.mts",
       "import": "./dist/brand/index.mjs"
     },
+    "./comments": {
+      "types": "./dist/comments/index.d.mts",
+      "import": "./dist/comments/index.mjs"
+    },
     "./deck": {
       "types": "./dist/deck/index.d.mts",
       "import": "./dist/deck/index.mjs"
@@ -143,6 +147,7 @@
     "unist-util-visit": "^5.2.0"
   },
   "peerDependencies": {
+    "@giscus/react": ">=3",
     "lucide-react": "^1.60.0",
     "mermaid": ">=10",
     "react": "^19.0.0",
@@ -151,6 +156,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.4",
+    "@giscus/react": "^3.1.0",
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.3.4",
     "@testing-library/dom": "^10.4.2",
@@ -177,6 +183,9 @@
   },
   "packageManager": "pnpm@12.5.1",
   "peerDependenciesMeta": {
+    "@giscus/react": {
+      "optional": true
+    },
     "mermaid": {
       "optional": true
     }

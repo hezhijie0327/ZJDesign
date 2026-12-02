@@ -5,10 +5,13 @@
 // browser entry — node:crypto cannot ride a browser graph.
 export {
   ARGON2ID_PARAMS,
+  createEnvPasswordLoader,
   deriveSecretKeys,
+  type EnvPasswordLoaderOptions,
   type KeyMaterial,
   keyFor,
   type PasswordLoader,
   type SecretRef,
   seal,
+  sealBytes,
 } from "./seal.ts";

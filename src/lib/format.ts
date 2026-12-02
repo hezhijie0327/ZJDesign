@@ -2,6 +2,19 @@
 
 /** Client side formatting helpers (dates, durations, response times). */
 
+/** Mono compact calendar date (`2024/12/21`) split by calendar fields so
+ *  frontmatter dates without timezone semantics never shift a day west of UTC. */
+export function formatDateISO(date: string): string {
+  const parts = date.slice(0, 10).split("-");
+  const y = Number.parseInt(parts[0] ?? "", 10);
+  const m = Number.parseInt(parts[1] ?? "", 10);
+  const day = Number.parseInt(parts[2] ?? "", 10);
+  if (!y || !m || !day) {
+    return date;
+  }
+  return `${y}/${String(m).padStart(2, "0")}/${String(day).padStart(2, "0")}`;
+}
+
 const DAY_MS = 86_400_000;
 
 // the formatters rebuild once per LOCALE CHANGE (not per call — a full

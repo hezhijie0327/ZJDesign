@@ -163,3 +163,50 @@ export async function unlockEnvelope(
   bundle.html = html;
   return bundle;
 }
+
+/** Session-level unlocked bundle cache (namespace key → plaintext bundle).
+ *  Module-scoped and empty on first load/refresh so hydration matches SSR. */
+const unlockedBundles = new Map<string, UnlockedBundle>();
+
+export function getCachedUnlock<T extends UnlockedBundle = UnlockedBundle>(cacheKey: string): T | undefined {
+  return unlockedBundles.get(cacheKey) as T | undefined;
+}
+
+/** Session-cached `unlockEnvelope`: returns the cached bundle on repeat visits
+ *  in the same SPA session and stores freshly unlocked bundles under `cacheKey`. */
+export async function unlockCachedEnvelope<T extends UnlockedBundle = UnlockedBundle>(
+  cacheKey: string,
+  locked: LockedEnvelope,
+  password: string,
+  options?: UnlockOptions,
+): Promise<T> {
+  const cached = unlockedBundles.get(cacheKey);
+  if (cached) {
+    return cached as T;
+  }
+  const bundle = (await unlockEnvelope(cacheKey, locked, password, options)) as T;
+  unlockedBundles.set(cacheKey, bundle);
+  return bundle;
+}
+
+/** Builds an `onSubmit` handler for `LockScreen` backed by `unlockCachedEnvelope`;
+ *  returns `false` on `UnlockError` (wrong passphrase) and rethrows unexpected errors. */
+export function createUnlockSubmit<T extends UnlockedBundle = UnlockedBundle>(
+  cacheKey: string,
+  locked: LockedEnvelope,
+  onUnlock: (bundle: T) => void,
+  options?: UnlockOptions,
+): (password: string) => Promise<boolean> {
+  return async (password) => {
+    try {
+      const bundle = await unlockCachedEnvelope<T>(cacheKey, locked, password, options);
+      onUnlock(bundle);
+      return true;
+    } catch (error) {
+      if (error instanceof UnlockError) {
+        return false;
+      }
+      throw error;
+    }
+  };
+}

@@ -10,5 +10,19 @@ export * from "./components/index.ts";
 export * from "./crypto/index.ts";
 export * from "./hooks/index.ts";
 export * from "./layout/index.ts";
+export {
+  capitalize,
+  formatClock,
+  formatDate,
+  formatDateISO,
+  formatDuration,
+  formatFilesize,
+  formatLength,
+  formatMs,
+  formatScore,
+  imageAlt,
+  round1,
+  setDateFormatLocale,
+} from "./lib/format.ts";
 export * from "./media/index.ts";
 export * from "./motion.ts";

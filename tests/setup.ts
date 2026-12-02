@@ -14,3 +14,14 @@ vi.stubGlobal(
     dispatchEvent: vi.fn(),
   })),
 );
+
+if (typeof globalThis.IntersectionObserver === "undefined") {
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+}
