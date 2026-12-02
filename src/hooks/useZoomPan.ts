@@ -43,21 +43,76 @@ export interface ZoomPanState {
   resetZoom: () => void;
 }
 
-export function useZoomPan(): ZoomPanState {
+export interface ZoomPanOptions {
+  /** Clamp the pan offset so the content cannot fly out of the stage
+   *  (measured through the returned `contentRef` — spread it on the
+   *  transformed content). */
+  clamp?: boolean;
+  /** Wheel zoom anchors at the pointer: the stage point under the cursor
+   *  stays put while the factor changes. */
+  cursorAnchor?: boolean;
+  min?: number;
+  max?: number;
+  /** Double-click toggles between 1x and this factor (default: a plain
+   *  reset back to 1x). */
+  doubleClickFactor?: number;
+}
+
+export function useZoomPan(options: ZoomPanOptions = {}): ZoomPanState & {
+  /** Ref for the transformed content element (the clamp measures through
+   *  it — spread alongside `contentProps`) */
+  contentRef: React.RefObject<HTMLDivElement | null>;
+} {
+  const { clamp = false, cursorAnchor = false, min = ZOOM_MIN, max = ZOOM_MAX, doubleClickFactor } = options;
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const dragStart = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
 
-  const zoomBy = useCallback((direction: 1 | -1) => {
-    setZoom((prev) => clampZoom(prev * (direction > 0 ? ZOOM_FACTOR : 1 / ZOOM_FACTOR)));
-  }, []);
+  const clampZoom = useCallback(
+    (value: number): number => Math.min(max, Math.max(min, Math.round(value * 100) / 100)),
+    [max, min],
+  );
+
+  // the pan cannot push the content's edge past the stage's edge (a scaled
+  // image stays within arm's reach instead of drifting off-screen)
+  const clampOffset = useCallback(
+    (z: number, off: { x: number; y: number }): { x: number; y: number } => {
+      if (!clamp || z <= 1) {
+        return { x: 0, y: 0 };
+      }
+      const stage = stageRef.current;
+      const content = contentRef.current;
+      if (!stage || !content) {
+        return off;
+      }
+      const maxX = Math.max(0, (content.clientWidth * z - stage.clientWidth) / 2);
+      const maxY = Math.max(0, (content.clientHeight * z - stage.clientHeight) / 2);
+      return {
+        x: Math.min(maxX, Math.max(-maxX, off.x)),
+        y: Math.min(maxY, Math.max(-maxY, off.y)),
+      };
+    },
+    [clamp],
+  );
 
   const resetZoom = useCallback(() => {
     setZoom(1);
     setOffset({ x: 0, y: 0 });
   }, []);
+
+  const zoomBy = useCallback(
+    (direction: 1 | -1) => {
+      setZoom((prev) => {
+        const next = clampZoom(prev * (direction > 0 ? ZOOM_FACTOR : 1 / ZOOM_FACTOR));
+        setOffset((off) => clampOffset(next, off));
+        return next;
+      });
+    },
+    [clampOffset, clampZoom],
+  );
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -66,11 +121,28 @@ export function useZoomPan(): ZoomPanState {
     }
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
-      setZoom((prev) => clampZoom(prev * (event.deltaY < 0 ? ZOOM_FACTOR : 1 / ZOOM_FACTOR)));
+      const rect = stage.getBoundingClientRect();
+      const px = event.clientX - rect.left - rect.width / 2;
+      const py = event.clientY - rect.top - rect.height / 2;
+      setZoom((prev) => {
+        const next = clampZoom(prev * (event.deltaY < 0 ? ZOOM_FACTOR : 1 / ZOOM_FACTOR));
+        if (!cursorAnchor) {
+          return next;
+        }
+        // the stage point under the cursor keeps its place: shift the offset
+        // by the zoom delta around that point
+        setOffset((off) =>
+          clampOffset(next, {
+            x: (px * (prev - next)) / prev + off.x,
+            y: (py * (prev - next)) / prev + off.y,
+          }),
+        );
+        return next;
+      });
     };
     stage.addEventListener("wheel", onWheel, { passive: false });
     return () => stage.removeEventListener("wheel", onWheel);
-  }, []);
+  }, [clampOffset, clampZoom, cursorAnchor]);
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (zoom <= 1) {
@@ -86,7 +158,7 @@ export function useZoomPan(): ZoomPanState {
     if (!start || !dragging) {
       return;
     }
-    setOffset({ x: start.ox + (event.clientX - start.x), y: start.oy + (event.clientY - start.y) });
+    setOffset(clampOffset(zoom, { x: start.ox + (event.clientX - start.x), y: start.oy + (event.clientY - start.y) }));
   };
 
   const onPointerUp = () => {
@@ -94,16 +166,29 @@ export function useZoomPan(): ZoomPanState {
     setDragging(false);
   };
 
-  const onDoubleClick = () => resetZoom();
+  const onDoubleClick = () => {
+    if (doubleClickFactor !== undefined) {
+      // toggle: 1x ⇄ the quick-inspect factor
+      if (zoom > 1) {
+        resetZoom();
+      } else {
+        setZoom(clampZoom(doubleClickFactor));
+        setOffset({ x: 0, y: 0 });
+      }
+      return;
+    }
+    resetZoom();
+  };
 
   return {
     stageRef,
+    contentRef,
     zoom,
     pct: String(Math.round(zoom * 100)),
     zoomed: zoom > 1,
     contentProps: {
       style: {
-        cursor: zoom > 1 ? (dragging ? "grabbing" : "grab") : "auto",
+        cursor: zoom > 1 ? (dragging ? "grabbing" : "grab") : doubleClickFactor !== undefined ? "zoom-in" : "auto",
         transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`,
         transition: dragging ? "none" : "transform 0.15s ease-out",
       },
