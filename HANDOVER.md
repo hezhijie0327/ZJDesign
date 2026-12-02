@@ -1,41 +1,135 @@
-# HANDOVER — 收官状态
+# HANDOVER — family-wide ZJDesign extraction sweep (2026-12-02)
 
-四站统一化迁移**全部完成**：playground 重设计（lobehub 式 + 全包组件化）、print/简历/deck/地图/markdown 全语法/加密模块、ZJStudio 四类替换 + 拆解。
+Round goal: every frontend element in blog / ZJKVM / searxng(zjsearch) / ZJStudio
+must come from `@hezhijie0327/zjdesign` — zero residual local UI. The
+mechanical 1:1 extractions are DONE and committed; the heavier architectural
+swaps are queued below. Delete this file when the list is empty.
 
-## 最终状态（五仓全部干净、已推送）
+## State: gated on ONE push
 
-- npm `latest` = `0.1.4-4327a80`（CDN 索引滞后：9584606 的 crypto barrel 补丁已 publish 但 versions 索引未收录——tarball 直链可用，等同步）
-- ZJDesign `1c4ad44` / blog `5000ac1`（锁定 9584606 tarball spec，等索引同步后 `pnpm install` 自动解析）/ searxng `cdf05f80` / ZJKVM `24e1e0a` / ZJStudio `21fbe42`
-- 耦合性三项检查保持 0
+All family pins point at UNPUBLISHED ZJDesign commits. Pushing ZJDesign main
+publishes via release.yml (lint+test+build gated), after which
+`pnpm install` succeeds in the consumers. Nothing else is pending on the
+package side.
 
-## 最近一轮（用户报告驱动）
+- ZJDesign main has 12 unpushed commits (f910a19..HEAD): crypto split,
+  editor-out-of-main packaging, playground full coverage + world map,
+  BackToTop a11y, useImgFallback re-arm ref, MarkdownEditor composer props
+  (autoGrow/onKeyDown/textareaClassName), UsageFooter (+formatTokens),
+  lightbox scrim rule, tokens/map.css.
+- searxng(zjsearch) pin → `0.1.4-<sha of UsageFooter>` (commits c02d7757 +
+  48e1f1fe); blog pin → `0.1.4-c637e4e` (commit a8838d2).
+- ZJKVM pin `0.1.4-e869fa4` is PUBLISHED — installable already.
 
-1. **动画审计**（b5c0147）：uptotop 卡顿根因 = 页面级 `scroll-behavior: smooth` 把 animateScroll 的每帧两参 scrollTo 升级成嵌套平滑动画（取消-追赶-顿挫）——tween 每帧改显式 `behavior: "instant"`；ScrollTo/BackToTop 全部改走家族 `animateScroll`（原生 `behavior: "smooth"` 是 doctrine 明令的不可靠原语）；Dropdown 高亮滚动加 instant。Collapse/Modal/Drawer/MobileMenu/toast/主题 cross-fade 审阅均符合契约。
-2. **Deck 播放器入包**（518d9b1 + 518d9b1 前的 b5c0147 系）：`DeckViewer`（双模式 paged ↔ stacked、键盘/按钮/便签/全屏/可选 print）入包 `./deck`；**playground 新增 Deck demo 页**（blog marp-deck-demo.md 原文 → 运行时 compileDeck → 完整播放器，中文 labels）。
-3. **加密模块入包**（585a4c7）：`./crypto` 子路径——LockedEnvelope/UnlockedBundle 契约、浏览器 `unlockEnvelope`（Argon2id + WebCrypto、per-salt key 缓存、.bin 图片 blob 解析与 html 重写、UnlockError）、Node 端 `seal`（deriveSecretKeys + seal；**密码供应是宿主回调**——blog 的 env/.env loader 与本地临时密码豁免留在 app）。**playground 密封内容 demo**（9bba4e4/3f3e20e）：信封构建期以密码 `ZJDesign` 封装，页面输入密码 → 包 unlockEnvelope 解密 → 家族 Markdown（htmlMode allow）渲染；错误密码显示失败行。新 crypto 组入注册表与 i18n。
-4. **Playground 布局全包化**（a2f7b99 系）：手写 header → 包 `NavBar`（brand/actions 槽）、页面骨架 → 包 **AppShell**（footer 槽承载版权行）、移动菜单 → 包 **MobileMenu**（fixed 覆盖层挂 bar 下方、内滚内建——长文档教训内建化）、Footer 升级 bordered blog 形态。
-5. **素材复用**（01b47b6）：playground 的 deck-demo.jpg 删除，fixtures 引用家族自有的 /media/paper-photo.webp。
-6. **部署链**：`deploy-playground.yml`（blog 移植的手动 workflow_dispatch：gates → playground bundle → wrangler；需 CLOUDFLARE_API_TOKEN/CLOUDFLARE_ACCOUNT_ID secrets）。
+## Done this round (committed in the four repos)
 
-## 已知验证陷阱（重要）
+- ZJKVM: useIsMobile deleted; SHEET/TOOLBAR/SCROLLBAR_NONE/ICON_BTN/EYEBROW/
+  BTN_OUTLINE/INPUT/Wordmark/pulse-soft/Footer adopted; THEME_BOOTSTRAP now
+  injected from the package via a transformIndexHtml plugin; dead deps
+  (clsx/tailwind-merge) dropped; pin bumped; AGENTS.md stale line fixed.
+- zjsearch: Meter/SortHeader/tableSort/ClampReveal/dialogFocus/imgFallback/
+  zoomPan/motion copies deleted (package imports; ClampReveal passes i18n
+  labels); HelpModal scrim → var(--scrim), hotkeys → Kbd; both AI ask
+  composers → package MarkdownEditor (toolbar wraps selection, Enter-to-send
+  stays host-side); AiRunFooter → package UsageFooter (thin i18n wrapper);
+  vite externalizes `three`.
+- blog: BackToTop/Footer/PostNav/CopyMarkdownButton/useInView/useImgFallback/
+  MermaidRenderer/StlViewer deleted (package imports; PostNav takes labels +
+  SPA Link; CopyButton takes the markdown fetch getter; Prose + deck mount
+  MermaidBlock/StlBlock); moments help backdrop → --scrim, vignette derives
+  via color-mix; travel-map choreography CSS removed from global.css (map.css
+  ships in package tokens); tools/crypto.ts → crypto/node subpath.
+- ZJDesign package fixes found by the sweep: crypto barrel imported
+  node:crypto into every browser graph (seal split → `./crypto/node`); the
+  main entry dragged the 269 kB markdown stack via the editor re-export;
+  lightbox scrim rule was missing (blog carried it); `.travel-map` skin
+  moved from blog global.css into tokens/map.css; BackToTop lost the
+  aria-hidden/tabIndex/translate refinement; useImgFallback lost the
+  prerendered re-arm ref in extraction.
 
-- **vite preview（sirv 生产模式）启动时把 dist 读进内存**——rebuild 后不重启会一直服务旧 bundle（多轮"修复无效"假象的来源）。验证前 `taskkill` 旧 preview 进程再重启。
-- 自动化浏览器 rAF 在后台 tab 被节流（0 帧执行）——滚动动画的自动采样验证不可信，需真机/前台确认；`prefers-reduced-motion` 的 matchMedia patch 需在组件点击前重新应用。
-- React 受控 input 的值注入需用 prototype setter + input 事件（直接 value 赋值不触发 onChange）。
+## Queue — zjsearch (0-residual sweep)
 
-## 遗留（用户侧 / 可选）
+1. AttachmentImg / result-card atoms → package (user-named).
+2. Citation-link hover menu (citation hover popover) → package (user-named).
+3. lib/styles.ts same-name collisions: local CHIP/MONO_CHIP/SEGMENT*/
+   PAPER_STRIP mean different CSS than the package fragments — rename local
+   (CHIP_TOUCH, SEGMENT_TOUCH*, ...) or parameterize the package; SCROLLBAR_NONE
+   local copy → import (still duplicated).
+4. preferences Switch fork (contrast-documented) → package variant prop.
+5. CopyButton toast-feedback fork → package `feedback="toast"` variant.
+6. AttachmentLightbox → compose package Lightbox/LightboxViewer.
+7. HelpModal full swap → package Modal (scrim already token-bound).
+8. Table adoption: StatsPage, EngineTable, CookieTab, KeyValueCard,
+   buildTable, DebugPanels.
+9. SearchBox combobox scaffolding → package (fetch + ghost layer stays).
+10. noscript.css --ns-* hand palette → bind package tokens (bundle carries
+    them); kill the hardcoded #241d0e submit color.
+11. image/Lightbox.tsx fixed-dark zinc chrome: documented-intentional; decide
+    whether to token-drive as a package "media chrome" tier.
+12. README component list refresh (post-extraction).
 
-- **blog 的 zjdesign spec 指向 0.1.4-9584606**：CDN versions 索引同步前，`pnpm install` 会 NO_MATCHING——等同步（或临时改指 137b131 tarball URL 再改回）。node_modules 已装最新（本地 tarball 验证过）。
+## Queue — blog
 
-- **ZJSearch 的 DeckView**：流式多容器变体（多 div.marpit），与包单画布 DeckViewer 结构不同——player 状态机已共享（useDeckPlayer ✓），完整 chrome 迁移需包组件加多容器支持（可选后续）。
-- ZJBlog 的 DeckViewer：player hook 已共享；其 chrome 深度定制版（mermaid islands/img fallback/print 按钮）保留 app 侧，包 DeckViewer 是标准形态供新宿主用。
-- search 报告纸 print 验证（需 AI 后端环境）。
+1. Navigation → package NavBar + MobileMenu (medium: drawer technique).
+2. Shell → package AppShell (keep SPA Link/ProgressBar/full-bleed outside).
+3. Lightbox.tsx (304 lines) → package Lightbox/LightboxViewer/LightboxRoot
+   (the package gallery viewer WAS extracted from this file).
+4. CommandPalette → package Modal + useExitPresence + useDialogFocus + Kbd.
+5. features/deck/DeckViewer → package DeckViewer (mountExtras hosts the
+   Mermaid/KaTeX/image-fallback mounting).
+6. SectionHeading (9 call sites): local `index` number prop has no package
+   slot — add a package prop/variant, then swap + delete local.
+7. prose.css overlap: trim the rules the package prose.css already carries
+   (package + local load in cascade today); keep --tw-prose-* wiring, exam
+   .blank slots, .geo-_/.stl-_ placeholders, .katex-error.
+8. Prose.tsx delegated copy-code → package useCopy/copyText contract.
+9. CameraMenu → package Dropdown; StoryBar stays app-specific.
+10. scroll.ts jumpToSection → package scrollIntoViewAnimated/animateScroll;
+    inline reduced-motion reads → the package reducedMotion().
+11. META literal (~18 inline sites) → cn(META, ...).
+12. moments.css moments-fade-up → package animate-fade-up preset.
+13. moments stage floating camera window: canvas pipeline — only the chrome
+    could take package CameraPreview (low priority).
+14. moments.css #141311 letterbox: physical darkroom tint — keep or promote
+    to a package token (decision).
+15. After the pin bump: remove the now-duplicated `.lightbox::backdrop`
+    rule from global.css (package behaviors.css carries it since 3b5f49b).
 
-## 关键注意事项（长期有效）
+## Queue — ZJStudio (untouched this round)
 
-- npm versions 表 CDN 延迟 ~10 分钟（单版本端点先行）；跨仓安装统一 `--registry=https://registry.npmjs.org`
-- vite dev 对包新依赖会踩 optimizeDeps 缓存：装新包后 `rm -rf node_modules/.vite` 重启
-- shiki v4 API：`themes: { light, dark }`（无 defaultColor）；暗色切换官方法 = `!important` 重指 `--shiki-dark`（内联 light 值打不过类规则）
-- topojson transform 在浏览器 bundle 行为差异：GeoBlock 已内联解码器 + 解码后 GeoJSON bundle（160K）
-- 端口：blog dev 5175 / playground dev 5173 / playground preview 4190 / studio preview 4185 / search 实例 8081（WSL）
-- studio/playground i18n 加 key 需 en/zh 双字典同步（Record<StringKey> 编译约束）
+1. AppShell.tsx hand-rolled → package AppShell + NavBar + Wordmark.
+2. workspace-chrome ImageViewer overlay → package Lightbox.
+3. AssetPicker + PrintPage artifact dialog → package Modal.
+4. panels.tsx two raw `<input type=range>` → package Slider (onCommit fits
+   the history-commit contract).
+5. PrintPage/WorkshopPage raw checkboxes → package Switch.
+6. ListPage/JobsPage/LibraryPage hand SEGMENT* tab bars → package Segmented.
+7. library/Lightbox darkroom: swap dialog chrome to package Modal +
+   useDialogFocus; #121110/#17150f raw tints → token decision.
+8. JobsPage raw table → package Table; two textareas → AutoGrowTextarea.
+9. Inline CARD/BTN_OUTLINE/CHIP class strings (WorkshopPage/PrintPage/
+   EditPage/ListPage/JobsPage/AssetPicker/quick-tools/workspace-chrome) →
+   fragments via cn().
+10. usage.tsx scrollbar-hide → SCROLLBAR_NONE; delete the global.css
+    @utility scrollbar-hide.
+11. global.css red scale hexes → color-mix from --danger; drop the
+    #1a1a1a fallback on --color-surface-2.
+12. Dead deps: react-markdown + remark-gfm (Markdown comes from the package).
+13. lib/styles.ts local SEGMENT*/BTN_GOLD_SM forks → rename or upstream.
+
+## Queue — ZJDesign package
+
+1. Playground demo for UsageFooter (and the editor's composer props).
+2. Consider a package "media chrome" fixed-dark tier (zjsearch zinc scale,
+   ZJStudio darkroom) instead of per-app private palettes.
+3. AGENTS.md subpath table is stale (crypto/node, deck, editor, layout,
+   markdown, media, print missing).
+
+## Verification recipes (all green this round)
+
+- ZJDesign: `pnpm check && pnpm lint && pnpm test && pnpm build`
+- ZJKVM: `pnpm tsc && pnpm lint && pnpm build`
+- zjsearch (client/zjsearch): `pnpm lint:biome && pnpm lint:tsc && pnpm lint:cjk && pnpm build`
+- blog: `pnpm lint:biome && pnpm lint:cjk && npx tsc --noEmit && pnpm build`
+- zjsearch/blog were verified against the LOCAL ZJDesign via a temporary
+  `file:` link (not committed); pins point at the to-be-published shas.
