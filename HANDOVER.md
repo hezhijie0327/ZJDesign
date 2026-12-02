@@ -6,21 +6,34 @@ reached zero residual UI (round 7, pushed). The remaining repos (ZJKVM /
 zjsearch / ZJStudio) should adopt the same bricks next. Delete this file when
 the list is empty.
 
-## State: blog DONE (e9e9f2e) — ZJKVM / zjsearch / ZJStudio sweeps remain
+## State: blog DONE (9bce955) — ZJKVM / zjsearch / ZJStudio sweeps & optional i18n/tools round remain
 
-ZJDesign published through `0.2.0-08806f9` (npm `latest` moves with every
-push; the lockfile records the resolved sha). blog committed & pushed the
-full package-consumption sweep (67 files, −4,135 lines): `src/components/`
-is down to two router shells (Shell, Navigation), `src/features/` lost
-markdown/Prose + deck/DeckViewer, `src/styles/` lost prose.css + print.css,
-`src/lib/` lost imgFallback/scroll/cn/styles/link/localized/baseline, and
-`tools/` lost callouts/deckCallouts/deckTheme.css/html/shiki/family-marks.
-Deps dropped: marp-core, remark-* (5), @mdit/* (2), markdown-it-deflist,
-markdown-it, shiki, plantuml-encoder, clsx, tailwind-merge, hash-wasm,
-@types/mdast. Verified `pnpm run ci` green against the published package;
-prerendered CSS carries every absorbed rule.
+ZJDesign published through `0.2.0-f382109` (npm `latest`). blog committed &
+pushed rounds 7–8 (`e9e9f2e`, `9bce955`; down to 69 source files total):
+`src/components/` has only 2 router shells (`Shell`, `Navigation`),
+`src/features/` has only `moments/` (3D photo wall easter egg),
+`src/styles/` has only 12-line `global.css`, `src/lib/` has only
+`i18n.ts` / `pageData.ts` / `router.tsx` / `types.ts`, and `tools/` dropped
+`crypto.ts`, `callouts.ts`, `deckCallouts.ts`, `deckTheme.css`, `html.ts`,
+`shiki.ts`, and `family-marks/`. Verified `pnpm run ci` green against
+`0.2.0-f382109`.
 
-## Done in round 7 (final blog push)
+## Done in round 8 (pushed)
+
+- ZJDesign (`834de5c`, `f382109`):
+  - New subpath `./comments` (`GiscusComments`, optional `@giscus/react` peer).
+  - `SealedDossier` bilingual sealed-sheet controller (`components/DossierSheet`).
+  - Browser crypto session cache (`getCachedUnlock` / `unlockCachedEnvelope` /
+    `createUnlockSubmit` + generic `UnlockedBundle<TToc>`).
+  - Node crypto `createEnvPasswordLoader` + `sealBytes` (`./crypto/node`).
+  - `ensureKatexStyles` (`./markdown`) and `formatDateISO` (+ client format
+    helpers in main entry).
+  - Tests: 32 passing (jsdom `IntersectionObserver` stub in `tests/setup.ts`).
+- blog (`9bce955`): deleted `src/features/comments/`, `src/features/resume/`,
+  `src/lib/{locked,katex,format}.ts`, `tools/crypto.ts`, plus obsolete
+  `ICON-FAMILY.md` and `public/lab/family-marks.html`; pinned `0.2.0-f382109`.
+
+## Done in round 7 (pushed)
 
 - ZJDesign published increments (npm `latest` per commit):
   - `0c1b26b` round-6 bricks: unified `LinkComponent`/`BareLink` contract,
