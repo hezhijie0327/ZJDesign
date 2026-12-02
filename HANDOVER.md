@@ -12,14 +12,30 @@ publishes via release.yml (lint+test+build gated), after which
 `pnpm install` succeeds in the consumers. Nothing else is pending on the
 package side.
 
-- ZJDesign main has 12 unpushed commits (f910a19..HEAD): crypto split,
-  editor-out-of-main packaging, playground full coverage + world map,
-  BackToTop a11y, useImgFallback re-arm ref, MarkdownEditor composer props
-  (autoGrow/onKeyDown/textareaClassName), UsageFooter (+formatTokens),
-  lightbox scrim rule, tokens/map.css.
-- searxng(zjsearch) pin → `0.1.4-<sha of UsageFooter>` (commits c02d7757 +
-  48e1f1fe); blog pin → `0.1.4-c637e4e` (commit a8838d2).
-- ZJKVM pin `0.1.4-e869fa4` is PUBLISHED — installable already.
+- ZJDesign main has ~20 unpushed commits: crypto split, editor-out-of-main
+  packaging, playground full coverage + world map + UsageFooter demo,
+  BackToTop a11y, useImgFallback re-arm ref, MarkdownEditor composer props,
+  UsageFooter (+formatTokens), CopyButton/ClickToCopy `feedback="toast"`,
+  the Switch contrast-audited knob recipe, lightbox scrim rule,
+  tokens/map.css, AGENTS.md subpath refresh.
+- searxng(zjsearch) pin → `0.1.4-efaf6ff` (5 commits); blog pin →
+  `0.1.4-efaf6ff` (2 commits this round); ZJKVM pin `0.1.4-e869fa4`
+  published; ZJStudio pin `0.1.4-f0ec0e6` published (its swaps need no new
+  package APIs).
+
+## Done in round 2 (this session, committed)
+
+- zjsearch: CopyButton/ClickToCopy fork DELETED (package `feedback="toast"`
+  — shapes proved identical); preferences switch fork DELETED (package
+  Switch carries the contrast-audited recipe); SCROLLBAR_NONE re-exported
+  from package fragments.
+- blog: jumpToSection rides package scrollIntoViewAnimated; moments fade-up
+  rides --animate-fade-up; META literals → fragment; the local lightbox
+  backdrop rule removed (behaviors.css owns it).
+- ZJDesign: Switch contrast recipe family-wide (from the ZJSearch audit);
+  copy family toast feedback; UsageFooter playground demo; AGENTS.md
+  subpath table reflects crypto/node, deck, editor, layout, markdown,
+  media, print.
 
 ## Done this round (committed in the four repos)
 
@@ -53,20 +69,17 @@ package side.
 2. Citation-link hover menu (citation hover popover) → package (user-named).
 3. lib/styles.ts same-name collisions: local CHIP/MONO_CHIP/SEGMENT*/
    PAPER_STRIP mean different CSS than the package fragments — rename local
-   (CHIP_TOUCH, SEGMENT_TOUCH*, ...) or parameterize the package; SCROLLBAR_NONE
-   local copy → import (still duplicated).
-4. preferences Switch fork (contrast-documented) → package variant prop.
-5. CopyButton toast-feedback fork → package `feedback="toast"` variant.
-6. AttachmentLightbox → compose package Lightbox/LightboxViewer.
-7. HelpModal full swap → package Modal (scrim already token-bound).
-8. Table adoption: StatsPage, EngineTable, CookieTab, KeyValueCard,
+   (CHIP_TOUCH, SEGMENT_TOUCH*, ...) or parameterize the package.
+4. AttachmentLightbox → compose package Lightbox/LightboxViewer.
+5. HelpModal full swap → package Modal (scrim already token-bound).
+6. Table adoption: StatsPage, EngineTable, CookieTab, KeyValueCard,
    buildTable, DebugPanels.
-9. SearchBox combobox scaffolding → package (fetch + ghost layer stays).
-10. noscript.css --ns-* hand palette → bind package tokens (bundle carries
-    them); kill the hardcoded #241d0e submit color.
-11. image/Lightbox.tsx fixed-dark zinc chrome: documented-intentional; decide
-    whether to token-drive as a package "media chrome" tier.
-12. README component list refresh (post-extraction).
+7. SearchBox combobox scaffolding → package (fetch + ghost layer stays).
+8. noscript.css --ns-* hand palette → bind package tokens (bundle carries
+   them); kill the hardcoded #241d0e submit color.
+9. image/Lightbox.tsx fixed-dark zinc chrome: documented-intentional; decide
+   whether to token-drive as a package "media chrome" tier.
+10. README component list refresh (post-extraction).
 
 ## Queue — blog
 
@@ -83,19 +96,14 @@ package side.
    (package + local load in cascade today); keep --tw-prose-* wiring, exam
    .blank slots, .geo-_/.stl-_ placeholders, .katex-error.
 8. Prose.tsx delegated copy-code → package useCopy/copyText contract.
-9. CameraMenu → package Dropdown; StoryBar stays app-specific.
-10. scroll.ts jumpToSection → package scrollIntoViewAnimated/animateScroll;
-    inline reduced-motion reads → the package reducedMotion().
-11. META literal (~18 inline sites) → cn(META, ...).
-12. moments.css moments-fade-up → package animate-fade-up preset.
-13. moments stage floating camera window: canvas pipeline — only the chrome
-    could take package CameraPreview (low priority).
-14. moments.css #141311 letterbox: physical darkroom tint — keep or promote
+   (round 2 done: scroll.ts/moments-fade-up/META/backdrop — committed
+   505fbb6.)9. CameraMenu → package Dropdown; StoryBar stays app-specific.
+9. moments stage floating camera window: canvas pipeline — only the chrome
+   could take package CameraPreview (low priority).
+10. moments.css #141311 letterbox: physical darkroom tint — keep or promote
     to a package token (decision).
-15. After the pin bump: remove the now-duplicated `.lightbox::backdrop`
-    rule from global.css (package behaviors.css carries it since 3b5f49b).
 
-## Queue — ZJStudio (untouched this round)
+## Queue — ZJStudio (form controls done in round 1: Slider/Switch/SCROLLBAR_NONE/red scale/dead deps — commit c7138c4)
 
 1. AppShell.tsx hand-rolled → package AppShell + NavBar + Wordmark.
 2. workspace-chrome ImageViewer overlay → package Lightbox.
@@ -119,11 +127,11 @@ package side.
 
 ## Queue — ZJDesign package
 
-1. Playground demo for UsageFooter (and the editor's composer props).
+1. Playground demo for the editor's composer props (UsageFooter demo done).
 2. Consider a package "media chrome" fixed-dark tier (zjsearch zinc scale,
    ZJStudio darkroom) instead of per-app private palettes.
-3. AGENTS.md subpath table is stale (crypto/node, deck, editor, layout,
-   markdown, media, print missing).
+3. SectionHeading: no package change needed — blog swaps use the existing
+   `variant="plain"` (local `index` prop renames to `eyebrow`).
 
 ## Verification recipes (all green this round)
 
