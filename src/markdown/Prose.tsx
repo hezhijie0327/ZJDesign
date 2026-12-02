@@ -1,22 +1,37 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 import { DeckViewer, type DeckViewerLabels, type DeckViewerProps } from "../deck/index.ts";
 import { copyText } from "../hooks/index.ts";
-import { useZjT } from "../i18n/index.ts";
+import { LocaleProvider, useZjLocale, useZjT, type ZjLocale } from "../i18n/index.ts";
 import { delegateImgFallback, type LightboxItem, LightboxViewer } from "../media/index.ts";
 import { cn } from "../styles/index.ts";
 import { MermaidBlock } from "./MermaidBlock.tsx";
 import { StlBlock } from "./StlBlock.tsx";
 
+/** Islands mount through their own React root — outside this tree, so the
+ *  active UI locale must be re-provided (a bare root sees no
+ *  LocaleProvider and the labels fall back to English). */
+function IslandLocale({ locale, children }: { locale: ZjLocale; children: ReactNode }) {
+  return (
+    <LocaleProvider locale={locale} syncDocumentLang={false}>
+      {children}
+    </LocaleProvider>
+  );
+}
+
 /** Mounts lazy Mermaid islands and the delegated failed-image fallback inside
  *  a rendered slide deck canvas (`DeckViewer`'s `mountExtras` hook). Returns
  *  the cleanup function. */
-export function mountDeckIslands(canvas: HTMLElement): () => void {
+export function mountDeckIslands(canvas: HTMLElement, options?: { locale?: ZjLocale }): () => void {
   const roots: Root[] = [];
   for (const el of canvas.querySelectorAll<HTMLElement>(".mermaid-placeholder")) {
     const root = createRoot(el);
-    root.render(<MermaidBlock chart={el.dataset.chart ?? ""} />);
+    root.render(
+      <IslandLocale locale={options?.locale ?? "en"}>
+        <MermaidBlock chart={el.dataset.chart ?? ""} />
+      </IslandLocale>,
+    );
     roots.push(root);
   }
   const stopFallback = delegateImgFallback(canvas);
@@ -58,6 +73,7 @@ export interface ProseProps {
  *  `LightboxViewer` gallery, and delegated `FailedImage` fallback. */
 export function Prose({ html, needsKatex, onNeedsKatex, labels, deckPrint, className }: ProseProps) {
   const t = useZjT();
+  const locale = useZjLocale().locale;
   const ref = useRef<HTMLDivElement>(null);
   const [preview, setPreview] = useState<{ items: LightboxItem[]; index: number } | null>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
@@ -83,7 +99,11 @@ export function Prose({ html, needsKatex, onNeedsKatex, labels, deckPrint, class
     const roots: Root[] = [];
     for (const el of container.querySelectorAll<HTMLElement>(".mermaid-placeholder")) {
       const root = createRoot(el);
-      root.render(<MermaidBlock chart={el.dataset.chart ?? ""} lightbox />);
+      root.render(
+        <IslandLocale locale={locale}>
+          <MermaidBlock chart={el.dataset.chart ?? ""} lightbox />
+        </IslandLocale>,
+      );
       roots.push(root);
     }
     for (const el of container.querySelectorAll<HTMLElement>(".deck-embed")) {
@@ -94,20 +114,26 @@ export function Prose({ html, needsKatex, onNeedsKatex, labels, deckPrint, class
       }
       const root = createRoot(el);
       root.render(
-        <DeckViewer
-          css={css}
-          embedded
-          html={body}
-          labels={deckLabelsRef.current}
-          mountExtras={mountDeckIslands}
-          print={deckPrintRef.current}
-        />,
+        <IslandLocale locale={locale}>
+          <DeckViewer
+            css={css}
+            embedded
+            html={body}
+            labels={deckLabelsRef.current}
+            mountExtras={mountDeckIslands}
+            print={deckPrintRef.current}
+          />
+        </IslandLocale>,
       );
       roots.push(root);
     }
     for (const el of container.querySelectorAll<HTMLElement>(".stl-placeholder")) {
       const root = createRoot(el);
-      root.render(<StlBlock code={el.dataset.stl ?? ""} />);
+      root.render(
+        <IslandLocale locale={locale}>
+          <StlBlock code={el.dataset.stl ?? ""} />
+        </IslandLocale>,
+      );
       roots.push(root);
     }
     return () => {
@@ -115,7 +141,7 @@ export function Prose({ html, needsKatex, onNeedsKatex, labels, deckPrint, class
         root.unmount();
       }
     };
-  }, [html, needsKatex]);
+  }, [html, locale, needsKatex]);
 
   // Delegated copy-code buttons (updates static build-time button labels to
   // the current UI locale on mount/switch and copies on click).

@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Maximize, Minimize, Printer, StickyNote } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 
-import { useZjT } from "../i18n/index.ts";
+import { useZjLocale, useZjT, type ZjLocale } from "../i18n/index.ts";
 import { CHIP, cn, ICON_BTN, META } from "../styles/index.ts";
 import { useDeckPlayer } from "./useDeckPlayer.ts";
 
@@ -211,8 +211,11 @@ export interface DeckViewerProps {
   toolbarExtra?: ReactNode;
   /** Host enhancements mounted onto the canvas once its content lands
    *  (mermaid islands, image fallbacks) — return the detach function.
-   *  Re-runs when the slide html changes. */
-  mountExtras?: (canvas: HTMLElement) => (() => void) | undefined;
+   *  Re-runs when the slide html changes. The options carry the active UI
+   *  locale: islands mount through their own React root, so they need the
+   *  locale re-provided (a root outside this tree sees no
+   *  LocaleProvider). */
+  mountExtras?: (canvas: HTMLElement, options: { locale: ZjLocale }) => (() => void) | undefined;
   className?: string;
 }
 
@@ -247,6 +250,7 @@ export function DeckViewer({
   className,
 }: DeckViewerProps) {
   const t = useZjT();
+  const locale = useZjLocale().locale;
   const L: Required<Omit<DeckViewerLabels, "slideN">> & Pick<DeckViewerLabels, "slideN"> = {
     prev: t("deck.prev"),
     next: t("deck.next"),
@@ -295,7 +299,7 @@ export function DeckViewer({
   });
 
   // the host's canvas enhancements (mermaid islands, image fallbacks) —
-  // re-armed whenever the slide html changes
+  // re-armed whenever the slide html or the UI locale changes
   const mountExtrasRef = useRef(mountExtras);
   void mountExtras;
   // biome-ignore lint/correctness/useExhaustiveDependencies: html is intentional — new slide content re-arms the host enhancements
@@ -304,13 +308,13 @@ export function DeckViewer({
     if (!canvas || !mountExtrasRef.current) {
       return;
     }
-    const detach = mountExtrasRef.current(canvas);
+    const detach = mountExtrasRef.current(canvas, { locale });
     return () => {
       if (typeof detach === "function") {
         detach();
       }
     };
-  }, [html, canvasRef]);
+  }, [html, locale, canvasRef]);
 
   const current = slides[active];
 

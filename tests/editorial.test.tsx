@@ -258,3 +258,18 @@ describe("editorial atoms & cards", () => {
     ).not.toContain("@page");
   });
 });
+
+describe("Prose deck islands", () => {
+  it("re-provides the active locale to the mounted deck island: the toolbar speaks Chinese inside a zh LocaleProvider", async () => {
+    const slides = `<div class="deck-embed"><style data-deck-css></style><div data-deck-content><section><h1>标题</h1></section></div></div>`;
+    render(
+      <LocaleProvider locale="zh-CN" syncDocumentLang={false}>
+        <Prose html={slides} />
+      </LocaleProvider>,
+    );
+    // the island mounts in its own root; without the island LocaleProvider
+    // the prev/next labels would fall back to the English forms
+    await screen.findByRole("button", { name: "上一页" });
+    expect(screen.getByRole("button", { name: "下一页" })).toBeTruthy();
+  });
+});
