@@ -51,6 +51,7 @@ export {
 } from "./DossierSheet/index.ts";
 export { Drawer, type DrawerProps } from "./Drawer/index.ts";
 export { Dropdown, type DropdownOption, type DropdownProps } from "./Dropdown/index.ts";
+export { FloatPanel, type FloatPanelProps } from "./FloatPanel.tsx";
 export { IconButton, type IconButtonProps } from "./IconButton/index.ts";
 export { Kbd, ROW_LABEL } from "./Kbd/index.ts";
 export {

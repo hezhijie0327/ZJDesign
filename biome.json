@@ -42,6 +42,17 @@
       }
     },
     {
+      "includes": ["src/components/FloatPanel.tsx"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noStaticElementInteractions": "off",
+            "useAriaPropsSupportedByRole": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/components/DossierSheet/**"],
       "linter": {
         "rules": {

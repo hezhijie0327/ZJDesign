@@ -4,6 +4,7 @@ export * from "./theme.ts";
 export * from "./useCopy.ts";
 export * from "./useDialogFocus.ts";
 export * from "./useExitPresence.ts";
+export * from "./useFloatPanel.ts";
 export * from "./useImgFallback.ts";
 export * from "./useInView.ts";
 export * from "./useIsMobile.ts";
