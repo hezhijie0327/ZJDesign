@@ -247,3 +247,16 @@ export const CHIP_OUTLINE_SM_ACTIVE = "border-accent-strong bg-accent-soft font-
 /** Elevated body cell (tool-call result bodies, key-value panes): the
  *  machine-output cell on the muted tier. */
 export const BODY_CELL = "min-w-0 rounded-md bg-surface-2/60 px-2.5 py-2";
+
+/** The flat card tier (dense result lists, media rows): the CARD shell
+ *  without the shadow — the results-area language, where 15+ cards on one
+ *  page read calmer flat; CARD keeps the shadow for showcase surfaces. */
+export const CARD_FLAT = "rounded-2xl border border-line bg-surface";
+
+/** The over-media dark action family (play/close discs on thumbnails):
+ *  the fixed-dark disc that stays readable over any image in every
+ *  palette — the accent-strong hover lifts it. */
+export const TILE_ACTION_DARK =
+  "grid place-items-center rounded-full bg-black/70 text-white transition-all hover:bg-accent-strong";
+export const TILE_CENTER_ACTION = `${TILE_ACTION_DARK} size-12 hover:scale-105`;
+export const TILE_CLOSE_ACTION = `${TILE_ACTION_DARK} size-7 hover:text-accent-contrast`;
