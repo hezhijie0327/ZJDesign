@@ -23,6 +23,20 @@ package side.
   published; ZJStudio pin `0.1.4-f0ec0e6` published (its swaps need no new
   package APIs).
 
+## Done in round 4 (same session, continuing)
+
+- zjsearch: AttachmentLightbox DELETED — 241 lines (Lightbox +
+  AttachmentImg + LightboxItem) collapse into the package LightboxViewer
+  (4 consumers, localized labels). The citation hover panels rebuild on
+  the NEW package primitives `useFloatPanel` + `FloatPanel` (anchored,
+  viewport-clamped, 120ms leave grace, portalled paper face; panel
+  activation via onClick) — citationChips keeps only the favicon chain
+  and source-meta mapping (-147 lines of mechanism).
+- ZJDesign: playground double-navbar FIXED (the shell adopted AppShell but
+  kept its own NavBar child — AppShell's empty brand band rendered above
+  it; brand/actions move into AppShell's slots, 70eaeab).
+- pins: zjsearch → 0.1.4-<latest>, blog → 0.1.4-efaf6ff+.
+
 ## Done in round 3 (same session, continuing)
 
 - zjsearch: copy family + switch + SCROLLBAR_NONE (commit 672bafa5) — the
