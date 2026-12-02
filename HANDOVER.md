@@ -4,8 +4,8 @@
 
 ## 最终状态（五仓全部干净、已推送）
 
-- npm `latest` = `0.1.4-585a4c7`（crypto 模块版；marp/表格对齐/geo/PostNav `4327a80`、动画审计 `b5c0147`、Deck 播放器 `518d9b1` 同线）
-- ZJDesign `3f3e20e` / blog `ffb1572` / searxng `cdf05f80` / ZJKVM `24e1e0a` / ZJStudio `21fbe42`
+- npm `latest` = `0.1.4-4327a80`（CDN 索引滞后：9584606 的 crypto barrel 补丁已 publish 但 versions 索引未收录——tarball 直链可用，等同步）
+- ZJDesign `1c4ad44` / blog `5000ac1`（锁定 9584606 tarball spec，等索引同步后 `pnpm install` 自动解析）/ searxng `cdf05f80` / ZJKVM `24e1e0a` / ZJStudio `21fbe42`
 - 耦合性三项检查保持 0
 
 ## 最近一轮（用户报告驱动）
@@ -24,6 +24,8 @@
 - React 受控 input 的值注入需用 prototype setter + input 事件（直接 value 赋值不触发 onChange）。
 
 ## 遗留（用户侧 / 可选）
+
+- **blog 的 zjdesign spec 指向 0.1.4-9584606**：CDN versions 索引同步前，`pnpm install` 会 NO_MATCHING——等同步（或临时改指 137b131 tarball URL 再改回）。node_modules 已装最新（本地 tarball 验证过）。
 
 - **ZJSearch 的 DeckView**：流式多容器变体（多 div.marpit），与包单画布 DeckViewer 结构不同——player 状态机已共享（useDeckPlayer ✓），完整 chrome 迁移需包组件加多容器支持（可选后续）。
 - ZJBlog 的 DeckViewer：player hook 已共享；其 chrome 深度定制版（mermaid islands/img fallback/print 按钮）保留 app 侧，包 DeckViewer 是标准形态供新宿主用。
