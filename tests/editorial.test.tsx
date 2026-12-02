@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { GithubIcon } from "../src/brand/index.ts";
+import { SiGithub } from "../src/brand/index.ts";
 import {
   AuthorCard,
   BackLink,
@@ -140,13 +140,13 @@ describe("editorial atoms & cards", () => {
     expect(screen.queryByText("#Tech")).toBeNull();
   });
 
-  it("renders AuthorCard fallback, FailedImage, StoryBar and GithubIcon", () => {
+  it("renders AuthorCard fallback, FailedImage, StoryBar and SiGithub", () => {
     render(
       <div>
         <AuthorCard name="ZJ" postmark={{ top: "CC", bottom: "BY-NC-SA" }} subtitle="License note" />
         <FailedImage alt="Missing diagram" caption />
         <StoryBar label="CHAPTERS" sections={[{ id: "s1", no: "01", label: "Intro" }]} />
-        <GithubIcon data-testid="gh" />
+        <SiGithub data-testid="gh" />
       </div>,
     );
 
