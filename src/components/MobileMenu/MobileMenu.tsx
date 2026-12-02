@@ -37,7 +37,12 @@ export function MobileMenu({
   return (
     <Collapse
       className={cn(
-        "border-line/80 fixed inset-x-0 bottom-0 z-40 border-t bg-bg/95 shadow-pop backdrop-blur-md",
+        // no bottom inset: the sheet hangs from the bar and its height
+        // follows the content — a fixed inset pair would keep the container
+        // viewport-tall when folded, and the near-opaque paper would blank
+        // the page behind it
+        "fixed inset-x-0 top-14 z-40 overflow-hidden bg-bg/95 shadow-pop backdrop-blur-md transition-[height,border-width]",
+        open ? "border-t border-line/80" : "border-t-0",
         topClass,
         className,
       )}
