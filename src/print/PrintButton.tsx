@@ -1,0 +1,93 @@
+import { Printer } from "lucide-react";
+import { useEffect, useRef } from "react";
+
+import { cn, ICON_BTN } from "../styles/index.ts";
+import { type PrintSource, printDocument } from "./print.ts";
+
+const DEFAULT_DROP_SELECTORS = [".print-hide", ".zjs-print-hide", "aside"];
+
+export interface PrintButtonProps {
+  /** Printed heading / PDF filename base */
+  title: string;
+  /** Brand wordmark text & filename prefix (e.g. "ZJBlog") */
+  brand?: string;
+  /** Accessible button label and tooltip */
+  label: string;
+  /** Preview bar close button label */
+  closeLabel?: string;
+  /** Preview bar hint text (for embedded webviews where window.print is a no-op) */
+  hint?: string;
+  /** CSS selector locating the print source; defaults to `[data-print-deck]`
+   *  for deck paper and `[data-print-source]` for a4 */
+  sourceSelector?: string;
+  /** Custom element resolver overriding `sourceSelector` */
+  getSource?: () => HTMLElement | null;
+  /** Selectors stripped from the cloned print preview (defaults to `[".print-hide", ".zjs-print-hide", "aside"]`) */
+  dropSelectors?: string[];
+  /** Inject the brand wordmark line above the content (default true) */
+  wordmark?: boolean;
+  /** "a4" for flowing content; "deck" for fixed 16:9 slide sheets */
+  paper?: "a4" | "deck";
+  /** Optional trailing source reference links */
+  sources?: PrintSource[];
+  sourcesLabel?: string;
+  heading?: string | null;
+  fileTag?: string;
+  className?: string;
+}
+
+/** Icon button wiring the family `printDocument` pipeline with automatic
+ *  teardown on unmount so SPA navigation never carries print state across routes. */
+export function PrintButton({
+  title,
+  brand,
+  label,
+  closeLabel,
+  hint,
+  sourceSelector,
+  getSource,
+  dropSelectors = DEFAULT_DROP_SELECTORS,
+  wordmark = true,
+  paper = "a4",
+  sources = [],
+  sourcesLabel,
+  heading,
+  fileTag,
+  className,
+}: PrintButtonProps) {
+  const teardownRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => teardownRef.current?.(), []);
+
+  return (
+    <button
+      aria-label={label}
+      className={cn(ICON_BTN, "print-hide", className)}
+      onClick={() => {
+        const selector = sourceSelector ?? (paper === "deck" ? "[data-print-deck]" : "[data-print-source]");
+        const source = getSource ? getSource() : document.querySelector<HTMLElement>(selector);
+        if (!source) {
+          return;
+        }
+        teardownRef.current?.();
+        teardownRef.current = printDocument({
+          brand,
+          closeLabel,
+          dropSelectors,
+          fileTag,
+          heading,
+          hint,
+          paper,
+          source,
+          sources,
+          sourcesLabel,
+          title,
+          wordmark,
+        });
+      }}
+      title={label}
+      type="button"
+    >
+      <Printer aria-hidden="true" className="size-4" />
+    </button>
+  );
+}

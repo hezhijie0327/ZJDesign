@@ -1,0 +1,28 @@
+import { ArrowLeft } from "lucide-react";
+import { cn } from "../../styles/index.ts";
+import { BareLink, type LinkComponent } from "../link.tsx";
+
+export interface BackLinkProps {
+  href: string;
+  label: string;
+  /** The host's SPA link (the family LinkComponent contract) */
+  linkComponent?: LinkComponent;
+  className?: string;
+}
+
+/** Back link on detail pages: mono label + leading arrow, hidden on print. */
+export function BackLink({ href, label, linkComponent, className }: BackLinkProps) {
+  const Link = linkComponent ?? BareLink;
+  return (
+    <Link
+      className={cn(
+        "print-hide inline-flex items-center gap-1.5 font-mono text-xs text-ink-3 transition-colors hover:text-ink",
+        className,
+      )}
+      href={href}
+    >
+      <ArrowLeft aria-hidden="true" className="size-3.5" />
+      {label}
+    </Link>
+  );
+}

@@ -1,0 +1,202 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { GithubIcon } from "../src/brand/index.ts";
+import {
+  AuthorCard,
+  BackLink,
+  CommandPalette,
+  LockScreen,
+  MobileMenu,
+  PostList,
+  SiteNav,
+  TagList,
+  ViewAllLink,
+} from "../src/components/index.ts";
+import { StoryBar } from "../src/layout/index.ts";
+import { FailedImage } from "../src/media/index.ts";
+import { PrintButton } from "../src/print/index.ts";
+
+afterEach(() => {
+  cleanup();
+});
+
+const PALETTE_LABELS = {
+  title: "Search",
+  inputLabel: "Search query",
+  placeholder: "Type to search…",
+  results: "Results",
+  loading: "Loading…",
+  noResults: "No results",
+  empty: "Empty",
+  hintSelect: "Select",
+  hintOpen: "Open",
+  hintClose: "Close",
+};
+
+const LOCK_LABELS = {
+  eyebrow: "SEALED",
+  title: "Locked post",
+  description: "Enter passphrase",
+  label: "Passphrase",
+  placeholder: "••••",
+  show: "Show",
+  hide: "Hide",
+  submit: "Unlock",
+  pending: "Unlocking…",
+  wrong: "Wrong passphrase",
+};
+
+describe("CommandPalette", () => {
+  it("opens via custom event, ranks title > tags > description, and selects via keyboard", async () => {
+    // jsdom lacks scrollIntoView on elements
+    Element.prototype.scrollIntoView = vi.fn();
+    const onSelect = vi.fn();
+    const items = [
+      { id: "desc", title: "Alpha", description: "mentions rust here" },
+      { id: "tag", title: "Beta", tags: ["rust"] },
+      { id: "title", title: "Rust Guide" },
+    ];
+
+    render(<CommandPalette items={items} labels={PALETTE_LABELS} onSelect={onSelect} openEvent="open-palette" />);
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    fireEvent(window, new CustomEvent("open-palette"));
+    const input = await screen.findByRole("combobox");
+    fireEvent.change(input, { target: { value: "rust" } });
+
+    const options = screen.getAllByRole("option");
+    expect(options).toHaveLength(3);
+    expect(options[0]?.textContent).toContain("Rust Guide");
+    expect(options[1]?.textContent).toContain("Beta");
+    expect(options[2]?.textContent).toContain("Alpha");
+
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(onSelect).toHaveBeenCalledWith(items[1]);
+  });
+});
+
+describe("LockScreen", () => {
+  it("toggles passphrase visibility and surfaces wrong-passphrase alert while keeping input", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(false);
+    render(<LockScreen labels={LOCK_LABELS} onSubmit={onSubmit} seed="secret-post" />);
+
+    const input = screen.getByLabelText("Passphrase") as HTMLInputElement;
+    const submit = screen.getByRole("button", { name: "Unlock" }) as HTMLButtonElement;
+    expect(submit.disabled).toBe(true);
+    expect(input.type).toBe("password");
+
+    fireEvent.click(screen.getByRole("button", { name: "Show" }));
+    expect(input.type).toBe("text");
+
+    fireEvent.change(input, { target: { value: "wrong-key" } });
+    expect(submit.disabled).toBe(false);
+
+    fireEvent.submit(input.closest("form") as HTMLFormElement);
+    await waitFor(() => {
+      expect(screen.getByRole("alert").textContent).toBe("Wrong passphrase");
+    });
+    expect(onSubmit).toHaveBeenCalledWith("wrong-key");
+    expect(input.value).toBe("wrong-key");
+  });
+});
+
+describe("editorial atoms & cards", () => {
+  it("renders PostList, TagList exclude/links, BackLink and ViewAllLink", () => {
+    render(
+      <div>
+        <BackLink href="/blogs/" label="Back to posts" />
+        <PostList
+          items={[
+            {
+              slug: "hello",
+              title: "Hello Paper",
+              date: "2026-12-02",
+              meta: "4 min",
+              category: "Tech",
+              description: "Warm paper notes",
+              tags: ["Tech", "Design"],
+              locked: true,
+            },
+          ]}
+          labels={{ locked: "Locked", deck: "Deck" }}
+        />
+        <TagList hrefFor={(tag) => `/tags/${tag}/`} tags={["Design", "Notes"]} />
+        <ViewAllLink href="/blogs/" label="View all" />
+      </div>,
+    );
+
+    expect(screen.getByRole("link", { name: "Back to posts" }).getAttribute("href")).toBe("/blogs/");
+    expect(screen.getByRole("link", { name: "View all" }).getAttribute("href")).toBe("/blogs/");
+    expect(screen.getByRole("link", { name: "#Design" }).getAttribute("href")).toBe("/tags/Design/");
+    expect(screen.getByText("Hello Paper")).toBeTruthy();
+    expect(screen.getByText("Warm paper notes")).toBeTruthy();
+    // Category "Tech" is excluded from the PostList's TagList
+    expect(screen.queryByText("#Tech")).toBeNull();
+  });
+
+  it("renders AuthorCard fallback, FailedImage, StoryBar and GithubIcon", () => {
+    render(
+      <div>
+        <AuthorCard name="ZJ" postmark={{ top: "CC", bottom: "BY-NC-SA" }} subtitle="License note" />
+        <FailedImage alt="Missing diagram" caption />
+        <StoryBar label="CHAPTERS" sections={[{ id: "s1", no: "01", label: "Intro" }]} />
+        <GithubIcon data-testid="gh" />
+      </div>,
+    );
+
+    expect(screen.getByText("ZJ")).toBeTruthy();
+    expect(screen.getByText("BY-NC-SA")).toBeTruthy();
+    expect(screen.getByText("Missing diagram")).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "CHAPTERS" })).toBeTruthy();
+    expect(screen.getByTestId("gh").tagName.toLowerCase()).toBe("svg");
+  });
+
+  it("renders PrintButton and closes MobileMenu on Escape", () => {
+    const onClose = vi.fn();
+    render(
+      <div>
+        <PrintButton brand="ZJBlog" label="Print" title="Hello" />
+        <MobileMenu id="nav-sheet" label="Mobile navigation" onClose={onClose} open>
+          <a href="/blogs/">Blogs</a>
+        </MobileMenu>
+      </div>,
+    );
+
+    expect(screen.getByRole("button", { name: "Print" }).className).toContain("print-hide");
+    expect(screen.getByRole("navigation", { name: "Mobile navigation" }).id).toBe("nav-sheet");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders SiteNav with active pill, opens the sheet, and folds it on item click", async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    render(
+      <SiteNav
+        brand={<span>ZJ</span>}
+        collapseKey="/blogs/"
+        items={[
+          { active: true, href: "/blogs/", label: "Blogs" },
+          { href: "/about/", label: "About" },
+        ]}
+        labels={{ close: "Close menu", menu: "Mobile navigation", open: "Open menu" }}
+        menuId="site-sheet"
+      />,
+    );
+
+    // Desktop link carries aria-current; hamburger renders folded
+    expect(screen.getByRole("link", { name: "Blogs" }).getAttribute("aria-current")).toBe("page");
+    const hamburger = screen.getByRole("button", { name: "Open menu" });
+    expect(hamburger.getAttribute("aria-expanded")).toBe("false");
+
+    fireEvent.click(hamburger);
+    expect(screen.getByRole("button", { name: "Close menu" }).getAttribute("aria-expanded")).toBe("true");
+
+    // The sheet mounts collapsed (0fr) and becomes accessible once expanded
+    const sheet = await screen.findByRole("navigation", { name: "Mobile navigation" });
+    fireEvent.click(sheet.querySelector('a[href="/about/"]') as HTMLElement);
+    expect(screen.getByRole("button", { name: "Open menu" }).getAttribute("aria-expanded")).toBe("false");
+  });
+});

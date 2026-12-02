@@ -11,13 +11,14 @@ import {
   Phone,
 } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
+import { GithubIcon } from "../../brand/GithubIcon.tsx";
 import { Tape } from "../../paper/index.ts";
 import { CARD, CHIP, cn, EYEBROW } from "../../styles/index.ts";
 import { SectionHeading } from "../SectionHeading/index.ts";
 import type { DossierBand, DossierBlock, DossierEntry, DossierIconName, DossierSheet } from "./dossier.ts";
 
-/** The icons a sheet may name (DOSSIER_ICON_NAMES order); `github` is a
- *  brand mark lucide does not ship — the host passes it via `icons`. */
+/** The icons a sheet may name (DOSSIER_ICON_NAMES order); `github` rides
+ *  the package brand mark and can still be overridden via `icons`. */
 const DEFAULT_ICONS: Partial<Record<DossierIconName, ComponentType<{ className?: string; "aria-hidden"?: "true" }>>> = {
   cake: Cake,
   briefcase: Briefcase,
@@ -29,6 +30,7 @@ const DEFAULT_ICONS: Partial<Record<DossierIconName, ComponentType<{ className?:
   phone: Phone,
   mail: Mail,
   "message-circle": MessageCircle,
+  github: GithubIcon,
 };
 
 export interface DossierSheetViewProps {

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { cn } from "../../styles/index.ts";
 import { Collapse } from "../Collapse/index.ts";
 
@@ -6,6 +6,10 @@ export interface MobileMenuProps {
   open: boolean;
   /** Accessible label for the menu region */
   label: string;
+  /** Optional element id (matches the trigger button's aria-controls) */
+  id?: string;
+  /** Called on Escape while open */
+  onClose?: () => void;
   /** The menu items (the host's links/buttons — item clicks close the menu
    *  through the host's own handlers) */
   children: ReactNode;
@@ -29,11 +33,28 @@ export interface MobileMenuProps {
 export function MobileMenu({
   open,
   label,
+  id,
+  onClose,
   children,
   topClass = "top-14",
   maxHeightClass = "max-h-[calc(100dvh-3.5rem)]",
   className,
 }: MobileMenuProps) {
+  useEffect(() => {
+    if (!open || !onClose) {
+      return;
+    }
+    const onKeydown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeydown);
+    return () => {
+      window.removeEventListener("keydown", onKeydown);
+    };
+  }, [open, onClose]);
+
   return (
     <Collapse
       className={cn(
@@ -48,7 +69,7 @@ export function MobileMenu({
       )}
       open={open}
     >
-      <nav aria-label={label} className="overflow-hidden">
+      <nav aria-label={label} className="overflow-hidden" id={id}>
         <div className={cn("overflow-y-auto overscroll-contain p-3", maxHeightClass)}>
           <div className="flex flex-col py-1">{children}</div>
         </div>

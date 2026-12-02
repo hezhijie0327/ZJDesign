@@ -5,4 +5,5 @@ export { Footer } from "./Footer.tsx";
 export { NavBar, type NavBarProps } from "./NavBar.tsx";
 export { Reader, type ReaderProps } from "./Reader.tsx";
 export { type ScrollDirection, ScrollTo } from "./ScrollTo.tsx";
+export { StoryBar, type StoryBarProps, type StorySection } from "./StoryBar.tsx";
 export { TableOfContents, type TableOfContentsProps, type TocItem } from "./TableOfContents.tsx";

@@ -1,7 +1,6 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import type { ReactNode } from "react";
-
 import { CARD, cn } from "../../styles/index.ts";
+import { BareLink, type LinkComponent } from "../link.tsx";
 
 export interface PostNavLinkItem {
   slug: string;
@@ -16,8 +15,8 @@ export interface PostNavProps {
   /** Full href override per link (a hash router, a query form) — defaults
    *  to `${hrefBase}${slug}/` */
   hrefFor?: (item: PostNavLinkItem) => string;
-  /** The host's SPA link (href passthrough — ProjectCard's contract) */
-  linkComponent?: (props: { href: string; className?: string; children: ReactNode }) => ReactNode;
+  /** The host's SPA link (the family LinkComponent contract) */
+  linkComponent?: LinkComponent;
   /** Localized labels: the nav's aria-label and the two direction words */
   labels: { nav: string; prev: string; next: string };
   className?: string;
@@ -32,14 +31,7 @@ export function PostNav({ prev, next, hrefBase = "/", hrefFor, linkComponent, la
   if (!prev && !next) {
     return null;
   }
-  const Link =
-    linkComponent ??
-    ((props: { href: string; className?: string; children: ReactNode }) => (
-      // no SPA router in a bare host — a plain anchor keeps the demo honest
-      <a className={props.className} href={props.href}>
-        {props.children}
-      </a>
-    ));
+  const Link = linkComponent ?? BareLink;
   const cardClass = cn(CARD, "p-4 transition-all hover:-translate-y-0.5 hover:border-accent hover:shadow-pop");
   return (
     <nav

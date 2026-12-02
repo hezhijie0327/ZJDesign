@@ -1,0 +1,132 @@
+import { Menu, X } from "lucide-react";
+import { type ReactNode, useEffect, useState } from "react";
+import { NavBar } from "../../layout/NavBar.tsx";
+import { cn, ICON_BTN } from "../../styles/index.ts";
+import { BareLink, type LinkComponent } from "../link.tsx";
+import { MobileMenu } from "../MobileMenu/MobileMenu.tsx";
+
+export interface SiteNavItem {
+  href: string;
+  label: string;
+  /** Current-section marker (aria-current="page" + the active pill) */
+  active?: boolean;
+}
+
+export interface SiteNavLabels {
+  /** Mobile sheet aria-label */
+  menu: string;
+  /** Hamburger aria-label/title, open & folded states */
+  open: string;
+  close: string;
+}
+
+export interface SiteNavProps {
+  /** Left brand zone (the host's Wordmark link) */
+  brand: ReactNode;
+  /** Nav items: desktop pill links + the mobile sheet entries */
+  items: SiteNavItem[];
+  /** Right action cluster (search / theme / install …) rendered before the hamburger */
+  actions?: ReactNode;
+  /** The host's SPA link (the family LinkComponent contract) */
+  linkComponent?: LinkComponent;
+  labels: SiteNavLabels;
+  /** Element id for the mobile sheet (matches the trigger's aria-controls) */
+  menuId?: string;
+  /** Collapse the sheet when this value changes (pass the SPA route/href) */
+  collapseKey?: string;
+  className?: string;
+}
+
+/** The family site navigation: NavBar + desktop pill links (center) + the
+ *  hamburger-driven MobileMenu sheet with the same items. Owns the sheet's
+ *  open state — Escape and a `collapseKey` change (SPA navigation) fold it. */
+export function SiteNav({
+  brand,
+  items,
+  actions,
+  linkComponent,
+  labels,
+  menuId,
+  collapseKey,
+  className,
+}: SiteNavProps) {
+  const [open, setOpen] = useState(false);
+
+  // Fold the sheet after navigation (including back/forward) so it never
+  // covers the new page.
+  useEffect(() => {
+    if (collapseKey !== undefined) {
+      setOpen(false);
+    }
+  }, [collapseKey]);
+
+  const Link = linkComponent ?? BareLink;
+
+  return (
+    <>
+      <NavBar
+        actions={
+          <>
+            {actions}
+            <button
+              aria-controls={menuId}
+              aria-expanded={open}
+              aria-label={open ? labels.close : labels.open}
+              className={cn(ICON_BTN, "md:hidden")}
+              onClick={() => {
+                setOpen(!open);
+              }}
+              title={open ? labels.close : labels.open}
+              type="button"
+            >
+              {open ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
+            </button>
+          </>
+        }
+        center={
+          <nav className="hidden items-center gap-1 md:flex">
+            {items.map((item) => (
+              <Link
+                ariaCurrent={item.active ? "page" : undefined}
+                className={cn(
+                  "relative rounded-full px-3 py-1.5 text-sm transition-colors",
+                  item.active ? "font-medium text-ink" : "text-ink-2 hover:text-ink",
+                )}
+                href={item.href}
+                key={item.href}
+              >
+                {item.label}
+                {item.active && (
+                  <span className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-accent-strong" />
+                )}
+              </Link>
+            ))}
+          </nav>
+        }
+        className={className}
+      >
+        {brand}
+      </NavBar>
+
+      {/* Mobile sheet: page links only — everything else already lives in the action row */}
+      <MobileMenu id={menuId} label={labels.menu} onClose={() => setOpen(false)} open={open}>
+        {items.map((item) => (
+          <Link
+            ariaCurrent={item.active ? "page" : undefined}
+            className={cn(
+              "rounded-lg px-3 py-2 text-sm transition-colors",
+              item.active ? "bg-surface-2 font-medium text-ink" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
+            )}
+            href={item.href}
+            key={item.href}
+            onClick={() => {
+              setOpen(false);
+            }}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </MobileMenu>
+    </>
+  );
+}

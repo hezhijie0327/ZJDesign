@@ -1,8 +1,9 @@
-import { ArrowUpRight, ImageOff } from "lucide-react";
-import type { ReactNode } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { useImgFallback } from "../../hooks/index.ts";
+import { FailedImage } from "../../media/FailedImage.tsx";
 import { Tape } from "../../paper/index.ts";
 import { CARD_HOVER, cn } from "../../styles/index.ts";
+import type { LinkComponent } from "../link.tsx";
 
 /** The domain line for a project link: GitHub links show owner/repo,
  *  everything else uses the hostname. Pure helper — the host supplies its
@@ -35,8 +36,8 @@ export interface ProjectCardProps {
   image?: string;
   /** The card's destination — rendered through the `link` render prop */
   link: string;
-  /** The link wrapper: the host's SPA Link (href passthrough) */
-  linkComponent?: (props: { href: string; className?: string; children: ReactNode }) => ReactNode;
+  /** The link wrapper: the host's SPA link (the family LinkComponent contract) */
+  linkComponent?: LinkComponent;
   domain?: string;
   /** ISO date printed under the description */
   date?: string;
@@ -70,7 +71,7 @@ export function ProjectCard({
   showDate = true,
   className,
 }: ProjectCardProps) {
-  const [coverFailed, markCoverFailed] = useImgFallback(image);
+  const [coverFailed, markCoverFailed, coverRef] = useImgFallback(image);
   const Heading = heading;
   // Short name for the cover: the main name before " - " so long titles do
   // not wrap on the cover
@@ -88,14 +89,10 @@ export function ProjectCard({
       <div className="relative overflow-hidden border-b border-line">
         {image ? (
           coverFailed ? (
-            <div
-              className={cn(
-                "grid w-full place-items-center bg-surface-2 text-ink-3",
-                compact ? "aspect-[16/9]" : "aspect-[2/1] sm:aspect-[16/10]",
-              )}
-            >
-              <ImageOff aria-hidden="true" className="size-6" />
-            </div>
+            <FailedImage
+              alt={title}
+              className={cn("w-full", compact ? "aspect-[16/9]" : "aspect-[2/1] sm:aspect-[16/10]")}
+            />
           ) : (
             <img
               alt={title}
@@ -106,6 +103,7 @@ export function ProjectCard({
               height={360}
               loading="lazy"
               onError={markCoverFailed}
+              ref={coverRef}
               src={image}
               width={640}
             />
