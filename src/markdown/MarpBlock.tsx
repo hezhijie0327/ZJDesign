@@ -90,7 +90,8 @@ export function MarpBlock({ code, html = false }: MarpBlockProps) {
         __html: `<style>
 [data-zjs-marp] { container-type: inline-size; }
 [data-zjs-marp] div.marpit { zoom: tan(atan2(100cqw, 1280px)); }
-</style>${result.css}<div class="marpit deck-embed-body" data-deck-content>${result.html}</div>`,
+${result.css}
+</style><div class="marpit deck-embed-body" data-deck-content>${result.html}</div>`,
       }}
     />
   );
