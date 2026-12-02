@@ -1,3 +1,4 @@
+export { Wordmark } from "../brand/index.ts";
 export { AppShell, type AppShellProps } from "./AppShell.tsx";
 export { BackToTop } from "./BackToTop.tsx";
 export { Footer } from "./Footer.tsx";
