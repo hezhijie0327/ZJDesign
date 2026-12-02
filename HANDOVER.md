@@ -134,6 +134,21 @@ package side.
   aria-hidden/tabIndex/translate refinement; useImgFallback lost the
   prerendered re-arm ref in extraction.
 
+## Residue — the short true list (after round 5)
+
+1. ZJStudio JobsPage ledger table → package Table (records shape — verify
+   cells then swap; the other ZJStudio/zjsearch tables kept semantic raw
+   markup by decision).
+2. ZJStudio library/Lightbox darkroom: the dialog chrome → Modal +
+   useDialogFocus (the retouch controls stay domain); the #121110/#17150f
+   tints need the fixed-dark-chrome decision.
+3. blog prose.css: the rule-by-rule trim against the package prose.css
+   (the local file keeps the typography wiring + app-only rules).
+4. ZJStudio lib/styles BTN_GOLD_SM: single consumer — rename upstream or
+   accept as the studio's gold CTA tier (decision).
+5. zjsearch SearchBox + image/Lightbox fixed-dark: documented decisions,
+   stay app-side.
+
 ## Queue — zjsearch (0-residual sweep)
 
 1. AttachmentImg / result-card atoms → package (user-named).
