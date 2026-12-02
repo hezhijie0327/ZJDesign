@@ -4,15 +4,18 @@ export { GeoBlock } from "./GeoBlock.tsx";
 export { buildFamilyMap, Markdown, type MarkdownProps, useMathPlugins } from "./Markdown.tsx";
 export { codeTextOf, MermaidBlock, type MermaidBlockProps } from "./MermaidBlock.tsx";
 export { MARP_THEME_CSS } from "./marp-theme.ts";
-export { compileDeck, type DeckResult } from "./marpCompile.ts";
+export { compileDeck, createMarp, type DeckResult } from "./marpCompile.ts";
 export { inlineMdHtml, MD } from "./md.ts";
 export { PlantUmlBlock } from "./PlantUmlBlock.tsx";
 export { mountDeckIslands, Prose, type ProseLabels, type ProseProps } from "./Prose.tsx";
 export {
+  CJK_REMARK,
+  EDITORIAL_REMARK_TAIL,
   holdBackTail,
   normalizeEmphasis,
   plantumlUrl,
   remarkCallouts,
+  remarkGfm,
   remarkHtmlFallback,
   remarkMark,
   SHARED_REMARK,

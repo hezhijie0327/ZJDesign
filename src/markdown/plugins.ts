@@ -164,29 +164,26 @@ export const remarkHtmlFallback = function remarkHtmlFallback() {
   };
 };
 
-/** The eager chain every AI-markdown surface mounts (order mirrors
-    ZJBlog's content.ts); the math pipeline stays lazy beside it --
-    `sharedRemarkWithMath` slots it right after remark-gfm, the blog's
-    own position (one tail, two heads -- the chain cannot drift). */
-const SHARED_TAIL: PluggableList = [
-  // CJK-adjacent emphasis (the taught bold-lead opening's natural Chinese
-  // realization: `**lead-in:**glued-to-the-following-text`): the closer
-  // sits between punctuation and a CJK letter, which CommonMark's
-  // right-flanking rule rejects, so the whole span renders literally.
-  // The plugin re-resolves attention runs with CJK-aware flanking -- the
-  // same taught grammar, parsed correctly (normalizeEmphasis's sibling
-  // fix, at the parser level so every emphasis character benefits). The
-  // gfm-strikethrough companion covers the ~~ tilde syntax: the base
-  // plugin only patches CommonMark's emphasis, gfm strikethrough carries
-  // its own delimiter machinery.
-  remarkCjkFriendly,
-  remarkCjkFriendlyGfmStrikethrough,
+/** CJK-aware emphasis + GFM strikethrough pair (shared by full and inline pipelines). */
+export const CJK_REMARK: PluggableList = [remarkCjkFriendly, remarkCjkFriendlyGfmStrikethrough];
+
+/** Trusted-author editorial remark tail (everything in `SHARED_TAIL` except
+ *  `remarkHtmlFallback`, so author-written HTML passes through to rehype-raw). */
+export const EDITORIAL_REMARK_TAIL: PluggableList = [
+  ...CJK_REMARK,
   remarkMark,
   remarkEmoji,
   remarkCallouts,
   remarkDeflist,
-  remarkHtmlFallback,
 ];
+
+export { remarkGfm };
+
+/** The eager chain every AI-markdown surface mounts (order mirrors
+    ZJBlog's content.ts); the math pipeline stays lazy beside it --
+    `sharedRemarkWithMath` slots it right after remark-gfm, the blog's
+    own position (one tail, two heads -- the chain cannot drift). */
+const SHARED_TAIL: PluggableList = [...EDITORIAL_REMARK_TAIL, remarkHtmlFallback];
 
 export const SHARED_REMARK: PluggableList = [remarkGfm, ...SHARED_TAIL];
 

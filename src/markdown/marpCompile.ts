@@ -27,13 +27,18 @@ export interface DeckResult {
   count: number;
 }
 
-function createMarp(html: boolean): Marp {
+/** Create a family-configured Marp instance pinned back to Marpit semantics
+ *  with the family callouts, mark, tasklist, deflist plugins and `zjblog` theme.
+ *  Pass `math: true` for build-time decks that emit KaTeX HTML (and `math: false`
+ *  for pure theme CSS extraction). */
+export function createMarp(options: { math?: boolean; html?: boolean } = {}): Marp {
+  const { math = false, html = false } = options;
   const marp = new Marp({
     inlineSVG: false,
     looseYAML: false,
     cssContainerQuery: false,
     emoji: { shortcode: true, unicode: false },
-    math: false,
+    math: math ? "katex" : false,
     script: false,
     slug: false,
     markdown: {
@@ -57,7 +62,7 @@ function getMarp(html: boolean): Marp {
   const key = html ? "1" : "0";
   let marp = marpCache.get(key);
   if (!marp) {
-    marp = createMarp(html);
+    marp = createMarp({ html });
     marpCache.set(key, marp);
   }
   return marp;
