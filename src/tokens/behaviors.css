@@ -32,6 +32,13 @@ html {
   animation: fade-up 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Lightbox backdrop scrim: dialog::backdrop cannot be targeted by utilities
+   (the component's backdrop:bg-transparent drops the UA default); --scrim is
+   physical black that never flips with the theme. */
+.lightbox::backdrop {
+  background: var(--scrim);
+}
+
 .lightbox[open]::backdrop {
   animation: fade-in 0.2s ease-out both;
 }
