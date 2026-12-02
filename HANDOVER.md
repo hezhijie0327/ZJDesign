@@ -6,17 +6,45 @@ reached zero residual UI (round 7, pushed). The remaining repos (ZJKVM /
 zjsearch / ZJStudio) should adopt the same bricks next. Delete this file when
 the list is empty.
 
-## State: blog DONE (9bce955) — ZJKVM / zjsearch / ZJStudio sweeps & optional i18n/tools round remain
+## State: blog COMPLETE showcase (361ecd4) — ready to sweep ZJKVM / zjsearch / ZJStudio
 
-ZJDesign published through `0.2.0-f382109` (npm `latest`). blog committed &
-pushed rounds 7–8 (`e9e9f2e`, `9bce955`; down to 69 source files total):
-`src/components/` has only 2 router shells (`Shell`, `Navigation`),
-`src/features/` has only `moments/` (3D photo wall easter egg),
-`src/styles/` has only 12-line `global.css`, `src/lib/` has only
-`i18n.ts` / `pageData.ts` / `router.tsx` / `types.ts`, and `tools/` dropped
-`crypto.ts`, `callouts.ts`, `deckCallouts.ts`, `deckTheme.css`, `html.ts`,
-`shiki.ts`, and `family-marks/`. Verified `pnpm run ci` green against
-`0.2.0-f382109`.
+ZJDesign published through `0.2.0-3cfc5a4` (npm `latest`). blog committed &
+pushed rounds 7–9 (`e9e9f2e`, `9bce955`, `361ecd4`; down from 103 to **67**
+source files total, net −5,061 lines across the 3 commits): every UI brick,
+shared UI i18n catalog, stylesheet, deck compiler, and sealing helper comes
+from `@hezhijie0327/zjdesign`. Verified `pnpm run ci` green against
+`0.2.0-3cfc5a4`.
+
+## Done in round 9 (pushed)
+
+- ZJDesign (`3cfc5a4`):
+  - New subpath `./i18n` (also re-exported from `.`): `LocaleProvider`,
+    `useZjLocale`, `useZjT`, `createTranslator`, `normalizeLocale`,
+    `readLocalePreference`, `storeLocalePreference`, and built-in `en` /
+    `zh-CN` catalogs strictly for package UI components (playground keeps its
+    own independent i18n).
+  - Made `labels` optional (defaulting to `useZjT()`) across `ThemeToggle`,
+    `LanguageToggle`, `InstallAppButton`, `SiteNav`, `MobileMenu`, `AppShell`,
+    `BackToTop`, `TableOfContents`, `CopyButton`, `ClickToCopy`, `PrintButton`,
+    `LockScreen`, `CommandPalette`, `PostNav`, `PostList`, `Prose`,
+    `DeckViewer`, `LightboxViewer`, `GiscusComments`, `NotFound`,
+    `SealedDossier`.
+  - Exported `GiscusConfig` (`./comments`) and added `OgCard` (`./brand`).
+  - Extended `compileDeck` (`math`/`highlight`/`demoteHeadings`/
+    `rewriteRelativeImage`/`measureImage`/`stripPageRule`, still browser-safe)
+    - exported `renderDeckEmbed` (`./markdown`).
+  - Added callback-based `createLockedImageRegistry` (`./crypto/node`, zero
+    `sharp` dependency).
+- blog (`361ecd4`, 23 files, +136/−900):
+  - Wrapped `App` in package `LocaleProvider`, trimmed 58 shared UI keys from
+    `en.ts`/`zh-CN.ts` and dropped redundant `labels` props across all pages,
+    `Shell`, `Navigation`, and `CommandPalette`; `lib/i18n.ts` shrunk to 48
+    lines.
+  - `OgPage` → `brand/OgCard`; `config/site.ts` → `GiscusConfig` from
+    `./comments`.
+  - Deleted `tools/deck.ts` (248 lines) and `tools/types/` (replaced with
+    `@types/topojson-client`); slimmed `tools/lockedImages.ts` onto package
+    `createLockedImageRegistry`.
 
 ## Done in round 8 (pushed)
 
