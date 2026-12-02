@@ -2,6 +2,7 @@ import {
   AutoGrowTextarea,
   CompactPager,
   EmptyState,
+  formatTokens,
   Icon,
   Meter,
   PostNav,
@@ -16,9 +17,22 @@ import {
   Table,
   Tabs,
   Typography,
+  UsageFooter,
 } from "@hezhijie0327/zjdesign";
 import { CARD_HOVER, CHIP, cn, DIVIDE_LIST, LIST_ROW, META, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
-import { BookOpen, Camera, Check, Inbox, ListTodo, Printer, Settings } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  BookOpen,
+  BrainCircuit,
+  Camera,
+  Check,
+  Database,
+  Inbox,
+  ListTodo,
+  Printer,
+  Settings,
+} from "lucide-react";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
@@ -351,6 +365,63 @@ export function PostNavDemo() {
         next={{ slug: "postnav-demo-next", title: t("demo.display.postNavNextTitle") }}
         prev={{ slug: "postnav-demo-prev", title: t("demo.display.postNavPrevTitle") }}
       />
+    </DemoCard>
+  );
+}
+
+export function UsageFooterDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <div className="space-y-5">
+        <UsageFooter
+          model={{
+            icon: <BrainCircuit aria-hidden="true" className="size-3" />,
+            name: "glm-5.3",
+            title: t("usage.modelTitle"),
+          }}
+          outcome={{ text: t("usage.finishOk"), tone: "ok" }}
+          segments={[
+            {
+              icon: <ArrowUp aria-hidden="true" className="size-3" />,
+              title: t("usage.input"),
+              value: formatTokens(128_400),
+            },
+            {
+              icon: <ArrowDown aria-hidden="true" className="size-3" />,
+              title: t("usage.output"),
+              value: formatTokens(4_211),
+            },
+            {
+              icon: <Database aria-hidden="true" className="size-3" />,
+              title: t("usage.cached"),
+              value: formatTokens(96_300),
+            },
+          ]}
+        />
+        <UsageFooter
+          halt={{ detail: t("usage.haltDetail"), label: t("usage.haltLabel") }}
+          model={{
+            icon: <BrainCircuit aria-hidden="true" className="size-3" />,
+            name: "glm-5.3-air",
+            title: t("usage.modelTitle"),
+          }}
+          outcome={{ text: t("usage.finishLength"), tone: "warn" }}
+          segments={[
+            {
+              icon: <ArrowUp aria-hidden="true" className="size-3" />,
+              title: t("usage.input"),
+              value: formatTokens(900_000),
+            },
+            {
+              icon: <ArrowDown aria-hidden="true" className="size-3" />,
+              title: t("usage.output"),
+              value: formatTokens(64),
+            },
+          ]}
+        />
+        <UsageFooter outcome={{ text: t("usage.finishRefusal"), tone: "danger" }} />
+      </div>
     </DemoCard>
   );
 }

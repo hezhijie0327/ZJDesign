@@ -151,6 +151,7 @@ export const ZH: Record<StringKey, string> = {
   "demo.display.projectCard": "精选作品卡：胶带、封面、序号/域名、serif 标题。",
   "demo.display.tabs": "下划线标签行（ZJSearch 结果页标签语言）。",
   "demo.display.settings": "SettingsCard / SettingRow / SectionLabel / CompactPager——偏好设置页套件。",
+  "demo.display.usageFooter": "AI 运行元信息行：模型芯片、token 簇、守卫提示与传输结果。",
   "demo.display.autoGrow": "随内容长高的文本域，封顶 maxHeight。",
   "demo.display.sectionHeadingTitle": "列表页标题",
   "demo.display.sectionHeadingSection": "一个节标题",
@@ -231,6 +232,17 @@ export const ZH: Record<StringKey, string> = {
   "deck.slide": "幻灯片",
   "deck.slideN": "第 {n} / {m} 页",
 
+  // usage footer
+  "usage.modelTitle": "响应报告的模型",
+  "usage.input": "输入 token",
+  "usage.output": "输出 token",
+  "usage.cached": "缓存命中输入（按缓存档计价）",
+  "usage.haltLabel": "守卫终止",
+  "usage.haltDetail": "研究循环到达轮次预算——写作者基于已收集内容成稿。",
+  "usage.finishOk": "已完成",
+  "usage.finishLength": "在长度上限处截断",
+  "usage.finishRefusal": "模型拒绝作答",
+
   // layout extras
   "layout.backToTop": "回到顶部",
   "layout.backToTopNote": "浮动回顶按钮在过折（400px）后出现——滚动页面即可见到。",
@@ -283,6 +295,7 @@ export const ZH: Record<StringKey, string> = {
   "demoTitle.display.tabs": "标签页",
   "demoTitle.display.settings": "偏好设置件",
   "demoTitle.display.autoGrow": "自适应文本域",
+  "demoTitle.display.usageFooter": "用量页脚",
   "demoTitle.display.dossier": "档案纸",
   "demoTitle.display.map": "旅行地图",
   "demoTitle.charts.statCard": "统计卡",

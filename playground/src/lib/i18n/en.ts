@@ -76,6 +76,7 @@ export const EN = {
   "demo.display.projectCard": "The selected-work card: tape, cover, index/domain, serif title.",
   "demo.display.tabs": "The underline tab row (the ZJSearch results-tab language).",
   "demo.display.settings": "SettingsCard / SettingRow / SectionLabel / CompactPager — the settings-page kit.",
+  "demo.display.usageFooter": "The AI run meta line: model chip, token clusters, guard note and transport outcome.",
   "demo.display.autoGrow": "Textarea that grows with its content up to a max height.",
   "demo.display.sectionHeadingTitle": "The list page title",
   "demo.display.sectionHeadingSection": "A section heading",
@@ -236,6 +237,17 @@ export const EN = {
   "deck.slide": "Slide",
   "deck.slideN": "Slide {n} of {m}",
 
+  // usage footer
+  "usage.modelTitle": "The model the response reported",
+  "usage.input": "Input tokens",
+  "usage.output": "Output tokens",
+  "usage.cached": "Cached input (billed at the cache tier)",
+  "usage.haltLabel": "Stopped by a guard",
+  "usage.haltDetail": "The research loop hit its round budget — the writer ran on what had been gathered.",
+  "usage.finishOk": "Completed",
+  "usage.finishLength": "Truncated at the length limit",
+  "usage.finishRefusal": "The model declined",
+
   // layout extras
   "layout.backToTop": "Back to top",
   "layout.backToTopNote": "The floating back-to-top appears past the fold (400px) — scroll the page to meet it.",
@@ -289,6 +301,7 @@ export const EN = {
   "demoTitle.display.tabs": "Tabs",
   "demoTitle.display.settings": "SettingParts",
   "demoTitle.display.autoGrow": "AutoGrowTextarea",
+  "demoTitle.display.usageFooter": "UsageFooter",
   "demoTitle.display.dossier": "DossierSheet",
   "demoTitle.display.map": "MapShowcase",
   "demoTitle.charts.statCard": "StatCard",

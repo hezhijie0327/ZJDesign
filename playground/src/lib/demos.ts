@@ -210,6 +210,13 @@ export const GROUPS: DemoGroup[] = [
         component: display.AutoGrowDemo,
       },
       {
+        id: "usage-footer",
+        title: "UsageFooter",
+        descKey: "demo.display.usageFooter",
+        titleKey: `demoTitle.display.usageFooter` as StringKey,
+        component: display.UsageFooterDemo,
+      },
+      {
         id: "dossier",
         title: "DossierSheet",
         descKey: "demo.display.dossier",
