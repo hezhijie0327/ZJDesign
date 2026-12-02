@@ -13,8 +13,10 @@ export interface NotFoundProps {
   description?: string;
   /** Return-home button label (defaults to package i18n catalog) */
   actionLabel?: string;
-  /** Return destination href (defaults to "/") */
+  /** Return destination href (defaults to "/"; ignored when `onAction` is supplied) */
   href?: string;
+  /** Optional button click handler replacing the link action (e.g. imperative router navigation) */
+  onAction?: () => void;
   /** Host SPA link component (defaults to plain anchor) */
   linkComponent?: LinkComponent;
   /** Custom leading icon (defaults to Compass) */
@@ -30,12 +32,14 @@ export function NotFound({
   description,
   actionLabel,
   href = "/",
+  onAction,
   linkComponent,
   icon,
   className,
 }: NotFoundProps) {
   const t = useZjT();
   const Link = linkComponent ?? BareLink;
+  const label = actionLabel ?? t("notFound.action");
 
   return (
     <div
@@ -50,9 +54,15 @@ export function NotFound({
         <Tape className="-top-3 right-10 w-20 rotate-[4deg] bg-accent-soft/60" />
         <EmptyState
           action={
-            <Link className={cn(PAPER_STRIP, STRIP_PRIMARY)} href={href}>
-              {actionLabel ?? t("notFound.action")}
-            </Link>
+            onAction ? (
+              <button className={cn(PAPER_STRIP, STRIP_PRIMARY)} onClick={onAction} type="button">
+                {label}
+              </button>
+            ) : (
+              <Link className={cn(PAPER_STRIP, STRIP_PRIMARY)} href={href}>
+                {label}
+              </Link>
+            )
           }
           bare
           className="paper-note px-6 py-14 sm:px-10"
