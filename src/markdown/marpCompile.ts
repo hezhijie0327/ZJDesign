@@ -16,6 +16,7 @@ import { tasklist } from "@mdit/plugin-tasklist";
 import markdownItDeflist from "markdown-it-deflist";
 
 import { deckCallouts } from "./deckCallouts.ts";
+import { decodeEntities, escapeAttr, escapeHtml } from "./escapeHtml.ts";
 import { MARP_THEME_CSS } from "./marp-theme.ts";
 import { translateFlowToMermaid, translateSequenceToMermaid } from "./plugins.ts";
 
@@ -68,12 +69,6 @@ function getMarp(html: boolean): Marp {
   return marp;
 }
 
-const escapeAttr = (value: string): string =>
-  value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-
-const escapeHtmlText = (value: string): string =>
-  value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-
 /** Per-slide post-processing (the runtime subset): strip id + stamp
  *  data-slide, wrap the body in .deck-body (the player's overflow fitting
  *  scales an over-tall page instead of clipping it), inject presenter
@@ -85,12 +80,7 @@ function postProcessSlide(page: string, index: number, notes: readonly string[])
   html = html.replace(
     /<pre><code(?: class="language-([\w#+.-]+)")?>([\s\S]*?)<\/code><\/pre>/g,
     (match, lang: string | undefined, code: string) => {
-      const decoded = code
-        .replaceAll("&lt;", "<")
-        .replaceAll("&gt;", ">")
-        .replaceAll("&quot;", '"')
-        .replaceAll("&#39;", "'")
-        .replaceAll("&amp;", "&");
+      const decoded = decodeEntities(code);
       if (lang === "sequence" || lang === "flow") {
         const chart = lang === "sequence" ? translateSequenceToMermaid(decoded) : translateFlowToMermaid(decoded);
         return `<div class="mermaid-placeholder" data-chart="${escapeAttr(chart)}"></div>`;
@@ -109,7 +99,7 @@ function postProcessSlide(page: string, index: number, notes: readonly string[])
     (_match: string, open: string, inner: string) => `${open}<div class="deck-body">${inner}</div></section>`,
   );
   if (notes.length > 0) {
-    const body = notes.map((note) => `<p>${escapeHtmlText(note)}</p>`).join("");
+    const body = notes.map((note) => `<p>${escapeHtml(note)}</p>`).join("");
     html = html.replace(/<\/section>\s*$/, `<aside class="deck-notes">${body}</aside></section>`);
   }
   return html;

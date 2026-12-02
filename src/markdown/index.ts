@@ -1,5 +1,6 @@
 export { CODE_LANGS, CodeCard } from "./CodeCard.tsx";
 export { deckCallouts } from "./deckCallouts.ts";
+export { decodeEntities, escapeAttr, escapeHtml } from "./escapeHtml.ts";
 export { GeoBlock } from "./GeoBlock.tsx";
 export { buildFamilyMap, Markdown, type MarkdownProps, useMathPlugins } from "./Markdown.tsx";
 export { codeTextOf, MermaidBlock, type MermaidBlockProps } from "./MermaidBlock.tsx";
@@ -26,4 +27,5 @@ export {
 export { rehypeRawAllow } from "./rawHtml.ts";
 export { StlBlock } from "./StlBlock.tsx";
 export { Streamdown, type StreamdownProps } from "./Streamdown.tsx";
+export { type CodeHighlighterOptions, createCodeHighlighter, SHIKI_DARK, SHIKI_LIGHT } from "./shiki.ts";
 export { extractToc, slugifyHeading, type TocItem as SlugTocItem } from "./slug.ts";
