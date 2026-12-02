@@ -15,7 +15,7 @@
 
 /** Round icon button (shared by navigation bar / footer / action areas) */
 export const ICON_BTN =
-  "grid size-9 place-items-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink";
+  "grid size-9 place-items-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-40";
 
 /** Card container: hairline border + surface background + soft warm shadow */
 export const CARD = "rounded-2xl border border-line bg-surface shadow-card";
@@ -180,7 +180,7 @@ export const SCROLLBAR_NONE = "[scrollbar-width:none] [&::-webkit-scrollbar]:hid
  *  action tier for in-card rows (row actions, edit/delete); the 36px
  *  ICON_BTN stays the chrome-level tier. */
 export const CHIP_BTN =
-  "grid size-7 place-items-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink";
+  "grid size-7 place-items-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-40";
 
 /** Floating hover chip over media/cards: invisible until the row/card is
  *  hovered or keyboard-focused (focus-within keeps it tab-reachable). */
@@ -203,7 +203,7 @@ export const CHIP_GHOST =
 /** Accent action chip on the 13px control tier (in-flow continue /
  *  regenerate-style actions): the solid accent fill. */
 export const CHIP_SOLID =
-  "inline-flex items-center gap-1.5 rounded-full bg-accent-strong px-4 py-2 text-[13px] font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover";
+  "inline-flex items-center gap-1.5 rounded-full bg-accent-strong px-4 py-2 text-[13px] font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50";
 
 /** The destructive confirm pill: the solid-danger sibling of CHIP_SOLID. */
 export const CHIP_DANGER =
@@ -234,7 +234,7 @@ export const SEGMENT_TOUCH_IDLE = "text-ink-2 hover:bg-surface-2 hover:text-ink"
  *  compact halves of CHIP_SOLID / CHIP_DANGER / CHIP_ACCENT_SOFT /
  *  CHIP_OUTLINE — min-h-6 so text-only chips still hit the inline floor. */
 export const CHIP_SOLID_SM =
-  "inline-flex min-h-6 items-center gap-1 rounded-full bg-accent-strong px-2.5 py-0.5 text-xs font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover";
+  "inline-flex min-h-6 items-center gap-1 rounded-full bg-accent-strong px-2.5 py-0.5 text-xs font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50";
 export const CHIP_DANGER_SM =
   "inline-flex min-h-6 items-center gap-1 rounded-full bg-danger px-2.5 py-0.5 text-xs font-medium text-white transition-colors hover:bg-danger/85";
 export const CHIP_ACCENT_SOFT_SM =
