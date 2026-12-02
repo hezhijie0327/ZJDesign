@@ -5,23 +5,21 @@ must come from `@hezhijie0327/zjdesign` — zero residual local UI. The
 mechanical 1:1 extractions are DONE and committed; the heavier architectural
 swaps are queued below. Delete this file when the list is empty.
 
-## State: gated on ONE push
+## State: CLEAN — everything pushed, latest resolves
 
-All family pins point at UNPUBLISHED ZJDesign commits. Pushing ZJDesign main
-publishes via release.yml (lint+test+build gated), after which
-`pnpm install` succeeds in the consumers. Nothing else is pending on the
-package side.
+ZJDesign main pushed; release.yml published `0.2.0-7a94b5e` (npm `latest`).
+All four consumers pin `"@hezhijie0327/zjdesign": "latest"` — installed,
+gated, committed and pushed (ZJKVM f03f9a0 · blog 514f27a · ZJStudio
+bd0eb9f · searxng 3a5f2f75). The family contract: consumers follow latest
+by default; a local folder `file:` link is the debugging variant.
 
-- ZJDesign main has ~20 unpushed commits: crypto split, editor-out-of-main
-  packaging, playground full coverage + world map + UsageFooter demo,
-  BackToTop a11y, useImgFallback re-arm ref, MarkdownEditor composer props,
-  UsageFooter (+formatTokens), CopyButton/ClickToCopy `feedback="toast"`,
-  the Switch contrast-audited knob recipe, lightbox scrim rule,
-  tokens/map.css, AGENTS.md subpath refresh.
-- searxng(zjsearch) pin → `0.1.4-efaf6ff` (5 commits); blog pin →
-  `0.1.4-efaf6ff` (2 commits this round); ZJKVM pin `0.1.4-e869fa4`
-  published; ZJStudio pin `0.1.4-f0ec0e6` published (its swaps need no new
-  package APIs).
+Note: the local npm registry points at the tencent mirror — its index lags
+behind npmjs for a while after each publish; `pnpm install
+--registry=https://registry.npmjs.org` resolves immediately.
+
+The mobile hamburger blank-page bug (sheet container fixed top-14 bottom-0
+kept the viewport-tall paper alive after folding) is fixed in
+0.2.0-7a94b5e; the playground deploy picks it up on its next build.
 
 ## Done in round 5 (final push of this session)
 
