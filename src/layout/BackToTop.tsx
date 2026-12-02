@@ -5,7 +5,8 @@ import { cn, ICON_BTN } from "../styles/index.ts";
 
 /** Back-to-top: a floating icon button that appears after scrolling past the
  *  fold (the ZJBlog threshold is 400px), with the reduced-motion guard
- *  collapsing the transition. */
+ *  collapsing the transition. Hidden state stays out of the tab order and
+ *  the AT tree (aria-hidden + tabIndex), the button slides up as it fades. */
 export function BackToTop({ label = "Back to top", threshold = 400 }: { label?: string; threshold?: number }) {
   const [visible, setVisible] = useState(false);
 
@@ -18,13 +19,15 @@ export function BackToTop({ label = "Back to top", threshold = 400 }: { label?: 
 
   return (
     <button
+      aria-hidden={!visible}
       aria-label={label}
       className={cn(
         ICON_BTN,
-        "fixed bottom-6 end-6 z-40 border border-line bg-surface shadow-pop transition-opacity",
-        visible ? "opacity-100" : "pointer-events-none opacity-0",
+        "fixed bottom-6 end-6 z-40 border border-line bg-surface shadow-pop transition-all",
+        visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0",
       )}
       onClick={() => animateScroll(window, { top: 0 })}
+      tabIndex={visible ? 0 : -1}
       title={label}
       type="button"
     >
