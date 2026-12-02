@@ -1,5 +1,6 @@
-import { type ReactNode, useRef } from "react";
+import { type ChangeEvent, type KeyboardEvent, type ReactNode, useRef } from "react";
 
+import { AutoGrowTextarea } from "../components/AutoGrowTextarea.tsx";
 import { Markdown } from "../markdown/index.ts";
 import { cn } from "../styles/index.ts";
 
@@ -12,6 +13,14 @@ export interface MarkdownEditorProps {
   /** Show a live markdown preview under the editor (default off) */
   preview?: boolean;
   rows?: number;
+  /** Grow with the content (the ask-composer shape) instead of the fixed
+   *  rows + manual resize */
+  autoGrow?: boolean;
+  /** Composer key handling (Enter-to-send etc.) — the editor never
+   *  intercepts keys itself */
+  onKeyDown?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
+  /** Extra classes on the textarea (composers trim the mono face) */
+  textareaClassName?: string;
   /** Accessible label for the textarea */
   label: string;
   className?: string;
@@ -71,6 +80,9 @@ export function MarkdownEditor({
   toolbar = true,
   preview = false,
   rows = 10,
+  autoGrow = false,
+  onKeyDown,
+  textareaClassName,
   label,
   className,
 }: MarkdownEditorProps) {
@@ -126,15 +138,34 @@ export function MarkdownEditor({
           </ToolPrefix>
         </div>
       )}
-      <textarea
-        aria-label={label}
-        className="w-full resize-y bg-transparent p-3 font-mono text-sm leading-relaxed text-ink outline-none placeholder:text-ink-3"
-        onChange={(event) => onChange(event.target.value)}
-        placeholder={placeholder}
-        ref={areaRef}
-        rows={rows}
-        value={value}
-      />
+      {autoGrow ? (
+        <AutoGrowTextarea
+          aria-label={label}
+          className={cn(
+            "w-full bg-transparent p-3 font-mono text-sm leading-relaxed text-ink outline-none placeholder:text-ink-3",
+            textareaClassName,
+          )}
+          onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onChange(event.target.value)}
+          onKeyDown={onKeyDown}
+          placeholder={placeholder}
+          ref={areaRef}
+          value={value}
+        />
+      ) : (
+        <textarea
+          aria-label={label}
+          className={cn(
+            "w-full resize-y bg-transparent p-3 font-mono text-sm leading-relaxed text-ink outline-none placeholder:text-ink-3",
+            textareaClassName,
+          )}
+          onChange={(event) => onChange(event.target.value)}
+          onKeyDown={onKeyDown}
+          placeholder={placeholder}
+          ref={areaRef}
+          rows={rows}
+          value={value}
+        />
+      )}
       {preview && (
         <div className="border-t border-line/70 p-3">
           <Markdown className="text-sm">{value}</Markdown>
