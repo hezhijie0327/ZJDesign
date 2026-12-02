@@ -13,6 +13,8 @@ export interface FloatPanelProps {
   /** Escape inside the panel (the group panel binds it; the single
    *  chip-panel relies on hover/focus-out) */
   onEscape?: () => void;
+  /** Activate the panel (role="button" panels jump to the source) */
+  onClick?: () => void;
   ariaLabel?: string;
   /** The panel is interactive or a labelled group — never a bare static
       div (the hover handlers live here) */
@@ -30,6 +32,7 @@ export function FloatPanel({
   keep,
   closeSoon,
   onEscape,
+  onClick,
   ariaLabel,
   role = "group",
   tabIndex = -1,
@@ -43,15 +46,16 @@ export function FloatPanel({
     <div
       aria-label={ariaLabel}
       className={cn("fixed z-50 rounded-2xl border border-line bg-surface shadow-pop", className)}
-      onKeyDown={
-        onEscape
-          ? (event) => {
-              if (event.key === "Escape") {
-                onEscape();
-              }
-            }
-          : undefined
-      }
+      onClick={onClick}
+      onKeyDown={(event) => {
+        if (onEscape && event.key === "Escape") {
+          onEscape();
+        }
+        if (onClick && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          onClick();
+        }
+      }}
       onMouseEnter={keep}
       onMouseLeave={closeSoon}
       role={role}
