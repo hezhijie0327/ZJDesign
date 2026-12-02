@@ -115,14 +115,22 @@ Family-wide Markdown rules, shared verbatim across all ZJ projects:
 
 **Architecture: single package, multi-entry** (lobe-ui style). One npm package `@hezhijie0327/zjdesign`, five JS subpaths plus a CSS subpath:
 
-| Subpath    | Contents                                                            |
-| ---------- | ------------------------------------------------------------------- |
-| `.`        | React components + hooks (re-exports `components/` and `hooks/`)    |
-| `./styles` | `cn()` + class fragments (`fragments.ts`)                           |
-| `./hooks`  | theme controller / `useTheme` / `useExitPresence` / `reducedMotion` |
-| `./paper`  | `Tape` + `tapePhysics` (seed physics)                               |
-| `./brand`  | `Wordmark`                                                          |
-| `./tokens` | CSS entry (also `./tokens/*.css` per file)                          |
+| Subpath         | Contents                                                                     |
+| --------------- | ---------------------------------------------------------------------------- |
+| `.`             | React components + hooks (re-exports `components/` and `hooks/`)             |
+| `./styles`      | `cn()` + class fragments (`fragments.ts`)                                    |
+| `./hooks`       | theme controller / `useTheme` / `useExitPresence` / `useZoomPan` / scroll    |
+| `./paper`       | `Tape` + `tapePhysics` (seed physics)                                        |
+| `./brand`       | `Wordmark` + favicons                                                        |
+| `./tokens`      | CSS entry (also `./tokens/*.css` per file)                                   |
+| `./layout`      | `AppShell` / `NavBar` / `Footer` / `Reader` / `TableOfContents` / scroll UI  |
+| `./media`       | `Lightbox` / `VideoPlayer` / `AudioPlayer` / `CameraPreview` / `MediaEmbed`  |
+| `./markdown`    | `Markdown` / `Streamdown` / code-card + mermaid/marp/stl/geo fences          |
+| `./editor`      | `MarkdownEditor` + toolbar (NOT in the main entry — drags markdown)          |
+| `./deck`        | `DeckViewer` + `useDeckPlayer`                                               |
+| `./print`       | `printDocument` (the print pipeline)                                         |
+| `./crypto`      | browser unlock side ONLY (`unlockEnvelope`)                                  |
+| `./crypto/node` | Node-only seal side (`seal` / `deriveSecretKeys`) — never in a browser graph |
 
 Layering (strict, top depends on bottom only):
 
