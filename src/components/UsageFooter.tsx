@@ -32,6 +32,8 @@ export interface UsageSegment {
 export interface UsageOutcome {
   tone: "ok" | "warn" | "danger" | "neutral";
   text: string;
+  /** The host's glyph (check / triangle / block — lucide marks) */
+  icon?: ReactNode;
 }
 
 export interface UsageFooterProps {
@@ -129,6 +131,7 @@ export function UsageFooter({ model, segments, halt, outcome, className }: Usage
         // user is there for); in the flow it is visible, the right alignment
         // stays a wide-screen nicety (audit round 2026-11)
         <span className={`inline-flex min-h-6 items-center gap-1 sm:ms-auto ${outcomeCls}`} title={outcome.text}>
+          {outcome.icon}
           {outcome.text}
         </span>
       ) : null}
