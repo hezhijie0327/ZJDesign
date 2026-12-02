@@ -10,6 +10,7 @@
     "skipLibCheck": true,
     "types": ["vite/client"],
     "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
     "paths": {
       "@hezhijie0327/zjdesign": ["../src/index.ts"],
       "@hezhijie0327/zjdesign/*": ["../src/*"],

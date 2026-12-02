@@ -24,6 +24,7 @@ export default defineConfig({
       { find: "@hezhijie0327/zjdesign/hooks", replacement: src("hooks/index.ts") },
       { find: "@hezhijie0327/zjdesign/layout", replacement: src("layout/index.ts") },
       { find: "@hezhijie0327/zjdesign/media", replacement: src("media/index.ts") },
+      { find: "@hezhijie0327/zjdesign/markdown/geo", replacement: src("markdown/geo") },
       { find: "@hezhijie0327/zjdesign/markdown", replacement: src("markdown/index.ts") },
       { find: "@hezhijie0327/zjdesign/editor", replacement: src("editor/index.ts") },
       { find: "@hezhijie0327/zjdesign/deck", replacement: src("deck/index.ts") },

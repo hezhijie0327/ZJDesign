@@ -146,7 +146,7 @@ export const EN = {
   "demo.display.dossier":
     "The parsed resume sheet: taped paper card with letterhead, stats strip, entries and postmark.",
   "demo.display.map":
-    "The travel-map controller on a baked stand-in world: zoom/pan gestures, buttons, fly-through replay.",
+    "The travel-map controller on the shipped world-atlas basemap: zoom/pan gestures, buttons, fly-through replay.",
   "demo.media.camera": "getUserMedia preview; permission and errors stay with the caller.",
   "demo.layout.backToTop": "The floating back-to-top (the fixed corner button past the fold).",
   "demo.layout.footer": "The family footer: the bordered page band and the bare centered line.",

@@ -125,7 +125,7 @@ export const ZH: Record<StringKey, string> = {
   "demo.nextLabel": "下一个",
   "demo.crypto.sealed": "密封内容演示——信封随页面分发，密码在会话内存中开启。",
   "demo.display.dossier": "解析后的简历纸：胶带纸卡、信头、数据条、条目与邮戳。",
-  "demo.display.map": "烘焙替身地图上的 travel-map 控制器：滚轮/双指/拖拽、按钮与逐站飞行重放。",
+  "demo.display.map": "包内 world-atlas 底图上的 travel-map 控制器：滚轮/双指/拖拽、按钮与逐站飞行重放。",
   "demo.media.camera": "getUserMedia 预览；授权与错误留在调用方。",
   "demo.layout.backToTop": "浮动回顶按钮（过折后固定在角落）。",
   "demo.layout.footer": "家族页脚：带边框页脚横带与裸样式单行。",
