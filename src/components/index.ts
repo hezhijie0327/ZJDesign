@@ -82,3 +82,10 @@ export { type TabItem, Tabs, type TabsProps } from "./Tabs/index.ts";
 export { Icon, type IconSize, type TextProps, type TextSize, type TextTone, Typography } from "./Text/index.ts";
 export { LanguageToggle, ThemeToggle } from "./ThemeToggle/index.ts";
 export { getToasts, subscribeToasts, Toaster, type ToastItem, toast } from "./Toast/index.ts";
+export {
+  formatTokens,
+  UsageFooter,
+  type UsageFooterProps,
+  type UsageOutcome,
+  type UsageSegment,
+} from "./UsageFooter.tsx";
