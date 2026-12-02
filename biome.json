@@ -59,7 +59,9 @@
         "src/markdown/CodeCard.tsx",
         "src/markdown/GeoBlock.tsx",
         "src/markdown/MarpBlock.tsx",
-        "src/deck/DeckViewer.tsx"
+        "src/deck/DeckViewer.tsx",
+        "playground/src/demos/map.tsx",
+        "playground/src/demos/dossier.tsx"
       ],
       "linter": {
         "rules": {

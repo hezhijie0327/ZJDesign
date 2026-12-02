@@ -10,10 +10,14 @@ import * as charts from "../demos/charts.tsx";
 import { CryptoDemo } from "../demos/crypto-page.tsx";
 import { DeckDemo } from "../demos/deck-page.tsx";
 import * as display from "../demos/display.tsx";
+import { DossierSheetDemo } from "../demos/dossier.tsx";
+import { BackToTopDemo, FooterDemo } from "../demos/layout.tsx";
+import { MapShowcaseDemo } from "../demos/map.tsx";
 import * as markdown from "../demos/markdown.tsx";
 import * as media from "../demos/media.tsx";
 import * as overlay from "../demos/overlay.tsx";
 import * as paper from "../demos/paper.tsx";
+import { PrintDemo } from "../demos/print.tsx";
 import * as tokens from "../demos/tokens.tsx";
 import type { StringKey } from "./i18n/en.ts";
 
@@ -204,6 +208,20 @@ export const GROUPS: DemoGroup[] = [
         descKey: "demo.display.autoGrow",
         titleKey: `demoTitle.display.autoGrow` as StringKey,
         component: display.AutoGrowDemo,
+      },
+      {
+        id: "dossier",
+        title: "DossierSheet",
+        descKey: "demo.display.dossier",
+        titleKey: `demoTitle.display.dossier` as StringKey,
+        component: DossierSheetDemo,
+      },
+      {
+        id: "map",
+        title: "MapShowcase",
+        descKey: "demo.display.map",
+        titleKey: `demoTitle.display.map` as StringKey,
+        component: MapShowcaseDemo,
       },
     ],
   },
@@ -546,9 +564,49 @@ export const GROUPS: DemoGroup[] = [
       {
         id: "embed",
         title: "MediaEmbed",
-        titleKey: `demoTitle.media.embed` as StringKey,
         descKey: "demo.media.embed",
+        titleKey: `demoTitle.media.embed` as StringKey,
         component: media.MediaEmbedDemo,
+      },
+      {
+        id: "camera",
+        title: "CameraPreview",
+        descKey: "demo.media.camera",
+        titleKey: `demoTitle.media.camera` as StringKey,
+        component: media.CameraPreviewDemo,
+      },
+    ],
+  },
+  {
+    id: "layout",
+    nameKey: "section.layout",
+    demos: [
+      {
+        id: "back-to-top",
+        title: "BackToTop",
+        descKey: "demo.layout.backToTop",
+        titleKey: `demoTitle.layout.backToTop` as StringKey,
+        component: BackToTopDemo,
+      },
+      {
+        id: "footer",
+        title: "Footer",
+        descKey: "demo.layout.footer",
+        titleKey: `demoTitle.layout.footer` as StringKey,
+        component: FooterDemo,
+      },
+    ],
+  },
+  {
+    id: "print",
+    nameKey: "section.print",
+    demos: [
+      {
+        id: "print",
+        title: "printDocument",
+        descKey: "demo.print.print",
+        titleKey: `demoTitle.print.print` as StringKey,
+        component: PrintDemo,
       },
     ],
   },

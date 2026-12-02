@@ -32,6 +32,8 @@ export const EN = {
   "section.tokens": "Design tokens",
   "section.crypto": "Sealed content",
   "section.brand": "Brand",
+  "section.layout": "Layout",
+  "section.print": "Print",
   "nav.components": "Components",
 
   // ── demo descriptions (one per page; the component name is the page title) ──
@@ -141,6 +143,14 @@ export const EN = {
   "demo.brand.themeGlyphs": "The tri-state theme icons driven by CSS classes.",
   "demo.brand.scrollTo": "The floating jump pair (decorative stand-ins + the live back-to-top).",
   "demo.brand.favicons": "The family favicon suite, served from the package's favicons/.",
+  "demo.display.dossier":
+    "The parsed resume sheet: taped paper card with letterhead, stats strip, entries and postmark.",
+  "demo.display.map":
+    "The travel-map controller on a baked stand-in world: zoom/pan gestures, buttons, fly-through replay.",
+  "demo.media.camera": "getUserMedia preview; permission and errors stay with the caller.",
+  "demo.layout.backToTop": "The floating back-to-top (the fixed corner button past the fold).",
+  "demo.layout.footer": "The family footer: the bordered page band and the bare centered line.",
+  "demo.print.print": "The print pipeline: clone → print view (wordmark, light paper) → browser dialog.",
   "drawer.open": "Open the drawer",
   "drawer.title": "Family drawer",
   "drawer.body":
@@ -226,6 +236,34 @@ export const EN = {
   "deck.slide": "Slide",
   "deck.slideN": "Slide {n} of {m}",
 
+  // layout extras
+  "layout.backToTop": "Back to top",
+  "layout.backToTopNote": "The floating back-to-top appears past the fold (400px) — scroll the page to meet it.",
+  "layout.footerBordered": "Bordered (the page footer band)",
+  "layout.footerBare": "Bare (the single centered line)",
+
+  // map
+  "map.zoomIn": "Zoom in",
+  "map.zoomOut": "Zoom out",
+  "map.zoomWorld": "Fit the whole map",
+  "map.fly": "Replay the route",
+  "map.note": "Wheel / pinch / drag on the map; the route button flies the camera stop by stop.",
+
+  // media
+  "media.cameraStart": "Start camera",
+  "media.cameraNote": "getUserMedia asks for permission; the preview never owns the stream (see onStream).",
+  "media.cameraFailed": "Camera unavailable — denied, no device, or insecure context.",
+
+  // print
+  "print.close": "Close",
+  "print.hint": "Embedded webviews silently no-op window.print() — output via the browser's Print menu.",
+  "print.title": "Print this sheet",
+  "print.note": "printDocument clones the content into a print view (wordmark, light paper) and opens the dialog.",
+  "print.sheetTitle": "A printable sheet",
+  "print.sheetBody": "The clone strips screen chrome (.zjs-print-hide) and lays out on A4 in the light theme.",
+  "print.sheetPoint1": "The browser print dialog opens with the document preview",
+  "print.sheetPoint2": "Saving as PDF yields a selectable, system-font paper",
+
   // ── demo titles (the component names carry i18n: EN keeps the verbatim
   // name, ZH gets the family name) ──
   "demoTitle.actions.button": "Button",
@@ -251,6 +289,8 @@ export const EN = {
   "demoTitle.display.tabs": "Tabs",
   "demoTitle.display.settings": "SettingParts",
   "demoTitle.display.autoGrow": "AutoGrowTextarea",
+  "demoTitle.display.dossier": "DossierSheet",
+  "demoTitle.display.map": "MapShowcase",
   "demoTitle.charts.statCard": "StatCard",
   "demoTitle.charts.sparkline": "Sparkline",
   "demoTitle.charts.areaChart": "AreaChart",
@@ -295,6 +335,7 @@ export const EN = {
   "demoTitle.media.audio": "AudioPlayer",
   "demoTitle.media.video": "VideoPlayer",
   "demoTitle.media.embed": "MediaEmbed",
+  "demoTitle.media.camera": "CameraPreview",
   "demoTitle.tokens.palette": "Palette",
   "demoTitle.tokens.spacing": "Spacing",
   "demoTitle.tokens.motion": "Motion",
@@ -303,6 +344,9 @@ export const EN = {
   "demoTitle.brand.themeGlyphs": "Theme glyphs",
   "demoTitle.brand.scrollTo": "ScrollTo",
   "demoTitle.brand.favicons": "Favicons",
+  "demoTitle.layout.backToTop": "BackToTop",
+  "demoTitle.layout.footer": "Footer",
+  "demoTitle.print.print": "printDocument",
 } as const;
 
 export type StringKey = keyof typeof EN;

@@ -34,6 +34,8 @@ export const ZH: Record<StringKey, string> = {
   "section.tokens": "设计令牌",
   "section.crypto": "密封内容",
   "section.brand": "品牌",
+  "section.layout": "布局",
+  "section.print": "打印",
   "nav.components": "组件",
 
   // charts
@@ -122,6 +124,12 @@ export const ZH: Record<StringKey, string> = {
   "demo.prevLabel": "上一个",
   "demo.nextLabel": "下一个",
   "demo.crypto.sealed": "密封内容演示——信封随页面分发，密码在会话内存中开启。",
+  "demo.display.dossier": "解析后的简历纸：胶带纸卡、信头、数据条、条目与邮戳。",
+  "demo.display.map": "烘焙替身地图上的 travel-map 控制器：滚轮/双指/拖拽、按钮与逐站飞行重放。",
+  "demo.media.camera": "getUserMedia 预览；授权与错误留在调用方。",
+  "demo.layout.backToTop": "浮动回顶按钮（过折后固定在角落）。",
+  "demo.layout.footer": "家族页脚：带边框页脚横带与裸样式单行。",
+  "demo.print.print": "打印管线：克隆 → 打印视图（字标、浅色纸）→ 浏览器对话框。",
   "crypto.prompt": "这份文件已被密封。输入密码即可在会话内存中解密。",
   "crypto.passwordLabel": "密码",
   "crypto.passwordPlaceholder": "密码",
@@ -223,6 +231,34 @@ export const ZH: Record<StringKey, string> = {
   "deck.slide": "幻灯片",
   "deck.slideN": "第 {n} / {m} 页",
 
+  // layout extras
+  "layout.backToTop": "回到顶部",
+  "layout.backToTopNote": "浮动回顶按钮在过折（400px）后出现——滚动页面即可见到。",
+  "layout.footerBordered": "带边框（页脚横带）",
+  "layout.footerBare": "裸样式（单行居中）",
+
+  // map
+  "map.zoomIn": "放大",
+  "map.zoomOut": "缩小",
+  "map.zoomWorld": "复位全图",
+  "map.fly": "重放路线",
+  "map.note": "地图支持滚轮 / 双指 / 拖拽；路线按钮逐站飞行相机。",
+
+  // media
+  "media.cameraStart": "开启摄像头",
+  "media.cameraNote": "getUserMedia 需要授权；预览不持有流（见 onStream）。",
+  "media.cameraFailed": "摄像头不可用——被拒绝、无设备或非安全上下文。",
+
+  // print
+  "print.close": "关闭",
+  "print.hint": "内嵌 webview 中 window.print() 静默无效——请用浏览器打印菜单输出。",
+  "print.title": "打印这张纸",
+  "print.note": "printDocument 把内容克隆进打印视图（字标、浅色纸面）并打开打印对话框。",
+  "print.sheetTitle": "一张可打印的纸",
+  "print.sheetBody": "克隆会剥掉屏幕挂件（.zjs-print-hide），以浅色主题排到 A4 纸上。",
+  "print.sheetPoint1": "浏览器打印对话框带着文档预览打开",
+  "print.sheetPoint2": "另存为 PDF 得到可选中、系统字体的纸面",
+
   // ── demo titles（组件名的中文名）──
   "demoTitle.actions.button": "按钮",
   "demoTitle.actions.iconButton": "图标按钮",
@@ -247,6 +283,8 @@ export const ZH: Record<StringKey, string> = {
   "demoTitle.display.tabs": "标签页",
   "demoTitle.display.settings": "偏好设置件",
   "demoTitle.display.autoGrow": "自适应文本域",
+  "demoTitle.display.dossier": "档案纸",
+  "demoTitle.display.map": "旅行地图",
   "demoTitle.charts.statCard": "统计卡",
   "demoTitle.charts.sparkline": "迷你趋势线",
   "demoTitle.charts.areaChart": "面积图",
@@ -291,6 +329,7 @@ export const ZH: Record<StringKey, string> = {
   "demoTitle.media.audio": "音频播放器",
   "demoTitle.media.video": "视频播放器",
   "demoTitle.media.embed": "网页嵌入",
+  "demoTitle.media.camera": "摄像头预览",
   "demoTitle.tokens.palette": "调色板",
   "demoTitle.tokens.spacing": "间距",
   "demoTitle.tokens.motion": "动效",
@@ -299,4 +338,7 @@ export const ZH: Record<StringKey, string> = {
   "demoTitle.brand.themeGlyphs": "主题图标",
   "demoTitle.brand.scrollTo": "滚动跳转",
   "demoTitle.brand.favicons": "站点图标",
+  "demoTitle.layout.backToTop": "回到顶部",
+  "demoTitle.layout.footer": "页脚",
+  "demoTitle.print.print": "打印管线",
 };
