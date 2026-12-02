@@ -5,7 +5,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)](https://www.typescriptlang.org/)
 [![Biome](https://img.shields.io/badge/Biome-2.x-green)](https://biomejs.dev/)
 
-ZJ 产品家族的共享设计系统：暖纸底 × 墨色文字 × 琥珀金。将 ZJBlog / ZJKVM / ZJSearch / ZJStudio 四个项目的 tokens、Tailwind 片段、主题逻辑与 React 组件收敛为一个可发布的 npm 包（架构参考 lobe-ui 的单包多入口模式）。
+ZJ 产品家族的共享设计系统：暖纸底 × 墨色文字 × 琥珀金。将 ZJBlog / ZJKVM / ZJSearch / ZJStudio 四个项目的 tokens、Tailwind 片段、主题与多语言逻辑、纸张语言、Markdown/幻灯片/打印/加密工具与 React 组件收敛为一个可发布的单包多入口 npm 包（参考 lobe-ui 架构）。
 
 - npm 包：`@hezhijie0327/zjdesign`
 - 设计规范（英文）：[DESIGN.md](./DESIGN.md)
@@ -13,12 +13,13 @@ ZJ 产品家族的共享设计系统：暖纸底 × 墨色文字 × 琥珀金。
 
 ## 特性
 
-- **Tokens 层（技术栈无关）**：`@property` 注册的颜色 token + 亮 / 暗 / OLED 黑三档 + 整页 0.3s 交叉淡化 + 零 webfont 字体栈，纯 CSS，任何项目可直接 import
-- **Tailwind 片段层**：家族统一的类名片段常量（`CARD` / `BTN_PRIMARY` / `CHIP` …）+ `cn()`（clsx + tailwind-merge）
-- **React 组件层**：Button / IconButton / Modal / Popover / Dropdown / Segmented / Switch / Slider / Kbd / Toast / Collapse / CopyButton / ProgressBar
-- **主题层**：`useTheme`（auto / light / dark / black 四态）+ 防闪 bootstrap 脚本 + localStorage / cookie 双持久化
-- **纸张语言**：撕纸 / 胶带（djb2 种子物理）/ 邮戳 / 荧光笔等 clip-path 装饰 + 确定性微倾角
-- **零状态库依赖**：Toast 总线不依赖 jotai；运行时依赖仅 clsx + tailwind-merge
+- **Tokens 层（技术栈无关）**：`@property` 注册的颜色 token + 亮 / 暗 / OLED 黑三档 + 整页 0.3s 交叉淡化 + 零 webfont 字体栈 + 纸张/排版/地图/打印/行为样式表
+- **Tailwind 片段层**：家族统一的类名片段常量（`CARD` / `BTN_PRIMARY` / `CHIP` / `TOOLBAR` / `MODAL_SCRIM` …）+ `cn()`
+- **共享 i18n 层**：`LocaleProvider` + `useZjLocale` + `useZjT` + `createTranslator` 及内置中英文组件词典，所有组件 `labels` 均可选并自动跟随当前语言
+- **完整 React 组件层**：基础控件（`Button` / `IconButton` / `Modal` / `Drawer` / `Popover` / `Dropdown` / `Segmented` / `Tabs` / `Switch` / `Slider` / `Table` / `SortHeader` / `Kbd` / `Toast` / `Collapse` / `CopyButton` / `ProgressBar` / `Meter` / `Charts`）、框架与编辑积木（`AppShell` / `SiteNav` / `NavBar` / `MobileMenu` / `Footer` / `BackToTop` / `StoryBar` / `Reader` / `TableOfContents` / `CommandPalette` / `NotFound` / `EmptyState` / `SectionHeading` / `PostList` / `PostNav` / `ProjectCard` / `TagList` / `BackLink` / `ViewAllLink` / `AuthorCard` / `LockScreen` / `DossierSheetView` / `SealedDossier` / `InstallAppButton` / `ThemeToggle` / `LanguageToggle`）
+- **主题层**：`useTheme`（auto / light / dark / black 四态）+ 防闪 `THEME_BOOTSTRAP` + localStorage / cookie 双持久化
+- **纸张与品牌语言**：撕纸（`.paper-note`）/ 胶带（`Tape` djb2 种子物理）/ 邮戳 / 荧光笔 / `Wordmark` / `FamilyMark` / `OgCard`
+- **垂直能力子路径**：按需加载的 `./media`、`./markdown`（含 `Prose` / `Streamdown` / `compileDeck` / `createCodeHighlighter`）、`./editor`、`./deck`、`./print`、`./comments`（可选 `@giscus/react`）、`./crypto` 与 `./crypto/node`
 
 ## 快速开始
 
@@ -30,7 +31,7 @@ pnpm add @hezhijie0327/zjdesign
 
 ```css
 @import "tailwindcss";
-@import "@hezhijie0327/zjdesign/tokens"; /* tokens + base + paper + behaviors */
+@import "@hezhijie0327/zjdesign/tokens"; /* tokens + base + paper + prose + map + print + behaviors */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -49,35 +50,50 @@ import { THEME_BOOTSTRAP } from "@hezhijie0327/zjdesign/hooks";
 ## 用法
 
 ```tsx
-import { Button, Modal, toast, Toaster, useTheme } from "@hezhijie0327/zjdesign";
-import { Tape } from "@hezhijie0327/zjdesign/paper";
+import { Button, LocaleProvider, ThemeToggle, toast } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
-import { CARD, CHIP } from "@hezhijie0327/zjdesign/styles";
+import { AppShell } from "@hezhijie0327/zjdesign/layout";
+import { Tape } from "@hezhijie0327/zjdesign/paper";
 
-<Button variant="primary" onClick={() => toast("Saved")}>
-  保存
-</Button>;
+<LocaleProvider initialLocale="zh-CN">
+  <AppShell actions={<ThemeToggle />} brand={<Wordmark>ZJApp</Wordmark>}>
+    <Button variant="primary" onClick={() => toast("Saved")}>
+      保存
+    </Button>
+  </AppShell>
+</LocaleProvider>;
 ```
 
 子入口一览：
 
-| 入口                            | 内容                                        |
-| ------------------------------- | ------------------------------------------- |
-| `@hezhijie0327/zjdesign`        | React 组件 + hooks（主入口）                |
-| `@hezhijie0327/zjdesign/styles` | 片段常量 + `cn()`                           |
-| `@hezhijie0327/zjdesign/hooks`  | 主题 / `useExitPresence` / `reducedMotion`  |
-| `@hezhijie0327/zjdesign/paper`  | `Tape`（种子物理胶带）                      |
-| `@hezhijie0327/zjdesign/brand`  | `Wordmark`（衬线字标 + 金句点）             |
-| `@hezhijie0327/zjdesign/tokens` | CSS 入口（`/tokens/base.css` 等可单独引入） |
+| 入口                                 | 内容                                                                                              |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `@hezhijie0327/zjdesign`             | 主入口：全部通用 React 组件、hooks、i18n、`format*` 与浏览器端 crypto 解密                        |
+| `@hezhijie0327/zjdesign/styles`      | Tailwind 片段常量 + `cn()`                                                                        |
+| `@hezhijie0327/zjdesign/hooks`       | 主题控制 / `useTheme` / `useExitPresence` / `useDialogFocus` / `useZoomPan` / 滚动工具            |
+| `@hezhijie0327/zjdesign/i18n`        | `LocaleProvider` / `useZjLocale` / `useZjT` / `createTranslator` + 组件中英文词典                 |
+| `@hezhijie0327/zjdesign/paper`       | `Tape`（djb2 种子物理胶带）                                                                       |
+| `@hezhijie0327/zjdesign/brand`       | `Wordmark` / `FamilyMark` / `OgCard` + favicons                                                   |
+| `@hezhijie0327/zjdesign/tokens`      | 完整 CSS 入口（亦支持 `./tokens/*.css` 按文件单引）                                               |
+| `@hezhijie0327/zjdesign/layout`      | `AppShell` / `NavBar` / `Footer` / `BackToTop` / `StoryBar` / `Reader` / `TableOfContents`        |
+| `@hezhijie0327/zjdesign/media`       | `Lightbox` / `LightboxViewer` / `FailedImage` / `VideoPlayer` / `AudioPlayer` / `CameraPreview`   |
+| `@hezhijie0327/zjdesign/markdown`    | `Markdown` / `Streamdown` / `Prose` / `compileDeck` / `createCodeHighlighter` / remark 链         |
+| `@hezhijie0327/zjdesign/editor`      | `MarkdownEditor` + 工具栏（独立子路径，避免拖入主入口）                                           |
+| `@hezhijie0327/zjdesign/deck`        | `DeckViewer` / `useDeckPlayer` / `DECK_NOSCRIPT_CSS`                                              |
+| `@hezhijie0327/zjdesign/print`       | `printDocument` 打印预览管线 + `PrintButton`                                                      |
+| `@hezhijie0327/zjdesign/comments`    | `GiscusComments` + `GiscusConfig`（可选 peer `@giscus/react`）                                    |
+| `@hezhijie0327/zjdesign/crypto`      | 浏览器端解密（`unlockEnvelope` / `unlockCachedEnvelope` / `createUnlockSubmit`）                  |
+| `@hezhijie0327/zjdesign/crypto/node` | Node 构建期加密（`seal` / `sealBytes` / `createEnvPasswordLoader` / `createLockedImageRegistry`） |
 
 ## 本地开发
 
 ```bash
-pnpm install
-pnpm build   # 构建 dist/
-pnpm test    # vitest（jsdom）
-pnpm lint    # biome
-pnpm dev     # playground 视觉验证
+pnpm install            # 安装依赖
+pnpm build              # tsdown 构建 dist/
+pnpm check              # tsc --noEmit
+pnpm lint               # biome check .
+pnpm test               # vitest run（jsdom）
+pnpm dev                # playground 视觉验证
 ```
 
 ## 文档

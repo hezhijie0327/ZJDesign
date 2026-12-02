@@ -113,31 +113,31 @@ Family-wide Markdown rules, shared verbatim across all ZJ projects:
 
 ## Project
 
-**Architecture: single package, multi-entry** (lobe-ui style). One npm package `@hezhijie0327/zjdesign`, five JS subpaths plus a CSS subpath:
+**Architecture: single package, multi-entry** (lobe-ui style). One npm package `@hezhijie0327/zjdesign`, fifteen JS subpaths plus a CSS subpath (`./tokens`):
 
-| Subpath         | Contents                                                                     |
-| --------------- | ---------------------------------------------------------------------------- |
-| `.`             | React components + hooks (re-exports `components/` and `hooks/`)             |
-| `./styles`      | `cn()` + class fragments (`fragments.ts`)                                    |
-| `./hooks`       | theme controller / `useTheme` / `useExitPresence` / `useZoomPan` / scroll    |
-| `./i18n`        | `LocaleProvider` / `useZjLocale` / `useZjT` / `createTranslator` + catalogs  |
-| `./paper`       | `Tape` + `tapePhysics` (seed physics)                                        |
-| `./brand`       | `Wordmark` + favicons                                                        |
-| `./comments`    | `GiscusComments` (optional `@giscus/react` peer — lazy + theme-synced)       |
-| `./tokens`      | CSS entry (also `./tokens/*.css` per file)                                   |
-| `./layout`      | `AppShell` / `NavBar` / `Footer` / `Reader` / `TableOfContents` / scroll UI  |
-| `./media`       | `Lightbox` / `VideoPlayer` / `AudioPlayer` / `CameraPreview` / `MediaEmbed`  |
-| `./markdown`    | `Markdown` / `Streamdown` / code-card + mermaid/marp/stl/geo fences          |
-| `./editor`      | `MarkdownEditor` + toolbar (NOT in the main entry — drags markdown)          |
-| `./deck`        | `DeckViewer` + `useDeckPlayer`                                               |
-| `./print`       | `printDocument` (the print pipeline)                                         |
-| `./crypto`      | browser unlock side ONLY (`unlockEnvelope`)                                  |
-| `./crypto/node` | Node-only seal side (`seal` / `deriveSecretKeys`) — never in a browser graph |
+| Subpath         | Contents                                                                                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.`             | React components + hooks + i18n + `format*` + browser crypto (re-exports `components/`, `hooks/`, etc.)                                                      |
+| `./styles`      | `cn()` + class fragments (`fragments.ts`)                                                                                                                    |
+| `./hooks`       | theme controller / `useTheme` / `useExitPresence` / `useDialogFocus` / `useZoomPan` / scroll (`jumpToSection`)                                               |
+| `./i18n`        | `LocaleProvider` / `useZjLocale` / `useZjT` / `createTranslator` + built-in `en`/`zh-CN` UI catalogs                                                         |
+| `./paper`       | `Tape` + `tapePhysics` (seed physics)                                                                                                                        |
+| `./brand`       | `Wordmark` / `FamilyMark` / `OgCard` + favicons (family marks only — third-party icons stay app-side)                                                        |
+| `./comments`    | `GiscusComments` + `GiscusConfig` (optional `@giscus/react` peer — lazy + theme-synced)                                                                      |
+| `./tokens`      | CSS entry (`tokens` + `base` + `paper` + `prose` + `map` + `print` + `behaviors`; also `./tokens/*.css`)                                                     |
+| `./layout`      | `AppShell` / `NavBar` / `Footer` / `BackToTop` / `StoryBar` / `Reader` / `TableOfContents` / `ScrollTo`                                                      |
+| `./media`       | `Lightbox` / `LightboxViewer` / `FailedImage` + `delegateImgFallback` / `VideoPlayer` / `AudioPlayer` / `CameraPreview` / `MediaEmbed`                       |
+| `./markdown`    | `Markdown` / `Streamdown` / `Prose` / `mountDeckIslands` / `compileDeck` / `renderDeckEmbed` / `createCodeHighlighter` / remark chains / `ensureKatexStyles` |
+| `./editor`      | `MarkdownEditor` + toolbar (NOT in the main entry — drags markdown)                                                                                          |
+| `./deck`        | `DeckViewer` / `useDeckPlayer` / `DECK_NOSCRIPT_CSS`                                                                                                         |
+| `./print`       | `printDocument` (the print pipeline) + `PrintButton`                                                                                                         |
+| `./crypto`      | browser unlock side ONLY (`unlockEnvelope` / `unlockCachedEnvelope` / `createUnlockSubmit`)                                                                  |
+| `./crypto/node` | Node-only seal side (`seal` / `sealBytes` / `deriveSecretKeys` / `createEnvPasswordLoader` / `createLockedImageRegistry`) — never in a browser graph         |
 
 Layering (strict, top depends on bottom only):
 
-```
-tokens (CSS)  ←  styles (fragments + cn)  ←  hooks  ←  components / paper / brand
+```text
+tokens (CSS)  ←  styles (fragments + cn)  ←  hooks / i18n  ←  components / paper / brand / layout / media / print / comments / deck / markdown
 ```
 
 **Key constraints:**
@@ -145,8 +145,9 @@ tokens (CSS)  ←  styles (fragments + cn)  ←  hooks  ←  components / paper 
 1. **Tokens are the family contract.** `src/tokens/tokens.css` values must stay byte-identical to the family contract (ZJBlog DESIGN.md §3). Changing a value is a spec change: update DESIGN.md first, then sync, then release a minor bump. Never add raw colors anywhere else.
 2. **Fragments before classes.** Recurring Tailwind combinations must be added to `src/styles/fragments.ts` and consumed via `className={FRAGMENT}` + `cn()` overrides — never hand-write long class strings inside components.
 3. **Styling = Tailwind utilities only** inside components. CSS files under `src/tokens/` carry only what utilities cannot reach (@property registrations, pseudo-elements, clip-path paper language, document behaviors). If a widget skin is needed (e.g. `.zj-range` for range pseudo-elements), it lives there and must be token-driven.
-4. **Peer deps only.** `react`, `react-dom`, `lucide-react`, `tailwindcss` are peer dependencies; runtime deps are limited to `clsx` + `tailwind-merge`. Do not add state libraries (jotai etc.) — the Toast bus is deliberately dependency-free.
+4. **Peer & optional-peer hygiene.** `react`, `react-dom`, `lucide-react`, `tailwindcss` are peer dependencies; heavy optional features (`mermaid`, `@giscus/react`) are optional peers and live in isolated subpaths so consumers without them pay zero bytes. Do not add state libraries (jotai etc.) — the Toast bus and `LocaleProvider` are deliberately dependency-free.
 5. **Consumers scan the dist.** Fragment classes live in shipped JS; consumer Tailwind setup must `@source` the package (see README). Never rely on utilities that only exist in an app's own source.
+6. **Built-in component i18n stays generic.** `src/i18n/` owns ONLY reusable component labels (`en` / `zh-CN`); every component's `labels` prop is optional and falls back to `useZjT()`. `playground/` keeps its own independent i18n catalog.
 
 ## Commands
 
@@ -169,7 +170,7 @@ Release (OIDC trusted publishing — no NPM_TOKEN secret): every push to main th
 - TypeScript strict + `noUncheckedIndexedAccess` + `verbatimModuleSyntax`.
 - Every component directory: `Widget.tsx` + `index.ts` (lobe-ui layout). Tests live in `/tests` (flat, family repo style).
 - Gotcha: `tapePhysics` shifts MUST use logical `>>>` (arithmetic `>>` sign-extends int32 and breaks the spec range — see DESIGN.md §7). Do not change its constants; the visual spec lives in DESIGN.md and is two-way synced with the family repos.
-- Gotcha: jsdom lacks `matchMedia` — `tests/setup.ts` stubs it globally; add new matchMedia-dependent setup there.
+- Gotcha: jsdom lacks `matchMedia` and `IntersectionObserver` — `tests/setup.ts` stubs both globally; add new DOM-API test stubs there.
 
 ## Key Docs
 

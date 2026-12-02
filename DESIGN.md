@@ -58,7 +58,9 @@ z-index ladder: 20 stage info → 30 sheets → 40 floating chrome → 50 nav/pr
 
 Utilities cannot express clip-path / pseudo-element paper; these classes are token-driven:
 
-- `.paper-note` / `.paper-note--blank` — torn-edge note ground (ruled / blank); clip-path on the element itself, so tape must be a SIBLING node.
+- `.paper-note` / `.paper-note--blank` — torn-edge note ground (ruled / blank, both in `@layer components` so the blank modifier cleanly overrides the ruled ground); clip-path on the element itself, so tape must be a SIBLING node.
+- `.project-cover` — ruled paper + subtle warm gradient placeholder for coverless `ProjectCard`s.
+- `.photo-frame` — instant-photo paper mat frame (thickened bottom for caption/index).
 - `.paper-strip` — torn-edge strip on `::before` (keeps focus ring intact); paper color via `[--strip:…]` (see `PAPER_STRIP` + `STRIP_PRIMARY`/`STRIP_PAPER`).
 - `.marker-strip` — torn highlight strip behind headline keywords (position inside `relative inline-block`, text in a following `relative` span).
 - `.hollow-text` — stroked watermark (`--hollow-stroke` override); decorative only, `aria-hidden` mandatory.
@@ -90,28 +92,22 @@ Class strategy: `html.dark` (+ `html.black` OLED tier). `data-theme-mode` drives
 - Unmount windows are plain timers sized to the animation (`useExitPresence`), doubling as the timeout fallback (animation contract).
 - Global reduced-motion gate collapses everything to 0.01ms.
 
-## 7. Component roadmap
+## 7. Shipped component families & adoption
 
-Phase 1 — components the family already uses (extract next):
+All Phase-1 and Phase-2 family bricks are shipped and consumed by **ZJBlog**, **ZJKVM**, **ZJSearch**, and **ZJStudio** (every consumer pins `@hezhijie0327/zjdesign: "latest"`):
 
-| Component family  | Entry               | Source provenance                                        | Notes                                                                                                                                   |
-| ----------------- | ------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Markdown renderer | `zjdesign/markdown` | ZJBlog markdown.tsx + ZJSearch prose + ZJStudio markdown | unified react-markdown preset: GFM, callouts, katex, mermaid, the code-card; streaming-friendly `content` prop (Streamdown API shape)   |
-| Layout            | `zjdesign/layout`   | ZJBlog Shell / ZJStudio AppShell / ZJKVM Navigation      | NavBar (glass blur + Wordmark + icon buttons + ThemeToggle), AppShell (ProgressBar + NavBar + main + Footer + BackToTop), page sections |
-| ThemeToggle       | main entry          | ZJBlog/ZJKVM/ZJSearch                                    | the tri/tetra-state icon button over the package theme hooks                                                                            |
-| Table             | main entry          | ZJStudio JobsPage                                        | the family table fragment set (hairline rows, LIST_ROW rhythm)                                                                          |
-| Camera / media    | `zjdesign/media`    | ZJKVM media/camera + ZJBlog Lightbox                     | CameraPreview (getUserMedia + permission flow), Lightbox (dialog + scrim)                                                               |
+| Family           | Subpath                            | Highlights                                                                                                                                                                                                                                                                                                                                                                                                |
+| ---------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Core & editorial | `.`                                | `Button`, `IconButton`, `Modal`, `Drawer`, `Popover`, `Dropdown`, `Segmented`, `Tabs`, `Table`, `Switch`, `Slider`, `Charts`, `Toast`, `CopyButton`, `SiteNav`, `CommandPalette`, `NotFound`, `LockScreen`, `AuthorCard`, `PostList`, `PostNav`, `ProjectCard`, `TagList`, `BackLink`, `ViewAllLink`, `DossierSheetView`, `SealedDossier`, `InstallAppButton`, `ThemeToggle`, `LanguageToggle`, `format*` |
+| Shared i18n      | `./i18n` (and `.`)                 | `LocaleProvider`, `useZjLocale`, `useZjT`, `createTranslator` + built-in `en`/`zh-CN` UI catalogs                                                                                                                                                                                                                                                                                                         |
+| Layout           | `./layout`                         | `AppShell`, `NavBar`, `Footer`, `BackToTop`, `StoryBar`, `Reader`, `TableOfContents`, `ScrollTo`                                                                                                                                                                                                                                                                                                          |
+| Brand & paper    | `./brand`, `./paper`               | `Wordmark`, `FamilyMark`, `OgCard`, `Tape` (`tapePhysics`)                                                                                                                                                                                                                                                                                                                                                |
+| Media            | `./media`                          | `Lightbox`, `LightboxViewer`, `FailedImage` (`delegateImgFallback`), `VideoPlayer`, `AudioPlayer`, `CameraPreview`, `MediaEmbed`                                                                                                                                                                                                                                                                          |
+| Markdown & deck  | `./markdown`, `./deck`, `./editor` | `Markdown`, `Streamdown`, `Prose`, `compileDeck`, `renderDeckEmbed`, `createCodeHighlighter`, `ensureKatexStyles`, `DeckViewer`, `MarkdownEditor`                                                                                                                                                                                                                                                         |
+| Print & comments | `./print`, `./comments`            | `printDocument`, `PrintButton`, `GiscusComments` (`GiscusConfig`, optional `@giscus/react` peer)                                                                                                                                                                                                                                                                                                          |
+| Crypto           | `./crypto`, `./crypto/node`        | Browser unlock (`unlockEnvelope`, `unlockCachedEnvelope`, `createUnlockSubmit`) & Node seal (`seal`, `sealBytes`, `createEnvPasswordLoader`, `createLockedImageRegistry`)                                                                                                                                                                                                                                 |
 
-Phase 2 — lobe-ecosystem counterparts, adopted when a family app needs them:
-
-| lobe package          | ZJ counterpart                                                                          | Trigger                      |
-| --------------------- | --------------------------------------------------------------------------------------- | ---------------------------- |
-| `@lobehub/streamdown` | streaming Markdown over the Phase-1 renderer                                            | ZJSearch AI-answer streaming |
-| `@lobehub/charts`     | lightweight SVG charts (Sparkline, BarList first)                                       | first dashboard need         |
-| `@lobehub/editor`     | CodeMirror wrapper                                                                      | first code-editing need      |
-| `@lobehub/icons`      | `FamilyMark` brand glyphs (blog/kvm/search/studio), lucide-react stays the UI icon peer | brand icon consolidation     |
-
-Governance per addition: playground demo + three-tier visual check + one consumer migrated before the fragment/component is declared stable.
+Governance per addition: playground demo + three-tier visual check + test if behavior-bearing before the fragment/component is declared stable.
 
 ## 8. Governance
 
