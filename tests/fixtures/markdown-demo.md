@@ -624,19 +624,19 @@ CDN --> 读者: 打开即完整页面
 
 ## 图片与折叠
 
-图片只走本站 `/images/` 路径（外站图无法注入宽高，过不了 unsized-images 审计），构建期自动转 webp 并写入固有尺寸：
+图片只走本站 `/media/` 路径（外站图无法注入宽高，过不了 unsized-images 审计），构建期自动转 webp 并写入固有尺寸：
 
-![站长头像](/images/deck-demo.jpg)
+![站长头像](/media/paper-photo.webp)
 
 引用式写法（`![alt][ref]` 与 `[ref]: 地址` 定义行配对，解析后与行内式同款）：
 
 ![引用式图片演示][avatar]
 
-[avatar]: /images/deck-demo.jpg
+[avatar]: /media/paper-photo.webp
 
 需要手动控制尺寸时用 `<img>` 标签而不是 Markdown 的尺寸后缀（宽高写全，只写一侧会被构建期把另一侧补成固有尺寸、拉变形）：
 
-<img src="/images/deck-demo.jpg" alt="固定高度 72px 的头像图" width="128" height="72">
+<img src="/media/paper-photo.webp" alt="固定高度 72px 的头像图" width="128" height="72">
 
 折叠用原生 `<details>`，summary 与内容之间**必须留空行**，里面的 Markdown 才会渲染：
 
