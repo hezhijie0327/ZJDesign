@@ -1,7 +1,7 @@
 import { BackToTop, Footer } from "@hezhijie0327/zjdesign/layout";
 import { ChevronUp } from "lucide-react";
 import { useT } from "../lib/i18n.tsx";
-import { DemoCard, DemoRow } from "./shared.tsx";
+import { DemoCard } from "./shared.tsx";
 
 export function BackToTopDemo() {
   const { t } = useT();
@@ -23,22 +23,12 @@ export function BackToTopDemo() {
 }
 
 export function FooterDemo() {
-  const { t } = useT();
   return (
     <DemoCard>
-      <div className="space-y-6">
-        <DemoRow label={t("layout.footerBordered")}>
-          <div className="overflow-hidden rounded-lg border border-line/60">
-            <Footer>
-              <p className="text-center font-mono text-xs text-ink-3">© 2026 ZJ Design</p>
-            </Footer>
-          </div>
-        </DemoRow>
-        <DemoRow label={t("layout.footerBare")}>
-          <Footer bordered={false}>
-            <span>© 2026 ZJ Design</span>
-          </Footer>
-        </DemoRow>
+      <div className="overflow-hidden rounded-lg border border-line/60">
+        <Footer>
+          <p>© 2026 ZJ Design</p>
+        </Footer>
       </div>
     </DemoCard>
   );
