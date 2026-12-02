@@ -1,11 +1,7 @@
-export {
-  ARGON2ID_PARAMS,
-  deriveSecretKeys,
-  type KeyMaterial,
-  keyFor,
-  type PasswordLoader,
-  type SecretRef,
-  seal,
-} from "./seal.ts";
+// Browser barrel: the unlock side only. The Node-only sealing half lives in
+// ./node.ts (the `@hezhijie0327/zjdesign/crypto/node` subpath) — it imports
+// node:crypto, which must stay out of every browser-reachable graph (a dev
+// server cannot tree-shake it away: the externalized-module stub throws as
+// soon as the barrel is evaluated).
 export type { LockedEnvelope, UnlockedBundle } from "./types.ts";
 export { decryptEnvelope, decryptImageToBlobUrl, UnlockError, type UnlockOptions, unlockEnvelope } from "./unlock.ts";

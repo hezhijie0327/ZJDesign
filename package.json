@@ -41,6 +41,10 @@
       "types": "./dist/crypto/index.d.mts",
       "import": "./dist/crypto/index.mjs"
     },
+    "./crypto/node": {
+      "types": "./dist/crypto/node.d.mts",
+      "import": "./dist/crypto/node.mjs"
+    },
     "./hooks": {
       "types": "./dist/hooks/index.d.mts",
       "import": "./dist/hooks/index.mjs"

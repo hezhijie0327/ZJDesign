@@ -17,6 +17,7 @@ export default defineConfig([
       "src/media/index.ts",
       "src/print/index.ts",
       "src/crypto/index.ts",
+      "src/crypto/node.ts",
     ],
     outDir: "dist",
     format: "esm",
