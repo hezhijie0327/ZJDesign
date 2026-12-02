@@ -23,6 +23,51 @@ package side.
   published; ZJStudio pin `0.1.4-f0ec0e6` published (its swaps need no new
   package APIs).
 
+## Done in round 5 (final push of this session)
+
+- zjsearch: the help dialog collapses into the package Modal (consumers
+  pass `open`; the useExitPresence choreography is the Modal's), the cookie
+  records table + the tool-output table adopt the package Table, the
+  noscript face binds the package tokens (the --ns-* hex mirrors and the
+  .lightbox-style scrim literal are gone; the .zjs-noscript selector was
+  briefly clipped by the binding pass and restored), and the touch-tier
+  fragments stop borrowing package names (CHIP_TOUCH etc., 30 files).
+- blog: the camera picker → package Dropdown (its open menu now owns the
+  Escape keypress via stopPropagation — the stage's gestures no longer drop
+  on the same keypress), the article lightbox (304 lines) → package
+  LightboxViewer, the navigation → package NavBar (center slot) + MobileMenu
+  sheet + Wordmark, the deck viewer collapses into the package DeckViewer
+  (mountExtras hosts the mermaid islands + image door; the package HOST_CSS
+  first caught up with the blog's fullscreen/shiki evolution), Prose's
+  copy-code rides the package copyText, and the lightbox backdrop rule left
+  global.css.
+- ZJStudio: the asset picker + print artifact preview → package Modal, the
+  workshop image walk → LightboxViewer, the steer composer + fusion prompt
+  → AutoGrowTextarea, three hand-rolled tab bars → Segmented, the top bar →
+  package NavBar (centerClass escape hatch) + Wordmark (re-exported from
+  the layout barrel), the asset-picker pill wears BTN_OUTLINE, dead
+  SEGMENT imports/fragments removed.
+- ZJDesign: CopyButton/ClickToCopy feedback="toast", the Switch contrast
+  recipe, useFloatPanel + FloatPanel, Dropdown owns Escape, NavBar
+  centerClass, layout barrel re-exports Wordmark, the deck HOST_CSS caught
+  up, the editor composer props + UsageFooter demos, the AGENTS.md subpath
+  table, the playground double-navbar fix.
+- Decisions recorded (kept app-side deliberately):
+  - blog Shell: app composition (SPA ProgressBar, skip link, OG page,
+    full-bleed moments) — the chrome pieces are all package components.
+  - blog CommandPalette: scrim/panel ride MODAL_SCRIM/CARD values; the
+    top-anchored palette layout differs from Modal's centered contract.
+  - key-value detail tables (th-label rows, per-cell widgets) keep
+    semantic raw markup — no columnar shape for the package Table.
+  - zjsearch SearchBox: the searx server protocol + ghost-completion layer
+    is app domain; the keyboard/ARIA scaffolding duplicates the package
+    SearchBox and stays a known fork.
+  - zjsearch image/Lightbox + ZJStudio darkroom tints: fixed-dark media
+    chrome, documented-intentional.
+  - blog prose.css: the local file carries the @tailwindcss/typography
+    wiring + app-only rules (exam blanks, geo/stl placeholders); the
+    overlap with the package prose.css still needs a rule-by-rule trim.
+
 ## Done in round 4 (same session, continuing)
 
 - zjsearch: AttachmentLightbox DELETED — 241 lines (Lightbox +
