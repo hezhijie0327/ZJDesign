@@ -23,7 +23,7 @@ export {
   StatCard,
   type StatCardProps,
 } from "./Charts/index.ts";
-export { ClampReveal } from "./ClampReveal/index.ts";
+export { ClampReveal, Snippet, type SnippetProps } from "./ClampReveal/index.ts";
 export { Collapse } from "./Collapse/index.ts";
 export {
   CommandPalette,
