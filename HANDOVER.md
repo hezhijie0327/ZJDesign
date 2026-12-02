@@ -1,11 +1,71 @@
 # HANDOVER — family-wide ZJDesign extraction sweep (2026-12-02)
 
 Round goal: every frontend element in blog / ZJKVM / searxng(zjsearch) / ZJStudio
-must come from `@hezhijie0327/zjdesign` — zero residual local UI. The
-mechanical 1:1 extractions are DONE and committed; the heavier architectural
-swaps are queued below. Delete this file when the list is empty.
+must come from `@hezhijie0327/zjdesign` — zero residual local UI. ZJBlog has
+reached zero residual UI (round 7, pushed). The remaining repos (ZJKVM /
+zjsearch / ZJStudio) should adopt the same bricks next. Delete this file when
+the list is empty.
 
-## State: CLEAN — everything pushed, latest resolves
+## State: blog DONE (e9e9f2e) — ZJKVM / zjsearch / ZJStudio sweeps remain
+
+ZJDesign published through `0.2.0-08806f9` (npm `latest` moves with every
+push; the lockfile records the resolved sha). blog committed & pushed the
+full package-consumption sweep (67 files, −4,135 lines): `src/components/`
+is down to two router shells (Shell, Navigation), `src/features/` lost
+markdown/Prose + deck/DeckViewer, `src/styles/` lost prose.css + print.css,
+`src/lib/` lost imgFallback/scroll/cn/styles/link/localized/baseline, and
+`tools/` lost callouts/deckCallouts/deckTheme.css/html/shiki/family-marks.
+Deps dropped: marp-core, remark-* (5), @mdit/* (2), markdown-it-deflist,
+markdown-it, shiki, plantuml-encoder, clsx, tailwind-merge, hash-wasm,
+@types/mdast. Verified `pnpm run ci` green against the published package;
+prerendered CSS carries every absorbed rule.
+
+## Done in round 7 (final blog push)
+
+- ZJDesign published increments (npm `latest` per commit):
+  - `0c1b26b` round-6 bricks: unified `LinkComponent`/`BareLink` contract,
+    `SiteNav`, `StoryBar`, extended `AppShell` (header/loading/skipLabel/
+    backToTopLabel/fullBleed), `CommandPalette`, `LockScreen`, `AuthorCard`,
+    `PostList`, `TagList`, `BackLink`, `ViewAllLink`, `InstallAppButton`,
+    `FailedImage` + `delegateImgFallback`, `PrintButton`, `MobileMenu`
+    id/onClose, `.project-cover` + paper-note layering + `.geo-detail` CSS.
+  - `90a118d` `NotFound`, `jumpToSection` (hooks), `DECK_NOSCRIPT_CSS`
+    (deck), `Prose` + `mountDeckIslands` + `deckCallouts` + `MARP_THEME_CSS`
+    (markdown); family print rules absorbed into tokens/print.css
+    (chrome hiding, deck-page, [data-dossier-sheet], link reveals, shiki
+    light force); Tailwind Typography wiring + editorial prose card skins
+    absorbed into tokens/prose.css.
+  - `ded7a0b` export `DeckViewerLabels` (ProseLabels.deck types against it).
+  - `5b55e4e` export `CJK_REMARK`, `EDITORIAL_REMARK_TAIL`, `remarkGfm`,
+    `createMarp` (build pipelines stop duplicating remark/marp deps).
+  - `3473185` lazy cached `createCodeHighlighter` (+ `SHIKI_LIGHT`/`SHIKI_DARK`)
+    and `decodeEntities`/`escapeAttr`/`escapeHtml` consolidated in
+    escapeHtml.ts (marpCompile reuses them).
+  - `2c99d45` + `08806f9` `SiGithub` from @icons-pack/react-simple-icons:
+    DossierSheetView default github icon rides it; the brand barrel carries
+    family marks only — hosts install the icons pack directly.
+  - Tests: `tests/editorial.test.tsx` (7 tests; 31 total passing).
+- blog (e9e9f2e): the sweep described above; `Shell.tsx` composes package
+  `AppShell`, `Navigation.tsx` composes `SiteNav` + `InstallAppButton` +
+  `ThemeToggle` + `LanguageToggle` + `Wordmark`; `app.tsx` renders package
+  `NotFound` + `CommandPalette` directly; `lib/locked.ts` re-exports the
+  package `UnlockError` (was shadowing it) and exposes `lockLabels` /
+  `createUnlockSubmit` / `deckLabels` / `proseLabels` adapters.
+
+## Follow-ups (not blocking)
+
+1. ZJKVM / zjsearch / ZJStudio: adopt the same bricks (SiteNav/AppShell/
+   NotFound/FailedImage/PrintButton/Prose/InstallAppButton; zjsearch also
+   merges its local deckTheme.css fork into the package MARP_THEME_CSS).
+2. zjsearch's thread-not-found / knowledge-missing notices could collapse
+   into the parameterized `NotFound` (title/description/icon/action props) —
+   evaluate EmptyState consolidation at the same time.
+3. Playground demos for the new bricks (Prose, SiteNav, CommandPalette,
+   LockScreen, AuthorCard, NotFound, StoryBar) — visual verification.
+4. blog Dependabot flags 1 high advisory (pre-existing; unrelated to this
+   sweep — see github.com/hezhijie0327/ZJBlog/security/dependabot/221).
+
+## Previous state (rounds 1–5, all pushed)
 
 ZJDesign main pushed; release.yml published `0.2.0-7a94b5e` (npm `latest`).
 All four consumers pin `"@hezhijie0327/zjdesign": "latest"` — installed,
@@ -140,12 +200,12 @@ kept the viewport-tall paper alive after folding) is fixed in
 2. ZJStudio library/Lightbox darkroom: the dialog chrome → Modal +
    useDialogFocus (the retouch controls stay domain); the #121110/#17150f
    tints need the fixed-dark-chrome decision.
-3. blog prose.css: the rule-by-rule trim against the package prose.css
-   (the local file keeps the typography wiring + app-only rules).
-4. ZJStudio lib/styles BTN_GOLD_SM: single consumer — rename upstream or
+3. ZJStudio lib/styles BTN_GOLD_SM: single consumer — rename upstream or
    accept as the studio's gold CTA tier (decision).
-5. zjsearch SearchBox + image/Lightbox fixed-dark: documented decisions,
+4. zjsearch SearchBox + image/Lightbox fixed-dark: documented decisions,
    stay app-side.
+5. ZJKVM / zjsearch / ZJStudio: adopt the new `InstallAppButton` / `AppShell`
+   / `SiteNav` / `FailedImage` / `PrintButton` bricks in the next sweep.
 
 ## Queue — zjsearch (0-residual sweep)
 
