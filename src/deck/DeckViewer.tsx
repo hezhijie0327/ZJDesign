@@ -25,6 +25,8 @@ const HOST_CSS = `
   transform: scale(var(--deck-scale));
   transform-origin: top left;
 }
+/* Paged mode: the stage locks 16:9; the canvas is absolutely positioned at
+   the origin and scaled */
 .deck-root[data-mode="paged"] .deck-stage { aspect-ratio: 16 / 9; }
 .deck-root[data-mode="paged"] .deck-canvas { position: absolute; left: 0; top: 0; }
 .deck-root[data-mode="paged"] .deck-canvas section { animation: deck-slide-in 0.28s ease; }
@@ -32,10 +34,24 @@ const HOST_CSS = `
   from { opacity: 0; transform: translateX(14px); }
   to { opacity: 1; transform: none; }
 }
+/* Stacked: sections stack vertically (JS syncs the stage height to the
+   scaled canvas) */
 .deck-root[data-mode="stacked"] .deck-canvas section + section { border-top: 1px solid var(--line); }
+/* Speaker notes never enter the canvas (paged mode shows them in the React
+   panel) */
 .deck-root .marpit section .deck-notes { display: none; }
+/* shiki dual theme: light defaults live in the deck theme CSS (marpit scoping
+ * cannot write .dark ancestor selectors); dark switching is handled here */
 .dark .deck-root .marpit section pre { color: var(--shiki-dark); }
 .dark .deck-root .marpit section pre span { color: var(--shiki-dark); }
+/* Fullscreen show: styles are driven by React state (data-fullscreen) instead
+ * of the :fullscreen pseudo-class — in webview/preview environments the
+ * native Fullscreen API is often half-broken (DOM state gets set, the view
+ * never expands, fullscreenchange never fires); hanging styles on state
+ * guarantees a visible reaction when the button is clicked in any
+ * environment. Pseudo-fullscreen = a fixed overlay; it applies equally under
+ * real fullscreen. The control bar stays on screen, inset within the safe
+ * area (DESIGN §18). */
 .deck-root[data-fullscreen] {
   position: fixed;
   inset: 0;
@@ -52,10 +68,34 @@ const HOST_CSS = `
   width: min(100%, calc((100dvh - 48px - 64px) * 16 / 9));
   margin-inline: auto;
 }
-.deck-stage { touch-action: pan-y; }
-.deck-canvas section[data-slide-hidden] { display: none !important; }
+/* On the stage, horizontal swipes go to JS paging; vertical stays with page
+   scrolling */
+.deck-stage {
+  touch-action: pan-y;
+}
+/* Non-active pages in paged mode: Tailwind preflight's [hidden] is layered
+ * !important (unlayered rules always lose to layered ones in the cascade),
+ * so page swaps use a custom attribute + a rule of our own */
+.deck-canvas section[data-slide-hidden] {
+  display: none !important;
+}
+/* ── Print / preview paper: **a viewport-independent, uniformly scaled
+ * flow**. Desktop Chrome/Edge lays out with marpit's built-in @page 1280×720
+ * (landscape), so the scale naturally resolves to 1 and slides fill pages
+ * one-to-one; in pipelines that do **not support @page size** (iOS AirPrint
+ * and the like), the scale follows the print layout width (cqw adapts),
+ * laying out proportionally for the user-selected paper, one slide per page,
+ * uncut. So never hardcode width: 1280px — pipelines whose layout width
+ * ≠ 1280 (iOS printing is exactly this) would truncate horizontally and
+ * produce blank pages. Chrome hidden, hidden pages revealed, blocks kept
+ * unsplit; the embed form follows the same rules (zoom's cqw baseline is
+ * already the host column width). ── */
 @media print {
-  .deck-root [data-deck-chrome] { display: none !important; }
+  .deck-root [data-deck-chrome] {
+    display: none !important;
+  }
+  /* Print paper is always light: code highlighting is forced back to the
+     shiki light variables */
   .dark .deck-root .marpit section pre,
   .dark .deck-root .marpit section pre span {
     color: var(--shiki-light) !important;
@@ -67,6 +107,8 @@ const HOST_CSS = `
     border: none;
     box-shadow: none;
     border-radius: 0;
+    /* Center when the scaled slide is narrower than the paper (non-@page
+       layout pipelines) */
     margin-inline: auto !important;
   }
   .deck-root .deck-canvas {
@@ -74,15 +116,28 @@ const HOST_CSS = `
     transform: none !important;
     zoom: var(--deck-scale) !important;
   }
-  .deck-root .deck-canvas section[data-slide-hidden] { display: block !important; }
+  .deck-root .deck-canvas section[data-slide-hidden] {
+    display: block !important;
+  }
   .deck-root .deck-canvas section {
     break-inside: avoid;
     page-break-inside: avoid;
+    /* One slide per page: the section's fixed 720px height shares the @page
+       frame, and an explicit break pins the boundary (overflow by even one
+       pixel will not merge pages); the last section's auto avoids a trailing
+       blank page */
     break-after: page;
   }
-  .deck-root .deck-canvas section:last-child { break-after: auto; }
+  .deck-root .deck-canvas section:last-child {
+    break-after: auto;
+  }
 }
-.zjs-print-preview .deck-root [data-deck-chrome] { display: none !important; }
+/* The print pipeline's on-screen preview face (the package's
+   .zjs-print-preview, print.ts/print.css): the clone rides under it, so the
+   paper geometry rules mirror the @media print block above. */
+.zjs-print-preview .deck-root [data-deck-chrome] {
+  display: none !important;
+}
 .zjs-print-preview .deck-root .deck-stage {
   aspect-ratio: auto !important;
   overflow: visible !important;
@@ -97,9 +152,18 @@ const HOST_CSS = `
   transform: none !important;
   zoom: var(--deck-scale) !important;
 }
-.zjs-print-preview .deck-root .deck-canvas section[data-slide-hidden] { display: block !important; }
-.zjs-print-preview .deck-root .deck-canvas section { break-inside: avoid; break-after: page; }
-.zjs-print-preview .deck-root .deck-canvas section:last-child { break-after: auto; }
+.zjs-print-preview .deck-root .deck-canvas section[data-slide-hidden] {
+  display: block !important;
+}
+.zjs-print-preview .deck-root .deck-canvas section {
+  break-inside: avoid;
+  break-after: page;
+}
+.zjs-print-preview .deck-root .deck-canvas section:last-child {
+  break-after: auto;
+}
+/* Preview paper is always light: code highlighting is forced back to the
+   shiki light variables */
 .dark .zjs-print-preview .deck-root .marpit section pre,
 .dark .zjs-print-preview .deck-root .marpit section pre span {
   color: var(--shiki-light) !important;
