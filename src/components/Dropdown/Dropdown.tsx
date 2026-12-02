@@ -189,6 +189,10 @@ export function Dropdown({
     }
     switch (event.key) {
       case "Escape": {
+        // an open menu owns Escape: the host surface's own handler (a stage
+        // dropping its gestures, a page closing its overlay) must not also
+        // fire off the same keypress
+        event.stopPropagation();
         setOpen(false);
         break;
       }
