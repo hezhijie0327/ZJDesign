@@ -37,6 +37,10 @@
       "types": "./dist/deck/index.d.mts",
       "import": "./dist/deck/index.mjs"
     },
+    "./crypto": {
+      "types": "./dist/crypto/index.d.mts",
+      "import": "./dist/crypto/index.mjs"
+    },
     "./hooks": {
       "types": "./dist/hooks/index.d.mts",
       "import": "./dist/hooks/index.mjs"
