@@ -23,6 +23,18 @@ package side.
   published; ZJStudio pin `0.1.4-f0ec0e6` published (its swaps need no new
   package APIs).
 
+## Done in round 3 (same session, continuing)
+
+- zjsearch: copy family + switch + SCROLLBAR_NONE (commit 672bafa5) — the
+  CopyButton/ClickToCopy fork and the preferences switch fork are DELETED,
+  SCROLLBAR_NONE re-exports from the package. Pin bumped again.
+- blog: jumpToSection/fade-up/META/backdrop (505fbb6); SectionHeading swap
+  across 9 pages (56d682a — variant=plain, index→eyebrow rename; the local
+  file is DELETED; no package change was needed).
+- ZJStudio: three hand-rolled tab bars → package Segmented (b042287).
+- ZJDesign: CopyButton/ClickToCopy feedback="toast", Switch contrast recipe,
+  UsageFooter playground demo, AGENTS.md table.
+
 ## Done in round 2 (this session, committed)
 
 - zjsearch: CopyButton/ClickToCopy fork DELETED (package `feedback="toast"`
@@ -69,7 +81,9 @@ package side.
 2. Citation-link hover menu (citation hover popover) → package (user-named).
 3. lib/styles.ts same-name collisions: local CHIP/MONO_CHIP/SEGMENT*/
    PAPER_STRIP mean different CSS than the package fragments — rename local
-   (CHIP_TOUCH, SEGMENT_TOUCH*, ...) or parameterize the package.
+   (CHIP_TOUCH, SEGMENT_TOUCH*, ...). SEGMENT* lost its tab-bar consumers
+   in ZJStudio round 3, but zjsearch's own 13px tier remains — same-named,
+   different recipe. Rename or parameterize still open.
 4. AttachmentLightbox → compose package Lightbox/LightboxViewer.
 5. HelpModal full swap → package Modal (scrim already token-bound).
 6. Table adoption: StatsPage, EngineTable, CookieTab, KeyValueCard,
@@ -90,18 +104,16 @@ package side.
 4. CommandPalette → package Modal + useExitPresence + useDialogFocus + Kbd.
 5. features/deck/DeckViewer → package DeckViewer (mountExtras hosts the
    Mermaid/KaTeX/image-fallback mounting).
-6. SectionHeading (9 call sites): local `index` number prop has no package
-   slot — add a package prop/variant, then swap + delete local.
-7. prose.css overlap: trim the rules the package prose.css already carries
+6. prose.css overlap: trim the rules the package prose.css already carries
    (package + local load in cascade today); keep --tw-prose-* wiring, exam
    .blank slots, .geo-_/.stl-_ placeholders, .katex-error.
-8. Prose.tsx delegated copy-code → package useCopy/copyText contract.
+7. Prose.tsx delegated copy-code → package useCopy/copyText contract.
    (round 2 done: scroll.ts/moments-fade-up/META/backdrop — committed
    505fbb6.)9. CameraMenu → package Dropdown; StoryBar stays app-specific.
-9. moments stage floating camera window: canvas pipeline — only the chrome
+8. moments stage floating camera window: canvas pipeline — only the chrome
    could take package CameraPreview (low priority).
-10. moments.css #141311 letterbox: physical darkroom tint — keep or promote
-    to a package token (decision).
+9. moments.css #141311 letterbox: physical darkroom tint — keep or promote
+   to a package token (decision).
 
 ## Queue — ZJStudio (form controls done in round 1: Slider/Switch/SCROLLBAR_NONE/red scale/dead deps — commit c7138c4)
 
