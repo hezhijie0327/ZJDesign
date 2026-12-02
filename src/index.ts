@@ -2,11 +2,12 @@
  *  Styles fragments: `@hezhijie0327/zjdesign/styles`
  *  CSS tokens:       `@hezhijie0327/zjdesign/tokens` (import in global.css)
  *  Paper language:   `@hezhijie0327/zjdesign/paper`
- *  Brand:            `@hezhijie0327/zjdesign/brand` */
+ *  Brand:            `@hezhijie0327/zjdesign/brand`
+ *  The markdown editor rides `@hezhijie0327/zjdesign/editor` — the main
+ *  entry never drags the markdown stack into every consumer bundle. */
 
 export * from "./components/index.ts";
 export * from "./crypto/index.ts";
-export * from "./editor/index.ts";
 export * from "./hooks/index.ts";
 export * from "./layout/index.ts";
 export * from "./media/index.ts";
