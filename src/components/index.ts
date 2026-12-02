@@ -2,6 +2,7 @@ export { AuthorCard, type AuthorCardProps } from "./AuthorCard/index.ts";
 export { AutoGrowTextarea } from "./AutoGrowTextarea.tsx";
 export { BackLink, type BackLinkProps } from "./BackLink/index.ts";
 export { Button, type ButtonProps } from "./Button/index.ts";
+export { CAP_CHIP_CLASS, CapChip, CapList } from "./CapList/index.ts";
 export {
   AreaChart,
   type AreaChartProps,

@@ -172,9 +172,18 @@ export function CallRow({
         ) : null}
       </div>
       {/* the bug panes sit BESIDE the fold, not inside it — the debug view
-          must survive the result body being folded away */}
-      {debuggable && debugOpen ? debugContent : null}
-      {expandable ? <Collapse open={open}>{children}</Collapse> : null}
+          must survive the result body being folded away. The mt-1 rides the
+          open state: a folded 0fr grid row must not leave a margin seam. */}
+      {debuggable && debugContent ? (
+        <Collapse className={debugOpen ? "mt-1" : ""} open={debugOpen}>
+          {debugContent}
+        </Collapse>
+      ) : null}
+      {expandable ? (
+        <Collapse className={open ? "mt-1" : ""} open={open}>
+          {children}
+        </Collapse>
+      ) : null}
     </div>
   );
 }

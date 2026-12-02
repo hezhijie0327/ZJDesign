@@ -13,7 +13,7 @@
     re-setting src makes it fire error again into the now-attached onError.
     A lazy image still waiting for the viewport has not tried yet and is
     left alone. */
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 /** Re-arm an img that died before a listener existed: re-setting the src
     attribute runs the load again. Only an img whose load was attempted and
@@ -28,14 +28,44 @@ export function rearmSettledImage(img: HTMLImageElement): void {
   }
 }
 
+export interface ImgFallbackOptions {
+  /** Hung-request grace: a source that has neither loaded nor failed within
+   *  the window is treated as failed (the caller renders its placeholder
+   *  instead of waiting forever). Omit for the default never-time-out
+   *  behaviour. */
+  graceMs?: number;
+}
+
 export function useImgFallback(
   src: string | undefined | null,
-): readonly [boolean, () => void, (img: HTMLImageElement | null) => void] {
+  options?: ImgFallbackOptions,
+): readonly [
+  boolean,
+  () => void,
+  (img: HTMLImageElement | null) => void,
+  /** the image has fired load (the fade-in / placeholder-slot signal) */
+  boolean,
+  /** bind to the img's onLoad — it clears the grace clock */
+  (loaded: boolean) => void,
+] {
   const [failed, setFailed] = useState(!src);
+  const [loaded, setLoaded] = useState(false);
+  const graceMs = options?.graceMs;
+  // the grace clock: armed while the request has neither settled, cleared
+  // by either outcome (markFailed / markLoaded)
+  useEffect(() => {
+    if (graceMs === undefined || loaded || failed) {
+      return;
+    }
+    const timer = window.setTimeout(() => setFailed(true), graceMs);
+    return () => window.clearTimeout(timer);
+  }, [failed, graceMs, loaded]);
+  const markFailed = useCallback(() => setFailed(true), []);
+  const markLoaded = useCallback(() => setLoaded(true), []);
   const ref = useCallback((img: HTMLImageElement | null) => {
     if (img) {
       rearmSettledImage(img);
     }
   }, []);
-  return [failed || !src, () => setFailed(true), ref] as const;
+  return [failed || !src, markFailed, ref, loaded, markLoaded] as const;
 }
