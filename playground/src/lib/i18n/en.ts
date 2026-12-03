@@ -35,6 +35,7 @@ export const EN = {
   "section.brand": "Brand",
   "section.layout": "Layout",
   "section.print": "Print",
+  "section.virtualInput": "Virtual input",
   "nav.components": "Components",
 
   // ── demo descriptions (one per page; the component name is the page title) ──
@@ -392,6 +393,14 @@ export const EN = {
   "demo.crypto.lockScreen": "Sealed-letter passphrase gate on torn-edge paper with reveal toggle and SEALED postmark.",
   "demoTitle.brand.ogCard": "OgCard",
   "demo.brand.ogCard": "Fixed 1200×630 light-baseline OpenGraph share card canvas in the warm-paper voice.",
+
+  "demoTitle.virtualInput.keyboard": "VirtualKeyboard",
+  "demo.virtualInput.keyboard":
+    "Full / compact (TKL) / numpad variants of the draggable HID keycap board; reports stream as hex.",
+  "demo.virtualInput.variant": "Layout",
+  "demoTitle.virtualInput.touchpad": "Touchpad",
+  "demo.virtualInput.touchpad":
+    "Laptop-style gesture surface: drag moves, tap clicks, two fingers scroll, long-press right-clicks.",
 } as const;
 
 export type StringKey = keyof typeof EN;

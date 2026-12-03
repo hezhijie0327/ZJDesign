@@ -128,6 +128,15 @@ export const ZJ_EN = {
   "dossier.ageUnit": "years old",
   "dossier.expUnit": "years of experience",
   "dossier.yearUnit": "years",
+
+  // Virtual keyboard
+  "keyboard.title": "Virtual keyboard",
+  "keyboard.close": "Close",
+
+  // Virtual touchpad
+  "touchpad.title": "Virtual touchpad",
+  "touchpad.left": "Left click",
+  "touchpad.right": "Right click",
 } as const;
 
 export type ZjStringKey = keyof typeof ZJ_EN;

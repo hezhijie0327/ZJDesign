@@ -37,6 +37,7 @@ export const ZH: Record<StringKey, string> = {
   "section.brand": "品牌",
   "section.layout": "布局",
   "section.print": "打印",
+  "section.virtualInput": "虚拟输入",
   "nav.components": "组件",
 
   // charts
@@ -380,4 +381,11 @@ export const ZH: Record<StringKey, string> = {
   "demo.crypto.lockScreen": "撕边信纸 + 双胶带 + SEALED 邮戳 + 口令显隐输入框。",
   "demoTitle.brand.ogCard": "OG 分享封面",
   "demo.brand.ogCard": "固定 1200×630 浅色基准暖纸社交分享图画布。",
+
+  "demoTitle.virtualInput.keyboard": "虚拟键盘",
+  "demo.virtualInput.variant": "布局",
+  "demo.virtualInput.keyboard":
+    "可拖拽 HID 键帽板的三种变体：全键盘 / 紧凑（无小键盘）/ 数字键盘，报文以十六进制实时回显。",
+  "demoTitle.virtualInput.touchpad": "虚拟触控板",
+  "demo.virtualInput.touchpad": "笔记本式手势触控面：拖动移指针、点按左键、双指滚动、长按右键。",
 };

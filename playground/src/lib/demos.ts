@@ -21,6 +21,7 @@ import * as overlay from "../demos/overlay.tsx";
 import * as paper from "../demos/paper.tsx";
 import { PrintDemo } from "../demos/print.tsx";
 import * as tokens from "../demos/tokens.tsx";
+import { TouchpadDemo, VirtualKeyboardDemo } from "../demos/virtual-input.tsx";
 import type { StringKey } from "./i18n/en.ts";
 
 export interface DemoEntry {
@@ -692,6 +693,26 @@ export const GROUPS: DemoGroup[] = [
         descKey: "demo.print.print",
         titleKey: `demoTitle.print.print` as StringKey,
         component: PrintDemo,
+      },
+    ],
+  },
+  {
+    id: "virtual-input",
+    nameKey: "section.virtualInput",
+    demos: [
+      {
+        id: "virtual-keyboard",
+        title: "VirtualKeyboard",
+        descKey: "demo.virtualInput.keyboard",
+        titleKey: `demoTitle.virtualInput.keyboard` as StringKey,
+        component: VirtualKeyboardDemo,
+      },
+      {
+        id: "touchpad",
+        title: "Touchpad",
+        descKey: "demo.virtualInput.touchpad",
+        titleKey: `demoTitle.virtualInput.touchpad` as StringKey,
+        component: TouchpadDemo,
       },
     ],
   },

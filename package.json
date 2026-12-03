@@ -37,6 +37,14 @@
       "types": "./dist/comments/index.d.mts",
       "import": "./dist/comments/index.mjs"
     },
+    "./keyboard": {
+      "types": "./dist/keyboard/index.d.mts",
+      "import": "./dist/keyboard/index.mjs"
+    },
+    "./touchpad": {
+      "types": "./dist/touchpad/index.d.mts",
+      "import": "./dist/touchpad/index.mjs"
+    },
     "./deck": {
       "types": "./dist/deck/index.d.mts",
       "import": "./dist/deck/index.mjs"

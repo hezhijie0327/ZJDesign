@@ -113,32 +113,34 @@ Family-wide Markdown rules, shared verbatim across all ZJ projects:
 
 ## Project
 
-**Architecture: single package, multi-entry** (lobe-ui style). One npm package `@hezhijie0327/zjdesign`, fifteen JS subpaths plus a CSS subpath (`./tokens`):
+**Architecture: single package, multi-entry** (lobe-ui style). One npm package `@hezhijie0327/zjdesign`, seventeen JS subpaths plus a CSS subpath (`./tokens`):
 
-| Subpath         | Contents                                                                                                                                                                 |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.`             | React components + hooks + i18n + `format*` + browser crypto (re-exports `components/`, `hooks/`, etc.)                                                                  |
-| `./styles`      | `cn()` + class fragments (`fragments.ts`)                                                                                                                                |
-| `./hooks`       | theme controller / `useTheme` / `useExitPresence` / `useDialogFocus` / `useZoomPan` / scroll (`jumpToSection`)                                                           |
-| `./i18n`        | `LocaleProvider` / `useZjLocale` / `useZjT` / `createTranslator` + built-in `en`/`zh-CN` UI catalogs                                                                     |
-| `./paper`       | `NoteSheet` / `NoteRow` (§7 note idiom) + `Tape` + `tapePhysics` (seed physics)                                                                                          |
-| `./brand`       | `Wordmark` / `FamilyMark` / `OgCard` + favicons (family marks only — third-party icons stay app-side)                                                                    |
-| `./comments`    | `GiscusComments` + `GiscusConfig` (optional `@giscus/react` peer — lazy + theme-synced)                                                                                  |
-| `./tokens`      | CSS entry (`tokens` + `base` + `paper` + `prose` + `map` + `print` + `behaviors`; also `./tokens/*.css`)                                                                 |
-| `./layout`      | `AppShell` / `NavBar` / `Footer` / `BackToTop` / `StoryBar` / `Reader` / `TableOfContents` / `ScrollTo`                                                                  |
-| `./media`       | `Lightbox` / `LightboxViewer` / `FailedImage` + `delegateImgFallback` / `VideoPlayer` / `AudioPlayer` / `CameraPreview` / `MediaEmbed`                                   |
-| `./markdown`    | `Markdown` / `Streamdown` / `Prose` / `mountDeckIslands` / `compileDeck` / `renderDeckEmbed` / `createCodeHighlighter` / remark chains / `ensureKatexStyles`             |
-| `./chat`        | `Bubble` / `ChatMessage` / `ChatList` (tail-follow + back-to-bottom) / `ThinkBlock` / `ChatActions` / `Composer` + `SendButton` (NOT in the main entry — drags markdown) |
-| `./editor`      | `MarkdownEditor` + toolbar (NOT in the main entry — drags markdown)                                                                                                      |
-| `./deck`        | `DeckViewer` / `useDeckPlayer` / `DECK_NOSCRIPT_CSS`                                                                                                                     |
-| `./print`       | `printDocument` (the print pipeline) + `PrintButton`                                                                                                                     |
-| `./crypto`      | browser unlock side ONLY (`unlockEnvelope` / `unlockCachedEnvelope` / `createUnlockSubmit`)                                                                              |
-| `./crypto/node` | Node-only seal side (`seal` / `sealBytes` / `deriveSecretKeys` / `createEnvPasswordLoader` / `createLockedImageRegistry`) — never in a browser graph                     |
+| Subpath         | Contents                                                                                                                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.`             | React components + hooks + i18n + `format*` + browser crypto (re-exports `components/`, `hooks/`, etc.)                                                                                    |
+| `./styles`      | `cn()` + class fragments (`fragments.ts`)                                                                                                                                                  |
+| `./hooks`       | theme controller / `useTheme` / `useExitPresence` / `useDialogFocus` / `useZoomPan` / scroll (`jumpToSection`)                                                                             |
+| `./i18n`        | `LocaleProvider` / `useZjLocale` / `useZjT` / `createTranslator` + built-in `en`/`zh-CN` UI catalogs                                                                                       |
+| `./paper`       | `NoteSheet` / `NoteRow` (§7 note idiom) + `Tape` + `tapePhysics` (seed physics)                                                                                                            |
+| `./brand`       | `Wordmark` / `FamilyMark` / `OgCard` + favicons (family marks only — third-party icons stay app-side)                                                                                      |
+| `./comments`    | `GiscusComments` + `GiscusConfig` (optional `@giscus/react` peer — lazy + theme-synced)                                                                                                    |
+| `./tokens`      | CSS entry (`tokens` + `base` + `paper` + `prose` + `map` + `print` + `behaviors`; also `./tokens/*.css`)                                                                                   |
+| `./layout`      | `AppShell` / `NavBar` / `Footer` / `BackToTop` / `StoryBar` / `Reader` / `TableOfContents` / `ScrollTo`                                                                                    |
+| `./media`       | `Lightbox` / `LightboxViewer` / `FailedImage` + `delegateImgFallback` / `VideoPlayer` / `AudioPlayer` / `CameraPreview` / `MediaEmbed`                                                     |
+| `./markdown`    | `Markdown` / `Streamdown` / `Prose` / `mountDeckIslands` / `compileDeck` / `renderDeckEmbed` / `createCodeHighlighter` / remark chains / `ensureKatexStyles`                               |
+| `./chat`        | `Bubble` / `ChatMessage` / `ChatList` (tail-follow + back-to-bottom) / `ThinkBlock` / `ChatActions` / `Composer` + `SendButton` (NOT in the main entry — drags markdown)                   |
+| `./editor`      | `MarkdownEditor` + toolbar (NOT in the main entry — drags markdown)                                                                                                                        |
+| `./deck`        | `DeckViewer` / `useDeckPlayer` / `DECK_NOSCRIPT_CSS`                                                                                                                                       |
+| `./print`       | `printDocument` (the print pipeline) + `PrintButton`                                                                                                                                       |
+| `./crypto`      | browser unlock side ONLY (`unlockEnvelope` / `unlockCachedEnvelope` / `createUnlockSubmit`)                                                                                                |
+| `./crypto/node` | Node-only seal side (`seal` / `sealBytes` / `deriveSecretKeys` / `createEnvPasswordLoader` / `createLockedImageRegistry`) — never in a browser graph                                       |
+| `./keyboard`    | `VirtualKeyboard` (full / compact TKL / numpad variants; `onReport` transport-decoupled, controlled position) / `Keycap` / key layouts / HID keymap + report builders / `useModifierLatch` |
+| `./touchpad`    | `Touchpad` gesture surface (drag moves, tap clicks, two-finger wheel, long-press right) + `createTouchpadHandlers` recognizer                                                              |
 
 Layering (strict, top depends on bottom only):
 
 ```text
-tokens (CSS)  ←  styles (fragments + cn)  ←  hooks / i18n  ←  components / paper / brand / layout / media / print / comments / deck / markdown / chat
+tokens (CSS)  ←  styles (fragments + cn)  ←  hooks / i18n  ←  components / paper / brand / layout / media / print / comments / deck / markdown / chat / keyboard / touchpad
 ```
 
 **Key constraints:**

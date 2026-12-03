@@ -127,4 +127,13 @@ export const ZJ_ZH_CN: Record<ZjStringKey, string> = {
   "dossier.ageUnit": "岁",
   "dossier.expUnit": "年经验",
   "dossier.yearUnit": "年",
+
+  // Virtual keyboard
+  "keyboard.title": "虚拟键盘",
+  "keyboard.close": "关闭",
+
+  // Virtual touchpad
+  "touchpad.title": "虚拟触控板",
+  "touchpad.left": "左键",
+  "touchpad.right": "右键",
 };

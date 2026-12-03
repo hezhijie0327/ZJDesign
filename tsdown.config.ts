@@ -21,6 +21,8 @@ export default defineConfig([
       "src/print/index.ts",
       "src/crypto/index.ts",
       "src/crypto/node.ts",
+      "src/keyboard/index.ts",
+      "src/touchpad/index.ts",
     ],
     outDir: "dist",
     format: "esm",
