@@ -1,6 +1,8 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
+import { useZjT } from "../i18n/index.ts";
 import { cn } from "../styles/index.ts";
+import { mountImageReveal } from "./ImageReveal.tsx";
 import { type LightboxItem, LightboxViewer, type LightboxViewerProps } from "./Lightbox.tsx";
 
 export interface LightboxRootProps {
@@ -23,11 +25,22 @@ export interface LightboxRootProps {
  *  foreignObject. Wrap ANY content — a markdown surface, a figure grid —
  *  and every image inside benefits automatically. */
 export function LightboxRoot({ children, labels, figures = true, className }: LightboxRootProps) {
+  const t = useZjT();
   const ref = useRef<HTMLDivElement | null>(null);
   const [preview, setPreview] = useState<{ items: LightboxItem[]; index: number } | null>(null);
   // Focus returns to the trigger element after the lightbox closes
   // (keyboard/screen-reader users land back where they started)
   const lastTriggerRef = useRef<HTMLElement | null>(null);
+
+  // Night-tier reveal chips: the hover eye that opens the raw (undimmed)
+  // figure view through the gallery below
+  useEffect(() => {
+    const container = ref.current;
+    if (!container) {
+      return;
+    }
+    return mountImageReveal(container, t("lightbox.reveal"));
+  }, [t]);
 
   useEffect(() => {
     const container = ref.current;

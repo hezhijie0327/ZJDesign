@@ -33,6 +33,8 @@ export const ZJ_EN = {
   "editor.quote": "Quote",
   "editor.preview": "Preview",
   "editor.edit": "Edit",
+  "editor.live": "Live render",
+  "editor.source": "Plain source",
   "misc.expand": "Show more",
   "misc.collapse": "Show less",
   "run.debug": "Debug call",
@@ -88,6 +90,7 @@ export const ZJ_EN = {
   "lightbox.zoomOut": "Zoom out",
   "lightbox.zoomIn": "Zoom in",
   "lightbox.zoomReset": "Reset zoom",
+  "lightbox.reveal": "View original",
 
   // Deck player
   "deck.slide": "Slide",

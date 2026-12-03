@@ -33,6 +33,8 @@ export const ZJ_ZH_CN: Record<ZjStringKey, string> = {
   "editor.quote": "引用",
   "editor.preview": "预览",
   "editor.edit": "编辑",
+  "editor.live": "实时渲染",
+  "editor.source": "纯源码",
   "misc.expand": "查看更多",
   "misc.collapse": "收起",
   "run.debug": "调试此调用",
@@ -88,6 +90,7 @@ export const ZJ_ZH_CN: Record<ZjStringKey, string> = {
   "lightbox.zoomOut": "缩小",
   "lightbox.zoomIn": "放大",
   "lightbox.zoomReset": "重置缩放",
+  "lightbox.reveal": "查看原图",
 
   // Deck player
   "deck.slide": "幻灯片",

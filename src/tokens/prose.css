@@ -519,6 +519,20 @@ details summary {
   cursor: zoom-in;
 }
 
+/* Night tiers dim article figures — white-background images glare on the
+   dark paper. The dim is STEADY: hover does not restore (a figure that
+   brightens under the pointer reads as a glitch), the raw colors live one
+   click away in the figure lightbox (click the figure, or the reveal chip
+   from media/mountImageReveal). Screen only: print forces the light
+   palette and must not inherit the filter; deck slides are fixed
+   compositions, not figures, and stay undimmed. */
+@media screen {
+  .dark .prose :where(img):not(:where([class~="not-prose"] *)):not(.deck-embed *),
+  .black .prose :where(img):not(:where([class~="not-prose"] *)):not(.deck-embed *) {
+    filter: brightness(0.8);
+  }
+}
+
 .prose :where(mark):not(:where([class~="not-prose"] *)) {
   padding: 0.05em 0.25em;
   border-radius: 0.25rem;

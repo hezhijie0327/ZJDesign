@@ -2,6 +2,7 @@ export { AudioPlayer, type AudioPlayerProps } from "./AudioPlayer.tsx";
 export { CameraPreview, type CameraPreviewProps } from "./CameraPreview.tsx";
 export { delegateImgFallback, FailedImage, type FailedImageProps } from "./FailedImage.tsx";
 export { FallbackImage, type FallbackImageProps } from "./FallbackImage.tsx";
+export { mountImageReveal } from "./ImageReveal.tsx";
 export {
   Lightbox,
   type LightboxItem,
