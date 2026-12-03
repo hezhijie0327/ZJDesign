@@ -32,6 +32,30 @@ describe("Footer", () => {
     expect(screen.getByRole("contentinfo").className).toContain("mt-4");
   });
 
+  it("renders the standard family copyright line by default", () => {
+    render(<Footer />);
+    expect(screen.getByRole("contentinfo").textContent).toMatch(/^© \d{4} Zhijie Online$/);
+  });
+
+  it("renders a custom copyright holder from the copyright prop", () => {
+    render(<Footer copyright="Acme" />);
+    expect(screen.getByRole("contentinfo").textContent).toMatch(/^© \d{4} Acme$/);
+  });
+
+  it("ships an empty band body when copyright is null", () => {
+    render(<Footer copyright={null} />);
+    expect(screen.getByRole("contentinfo").textContent).toBe("");
+  });
+
+  it("prefers children over the copyright line", () => {
+    render(
+      <Footer copyright="Zhijie Online">
+        <p>custom body</p>
+      </Footer>,
+    );
+    expect(screen.getByRole("contentinfo").textContent).toBe("custom body");
+  });
+
   it("mounts inside AppShell when footer is provided", () => {
     render(
       <AppShell footer={<p>© 2026 ZJKVM</p>}>
@@ -39,5 +63,32 @@ describe("Footer", () => {
       </AppShell>,
     );
     expect(screen.getByRole("contentinfo").textContent).toBe("© 2026 ZJKVM");
+  });
+
+  it("mounts the standard copyright band inside AppShell by default", () => {
+    render(
+      <AppShell>
+        <div>Body</div>
+      </AppShell>,
+    );
+    expect(screen.getByRole("contentinfo").textContent).toMatch(/^© \d{4} Zhijie Online$/);
+  });
+
+  it("omits the AppShell footer when footerCopyright is null", () => {
+    render(
+      <AppShell footerCopyright={null}>
+        <div>Body</div>
+      </AppShell>,
+    );
+    expect(screen.queryByRole("contentinfo")).toBeNull();
+  });
+
+  it("omits the AppShell footer in fullBleed mode", () => {
+    render(
+      <AppShell fullBleed>
+        <div>Body</div>
+      </AppShell>,
+    );
+    expect(screen.queryByRole("contentinfo")).toBeNull();
   });
 });

@@ -3,21 +3,28 @@ import type { ReactNode } from "react";
 import { cn } from "../styles/index.ts";
 
 export interface FooterProps {
-  children: ReactNode;
+  /** Standard family copyright holder — `© {year} Zhijie Online` by default;
+   *  pass a custom holder string or `null` for an empty band body. A custom
+   *  `children` body replaces the copyright line either way. */
+  copyright?: string | null;
+  /** Custom footer body (replaces the copyright line) */
+  children?: ReactNode;
   className?: string;
-  /** App density: half the vertical padding for console/app shells whose
-   *  footer body is a single line (the default stays the blog's page-end band) */
-  compact?: boolean;
 }
 
 /** The single family footer: a hairline-topped band on `bg-bg` with centered
  *  ink-3 copyright/meta copy and safe-area clearance, content aligned to the
- *  NavBar's max-width. */
-export function Footer({ children, className, compact = false }: FooterProps) {
+ *  NavBar's max-width. One density family-wide — the page-end band. */
+export function Footer({ children, className, copyright = "Zhijie Online" }: FooterProps) {
   return (
     <footer className={cn("border-line/80 border-t bg-bg pb-[env(safe-area-inset-bottom)]", className)}>
-      <div className={cn("mx-auto w-full max-w-7xl px-4 text-center text-xs text-ink-3", compact ? "py-4" : "py-8")}>
-        {children}
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 text-center text-xs text-ink-3">
+        {children ??
+          (copyright !== null ? (
+            <p suppressHydrationWarning>
+              © {new Date().getFullYear()} {copyright}
+            </p>
+          ) : null)}
       </div>
     </footer>
   );

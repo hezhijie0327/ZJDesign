@@ -28,8 +28,11 @@ export interface AppShellProps {
   children: ReactNode;
   /** Optional footer body rendered inside the family `Footer` (hidden when `fullBleed`) */
   footer?: ReactNode;
-  /** Render the footer at app density (half padding, single-line bodies) */
-  footerCompact?: boolean;
+  /** Standard family copyright for the footer band — `© {year} Zhijie Online`
+   *  by default; a string overrides the holder, `null` ships no footer at all
+   *  (hidden when `fullBleed` regardless); a custom `footer` body replaces the
+   *  band body */
+  footerCopyright?: string | null;
   /** Floating `BackToTop` accessible label, or `true` to use the package i18n default (hidden when omitted/false or `fullBleed`) */
   backToTopLabel?: string | boolean;
   /** Viewport-owning canvas mode: hides footer, back-to-top, and default bottom padding */
@@ -51,7 +54,7 @@ export function AppShell({
   mainId = "main-content",
   children,
   footer,
-  footerCompact = false,
+  footerCopyright,
   backToTopLabel,
   fullBleed = false,
   className,
@@ -78,7 +81,9 @@ export function AppShell({
       <main className={cn("min-w-0 flex-1", className)} id={mainId} tabIndex={-1}>
         {children}
       </main>
-      {!fullBleed && footer ? <Footer compact={footerCompact}>{footer}</Footer> : null}
+      {!fullBleed && (footer != null || footerCopyright !== null) ? (
+        <Footer copyright={footerCopyright ?? undefined}>{footer}</Footer>
+      ) : null}
       {!fullBleed && resolvedBackToTop ? <BackToTop label={resolvedBackToTop} /> : null}
     </div>
   );
