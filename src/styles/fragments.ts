@@ -322,3 +322,55 @@ export const BUBBLE_PAPER = "border border-line bg-bg leading-6";
 /** Delegated sub-agent chip (think rows / call rows / pending rows) */
 export const AGENT_CHIP =
   "inline-flex shrink-0 items-center rounded-full border border-accent/40 bg-accent-soft px-1.5 text-[10px] text-accent";
+
+/* ---- results-area vocabulary (the AI surfaces' shared fragments) ---- */
+
+/** Responsive variant of SCROLLBAR_NONE: the hidden-scrollbar swipe
+ *  behaviour kicks in from `sm:` up (below it the row wraps). */
+export const SCROLLBAR_NONE_SM = "sm:[scrollbar-width:none] sm:[&::-webkit-scrollbar]:hidden";
+
+/** Multi-part meta row that swipes horizontally on overflow (children
+ *  never shrink).  Callers add their own gap and text size.  (The
+ *  package's own META_ROW above is the wrapping variant — the swipe one
+ *  kept its ZJSearch-era name there.) */
+export const META_ROW_SWIPE = `flex items-center overflow-x-auto whitespace-nowrap [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`;
+
+/** Tiny meta chip (engine pills, mono tokens, tag pills): min-h-6 keeps
+ *  every chip a 24px touch target without changing the 12px type tier. */
+export const CHIP_TOUCH =
+  "inline-flex min-h-6 items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 transition-colors";
+
+/** Mono-token variant of CHIP_TOUCH (IPs, digests, language pairs). */
+export const MONO_CHIP_TOUCH = `${CHIP_TOUCH} font-mono text-xs text-ink-2`;
+
+/** Hover behaviour for interactive chips — every hoverable chip raises
+ *  its text colour the same way. */
+export const CHIP_HOVER = "hover:text-ink";
+
+/** Square code chip (inline code tokens: algo names, config keys). */
+export const CODE_CHIP = "rounded bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-ink-2";
+
+/** Pill chip on the 13px control tier: rounded surface fill; callers
+ *  append their own gap-* and hover colour. */
+export const PILL =
+  "inline-flex items-center rounded-full bg-surface-2 px-3 py-1.5 text-[13px] text-ink-2 transition-colors";
+
+/** Outlined action pill (empty-state actions, pagination): bordered chip
+ *  that raises to the accent on hover. */
+export const OUTLINE_PILL =
+  "inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-[13px] font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent";
+
+/** Shared disabled treatment for secondary controls: dimmed and
+ *  click-transparent, never invisible. */
+export const DISABLED = "disabled:pointer-events-none disabled:opacity-40";
+
+/** The [n] cite chip: the squared accent-soft marker that locates a
+ *  source in the rail (the HTML-string renderer and the JSX renderer
+ *  share it). */
+export const CITE_CHIP =
+  "inline-flex h-4 min-w-4 items-center justify-center rounded bg-accent-soft px-1 align-baseline text-xs font-medium leading-4 text-accent";
+export const CITE_CHIP_HOVER = "mx-0.5 cursor-pointer transition-colors hover:text-accent-hover";
+/** The phantom variant: a [n] whose source never landed (not clickable,
+ *  deliberately muted so it does not invite a click). */
+export const CITE_CHIP_PHANTOM =
+  "inline-flex h-4 min-w-4 items-center justify-center rounded bg-surface-2 px-1 text-xs leading-4 text-ink-2";
