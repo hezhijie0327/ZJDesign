@@ -15,6 +15,14 @@ export interface FallbackImageProps {
   /** Hung-request grace: the source is treated as failed after the window */
   graceMs?: number;
   eager?: boolean;
+  /** Fetch priority hint for LCP-critical images (hero covers, avatars) */
+  fetchPriority?: "high" | "low" | "auto";
+  /** Intrinsic dimensions (layout space is reserved before load) */
+  width?: number;
+  height?: number;
+  /** Load fade-in (default true); hero covers that must paint immediately
+   *  set false */
+  fade?: boolean;
   decoding?: "async" | "sync" | "auto";
   /** The failed tile's glyph (defaults to ImageOff size-4) */
   children?: React.ReactNode;
@@ -42,6 +50,10 @@ export function FallbackImage({
   fallbackClassName,
   graceMs,
   eager = false,
+  fetchPriority,
+  width,
+  height,
+  fade = true,
   decoding = "async",
   children,
   onClick,
@@ -59,8 +71,10 @@ export function FallbackImage({
   return (
     <img
       alt={alt}
-      className={cn(className, "transition-opacity duration-300", loaded ? "opacity-100" : "opacity-0")}
+      className={cn(className, fade && "transition-opacity duration-300", fade && !loaded && "opacity-0")}
       decoding={decoding}
+      fetchPriority={fetchPriority}
+      height={height}
       loading={eager ? "eager" : "lazy"}
       onClick={onClick}
       onKeyDown={onKeyDown}
@@ -69,6 +83,7 @@ export function FallbackImage({
       ref={ref}
       referrerPolicy={referrerPolicy}
       src={src}
+      width={width}
     />
   );
 }
