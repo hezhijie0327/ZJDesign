@@ -71,7 +71,7 @@ describe("mountImageReveal", () => {
     act(() => {
       dispose = mountImageReveal(container, "View original");
     });
-    const chip = document.body.querySelector("button[aria-label='View original']");
+    const chip = document.body.querySelector<HTMLButtonElement>("button[aria-label='View original']");
     fireEvent.mouseOver(img);
     expect(chip?.style.opacity).toBe("0");
     fireEvent.mouseOver(failed);
