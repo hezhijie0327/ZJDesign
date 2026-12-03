@@ -19,7 +19,7 @@ export const DECK_NOSCRIPT_CSS = `
  *  the inert sections injected via dangerouslySetInnerHTML (mode show/hide,
  *  shiki dark-theme switching, decoration beyond marpit scoping); colors
  *  are always tokens. */
-const HOST_CSS = `
+export const HOST_CSS = `
 .deck-root { --deck-canvas-w: 1280px; }
 .deck-stage {
   position: relative;
