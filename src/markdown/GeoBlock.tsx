@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useZjT } from "../i18n/index.ts";
 import worldGeo from "./geo/world-110m.json";
 
 import { MD } from "./md.ts";
@@ -154,6 +155,7 @@ export function GeoFailure({ code }: GeoFailureProps) {
  *  vector figure — the nobasemap fence forces it either way). Runs in a
  *  memo; an unparsable fence degrades to the plain code block. */
 export function GeoBlock({ code, lang }: GeoBlockProps) {
+  const t = useZjT();
   const svg = useMemo<string | null>(() => {
     try {
       const nobasemap = lang.includes("nobasemap");
@@ -322,11 +324,11 @@ export function GeoBlock({ code, lang }: GeoBlockProps) {
         }).join("");
         basemap = `<g class="geo-basemap" aria-hidden="true">${land}</g>`;
       }
-      return `<svg class="geo-map" viewBox="0 0 ${GEO_W} ${GEO_H}" role="img" aria-label="GeoJSON 地图示意"><rect class="geo-map-bg" width="${GEO_W}" height="${GEO_H}"/>${basemap}${parts.join("")}${labelEls}</svg>`;
+      return `<svg class="geo-map" viewBox="0 0 ${GEO_W} ${GEO_H}" role="img" aria-label="${t("geo.figure")}"><rect class="geo-map-bg" width="${GEO_W}" height="${GEO_H}"/>${basemap}${parts.join("")}${labelEls}</svg>`;
     } catch {
       return null;
     }
-  }, [code, lang]);
+  }, [code, lang, t]);
 
   if (!svg) {
     return <GeoFailure code={code} />;

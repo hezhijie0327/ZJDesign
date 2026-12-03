@@ -106,8 +106,9 @@
   "scripts": {
     "build": "tsdown",
     "check": "tsc --noEmit",
-    "lint": "biome check .",
+    "lint": "biome check . && pnpm run lint:cjk",
     "lint:fix": "biome check --write .",
+    "lint:cjk": "node scripts/audit-cjk.mjs",
     "test": "vitest run",
     "dev": "pnpm --filter zjdesign-playground run dev",
     "playground:build": "pnpm --filter zjdesign-playground run build",
