@@ -99,12 +99,8 @@ export function App() {
     <AppShell
       actions={
         <>
-          <InstallAppButton label={t("header.install")} />
-          <ThemeToggle
-            labels={{ auto: themeLabel, light: themeLabel, dark: themeLabel, black: themeLabel }}
-            variant="dynamic"
-          />
-          <LanguageToggle label={langLabel} onClick={langCycle} />
+          {/* the search button leads the chrome row (the ZJBlog order:
+              search → install → theme → language → mobile menu) */}
           <IconButton
             label={t("search.title")}
             onClick={() => {
@@ -113,6 +109,12 @@ export function App() {
           >
             <Search aria-hidden="true" className="size-4" />
           </IconButton>
+          <InstallAppButton label={t("header.install")} />
+          <ThemeToggle
+            labels={{ auto: themeLabel, light: themeLabel, dark: themeLabel, black: themeLabel }}
+            variant="dynamic"
+          />
+          <LanguageToggle label={langLabel} onClick={langCycle} />
           <button
             aria-expanded={menuOpen}
             aria-label={t("nav.components")}
