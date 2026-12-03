@@ -68,6 +68,16 @@
       }
     },
     {
+      "includes": ["src/components/Typewriter/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noArrayIndexKey": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/media/Lightbox.tsx", "src/markdown/MermaidBlock.tsx"],
       "linter": {
         "rules": {

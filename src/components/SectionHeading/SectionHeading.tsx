@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Tape } from "../../paper/index.ts";
-import { cn, EYEBROW, META } from "../../styles/index.ts";
+import { cn, EYEBROW, META, PAPER_STRIP, STRIP_PAPER } from "../../styles/index.ts";
 
 export interface SectionHeadingProps {
   /** Anchor id (scroll-margin applied) */
@@ -94,6 +94,18 @@ export interface EmptyStateProps {
   /** Heading level: h1 for pages whose ONLY heading lives on the note;
    *  the default h2 keeps every other empty state out of the outline race */
   heading?: "h1" | "h2";
+  /** Anchor id for the heading (the caller's aria-labelledby target) */
+  id?: string;
+  /** The import/read progress row (the moments wall's loading notice):
+   *  the host-localized label line, the paper progress bar and an
+   *  optional cancel strip. */
+  progress?: {
+    label: ReactNode;
+    done: number;
+    total: number;
+    cancelLabel?: string;
+    onCancel?: () => void;
+  };
   /** Drop the paper shell (full-page scenes; the shell is supplied by the
    *  caller) */
   bare?: boolean;
@@ -112,7 +124,9 @@ export function EmptyState({
   children,
   action,
   hint,
+  progress,
   heading = "h2",
+  id,
   bare = false,
   className,
 }: EmptyStateProps) {
@@ -134,12 +148,35 @@ export function EmptyState({
           heading === "h1" ? "text-3xl font-black sm:text-4xl" : "text-xl",
           (Icon || eyebrow) && "mt-4",
         )}
+        id={id}
       >
         {title}
       </Heading>
       {line ? <p className="mt-1.5 text-sm text-ink-2">{line}</p> : null}
       {children ? <div className="mx-auto mt-3 max-w-md text-sm text-ink-2">{children}</div> : null}
       {action ? <div className="mt-5 flex flex-wrap items-center justify-center gap-2">{action}</div> : null}
+      {progress ? (
+        <div className="mx-auto mt-5 grid w-56 justify-items-center gap-3">
+          <p className={META}>{progress.label}</p>
+          <div
+            aria-valuemax={progress.total}
+            aria-valuemin={0}
+            aria-valuenow={progress.done}
+            className="h-1 w-full overflow-hidden rounded-full bg-surface-2"
+            role="progressbar"
+          >
+            <div
+              className="h-full rounded-full bg-accent-strong transition-[width] duration-200"
+              style={{ width: `${progress.total ? Math.round((progress.done / progress.total) * 100) : 0}%` }}
+            />
+          </div>
+          {progress.cancelLabel && progress.onCancel ? (
+            <button className={cn(PAPER_STRIP, STRIP_PAPER)} onClick={progress.onCancel} type="button">
+              {progress.cancelLabel}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {hint ? <p className="mt-3 text-[13px] text-ink-3">{hint}</p> : null}
     </>
   );

@@ -10,8 +10,9 @@ import {
 export interface UseThemeOptions {
   /** Persisted preference storage; defaults to localStorage("zj-theme") */
   storage?: ThemeStorage;
-  /** Cycle order for the `cycle()` convenience (ZJKVM three-state loop;
-   *  pass a four-step order to include the OLED tier) */
+  /** Cycle order for the `cycle()` convenience — the full four-step family
+   *  loop by default (auto → light → dark → black-OLED); pass a shorter
+   *  order to drop a tier. */
   order?: ThemeStyle[];
 }
 
@@ -30,7 +31,7 @@ export interface UseThemeResult {
  *  mode. Mount once near the app root. */
 export function useTheme({
   storage = localStorageThemeStorage(),
-  order = ["auto", "light", "dark"],
+  order = ["auto", "light", "dark", "black"],
 }: UseThemeOptions = {}): UseThemeResult {
   const controller = createThemeController(storage);
   const [style, setStyleState] = useState<ThemeStyle>(controller.readThemeStyle);

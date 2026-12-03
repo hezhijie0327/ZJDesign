@@ -108,6 +108,35 @@ html.zjs-palette-anim :not(html)::after {
   transition: none !important;
 }
 
+/* Typewriter caret: the gold bar after the character currently being
+   typed. The attribute disappears once the line completes, so this is an
+   activity-conditional loop; reduced-motion hides it entirely. */
+.zj-typewriter-char {
+  position: relative;
+}
+
+.zj-typewriter-char[data-next]::after {
+  content: "";
+  position: absolute;
+  left: -0.02em;
+  top: 0.08em;
+  width: 0.07em;
+  height: 0.82em;
+  background: var(--accent-strong);
+  animation: zjs-caret-blink 1s steps(1, end) infinite;
+}
+
+@keyframes zjs-caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
 /* Theme toggle button: the three-state icons show/hide by
    html[data-theme-mode] (the pre-paint inline script has already set the
    attribute, so no flash before or after hydration; toggling is driven by
@@ -117,6 +146,7 @@ html.zjs-palette-anim :not(html)::after {
 }
 [data-theme-mode="auto"] .theme-icon-auto,
 [data-theme-mode="light"] .theme-icon-light,
-[data-theme-mode="dark"] .theme-icon-dark {
+[data-theme-mode="dark"] .theme-icon-dark,
+[data-theme-mode="black"] .theme-icon-black {
   display: block;
 }

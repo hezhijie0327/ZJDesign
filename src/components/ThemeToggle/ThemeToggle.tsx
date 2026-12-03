@@ -6,15 +6,15 @@ import { cn, ICON_BTN } from "../../styles/index.ts";
 export interface ThemeToggleProps {
   /** Accessible labels per preference (defaults to package i18n catalog) */
   labels?: Partial<Record<ThemeStyle, string>>;
-  /** Cycle order; default follows the useTheme hook (auto → light → dark) */
+  /** Cycle order; default follows the useTheme hook (auto → light → dark → black) */
   order?: ThemeStyle[];
   /** Persisted preference storage; defaults to localStorage — server-rendered
    *  apps pass the cookie adapter (cookieThemeStorage) to keep the first
    *  paint contract */
   storage?: ThemeStorage;
-  /** Icon set: "tri" shows auto/light/dark glyphs swapped by CSS
+  /** Icon set: "tri" shows the four preference glyphs swapped by CSS
    *  (behaviors.css, correct from pre-paint); "dynamic" renders the active
-   *  glyph from state (supports the black tier with the monitor glyph). */
+   *  glyph from state. */
   variant?: "tri" | "dynamic";
   className?: string;
 }
@@ -46,6 +46,7 @@ export function ThemeToggle({ labels, order, storage, variant = "tri", className
       <SunMoon aria-hidden="true" className="theme-icon theme-icon-auto size-4" />
       <Sun aria-hidden="true" className="theme-icon theme-icon-light size-4" />
       <Moon aria-hidden="true" className="theme-icon theme-icon-dark size-4" />
+      <MonitorCog aria-hidden="true" className="theme-icon theme-icon-black size-4" />
     </button>
   );
 }
