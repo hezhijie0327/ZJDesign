@@ -38,6 +38,7 @@ export {
   type CopyButtonProps,
   type CopyFeedback,
 } from "./CopyButton/index.ts";
+export { DetailHeader, type DetailHeaderProps } from "./DetailHeader/index.ts";
 export {
   DOSSIER_ICON_NAMES,
   type DossierBand,
