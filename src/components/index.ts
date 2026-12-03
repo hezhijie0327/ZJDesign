@@ -123,7 +123,7 @@ export { SortHeader, type SortHeaderProps } from "./SortHeader/index.ts";
 export { type SortState, useSortState } from "./SortHeader/tableSort.ts";
 export { Switch, type SwitchProps } from "./Switch/index.ts";
 export { Table, type TableColumn, type TableProps } from "./Table/index.ts";
-export { type TabItem, Tabs, type TabsProps } from "./Tabs/index.ts";
+export { TabButton, type TabButtonProps, type TabItem, Tabs, type TabsProps } from "./Tabs/index.ts";
 export { TagList, type TagListProps } from "./TagList/index.ts";
 export { Icon, type IconSize, type TextProps, type TextSize, type TextTone, Typography } from "./Text/index.ts";
 export { LanguageToggle, ThemeToggle } from "./ThemeToggle/index.ts";

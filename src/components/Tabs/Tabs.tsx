@@ -13,6 +13,45 @@ export interface TabItem<Id extends string> {
   badge?: ReactNode;
 }
 
+export interface TabButtonProps {
+  /** Leading icon (a Lucide component — receives size/class from the tab) */
+  icon?: ComponentType<{ className?: string }>;
+  label: string;
+  title?: string;
+  selected?: boolean;
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
+  className?: string;
+}
+
+/** One underline-language tab button — the atom the Tabs row maps
+ *  through; hosts that lay their tabs out themselves (a wrapping grid of
+ *  category toggles) compose it directly. */
+export function TabButton({ icon: Icon, label, title, selected = false, onClick, className }: TabButtonProps) {
+  return (
+    <button
+      aria-pressed={selected}
+      className={cn(
+        "relative flex shrink-0 items-center gap-1.5 px-4 py-2 text-[13px] transition-colors",
+        selected ? "font-medium text-accent" : "text-ink-2 hover:text-ink",
+        className,
+      )}
+      onClick={onClick}
+      title={title}
+      type="button"
+    >
+      {Icon ? <Icon className="size-3.5 shrink-0" /> : null}
+      <span>{label}</span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-x-4 -bottom-0.5 h-0.5 rounded-full bg-accent-strong transition-opacity",
+          selected ? "opacity-100" : "opacity-0",
+        )}
+      />
+    </button>
+  );
+}
+
 export interface TabsProps<Id extends string> {
   tabs: Array<TabItem<Id>>;
   selected: Id;
@@ -72,33 +111,16 @@ export function Tabs<Id extends string>({
   }
   return (
     <div className={cn("flex shrink-0 items-center", className)}>
-      {tabs.map((tab) => {
-        const Icon = tab.icon;
-        const active = tab.id === selected;
-        return (
-          <button
-            aria-pressed={active}
-            className={cn(
-              "relative flex shrink-0 items-center gap-1.5 px-4 py-2 text-[13px] transition-colors",
-              active ? "font-medium text-accent" : "text-ink-2 hover:text-ink",
-            )}
-            key={tab.id}
-            onClick={(event) => onSelect(tab.id, event)}
-            title={tab.title}
-            type="button"
-          >
-            {Icon ? <Icon className="size-3.5 shrink-0" /> : null}
-            <span>{tab.label}</span>
-            <span
-              aria-hidden="true"
-              className={cn(
-                "absolute inset-x-4 -bottom-0.5 h-0.5 rounded-full bg-accent-strong transition-opacity",
-                active ? "opacity-100" : "opacity-0",
-              )}
-            />
-          </button>
-        );
-      })}
+      {tabs.map((tab) => (
+        <TabButton
+          icon={tab.icon}
+          key={tab.id}
+          label={tab.label}
+          onClick={(event) => onSelect(tab.id, event)}
+          selected={tab.id === selected}
+          title={tab.title}
+        />
+      ))}
     </div>
   );
 }
