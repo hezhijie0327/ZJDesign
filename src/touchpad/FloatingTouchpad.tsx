@@ -55,11 +55,24 @@ export function FloatingTouchpad({
      uncontrolled otherwise. null = not measured yet — the layout effect
      places a fresh window bottom-center and clamps saved ones. */
   const [innerPos, setInnerPos] = useState<DragPos | null>(null);
-  const controlled = position !== undefined;
-  const pos = controlled ? position : innerPos;
+  const pos = position !== undefined ? position : innerPos;
   const posRef = useRef<DragPos | null>(pos);
   posRef.current = pos;
+  /* Host callbacks ride refs — see VirtualKeyboard; unstable identities in
+     the placement/clamp effects would loop controlled updates. */
+  const onPositionChangeRef = useRef(onPositionChange);
+  onPositionChangeRef.current = onPositionChange;
+  const topClearanceRef = useRef(topClearance);
+  topClearanceRef.current = topClearance;
 
+  const commitPos = (next: DragPos) => {
+    const cur = posRef.current;
+    if (cur && cur.x === next.x && cur.y === next.y) return;
+    if (position !== undefined) onPositionChangeRef.current?.(next);
+    else setInnerPos(next);
+  };
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: mount-scoped placement — commitPos rides refs
   useLayoutEffect(() => {
     if (!panelRef.current) return;
     const el = panelRef.current;
@@ -68,23 +81,20 @@ export function FloatingTouchpad({
       x: Math.round((window.innerWidth - el.offsetWidth) / 2),
       y: Math.max(8, window.innerHeight - el.offsetHeight - 48),
     };
-    const next = clampPos(saved ?? fresh, el.offsetWidth, el.offsetHeight, topClearance);
-    if (controlled) onPositionChange?.(next);
-    else setInnerPos(next);
-  }, [controlled, onPositionChange, topClearance]);
+    commitPos(clampPos(saved ?? fresh, el.offsetWidth, el.offsetHeight, topClearanceRef.current));
+  }, []);
 
   /* Keep the window inside a reshaped viewport. */
+  // biome-ignore lint/correctness/useExhaustiveDependencies: mount-scoped — the resize listener rides refs
   useEffect(() => {
     const onResize = () => {
       const el = panelRef.current;
       if (!el || !posRef.current) return;
-      const next = clampPos(posRef.current, el.offsetWidth, el.offsetHeight, topClearance);
-      if (controlled) onPositionChange?.(next);
-      else setInnerPos(next);
+      commitPos(clampPos(posRef.current, el.offsetWidth, el.offsetHeight, topClearanceRef.current));
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [controlled, onPositionChange, topClearance]);
+  }, []);
 
   const onHeaderPointerDown = useDragPosition({
     getPos: () => pos ?? { x: 0, y: 0 },
@@ -97,12 +107,10 @@ export function FloatingTouchpad({
       event.button !== 0 ||
       (event.target instanceof HTMLElement && event.target.closest("button") !== null),
     onMove: (next, { width, height }) => {
-      const nextClamped = clampPos(next, width, height, topClearance);
-      if (controlled) onPositionChange?.(nextClamped);
-      else setInnerPos(nextClamped);
+      commitPos(clampPos(next, width, height, topClearanceRef.current));
     },
     onEnd: () => {
-      if (posRef.current) onPositionChange?.(posRef.current);
+      if (posRef.current) onPositionChangeRef.current?.(posRef.current);
     },
   });
 

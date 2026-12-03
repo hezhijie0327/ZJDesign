@@ -50,7 +50,6 @@ describe("VirtualKeyboard", () => {
     expect(onReport).toHaveBeenCalledWith([2, 0, 0, 0, 0, 0, 0, 0]);
 
     fireEvent.pointerDown(screen.getByRole("button", { name: "q" }));
-    console.log("CALLS:", JSON.stringify(onReport.mock.calls));
     expect(onReport).toHaveBeenCalledWith([2, 0, 0x14, 0, 0, 0, 0, 0]);
 
     // shift+q up, shift up — back to idle
