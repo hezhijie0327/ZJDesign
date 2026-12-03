@@ -66,24 +66,24 @@ import { Tape } from "@hezhijie0327/zjdesign/paper";
 
 子入口一览：
 
-| 入口                                 | 内容                                                                                              |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| `@hezhijie0327/zjdesign`             | 主入口：全部通用 React 组件、hooks、i18n、`format*` 与浏览器端 crypto 解密                        |
-| `@hezhijie0327/zjdesign/styles`      | Tailwind 片段常量 + `cn()`                                                                        |
-| `@hezhijie0327/zjdesign/hooks`       | 主题控制 / `useTheme` / `useExitPresence` / `useDialogFocus` / `useZoomPan` / 滚动工具            |
-| `@hezhijie0327/zjdesign/i18n`        | `LocaleProvider` / `useZjLocale` / `useZjT` / `createTranslator` + 组件中英文词典                 |
-| `@hezhijie0327/zjdesign/paper`       | `Tape`（djb2 种子物理胶带）                                                                       |
-| `@hezhijie0327/zjdesign/brand`       | `Wordmark` / `FamilyMark` / `OgCard` + favicons                                                   |
-| `@hezhijie0327/zjdesign/tokens`      | 完整 CSS 入口（亦支持 `./tokens/*.css` 按文件单引）                                               |
-| `@hezhijie0327/zjdesign/layout`      | `AppShell` / `NavBar` / `Footer` / `BackToTop` / `StoryBar` / `Reader` / `TableOfContents`        |
-| `@hezhijie0327/zjdesign/media`       | `Lightbox` / `LightboxViewer` / `FailedImage` / `VideoPlayer` / `AudioPlayer` / `CameraPreview`   |
-| `@hezhijie0327/zjdesign/markdown`    | `Markdown` / `Streamdown` / `Prose` / `compileDeck` / `createCodeHighlighter` / remark 链         |
-| `@hezhijie0327/zjdesign/editor`      | `MarkdownEditor` + 工具栏（独立子路径，避免拖入主入口）                                           |
-| `@hezhijie0327/zjdesign/deck`        | `DeckViewer` / `useDeckPlayer` / `DECK_NOSCRIPT_CSS`                                              |
-| `@hezhijie0327/zjdesign/print`       | `printDocument` 打印预览管线 + `PrintButton`                                                      |
-| `@hezhijie0327/zjdesign/comments`    | `GiscusComments` + `GiscusConfig`（可选 peer `@giscus/react`）                                    |
-| `@hezhijie0327/zjdesign/crypto`      | 浏览器端解密（`unlockEnvelope` / `unlockCachedEnvelope` / `createUnlockSubmit`）                  |
-| `@hezhijie0327/zjdesign/crypto/node` | Node 构建期加密（`seal` / `sealBytes` / `createEnvPasswordLoader` / `createLockedImageRegistry`） |
+| 入口                                 | 内容                                                                                                              |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `@hezhijie0327/zjdesign`             | 主入口：全部通用 React 组件、hooks、i18n、`format*` 与浏览器端 crypto 解密                                        |
+| `@hezhijie0327/zjdesign/styles`      | Tailwind 片段常量 + `cn()`                                                                                        |
+| `@hezhijie0327/zjdesign/hooks`       | 主题控制 / `useTheme` / `useExitPresence` / `useDialogFocus` / `useZoomPan` / 滚动工具                            |
+| `@hezhijie0327/zjdesign/i18n`        | `LocaleProvider` / `useZjLocale` / `useZjT` / `createTranslator` + 组件中英文词典                                 |
+| `@hezhijie0327/zjdesign/paper`       | `NoteSheet` / `NoteRow`（纸条 idiom）+ `Tape`（djb2 种子物理胶带）                                                |
+| `@hezhijie0327/zjdesign/brand`       | `Wordmark` / `FamilyMark` / `OgCard` + favicons                                                                   |
+| `@hezhijie0327/zjdesign/tokens`      | 完整 CSS 入口（亦支持 `./tokens/*.css` 按文件单引）                                                               |
+| `@hezhijie0327/zjdesign/layout`      | `AppShell` / `NavBar` / `Footer` / `BackToTop` / `StoryBar` / `Reader` / `TableOfContents`                        |
+| `@hezhijie0327/zjdesign/media`       | `Lightbox` / `LightboxViewer` / `FailedImage` / `FallbackImage` / `VideoPlayer` / `AudioPlayer` / `CameraPreview` |
+| `@hezhijie0327/zjdesign/markdown`    | `Markdown` / `Streamdown` / `Prose` / `compileDeck` / `createCodeHighlighter` / remark 链                         |
+| `@hezhijie0327/zjdesign/editor`      | `MarkdownEditor` + 工具栏（独立子路径，避免拖入主入口）                                                           |
+| `@hezhijie0327/zjdesign/deck`        | `DeckViewer` / `useDeckPlayer` / `DECK_NOSCRIPT_CSS`                                                              |
+| `@hezhijie0327/zjdesign/print`       | `printDocument` 打印预览管线 + `PrintButton`                                                                      |
+| `@hezhijie0327/zjdesign/comments`    | `GiscusComments` + `GiscusConfig`（可选 peer `@giscus/react`）                                                    |
+| `@hezhijie0327/zjdesign/crypto`      | 浏览器端解密（`unlockEnvelope` / `unlockCachedEnvelope` / `createUnlockSubmit`）                                  |
+| `@hezhijie0327/zjdesign/crypto/node` | Node 构建期加密（`seal` / `sealBytes` / `createEnvPasswordLoader` / `createLockedImageRegistry`）                 |
 
 ## 本地开发
 
