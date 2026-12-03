@@ -13,4 +13,6 @@ export * from "./useIsMobile.ts";
 export * from "./usePwaInstall.ts";
 export * from "./useTailFollow.ts";
 export * from "./useTheme.ts";
+export * from "./useWireStream.ts";
 export * from "./useZoomPan.ts";
+export * from "./wireStream.ts";
