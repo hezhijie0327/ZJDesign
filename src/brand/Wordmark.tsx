@@ -3,20 +3,22 @@ import type { ReactNode } from "react";
 import { BRAND_DOT, cn } from "../styles/index.ts";
 
 /** Family wordmark: serif logotype + the gold full stop (em-relative dot,
- *  scales with the wordmark font size — the family signature). */
+ *  scales with the wordmark font size — the family signature). The default
+ *  typography IS the navigation-bar scale; pass a size class only to deviate
+ *  (e.g. larger page headers). */
 export function Wordmark({
   children,
   className,
   dotClassName,
 }: {
   children: ReactNode;
-  /** Typography on the logotype (size etc.); the family default is the
-   *  navigation-bar scale — pass e.g. "text-xl" for compact bars */
+  /** Extra typography on the logotype; the default is the nav-bar scale
+   *  (`text-xl sm:text-2xl`, non-wrapping) — pass a size class to deviate */
   className?: string;
   dotClassName?: string;
 }) {
   return (
-    <span className={cn("font-serif text-2xl font-semibold tracking-tight", className)}>
+    <span className={cn("whitespace-nowrap font-serif text-xl font-semibold tracking-tight sm:text-2xl", className)}>
       {children}
       <span aria-hidden="true" className={cn(BRAND_DOT, dotClassName)} />
     </span>
