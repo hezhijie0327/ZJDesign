@@ -8,12 +8,12 @@ export interface SwitchProps {
   disabled?: boolean;
 }
 
-/** Family switch: hairline pill track, accent-strong when on. The knob
- *  keeps >=3:1 against its track in every palette (the ZJSearch contrast
- *  audit): light pairs the amber track with the dark accent-contrast knob,
- *  dark and black invert it — dark amber track with the amber knob on top;
- *  off reads as the ink-3 knob on the surface-2 track. translate-x is
- *  physical: RTL tracks move the knob the other way. */
+/** Family switch: hairline pill track, accent-strong when on. The ON knob
+ *  is the classic white-on-amber in the light tier (the state change is
+ *  carried by the track — accent vs surface-2 — not by knob contrast);
+ *  dark and black keep the amber knob on the dark-amber track; off reads
+ *  as the ink-3 knob on the surface-2 track. translate-x is physical:
+ *  RTL tracks move the knob the other way. */
 export function Switch({ checked, onChange, label, className, disabled }: SwitchProps) {
   return (
     <button
@@ -37,7 +37,7 @@ export function Switch({ checked, onChange, label, className, disabled }: Switch
         className={cn(
           "size-4 rounded-full shadow transition-transform",
           checked
-            ? "translate-x-5 bg-accent-contrast rtl:-translate-x-5 dark:bg-accent-strong"
+            ? "translate-x-5 bg-white rtl:-translate-x-5 dark:bg-accent-strong"
             : "translate-x-0 bg-ink-3",
         )}
       />
