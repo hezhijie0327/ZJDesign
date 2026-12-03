@@ -1,5 +1,7 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Popover } from "../src/components/Popover/Popover.tsx";
 import { SearchBox } from "../src/components/SearchBox/SearchBox.tsx";
 import { NumberPager } from "../src/components/SettingParts/SettingParts.tsx";
 import { Skeleton } from "../src/components/Skeleton.tsx";
@@ -177,5 +179,33 @@ describe("ProgressiveImage", () => {
     const { container } = render(<ProgressiveImage alt="pic" full="/full.png" />);
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("span")).toBeTruthy();
+  });
+});
+
+function PopoverHarness({ open }: { open: boolean }) {
+  const anchorRef = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <button ref={anchorRef} type="button">
+        anchor
+      </button>
+      <Popover open={open} anchorRef={anchorRef} onClose={() => {}}>
+        panel content
+      </Popover>
+    </>
+  );
+}
+
+describe("Popover", () => {
+  it("stays mounted through the exit fade, then unmounts", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<PopoverHarness open />);
+    expect(screen.getByText("panel content")).toBeTruthy();
+    rerender(<PopoverHarness open={false} />);
+    expect(screen.getByText("panel content")).toBeTruthy(); // the exit window
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(screen.queryByText("panel content")).toBeNull();
   });
 });

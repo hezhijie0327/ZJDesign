@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { useExitPresence } from "../../hooks/index.ts";
 import { CARD, cn } from "../../styles/index.ts";
 
 export interface PopoverProps {
@@ -17,8 +18,9 @@ export interface PopoverProps {
   anchorRef: RefObject<HTMLElement | null>;
 }
 
-/** Anchored floating panel (CARD, fade-up). Closes on outside pointerdown and
- *  Escape; one instance per trigger — the caller owns the open state. */
+/** Anchored floating panel (CARD, fade-up, fade-out exit). Closes on outside
+ *  pointerdown and Escape; one instance per trigger — the caller owns the
+ *  open state; the exit window rides useExitPresence (the motion contract). */
 export function Popover({
   open,
   onClose,
@@ -29,6 +31,7 @@ export function Popover({
   anchorRef,
 }: PopoverProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const { render, closing } = useExitPresence(open);
   const [resolvedSide, setResolvedSide] = useState<"bottom" | "top">(side === "top" ? "top" : "bottom");
 
   // Auto placement: flip above the anchor when the panel cannot fit below it.
@@ -73,7 +76,7 @@ export function Popover({
     };
   }, [open, onClose, anchorRef]);
 
-  if (!open) return null;
+  if (!render) return null;
 
   const alignClass = align === "center" ? "left-1/2 -translate-x-1/2" : align === "start" ? "left-0" : "right-0";
   const sideClass = resolvedSide === "bottom" ? "top-full mt-2" : "bottom-full mb-2";
@@ -81,9 +84,11 @@ export function Popover({
   return (
     <div
       ref={panelRef}
+      inert={closing || undefined}
       className={cn(
         CARD,
-        "animate-fade-up absolute z-90 w-76 overflow-y-auto overscroll-contain shadow-pop",
+        closing ? "animate-fade-out" : "animate-fade-up",
+        "absolute z-90 w-76 overflow-y-auto overscroll-contain shadow-pop",
         "max-h-[min(calc(100dvh-9rem),24rem)] max-w-[calc(100vw-1.5rem)]",
         sideClass,
         alignClass,

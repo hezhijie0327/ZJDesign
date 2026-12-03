@@ -16,7 +16,8 @@ export function Toaster() {
           key={item.id}
           role="status"
           className={cn(
-            "animate-fade-up max-w-full rounded-xl border px-4 py-2 text-sm shadow-pop backdrop-blur-md",
+            "max-w-full rounded-xl border px-4 py-2 text-sm shadow-pop backdrop-blur-md",
+            item.leaving ? "animate-fade-out" : "animate-fade-up",
             item.tone === "danger"
               ? "border-danger/60 bg-danger/10 text-danger"
               : item.tone === "accent"

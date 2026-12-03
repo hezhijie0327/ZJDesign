@@ -13,12 +13,17 @@ describe("toast bus", () => {
     expect(getToasts()[0]?.tone).toBe("ok");
 
     vi.advanceTimersByTime(3100);
+    expect(getToasts()).toHaveLength(1); // the exit fade keeps it mounted
+    expect(getToasts()[0]?.leaving).toBe(true);
+    vi.advanceTimersByTime(200);
     expect(getToasts()).toHaveLength(0);
 
     toast("Failed", "danger");
     vi.advanceTimersByTime(3100);
     expect(getToasts()).toHaveLength(1); // danger lingers past 3s
     vi.advanceTimersByTime(3000);
+    expect(getToasts()[0]?.leaving).toBe(true);
+    vi.advanceTimersByTime(200);
     expect(getToasts()).toHaveLength(0);
     unsubscribe();
   });
