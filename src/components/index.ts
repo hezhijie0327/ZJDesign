@@ -71,6 +71,7 @@ export { Dropdown, type DropdownOption, type DropdownProps } from "./Dropdown/in
 export { FloatPanel, type FloatPanelProps } from "./FloatPanel.tsx";
 export { GripDots } from "./GripDots/index.ts";
 export { IconButton, type IconButtonProps } from "./IconButton/index.ts";
+export { InlineEdit, type InlineEditProps } from "./InlineEdit/index.ts";
 export { InstallAppButton, type InstallAppButtonProps } from "./InstallAppButton/index.ts";
 export { Kbd, ROW_LABEL } from "./Kbd/index.ts";
 export { LockScreen, type LockScreenLabels, type LockScreenProps } from "./LockScreen/index.ts";
