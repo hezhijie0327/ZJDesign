@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { DeckViewer, type DeckViewerLabels, type DeckViewerProps } from "../deck/index.ts";
 import { copyText } from "../hooks/index.ts";
 import { LocaleProvider, useZjLocale, useZjT, type ZjLocale } from "../i18n/index.ts";
-import { delegateImgFallback, type LightboxItem, LightboxViewer } from "../media/index.ts";
+import { delegateImgFallback, type LightboxItem, LightboxViewer, mountImageReveal } from "../media/index.ts";
 import { cn } from "../styles/index.ts";
 import { MermaidBlock } from "./MermaidBlock.tsx";
 import { StlBlock } from "./StlBlock.tsx";
@@ -48,6 +48,9 @@ export interface ProseLabels {
   copyCode?: string;
   /** Copied confirmation label (defaults to "Copied") */
   copied?: string;
+  /** Night-tier figure reveal chip ("View original") — defaults to the
+   *  package catalog's `lightbox.reveal` */
+  imageReveal?: string;
   /** Localized labels forwarded to embedded `DeckViewer` islands */
   deck?: DeckViewerLabels;
 }
@@ -195,13 +198,13 @@ export function Prose({ html, needsKatex, onNeedsKatex, labels, deckPrint, class
         return;
       }
       const image = target.closest("img");
-      const mermaid = image ? null : target.closest<HTMLElement>("[data-mermaid-figure]");
+      const mermaid = image ? null : target.closest<HTMLElement>("[data-zjs-figure]");
       if (!image && !mermaid) {
         return;
       }
       const items: LightboxItem[] = [];
       let index = -1;
-      for (const node of container.querySelectorAll("img, [data-mermaid-figure]")) {
+      for (const node of container.querySelectorAll("img, [data-zjs-figure]")) {
         if (node.closest(".deck-embed")) {
           continue;
         }
@@ -219,7 +222,7 @@ export function Prose({ html, needsKatex, onNeedsKatex, labels, deckPrint, class
             index = items.length;
           }
           items.push({
-            alt: node.querySelector('[role="img"]')?.getAttribute("aria-label") ?? "",
+            alt: node.getAttribute("aria-label") ?? "",
             html: svg.outerHTML,
             kind: "svg",
           });
@@ -237,6 +240,16 @@ export function Prose({ html, needsKatex, onNeedsKatex, labels, deckPrint, class
       container.removeEventListener("click", onClick);
     };
   }, []);
+
+  // Night-tier reveal chips: the hover eye that opens the raw (undimmed)
+  // figure view through the gallery above
+  useEffect(() => {
+    const container = ref.current;
+    if (!container) {
+      return;
+    }
+    return mountImageReveal(container, labels?.imageReveal ?? t("lightbox.reveal"));
+  }, [labels?.imageReveal, t]);
 
   // Delegated failed-image door for build-time HTML images.
   // biome-ignore lint/correctness/useExhaustiveDependencies: html is intentional so a new body's images go through the door

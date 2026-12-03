@@ -31,8 +31,11 @@ import { slugifyHeading } from "./slug.ts";
 
 /** Module-level singleton: a stable identity for the mapping — a fresh
  *  object per render makes react-markdown rebuild the whole tree on every
- *  stream tick (jitter, remounted diagrams, GC churn). */
+ *  stream tick (jitter, remounted diagrams, GC churn). The lightbox-bound
+ *  twin stamps diagram figures with the gallery marker; both stay cached
+ *  for the same reason. */
 const FAMILY_MAP: Record<string, (props: Record<string, unknown>) => ReactNode> = buildFamilyMap();
+const FAMILY_MAP_LIGHTBOX: Record<string, (props: Record<string, unknown>) => ReactNode> = buildFamilyMap(true);
 
 const MATH_FENCE = /\$\$[\s\S]+?\$\$|^```math/m;
 const DIAGRAM_LANGS = /^(language-)?(mermaid|sequence|flow|geojson|topojson|stl|plantuml|marp|deck)(-nobasemap)?$/;
@@ -109,10 +112,11 @@ export function Markdown({
     [math, allowHtml],
   );
 
+  const familyMap = lightbox ? FAMILY_MAP_LIGHTBOX : FAMILY_MAP;
   const body = (
     <div className={className}>
       <ReactMarkdown
-        components={components ? { ...FAMILY_MAP, ...components } : FAMILY_MAP}
+        components={components ? { ...familyMap, ...components } : familyMap}
         rehypePlugins={rehypePlugins}
         remarkPlugins={remarkPlugins}
       >
@@ -158,16 +162,17 @@ export function useMathPlugins(enabled: boolean): [PluggableList, PluggableList]
 /** The diagram/heavy fences (the language tag decides the block): mermaid
  *  renders natively; the Typora-era sequence/flow fences translate to
  *  mermaid first (the ZJBlog build translator, now runtime); geojson/
- *  topojson/stl/plantuml mount their own viewers. */
-function diagramBlock(lang: string, code: string): ReactNode | null {
+ *  topojson/stl/plantuml mount their own viewers. `lightbox` rides through
+ *  to the mermaid trio so rendered figures join the reading pane's gallery. */
+function diagramBlock(lang: string, code: string, lightbox: boolean): ReactNode | null {
   const norm = lang.replace(/^language-/, "");
   switch (norm) {
     case "mermaid":
-      return <MermaidBlock chart={code} />;
+      return <MermaidBlock chart={code} lightbox={lightbox} />;
     case "sequence":
-      return <MermaidBlock chart={translateSequenceToMermaid(code)} />;
+      return <MermaidBlock chart={translateSequenceToMermaid(code)} lightbox={lightbox} />;
     case "flow":
-      return <MermaidBlock chart={translateFlowToMermaid(code)} />;
+      return <MermaidBlock chart={translateFlowToMermaid(code)} lightbox={lightbox} />;
     case "geojson":
     case "topojson":
     case "geojson-nobasemap":
@@ -189,7 +194,7 @@ function diagramBlock(lang: string, code: string): ReactNode | null {
  *  A factory so callers can spread overrides per-surface without mutating
  *  the shared object. Video rides the same hairline frame as images and
  *  passes through native controls. */
-export function buildFamilyMap(): Record<string, (props: Record<string, unknown>) => ReactNode> {
+export function buildFamilyMap(lightbox = false): Record<string, (props: Record<string, unknown>) => ReactNode> {
   const styled = (tag: keyof JSX.IntrinsicElements, cls: string) =>
     ((props: Record<string, unknown>) => {
       const Tag = tag as "p";
@@ -217,7 +222,7 @@ export function buildFamilyMap(): Record<string, (props: Record<string, unknown>
       const lang = /language-([\w-]+)/.exec(className)?.[1] ?? "";
       const code = codeTextOf(props.children as ReactNode);
       if (DIAGRAM_LANGS.test(lang)) {
-        return diagramBlock(lang, code) ?? <CodeCard code={code} lang={lang} />;
+        return diagramBlock(lang, code, lightbox) ?? <CodeCard code={code} lang={lang} />;
       }
       // a fenced block with a language tag renders as the family code card
       // (shiki dual themes); a bare fence / inline code keeps the chip
