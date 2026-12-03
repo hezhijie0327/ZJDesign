@@ -1,4 +1,6 @@
 import {
+  CommandPalette,
+  IconButton,
   InstallAppButton,
   LanguageToggle,
   MobileMenu,
@@ -11,7 +13,7 @@ import {
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { AppShell } from "@hezhijie0327/zjdesign/layout";
 import { cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
-import { Menu, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { GROUPS, resolveRoute } from "./lib/demos.ts";
 import { useT } from "./lib/i18n.tsx";
@@ -60,6 +62,21 @@ export function App() {
   }, [route]);
   // the index page's component filter
   const [filter, setFilter] = useState("");
+  // the site-wide command palette (the ZJBlog wiring): every demo is a jump
+  // item, opened from the header's search button or Ctrl/⌘+K on any page
+  const [searchOpen, setSearchOpen] = useState(false);
+  const demoItems = useMemo(
+    () =>
+      GROUPS.flatMap((group) =>
+        group.demos.map((demo) => ({
+          badge: t(group.nameKey),
+          description: t(demo.descKey),
+          id: `${group.id}/${demo.id}`,
+          title: t(demo.titleKey),
+        })),
+      ),
+    [t],
+  );
 
   const filtered = useMemo(() => {
     const q = filter.trim().toLowerCase();
@@ -88,6 +105,14 @@ export function App() {
             variant="dynamic"
           />
           <LanguageToggle label={langLabel} onClick={langCycle} />
+          <IconButton
+            label={t("search.title")}
+            onClick={() => {
+              setSearchOpen(true);
+            }}
+          >
+            <Search aria-hidden="true" className="size-4" />
+          </IconButton>
           <button
             aria-expanded={menuOpen}
             aria-label={t("nav.components")}
@@ -258,6 +283,27 @@ export function App() {
           )}
         </main>
       </div>
+
+      <CommandPalette
+        items={demoItems}
+        labels={{
+          empty: t("search.empty"),
+          hintClose: t("search.hintClose"),
+          hintOpen: t("search.hintOpen"),
+          hintSelect: t("search.hintSelect"),
+          inputLabel: t("search.title"),
+          loading: t("search.loading"),
+          noResults: t("search.noResults"),
+          placeholder: t("search.placeholder"),
+          results: t("search.results"),
+          title: t("search.title"),
+        }}
+        onSelect={(item) => {
+          window.location.hash = `#/${item.id}`;
+        }}
+        onOpenChange={setSearchOpen}
+        open={searchOpen}
+      />
     </AppShell>
   );
 }

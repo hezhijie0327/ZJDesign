@@ -16,6 +16,17 @@ export const EN = {
   "index.search": '"Search components…"',
   "site.title": "ZJDesign Playground",
 
+  // search palette (the header's site-wide jump — the ZJBlog wiring)
+  "search.title": "Search components",
+  "search.placeholder": "Search components…",
+  "search.results": "Results",
+  "search.loading": "Loading…",
+  "search.noResults": "No matching component.",
+  "search.empty": "Pick a demo to jump straight to it.",
+  "search.hintSelect": "select",
+  "search.hintOpen": "open",
+  "search.hintClose": "close",
+
   // hero
   "hero.eyebrow": "PLAYGROUND",
   "hero.title": "Warm paper",

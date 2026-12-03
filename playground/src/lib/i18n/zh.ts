@@ -18,6 +18,17 @@ export const ZH: Record<StringKey, string> = {
   "index.search": '"搜索组件…"',
   "site.title": "ZJDesign 组件演示",
 
+  // search palette(头部全局跳转——ZJBlog 的接线)
+  "search.title": "搜索组件",
+  "search.placeholder": "搜索组件…",
+  "search.results": "搜索结果",
+  "search.loading": "加载中…",
+  "search.noResults": "没有匹配的组件。",
+  "search.empty": "选择一个组件,直接跳转。",
+  "search.hintSelect": "选择",
+  "search.hintOpen": "打开",
+  "search.hintClose": "关闭",
+
   // hero
   "hero.eyebrow": "组件演示",
   "hero.title": "暖纸墨金",
