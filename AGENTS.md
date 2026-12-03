@@ -121,7 +121,7 @@ Family-wide Markdown rules, shared verbatim across all ZJ projects:
 | `./styles`      | `cn()` + class fragments (`fragments.ts`)                                                                                                                    |
 | `./hooks`       | theme controller / `useTheme` / `useExitPresence` / `useDialogFocus` / `useZoomPan` / scroll (`jumpToSection`)                                               |
 | `./i18n`        | `LocaleProvider` / `useZjLocale` / `useZjT` / `createTranslator` + built-in `en`/`zh-CN` UI catalogs                                                         |
-| `./paper`       | `Tape` + `tapePhysics` (seed physics)                                                                                                                        |
+| `./paper`       | `NoteSheet` / `NoteRow` (§7 note idiom) + `Tape` + `tapePhysics` (seed physics)                                                                              |
 | `./brand`       | `Wordmark` / `FamilyMark` / `OgCard` + favicons (family marks only — third-party icons stay app-side)                                                        |
 | `./comments`    | `GiscusComments` + `GiscusConfig` (optional `@giscus/react` peer — lazy + theme-synced)                                                                      |
 | `./tokens`      | CSS entry (`tokens` + `base` + `paper` + `prose` + `map` + `print` + `behaviors`; also `./tokens/*.css`)                                                     |

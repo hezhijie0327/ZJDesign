@@ -17,7 +17,7 @@ import type { CSSProperties } from "react";
 
 import { cn, TAPE } from "../styles/index.ts";
 
-type TapeCorner = "start" | "end" | "center";
+export type TapeCorner = "start" | "end" | "center";
 
 // DESIGN.md §7 tapePhysics -- do not change the constants; spec changes go
 // into DESIGN.md first, then sync both sides. Shifts always use the logical
