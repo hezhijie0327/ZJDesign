@@ -3,6 +3,7 @@ import type { MouseEvent as ReactMouseEvent } from "react";
 
 import { useImgFallback } from "../hooks/index.ts";
 import { cn } from "../styles/index.ts";
+import { FailedImage } from "./FailedImage.tsx";
 
 export interface FallbackImageProps {
   src?: string;
@@ -62,10 +63,13 @@ export function FallbackImage({
 }: FallbackImageProps) {
   const [failed, markFailed, ref, loaded, markLoaded] = useImgFallback(src, { graceMs });
   if (failed) {
+    // The family failed door: the same tile as every other dead slot (the
+    // aria + data-media-failed contract), carrying this slot's geometry
+    // classes so the layout does not shift
     return (
-      <span className={cn("grid place-items-center bg-surface-2 text-ink-3", fallbackClassName)}>
+      <FailedImage alt={alt} className={fallbackClassName}>
         {children ?? <ImageOff aria-hidden="true" className="size-4" />}
-      </span>
+      </FailedImage>
     );
   }
   return (
