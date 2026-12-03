@@ -1,6 +1,15 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-import { ZJ_CATALOGS, ZJ_EN, type ZjLocale, type ZjStringKey } from "./catalog.ts";
+import { ZJ_EN, type ZjStringKey } from "./en.ts";
+import { ZJ_ZH_CN } from "./zh-CN.ts";
+
+/** Family locales shipped with ZJDesign's built-in component catalog. */
+export type ZjLocale = "zh-CN" | "en";
+
+export const ZJ_CATALOGS: Record<ZjLocale, Record<ZjStringKey, string>> = {
+  en: ZJ_EN,
+  "zh-CN": ZJ_ZH_CN,
+};
 
 export type Translator<K extends string> = (key: K, params?: Record<string, string | number>) => string;
 

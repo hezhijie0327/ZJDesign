@@ -1,4 +1,3 @@
-export { ZJ_CATALOGS, ZJ_EN, ZJ_ZH_CN, type ZjLocale, type ZjStringKey } from "./catalog.ts";
 export {
   createTranslator,
   LocaleProvider,
@@ -10,5 +9,9 @@ export {
   translateZj,
   useZjLocale,
   useZjT,
+  ZJ_CATALOGS,
+  type ZjLocale,
   type ZjLocaleContextValue,
 } from "./context.tsx";
+export { ZJ_EN, type ZjStringKey } from "./en.ts";
+export { ZJ_ZH_CN } from "./zh-CN.ts";
