@@ -1,13 +1,15 @@
 import type { RefObject } from "react";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { CARD, cn } from "../../styles/index.ts";
 
 export interface PopoverProps {
   open: boolean;
   onClose: () => void;
-  /** Which edge of the anchor the panel attaches to. */
-  side?: "bottom" | "top";
+  /** Which edge of the anchor the panel attaches to. "auto" (the default)
+   *  measures the viewport and flips above the anchor when there is no room
+   *  below it. */
+  side?: "auto" | "bottom" | "top";
   align?: "center" | "start" | "end";
   className?: string;
   children: ReactNode;
@@ -20,13 +22,32 @@ export interface PopoverProps {
 export function Popover({
   open,
   onClose,
-  side = "bottom",
+  side = "auto",
   align = "center",
   className,
   children,
   anchorRef,
 }: PopoverProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const [resolvedSide, setResolvedSide] = useState<"bottom" | "top">(side === "top" ? "top" : "bottom");
+
+  // Auto placement: flip above the anchor when the panel cannot fit below it.
+  // A layout effect settles the side before the first paint — no flicker.
+  useLayoutEffect(() => {
+    if (!open) return;
+    if (side !== "auto") {
+      setResolvedSide(side);
+      return;
+    }
+    const anchor = anchorRef.current;
+    const panel = panelRef.current;
+    if (!anchor || !panel) return;
+    const rect = anchor.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+    const needed = panel.offsetHeight + 8; // the mt-2/mb-2 gap
+    setResolvedSide(spaceBelow >= needed || spaceBelow >= spaceAbove ? "bottom" : "top");
+  }, [open, side, anchorRef]);
 
   useEffect(() => {
     if (!open) return;
@@ -55,7 +76,7 @@ export function Popover({
   if (!open) return null;
 
   const alignClass = align === "center" ? "left-1/2 -translate-x-1/2" : align === "start" ? "left-0" : "right-0";
-  const sideClass = side === "bottom" ? "top-full mt-2" : "bottom-full mb-2";
+  const sideClass = resolvedSide === "bottom" ? "top-full mt-2" : "bottom-full mb-2";
 
   return (
     <div
