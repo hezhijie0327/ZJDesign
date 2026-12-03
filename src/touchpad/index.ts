@@ -1,3 +1,4 @@
+export { FloatingTouchpad, type FloatingTouchpadLabels, type FloatingTouchpadProps } from "./FloatingTouchpad.tsx";
 export {
   createInitialTouchpadState,
   createTouchpadHandlers,

@@ -1,0 +1,145 @@
+import { X } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+import { GripDots } from "../components/GripDots/GripDots.tsx";
+import { IconButton } from "../components/IconButton/index.ts";
+import { type DragPos, useDragPosition } from "../hooks/index.ts";
+import { useZjT } from "../i18n/index.ts";
+import { Tape } from "../paper/index.ts";
+import { cn, EYEBROW } from "../styles/index.ts";
+import type { TouchpadEvent } from "./gestures.ts";
+import { Touchpad } from "./Touchpad.tsx";
+
+export interface FloatingTouchpadLabels {
+  title?: string;
+  close?: string;
+}
+
+export interface FloatingTouchpadProps {
+  /** Gesture sink: relative cursor moves, synthesized button presses and
+   *  two-finger wheel reports. The host owns the transport. */
+  onMouse: (event: TouchpadEvent) => void;
+  /** Floating window position. Controlled: pass `position` and persist it
+   *  from `onPositionChange`; uncontrolled when omitted. */
+  position?: DragPos | null;
+  onPositionChange?: (pos: DragPos) => void;
+  labels?: FloatingTouchpadLabels;
+  /** Viewport-top clearance for the clamp — the sticky app bar height plus
+   *  a margin. Default 64. */
+  topClearance?: number;
+  onClose?: () => void;
+}
+
+const clampPos = (pos: DragPos, width: number, height: number, topClearance: number): DragPos => ({
+  x: Math.max(8, Math.min(window.innerWidth - width - 8, pos.x)),
+  y: Math.max(topClearance, Math.min(window.innerHeight - height - 8, pos.y)),
+});
+
+/** The touchpad as a draggable floating window (Tape, grip header, close) —
+ *  the same shell idiom as the keyboard. The gesture surface inside comes
+ *  from `Touchpad`; the host maps `onMouse` onto its own transport. */
+export function FloatingTouchpad({
+  onMouse,
+  position,
+  onPositionChange,
+  labels,
+  topClearance = 64,
+  onClose,
+}: FloatingTouchpadProps) {
+  const t = useZjT();
+  const title = labels?.title ?? t("touchpad.title");
+  const close = labels?.close ?? t("keyboard.close");
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  /* Floating window position. Controlled when `position` is passed;
+     uncontrolled otherwise. null = not measured yet — the layout effect
+     places a fresh window bottom-center and clamps saved ones. */
+  const [innerPos, setInnerPos] = useState<DragPos | null>(null);
+  const controlled = position !== undefined;
+  const pos = controlled ? position : innerPos;
+  const posRef = useRef<DragPos | null>(pos);
+  posRef.current = pos;
+
+  useLayoutEffect(() => {
+    if (!panelRef.current) return;
+    const el = panelRef.current;
+    const saved = posRef.current;
+    const fresh = {
+      x: Math.round((window.innerWidth - el.offsetWidth) / 2),
+      y: Math.max(8, window.innerHeight - el.offsetHeight - 48),
+    };
+    const next = clampPos(saved ?? fresh, el.offsetWidth, el.offsetHeight, topClearance);
+    if (controlled) onPositionChange?.(next);
+    else setInnerPos(next);
+  }, [controlled, onPositionChange, topClearance]);
+
+  /* Keep the window inside a reshaped viewport. */
+  useEffect(() => {
+    const onResize = () => {
+      const el = panelRef.current;
+      if (!el || !posRef.current) return;
+      const next = clampPos(posRef.current, el.offsetWidth, el.offsetHeight, topClearance);
+      if (controlled) onPositionChange?.(next);
+      else setInnerPos(next);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [controlled, onPositionChange, topClearance]);
+
+  const onHeaderPointerDown = useDragPosition({
+    getPos: () => pos ?? { x: 0, y: 0 },
+    getSize: () => {
+      const el = panelRef.current;
+      return { width: el?.offsetWidth ?? 0, height: el?.offsetHeight ?? 0 };
+    },
+    shouldIgnore: (event) =>
+      !posRef.current ||
+      event.button !== 0 ||
+      (event.target instanceof HTMLElement && event.target.closest("button") !== null),
+    onMove: (next, { width, height }) => {
+      const nextClamped = clampPos(next, width, height, topClearance);
+      if (controlled) onPositionChange?.(nextClamped);
+      else setInnerPos(nextClamped);
+    },
+    onEnd: () => {
+      if (posRef.current) onPositionChange?.(posRef.current);
+    },
+  });
+
+  return (
+    <div
+      ref={panelRef}
+      className={cn(
+        // below the toolbar tree (z-40) so an open panel stays readable
+        "z-30 fixed w-80 select-none rounded-2xl border border-line bg-surface shadow-pop",
+      )}
+      style={{ left: pos?.x ?? -9999, top: pos?.y ?? -9999, opacity: pos ? 1 : 0 }}
+      role="group"
+      aria-label={title}
+    >
+      <Tape className="-top-2 left-10 w-24 rotate-3 bg-accent-soft/80" />
+
+      {/* Header doubles as the drag handle */}
+      <div
+        className="flex cursor-grab touch-none items-center justify-between px-4 pt-2 active:cursor-grabbing"
+        onPointerDown={onHeaderPointerDown}
+      >
+        <p className={cn(EYEBROW, "flex items-center gap-2")}>
+          <span aria-hidden="true" className="inline-block text-ink-3">
+            <GripDots />
+          </span>
+          {title}
+        </p>
+        {onClose && (
+          <IconButton label={close} onClick={onClose} className="size-8">
+            <X aria-hidden="true" className="size-4" />
+          </IconButton>
+        )}
+      </div>
+
+      <div className="px-3 pb-3 pt-1">
+        <Touchpad onMouse={onMouse} labels={{ title }} />
+      </div>
+    </div>
+  );
+}
