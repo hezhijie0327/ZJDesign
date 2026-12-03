@@ -274,3 +274,49 @@ export const TILE_ACTION_DARK =
   "grid place-items-center rounded-full bg-black/70 text-white transition-all hover:bg-accent-strong";
 export const TILE_CENTER_ACTION = `${TILE_ACTION_DARK} size-12 hover:scale-105`;
 export const TILE_CLOSE_ACTION = `${TILE_ACTION_DARK} size-7 hover:text-accent-contrast`;
+
+// ---------------------------------------------------------------- badges
+// (the status tier: chips that read state, not action — interactive
+// pills stay in the CHIP_* families above; tone × variant resolves in
+// the Badge component over this matrix.)
+
+/** Badge base shape: the 12px inline status floor (same metrics as the
+ *  CHIP_*_SM tier) */
+export const BADGE = "inline-flex min-h-6 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium";
+
+export const BADGE_SOFT_NEUTRAL = "bg-surface-2 text-ink-2";
+export const BADGE_SOFT_ACCENT = "bg-accent-soft text-accent";
+export const BADGE_SOFT_OK = "bg-ok/10 text-ok";
+export const BADGE_SOFT_DANGER = "bg-danger/10 text-danger";
+export const BADGE_SOFT_WARNING = "bg-warning/10 text-warning";
+
+export const BADGE_SOLID_NEUTRAL = "bg-ink text-bg";
+export const BADGE_SOLID_ACCENT = "bg-accent-strong text-accent-contrast";
+export const BADGE_SOLID_OK = "bg-ok text-white";
+export const BADGE_SOLID_DANGER = "bg-danger text-white";
+export const BADGE_SOLID_WARNING = "bg-warning text-white";
+
+export const BADGE_OUTLINE_NEUTRAL = "border border-line text-ink-3";
+export const BADGE_OUTLINE_ACCENT = "border border-accent-strong/40 text-accent";
+export const BADGE_OUTLINE_OK = "border border-ok/40 text-ok";
+export const BADGE_OUTLINE_DANGER = "border border-danger/40 text-danger";
+export const BADGE_OUTLINE_WARNING = "border border-warning/40 text-warning";
+
+// ---------------------------------------------------------------- chat
+// (the conversation spine: bubble faces and the delegated sub-agent chip)
+
+/** Chat bubble shell: the rounded message face; the placement/tone pairs
+ *  below mark which side spoke and on which ground. Width caps at 88% —
+ *  override via className when a row needs more. */
+export const BUBBLE = "max-w-[88%] rounded-2xl px-3 py-2 text-sm";
+/** Assistant-side corner notch (bottom-left) */
+export const BUBBLE_START = "rounded-bl-md";
+/** User-side corner notch (bottom-right), right-aligned */
+export const BUBBLE_END = "ml-auto rounded-br-md";
+/** The user's face (accent-soft ground) */
+export const BUBBLE_ACCENT = "bg-accent-soft";
+/** The assistant's answer face (hairline + page ground) */
+export const BUBBLE_PAPER = "border border-line bg-bg leading-6";
+/** Delegated sub-agent chip (think rows / call rows / pending rows) */
+export const AGENT_CHIP =
+  "inline-flex shrink-0 items-center rounded-full border border-accent/40 bg-accent-soft px-1.5 text-[10px] text-accent";

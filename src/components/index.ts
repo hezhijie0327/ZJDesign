@@ -1,6 +1,8 @@
 export { AuthorCard, type AuthorCardProps } from "./AuthorCard/index.ts";
 export { AutoGrowTextarea } from "./AutoGrowTextarea.tsx";
+export { Avatar, type AvatarProps, type AvatarSize } from "./Avatar/index.ts";
 export { BackLink, type BackLinkProps } from "./BackLink/index.ts";
+export { Badge, type BadgeProps, type BadgeTone, type BadgeVariant } from "./Badge/index.ts";
 export { Button, type ButtonProps } from "./Button/index.ts";
 export { CAP_CHIP_CLASS, CapChip, CapList } from "./CapList/index.ts";
 export {
@@ -39,6 +41,7 @@ export {
   type CopyFeedback,
 } from "./CopyButton/index.ts";
 export { DetailHeader, type DetailHeaderProps } from "./DetailHeader/index.ts";
+export { Divider, type DividerProps } from "./Divider/index.ts";
 export {
   DOSSIER_ICON_NAMES,
   type DossierBand,
@@ -121,6 +124,7 @@ export { Skeleton, type SkeletonProps } from "./Skeleton.tsx";
 export { Slider, type SliderProps } from "./Slider/index.ts";
 export { SortHeader, type SortHeaderProps } from "./SortHeader/index.ts";
 export { type SortState, useSortState } from "./SortHeader/tableSort.ts";
+export { Spinner, type SpinnerProps, type SpinnerSize } from "./Spinner/index.ts";
 export { Switch, type SwitchProps } from "./Switch/index.ts";
 export { Table, type TableColumn, type TableProps } from "./Table/index.ts";
 export { TabButton, type TabButtonProps, type TabItem, Tabs, type TabsProps } from "./Tabs/index.ts";
