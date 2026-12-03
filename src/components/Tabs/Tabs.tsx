@@ -31,7 +31,7 @@ export function TabButton({ icon: Icon, label, title, selected = false, onClick,
     <button
       aria-pressed={selected}
       className={cn(
-        "relative flex shrink-0 items-center gap-1.5 px-4 py-2 text-[13px] transition-colors",
+        "relative flex min-w-0 shrink-0 items-center gap-1.5 px-4 py-2 text-[13px] transition-colors",
         selected ? "font-medium text-accent" : "text-ink-2 hover:text-ink",
         className,
       )}
@@ -40,7 +40,11 @@ export function TabButton({ icon: Icon, label, title, selected = false, onClick,
       type="button"
     >
       {Icon ? <Icon className="size-3.5 shrink-0" /> : null}
-      <span>{label}</span>
+      {/* min-w-0 + text-balance: squeezed hosts (a wrapping category grid)
+          wrap a long label into two even lines instead of breaking the row
+          rhythm; roomier hosts (a scrolling tab row) never shrink, so
+          single-line labels render untouched */}
+      <span className="min-w-0 text-balance">{label}</span>
       <span
         aria-hidden="true"
         className={cn(
