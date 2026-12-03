@@ -28,6 +28,8 @@ export interface AppShellProps {
   children: ReactNode;
   /** Optional footer body rendered inside the family `Footer` (hidden when `fullBleed`) */
   footer?: ReactNode;
+  /** Render the footer at app density (half padding, single-line bodies) */
+  footerCompact?: boolean;
   /** Floating `BackToTop` accessible label, or `true` to use the package i18n default (hidden when omitted/false or `fullBleed`) */
   backToTopLabel?: string | boolean;
   /** Viewport-owning canvas mode: hides footer, back-to-top, and default bottom padding */
@@ -49,6 +51,7 @@ export function AppShell({
   mainId = "main-content",
   children,
   footer,
+  footerCompact = false,
   backToTopLabel,
   fullBleed = false,
   className,
@@ -75,7 +78,7 @@ export function AppShell({
       <main className={cn("min-w-0 flex-1", className)} id={mainId} tabIndex={-1}>
         {children}
       </main>
-      {!fullBleed && footer ? <Footer>{footer}</Footer> : null}
+      {!fullBleed && footer ? <Footer compact={footerCompact}>{footer}</Footer> : null}
       {!fullBleed && resolvedBackToTop ? <BackToTop label={resolvedBackToTop} /> : null}
     </div>
   );
