@@ -15,8 +15,6 @@ export const ZH: Record<StringKey, string> = {
   "header.install": "将组件演示安装为应用",
 
   // site
-  "index.search": '"搜索组件…"',
-  "site.title": "ZJDesign 组件演示",
 
   // search palette(头部全局跳转——ZJBlog 的接线)
   "search.title": "搜索组件",
@@ -76,8 +74,6 @@ export const ZH: Record<StringKey, string> = {
   "home.phi.fragmentsDesc": "复用组合收敛进 fragments.ts，组件内永不手写长类串。",
 
   // home:组件目录
-  "home.directoryTitle": "组件目录",
-  "home.directoryLead": "每个 demo 都在自己的页面上实时渲染——搜索，或按分组挑选。",
 
   // charts
   "charts.sparkline": "请求量，近 12 小时",

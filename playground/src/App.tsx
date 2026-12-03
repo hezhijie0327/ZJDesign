@@ -7,7 +7,6 @@ import {
   MobileMenu,
   PostNav,
   ScrollTo,
-  SearchBox,
   ThemeToggle,
   useTheme,
 } from "@hezhijie0327/zjdesign";
@@ -88,8 +87,6 @@ export function App() {
   useEffect(() => {
     setMenuOpen(false);
   }, [route]);
-  // the index page's component filter
-  const [filter, setFilter] = useState("");
   // the site-wide command palette (the ZJBlog wiring): every demo is a jump
   // item, opened from the header's search button or Ctrl/⌘+K on any page
   const [searchOpen, setSearchOpen] = useState(false);
@@ -105,23 +102,6 @@ export function App() {
       ),
     [t],
   );
-
-  const filtered = useMemo(() => {
-    const q = filter.trim().toLowerCase();
-    if (!q) {
-      return GROUPS;
-    }
-    return GROUPS.map((group) => ({
-      ...group,
-      demos: group.demos.filter(
-        (d) =>
-          d.title.toLowerCase().includes(q) ||
-          d.id.includes(q) ||
-          t(d.titleKey).toLowerCase().includes(q) ||
-          t(d.descKey).toLowerCase().includes(q),
-      ),
-    })).filter((group) => group.demos.length > 0 || t(group.nameKey).toLowerCase().includes(q));
-  }, [filter, t]);
 
   return (
     <AppShell
@@ -315,7 +295,7 @@ export function App() {
                   <button
                     className={BTN_OUTLINE}
                     onClick={() => {
-                      jumpTo("home-directory");
+                      setSearchOpen(true);
                     }}
                     type="button"
                   >
@@ -382,42 +362,6 @@ export function App() {
                 </div>
               </section>
 
-              {/* ── the directory:searchable, one chip per demo ── */}
-              <section className="scroll-mt-24 border-line/70 border-t py-10" id="home-directory">
-                <p className={EYEBROW}>{t("home.directoryTitle")}</p>
-                <h2 className="mt-1 font-serif text-xl font-bold text-ink">{t("home.directoryLead")}</h2>
-                <div className="mb-8 mt-5 max-w-md">
-                  <SearchBox
-                    label={t("nav.components")}
-                    onChange={setFilter}
-                    onSubmit={() => {}}
-                    placeholder={t("index.search")}
-                    suggestions={[]}
-                    value={filter}
-                  />
-                </div>
-                <div className="grid gap-[var(--card-gap)] sm:grid-cols-2 xl:grid-cols-3">
-                  {filtered.map((group) => (
-                    <section className="border-line/70 border-b py-4" key={group.id}>
-                      <p className="mb-2 flex items-baseline gap-2">
-                        <span className={META}>{groupIndex(group.id)}</span>
-                        <span className="font-serif text-lg font-bold text-ink">{t(group.nameKey)}</span>
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {group.demos.map((demo) => (
-                          <a
-                            className="border-line rounded-full border px-2.5 py-0.5 text-xs text-ink-2 transition-colors hover:border-accent hover:text-accent"
-                            href={`#/${group.id}/${demo.id}`}
-                            key={demo.id}
-                          >
-                            {t(demo.titleKey)}
-                          </a>
-                        ))}
-                      </div>
-                    </section>
-                  ))}
-                </div>
-              </section>
             </>
           )}
         </main>

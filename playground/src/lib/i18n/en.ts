@@ -13,8 +13,6 @@ export const EN = {
   "header.install": "Install the playground as an app",
 
   // site
-  "index.search": '"Search components…"',
-  "site.title": "ZJDesign Playground",
 
   // search palette (the header's site-wide jump — the ZJBlog wiring)
   "search.title": "Search components",
@@ -79,8 +77,6 @@ export const EN = {
     "Recurring combinations live in fragments.ts — components never hand-write long class strings.",
 
   // home:directory
-  "home.directoryTitle": "COMPONENT DIRECTORY",
-  "home.directoryLead": "Every demo renders live on its own page — search, or pick a group.",
 
   // ── demo descriptions (one per page; the component name is the page title) ──
   "demo.actions.button":
