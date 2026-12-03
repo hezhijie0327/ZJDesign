@@ -1,7 +1,7 @@
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { useEffect, useRef } from "react";
 
-export interface DragDelta {
+export interface DragPos {
   x: number;
   y: number;
 }
@@ -12,14 +12,18 @@ export interface DragSize {
 }
 
 interface DragPositionOptions {
+  /** The dragged element's current position — snapshotted ONCE at pointerdown.
+   *  Reading the live position per move would re-add the accumulated pointer
+   *  delta on every event and send the element flying off-screen. */
+  getPos: () => DragPos;
   /** The sized element feeds the caller's clamping — the handle is often
    *  smaller than the window it moves. Re-read on every move. */
   getSize: () => DragSize;
   /** Fired when the drag actually starts (pointer captured). */
   onStart?: () => void;
-  /** Tentative pointer delta + current element size; the caller clamps
-   *  against its own origin and viewport policy. */
-  onMove: (delta: DragDelta, size: DragSize) => void;
+  /** Absolute tentative position (pointerdown snapshot + pointer delta) and
+   *  the current element size; the caller clamps against its viewport policy. */
+  onMove: (pos: DragPos, size: DragSize) => void;
   /** Fired on pointerup — persist the final position here. */
   onEnd?: () => void;
   /** Return true to skip this pointerdown (wrong button, presses on nested
@@ -28,14 +32,14 @@ interface DragPositionOptions {
 }
 
 /** Shared pointer-drag for floating chrome (toolbar pill, virtual keyboard
- *  window): tracks the pointer delta from pointerdown, reports it with the
- *  live element size so the caller clamps, and owns the window listener
- *  lifecycle — a mid-drag unmount must not leave the listeners hanging
- *  until the next pointerup. */
-export function useDragPosition({ getSize, onStart, onMove, onEnd, shouldIgnore }: DragPositionOptions) {
+ *  window): snapshots the element position at pointerdown, reports each move
+ *  as snapshot + pointer delta with the live element size so the caller
+ *  clamps, and owns the window listener lifecycle — a mid-drag unmount must
+ *  not leave the listeners hanging until the next pointerup. */
+export function useDragPosition({ getPos, getSize, onStart, onMove, onEnd, shouldIgnore }: DragPositionOptions) {
   const cleanupRef = useRef<(() => void) | null>(null);
-  const optionsRef = useRef({ getSize, onStart, onMove, onEnd, shouldIgnore });
-  optionsRef.current = { getSize, onStart, onMove, onEnd, shouldIgnore };
+  const optionsRef = useRef({ getPos, getSize, onStart, onMove, onEnd, shouldIgnore });
+  optionsRef.current = { getPos, getSize, onStart, onMove, onEnd, shouldIgnore };
 
   useEffect(() => () => cleanupRef.current?.(), []);
 
@@ -44,11 +48,16 @@ export function useDragPosition({ getSize, onStart, onMove, onEnd, shouldIgnore 
     if (options.shouldIgnore?.(event)) return;
     event.preventDefault();
     options.onStart?.();
+    // a copy: the caller's store may mutate its position object in place
+    const origin = { ...options.getPos() };
     const startX = event.clientX;
     const startY = event.clientY;
 
     const onPointerMove = (move: PointerEvent) => {
-      options.onMove({ x: move.clientX - startX, y: move.clientY - startY }, options.getSize());
+      options.onMove(
+        { x: origin.x + (move.clientX - startX), y: origin.y + (move.clientY - startY) },
+        options.getSize(),
+      );
     };
     const onPointerUp = () => {
       window.removeEventListener("pointermove", onPointerMove);
