@@ -119,6 +119,7 @@ Family-wide Markdown rules, shared verbatim across all ZJ projects:
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `.`             | React components + hooks + i18n + `format*` + browser crypto (re-exports `components/`, `hooks/`, etc.)                                                                                    |
 | `./styles`      | `cn()` + class fragments (`fragments.ts`)                                                                                                                                                  |
+| `./ai`          | The family AI surfaces: wire types (`types.ts`), the tool-row framework + 19 views (`calls/`), the run rail cards (`rail/`), the browser mirror + wire input (`mirror/`, `browserInput.ts`), the overview/halt helpers (`render/`) — hosts pass their own translator (`AiTranslate`) |
 | `./hooks`       | theme controller / `useTheme` / `useExitPresence` / `useDialogFocus` / `useZoomPan` / scroll (`jumpToSection`)                                                                             |
 | `./i18n`        | `LocaleProvider` / `useZjLocale` / `useZjT` / `createTranslator` + built-in `en`/`zh-CN` UI catalogs                                                                                       |
 | `./paper`       | `NoteSheet` / `NoteRow` (§7 note idiom) + `Tape` + `tapePhysics` (seed physics)                                                                                                            |
@@ -140,7 +141,7 @@ Family-wide Markdown rules, shared verbatim across all ZJ projects:
 Layering (strict, top depends on bottom only):
 
 ```text
-tokens (CSS)  ←  styles (fragments + cn)  ←  hooks / i18n  ←  components / paper / brand / layout / media / print / comments / deck / markdown / chat / keyboard / touchpad
+tokens (CSS)  ←  styles (fragments + cn)  ←  hooks / i18n  ←  components / paper / brand / layout / media / print / comments / deck / markdown / chat / ai / keyboard / touchpad
 ```
 
 **Key constraints:**
