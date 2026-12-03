@@ -20,7 +20,7 @@ describe("Footer", () => {
     expect(footer.className).toContain("pb-[env(safe-area-inset-bottom)]");
 
     const inner = footer.firstElementChild;
-    expect(inner?.className).toContain("container");
+    expect(inner?.className).toContain("max-w-7xl");
     expect(inner?.className).toContain("text-center");
     expect(inner?.className).toContain("text-xs");
     expect(inner?.className).toContain("text-ink-3");
