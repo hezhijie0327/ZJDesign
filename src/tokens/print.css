@@ -238,45 +238,74 @@
    (no dialog, no afterprint), so printDocument flips the root to a
    readable on-screen preview after a short wait — the same light paper,
    scrollable, capped to the paper measure, with a close chip (Escape
-   works too).  The light force mirrors the @media print block above,
-   scoped to the sheet (keep the two lists in sync). ── */
-#zjs-print-view-root {
-  display: none;
-}
+   works too).  The SCREEN FACE lives inside @media screen: these are the
+   same selectors as the @media print overrides above, and a same-
+   specificity unscoped rule would win the cascade by document order —
+   printing would keep position:fixed (fixed boxes never paginate) and
+   overflow-y:auto (content clipped to page one).  The paper measure and
+   the dark neutralization stay unscoped on purpose (they apply to both
+   faces). ── */
+@media screen {
+  #zjs-print-view-root {
+    display: none;
+  }
 
-#zjs-print-view-root.zjs-print-preview {
-  display: block;
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: #ffffff;
-  padding: 48px 40px 72px;
-}
+  #zjs-print-view-root.zjs-print-preview {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #ffffff;
+    padding: 48px 40px 72px;
+  }
 
-.zjs-print-hint {
-  position: fixed;
-  top: 16px;
-  inset-inline-end: 64px;
-  z-index: 95;
-  max-width: 340px;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--ink-2);
-  text-align: end;
+  .zjs-print-hint {
+    position: fixed;
+    top: 16px;
+    inset-inline-end: 64px;
+    z-index: 95;
+    max-width: 340px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    text-align: end;
+  }
+
+  /* the DECK paper: 16:9 landscape sheets -- the preview face shows the
+     slides at the marpit canvas width (the stage's cqw scale follows), not
+     the 210mm portrait measure */
+  #zjs-print-view-root.zjs-print-deck.zjs-print-preview {
+    padding: 32px 24px 64px;
+  }
+
+  #zjs-print-view-root .zjs-print-close {
+    position: fixed;
+    top: 14px;
+    inset-inline-end: 14px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--line);
+    border-radius: 9999px;
+    background: #ffffff;
+    color: var(--ink-2);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 150ms;
+  }
+
+  #zjs-print-view-root .zjs-print-close:hover {
+    color: var(--ink);
+  }
 }
 
 #zjs-print-view-root.zjs-print-preview > * {
   max-width: 210mm;
   margin-inline: auto;
-}
-
-/* the DECK paper: 16:9 landscape sheets -- the preview face shows the
-   slides at the marpit canvas width (the stage's cqw scale follows), not
-   the 210mm portrait measure */
-#zjs-print-view-root.zjs-print-deck.zjs-print-preview {
-  padding: 32px 24px 64px;
 }
 
 #zjs-print-view-root.zjs-print-deck.zjs-print-preview > * {
@@ -307,26 +336,4 @@
   --code-bg: initial;
   --code-fg: initial;
   color-scheme: light;
-}
-
-#zjs-print-view-root .zjs-print-close {
-  position: fixed;
-  top: 14px;
-  inset-inline-end: 14px;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--line);
-  border-radius: 9999px;
-  background: #ffffff;
-  color: var(--ink-2);
-  font-size: 15px;
-  line-height: 1;
-  cursor: pointer;
-  transition: color 150ms;
-}
-
-#zjs-print-view-root .zjs-print-close:hover {
-  color: var(--ink);
 }
