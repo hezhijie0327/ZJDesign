@@ -25,10 +25,15 @@ export function BackToTopDemo() {
 export function FooterDemo() {
   return (
     <DemoCard>
-      <div className="overflow-hidden rounded-lg border border-line/60">
-        <Footer>
-          <p>© 2026 ZJ Design</p>
-        </Footer>
+      <div className="space-y-4">
+        {/* the default band: © {year} Zhijie Online, no props needed */}
+        <div className="overflow-hidden rounded-lg border border-line/60">
+          <Footer />
+        </div>
+        {/* a custom holder rides the same band */}
+        <div className="overflow-hidden rounded-lg border border-line/60">
+          <Footer copyright="ZJDesign" />
+        </div>
       </div>
     </DemoCard>
   );
