@@ -106,6 +106,9 @@ export {
   Card,
   CompactPager,
   type CompactPagerProps,
+  NumberPager,
+  type NumberPagerLabels,
+  type NumberPagerProps,
   SectionLabel,
   type SectionLabelProps,
   SettingRow,
@@ -113,6 +116,7 @@ export {
   SettingsCard,
 } from "./SettingParts/index.ts";
 export { SiteNav, type SiteNavItem, type SiteNavLabels, type SiteNavProps } from "./SiteNav/index.ts";
+export { Skeleton, type SkeletonProps } from "./Skeleton.tsx";
 export { Slider, type SliderProps } from "./Slider/index.ts";
 export { SortHeader, type SortHeaderProps } from "./SortHeader/index.ts";
 export { type SortState, useSortState } from "./SortHeader/tableSort.ts";

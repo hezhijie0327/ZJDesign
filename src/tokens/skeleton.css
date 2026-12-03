@@ -1,0 +1,23 @@
+/* Skeleton shimmer primitive: the loading ghost bar (`.zjs-skeleton`).
+   The class name is the ZJSearch server-streamed shell's contract — the
+   static skeleton.html renders the same class, so the handover to the
+   client hydration stays pixel-identical. Geometry (size/shape) is the
+   caller's; this block only owns the shimmer, which utilities cannot
+   reach (::after + animation token). */
+
+@layer components {
+  .zjs-skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface-2);
+    border-radius: 8px;
+  }
+
+  .zjs-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--surface) 65%, transparent), transparent);
+    animation: var(--animate-shimmer);
+  }
+}

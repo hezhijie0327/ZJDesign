@@ -1,6 +1,8 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { cn } from "../../styles/index.ts";
+
 /** The panel furniture shared by the slide-in panels (preferences,
  *  knowledge, stats — the ZJSearch panels, family-wide): sectioned cards,
  *  section bands and the icon-tile setting rows. One source of truth —
@@ -103,6 +105,88 @@ export function CompactPager({ onPage, page, pages, labels }: CompactPagerProps)
         <ChevronRight aria-hidden="true" className="size-4" />
       </button>
     </div>
+  );
+}
+
+export interface NumberPagerLabels {
+  /** The nav landmark's aria-label (defaults: "Pagination") */
+  nav?: string;
+  prev?: string;
+  next?: string;
+}
+
+export interface NumberPagerProps {
+  /** The current page — 1-based (server pagination's natural contract,
+   *  unlike CompactPager's 0-based client slices) */
+  page: number;
+  /** Total pages; omit when the backend cannot know it — the window then
+   *  slides unbounded and `hasNext` gates the next arrow */
+  pages?: number;
+  /** Whether more pages exist past `page` (only read when `pages` is
+   *  unknown) */
+  hasNext?: boolean;
+  onPage: (page: number) => void;
+  labels?: NumberPagerLabels;
+  className?: string;
+}
+
+/** The numbered sliding-window pager for server pagination (an 11-page
+ *  window that starts sliding after page 5): the outlined prev/next pills
+ *  carry their text labels from `sm:` up, the current page reads as the
+ *  solid accent circle. Renders nothing while page 1 holds everything. */
+export function NumberPager({ page, pages, hasNext, onPage, labels, className }: NumberPagerProps) {
+  const hasPrev = page > 1;
+  const more = pages !== undefined ? page < pages : (hasNext ?? false);
+  if (!hasPrev && !more) {
+    return null;
+  }
+  const t = { nav: labels?.nav ?? "Pagination", prev: labels?.prev ?? "Previous", next: labels?.next ?? "Next" };
+  // The window: up to 11 numbered pages containing `page`, clamped to the
+  // known total and re-anchored so the far end always fills the window.
+  const start = Math.max(1, page - 4);
+  const end = Math.min(pages ?? Number.POSITIVE_INFINITY, Math.max(page + 6, start + 10));
+  const first = pages !== undefined ? Math.max(1, Math.min(start, end - 10)) : start;
+  const visible: number[] = [];
+  for (let n = first; n <= end; n += 1) {
+    visible.push(n);
+  }
+  const pageBtn =
+    "inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-40";
+  return (
+    <nav aria-label={t.nav} className={cn("flex flex-wrap items-center justify-center gap-1.5", className)}>
+      {hasPrev ? (
+        <button aria-label={t.prev} className={cn(pageBtn, "h-9")} onClick={() => onPage(page - 1)} type="button">
+          <ChevronLeft aria-hidden="true" className="size-3.5" />
+          <span className="hidden sm:inline">{t.prev}</span>
+        </button>
+      ) : null}
+      {visible.map((n) => (
+        <button
+          aria-current={n === page ? "page" : undefined}
+          className={cn(
+            "grid size-9 place-items-center rounded-full text-[13px] transition-colors",
+            n === page
+              ? "bg-accent-strong font-medium text-accent-contrast"
+              : "border border-line bg-surface text-ink-2 hover:border-accent hover:text-accent",
+          )}
+          key={n}
+          onClick={() => {
+            if (n !== page) {
+              onPage(n);
+            }
+          }}
+          type="button"
+        >
+          {n}
+        </button>
+      ))}
+      {more ? (
+        <button aria-label={t.next} className={cn(pageBtn, "h-9")} onClick={() => onPage(page + 1)} type="button">
+          <span className="hidden sm:inline">{t.next}</span>
+          <ChevronRight aria-hidden="true" className="size-3.5" />
+        </button>
+      ) : null}
+    </nav>
   );
 }
 
