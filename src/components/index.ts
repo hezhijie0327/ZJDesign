@@ -69,6 +69,7 @@ export {
 export { Drawer, type DrawerProps } from "./Drawer/index.ts";
 export { Dropdown, type DropdownOption, type DropdownProps } from "./Dropdown/index.ts";
 export { FloatPanel, type FloatPanelProps } from "./FloatPanel.tsx";
+export { GripDots } from "./GripDots/index.ts";
 export { IconButton, type IconButtonProps } from "./IconButton/index.ts";
 export { InstallAppButton, type InstallAppButtonProps } from "./InstallAppButton/index.ts";
 export { Kbd, ROW_LABEL } from "./Kbd/index.ts";
@@ -118,6 +119,10 @@ export {
   SettingRow,
   type SettingRowProps,
   SettingsCard,
+  StatusChip,
+  StatusRow,
+  type StatusRowProps,
+  type StatusTone,
 } from "./SettingParts/index.ts";
 export { SiteNav, type SiteNavItem, type SiteNavLabels, type SiteNavProps } from "./SiteNav/index.ts";
 export { Skeleton, type SkeletonProps } from "./Skeleton.tsx";

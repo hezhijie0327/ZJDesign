@@ -4,6 +4,7 @@ export * from "./theme.ts";
 export * from "./useCapExpand.ts";
 export * from "./useCopy.ts";
 export * from "./useDialogFocus.ts";
+export * from "./useDragPosition.ts";
 export * from "./useExitPresence.ts";
 export * from "./useFloatPanel.ts";
 export * from "./useHashDismiss.ts";

@@ -10,4 +10,8 @@ export {
   SettingRow,
   type SettingRowProps,
   SettingsCard,
+  StatusChip,
+  StatusRow,
+  type StatusRowProps,
+  type StatusTone,
 } from "./SettingParts.tsx";
