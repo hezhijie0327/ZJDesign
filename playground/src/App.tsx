@@ -360,7 +360,6 @@ export function App() {
                   ))}
                 </div>
               </section>
-
             </>
           )}
         </main>

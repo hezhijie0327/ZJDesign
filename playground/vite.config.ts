@@ -3,7 +3,6 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-
 // The playground resolves the package subpaths to SOURCE, not dist. This
 // keeps react-markdown / unified / the remark plugin chain on ONE
 // dependency tree — resolving through dist would fork unified into two

@@ -36,9 +36,7 @@ export function Switch({ checked, onChange, label, className, disabled }: Switch
         aria-hidden="true"
         className={cn(
           "size-4 rounded-full shadow transition-transform",
-          checked
-            ? "translate-x-5 bg-white rtl:-translate-x-5 dark:bg-accent-strong"
-            : "translate-x-0 bg-ink-3",
+          checked ? "translate-x-5 bg-white rtl:-translate-x-5 dark:bg-accent-strong" : "translate-x-0 bg-ink-3",
         )}
       />
     </button>
