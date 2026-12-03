@@ -1,5 +1,5 @@
-import { Eye, EyeOff, PencilLine } from "lucide-react";
-import { type ChangeEvent, type KeyboardEvent, type ReactNode, type Ref, useRef, useState } from "react";
+import { Code, PencilLine, Sparkles } from "lucide-react";
+import { type ChangeEvent, type KeyboardEvent, type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 
 import { AutoGrowTextarea } from "../components/AutoGrowTextarea.tsx";
 import { useZjT } from "../i18n/index.ts";
@@ -12,12 +12,12 @@ export interface MarkdownEditorProps {
   placeholder?: string;
   /** Show the markdown toolbar (default on) */
   toolbar?: boolean;
-  /** Offer the live-preview toggle: the toolbar gains an eye switch and the
-   *  rendered markdown shows under the textarea while it is on (default
-   *  off). `defaultPreview` picks the initial side. */
+  /** Offer live rendering (default off): while enabled the source renders as
+   *  markdown after a short typing pause — typing `**test**` shows bold
+   *  "test" without any manual preview click — and clicking the rendered
+   *  view resumes editing. The toolbar gains a switch between the live view
+   *  and the plain source; disabled means the plain textarea at all times. */
   preview?: boolean;
-  /** Start with the preview on (needs `preview`; default off) */
-  defaultPreview?: boolean;
   rows?: number;
   /** Grow with the content (the ask-composer shape) instead of the fixed
    *  rows + manual resize */
@@ -82,19 +82,24 @@ function ToolPrefix({ label, onPrefixLines, children }: ToolPrefixProps) {
   );
 }
 
+/** The pause after which typing settles into the rendered view. */
+const LIVE_RENDER_DELAY = 600;
+
 /** The family markdown editor: a plain textarea (always reliable input)
  *  with a syntax toolbar that wraps/prefixes the selection, and an optional
- *  live preview — the toolbar's eye switch flips between the raw source and
- *  the rendered markdown (through the package Markdown component) without
- *  losing the draft. The textarea stays the single source of truth — no
- *  contenteditable state. */
+ *  LIVE RENDER — after a short typing pause the draft renders as markdown
+ *  (through the package Markdown component).  The textarea NEVER unmounts:
+ *  in the rendered state it turns transparent and absolutely positioned
+ *  under the draft, so focus (and the next keystroke) survives the flip and
+ *  clicking the draft re-enters the source. The toolbar's switch pins the
+ *  plain source instead. The textarea stays the single source of truth —
+ *  no contenteditable state. */
 export function MarkdownEditor({
   value,
   onChange,
   placeholder,
   toolbar = true,
   preview = false,
-  defaultPreview = false,
   rows = 10,
   autoGrow = false,
   onKeyDown,
@@ -106,7 +111,11 @@ export function MarkdownEditor({
 }: MarkdownEditorProps) {
   const t = useZjT();
   const areaRef = useRef<HTMLTextAreaElement>(null);
-  const [showPreview, setShowPreview] = useState(defaultPreview && preview);
+  // `live` is the mode (only meaningful with `preview`); `editing` is the
+  // surface — the raw textarea, or the rendered draft once typing settles
+  const [live, setLive] = useState(preview);
+  const [editing, setEditing] = useState(true);
+  const settleRef = useRef<number | null>(null);
 
   const setArea = (el: HTMLTextAreaElement | null) => {
     areaRef.current = el;
@@ -117,6 +126,49 @@ export function MarkdownEditor({
     }
   };
 
+  const clearSettle = () => {
+    if (settleRef.current !== null) {
+      window.clearTimeout(settleRef.current);
+      settleRef.current = null;
+    }
+  };
+
+  // typing restarts the pause; a pause long enough flips the surface to the
+  // rendered draft — where the transparent textarea keeps the caret alive,
+  // so the next keystroke re-enters the source without losing a character
+  const scheduleSettle = () => {
+    clearSettle();
+    setEditing(true);
+    if (live) {
+      settleRef.current = window.setTimeout(() => {
+        console.log("ZJS-DBG timer fired -> setEditing(false)");
+        settleRef.current = null;
+        setEditing(false);
+      }, LIVE_RENDER_DELAY);
+    }
+  };
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: unmount cleanup only — the timer must not reset on re-renders
+  useEffect(() => clearSettle, []);
+
+  const toggleLive = () => {
+    const next = !live;
+    setLive(next);
+    clearSettle();
+    setEditing(true);
+    if (next) {
+      scheduleSettle();
+    }
+  };
+
+  const resumeEditing = () => {
+    clearSettle();
+    setEditing(true);
+    requestAnimationFrame(() => {
+      areaRef.current?.focus();
+    });
+  };
+
   const wrap = (before: string, after: string, fallback: string) => {
     const area = areaRef.current;
     if (!area) return;
@@ -124,6 +176,7 @@ export function MarkdownEditor({
     const end = area.selectionEnd;
     const inner = value.slice(start, end) || fallback;
     onChange(value.slice(0, start) + before + inner + after + value.slice(end));
+    scheduleSettle();
     requestAnimationFrame(() => {
       area.focus();
       area.setSelectionRange(start + before.length + inner.length, start + before.length + inner.length);
@@ -142,19 +195,19 @@ export function MarkdownEditor({
     onChange(value.slice(0, lineStart) + prefixed + value.slice(area.selectionEnd));
   };
 
-  const showSource = !preview || !showPreview;
-  const previewToggle = preview ? (
+  // live OFF = the plain source at all times; live ON still shows the
+  // textarea while typing (or focused) and the rendered draft in between
+  const showSource = !live || editing;
+  const liveToggle = preview ? (
     <button
-      aria-label={showPreview ? t("editor.edit") : t("editor.preview")}
-      aria-pressed={showPreview}
+      aria-label={live ? t("editor.source") : t("editor.live")}
+      aria-pressed={live}
       className="ms-auto grid size-7 place-items-center rounded-md text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink aria-pressed:bg-accent-soft aria-pressed:text-accent"
-      onClick={() => {
-        setShowPreview((on) => !on);
-      }}
-      title={showPreview ? t("editor.edit") : t("editor.preview")}
+      onClick={toggleLive}
+      title={live ? t("editor.source") : t("editor.live")}
       type="button"
     >
-      {showPreview ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+      {live ? <Code className="size-3.5" /> : <Sparkles className="size-3.5" />}
     </button>
   ) : null;
 
@@ -187,21 +240,44 @@ export function MarkdownEditor({
           ) : (
             <>
               <PencilLine aria-hidden="true" className="mx-1 size-3.5 text-ink-3" />
-              <span className="text-xs text-ink-3">{t("editor.preview")}</span>
+              <span className="text-xs text-ink-3">{t("editor.live")}</span>
             </>
           )}
-          {previewToggle}
+          {liveToggle}
         </div>
       )}
-      {showSource ? (
-        autoGrow ? (
+      {/*
+        The ONE textarea stays mounted through the live flip (a remount
+        would drop the caret mid-draft): while editing it is the flow child
+        that sizes the box, after the pause it turns into the transparent
+        overlay riding the rendered draft — invisible, but still focused,
+        so typing or clicking re-enters the source without losing input.
+      */}
+      <div className={cn("relative", !editing && "cursor-text")}>
+        {!editing ? (
+          <div aria-hidden="true" className="pointer-events-none min-h-[3.25rem] p-3">
+            {value.trim() ? (
+              <Markdown className="text-sm">{value}</Markdown>
+            ) : (
+              <p className="text-sm text-ink-3">{placeholder}</p>
+            )}
+          </div>
+        ) : null}
+        {autoGrow ? (
           <AutoGrowTextarea
             aria-label={label}
             className={cn(
-              "w-full bg-transparent p-3 font-mono text-sm leading-relaxed text-ink outline-none placeholder:text-ink-3",
+              "w-full bg-transparent p-3 font-mono text-sm leading-relaxed outline-none",
+              editing
+                ? "text-ink placeholder:text-ink-3"
+                : "absolute inset-0 text-transparent placeholder:text-transparent",
               textareaClassName,
             )}
-            onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onChange(event.target.value)}
+            onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
+              onChange(event.target.value);
+              scheduleSettle();
+            }}
+            onFocus={resumeEditing}
             onKeyDown={onKeyDown}
             placeholder={placeholder}
             ref={setArea}
@@ -212,10 +288,17 @@ export function MarkdownEditor({
           <textarea
             aria-label={label}
             className={cn(
-              "w-full resize-y bg-transparent p-3 font-mono text-sm leading-relaxed text-ink outline-none placeholder:text-ink-3",
+              "w-full bg-transparent p-3 font-mono text-sm leading-relaxed outline-none",
+              editing
+                ? "resize-y text-ink placeholder:text-ink-3"
+                : "absolute inset-0 h-full resize-none text-transparent placeholder:text-transparent",
               textareaClassName,
             )}
-            onChange={(event) => onChange(event.target.value)}
+            onChange={(event) => {
+              onChange(event.target.value);
+              scheduleSettle();
+            }}
+            onFocus={resumeEditing}
             onKeyDown={onKeyDown}
             placeholder={placeholder}
             ref={setArea}
@@ -223,19 +306,8 @@ export function MarkdownEditor({
             value={value}
             {...textareaProps}
           />
-        )
-      ) : (
-        /* the preview pane: rendered markdown inside the same shell height
-           rhythm — the toolbar stays visible so the eye switch back is one
-           click, and the draft value is untouched */
-        <div className="p-3">
-          {value.trim() ? (
-            <Markdown className="text-sm">{value}</Markdown>
-          ) : (
-            <p className="text-sm text-ink-3">{placeholder}</p>
-          )}
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

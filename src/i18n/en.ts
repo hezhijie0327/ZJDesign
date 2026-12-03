@@ -35,6 +35,8 @@ export const ZJ_EN = {
   "editor.edit": "Edit",
   "editor.live": "Live render",
   "editor.source": "Plain source",
+  "inlineEdit.save": "Save",
+  "inlineEdit.cancel": "Cancel",
   "misc.expand": "Show more",
   "misc.collapse": "Show less",
   "run.debug": "Debug call",

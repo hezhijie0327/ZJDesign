@@ -35,6 +35,8 @@ export const ZJ_ZH_CN: Record<ZjStringKey, string> = {
   "editor.edit": "编辑",
   "editor.live": "实时渲染",
   "editor.source": "纯源码",
+  "inlineEdit.save": "保存",
+  "inlineEdit.cancel": "取消",
   "misc.expand": "查看更多",
   "misc.collapse": "收起",
   "run.debug": "调试此调用",

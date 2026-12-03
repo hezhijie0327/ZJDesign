@@ -454,14 +454,7 @@ export function EditorDemo() {
   return (
     <DemoCard>
       <div className="space-y-6">
-        <MarkdownEditor
-          defaultPreview
-          label="Demo editor"
-          onChange={setDraft}
-          placeholder="Write markdown…"
-          preview
-          value={draft}
-        />
+        <MarkdownEditor label="Demo editor" onChange={setDraft} placeholder="Write markdown…" preview value={draft} />
         <DemoRow label="composer shape (autoGrow + Enter-to-send, Shift+Enter newline)">
           <form
             className="overflow-hidden rounded-2xl border bg-surface shadow-card transition-colors focus-within:border-accent"
