@@ -94,6 +94,7 @@ export const ZJ_EN = {
   // Editorial list & navigation
   "post.locked": "Locked",
   "post.deck": "Slides",
+  "post.copyMarkdown": "Copy as Markdown",
   "post.prev": "Previous",
   "post.next": "Next",
   "post.nav": "Post navigation",
@@ -200,6 +201,7 @@ export const ZJ_ZH_CN: Record<ZjStringKey, string> = {
 
   "post.locked": "加密文章",
   "post.deck": "幻灯片",
+  "post.copyMarkdown": "复制为 Markdown",
   "post.prev": "上一篇",
   "post.next": "下一篇",
   "post.nav": "文章导航",
