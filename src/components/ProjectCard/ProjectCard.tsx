@@ -82,7 +82,13 @@ export function ProjectCard({
   const LinkTag = linkComponent;
   const body = (
     <div
-      className={cn(CARD_HOVER, "group relative flex flex-col", compact ? "pt-4" : "pt-5", tilt, !LinkTag && className)}
+      className={cn(
+        CARD_HOVER,
+        "group relative flex h-full flex-col",
+        compact ? "pt-4" : "pt-5",
+        tilt,
+        !LinkTag && className,
+      )}
     >
       {/* Tape (purely decorative): pressed on the card's top edge */}
       <Tape className="w-24 bg-accent-soft/80" seed={title} />
