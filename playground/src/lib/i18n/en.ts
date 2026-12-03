@@ -31,7 +31,7 @@ export const EN = {
   "hero.eyebrow": "PLAYGROUND",
   "hero.title": "Warm paper",
   "hero.subtitle":
-    "The ZJ family design system — warm paper, ink text, amber gold. One package of tokens, fragments and components shared by ZJBlog / ZJKVM / ZJSearch / ZJStudio.",
+    "The ZJ family design system — warm paper, ink text, amber gold. Tokens, fragments and components in one package.",
 
   // sections
   "section.actions": "Actions",

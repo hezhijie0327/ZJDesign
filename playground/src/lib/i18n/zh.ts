@@ -32,8 +32,7 @@ export const ZH: Record<StringKey, string> = {
   // hero
   "hero.eyebrow": "组件演示",
   "hero.title": "暖纸墨金",
-  "hero.subtitle":
-    "ZJ 家族设计系统：暖纸、墨字、金点。tokens、碎片与组件打成一个包，由 ZJBlog / ZJKVM / ZJSearch / ZJStudio 四端共享。",
+  "hero.subtitle": "ZJ 家族设计系统：暖纸、墨字、金点。tokens、碎片与组件打成一个包。",
 
   // sections
   "section.actions": "操作",
