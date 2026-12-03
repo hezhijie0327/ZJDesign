@@ -39,6 +39,15 @@ export const ZJ_EN = {
   "run.settled.duplicate": "duplicate",
   "run.settled.approval": "awaiting approval",
   "run.settled.failed": "failed",
+
+  // Chat
+  "chat.thinking": "Thinking",
+  "chat.thought": "Thought",
+  "chat.send": "Send",
+  "chat.stop": "Stop",
+  "chat.more": "More actions",
+  "chat.backToBottom": "Back to bottom",
+
   "print.button": "Print / Save as PDF",
   "print.close": "Close preview",
   "print.hint":
@@ -99,6 +108,9 @@ export const ZJ_EN = {
   "post.next": "Next",
   "post.nav": "Post navigation",
 
+  // Markdown islands
+  "mermaid.figure": "Mermaid diagram",
+
   // Comments (giscus)
   "comments.title": "Comments",
   "comments.notConfigured": "Comments are on the way",
@@ -152,6 +164,15 @@ export const ZJ_ZH_CN: Record<ZjStringKey, string> = {
   "run.settled.duplicate": "重复调用",
   "run.settled.approval": "待批准",
   "run.settled.failed": "失败",
+
+  // Chat
+  "chat.thinking": "思考中",
+  "chat.thought": "已思考",
+  "chat.send": "发送",
+  "chat.stop": "停止",
+  "chat.more": "更多操作",
+  "chat.backToBottom": "回到底部",
+
   "print.button": "打印 / 存为 PDF",
   "print.close": "关闭预览",
   "print.hint":
@@ -205,6 +226,8 @@ export const ZJ_ZH_CN: Record<ZjStringKey, string> = {
   "post.prev": "上一篇",
   "post.next": "下一篇",
   "post.nav": "文章导航",
+
+  "mermaid.figure": "Mermaid 图示",
 
   "comments.title": "评论与讨论",
   "comments.notConfigured": "评论区准备中",

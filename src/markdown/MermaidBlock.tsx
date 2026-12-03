@@ -8,6 +8,7 @@
 
 import { isValidElement, type ReactNode, useEffect, useRef, useState } from "react";
 
+import { useZjT } from "../i18n/index.ts";
 import { cn } from "../styles/index.ts";
 import { MD } from "./md.ts";
 
@@ -50,8 +51,8 @@ export interface MermaidBlockProps {
   chart: string;
   /** Mark the rendered figure for the reading pane's lightbox gallery */
   lightbox?: boolean;
-  /** The rendered figure's aria-label (defaults to "Figure"); hosts pass
-   *  their locale */
+  /** The rendered figure's aria-label (defaults to the package catalog's
+   *  `mermaid.figure`); hosts pass their own copy */
   label?: string;
   /** The palette probe — a host whose dark vocabulary is wider than the
    *  html.dark class (ZJSearch also runs html.black) passes its own
@@ -61,7 +62,9 @@ export interface MermaidBlockProps {
 
 const defaultIsDark = () => typeof window !== "undefined" && document.documentElement.classList.contains("dark");
 
-export function MermaidBlock({ chart, lightbox = false, label = "Figure", isDark = defaultIsDark }: MermaidBlockProps) {
+export function MermaidBlock({ chart, lightbox = false, label, isDark = defaultIsDark }: MermaidBlockProps) {
+  const t = useZjT();
+  const figureLabel = label ?? t("mermaid.figure");
   const [svg, setSvg] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -131,7 +134,7 @@ export function MermaidBlock({ chart, lightbox = false, label = "Figure", isDark
   if (svg) {
     return (
       <div
-        aria-label={label}
+        aria-label={figureLabel}
         className={cn("zjs-mermaid mt-2 overflow-x-auto rounded-xl bg-surface-2 p-3", lightbox && "cursor-zoom-in")}
         dangerouslySetInnerHTML={{ __html: svg }}
         data-zjs-figure={lightbox || undefined}
