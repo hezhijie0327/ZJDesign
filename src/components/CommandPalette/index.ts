@@ -1,6 +1,8 @@
+export { CommandPalette, type CommandPaletteLabels, type CommandPaletteProps } from "./CommandPalette.tsx";
 export {
-  CommandPalette,
+  buildContext,
   type CommandPaletteItem,
-  type CommandPaletteLabels,
-  type CommandPaletteProps,
-} from "./CommandPalette.tsx";
+  excerptAround,
+  highlightParts,
+  matchRank,
+} from "./paletteMatch.ts";

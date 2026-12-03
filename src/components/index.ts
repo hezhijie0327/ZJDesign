@@ -28,10 +28,14 @@ export {
 export { ClampReveal, Snippet, type SnippetProps } from "./ClampReveal/index.ts";
 export { Collapse } from "./Collapse/index.ts";
 export {
+  buildContext,
   CommandPalette,
   type CommandPaletteItem,
   type CommandPaletteLabels,
   type CommandPaletteProps,
+  excerptAround,
+  highlightParts,
+  matchRank,
 } from "./CommandPalette/index.ts";
 export {
   ClickToCopy,
@@ -138,6 +142,7 @@ export { TagList, type TagListProps } from "./TagList/index.ts";
 export { Icon, type IconSize, type TextProps, type TextSize, type TextTone, Typography } from "./Text/index.ts";
 export { LanguageToggle, ThemeToggle } from "./ThemeToggle/index.ts";
 export { getToasts, subscribeToasts, Toaster, type ToastItem, toast } from "./Toast/index.ts";
+export { Typewriter, type TypewriterProps } from "./Typewriter/index.ts";
 export {
   formatTokens,
   UsageFooter,

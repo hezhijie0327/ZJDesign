@@ -77,6 +77,7 @@ export * from "./render/MarkdownAnswer.tsx";
 export * from "./render/markdownComponents.tsx";
 export * from "./render/report/DocumentView.tsx";
 export * from "./render/ThinkScroll.tsx";
+export * from "./render/useOverview.ts";
 export { TEMPLATE_SHAPE_ICONS } from "./reportTemplates.ts";
 export type { AiSearchGallery } from "./types.ts";
 export * from "./types.ts";

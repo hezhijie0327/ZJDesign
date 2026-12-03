@@ -1,7 +1,6 @@
 import { ArrowUpRight, Search } from "lucide-react";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
-  type ReactNode,
   useCallback,
   useEffect,
   useId,
@@ -15,17 +14,8 @@ import { useDialogFocus, useExitPresence } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { CARD, CHIP, cn, META, MODAL_SCRIM } from "../../styles/index.ts";
 import { Kbd } from "../Kbd/index.ts";
-
-export interface CommandPaletteItem {
-  id: string;
-  title: string;
-  description?: string;
-  tags?: string[];
-  /** Right-aligned mono badge (e.g. "Blog" / "Project") */
-  badge?: string;
-  /** Leading icon rendered before the title */
-  icon?: ReactNode;
-}
+import type { CommandPaletteItem } from "./paletteMatch.ts";
+import { buildContext, highlightParts, matchRank } from "./paletteMatch.ts";
 
 export interface CommandPaletteLabels {
   title: string;
@@ -61,65 +51,6 @@ export interface CommandPaletteProps<T extends CommandPaletteItem = CommandPalet
   /** Max items shown when query is non-empty (default 12) */
   resultLimit?: number;
   className?: string;
-}
-
-/** Match location → relevance rank (title > tags > description); null = no match. */
-function matchRank(item: CommandPaletteItem, q: string): number | null {
-  const needle = q.toLowerCase();
-  if (item.title.toLowerCase().includes(needle)) {
-    return 0;
-  }
-  if (item.tags?.some((tag) => tag.toLowerCase().includes(needle))) {
-    return 1;
-  }
-  if (item.description?.toLowerCase().includes(needle)) {
-    return 2;
-  }
-  return null;
-}
-
-/** Splits text by q (case-insensitive) into hit/miss segments for `<mark>` highlighting. */
-function highlightParts(text: string, q: string): { offset: number; text: string; hit: boolean }[] {
-  const lower = text.toLowerCase();
-  const needle = q.toLowerCase();
-  const parts: { offset: number; text: string; hit: boolean }[] = [];
-  let from = 0;
-  while (needle && from <= text.length) {
-    const at = lower.indexOf(needle, from);
-    if (at === -1) {
-      break;
-    }
-    if (at > from) {
-      parts.push({ offset: from, text: text.slice(from, at), hit: false });
-    }
-    parts.push({ offset: at, text: text.slice(at, at + needle.length), hit: true });
-    from = at + needle.length;
-  }
-  if (from < text.length) {
-    parts.push({ offset: from, text: text.slice(from), hit: false });
-  }
-  return parts;
-}
-
-/** Excerpt around the hit in the description (48 chars before / 64 after). */
-function excerptAround(text: string, q: string): string {
-  const at = text.toLowerCase().indexOf(q.toLowerCase());
-  const start = Math.max(0, at - 48);
-  const end = Math.min(text.length, at + q.length + 64);
-  return `${start > 0 ? "…" : ""}${text.slice(start, end)}${end < text.length ? "…" : ""}`;
-}
-
-/** Hit context for the result's second line: prefers a description excerpt;
- *  when only tags match, lists the matching `#tags`. */
-function buildContext(item: CommandPaletteItem, q: string): string | null {
-  if (!q) {
-    return null;
-  }
-  if (item.description?.toLowerCase().includes(q.toLowerCase())) {
-    return excerptAround(item.description, q);
-  }
-  const tags = item.tags?.filter((tag) => tag.toLowerCase().includes(q.toLowerCase())) ?? [];
-  return tags.length > 0 ? tags.map((tag) => `#${tag}`).join("  ") : null;
 }
 
 /** `<mark>` highlight for hits (bg-highlight is the selection/highlight token). */
