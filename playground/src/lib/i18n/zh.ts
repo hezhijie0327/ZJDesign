@@ -32,7 +32,8 @@ export const ZH: Record<StringKey, string> = {
   // hero
   "hero.eyebrow": "组件演示",
   "hero.title": "暖纸墨金",
-  "hero.subtitle": "家族全部组件，落在家族的纸面上。",
+  "hero.subtitle":
+    "ZJ 家族设计系统：暖纸、墨字、金点。tokens、碎片与组件打成一个包，由 ZJBlog / ZJKVM / ZJSearch / ZJStudio 四端共享。",
 
   // sections
   "section.actions": "操作",
@@ -50,6 +51,34 @@ export const ZH: Record<StringKey, string> = {
   "section.print": "打印",
   "section.virtualInput": "虚拟输入",
   "nav.components": "组件",
+  "nav.home": "首页",
+
+  // home:快速开始
+  "home.ctaStart": "快速开始",
+  "home.ctaBrowse": "浏览组件",
+  "home.installTitle": "快速开始",
+  "home.installLead": "三步，落上家族纸面。",
+  "home.installStep1": "安装依赖",
+  "home.installStep2": "在 global.css 接入 tokens（Tailwind v4）",
+  "home.installStep3": "命名导出，子路径隔离",
+  "home.installStep3Desc": "Markdown / 对话 / 打印各自走子路径——用不到的消费方不必为主入口付重量。",
+
+  // home:设计理念
+  "home.philosophyTitle": "设计理念",
+  "home.philosophyLead": "家族纸面的构成。",
+  "home.phi.tokensTitle": "令牌即契约",
+  "home.phi.tokensDesc":
+    "一份 tokens.css 是全家族的源头：暖纸、墨字、金点，light / dark / black 三档。改一处，四端跟随。",
+  "home.phi.paperTitle": "纸面语言",
+  "home.phi.paperDesc": "胶带、邮戳、撕边、相框衬垫——纸质触感是家族的视觉签名。",
+  "home.phi.runtimeTitle": "零运行时",
+  "home.phi.runtimeDesc": "Tailwind 工具类直出；Toast 与 i18n 总线零依赖，重库全部隔离在子路径之后。",
+  "home.phi.fragmentsTitle": "碎片先行",
+  "home.phi.fragmentsDesc": "复用组合收敛进 fragments.ts，组件内永不手写长类串。",
+
+  // home:组件目录
+  "home.directoryTitle": "组件目录",
+  "home.directoryLead": "每个 demo 都在自己的页面上实时渲染——搜索，或按分组挑选。",
 
   // charts
   "charts.sparkline": "请求量，近 12 小时",

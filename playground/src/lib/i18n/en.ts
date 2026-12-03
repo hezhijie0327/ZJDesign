@@ -30,7 +30,8 @@ export const EN = {
   // hero
   "hero.eyebrow": "PLAYGROUND",
   "hero.title": "Warm paper",
-  "hero.subtitle": "Every family component, on the family ground.",
+  "hero.subtitle":
+    "The ZJ family design system — warm paper, ink text, amber gold. One package of tokens, fragments and components shared by ZJBlog / ZJKVM / ZJSearch / ZJStudio.",
 
   // sections
   "section.actions": "Actions",
@@ -48,6 +49,38 @@ export const EN = {
   "section.print": "Print",
   "section.virtualInput": "Virtual input",
   "nav.components": "Components",
+  "nav.home": "Home",
+
+  // home:quick start
+  "home.ctaStart": "Get started",
+  "home.ctaBrowse": "Browse components",
+  "home.installTitle": "QUICK START",
+  "home.installLead": "Three steps onto the family paper.",
+  "home.installStep1": "Install the package",
+  "home.installStep2": "Wire the tokens into your global.css (Tailwind v4)",
+  "home.installStep3": "Named exports, isolated subpaths",
+  "home.installStep3Desc":
+    "Markdown / chat / print ride their own subpaths — the main entry stays light for consumers who don't need them.",
+
+  // home:foundations
+  "home.philosophyTitle": "FOUNDATIONS",
+  "home.philosophyLead": "What the family paper is made of.",
+  "home.phi.tokensTitle": "Tokens are the contract",
+  "home.phi.tokensDesc":
+    "One tokens.css is the family-wide source: warm paper, ink text, amber gold across light / dark / black tiers — change a value in one place and the four apps follow.",
+  "home.phi.paperTitle": "The paper language",
+  "home.phi.paperDesc":
+    "Tape, postmarks, torn edges, instant-photo mats — the tactile paper voice is the family's visual signature.",
+  "home.phi.runtimeTitle": "Zero runtime",
+  "home.phi.runtimeDesc":
+    "Tailwind utilities straight out; the toast and i18n buses are dependency-free — heavy libraries hide behind isolated subpaths.",
+  "home.phi.fragmentsTitle": "Fragments first",
+  "home.phi.fragmentsDesc":
+    "Recurring combinations live in fragments.ts — components never hand-write long class strings.",
+
+  // home:directory
+  "home.directoryTitle": "COMPONENT DIRECTORY",
+  "home.directoryLead": "Every demo renders live on its own page — search, or pick a group.",
 
   // ── demo descriptions (one per page; the component name is the page title) ──
   "demo.actions.button":
