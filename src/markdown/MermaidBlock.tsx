@@ -50,16 +50,24 @@ export interface MermaidBlockProps {
   chart: string;
   /** Mark the rendered figure for the reading pane's lightbox gallery */
   lightbox?: boolean;
+  /** The rendered figure's aria-label (defaults to "Figure"); hosts pass
+   *  their locale */
+  label?: string;
+  /** The palette probe — a host whose dark vocabulary is wider than the
+   *  html.dark class (ZJSearch also runs html.black) passes its own
+   *  predicate; it must be pure and stable across calls. */
+  isDark?: () => boolean;
 }
 
-export function MermaidBlock({ chart, lightbox = false }: MermaidBlockProps) {
+const defaultIsDark = () => typeof window !== "undefined" && document.documentElement.classList.contains("dark");
+
+export function MermaidBlock({ chart, lightbox = false, label = "Figure", isDark = defaultIsDark }: MermaidBlockProps) {
   const [svg, setSvg] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [nearViewport, setNearViewport] = useState(
     () => typeof window === "undefined" || !("IntersectionObserver" in window),
   );
-  const isDark = () => typeof window !== "undefined" && document.documentElement.classList.contains("dark");
   const [theme, setTheme] = useState(isDark);
 
   // Load only once near the viewport — offscreen figures in a long
@@ -90,10 +98,10 @@ export function MermaidBlock({ chart, lightbox = false }: MermaidBlockProps) {
   // Re-render in the new palette after a theme flip (html class swap,
   // including auto following the system)
   useEffect(() => {
-    const mo = new MutationObserver(() => setTheme(document.documentElement.classList.contains("dark")));
+    const mo = new MutationObserver(() => setTheme(isDark()));
     mo.observe(document.documentElement, { attributeFilter: ["class"] });
     return () => mo.disconnect();
-  }, []);
+  }, [isDark]);
 
   useEffect(() => {
     if (!nearViewport) {
@@ -123,7 +131,7 @@ export function MermaidBlock({ chart, lightbox = false }: MermaidBlockProps) {
   if (svg) {
     return (
       <div
-        aria-label="Figure"
+        aria-label={label}
         className={cn("zjs-mermaid mt-2 overflow-x-auto rounded-xl bg-surface-2 p-3", lightbox && "cursor-zoom-in")}
         dangerouslySetInnerHTML={{ __html: svg }}
         data-zjs-figure={lightbox || undefined}
