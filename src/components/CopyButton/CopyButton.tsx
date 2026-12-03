@@ -80,7 +80,11 @@ export function CopyButton({
   }
   return (
     <IconButton {...props} className={className} label={resolvedLabel} onClick={onCopy}>
-      {copied ? <Check aria-hidden="true" className="text-ok" /> : <Copy aria-hidden="true" />}
+      {copied ? (
+        <Check aria-hidden="true" className="size-4 text-ok" />
+      ) : (
+        <Copy aria-hidden="true" className="size-4" />
+      )}
     </IconButton>
   );
 }
