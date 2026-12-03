@@ -7,14 +7,17 @@ import {
   LightboxRoot,
   Modal,
   Popover,
+  StatusChip,
+  StatusRow,
+  type StatusTone,
   toast,
 } from "@hezhijie0327/zjdesign";
 import { useExitPresence } from "@hezhijie0327/zjdesign/hooks";
-import { ALERT_DANGER, DIVIDE_LIST, LIST_ROW, META } from "@hezhijie0327/zjdesign/styles";
+import { ALERT_DANGER, cn, DIVIDE_LIST, LIST_ROW, META } from "@hezhijie0327/zjdesign/styles";
 import { Check, Menu, Send, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
-import { DemoCard } from "./shared.tsx";
+import { DemoCard, DemoRow } from "./shared.tsx";
 
 export function ModalDemo() {
   const { t } = useT();
@@ -210,6 +213,59 @@ export function DrawerDemo() {
           </div>
         </Drawer>
       ) : null}
+    </DemoCard>
+  );
+}
+
+const STATUS_FIXTURES: Array<{ label: string; text: string; tone: StatusTone }> = [
+  { label: "VIDEO", text: "live · 1080p60", tone: "ok" },
+  { label: "PERMISSIONS", text: "granting", tone: "demo" },
+  { label: "SERIAL", text: "reconnecting", tone: "pending" },
+  { label: "CLIPBOARD", text: "not shared", tone: "idle" },
+];
+
+export function StatusRowDemo() {
+  const [restarting, setRestarting] = useState(false);
+  return (
+    <DemoCard>
+      <div className="space-y-4">
+        <DemoRow label="device-panel rows">
+          <div className={cn(DIVIDE_LIST, "rounded-xl border border-line")}>
+            {STATUS_FIXTURES.map((row) => (
+              <StatusRow key={row.label} label={row.label} text={row.text} tone={row.tone} />
+            ))}
+          </div>
+        </DemoRow>
+        <DemoRow label="row with the action slot">
+          <div className={cn(DIVIDE_LIST, "rounded-xl border border-line")}>
+            <StatusRow
+              label="VIDEO"
+              text={restarting ? "restarting…" : "live · 1080p60"}
+              tone={restarting ? "pending" : "ok"}
+            >
+              <button
+                className="inline-flex h-7 items-center rounded-full border border-line px-2.5 text-xs text-ink-2 transition-colors hover:border-accent hover:text-accent"
+                onClick={() => {
+                  setRestarting(true);
+                  window.setTimeout(() => {
+                    setRestarting(false);
+                  }, 1200);
+                }}
+                type="button"
+              >
+                Restart
+              </button>
+            </StatusRow>
+          </div>
+        </DemoRow>
+        <DemoRow label="StatusChip — every tone">
+          <div className="flex flex-wrap gap-2">
+            {STATUS_FIXTURES.map((row) => (
+              <StatusChip key={row.tone} text={row.text} tone={row.tone} />
+            ))}
+          </div>
+        </DemoRow>
+      </div>
     </DemoCard>
   );
 }

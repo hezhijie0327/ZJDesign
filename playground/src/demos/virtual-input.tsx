@@ -1,10 +1,19 @@
-import { Segmented } from "@hezhijie0327/zjdesign";
-import { VirtualKeyboard } from "@hezhijie0327/zjdesign/keyboard";
+import { Segmented, Switch } from "@hezhijie0327/zjdesign";
+import {
+  K,
+  Keycap,
+  type KeycapBoard,
+  NUMPAD,
+  ROWS,
+  useModifierLatch,
+  VirtualKeyboard,
+  type VKey,
+} from "@hezhijie0327/zjdesign/keyboard";
 import { cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { Touchpad } from "@hezhijie0327/zjdesign/touchpad";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
-import { DemoCard } from "./shared.tsx";
+import { DemoCard, DemoRow } from "./shared.tsx";
 
 export function VirtualKeyboardDemo() {
   const { t } = useT();
@@ -46,6 +55,161 @@ export function TouchpadDemo() {
       <pre className="mt-3 h-28 overflow-y-auto rounded-xl border border-line bg-surface p-3 font-mono text-xs text-ink-2">
         {log.join("\n") || "—"}
       </pre>
+    </DemoCard>
+  );
+}
+
+const DEMO_KEYCAPS: VKey[] = [
+  K("Tab", "Tab", 1.5),
+  K("KeyQ", "q", undefined, "Q"),
+  K("KeyW", "w", undefined, "W"),
+  K("KeyE", "e", undefined, "E"),
+  K("Space", "Space", 6),
+  K("ShiftLeft", "Shift", 2),
+  K("ControlLeft", "Ctrl"),
+  K("AltLeft", "Alt"),
+];
+
+export function KeycapDemo() {
+  const [pressed, setPressed] = useState<Set<string>>(new Set());
+  const [capsOn, setCapsOn] = useState(false);
+  const [isMac, setIsMac] = useState(false);
+  const board: KeycapBoard = {
+    capsOn,
+    isMac,
+    isMobile: false,
+    onPress: (key) => {
+      setPressed((prev) => new Set(prev).add(key.code));
+    },
+    onRelease: (key) => {
+      setPressed((prev) => {
+        const next = new Set(prev);
+        next.delete(key.code);
+        return next;
+      });
+    },
+    pressed,
+    upperActive: capsOn,
+  };
+  return (
+    <DemoCard>
+      <div className="space-y-4">
+        <DemoRow>
+          <div className="flex flex-wrap gap-1">
+            {DEMO_KEYCAPS.map((key) => (
+              <Keycap board={board} k={key} key={key.code} />
+            ))}
+          </div>
+        </DemoRow>
+        <DemoRow label="board state">
+          <div className="flex flex-wrap items-center gap-3">
+            <Switch checked={capsOn} label="Caps on" onChange={setCapsOn} />
+            <Switch checked={isMac} label="Mac legends" onChange={setIsMac} />
+            <span aria-hidden="true" className={cn(MONO_CHIP, "border-line/80 text-ink-2")}>
+              data-pressed: {[...pressed].join(" ") || "—"}
+            </span>
+          </div>
+        </DemoRow>
+        <p className="text-xs text-ink-3">
+          Hold a cap to see the held skin (data-pressed drives it); the toggles flip the case and the MX dual legends.
+        </p>
+      </div>
+    </DemoCard>
+  );
+}
+
+function LayoutKey({ k }: { k: VKey }) {
+  return (
+    <span
+      className="flex h-7 items-center justify-center overflow-hidden rounded-md border border-line bg-surface px-1 font-mono text-[10px] text-ink-2"
+      style={{ flex: `${k.width ?? 1} 1 0%`, minWidth: 0 }}
+      title={k.code}
+    >
+      {k.label || k.code}
+    </span>
+  );
+}
+
+export function KeyboardLayoutsDemo() {
+  return (
+    <DemoCard className="overflow-x-auto">
+      <div className="space-y-4">
+        <DemoRow label="ROWS — desktop 104-key clusters (read-only)">
+          <div className="min-w-[42rem] space-y-1">
+            {ROWS.map((row) => (
+              <div className="flex gap-1" key={row[0]?.code ?? "row"}>
+                {row.map((key) => (
+                  <LayoutKey k={key} key={key.code} />
+                ))}
+              </div>
+            ))}
+          </div>
+        </DemoRow>
+        <DemoRow label="NUMPAD">
+          <div className="max-w-xs space-y-1">
+            {NUMPAD.map((row) => (
+              <div className="flex gap-1" key={row[0]?.code ?? "row"}>
+                {row.map((key) => (
+                  <LayoutKey k={key} key={key.code} />
+                ))}
+              </div>
+            ))}
+          </div>
+        </DemoRow>
+      </div>
+    </DemoCard>
+  );
+}
+
+const LATCH_KEYS: VKey[] = [
+  K("ShiftLeft", "Shift", 2),
+  K("ControlLeft", "Ctrl"),
+  K("AltLeft", "Alt"),
+  K("KeyA", "a", undefined, "A"),
+  K("KeyS", "s", undefined, "S"),
+  K("KeyD", "d", undefined, "D"),
+];
+
+export function ModifierLatchDemo() {
+  const [report, setReport] = useState("—");
+  const latch = useModifierLatch(
+    (bytes) => setReport(bytes.map((byte) => byte.toString(16).padStart(2, "0")).join(" ")),
+    { isMobile: false, layer: "base", toBase: () => {} },
+  );
+  const board: KeycapBoard = {
+    capsOn: latch.capsOn,
+    isMac: false,
+    isMobile: false,
+    onPress: (key) => void latch.keyPress(key),
+    onRelease: (key) => void latch.keyRelease(key),
+    pressed: latch.pressed,
+    upperActive: latch.latched.has("ShiftLeft") || latch.capsOn,
+  };
+  return (
+    <DemoCard>
+      <div className="space-y-4">
+        <DemoRow>
+          <div className="flex flex-wrap gap-1">
+            {LATCH_KEYS.map((key) => (
+              <Keycap board={board} k={key} key={key.code} />
+            ))}
+          </div>
+        </DemoRow>
+        <DemoRow label="state">
+          <div className="flex flex-wrap items-center gap-2">
+            <span aria-hidden="true" className={cn(MONO_CHIP, "border-line/80 text-ink-2")}>
+              latched: {[...latch.latched].join(" ") || "—"}
+            </span>
+            <span aria-hidden="true" className={cn(MONO_CHIP, "border-line/80 text-ink-2")}>
+              report: {report}
+            </span>
+          </div>
+        </DemoRow>
+        <p className="text-xs text-ink-3">
+          Tap a modifier to latch it down; the next letter sends modifier+key and releases everything. A latch with no
+          completion auto-releases after 5 s.
+        </p>
+      </div>
     </DemoCard>
   );
 }

@@ -5,10 +5,11 @@
 
 import type { ComponentType } from "react";
 import * as actions from "../demos/actions.tsx";
+import * as ai from "../demos/ai.tsx";
 import * as brand from "../demos/brand.tsx";
 import * as charts from "../demos/charts.tsx";
 import { ChatDemo } from "../demos/chat.tsx";
-import { CryptoDemo } from "../demos/crypto-page.tsx";
+import { CryptoDemo, UnlockSubmitDemo } from "../demos/crypto-page.tsx";
 import { DeckDemo } from "../demos/deck-page.tsx";
 import * as display from "../demos/display.tsx";
 import { DossierSheetDemo } from "../demos/dossier.tsx";
@@ -19,8 +20,12 @@ import * as markdown from "../demos/markdown.tsx";
 import * as media from "../demos/media.tsx";
 import * as overlay from "../demos/overlay.tsx";
 import * as paper from "../demos/paper.tsx";
+import * as printNs from "../demos/print.tsx";
 import { PrintDemo } from "../demos/print.tsx";
+import * as results from "../demos/results.tsx";
+import * as run from "../demos/run.tsx";
 import * as tokens from "../demos/tokens.tsx";
+import * as virtualInput from "../demos/virtual-input.tsx";
 import { TouchpadDemo, VirtualKeyboardDemo } from "../demos/virtual-input.tsx";
 import type { StringKey } from "./i18n/en.ts";
 
@@ -141,6 +146,55 @@ export const GROUPS: DemoGroup[] = [
         titleKey: `demoTitle.display.cardList` as StringKey,
         descKey: "demo.display.cardList",
         component: display.CardListDemo,
+      },
+      {
+        id: "cap-list",
+        title: "CapList",
+        titleKey: `demoTitle.display.capList` as StringKey,
+        descKey: "demo.display.capList",
+        component: display.CapListDemo,
+      },
+      {
+        id: "detail-header",
+        title: "DetailHeader",
+        titleKey: `demoTitle.display.detailHeader` as StringKey,
+        descKey: "demo.display.detailHeader",
+        component: display.DetailHeaderDemo,
+      },
+      {
+        id: "inline-edit",
+        title: "InlineEdit",
+        titleKey: `demoTitle.display.inlineEdit` as StringKey,
+        descKey: "demo.display.inlineEdit",
+        component: display.InlineEditDemo,
+      },
+      {
+        id: "grip-dots",
+        title: "GripDots",
+        titleKey: `demoTitle.display.gripDots` as StringKey,
+        descKey: "demo.display.gripDots",
+        component: display.GripDotsDemo,
+      },
+      {
+        id: "skeleton",
+        title: "Skeleton",
+        titleKey: `demoTitle.display.skeleton` as StringKey,
+        descKey: "demo.display.skeleton",
+        component: display.SkeletonDemo,
+      },
+      {
+        id: "float-panel",
+        title: "FloatPanel",
+        titleKey: `demoTitle.display.floatPanel` as StringKey,
+        descKey: "demo.display.floatPanel",
+        component: display.FloatPanelDemo,
+      },
+      {
+        id: "bare-link",
+        title: "BareLink",
+        titleKey: `demoTitle.display.bareLink` as StringKey,
+        descKey: "demo.display.bareLink",
+        component: display.BareLinkDemo,
       },
       {
         id: "post-nav",
@@ -385,6 +439,20 @@ export const GROUPS: DemoGroup[] = [
         descKey: "demo.paper.postmark",
         component: paper.PostmarkDemo,
       },
+      {
+        id: "note-sheet",
+        title: "Note sheet",
+        titleKey: `demoTitle.paper.noteSheet` as StringKey,
+        descKey: "demo.paper.noteSheet",
+        component: paper.NoteSheetDemo,
+      },
+      {
+        id: "tape-physics",
+        title: "Tape physics",
+        titleKey: `demoTitle.paper.tapePhysics` as StringKey,
+        descKey: "demo.paper.tapePhysics",
+        component: paper.TapePhysicsDemo,
+      },
     ],
   },
   {
@@ -439,6 +507,13 @@ export const GROUPS: DemoGroup[] = [
         titleKey: `demoTitle.overlay.lightbox` as StringKey,
         descKey: "demo.overlay.lightbox",
         component: overlay.LightboxDemo,
+      },
+      {
+        id: "status-row",
+        title: "Status rows",
+        titleKey: `demoTitle.overlay.statusRow` as StringKey,
+        descKey: "demo.overlay.statusRow",
+        component: overlay.StatusRowDemo,
       },
       {
         id: "clamp-reveal",
@@ -609,6 +684,123 @@ export const GROUPS: DemoGroup[] = [
     ],
   },
   {
+    id: "ai",
+    nameKey: "section.ai",
+    demos: [
+      {
+        id: "overview",
+        title: "Overview card",
+        titleKey: `demoTitle.ai.overview` as StringKey,
+        descKey: "demo.ai.overview",
+        component: ai.AiOverviewDemo,
+      },
+      {
+        id: "decisions",
+        title: "DecisionsCard",
+        titleKey: `demoTitle.ai.decisions` as StringKey,
+        descKey: "demo.ai.decisions",
+        component: ai.DecisionsCardDemo,
+      },
+      {
+        id: "run-footer",
+        title: "Run footer",
+        titleKey: `demoTitle.ai.runFooter` as StringKey,
+        descKey: "demo.ai.runFooter",
+        component: ai.AiRunFooterDemo,
+      },
+      {
+        id: "think-scroll",
+        title: "Think scroll",
+        titleKey: `demoTitle.ai.thinkScroll` as StringKey,
+        descKey: "demo.ai.thinkScroll",
+        component: ai.ThinkScrollDemo,
+      },
+      {
+        id: "call-row",
+        title: "Call row",
+        titleKey: `demoTitle.ai.callRow` as StringKey,
+        descKey: "demo.ai.callRow",
+        component: ai.AiCallRowDemo,
+      },
+      {
+        id: "run-header",
+        title: "Run header",
+        titleKey: `demoTitle.ai.runHeader` as StringKey,
+        descKey: "demo.ai.runHeader",
+        component: run.RunHeaderDemo,
+      },
+      {
+        id: "ping-dot",
+        title: "Ping dot",
+        titleKey: `demoTitle.ai.pingDot` as StringKey,
+        descKey: "demo.ai.pingDot",
+        component: run.PingDotDemo,
+      },
+      {
+        id: "debug-pane",
+        title: "Debug pane",
+        titleKey: `demoTitle.ai.debugPane` as StringKey,
+        descKey: "demo.ai.debugPane",
+        component: run.DebugPaneDemo,
+      },
+      {
+        id: "sources",
+        title: "Sources rail",
+        titleKey: `demoTitle.ai.sources` as StringKey,
+        descKey: "demo.ai.sources",
+        component: ai.AiSourcesDemo,
+      },
+    ],
+  },
+  {
+    id: "results",
+    nameKey: "section.results",
+    demos: [
+      {
+        id: "row",
+        title: "Result rows",
+        titleKey: `demoTitle.results.row` as StringKey,
+        descKey: "demo.results.row",
+        component: results.ResultsRowDemo,
+      },
+      {
+        id: "cards",
+        title: "Result cards",
+        titleKey: `demoTitle.results.cards` as StringKey,
+        descKey: "demo.results.cards",
+        component: results.ResultCardsDemo,
+      },
+      {
+        id: "infobox",
+        title: "Infobox",
+        titleKey: `demoTitle.results.infobox` as StringKey,
+        descKey: "demo.results.infobox",
+        component: results.InfoboxDemo,
+      },
+      {
+        id: "answers",
+        title: "Answers",
+        titleKey: `demoTitle.results.answers` as StringKey,
+        descKey: "demo.results.answers",
+        component: results.AnswersDemo,
+      },
+      {
+        id: "sidebar",
+        title: "Sidebar & debug",
+        titleKey: `demoTitle.results.sidebar` as StringKey,
+        descKey: "demo.results.sidebar",
+        component: results.ResultsSidebarDemo,
+      },
+      {
+        id: "image-grid",
+        title: "Image grid",
+        titleKey: `demoTitle.results.imageGrid` as StringKey,
+        descKey: "demo.results.imageGrid",
+        component: results.ResultsImageGridDemo,
+      },
+    ],
+  },
+  {
     id: "media",
     nameKey: "section.media",
     demos: [
@@ -634,11 +826,39 @@ export const GROUPS: DemoGroup[] = [
         component: media.MediaEmbedDemo,
       },
       {
+        id: "media-tile",
+        title: "MediaTile",
+        titleKey: `demoTitle.media.mediaTile` as StringKey,
+        descKey: "demo.media.mediaTile",
+        component: media.MediaTileDemo,
+      },
+      {
         id: "camera",
         title: "CameraPreview",
         descKey: "demo.media.camera",
         titleKey: `demoTitle.media.camera` as StringKey,
         component: media.CameraPreviewDemo,
+      },
+      {
+        id: "fallback-image",
+        title: "FallbackImage",
+        titleKey: `demoTitle.media.fallbackImage` as StringKey,
+        descKey: "demo.media.fallbackImage",
+        component: media.FallbackImageDemo,
+      },
+      {
+        id: "progressive-image",
+        title: "ProgressiveImage",
+        titleKey: `demoTitle.media.progressiveImage` as StringKey,
+        descKey: "demo.media.progressiveImage",
+        component: media.ProgressiveImageDemo,
+      },
+      {
+        id: "image-reveal",
+        title: "Image reveal",
+        titleKey: `demoTitle.media.imageReveal` as StringKey,
+        descKey: "demo.media.imageReveal",
+        component: media.ImageRevealDemo,
       },
       {
         id: "failed-image",
@@ -690,9 +910,23 @@ export const GROUPS: DemoGroup[] = [
       {
         id: "print",
         title: "printDocument",
-        descKey: "demo.print.print",
         titleKey: `demoTitle.print.print` as StringKey,
+        descKey: "demo.print.print",
         component: PrintDemo,
+      },
+      {
+        id: "print-button",
+        title: "PrintButton",
+        titleKey: `demoTitle.print.printButton` as StringKey,
+        descKey: "demo.print.printButton",
+        component: printNs.PrintButtonDemo,
+      },
+      {
+        id: "export-actions",
+        title: "ExportActions",
+        titleKey: `demoTitle.print.exportActions` as StringKey,
+        descKey: "demo.print.exportActions",
+        component: printNs.ExportActionsDemo,
       },
     ],
   },
@@ -706,6 +940,27 @@ export const GROUPS: DemoGroup[] = [
         descKey: "demo.virtualInput.keyboard",
         titleKey: `demoTitle.virtualInput.keyboard` as StringKey,
         component: VirtualKeyboardDemo,
+      },
+      {
+        id: "keycap",
+        title: "Keycap",
+        titleKey: `demoTitle.virtualInput.keycap` as StringKey,
+        descKey: "demo.virtualInput.keycap",
+        component: virtualInput.KeycapDemo,
+      },
+      {
+        id: "layouts",
+        title: "Keyboard layouts",
+        titleKey: `demoTitle.virtualInput.layouts` as StringKey,
+        descKey: "demo.virtualInput.layouts",
+        component: virtualInput.KeyboardLayoutsDemo,
+      },
+      {
+        id: "modifier-latch",
+        title: "Modifier latch",
+        titleKey: `demoTitle.virtualInput.modifierLatch` as StringKey,
+        descKey: "demo.virtualInput.modifierLatch",
+        component: virtualInput.ModifierLatchDemo,
       },
       {
         id: "touchpad",
@@ -760,6 +1015,13 @@ export const GROUPS: DemoGroup[] = [
         titleKey: `demoTitle.crypto.lockScreen` as StringKey,
         descKey: "demo.crypto.lockScreen",
         component: editorial.LockScreenDemo,
+      },
+      {
+        id: "unlock-submit",
+        title: "Unlock submit",
+        titleKey: `demoTitle.crypto.unlockSubmit` as StringKey,
+        descKey: "demo.crypto.unlockSubmit",
+        component: UnlockSubmitDemo,
       },
     ],
   },

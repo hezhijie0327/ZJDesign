@@ -32,6 +32,12 @@ export default defineConfig({
       { find: "@hezhijie0327/zjdesign/print", replacement: src("print/index.ts") },
       { find: "@hezhijie0327/zjdesign/keyboard", replacement: src("keyboard/index.ts") },
       { find: "@hezhijie0327/zjdesign/touchpad", replacement: src("touchpad/index.ts") },
+      // the ai/results subpaths must map BEFORE the bare package entry:
+      // a string find is a prefix match, so "zjdesign/ai" would otherwise
+      // resolve to src/index.ts + "/ai" and fail to load
+      { find: "@hezhijie0327/zjdesign/results/map", replacement: src("results/map/index.ts") },
+      { find: "@hezhijie0327/zjdesign/results", replacement: src("results/index.ts") },
+      { find: "@hezhijie0327/zjdesign/ai", replacement: src("ai/index.ts") },
       { find: "@hezhijie0327/zjdesign", replacement: src("index.ts") },
     ],
   },

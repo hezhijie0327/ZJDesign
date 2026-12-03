@@ -2,8 +2,8 @@ import { MarkdownEditor } from "@hezhijie0327/zjdesign/editor";
 import { Reader, TableOfContents } from "@hezhijie0327/zjdesign/layout";
 import { extractToc, Markdown, Streamdown } from "@hezhijie0327/zjdesign/markdown";
 import { useEffect, useState } from "react";
-import DEMO_MD_RAW from "../../../tests/fixtures/markdown-demo.md?raw";
 import { useT } from "../lib/i18n.tsx";
+import DEMO_MD_RAW from "./markdown-demo.md?raw";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 /** the sample without its frontmatter — the document starts at the intro */

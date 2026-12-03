@@ -1,7 +1,7 @@
-import { Tape } from "@hezhijie0327/zjdesign/paper";
+import { NoteRow, NoteSheet, Tape, tapePhysics } from "@hezhijie0327/zjdesign/paper";
 import { cn, GHOST_TEXT, META } from "@hezhijie0327/zjdesign/styles";
 import { useT } from "../lib/i18n.tsx";
-import { DemoCard } from "./shared.tsx";
+import { DemoCard, DemoRow } from "./shared.tsx";
 
 export function TapeDemo() {
   return (
@@ -101,6 +101,58 @@ export function PostmarkDemo() {
       <div className="paper-postmark size-28 -rotate-6 text-center" style={{ transform: "rotate(-8deg)" }}>
         <p className="font-mono text-[10px] tracking-widest text-ink-2">XIAMEN</p>
         <p className="font-mono text-sm font-semibold text-ink">2026.06</p>
+      </div>
+    </DemoCard>
+  );
+}
+
+export function NoteSheetDemo() {
+  return (
+    <DemoCard>
+      <div className="flex flex-wrap gap-10 pt-4">
+        <NoteSheet className="w-80 p-4" list tape={{ seed: "demo-notesheet" }} tilt="ccw">
+          <p className="font-serif text-lg">Reading notes</p>
+          <NoteRow category="paper" date="2026-11-02" href="#/paper/" title="The tape physics spec" />
+          <NoteRow date="2026-10-18" deck href="#/paper/" title="Deck embeds on paper" />
+          <NoteRow date="2026-09-30" href="#/paper/" locked title="Sealed dossier teardown" />
+        </NoteSheet>
+        <NoteSheet className="w-64 p-4" tape={{ corner: "start", seed: "demo-notesheet-2" }} tilt="cw">
+          <p className="font-serif text-lg">Bare note</p>
+          <p className="mt-2 text-sm text-ink-2">
+            The rotation rides the outer layer — the torn-edge clip-path clips its children, so the tape stays whole.
+          </p>
+        </NoteSheet>
+      </div>
+    </DemoCard>
+  );
+}
+
+const TAPE_SEEDS = ["alpha", "bravo", "charlie", "delta", "echo"];
+
+export function TapePhysicsDemo() {
+  return (
+    <DemoCard>
+      <div className="space-y-4">
+        <DemoRow>
+          <div className="flex flex-wrap items-end gap-6 pt-8">
+            {TAPE_SEEDS.map((seed) => {
+              const physics = tapePhysics(seed);
+              const rotate = /rotate\((-?[\d.]+)deg\)/.exec(physics.transform ?? "")?.[1] ?? "0";
+              return (
+                <div className="relative border-line border-b bg-surface-2/30 p-4" key={seed}>
+                  <Tape className="w-20" seed={seed} />
+                  <p className="mt-3 font-mono text-xs text-ink-3">
+                    {seed} · top {physics.top} · {rotate}deg
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </DemoRow>
+        <p className="text-xs text-ink-3">
+          Pure djb2 of the seed: same seed, same tape. Placement is stable across re-renders and SSR — never random,
+          never jittering.
+        </p>
       </div>
     </DemoCard>
   );

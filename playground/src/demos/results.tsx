@@ -1,0 +1,441 @@
+/** Search-results presentation demos: list rows, category cards, the
+ *  knowledge infobox, the answers tier, the right rail and the image grid —
+ *  every fixture is a hand-built wire payload (the server macros mirror). */
+
+import { Button } from "@hezhijie0327/zjdesign";
+import type {
+  AnswerData,
+  GlobalData,
+  InfoboxData,
+  ResultItem,
+  SearchPageData,
+  WeatherItem,
+} from "@hezhijie0327/zjdesign/results";
+import {
+  Answers,
+  CalculatorAnswer,
+  DebugPanels,
+  DefaultCard,
+  ImageGrid,
+  Infobox,
+  PaperCard,
+  ProductCard,
+  ResultRow,
+  Sidebar,
+  VideoCard,
+} from "@hezhijie0327/zjdesign/results";
+import { useState } from "react";
+import { DemoCard, DemoRow } from "./shared.tsx";
+
+// ------------------------------------------------------------------- fixtures
+
+type ResultSeed = Partial<ResultItem> & Pick<ResultItem, "template" | "url" | "title_text">;
+
+/** Fill one wire ResultItem with the fields every engine always emits. */
+function mkResult(seed: ResultSeed): ResultItem {
+  return {
+    content_html: "",
+    content_text: "",
+    engines: ["duckduckgo"],
+    category: "general",
+    priority: "0",
+    title_html: seed.title_text,
+    ...seed,
+  };
+}
+
+const GLOBALS: GlobalData = {
+  page: "results",
+  instance_name: "ZJSearch Playground",
+  version: "playground",
+  git_url: "https://github.com/hezhijie0327/ZJDesign",
+  issue_url: "https://github.com/hezhijie0327/ZJDesign/issues",
+  docs_url: "https://github.com/hezhijie0327/ZJDesign",
+  donation_url: "",
+  enable_metrics: false,
+  public_instances_url: "",
+  privacypolicy_url: "",
+  contact_url: "",
+  custom_links: [],
+  search_formats: ["json", "csv", "rss"],
+  categories_as_tabs: [],
+  categories: ["general", "images", "videos", "news", "science", "it", "files", "music", "map", "packages", "products"],
+  default_category: "general",
+  locales: [],
+  search_languages: ["all", "en", "zh-CN"],
+  language: "en",
+  safesearch: 1,
+  method: "GET",
+  theme: "simple",
+  theme_style: "auto",
+  search_on_category_select: false,
+  results_on_new_tab: true,
+  url_formatting: "pretty",
+  favicon_resolver: "",
+  doi_resolver: "https://doi.org/",
+  cache_url: "",
+  locale: "en",
+  about_url: "",
+  search_syntax_url: "",
+  rtl: false,
+};
+
+const ROW_RESULTS: ResultItem[] = [
+  mkResult({
+    template: "general",
+    url: "https://www.h2g2.com/",
+    title_text: "The Hitchhiker's Guide to the Galaxy",
+    title_html: "The <b>Hitchhiker's Guide</b> to the Galaxy",
+    pretty_url: ["h2g2.com"],
+    // missing favicon: the img slot degrades to the globe glyph
+    favicon: "",
+    content_html:
+      "<p>The community-created guide to life, the universe and everything — a long-running collaborative encyclopedia.</p>",
+    engines: ["duckduckgo", "brave"],
+    score: 12.6,
+  }),
+  mkResult({
+    template: "general",
+    url: "https://news.example.org/briefing/babel-fish",
+    title_text: "Briefing: what the babel fish actually translates",
+    title_html: "Briefing: what the <b>babel fish</b> actually translates",
+    pretty_url: ["news.example.org", " › briefing", " › babel-fish"],
+    // dead favicon URL: the img onError path lands on the same globe glyph
+    favicon: "/media/favicon-broken.png",
+    published_date: "2026-11-28",
+    metadata: "Reuters",
+    thumbnail: "https://picsum.photos/seed/zj-row-briefing/320/200",
+    content_html:
+      "<p>Universal translation sounds simple until a <em>signal</em> arrives that nobody sent. Three linguists on what breaks first.</p>",
+    engines: ["duckduckgo", "startpage", "mojeek"],
+    score: 9.1,
+  }),
+  mkResult({
+    template: "general",
+    url: "https://archive.org/details/babel-fish-1980",
+    title_text: "Original 1980 radio series — Internet Archive",
+    pretty_url: ["archive.org", " › details", " › babel-fish-1980"],
+    favicon: "https://picsum.photos/seed/zj-fav-archive/32/32",
+    content_html: "<p>Full six-episode broadcast, remastered. The primary source every retrospective cites.</p>",
+    engines: ["duckduckgo", "wiby"],
+    score: 7.3,
+  }),
+];
+
+const PAPER_RESULT: ResultItem = mkResult({
+  template: "paper",
+  category: "science",
+  url: "https://arxiv.org/abs/2601.04517",
+  title_text: "Sparse Attention Patterns for Long-Context Language Models",
+  title_html: "<b>Sparse Attention</b> Patterns for Long-Context Language Models",
+  pretty_url: ["arxiv.org", " › abs", " › 2601.04517"],
+  favicon: "https://picsum.photos/seed/zj-fav-arxiv/32/32",
+  published_date: "2026-03-14",
+  authors: ["A. Romanov", "L. Chen", "M. Okafor", "P. Sørensen"],
+  journal: "Transactions on Machine Learning Research",
+  volume: "12",
+  number: "3",
+  pages: "145–168",
+  comments: "Cited by 312",
+  content_html:
+    "<p>We survey the sparsity structure of attention over 128k-token contexts and show that block-band patterns retain 98% of dense attention quality at a fraction of the memory cost.</p>",
+  tags: ["machine-learning", "transformers", "long-context", "efficiency"],
+  doi: "10.1234/tmlr.2026.4521",
+  pdf_url: "https://arxiv.org/pdf/2601.04517",
+  html_url: "https://arxiv.org/abs/2601.04517",
+  engines: ["arxiv", "pubmed", "crossref"],
+  score: 9.4,
+});
+
+const VIDEO_RESULT: ResultItem = mkResult({
+  template: "videos",
+  category: "videos",
+  url: "https://video.example.org/watch/seat-of-gold",
+  title_text: "The Seat of Gold: restoring a 1972 typewriter",
+  pretty_url: ["video.example.org", " › watch", " › seat-of-gold"],
+  favicon: "https://picsum.photos/seed/zj-fav-video/32/32",
+  thumbnail: "https://picsum.photos/seed/zj-video-card/320/180",
+  length_display: "12:48",
+  length_seconds: 768,
+  author: "ZJ Engineering",
+  views: "1.2M views",
+  published_date: "2026-08-02",
+  iframe_src: "/media/embed-demo.html",
+  content_html: "<p>A full teardown and rebuild of the studio workhorse, with every spring catalogued.</p>",
+  engines: ["youtube", "peertube"],
+  score: 6.2,
+});
+
+const PRODUCT_RESULT: ResultItem = mkResult({
+  template: "products",
+  category: "products",
+  url: "https://shop.example.org/mechanical-tkl",
+  title_text: "TKL Mechanical Keyboard, warm-white PBT",
+  pretty_url: ["shop.example.org", " › mechanical-tkl"],
+  favicon: "https://picsum.photos/seed/zj-fav-shop/32/32",
+  thumbnail: "https://picsum.photos/seed/zj-product-card/320/320",
+  price: "$189.00",
+  shipping: "Free shipping",
+  source_country: "JP",
+  metadata: "Example Market",
+  content_html:
+    "<p>Gasket-mounted 80% board with hot-swap sockets and a knob that clicks the way you hope it does.</p>",
+  engines: ["ebay", "amazon"],
+  score: 5.1,
+});
+
+const INFOBOX: InfoboxData = {
+  title: "Douglas Adams",
+  img_src: "https://picsum.photos/seed/zj-infobox-douglas/160/160",
+  content_html:
+    "<p>English writer and humourist, author of <em>The Hitchhiker's Guide to the Galaxy</em>, which originated as a BBC radio comedy before becoming a trilogy of five books.</p>",
+  attributes: [
+    { label: "Born", value: "11 March 1952, Cambridge, England", image_src: "", image_alt: "" },
+    { label: "Died", value: "11 May 2001 (aged 49), Santa Barbara, California, U.S.", image_src: "", image_alt: "" },
+    { label: "Occupation", value: "Writer, dramatist, essayist, screenwriter", image_src: "", image_alt: "" },
+    {
+      label: "Notable works",
+      value: "The Hitchhiker's Guide to the Galaxy; Dirk Gently",
+      image_src: "",
+      image_alt: "",
+    },
+  ],
+  urls: [
+    { title: "Wikipedia article", url: "https://en.wikipedia.org/wiki/Douglas_Adams" },
+    { title: "Official archive", url: "https://douglasadams.com/" },
+  ],
+  related_topics: [
+    {
+      name: "Related searches",
+      suggestions: ["Hitchhiker's Guide radio series", "Dirk Gently", "Babel fish", "42 meaning"],
+    },
+  ],
+};
+
+function weatherSlot(dateIso: string, hour: number, tempC: number, condition: string): WeatherItem {
+  const hh = String(hour).padStart(2, "0");
+  return {
+    summary: condition,
+    symbol: "",
+    location_name: "San Francisco",
+    condition,
+    temp_c: tempC,
+    temp_f: Math.round((tempC * 1.8 + 32) * 10) / 10,
+    datetime_iso: `${dateIso}T${hh}:00`,
+    timezone: "America/Los_Angeles",
+    date_iso: dateIso,
+    hour,
+    feels_like: Math.round((tempC - 1.5) * 10) / 10,
+    wind: "NW",
+    wind_speed: 12 + (hour % 6),
+    pressure: 1013,
+    humidity: 58 + ((hour * 7) % 30),
+  };
+}
+
+const WEATHER_CURRENT = weatherSlot("2026-12-04", 8, 12.4, "light rain");
+
+const WEATHER_FORECASTS: WeatherItem[] = [
+  ...Array.from({ length: 16 }, (_, i) =>
+    weatherSlot("2026-12-04", 8 + i, 12 + Math.round(3 * Math.sin(i / 2.5)), i % 4 === 2 ? "light rain" : "clear sky"),
+  ),
+  ...Array.from({ length: 10 }, (_, i) =>
+    weatherSlot("2026-12-05", i, 10 + Math.round(2 * Math.sin(i / 2)), i % 5 === 3 ? "partly cloudy" : "sunny"),
+  ),
+];
+
+/** Four engines answering the same query: the answers tier collapses them
+ *  into ONE card and credits every service as a source (3 shown + "+1"). */
+const WEATHER_SERVICES = [
+  { engine: "open-meteo", service: "Open-Meteo", url: "https://open-meteo.org/" },
+  { engine: "wttr", service: "wttr.in", url: "https://wttr.in" },
+  { engine: "met_no", service: "MET Norway", url: "https://www.yr.no" },
+  { engine: "tomorrow_io", service: "Tomorrow.io", url: "" },
+] as const;
+
+const WEATHER_ANSWERS: AnswerData[] = WEATHER_SERVICES.map((source) => ({
+  template: "answer/weather.html",
+  engine: source.engine,
+  service: source.service,
+  url: source.url,
+  current: WEATHER_CURRENT,
+  forecasts: WEATHER_FORECASTS,
+}));
+
+const SIDEBAR_DATA: SearchPageData = {
+  globals: { ...GLOBALS, method: "POST" },
+  q: "douglas adams",
+  selected_categories: ["general"],
+  pageno: 1,
+  time_range: "",
+  suggestions: [
+    { q: "douglas adams hitchhiker", title: "douglas adams hitchhiker" },
+    { q: "douglas adams quotes", title: "douglas adams quotes" },
+    { q: "dirk gently reading order", title: "dirk gently reading order" },
+  ],
+  corrections: [],
+  answers: [],
+  infoboxes: [INFOBOX],
+  results: [],
+  engine_data: {},
+  paging: true,
+  unresponsive_engines: [["bing", "timeout"]],
+  timings: [
+    { name: "duckduckgo", time: 0.42 },
+    { name: "brave", time: 0.57 },
+    { name: "startpage", time: 0.83 },
+    { name: "qwant", time: 1.21 },
+  ],
+  max_response_time: 1.21,
+  timeout_limit: "3.0",
+  current_language: "en",
+  search_language: "en",
+  only_template: "default",
+};
+
+const SIDEBAR_SHARE_URL = "https://search.zj.dev/search?q=douglas+adams";
+
+const IMAGE_SEEDS = [
+  "aurora-fjord",
+  "gate-in-fog",
+  "alpine-trail",
+  "dunes-dawn",
+  "harbor-cranes",
+  "rice-terraces",
+  "lighthouse-cliff",
+  "canyon-bend",
+] as const;
+
+const IMAGE_TITLES: Record<(typeof IMAGE_SEEDS)[number], string> = {
+  "alpine-trail": "Alpine meadow trail, early summer",
+  "aurora-fjord": "Aurora over the fjord",
+  "canyon-bend": "Canyon river bend at midday",
+  "dunes-dawn": "Desert dunes at dawn",
+  "gate-in-fog": "Golden gate in fog",
+  "harbor-cranes": "Harbor cranes after the rain",
+  "lighthouse-cliff": "Lighthouse on the cliff edge",
+  "rice-terraces": "Rice terraces in the mist",
+};
+
+const IMAGE_RESULTS: ResultItem[] = IMAGE_SEEDS.map((seed) =>
+  mkResult({
+    template: "images",
+    category: "images",
+    url: `https://commons.example.org/photo/${seed}`,
+    netloc: "commons.example.org",
+    title_text: IMAGE_TITLES[seed],
+    thumbnail_src: `https://picsum.photos/seed/zj-img-${seed}/480/320`,
+    img_src: `https://picsum.photos/seed/zj-img-${seed}/1280/840`,
+    resolution: "6000 × 4000",
+    img_format: "JPEG",
+    source: "Wikimedia Commons",
+    filesize: 2_400_000,
+    engines: ["duckduckgo", "openverse"],
+    score: 4.8,
+  }),
+);
+
+// ---------------------------------------------------------------------- demos
+
+export function ResultsRowDemo() {
+  const [selected, setSelected] = useState(0);
+  return (
+    <DemoCard>
+      <DemoRow label="List rows — the ring previews the hotkey selection; favicons degrade to the globe on failure">
+        <div className="flex flex-wrap gap-2">
+          {ROW_RESULTS.map((result, index) => (
+            <Button
+              key={result.url}
+              onClick={() => {
+                setSelected(index);
+              }}
+            >
+              Row {index + 1}
+            </Button>
+          ))}
+        </div>
+        <div className="mt-3 max-w-3xl">
+          {ROW_RESULTS.map((result, index) => (
+            <ResultRow index={index} key={result.url} selected={selected === index}>
+              <DefaultCard globals={GLOBALS} result={result} />
+            </ResultRow>
+          ))}
+        </div>
+      </DemoRow>
+    </DemoCard>
+  );
+}
+
+export function ResultCardsDemo() {
+  return (
+    <DemoCard>
+      <DemoRow label="paper — scholarly layout with PDF / DOI / tag actions">
+        <PaperCard globals={GLOBALS} result={PAPER_RESULT} />
+      </DemoRow>
+      <DemoRow label="videos — thumbnail swaps to an inline embed on play">
+        <VideoCard globals={GLOBALS} result={VIDEO_RESULT} />
+      </DemoRow>
+      <DemoRow label="products — price / shipping / source country meta">
+        <ProductCard globals={GLOBALS} result={PRODUCT_RESULT} />
+      </DemoRow>
+    </DemoCard>
+  );
+}
+
+export function InfoboxDemo() {
+  const [searched, setSearched] = useState("");
+  return (
+    <DemoCard>
+      <DemoRow label="Knowledge panel — wiki-style summary card with clamp-reveal, related-topic pills fire onSearch">
+        <div className="max-w-md">
+          <Infobox globals={GLOBALS} infobox={INFOBOX} onSearch={setSearched} />
+          {searched ? (
+            <p className="mt-3 text-xs text-ink-3">Related-search pill fired: &quot;{searched}&quot;</p>
+          ) : null}
+        </div>
+      </DemoRow>
+    </DemoCard>
+  );
+}
+
+export function AnswersDemo() {
+  return (
+    <DemoCard>
+      <DemoRow label="weather — one carded answer merged across engines, hourly trend + daily strip, capped source list">
+        <Answers answers={WEATHER_ANSWERS} />
+      </DemoRow>
+      <DemoRow label="calculator — uncarded answer tier with a live keypad">
+        <CalculatorAnswer calc={{ expr: "12*(3+4)/7", value: 12 }} />
+      </DemoRow>
+    </DemoCard>
+  );
+}
+
+export function ResultsSidebarDemo() {
+  const [searched, setSearched] = useState("");
+  return (
+    <DemoCard>
+      <DemoRow label="Right rail — knowledge panel plus the POST-mode shareable search URL (copy to clipboard)">
+        <div className="max-w-md">
+          <Sidebar data={SIDEBAR_DATA} onSearch={setSearched} shareUrl={SIDEBAR_SHARE_URL} />
+          {searched ? (
+            <p className="mt-3 text-xs text-ink-3">Related-search pill fired: &quot;{searched}&quot;</p>
+          ) : null}
+        </div>
+      </DemoRow>
+      <DemoRow label="Meta toggles — found / took strips over the engine-stats fixture (timings, one timeout)">
+        <DebugPanels data={SIDEBAR_DATA} results={[]} searchUrl={SIDEBAR_SHARE_URL} />
+      </DemoRow>
+    </DemoCard>
+  );
+}
+
+export function ResultsImageGridDemo() {
+  return (
+    <DemoCard>
+      <DemoRow label="Image masonry — click a tile for the lightbox (arrows navigate, +/-/0 zoom, Esc closes, back unwinds #image-viewer)">
+        <ImageGrid results={IMAGE_RESULTS} />
+      </DemoRow>
+    </DemoCard>
+  );
+}
