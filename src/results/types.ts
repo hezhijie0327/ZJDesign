@@ -5,6 +5,8 @@
     InfoboxData live in the ai domain's types and are re-exported. */
 
 import type { AiCapability, InfoboxData, ResultItem } from "../ai/types.ts";
+
+export type { AiTranslate } from "../ai/types.ts";
 export type { AiCapability, InfoboxData, ResultItem };
 
 export interface GlobalData {

@@ -374,3 +374,16 @@ export const CITE_CHIP_HOVER = "mx-0.5 cursor-pointer transition-colors hover:te
  *  deliberately muted so it does not invite a click). */
 export const CITE_CHIP_PHANTOM =
   "inline-flex h-4 min-w-4 items-center justify-center rounded bg-surface-2 px-1 text-xs leading-4 text-ink-2";
+
+/** Compact segmented control (in-row choice groups): SEGMENT_TOUCH at the
+ *  13px control tier with a tighter pad — pair with SEGMENT_TOUCH_ACTIVE /
+ *  SEGMENT_TOUCH_IDLE. */
+export const SEGMENT_TOUCH_SM =
+  "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] transition-colors";
+
+/** Torn-paper strip button (the .paper-strip ground; micro-tilts are
+ *  caller-supplied and DETERMINISTIC). */
+export const ACTION_STRIP =
+  "paper-strip inline-flex items-center gap-1.5 text-sm font-medium text-ink transition-all hover:-translate-y-0.5 hover:rotate-0 active:translate-y-0";
+
+/** Shared disabled treatment for secondary controls. */

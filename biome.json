@@ -32,6 +32,22 @@
   },
   "overrides": [
     {
+      "includes": ["src/results/**"],
+      "linter": {
+        "rules": {
+          "security": {
+            "noDangerouslySetInnerHtml": "off"
+          },
+          "suspicious": {
+            "noArrayIndexKey": "off"
+          },
+          "a11y": {
+            "useMediaCaption": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/ai/render/deck/**"],
       "linter": {
         "rules": {

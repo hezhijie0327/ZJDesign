@@ -7,6 +7,8 @@ export default defineConfig([
     entry: [
       "src/index.ts",
       "src/ai/index.ts",
+      "src/results/index.ts",
+      "src/results/map/index.ts",
       "src/styles/index.ts",
       "src/hooks/index.ts",
       "src/i18n/index.ts",

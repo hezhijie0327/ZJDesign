@@ -1,7 +1,7 @@
 {
   "name": "@hezhijie0327/zjdesign",
   "version": "0.2.0",
-  "description": "ZJ Design — the shared design system of the ZJ product family (warm paper / ink / amber-gold). Tokens, Tailwind fragments, hooks and React components.",
+  "description": "ZJ Design \u2014 the shared design system of the ZJ product family (warm paper / ink / amber-gold). Tokens, Tailwind fragments, hooks and React components.",
   "keywords": [
     "design-system",
     "zj",
@@ -104,6 +104,14 @@
     "./ai": {
       "types": "./dist/ai/index.d.mts",
       "import": "./dist/ai/index.mjs"
+    },
+    "./results": {
+      "types": "./dist/results/index.d.mts",
+      "import": "./dist/results/index.mjs"
+    },
+    "./results/map": {
+      "types": "./dist/results/map/index.d.mts",
+      "import": "./dist/results/map/index.mjs"
     }
   },
   "main": "./dist/index.mjs",
@@ -173,7 +181,8 @@
     "mermaid": ">=10",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "tailwindcss": "^4.0.0"
+    "tailwindcss": "^4.0.0",
+    "ol": "*"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.4",
@@ -208,6 +217,9 @@
       "optional": true
     },
     "mermaid": {
+      "optional": true
+    },
+    "ol": {
       "optional": true
     }
   }
