@@ -54,7 +54,9 @@ describe("useDragPosition", () => {
       store.x = pos.x;
       store.y = pos.y;
     });
-    const { result } = renderHook(() => useDragPosition({ getPos, getSize: () => ({ width: 10, height: 10 }), onMove }));
+    const { result } = renderHook(() =>
+      useDragPosition({ getPos, getSize: () => ({ width: 10, height: 10 }), onMove }),
+    );
 
     press(result.current, 0, 0);
     move(10, 0);

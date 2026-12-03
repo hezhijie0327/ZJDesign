@@ -20,8 +20,6 @@ export const ZOOM_MAX = 5;
 /** Per-step zoom multiplier: one wheel notch, one +/- key, one button. */
 const ZOOM_FACTOR = 1.15;
 
-const clampZoom = (value: number): number => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(value * 100) / 100));
-
 export interface ZoomPanState {
   /** Ref for the stage element (the wheel listener attaches here) */
   stageRef: React.RefObject<HTMLDivElement | null>;
