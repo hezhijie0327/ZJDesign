@@ -146,7 +146,7 @@ export function TranslationsAnswer({
         <Collapse className="mt-2" open={defsOpen}>
           <button
             aria-expanded={defsOpen}
-            className={META_TOGGLE + " w-fit text-[13px] text-ink-3 hover:text-ink"}
+            className={`${META_TOGGLE} w-fit text-[13px] text-ink-3 hover:text-ink`}
             onClick={() => {
               setDefsOpen((v) => !v);
             }}

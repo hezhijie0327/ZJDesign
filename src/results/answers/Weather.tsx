@@ -4,7 +4,7 @@ import { MapPin } from "lucide-react";
 import { weekdayKey } from "../../ai/weekdays.ts";
 import { CapChip } from "../../components/index.ts";
 import { useCapExpand } from "../../hooks/index.ts";
-import { useZjLocale, useZjT } from "../../i18n/index.ts";
+import { useZjT } from "../../i18n/index.ts";
 import { capitalize } from "../../lib/format.ts";
 import { CHIP_HOVER, CHIP_TOUCH, SCROLLBAR_NONE } from "../../styles/index.ts";
 import type { AiTranslate, AnswerData, WeatherItem } from "../types.ts";
@@ -179,7 +179,6 @@ export function WeatherAnswer({
   sources: Array<{ service: string; url: string }>;
 }) {
   const t = useZjT() as unknown as AiTranslate;
-  const locale = String(useZjLocale());
   // same cap-and-expand contract as EnginesLine: 3 pills + "+N"
   const {
     expanded: sourcesExpanded,

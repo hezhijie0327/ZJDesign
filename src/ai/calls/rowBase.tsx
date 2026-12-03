@@ -9,7 +9,7 @@ import {
 } from "../../components/index.ts";
 import { useImgFallback } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { BODY_CELL, HOVER_CHIP, READ_PANE, SCROLLBAR_NONE } from "../../styles/index.ts";
+import { HOVER_CHIP, READ_PANE, SCROLLBAR_NONE } from "../../styles/index.ts";
 import { useCopyToast } from "../copy.ts";
 import type { AiSearchCall, AiSearchSource } from "../types.ts";
 

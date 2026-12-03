@@ -1,22 +1,9 @@
 import type { ReactNode } from "react";
 
+import { formatTokens } from "../lib/format.ts";
 import { cn, SCROLLBAR_NONE } from "../styles/index.ts";
 
-/** Compact token count ("12", "18.4k", "1.2M") — the usage stats' display
- *  tier; mono tabular figures ride the row's class. */
-export function formatTokens(count: number): string {
-  const round1 = (value: number): string => {
-    const rounded = Math.round(value * 10) / 10;
-    return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
-  };
-  if (count >= 1_000_000) {
-    return `${round1(count / 1_000_000)}M`;
-  }
-  if (count >= 1000) {
-    return `${round1(count / 1000)}k`;
-  }
-  return String(count);
-}
+export { formatTokens };
 
 /** One icon+tooltip+figure cluster of the row. */
 export interface UsageSegment {

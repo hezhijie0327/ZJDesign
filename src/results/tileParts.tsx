@@ -4,7 +4,7 @@ import { Calendar, Eye, Globe, type LucideIcon, User, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { useImgFallback } from "../hooks/index.ts";
-import { TILE_BADGE } from "../styles/index.ts";
+import { TILE_BADGE, TILE_CENTER_ACTION, TILE_CLOSE_ACTION } from "../styles/index.ts";
 import { EnginesLine, ResultLink } from "./cardParts.tsx";
 import type { GlobalData, ResultItem } from "./types.ts";
 
@@ -85,7 +85,7 @@ export function TileCloseAction({ label, onClick }: { label: string; onClick: ()
   return (
     <button
       aria-label={label}
-      className="absolute end-2 top-2 z-20 grid size-7 place-items-center rounded-full bg-black/70 text-white transition-colors hover:bg-accent-strong hover:text-accent-contrast"
+      className={`${TILE_CLOSE_ACTION} absolute end-2 top-2 z-20`}
       onClick={onClick}
       title={label}
       type="button"
@@ -208,8 +208,7 @@ export function TileCenterAction({
   download?: boolean;
   onClick?: () => void;
 }) {
-  const className =
-    "absolute left-1/2 top-1/2 z-10 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/70 text-white opacity-90 shadow-pop transition-all hover:scale-105 hover:bg-accent-strong hover:text-accent-contrast group-hover:opacity-100";
+  const className = `${TILE_CENTER_ACTION} absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 opacity-90 shadow-pop group-hover:opacity-100`;
   if (href !== undefined) {
     return (
       <a

@@ -273,7 +273,14 @@ export const CARD_FLAT = "rounded-2xl border border-line bg-surface";
  *  the fixed-dark disc that stays readable over any image in every
  *  palette — the accent-strong hover lifts it. */
 export const TILE_ACTION_DARK =
-  "grid place-items-center rounded-full bg-black/70 text-white transition-all hover:bg-accent-strong";
+  "grid place-items-center rounded-full bg-black/70 text-white transition-all hover:bg-accent-strong hover:text-accent-contrast";
+/** Soft-accent icon/chip ground with the mandatory contrast hover lift
+ *  (accent-soft -> accent-strong); callers compose their own shape — round
+ *  discs, rounded tiles, chips. The chip-shaped halves live as
+ *  CHIP_ACCENT_SOFT(+_SM). */
+export const TILE_ACCENT_SOFT =
+  "bg-accent-soft text-accent transition-colors hover:bg-accent-strong hover:text-accent-contrast";
+
 export const TILE_CENTER_ACTION = `${TILE_ACTION_DARK} size-12 hover:scale-105`;
 export const TILE_CLOSE_ACTION = `${TILE_ACTION_DARK} size-7 hover:text-accent-contrast`;
 

@@ -85,7 +85,7 @@ export function VideoCard({ eager, result, globals }: CardProps) {
                 >
                   {/* the family dark disc (was a size-9 local copy without
                       the hover-scale language) */}
-                  <span className={TILE_ACTION_DARK + " size-9 shadow-pop"}>
+                  <span className={`${TILE_ACTION_DARK} size-9 shadow-pop`}>
                     <Play className="size-4.5 translate-x-px" />
                   </span>
                 </button>

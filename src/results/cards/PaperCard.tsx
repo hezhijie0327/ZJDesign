@@ -6,7 +6,7 @@ import { CapChip, Snippet } from "../../components/index.ts";
 import { useCapExpand } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { formatDate, imageAlt } from "../../lib/format.ts";
-import { CHIP_HOVER, CHIP_TOUCH, META_ROW, MONO_CHIP_TOUCH } from "../../styles/index.ts";
+import { CHIP_HOVER, CHIP_TOUCH, META_ROW, MONO_CHIP_TOUCH, TILE_ACCENT_SOFT } from "../../styles/index.ts";
 import { type CardProps, EnginesLine, PrettyUrl, ResultArticle, ResultLink, Thumb, Title } from "../cardParts.tsx";
 
 /** Scholarly layout (science intent, arxiv/pubmed/...): authors · venue ·
@@ -103,7 +103,7 @@ export function PaperCard({ result, globals }: CardProps) {
                 <div className="flex min-w-0 flex-wrap items-center gap-1">
                   {result.pdf_url ? (
                     <a
-                      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-accent transition-colors hover:bg-accent-strong hover:text-accent-contrast"
+                      className={`${TILE_ACCENT_SOFT} inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5`}
                       href={result.pdf_url}
                       rel="noreferrer"
                       target="_blank"

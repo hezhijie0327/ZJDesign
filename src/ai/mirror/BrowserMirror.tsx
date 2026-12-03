@@ -16,7 +16,7 @@ import { Check, Maximize2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useZjT } from "../../i18n/index.ts";
-import { SCROLLBAR_NONE } from "../../styles/index.ts";
+import { CHIP_SOLID_SM, SCROLLBAR_NONE } from "../../styles/index.ts";
 import { postBrowserInput } from "../browserInput.ts";
 import { hostnameOf } from "../url.ts";
 import { BrowserLightbox } from "./BrowserLightbox.tsx";
@@ -98,7 +98,7 @@ export function BrowserMirrorSection({ view, sessions }: { view: MirrorView; ses
                 minimizable -- a viewer who closed it must not wait out the
                 countdown to tell the model the page is ready */}
               <button
-                className="inline-flex min-h-6 shrink-0 items-center gap-1 rounded-full bg-accent-strong px-2.5 py-0.5 text-xs font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover"
+                className={`${CHIP_SOLID_SM} shrink-0`}
                 onClick={() => {
                   void postBrowserInput({ type: "done" });
                 }}

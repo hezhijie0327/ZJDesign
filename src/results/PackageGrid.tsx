@@ -7,6 +7,7 @@
 import { Code, ExternalLink, Package as PackageIcon } from "lucide-react";
 import { useZjT } from "../i18n/index.ts";
 import { formatDate } from "../lib/format.ts";
+import { TILE_ACCENT_SOFT } from "../styles/index.ts";
 import { ResultLink } from "./cardParts.tsx";
 import { TileCell, TileEngines, TileFavicon, TileMeta, TileMetaAuthor, TileMetaDate, TileTitle } from "./tileParts.tsx";
 import type { GlobalData, ResultItem } from "./types.ts";
@@ -51,7 +52,7 @@ export function PackageGrid({
             {result.homepage ? (
               <a
                 aria-label={t("homepage")}
-                className="grid size-7 place-items-center rounded-full bg-accent-soft text-accent transition-colors hover:bg-accent-strong hover:text-accent-contrast"
+                className={`${TILE_ACCENT_SOFT} grid size-7 place-items-center rounded-full`}
                 href={result.homepage}
                 rel="noreferrer"
                 target="_blank"

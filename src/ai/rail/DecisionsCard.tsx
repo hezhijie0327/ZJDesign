@@ -4,7 +4,7 @@ import { ChevronDown, CircleHelp, CornerDownRight, Scale } from "lucide-react";
 import { useState } from "react";
 import { CapList, Collapse, Meter, RunHeader } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { capitalize, formatMs, formatScore } from "../../lib/format.ts";
+import { formatMs, formatScore } from "../../lib/format.ts";
 import type { AiDecision } from "../types.ts";
 
 const PURPOSE_LABELS: Record<string, string> = {

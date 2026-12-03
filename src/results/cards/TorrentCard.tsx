@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, Calendar, Download, FileText, Magnet, Package } fro
 import { Snippet } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { formatDate, formatFilesize } from "../../lib/format.ts";
-import { CHIP_TOUCH, META_ROW } from "../../styles/index.ts";
+import { CHIP_TOUCH, META_ROW, TILE_ACCENT_SOFT } from "../../styles/index.ts";
 import { type CardProps, EnginesLine, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
 
 /** File-share layout: the magnet link doubles as the card's primary action
@@ -20,7 +20,7 @@ export function TorrentCard({ result, globals }: CardProps) {
         {result.magnetlink ? (
           <a
             aria-label={t("magnet_link")}
-            className="grid size-14 shrink-0 self-start place-items-center rounded-xl bg-accent-soft text-accent transition-colors hover:bg-accent-strong hover:text-accent-contrast"
+            className={`${TILE_ACCENT_SOFT} grid size-14 shrink-0 self-start place-items-center rounded-xl`}
             href={result.magnetlink}
             title={t("magnet_link")}
           >

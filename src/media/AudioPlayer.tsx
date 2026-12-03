@@ -1,6 +1,7 @@
 import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { formatClock } from "../lib/format.ts";
 import { cn } from "../styles/index.ts";
 
 export interface AudioPlayerProps {
@@ -8,13 +9,6 @@ export interface AudioPlayerProps {
   /** Track title (announced + shown beside the controls) */
   title: string;
   className?: string;
-}
-
-function format(seconds: number): string {
-  if (!Number.isFinite(seconds)) return "0:00";
-  const m = Math.floor(seconds / 60);
-  const s = Math.floor(seconds % 60);
-  return `${m}:${String(s).padStart(2, "0")}`;
 }
 
 /** The family audio player: a gold play/pause knob, the .zj-range progress
@@ -88,7 +82,7 @@ export function AudioPlayer({ src, title, className }: AudioPlayerProps) {
             value={time}
           />
           <span className="font-mono text-xs tabular-nums text-ink-3">
-            {format(time)} / {format(duration)}
+            {formatClock(time)} / {formatClock(duration)}
           </span>
         </div>
       </div>
