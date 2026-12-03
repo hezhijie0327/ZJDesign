@@ -1,10 +1,8 @@
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
 // The playground resolves the package subpaths to SOURCE, not dist. This
 // keeps react-markdown / unified / the remark plugin chain on ONE
@@ -37,8 +35,5 @@ export default defineConfig({
       { find: "@hezhijie0327/zjdesign/touchpad", replacement: src("touchpad/index.ts") },
       { find: "@hezhijie0327/zjdesign", replacement: src("index.ts") },
     ],
-  },
-  define: {
-    __APP_VERSION__: JSON.stringify(pkg.version),
   },
 });

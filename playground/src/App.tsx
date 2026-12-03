@@ -138,9 +138,8 @@ export function App() {
         </>
       }
       brand={
-        <a className="flex items-baseline gap-3 text-ink" href="#/">
+        <a className="flex items-baseline text-ink" href="#/">
           <Wordmark className="text-xl">{t("brand.wordmark")}</Wordmark>
-          <span className={META}>{__APP_VERSION__}</span>
         </a>
       }
       footer={

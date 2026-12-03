@@ -7,8 +7,6 @@ import { Toaster } from "@hezhijie0327/zjdesign";
 import { App } from "./App.tsx";
 import { I18nProvider } from "./lib/i18n.tsx";
 
-declare const __APP_VERSION__: string;
-
 // the installed PWA's offline shell (prod only — dev keeps HMR undisturbed)
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {
