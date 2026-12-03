@@ -33,6 +33,8 @@ export default defineConfig({
       { find: "@hezhijie0327/zjdesign/deck", replacement: src("deck/index.ts") },
       { find: "@hezhijie0327/zjdesign/crypto", replacement: src("crypto/index.ts") },
       { find: "@hezhijie0327/zjdesign/print", replacement: src("print/index.ts") },
+      { find: "@hezhijie0327/zjdesign/keyboard", replacement: src("keyboard/index.ts") },
+      { find: "@hezhijie0327/zjdesign/touchpad", replacement: src("touchpad/index.ts") },
       { find: "@hezhijie0327/zjdesign", replacement: src("index.ts") },
     ],
   },
