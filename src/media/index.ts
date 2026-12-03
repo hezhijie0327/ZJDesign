@@ -13,5 +13,6 @@ export {
 } from "./Lightbox.tsx";
 export { LightboxRoot, type LightboxRootProps } from "./LightboxRoot.tsx";
 export { MediaEmbed, type MediaEmbedProps } from "./MediaEmbed.tsx";
+export { MediaTile, type MediaTileProps } from "./MediaTile.tsx";
 export { ProgressiveImage, type ProgressiveImageProps } from "./ProgressiveImage.tsx";
 export { VideoPlayer, type VideoPlayerProps } from "./VideoPlayer.tsx";

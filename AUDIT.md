@@ -66,7 +66,10 @@ pnpm run audit          # Lighthouse gate on the built playground (desktop + LH_
   reason: `src/components/DossierSheet/**` and `src/ai/render/deck/**`
   disable `noDangerouslySetInnerHtml` (sanitized/pre-rendered payloads);
   `src/ai/**` disables `noArrayIndexKey` (wire-item rows key on index by
-  design, matching the consumer's config). Adding a fourth override
+  design, matching the consumer's config); `src/components/Typewriter/**`
+  disables `noArrayIndexKey` (the character spans are a static series whose
+  index IS the identity — every char mounts on the first frame so
+  `text-wrap: balance` never re-balances mid-type). Adding another override
   requires the same justification here first.
 
 ## 3. Dependency updates (every round)
@@ -192,6 +195,17 @@ rules from AGENTS.md, covering:
   package's honest.
 - **Windows**: `bump_version.ps1` is the twin of `bump_version.sh` — keep
   both in sync (AGENTS release section).
+- **Color literals outside tokens.css are REGISTERED, not leaks** — the §6.1
+  grep sweep hits these and stops: `src/results/image/Lightbox.tsx` (the
+  fixed darkroom chrome — zinc scale at AA contrast, documented in-file, the
+  `--scrim` "physical black" philosophy), `src/results/map/MapView.tsx` +
+  `src/markdown/StlBlock.tsx` (WebGL/canvas graphics locked to the tile /
+  material palette — CSS variables cannot reach a `FillStyle`/`THREE.Color`),
+  `src/brand/FamilyMark.tsx` (the brand-gold gradient) and
+  `src/hooks/theme.ts:14-16` (`THEME_COLOR_*` meta injection). The moments
+  3D layer in ZJBlog follows the same pattern (`tokenValue(...) || "#hex"`
+  fallbacks). Chasing any of these in a later round is wasted effort — they
+  are contract surfaces, each with an in-file comment.
 
 ## 8. Closing the loop
 

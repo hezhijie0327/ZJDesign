@@ -119,8 +119,8 @@ Family-wide Markdown rules, shared verbatim across all ZJ projects:
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `.`             | React components + hooks + i18n + `format*` + browser crypto (re-exports `components/`, `hooks/`, etc.)                                                                                                                                                                              |
 | `./styles`      | `cn()` + class fragments (`fragments.ts`)                                                                                                                                                                                                                                            |
-| `./styles`      | The family AI surfaces: wire types (`types.ts`), the tool-row framework + 19 views (`calls/`), the run rail cards (`rail/`), the browser mirror + wire input (`mirror/`, `browserInput.ts`), the overview/halt helpers (`render/`) — hosts pass their own translator (`AiTranslate`) |
 | `./ai`          | The family AI surfaces: wire types (`types.ts`), the tool-row framework + 19 views (`calls/`), the run rail cards (`rail/`), the browser mirror + wire input (`mirror/`, `browserInput.ts`), the overview/halt helpers (`render/`) — hosts pass their own translator (`AiTranslate`) |
+| `./results`     | The results presentation domain: the result-row/card/answer/sidebar family (`cards/`, `answers/`, `image/`), the tile parts + grid surfaces, the map showcase (`map/`) — fed by the host's `ResultItem` wire types (`results/map` is the OpenLayers sibling)                         |
 | `./hooks`       | theme controller / `useTheme` / `useExitPresence` / `useDialogFocus` / `useZoomPan` / scroll (`jumpToSection`)                                                                                                                                                                       |
 | `./i18n`        | `LocaleProvider` / `useZjLocale` / `useZjT` / `createTranslator` + built-in `en`/`zh-CN` UI catalogs                                                                                                                                                                                 |
 | `./paper`       | `NoteSheet` / `NoteRow` (§7 note idiom) + `Tape` + `tapePhysics` (seed physics)                                                                                                                                                                                                      |
@@ -142,7 +142,7 @@ Family-wide Markdown rules, shared verbatim across all ZJ projects:
 Layering (strict, top depends on bottom only):
 
 ```text
-tokens (CSS)  ←  styles (fragments + cn)  ←  hooks / i18n  ←  components / paper / brand / layout / media / print / comments / deck / markdown / chat / ai / keyboard / touchpad
+tokens (CSS)  ←  styles (fragments + cn)  ←  hooks / i18n  ←  components / paper / brand / layout / media / print / comments / deck / markdown / chat / ai / results / keyboard / touchpad
 ```
 
 **Key constraints:**
@@ -152,7 +152,8 @@ tokens (CSS)  ←  styles (fragments + cn)  ←  hooks / i18n  ←  components /
 3. **Styling = Tailwind utilities only** inside components. CSS files under `src/tokens/` carry only what utilities cannot reach (@property registrations, pseudo-elements, clip-path paper language, document behaviors). If a widget skin is needed (e.g. `.zj-range` for range pseudo-elements), it lives there and must be token-driven.
 4. **Peer & optional-peer hygiene.** `react`, `react-dom`, `lucide-react`, `tailwindcss` are peer dependencies; heavy optional features (`mermaid`, `@giscus/react`) are optional peers and live in isolated subpaths so consumers without them pay zero bytes. Do not add state libraries (jotai etc.) — the Toast bus and `LocaleProvider` are deliberately dependency-free.
 5. **Consumers scan the dist.** Fragment classes live in shipped JS; consumer Tailwind setup must `@source` the package (see README). Never rely on utilities that only exist in an app's own source.
-6. **Built-in component i18n stays generic.** `src/i18n/` owns ONLY reusable component labels (`en` / `zh-CN`); every component's `labels` prop is optional and falls back to `useZjT()`. `playground/` keeps its own independent i18n catalog.
+6. **Shim files in the CONSUMER are the sanctioned boundary.** ZJSearch keeps ~88 one-line re-export shims (`features/results/**`, `features/ai/render/**`) so host import paths survive the migration into the package's `./results` and `./ai` subpaths — verified drift-free against the package barrels every audit round. The package itself must never import a host; a host-only module (protocol mirror, kb, debug scenarios) stays app-side.
+7. **Built-in component i18n stays generic.** `src/i18n/` owns ONLY reusable component labels (`en` / `zh-CN`); every component's `labels` prop is optional and falls back to `useZjT()`. `playground/` keeps its own independent i18n catalog.
 
 ## Commands
 
@@ -181,4 +182,4 @@ Release (OIDC trusted publishing — no NPM_TOKEN secret): every push to main th
 
 - [DESIGN.md](DESIGN.md) — design language spec (tokens, fragments, paper physics, motion)
 - [README.md](README.md) — Chinese user docs: install, consumer setup, component list
-- Family repos: `C:\Users\zhijie.he\Lab\{blog,ZJKVM,searxng,ZJStudio}` (consumer apps during migration)
+- Family repos: `~/Downloads/{ZJBlog,ZJKVM,ZJSearch,ZJStudio}` (macOS; ZJSearch is the SearXNG fork whose client consumes the package)
