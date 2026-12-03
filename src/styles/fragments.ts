@@ -161,8 +161,10 @@ export const TOOLBAR_DIVIDER = "mx-0.5 h-5 w-px bg-line";
 export const STATUS_CHIP =
   "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 font-mono text-[11px] text-ink-2";
 
-/** Modal shell: scrim + floating paper panel (family modal language) */
-export const MODAL_SCRIM = "fixed inset-0 z-100 flex items-center justify-center bg-ink/30 px-4 backdrop-blur-[2px]";
+/** Modal shell: scrim + floating paper panel (family modal language). The
+ *  scrim is physical black (never `bg-ink/*`) — ink is a LIGHT color in the
+ *  dark tiers, and an ink-alpha veil reads as a white fog over dark pages. */
+export const MODAL_SCRIM = "fixed inset-0 z-100 flex items-center justify-center bg-black/30 px-4 backdrop-blur-[2px]";
 export const MODAL_PANEL = "relative w-full overflow-hidden text-left";
 
 /** Bottom sheet (mobile panels / keyboards) */
