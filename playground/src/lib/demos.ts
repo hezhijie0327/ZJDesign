@@ -7,6 +7,7 @@ import type { ComponentType } from "react";
 import * as actions from "../demos/actions.tsx";
 import * as brand from "../demos/brand.tsx";
 import * as charts from "../demos/charts.tsx";
+import { ChatDemo } from "../demos/chat.tsx";
 import { CryptoDemo } from "../demos/crypto-page.tsx";
 import { DeckDemo } from "../demos/deck-page.tsx";
 import * as display from "../demos/display.tsx";
@@ -590,6 +591,19 @@ export const GROUPS: DemoGroup[] = [
         titleKey: `demoTitle.markdown.prose` as StringKey,
         descKey: "demo.markdown.prose",
         component: editorial.ProseDemo,
+      },
+    ],
+  },
+  {
+    id: "chat",
+    nameKey: "section.chat",
+    demos: [
+      {
+        id: "chat-spine",
+        title: "Chat spine",
+        descKey: "demo.chat.spine",
+        titleKey: `demoTitle.chat.spine` as StringKey,
+        component: ChatDemo,
       },
     ],
   },

@@ -30,6 +30,7 @@ export const ZH: Record<StringKey, string> = {
   "section.paper": "纸张语言",
   "section.overlay": "浮层与反馈",
   "section.markdown": "Markdown",
+  "section.chat": "对话",
   "section.media": "媒体",
   "section.tokens": "设计令牌",
   "section.crypto": "密封内容",
@@ -187,6 +188,8 @@ export const ZH: Record<StringKey, string> = {
   "demo.overlay.toast": "零依赖 toast 总线——三种级别。",
   "demo.overlay.lightbox": "LightboxRoot 把容器内任意 img 的点击代理给缩放查看器。",
   "demo.overlay.clampReveal": "定高预览 + 渐隐底；展开时平滑过渡到全高。",
+  "demo.chat.spine":
+    "气泡双面、思考折叠与实时时间线：在下方输入发送，整场 run 会重放（思考增量 → 流式回答 → 落定），可实测吸底跟随与发送/停止变形。",
   "demo.overlay.drawer": "右滑抽屉壳（ZJSearch 浮层面板）。",
   "demo.markdown.markdown": "渲染器本体跑一篇短混合文档；每类语法在下方各有独立一页。",
   "demo.markdown.markdownNote":
@@ -321,6 +324,7 @@ export const ZH: Record<StringKey, string> = {
   "demoTitle.overlay.toast": "轻提示",
   "demoTitle.overlay.lightbox": "灯箱",
   "demoTitle.overlay.clampReveal": "限高展开",
+  "demoTitle.chat.spine": "对话时间线",
   "demoTitle.overlay.drawer": "抽屉",
   "demoTitle.markdown.markdown": "Markdown 渲染器",
   "demoTitle.markdown.deck-demo": "Deck 演示",

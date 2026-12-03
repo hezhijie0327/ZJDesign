@@ -19,7 +19,7 @@ ZJ 产品家族的共享设计系统：暖纸底 × 墨色文字 × 琥珀金。
 - **完整 React 组件层**：基础控件（`Button` / `IconButton` / `Modal` / `Drawer` / `Popover` / `Dropdown` / `Segmented` / `Tabs` / `Switch` / `Slider` / `Table` / `SortHeader` / `Kbd` / `Toast` / `Collapse` / `CopyButton` / `ProgressBar` / `Meter` / `Charts`）、框架与编辑积木（`AppShell` / `SiteNav` / `NavBar` / `MobileMenu` / `Footer` / `BackToTop` / `StoryBar` / `Reader` / `TableOfContents` / `CommandPalette` / `NotFound` / `EmptyState` / `SectionHeading` / `PostList` / `PostNav` / `ProjectCard` / `TagList` / `BackLink` / `ViewAllLink` / `AuthorCard` / `LockScreen` / `DossierSheetView` / `SealedDossier` / `InstallAppButton` / `ThemeToggle` / `LanguageToggle`）
 - **主题层**：`useTheme`（auto / light / dark / black 四态）+ 防闪 `THEME_BOOTSTRAP` + localStorage / cookie 双持久化
 - **纸张与品牌语言**：撕纸（`.paper-note`）/ 胶带（`Tape` djb2 种子物理）/ 邮戳 / 荧光笔 / `Wordmark` / `FamilyMark` / `OgCard`
-- **垂直能力子路径**：按需加载的 `./media`、`./markdown`（含 `Prose` / `Streamdown` / `compileDeck` / `createCodeHighlighter`）、`./editor`、`./deck`、`./print`、`./comments`（可选 `@giscus/react`）、`./crypto` 与 `./crypto/node`
+- **垂直能力子路径**：按需加载的 `./media`、`./markdown`（含 `Prose` / `Streamdown` / `compileDeck` / `createCodeHighlighter`）、`./chat`（AI 会话时间线）、`./editor`、`./deck`、`./print`、`./comments`（可选 `@giscus/react`）、`./crypto` 与 `./crypto/node`
 
 ## 快速开始
 
@@ -78,6 +78,7 @@ import { Tape } from "@hezhijie0327/zjdesign/paper";
 | `@hezhijie0327/zjdesign/layout`      | `AppShell` / `NavBar` / `Footer` / `BackToTop` / `StoryBar` / `Reader` / `TableOfContents`                        |
 | `@hezhijie0327/zjdesign/media`       | `Lightbox` / `LightboxViewer` / `FailedImage` / `FallbackImage` / `VideoPlayer` / `AudioPlayer` / `CameraPreview` |
 | `@hezhijie0327/zjdesign/markdown`    | `Markdown` / `Streamdown` / `Prose` / `compileDeck` / `createCodeHighlighter` / remark 链                         |
+| `@hezhijie0327/zjdesign/chat`        | `Bubble` / `ChatMessage` / `ChatList` / `ThinkBlock` / `ChatActions` / `Composer`（AI 会话时间线，独立子路径）    |
 | `@hezhijie0327/zjdesign/editor`      | `MarkdownEditor` + 工具栏（独立子路径，避免拖入主入口）                                                           |
 | `@hezhijie0327/zjdesign/deck`        | `DeckViewer` / `useDeckPlayer` / `DECK_NOSCRIPT_CSS`                                                              |
 | `@hezhijie0327/zjdesign/print`       | `printDocument` 打印预览管线 + `PrintButton`                                                                      |

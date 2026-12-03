@@ -28,6 +28,7 @@ export const EN = {
   "section.paper": "Paper language",
   "section.overlay": "Overlay & feedback",
   "section.markdown": "Markdown",
+  "section.chat": "Chat",
   "section.media": "Media",
   "section.tokens": "Design tokens",
   "section.crypto": "Sealed content",
@@ -111,6 +112,8 @@ export const EN = {
   "demo.overlay.toast": "The dependency-free toast bus — three severities.",
   "demo.overlay.lightbox": "LightboxRoot delegates clicks on any contained img to the zoomable viewer.",
   "demo.overlay.clampReveal": "Fixed-height preview with scrim; expand interpolates to full height.",
+  "demo.chat.spine":
+    "Bubble faces, the think fold, and a live spine: type below and the run replays (think deltas → streaming answer → settle) so tail-follow and the send/stop morph can be exercised.",
   "demo.overlay.drawer": "The right-slide drawer chrome (the ZJSearch overlay panel).",
   "demo.markdown.markdown": "The renderer on a short mixed document; each syntax family gets its own page below.",
   "demo.markdown.markdownNote":
@@ -325,6 +328,7 @@ export const EN = {
   "demoTitle.overlay.alert": "Alert",
   "demoTitle.overlay.toast": "Toaster",
   "demoTitle.overlay.lightbox": "Lightbox",
+  "demoTitle.chat.spine": "Chat spine",
   "demoTitle.overlay.clampReveal": "ClampReveal",
   "demoTitle.overlay.drawer": "Drawer",
   "demoTitle.markdown.markdown": "Markdown",
