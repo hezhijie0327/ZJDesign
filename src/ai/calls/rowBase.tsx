@@ -195,7 +195,6 @@ export function CallContent({ call }: { call: AiSearchCall }) {
     result page.  Fed from the run's [n] registry slice for that call --
     the DEFAULT expansion body (every row whose content is neither a
     reading pane nor a bare args pane falls through to it). */
-export { BODY_CELL as BODY_ROW };
 /** One tool-row body's ITEM ground -- the search_web result card's
     vocabulary at list scale: items are OBJECTS on the box (their own
     elevated card, one gap step between), never text lines on a slab.
