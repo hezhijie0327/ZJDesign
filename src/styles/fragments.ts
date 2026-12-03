@@ -107,6 +107,20 @@ export const SECTION = "container mx-auto px-4 py-14 sm:py-20";
 /** Detail-page section shell (tighter rhythm for body pages) */
 export const SECTION_DETAIL = "container mx-auto px-4 py-12 sm:py-16";
 
+/** Chapter section: SECTION + paper-chapter rhythm with heading scroll
+ *  offset (home / about chapters) */
+export const SECTION_CHAPTER = "container mx-auto px-4 py-14 sm:py-20 paper-chapter scroll-mt-28";
+
+/** Detail-header meta row (date · stats · chips on one wrapping line) */
+export const META_ROW = "mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-ink-3";
+
+/** Content + sticky rail layout (list/detail pages, xl+): the main column
+ *  composes its max width, the aside is the w-60 rail, the sticky wrapper
+ *  docks below the app bar. */
+export const RAIL_LAYOUT = "mx-auto flex justify-center gap-10";
+export const RAIL_ASIDE = "hidden w-60 shrink-0 xl:block";
+export const RAIL_STICKY = "sticky top-[calc(5rem+env(safe-area-inset-top))]";
+
 /* ── App-panel fragments (ZJKVM additions, now family-wide panel furniture) ── */
 
 /** Floating panel row: label left, control right — the standard rhythm inside
