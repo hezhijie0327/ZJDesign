@@ -836,3 +836,31 @@ export interface InfoboxData {
   urls?: Array<{ title: string; url: string }>;
   related_topics?: Array<{ name: string; suggestions: string[] }>;
 }
+
+/**
+ * Data contract between the SearXNG server (searx/templates/zjsearch) and this
+ * React application.  Every type mirrors a JSON structure emitted by the
+ * Jinja serialization macros in searx/templates/zjsearch/data/macros.html.
+ */
+
+// ------------------------------------------------------------------ globals
+
+export interface LocaleInfo {
+  tag: string;
+  name: string;
+  country: string;
+  english: string;
+  flag: string;
+}
+
+/** Per-result AI summary capability (zjsearch_ai): HMAC request token + the
+    configured model label.  Absent from globals when the feature is off or
+    unconfigured — the results UI hides its chips entirely then. */
+export interface AiCapability {
+  tk: string;
+  model: string;
+  /** the interactive session's launch viewport (engine WINDOW) -- the
+      takeover's coordinate-math fallback; frames carry their own dims */
+  vw?: string;
+  vh?: string;
+}

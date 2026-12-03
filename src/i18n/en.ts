@@ -497,6 +497,24 @@ export const ZJ_EN = {
   weekday_thu: "Thursday",
   weekday_tue: "Tuesday",
   weekday_wed: "Wednesday",
+  collapse: "Show less",
+  deck_exit_fullscreen: "Exit presentation",
+  deck_fullscreen: "Present",
+  deck_mode_paged: "Paged",
+  deck_mode_stacked: "Scroll",
+  deck_next: "Next slide",
+  deck_notes: "Speaker notes",
+  deck_prev: "Previous slide",
+  deck_print: "Print / save as PDF",
+  deck_slide: "Slide",
+  deck_slide_n: "Slide {n} of {m}",
+  deck_writing: "Slides streaming…",
+  expand: "Show more",
+  knowledge_inspector_sources: "Cited sources",
+  print_close: "Close preview",
+  print_hint_webview:
+    "No print dialog? This preview is the print content — output it from your browser's Print menu (⌘P / Ctrl+P).",
+  regenerate: "Regenerate",
 } as const;
 
 export type ZjStringKey = keyof typeof ZJ_EN;
