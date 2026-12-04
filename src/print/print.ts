@@ -176,6 +176,11 @@ export function printDocument(options: PrintOptions): () => void {
         }
       `;
     } else {
+      // the clone's page-shell block padding (SECTION_DETAIL's py-16 etc.)
+      // doubles the injected chrome spacing on paper — the divider's own
+      // bottom margin owns the gap between the rule and the content
+      clone.style.paddingTop = "0";
+      clone.style.paddingBottom = "0";
       root.innerHTML = `
         ${wordmark}
         ${
