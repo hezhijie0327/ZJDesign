@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Bump the package version. Source of truth: package.json.
+# Bump the package version. Source of truth: package.json (repo root).
 #
-#   ./bump_version.sh [major|minor|patch|X.Y.Z]   # default: patch
+#   scripts/bump_version.sh [major|minor|patch|X.Y.Z]   # default: patch
 #
 # The baseline moves only here — pushing to main stamps the release as
 # $next+<short-sha> and publishes it (release.yml, OIDC trusted publishing):
@@ -12,7 +12,8 @@
 
 set -euo pipefail
 
-cd "$(dirname "$0")"
+# the script lives in scripts/; package.json is at the repo root
+cd "$(dirname "$0")/.."
 
 pkg=package.json
 

@@ -1,6 +1,6 @@
-# Bump the package version. Source of truth: package.json.
+# Bump the package version. Source of truth: package.json (repo root).
 #
-#   powershell -ExecutionPolicy Bypass -File bump_version.ps1 [-Bump <X>]
+#   powershell -ExecutionPolicy Bypass -File scripts/bump_version.ps1 [-Bump <X>]
 #   # -Bump: major|minor|patch|X.Y.Z, default patch
 #
 # The baseline moves only here — pushing to main stamps the release as
@@ -17,8 +17,9 @@ param(
 $ErrorActionPreference = "Stop"
 
 # absolute paths: .NET IO resolves against the process working directory,
-# which Set-Location does not move
-$pkg = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "package.json"))
+# which Set-Location does not move; the script lives in scripts/, so the
+# package.json is one level up
+$pkg = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "../package.json"))
 
 $current = ""
 foreach ($line in Get-Content $pkg) {
