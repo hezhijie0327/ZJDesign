@@ -1,15 +1,18 @@
 /** The family chart internals: the gold ladder and the shared projection.
  *  (Split out of the original Charts.tsx so each chart composes them.) */
 
-/** The series ramp: the family gold ladder on the light tier and the same
- *  tokens' dark adaptations — segments stay distinguishable in every
- *  palette without a color input. */
+/** The series ramp: gold leads, then the four muted chart companions
+ *  (blue / teal / rust / plum — registered in tokens.css), then the
+ *  accent + the ink neutral for reference series. Multi-series charts
+ *  stay distinguishable in every palette without a color input. */
 export const CHART_SERIES = [
   "var(--accent-strong)",
+  "var(--chart-blue)",
+  "var(--chart-teal)",
+  "var(--chart-rust)",
+  "var(--chart-plum)",
   "var(--accent)",
-  "var(--accent-soft)",
   "var(--ink-3)",
-  "var(--line)",
 ] as const;
 
 /** Shared 0–100 SVG projection for the overlay charts: min→max mapped with

@@ -18,13 +18,19 @@ export interface GaugeChartProps {
 export function GaugeChart({ value, label, unit, ticks = 10, className }: GaugeChartProps) {
   const v = Math.max(0, Math.min(1, value));
   const r = 40;
+  // start at the left baseline (180°), sweep clockwise over the top to the
+  // reading angle π(1-v) — the arc flags flip at the halfway point (SVG
+  // large-arc), and frac=1 degenerates to the full semicircle path
   const arc = (frac: number) => {
-    const a0 = Math.PI * (1 - frac);
-    const x0 = 50 + r * Math.cos(a0);
-    const y0 = 52 - r * Math.sin(a0);
-    const x1 = 50 + r * Math.cos(Math.PI);
-    const y1 = 52 - r * Math.sin(Math.PI);
-    return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+    if (frac >= 0.999) {
+      return `M ${(50 - r).toFixed(2)} 52 A ${r} ${r} 0 0 1 ${(50 + r).toFixed(2)} 52`;
+    }
+    const a1 = Math.PI * (1 - frac);
+    const x1 = (50 + r * Math.cos(a1)).toFixed(2);
+    const y1 = (52 - r * Math.sin(a1)).toFixed(2);
+    // sweeping clockwise over the top from the left baseline: travel is
+    // π·frac ≤ π, so the large-arc flag is always 0
+    return `M ${(50 - r).toFixed(2)} 52 A ${r} ${r} 0 0 1 ${x1} ${y1}`;
   };
   return (
     <figure aria-label={label} className={cn("mx-auto w-56 max-w-full text-center", className)} role="img">

@@ -115,10 +115,16 @@ export function MobileMenuDemo() {
       <Collapse open={open}>
         <nav aria-label={t("overlay.burger")} className="py-2">
           <ul className={DIVIDE_LIST}>
-            {(["actions", "display", "charts"] as const).map((id) => (
-              <li className={LIST_ROW} key={id}>
-                <a className="text-sm text-ink-2 hover:text-accent" href={`#/${id}`}>
-                  {t(`section.${id}`)}
+            {(
+              [
+                { href: "#/controls", key: "controls" },
+                { href: "#/charts", key: "charts" },
+                { href: "#/editor", key: "editor" },
+              ] as const
+            ).map((item) => (
+              <li className={LIST_ROW} key={item.key}>
+                <a className="text-sm text-ink-2 hover:text-accent" href={item.href}>
+                  {t(`demo.overlay.burger_${item.key}` as never)}
                 </a>
               </li>
             ))}

@@ -1,4 +1,4 @@
-import { MarkdownEditor } from "@hezhijie0327/zjdesign/editor";
+import { LexicalEditor } from "@hezhijie0327/zjdesign/editor";
 import { Reader, TableOfContents } from "@hezhijie0327/zjdesign/layout";
 import { extractToc, Markdown, Streamdown } from "@hezhijie0327/zjdesign/markdown";
 import { useEffect, useState } from "react";
@@ -454,11 +454,11 @@ export function EditorDemo() {
   return (
     <DemoCard>
       <div className="space-y-6">
-        <MarkdownEditor
+        <LexicalEditor
           label={t("demo.markdown.editorLabel")}
+          minHeight="10rem"
           onChange={setDraft}
           placeholder={t("demo.markdown.editorPlaceholder")}
-          preview
           value={draft}
         />
         <DemoRow label={t("demo.markdown.composerRow")}>
@@ -469,21 +469,22 @@ export function EditorDemo() {
               submit();
             }}
           >
-            <MarkdownEditor
-              autoGrow
+            <LexicalEditor
               className="border-0 focus-within:border-transparent"
-              label={t("demo.markdown.askLabel")}
-              onChange={setAsk}
-              preview
-              onKeyDown={(event) => {
-                if (event.nativeEvent.isComposing || event.key !== "Enter" || event.shiftKey) {
-                  return;
-                }
-                event.preventDefault();
-                submit();
+              editableProps={{
+                onKeyDown: (event) => {
+                  if (event.nativeEvent.isComposing || event.key !== "Enter" || event.shiftKey) {
+                    return;
+                  }
+                  event.preventDefault();
+                  submit();
+                },
               }}
+              label={t("demo.markdown.askLabel")}
+              maxHeight="12rem"
+              onChange={setAsk}
               placeholder={t("demo.markdown.askPlaceholder")}
-              textareaClassName="text-base"
+              toolbar={false}
               value={ask}
             />
             <div className="px-5 pb-3 text-end">

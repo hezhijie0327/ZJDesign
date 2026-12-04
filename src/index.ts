@@ -1,4 +1,4 @@
-/** ZJ Design — main entry: React components + hooks.
+/** ZJDesign — main entry: React components + hooks.
  *  Styles fragments: `@hezhijie0327/zjdesign/styles`
  *  CSS tokens:       `@hezhijie0327/zjdesign/tokens` (import in global.css)
  *  Paper language:   `@hezhijie0327/zjdesign/paper`
@@ -26,4 +26,5 @@ export {
   setDateFormatLocale,
 } from "./lib/format.ts";
 export * from "./media/index.ts";
+export * from "./mobile/index.ts";
 export * from "./motion.ts";

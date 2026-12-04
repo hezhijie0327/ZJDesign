@@ -47,7 +47,7 @@ const SAMPLE_SHEET: DossierSheet = {
         blocks: [],
         entries: [
           {
-            title: "ZJ Design — the family design system",
+            title: "ZJDesign — the family design system",
             period: "2026.03 – now",
             context: "Author & maintainer",
             blocks: [

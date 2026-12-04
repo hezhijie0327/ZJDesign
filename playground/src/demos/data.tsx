@@ -28,7 +28,7 @@ import {
 } from "@hezhijie0327/zjdesign";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
-import { DemoCard, DemoRow } from "./shared.tsx";
+import { DemoCard } from "./shared.tsx";
 
 export function AccordionDemo() {
   const { t } = useT();

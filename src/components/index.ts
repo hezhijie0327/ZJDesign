@@ -1,4 +1,5 @@
 export { Accordion, type AccordionItem, type AccordionProps } from "./Accordion/index.ts";
+export { ActionIconGroup, type ActionIconGroupProps } from "./ActionIconGroup/index.ts";
 export {
   AgendaCard,
   type AgendaCardProps,
@@ -12,14 +13,29 @@ export { Alert, type AlertProps, type AlertTone } from "./Alert/index.ts";
 export { Anchor, type AnchorItem, type AnchorProps } from "./Anchor/index.ts";
 export { AnimatedNumber, type AnimatedNumberProps } from "./AnimatedNumber/index.ts";
 export { AuthorCard, type AuthorCardProps } from "./AuthorCard/index.ts";
+export { AutoComplete, type AutoCompleteOption, type AutoCompleteProps } from "./AutoComplete/index.ts";
 export { AutoGrowTextarea } from "./AutoGrowTextarea.tsx";
 export { Avatar, type AvatarProps, type AvatarSize } from "./Avatar/index.ts";
+export {
+  AgentSkillCard,
+  BentoGrid,
+  CodeShowcase,
+  FeatureGrid,
+  Features,
+  GridBackground,
+  Hero,
+  InstallBanner,
+  LogoMarquee,
+  SpotlightCard,
+} from "./Awesome/index.ts";
 export { BackLink, type BackLinkProps } from "./BackLink/index.ts";
 export { Badge, type BadgeProps, type BadgeTone, type BadgeVariant } from "./Badge/index.ts";
 export { Block, type BlockProps } from "./Block/index.ts";
 export { Breadcrumb, type BreadcrumbItem, type BreadcrumbProps } from "./Breadcrumb/index.ts";
 export { Button, type ButtonProps } from "./Button/index.ts";
+export { ButtonGroup, type ButtonGroupProps } from "./ButtonGroup/index.ts";
 export { CAP_CHIP_CLASS, CapChip, CapList } from "./CapList/index.ts";
+export { Carousel, type CarouselProps } from "./Carousel/index.ts";
 export {
   AccuracyBarChart,
   type AccuracyBarChartProps,
@@ -94,8 +110,10 @@ export {
 export { Checkbox, type CheckboxProps } from "./Checkbox/index.ts";
 export { Citation, type CitationProps } from "./Citation/index.ts";
 export { ClampReveal, Snippet, type SnippetProps } from "./ClampReveal/index.ts";
+export { CodeEditor, type CodeEditorProps } from "./CodeEditor/index.ts";
 export { Collapse } from "./Collapse/index.ts";
 export { ColorPicker, type ColorPickerProps } from "./ColorPicker/index.ts";
+export { ColorScales, type ColorScalesProps, CssVar, type CssVarProps } from "./ColorScales/index.ts";
 export { type ColorSwatch, ColorSwatches, type ColorSwatchesProps } from "./ColorSwatches/index.ts";
 export { Combobox, type ComboboxOption, type ComboboxProps } from "./Combobox/index.ts";
 export {
@@ -117,6 +135,16 @@ export {
   type CopyButtonProps,
   type CopyFeedback,
 } from "./CopyButton/index.ts";
+export {
+  ConsoleShell,
+  LabelWithKey,
+  PageHeader,
+  PageSkeleton,
+  PageTabs,
+  RouteProgress,
+  Surface,
+  TitleWithTips,
+} from "./Dashboard/index.ts";
 export { DatePicker, type DatePickerProps } from "./DatePicker/index.ts";
 export { Descriptions, type DescriptionsItem, type DescriptionsProps } from "./Descriptions/index.ts";
 export { DetailHeader, type DetailHeaderProps } from "./DetailHeader/index.ts";
@@ -190,6 +218,7 @@ export {
   type ImageGridProps,
   type ImageProps,
 } from "./Image/index.ts";
+export { ImageSelect, type ImageSelectProps } from "./ImageSelect/index.ts";
 export { InlineEdit, type InlineEditProps } from "./InlineEdit/index.ts";
 export { Input, type InputProps } from "./Input/index.ts";
 export { InstallAppButton, type InstallAppButtonProps } from "./InstallAppButton/index.ts";
@@ -251,6 +280,7 @@ export { SearchBox, type SearchBoxProps, type SearchSuggestion } from "./SearchB
 export { EmptyState, type EmptyStateProps, SectionHeading, type SectionHeadingProps } from "./SectionHeading/index.ts";
 export { Segmented, type SegmentedProps } from "./Segmented/index.ts";
 export { Select, type SelectOption, type SelectProps } from "./Select/index.ts";
+export { ServiceIcon, type ServiceIconProps } from "./ServiceIcon/index.ts";
 export {
   Card,
   CompactPager,

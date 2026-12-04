@@ -1,4 +1,4 @@
-/* ZJ Design tokens: warm paper / ink text / amber-gold palette.
+/* ZJDesign tokens: warm paper / ink text / amber-gold palette.
    Family-wide single source (migrated verbatim from the family contract in
    ZJBlog DESIGN.md; ZJKVM/ZJStudio/ZJSearch keep byte-identical copies today).
 
@@ -96,6 +96,29 @@
   inherits: true;
   initial-value: #15803d;
 }
+/* Chart ladder extensions: four muted companions so multi-series charts
+   stay distinguishable while keeping the warm-paper harmony (desaturated
+   slate-blue / celadon / terracotta / plum — each AA on both surfaces). */
+@property --chart-blue {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #5a7ba6;
+}
+@property --chart-teal {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #3d8a8a;
+}
+@property --chart-rust {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b4635a;
+}
+@property --chart-plum {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #8a6a9e;
+}
 /* Code palette (warm cream background in light / deep warm black in dark,
    joining the palette cross-fade). Both state backgrounds sit one step closer
    to the extreme than each shiki high-contrast theme's base background
@@ -162,6 +185,10 @@
   --ok: #4ade80;
   --code-bg: #0d0b08;
   --code-fg: #e0d9c8;
+  --chart-blue: #8fb0d8;
+  --chart-teal: #6cc4c4;
+  --chart-rust: #e0968c;
+  --chart-plum: #b99ccb;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 16px rgb(0 0 0 / 0.3);
   --shadow-pop: 0 4px 6px rgb(0 0 0 / 0.45), 0 12px 32px rgb(0 0 0 / 0.55);
   color-scheme: dark;

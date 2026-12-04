@@ -13,10 +13,12 @@ import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { HeadingNode, QuoteNode } from "@lexical/rich-text";
 import { TableCellNode, TableNode, TableRowNode } from "@lexical/table";
 import type { EditorState, LexicalEditor as LexicalCore } from "lexical";
-import { useEffect, useRef } from "react";
+import type { ComponentProps } from "react";
+import { type HTMLAttributes, type Ref, useEffect, useRef } from "react";
 
 import { cn } from "../../styles/index.ts";
 import { EditorToolbar } from "./EditorToolbar.tsx";
+import { SlashMenu } from "./SlashMenu.tsx";
 import { ZJ_TRANSFORMERS } from "./transformers.ts";
 
 export type { EditorFormat } from "./EditorToolbar.tsx";
@@ -63,28 +65,43 @@ export interface LexicalEditorProps {
   toolbar?: boolean;
   /** The editor min height (CSS) */
   minHeight?: string;
+  /** Composer cap: grow to this height then scroll inside (the ask-pane
+   *  shape — a pasted multi-KB brief stays bounded) */
+  maxHeight?: string;
   /** Autofocus on mount */
   autoFocus?: boolean;
   className?: string;
   /** Accessible label */
   label: string;
+  /** Ref to the contenteditable surface (hosts focus it programmatically) */
+  editableRef?: Ref<HTMLDivElement>;
+  /** Extra props onto the contenteditable surface (composers pass the
+   *  combobox aria-* bundle and the Enter/IME onKeyDown here) */
+  editableProps?: Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "className" | "style" | "ref" | "children" | "defaultValue" | "defaultChecked" | "suppressContentEditableWarning"
+  >;
 }
 
 /** The realtime markdown editor (the lobe-editor port): a Lexical surface
  *  where markdown syntax converts IN PLACE — type `**bold** ` and the run
  *  lifts to bold, `- ` becomes a list, ``` opens a code fence — while the
  *  value/onChange contract stays plain markdown (round-trips through
- *  @lexical/markdown). The textarea MarkdownEditor remains the composer
- *  shape; this is the document shape. */
+ *  @lexical/markdown). The ONE editor of the package: the composer knobs
+ *  (maxHeight, editableProps) make it the ask-pane shape too; the old
+ *  textarea MarkdownEditor was retired with its era. */
 export function LexicalEditor({
   value,
   onChange,
   placeholder,
   toolbar = true,
   minHeight,
+  maxHeight,
   autoFocus,
   className,
   label,
+  editableRef,
+  editableProps,
 }: LexicalEditorProps) {
   // the last markdown this surface exported — a local echo of `value` (the
   // loop breaker): LocalUpdateSync re-imports only when `value` moved for
@@ -132,9 +149,17 @@ export function LexicalEditor({
           <RichTextPlugin
             contentEditable={
               <ContentEditable
+                {...(editableProps as ComponentProps<typeof ContentEditable>)}
                 aria-label={label}
-                className="zjs-le-surface min-h-32 w-full bg-transparent p-3 text-sm leading-relaxed text-ink outline-none"
-                style={minHeight ? { minHeight } : undefined}
+                className={cn(
+                  "zjs-le-surface w-full bg-transparent p-3 text-sm leading-relaxed text-ink outline-none",
+                  maxHeight ? "overflow-y-auto" : "min-h-32",
+                )}
+                ref={editableRef}
+                style={{
+                  ...(minHeight ? { minHeight } : null),
+                  ...(maxHeight ? { minHeight: "3.25rem", maxHeight } : null),
+                }}
               />
             }
             placeholder={
@@ -146,6 +171,7 @@ export function LexicalEditor({
           />
         </div>
         <MarkdownShortcutPlugin transformers={[...ZJ_TRANSFORMERS]} />
+        <SlashMenu />
         <HistoryPlugin />
         <OnChangePlugin
           ignoreSelectionChange

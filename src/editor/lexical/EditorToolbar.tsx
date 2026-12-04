@@ -11,13 +11,30 @@ import {
   type HeadingTagType,
 } from "@lexical/rich-text";
 import { $setBlocksType } from "@lexical/selection";
+import { INSERT_TABLE_COMMAND } from "@lexical/table";
 import { $getNearestNodeOfType } from "@lexical/utils";
 import { $createParagraphNode, $getSelection, $isRangeSelection, FORMAT_TEXT_COMMAND } from "lexical";
-import { Bold, Code, Heading1, Heading2, Italic, List, ListOrdered, Quote, Strikethrough } from "lucide-react";
+import {
+  Bold,
+  Code,
+  Heading1,
+  Heading2,
+  Image,
+  Italic,
+  Link2,
+  List,
+  ListOrdered,
+  Minus,
+  Quote,
+  Sigma,
+  Strikethrough,
+  Table,
+  TextCursorInput,
+} from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-
 import { useZjT } from "../../i18n/index.ts";
 import { cn } from "../../styles/index.ts";
+import { CodeLanguageSelect } from "./CodeLanguageSelect.tsx";
 import { ZJ_TRANSFORMERS } from "./transformers.ts";
 
 export type EditorFormat = "paragraph" | "h1" | "h2" | "h3" | "quote" | "ul" | "ol" | "code";
@@ -103,11 +120,25 @@ export function EditorToolbar({ onExport, className }: EditorToolbarProps) {
   };
 
   const toggleLink = () => {
-    editor.dispatchCommand(TOGGLE_LINK_COMMAND, `https://${window.location.host}`);
+    editor.dispatchCommand(TOGGLE_LINK_COMMAND, `https://`);
     setTimeout(exportMarkdown, 0);
   };
 
-  void toggleLink;
+  /** Insert a markdown snippet as literal text at the caret — the source
+   *  round-trip keeps it verbatim on export. */
+  const insertSnippet = (markdown: string) => {
+    editor.update(() => {
+      const selection = $getSelection();
+      if (!$isRangeSelection(selection)) return;
+      selection.insertText(markdown);
+    });
+    setTimeout(exportMarkdown, 0);
+  };
+
+  const insertTable = () => {
+    editor.dispatchCommand(INSERT_TABLE_COMMAND, { columns: "3", rows: "3" });
+    setTimeout(exportMarkdown, 0);
+  };
 
   return (
     <div className={cn("flex flex-wrap items-center gap-0.5 border-b border-line/70 px-2 py-1.5", className)}>
@@ -203,6 +234,63 @@ export function EditorToolbar({ onExport, className }: EditorToolbarProps) {
       >
         <Quote className="size-3.5" />
       </button>
+      <span className="mx-0.5 h-5 w-px bg-line" />
+      <button
+        aria-label={t("editor.link")}
+        className={TOOL_BUTTON}
+        onClick={toggleLink}
+        title={t("editor.link")}
+        type="button"
+      >
+        <Link2 className="size-3.5" />
+      </button>
+      <button
+        aria-label={t("editor.image")}
+        className={TOOL_BUTTON}
+        onClick={() => insertSnippet(`![${t("editor.imageAlt")}](https://)`)}
+        title={t("editor.image")}
+        type="button"
+      >
+        <Image className="size-3.5" />
+      </button>
+      <button
+        aria-label={t("editor.math")}
+        className={TOOL_BUTTON}
+        onClick={() => insertSnippet("$$E = mc^2$$")}
+        title={t("editor.math")}
+        type="button"
+      >
+        <Sigma className="size-3.5" />
+      </button>
+      <button
+        aria-label={t("editor.table")}
+        className={TOOL_BUTTON}
+        onClick={insertTable}
+        title={t("editor.table")}
+        type="button"
+      >
+        <Table className="size-3.5" />
+      </button>
+      <button
+        aria-label={t("editor.hr")}
+        className={TOOL_BUTTON}
+        onClick={() => insertSnippet("\n---\n")}
+        title={t("editor.hr")}
+        type="button"
+      >
+        <Minus className="size-3.5" />
+      </button>
+      <button
+        aria-label={t("editor.footnote")}
+        className={TOOL_BUTTON}
+        onClick={() => insertSnippet("[^1]")}
+        title={t("editor.footnote")}
+        type="button"
+      >
+        <TextCursorInput className="size-3.5" />
+      </button>
+      <span className="ms-auto" />
+      <CodeLanguageSelect />
     </div>
   );
 }

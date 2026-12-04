@@ -4,7 +4,7 @@
 // enough to ride the results stylesheet; the woff2 fonts load on demand)
 import "katex/dist/katex.min.css";
 
-import { MarkdownEditor } from "@hezhijie0327/zjdesign/editor";
+import { LexicalEditor } from "@hezhijie0327/zjdesign/editor";
 import { Tape } from "@hezhijie0327/zjdesign/paper";
 import { ArrowUp, Brain, ChevronDown, Copy, FileText, RefreshCw, Search, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -319,30 +319,31 @@ export function OverviewCard({
                         Enter sends (IME composition owns Enter),
                         Shift+Enter a newline. */}
                     <div className="zjs-print-hide mt-2 rounded-2xl border border-line bg-surface p-3 transition-colors focus-within:border-accent">
-                      <MarkdownEditor
-                        autoGrow
-                        className="border-0 focus-within:border-transparent"
-                        label={t("ai_followup_placeholder")}
-                        onChange={setFollowup}
-                        onKeyDown={(event) => {
-                          if (event.nativeEvent.isComposing || event.key !== "Enter" || event.shiftKey) {
-                            return;
-                          }
-                          event.preventDefault();
-                          const question = followup.trim();
-                          if (!question) {
-                            return;
-                          }
-                          window.sessionStorage.setItem(
-                            "zjs-overview-thread",
-                            JSON.stringify({ q: question, thread: state.threadId }),
-                          );
-                          setFollowup("");
-                          host?.navigate(threadUrl(state.threadId));
+                      <LexicalEditor
+                        className="rounded-none border-0 focus-within:border-transparent"
+                        editableProps={{
+                          onKeyDown: (event) => {
+                            if (event.nativeEvent.isComposing || event.key !== "Enter" || event.shiftKey) {
+                              return;
+                            }
+                            event.preventDefault();
+                            const question = followup.trim();
+                            if (!question) {
+                              return;
+                            }
+                            window.sessionStorage.setItem(
+                              "zjs-overview-thread",
+                              JSON.stringify({ q: question, thread: state.threadId }),
+                            );
+                            setFollowup("");
+                            host?.navigate(threadUrl(state.threadId));
+                          },
                         }}
+                        label={t("ai_followup_placeholder")}
+                        maxHeight="12rem"
+                        onChange={setFollowup}
                         placeholder={t("ai_followup_placeholder")}
-                        preview
-                        textareaClassName="p-2 text-[13px]"
+                        toolbar={false}
                         value={followup}
                       />
                       <div className="flex items-center justify-end">
