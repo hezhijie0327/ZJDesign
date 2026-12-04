@@ -1,0 +1,28 @@
+import katex from "katex";
+import { useMemo } from "react";
+
+import { cn } from "../../styles/index.ts";
+
+export interface MathFormulaProps {
+  /** TeX source (without the $$ markers) */
+  tex: string;
+  /** Inline (span) vs block (figure, centered) */
+  inline?: boolean;
+  className?: string;
+}
+
+/** MathFormula: the KaTeX face outside markdown — renderToHtml, styles ride
+ *  the host page (ensureKatexStyles in the markdown subpath injects them). */
+export function MathFormula({ tex, inline, className }: MathFormulaProps) {
+  const html = useMemo(() => {
+    try {
+      return katex.renderToString(tex, { displayMode: !inline, throwOnError: false });
+    } catch {
+      return `<code>${tex}</code>`;
+    }
+  }, [tex, inline]);
+  if (inline) {
+    return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />;
+  }
+  return <figure className={cn("overflow-x-auto px-2 py-1", className)} dangerouslySetInnerHTML={{ __html: html }} />;
+}

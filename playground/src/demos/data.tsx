@@ -1,0 +1,429 @@
+import {
+  Accordion,
+  AgentAvatar,
+  AnimatedNumber,
+  Citation,
+  CodeDiff,
+  ComparisonTable,
+  Descriptions,
+  DiffStat,
+  DownloadButton,
+  ElapsedTime,
+  EmojiPicker,
+  Favicon,
+  FileTypeIcon,
+  FollowUp,
+  GroupAvatar,
+  Highlighter,
+  HtmlPreview,
+  List,
+  MathFormula,
+  Meta,
+  ProTable,
+  QRCode,
+  Result,
+  SortableList,
+  Statistic,
+  Tag,
+} from "@hezhijie0327/zjdesign";
+import { useState } from "react";
+import { useT } from "../lib/i18n.tsx";
+import { DemoCard, DemoRow } from "./shared.tsx";
+
+export function AccordionDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <Accordion
+        items={[
+          { content: t("demo.data.accA"), id: "a", title: t("demo.data.accATitle") },
+          { content: t("demo.data.accB"), id: "b", title: t("demo.data.accBTitle") },
+          { content: t("demo.data.accC"), id: "c", title: t("demo.data.accCTitle") },
+        ]}
+      />
+    </DemoCard>
+  );
+}
+
+export function AnimatedNumberDemo() {
+  const [value, setValue] = useState(1280);
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <div className="flex flex-wrap items-center gap-8">
+        <Statistic label={t("demo.data.anLabel")} value={<AnimatedNumber value={value} />} />
+        <Statistic
+          label={t("demo.data.anLabelPct")}
+          value={<AnimatedNumber decimals={1} suffix="%" value={value / 24} />}
+        />
+        <button
+          className="text-[13px] text-accent underline"
+          onClick={() => setValue(Math.round(200 + Math.random() * 4000))}
+          type="button"
+        >
+          {t("demo.data.anShuffle")}
+        </button>
+      </div>
+    </DemoCard>
+  );
+}
+
+export function StatisticDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+        <Statistic label={t("demo.data.statRuns")} tone="accent" value="12,845" />
+        <Statistic delta={<span className="text-ok">+3.2%</span>} label={t("demo.data.statTokens")} value="4.2M" />
+        <Statistic label={t("demo.data.statModels")} unit="models" value="18" />
+        <Statistic label={t("demo.data.statUptime")} unit="ms" value="213" />
+      </div>
+    </DemoCard>
+  );
+}
+
+export function ListDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <List
+        items={[
+          {
+            description: t("demo.data.listADesc"),
+            id: "1",
+            title: t("demo.data.listA"),
+            trailing: <Meta items={[{ value: "2h ago" }]} />,
+          },
+          { description: t("demo.data.listBDesc"), id: "2", title: t("demo.data.listB") },
+          {
+            description: t("demo.data.listCDesc"),
+            id: "3",
+            leading: <AgentAvatar size="sm" />,
+            title: t("demo.data.listC"),
+          },
+        ]}
+      />
+    </DemoCard>
+  );
+}
+
+export function MetaDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <Meta
+        items={[
+          { label: t("demo.data.metaDate"), value: "2026-12-05" },
+          { label: t("demo.data.metaRead"), value: "6 min" },
+          { label: t("demo.data.metaLang"), value: "zh-CN" },
+          { value: "#paper" },
+        ]}
+      />
+    </DemoCard>
+  );
+}
+
+export function DescriptionsDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <Descriptions
+        bordered
+        columns={2}
+        items={[
+          { label: t("demo.data.descVersion"), value: "0.4.0" },
+          { label: t("demo.data.descLicense"), value: "Apache-2.0 + Commons Clause" },
+          { label: t("demo.data.descRuntime"), value: "React 19" },
+          { label: t("demo.data.descStyles"), value: "Tailwind v4" },
+        ]}
+      />
+    </DemoCard>
+  );
+}
+
+export function ComparisonTableDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <ComparisonTable
+        columns={[t("demo.data.colFree"), t("demo.data.colPro")]}
+        highlightColumn={1}
+        rows={[
+          { feature: t("demo.data.featRuns"), values: [true, true] },
+          { feature: t("demo.data.featDeep"), values: [false, true] },
+          { feature: t("demo.data.featApi"), values: [null, "∞"] },
+          { feature: t("demo.data.featSeats"), values: [1, 12] },
+        ]}
+      />
+    </DemoCard>
+  );
+}
+
+export function ProTableDemo() {
+  const { t } = useT();
+  const rows = [
+    { engine: "bocha", latency: 412, tier: "paid", calls: 128 },
+    { engine: "bing", latency: 302, tier: "free", calls: 890 },
+    { engine: "brave", latency: 355, tier: "free", calls: 431 },
+    { engine: "tavily", latency: 488, tier: "paid", calls: 77 },
+    { engine: "wikipedia", latency: 190, tier: "free", calls: 1024 },
+  ];
+  return (
+    <DemoCard>
+      <ProTable
+        columns={[
+          {
+            key: "engine",
+            render: (r) => r.engine,
+            sortValue: (r) => r.engine,
+            sortable: true,
+            title: t("demo.data.tblEngine"),
+          },
+          {
+            key: "tier",
+            render: (r) => r.tier,
+            sortValue: (r) => r.tier,
+            sortable: true,
+            title: t("demo.data.tblTier"),
+          },
+          {
+            align: "end",
+            key: "calls",
+            render: (r) => r.calls,
+            sortValue: (r) => r.calls,
+            sortable: true,
+            title: t("demo.data.tblCalls"),
+          },
+          {
+            align: "end",
+            key: "latency",
+            render: (r) => `${r.latency} ms`,
+            sortValue: (r) => r.latency,
+            sortable: true,
+            title: t("demo.data.tblLatency"),
+          },
+        ]}
+        pageSize={3}
+        rows={rows}
+      />
+    </DemoCard>
+  );
+}
+
+export function TagDemo() {
+  const [tags, setTags] = useState(["react", "tailwind", "paper"]);
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <div className="flex flex-wrap items-center gap-2">
+        {tags.map((tag) => (
+          <Tag accent={tag === "paper"} key={tag} onClose={() => setTags((prev) => prev.filter((x) => x !== tag))}>
+            {tag}
+          </Tag>
+        ))}
+        {tags.length === 0 ? <span className="text-sm text-ink-3">{t("demo.data.tagsCleared")}</span> : null}
+      </div>
+    </DemoCard>
+  );
+}
+
+export function QRCodeDemo() {
+  return (
+    <DemoCard>
+      <QRCode value="https://zj.design" />
+    </DemoCard>
+  );
+}
+
+export function GroupAvatarDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <div className="flex flex-wrap items-center gap-8">
+        <GroupAvatar
+          items={[
+            { fallback: "A" },
+            { fallback: "B" },
+            { fallback: "C" },
+            { fallback: "D" },
+            { fallback: "E" },
+            { fallback: "F" },
+          ]}
+        />
+        <span className="flex items-center gap-2 text-sm text-ink-2">
+          <AgentAvatar /> {t("demo.data.withAgent")}
+        </span>
+      </div>
+    </DemoCard>
+  );
+}
+
+export function FaviconDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <div className="flex flex-wrap items-center gap-5">
+        {["github.com", "developer.mozilla.org", "lobehub.com", "not-a-real-domain.invalid"].map((site) => (
+          <span className="flex items-center gap-2 font-mono text-xs text-ink-2" key={site}>
+            <Favicon url={site} /> {site}
+          </span>
+        ))}
+        <span className="flex items-center gap-2 font-mono text-xs text-ink-2">
+          <FileTypeIcon name="report.pdf" /> {t("demo.data.filePdf")}
+          <FileTypeIcon name="budget.xlsx" /> {t("demo.data.fileSheet")}
+          <FileTypeIcon name="scene.mp4" /> {t("demo.data.fileVideo")}
+        </span>
+      </div>
+    </DemoCard>
+  );
+}
+
+export function ElapsedTimeDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <div className="flex flex-wrap items-center gap-8 text-sm text-ink-2">
+        <span>
+          {t("demo.data.elapsedLive")}: <ElapsedTime from={Date.now() - 83_000} /> ({t("demo.data.elapsedRunning")})
+        </span>
+        <span>
+          {t("demo.data.elapsedFixed")}: <ElapsedTime from={Date.now() - 3600_000} to={Date.now()} />
+        </span>
+      </div>
+    </DemoCard>
+  );
+}
+
+export function EmojiPickerDemo() {
+  const [emoji, setEmoji] = useState("😀");
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <div className="flex items-center gap-4">
+        <span className="text-3xl">{emoji}</span>
+        <EmojiPicker label={t("demoTitle.data.emojiPicker")} onValueChange={setEmoji} value={emoji} />
+      </div>
+    </DemoCard>
+  );
+}
+
+export function HighlighterDemo() {
+  return (
+    <DemoCard>
+      <Highlighter
+        code={["function greet(name: string) {", "  return 'hello ' + name;", "}"].join("\n")}
+        filename="greet.ts"
+        lang="typescript"
+      />
+    </DemoCard>
+  );
+}
+
+export function CodeDiffDemo() {
+  return (
+    <DemoCard>
+      <CodeDiff
+        after={"function greet(name: string) {\n  return 'hello ' + name;\n}"}
+        before={"function greet(name) {\n  return 'hi ' + name;\n}"}
+        filename="greet.ts"
+      />
+      <p className="mt-3">
+        <DiffStat adds={2} dels={3} />
+      </p>
+    </DemoCard>
+  );
+}
+
+export function HtmlPreviewDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <HtmlPreview
+        html="<h1 style='font-family:serif'>Paper HTML</h1><p style='color:#6b675c'>Sandboxed fragment — no scripts.</p>"
+        title={t("demoTitle.data.htmlPreview")}
+      />
+    </DemoCard>
+  );
+}
+
+export function MathFormulaDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <MathFormula tex="E = mc^2" />
+      <MathFormula inline tex="\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}" />
+      <p className="mt-2 text-xs text-ink-3">{t("demo.data.mathNote")}</p>
+    </DemoCard>
+  );
+}
+
+export function SortableListDemo() {
+  const [order, setOrder] = useState<readonly string[]>(["alpha", "beta", "gamma", "delta"]);
+  return (
+    <DemoCard>
+      <div className="max-w-md">
+        <SortableList items={order.map((id) => ({ content: id, id }))} onOrderChange={setOrder} />
+        <p className="mt-2 font-mono text-xs text-ink-3">[{order.join(" → ")}]</p>
+      </div>
+    </DemoCard>
+  );
+}
+
+export function CitationDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <p className="text-sm leading-loose text-ink-2">
+        {t("demo.data.citeLead")} <Citation n={1} onClick={() => {}} /> {t("demo.data.citeMid")}{" "}
+        <Citation n={7} onClick={() => {}} /> {t("demo.data.citePhantom")} <Citation n={3} />
+      </p>
+    </DemoCard>
+  );
+}
+
+export function FollowUpDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <FollowUp
+        onPick={() => {}}
+        questions={[t("demo.data.follow1"), t("demo.data.follow2"), t("demo.data.follow3")]}
+      />
+    </DemoCard>
+  );
+}
+
+export function ResultDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <Result
+        actions={
+          <button
+            className="rounded-full bg-accent-strong px-4 py-2 text-[13px] font-medium text-accent-contrast"
+            type="button"
+          >
+            {t("demo.data.resultAction")}
+          </button>
+        }
+        icon="⟲"
+        subtitle={t("demo.data.resultSub")}
+        title={t("demo.data.resultTitle")}
+      />
+    </DemoCard>
+  );
+}
+
+export function DownloadButtonDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <div className="flex flex-wrap gap-3">
+        <DownloadButton href="data:text/plain,hello" size="solid">
+          {t("demo.data.downloadSolid")}
+        </DownloadButton>
+        <DownloadButton href="data:text/plain,hello">{t("demo.data.downloadOutline")}</DownloadButton>
+      </div>
+    </DemoCard>
+  );
+}

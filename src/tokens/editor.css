@@ -1,0 +1,121 @@
+/* The Lexical editor surface (the zjs-le-* theme classes the editorTheme
+   consumes). Scoped class names — no Tailwind compile dependency, plain
+   cascade CSS over the family tokens. */
+
+.zjs-le-surface {
+  font-family: var(--font-sans);
+  caret-color: var(--accent);
+}
+
+.zjs-le-surface:focus {
+  outline: none;
+}
+
+.zjs-le-surface .zjs-le-par {
+  margin: 0 0 0.5em;
+  min-height: 1.4em;
+}
+
+.zjs-le-surface .zjs-le-h1 {
+  font-family: var(--font-serif);
+  font-size: 1.35em;
+  font-weight: 700;
+  margin: 0.9em 0 0.4em;
+  color: var(--ink);
+}
+
+.zjs-le-surface .zjs-le-h2 {
+  font-family: var(--font-serif);
+  font-size: 1.15em;
+  font-weight: 700;
+  margin: 0.8em 0 0.35em;
+  color: var(--ink);
+}
+
+.zjs-le-surface .zjs-le-h3 {
+  font-family: var(--font-serif);
+  font-size: 1em;
+  font-weight: 700;
+  margin: 0.7em 0 0.3em;
+  color: var(--ink);
+}
+
+.zjs-le-surface .zjs-le-quote {
+  border-inline-start: 3px solid var(--accent-strong);
+  color: var(--ink-2);
+  font-style: italic;
+  margin: 0.6em 0;
+  padding: 0.15em 0 0.15em 0.9em;
+}
+
+.zjs-le-surface .zjs-le-ul,
+.zjs-le-surface .zjs-le-ol {
+  margin: 0.4em 0 0.6em;
+  padding-inline-start: 1.5em;
+}
+
+.zjs-le-surface .zjs-le-ul {
+  list-style: disc;
+}
+
+.zjs-le-surface .zjs-le-ol {
+  list-style: decimal;
+}
+
+.zjs-le-surface .zjs-le-li-nested {
+  list-style: circle;
+}
+
+.zjs-le-surface .zjs-le-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.zjs-le-surface .zjs-le-inline-code {
+  background: var(--surface-2);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  padding: 0.1em 0.35em;
+}
+
+.zjs-le-surface .zjs-le-code {
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--code-fg);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  margin: 0.6em 0;
+  padding: 0.75em 1em;
+  white-space: pre-wrap;
+  tab-size: 2;
+}
+
+.zjs-le-surface .zjs-le-token-comment {
+  color: var(--ink-3);
+  font-style: italic;
+}
+
+.zjs-le-surface .zjs-le-token-keyword {
+  color: var(--accent);
+}
+
+.zjs-le-surface .zjs-le-token-string {
+  color: var(--ok);
+}
+
+.zjs-le-surface .zjs-le-token-number {
+  color: var(--warning);
+}
+
+.zjs-le-surface .zjs-le-token-attr,
+.zjs-le-surface .zjs-le-token-at {
+  color: var(--accent-hover);
+}
+
+/* the selection on the paper ground: the highlighter sweep */
+.zjs-le-surface ::selection {
+  background: color-mix(in oklab, var(--highlight-bg) 72%, transparent);
+}

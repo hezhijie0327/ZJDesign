@@ -1,3 +1,4 @@
+export { type StreamBlock, splitBlocks } from "./blockSplit.ts";
 export { CODE_LANGS, CodeCard } from "./CodeCard.tsx";
 export { deckCallouts } from "./deckCallouts.ts";
 export { decodeEntities, escapeAttr, escapeHtml } from "./escapeHtml.ts";

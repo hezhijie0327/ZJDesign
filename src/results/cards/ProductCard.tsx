@@ -10,7 +10,6 @@ import {
   MetaLine,
   PrettyUrl,
   ResultArticle,
-  Thumb,
   ThumbZoomButton,
   Title,
 } from "../cardParts.tsx";

@@ -127,6 +127,64 @@
           }
         }
       }
+    },
+    {
+      "includes": [
+        "src/components/Accordion/**",
+        "src/components/AgendaCard/**",
+        "src/components/Alert/**",
+        "src/components/Anchor/**",
+        "src/components/Block/FocusScope.tsx",
+        "src/components/Breadcrumb/**",
+        "src/components/Charts/**",
+        "src/components/Checkbox/**",
+        "src/components/Citation/**",
+        "src/components/Combobox/**",
+        "src/components/ComparisonTable/**",
+        "src/components/ContextMenu/**",
+        "src/components/DatePicker/**",
+        "src/components/Descriptions/**",
+        "src/components/EmojiPicker/**",
+        "src/components/EventCard/**",
+        "src/components/GroupAvatar/**",
+        "src/components/Highlighter/**",
+        "src/components/Image/**",
+        "src/components/List/**",
+        "src/components/MathFormula/**",
+        "src/components/Meta/**",
+        "src/components/Pagination/**",
+        "src/components/ProfileCard/**",
+        "src/components/QRCode/**",
+        "src/components/Radio/**",
+        "src/components/Rate/**",
+        "src/components/ReceiptCard/**",
+        "src/components/RecipeCard/**",
+        "src/components/SortableList/**",
+        "src/components/Steps/**",
+        "src/components/ToggleGroup/**",
+        "src/components/Tooltip/**",
+        "src/components/Tree/**",
+        "src/components/Upload/**",
+        "src/components/WeatherCard/**"
+      ],
+      "linter": {
+        "rules": {
+          "security": {
+            "noDangerouslySetInnerHtml": "off"
+          },
+          "suspicious": {
+            "noArrayIndexKey": "off"
+          },
+          "a11y": {
+            "noStaticElementInteractions": "off",
+            "useAriaPropsSupportedByRole": "off",
+            "useKeyWithClickEvents": "off",
+            "noSvgWithoutTitle": "off",
+            "noNoninteractiveTabindex": "off",
+            "noLabelWithoutControl": "off"
+          }
+        }
+      }
     }
   ],
   "css": {

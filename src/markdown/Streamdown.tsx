@@ -1,15 +1,21 @@
 // The family streaming markdown renderer (the ZJSearch MarkdownAnswer
 // architecture, package-shaped): content grows while an AI run streams, so
 // the renderer
-//   1. holds back a trailing fragment whose structure is still open
+//   1. splits the stream into top-level blocks (remark tokenizer — cheap)
+//      and MEMOIZES every settled block: finished paragraphs/tables/fences
+//      stop re-rendering while the tail keeps growing (the lobehub
+//      streamdown block-freeze doctrine),
+//   2. holds back the trailing open fragment whose structure is still open
 //      (holdBackTail — a half link/fence/math block must not paint),
-//   2. normalizes CJK emphasis spacing (normalizeEmphasis),
-//   3. lazy-loads math only when the stream has actually emitted `$$..$$`.
-// The component is memo-friendly: pass stable `components` — a fresh object
-// rebuilds the whole tree per tick and flickers diagrams.
+//   3. normalizes CJK emphasis spacing (normalizeEmphasis),
+//   4. lazy-loads math only when the stream has actually emitted `$$..$$`.
+// New blocks fade up on first mount; memoized blocks never replay the
+// animation. The component is memo-friendly: pass stable `components`.
 
-import { type ReactNode, useMemo } from "react";
+import type { ReactNode } from "react";
+import { memo, useMemo } from "react";
 
+import { splitBlocks } from "./blockSplit.ts";
 import { Markdown } from "./Markdown.tsx";
 import { holdBackTail, normalizeEmphasis } from "./plugins.ts";
 
@@ -24,16 +30,36 @@ export interface StreamdownProps {
   components?: Record<string, (props: Record<string, unknown>) => ReactNode>;
 }
 
-/** The family streaming markdown renderer (ZJ streamdown). */
-export function Streamdown({ content, settled = false, className, components }: StreamdownProps) {
-  const visible = useMemo(() => {
-    const held = holdBackTail(content, settled);
-    return normalizeEmphasis(held);
-  }, [content, settled]);
-
+const MemoBlock = memo(function MemoBlock({
+  raw,
+  className,
+  components,
+}: {
+  raw: string;
+  className?: string;
+  components?: StreamdownProps["components"];
+}) {
   return (
     <Markdown className={className} components={components}>
-      {visible}
+      {raw}
     </Markdown>
+  );
+});
+
+/** The family streaming markdown renderer (ZJ streamdown). */
+export function Streamdown({ content, settled = false, className, components }: StreamdownProps) {
+  const blocks = useMemo(() => splitBlocks(content), [content]);
+  return (
+    <div className={className}>
+      {blocks.map((block, i) => {
+        const isTail = i === blocks.length - 1 && !settled;
+        const visible = isTail ? normalizeEmphasis(holdBackTail(block.raw, false)) : block.raw;
+        return (
+          <div className="animate-fade-up" key={block.startOffset}>
+            <MemoBlock components={components} raw={visible} />
+          </div>
+        );
+      })}
+    </div>
   );
 }
