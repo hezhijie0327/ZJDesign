@@ -29,11 +29,11 @@ export interface TableProps<R> {
  *  the caller. */
 export function Table<R>({ columns, rows, rowKey, caption, onRowClick, className }: TableProps<R>) {
   return (
-    <div className={cn("overflow-x-auto rounded-2xl border border-line bg-surface shadow-card", className)}>
+    <div className={cn("overflow-x-auto rounded-xl border border-line bg-surface", className)}>
       <table className="w-full border-collapse text-left text-sm">
         <caption className={cn(META, "sr-only")}>{caption}</caption>
         <thead>
-          <tr className="border-b border-line/70">
+          <tr className="border-b border-line bg-surface-2/50">
             {columns.map((column) => (
               <th
                 key={column.key}

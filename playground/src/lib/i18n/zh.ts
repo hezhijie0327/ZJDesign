@@ -207,9 +207,6 @@ export const ZH: Record<StringKey, string> = {
   "demo.charts.areaChart": "迷你趋势的填充版，单序列。",
   "demo.charts.barList": "权重条 + 等宽表格数字——排行列表、流量 Top-N。",
   "demo.charts.donutChart": "占比环 + 家族金色阶梯与图例。",
-  "demo.charts.pieChart": "环形图的实心版——扇形填充，同一阶梯。",
-  "demo.charts.segmentLine": "一条线，两种读法：参考线上方 ok 色、下方 danger 色。",
-  "demo.charts.rangeLine": "单色面积 + 描边，有界窗口内的单序列。",
   "demo.paper.tape": "种子物理胶带——同种子确定性旋转，三种角落。",
   "demo.paper.strip": "撕边纸条按钮，纸色经 --strip 变量注入。",
   "demo.paper.note": "撕边便签纸，胶带钉住。",
@@ -381,9 +378,6 @@ export const ZH: Record<StringKey, string> = {
   "demoTitle.charts.areaChart": "面积图",
   "demoTitle.charts.barList": "权重条列表",
   "demoTitle.charts.donutChart": "环形图",
-  "demoTitle.charts.pieChart": "饼图",
-  "demoTitle.charts.segmentLine": "分段线",
-  "demoTitle.charts.rangeLine": "区间线",
   "demoTitle.paper.tape": "胶带",
   "demoTitle.paper.strip": "撕边纸条",
   "demoTitle.paper.note": "便签纸",
@@ -708,6 +702,10 @@ export const ZH: Record<StringKey, string> = {
   "crypto.submitHint": "演示信封密码：ZJDesign。重新上锁后再解锁是即时的（bundle 缓存）。",
 
   // charts
+  "demoTitle.charts.segmentLine": "分段线",
+  "demoTitle.charts.rangeLine": "区间线",
+  "demo.charts.segmentLine": "一条线两种读数:参考线上 ok,线下 danger。",
+  "demo.charts.rangeLine": "单色面积 + 描边,一个序列的有界窗口。",
   "demo.charts.segmentNote": "参考线 106——上方 ok 色、下方 danger 色（中文惯例可翻转）",
 
   // paper

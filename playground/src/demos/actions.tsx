@@ -10,7 +10,7 @@ import {
   Switch,
   toast,
 } from "@hezhijie0327/zjdesign";
-import { MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
+import { cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { Camera, Save, Settings } from "lucide-react";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
@@ -179,14 +179,23 @@ export function KbdDemo() {
   return (
     <DemoCard>
       <div className="flex flex-wrap items-center gap-3">
-        <span className={MONO_CHIP}>
-          <Kbd>Ctrl</Kbd>
-          <Kbd>K</Kbd>
+        <span className={cn(MONO_CHIP, "gap-1.5")}>
+          <Kbd bare>Ctrl</Kbd>
+          <span aria-hidden="true" className="text-ink-3/60">
+            +
+          </span>
+          <Kbd bare>K</Kbd>
         </span>
-        <span className={MONO_CHIP}>
-          <Kbd>⌘</Kbd>
-          <Kbd>⇧</Kbd>
-          <Kbd>P</Kbd>
+        <span className={cn(MONO_CHIP, "gap-1.5")}>
+          <Kbd bare>⌘</Kbd>
+          <span aria-hidden="true" className="text-ink-3/60">
+            +
+          </span>
+          <Kbd bare>⇧</Kbd>
+          <span aria-hidden="true" className="text-ink-3/60">
+            +
+          </span>
+          <Kbd bare>P</Kbd>
         </span>
         <span className="text-sm text-ink-2">{t("label.keybinds")}</span>
       </div>

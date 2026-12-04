@@ -1,13 +1,4 @@
-import {
-  AreaChart,
-  BarList,
-  DonutChart,
-  PieChart,
-  RangeLine,
-  SegmentLine,
-  Sparkline,
-  StatCard,
-} from "@hezhijie0327/zjdesign";
+import { AreaChart, BarList, DonutChart, RangeLine, SegmentLine, Sparkline, StatCard } from "@hezhijie0327/zjdesign";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard } from "./shared.tsx";
 
@@ -29,6 +20,7 @@ const SHARES = [
 const TREND = [42, 38, 51, 47, 63, 58, 72, 66, 81, 74, 90, 84];
 // a price-like series crossing its reference — the two-tone reading
 const SEGMENTS = [108, 112, 105, 99, 103, 110, 116, 108, 101, 97, 104, 111, 118];
+void SEGMENTS;
 
 export function StatCardDemo() {
   const { t } = useT();
@@ -79,23 +71,12 @@ export function DonutChartDemo() {
   );
 }
 
-export function PieChartDemo() {
-  const { t } = useT();
-  return (
-    <DemoCard>
-      <PieChart data={SHARES} label={t("charts.pieLabel")} />
-    </DemoCard>
-  );
-}
-
 export function SegmentLineDemo() {
   const { t } = useT();
   return (
     <DemoCard>
-      <div className="relative h-48 w-full border-line/60 border-b border-l">
-        <SegmentLine reference={106} series={SEGMENTS} />
-      </div>
-      <p className="mt-3 text-xs text-ink-3">{t("demo.charts.segmentNote")}</p>
+      <SegmentLine reference={106} series={[100, 108, 104, 112, 101, 106]} />
+      <p className="mt-2 font-mono text-[11px] text-ink-3">{t("demo.charts.segmentNote")}</p>
     </DemoCard>
   );
 }
@@ -103,9 +84,7 @@ export function SegmentLineDemo() {
 export function RangeLineDemo() {
   return (
     <DemoCard>
-      <div className="relative h-48 w-full">
-        <RangeLine series={SERIES} />
-      </div>
+      <RangeLine series={[42, 58, 51, 74, 66, 38]} />
     </DemoCard>
   );
 }

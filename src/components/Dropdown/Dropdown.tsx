@@ -270,7 +270,7 @@ export function Dropdown({
             <div
               aria-label={accessibleName}
               className={cn(
-                "fixed z-50 max-h-80 overflow-auto rounded-2xl border border-line bg-surface py-1.5 shadow-pop",
+                "fixed z-50 max-h-80 overflow-auto rounded-xl border border-line bg-surface p-1 shadow-pop",
                 SCROLLBAR_NONE,
                 menuClosing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
                 menuClassName,
@@ -288,9 +288,10 @@ export function Dropdown({
                         must not nest interactive descendants */}
                     <button
                       aria-selected={selected}
-                      className={`flex w-full items-center justify-between gap-4 px-4 py-2 text-left text-[13px] ${
-                        index === active ? "bg-surface-2" : ""
-                      }`}
+                      className={cn(
+                        "mx-1 flex w-[calc(100%-0.5rem)] items-center justify-between gap-4 rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors hover:bg-surface-2",
+                        index === active && "bg-surface-2",
+                      )}
                       onClick={() => pick(index)}
                       onMouseEnter={() => {
                         setActive(index);

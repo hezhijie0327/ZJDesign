@@ -552,6 +552,20 @@ export const GROUPS: DemoGroup[] = [
     nameKey: "section.charts",
     demos: [
       {
+        id: "segment-line",
+        title: "SegmentLine",
+        titleKey: `demoTitle.charts.segmentLine` as StringKey,
+        descKey: "demo.charts.segmentLine",
+        component: demo("charts", "SegmentLineDemo"),
+      },
+      {
+        id: "range-line",
+        title: "RangeLine",
+        titleKey: `demoTitle.charts.rangeLine` as StringKey,
+        descKey: "demo.charts.rangeLine",
+        component: demo("charts", "RangeLineDemo"),
+      },
+      {
         id: "stat-card",
         title: "StatCard",
         titleKey: `demoTitle.charts.statCard` as StringKey,
@@ -585,27 +599,6 @@ export const GROUPS: DemoGroup[] = [
         titleKey: `demoTitle.charts.donutChart` as StringKey,
         descKey: "demo.charts.donutChart",
         component: demo("charts", "DonutChartDemo"),
-      },
-      {
-        id: "pie-chart",
-        title: "PieChart",
-        titleKey: `demoTitle.charts.pieChart` as StringKey,
-        descKey: "demo.charts.pieChart",
-        component: demo("charts", "PieChartDemo"),
-      },
-      {
-        id: "segment-line",
-        title: "SegmentLine",
-        descKey: "demo.charts.segmentLine",
-        titleKey: `demoTitle.charts.segmentLine` as StringKey,
-        component: demo("charts", "SegmentLineDemo"),
-      },
-      {
-        id: "range-line",
-        title: "RangeLine",
-        titleKey: `demoTitle.charts.rangeLine` as StringKey,
-        descKey: "demo.charts.rangeLine",
-        component: demo("charts", "RangeLineDemo"),
       },
       {
         id: "line-chart",

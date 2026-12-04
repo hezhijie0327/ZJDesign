@@ -147,7 +147,7 @@ export function DatePicker({
         : label
     : current || label;
 
-  const dayCell = (d: Date, i: number) => {
+  const dayCell = (d: Date) => {
     const day = iso(d);
     const outside = d.getMonth() !== view.m;
     const isEndpoint = (range && (day === selFrom || (selTo && day === selTo))) || (!range && day === current);
@@ -280,11 +280,11 @@ export function DatePicker({
                 return (
                   <Fragment key={`wrow-${d ? iso(d) : `pad-${i}`}`}>
                     {week}
-                    {dayCell(d, i)}
+                    {dayCell(d)}
                   </Fragment>
                 );
               }
-              return dayCell(d, i);
+              return dayCell(d);
             })}
           </div>
         </div>

@@ -136,9 +136,6 @@ export const EN = {
   "demo.charts.areaChart": "The sparkline's filled sibling for one series.",
   "demo.charts.barList": "Weight bars with mono tabular figures — ranked lists, traffic top-N.",
   "demo.charts.donutChart": "Share-of-total ring with the family gold ladder and legend.",
-  "demo.charts.pieChart": "The donut's solid sibling — filled wedges, same ladder.",
-  "demo.charts.segmentLine": "One line, two readings: ok above the reference, danger below.",
-  "demo.charts.rangeLine": "Single-tone area + stroke for one series over a bounded window.",
   "demo.paper.tape": "Seeded physics tape — deterministic rotation per seed, three corners.",
   "demo.paper.strip": "Torn-edge strip button via the --strip variable.",
   "demo.paper.note": "Torn-edge note paper pinned by tape.",
@@ -393,9 +390,6 @@ export const EN = {
   "demoTitle.charts.areaChart": "AreaChart",
   "demoTitle.charts.barList": "BarList",
   "demoTitle.charts.donutChart": "DonutChart",
-  "demoTitle.charts.pieChart": "PieChart",
-  "demoTitle.charts.segmentLine": "SegmentLine",
-  "demoTitle.charts.rangeLine": "RangeLine",
   "demoTitle.paper.tape": "Tape",
   "demoTitle.paper.strip": "paper-strip",
   "demoTitle.paper.note": "paper-note",
@@ -748,6 +742,10 @@ export const EN = {
     "Fixture envelope password: ZJDesign. Re-unlocking after a re-lock is instant (the bundle cache).",
 
   // charts
+  "demoTitle.charts.segmentLine": "SegmentLine",
+  "demoTitle.charts.rangeLine": "RangeLine",
+  "demo.charts.segmentLine": "One line, two readings: ok above the reference, danger below.",
+  "demo.charts.rangeLine": "Single-tone area + stroke for one series over a bounded window.",
   "demo.charts.segmentNote": "reference 106 — ok above, danger below (flippable for zh conventions)",
 
   // paper
