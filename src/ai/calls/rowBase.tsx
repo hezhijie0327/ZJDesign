@@ -159,6 +159,18 @@ export function DebugPanes({ call, rawArgs }: { call: AiSearchCall; rawArgs: str
 // components identity (the MarkdownAnswer memoization lesson).
 const READ_MD_COMPONENTS = markdownComponents([], undefined, true, false);
 
+/** markitdown turns block content inside an <a> (nav menus, card links)
+    into link text carrying BLANK LINES -- CommonMark rejects a blank line
+    inside link text, so the whole construct falls back to literal
+    brackets and the reading pane shows raw `[text ...](url)` runs.
+    Folding the inner whitespace into one space restores the link; a
+    single-newline link text is legal markdown and stays untouched. */
+function foldBrokenLinkText(text: string): string {
+  return text.replace(/\[[^\]\n]*(?:\n[^\]\n]*)*\]\([^)\n]*\)/g, (link) =>
+    /\n\s*\n/.test(link) ? link.replace(/\s*\n\s*/g, " ") : link,
+  );
+}
+
 /** The READ surface's markdown body (the tool row reading pane, the
     knowledge inspector's crawled full text -- every consumer of collected
     page material): the family renderer over EMPTY-meta mapping, on the
@@ -173,7 +185,7 @@ export function ReadMarkdown({ text, className = "" }: { text: string; className
       dir="auto"
     >
       <Markdown components={READ_MD_COMPONENTS} normalize>
-        {text}
+        {foldBrokenLinkText(text)}
       </Markdown>
     </div>
   );
