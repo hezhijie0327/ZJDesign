@@ -140,8 +140,10 @@ export function capitalize(value: string): string {
     when it is non-empty, else a decoded URL filename — image results often
     carry an empty title and an empty alt leaves the wrapping button/link
     without an accessible name (Lighthouse button-name / link-name). */
-export function imageAlt(result: { title_text: string; url: string }): string {
-  const title = result.title_text.trim();
+export function imageAlt(result: { title?: string; title_text?: string; url: string }): string {
+  // title-OR-title_text with an empty-safe trim: the Lightbox gallery also
+  // carries hand-built entries (the infobox image) that only set `title`
+  const title = (result.title_text ?? result.title ?? "").trim();
   if (title) {
     return title;
   }
