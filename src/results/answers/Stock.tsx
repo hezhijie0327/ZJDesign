@@ -82,9 +82,14 @@ export function StockAnswer({ answer }: { answer: Extract<AnswerData, { template
   const fmtChange = change.toFixed(2);
   const fmtChangePercent = changePercent.toFixed(2);
 
-  const [range, setRange] = useState<RangeKey>("1D");
+  // the default range is the FIRST one carrying data -- sources drop empty
+  // ranges (a US intraday goes missing outside market hours / on a flaky
+  // fetch), and a hardcoded 1D default then rendered an empty chart with
+  // no way back to the previous view
+  const availableRanges = RANGES.filter((key) => (ranges[key]?.candles.length ?? 0) > 1);
+  const [range, setRange] = useState<RangeKey>(() => availableRanges[0] ?? "1D");
   const [hover, setHover] = useState<number | null>(null);
-  const active: StockSeries = ranges[range] ?? ranges["1D"] ?? { labels: [], candles: [] };
+  const active: StockSeries = ranges[range] ?? ranges[availableRanges[0] ?? "1D"] ?? { labels: [], candles: [] };
   const candles = active.candles;
   const closes = candles.map((c) => c[3]);
   const hoverClose = hover !== null ? closes[hover] : undefined;

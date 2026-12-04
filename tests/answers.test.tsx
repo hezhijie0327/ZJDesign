@@ -75,7 +75,15 @@ describe("Answers render boundary", () => {
         change: null,
         change_percent: null,
         previous_close: null,
-        ranges: {},
+        ranges: {
+          "1M": {
+            labels: ["2026-11-20", "2026-11-21"],
+            candles: [
+              [340, 348, 339, 346, 900],
+              [346, 350, 344, 347, 900],
+            ],
+          },
+        },
       },
     } as unknown as AnswerData;
     render(
@@ -87,6 +95,9 @@ describe("Answers render boundary", () => {
     // the null hero numbers degrade to the zero-change string (text nodes
     // split across the icon/spans, so match the section text)
     expect(document.querySelector("section")?.textContent ?? "").toContain("0.00");
+    // no 1D in the payload: the chart falls to the first available range
+    // (the hardcoded 1D default rendered an empty chart, live bug shape)
+    expect(document.querySelector("section")?.querySelector("svg")).toBeTruthy();
   });
 
   it("degrades a stock answer without its payload to the raw text", () => {
