@@ -40,7 +40,13 @@ const fullStock: AnswerData = {
     as_of_date: "2026-12-04",
     as_of_time: "",
     ranges: {
-      "1D": { labels: ["10:00"], candles: [[100, 101, 99, 100.5, 123]] },
+      "1D": {
+        labels: ["10:00", "10:05"],
+        candles: [
+          [100, 101, 99, 100.5, 123],
+          [100.5, 101.5, 100, 101, 130],
+        ],
+      },
     },
   },
 } as unknown as AnswerData;
@@ -54,6 +60,10 @@ describe("Answers render boundary", () => {
     );
     expect(screen.getByText("Apple Inc.")).toBeTruthy();
     expect(screen.getByText("+1.50 (+1.52%)")).toBeTruthy();
+    // the range pills speak the catalog, never raw keys (the keys were
+    // missing from the package catalog after the client-side move)
+    expect(screen.getByText("1D")).toBeTruthy();
+    expect(screen.queryByText("range_1d")).toBeNull();
   });
 
   it("degrades null hero numbers instead of crashing (partial payload)", () => {
