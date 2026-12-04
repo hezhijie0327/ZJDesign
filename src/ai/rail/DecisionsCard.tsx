@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { ChevronDown, CircleHelp, CornerDownRight, Scale } from "lucide-react";
+import { ChevronDown, CircleHelp, ImageOff, Scale } from "lucide-react";
 import { useState } from "react";
 import { CapList, Collapse, Meter, RunHeader } from "../../components/index.ts";
+import { useImgFallback } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { formatMs, formatScore } from "../../lib/format.ts";
 import type { AiDecision } from "../types.ts";
@@ -63,7 +64,7 @@ export function AnswerValue({ answer }: { answer: unknown }) {
     return (
       <div className="mt-0.5 space-y-0.5">
         <ProbBar highlight={yes >= 0.5} label={t("ai_dec_yes")} pct={yes} />
-        <ProbBar label={t("ai_dec_no")} pct={1 - yes} />
+        <ProbBar highlight={yes < 0.5} label={t("ai_dec_no")} pct={1 - yes} />
       </div>
     );
   }
@@ -133,6 +134,42 @@ function isPrimitiveAnswer(value: Record<string, unknown>): boolean {
   return "noul" in value || value.type === "noul" || value.type === "choice" || value.type === "score";
 }
 
+/** The judgment's visual evidence row: the call's image URLs (shared +
+    per-question) as small square thumbnails -- a visual verdict shows
+    WHAT was judged.  Dead URLs swap to the failed glyph (the MdImage
+    way); no lightbox here (a rail card, not a reading surface -- the
+    thumbnail's title carries the ref name). */
+function DecisionImages({ images }: { images: string[] }) {
+  return (
+    <div className="mt-1.5 flex flex-wrap gap-1.5">
+      {images.map((url, index) => (
+        <DecisionImage alt={`image-${index + 1}`} key={url} src={url} />
+      ))}
+    </div>
+  );
+}
+
+function DecisionImage({ alt, src }: { alt: string; src: string }) {
+  const [failed, markFailed] = useImgFallback(src);
+  return failed ? (
+    <span
+      className="flex size-16 items-center justify-center rounded-md border border-line bg-surface-2/60 text-ink-3"
+      title={alt}
+    >
+      <ImageOff aria-hidden="true" className="size-4" />
+    </span>
+  ) : (
+    <img
+      alt={alt}
+      className="size-16 rounded-md border border-line object-cover"
+      loading="lazy"
+      onError={markFailed}
+      src={src}
+      title={alt}
+    />
+  );
+}
+
 function DecisionBody({ decision }: { decision: AiDecision }) {
   const asObject =
     decision.answer && typeof decision.answer === "object" ? (decision.answer as Record<string, unknown>) : null;
@@ -151,6 +188,7 @@ function DecisionBody({ decision }: { decision: AiDecision }) {
         </p>
       </div>
     ) : null;
+  const images = decision.images?.length ? <DecisionImages images={decision.images} /> : null;
 
   // ── The named verdict map (the universal shape): evaluate / plan_review /
   //    coverage /
@@ -178,6 +216,7 @@ function DecisionBody({ decision }: { decision: AiDecision }) {
     return (
       <div className="rounded-lg bg-surface-2/50 px-2.5 py-2 text-[13px] leading-relaxed">
         {bareKeys ? questionLine : null}
+        {images}
         <div className="mt-1.5 space-y-2">
           {rows.map((row) => (
             <div key={row.key}>
@@ -186,11 +225,11 @@ function DecisionBody({ decision }: { decision: AiDecision }) {
                   {row.label}
                 </p>
               )}
-              <div className="mt-0.5 flex items-start gap-1.5">
-                <CornerDownRight aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-ink-3" />
-                <div className="min-w-0 flex-1">
-                  <AnswerValue answer={row.value} />
-                </div>
+              {/* the verdict sits under its label, indented one step -- no
+                  pointer glyph: an arrow beside the label read as pointing
+                  at the QUESTION (the user-reported misread) */}
+              <div className="mt-0.5 ps-4">
+                <AnswerValue answer={row.value} />
               </div>
             </div>
           ))}
@@ -203,6 +242,7 @@ function DecisionBody({ decision }: { decision: AiDecision }) {
     return (
       <div className="rounded-lg bg-surface-2/50 px-2.5 py-2 text-[13px] leading-relaxed">
         {questionLine}
+        {images}
         <AnswerValue answer={asObject} />
       </div>
     );
@@ -212,6 +252,7 @@ function DecisionBody({ decision }: { decision: AiDecision }) {
     return (
       <div className="rounded-lg bg-surface-2/50 px-2.5 py-2 text-[13px] leading-relaxed">
         {questionLine}
+        {images}
         <pre
           className="mt-1 max-h-40 overflow-y-auto overscroll-contain whitespace-pre-wrap break-words text-xs text-ink-2"
           dir="ltr"
