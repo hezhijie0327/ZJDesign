@@ -196,6 +196,9 @@ export const browseView: ToolView = {
         }
         return t(call.n === 1 ? "ai_browser_element_one" : "ai_browser_elements", { n: String(call.n) });
       case "read":
+      case "fetch":
+        // the fetched document's pane rides the same settlement fields --
+        // the chars metric reads identically on both rows
         if (call.chars) {
           return t("ai_page_chars", { n: String(call.chars) });
         }
