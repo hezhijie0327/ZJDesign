@@ -30,11 +30,14 @@ export function DonutChart({ data, centerValue, centerLabel, className, label }:
     return (
       <circle
         className="transition-all"
-        strokeDashoffset={dashoffset}
+        cx="21"
+        cy="21"
         fill="none"
         key={slice.label}
+        r="15.9155"
         stroke={CHART_SERIES[i % CHART_SERIES.length]}
         strokeDasharray={dash}
+        strokeDashoffset={dashoffset}
         strokeWidth="6"
       >
         <title>{`${slice.label}: ${slice.value.toLocaleString()} (${pct.toFixed(1)}%)`}</title>
