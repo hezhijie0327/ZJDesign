@@ -44,8 +44,12 @@ export default defineConfig([
       /^@giscus\/react(?:\/|$)/,
     ],
     copy: [
-      { from: "src/tokens", to: "dist/tokens" },
-      { from: "favicons", to: "dist/favicons" },
+      // tsdown 0.23: `from` is a glob and copies flatten by default — a bare
+      // directory `from` now nests the source folder UNDER `to` (dist/tokens/
+      // tokens/...). Flat css lands flat in dist/tokens/; favicons keeps its
+      // png/<app>/ structure (flatten: false).
+      { from: "src/tokens/**", to: "dist/tokens" },
+      { from: "favicons/**", to: "dist/favicons", flatten: false },
     ],
   },
 ]);
