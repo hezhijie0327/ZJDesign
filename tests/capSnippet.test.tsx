@@ -97,9 +97,11 @@ describe("Snippet", () => {
 });
 
 function GraceHarness({ graceMs }: { graceMs?: number }) {
-  const [isFailed] = useImgFallback("https://example.com/slow.jpg", { graceMs });
+  const [isFailed, , ref] = useImgFallback("https://example.com/slow.jpg", { graceMs });
   harnessFailed = isFailed;
-  return null;
+  // the hook needs a real img: the grace clock arms on loadstart (a request
+  // that never started — a lazy img below the fold — never times out)
+  return <img alt="" ref={ref} src="https://example.com/slow.jpg" />;
 }
 
 let harnessFailed: boolean | undefined;
@@ -107,8 +109,12 @@ let harnessFailed: boolean | undefined;
 describe("useImgFallback grace", () => {
   it("times a hung source out to failed within the grace window", () => {
     vi.useFakeTimers();
-    render(<GraceHarness graceMs={12000} />);
+    const { container } = render(<GraceHarness graceMs={12000} />);
     expect(harnessFailed).toBe(false);
+    const img = container.querySelector("img");
+    act(() => {
+      img!.dispatchEvent(new Event("loadstart"));
+    });
     act(() => {
       vi.advanceTimersByTime(11999);
     });

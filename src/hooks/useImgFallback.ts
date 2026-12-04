@@ -50,21 +50,32 @@ export function useImgFallback(
 ] {
   const [failed, setFailed] = useState(!src);
   const [loaded, setLoaded] = useState(false);
+  // the request has actually started: a lazy img outside the viewport has
+  // not started anything, and its wait must not read as a hung request
+  const [started, setStarted] = useState(false);
   const graceMs = options?.graceMs;
-  // the grace clock: armed while the request has neither settled, cleared
-  // by either outcome (markFailed / markLoaded)
+  // the grace clock: armed only once the request is in flight, cleared by
+  // either outcome (markFailed / markLoaded)
   useEffect(() => {
-    if (graceMs === undefined || loaded || failed) {
+    if (graceMs === undefined || loaded || failed || !started) {
       return;
     }
     const timer = window.setTimeout(() => setFailed(true), graceMs);
     return () => window.clearTimeout(timer);
-  }, [failed, graceMs, loaded]);
+  }, [failed, graceMs, loaded, started]);
   const markFailed = useCallback(() => setFailed(true), []);
   const markLoaded = useCallback(() => setLoaded(true), []);
   const ref = useCallback((img: HTMLImageElement | null) => {
     if (img) {
       rearmSettledImage(img);
+      // a request already in flight (a cached eager hit settled before the
+      // ref ran) shows a non-empty currentSrc; a lazy img still waiting for
+      // the viewport arms here and starts its grace when the fetch begins
+      if (img.currentSrc !== "") {
+        setStarted(true);
+      } else {
+        img.addEventListener("loadstart", () => setStarted(true), { once: true });
+      }
     }
   }, []);
   return [failed || !src, markFailed, ref, loaded, markLoaded] as const;
