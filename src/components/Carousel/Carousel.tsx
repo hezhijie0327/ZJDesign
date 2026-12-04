@@ -31,7 +31,7 @@ export function Carousel({ slides, label, noArrows, className }: CarouselProps) 
   return (
     <div className={cn("relative", className)} role="region" aria-label={label} aria-roledescription="carousel">
       <div
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:w-full [&>*]:shrink-0 [&>*]:snap-center"
+        className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:flex [&>*]:w-full [&>*]:shrink-0 [&>*]:snap-center [&>*]:items-center [&>*]:justify-center [&>*]:min-h-24"
         onScroll={(event) => {
           const el = event.currentTarget;
           setIndex(Math.round(el.scrollLeft / Math.max(el.clientWidth, 1)));

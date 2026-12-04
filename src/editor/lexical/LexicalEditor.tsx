@@ -18,7 +18,6 @@ import { type HTMLAttributes, type Ref, useEffect, useRef } from "react";
 
 import { cn } from "../../styles/index.ts";
 import { EditorToolbar } from "./EditorToolbar.tsx";
-import { SlashMenu } from "./SlashMenu.tsx";
 import { ZJ_TRANSFORMERS } from "./transformers.ts";
 
 export type { EditorFormat } from "./EditorToolbar.tsx";
@@ -171,7 +170,9 @@ export function LexicalEditor({
           />
         </div>
         <MarkdownShortcutPlugin transformers={[...ZJ_TRANSFORMERS]} />
-        <SlashMenu />
+        {/* SlashMenu/MentionMenu stay experimental (off): the hand-rolled
+           typeahead trigger crashed the surface on real typing — re-enable
+           after re-landing them on useBasicTypeaheadTriggerMatch. */}
         <HistoryPlugin />
         <OnChangePlugin
           ignoreSelectionChange
