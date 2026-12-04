@@ -26,7 +26,9 @@ function answerKey(answer: AnswerData, index: number): string {
     case "answer/weather.html":
       return `weather-${answer.service}-${index}`;
     case "answer/stock.html":
-      return `stock-${answer.data.symbol}-${index}`;
+      // data-optional: a payload-less stock answer must key (and degrade
+      // to the legacy renderer) instead of taking the page down
+      return `stock-${answer.data?.symbol ?? "na"}-${index}`;
     default:
       return `legacy-${answer.engine}-${index}`;
   }
@@ -97,8 +99,12 @@ export const Answers = memo(function Answers({ answers, query }: { answers: Answ
               <TranslationsAnswer answer={answer} query={query} />
             ) : answer.template === "answer/weather.html" ? (
               <WeatherAnswer answer={answer} sources={weatherSources} />
-            ) : answer.template === "answer/stock.html" ? (
+            ) : answer.template === "answer/stock.html" && answer.data ? (
               <StockAnswer answer={answer} />
+            ) : answer.template === "answer/stock.html" ? (
+              // a stock answer without its payload degrades to the raw
+              // text -- the payload-bound card would crash on it
+              <LegacyAnswer answer={{ ...answer, template: "answer/legacy.html", data: undefined }} />
             ) : (
               <LegacyAnswer answer={answer} />
             )}

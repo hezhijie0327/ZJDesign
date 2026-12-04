@@ -20,11 +20,19 @@ type RangeKey = "1D" | "5D" | "1M" | "YTD" | "1Y" | "5Y" | "MAX";
 const RANGES: RangeKey[] = ["1D", "5D", "1M", "YTD", "1Y", "5Y", "MAX"];
 
 function fmtNum(value: number, locale: string): string {
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
+  try {
+    return new Intl.NumberFormat(locale || "en", { maximumFractionDigits: 2 }).format(value);
+  } catch {
+    return new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(value);
+  }
 }
 
 function fmtCompact(value: number, locale: string): string {
-  return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 2 }).format(value);
+  try {
+    return new Intl.NumberFormat(locale || "en", { notation: "compact", maximumFractionDigits: 2 }).format(value);
+  } catch {
+    return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 2 }).format(value);
+  }
 }
 
 function rangeLabel(range: RangeKey, t: AiTranslate): string {
@@ -57,24 +65,33 @@ export function StockAnswer({ answer }: { answer: Extract<AnswerData, { template
   const locale = String(useZjLocale());
   const redUp = locale.startsWith("zh");
   const d: StockAnswerPayload = answer.data;
-  const up = d.change >= 0;
+  // render-boundary hardening: a malformed/partial payload must degrade to
+  // a readable card, never take the whole results page down (the streamed
+  // contract's fail-safe) -- every hero number reads through a default
+  const change = d.change ?? 0;
+  const changePercent = d.change_percent ?? 0;
+  const price = d.price ?? 0;
+  const ranges: StockAnswerPayload["ranges"] = d.ranges ?? {};
+  const up = change >= 0;
   const bullText = redUp ? "text-danger" : "text-ok";
   const bearText = redUp ? "text-ok" : "text-danger";
   const bullStroke = redUp ? "stroke-danger" : "stroke-ok";
   const bearStroke = redUp ? "stroke-ok" : "stroke-danger";
   const tone = up ? bullText : bearText;
   const sign = up ? "+" : "";
+  const fmtChange = change.toFixed(2);
+  const fmtChangePercent = changePercent.toFixed(2);
 
   const [range, setRange] = useState<RangeKey>("1D");
   const [hover, setHover] = useState<number | null>(null);
-  const active: StockSeries = d.ranges[range] ?? d.ranges["1D"] ?? { labels: [], candles: [] };
+  const active: StockSeries = ranges[range] ?? ranges["1D"] ?? { labels: [], candles: [] };
   const candles = active.candles;
   const closes = candles.map((c) => c[3]);
   const hoverClose = hover !== null ? closes[hover] : undefined;
   // one shared projection for the 1D segments and every overlay: the
   // previous-close reference joins the domain so the dashed line, the
   // polyline and the hover dot all agree on the vertical mapping
-  const scale = makeChartScale(closes, range === "1D" ? [d.previous_close] : []);
+  const scale = makeChartScale(closes, range === "1D" ? [d.previous_close ?? change] : []);
 
   const stats: Array<[string, string]> = (
     [
@@ -113,20 +130,20 @@ export function StockAnswer({ answer }: { answer: Extract<AnswerData, { template
 
       {/* price hero */}
       <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="text-4xl font-semibold tabular-nums text-ink">{d.price}</span>
+        <span className="text-4xl font-semibold tabular-nums text-ink">{d.price ?? "–"}</span>
         <span className="text-sm text-ink-3">{d.currency}</span>
         <span className={`inline-flex items-center gap-0.5 text-sm font-medium tabular-nums ${tone}`}>
           {up ? <ArrowUpRight className="size-4" /> : <ArrowDownRight className="size-4" />}
           {sign}
-          {d.change.toFixed(2)} ({sign}
-          {d.change_percent.toFixed(2)}%)
+          {fmtChange} ({sign}
+          {fmtChangePercent}%)
         </span>
       </div>
 
       {/* range pills */}
-      {Object.keys(d.ranges).length > 0 ? (
+      {Object.keys(ranges).length > 0 ? (
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {RANGES.filter((key) => (d.ranges[key]?.candles.length ?? 0) > 1).map((key) => (
+          {RANGES.filter((key) => (ranges[key]?.candles.length ?? 0) > 1).map((key) => (
             <button
               className={`${SEGMENT_TOUCH_SM} rounded-full px-3 ${key === range ? SEGMENT_TOUCH_ACTIVE : "bg-surface-2 text-ink-2 hover:text-ink"}`}
               key={key}
@@ -166,14 +183,14 @@ export function StockAnswer({ answer }: { answer: Extract<AnswerData, { template
               <div
                 aria-hidden="true"
                 className="absolute inset-x-0 border-t border-dashed border-danger/60"
-                style={{ top: `${scale.yPct(d.previous_close)}%` }}
+                style={{ top: `${scale.yPct(d.previous_close ?? change)}%` }}
               />
             ) : null}
             {range === "1D" ? (
               <SegmentLine
                 bearStroke={bearStroke}
                 bullStroke={bullStroke}
-                reference={d.previous_close}
+                reference={d.previous_close ?? change}
                 series={closes}
               />
             ) : (
@@ -222,7 +239,7 @@ export function StockAnswer({ answer }: { answer: Extract<AnswerData, { template
                   hover !== null && hoverClose !== undefined ? tone : "text-ink"
                 }`}
               >
-                {fmtNum(hoverClose ?? d.price, "en")}
+                {fmtNum(hoverClose ?? price, "en")}
               </span>
             </div>
             {/* hover tooltip */}
