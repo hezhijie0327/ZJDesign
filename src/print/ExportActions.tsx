@@ -1,4 +1,4 @@
-import { CopyButton } from "../components/CopyButton/index.ts";
+import { CopyButton } from "../elements/CopyButton/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { cn } from "../styles/index.ts";
 import { PrintButton } from "./PrintButton.tsx";

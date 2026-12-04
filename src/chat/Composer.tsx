@@ -1,7 +1,7 @@
 import { Send, Square } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useRef } from "react";
 
-import { AutoGrowTextarea } from "../components/AutoGrowTextarea.tsx";
+import { AutoGrowTextarea } from "../atoms/AutoGrowTextarea.tsx";
 import { useZjT } from "../i18n/index.ts";
 import { cn } from "../styles/index.ts";
 

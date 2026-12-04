@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CapList } from "../src/components/CapList/index.ts";
-import { Snippet } from "../src/components/ClampReveal/index.ts";
+import { CapList } from "../src/elements/CapList/index.ts";
+import { Snippet } from "../src/elements/ClampReveal/index.ts";
 import { useImgFallback } from "../src/hooks/index.ts";
 import { LocaleProvider } from "../src/i18n/index.ts";
 

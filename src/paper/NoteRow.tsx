@@ -1,6 +1,6 @@
 import { ArrowUpRight, Lock, Presentation } from "lucide-react";
 
-import { BareLink, type LinkComponent } from "../components/link.tsx";
+import { BareLink, type LinkComponent } from "../atoms/link.tsx";
 import { useZjT } from "../i18n/index.ts";
 import { formatDateISO } from "../lib/format.ts";
 import { CHIP, cn, LIST_ROW } from "../styles/index.ts";

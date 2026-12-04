@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { LinkComponent } from "../src/components/link.tsx";
+import type { LinkComponent } from "../src/atoms/link.tsx";
 import { NoteRow, NoteSheet } from "../src/paper/index.ts";
 
 afterEach(() => {

@@ -1,7 +1,7 @@
 import { FileMusic, FileText, Film, Play } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { FileTypeIcon } from "../components/Favicon/index.ts";
+import { FileTypeIcon } from "../atoms/Favicon/index.ts";
 import { cn, META, TILE_ACTION_DARK } from "../styles/index.ts";
 
 export interface ChatAttachment {

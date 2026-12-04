@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { GripDots } from "../components/GripDots/GripDots.tsx";
+import { GripDots } from "../atoms/GripDots/GripDots.tsx";
 import { type DragPos, useDragPosition, useIsMobile } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { Tape } from "../paper/index.ts";

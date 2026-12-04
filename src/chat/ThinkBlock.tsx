@@ -1,7 +1,7 @@
 import { Brain, ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { Collapse } from "../components/Collapse/index.ts";
+import { Collapse } from "../elements/Collapse/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { AGENT_CHIP, cn, META_TOGGLE, READ_PANE } from "../styles/index.ts";
 

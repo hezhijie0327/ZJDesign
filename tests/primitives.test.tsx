@@ -1,10 +1,10 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Popover } from "../src/components/Popover/Popover.tsx";
-import { SearchBox } from "../src/components/SearchBox/SearchBox.tsx";
-import { NumberPager } from "../src/components/SettingParts/SettingParts.tsx";
-import { Skeleton } from "../src/components/Skeleton.tsx";
+import { Skeleton } from "../src/atoms/Skeleton.tsx";
+import { Popover } from "../src/elements/Popover/Popover.tsx";
+import { SearchBox } from "../src/elements/SearchBox/SearchBox.tsx";
+import { NumberPager } from "../src/elements/SettingParts/SettingParts.tsx";
 import { useHashDismiss, useTailFollow } from "../src/hooks/index.ts";
 import { ProgressiveImage } from "../src/media/ProgressiveImage.tsx";
 

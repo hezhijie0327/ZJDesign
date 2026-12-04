@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { toast } from "../components/Toast/index.ts";
+import { toast } from "../elements/Toast/index.ts";
 import { copyText } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 

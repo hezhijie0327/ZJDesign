@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { ProgressBar } from "../components/ProgressBar/index.ts";
+import { ProgressBar } from "../atoms/ProgressBar/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { cn } from "../styles/index.ts";
 import { BackToTop } from "./BackToTop.tsx";

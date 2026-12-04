@@ -4,7 +4,7 @@ import { $getNearestNodeOfType } from "@lexical/utils";
 import { $getSelection, $isRangeSelection } from "lexical";
 import { useEffect, useState } from "react";
 
-import { Select } from "../../components/Select/index.ts";
+import { Select } from "../../elements/Select/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 
 /** The code-block language palette (the family whitelist's superset — a

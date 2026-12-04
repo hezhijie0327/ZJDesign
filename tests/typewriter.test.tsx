@@ -1,7 +1,7 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { Typewriter } from "../src/components/Typewriter/Typewriter.tsx";
+import { Typewriter } from "../src/atoms/Typewriter/Typewriter.tsx";
 
 afterEach(() => {
   cleanup();

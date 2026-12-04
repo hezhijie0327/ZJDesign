@@ -1,8 +1,8 @@
 import { X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { GripDots } from "../components/GripDots/GripDots.tsx";
-import { IconButton } from "../components/IconButton/index.ts";
+import { GripDots } from "../atoms/GripDots/GripDots.tsx";
+import { IconButton } from "../atoms/IconButton/index.ts";
 import { type DragPos, useDragPosition } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { Tape } from "../paper/index.ts";

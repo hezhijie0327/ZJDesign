@@ -1,7 +1,7 @@
 import { MoreHorizontal } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 
-import { Popover } from "../components/Popover/index.ts";
+import { Popover } from "../elements/Popover/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { CHIP_BTN, cn } from "../styles/index.ts";
 

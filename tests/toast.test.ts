@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { getToasts, subscribeToasts, toast } from "../src/components/Toast/toast.ts";
+import { getToasts, subscribeToasts, toast } from "../src/elements/Toast/toast.ts";
 
 describe("toast bus", () => {
   it("pushes a toast and auto-dismisses (ok 3s, danger 6s)", () => {

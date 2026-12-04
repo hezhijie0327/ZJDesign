@@ -2,8 +2,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { ListTodo } from "lucide-react";
 import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { CallRow, PhaseStrip, PingDot, RunHeader } from "../src/components/run/index.ts";
 import { LocaleProvider } from "../src/i18n/index.ts";
+import { CallRow, PhaseStrip, PingDot, RunHeader } from "../src/matter/run/index.ts";
 
 afterEach(() => {
   cleanup();

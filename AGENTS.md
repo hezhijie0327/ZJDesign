@@ -142,8 +142,16 @@ Family-wide Markdown rules, shared verbatim across all ZJ projects:
 Layering (strict, top depends on bottom only):
 
 ```text
-tokens (CSS)  ←  styles (fragments + cn)  ←  hooks / i18n  ←  components / paper / brand / layout / media / print / comments / deck / markdown / chat / ai / results / keyboard / touchpad
+tokens (CSS)  ←  styles (fragments + cn)  ←  hooks / i18n  ←  atoms / paper / brand / layout / media / print / comments / deck / markdown / chat / ai / results / keyboard / touchpad  ←  elements  ←  matter
 ```
+
+**The component tree is a three-tier physics model** (everything composes from atoms, never hand-rolled):
+
+- **`src/atoms/`** — the base primitives, zero child-component dependencies: `Text` (Typography/Icon), `Button`, `IconButton`, `Badge`, `Avatar`, `Spinner`, `Divider`, `Tag`, `Kbd`, `GripDots`, `Skeleton`, `Meta`, `Meter`, `ProgressBar`, `ElapsedTime`, `AnimatedNumber`, `Typewriter`, `Favicon`, `ServiceIcon`, `Image`, `Statistic`, `BareLink` (link.tsx), `AutoGrowTextarea`.
+- **`src/elements/`** — controls, containers and feedback composed FROM the atoms: inputs/selects/menus, `Modal`/`Drawer`/`Popover`, tables, nav widgets, `Collapse`/`Accordion`, pagers, `SettingParts`, …
+- **`src/matter/`** — business scenes and composite domains: scene cards (`WeatherCard`, `ReceiptCard`, `DossierSheet`…), `Charts`, `Dashboard`, `CommandPalette`, `SiteNav`, `run/`, …
+
+Rules: atoms must not import elements/matter; elements may import atoms (and fragments); matter composes elements + atoms. `src/components/index.ts` is the compatibility barrel re-exporting all three tiers — host imports never change; new components live in their tier and are re-exported there.
 
 **Key constraints:**
 
