@@ -97,9 +97,11 @@ export const TAPE = "pointer-events-none absolute z-10 h-6 bg-accent-soft";
 /** Ghost date watermark: hollow-outlined large mono digits (hollow-text),
  *  purely decorative so it must be aria-hidden; positional tweaks are applied
  *  by the consumer via cn (the parent needs overflow-x-clip to prevent
- *  small-screen overflow). */
+ *  small-screen overflow). Top inset keeps the digits inside their own row —
+ *  a negative offset crossed the DIVIDE_LIST hairline above (read as the
+ *  neighbor's date). */
 export const GHOST_DATE =
-  "hollow-text pointer-events-none absolute -top-5 right-0 select-none whitespace-nowrap font-mono text-[4.5rem] font-bold leading-none sm:-top-6 sm:text-[5.5rem]";
+  "hollow-text pointer-events-none absolute top-2 right-0 select-none whitespace-nowrap font-mono text-[4.5rem] font-bold leading-none sm:text-[5.5rem]";
 
 /** Page-level section shell (container + uniform vertical rhythm) */
 export const SECTION = "container mx-auto px-4 py-14 sm:py-20";
