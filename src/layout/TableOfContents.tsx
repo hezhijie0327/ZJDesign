@@ -99,7 +99,7 @@ export function TableOfContents({ items, label, variant = "rail", className }: T
             <span className={cn(EYEBROW, "mb-0")}>{heading}</span>
             <ChevronDown aria-hidden="true" className="size-4 text-ink-3 transition-transform group-open:rotate-180" />
           </summary>
-          <div className="mt-3">{list}</div>
+          <div className="mt-3 text-sm">{list}</div>
         </details>
       </nav>
     );
