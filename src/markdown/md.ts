@@ -47,8 +47,9 @@ export const MD = {
   td: "break-words border-b border-line/70 px-2.5 py-1.5 align-top",
   dt: "mt-3 font-medium text-ink",
   dd: "ms-5 text-ink-2",
-  /** ==mark==: the blog prose recipe — accent-soft chip, ink text */
-  mark: "rounded bg-accent-soft px-0.5 text-ink",
+  /** ==mark==: the family marker-strip emphasis (§5.1, paper.css
+      mark-highlight) — the torn strip sweeps the lower half, ink text */
+  mark: "mark-highlight text-ink",
 };
 
 /** The inline-code chip for the HTML-STRING renderers (the MD.code recipe

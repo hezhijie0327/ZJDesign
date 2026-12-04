@@ -174,13 +174,12 @@
   }
 }
 
-/* Marker-pen highlight behind a headline keyword: a torn gold strip sweeping
-   the lower half of the text.  In the physical world a hand-pressed tape
-   never sits parallel to the baseline, hence the -0.5° tilt.  Position it
-   as the first child of a `relative inline-block` span; the text itself
-   goes in a following `relative` span. */
-@utility marker-strip {
-  clip-path: polygon(
+/* The marker strip's torn edge, shared verbatim by every consumer of the
+   shape (the §7 sync rule): the inner-strip utility below, the composite
+   mark-highlight emphasis, and the marp theme's section mark (which inlines
+   the polygon — the theme css string can render outside the app document). */
+:root {
+  --torn-strip-clip: polygon(
     0 14%,
     6% 4%,
     15% 10%,
@@ -203,7 +202,39 @@
     0 70%,
     3% 40%
   );
+}
+
+/* Marker-pen highlight behind a headline keyword: a torn gold strip sweeping
+   the lower half of the text.  In the physical world a hand-pressed tape
+   never sits parallel to the baseline, hence the -0.5° tilt.  Position it
+   as the first child of a `relative inline-block` span; the text itself
+   goes in a following `relative` span. */
+@utility marker-strip {
+  clip-path: var(--torn-strip-clip);
   transform: rotate(-0.5deg);
+}
+
+/* The composite emphasis form of the same marker (§5.1 shared vocabulary):
+   ONE self-contained class for text-level marks — the ==mark== markdown
+   recipe (MD.mark), usable on any inline tag.  The strip paints behind the
+   element's own text: isolation keeps the z-index:-1 pseudo inside the
+   element's stacking context (above the card ground), and the inline-block
+   box wraps as a unit — a mark never splits across lines. */
+@utility mark-highlight {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  padding: 0 0.1em;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0.45em -0.25em 0.08em;
+    background: var(--accent-soft);
+    clip-path: var(--torn-strip-clip);
+    transform: rotate(-0.5deg);
+  }
 }
 
 /* Hollow stroked watermark text: transparent fill, stroke only; the stroke
