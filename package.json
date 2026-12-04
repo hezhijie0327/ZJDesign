@@ -119,9 +119,7 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE",
-    "DESIGN.md",
-    "AGENTS.md"
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsdown",
