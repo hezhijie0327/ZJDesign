@@ -295,7 +295,7 @@ export function OverviewCard({
                     run builds on what's established */}
                 {state.phase === "done" && q ? (
                   <form
-                    className="zjs-print-hide mt-3 border-t border-line pt-3"
+                    className="zjs-print-hide mt-3"
                     onSubmit={(event) => {
                       event.preventDefault();
                       const question = followup.trim();
@@ -310,14 +310,18 @@ export function OverviewCard({
                       host?.navigate(threadUrl(state.threadId));
                     }}
                   >
-                    {/* the follow-up rides the package markdown editor in
-                        its bare ask-composer shape: no toolbar row, the
-                        live-rendered draft after the typing pause, Enter
-                        sends (IME composition owns Enter), Shift+Enter a
-                        newline; the send chip sits inside the box */}
-                    <div className="relative">
+                    {/* the follow-up speaks the hero ask-card's shape (the
+                        AI takeover's praised composer): the FORM is the box
+                        (rounded-2xl, focus warms the border), the editor
+                        loses its own chrome inside it, and the bottom row
+                        hosts the circular submit right -- the toolbar and
+                        the live-rendered draft ride the editor unchanged.
+                        Enter sends (IME composition owns Enter),
+                        Shift+Enter a newline. */}
+                    <div className="zjs-print-hide mt-2 rounded-2xl border border-line bg-surface p-3 transition-colors focus-within:border-accent">
                       <MarkdownEditor
                         autoGrow
+                        className="border-0 focus-within:border-transparent"
                         label={t("ai_followup_placeholder")}
                         onChange={setFollowup}
                         onKeyDown={(event) => {
@@ -338,19 +342,20 @@ export function OverviewCard({
                         }}
                         placeholder={t("ai_followup_placeholder")}
                         preview
-                        textareaClassName="p-2 pe-11 text-[13px]"
-                        toolbar={false}
+                        textareaClassName="p-2 text-[13px]"
                         value={followup}
                       />
-                      <button
-                        aria-label={t("ai_followup_action")}
-                        className="absolute bottom-1.5 end-1.5 grid size-7 place-items-center rounded-full bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-40"
-                        disabled={!followup.trim()}
-                        title={t("ai_followup_action")}
-                        type="submit"
-                      >
-                        <ArrowUp aria-hidden="true" className="size-3.5" />
-                      </button>
+                      <div className="flex items-center justify-end">
+                        <button
+                          aria-label={t("ai_followup_action")}
+                          className="grid size-8 place-items-center rounded-full bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-40"
+                          disabled={!followup.trim()}
+                          title={t("ai_followup_action")}
+                          type="submit"
+                        >
+                          <ArrowUp aria-hidden="true" className="size-4" />
+                        </button>
+                      </div>
                     </div>
                   </form>
                 ) : null}
