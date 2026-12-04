@@ -13,9 +13,10 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Collapse } from "../../../components/index.ts";
-import { HOVER_CHIP, READ_PANE } from "../../../styles/index.ts";
+import { HOVER_CHIP } from "../../../styles/index.ts";
 import { useCopyToast } from "../../copy.ts";
 import { BodyRow } from "../bodyParts.tsx";
+import { ReadMarkdown } from "../rowBase.tsx";
 import type { ToolRowProps } from "../types.ts";
 import { ACTION_ICONS, pageLabel } from "./browseParts.tsx";
 
@@ -118,9 +119,7 @@ function StepReadRow({
       </div>
       <Collapse className={open ? "mt-1" : ""} open={open}>
         <div className="group relative">
-          <div className={`relative ${READ_PANE} max-h-96 overflow-y-auto overscroll-contain`} dir="auto">
-            {g.text}
-          </div>
+          <ReadMarkdown className="relative max-h-96 overflow-y-auto overscroll-contain" text={g.text} />
           <div className="absolute end-2 top-2 flex gap-0.5">
             <button
               aria-label={t("copy")}
