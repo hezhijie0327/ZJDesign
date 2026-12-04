@@ -54,10 +54,12 @@ export interface AiUsage {
   gates?: (AiUsagePhase & { calls: number }) | null;
   /** the ranking cascade's endpoint spend (NOT LLM tokens) */
   rerank?: { calls: number; tokens: number };
-  /** the decision model's judgments (input-only) */
-  decision?: { calls: number; tokens: number };
-  /** the server-side embedding spend (input-only) */
-  embedding?: { calls: number; tokens: number };
+  /** the decision model's judgments (input tokens; ``output`` carries the
+      generated answers' tokens when the family reported them) */
+  decision?: { calls: number; tokens: number; output?: number };
+  /** the server-side embedding spend (input-only; ``chars`` rides for the
+      character-billed gemini family) */
+  embedding?: { calls: number; tokens: number; chars?: number };
 }
 
 /** Mount the package row once the run settles; every finish reason gets a
@@ -181,7 +183,11 @@ export function AiRunFooter({
               {
                 icon: icon(<Scale aria-hidden="true" className="size-3" />),
                 title: t("ai_usage_decision_title"),
-                value: formatTokens(usage.decision.tokens),
+                // the generated answers ride as the +suffix (the
+                // judgments bill output tokens too)
+                value: `${formatTokens(usage.decision.tokens)}${
+                  usage.decision.output ? ` +${formatTokens(usage.decision.output)}` : ""
+                }`,
               },
             ]
           : []),
