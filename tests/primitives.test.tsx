@@ -117,18 +117,47 @@ describe("useTailFollow", () => {
     const { getByTestId, rerender, unmount } = render(<TailPane active={true} />);
     const pane = getByTestId("pane") as HTMLElement;
     // the initial follow pass: pinned → jump to the bottom
-    expect(pane.scrollTop).toBe(1000);
+    // (scrollHeight - clientHeight; jsdom never clamps, the assignment
+    // lands verbatim)
+    expect(pane.scrollTop).toBe(950);
     // the reader scrolls up (distance from the bottom > 24px): unpin
     pane.scrollTop = 100;
     fireEvent.scroll(pane);
     // a new delta arrives: no follow while unpinned
     rerender(<TailPane active={true} />);
     expect(pane.scrollTop).toBe(100);
-    // back to the bottom: re-pin and follow again
+    // back to the bottom (within the 24px band): re-pin and follow again
     pane.scrollTop = 960;
     fireEvent.scroll(pane);
     rerender(<TailPane active={true} />);
-    expect(pane.scrollTop).toBe(1000);
+    expect(pane.scrollTop).toBe(950);
+
+    unmount();
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>).scrollHeight;
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>).clientHeight;
+  });
+
+  it("ignores its own late scroll event when content grew past the assigned caret", () => {
+    let mockHeight = 1000;
+    Object.defineProperty(HTMLElement.prototype, "scrollHeight", { configurable: true, get: () => mockHeight });
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", { configurable: true, get: () => 50 });
+
+    const { getByTestId, rerender, unmount } = render(<TailPane active={true} />);
+    const pane = getByTestId("pane") as HTMLElement;
+    expect(pane.scrollTop).toBe(950); // the pass's caret, stamped
+    // the content grows BEFORE the pass's own scroll event dispatches
+    // (the busy-main-thread race): the event finds the caret still ON
+    // the stamp and must NOT read as "the reader scrolled away"
+    mockHeight = 1200;
+    fireEvent.scroll(pane);
+    rerender(<TailPane active={true} />);
+    expect(pane.scrollTop).toBe(1150); // still pinned, following the new tail
+
+    // a REAL user scroll moves the caret off the stamp: unpin
+    pane.scrollTop = 300;
+    fireEvent.scroll(pane);
+    rerender(<TailPane active={true} />);
+    expect(pane.scrollTop).toBe(300);
 
     unmount();
     delete (HTMLElement.prototype as unknown as Record<string, unknown>).scrollHeight;
