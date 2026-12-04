@@ -62,7 +62,7 @@ Utilities cannot express clip-path / pseudo-element paper; these classes are tok
 - `.project-cover` — ruled paper + subtle warm gradient placeholder for coverless `ProjectCard`s.
 - `.photo-frame` — instant-photo paper mat frame (thickened bottom for caption/index).
 - `.paper-strip` — torn-edge strip on `::before` (keeps focus ring intact); paper color via `[--strip:…]` (see `PAPER_STRIP` + `STRIP_PRIMARY`/`STRIP_PAPER`).
-- `.marker-strip` — torn highlight strip behind headline keywords (position inside `relative inline-block`, text in a following `relative` span).
+- `.marker-strip` — torn highlight strip behind headline keywords (position inside `relative inline-block`, text in a following `relative` span). `mark-highlight` is the composite emphasis form (inline-block + isolation, strip on a `z-index:-1` `::before`, polygon via `--torn-strip-clip`) — the ONE text emphasis since 2026-12: `MD.mark` (`==mark==`), the marp theme's `section mark` (polygon inlined), ZJSearch query highlights.
 - `.hollow-text` — stroked watermark (`--hollow-stroke` override); decorative only, `aria-hidden` mandatory.
 - `.paper-chapter` — hand-drawn divider between sibling sections.
 - `.film-number` — film-sprocket numeral (storyboard strips).
