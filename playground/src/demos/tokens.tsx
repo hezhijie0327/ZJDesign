@@ -1,5 +1,6 @@
 import { cn } from "@hezhijie0327/zjdesign/styles";
 import { useState } from "react";
+import { useT } from "../lib/i18n.tsx";
 import { DemoCard } from "./shared.tsx";
 
 const TOKENS = [
@@ -62,13 +63,14 @@ const GAP_TOKENS = [
 ] as const;
 
 export function SpacingDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
       <div className="space-y-6">
         {GAP_TOKENS.map((token) => (
           <div key={token.name}>
             <p className="mb-2 font-mono text-xs text-ink-3">
-              {token.name} — layout rhythm tokens (cards within a section / sections apart)
+              {token.name} {t("demo.tokens.spacingNote")}
             </p>
             <div className="border-line/60 border-x border-dashed p-1">
               <div className="bg-accent-soft/50 h-6 rounded" style={{ marginBottom: token.value }} />
@@ -91,12 +93,11 @@ const MOTIONS = [
 ] as const;
 
 export function MotionDemo() {
+  const { t } = useT();
   const [nonce, setNonce] = useState(0);
   return (
     <DemoCard>
-      <p className="mb-4 text-xs text-ink-3">
-        Every run re-mounts the chips (key = nonce) so the entrance animation replays.
-      </p>
+      <p className="mb-4 text-xs text-ink-3">{t("demo.tokens.motionNote")}</p>
       <div className="mb-5">
         <button
           className="inline-flex h-9 items-center rounded-full border border-line px-3 text-[13px] hover:border-accent hover:text-accent"
@@ -105,7 +106,7 @@ export function MotionDemo() {
           }}
           type="button"
         >
-          ▶ replay
+          {t("demo.tokens.replay")}
         </button>
       </div>
       <div className="flex flex-wrap gap-3">

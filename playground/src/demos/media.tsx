@@ -24,9 +24,10 @@ export function AudioPlayerDemo() {
 }
 
 export function VideoPlayerDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
-      <VideoPlayer label="Demo video" src="/media/flower.mp4" />
+      <VideoPlayer label={t("demo.media.videoLabel")} src="/media/flower.mp4" />
     </DemoCard>
   );
 }
@@ -68,14 +69,16 @@ export function CameraPreviewDemo() {
 }
 
 export function MediaEmbedDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
-      <MediaEmbed src="/media/embed-demo.html" title="Embed demo" />
+      <MediaEmbed src="/media/embed-demo.html" title={t("demo.media.embedTitle")} />
     </DemoCard>
   );
 }
 
 export function FallbackImageDemo() {
+  const { t } = useT();
   const [broken, setBroken] = useState(false);
   return (
     <DemoCard>
@@ -83,13 +86,13 @@ export function FallbackImageDemo() {
         <DemoRow>
           <div className="flex flex-wrap items-center gap-6">
             <FallbackImage
-              alt="Demo cover"
+              alt={t("demo.editorial.failedAltCover")}
               className="h-32 w-56 rounded-xl border border-line object-cover"
               fallbackClassName="h-32 w-56 rounded-xl border border-line"
               src={broken ? "/media/missing-cover.webp" : "/media/paper-photo.webp"}
             />
             <FallbackImage
-              alt="Demo avatar"
+              alt={t("demo.editorial.failedAltAvatar")}
               className="size-16 rounded-full object-cover ring-1 ring-line"
               fallbackClassName="size-16 rounded-full ring-1 ring-line"
               src="/media/missing-avatar.webp"
@@ -97,24 +100,23 @@ export function FallbackImageDemo() {
           </div>
         </DemoRow>
         <DemoRow>
-          <Switch checked={broken} label="Break the cover source" onChange={setBroken} />
+          <Switch checked={broken} label={t("demo.media.breakCover")} onChange={setBroken} />
         </DemoRow>
-        <p className="text-xs text-ink-3">
-          A broken source swaps to the family failed tile with the same slot classes — the layout never shifts.
-        </p>
+        <p className="text-xs text-ink-3">{t("demo.media.fallbackNote")}</p>
       </div>
     </DemoCard>
   );
 }
 
 export function ProgressiveImageDemo() {
+  const { t } = useT();
   const [staged, setStaged] = useState(true);
   return (
     <DemoCard>
       <div className="space-y-4">
         <DemoRow>
           <ProgressiveImage
-            alt="Demo two-stage image"
+            alt={t("demo.media.altTwoStage")}
             className="h-40 w-64 rounded-xl border border-line object-cover"
             fallbackClassName="h-40 w-64 rounded-xl border border-line"
             full="/media/paper-photo.webp"
@@ -122,18 +124,16 @@ export function ProgressiveImageDemo() {
           />
         </DemoRow>
         <DemoRow>
-          <Switch checked={staged} label="Thumbnail to full swap" onChange={setStaged} />
+          <Switch checked={staged} label={t("demo.media.swapStaged")} onChange={setStaged} />
         </DemoRow>
-        <p className="text-xs text-ink-3">
-          With the swap on, the thumbnail paints instantly and the full photo decodes off-DOM after a beat; equal
-          sources keep the placeholder.
-        </p>
+        <p className="text-xs text-ink-3">{t("demo.media.progressiveNote")}</p>
       </div>
     </DemoCard>
   );
 }
 
 export function MediaTileDemo() {
+  const { t } = useT();
   const [picked, setPicked] = useState<string[]>(["tile-b"]);
   const toggle = (id: string) =>
     setPicked((prev) => (prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]));
@@ -160,30 +160,25 @@ export function MediaTileDemo() {
           />
         ))}
       </div>
-      <p className="mt-3 text-xs text-ink-3">
-        The review/picker wall cell: the failed tile keeps its square, videos carry the film mark, the ring is the
-        selection. Picked: {picked.length}
-      </p>
+      <p className="mt-3 text-xs text-ink-3">{t("demo.media.tileNote").replace("{n}", String(picked.length))}</p>
     </DemoCard>
   );
 }
 
 export function ImageRevealDemo() {
+  const { t } = useT();
   const hostRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const host = hostRef.current;
     if (!host) {
       return;
     }
-    return mountImageReveal(host, "Reveal raw image");
-  }, []);
+    return mountImageReveal(host, t("demo.media.revealChip"));
+  }, [t]);
   return (
     <DemoCard>
       <div className="space-y-3" ref={hostRef}>
-        <p className="text-xs text-ink-3">
-          Switch to the dark or black tier, then hover the figure — the reveal chip re-dispatches the image's own click,
-          which the lightbox shows raw and undimmed.
-        </p>
+        <p className="text-xs text-ink-3">{t("demo.media.revealNote")}</p>
         <figure className="photo-frame w-44">
           <img alt="Demo reveal" className="cursor-zoom-in" height={220} src="/media/paper-photo.webp" width={320} />
           <figcaption className="mt-2 text-center font-serif text-xs text-ink-2">moments · 02</figcaption>

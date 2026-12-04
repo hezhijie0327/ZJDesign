@@ -51,23 +51,22 @@ export function PrintDemo() {
 }
 
 export function PrintButtonDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
       <div className="flex items-center justify-between gap-3 pb-4">
         <p className="text-xs text-ink-3">
-          PrintButton resolves the <code className="font-mono text-[11px]">[data-print-source]</code> selector, drives
-          the same printDocument pipeline, and tears itself down on unmount.
+          {t("demo.print.pbNote1")} <code className="font-mono text-[11px]">[data-print-source]</code>{" "}
+          {t("demo.print.pbNote2")}
         </p>
-        <PrintButton brand="ZJDesign" title="Print button demo" />
+        <PrintButton brand="ZJDesign" title={t("demo.print.pbTitle")} />
       </div>
       <div data-print-source>
-        <h3 className="font-serif text-xl font-semibold text-ink">One-click export</h3>
-        <p className="mt-2 text-sm text-ink-2">
-          The button above prints this sheet through the a4 preview bar — the clone drops the print-hide chrome.
-        </p>
+        <h3 className="font-serif text-xl font-semibold text-ink">{t("demo.print.pbSheetTitle")}</h3>
+        <p className="mt-2 text-sm text-ink-2">{t("demo.print.pbSheetBody")}</p>
         <ul className="mt-3 list-disc space-y-1 ps-5 text-sm text-ink-2">
-          <li>The brand wordmark line prints above the content</li>
-          <li>Optional trailing source links ride printDocument options</li>
+          <li>{t("demo.print.pbPoint1")}</li>
+          <li>{t("demo.print.pbPoint2")}</li>
         </ul>
       </div>
     </DemoCard>
@@ -75,22 +74,18 @@ export function PrintButtonDemo() {
 }
 
 export function ExportActionsDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="font-serif text-2xl font-black text-ink">Tape physics, annotated</h3>
-          <p className="mt-2 max-w-md text-sm text-ink-2">
-            ExportActions is the detail-page export pair: copy fetches the markdown sibling and fails loudly on a
-            non-2xx response; print honours the paper switch.
-          </p>
+          <h3 className="font-serif text-2xl font-black text-ink">{t("demo.print.exportTitle")}</h3>
+          <p className="mt-2 max-w-md text-sm text-ink-2">{t("demo.print.exportDesc")}</p>
         </div>
-        <ExportActions brand="ZJDesign" markdownUrl="/llms.txt" title="Export actions demo" />
+        <ExportActions brand="ZJDesign" markdownUrl="/llms.txt" title={t("demo.print.exportDemoTitle")} />
       </div>
       <div className="mt-6" data-print-source>
-        <p className="text-sm text-ink-2">
-          The sheet body — the action pair above carries print-hide and drops out of the printed clone.
-        </p>
+        <p className="text-sm text-ink-2">{t("demo.print.exportNote")}</p>
       </div>
     </DemoCard>
   );

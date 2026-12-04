@@ -25,7 +25,13 @@ import {
   VideoCard,
 } from "@hezhijie0327/zjdesign/results";
 import { useState } from "react";
+import { useT } from "../lib/i18n.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
+
+// the demo's fetchable images all ride local /media + /icons assets — no
+// third-party image hosts (the wire `url` fields stay fixture metadata)
+const LOCAL_FAVICON = "/icons/icon-192.png";
+const LOCAL_PHOTO = "/media/paper-photo.webp";
 
 // ------------------------------------------------------------------- fixtures
 
@@ -104,7 +110,7 @@ const ROW_RESULTS: ResultItem[] = [
     favicon: "/media/favicon-broken.png",
     published_date: "2026-11-28",
     metadata: "Reuters",
-    thumbnail: "https://picsum.photos/seed/zj-row-briefing/320/200",
+    thumbnail: LOCAL_PHOTO,
     content_html:
       "<p>Universal translation sounds simple until a <em>signal</em> arrives that nobody sent. Three linguists on what breaks first.</p>",
     engines: ["duckduckgo", "startpage", "mojeek"],
@@ -115,7 +121,7 @@ const ROW_RESULTS: ResultItem[] = [
     url: "https://archive.org/details/babel-fish-1980",
     title_text: "Original 1980 radio series — Internet Archive",
     pretty_url: ["archive.org", " › details", " › babel-fish-1980"],
-    favicon: "https://picsum.photos/seed/zj-fav-archive/32/32",
+    favicon: LOCAL_FAVICON,
     content_html: "<p>Full six-episode broadcast, remastered. The primary source every retrospective cites.</p>",
     engines: ["duckduckgo", "wiby"],
     score: 7.3,
@@ -129,7 +135,7 @@ const PAPER_RESULT: ResultItem = mkResult({
   title_text: "Sparse Attention Patterns for Long-Context Language Models",
   title_html: "<b>Sparse Attention</b> Patterns for Long-Context Language Models",
   pretty_url: ["arxiv.org", " › abs", " › 2601.04517"],
-  favicon: "https://picsum.photos/seed/zj-fav-arxiv/32/32",
+  favicon: LOCAL_FAVICON,
   published_date: "2026-03-14",
   authors: ["A. Romanov", "L. Chen", "M. Okafor", "P. Sørensen"],
   journal: "Transactions on Machine Learning Research",
@@ -153,8 +159,8 @@ const VIDEO_RESULT: ResultItem = mkResult({
   url: "https://video.example.org/watch/seat-of-gold",
   title_text: "The Seat of Gold: restoring a 1972 typewriter",
   pretty_url: ["video.example.org", " › watch", " › seat-of-gold"],
-  favicon: "https://picsum.photos/seed/zj-fav-video/32/32",
-  thumbnail: "https://picsum.photos/seed/zj-video-card/320/180",
+  favicon: LOCAL_FAVICON,
+  thumbnail: LOCAL_PHOTO,
   length_display: "12:48",
   length_seconds: 768,
   author: "ZJ Engineering",
@@ -172,8 +178,8 @@ const PRODUCT_RESULT: ResultItem = mkResult({
   url: "https://shop.example.org/mechanical-tkl",
   title_text: "TKL Mechanical Keyboard, warm-white PBT",
   pretty_url: ["shop.example.org", " › mechanical-tkl"],
-  favicon: "https://picsum.photos/seed/zj-fav-shop/32/32",
-  thumbnail: "https://picsum.photos/seed/zj-product-card/320/320",
+  favicon: LOCAL_FAVICON,
+  thumbnail: LOCAL_PHOTO,
   price: "$189.00",
   shipping: "Free shipping",
   source_country: "JP",
@@ -186,7 +192,7 @@ const PRODUCT_RESULT: ResultItem = mkResult({
 
 const INFOBOX: InfoboxData = {
   title: "Douglas Adams",
-  img_src: "https://picsum.photos/seed/zj-infobox-douglas/160/160",
+  img_src: LOCAL_PHOTO,
   content_html:
     "<p>English writer and humourist, author of <em>The Hitchhiker's Guide to the Galaxy</em>, which originated as a BBC radio comedy before becoming a trilogy of five books.</p>",
   attributes: [
@@ -324,8 +330,8 @@ const IMAGE_RESULTS: ResultItem[] = IMAGE_SEEDS.map((seed) =>
     url: `https://commons.example.org/photo/${seed}`,
     netloc: "commons.example.org",
     title_text: IMAGE_TITLES[seed],
-    thumbnail_src: `https://picsum.photos/seed/zj-img-${seed}/480/320`,
-    img_src: `https://picsum.photos/seed/zj-img-${seed}/1280/840`,
+    thumbnail_src: LOCAL_PHOTO,
+    img_src: LOCAL_PHOTO,
     resolution: "6000 × 4000",
     img_format: "JPEG",
     source: "Wikimedia Commons",
@@ -338,10 +344,11 @@ const IMAGE_RESULTS: ResultItem[] = IMAGE_SEEDS.map((seed) =>
 // ---------------------------------------------------------------------- demos
 
 export function ResultsRowDemo() {
+  const { t } = useT();
   const [selected, setSelected] = useState(0);
   return (
     <DemoCard>
-      <DemoRow label="List rows — the ring previews the hotkey selection; favicons degrade to the globe on failure">
+      <DemoRow label={t("demo.results.rowRows")}>
         <div className="flex flex-wrap gap-2">
           {ROW_RESULTS.map((result, index) => (
             <Button
@@ -350,7 +357,7 @@ export function ResultsRowDemo() {
                 setSelected(index);
               }}
             >
-              Row {index + 1}
+              {t("demo.results.rowN").replace("{n}", String(index + 1))}
             </Button>
           ))}
         </div>
@@ -367,15 +374,16 @@ export function ResultsRowDemo() {
 }
 
 export function ResultCardsDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
-      <DemoRow label="paper — scholarly layout with PDF / DOI / tag actions">
+      <DemoRow label={t("demo.results.rowPaper")}>
         <PaperCard globals={GLOBALS} result={PAPER_RESULT} />
       </DemoRow>
-      <DemoRow label="videos — thumbnail swaps to an inline embed on play">
+      <DemoRow label={t("demo.results.rowVideos")}>
         <VideoCard globals={GLOBALS} result={VIDEO_RESULT} />
       </DemoRow>
-      <DemoRow label="products — price / shipping / source country meta">
+      <DemoRow label={t("demo.results.rowProducts")}>
         <ProductCard globals={GLOBALS} result={PRODUCT_RESULT} />
       </DemoRow>
     </DemoCard>
@@ -383,14 +391,15 @@ export function ResultCardsDemo() {
 }
 
 export function InfoboxDemo() {
+  const { t } = useT();
   const [searched, setSearched] = useState("");
   return (
     <DemoCard>
-      <DemoRow label="Knowledge panel — wiki-style summary card with clamp-reveal, related-topic pills fire onSearch">
+      <DemoRow label={t("demo.results.rowInfobox")}>
         <div className="max-w-md">
           <Infobox globals={GLOBALS} infobox={INFOBOX} onSearch={setSearched} />
           {searched ? (
-            <p className="mt-3 text-xs text-ink-3">Related-search pill fired: &quot;{searched}&quot;</p>
+            <p className="mt-3 text-xs text-ink-3">{t("demo.results.pillFired").replace("{q}", searched)}</p>
           ) : null}
         </div>
       </DemoRow>
@@ -399,12 +408,13 @@ export function InfoboxDemo() {
 }
 
 export function AnswersDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
-      <DemoRow label="weather — one carded answer merged across engines, hourly trend + daily strip, capped source list">
+      <DemoRow label={t("demo.results.rowWeather")}>
         <Answers answers={WEATHER_ANSWERS} />
       </DemoRow>
-      <DemoRow label="calculator — uncarded answer tier with a live keypad">
+      <DemoRow label={t("demo.results.rowCalc")}>
         <CalculatorAnswer calc={{ expr: "12*(3+4)/7", value: 12 }} />
       </DemoRow>
     </DemoCard>
@@ -412,18 +422,19 @@ export function AnswersDemo() {
 }
 
 export function ResultsSidebarDemo() {
+  const { t } = useT();
   const [searched, setSearched] = useState("");
   return (
     <DemoCard>
-      <DemoRow label="Right rail — knowledge panel plus the POST-mode shareable search URL (copy to clipboard)">
+      <DemoRow label={t("demo.results.rowSidebar")}>
         <div className="max-w-md">
           <Sidebar data={SIDEBAR_DATA} onSearch={setSearched} shareUrl={SIDEBAR_SHARE_URL} />
           {searched ? (
-            <p className="mt-3 text-xs text-ink-3">Related-search pill fired: &quot;{searched}&quot;</p>
+            <p className="mt-3 text-xs text-ink-3">{t("demo.results.pillFired").replace("{q}", searched)}</p>
           ) : null}
         </div>
       </DemoRow>
-      <DemoRow label="Meta toggles — found / took strips over the engine-stats fixture (timings, one timeout)">
+      <DemoRow label={t("demo.results.rowMeta")}>
         <DebugPanels data={SIDEBAR_DATA} results={[]} searchUrl={SIDEBAR_SHARE_URL} />
       </DemoRow>
     </DemoCard>
@@ -431,9 +442,10 @@ export function ResultsSidebarDemo() {
 }
 
 export function ResultsImageGridDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
-      <DemoRow label="Image masonry — click a tile for the lightbox (arrows navigate, +/-/0 zoom, Esc closes, back unwinds #image-viewer)">
+      <DemoRow label={t("demo.results.rowImageGrid")}>
         <ImageGrid results={IMAGE_RESULTS} />
       </DemoRow>
     </DemoCard>

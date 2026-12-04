@@ -23,6 +23,7 @@ import { OUTLINE_PILL } from "@hezhijie0327/zjdesign/styles";
 import { Globe, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { useT } from "../lib/i18n.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 // ---- fixtures -----------------------------------------------------------
@@ -302,6 +303,7 @@ type FooterVariant = keyof typeof FOOTER_VIEWS;
 // ---- demos --------------------------------------------------------------
 
 export function AiOverviewDemo() {
+  const { t } = useT();
   const [open, setOpen] = useState(true);
   const [phase, setPhase] = useState<OverviewPhase>("done");
   const [text, setText] = useState(OVERVIEW_SETTLED);
@@ -374,16 +376,16 @@ export function AiOverviewDemo() {
 
   return (
     <DemoCard>
-      <DemoRow label="OverviewCard + OverviewTrigger — replay the scripted run, then fold and expand">
+      <DemoRow label={t("demo.ai.rowOverview")}>
         <div className="mb-3 flex flex-wrap gap-2">
           <button className={OUTLINE_PILL} onClick={simulate} type="button">
-            Replay run
+            {t("demo.ai.replay")}
           </button>
           <button className={OUTLINE_PILL} onClick={fail} type="button">
-            Fail
+            {t("demo.ai.fail")}
           </button>
           <button className={OUTLINE_PILL} onClick={reset} type="button">
-            Reset
+            {t("demo.ai.reset")}
           </button>
         </div>
         <OverviewTrigger onToggle={() => setOpen((v) => !v)} open={open} phase={phase} />
@@ -391,7 +393,7 @@ export function AiOverviewDemo() {
           <div className="pt-3">
             <OverviewCard
               onCite={(index) => {
-                toast(`Jump to source [${index}]`, "ok");
+                toast(t("demo.ai.jumpSourceToast").replace("{n}", String(index)), "ok");
               }}
               q={OVERVIEW_QUERY}
               sourceMeta={OVERVIEW_META_SOURCES}
@@ -405,9 +407,10 @@ export function AiOverviewDemo() {
 }
 
 export function DecisionsCardDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
-      <DemoRow label="DecisionsCard — every gate and evaluate verdict, newest-first; click a row for the distribution">
+      <DemoRow label={t("demo.ai.rowDecisions")}>
         <DecisionsCard decisions={DECISION_FIXTURES} />
       </DemoRow>
     </DemoCard>
@@ -415,11 +418,12 @@ export function DecisionsCardDemo() {
 }
 
 export function AiRunFooterDemo() {
+  const { t } = useT();
   const [variant, setVariant] = useState<FooterVariant>("settled");
   const view = FOOTER_VIEWS[variant];
   return (
     <DemoCard>
-      <DemoRow label="AiRunFooter — model chip + token segments + halt + outcome (switch the transport outcome)">
+      <DemoRow label={t("demo.ai.rowRunFooter")}>
         <div className="mb-3 flex flex-wrap gap-2">
           {(Object.keys(FOOTER_VIEWS) as FooterVariant[]).map((key) => (
             <button
@@ -442,6 +446,7 @@ export function AiRunFooterDemo() {
 }
 
 export function ThinkScrollDemo() {
+  const { t } = useT();
   const [liveText, setLiveText] = useState("");
   const [live, setLive] = useState(false);
   const timersRef = useRef<number[]>([]);
@@ -473,18 +478,18 @@ export function ThinkScrollDemo() {
 
   return (
     <DemoCard>
-      <DemoRow label="ThinkScroll — a settled reasoning block (copy chip included)">
+      <DemoRow label={t("demo.ai.rowThinkSettled")}>
         <ThinkScroll active={false} text={THINK_SETTLED} />
       </DemoRow>
-      <DemoRow label="ThinkScroll — tail-follow while the deltas land (scroll up to unpin, back down to re-pin)">
+      <DemoRow label={t("demo.ai.rowThinkLive")}>
         <div className="mb-2">
           <button className={OUTLINE_PILL} onClick={stream} type="button">
-            {live ? "Streaming…" : "Stream reasoning"}
+            {live ? t("demo.ai.streaming") : t("demo.ai.streamReasoning")}
           </button>
         </div>
         <ThinkScroll active={live} text={liveText} />
       </DemoRow>
-      <DemoRow label="ThinkScroll — a one-liner stays a pane">
+      <DemoRow label={t("demo.ai.rowThinkShort")}>
         <ThinkScroll active={false} text={THINK_SHORT} />
       </DemoRow>
     </DemoCard>
@@ -492,17 +497,18 @@ export function ThinkScrollDemo() {
 }
 
 export function AiCallRowDemo() {
+  const { t } = useT();
   const [openRow, setOpenRow] = useState<"browse" | "search" | null>(null);
   const [debugRow, setDebugRow] = useState<"browse" | "search" | null>(null);
   return (
     <DemoCard>
-      <DemoRow label="CallRow + DebugPane — the chevron shows the rendered result, the bug chip shows how it was made">
+      <DemoRow label={t("demo.ai.rowCallRow")}>
         <div className="flex flex-col">
           <CallRow
             debugContent={
               <>
-                <DebugPane content={JSON.stringify(SEARCH_CALL.args, null, 2)} label="Arguments" />
-                <DebugPane content={SEARCH_CALL.raw ?? ""} label="Raw response" maxH="max-h-96" />
+                <DebugPane content={JSON.stringify(SEARCH_CALL.args, null, 2)} label={t("demo.ai.arguments")} />
+                <DebugPane content={SEARCH_CALL.raw ?? ""} label={t("demo.ai.rawResponse")} maxH="max-h-96" />
               </>
             }
             debuggable
@@ -525,8 +531,14 @@ export function AiCallRowDemo() {
           <CallRow
             debugContent={
               <>
-                <DebugPane content={JSON.stringify(BROWSE_CALL.args, null, 2)} label="Arguments" />
-                <DebugPane content={BROWSE_CALL.raw ?? ""} dir="auto" error label="Raw response" maxH="max-h-40" />
+                <DebugPane content={JSON.stringify(BROWSE_CALL.args, null, 2)} label={t("demo.ai.arguments")} />
+                <DebugPane
+                  content={BROWSE_CALL.raw ?? ""}
+                  dir="auto"
+                  error
+                  label={t("demo.ai.rawResponse")}
+                  maxH="max-h-40"
+                />
               </>
             }
             debuggable
@@ -543,9 +555,7 @@ export function AiCallRowDemo() {
             open={openRow === "browse"}
             status="error"
           >
-            <p className="px-1 py-1 text-xs text-ink-3">
-              The read timed out; the run fell back to a plain search for the same page.
-            </p>
+            <p className="px-1 py-1 text-xs text-ink-3">{t("demo.ai.browseNote")}</p>
           </CallRow>
         </div>
       </DemoRow>
@@ -554,11 +564,12 @@ export function AiCallRowDemo() {
 }
 
 export function AiSourcesDemo() {
+  const { t } = useT();
   const [expanded, setExpanded] = useState(false);
   const [locateN, setLocateN] = useState<number | null>(null);
   return (
     <DemoCard>
-      <DemoRow label="AiSearchSources — the rail's source cards (filter chips, cap-and-expand, a citation jump forces the list)">
+      <DemoRow label={t("demo.ai.rowSources")}>
         <div className="mb-2 flex flex-wrap gap-2">
           <button
             className={OUTLINE_PILL}
@@ -568,7 +579,7 @@ export function AiSourcesDemo() {
             }}
             type="button"
           >
-            Jump to citation [2]
+            {t("demo.ai.jumpCitation")}
           </button>
           <button
             className={OUTLINE_PILL}
@@ -578,7 +589,7 @@ export function AiSourcesDemo() {
             }}
             type="button"
           >
-            Collapse rail
+            {t("demo.ai.collapseRail")}
           </button>
         </div>
         <AiSearchSources

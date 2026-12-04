@@ -17,6 +17,7 @@ import { Markdown, Streamdown } from "@hezhijie0327/zjdesign/markdown";
 import { Check, Copy, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useT } from "../lib/i18n.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 type Entry = ChatEntry & {
@@ -40,6 +41,7 @@ const ANSWER = [
 const THINK_TEXT = "The user wants a demo of the spine. Walk the plan: bubble → think → answer → settle.";
 
 export function ChatDemo() {
+  const { t } = useT();
   const [entries, setEntries] = useState<Entry[]>([
     {
       id: "seed-user",
@@ -127,115 +129,133 @@ export function ChatDemo() {
     simulate();
   }, [busy, input, simulate]);
 
-  const renderEntry = useCallback((entry: ChatEntry) => {
-    const e = entry as Entry;
-    if (e.kind === "user") {
+  const renderEntry = useCallback(
+    (entry: ChatEntry) => {
+      const e = entry as Entry;
+      if (e.kind === "user") {
+        return (
+          <ChatMessage
+            key={e.id}
+            actions={
+              <ChatActions
+                items={[
+                  { key: "copy", icon: <Copy className="size-3.5" />, label: t("demo.chat.copy"), onClick: () => {} },
+                  {
+                    key: "edit",
+                    icon: <RotateCcw className="size-3.5" />,
+                    label: t("demo.chat.resend"),
+                    onClick: () => {},
+                  },
+                ]}
+              />
+            }
+            avatar={<Avatar name={t("demo.chat.you")} size="sm" />}
+            placement="end"
+            tone="accent"
+          >
+            {e.text}
+          </ChatMessage>
+        );
+      }
+      if (e.kind === "think") {
+        return (
+          <ThinkBlock
+            key={e.id}
+            agent="planner"
+            duration={e.duration}
+            legacy={!e.settled && !e.streaming}
+            settled={e.settled}
+            streaming={e.streaming}
+            text={e.text ?? ""}
+          />
+        );
+      }
+      if (e.kind === "answer") {
+        return (
+          <ChatMessage
+            key={e.id}
+            actions={
+              <ChatActions
+                items={[
+                  { key: "copy", icon: <Copy className="size-3.5" />, label: t("demo.chat.copy"), onClick: () => {} },
+                  {
+                    key: "regen",
+                    icon: <RotateCcw className="size-3.5" />,
+                    label: t("demo.chat.regen"),
+                    onClick: () => {},
+                  },
+                  {
+                    key: "edit",
+                    icon: <RotateCcw className="size-3.5" />,
+                    label: t("demo.chat.edit"),
+                    onClick: () => {},
+                  },
+                ]}
+              />
+            }
+            avatar={<Avatar name={t("demo.chat.studio")} size="sm" />}
+            name={t("demo.chat.studio")}
+            variant="bubble"
+          >
+            {e.settled ? (
+              <Markdown className="text-sm leading-6">{e.text ?? ""}</Markdown>
+            ) : (
+              <Streamdown content={e.text ?? ""} settled={false} className="text-sm leading-6" />
+            )}
+          </ChatMessage>
+        );
+      }
       return (
-        <ChatMessage
-          key={e.id}
-          actions={
-            <ChatActions
-              items={[
-                { key: "copy", icon: <Copy className="size-3.5" />, label: "Copy", onClick: () => {} },
-                { key: "edit", icon: <RotateCcw className="size-3.5" />, label: "Resend", onClick: () => {} },
-              ]}
-            />
-          }
-          avatar={<Avatar name="You" size="sm" />}
-          placement="end"
-          tone="accent"
-        >
-          {e.text}
-        </ChatMessage>
+        <p key={e.id} className={`flex items-center gap-1.5 px-1 text-xs ${e.ok ? "text-ink-3" : "text-danger"}`}>
+          {e.ok ? <Check aria-hidden="true" className="size-3 text-ok" /> : null}
+          {e.ok ? t("demo.chat.runSettled") : t("demo.chat.runFailed")}
+        </p>
       );
-    }
-    if (e.kind === "think") {
-      return (
-        <ThinkBlock
-          key={e.id}
-          agent="planner"
-          duration={e.duration}
-          legacy={!e.settled && !e.streaming}
-          settled={e.settled}
-          streaming={e.streaming}
-          text={e.text ?? ""}
-        />
-      );
-    }
-    if (e.kind === "answer") {
-      return (
-        <ChatMessage
-          key={e.id}
-          actions={
-            <ChatActions
-              items={[
-                { key: "copy", icon: <Copy className="size-3.5" />, label: "Copy", onClick: () => {} },
-                { key: "regen", icon: <RotateCcw className="size-3.5" />, label: "Regenerate", onClick: () => {} },
-                { key: "edit", icon: <RotateCcw className="size-3.5" />, label: "Edit", onClick: () => {} },
-              ]}
-            />
-          }
-          avatar={<Avatar name="Studio" size="sm" />}
-          name="Studio"
-          variant="bubble"
-        >
-          {e.settled ? (
-            <Markdown className="text-sm leading-6">{e.text ?? ""}</Markdown>
-          ) : (
-            <Streamdown content={e.text ?? ""} settled={false} className="text-sm leading-6" />
-          )}
-        </ChatMessage>
-      );
-    }
-    return (
-      <p key={e.id} className={`flex items-center gap-1.5 px-1 text-xs ${e.ok ? "text-ink-3" : "text-danger"}`}>
-        {e.ok ? <Check aria-hidden="true" className="size-3 text-ok" /> : null}
-        {e.ok ? "Run settled" : "Run failed"}
-      </p>
-    );
-  }, []);
+    },
+    [t],
+  );
 
   return (
     <div className="flex flex-col gap-6">
       <DemoCard>
-        <DemoRow label="Bubble — the two conversation faces">
+        <DemoRow label={t("demo.chat.rowFaces")}>
           <div className="flex flex-col gap-2">
             <Bubble placement="end" tone="accent">
-              The user's face: accent-soft ground, straight corner bottom-right.
+              {t("demo.chat.userFace")}
             </Bubble>
-            <Bubble>The assistant's answer: hairline + page ground, straight corner bottom-left.</Bubble>
+            <Bubble>{t("demo.chat.assistantFace")}</Bubble>
           </div>
         </DemoRow>
-        <DemoRow label="ThinkBlock — the reasoning fold">
+        <DemoRow label={t("demo.chat.rowThinkFold")}>
           <div className="flex flex-col gap-3">
             <ThinkBlock agent="planner" duration="0m 3s" settled text={THINK_TEXT} />
             <ThinkBlock legacy text="A legacy run: no append flag, always folded." />
           </div>
         </DemoRow>
-        <DemoRow label="Identity & status atoms">
+        <DemoRow label={t("demo.chat.rowAtoms")}>
           <div className="flex flex-wrap items-center gap-3">
-            <Avatar name="Studio" />
-            <Avatar name="You" size="sm" />
+            <Avatar name={t("demo.chat.studio")} />
+            <Avatar name={t("demo.chat.you")} size="sm" />
             <Badge tone="accent" variant="solid">
-              live
+              {t("demo.chat.badgeLive")}
             </Badge>
-            <Badge tone="ok">settled</Badge>
+            <Badge tone="ok">{t("demo.chat.badgeSettled")}</Badge>
             <Badge tone="danger" variant="outline">
-              failed
+              {t("demo.chat.badgeFailed")}
             </Badge>
-            <Spinner label="Working" />
+            <Spinner label={t("demo.chat.working")} />
             <Divider className="w-24" />
-            <IconButton label="More" />
+            <IconButton label={t("demo.chat.more")} />
           </div>
         </DemoRow>
       </DemoCard>
 
       <DemoCard className="flex min-h-[28rem] flex-col">
-        <DemoRow label="Live spine — ChatList + Composer (type and send; the run replays)">
+        <DemoRow label={t("demo.chat.rowLiveSpine")}>
           <ChatList
             active={busy}
             className="min-h-72"
-            empty={<p className="px-1 py-6 text-center text-sm text-ink-3">Nothing yet — say something below.</p>}
+            empty={<p className="px-1 py-6 text-center text-sm text-ink-3">{t("demo.chat.empty")}</p>}
             entries={entries}
             renderEntry={renderEntry}
           />
@@ -245,9 +265,9 @@ export function ChatDemo() {
               onSend={send}
               onStop={() => setBusy(false)}
               onValueChange={setInput}
-              placeholder={busy ? "Steer the run…" : "Ask for a part, a print, a plan…"}
+              placeholder={busy ? t("demo.chat.steer") : t("demo.chat.ask")}
               sendDisabled={!input.trim()}
-              startAddons={<IconButton label="Attach" />}
+              startAddons={<IconButton label={t("demo.chat.attach")} />}
               value={input}
             />
           </div>

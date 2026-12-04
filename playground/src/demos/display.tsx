@@ -54,19 +54,20 @@ import { useT } from "../lib/i18n.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 export function TypographyDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
       <div className="space-y-3">
         <DemoRow>
           <div className="flex flex-col gap-2">
             <Typography font="serif" size="lg" tone="ink">
-              18px serif accent — editorial voice
+              {t("demo.display.typeSerif")}
             </Typography>
             <Typography size="base" tone="ink">
-              16px body — the reading size
+              {t("demo.display.typeBody")}
             </Typography>
             <Typography size="xs" font="mono" tone="ink-3">
-              12px meta floor — timestamps, labels
+              {t("demo.display.typeMeta")}
             </Typography>
           </div>
         </DemoRow>
@@ -76,19 +77,20 @@ export function TypographyDemo() {
 }
 
 export function IconDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
       <div className="flex flex-wrap items-center gap-4">
-        <Icon label="Camera" size={3}>
+        <Icon label={t("demo.display.camera")} size={3}>
           <Camera aria-hidden="true" />
         </Icon>
-        <Icon label="Camera" size={4}>
+        <Icon label={t("demo.display.camera")} size={4}>
           <Camera aria-hidden="true" />
         </Icon>
-        <Icon label="Camera" size={5}>
+        <Icon label={t("demo.display.camera")} size={5}>
           <Camera aria-hidden="true" />
         </Icon>
-        <Icon label="Printer" size={4.5}>
+        <Icon label={t("demo.display.printer")} size={4.5}>
           <Printer aria-hidden="true" />
         </Icon>
       </div>
@@ -114,13 +116,13 @@ export function CardListDemo() {
   return (
     <DemoCard>
       <div className="space-y-4">
-        <DemoRow label="card">
+        <DemoRow label={t("demo.display.rowCard")}>
           <div className={cn(CARD_HOVER, "p-4")}>
-            <p className="font-serif text-lg font-semibold text-ink">A paper card</p>
+            <p className="font-serif text-lg font-semibold text-ink">{t("demo.display.paperCardTitle")}</p>
             <p className="mt-1 text-sm text-ink-2">{t("overlay.collapsed")}</p>
           </div>
         </DemoRow>
-        <DemoRow label="divide list">
+        <DemoRow label={t("demo.display.rowDivide")}>
           <div className={cn(DIVIDE_LIST, CARD_HOVER)}>
             <div className={LIST_ROW}>
               <span className="text-sm">{t("overlay.popoverRow")}</span>
@@ -138,9 +140,10 @@ export function CardListDemo() {
 }
 
 export function ProgressBarDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
-      <p className="text-sm text-ink-2">Top-load progress — triggers on navigation, then settles.</p>
+      <p className="text-sm text-ink-2">{t("demo.display.progressNote")}</p>
       <div className="mt-4">
         <ProgressBar />
       </div>
@@ -158,10 +161,10 @@ export function TableDemo() {
   return (
     <DemoCard className="overflow-x-auto">
       <Table
-        caption="Demo devices"
+        caption={t("demo.display.tableCaption")}
         columns={[
-          { key: "name", label: "Name" },
-          { key: "kind", label: "Kind" },
+          { key: "name", label: t("demo.display.colName") },
+          { key: "kind", label: t("demo.display.colKind") },
         ]}
         rows={rows}
         rowKey={(row) => row.id}
@@ -173,6 +176,7 @@ export function TableDemo() {
 type SortDemoKey = "name" | "kind";
 
 export function SortHeaderDemo() {
+  const { t } = useT();
   const { cycleSort, sort } = useSortState<SortDemoKey>({ key: "name", asc: true });
   const rows = [
     { id: "a", name: "MacBook Pro", kind: "device" },
@@ -195,13 +199,13 @@ export function SortHeaderDemo() {
               aria-sort={sort.key === "name" ? (sort.asc ? "ascending" : "descending") : "none"}
               className="px-4 py-2.5"
             >
-              <SortHeader columnKey="name" label="Name" onCycle={cycleSort} sort={sort} />
+              <SortHeader columnKey="name" label={t("demo.display.colName")} onCycle={cycleSort} sort={sort} />
             </th>
             <th
               aria-sort={sort.key === "kind" ? (sort.asc ? "ascending" : "descending") : "none"}
               className="px-4 py-2.5"
             >
-              <SortHeader columnKey="kind" label="Kind" onCycle={cycleSort} sort={sort} />
+              <SortHeader columnKey="kind" label={t("demo.display.colKind")} onCycle={cycleSort} sort={sort} />
             </th>
           </tr>
         </thead>
@@ -244,13 +248,13 @@ export function SectionHeadingDemo() {
   return (
     <DemoCard>
       <div className="space-y-6">
-        <DemoRow label="level 1 (page title)">
+        <DemoRow label={t("demo.display.rowLevel1")}>
           <SectionHeading en="Selected work" level={1} title={t("demo.display.sectionHeadingTitle")} />
         </DemoRow>
-        <DemoRow label="level 2 (rule variant)">
+        <DemoRow label={t("demo.display.rowLevel2")}>
           <SectionHeading eyebrow="01" title={t("demo.display.sectionHeadingSection")} />
         </DemoRow>
-        <DemoRow label="empty state">
+        <DemoRow label={t("demo.display.rowEmpty")}>
           <EmptyState
             icon={<Inbox aria-hidden="true" className="size-5" />}
             line={t("demo.display.emptyLine")}
@@ -259,7 +263,7 @@ export function SectionHeadingDemo() {
             {t("demo.display.emptyBody")}
           </EmptyState>
         </DemoRow>
-        <DemoRow label="empty state — the import progress row">
+        <DemoRow label={t("demo.display.rowEmptyProgress")}>
           <EmptyState
             icon={<Inbox aria-hidden="true" className="size-5" />}
             line={t("demo.display.emptyLine")}
@@ -273,8 +277,11 @@ export function SectionHeadingDemo() {
             title={t("demo.display.emptyTitle")}
           />
         </DemoRow>
-        <DemoRow label="typewriter (reduced motion users get the line at once)">
-          <Typewriter className="font-serif text-2xl font-black tracking-tight text-ink" text="Hello, world." />
+        <DemoRow label={t("demo.display.rowTypewriter")}>
+          <Typewriter
+            className="font-serif text-2xl font-black tracking-tight text-ink"
+            text={t("demo.display.typewriterText")}
+          />
         </DemoRow>
       </div>
     </DemoCard>
@@ -308,34 +315,43 @@ export function ProjectCardDemo() {
 }
 
 export function TabsDemo() {
+  const { t } = useT();
   const [tab, setTab] = useState<"results" | "images" | "knowledge">("results");
   const tabs: TabItem<"results" | "images" | "knowledge">[] = [
-    { id: "results", label: "Results" },
-    { id: "images", label: "Images" },
-    { id: "knowledge", icon: BookOpen, label: "Knowledge" },
+    { id: "results", label: t("demo.display.tabResults") },
+    { id: "images", label: t("demo.display.tabImages") },
+    { id: "knowledge", icon: BookOpen, label: t("demo.display.tabKnowledge") },
   ];
   return (
     <DemoCard>
       <div className="space-y-4">
-        <DemoRow label="underline (the results-tab language)">
+        <DemoRow label={t("demo.display.rowTabUnderline")}>
           <Tabs ariaLabel="Demo tabs" onSelect={setTab} selected={tab} tabs={tabs} />
         </DemoRow>
-        <DemoRow label="pill (the registry-strip language)">
+        <DemoRow label={t("demo.display.rowTabPill")}>
           <Tabs ariaLabel="Demo pill tabs" onSelect={setTab} selected={tab} tabs={tabs} variant="pill" />
         </DemoRow>
-        <DemoRow label="TabButton — the atom hosts compose directly">
+        <DemoRow label={t("demo.display.rowTabAtom")}>
           <div className="flex items-center gap-1 border-line/70 border-b">
-            <TabButton label="Results" onClick={() => setTab("results")} selected={tab === "results"} />
+            <TabButton
+              label={t("demo.display.tabResults")}
+              onClick={() => setTab("results")}
+              selected={tab === "results"}
+            />
             <TabButton
               icon={BookOpen}
-              label="Knowledge"
+              label={t("demo.display.tabKnowledge")}
               onClick={() => setTab("knowledge")}
               selected={tab === "knowledge"}
             />
-            <TabButton label="Images" onClick={() => setTab("images")} selected={tab === "images"} />
+            <TabButton
+              label={t("demo.display.tabImages")}
+              onClick={() => setTab("images")}
+              selected={tab === "images"}
+            />
           </div>
         </DemoRow>
-        <p className="text-sm text-ink-2">selected: {tab}</p>
+        <p className="text-sm text-ink-2">{t("demo.display.tabSelected").replace("{id}", tab)}</p>
       </div>
     </DemoCard>
   );
@@ -362,14 +378,19 @@ export function SettingsDemo() {
               stacked
               title={t("demo.display.settingRowStacked")}
             >
-              <span className={CHIP}>on</span>
+              <span className={CHIP}>{t("demo.display.chipOn")}</span>
             </SettingRow>
             <SectionLabel actions={<span className={META}>3 / 12</span>} label={t("demo.display.sectionLabel")} />
           </SettingsCard>
         </DemoRow>
         <DemoRow label="CompactPager">
           <div className="flex justify-center">
-            <CompactPager labels={{ next: "Next", prev: "Previous" }} onPage={setPage} page={page} pages={6} />
+            <CompactPager
+              labels={{ next: t("demo.display.pagerNext"), prev: t("demo.display.pagerPrev") }}
+              onPage={setPage}
+              page={page}
+              pages={6}
+            />
           </div>
         </DemoRow>
       </div>
@@ -378,17 +399,18 @@ export function SettingsDemo() {
 }
 
 export function AutoGrowDemo() {
-  const [text, setText] = useState("Type — the box grows with the content, up to maxHeight.");
+  const { t } = useT();
+  const [text, setText] = useState<string | null>(null);
   return (
     <DemoCard>
       <AutoGrowTextarea
-        aria-label="Auto-grow demo"
+        aria-label={t("demo.display.autoGrowAria")}
         className="w-full resize-none rounded-xl border border-line bg-surface-2/40 p-3 text-sm text-ink outline-none focus:border-accent"
         onChange={(event) => {
           setText(event.target.value);
         }}
-        placeholder="Write something…"
-        value={text}
+        placeholder={t("demo.display.autoGrowPlaceholder")}
+        value={text ?? t("demo.display.autoGrowValue")}
       />
     </DemoCard>
   );
@@ -472,11 +494,12 @@ export function UsageFooterDemo() {
 const CAP_ENGINES = ["Google", "Bing", "Brave", "DuckDuckGo", "Mojeek", "Marginalia"];
 
 export function CapListDemo() {
+  const { t } = useT();
   const [expanded, setExpanded] = useState(false);
   return (
     <DemoCard>
       <div className="space-y-4">
-        <DemoRow label="CapList — the caller owns the state (a citation click can force it open)">
+        <DemoRow label={t("demo.display.rowCapState")}>
           <CapList
             cap={3}
             expanded={expanded}
@@ -491,7 +514,7 @@ export function CapListDemo() {
             tailClassName="mt-2 flex flex-wrap items-center gap-2"
           />
         </DemoRow>
-        <DemoRow label="uncontrolled + newest-first (the tail keeps the original indices)">
+        <DemoRow label={t("demo.display.rowCapUncontrolled")}>
           <CapList
             cap={2}
             headClassName="flex flex-wrap items-center gap-2"
@@ -511,15 +534,16 @@ export function CapListDemo() {
 }
 
 export function DetailHeaderDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
       <DetailHeader
-        actions={<ExportActions brand="ZJDesign" markdownUrl="/llms.txt" title="Detail header demo" />}
-        description="The shared title edge: serif display title, lede, meta row and tag row — every detail page in the family starts from this block."
+        actions={<ExportActions brand="ZJDesign" markdownUrl="/llms.txt" title={t("demo.display.detailExportTitle")} />}
+        description={t("demo.display.detailDesc")}
         meta={
           <>
             <span>2026-06</span>
-            <span>8 min read</span>
+            <span>{t("demo.display.detailMetaRead")}</span>
           </>
         }
         tags={
@@ -528,27 +552,25 @@ export function DetailHeaderDemo() {
             <span className={CHIP}>motion</span>
           </div>
         }
-        title="Anatomy of a detail page"
+        title={t("demo.display.detailTitle")}
       />
       <div data-print-source>
-        <p className="text-sm text-ink-2">
-          The body starts under the header's rule — the action pair rides the print-hide flex and drops out of the
-          printed clone.
-        </p>
+        <p className="text-sm text-ink-2">{t("demo.display.detailBody")}</p>
       </div>
     </DemoCard>
   );
 }
 
 export function InlineEditDemo() {
+  const { t } = useT();
   const [editing, setEditing] = useState(false);
-  const [title, setTitle] = useState("Field notes on paper physics");
+  const [title, setTitle] = useState<string | null>(null);
   return (
     <DemoCard>
       <div className="space-y-3">
         {editing ? (
           <InlineEdit
-            label="Note title"
+            label={t("demo.display.inlineLabel")}
             onCancel={() => {
               setEditing(false);
             }}
@@ -556,7 +578,7 @@ export function InlineEditDemo() {
               setTitle(next);
               setEditing(false);
             }}
-            value={title}
+            value={title ?? t("demo.display.inlineValue")}
           />
         ) : (
           <button
@@ -566,19 +588,18 @@ export function InlineEditDemo() {
             }}
             type="button"
           >
-            <span className="font-serif text-xl font-semibold text-ink">{title}</span>
+            <span className="font-serif text-xl font-semibold text-ink">{title ?? t("demo.display.inlineValue")}</span>
             <Pencil aria-hidden="true" className="size-3.5 text-ink-3" />
           </button>
         )}
-        <p className="text-xs text-ink-3">
-          Click the title — Enter saves, Escape cancels, and neither key leaks to the host surface.
-        </p>
+        <p className="text-xs text-ink-3">{t("demo.display.inlineNote")}</p>
       </div>
     </DemoCard>
   );
 }
 
 export function GripDotsDemo() {
+  const { t } = useT();
   const cardRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ x: 16, y: 48 });
@@ -606,18 +627,16 @@ export function GripDotsDemo() {
           style={{ left: pos.x, top: pos.y }}
         >
           <GripDots />
-          <span className="text-xs text-ink-2">drag me by the grip</span>
+          <span className="text-xs text-ink-2">{t("demo.display.gripSample")}</span>
         </div>
       </div>
-      <p className="mt-3 text-xs text-ink-3">
-        The six-dot grip rides every floating-window handle — useDragPosition snapshots the pill at pointerdown and the
-        caller clamps each move.
-      </p>
+      <p className="mt-3 text-xs text-ink-3">{t("demo.display.gripNote")}</p>
     </DemoCard>
   );
 }
 
 export function SkeletonDemo() {
+  const { t } = useT();
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     if (!loading) {
@@ -646,15 +665,13 @@ export function SkeletonDemo() {
             </div>
           ) : (
             <div className="space-y-2">
-              <p className="font-serif text-lg font-semibold text-ink">The shell resolves</p>
-              <p className="text-sm text-ink-2">
-                Geometry is the caller's — each shimmer bar takes its slot shape via className.
-              </p>
+              <p className="font-serif text-lg font-semibold text-ink">{t("demo.display.skeletonTitle")}</p>
+              <p className="text-sm text-ink-2">{t("demo.display.skeletonBody")}</p>
               <div className="flex items-center gap-2">
                 <span className="grid size-8 place-items-center rounded-full bg-accent-soft font-mono text-xs text-accent">
                   ZJ
                 </span>
-                <span className="text-sm text-ink-2">zjdesign · just now</span>
+                <span className="text-sm text-ink-2">{t("demo.display.skeletonMeta")}</span>
               </div>
             </div>
           )}
@@ -666,7 +683,7 @@ export function SkeletonDemo() {
             }}
             variant="outline"
           >
-            Replay the stream
+            {t("demo.display.replayStream")}
           </Button>
         </DemoRow>
       </div>
@@ -675,6 +692,7 @@ export function SkeletonDemo() {
 }
 
 export function FloatPanelDemo() {
+  const { t } = useT();
   const [panel, setPanel] = useState<FloatPanelState | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const startDrag = useDragPosition({
@@ -703,10 +721,10 @@ export function FloatPanelDemo() {
         }}
         variant="outline"
       >
-        Open floating panel
+        {t("demo.display.floatOpen")}
       </Button>
       <FloatPanel
-        ariaLabel="Demo floating panel"
+        ariaLabel={t("demo.display.floatAria")}
         closeSoon={() => {}}
         keep={() => {}}
         onEscape={() => {
@@ -721,9 +739,9 @@ export function FloatPanelDemo() {
             onPointerDown={startDrag}
           >
             <GripDots />
-            <span className="text-xs font-medium text-ink-2">Floating panel</span>
+            <span className="text-xs font-medium text-ink-2">{t("demo.display.floatTitle")}</span>
             <button
-              aria-label="Close panel"
+              aria-label={t("demo.display.floatClose")}
               className="ms-auto grid size-6 place-items-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
               onClick={() => {
                 setPanel(null);
@@ -733,9 +751,7 @@ export function FloatPanelDemo() {
               <X aria-hidden="true" className="size-3.5" />
             </button>
           </div>
-          <div className="px-3 py-3 text-sm text-ink-2">
-            Portalled to body so no ancestor can clip it. Drag the header to move; the X or Escape closes.
-          </div>
+          <div className="px-3 py-3 text-sm text-ink-2">{t("demo.display.floatBody")}</div>
         </div>
       </FloatPanel>
     </DemoCard>
@@ -743,6 +759,7 @@ export function FloatPanelDemo() {
 }
 
 export function BareLinkDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
       <div className="space-y-3 text-sm text-ink-2">
@@ -751,10 +768,10 @@ export function BareLinkDemo() {
             className="text-accent underline decoration-line underline-offset-2 transition-colors hover:decoration-accent"
             href="#/display/"
           >
-            a plain-anchor link
+            {t("demo.display.bareLinkPlain")}
           </BareLink>{" "}
-          — the fallback for hosts without an SPA router; family components accept any{" "}
-          <code className={CODE_CHIP}>LinkComponent</code> of the same shape.
+          {t("demo.display.bareLinkFallback")} <code className={CODE_CHIP}>LinkComponent</code>{" "}
+          {t("demo.display.bareLinkSameShape")}
         </p>
         <p>
           <BareLink
@@ -762,10 +779,10 @@ export function BareLinkDemo() {
             className="transition-colors hover:text-accent"
             href="#/display/"
             onClick={() => {
-              toast("BareLink onClick ran before navigation");
+              toast(t("demo.display.bareLinkToast"));
             }}
           >
-            current-page marker (aria-current)
+            {t("demo.display.bareLinkCurrent")}
           </BareLink>
         </p>
       </div>

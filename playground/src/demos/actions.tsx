@@ -33,7 +33,7 @@ export function ButtonDemo() {
             </Button>
           </div>
         </DemoRow>
-        <DemoRow label="disabled">
+        <DemoRow label={t("demo.actions.stateDisabled")}>
           <div className="flex flex-wrap items-center gap-3">
             <Button disabled variant="primary">
               {t("button.disabled")}
@@ -52,16 +52,17 @@ export function ButtonDemo() {
 }
 
 export function IconButtonDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
       <div className="flex items-center gap-3">
-        <IconButton label="Camera">
+        <IconButton label={t("demo.actions.camera")}>
           <Camera aria-hidden="true" />
         </IconButton>
-        <IconButton active label="Settings">
+        <IconButton active label={t("demo.actions.settings")}>
           <Settings aria-hidden="true" />
         </IconButton>
-        <IconButton disabled label="Camera">
+        <IconButton disabled label={t("demo.actions.camera")}>
           <Camera aria-hidden="true" />
         </IconButton>
       </div>
@@ -88,17 +89,18 @@ export function SegmentedDemo() {
 }
 
 export function SwitchDemo() {
+  const { t } = useT();
   const [on, setOn] = useState(true);
   return (
     <DemoCard>
       <div className="space-y-4">
         <DemoRow>
-          <Switch checked={on} label="Demo switch" onChange={setOn} />
+          <Switch checked={on} label={t("demo.actions.switchLabel")} onChange={setOn} />
         </DemoRow>
-        <DemoRow label="disabled">
+        <DemoRow label={t("demo.actions.stateDisabled")}>
           <div className="flex flex-wrap items-center gap-6">
-            <Switch checked={false} disabled label="Demo off" onChange={() => {}} />
-            <Switch checked disabled label="Demo on" onChange={() => {}} />
+            <Switch checked={false} disabled label={t("demo.actions.switchOff")} onChange={() => {}} />
+            <Switch checked disabled label={t("demo.actions.switchOn")} onChange={() => {}} />
           </div>
         </DemoRow>
       </div>
@@ -122,7 +124,7 @@ export function SliderDemo() {
             value={value}
           />
         </DemoRow>
-        <DemoRow label="disabled">
+        <DemoRow label={t("demo.actions.stateDisabled")}>
           <div className="w-full opacity-50">
             <Slider display="40%" label={t("control.volume")} max={100} min={0} onChange={() => {}} value={40} />
           </div>
@@ -156,10 +158,10 @@ export function SearchBoxDemo() {
   return (
     <DemoCard>
       <SearchBox
-        label="Search"
+        label={t("demo.actions.searchLabel")}
         onChange={setQuery}
         onSubmit={(q) => {
-          toast(`searched: ${q}`);
+          toast(t("demo.actions.searchedToast").replace("{q}", q));
         }}
         placeholder={t("control.device")}
         suggestions={[

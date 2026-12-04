@@ -10,17 +10,18 @@ import {
 import { cn, META } from "@hezhijie0327/zjdesign/styles";
 import { ListTodo } from "lucide-react";
 import { useState } from "react";
+import { useT } from "../lib/i18n.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
-const PHASES = [
-  { key: "plan", label: "Plan" },
-  { key: "research", label: "Research" },
-  { key: "write", label: "Write" },
-];
-
 export function RunHeaderDemo() {
+  const { t } = useT();
   const [current, setCurrent] = useState("research");
   const [state, setState] = useState<PhaseStripState>("streaming");
+  const phases = [
+    { key: "plan", label: t("demo.run.phasePlan") },
+    { key: "research", label: t("demo.run.phaseResearch") },
+    { key: "write", label: t("demo.run.phaseWrite") },
+  ];
   return (
     <DemoCard>
       <div className="space-y-4">
@@ -32,27 +33,27 @@ export function RunHeaderDemo() {
               title="Research the tape physics spec"
               trailing={<span className={cn(META, "ms-auto uppercase")}>{state}</span>}
             />
-            <PhaseStrip current={current} segments={PHASES} state={state} />
+            <PhaseStrip current={current} segments={phases} state={state} />
           </div>
         </DemoRow>
-        <DemoRow label="state / current segment">
+        <DemoRow label={t("demo.run.rowState")}>
           <div className="flex flex-wrap items-center gap-3">
             <Segmented
-              label="Run state"
+              label={t("demo.run.runState")}
               onChange={(value) => setState(value as PhaseStripState)}
               options={[
-                { value: "streaming", label: "Streaming" },
-                { value: "awaiting", label: "Awaiting" },
-                { value: "done", label: "Done" },
-                { value: "stopped", label: "Stopped" },
-                { value: "error", label: "Error" },
+                { value: "streaming", label: t("demo.run.stateStreaming") },
+                { value: "awaiting", label: t("demo.run.stateAwaiting") },
+                { value: "done", label: t("demo.run.stateDone") },
+                { value: "stopped", label: t("demo.run.stateStopped") },
+                { value: "error", label: t("demo.run.stateError") },
               ]}
               value={state}
             />
             <Segmented
-              label="Current segment"
+              label={t("demo.run.currentSegment")}
               onChange={setCurrent}
-              options={PHASES.map((phase) => ({ value: phase.key, label: phase.label }))}
+              options={phases.map((phase) => ({ value: phase.key, label: phase.label }))}
               value={current}
             />
           </div>
@@ -63,6 +64,7 @@ export function RunHeaderDemo() {
 }
 
 export function PingDotDemo() {
+  const { t } = useT();
   const [live, setLive] = useState(true);
   return (
     <DemoCard>
@@ -70,19 +72,17 @@ export function PingDotDemo() {
         <DemoRow>
           <div className="flex flex-wrap items-center gap-6 text-sm text-ink-2">
             <span className="flex items-center gap-2">
-              <PingDot live={live} /> active
+              <PingDot live={live} /> {t("demo.run.active")}
             </span>
             <span className="flex items-center gap-2">
-              <PingDot live={live} state="pending" /> pending
+              <PingDot live={live} state="pending" /> {t("demo.run.pending")}
             </span>
           </div>
         </DemoRow>
-        <DemoRow label="live">
-          <Switch checked={live} label="Run is streaming" onChange={setLive} />
+        <DemoRow label={t("demo.run.liveRow")}>
+          <Switch checked={live} label={t("demo.run.runIsStreaming")} onChange={setLive} />
         </DemoRow>
-        <p className="text-xs text-ink-3">
-          The ping animates only while the run is live — a settled run never leaves a permanent animation on the page.
-        </p>
+        <p className="text-xs text-ink-3">{t("demo.run.pingNote")}</p>
       </div>
     </DemoCard>
   );
@@ -91,24 +91,25 @@ export function PingDotDemo() {
 const DEMO_ARGS = JSON.stringify({ deep: true, limit: 5, query: "tape physics" }, null, 2);
 
 export function DebugPaneDemo() {
+  const { t } = useT();
   const [failed, setFailed] = useState(false);
   return (
     <DemoCard>
       <div className="space-y-4">
         <DemoRow>
-          <DebugPane content={DEMO_ARGS} label="Arguments" />
+          <DebugPane content={DEMO_ARGS} label={t("demo.ai.arguments")} />
           <DebugPane
             content={failed ? "upstream socket reset — executor exited 1" : "14 results · 480 ms · cache miss"}
             dir="auto"
             error={failed}
-            label="Result"
+            label={t("demo.run.result")}
             maxH="max-h-24"
           >
             <p className={cn(META, "px-1 pt-1")}>web.search · 480 ms</p>
           </DebugPane>
         </DemoRow>
         <DemoRow>
-          <Switch checked={failed} label="Result feed failed" onChange={setFailed} />
+          <Switch checked={failed} label={t("demo.run.feedFailed")} onChange={setFailed} />
         </DemoRow>
       </div>
     </DemoCard>

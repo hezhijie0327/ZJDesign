@@ -68,14 +68,15 @@ export function GhostTextDemo() {
 }
 
 export function MarkerStripDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
       <p className="text-xl">
         <span className="relative inline-block">
           <span aria-hidden="true" className="marker-strip absolute inset-x-0 bottom-0.5 top-1/2 bg-accent-soft/80" />
-          <span className="relative font-semibold">marker-pen highlight</span>
+          <span className="relative font-semibold">{t("demo.paper.markerText")}</span>
         </span>
-        , torn gold strip behind the keyword.
+        {t("demo.paper.markerAfter")}
       </p>
     </DemoCard>
   );
@@ -107,6 +108,7 @@ export function PostmarkDemo() {
 }
 
 export function NoteSheetDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
       <div className="flex flex-wrap gap-10 pt-4">
@@ -118,9 +120,7 @@ export function NoteSheetDemo() {
         </NoteSheet>
         <NoteSheet className="w-64 p-4" tape={{ corner: "start", seed: "demo-notesheet-2" }} tilt="cw">
           <p className="font-serif text-lg">Bare note</p>
-          <p className="mt-2 text-sm text-ink-2">
-            The rotation rides the outer layer — the torn-edge clip-path clips its children, so the tape stays whole.
-          </p>
+          <p className="mt-2 text-sm text-ink-2">{t("demo.paper.bareNoteBody")}</p>
         </NoteSheet>
       </div>
     </DemoCard>
@@ -130,6 +130,7 @@ export function NoteSheetDemo() {
 const TAPE_SEEDS = ["alpha", "bravo", "charlie", "delta", "echo"];
 
 export function TapePhysicsDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
       <div className="space-y-4">
@@ -149,10 +150,7 @@ export function TapePhysicsDemo() {
             })}
           </div>
         </DemoRow>
-        <p className="text-xs text-ink-3">
-          Pure djb2 of the seed: same seed, same tape. Placement is stable across re-renders and SSR — never random,
-          never jittering.
-        </p>
+        <p className="text-xs text-ink-3">{t("demo.paper.tapePhysicsNote")}</p>
       </div>
     </DemoCard>
   );

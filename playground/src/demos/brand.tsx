@@ -19,12 +19,13 @@ export function WordmarkDemo() {
 }
 
 export function FamilyMarkDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
       <div className="flex flex-wrap items-center gap-8">
         <div className="text-center">
-          <FamilyMark glyph={FAMILY_GLYPHS.blog} label="ZJBlog brand mark" size={48} />
-          <p className="mt-2 font-mono text-xs text-ink-3">blog — the single-stroke Z (the reference glyph)</p>
+          <FamilyMark glyph={FAMILY_GLYPHS.blog} label={t("demo.brand.markAria")} size={48} />
+          <p className="mt-2 font-mono text-xs text-ink-3">{t("demo.brand.markNote")}</p>
         </div>
       </div>
     </DemoCard>

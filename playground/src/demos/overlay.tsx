@@ -64,7 +64,7 @@ export function PopoverDemo() {
           ref={anchorRef}
           type="button"
         >
-          Popover <Check aria-hidden="true" className="size-3.5" />
+          {t("demo.overlay.popoverTrigger")} <Check aria-hidden="true" className="size-3.5" />
         </button>
         <Popover anchorRef={anchorRef} onClose={() => setOpen(false)} open={open}>
           <div className={DIVIDE_LIST}>
@@ -163,9 +163,7 @@ export function LightboxDemo() {
   const { t } = useT();
   return (
     <DemoCard>
-      <p className="mb-4 text-xs text-ink-3">
-        LightboxRoot delegates clicks on any contained img to the zoomable viewer.
-      </p>
+      <p className="mb-4 text-xs text-ink-3">{t("demo.overlay.lightboxNote")}</p>
       <LightboxRoot labels={{ close: t("brand.lightbox") }}>
         <figure className="photo-frame w-44">
           <img alt="Demo" className="cursor-zoom-in" height={220} src="/media/paper-photo.webp" width={320} />
@@ -177,6 +175,7 @@ export function LightboxDemo() {
 }
 
 export function ClampRevealDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
       <ClampReveal
@@ -184,12 +183,9 @@ export function ClampRevealDemo() {
         previewPx={96}
       >
         <div className="space-y-2 text-sm leading-relaxed text-ink-2">
-          <p>Clamped content previews at a fixed height with a scrim; expanding interpolates to full height.</p>
-          <p>
-            The AI overview, infobox abstracts and stream answers all ride this — long content folds, short content
-            renders without any clamp chrome.
-          </p>
-          <p>A third paragraph makes sure the demo actually overflows the 96px preview.</p>
+          <p>{t("demo.overlay.clampP1")}</p>
+          <p>{t("demo.overlay.clampP2")}</p>
+          <p>{t("demo.overlay.clampP3")}</p>
         </div>
       </ClampReveal>
     </DemoCard>
@@ -225,18 +221,19 @@ const STATUS_FIXTURES: Array<{ label: string; text: string; tone: StatusTone }> 
 ];
 
 export function StatusRowDemo() {
+  const { t } = useT();
   const [restarting, setRestarting] = useState(false);
   return (
     <DemoCard>
       <div className="space-y-4">
-        <DemoRow label="device-panel rows">
+        <DemoRow label={t("demo.overlay.deviceRows")}>
           <div className={cn(DIVIDE_LIST, "rounded-xl border border-line")}>
             {STATUS_FIXTURES.map((row) => (
               <StatusRow key={row.label} label={row.label} text={row.text} tone={row.tone} />
             ))}
           </div>
         </DemoRow>
-        <DemoRow label="row with the action slot">
+        <DemoRow label={t("demo.overlay.actionRow")}>
           <div className={cn(DIVIDE_LIST, "rounded-xl border border-line")}>
             <StatusRow
               label="VIDEO"
@@ -253,12 +250,12 @@ export function StatusRowDemo() {
                 }}
                 type="button"
               >
-                Restart
+                {t("demo.overlay.restart")}
               </button>
             </StatusRow>
           </div>
         </DemoRow>
-        <DemoRow label="StatusChip — every tone">
+        <DemoRow label={t("demo.overlay.chipTones")}>
           <div className="flex flex-wrap gap-2">
             {STATUS_FIXTURES.map((row) => (
               <StatusChip key={row.tone} text={row.text} tone={row.tone} />

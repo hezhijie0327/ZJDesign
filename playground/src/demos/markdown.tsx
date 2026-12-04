@@ -51,6 +51,7 @@ const STREAM_SAMPLE = [
 ].join("\n");
 
 export function StreamdownDemo() {
+  const { t } = useT();
   const [streamed, setStreamed] = useState("");
   const [playing, setPlaying] = useState(false);
 
@@ -79,7 +80,7 @@ export function StreamdownDemo() {
         }}
         type="button"
       >
-        {playing ? "…" : "▶ stream"}
+        {playing ? "…" : t("demo.markdown.streamButton")}
       </button>
       <div className="rounded-xl border border-line bg-surface-2/40 p-4">
         <Streamdown content={streamed} settled={!playing} />
@@ -378,13 +379,10 @@ export function MermaidDemo() {
 const APP_FENCES_SECTION = DEMO_BODY.slice(DEMO_BODY.indexOf("## 地图与 3D"), DEMO_BODY.indexOf("## 图片与折叠"));
 
 export function AppFencesDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
-      <p className="mb-4 text-xs text-ink-3">
-        geojson / topojson project to inline SVG (the world-atlas 110m basemap ships with the package), stl renders
-        through the optional three.js peer, plantuml rides the public rendering service — the same maps the ZJBlog build
-        pipeline serves, now at runtime.
-      </p>
+      <p className="mb-4 text-xs text-ink-3">{t("demo.markdown.appFencesNote")}</p>
       <Markdown htmlMode="allow" normalize>
         {APP_FENCES_SECTION}
       </Markdown>
@@ -428,12 +426,11 @@ export function ReaderDemo() {
 }
 
 export function TocDemo() {
+  const { t } = useT();
   const toc = extractToc(DEMO_BODY, 2);
   return (
     <DemoCard>
-      <p className="mb-4 text-xs text-ink-3">
-        extractToc(source, maxDepth) — the same slugger rules the renderer uses.
-      </p>
+      <p className="mb-4 text-xs text-ink-3">{t("demo.markdown.tocNote")}</p>
       <div className="max-w-md">
         <TableOfContents items={toc} />
       </div>
@@ -442,6 +439,7 @@ export function TocDemo() {
 }
 
 export function EditorDemo() {
+  const { t } = useT();
   const [draft, setDraft] = useState("## Draft\n\n**Hello** family.");
   const [ask, setAsk] = useState("");
   const [sent, setSent] = useState<string[]>([]);
@@ -454,8 +452,14 @@ export function EditorDemo() {
   return (
     <DemoCard>
       <div className="space-y-6">
-        <MarkdownEditor label="Demo editor" onChange={setDraft} placeholder="Write markdown…" preview value={draft} />
-        <DemoRow label="composer shape (autoGrow + Enter-to-send, Shift+Enter newline)">
+        <MarkdownEditor
+          label={t("demo.markdown.editorLabel")}
+          onChange={setDraft}
+          placeholder={t("demo.markdown.editorPlaceholder")}
+          preview
+          value={draft}
+        />
+        <DemoRow label={t("demo.markdown.composerRow")}>
           <form
             className="overflow-hidden rounded-2xl border bg-surface shadow-card transition-colors focus-within:border-accent"
             onSubmit={(event) => {
@@ -466,7 +470,7 @@ export function EditorDemo() {
             <MarkdownEditor
               autoGrow
               className="border-0 focus-within:border-transparent"
-              label="Ask the demo"
+              label={t("demo.markdown.askLabel")}
               onChange={setAsk}
               preview
               onKeyDown={(event) => {
@@ -476,13 +480,13 @@ export function EditorDemo() {
                 event.preventDefault();
                 submit();
               }}
-              placeholder="Ask… (Enter sends, Shift+Enter breaks)"
+              placeholder={t("demo.markdown.askPlaceholder")}
               textareaClassName="text-base"
               value={ask}
             />
             <div className="px-5 pb-3 text-end">
               <button className="text-xs text-accent hover:underline" type="submit">
-                send
+                {t("demo.markdown.send")}
               </button>
             </div>
           </form>

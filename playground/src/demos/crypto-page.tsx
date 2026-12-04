@@ -111,6 +111,7 @@ export function CryptoDemo() {
 }
 
 export function UnlockSubmitDemo() {
+  const { t } = useT();
   const [password, setPassword] = useState("");
   const [unlocked, setUnlocked] = useState<UnlockedBundle | null>(null);
   const [failed, setFailed] = useState(false);
@@ -121,7 +122,7 @@ export function UnlockSubmitDemo() {
         <div className="space-y-4">
           <p className="flex items-center gap-2 text-sm font-medium text-ok">
             <LockOpen aria-hidden="true" className="size-4" />
-            Envelope unlocked — submit resolved true and handed over the bundle.
+            {t("crypto.submitUnlocked")}
           </p>
           <Markdown htmlMode="allow" className="text-sm">
             {unlocked.html}
@@ -134,7 +135,7 @@ export function UnlockSubmitDemo() {
             }}
             type="button"
           >
-            Lock again
+            {t("crypto.submitLockAgain")}
           </button>
         </div>
       ) : (
@@ -160,19 +161,18 @@ export function UnlockSubmitDemo() {
         >
           <p className="flex items-center gap-2 text-sm text-ink-2">
             <LockKeyhole aria-hidden="true" className="size-4 text-accent" />
-            createUnlockSubmit wiring: a wrong password resolves false, the right one unlocks through
-            unlockCachedEnvelope.
+            {t("crypto.submitWiring")}
           </p>
           <div className="flex gap-2">
             <input
-              aria-label="Password"
+              aria-label={t("crypto.passwordLabel")}
               autoComplete="off"
               className={cn(
                 "h-9 flex-1 rounded-lg border bg-surface-2/40 px-3 text-sm text-ink outline-none transition-colors",
                 failed ? "border-danger" : "border-line focus:border-accent",
               )}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="Password"
+              placeholder={t("crypto.passwordPlaceholder")}
               type="password"
               value={password}
             />
@@ -182,18 +182,16 @@ export function UnlockSubmitDemo() {
               type="submit"
             >
               <LockKeyhole aria-hidden="true" className="size-4" />
-              Unlock
+              {t("crypto.unlock")}
             </button>
           </div>
           {failed ? (
             <p className="flex items-center gap-1.5 text-xs text-danger" role="alert">
               <ShieldX aria-hidden="true" className="size-3.5" />
-              Wrong password — submit resolved false.
+              {t("crypto.submitFailed")}
             </p>
           ) : null}
-          <p className="text-xs text-ink-3">
-            Fixture envelope password: ZJDesign. Re-unlocking after a re-lock is instant (the bundle cache).
-          </p>
+          <p className="text-xs text-ink-3">{t("crypto.submitHint")}</p>
         </form>
       )}
     </DemoCard>

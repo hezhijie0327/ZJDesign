@@ -20,20 +20,22 @@ import { FailedImage } from "@hezhijie0327/zjdesign/media";
 import { FileText, FolderGit2, ImageOff, Search, UserRound } from "lucide-react";
 import { useState } from "react";
 
+import { useT } from "../lib/i18n.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 export function PostListDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
       <div className="space-y-6">
         <DemoRow label="BackLink / TagList / ViewAllLink">
           <div className="space-y-4">
-            <BackLink href="#/display/post-list" label="BLOG / All Posts" />
+            <BackLink href="#/display/post-list" label={t("demo.editorial.backLink")} />
             <TagList
               hrefFor={(tag) => `#/display/post-list?tag=${encodeURIComponent(tag)}`}
               tags={["design-system", "tailwind", "paper-craft", "react"]}
             />
-            <ViewAllLink className="mt-2" href="#/display/post-list" label="View all posts" />
+            <ViewAllLink className="mt-2" href="#/display/post-list" label={t("demo.editorial.viewAll")} />
           </div>
         </DemoRow>
         <DemoRow label="PostList">
@@ -108,12 +110,13 @@ export function AuthorCardDemo() {
 }
 
 export function NotFoundDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
       <NotFound
         className="py-10"
         onAction={() => {
-          toast("Returned home", "ok");
+          toast(t("demo.editorial.returnedHome"), "ok");
         }}
       />
     </DemoCard>
@@ -156,6 +159,7 @@ const PALETTE_ITEMS = [
 ];
 
 export function CommandPaletteDemo() {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
 
   return (
@@ -163,7 +167,7 @@ export function CommandPaletteDemo() {
       <div className="flex flex-wrap items-center gap-3">
         <Button onClick={() => setOpen(true)} variant="primary">
           <Search aria-hidden="true" className="size-4" />
-          Open CommandPalette
+          {t("demo.editorial.openPalette")}
         </Button>
         <span className="flex items-center gap-1.5 text-xs text-ink-3">
           <Kbd>Ctrl</Kbd>+<Kbd>K</Kbd>
@@ -182,23 +186,24 @@ export function CommandPaletteDemo() {
 }
 
 export function LockScreenDemo() {
+  const { t } = useT();
   const [unlocked, setUnlocked] = useState(false);
 
   return (
     <DemoCard>
       {unlocked ? (
         <div className="paper-note mx-auto max-w-lg px-7 py-8 text-center">
-          <p className="font-serif text-lg font-semibold text-ink">Envelope opened</p>
-          <p className="mt-2 text-sm text-ink-2">Demo passphrase matched ("paper").</p>
+          <p className="font-serif text-lg font-semibold text-ink">{t("demo.editorial.lockOpened")}</p>
+          <p className="mt-2 text-sm text-ink-2">{t("demo.editorial.lockMatched")}</p>
           <div className="mt-5">
             <Button onClick={() => setUnlocked(false)} variant="outline">
-              Seal again
+              {t("demo.editorial.sealAgain")}
             </Button>
           </div>
         </div>
       ) : (
         <div className="space-y-3">
-          <p className="text-center font-mono text-xs text-ink-3">Demo passphrase: paper</p>
+          <p className="text-center font-mono text-xs text-ink-3">{t("demo.editorial.lockHint")}</p>
           <LockScreen
             onSubmit={async (password) => {
               if (password === "paper") {
@@ -216,6 +221,7 @@ export function LockScreenDemo() {
 }
 
 export function SiteNavDemo() {
+  const { t } = useT();
   const [active, setActive] = useState("/blogs/");
   const links = [
     { href: "/", label: "Home" },
@@ -246,7 +252,9 @@ export function SiteNavDemo() {
         )}
         menuId="demo-site-nav"
       />
-      <p className="px-6 py-4 font-mono text-xs text-ink-3">Active route: {active}</p>
+      <p className="px-6 py-4 font-mono text-xs text-ink-3">
+        {t("demo.editorial.activeRoute").replace("{route}", active)}
+      </p>
     </DemoCard>
   );
 }
@@ -288,13 +296,18 @@ export function ProseDemo() {
 }
 
 export function FailedImageDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
       <div className="flex flex-wrap items-center gap-6">
-        <FailedImage alt="Missing avatar" className="size-16 rounded-full ring-1 ring-line">
+        <FailedImage alt={t("demo.editorial.failedAltAvatar")} className="size-16 rounded-full ring-1 ring-line">
           <UserRound aria-hidden="true" className="size-6" />
         </FailedImage>
-        <FailedImage alt="Cover image failed to load" caption className="h-32 w-56 rounded-xl border border-line">
+        <FailedImage
+          alt={t("demo.editorial.failedAltCover")}
+          caption
+          className="h-32 w-56 rounded-xl border border-line"
+        >
           <ImageOff aria-hidden="true" className="size-6" />
         </FailedImage>
       </div>

@@ -89,12 +89,13 @@ export function PieChartDemo() {
 }
 
 export function SegmentLineDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
       <div className="relative h-48 w-full border-line/60 border-b border-l">
         <SegmentLine reference={106} series={SEGMENTS} />
       </div>
-      <p className="mt-3 text-xs text-ink-3">reference 106 — ok above, danger below (flippable for zh conventions)</p>
+      <p className="mt-3 text-xs text-ink-3">{t("demo.charts.segmentNote")}</p>
     </DemoCard>
   );
 }

@@ -27,9 +27,9 @@ export function VirtualKeyboardDemo() {
           value={variant}
           onChange={(v) => setVariant(v as "full" | "compact" | "numpad")}
           options={[
-            { value: "full", label: "Full" },
-            { value: "compact", label: "Compact" },
-            { value: "numpad", label: "Numpad" },
+            { value: "full", label: t("demo.virtualInput.variantFull") },
+            { value: "compact", label: t("demo.virtualInput.variantCompact") },
+            { value: "numpad", label: t("demo.virtualInput.variantNumpad") },
           ]}
         />
         <span aria-hidden="true" className={cn(MONO_CHIP, "border-line/80 text-ink-2")}>
@@ -71,6 +71,7 @@ const DEMO_KEYCAPS: VKey[] = [
 ];
 
 export function KeycapDemo() {
+  const { t } = useT();
   const [pressed, setPressed] = useState<Set<string>>(new Set());
   const [capsOn, setCapsOn] = useState(false);
   const [isMac, setIsMac] = useState(false);
@@ -101,18 +102,16 @@ export function KeycapDemo() {
             ))}
           </div>
         </DemoRow>
-        <DemoRow label="board state">
+        <DemoRow label={t("demo.virtualInput.boardState")}>
           <div className="flex flex-wrap items-center gap-3">
-            <Switch checked={capsOn} label="Caps on" onChange={setCapsOn} />
-            <Switch checked={isMac} label="Mac legends" onChange={setIsMac} />
+            <Switch checked={capsOn} label={t("demo.virtualInput.capsOn")} onChange={setCapsOn} />
+            <Switch checked={isMac} label={t("demo.virtualInput.macLegends")} onChange={setIsMac} />
             <span aria-hidden="true" className={cn(MONO_CHIP, "border-line/80 text-ink-2")}>
               data-pressed: {[...pressed].join(" ") || "—"}
             </span>
           </div>
         </DemoRow>
-        <p className="text-xs text-ink-3">
-          Hold a cap to see the held skin (data-pressed drives it); the toggles flip the case and the MX dual legends.
-        </p>
+        <p className="text-xs text-ink-3">{t("demo.virtualInput.keycapNote")}</p>
       </div>
     </DemoCard>
   );
@@ -131,10 +130,11 @@ function LayoutKey({ k }: { k: VKey }) {
 }
 
 export function KeyboardLayoutsDemo() {
+  const { t } = useT();
   return (
     <DemoCard className="overflow-x-auto">
       <div className="space-y-4">
-        <DemoRow label="ROWS — desktop 104-key clusters (read-only)">
+        <DemoRow label={t("demo.virtualInput.rowsLabel")}>
           <div className="min-w-[42rem] space-y-1">
             {ROWS.map((row) => (
               <div className="flex gap-1" key={row[0]?.code ?? "row"}>
@@ -171,6 +171,7 @@ const LATCH_KEYS: VKey[] = [
 ];
 
 export function ModifierLatchDemo() {
+  const { t } = useT();
   const [report, setReport] = useState("—");
   const latch = useModifierLatch(
     (bytes) => setReport(bytes.map((byte) => byte.toString(16).padStart(2, "0")).join(" ")),
@@ -195,7 +196,7 @@ export function ModifierLatchDemo() {
             ))}
           </div>
         </DemoRow>
-        <DemoRow label="state">
+        <DemoRow label={t("demo.virtualInput.stateRow")}>
           <div className="flex flex-wrap items-center gap-2">
             <span aria-hidden="true" className={cn(MONO_CHIP, "border-line/80 text-ink-2")}>
               latched: {[...latch.latched].join(" ") || "—"}
@@ -205,10 +206,7 @@ export function ModifierLatchDemo() {
             </span>
           </div>
         </DemoRow>
-        <p className="text-xs text-ink-3">
-          Tap a modifier to latch it down; the next letter sends modifier+key and releases everything. A latch with no
-          completion auto-releases after 5 s.
-        </p>
+        <p className="text-xs text-ink-3">{t("demo.virtualInput.latchNote")}</p>
       </div>
     </DemoCard>
   );

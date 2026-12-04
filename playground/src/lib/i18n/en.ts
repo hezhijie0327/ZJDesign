@@ -518,6 +518,283 @@ export const EN = {
   "demoTitle.virtualInput.touchpad": "Touchpad",
   "demo.virtualInput.touchpad":
     "Laptop-style gesture surface: drag moves, tap clicks, two fingers scroll, long-press right-clicks.",
+
+  // ── in-demo chrome (labels, buttons, notes the demos own; wire fixtures stay EN) ──
+
+  // actions
+  "demo.actions.camera": "Camera",
+  "demo.actions.settings": "Settings",
+  "demo.actions.searchLabel": "Search",
+  "demo.actions.switchLabel": "Demo switch",
+  "demo.actions.switchOff": "Demo off",
+  "demo.actions.switchOn": "Demo on",
+  "demo.actions.stateDisabled": "disabled",
+  "demo.actions.searchedToast": "searched: {q}",
+
+  // ai
+  "demo.ai.rowOverview": "OverviewCard + OverviewTrigger — replay the scripted run, then fold and expand",
+  "demo.ai.rowDecisions":
+    "DecisionsCard — every gate and evaluate verdict, newest-first; click a row for the distribution",
+  "demo.ai.rowRunFooter": "AiRunFooter — model chip + token segments + halt + outcome (switch the transport outcome)",
+  "demo.ai.rowThinkSettled": "ThinkScroll — a settled reasoning block (copy chip included)",
+  "demo.ai.rowThinkLive": "ThinkScroll — tail-follow while the deltas land (scroll up to unpin, back down to re-pin)",
+  "demo.ai.rowThinkShort": "ThinkScroll — a one-liner stays a pane",
+  "demo.ai.rowCallRow":
+    "CallRow + DebugPane — the chevron shows the rendered result, the bug chip shows how it was made",
+  "demo.ai.rowSources":
+    "AiSearchSources — the rail's source cards (filter chips, cap-and-expand, a citation jump forces the list)",
+  "demo.ai.replay": "Replay run",
+  "demo.ai.fail": "Fail",
+  "demo.ai.reset": "Reset",
+  "demo.ai.streaming": "Streaming…",
+  "demo.ai.streamReasoning": "Stream reasoning",
+  "demo.ai.jumpCitation": "Jump to citation [2]",
+  "demo.ai.collapseRail": "Collapse rail",
+  "demo.ai.arguments": "Arguments",
+  "demo.ai.rawResponse": "Raw response",
+  "demo.ai.jumpSourceToast": "Jump to source [{n}]",
+  "demo.ai.browseNote": "The read timed out; the run fell back to a plain search for the same page.",
+
+  // run (ai group)
+  "demo.run.phasePlan": "Plan",
+  "demo.run.phaseResearch": "Research",
+  "demo.run.phaseWrite": "Write",
+  "demo.run.stateStreaming": "Streaming",
+  "demo.run.stateAwaiting": "Awaiting",
+  "demo.run.stateDone": "Done",
+  "demo.run.stateStopped": "Stopped",
+  "demo.run.stateError": "Error",
+  "demo.run.rowState": "state / current segment",
+  "demo.run.runState": "Run state",
+  "demo.run.currentSegment": "Current segment",
+  "demo.run.active": "active",
+  "demo.run.pending": "pending",
+  "demo.run.liveRow": "live",
+  "demo.run.runIsStreaming": "Run is streaming",
+  "demo.run.pingNote":
+    "The ping animates only while the run is live — a settled run never leaves a permanent animation on the page.",
+  "demo.run.result": "Result",
+  "demo.run.feedFailed": "Result feed failed",
+
+  // chat
+  "demo.chat.rowFaces": "Bubble — the two conversation faces",
+  "demo.chat.rowThinkFold": "ThinkBlock — the reasoning fold",
+  "demo.chat.rowAtoms": "Identity & status atoms",
+  "demo.chat.rowLiveSpine": "Live spine — ChatList + Composer (type and send; the run replays)",
+  "demo.chat.userFace": "The user's face: accent-soft ground, straight corner bottom-right.",
+  "demo.chat.assistantFace": "The assistant's answer: hairline + page ground, straight corner bottom-left.",
+  "demo.chat.copy": "Copy",
+  "demo.chat.resend": "Resend",
+  "demo.chat.regen": "Regenerate",
+  "demo.chat.edit": "Edit",
+  "demo.chat.runSettled": "Run settled",
+  "demo.chat.runFailed": "Run failed",
+  "demo.chat.empty": "Nothing yet — say something below.",
+  "demo.chat.steer": "Steer the run…",
+  "demo.chat.ask": "Ask for a part, a print, a plan…",
+  "demo.chat.badgeLive": "live",
+  "demo.chat.badgeSettled": "settled",
+  "demo.chat.badgeFailed": "failed",
+  "demo.chat.working": "Working",
+  "demo.chat.more": "More",
+  "demo.chat.attach": "Attach",
+  "demo.chat.you": "You",
+  "demo.chat.studio": "Studio",
+
+  // results
+  "demo.results.rowRows":
+    "List rows — the ring previews the hotkey selection; favicons degrade to the globe on failure",
+  "demo.results.rowPaper": "paper — scholarly layout with PDF / DOI / tag actions",
+  "demo.results.rowVideos": "videos — thumbnail swaps to an inline embed on play",
+  "demo.results.rowProducts": "products — price / shipping / source country meta",
+  "demo.results.rowInfobox":
+    "Knowledge panel — wiki-style summary card with clamp-reveal, related-topic pills fire onSearch",
+  "demo.results.rowWeather":
+    "weather — one carded answer merged across engines, hourly trend + daily strip, capped source list",
+  "demo.results.rowCalc": "calculator — uncarded answer tier with a live keypad",
+  "demo.results.rowSidebar": "Right rail — knowledge panel plus the POST-mode shareable search URL (copy to clipboard)",
+  "demo.results.rowMeta": "Meta toggles — found / took strips over the engine-stats fixture (timings, one timeout)",
+  "demo.results.rowImageGrid":
+    "Image masonry — click a tile for the lightbox (arrows navigate, +/-/0 zoom, Esc closes, back unwinds #image-viewer)",
+  "demo.results.rowN": "Row {n}",
+  "demo.results.pillFired": 'Related-search pill fired: "{q}"',
+
+  // display
+  "demo.display.typeSerif": "18px serif accent — editorial voice",
+  "demo.display.typeBody": "16px body — the reading size",
+  "demo.display.typeMeta": "12px meta floor — timestamps, labels",
+  "demo.display.camera": "Camera",
+  "demo.display.printer": "Printer",
+  "demo.display.rowCard": "card",
+  "demo.display.rowDivide": "divide list",
+  "demo.display.paperCardTitle": "A paper card",
+  "demo.display.progressNote": "Top-load progress — triggers on navigation, then settles.",
+  "demo.display.tableCaption": "Demo devices",
+  "demo.display.colName": "Name",
+  "demo.display.colKind": "Kind",
+  "demo.display.rowLevel1": "level 1 (page title)",
+  "demo.display.rowLevel2": "level 2 (rule variant)",
+  "demo.display.rowEmpty": "empty state",
+  "demo.display.rowEmptyProgress": "empty state — the import progress row",
+  "demo.display.rowTypewriter": "typewriter (reduced motion users get the line at once)",
+  "demo.display.typewriterText": "Hello, world.",
+  "demo.display.tabResults": "Results",
+  "demo.display.tabImages": "Images",
+  "demo.display.tabKnowledge": "Knowledge",
+  "demo.display.rowTabUnderline": "underline (the results-tab language)",
+  "demo.display.rowTabPill": "pill (the registry-strip language)",
+  "demo.display.rowTabAtom": "TabButton — the atom hosts compose directly",
+  "demo.display.tabSelected": "selected: {id}",
+  "demo.display.pagerNext": "Next",
+  "demo.display.pagerPrev": "Previous",
+  "demo.display.chipOn": "on",
+  "demo.display.autoGrowAria": "Auto-grow demo",
+  "demo.display.autoGrowPlaceholder": "Write something…",
+  "demo.display.autoGrowValue": "Type — the box grows with the content, up to maxHeight.",
+  "demo.display.rowCapState": "CapList — the caller owns the state (a citation click can force it open)",
+  "demo.display.rowCapUncontrolled": "uncontrolled + newest-first (the tail keeps the original indices)",
+  "demo.display.detailTitle": "Anatomy of a detail page",
+  "demo.display.detailDesc":
+    "The shared title edge: serif display title, lede, meta row and tag row — every detail page in the family starts from this block.",
+  "demo.display.detailMetaRead": "8 min read",
+  "demo.display.detailBody":
+    "The body starts under the header's rule — the action pair rides the print-hide flex and drops out of the printed clone.",
+  "demo.display.detailExportTitle": "Detail header demo",
+  "demo.display.inlineLabel": "Note title",
+  "demo.display.inlineValue": "Field notes on paper physics",
+  "demo.display.inlineNote":
+    "Click the title — Enter saves, Escape cancels, and neither key leaks to the host surface.",
+  "demo.display.gripSample": "drag me by the grip",
+  "demo.display.gripNote":
+    "The six-dot grip rides every floating-window handle — useDragPosition snapshots the pill at pointerdown and the caller clamps each move.",
+  "demo.display.skeletonTitle": "The shell resolves",
+  "demo.display.skeletonBody": "Geometry is the caller's — each shimmer bar takes its slot shape via className.",
+  "demo.display.skeletonMeta": "zjdesign · just now",
+  "demo.display.replayStream": "Replay the stream",
+  "demo.display.floatOpen": "Open floating panel",
+  "demo.display.floatAria": "Demo floating panel",
+  "demo.display.floatTitle": "Floating panel",
+  "demo.display.floatClose": "Close panel",
+  "demo.display.floatBody":
+    "Portalled to body so no ancestor can clip it. Drag the header to move; the X or Escape closes.",
+  "demo.display.bareLinkPlain": "a plain-anchor link",
+  "demo.display.bareLinkFallback": "— the fallback for hosts without an SPA router; family components accept any",
+  "demo.display.bareLinkSameShape": "of the same shape.",
+  "demo.display.bareLinkCurrent": "current-page marker (aria-current)",
+  "demo.display.bareLinkToast": "BareLink onClick ran before navigation",
+
+  // editorial
+  "demo.editorial.backLink": "BLOG / All Posts",
+  "demo.editorial.viewAll": "View all posts",
+  "demo.editorial.returnedHome": "Returned home",
+  "demo.editorial.openPalette": "Open CommandPalette",
+  "demo.editorial.lockOpened": "Envelope opened",
+  "demo.editorial.lockMatched": 'Demo passphrase matched ("paper").',
+  "demo.editorial.sealAgain": "Seal again",
+  "demo.editorial.lockHint": "Demo passphrase: paper",
+  "demo.editorial.activeRoute": "Active route: {route}",
+  "demo.editorial.failedAltAvatar": "Missing avatar",
+  "demo.editorial.failedAltCover": "Cover image failed to load",
+
+  // overlay
+  "demo.overlay.popoverTrigger": "Popover",
+  "demo.overlay.lightboxNote": "LightboxRoot delegates clicks on any contained img to the zoomable viewer.",
+  "demo.overlay.clampP1":
+    "Clamped content previews at a fixed height with a scrim; expanding interpolates to full height.",
+  "demo.overlay.clampP2":
+    "The AI overview, infobox abstracts and stream answers all ride this — long content folds, short content renders without any clamp chrome.",
+  "demo.overlay.clampP3": "A third paragraph makes sure the demo actually overflows the 96px preview.",
+  "demo.overlay.deviceRows": "device-panel rows",
+  "demo.overlay.actionRow": "row with the action slot",
+  "demo.overlay.chipTones": "StatusChip — every tone",
+  "demo.overlay.restart": "Restart",
+
+  // markdown
+  "demo.markdown.streamButton": "▶ stream",
+  "demo.markdown.appFencesNote":
+    "geojson / topojson project to inline SVG (the world-atlas 110m basemap ships with the package), stl renders through the optional three.js peer, plantuml rides the public rendering service — the same maps the ZJBlog build pipeline serves, now at runtime.",
+  "demo.markdown.tocNote": "extractToc(source, maxDepth) — the same slugger rules the renderer uses.",
+  "demo.markdown.editorLabel": "Demo editor",
+  "demo.markdown.editorPlaceholder": "Write markdown…",
+  "demo.markdown.composerRow": "composer shape (autoGrow + Enter-to-send, Shift+Enter newline)",
+  "demo.markdown.askLabel": "Ask the demo",
+  "demo.markdown.askPlaceholder": "Ask… (Enter sends, Shift+Enter breaks)",
+  "demo.markdown.send": "send",
+
+  // media
+  "demo.media.videoLabel": "Demo video",
+  "demo.media.embedTitle": "Embed demo",
+  "demo.media.breakCover": "Break the cover source",
+  "demo.media.fallbackNote":
+    "A broken source swaps to the family failed tile with the same slot classes — the layout never shifts.",
+  "demo.media.swapStaged": "Thumbnail to full swap",
+  "demo.media.altTwoStage": "Demo two-stage image",
+  "demo.media.progressiveNote":
+    "With the swap on, the thumbnail paints instantly and the full photo decodes off-DOM after a beat; equal sources keep the placeholder.",
+  "demo.media.tileNote":
+    "The review/picker wall cell: the failed tile keeps its square, videos carry the film mark, the ring is the selection. Picked: {n}",
+  "demo.media.revealChip": "Reveal raw image",
+  "demo.media.revealNote":
+    "Switch to the dark or black tier, then hover the figure — the reveal chip re-dispatches the image's own click, which the lightbox shows raw and undimmed.",
+
+  // crypto (unlock-submit demo)
+  "crypto.submitWiring":
+    "createUnlockSubmit wiring: a wrong password resolves false, the right one unlocks through unlockCachedEnvelope.",
+  "crypto.submitUnlocked": "Envelope unlocked — submit resolved true and handed over the bundle.",
+  "crypto.submitLockAgain": "Lock again",
+  "crypto.submitFailed": "Wrong password — submit resolved false.",
+  "crypto.submitHint":
+    "Fixture envelope password: ZJDesign. Re-unlocking after a re-lock is instant (the bundle cache).",
+
+  // charts
+  "demo.charts.segmentNote": "reference 106 — ok above, danger below (flippable for zh conventions)",
+
+  // paper
+  "demo.paper.markerText": "marker-pen highlight",
+  "demo.paper.markerAfter": ", torn gold strip behind the keyword.",
+  "demo.paper.bareNoteBody":
+    "The rotation rides the outer layer — the torn-edge clip-path clips its children, so the tape stays whole.",
+  "demo.paper.tapePhysicsNote":
+    "Pure djb2 of the seed: same seed, same tape. Placement is stable across re-renders and SSR — never random, never jittering.",
+
+  // print
+  "demo.print.pbNote1": "PrintButton resolves the",
+  "demo.print.pbNote2": "selector, drives the same printDocument pipeline, and tears itself down on unmount.",
+  "demo.print.pbTitle": "Print button demo",
+  "demo.print.pbSheetTitle": "One-click export",
+  "demo.print.pbSheetBody":
+    "The button above prints this sheet through the a4 preview bar — the clone drops the print-hide chrome.",
+  "demo.print.pbPoint1": "The brand wordmark line prints above the content",
+  "demo.print.pbPoint2": "Optional trailing source links ride printDocument options",
+  "demo.print.exportTitle": "Tape physics, annotated",
+  "demo.print.exportDesc":
+    "ExportActions is the detail-page export pair: copy fetches the markdown sibling and fails loudly on a non-2xx response; print honours the paper switch.",
+  "demo.print.exportNote":
+    "The sheet body — the action pair above carries print-hide and drops out of the printed clone.",
+  "demo.print.exportDemoTitle": "Export actions demo",
+
+  // tokens
+  "demo.tokens.spacingNote": "— layout rhythm tokens (cards within a section / sections apart)",
+  "demo.tokens.motionNote": "Every run re-mounts the chips (key = nonce) so the entrance animation replays.",
+  "demo.tokens.replay": "▶ replay",
+
+  // virtual input
+  "demo.virtualInput.variantFull": "Full",
+  "demo.virtualInput.variantCompact": "Compact",
+  "demo.virtualInput.variantNumpad": "Numpad",
+  "demo.virtualInput.capsOn": "Caps on",
+  "demo.virtualInput.macLegends": "Mac legends",
+  "demo.virtualInput.boardState": "board state",
+  "demo.virtualInput.rowsLabel": "ROWS — desktop 104-key clusters (read-only)",
+  "demo.virtualInput.stateRow": "state",
+  "demo.virtualInput.keycapNote":
+    "Hold a cap to see the held skin (data-pressed drives it); the toggles flip the case and the MX dual legends.",
+  "demo.virtualInput.latchNote":
+    "Tap a modifier to latch it down; the next letter sends modifier+key and releases everything. A latch with no completion auto-releases after 5 s.",
+
+  // brand
+  "demo.brand.markAria": "ZJBlog brand mark",
+  "demo.brand.markNote": "blog — the single-stroke Z (the reference glyph)",
 } as const;
 
 export type StringKey = keyof typeof EN;
