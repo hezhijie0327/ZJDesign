@@ -93,7 +93,10 @@ function ImageTile({
 }
 
 /** Borderless masonry grid: pure images, info only on hover. */
-export function ImageGrid({ results }: { results: ResultItem[] }) {
+export function ImageGrid({ results: rawResults }: { results: ResultItem[] }) {
+  // stray non-image entries (engine hiccups returning bare dicts) are
+  // dropped here -- the detection is tolerant, so the grid is the filter
+  const results = rawResults.filter((result) => result.template === "images" || result.thumbnail_src || result.img_src);
   const t = useZjT();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   // the viewer keeps fading after the index clears; the last index feeds the

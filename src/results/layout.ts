@@ -52,10 +52,14 @@ export function detectResultsLayout(
   const intent = singleCategory ?? bangCategoryOf(selectedCategories, results);
   const onlyTemplate = data.only_template;
 
-  // the stock images specialization shares the masonry presentation
+  // the stock images specialization shares the masonry presentation.
+  // TOLERANT on purpose: an intent that says "images" renders the masonry
+  // when image-like results exist -- an every() gate let TWO stray empty
+  // entries (an engine hiccup returning bare dicts) flip a 689-result
+  // images page to plain text rows. ImageGrid filters the strays out.
+  const imageLike = results.filter((result) => result.template === "images" || result.thumbnail_src || result.img_src);
   const isImages =
-    (onlyTemplate === "images" || intent === "images" || intent === "stock images") &&
-    results.every((result) => result.template === "images" || result.thumbnail_src || result.img_src);
+    (onlyTemplate === "images" || intent === "images" || intent === "stock images") && imageLike.length > 0;
   const isVideos = onlyTemplate === "videos" || intent === "videos";
   const isProducts = (onlyTemplate === "products" || intent === "products") && !isVideos;
   const isMap = intent === "map" && !isImages && !isVideos;

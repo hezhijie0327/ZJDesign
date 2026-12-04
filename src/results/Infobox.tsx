@@ -2,33 +2,56 @@
 
 import { Tape } from "@hezhijie0327/zjdesign/paper";
 import { ExternalLink, ImageOff, Search } from "lucide-react";
+import { useState } from "react";
 import { newTabLinkProps } from "../ai/url.ts";
 import { ClampReveal } from "../components/index.ts";
-import { useImgFallback } from "../hooks/index.ts";
+import { useExitPresence, useImgFallback } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { cn, MEDIA_FAILED, PILL } from "../styles/index.ts";
-import type { GlobalData, InfoboxData } from "./types.ts";
+import { Lightbox } from "./image/Lightbox.tsx";
+import type { GlobalData, InfoboxData, ResultItem } from "./types.ts";
 
 /** Collapsed infobox preview height (the old max-h-72 clamp). */
 const INFOBOX_PREVIEW_PX = 288;
 
 /** The infobox image, the result-thumbnail way: a dead source URL swaps
-    to the failed glyph instead of a broken-image icon. */
-function InfoboxImage({ src, title }: { src: string; title: string }) {
+    to the failed glyph instead of a broken-image icon -- and clicking it
+    opens the family Lightbox (the grid tiles' viewer) on a one-image
+    gallery; a bare <img> left the zoom dead (the audit's
+    cannot-lightbox finding). */
+function InfoboxImage({ src, title, sourceUrl }: { src: string; title: string; sourceUrl?: string }) {
   const [failed, markFailed] = useImgFallback(src);
+  const [open, setOpen] = useState(false);
+  const { render: renderViewer, closing } = useExitPresence(open, 200);
+  const gallery = [
+    { template: "images", title, img_src: src, url: sourceUrl || src, engine: "infobox" },
+  ] as unknown as ResultItem[];
   return failed ? (
     <span className={cn(MEDIA_FAILED, "aspect-square w-32 shrink-0 rounded-xl border border-line sm:w-36 2xl:w-40")}>
       <ImageOff aria-hidden="true" className="size-6 text-ink-3" />
     </span>
   ) : (
-    <img
-      alt={title}
-      className="aspect-square w-32 shrink-0 rounded-xl border border-line bg-surface-2 object-contain p-1 sm:w-36 2xl:w-40"
-      decoding="async"
-      loading="lazy"
-      onError={markFailed}
-      src={src}
-    />
+    <>
+      <button
+        className="shrink-0 cursor-zoom-in"
+        onClick={() => {
+          setOpen(true);
+        }}
+        type="button"
+      >
+        <img
+          alt={title}
+          className="aspect-square w-32 shrink-0 rounded-xl border border-line bg-surface-2 object-contain p-1 transition-colors hover:border-ink-3 sm:w-36 2xl:w-40"
+          decoding="async"
+          loading="lazy"
+          onError={markFailed}
+          src={src}
+        />
+      </button>
+      {renderViewer ? (
+        <Lightbox closing={closing} index={0} results={gallery} onClose={() => setOpen(false)} onNavigate={() => {}} />
+      ) : null}
+    </>
   );
 }
 
@@ -51,7 +74,9 @@ export function Infobox({
       <Tape className="zjs-print-hide w-24 bg-accent-soft/80" seed={infobox.title} />
       <div className="rotate-[0.35deg] rounded-2xl border border-line bg-surface p-3">
         <div className={infobox.img_src ? "flex items-start gap-4" : ""}>
-          {infobox.img_src ? <InfoboxImage src={infobox.img_src} title={infobox.title} /> : null}
+          {infobox.img_src ? (
+            <InfoboxImage sourceUrl={infobox.urls?.[0]?.url} src={infobox.img_src} title={infobox.title} />
+          ) : null}
           <h2 className="min-w-0 font-serif text-xl font-semibold leading-tight tracking-tight text-ink" dir="auto">
             {infobox.title}
           </h2>
