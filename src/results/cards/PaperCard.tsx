@@ -7,7 +7,7 @@ import { useCapExpand } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { formatDate, imageAlt } from "../../lib/format.ts";
 import { CHIP_HOVER, CHIP_TOUCH, META_ROW, MONO_CHIP_TOUCH, TILE_ACCENT_SOFT } from "../../styles/index.ts";
-import { type CardProps, EnginesLine, PrettyUrl, ResultArticle, ResultLink, Thumb, Title } from "../cardParts.tsx";
+import { type CardProps, EnginesLine, PrettyUrl, ResultArticle, Thumb, ThumbZoomButton, Title } from "../cardParts.tsx";
 
 /** Scholarly layout (science intent, arxiv/pubmed/...): authors · venue ·
     date meta line, clamped abstract, PDF/HTML actions and a compact DOI
@@ -172,9 +172,7 @@ export function PaperCard({ result, globals }: CardProps) {
           ) : null}
         </div>
         {result.thumbnail ? (
-          <ResultLink className="ms-auto shrink-0 self-start" globals={globals} result={result}>
-            <Thumb alt={imageAlt(result)} className="h-28 w-28" src={result.thumbnail} />
-          </ResultLink>
+          <ThumbZoomButton alt={imageAlt(result)} className="h-28 w-28" src={result.thumbnail} />
         ) : null}
       </div>
       <EnginesLine result={result} />

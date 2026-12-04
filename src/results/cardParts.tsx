@@ -20,6 +20,7 @@ import { CapChip, Collapse, Skeleton } from "../components/index.ts";
 import { useCapExpand, useImgFallback } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { formatDate, formatLength, formatScore } from "../lib/format.ts";
+import { type LightboxItem, LightboxViewer } from "../media/index.ts";
 import { CARD_FLAT, CHIP_HOVER, CHIP_TOUCH, cn, MEDIA_FAILED, META_ROW, PILL, TILE_BADGE } from "../styles/index.ts";
 import { useCacheUrl } from "./CacheUrlProvider.tsx";
 import type { GlobalData, ResultItem } from "./types.ts";
@@ -418,5 +419,51 @@ export function ResultSkeleton() {
       {/* engines-row slot so the skeleton matches the loaded card height */}
       <Skeleton className="mt-2 h-5.5 w-28 rounded-full" />
     </div>
+  );
+}
+
+/** THE LIST-CARD THUMB ZOOM: the row's thumbnail opens the paper-light
+    zoom viewer (LightboxViewer, a single-image gallery) instead of
+    navigating -- the row's title/url keep that job. The wrapper intercepts
+    clicks (preventDefault + stopPropagation) so a wrapping result link
+    never also fires. */
+export function ThumbZoomButton({
+  alt,
+  className,
+  eager,
+  lengthDisplay,
+  src,
+}: {
+  alt: string;
+  className?: string;
+  eager?: boolean;
+  lengthDisplay?: string | null;
+  src: string;
+}) {
+  const [preview, setPreview] = useState<{ items: LightboxItem[]; index: number } | null>(null);
+  return (
+    <span className="ms-auto shrink-0 self-start">
+      <button
+        aria-label={alt}
+        className="group relative block cursor-zoom-in"
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          setPreview({ index: 0, items: [{ alt, kind: "img", src }] });
+        }}
+        type="button"
+      >
+        <Thumb
+          alt={alt}
+          className={cn(className, "transition-colors group-hover:border-ink-3")}
+          eager={eager}
+          lengthDisplay={lengthDisplay}
+          src={src}
+        />
+      </button>
+      {preview ? (
+        <LightboxViewer initialIndex={preview.index} items={preview.items} onClose={() => setPreview(null)} />
+      ) : null}
+    </span>
   );
 }

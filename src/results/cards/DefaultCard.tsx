@@ -15,6 +15,7 @@ import {
   ResultArticle,
   ResultLink,
   Thumb,
+  ThumbZoomButton,
   Title,
 } from "../cardParts.tsx";
 
@@ -64,15 +65,13 @@ export function DefaultCard({ eager, result, globals }: CardProps) {
           ) : null}
         </div>
         {result.thumbnail ? (
-          <ResultLink className="ms-auto shrink-0 self-start" globals={globals} result={result}>
-            <Thumb
-              alt={imageAlt(result)}
-              className="h-24 w-28 sm:w-40"
-              eager={eager}
-              lengthDisplay={formatLength(result.length_display, result.length_seconds)}
-              src={result.thumbnail}
-            />
-          </ResultLink>
+          <ThumbZoomButton
+            alt={imageAlt(result)}
+            className="h-24 w-28 sm:w-40"
+            eager={eager}
+            lengthDisplay={formatLength(result.length_display, result.length_seconds)}
+            src={result.thumbnail}
+          />
         ) : null}
       </div>
       <EnginesLine result={result} />

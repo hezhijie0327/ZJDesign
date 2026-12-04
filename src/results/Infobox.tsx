@@ -19,7 +19,7 @@ const INFOBOX_PREVIEW_PX = 288;
     opens the prose figure viewer (LightboxViewer, the paper-light zoom
     viewer the article images use -- NOT the results grid's dark viewer):
     a bare <img> left the zoom dead (the audit's cannot-lightbox finding). */
-function InfoboxImage({ src, title }: { src: string; title: string }) {
+export function InfoboxImage({ src, title }: { src: string; title: string }) {
   const [failed, markFailed] = useImgFallback(src);
   const [preview, setPreview] = useState<{ items: LightboxItem[]; index: number } | null>(null);
   const items: LightboxItem[] = [{ alt: title, kind: "img", src }];

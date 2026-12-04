@@ -10,8 +10,8 @@ import {
   MetaLine,
   PrettyUrl,
   ResultArticle,
-  ResultLink,
   Thumb,
+  ThumbZoomButton,
   Title,
 } from "../cardParts.tsx";
 
@@ -51,9 +51,7 @@ export function ProductCard({ result, globals }: CardProps) {
           {result.content_html ? <Snippet className="mt-1.5" contentHtml={result.content_html} /> : null}
         </div>
         {result.thumbnail ? (
-          <ResultLink className="ms-auto shrink-0 self-start" globals={globals} result={result}>
-            <Thumb alt={imageAlt(result)} className="h-28 w-28" src={result.thumbnail} />
-          </ResultLink>
+          <ThumbZoomButton alt={imageAlt(result)} className="h-28 w-28" src={result.thumbnail} />
         ) : null}
       </div>
       <EnginesLine result={result} />
