@@ -164,8 +164,8 @@ export function EnginesLine({
   const t = useZjT();
   const cacheUrl = useCacheUrl();
   // cap-and-expand: the first engine leads, "+N" reveals the rest
-  const { expanded, toggle, hidden } = useCapExpand(result.engines.length, 1);
-  const engines = result.engines;
+  const { expanded, toggle, hidden } = useCapExpand(result.engines?.length ?? 0, 1);
+  const engines = result.engines ?? [];
   if (engines.length === 0 && !leading) {
     return null;
   }

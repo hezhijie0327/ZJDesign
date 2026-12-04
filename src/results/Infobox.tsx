@@ -24,7 +24,15 @@ function InfoboxImage({ src, title, sourceUrl }: { src: string; title: string; s
   const [open, setOpen] = useState(false);
   const { render: renderViewer, closing } = useExitPresence(open, 200);
   const gallery = [
-    { template: "images", title, title_text: title, img_src: src, url: sourceUrl || src, engine: "infobox" },
+    {
+      template: "images",
+      title,
+      title_text: title,
+      img_src: src,
+      url: sourceUrl || src,
+      engine: "infobox",
+      engines: ["infobox"],
+    },
   ] as unknown as ResultItem[];
   return failed ? (
     <span className={cn(MEDIA_FAILED, "aspect-square w-32 shrink-0 rounded-xl border border-line sm:w-36 2xl:w-40")}>
