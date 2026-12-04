@@ -2,7 +2,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useExitPresence } from "../../hooks/index.ts";
-import { cn, SCROLLBAR_NONE } from "../../styles/index.ts";
+import { CHIP_OUTLINE, CHIP_OUTLINE_IDLE, cn, MENU, MENU_ROW, SCROLLBAR_NONE } from "../../styles/index.ts";
 
 export interface DropdownOption {
   value: string;
@@ -218,9 +218,11 @@ export function Dropdown({
 
   // the chip-row toolbar trigger: the 13px pill chip (the design contract's
   // chip language) — shape stays put while open, only the colors raise
-  const chipTrigger =
-    "relative flex items-center gap-1 rounded-full border border-line px-3 py-1.5 text-[13px] text-ink-3 transition-colors " +
-    (open ? "bg-surface-2 text-ink" : (triggerClassName ?? "hover:bg-surface-2 hover:text-ink"));
+  const chipTrigger = cn(
+    "relative",
+    CHIP_OUTLINE,
+    open ? "bg-surface-2 text-ink" : (triggerClassName ?? CHIP_OUTLINE_IDLE),
+  );
 
   return (
     <div className={cn("relative", className)} ref={rootRef}>
@@ -270,7 +272,8 @@ export function Dropdown({
             <div
               aria-label={accessibleName}
               className={cn(
-                "fixed z-50 max-h-80 overflow-auto rounded-xl border border-line bg-surface p-1 shadow-pop",
+                "fixed z-50 max-h-80 overflow-auto",
+                MENU,
                 SCROLLBAR_NONE,
                 menuClosing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
                 menuClassName,
@@ -289,7 +292,7 @@ export function Dropdown({
                     <button
                       aria-selected={selected}
                       className={cn(
-                        "mx-1 flex w-[calc(100%-0.5rem)] items-center justify-between gap-4 rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors hover:bg-surface-2",
+                        cn(MENU_ROW, "mx-1 w-[calc(100%-0.5rem)] justify-between gap-4"),
                         index === active && "bg-surface-2",
                       )}
                       onClick={() => pick(index)}

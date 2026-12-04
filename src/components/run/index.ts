@@ -1,6 +1,5 @@
 export {
   CallRow,
-  CallRowArgs,
   type CallRowLabels,
   type CallRowProps,
   type CallRowStatus,

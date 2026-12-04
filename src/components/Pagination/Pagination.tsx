@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import { cn } from "../../styles/index.ts";
+import { cn, PAGER_BTN, PAGER_BTN_ON } from "../../styles/index.ts";
 
 export interface PaginationProps {
   /** 1-based current page */
@@ -31,8 +31,7 @@ export function Pagination({ page, pageCount, onPageChange, siblings = 1, classN
     if (hi < pageCount - 1) pages.push("gap");
     pages.push(pageCount);
   }
-  const btn =
-    "grid size-8 place-items-center rounded-full text-[13px] transition-colors disabled:pointer-events-none disabled:opacity-40";
+  const btn = PAGER_BTN;
   return (
     <nav aria-label={label ?? "Pagination"} className={cn("flex items-center gap-1", className)}>
       <button
@@ -52,12 +51,7 @@ export function Pagination({ page, pageCount, onPageChange, siblings = 1, classN
         ) : (
           <button
             aria-current={p === page ? "page" : undefined}
-            className={cn(
-              btn,
-              p === page
-                ? "bg-accent-strong font-medium text-accent-contrast"
-                : "text-ink-2 hover:bg-surface-2 hover:text-ink",
-            )}
+            className={cn(btn, p === page ? PAGER_BTN_ON : "text-ink-2 hover:bg-surface-2 hover:text-ink")}
             key={p}
             onClick={() => onPageChange?.(p)}
             type="button"

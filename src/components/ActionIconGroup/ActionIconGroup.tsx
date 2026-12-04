@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn, GROUP_SHELL } from "../../styles/index.ts";
 
 export interface ActionIconGroupProps {
   /** The IconButtons (or any nodes) riding the group */
@@ -17,9 +17,7 @@ export function ActionIconGroup({ children, bare, className }: ActionIconGroupPr
     <div
       className={cn(
         "inline-flex items-center",
-        bare
-          ? "gap-0.5"
-          : "divide-x divide-line/70 rounded-full border border-line bg-surface p-0.5 shadow-card [&>*]:px-0.5",
+        bare ? "gap-0.5" : cn(GROUP_SHELL, "divide-x divide-line/70 [&>*]:px-0.5"),
         className,
       )}
     >

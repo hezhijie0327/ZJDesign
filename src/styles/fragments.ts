@@ -200,6 +200,27 @@ export const SCROLLBAR_NONE = "[scrollbar-width:none] [&::-webkit-scrollbar]:hid
 export const CHIP_BTN =
   "grid size-7 place-items-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-40";
 
+/** Round pager button: the page/arrow circle of the pagination family
+ *  (Pagination / CompactPager / NumberPager share it; a size-9 page
+ *  overrides via cn("size-9")). */
+export const PAGER_BTN =
+  "grid size-8 place-items-center rounded-full text-[13px] transition-colors disabled:pointer-events-none disabled:opacity-40";
+/** The current page's disc: the gold fill (pair with PAGER_BTN). */
+export const PAGER_BTN_ON = "bg-accent-strong font-medium text-accent-contrast";
+
+/** Action-group pill shell: the hairline capsule that wraps one action's
+ *  buttons (ButtonGroup joined strip, ActionIconGroup toolbar face). */
+export const GROUP_SHELL = "rounded-full border border-line bg-surface p-0.5 shadow-card";
+
+/** The floating menu face (Dropdown / ContextMenu option panels): rounded-xl
+ *  p-1 on the surface ground with the pop shadow. Select / Combobox /
+ *  AutoComplete keep their wider choice-row rhythm inside the Popover CARD
+ *  — two deliberate row densities, not a drift. */
+export const MENU = "rounded-xl border border-line bg-surface p-1 shadow-pop";
+/** The compact menu option row (the 13px control tier; pair with MENU). */
+export const MENU_ROW =
+  "flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors hover:bg-surface-2";
+
 /** Floating hover chip over media/cards: invisible until the row/card is
  *  hovered or keyboard-focused (focus-within keeps it tab-reachable). */
 export const HOVER_CHIP =

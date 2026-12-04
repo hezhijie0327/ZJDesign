@@ -4,7 +4,6 @@ import { useZjT } from "../../i18n/index.ts";
 import { formatMs } from "../../lib/format.ts";
 import { cn } from "../../styles/index.ts";
 import { Collapse } from "../Collapse/index.ts";
-import { DebugPane } from "./DebugPane.tsx";
 
 export type CallRowStatus = "pending" | "ok" | "approval" | "interrupted" | "duplicate" | "error";
 
@@ -189,7 +188,3 @@ export function CallRow({
 }
 
 /** The model's raw tool-call arguments pane (the debug chip's first pane). */
-export function CallRowArgs({ rawArgs }: { rawArgs: string }) {
-  const t = useZjT();
-  return <DebugPane content={rawArgs} label={t("run.args")} />;
-}

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn, GROUP_SHELL } from "../../styles/index.ts";
 
 export interface ButtonGroupProps {
   children: ReactNode;
@@ -20,7 +20,7 @@ export function ButtonGroup({ children, joined = true, className }: ButtonGroupP
     <div
       className={cn(
         "inline-flex items-stretch [&>*]:rounded-none [&>*]:border-0 first:[&>*]:rounded-s-full last:[&>*]:rounded-e-full [&>*]:shadow-none",
-        "rounded-full border border-line bg-surface p-0.5 shadow-card",
+        GROUP_SHELL,
         className,
       )}
     >

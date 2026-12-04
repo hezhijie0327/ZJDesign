@@ -211,8 +211,6 @@ export { HtmlPreview, type HtmlPreviewProps } from "./HtmlPreview/index.ts";
 export { IconButton, type IconButtonProps } from "./IconButton/index.ts";
 export {
   Image,
-  ImageGallery,
-  type ImageGalleryProps,
   ImageGrid,
   type ImageGridItem,
   type ImageGridProps,
@@ -254,7 +252,6 @@ export { RecipeCard, type RecipeCardProps } from "./RecipeCard/index.ts";
 export { Result, type ResultProps } from "./Result/index.ts";
 export {
   CallRow,
-  CallRowArgs,
   type CallRowLabels,
   type CallRowProps,
   type CallRowStatus,

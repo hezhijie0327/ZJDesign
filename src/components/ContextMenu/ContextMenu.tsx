@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { useExitPresence } from "../../hooks/index.ts";
-import { cn } from "../../styles/index.ts";
+import { cn, MENU, MENU_ROW } from "../../styles/index.ts";
 
 export interface ContextMenuItem {
   id: string;
@@ -55,10 +55,7 @@ export function ContextMenu({ items, children, className }: ContextMenuProps) {
       {render && pos ? (
         <div
           aria-hidden={closing || undefined}
-          className={cn(
-            "absolute z-90 w-44 rounded-xl border border-line bg-surface p-1 shadow-pop",
-            closing ? "animate-fade-out" : "animate-fade-up",
-          )}
+          className={cn("absolute z-90 w-44", MENU, closing ? "animate-fade-out" : "animate-fade-up")}
           role="menu"
           style={{
             left: Math.min(pos.x, 180),
@@ -68,7 +65,7 @@ export function ContextMenu({ items, children, className }: ContextMenuProps) {
           {items.map((item) => (
             <button
               className={cn(
-                "flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors hover:bg-surface-2",
+                MENU_ROW,
                 item.danger ? "text-danger hover:bg-danger/10" : "text-ink",
                 item.disabled && "pointer-events-none opacity-40",
               )}

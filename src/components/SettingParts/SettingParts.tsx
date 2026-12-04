@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { cn, PANEL_ROW, PANEL_STATE_CHIP } from "../../styles/index.ts";
+import { cn, PAGER_BTN, PAGER_BTN_ON, PANEL_ROW, PANEL_STATE_CHIP } from "../../styles/index.ts";
 import { ROW_LABEL } from "../Kbd/index.ts";
 
 /** The panel furniture shared by the slide-in panels (preferences,
@@ -86,7 +86,7 @@ export function CompactPager({ onPage, page, pages, labels }: CompactPagerProps)
     <div className="flex items-center justify-center gap-4 py-4 text-[13px] text-ink-3">
       <button
         aria-label={prev}
-        className="grid size-8 place-items-center rounded-full transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-40"
+        className={cn(PAGER_BTN, "text-ink-2 hover:bg-surface-2 hover:text-ink")}
         disabled={page === 0}
         onClick={() => onPage(page - 1)}
         type="button"
@@ -98,7 +98,7 @@ export function CompactPager({ onPage, page, pages, labels }: CompactPagerProps)
       </span>
       <button
         aria-label={next}
-        className="grid size-8 place-items-center rounded-full transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-40"
+        className={cn(PAGER_BTN, "text-ink-2 hover:bg-surface-2 hover:text-ink")}
         disabled={page >= pages - 1}
         onClick={() => onPage(page + 1)}
         type="button"
@@ -165,10 +165,13 @@ export function NumberPager({ page, pages, hasNext, onPage, labels, className }:
         <button
           aria-current={n === page ? "page" : undefined}
           className={cn(
-            "grid size-9 place-items-center rounded-full text-[13px] transition-colors",
-            n === page
-              ? "bg-accent-strong font-medium text-accent-contrast"
-              : "border border-line bg-surface text-ink-2 hover:border-accent hover:text-accent",
+            cn(
+              PAGER_BTN,
+              "size-9",
+              n === page
+                ? PAGER_BTN_ON
+                : "border border-line bg-surface text-ink-2 hover:border-accent hover:text-accent",
+            ),
           )}
           key={n}
           onClick={() => {

@@ -1,7 +1,9 @@
 import { ChevronDown } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { CARD, cn, DIVIDE_LIST } from "../../styles/index.ts";
+
+import { Collapse } from "../Collapse/index.ts";
 
 export interface AccordionItem {
   id: string;
@@ -44,7 +46,7 @@ export function Accordion({ items, value, defaultValue, onValueChange, multiple,
     }
   };
   return (
-    <div className={cn("divide-y divide-line/70 rounded-2xl border border-line bg-surface", className)}>
+    <div className={cn(CARD, DIVIDE_LIST, className)}>
       {items.map((item) => {
         const on = isOpen(item.id);
         return (
@@ -65,16 +67,9 @@ export function Accordion({ items, value, defaultValue, onValueChange, multiple,
                 className={cn("size-4 shrink-0 text-ink-3 transition-transform", on && "rotate-180")}
               />
             </button>
-            <div
-              className={cn(
-                "grid transition-[grid-template-rows] duration-200 ease-out",
-                on ? "[grid-template-rows:1fr]" : "[grid-template-rows:0fr]",
-              )}
-            >
-              <div className="overflow-hidden">
-                <div className="px-5 pb-4 text-sm leading-relaxed text-ink-2">{item.content}</div>
-              </div>
-            </div>
+            <Collapse open={on}>
+              <div className="px-5 pb-4 text-sm leading-relaxed text-ink-2">{item.content}</div>
+            </Collapse>
           </div>
         );
       })}
