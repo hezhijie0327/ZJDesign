@@ -1,4 +1,4 @@
-import { Languages, MonitorCog, Moon, Sun, SunMoon } from "lucide-react";
+import { Contrast, Languages, Moon, Sun, SunMoon } from "lucide-react";
 import { type ThemeStorage, type ThemeStyle, useTheme } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { cn, ICON_BTN } from "../../styles/index.ts";
@@ -34,7 +34,7 @@ export function ThemeToggle({ labels, order, storage, variant = "tri", className
   const label = labels?.[style] ?? defaults[style] ?? labels?.auto ?? defaults.auto;
 
   if (variant === "dynamic") {
-    const Icon = style === "light" ? Sun : style === "auto" ? SunMoon : style === "black" ? MonitorCog : Moon;
+    const Icon = style === "light" ? Sun : style === "auto" ? SunMoon : style === "black" ? Contrast : Moon;
     return (
       <button aria-label={label} className={cn(ICON_BTN, className)} onClick={cycle} title={label} type="button">
         <Icon aria-hidden="true" className="size-4" />
@@ -46,7 +46,7 @@ export function ThemeToggle({ labels, order, storage, variant = "tri", className
       <SunMoon aria-hidden="true" className="theme-icon theme-icon-auto size-4" />
       <Sun aria-hidden="true" className="theme-icon theme-icon-light size-4" />
       <Moon aria-hidden="true" className="theme-icon theme-icon-dark size-4" />
-      <MonitorCog aria-hidden="true" className="theme-icon theme-icon-black size-4" />
+      <Contrast aria-hidden="true" className="theme-icon theme-icon-black size-4" />
     </button>
   );
 }
