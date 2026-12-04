@@ -1,4 +1,13 @@
-import { AreaChart, BarList, DonutChart, RangeLine, SegmentLine, Sparkline, StatCard } from "@hezhijie0327/zjdesign";
+import {
+  AreaChart,
+  BarList,
+  DonutChart,
+  PieChart,
+  RangeLine,
+  SegmentLine,
+  Sparkline,
+  StatCard,
+} from "@hezhijie0327/zjdesign";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard } from "./shared.tsx";
 
@@ -89,6 +98,24 @@ export function RangeLineDemo() {
       <div className="relative h-32">
         <RangeLine series={[42, 58, 51, 74, 66, 38]} />
       </div>
+    </DemoCard>
+  );
+}
+
+export function PieChartDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard>
+      <PieChart
+        data={[
+          { label: "blog", value: 4210 },
+          { label: "search", value: 3155 },
+          { label: "kvm", value: 1980 },
+          { label: "studio", value: 1122 },
+          { label: "design", value: 640 },
+        ]}
+        label={t("demoTitle.charts.pieChart")}
+      />
     </DemoCard>
   );
 }

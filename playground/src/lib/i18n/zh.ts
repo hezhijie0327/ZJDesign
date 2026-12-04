@@ -377,6 +377,8 @@ export const ZH: Record<StringKey, string> = {
   "demoTitle.charts.sparkline": "迷你趋势线",
   "demoTitle.charts.areaChart": "面积图",
   "demoTitle.charts.barList": "权重条列表",
+  "demoTitle.charts.pieChart": "饼图",
+  "demo.charts.pieChart": "环形图的实心兄弟——实心扇区,同款色梯。",
   "demoTitle.charts.donutChart": "环形图",
   "demoTitle.paper.tape": "胶带",
   "demoTitle.paper.strip": "撕边纸条",

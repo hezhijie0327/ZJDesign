@@ -601,6 +601,13 @@ export const GROUPS: DemoGroup[] = [
         component: demo("charts", "DonutChartDemo"),
       },
       {
+        id: "pie-chart",
+        title: "PieChart",
+        titleKey: `demoTitle.charts.pieChart` as StringKey,
+        descKey: "demo.charts.pieChart",
+        component: demo("charts", "PieChartDemo"),
+      },
+      {
         id: "line-chart",
         title: "LineChart",
         titleKey: `demoTitle.chartsIi.lineChart` as StringKey,

@@ -7,6 +7,8 @@ import { Avatar, Badge, Divider, IconButton, Spinner } from "@hezhijie0327/zjdes
 import {
   Bubble,
   ChatActions,
+  type ChatAttachment,
+  ChatAttachments,
   type ChatEntry,
   ChatList,
   ChatMessage,
@@ -27,7 +29,17 @@ type Entry = ChatEntry & {
   settled?: boolean;
   duration?: string;
   ok?: boolean;
+  attachments?: readonly ChatAttachment[];
 };
+
+// the attachment seed: an image, a video, an audio track and a markdown
+// file — the four attachment faces the bubble can carry
+const ATTACHMENTS: readonly ChatAttachment[] = [
+  { name: "paper-photo.webp", src: "/media/paper-photo.webp", type: "image" },
+  { name: "flower.mp4", src: "/media/paper-photo.webp", type: "video" },
+  { name: "t-rex-roar.opus", meta: "0:02", type: "audio" },
+  { name: "spec-draft.md", meta: "4.2 kB", type: "file" },
+];
 
 const ANSWER = [
   "Sure — here's the plan:",
@@ -47,6 +59,12 @@ export function ChatDemo() {
       id: "seed-user",
       kind: "user",
       text: "Design me a chat timeline in the family language.",
+    },
+    {
+      id: "seed-user-media",
+      kind: "user",
+      attachments: ATTACHMENTS,
+      text: "Reference pack for the spine — the moodboard, the walkthrough clip, a voice note and the spec.",
     },
     { id: "seed-think", kind: "think", text: THINK_TEXT, settled: true, duration: "0m 2s" },
     { id: "seed-answer", kind: "answer", text: "Done — this timeline IS the demo. Type below to replay the run." },
@@ -153,6 +171,7 @@ export function ChatDemo() {
             placement="end"
             tone="accent"
           >
+            {e.attachments?.length ? <ChatAttachments items={e.attachments} /> : null}
             {e.text}
           </ChatMessage>
         );

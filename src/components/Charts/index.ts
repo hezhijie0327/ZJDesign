@@ -21,6 +21,7 @@ export { GaugeChart, type GaugeChartProps } from "./GaugeChart.tsx";
 export { HeatmapChart, type HeatmapChartProps } from "./HeatmapChart.tsx";
 export { Legend, type LegendProps } from "./Legend.tsx";
 export { LineChart, type LineChartProps, type LineSeries } from "./LineChart.tsx";
+export { PieChart, type PieChartProps } from "./PieChart.tsx";
 export { RadarChart, type RadarChartProps, type RadarSeries } from "./RadarChart.tsx";
 export { RangeLine, type RangeLineProps } from "./RangeLine.tsx";
 export { SankeyChart, type SankeyChartProps, type SankeyFlow } from "./SankeyChart.tsx";

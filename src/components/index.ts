@@ -78,6 +78,8 @@ export {
   type LineChartProps,
   type LineSeries,
   makeChartScale,
+  PieChart,
+  type PieChartProps,
   RadarChart,
   type RadarChartProps,
   type RadarSeries,

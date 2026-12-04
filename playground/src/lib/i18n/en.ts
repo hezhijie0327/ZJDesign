@@ -389,6 +389,8 @@ export const EN = {
   "demoTitle.charts.sparkline": "Sparkline",
   "demoTitle.charts.areaChart": "AreaChart",
   "demoTitle.charts.barList": "BarList",
+  "demoTitle.charts.pieChart": "PieChart",
+  "demo.charts.pieChart": "The donut's solid sibling — filled wedges, same ladder.",
   "demoTitle.charts.donutChart": "DonutChart",
   "demoTitle.paper.tape": "Tape",
   "demoTitle.paper.strip": "paper-strip",
