@@ -123,15 +123,17 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
   const [loadedItems, setLoadedItems] = useState<T[] | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // Focus the search input once mounted/opened (declared after useDialogFocus
-  // so input focus wins over the dialog container fallback).
+  // Focus the search input once the surface actually mounts. `render` flips one
+  // commit after `open` (useExitPresence), so keying on `open` alone races the
+  // portal mount — the rAF fired with the input still null and the dialog
+  // container kept focus. Runs in the same commit as useDialogFocus, declared
+  // after it, so input focus wins over the dialog container fallback (and a
+  // reopen during the exit window re-runs via `open`).
   useEffect(() => {
-    if (!open) {
-      return;
+    if (open && render) {
+      inputRef.current?.focus();
     }
-    const raf = requestAnimationFrame(() => inputRef.current?.focus());
-    return () => cancelAnimationFrame(raf);
-  }, [open]);
+  }, [open, render]);
 
   // Clear query after exit animation completes so text never flashes blank mid-fade.
   useEffect(() => {

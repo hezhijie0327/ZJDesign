@@ -82,6 +82,21 @@ describe("CommandPalette", () => {
     fireEvent.keyDown(input, { key: "Enter" });
     expect(onSelect).toHaveBeenCalledWith(items[1]);
   });
+
+  it("focuses the search input once the surface mounts (regression: focus raced the portal)", async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    render(
+      <CommandPalette
+        items={[{ id: "a", title: "Alpha" }]}
+        labels={PALETTE_LABELS}
+        onSelect={vi.fn()}
+        openEvent="open-palette-focus"
+      />,
+    );
+    fireEvent(window, new CustomEvent("open-palette-focus"));
+    const input = await screen.findByRole("combobox");
+    expect(document.activeElement).toBe(input);
+  });
 });
 
 describe("LockScreen", () => {
