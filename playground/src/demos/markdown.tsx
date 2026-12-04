@@ -434,6 +434,8 @@ export function TocDemo() {
       <div className="max-w-md">
         <TableOfContents items={toc} />
       </div>
+      <p className="mb-4 mt-8 text-xs text-ink-3">{t("demo.markdown.tocCollapseNote")}</p>
+      <TableOfContents className="max-w-md" items={toc} variant="collapse" />
     </DemoCard>
   );
 }

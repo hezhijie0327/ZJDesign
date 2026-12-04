@@ -680,6 +680,7 @@ export const ZH: Record<StringKey, string> = {
   "demo.markdown.appFencesNote":
     "geojson / topojson 投影为内联 SVG（world-atlas 110m 底图随包分发），stl 走可选的 three.js peer 渲染，plantuml 走公共渲染服务——与 ZJBlog 构建管线产出的地图一致，只是搬到了运行时。",
   "demo.markdown.tocNote": "extractToc(source, maxDepth)——与渲染器同一套 slugger 规则。",
+  "demo.markdown.tocCollapseNote": "collapse 变体：小屏折叠条，宿主把它放在正文上方。",
   "demo.markdown.editorLabel": "演示编辑器",
   "demo.markdown.editorPlaceholder": "写点 Markdown…",
   "demo.markdown.composerRow": "composer 形态（autoGrow + Enter 发送、Shift+Enter 换行）",

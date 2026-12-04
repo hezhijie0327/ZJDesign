@@ -714,6 +714,7 @@ export const EN = {
   "demo.markdown.appFencesNote":
     "geojson / topojson project to inline SVG (the world-atlas 110m basemap ships with the package), stl renders through the optional three.js peer, plantuml rides the public rendering service — the same maps the ZJBlog build pipeline serves, now at runtime.",
   "demo.markdown.tocNote": "extractToc(source, maxDepth) — the same slugger rules the renderer uses.",
+  "demo.markdown.tocCollapseNote": "The collapse variant: the small-screen disclosure a host places above the body.",
   "demo.markdown.editorLabel": "Demo editor",
   "demo.markdown.editorPlaceholder": "Write markdown…",
   "demo.markdown.composerRow": "composer shape (autoGrow + Enter-to-send, Shift+Enter newline)",
