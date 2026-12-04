@@ -59,7 +59,7 @@ export function HotkeyInput({ value, defaultValue, onValueChange, disabled, clas
       aria-label={label}
       aria-pressed={recording}
       className={cn(
-        "inline-flex h-9 min-w-28 items-center justify-center gap-1 rounded-lg border border-line bg-surface px-2.5 transition-colors hover:border-ink-3/40 disabled:pointer-events-none disabled:opacity-40",
+        "inline-flex h-9 min-w-28 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-3 transition-colors hover:border-ink-3/40 disabled:pointer-events-none disabled:opacity-40",
         recording && "border-accent bg-accent-soft",
         className,
       )}

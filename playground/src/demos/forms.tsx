@@ -138,12 +138,34 @@ export function ComboboxDemo() {
 
 export function DatePickerDemo() {
   const [date, setDate] = useState("");
+  const [week, setWeek] = useState<{ from: string; to: string } | null>(null);
+  const [picked, setPicked] = useState<{ from: string; to: string }>({ from: "", to: "" });
   const { t } = useT();
   return (
     <DemoCard>
-      <div className="max-w-xs">
-        <DatePicker label={t("demoTitle.forms.datePicker")} onValueChange={setDate} value={date} />
-        <p className="mt-2 font-mono text-xs text-ink-3">{date || "—"}</p>
+      <div className="max-w-xs space-y-5">
+        <DatePicker label={t("demoTitle.forms.datePicker")} onValueChange={setDate} value={date} weekNumbers />
+        <p className="font-mono text-xs text-ink-3">{date || "—"}</p>
+        <DemoRow label={t("demo.forms.weekSelect")}>
+          <div className="max-w-xs">
+            <DatePicker label={t("demo.forms.weekSelect")} onWeekSelect={setWeek} weekNumbers />
+            <p className="mt-2 font-mono text-xs text-ink-3">{week ? `${week.from} → ${week.to}` : "—"}</p>
+          </div>
+        </DemoRow>
+        <DemoRow label={t("demo.forms.rangeSelect")}>
+          <div className="max-w-xs">
+            <DatePicker
+              label={t("demo.forms.rangeSelect")}
+              onRangeChange={(next) => setPicked(next)}
+              range
+              rangeValue={picked}
+              weekNumbers
+            />
+            <p className="mt-2 font-mono text-xs text-ink-3">
+              {picked.from ? `${picked.from} → ${picked.to || "…"}` : "—"}
+            </p>
+          </div>
+        </DemoRow>
       </div>
     </DemoCard>
   );
