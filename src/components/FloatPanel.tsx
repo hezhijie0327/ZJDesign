@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import type { FloatPanelState } from "../hooks/index.ts";
-import { cn } from "../styles/index.ts";
+import { cn, PANEL } from "../styles/index.ts";
 
 export interface FloatPanelProps {
   panel: FloatPanelState | null;
@@ -45,7 +45,7 @@ export function FloatPanel({
   return createPortal(
     <div
       aria-label={ariaLabel}
-      className={cn("fixed z-50 rounded-2xl border border-line bg-surface shadow-pop", className)}
+      className={cn("fixed z-50", PANEL, className)}
       onClick={onClick}
       onKeyDown={(event) => {
         if (onEscape && event.key === "Escape") {

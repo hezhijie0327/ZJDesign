@@ -395,4 +395,8 @@ export const SEGMENT_TOUCH_SM =
 export const ACTION_STRIP =
   "paper-strip inline-flex items-center gap-1.5 text-sm font-medium text-ink transition-all hover:-translate-y-0.5 hover:rotate-0 active:translate-y-0";
 
-/** Shared disabled treatment for secondary controls. */
+/** Destructive action button: the danger sibling of BTN_OUTLINE — the
+ *  outlined pill on the danger ground (h-10 control tier, like
+ *  BTN_PRIMARY/OUTLINE/GHOST). */
+export const BTN_DANGER =
+  "inline-flex h-10 items-center gap-2 rounded-full border border-danger/60 bg-danger/10 px-5 text-sm font-medium text-[color:color-mix(in_oklab,var(--danger)_82%,var(--ink))] transition-colors hover:bg-danger/20 disabled:pointer-events-none disabled:opacity-50";

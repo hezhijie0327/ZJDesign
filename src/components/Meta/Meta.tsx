@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn, META } from "../../styles/index.ts";
 
 export interface MetaItem {
   /** The muted label */
@@ -18,7 +18,7 @@ export interface MetaProps {
  *  row (dates, counts, keys). The META_ROW rhythm at the data level. */
 export function Meta({ items, className }: MetaProps) {
   return (
-    <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-ink-3", className)}>
+    <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-1", META, className)}>
       {items.map((item, i) => (
         <span key={i} className="flex items-center gap-1.5">
           {item.label ? <span className="text-ink-3/80">{item.label}</span> : null}

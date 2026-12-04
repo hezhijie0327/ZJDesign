@@ -1,6 +1,6 @@
 import { type ButtonHTMLAttributes, forwardRef } from "react";
 
-import { BTN_GHOST, BTN_OUTLINE, BTN_PRIMARY, cn } from "../../styles/index.ts";
+import { BTN_DANGER, BTN_GHOST, BTN_OUTLINE, BTN_PRIMARY, cn } from "../../styles/index.ts";
 
 type Variant = "primary" | "outline" | "ghost" | "danger";
 
@@ -8,8 +8,7 @@ const VARIANTS: Record<Variant, string> = {
   primary: BTN_PRIMARY,
   outline: BTN_OUTLINE,
   ghost: BTN_GHOST,
-  danger:
-    "inline-flex h-10 items-center gap-2 rounded-full border border-danger/60 bg-danger/10 px-5 text-sm font-medium text-[color:color-mix(in_oklab,var(--danger)_82%,var(--ink))] transition-colors hover:bg-danger/20",
+  danger: BTN_DANGER,
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

@@ -15,7 +15,7 @@ export { AnimatedNumber, type AnimatedNumberProps } from "./AnimatedNumber/index
 export { AuthorCard, type AuthorCardProps } from "./AuthorCard/index.ts";
 export { AutoComplete, type AutoCompleteOption, type AutoCompleteProps } from "./AutoComplete/index.ts";
 export { AutoGrowTextarea } from "./AutoGrowTextarea.tsx";
-export { Avatar, type AvatarProps, type AvatarSize } from "./Avatar/index.ts";
+export { Avatar, type AvatarProps, type AvatarSize, type AvatarTone } from "./Avatar/index.ts";
 export {
   AgentSkillCard,
   BentoGrid,

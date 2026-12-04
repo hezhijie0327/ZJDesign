@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { CARD, cn } from "../../styles/index.ts";
+import { CARD, cn, EYEBROW } from "../../styles/index.ts";
 
 export interface BlockProps {
   children: ReactNode;
@@ -24,13 +24,7 @@ export function Block({ children, title, extra, bare, padding = "p-5", className
         <div
           className={cn("flex items-center justify-between gap-3", bare ? "mb-3" : "border-b border-line/70 px-5 py-3")}
         >
-          <h3
-            className={cn(
-              bare ? "font-mono text-xs uppercase tracking-[0.15em] text-ink-3" : "text-sm font-medium text-ink",
-            )}
-          >
-            {title}
-          </h3>
+          <h3 className={cn(bare ? EYEBROW : "text-sm font-medium text-ink")}>{title}</h3>
           {extra}
         </div>
       ) : null}

@@ -6,6 +6,8 @@
  * fill colour come from the caller so tables and tiles keep their rhythm;
  * a non-positive max renders nothing (no data to proportion against).
  */
+import { cn } from "../../styles/index.ts";
+
 export interface MeterProps {
   value: number;
   max: number;
@@ -29,9 +31,9 @@ export function Meter({
     return null;
   }
   return (
-    <span className={`${trackClassName} overflow-hidden rounded-full bg-surface-2`}>
+    <span className={cn("overflow-hidden rounded-full bg-surface-2", trackClassName)}>
       <span
-        className={`block h-full rounded-full ${fillClassName}`}
+        className={cn("block h-full rounded-full", fillClassName)}
         style={{ width: `${Math.max(2, Math.min(100, (value / max) * 100))}%` }}
       />
     </span>
