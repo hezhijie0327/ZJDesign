@@ -222,10 +222,5 @@
     "ol": {
       "optional": true
     }
-  },
-  "pnpm": {
-    "overrides": {
-      "katex": "^0.19.1"
-    }
   }
 }
