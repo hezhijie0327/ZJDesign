@@ -52,6 +52,39 @@ export function InfoboxImage({ src, title }: { src: string; title: string }) {
   );
 }
 
+/** An attribute figure (a captioned image row -- e.g. the dictionary
+    word-frequency chart), the InfoboxImage way: clicking opens the prose
+    figure viewer -- a bare <img> left the zoom dead.  The degradation is
+    the figure's own: a dead source vanishes, the caption stays. */
+export function InfoboxFigure({ src, alt }: { src: string; alt: string }) {
+  const [failed, markFailed] = useImgFallback(src);
+  const [preview, setPreview] = useState<{ items: LightboxItem[]; index: number } | null>(null);
+  const items: LightboxItem[] = [{ alt, kind: "img", src }];
+  return failed ? null : (
+    <>
+      <button
+        className="mx-auto block w-fit cursor-zoom-in"
+        onClick={() => {
+          setPreview({ index: 0, items });
+        }}
+        type="button"
+      >
+        <img
+          alt={alt}
+          className="max-h-56 max-w-full rounded-xl border border-line bg-surface-2 object-contain transition-colors hover:border-ink-3"
+          decoding="async"
+          loading="lazy"
+          onError={markFailed}
+          src={src}
+        />
+      </button>
+      {preview ? (
+        <LightboxViewer initialIndex={preview.index} items={preview.items} onClose={() => setPreview(null)} />
+      ) : null}
+    </>
+  );
+}
+
 export function Infobox({
   infobox,
   globals,
@@ -92,16 +125,7 @@ export function Infobox({
                   <div key={index}>
                     <dt className="text-ink-3">{attribute.label}</dt>
                     <dd className="mt-1.5">
-                      <img
-                        alt={attribute.image_alt || attribute.label}
-                        className="mx-auto max-h-56 max-w-full rounded-xl border border-line bg-surface-2 object-contain"
-                        decoding="async"
-                        loading="lazy"
-                        onError={(event) => {
-                          event.currentTarget.style.display = "none";
-                        }}
-                        src={attribute.image_src}
-                      />
+                      <InfoboxFigure alt={attribute.image_alt || attribute.label} src={attribute.image_src} />
                       {attribute.value ? (
                         <span className="mt-1 block leading-relaxed text-ink-2" dir="auto">
                           {attribute.value}
