@@ -146,7 +146,13 @@ export function AiRunFooter({
               {
                 icon: icon(<Database aria-hidden="true" className="size-3" />),
                 title: t("ai_usage_cached_title"),
-                value: formatTokens(usage.cached),
+                // the HIT RATE rides the figure (zcode's formula: the cache
+                // breakdown is part of the reported input, so the rate's
+                // denominator is the total alone) -- the number a cost
+                // review is actually about
+                value: `${formatTokens(usage.cached)}${
+                  usage.input ? ` (${Math.min(100, Math.round((usage.cached / usage.input) * 100))}%)` : ""
+                }`,
               },
             ]
           : []),
