@@ -1,10 +1,12 @@
-import "katex/dist/katex.min.css";
 import katex from "katex";
 import { useMemo } from "react";
 
 import { cn } from "../../styles/index.ts";
 
 export interface MathFormulaProps {
+  /** SSR note: the KaTeX stylesheet is the HOST's job (ensureKatexStyles
+   *  from the markdown subpath, or a direct `katex/dist/katex.min.css`
+   *  import) — a CSS import here would break Node-side prerenders. */
   /** TeX source (without the $$ markers) */
   tex: string;
   /** Inline (span) vs block (figure, centered) */
