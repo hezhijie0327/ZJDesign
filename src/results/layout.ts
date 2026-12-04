@@ -63,14 +63,21 @@ export function detectResultsLayout(
   const isVideos = onlyTemplate === "videos" || intent === "videos";
   const isProducts = (onlyTemplate === "products" || intent === "products") && !isVideos;
   const isMap = intent === "map" && !isImages && !isVideos;
-  const isMusic = intent === "music" && !isImages && !isVideos;
+  // the radio tab (all-music results -> only_template "music") rides the
+  // music grid like the videos/images tabs ride theirs via only_template
+  const isMusic = (intent === "music" || onlyTemplate === "music") && !isImages && !isVideos;
   const isMovies = intent === "movies" && !isImages && !isVideos;
   const isDictionary = intent === "dictionaries" || intent === "define";
   const isApps = intent === "apps";
   const isPackages = intent === "packages";
   // science intent renders every result in the scholarly layout; a
   // paper-only bang search (`!pubmed ...`) gets the same treatment
-  const isScience = (intent === "science" || onlyTemplate === "paper") && !isImages && !isVideos && !isMusic;
+  // "scientific publications" is the tab spelling of the science intent
+  const isScience =
+    (intent === "science" || intent === "scientific publications" || onlyTemplate === "paper") &&
+    !isImages &&
+    !isVideos &&
+    !isMusic;
   // files intent (or a torrent-only bang search) gets the file-tile grid;
   // torrents keep the transfer card inside mixed searches
   const isFiles =
