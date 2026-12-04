@@ -16,7 +16,9 @@ export interface SegmentLineProps {
 /** Segment line (Yahoo style): the series drawn as connected runs, stroked
  *  in the bullish class above the reference and the bearish one below —
  *  one line, two readings. Sits absolutely inside a positioned container
- *  (an overlay layer, like the grid lines behind it). */
+ *  (an overlay layer, like the grid lines behind it) — ALWAYS wrap it in
+ *  `<div className="relative h-32">` (or your own sized stage): bare, it
+ *  fills the nearest positioned ancestor (usually the page). */
 export function SegmentLine({
   series,
   reference,

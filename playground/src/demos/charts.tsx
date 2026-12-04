@@ -75,7 +75,9 @@ export function SegmentLineDemo() {
   const { t } = useT();
   return (
     <DemoCard>
-      <SegmentLine reference={106} series={[100, 108, 104, 112, 101, 106]} />
+      <div className="relative h-32">
+        <SegmentLine reference={106} series={[100, 108, 104, 112, 101, 106]} />
+      </div>
       <p className="mt-2 font-mono text-[11px] text-ink-3">{t("demo.charts.segmentNote")}</p>
     </DemoCard>
   );
@@ -84,7 +86,9 @@ export function SegmentLineDemo() {
 export function RangeLineDemo() {
   return (
     <DemoCard>
-      <RangeLine series={[42, 58, 51, 74, 66, 38]} />
+      <div className="relative h-32">
+        <RangeLine series={[42, 58, 51, 74, 66, 38]} />
+      </div>
     </DemoCard>
   );
 }

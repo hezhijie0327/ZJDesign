@@ -12,7 +12,9 @@ export interface RangeLineProps {
 
 /** Range line: a single-tone area + stroke for one series over a bounded
  *  window (the multi-range view beside SegmentLine). Sits absolutely
- *  inside a positioned container. */
+ *  inside a positioned container — ALWAYS wrap it in
+ *  `<div className="relative h-32">` (or your own sized stage): bare, it
+ *  fills the nearest positioned ancestor (usually the page). */
 export function RangeLine({
   series,
   strokeClass = "stroke-accent",

@@ -351,7 +351,7 @@ export function MathFormulaDemo() {
   return (
     <DemoCard>
       <MathFormula tex="E = mc^2" />
-      <MathFormula inline tex="\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}" />
+      <MathFormula tex={String.raw`\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}`} />
       <p className="mt-2 text-xs text-ink-3">{t("demo.data.mathNote")}</p>
     </DemoCard>
   );

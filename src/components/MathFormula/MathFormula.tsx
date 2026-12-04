@@ -1,3 +1,4 @@
+import "katex/dist/katex.min.css";
 import katex from "katex";
 import { useMemo } from "react";
 
@@ -24,5 +25,10 @@ export function MathFormula({ tex, inline, className }: MathFormulaProps) {
   if (inline) {
     return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />;
   }
-  return <figure className={cn("overflow-x-auto px-2 py-1", className)} dangerouslySetInnerHTML={{ __html: html }} />;
+  return (
+    <figure
+      className={cn("min-w-0 max-w-full overflow-x-auto px-2 py-1 [&_.katex-display]:my-1", className)}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
 }

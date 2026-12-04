@@ -179,10 +179,14 @@ export function ColorSwatchesDemo() {
       <DemoRow>
         <ColorSwatches
           colors={[
-            { color: "#8c6800", name: "gold" },
             { color: "#f5c84c", name: "gold-strong" },
-            { color: "#dc2626", name: "danger" },
+            { color: "#8c6800", name: "gold" },
+            { color: "#5a7ba6", name: "chart-blue" },
+            { color: "#3d8a8a", name: "chart-teal" },
+            { color: "#b4635a", name: "chart-rust" },
+            { color: "#8a6a9e", name: "chart-plum" },
             { color: "#15803d", name: "ok" },
+            { color: "#dc2626", name: "danger" },
             { color: "#201d17", name: "ink" },
           ]}
           label={t("demoTitle.forms.colorSwatches")}
@@ -201,10 +205,14 @@ export function ColorPickerDemo() {
     <DemoCard>
       <ColorPicker
         colors={[
-          { color: "#8c6800" },
           { color: "#f5c84c" },
-          { color: "#dc2626" },
+          { color: "#8c6800" },
+          { color: "#5a7ba6" },
+          { color: "#3d8a8a" },
+          { color: "#b4635a" },
+          { color: "#8a6a9e" },
           { color: "#15803d" },
+          { color: "#dc2626" },
           { color: "#201d17" },
         ]}
         label={t("demoTitle.forms.colorPicker")}
