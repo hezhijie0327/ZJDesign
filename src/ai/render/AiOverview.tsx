@@ -8,7 +8,7 @@ import { MarkdownEditor } from "@hezhijie0327/zjdesign/editor";
 import { Tape } from "@hezhijie0327/zjdesign/paper";
 import { ArrowUp, Brain, ChevronDown, Copy, FileText, RefreshCw, Search, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { ClampReveal, Collapse } from "../../components/index.ts";
+import { Collapse } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { holdBackTail } from "../../markdown/index.ts";
 import { CHIP_ACCENT, CHIP_BTN, cn, META_TOGGLE } from "../../styles/index.ts";
@@ -90,15 +90,14 @@ function CopyChip({ value }: { value: string }) {
   );
 }
 
-const OVERVIEW_PREVIEW_PX = 224;
-
 /** The Quick Answer card at the top of the answers area — the infobox's
     neutral panel language (`border-line bg-surface`) with an accent disc
     header instead of a tinted box: accent stays punctuation (icon, bullets,
     citation chips), not fill.  The reasoning renders as a block expanded
     live while the model thinks and folded once the answer starts
-    (Google behaviour); a long overview settles truncated with a show-more pill.
-    The header's refresh chip re-runs the question. */
+    (Google behaviour); a settled overview renders IN FULL — the meta-row
+    trigger above is the card's only fold, no in-card reveal.  The header's
+    refresh chip re-runs the question. */
 export function OverviewCard({
   host,
   state,
@@ -271,15 +270,9 @@ export function OverviewCard({
                 <MarkdownAnswer figureLightbox markdown={markdown} meta={sourceMeta} onCite={onCite} settled={false} />
               </AnswerStreamPane>
             ) : (
-              // settled: the shared clamp-and-reveal takes over the
-              // preview cap (the pane above ends at the same height, so
-              // the hand-over does not jump)
-              <ClampReveal
-                active={state.phase === "done"}
-                buttonClassName="mt-2 flex w-full items-center justify-center gap-1.5 rounded-full border border-line py-2 text-[13px] font-medium text-ink-2 transition-colors hover:text-ink"
-                labels={{ collapse: t("collapse"), expand: t("expand") }}
-                previewPx={OVERVIEW_PREVIEW_PX}
-              >
+              // settled: the answer renders IN FULL (the meta-row trigger
+              // above is the card's only fold — no in-card reveal pill)
+              <>
                 <MarkdownAnswer
                   figureLightbox
                   markdown={markdown}
@@ -287,17 +280,14 @@ export function OverviewCard({
                   onCite={onCite}
                   settled={state.phase === "done"}
                 />
-                {/* the run's meta line folds INTO show-more (the transport
-                  outcome is detail, not headline) */}
+                {/* the run's meta line rides under the answer */}
                 {!failed && meta ? (
                   <div className="mt-2">
                     <AiRunFooter finish={meta.finish ?? null} model={meta.model ?? null} usage={meta.usage ?? null} />
                   </div>
                 ) : null}
-                {/* the follow-up lives INSIDE the reveal (the reader's
-                    "read, then ask" flow): the collapsed preview stays a
-                    pure preview + toggle -- expanding to the full answer
-                    is what surfaces the composer.  The question rides the
+                {/* the follow-up sits under the settled answer (the
+                    reader's "read, then ask" flow).  The question rides the
                     AI search with THIS answer as the conversation's
                     opening history -- a sessionStorage hand-off survives
                     the navigation (the staged attachments' exact channel)
@@ -320,49 +310,51 @@ export function OverviewCard({
                       host?.navigate(threadUrl(state.threadId));
                     }}
                   >
-                    {/* the follow-up rides the package markdown editor (the
-                        ask composer shape): live-rendered draft, Enter sends
-                        (IME composition owns Enter), Shift+Enter a newline */}
-                    <MarkdownEditor
-                      autoGrow
-                      className="border-0 focus-within:border-transparent"
-                      label={t("ai_followup_placeholder")}
-                      onChange={setFollowup}
-                      onKeyDown={(event) => {
-                        if (event.nativeEvent.isComposing || event.key !== "Enter" || event.shiftKey) {
-                          return;
-                        }
-                        event.preventDefault();
-                        const question = followup.trim();
-                        if (!question) {
-                          return;
-                        }
-                        window.sessionStorage.setItem(
-                          "zjs-overview-thread",
-                          JSON.stringify({ q: question, thread: state.threadId }),
-                        );
-                        setFollowup("");
-                        host?.navigate(threadUrl(state.threadId));
-                      }}
-                      placeholder={t("ai_followup_placeholder")}
-                      preview
-                      textareaClassName="p-2 text-[13px]"
-                      value={followup}
-                    />
-                    <div className="mt-1 flex justify-end">
+                    {/* the follow-up rides the package markdown editor in
+                        its bare ask-composer shape: no toolbar row, the
+                        live-rendered draft after the typing pause, Enter
+                        sends (IME composition owns Enter), Shift+Enter a
+                        newline; the send chip sits inside the box */}
+                    <div className="relative">
+                      <MarkdownEditor
+                        autoGrow
+                        label={t("ai_followup_placeholder")}
+                        onChange={setFollowup}
+                        onKeyDown={(event) => {
+                          if (event.nativeEvent.isComposing || event.key !== "Enter" || event.shiftKey) {
+                            return;
+                          }
+                          event.preventDefault();
+                          const question = followup.trim();
+                          if (!question) {
+                            return;
+                          }
+                          window.sessionStorage.setItem(
+                            "zjs-overview-thread",
+                            JSON.stringify({ q: question, thread: state.threadId }),
+                          );
+                          setFollowup("");
+                          host?.navigate(threadUrl(state.threadId));
+                        }}
+                        placeholder={t("ai_followup_placeholder")}
+                        preview
+                        textareaClassName="p-2 pe-11 text-[13px]"
+                        toolbar={false}
+                        value={followup}
+                      />
                       <button
                         aria-label={t("ai_followup_action")}
-                        className="grid size-8 place-items-center rounded-full bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-40"
+                        className="absolute bottom-1.5 end-1.5 grid size-7 place-items-center rounded-full bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-40"
                         disabled={!followup.trim()}
                         title={t("ai_followup_action")}
                         type="submit"
                       >
-                        <ArrowUp aria-hidden="true" className="size-4" />
+                        <ArrowUp aria-hidden="true" className="size-3.5" />
                       </button>
                     </div>
                   </form>
                 ) : null}
-              </ClampReveal>
+              </>
             )}
           </div>
         ) : streaming && !hasThink ? (

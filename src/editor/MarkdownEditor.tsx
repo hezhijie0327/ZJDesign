@@ -141,7 +141,6 @@ export function MarkdownEditor({
     setEditing(true);
     if (live) {
       settleRef.current = window.setTimeout(() => {
-        console.log("ZJS-DBG timer fired -> setEditing(false)");
         settleRef.current = null;
         setEditing(false);
       }, LIVE_RENDER_DELAY);
