@@ -15,7 +15,7 @@ import { AppShell } from "@hezhijie0327/zjdesign/layout";
 import { CodeCard } from "@hezhijie0327/zjdesign/markdown";
 import { BTN_OUTLINE, BTN_PRIMARY, CARD, cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
 import { Menu, Search, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { GROUPS, resolveRoute } from "./lib/demos.ts";
 import { useT } from "./lib/i18n.tsx";
 
@@ -242,7 +242,19 @@ export function App() {
                 <h1 className="font-serif text-2xl font-black text-ink md:text-3xl">{t(current.entry.titleKey)}</h1>
                 <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-2">{t(current.entry.descKey)}</p>
               </header>
-              <current.entry.component />
+              {/* the demo chunks load on demand (the lazy registry):
+                  the pulse block is the load face, never a spinner */}
+              <Suspense
+                fallback={
+                  <div aria-busy="true" className="space-y-3">
+                    {[0, 1, 2].map((row) => (
+                      <div className="h-16 animate-pulse rounded-2xl bg-surface-2/60" key={row} />
+                    ))}
+                  </div>
+                }
+              >
+                <current.entry.component />
+              </Suspense>
               {/* the previous / next demo (the PostNav contract): the whole
                   flat demo sequence is the adjacency list */}
               {(() => {
