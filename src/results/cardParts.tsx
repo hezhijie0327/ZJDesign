@@ -21,7 +21,17 @@ import { useCapExpand, useImgFallback } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { formatDate, formatLength, formatScore } from "../lib/format.ts";
 import { type LightboxItem, LightboxViewer } from "../media/index.ts";
-import { CARD_FLAT, CHIP_HOVER, CHIP_TOUCH, cn, MEDIA_FAILED, META_ROW, PILL, TILE_BADGE } from "../styles/index.ts";
+import {
+  CARD_FLAT,
+  CHIP_HOVER,
+  CHIP_TOUCH,
+  cn,
+  ICON_TILE_SOFT,
+  MEDIA_FAILED,
+  META_ROW,
+  PILL,
+  TILE_BADGE,
+} from "../styles/index.ts";
 import { useCacheUrl } from "./CacheUrlProvider.tsx";
 import type { GlobalData, ResultItem } from "./types.ts";
 
@@ -376,7 +386,7 @@ export function MediaPreview({ src, video = false }: { src: string; video?: bool
     <MediaPane
       className="@4xl:max-w-4xl @5xl:max-w-5xl max-w-3xl"
       icon={
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+        <span className={cn(ICON_TILE_SOFT, "size-9")}>
           <Music className="size-4.5" />
         </span>
       }

@@ -2,9 +2,9 @@ import { Search, X } from "lucide-react";
 import type { KeyboardEvent } from "react";
 import { useRef, useState } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { CARD_FLAT, cn, DIVIDE_LIST } from "../../styles/index.ts";
 
-const CARD_LIST = "rounded-2xl border border-line bg-surface divide-y divide-line/70";
+const CARD_LIST = cn(CARD_FLAT, DIVIDE_LIST);
 
 export interface SearchSuggestion {
   /** Suggestion value handed back through onSelect */

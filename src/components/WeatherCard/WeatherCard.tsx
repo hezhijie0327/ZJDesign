@@ -1,7 +1,7 @@
 import { Droplets, Sun, Wind } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { CARD, cn } from "../../styles/index.ts";
+import { CARD, cn, ICON_TILE_SOFT } from "../../styles/index.ts";
 
 export interface WeatherCardProps {
   /** The place (city, district) */
@@ -29,10 +29,7 @@ export function WeatherCard({ place, temperature, condition, icon, details, clas
           <p className="mt-1 font-serif text-4xl font-bold leading-none tabular-nums text-ink">{temperature}</p>
           <p className="mt-2 text-[13px] text-ink-2">{condition}</p>
         </div>
-        <span
-          aria-hidden="true"
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-accent [&>svg]:size-6"
-        >
+        <span aria-hidden="true" className={cn(ICON_TILE_SOFT, "size-11 [&>svg]:size-6")}>
           {icon ?? <Sun />}
         </span>
       </header>

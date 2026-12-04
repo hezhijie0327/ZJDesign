@@ -10,6 +10,7 @@ import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { ClickToCopy } from "../components/index.ts";
 import { useZjT } from "../i18n/index.ts";
+import { CARD_FLAT, cn } from "../styles/index.ts";
 import { Infobox } from "./Infobox.tsx";
 import type { SearchPageData } from "./types.ts";
 
@@ -23,7 +24,7 @@ function Box({
   children: ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-line bg-surface">
+    <section className={cn(CARD_FLAT, "overflow-hidden")}>
       {/* same ChevronDown disclosure language as every other collapsible in
           the app — the browser-default triangle is suppressed */}
       <details className="group">

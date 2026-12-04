@@ -1,7 +1,7 @@
 import { Sparkles } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 
-import { CARD, CHIP_ACCENT_SOFT, cn, EYEBROW } from "../../styles/index.ts";
+import { CARD, CHIP_ACCENT_SOFT, cn, EYEBROW, TILE_ACTION_DARK } from "../../styles/index.ts";
 
 /** The landing/awesome bricks (lobe's `awesome` tier redrawn onto the
  *  paper): hero, feature grids, showcase cards. Animated WebGL glows
@@ -231,10 +231,7 @@ export function InstallBanner({
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className="grid size-9 place-items-center rounded-full bg-accent-strong text-accent-contrast"
-      >
+      <span aria-hidden="true" className={cn(TILE_ACTION_DARK, "size-9 bg-accent-strong text-accent-contrast")}>
         <Sparkles className="size-4" />
       </span>
       <div className="min-w-0 flex-1">

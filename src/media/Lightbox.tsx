@@ -10,7 +10,7 @@ import {
 
 import { useZoomPan, ZOOM_MAX, ZOOM_MIN } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
-import { cn, ICON_BTN } from "../styles/index.ts";
+import { CARD, cn, ICON_BTN } from "../styles/index.ts";
 
 export interface LightboxProps {
   open: boolean;
@@ -186,7 +186,7 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
     <dialog
       {...(item.alt ? { "aria-label": item.alt } : {})}
       className={cn(
-        "rounded-2xl border border-line bg-surface shadow-card",
+        CARD,
         "lightbox fixed inset-0 m-auto flex h-[min(92dvh,44rem)] w-[min(94vw,56rem)] flex-col p-4 sm:p-5",
         className,
       )}

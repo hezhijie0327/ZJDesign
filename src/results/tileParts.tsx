@@ -4,7 +4,7 @@ import { Calendar, Eye, Globe, type LucideIcon, User, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { useImgFallback } from "../hooks/index.ts";
-import { TILE_BADGE, TILE_CENTER_ACTION, TILE_CLOSE_ACTION } from "../styles/index.ts";
+import { cn, ICON_TILE_SOFT, TILE_BADGE, TILE_CENTER_ACTION, TILE_CLOSE_ACTION } from "../styles/index.ts";
 import { EnginesLine, ResultLink } from "./cardParts.tsx";
 import type { GlobalData, ResultItem } from "./types.ts";
 
@@ -236,7 +236,7 @@ export function TileCenterAction({
 export function TilePlaceholder({ icon: Icon }: { icon: LucideIcon }) {
   return (
     <span className="grid size-full place-items-center bg-surface-2 text-ink-3">
-      <span className="grid size-12 place-items-center rounded-full bg-accent-soft text-accent">
+      <span className={cn(ICON_TILE_SOFT, "size-12")}>
         <Icon className="size-6" />
       </span>
     </span>

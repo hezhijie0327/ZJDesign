@@ -11,7 +11,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Collapse } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { holdBackTail } from "../../markdown/index.ts";
-import { CHIP_ACCENT, CHIP_BTN, cn, META_TOGGLE } from "../../styles/index.ts";
+import { CARD_FLAT, CHIP_ACCENT, CHIP_BTN, cn, META_TOGGLE } from "../../styles/index.ts";
 import { citeToLinks } from "../citations.ts";
 import { useCopyToast } from "../copy.ts";
 import { buildAnswerMarkdown } from "../export.ts";
@@ -154,7 +154,7 @@ export function OverviewCard({
     // the scroll target id lives on the wrapper (same geometry)
     <div className="relative" id="ai-answer-card">
       <Tape className="zjs-print-hide w-20 bg-accent-soft/60" seed={q ?? "ai-overview"} />
-      <div className="-rotate-[0.35deg] animate-fade-up rounded-2xl border border-line bg-surface p-4">
+      <div className={cn(CARD_FLAT, "-rotate-[0.35deg] animate-fade-up p-4")}>
         <div className="zjs-print-hide flex min-w-0 items-center gap-2">
           <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
             <Sparkles className="size-3.5" />
@@ -318,7 +318,9 @@ export function OverviewCard({
                         the live-rendered draft ride the editor unchanged.
                         Enter sends (IME composition owns Enter),
                         Shift+Enter a newline. */}
-                    <div className="zjs-print-hide mt-2 rounded-2xl border border-line bg-surface p-3 transition-colors focus-within:border-accent">
+                    <div
+                      className={cn(CARD_FLAT, "zjs-print-hide mt-2 p-3 transition-colors focus-within:border-accent")}
+                    >
                       <LexicalEditor
                         className="rounded-none border-0 focus-within:border-transparent"
                         editableProps={{

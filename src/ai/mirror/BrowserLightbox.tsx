@@ -15,7 +15,7 @@ import { type RefObject, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useDialogFocus } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { ICON_BTN } from "../../styles/index.ts";
+import { CARD, cn, ICON_BTN } from "../../styles/index.ts";
 import { postBrowserInput } from "../browserInput.ts";
 import type { AiSearchRun } from "../types.ts";
 import {
@@ -291,7 +291,11 @@ export function BrowserLightbox({
       <div
         aria-label={t("ai_browser_live")}
         aria-modal
-        className="relative z-10 mx-auto my-auto flex h-auto w-full max-w-5xl animate-fade-up flex-col overflow-y-auto rounded-2xl border border-line bg-surface p-2 shadow-card outline-none sm:p-4 sm:max-h-[calc(100vh-3rem)]"
+        className={cn(
+          "relative z-10 mx-auto my-auto flex h-auto w-full max-w-5xl animate-fade-up flex-col overflow-y-auto",
+          CARD,
+          "p-2 outline-none sm:p-4 sm:max-h-[calc(100vh-3rem)]",
+        )}
         onKeyDown={onDialogKeyDown}
         ref={dialogRef}
         role="dialog"

@@ -194,6 +194,11 @@ export const SCROLLBAR_NONE = "[scrollbar-width:none] [&::-webkit-scrollbar]:hid
 // controls promoted from the ZJSearch control tier (same name same value
 // family-wide — app-local copies are being retired onto these)
 
+/** Round icon tile on the accent-soft ground (feature glyphs, empty-state
+ *  discs, scene-card icons): the caller supplies the size class; the square
+ *  variant overrides the radius via cn("rounded-xl"). */
+export const ICON_TILE_SOFT = "grid shrink-0 place-items-center rounded-full bg-accent-soft text-accent";
+
 /** Auxiliary circular ghost button, 28px with 14px icons -- the compact
  *  action tier for in-card rows (row actions, edit/delete); the 36px
  *  ICON_BTN stays the chrome-level tier. */

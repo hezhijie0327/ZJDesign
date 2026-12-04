@@ -1,7 +1,15 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { cn, PAGER_BTN, PAGER_BTN_ON, PANEL_ROW, PANEL_STATE_CHIP } from "../../styles/index.ts";
+import {
+  CARD_FLAT,
+  cn,
+  ICON_TILE_SOFT,
+  PAGER_BTN,
+  PAGER_BTN_ON,
+  PANEL_ROW,
+  PANEL_STATE_CHIP,
+} from "../../styles/index.ts";
 import { ROW_LABEL } from "../Kbd/index.ts";
 
 /** The panel furniture shared by the slide-in panels (preferences,
@@ -10,9 +18,7 @@ import { ROW_LABEL } from "../Kbd/index.ts";
  *  tuning a radius or a hover tint here retunes every panel at once. */
 
 function IconTile({ children }: { children: ReactNode }) {
-  return (
-    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">{children}</span>
-  );
+  return <span className={cn(ICON_TILE_SOFT, "size-10 rounded-xl")}>{children}</span>;
 }
 
 export interface SettingRowProps {
@@ -58,11 +64,7 @@ export function SettingRow({ icon, title, description, children, stacked }: Sett
 
 /** The sectioned card: divide-y rows inside one rounded surface. */
 export function SettingsCard({ children }: { children: ReactNode }) {
-  return (
-    <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface animate-fade-up">
-      {children}
-    </div>
-  );
+  return <div className={cn(CARD_FLAT, "divide-y divide-line overflow-hidden animate-fade-up")}>{children}</div>;
 }
 
 export interface CompactPagerProps {

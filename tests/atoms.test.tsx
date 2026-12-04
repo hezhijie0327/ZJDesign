@@ -32,6 +32,15 @@ describe("Avatar", () => {
     rerender(<Avatar name="A" size="lg" />);
     expect((container.firstElementChild as HTMLElement).className).toContain("size-10");
   });
+
+  it("wears the accent identity face by default and the neutral group face on demand", () => {
+    const { container, rerender } = render(<Avatar name="A" />);
+    expect((container.firstElementChild as HTMLElement).className).toContain("bg-accent-soft");
+    rerender(<Avatar name="A" tone="neutral" />);
+    const cls = (container.firstElementChild as HTMLElement).className;
+    expect(cls).toContain("bg-surface-2");
+    expect(cls).not.toContain("bg-accent-soft");
+  });
 });
 
 describe("Badge", () => {

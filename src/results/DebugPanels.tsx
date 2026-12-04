@@ -30,7 +30,7 @@ import { isModifiedClick } from "../ai/url.ts";
 import { Collapse, Meter, toast } from "../components/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { round1 } from "../lib/format.ts";
-import { META_TOGGLE, PILL, SCROLLBAR_NONE } from "../styles/index.ts";
+import { CARD_FLAT, cn, ICON_TILE_SOFT, META_TOGGLE, OUTLINE_PILL, PILL, SCROLLBAR_NONE } from "../styles/index.ts";
 import type { ResultItem, SearchPageData } from "./types.ts";
 
 /** per-format icons for the download strip; unknown configured formats fall
@@ -133,9 +133,9 @@ export function DebugPanels({
       </div>
 
       <Collapse className={openPanel === "results" ? "mt-2" : ""} open={openPanel === "results"}>
-        <div className="rounded-2xl border border-line bg-surface px-4 py-3">
+        <div className={cn(CARD_FLAT, "px-4 py-3")}>
           <div className="flex items-center gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+            <span className={cn(ICON_TILE_SOFT, "size-9")}>
               <Link2 className="size-4.5" />
             </span>
             <div className="min-w-0 flex-1">
@@ -148,7 +148,7 @@ export function DebugPanels({
             </div>
             {/* confirmation comes from the shared green toast */}
             <button
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[13px] font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent"
+              className={cn(OUTLINE_PILL, "shrink-0 bg-transparent px-3 py-1.5")}
               onClick={() => {
                 if (searchUrl) {
                   copyToast(searchUrl);
@@ -231,7 +231,7 @@ export function DebugPanels({
       </Collapse>
 
       <Collapse animateOnMount className={openPanel === "engines" ? "mt-2" : ""} open={openPanel === "engines"}>
-        <div className="rounded-2xl border border-line bg-surface px-4 py-3">
+        <div className={cn(CARD_FLAT, "px-4 py-3")}>
           {/* one fixed-layout table for every engine: timings get seconds +
               bar, unresponsive engines their error label + an empty track on
               the same grid; table-fixed makes the w-24 truncation real */}

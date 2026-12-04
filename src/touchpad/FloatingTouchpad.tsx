@@ -6,7 +6,7 @@ import { IconButton } from "../components/IconButton/index.ts";
 import { type DragPos, useDragPosition } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { Tape } from "../paper/index.ts";
-import { cn, EYEBROW } from "../styles/index.ts";
+import { CARD, cn, EYEBROW } from "../styles/index.ts";
 import type { TouchpadEvent } from "./gestures.ts";
 import { Touchpad } from "./Touchpad.tsx";
 
@@ -119,7 +119,9 @@ export function FloatingTouchpad({
       ref={panelRef}
       className={cn(
         // below the toolbar tree (z-40) so an open panel stays readable
-        "z-30 fixed w-80 select-none rounded-2xl border border-line bg-surface shadow-pop",
+        "z-30 fixed w-80 select-none",
+        CARD,
+        "shadow-pop",
       )}
       style={{ left: pos?.x ?? -9999, top: pos?.y ?? -9999, opacity: pos ? 1 : 0 }}
       role="group"

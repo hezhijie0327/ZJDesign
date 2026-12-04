@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from "react";
-import { cn } from "../../styles/index.ts";
+import { CARD_FLAT, cn, DIVIDE_LIST } from "../../styles/index.ts";
 import { GripDots } from "../GripDots/index.ts";
 
 export interface SortableItem {
@@ -30,7 +30,7 @@ export function SortableList({ items, onOrderChange, className }: SortableListPr
     onOrderChange?.(next.map((item) => item.id));
   };
   return (
-    <div className={cn("divide-y divide-line/70 rounded-2xl border border-line bg-surface", className)}>
+    <div className={cn(CARD_FLAT, DIVIDE_LIST, className)}>
       {order.map((item) => (
         <div
           className={cn("flex items-center gap-3 px-4 py-3 transition-opacity", dragging === item.id && "opacity-40")}

@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useZjT } from "../../i18n/index.ts";
-import { cn } from "../../styles/index.ts";
+import { cn, TOOLBAR_DIVIDER } from "../../styles/index.ts";
 import { CodeLanguageSelect } from "./CodeLanguageSelect.tsx";
 import { ZJ_TRANSFORMERS } from "./transformers.ts";
 
@@ -162,7 +162,7 @@ export function EditorToolbar({ onExport, className }: EditorToolbarProps) {
       >
         <Heading2 className="size-3.5" />
       </button>
-      <span className="mx-0.5 h-5 w-px bg-line" />
+      <span className={TOOLBAR_DIVIDER} />
       <button
         aria-label={t("editor.bold")}
         aria-pressed={inline.bold}
@@ -203,7 +203,7 @@ export function EditorToolbar({ onExport, className }: EditorToolbarProps) {
       >
         <Code className="size-3.5" />
       </button>
-      <span className="mx-0.5 h-5 w-px bg-line" />
+      <span className={TOOLBAR_DIVIDER} />
       <button
         aria-label={t("editor.bulletList")}
         aria-pressed={block === "ul"}
@@ -234,7 +234,7 @@ export function EditorToolbar({ onExport, className }: EditorToolbarProps) {
       >
         <Quote className="size-3.5" />
       </button>
-      <span className="mx-0.5 h-5 w-px bg-line" />
+      <span className={TOOLBAR_DIVIDER} />
       <button
         aria-label={t("editor.link")}
         className={TOOL_BUTTON}

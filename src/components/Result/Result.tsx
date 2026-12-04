@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn, ICON_TILE_SOFT } from "../../styles/index.ts";
 
 export interface ResultProps {
   /** The leading visual (icon disc, illustration slot) */
@@ -21,11 +21,7 @@ export interface ResultProps {
 export function Result({ icon, title, subtitle, actions, full, className }: ResultProps) {
   return (
     <div className={cn("flex flex-col items-center justify-center text-center", full && "min-h-[50vh]", className)}>
-      {icon ? (
-        <div className="mb-4 grid size-14 place-items-center rounded-full bg-accent-soft text-accent [&>svg]:size-7">
-          {icon}
-        </div>
-      ) : null}
+      {icon ? <div className={cn(ICON_TILE_SOFT, "mb-4 size-14 [&>svg]:size-7")}>{icon}</div> : null}
       <h2 className="font-serif text-xl font-bold text-ink">{title}</h2>
       {subtitle ? <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-2">{subtitle}</p> : null}
       {actions ? <div className="mt-6 flex flex-wrap items-center justify-center gap-3">{actions}</div> : null}

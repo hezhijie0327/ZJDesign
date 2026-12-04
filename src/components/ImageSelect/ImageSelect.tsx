@@ -1,7 +1,7 @@
 import { ImagePlus, X } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { CHIP_BTN, cn } from "../../styles/index.ts";
 
 export interface ImageSelectProps {
   /** Chosen image (object URL / url) */
@@ -75,12 +75,7 @@ export function ImageSelect({
         type="file"
       />
       {current ? (
-        <button
-          aria-label="clear"
-          className="grid size-7 place-items-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
-          onClick={() => pick(null)}
-          type="button"
-        >
+        <button aria-label="clear" className={cn(CHIP_BTN, "text-ink-3")} onClick={() => pick(null)} type="button">
           <X className="size-4" />
         </button>
       ) : null}

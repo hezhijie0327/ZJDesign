@@ -3,7 +3,7 @@
 import { ChevronLeft, Info, RefreshCw, Search, SearchX } from "lucide-react";
 import { EmptyState } from "../components/index.ts";
 import { useZjT } from "../i18n/index.ts";
-import { ACTION_STRIP, CHIP_ACCENT_SOFT } from "../styles/index.ts";
+import { ACTION_STRIP, CARD_FLAT, CHIP_ACCENT_SOFT, cn } from "../styles/index.ts";
 import type { SearchPageData } from "./types.ts";
 
 export function NoResults({
@@ -22,7 +22,7 @@ export function NoResults({
     // the infobox above already answers the query visually — a one-line
     // notice instead of the full empty-state composition
     return (
-      <div className="rounded-2xl border border-line bg-surface p-4 text-sm text-ink-2 animate-fade-up">
+      <div className={cn(CARD_FLAT, "p-4 text-sm text-ink-2 animate-fade-up")}>
         <p className="flex items-center gap-2">
           <Info className="size-4 shrink-0 text-accent" />
           {t("no_web_results")}

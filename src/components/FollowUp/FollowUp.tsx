@@ -1,6 +1,6 @@
 import { MessageCircleQuestion } from "lucide-react";
 
-import { cn } from "../../styles/index.ts";
+import { cn, OUTLINE_PILL } from "../../styles/index.ts";
 
 export interface FollowUpProps {
   /** The suggested follow-up questions */
@@ -16,7 +16,7 @@ export function FollowUp({ questions, onPick, className }: FollowUpProps) {
     <div className={cn("flex flex-wrap gap-2", className)}>
       {questions.map((question) => (
         <button
-          className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[13px] text-ink-2 transition-colors hover:border-accent hover:text-accent"
+          className={cn(OUTLINE_PILL, "bg-transparent px-3 py-1.5 font-normal")}
           key={question}
           onClick={() => onPick(question)}
           type="button"
