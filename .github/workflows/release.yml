@@ -1,4 +1,5 @@
 name: Release
+# (re-triggered once: the bf1a663 publish reported success without landing on the registry)
 
 # Publish @hezhijie0327/zjdesign via OIDC trusted publishing — no NPM_TOKEN
 # secret. Every push to main that touches the package stamps the release as
