@@ -9,8 +9,10 @@ import {
 } from "../../components/index.ts";
 import { useImgFallback } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { HOVER_CHIP, READ_PANE, SCROLLBAR_NONE } from "../../styles/index.ts";
+import { Markdown } from "../../markdown/index.ts";
+import { HOVER_CHIP, SCROLLBAR_NONE } from "../../styles/index.ts";
 import { useCopyToast } from "../copy.ts";
+import { markdownComponents } from "../render/markdownComponents.tsx";
 import type { AiSearchCall, AiSearchSource } from "../types.ts";
 
 /**
@@ -149,6 +151,34 @@ export function DebugPanes({ call, rawArgs }: { call: AiSearchCall; rawArgs: str
     full text on demand.  Short content skips the staging entirely.
     The corner chips (hover, the CodeBlock pattern) carry the
     external-open and copy paths. */
+
+// The read pane's markdown mapping: EMPTY meta and no cite wiring -- the
+// page text's links are REAL urls (external, new tab) and [n]-shaped runs
+// in fetched content must stay text (citeToLinks never runs here).
+// MODULE-LEVEL so the react-markdown tree never rebuilds from a fresh
+// components identity (the MarkdownAnswer memoization lesson).
+const READ_MD_COMPONENTS = markdownComponents([], undefined, true, false);
+
+/** The READ surface's markdown body (the tool row reading pane, the
+    knowledge inspector's crawled full text -- every consumer of collected
+    page material): the family renderer over EMPTY-meta mapping, on the
+    machine-voice box re-stated WITHOUT the pre-wrap (rendered markdown
+    needs no source-line preservation) and one size step up -- a reading
+    surface, not an args pane.  Hosts import it; a second implementation
+    of this mapping elsewhere is the bug it prevents. */
+export function ReadMarkdown({ text, className = "" }: { text: string; className?: string }) {
+  return (
+    <div
+      className={`rounded-lg bg-surface-2/50 py-2 ps-3 pe-3 text-[13px] leading-relaxed break-words text-ink-2 ${className}`}
+      dir="auto"
+    >
+      <Markdown components={READ_MD_COMPONENTS} normalize>
+        {text}
+      </Markdown>
+    </div>
+  );
+}
+
 export function CallContent({ call }: { call: AiSearchCall }) {
   const t = useZjT();
   const copyToast = useCopyToast();
@@ -158,9 +188,7 @@ export function CallContent({ call }: { call: AiSearchCall }) {
   // the internal scroll already solves
   return (
     <div className="group relative mt-1">
-      <div className={`relative ${READ_PANE} max-h-96 overflow-y-auto overscroll-contain`} dir="auto">
-        {text}
-      </div>
+      <ReadMarkdown className="relative max-h-96 overflow-y-auto overscroll-contain" text={text} />
       <div className="absolute end-2 top-2 flex gap-0.5">
         {call.url ? (
           <a
