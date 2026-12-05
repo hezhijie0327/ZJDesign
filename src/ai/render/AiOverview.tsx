@@ -239,7 +239,7 @@ export function OverviewCard({
               {/* the research spine: a vertical phase strip — landed steps
                   wear the ok check on a connected spine, the live step the
                   pending dot, everything reads top-to-bottom */}
-              <ol className="space-y-0.5 rounded-lg bg-surface-2/50 px-3 py-2.5">
+              <ol className="space-y-0.5 rounded-xl bg-surface-2/40 px-3.5 py-3">
                 {state.steps.map((step, i) => {
                   const done = step.status === "done";
                   const errored = step.status === "error" || step.status === "missed";
