@@ -666,6 +666,8 @@ export const ZJ_EN = {
   recenter: "Recenter to location",
   show_map: "Show map",
   close: "Close",
+  "hotkeys.title": "Keyboard shortcuts",
+  "hotkeys.hint": "Press ? anytime to toggle this sheet.",
 } as const;
 
 export type ZjStringKey = keyof typeof ZJ_EN;

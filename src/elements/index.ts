@@ -54,7 +54,15 @@ export {
   Highlighter,
   type HighlighterProps,
 } from "./Highlighter/index.ts";
-export { Hotkey, HotkeyInput, type HotkeyInputProps, type HotkeyProps } from "./Hotkey/index.ts";
+export {
+  Hotkey,
+  HotkeyInput,
+  type HotkeyInputProps,
+  type HotkeyProps,
+  type ShortcutEntry,
+  ShortcutLayer,
+  type ShortcutLayerProps,
+} from "./Hotkey/index.ts";
 export { HtmlPreview, type HtmlPreviewProps } from "./HtmlPreview/index.ts";
 export { ImageSelect, type ImageSelectProps } from "./ImageSelect/index.ts";
 export { InlineEdit, type InlineEditProps } from "./InlineEdit/index.ts";

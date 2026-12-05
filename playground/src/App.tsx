@@ -7,13 +7,23 @@ import {
   MobileMenu,
   PostNav,
   ScrollTo,
+  ShortcutLayer,
   ThemeToggle,
   useTheme,
 } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { AppShell } from "@hezhijie0327/zjdesign/layout";
 import { CodeCard } from "@hezhijie0327/zjdesign/markdown";
-import { BTN_OUTLINE, BTN_PRIMARY, CARD, cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
+import {
+  BTN_OUTLINE,
+  BTN_PRIMARY,
+  CARD_HOVER_LIFT,
+  cn,
+  EYEBROW,
+  GHOST_TEXT,
+  ICON_BTN,
+  META,
+} from "@hezhijie0327/zjdesign/styles";
 import { Menu, Search, X } from "lucide-react";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { GROUPS, resolveRoute } from "./lib/demos.ts";
@@ -40,6 +50,8 @@ const FOUNDATIONS = [
 
 /** An in-page jump that honours the reduced-motion preference (hash routing
  *  owns the URL hash, so CTA jumps ride scrollIntoView instead). */
+const ALL_DEMOS = GROUPS.flatMap((group) => group.demos);
+
 function jumpTo(id: string): void {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.getElementById(id)?.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
@@ -66,7 +78,7 @@ const groupIndex = (id: string): string => String(GROUPS.findIndex((g) => g.id =
 
 export function App() {
   const { t, pref, cycle: langCycle } = useT();
-  const { style } = useTheme();
+  const { style, cycle: themeCycle } = useTheme();
   const route = useHashRoute();
 
   const themeLabel =
@@ -286,14 +298,27 @@ export function App() {
           ) : (
             <>
               {/* ── hero:the family theme in one breath ── */}
-              <section className="pb-14 pt-6 text-center sm:pt-12">
-                <p className={EYEBROW}>{t("hero.eyebrow")}</p>
-                <h1 className="mt-3 font-serif text-4xl font-black text-ink sm:text-5xl">
+              <section className="relative overflow-x-clip pb-14 pt-6 text-center sm:pt-12">
+                {/* the hollow brand monogram pressed into the hero paper —
+                    decorative whitespace, aria-hidden by contract */}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    GHOST_TEXT,
+                    "pointer-events-none -top-4 left-1/2 -translate-x-1/2 text-[9rem] text-ink-3/15 sm:text-[12rem]",
+                  )}
+                >
+                  ZJ
+                </span>
+                <p className={cn(EYEBROW, "relative")}>{t("hero.eyebrow")}</p>
+                <h1 className="relative mt-3 font-serif text-4xl font-black tracking-tight text-ink sm:text-5xl">
                   {t("hero.title")}
                   <span style={{ color: "var(--accent-strong)" }}>.</span>
                 </h1>
-                <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-ink-2">{t("hero.subtitle")}</p>
-                <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                <p className="relative mx-auto mt-4 max-w-2xl text-base leading-relaxed text-ink-2">
+                  {t("hero.subtitle")}
+                </p>
+                <div className="relative mt-7 flex flex-wrap items-center justify-center gap-3">
                   <button
                     className={BTN_PRIMARY}
                     onClick={() => {
@@ -362,10 +387,12 @@ export function App() {
                 <h2 className="mt-1 font-serif text-xl font-bold text-ink">{t("home.philosophyLead")}</h2>
                 <div className="mt-6 grid gap-[var(--card-gap)] sm:grid-cols-2">
                   {FOUNDATIONS.map((card, i) => (
-                    <div className={cn(CARD, "p-5")} key={card.title}>
+                    <div className={cn(CARD_HOVER_LIFT, "group p-5")} key={card.title}>
                       <p className="flex items-baseline gap-2">
                         <span className={META}>{String(i + 1).padStart(2, "0")}</span>
-                        <span className="font-serif text-base font-bold text-ink">{t(card.title)}</span>
+                        <span className="font-serif text-base font-bold text-ink transition-colors group-hover:text-accent">
+                          {t(card.title)}
+                        </span>
                       </p>
                       <p className="mt-2 text-sm leading-relaxed text-ink-2">{t(card.desc)}</p>
                     </div>
@@ -377,6 +404,39 @@ export function App() {
         </main>
       </div>
 
+      <ShortcutLayer
+        entries={[
+          {
+            key: "ArrowLeft",
+            label: t("shortcuts.prev"),
+            onFire: () => {
+              const index = ALL_DEMOS.findIndex((demo) => demo.id === route);
+              const prev = ALL_DEMOS[(index - 1 + ALL_DEMOS.length) % ALL_DEMOS.length];
+              if (prev) window.location.hash = `#/${prev.id}`;
+            },
+          },
+          {
+            key: "ArrowRight",
+            label: t("shortcuts.next"),
+            onFire: () => {
+              const index = ALL_DEMOS.findIndex((demo) => demo.id === route);
+              const next = ALL_DEMOS[(index + 1) % ALL_DEMOS.length];
+              if (next) window.location.hash = `#/${next.id}`;
+            },
+          },
+          { key: "t", label: t("shortcuts.theme"), onFire: themeCycle },
+          { key: "l", label: t("shortcuts.lang"), onFire: () => langCycle() },
+          {
+            key: "k",
+            mod: "meta",
+            display: ["⌘", "K"],
+            label: t("shortcuts.search"),
+            onFire: () => {
+              setSearchOpen(true);
+            },
+          },
+        ]}
+      />
       <CommandPalette
         items={demoItems}
         labels={{

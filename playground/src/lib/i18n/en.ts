@@ -1215,6 +1215,10 @@ export const EN = {
   "demo.misc2.install": "Install",
   "demo.misc2.chatHeader": "ChatHeader",
   "demo.misc2.chatTitle": "Family group",
+  "shortcuts.prev": "Previous demo",
+  "shortcuts.next": "Next demo",
+  "shortcuts.theme": "Cycle theme",
+  "shortcuts.lang": "Switch language",
+  "shortcuts.search": "Search components",
 } as const;
-
 export type StringKey = keyof typeof EN;

@@ -8,6 +8,7 @@ export * from "./useDragPosition.ts";
 export * from "./useExitPresence.ts";
 export * from "./useFloatPanel.ts";
 export * from "./useHashDismiss.ts";
+export { type HotkeyBinding, useHotkeys } from "./useHotkeys.ts";
 export * from "./useImgFallback.ts";
 export * from "./useInView.ts";
 export * from "./useIsMobile.ts";

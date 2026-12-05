@@ -663,4 +663,6 @@ export const ZJ_ZH_CN: Record<ZjStringKey, string> = {
   recenter: "回到定位点",
   show_map: "显示地图",
   close: "关闭",
+  "hotkeys.title": "键盘快捷键",
+  "hotkeys.hint": "随时按 ? 打开或关闭本面板。",
 };

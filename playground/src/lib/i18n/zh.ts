@@ -1157,4 +1157,9 @@ export const ZH: Record<StringKey, string> = {
   "demo.misc2.install": "安装",
   "demo.misc2.chatHeader": "ChatHeader",
   "demo.misc2.chatTitle": "家庭群聊",
+  "shortcuts.prev": "上一个组件",
+  "shortcuts.next": "下一个组件",
+  "shortcuts.theme": "循环主题",
+  "shortcuts.lang": "切换语言",
+  "shortcuts.search": "搜索组件",
 } as const;
