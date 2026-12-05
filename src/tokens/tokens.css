@@ -119,6 +119,31 @@
   inherits: true;
   initial-value: #8a6a9e;
 }
+@property --chart-green {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #4d8a5f;
+}
+@property --chart-slate {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #6e7b8f;
+}
+@property --chart-gold {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a8871f;
+}
+@property --chart-clay {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a66b4d;
+}
+@property --chart-iris {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #5b6fb8;
+}
 /* Code palette (warm cream background in light / deep warm black in dark,
    joining the palette cross-fade). Both state backgrounds sit one step closer
    to the extreme than each shiki high-contrast theme's base background
@@ -189,6 +214,11 @@
   --chart-teal: #6cc4c4;
   --chart-rust: #e0968c;
   --chart-plum: #b99ccb;
+  --chart-green: #7ab86a;
+  --chart-slate: #9aa8bd;
+  --chart-gold: #d4b34a;
+  --chart-clay: #d09a72;
+  --chart-iris: #8fa0e8;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 16px rgb(0 0 0 / 0.3);
   --shadow-pop: 0 4px 6px rgb(0 0 0 / 0.45), 0 12px 32px rgb(0 0 0 / 0.55);
   color-scheme: dark;

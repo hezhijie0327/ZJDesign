@@ -33,6 +33,11 @@ All color tokens are registered as `<color>` `@property` (initial-value = light 
 | `--danger`                | `#dc2626`                     | `#f87171`             | dark         | destructive / errors                                                                       |
 | `--warning`               | `#b45309`                     | `#fbbf24`             | dark         | connecting / pending                                                                       |
 | `--ok`                    | `#15803d`                     | `#4ade80`             | dark         | success / connected                                                                        |
+| `--chart-green`           | `#4d8a5f`                     | `#7ab86a`             | dark         | chart companion (series 6)                                                                 |
+| `--chart-slate`           | `#6e7b8f`                     | `#9aa8bd`             | dark         | chart companion (series 7)                                                                 |
+| `--chart-gold`            | `#a8871f`                     | `#d4b34a`             | dark         | chart companion (series 8)                                                                 |
+| `--chart-clay`            | `#a66b4d`                     | `#d09a72`             | dark         | chart companion (series 9)                                                                 |
+| `--chart-iris`            | `#5b6fb8`                     | `#8fa0e8`             | dark         | chart companion (series 10)                                                                |
 | `--code-bg` / `--code-fg` | `#fbfaf6` / `#24211a`         | `#0d0b08` / `#e0d9c8` | dark         | code blocks                                                                                |
 | `--shadow-card`           | warm 5%                       | black 35/30%          | black 60/50% | static cards                                                                               |
 | `--shadow-pop`            | warm 7/16%                    | black 45/55%          | —            | overlays / hover lift                                                                      |

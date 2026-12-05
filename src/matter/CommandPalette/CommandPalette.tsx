@@ -12,7 +12,7 @@ import { createPortal } from "react-dom";
 import { Kbd } from "../../atoms/Kbd/index.ts";
 import { useDialogFocus, useExitPresence } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { CARD, CHIP, cn, META, MODAL_SCRIM } from "../../styles/index.ts";
+import { CHIP, cn, MENU, META, MODAL_SCRIM } from "../../styles/index.ts";
 import type { CommandPaletteItem } from "./paletteMatch.ts";
 import { buildContext, highlightParts, matchRank } from "./paletteMatch.ts";
 
@@ -264,7 +264,7 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
       <div
         aria-label={L.title}
         aria-modal="true"
-        className={cn("w-full max-w-xl overflow-hidden", CARD, "shadow-pop", className)}
+        className={cn("w-full max-w-xl overflow-hidden", MENU, "shadow-pop", className)}
         ref={dialogRef}
         role="dialog"
         tabIndex={-1}

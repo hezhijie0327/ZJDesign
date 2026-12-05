@@ -30,6 +30,6 @@ export { SegmentLine, type SegmentLineProps } from "./SegmentLine.tsx";
 export { Sparkline, type SparklineProps } from "./Sparkline.tsx";
 export { StatCard, type StatCardProps } from "./StatCard.tsx";
 export { StockTicker, type StockTickerProps, type TickerRow } from "./StockTicker.tsx";
-export { CHART_SERIES, makeChartScale } from "./series.ts";
+export { CHART_DIVERGING, CHART_HEAT, CHART_SERIES, makeChartScale } from "./series.ts";
 export { Tracker, type TrackerProps } from "./Tracker.tsx";
 export { TreemapChart, type TreemapChartProps, type TreemapNode } from "./TreemapChart.tsx";
