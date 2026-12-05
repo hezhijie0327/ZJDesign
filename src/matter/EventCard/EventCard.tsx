@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { CARD, cn, META } from "../../styles/index.ts";
+import { CARD_HOVER_LIFT, cn, META } from "../../styles/index.ts";
 
 export interface EventCardProps {
   /** The day face (the paper-postmark disc): e.g. "24", "DEC" */
@@ -22,12 +22,12 @@ export interface EventCardProps {
 export function EventCard({ day, month, title, description, meta, onClick, className }: EventCardProps) {
   return (
     <article
-      className={cn(CARD, "flex gap-4 p-4", onClick && "cursor-pointer transition-shadow hover:shadow-pop", className)}
+      className={cn(CARD_HOVER_LIFT, "flex gap-4 p-4", onClick && "cursor-pointer", className)}
       onClick={onClick}
     >
       <div
         aria-hidden="true"
-        className="paper-postmark grid size-14 shrink-0 place-items-center rounded-full text-center"
+        className="paper-postmark grid size-14 shrink-0 -rotate-3 place-items-center rounded-full text-center"
       >
         <span className="leading-none">
           <span className="block font-serif text-lg font-bold text-ink">{day}</span>

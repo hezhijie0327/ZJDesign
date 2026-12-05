@@ -23,6 +23,15 @@ export const CARD = "rounded-2xl border border-line bg-surface shadow-card";
 /** Card container + deepened shadow on hover */
 export const CARD_HOVER = `${CARD} transition-shadow hover:shadow-pop`;
 
+/** Card container + the paper pick-up: the card lifts off the desk on
+ *  hover (half a step up + the pop shadow). The matter-tier face for
+ *  clickable scene cards. */
+export const CARD_HOVER_LIFT = `${CARD} transition-all duration-300 hover:-translate-y-0.5 hover:shadow-pop`;
+
+/** Receipt dot leader: the dotted run between a till line's label and its
+ *  value (flex-1 dotted rule on the text baseline). */
+export const RECEIPT_LEADER = "mx-1 min-w-4 flex-1 border-b border-dotted border-line/80";
+
 /** Divider-row list (no bordered shell; callers compose CARD + DIVIDE_LIST for a card shell) */
 export const DIVIDE_LIST = "divide-y divide-line/70";
 
@@ -296,6 +305,13 @@ export const BODY_CELL = "min-w-0 rounded-md bg-surface-2/60 px-2.5 py-2";
  *  without the shadow — the results-area language, where 15+ cards on one
  *  page read calmer flat; CARD keeps the shadow for showcase surfaces. */
 export const CARD_FLAT = "rounded-2xl border border-line bg-surface";
+
+/** The glass card tier (matter scenes on a stage, floating showcases): the
+ *  CARD shell as translucent paper — the surface at 78% over a backdrop
+ *  blur reads as frosted stock, the hairline warms down so the blur seam
+ *  stays quiet. Sits on imagery/gradient stages; on the plain page ground
+ *  CARD is calmer. */
+export const CARD_GLASS = "rounded-2xl border border-line/60 bg-surface/78 shadow-card backdrop-blur-md";
 
 /** The over-media dark action family (play/close discs on thumbnails):
  *  the fixed-dark disc that stays readable over any image in every

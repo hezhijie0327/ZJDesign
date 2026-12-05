@@ -25,21 +25,34 @@ export interface RecipeCardProps {
  *  CARD_HOVER with the whole card clickable. */
 export function RecipeCard({ title, cover, tag, minutes, servings, ingredients, onClick, className }: RecipeCardProps) {
   return (
-    <article className={cn(CARD_HOVER, "overflow-hidden", onClick && "cursor-pointer", className)} onClick={onClick}>
-      <div className="relative aspect-[4/3]">
+    <article
+      className={cn(
+        CARD_HOVER,
+        "group overflow-hidden transition-transform duration-300 hover:-translate-y-0.5",
+        onClick && "cursor-pointer",
+        className,
+      )}
+      onClick={onClick}
+    >
+      <div className="relative aspect-[4/3] overflow-hidden">
         {cover ? (
-          <img alt="" className="size-full object-cover" loading="lazy" src={cover} />
+          <img
+            alt=""
+            className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            loading="lazy"
+            src={cover}
+          />
         ) : (
           <div aria-hidden="true" className="project-cover size-full" />
         )}
         {tag ? (
-          <span className="absolute left-2 top-2 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-medium text-ink backdrop-blur">
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-surface/85 px-2.5 py-0.5 text-xs font-medium text-ink shadow-card backdrop-blur">
             {tag}
           </span>
         ) : null}
       </div>
       <div className="p-4">
-        <h3 className="font-serif text-base font-bold text-ink">{title}</h3>
+        <h3 className="font-serif text-base font-bold text-ink transition-colors group-hover:text-accent">{title}</h3>
         {minutes !== undefined || servings !== undefined ? (
           <p className="mt-1.5 flex items-center gap-3 font-mono text-[11px] text-ink-3">
             {minutes !== undefined ? (

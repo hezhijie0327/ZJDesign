@@ -6,11 +6,23 @@ import "katex/dist/katex.min.css";
 
 import { LexicalEditor } from "@hezhijie0327/zjdesign/editor";
 import { Tape } from "@hezhijie0327/zjdesign/paper";
-import { ArrowUp, Brain, ChevronDown, Copy, FileText, RefreshCw, Search, Sparkles } from "lucide-react";
+import {
+  ArrowUp,
+  Brain,
+  Check,
+  ChevronDown,
+  CircleAlert,
+  Copy,
+  FileText,
+  RefreshCw,
+  Search,
+  Sparkles,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Collapse } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { holdBackTail } from "../../markdown/index.ts";
+import { PingDot } from "../../matter/run/PingDot.tsx";
 import { CARD_FLAT, CHIP_ACCENT, CHIP_BTN, cn, META_TOGGLE } from "../../styles/index.ts";
 import { citeToLinks } from "../citations.ts";
 import { useCopyToast } from "../copy.ts";
@@ -215,17 +227,55 @@ export function OverviewCard({
             >
               <Search className="size-3 shrink-0" />
               {t("ai_overview_process")}
+              {/* the settled/total counter on the mono chip; the live ping
+                  rides beside it while the research is still running */}
+              <span className="font-mono text-[10px] tabular-nums text-ink-3">
+                {state.steps.filter((step) => step.status === "done").length}/{state.steps.length}
+              </span>
+              {streaming && !hasAnswer ? <PingDot live={true} /> : null}
               <ChevronDown className={`size-3.5 transition-transform ${processOpen ? "rotate-180" : ""}`} />
             </button>
             <Collapse className={processOpen ? "mt-1" : ""} open={processOpen}>
-              <div className="space-y-0.5 rounded-lg bg-surface-2/50 px-3 py-2">
-                {state.steps.map((step) => (
-                  <p className="truncate text-xs text-ink-3" key={step.id} title={step.label}>
-                    {step.status === "pending" ? "… " : "✓ "}
-                    {step.label}
-                  </p>
-                ))}
-              </div>
+              {/* the research spine: a vertical phase strip — landed steps
+                  wear the ok check on a connected spine, the live step the
+                  pending dot, everything reads top-to-bottom */}
+              <ol className="space-y-0.5 rounded-lg bg-surface-2/50 px-3 py-2.5">
+                {state.steps.map((step, i) => {
+                  const done = step.status === "done";
+                  const errored = step.status === "error" || step.status === "missed";
+                  return (
+                    <li className="relative flex items-center gap-2.5 py-[3px]" key={step.id}>
+                      {i < state.steps.length - 1 ? (
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "absolute left-[5px] top-[13px] h-[calc(100%-10px)] w-px",
+                            done ? "bg-ok/40" : "bg-line",
+                          )}
+                        />
+                      ) : null}
+                      {done ? (
+                        <Check aria-hidden="true" className="size-2.5 shrink-0 text-ok" />
+                      ) : errored ? (
+                        <CircleAlert aria-hidden="true" className="size-2.5 shrink-0 text-warning" />
+                      ) : streaming ? (
+                        <PingDot live={true} />
+                      ) : (
+                        <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-line" />
+                      )}
+                      <span
+                        className={cn(
+                          "min-w-0 truncate text-xs",
+                          done ? "text-ink-2" : errored ? "text-warning" : "text-ink-3",
+                        )}
+                        title={step.label}
+                      >
+                        {step.label}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
             </Collapse>
           </div>
         ) : null}

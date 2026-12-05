@@ -42,7 +42,21 @@ export function PhaseStrip({ segments, current, state = "streaming", className }
         const isActive = !done && !failed && index === active;
         return (
           <span className="flex items-center gap-1.5" key={segment.key}>
-            {index > 0 ? <span aria-hidden="true" className="h-3 w-px bg-line" /> : null}
+            {index > 0 ? (
+              /* the connector lights up once the segment BEFORE it lands —
+                 the run's progress literally flows through the spine */
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "h-px w-5 rounded-full transition-colors duration-500",
+                  index <= active && (done || failed || index - 1 < active)
+                    ? state === "error" && index === active + 1
+                      ? "bg-warning/60"
+                      : "bg-accent-strong/60"
+                    : "bg-line",
+                )}
+              />
+            ) : null}
             {isDone ? (
               <Check aria-hidden="true" className="size-3 shrink-0 text-ok" />
             ) : isFailedCurrent ? (

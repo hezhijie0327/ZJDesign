@@ -276,3 +276,22 @@
     repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 6px) left top / 100% 2px repeat-x,
     repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 6px) left bottom / 100% 2px repeat-x;
 }
+
+/* The till-receipt serration: punched top and bottom edges over a --surface
+   ground (the receipt card's paper face). Pure CSS — the sawtooth rides a
+   repeating conic gradient on mask layers, the ground reads --surface, and
+   the caller keeps the padding; the card still renders flat (and prints)
+   fine without it. */
+@utility paper-receipt {
+  --receipt-tooth: 10px;
+  /* three mask layers: a tooth row top, a tooth row bottom, and an opaque
+     slab filling the middle — tooth depth is half the pitch, so adjacent
+     teeth meet exactly on the tooth rows' inner edge */
+  background-color: var(--surface);
+  mask:
+    conic-gradient(from 135deg at 50% 0%, #0000 25%, #000 25%) 50% 0% / var(--receipt-tooth)
+    calc(var(--receipt-tooth) / 2) repeat-x,
+    conic-gradient(from -45deg at 50% 100%, #0000 25%, #000 25%) 50% 100% / var(--receipt-tooth)
+    calc(var(--receipt-tooth) / 2) repeat-x,
+    linear-gradient(#000 0 0) 50% calc(var(--receipt-tooth) / 2) / 100% calc(100% - var(--receipt-tooth)) no-repeat;
+}
