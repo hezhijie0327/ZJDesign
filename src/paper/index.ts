@@ -1,3 +1,4 @@
 export { NoteRow, type NoteRowProps } from "./NoteRow.tsx";
 export { NoteSheet, type NoteSheetProps, type NoteTapeProps } from "./NoteSheet.tsx";
+export { Postmark, type PostmarkProps, type PostmarkTone } from "./Postmark.tsx";
 export { Tape, tapePhysics } from "./Tape.tsx";

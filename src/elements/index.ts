@@ -110,6 +110,13 @@ export {
   type StatusRowProps,
   type StatusTone,
 } from "./SettingParts/index.ts";
+export {
+  composeShareCard,
+  type ShareCardOptions,
+  ShareSheet,
+  type ShareSheetLabels,
+  type ShareSheetProps,
+} from "./ShareSheet/index.ts";
 export { SideNav, type SideNavItem, type SideNavProps } from "./SideNav/index.ts";
 export { Slider, type SliderProps } from "./Slider/index.ts";
 export { type SortableItem, SortableList, type SortableListProps } from "./SortableList/index.ts";
