@@ -5,7 +5,7 @@
 import "katex/dist/katex.min.css";
 
 import { Copy } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTailFollow } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { HOVER_CHIP, READ_PANE } from "../../styles/index.ts";
@@ -15,12 +15,68 @@ import { useCopyToast } from "../copy.ts";
     scroll box (tail-follow like the think pane; scrolling back unpins,
     the bottom re-pins) -- an uncapped streaming card sits ABOVE the
     result list and pushed it down on every delta (the audit's CLS
-    finding).  The cap matches the settled preview (OVERVIEW_PREVIEW_PX),
-    so the settle hands over to ClampReveal without a jump. */
+    finding).  THE SETTLE EASE: when the write finishes the cap does not
+    SNAP off (the full answer slamming open under the reader's eye was a
+    visible jolt) -- the pane pins its streaming height, eases the
+    max-height to the settled document height, and only then drops the
+    cap entirely (the Snippet reveal mechanics).  The pane stays MOUNTED
+    across the settle (the host renders the same answer through it) -- the
+    ease lives here, so a branch swap that unmounts the pane would kill
+    it. */
 export function AnswerStreamPane({ active, children }: { active: boolean; children: ReactNode }) {
   const { onScroll, ref } = useTailFollow<HTMLDivElement>(active);
+  const [capped, setCapped] = useState(true);
+  const modeRef = useRef<"stream" | "settled">("stream");
+  useEffect(() => {
+    // edge-triggered: fires on flips AND on a settled first mount (a
+    // cached/failed overview renders its full answer through the pane)
+    const settled = !active;
+    if (modeRef.current === (settled ? "settled" : "stream")) {
+      return;
+    }
+    modeRef.current = settled ? "settled" : "stream";
+    if (!settled) {
+      setCapped(true); // a regenerate restarts capped
+      return;
+    }
+    const el = ref.current;
+    if (!el) {
+      setCapped(false);
+      return;
+    }
+    const pinned = el.clientHeight;
+    if (el.scrollHeight <= pinned + 1) {
+      setCapped(false); // the answer fit the preview: nothing to ease
+      return;
+    }
+    // pin the streaming height, then ease to the full document height
+    el.style.maxHeight = `${pinned}px`;
+    el.style.overflow = "hidden";
+    el.style.scrollBehavior = "auto";
+    const settle = () => {
+      el.style.transition = "";
+      el.style.maxHeight = "";
+      el.style.overflow = "";
+      el.style.scrollBehavior = "";
+      el.removeEventListener("transitionend", settle);
+      setCapped(false);
+    };
+    const raf = requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        el.style.transition = "max-height 300ms ease-out";
+        el.style.maxHeight = `${el.scrollHeight}px`;
+      });
+    });
+    el.addEventListener("transitionend", settle);
+    const fallback = setTimeout(settle, 600); // a starved compositor must not freeze the cap
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(fallback);
+      el.removeEventListener("transitionend", settle);
+    };
+  }, [active, ref]);
   return (
-    <div className="max-h-56 overflow-y-auto overscroll-contain" onScroll={onScroll} ref={ref}>
+    <div className={capped ? "max-h-56 overflow-y-auto overscroll-contain" : ""} onScroll={onScroll} ref={ref}>
       {children}
     </div>
   );
