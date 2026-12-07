@@ -12,3 +12,6 @@ overrides:
 allowBuilds:
   esbuild: true
   workerd: true
+
+patchedDependencies:
+  lexical@0.54.0: patches/lexical@0.54.0.patch

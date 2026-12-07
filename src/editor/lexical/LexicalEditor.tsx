@@ -12,9 +12,9 @@ import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { HeadingNode, QuoteNode } from "@lexical/rich-text";
 import { TableCellNode, TableNode, TableRowNode } from "@lexical/table";
-import { $getRoot, type EditorState, type LexicalEditor as LexicalCore } from "lexical";
+import { $getRoot, COMPOSITION_END_TAG, type EditorState, type LexicalEditor as LexicalCore } from "lexical";
 import type { ComponentProps } from "react";
-import { type HTMLAttributes, type Ref, useEffect, useRef } from "react";
+import { type HTMLAttributes, type Ref, useCallback, useEffect, useRef } from "react";
 
 import { cn } from "../../styles/index.ts";
 import { EditorToolbar } from "./EditorToolbar.tsx";
@@ -143,6 +143,7 @@ export function LexicalEditor({
           />
         ) : null}
         <ExternalSync lastExport={lastExport} value={value} />
+        <CompositionCaretGuard />
         {autoFocus ? <AutoFocusPlugin /> : null}
         <div className="relative">
           <RichTextPlugin
@@ -203,21 +204,134 @@ export function LexicalEditor({
  *  `value` equal to lastExport — no re-import, no caret reset. The re-import
  *  itself parks the selection at the END of the imported text: without it
  *  the caret dies at the document origin and every following keystroke
- *  inserts in front of the content (the "types at the left edge" bug). */
+ *  inserts in front of the content (the "types at the left edge" bug).
+ *
+ *  During a live IME composition the re-import is DEFERRED, not dropped:
+ *  an update that moves the composing DOM makes Chromium end the
+ *  composition without a compositionend event, which leaves the editor
+ *  stuck composing — every later keystroke (Chinese AND English) then
+ *  lands at the wrong spot (facebook/lexical#9801). The lexical patch
+ *  (patches/lexical@0.54.0.patch, backporting facebook/lexical#9803)
+ *  releases such compositions; the compositionend update always carries
+ *  COMPOSITION_END_TAG, so the deferred value lands exactly once, on
+ *  every settle path. */
 function ExternalSync({ value, lastExport }: { value: string; lastExport: { current: string } }) {
   const [editor] = useLexicalComposerContext();
-  // lastExport is a ref, deliberately outside the dep list — the re-import
-  // arms on value alone
+  const pending = useRef<string | null>(null);
+  const applyExternal = useCallback(
+    (markdown: string) => {
+      lastExport.current = markdown;
+      editor.update(() => {
+        $convertFromMarkdownString(markdown, [...ZJ_TRANSFORMERS]);
+        $getRoot().selectEnd();
+      });
+    },
+    // lastExport is a ref, deliberately outside the dep list — stable identity
+    [editor, lastExport],
+  );
   // biome-ignore lint/correctness/useExhaustiveDependencies: ref + editor are stable
   useEffect(() => {
     if (value !== lastExport.current) {
-      lastExport.current = value;
-      editor.update(() => {
-        $convertFromMarkdownString(value, [...ZJ_TRANSFORMERS]);
-        $getRoot().selectEnd();
-      });
+      if (editor.isComposing()) {
+        pending.current = value;
+        return;
+      }
+      applyExternal(value);
     }
-  }, [value, editor]);
+  }, [value, editor, applyExternal]);
+  useEffect(() => {
+    return editor.registerUpdateListener(({ tags }) => {
+      const held = pending.current;
+      if (held !== null && tags.has(COMPOSITION_END_TAG)) {
+        pending.current = null;
+        if (held !== lastExport.current) {
+          applyExternal(held);
+        }
+      }
+    });
+  }, [editor, applyExternal, lastExport]);
+  return null;
+}
+
+/** The composition caret guard. On real Edge/Chrome + Microsoft Pinyin, the
+ *  compositionend commit lands (text adopts, export fires) but the editor's
+ *  state selection is NOT moved to the committed point — it stays where the
+ *  composition started, and every following keystroke (Chinese AND English,
+ *  both go through the state selection) then inserts at that stale spot:
+ *  words pile up in reverse at the document head ("cba321..."). The
+ *  tell-tale is the DOM caret dying back to the root anchor (DIV@0) right
+ *  after a commit. Guard: remember that a composition just ended, and a few
+ *  frames later — after Lexical's commit settled — if the caret is parked on
+ *  the root anchor, put it at the end of the text so typing continues where
+ *  the eye is. Normal editing never matches this shape and is untouched. */
+function CompositionCaretGuard() {
+  const [editor] = useLexicalComposerContext();
+  useEffect(() => {
+    const root = editor.getRootElement();
+    if (!root) {
+      return;
+    }
+    // After a broken composition commit, Lexical's INTERNAL selection can
+    // freeze at a stale anchor (observed: node@0 forever) while the DOM caret
+    // dies to the root anchor (DIV@0). Plain typing then keeps inserting at
+    // the frozen anchor — characters pile up in reverse at the document head
+    // — and nothing self-heals: the DOM-selection read-back always bails on
+    // the root anchor (no nodeValue). The IME commit path reads the DOM
+    // caret and heals itself, which is why Chinese recovers but English
+    // never does. Guard: track the last healthy (non-root) caret; after any
+    // keystroke or composition end, if the DOM caret is parked on the root
+    // anchor over non-empty text, restore the healthy point through the DOM
+    // — Lexical's own selectionchange handler reads it back into state.
+    let lastHealthy: { node: Node; offset: number } | null = null;
+    const capture = () => {
+      const sel = document.getSelection();
+      const node = sel?.anchorNode;
+      if (sel?.isCollapsed === true && node && node !== root && root.contains(node)) {
+        lastHealthy = { node, offset: sel.anchorOffset };
+      }
+    };
+    document.addEventListener("selectionchange", capture);
+    const settle = () => {
+      requestAnimationFrame(() => {
+        capture();
+        const sel = document.getSelection();
+        const deadCaret = sel?.isCollapsed === true && sel.anchorNode === root && sel.anchorOffset === 0;
+        if (!deadCaret || editor.isComposing() || (root.textContent || "").length === 0) {
+          return;
+        }
+        const healthy =
+          lastHealthy && root.contains(lastHealthy.node) && lastHealthy.node.parentNode ? lastHealthy : null;
+        if (healthy) {
+          const nodeValue = healthy.node.textContent ?? "";
+          const offset = Math.min(healthy.offset, nodeValue.length);
+          const range = document.createRange();
+          range.setStart(healthy.node, offset);
+          range.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(range);
+          // the selectionchange this fires is read back into lexical state
+          // by its own handler — state and DOM land on the healthy point
+        } else {
+          editor.update(() => {
+            $getRoot().selectEnd();
+          });
+        }
+      });
+    };
+    const onEnd = () => {
+      // settle across three frames: the commit flush lands within the first
+      // couple, the guard must run after it, never before
+      requestAnimationFrame(settle);
+      requestAnimationFrame(() => requestAnimationFrame(settle));
+    };
+    root.addEventListener("compositionend", onEnd);
+    root.addEventListener("keydown", settle);
+    return () => {
+      root.removeEventListener("compositionend", onEnd);
+      root.removeEventListener("keydown", settle);
+      document.removeEventListener("selectionchange", capture);
+    };
+  }, [editor]);
   return null;
 }
 

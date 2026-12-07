@@ -185,6 +185,8 @@ Release (OIDC trusted publishing — no NPM_TOKEN secret): every push to main th
 - Every component directory: `Widget.tsx` + `index.ts` (lobe-ui layout). Tests live in `/tests` (flat, family repo style).
 - Gotcha: `tapePhysics` shifts MUST use logical `>>>` (arithmetic `>>` sign-extends int32 and breaks the spec range — see DESIGN.md §7). Do not change its constants; the visual spec lives in DESIGN.md and is two-way synced with the family repos.
 - Gotcha: jsdom lacks `matchMedia` and `IntersectionObserver` — `tests/setup.ts` stubs both globally; add new DOM-API test stubs there.
+- Gotcha: `patches/lexical@0.54.0.patch` backports facebook/lexical#9803 (composition stuck composing after Chromium silently ends it — pinyin fragments commit as text, later input lands at the wrong spot; 0.53's #9283 widened the trigger). Upstream fix PR #9803 is unmerged — when a lexical release ships it, drop this patch from `pnpm-workspace.yaml` AND the family copies (ZJSearch keeps a synced `patches/` of its own). Every consumer workspace that bundles `lexical` directly must register the same `patchedDependencies` entry — a workspace without it silently gets an unpatched instance.
+- Debt: `LexicalComposer` is deprecated since lexical 0.51 (#9168) in favor of `LexicalExtensionComposer` (the extensions architecture) — removal is NOT scheduled, the hint is safe to ignore for now. Migrate `src/editor/lexical/LexicalEditor.tsx` to the extension composer in a dedicated pass, never mixed with other editor work.
 
 ## Key Docs
 
