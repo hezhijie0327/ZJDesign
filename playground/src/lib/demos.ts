@@ -1521,6 +1521,13 @@ export const GROUPS: DemoGroup[] = [
         component: demo("brand", "FaviconsDemo"),
       },
       {
+        id: "cli-banner",
+        title: "CLI banner",
+        titleKey: `demoTitle.brand.cliBanner` as StringKey,
+        descKey: "demo.brand.cliBanner",
+        component: demo("cli-banner", "CliBannerDemo"),
+      },
+      {
         id: "awesome",
         title: "Landing bricks",
         titleKey: `demoTitle.misc2.awesome` as StringKey,

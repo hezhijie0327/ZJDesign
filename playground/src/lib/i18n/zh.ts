@@ -97,6 +97,11 @@ export const ZH: Record<StringKey, string> = {
 
   // brand
   "brand.favicons": "家族 favicon",
+  "brand.cliBanner.version": "版本行",
+  "brand.cliBanner.name": "名称",
+  "brand.cliBanner.tagline": "标语",
+  "brand.cliBanner.repo": "仓库地址",
+  "brand.cliBanner.copy": "复制横幅",
   "brand.jumpTop": "回到顶部",
   "brand.jumpBottom": "跳到底部",
   "brand.lightbox": "在灯箱中查看照片",
@@ -294,6 +299,7 @@ export const ZH: Record<StringKey, string> = {
   "demo.brand.themeGlyphs": "CSS 类驱动的三态主题图标。",
   "demo.brand.scrollTo": "浮动跳转对（示意替身 + 活的回顶按钮）。",
   "demo.brand.favicons": "家族 favicon 套件，由包的 favicons/ 提供。",
+  "demo.brand.cliBanner": "家族 CLI 启动 banner 生成器 —— ANSI Shadow ASCII art，含右下角锚点句号，本地渲染。",
   "drawer.open": "打开抽屉",
   "drawer.title": "家族抽屉",
   "drawer.body": "滑入式侧栏：标题 + 关闭按钮的头、可滚动内容列。数据管线留在宿主；这里只是外壳。",
@@ -462,6 +468,7 @@ export const ZH: Record<StringKey, string> = {
   "demoTitle.brand.themeGlyphs": "主题图标",
   "demoTitle.brand.scrollTo": "滚动跳转",
   "demoTitle.brand.favicons": "站点图标",
+  "demoTitle.brand.cliBanner": "CLI 横幅",
   "demoTitle.layout.backToTop": "回到顶部",
   "demoTitle.layout.footer": "页脚",
   "demoTitle.print.print": "打印管线",

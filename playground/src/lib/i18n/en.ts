@@ -227,6 +227,8 @@ export const EN = {
   "demo.brand.themeGlyphs": "The tri-state theme icons driven by CSS classes.",
   "demo.brand.scrollTo": "The floating jump pair (decorative stand-ins + the live back-to-top).",
   "demo.brand.favicons": "The family favicon suite, served from the package's favicons/.",
+  "demo.brand.cliBanner":
+    "The family CLI startup banner generator — ANSI Shadow ASCII art with the anchor period, rendered locally.",
   "demo.display.dossier":
     "The parsed resume sheet: taped paper card with letterhead, stats strip, entries and postmark.",
   "demo.display.map":
@@ -260,6 +262,11 @@ export const EN = {
 
   // brand
   "brand.favicons": "Family favicons",
+  "brand.cliBanner.version": "Version line",
+  "brand.cliBanner.name": "Name",
+  "brand.cliBanner.tagline": "Tagline",
+  "brand.cliBanner.repo": "Repo URL",
+  "brand.cliBanner.copy": "Copy banner",
   "brand.jumpTop": "Back to top",
   "brand.jumpBottom": "Jump to bottom",
   "brand.lightbox": "Open the photo in the lightbox",
@@ -474,6 +481,7 @@ export const EN = {
   "demoTitle.brand.themeGlyphs": "Theme glyphs",
   "demoTitle.brand.scrollTo": "ScrollTo",
   "demoTitle.brand.favicons": "Favicons",
+  "demoTitle.brand.cliBanner": "CLI banner",
   "demoTitle.layout.backToTop": "BackToTop",
   "demoTitle.layout.footer": "Footer",
   "demoTitle.print.print": "printDocument",

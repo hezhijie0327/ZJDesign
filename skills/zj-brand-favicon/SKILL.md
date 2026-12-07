@@ -1,7 +1,7 @@
 ---
 
 name: zj-brand-favicon
-description: Generate consistent SVG favicons and brand icons following the ZJ product matrix design system (warm amber gradient, rounded thick strokes, golden-ratio layout, and signature bottom-right anchor dot). Use whenever the user asks to create, design, or update an SVG favicon, app icon, or project logo for a new service or sub-project in their ecosystem.
+description: Generate consistent SVG favicons and brand icons following the ZJ product matrix design system (warm amber gradient, rounded thick strokes, golden-ratio layout, and signature bottom-right anchor dot). Use whenever the user asks to create, design, or update an SVG favicon, app icon, or project logo for a new service or sub-project in their ecosystem. Also covers family CLI startup banners (ANSI Shadow ASCII art).
 ---
 
 # ZJ Brand Favicon Generator
@@ -98,6 +98,44 @@ Apply these exact design tokens to keep every icon visually consistent at both l
   <circle cx="81" cy="81" r="8" fill="#E2A318" />
 </svg>
 ```
+
+## CLI Startup Banners (ANSI Shadow)
+
+Family CLI projects (ZJDNS, ZJDDNS, …) open with an ASCII art startup banner: the product name rendered in the **ANSI Shadow** figlet font with a trailing `.` — the period's 2-row glyph (`██╗` / `╚═╝`) anchors the bottom-right corner, the ASCII counterpart of the favicon anchor dot — followed by a `  {version}` line, the tagline (word-wrapped to the block width — it never widens the banner), the repo URL (kept on one line — the only line allowed to widen it), and the `\o/` searchlight on an underscore ground line — the `o` lamp with the `\ /` beam, parked under the project name where it sits in the repo URL line. The ground always spans the widest line of the block (long taglines and URLs included) and the art stays centered on it; the searchlight is not optional.
+
+### ZJDNS
+
+```text
+███████╗     ██╗██████╗ ███╗   ██╗███████╗
+╚══███╔╝     ██║██╔══██╗████╗  ██║██╔════╝
+  ███╔╝      ██║██║  ██║██╔██╗ ██║███████╗
+ ███╔╝  ██   ██║██║  ██║██║╚██╗██║╚════██║
+███████╗╚█████╔╝██████╔╝██║ ╚████║███████║██╗
+╚══════╝ ╚════╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝╚═╝
+  {version}
+
+  High performance recursive DNS server
+  https://github.com/hezhijie0327/ZJDNS
+___________________________________\o/_______
+```
+
+### ZJDDNS
+
+```text
+███████╗     ██╗██████╗ ██████╗ ███╗   ██╗███████╗
+╚══███╔╝     ██║██╔══██╗██╔══██╗████╗  ██║██╔════╝
+  ███╔╝      ██║██║  ██║██║  ██║██╔██╗ ██║███████╗
+ ███╔╝  ██   ██║██║  ██║██║  ██║██║╚██╗██║╚════██║
+███████╗╚█████╔╝██████╔╝██████╔╝██║ ╚████║███████║██╗
+╚══════╝ ╚════╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝╚═╝
+  {version}
+
+  Lightweight zero-dependency DDNS updater
+  https://github.com/hezhijie0327/ZJDDNS
+____________________________________\o/______________
+```
+
+Render new names with the local generator — the playground's **CLI banner** demo (`#brand/cli-banner`, `playground/src/demos/brand2.tsx` + `playground/src/lib/ansiShadow.ts`, embeds the stock ANSI Shadow `.flf`, offline). Never hand-draw glyphs.
 
 ## Gotchas
 
