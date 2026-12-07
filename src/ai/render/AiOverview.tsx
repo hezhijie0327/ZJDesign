@@ -32,7 +32,7 @@ import { threadUrl } from "../host.ts";
 import { AiRunFooter } from "./AiRunFooter.tsx";
 import { type AiSourceMeta, extractRunMeta, splitAnswerStream } from "./aiOverview.ts";
 import { MarkdownAnswer } from "./MarkdownAnswer.tsx";
-import { AnswerStreamPane, ThinkScroll } from "./ThinkScroll.tsx";
+import { ThinkScroll } from "./ThinkScroll.tsx";
 import type { OverviewPhase, OverviewState } from "./useOverview.ts";
 
 /**
@@ -342,49 +342,46 @@ export function OverviewCard({
           // by 14/17, so the tier ratio holds at every width) -- the
           // em-based recipe (headings/tables/code) scales the whole thing
           // proportionally, and the overview sits IN the snippet
-          // column instead of towering over it
+          // column instead of towering over it.  THE CARD GROWS WITH THE
+          // STREAM (owner's call): the answer's own height at every
+          // moment, no preview cap, no settle snap -- Google's overview
+          // behaviour.  (The old max-h preview box pushed the results
+          // down on every delta OR capped the card -- both halves of that
+          // trade were rejected.)  The meta-row trigger above remains the
+          // card's only fold.
           <div className="zjs-prose-overview mt-2 text-ink">
-            {/* ONE pane across the whole answer life: streaming growth
-                lives INSIDE the bounded scroll box (tail-follow; the cap
-                pushed the results down on every delta otherwise — the
-                audit's CLS finding), and the settle EASES open instead of
-                snapping to full height — the footer and the follow-up
-                composer ride the same eased expansion (they mount inside
-                the pane's document, so the settle is ONE smooth growth).
-                The meta-row trigger above remains the card's only fold. */}
-            <AnswerStreamPane active={streaming}>
-              <MarkdownAnswer
-                figureLightbox
-                markdown={markdown}
-                meta={sourceMeta}
-                onCite={onCite}
-                settled={state.phase === "done"}
-              />
-              {state.phase === "done" ? (
-                <>
-                  {/* the run's meta line rides under the answer */}
-                  {!failed && meta ? (
-                    <div className="mt-2">
-                      <AiRunFooter finish={meta.finish ?? null} model={meta.model ?? null} usage={meta.usage ?? null} />
-                    </div>
-                  ) : null}
-                  {/* the follow-up sits under the settled answer (the
+            <MarkdownAnswer
+              figureLightbox
+              markdown={markdown}
+              meta={sourceMeta}
+              onCite={onCite}
+              settled={state.phase === "done"}
+            />
+            {state.phase === "done" ? (
+              <>
+                {/* the run's meta line rides under the answer */}
+                {!failed && meta ? (
+                  <div className="mt-2">
+                    <AiRunFooter finish={meta.finish ?? null} model={meta.model ?? null} usage={meta.usage ?? null} />
+                  </div>
+                ) : null}
+                {/* the follow-up sits under the settled answer (the
                     reader's "read, then ask" flow); submitFollowup hands
                     off to the thread page.  renderFollowup swaps the
                     built-in simple box for the host's full composer. */}
-                  {state.phase === "done" && q ? (
-                    renderFollowup ? (
-                      <div className="zjs-print-hide mt-3">{renderFollowup(submitFollowup)}</div>
-                    ) : (
-                      <form
-                        className="zjs-print-hide mt-3"
-                        onSubmit={(event) => {
-                          event.preventDefault();
-                          submitFollowup(followup);
-                          setFollowup("");
-                        }}
-                      >
-                        {/* the follow-up speaks the hero ask-card's shape (the
+                {state.phase === "done" && q ? (
+                  renderFollowup ? (
+                    <div className="zjs-print-hide mt-3">{renderFollowup(submitFollowup)}</div>
+                  ) : (
+                    <form
+                      className="zjs-print-hide mt-3"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        submitFollowup(followup);
+                        setFollowup("");
+                      }}
+                    >
+                      {/* the follow-up speaks the hero ask-card's shape (the
                           AI takeover's praised composer): the FORM is the box
                           (rounded-2xl, focus warms the border), the editor
                           loses its own chrome inside it, and the bottom row
@@ -392,53 +389,52 @@ export function OverviewCard({
                           the live-rendered draft ride the editor unchanged.
                           Enter sends (IME composition owns Enter),
                           Shift+Enter a newline. */}
-                        <div
-                          className={cn(
-                            CARD_FLAT,
-                            "zjs-print-hide mt-2 p-3 transition-colors focus-within:border-accent",
-                          )}
-                        >
-                          <LexicalEditor
-                            className="rounded-none border-0 focus-within:border-transparent"
-                            editableProps={{
-                              onKeyDown: (event) => {
-                                if (event.nativeEvent.isComposing || event.key !== "Enter" || event.shiftKey) {
-                                  return;
-                                }
-                                event.preventDefault();
-                                const question = followup.trim();
-                                if (!question) {
-                                  return;
-                                }
-                                submitFollowup(question);
-                                setFollowup("");
-                              },
-                            }}
-                            label={t("ai_followup_placeholder")}
-                            maxHeight="12rem"
-                            onChange={setFollowup}
-                            placeholder={t("ai_followup_placeholder")}
-                            toolbar={false}
-                            value={followup}
-                          />
-                          <div className="flex items-center justify-end">
-                            <button
-                              aria-label={t("ai_followup_action")}
-                              className="grid size-8 place-items-center rounded-full bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-40"
-                              disabled={!followup.trim()}
-                              title={t("ai_followup_action")}
-                              type="submit"
-                            >
-                              <ArrowUp aria-hidden="true" className="size-4" />
-                            </button>
-                          </div>
+                      <div
+                        className={cn(
+                          CARD_FLAT,
+                          "zjs-print-hide mt-2 p-3 transition-colors focus-within:border-accent",
+                        )}
+                      >
+                        <LexicalEditor
+                          className="rounded-none border-0 focus-within:border-transparent"
+                          editableProps={{
+                            onKeyDown: (event) => {
+                              if (event.nativeEvent.isComposing || event.key !== "Enter" || event.shiftKey) {
+                                return;
+                              }
+                              event.preventDefault();
+                              const question = followup.trim();
+                              if (!question) {
+                                return;
+                              }
+                              submitFollowup(question);
+                              setFollowup("");
+                            },
+                          }}
+                          label={t("ai_followup_placeholder")}
+                          maxHeight="12rem"
+                          onChange={setFollowup}
+                          placeholder={t("ai_followup_placeholder")}
+                          toolbar={false}
+                          value={followup}
+                        />
+                        <div className="flex items-center justify-end">
+                          <button
+                            aria-label={t("ai_followup_action")}
+                            className="grid size-8 place-items-center rounded-full bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-40"
+                            disabled={!followup.trim()}
+                            title={t("ai_followup_action")}
+                            type="submit"
+                          >
+                            <ArrowUp aria-hidden="true" className="size-4" />
+                          </button>
                         </div>
-                      </form>
-                    )
-                  ) : null}
-                </>
-              ) : null}
-            </AnswerStreamPane>
+                      </div>
+                    </form>
+                  )
+                ) : null}
+              </>
+            ) : null}
           </div>
         ) : streaming && !hasThink ? (
           <p className="mt-2 text-xs text-ink-3">{t("ai_overview_running")}</p>
