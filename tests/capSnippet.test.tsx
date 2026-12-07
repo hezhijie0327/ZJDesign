@@ -71,7 +71,10 @@ describe("Snippet", () => {
       const toggle = screen.getByRole("button");
       expect(toggle.textContent).toContain("查看更多");
       fireEvent.click(toggle);
-      expect(toggle.textContent).toContain("收起");
+      // the expanded state renders its OWN button (the collapsed toggle
+      // floats over the second line, the expanded one reflows below the
+      // paragraph) — re-query instead of reusing the stale element
+      expect(screen.getByRole("button").textContent).toContain("收起");
     } finally {
       if (original) {
         Object.defineProperty(HTMLElement.prototype, "scrollHeight", original);

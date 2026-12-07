@@ -106,9 +106,11 @@ export function Snippet({
   };
 
   return (
-    <div className={className}>
+    <div className={cn("relative", className)}>
       <p
-        className={`${textClass} transition-[max-height] duration-300 ease-out ${clamped && animPx === null ? "line-clamp-2" : ""}`}
+        className={`${textClass} transition-[max-height] duration-300 ease-out ${
+          clamped && animPx === null ? "line-clamp-2 min-h-[3.25em]" : ""
+        }`}
         // biome-ignore lint/security/noDangerouslySetInnerHtml: the content pipeline's escaped inline html (build-time product, same channel as the Prose body)
         dangerouslySetInnerHTML={{ __html: contentHtml }}
         dir="auto"
@@ -126,10 +128,32 @@ export function Snippet({
         ref={ref}
         style={{ maxHeight: animPx ?? undefined }}
       />
-      {overflow || expanded ? (
+      {overflow && !expanded ? (
+        // the collapsed toggle FLOATS over the second line's tail: a fixed
+        // 2-line slot (min-h above) keeps every collapsed card the same
+        // height, and a short one holds its slot instead of shrinking.  The
+        // gradient seat fades the text under the toggle; the hover card
+        // color swaps the gradient's base through the group.
+        <>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-0 end-0 h-6 w-24 bg-gradient-to-t from-bg via-bg/90 to-transparent group-hover:from-surface group-hover:via-surface/90"
+          />
+          <button
+            aria-expanded={false}
+            className="absolute bottom-0 end-0 flex min-h-6 items-center gap-1 text-xs text-ink-3 transition-colors hover:text-ink"
+            onClick={toggle}
+            type="button"
+          >
+            {expandLabel}
+            <ChevronDown className="size-3 shrink-0" />
+          </button>
+        </>
+      ) : null}
+      {expanded ? (
         <button aria-expanded={expanded} className={cn(META_TOGGLE, "mt-0.5 text-xs")} onClick={toggle} type="button">
-          {expanded ? collapseLabel : expandLabel}
-          <ChevronDown className={cn("size-3 shrink-0 transition-transform", expanded ? "rotate-180" : "")} />
+          {collapseLabel}
+          <ChevronDown className="size-3 shrink-0 rotate-180" />
         </button>
       ) : null}
     </div>
