@@ -759,22 +759,22 @@ export function renderAsciiShadow(text: string): string {
     const height = Math.max(a.length, b.length);
     const aWidth = a[0]!.length;
     const bWidth = b[0]!.length;
-    // kern across the largest overlap where every column keeps a space on
-    // one side (the font's layout) — never overlap two inked columns
+    // kern by collapsing the next glyph's leading all-space columns — ink
+    // is never overlapped (figlet full-width behaviour): a left glyph with
+    // trailing spaces must not eat the right glyph's first ink columns
     let kern = 0;
     for (let overlap = 1; overlap < Math.min(aWidth, bWidth); overlap++) {
-      let fits = true;
-      for (let row = 0; row < height && fits; row++) {
-        const left = (a[row] ?? "").slice(-overlap).padEnd(overlap);
+      let clear = true;
+      for (let row = 0; row < height && clear; row++) {
         const right = (b[row] ?? "").slice(0, overlap).padEnd(overlap);
         for (let col = 0; col < overlap; col++) {
-          if (left[col] !== " " && right[col] !== " ") {
-            fits = false;
+          if (right[col] !== " ") {
+            clear = false;
             break;
           }
         }
       }
-      if (fits) kern = overlap;
+      if (clear) kern = overlap;
     }
     const merged: string[] = [];
     for (let row = 0; row < height; row++) {
