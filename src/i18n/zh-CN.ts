@@ -70,6 +70,9 @@ export const ZJ_ZH_CN: Record<ZjStringKey, string> = {
   "chat.thought": "已思考",
   "chat.send": "发送",
   "chat.stop": "停止",
+  "chat.sendKey.title": "回车键行为",
+  "chat.sendKey.enter": "Enter 发送",
+  "chat.sendKey.shiftEnter": "Shift+Enter 发送",
   "chat.more": "更多操作",
   "chat.backToBottom": "回到底部",
 

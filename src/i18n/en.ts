@@ -70,6 +70,9 @@ export const ZJ_EN = {
   "chat.thought": "Thought",
   "chat.send": "Send",
   "chat.stop": "Stop",
+  "chat.sendKey.title": "Enter key behavior",
+  "chat.sendKey.enter": "Enter sends",
+  "chat.sendKey.shiftEnter": "Shift+Enter sends",
   "chat.more": "More actions",
   "chat.backToBottom": "Back to bottom",
 

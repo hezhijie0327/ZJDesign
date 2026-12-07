@@ -4,6 +4,13 @@ export { type ChatAttachment, ChatAttachments, type ChatAttachmentsProps } from 
 export { ChatHeader, type ChatHeaderProps } from "./ChatHeader.tsx";
 export { type ChatEntry, ChatList, type ChatListLabels, type ChatListProps } from "./ChatList.tsx";
 export { ChatMessage, type ChatMessageProps } from "./ChatMessage.tsx";
-export { Composer, type ComposerLabels, type ComposerProps, SendButton, type SendButtonProps } from "./Composer.tsx";
+export {
+  Composer,
+  type ComposerLabels,
+  type ComposerProps,
+  SendButton,
+  type SendButtonProps,
+  type SendKeyBehavior,
+} from "./Composer.tsx";
 export { LoadingDots, type LoadingDotsProps } from "./LoadingDots.tsx";
 export { ThinkBlock, type ThinkBlockLabels, type ThinkBlockProps } from "./ThinkBlock.tsx";
