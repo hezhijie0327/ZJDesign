@@ -18,7 +18,7 @@ import {
   Search,
   Sparkles,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Collapse } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { holdBackTail } from "../../markdown/index.ts";
@@ -116,6 +116,7 @@ export function OverviewCard({
   sourceMeta = [],
   onCite,
   q,
+  renderFollowup,
 }: {
   state: OverviewState;
   /** favicon + domain + title per result, in citation order (position = [n]) */
@@ -126,6 +127,13 @@ export function OverviewCard({
   /** the host seam for the composer's thread hop and the deep-report
    *  upgrade: absent = the actions degrade to plain navigations */
   host?: Pick<AiHost, "navigate" | "search">;
+  /** The host-rendered follow-up composer (the AI takeover's full one:
+   *  toolbar editor + research depth + attachments).  Receives the ONE
+   *  submit callback that performs the sessionStorage hand-off ({q,
+   *  thread, mode?, attachments?}) and the thread hop; the host thread
+   *  page consumes the hand-off as its first follow-up.  Absent = the
+   *  built-in simple box (a bare editor + a submit disc). */
+  renderFollowup?: (submit: (q: string, mode?: string, attachments?: unknown[]) => void) => ReactNode;
 }) {
   const t = useZjT();
   const [thinkForced, setThinkForced] = useState<boolean | null>(null);
@@ -157,6 +165,32 @@ export function OverviewCard({
   const failed = state.phase === "error" || (state.phase === "done" && !hasAnswer && !hasThink);
 
   const markdown = useMemo(() => citeToLinks(holdBackTail(answer, !streaming)), [answer, streaming]);
+
+  // the follow-up's ONE submit: the question rides the AI search with THIS
+  // answer as the conversation's opening history -- a sessionStorage
+  // hand-off survives the navigation (the staged attachments' exact
+  // channel) and the takeover thread's first follow-up consumes it.  The
+  // hand-off also carries the composer's mode/attachments picks (the
+  // host's full composer); a quota failure drops them -- the question
+  // itself must never die with the payload.
+  const submitFollowup = (question: string, mode?: string, attachments?: unknown[]) => {
+    const trimmed = question.trim();
+    if (!trimmed) {
+      return;
+    }
+    try {
+      window.sessionStorage.setItem(
+        "zjs-overview-thread",
+        JSON.stringify({ q: trimmed, thread: state.threadId, mode, attachments }),
+      );
+    } catch {
+      window.sessionStorage.setItem(
+        "zjs-overview-thread",
+        JSON.stringify({ q: trimmed, thread: state.threadId, mode }),
+      );
+    }
+    host?.navigate(threadUrl(state.threadId));
+  };
 
   return (
     // the family pinned-card language (DESIGN.md §7, ZJBlog's ProjectCard):
@@ -337,80 +371,72 @@ export function OverviewCard({
                   </div>
                 ) : null}
                 {/* the follow-up sits under the settled answer (the
-                    reader's "read, then ask" flow).  The question rides the
-                    AI search with THIS answer as the conversation's
-                    opening history -- a sessionStorage hand-off survives
-                    the navigation (the staged attachments' exact channel)
-                    and the takeover's first POST carries it, so the next
-                    run builds on what's established */}
+                    reader's "read, then ask" flow); submitFollowup hands
+                    off to the thread page.  renderFollowup swaps the
+                    built-in simple box for the host's full composer. */}
                 {state.phase === "done" && q ? (
-                  <form
-                    className="zjs-print-hide mt-3"
-                    onSubmit={(event) => {
-                      event.preventDefault();
-                      const question = followup.trim();
-                      if (!question) {
-                        return;
-                      }
-                      window.sessionStorage.setItem(
-                        "zjs-overview-thread",
-                        JSON.stringify({ q: question, thread: state.threadId }),
-                      );
-                      setFollowup("");
-                      host?.navigate(threadUrl(state.threadId));
-                    }}
-                  >
-                    {/* the follow-up speaks the hero ask-card's shape (the
-                        AI takeover's praised composer): the FORM is the box
-                        (rounded-2xl, focus warms the border), the editor
-                        loses its own chrome inside it, and the bottom row
-                        hosts the circular submit right -- the toolbar and
-                        the live-rendered draft ride the editor unchanged.
-                        Enter sends (IME composition owns Enter),
-                        Shift+Enter a newline. */}
-                    <div
-                      className={cn(CARD_FLAT, "zjs-print-hide mt-2 p-3 transition-colors focus-within:border-accent")}
+                  renderFollowup ? (
+                    <div className="zjs-print-hide mt-3">{renderFollowup(submitFollowup)}</div>
+                  ) : (
+                    <form
+                      className="zjs-print-hide mt-3"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        submitFollowup(followup);
+                        setFollowup("");
+                      }}
                     >
-                      <LexicalEditor
-                        className="rounded-none border-0 focus-within:border-transparent"
-                        editableProps={{
-                          onKeyDown: (event) => {
-                            if (event.nativeEvent.isComposing || event.key !== "Enter" || event.shiftKey) {
-                              return;
-                            }
-                            event.preventDefault();
-                            const question = followup.trim();
-                            if (!question) {
-                              return;
-                            }
-                            window.sessionStorage.setItem(
-                              "zjs-overview-thread",
-                              JSON.stringify({ q: question, thread: state.threadId }),
-                            );
-                            setFollowup("");
-                            host?.navigate(threadUrl(state.threadId));
-                          },
-                        }}
-                        label={t("ai_followup_placeholder")}
-                        maxHeight="12rem"
-                        onChange={setFollowup}
-                        placeholder={t("ai_followup_placeholder")}
-                        toolbar={false}
-                        value={followup}
-                      />
-                      <div className="flex items-center justify-end">
-                        <button
-                          aria-label={t("ai_followup_action")}
-                          className="grid size-8 place-items-center rounded-full bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-40"
-                          disabled={!followup.trim()}
-                          title={t("ai_followup_action")}
-                          type="submit"
-                        >
-                          <ArrowUp aria-hidden="true" className="size-4" />
-                        </button>
+                      {/* the follow-up speaks the hero ask-card's shape (the
+                          AI takeover's praised composer): the FORM is the box
+                          (rounded-2xl, focus warms the border), the editor
+                          loses its own chrome inside it, and the bottom row
+                          hosts the circular submit right -- the toolbar and
+                          the live-rendered draft ride the editor unchanged.
+                          Enter sends (IME composition owns Enter),
+                          Shift+Enter a newline. */}
+                      <div
+                        className={cn(
+                          CARD_FLAT,
+                          "zjs-print-hide mt-2 p-3 transition-colors focus-within:border-accent",
+                        )}
+                      >
+                        <LexicalEditor
+                          className="rounded-none border-0 focus-within:border-transparent"
+                          editableProps={{
+                            onKeyDown: (event) => {
+                              if (event.nativeEvent.isComposing || event.key !== "Enter" || event.shiftKey) {
+                                return;
+                              }
+                              event.preventDefault();
+                              const question = followup.trim();
+                              if (!question) {
+                                return;
+                              }
+                              submitFollowup(question);
+                              setFollowup("");
+                            },
+                          }}
+                          label={t("ai_followup_placeholder")}
+                          maxHeight="12rem"
+                          onChange={setFollowup}
+                          placeholder={t("ai_followup_placeholder")}
+                          toolbar={false}
+                          value={followup}
+                        />
+                        <div className="flex items-center justify-end">
+                          <button
+                            aria-label={t("ai_followup_action")}
+                            className="grid size-8 place-items-center rounded-full bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-40"
+                            disabled={!followup.trim()}
+                            title={t("ai_followup_action")}
+                            type="submit"
+                          >
+                            <ArrowUp aria-hidden="true" className="size-4" />
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  </form>
+                    </form>
+                  )
                 ) : null}
               </>
             )}
