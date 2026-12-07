@@ -6,7 +6,9 @@ import { getToasts, subscribeToasts } from "./toast.ts";
 /** Toast stack: bottom-center paper cards, fade-up in, auto-removed after 3 s.
  *  Mount once near the app root. */
 export function Toaster() {
-  const toasts = useSyncExternalStore(subscribeToasts, getToasts);
+  // SSR snapshot = the same (always empty pre-hydration) store: toasts are a
+  // client-only interaction product, the server just renders nothing
+  const toasts = useSyncExternalStore(subscribeToasts, getToasts, getToasts);
   if (toasts.length === 0) return null;
 
   return (
