@@ -72,6 +72,11 @@ export interface LexicalEditorProps {
   placeholder?: string;
   /** Toolbar on top (default on) */
   toolbar?: boolean;
+  /** "always" (default) keeps the toolbar in the layout; "focus" reveals it
+   *  only while the surface holds focus (group-focus-within) — the ask
+   *  card's [classic|AI] flip then moves NOTHING until the user actually
+   *  enters the input, the toolbar sliding in as part of that focus. */
+  toolbarReveal?: "always" | "focus";
   /** The editor min height (CSS) */
   minHeight?: string;
   /** Composer cap: grow to this height then scroll inside (the ask-pane
@@ -120,6 +125,7 @@ export function LexicalEditor({
   onChange,
   placeholder,
   toolbar = true,
+  toolbarReveal = "always",
   minHeight,
   maxHeight,
   autoFocus,
@@ -160,17 +166,25 @@ export function LexicalEditor({
   });
   return (
     <div
-      className={cn("overflow-hidden rounded-xl border border-line bg-surface focus-within:border-ink-3/40", className)}
+      className={cn(
+        "group overflow-hidden rounded-xl border border-line bg-surface focus-within:border-ink-3/40",
+        className,
+      )}
       onKeyDownCapture={onKeyDownCapture}
     >
       <LexicalComposer initialConfig={initial.current}>
         {toolbar ? (
-          <EditorToolbar
-            onExport={(markdown: string) => {
-              lastExport.current = markdown;
-              onChange(markdown);
-            }}
-          />
+          // the group-focus-within reveal: the toolbar is laid out INSIDE
+          // the surface's focus scope, so "focus" parks it until the user
+          // enters the editor — the host's mode flip moves nothing.
+          <div className={cn(toolbarReveal === "focus" && "hidden group-focus-within:block")}>
+            <EditorToolbar
+              onExport={(markdown: string) => {
+                lastExport.current = markdown;
+                onChange(markdown);
+              }}
+            />
+          </div>
         ) : null}
         <ExternalSync lastExport={lastExport} onImported={onImported} selectTailFrom={selectTailFrom} value={value} />
         <CompositionCaretGuard />
