@@ -12,7 +12,17 @@ import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { HeadingNode, QuoteNode } from "@lexical/rich-text";
 import { TableCellNode, TableNode, TableRowNode } from "@lexical/table";
-import { $getRoot, COMPOSITION_END_TAG, type EditorState, type LexicalEditor as LexicalCore } from "lexical";
+import {
+  $createRangeSelection,
+  $getRoot,
+  $isElementNode,
+  $isTextNode,
+  $setSelection,
+  COMPOSITION_END_TAG,
+  type EditorState,
+  type LexicalEditor as LexicalCore,
+  type LexicalNode,
+} from "lexical";
 import type { ComponentProps } from "react";
 import { type HTMLAttributes, type Ref, useCallback, useEffect, useRef } from "react";
 
@@ -86,6 +96,16 @@ export interface LexicalEditorProps {
     HTMLAttributes<HTMLDivElement>,
     "className" | "style" | "ref" | "children" | "defaultValue" | "defaultChecked" | "suppressContentEditableWarning"
   >;
+  /** One-shot, rides the next PROGRAMMATIC import (the autocomplete
+   *  navigation rewriting the draft): after the import, the characters from
+   *  this offset to the end are SELECTED, so continued typing replaces the
+   *  suggestion tail (the Google combobox contract). Null keeps the caret
+   *  at the end. Local typing never re-imports, so the value is inert
+   *  until the host changes the content from outside again. */
+  selectTailFrom?: number | null;
+  /** Fired right after a programmatic import settles (the host clears its
+   *  one-shot selectTailFrom state here). */
+  onImported?: () => void;
 }
 
 /** The realtime markdown editor (the lobe-editor port): a Lexical surface
@@ -108,6 +128,8 @@ export function LexicalEditor({
   editableRef,
   editableProps,
   onKeyDownCapture,
+  selectTailFrom = null,
+  onImported,
 }: LexicalEditorProps) {
   // the last markdown this surface exported — a local echo of `value` (the
   // loop breaker): LocalUpdateSync re-imports only when `value` moved for
@@ -150,7 +172,7 @@ export function LexicalEditor({
             }}
           />
         ) : null}
-        <ExternalSync lastExport={lastExport} value={value} />
+        <ExternalSync lastExport={lastExport} onImported={onImported} selectTailFrom={selectTailFrom} value={value} />
         <CompositionCaretGuard />
         {autoFocus ? <AutoFocusPlugin /> : null}
         <div className="relative">
@@ -223,16 +245,43 @@ export function LexicalEditor({
  *  releases such compositions; the compositionend update always carries
  *  COMPOSITION_END_TAG, so the deferred value lands exactly once, on
  *  every settle path. */
-function ExternalSync({ value, lastExport }: { value: string; lastExport: { current: string } }) {
+function ExternalSync({
+  value,
+  lastExport,
+  selectTailFrom,
+  onImported,
+}: {
+  value: string;
+  lastExport: { current: string };
+  selectTailFrom: number | null;
+  onImported?: () => void;
+}) {
   const [editor] = useLexicalComposerContext();
   const pending = useRef<string | null>(null);
+  // one-shot mirrors: read inside applyExternal without joining the effect deps
+  const tailRef = useRef<number | null>(null);
+  tailRef.current = selectTailFrom;
+  const importedRef = useRef<(() => void) | null>(null);
+  importedRef.current = onImported ?? null;
   const applyExternal = useCallback(
     (markdown: string) => {
       lastExport.current = markdown;
       editor.update(() => {
+        // REPLACE, not append: $convertFromMarkdownString inserts into the
+        // root's current children — without the clear, every external
+        // rewrite (autocomplete navigation, draft restore) would stack a
+        // fresh copy of the text onto whatever the surface already holds.
+        $getRoot().clear();
         $convertFromMarkdownString(markdown, [...ZJ_TRANSFORMERS]);
-        $getRoot().selectEnd();
+        const tail = tailRef.current;
+        tailRef.current = null;
+        if (tail === null) {
+          $getRoot().selectEnd();
+        } else {
+          selectRootTail($getRoot(), tail);
+        }
       });
+      importedRef.current?.();
     },
     // lastExport is a ref, deliberately outside the dep list — stable identity
     [editor, lastExport],
@@ -259,6 +308,44 @@ function ExternalSync({ value, lastExport }: { value: string; lastExport: { curr
     });
   }, [editor, applyExternal, lastExport]);
   return null;
+}
+
+/** Select the characters from `from` to the end of the root's text (the
+ *  autocomplete suffix contract): an anchor/focus pair over the collected
+ *  text nodes — the root's own select() counts CHILD offsets, not
+ *  characters, so it cannot express a mid-text anchor. */
+function selectRootTail(root: { getChildren: () => LexicalNode[]; selectEnd: () => void }, from: number): void {
+  const texts: Array<{ key: string; text: string }> = [];
+  const walk = (element: { getChildren: () => LexicalNode[] }) => {
+    for (const child of element.getChildren()) {
+      if ($isTextNode(child)) {
+        texts.push({ key: child.getKey(), text: child.getTextContent() });
+      } else if ($isElementNode(child)) {
+        walk(child);
+      }
+    }
+  };
+  walk(root);
+  const total = texts.reduce((sum, entry) => sum + entry.text.length, 0);
+  const start = Math.max(0, Math.min(from, total));
+  const selection = $createRangeSelection();
+  let acc = 0;
+  let placed = false;
+  for (const entry of texts) {
+    if (acc + entry.text.length >= start) {
+      selection.anchor.set(entry.key, start - acc, "text");
+      placed = true;
+      break;
+    }
+    acc += entry.text.length;
+  }
+  const last = texts[texts.length - 1];
+  if (!placed || !last) {
+    root.selectEnd();
+    return;
+  }
+  selection.focus.set(last.key, last.text.length, "text");
+  $setSelection(selection);
 }
 
 /** The composition caret guard. On real Edge/Chrome + Microsoft Pinyin, the
