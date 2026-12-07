@@ -54,8 +54,14 @@ export function CopyButton({
   const { copied, copy } = useCopy(feedback === "toast" ? 0 : feedbackMs);
   const onCopy = () => {
     void copy(value).then((ok) => {
-      if (ok && feedback === "toast") {
-        toast(resolvedToast, "ok");
+      if (ok) {
+        if (feedback === "toast") {
+          toast(resolvedToast, "ok");
+        }
+      } else {
+        // a silent failure reads as a dead button — every copy failure gets
+        // the danger toast, whatever the success-feedback shape is
+        toast(t("copy.failed"), "danger");
       }
     });
   };
@@ -110,8 +116,12 @@ export function ClickToCopy({ value, label, feedback = "swap", toastText, childr
   const { copy } = useCopy();
   const onCopy = () => {
     void copy(value).then((ok) => {
-      if (ok && feedback === "toast") {
-        toast(resolvedToast, "ok");
+      if (ok) {
+        if (feedback === "toast") {
+          toast(resolvedToast, "ok");
+        }
+      } else {
+        toast(t("copy.failed"), "danger");
       }
     });
   };

@@ -1,6 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DetailHeader } from "../src/components/index.ts";
+import { CopyButton } from "../src/elements/CopyButton/index.ts";
+import { getToasts } from "../src/elements/Toast/toast.ts";
 import { ExportActions } from "../src/print/index.ts";
 
 afterEach(() => {
@@ -57,6 +60,12 @@ describe("ExportActions", () => {
   it("fetches the markdown sibling when the copy button is clicked", async () => {
     const fetchMock = vi.fn(() => Promise.resolve({ ok: true, text: () => Promise.resolve("# md") }));
     vi.stubGlobal("fetch", fetchMock);
+    // jsdom has no clipboard: stub a succeeding write so the copy succeeds
+    // silently (swap mode) instead of pushing the failure toast
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: () => Promise.resolve() },
+    });
     render(<ExportActions markdownUrl="/blogs/a/index.md" title="Post" />);
     const buttons = document.querySelectorAll("button");
     fireEvent.click(buttons[0] as HTMLButtonElement);
@@ -66,16 +75,66 @@ describe("ExportActions", () => {
   });
 
   it("keeps the copy getter failing on a non-2xx response", async () => {
+    vi.useFakeTimers();
     const fetchMock = vi.fn(() => Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve("") }));
     vi.stubGlobal("fetch", fetchMock);
     render(<ExportActions markdownUrl="/blogs/missing/index.md" title="Post" />);
     const buttons = document.querySelectorAll("button");
     fireEvent.click(buttons[0] as HTMLButtonElement);
-    await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalled();
-    });
+    await vi.advanceTimersByTimeAsync(50);
+    expect(fetchMock).toHaveBeenCalled();
     // The rejected value getter must not flip the copy button into its
     // success state (the check glyph stays a copy glyph)
     expect(document.querySelector("svg.lucide-check")).toBeNull();
+    // the failure now pushes the danger toast — drain it before the next test
+    await vi.advanceTimersByTimeAsync(7000);
+    vi.useRealTimers();
+  });
+
+  it("copies the in-memory markdown without fetching when markdown is set", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    render(<ExportActions markdown="# sealed body" title="Post" />);
+    const buttons = document.querySelectorAll("button");
+    fireEvent.click(buttons[0] as HTMLButtonElement);
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith("# sealed body");
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("CopyButton failure feedback", () => {
+  it("pushes a danger toast when the clipboard write rejects", async () => {
+    vi.useFakeTimers();
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error("denied")) },
+    });
+    render(<CopyButton label="Copy" value="hello" />);
+    fireEvent.click(screen.getByLabelText("Copy"));
+    await vi.advanceTimersByTimeAsync(50);
+    expect(getToasts().some((item) => item.tone === "danger" && item.text === "Copy failed")).toBe(true);
+    await vi.advanceTimersByTimeAsync(7000);
+    vi.useRealTimers();
+  });
+
+  it("still swaps the glyph on success and keeps swap mode toast-free", async () => {
+    vi.useFakeTimers();
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: () => Promise.resolve() },
+    });
+    render(<CopyButton label="Copy" value="hello" />);
+    fireEvent.click(screen.getByLabelText("Copy"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(50);
+    });
+    expect(document.querySelector("svg.lucide-check")).not.toBeNull();
+    expect(getToasts()).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(2000);
+    vi.useRealTimers();
   });
 });

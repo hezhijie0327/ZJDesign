@@ -25,6 +25,7 @@ export const ZJ_EN = {
   "copy.idle": "Copy",
   "copy.copied": "Copied",
   "copy.markdown": "Copy as Markdown",
+  "copy.failed": "Copy failed",
   "editor.bold": "Bold",
   "editor.italic": "Italic",
   "editor.strike": "Strikethrough",

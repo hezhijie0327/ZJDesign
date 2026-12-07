@@ -25,6 +25,7 @@ export const ZJ_ZH_CN: Record<ZjStringKey, string> = {
   "copy.idle": "复制",
   "copy.copied": "已复制",
   "copy.markdown": "复制为 Markdown",
+  "copy.failed": "复制失败",
   "editor.bold": "加粗",
   "editor.italic": "斜体",
   "editor.strike": "删除线",
