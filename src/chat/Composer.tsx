@@ -76,7 +76,7 @@ export function SendButton({
       <button
         aria-label={labels?.stop ?? t("chat.stop")}
         className={cn(
-          "grid size-9 shrink-0 place-items-center rounded-lg border border-danger/40 text-danger transition-colors hover:bg-danger/10",
+          "grid h-9 w-12 shrink-0 place-items-center rounded-lg border border-danger/40 text-danger transition-colors hover:bg-danger/10",
           className,
         )}
         title={labels?.stop ?? t("chat.stop")}
@@ -92,8 +92,7 @@ export function SendButton({
       <button
         aria-label={labels?.send ?? t("chat.send")}
         className={cn(
-          "grid size-9 place-items-center rounded-l-lg bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50",
-          !menuOpen && "rounded-r-lg",
+          "grid h-9 w-12 place-items-center rounded-l-lg bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50",
         )}
         disabled={disabled}
         title={labels?.send ?? t("chat.send")}
@@ -107,7 +106,7 @@ export function SendButton({
         aria-haspopup="menu"
         aria-label={sendKeyLabels?.enterSend === undefined ? t("chat.sendKey.title") : undefined}
         className={cn(
-          "grid w-5 place-items-center rounded-r-lg border-l border-accent-contrast/25 bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover",
+          "grid w-6 place-items-center rounded-r-lg bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover",
           menuOpen && "rounded-l-none",
         )}
         title={t("chat.sendKey.title")}
@@ -125,7 +124,7 @@ export function SendButton({
               setMenuOpen(false);
             }}
           />
-          <div className={cn(MENU, "absolute right-0 top-full z-50 mt-1 w-max")} role="menu">
+          <div className={cn(MENU, "absolute right-0 bottom-full z-50 mb-1 w-max")} role="menu">
             <button
               aria-checked={behavior === "enter-send"}
               className={cn(MENU_ROW, "text-ink")}

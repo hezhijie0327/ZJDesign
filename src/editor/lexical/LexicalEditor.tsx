@@ -67,6 +67,12 @@ export interface LexicalEditorProps {
   /** Composer cap: grow to this height then scroll inside (the ask-pane
    *  shape — a pasted multi-KB brief stays bounded) */
   maxHeight?: string;
+  /** Capture-phase keydown on the editor wrapper — fires BEFORE Lexical's
+   *  own keydown listeners, so a committing Enter can preventDefault +
+   *  stopPropagation and Lexical never runs its paragraph split (no stray
+   *  newline flashing before the send). Callers pass their commit logic
+   *  (submit, suggestion adoption) and gate it themselves. */
+  onKeyDownCapture?: (event: React.KeyboardEvent<HTMLDivElement>) => void;
   /** Autofocus on mount */
   autoFocus?: boolean;
   className?: string;
@@ -101,6 +107,7 @@ export function LexicalEditor({
   label,
   editableRef,
   editableProps,
+  onKeyDownCapture,
 }: LexicalEditorProps) {
   // the last markdown this surface exported — a local echo of `value` (the
   // loop breaker): LocalUpdateSync re-imports only when `value` moved for
@@ -132,6 +139,7 @@ export function LexicalEditor({
   return (
     <div
       className={cn("overflow-hidden rounded-xl border border-line bg-surface focus-within:border-ink-3/40", className)}
+      onKeyDownCapture={onKeyDownCapture}
     >
       <LexicalComposer initialConfig={initial.current}>
         {toolbar ? (
