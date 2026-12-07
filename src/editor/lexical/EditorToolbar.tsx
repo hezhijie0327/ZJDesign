@@ -140,8 +140,17 @@ export function EditorToolbar({ onExport, className }: EditorToolbarProps) {
     setTimeout(exportMarkdown, 0);
   };
 
+  // ONE row on every width: the buttons hold their line and the bar
+  // swipes horizontally on narrow screens (a wrapped toolbar grows the
+  // composer's top on mobile); every child keeps its width, the
+  // scrollbar hides
   return (
-    <div className={cn("flex flex-wrap items-center gap-0.5 border-b border-line/70 px-2 py-1.5", className)}>
+    <div
+      className={cn(
+        "flex flex-nowrap items-center gap-0.5 overflow-x-auto border-b border-line/70 px-2 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0",
+        className,
+      )}
+    >
       <button
         aria-label={t("editor.h1")}
         aria-pressed={block === "h1"}

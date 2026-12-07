@@ -196,7 +196,10 @@ export function LexicalEditor({
                 {...(editableProps as ComponentProps<typeof ContentEditable>)}
                 aria-label={label}
                 className={cn(
-                  "zjs-le-surface w-full bg-transparent p-3 text-sm leading-relaxed text-ink outline-none",
+                  // mobile reads the 16px tier: iOS Safari AUTO-ZOOMS the
+                  // page when a focused input sits below 16px, and the
+                  // editor must not trip that on every tap
+                  "zjs-le-surface w-full bg-transparent p-3 max-sm:text-base sm:text-sm leading-relaxed text-ink outline-none",
                   maxHeight ? "overflow-y-auto" : "min-h-32",
                 )}
                 ref={editableRef}
