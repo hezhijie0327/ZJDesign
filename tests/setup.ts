@@ -44,3 +44,11 @@ if (typeof HTMLDialogElement !== "undefined" && typeof HTMLDialogElement.prototy
     this.removeAttribute("open");
   };
 }
+
+// jsdom lacks Range.getBoundingClientRect — Lexical's DOM-selection sync
+// ($updateDOMSelection → getCaretRect) reads it on every caret commit
+if (typeof Range !== "undefined" && typeof Range.prototype.getBoundingClientRect !== "function") {
+  Range.prototype.getBoundingClientRect = function getBoundingClientRect(this: Range) {
+    return new DOMRect(0, 0, 0, 0);
+  };
+}

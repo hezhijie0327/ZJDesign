@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { LexicalEditor } from "../src/editor/index.ts";
@@ -10,6 +10,20 @@ afterEach(() => {
 function Harness() {
   const [value, setValue] = useState("# draft");
   return <LexicalEditor label="Editor" onChange={setValue} placeholder="Say something…" value={value} />;
+}
+
+/** the suggestion-adoption / draft-restore path: the host replaces the value
+ *  with text the surface never produced (an outside Adopt button) */
+function CaretHost() {
+  const [value, setValue] = useState("alpha beta");
+  return (
+    <>
+      <LexicalEditor label="Caret" onChange={setValue} value={value} />
+      <button onClick={() => setValue("alpha beta gamma")} type="button">
+        Adopt
+      </button>
+    </>
+  );
 }
 
 describe("LexicalEditor", () => {
@@ -37,5 +51,24 @@ describe("LexicalEditor", () => {
     const surface = screen.getByRole("textbox", { name: "Composer" });
     expect(surface.getAttribute("aria-multiline")).toBe("true");
     expect(surface.style.maxHeight).toBe("12rem");
+  });
+
+  it("external value changes re-import and park the caret at the END of the text", async () => {
+    // the re-import must leave the caret at the end — parked at the origin,
+    // every following keystroke would insert in FRONT of the content
+    render(<CaretHost />);
+    screen.getByRole("textbox", { name: "Caret" }).focus();
+    screen.getByRole("button", { name: "Adopt" }).click();
+    const surface = screen.getByRole("textbox", { name: "Caret" });
+    // the imported text is in the surface (Lexical commits async)…
+    await waitFor(() => {
+      expect(surface.textContent).toContain("gamma");
+    });
+    // …and the caret sits after it (end of the last text node), not at the
+    // document origin where the next keystroke would land first
+    const selection = window.getSelection();
+    expect(selection).toBeTruthy();
+    expect(selection?.anchorNode?.nodeType).toBe(3);
+    expect(selection?.anchorOffset).toBe("alpha beta gamma".length);
   });
 });

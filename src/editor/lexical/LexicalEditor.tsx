@@ -12,7 +12,7 @@ import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { HeadingNode, QuoteNode } from "@lexical/rich-text";
 import { TableCellNode, TableNode, TableRowNode } from "@lexical/table";
-import type { EditorState, LexicalEditor as LexicalCore } from "lexical";
+import { $getRoot, type EditorState, type LexicalEditor as LexicalCore } from "lexical";
 import type { ComponentProps } from "react";
 import { type HTMLAttributes, type Ref, useEffect, useRef } from "react";
 
@@ -176,7 +176,15 @@ export function LexicalEditor({
         <HistoryPlugin />
         <OnChangePlugin
           ignoreSelectionChange
-          onChange={(editorState: EditorState) => {
+          onChange={(editorState: EditorState, editor: LexicalCore) => {
+            // IME composition intermediate states (the pinyin fragments) never
+            // reach the host: exporting them would push raw pinyin into the
+            // markdown contract (autocomplete fetching it, draft persistence
+            // mid-composition). The compositionend update lands right after
+            // with the committed text — isComposing() is false there.
+            if (editor.isComposing()) {
+              return;
+            }
             editorState.read(() => {
               const markdown = $convertToMarkdownString([...ZJ_TRANSFORMERS]);
               lastExport.current = markdown;
@@ -192,7 +200,10 @@ export function LexicalEditor({
 /** The external-value bridge: re-imports markdown only when `value` moved
  *  for reasons the surface did not produce (the host's undo, a draft
  *  restore). Local edits round-trip through onChange and land back in
- *  `value` equal to lastExport — no re-import, no caret reset. */
+ *  `value` equal to lastExport — no re-import, no caret reset. The re-import
+ *  itself parks the selection at the END of the imported text: without it
+ *  the caret dies at the document origin and every following keystroke
+ *  inserts in front of the content (the "types at the left edge" bug). */
 function ExternalSync({ value, lastExport }: { value: string; lastExport: { current: string } }) {
   const [editor] = useLexicalComposerContext();
   // lastExport is a ref, deliberately outside the dep list — the re-import
@@ -203,6 +214,7 @@ function ExternalSync({ value, lastExport }: { value: string; lastExport: { curr
       lastExport.current = value;
       editor.update(() => {
         $convertFromMarkdownString(value, [...ZJ_TRANSFORMERS]);
+        $getRoot().selectEnd();
       });
     }
   }, [value, editor]);
