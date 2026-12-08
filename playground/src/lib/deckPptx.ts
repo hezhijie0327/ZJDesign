@@ -158,8 +158,8 @@ function drawEl(pptx: PptxGenJS, slide: ReturnType<PptxGenJS["addSlide"]>, el: D
       h: inch(el.h),
       rectRadius: inch(6),
       fill: { color: hex(el.fill ?? "surface") },
-      line: { type: "none" },
-      shadow: { type: "outer", color: "201D17", blur: 7, offset: 2, angle: 90, opacity: 0.13 },
+      line: { color: DECK_HEX.line, width: 0.75 },
+      shadow: { type: "outer", color: "201D17", blur: 9, offset: 3, angle: 90, opacity: 0.2 },
     });
     // serrated top/bottom edges: small paper teeth biting outward
     for (let k = 0; k < teeth; k++) {
@@ -265,6 +265,22 @@ function decorObject(el: DeckEl): MasterObject {
     note?: boolean;
     mark?: boolean;
   };
+  if (el.t === "line") {
+    return {
+      line: {
+        x: inch(el.x),
+        y: inch(el.y),
+        w: inch(el.w),
+        h: inch(el.h),
+        line: {
+          color: hex(el.color),
+          width: el.width / 2,
+          dashType: el.dash ? "dash" : "solid",
+        },
+        rotate: el.rotate,
+      },
+    };
+  }
   return {
     rect: {
       x: inch(s.x),
@@ -357,6 +373,24 @@ export async function downloadDeckPptx(): Promise<void> {
             fontSize: pt(layout.chrome === "cover" ? 30 : 24),
             bold: true,
             color: plate ? DECK_HEX["plate-ink"] : DECK_HEX.ink,
+            wrap: false,
+          },
+        },
+      },
+      {
+        text: {
+          text: ".",
+          options: {
+            x: inch(132 + (layout.chrome === "cover" ? 168 : 122)),
+            y: inch(58),
+            w: inch(30),
+            h: inch(40),
+            margin: 0,
+            fontFace: DECK_FONT_PPT["latin-serif"],
+            fontSize: pt(layout.chrome === "cover" ? 30 : 24),
+            bold: true,
+            color: plate ? DECK_HEX["plate-gold"] : DECK_HEX.gold,
+            wrap: false,
           },
         },
       },
