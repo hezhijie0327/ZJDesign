@@ -52,6 +52,10 @@ export interface ShapeStyle {
   rotate?: number;
   /** the static card shadow (React: --shadow-card, pptx: soft outer) */
   shadow?: boolean;
+  /** torn paper-note look (preview: paper-note--blank clip; pptx: serrated rect) */
+  note?: boolean;
+  /** marker-strip look (preview: torn clip; pptx: tilted rounded strip) */
+  mark?: boolean;
 }
 
 export interface RectEl extends ShapeStyle {

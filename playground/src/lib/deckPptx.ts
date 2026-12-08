@@ -145,7 +145,58 @@ function drawEl(pptx: PptxGenJS, slide: ReturnType<PptxGenJS["addSlide"]>, el: D
     );
     return;
   }
-  // rect / oval
+  // rect / oval — with the paper-language looks (torn note, marker strip)
+  if (el.t === "rect" && el.note) {
+    const tooth = 8;
+    const teeth = Math.max(4, Math.round(el.w / 90));
+    const tw = el.w / teeth;
+    const paper = { color: hex(el.fill ?? "surface") };
+    slide.addShape(pptx.ShapeType.roundRect, {
+      x: inch(el.x),
+      y: inch(el.y),
+      w: inch(el.w),
+      h: inch(el.h),
+      rectRadius: inch(6),
+      fill: { color: hex(el.fill ?? "surface") },
+      line: { type: "none" },
+      shadow: { type: "outer", color: "201D17", blur: 7, offset: 2, angle: 90, opacity: 0.13 },
+    });
+    // serrated top/bottom edges: small paper teeth biting outward
+    for (let k = 0; k < teeth; k++) {
+      slide.addShape(pptx.ShapeType.triangle, {
+        x: inch(el.x + k * tw),
+        y: inch(el.y - tooth + 2),
+        w: inch(tw),
+        h: inch(tooth),
+        fill: paper,
+        line: { type: "none" },
+      });
+      slide.addShape(pptx.ShapeType.triangle, {
+        x: inch(el.x + k * tw),
+        y: inch(el.y + el.h - 2),
+        w: inch(tw),
+        h: inch(tooth),
+        fill: paper,
+        line: { type: "none" },
+        rotate: 180,
+      });
+    }
+    return;
+  }
+  if (el.t === "rect" && el.mark) {
+    // marker strip: tilted rounded wash laid under the text element
+    slide.addShape(pptx.ShapeType.roundRect, {
+      x: inch(el.x),
+      y: inch(el.y),
+      w: inch(el.w),
+      h: inch(el.h),
+      rectRadius: inch(el.h / 6),
+      fill: { color: hex(el.fill ?? "soft"), transparency: el.alpha },
+      line: { type: "none" },
+      rotate: el.rotate ?? -0.5,
+    });
+    return;
+  }
   const s = el as ShapeStyle & { t: string; x: number; y: number; w: number; h: number };
   const shape =
     el.t === "oval" ? pptx.ShapeType.ellipse : s.radius === undefined ? pptx.ShapeType.rect : pptx.ShapeType.roundRect;

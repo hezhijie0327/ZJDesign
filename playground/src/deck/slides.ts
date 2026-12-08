@@ -12,7 +12,7 @@ type TextExtra = Partial<
   >
 >;
 type ShapeExtra = Partial<
-  Pick<import("./types.ts").RectEl, "fill" | "alpha" | "line" | "radius" | "rotate" | "shadow">
+  Pick<import("./types.ts").RectEl, "fill" | "alpha" | "line" | "radius" | "rotate" | "shadow" | "note" | "mark">
 >;
 
 const txt = (x: number, y: number, w: number, h: number, runs: DeckRun[], extra: TextExtra = {}): DeckEl => ({
@@ -350,7 +350,7 @@ export const SLIDES: SlideSpec[] = [
           txt(242, y + 60, 713, 122, [{ text: d, color: "ink-2" }], { font: "sans", size: 22, lineHeight: 36 }),
         ];
       }),
-      rect(1073, 331, 713, 570, { fill: "surface", line: { color: "line", width: 1 }, radius: 7, shadow: true }),
+      rect(1073, 331, 713, 570, { note: true }),
       ...[0, 1, 2, 3, 4].map((i) => rule(1109, 492 + i * 60, 640, "line", 0.5)),
       rect(1238, 317, 166, 26, { fill: "soft", alpha: 8, rotate: -4 }),
       rect(1541, 320, 130, 26, { fill: "soft", alpha: 8, rotate: 5 }),
@@ -433,14 +433,15 @@ export const SLIDES: SlideSpec[] = [
               ]
             : i === 1
               ? [
-                  rect(x + 70, 374, 259, 144, { fill: "surface", line: { color: "line", width: 1 }, shadow: true }),
+                  rect(x + 70, 374, 259, 144, { note: true }),
                   rule(x + 96, 428, 208, "line", 0.5),
                   rule(x + 96, 462, 208, "line", 0.5),
                   rule(x + 96, 496, 208, "line", 0.5),
                 ]
               : i === 2
                 ? [
-                    txt(x + 34, 430, 331, 80, [{ text: "琥珀金", color: "ink", highlight: "soft" }], {
+                    rect(x + 69, 442, 260, 74, { fill: "soft", mark: true, rotate: -0.5 }),
+                    txt(x + 34, 430, 331, 80, [{ text: "琥珀金", color: "ink" }], {
                       font: "serif",
                       size: 44,
                       bold: true,

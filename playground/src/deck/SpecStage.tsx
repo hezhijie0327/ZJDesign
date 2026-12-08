@@ -214,7 +214,32 @@ function El({ el }: { el: DeckEl }) {
       </table>
     );
   }
-  // rect / oval
+  // rect / oval — with the paper-language looks (torn note, marker strip)
+  if (el.t === "rect" && el.note) {
+    return (
+      <div
+        className="paper-note paper-note--blank"
+        style={{ position: "absolute", left: el.x, top: el.y, width: el.w, height: el.h, borderRadius: 6 }}
+      />
+    );
+  }
+  if (el.t === "rect" && el.mark) {
+    return (
+      <span
+        className="marker-strip"
+        style={{
+          position: "absolute",
+          display: "block",
+          left: el.x,
+          top: el.y,
+          width: el.w,
+          height: el.h,
+          background: paint(el.fill ?? "soft", el.alpha),
+          transform: `rotate(${el.rotate ?? -0.5}deg)`,
+        }}
+      />
+    );
+  }
   const s = el as ShapeStyle & { t: string; x: number; y: number; w: number; h: number };
   return (
     <div
