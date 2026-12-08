@@ -58,7 +58,11 @@ function isAllowlisted(relPath) {
   return (
     path.startsWith("src/i18n/") ||
     path.startsWith("playground/src/lib/i18n/") ||
-    path === "playground/src/demos/markdown.tsx"
+    path === "playground/src/demos/markdown.tsx" ||
+    // the deck template (the zh presentation the playground previews and
+    // exports to .pptx) is zh copy by design
+    path.startsWith("playground/src/deck/") ||
+    path === "playground/src/lib/deckPptx.ts"
   );
 }
 

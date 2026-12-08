@@ -229,6 +229,8 @@ export const EN = {
   "demo.brand.favicons": "The family favicon suite, served from the package's favicons/.",
   "demo.brand.cliBanner":
     "The family CLI startup banner generator — ANSI Shadow ASCII art with the anchor period, rendered locally.",
+  "demo.brand.deckTemplate":
+    "The family presentation template — preview the 14 layouts, then download the editable PPTX.",
   "demo.display.dossier":
     "The parsed resume sheet: taped paper card with letterhead, stats strip, entries and postmark.",
   "demo.display.map":
@@ -267,6 +269,12 @@ export const EN = {
   "brand.cliBanner.tagline": "Tagline",
   "brand.cliBanner.repo": "Repo URL",
   "brand.cliBanner.copy": "Copy banner",
+  "brand.deckTemplate.download": "Download PPTX",
+  "brand.deckTemplate.exporting": "Exporting…",
+  "brand.deckTemplate.grid": "Slide grid",
+  "brand.deckTemplate.prev": "Previous slide",
+  "brand.deckTemplate.next": "Next slide",
+  "brand.deckTemplate.hint": "Hover the preview, then use ← / → to page through the slides.",
   "brand.jumpTop": "Back to top",
   "brand.jumpBottom": "Jump to bottom",
   "brand.lightbox": "Open the photo in the lightbox",
@@ -482,6 +490,7 @@ export const EN = {
   "demoTitle.brand.scrollTo": "ScrollTo",
   "demoTitle.brand.favicons": "Favicons",
   "demoTitle.brand.cliBanner": "CLI banner",
+  "demoTitle.brand.deckTemplate": "Deck template",
   "demoTitle.layout.backToTop": "BackToTop",
   "demoTitle.layout.footer": "Footer",
   "demoTitle.print.print": "printDocument",
