@@ -224,51 +224,142 @@ function dedupePPr(xml: string): string {
   });
 }
 
-/** Build the .pptx from the spec and hand it to the browser as a download. */
+// Title placeholder box per layout (design px) — undefined = no placeholder.
+const TITLE_BOX: Record<string, { x: number; y: number; w: number; h: number } | undefined> = {
+  COVER: { x: 132, y: 348, w: 1170, h: 260 },
+  AGENDA: { x: 132, y: 180, w: 1036, h: 92 },
+  CHAPTER: { x: 132, y: 420, w: 1000, h: 116 },
+  CONTENT: { x: 132, y: 180, w: 1036, h: 92 },
+  "TWO-COL": { x: 132, y: 180, w: 1036, h: 92 },
+  CARDS: { x: 132, y: 180, w: 1036, h: 92 },
+  STATS: { x: 132, y: 180, w: 1036, h: 92 },
+  CHART: { x: 132, y: 180, w: 1036, h: 92 },
+  CODE: { x: 132, y: 180, w: 1036, h: 92 },
+  TIMELINE: { x: 132, y: 180, w: 1036, h: 92 },
+  COMPARE: { x: 132, y: 180, w: 1036, h: 92 },
+  QUOTE: { x: 132, y: 352, w: 1584, h: 130 },
+  CTA: { x: 132, y: 352, w: 1584, h: 130 },
+  END: undefined,
+};
+
+/** ZJ palette + type ramp straight into the Office theme, so colors and
+ *  fonts picked inside PowerPoint are on-brand by default. */
+function injectTheme(xml: string): string {
+  const clrScheme =
+    '<a:clrScheme name="ZJDesign">' +
+    '<a:dk1><a:srgbClr val="201D17"/></a:dk1>' +
+    '<a:lt1><a:srgbClr val="FAF9F6"/></a:lt1>' +
+    '<a:dk2><a:srgbClr val="201D17"/></a:dk2>' +
+    '<a:lt2><a:srgbClr val="F1EFE8"/></a:lt2>' +
+    '<a:accent1><a:srgbClr val="F5C84C"/></a:accent1>' +
+    '<a:accent2><a:srgbClr val="8C6800"/></a:accent2>' +
+    '<a:accent3><a:srgbClr val="6E7B8F"/></a:accent3>' +
+    '<a:accent4><a:srgbClr val="4D8A5F"/></a:accent4>' +
+    '<a:accent5><a:srgbClr val="B4635A"/></a:accent5>' +
+    '<a:accent6><a:srgbClr val="8A6A9E"/></a:accent6>' +
+    '<a:hlink><a:srgbClr val="8C6800"/></a:hlink>' +
+    '<a:folHlink><a:srgbClr val="716C61"/></a:folHlink>' +
+    "</a:clrScheme>";
+  const fontScheme =
+    '<a:fontScheme name="ZJDesign">' +
+    '<a:majorFont><a:latin typeface="Georgia"/><a:ea typeface="宋体"/><a:cs typeface=""/></a:majorFont>' +
+    '<a:minorFont><a:latin typeface="Microsoft YaHei"/><a:ea typeface="微软雅黑"/><a:cs typeface=""/></a:minorFont>' +
+    "</a:fontScheme>";
+  return xml
+    .replace(/<a:clrScheme[\s\S]*?<\/a:clrScheme>/, clrScheme)
+    .replace(/<a:fontScheme[\s\S]*?<\/a:fontScheme>/, fontScheme);
+}
+
+/** Build the .pptx from the spec and hand it to the browser as a download.
+ *  Every layout is a real slide master (background + brandline + layout tag +
+ *  title placeholder), so slides added inside PowerPoint inherit the chrome. */
 export async function downloadDeckPptx(): Promise<void> {
   const pptx = new PptxGenJS();
   pptx.layout = "LAYOUT_WIDE";
   pptx.author = "ZJDesign";
   pptx.title = "ZJDesign 演示模板";
-  pptx.defineSlideMaster({ title: "PAPER", background: { color: DECK_HEX.bg } });
-  pptx.defineSlideMaster({ title: "PLATE", background: { color: DECK_HEX.plate } });
+
+  for (const layout of SLIDES) {
+    const plate = layout.surface === "plate";
+    const objects: NonNullable<PptxGenJS.SlideMasterProps["objects"]> = [
+      {
+        text: {
+          text: "ZJDesign",
+          options: {
+            x: inch(132),
+            y: inch(56),
+            w: inch(400),
+            h: inch(44),
+            margin: 0,
+            fontFace: DECK_FONT_PPT["latin-serif"],
+            fontSize: pt(layout.chrome === "cover" ? 30 : 24),
+            bold: true,
+            color: plate ? DECK_HEX["plate-ink"] : DECK_HEX.ink,
+          },
+        },
+      },
+      {
+        text: {
+          text: ".",
+          options: {
+            x: inch(252),
+            y: inch(56),
+            w: inch(30),
+            h: inch(44),
+            margin: 0,
+            fontFace: DECK_FONT_PPT["latin-serif"],
+            fontSize: pt(layout.chrome === "cover" ? 30 : 24),
+            bold: true,
+            color: plate ? DECK_HEX["plate-gold"] : DECK_HEX.gold,
+          },
+        },
+      },
+      {
+        text: {
+          text: `LAYOUT · ${layout.layout}`,
+          options: {
+            x: inch(132),
+            y: inch(1008),
+            w: inch(600),
+            h: inch(30),
+            margin: 0,
+            fontFace: DECK_FONT_PPT.mono,
+            fontSize: pt(17),
+            color: DECK_HEX[plate ? "plate-faint" : "ink-3"],
+            charSpacing: 1.2,
+          },
+        },
+      },
+    ];
+    const box = TITLE_BOX[layout.layout];
+    if (box) {
+      objects.push({
+        placeholder: {
+          options: {
+            name: "title",
+            type: "title",
+            x: inch(box.x),
+            y: inch(box.y),
+            w: inch(box.w),
+            h: inch(box.h),
+            fontFace: DECK_FONT_PPT.serif,
+            fontSize: pt(62),
+            color: plate ? DECK_HEX["plate-ink"] : DECK_HEX.ink,
+          },
+          text: "",
+        },
+      });
+    }
+    pptx.defineSlideMaster({
+      title: layout.layout,
+      background: { color: plate ? DECK_HEX.plate : DECK_HEX.bg },
+      objects,
+    });
+  }
 
   for (const [i, slide] of SLIDES.entries()) {
-    const s = pptx.addSlide({ masterName: slide.surface === "plate" ? "PLATE" : "PAPER" });
+    const s = pptx.addSlide({ masterName: slide.layout });
     for (const el of slide.els) drawEl(pptx, s, el, slide.surface === "plate");
-    // chrome (brandline + foot) mirrors SpecStage's Chrome
-    if (slide.chrome !== "none") {
-      s.addText(
-        [
-          {
-            text: "ZJDesign",
-            options: { color: slide.surface === "plate" ? DECK_HEX["plate-ink"] : DECK_HEX["ink-3"] },
-          },
-          { text: ".", options: { color: slide.surface === "plate" ? DECK_HEX["plate-gold"] : DECK_HEX.gold } },
-        ],
-        {
-          x: inch(132),
-          y: inch(56),
-          w: inch(400),
-          h: inch(44),
-          margin: 0,
-          fontFace: DECK_FONT_PPT["latin-serif"],
-          fontSize: pt(slide.chrome === "cover" ? 30 : 24),
-          bold: true,
-        },
-      );
-    }
-    s.addText(`LAYOUT · ${slide.layout}`, {
-      x: inch(132),
-      y: inch(1008),
-      w: inch(600),
-      h: inch(30),
-      margin: 0,
-      fontFace: DECK_FONT_PPT.mono,
-      fontSize: pt(17),
-      color: DECK_HEX[slide.surface === "plate" ? "plate-faint" : "ink-3"],
-      charSpacing: 1.2,
-    });
     s.addText(`${String(i + 1).padStart(2, "0")} / ${String(SLIDES.length).padStart(2, "0")}`, {
       x: inch(1288),
       y: inch(1008),
@@ -286,6 +377,11 @@ export async function downloadDeckPptx(): Promise<void> {
   const buffer = (await pptx.write({ outputType: "arraybuffer" })) as ArrayBuffer;
   const zip = await JSZip.loadAsync(buffer);
   for (const file of Object.keys(zip.files)) {
+    if (/^ppt\/theme\/theme1\.xml$/.test(file)) {
+      const theme = zip.files[file];
+      if (theme) zip.file(file, injectTheme(await theme.async("string")));
+      continue;
+    }
     if (!/^ppt\/(slides|notesSlides)\/[^/]+\.xml$/.test(file)) continue;
     const entry = zip.files[file];
     if (!entry) continue;
