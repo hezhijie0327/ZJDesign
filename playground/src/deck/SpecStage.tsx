@@ -351,6 +351,7 @@ export function SpecStage({ slide, index, total }: { slide: SlideSpec; index: nu
       {slide.els.map((el) => (
         <El key={`${el.t}-${el.x}-${el.y}`} el={el} />
       ))}
+      {slide.title ? <El el={slide.title} /> : null}
     </div>
   );
 }

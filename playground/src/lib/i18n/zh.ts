@@ -102,7 +102,7 @@ export const ZH: Record<StringKey, string> = {
   "brand.cliBanner.tagline": "标语",
   "brand.cliBanner.repo": "仓库地址",
   "brand.cliBanner.copy": "复制横幅",
-  "brand.deckTemplate.download": "下载 PPTX",
+  "brand.deckTemplate.download": "下载模板 (.potx)",
   "brand.deckTemplate.exporting": "导出中…",
   "brand.deckTemplate.grid": "版式总览",
   "brand.deckTemplate.prev": "上一页",

@@ -3,7 +3,7 @@
 // a .pptx. Geometry = design px on the 1920×1080 canvas; font sizes = px
 // (the exporter halves px to pt); colors = DeckColor token keys.
 
-import type { DeckColor, DeckEl, DeckRun, SlideSpec } from "./types.ts";
+import type { DeckColor, DeckEl, DeckRun, SlideSpec, TextEl } from "./types.ts";
 
 type TextExtra = Partial<
   Pick<
@@ -15,7 +15,7 @@ type ShapeExtra = Partial<
   Pick<import("./types.ts").RectEl, "fill" | "alpha" | "line" | "radius" | "rotate" | "shadow" | "note" | "mark">
 >;
 
-const txt = (x: number, y: number, w: number, h: number, runs: DeckRun[], extra: TextExtra = {}): DeckEl => ({
+const txt = (x: number, y: number, w: number, h: number, runs: DeckRun[], extra: TextExtra = {}): TextEl => ({
   t: "text",
   x,
   y,
@@ -96,6 +96,18 @@ export const SLIDES: SlideSpec[] = [
     chrome: "cover",
     notes:
       "开场:这套模板就是设计语言本身——暖纸打底、墨色写字、琥珀金只点一次。封面用墨版压场,邮戳与金色记号笔是仅有的两处装饰。",
+    title: txt(
+      132,
+      348,
+      1170,
+      260,
+      [
+        { text: "暖纸、墨色,与", color: "plate-ink", break: true },
+        { text: "琥珀金", color: "plate-ink" },
+        { text: "。", color: "plate-ink" },
+      ],
+      { font: "serif", size: 108, bold: true, lineHeight: 125 },
+    ),
     els: [
       // 邮戳:虚线外圈 + 实线内圈 + 真实信息
       oval(1446, 122, 266, 266, { line: { color: "plate-muted", width: 2, dash: true }, rotate: 8 }),
@@ -123,18 +135,8 @@ export const SLIDES: SlideSpec[] = [
         ],
         { font: "mono", size: 18, charSpacing: 0.2 },
       ),
-      txt(
-        132,
-        348,
-        1170,
-        260,
-        [
-          { text: "暖纸、墨色,与", color: "plate-ink", break: true },
-          { text: "琥珀金", color: "plate-ink", highlight: "soft" },
-          { text: "。", color: "plate-ink" },
-        ],
-        { font: "serif", size: 108, bold: true, lineHeight: 125 },
-      ),
+      // marker strip under 琥珀金 (second title line)
+      rect(106, 478, 396, 96, { fill: "soft", alpha: 74, mark: true, rotate: -0.5 }),
       txt(
         132,
         648,
@@ -167,9 +169,9 @@ export const SLIDES: SlideSpec[] = [
     surface: "paper",
     chrome: "default",
     notes: "目录版式:胶片数字编号(齿孔边框),金与石板灰交替;每行说明用 mono 小字,讲真实来源。",
+    title: title("今天讲什么。"),
     els: [
       eyebrow("AGENDA · 目录"),
-      title("今天讲什么。"),
       metaRight("六章 · 约二十分钟"),
       ...(
         [
@@ -207,6 +209,11 @@ export const SLIDES: SlideSpec[] = [
     surface: "plate",
     chrome: "default",
     notes: "章节版式:镂空描边的巨大章节号做水印,金短规线 + 衬线大标题。每个新章节翻一页,节奏感靠它。",
+    title: txt(132, 420, 1000, 116, [{ text: "设计原则", color: "plate-ink" }], {
+      font: "serif",
+      size: 84,
+      bold: true,
+    }),
     els: [
       txt(1290, 156, 530, 460, [{ text: "01", color: "ghost" }], { font: "mono", size: 430, bold: true }),
       txt(
@@ -220,7 +227,7 @@ export const SLIDES: SlideSpec[] = [
         ],
         { font: "mono", size: 18, charSpacing: 0.2 },
       ),
-      txt(132, 420, 1000, 116, [{ text: "设计原则", color: "plate-ink" }], { font: "serif", size: 84, bold: true }),
+
       rect(132, 590, 112, 5, { fill: "plate-gold", rotate: -1 }),
       txt(
         132,
@@ -241,9 +248,9 @@ export const SLIDES: SlideSpec[] = [
     chrome: "default",
     notes:
       "标准内容版式:左侧眉标 + 衬线标题 + 引导句,右侧正文与破折号列表;需要图时画结构图(这里是三层组件体系),不用截图。",
+    title: title("三层物理模型。"),
     els: [
       eyebrow("01 · 设计原则"),
-      title("三层物理模型。"),
       metaRight("AGENTS.md · PROJECT"),
       txt(
         132,
@@ -323,9 +330,9 @@ export const SLIDES: SlideSpec[] = [
     surface: "paper",
     chrome: "default",
     notes: "双栏版式:左边数字步骤(手绘斜接线),右边便签纸压胶带;便签上放行动清单,勾选框是真实语义元素。",
+    title: title("把模板用起来。"),
     els: [
       eyebrow("05 · 接入指引"),
-      title("把模板用起来。"),
       ...(
         [
           ["1", "装主题", "引入 @hezhijie0327/zjdesign/tokens,一次拿到全部色板、字体栈与纸语言样式。"],
@@ -401,9 +408,9 @@ export const SLIDES: SlideSpec[] = [
     surface: "paper",
     chrome: "default",
     notes: "卡片网格版式:每张卡上半是活的演示物(不是截图),下半是名称与 mono 类名。这里顺便把纸语言四要素讲一遍。",
+    title: title("纸的四件小事。"),
     els: [
       eyebrow("03 · 纸语言"),
-      title("纸的四件小事。"),
       metaRight("paper.css · 装饰只占空白"),
       ...[
         {
@@ -489,9 +496,9 @@ export const SLIDES: SlideSpec[] = [
     chrome: "default",
     notes:
       "数据版式:上下 hairline 夹住的四格指标,衬线大数字;金色只给单位。数字必须真实或标注示例——这里的数字来自 AGENTS.md,是真的。",
+    title: title("按数字看包。"),
     els: [
       eyebrow("README · 数字"),
-      title("按数字看包。"),
       rule(132, 338, 1656, "line"),
       ...(
         [
@@ -534,9 +541,9 @@ export const SLIDES: SlideSpec[] = [
     surface: "paper",
     chrome: "default",
     notes: "图表版式:金色永远只给主系列,对照系列取 chart 伙伴色阶。示例数据必须在图上标注,不冒充真实指标。",
+    title: title("一张手绘图表。"),
     els: [
       eyebrow("CHART · 图表版式"),
-      title("一张手绘图表。"),
       metaRight("数据可替换 · 双端一致"),
       rect(132, 302, 1058, 641, { fill: "surface", line: { color: "line", width: 1 }, radius: 23, shadow: true }),
       {
@@ -583,9 +590,9 @@ export const SLIDES: SlideSpec[] = [
     chrome: "default",
     notes:
       "代码版式:暖奶油代码底(light)自动翻深暖黑(dark),语法色取 chart 伙伴色阶;右侧放键帽与命令。这里是 fragments.ts 的真实源码。",
+    title: title("代码、键帽与命令。"),
     els: [
       eyebrow("CODE · 真实源码"),
-      title("代码、键帽与命令。"),
       metaRight("fragments.ts · 真实源码"),
       rect(132, 310, 1008, 518, { fill: "code-bg", line: { color: "line", width: 1 }, radius: 20, shadow: true }),
       txt(
@@ -680,9 +687,9 @@ export const SLIDES: SlideSpec[] = [
     surface: "paper",
     chrome: "default",
     notes: "时间线版式:一根微倾斜的铁轨,五个金环节点;终点(发布)实心。流程必须真实——这里就是包的发布门禁。",
+    title: title("一次发布要走五道门。"),
     els: [
       eyebrow("06 · 治理与发布"),
-      title("一次发布要走五道门。"),
       metaRight("release.yml · 门禁全绿才 publish"),
       rule(132, 396, 1656, "line"),
       ...(
@@ -720,9 +727,9 @@ export const SLIDES: SlideSpec[] = [
     surface: "paper",
     chrome: "default",
     notes: "对比版式:表头底线加重,语义色只出现在标题与结果行;正确与漂移两条路线逐步对照。适合 do/don't、前后对比。",
+    title: title("改一个 token 的两条路。"),
     els: [
       eyebrow("02 · Token 契约"),
-      title("改一个 token 的两条路。"),
       {
         t: "table",
         x: 132,

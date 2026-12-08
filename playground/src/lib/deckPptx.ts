@@ -184,16 +184,37 @@ function drawEl(pptx: PptxGenJS, slide: ReturnType<PptxGenJS["addSlide"]>, el: D
     return;
   }
   if (el.t === "rect" && el.mark) {
-    // marker strip: tilted rounded wash laid under the text element
+    // marker strip: tilted wash with torn nubs at both ends, laid under text
+    const wash = { color: hex(el.fill ?? "soft"), transparency: el.alpha };
     slide.addShape(pptx.ShapeType.roundRect, {
       x: inch(el.x),
       y: inch(el.y),
       w: inch(el.w),
       h: inch(el.h),
       rectRadius: inch(el.h / 6),
-      fill: { color: hex(el.fill ?? "soft"), transparency: el.alpha },
+      fill: wash,
       line: { type: "none" },
       rotate: el.rotate ?? -0.5,
+    });
+    slide.addShape(pptx.ShapeType.roundRect, {
+      x: inch(el.x - el.h * 0.12),
+      y: inch(el.y + el.h * 0.16),
+      w: inch(el.h * 0.42),
+      h: inch(el.h * 0.62),
+      rectRadius: inch(el.h / 5),
+      fill: wash,
+      line: { type: "none" },
+      rotate: (el.rotate ?? -0.5) + 2.5,
+    });
+    slide.addShape(pptx.ShapeType.roundRect, {
+      x: inch(el.x + el.w - el.h * 0.3),
+      y: inch(el.y + el.h * 0.2),
+      w: inch(el.h * 0.42),
+      h: inch(el.h * 0.6),
+      rectRadius: inch(el.h / 5),
+      fill: wash,
+      line: { type: "none" },
+      rotate: (el.rotate ?? -0.5) - 2.5,
     });
     return;
   }
@@ -360,6 +381,35 @@ export async function downloadDeckPptx(): Promise<void> {
   for (const [i, slide] of SLIDES.entries()) {
     const s = pptx.addSlide({ masterName: slide.layout });
     for (const el of slide.els) drawEl(pptx, s, el, slide.surface === "plate");
+    if (slide.title) {
+      const e = slide.title;
+      s.addText(
+        e.runs.map((r: DeckRun) => ({
+          text: r.text,
+          options: {
+            breakLine: r.break,
+            color: hex(r.color ?? e.color ?? "ink"),
+            bold: r.bold ?? e.bold,
+            fontFace: DECK_FONT_PPT[r.font ?? e.font ?? "serif"],
+            fontSize: pt(r.size ?? e.size ?? 62),
+          },
+        })),
+        {
+          placeholder: "title",
+          x: inch(e.x),
+          y: inch(e.y),
+          w: inch(e.w),
+          h: inch(e.h),
+          margin: 0,
+          align: e.align ?? "left",
+          fontFace: DECK_FONT_PPT[e.font ?? "serif"],
+          fontSize: pt(e.size ?? 62),
+          color: hex(e.color ?? "ink"),
+          bold: e.bold,
+          lineSpacing: e.lineHeight ? pt(e.lineHeight) : undefined,
+        },
+      );
+    }
     s.addText(`${String(i + 1).padStart(2, "0")} / ${String(SLIDES.length).padStart(2, "0")}`, {
       x: inch(1288),
       y: inch(1008),
@@ -374,6 +424,86 @@ export async function downloadDeckPptx(): Promise<void> {
     s.addNotes(slide.notes);
   }
 
+  // paper kit: copy-paste source shapes for the paper language (users delete
+  // this page before presenting)
+  pptx.defineSlideMaster({ title: "KIT", background: { color: DECK_HEX.bg } });
+  const kit = pptx.addSlide({ masterName: "KIT" });
+  kit.addText("纸元素库 · 选中复制到需要的页面 · 交付前删除本页", {
+    x: inch(132),
+    y: inch(96),
+    w: inch(1200),
+    h: inch(44),
+    margin: 0,
+    fontFace: DECK_FONT_PPT.mono,
+    fontSize: pt(24),
+    color: DECK_HEX["ink-3"],
+  });
+  const kitEls: DeckEl[] = [
+    { t: "rect", x: 220, y: 300, w: 430, h: 260, note: true },
+    { t: "rect", x: 800, y: 380, w: 400, h: 84, fill: "soft", mark: true, rotate: -0.5 },
+    { t: "rect", x: 1360, y: 350, w: 210, h: 56, fill: "soft", alpha: 10, rotate: -4 },
+    { t: "rect", x: 1400, y: 316, w: 160, h: 48, fill: "soft", alpha: 10, rotate: 3 },
+    { t: "oval", x: 1660, y: 300, w: 190, h: 190, line: { color: "ink-3", width: 1.5, dash: true }, rotate: -8 },
+    { t: "oval", x: 1684, y: 324, w: 142, h: 142, line: { color: "ink-3", width: 1 }, rotate: -8 },
+    {
+      t: "text",
+      x: 1660,
+      y: 300,
+      w: 190,
+      h: 190,
+      runs: [
+        { text: "SEALED", color: "ink-3", size: 18, break: true },
+        { text: "2026.12", color: "ink-3", size: 18 },
+      ],
+      font: "mono",
+      align: "center",
+      valign: "middle",
+      charSpacing: 0.1,
+      rotate: -8,
+    },
+    {
+      t: "text",
+      x: 220,
+      y: 590,
+      w: 430,
+      h: 40,
+      runs: [{ text: "撕边纸 · paper-note", color: "ink-3" }],
+      font: "mono",
+      size: 18,
+    },
+    {
+      t: "text",
+      x: 800,
+      y: 490,
+      w: 400,
+      h: 40,
+      runs: [{ text: "荧光条 · mark-strip", color: "ink-3" }],
+      font: "mono",
+      size: 18,
+    },
+    {
+      t: "text",
+      x: 1360,
+      y: 430,
+      w: 300,
+      h: 40,
+      runs: [{ text: "胶带 · tape", color: "ink-3" }],
+      font: "mono",
+      size: 18,
+    },
+    {
+      t: "text",
+      x: 1660,
+      y: 520,
+      w: 220,
+      h: 40,
+      runs: [{ text: "邮戳 · postmark", color: "ink-3" }],
+      font: "mono",
+      size: 18,
+    },
+  ];
+  for (const el of kitEls) drawEl(pptx, kit, el, false);
+
   const buffer = (await pptx.write({ outputType: "arraybuffer" })) as ArrayBuffer;
   const zip = await JSZip.loadAsync(buffer);
   for (const file of Object.keys(zip.files)) {
@@ -387,11 +517,20 @@ export async function downloadDeckPptx(): Promise<void> {
     if (!entry) continue;
     zip.file(file, dedupePPr(await entry.async("string")));
   }
+  // template format (.potx): opening it creates an unnamed copy, never
+  // overwriting the template itself
+  const types = zip.file("[Content_Types].xml");
+  if (types) {
+    zip.file(
+      "[Content_Types].xml",
+      (await types.async("string")).replace("presentationml.presentation.main", "presentationml.template.main"),
+    );
+  }
   const out = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
   const url = URL.createObjectURL(out);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "ZJDesign-deck-template.pptx";
+  a.download = "ZJDesign-deck-template.potx";
   a.click();
   URL.revokeObjectURL(url);
 }

@@ -269,7 +269,7 @@ export const EN = {
   "brand.cliBanner.tagline": "Tagline",
   "brand.cliBanner.repo": "Repo URL",
   "brand.cliBanner.copy": "Copy banner",
-  "brand.deckTemplate.download": "Download PPTX",
+  "brand.deckTemplate.download": "Download template (.potx)",
   "brand.deckTemplate.exporting": "Exporting…",
   "brand.deckTemplate.grid": "Slide grid",
   "brand.deckTemplate.prev": "Previous slide",

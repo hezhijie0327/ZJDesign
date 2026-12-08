@@ -129,5 +129,7 @@ export interface SlideSpec {
   notes: string;
   /** chrome: default = brandline + foot; cover = large brandline + foot; none = foot only */
   chrome: "default" | "cover" | "none";
+  /** the slide title as a TextEl — exported into the layout title placeholder */
+  title?: TextEl;
   els: DeckEl[];
 }
