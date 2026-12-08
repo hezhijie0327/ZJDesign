@@ -320,6 +320,25 @@ const TITLE_BOX: Record<string, { x: number; y: number; w: number; h: number } |
   END: undefined,
 };
 
+// Body placeholder box per layout (design px) — undefined = free-form page
+// (cards grid / end keep no body box over their composed decor).
+const BODY_BOX: Record<string, { x: number; y: number; w: number; h: number } | undefined> = {
+  COVER: { x: 132, y: 648, w: 1090, h: 130 },
+  AGENDA: { x: 132, y: 318, w: 1656, h: 660 },
+  CHAPTER: { x: 132, y: 641, w: 820, h: 110 },
+  CONTENT: { x: 132, y: 322, w: 700, h: 560 },
+  "TWO-COL": { x: 132, y: 330, w: 850, h: 620 },
+  STATS: { x: 132, y: 396, w: 1656, h: 380 },
+  CHART: { x: 1320, y: 358, w: 466, h: 320 },
+  CODE: { x: 132, y: 310, w: 1008, h: 518 },
+  TIMELINE: { x: 132, y: 446, w: 1656, h: 370 },
+  COMPARE: { x: 132, y: 330, w: 1656, h: 520 },
+  QUOTE: { x: 132, y: 514, w: 1510, h: 84 },
+  CTA: { x: 132, y: 518, w: 1330, h: 90 },
+  CARDS: undefined,
+  END: undefined,
+};
+
 /** ZJ palette + type ramp straight into the Office theme, so colors and
  *  fonts picked inside PowerPoint are on-brand by default. */
 function injectTheme(xml: string): string {
@@ -356,6 +375,110 @@ export async function downloadDeckPptx(): Promise<void> {
   pptx.layout = "LAYOUT_WIDE";
   pptx.author = "ZJDesign";
   pptx.title = "ZJDesign 演示模板";
+
+  // table frame for the compare layout (native table is added per slide)
+  const compareDecor = SLIDES.find((s2) => s2.layout === "COMPARE");
+  const tableFrame = compareDecor
+    ? [
+        {
+          rect: {
+            x: inch(132 / 144),
+            y: inch(330 / 144),
+            w: inch(1656 / 144),
+            h: inch(524 / 144),
+            fill: { color: DECK_HEX.bg },
+            line: { color: DECK_HEX.line, width: 0.5 },
+          },
+        },
+      ]
+    : [];
+
+  // MEDIA layout: picture + title (pptxgenjs pic placeholder)
+  pptx.defineSlideMaster({
+    title: "MEDIA",
+    background: { color: DECK_HEX.bg },
+    objects: [
+      {
+        text: {
+          text: "ZJDesign",
+          options: {
+            x: inch(132 / 144),
+            y: inch(56 / 144),
+            w: inch(400 / 144),
+            h: inch(44 / 144),
+            margin: 0,
+            fontFace: DECK_FONT_PPT["latin-serif"],
+            fontSize: 12,
+            bold: true,
+            color: DECK_HEX.ink,
+            wrap: false,
+          },
+        },
+      },
+      {
+        text: {
+          text: ".",
+          options: {
+            x: inch(300 / 144),
+            y: inch(58 / 144),
+            w: inch(30 / 144),
+            h: inch(40 / 144),
+            margin: 0,
+            fontFace: DECK_FONT_PPT["latin-serif"],
+            fontSize: 12,
+            bold: true,
+            color: DECK_HEX.gold,
+            wrap: false,
+          },
+        },
+      },
+      {
+        text: {
+          text: "LAYOUT · MEDIA",
+          options: {
+            x: inch(132 / 144),
+            y: inch(1008 / 144),
+            w: inch(600 / 144),
+            h: inch(30 / 144),
+            margin: 0,
+            fontFace: DECK_FONT_PPT.mono,
+            fontSize: 8.5,
+            color: DECK_HEX["ink-3"],
+            charSpacing: 1.2,
+          },
+        },
+      },
+      {
+        placeholder: {
+          options: {
+            name: "pic",
+            type: "pic",
+            x: inch(370 / 144),
+            y: inch(200 / 144),
+            w: inch(1180 / 144),
+            h: inch(620 / 144),
+          },
+          text: "",
+        },
+      },
+      {
+        placeholder: {
+          options: {
+            name: "title",
+            type: "title",
+            x: inch(132 / 144),
+            y: inch(860 / 144),
+            w: inch(1584 / 144),
+            h: inch(110 / 144),
+            fontFace: DECK_FONT_PPT.serif,
+            fontSize: 31,
+            color: DECK_HEX.ink,
+          },
+          text: "",
+        },
+      },
+    ],
+  });
 
   for (const layout of SLIDES) {
     const plate = layout.surface === "plate";
@@ -427,6 +550,25 @@ export async function downloadDeckPptx(): Promise<void> {
         },
       },
     ];
+    const body = BODY_BOX[layout.layout];
+    if (body) {
+      objects.push({
+        placeholder: {
+          options: {
+            name: "body",
+            type: "body",
+            x: inch(body.x),
+            y: inch(body.y),
+            w: inch(body.w),
+            h: inch(body.h),
+            fontFace: DECK_FONT_PPT.sans,
+            fontSize: pt(26),
+            color: plate ? DECK_HEX["plate-ink"] : DECK_HEX["ink-2"],
+          },
+          text: "",
+        },
+      });
+    }
     const box = TITLE_BOX[layout.layout];
     if (box) {
       objects.push({
@@ -449,7 +591,7 @@ export async function downloadDeckPptx(): Promise<void> {
     pptx.defineSlideMaster({
       title: layout.layout,
       background: { color: plate ? DECK_HEX.plate : DECK_HEX.bg },
-      objects: [...objects, ...decorObjects(layout.els)],
+      objects: [...objects, ...decorObjects(layout.els), ...(layout.layout === "COMPARE" ? tableFrame : [])],
     });
   }
 
@@ -597,6 +739,20 @@ export async function downloadDeckPptx(): Promise<void> {
     if (/^ppt\/theme\/theme1\.xml$/.test(file)) {
       const theme = zip.files[file];
       if (theme) zip.file(file, injectTheme(await theme.async("string")));
+      continue;
+    }
+    if (/^ppt\/slideLayouts\/slideLayout\d+\.xml$/.test(file)) {
+      // pptxgenjs drops the type from pic placeholders — restore it so the
+      // MEDIA layout shows the picture icon in PowerPoint
+      const layout = zip.files[file];
+      if (!layout) continue;
+      const xml = await layout.async("string");
+      zip.file(
+        file,
+        xml.includes('name="MEDIA"') && !xml.includes('type="pic"')
+          ? xml.replace(/(<p:ph[^>]*idx="103"[^>]*\/>)/, '<p:ph type="pic" idx="103" />')
+          : xml,
+      );
       continue;
     }
     if (!/^ppt\/(slides|notesSlides)\/[^/]+\.xml$/.test(file)) continue;
