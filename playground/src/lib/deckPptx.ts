@@ -245,6 +245,47 @@ function dedupePPr(xml: string): string {
   });
 }
 
+// Decorative elements (shapes only — no text/chart/table) are promoted into
+// the slide master so new slides added inside PowerPoint inherit the full
+// chrome: rules, washes, torn notes, marker strips, rails, frames, teeth.
+type MasterObject = NonNullable<PptxGenJS.SlideMasterProps["objects"]>[number];
+
+function isDecor(el: DeckEl): boolean {
+  // ovals cannot be represented in a pptxgenjs master — they stay on the slide
+  return el.t === "rect" || el.t === "line";
+}
+
+function decorObject(el: DeckEl): MasterObject {
+  const s = el as ShapeStyle & {
+    t: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    note?: boolean;
+    mark?: boolean;
+  };
+  return {
+    rect: {
+      x: inch(s.x),
+      y: inch(s.y),
+      w: inch(s.w),
+      h: inch(s.h),
+      fill: s.fill ? { color: hex(s.fill), transparency: s.alpha } : { type: "none" },
+      line: s.line
+        ? { color: hex(s.line.color), width: s.line.width / 2, dashType: s.line.dash ? "dash" : "solid" }
+        : { type: "none" },
+      rectRadius: s.radius !== undefined ? inch(s.radius) : undefined,
+      rotate: s.rotate,
+      shadow: s.shadow ? { type: "outer", color: "201D17", blur: 7, offset: 2, angle: 90, opacity: 0.13 } : undefined,
+    },
+  };
+}
+
+function decorObjects(els: DeckEl[]): MasterObject[] {
+  return els.filter(isDecor).map(decorObject);
+}
+
 // Title placeholder box per layout (design px) — undefined = no placeholder.
 const TITLE_BOX: Record<string, { x: number; y: number; w: number; h: number } | undefined> = {
   COVER: { x: 132, y: 348, w: 1170, h: 260 },
@@ -374,13 +415,16 @@ export async function downloadDeckPptx(): Promise<void> {
     pptx.defineSlideMaster({
       title: layout.layout,
       background: { color: plate ? DECK_HEX.plate : DECK_HEX.bg },
-      objects,
+      objects: [...objects, ...decorObjects(layout.els)],
     });
   }
 
   for (const [i, slide] of SLIDES.entries()) {
     const s = pptx.addSlide({ masterName: slide.layout });
-    for (const el of slide.els) drawEl(pptx, s, el, slide.surface === "plate");
+    for (const el of slide.els) {
+      if (isDecor(el)) continue; // inherited from the layout master
+      drawEl(pptx, s, el, slide.surface === "plate");
+    }
     if (slide.title) {
       const e = slide.title;
       s.addText(
@@ -506,6 +550,15 @@ export async function downloadDeckPptx(): Promise<void> {
 
   const buffer = (await pptx.write({ outputType: "arraybuffer" })) as ArrayBuffer;
   const zip = await JSZip.loadAsync(buffer);
+  {
+    const master = zip.file("ppt/slideMasters/slideMaster1.xml");
+    if (master) {
+      zip.file(
+        "ppt/slideMasters/slideMaster1.xml",
+        (await master.async("string")).replace("<p:cSld>", '<p:cSld name="ZJDesign">'),
+      );
+    }
+  }
   for (const file of Object.keys(zip.files)) {
     if (/^ppt\/theme\/theme1\.xml$/.test(file)) {
       const theme = zip.files[file];
