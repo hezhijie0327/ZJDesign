@@ -861,6 +861,6 @@ export function renderCliBanner(options: CliBannerOptions): string {
     !spot || spot.at < 0
       ? Math.max(0, width - 3)
       : Math.max(0, Math.min(Math.round(spot.at + spot.len / 2 - 1.5), width - 3));
-  rows.push("_".repeat(lamp) + "\\o/" + "_".repeat(Math.max(0, width - lamp - 3)));
+  rows.push(`${"_".repeat(lamp)}\\o/${"_".repeat(Math.max(0, width - lamp - 3))}`);
   return rows.join("\n");
 }

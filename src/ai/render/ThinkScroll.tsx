@@ -5,7 +5,6 @@
 import "katex/dist/katex.min.css";
 
 import { Copy } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTailFollow } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { HOVER_CHIP, READ_PANE } from "../../styles/index.ts";
