@@ -32,14 +32,16 @@ function shapeOpts(s: ShapeStyle) {
   };
 }
 
-function drawEl(pptx: PptxGenJS, slide: ReturnType<PptxGenJS["addSlide"]>, el: DeckEl): void {
+function drawEl(pptx: PptxGenJS, slide: ReturnType<PptxGenJS["addSlide"]>, el: DeckEl, onPlate: boolean): void {
   if (el.t === "text") {
     const e = el as TextEl;
+    // on the ink plate a highlight run renders as the flat soft wash — the
+    // run text goes accent-contrast so it stays legible on the light strip
     const runs = e.runs.map((r: DeckRun) => ({
       text: r.text,
       options: {
         breakLine: r.break,
-        color: hex(r.color ?? e.color ?? "ink"),
+        color: hex(r.highlight && onPlate ? "contrast" : (r.color ?? e.color ?? "ink")),
         bold: r.bold ?? e.bold,
         fontFace: DECK_FONT_PPT[r.font ?? e.font ?? "sans"],
         fontSize: pt(r.size ?? e.size ?? 26),
@@ -182,7 +184,7 @@ export async function downloadDeckPptx(): Promise<void> {
 
   for (const [i, slide] of SLIDES.entries()) {
     const s = pptx.addSlide({ masterName: slide.surface === "plate" ? "PLATE" : "PAPER" });
-    for (const el of slide.els) drawEl(pptx, s, el);
+    for (const el of slide.els) drawEl(pptx, s, el, slide.surface === "plate");
     // chrome (brandline + foot) mirrors SpecStage's Chrome
     if (slide.chrome !== "none") {
       s.addText(

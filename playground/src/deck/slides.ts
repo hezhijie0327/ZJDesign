@@ -129,8 +129,8 @@ export const SLIDES: SlideSpec[] = [
         1170,
         260,
         [
-          { text: "暖纸、墨色,与", color: "plate-ink" },
-          { text: "琥珀金", color: "contrast", highlight: "soft" },
+          { text: "暖纸、墨色,与", color: "plate-ink", break: true },
+          { text: "琥珀金", color: "plate-ink", highlight: "soft" },
           { text: "。", color: "plate-ink" },
         ],
         { font: "serif", size: 108, bold: true, lineHeight: 125 },
@@ -350,7 +350,7 @@ export const SLIDES: SlideSpec[] = [
           txt(242, y + 60, 713, 122, [{ text: d, color: "ink-2" }], { font: "sans", size: 22, lineHeight: 36 }),
         ];
       }),
-      rect(1073, 331, 713, 533, { fill: "surface", line: { color: "line", width: 1 }, radius: 7, shadow: true }),
+      rect(1073, 331, 713, 570, { fill: "surface", line: { color: "line", width: 1 }, radius: 7, shadow: true }),
       ...[0, 1, 2, 3, 4].map((i) => rule(1109, 492 + i * 60, 640, "line", 0.5)),
       rect(1238, 317, 166, 26, { fill: "soft", alpha: 8, rotate: -4 }),
       rect(1541, 320, 130, 26, { fill: "soft", alpha: 8, rotate: 5 }),
@@ -364,7 +364,7 @@ export const SLIDES: SlideSpec[] = [
         ] as [string, boolean][]
       )
         .flatMap(([t, done], i): DeckEl[] => {
-          const y = 578 + i * 86;
+          const y = 574 + i * 82;
           const box = rect(1138, y + 6, 38, 38, {
             radius: 10,
             line: { color: "ink-3", width: done ? 2.5 : 1.5, dash: !done },

@@ -64,21 +64,25 @@ function El({ el }: { el: DeckEl }) {
           width: e.w,
           height: e.h,
           display: "flex",
-          flexDirection: "column",
-          justifyContent: e.valign === "middle" ? "center" : "flex-start",
-          alignItems: e.align === "center" ? "center" : e.align === "right" ? "flex-end" : "flex-start",
-          textAlign: e.align ?? "left",
-          fontSize: e.size,
-          fontWeight: e.bold ? 700 : undefined,
-          fontFamily: fam(e.font ?? "sans"),
-          color: css(e.color ?? "ink"),
-          lineHeight: e.lineHeight ? `${e.lineHeight}px` : 1.35,
-          letterSpacing: e.charSpacing ? `${e.charSpacing}em` : undefined,
-          whiteSpace: "pre-wrap",
+          alignItems: e.valign === "middle" ? "center" : "flex-start",
           transform: e.rotate ? `rotate(${e.rotate}deg)` : undefined,
         }}
       >
-        <Runs runs={e.runs} />
+        <div
+          style={{
+            width: "100%",
+            textAlign: e.align ?? "left",
+            fontSize: e.size,
+            fontWeight: e.bold ? 700 : undefined,
+            fontFamily: fam(e.font ?? "sans"),
+            color: css(e.color ?? "ink"),
+            lineHeight: e.lineHeight ? `${e.lineHeight}px` : 1.35,
+            letterSpacing: e.charSpacing ? `${e.charSpacing}em` : undefined,
+            whiteSpace: "pre-wrap",
+          }}
+        >
+          <Runs runs={e.runs} />
+        </div>
       </div>
     );
   }
@@ -229,7 +233,7 @@ function El({ el }: { el: DeckEl }) {
 
 function Chrome({ slide, index, total }: { slide: SlideSpec; index: number; total: number }) {
   const plate = slide.surface === "plate";
-  const brandColor = plate ? "plate-muted" : "ink-3";
+  const brandColor = plate ? "plate-ink" : "ink";
   const dotColor = plate ? "plate-gold" : "gold";
   const tagColor = plate ? "plate-faint" : "ink-3";
   const pageColor = plate ? "plate-muted" : "ink-2";
