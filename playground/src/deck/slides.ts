@@ -741,17 +741,11 @@ export const SLIDES: SlideSpec[] = [
           [
             { runs: [{ text: "步骤", color: "ink" }], bold: true, size: 24, border: 3 },
             {
-              runs: [
-                { text: "✓ ", color: "ok", bold: true, size: 24 },
-                { text: "契约之路", color: "ok", bold: true, size: 24 },
-              ],
+              runs: [{ text: "契约之路", color: "ok", bold: true, size: 24 }],
               border: 3,
             },
             {
-              runs: [
-                { text: "✗ ", color: "danger", bold: true, size: 24 },
-                { text: "漂移之路", color: "danger", bold: true, size: 24 },
-              ],
+              runs: [{ text: "漂移之路", color: "danger", bold: true, size: 24 }],
               border: 3,
             },
           ],
