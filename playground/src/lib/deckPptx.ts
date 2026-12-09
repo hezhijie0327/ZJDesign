@@ -3,7 +3,7 @@
 // Geometry: design px -> inches at 144 px/in; font sizes: px -> pt at 2 px/pt.
 
 import JSZip from "jszip";
-import PptxGenJS from "pptxgenjs";
+import PptxGenJS from "pptxgenjs-plus";
 
 import { SLIDES } from "../deck/slides.ts";
 import { DECK_FONT_PPT, DECK_HEX, DECK_W } from "../deck/tokens.ts";
@@ -83,7 +83,8 @@ function drawEl(pptx: PptxGenJS, slide: ReturnType<PptxGenJS["addSlide"]>, el: D
       pptx.ChartType.bar,
       el.series.map((s) => ({
         name: s.name,
-        labels: el.labels,
+        // the fork expects labels as levels: string[][] (one level = single axis)
+        labels: [el.labels],
         values: s.values,
       })),
       {

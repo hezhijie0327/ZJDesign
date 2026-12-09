@@ -13,7 +13,7 @@
     "@hezhijie0327/zjdesign": "workspace:*",
     "jszip": "^3.10.2",
     "lucide-react": "^1.86.0",
-    "pptxgenjs": "^4.0.1",
+    "pptxgenjs-plus": "^4.4.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

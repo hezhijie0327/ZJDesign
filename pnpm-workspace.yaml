@@ -19,3 +19,6 @@ allowBuilds:
 
 patchedDependencies:
   lexical@0.54.0: patches/lexical@0.54.0.patch
+
+minimumReleaseAgeExclude:
+  - pptxgenjs-plus@4.4.2
