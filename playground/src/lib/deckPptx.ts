@@ -470,6 +470,7 @@ export async function downloadDeckPptx(): Promise<void> {
             y: inch(860 / 144),
             w: inch(1584 / 144),
             h: inch(110 / 144),
+            align: "left",
             fontFace: DECK_FONT_PPT.serif,
             fontSize: 31,
             color: DECK_HEX.ink,
@@ -580,6 +581,7 @@ export async function downloadDeckPptx(): Promise<void> {
             y: inch(box.y),
             w: inch(box.w),
             h: inch(box.h),
+            align: "left",
             fontFace: DECK_FONT_PPT.serif,
             fontSize: pt(62),
             color: plate ? DECK_HEX["plate-ink"] : DECK_HEX.ink,
@@ -645,7 +647,8 @@ export async function downloadDeckPptx(): Promise<void> {
   }
 
   // paper kit: copy-paste source shapes for the paper language (users delete
-  // this page before presenting)
+  // this page before presenting). polaroid / band / row-dot were added after
+  // the first real deck (2026-12) proved the recipes in production use.
   pptx.defineSlideMaster({ title: "KIT", background: { color: DECK_HEX.bg } });
   const kit = pptx.addSlide({ masterName: "KIT" });
   kit.addText("纸元素库 · 选中复制到需要的页面 · 交付前删除本页", {
@@ -718,6 +721,68 @@ export async function downloadDeckPptx(): Promise<void> {
       w: 220,
       h: 40,
       runs: [{ text: "邮戳 · postmark", color: "ink-3" }],
+      font: "mono",
+      size: 18,
+    },
+    // row 2 — recipes proven in the first real deck: photo polaroid, full-bleed
+    // band, leading gold dot
+    { t: "rect", x: 300, y: 636, w: 130, h: 30, fill: "soft", alpha: 10, rotate: -4 },
+    { t: "rect", x: 220, y: 660, w: 280, h: 280, fill: "surface", shadow: true, rotate: -2 },
+    { t: "rect", x: 242, y: 682, w: 236, h: 200, line: { color: "ink-3", width: 1, dash: true }, rotate: -2 },
+    {
+      t: "text",
+      x: 242,
+      y: 892,
+      w: 236,
+      h: 26,
+      runs: [{ text: "PHOTO · 2026.12", color: "ink-3" }],
+      font: "mono",
+      size: 15,
+      align: "center",
+      rotate: -2,
+    },
+    {
+      t: "text",
+      x: 220,
+      y: 948,
+      w: 480,
+      h: 40,
+      runs: [{ text: "拍立得 · polaroid", color: "ink-3" }],
+      font: "mono",
+      size: 18,
+    },
+    { t: "rect", x: 600, y: 640, w: 560, h: 96, fill: "soft" },
+    {
+      t: "text",
+      x: 600,
+      y: 756,
+      w: 560,
+      h: 40,
+      runs: [{ text: "色带 · band(x:0 · w:1920 通栏)", color: "ink-3" }],
+      font: "mono",
+      size: 18,
+    },
+    { t: "oval", x: 1300, y: 664, w: 12, h: 12, fill: "gold" },
+    {
+      t: "text",
+      x: 1324,
+      y: 646,
+      w: 430,
+      h: 48,
+      runs: [
+        { text: "金色小圆点", color: "ink", bold: true },
+        { text: " + 加粗引导 + 灰正文", color: "ink-2" },
+      ],
+      font: "sans",
+      size: 22,
+    },
+    {
+      t: "text",
+      x: 1300,
+      y: 756,
+      w: 460,
+      h: 40,
+      runs: [{ text: "行首金点 · dot(列表行首)", color: "ink-3" }],
       font: "mono",
       size: 18,
     },

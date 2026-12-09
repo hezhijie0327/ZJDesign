@@ -917,6 +917,8 @@ export const SLIDES: SlideSpec[] = [
     chrome: "none",
     notes: "结尾版式:墨板上超大衬线字标,金色句点收束;colophon 一行写真实许可与仓库名。谢谢之后停在这里。",
     els: [
+      // corner wordmark rides at default-chrome size (24) so it never jumps
+      // against the content pages around it — only COVER runs large
       txt(
         132,
         62,
@@ -926,7 +928,7 @@ export const SLIDES: SlideSpec[] = [
           { text: "ZJDesign", color: "plate-muted" },
           { text: ".", color: "plate-gold" },
         ],
-        { font: "latin-serif", size: 30, bold: true },
+        { font: "latin-serif", size: 24, bold: true },
       ),
       txt(
         132,
