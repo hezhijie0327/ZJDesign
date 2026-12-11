@@ -1,7 +1,8 @@
 import { Search, X } from "lucide-react";
 import type { KeyboardEvent } from "react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { TipTapEditor } from "../../editor/tiptap/TipTapEditor.tsx";
 import { CARD_FLAT, cn, DIVIDE_LIST } from "../../styles/index.ts";
 
 const CARD_LIST = cn(CARD_FLAT, DIVIDE_LIST);
@@ -37,17 +38,20 @@ export interface SearchBoxProps {
   onClear?: () => void;
   /** Panel variant: the clear X's accessible label (defaults to "Clear") */
   clearLabel?: string;
-  /** Panel variant: extra key handling forwarded from the field (Escape
-   *  clears, Enter submits — the consumer owns its own semantics) */
-  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
+  /** Extra key handling forwarded from the field (Escape clears, Enter
+   *  submits — the consumer owns its own semantics). Runs in the capture
+   *  phase before the field's own Enter submit. */
+  onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
   className?: string;
 }
 
-/** The family search box: the h-12 capsule (hairline + soft shadow) with a
- *  gold submit circle, clear button, and the CARD suggestion list under it
- *  (ghost-mirror styling stays app-side; the ZJSearch SearchBox extends
- *  this with its query mirrors and typed result panels) — or the panel
- *  filter field via variant="panel". */
+/** The family search box: every input of the family is the ONE TipTap
+ *  engine — this element is its single-line FORM (the ask surfaces in the
+ *  apps are the composer forms of the same engine). The h-12 capsule
+ *  (hairline + soft shadow) with a gold submit circle, clear button, and
+ *  the CARD suggestion list under it — or the panel filter field via
+ *  variant="panel". The public contract is unchanged from the retired
+ *  native-input version; only the surface moved to the editor. */
 export function SearchBox({
   value,
   onChange,
@@ -65,6 +69,7 @@ export function SearchBox({
 }: SearchBoxProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const editableRef = useRef<HTMLDivElement | null>(null);
 
   const pick = (suggestion: NonNullable<SearchBoxProps["suggestions"]>[number]) => {
     onChange(suggestion.value);
@@ -72,18 +77,42 @@ export function SearchBox({
     onSuggestionSelect?.(suggestion);
   };
 
-  const hasSuggestions = variant === "capsule" && (suggestions?.length ?? 0) > 0 && open;
+  // the dropdown rides the editable's focus (the engine owns the surface)
+  useEffect(() => {
+    const dom = editableRef.current;
+    if (!dom) {
+      return;
+    }
+    const onFocus = () => setOpen(true);
+    const onBlur = () => setOpen(false);
+    dom.addEventListener("focus", onFocus);
+    dom.addEventListener("blur", onBlur);
+    return () => {
+      dom.removeEventListener("focus", onFocus);
+      dom.removeEventListener("blur", onBlur);
+    };
+  }, []);
+
   const panel = variant === "panel";
 
   return (
-    <div className={cn("relative", className)} ref={rootRef}>
+    <div
+      className={cn(
+        "relative",
+        // the type tiers the retired input carried: the panel filter reads
+        // 13px, the bare capsule 14px — the editor's compact base is 16px
+        panel ? "[&_.zjs-editor]:text-[13px]" : bare ? "[&_.zjs-editor]:text-sm" : "",
+        className,
+      )}
+      ref={rootRef}
+    >
       <form
         className={cn(
           "flex items-center gap-1",
           panel
             ? "w-full gap-2 rounded-xl border border-line bg-surface px-3 py-2 transition-colors focus-within:border-accent"
             : "rounded-full border border-line bg-surface shadow-card transition-shadow focus-within:border-ink-3/40",
-          !panel && (bare ? "pe-2 ps-4" : "h-12 w-full pe-2 ps-5"),
+          !panel && (bare ? "pe-2 ps-4 py-2" : "h-12 w-full pe-2 ps-5"),
         )}
         onBlur={(event) => {
           if (!rootRef.current?.contains(event.relatedTarget as Node)) setOpen(false);
@@ -99,22 +128,31 @@ export function SearchBox({
           aria-hidden="true"
           className={cn("shrink-0 text-ink-3", panel ? "size-3.5" : bare ? "size-4" : "size-4.5")}
         />
-        <input
-          aria-label={label}
-          autoComplete="off"
-          className={cn(
-            "min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-3",
-            panel ? "h-6 w-full text-[13px]" : bare ? "py-2 text-sm" : "h-full text-base",
-          )}
-          onBlur={() => setOpen(false)}
-          onChange={(event) => {
-            onChange(event.target.value);
-            setOpen(true);
+        <TipTapEditor
+          className="min-w-0 flex-1 rounded-none border-transparent bg-transparent shadow-none focus-within:border-transparent"
+          compact={true}
+          editableProps={{
+            "aria-label": label,
+            autoCapitalize: "none",
+            role: "searchbox",
+            spellCheck: false,
           }}
-          onFocus={() => setOpen(true)}
-          onKeyDown={onKeyDown}
+          editableRef={editableRef}
+          label={label}
+          onChange={onChange}
+          onKeyDownCapture={(event) => {
+            onKeyDown?.(event as KeyboardEvent<HTMLElement>);
+            // the consumer's forwarded handler owns its Enter semantics when
+            // it prevents the default (TagGraphView's graph jump); otherwise
+            // the capsule's Enter submits
+            if (event.key === "Enter" && !event.defaultPrevented && onSubmit) {
+              event.preventDefault();
+              setOpen(false);
+              onSubmit(value);
+            }
+          }}
           placeholder={placeholder}
-          type="search"
+          singleLine={true}
           value={value}
         />
         {panel
@@ -123,7 +161,10 @@ export function SearchBox({
               <button
                 aria-label={clearLabel}
                 className="grid size-5 shrink-0 place-items-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
-                onClick={() => onClear?.()}
+                onClick={() => {
+                  onClear?.();
+                  editableRef.current?.focus();
+                }}
                 title={clearLabel}
                 type="button"
               >
@@ -136,6 +177,7 @@ export function SearchBox({
                 className="grid size-7 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-surface-2"
                 onClick={() => {
                   onChange("");
+                  editableRef.current?.focus();
                   setOpen(true);
                 }}
                 type="button"
@@ -154,7 +196,7 @@ export function SearchBox({
         )}
       </form>
 
-      {hasSuggestions && (
+      {hasSuggestionsUi(variant, suggestions, open) && (
         <div
           className={cn(
             CARD_LIST,
@@ -183,4 +225,12 @@ export function SearchBox({
       )}
     </div>
   );
+}
+
+function hasSuggestionsUi(
+  variant: SearchBoxProps["variant"],
+  suggestions: SearchBoxProps["suggestions"],
+  open: boolean,
+): boolean {
+  return variant === "capsule" && (suggestions?.length ?? 0) > 0 && open;
 }
