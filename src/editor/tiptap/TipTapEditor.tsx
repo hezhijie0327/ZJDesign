@@ -248,6 +248,10 @@ export function TipTapEditor({
           class: cn(
             "zjs-editor w-full bg-transparent outline-none leading-relaxed text-ink",
             compact ? "text-base" : "p-3 max-sm:text-base sm:text-sm",
+            // the single-line surfaces carry ONE margin-less paragraph — a
+            // bottom margin would off-center the line inside the
+            // fixed-height capsule (tokens/editor.css zeroes it)
+            singleLine && "zjs-editor-single",
           ),
           "aria-label": label,
           style: [

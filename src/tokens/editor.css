@@ -19,6 +19,13 @@
   min-height: 1.4em;
 }
 
+/* The single-line surfaces (search capsules, filter fields): ONE
+   margin-less paragraph — a bottom margin would off-center the line
+   inside the fixed-height capsule (live-measured 4px high). */
+.zjs-editor.zjs-editor-single p {
+  margin: 0;
+}
+
 /* the Placeholder extension: the empty first paragraph's ghost text */
 .zjs-editor p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
