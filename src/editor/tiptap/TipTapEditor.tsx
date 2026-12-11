@@ -25,11 +25,9 @@ export interface TipTapEditorProps {
   onChange: (markdown: string) => void;
   placeholder?: string;
   /** Format toolbar on top + the selection bubble menu (the markdown mode
-   *  only) */
+   *  only). The toolbar is a permanent layout row — its presence never
+   *  depends on focus, so the card's height is stable across states. */
   toolbar?: boolean;
-  /** "always" (default) keeps the toolbar in the layout; "focus" reveals it
-   *  only while the surface holds focus (group-focus-within). */
-  toolbarReveal?: "always" | "focus";
   /** The editor min height (CSS) */
   minHeight?: string;
   /** Composer cap: grow to this height then scroll inside (the ask-pane
@@ -166,7 +164,6 @@ export function TipTapEditor({
   onChange,
   placeholder,
   toolbar = true,
-  toolbarReveal = "always",
   minHeight,
   maxHeight,
   onKeyDownCapture,
@@ -215,6 +212,9 @@ export function TipTapEditor({
               trailingNode: false,
               underline: false,
             }),
+            Placeholder.configure({
+              placeholder: placeholder ?? "",
+            }),
             GhostText,
           ]
         : [
@@ -237,7 +237,7 @@ export function TipTapEditor({
           ...staticAttrs,
           class: cn(
             "zjs-editor w-full bg-transparent outline-none leading-relaxed text-ink",
-            compact ? "text-base" : cn("p-3 max-sm:text-base sm:text-sm", singleLine ? "" : "min-h-32"),
+            compact ? "text-base" : "p-3 max-sm:text-base sm:text-sm",
           ),
           "aria-label": label,
           style: [
@@ -346,11 +346,7 @@ export function TipTapEditor({
 
   return (
     <div className={cn("group relative", className)} {...dynamicAttrs} onKeyDownCapture={onKeyDownCapture}>
-      {toolbar && editor ? (
-        <div className={cn(toolbarReveal === "focus" && "hidden group-focus-within:block")}>
-          <TipTapToolbar editor={editor} />
-        </div>
-      ) : null}
+      {toolbar && editor ? <TipTapToolbar editor={editor} /> : null}
       <EditorContent editor={editor} />
       {toolbar && editor ? <TipTapBubbleMenu editor={editor} /> : null}
     </div>
