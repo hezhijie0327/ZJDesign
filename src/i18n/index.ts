@@ -1,4 +1,8 @@
 export {
+  nameCollator,
+  sortByName,
+} from "./collate.ts";
+export {
   createTranslator,
   LocaleProvider,
   type LocaleProviderProps,
