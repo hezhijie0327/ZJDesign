@@ -131,6 +131,9 @@ export function SearchBox({
         <TipTapEditor
           className="min-w-0 flex-1 rounded-none border-transparent bg-transparent shadow-none focus-within:border-transparent"
           compact={true}
+          // the filter field is a PLAIN single-line surface: no toolbar, no
+          // slash palette, no bubble (the composer hosts opt into those)
+          toolbar={false}
           editableProps={{
             "aria-label": label,
             autoCapitalize: "none",
