@@ -216,7 +216,7 @@ const SLASH_ICONS: Record<SlashId, ReactNode> = {
 };
 
 const SLASH_ROW =
-  "flex w-full items-center gap-2 px-3 py-1.5 text-start text-[13px] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink aria-selected:bg-surface-2 aria-selected:text-ink";
+  "flex w-full items-center gap-2 px-2.5 py-1.5 text-start text-[13px] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink aria-selected:bg-surface-2 aria-selected:text-ink";
 
 /** The floating palette anchored at the caret — the React face of the
  *  SlashMenu extension (the plugin owns the state and the keys, this card
@@ -245,7 +245,7 @@ export function TipTapSlashMenu({ editor }: { editor: Editor }) {
     // between)
     const host: HTMLElement = editor.view.dom.parentElement?.parentElement ?? editor.view.dom;
     const rect = host.getBoundingClientRect();
-    left = Math.max(8, Math.min(coords.left - rect.left, rect.width - 224));
+    left = Math.max(8, Math.min(coords.left - rect.left, rect.width - 176));
     top = coords.bottom - rect.top + 6;
   } catch {
     // the view can be mid-teardown during the exit window — skip this frame
@@ -253,7 +253,7 @@ export function TipTapSlashMenu({ editor }: { editor: Editor }) {
   }
   return (
     <div
-      className={cn(CARD, "absolute z-90 max-h-56 w-56 overflow-y-auto overscroll-contain shadow-pop")}
+      className={cn(CARD, "absolute z-90 max-h-56 w-44 overflow-y-auto overscroll-contain shadow-pop")}
       style={{ left, top }}
     >
       {items.map((item, index) => (
