@@ -90,7 +90,6 @@ const GhostText = Extension.create({
           apply(tr, old) {
             const meta = tr.getMeta(ghostKey);
             if (meta !== undefined) {
-              console.log("[ghost] apply meta:", JSON.stringify(meta), "docChanged:", tr.docChanged);
               return meta as string;
             }
             if (tr.docChanged) {
