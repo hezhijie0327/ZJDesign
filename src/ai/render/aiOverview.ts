@@ -108,6 +108,7 @@ const DEEP_SOURCES = 5;
 const SHALLOW_SOURCES = 15;
 const DEEP_SNIPPET_CHARS = 800;
 const INFOBOX_CHARS = 2000;
+const ANSWER_CHARS = 400;
 const RECALLED_PAGES = 2;
 const RECALLED_CHARS = 1200;
 
@@ -140,6 +141,11 @@ export function buildAiContext(
   results: ResultItem[],
   infoboxes: InfoboxData[],
   recalled: Array<{ url: string; title: string; text: string }> = [],
+  /** the special-query instant answers (direct answers): the same
+      authoritative lane the AI-mode search feeds its run — one compact
+      labeled block so the overview stops re-deriving what a plugin
+      already answered */
+  answers: Array<{ answer: string; engine?: string }> = [],
 ): { context: string; sources: Array<{ n: number; url: string; title: string }> } {
   const lines: string[] = [];
   // the URL-bearing entries in their [n] order -- the run's seeded registry
@@ -162,6 +168,15 @@ export function buildAiContext(
   if (infobox) {
     index += 1;
     lines.push(`[${index}] ${infobox.title}: ${htmlToText(infobox.content_html).slice(0, INFOBOX_CHARS)}`);
+  }
+  // the instant answers (direct answers lane): compact verbatim lines —
+  // short authoritative facts the overview must not re-derive
+  for (const entry of answers.slice(0, 3)) {
+    if (!entry.answer.trim()) {
+      continue;
+    }
+    const tag = entry.engine ? ` (${entry.engine})` : "";
+    lines.push(`[direct answer${tag}] ${entry.answer.trim().slice(0, ANSWER_CHARS)}`);
   }
   // the knowledge base's recall (PGlite reader cache, semantic+BM25
   // matched client-side): full-text heads of pages the user's PAST

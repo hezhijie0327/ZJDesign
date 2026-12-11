@@ -52,22 +52,29 @@ import type { OverviewPhase, OverviewState } from "./useOverview.ts";
  * which the card renders under its failed label.
  */
 
-/** Meta-row entry (the 12px toggle tier of "found N results · took X s"). */
+/** Meta-row entry (the 12px toggle tier of "found N results · took X s").
+ *  The chevron is a DISCLOSURE affordance and only renders when there is
+ *  content behind it (hasContent — the streamed text non-empty): a
+ *  not-yet-generated or failed overview reads as a plain action button
+ *  ("generate"), not as an expandable section. */
 export function OverviewTrigger({
   phase,
   open,
+  hasContent,
   onToggle,
 }: {
   phase: OverviewPhase;
   /** the card's visibility — the trigger is its disclosure */
   open: boolean;
+  /** the overview's streamed text is non-empty (the disclosure's payload) */
+  hasContent: boolean;
   onToggle: () => void;
 }) {
   const t = useZjT();
   return (
     <button
-      aria-controls="ai-answer-card"
-      aria-expanded={open}
+      aria-controls={hasContent ? "ai-answer-card" : undefined}
+      aria-expanded={hasContent ? open : undefined}
       className={`${META_TOGGLE} text-xs`}
       onClick={onToggle}
       type="button"
@@ -78,7 +85,7 @@ export function OverviewTrigger({
         : phase === "error"
           ? t("ai_overview_failed")
           : t("ai_overview")}
-      <ChevronDown className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
+      {hasContent ? <ChevronDown className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`} /> : null}
     </button>
   );
 }

@@ -388,7 +388,7 @@ export function AiOverviewDemo() {
             {t("demo.ai.reset")}
           </button>
         </div>
-        <OverviewTrigger onToggle={() => setOpen((v) => !v)} open={open} phase={phase} />
+        <OverviewTrigger hasContent={true} onToggle={() => setOpen((v) => !v)} open={open} phase={phase} />
         <Collapse open={open}>
           <div className="pt-3">
             <OverviewCard
