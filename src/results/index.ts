@@ -37,7 +37,7 @@ export * from "./FilesGrid.tsx";
 export * from "./GroupHeader.tsx";
 export * from "./InfiniteScroll.tsx";
 export * from "./Infobox.tsx";
-export { CategoryIcon, TorIcon } from "./icons.tsx";
+export { CategoryIcon } from "./icons.tsx";
 export * from "./image/ImageGrid.tsx";
 export * from "./image/Lightbox.tsx";
 export * from "./layout.ts";

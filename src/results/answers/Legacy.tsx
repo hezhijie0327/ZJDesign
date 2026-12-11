@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
+import { SiTorbrowser } from "@icons-pack/react-simple-icons";
 import { ShieldAlert } from "lucide-react";
 import { hostnameOf, newTabLinkProps } from "../../ai/url.ts";
 import { ClickToCopy } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { MONO_CHIP_TOUCH } from "../../styles/index.ts";
-import { TorIcon } from "../icons.tsx";
 import { useResultsSettings } from "../settingsContext.tsx";
 import type { AnswerData } from "../types.ts";
 import { UnitConverterAnswer } from "./UnitConverter.tsx";
@@ -37,7 +37,7 @@ export function LegacyAnswer({ answer }: { answer: Extract<AnswerData, { templat
     return (
       <div>
         <p className={`flex items-center gap-2 text-sm font-medium ${usingTor ? "text-ok" : "text-ink"}`}>
-          <TorIcon className="size-4 shrink-0" />
+          <SiTorbrowser className="size-4 shrink-0" />
           {usingTor ? t("tor_using") : t("tor_not_using")}
         </p>
         {data.ip ? (
