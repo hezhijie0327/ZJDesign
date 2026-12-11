@@ -42,6 +42,33 @@
     cursor: default;
   }
 
+  /* The <mark> ELEMENT default: the family marker-strip emphasis (paper.css
+     mark-highlight, §5.1/§7 — the ONE text emphasis), carried GLOBALLY so
+     any renderer emitting a bare mark (HTML-string surfaces, raw-html
+     lanes) gets the torn strip without per-project patches.  The UA's
+     opaque yellow background is the trap: the strip is the ::before and
+     paints INSIDE the element's box, so the element itself must go
+     transparent or the yellow swallows the torn paper whole.  Geometry
+     mirrors the mark-highlight utility verbatim. */
+  mark {
+    position: relative;
+    display: inline-block;
+    isolation: isolate;
+    padding: 0 0.1em;
+    background-color: transparent;
+    color: var(--ink);
+  }
+
+  mark::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0.45em -0.25em 0.08em;
+    background: var(--accent-soft);
+    clip-path: var(--torn-strip-clip);
+    transform: rotate(-0.5deg);
+  }
+
   /* Custom scrollbar (thin warm strip) */
   ::-webkit-scrollbar {
     width: 8px;

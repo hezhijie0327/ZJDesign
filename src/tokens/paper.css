@@ -219,12 +219,19 @@
    recipe (MD.mark), usable on any inline tag.  The strip paints behind the
    element's own text: isolation keeps the z-index:-1 pseudo inside the
    element's stacking context (above the card ground), and the inline-block
-   box wraps as a unit — a mark never splits across lines. */
+   box wraps as a unit — a mark never splits across lines.  The element
+   itself goes transparent: the UA paints <mark> with an opaque yellow
+   background, and the strip (the ::before) paints INSIDE that box —
+   without the reset the yellow swallows the torn paper whole.  The bare
+   element carries the same emphasis by default (tokens/base.css) — this
+   utility is for class-carrying renderers and the one place to tune the
+   shared geometry. */
 @utility mark-highlight {
   position: relative;
   display: inline-block;
   isolation: isolate;
   padding: 0 0.1em;
+  background-color: transparent;
 
   &::before {
     content: "";

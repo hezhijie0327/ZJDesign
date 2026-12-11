@@ -161,12 +161,9 @@
     overflow-wrap: break-word;
   }
 
-  .prose mark {
-    border-radius: 0.25rem;
-    background: var(--accent-soft);
-    color: var(--ink);
-    padding: 0 0.125rem;
-  }
+  /* (.prose mark's rounded pill is RETIRED: marks carry the family
+     marker-strip emphasis globally — tokens/base.css element default +
+     paper.css mark-highlight. One highlight, one style, everywhere.) */
 
   .prose kbd {
     display: inline-block;
@@ -533,12 +530,11 @@ details summary {
   }
 }
 
-.prose :where(mark):not(:where([class~="not-prose"] *)) {
-  padding: 0.05em 0.25em;
-  border-radius: 0.25rem;
-  background: var(--accent-soft);
-  color: var(--ink);
-}
+/* (.prose mark's unlayered pill override is RETIRED with the layered one
+   above: this rule outranked even the mark-highlight utility (unlayered
+   beats every cascade layer), so the strip could never show in prose.
+   Marks wear the family marker strip from the tokens/base.css element
+   default — one highlight, one style, everywhere.) */
 
 .prose :where(kbd):not(:where([class~="not-prose"] *)) {
   display: inline-block;
