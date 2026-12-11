@@ -14,6 +14,6 @@ export { memoryView } from "./memory.tsx";
 export { messageSubtaskView } from "./messageSubtask.ts";
 export { recallHistoryView } from "./recallHistory.tsx";
 export { recordFindingsView } from "./recordFindings.tsx";
-export { searchWebView } from "./searchWeb.ts";
+export { searchWebView } from "./searchWeb.tsx";
 export { setDeliverableView } from "./setDeliverable.tsx";
 export { updatePlanView } from "./updatePlan.tsx";

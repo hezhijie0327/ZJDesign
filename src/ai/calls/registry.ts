@@ -16,7 +16,7 @@ import { memoryView } from "./views/memory.tsx";
 import { messageSubtaskView } from "./views/messageSubtask.ts";
 import { recallHistoryView } from "./views/recallHistory.tsx";
 import { recordFindingsView } from "./views/recordFindings.tsx";
-import { searchWebView } from "./views/searchWeb.ts";
+import { searchWebView } from "./views/searchWeb.tsx";
 import { setDeliverableView } from "./views/setDeliverable.tsx";
 import { updatePlanView } from "./views/updatePlan.tsx";
 
