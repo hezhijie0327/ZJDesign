@@ -143,7 +143,7 @@ export const SlashMenu = Extension.create({
             }
             if (old && tr.selectionSet) {
               // the caret left the query span without a document change
-              const { from, to } = tr.selection;
+              const { to } = tr.selection;
               if (to < old.from || to > old.to) {
                 return null;
               }
