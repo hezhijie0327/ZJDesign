@@ -232,71 +232,60 @@ export function DebugPanels({
 
       <Collapse animateOnMount className={openPanel === "engines" ? "mt-2" : ""} open={openPanel === "engines"}>
         <div className={cn(CARD_FLAT, "px-4 py-3")}>
-          {/* one fixed-layout table for every engine: timings get seconds +
-              bar, unresponsive engines their error label + an empty track on
-              the same grid; table-fixed makes the w-24 truncation real */}
-          <table className="w-full table-fixed text-xs">
-            <tbody>
-              {data.unresponsive_engines.map(([name, errorMessage]) => (
-                <tr key={name}>
-                  <td className="w-24 truncate py-0.5 pr-2">
-                    <button
-                      className="text-left font-medium text-ink-2 hover:text-accent"
-                      onClick={() => {
-                        openOverlay(`/stats?engine=${encodeURIComponent(name)}`, t("engine_stats"));
-                      }}
-                      type="button"
-                    >
-                      {name}
-                    </button>
-                  </td>
-                  <td className="py-0.5">
-                    <div className="flex items-center gap-2">
-                      {/* right-aligned into the seconds column: the error's
-                          right edge lines up with the digits / bar start */}
-                      <span
-                        className="inline-flex w-24 shrink-0 items-center justify-end gap-1 truncate text-danger"
-                        dir="auto"
-                        title={errorMessage}
-                      >
-                        <AlertTriangle aria-hidden="true" className="size-3 shrink-0" />
-                        <span className="truncate">{errorMessage}</span>
-                      </span>
-                      <span aria-hidden="true" className="h-1.5 flex-1">
-                        <Meter max={1} trackClassName="h-1.5 flex-1" value={0} />
-                      </span>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {data.timings.map((timing) => (
-                <tr key={timing.name}>
-                  <td className="w-24 truncate py-0.5 pr-2">
-                    <button
-                      className="text-left text-ink-2 hover:text-accent"
-                      onClick={() => {
-                        openOverlay(`/stats?engine=${encodeURIComponent(timing.name)}`, t("engine_stats"));
-                      }}
-                      type="button"
-                    >
-                      {timing.name}
-                    </button>
-                  </td>
-                  <td className="py-0.5">
-                    <div className="flex items-center gap-2">
-                      <span className="w-24 shrink-0 text-right text-ink-3">{round1(timing.time)}</span>
+          {/* ONE compact grid, slowest first: failures pinned on top with
+              their error label, timings sorted descending — half the height
+              of the old single-column bar table and the actionable engines
+              lead. Two columns on sm+ (one on phones); a row is the engine
+              name, its seconds (or the truncated error) and a slim bar. */}
+          <div className="grid grid-cols-1 gap-x-6 text-xs sm:grid-cols-2">
+            {[
+              ...data.unresponsive_engines.map(([name, errorMessage]) => ({
+                errorMessage,
+                name,
+                time: null as number | null,
+              })),
+              ...[...data.timings]
+                .sort((a, b) => b.time - a.time)
+                .map((timing) => ({ errorMessage: null as string | null, name: timing.name, time: timing.time })),
+            ].map((row) => (
+              <div className="flex min-w-0 items-center gap-2 py-0.5" key={row.name}>
+                <button
+                  className={cn(
+                    "w-20 shrink-0 truncate text-left hover:text-accent",
+                    row.errorMessage ? "font-medium text-ink-2" : "text-ink-2",
+                  )}
+                  onClick={() => {
+                    openOverlay(`/stats?engine=${encodeURIComponent(row.name)}`, t("engine_stats"));
+                  }}
+                  type="button"
+                >
+                  {row.name}
+                </button>
+                {row.errorMessage ? (
+                  <span
+                    className="inline-flex min-w-0 flex-1 items-center justify-end gap-1 truncate text-danger"
+                    dir="auto"
+                    title={row.errorMessage}
+                  >
+                    <AlertTriangle aria-hidden="true" className="size-3 shrink-0" />
+                    <span className="truncate">{row.errorMessage}</span>
+                  </span>
+                ) : (
+                  <>
+                    <span className="w-8 shrink-0 text-right tabular-nums text-ink-3">{round1(row.time ?? 0)}</span>
+                    <span aria-hidden="true" className="h-1.5 min-w-0 flex-1">
                       <Meter
                         fillClassName="bg-accent/70"
                         max={maxTime}
-                        trackClassName="h-1.5 flex-1"
-                        value={timing.time}
+                        trackClassName="h-1.5 min-w-0 flex-1"
+                        value={row.time ?? 0}
                       />
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                    </span>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       </Collapse>
     </div>
