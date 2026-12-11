@@ -92,7 +92,7 @@ export function SendButton({
       <button
         aria-label={labels?.send ?? t("chat.send")}
         className={cn(
-          "grid h-9 w-12 place-items-center rounded-l-lg bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50",
+          "grid h-9 w-12 place-items-center rounded-l-full bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50",
         )}
         disabled={disabled}
         title={labels?.send ?? t("chat.send")}
@@ -106,7 +106,7 @@ export function SendButton({
         aria-haspopup="menu"
         aria-label={sendKeyLabels?.enterSend === undefined ? t("chat.sendKey.title") : undefined}
         className={cn(
-          "grid w-6 place-items-center rounded-r-lg bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover",
+          "grid w-6 place-items-center rounded-r-full bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover",
           menuOpen && "rounded-l-none",
         )}
         title={t("chat.sendKey.title")}
