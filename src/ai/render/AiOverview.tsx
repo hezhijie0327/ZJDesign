@@ -4,7 +4,7 @@
 // enough to ride the results stylesheet; the woff2 fonts load on demand)
 import "katex/dist/katex.min.css";
 
-import { LexicalEditor } from "@hezhijie0327/zjdesign/editor";
+import { TipTapEditor } from "@hezhijie0327/zjdesign/editor";
 import { Tape } from "@hezhijie0327/zjdesign/paper";
 import {
   ArrowUp,
@@ -395,7 +395,7 @@ export function OverviewCard({
                           "zjs-print-hide mt-2 p-3 transition-colors focus-within:border-accent",
                         )}
                       >
-                        <LexicalEditor
+                        <TipTapEditor
                           className="rounded-none border-0 focus-within:border-transparent"
                           editableProps={{
                             onKeyDown: (event) => {

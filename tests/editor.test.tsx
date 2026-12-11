@@ -1,7 +1,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { LexicalEditor } from "../src/editor/index.ts";
+import { TipTapEditor } from "../src/editor/index.ts";
 
 afterEach(() => {
   cleanup();
@@ -9,7 +9,7 @@ afterEach(() => {
 
 function Harness() {
   const [value, setValue] = useState("# draft");
-  return <LexicalEditor label="Editor" onChange={setValue} placeholder="Say something…" value={value} />;
+  return <TipTapEditor label="Editor" onChange={setValue} placeholder="Say something…" value={value} />;
 }
 
 /** the suggestion-adoption / draft-restore path: the host replaces the value
@@ -18,7 +18,7 @@ function CaretHost() {
   const [value, setValue] = useState("alpha beta");
   return (
     <>
-      <LexicalEditor label="Caret" onChange={setValue} value={value} />
+      <TipTapEditor label="Caret" onChange={setValue} value={value} />
       <button onClick={() => setValue("alpha beta gamma")} type="button">
         Adopt
       </button>
@@ -26,7 +26,7 @@ function CaretHost() {
   );
 }
 
-describe("LexicalEditor", () => {
+describe("TipTapEditor", () => {
   it("mounts the realtime surface: the toolbar rides it and the initial markdown imports as rich text", () => {
     render(<Harness />);
     const surface = screen.getByRole("textbox", { name: "Editor" });
@@ -40,7 +40,7 @@ describe("LexicalEditor", () => {
 
   it("composer knobs: maxHeight caps the surface and editableProps land on it", () => {
     render(
-      <LexicalEditor
+      <TipTapEditor
         editableProps={{ "aria-multiline": "true" }}
         label="Composer"
         maxHeight="12rem"

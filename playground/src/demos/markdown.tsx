@@ -1,4 +1,4 @@
-import { LexicalEditor } from "@hezhijie0327/zjdesign/editor";
+import { TipTapEditor } from "@hezhijie0327/zjdesign/editor";
 import { Reader, TableOfContents } from "@hezhijie0327/zjdesign/layout";
 import { extractToc, Markdown, Streamdown } from "@hezhijie0327/zjdesign/markdown";
 import { useEffect, useState } from "react";
@@ -454,7 +454,7 @@ export function EditorDemo() {
   return (
     <DemoCard>
       <div className="space-y-6">
-        <LexicalEditor
+        <TipTapEditor
           label={t("demo.markdown.editorLabel")}
           minHeight="10rem"
           onChange={setDraft}
@@ -469,7 +469,7 @@ export function EditorDemo() {
               submit();
             }}
           >
-            <LexicalEditor
+            <TipTapEditor
               className="border-0 focus-within:border-transparent"
               editableProps={{
                 onKeyDown: (event) => {

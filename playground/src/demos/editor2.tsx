@@ -1,4 +1,4 @@
-import { LexicalEditor } from "@hezhijie0327/zjdesign/editor";
+import { TipTapEditor } from "@hezhijie0327/zjdesign/editor";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
@@ -21,7 +21,7 @@ export function LexicalEditorDemo() {
   return (
     <DemoCard>
       <div className="space-y-4">
-        <LexicalEditor
+        <TipTapEditor
           label={t("demoTitle.editor.lexical")}
           minHeight="18rem"
           onChange={setValue}

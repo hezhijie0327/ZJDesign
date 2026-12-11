@@ -1,22 +1,34 @@
-/* The Lexical editor surface (the zjs-le-* theme classes the editorTheme
-   consumes). Scoped class names — no Tailwind compile dependency, plain
-   cascade CSS over the family tokens. */
+/* The editor surface (the family editor visual language). TipTap renders
+   semantic HTML (p/h1/h2/h3/ul/ol/blockquote/pre/code/a) — the styles hang
+   off the tag selectors under the surface class. Scoped class names — no
+   Tailwind compile dependency, plain cascade CSS over the family tokens.
+   The class is ENGINE-AGNOSTIC (.zjs-editor, not editor-engine-specific):
+   the underlying engine can be swapped without touching this file. */
 
-.zjs-le-surface {
+.zjs-editor {
   font-family: var(--font-sans);
   caret-color: var(--accent);
 }
 
-.zjs-le-surface:focus {
+.zjs-editor:focus {
   outline: none;
 }
 
-.zjs-le-surface .zjs-le-par {
+.zjs-editor p {
   margin: 0 0 0.5em;
   min-height: 1.4em;
 }
 
-.zjs-le-surface .zjs-le-h1 {
+/* the Placeholder extension: the empty first paragraph's ghost text */
+.zjs-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--ink-3);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+.zjs-editor h1 {
   font-family: var(--font-serif);
   font-size: 1.35em;
   font-weight: 700;
@@ -24,7 +36,7 @@
   color: var(--ink);
 }
 
-.zjs-le-surface .zjs-le-h2 {
+.zjs-editor h2 {
   font-family: var(--font-serif);
   font-size: 1.15em;
   font-weight: 700;
@@ -32,7 +44,7 @@
   color: var(--ink);
 }
 
-.zjs-le-surface .zjs-le-h3 {
+.zjs-editor h3 {
   font-family: var(--font-serif);
   font-size: 1em;
   font-weight: 700;
@@ -40,7 +52,7 @@
   color: var(--ink);
 }
 
-.zjs-le-surface .zjs-le-quote {
+.zjs-editor blockquote {
   border-inline-start: 3px solid var(--accent-strong);
   color: var(--ink-2);
   font-style: italic;
@@ -48,31 +60,59 @@
   padding: 0.15em 0 0.15em 0.9em;
 }
 
-.zjs-le-surface .zjs-le-ul,
-.zjs-le-surface .zjs-le-ol {
+.zjs-editor ul,
+.zjs-editor ol {
   margin: 0.4em 0 0.6em;
   padding-inline-start: 1.5em;
 }
 
-.zjs-le-surface .zjs-le-ul {
+.zjs-editor ul {
   list-style: disc;
 }
 
-.zjs-le-surface .zjs-le-ol {
+.zjs-editor ol {
   list-style: decimal;
 }
 
-.zjs-le-surface .zjs-le-li-nested {
-  list-style: circle;
+/* the task lists: the checkbox rows (- [ ] / - [x]) */
+.zjs-editor ul[data-type="taskList"] {
+  list-style: none;
+  padding-inline-start: 0.2em;
 }
 
-.zjs-le-surface .zjs-le-link {
+.zjs-editor ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+}
+
+.zjs-editor ul[data-type="taskList"] li > label {
+  margin-top: 0.15em;
+  flex-shrink: 0;
+}
+
+.zjs-editor ul[data-type="taskList"] li > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.zjs-editor ul[data-type="taskList"] input[type="checkbox"] {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.zjs-editor ul[data-type="taskList"] li[data-checked="true"] > div {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+
+.zjs-editor a {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-.zjs-le-surface .zjs-le-inline-code {
+.zjs-editor code {
   background: var(--surface-2);
   border-radius: 4px;
   font-family: var(--font-mono);
@@ -80,7 +120,7 @@
   padding: 0.1em 0.35em;
 }
 
-.zjs-le-surface .zjs-le-code {
+.zjs-editor pre {
   background: var(--code-bg);
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -88,34 +128,28 @@
   font-family: var(--font-mono);
   font-size: 0.85em;
   margin: 0.6em 0;
+  overflow-x: auto;
   padding: 0.75em 1em;
   white-space: pre-wrap;
   tab-size: 2;
 }
 
-.zjs-le-surface .zjs-le-token-comment {
+.zjs-editor pre code {
+  background: none;
+  border-radius: 0;
+  font-size: inherit;
+  padding: 0;
+}
+
+/* the autocomplete ghost: the navigated candidate's remainder, dimmed
+   after the caret — a decoration, never document content */
+.zjs-editor .zjs-editor-ghost {
   color: var(--ink-3);
-  font-style: italic;
-}
-
-.zjs-le-surface .zjs-le-token-keyword {
-  color: var(--accent);
-}
-
-.zjs-le-surface .zjs-le-token-string {
-  color: var(--ok);
-}
-
-.zjs-le-surface .zjs-le-token-number {
-  color: var(--warning);
-}
-
-.zjs-le-surface .zjs-le-token-attr,
-.zjs-le-surface .zjs-le-token-at {
-  color: var(--accent-hover);
+  pointer-events: none;
+  user-select: none;
 }
 
 /* the selection on the paper ground: the highlighter sweep */
-.zjs-le-surface ::selection {
+.zjs-editor ::selection {
   background: color-mix(in oklab, var(--highlight-bg) 72%, transparent);
 }
