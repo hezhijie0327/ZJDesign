@@ -143,6 +143,7 @@
     "@icons-pack/react-simple-icons": "^13.16.0",
     "@tiptap/core": "^3.35.2",
     "@tiptap/extension-placeholder": "^3.35.2",
+    "@tiptap/extension-table": "^3.35.2",
     "@tiptap/extension-task-item": "^3.35.2",
     "@tiptap/extension-task-list": "^3.35.2",
     "@tiptap/pm": "^3.35.2",

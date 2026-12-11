@@ -2,6 +2,7 @@
 
 import { Extension } from "@tiptap/core";
 import Placeholder from "@tiptap/extension-placeholder";
+import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
 import TaskItem from "@tiptap/extension-task-item";
 import TaskList from "@tiptap/extension-task-list";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
@@ -14,6 +15,7 @@ import { Markdown } from "tiptap-markdown";
 
 import { cn } from "../../styles/index.ts";
 import { TipTapBubbleMenu } from "./TipTapBubbleMenu.tsx";
+import { SlashMenu, TipTapSlashMenu } from "./TipTapSlashMenu.tsx";
 import { TipTapToolbar } from "./TipTapToolbar.tsx";
 
 export interface TipTapEditorProps {
@@ -225,6 +227,14 @@ export function TipTapEditor({
             }),
             TaskList,
             TaskItem.configure({ nested: true }),
+            // the toolbar's table insert: a real table NODE — tiptap-markdown
+            // serializes it to GFM (a snippet's newlines could not survive the
+            // export)
+            Table.configure({ resizable: false }),
+            TableRow,
+            TableHeader,
+            TableCell,
+            SlashMenu,
             Markdown,
             Placeholder.configure({
               placeholder: placeholder ?? "",
@@ -347,6 +357,7 @@ export function TipTapEditor({
   return (
     <div className={cn("group relative", className)} {...dynamicAttrs} onKeyDownCapture={onKeyDownCapture}>
       {toolbar && editor ? <TipTapToolbar editor={editor} /> : null}
+      {toolbar && editor ? <TipTapSlashMenu editor={editor} /> : null}
       <EditorContent editor={editor} />
       {toolbar && editor ? <TipTapBubbleMenu editor={editor} /> : null}
     </div>

@@ -33,9 +33,10 @@ describe("TipTapEditor", () => {
     expect(surface.getAttribute("contenteditable")).toBeTruthy();
     // `# draft` imported as an H1 — the text lands inside the surface
     expect(surface.textContent).toContain("draft");
-    // the format toolbar is present (bold … quote)
+    // the format toolbar is present (bold … the numbered list) — the block
+    // inserts live behind the slash menu now, not on the row
     expect(screen.getByRole("button", { name: "Bold" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Quote" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Numbered list" })).toBeTruthy();
   });
 
   it("composer knobs: maxHeight caps the surface and editableProps land on it", () => {
