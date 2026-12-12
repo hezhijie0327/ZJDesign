@@ -240,6 +240,7 @@ export function Dropdown({
     <div className={cn("relative", className)} ref={rootRef}>
       <button
         aria-activedescendant={open && active >= 0 ? `${menuId}-${active}` : undefined}
+        aria-controls={open ? menuId : undefined}
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={accessibleName}
@@ -293,6 +294,7 @@ export function Dropdown({
                 menuClassName,
               )}
               inert={menuClosing || undefined}
+              id={menuId}
               ref={menuRef}
               role="listbox"
               style={menuStyle}
@@ -311,10 +313,17 @@ export function Dropdown({
                         index === active && "bg-surface-2",
                       )}
                       onClick={() => pick(index)}
+                      onMouseDown={(event) => {
+                        // the combobox owns focus (aria-activedescendant):
+                        // clicking an option must not move focus into the
+                        // listbox, or Tab would resume from there
+                        event.preventDefault();
+                      }}
                       onMouseEnter={() => {
                         setActive(index);
                       }}
                       role="option"
+                      tabIndex={-1}
                       type="button"
                     >
                       <span className="flex min-w-0 items-center gap-2">

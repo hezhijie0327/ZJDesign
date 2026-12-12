@@ -52,3 +52,9 @@ if (typeof Range !== "undefined" && typeof Range.prototype.getBoundingClientRect
     return new DOMRect(0, 0, 0, 0);
   };
 }
+
+// jsdom lacks Element.scrollIntoView — actively-navigated menus
+// (Dropdown/Segmented) keep the highlighted row visible
+if (typeof Element !== "undefined" && typeof Element.prototype.scrollIntoView !== "function") {
+  Element.prototype.scrollIntoView = function scrollIntoView() {};
+}

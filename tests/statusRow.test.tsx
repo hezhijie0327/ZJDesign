@@ -19,6 +19,14 @@ describe("StatusChip", () => {
     render(<StatusChip text="demo" tone="demo" />);
     expect(screen.getByRole("img").className).toContain("text-accent");
   });
+
+  it("carries the danger tone and the compact tier", () => {
+    render(<StatusChip size="compact" text="unlinked" tone="danger" />);
+    const chip = screen.getByRole("img", { name: "unlinked" });
+    expect(chip.className).toContain("text-danger");
+    expect(chip.className).toContain("font-mono");
+    expect(chip.firstElementChild?.className).toContain("bg-danger");
+  });
 });
 
 describe("StatusRow", () => {

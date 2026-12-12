@@ -10,6 +10,7 @@ import {
   PAGER_BTN_ON,
   PANEL_ROW,
   PANEL_STATE_CHIP,
+  STATUS_CHIP,
 } from "../../styles/index.ts";
 
 /** The panel furniture shared by the slide-in panels (preferences,
@@ -223,13 +224,14 @@ export function SectionLabel({ actions, label }: SectionLabelProps) {
 export { SettingsCard as Card } from "./SettingParts.tsx";
 
 /** How one hardware link reads right now. */
-export type StatusTone = "ok" | "pending" | "demo" | "idle";
+export type StatusTone = "ok" | "pending" | "demo" | "idle" | "danger";
 
 const CHIP_TONE: Record<StatusTone, string> = {
   ok: "border-ok/60 text-ok",
   demo: "border-accent/60 text-accent",
   pending: "text-ink-3",
   idle: "text-ink-3",
+  danger: "border-danger/60 text-danger",
 };
 
 const DOT_TONE: Record<StatusTone, string> = {
@@ -237,13 +239,28 @@ const DOT_TONE: Record<StatusTone, string> = {
   demo: "bg-accent-strong",
   pending: "bg-warning",
   idle: "bg-line",
+  danger: "bg-danger",
 };
 
 /** The panel status chip: a dot + text readout of one link's state,
- *  assembled from the family fragments once instead of per row. */
-export function StatusChip({ tone, text }: { tone: StatusTone; text: string }) {
+ *  assembled from the family fragments once instead of per row. `compact`
+ *  drops to the 11px mono STATUS_CHIP tier for dense readouts (status
+ *  strips, card footers) while keeping the same dot language. */
+export function StatusChip({
+  tone,
+  text,
+  size = "default",
+}: {
+  tone: StatusTone;
+  text: string;
+  size?: "default" | "compact";
+}) {
   return (
-    <span role="img" aria-label={text} className={cn(PANEL_STATE_CHIP, CHIP_TONE[tone])}>
+    <span
+      role="img"
+      aria-label={text}
+      className={cn(size === "compact" ? STATUS_CHIP : PANEL_STATE_CHIP, CHIP_TONE[tone])}
+    >
       <span aria-hidden="true" className={cn("size-1.5 rounded-full", DOT_TONE[tone])} />
       {text}
     </span>

@@ -1,5 +1,3 @@
-import { useRef } from "react";
-
 import { cn, SEGMENT, SEGMENT_ITEM_OFF, SEGMENT_ITEM_ON } from "../../styles/index.ts";
 
 export interface SegmentedProps<T extends string | number> {
