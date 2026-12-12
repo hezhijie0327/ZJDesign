@@ -69,7 +69,7 @@ export const FAMILY_GLYPHS = {
   search: "M51 16 A35 35 0 1 0 51.01 16 M64 60 L82 78",
   /** ZJStudio: the fridge magnet (tile frame + generated picture + sun) */
   studio:
-    "M25 15 H64 A10 10 0 0 1 74 25 V64 A10 10 0 0 1 64 74 H25 A10 10 0 0 1 15 64 V25 A10 10 0 0 1 25 15 Z M74 54.5 L64 44.5 A6.5 6.5 0 0 0 55 44.5 L25 74 M60 27 A5 5 0 1 0 60.01 27",
+    "M25 15 H64 A10 10 0 0 1 74 25 V64 A10 10 0 0 1 64 74 H25 A10 10 0 0 1 15 64 V25 A10 10 0 0 1 25 15 Z M74 54.5 L64 44.5 A6.5 6.5 0 0 0 55 44.5 L25 74 M60 32 L60.01 32",
   /** ZJDesign: the bento panels */
   design: "M18 18 H60 V82 H18 Z M70 18 H84 V62 H70 Z",
 } as const;
