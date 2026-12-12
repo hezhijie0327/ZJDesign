@@ -1,11 +1,12 @@
 import { CODE_LANGS } from "./CodeCard.tsx";
 import { escapeHtml } from "./escapeHtml.ts";
+import { SHIKI_DARK, SHIKI_LIGHT } from "./shikiThemes.ts";
 
 /** WCAG high-contrast dual themes for build-time / static Shiki highlighting
  *  (`defaultColor: false` emits `--shiki-light` / `--shiki-dark` variables so
- *  `.prose .code-card` cross-fades cleanly with the site theme). */
-export const SHIKI_LIGHT = "github-light-high-contrast";
-export const SHIKI_DARK = "github-dark-high-contrast";
+ *  `.prose .code-card` cross-fades cleanly with the site theme). The names
+ *  live in shikiThemes.ts (the runtime CodeCard consumes the same pair). */
+export { SHIKI_DARK, SHIKI_LIGHT };
 
 export interface CodeHighlighterOptions {
   langs?: readonly string[];

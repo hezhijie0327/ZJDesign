@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
 import { useCopy } from "../hooks/index.ts";
+import { useZjT } from "../i18n/index.ts";
 import { cn } from "../styles/index.ts";
 import { MD } from "./md.ts";
+import { SHIKI_DARK, SHIKI_LIGHT } from "./shikiThemes.ts";
 
 type ShikiEngine = Awaited<ReturnType<typeof import("shiki").createHighlighter>>;
 
@@ -43,7 +45,7 @@ async function highlighterFor(): Promise<ShikiEngine | null> {
   try {
     highlighterPromise ??= import("shiki").then((shiki) =>
       shiki.createHighlighter({
-        themes: ["github-light", "github-dark"],
+        themes: [SHIKI_LIGHT, SHIKI_DARK],
         langs: [...CODE_LANGS],
       }),
     );
@@ -59,10 +61,12 @@ async function highlighterFor(): Promise<ShikiEngine | null> {
  *  the inline values and the DARK theme as `--shiki-dark:*` variables; the
  *  palette flips via a css rule re-pointing `color` at the variable (the
  *  package prose.css `.dark .code-card` rule) — no re-highlight on a
- *  theme change. shiki v4 takes exactly `{ light, dark }`. */
+ *  theme change. shiki v4 takes exactly `{ light, dark }`; the pair is the
+ *  family's ONE high-contrast palette (shikiThemes.ts), matching the
+ *  build-time `createCodeHighlighter`. */
 const dualTheme = {
-  light: "github-light",
-  dark: "github-dark",
+  light: SHIKI_LIGHT,
+  dark: SHIKI_DARK,
 };
 
 export interface CodeCardProps {
@@ -81,6 +85,7 @@ export function CodeCard({ code, lang }: CodeCardProps) {
   const supported = (CODE_LANGS as readonly string[]).includes(norm) && norm !== "text";
   const [html, setHtml] = useState<string | null>(null);
   const { copied, copy } = useCopy();
+  const t = useZjT();
   const rootRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -123,15 +128,15 @@ export function CodeCard({ code, lang }: CodeCardProps) {
       <div className="flex items-center justify-between border-b border-line/70 px-3 py-1.5">
         <span className="font-mono text-[0.7rem] tracking-wider text-ink-3">{norm}</span>
         <button
-          aria-label="Copy code"
+          aria-label={t("copy.code")}
           className="font-mono text-[0.7rem] text-ink-3 transition-colors hover:text-accent"
           onClick={() => {
             void copy(code);
           }}
-          title="Copy"
+          title={t("copy.idle")}
           type="button"
         >
-          {copied ? "copied ✓" : "copy"}
+          {copied ? `${t("copy.copied")} ✓` : t("copy.idle")}
         </button>
       </div>
       {/* shiki output is generated html from a trusted local engine: the

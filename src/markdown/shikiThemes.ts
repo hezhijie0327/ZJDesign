@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
+
+/** The WCAG high-contrast dual-theme pair — the ONE shiki palette for the
+ *  family, runtime (`CodeCard`) and build-time (`createCodeHighlighter`)
+ *  alike. Plain `github-dark` fails the 4.5:1 comment-token floor; the
+ *  high-contrast variants clear it on every tier. */
+export const SHIKI_LIGHT = "github-light-high-contrast";
+export const SHIKI_DARK = "github-dark-high-contrast";
