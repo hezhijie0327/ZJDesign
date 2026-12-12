@@ -12,17 +12,7 @@ import {
 import { cn } from "../../styles/index.ts";
 
 export type FileType =
-  | "pdf"
-  | "doc"
-  | "sheet"
-  | "slide"
-  | "image"
-  | "audio"
-  | "video"
-  | "code"
-  | "archive"
-  | "text"
-  | "file";
+  "pdf" | "doc" | "sheet" | "slide" | "image" | "audio" | "video" | "code" | "archive" | "text" | "file";
 
 const EXT_MAP: Record<string, FileType> = {};
 const register = (kind: FileType, exts: string[]) => {
