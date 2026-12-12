@@ -19,10 +19,13 @@ export interface FamilyMarkProps {
   label?: string;
   /** Hide the signature anchor dot (glyph-only lockup) */
   hideDot?: boolean;
+  /** Stroke weight (the golden-ratio spec's 13; composite-detail glyphs
+   *  that pack more line work — ZJStudio's magnet — pass a lighter 10) */
+  strokeWidth?: number;
   className?: string;
 }
 
-export function FamilyMark({ glyph, size = 30, label, hideDot = false, className }: FamilyMarkProps) {
+export function FamilyMark({ glyph, size = 30, label, hideDot = false, strokeWidth = 13, className }: FamilyMarkProps) {
   const gradientId = useId();
   return (
     <svg
@@ -41,15 +44,32 @@ export function FamilyMark({ glyph, size = 30, label, hideDot = false, className
           <stop offset="100%" stopColor="#E2A318" />
         </linearGradient>
       </defs>
-      <path d={glyph} stroke={`url(#${gradientId})`} strokeLinecap="round" strokeLinejoin="round" strokeWidth="13" />
+      <path
+        d={glyph}
+        stroke={`url(#${gradientId})`}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={strokeWidth}
+      />
       {!hideDot && <circle cx="81" cy="81" fill="#E2A318" r="8" />}
     </svg>
   );
 }
 
-/** Product glyphs (the favicon artwork's stroke paths — the ZJBlog Z is
- *  the reference). */
+/** Product glyphs (the favicon artwork's stroke paths, redrawn inside the
+ *  same optical box — the ZJBlog Z is the reference). ZJStudio's magnet
+ *  reproduces the shipped 2026-11 "fridge magnet" face (tile + mountain +
+ *  sun) as one stroked path at weight 10; ZJKVM keeps its device face. */
 export const FAMILY_GLYPHS = {
   /** ZJBlog: the single-stroke Z */
   blog: "M 22 22 H 76 L 22 74 H 56",
+  /** ZJKVM: container + play symbol */
+  kvm: "M 78 55 V 27 A 11 11 0 0 0 67 16 H 26 A 11 11 0 0 0 15 27 V 63 A 11 11 0 0 0 26 74 H 60 M 32 37 L 45 45 L 32 53",
+  /** ZJSearch: the magnifier lens + handle */
+  search: "M51 16 A35 35 0 1 0 51.01 16 M64 60 L82 78",
+  /** ZJStudio: the fridge magnet (tile frame + generated picture + sun) */
+  studio:
+    "M25 15 H64 A10 10 0 0 1 74 25 V64 A10 10 0 0 1 64 74 H25 A10 10 0 0 1 15 64 V25 A10 10 0 0 1 25 15 Z M74 54.5 L64 44.5 A6.5 6.5 0 0 0 55 44.5 L25 74 M60 27 A5 5 0 1 0 60.01 27",
+  /** ZJDesign: the bento panels */
+  design: "M18 18 H60 V82 H18 Z M70 18 H84 V62 H70 Z",
 } as const;

@@ -256,6 +256,13 @@
    of 2560, 80% of 3840 — capped at 240rem. */
 :root {
   --frame-measure: min(240rem, 70vw + 24rem);
+  /* The family long-form root (DESIGN.md §4): the ONE definition of the
+     editorial reading scale. `prose.css` and consumer roots that need the
+     same voice (ZJSearch's .zjs-prose) consume the variable — never a
+     re-typed clamp. The overview twins scale it: calc(var(--prose-size) *
+     ratio). */
+  --prose-size: clamp(1rem, 0.97rem + 0.14vw, 1.0625rem);
+  --prose-leading: 1.8;
 }
 
 /* The family breakpoint ladder: Tailwind's defaults plus one named tier at
