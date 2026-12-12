@@ -421,7 +421,7 @@ export const GROUPS: DemoGroup[] = [
       },
       {
         id: "favicon",
-        title: "FaviconMark",
+        title: "Favicon",
         titleKey: `demoTitle.data.favicon` as StringKey,
         descKey: "demo.data.faviconDesc",
         component: demo("data", "FaviconDemo"),
