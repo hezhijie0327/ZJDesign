@@ -62,7 +62,7 @@ export function Popover({
     else if (align === "center") desired = rect.left + rect.width / 2 - width / 2;
     const clamped = Math.min(Math.max(desired, margin), Math.max(margin, window.innerWidth - margin - width));
     setShiftX(clamped - desired);
-  }, [open, side, align, anchorRef]);
+  }, [open, render, side, align, anchorRef]);
 
   useEffect(() => {
     if (!open) return;
@@ -70,6 +70,11 @@ export function Popover({
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
       if (panelRef.current?.contains(target) || anchorRef.current?.contains(target)) {
+        return;
+      }
+      // a portaled menu (Dropdown/Combobox listbox) belongs to the panel's
+      // interaction even though it lives outside the DOM subtree
+      if (target instanceof Element && target.closest('[role="listbox"]')) {
         return;
       }
       onClose();
