@@ -259,6 +259,25 @@ export function GroupAvatarDemo() {
   );
 }
 
+/** The demonstration the component tier no longer carries: the SOURCE
+    belongs to the caller (a public favicon service here), the component
+    only renders — and a failed load lands on FaviconMark, the Tor glyph
+    for .onion addresses. */
+function ExternalFavicon({ domain }: { domain: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return <FaviconMark address={domain} className="size-4 shrink-0" />;
+  }
+  return (
+    <img
+      alt=""
+      className="size-4 shrink-0 rounded"
+      onError={() => setFailed(true)}
+      src={`https://icons.duckduckgo.com/ip3/${domain}.ico`}
+    />
+  );
+}
+
 export function FaviconDemo() {
   const { t } = useT();
   return (
@@ -268,10 +287,11 @@ export function FaviconDemo() {
           "github.com",
           "developer.mozilla.org",
           "lobehub.com",
+          "not-a-real-domain.invalid",
           "2gzyxa5ihm7nsggfxnu52rck2vv4rvmdlkiu3zzui5du4xyclen53wid.onion",
         ].map((site) => (
           <span className="flex items-center gap-2 font-mono text-xs text-ink-2" key={site}>
-            <FaviconMark address={site} className="size-4 shrink-0" /> {site}
+            <ExternalFavicon domain={site} /> {site}
           </span>
         ))}
         <span className="flex items-center gap-2 font-mono text-xs text-ink-2">
