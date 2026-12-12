@@ -196,6 +196,11 @@ export const MODAL_SCRIM = "fixed inset-0 z-100 flex items-center justify-center
  *  translucent paper, hairline, blur. Positioning stays with the caller
  *  (absolute/fixed is the composition's business, not the shell's). */
 export const CANVAS_PANEL = "rounded-lg border border-line bg-bg/92 backdrop-blur-md";
+
+/** The floating canvas pill: stage-overlay chips (view strips, zoom
+ *  badges, hint bars) — translucent paper, hairline, card elevation.
+ *  Positioning stays with the caller, like CANVAS_PANEL. */
+export const CANVAS_PILL = "rounded-full border border-line/40 bg-bg/85 shadow-card backdrop-blur";
 export const MODAL_PANEL = "relative w-full overflow-hidden text-left";
 
 /** Bottom sheet (mobile panels / keyboards) */
