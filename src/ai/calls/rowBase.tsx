@@ -29,11 +29,20 @@ import type { AiSearchCall, AiSearchSource } from "../types.ts";
     the img's own onError, the result-thumbnail way). A hidden-service
     source falls back to the Tor glyph instead of the generic globe. */
 function SourceFavicon({ src, host }: { src: string; host: string }) {
-  const [failed, markFailed] = useImgFallback(src);
+  const [failed, markFailed, ref] = useImgFallback(src, { graceMs: 8000 });
   if (failed) {
     return <FaviconMark address={host} className="size-3.5 shrink-0 text-ink-3" />;
   }
-  return <img alt="" aria-hidden="true" className="size-3.5 rounded object-contain" onError={markFailed} src={src} />;
+  return (
+    <img
+      alt=""
+      aria-hidden="true"
+      className="size-3.5 rounded object-contain"
+      onError={markFailed}
+      ref={ref}
+      src={src}
+    />
+  );
 }
 
 export function rawArgsOf(call: AiSearchCall): string | null {

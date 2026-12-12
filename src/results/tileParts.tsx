@@ -2,7 +2,6 @@
 
 import { Calendar, Eye, type LucideIcon, User, X } from "lucide-react";
 import type { ReactNode } from "react";
-import { useState } from "react";
 import { FaviconMark } from "../atoms/Favicon/index.ts";
 import { useImgFallback } from "../hooks/index.ts";
 import { isOnionUrl } from "../lib/onion.ts";
@@ -20,12 +19,12 @@ export function TileBadge({ children, className = "" }: { children: ReactNode; c
     A hidden-service result falls back to the Tor glyph — and a tile with neither
     a favicon nor an onion address renders no badge at all. */
 export function TileFavicon({ src, url }: { src?: string; url?: string }) {
-  const [failed, setFailed] = useState(!src);
+  const [failed, markFailed, ref] = useImgFallback(src, { graceMs: 8000 });
   const onion = url ? isOnionUrl(url) : false;
   if (!src && !onion) {
     return null;
   }
-  if (failed || !src) {
+  if (failed) {
     return (
       <span className="absolute bottom-2 left-2 flex size-6 items-center justify-center rounded-full bg-white ring-1 ring-white/25">
         <FaviconMark address={url ?? ""} className="size-3.5 text-ink-2" />
@@ -38,7 +37,8 @@ export function TileFavicon({ src, url }: { src?: string; url?: string }) {
       className="absolute bottom-2 left-2 size-6 rounded-full bg-white object-contain ring-1 ring-white/25"
       decoding="async"
       loading="lazy"
-      onError={() => setFailed(true)}
+      onError={markFailed}
+      ref={ref}
       src={src}
     />
   );

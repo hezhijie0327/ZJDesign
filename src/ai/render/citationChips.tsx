@@ -29,11 +29,11 @@ function PanelFavicon({
 }) {
   const fetched = useHostFavicon(favicon ? null : hostnameOf(url));
   const src = favicon || fetched || "";
-  const [failed, markFailed] = useImgFallback(src);
+  const [failed, markFailed, ref] = useImgFallback(src, { graceMs: 8000 });
   if (failed) {
     return isOnionHost(hostnameOf(url)) ? <FaviconMark address={url} className={className} /> : fallback;
   }
-  return <img alt="" className={className} onError={markFailed} src={src} />;
+  return <img alt="" className={className} onError={markFailed} ref={ref} src={src} />;
 }
 
 /** Compact [n] citation chip: hovering opens a floating preview panel with

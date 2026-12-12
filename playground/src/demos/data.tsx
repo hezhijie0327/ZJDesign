@@ -27,6 +27,7 @@ import {
   Statistic,
   Tag,
 } from "@hezhijie0327/zjdesign";
+import { useImgFallback } from "@hezhijie0327/zjdesign/hooks";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard } from "./shared.tsx";
@@ -264,7 +265,9 @@ export function GroupAvatarDemo() {
     only renders — and a failed load lands on FaviconMark, the Tor glyph
     for .onion addresses. */
 function ExternalFavicon({ domain }: { domain: string }) {
-  const [failed, setFailed] = useState(false);
+  const [failed, markFailed, ref] = useImgFallback(`https://icons.duckduckgo.com/ip3/${domain}.ico`, {
+    graceMs: 8000,
+  });
   if (failed) {
     return <FaviconMark address={domain} className="size-4 shrink-0" />;
   }
@@ -272,7 +275,8 @@ function ExternalFavicon({ domain }: { domain: string }) {
     <img
       alt=""
       className="size-4 shrink-0 rounded"
-      onError={() => setFailed(true)}
+      onError={markFailed}
+      ref={ref}
       src={`https://icons.duckduckgo.com/ip3/${domain}.ico`}
     />
   );

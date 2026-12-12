@@ -45,8 +45,11 @@ export function ResultLink({
 }
 
 function Favicon({ result }: { result: ResultItem }) {
-  const [failed, setFailed] = useState(!result.favicon);
-  if (failed || !result.favicon) {
+  // graceMs: a resolver 404 / a dead host must land on the mark, never on
+  // the browser's broken-image placeholder (some engines settle the request
+  // without firing error)
+  const [failed, markFailed, ref] = useImgFallback(result.favicon, { graceMs: 8000 });
+  if (failed) {
     return <FaviconMark address={result.url} className="size-4 shrink-0 text-ink-3" />;
   }
   return (
@@ -55,7 +58,8 @@ function Favicon({ result }: { result: ResultItem }) {
       className="size-4 shrink-0 rounded-sm object-contain"
       decoding="async"
       loading="lazy"
-      onError={() => setFailed(true)}
+      onError={markFailed}
+      ref={ref}
       src={result.favicon}
     />
   );

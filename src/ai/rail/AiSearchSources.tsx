@@ -5,7 +5,7 @@ import { Archive, Award, BookMarked, BookOpen, Bot as BotGlyph, Server } from "l
 import { useState } from "react";
 import { FaviconMark } from "../../atoms/Favicon/index.ts";
 import { CapChip, CapList, RunHeader, Snippet } from "../../components/index.ts";
-import { useCapExpand } from "../../hooks/index.ts";
+import { useCapExpand, useImgFallback } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { formatScore } from "../../lib/format.ts";
 import { FallbackImage } from "../../media/index.ts";
@@ -28,7 +28,7 @@ import type { AiSearchSource, AiTranslate } from "../types.ts";
     glyph when it does not OR the image fails at runtime, so with-icon and
     without-icon cards render identically. */
 function SourceFavicon({ source }: { source: AiSearchSource }) {
-  const [failed, setFailed] = useState(false);
+  const [failed, markFailed, ref] = useImgFallback(source.favicon, { graceMs: 8000 });
   // the browser MINT wears the agent mark (the session tab's glyph): this
   // [n] was DRIVEN -- open / read / a click navigation / a popup -- never
   // searched, so the favicon slot would be a lie either way (the session
@@ -43,9 +43,8 @@ function SourceFavicon({ source }: { source: AiSearchSource }) {
           alt=""
           aria-hidden="true"
           className="size-3.5 object-contain"
-          onError={() => {
-            setFailed(true);
-          }}
+          onError={markFailed}
+          ref={ref}
           src={source.favicon}
         />
       ) : (
