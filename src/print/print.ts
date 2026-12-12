@@ -119,6 +119,29 @@ export function printDocument(options: PrintOptions): () => void {
 
   const build = (lightDiagrams: Map<string, string>): void => {
     const clone = source.cloneNode(true) as HTMLElement;
+    // disclosures open on paper: the sheet cannot click — a closed
+    // <details>, a grid-folded Collapse panel or a clamped ClampReveal
+    // would clone shut and print as a bare header row (the expand control
+    // was a button — gone from the paper).  Runs BEFORE the strip step so
+    // the ClampReveal lookup can still see its toggle button.
+    clone.querySelectorAll("details:not([open])").forEach((el) => {
+      el.setAttribute("open", "");
+    });
+    clone.querySelectorAll<HTMLElement>("[style]").forEach((el) => {
+      if (el.style.gridTemplateRows === "0fr") {
+        el.style.gridTemplateRows = "1fr";
+        el.removeAttribute("aria-hidden");
+        el.removeAttribute("inert");
+      }
+    });
+    clone.querySelectorAll<HTMLButtonElement>("button[aria-controls]").forEach((btn) => {
+      const id = btn.getAttribute("aria-controls");
+      const panel = id ? clone.querySelector(`#${CSS.escape(id)}`) : null;
+      if (panel instanceof HTMLElement && panel.style.maxHeight) {
+        panel.style.maxHeight = "";
+        panel.querySelector("[data-zjs-clamp-scrim]")?.remove();
+      }
+    });
     for (const selector of dropSelectors) {
       clone.querySelectorAll(selector).forEach((el) => {
         el.remove();

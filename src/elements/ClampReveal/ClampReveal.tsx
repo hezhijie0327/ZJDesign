@@ -120,6 +120,7 @@ export function ClampReveal({
             className={`pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t ${scrimClassName} to-transparent transition-opacity duration-300 ${
               expanded ? "opacity-0" : "opacity-100"
             }`}
+            data-zjs-clamp-scrim=""
           />
         ) : null}
       </div>
