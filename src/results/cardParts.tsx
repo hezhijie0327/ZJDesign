@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
+import { SiTorbrowser } from "@icons-pack/react-simple-icons";
 import {
   Archive,
   Award,
@@ -56,10 +57,24 @@ export function ResultLink({
   );
 }
 
+/** A hidden-service result: the favicon proxy has nothing to offer for it,
+    so its fallback mark is the Tor glyph instead of the generic globe. */
+export function isOnionUrl(url: string): boolean {
+  try {
+    return new URL(url).hostname.endsWith(".onion");
+  } catch {
+    return false;
+  }
+}
+
 function Favicon({ result }: { result: ResultItem }) {
   const [failed, setFailed] = useState(!result.favicon);
   if (failed || !result.favicon) {
-    return <Globe className="size-4 shrink-0 text-ink-3" />;
+    return isOnionUrl(result.url) ? (
+      <SiTorbrowser className="size-4 shrink-0 text-ink-3" />
+    ) : (
+      <Globe className="size-4 shrink-0 text-ink-3" />
+    );
   }
   return (
     <img

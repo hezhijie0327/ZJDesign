@@ -76,7 +76,7 @@ export function FilesGrid({
                 {extension ? <span className="text-xs font-medium uppercase tracking-widest">{extension}</span> : null}
               </span>
               {size ? <TileBadge>{size}</TileBadge> : null}
-              {result.favicon ? <TileFavicon src={result.favicon} /> : null}
+              <TileFavicon src={result.favicon} url={result.url} />
               {primaryHref ? (
                 <TileCenterAction
                   download={!result.magnetlink}

@@ -34,7 +34,7 @@ export function PosterGrid({
           placeholder={<TilePlaceholder icon={Clapperboard} />}
           src={result.thumbnail}
         />
-        {result.favicon ? <TileFavicon src={result.favicon} /> : null}
+        <TileFavicon src={result.favicon} url={result.url} />
       </ResultLink>
       <TileTitle globals={globals} result={result} />
       {result.content_html ? (

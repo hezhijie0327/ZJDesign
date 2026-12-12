@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
+import { SiTorbrowser } from "@icons-pack/react-simple-icons";
 import { Calendar, Eye, Globe, type LucideIcon, User, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { useImgFallback } from "../hooks/index.ts";
 import { cn, ICON_TILE_SOFT, TILE_BADGE, TILE_CENTER_ACTION, TILE_CLOSE_ACTION } from "../styles/index.ts";
-import { EnginesLine, ResultLink } from "./cardParts.tsx";
+import { EnginesLine, isOnionUrl, ResultLink } from "./cardParts.tsx";
 import type { GlobalData, ResultItem } from "./types.ts";
 
 /** Corner badge on a media tile — duration, filesize (dark pill, bottom-right). */
@@ -14,13 +15,19 @@ export function TileBadge({ children, className = "" }: { children: ReactNode; c
 }
 
 /** Source favicon pinned to the bottom-left of a media tile; falls back to the
-    placeholder icon when the engine favicon is missing or blocked by the proxy. */
-export function TileFavicon({ src }: { src: string }) {
+    placeholder icon when the engine favicon is missing or blocked by the proxy.
+    A hidden-service result falls back to the Tor glyph — and a tile with neither
+    a favicon nor an onion address renders no badge at all. */
+export function TileFavicon({ src, url }: { src?: string; url?: string }) {
   const [failed, setFailed] = useState(!src);
-  if (failed) {
+  const onion = url ? isOnionUrl(url) : false;
+  if (!src && !onion) {
+    return null;
+  }
+  if (failed || !src) {
     return (
       <span className="absolute bottom-2 left-2 flex size-6 items-center justify-center rounded-full bg-white ring-1 ring-white/25">
-        <Globe className="size-3.5 text-ink-2" />
+        {onion ? <SiTorbrowser className="size-3.5 text-ink-2" /> : <Globe className="size-3.5 text-ink-2" />}
       </span>
     );
   }

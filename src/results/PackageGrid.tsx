@@ -38,7 +38,7 @@ export function PackageGrid({
             <span className="font-mono text-xs font-medium tracking-wide">{result.version}</span>
           ) : null}
         </span>
-        {result.favicon ? <TileFavicon src={result.favicon} /> : null}
+        <TileFavicon src={result.favicon} url={result.url} />
       </ResultLink>
       <TileTitle globals={globals} result={result} />
       <TileMeta

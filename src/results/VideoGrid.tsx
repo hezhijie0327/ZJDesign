@@ -53,7 +53,7 @@ export function VideoGrid({
               src={result.thumbnail}
             />
             {length ? <TileBadge>{length}</TileBadge> : null}
-            {result.favicon ? <TileFavicon src={result.favicon} /> : null}
+            <TileFavicon src={result.favicon} url={result.url} />
           </ResultLink>
           {result.iframe_src && isPlaying ? (
             <div className="absolute inset-0 z-10 animate-fade-in overflow-hidden rounded-xl border border-line bg-black">

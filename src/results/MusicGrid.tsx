@@ -160,7 +160,7 @@ export function MusicGrid({
               src={result.thumbnail}
             />
             {length ? <TileBadge>{length}</TileBadge> : null}
-            {result.favicon ? <TileFavicon src={result.favicon} /> : null}
+            <TileFavicon src={result.favicon} url={result.url} />
           </ResultLink>
           {playable && isPlaying ? (
             mode === "audio" && audioSrc ? (
