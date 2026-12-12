@@ -1,30 +1,33 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { hostnameOf, newTabLinkProps } from "../../ai/url.ts";
+import { ClickToCopy } from "../../components/index.ts";
+import { useZjT } from "../../i18n/index.ts";
 import { useResultsSettings } from "../settingsContext.tsx";
-import type { AnswerData } from "../types.ts";
 
-/** The general answer surface: a direct answer from any (third-party) plugin
-    without a structured payload renders as its localized text — line breaks
-    kept — under the same icon + body rhythm the structured cards follow,
-    with the source link inline at the tail. */
-export function GeneralAnswer({ answer }: { answer: Extract<AnswerData, { template: "answer/legacy.html" }> }) {
+/** The general surface: a direct answer with no structured payload renders
+    as its text — line breaks kept — with the source link at the tail. The
+    classic page and the AI rows draw it at their own size. */
+export function GeneralAnswer({ text, url, compact = false }: { text: string; url?: string; compact?: boolean }) {
   const settings = useResultsSettings();
-  const hostname = answer.url ? hostnameOf(answer.url) : "";
+  const t = useZjT();
+  const hostname = url ? hostnameOf(url) : "";
   return (
-    <div className="rounded-xl bg-surface-2/60 px-3 py-2">
-      <p className="whitespace-pre-line text-sm leading-relaxed text-ink" dir="auto">
-        {answer.answer}
-        {answer.url ? (
-          <a
-            href={answer.url}
-            {...newTabLinkProps(settings.resultsOnNewTab)}
-            className="ms-2 whitespace-nowrap text-xs text-accent hover:underline"
-          >
-            {hostname}
-          </a>
-        ) : null}
-      </p>
+    <div className={`bg-surface-2/60 ${compact ? "rounded-lg px-3 py-2" : "rounded-xl px-3 py-2"}`}>
+      <ClickToCopy feedback="toast" toastText={t("copied")} value={text}>
+        <p className={`whitespace-pre-line leading-relaxed text-ink ${compact ? "text-[13px]" : "text-sm"}`} dir="auto">
+          {text}
+          {url ? (
+            <a
+              href={url}
+              {...newTabLinkProps(settings.resultsOnNewTab)}
+              className="ms-2 whitespace-nowrap text-xs text-accent hover:underline"
+            >
+              {hostname}
+            </a>
+          ) : null}
+        </p>
+      </ClickToCopy>
     </div>
   );
 }

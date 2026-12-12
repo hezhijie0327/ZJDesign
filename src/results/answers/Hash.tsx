@@ -7,16 +7,22 @@ import type { DirectAnswerData } from "../types.ts";
 
 /** The hash answer: the algorithm chip over the digest in fingerprint
     blocks (eight characters a group, copyable as the whole string). */
-export function HashAnswer({ data }: { data: Extract<DirectAnswerData, { kind: "hash" }> }) {
+export function HashAnswer({
+  data,
+  compact,
+}: {
+  data: Extract<DirectAnswerData, { kind: "hash" }>;
+  compact?: boolean;
+}) {
   const t = useZjT();
   const blocks = data.digest.replace(/(.{8})/g, "$1 ").trim();
   return (
-    <div className="rounded-xl bg-surface-2/60 px-4 py-3">
+    <div className={`bg-surface-2/60 ${compact ? "rounded-lg px-3 py-2" : "rounded-xl px-4 py-3"}`}>
       <span className={MONO_CHIP_TOUCH} dir="ltr">
         {data.algo}
       </span>
       <ClickToCopy className="mt-2 block" feedback="toast" toastText={t("copied")} value={data.digest}>
-        <p className="break-all font-mono text-sm leading-relaxed text-ink-2" dir="ltr">
+        <p className={`break-all font-mono leading-relaxed text-ink-2 ${compact ? "text-xs" : "text-sm"}`} dir="ltr">
           {blocks}
         </p>
       </ClickToCopy>

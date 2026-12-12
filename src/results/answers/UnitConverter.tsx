@@ -9,7 +9,7 @@
 
 import { ArrowLeftRight } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Dropdown, type DropdownOption } from "../../components/index.ts";
+import { ClickToCopy, Dropdown, type DropdownOption } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { ICON_BTN } from "../../styles/index.ts";
 
@@ -145,13 +145,15 @@ export function UnitConverterAnswer({ data }: { data: UnitConversionData }) {
           value={toUnit}
           variant="bare"
         />
-        <p
-          className="mt-2 min-h-10 truncate text-end text-3xl font-semibold tabular-nums text-ink sm:text-4xl"
-          dir="ltr"
-          title={converted === null ? undefined : formatValue(converted)}
-        >
-          {converted === null ? "–" : formatValue(converted)}
-        </p>
+        <ClickToCopy feedback="toast" toastText={t("copied")} value={converted === null ? "" : formatValue(converted)}>
+          <p
+            className="mt-2 min-h-10 truncate text-end text-3xl font-semibold tabular-nums text-ink sm:text-4xl"
+            dir="ltr"
+            title={converted === null ? undefined : formatValue(converted)}
+          >
+            {converted === null ? "–" : formatValue(converted)}
+          </p>
+        </ClickToCopy>
         <p className="mt-2 truncate border-t border-line pt-2 text-xs text-ink-3" dir="ltr">
           {rateInverse !== null ? `1 ${toUnit} = ${rateInverse} ${fromUnit}` : "\u00A0"}
         </p>

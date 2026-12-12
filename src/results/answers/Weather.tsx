@@ -2,7 +2,7 @@
 
 import { MapPin } from "lucide-react";
 import { weekdayKey } from "../../ai/weekdays.ts";
-import { CapChip } from "../../components/index.ts";
+import { CapChip, ClickToCopy } from "../../components/index.ts";
 import { useCapExpand } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { capitalize } from "../../lib/format.ts";
@@ -174,9 +174,11 @@ function WeatherDaily({ forecasts }: { forecasts: WeatherItem[] }) {
 export function WeatherAnswer({
   answer,
   sources,
+  compact = false,
 }: {
   answer: Extract<AnswerData, { template: "answer/weather.html" }>;
   sources: Array<{ service: string; url: string }>;
+  compact?: boolean;
 }) {
   const t = useZjT() as unknown as AiTranslate;
   // same cap-and-expand contract as EnginesLine: 3 pills + "+N"
@@ -226,28 +228,36 @@ export function WeatherAnswer({
             />
           ) : null}
           <div>
-            <p className="flex items-start gap-2">
-              <span className="text-4xl font-semibold leading-none text-ink">
-                {heroC}
-                <span className="ms-0.5 align-top text-lg font-medium text-ink-3">°C</span>
-              </span>
-              <span className="mt-1 border-s border-line ps-2 text-sm text-ink-3">{heroF} °F</span>
-            </p>
+            <ClickToCopy feedback="toast" toastText={t("copied")} value={`${heroC} °C`}>
+              <p className="flex items-start gap-2">
+                <span className={`font-semibold leading-none text-ink ${compact ? "text-2xl" : "text-4xl"}`}>
+                  {heroC}
+                  <span className="ms-0.5 align-top text-lg font-medium text-ink-3">°C</span>
+                </span>
+                <span className="mt-1 border-s border-line ps-2 text-sm text-ink-3">{heroF} °F</span>
+              </p>
+            </ClickToCopy>
             <p className="mt-2 text-sm text-ink-2">{conditionLabel(current.condition, t)}</p>
           </div>
         </div>
-        <dl className="grid grid-cols-2 gap-x-10 gap-y-1 text-xs">
-          {meta.map(([label, value]) => (
-            <div key={label}>
-              <span className="text-ink-3">{label}: </span>
-              <span className="font-medium text-ink">{value}</span>
-            </div>
-          ))}
-        </dl>
+        {compact ? null : (
+          <dl className="grid grid-cols-2 gap-x-10 gap-y-1 text-xs">
+            {meta.map(([label, value]) => (
+              <div key={label}>
+                <span className="text-ink-3">{label}: </span>
+                <span className="font-medium text-ink">{value}</span>
+              </div>
+            ))}
+          </dl>
+        )}
       </div>
-      <WeatherTrend forecasts={answer.forecasts} />
-      <WeatherDaily forecasts={answer.forecasts} />
-      {sources.length > 0 ? (
+      {compact ? null : (
+        <>
+          <WeatherTrend forecasts={answer.forecasts} />
+          <WeatherDaily forecasts={answer.forecasts} />
+        </>
+      )}
+      {!compact && sources.length > 0 ? (
         <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-3">
           {shownSources.map((source) =>
             source.url ? (

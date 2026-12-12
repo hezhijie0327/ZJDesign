@@ -2,7 +2,7 @@
 
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { Collapse } from "../../components/index.ts";
+import { ClickToCopy, Collapse } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { CHIP_TOUCH, cn, META_TOGGLE, MONO_CHIP_TOUCH } from "../../styles/index.ts";
 import type { AnswerData } from "../types.ts";
@@ -38,9 +38,11 @@ function parseLangPair(url: string): { from: string; to: string } | null {
 export function TranslationsAnswer({
   answer,
   query,
+  compact = false,
 }: {
   answer: Extract<AnswerData, { template: "answer/translations.html" }>;
   query?: string;
+  compact?: boolean;
 }) {
   const t = useZjT();
   const [defsOpen, setDefsOpen] = useState(false);
@@ -85,11 +87,13 @@ export function TranslationsAnswer({
             </span>
           ) : null}
         </div>
-        <p className="mt-2.5 text-xl font-medium leading-snug text-ink" dir="auto">
-          {first.text}
-        </p>
-        {showExamples(3)}
-        {rest.length > 0 ? (
+        <ClickToCopy feedback="toast" toastText={t("copied")} value={first.text}>
+          <p className="mt-2.5 text-xl font-medium leading-snug text-ink" dir="auto">
+            {first.text}
+          </p>
+        </ClickToCopy>
+        {compact ? null : showExamples(3)}
+        {!compact && rest.length > 0 ? (
           <div className="mt-3 space-y-2 border-t border-line pt-3">
             {rest.map((item, index) => (
               <div key={index}>
@@ -105,9 +109,11 @@ export function TranslationsAnswer({
             ))}
           </div>
         ) : null}
-        <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-3">
-          <span className={CHIP_TOUCH}>{answer.engine}</span>
-        </div>
+        {compact ? null : (
+          <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-3">
+            <span className={CHIP_TOUCH}>{answer.engine}</span>
+          </div>
+        )}
       </div>
     );
   }

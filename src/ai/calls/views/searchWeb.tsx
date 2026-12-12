@@ -14,6 +14,8 @@ import type { ToolView } from "../types.ts";
  * falls through to the kernel default, so ordinary searches keep their
  * exact row shape.
  */
+
+import { AnswerSurface } from "../../../results/answers/AnswerSurface.tsx";
 export const searchWebView: ToolView = {
   Icon: Search,
   label: ({ call }) => call.q,
@@ -32,12 +34,13 @@ export const searchWebView: ToolView = {
     return (
       <>
         {answers?.length ? (
-          <div className="mt-1 rounded-lg bg-accent-soft px-2.5 py-2">
-            {answers.map((text) => (
-              <p className="flex items-start gap-1.5 text-[13px] leading-relaxed text-ink" dir="auto" key={text}>
-                <Zap aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-accent" />
-                <span className="min-w-0 break-words">{text}</span>
-              </p>
+          <div className="mt-1 space-y-1.5">
+            {answers.map((answer) => (
+              <AnswerSurface
+                answer={{ kind: answer.kind, data: answer.data, text: answer.text }}
+                compact
+                key={`${answer.kind ?? ""}:${answer.text}`}
+              />
             ))}
           </div>
         ) : null}

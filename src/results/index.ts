@@ -7,6 +7,7 @@
  *  (ResultsSettingsProvider / CacheUrlProvider) around the results area. */
 
 export * from "./AppsGrid.tsx";
+export * from "./answers/AnswerSurface.tsx";
 export * from "./answers/Answers.tsx";
 export * from "./answers/Calculator.tsx";
 export * from "./answers/DirectAnswer.tsx";

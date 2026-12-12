@@ -39,7 +39,7 @@ function partsIn(zone: string | undefined, now: Date): { h: number; m: number; s
 /** The time-zone answer: a live dial beside the digital readout. The zone
     name and the abbreviation sit under the clock; the server snapshot is
     only the fallback for a payload without a usable zone. */
-export function TimeAnswer({ data }: { data: TimeData }) {
+export function TimeAnswer({ data, compact }: { data: TimeData; compact?: boolean }) {
   const t = useZjT();
   const now = useTicking(1000);
   const { h, m, s } = partsIn(data.zone, now);
@@ -50,8 +50,10 @@ export function TimeAnswer({ data }: { data: TimeData }) {
   const minuteDeg = m * 6 + s * 0.1;
   const hourDeg = (h % 12) * 30 + m * 0.5;
   return (
-    <div className="flex items-center gap-4 rounded-xl bg-surface-2/60 px-4 py-3">
-      <svg aria-hidden="true" className="size-16 shrink-0" viewBox="0 0 100 100">
+    <div
+      className={`flex items-center bg-surface-2/60 ${compact ? "gap-3 rounded-lg px-3 py-2" : "gap-4 rounded-xl px-4 py-3"}`}
+    >
+      <svg aria-hidden="true" className={`shrink-0 ${compact ? "size-10" : "size-16"}`} viewBox="0 0 100 100">
         <circle cx="50" cy="50" fill="var(--surface)" r="46" stroke="var(--line)" strokeWidth="3" />
         {Array.from({ length: 12 }, (_, i) => (
           <line
@@ -99,7 +101,7 @@ export function TimeAnswer({ data }: { data: TimeData }) {
       </svg>
       <div className="min-w-0">
         <ClickToCopy feedback="toast" toastText={t("copied")} value={`${hh}:${mm}:${ss}`}>
-          <p className="font-mono text-3xl font-semibold tabular-nums text-ink" dir="ltr">
+          <p className={`font-mono font-semibold tabular-nums text-ink ${compact ? "text-xl" : "text-3xl"}`} dir="ltr">
             {hh}:{mm}:{ss}
           </p>
         </ClickToCopy>

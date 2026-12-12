@@ -10,7 +10,7 @@
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import type { AiTranslate } from "../../ai/types.ts";
-import { makeChartScale, RangeLine, SegmentLine } from "../../components/index.ts";
+import { ClickToCopy, makeChartScale, RangeLine, SegmentLine } from "../../components/index.ts";
 import { useZjLocale, useZjT } from "../../i18n/index.ts";
 import { SEGMENT_TOUCH_ACTIVE, SEGMENT_TOUCH_SM } from "../../styles/index.ts";
 import type { AnswerData, StockAnswerPayload, StockSeries } from "../types.ts";
@@ -60,7 +60,13 @@ function xAxisLabels(labels: string[]): string[] {
   return [0, 1, 2, 3, 4].map((k) => labels[Math.round((k / 4) * (n - 1))] ?? "");
 }
 
-export function StockAnswer({ answer }: { answer: Extract<AnswerData, { template: "answer/stock.html" }> }) {
+export function StockAnswer({
+  answer,
+  compact = false,
+}: {
+  answer: Extract<AnswerData, { template: "answer/stock.html" }>;
+  compact?: boolean;
+}) {
   const t = useZjT();
   const locale = String(useZjLocale());
   const redUp = locale.startsWith("zh");
@@ -126,7 +132,7 @@ export function StockAnswer({ answer }: { answer: Extract<AnswerData, { template
           {d.exchange}:{d.symbol}
         </span>
       </div>
-      {d.as_of_date ? (
+      {!compact && d.as_of_date ? (
         <p className="mt-0.5 text-xs text-ink-3">
           {t("stock_asof")} {d.as_of_date}
           {d.as_of_time ? ` · ${d.as_of_time}` : ""}
@@ -135,7 +141,11 @@ export function StockAnswer({ answer }: { answer: Extract<AnswerData, { template
 
       {/* price hero */}
       <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="text-4xl font-semibold tabular-nums text-ink">{d.price ?? "–"}</span>
+        <ClickToCopy feedback="toast" toastText={t("copied")} value={d.price === undefined ? "" : String(d.price)}>
+          <span className={`font-semibold tabular-nums text-ink ${compact ? "text-2xl" : "text-4xl"}`}>
+            {d.price ?? "–"}
+          </span>
+        </ClickToCopy>
         <span className="text-sm text-ink-3">{d.currency}</span>
         <span className={`inline-flex items-center gap-0.5 text-sm font-medium tabular-nums ${tone}`}>
           {up ? <ArrowUpRight className="size-4" /> : <ArrowDownRight className="size-4" />}
@@ -146,7 +156,7 @@ export function StockAnswer({ answer }: { answer: Extract<AnswerData, { template
       </div>
 
       {/* range pills */}
-      {Object.keys(ranges).length > 0 ? (
+      {!compact && Object.keys(ranges).length > 0 ? (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {RANGES.filter((key) => (ranges[key]?.candles.length ?? 0) > 1).map((key) => (
             <button
@@ -166,7 +176,7 @@ export function StockAnswer({ answer }: { answer: Extract<AnswerData, { template
 
       {/* chart with hover crosshair (skipped entirely when the kline fetch
           failed but the quote succeeded -- the price hero above still works) */}
-      {candles.length > 0 ? (
+      {!compact && candles.length > 0 ? (
         <div className="mt-3">
           <div
             className="relative h-52"

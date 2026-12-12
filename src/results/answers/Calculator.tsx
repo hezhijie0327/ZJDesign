@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { useState } from "react";
+import { ClickToCopy } from "../../components/index.ts";
+import { useZjT } from "../../i18n/index.ts";
 import { type CalculationAnswer, tryEvaluateExpression } from "../calculator.ts";
 
 /** Interactive calculator for the "calculator" plugin: the query-detected
     expression seeds the display and the keypad keeps evaluating live, like
     the Google/DDG calculator cards. */
 export function CalculatorAnswer({ calc }: { calc: CalculationAnswer }) {
+  const t = useZjT();
   const [expression, setExpression] = useState(calc.expr);
   const result = tryEvaluateExpression(expression);
   const press = (key: string) => {
@@ -51,9 +54,11 @@ export function CalculatorAnswer({ calc }: { calc: CalculationAnswer }) {
           {expression}
           {result ? " =" : ""}
         </p>
-        <p className="min-h-10 truncate text-4xl font-semibold tabular-nums text-ink" dir="ltr">
-          {result ? result.value : ""}
-        </p>
+        <ClickToCopy feedback="toast" toastText={t("copied")} value={result ? String(result.value) : ""}>
+          <p className="min-h-10 truncate text-4xl font-semibold tabular-nums text-ink" dir="ltr">
+            {result ? result.value : ""}
+          </p>
+        </ClickToCopy>
       </div>
       <div className="mt-3 grid grid-cols-5 gap-2">
         {keys.map((key) => (
