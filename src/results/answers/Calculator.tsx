@@ -45,7 +45,7 @@ export function CalculatorAnswer({ calc }: { calc: CalculationAnswer }) {
   return (
     // no source url → uncarded answer tier (gray expression, 4xl value,
     // border-b divider), the keypad follows beneath
-    <div className="animate-fade-up border-b border-line px-4 pb-3">
+    <div className="animate-fade-up rounded-2xl border border-accent/25 bg-accent-soft/50 px-4 py-3">
       <div className="rounded-xl bg-surface-2/60 px-4 py-2 text-end">
         <p className="truncate font-mono text-xs text-ink-3" dir="ltr">
           {expression}

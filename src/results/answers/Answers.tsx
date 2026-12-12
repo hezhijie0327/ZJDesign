@@ -12,10 +12,6 @@ import { WeatherAnswer } from "./Weather.tsx";
     the interactive converter keep the accent card; every other legacy answer
     (calculator, time, ip, hash, random, stats, tor — none has a source url)
     renders uncarded with a border-b divider, Google-style. */
-function isCarded(answer: AnswerData): boolean {
-  return answer.template !== "answer/legacy.html" || answer.data?.kind === "unit_conversion";
-}
-
 /** Content-identity key: stateful widgets (weather source list expansion)
     must not inherit their state from a different answer after a new search
     the way index keys let them. The index suffix keeps duplicates safe. */
@@ -85,16 +81,10 @@ export const Answers = memo(function Answers({ answers, query }: { answers: Answ
   return (
     <section aria-label={t("answers")} className="space-y-2">
       {visible.map(({ answer, key }) => {
-        const carded = isCarded(answer);
         return (
-          <div
-            className={
-              carded
-                ? "animate-fade-up rounded-2xl border border-accent/25 bg-accent-soft/50 px-4 py-3"
-                : "animate-fade-up border-b border-line px-4 pb-3 last:border-b-0"
-            }
-            key={key}
-          >
+          // the card frame is what tells a plugin answer apart from an
+          // organic result at a glance
+          <div className="animate-fade-up rounded-2xl border border-accent/25 bg-accent-soft/50 px-4 py-3" key={key}>
             {answer.template === "answer/translations.html" ? (
               <TranslationsAnswer answer={answer} query={query} />
             ) : answer.template === "answer/weather.html" ? (

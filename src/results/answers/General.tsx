@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { Sparkles } from "lucide-react";
 import { hostnameOf, newTabLinkProps } from "../../ai/url.ts";
 import { useResultsSettings } from "../settingsContext.tsx";
 import type { AnswerData } from "../types.ts";
@@ -13,9 +12,8 @@ export function GeneralAnswer({ answer }: { answer: Extract<AnswerData, { templa
   const settings = useResultsSettings();
   const hostname = answer.url ? hostnameOf(answer.url) : "";
   return (
-    <div className="flex items-start gap-2">
-      <Sparkles aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-3" />
-      <p className="min-w-0 whitespace-pre-line text-sm leading-relaxed text-ink" dir="auto">
+    <div className="rounded-xl bg-surface-2/60 px-3 py-2">
+      <p className="whitespace-pre-line text-sm leading-relaxed text-ink" dir="auto">
         {answer.answer}
         {answer.url ? (
           <a

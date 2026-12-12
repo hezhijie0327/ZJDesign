@@ -9,12 +9,12 @@ import type { DirectAnswerData } from "../types.ts";
 export function StatsAnswer({ data }: { data: Extract<DirectAnswerData, { kind: "stats" }> }) {
   const t = useZjT();
   return (
-    <div>
-      <p className="truncate text-xs text-ink-3" dir="ltr">
-        <span className="font-mono font-medium text-accent">{data.func}</span>({data.args})
+    <div className="rounded-xl bg-surface-2/60 px-4 py-2">
+      <p className="truncate font-mono text-xs text-ink-3" dir="ltr">
+        <span className="font-medium text-accent">{data.func}</span>({data.args})
       </p>
-      <ClickToCopy className="mt-1" feedback="toast" toastText={t("copied")} value={data.result}>
-        <p className="break-all text-4xl font-semibold text-ink" dir="ltr">
+      <ClickToCopy feedback="toast" toastText={t("copied")} value={data.result}>
+        <p className="break-all text-4xl font-semibold tabular-nums text-ink" dir="ltr">
           {data.result}
         </p>
       </ClickToCopy>

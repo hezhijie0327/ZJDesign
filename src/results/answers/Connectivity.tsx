@@ -5,54 +5,32 @@ import { ShieldAlert, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { ClickToCopy } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { MONO_CHIP_TOUCH } from "../../styles/index.ts";
 import type { DirectAnswerData } from "../types.ts";
 
 type ConnectivityData = Extract<DirectAnswerData, { kind: "tor_check" | "self" }>;
 
-/** The connectivity checks (tor-check, self-info's IP and user-agent) are one
-    answer class: an icon + headline row over a copyable value. An IP fits a
-    chip; a user-agent is a paragraph and takes plain mono text. */
-function AnswerRow({
-  icon,
-  title,
-  titleClassName,
-  value,
-  valueClassName,
-  trailing,
-}: {
-  icon: ReactNode;
-  title: string;
-  titleClassName: string;
-  value?: string;
-  valueClassName?: string;
-  trailing?: ReactNode;
-}) {
+const IPV4 = /^(\d{1,3}\.){3}\d{1,3}$/;
+const IPV6 = /^[0-9a-f]{0,4}(:[0-9a-f]{0,4}){2,}$/i;
+
+/** The IP-check card: tor-check and self-info's IP answer are the same
+    surface — the address in display type under one status line. Tor-check
+    merely adds its verdict (and its glyph); a plain IP check leaves that
+    line to the server's own label. */
+function IpCheck({ glyph, ip, status, tone }: { glyph: ReactNode; ip: string; status: string; tone: string }) {
   const t = useZjT();
   return (
-    <div>
-      <p className={titleClassName}>
-        <span className="shrink-0">{icon}</span>
+    <div className="rounded-xl bg-surface-2/60 px-4 py-3">
+      <p className={`flex items-center gap-2 text-xs ${tone}`}>
+        <span className="shrink-0">{glyph}</span>
         <span className="min-w-0 truncate" dir="auto">
-          {title}
+          {status}
         </span>
       </p>
-      {value ? (
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-3">
-          <ClickToCopy feedback="toast" toastText={t("copied")} value={value}>
-            {valueClassName ? (
-              <span className={`break-all ${valueClassName}`} dir="ltr">
-                {value}
-              </span>
-            ) : (
-              <span className={MONO_CHIP_TOUCH} dir="ltr">
-                {value}
-              </span>
-            )}
-          </ClickToCopy>
-          {trailing}
-        </div>
-      ) : null}
+      <ClickToCopy className="mt-1 block" feedback="toast" toastText={t("copied")} value={ip}>
+        <span className="block break-all font-mono text-2xl font-semibold tabular-nums text-ink" dir="ltr">
+          {ip}
+        </span>
+      </ClickToCopy>
     </div>
   );
 }
@@ -71,11 +49,11 @@ export function ConnectivityAnswer({ data }: { data: ConnectivityData }) {
     const usingTor = data.status === "using_tor";
     return (
       <div>
-        <AnswerRow
-          icon={<SiTorbrowser className="size-4" />}
-          title={usingTor ? t("tor_using") : t("tor_not_using")}
-          titleClassName={`flex min-w-0 items-center gap-2 text-sm font-medium ${usingTor ? "text-ok" : "text-ink"}`}
-          value={data.ip}
+        <IpCheck
+          glyph={<SiTorbrowser className="size-4" />}
+          ip={data.ip ?? ""}
+          status={usingTor ? t("tor_using") : t("tor_not_using")}
+          tone={usingTor ? "text-ok" : "text-ink-3"}
         />
         {data.nodes ? (
           <p className="mt-1 text-xs text-ink-3">
@@ -85,13 +63,19 @@ export function ConnectivityAnswer({ data }: { data: ConnectivityData }) {
       </div>
     );
   }
+  if (IPV4.test(data.value) || IPV6.test(data.value)) {
+    return <IpCheck glyph={<UserRound className="size-4" />} ip={data.value} status={data.label} tone="text-ink-3" />;
+  }
+  // the user-agent variant: a paragraph, not an address
   return (
-    <AnswerRow
-      icon={<UserRound className="size-4" />}
-      title={data.label}
-      titleClassName="flex min-w-0 items-center gap-2 text-sm font-medium text-ink"
-      value={data.value}
-      valueClassName={data.value.length > 40 ? "font-mono text-sm text-ink" : undefined}
-    />
+    <div className="rounded-xl bg-surface-2/60 px-4 py-3">
+      <p className="flex items-center gap-2 text-xs text-ink-3">
+        <UserRound className="size-4 shrink-0" />
+        <span className="min-w-0 truncate">{data.label}</span>
+      </p>
+      <p className="mt-1 break-all font-mono text-sm text-ink" dir="ltr">
+        {data.value}
+      </p>
+    </div>
   );
 }
