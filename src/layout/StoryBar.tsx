@@ -21,9 +21,11 @@ export interface StoryBarProps {
   className?: string;
 }
 
-/** Sticky in-flow chapter navigation bar (md+): sits below the top NavBar and
+/** Sticky in-flow chapter navigation bar: sits below the top NavBar and
  *  tracks the active section with a rAF-throttled 30%–45% viewport decision
- *  band plus a page-bottom fallback so short trailing sections still highlight. */
+ *  band plus a page-bottom fallback so short trailing sections still
+ *  highlight. The section row scrolls horizontally on narrow screens — the
+ *  affordance is never dropped (DESIGN.md §8 narrow floor). */
 export function StoryBar({ sections, label, trailing, onJump, className }: StoryBarProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
 
@@ -79,7 +81,7 @@ export function StoryBar({ sections, label, trailing, onJump, className }: Story
     <nav
       aria-label={label}
       className={cn(
-        "sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-40 hidden border-b border-line bg-bg/95 backdrop-blur-md md:block",
+        "sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-40 border-b border-line bg-bg/95 backdrop-blur-md",
         className,
       )}
     >
@@ -88,14 +90,14 @@ export function StoryBar({ sections, label, trailing, onJump, className }: Story
           <Clapperboard aria-hidden="true" className="size-3.5" />
           {label}
         </span>
-        <div className="flex items-center gap-1">
+        <div className="flex min-w-0 items-center gap-1 overflow-x-auto">
           {sections.map((section) => {
             const active = section.id === activeId;
             return (
               <a
                 aria-current={active ? "location" : undefined}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs transition-colors",
+                  "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs transition-colors",
                   active ? "bg-surface-2 text-ink" : "text-ink-3 hover:text-ink",
                 )}
                 href={`#${section.id}`}

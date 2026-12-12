@@ -50,8 +50,10 @@ export function PosterGrid({
     </TileCell>
   ));
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-8 @sm:grid-cols-3 @[40rem]:grid-cols-4 @[46rem]:grid-cols-5 @5xl:grid-cols-6">
-      {cells}
+    <div className="@container">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-8 @sm:grid-cols-3 @[40rem]:grid-cols-4 @[46rem]:grid-cols-5 @5xl:grid-cols-6">
+        {cells}
+      </div>
     </div>
   );
 }

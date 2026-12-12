@@ -2,8 +2,10 @@
 
 import { Play } from "lucide-react";
 import { useState } from "react";
+import { useExitPresence } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { formatDate, formatLength, imageAlt } from "../lib/format.ts";
+import { cn } from "../styles/index.ts";
 import { ResultLink } from "./cardParts.tsx";
 import {
   TileBadge,
@@ -20,6 +22,23 @@ import {
   TileTitle,
 } from "./tileParts.tsx";
 import type { GlobalData, ResultItem } from "./types.ts";
+
+/** In-tile embed player: mounts with the tile, rides the exit window so a
+    paused video fades out instead of snapping away (the motion contract). */
+function VideoTilePlayer({ open, src, title }: { open: boolean; src: string; title: string }) {
+  const { render, closing } = useExitPresence(open);
+  if (!render) return null;
+  return (
+    <div
+      className={cn(
+        "absolute inset-0 z-10 overflow-hidden rounded-xl border border-line bg-black",
+        closing ? "animate-fade-out" : "animate-fade-in",
+      )}
+    >
+      <iframe allowFullScreen className="size-full" referrerPolicy="origin" src={src} title={title} />
+    </div>
+  );
+}
 
 export function VideoGrid({
   results,
@@ -55,16 +74,8 @@ export function VideoGrid({
             {length ? <TileBadge>{length}</TileBadge> : null}
             <TileFavicon src={result.favicon} url={result.url} />
           </ResultLink>
-          {result.iframe_src && isPlaying ? (
-            <div className="absolute inset-0 z-10 animate-fade-in overflow-hidden rounded-xl border border-line bg-black">
-              <iframe
-                allowFullScreen
-                className="size-full"
-                referrerPolicy="origin"
-                src={result.iframe_src ?? ""}
-                title={result.title_text}
-              />
-            </div>
+          {result.iframe_src ? (
+            <VideoTilePlayer open={isPlaying} src={result.iframe_src ?? ""} title={result.title_text} />
           ) : null}
           {result.iframe_src && isPlaying ? (
             <TileCloseAction
@@ -99,11 +110,13 @@ export function VideoGrid({
       </TileCell>
     );
   });
-  // density keys off the column width (container queries from the results
-  // wrapper): widescreen grows to 4 columns, centered mode drops to 2-3
+  // density keys off the column width (self-marked containment — DESIGN.md §8):
+  // widescreen grows to 4 columns, centered mode drops to 2-3
   return (
-    <div className="grid grid-cols-1 gap-x-4 gap-y-8 @sm:grid-cols-2 @[46rem]:grid-cols-3 @[54rem]:grid-cols-4">
-      {cells}
+    <div className="@container">
+      <div className="grid grid-cols-1 gap-x-4 gap-y-8 @sm:grid-cols-2 @[46rem]:grid-cols-3 @[54rem]:grid-cols-4">
+        {cells}
+      </div>
     </div>
   );
 }

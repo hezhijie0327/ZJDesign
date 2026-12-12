@@ -19,12 +19,13 @@ export interface ImageGridProps {
 }
 
 /** ImageGrid: the uniform square-tile wall (the media wall language) —
- *  deterministic layout, click-through to the host viewer. */
+ *  deterministic layout, click-through to the host viewer. Columns key off
+ *  the container the wall actually gets, not the viewport. */
 export function ImageGrid({ items, columns = 3, gap, className, onImageClick }: ImageGridProps) {
   const [failed, setFailed] = useState<Set<number>>(() => new Set());
-  const cols = columns === 2 ? "sm:grid-cols-2" : columns === 4 ? "sm:grid-cols-4" : "sm:grid-cols-3";
+  const cols = columns === 2 ? "@sm:grid-cols-2" : columns === 4 ? "@sm:grid-cols-4" : "@sm:grid-cols-3";
   return (
-    <div className={cn("grid grid-cols-2", cols, gap ?? "gap-1.5", className)}>
+    <div className={cn("@container grid grid-cols-2", cols, gap ?? "gap-1.5", className)}>
       {items.map((item, i) => (
         <button
           className="group relative aspect-square overflow-hidden rounded-lg bg-surface-2"

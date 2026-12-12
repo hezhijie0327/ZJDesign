@@ -47,8 +47,10 @@ export function AppsGrid({
     </TileCell>
   ));
   return (
-    <div className="grid grid-cols-1 gap-x-4 gap-y-6 @sm:grid-cols-2 @[46rem]:grid-cols-3 @5xl:grid-cols-4">
-      {cells}
+    <div className="@container">
+      <div className="grid grid-cols-1 gap-x-4 gap-y-6 @sm:grid-cols-2 @[46rem]:grid-cols-3 @5xl:grid-cols-4">
+        {cells}
+      </div>
     </div>
   );
 }

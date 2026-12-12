@@ -326,10 +326,12 @@ export function MediaCollapse({
 export function EmbedFrame({ src }: { src: string }) {
   const t = useZjT();
   return (
-    // the embed grows with the results column (container queries on the
-    // results wrapper) instead of capping at the list-text width
-    <div className="aspect-video w-full max-w-3xl overflow-hidden rounded-2xl border border-line bg-black @4xl:max-w-4xl @5xl:max-w-5xl">
-      <iframe allowFullScreen className="size-full" referrerPolicy="origin" src={src} title={t("embedded_content")} />
+    // the embed grows with the results column (self-marked containment)
+    // instead of capping at the list-text width
+    <div className="@container max-w-3xl @4xl:max-w-4xl @5xl:max-w-5xl">
+      <div className="aspect-video w-full overflow-hidden rounded-2xl border border-line bg-black">
+        <iframe allowFullScreen className="size-full" referrerPolicy="origin" src={src} title={t("embedded_content")} />
+      </div>
     </div>
   );
 }
@@ -351,11 +353,15 @@ export function MediaPane({
 }) {
   // the media row's ONE ground: icon disc + content on a flat card — the
   // failed chip, the audio player and the file row used to be three
-  // drifting copies of this shell
+  // drifting copies of this shell. Width + the growth ladder live on the
+  // self-marked wrapper (the pane may render at any column width), so the
+  // caller's className (tailwind-merged) drives the wrapper.
   return (
-    <div className={cn(CARD_FLAT, "mt-2 flex max-w-md items-center gap-3 px-4 py-3 text-xs", tone, className)}>
-      {icon}
-      {children}
+    <div className={cn("@container max-w-md", className)}>
+      <div className={cn(CARD_FLAT, "mt-2 flex items-center gap-3 px-4 py-3 text-xs", tone)}>
+        {icon}
+        {children}
+      </div>
     </div>
   );
 }

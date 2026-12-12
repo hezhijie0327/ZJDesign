@@ -79,8 +79,10 @@ export function PackageGrid({
     </TileCell>
   ));
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-8 @sm:grid-cols-3 @[46rem]:grid-cols-4 @5xl:grid-cols-5">
-      {cells}
+    <div className="@container">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-8 @sm:grid-cols-3 @[46rem]:grid-cols-4 @5xl:grid-cols-5">
+        {cells}
+      </div>
     </div>
   );
 }

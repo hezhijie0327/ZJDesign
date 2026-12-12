@@ -7,9 +7,10 @@
 
 import { Music as MusicIcon, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useExitPresence } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { formatClock, formatDate, formatLength, imageAlt } from "../lib/format.ts";
-import { DISABLED } from "../styles/index.ts";
+import { cn, DISABLED } from "../styles/index.ts";
 import { ResultLink } from "./cardParts.tsx";
 import {
   TileBadge,
@@ -29,8 +30,19 @@ import type { GlobalData, ResultItem } from "./types.ts";
 
 /** In-tile mini player for raw audio streams.  Reports playback failure so
     the grid can fall back to the embeddable player when one exists. */
-function AudioTilePlayer({ src, onClose, onError }: { src: string; onClose: () => void; onError: () => void }) {
+function AudioTilePlayer({
+  open,
+  src,
+  onClose,
+  onError,
+}: {
+  open: boolean;
+  src: string;
+  onClose: () => void;
+  onError: () => void;
+}) {
   const t = useZjT();
+  const { render, closing } = useExitPresence(open);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
@@ -38,9 +50,13 @@ function AudioTilePlayer({ src, onClose, onError }: { src: string; onClose: () =
   const hasDuration = Number.isFinite(duration) && duration > 0;
 
   useEffect(() => {
+    if (!open) {
+      audioRef.current?.pause();
+      return;
+    }
     // the player mounts right after a click, so user activation allows this
     audioRef.current?.play().catch(() => {});
-  }, []);
+  }, [open]);
 
   const toggle = () => {
     const audio = audioRef.current;
@@ -54,8 +70,14 @@ function AudioTilePlayer({ src, onClose, onError }: { src: string; onClose: () =
     }
   };
 
+  if (!render) return null;
   return (
-    <div className="absolute inset-0 z-10 flex animate-fade-in flex-col overflow-hidden rounded-xl border border-line bg-black/75 text-white backdrop-blur-md">
+    <div
+      className={cn(
+        "absolute inset-0 z-10 flex flex-col overflow-hidden rounded-xl border border-line bg-scrim/75 text-white backdrop-blur-md",
+        closing ? "animate-fade-out" : "animate-fade-in",
+      )}
+    >
       <audio
         onError={onError}
         onLoadedMetadata={(event) => {
@@ -114,10 +136,17 @@ function AudioTilePlayer({ src, onClose, onError }: { src: string; onClose: () =
   );
 }
 
-function EmbedTile({ src, title, onClose }: { src: string; title: string; onClose: () => void }) {
+function EmbedTile({ open, src, title, onClose }: { open: boolean; src: string; title: string; onClose: () => void }) {
   const t = useZjT();
+  const { render, closing } = useExitPresence(open);
+  if (!render) return null;
   return (
-    <div className="absolute inset-0 z-10 animate-fade-in overflow-hidden rounded-xl border border-line bg-black">
+    <div
+      className={cn(
+        "absolute inset-0 z-10 overflow-hidden rounded-xl border border-line bg-black",
+        closing ? "animate-fade-out" : "animate-fade-in",
+      )}
+    >
       <iframe allowFullScreen className="size-full" referrerPolicy="origin" src={src} title={title} />
       <TileCloseAction label={t("close")} onClick={onClose} />
     </div>
@@ -162,9 +191,10 @@ export function MusicGrid({
             {length ? <TileBadge>{length}</TileBadge> : null}
             <TileFavicon src={result.favicon} url={result.url} />
           </ResultLink>
-          {playable && isPlaying ? (
+          {playable ? (
             mode === "audio" && audioSrc ? (
               <AudioTilePlayer
+                open={isPlaying}
                 onClose={() => {
                   setPlaying(null);
                 }}
@@ -180,6 +210,7 @@ export function MusicGrid({
               />
             ) : (
               <EmbedTile
+                open={isPlaying}
                 onClose={() => {
                   setPlaying(null);
                 }}
@@ -211,8 +242,10 @@ export function MusicGrid({
     );
   });
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-8 @sm:grid-cols-3 @[46rem]:grid-cols-4 @5xl:grid-cols-5">
-      {cells}
+    <div className="@container">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-8 @sm:grid-cols-3 @[46rem]:grid-cols-4 @5xl:grid-cols-5">
+        {cells}
+      </div>
     </div>
   );
 }

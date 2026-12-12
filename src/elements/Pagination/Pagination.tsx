@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import { cn, PAGER_BTN, PAGER_BTN_ON } from "../../styles/index.ts";
+import { cn, META, PAGER_BTN, PAGER_BTN_ON } from "../../styles/index.ts";
 
 export interface PaginationProps {
   /** 1-based current page */
@@ -17,6 +17,7 @@ export interface PaginationProps {
 /** Page numbers collapsed with ellipses when long: `1 … 4 5 6 … 20`. The
  *  current page wears the gold pill; arrows ride the disabled contract. */
 export function Pagination({ page, pageCount, onPageChange, siblings = 1, className, label }: PaginationProps) {
+  const t = useZjT();
   if (pageCount <= 1) return null;
   const window = 2 * siblings + 1;
   const pages: (number | "gap")[] = [];
@@ -33,9 +34,9 @@ export function Pagination({ page, pageCount, onPageChange, siblings = 1, classN
   }
   const btn = PAGER_BTN;
   return (
-    <nav aria-label={label ?? "Pagination"} className={cn("flex items-center gap-1", className)}>
+    <nav aria-label={label ?? t("pagination.nav")} className={cn("flex flex-wrap items-center gap-1", className)}>
       <button
-        aria-label="previous page"
+        aria-label={t("previous_page")}
         className={cn(btn, "text-ink-2 hover:bg-surface-2 hover:text-ink")}
         disabled={page <= 1}
         onClick={() => onPageChange?.(page - 1)}
@@ -45,7 +46,7 @@ export function Pagination({ page, pageCount, onPageChange, siblings = 1, classN
       </button>
       {pages.map((p, i) =>
         p === "gap" ? (
-          <span aria-hidden="true" className="px-1 font-mono text-xs text-ink-3" key={`gap-${i}`}>
+          <span aria-hidden="true" className={cn(META, "px-1")} key={`gap-${i}`}>
             …
           </span>
         ) : (
@@ -61,7 +62,7 @@ export function Pagination({ page, pageCount, onPageChange, siblings = 1, classN
         ),
       )}
       <button
-        aria-label="next page"
+        aria-label={t("next_page")}
         className={cn(btn, "text-ink-2 hover:bg-surface-2 hover:text-ink")}
         disabled={page >= pageCount}
         onClick={() => onPageChange?.(page + 1)}
@@ -72,3 +73,5 @@ export function Pagination({ page, pageCount, onPageChange, siblings = 1, classN
     </nav>
   );
 }
+
+import { useZjT } from "../../i18n/index.ts";

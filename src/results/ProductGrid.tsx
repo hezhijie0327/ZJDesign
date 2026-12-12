@@ -54,8 +54,12 @@ export function ProductGrid({
     </TileCell>
   ));
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-8 @sm:grid-cols-3 @[40rem]:grid-cols-4 @[46rem]:grid-cols-5">
-      {cells}
+    // self-marked containment: the density ladder keys off the width the
+    // grid actually gets, not the viewport (DESIGN.md §8)
+    <div className="@container">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-8 @sm:grid-cols-3 @[40rem]:grid-cols-4 @[46rem]:grid-cols-5">
+        {cells}
+      </div>
     </div>
   );
 }

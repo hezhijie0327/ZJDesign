@@ -33,24 +33,36 @@ export function Popover({
   const panelRef = useRef<HTMLDivElement>(null);
   const { render, closing } = useExitPresence(open);
   const [resolvedSide, setResolvedSide] = useState<"bottom" | "top">(side === "top" ? "top" : "bottom");
+  const [shiftX, setShiftX] = useState(0);
 
-  // Auto placement: flip above the anchor when the panel cannot fit below it.
-  // A layout effect settles the side before the first paint — no flicker.
+  // Auto placement: flip above the anchor when the panel cannot fit below
+  // it, and clamp the horizontal position so a start/end-aligned panel
+  // never spills the viewport on narrow screens (margin shifts work for
+  // all three align anchors and never fight the entrance transform).
+  // A layout effect settles both before the first paint — no flicker.
   useLayoutEffect(() => {
     if (!open) return;
-    if (side !== "auto") {
-      setResolvedSide(side);
-      return;
-    }
     const anchor = anchorRef.current;
     const panel = panelRef.current;
     if (!anchor || !panel) return;
+    if (side !== "auto") {
+      setResolvedSide(side);
+    } else {
+      const rect = anchor.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const spaceAbove = rect.top;
+      const needed = panel.offsetHeight + 8; // the mt-2/mb-2 gap
+      setResolvedSide(spaceBelow >= needed || spaceBelow >= spaceAbove ? "bottom" : "top");
+    }
+    const width = panel.offsetWidth;
     const rect = anchor.getBoundingClientRect();
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const spaceAbove = rect.top;
-    const needed = panel.offsetHeight + 8; // the mt-2/mb-2 gap
-    setResolvedSide(spaceBelow >= needed || spaceBelow >= spaceAbove ? "bottom" : "top");
-  }, [open, side, anchorRef]);
+    const margin = 12; // matches the max-w-[calc(100vw-1.5rem)] cap
+    let desired = rect.left;
+    if (align === "end") desired = rect.right - width;
+    else if (align === "center") desired = rect.left + rect.width / 2 - width / 2;
+    const clamped = Math.min(Math.max(desired, margin), Math.max(margin, window.innerWidth - margin - width));
+    setShiftX(clamped - desired);
+  }, [open, side, align, anchorRef]);
 
   useEffect(() => {
     if (!open) return;
@@ -85,6 +97,7 @@ export function Popover({
     <div
       ref={panelRef}
       inert={closing || undefined}
+      style={shiftX !== 0 ? { marginLeft: `${shiftX}px` } : undefined}
       className={cn(
         CARD,
         closing ? "animate-fade-out" : "animate-fade-up",

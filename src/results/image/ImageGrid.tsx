@@ -84,7 +84,7 @@ function ImageTile({
         }}
         src={thumbSrc}
       />
-      <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+      <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-scrim/60 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
       <span className="pointer-events-none absolute inset-x-2 bottom-2 line-clamp-2 text-xs font-medium leading-4 text-white opacity-0 transition-opacity group-hover:opacity-100">
         {result.title_text}
       </span>
@@ -127,37 +127,39 @@ export function ImageGrid({ results: rawResults }: { results: ResultItem[] }) {
       {failedCount >= 3 ? (
         <p className="mb-2 text-xs text-ink-3">{t("images_thumbs_failed", { n: failedCount })}</p>
       ) : null}
-      <div className="columns-2 gap-2 @[27rem]:columns-3 @[40rem]:columns-4 @[48rem]:columns-5 @5xl:columns-6 [&>*]:mb-2">
-        {results.map((result, index) => {
-          const thumbSrc = result.thumbnail_src || result.img_src || "";
-          return (
-            <ImageTile
-              index={index}
-              key={`${result.url}-${index}`}
-              onFailed={() => reportFailed(`${result.url}-${index}`)}
-              onOpen={setOpenIndex}
-              results={results}
-              thumbSrc={thumbSrc}
-            />
-          );
-        })}
-        {renderViewer
-          ? createPortal(
-              <Lightbox
-                closing={viewerClosing}
-                index={viewIndex}
-                onClose={() => {
-                  setOpenIndex(null);
-                }}
-                onNavigate={(index) => {
-                  setOpenIndex(index);
-                }}
+      <div className="@container">
+        <div className="columns-2 gap-2 @[27rem]:columns-3 @[40rem]:columns-4 @[48rem]:columns-5 @5xl:columns-6 [&>*]:mb-2">
+          {results.map((result, index) => {
+            const thumbSrc = result.thumbnail_src || result.img_src || "";
+            return (
+              <ImageTile
+                index={index}
+                key={`${result.url}-${index}`}
+                onFailed={() => reportFailed(`${result.url}-${index}`)}
+                onOpen={setOpenIndex}
                 results={results}
-              />,
-              document.body,
-            )
-          : null}
+                thumbSrc={thumbSrc}
+              />
+            );
+          })}
+        </div>
       </div>
+      {renderViewer
+        ? createPortal(
+            <Lightbox
+              closing={viewerClosing}
+              index={viewIndex}
+              onClose={() => {
+                setOpenIndex(null);
+              }}
+              onNavigate={(index) => {
+                setOpenIndex(index);
+              }}
+              results={results}
+            />,
+            document.body,
+          )
+        : null}
     </>
   );
 }
