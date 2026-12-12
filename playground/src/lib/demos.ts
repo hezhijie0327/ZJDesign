@@ -1337,6 +1337,13 @@ export const GROUPS: DemoGroup[] = [
         component: demo("layout", "FooterDemo"),
       },
       {
+        id: "page-frame",
+        title: "Page frame",
+        descKey: "demo.layout.frame",
+        titleKey: `demoTitle.layout.frame` as StringKey,
+        component: demo("layout", "FrameDemo"),
+      },
+      {
         id: "mobile-chrome",
         title: "SafeArea & TabBar",
         titleKey: `demoTitle.misc2.mobileChrome` as StringKey,

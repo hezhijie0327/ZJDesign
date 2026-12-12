@@ -1,7 +1,25 @@
-import { BackToTop, Footer } from "@hezhijie0327/zjdesign/layout";
+import { BackToTop, Footer, NavBar } from "@hezhijie0327/zjdesign/layout";
+import { cn, SECTION_DETAIL } from "@hezhijie0327/zjdesign/styles";
 import { ChevronUp } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard } from "./shared.tsx";
+
+/** The ladder floor by floor. A chip lights once the viewport reaches its
+ *  breakpoint, so the last lit chip names the current tier — the class names
+ *  stay literal (Tailwind scans source text; a template-built variant never
+ *  generates), which is also what makes the demo exercise every named tier
+ *  the tokens declare. */
+const LADDER = [
+  { lit: "xs:bg-accent-strong xs:text-accent-contrast", tier: "xs" },
+  { lit: "sm:bg-accent-strong sm:text-accent-contrast", tier: "sm" },
+  { lit: "md:bg-accent-strong md:text-accent-contrast", tier: "md" },
+  { lit: "lg:bg-accent-strong lg:text-accent-contrast", tier: "lg" },
+  { lit: "xl:bg-accent-strong xl:text-accent-contrast", tier: "xl" },
+  { lit: "2xl:bg-accent-strong 2xl:text-accent-contrast", tier: "2xl" },
+  { lit: "3xl:bg-accent-strong 3xl:text-accent-contrast", tier: "3xl" },
+  { lit: "4xl:bg-accent-strong 4xl:text-accent-contrast", tier: "4xl" },
+] as const;
 
 export function BackToTopDemo() {
   const { t } = useT();
@@ -33,6 +51,61 @@ export function FooterDemo() {
         {/* a custom holder rides the same band */}
         <div className="overflow-hidden rounded-lg border border-line/60">
           <Footer copyright="ZJDesign" />
+        </div>
+      </div>
+    </DemoCard>
+  );
+}
+
+/** The family page frame, live: the readout names the viewport tier off the
+ *  breakpoint ladder and reports the width --frame-measure resolves to, so
+ *  resizing the playground window walks the whole ladder (320px … 4K). The
+ *  probe is an invisible absolutely-positioned box at the frame's own width:
+ *  it may exceed the demo card without clipping, and it is what gets measured. */
+export function FrameDemo() {
+  const { t } = useT();
+  const probe = useRef<HTMLDivElement>(null);
+  const [viewport, setViewport] = useState(0);
+  const [frame, setFrame] = useState(0);
+  useEffect(() => {
+    const measure = () => {
+      setViewport(window.innerWidth);
+      setFrame(probe.current?.getBoundingClientRect().width ?? 0);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+  // the frame never exceeds the viewport: the share caps at 100%
+  const share = viewport > 0 ? Math.min(100, (frame / viewport) * 100) : 0;
+  return (
+    <DemoCard>
+      <div className="relative space-y-4">
+        <div aria-hidden="true" className="invisible absolute h-0 w-[var(--frame-measure)]" ref={probe} />
+        <div aria-hidden="true" className="flex flex-wrap gap-1.5">
+          {LADDER.map(({ lit, tier }) => (
+            <span className={cn("rounded-full bg-surface-2 px-2.5 py-1 font-mono text-xs text-ink-3", lit)} key={tier}>
+              {tier}
+            </span>
+          ))}
+        </div>
+        {/* the frame's share of the viewport, to scale */}
+        <div aria-hidden="true" className="h-6 border border-line bg-surface-2">
+          <div className="mx-auto h-full bg-accent-strong/70" style={{ width: `${share}%` }} />
+        </div>
+        <p className="font-mono text-xs text-ink-3">
+          {viewport}px · {Math.round(frame)}px · {Math.round(share)}%
+        </p>
+        <p className="text-xs text-ink-3">{t("layout.frameNote")}</p>
+        <div className="overflow-hidden rounded-lg border border-line/60">
+          <NavBar actions={<span className="px-4 font-mono text-xs text-ink-3">actions</span>}>
+            <span className="font-serif text-sm font-semibold">Frame</span>
+          </NavBar>
+          <div className={cn(SECTION_DETAIL, "py-6")}>
+            <p className="text-sm text-ink-2">
+              SECTION: one edge with the NavBar up to 80rem, then the capped reading column centered in the frame.
+            </p>
+          </div>
         </div>
       </div>
     </DemoCard>

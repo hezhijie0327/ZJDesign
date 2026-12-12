@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { cn } from "../styles/index.ts";
+import { cn, FRAME } from "../styles/index.ts";
 
 export interface NavBarProps {
   /** Left zone: the wordmark / brand (rendered before the actions) */
@@ -21,7 +21,7 @@ export interface NavBarProps {
 export function NavBar({ children, actions, center, centerClass = "hidden md:block", className }: NavBarProps) {
   return (
     <header className={cn("app-bar sticky top-0 z-50 border-b border-line/80 bg-bg/80 backdrop-blur-md", className)}>
-      <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-3 px-4">
+      <div className={cn(FRAME, "flex h-14 items-center justify-between gap-3")}>
         <div className="flex min-w-0 items-baseline">{children}</div>
         {center ? <div className={centerClass}>{center}</div> : null}
         <div className="flex shrink-0 items-center gap-0.5">{actions}</div>

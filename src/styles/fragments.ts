@@ -112,15 +112,29 @@ export const TAPE = "pointer-events-none absolute z-10 h-6 bg-accent-soft";
 export const GHOST_DATE =
   "hollow-text pointer-events-none absolute top-2 right-0 select-none whitespace-nowrap font-mono text-[4.5rem] font-bold leading-none sm:text-[5.5rem]";
 
-/** Page-level section shell (container + uniform vertical rhythm) */
-export const SECTION = "container mx-auto px-4 py-14 sm:py-20";
+/** The page frame: the fluid measure every CHROME container rides (NavBar,
+ *  Footer, StoryBar, dashboard shells). Full-bleed up to 80rem, then fluid
+ *  (`--frame-measure` in tokens.css) — brand and actions follow the
+ *  viewport's edges on a wide screen. A grid or dashboard page that really
+ *  wants the width rides FRAME directly; content shells use MEASURE. */
+export const FRAME = "mx-auto w-full max-w-[var(--frame-measure)] px-4";
+
+/** The content measure — FRAME's capped sibling: fluid up to 80rem (one
+ *  edge with the NavBar there), then capped and centered inside the frame,
+ *  because a wider text line is not more information. The SECTION shells
+ *  add their vertical rhythm on top; a page with its own rhythm (a hero, a
+ *  tool page) composes cn(MEASURE, "py-…"). */
+export const MEASURE = "mx-auto w-full max-w-7xl px-4";
+
+/** Page-level section shell (the content measure + uniform vertical rhythm) */
+export const SECTION = `${MEASURE} py-14 sm:py-20`;
 
 /** Detail-page section shell (tighter rhythm for body pages) */
-export const SECTION_DETAIL = "container mx-auto px-4 py-12 sm:py-16";
+export const SECTION_DETAIL = `${MEASURE} py-12 sm:py-16`;
 
 /** Chapter section: SECTION + paper-chapter rhythm with heading scroll
  *  offset (home / about chapters) */
-export const SECTION_CHAPTER = "container mx-auto px-4 py-14 sm:py-20 paper-chapter scroll-mt-28";
+export const SECTION_CHAPTER = `${MEASURE} py-14 sm:py-20 paper-chapter scroll-mt-28`;
 
 /** Detail-header meta row (date · stats · chips on one wrapping line) */
 export const META_ROW = "mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-ink-3";

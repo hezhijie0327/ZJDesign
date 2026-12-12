@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { cn } from "../styles/index.ts";
+import { cn, FRAME } from "../styles/index.ts";
 
 export interface FooterProps {
   /** Standard family copyright holder — `© {year} Zhijie Online` by default;
@@ -18,7 +18,7 @@ export interface FooterProps {
 export function Footer({ children, className, copyright = "Zhijie Online" }: FooterProps) {
   return (
     <footer className={cn("border-line/80 border-t bg-bg pb-[env(safe-area-inset-bottom)]", className)}>
-      <div className="mx-auto w-full max-w-7xl px-4 py-8 text-center text-xs text-ink-3">
+      <div className={cn(FRAME, "py-8 text-center text-xs text-ink-3")}>
         {children ??
           (copyright !== null ? (
             <p suppressHydrationWarning>

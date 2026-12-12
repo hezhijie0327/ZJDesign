@@ -180,6 +180,8 @@ export const ZH: Record<StringKey, string> = {
   "demo.media.camera": "getUserMedia 预览；授权与错误留在调用方。",
   "demo.layout.backToTop": "浮动回顶按钮（过折后固定在角落）。",
   "demo.layout.footer": "家族页脚：顶部细线分隔横带，居中展示 ink-3 版权信息。",
+  "demo.layout.frame":
+    "家族统一的页面框架：导航栏、页脚与 StoryBar 骑在页框上——80rem 以内通栏，之上流式变宽；章节外壳（SECTION）保持 80rem 阅读宽度并在页框内居中。拖动窗口宽度即可走完整个断点阶梯。",
   "demo.print.print": "打印管线：克隆 → 打印视图（字标、浅色纸）→ 浏览器对话框。",
   "crypto.prompt": "这份文件已被密封。输入密码即可在会话内存中解密。",
   "crypto.passwordLabel": "密码",
@@ -335,6 +337,7 @@ export const ZH: Record<StringKey, string> = {
 
   // layout extras
   "layout.backToTop": "回到顶部",
+  "layout.frameNote": "读数依次为：视口宽度 · 页框宽度 · 页框占屏比。刻度片逐档点亮，最后一片亮起的即当前档位。",
   "layout.backToTopNote": "浮动回顶按钮在过折（400px）后出现——滚动页面即可见到。",
 
   // map

@@ -238,6 +238,8 @@ export const EN = {
   "demo.media.camera": "getUserMedia preview; permission and errors stay with the caller.",
   "demo.layout.backToTop": "The floating back-to-top (the fixed corner button past the fold).",
   "demo.layout.footer": "The family footer: a hairline-topped band with centered ink-3 copyright copy.",
+  "demo.layout.frame":
+    "The family page frame: NavBar, Footer and StoryBar ride it — full-bleed up to 80rem, then fluid — while the SECTION shells keep the 80rem reading column, centered in the frame. Resize the window to walk the breakpoint ladder.",
   "demo.print.print": "The print pipeline: clone → print view (wordmark, light paper) → browser dialog.",
   "drawer.open": "Open the drawer",
   "drawer.title": "Family drawer",
@@ -349,6 +351,8 @@ export const EN = {
   // layout extras
   "layout.backToTop": "Back to top",
   "layout.backToTopNote": "The floating back-to-top appears past the fold (400px) — scroll the page to meet it.",
+  "layout.frameNote":
+    "Readout: viewport width · frame width · the frame's share of it. The chips light tier by tier; the last lit one is the current floor.",
 
   // map
   "map.zoomIn": "Zoom in",

@@ -239,6 +239,37 @@
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.6), 0 4px 16px rgb(0 0 0 / 0.5);
 }
 
+/* ── The page frame & the responsive ladder (the family layout contract) ──
+   The frame carries every page-level CHROME container family-wide: NavBar,
+   Footer, StoryBar and the dashboard shells ride --frame-measure (through
+   the FRAME fragment), so brand and actions follow the viewport's edges on a
+   wide screen. Content shells are the other half of the model: the SECTION
+   family (fragments.ts) keeps the 80rem reading measure — fluid like the
+   frame up to 80rem, one edge with the nav bar there, then capped and
+   centered inside the frame (a wider text line is not more information, and
+   a page header must never be stranded at the frame's edge above a centered
+   body). Tailwind's `container` carries no package shell: it steps by
+   breakpoint and left the body inset from the nav bar between 640-1279px.
+   Fluid on purpose, like the .prose baseline clamp: full-bleed up to 80rem
+   (the value exceeds the viewport there), then 70% of every further viewport
+   pixel joins the frame and 30% becomes margin — 95% of a 1536 screen, 85%
+   of 2560, 80% of 3840 — capped at 240rem. */
+:root {
+  --frame-measure: min(240rem, 70vw + 24rem);
+}
+
+/* The family breakpoint ladder: Tailwind's defaults plus one named tier at
+   each end — `xs` names the ultra-narrow ceiling (the <480px one-hand /
+   split-pane range; `max-xs:` targets it) and 3xl / 4xl the ultra-wide floors
+   (full-HD and QHD). Content decides its columns from the container it
+   actually gets (container queries); the ladder is for chrome that keys off
+   the viewport. */
+@theme {
+  --breakpoint-xs: 30rem;
+  --breakpoint-3xl: 120rem;
+  --breakpoint-4xl: 160rem;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);

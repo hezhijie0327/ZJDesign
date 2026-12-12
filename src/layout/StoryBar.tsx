@@ -2,7 +2,7 @@ import { Clapperboard } from "lucide-react";
 import { type MouseEvent, type ReactNode, useEffect, useState } from "react";
 
 import { jumpToSection } from "../hooks/index.ts";
-import { cn } from "../styles/index.ts";
+import { cn, FRAME } from "../styles/index.ts";
 
 export interface StorySection {
   id: string;
@@ -83,7 +83,7 @@ export function StoryBar({ sections, label, trailing, onJump, className }: Story
         className,
       )}
     >
-      <div className="container mx-auto flex h-11 items-center justify-between gap-4 px-4">
+      <div className={cn(FRAME, "flex h-11 items-center justify-between gap-4")}>
         <span className="flex shrink-0 items-center gap-2 font-mono text-xs tracking-[0.18em] text-ink-3">
           <Clapperboard aria-hidden="true" className="size-3.5" />
           {label}

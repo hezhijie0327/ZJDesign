@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { SideNavItem } from "../../elements/SideNav/index.ts";
 import { SideNav } from "../../elements/SideNav/index.ts";
 import { reducedMotion } from "../../hooks/index.ts";
-import { CARD_FLAT, cn, EYEBROW, META } from "../../styles/index.ts";
+import { CARD_FLAT, cn, EYEBROW, FRAME, META } from "../../styles/index.ts";
 
 /** The dashboard/console furniture family (lobe's dashboard tier, paper
  *  redrawn): the page-shell pieces an admin surface composes from. */
@@ -160,7 +160,7 @@ export function ConsoleShell({
   className?: string;
 }) {
   return (
-    <div className={cn("mx-auto flex w-full max-w-7xl gap-8 px-4 py-8", className)}>
+    <div className={cn(FRAME, "flex gap-8 py-8", className)}>
       <aside className="sticky top-8 hidden w-56 shrink-0 lg:block">
         <SideNav items={nav} activeId={activeId} label="console" />
       </aside>

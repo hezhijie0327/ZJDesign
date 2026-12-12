@@ -91,6 +91,8 @@ import { Tape } from "@hezhijie0327/zjdesign/paper";
 | `@hezhijie0327/zjdesign/keyboard`    | 虚拟键盘：`VirtualKeyboard`（full / compact / numpad 变体）、`Keycap`、键位表与 `useModifierLatch` 锁存状态机，`onReport` 回调解耦传输层          |
 | `@hezhijie0327/zjdesign/touchpad`    | 虚拟触控板：`Touchpad` 手势面（拖动移指针、点按左键、双指滚动、长按右键）+ `createTouchpadHandlers` 识别器                                        |
 
+页面框架（家族统一）：`NavBar` / `Footer` / `StoryBar` 等外壳共用同一个流式度量 `--frame-measure`（`min(240rem, 70vw + 24rem)`）——80rem 以内通栏，之上每多一像素有 70% 进入页框；内容度量 `MEASURE`（`max-w-7xl` + `px-4`）及其上的内容外壳 `SECTION*` 保持 80rem 阅读宽度并在页框内居中（更宽的文本行不等于更多信息）；自带节奏的页面用 `cn(MEASURE, "py-…")`，需要通栏的网格 / 仪表盘页面直接使用 `FRAME`。断点在 Tailwind 默认值两端各补一档：`xs`（480px）、`3xl`（1920px）、`4xl`（2560px）。
+
 ## 本地开发
 
 ```bash
