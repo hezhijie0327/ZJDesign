@@ -81,5 +81,5 @@ export * from "./render/useOverview.ts";
 export { TEMPLATE_SHAPE_ICONS } from "./reportTemplates.ts";
 export type { AiSearchGallery } from "./types.ts";
 export * from "./types.ts";
-export { hostnameOf, resultHost } from "./url.ts";
+export { hostnameOf, isModifiedClick, newTabLinkProps, resultHost } from "./url.ts";
 export { weekdayKey } from "./weekdays.ts";

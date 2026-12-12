@@ -1,5 +1,5 @@
 import { Check, ChevronDown } from "lucide-react";
-import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useExitPresence } from "../../hooks/index.ts";
 import { CHIP_OUTLINE, CHIP_OUTLINE_IDLE, cn, MENU, MENU_ROW, SCROLLBAR_NONE } from "../../styles/index.ts";
@@ -179,6 +179,8 @@ export function Dropdown({
     }
   };
 
+  const menuId = useId();
+
   const onKeyDown = (event: KeyboardEvent) => {
     if (!open) {
       if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter" || event.key === " ") {
@@ -206,6 +208,16 @@ export function Dropdown({
         setActive((prev) => (prev <= 0 ? options.length - 1 : prev - 1));
         break;
       }
+      case "Home": {
+        event.preventDefault();
+        setActive(0);
+        break;
+      }
+      case "End": {
+        event.preventDefault();
+        setActive(options.length - 1);
+        break;
+      }
       case "Enter": {
         event.preventDefault();
         if (active >= 0) {
@@ -227,6 +239,7 @@ export function Dropdown({
   return (
     <div className={cn("relative", className)} ref={rootRef}>
       <button
+        aria-activedescendant={open && active >= 0 ? `${menuId}-${active}` : undefined}
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={accessibleName}
@@ -286,11 +299,12 @@ export function Dropdown({
               {options.map((option, index) => {
                 const selected = multiple ? (isSelected?.(option.value) ?? false) : option.value === value;
                 return (
-                  <li key={option.value}>
+                  <li key={option.value} role="presentation">
                     {/* the option role sits on the button itself: role=option
                         must not nest interactive descendants */}
                     <button
                       aria-selected={selected}
+                      id={`${menuId}-${index}`}
                       className={cn(
                         cn(MENU_ROW, "mx-1 w-[calc(100%-0.5rem)] justify-between gap-4"),
                         index === active && "bg-surface-2",

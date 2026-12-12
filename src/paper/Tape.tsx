@@ -29,6 +29,22 @@ export type TapeCorner = "start" | "end" | "center";
 // left/right itself; the two tapes on one paper use different seeds with
 // different drifts); center is top-center (wide-paper composition, rotated
 // after translateX centering; drift only adds a ±12px hand-tuned offset).
+/** The family djb2 (the tape seed) — exposed for canvas/scene consumers that
+ *  need deterministic variation from the same seed space. */
+export function seedHash(seed: string): number {
+  let h = 5381;
+  for (let i = 0; i < seed.length; i++) {
+    h = ((h << 5) + h + seed.charCodeAt(i)) >>> 0;
+  }
+  return h;
+}
+
+/** Deterministic pinned-card tilt: content-seeded (never index-based), the
+ *  family's ±0.35/0.45° two-state press. */
+export function cardTilt(seed: string): string {
+  return seedHash(seed) % 2 === 0 ? "-rotate-[0.35deg]" : "rotate-[0.45deg]";
+}
+
 export function tapePhysics(seed: string, corner?: TapeCorner): CSSProperties {
   let h = 5381;
   for (let i = 0; i < seed.length; i++) {

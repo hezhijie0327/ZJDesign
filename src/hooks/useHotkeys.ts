@@ -42,7 +42,10 @@ export function useHotkeys(bindings: readonly HotkeyBinding[]): void {
           if (!(event.metaKey || event.ctrlKey)) continue;
         } else {
           if (event.metaKey || event.ctrlKey) continue;
-          if (binding.mod === "shift" ? !event.shiftKey : event.shiftKey) continue;
+          // a shifted PUNCTUATION character (? / : etc.) IS the literal key on
+          // standard layouts — only letter/digit bindings treat Shift as a mod
+          const literalShift = binding.key.length === 1 && !/[a-z0-9]/i.test(binding.key);
+          if (binding.mod === "shift" ? !event.shiftKey : event.shiftKey && !literalShift) continue;
         }
         if (!binding.allowInInput && inEditable) continue;
         const hit =

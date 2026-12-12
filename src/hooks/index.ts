@@ -1,6 +1,7 @@
 export * from "./animateScroll.ts";
 export * from "./motion.ts";
 export * from "./theme.ts";
+export * from "./tokenValue.ts";
 export * from "./useCapExpand.ts";
 export * from "./useCopy.ts";
 export * from "./useDialogFocus.ts";

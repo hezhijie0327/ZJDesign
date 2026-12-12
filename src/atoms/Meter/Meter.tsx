@@ -21,7 +21,13 @@ export function Meter({ value, max, trackClassName = "h-1.5 w-24", fillClassName
     return null;
   }
   return (
-    <span className={cn("overflow-hidden rounded-full bg-surface-2", trackClassName)}>
+    <span
+      aria-valuemax={max}
+      aria-valuemin={0}
+      aria-valuenow={value}
+      className={cn("overflow-hidden rounded-full bg-surface-2", trackClassName)}
+      role="progressbar"
+    >
       <span
         className={cn("block h-full rounded-full", fillClassName)}
         style={{ width: `${Math.max(2, Math.min(100, (value / max) * 100))}%` }}

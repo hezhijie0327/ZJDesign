@@ -204,7 +204,8 @@ export const CANVAS_PILL = "rounded-full border border-line/40 bg-bg/85 shadow-c
 export const MODAL_PANEL = "relative w-full overflow-hidden text-left";
 
 /** Bottom sheet (mobile panels / keyboards) */
-export const SHEET = "fixed inset-x-0 bottom-0 z-90 rounded-t-2xl border-t border-line bg-surface shadow-pop";
+export const SHEET =
+  "fixed inset-x-0 bottom-0 z-90 rounded-t-2xl border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-pop";
 
 /** Ghost watermark: hollow outlined large mono text (family GHOST_DATE
  *  language, content-agnostic) — decorative, keep aria-hidden on consumers */

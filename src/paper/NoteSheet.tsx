@@ -15,6 +15,8 @@ export interface NoteTapeProps {
 export interface NoteSheetProps {
   /** Tape composition; omitted = bare note */
   tape?: NoteTapeProps;
+  /** Several tapes (a two-corner press); `tape` stays the single-tape sugar */
+  tapes?: NoteTapeProps[];
   /** Deterministic slight tilt: "ccw" = -rotate-[0.35deg], "cw" = rotate-[0.35deg] */
   tilt?: "ccw" | "cw";
   /** The note body divides its rows (DIVIDE_LIST) */
@@ -27,10 +29,12 @@ export interface NoteSheetProps {
 /** Paper note sheet (§7 idiom): torn-edge note + optional tape, with the
  *  rotation carried by the outer layer — the torn-edge clip-path clips its
  *  children, so tape hovering off the paper must sit outside the note. */
-export function NoteSheet({ tape, tilt, list, className, children }: NoteSheetProps) {
+export function NoteSheet({ tape, tapes, tilt, list, className, children }: NoteSheetProps) {
   return (
     <div className={cn("relative", tilt === "ccw" && "-rotate-[0.35deg]", tilt === "cw" && "rotate-[0.35deg]")}>
-      {tape && <Tape className={cn("bg-accent-soft/80", tape.className)} corner={tape.corner} seed={tape.seed} />}
+      {(tapes ?? (tape ? [tape] : [])).map((t) => (
+        <Tape className={cn("bg-accent-soft/80", t.className)} corner={t.corner} key={t.seed} seed={t.seed} />
+      ))}
       <div className={cn("paper-note", list && DIVIDE_LIST, className)}>{children}</div>
     </div>
   );
