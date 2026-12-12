@@ -3,7 +3,7 @@
 import { memo, useMemo } from "react";
 import { useZjT } from "../../i18n/index.ts";
 import type { AnswerData } from "../types.ts";
-import { LegacyAnswer } from "./Legacy.tsx";
+import { DirectAnswer } from "./DirectAnswer.tsx";
 import { StockAnswer } from "./Stock.tsx";
 import { TranslationsAnswer } from "./Translations.tsx";
 import { WeatherAnswer } from "./Weather.tsx";
@@ -104,9 +104,9 @@ export const Answers = memo(function Answers({ answers, query }: { answers: Answ
             ) : answer.template === "answer/stock.html" ? (
               // a stock answer without its payload degrades to the raw
               // text -- the payload-bound card would crash on it
-              <LegacyAnswer answer={{ ...answer, template: "answer/legacy.html", data: undefined }} />
+              <DirectAnswer answer={{ ...answer, template: "answer/legacy.html", data: undefined }} />
             ) : (
-              <LegacyAnswer answer={answer} />
+              <DirectAnswer answer={answer} />
             )}
           </div>
         );

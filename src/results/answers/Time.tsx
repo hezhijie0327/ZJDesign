@@ -3,11 +3,11 @@
 import { ClickToCopy } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { MONO_CHIP_TOUCH } from "../../styles/index.ts";
-import type { LegacyAnswerData } from "../types.ts";
+import type { DirectAnswerData } from "../types.ts";
 
 /** The time-zone answer: zone over the clock, the abbreviation chip pinned
     to the end of the row. */
-export function TimeAnswer({ data }: { data: Extract<LegacyAnswerData, { kind: "time" }> }) {
+export function TimeAnswer({ data }: { data: Extract<DirectAnswerData, { kind: "time" }> }) {
   const t = useZjT();
   return (
     <div className="flex items-center justify-between gap-3">

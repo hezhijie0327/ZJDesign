@@ -6,9 +6,9 @@ import type { ReactNode } from "react";
 import { ClickToCopy } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { MONO_CHIP_TOUCH } from "../../styles/index.ts";
-import type { LegacyAnswerData } from "../types.ts";
+import type { DirectAnswerData } from "../types.ts";
 
-type ConnectivityData = Extract<LegacyAnswerData, { kind: "tor_check" | "self" }>;
+type ConnectivityData = Extract<DirectAnswerData, { kind: "tor_check" | "self" }>;
 
 /** The connectivity checks (tor-check, self-info's IP and user-agent) are one
     answer class: an icon + headline row over a copyable value. An IP fits a

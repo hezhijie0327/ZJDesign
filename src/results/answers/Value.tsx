@@ -2,10 +2,10 @@
 
 import { ClickToCopy } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import type { LegacyAnswerData } from "../types.ts";
+import type { DirectAnswerData } from "../types.ts";
 
 /** A plain value answer; a color query carries its swatch beside the value. */
-export function ValueAnswer({ data }: { data: Extract<LegacyAnswerData, { kind: "value" }> }) {
+export function ValueAnswer({ data }: { data: Extract<DirectAnswerData, { kind: "value" }> }) {
   const t = useZjT();
   return (
     <div className="flex items-center gap-3">

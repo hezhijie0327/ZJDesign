@@ -9,11 +9,13 @@ import { TimeAnswer } from "./Time.tsx";
 import { UnitConverterAnswer } from "./UnitConverter.tsx";
 import { ValueAnswer } from "./Value.tsx";
 
-/** The legacy answer dispatcher: every structured payload hands off to its
+/** The direct-answer dispatcher: every structured payload hands off to its
     own answer component (hash, stats, time zone, colors, the connectivity
-    checks, unit conversion); a payload the theme has no layout for falls
-    back to the plain answer text with its source link. */
-export function LegacyAnswer({ answer }: { answer: Extract<AnswerData, { template: "answer/legacy.html" }> }) {
+    checks, unit conversion); a payload the theme has no layout for lands on
+    the general surface. The upstream template name this entry serves is
+    still ``answer/legacy.html`` — that is the server's label for "plugin
+    answer without a dedicated template", not a statement about this code. */
+export function DirectAnswer({ answer }: { answer: Extract<AnswerData, { template: "answer/legacy.html" }> }) {
   const data = answer.data;
   if (data?.kind === "unit_conversion") {
     return <UnitConverterAnswer data={data} />;

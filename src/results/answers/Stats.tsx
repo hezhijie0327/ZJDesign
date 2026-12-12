@@ -2,11 +2,11 @@
 
 import { ClickToCopy } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import type { LegacyAnswerData } from "../types.ts";
+import type { DirectAnswerData } from "../types.ts";
 
 /** The statistics answer (random / statistics plugins): the call as a muted
     expression over the display-sized result. */
-export function StatsAnswer({ data }: { data: Extract<LegacyAnswerData, { kind: "stats" }> }) {
+export function StatsAnswer({ data }: { data: Extract<DirectAnswerData, { kind: "stats" }> }) {
   const t = useZjT();
   return (
     <div>

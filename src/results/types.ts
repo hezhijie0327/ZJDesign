@@ -191,7 +191,7 @@ export interface LocaleInfo {
   flag: string;
 }
 
-export type LegacyAnswerData =
+export type DirectAnswerData =
   | { kind: "hash"; algo: string; digest: string }
   | { kind: "stats"; func: string; args: string; result: string }
   | { kind: "time"; zone?: string; time: string; abbr?: string }
@@ -218,7 +218,7 @@ export type AnswerData =
       /** structured payload emitted by the special-query plugins (hash,
           statistics, time zone, self-info, random); themes render from this
           instead of parsing the localized *answer* text */
-      data?: LegacyAnswerData;
+      data?: DirectAnswerData;
     }
   | {
       template: "answer/translations.html";

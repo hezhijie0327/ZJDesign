@@ -13,9 +13,9 @@ import { Dropdown, type DropdownOption } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { ICON_BTN } from "../../styles/index.ts";
 
-import type { LegacyAnswerData, UnitEntry } from "../types.ts";
+import type { DirectAnswerData, UnitEntry } from "../types.ts";
 
-type UnitConversionData = Extract<LegacyAnswerData, { kind: "unit_conversion" }>;
+type UnitConversionData = Extract<DirectAnswerData, { kind: "unit_conversion" }>;
 
 /** Beaufort scale in m/s — mirrors searx/wikidata_units.Beaufort. */
 const BFT_SCALE = [0.2, 1.5, 3.3, 5.4, 7.9, 10.7, 13.8, 17.1, 20.7, 24.4, 28.4, 32.6, 32.7, 41.1, 45.8, 50.8, 55.6];
