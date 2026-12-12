@@ -46,7 +46,7 @@ export function ChatAttachments({ items, className }: ChatAttachmentsProps) {
             >
               {item.src ? <img alt={item.name} className="size-full object-cover" src={item.src} /> : null}
               <span
-                className={cn(META, "absolute inset-x-0 bottom-0 truncate bg-black/55 px-2 py-1 text-start text-white")}
+                className={cn(META, "absolute inset-x-0 bottom-0 truncate bg-scrim/55 px-2 py-1 text-start text-white")}
               >
                 {item.name}
               </span>
@@ -72,7 +72,7 @@ export function ChatAttachments({ items, className }: ChatAttachmentsProps) {
                 <Play className="size-5 fill-current" />
               </span>
               <span
-                className={cn(META, "absolute inset-x-0 bottom-0 truncate bg-black/55 px-2 py-1 text-start text-white")}
+                className={cn(META, "absolute inset-x-0 bottom-0 truncate bg-scrim/55 px-2 py-1 text-start text-white")}
               >
                 {item.name}
                 {item.meta ? ` · ${item.meta}` : ""}

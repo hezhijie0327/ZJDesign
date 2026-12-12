@@ -290,6 +290,9 @@
   --color-ok: var(--ok);
   --color-code-bg: var(--code-bg);
   --color-code-fg: var(--code-fg);
+  /* the physical-black veil: every translucent overlay scrim rides this
+     token (bg-scrim + alpha) instead of hand-typed black literals */
+  --color-scrim: var(--scrim);
 
   --shadow-card: var(--shadow-card);
   --shadow-pop: var(--shadow-pop);
@@ -321,6 +324,9 @@
   --animate-slide-in-right: slide-in-right 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-slide-out-right: slide-out-right 0.25s ease-in both;
   --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
+  /* LogoMarquee (the one sanctioned content-conditional loop on a settled
+     page — registered in DESIGN.md §1): the logo strip scroll */
+  --animate-marquee: marquee 30s linear infinite;
 }
 
 /* Tailwind's color registry: the family tokens as utility colors, `inline`
@@ -431,5 +437,14 @@
   }
   50% {
     opacity: 0.55;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
   }
 }

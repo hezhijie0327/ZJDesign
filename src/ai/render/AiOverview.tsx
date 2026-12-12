@@ -296,9 +296,9 @@ export function OverviewCard({
                         />
                       ) : null}
                       {done ? (
-                        <Check aria-hidden="true" className="size-2.5 shrink-0 text-ok" />
+                        <Check aria-hidden="true" className="size-3 shrink-0 text-ok" />
                       ) : errored ? (
-                        <CircleAlert aria-hidden="true" className="size-2.5 shrink-0 text-warning" />
+                        <CircleAlert aria-hidden="true" className="size-3 shrink-0 text-warning" />
                       ) : streaming ? (
                         <PingDot live={true} />
                       ) : (

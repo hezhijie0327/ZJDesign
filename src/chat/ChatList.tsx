@@ -42,7 +42,7 @@ export function ChatList({ entries, renderEntry, active = false, empty, labels, 
         <button
           className={cn(
             PANEL,
-            "absolute right-3 bottom-3 z-10 flex h-8 items-center gap-1.5 px-3 text-xs text-ink-2 shadow-pop transition-colors hover:text-ink",
+            "absolute right-3 bottom-3 z-10 flex h-8 animate-fade-in items-center gap-1.5 px-3 text-xs text-ink-2 shadow-pop transition-colors hover:text-ink",
           )}
           type="button"
           onClick={scrollToBottom}

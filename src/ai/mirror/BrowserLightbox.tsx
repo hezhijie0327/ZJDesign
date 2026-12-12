@@ -15,7 +15,7 @@ import { type RefObject, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useDialogFocus } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { CARD, cn, ICON_BTN } from "../../styles/index.ts";
+import { CARD, cn, ICON_BTN, MODAL_PANEL } from "../../styles/index.ts";
 import { postBrowserInput } from "../browserInput.ts";
 import type { AiSearchRun } from "../types.ts";
 import {
@@ -286,7 +286,9 @@ export function BrowserLightbox({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex flex-col bg-ink/60 p-2 backdrop-blur-[2px] sm:p-6">
+    // the scrim is physical black (fragments.ts MODAL_SCRIM rule): an
+    // ink-alpha veil reads as a white fog over the dark-tier pages
+    <div className="fixed inset-0 z-50 flex flex-col bg-scrim/60 p-2 backdrop-blur-[2px] sm:p-6">
       <div aria-hidden="true" className="absolute inset-0 animate-fade-in" onClick={onClose} />
       <div
         aria-label={t("ai_browser_live")}
@@ -384,7 +386,7 @@ export function BrowserLightbox({
           ref={stageRef}
         >
           <div
-            className="relative w-full overflow-hidden rounded-lg"
+            className={cn(MODAL_PANEL, "rounded-lg")}
             style={{ aspectRatio: `${shown.w || VIEWPORT_W()} / ${shown.h || VIEWPORT_H()}` }}
           >
             {frameFailed || !shown.img ? (
@@ -448,7 +450,7 @@ export function BrowserLightbox({
               />
               <button
                 aria-label={t("ai_browser_kb_esc")}
-                className="absolute end-1.5 flex h-6 items-center rounded-[5px] border border-line bg-surface-2 px-1.5 font-mono text-xs leading-none text-ink-3 transition-colors hover:border-accent hover:text-accent"
+                className="absolute end-1.5 flex h-6 items-center rounded-sm border border-line bg-surface-2 px-1.5 font-mono text-xs leading-none text-ink-3 transition-colors hover:border-accent hover:text-accent"
                 onClick={() => {
                   send({ type: "key", key: "Escape" });
                 }}

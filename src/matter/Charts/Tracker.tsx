@@ -23,7 +23,7 @@ export function Tracker({ values, showWeekdays, className, label }: TrackerProps
       {showWeekdays ? (
         <div className="grid grid-flow-col gap-[3px]">
           {WEEK.map((day, i) => (
-            <span className="w-3 text-center font-mono text-[9px] text-ink-3" key={`${day}${i}`}>
+            <span className="w-3 text-center font-mono text-[10px] text-ink-3" key={`${day}${i}`}>
               {day}
             </span>
           ))}

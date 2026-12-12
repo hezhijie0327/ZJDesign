@@ -34,9 +34,11 @@ export interface SendButtonProps {
 const SEND_KEY_STORAGE = "zjs.send-key";
 
 /** The send/stop morphing button (the family composer's right edge): the
- *  accent disc while idle, the danger disc once a run is live. With the
- *  split mode on, a chevron segment rides the button and a menu toggles
- *  which key sends — the choice persists in localStorage. */
+ *  accent pill while idle, the danger pill once a run is live — the SAME
+ *  silhouette across the morph (only the tone changes; the danger tone is
+ *  the family outline-pill recipe, BTN_DANGER's language). With the split
+ *  mode on, a chevron segment rides the button and a menu toggles which
+ *  key sends — the choice persists in localStorage. */
 export function SendButton({
   busy = false,
   onSend,
@@ -76,7 +78,7 @@ export function SendButton({
       <button
         aria-label={labels?.stop ?? t("chat.stop")}
         className={cn(
-          "grid h-9 w-12 shrink-0 place-items-center rounded-lg border border-danger/40 text-danger transition-colors hover:bg-danger/10",
+          "grid h-9 w-12 shrink-0 place-items-center rounded-full border border-danger/60 bg-danger/10 text-danger transition-colors hover:bg-danger/20",
           className,
         )}
         title={labels?.stop ?? t("chat.stop")}
@@ -124,7 +126,7 @@ export function SendButton({
               setMenuOpen(false);
             }}
           />
-          <div className={cn(MENU, "absolute right-0 bottom-full z-50 mb-1 w-max")} role="menu">
+          <div className={cn(MENU, "absolute right-0 bottom-full z-50 mb-1 w-max animate-fade-in")} role="menu">
             <button
               aria-checked={behavior === "enter-send"}
               className={cn(MENU_ROW, "text-ink")}

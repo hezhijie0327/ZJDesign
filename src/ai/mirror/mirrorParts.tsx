@@ -131,10 +131,7 @@ export function ActionMark({ view }: { view: MirrorView }) {
             transition: "left 250ms ease, top 250ms ease",
           }}
         >
-          <MousePointer2
-            aria-hidden="true"
-            className="size-4 -translate-x-0.5 -translate-y-0.5 fill-ink text-ink drop-shadow-md"
-          />
+          <MousePointer2 aria-hidden="true" className="size-4 -translate-x-0.5 -translate-y-0.5 fill-ink text-ink" />
           {view.pk === "click" ? (
             <span
               aria-hidden="true"
@@ -146,7 +143,7 @@ export function ActionMark({ view }: { view: MirrorView }) {
       ) : null}
       {markLabel ? (
         <span
-          className="absolute z-10 max-w-[60%] truncate rounded-md bg-accent px-1.5 py-0.5 text-xs text-accent-contrast shadow-md"
+          className="absolute z-10 max-w-[60%] truncate rounded-md bg-accent px-1.5 py-0.5 text-xs text-accent-contrast shadow-card"
           dir="auto"
           style={{
             left: pct(box ? (box[0] ?? 0) : (view.px ?? 0), w),

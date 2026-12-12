@@ -76,7 +76,7 @@ export function VideoCard({ eager, result, globals }: CardProps) {
               ) : hasMedia ? (
                 <button
                   aria-label={t("play")}
-                  className="absolute inset-0 z-10 grid size-full place-items-center rounded-xl bg-black/0 text-white transition-colors hover:bg-black/30"
+                  className="absolute inset-0 z-10 grid size-full place-items-center rounded-xl bg-scrim/0 text-white transition-colors hover:bg-scrim/30"
                   onClick={() => {
                     setPreviewOpen(true);
                   }}

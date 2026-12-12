@@ -189,7 +189,13 @@ export const STATUS_CHIP =
 /** Modal shell: scrim + floating paper panel (family modal language). The
  *  scrim is physical black (never `bg-ink/*`) — ink is a LIGHT color in the
  *  dark tiers, and an ink-alpha veil reads as a white fog over dark pages. */
-export const MODAL_SCRIM = "fixed inset-0 z-100 flex items-center justify-center bg-black/30 px-4 backdrop-blur-[2px]";
+export const MODAL_SCRIM = "fixed inset-0 z-100 flex items-center justify-center bg-scrim/30 px-4 backdrop-blur-[2px]";
+
+/** The static canvas-overlay panel: the floating furniture shell that sits
+ *  OVER a stage/canvas (ZJStudio's workshop panels, ZJKVM's overlays) —
+ *  translucent paper, hairline, blur. Positioning stays with the caller
+ *  (absolute/fixed is the composition's business, not the shell's). */
+export const CANVAS_PANEL = "rounded-lg border border-line bg-bg/92 backdrop-blur-md";
 export const MODAL_PANEL = "relative w-full overflow-hidden text-left";
 
 /** Bottom sheet (mobile panels / keyboards) */
@@ -288,7 +294,7 @@ export const CHIP_ACCENT_SOFT =
 
 /** Corner badge over media (duration / filesize): the 12px meta floor on a
  *  fixed-dark scrim, tabular numerals so grid rows align. */
-export const TILE_BADGE = "absolute rounded bg-black/70 px-1.5 py-0.5 text-xs font-medium tabular-nums text-white";
+export const TILE_BADGE = "absolute rounded bg-scrim/70 px-1.5 py-0.5 text-xs font-medium tabular-nums text-white";
 
 /** Touch-height touch-tier controls (the 36px+ mobile action rows): the
  *  family control sizes with the mobile tap floor. */
@@ -331,7 +337,7 @@ export const CARD_GLASS = "rounded-2xl border border-line/60 bg-surface/78 shado
  *  the fixed-dark disc that stays readable over any image in every
  *  palette — the accent-strong hover lifts it. */
 export const TILE_ACTION_DARK =
-  "grid place-items-center rounded-full bg-black/70 text-white transition-all hover:bg-accent-strong hover:text-accent-contrast";
+  "grid place-items-center rounded-full bg-scrim/70 text-white transition-all hover:bg-accent-strong hover:text-accent-contrast";
 /** Soft-accent icon/chip ground with the mandatory contrast hover lift
  *  (accent-soft -> accent-strong); callers compose their own shape — round
  *  discs, rounded tiles, chips. The chip-shaped halves live as

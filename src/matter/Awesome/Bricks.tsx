@@ -67,12 +67,14 @@ export function Features({
 }) {
   const cols =
     columns === 2
-      ? "sm:grid-cols-2"
+      ? "@sm:grid-cols-2"
       : columns === 4
-        ? "sm:grid-cols-2 lg:grid-cols-4"
-        : "sm:grid-cols-2 lg:grid-cols-3";
+        ? "@sm:grid-cols-2 @lg:grid-cols-4"
+        : "@sm:grid-cols-2 @lg:grid-cols-3";
   return (
-    <div className={cn("grid gap-[var(--card-gap)]", cols, className)}>
+    // container-keyed: the brick grid embeds in drawers/split panes where a
+    // viewport breakpoint lies about the room it actually has
+    <div className={cn("@container grid gap-[var(--card-gap)]", cols, className)}>
       {items.map((item, i) => (
         <div className="min-w-0" key={i}>
           {item.icon ? (
@@ -187,7 +189,8 @@ export function CodeShowcase({ code, lang = "tsx", className }: { code: string; 
 }
 
 /** LogoMarquee: the logo strip — an infinite CSS scroll (paused under
- *  reduced motion; looping keyframes sanctioned while visible). */
+ *  reduced motion). The ONE sanctioned content-conditional loop on a
+ *  settled page (DESIGN.md §1); its keyframes live in tokens.css. */
 export function LogoMarquee({ logos, className }: { logos: readonly ReactNode[]; className?: string }) {
   return (
     <div
@@ -196,17 +199,13 @@ export function LogoMarquee({ logos, className }: { logos: readonly ReactNode[];
         className,
       )}
     >
-      <div
-        className="flex w-max items-center gap-10 motion-reduce:!translate-x-0"
-        style={{ animation: "marquee 30s linear infinite" }}
-      >
+      <div className="flex w-max items-center gap-10 animate-marquee motion-reduce:!translate-x-0">
         {[...logos, ...logos].map((logo, i) => (
           <span aria-hidden={i >= logos.length} className="text-ink-3" key={i}>
             {logo}
           </span>
         ))}
       </div>
-      <style>{`@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }`}</style>
     </div>
   );
 }

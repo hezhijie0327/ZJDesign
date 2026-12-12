@@ -29,11 +29,11 @@ export interface ReceiptCardProps {
  *  print. */
 export function ReceiptCard({ title, meta, lines, total, totalLabel, stamp, className }: ReceiptCardProps) {
   return (
-    <article className={cn("w-fit font-mono text-sm drop-shadow-[0_10px_18px_rgb(0_0_0/0.08)]", className)}>
+    <article className={cn("w-fit font-mono text-sm shadow-card", className)}>
       <div className="paper-receipt relative px-6 py-7">
         <header className="border-b border-dashed border-line pb-3 text-center">
           <h3 className="font-serif text-base font-bold tracking-wide text-ink">{title}</h3>
-          {meta ? <p className="mt-1 text-[11px] tracking-[0.15em] text-ink-3">{meta}</p> : null}
+          {meta ? <p className="mt-1 text-xs tracking-[0.15em] text-ink-3">{meta}</p> : null}
         </header>
         <dl className="space-y-2.5 py-4">
           {lines.map((line, i) => (
