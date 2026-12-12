@@ -25,7 +25,7 @@ export function Switch({ checked, onChange, label, className, disabled }: Switch
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        "relative inline-flex h-5.5 w-10 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors",
+        "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors",
         "focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent",
         checked ? "bg-accent-strong dark:bg-accent-soft" : "bg-surface-2 ring-1 ring-line",
         disabled && "cursor-default opacity-50",

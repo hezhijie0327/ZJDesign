@@ -48,7 +48,7 @@ export {
   setDeliverableView,
   updatePlanView,
 } from "./calls/views/index.ts";
-export { categoryLabel } from "./categories.ts";
+export { categoryLabel, engineGroupLabel, NO_CATEGORY, PACKAGES_BLOCK_CATEGORY } from "./categories.ts";
 export * from "./citations.ts";
 export { useCopyToast } from "./copy.ts";
 export * from "./export.ts";

@@ -574,3 +574,20 @@ details summary {
 .black .prose .code-card pre {
   background: var(--code-bg) !important;
 }
+
+/* The AI render surfaces' long-form roots (the package's own renderers emit
+   these class names: DocumentView, AiOverview, the knowledge inspector).
+   They live here so any host that consumes the renderers gets the voice
+   without copying these rules; the overview twin is the document root
+   scaled by 14/17, keeping the tier ratio at every width. */
+.zjs-prose {
+  font-family: var(--font-serif);
+  font-size: var(--prose-size);
+  line-height: var(--prose-leading);
+}
+
+.zjs-prose-overview {
+  font-family: var(--font-serif);
+  font-size: calc(var(--prose-size) * 0.8235);
+  line-height: var(--prose-leading);
+}
