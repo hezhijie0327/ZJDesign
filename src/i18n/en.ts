@@ -615,7 +615,6 @@ export const ZJ_EN = {
   took: "took",
   tor_check_failed: "Tor check failed",
   tor_exit_nodes: "Exit nodes checked",
-  tor_external_ip: "External IP",
   tor_not_using: "You are not using Tor",
   tor_using: "You are using Tor",
   torrent_file: "torrent file",

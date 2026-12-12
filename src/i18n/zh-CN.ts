@@ -612,7 +612,6 @@ export const ZJ_ZH_CN: Record<ZjStringKey, string> = {
   took: "耗时",
   tor_check_failed: "Tor 检测失败",
   tor_exit_nodes: "已核对出口节点",
-  tor_external_ip: "外部 IP",
   tor_not_using: "你未使用 Tor",
   tor_using: "你正在使用 Tor",
   torrent_file: "种子文件",
