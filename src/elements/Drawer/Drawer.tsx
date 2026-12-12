@@ -48,7 +48,7 @@ export function Drawer({
     >
       <button
         aria-label={closeLabel}
-        className={cn("absolute inset-0 cursor-default bg-black/60", closing ? "animate-fade-out" : "animate-fade-in")}
+        className={cn("absolute inset-0 cursor-default bg-scrim/60", closing ? "animate-fade-out" : "animate-fade-in")}
         onClick={onClose}
         type="button"
       />
