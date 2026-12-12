@@ -1,8 +1,8 @@
-import { SiTorbrowser } from "@icons-pack/react-simple-icons";
 import { useState } from "react";
 
 import { isOnionHost } from "../../lib/onion.ts";
 import { cn } from "../../styles/index.ts";
+import { FaviconMark } from "./mark.tsx";
 
 export interface FaviconProps {
   /** The site origin (protocol optional — `github.com` works) */
@@ -23,7 +23,7 @@ export function Favicon({ url, size = 16, className }: FaviconProps) {
     .charAt(0)
     .toUpperCase();
   if (failed && isOnionHost(domain)) {
-    return <SiTorbrowser aria-hidden="true" className={cn("shrink-0", className)} size={size} />;
+    return <FaviconMark address={domain} className={cn("shrink-0", className)} size={size} />;
   }
   if (failed) {
     return (

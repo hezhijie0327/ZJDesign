@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { escapeHtml } from "@hezhijie0327/zjdesign/print";
-import { SiTorbrowser } from "@icons-pack/react-simple-icons";
-import { Archive, Award, BookMarked, BookOpen, Bot as BotGlyph, Globe, Server } from "lucide-react";
+import { Archive, Award, BookMarked, BookOpen, Bot as BotGlyph, Server } from "lucide-react";
 import { useState } from "react";
+import { FaviconMark } from "../../atoms/Favicon/index.ts";
 import { CapChip, CapList, RunHeader, Snippet } from "../../components/index.ts";
 import { useCapExpand } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { formatScore } from "../../lib/format.ts";
-import { isOnionHost } from "../../lib/onion.ts";
 import { FallbackImage } from "../../media/index.ts";
 import { CHIP_HOVER, CHIP_TOUCH, TILE_BADGE } from "../../styles/index.ts";
 import { categoryLabel } from "../categories.ts";
@@ -49,10 +48,8 @@ function SourceFavicon({ source }: { source: AiSearchSource }) {
           }}
           src={source.favicon}
         />
-      ) : isOnionHost(source.netloc) ? (
-        <SiTorbrowser aria-hidden="true" className="size-3 text-ink-3" />
       ) : (
-        <Globe aria-hidden="true" className="size-3 text-ink-3" />
+        <FaviconMark address={source.netloc} className="size-3 text-ink-3" />
       )}
     </span>
   );

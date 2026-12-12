@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { SiTorbrowser } from "@icons-pack/react-simple-icons";
 import { ArrowUpRight } from "lucide-react";
 import { type ReactNode, useRef } from "react";
+import { FaviconMark } from "../../atoms/Favicon/index.ts";
 import { FloatPanel } from "../../components/index.ts";
 import { useFloatPanel, useImgFallback } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
@@ -31,7 +31,7 @@ function PanelFavicon({
   const src = favicon || fetched || "";
   const [failed, markFailed] = useImgFallback(src);
   if (failed) {
-    return isOnionHost(hostnameOf(url)) ? <SiTorbrowser aria-hidden="true" className={className} /> : fallback;
+    return isOnionHost(hostnameOf(url)) ? <FaviconMark address={url} className={className} /> : fallback;
   }
   return <img alt="" className={className} onError={markFailed} src={src} />;
 }

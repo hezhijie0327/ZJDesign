@@ -1,27 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { SiTorbrowser } from "@icons-pack/react-simple-icons";
-import {
-  Archive,
-  Award,
-  Calendar,
-  CircleAlert,
-  Clock,
-  Eye,
-  Globe,
-  ImageOff,
-  Music,
-  Play,
-  Server,
-  User,
-} from "lucide-react";
+import { Archive, Award, Calendar, CircleAlert, Clock, Eye, ImageOff, Music, Play, Server, User } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { newTabLinkProps } from "../ai/url.ts";
+import { FaviconMark } from "../atoms/Favicon/index.ts";
 import { CapChip, Collapse, Skeleton } from "../components/index.ts";
 import { useCapExpand, useImgFallback } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { formatDate, formatLength, formatScore } from "../lib/format.ts";
-import { isOnionUrl } from "../lib/onion.ts";
 import { type LightboxItem, LightboxViewer } from "../media/index.ts";
 import {
   CARD_FLAT,
@@ -61,11 +47,7 @@ export function ResultLink({
 function Favicon({ result }: { result: ResultItem }) {
   const [failed, setFailed] = useState(!result.favicon);
   if (failed || !result.favicon) {
-    return isOnionUrl(result.url) ? (
-      <SiTorbrowser className="size-4 shrink-0 text-ink-3" />
-    ) : (
-      <Globe className="size-4 shrink-0 text-ink-3" />
-    );
+    return <FaviconMark address={result.url} className="size-4 shrink-0 text-ink-3" />;
   }
   return (
     <img

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { SiTorbrowser } from "@icons-pack/react-simple-icons";
-import { ArrowUpRight, Copy, Globe } from "lucide-react";
+import { ArrowUpRight, Copy } from "lucide-react";
 import type { ReactNode } from "react";
+import { FaviconMark } from "../../atoms/Favicon/index.ts";
 import {
   type CallRowStatus,
   CallRow as PackageCallRow,
@@ -10,7 +10,6 @@ import {
 } from "../../components/index.ts";
 import { useImgFallback } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { isOnionHost } from "../../lib/onion.ts";
 import { Markdown } from "../../markdown/index.ts";
 import { HOVER_CHIP, SCROLLBAR_NONE } from "../../styles/index.ts";
 import { useCopyToast } from "../copy.ts";
@@ -32,11 +31,7 @@ import type { AiSearchCall, AiSearchSource } from "../types.ts";
 function SourceFavicon({ src, host }: { src: string; host: string }) {
   const [failed, markFailed] = useImgFallback(src);
   if (failed) {
-    return isOnionHost(host) ? (
-      <SiTorbrowser aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
-    ) : (
-      <Globe aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
-    );
+    return <FaviconMark address={host} className="size-3.5 shrink-0 text-ink-3" />;
   }
   return <img alt="" aria-hidden="true" className="size-3.5 rounded object-contain" onError={markFailed} src={src} />;
 }

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { SiTorbrowser } from "@icons-pack/react-simple-icons";
-import { Calendar, Eye, Globe, type LucideIcon, User, X } from "lucide-react";
+import { Calendar, Eye, type LucideIcon, User, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { FaviconMark } from "../atoms/Favicon/index.ts";
 import { useImgFallback } from "../hooks/index.ts";
 import { isOnionUrl } from "../lib/onion.ts";
 import { cn, ICON_TILE_SOFT, TILE_BADGE, TILE_CENTER_ACTION, TILE_CLOSE_ACTION } from "../styles/index.ts";
@@ -28,7 +28,7 @@ export function TileFavicon({ src, url }: { src?: string; url?: string }) {
   if (failed || !src) {
     return (
       <span className="absolute bottom-2 left-2 flex size-6 items-center justify-center rounded-full bg-white ring-1 ring-white/25">
-        {onion ? <SiTorbrowser className="size-3.5 text-ink-2" /> : <Globe className="size-3.5 text-ink-2" />}
+        <FaviconMark address={url ?? ""} className="size-3.5 text-ink-2" />
       </span>
     );
   }
