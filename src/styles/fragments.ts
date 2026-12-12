@@ -161,7 +161,7 @@ export const SEGMENT = "inline-flex items-center gap-0.5 rounded-full bg-surface
 
 /** Segmented option base; never wraps — a pill label always stays on one line */
 export const SEGMENT_ITEM =
-  "inline-flex h-7 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 text-xs font-medium transition-colors";
+  "inline-flex h-7 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-colors";
 /** Segmented option, selected state (= accent-strong pill, family tab language) */
 export const SEGMENT_ITEM_ON = `${SEGMENT_ITEM} bg-accent-strong text-accent-contrast`;
 /** Segmented option, idle state */

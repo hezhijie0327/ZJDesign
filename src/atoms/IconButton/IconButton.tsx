@@ -21,7 +21,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       type={type}
       aria-label={label}
       title={label}
-      aria-pressed={active || undefined}
+      aria-pressed={expanded === undefined ? active || undefined : undefined}
       aria-expanded={expanded}
       className={cn(ICON_BTN, active && "bg-accent-soft text-accent hover:text-accent", className)}
       {...props}
