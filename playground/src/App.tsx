@@ -1,5 +1,6 @@
 import {
   CommandPalette,
+  CopyButton,
   IconButton,
   InstallAppButton,
   Kbd,
@@ -13,21 +14,30 @@ import {
 } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { AppShell } from "@hezhijie0327/zjdesign/layout";
-import { CodeCard } from "@hezhijie0327/zjdesign/markdown";
-import {
-  BTN_OUTLINE,
-  BTN_PRIMARY,
-  CARD_HOVER_LIFT,
-  cn,
-  EYEBROW,
-  GHOST_TEXT,
-  ICON_BTN,
-  META,
-} from "@hezhijie0327/zjdesign/styles";
+import { BTN_OUTLINE, BTN_PRIMARY, CARD_HOVER_LIFT, cn, EYEBROW, ICON_BTN, META } from "@hezhijie0327/zjdesign/styles";
 import { Menu, Search, X } from "lucide-react";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { GROUPS, resolveRoute } from "./lib/demos.ts";
 import { useT } from "./lib/i18n.tsx";
+
+/** The home quick-start card: the fixed install snippets need no runtime
+    highlighter — the plain family code block + CopyButton keeps the
+    markdown/shiki graph off the home entry. */
+function SnippetCard({ code, lang }: { code: string; lang: string }) {
+  return (
+    <div className="mt-3 overflow-hidden rounded-xl border border-line bg-surface-2">
+      <div className="flex items-center justify-between border-b border-line/70 px-3 py-1.5">
+        <span className="font-mono text-[0.7rem] tracking-wider text-ink-3">{lang}</span>
+      </div>
+      <pre className="m-0 overflow-x-auto bg-transparent p-3 font-mono text-[0.875em] leading-relaxed text-ink">
+        <code>{code}</code>
+      </pre>
+      <div className="flex justify-end border-t border-line/70 px-3 py-1.5">
+        <CopyButton label="Copy" value={code} />
+      </div>
+    </div>
+  );
+}
 
 /** The quick-start snippets (verbatim from the README's consumer setup). */
 const CSS_SNIPPET = `@import "tailwindcss";
@@ -300,16 +310,22 @@ export function App() {
               {/* ── hero:the family theme in one breath ── */}
               <section className="relative overflow-x-clip pb-14 pt-6 text-center sm:pt-12">
                 {/* the hollow brand monogram pressed into the hero paper —
-                    decorative whitespace, aria-hidden by contract */}
-                <span
+                    stroke-drawn SVG (not a text node): decorative whitespace,
+                    aria-hidden by contract, immune to the contrast gate */}
+                <svg
                   aria-hidden="true"
-                  className={cn(
-                    GHOST_TEXT,
-                    "pointer-events-none -top-4 left-1/2 -translate-x-1/2 text-[9rem] text-ink-3/15 sm:text-[12rem]",
-                  )}
+                  className="pointer-events-none absolute -top-4 left-1/2 h-[9rem] w-auto -translate-x-1/2 text-ink-3/15 sm:h-[12rem]"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="square"
+                  strokeWidth={13}
+                  viewBox="0 0 196 128"
                 >
-                  ZJ
-                </span>
+                  {/* Z */}
+                  <path d="M20 22 H88 L20 106 H88" />
+                  {/* J */}
+                  <path d="M144 22 V78 C144 98 132 108 114 108 C100 108 92 102 88 94" />
+                </svg>
                 <p className={cn(EYEBROW, "relative")}>{t("hero.eyebrow")}</p>
                 <h1 className="relative mt-3 font-serif text-4xl font-black tracking-tight text-ink sm:text-5xl">
                   {t("hero.title")}
@@ -356,7 +372,7 @@ export function App() {
                       {t("home.installStep1")}
                     </p>
                     <div className="mt-2">
-                      <CodeCard code={"pnpm add @hezhijie0327/zjdesign"} lang="bash" />
+                      <SnippetCard code={"pnpm add @hezhijie0327/zjdesign"} lang="bash" />
                     </div>
                   </li>
                   <li>
@@ -365,7 +381,7 @@ export function App() {
                       {t("home.installStep2")}
                     </p>
                     <div className="mt-2">
-                      <CodeCard code={CSS_SNIPPET} lang="css" />
+                      <SnippetCard code={CSS_SNIPPET} lang="css" />
                     </div>
                   </li>
                   <li>
@@ -375,7 +391,7 @@ export function App() {
                     </p>
                     <p className="mt-1 text-sm text-ink-2">{t("home.installStep3Desc")}</p>
                     <div className="mt-2">
-                      <CodeCard code={USAGE_SNIPPET} lang="ts" />
+                      <SnippetCard code={USAGE_SNIPPET} lang="ts" />
                     </div>
                   </li>
                 </ol>

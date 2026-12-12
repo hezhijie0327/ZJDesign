@@ -41,6 +41,7 @@ export function StatCardDemo() {
         <StatCard delta="+0.8%" label={t("charts.stat.malware")} trend={TREND} value="1,187" />
         <StatCard label={t("charts.stat.latency")} value="24.6 ms" />
       </div>
+      <p className="mt-3 font-mono text-[11px] text-ink-3">{t("charts.statNote")}</p>
     </DemoCard>
   );
 }
@@ -50,6 +51,7 @@ export function SparklineDemo() {
   return (
     <DemoCard>
       <Sparkline data={SERIES} label={t("charts.sparkline")} />
+      <p className="mt-2 font-mono text-[11px] text-ink-3">{t("charts.sparklineNote")}</p>
     </DemoCard>
   );
 }
@@ -64,9 +66,11 @@ export function AreaChartDemo() {
 }
 
 export function BarListDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
       <BarList items={BARS} />
+      <p className="mt-2 font-mono text-[11px] text-ink-3">{t("charts.barListNote")}</p>
     </DemoCard>
   );
 }
@@ -76,6 +80,7 @@ export function DonutChartDemo() {
   return (
     <DemoCard>
       <DonutChart centerLabel={t("charts.requests")} centerValue="11.1k" data={SHARES} label={t("charts.donutLabel")} />
+      <p className="mt-2 font-mono text-[11px] text-ink-3">{t("charts.donutNote")}</p>
     </DemoCard>
   );
 }
@@ -114,8 +119,9 @@ export function PieChartDemo() {
           { label: "studio", value: 1122 },
           { label: "design", value: 640 },
         ]}
-        label={t("demoTitle.charts.pieChart")}
+        label={t("charts.pieLabel")}
       />
+      <p className="mt-2 font-mono text-[11px] text-ink-3">{t("charts.pieNote")}</p>
     </DemoCard>
   );
 }

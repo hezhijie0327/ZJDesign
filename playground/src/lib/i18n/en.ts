@@ -33,12 +33,10 @@ export const EN = {
 
   // sections
   "section.controls": "Controls",
-  "section.display": "Display",
   "section.charts": "Charts",
   "section.paper": "Paper language",
   "section.feedback": "Overlay & feedback",
   "section.editor": "Editor & Markdown",
-  "section.chat": "Chat",
   "section.ai": "AI & chat",
   "section.results": "Results",
   "section.media": "Media",
@@ -147,6 +145,9 @@ export const EN = {
   "demo.overlay.modal": "Ink scrim + blur, paper panel, 240 ms exit window.",
   "demo.overlay.popover": "Anchored popover panel (positioning is the host's).",
   "demo.overlay.collapse": "Grid-rows 0fr → 1fr fold.",
+  "demo.overlay.burger_controls": "Controls",
+  "demo.overlay.burger_charts": "Charts",
+  "demo.overlay.burger_editor": "Editor",
   "demo.overlay.mobileMenu": "The hamburger rhythm: one icon toggling a dropdown panel.",
   "demo.overlay.alert": "role=alert danger banner (the fragment family).",
   "demo.overlay.toast": "The dependency-free toast bus — three severities.",
@@ -265,7 +266,6 @@ export const EN = {
   "markdown.toc": '"On this page"',
 
   // brand
-  "brand.favicons": "Family favicons",
   "brand.cliBanner.version": "Version line",
   "brand.cliBanner.name": "Name",
   "brand.cliBanner.tagline": "Tagline",
@@ -278,7 +278,6 @@ export const EN = {
   "brand.deckTemplate.next": "Next slide",
   "brand.deckTemplate.hint": "Hover the preview, then use ← / → to page through the slides.",
   "brand.jumpTop": "Back to top",
-  "brand.jumpBottom": "Jump to bottom",
   "brand.lightbox": "Open the photo in the lightbox",
   "brand.jumpNote":
     "Floating jump buttons appear at the viewport corners once the page scrolls (the live pair sits top-right now).",
@@ -298,7 +297,6 @@ export const EN = {
   "control.volume": "Volume",
   "label.keybinds": "Keybinds",
   "label.copy": "Copy",
-  "label.chips": "Chips & meta",
 
   // paper
   "paper.goldStrip": "Gold strip",
@@ -1173,7 +1171,9 @@ export const EN = {
   // editor demos
   "demo.editor.lexicalDesc": "The realtime markdown surface — syntax converts in place; value stays markdown.",
   "demo.editor.lexicalPh": "Write markdown; watch it lift…",
-  "demo.editor.exported": "Exported markdown (live)",
+  "demo.editor.exported": "Editor output",
+  "editor.codeLanguage": "Code language",
+  "demo.editor.langSelect": "CodeLanguageSelect (the fence-language picker)",
   "demoTitle.misc2.autoComplete": "AutoComplete",
   "demoTitle.misc2.codeEditor": "CodeEditor",
   "demoTitle.misc2.imageSelect": "ImageSelect",

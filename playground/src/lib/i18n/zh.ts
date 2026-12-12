@@ -34,12 +34,10 @@ export const ZH: Record<StringKey, string> = {
 
   // sections
   "section.controls": "基础控件",
-  "section.display": "展示",
   "section.charts": "图表",
   "section.paper": "纸张语言",
   "section.feedback": "反馈与浮层",
   "section.editor": "编辑器与 Markdown",
-  "section.chat": "对话",
   "section.ai": "AI 与对话",
   "section.results": "搜索结果",
   "section.media": "媒体",
@@ -96,7 +94,6 @@ export const ZH: Record<StringKey, string> = {
   "markdown.toc": '"本页目录"',
 
   // brand
-  "brand.favicons": "家族 favicon",
   "brand.cliBanner.version": "版本行",
   "brand.cliBanner.name": "名称",
   "brand.cliBanner.tagline": "标语",
@@ -109,7 +106,6 @@ export const ZH: Record<StringKey, string> = {
   "brand.deckTemplate.next": "下一页",
   "brand.deckTemplate.hint": "鼠标移入预览区后，← / → 翻页。",
   "brand.jumpTop": "回到顶部",
-  "brand.jumpBottom": "跳到底部",
   "brand.lightbox": "在灯箱中查看照片",
   "brand.jumpNote": "页面滚动后，浮动跳转按钮出现在视口角落（活的按钮组已在右上角）。",
 
@@ -128,7 +124,6 @@ export const ZH: Record<StringKey, string> = {
   "control.volume": "音量",
   "label.keybinds": "快捷键",
   "label.copy": "复制",
-  "label.chips": "徽章与元信息",
 
   // paper
   "paper.goldStrip": "金色纸条",
@@ -231,6 +226,9 @@ export const ZH: Record<StringKey, string> = {
   "demo.overlay.modal": "墨色遮罩 + 模糊，纸面板，240ms 退场窗口。",
   "demo.overlay.popover": "锚定气泡面板（定位由宿主负责）。",
   "demo.overlay.collapse": "grid-rows 0fr → 1fr 折叠。",
+  "demo.overlay.burger_controls": "表单控件",
+  "demo.overlay.burger_charts": "图表",
+  "demo.overlay.burger_editor": "编辑器",
   "demo.overlay.mobileMenu": "汉堡节奏：一枚图标切换下拉面板。",
   "demo.overlay.alert": "role=alert 危险横幅（fragment 家族）。",
   "demo.overlay.toast": "零依赖 toast 总线——三种级别。",
@@ -1112,7 +1110,9 @@ export const ZH: Record<StringKey, string> = {
   "demoTitle.editor.lexical": "实时编辑器",
   "demo.editor.lexicalDesc": "实时 markdown 面——语法就地转换;值始终是 markdown。",
   "demo.editor.lexicalPh": "书写 markdown,看它就地升起……",
-  "demo.editor.exported": "导出的 markdown(实时)",
+  "demo.editor.exported": "编辑器输出",
+  "editor.codeLanguage": "代码语言",
+  "demo.editor.langSelect": "CodeLanguageSelect（代码围栏语言选择）",
   "demoTitle.misc2.autoComplete": "自动补全",
   "demoTitle.misc2.codeEditor": "代码编辑器",
   "demoTitle.misc2.imageSelect": "图片选择",

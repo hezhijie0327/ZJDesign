@@ -1,4 +1,4 @@
-import { TipTapEditor } from "@hezhijie0327/zjdesign/editor";
+import { CodeLanguageSelect, TipTapEditor } from "@hezhijie0327/zjdesign/editor";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
@@ -15,7 +15,7 @@ Type **bold**, *italic*, ~~strike~~ or \`inline code\` — the syntax converts i
 /** The realtime markdown editor demo: type markdown and watch it convert
  *  in place — no preview pane, no source flip. The value stays markdown
  *  (exported live under the demo). */
-export function LexicalEditorDemo() {
+export function TipTapEditorDemo() {
   const { t } = useT();
   const [value, setValue] = useState(SAMPLE);
   return (
@@ -23,11 +23,15 @@ export function LexicalEditorDemo() {
       <div className="space-y-4">
         <TipTapEditor
           label={t("demoTitle.editor.lexical")}
+          mentionPeople={["Aria", "He Zhijie", "Kai", "Ming", "Rin"]}
           minHeight="18rem"
           onChange={setValue}
           placeholder={t("demo.editor.lexicalPh")}
           value={value}
         />
+        <DemoRow label={t("demo.editor.langSelect")}>
+          <CodeLanguageSelect label={t("editor.codeLanguage")} onValueChange={() => {}} value="typescript" />
+        </DemoRow>
         <DemoRow label={t("demo.editor.exported")}>
           <pre className="max-h-40 overflow-auto rounded-lg bg-surface-2/60 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-ink-2">
             {value}

@@ -124,7 +124,7 @@ export function MobileMenuDemo() {
             ).map((item) => (
               <li className={LIST_ROW} key={item.key}>
                 <a className="text-sm text-ink-2 hover:text-accent" href={item.href}>
-                  {t(`demo.overlay.burger_${item.key}` as never)}
+                  {t(`demo.overlay.burger_${item.key}`)}
                 </a>
               </li>
             ))}
