@@ -152,6 +152,15 @@ export function useZjLocale(): ZjLocaleContextValue {
 }
 
 /** Translator bound to the nearest `LocaleProvider` for ZJDesign's built-in component catalog. */
+/** The AiTranslate adapter: the ONE place a strict-key translator widens
+ *  into the AI domain's free-key face — components inside src may not cast
+ *  through `as unknown as` (the host-boundary cast stays host-side).
+ *  Translator is contravariant in its key, so any `Translator<K>` widens
+ *  through the `never` key. */
+export function asAiTranslate(t: Translator<never>): (key: string, params?: Record<string, string | number>) => string {
+  return (key, params) => t(key as never, params);
+}
+
 export function useZjT(): Translator<ZjStringKey> {
   const { locale } = useZjLocale();
   return useMemo(() => translateZj(locale), [locale]);

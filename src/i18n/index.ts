@@ -3,6 +3,7 @@ export {
   sortByName,
 } from "./collate.ts";
 export {
+  asAiTranslate,
   createTranslator,
   LocaleProvider,
   type LocaleProviderProps,
