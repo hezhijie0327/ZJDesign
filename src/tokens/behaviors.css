@@ -13,7 +13,7 @@ html {
   interpolate-size: allow-keywords;
 }
 
-.prose details::details-content {
+details::details-content {
   block-size: 0;
   overflow: clip;
   transition:
@@ -21,7 +21,7 @@ html {
     content-visibility 0.25s allow-discrete;
 }
 
-.prose details[open]::details-content {
+details[open]::details-content {
   block-size: auto;
 }
 
@@ -61,7 +61,8 @@ html {
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  details::details-content {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
