@@ -36,7 +36,7 @@ export function ChatActions({ items, visibleCount = 2, moreLabel, className }: C
   const visible = items.slice(0, visibleCount);
   const overflow = items.slice(visibleCount);
   return (
-    <div aria-label="actions" className={cn("flex items-center gap-0.5", className)} role="toolbar">
+    <div aria-label={t("chat.actions")} className={cn("flex items-center gap-0.5", className)} role="toolbar">
       {visible.map((item) => (
         <button
           key={item.key}

@@ -24,9 +24,10 @@ export interface ComparisonTableProps {
  *  columns across, boolean cells as check/cross discs, `null` cells as a
  *  dash. The recommended column wears the accent-soft ground. */
 export function ComparisonTable({ columns, rows, highlightColumn, className }: ComparisonTableProps) {
+  const t = useZjT();
   const cell = (value: boolean | null | ReactNode) => {
-    if (value === true) return <CircleCheck aria-label="yes" className="mx-auto size-4 text-ok" />;
-    if (value === false) return <CircleX aria-label="no" className="mx-auto size-4 text-ink-3/70" />;
+    if (value === true) return <CircleCheck aria-label={t("comparison.yes")} className="mx-auto size-4 text-ok" />;
+    if (value === false) return <CircleX aria-label={t("comparison.no")} className="mx-auto size-4 text-ink-3/70" />;
     if (value === null) return <Minus aria-hidden="true" className="mx-auto size-4 text-ink-3/60" />;
     return <span className="text-[13px] text-ink-2">{value}</span>;
   };
@@ -70,3 +71,5 @@ export function ComparisonTable({ columns, rows, highlightColumn, className }: C
     </div>
   );
 }
+
+import { useZjT } from "../../i18n/index.ts";

@@ -5,7 +5,6 @@
  *  the presentation lives family-wide, this file is the i18n + domain
  *  mapping only. */
 
-import type { AiTranslate } from "@hezhijie0327/zjdesign/ai";
 import {
   AlertTriangle,
   ArrowDown,
@@ -25,7 +24,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { formatTokens, UsageFooter } from "../../components/index.ts";
-import { useZjT } from "../../i18n/index.ts";
+import { asAiTranslate, useZjT } from "../../i18n/index.ts";
 import { haltLabelText, haltReasonText } from "./halts.ts";
 
 /** The run's consolidated token usage -- the shape every dialect's usage
@@ -204,8 +203,8 @@ export function AiRunFooter({
     : [];
   const halt = haltReason
     ? (() => {
-        const label = haltLabelText(haltReason, t as unknown as AiTranslate);
-        const detail = haltReasonText(haltReason, t as unknown as AiTranslate);
+        const label = haltLabelText(haltReason, asAiTranslate(t));
+        const detail = haltReasonText(haltReason, asAiTranslate(t));
         return { label, detail, icon: icon(<Flag aria-hidden="true" className="size-3" />) };
       })()
     : null;

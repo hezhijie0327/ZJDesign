@@ -11,16 +11,17 @@ export interface CitationProps {
 /** Citation: the [n] source chip (CITE_CHIP language) — clickable when the
  *  source exists, phantom-muted otherwise. */
 export function Citation({ n, onClick, className }: CitationProps) {
+  const t = useZjT();
   if (!onClick) {
     return (
-      <span aria-label={`source ${n}`} className={cn(CITE_CHIP_PHANTOM, className)}>
+      <span aria-label={t("source")} className={cn(CITE_CHIP_PHANTOM, className)}>
         {n}
       </span>
     );
   }
   return (
     <button
-      aria-label={`go to source ${n}`}
+      aria-label={t("citation.goto_source", { n })}
       className={cn(CITE_CHIP, CITE_CHIP_HOVER, className)}
       onClick={onClick}
       type="button"
@@ -29,3 +30,5 @@ export function Citation({ n, onClick, className }: CitationProps) {
     </button>
   );
 }
+
+import { useZjT } from "../../i18n/index.ts";

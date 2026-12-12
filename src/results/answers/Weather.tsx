@@ -4,7 +4,7 @@ import { MapPin } from "lucide-react";
 import { weekdayKey } from "../../ai/weekdays.ts";
 import { CapChip, ClickToCopy } from "../../components/index.ts";
 import { useCapExpand } from "../../hooks/index.ts";
-import { useZjT } from "../../i18n/index.ts";
+import { asAiTranslate, useZjT } from "../../i18n/index.ts";
 import { capitalize } from "../../lib/format.ts";
 import { CHIP_HOVER, CHIP_TOUCH, SCROLLBAR_NONE } from "../../styles/index.ts";
 import type { AiTranslate, AnswerData, WeatherItem } from "../types.ts";
@@ -45,7 +45,7 @@ function formatWeekday(item: WeatherItem, t: AiTranslate): string {
 /** SVG temperature trend over the next hourly slots (accent area line with
     temp / time labels every third slot), horizontally scrollable. */
 function WeatherTrend({ forecasts }: { forecasts: WeatherItem[] }) {
-  const t = useZjT() as unknown as AiTranslate;
+  const t = asAiTranslate(useZjT());
   const slots = forecasts.slice(0, 24);
   if (slots.length < 3) {
     return null;
@@ -96,7 +96,7 @@ function WeatherTrend({ forecasts }: { forecasts: WeatherItem[] }) {
 /** Daily strip grouped from the hourly slots: weekday, mid-day symbol and
     the day's high/low temperature (Google weather style). */
 function WeatherDaily({ forecasts }: { forecasts: WeatherItem[] }) {
-  const t = useZjT() as unknown as AiTranslate;
+  const t = asAiTranslate(useZjT());
   const days: Array<{
     date: string;
     weekday: string;
@@ -180,7 +180,7 @@ export function WeatherAnswer({
   sources: Array<{ service: string; url: string }>;
   compact?: boolean;
 }) {
-  const t = useZjT() as unknown as AiTranslate;
+  const t = asAiTranslate(useZjT());
   // same cap-and-expand contract as EnginesLine: 3 pills + "+N"
   const {
     expanded: sourcesExpanded,

@@ -6,12 +6,12 @@ import { useState } from "react";
 import { FaviconMark } from "../../atoms/Favicon/index.ts";
 import { CapChip, CapList, RunHeader, Snippet } from "../../components/index.ts";
 import { useCapExpand, useImgFallback } from "../../hooks/index.ts";
-import { useZjT } from "../../i18n/index.ts";
+import { asAiTranslate, useZjT } from "../../i18n/index.ts";
 import { formatScore } from "../../lib/format.ts";
 import { FallbackImage } from "../../media/index.ts";
 import { CHIP_HOVER, CHIP_TOUCH, TILE_BADGE } from "../../styles/index.ts";
 import { categoryLabel } from "../categories.ts";
-import type { AiSearchSource, AiTranslate } from "../types.ts";
+import type { AiSearchSource } from "../types.ts";
 
 /**
  * The AI Search sources section (Vane's MessageSources): a compact set of
@@ -35,7 +35,7 @@ function SourceFavicon({ source }: { source: AiSearchSource }) {
   // never resolves favicons for driven pages)
   const Bot = source.browser;
   return (
-    <span className="flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-[5px] bg-surface ring-1 ring-line">
+    <span className="flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-surface ring-1 ring-line">
       {Bot ? (
         <BotGlyph aria-hidden="true" className="size-3 text-accent" />
       ) : source.favicon && !failed ? (
@@ -55,7 +55,7 @@ function SourceFavicon({ source }: { source: AiSearchSource }) {
 }
 
 function SourceCard({ cited, source }: { cited: boolean; source: AiSearchSource }) {
-  const t = useZjT() as unknown as AiTranslate;
+  const t = asAiTranslate(useZjT());
   // the traditional presentations' type adaptation: videos carry their
   // duration, torrents their filesize -- one badge string either way
   const isMedia = source.category === "videos" || source.category === "files";
@@ -222,7 +222,7 @@ export function AiSearchSources({
   onFilter?: () => void;
   onToggleExpanded: (next: boolean) => void;
 }) {
-  const t = useZjT() as unknown as AiTranslate;
+  const t = asAiTranslate(useZjT());
   const [filter, setFilter] = useState<SourceFilter>("cited");
   if (sources.length === 0) {
     return null;
@@ -296,7 +296,7 @@ export function AiSearchSources({
     section occupies its final footprint -- four cells, the same cap the
     real section leads with. */
 export function AiSearchSourcesSkeleton() {
-  const t = useZjT() as unknown as AiTranslate;
+  const t = asAiTranslate(useZjT());
   return (
     <section aria-busy="true" aria-label={t("ai_search_sources")}>
       <RunHeader icon={BookOpen} title={t("ai_search_sources")} />

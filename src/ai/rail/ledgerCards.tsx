@@ -3,7 +3,7 @@
 import { Check, CircleAlert, CircleHelp, NotebookPen, Swords } from "lucide-react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { CAP_CHIP_CLASS, CapChip, Collapse, RunHeader, Snippet } from "../../components/index.ts";
-import { useZjT } from "../../i18n/index.ts";
+import { asAiTranslate, useZjT } from "../../i18n/index.ts";
 import { inlineMdHtml } from "../../markdown/index.ts";
 import { CHIP_TOUCH, CITE_CHIP, CITE_CHIP_HOVER } from "../../styles/index.ts";
 import type { LedgerFact, LedgerGap } from "../types.ts";
@@ -14,14 +14,14 @@ import type { LedgerFact, LedgerGap } from "../types.ts";
     shifts; deep-research briefs pasted as prompts read as a preview +
     expand chip instead of wall-to-wall 30px text. */
 
-function factHtml(text: string): string {
+function factHtml(text: string, t: AiTranslate): string {
   return inlineMdHtml(text).replace(/\[(\d{1,3})\]/g, (_mark: string, n: string) => {
     const num = Number(n);
     if (!(num > 0)) {
       return `[${n}]`;
     }
     return (
-      `<button type="button" data-cite-n="${num}" title="Source [${num}]"` +
+      `<button type="button" data-cite-n="${num}" title="${t("source")}"` +
       ` class="${CITE_CHIP} ${CITE_CHIP_HOVER}">[${num}]</button>`
     );
   });
@@ -63,10 +63,10 @@ function FactMeta({ fact }: { fact: LedgerFact }) {
 
 /** One gap's snippet html: the question, and a CLOSED gap's settlement as
     a muted tail -- both with the same [n] chip rendering as a fact. */
-function gapHtml(gap: LedgerGap): string {
+function gapHtml(gap: LedgerGap, t: AiTranslate): string {
   const tail =
-    gap.status === "closed" && gap.close_as ? ` <span class="text-ink-3">${factHtml(gap.close_as)}</span>` : "";
-  return factHtml(gap.q) + tail;
+    gap.status === "closed" && gap.close_as ? ` <span class="text-ink-3">${factHtml(gap.close_as, t)}</span>` : "";
+  return factHtml(gap.q, t) + tail;
 }
 
 /** The [n]-chip click delegation shared by every ledger row (the chips
@@ -132,7 +132,7 @@ export function FindingsCard({
               <div {...citeHandlers(onCiteN)}>
                 <Snippet
                   className={fact.status === "active" ? "" : "text-ink-3 line-through decoration-ink-3/60"}
-                  contentHtml={factHtml(fact.text)}
+                  contentHtml={factHtml(fact.text, asAiTranslate(t))}
                   textClass="text-[13px] leading-relaxed text-ink-2"
                 />
               </div>
@@ -156,7 +156,7 @@ export function FindingsCard({
                 <div {...citeHandlers(onCiteN)}>
                   <Snippet
                     className={fact.status === "active" ? "" : "text-ink-3 line-through decoration-ink-3/60"}
-                    contentHtml={factHtml(fact.text)}
+                    contentHtml={factHtml(fact.text, asAiTranslate(t))}
                     textClass="text-[13px] leading-relaxed text-ink-2"
                   />
                 </div>
@@ -238,7 +238,7 @@ export function GapsCard({
             )}
             <div className="min-w-0 flex-1" {...citeHandlers(onCiteN)}>
               <Snippet
-                contentHtml={gapHtml(gap)}
+                contentHtml={gapHtml(gap, asAiTranslate(t))}
                 textClass={`text-[13px] leading-relaxed ${gap.status === "open" ? "text-ink" : "text-ink-3"}`}
               />
             </div>
@@ -256,7 +256,7 @@ export function GapsCard({
               )}
               <div className="min-w-0 flex-1" {...citeHandlers(onCiteN)}>
                 <Snippet
-                  contentHtml={gapHtml(gap)}
+                  contentHtml={gapHtml(gap, asAiTranslate(t))}
                   textClass={`text-[13px] leading-relaxed ${gap.status === "open" ? "text-ink" : "text-ink-3"}`}
                 />
               </div>
@@ -275,6 +275,8 @@ export function GapsCard({
     </div>
   );
 }
+
+import type { AiTranslate } from "../types.ts";
 
 /** One task row: the colored status mark + the subtask title (+ its source
     count once covered).  Not interactive -- the process lives in the

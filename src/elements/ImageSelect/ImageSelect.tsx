@@ -26,6 +26,7 @@ export function ImageSelect({
   className,
   label,
 }: ImageSelectProps) {
+  const t = useZjT();
   const [inner, setInner] = useState(defaultValue);
   const ref = useRef<HTMLInputElement>(null);
   const current = value ?? inner;
@@ -75,10 +76,17 @@ export function ImageSelect({
         type="file"
       />
       {current ? (
-        <button aria-label="clear" className={cn(CHIP_BTN, "text-ink-3")} onClick={() => pick(null)} type="button">
+        <button
+          aria-label={t("imageselect.clear")}
+          className={cn(CHIP_BTN, "text-ink-3")}
+          onClick={() => pick(null)}
+          type="button"
+        >
           <X className="size-4" />
         </button>
       ) : null}
     </div>
   );
 }
+
+import { useZjT } from "../../i18n/index.ts";

@@ -14,7 +14,7 @@ import {
 import type { ComponentType, ReactNode } from "react";
 import { SectionHeading } from "../../elements/SectionHeading/index.ts";
 import { Tape } from "../../paper/index.ts";
-import { CARD, CHIP, cn, EYEBROW } from "../../styles/index.ts";
+import { CARD, CHIP, cn, EYEBROW, META } from "../../styles/index.ts";
 import type { DossierBand, DossierBlock, DossierEntry, DossierIconName, DossierSheet } from "./dossier.ts";
 
 /** The icons a sheet may name (DOSSIER_ICON_NAMES order); `github` rides
@@ -126,7 +126,10 @@ export function DossierSheetView({
           it is screen-only decoration; the portrait's tape stays on the
           paper (it physically sits ON the photo, nothing pokes past an edge) */}
       <Tape className="zjs-print-hide w-32 bg-accent-soft/80" corner="center" seed="resume" />
-      <article className={cn(CARD, "px-6 pb-8 pt-12 sm:px-10 sm:pb-12 sm:pt-16 xl:px-14")}>
+      {/* the sheet self-marks its containment: the band ladders below key
+          off the width the sheet actually gets (it renders inside Modal/
+          Drawer shells at arbitrary widths), never off the viewport */}
+      <article className={cn(CARD, "@container px-6 pb-8 pt-12 sm:px-10 sm:pb-12 sm:pt-16 xl:px-14")}>
         {/* Host actions (unlocked content only, never on paper) */}
         {actions && (
           <div className="zjs-print-hide absolute top-4 right-4 flex items-center gap-1 sm:top-6 sm:right-6">
@@ -219,7 +222,7 @@ export function DossierSheetView({
               />
             )}
             {letterhead.stats.length > 0 && (
-              <dl className={cn("grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4", letterhead.statement && "mt-8")}>
+              <dl className={cn("grid grid-cols-2 gap-x-6 gap-y-8 @sm:grid-cols-4", letterhead.statement && "mt-8")}>
                 {letterhead.stats.map((stat, i) => {
                   // A figure cell written as an ISO start date renders the years
                   // computed from today (rounded up), so the strip never goes stale
@@ -283,9 +286,9 @@ export function DossierSheetView({
 const BAND_COLUMNS = [
   "grid-cols-1",
   "grid-cols-1",
-  "grid-cols-1 sm:grid-cols-2",
-  "grid-cols-1 sm:grid-cols-3",
-  "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4",
+  "grid-cols-1 @sm:grid-cols-2",
+  "grid-cols-1 @sm:grid-cols-3",
+  "grid-cols-1 @sm:grid-cols-2 @xl:grid-cols-4",
 ] as const;
 
 /** A run of entry-less sections: reference blocks flowing side by side. */
@@ -345,7 +348,7 @@ function NarrativeBand({
       />
       <DossierBlocks blocks={section.blocks} className="mb-6" renderProse={renderProse} />
       {section.entries.length > 0 && (
-        <ul className={band.grid ? "grid gap-x-12 gap-y-8 sm:grid-cols-2" : "flex flex-col gap-8 sm:gap-10"}>
+        <ul className={band.grid ? "grid gap-x-12 gap-y-8 @sm:grid-cols-2" : "flex flex-col gap-8 sm:gap-10"}>
           {section.entries.map((entry, i) => (
             // Grid entries stay whole on paper; the grid itself may break between rows
             <DossierEntryView
@@ -378,7 +381,7 @@ function DossierEntryView({
           className="font-serif text-xl font-semibold tracking-tight text-ink sm:text-2xl"
           dangerouslySetInnerHTML={{ __html: entry.title }}
         />
-        {entry.period && <span className="font-mono text-xs text-ink-3 sm:text-sm">{entry.period}</span>}
+        {entry.period && <span className={cn(META, "sm:text-sm")}>{entry.period}</span>}
       </div>
       {entry.context && <p className="text-sm text-ink-2" dangerouslySetInnerHTML={{ __html: entry.context }} />}
       <DossierBlocks blocks={entry.blocks} renderProse={renderProse} />
@@ -437,10 +440,7 @@ function DossierBlocks({
                   // A dated role reads on one line: name left, period right
                   <div className="flex items-baseline justify-between gap-4" key={`${j}-${item.term}`}>
                     <dt className="text-sm font-medium text-ink" dangerouslySetInnerHTML={{ __html: item.term }} />
-                    <dd
-                      className="shrink-0 font-mono text-xs text-ink-3"
-                      dangerouslySetInnerHTML={{ __html: item.desc[0] ?? "" }}
-                    />
+                    <dd className={cn(META, "shrink-0")} dangerouslySetInnerHTML={{ __html: item.desc[0] ?? "" }} />
                   </div>
                 ) : (
                   <div key={`${j}-${item.term}`}>

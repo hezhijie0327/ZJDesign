@@ -17,6 +17,7 @@ export interface CameraPreviewProps {
  *  getUserMedia; tracks are released on unmount. Permission handling and
  *  device enumeration stay with the caller (see onError + onStream). */
 export function CameraPreview({ constraints, onStream, onError, className }: CameraPreviewProps) {
+  const t = useZjT();
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -54,7 +55,7 @@ export function CameraPreview({ constraints, onStream, onError, className }: Cam
   return (
     <video
       ref={videoRef}
-      aria-label="Camera preview"
+      aria-label={t("camera.label")}
       autoPlay
       className={cn("bg-surface-2 object-contain", className)}
       muted
@@ -62,3 +63,5 @@ export function CameraPreview({ constraints, onStream, onError, className }: Cam
     />
   );
 }
+
+import { useZjT } from "../i18n/index.ts";

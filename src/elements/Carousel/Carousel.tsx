@@ -17,6 +17,7 @@ export interface CarouselProps {
  *  panning, the arrow pair scrolling by one cell (native scroll, no JS
  *  animation loop; reduced-motion safe since it never animates). */
 export function Carousel({ slides, label, noArrows, className }: CarouselProps) {
+  const t = useZjT();
   const ref = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const scrollTo = (next: number) => {
@@ -47,7 +48,7 @@ export function Carousel({ slides, label, noArrows, className }: CarouselProps) 
       {noArrows || slides.length < 2 ? null : (
         <>
           <button
-            aria-label="previous"
+            aria-label={t("carousel.prev")}
             className="absolute top-1/2 left-0 grid size-8 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface text-ink-2 shadow-pop transition-colors hover:text-ink disabled:pointer-events-none disabled:opacity-30"
             disabled={index <= 0}
             onClick={() => scrollTo(index - 1)}
@@ -56,7 +57,7 @@ export function Carousel({ slides, label, noArrows, className }: CarouselProps) 
             <ChevronLeft className="size-4" />
           </button>
           <button
-            aria-label="next"
+            aria-label={t("carousel.next")}
             className="absolute top-1/2 right-0 grid size-8 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface text-ink-2 shadow-pop transition-colors hover:text-ink disabled:pointer-events-none disabled:opacity-30"
             disabled={index >= slides.length - 1}
             onClick={() => scrollTo(index + 1)}
@@ -69,3 +70,5 @@ export function Carousel({ slides, label, noArrows, className }: CarouselProps) 
     </div>
   );
 }
+
+import { useZjT } from "../../i18n/index.ts";

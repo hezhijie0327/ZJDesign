@@ -17,13 +17,14 @@ export interface TagProps {
 /** Tag: the single chip — CHIP face, optional icon, optional close (the
  *  filter-token shape). TagList is the row of these minus a category. */
 export function Tag({ children, icon, onClose, accent, className }: TagProps) {
+  const t = useZjT();
   return (
     <span className={cn(CHIP, accent && "border-accent-strong/40 bg-accent-soft text-accent", className)}>
       {icon}
       {children}
       {onClose ? (
         <button
-          aria-label="remove"
+          aria-label={t("tag.remove")}
           className="ms-0.5 grid size-4 place-items-center rounded-full transition-colors hover:bg-surface-2 hover:text-ink"
           onClick={onClose}
           type="button"
@@ -34,3 +35,5 @@ export function Tag({ children, icon, onClose, accent, className }: TagProps) {
     </span>
   );
 }
+
+import { useZjT } from "../../i18n/index.ts";

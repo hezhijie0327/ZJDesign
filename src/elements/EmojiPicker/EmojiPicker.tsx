@@ -72,6 +72,7 @@ const CATEGORIES: readonly { name: string; emojis: readonly string[] }[] = [
  *  only — the zero-webfont rule) with a filter box. Search keys on the
  *  category names and the glyphs' codepoints; picking fires the emoji. */
 export function EmojiPicker({ value, onValueChange, children, className, label }: EmojiPickerProps) {
+  const t = useZjT();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const ref = useRef<HTMLButtonElement>(null);
@@ -96,10 +97,10 @@ export function EmojiPicker({ value, onValueChange, children, className, label }
           <div className="flex items-center gap-2 rounded-lg border border-line bg-surface px-2">
             <Search aria-hidden="true" className="size-3.5 text-ink-3" />
             <input
-              aria-label="filter emoji"
+              aria-label={t("emoji.filter")}
               className="h-8 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-3"
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Filter…"
+              placeholder={t("emoji.search")}
               value={query}
             />
           </div>
@@ -129,3 +130,5 @@ export function EmojiPicker({ value, onValueChange, children, className, label }
     </span>
   );
 }
+
+import { useZjT } from "../../i18n/index.ts";

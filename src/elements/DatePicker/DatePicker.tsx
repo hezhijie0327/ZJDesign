@@ -74,6 +74,7 @@ export function DatePicker({
   className,
   label,
 }: DatePickerProps) {
+  const t = useZjT();
   const [innerDay, setInnerDay] = useState(defaultValue ?? "");
   const [innerRange, setInnerRange] = useState<DateRange>({ from: "", to: "" });
   const [open, setOpen] = useState(false);
@@ -232,7 +233,7 @@ export function DatePicker({
         <div aria-label={label} role="dialog">
           <div className="mb-2 flex items-center justify-between">
             <button
-              aria-label="prev month"
+              aria-label={t("datepicker.prevMonth")}
               className="grid size-7 place-items-center rounded-md text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
               onClick={() => setView((v) => (v.m === 0 ? { y: v.y - 1, m: 11 } : { ...v, m: v.m - 1 }))}
               type="button"
@@ -243,7 +244,7 @@ export function DatePicker({
               {view.y}-{String(view.m + 1).padStart(2, "0")}
             </span>
             <button
-              aria-label="next month"
+              aria-label={t("datepicker.nextMonth")}
               className="grid size-7 place-items-center rounded-md text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
               onClick={() => setView((v) => (v.m === 11 ? { y: v.y + 1, m: 0 } : { ...v, m: v.m + 1 }))}
               type="button"
@@ -255,7 +256,7 @@ export function DatePicker({
             {weekNumbers ? (
               <span
                 className="mx-auto grid h-6 w-7 place-items-center font-mono text-[10px] text-ink-3/45"
-                title="ISO week"
+                title={t("datepicker.isoWeek")}
               >
                 W
               </span>
@@ -292,3 +293,5 @@ export function DatePicker({
     </span>
   );
 }
+
+import { useZjT } from "../../i18n/index.ts";

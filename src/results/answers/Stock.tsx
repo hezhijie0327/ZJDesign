@@ -11,7 +11,7 @@ import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import type { AiTranslate } from "../../ai/types.ts";
 import { ClickToCopy, makeChartScale, RangeLine, SegmentLine } from "../../components/index.ts";
-import { useZjLocale, useZjT } from "../../i18n/index.ts";
+import { asAiTranslate, useZjLocale, useZjT } from "../../i18n/index.ts";
 import { SEGMENT_TOUCH_ACTIVE, SEGMENT_TOUCH_SM } from "../../styles/index.ts";
 import type { AnswerData, StockAnswerPayload, StockSeries } from "../types.ts";
 
@@ -168,7 +168,7 @@ export function StockAnswer({
               }}
               type="button"
             >
-              {rangeLabel(key, t as unknown as AiTranslate)}
+              {rangeLabel(key, asAiTranslate(t))}
             </button>
           ))}
         </div>

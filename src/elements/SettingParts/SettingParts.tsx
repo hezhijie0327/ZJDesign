@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { ROW_LABEL } from "../../atoms/Kbd/index.ts";
+import { useZjT } from "../../i18n/index.ts";
 import {
   CARD_FLAT,
   cn,
@@ -78,11 +79,12 @@ export interface CompactPagerProps {
  *  chevron circle pair around an n / m readout — renders nothing while one
  *  page holds everything. */
 export function CompactPager({ onPage, page, pages, labels }: CompactPagerProps) {
+  const t = useZjT();
   if (pages <= 1) {
     return null;
   }
-  const prev = labels?.prev ?? "Previous";
-  const next = labels?.next ?? "Next";
+  const prev = labels?.prev ?? t("previous_page");
+  const next = labels?.next ?? t("next_page");
   return (
     <div className="flex items-center justify-center gap-4 py-4 text-[13px] text-ink-3">
       <button
@@ -139,10 +141,15 @@ export interface NumberPagerProps {
 export function NumberPager({ page, pages, hasNext, onPage, labels, className }: NumberPagerProps) {
   const hasPrev = page > 1;
   const more = pages !== undefined ? page < pages : (hasNext ?? false);
+  const zjT = useZjT();
   if (!hasPrev && !more) {
     return null;
   }
-  const t = { nav: labels?.nav ?? "Pagination", prev: labels?.prev ?? "Previous", next: labels?.next ?? "Next" };
+  const t = {
+    nav: labels?.nav ?? zjT("pagination.nav"),
+    prev: labels?.prev ?? zjT("previous_page"),
+    next: labels?.next ?? zjT("next_page"),
+  };
   // The window: up to 11 numbered pages containing `page`, clamped to the
   // known total and re-anchored so the far end always fills the window.
   const start = Math.max(1, page - 4);

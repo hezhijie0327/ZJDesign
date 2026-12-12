@@ -9,9 +9,8 @@
 
 import { useMemo } from "react";
 import { categoryLabel } from "../ai/categories.ts";
-import type { AiTranslate } from "../ai/types.ts";
 import { Collapse } from "../components/index.ts";
-import { useZjT } from "../i18n/index.ts";
+import { asAiTranslate, useZjT } from "../i18n/index.ts";
 import { AppsGrid } from "./AppsGrid.tsx";
 import { collectBlocks } from "./blocks.ts";
 import { CardList } from "./CardList.tsx";
@@ -101,7 +100,7 @@ export function CategoryBlocks({
   collapsedBlocks: Record<string, boolean>;
   onToggleBlock: (key: string) => void;
 }) {
-  const t = useZjT() as unknown as AiTranslate;
+  const t = asAiTranslate(useZjT());
   // one block per original search category, in first-appearance (tab) order
   const blocks = useMemo(() => collectBlocks(results), [results]);
   const orderedKeys = [...blocks.keys()];

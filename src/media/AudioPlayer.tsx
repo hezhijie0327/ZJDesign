@@ -14,6 +14,7 @@ export interface AudioPlayerProps {
 /** The family audio player: a gold play/pause knob, the .zj-range progress
  *  track and mono time readouts — one control language with the sliders. */
 export function AudioPlayer({ src, title, className }: AudioPlayerProps) {
+  const t = useZjT();
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
@@ -72,7 +73,7 @@ export function AudioPlayer({ src, title, className }: AudioPlayerProps) {
         <div className="truncate text-sm font-medium text-ink">{title}</div>
         <div className="flex items-center gap-2">
           <input
-            aria-label="Seek"
+            aria-label={t("audio.seek")}
             className="zj-range min-w-0 flex-1"
             max={duration || 0}
             min={0}
@@ -92,3 +93,5 @@ export function AudioPlayer({ src, title, className }: AudioPlayerProps) {
     </div>
   );
 }
+
+import { useZjT } from "../i18n/index.ts";

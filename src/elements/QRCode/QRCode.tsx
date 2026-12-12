@@ -27,6 +27,7 @@ export function QRCode({
   bg = "var(--surface)",
   className,
 }: QRCodeProps) {
+  const t = useZjT();
   const { cells, size: modules } = useMemo(() => {
     const r = encode(value, { ecc: "M" });
     return { cells: r.data, size: r.size };
@@ -34,7 +35,7 @@ export function QRCode({
   const total = modules + margin * 2;
   return (
     <svg
-      aria-label="QR code"
+      aria-label={t("qrcode.label")}
       className={cn("shrink-0", className)}
       height={size}
       role="img"
@@ -51,3 +52,5 @@ export function QRCode({
     </svg>
   );
 }
+
+import { useZjT } from "../../i18n/index.ts";
