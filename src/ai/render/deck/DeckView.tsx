@@ -35,9 +35,10 @@
 
 import { useDeckPlayer } from "@hezhijie0327/zjdesign/deck";
 import { type PrintSource, printDocument } from "@hezhijie0327/zjdesign/print";
-import { ChevronLeft, ChevronRight, Maximize, Minimize, Printer, StickyNote } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Printer, StickyNote } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { splitSlides } from "../../../deck/DeckViewer.tsx";
 import { useZjT } from "../../../i18n/index.ts";
 import { holdBackTail, MermaidBlock } from "../../../markdown/index.ts";
 import { CHIP_TOUCH, cn, ICON_BTN, META_ROW } from "../../../styles/index.ts";
@@ -66,21 +67,6 @@ interface DeckViewProps {
 interface DeckPartHtml {
   key: string;
   html: string;
-}
-
-interface ParsedSlide {
-  slide: string;
-  notes: string;
-}
-
-/** Split the per-page HTML (marpit sections never nest, so a non-greedy
-    match is safe). */
-function splitSlides(html: string): ParsedSlide[] {
-  return [...html.matchAll(/<section\b[\s\S]*?<\/section>/g)].map((match) => {
-    const raw = match[0] ?? "";
-    const notes = /<aside class="deck-notes">([\s\S]*?)<\/aside>/.exec(raw)?.[1] ?? "";
-    return { slide: raw.replace(/<aside class="deck-notes">[\s\S]*?<\/aside>/, ""), notes };
-  });
 }
 
 /** The cover slide (the lead variant): the outline's title/subtitle cast
@@ -476,9 +462,9 @@ export function DeckView({ outline, sections, meta, onCite, settled, fileTag }: 
             type="button"
           >
             {fullscreen ? (
-              <Minimize aria-hidden="true" className="size-4" />
+              <Minimize2 aria-hidden="true" className="size-4" />
             ) : (
-              <Maximize aria-hidden="true" className="size-4" />
+              <Maximize2 aria-hidden="true" className="size-4" />
             )}
           </button>
         </div>

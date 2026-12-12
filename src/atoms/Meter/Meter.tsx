@@ -11,22 +11,12 @@ import { cn } from "../../styles/index.ts";
 export interface MeterProps {
   value: number;
   max: number;
+  /** Tailwind classes for the track: height + width (fixed or flex-1) */
   trackClassName?: string;
   fillClassName?: string;
 }
 
-export function Meter({
-  value,
-  max,
-  trackClassName = "h-1.5 w-24",
-  fillClassName = "bg-accent",
-}: {
-  value: number;
-  max: number;
-  /** Tailwind classes for the track: height + width (fixed or flex-1) */
-  trackClassName?: string;
-  fillClassName?: string;
-}) {
+export function Meter({ value, max, trackClassName = "h-1.5 w-24", fillClassName = "bg-accent" }: MeterProps) {
   if (max <= 0) {
     return null;
   }

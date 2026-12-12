@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { BareLink, type LinkComponent } from "../../atoms/link.tsx";
-import { cn } from "../../styles/index.ts";
+import { cn, META } from "../../styles/index.ts";
 
 export interface BreadcrumbItem {
   label: ReactNode;
@@ -23,10 +23,7 @@ export interface BreadcrumbProps {
 export function Breadcrumb({ items, className, label, linkComponent }: BreadcrumbProps) {
   const Link = linkComponent ?? BareLink;
   return (
-    <nav
-      aria-label={label ?? "Breadcrumb"}
-      className={cn("flex flex-wrap items-center gap-1 font-mono text-xs text-ink-3", className)}
-    >
+    <nav aria-label={label ?? "Breadcrumb"} className={cn(META, "flex flex-wrap items-center gap-1", className)}>
       {items.map((item, i) => {
         const last = i === items.length - 1;
         return (

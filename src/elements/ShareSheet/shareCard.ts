@@ -38,12 +38,13 @@ export interface ShareCardOptions {
 const W = 1000;
 const H = 1250;
 const PAD = 72;
-const INK = "#201d17";
+/** The QR raster palette (canvas fillStyle - CSS vars cannot reach it). */
+export const QR_INK = "#201d17";
 const INK_2 = "#6b675c";
 const INK_3 = "#716c61";
 const LINE = "#e6e2d7";
 const ACCENT = "#f5c84c";
-const BG = "#faf9f6";
+export const QR_BG = "#faf9f6";
 const SANS = '"ui-monospace","SF Mono",Menlo,Consolas,monospace';
 const SERIF = '"Songti SC","SimSun","Noto Serif SC",serif';
 
@@ -118,7 +119,7 @@ export async function composeShareCard(options: ShareCardOptions): Promise<Blob>
   }
 
   // Ground + inner hairline frame (the family card language)
-  ctx.fillStyle = BG;
+  ctx.fillStyle = QR_BG;
   ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = LINE;
   ctx.lineWidth = 2;
@@ -229,7 +230,7 @@ export async function composeShareCard(options: ShareCardOptions): Promise<Blob>
   ctx.textBaseline = "alphabetic";
 
   // Title: serif black, at most two lines
-  ctx.fillStyle = INK;
+  ctx.fillStyle = QR_INK;
   ctx.font = `900 64px ${SERIF}`;
   const titleLines = wrapText(ctx, options.title, W - PAD * 2, 2);
   let ty = coverY + coverH + 96;

@@ -3,7 +3,7 @@ import { ArrowUpRight, Lock, Presentation } from "lucide-react";
 import { BareLink, type LinkComponent } from "../atoms/link.tsx";
 import { useZjT } from "../i18n/index.ts";
 import { formatDateISO } from "../lib/format.ts";
-import { CHIP, cn, LIST_ROW } from "../styles/index.ts";
+import { CHIP, cn, LIST_ROW, META } from "../styles/index.ts";
 
 export interface NoteRowProps {
   href: string;
@@ -47,7 +47,7 @@ export function NoteRow({
   return (
     <Link className={cn(LIST_ROW, className)} href={href}>
       {date && (
-        <time className="shrink-0 font-mono text-xs text-ink-3 sm:text-sm" dateTime={date}>
+        <time className={cn(META, "shrink-0 sm:text-sm")} dateTime={date}>
           {formatDateISO(date)}
           {dateEnd && <span className="hidden sm:inline"> – {formatDateISO(dateEnd)}</span>}
         </time>

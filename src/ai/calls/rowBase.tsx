@@ -145,15 +145,6 @@ export function DebugFeed({ feed, error = false }: { feed: string; error?: boole
     raw channel.  Rows render it inside their fold when ANY piece exists
     -- the expandable conditions OR the pieces (rawArgs / call.feed /
     call.raw / results). */
-export function DebugPanes({ call, rawArgs }: { call: AiSearchCall; rawArgs: string | null }) {
-  const response = call.raw ?? (call.raw === undefined ? call.feed : null);
-  return (
-    <>
-      {rawArgs ? <DebugArgs rawArgs={rawArgs} /> : null}
-      {response ? <DebugFeed error={call.status === "error"} feed={response} /> : null}
-    </>
-  );
-}
 
 /** A tool row's content pane (a read's page markdown, an MCP
     result) under PROGRESSIVE DISCLOSURE: a fixed-height preview first --

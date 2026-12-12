@@ -5,6 +5,8 @@
     viewport-space (the session's actual launch dimensions) -- the server
     clamps. */
 
+import { fetchJson } from "./http.ts";
+
 export type BrowserInputPayload =
   | { type: "click"; x: number; y: number }
   | { type: "drag"; x1: number; y1: number; x2: number; y2: number }
@@ -45,14 +47,6 @@ let viewport = { w: 1920, h: 1080 };
 /** Called at boot (and on every landing payload) with the ai capability's
     page-data token + the session's launch viewport -- absent token = the
     input route will 403; absent dims fall back to the launch default. */
-async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const resp = await fetch(url, init);
-  if (!resp.ok) {
-    throw new Error(String(resp.status));
-  }
-  return (await resp.json()) as T;
-}
-
 export function configureBrowserInput(t: string | undefined, vw?: number, vh?: number): void {
   token = t ?? "";
   viewport = { w: vw || 1920, h: vh || 1080 };

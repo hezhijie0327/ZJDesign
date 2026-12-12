@@ -36,6 +36,16 @@ interface DragPositionOptions {
  *  as snapshot + pointer delta with the live element size so the caller
  *  clamps, and owns the window listener lifecycle — a mid-drag unmount must
  *  not leave the listeners hanging until the next pointerup. */
+/** Clamp a floating surface against the viewport (8px gutters, a top
+ *  clearance for the fixed chrome) — the shared policy of the draggable
+ *  chrome (VirtualKeyboard, FloatingTouchpad, FloatPanel). */
+export function clampToViewport(pos: DragPos, width: number, height: number, topClearance: number): DragPos {
+  return {
+    x: Math.max(8, Math.min(window.innerWidth - width - 8, pos.x)),
+    y: Math.max(topClearance, Math.min(window.innerHeight - height - 8, pos.y)),
+  };
+}
+
 export function useDragPosition({ getPos, getSize, onStart, onMove, onEnd, shouldIgnore }: DragPositionOptions) {
   const cleanupRef = useRef<(() => void) | null>(null);
   const optionsRef = useRef({ getPos, getSize, onStart, onMove, onEnd, shouldIgnore });

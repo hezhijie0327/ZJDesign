@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Maximize, Minimize, Printer, StickyNote } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Printer, StickyNote } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 
 import { useZjLocale, useZjT, type ZjLocale } from "../i18n/index.ts";
@@ -219,14 +219,15 @@ export interface DeckViewerProps {
   className?: string;
 }
 
-interface ParsedSlide {
+export interface ParsedSlide {
   slide: string;
   notes: string;
 }
 
 /** Split into per-slide pages (marpit sections never nest, so non-greedy
- *  matching is safe). */
-function splitSlides(html: string): ParsedSlide[] {
+ *  matching is safe). Shared with the ai domain's DeckView (./deck is the
+ *  single source of the slide-splitting contract). */
+export function splitSlides(html: string): ParsedSlide[] {
   return [...html.matchAll(/<section\b[\s\S]*?<\/section>/g)].map((match) => {
     const raw = match[0] ?? "";
     const notes = /<aside class="deck-notes">([\s\S]*?)<\/aside>/.exec(raw)?.[1] ?? "";
@@ -450,9 +451,9 @@ export function DeckViewer({
             type="button"
           >
             {fullscreen ? (
-              <Minimize aria-hidden="true" className="size-4" />
+              <Minimize2 aria-hidden="true" className="size-4" />
             ) : (
-              <Maximize aria-hidden="true" className="size-4" />
+              <Maximize2 aria-hidden="true" className="size-4" />
             )}
           </button>
           {toolbarExtra}

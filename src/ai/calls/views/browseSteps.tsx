@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Collapse } from "../../../components/index.ts";
-import { HOVER_CHIP } from "../../../styles/index.ts";
+import { cn, HOVER_CHIP, META } from "../../../styles/index.ts";
 import { useCopyToast } from "../../copy.ts";
 import { BodyRow } from "../bodyParts.tsx";
 import { ReadMarkdown } from "../rowBase.tsx";
@@ -64,9 +64,7 @@ function StepLinkRow({ g }: { g: { title?: string; url: string } }) {
     >
       <Globe aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
       <span className="min-w-0 flex-1 truncate font-medium">{g.title || pageLabel(g.url)}</span>
-      {g.title ? (
-        <span className="hidden max-w-[45%] truncate font-mono text-xs text-ink-3 sm:block">{pageLabel(g.url)}</span>
-      ) : null}
+      {g.title ? <span className={cn(META, "hidden max-w-[45%] truncate sm:block")}>{pageLabel(g.url)}</span> : null}
       <ArrowUpRight aria-hidden="true" className="size-3 shrink-0" />
     </a>
   );
@@ -338,7 +336,7 @@ export function MultiSteps({ call, t }: { call: ToolRowProps["call"]; t: ToolRow
                     // a decode step's label IS its payload (the decoded
                     // text the model read in the feed) -- the one step
                     // whose product is text, so it renders right here
-                    <div className="mt-0.5 truncate ps-[18px] font-mono text-xs text-ink-3" dir="auto" title={d.label}>
+                    <div className={cn(META, "mt-0.5 truncate ps-[18px]")} dir="auto" title={d.label}>
                       {d.label}
                     </div>
                   ) : null}

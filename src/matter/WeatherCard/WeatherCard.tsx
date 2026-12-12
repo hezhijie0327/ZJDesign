@@ -1,4 +1,4 @@
-import { Droplets, Sun, Wind } from "lucide-react";
+import { Droplets, Sun } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { CARD_HOVER_LIFT, cn, EYEBROW, ICON_TILE_SOFT } from "../../styles/index.ts";
@@ -58,5 +58,3 @@ export function WeatherCard({ place, temperature, condition, icon, details, clas
     </article>
   );
 }
-
-export { Droplets as WeatherDropletsIcon, Wind as WeatherWindIcon };

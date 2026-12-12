@@ -11,8 +11,6 @@
 
 /** The family signature easing (cubic-bezier(0.22, 1, 0.36, 1)) */
 export const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
-/** Standard ease-out for quick fades */
-export const EASE_OUT_SOFT = "ease-out";
 
 export const DUR = {
   /** fade-out / exits */
@@ -22,13 +20,3 @@ export const DUR = {
   /** fade-up / primary enters */
   slow: 350,
 } as const;
-
-/** Inline fade-up style (canvas overlays, imperative mounts). */
-export const fadeUpStyle: Record<string, string> = {
-  animation: `fade-up ${DUR.slow}ms ${EASE_OUT} both`,
-};
-
-/** Inline fade-in style. */
-export const fadeInStyle: Record<string, string> = {
-  animation: `fade-in ${DUR.mid}ms ${EASE_OUT_SOFT} both`,
-};

@@ -3,7 +3,7 @@ import type { LinkComponent } from "../../atoms/link.tsx";
 import { useImgFallback } from "../../hooks/index.ts";
 import { FailedImage } from "../../media/FailedImage.tsx";
 import { Tape } from "../../paper/index.ts";
-import { CARD_HOVER, cn } from "../../styles/index.ts";
+import { CARD_HOVER, cn, META } from "../../styles/index.ts";
 
 /** The domain line for a project link: GitHub links show owner/repo,
  *  everything else uses the hostname. Pure helper — the host supplies its
@@ -133,7 +133,7 @@ export function ProjectCard({
       </div>
 
       <div className={cn("flex flex-1 flex-col", compact ? "p-3.5" : "p-4 sm:p-5")}>
-        <div className={cn("flex items-center gap-2 font-mono text-xs text-ink-3", compact ? "mb-1.5" : "mb-2.5")}>
+        <div className={cn(META, "flex items-center gap-2", compact ? "mb-1.5" : "mb-2.5")}>
           <span>{String(index + 1).padStart(2, "0")}</span>
           <span aria-hidden="true" className="h-3 w-px bg-line" />
           <span className="truncate">{domain ?? ""}</span>
@@ -161,7 +161,7 @@ export function ProjectCard({
             </p>
           </div>
         )}
-        {showDate && date && <p className={cn("font-mono text-xs text-ink-3", compact ? "mt-2.5" : "mt-4")}>{date}</p>}
+        {showDate && date && <p className={cn(META, compact ? "mt-2.5" : "mt-4")}>{date}</p>}
       </div>
     </div>
   );

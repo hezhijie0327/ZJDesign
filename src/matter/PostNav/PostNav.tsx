@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { BareLink, type LinkComponent } from "../../atoms/link.tsx";
 import { useZjT } from "../../i18n/index.ts";
-import { CARD, cn } from "../../styles/index.ts";
+import { CARD, cn, META } from "../../styles/index.ts";
 
 export interface PostNavLinkItem {
   slug: string;
@@ -47,7 +47,7 @@ export function PostNav({ prev, next, hrefBase = "/", hrefFor, linkComponent, la
     >
       {prev ? (
         <Link className={cn(cardClass, "group")} href={hrefOf(prev)}>
-          <span className="flex items-center gap-1.5 font-mono text-xs text-ink-3">
+          <span className={cn(META, "flex items-center gap-1.5")}>
             <ArrowLeft aria-hidden="true" className="size-3" />
             {L.prev}
           </span>
@@ -60,7 +60,7 @@ export function PostNav({ prev, next, hrefBase = "/", hrefFor, linkComponent, la
       )}
       {next && (
         <Link className={cn(cardClass, "group text-right")} href={hrefOf(next)}>
-          <span className="flex items-center justify-end gap-1.5 font-mono text-xs text-ink-3">
+          <span className={cn(META, "flex items-center justify-end gap-1.5")}>
             {L.next}
             <ArrowRight aria-hidden="true" className="size-3" />
           </span>

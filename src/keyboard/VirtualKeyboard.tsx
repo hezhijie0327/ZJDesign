@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { GripDots } from "../atoms/GripDots/GripDots.tsx";
-import { type DragPos, useDragPosition, useIsMobile } from "../hooks/index.ts";
+import { clampToViewport, type DragPos, useDragPosition, useIsMobile } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { Tape } from "../paper/index.ts";
 import { cn, EYEBROW, ICON_BTN, SHEET } from "../styles/index.ts";
@@ -55,10 +55,7 @@ interface Pos {
   y: number;
 }
 
-const clampPos = (pos: Pos, width: number, height: number, topClearance: number): Pos => ({
-  x: Math.max(8, Math.min(window.innerWidth - width - 8, pos.x)),
-  y: Math.max(topClearance, Math.min(window.innerHeight - height - 8, pos.y)),
-});
+const clampPos = clampToViewport;
 
 /** The family virtual keyboard: a draggable paper card (desktop) or a bottom
  *  sheet (mobile) of real HID keycaps. The modifier latch semantics live in

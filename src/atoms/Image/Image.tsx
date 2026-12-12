@@ -15,8 +15,16 @@ export interface ImageProps {
 }
 
 /** Image: the load-aware img — a skeleton ghost while loading, the caller's
- *  fallback slot on failure (MEDIA_FAILED ground). The lightweight atomic
- *  sibling of media/FallbackImage. */
+ *  fallback slot on failure (MEDIA_FAILED ground).
+ *
+ *  The lightweight atomic sibling of `media/FallbackImage` — the two are
+ *  DELIBERATELY not merged: this file sits in `src/atoms/`, which by the
+ *  layering contract may not import `src/media/` (atoms are the bottom
+ *  tier; media/FallbackImage rides hooks + FailedImage, one tier up). The
+ *  tier separation is the price of the architecture, not duplication —
+ *  host-facing failure semantics live in FallbackImage (graceMs, cached
+ *  probe, fetchPriority); this atom is the zero-dependency floor used by
+ *  atoms/elements themselves. */
 export function Image({ src, alt, width, height, className, fallback, fit = "cover" }: ImageProps) {
   const [state, setState] = useState<"loading" | "ok" | "failed">("loading");
   return (

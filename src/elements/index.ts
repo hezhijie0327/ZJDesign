@@ -7,7 +7,17 @@ export { Alert, type AlertProps, type AlertTone } from "./Alert/index.ts";
 export { Anchor, type AnchorItem, type AnchorProps } from "./Anchor/index.ts";
 export { AutoComplete, type AutoCompleteOption, type AutoCompleteProps } from "./AutoComplete/index.ts";
 export { BackLink, type BackLinkProps } from "./BackLink/index.ts";
-export { Block, type BlockProps } from "./Block/index.ts";
+export {
+  Block,
+  type BlockProps,
+  FocusScope,
+  type FocusScopeProps,
+  Freeze,
+  type FreezeProps,
+  MotionProvider,
+  type MotionProviderProps,
+  useMotionEnabled,
+} from "./Block/index.ts";
 export { Breadcrumb, type BreadcrumbItem, type BreadcrumbProps } from "./Breadcrumb/index.ts";
 export { ButtonGroup, type ButtonGroupProps } from "./ButtonGroup/index.ts";
 export { CAP_CHIP_CLASS, CapChip, CapList } from "./CapList/index.ts";

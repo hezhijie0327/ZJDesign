@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ClickToCopy } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { MONO_CHIP_TOUCH } from "../../styles/index.ts";
+import { cn, META, MONO_CHIP_TOUCH } from "../../styles/index.ts";
 import type { DirectAnswerData } from "../types.ts";
 
 type TimeData = Extract<DirectAnswerData, { kind: "time" }>;
@@ -105,7 +105,7 @@ export function TimeAnswer({ data, compact }: { data: TimeData; compact?: boolea
             {hh}:{mm}:{ss}
           </p>
         </ClickToCopy>
-        <p className="mt-0.5 truncate font-mono text-xs text-ink-3" dir="ltr">
+        <p className={cn(META, "mt-0.5 truncate")} dir="ltr">
           {data.zone || data.time}
           {data.abbr ? <span className={`${MONO_CHIP_TOUCH} ms-2`}>{data.abbr}</span> : null}
         </p>

@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { GripDots } from "../atoms/GripDots/GripDots.tsx";
 import { IconButton } from "../atoms/IconButton/index.ts";
-import { type DragPos, useDragPosition } from "../hooks/index.ts";
+import { clampToViewport, type DragPos, useDragPosition } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { Tape } from "../paper/index.ts";
 import { CARD, cn, EYEBROW } from "../styles/index.ts";
@@ -30,10 +30,7 @@ export interface FloatingTouchpadProps {
   onClose?: () => void;
 }
 
-const clampPos = (pos: DragPos, width: number, height: number, topClearance: number): DragPos => ({
-  x: Math.max(8, Math.min(window.innerWidth - width - 8, pos.x)),
-  y: Math.max(topClearance, Math.min(window.innerHeight - height - 8, pos.y)),
-});
+const clampPos = clampToViewport;
 
 /** The touchpad as a draggable floating window (Tape, grip header, close) —
  *  the same shell idiom as the keyboard. The gesture surface inside comes

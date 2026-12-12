@@ -1,4 +1,12 @@
-export { DECK_NOSCRIPT_CSS, DeckViewer, type DeckViewerLabels, type DeckViewerProps, HOST_CSS } from "./DeckViewer.tsx";
+export {
+  DECK_NOSCRIPT_CSS,
+  DeckViewer,
+  type DeckViewerLabels,
+  type DeckViewerProps,
+  HOST_CSS,
+  type ParsedSlide,
+  splitSlides,
+} from "./DeckViewer.tsx";
 export { fitVisibleSlides, observeLateContent } from "./deckFit.ts";
 export {
   type DeckMode,

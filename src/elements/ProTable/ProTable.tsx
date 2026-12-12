@@ -1,6 +1,6 @@
 import { type ReactNode, useMemo, useState } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn, META } from "../../styles/index.ts";
 import { Pagination } from "../Pagination/index.ts";
 import { SortHeader, type SortState, useSortState } from "../SortHeader/index.ts";
 
@@ -113,7 +113,7 @@ export function ProTable<T>({ rows, columns, pageSize, rowKey, onRowClick, label
     <div className="flex flex-col gap-3">
       {table}
       <div className="flex items-center justify-between">
-        <span className="font-mono text-xs text-ink-3">
+        <span className={META}>
           {labels?.pager ??
             `${(safePage - 1) * pageSize + 1}–${Math.min(safePage * pageSize, sorted.length)} / ${sorted.length}`}
         </span>

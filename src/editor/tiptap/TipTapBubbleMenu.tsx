@@ -5,12 +5,8 @@ import { useEditorState } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import { Bold, Code, Italic, Link as LinkIcon, Strikethrough } from "lucide-react";
 
-import type { ReactNode } from "react";
-
 import { cn } from "../../styles/index.ts";
-
-const BUBBLE_BUTTON =
-  "grid size-7 place-items-center rounded-md text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink aria-pressed:bg-accent-soft aria-pressed:text-accent";
+import { ToolButton } from "./ToolButton.tsx";
 
 /** The floating format bar on the live text selection — TipTap's signature
  *  UX: select text and the bubble rises above it with the inline marks and
@@ -61,17 +57,4 @@ export function TipTapBubbleMenu({ editor }: { editor: Editor }) {
   );
 }
 
-function btn(active: boolean, mark: string, onClick: () => void, icon: ReactNode): ReactNode {
-  return (
-    <button
-      aria-label={mark}
-      aria-pressed={active}
-      className={cn(BUBBLE_BUTTON)}
-      onClick={onClick}
-      title={mark}
-      type="button"
-    >
-      {icon}
-    </button>
-  );
-}
+const btn = ToolButton;

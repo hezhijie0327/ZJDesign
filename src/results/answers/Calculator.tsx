@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ClickToCopy } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
+import { cn, META } from "../../styles/index.ts";
 import { type CalculationAnswer, tryEvaluateExpression } from "../calculator.ts";
 
 /** Interactive calculator for the "calculator" plugin: the query-detected
@@ -50,7 +51,7 @@ export function CalculatorAnswer({ calc }: { calc: CalculationAnswer }) {
     // border-b divider), the keypad follows beneath
     <div className="animate-fade-up rounded-2xl border border-accent/25 bg-accent-soft/50 px-4 py-3">
       <div className="rounded-xl bg-surface-2/60 px-4 py-2 text-end">
-        <p className="truncate font-mono text-xs text-ink-3" dir="ltr">
+        <p className={cn(META, "truncate")} dir="ltr">
           {expression}
           {result ? " =" : ""}
         </p>

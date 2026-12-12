@@ -2,7 +2,7 @@ import { ArrowUpRight, Lock, Presentation } from "lucide-react";
 import { BareLink, type LinkComponent } from "../../atoms/link.tsx";
 import { TagList } from "../../elements/TagList/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { CHIP, cn, DIVIDE_LIST, GHOST_DATE } from "../../styles/index.ts";
+import { CHIP, cn, DIVIDE_LIST, GHOST_DATE, META } from "../../styles/index.ts";
 
 export interface PostListItem {
   slug: string;
@@ -84,7 +84,7 @@ export function PostList({ items, hrefBase = "/blogs/", hrefFor, linkComponent, 
                 </div>
 
                 {(displayDate || item.meta || item.category) && (
-                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs text-ink-3">
+                  <div className={cn(META, "mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5")}>
                     {displayDate && <time dateTime={item.date ?? displayDate}>{displayDate}</time>}
                     {item.meta && <span>{item.meta}</span>}
                     {item.category && <span className={CHIP}>{item.category}</span>}

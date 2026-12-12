@@ -43,7 +43,12 @@ export interface FallbackImageProps {
 /** The controlled <img> that owns its failure: a broken/stalled (graceMs)
  *  source swaps to the family failed tile with the same slot classes, so
  *  the 33 scattered <img>s stop rendering torn icons. eager images skip
- *  loading="lazy" (LCP). */
+ *  loading="lazy" (LCP).
+ *
+ *  This is the HOST-facing failure primitive. `atoms/Image` is its atomic
+ *  floor and the two are not merged by design: atoms may not import media
+ *  (layering contract), so the bottom tier keeps its own zero-dependency
+ *  load-aware img. */
 export function FallbackImage({
   src,
   alt = "",

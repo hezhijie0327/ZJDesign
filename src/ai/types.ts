@@ -710,21 +710,6 @@ export interface AiDecision {
   record_questions?: Array<{ name?: unknown; instructions?: unknown }>;
 }
 
-/** The fold's state: the threaded runs plus the thread-wide surfaces
-    (phase, flat [n] registry, conversation identity). */
-export interface Core {
-  phase: AiSearchPhase;
-  runs: AiSearchRun[];
-  /** the flat [n] registry across the thread (citation jumps, follow-up
-      numbering base) */
-  sources: AiSearchSource[];
-  error: string | null;
-  threadId: string;
-}
-
-/** Entries as step indices: think/say/calls events route by entry id. */
-export type EntryIndex = { think?: number; intent?: number; calls?: number };
-
 /** The wire's LATE_EVENTS: they trail the settle on purpose and must
     still fold on a settled phase -- the fallback suggestions render
     live, memory saves persist, tags/usage park on the run.  The

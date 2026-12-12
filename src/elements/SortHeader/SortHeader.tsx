@@ -13,17 +13,7 @@ export interface SortHeaderProps<K extends string> {
   onCycle: (key: K) => void;
 }
 
-export function SortHeader<K extends string>({
-  label,
-  columnKey,
-  sort,
-  onCycle,
-}: {
-  label: ReactNode;
-  columnKey: K;
-  sort: SortState<K>;
-  onCycle: (key: K) => void;
-}) {
+export function SortHeader<K extends string>({ label, columnKey, sort, onCycle }: SortHeaderProps<K>) {
   const active = sort.key === columnKey;
   return (
     <button

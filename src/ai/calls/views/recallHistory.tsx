@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { ArrowUpRight, BookMarked } from "lucide-react";
-import { BODY_CELL as BODY_ROW } from "../../../styles/index.ts";
+import { BODY_CELL as BODY_ROW, cn, META } from "../../../styles/index.ts";
 import { resultHost } from "../../url.ts";
 import type { ToolView } from "../types.ts";
 
@@ -42,7 +42,7 @@ export const recallHistoryView: ToolView = {
               </span>
               {url ? (
                 <>
-                  <span className="hidden max-w-[45%] truncate font-mono text-xs text-ink-3 sm:block">
+                  <span className={cn(META, "hidden max-w-[45%] truncate sm:block")}>
                     {resultHost(url, undefined, true)}
                   </span>
                   <ArrowUpRight aria-hidden="true" className="size-3 shrink-0 text-ink-3" />

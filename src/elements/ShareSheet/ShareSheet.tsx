@@ -10,12 +10,12 @@
 import { Copy, Download, Share } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { copyText } from "../../hooks/index.ts";
+import { useCopy } from "../../hooks/index.ts";
 import { Tape } from "../../paper/index.ts";
 import { BTN_OUTLINE, BTN_PRIMARY, cn, EYEBROW } from "../../styles/index.ts";
 import { Modal } from "../Modal/index.ts";
 import { QRCode } from "../QRCode/index.ts";
-import { composeShareCard } from "./shareCard.ts";
+import { composeShareCard, QR_BG, QR_INK } from "./shareCard.ts";
 
 export interface ShareSheetLabels {
   /** The sheet's accessible name and heading */
@@ -80,11 +80,10 @@ export function ShareSheet({
   shareTitle,
   stamp,
 }: ShareSheetProps) {
-  const [copied, setCopied] = useState(false);
+  const { copied, copy: copyHref } = useCopy(2000);
   const [canShare, setCanShare] = useState(false);
   const [cardUrl, setCardUrl] = useState<string | null>(null);
   const [making, setMaking] = useState(false);
-  const copyTimer = useRef<number>(0);
   const qrBoxRef = useRef<HTMLDivElement>(null);
 
   // navigator.share is a client-only capability: probe it after mount so SSR
@@ -93,17 +92,6 @@ export function ShareSheet({
   useEffect(() => {
     setCanShare(typeof navigator.share === "function");
   }, []);
-  useEffect(() => {
-    if (open) {
-      setCopied(false);
-    }
-  }, [open]);
-  useEffect(
-    () => () => {
-      window.clearTimeout(copyTimer.current);
-    },
-    [],
-  );
 
   // Compose the Moments card once the sheet is open (the QRCode svg must be in
   // the DOM first, hence the frame delay); the previous blob is revoked.
@@ -154,15 +142,7 @@ export function ShareSheet({
   }, [open, href, covers, cardTitle, cardSubtitle, kicker, footer, scanLabel, stamp]);
 
   const copy = () => {
-    void copyText(href)
-      .then(() => {
-        setCopied(true);
-        window.clearTimeout(copyTimer.current);
-        copyTimer.current = window.setTimeout(() => {
-          setCopied(false);
-        }, 2000);
-      })
-      .catch(() => {});
+    void copyHref(href);
   };
   const share = () => {
     // AbortError = the user closed the native sheet; nothing to announce
@@ -210,7 +190,9 @@ export function ShareSheet({
       {/* Hidden QR source for the card composer (the visible code lives in the
           saved card; fixed ink/ground pair per the scan-container exemption) */}
       <div aria-hidden="true" className="sr-only" ref={qrBoxRef}>
-        <QRCode bg="#ffffff" color="#201d17" size={120} value={href} />
+        {/* canvas-fill literals: the same registered surface as shareCard.ts -
+        CSS variables cannot reach the QR raster (AUDIT \$7 canvas class) */}
+        <QRCode bg={QR_BG} color={QR_INK} size={120} value={href} />
       </div>
 
       {/* Action strip: ruled off from the poster like a ticket stub */}

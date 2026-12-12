@@ -13,13 +13,10 @@ import {
   ListOrdered,
   Strikethrough,
 } from "lucide-react";
-import type { ReactNode } from "react";
 
 import { useZjT } from "../../i18n/index.ts";
 import { cn, TOOLBAR_DIVIDER } from "../../styles/index.ts";
-
-const TOOL_BUTTON =
-  "grid size-7 place-items-center rounded-md text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink aria-pressed:bg-accent-soft aria-pressed:text-accent";
+import { ToolButton } from "./ToolButton.tsx";
 
 /** The toolbar surface (the markdown mode): the high-frequency inline
  *  formats only — nine buttons on ONE swipeable line on every width. The
@@ -95,17 +92,4 @@ export function TipTapToolbar({ editor, className }: { editor: Editor; className
   );
 }
 
-function btn(active: boolean, title: string, onClick: () => void, icon: ReactNode): ReactNode {
-  return (
-    <button
-      aria-label={title}
-      aria-pressed={active}
-      className={cn(TOOL_BUTTON)}
-      onClick={onClick}
-      title={title}
-      type="button"
-    >
-      {icon}
-    </button>
-  );
-}
+const btn = ToolButton;

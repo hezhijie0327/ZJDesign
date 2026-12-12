@@ -25,7 +25,7 @@ import {
   QrCode,
   Smartphone,
 } from "lucide-react";
-import { HOVER_CHIP, READ_PANE } from "../../../styles/index.ts";
+import { cn, HOVER_CHIP, META, READ_PANE } from "../../../styles/index.ts";
 import { useCopyToast } from "../../copy.ts";
 import type { ToolRowProps } from "../types.ts";
 
@@ -101,7 +101,7 @@ export function LocationLine({ page }: { page: { url: string; title: string } })
       <span className="min-w-0 flex-1 truncate font-medium text-ink-2" dir="auto">
         {page.title || pageLabel(page.url)}
       </span>
-      <span className="hidden max-w-[45%] truncate font-mono text-xs text-ink-3 sm:block">{pageLabel(page.url)}</span>
+      <span className={cn(META, "hidden max-w-[45%] truncate sm:block")}>{pageLabel(page.url)}</span>
       {outbound ? <ArrowUpRight aria-hidden="true" className="size-3 shrink-0" /> : null}
     </>
   );
@@ -144,7 +144,7 @@ export function BrowserOutline({ snapshot, t }: { snapshot: string; t: ToolRowPr
         {lines.map((line, i) => {
           if (line.startsWith("-- frame ")) {
             return (
-              <p className="px-1 pt-1 font-mono text-xs text-ink-3" dir="auto" key={`f${i}`}>
+              <p className={cn(META, "px-1 pt-1")} dir="auto" key={`f${i}`}>
                 {line.trim()}
               </p>
             );
@@ -160,7 +160,7 @@ export function BrowserOutline({ snapshot, t }: { snapshot: string; t: ToolRowPr
               <span className="shrink-0 rounded bg-accent-soft px-1 font-mono text-xs leading-4 text-accent">
                 {ref}
               </span>
-              <span className="w-16 shrink-0 truncate font-mono text-xs text-ink-3">{role}</span>
+              <span className={cn(META, "w-16 shrink-0 truncate")}>{role}</span>
               <span className="min-w-0 flex-1 truncate text-ink-2" dir="auto">
                 {parts.slice(2).join(" ")}
               </span>

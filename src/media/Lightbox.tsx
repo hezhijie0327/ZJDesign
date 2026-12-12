@@ -10,7 +10,7 @@ import {
 
 import { useZoomPan, ZOOM_MAX, ZOOM_MIN } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
-import { CARD, cn, ICON_BTN } from "../styles/index.ts";
+import { CARD, cn, ICON_BTN, META } from "../styles/index.ts";
 
 export interface LightboxProps {
   open: boolean;
@@ -197,7 +197,7 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
       {/* Toolbar: counter + zoom controls + close */}
       <div className="flex min-h-9 items-center justify-end gap-2 pb-2">
         {items.length > 1 && (
-          <span className="me-auto font-mono text-xs text-ink-3">
+          <span className={cn(META, "me-auto")}>
             {index + 1} / {items.length}
           </span>
         )}

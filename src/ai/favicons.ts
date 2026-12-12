@@ -13,17 +13,10 @@
 import { useEffect, useState } from "react";
 
 import { faviconTokenValue } from "./host.ts";
+import { fetchJson } from "./http.ts";
 
 const cache = new Map<string, string>();
 const inflight = new Map<string, Promise<string>>();
-
-async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const resp = await fetch(url, init);
-  if (!resp.ok) {
-    throw new Error(String(resp.status));
-  }
-  return (await resp.json()) as T;
-}
 
 async function loadFavicon(host: string): Promise<string> {
   const hit = cache.get(host);

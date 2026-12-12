@@ -30,7 +30,16 @@ import { isModifiedClick } from "../ai/url.ts";
 import { Collapse, Meter, toast } from "../components/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { round1 } from "../lib/format.ts";
-import { CARD_FLAT, cn, ICON_TILE_SOFT, META_TOGGLE, OUTLINE_PILL, PILL, SCROLLBAR_NONE } from "../styles/index.ts";
+import {
+  CARD_FLAT,
+  cn,
+  ICON_TILE_SOFT,
+  META,
+  META_TOGGLE,
+  OUTLINE_PILL,
+  PILL,
+  SCROLLBAR_NONE,
+} from "../styles/index.ts";
 import type { ResultItem, SearchPageData } from "./types.ts";
 
 /** per-format icons for the download strip; unknown configured formats fall
@@ -141,7 +150,7 @@ export function DebugPanels({
             <div className="min-w-0 flex-1">
               <p className="text-[13px] font-medium text-ink">{t("copy_search_url")}</p>
               {searchUrl ? (
-                <p className="mt-0.5 truncate font-mono text-xs text-ink-3" dir="ltr" title={searchUrl}>
+                <p className={cn(META, "mt-0.5 truncate")} dir="ltr" title={searchUrl}>
                   {searchUrl}
                 </p>
               ) : null}

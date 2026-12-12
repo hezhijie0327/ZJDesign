@@ -1,6 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { BareLink, type LinkComponent } from "../../atoms/link.tsx";
-import { cn } from "../../styles/index.ts";
+import { cn, META } from "../../styles/index.ts";
 
 export interface BackLinkProps {
   href: string;
@@ -16,7 +16,7 @@ export function BackLink({ href, label, linkComponent, className }: BackLinkProp
   return (
     <Link
       className={cn(
-        "print-hide inline-flex items-center gap-1.5 font-mono text-xs text-ink-3 transition-colors hover:text-ink",
+        cn(META, "print-hide inline-flex items-center gap-1.5 transition-colors hover:text-ink"),
         className,
       )}
       href={href}

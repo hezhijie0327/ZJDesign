@@ -21,7 +21,6 @@ import remarkGfm from "remark-gfm";
 import type { PluggableList, Processor } from "unified";
 import type { Node } from "unist";
 import { visit } from "unist-util-visit";
-import { escapeHtml } from "./escapeHtml.ts";
 
 // ==highlight== (Pandoc/Typora style): the micromark micro-extension joins
 // the parser at the standard injection points (data lists are REPLACED by
@@ -318,45 +317,6 @@ export function plantumlUrl(code: string, format: "svg" | "png" = "svg"): string
     onto their react-markdown components.  Machine-voice surfaces (think
     panes, tool rows, meta) stay sans — THINK vs CONTENT still splits at a
     glance. */
-export const MD = {
-  // the in-prose heading chain (DESIGN.md §4, the blog's 2026-10 audit):
-  // six legible steps at em of the 17px long-form root — 34 / 25.5 / 21.3 /
-  // 19.1 / 17 / 14.9 — the Typography defaults were unreadable/inverted
-  // (h4 same size as body, h5/h6 invisible); weights follow the plugin
-  h1: "mt-5 font-serif text-[2em] font-extrabold tracking-tight text-ink first:mt-0",
-  h2: "mt-5 font-serif text-[1.5em] font-bold tracking-tight text-ink first:mt-0",
-  h3: "mt-4 font-serif text-[1.25em] font-bold text-ink first:mt-0",
-  h4: "mt-3 font-serif text-[1.125em] font-semibold text-ink first:mt-0",
-  h5: "mt-3 font-serif text-[1em] font-semibold text-ink first:mt-0",
-  h6: "mt-3 font-serif text-[0.875em] font-semibold text-ink first:mt-0",
-  p: "my-3 break-words first:mt-0",
-  a: "font-medium text-accent underline decoration-1 underline-offset-4 transition-colors hover:text-accent-hover",
-  blockquote: "my-3 border-s-2 border-accent-strong ps-4 text-ink-2",
-  ul: "my-3 list-disc space-y-1.5 ps-6 first:mt-0 marker:text-ink-3",
-  ol: "my-3 list-decimal space-y-1.5 ps-6 first:mt-0 marker:text-ink-3",
-  li: "break-words",
-  hr: "my-4 border-line",
-  img: "my-3 max-w-full rounded-xl border border-line",
-  /** inline code: the blog prose recipe — surface chip + the AA-safe accent
-      hover tier (--accent fails 4.5:1 on --surface-2, --accent-hover passes);
-      the 0.875em tier follows the §4 fluid root (§4: tables/code share the
-      tier) */
-  code: "rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.875em] text-accent-hover",
-  pre: "mt-3 overflow-x-auto rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.875em] leading-relaxed text-ink",
-  tableWrap: "zjs-md-table my-3 overflow-x-auto",
-  table: "w-full border-collapse text-[0.875em]",
-  th: "break-words border-b border-line px-2.5 py-1.5 text-start font-semibold text-ink",
-  td: "break-words border-b border-line/70 px-2.5 py-1.5 align-top",
-  dt: "mt-3 font-medium text-ink",
-  dd: "ms-5 text-ink-2",
-  /** ==mark==: the blog prose recipe — accent-soft chip, ink text */
-  mark: "rounded bg-accent-soft px-0.5 text-ink",
-  /** native disclosure (the editorial html subset): the summary reads as
-      the callout title line, the body keeps the prose rhythm */
-  details: "my-3 rounded-xl border border-line bg-surface-2/40 py-2 ps-4 [&[open]]:pb-3 [&[open]>p:last-child]:mb-0",
-  summary: "cursor-pointer select-none font-semibold text-ink marker:text-ink-3",
-  kbd: "rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.85em] text-ink-2",
-};
 
 /** The streaming tail-holdback (scira's markdownJoinerTransform, in the
     renderer's own terms): while a run streams, a TRAILING fragment whose
@@ -409,16 +369,3 @@ export function holdBackTail(markdown: string, settled: boolean): string {
 /** The inline-code chip for the HTML-STRING renderers (the MD.code recipe
     at string scale -- react-markdown is not available to one-line chrome
     like the intent narration or the run title). */
-const INLINE_CODE_CLS = "rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.875em] text-accent-hover";
-
-/** One-shot INLINE markdown -> safe html for the small chrome lines (the
-    run title, intent narrations, the think stream, ledger facts): escape
-    first, then pair up `code` and **bold** spans -- an unpaired marker
-    stays literal.  Block syntax is not a one-liner's vocabulary and
-    passes through untouched.  Pure string in, safe html out (the caller
-    owns the dangerouslySetInnerHTML). */
-export function inlineMdHtml(text: string): string {
-  return escapeHtml(text)
-    .replace(/`([^`\n]+)`/g, `<code class="${INLINE_CODE_CLS}">$1</code>`)
-    .replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>");
-}
