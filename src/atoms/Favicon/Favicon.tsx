@@ -1,5 +1,7 @@
+import { SiTorbrowser } from "@icons-pack/react-simple-icons";
 import { useState } from "react";
 
+import { isOnionHost } from "../../lib/onion.ts";
 import { cn } from "../../styles/index.ts";
 
 export interface FaviconProps {
@@ -20,6 +22,9 @@ export function Favicon({ url, size = 16, className }: FaviconProps) {
     .replace(/^www\./, "")
     .charAt(0)
     .toUpperCase();
+  if (failed && isOnionHost(domain)) {
+    return <SiTorbrowser aria-hidden="true" className={cn("shrink-0", className)} size={size} />;
+  }
   if (failed) {
     return (
       <span
