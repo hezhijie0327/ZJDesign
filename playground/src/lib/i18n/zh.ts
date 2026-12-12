@@ -482,6 +482,7 @@ export const ZH: Record<StringKey, string> = {
   "demoTitle.brand.deckTemplate": "演示模板",
   "demoTitle.layout.backToTop": "回到顶部",
   "demoTitle.layout.footer": "页脚",
+  "demoTitle.layout.frame": "页框",
   "demoTitle.print.print": "打印管线",
   "demoTitle.display.postList": "文章列表 / 标签 / 链接",
   "demo.display.postList": "带镂空日期水印的编辑态文章列表、标签行、返回链接与查看全部入口。",

@@ -497,6 +497,7 @@ export const EN = {
   "demoTitle.brand.deckTemplate": "Deck template",
   "demoTitle.layout.backToTop": "BackToTop",
   "demoTitle.layout.footer": "Footer",
+  "demoTitle.layout.frame": "Page frame",
   "demoTitle.print.print": "printDocument",
   "demoTitle.display.postList": "PostList / TagList / Links",
   "demo.display.postList": "Editorial post list with ghost date watermark, tag rows, back link, and view-all entry.",
