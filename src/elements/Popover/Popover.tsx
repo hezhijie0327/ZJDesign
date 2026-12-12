@@ -34,6 +34,7 @@ export function Popover({
   const { render, closing } = useExitPresence(open);
   const [resolvedSide, setResolvedSide] = useState<"bottom" | "top">(side === "top" ? "top" : "bottom");
   const [shiftX, setShiftX] = useState(0);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
 
   // Auto placement: flip above the anchor when the panel cannot fit below
   // it, and clamp the horizontal position so a start/end-aligned panel
@@ -65,6 +66,18 @@ export function Popover({
     const clamped = Math.min(Math.max(desired, margin), Math.max(margin, window.innerWidth - margin - width));
     setShiftX(clamped - desired);
   }, [open, render, side, align, anchorRef]);
+
+  useEffect(() => {
+    if (open) {
+      // remember where focus came from; Escape/scrim closes hand it back
+      if (document.activeElement instanceof HTMLElement) {
+        returnFocusRef.current = document.activeElement;
+      }
+      return;
+    }
+    returnFocusRef.current?.focus?.();
+    returnFocusRef.current = null;
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;

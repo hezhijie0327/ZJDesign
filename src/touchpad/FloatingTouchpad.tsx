@@ -28,6 +28,10 @@ export interface FloatingTouchpadProps {
    *  a margin. Default 64. */
   topClearance?: number;
   onClose?: () => void;
+  /** Wheel delta sign (the host's natural-scroll preference) */
+  wheelDirection?: number;
+  /** Minimum ms between wheel reports */
+  wheelInterval?: number;
 }
 
 const clampPos = clampToViewport;
@@ -42,6 +46,8 @@ export function FloatingTouchpad({
   labels,
   topClearance = 64,
   onClose,
+  wheelDirection,
+  wheelInterval,
 }: FloatingTouchpadProps) {
   const t = useZjT();
   const title = labels?.title ?? t("touchpad.title");
@@ -145,7 +151,7 @@ export function FloatingTouchpad({
       </div>
 
       <div className="px-3 pb-3 pt-1">
-        <Touchpad onMouse={onMouse} labels={{ title }} />
+        <Touchpad wheelDirection={wheelDirection} wheelInterval={wheelInterval} onMouse={onMouse} labels={{ title }} />
       </div>
     </div>
   );

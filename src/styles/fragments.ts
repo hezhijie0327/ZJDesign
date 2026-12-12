@@ -142,9 +142,37 @@ export const META_ROW = "mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-m
 /** Content + sticky rail layout (list/detail pages, xl+): the main column
  *  composes its max width, the aside is the w-60 rail, the sticky wrapper
  *  docks below the app bar. */
-export const RAIL_LAYOUT = "mx-auto flex justify-center gap-10";
+export const RAIL_LAYOUT = "mx-auto flex flex-wrap justify-center gap-10";
 export const RAIL_ASIDE = "hidden w-60 shrink-0 xl:block";
 export const RAIL_STICKY = "sticky top-[calc(5rem+env(safe-area-inset-top))]";
+
+/** The rail's WIDE tier (90rem frame): list pages running the shared frame
+ *  rather than the reading measure. */
+export const RAIL_LAYOUT_WIDE = `${RAIL_LAYOUT} max-w-6xl`;
+
+/** The rail's main column: reading measure, never squeezed by the aside. */
+export const RAIL_MAIN = "min-w-0 max-w-3xl flex-1";
+
+/** The editorial reading measure (long-form columns, tag pages): the 48rem
+ *  reading width centered inside whatever shell it sits in. */
+export const READING_MEASURE = "mx-auto max-w-3xl";
+
+/** Full-width button inside a flex row (the family button family's block
+ *  form) — callers add the base (BTN_PRIMARY/OUTLINE/GHOST) themselves. */
+export const BTN_BLOCK = "w-full justify-center";
+
+/** Editorial card title: serif, tight, one step above body. */
+export const CARD_TITLE = "font-serif text-xl font-semibold tracking-tight text-ink";
+
+/** Loose body copy (descriptions under titles, note bodies). */
+export const BODY = "text-sm leading-relaxed text-ink-2";
+
+/** Quiet sans hint line (12px informational tier, not the mono META). */
+export const HINT = "text-xs text-ink-3";
+
+/** Card grid base: one column, the family card gap; containers add their
+ *  @container column tiers. */
+export const CARD_GRID = "grid grid-cols-1 gap-3";
 
 /* ── App-panel fragments (ZJKVM additions, now family-wide panel furniture) ── */
 
