@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
-import { useExitPresence } from "../../hooks/index.ts";
+import { useDialogFocus, useExitPresence } from "../../hooks/index.ts";
 import { CARD, cn, MODAL_SCRIM } from "../../styles/index.ts";
 
 export interface ModalProps {
@@ -19,7 +19,9 @@ export interface ModalProps {
  *  animation with timeout fallback (DESIGN.md animation contract). */
 export function Modal({ open, onClose, dismissible = true, label, className, children }: ModalProps) {
   const { render, closing } = useExitPresence(open, 240);
-  const panelRef = useRef<HTMLDivElement>(null);
+  // focus enters the dialog on open (first [data-dialog-close], else the panel)
+  // and returns to the trigger on close; Tab stays trapped inside
+  const panelRef = useDialogFocus<HTMLDivElement>(render && !closing);
 
   useEffect(() => {
     if (!render || !dismissible || !onClose) return;
@@ -51,6 +53,7 @@ export function Modal({ open, onClose, dismissible = true, label, className, chi
         role="dialog"
         aria-modal="true"
         aria-label={label}
+        tabIndex={-1}
         className={cn(
           CARD,
           "shadow-pop",
