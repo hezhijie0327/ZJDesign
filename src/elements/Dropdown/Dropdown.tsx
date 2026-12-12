@@ -243,6 +243,7 @@ export function Dropdown({
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={accessibleName}
+        role="combobox"
         className={
           variant === "chip"
             ? chipTrigger
