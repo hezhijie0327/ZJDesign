@@ -929,7 +929,7 @@ export const EN = {
   "demoTitle.data.tag": "Tag",
   "demoTitle.data.qrCode": "QRCode",
   "demoTitle.data.groupAvatar": "GroupAvatar",
-  "demoTitle.data.favicon": "Favicon",
+  "demoTitle.data.favicon": "FaviconMark",
   "demoTitle.data.elapsedTime": "ElapsedTime",
   "demoTitle.data.emojiPicker": "EmojiPicker",
   "demoTitle.data.highlighter": "Highlighter",
@@ -953,7 +953,8 @@ export const EN = {
   "demo.data.tagDesc": "Single chip with the close token.",
   "demo.data.qrCodeDesc": "Ink-on-paper square code (uqr), token-colored.",
   "demo.data.groupAvatarDesc": "Stacked avatar cluster with the +N tail; the agent disc beside it.",
-  "demo.data.faviconDesc": "Public favicon service with letter fallback; extension-keyed file icons beside.",
+  "demo.data.faviconDesc":
+    "The fallback mark of an icon-less slot: the Tor glyph for .onion, the globe otherwise; extension-keyed file icons beside.",
   "demo.data.elapsedTimeDesc": "Running duration — live tick or fixed span.",
   "demo.data.emojiPickerDesc": "Categorized system-emoji grid (zero webfonts) with a filter box.",
   "demo.data.highlighterDesc": "Standalone shiki block — dual theme, mono head, copy.",

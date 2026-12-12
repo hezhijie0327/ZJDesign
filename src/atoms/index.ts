@@ -8,14 +8,7 @@ export { Badge, type BadgeProps, type BadgeTone, type BadgeVariant } from "./Bad
 export { Button, type ButtonProps } from "./Button/index.ts";
 export { Divider, type DividerProps } from "./Divider/index.ts";
 export { ElapsedTime, type ElapsedTimeProps } from "./ElapsedTime/index.ts";
-export {
-  Favicon,
-  type FaviconProps,
-  type FileType,
-  FileTypeIcon,
-  type FileTypeIconProps,
-  fileTypeOf,
-} from "./Favicon/index.ts";
+export { FaviconMark, type FileType, FileTypeIcon, type FileTypeIconProps, fileTypeOf } from "./Favicon/index.ts";
 export { GripDots } from "./GripDots/index.ts";
 export { IconButton, type IconButtonProps } from "./IconButton/index.ts";
 export { Image, ImageGrid, type ImageGridItem, type ImageGridProps, type ImageProps } from "./Image/index.ts";

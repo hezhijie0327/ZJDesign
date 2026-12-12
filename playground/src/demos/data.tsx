@@ -11,7 +11,7 @@ import {
   DownloadButton,
   ElapsedTime,
   EmojiPicker,
-  Favicon,
+  FaviconMark,
   FileTypeIcon,
   FollowUp,
   GroupAvatar,
@@ -264,9 +264,14 @@ export function FaviconDemo() {
   return (
     <DemoCard>
       <div className="flex flex-wrap items-center gap-5">
-        {["github.com", "developer.mozilla.org", "lobehub.com", "not-a-real-domain.invalid"].map((site) => (
+        {[
+          "github.com",
+          "developer.mozilla.org",
+          "lobehub.com",
+          "2gzyxa5ihm7nsggfxnu52rck2vv4rvmdlkiu3zzui5du4xyclen53wid.onion",
+        ].map((site) => (
           <span className="flex items-center gap-2 font-mono text-xs text-ink-2" key={site}>
-            <Favicon url={site} /> {site}
+            <FaviconMark address={site} className="size-4 shrink-0" /> {site}
           </span>
         ))}
         <span className="flex items-center gap-2 font-mono text-xs text-ink-2">
