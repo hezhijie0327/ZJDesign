@@ -41,7 +41,9 @@ export function Popover({
   // all three align anchors and never fight the entrance transform).
   // A layout effect settles both before the first paint — no flicker.
   useLayoutEffect(() => {
-    if (!open) return;
+    // the panel only exists once useExitPresence renders it — measuring
+    // before that (the first frame after `open`) reads null refs
+    if (!open || !render) return;
     const anchor = anchorRef.current;
     const panel = panelRef.current;
     if (!anchor || !panel) return;
