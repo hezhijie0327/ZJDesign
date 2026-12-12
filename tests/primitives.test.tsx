@@ -53,15 +53,15 @@ describe("NumberPager", () => {
     // window 1..11, no prev arrow on page 1
     expect(nav.textContent).toContain("11");
     expect(screen.queryByText("12")).toBeNull();
-    expect(screen.queryByLabelText("Previous")).toBeNull();
+    expect(screen.queryByLabelText("Previous page")).toBeNull();
     expect(screen.getByText("1").getAttribute("aria-current")).toBe("page");
   });
 
   it("clamps the window to a known total and keeps both arrows", () => {
     render(<NumberPager onPage={() => {}} page={7} pages={9} />);
     expect(screen.getByText("7").getAttribute("aria-current")).toBe("page");
-    expect(screen.getByLabelText("Previous")).toBeTruthy();
-    expect(screen.getByLabelText("Next")).toBeTruthy();
+    expect(screen.getByLabelText("Previous page")).toBeTruthy();
+    expect(screen.getByLabelText("Next page")).toBeTruthy();
   });
 
   it("slides the window on an unknown total", () => {
