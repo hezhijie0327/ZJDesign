@@ -175,7 +175,7 @@ export function App() {
           <a
             className={cn(
               "block rounded-lg px-3 py-1.5 text-sm transition-colors hover:bg-surface-2 hover:text-ink",
-              !current ? "bg-surface-2 text-accent" : "text-ink-2",
+              !current ? "bg-surface-2 text-accent-hover" : "text-ink-2",
             )}
             href="#/"
           >
@@ -193,7 +193,7 @@ export function App() {
                   <a
                     className={cn(
                       "block rounded-lg px-3 py-1.5 text-sm transition-colors hover:bg-surface-2 hover:text-ink",
-                      current?.entry.id === demo.id ? "bg-surface-2 text-accent" : "text-ink-2",
+                      current?.entry.id === demo.id ? "bg-surface-2 text-accent-hover" : "text-ink-2",
                     )}
                     href={`#/${group.id}/${demo.id}`}
                   >
@@ -222,7 +222,7 @@ export function App() {
               <a
                 className={cn(
                   "block rounded-lg px-2 py-1 text-[13px] leading-relaxed transition-colors hover:bg-surface-2 hover:text-ink",
-                  !current ? "bg-surface-2 font-medium text-accent" : "text-ink-2",
+                  !current ? "bg-surface-2 font-medium text-accent-hover" : "text-ink-2",
                 )}
                 href="#/"
               >
@@ -241,7 +241,7 @@ export function App() {
                     <a
                       className={cn(
                         "block rounded-lg px-2 py-1 text-[13px] leading-relaxed transition-colors hover:bg-surface-2 hover:text-ink",
-                        current?.entry.id === demo.id ? "bg-surface-2 font-medium text-accent" : "text-ink-2",
+                        current?.entry.id === demo.id ? "bg-surface-2 font-medium text-accent-hover" : "text-ink-2",
                       )}
                       href={`#/${group.id}/${demo.id}`}
                     >
