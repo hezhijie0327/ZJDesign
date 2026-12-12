@@ -151,17 +151,17 @@ All implemented components carry the ZJ paper language: tokens (`tokens.css`), f
 
 ### ui — chat(11)
 
-| LobeHub                               | ZJDesign                                              | 状态   |
-| ------------------------------------- | ----------------------------------------------------- | ------ |
-| BackBottom                            | `ChatList` 内建 tail-follow + back-to-bottom          | 映射   |
-| ChatHeader                            | `ChatHeader`                                          | 已实现 |
-| ChatInputArea / MessageInput          | `Composer`                                            | 映射   |
-| ChatItem                              | `ChatMessage` / `Bubble`                              | 映射   |
-| ChatList                              | `ChatList`                                            | 映射   |
-| EditableMessage / EditableMessageList | `InlineEdit` / `LexicalEditor` 组合(编辑态由宿主切换) | 映射   |
-| LoadingDots                           | `LoadingDots`                                         | 已实现 |
-| MessageModal                          | `Modal` 组合                                          | 映射   |
-| TokenTag                              | `UsageFooter` / `formatTokens`                        | 映射   |
+| LobeHub                               | ZJDesign                                             | 状态   |
+| ------------------------------------- | ---------------------------------------------------- | ------ |
+| BackBottom                            | `ChatList` 内建 tail-follow + back-to-bottom         | 映射   |
+| ChatHeader                            | `ChatHeader`                                         | 已实现 |
+| ChatInputArea / MessageInput          | `Composer`                                           | 映射   |
+| ChatItem                              | `ChatMessage` / `Bubble`                             | 映射   |
+| ChatList                              | `ChatList`                                           | 映射   |
+| EditableMessage / EditableMessageList | `InlineEdit` / `TipTapEditor` 组合(编辑态由宿主切换) | 映射   |
+| LoadingDots                           | `LoadingDots`                                        | 已实现 |
+| MessageModal                          | `Modal` 组合                                         | 映射   |
+| TokenTag                              | `UsageFooter` / `formatTokens`                       | 映射   |
 
 ### ui — color(2) / dashboard(21) / icons / mdx(6) / mobile(4)
 
@@ -195,20 +195,20 @@ MapView / LocationCard / PlaceList / RouteMap → `./results/map`(OpenLayers 域
 
 ## 3. editor.lobehub.com
 
-| LobeHub                                                                                    | ZJDesign                                                                                 | 状态   |
-| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ------ |
-| Editor                                                                                     | `LexicalEditor`(实时 markdown,WYSIWYG;composer 旋钮:maxHeight/editableProps/editableRef) | 已实现 |
-| EditorProvider                                                                             | LexicalComposer 内置(库面自含)                                                           | 映射   |
-| ChatInput / ChatInputActionBar / ChatInputActions / SendButton                             | `./chat` Composer/SendButton/ChatActions + `LexicalEditor` composer 形态                 | 映射   |
-| CodeLanguageSelect                                                                         | `CodeLanguageSelect`                                                                     | 已实现 |
-| FloatActions                                                                               | — 弃收(浮选工具条;`EditableText`/`InlineEdit` 覆盖场景)                                  | 弃收   |
-| Slash                                                                                      | `SlashMenu`(`/` 唤出块插入盘)                                                            | 已实现 |
-| Mention                                                                                    | `MentionMenu`(`@` 唤出人员联想)                                                          | 已实现 |
-| Footnote / Horizontal Rule / Image / Math / Table / Link / LinkHighlight                   | 工具栏插入组(图/数学/表格/HR/脚注/链接)+ `==mark==`(`mark-highlight`)                    | 已实现 |
-| List / Code / Codeblock / Collapsible / Alert / Chart / Common / Content Blocks / Markdown | markdown 管线(list/code/callout/mermaid/表格 transformer)                                | 映射   |
-| File / Upload / Video                                                                      | `Upload` 原语 + 宿主上传管线(编辑器内直传不进包)                                         | 映射   |
-| LexicalRenderer                                                                            | `Markdown`(渲染走 react-markdown 管线,lexical→HTML 面不重复)                             | 映射   |
-| LexicalDiff                                                                                | — 弃收(差异视图非家族场景)                                                               | 弃收   |
+| LobeHub                                                                                    | ZJDesign                                                                                              | 状态   |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------ |
+| Editor                                                                                     | `TipTapEditor`(实时 markdown,WYSIWYG;composer 旋钮:maxHeight/editableProps/editableRef/mentionPeople) | 已实现 |
+| EditorProvider                                                                             | LexicalComposer 内置(库面自含)                                                                        | 映射   |
+| ChatInput / ChatInputActionBar / ChatInputActions / SendButton                             | `./chat` Composer/SendButton/ChatActions + `LexicalEditor` composer 形态                              | 映射   |
+| CodeLanguageSelect                                                                         | `CodeLanguageSelect`                                                                                  | 已实现 |
+| FloatActions                                                                               | — 弃收(浮选工具条;`EditableText`/`InlineEdit` 覆盖场景)                                               | 弃收   |
+| Slash                                                                                      | `SlashMenu`(`/` 唤出块插入盘)                                                                         | 已实现 |
+| Mention                                                                                    | `MentionMenu`(`@` 唤出人员联想)                                                                       | 已实现 |
+| Footnote / Horizontal Rule / Image / Math / Table / Link / LinkHighlight                   | 工具栏插入组(图/数学/表格/HR/脚注/链接)+ `==mark==`(`mark-highlight`)                                 | 已实现 |
+| List / Code / Codeblock / Collapsible / Alert / Chart / Common / Content Blocks / Markdown | markdown 管线(list/code/callout/mermaid/表格 transformer)                                             | 映射   |
+| File / Upload / Video                                                                      | `Upload` 原语 + 宿主上传管线(编辑器内直传不进包)                                                      | 映射   |
+| LexicalRenderer                                                                            | `Markdown`(渲染走 react-markdown 管线,lexical→HTML 面不重复)                                          | 映射   |
+| LexicalDiff                                                                                | — 弃收(差异视图非家族场景)                                                                            | 弃收   |
 
 ## 4. streamdown.lobehub.com
 
@@ -222,8 +222,31 @@ MapView / LocationCard / PlaceList / RouteMap → `./results/map`(OpenLayers 域
 
 ## 5. 冗余清理(吸取后的去重)
 
-- `MarkdownEditor` + 旧 `EditorToolbar`(textarea+延迟预览)**已删除**——`LexicalEditor` 补齐 composer 旋钮后完全替代;ZJSearch 三个 composer 调用点与包内 `AiOverview` 已迁移。
+- `MarkdownEditor` + 旧 `EditorToolbar`(textarea+延迟预览)**已删除**——`TipTapEditor` 补齐 composer 旋钮后完全替代;ZJSearch 三个 composer 调用点与包内 `AiOverview` 已迁移。
 - `AiSearchSources`/`calls/views/*` 等 re-export shim 上一轮已清,ZJSearch 直连包导出。
 - `EditorSlot` 类型随旧编辑器删除。
-- 旧 demo `markdown/editor`(MarkdownEditor 演示)删除,`LexicalEditor` 演示并组。
+- 旧 demo `markdown/editor`(MarkdownEditor 演示)删除,`TipTapEditor` 演示并组。
 - 孤儿 i18n 键(`editor.preview`/`editor.edit`、playground 废弃 section 键)清除。
+
+## 6. 上游刷新(2026-12-12 复核)
+
+Upstream refetched 2026-12-12: `@lobehub/ui` 6.29.8(125 src dirs)、`@lobehub/charts` 6.3.2(29 comps)、`@lobehub/editor` 7.3.3(kernel + 31 plugins)、`@lobehub/streamdown` 1.4.7、`@lobehub/docs-kit` 6.5.0(**CLI 文档构建工具,零组件**,无需对齐面)。New upstream surfaces and their treatment:
+
+| 上游                                                                                       | ZJDesign 处理                                                                                | 状态 |
+| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- | ---- |
+| `A`(通用锚点,aAs 配置)                                                                     | `BareLink`/`LinkComponent` 约定同职                                                          | 映射 |
+| `FormKit` + `./form`(完整表单状态机)                                                       | 家族契约:库不带表单状态机,`Field` + 受控原语承载                                             | 弃收 |
+| `./a2ui` namespace(46 组件的 A2UI 皮肤)                                                    | 皮肤层非新组件;A2UI agent 渲染面与纸面语言冲突                                               | 弃收 |
+| `AuthTools`/`AuthLocaleSwitch`(dashboard)                                                  | `ThemeToggle`/`LanguageToggle` 已覆盖                                                        | 映射 |
+| `Mdx` + `mdxComponents`(运行时 MDX evaluate)                                               | markdown 为编译/remark 管线;运行时 evaluate 属宿主                                           | 弃收 |
+| `Heatmaps`(与 `Tracker` 上游已拆分为两个组件)                                              | `Tracker` 承载贡献日历职责;如需 GitHub 式周/月轴变体再拆                                     | 映射 |
+| `ChartTooltip`/`ChartTooltipFrame`/`ChartTooltipRow`                                       | 包内 `ChartFrame` + 各图 tooltips 内部承载                                                   | 映射 |
+| MapLibre 常量(`CARTO_STYLES`/`setMapLibreWorkerUrl`…)                                      | 地图域走 `./results/map`(OpenLayers);MapLibre 底图常量不搬                                   | 弃收 |
+| `useThemeColorRange`                                                                       | `CHART_SERIES`/`makeChartScale` 承载                                                         | 映射 |
+| editor kernel/headless/collaboration/codemirror/inode/litexml/virtual-block 插件           | 引擎架构/协作/序列化属宿主决策(CodeMirror 同前例);ghost autocomplete 已由 PM Decoration 自研 | 弃收 |
+| editor `block`/`toc`/`toolbar` 插件                                                        | anchor padding 是旋钮;`TableOfContents` 与 `TipTapToolbar` 已实现                            | 映射 |
+| editor `auto-complete` 插件                                                                | ghost autocomplete(PM `Decoration.widget` + PluginKey)同职                                   | 映射 |
+| streamdown `CachedMarkdown`/`rehypeStreamAnimated`/`useStreamQueue`/latex 助手族           | 块冻结 + 已完块 memo + `holdBackTail` + `katex.ts` 承载;`remend` 上游已转内部不再对齐        | 映射 |
+| `SearchResultCards`/`SyntaxHighlighter`/`SyntaxMermaid`/`HtmlPreviewIframe`/`PreviewGroup` | 折入既有 `Markdown`/`Highlighter`/`MermaidBlock`/`HtmlPreview`/`ImageGrid` 映射行            | 映射 |
+
+Verification 2026-12-12: `MentionMenu` 与 `CodeLanguageSelect` 此前台账声称已实现但源码缺失——已按 TipTap 引擎补齐(`TipTapMentionMenu`/`CodeLanguageSelect`,`./editor` 导出);`FocusScope`/`Freeze`/`MotionProvider` 补出 elements barrel;`TipTapSlashMenu` 补出;`ImageGallery` 行修正为映射。

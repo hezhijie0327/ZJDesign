@@ -131,7 +131,7 @@ Family-wide Markdown rules, shared verbatim across all ZJ projects:
 | `./media`       | `Lightbox` / `LightboxViewer` / `FailedImage` + `delegateImgFallback` / `VideoPlayer` / `AudioPlayer` / `CameraPreview` / `MediaEmbed`                                                                                                                                               |
 | `./markdown`    | `Markdown` / `Streamdown` / `Prose` / `mountDeckIslands` / `compileDeck` / `renderDeckEmbed` / `createCodeHighlighter` / remark chains / `ensureKatexStyles`                                                                                                                         |
 | `./chat`        | `Bubble` / `ChatMessage` / `ChatList` (tail-follow + back-to-bottom) / `ThinkBlock` / `ChatActions` / `Composer` + `SendButton` (NOT in the main entry — drags markdown)                                                                                                             |
-| `./editor`      | `MarkdownEditor` + toolbar (NOT in the main entry — drags markdown)                                                                                                                                                                                                                  |
+| `./editor`      | `TipTapEditor` (the realtime document editor + the ONE input engine every family form field rides — SearchBox/Composer mount it in the main entry by design) + `TipTapBubbleMenu` / `TipTapToolbar` / `TipTapSlashMenu` / `MentionMenu` (`@` palette) / `CodeLanguageSelect`         |
 | `./deck`        | `DeckViewer` / `useDeckPlayer` / `DECK_NOSCRIPT_CSS`                                                                                                                                                                                                                                 |
 | `./print`       | `printDocument` (the print pipeline) + `PrintButton`                                                                                                                                                                                                                                 |
 | `./crypto`      | browser unlock side ONLY (`unlockEnvelope` / `unlockCachedEnvelope` / `createUnlockSubmit`)                                                                                                                                                                                          |
@@ -139,10 +139,10 @@ Family-wide Markdown rules, shared verbatim across all ZJ projects:
 | `./keyboard`    | `VirtualKeyboard` (full / compact TKL / numpad variants; `onReport` transport-decoupled, controlled position) / `Keycap` / key layouts / HID keymap + report builders / `useModifierLatch`                                                                                           |
 | `./touchpad`    | `Touchpad` gesture surface (drag moves, tap clicks, two-finger wheel, long-press right) + `createTouchpadHandlers` recognizer                                                                                                                                                        |
 
-Layering (strict, top depends on bottom only):
+Layering (top depends on bottom only):
 
 ```text
-tokens (CSS)  ←  styles (fragments + cn)  ←  hooks / i18n  ←  atoms / paper / brand / layout / media / print / comments / deck / markdown / chat / ai / results / keyboard / touchpad  ←  elements  ←  matter
+tokens (CSS)  ←  styles (fragments + cn)  ←  hooks / i18n  ←  elements  ←  matter  ←  domains (ai / results / chat / editor / keyboard / touchpad / deck / print / crypto / comments / brand / paper / layout / media / mobile / markdown)
 ```
 
 **The component tree is a three-tier physics model** (everything composes from atoms, never hand-rolled):
@@ -151,7 +151,7 @@ tokens (CSS)  ←  styles (fragments + cn)  ←  hooks / i18n  ←  atoms / pape
 - **`src/elements/`** — controls, containers and feedback composed FROM the atoms: inputs/selects/menus, `Modal`/`Drawer`/`Popover`, tables, nav widgets, `Collapse`/`Accordion`, pagers, `SettingParts`, …
 - **`src/matter/`** — business scenes and composite domains: scene cards (`WeatherCard`, `ReceiptCard`, `DossierSheet`…), `Charts`, `Dashboard`, `CommandPalette`, `SiteNav`, `run/`, …
 
-Rules: atoms must not import elements/matter; elements may import atoms (and fragments); matter composes elements + atoms. `src/components/index.ts` is the compatibility barrel re-exporting all three tiers — host imports never change; new components live in their tier and are re-exported there.
+Rules: atoms must not import elements/matter; elements may import atoms (and fragments); matter composes elements + atoms; the DOMAINS sit above elements/matter and compose them (ai/results import element+matter furniture — e.g. `AiOverview` rides `matter/run/PingDot`, `ChatActions` rides `elements/Popover`); elements may import the markdown/shiki and editor/tiptap engine internals (the one-input-engine contract). `src/components/index.ts` is the compatibility barrel re-exporting all three tiers — host imports never change; new components live in their tier and are re-exported there.
 
 **Key constraints:**
 
@@ -183,6 +183,7 @@ Release (OIDC trusted publishing — no NPM_TOKEN secret): every push to main th
 - **Biome 2.6**: 2-space indent, 120 cols, double quotes, semicolons, trailing commas.
 - TypeScript strict + `noUncheckedIndexedAccess` + `verbatimModuleSyntax`.
 - Every component directory: `Widget.tsx` + `index.ts` (lobe-ui layout). Tests live in `/tests` (flat, family repo style).
+- **Icon map (registered 2026-12 — the "same concept = same icon" boundary)**: the two "leave this surface" glyphs split by TARGET, not by tier. `ExternalLink` = **a third-party resource URL** (a result card's homepage/repo/DOI, the lightbox's "open the original", the mirror's "open in a browser"); `ArrowUpRight` = **jump to a destination inside the family** (a citation's source jump, a call row's source link, an editorial "read more" — NoteRow/PostList/ProjectCard/CommandPalette). `Stock`'s `ArrowUpRight`/`ArrowDownRight` pair is a DATA TREND glyph (up/down), not navigation — leave it. Fullscreen toggles are `Maximize2`/`Minimize2` family-wide (deck viewer, deck view, browser mirror/lightbox, image reveal) — never `Maximize`/`Minimize`.
 - Gotcha: `tapePhysics` shifts MUST use logical `>>>` (arithmetic `>>` sign-extends int32 and breaks the spec range — see DESIGN.md §7). Do not change its constants; the visual spec lives in DESIGN.md and is two-way synced with the family repos.
 - Gotcha: jsdom lacks `matchMedia` and `IntersectionObserver` — `tests/setup.ts` stubs both globally; add new DOM-API test stubs there.
 - Gotcha: the editor is **TipTap 3.x** (ProseMirror) — lexical was retired wholesale (2026-12) after IME composition bugs persisted across three pinned versions (the cancelled-composition data loss and the later stuck-composition regressions were never fully fixed upstream). No compat shims survive: `src/editor/tiptap/` is the only engine, `tests/editor.test.tsx` pins the controlled-bridge behavior, and the ghost autocomplete rides a PM `Decoration.widget` driven by a `PluginKey` meta dispatch (the widget clears on `tr.docChanged`; `ghostText` never enters the document). Editor-face gotchas: `BubbleMenu` imports from `@tiptap/react/menus` (not the root), the v3 view proxy throws on property access before mount so every `editor.view` touch is guarded by an `isViewReady` try/catch, and dynamic combobox attributes (`aria-activedescendant`…) go on the wrapper div — static ones on `editorProps.attributes`.

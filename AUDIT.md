@@ -145,9 +145,11 @@ rules from AGENTS.md, covering:
    a settled page carries ZERO looping animations (the live ping and the
    mirror pulse are the only sanctioned loops, both activity-conditional).
 3. **Icons** — same concept = same icon everywhere (the Zap/FastForward
-   collision class); X = dismiss only; every remote/volatile image dies
-   through `useImgFallback`; sizes on the icon tiers (size-3 rows, 3.5
-   controls, 4.5 section heads).
+   collision class); the registered direction split (AGENTS.md Conventions):
+   `ExternalLink` = third-party resource URL, `ArrowUpRight` = in-family
+   jump, `Maximize2`/`Minimize2` = every fullscreen toggle; X = dismiss
+   only; every remote/volatile image dies through `useImgFallback`; sizes
+   on the icon tiers (size-3 rows, 3.5 controls, 4.5 section heads).
 4. **i18n discipline** — `t("key")` keys exist in BOTH catalogs (the
    compiler catches known keys; dynamic key unions
    (`PURPOSE_LABELS[key]`) need every member present — sweep the maps);
@@ -195,6 +197,34 @@ rules from AGENTS.md, covering:
   package's honest.
 - **Windows**: `bump_version.ps1` is the twin of `bump_version.sh` — keep
   both in sync (AGENTS release section).
+- **Canvas/plate surfaces beyond the original five** (2026-12): the
+  ShareSheet canvas pair (`shareCard.ts` constants + the QR raster's
+  `QR_INK`/`QR_BG` — `ctx.fillStyle` cannot read CSS vars),
+  `ColorPicker`'s HSV gradient rails (color-space physics; the picker's
+  DEFAULT value must stay token-derived), and `marp-theme.ts`'s plate
+  hexes (a document theme, same class as the shiki themes). The
+  darkroom tone also shows through `cardParts.tsx`'s `tone="dark"` rows —
+  Lightbox chrome in the shared results file, same registered surface.
+- **Dead-export claims need a FOUR-REPO grep first**: in-repo zero-refs is
+  NOT enough — `AiSearchSourcesSkeleton`/`ResultSkeleton`/
+  `detectResultsLayout`/`fetchText`/`CallRowShell`/`TOOL_VIEWS`/
+  `CHIP_GHOST`/`CARD_GLASS`/`SCROLLBAR_NONE_SM` are all host-consumed
+  (ZJSearch shims + pages). `grep -rwl <name>` across
+  `~/Downloads/{ZJBlog,ZJKVM,ZJSearch/client/zjsearch,ZJStudio/apps/web}/src`
+  before deleting anything.
+- **The audit gate's desktop run was broken until 2026-12**:
+  `for (const MOBILE of FORM_FACTORS)` treated the string "desktop" as
+  truthy — both form factors ran mobile config. Fixed to pass
+  `ff === "mobile"`; the first REAL desktop measurement (perf 85) exposed
+  the playground home pulling the whole markdown/shiki graph. The fix that
+  worked: home quick-start cards render static snippet cards (no runtime
+  highlighter) → both form factors 100/100/100/100. Lazy-chunk Suspense
+  experiments made LCP/TTI WORSE (serial chunk waterfall) — cut the eager
+  graph at the IMPORT, not with Suspense.
+- **AiTranslate widening**: the ONLY sanctioned bridge is `asAiTranslate(t)`
+  from `./i18n` (contravariant `Translator<never>` face).
+  `as unknown as AiTranslate` inside src/ is a P1 — the host-side cast
+  stays host-side.
 - **Color literals outside tokens.css are REGISTERED, not leaks** — the §6.1
   grep sweep hits these and stops: `src/results/image/Lightbox.tsx` (the
   fixed darkroom chrome — zinc scale at AA contrast, documented in-file, the
