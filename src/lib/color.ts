@@ -52,3 +52,22 @@ export function hsvToHex({ h, s, v }: Hsv): string {
       .padStart(2, "0");
   return `#${to(r)}${to(g)}${to(b)}`;
 }
+
+/** The reliability/ratio semantic face: a 0-100 score (or null = unknown)
+ *  maps to the status-ink ladder — danger ≤50, warning <80, neutral <90,
+ *  ok otherwise. The engine/stats surfaces share it family-wide. */
+export function reliabilityColor(reliability: number | null): string {
+  if (reliability === null) {
+    return "text-ink-3";
+  }
+  if (reliability <= 50) {
+    return "text-danger";
+  }
+  if (reliability < 80) {
+    return "text-warning";
+  }
+  if (reliability < 90) {
+    return "text-ink-2";
+  }
+  return "text-ok";
+}
