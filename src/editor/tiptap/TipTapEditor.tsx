@@ -15,6 +15,7 @@ import { Markdown } from "tiptap-markdown";
 
 import { cn } from "../../styles/index.ts";
 import { TipTapBubbleMenu } from "./TipTapBubbleMenu.tsx";
+import { MentionMenu, TipTapMentionMenu } from "./TipTapMentionMenu.tsx";
 import { SlashMenu, TipTapSlashMenu } from "./TipTapSlashMenu.tsx";
 import { TipTapToolbar } from "./TipTapToolbar.tsx";
 
@@ -26,6 +27,9 @@ export interface TipTapEditorProps {
   value: string;
   onChange: (markdown: string) => void;
   placeholder?: string;
+  /** The people directory for the `@` mention palette (absent = the
+   *  mention menu never activates) */
+  mentionPeople?: readonly string[];
   /** Format toolbar on top + the selection bubble menu (the markdown mode
    *  only). The toolbar is a permanent layout row — its presence never
    *  depends on focus, so the card's height is stable across states. */
@@ -162,6 +166,7 @@ function splitEditableProps(props: HTMLAttributes<HTMLDivElement> | undefined): 
  *  same component into the plain search input (the classic hero, the
  *  results navbar pill). */
 export function TipTapEditor({
+  mentionPeople,
   value,
   onChange,
   placeholder,
@@ -235,6 +240,7 @@ export function TipTapEditor({
             TableHeader,
             TableCell,
             SlashMenu,
+            ...(mentionPeople ? [MentionMenu.configure({ people: mentionPeople })] : []),
             Markdown,
             Placeholder.configure({
               placeholder: placeholder ?? "",
@@ -362,6 +368,7 @@ export function TipTapEditor({
     <div className={cn("group relative", className)} {...dynamicAttrs} onKeyDownCapture={onKeyDownCapture}>
       {toolbar && editor ? <TipTapToolbar editor={editor} /> : null}
       {toolbar && editor ? <TipTapSlashMenu editor={editor} /> : null}
+      {editor ? <TipTapMentionMenu editor={editor} people={mentionPeople ?? []} /> : null}
       <EditorContent editor={editor} />
       {toolbar && editor ? <TipTapBubbleMenu editor={editor} /> : null}
     </div>
