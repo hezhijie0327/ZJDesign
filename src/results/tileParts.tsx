@@ -5,8 +5,9 @@ import { Calendar, Eye, Globe, type LucideIcon, User, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { useImgFallback } from "../hooks/index.ts";
+import { isOnionUrl } from "../lib/onion.ts";
 import { cn, ICON_TILE_SOFT, TILE_BADGE, TILE_CENTER_ACTION, TILE_CLOSE_ACTION } from "../styles/index.ts";
-import { EnginesLine, isOnionUrl, ResultLink } from "./cardParts.tsx";
+import { EnginesLine, ResultLink } from "./cardParts.tsx";
 import type { GlobalData, ResultItem } from "./types.ts";
 
 /** Corner badge on a media tile — duration, filesize (dark pill, bottom-right). */

@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
+import { SiTorbrowser } from "@icons-pack/react-simple-icons";
 import { ArrowUpRight } from "lucide-react";
 import { type ReactNode, useRef } from "react";
 import { FloatPanel } from "../../components/index.ts";
 import { useFloatPanel, useImgFallback } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
+import { isOnionHost } from "../../lib/onion.ts";
 import { useHostFavicon } from "../favicons.ts";
 import { hostnameOf } from "../url.ts";
 import type { AiSourceMeta } from "./aiOverview.ts";
@@ -28,7 +30,10 @@ function PanelFavicon({
   const fetched = useHostFavicon(favicon ? null : hostnameOf(url));
   const src = favicon || fetched || "";
   const [failed, markFailed] = useImgFallback(src);
-  return failed ? fallback : <img alt="" className={className} onError={markFailed} src={src} />;
+  if (failed) {
+    return isOnionHost(hostnameOf(url)) ? <SiTorbrowser aria-hidden="true" className={className} /> : fallback;
+  }
+  return <img alt="" className={className} onError={markFailed} src={src} />;
 }
 
 /** Compact [n] citation chip: hovering opens a floating preview panel with

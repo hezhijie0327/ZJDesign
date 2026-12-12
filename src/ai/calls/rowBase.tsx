@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
+import { SiTorbrowser } from "@icons-pack/react-simple-icons";
 import { ArrowUpRight, Copy, Globe } from "lucide-react";
 import type { ReactNode } from "react";
 import {
@@ -9,6 +10,7 @@ import {
 } from "../../components/index.ts";
 import { useImgFallback } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
+import { isOnionHost } from "../../lib/onion.ts";
 import { Markdown } from "../../markdown/index.ts";
 import { HOVER_CHIP, SCROLLBAR_NONE } from "../../styles/index.ts";
 import { useCopyToast } from "../copy.ts";
@@ -25,14 +27,18 @@ import type { AiSearchCall, AiSearchSource } from "../types.ts";
 /** The model's raw tool-call arguments as the debug pane's text (null
     when the call carries no arguments). */
 /** The source card's favicon cell (per-item state: the failed flag is
-    the img's own onError, the result-thumbnail way). */
-function SourceFavicon({ src }: { src: string }) {
+    the img's own onError, the result-thumbnail way). A hidden-service
+    source falls back to the Tor glyph instead of the generic globe. */
+function SourceFavicon({ src, host }: { src: string; host: string }) {
   const [failed, markFailed] = useImgFallback(src);
-  return failed ? (
-    <Globe aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
-  ) : (
-    <img alt="" aria-hidden="true" className="size-3.5 rounded object-contain" onError={markFailed} src={src} />
-  );
+  if (failed) {
+    return isOnionHost(host) ? (
+      <SiTorbrowser aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+    ) : (
+      <Globe aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+    );
+  }
+  return <img alt="" aria-hidden="true" className="size-3.5 rounded object-contain" onError={markFailed} src={src} />;
 }
 
 export function rawArgsOf(call: AiSearchCall): string | null {
@@ -255,11 +261,7 @@ export function CallResults({ results }: { results: AiSearchSource[] }) {
             {source.title}
           </p>
           <span className="mt-1.5 flex min-w-0 items-center gap-1">
-            {source.favicon ? (
-              <SourceFavicon src={source.favicon} />
-            ) : (
-              <Globe aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
-            )}
+            <SourceFavicon host={source.netloc} src={source.favicon} />
             <span className="truncate text-xs text-ink-3">{source.netloc}</span>
           </span>
         </a>

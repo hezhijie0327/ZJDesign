@@ -21,6 +21,7 @@ import { CapChip, Collapse, Skeleton } from "../components/index.ts";
 import { useCapExpand, useImgFallback } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { formatDate, formatLength, formatScore } from "../lib/format.ts";
+import { isOnionUrl } from "../lib/onion.ts";
 import { type LightboxItem, LightboxViewer } from "../media/index.ts";
 import {
   CARD_FLAT,
@@ -55,16 +56,6 @@ export function ResultLink({
       {children}
     </a>
   );
-}
-
-/** A hidden-service result: the favicon proxy has nothing to offer for it,
-    so its fallback mark is the Tor glyph instead of the generic globe. */
-export function isOnionUrl(url: string): boolean {
-  try {
-    return new URL(url).hostname.endsWith(".onion");
-  } catch {
-    return false;
-  }
 }
 
 function Favicon({ result }: { result: ResultItem }) {
