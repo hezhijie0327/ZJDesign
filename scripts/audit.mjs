@@ -239,8 +239,8 @@ async function main() {
   const failures = [];
 
   try {
-    for (const MOBILE of FORM_FACTORS) {
-      failures.push(await runOnce(MOBILE, server));
+    for (const formFactor of FORM_FACTORS) {
+      failures.push(await runOnce(formFactor === "mobile", server));
     }
   } finally {
     if (chrome) {
