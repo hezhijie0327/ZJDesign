@@ -1,4 +1,5 @@
 export * from "./animateScroll.ts";
+export * from "./keepalive.ts";
 export * from "./motion.ts";
 export * from "./theme.ts";
 export * from "./tokenValue.ts";

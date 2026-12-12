@@ -18,6 +18,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { KEEPALIVE_INTERVAL_MS, type KeepaliveWorker, startKeepaliveWorker } from "./keepalive.ts";
 import { openWireStream, type WireEventLike, WireStreamError } from "./wireStream.ts";
 
 export type WireStreamStatus = "idle" | "connecting" | "live" | "reconnecting" | "closed";
@@ -73,57 +74,9 @@ export interface WireStreamHandle {
 
 const RECONNECT_INTERVAL_MS = 3000;
 const RECONNECT_MAX_ATTEMPTS = 20;
-const HEARTBEAT_INTERVAL_MS = 45_000;
 const WATCHDOG_TICK_MS = 15_000;
 const WATCHDOG_BEAT_FRESH_MS = 100_000;
 const KICK_DELAY_MS = 1_500;
-
-const WORKER_SOURCE = `
-let timer = null;
-self.onmessage = (e) => {
-  const { url, body, intervalMs } = e.data;
-  if (timer) clearInterval(timer);
-  if (!url) return;
-  const beat = async () => {
-    let ok = false;
-    try {
-      const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body ?? {}), keepalive: true });
-      ok = res.ok;
-    } catch { ok = false; }
-    self.postMessage({ type: "beat", ok });
-  };
-  beat();
-  timer = setInterval(beat, intervalMs);
-};
-`;
-
-interface HeartbeatRuntime {
-  post(body: { url: string | null; body?: unknown; intervalMs: number }): void;
-  stop(): void;
-}
-
-/** Blob-Worker beat runner; degrades to a noop when Worker /
- *  createObjectURL is unavailable (test DOMs, locked-down embeds). */
-function startHeartbeatWorker(onBeat?: (ok: boolean) => void): HeartbeatRuntime {
-  try {
-    const blobUrl = URL.createObjectURL(new Blob([WORKER_SOURCE], { type: "text/javascript" }));
-    const worker = new Worker(blobUrl);
-    worker.onmessage = (e: MessageEvent) => {
-      if (e.data?.type === "beat") onBeat?.(Boolean(e.data.ok));
-    };
-    return {
-      post(next) {
-        worker.postMessage(next);
-      },
-      stop() {
-        worker.terminate();
-        URL.revokeObjectURL(blobUrl);
-      },
-    };
-  } catch {
-    return { post() {}, stop() {} };
-  }
-}
 
 export interface WireStreamWatchdog {
   /** Silence ceiling when a fresh beat proves the network up (ms) */
@@ -176,7 +129,7 @@ export function useWireStream<E extends WireEventLike = WireEventLike>(
   const abortRef = useRef<AbortController | null>(null);
   const streamAbortRef = useRef<AbortController | null>(null);
   const runIdRef = useRef<string | null>(null);
-  const heartbeatRef = useRef<HeartbeatRuntime | null>(null);
+  const heartbeatRef = useRef<KeepaliveWorker | null>(null);
   const mountedRef = useRef(true);
   // the watchdog's bookkeeping: the last stream activity (event or
   // headers), the last successful beat, the hold deadline and the timer
@@ -211,7 +164,7 @@ export function useWireStream<E extends WireEventLike = WireEventLike>(
     heartbeatRef.current?.post({
       url: beat?.url ?? null,
       body: beat?.body,
-      intervalMs: heartbeat.intervalMs ?? HEARTBEAT_INTERVAL_MS,
+      intervalMs: heartbeat.intervalMs ?? KEEPALIVE_INTERVAL_MS,
     });
   }, []);
 
@@ -250,9 +203,9 @@ export function useWireStream<E extends WireEventLike = WireEventLike>(
         const runIdFrom = opts.reconnect?.runIdFrom ?? ((res: Response) => res.headers.get("x-run-id"));
 
         if (opts.heartbeat) {
-          const runtime = startHeartbeatWorker(onBeat);
+          const runtime = startKeepaliveWorker(onBeat);
           heartbeatRef.current = runtime;
-          runtime.post({ url: null, intervalMs: opts.heartbeat.intervalMs ?? HEARTBEAT_INTERVAL_MS });
+          runtime.post({ url: null, intervalMs: opts.heartbeat.intervalMs ?? KEEPALIVE_INTERVAL_MS });
         }
 
         let current: { url: string; body?: unknown } = init;
