@@ -450,6 +450,10 @@ export interface AiSearchSource {
       (no url -- the text is the source) or an engine's entity infobox.
       Absent = an ordinary search result (or a browser/recall mint). */
   kind?: "answer" | "infobox";
+  /** the lane entry's position in its call's direct_answers array -- the
+      rail card joins back to the full structured payload by it (a stock
+      quote draws the whole panel, not just its text line) */
+  slot?: number;
   /** the result's search category -- the hook for type-aware cards
       (video duration, torrent filesize, ... the classic presentations) */
   category?: string;

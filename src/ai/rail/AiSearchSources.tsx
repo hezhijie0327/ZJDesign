@@ -9,6 +9,7 @@ import { useCapExpand, useImgFallback } from "../../hooks/index.ts";
 import { asAiTranslate, useZjT } from "../../i18n/index.ts";
 import { formatScore } from "../../lib/format.ts";
 import { FallbackImage } from "../../media/index.ts";
+import { AnswerSurface, type AnswerSurfaceData } from "../../results/answers/AnswerSurface.tsx";
 import { CHIP_HOVER, CHIP_TOUCH, TILE_BADGE } from "../../styles/index.ts";
 import { categoryLabel } from "../categories.ts";
 import type { AiSearchSource } from "../types.ts";
@@ -61,7 +62,18 @@ function SourceFavicon({ source }: { source: AiSearchSource }) {
   );
 }
 
-function SourceCard({ cited, source }: { cited: boolean; source: AiSearchSource }) {
+function SourceCard({
+  cited,
+  source,
+  answer,
+}: {
+  cited: boolean;
+  source: AiSearchSource;
+  /** the lane entry's resolved structured payload (the call's
+      direct_answers[slot]) -- the card draws the SAME panel the search
+      row shows, every value included, instead of the text line */
+  answer?: AnswerSurfaceData;
+}) {
   const t = asAiTranslate(useZjT());
   // the traditional presentations' type adaptation: videos carry their
   // duration, torrents their filesize -- one badge string either way
@@ -125,11 +137,20 @@ function SourceCard({ cited, source }: { cited: boolean; source: AiSearchSource 
         </span>
       </div>
       {source.kind === "answer" ? (
-        // the instant answer IS the fact: its text is the card's title --
-        // there is no outbound page to open
-        <p className="mt-1 line-clamp-2 text-[13px] font-medium leading-5 text-ink" dir="auto" title={source.title}>
-          {source.title}
-        </p>
+        answer ? (
+          // the structured panel itself: every value the search row shows
+          // (the stock quote's stats, the clock's zone data, ...) -- the
+          // lane has no outbound page, the panel IS the source
+          <div className="mt-2">
+            <AnswerSurface answer={answer} compact />
+          </div>
+        ) : (
+          // an older record whose call settlement predates the slot join:
+          // the text line still names the fact
+          <p className="mt-1 line-clamp-2 text-[13px] font-medium leading-5 text-ink" dir="auto" title={source.title}>
+            {source.title}
+          </p>
+        )
       ) : source.url ? (
         <a
           className="mt-1 line-clamp-2 block text-[13px] font-medium leading-5 text-ink decoration-accent/50 underline-offset-2 hover:text-accent hover:underline"
@@ -227,6 +248,7 @@ export function AiSearchSources({
   sources,
   expanded,
   locateN = null,
+  answers,
   onFilter,
   onToggleExpanded,
 }: {
@@ -234,6 +256,10 @@ export function AiSearchSources({
   /** the [n] numbers the ANSWER cites -- those cards wear the dashed
       frame (the AI Overview's own cited-source marking) */
   cited: Set<number>;
+  /** the answer lanes' structured payloads keyed by source [n] (the
+      host joins each lane entry back to its call's direct_answers[slot]);
+      absent = the text-line fallback (old records) */
+  answers?: ReadonlyMap<number, AnswerSurfaceData>;
   /** CONTROLLED cap state (the parent expands it on a citation click and
       may clear it when the user folds the list again) */
   expanded: boolean;
@@ -307,7 +333,7 @@ export function AiSearchSources({
         items={list}
         onToggle={onToggleExpanded}
         renderItem={(source: AiSearchSource) => (
-          <SourceCard cited={cited.has(source.n)} key={source.n} source={source} />
+          <SourceCard answer={answers?.get(source.n)} cited={cited.has(source.n)} key={source.n} source={source} />
         )}
         tailClassName="flex flex-col gap-2 px-1"
       />
