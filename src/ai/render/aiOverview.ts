@@ -50,14 +50,18 @@ export interface AiSourceMeta {
 type NumberedSource =
   | { kind: "result"; n: number; result: ResultItem; deep: boolean }
   | { kind: "infobox"; n: number; infobox: InfoboxData }
-  | { kind: "answer"; n: number; answer: { answer: string; engine?: string; slot?: number } }
+  | {
+      kind: "answer";
+      n: number;
+      answer: { answer: string; engine?: string; slot?: number; data?: Record<string, unknown> };
+    }
   | { kind: "history"; n: number; hit: { url: string; title: string; text: string } };
 
 function numberedSources(
   results: ResultItem[],
   max: number,
   infoboxes: InfoboxData[],
-  answers: Array<{ answer: string; engine?: string; slot?: number }>,
+  answers: Array<{ answer: string; engine?: string; slot?: number; data?: Record<string, unknown> }>,
   recalled: Array<{ url: string; title: string; text: string }>,
 ): NumberedSource[] {
   const entries: NumberedSource[] = [];
@@ -90,7 +94,7 @@ export function aiSourceMeta(
   max = 20,
   recalled: Array<{ url: string; title: string; text: string }> = [],
   infoboxes: InfoboxData[] = [],
-  answers: Array<{ answer: string; engine?: string; slot?: number }> = [],
+  answers: Array<{ answer: string; engine?: string; slot?: number; data?: Record<string, unknown> }> = [],
 ): AiSourceMeta[] {
   const out: AiSourceMeta[] = [];
   for (const entry of numberedSources(results, max, infoboxes, answers, recalled)) {
@@ -141,7 +145,46 @@ export function aiSourceMeta(
   return out;
 }
 
-/** One inline image group the writer embedded (the server-validated
+/** Payload keys that never ride the flattened facts: the lane kind (the
+    line already carries it) and the chart series (the widget's own data,
+    not facts). */
+const FACT_SKIP_KEYS = new Set(["kind", "ranges", "range_bounds"]);
+const FACTS_CHARS = 400;
+
+/** A direct answer's structured payload as one ``key=value`` line: the
+    panel's VALUES (open/high/low, 52-week bounds, ...) -- the overview
+    must read what the answer card shows, not only the summary text.
+    Nested structures are skipped (the widgets' own shape). */
+function answerFacts(data: Record<string, unknown> | undefined): string {
+  if (!data) {
+    return "";
+  }
+  const parts: string[] = [];
+  for (const [key, value] of Object.entries(data)) {
+    if (FACT_SKIP_KEYS.has(key) || value === null || value === undefined) {
+      continue;
+    }
+    if (typeof value === "boolean") {
+      parts.push(`${key}=${value ? "yes" : "no"}`);
+    } else if (typeof value === "number") {
+      parts.push(`${key}=${value}`);
+    } else if (typeof value === "string") {
+      const text = value.replace(/\s+/g, " ").trim();
+      if (text) {
+        parts.push(`${key}=${text.slice(0, 80)}`);
+      }
+    } else if (
+      Array.isArray(value) &&
+      value.length > 0 &&
+      value.every((item) => typeof item === "string" || typeof item === "number")
+    ) {
+      parts.push(`${key}=${value.slice(0, 6).join("/")}`);
+    }
+  }
+  return parts.join(", ").slice(0, FACTS_CHARS);
+}
+
+/** One inline image group (the server-validated
     ``zjs-images`` fence): every URL was checked against the run's image
     registry before the event flew, so the client renders blindly.  The
     answer text carries a ``{{zjs-gallery:i}}`` placeholder at the group's
@@ -223,7 +266,7 @@ export function buildAiContext(
       block so the overview stops re-deriving what a plugin already
       answered.  `slot` is the answer's index in the page payload (the
       locate target). */
-  answers: Array<{ answer: string; engine?: string; slot?: number }> = [],
+  answers: Array<{ answer: string; engine?: string; slot?: number; data?: Record<string, unknown> }> = [],
 ): { context: string; sources: Array<{ n: number; url: string; title: string }> } {
   const lines: string[] = [];
   // the URL-bearing entries in their [n] order -- the run's seeded registry
@@ -247,7 +290,10 @@ export function buildAiContext(
     }
     if (entry.kind === "answer") {
       const tag = entry.answer.engine ? ` (${entry.answer.engine})` : "";
-      lines.push(`[${entry.n}] Direct answer${tag}: ${entry.answer.answer.trim().slice(0, ANSWER_CHARS)}`);
+      const facts = answerFacts(entry.answer.data);
+      lines.push(
+        `[${entry.n}] Direct answer${tag}: ${entry.answer.answer.trim().slice(0, ANSWER_CHARS)}${facts ? ` | values: ${facts}` : ""}`,
+      );
       continue;
     }
     const hit = entry.hit;
