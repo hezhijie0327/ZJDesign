@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { ArrowUpRight, ChevronDown, Copy } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { ArrowUpRight, Copy } from "lucide-react";
+import type { ReactNode } from "react";
 import { FaviconMark } from "../../atoms/Favicon/index.ts";
 import {
   type CallRowStatus,
@@ -11,7 +11,7 @@ import {
 import { useImgFallback } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { Markdown } from "../../markdown/index.ts";
-import { cn, HOVER_CHIP, META_TOGGLE, SCROLLBAR_NONE } from "../../styles/index.ts";
+import { cn, HOVER_CHIP, SCROLLBAR_NONE } from "../../styles/index.ts";
 import { useCopyToast } from "../copy.ts";
 import { markdownComponents } from "../render/markdownComponents.tsx";
 import type { AiSearchCall, AiSearchResultMore, AiSearchSource } from "../types.ts";
@@ -316,13 +316,12 @@ export function CallResults({ results, more }: { results: AiSearchSource[]; more
   return <CallResultStrip more={more} results={results} />;
 }
 
-/** The result STRIP: the call body's ONE swipeable row of result cells.
-    The wrapped grid pushed the timeline down for every ten-hit search; a
-    single row costs three card heights, whatever the hit count.  The
-    trailing toggle opens the FULL list as the classic grid -- the fed [n]
-    cells plus the display-only tail (hits past the model's feed window) --
-    and folds back.  Three cells or fewer keep the plain grid: one row of
-    stretched tiles is already compact. */
+/** The result STRIP: the call body's ONE swipeable row of result cells --
+    the fed [n] cells plus the display-only tail (hits past the model's
+    feed window).  The strip IS the whole list (swiping reaches every
+    cell), so there is no view-all fold to second-guess it.  Three cells
+    or fewer keep the plain grid: one row of stretched tiles is already
+    compact. */
 const STRIP_FOLD_MIN = 4;
 
 const STRIP_ROW = cn(
@@ -342,8 +341,6 @@ export function CallResultStrip({
   /** leading cells rendered before the results (the entity infobox lane) */
   head?: ReactNode[];
 }) {
-  const t = useZjT();
-  const [open, setOpen] = useState(false);
   const cells: ReactNode[] = [
     ...head,
     ...results.map((source) => <CallResultCell key={`n-${source.n}`} source={source} />),
@@ -361,20 +358,5 @@ export function CallResultStrip({
   if (cells.length < STRIP_FOLD_MIN) {
     return <CallResultGrid>{cells}</CallResultGrid>;
   }
-  return (
-    <>
-      {open ? <CallResultGrid>{cells}</CallResultGrid> : <div className={STRIP_ROW}>{cells}</div>}
-      <button
-        aria-expanded={open}
-        className={`${META_TOGGLE} mt-0.5 text-xs text-ink-3`}
-        onClick={() => {
-          setOpen(!open);
-        }}
-        type="button"
-      >
-        {open ? t("collapse") : t("ai_results_view_all", { n: String(cells.length) })}
-        <ChevronDown aria-hidden="true" className={`size-3 transition-transform ${open ? "rotate-180" : ""}`} />
-      </button>
-    </>
-  );
+  return <div className={STRIP_ROW}>{cells}</div>;
 }
