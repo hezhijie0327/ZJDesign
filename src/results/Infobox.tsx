@@ -89,20 +89,25 @@ export function Infobox({
   infobox,
   globals,
   onSearch,
+  sourceKey,
 }: {
   infobox: InfoboxData;
   globals: GlobalData;
   onSearch: (q: string) => void;
+  /** the AI Overview's locate key (`infobox:<slot>`) — the citation
+      jump's data-ai-source target; absent on plain knowledge panels */
+  sourceKey?: string;
 }) {
   const t = useZjT();
   return (
     // the family pinned-card language (DESIGN.md §7): the knowledge card
-    // pins with one tape corner + the micro-tilt opposite the AI Overview
-    // card's; the tape is a SIBLING of the card (§7 physics) and
-    // print-hidden — the printed paper keeps its box
-    <div className="relative">
+    // pins with one tape corner; the tape is a SIBLING of the card (§7
+    // physics) and print-hidden — the printed paper keeps its box.  The
+    // card itself sits STRAIGHT: content cards leave the micro-tilt to
+    // the notice papers (the owner's call 2026-12).
+    <div className="relative" data-ai-source={sourceKey}>
       <Tape className="zjs-print-hide w-24 bg-accent-soft/80" seed={infobox.title} />
-      <div className={cn(CARD_FLAT, "rotate-[0.35deg] p-3")}>
+      <div className={cn(CARD_FLAT, "p-3")}>
         <div className={infobox.img_src ? "flex items-start gap-4" : ""}>
           {infobox.img_src ? <InfoboxImage src={infobox.img_src} title={infobox.title} /> : null}
           <h2 className="min-w-0 font-serif text-xl font-semibold leading-tight tracking-tight text-ink" dir="auto">

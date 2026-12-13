@@ -201,13 +201,15 @@ export function OverviewCard({
 
   return (
     // the family pinned-card language (DESIGN.md §7, ZJBlog's ProjectCard):
-    // one tape corner over the card's top edge + the deterministic
-    // micro-tilt — the tape is a SIBLING of the card (§7 physics) and
-    // print-hidden (the printed answer keeps its box, loses the tape);
-    // the scroll target id lives on the wrapper (same geometry)
+    // one tape corner over the card's top edge -- the tape is a SIBLING of
+    // the card (§7 physics) and print-hidden (the printed answer keeps its
+    // box, loses the tape).  The card itself sits STRAIGHT: content cards
+    // leave the micro-tilt to the notice papers (a tilted reading surface
+    // reads as a rendering glitch, the owner's call 2026-12).
+    // The scroll target id lives on the wrapper (same geometry)
     <div className="relative" id="ai-answer-card">
       <Tape className="zjs-print-hide w-20 bg-accent-soft/60" seed={q ?? "ai-overview"} />
-      <div className={cn(CARD_FLAT, "-rotate-[0.35deg] animate-fade-up p-4")}>
+      <div className={cn(CARD_FLAT, "animate-fade-up p-4")}>
         <div className="zjs-print-hide flex min-w-0 items-center gap-2">
           <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
             <Sparkles className="size-3.5" />
