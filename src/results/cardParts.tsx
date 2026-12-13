@@ -136,7 +136,10 @@ export function MetaLine({ result }: { result: ResultItem }) {
     return null;
   }
   return (
-    <div className={`${META_ROW} gap-x-3 text-xs text-ink-3`}>
+    // the card wraps this row in its own mt-1 rhythm -- META_ROW's page-
+    // level mt-5 would add 20px inside a card and blow the fixed card
+    // height (a dated result sat 36px taller than its neighbours)
+    <div className={cn(META_ROW, "mt-0 gap-x-3 text-xs text-ink-3")}>
       {bits}
       {result.metadata ? (
         <span className="rounded bg-accent-soft px-1.5 py-0.5 text-accent" dir="auto">
