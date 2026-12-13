@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { Search } from "lucide-react";
-import { CallResults, SourceFavicon } from "../rowBase.tsx";
+import { CallResultCell, CallResultGrid, SourceFavicon } from "../rowBase.tsx";
 import type { ToolView } from "../types.ts";
 
 /**
@@ -43,14 +43,15 @@ export const searchWebView: ToolView = {
             ))}
           </div>
         ) : null}
-        {infoboxes?.length ? (
-          // the entity infobox is an ENGINE ANSWER with a source url: the
-          // row draws it as a RESULT CELL (title link + snippet + host /
-          // favicon, the same language as the strip below), never the old
-          // raw-URL block
-          <div className="mt-1 grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2">
-            {infoboxes.map((box, i) => {
+        {infoboxes?.length || results.length > 0 ? (
+          // ONE list: the entity infobox is an ENGINE ANSWER with a source
+          // page, so its cell sits IN the result grid (title link +
+          // snippet + host/favicon) beside the result cells -- lanes mint
+          // before results, so the infobox leads by [n] order
+          <CallResultGrid>
+            {infoboxes?.map((box, i) => {
               const host = box.netloc ?? "";
+              const key = `infobox-${i}`;
               const cell = (
                 <>
                   <p className="line-clamp-2 text-xs font-medium leading-snug text-ink" dir="auto">
@@ -73,21 +74,23 @@ export const searchWebView: ToolView = {
                 <a
                   className="rounded-lg bg-surface-2/70 p-2 transition-colors hover:bg-surface-2"
                   href={box.url}
-                  key={`${box.title}\n${box.content}\n${i}`}
+                  key={key}
                   rel="noreferrer"
                   target="_blank"
                 >
                   {cell}
                 </a>
               ) : (
-                <div className="rounded-lg bg-surface-2/70 p-2" key={`${box.title}\n${box.content}\n${i}`}>
+                <div className="rounded-lg bg-surface-2/70 p-2" key={key}>
                   {cell}
                 </div>
               );
             })}
-          </div>
+            {results.map((source) => (
+              <CallResultCell key={source.n} source={source} />
+            ))}
+          </CallResultGrid>
         ) : null}
-        {results.length > 0 ? <CallResults results={results} /> : null}
       </>
     );
   },

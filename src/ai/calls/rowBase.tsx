@@ -241,31 +241,42 @@ export function CallContent({ call }: { call: AiSearchCall }) {
     elevated card, one gap step between), never text lines on a slab.
     Every list-shaped tool body composes this. */
 
+/** The result-strip GRID (auto-fill: the row's fold is as wide as the
+    answer column; a handful of 11rem tiles bunched on the left left the
+    rest empty).  Shared so the infobox lane can sit IN the same grid as
+    the results -- it is an engine answer with a source page, not a
+    separate block. */
+export function CallResultGrid({ children }: { children: ReactNode }) {
+  return <div className="mt-1 grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2 pb-1">{children}</div>;
+}
+
+/** ONE result cell (title link + favicon/host) -- the row's object
+    vocabulary at list scale. */
+export function CallResultCell({ source }: { source: AiSearchSource }) {
+  return (
+    <a
+      className="rounded-lg bg-surface-2/70 p-2 transition-colors hover:bg-surface-2"
+      href={source.url}
+      rel="noreferrer"
+      target="_blank"
+    >
+      <p className="line-clamp-2 text-xs font-medium leading-snug text-ink" dir="auto">
+        {source.title}
+      </p>
+      <span className="mt-1.5 flex min-w-0 items-center gap-1">
+        <SourceFavicon host={source.netloc} src={source.favicon} />
+        <span className="truncate text-xs text-ink-3">{source.netloc}</span>
+      </span>
+    </a>
+  );
+}
+
 export function CallResults({ results }: { results: AiSearchSource[] }) {
   return (
-    // AUTO-FILL GRID, not a fixed-width swipe strip: the row's fold is as
-    // wide as the answer column, and a handful of 11rem tiles bunched on
-    // the left left the rest empty.  The grid fills every width (a phone
-    // lands one or two columns, a wide fold four) and wraps instead of
-    // hiding results behind a horizontal scroll.
-    <div className="mt-1 grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2 pb-1">
+    <CallResultGrid>
       {results.map((source) => (
-        <a
-          className="rounded-lg bg-surface-2/70 p-2 transition-colors hover:bg-surface-2"
-          href={source.url}
-          key={source.n}
-          rel="noreferrer"
-          target="_blank"
-        >
-          <p className="line-clamp-2 text-xs font-medium leading-snug text-ink" dir="auto">
-            {source.title}
-          </p>
-          <span className="mt-1.5 flex min-w-0 items-center gap-1">
-            <SourceFavicon host={source.netloc} src={source.favicon} />
-            <span className="truncate text-xs text-ink-3">{source.netloc}</span>
-          </span>
-        </a>
+        <CallResultCell key={source.n} source={source} />
       ))}
-    </div>
+    </CallResultGrid>
   );
 }
