@@ -128,18 +128,20 @@ export function Snippet({
         ref={ref}
         style={{ maxHeight: animPx ?? undefined }}
       />
-      {overflow ? (
-        // ONE in-flow toggle below the preview, expand and collapse on the
-        // SAME left-aligned row (ClampReveal's language) — the floating
-        // end-of-line seat read as a different control from the collapse
-        // toggle.  The fixed 2-line slot (min-h above) still keeps short
-        // snippets holding their slot; only overflowing cards grow one
-        // toggle row.
-        <button aria-expanded={expanded} className={cn(META_TOGGLE, "mt-0.5 text-xs")} onClick={toggle} type="button">
-          {expanded ? collapseLabel : expandLabel}
-          <ChevronDown className={cn("size-3 shrink-0", expanded ? "rotate-180" : "")} />
-        </button>
-      ) : null}
+      {/* the toggle row is a FIXED slot (the owner's call, 2026-12): a
+          card grows NO row whether or not its snippet overflows, so every
+          card in one list stands the same height.  ONE in-flow row below
+          the preview, expand and collapse on the SAME left-aligned seat
+          (ClampReveal's language) — the floating end-of-line seat read as
+          a different control from the collapse toggle. */}
+      <div className="mt-0.5 min-h-6">
+        {overflow ? (
+          <button aria-expanded={expanded} className={cn(META_TOGGLE, "text-xs")} onClick={toggle} type="button">
+            {expanded ? collapseLabel : expandLabel}
+            <ChevronDown className={cn("size-3 shrink-0", expanded ? "rotate-180" : "")} />
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }

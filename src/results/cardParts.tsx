@@ -132,14 +132,12 @@ export function MetaLine({ result }: { result: ResultItem }) {
       </span>,
     );
   }
-  if (bits.length === 0) {
-    return null;
-  }
   return (
-    // the card wraps this row in its own mt-1 rhythm -- META_ROW's page-
-    // level mt-5 would add 20px inside a card and blow the fixed card
-    // height (a dated result sat 36px taller than its neighbours)
-    <div className={cn(META_ROW, "mt-0 gap-x-3 text-xs text-ink-3")}>
+    // the row is a FIXED slot whether or not the result carries meta
+    // (min-h-5): one list renders one card height.  The card wraps it in
+    // its own mt-1 rhythm -- META_ROW's page-level mt-5 would add 20px
+    // inside a card and blow that height.
+    <div className={cn(META_ROW, "mt-0 min-h-5 gap-x-3 text-xs text-ink-3")}>
       {bits}
       {result.metadata ? (
         <span className="rounded bg-accent-soft px-1.5 py-0.5 text-accent" dir="auto">
@@ -425,8 +423,12 @@ export function ResultSkeleton() {
     <div className="rounded-2xl p-4">
       <Skeleton className="h-4 w-40" />
       <Skeleton className="mt-1 h-6 w-3/4" />
+      {/* the meta row's empty slot (the fixed-height card contract) */}
+      <div className="mt-1 h-5" />
       <Skeleton className="mt-1.5 h-5.5 w-full" />
       <Skeleton className="mt-1.5 h-5.5 w-5/6" />
+      {/* the snippet toggle's reserved slot */}
+      <div className="mt-0.5 h-6" />
       {/* engines-row slot so the skeleton matches the loaded card height */}
       <Skeleton className="mt-2 h-5.5 w-28 rounded-full" />
     </div>
