@@ -1,7 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { escapeHtml } from "@hezhijie0327/zjdesign/print";
-import { Archive, Award, BookMarked, BookOpen, Bot as BotGlyph, FileText, Server, Sparkles } from "lucide-react";
+import {
+  Archive,
+  Award,
+  BookMarked,
+  BookOpen,
+  Bot as BotGlyph,
+  Download,
+  FileText,
+  Magnet,
+  Server,
+  Sparkles,
+} from "lucide-react";
 import { useState } from "react";
 import { FaviconMark } from "../../atoms/Favicon/index.ts";
 import { CapChip, CapList, RunHeader, Snippet } from "../../components/index.ts";
@@ -9,7 +20,7 @@ import { useCapExpand, useImgFallback } from "../../hooks/index.ts";
 import { asAiTranslate, useZjT } from "../../i18n/index.ts";
 import { formatLength, formatScore } from "../../lib/format.ts";
 import { AnswerSurface, type AnswerSurfaceData } from "../../results/answers/AnswerSurface.tsx";
-import { ThumbZoomButton } from "../../results/cardParts.tsx";
+import { EmbedFrame, MediaCollapse, ThumbZoomButton } from "../../results/cardParts.tsx";
 import { CHIP_HOVER, CHIP_TOUCH } from "../../styles/index.ts";
 import { categoryLabel } from "../categories.ts";
 import type { AiSearchSource } from "../types.ts";
@@ -131,11 +142,6 @@ function SourceCard({
             >
               {address.join(" › ")}
             </a>
-            {source.category ? (
-              <span className="shrink-0 rounded-md bg-surface-2 px-1.5 text-xs leading-4 text-ink-3">
-                {categoryLabel(source.category, t)}
-              </span>
-            ) : null}
             <span className="ms-auto flex shrink-0 items-center gap-1.5">
               {source.crawled ? (
                 <span
@@ -164,10 +170,22 @@ function SourceCard({
                   {source.pastRefs}×
                 </span>
               ) : null}
+              {source.category ? (
+                <span className="shrink-0 rounded-md bg-surface-2 px-1.5 text-xs leading-4 text-ink-3">
+                  {categoryLabel(source.category, t)}
+                </span>
+              ) : null}
               <span className="shrink-0 tabular-nums text-ink-3">#{source.n}</span>
             </span>
           </div>
           {title}
+          {source.iframe_src ? (
+            <div className="mt-2">
+              <MediaCollapse hideLabel={t("hide_media")} showLabel={t("show_media")}>
+                {() => <EmbedFrame src={source.iframe_src ?? ""} />}
+              </MediaCollapse>
+            </div>
+          ) : null}
           {source.kind === "answer" ? (
             answer ? (
               // the structured panel itself: every value the search row shows
@@ -206,6 +224,10 @@ function SourceCard({
               ) : null}
             </div>
           ) : null}
+          {source.audio_src ? (
+            // biome-ignore lint/a11y/useMediaCaption: an external stream -- its captions are not ours to supply (the results cards' audio carries the same exemption)
+            <audio className="mt-2 w-full max-w-md" controls preload="none" src={source.audio_src} />
+          ) : null}
           {typeof source.score === "number" || (source.engines?.length ?? 0) > 0 ? (
             // the result card's attribution row: score + engines, the lead
             // engine standing and "+N" folding the rest
@@ -215,6 +237,29 @@ function SourceCard({
                   <Award aria-hidden="true" className="size-3 shrink-0" />
                   {formatScore(source.score)}
                 </span>
+              ) : null}
+              {source.magnetlink ? (
+                <a
+                  className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`}
+                  href={source.magnetlink}
+                  rel="noreferrer"
+                  title={t("magnet_link")}
+                >
+                  <Magnet aria-hidden="true" className="size-3 shrink-0" />
+                  {t("magnet_link")}
+                </a>
+              ) : null}
+              {source.torrentfile ? (
+                <a
+                  className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`}
+                  href={source.torrentfile}
+                  rel="noreferrer"
+                  target="_blank"
+                  title={t("torrent_file")}
+                >
+                  <Download aria-hidden="true" className="size-3 shrink-0" />
+                  {t("torrent_file")}
+                </a>
               ) : null}
               {source.engines && source.engines.length > 0 ? (
                 <>
@@ -244,7 +289,7 @@ function SourceCard({
           ) : null}
         </div>
         {source.kind === "answer" ? null : (
-          <div className="hidden shrink-0 self-start sm:block">
+          <div className="hidden shrink-0 self-center sm:block">
             {source.category === "files" ? (
               // the FILE card's own tile: an icon plate, no poster to show
               <span

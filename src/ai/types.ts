@@ -507,6 +507,13 @@ export interface AiSearchSource {
   length_seconds?: number;
   filename?: string;
   mimetype?: string;
+  /** the playable/watchable pieces the classic cards carry: the video
+      embed (an iframe player), the audio stream, a torrent's magnet link
+      and .torrent file */
+  iframe_src?: string;
+  audio_src?: string;
+  magnetlink?: string;
+  torrentfile?: string;
 }
 
 export interface AiSearchRun {
