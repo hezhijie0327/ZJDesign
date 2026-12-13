@@ -160,7 +160,7 @@ function WeatherDaily({ forecasts }: { forecasts: WeatherItem[] }) {
     return null;
   }
   return (
-    <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+    <div className={`mt-4 flex gap-2 overflow-x-auto pb-1 ${SCROLLBAR_NONE}`}>
       {days.map((day, index) => (
         <div
           className={`min-w-20 flex-1 rounded-2xl border px-2 py-2.5 text-center ${

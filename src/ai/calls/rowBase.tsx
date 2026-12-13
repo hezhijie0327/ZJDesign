@@ -11,7 +11,7 @@ import {
 import { useImgFallback } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { Markdown } from "../../markdown/index.ts";
-import { HOVER_CHIP, SCROLLBAR_NONE } from "../../styles/index.ts";
+import { HOVER_CHIP } from "../../styles/index.ts";
 import { useCopyToast } from "../copy.ts";
 import { markdownComponents } from "../render/markdownComponents.tsx";
 import type { AiSearchCall, AiSearchSource } from "../types.ts";
@@ -243,10 +243,15 @@ export function CallContent({ call }: { call: AiSearchCall }) {
 
 export function CallResults({ results }: { results: AiSearchSource[] }) {
   return (
-    <div className={`mt-1 flex gap-2 overflow-x-auto pb-1 ${SCROLLBAR_NONE} [&>*]:shrink-0`}>
+    // AUTO-FILL GRID, not a fixed-width swipe strip: the row's fold is as
+    // wide as the answer column, and a handful of 11rem tiles bunched on
+    // the left left the rest empty.  The grid fills every width (a phone
+    // lands one or two columns, a wide fold four) and wraps instead of
+    // hiding results behind a horizontal scroll.
+    <div className="mt-1 grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2 pb-1">
       {results.map((source) => (
         <a
-          className="w-44 rounded-lg bg-surface-2/70 p-2 transition-colors hover:bg-surface-2"
+          className="rounded-lg bg-surface-2/70 p-2 transition-colors hover:bg-surface-2"
           href={source.url}
           key={source.n}
           rel="noreferrer"
