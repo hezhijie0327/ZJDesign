@@ -3,23 +3,29 @@
 import { escapeHtml } from "@hezhijie0327/zjdesign/print";
 import {
   Archive,
+  ArrowDown,
+  ArrowUp,
   Award,
   BookMarked,
   BookOpen,
   Bot as BotGlyph,
   Download,
+  ExternalLink,
   FileText,
+  Fingerprint,
   Magnet,
+  MapPin,
   Play,
   Server,
   Sparkles,
 } from "lucide-react";
+import type { ReactNode } from "react";
 import { useState } from "react";
 import { FaviconMark } from "../../atoms/Favicon/index.ts";
 import { CapChip, CapList, RunHeader, Snippet } from "../../components/index.ts";
 import { useCapExpand, useImgFallback } from "../../hooks/index.ts";
 import { asAiTranslate, useZjT } from "../../i18n/index.ts";
-import { formatLength, formatScore } from "../../lib/format.ts";
+import { formatDate, formatLength, formatScore } from "../../lib/format.ts";
 import { AnswerSurface, type AnswerSurfaceData } from "../../results/answers/AnswerSurface.tsx";
 import { Thumb, ThumbZoomButton } from "../../results/cardParts.tsx";
 import { TileCloseAction } from "../../results/tileParts.tsx";
@@ -95,7 +101,7 @@ function SourceCard({
   // action restores the poster -- never a second block below the text
   const [previewOpen, setPreviewOpen] = useState(false);
   // the traditional presentations' type adaptation: videos carry their
-  // duration, torrents their filesize -- one badge string either way
+  // runtime, torrents their filesize -- one badge string either way
   const isMedia = source.category === "videos" || source.category === "files";
   const { expanded, toggle, hidden } = useCapExpand(source.engines?.length ?? 0, 1);
   // the URL-LESS lane names itself where a result names its site
@@ -103,13 +109,165 @@ function SourceCard({
   const address = lane ? [lane] : prettyPartsOf(source.url);
   // a video WITH an embed plays in place; the rest keep their thumbnail
   const playable = source.kind !== "answer" && source.category === "videos" && Boolean(source.iframe_src);
+  // the PAPER card's meta line (date · authors · venue) -- the same pieces
+  // the science intent's card renders
+  const paperMeta: string[] = [];
+  if (source.category === "science") {
+    if (source.published_date) {
+      paperMeta.push(formatDate(source.published_date));
+    }
+    if (source.authors?.length) {
+      const authors = source.authors.slice(0, 3).join(", ");
+      paperMeta.push(source.authors.length > 3 ? `${authors} ${t("et_al")}` : authors);
+    } else if (source.author) {
+      paperMeta.push(source.author);
+    }
+    const venue = [
+      source.journal,
+      source.volume ? `vol. ${source.volume}` : "",
+      source.pages ? `pp. ${source.pages}` : "",
+    ]
+      .filter(Boolean)
+      .join(", ");
+    if (venue) {
+      paperMeta.push(venue);
+    }
+  }
+  // the type's own chips: the paper's PDF/HTML/DOI, a package's version and
+  // license, a product's price, a torrent's health and links, a map's point
+  const typeChips: ReactNode[] = [];
+  if (source.pdf_url) {
+    typeChips.push(
+      <a
+        className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`}
+        href={source.pdf_url}
+        key="pdf"
+        rel="noreferrer"
+        target="_blank"
+      >
+        <FileText aria-hidden="true" className="size-3 shrink-0" />
+        PDF
+      </a>,
+    );
+  }
+  if (source.html_url) {
+    typeChips.push(
+      <a
+        className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`}
+        href={source.html_url}
+        key="html"
+        rel="noreferrer"
+        target="_blank"
+      >
+        <ExternalLink aria-hidden="true" className="size-3 shrink-0" />
+        HTML
+      </a>,
+    );
+  }
+  if (source.doi) {
+    typeChips.push(
+      <a
+        className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`}
+        href={source.doi.startsWith("http") ? source.doi : `https://doi.org/${source.doi}`}
+        key="doi"
+        rel="noreferrer"
+        target="_blank"
+        title={`DOI ${source.doi}`}
+      >
+        <Fingerprint aria-hidden="true" className="size-3 shrink-0" />
+        {source.doi}
+      </a>,
+    );
+  }
+  if (source.version) {
+    typeChips.push(
+      <span className={CHIP_TOUCH} key="version">
+        {source.version}
+      </span>,
+    );
+  }
+  if (source.license_name) {
+    typeChips.push(
+      <span className={CHIP_TOUCH} key="license">
+        {source.license_name}
+      </span>,
+    );
+  }
+  if (source.price) {
+    typeChips.push(
+      <span className={CHIP_TOUCH} key="price">
+        {source.price}
+      </span>,
+    );
+  }
+  if (source.shipping) {
+    typeChips.push(
+      <span className={CHIP_TOUCH} key="shipping">
+        {source.shipping}
+      </span>,
+    );
+  }
+  if (typeof source.seed === "number") {
+    typeChips.push(
+      <span className={CHIP_TOUCH} key="seed">
+        <ArrowUp aria-hidden="true" className="size-3 shrink-0 text-ok" />
+        <span className="font-semibold text-ok">{source.seed}</span>
+        {t("seeder")}
+      </span>,
+    );
+  }
+  if (typeof source.leech === "number") {
+    typeChips.push(
+      <span className={CHIP_TOUCH} key="leech">
+        <ArrowDown aria-hidden="true" className="size-3 shrink-0 text-danger" />
+        <span className="font-semibold text-danger">{source.leech}</span>
+        {t("leecher")}
+      </span>,
+    );
+  }
+  if (source.magnetlink) {
+    typeChips.push(
+      <a className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`} href={source.magnetlink} key="magnet" rel="noreferrer">
+        <Magnet aria-hidden="true" className="size-3 shrink-0" />
+        {t("magnet_link")}
+      </a>,
+    );
+  }
+  if (source.torrentfile) {
+    typeChips.push(
+      <a
+        className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`}
+        href={source.torrentfile}
+        key="torrent"
+        rel="noreferrer"
+        target="_blank"
+      >
+        <Download aria-hidden="true" className="size-3 shrink-0" />
+        {t("torrent_file")}
+      </a>,
+    );
+  }
+  if (typeof source.latitude === "number" && typeof source.longitude === "number") {
+    typeChips.push(
+      <a
+        className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`}
+        href={`https://www.openstreetmap.org/?mlat=${source.latitude}&mlon=${source.longitude}#map=15/${source.latitude}/${source.longitude}`}
+        key="map"
+        rel="noreferrer"
+        target="_blank"
+      >
+        <MapPin aria-hidden="true" className="size-3 shrink-0" />
+        {source.latitude.toFixed(4)}, {source.longitude.toFixed(4)}
+      </a>,
+    );
+  }
   const title =
     source.kind === "answer" ? (
-      <h3 className="mt-1 line-clamp-2 text-base font-medium leading-6 text-ink" dir="auto" title={source.title}>
+      <h3 className="line-clamp-2 text-base font-medium leading-6 text-ink" dir="auto" title={source.title}>
         {source.title}
       </h3>
     ) : source.url ? (
-      <h3 className="mt-1 line-clamp-2 text-base font-medium leading-6">
+      <h3 className="line-clamp-2 text-base font-medium leading-6">
         <a
           className="text-ink decoration-accent/50 underline-offset-2 hover:text-accent hover:underline"
           dir="auto"
@@ -121,72 +279,76 @@ function SourceCard({
         </a>
       </h3>
     ) : (
-      <h3 className="mt-1 line-clamp-2 text-base font-medium leading-6 text-ink" dir="auto">
+      <h3 className="line-clamp-2 text-base font-medium leading-6 text-ink" dir="auto">
         {source.title}
       </h3>
     );
   return (
-    // THE RESULT CARD'S ANATOMY, in the rail: address row (favicon + pretty
-    // url + category chip + the rail's own badges/[n]), title at the result
-    // scale, clamp-and-reveal snippet, the attribution chips -- the same
-    // pieces the results column renders, so a source reads like a result.
-    // The [n], the cited frame and the thumb zoom are the rail's own.
+    // THE RESULT CARD'S ANATOMY, in the rail: the ADDRESS row spans the
+    // whole card (the [n] and the type chip sit on the card's own edge),
+    // the body below is the text column + the type's media -- the same
+    // pieces the results column renders.
     <div
       className="group relative rounded-2xl p-3 transition-colors hover:bg-surface sm:p-4"
       data-ai-cited={cited || undefined}
       data-ai-n={source.n}
     >
-      <div className="flex gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-1.5 text-xs text-ink-3 group-hover:text-ink-2">
-            <SourceFavicon source={source} />
-            <a
-              className="min-w-0 truncate"
-              dir={lane ? "auto" : "ltr"}
-              href={source.url || undefined}
-              rel="noreferrer"
-              target={source.url ? "_blank" : undefined}
-              title={source.url || undefined}
+      <div className="flex min-w-0 items-center gap-1.5 text-xs text-ink-3 group-hover:text-ink-2">
+        <SourceFavicon source={source} />
+        <a
+          className="min-w-0 truncate"
+          dir={lane ? "auto" : "ltr"}
+          href={source.url || undefined}
+          rel="noreferrer"
+          target={source.url ? "_blank" : undefined}
+          title={source.url || undefined}
+        >
+          {address.join(" › ")}
+        </a>
+        <span className="ms-auto flex shrink-0 items-center gap-1.5">
+          {source.crawled ? (
+            <span
+              aria-label={t("ai_source_crawled")}
+              className="inline-flex size-4 items-center justify-center rounded-full bg-accent-soft text-accent"
+              role="img"
+              title={t("ai_source_crawled")}
             >
-              {address.join(" › ")}
-            </a>
-            <span className="ms-auto flex shrink-0 items-center gap-1.5">
-              {source.crawled ? (
-                <span
-                  aria-label={t("ai_source_crawled")}
-                  className="inline-flex size-4 items-center justify-center rounded-full bg-accent-soft text-accent"
-                  role="img"
-                  title={t("ai_source_crawled")}
-                >
-                  <BookOpen aria-hidden="true" className="size-2.5" />
-                </span>
-              ) : source.history ? (
-                <span
-                  aria-label={t("ai_source_history")}
-                  className="inline-flex size-4 items-center justify-center rounded-full bg-surface text-ink-3 ring-1 ring-line"
-                  role="img"
-                  title={t("ai_source_history")}
-                >
-                  <BookMarked aria-hidden="true" className="size-2.5" />
-                </span>
-              ) : source.pastRefs ? (
-                <span
-                  className="inline-flex items-center gap-0.5"
-                  title={t("knowledge_source_refs", { n: String(source.pastRefs) })}
-                >
-                  <Archive aria-hidden="true" className="size-3" />
-                  {source.pastRefs}×
-                </span>
-              ) : null}
-              {source.category ? (
-                <span className="shrink-0 rounded-md bg-surface-2 px-1.5 text-xs leading-4 text-ink-3">
-                  {categoryLabel(source.category, t)}
-                </span>
-              ) : null}
-              <span className="shrink-0 tabular-nums text-ink-3">#{source.n}</span>
+              <BookOpen aria-hidden="true" className="size-2.5" />
             </span>
-          </div>
+          ) : source.history ? (
+            <span
+              aria-label={t("ai_source_history")}
+              className="inline-flex size-4 items-center justify-center rounded-full bg-surface text-ink-3 ring-1 ring-line"
+              role="img"
+              title={t("ai_source_history")}
+            >
+              <BookMarked aria-hidden="true" className="size-2.5" />
+            </span>
+          ) : source.pastRefs ? (
+            <span
+              className="inline-flex items-center gap-0.5"
+              title={t("knowledge_source_refs", { n: String(source.pastRefs) })}
+            >
+              <Archive aria-hidden="true" className="size-3" />
+              {source.pastRefs}×
+            </span>
+          ) : null}
+          {source.category ? (
+            <span className="shrink-0 rounded-md bg-surface-2 px-1.5 text-xs leading-4 text-ink-3">
+              {categoryLabel(source.category, t)}
+            </span>
+          ) : null}
+          <span className="shrink-0 tabular-nums text-ink-3">#{source.n}</span>
+        </span>
+      </div>
+      <div className="mt-1 flex gap-3">
+        <div className="min-w-0 flex-1">
           {title}
+          {paperMeta.length > 0 ? (
+            <p className="mt-1 line-clamp-2 text-xs text-ink-3" dir="auto">
+              {paperMeta.join(" · ")}
+            </p>
+          ) : null}
           {source.kind === "answer" ? (
             answer ? (
               // the structured panel itself: every value the search row shows
@@ -203,35 +365,21 @@ function SourceCard({
               textClass="text-sm leading-relaxed text-ink-2"
             />
           )}
-          {source.category === "files" && (source.filesize || source.mimetype || source.filename) ? (
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-3">
-              {source.filename ? (
-                <span className="inline-flex min-w-0 items-center gap-1">
-                  文件名:
-                  <span className="truncate text-ink-2" dir="auto">
-                    {source.filename}
-                  </span>
-                </span>
-              ) : null}
-              {source.filesize ? (
-                <span className="inline-flex items-center gap-1">
-                  大小:<span className="text-ink-2">{source.filesize}</span>
-                </span>
-              ) : null}
-              {source.mimetype ? (
-                <span className="inline-flex items-center gap-1">
-                  类型:<span className="text-ink-2">{source.mimetype}</span>
-                </span>
-              ) : null}
-            </div>
+          {source.category === "code" && source.code_html ? (
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: the engine's highlighted code markup (the code card's own channel)
+            <pre
+              className="mt-2 max-h-40 overflow-auto rounded-xl border border-line bg-surface-2 p-2 font-mono text-[12px] leading-relaxed text-ink-2"
+              dangerouslySetInnerHTML={{ __html: source.code_html }}
+              dir="ltr"
+            />
           ) : null}
           {source.audio_src ? (
             // biome-ignore lint/a11y/useMediaCaption: an external stream -- its captions are not ours to supply (the results cards' audio carries the same exemption)
             <audio className="mt-2 w-full max-w-md" controls preload="none" src={source.audio_src} />
           ) : null}
-          {typeof source.score === "number" || (source.engines?.length ?? 0) > 0 ? (
-            // the result card's attribution row: score + engines, the lead
-            // engine standing and "+N" folding the rest
+          {typeof source.score === "number" || (source.engines?.length ?? 0) > 0 || typeChips.length > 0 ? (
+            // the result card's attribution row: score + engines, the type's
+            // own links beside them
             <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-3">
               {typeof source.score === "number" ? (
                 <span className={`${CHIP_TOUCH} shrink-0 tabular-nums`} title={t("score")}>
@@ -239,29 +387,7 @@ function SourceCard({
                   {formatScore(source.score)}
                 </span>
               ) : null}
-              {source.magnetlink ? (
-                <a
-                  className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`}
-                  href={source.magnetlink}
-                  rel="noreferrer"
-                  title={t("magnet_link")}
-                >
-                  <Magnet aria-hidden="true" className="size-3 shrink-0" />
-                  {t("magnet_link")}
-                </a>
-              ) : null}
-              {source.torrentfile ? (
-                <a
-                  className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`}
-                  href={source.torrentfile}
-                  rel="noreferrer"
-                  target="_blank"
-                  title={t("torrent_file")}
-                >
-                  <Download aria-hidden="true" className="size-3 shrink-0" />
-                  {t("torrent_file")}
-                </a>
-              ) : null}
+              {typeChips}
               {source.engines && source.engines.length > 0 ? (
                 <>
                   <span className={`${CHIP_TOUCH} shrink-0`} title={source.engines.join(", ")}>
@@ -345,9 +471,6 @@ function SourceCard({
                 )}
               </div>
             ) : source.img ? (
-              // the row cards' own thumb zoom: the lightbox opens the image,
-              // the card's title link keeps the navigation.  The badge is the
-              // type's own: an image's resolution.
               <ThumbZoomButton
                 alt={source.title}
                 className="h-16 w-24"

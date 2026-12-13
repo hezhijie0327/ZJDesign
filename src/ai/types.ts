@@ -514,6 +514,38 @@ export interface AiSearchSource {
   audio_src?: string;
   magnetlink?: string;
   torrentfile?: string;
+  /** the result's publication date (the paper card's meta line) */
+  published_date?: string;
+  /** the paper card's fields (science) */
+  author?: string;
+  authors?: string[];
+  journal?: string;
+  volume?: string;
+  pages?: string;
+  doi?: string;
+  pdf_url?: string;
+  html_url?: string;
+  comments?: string;
+  /** the package card's fields */
+  package_name?: string;
+  version?: string;
+  license_name?: string;
+  maintainer?: string;
+  popularity?: string;
+  /** the product card's fields */
+  price?: string;
+  shipping?: string;
+  source_country?: string;
+  /** the code card's fields */
+  repository?: string;
+  code_html?: string;
+  /** the torrent card's fields */
+  seed?: number;
+  leech?: number;
+  files?: number;
+  /** the map card's coordinates */
+  latitude?: number;
+  longitude?: number;
 }
 
 export interface AiSearchRun {
