@@ -43,17 +43,29 @@ export function useOverview(capability: AiCapability | undefined, lang: string):
   const [threadId, setThreadId] = useState("");
   const [steps, setSteps] = useState<OverviewStep[]>([]);
   const abortRef = useRef<AbortController | null>(null);
+  /** the stream reached its settle: the late tail (the extractor's tags)
+      still has to drain, so an unmount after this point must NOT abort --
+      the tail is what tags the stored run (the tag graph's pipeline). */
+  const settledRef = useRef(false);
   const lastAskRef = useRef<{ context: string; images: string[]; q: string; sources: OverviewSourceSeed[] } | null>(
     null,
   );
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(
+    () => () => {
+      if (!settledRef.current) {
+        abortRef.current?.abort();
+      }
+    },
+    [],
+  );
 
   const start = (q: string, context: string, images: string[] = [], sources: OverviewSourceSeed[] = []) => {
     if (!capability) {
       return;
     }
     abortRef.current?.abort();
+    settledRef.current = false;
     lastAskRef.current = { context, images, q, sources };
     const controller = new AbortController();
     abortRef.current = controller;
@@ -81,6 +93,39 @@ export function useOverview(capability: AiCapability | undefined, lang: string):
       usage: null,
     };
     let runTags: string[] = [];
+    // THE RECORDING IS THE SETTLE'S, not the stream end's: the overview's
+    // late tail (the extractor's tags) can trail the settle by many
+    // seconds, and the follow-up hop unmounts the card right after the
+    // settle -- recording only at stream end lost the run AND its tags
+    // from the knowledge base (the tag graph never saw overview entries).
+    // Record at the settle, then re-record (idempotent upsert) as the
+    // tags land.
+    let settled = false;
+    let settleStatus: "done" | "error" = "done";
+    let settleError: string | null = null;
+    const record = () => {
+      // the recorded answer must NOT carry the wire sentinel: every
+      // downstream surface (thread page, knowledge inspector, listings)
+      // reads this field raw, and only the live card ever ran
+      // extractRunMeta
+      const { text: bare } = extractRunMeta(accumulated);
+      const { answer } = splitAnswerStream(bare);
+      aiHost()?.settleRun(tid, {
+        runNo: 1,
+        q,
+        status: settleStatus,
+        mode: "overview",
+        error: settleError,
+        answer,
+        startedAt,
+        endedAt: Date.now(),
+        finish: meta.finish,
+        model: meta.model,
+        usage: meta.usage,
+        sources: sources.map((source) => ({ n: source.n, url: source.url, title: source.title })),
+        tags: runTags,
+      });
+    };
     const consume = (line: string) => {
       if (!line) {
         return;
@@ -116,6 +161,13 @@ export function useOverview(capability: AiCapability | undefined, lang: string):
           usage: event.usage ?? null,
         };
         accumulated += `\n<<<zjs-meta:${JSON.stringify(meta)}>>>`;
+        settleStatus = String(event.status ?? "done") === "error" ? "error" : "done";
+        settleError = typeof event.halt === "string" && event.halt ? event.halt : null;
+        settled = true;
+        settledRef.current = true;
+        // the run enters the knowledge base HERE -- the answer is complete
+        // and the tail's tags only update the stored row from now on
+        record();
         // THE SETTLE IS THE CARD'S TERMINAL STATE (the AI search fold's
         // rule): the answer is complete here -- the stream's late tail
         // (title pass / related fallback / memory extraction) is
@@ -129,6 +181,11 @@ export function useOverview(capability: AiCapability | undefined, lang: string):
         }
       } else if (kind === "tags") {
         runTags = ((event.items as unknown[]) ?? []).map((tag) => String(tag)).filter(Boolean);
+        // the extractor's tags trail the settle: fold them into the stored
+        // run (idempotent upsert) so the tag graph sees the overview entry
+        if (settled) {
+          record();
+        }
       } else if (kind === "calls") {
         const items = (event.items as Array<Record<string, unknown>>) ?? [];
         setSteps((prev) => [
@@ -178,47 +235,24 @@ export function useOverview(capability: AiCapability | undefined, lang: string):
         if (!controller.signal.aborted) {
           setText(accumulated);
           setPhase("done");
-          // the recorded answer must NOT carry the wire sentinel: every
-          // downstream surface (thread page, knowledge inspector,
-          // listings) reads this field raw, and only the live card ever
-          // ran extractRunMeta
-          const { text: bare } = extractRunMeta(accumulated);
-          const { answer } = splitAnswerStream(bare);
-          aiHost()?.settleRun(tid, {
-            runNo: 1,
-            q,
-            status: "done",
-            mode: "overview",
-            answer,
-            startedAt,
-            endedAt: Date.now(),
-            finish: meta.finish,
-            model: meta.model,
-            usage: meta.usage,
-            sources: sources.map((source) => ({ n: source.n, url: source.url, title: source.title })),
-            tags: runTags,
-          });
         }
+        // the settle already recorded; this upsert folds in a tags event
+        // that landed without its own record, and guarantees a stream that
+        // ended without a settle still reaches the knowledge base
+        record();
       })
       .catch((err: unknown) => {
         if (!controller.signal.aborted) {
           const message = err instanceof Error ? err.message : String(err);
           setError(message);
           setPhase(accumulated ? "done" : "error");
-          const { text: bare } = extractRunMeta(accumulated);
-          const { answer } = splitAnswerStream(bare);
-          aiHost()?.settleRun(tid, {
-            runNo: 1,
-            q,
-            status: "error",
-            mode: "overview",
-            error: message,
-            answer,
-            startedAt,
-            endedAt: Date.now(),
-            sources: sources.map((source) => ({ n: source.n, url: source.url, title: source.title })),
-            tags: runTags,
-          });
+          // a death AFTER the settle is the late tail's: the run COMPLETED
+          // -- never demote its stored status (the AI fold's same rule)
+          if (!settled) {
+            settleStatus = "error";
+            settleError = message;
+          }
+          record();
         }
       });
   };
