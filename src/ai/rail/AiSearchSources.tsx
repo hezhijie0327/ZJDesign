@@ -70,8 +70,9 @@ function SourceCard({
   cited: boolean;
   source: AiSearchSource;
   /** the lane entry's resolved structured payload (the call's
-      direct_answers[slot]) -- the card draws the SAME panel the search
-      row shows, every value included, instead of the text line */
+      direct_answers[slot]) -- the card draws the ORIGINAL answer card
+      (same component, same style, every value: a weather card keeps its
+      forecast days, a quote its chart), never a reduced variant */
   answer?: AnswerSurfaceData;
 }) {
   const t = asAiTranslate(useZjT());
@@ -142,7 +143,7 @@ function SourceCard({
           // (the stock quote's stats, the clock's zone data, ...) -- the
           // lane has no outbound page, the panel IS the source
           <div className="mt-2">
-            <AnswerSurface answer={answer} compact />
+            <AnswerSurface answer={answer} />
           </div>
         ) : (
           // an older record whose call settlement predates the slot join:

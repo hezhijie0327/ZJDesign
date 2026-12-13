@@ -38,7 +38,6 @@ export const searchWebView: ToolView = {
             {answers.map((answer) => (
               <AnswerSurface
                 answer={{ kind: answer.kind, data: answer.data, text: answer.text }}
-                compact
                 key={`${answer.kind ?? ""}:${answer.text}`}
               />
             ))}
