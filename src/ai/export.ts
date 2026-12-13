@@ -31,7 +31,13 @@ export function buildAnswerMarkdown(
   if (map.size > 0) {
     lines.push(`## ${sourcesLabel}`, "");
     for (const source of citedSourceRows(map, sources)) {
-      lines.push(`- [${source.local}] [${source.title || source.url}](${source.url})`);
+      // an authoritative-lane source (a direct answer) has no url -- the
+      // row stays a plain text line, never an empty link
+      lines.push(
+        source.url
+          ? `- [${source.local}] [${source.title || source.url}](${source.url})`
+          : `- [${source.local}] ${source.title}`,
+      );
     }
   }
   return lines.join("\n");
@@ -432,7 +438,11 @@ export function buildReportMarkdown(
   if (map.size > 0) {
     lines.push(`## ${sourcesLabel}`, "");
     for (const source of citedSourceRows(map, input.sources)) {
-      lines.push(`- [${source.local}] [${source.title || source.url}](${source.url})`);
+      lines.push(
+        source.url
+          ? `- [${source.local}] [${source.title || source.url}](${source.url})`
+          : `- [${source.local}] ${source.title}`,
+      );
     }
   }
   return lines.join("\n");

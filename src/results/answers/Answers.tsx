@@ -49,17 +49,19 @@ export const Answers = memo(function Answers({ answers, query }: { answers: Answ
       )
       .sort((a, b) => b.forecasts.length - a.forecasts.length);
     const longest = weatherAnswers[0];
-    const merged: Array<{ answer: AnswerData; key: string }> = [];
+    const merged: Array<{ answer: AnswerData; key: string; slot: number }> = [];
     let weatherInserted = false;
     answers.forEach((answer, index) => {
       if (answer.template === "answer/weather.html") {
         if (!weatherInserted && longest !== undefined) {
-          merged.push({ answer: longest, key: answerKey(longest, index) });
+          // the merged card renders the LONGEST coverage, so its locate
+          // slot is that answer's own index in the payload
+          merged.push({ answer: longest, key: answerKey(longest, index), slot: answers.indexOf(longest) });
           weatherInserted = true;
         }
         return;
       }
-      merged.push({ answer, key: answerKey(answer, index) });
+      merged.push({ answer, key: answerKey(answer, index), slot: index });
     });
     return merged;
   }, [answers]);
@@ -80,11 +82,16 @@ export const Answers = memo(function Answers({ answers, query }: { answers: Answ
 
   return (
     <section aria-label={t("answers")} className="space-y-2">
-      {visible.map(({ answer, key }) => {
+      {visible.map(({ answer, key, slot }) => {
         return (
           // the card frame is what tells a plugin answer apart from an
-          // organic result at a glance
-          <div className="animate-fade-up rounded-2xl border border-accent/25 bg-accent-soft/50 px-4 py-3" key={key}>
+          // organic result at a glance; the slot is the AI Overview's
+          // citation-locate key (data-ai-source, answered by the host)
+          <div
+            className="animate-fade-up rounded-2xl border border-accent/25 bg-accent-soft/50 px-4 py-3"
+            data-ai-source={`answer:${slot}`}
+            key={key}
+          >
             {answer.template === "answer/translations.html" ? (
               <TranslationsAnswer answer={answer} query={query} />
             ) : answer.template === "answer/weather.html" ? (

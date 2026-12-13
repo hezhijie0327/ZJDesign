@@ -446,6 +446,10 @@ export interface AiSearchSource {
   /** result thumbnail (the classic presentations' img_src) -- the rail
       card pins it to the row end like the infobox-side cards do */
   img?: string;
+  /** the AUTHORITATIVE lane this [n] came from: a plugin's instant answer
+      (no url -- the text is the source) or an engine's entity infobox.
+      Absent = an ordinary search result (or a browser/recall mint). */
+  kind?: "answer" | "infobox";
   /** the result's search category -- the hook for type-aware cards
       (video duration, torrent filesize, ... the classic presentations) */
   category?: string;

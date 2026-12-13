@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, BookOpen, Sparkles } from "lucide-react";
 import { type ReactNode, useRef } from "react";
 import { FaviconMark } from "../../atoms/Favicon/index.ts";
 import { FloatPanel } from "../../components/index.ts";
@@ -36,6 +36,26 @@ function PanelFavicon({
   return <img alt="" className={className} onError={markFailed} ref={ref} src={src} />;
 }
 
+/** The lane rows' lead cell: an instant answer / entity infobox has no
+    site icon -- the lane's own glyph stands where the favicon would, on
+    the same accent-soft disc the run's rail uses. */
+function LaneLead({ kind }: { kind: "infobox" | "answer" }) {
+  const Glyph = kind === "infobox" ? BookOpen : Sparkles;
+  return (
+    <span
+      aria-hidden="true"
+      className="grid size-4 shrink-0 place-items-center rounded-full bg-accent-soft text-accent"
+    >
+      <Glyph className="size-2.5" />
+    </span>
+  );
+}
+
+/** The panel's site label: a URL-less lane falls back to its own name. */
+function sourceLabel(source: AiSourceMeta, lane: string): string {
+  return source.domain || lane;
+}
+
 /** Compact [n] citation chip: hovering opens a floating preview panel with
     the source favicon, site and title (portalled to <body> so the clamp
     wrapper's overflow-hidden cannot clip it); clicking jumps to the
@@ -52,6 +72,8 @@ export function CitationChip({
   const t = useZjT();
   const chipRef = useRef<HTMLButtonElement | null>(null);
   const float = useFloatPanel();
+  const lane =
+    source.kind === "infobox" ? t("ai_source_infobox") : source.kind === "answer" ? t("ai_source_direct_answer") : "";
   return (
     <>
       <button
@@ -84,26 +106,32 @@ export function CitationChip({
       >
         <div>
           <div className="flex items-center gap-1.5 text-xs text-ink-3">
-            <PanelFavicon
-              className="size-4 rounded-full object-contain"
-              fallback={null}
-              favicon={source.favicon}
-              url={source.u}
-            />
-            <span className="truncate">{source.domain}</span>
-            <a
-              aria-label={t("open_source")}
-              className="ms-auto inline-flex items-center rounded p-0.5 transition-colors hover:bg-surface-2 hover:text-accent"
-              href={source.u}
-              onClick={(event) => {
-                event.stopPropagation();
-              }}
-              rel="noreferrer"
-              target="_blank"
-              title={source.u}
-            >
-              <ArrowUpRight className="size-3.5" />
-            </a>
+            {source.kind ? (
+              <LaneLead kind={source.kind} />
+            ) : (
+              <PanelFavicon
+                className="size-4 rounded-full object-contain"
+                fallback={null}
+                favicon={source.favicon}
+                url={source.u}
+              />
+            )}
+            <span className="truncate">{sourceLabel(source, lane)}</span>
+            {source.u ? (
+              <a
+                aria-label={t("open_source")}
+                className="ms-auto inline-flex items-center rounded p-0.5 transition-colors hover:bg-surface-2 hover:text-accent"
+                href={source.u}
+                onClick={(event) => {
+                  event.stopPropagation();
+                }}
+                rel="noreferrer"
+                target="_blank"
+                title={source.u}
+              >
+                <ArrowUpRight className="size-3.5" />
+              </a>
+            ) : null}
           </div>
           <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-ink">{source.t}</p>
         </div>
@@ -177,20 +205,33 @@ export function CitationGroupChip({
               }}
               type="button"
             >
-              <PanelFavicon
-                className="mt-0.5 size-4 shrink-0 rounded-full object-contain"
-                fallback={<span aria-hidden="true" className="mt-0.5 size-4 shrink-0 rounded-full bg-surface-2" />}
-                favicon={source?.favicon}
-                url={source?.u ?? ""}
-              />
+              {source?.kind ? (
+                <LaneLead kind={source.kind} />
+              ) : (
+                <PanelFavicon
+                  className="mt-0.5 size-4 shrink-0 rounded-full object-contain"
+                  fallback={<span aria-hidden="true" className="mt-0.5 size-4 shrink-0 rounded-full bg-surface-2" />}
+                  favicon={source?.favicon}
+                  url={source?.u ?? ""}
+                />
+              )}
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-xs text-ink-3">
-                  {source?.domain}
+                  {source
+                    ? sourceLabel(
+                        source,
+                        source.kind === "infobox"
+                          ? t("ai_source_infobox")
+                          : source.kind === "answer"
+                            ? t("ai_source_direct_answer")
+                            : "",
+                      )
+                    : ""}
                   <span className="ms-1 text-ink-2">#{n}</span>
                 </span>
                 <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-ink">{source?.t}</span>
               </span>
-              <ArrowUpRight aria-hidden="true" className="mt-1 size-3.5 shrink-0 text-ink-3" />
+              {source?.u ? <ArrowUpRight aria-hidden="true" className="mt-1 size-3.5 shrink-0 text-ink-3" /> : null}
             </button>
           ))}
         </div>

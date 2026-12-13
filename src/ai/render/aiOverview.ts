@@ -31,29 +31,105 @@ export interface AiSourceMeta {
   /** the result's snippet — the knowledge base archives it as an
       uncrawled source's searchable body (the run path's parity) */
   content?: string;
+  /** the AUTHORITATIVE lane behind this citation — an entity infobox or
+      a plugin's instant answer, both of which number INTO the overview's
+      context like results but have no result row to scroll to; absent =
+      an ordinary result row (or a recalled page, see history) */
+  kind?: "infobox" | "answer";
+  /** the lane's slot — the index into the page's infoboxes / answers
+      arrays, which is the card's `data-ai-source` key (the locate
+      target).  Results and recalled pages carry none. */
+  slot?: number;
 }
 
-/** Favicon + domain per result (citation order) — the AI overview chips
+/** The [n] source numbering of the overview's context, in CITATION order:
+    results 1..N (5 deep + 15 shallow), then the first entity infobox,
+    then the instant answers (up to 3), then the recalled pages.  ONE
+    builder feeds both the context lines and the chip metas, so the
+    numbers the model sees and the cards a click lands on never drift. */
+type NumberedSource =
+  | { kind: "result"; n: number; result: ResultItem; deep: boolean }
+  | { kind: "infobox"; n: number; infobox: InfoboxData }
+  | { kind: "answer"; n: number; answer: { answer: string; engine?: string; slot?: number } }
+  | { kind: "history"; n: number; hit: { url: string; title: string; text: string } };
+
+function numberedSources(
+  results: ResultItem[],
+  max: number,
+  infoboxes: InfoboxData[],
+  answers: Array<{ answer: string; engine?: string; slot?: number }>,
+  recalled: Array<{ url: string; title: string; text: string }>,
+): NumberedSource[] {
+  const entries: NumberedSource[] = [];
+  let n = 0;
+  for (const result of results.slice(0, Math.min(max, DEEP_SOURCES))) {
+    entries.push({ kind: "result", n: ++n, result, deep: true });
+  }
+  for (const result of results.slice(DEEP_SOURCES, Math.min(max, DEEP_SOURCES + SHALLOW_SOURCES))) {
+    entries.push({ kind: "result", n: ++n, result, deep: false });
+  }
+  const infobox = infoboxes[0];
+  if (infobox) {
+    entries.push({ kind: "infobox", n: ++n, infobox });
+  }
+  for (const answer of answers.slice(0, ANSWER_SOURCES)) {
+    if (answer.answer.trim()) {
+      entries.push({ kind: "answer", n: ++n, answer });
+    }
+  }
+  for (const hit of recalled.slice(0, RECALLED_PAGES)) {
+    entries.push({ kind: "history", n: ++n, hit });
+  }
+  return entries;
+}
+
+/** Favicon + domain per source (citation order) — the AI overview chips
     render these inline, Google AI Overview style. */
 export function aiSourceMeta(
   results: ResultItem[],
   max = 20,
-  recalled: Array<{ url: string; title: string }> = [],
+  recalled: Array<{ url: string; title: string; text: string }> = [],
+  infoboxes: InfoboxData[] = [],
+  answers: Array<{ answer: string; engine?: string; slot?: number }> = [],
 ): AiSourceMeta[] {
   const out: AiSourceMeta[] = [];
-  for (const result of results.slice(0, max)) {
-    out.push({
-      domain: resultHost(result.url, result.netloc, true),
-      favicon: result.favicon || "",
-      t: result.title_text.slice(0, 200),
-      u: result.url,
-      content: result.content_text.slice(0, 500),
-    });
-  }
-  // the recalled knowledge-base pages CONTINUE the [n] sequence (their
-  // context lines sit after the results) — meta must cover them or their
-  // citations would render as bare chips
-  for (const hit of recalled) {
+  for (const entry of numberedSources(results, max, infoboxes, answers, recalled)) {
+    if (entry.kind === "result") {
+      const result = entry.result;
+      out.push({
+        domain: resultHost(result.url, result.netloc, true),
+        favicon: result.favicon || "",
+        t: result.title_text.slice(0, 200),
+        u: result.url,
+        content: result.content_text.slice(0, 500),
+      });
+      continue;
+    }
+    if (entry.kind === "infobox") {
+      const box = entry.infobox;
+      const url = box.urls?.[0]?.url ?? "";
+      out.push({
+        domain: url ? resultHost(url, undefined, true) : "",
+        favicon: "",
+        t: (box.title || htmlToText(box.content_html)).slice(0, 200),
+        u: url,
+        kind: "infobox",
+        slot: 0,
+      });
+      continue;
+    }
+    if (entry.kind === "answer") {
+      out.push({
+        domain: entry.answer.engine ?? "",
+        favicon: "",
+        t: entry.answer.answer.trim().slice(0, 200),
+        u: "",
+        kind: "answer",
+        slot: entry.answer.slot,
+      });
+      continue;
+    }
+    const hit = entry.hit;
     out.push({
       domain: resultHost(hit.url, undefined, true),
       favicon: "",
@@ -106,6 +182,7 @@ export function splitGallerySegments(markdown: string): GallerySegment[] {
 
 const DEEP_SOURCES = 5;
 const SHALLOW_SOURCES = 15;
+const ANSWER_SOURCES = 3;
 const DEEP_SNIPPET_CHARS = 800;
 const INFOBOX_CHARS = 2000;
 const ANSWER_CHARS = 400;
@@ -142,50 +219,40 @@ export function buildAiContext(
   infoboxes: InfoboxData[],
   recalled: Array<{ url: string; title: string; text: string }> = [],
   /** the special-query instant answers (direct answers): the same
-      authoritative lane the AI-mode search feeds its run — one compact
-      labeled block so the overview stops re-deriving what a plugin
-      already answered */
-  answers: Array<{ answer: string; engine?: string }> = [],
+      authoritative lane the AI-mode search feeds its run — one numbered
+      block so the overview stops re-deriving what a plugin already
+      answered.  `slot` is the answer's index in the page payload (the
+      locate target). */
+  answers: Array<{ answer: string; engine?: string; slot?: number }> = [],
 ): { context: string; sources: Array<{ n: number; url: string; title: string }> } {
   const lines: string[] = [];
   // the URL-bearing entries in their [n] order -- the run's seeded registry
   // cites positionally against this exact list
   const sources: Array<{ n: number; url: string; title: string }> = [];
-  let index = 0;
-  for (const result of results.slice(0, DEEP_SOURCES)) {
-    index += 1;
-    sources.push({ n: index, url: result.url, title: result.title_text });
-    lines.push(
-      `[${index}] ${resultHost(result.url, result.netloc)}${dateOf(result)}: ${result.title_text}: ${result.content_text.slice(0, DEEP_SNIPPET_CHARS)}`,
-    );
-  }
-  for (const result of results.slice(DEEP_SOURCES, DEEP_SOURCES + SHALLOW_SOURCES)) {
-    index += 1;
-    sources.push({ n: index, url: result.url, title: result.title_text });
-    lines.push(`[${index}] ${resultHost(result.url, result.netloc)}: ${result.title_text}`);
-  }
-  const infobox = infoboxes[0];
-  if (infobox) {
-    index += 1;
-    lines.push(`[${index}] ${infobox.title}: ${htmlToText(infobox.content_html).slice(0, INFOBOX_CHARS)}`);
-  }
-  // the instant answers (direct answers lane): compact verbatim lines —
-  // short authoritative facts the overview must not re-derive
-  for (const entry of answers.slice(0, 3)) {
-    if (!entry.answer.trim()) {
+  for (const entry of numberedSources(results, DEEP_SOURCES + SHALLOW_SOURCES, infoboxes, answers, recalled)) {
+    if (entry.kind === "result") {
+      const result = entry.result;
+      sources.push({ n: entry.n, url: result.url, title: result.title_text });
+      lines.push(
+        entry.deep
+          ? `[${entry.n}] ${resultHost(result.url, result.netloc)}${dateOf(result)}: ${result.title_text}: ${result.content_text.slice(0, DEEP_SNIPPET_CHARS)}`
+          : `[${entry.n}] ${resultHost(result.url, result.netloc)}: ${result.title_text}`,
+      );
       continue;
     }
-    const tag = entry.engine ? ` (${entry.engine})` : "";
-    lines.push(`[direct answer${tag}] ${entry.answer.trim().slice(0, ANSWER_CHARS)}`);
-  }
-  // the knowledge base's recall (PGlite reader cache, semantic+BM25
-  // matched client-side): full-text heads of pages the user's PAST
-  // research already read -- deep material the live snippets lack,
-  // clearly labeled so the model treats it as possibly outdated
-  for (const hit of recalled.slice(0, RECALLED_PAGES)) {
-    index += 1;
+    if (entry.kind === "infobox") {
+      const box = entry.infobox;
+      lines.push(`[${entry.n}] ${box.title}: ${htmlToText(box.content_html).slice(0, INFOBOX_CHARS)}`);
+      continue;
+    }
+    if (entry.kind === "answer") {
+      const tag = entry.answer.engine ? ` (${entry.answer.engine})` : "";
+      lines.push(`[${entry.n}] Direct answer${tag}: ${entry.answer.answer.trim().slice(0, ANSWER_CHARS)}`);
+      continue;
+    }
+    const hit = entry.hit;
     lines.push(
-      `[${index}] ${resultHost(hit.url, undefined)}: ${hit.title} (from your past research, read in full; may be outdated): ${hit.text.slice(0, RECALLED_CHARS)}`,
+      `[${entry.n}] ${resultHost(hit.url, undefined)}: ${hit.title} (from your past research, read in full; may be outdated): ${hit.text.slice(0, RECALLED_CHARS)}`,
     );
   }
   return { context: lines.join("\n"), sources };

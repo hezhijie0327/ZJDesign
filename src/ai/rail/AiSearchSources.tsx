@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { escapeHtml } from "@hezhijie0327/zjdesign/print";
-import { Archive, Award, BookMarked, BookOpen, Bot as BotGlyph, Server } from "lucide-react";
+import { Archive, Award, BookMarked, BookOpen, Bot as BotGlyph, Server, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { FaviconMark } from "../../atoms/Favicon/index.ts";
 import { CapChip, CapList, RunHeader, Snippet } from "../../components/index.ts";
@@ -34,9 +34,16 @@ function SourceFavicon({ source }: { source: AiSearchSource }) {
   // searched, so the favicon slot would be a lie either way (the session
   // never resolves favicons for driven pages)
   const Bot = source.browser;
+  // the AUTHORITATIVE lanes have no site to resolve: the instant answer
+  // and the entity infobox wear their own glyph on the accent disc
+  const Lane = source.kind === "answer" ? Sparkles : source.kind === "infobox" ? BookOpen : null;
   return (
-    <span className="flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-surface ring-1 ring-line">
-      {Bot ? (
+    <span
+      className={`flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-sm ring-1 ring-line ${Lane ? "bg-accent-soft" : "bg-surface"}`}
+    >
+      {Lane ? (
+        <Lane aria-hidden="true" className="size-3 text-accent" />
+      ) : Bot ? (
         <BotGlyph aria-hidden="true" className="size-3 text-accent" />
       ) : source.favicon && !failed ? (
         <img
@@ -60,6 +67,9 @@ function SourceCard({ cited, source }: { cited: boolean; source: AiSearchSource 
   // duration, torrents their filesize -- one badge string either way
   const isMedia = source.category === "videos" || source.category === "files";
   const { expanded, toggle, hidden } = useCapExpand(source.engines?.length ?? 0, 1);
+  // the AUTHORITATIVE lanes name themselves where a result names its site
+  const lane =
+    source.kind === "answer" ? t("ai_source_direct_answer") : source.kind === "infobox" ? t("ai_source_infobox") : "";
   return (
     // REDESIGNED narrow-first: each row has ONE job --
     //   identity row: favicon + netloc + read badges + #n (pinned right,
@@ -75,8 +85,8 @@ function SourceCard({ cited, source }: { cited: boolean; source: AiSearchSource 
     >
       <div className="flex min-w-0 items-center gap-1.5 text-xs text-ink-3">
         <SourceFavicon source={source} />
-        <span className="min-w-0 truncate" dir="ltr">
-          {source.netloc}
+        <span className="min-w-0 truncate" dir={lane ? "auto" : "ltr"}>
+          {lane || source.netloc}
         </span>
         {source.category && source.category !== "general" ? (
           <span className="shrink-0 rounded-md bg-surface-2 px-1.5 text-xs leading-4 text-ink-3">
@@ -114,44 +124,58 @@ function SourceCard({ cited, source }: { cited: boolean; source: AiSearchSource 
           <span className="shrink-0 tabular-nums text-ink-3">#{source.n}</span>
         </span>
       </div>
-      <a
-        className="mt-1 line-clamp-2 block text-[13px] font-medium leading-5 text-ink decoration-accent/50 underline-offset-2 hover:text-accent hover:underline"
-        dir="auto"
-        href={source.url}
-        rel="noreferrer"
-        target="_blank"
-      >
-        {source.title}
-      </a>
-      {/* the snippet's toggle stays off the card's link */}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: the wrapper only keeps the snippet's toggle off the card's link */}
-      <div
-        onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            event.stopPropagation();
-          }
-        }}
-      >
-        <div className="mt-1.5 flex items-start gap-2">
-          <div className="min-w-0 flex-1">
-            <Snippet
-              contentHtml={escapeHtml(source.content || t("no_description"))}
-              textClass="text-[13px] leading-relaxed text-ink-2"
-            />
-          </div>
-          {source.img ? (
-            <div className="relative hidden shrink-0 self-start sm:block">
-              <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-surface-2">
-                <FallbackImage alt="" className="size-full object-cover" graceMs={12000} src={source.img} />
-              </div>
-              {isMedia && source.meta ? (
-                <span className={`absolute bottom-1 end-1 ${TILE_BADGE} leading-none`}>{source.meta}</span>
-              ) : null}
+      {source.kind === "answer" ? (
+        // the instant answer IS the fact: its text is the card's title --
+        // there is no outbound page to open
+        <p className="mt-1 line-clamp-2 text-[13px] font-medium leading-5 text-ink" dir="auto" title={source.title}>
+          {source.title}
+        </p>
+      ) : source.url ? (
+        <a
+          className="mt-1 line-clamp-2 block text-[13px] font-medium leading-5 text-ink decoration-accent/50 underline-offset-2 hover:text-accent hover:underline"
+          dir="auto"
+          href={source.url}
+          rel="noreferrer"
+          target="_blank"
+        >
+          {source.title}
+        </a>
+      ) : (
+        <p className="mt-1 line-clamp-2 text-[13px] font-medium leading-5 text-ink" dir="auto">
+          {source.title}
+        </p>
+      )}
+      {source.kind === "answer" ? null : (
+        // the snippet's toggle stays off the card's link
+        // biome-ignore lint/a11y/noStaticElementInteractions: the wrapper only keeps the snippet's toggle off the card's link
+        <div
+          onClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.stopPropagation();
+            }
+          }}
+        >
+          <div className="mt-1.5 flex items-start gap-2">
+            <div className="min-w-0 flex-1">
+              <Snippet
+                contentHtml={escapeHtml(source.content || t("no_description"))}
+                textClass="text-[13px] leading-relaxed text-ink-2"
+              />
             </div>
-          ) : null}
+            {source.img ? (
+              <div className="relative hidden shrink-0 self-start sm:block">
+                <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-surface-2">
+                  <FallbackImage alt="" className="size-full object-cover" graceMs={12000} src={source.img} />
+                </div>
+                {isMedia && source.meta ? (
+                  <span className={`absolute bottom-1 end-1 ${TILE_BADGE} leading-none`}>{source.meta}</span>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
         </div>
-      </div>
+      )}
       {typeof source.score === "number" || (source.engines?.length ?? 0) > 0 ? (
         // the attribution chips: score + engines (cap-and-expand -- the
         // lead engine sits, "+N" folds the rest) -- chips wrap as
