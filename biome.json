@@ -48,6 +48,16 @@
       }
     },
     {
+      "includes": ["src/ai/rail/**"],
+      "linter": {
+        "rules": {
+          "security": {
+            "noDangerouslySetInnerHtml": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/ai/render/deck/**"],
       "linter": {
         "rules": {

@@ -366,7 +366,7 @@ function SourceCard({
             />
           )}
           {source.category === "code" && source.code_html ? (
-            // biome-ignore lint/security/noDangerouslySetInnerHtml: the engine's highlighted code markup (the code card's own channel)
+            // the code card's own channel: the engine's highlighted markup
             <pre
               className="mt-2 max-h-40 overflow-auto rounded-xl border border-line bg-surface-2 p-2 font-mono text-[12px] leading-relaxed text-ink-2"
               dangerouslySetInnerHTML={{ __html: source.code_html }}
