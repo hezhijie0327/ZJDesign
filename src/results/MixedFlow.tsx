@@ -52,6 +52,17 @@ const STRIP_CATEGORIES = new Set([
     and the grid is itself. */
 const STRIP_ROW = `overflow-x-auto [&>div>div]:flex [&>div>div]:gap-2 [&>div>div]:overflow-x-auto [&>div>div]:pb-1 [&>div>div>*]:m-0 [&>div>div>*]:shrink-0 [&>div>div::-webkit-scrollbar]:hidden ${SCROLLBAR_NONE}`;
 
+/** The images strip's own tile: ONE height in both shapes, cropped
+    (object-cover) -- the natural masonry's portrait skyscrapers read badly
+    at the narrow column counts the strip often lands on.  The image itself
+    is intact behind the click (the lightbox). */
+const IMAGE_CELL = "[&>div>div>*]:h-[7.5rem] [&_img]:h-full";
+
+/** How many cells the one-row strip shows.  A category can carry hundreds
+    of results; a row of all of them is an endless horizontal scroll, so the
+    row is a SCREENFUL and the expand control carries the full collection. */
+const STRIP_PREVIEW = 8;
+
 const STRIP_CELL: Record<string, string> = {
   images: "[&>div>div>*]:w-[10.5rem]",
   "stock images": "[&>div>div>*]:w-[10.5rem]",
@@ -186,12 +197,16 @@ function Strip({
           <ChevronDown className={`size-3.5 shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} />
         </button>
       </div>
-      <div className={expanded ? "" : `${STRIP_ROW} ${STRIP_CELL[category] ?? "[&>div>div>*]:w-[16rem]"}`}>
+      <div
+        className={`${category === "images" || category === "stock images" ? IMAGE_CELL : ""} ${
+          expanded ? "" : `${STRIP_ROW} ${STRIP_CELL[category] ?? "[&>div>div>*]:w-[16rem]"}`
+        }`}
+      >
         <Collection
           category={category}
           globals={globals}
           indexOffset={indexOffset}
-          results={results}
+          results={expanded ? results : results.slice(0, STRIP_PREVIEW)}
           selected={selected}
         />
       </div>
