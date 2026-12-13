@@ -8,9 +8,9 @@ import { CapChip, CapList, RunHeader, Snippet } from "../../components/index.ts"
 import { useCapExpand, useImgFallback } from "../../hooks/index.ts";
 import { asAiTranslate, useZjT } from "../../i18n/index.ts";
 import { formatScore } from "../../lib/format.ts";
-import { FallbackImage } from "../../media/index.ts";
 import { AnswerSurface, type AnswerSurfaceData } from "../../results/answers/AnswerSurface.tsx";
-import { CHIP_HOVER, CHIP_TOUCH, TILE_BADGE } from "../../styles/index.ts";
+import { ThumbZoomButton } from "../../results/cardParts.tsx";
+import { CHIP_HOVER, CHIP_TOUCH } from "../../styles/index.ts";
 import { categoryLabel } from "../categories.ts";
 import type { AiSearchSource } from "../types.ts";
 
@@ -102,7 +102,7 @@ function SourceCard({
         <span className="min-w-0 truncate" dir={lane ? "auto" : "ltr"}>
           {lane || source.netloc}
         </span>
-        {source.category && source.category !== "general" ? (
+        {source.category ? (
           <span className="shrink-0 rounded-md bg-surface-2 px-1.5 text-xs leading-4 text-ink-3">
             {categoryLabel(source.category, t)}
           </span>
@@ -187,13 +187,15 @@ function SourceCard({
               />
             </div>
             {source.img ? (
-              <div className="relative hidden shrink-0 self-start sm:block">
-                <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-surface-2">
-                  <FallbackImage alt="" className="size-full object-cover" graceMs={12000} src={source.img} />
-                </div>
-                {isMedia && source.meta ? (
-                  <span className={`absolute bottom-1 end-1 ${TILE_BADGE} leading-none`}>{source.meta}</span>
-                ) : null}
+              <div className="hidden shrink-0 self-start sm:block">
+                {/* the row cards' own thumb zoom: the lightbox opens the
+                    image, the card's title link keeps the navigation */}
+                <ThumbZoomButton
+                  alt={source.title}
+                  className="h-16 w-24"
+                  lengthDisplay={isMedia ? source.meta : undefined}
+                  src={source.img}
+                />
               </div>
             ) : null}
           </div>

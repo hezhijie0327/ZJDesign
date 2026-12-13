@@ -322,6 +322,7 @@ export const ZJ_ZH_CN: Record<ZjStringKey, string> = {
   knowledge_source_refs: "见于 {n} 次研究",
   no_description: "该网站没有提供描述。",
   score: "评分",
+  ai_gallery_image: "查看大图",
   ai_answer_writing: "正在撰写回答…",
   ai_attach_section: "附件",
   ai_browser_act_back: "后退",

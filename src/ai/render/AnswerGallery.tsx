@@ -2,7 +2,10 @@
 
 import { ImageOff } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { createPortal } from "react-dom";
 import { useImgFallback } from "../../hooks/index.ts";
+import { asAiTranslate, useZjT } from "../../i18n/index.ts";
+import { type LightboxItem, LightboxViewer } from "../../media/index.ts";
 import { TILE_BADGE } from "../../styles/index.ts";
 import { type AiSearchGallery, splitGallerySegments } from "./aiOverview.ts";
 
@@ -14,56 +17,110 @@ import { type AiSearchGallery, splitGallerySegments } from "./aiOverview.ts";
  * rail already owns the page's visual weight, and a full-measure image
  * insert in flowing prose reads oversized (Vane keeps media thumbnails
  * small for the same reason).  The corner badge carries the source's
- * [n] and the tile click reuses the citation jump (scroll to the source
- * card + tint).  Images fade in on load (the house lazy-content rule).
+ * [n] keeps the citation jump (scroll to the source card + tint) while
+ * the IMAGE itself opens the lightbox -- the reader who wants the picture
+ * zooms it, the reader who wants the evidence follows the number.
+ * Images fade in on load (the house lazy-content rule).
  */
 
-function GalleryTile({ item, onCite }: { item: AiSearchGallery; onCite?: (index: number) => void }) {
+function GalleryTile({
+  item,
+  label,
+  onCite,
+  onOpen,
+}: {
+  item: AiSearchGallery;
+  /** the image button's accessible name (the host locale) */
+  label: string;
+  onCite?: (index: number) => void;
+  onOpen: () => void;
+}) {
   const [loaded, setLoaded] = useState(false);
   const [failed, markFailed] = useImgFallback(item.url);
   return (
-    <button
-      aria-label={item.title || `[${item.n}]`}
-      className="zjs-gallery-tile group relative h-24 w-40 shrink-0 overflow-hidden rounded-lg border border-line bg-surface-2"
-      onClick={() => {
-        onCite?.(item.n);
-      }}
-      title={item.title || undefined}
-      type="button"
-    >
-      {failed ? (
-        <span className="grid size-full place-items-center bg-surface-2/60">
-          <ImageOff aria-hidden="true" className="size-5 text-ink-3" />
-        </span>
-      ) : (
-        <img
-          alt={item.title || ""}
-          className={`size-full object-cover transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
-          decoding="async"
-          loading="lazy"
-          onError={markFailed}
-          onLoad={() => {
-            setLoaded(true);
-          }}
-          referrerPolicy="no-referrer"
-          src={item.url}
-        />
-      )}
-      <span className={`absolute bottom-1.5 end-1.5 rounded-full ${TILE_BADGE} leading-none`}>[{item.n}]</span>
-    </button>
+    <div className="zjs-gallery-tile group relative h-24 w-40 shrink-0 overflow-hidden rounded-lg border border-line bg-surface-2">
+      <button
+        aria-label={label}
+        className="block size-full cursor-zoom-in"
+        onClick={onOpen}
+        title={item.title || undefined}
+        type="button"
+      >
+        {failed ? (
+          <span className="grid size-full place-items-center bg-surface-2/60">
+            <ImageOff aria-hidden="true" className="size-5 text-ink-3" />
+          </span>
+        ) : (
+          <img
+            alt={item.title || ""}
+            className={`size-full object-cover transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
+            decoding="async"
+            loading="lazy"
+            onError={markFailed}
+            onLoad={() => {
+              setLoaded(true);
+            }}
+            referrerPolicy="no-referrer"
+            src={item.url}
+          />
+        )}
+      </button>
+      {/* the corner badge is the citation seat: the group's own [n] jumps
+          to the source card, the image above it is the picture */}
+      <button
+        aria-label={`[${item.n}]`}
+        className={`absolute bottom-1.5 end-1.5 rounded-full ${TILE_BADGE} leading-none`}
+        onClick={() => {
+          onCite?.(item.n);
+        }}
+        title={item.title || undefined}
+        type="button"
+      >
+        [{item.n}]
+      </button>
+    </div>
   );
 }
 
 export function AnswerGallery({ gallery, onCite }: { gallery: AiSearchGallery[]; onCite?: (index: number) => void }) {
+  const t = asAiTranslate(useZjT());
+  // the group's own viewer: prev/next walks the group, the thumb itself
+  // never leaves the page
+  const [preview, setPreview] = useState<{ items: LightboxItem[]; index: number } | null>(null);
   if (!gallery.length) {
     return null;
   }
+  const open = (index: number) => {
+    setPreview({
+      items: gallery.map((item) => ({ alt: item.title || `[${item.n}]`, kind: "img", src: item.url })),
+      index,
+    });
+  };
   return (
-    <div className="my-3 flex flex-wrap gap-2">
-      {gallery.map((item) => (
-        <GalleryTile item={item} key={`${item.n}-${item.url}`} onCite={onCite} />
-      ))}
-    </div>
+    <>
+      <div className="my-3 flex flex-wrap gap-2">
+        {gallery.map((item, index) => (
+          <GalleryTile
+            item={item}
+            key={`${item.n}-${item.url}`}
+            label={item.title || t("ai_gallery_image")}
+            onCite={onCite}
+            onOpen={() => {
+              open(index);
+            }}
+          />
+        ))}
+      </div>
+      {/* portal: the answer body sits inside the run section's entrance
+          animation (a residual transform would become the dialog's
+          containing block) */}
+      {preview
+        ? createPortal(
+            <LightboxViewer initialIndex={preview.index} items={preview.items} onClose={() => setPreview(null)} />,
+            document.body,
+          )
+        : null}
+    </>
   );
 }
 

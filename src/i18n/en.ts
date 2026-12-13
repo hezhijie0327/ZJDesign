@@ -323,6 +323,7 @@ export const ZJ_EN = {
   knowledge_source_refs: "seen in {n} runs",
   no_description: "This site did not provide any description.",
   score: "Score",
+  ai_gallery_image: "View image",
   ai_answer_writing: "Writing the answer…",
   ai_attach_section: "Attachments",
   ai_browser_act_back: "Back",
