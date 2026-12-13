@@ -29,7 +29,7 @@ import { formatDate, formatLength, formatScore } from "../../lib/format.ts";
 import { AnswerSurface, type AnswerSurfaceData } from "../../results/answers/AnswerSurface.tsx";
 import { Thumb, ThumbZoomButton } from "../../results/cardParts.tsx";
 import { TileCloseAction } from "../../results/tileParts.tsx";
-import { CHIP_HOVER, CHIP_TOUCH, TILE_ACTION_DARK } from "../../styles/index.ts";
+import { CHIP_HOVER, CHIP_TOUCH, META_ROW_SWIPE, TILE_ACTION_DARK } from "../../styles/index.ts";
 import { categoryLabel } from "../categories.ts";
 import type { AiSearchSource } from "../types.ts";
 import { prettyPartsOf } from "../url.ts";
@@ -281,11 +281,11 @@ function SourceCard({
   }
   const title =
     source.kind === "answer" ? (
-      <h3 className="line-clamp-2 text-base font-medium leading-6 text-ink" dir="auto" title={source.title}>
+      <h3 className="line-clamp-2 min-h-12 text-base font-medium leading-6 text-ink" dir="auto" title={source.title}>
         {source.title}
       </h3>
     ) : source.url ? (
-      <h3 className="line-clamp-2 text-base font-medium leading-6">
+      <h3 className="line-clamp-2 min-h-12 text-base font-medium leading-6">
         <a
           className="text-ink decoration-accent/50 underline-offset-2 hover:text-accent hover:underline"
           dir="auto"
@@ -297,7 +297,7 @@ function SourceCard({
         </a>
       </h3>
     ) : (
-      <h3 className="line-clamp-2 text-base font-medium leading-6 text-ink" dir="auto">
+      <h3 className="line-clamp-2 min-h-12 text-base font-medium leading-6 text-ink" dir="auto">
         {source.title}
       </h3>
     );
@@ -398,7 +398,10 @@ function SourceCard({
           {typeof source.score === "number" || (source.engines?.length ?? 0) > 0 || typeChips.length > 0 ? (
             // the result card's attribution row: score + engines, the type's
             // own links beside them
-            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-3">
+            // ONE line that swipes when it overflows (the family's meta
+            // row): the chips never wrap into extra rows, so a card's height
+            // stays the base anatomy's
+            <div className={`mt-2 ${META_ROW_SWIPE} min-h-6 gap-x-2 text-xs text-ink-3`}>
               {typeof source.score === "number" ? (
                 <span className={`${CHIP_TOUCH} shrink-0 tabular-nums`} title={t("score")}>
                   <Award aria-hidden="true" className="size-3 shrink-0" />
