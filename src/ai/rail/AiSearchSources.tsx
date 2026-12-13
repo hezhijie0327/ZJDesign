@@ -416,9 +416,7 @@ function SourceCard({
           ) : null}
         </div>
         {source.kind === "answer" ? null : (
-          <div
-            className={`hidden shrink-0 self-center sm:block ${playable ? "transition-[width]" : ""} ${playable && previewOpen ? "w-32 sm:w-40" : ""}`}
-          >
+          <div className="hidden shrink-0 self-center sm:block">
             {source.category === "files" ? (
               // the FILE card's own tile: an icon plate, no poster to show
               <span
@@ -431,7 +429,9 @@ function SourceCard({
               // THE VIDEO CARD'S POSTER: the play disc sits on the
               // thumbnail, the iframe replaces it in place (the close action
               // restores the poster) -- the classic card's own behaviour
-              <div className="relative aspect-video w-24 overflow-hidden rounded-xl bg-surface-2">
+              <div
+                className={`relative aspect-video overflow-hidden rounded-xl bg-surface-2 transition-[width] ${previewOpen ? "w-32 sm:w-40" : "w-24"}`}
+              >
                 <Thumb
                   alt={source.title}
                   className="size-full"
