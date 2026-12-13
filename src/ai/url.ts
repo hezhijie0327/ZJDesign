@@ -32,6 +32,21 @@ export function hostnameOf(url: string): string {
   }
 }
 
+/** The result card's pretty address: host (www stripped) + the first two
+    path segments — the tail that identifies the page, rendered " › " in
+    the address row exactly like the classic result card.  A malformed URL
+    degrades to a truncated literal. */
+export function prettyPartsOf(url: string): string[] {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./, "");
+    const segments = parsed.pathname.split("/").filter(Boolean).slice(0, 2);
+    return [host, ...segments];
+  } catch {
+    return [url.slice(0, 40)];
+  }
+}
+
 /** The source card's host form: an explicit netloc wins, else the URL's
     hostname; www stripped on request; a malformed URL degrades to a
     truncated literal. */

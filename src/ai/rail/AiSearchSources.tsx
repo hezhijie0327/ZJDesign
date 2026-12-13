@@ -13,6 +13,7 @@ import { ThumbZoomButton } from "../../results/cardParts.tsx";
 import { CHIP_HOVER, CHIP_TOUCH } from "../../styles/index.ts";
 import { categoryLabel } from "../categories.ts";
 import type { AiSearchSource } from "../types.ts";
+import { prettyPartsOf } from "../url.ts";
 
 /**
  * The AI Search sources section (Vane's MessageSources): a compact set of
@@ -80,82 +81,18 @@ function SourceCard({
   // duration, torrents their filesize -- one badge string either way
   const isMedia = source.category === "videos" || source.category === "files";
   const { expanded, toggle, hidden } = useCapExpand(source.engines?.length ?? 0, 1);
-  // the URL-LESS lane names itself where a result names its site; the
-  // entity infobox carries a source url, so it reads like a result (the
-  // engine's answer, favicon + title link + snippet + engines)
+  // the URL-LESS lane names itself where a result names its site
   const lane = source.kind === "answer" ? t("ai_source_direct_answer") : "";
-  return (
-    // REDESIGNED narrow-first: each row has ONE job --
-    //   identity row: favicon + netloc + read badges + #n (pinned right,
-    //   never wraps: netloc truncates)
-    //   title: the one and only link
-    //   snippet: the clamp-and-reveal
-    //   attribution row: the score / engines chips wrap as self-contained
-    //   units -- no bare numbers or badges to orphan on a narrow card
-    <div
-      className="group relative rounded-2xl p-3 transition-colors hover:bg-surface sm:p-4"
-      data-ai-cited={cited || undefined}
-      data-ai-n={source.n}
-    >
-      <div className="flex min-w-0 items-center gap-1.5 text-xs text-ink-3">
-        <SourceFavicon source={source} />
-        <span className="min-w-0 truncate" dir={lane ? "auto" : "ltr"}>
-          {lane || source.netloc}
-        </span>
-        {source.category ? (
-          <span className="shrink-0 rounded-md bg-surface-2 px-1.5 text-xs leading-4 text-ink-3">
-            {categoryLabel(source.category, t)}
-          </span>
-        ) : null}
-        <span className="ms-auto flex shrink-0 items-center gap-1.5">
-          {source.crawled ? (
-            <span
-              aria-label={t("ai_source_crawled")}
-              className="inline-flex size-4 items-center justify-center rounded-full bg-accent-soft text-accent"
-              role="img"
-              title={t("ai_source_crawled")}
-            >
-              <BookOpen aria-hidden="true" className="size-2.5" />
-            </span>
-          ) : source.history ? (
-            <span
-              aria-label={t("ai_source_history")}
-              className="inline-flex size-4 items-center justify-center rounded-full bg-surface text-ink-3 ring-1 ring-line"
-              role="img"
-              title={t("ai_source_history")}
-            >
-              <BookMarked aria-hidden="true" className="size-2.5" />
-            </span>
-          ) : source.pastRefs ? (
-            <span
-              className="inline-flex items-center gap-0.5"
-              title={t("knowledge_source_refs", { n: String(source.pastRefs) })}
-            >
-              <Archive aria-hidden="true" className="size-3" />
-              {source.pastRefs}×
-            </span>
-          ) : null}
-          <span className="shrink-0 tabular-nums text-ink-3">#{source.n}</span>
-        </span>
-      </div>
-      {source.kind === "answer" ? (
-        answer ? (
-          // the structured panel itself: every value the search row shows
-          // (the stock quote's stats, the clock's zone data, ...) -- the
-          // lane has no outbound page, the panel IS the source
-          <div className="mt-2">
-            <AnswerSurface answer={answer} />
-          </div>
-        ) : (
-          // an older record whose call settlement predates the slot join:
-          // the text line still names the fact
-          <p className="mt-1 line-clamp-2 text-[13px] font-medium leading-5 text-ink" dir="auto" title={source.title}>
-            {source.title}
-          </p>
-        )
-      ) : source.url ? (
+  const address = lane ? [lane] : prettyPartsOf(source.url);
+  const title =
+    source.kind === "answer" ? (
+      <h3 className="mt-1 line-clamp-2 text-base font-medium leading-6 text-ink" dir="auto" title={source.title}>
+        {source.title}
+      </h3>
+    ) : source.url ? (
+      <h3 className="mt-1 line-clamp-2 text-base font-medium leading-6">
         <a
-          className="mt-1 line-clamp-2 block text-[13px] font-medium leading-5 text-ink decoration-accent/50 underline-offset-2 hover:text-accent hover:underline"
+          className="text-ink decoration-accent/50 underline-offset-2 hover:text-accent hover:underline"
           dir="auto"
           href={source.url}
           rel="noreferrer"
@@ -163,81 +100,140 @@ function SourceCard({
         >
           {source.title}
         </a>
-      ) : (
-        <p className="mt-1 line-clamp-2 text-[13px] font-medium leading-5 text-ink" dir="auto">
-          {source.title}
-        </p>
-      )}
-      {source.kind === "answer" ? null : (
-        // the snippet's toggle stays off the card's link
-        // biome-ignore lint/a11y/noStaticElementInteractions: the wrapper only keeps the snippet's toggle off the card's link
-        <div
-          onClick={(event) => event.stopPropagation()}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.stopPropagation();
-            }
-          }}
-        >
-          <div className="mt-1.5 flex items-start gap-2">
-            <div className="min-w-0 flex-1">
-              <Snippet
-                contentHtml={escapeHtml(source.content || t("no_description"))}
-                textClass="text-[13px] leading-relaxed text-ink-2"
-              />
-            </div>
-            {source.img ? (
-              <div className="hidden shrink-0 self-start sm:block">
-                {/* the row cards' own thumb zoom: the lightbox opens the
-                    image, the card's title link keeps the navigation */}
-                <ThumbZoomButton
-                  alt={source.title}
-                  className="h-16 w-24"
-                  lengthDisplay={isMedia ? source.meta : undefined}
-                  src={source.img}
-                />
-              </div>
-            ) : null}
-          </div>
-        </div>
-      )}
-      {typeof source.score === "number" || (source.engines?.length ?? 0) > 0 ? (
-        // the attribution chips: score + engines (cap-and-expand -- the
-        // lead engine sits, "+N" folds the rest) -- chips wrap as
-        // self-contained units, nothing bare to orphan
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-3">
-          {typeof source.score === "number" ? (
-            <span className={`${CHIP_TOUCH} shrink-0 tabular-nums`} title={t("score")}>
-              <Award aria-hidden="true" className="size-3 shrink-0" />
-              {formatScore(source.score)}
-            </span>
-          ) : null}
-          {source.engines && source.engines.length > 0 ? (
-            <>
-              <span className={`${CHIP_TOUCH} shrink-0`} title={source.engines.join(", ")}>
-                <Server aria-hidden="true" className="size-3 shrink-0" />
-                {source.engines[0]}
+      </h3>
+    ) : (
+      <h3 className="mt-1 line-clamp-2 text-base font-medium leading-6 text-ink" dir="auto">
+        {source.title}
+      </h3>
+    );
+  return (
+    // THE RESULT CARD'S ANATOMY, in the rail: address row (favicon + pretty
+    // url + category chip + the rail's own badges/[n]), title at the result
+    // scale, clamp-and-reveal snippet, the attribution chips -- the same
+    // pieces the results column renders, so a source reads like a result.
+    // The [n], the cited frame and the thumb zoom are the rail's own.
+    <div
+      className="group relative rounded-2xl p-3 transition-colors hover:bg-surface sm:p-4"
+      data-ai-cited={cited || undefined}
+      data-ai-n={source.n}
+    >
+      <div className="flex gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-center gap-1.5 text-xs text-ink-3 group-hover:text-ink-2">
+            <SourceFavicon source={source} />
+            <a
+              className="min-w-0 truncate"
+              dir={lane ? "auto" : "ltr"}
+              href={source.url || undefined}
+              rel="noreferrer"
+              target={source.url ? "_blank" : undefined}
+              title={source.url || undefined}
+            >
+              {address.join(" › ")}
+            </a>
+            {source.category ? (
+              <span className="shrink-0 rounded-md bg-surface-2 px-1.5 text-xs leading-4 text-ink-3">
+                {categoryLabel(source.category, t)}
               </span>
-              {expanded
-                ? source.engines.slice(1).map((engine) => (
-                    <span className={`${CHIP_TOUCH} shrink-0`} key={engine}>
-                      <Server aria-hidden="true" className="size-3 shrink-0" />
-                      {engine}
-                    </span>
-                  ))
-                : null}
-              {hidden > 0 ? (
-                <CapChip
-                  className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`}
-                  expanded={expanded}
-                  hidden={hidden}
-                  onToggle={toggle}
-                />
+            ) : null}
+            <span className="ms-auto flex shrink-0 items-center gap-1.5">
+              {source.crawled ? (
+                <span
+                  aria-label={t("ai_source_crawled")}
+                  className="inline-flex size-4 items-center justify-center rounded-full bg-accent-soft text-accent"
+                  role="img"
+                  title={t("ai_source_crawled")}
+                >
+                  <BookOpen aria-hidden="true" className="size-2.5" />
+                </span>
+              ) : source.history ? (
+                <span
+                  aria-label={t("ai_source_history")}
+                  className="inline-flex size-4 items-center justify-center rounded-full bg-surface text-ink-3 ring-1 ring-line"
+                  role="img"
+                  title={t("ai_source_history")}
+                >
+                  <BookMarked aria-hidden="true" className="size-2.5" />
+                </span>
+              ) : source.pastRefs ? (
+                <span
+                  className="inline-flex items-center gap-0.5"
+                  title={t("knowledge_source_refs", { n: String(source.pastRefs) })}
+                >
+                  <Archive aria-hidden="true" className="size-3" />
+                  {source.pastRefs}×
+                </span>
               ) : null}
-            </>
+              <span className="shrink-0 tabular-nums text-ink-3">#{source.n}</span>
+            </span>
+          </div>
+          {title}
+          {source.kind === "answer" ? (
+            answer ? (
+              // the structured panel itself: every value the search row shows
+              // (the stock quote's stats, the clock's zone data, ...) -- the
+              // lane has no outbound page, the panel IS the source
+              <div className="mt-2">
+                <AnswerSurface answer={answer} />
+              </div>
+            ) : null
+          ) : (
+            <Snippet
+              className="mt-1.5"
+              contentHtml={escapeHtml(source.content || t("no_description"))}
+              textClass="text-sm leading-relaxed text-ink-2"
+            />
+          )}
+          {typeof source.score === "number" || (source.engines?.length ?? 0) > 0 ? (
+            // the result card's attribution row: score + engines, the lead
+            // engine standing and "+N" folding the rest
+            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-3">
+              {typeof source.score === "number" ? (
+                <span className={`${CHIP_TOUCH} shrink-0 tabular-nums`} title={t("score")}>
+                  <Award aria-hidden="true" className="size-3 shrink-0" />
+                  {formatScore(source.score)}
+                </span>
+              ) : null}
+              {source.engines && source.engines.length > 0 ? (
+                <>
+                  <span className={`${CHIP_TOUCH} shrink-0`} title={source.engines.join(", ")}>
+                    <Server aria-hidden="true" className="size-3 shrink-0" />
+                    {source.engines[0]}
+                  </span>
+                  {expanded
+                    ? source.engines.slice(1).map((engine) => (
+                        <span className={`${CHIP_TOUCH} shrink-0`} key={engine}>
+                          <Server aria-hidden="true" className="size-3 shrink-0" />
+                          {engine}
+                        </span>
+                      ))
+                    : null}
+                  {hidden > 0 ? (
+                    <CapChip
+                      className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`}
+                      expanded={expanded}
+                      hidden={hidden}
+                      onToggle={toggle}
+                    />
+                  ) : null}
+                </>
+              ) : null}
+            </div>
           ) : null}
         </div>
-      ) : null}
+        {source.img && source.kind !== "answer" ? (
+          <div className="hidden shrink-0 self-start sm:block">
+            {/* the row cards' own thumb zoom: the lightbox opens the image,
+                the card's title link keeps the navigation */}
+            <ThumbZoomButton
+              alt={source.title}
+              className="h-16 w-24"
+              lengthDisplay={isMedia ? source.meta : undefined}
+              src={source.img}
+            />
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }
