@@ -146,16 +146,18 @@ export function aiSourceMeta(
 }
 
 /** Payload keys that never ride the flattened facts: the lane kind (the
-    line already carries it) and the chart series (the widget's own data,
-    not facts). */
-const FACT_SKIP_KEYS = new Set(["kind", "ranges", "range_bounds"]);
+    line already carries it), the chart series and the weather symbol (a
+    data-URL icon) -- widget data, not facts. */
+const FACT_SKIP_KEYS = new Set(["kind", "ranges", "range_bounds", "symbol"]);
 const FACTS_CHARS = 400;
 
 /** A direct answer's structured payload as one ``key=value`` line: the
-    panel's VALUES (open/high/low, 52-week bounds, ...) -- the overview
-    must read what the answer card shows, not only the summary text.
-    Nested structures are skipped (the widgets' own shape). */
-function answerFacts(data: Record<string, unknown> | undefined): string {
+    panel's VALUES (open/high/low, 52-week bounds, the weather's
+    current.* fields, ...) -- the overview must read what the answer card
+    shows, not only the summary text.  ONE nested level is flattened
+    (the weather payload); lists/deeper structures stay out (the
+    widgets' own data). */
+export function answerFacts(data: Record<string, unknown> | undefined): string {
   if (!data) {
     return "";
   }
@@ -179,6 +181,22 @@ function answerFacts(data: Record<string, unknown> | undefined): string {
       value.every((item) => typeof item === "string" || typeof item === "number")
     ) {
       parts.push(`${key}=${value.slice(0, 6).join("/")}`);
+    } else if (typeof value === "object") {
+      for (const [subKey, subValue] of Object.entries(value as Record<string, unknown>)) {
+        if (FACT_SKIP_KEYS.has(subKey) || subValue === null || subValue === undefined) {
+          continue;
+        }
+        if (typeof subValue === "boolean") {
+          parts.push(`${key}.${subKey}=${subValue ? "yes" : "no"}`);
+        } else if (typeof subValue === "number") {
+          parts.push(`${key}.${subKey}=${subValue}`);
+        } else if (typeof subValue === "string") {
+          const subText = subValue.replace(/\s+/g, " ").trim();
+          if (subText) {
+            parts.push(`${key}.${subKey}=${subText.slice(0, 80)}`);
+          }
+        }
+      }
     }
   }
   return parts.join(", ").slice(0, FACTS_CHARS);
