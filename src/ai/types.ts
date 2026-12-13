@@ -496,6 +496,17 @@ export interface AiSearchSource {
   /** the type-aware meta (video duration / torrent filesize -- the
       classic presentations' tile badge) */
   meta?: string;
+  /** the per-type presentation fields the source's own card reads: the
+      image tile's resolution, the video's runtime, the file's name/size/
+      type -- carried only when the result has them (old records lack
+      them; every card degrades to the text anatomy) */
+  resolution?: string;
+  img_format?: string;
+  filesize?: string;
+  length_display?: string;
+  length_seconds?: number;
+  filename?: string;
+  mimetype?: string;
 }
 
 export interface AiSearchRun {

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { escapeHtml } from "@hezhijie0327/zjdesign/print";
-import { Archive, Award, BookMarked, BookOpen, Bot as BotGlyph, Server, Sparkles } from "lucide-react";
+import { Archive, Award, BookMarked, BookOpen, Bot as BotGlyph, FileText, Server, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { FaviconMark } from "../../atoms/Favicon/index.ts";
 import { CapChip, CapList, RunHeader, Snippet } from "../../components/index.ts";
 import { useCapExpand, useImgFallback } from "../../hooks/index.ts";
 import { asAiTranslate, useZjT } from "../../i18n/index.ts";
-import { formatScore } from "../../lib/format.ts";
+import { formatLength, formatScore } from "../../lib/format.ts";
 import { AnswerSurface, type AnswerSurfaceData } from "../../results/answers/AnswerSurface.tsx";
 import { ThumbZoomButton } from "../../results/cardParts.tsx";
 import { CHIP_HOVER, CHIP_TOUCH } from "../../styles/index.ts";
@@ -184,6 +184,28 @@ function SourceCard({
               textClass="text-sm leading-relaxed text-ink-2"
             />
           )}
+          {source.category === "files" && (source.filesize || source.mimetype || source.filename) ? (
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-3">
+              {source.filename ? (
+                <span className="inline-flex min-w-0 items-center gap-1">
+                  文件名:
+                  <span className="truncate text-ink-2" dir="auto">
+                    {source.filename}
+                  </span>
+                </span>
+              ) : null}
+              {source.filesize ? (
+                <span className="inline-flex items-center gap-1">
+                  大小:<span className="text-ink-2">{source.filesize}</span>
+                </span>
+              ) : null}
+              {source.mimetype ? (
+                <span className="inline-flex items-center gap-1">
+                  类型:<span className="text-ink-2">{source.mimetype}</span>
+                </span>
+              ) : null}
+            </div>
+          ) : null}
           {typeof source.score === "number" || (source.engines?.length ?? 0) > 0 ? (
             // the result card's attribution row: score + engines, the lead
             // engine standing and "+N" folding the rest
@@ -221,18 +243,37 @@ function SourceCard({
             </div>
           ) : null}
         </div>
-        {source.img && source.kind !== "answer" ? (
+        {source.kind === "answer" ? null : (
           <div className="hidden shrink-0 self-start sm:block">
-            {/* the row cards' own thumb zoom: the lightbox opens the image,
-                the card's title link keeps the navigation */}
-            <ThumbZoomButton
-              alt={source.title}
-              className="h-16 w-24"
-              lengthDisplay={isMedia ? source.meta : undefined}
-              src={source.img}
-            />
+            {source.category === "files" ? (
+              // the FILE card's own tile: an icon plate, no poster to show
+              <span
+                className="grid size-12 place-items-center rounded-xl bg-accent-soft text-accent"
+                title={source.mimetype || source.meta || undefined}
+              >
+                <FileText aria-hidden="true" className="size-5" />
+              </span>
+            ) : source.img ? (
+              // the row cards' own thumb zoom: the lightbox opens the image,
+              // the card's title link keeps the navigation.  The badge is the
+              // type's own: a video's runtime, an image's resolution.
+              <ThumbZoomButton
+                alt={source.title}
+                className={source.category === "videos" ? "h-14 w-24" : "h-16 w-24"}
+                lengthDisplay={
+                  source.category === "videos"
+                    ? formatLength(source.length_display, source.length_seconds) || source.meta
+                    : source.category === "images"
+                      ? source.resolution || source.meta
+                      : isMedia
+                        ? source.meta
+                        : undefined
+                }
+                src={source.img}
+              />
+            ) : null}
           </div>
-        ) : null}
+        )}
       </div>
     </div>
   );
