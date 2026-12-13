@@ -299,6 +299,7 @@ export const ZJ_EN = {
   ai_page_chars: "{n} chars",
   ai_recall_hits: "Past matches found",
   ai_recall_running: "Searching your past research…",
+  ai_results_view_all: "View all ({n})",
   ai_search_no_results: "no results",
   ai_search_results: "({n})",
   ai_search_running: "searching…",

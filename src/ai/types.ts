@@ -233,6 +233,18 @@ export interface AiCalendarPayload {
   terms?: string[];
 }
 
+/** A search hit past the feed window: DISPLAY ONLY.  The model never read
+    it, so it holds no [n] and can never be cited -- the row's result strip
+    and its view-all grid render it beside the fed cells so the reader sees
+    the whole result set the count names, not just the model's ten. */
+export interface AiSearchResultMore {
+  title: string;
+  url: string;
+  netloc: string;
+  favicon: string;
+  content: string;
+}
+
 export interface AiSearchCall {
   /** 1-based position of the call within its round */
   id: number;
@@ -337,6 +349,10 @@ export interface AiSearchCall {
       content is stripped to text, `url` rides the box's first link and
       `netloc`/`favicon` give the row the result card's identity. */
   infoboxes?: Array<{ title: string; content: string; url?: string; netloc?: string; favicon?: string }>;
+  /** search_web: the hits past the feed window -- the client's view-all
+      list, display-only (no [n], never fed to the model).  Exact repeats
+      of an already-numbered url are excluded server-side. */
+  more_results?: AiSearchResultMore[];
   /** evaluate: the STRUCTURED verdict (question name -> choice/score/noul
       answer with its probability distribution) -- the row's expansion
       renders the same probability bars as the rail's decision card */

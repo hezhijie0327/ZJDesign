@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { Search } from "lucide-react";
-import { CallResultCell, CallResultGrid, ResultCellView } from "../rowBase.tsx";
+import { CallResultStrip, ResultCellView } from "../rowBase.tsx";
 import type { ToolView } from "../types.ts";
 
 /**
@@ -43,13 +43,14 @@ export const searchWebView: ToolView = {
             ))}
           </div>
         ) : null}
-        {infoboxes?.length || results.length > 0 ? (
+        {infoboxes?.length || results.length > 0 || call.more_results?.length ? (
           // ONE list: the entity infobox is an ENGINE ANSWER with a source
-          // page, so its cell sits IN the result grid (title link +
+          // page, so its cell sits IN the result strip (title link +
           // snippet + host/favicon) beside the result cells -- lanes mint
-          // before results, so the infobox leads by [n] order
-          <CallResultGrid>
-            {infoboxes?.map((box, i) => (
+          // before results, so the infobox leads by [n] order.  The
+          // display-only tail (hits past the feed window) closes it.
+          <CallResultStrip
+            head={infoboxes?.map((box, i) => (
               <ResultCellView
                 favicon={box.favicon}
                 host={box.netloc ?? ""}
@@ -59,10 +60,9 @@ export const searchWebView: ToolView = {
                 url={box.url}
               />
             ))}
-            {results.map((source) => (
-              <CallResultCell key={source.n} source={source} />
-            ))}
-          </CallResultGrid>
+            more={call.more_results}
+            results={results}
+          />
         ) : null}
       </>
     );

@@ -298,6 +298,7 @@ export const ZJ_ZH_CN: Record<ZjStringKey, string> = {
   ai_page_chars: "{n} 字",
   ai_recall_hits: "命中过往资料",
   ai_recall_running: "检索过往研究…",
+  ai_results_view_all: "查看全部（{n}）",
   ai_search_no_results: "无结果",
   ai_search_results: "（{n}）",
   ai_search_running: "检索中…",
