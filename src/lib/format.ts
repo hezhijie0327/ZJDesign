@@ -45,6 +45,12 @@ export function formatDate(iso: string): string {
   if (diff < 0) {
     return absoluteFormat.format(date);
   }
+  if (diff < 3_600_000) {
+    // minutes, never a rounded 0-hour bucket: Intl's numeric:"auto" 0-hour
+    // phrase is a literal "this hour" (a nonsensical meta line in zh) --
+    // under a minute still reads one minute, not "now".
+    return relativeFormat.format(-Math.max(1, Math.round(diff / 60_000)), "minute");
+  }
   if (diff < DAY_MS) {
     return relativeFormat.format(-Math.round(diff / 3_600_000), "hour");
   }
