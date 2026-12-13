@@ -2,19 +2,19 @@
 
 /**
  * Renders the result collection for the page's detected layout — one switch
- * as the single category → presentation mapping (the mixed-search blocks
- * reuse the same views per category in CategoryBlocks).
+ * as the single category → presentation mapping (the mixed view folds the
+ * grid-shaped verticals into strips around one relevance flow, see MixedFlow).
  */
 
 import { memo, type ReactNode } from "react";
 import { AppsGrid } from "./AppsGrid.tsx";
 import { CardList, entriesOf } from "./CardList.tsx";
-import { CategoryBlocks } from "./CategoryBlocks.tsx";
 import { DictionaryCard } from "./cards/DictionaryCard.tsx";
 import { PaperCard } from "./cards/PaperCard.tsx";
 import { FilesGrid } from "./FilesGrid.tsx";
 import { ImageGrid } from "./image/ImageGrid.tsx";
 import type { ResultsLayout } from "./layout.ts";
+import { MixedFlow } from "./MixedFlow.tsx";
 import { MusicGrid } from "./MusicGrid.tsx";
 import { PackageGrid } from "./PackageGrid.tsx";
 import { PosterGrid } from "./PosterGrid.tsx";
@@ -30,15 +30,11 @@ export const ResultsView = memo(function ResultsView({
   results,
   globals,
   selected,
-  collapsedBlocks,
-  onToggleBlock,
 }: {
   layout: ResultsLayout;
   results: ResultItem[];
   globals: GlobalData;
   selected: number;
-  collapsedBlocks: Record<string, boolean>;
-  onToggleBlock: (key: string) => void;
 }) {
   let view: ReactNode;
   switch (layout.kind) {
@@ -82,16 +78,7 @@ export const ResultsView = memo(function ResultsView({
       );
       break;
     case "mixed":
-      view = (
-        <CategoryBlocks
-          autoOpenMap={layout.autoOpenMap}
-          collapsedBlocks={collapsedBlocks}
-          globals={globals}
-          onToggleBlock={onToggleBlock}
-          results={results}
-          selected={selected}
-        />
-      );
+      view = <MixedFlow autoOpenMap={layout.autoOpenMap} globals={globals} results={results} selected={selected} />;
       break;
   }
   // one breathing offset below the filter row: grids get more, card lists
