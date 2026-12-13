@@ -4,7 +4,9 @@ import { useImgFallback } from "../../hooks/index.ts";
 import { imageAlt } from "../../lib/format.ts";
 import { cn, MEDIA_FAILED } from "../../styles/index.ts";
 
-/** Image results: borderless masonry grid; the lightbox opens through a portal. */
+/** Image results: borderless uniform grid of cropped 7:5 tiles (ONE tile
+    size at every rank — the mixed strip's 10.5rem cell reads exactly like
+    the full page); the lightbox opens through a portal. */
 
 import { ImageOff } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -46,7 +48,7 @@ function ImageTile({
     return (
       <button
         aria-label={imageAlt(result)}
-        className={cn(MEDIA_FAILED, "h-44 w-full rounded-xl")}
+        className={cn(MEDIA_FAILED, "aspect-[7/5] w-full rounded-xl")}
         data-ai-url={result.url}
         onClick={() => {
           onOpen(index);
@@ -60,8 +62,8 @@ function ImageTile({
   return (
     <button
       aria-label={imageAlt(result)}
-      className={`group relative block w-full break-inside-avoid overflow-hidden rounded-xl bg-surface-2 transition-opacity ${
-        loaded ? "opacity-100" : "min-h-44 opacity-70 animate-pulse-soft"
+      className={`group relative block aspect-[7/5] w-full overflow-hidden rounded-xl bg-surface-2 transition-opacity ${
+        loaded ? "opacity-100" : "opacity-70 animate-pulse-soft"
       }`}
       data-ai-url={result.url}
       onClick={() => {
@@ -71,7 +73,7 @@ function ImageTile({
     >
       <img
         alt={imageAlt(result)}
-        className={`w-full object-cover transition-all duration-300 ${loaded ? "opacity-100" : "h-44 opacity-0"}`}
+        className={`size-full object-cover transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
         decoding="async"
         fetchPriority={index < 4 ? "high" : undefined}
         loading={index < 4 ? "eager" : "lazy"}
@@ -92,7 +94,7 @@ function ImageTile({
   );
 }
 
-/** Borderless masonry grid: pure images, info only on hover. */
+/** Borderless uniform grid: pure images, info only on hover. */
 export function ImageGrid({ results: rawResults }: { results: ResultItem[] }) {
   // stray non-image entries (engine hiccups returning bare dicts) are
   // dropped here -- the detection is tolerant, so the grid is the filter
@@ -108,7 +110,7 @@ export function ImageGrid({ results: rawResults }: { results: ResultItem[] }) {
   }
   const viewIndex = openIndex ?? lastIndex.current;
   // THE FAILED-THUMB AGGREGATE: source hotlink blocks and dead CDNs take a
-  // whole masonry of quiet placeholder tiles — past a handful, one muted
+  // whole grid of quiet placeholder tiles — past a handful, one muted
   // line above the grid names the cause instead of leaving a field of
   // broken tiles unexplained
   const failedKeys = useRef(new Set<string>());
@@ -128,7 +130,7 @@ export function ImageGrid({ results: rawResults }: { results: ResultItem[] }) {
         <p className="mb-2 text-xs text-ink-3">{t("images_thumbs_failed", { n: failedCount })}</p>
       ) : null}
       <div className="@container">
-        <div className="columns-2 gap-2 @[27rem]:columns-3 @[40rem]:columns-4 @[48rem]:columns-5 @5xl:columns-6 [&>*]:mb-2">
+        <div className="grid grid-cols-2 gap-2 @[27rem]:grid-cols-3 @[40rem]:grid-cols-4 @[48rem]:grid-cols-5 @5xl:grid-cols-6">
           {results.map((result, index) => {
             const thumbSrc = result.thumbnail_src || result.img_src || "";
             return (

@@ -28,13 +28,18 @@ export function ProductGrid({
         <TileThumb alt={imageAlt(result)} placeholder={<TilePlaceholder icon={Package} />} src={result.thumbnail} />
       </ResultLink>
       <TileTitle globals={globals} result={result} />
-      {result.price ? (
-        <p className="mt-1 inline-flex items-center gap-1 text-base font-semibold text-ink">
-          <Tag className="size-3 shrink-0 text-ink-3" />
-          {result.price}
-        </p>
-      ) : null}
-      <div className="mt-1.5 flex flex-col gap-0.5 text-xs text-ink-3">
+      {/* fixed slots: price and the two-line shipping/country box are
+          reserved whether the item carries them or not — every product card
+          keeps ONE height in its row (the strict equal-tile contract) */}
+      <div className="mt-1 min-h-6">
+        {result.price ? (
+          <p className="inline-flex items-center gap-1 text-base font-semibold text-ink">
+            <Tag className="size-3 shrink-0 text-ink-3" />
+            {result.price}
+          </p>
+        ) : null}
+      </div>
+      <div className="mt-1.5 flex min-h-[2.125rem] flex-col gap-0.5 text-xs text-ink-3">
         {result.shipping ? (
           <span className="inline-flex items-center gap-1">
             <Truck className="size-3 shrink-0" />

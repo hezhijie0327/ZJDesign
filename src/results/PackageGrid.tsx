@@ -47,34 +47,34 @@ export function PackageGrid({
       />
       <div className="mt-auto pt-1.5">
         <TileEngines result={result} />
-        {result.homepage || result.source_code_url ? (
-          <div className="mt-1.5 flex items-center gap-1.5">
-            {result.homepage ? (
-              <a
-                aria-label={t("homepage")}
-                className={`${TILE_ACCENT_SOFT} grid size-7 place-items-center rounded-full`}
-                href={result.homepage}
-                rel="noreferrer"
-                target="_blank"
-                title={t("homepage")}
-              >
-                <ExternalLink className="size-3.5" />
-              </a>
-            ) : null}
-            {result.source_code_url ? (
-              <a
-                aria-label={t("repository")}
-                className="grid size-7 place-items-center rounded-full bg-surface-2 text-ink-2 transition-colors hover:text-ink"
-                href={result.source_code_url}
-                rel="noreferrer"
-                target="_blank"
-                title={t("repository")}
-              >
-                <Code className="size-3.5" />
-              </a>
-            ) : null}
-          </div>
-        ) : null}
+        {/* fixed one-row slot: the secondary-link row is reserved even when
+            the package carries no links (the strict equal-tile contract) */}
+        <div className="mt-1.5 flex min-h-7 items-center gap-1.5">
+          {result.homepage ? (
+            <a
+              aria-label={t("homepage")}
+              className={`${TILE_ACCENT_SOFT} grid size-7 place-items-center rounded-full`}
+              href={result.homepage}
+              rel="noreferrer"
+              target="_blank"
+              title={t("homepage")}
+            >
+              <ExternalLink className="size-3.5" />
+            </a>
+          ) : null}
+          {result.source_code_url ? (
+            <a
+              aria-label={t("repository")}
+              className="grid size-7 place-items-center rounded-full bg-surface-2 text-ink-2 transition-colors hover:text-ink"
+              href={result.source_code_url}
+              rel="noreferrer"
+              target="_blank"
+              title={t("repository")}
+            >
+              <Code className="size-3.5" />
+            </a>
+          ) : null}
+        </div>
       </div>
     </TileCell>
   ));

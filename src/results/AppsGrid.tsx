@@ -34,13 +34,17 @@ export function AppsGrid({
         </ResultLink>
         <TileTitle className="min-h-[2.5rem]" globals={globals} result={result} />
       </div>
-      {result.content_html ? (
-        <p
-          className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink-2"
-          dangerouslySetInnerHTML={{ __html: result.content_html }}
-          dir="auto"
-        />
-      ) : null}
+      {/* fixed two-line slot: apps with and without a blurb keep the same
+          card height (the strict equal-tile contract) */}
+      <div className="mt-1.5 min-h-[2.5rem]">
+        {result.content_html ? (
+          <p
+            className="line-clamp-2 text-xs leading-relaxed text-ink-2"
+            dangerouslySetInnerHTML={{ __html: result.content_html }}
+            dir="auto"
+          />
+        ) : null}
+      </div>
       <div className="mt-auto pt-1.5">
         <TileEngines result={result} />
       </div>

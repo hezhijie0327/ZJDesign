@@ -37,13 +37,17 @@ export function PosterGrid({
         <TileFavicon src={result.favicon} url={result.url} />
       </ResultLink>
       <TileTitle globals={globals} result={result} />
-      {result.content_html ? (
-        <p
-          className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink-2"
-          dangerouslySetInnerHTML={{ __html: result.content_html }}
-          dir="auto"
-        />
-      ) : null}
+      {/* fixed two-line slot: a poster with a synopsis and one without keep
+          the SAME card height (the strict equal-tile contract) */}
+      <div className="mt-1.5 min-h-[2.5rem]">
+        {result.content_html ? (
+          <p
+            className="line-clamp-2 text-xs leading-relaxed text-ink-2"
+            dangerouslySetInnerHTML={{ __html: result.content_html }}
+            dir="auto"
+          />
+        ) : null}
+      </div>
       <div className="mt-auto pt-1.5">
         <TileEngines result={result} />
       </div>

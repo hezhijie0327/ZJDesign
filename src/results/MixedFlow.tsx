@@ -52,12 +52,10 @@ const STRIP_CATEGORIES = new Set([
     and the grid is itself. */
 const STRIP_ROW = `overflow-x-auto [&>div>div]:flex [&>div>div]:gap-2 [&>div>div]:overflow-x-auto [&>div>div]:pb-1 [&>div>div>*]:m-0 [&>div>div>*]:shrink-0 [&>div>div::-webkit-scrollbar]:hidden ${SCROLLBAR_NONE}`;
 
-/** The images strip's own tile: ONE height in both shapes, cropped
-    (object-cover) -- the natural masonry's portrait skyscrapers read badly
-    at the narrow column counts the strip often lands on.  The image itself
-    is intact behind the click (the lightbox). */
-const IMAGE_CELL = "[&>div>div>*]:h-[7.5rem] [&_img]:h-full";
-
+/** Between-cell widths of the one-row strip.  The cells keep their own
+    collection's anatomy (the image grid's 7:5 crop, the video grid's 16:9
+    media box), so the strip and the single-category page read as the same
+    tiles at a smaller measure. */
 const STRIP_CELL: Record<string, string> = {
   images: "[&>div>div>*]:w-[10.5rem]",
   "stock images": "[&>div>div>*]:w-[10.5rem]",
@@ -192,11 +190,7 @@ function Strip({
           <ChevronDown className={`size-3.5 shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} />
         </button>
       </div>
-      <div
-        className={`${category === "images" || category === "stock images" ? IMAGE_CELL : ""} ${
-          expanded ? "" : `${STRIP_ROW} ${STRIP_CELL[category] ?? "[&>div>div>*]:w-[16rem]"}`
-        }`}
-      >
+      <div className={expanded ? "" : `${STRIP_ROW} ${STRIP_CELL[category] ?? "[&>div>div>*]:w-[16rem]"}`}>
         <Collection
           category={category}
           globals={globals}
