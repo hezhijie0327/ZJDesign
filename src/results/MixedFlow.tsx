@@ -58,11 +58,6 @@ const STRIP_ROW = `overflow-x-auto [&>div>div]:flex [&>div>div]:gap-2 [&>div>div
     is intact behind the click (the lightbox). */
 const IMAGE_CELL = "[&>div>div>*]:h-[7.5rem] [&_img]:h-full";
 
-/** How many cells the one-row strip shows.  A category can carry hundreds
-    of results; a row of all of them is an endless horizontal scroll, so the
-    row is a SCREENFUL and the expand control carries the full collection. */
-const STRIP_PREVIEW = 8;
-
 const STRIP_CELL: Record<string, string> = {
   images: "[&>div>div>*]:w-[10.5rem]",
   "stock images": "[&>div>div>*]:w-[10.5rem]",
@@ -183,11 +178,11 @@ function Strip({
   const t = asAiTranslate(useZjT());
   const [expanded, setExpanded] = useState(false);
   return (
-    <section aria-label={category} className="mt-4">
-      <div className="flex justify-end">
+    <section aria-label={category} className="mt-5">
+      <div className="mb-2 flex justify-end">
         <button
           aria-expanded={expanded}
-          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs text-ink-3 transition-colors hover:text-ink"
+          className="inline-flex min-h-6 items-center gap-1 rounded-full border border-line px-2.5 text-xs text-ink-3 transition-colors hover:border-ink-3 hover:text-ink"
           onClick={() => {
             setExpanded((prev) => !prev);
           }}
@@ -206,7 +201,7 @@ function Strip({
           category={category}
           globals={globals}
           indexOffset={indexOffset}
-          results={expanded ? results : results.slice(0, STRIP_PREVIEW)}
+          results={results}
           selected={selected}
         />
       </div>
