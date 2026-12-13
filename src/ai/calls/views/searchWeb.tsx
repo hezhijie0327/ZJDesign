@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { Search } from "lucide-react";
-import { CallResults } from "../rowBase.tsx";
+import { CallResults, SourceFavicon } from "../rowBase.tsx";
 import type { ToolView } from "../types.ts";
 
 /**
@@ -44,32 +44,47 @@ export const searchWebView: ToolView = {
           </div>
         ) : null}
         {infoboxes?.length ? (
-          <div className="mt-1 rounded-lg bg-surface-2/60 px-2.5 py-2">
-            {infoboxes.map((box, i) => (
-              <div className="min-w-0" key={`${box.title}\n${box.content}\n${i}`}>
-                {box.title ? (
-                  <p className="text-[13px] font-medium leading-snug text-ink" dir="auto">
-                    {box.title}
+          // the entity infobox is an ENGINE ANSWER with a source url: the
+          // row draws it as a RESULT CELL (title link + snippet + host /
+          // favicon, the same language as the strip below), never the old
+          // raw-URL block
+          <div className="mt-1 grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2">
+            {infoboxes.map((box, i) => {
+              const host = box.netloc ?? "";
+              const cell = (
+                <>
+                  <p className="line-clamp-2 text-xs font-medium leading-snug text-ink" dir="auto">
+                    {box.title || box.content}
                   </p>
-                ) : null}
-                {box.content ? (
-                  <p className="mt-0.5 line-clamp-3 text-xs leading-relaxed text-ink-2" dir="auto">
-                    {box.content}
-                  </p>
-                ) : null}
-                {box.url ? (
-                  <a
-                    className="mt-0.5 inline-block max-w-full truncate text-xs text-ink-3 hover:text-accent"
-                    dir="ltr"
-                    href={box.url}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    {box.url}
-                  </a>
-                ) : null}
-              </div>
-            ))}
+                  {box.title && box.content ? (
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-3" dir="auto">
+                      {box.content}
+                    </p>
+                  ) : null}
+                  {host ? (
+                    <span className="mt-1.5 flex min-w-0 items-center gap-1">
+                      <SourceFavicon host={host} src={box.favicon ?? ""} />
+                      <span className="truncate text-xs text-ink-3">{host}</span>
+                    </span>
+                  ) : null}
+                </>
+              );
+              return box.url ? (
+                <a
+                  className="rounded-lg bg-surface-2/70 p-2 transition-colors hover:bg-surface-2"
+                  href={box.url}
+                  key={`${box.title}\n${box.content}\n${i}`}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  {cell}
+                </a>
+              ) : (
+                <div className="rounded-lg bg-surface-2/70 p-2" key={`${box.title}\n${box.content}\n${i}`}>
+                  {cell}
+                </div>
+              );
+            })}
           </div>
         ) : null}
         {results.length > 0 ? <CallResults results={results} /> : null}

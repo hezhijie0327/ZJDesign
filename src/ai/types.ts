@@ -334,8 +334,9 @@ export interface AiSearchCall {
   }>;
   /** search_web: the entity infoboxes the engines computed (wikipedia
       summaries) -- the same authoritative lane as direct_answers;
-      content is stripped to text, `url` rides the box's first link. */
-  infoboxes?: Array<{ title: string; content: string; url?: string }>;
+      content is stripped to text, `url` rides the box's first link and
+      `netloc`/`favicon` give the row the result card's identity. */
+  infoboxes?: Array<{ title: string; content: string; url?: string; netloc?: string; favicon?: string }>;
   /** evaluate: the STRUCTURED verdict (question name -> choice/score/noul
       answer with its probability distribution) -- the row's expansion
       renders the same probability bars as the rail's decision card */

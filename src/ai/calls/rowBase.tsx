@@ -28,7 +28,7 @@ import type { AiSearchCall, AiSearchSource } from "../types.ts";
 /** The source card's favicon cell (per-item state: the failed flag is
     the img's own onError, the result-thumbnail way). A hidden-service
     source falls back to the Tor glyph instead of the generic globe. */
-function SourceFavicon({ src, host }: { src: string; host: string }) {
+export function SourceFavicon({ src, host }: { src: string; host: string }) {
   const [failed, markFailed, ref] = useImgFallback(src, { graceMs: 8000 });
   if (failed) {
     return <FaviconMark address={host} className="size-3.5 shrink-0 text-ink-3" />;
