@@ -109,6 +109,24 @@ function SourceCard({
   const address = lane ? [lane] : prettyPartsOf(source.url);
   // a video WITH an embed plays in place; the rest keep their thumbnail
   const playable = source.kind !== "answer" && source.category === "videos" && Boolean(source.iframe_src);
+  // the map card's own preview: a real OSM embed around the point
+  const hasMapPoint =
+    source.kind !== "answer" && typeof source.latitude === "number" && typeof source.longitude === "number";
+  const mapLabel =
+    typeof source.latitude === "number" && typeof source.longitude === "number"
+      ? `${source.latitude.toFixed(4)}, ${source.longitude.toFixed(4)}`
+      : "";
+  const osmHref = hasMapPoint
+    ? `https://www.openstreetmap.org/?mlat=${source.latitude}&mlon=${source.longitude}#map=15/${source.latitude}/${source.longitude}`
+    : "";
+  const osmEmbed = hasMapPoint
+    ? (() => {
+        const lat = Number(source.latitude);
+        const lon = Number(source.longitude);
+        const d = 0.008;
+        return `https://www.openstreetmap.org/export/embed.html?bbox=${(lon - d).toFixed(4)}%2C${(lat - d).toFixed(4)}%2C${(lon + d).toFixed(4)}%2C${(lat + d).toFixed(4)}&layer=mapnik&marker=${lat}%2C${lon}`;
+      })()
+    : "";
   // the PAPER card's meta line (date · authors · venue) -- the same pieces
   // the science intent's card renders
   const paperMeta: string[] = [];
@@ -425,6 +443,18 @@ function SourceCard({
               >
                 <FileText aria-hidden="true" className="size-6" />
               </span>
+            ) : hasMapPoint ? (
+              // THE MAP CELL: a real OSM preview at the same 128x72 size --
+              // the iframe is inert, the link opens the point
+              <a
+                className="relative block aspect-video w-32 overflow-hidden rounded-xl border border-line bg-surface-2"
+                href={osmHref}
+                rel="noreferrer"
+                target="_blank"
+                title={mapLabel}
+              >
+                <iframe className="pointer-events-none size-full" loading="lazy" src={osmEmbed} title={mapLabel} />
+              </a>
             ) : playable ? (
               // THE VIDEO CARD'S POSTER: the play disc sits on the
               // thumbnail, the iframe replaces it in place (the close action
