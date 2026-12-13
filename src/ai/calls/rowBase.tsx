@@ -269,7 +269,9 @@ export function ResultCellView({
 }) {
   const cell = (
     <>
-      <p className="line-clamp-2 text-xs font-medium leading-snug text-ink" dir="auto">
+      {/* the title holds the two-line slot too (leading-snug ×2 = 2.75em):
+          a one-line title keeps the cell's anatomy identical */}
+      <p className="line-clamp-2 min-h-[2.75em] text-xs font-medium leading-snug text-ink" dir="auto">
         {title}
       </p>
       {summary ? (
