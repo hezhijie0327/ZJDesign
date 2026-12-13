@@ -132,7 +132,7 @@ export function MixedFlow({
     return { flow: entries };
   }, [results]);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col [&>*+*]:mt-1">
       {flow.map((entry) =>
         entry.kind === "row" ? (
           <ResultRow index={entry.index} key={`r-${entry.index}`} selected={selected === entry.index}>
@@ -172,7 +172,7 @@ function Strip({
   const t = asAiTranslate(useZjT());
   const [expanded, setExpanded] = useState(false);
   return (
-    <section aria-label={category}>
+    <section aria-label={category} className="mt-4">
       <div className="flex justify-end">
         <button
           aria-expanded={expanded}
