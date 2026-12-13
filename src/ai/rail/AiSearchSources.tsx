@@ -418,20 +418,18 @@ function SourceCard({
         {source.kind === "answer" ? null : (
           <div className="hidden shrink-0 self-center sm:block">
             {source.category === "files" ? (
-              // the FILE card's own tile: an icon plate, no poster to show
+              // the FILE card's own tile, sized like every other media cell
               <span
-                className="grid size-12 place-items-center rounded-xl bg-accent-soft text-accent"
+                className="grid aspect-video w-32 place-items-center rounded-xl bg-accent-soft text-accent"
                 title={source.mimetype || source.meta || undefined}
               >
-                <FileText aria-hidden="true" className="size-5" />
+                <FileText aria-hidden="true" className="size-6" />
               </span>
             ) : playable ? (
               // THE VIDEO CARD'S POSTER: the play disc sits on the
               // thumbnail, the iframe replaces it in place (the close action
               // restores the poster) -- the classic card's own behaviour
-              <div
-                className={`relative aspect-video overflow-hidden rounded-xl bg-surface-2 transition-[width] ${previewOpen ? "w-32 sm:w-40" : "w-24"}`}
-              >
+              <div className="relative aspect-video w-32 overflow-hidden rounded-xl bg-surface-2">
                 <Thumb
                   alt={source.title}
                   className="size-full"
@@ -471,9 +469,11 @@ function SourceCard({
                 )}
               </div>
             ) : source.img ? (
+              // EVERY thumbnail is the same cell and the same gesture: click
+              // opens the image (the lightbox), whatever the result's type
               <ThumbZoomButton
                 alt={source.title}
-                className="h-16 w-24"
+                className="aspect-video w-32"
                 lengthDisplay={
                   source.category === "images" ? source.resolution || source.meta : isMedia ? source.meta : undefined
                 }
