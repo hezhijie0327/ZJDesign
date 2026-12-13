@@ -61,7 +61,12 @@ export function CapList<T>({
       <div className={headClassName} role={role}>
         {shown.map((item) => renderItem(item, origin(item)))}
       </div>
-      <Collapse className={open && tail.length > 0 ? tailClassName : ""} open={open} unmountAfterHide>
+      {/* the Collapse wrapper carries NO list class: the tail's own
+          container is the styled box, and a second copy on the wrapper
+          double-applied the horizontal padding (the tail sat 4px deeper
+          than the head) while leaving the head/tail seam gapless -- the
+          caller's tail class owns the seam margin */}
+      <Collapse open={open} unmountAfterHide>
         <div className={tailClassName} role={role}>
           {tail.map((item) => renderItem(item, origin(item)))}
         </div>

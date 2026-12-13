@@ -339,7 +339,7 @@ export function AiSearchSources({
         renderItem={(source: AiSearchSource) => (
           <SourceCard answer={answers?.get(source.n)} cited={cited.has(source.n)} key={source.n} source={source} />
         )}
-        tailClassName="flex flex-col gap-2 px-1"
+        tailClassName="mt-2 flex flex-col gap-2 px-1"
       />
     </section>
   );

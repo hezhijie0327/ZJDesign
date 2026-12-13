@@ -358,7 +358,7 @@ export function DecisionsCard({ decisions }: { decisions: AiDecision[] }) {
           );
         }}
         reverse
-        tailClassName="space-y-1"
+        tailClassName="mt-1 space-y-1"
       />
     </div>
   );
