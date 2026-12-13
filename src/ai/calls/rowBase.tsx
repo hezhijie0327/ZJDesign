@@ -273,17 +273,22 @@ export function ResultCellView({
         {title}
       </p>
       {summary ? (
-        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-3" dir="auto">
+        // the classic result card's FIXED two-line snippet slot
+        // (min-h-[3.25em]: a short summary holds its slot so every cell
+        // in a row keeps the same anatomy)
+        <p className="mt-1 line-clamp-2 min-h-[3.25em] text-xs leading-relaxed text-ink-3" dir="auto">
           {summary}
         </p>
       ) : null}
-      <span className="mt-1.5 flex min-w-0 items-center gap-1">
+      {/* the identity row PINS to the cell's bottom: grid stretch makes
+          the cells equal height, so the host lines align across a row */}
+      <span className="mt-auto flex min-w-0 items-center gap-1 pt-1.5">
         <SourceFavicon host={host} src={favicon ?? ""} />
         <span className="truncate text-xs text-ink-3">{host}</span>
       </span>
     </>
   );
-  const className = "rounded-lg bg-surface-2/70 p-2 transition-colors hover:bg-surface-2";
+  const className = "flex h-full flex-col rounded-lg bg-surface-2/70 p-2 transition-colors hover:bg-surface-2";
   return url ? (
     <a className={className} href={url} rel="noreferrer" target="_blank">
       {cell}
