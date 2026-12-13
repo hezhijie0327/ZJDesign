@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { MapPin } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { weekdayKey } from "../../ai/weekdays.ts";
 import { CapChip, ClickToCopy } from "../../components/index.ts";
 import { useCapExpand } from "../../hooks/index.ts";
@@ -47,10 +48,29 @@ function formatWeekday(item: WeatherItem, t: AiTranslate): string {
 function WeatherTrend({ forecasts }: { forecasts: WeatherItem[] }) {
   const t = asAiTranslate(useZjT());
   const slots = forecasts.slice(0, 24);
+  // THE CHART FILLS THE CARD when the slots fit: a wide answer card must
+  // not bunch a short timeline on the left; a dense one keeps the 38px
+  // floor and scrolls.
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [trackWidth, setTrackWidth] = useState(0);
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) {
+      return;
+    }
+    const measure = () => setTrackWidth(el.clientWidth);
+    measure();
+    if (typeof ResizeObserver === "undefined") {
+      return;
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   if (slots.length < 3) {
     return null;
   }
-  const step = 38;
+  const step = trackWidth > 0 ? Math.max(38, trackWidth / slots.length) : 38;
   const top = 22;
   const chartH = 46;
   const height = top + chartH + 22;
@@ -73,7 +93,7 @@ function WeatherTrend({ forecasts }: { forecasts: WeatherItem[] }) {
     }
   });
   return (
-    <div className={`mt-4 overflow-x-auto pb-1 ${SCROLLBAR_NONE}`}>
+    <div className={`mt-4 overflow-x-auto pb-1 ${SCROLLBAR_NONE}`} ref={trackRef}>
       <svg className="block" height={height} role="img" width={slots.length * step}>
         <title>{t("weather_trend")}</title>
         <path className="fill-accent/15" d={area} />
@@ -143,7 +163,7 @@ function WeatherDaily({ forecasts }: { forecasts: WeatherItem[] }) {
     <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
       {days.map((day, index) => (
         <div
-          className={`w-20 shrink-0 rounded-2xl border px-2 py-2.5 text-center ${
+          className={`min-w-20 flex-1 rounded-2xl border px-2 py-2.5 text-center ${
             index === 0 ? "border-accent/40 bg-accent-soft/40" : "border-line bg-surface"
           }`}
           key={day.date}
