@@ -104,10 +104,13 @@ export function Infobox({
     // pins with one tape corner; the tape is a SIBLING of the card (§7
     // physics) and print-hidden — the printed paper keeps its box.  The
     // card itself sits STRAIGHT: content cards leave the micro-tilt to
-    // the notice papers (the owner's call 2026-12).
-    <div className="relative" data-ai-source={sourceKey}>
+    // the notice papers (the owner's call 2026-12).  The locate key rides
+    // the CARD, not the wrapper: the citation frame is an outline, and
+    // only the rounded card makes it follow the paper's own edge (the
+    // wrapper is a plain box for the tape's positioning).
+    <div className="relative">
       <Tape className="zjs-print-hide w-24 bg-accent-soft/80" seed={infobox.title} />
-      <div className={cn(CARD_FLAT, "p-3")}>
+      <div className={cn(CARD_FLAT, "p-3")} data-ai-source={sourceKey}>
         <div className={infobox.img_src ? "flex items-start gap-4" : ""}>
           {infobox.img_src ? <InfoboxImage src={infobox.img_src} title={infobox.title} /> : null}
           <h2 className="min-w-0 font-serif text-xl font-semibold leading-tight tracking-tight text-ink" dir="auto">
