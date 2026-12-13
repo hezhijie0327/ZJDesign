@@ -10,6 +10,7 @@ import {
   Download,
   FileText,
   Magnet,
+  Play,
   Server,
   Sparkles,
 } from "lucide-react";
@@ -20,8 +21,9 @@ import { useCapExpand, useImgFallback } from "../../hooks/index.ts";
 import { asAiTranslate, useZjT } from "../../i18n/index.ts";
 import { formatLength, formatScore } from "../../lib/format.ts";
 import { AnswerSurface, type AnswerSurfaceData } from "../../results/answers/AnswerSurface.tsx";
-import { EmbedFrame, MediaCollapse, ThumbZoomButton } from "../../results/cardParts.tsx";
-import { CHIP_HOVER, CHIP_TOUCH } from "../../styles/index.ts";
+import { Thumb, ThumbZoomButton } from "../../results/cardParts.tsx";
+import { TileCloseAction } from "../../results/tileParts.tsx";
+import { CHIP_HOVER, CHIP_TOUCH, TILE_ACTION_DARK } from "../../styles/index.ts";
 import { categoryLabel } from "../categories.ts";
 import type { AiSearchSource } from "../types.ts";
 import { prettyPartsOf } from "../url.ts";
@@ -88,6 +90,10 @@ function SourceCard({
   answer?: AnswerSurfaceData;
 }) {
   const t = asAiTranslate(useZjT());
+  // the video card's in-place player (the classic card's behaviour): the
+  // play button sits ON the poster, the iframe replaces it, the close
+  // action restores the poster -- never a second block below the text
+  const [previewOpen, setPreviewOpen] = useState(false);
   // the traditional presentations' type adaptation: videos carry their
   // duration, torrents their filesize -- one badge string either way
   const isMedia = source.category === "videos" || source.category === "files";
@@ -95,6 +101,8 @@ function SourceCard({
   // the URL-LESS lane names itself where a result names its site
   const lane = source.kind === "answer" ? t("ai_source_direct_answer") : "";
   const address = lane ? [lane] : prettyPartsOf(source.url);
+  // a video WITH an embed plays in place; the rest keep their thumbnail
+  const playable = source.kind !== "answer" && source.category === "videos" && Boolean(source.iframe_src);
   const title =
     source.kind === "answer" ? (
       <h3 className="mt-1 line-clamp-2 text-base font-medium leading-6 text-ink" dir="auto" title={source.title}>
@@ -179,13 +187,6 @@ function SourceCard({
             </span>
           </div>
           {title}
-          {source.iframe_src ? (
-            <div className="mt-2">
-              <MediaCollapse hideLabel={t("hide_media")} showLabel={t("show_media")}>
-                {() => <EmbedFrame src={source.iframe_src ?? ""} />}
-              </MediaCollapse>
-            </div>
-          ) : null}
           {source.kind === "answer" ? (
             answer ? (
               // the structured panel itself: every value the search row shows
@@ -289,7 +290,9 @@ function SourceCard({
           ) : null}
         </div>
         {source.kind === "answer" ? null : (
-          <div className="hidden shrink-0 self-center sm:block">
+          <div
+            className={`hidden shrink-0 self-center sm:block ${playable ? "transition-[width]" : ""} ${playable && previewOpen ? "w-32 sm:w-40" : ""}`}
+          >
             {source.category === "files" ? (
               // the FILE card's own tile: an icon plate, no poster to show
               <span
@@ -298,21 +301,58 @@ function SourceCard({
               >
                 <FileText aria-hidden="true" className="size-5" />
               </span>
+            ) : playable ? (
+              // THE VIDEO CARD'S POSTER: the play disc sits on the
+              // thumbnail, the iframe replaces it in place (the close action
+              // restores the poster) -- the classic card's own behaviour
+              <div className="relative aspect-video w-24 overflow-hidden rounded-xl bg-surface-2">
+                <Thumb
+                  alt={source.title}
+                  className="size-full"
+                  lengthDisplay={formatLength(source.length_display, source.length_seconds) || source.meta}
+                  src={source.img ?? ""}
+                />
+                {previewOpen ? (
+                  <>
+                    <iframe
+                      allowFullScreen
+                      className="absolute inset-0 size-full animate-fade-in"
+                      referrerPolicy="origin"
+                      src={source.iframe_src ?? ""}
+                      title={source.title}
+                    />
+                    <TileCloseAction
+                      label={t("hide_video")}
+                      onClick={() => {
+                        setPreviewOpen(false);
+                      }}
+                    />
+                  </>
+                ) : (
+                  <button
+                    aria-label={t("play")}
+                    className="absolute inset-0 z-10 grid size-full place-items-center rounded-xl text-white transition-colors hover:bg-scrim/30"
+                    onClick={() => {
+                      setPreviewOpen(true);
+                    }}
+                    title={t("play")}
+                    type="button"
+                  >
+                    <span className={`${TILE_ACTION_DARK} size-8 shadow-pop`}>
+                      <Play className="size-4 translate-x-px" />
+                    </span>
+                  </button>
+                )}
+              </div>
             ) : source.img ? (
               // the row cards' own thumb zoom: the lightbox opens the image,
               // the card's title link keeps the navigation.  The badge is the
-              // type's own: a video's runtime, an image's resolution.
+              // type's own: an image's resolution.
               <ThumbZoomButton
                 alt={source.title}
-                className={source.category === "videos" ? "h-14 w-24" : "h-16 w-24"}
+                className="h-16 w-24"
                 lengthDisplay={
-                  source.category === "videos"
-                    ? formatLength(source.length_display, source.length_seconds) || source.meta
-                    : source.category === "images"
-                      ? source.resolution || source.meta
-                      : isMedia
-                        ? source.meta
-                        : undefined
+                  source.category === "images" ? source.resolution || source.meta : isMedia ? source.meta : undefined
                 }
                 src={source.img}
               />
