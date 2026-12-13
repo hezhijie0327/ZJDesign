@@ -82,6 +82,20 @@ function SourceFavicon({ source }: { source: AiSearchSource }) {
   );
 }
 
+/** The media cell's shape per content type: ONE height (72px) for every
+    card, the content's own width — a movie poster keeps its 2:3, album
+    art / app icon / product shot stay square, everything else is the
+    16:9 crop.  A poster squeezed into 16:9 would lose the artwork's top
+    and bottom. */
+const MEDIA_CELL: Record<string, string> = {
+  movies: "h-[4.5rem] w-12",
+  music: "size-[4.5rem]",
+  apps: "size-[4.5rem]",
+  products: "size-[4.5rem]",
+};
+
+const MEDIA_CELL_DEFAULT = "aspect-video w-32";
+
 function SourceCard({
   cited,
   source,
@@ -502,11 +516,12 @@ function SourceCard({
                 )}
               </div>
             ) : source.img ? (
-              // EVERY thumbnail is the same cell and the same gesture: click
-              // opens the image (the lightbox), whatever the result's type
+              // EVERY thumbnail is the same gesture (click opens the image
+              // in the lightbox) and the same HEIGHT; the cell's width
+              // follows the type's own shape (MEDIA_CELL)
               <ThumbZoomButton
                 alt={source.title}
-                className="aspect-video w-32"
+                className={MEDIA_CELL[source.category ?? ""] ?? MEDIA_CELL_DEFAULT}
                 lengthDisplay={
                   source.category === "images" ? source.resolution || source.meta : isMedia ? source.meta : undefined
                 }
