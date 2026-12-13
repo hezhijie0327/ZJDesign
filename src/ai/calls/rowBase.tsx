@@ -250,24 +250,58 @@ export function CallResultGrid({ children }: { children: ReactNode }) {
   return <div className="mt-1 grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2 pb-1">{children}</div>;
 }
 
-/** ONE result cell (title link + favicon/host) -- the row's object
-    vocabulary at list scale. */
+/** ONE source cell -- the row's object vocabulary at list scale: title
+    link, the content SUMMARY (a classic result card carries one too),
+    and the host/favicon identity row.  Shared by the result strip and
+    the entity-infobox cell (one UI, whichever lane produced the page). */
+export function ResultCellView({
+  title,
+  summary,
+  url,
+  host,
+  favicon,
+}: {
+  title: string;
+  summary?: string;
+  url?: string;
+  host: string;
+  favicon?: string;
+}) {
+  const cell = (
+    <>
+      <p className="line-clamp-2 text-xs font-medium leading-snug text-ink" dir="auto">
+        {title}
+      </p>
+      {summary ? (
+        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-3" dir="auto">
+          {summary}
+        </p>
+      ) : null}
+      <span className="mt-1.5 flex min-w-0 items-center gap-1">
+        <SourceFavicon host={host} src={favicon ?? ""} />
+        <span className="truncate text-xs text-ink-3">{host}</span>
+      </span>
+    </>
+  );
+  const className = "rounded-lg bg-surface-2/70 p-2 transition-colors hover:bg-surface-2";
+  return url ? (
+    <a className={className} href={url} rel="noreferrer" target="_blank">
+      {cell}
+    </a>
+  ) : (
+    <div className={className}>{cell}</div>
+  );
+}
+
 export function CallResultCell({ source }: { source: AiSearchSource }) {
   return (
-    <a
-      className="rounded-lg bg-surface-2/70 p-2 transition-colors hover:bg-surface-2"
-      href={source.url}
-      rel="noreferrer"
-      target="_blank"
-    >
-      <p className="line-clamp-2 text-xs font-medium leading-snug text-ink" dir="auto">
-        {source.title}
-      </p>
-      <span className="mt-1.5 flex min-w-0 items-center gap-1">
-        <SourceFavicon host={source.netloc} src={source.favicon} />
-        <span className="truncate text-xs text-ink-3">{source.netloc}</span>
-      </span>
-    </a>
+    <ResultCellView
+      favicon={source.favicon}
+      host={source.netloc}
+      summary={source.content}
+      title={source.title}
+      url={source.url}
+    />
   );
 }
 

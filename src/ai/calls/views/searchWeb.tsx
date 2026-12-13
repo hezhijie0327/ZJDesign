@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { Search } from "lucide-react";
-import { CallResultCell, CallResultGrid, SourceFavicon } from "../rowBase.tsx";
+import { CallResultCell, CallResultGrid, ResultCellView } from "../rowBase.tsx";
 import type { ToolView } from "../types.ts";
 
 /**
@@ -49,43 +49,16 @@ export const searchWebView: ToolView = {
           // snippet + host/favicon) beside the result cells -- lanes mint
           // before results, so the infobox leads by [n] order
           <CallResultGrid>
-            {infoboxes?.map((box, i) => {
-              const host = box.netloc ?? "";
-              const key = `infobox-${i}`;
-              const cell = (
-                <>
-                  <p className="line-clamp-2 text-xs font-medium leading-snug text-ink" dir="auto">
-                    {box.title || box.content}
-                  </p>
-                  {box.title && box.content ? (
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-3" dir="auto">
-                      {box.content}
-                    </p>
-                  ) : null}
-                  {host ? (
-                    <span className="mt-1.5 flex min-w-0 items-center gap-1">
-                      <SourceFavicon host={host} src={box.favicon ?? ""} />
-                      <span className="truncate text-xs text-ink-3">{host}</span>
-                    </span>
-                  ) : null}
-                </>
-              );
-              return box.url ? (
-                <a
-                  className="rounded-lg bg-surface-2/70 p-2 transition-colors hover:bg-surface-2"
-                  href={box.url}
-                  key={key}
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  {cell}
-                </a>
-              ) : (
-                <div className="rounded-lg bg-surface-2/70 p-2" key={key}>
-                  {cell}
-                </div>
-              );
-            })}
+            {infoboxes?.map((box, i) => (
+              <ResultCellView
+                favicon={box.favicon}
+                host={box.netloc ?? ""}
+                key={`infobox-${i}`}
+                summary={box.title ? box.content : undefined}
+                title={box.title || box.content}
+                url={box.url}
+              />
+            ))}
             {results.map((source) => (
               <CallResultCell key={source.n} source={source} />
             ))}
