@@ -37,7 +37,7 @@ function SourceFavicon({ source }: { source: AiSearchSource }) {
   const Bot = source.browser;
   // the AUTHORITATIVE lanes have no site to resolve: the instant answer
   // and the entity infobox wear their own glyph on the accent disc
-  const Lane = source.kind === "answer" ? Sparkles : source.kind === "infobox" ? BookOpen : null;
+  const Lane = source.kind === "answer" ? Sparkles : null;
   return (
     <span
       className={`flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-sm ring-1 ring-line ${Lane ? "bg-accent-soft" : "bg-surface"}`}
@@ -80,9 +80,10 @@ function SourceCard({
   // duration, torrents their filesize -- one badge string either way
   const isMedia = source.category === "videos" || source.category === "files";
   const { expanded, toggle, hidden } = useCapExpand(source.engines?.length ?? 0, 1);
-  // the AUTHORITATIVE lanes name themselves where a result names its site
-  const lane =
-    source.kind === "answer" ? t("ai_source_direct_answer") : source.kind === "infobox" ? t("ai_source_infobox") : "";
+  // the URL-LESS lane names itself where a result names its site; the
+  // entity infobox carries a source url, so it reads like a result (the
+  // engine's answer, favicon + title link + snippet + engines)
+  const lane = source.kind === "answer" ? t("ai_source_direct_answer") : "";
   return (
     // REDESIGNED narrow-first: each row has ONE job --
     //   identity row: favicon + netloc + read badges + #n (pinned right,
