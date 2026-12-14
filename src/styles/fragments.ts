@@ -293,9 +293,9 @@ export const PAGER_BTN_ON = "bg-accent-strong font-medium text-accent-contrast";
 export const GROUP_SHELL = "rounded-full border border-line bg-surface p-0.5 shadow-card";
 
 /** The floating menu face (Dropdown / ContextMenu option panels): rounded-xl
- *  p-1 on the surface ground with the pop shadow. Select / Combobox /
- *  AutoComplete keep their wider choice-row rhythm inside the Popover CARD
- *  — two deliberate row densities, not a drift. */
+ *  p-1 on the surface ground with the pop shadow. The Combobox typeahead
+ *  renders its option rows with MENU_ROW too; SearchBox keeps its own
+ *  suggestion panel (the search chrome is its job). */
 export const MENU = "rounded-xl border border-line bg-surface p-1 shadow-pop";
 /** The compact menu option row (the 13px control tier; pair with MENU). */
 export const MENU_ROW =

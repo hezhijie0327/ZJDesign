@@ -2,11 +2,22 @@ import { Check, ChevronDown } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useExitPresence } from "../../hooks/index.ts";
-import { CHIP_OUTLINE, CHIP_OUTLINE_IDLE, cn, MENU, MENU_ROW, SCROLLBAR_NONE } from "../../styles/index.ts";
+import {
+  CHIP_OUTLINE,
+  CHIP_OUTLINE_IDLE,
+  cn,
+  INPUT_IDLE,
+  INPUT_INVALID,
+  MENU,
+  MENU_ROW,
+  SCROLLBAR_NONE,
+} from "../../styles/index.ts";
 
 export interface DropdownOption {
   value: string;
-  label: string;
+  label: ReactNode;
+  /** The option cannot be picked (dimmed, skipped by pick) */
+  disabled?: boolean;
   /** Optional icon rendered before the label in the menu */
   icon?: ReactNode;
   /** Optional muted second line under the label in the menu (the tier
@@ -27,10 +38,15 @@ export interface DropdownProps {
   /** Which edge of the trigger the menu aligns to */
   align?: "start" | "end";
   /** bare: light text trigger (search filters); boxed: bordered control
-   *  (preferences); chip: the 13px pill chip (chip-row toolbars) */
-  variant?: "bare" | "boxed" | "chip";
+   *  (preferences); chip: the 13px pill chip (chip-row toolbars); field:
+   *  the h-10 form-control face (the INPUT shell — Select rides it) */
+  variant?: "bare" | "boxed" | "chip" | "field";
+  /** Field trigger only: the danger edge */
+  invalid?: boolean;
   /** Show this text on the trigger instead of the selected option label */
-  triggerLabel?: string;
+  triggerLabel?: ReactNode;
+  /** Field trigger only: the muted text when nothing is selected yet */
+  placeholder?: string;
   /** Extra classes for the trigger (active state styling etc.) */
   triggerClassName?: string;
   /** Multi-select menu: picking toggles the option and keeps the menu open;
@@ -68,6 +84,8 @@ export function Dropdown({
   align = "start",
   variant = "boxed",
   triggerLabel,
+  placeholder,
+  invalid,
   triggerClassName,
   multiple = false,
   underline = false,
@@ -171,7 +189,7 @@ export function Dropdown({
 
   const pick = (index: number) => {
     const option = options[index];
-    if (option) {
+    if (option && !option.disabled) {
       onChange(option.value);
     }
     if (!multiple) {
@@ -246,17 +264,24 @@ export function Dropdown({
         aria-label={accessibleName}
         role="combobox"
         className={
-          variant === "chip"
-            ? chipTrigger
-            : variant === "bare"
-              ? `relative flex items-center gap-1.5 rounded-lg px-4 py-2 text-[13px] transition-colors ${
-                  open
-                    ? "bg-surface-2 text-ink"
-                    : (triggerClassName ?? "text-ink-2 hover:bg-surface-2/70 hover:text-ink")
-                }`
-              : `flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 text-[13px] transition-colors ${
-                  open ? "border-ink-3" : "border-line hover:border-ink-3"
-                } bg-surface text-ink ${triggerClassName ?? ""}`
+          variant === "field"
+            ? cn(
+                "inline-flex h-10 w-full min-w-32 items-center justify-between gap-2 px-3 text-left",
+                invalid ? INPUT_INVALID : INPUT_IDLE,
+                disabled && "opacity-40",
+                triggerClassName ?? "",
+              )
+            : variant === "chip"
+              ? chipTrigger
+              : variant === "bare"
+                ? `relative flex items-center gap-1.5 rounded-lg px-4 py-2 text-[13px] transition-colors ${
+                    open
+                      ? "bg-surface-2 text-ink"
+                      : (triggerClassName ?? "text-ink-2 hover:bg-surface-2/70 hover:text-ink")
+                  }`
+                : `flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 text-[13px] transition-colors ${
+                    open ? "border-ink-3" : "border-line hover:border-ink-3"
+                  } bg-surface text-ink ${triggerClassName ?? ""}`
         }
         disabled={disabled || options.length === 0}
         id={id}
@@ -272,7 +297,9 @@ export function Dropdown({
         type="button"
       >
         {icon ?? (current?.icon ? <span className="shrink-0 text-ink-3">{current.icon}</span> : null)}
-        <span className="truncate">{triggerLabel ?? current?.label ?? value}</span>
+        <span className={cn("truncate", !current && variant === "field" && placeholder && "text-ink-3")}>
+          {triggerLabel ?? current?.label ?? placeholder ?? value}
+        </span>
         {underline ? (
           <span aria-hidden="true" className="absolute inset-x-4 -bottom-0.5 h-0.5 rounded-full bg-accent-strong" />
         ) : null}
@@ -307,10 +334,13 @@ export function Dropdown({
                         must not nest interactive descendants */}
                     <button
                       aria-selected={selected}
+                      aria-disabled={option.disabled || undefined}
                       id={`${menuId}-${index}`}
                       className={cn(
-                        cn(MENU_ROW, "mx-1 w-[calc(100%-0.5rem)] justify-between gap-4"),
+                        MENU_ROW,
+                        "mx-1 w-[calc(100%-0.5rem)] justify-between gap-4",
                         index === active && "bg-surface-2",
+                        option.disabled && "pointer-events-none opacity-40",
                       )}
                       onClick={() => pick(index)}
                       onMouseDown={(event) => {
