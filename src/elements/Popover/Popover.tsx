@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useExitPresence } from "../../hooks/index.ts";
-import { clampViewportX, FLOAT_MARGIN } from "../../lib/float.ts";
+import { clampViewportX } from "../../lib/float.ts";
 import { cn, GLASS } from "../../styles/index.ts";
 
 export interface PopoverProps {

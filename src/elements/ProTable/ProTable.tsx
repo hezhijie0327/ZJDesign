@@ -91,7 +91,7 @@ export function ProTable<T>({ rows, columns, pageSize, rowKey, onRowClick, label
               {columns.map((column) => (
                 <td
                   className={cn(
-                    "px-4 py-2 text-ink-2",
+                    TABLE_TD,
                     column.align === "end" ? "text-right" : column.align === "center" ? "text-center" : "text-left",
                     column.className,
                   )}

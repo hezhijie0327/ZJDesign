@@ -1,6 +1,6 @@
 import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
 
-import { cn, INPUT, INPUT_IDLE, INPUT_INVALID } from "../../styles/index.ts";
+import { cn, INPUT, INPUT_INVALID } from "../../styles/index.ts";
 
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "prefix" | "suffix"> {
   /** Leading slot (icon / unit); muted, non-interactive */
