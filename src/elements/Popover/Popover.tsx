@@ -31,7 +31,10 @@ export interface PopoverProps {
  *  the viewport minus its margins drops side alignment entirely and pins
  *  at FLOAT_MARGIN from each edge — a narrow phone never sees a panel
  *  spill an edge or slide under a bar. DOM-anchored positioning (with its
- *  containing-block and over-constrained-margin traps) is gone. */
+ *  containing-block and over-constrained-margin traps) is gone. An anchor
+ *  inside a family bar (NavBar, marked data-zj-bar) measures the BAR's
+ *  edge as its vertical baseline — the panel clears the chrome, not the
+ *  centered control. */
 export function Popover({
   open,
   onClose,
@@ -55,6 +58,14 @@ export function Popover({
     const panel = panelRef.current;
     if (!anchor || !panel) return;
     const rect = anchor.getBoundingClientRect();
+    // When the anchor rides inside a family bar (NavBar marks itself
+    // data-zj-bar), the panel clears the BAR's edge, not the button's — an
+    // 8px offset from a control vertically centered in the 56px bar lands
+    // flush on the bar's hairline (zero visible gap).
+    const bar = anchor.closest("[data-zj-bar]");
+    const barRect = bar instanceof HTMLElement ? bar.getBoundingClientRect() : null;
+    const baseBottom = barRect ? barRect.bottom : rect.bottom;
+    const baseTop = barRect ? barRect.top : rect.top;
     const width = panel.offsetWidth || 304; // the w-76 default, pre-measure
     const vw = document.documentElement.clientWidth;
 
@@ -62,8 +73,8 @@ export function Popover({
       // Pin: side alignment has no room. Fixed at the viewport margins,
       // vertically following the anchor with the same flip, height capped
       // to the room found.
-      const roomBelow = window.innerHeight - FLOAT_MARGIN - rect.bottom;
-      const roomAbove = rect.top - FLOAT_MARGIN;
+      const roomBelow = window.innerHeight - FLOAT_MARGIN - baseBottom;
+      const roomAbove = baseTop - FLOAT_MARGIN;
       const below = side === "top" ? false : side === "bottom" ? true : roomBelow >= 160 || roomBelow >= roomAbove;
       setPinned(true);
       setPos(
@@ -71,14 +82,14 @@ export function Popover({
           ? {
               left: FLOAT_MARGIN,
               right: FLOAT_MARGIN,
-              top: Math.round(rect.bottom + 8),
+              top: Math.round(baseBottom + 8),
               maxHeight: Math.max(120, Math.round(roomBelow - 8)),
               visibility: "visible",
             }
           : {
               left: FLOAT_MARGIN,
               right: FLOAT_MARGIN,
-              bottom: Math.round(window.innerHeight - rect.top + 8),
+              bottom: Math.round(window.innerHeight - baseTop + 8),
               maxHeight: Math.max(120, Math.round(roomAbove - 8)),
               visibility: "visible",
             },
@@ -91,8 +102,8 @@ export function Popover({
     if (align === "end") desired = rect.right - width;
     else if (align === "center") desired = rect.left + rect.width / 2 - width / 2;
     const left = clampViewportX(desired, width);
-    const roomBelow = window.innerHeight - FLOAT_MARGIN - rect.bottom;
-    const roomAbove = rect.top - FLOAT_MARGIN;
+    const roomBelow = window.innerHeight - FLOAT_MARGIN - baseBottom;
+    const roomAbove = baseTop - FLOAT_MARGIN;
     const below =
       side === "top"
         ? false
@@ -101,8 +112,8 @@ export function Popover({
           : roomBelow >= (panel.offsetHeight || 40) + 8 || roomBelow >= roomAbove;
     setPos({
       left: Math.round(left),
-      top: below ? Math.round(rect.bottom + 8) : undefined,
-      bottom: below ? undefined : Math.round(window.innerHeight - rect.top + 8),
+      top: below ? Math.round(baseBottom + 8) : undefined,
+      bottom: below ? undefined : Math.round(window.innerHeight - baseTop + 8),
       maxHeight: Math.max(120, Math.round((below ? roomBelow : roomAbove) - 8)),
       maxWidth: vw - FLOAT_MARGIN * 2,
       visibility: "visible",
