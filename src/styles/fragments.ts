@@ -92,8 +92,20 @@ export const EYEBROW = "font-mono text-xs uppercase tracking-[0.2em] text-ink-3"
  *  scales with the wordmark font size; the 0.14em lead is part of the signature) */
 export const BRAND_DOT = "ms-[0.14em] inline-block size-[0.25em] rounded-full bg-accent-strong";
 
-/** Input base: rounded field on the surface ground with an accent focus ring */
-export const INPUT = "rounded-lg border border-line bg-surface px-3 text-sm transition-colors focus:ring-accent/30";
+/** Field shell base: the bordered surface ground every input family member
+ *  rides (Input / Textarea / Combobox / AutoComplete / Select / ColorPicker
+ *  triggers). Size, padding and layout stay at the call site — the shell
+ *  owns shape, ground, type, and the disabled treatment. Compose
+ *  cn(INPUT, INPUT_IDLE) for a native field, swap INPUT_IDLE for
+ *  INPUT_INVALID when invalid; a wrapped shell (Input's prefix/suffix span)
+ *  re-states the focus treatment with focus-within: instead of focus:. */
+export const INPUT =
+  "rounded-lg border bg-surface text-sm text-ink transition-colors outline-none placeholder:text-ink-3 disabled:pointer-events-none disabled:opacity-40";
+/** Idle + focus treatment: hairline border, warm hover edge, the accent
+ *  ring on focus (keyboard included — outline-none is safe, the ring shows). */
+export const INPUT_IDLE = "border-line hover:border-ink-3/40 focus:border-ink-3/40 focus:ring-2 focus:ring-accent/30";
+/** The invalid state: the danger edge (pair with INPUT). */
+export const INPUT_INVALID = "border-danger/60";
 
 /** Floating panel (canvas chrome / overlay panels): tighter radius + pop shadow */
 export const PANEL = "rounded-xl border border-line bg-surface shadow-pop";

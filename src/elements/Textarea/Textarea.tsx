@@ -1,6 +1,6 @@
 import { forwardRef, type TextareaHTMLAttributes } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn, INPUT, INPUT_IDLE, INPUT_INVALID } from "../../styles/index.ts";
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   invalid?: boolean;
@@ -18,8 +18,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       ref={ref}
       rows={rows}
       className={cn(
-        "w-full resize-y rounded-lg border bg-surface px-3 py-2 text-sm leading-relaxed text-ink transition-colors outline-none placeholder:text-ink-3 focus:ring-2 focus:ring-accent/30 disabled:opacity-40",
-        invalid ? "border-danger/60" : "border-line focus:border-ink-3/40",
+        INPUT,
+        "w-full resize-y px-3 py-2 leading-relaxed",
+        invalid ? INPUT_INVALID : INPUT_IDLE,
         className,
       )}
       {...props}

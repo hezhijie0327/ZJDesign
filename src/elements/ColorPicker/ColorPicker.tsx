@@ -2,7 +2,7 @@ import { Check } from "lucide-react";
 import { useId, useMemo, useRef, useState } from "react";
 
 import { type Hsv, hexToHsv, hsvToHex } from "../../lib/color.ts";
-import { cn } from "../../styles/index.ts";
+import { cn, INPUT } from "../../styles/index.ts";
 import { type ColorSwatch, ColorSwatches } from "../ColorSwatches/index.ts";
 import { Popover } from "../Popover/index.ts";
 
@@ -85,7 +85,7 @@ export function ColorPicker({
       <button
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="inline-flex h-10 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm text-ink transition-colors hover:border-ink-3/40 disabled:pointer-events-none disabled:opacity-40"
+        className={cn(INPUT, "inline-flex h-10 items-center gap-2 px-3 hover:border-ink-3/40")}
         disabled={disabled}
         id={id}
         onClick={() => setOpen((v) => !v)}

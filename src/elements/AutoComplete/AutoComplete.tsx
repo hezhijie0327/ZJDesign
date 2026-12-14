@@ -1,6 +1,6 @@
 import { type ReactNode, useId, useRef, useState } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn, INPUT, INPUT_IDLE } from "../../styles/index.ts";
 import { Popover } from "../Popover/index.ts";
 
 export interface AutoCompleteOption {
@@ -62,11 +62,7 @@ export function AutoComplete({
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={label}
-        className={cn(
-          "h-10 w-full rounded-lg border bg-surface px-3 text-sm text-ink transition-colors outline-none placeholder:text-ink-3 focus:ring-2 focus:ring-accent/30",
-          "border-line focus:border-ink-3/40",
-          disabled && "opacity-40",
-        )}
+        className={cn(INPUT, "h-10 w-full px-3", INPUT_IDLE, disabled && "opacity-40")}
         disabled={disabled}
         onBlur={() => {
           setOpen(false);
