@@ -200,7 +200,3 @@ export function HotkeyInputDemo() {
     </DemoCard>
   );
 }
-
-export function FolderIcon() {
-  return <FolderOpen className="size-3.5" />;
-}

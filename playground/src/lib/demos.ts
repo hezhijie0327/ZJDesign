@@ -40,6 +40,40 @@ export interface DemoGroup {
 
 export const GROUPS: DemoGroup[] = [
   {
+    id: "tokens",
+    nameKey: "section.tokens",
+    demos: [
+      {
+        id: "palette",
+        title: "Palette",
+        titleKey: `demoTitle.tokens.palette` as StringKey,
+        descKey: "demo.tokens.palette",
+        component: demo("tokens", "PaletteDemo"),
+      },
+      {
+        id: "phi",
+        title: "Golden-ratio scales",
+        titleKey: `demoTitle.tokens.phi` as StringKey,
+        descKey: "demo.tokens.phi",
+        component: demo("tokens", "PhiDemo"),
+      },
+      {
+        id: "spacing",
+        title: "Spacing",
+        titleKey: `demoTitle.tokens.spacing` as StringKey,
+        descKey: "demo.tokens.spacing",
+        component: demo("tokens", "SpacingDemo"),
+      },
+      {
+        id: "motion",
+        title: "Motion",
+        titleKey: `demoTitle.tokens.motion` as StringKey,
+        descKey: "demo.tokens.motion",
+        component: demo("tokens", "MotionDemo"),
+      },
+    ],
+  },
+  {
     id: "atoms",
     nameKey: "section.atoms",
     demos: [
@@ -1626,40 +1660,6 @@ export const GROUPS: DemoGroup[] = [
         descKey: "demo.virtualInput.touchpad",
         titleKey: `demoTitle.virtualInput.touchpad` as StringKey,
         component: demo("virtual-input", "TouchpadDemo"),
-      },
-    ],
-  },
-  {
-    id: "tokens",
-    nameKey: "section.tokens",
-    demos: [
-      {
-        id: "palette",
-        title: "Palette",
-        titleKey: `demoTitle.tokens.palette` as StringKey,
-        descKey: "demo.tokens.palette",
-        component: demo("tokens", "PaletteDemo"),
-      },
-      {
-        id: "phi",
-        title: "Golden-ratio scales",
-        titleKey: `demoTitle.tokens.phi` as StringKey,
-        descKey: "demo.tokens.phi",
-        component: demo("tokens", "PhiDemo"),
-      },
-      {
-        id: "spacing",
-        title: "Spacing",
-        titleKey: `demoTitle.tokens.spacing` as StringKey,
-        descKey: "demo.tokens.spacing",
-        component: demo("tokens", "SpacingDemo"),
-      },
-      {
-        id: "motion",
-        title: "Motion",
-        titleKey: `demoTitle.tokens.motion` as StringKey,
-        descKey: "demo.tokens.motion",
-        component: demo("tokens", "MotionDemo"),
       },
     ],
   },

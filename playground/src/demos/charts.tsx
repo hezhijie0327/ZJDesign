@@ -28,8 +28,6 @@ const SHARES = [
 ];
 const TREND = [42, 38, 51, 47, 63, 58, 72, 66, 81, 74, 90, 84];
 // a price-like series crossing its reference — the two-tone reading
-const SEGMENTS = [108, 112, 105, 99, 103, 110, 116, 108, 101, 97, 104, 111, 118];
-void SEGMENTS;
 
 export function StatCardDemo() {
   const { t } = useT();
