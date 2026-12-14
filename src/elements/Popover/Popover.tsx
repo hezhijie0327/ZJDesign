@@ -1,7 +1,8 @@
 import type { RefObject } from "react";
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useExitPresence } from "../../hooks/index.ts";
-import { clampViewportX } from "../../lib/float.ts";
+import { clampViewportX, FLOAT_MARGIN } from "../../lib/float.ts";
 import { cn, GLASS } from "../../styles/index.ts";
 
 export interface PopoverProps {
@@ -18,9 +19,19 @@ export interface PopoverProps {
   anchorRef: RefObject<HTMLElement | null>;
 }
 
-/** Anchored floating panel (CARD, fade-up, fade-out exit). Closes on outside
- *  pointerdown and Escape; one instance per trigger — the caller owns the
- *  open state; the exit window rides useExitPresence (the motion contract). */
+/** Anchored floating panel (glass, pop entrance, fade-out exit). Closes on
+ *  outside pointerdown, Escape, and page scroll; one instance per trigger —
+ *  the caller owns the open state; the exit window rides useExitPresence
+ *  (the motion contract).
+ *
+ *  The panel PORTALS to the body and places itself FIXED from the anchor's
+ *  live rect (the same engine as Dropdown): clamped to the viewport on the
+ *  x axis, flipped above the anchor when the room below is short, and
+ *  height-capped to the room it actually gets. A panel at least as wide as
+ *  the viewport minus its margins drops side alignment entirely and pins
+ *  at FLOAT_MARGIN from each edge — a narrow phone never sees a panel
+ *  spill an edge or slide under a bar. DOM-anchored positioning (with its
+ *  containing-block and over-constrained-margin traps) is gone. */
 export function Popover({
   open,
   onClose,
@@ -32,37 +43,70 @@ export function Popover({
 }: PopoverProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const { render, closing } = useExitPresence(open);
-  const [resolvedSide, setResolvedSide] = useState<"bottom" | "top">(side === "top" ? "top" : "bottom");
-  const [shiftX, setShiftX] = useState(0);
+  const [pos, setPos] = useState<CSSProperties | null>(null);
+  const [pinned, setPinned] = useState(false);
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
-  // Auto placement: flip above the anchor when the panel cannot fit below
-  // it, and clamp the horizontal position so a start/end-aligned panel
-  // never spills the viewport on narrow screens (margin shifts work for
-  // all three align anchors and never fight the entrance transform).
-  // A layout effect settles both before the first paint — no flicker.
+  // Placement settles in a layout effect before the first paint — the panel
+  // mounts hidden, is measured, and unhides placed. Re-measured per open.
   useLayoutEffect(() => {
-    // the panel only exists once useExitPresence renders it — measuring
-    // before that (the first frame after `open`) reads null refs
     if (!open || !render) return;
     const anchor = anchorRef.current;
     const panel = panelRef.current;
     if (!anchor || !panel) return;
-    if (side !== "auto") {
-      setResolvedSide(side);
-    } else {
-      const rect = anchor.getBoundingClientRect();
-      const spaceBelow = window.innerHeight - rect.bottom;
-      const spaceAbove = rect.top;
-      const needed = panel.offsetHeight + 8; // the mt-2/mb-2 gap
-      setResolvedSide(spaceBelow >= needed || spaceBelow >= spaceAbove ? "bottom" : "top");
-    }
-    const width = panel.offsetWidth;
     const rect = anchor.getBoundingClientRect();
+    const width = panel.offsetWidth || 304; // the w-76 default, pre-measure
+    const vw = document.documentElement.clientWidth;
+
+    if (width >= vw - FLOAT_MARGIN * 2) {
+      // Pin: side alignment has no room. Fixed at the viewport margins,
+      // vertically following the anchor with the same flip, height capped
+      // to the room found.
+      const roomBelow = window.innerHeight - FLOAT_MARGIN - rect.bottom;
+      const roomAbove = rect.top - FLOAT_MARGIN;
+      const below = side === "top" ? false : side === "bottom" ? true : roomBelow >= 160 || roomBelow >= roomAbove;
+      setPinned(true);
+      setPos(
+        below
+          ? {
+              left: FLOAT_MARGIN,
+              right: FLOAT_MARGIN,
+              top: Math.round(rect.bottom + 8),
+              maxHeight: Math.max(120, Math.round(roomBelow - 8)),
+              visibility: "visible",
+            }
+          : {
+              left: FLOAT_MARGIN,
+              right: FLOAT_MARGIN,
+              bottom: Math.round(window.innerHeight - rect.top + 8),
+              maxHeight: Math.max(120, Math.round(roomAbove - 8)),
+              visibility: "visible",
+            },
+      );
+      return;
+    }
+
+    setPinned(false);
     let desired = rect.left;
     if (align === "end") desired = rect.right - width;
     else if (align === "center") desired = rect.left + rect.width / 2 - width / 2;
-    setShiftX(clampViewportX(desired, width) - desired);
+    const left = clampViewportX(desired, width);
+    const roomBelow = window.innerHeight - FLOAT_MARGIN - rect.bottom;
+    const roomAbove = rect.top - FLOAT_MARGIN;
+    const below =
+      side === "top"
+        ? false
+        : side === "bottom"
+          ? true
+          : roomBelow >= (panel.offsetHeight || 40) + 8 || roomBelow >= roomAbove;
+    setPos({
+      left: Math.round(left),
+      top: below ? Math.round(rect.bottom + 8) : undefined,
+      bottom: below ? undefined : Math.round(window.innerHeight - rect.top + 8),
+      maxHeight: Math.max(120, Math.round((below ? roomBelow : roomAbove) - 8)),
+      maxWidth: vw - FLOAT_MARGIN * 2,
+      visibility: "visible",
+    });
   }, [open, render, side, align, anchorRef]);
 
   useEffect(() => {
@@ -98,36 +142,46 @@ export function Popover({
         onClose();
       }
     };
+    // a fixed panel cannot follow its trigger — close on page scroll/resize,
+    // but let the panel itself scroll (touch users browsing long panels)
+    const onMove = (event: Event) => {
+      if (panelRef.current?.contains(event.target as Node)) {
+        return;
+      }
+      onClose();
+    };
     document.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("keydown", onKey, true);
+    window.addEventListener("scroll", onMove, true);
+    window.addEventListener("resize", onMove);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("scroll", onMove, true);
+      window.removeEventListener("resize", onMove);
     };
   }, [open, onClose, anchorRef]);
 
   if (!render) return null;
 
-  const alignClass = align === "center" ? "left-1/2 -translate-x-1/2" : align === "start" ? "left-0" : "right-0";
-  const sideClass = resolvedSide === "bottom" ? "top-full mt-2" : "bottom-full mb-2";
-
-  return (
+  const panel = createPortal(
     <div
       ref={panelRef}
       inert={closing || undefined}
-      style={shiftX !== 0 ? { marginLeft: `${shiftX}px` } : undefined}
+      style={pos ?? { visibility: "hidden" }}
       className={cn(
         GLASS,
         "rounded-xl",
+        "fixed z-90 overflow-y-auto overscroll-contain shadow-pop",
+        pinned ? "" : "w-76",
         closing ? "animate-fade-out" : "animate-pop",
-        "absolute z-90 w-76 overflow-y-auto overscroll-contain shadow-pop",
-        "max-h-[min(calc(100dvh-9rem),24rem)] max-w-[calc(100vw-1rem)]",
-        sideClass,
-        alignClass,
+        pinned ? "" : "max-h-[min(calc(100dvh-9rem),24rem)]",
         className,
       )}
     >
       {children}
-    </div>
+    </div>,
+    document.body,
   );
+  return panel;
 }
