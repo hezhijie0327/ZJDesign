@@ -40,6 +40,47 @@ export interface DemoGroup {
 
 export const GROUPS: DemoGroup[] = [
   {
+    id: "atoms",
+    nameKey: "section.atoms",
+    demos: [
+      {
+        id: "badge",
+        title: "Badge",
+        titleKey: `demoTitle.atoms.badge` as StringKey,
+        descKey: "demo.atoms.badge",
+        component: demo("atoms", "BadgeDemo"),
+      },
+      {
+        id: "avatar",
+        title: "Avatar",
+        titleKey: `demoTitle.atoms.avatar` as StringKey,
+        descKey: "demo.atoms.avatar",
+        component: demo("atoms", "AvatarDemo"),
+      },
+      {
+        id: "spinner-skeleton",
+        title: "Spinner & Skeleton",
+        titleKey: `demoTitle.atoms.spinnerSkeleton` as StringKey,
+        descKey: "demo.atoms.spinnerSkeleton",
+        component: demo("atoms", "SpinnerSkeletonDemo"),
+      },
+      {
+        id: "image-atom",
+        title: "Image & ImageGrid",
+        titleKey: `demoTitle.atoms.image` as StringKey,
+        descKey: "demo.atoms.image",
+        component: demo("atoms", "ImageAtomDemo"),
+      },
+      {
+        id: "readouts",
+        title: "Readouts & Text",
+        titleKey: `demoTitle.atoms.readouts` as StringKey,
+        descKey: "demo.atoms.readouts",
+        component: demo("atoms", "ReadoutsDemo"),
+      },
+    ],
+  },
+  {
     id: "controls",
     nameKey: "section.controls",
     demos: [
@@ -1563,6 +1604,13 @@ export const GROUPS: DemoGroup[] = [
         titleKey: `demoTitle.tokens.palette` as StringKey,
         descKey: "demo.tokens.palette",
         component: demo("tokens", "PaletteDemo"),
+      },
+      {
+        id: "phi",
+        title: "Golden-ratio scales",
+        titleKey: `demoTitle.tokens.phi` as StringKey,
+        descKey: "demo.tokens.phi",
+        component: demo("tokens", "PhiDemo"),
       },
       {
         id: "spacing",

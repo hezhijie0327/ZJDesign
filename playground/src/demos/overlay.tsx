@@ -1,4 +1,5 @@
 import {
+  Alert,
   Button,
   ClampReveal,
   Collapse,
@@ -13,7 +14,7 @@ import {
   toast,
 } from "@hezhijie0327/zjdesign";
 import { useExitPresence } from "@hezhijie0327/zjdesign/hooks";
-import { ALERT_DANGER, cn, DIVIDE_LIST, LIST_ROW, META } from "@hezhijie0327/zjdesign/styles";
+import { cn, DIVIDE_LIST, LIST_ROW, META } from "@hezhijie0327/zjdesign/styles";
 import { Check, Menu, Send, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
@@ -137,11 +138,22 @@ export function MobileMenuDemo() {
 
 export function AlertDemo() {
   const { t } = useT();
+  const tones = ["info", "ok", "warning", "danger"] as const;
   return (
-    <DemoCard>
-      <div className={ALERT_DANGER} role="alert">
-        {t("alert.body")}
+    <DemoCard className="space-y-6">
+      <div className="space-y-3">
+        {tones.map((tone) => (
+          <Alert
+            actions={tone === "danger" ? <Button variant="danger">{t("alert.retry")}</Button> : undefined}
+            key={tone}
+            title={t(`demo.overlay.alertTitle.${tone}`)}
+            tone={tone}
+          >
+            {t("alert.body")}
+          </Alert>
+        ))}
       </div>
+      <p className="text-xs text-ink-3">{t("demo.overlay.alertNote")}</p>
     </DemoCard>
   );
 }
