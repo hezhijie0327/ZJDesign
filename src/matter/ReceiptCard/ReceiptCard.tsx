@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { cn, RECEIPT_LEADER } from "../../styles/index.ts";
+import { CARD_TITLE_SM, cn, RECEIPT_LEADER } from "../../styles/index.ts";
 
 export interface ReceiptLine {
   label: ReactNode;
@@ -32,7 +32,7 @@ export function ReceiptCard({ title, meta, lines, total, totalLabel, stamp, clas
     <article className={cn("w-fit font-mono text-sm shadow-card", className)}>
       <div className="paper-receipt relative px-6 py-7">
         <header className="border-b border-dashed border-line pb-3 text-center">
-          <h3 className="font-serif text-base font-bold tracking-wide text-ink">{title}</h3>
+          <h3 className={cn(CARD_TITLE_SM, "tracking-wide")}>{title}</h3>
           {meta ? <p className="mt-1 text-xs tracking-[0.15em] text-ink-3">{meta}</p> : null}
         </header>
         <dl className="space-y-2.5 py-4">

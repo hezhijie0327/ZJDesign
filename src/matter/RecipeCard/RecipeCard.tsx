@@ -1,7 +1,7 @@
 import { Clock, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { CARD_HOVER, cn } from "../../styles/index.ts";
+import { CARD_HOVER, CARD_TITLE_SM, cn } from "../../styles/index.ts";
 
 export interface RecipeCardProps {
   title: ReactNode;
@@ -52,7 +52,7 @@ export function RecipeCard({ title, cover, tag, minutes, servings, ingredients, 
         ) : null}
       </div>
       <div className="p-4">
-        <h3 className="font-serif text-base font-bold text-ink transition-colors group-hover:text-accent">{title}</h3>
+        <h3 className={cn(CARD_TITLE_SM, "transition-colors group-hover:text-accent")}>{title}</h3>
         {minutes !== undefined || servings !== undefined ? (
           <p className="mt-1.5 flex items-center gap-3 font-mono text-[11px] text-ink-3">
             {minutes !== undefined ? (

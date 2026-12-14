@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { useZjT } from "../../i18n/index.ts";
-import { cn } from "../../styles/index.ts";
+import { cn, PAGER_BTN, SCROLLBAR_NONE } from "../../styles/index.ts";
 
 export interface CarouselProps {
   /** Slides — any nodes; each rides one full-width snap cell */
@@ -32,7 +32,10 @@ export function Carousel({ slides, label, noArrows, className }: CarouselProps) 
   return (
     <div className={cn("relative", className)} role="region" aria-label={label} aria-roledescription="carousel">
       <div
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:flex [&>*]:w-full [&>*]:shrink-0 [&>*]:snap-center [&>*]:items-center [&>*]:justify-center [&>*]:min-h-24"
+        className={cn(
+          SCROLLBAR_NONE,
+          "flex snap-x snap-mandatory gap-4 overflow-x-auto pb-1 [&>*]:flex [&>*]:w-full [&>*]:shrink-0 [&>*]:snap-center [&>*]:items-center [&>*]:justify-center [&>*]:min-h-24",
+        )}
         onScroll={(event) => {
           const el = event.currentTarget;
           setIndex(Math.round(el.scrollLeft / Math.max(el.clientWidth, 1)));
@@ -49,7 +52,10 @@ export function Carousel({ slides, label, noArrows, className }: CarouselProps) 
         <>
           <button
             aria-label={t("carousel.prev")}
-            className="absolute top-1/2 left-0 grid size-8 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface text-ink-2 shadow-pop transition-colors hover:text-ink disabled:pointer-events-none disabled:opacity-30"
+            className={cn(
+              PAGER_BTN,
+              "absolute top-1/2 left-0 size-8 -translate-y-1/2 border border-line bg-surface shadow-pop hover:text-ink disabled:opacity-30",
+            )}
             disabled={index <= 0}
             onClick={() => scrollTo(index - 1)}
             type="button"
@@ -58,7 +64,10 @@ export function Carousel({ slides, label, noArrows, className }: CarouselProps) 
           </button>
           <button
             aria-label={t("carousel.next")}
-            className="absolute top-1/2 right-0 grid size-8 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface text-ink-2 shadow-pop transition-colors hover:text-ink disabled:pointer-events-none disabled:opacity-30"
+            className={cn(
+              PAGER_BTN,
+              "absolute top-1/2 right-0 size-8 -translate-y-1/2 border border-line bg-surface shadow-pop hover:text-ink disabled:opacity-30",
+            )}
             disabled={index >= slides.length - 1}
             onClick={() => scrollTo(index + 1)}
             type="button"

@@ -1,12 +1,13 @@
 import { ChevronLeft } from "lucide-react";
 
 import { useZjT } from "../../i18n/index.ts";
+import { CHIP_OUTLINE_SM, CHIP_OUTLINE_SM_IDLE, cn } from "../../styles/index.ts";
 
-/** The cap-chip recipe (the 12px meta-row toggle tier, min-h-6): the four
- *  call sites used to hand-type this byte-identical string and one of them
- *  had already drifted to an 11px clickable tier. */
-export const CAP_CHIP_CLASS =
-  "mt-2 ms-1 inline-flex min-h-6 items-center gap-1 rounded-full border border-line px-2 text-xs text-ink-3 transition-colors hover:text-ink";
+/** The cap-chip recipe (the 12px meta-row toggle tier): the CHIP_OUTLINE_SM
+ *  chip with its idle colors plus the meta-row placement — the fragment the
+ *  callers pass back in, so the "+N ⇄ ‹ show less" toggle never drifts off
+ *  the chip family again. */
+export const CAP_CHIP_CLASS = cn(CHIP_OUTLINE_SM, CHIP_OUTLINE_SM_IDLE, "mt-2 ms-1 px-2 hover:text-ink");
 
 /**
  * The one "+N ⇄ ‹ show less" chip for cap-and-expand rows (engines lines,

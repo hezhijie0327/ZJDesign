@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { BareLink, type LinkComponent } from "../../atoms/link.tsx";
 import { useZjT } from "../../i18n/index.ts";
-import { CARD, cn, META } from "../../styles/index.ts";
+import { CARD_HOVER_LIFT, cn, META } from "../../styles/index.ts";
 
 export interface PostNavLinkItem {
   slug: string;
@@ -39,7 +39,7 @@ export function PostNav({ prev, next, hrefBase = "/", hrefFor, linkComponent, la
     next: labels?.next ?? t("post.next"),
   };
   const Link = linkComponent ?? BareLink;
-  const cardClass = cn(CARD, "p-4 transition-all hover:-translate-y-0.5 hover:border-accent hover:shadow-pop");
+  const cardClass = cn(CARD_HOVER_LIFT, "p-4 hover:border-accent");
   return (
     <nav
       aria-label={L.nav}

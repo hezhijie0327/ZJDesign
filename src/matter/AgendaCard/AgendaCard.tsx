@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { CARD, cn } from "../../styles/index.ts";
+import { CARD, CARD_TITLE_SM, cn } from "../../styles/index.ts";
 
 export interface AgendaSlot {
   /** The time cell (mono): "09:00" */
@@ -27,9 +27,7 @@ export interface AgendaCardProps {
 export function AgendaCard({ title, slots, className }: AgendaCardProps) {
   return (
     <article className={cn(CARD, "overflow-hidden", className)}>
-      {title ? (
-        <h3 className="border-b border-line/70 px-5 py-3 font-serif text-base font-bold text-ink">{title}</h3>
-      ) : null}
+      {title ? <h3 className={cn("border-b border-line/70 px-5 py-3", CARD_TITLE_SM)}>{title}</h3> : null}
       <ul className="divide-y divide-line/60">
         {slots.map((slot, i) => (
           <li

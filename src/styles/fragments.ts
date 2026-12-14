@@ -175,6 +175,9 @@ export const BTN_BLOCK = "w-full justify-center";
 
 /** Editorial card title: serif, tight, one step above body. */
 export const CARD_TITLE = "font-serif text-xl font-semibold tracking-tight text-ink";
+/** The scene-card title tier: the same serif voice at the text-base
+ *  bold face (AgendaCard / RecipeCard / ReceiptCard headers). */
+export const CARD_TITLE_SM = "font-serif text-base font-bold text-ink";
 
 /** Loose body copy (descriptions under titles, note bodies). */
 export const BODY = "text-sm leading-relaxed text-ink-2";

@@ -3,11 +3,8 @@ import type { ReactNode } from "react";
 import { IconButton, type IconButtonProps } from "../../atoms/IconButton/index.ts";
 import { type CopyValue, useCopy } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { cn } from "../../styles/index.ts";
+import { cn, OUTLINE_PILL } from "../../styles/index.ts";
 import { toast } from "../Toast/index.ts";
-
-const PILL = "inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[13px] transition-colors";
-const PILL_IDLE = "text-ink-2 hover:border-accent hover:text-accent";
 
 export type CopyFeedback = "swap" | "toast";
 
@@ -70,7 +67,7 @@ export function CopyButton({
     return (
       <button
         aria-label={resolvedLabel}
-        className={cn(PILL, copied ? "border-ok text-ok" : PILL_IDLE, className)}
+        className={cn(OUTLINE_PILL, "h-9 bg-surface px-3 py-0", copied && "border-ok text-ok", className)}
         onClick={onCopy}
         type="button"
       >
