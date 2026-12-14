@@ -1,5 +1,5 @@
 import { ListTree } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Popover } from "../../../elements/Popover/Popover.tsx";
 import { scrollIntoViewAnimated } from "../../../hooks/index.ts";
@@ -8,9 +8,15 @@ import { extractToc } from "../../../markdown/slug.ts";
 import { cn, EYEBROW } from "../../../styles/index.ts";
 
 export interface AnswerTocProps {
-  /** The answer's raw markdown (citations and streaming tails stripped —
-   *  anything that would leave stray `#` lines is fine to leave in) */
+  /** The answer's raw markdown — the FALLBACK outline when no scope is
+   *  given (hosts that stamp slug ids on their headings) */
   markdown: string;
+  /** The rendered answer column. When present the toc reads the LIVE
+   *  heading elements instead of parsing markdown: every renderer's anchor
+   *  scheme works (MarkdownAnswer stamps no ids at all; DocumentView's
+   *  anchors ride its <section> wrappers), and a row scrolls to the
+   *  element itself — no id convention to drift. */
+  scopeRef?: RefObject<HTMLElement | null>;
   label?: string;
   /** Below this many headings the toc renders nothing (a short answer
    *  needs no in-page navigation) */
@@ -22,18 +28,81 @@ export interface AnswerTocProps {
   className?: string;
 }
 
-/** The AI answer's "on this page": the settled report's h2/h3 outline (the
- *  same slug rule MarkdownAnswer stamps onto its headings), each row an
- *  animated jump to the heading in the answer column. "card" rides the run
- *  rail wherever the host puts its structure/attachments cards; "floating"
- *  keeps phones covered, where the rail stacks below a full screen of
- *  report and would bury the outline after the body. */
-export function AnswerToc({ markdown, label, minItems = 3, variant = "card", className }: AnswerTocProps) {
+interface TocRow {
+  /** the element the row scrolls to (the heading, or its anchored section) */
+  el: HTMLElement;
+  text: string;
+  depth: 2 | 3;
+}
+
+/** The AI answer's "on this page": the settled report's h2/h3 outline,
+ *  each row an animated jump to the heading in the answer column. Reads
+ *  the live DOM when a scope is given (renderer-agnostic), else falls
+ *  back to the markdown slugs. "card" rides the run rail wherever the
+ *  host puts its structure/attachments cards; "floating" keeps phones
+ *  covered, where the rail stacks below a full screen of report. */
+export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "card", className }: AnswerTocProps) {
   const t = useZjT();
-  const items = useMemo(() => extractToc(markdown), [markdown]);
+  const slugItems = useMemo(() => extractToc(markdown), [markdown]);
+  const [domRows, setDomRows] = useState<TocRow[] | null>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
   const [floatingOpen, setFloatingOpen] = useState(false);
-  if (items.length < minItems) {
+
+  // live collection: the answer streams and folds, so the outline re-reads
+  // its headings on every settled mutation (rAF-coalesced)
+  useEffect(() => {
+    const root = scopeRef?.current;
+    if (!root) {
+      return;
+    }
+    let raf = 0;
+    const collect = () => {
+      const rows: TocRow[] = [];
+      for (const el of root.querySelectorAll<HTMLElement>("h2, h3")) {
+        const text = (el.textContent ?? "").trim();
+        if (!text || el.hasAttribute("data-zjs-pane-title")) {
+          continue;
+        }
+        // the anchor: the nearest anchored section (DocumentView's scheme)
+        // or the heading itself (MarkdownAnswer stamps no ids)
+        rows.push({ el: el.closest<HTMLElement>("section[id]") ?? el, text, depth: el.tagName === "H3" ? 3 : 2 });
+      }
+      setDomRows(rows);
+    };
+    const schedule = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(collect);
+    };
+    collect();
+    const observer = new MutationObserver(schedule);
+    observer.observe(root, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [scopeRef]);
+
+  const rows: TocRow[] =
+    scopeRef && domRows && domRows.length > 0
+      ? domRows
+      : slugItems.map((item) => ({
+          el: null as unknown as HTMLElement,
+          text: item.text,
+          depth: item.depth,
+        }));
+  const jump = (row: TocRow) => {
+    if (row.el) {
+      scrollIntoViewAnimated(row.el);
+      return;
+    }
+    // slug fallback: hosts that stamp matching ids
+    const slug = slugItems.find((item) => item.text === row.text);
+    const heading = slug ? document.getElementById(slug.id) : null;
+    if (heading) {
+      scrollIntoViewAnimated(heading);
+    }
+  };
+  if (rows.length < minItems) {
     return null;
   }
 
@@ -55,23 +124,20 @@ export function AnswerToc({ markdown, label, minItems = 3, variant = "card", cla
         </button>
         <Popover open={floatingOpen} onClose={() => setFloatingOpen(false)} anchorRef={fabRef} side="top" align="end">
           <ul className="space-y-0.5 p-3">
-            {items.map((item) => (
-              <li key={item.id}>
+            {rows.map((row, index) => (
+              <li key={`${index}-${row.text}`}>
                 <button
                   className={cn(
                     "block w-full cursor-pointer py-1 text-start text-sm text-ink-3 transition-colors hover:text-ink",
-                    item.depth === 3 ? "ps-7" : "ps-2",
+                    row.depth === 3 ? "ps-7" : "ps-2",
                   )}
                   onClick={() => {
                     setFloatingOpen(false);
-                    const heading = document.getElementById(item.id);
-                    if (heading) {
-                      scrollIntoViewAnimated(heading);
-                    }
+                    jump(row);
                   }}
                   type="button"
                 >
-                  {item.text}
+                  {row.text}
                 </button>
               </li>
             ))}
@@ -89,22 +155,17 @@ export function AnswerToc({ markdown, label, minItems = 3, variant = "card", cla
         {label ?? t("toc.label")}
       </p>
       <ul className="space-y-0.5 border-l border-line">
-        {items.map((item) => (
-          <li key={item.id}>
+        {rows.map((row, index) => (
+          <li key={`${index}-${row.text}`}>
             <button
               className={cn(
                 "-ml-px block w-full cursor-pointer border-l border-transparent py-1 text-start text-sm text-ink-3 transition-colors hover:border-accent hover:text-ink",
-                item.depth === 3 ? "pl-7" : "pl-4",
+                row.depth === 3 ? "pl-7" : "pl-4",
               )}
-              onClick={() => {
-                const heading = document.getElementById(item.id);
-                if (heading) {
-                  scrollIntoViewAnimated(heading);
-                }
-              }}
+              onClick={() => jump(row)}
               type="button"
             >
-              {item.text}
+              {row.text}
             </button>
           </li>
         ))}
