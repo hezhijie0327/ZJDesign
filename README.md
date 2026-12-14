@@ -21,7 +21,8 @@ ZJ 产品家族的共享设计系统：暖纸底 × 墨色文字 × 琥珀金。
 - **图表库（20 种手绘 SVG，零图表依赖）**：`LineChart` / `BarChart` / `ComposedChart` / `RadarChart` / `ScatterChart` / `HeatmapChart` / `TreemapChart` / `FunnelChart` / `GaugeChart` / `CandlestickChart` / `SankeyChart` / `DataBars` / `AccuracyBarChart` / `Benchmark` 三件套 / `Legend` / `Tracker` / `StockTicker` / `ChartFrame`——全部骑 `CHART_SERIES` 金色梯，悬停读值
 - **实时文档编辑器**：`TipTapEditor`（TipTap 3.x / ProseMirror——语法就地转换、工具栏、`@` 提及面板、slash 菜单；每个家族输入框都骑这一个输入引擎）
 - **主题层**：`useTheme`（auto / light / dark / black 四态）+ 防闪 `THEME_BOOTSTRAP` + localStorage / cookie 双持久化
-- **纸张与品牌语言**：撕纸（`.paper-note`）/ 胶带（`Tape` djb2 种子物理）/ 邮戳 / 荧光笔 / `Wordmark` / `FamilyMark` / `OgCard`
+- **材质三界（DESIGN.md §10）**：纸承载内容（`--paper` 暖纸底 + 撕纸 / 胶带 / 邮戳）、玻璃悬浮 chrome（`--glass-bg`/`--glass-line` token + `GLASS` 片段——NavBar / 菜单 / Toast / 悬浮按钮 / 底部面板全部骑它）、墨盖下动作（`PRESS` 按压物理 + `--ease-spring` 灵动入场）——控制件绝不骑纸，内容绝不骑玻璃
+- **品牌语言**：`Wordmark` / `FamilyMark` / `OgCard`
 - **垂直能力子路径**：按需加载的 `./media`、`./markdown`（含 `Prose` / `Streamdown` / `compileDeck` / `createCodeHighlighter`）、`./chat`（AI 会话时间线）、`./editor`、`./deck`、`./print`、`./comments`（可选 `@giscus/react`）、`./crypto`、`./crypto/node`、`./keyboard`（虚拟键盘三变体）与 `./touchpad`（手势式虚拟触控板）
 
 ## 快速开始
