@@ -127,6 +127,13 @@ export const GROUPS: DemoGroup[] = [
         component: demo("actions", "DropdownDemo"),
       },
       {
+        id: "tooltip",
+        title: "Tooltip",
+        titleKey: `demoTitle.gaps.tooltip` as StringKey,
+        descKey: "demo.gaps.tooltip",
+        component: demo("gaps", "TooltipDemo"),
+      },
+      {
         id: "search-box",
         title: "SearchBox",
         titleKey: `demoTitle.actions.searchBox` as StringKey,
@@ -831,6 +838,27 @@ export const GROUPS: DemoGroup[] = [
         component: demo("overlay", "StatusRowDemo"),
       },
       {
+        id: "scroll-surfaces",
+        title: "Scroll surfaces",
+        titleKey: `demoTitle.gaps.scrollSurfaces` as StringKey,
+        descKey: "demo.gaps.scrollSurfaces",
+        component: demo("gaps", "ScrollSurfacesDemo"),
+      },
+      {
+        id: "block-family",
+        title: "Block family",
+        titleKey: `demoTitle.gaps.blockFamily` as StringKey,
+        descKey: "demo.gaps.blockFamily",
+        component: demo("gaps", "BlockFamilyDemo"),
+      },
+      {
+        id: "share-sheet",
+        title: "ShareSheet",
+        titleKey: `demoTitle.gaps.shareSheet` as StringKey,
+        descKey: "demo.gaps.shareSheet",
+        component: demo("gaps", "ShareSheetDemo"),
+      },
+      {
         id: "clamp-reveal",
         title: "ClampReveal",
         descKey: "demo.overlay.clampReveal",
@@ -1344,6 +1372,13 @@ export const GROUPS: DemoGroup[] = [
         titleKey: `demoTitle.paper.postmark` as StringKey,
         descKey: "demo.paper.postmark",
         component: demo("paper", "PostmarkDemo"),
+      },
+      {
+        id: "postmark-component",
+        title: "Postmark",
+        titleKey: `demoTitle.gaps.postmark` as StringKey,
+        descKey: "demo.gaps.postmark",
+        component: demo("gaps", "PostmarkComponentDemo"),
       },
       {
         id: "note-sheet",
