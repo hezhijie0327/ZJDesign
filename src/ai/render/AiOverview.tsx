@@ -6,24 +6,15 @@ import "katex/dist/katex.min.css";
 
 import { TipTapEditor } from "@hezhijie0327/zjdesign/editor";
 import { Tape } from "@hezhijie0327/zjdesign/paper";
-import {
-  ArrowUp,
-  Brain,
-  Check,
-  ChevronDown,
-  CircleAlert,
-  Copy,
-  FileText,
-  RefreshCw,
-  Search,
-  Sparkles,
-} from "lucide-react";
+import { ArrowUp, Brain, ChevronDown, Copy, FileText, LoaderCircle, RefreshCw, Search, Sparkles } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Collapse } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { holdBackTail } from "../../markdown/index.ts";
-import { PingDot } from "../../matter/index.ts";
+import { CallRow, type CallRowStatus, PingDot, RunHeader } from "../../matter/index.ts";
 import { CARD_FLAT, CHIP_ACCENT, CHIP_BTN, cn, META_TOGGLE } from "../../styles/index.ts";
+import { TOOL_VIEWS } from "../calls/registry.ts";
+import type { ToolView } from "../calls/types.ts";
 import { citeToLinks } from "../citations.ts";
 import { useCopyToast } from "../copy.ts";
 import { buildAnswerMarkdown } from "../export.ts";
@@ -109,14 +100,16 @@ function CopyChip({ value }: { value: string }) {
   );
 }
 
-/** The Quick Answer card at the top of the answers area — the infobox's
-    neutral panel language (`border-line bg-surface`) with an accent disc
-    header instead of a tinted box: accent stays punctuation (icon, bullets,
-    citation chips), not fill.  The reasoning renders as a block expanded
-    live while the model thinks and folded once the answer starts
-    (Google behaviour); a settled overview renders IN FULL — the meta-row
-    trigger above is the card's only fold, no in-card reveal.  The header's
-    refresh chip re-runs the question. */
+/** The Quick Answer card at the top of the answers area — the answer
+    system, condensed: the SAME MarkdownAnswer document (citation chips,
+    KaTeX, mermaid), run footer and think block as the AI search run, on
+    the family card ground (`border-line bg-surface`) under the shared
+    RunHeader — accent stays punctuation (icon, bullets, citation chips),
+    not fill.  The reasoning renders as a block expanded live while the
+    model thinks and folded once the answer starts (Google behaviour); a
+    settled overview renders IN FULL — the meta-row trigger above is the
+    card's only fold, no in-card reveal.  The header's refresh chip
+    re-runs the question. */
 export function OverviewCard({
   host,
   state,
@@ -210,54 +203,58 @@ export function OverviewCard({
     <div className="relative" id="ai-answer-card">
       <Tape className="zjs-print-hide w-20 bg-accent-soft/60" seed={q ?? "ai-overview"} />
       <div className={cn(CARD_FLAT, "animate-fade-up p-4")}>
-        <div className="zjs-print-hide flex min-w-0 items-center gap-2">
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
-            <Sparkles className="size-3.5" />
-          </span>
-          <span className="text-sm font-medium text-ink">{t("ai_overview")}</span>
-          {!streaming ? (
-            <div className="ms-auto flex shrink-0 items-center gap-1.5">
-              <button
-                aria-label={t("regenerate")}
-                className={cn(CHIP_BTN, "shrink-0 bg-surface-2")}
-                onClick={() => {
-                  state.regenerate();
-                }}
-                title={t("regenerate")}
-                type="button"
-              >
-                <RefreshCw className="size-3.5" />
-              </button>
-              {state.phase === "done" && hasAnswer ? (
-                <CopyChip
-                  value={buildAnswerMarkdown(
-                    q || t("ai_overview"),
-                    answer.trim(),
-                    sourceMeta
-                      .filter((source) => Number.isInteger(source.n))
-                      .map((source) => ({ n: source.n as number, title: source.t, url: source.u })),
-                    { sources: t("knowledge_inspector_sources") },
-                  )}
-                />
-              ) : null}
-              {state.phase === "done" && hasAnswer && q ? (
+        {/* the family run header (the run rail cards' grammar): the answer
+            system's own title row -- the bespoke accent disc is gone, the
+            card speaks the same furniture as every run-rail section */}
+        <RunHeader
+          className="zjs-print-hide"
+          icon={Sparkles}
+          title={t("ai_overview")}
+          trailing={
+            !streaming ? (
+              <div className="ms-auto flex shrink-0 items-center gap-1.5">
                 <button
-                  aria-label={t("ai_deep_report")}
+                  aria-label={t("regenerate")}
                   className={cn(CHIP_BTN, "shrink-0 bg-surface-2")}
                   onClick={() => {
-                    void host?.search({ q, ai: true, mode: "report" });
+                    state.regenerate();
                   }}
-                  title={t("ai_deep_report")}
+                  title={t("regenerate")}
                   type="button"
                 >
-                  <FileText className="size-3.5" />
+                  <RefreshCw className="size-3.5" />
                 </button>
-              ) : null}
-              {/* downloads (MD/PDF) live in the knowledge base's inspector
-                ONLY -- the answer surfaces stay read-and-ask */}
-            </div>
-          ) : null}
-        </div>
+                {state.phase === "done" && hasAnswer ? (
+                  <CopyChip
+                    value={buildAnswerMarkdown(
+                      q || t("ai_overview"),
+                      answer.trim(),
+                      sourceMeta
+                        .filter((source) => Number.isInteger(source.n))
+                        .map((source) => ({ n: source.n as number, title: source.t, url: source.u })),
+                      { sources: t("knowledge_inspector_sources") },
+                    )}
+                  />
+                ) : null}
+                {state.phase === "done" && hasAnswer && q ? (
+                  <button
+                    aria-label={t("ai_deep_report")}
+                    className={cn(CHIP_BTN, "shrink-0 bg-surface-2")}
+                    onClick={() => {
+                      void host?.search({ q, ai: true, mode: "report" });
+                    }}
+                    title={t("ai_deep_report")}
+                    type="button"
+                  >
+                    <FileText className="size-3.5" />
+                  </button>
+                ) : null}
+                {/* downloads (MD/PDF) live in the knowledge base's inspector
+                  ONLY -- the answer surfaces stay read-and-ask */}
+              </div>
+            ) : null
+          }
+        />
         {state.steps.length > 0 ? (
           <div className="zjs-print-hide mt-2">
             <button
@@ -279,46 +276,37 @@ export function OverviewCard({
               <ChevronDown className={`size-3.5 transition-transform ${processOpen ? "rotate-180" : ""}`} />
             </button>
             <Collapse className={processOpen ? "mt-1" : ""} open={processOpen}>
-              {/* the research spine: a vertical phase strip — landed steps
-                  wear the ok check on a connected spine, the live step the
-                  pending dot, everything reads top-to-bottom */}
-              <ol className="space-y-0.5 rounded-xl bg-surface-2/40 px-3.5 py-3">
-                {state.steps.map((step, i) => {
-                  const done = step.status === "done";
-                  const errored = step.status === "error" || step.status === "missed";
+              {/* the research record on the run's own ground (the AI search
+                  research box: rounded-xl bg-surface-2/40 p-1.5) -- every row
+                  rides the shared CallRow skeleton (status mark + tool glyph
+                  + label), the SAME row language the takeover's research
+                  timeline draws; the bespoke spine is gone */}
+              <div className="rounded-xl bg-surface-2/40 p-1.5">
+                {state.steps.map((step) => {
+                  // the settled-but-never-settled step: a stream that died
+                  // leaves pending rows -- the interrupted minus, never a
+                  // frozen spinner
+                  const status: CallRowStatus =
+                    step.status === "done"
+                      ? "ok"
+                      : step.status === "error"
+                        ? "error"
+                        : step.status === "missed" || !streaming
+                          ? "interrupted"
+                          : "pending";
+                  // same icon = same concept: the tool views' own glyphs
+                  const view = (TOOL_VIEWS as Partial<Record<string, ToolView>>)[step.tool];
+                  const Glyph = view?.Icon ?? Search;
                   return (
-                    <li className="relative flex items-center gap-2.5 py-[3px]" key={step.id}>
-                      {i < state.steps.length - 1 ? (
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            "absolute left-[5px] top-[13px] h-[calc(100%-10px)] w-px",
-                            done ? "bg-ok/40" : "bg-line",
-                          )}
-                        />
-                      ) : null}
-                      {done ? (
-                        <Check aria-hidden="true" className="size-3 shrink-0 text-ok" />
-                      ) : errored ? (
-                        <CircleAlert aria-hidden="true" className="size-3 shrink-0 text-warning" />
-                      ) : streaming ? (
-                        <PingDot live={true} />
-                      ) : (
-                        <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-line" />
-                      )}
-                      <span
-                        className={cn(
-                          "min-w-0 truncate text-xs",
-                          done ? "text-ink-2" : errored ? "text-warning" : "text-ink-3",
-                        )}
-                        title={step.label}
-                      >
-                        {step.label}
-                      </span>
-                    </li>
+                    <CallRow
+                      icon={<Glyph aria-hidden="true" className="size-3 shrink-0" />}
+                      key={step.id}
+                      label={step.label}
+                      status={status}
+                    />
                   );
                 })}
-              </ol>
+              </div>
             </Collapse>
           </div>
         ) : null}
@@ -358,7 +346,7 @@ export function OverviewCard({
           // down on every delta OR capped the card -- both halves of that
           // trade were rejected.)  The meta-row trigger above remains the
           // card's only fold.
-          <div className="zjs-prose-overview mt-2 text-ink">
+          <div className="zjs-answer-body zjs-prose-overview mt-2 text-ink">
             <MarkdownAnswer
               figureLightbox
               markdown={markdown}
@@ -446,30 +434,41 @@ export function OverviewCard({
             ) : null}
           </div>
         ) : streaming && !hasThink ? (
-          <p className="mt-2 text-xs text-ink-3">{t("ai_overview_running")}</p>
+          // the writer's silence cover: the run section's own write-turn
+          // line (spinner + text) -- the same grammar, not a bespoke wait
+          <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-3">
+            <LoaderCircle aria-hidden="true" className="size-3 shrink-0 animate-spin" />
+            {t("ai_overview_running")}
+          </p>
         ) : null}
         {failed ? (
-          <div className="mt-2 text-xs text-danger">
-            <p>{t("ai_overview_failed")}</p>
-            {state.error ? (
-              // the transport's own reason (HTTP status + upstream message),
-              // truncated server-side — a broken endpoint must be readable
-              <p className="mt-1 break-words text-danger/80" dir="auto">
-                {state.error}
-              </p>
-            ) : null}
-            {/* a transient failure (gateway hiccup, rate limit) is worth one
-              click to re-run -- the retry re-asks the SAME question */}
-            <button
-              className={`mt-2 ${CHIP_ACCENT}`}
-              onClick={() => {
-                state.regenerate();
-              }}
-              type="button"
-            >
-              <RefreshCw aria-hidden="true" className="size-3.5" />
-              {t("regenerate")}
-            </button>
+          // the family failure notice (DESIGN.md §7, the run section's own
+          // failed box): a torn note pinned by one tape corner, the retry
+          // riding it -- the same materials, condensed to the card
+          <div className="relative mt-2 -rotate-[0.35deg]">
+            <Tape className="zjs-print-hide w-16 bg-accent-soft/60" corner="start" seed={q ?? "ai-overview-failed"} />
+            <div className="paper-note px-4 py-3 text-xs text-danger">
+              <p className="font-medium">{t("ai_overview_failed")}</p>
+              {state.error ? (
+                // the transport's own reason (HTTP status + upstream message),
+                // truncated server-side — a broken endpoint must be readable
+                <p className="mt-1 break-words text-danger/80" dir="auto">
+                  {state.error}
+                </p>
+              ) : null}
+              {/* a transient failure (gateway hiccup, rate limit) is worth one
+                click to re-run -- the retry re-asks the SAME question */}
+              <button
+                className={`mt-2 ${CHIP_ACCENT}`}
+                onClick={() => {
+                  state.regenerate();
+                }}
+                type="button"
+              >
+                <RefreshCw aria-hidden="true" className="size-3.5" />
+                {t("regenerate")}
+              </button>
+            </div>
           </div>
         ) : null}
       </div>
