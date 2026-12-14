@@ -176,6 +176,9 @@
      surface at its float alpha, live-derived so it flips with every
      palette tier (light / dark / OLED) without its own value table. */
   --glass-bg: color-mix(in oklab, var(--surface) 72%, transparent);
+  /* the strong glass: text-dense floating faces (menus) keep AA contrast
+     over any ground — macOS-menu opacity */
+  --glass-strong: color-mix(in oklab, var(--surface) 90%, transparent);
   --glass-line: color-mix(in oklab, var(--line) 60%, transparent);
   --surface-2: #f1efe8;
   --line: #e6e2d7;
@@ -377,6 +380,7 @@
   --color-surface-2: var(--surface-2);
   --color-paper: var(--paper);
   --color-glass: var(--glass-bg);
+  --color-glass-strong: var(--glass-strong);
   --color-glass-line: var(--glass-line);
   --color-line: var(--line);
   --color-ink: var(--ink);

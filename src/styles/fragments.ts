@@ -309,7 +309,7 @@ export const GROUP_SHELL = "rounded-full border border-line bg-surface p-0.5 sha
  *  p-1 on the surface ground with the pop shadow. The Combobox typeahead
  *  renders its option rows with MENU_ROW too; SearchBox keeps its own
  *  suggestion panel (the search chrome is its job). */
-export const MENU = "rounded-xl border border-glass-line bg-glass p-1 shadow-pop backdrop-blur-md";
+export const MENU = "rounded-xl border border-glass-line bg-glass-strong p-1 shadow-pop backdrop-blur-md";
 /** The compact menu option row (the 13px control tier; pair with MENU). */
 export const MENU_ROW =
   "flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-control transition-colors hover:bg-surface-2";
