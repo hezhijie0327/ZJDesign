@@ -94,8 +94,12 @@ function TaskItem({
           )}
         </span>
         <div className="min-w-0 flex-1">
+          {/* reserveSpace={false}: plan rows are one-liners — the snippet's
+              fixed 24px toggle slot under each read as unexplained spacing
+              between plan items */}
           <Snippet
             contentHtml={escapeHtml(task.title)}
+            reserveSpace={false}
             textClass={`text-control leading-relaxed ${task.status === "done" ? "text-ink-3" : "text-ink"}`}
           />
           {task.status === "missed" ? (

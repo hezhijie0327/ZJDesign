@@ -297,7 +297,7 @@ function DecisionRow({ decision, open, onToggle }: { decision: AiDecision; open:
     <li>
       <button
         aria-expanded={open}
-        className="flex w-full items-center gap-1.5 rounded-lg px-1 py-1 text-control transition-colors hover:bg-surface-2/50"
+        className="flex w-full items-center gap-1.5 rounded-lg px-1 py-1.5 text-control transition-colors hover:bg-surface-2/50"
         onClick={onToggle}
         type="button"
       >
@@ -341,7 +341,7 @@ export function DecisionsCard({ decisions }: { decisions: AiDecision[] }) {
           list streams (the reversed VIEW only changes order) */}
       <CapList
         cap={4}
-        headClassName="mt-3 space-y-1 px-1"
+        headClassName="mt-3 space-y-1.5 px-1"
         items={decisions}
         listRole
         renderItem={(decision) => {
@@ -358,7 +358,7 @@ export function DecisionsCard({ decisions }: { decisions: AiDecision[] }) {
           );
         }}
         reverse
-        tailClassName="mt-1 space-y-1"
+        tailClassName="mt-1 space-y-1.5"
       />
     </div>
   );

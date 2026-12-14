@@ -19,6 +19,11 @@ export interface SnippetProps {
   textClass?: string;
   /** Accessible labels (defaults from the built-in misc.* catalog) */
   labels?: { expand?: string; collapse?: string };
+  /** Reserve the toggle row even when nothing overflows (default true —
+   *  the source-card list's uniform anatomy). Lists of short single-line
+   *  rows (the plan card) pass false: the reserved 24px under every row
+   *  reads as unexplained spacing. */
+  reserveSpace?: boolean;
 }
 
 /** The snippet clamp: a text paragraph that collapses to a two-line
@@ -32,6 +37,7 @@ export function Snippet({
   className = "",
   textClass = "text-sm leading-relaxed text-ink-2",
   labels,
+  reserveSpace = true,
 }: SnippetProps) {
   const t = useZjT();
   const expandLabel = labels?.expand ?? t("misc.expand");
@@ -128,20 +134,23 @@ export function Snippet({
         ref={ref}
         style={{ maxHeight: animPx ?? undefined }}
       />
-      {/* the toggle row is a FIXED slot (the owner's call, 2026-12): a
-          card grows NO row whether or not its snippet overflows, so every
-          card in one list stands the same height.  ONE in-flow row below
-          the preview, expand and collapse on the SAME left-aligned seat
-          (ClampReveal's language) — the floating end-of-line seat read as
-          a different control from the collapse toggle. */}
-      <div className="mt-0.5 min-h-6">
-        {overflow ? (
-          <button aria-expanded={expanded} className={cn(META_TOGGLE, "text-xs")} onClick={toggle} type="button">
-            {expanded ? collapseLabel : expandLabel}
-            <ChevronDown className={cn("size-3 shrink-0", expanded ? "rotate-180" : "")} />
-          </button>
-        ) : null}
-      </div>
+      {/* the toggle row is a FIXED slot by default (the owner's call,
+          2026-12): a card grows NO row whether or not its snippet
+          overflows, so every card in one list stands the same height.
+          reserveSpace={false} drops the slot (the plan card's one-line
+          rows: a reserved 24px under each read as unexplained spacing).
+          ONE in-flow row below the preview, expand and collapse on the
+          SAME left-aligned seat (ClampReveal's language). */}
+      {reserveSpace || overflow ? (
+        <div className={cn("mt-0.5", reserveSpace && "min-h-6")}>
+          {overflow ? (
+            <button aria-expanded={expanded} className={cn(META_TOGGLE, "text-xs")} onClick={toggle} type="button">
+              {expanded ? collapseLabel : expandLabel}
+              <ChevronDown className={cn("size-3 shrink-0", expanded ? "rotate-180" : "")} />
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

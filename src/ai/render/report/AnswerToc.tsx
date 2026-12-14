@@ -42,12 +42,12 @@ export function AnswerToc({ markdown, label, minItems = 3, variant = "card", cla
     // (stream animations, draggable docks) — a fixed FAB inside one would
     // position against that ancestor and land mid-document.
     return createPortal(
-      <div className={cn("fixed end-4 z-40 bottom-[calc(10.5rem+env(safe-area-inset-bottom))] print-hide", className)}>
+      <div className={cn("fixed end-3 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-40 print-hide", className)}>
         <button
           ref={fabRef}
           aria-expanded={floatingOpen}
           aria-label={label ?? t("toc.label")}
-          className="grid size-11 place-items-center rounded-full border border-glass-line bg-glass text-ink-2 shadow-pop backdrop-blur-md transition-transform active:scale-[0.97]"
+          className="grid size-10 place-items-center rounded-full border border-glass-line bg-glass text-ink-2 shadow-pop backdrop-blur-md transition-transform active:scale-[0.97]"
           onClick={() => setFloatingOpen(!floatingOpen)}
           type="button"
         >
