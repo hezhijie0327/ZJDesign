@@ -75,6 +75,7 @@ export * from "./render/deck/deckStyles.ts";
 export * from "./render/halts.ts";
 export * from "./render/MarkdownAnswer.tsx";
 export * from "./render/markdownComponents.tsx";
+export * from "./render/report/AnswerToc.tsx";
 export * from "./render/report/DocumentView.tsx";
 export * from "./render/ThinkScroll.tsx";
 export * from "./render/useOverview.ts";
