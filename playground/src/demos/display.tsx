@@ -25,8 +25,8 @@ import {
   type TabItem,
   Table,
   Tabs,
+  Text,
   Typewriter,
-  Typography,
   toast,
   UsageFooter,
   useSortState,
@@ -60,15 +60,15 @@ export function TypographyDemo() {
       <div className="space-y-3">
         <DemoRow>
           <div className="flex flex-col gap-2">
-            <Typography font="serif" size="lg" tone="ink">
+            <Text font="serif" size="lg" tone="ink">
               {t("demo.display.typeSerif")}
-            </Typography>
-            <Typography size="base" tone="ink">
+            </Text>
+            <Text size="base" tone="ink">
               {t("demo.display.typeBody")}
-            </Typography>
-            <Typography size="xs" font="mono" tone="ink-3">
+            </Text>
+            <Text size="xs" font="mono" tone="ink-3">
               {t("demo.display.typeMeta")}
-            </Typography>
+            </Text>
           </div>
         </DemoRow>
       </div>

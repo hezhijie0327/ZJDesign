@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
-
+import { useZjT } from "../../i18n/index.ts";
 import { CHIP, cn } from "../../styles/index.ts";
 
 export interface TagProps {
@@ -35,5 +35,3 @@ export function Tag({ children, icon, onClose, accent, className }: TagProps) {
     </span>
   );
 }
-
-import { useZjT } from "../../i18n/index.ts";

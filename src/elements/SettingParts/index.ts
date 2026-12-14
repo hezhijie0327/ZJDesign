@@ -1,17 +1,9 @@
 export {
-  Card,
-  CompactPager,
-  type CompactPagerProps,
-  NumberPager,
-  type NumberPagerLabels,
-  type NumberPagerProps,
   SectionLabel,
   type SectionLabelProps,
   SettingRow,
   type SettingRowProps,
   SettingsCard,
-  StatusChip,
   StatusRow,
   type StatusRowProps,
-  type StatusTone,
 } from "./SettingParts.tsx";

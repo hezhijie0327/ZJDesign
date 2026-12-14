@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { encode } from "uqr";
-
+import { useZjT } from "../../i18n/index.ts";
 import { cn } from "../../styles/index.ts";
 
 export interface QRCodeProps {
@@ -52,5 +52,3 @@ export function QRCode({
     </svg>
   );
 }
-
-import { useZjT } from "../../i18n/index.ts";

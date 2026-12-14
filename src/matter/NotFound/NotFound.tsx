@@ -1,7 +1,7 @@
 import { Compass } from "lucide-react";
 import type { ReactNode } from "react";
 import { BareLink, type LinkComponent } from "../../atoms/link.tsx";
-import { EmptyState } from "../../elements/SectionHeading/index.ts";
+import { EmptyState } from "../../elements/EmptyState/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { Tape } from "../../paper/index.ts";
 import { cn, PAPER_STRIP, STRIP_PRIMARY } from "../../styles/index.ts";

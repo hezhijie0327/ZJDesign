@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-import type { FloatPanelState } from "../hooks/index.ts";
-import { cn, PANEL } from "../styles/index.ts";
+import type { FloatPanelState } from "../../hooks/index.ts";
+import { cn, PANEL } from "../../styles/index.ts";
 
 export interface FloatPanelProps {
   panel: FloatPanelState | null;

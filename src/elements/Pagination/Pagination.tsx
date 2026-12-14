@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-
+import { useZjT } from "../../i18n/index.ts";
 import { cn, META, PAGER_BTN, PAGER_BTN_ON } from "../../styles/index.ts";
 
 export interface PaginationProps {
@@ -73,5 +73,3 @@ export function Pagination({ page, pageCount, onPageChange, siblings = 1, classN
     </nav>
   );
 }
-
-import { useZjT } from "../../i18n/index.ts";

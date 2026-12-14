@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
-
+import { useZjT } from "../../i18n/index.ts";
 import { cn } from "../../styles/index.ts";
 
 export interface CarouselProps {
@@ -70,5 +70,3 @@ export function Carousel({ slides, label, noArrows, className }: CarouselProps) 
     </div>
   );
 }
-
-import { useZjT } from "../../i18n/index.ts";

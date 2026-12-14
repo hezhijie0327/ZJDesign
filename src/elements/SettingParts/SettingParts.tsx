@@ -1,17 +1,7 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
+import { StatusChip, type StatusTone } from "../../atoms/Badge/index.ts";
 import { ROW_LABEL } from "../../atoms/Kbd/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import {
-  CARD_FLAT,
-  cn,
-  ICON_TILE_SOFT,
-  PAGER_BTN,
-  PAGER_BTN_ON,
-  PANEL_ROW,
-  PANEL_STATE_CHIP,
-  STATUS_CHIP,
-} from "../../styles/index.ts";
+import { CARD_FLAT, cn, ICON_TILE_SOFT, PANEL_ROW } from "../../styles/index.ts";
 
 /** The panel furniture shared by the slide-in panels (preferences,
  *  knowledge, stats — the ZJSearch panels, family-wide): sectioned cards,
@@ -68,141 +58,6 @@ export function SettingsCard({ children }: { children: ReactNode }) {
   return <div className={cn(CARD_FLAT, "divide-y divide-line overflow-hidden animate-fade-up")}>{children}</div>;
 }
 
-export interface CompactPagerProps {
-  onPage: (page: number) => void;
-  page: number;
-  pages: number;
-  /** Accessible labels for the chevrons (defaults: Previous / Next) */
-  labels?: { prev?: string; next?: string };
-}
-
-/** The compact slice pager for client-side lists (per-kind listings): a
- *  chevron circle pair around an n / m readout — renders nothing while one
- *  page holds everything. */
-export function CompactPager({ onPage, page, pages, labels }: CompactPagerProps) {
-  const t = useZjT();
-  if (pages <= 1) {
-    return null;
-  }
-  const prev = labels?.prev ?? t("previous_page");
-  const next = labels?.next ?? t("next_page");
-  return (
-    <div className="flex items-center justify-center gap-4 py-4 text-[13px] text-ink-3">
-      <button
-        aria-label={prev}
-        className={cn(PAGER_BTN, "text-ink-2 hover:bg-surface-2 hover:text-ink")}
-        disabled={page === 0}
-        onClick={() => onPage(page - 1)}
-        type="button"
-      >
-        <ChevronLeft aria-hidden="true" className="size-4" />
-      </button>
-      <span className="font-mono text-xs tabular-nums">
-        {page + 1} / {pages}
-      </span>
-      <button
-        aria-label={next}
-        className={cn(PAGER_BTN, "text-ink-2 hover:bg-surface-2 hover:text-ink")}
-        disabled={page >= pages - 1}
-        onClick={() => onPage(page + 1)}
-        type="button"
-      >
-        <ChevronRight aria-hidden="true" className="size-4" />
-      </button>
-    </div>
-  );
-}
-
-export interface NumberPagerLabels {
-  /** The nav landmark's aria-label (defaults: "Pagination") */
-  nav?: string;
-  prev?: string;
-  next?: string;
-}
-
-export interface NumberPagerProps {
-  /** The current page — 1-based (server pagination's natural contract,
-   *  unlike CompactPager's 0-based client slices) */
-  page: number;
-  /** Total pages; omit when the backend cannot know it — the window then
-   *  slides unbounded and `hasNext` gates the next arrow */
-  pages?: number;
-  /** Whether more pages exist past `page` (only read when `pages` is
-   *  unknown) */
-  hasNext?: boolean;
-  onPage: (page: number) => void;
-  labels?: NumberPagerLabels;
-  className?: string;
-}
-
-/** The numbered sliding-window pager for server pagination (an 11-page
- *  window that starts sliding after page 5): the outlined prev/next pills
- *  carry their text labels from `sm:` up, the current page reads as the
- *  solid accent circle. Renders nothing while page 1 holds everything. */
-export function NumberPager({ page, pages, hasNext, onPage, labels, className }: NumberPagerProps) {
-  const hasPrev = page > 1;
-  const more = pages !== undefined ? page < pages : (hasNext ?? false);
-  const zjT = useZjT();
-  if (!hasPrev && !more) {
-    return null;
-  }
-  const t = {
-    nav: labels?.nav ?? zjT("pagination.nav"),
-    prev: labels?.prev ?? zjT("previous_page"),
-    next: labels?.next ?? zjT("next_page"),
-  };
-  // The window: up to 11 numbered pages containing `page`, clamped to the
-  // known total and re-anchored so the far end always fills the window.
-  const start = Math.max(1, page - 4);
-  const end = Math.min(pages ?? Number.POSITIVE_INFINITY, Math.max(page + 6, start + 10));
-  const first = pages !== undefined ? Math.max(1, Math.min(start, end - 10)) : start;
-  const visible: number[] = [];
-  for (let n = first; n <= end; n += 1) {
-    visible.push(n);
-  }
-  const pageBtn =
-    "inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-40";
-  return (
-    <nav aria-label={t.nav} className={cn("flex flex-wrap items-center justify-center gap-1.5", className)}>
-      {hasPrev ? (
-        <button aria-label={t.prev} className={cn(pageBtn, "h-9")} onClick={() => onPage(page - 1)} type="button">
-          <ChevronLeft aria-hidden="true" className="size-3.5" />
-          <span className="hidden sm:inline">{t.prev}</span>
-        </button>
-      ) : null}
-      {visible.map((n) => (
-        <button
-          aria-current={n === page ? "page" : undefined}
-          className={cn(
-            cn(
-              PAGER_BTN,
-              "size-9",
-              n === page
-                ? PAGER_BTN_ON
-                : "border border-line bg-surface text-ink-2 hover:border-accent hover:text-accent",
-            ),
-          )}
-          key={n}
-          onClick={() => {
-            if (n !== page) {
-              onPage(n);
-            }
-          }}
-          type="button"
-        >
-          {n}
-        </button>
-      ))}
-      {more ? (
-        <button aria-label={t.next} className={cn(pageBtn, "h-9")} onClick={() => onPage(page + 1)} type="button">
-          <span className="hidden sm:inline">{t.next}</span>
-          <ChevronRight aria-hidden="true" className="size-3.5" />
-        </button>
-      ) : null}
-    </nav>
-  );
-}
-
 export interface SectionLabelProps {
   label: string;
   /** Right-side slot (a "manage all" link, a toggle) */
@@ -217,53 +72,6 @@ export function SectionLabel({ actions, label }: SectionLabelProps) {
       <p className="min-w-0 flex-1 text-xs font-medium text-ink-3">{label}</p>
       {actions}
     </div>
-  );
-}
-
-/** The search panels' name for SettingsCard. */
-export { SettingsCard as Card } from "./SettingParts.tsx";
-
-/** How one hardware link reads right now. */
-export type StatusTone = "ok" | "pending" | "demo" | "idle" | "danger";
-
-const CHIP_TONE: Record<StatusTone, string> = {
-  ok: "border-ok/60 text-ok",
-  demo: "border-accent/60 text-accent",
-  pending: "text-ink-3",
-  idle: "text-ink-3",
-  danger: "border-danger/60 text-danger",
-};
-
-const DOT_TONE: Record<StatusTone, string> = {
-  ok: "bg-ok",
-  demo: "bg-accent-strong",
-  pending: "bg-warning",
-  idle: "bg-line",
-  danger: "bg-danger",
-};
-
-/** The panel status chip: a dot + text readout of one link's state,
- *  assembled from the family fragments once instead of per row. `compact`
- *  drops to the 11px mono STATUS_CHIP tier for dense readouts (status
- *  strips, card footers) while keeping the same dot language. */
-export function StatusChip({
-  tone,
-  text,
-  size = "default",
-}: {
-  tone: StatusTone;
-  text: string;
-  size?: "default" | "compact";
-}) {
-  return (
-    <span
-      role="img"
-      aria-label={text}
-      className={cn(size === "compact" ? STATUS_CHIP : PANEL_STATE_CHIP, CHIP_TONE[tone])}
-    >
-      <span aria-hidden="true" className={cn("size-1.5 rounded-full", DOT_TONE[tone])} />
-      {text}
-    </span>
   );
 }
 

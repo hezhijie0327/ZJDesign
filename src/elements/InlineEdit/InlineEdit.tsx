@@ -1,6 +1,6 @@
 import { Check, X } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { AutoGrowTextarea } from "../../atoms/AutoGrowTextarea.tsx";
+import { AutoGrowTextarea } from "../../atoms/AutoGrowTextarea/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { cn } from "../../styles/index.ts";
 

@@ -370,7 +370,7 @@ export const ZH: Record<StringKey, string> = {
   "demoTitle.actions.searchBox": "搜索框",
   "demoTitle.actions.kbd": "键帽",
   "demoTitle.actions.copyButton": "复制按钮",
-  "demoTitle.display.typography": "排版",
+  "demoTitle.display.typography": "文本",
   "demoTitle.display.icon": "图标",
   "demoTitle.display.chips": "徽章与元信息",
   "demoTitle.display.postNav": "上下篇导航",

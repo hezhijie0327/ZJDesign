@@ -820,10 +820,10 @@ export const GROUPS: DemoGroup[] = [
       },
       {
         id: "typography",
-        title: "Typography",
+        title: "Text",
         titleKey: `demoTitle.display.typography` as StringKey,
         descKey: "demo.display.typography",
-        component: demo("display", "TypographyDemo"),
+        component: demo("display", "TextDemo"),
       },
       {
         id: "icon",

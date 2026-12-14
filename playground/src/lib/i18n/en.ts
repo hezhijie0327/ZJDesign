@@ -385,7 +385,7 @@ export const EN = {
   "demoTitle.actions.searchBox": "SearchBox",
   "demoTitle.actions.kbd": "Kbd",
   "demoTitle.actions.copyButton": "CopyButton",
-  "demoTitle.display.typography": "Typography",
+  "demoTitle.display.typography": "Text",
   "demoTitle.display.icon": "Icon",
   "demoTitle.display.chips": "Chips & meta",
   "demoTitle.display.postNav": "PostNav",

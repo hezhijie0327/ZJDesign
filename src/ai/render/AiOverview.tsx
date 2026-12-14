@@ -22,7 +22,7 @@ import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Collapse } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { holdBackTail } from "../../markdown/index.ts";
-import { PingDot } from "../../matter/run/PingDot.tsx";
+import { PingDot } from "../../matter/index.ts";
 import { CARD_FLAT, CHIP_ACCENT, CHIP_BTN, cn, META_TOGGLE } from "../../styles/index.ts";
 import { citeToLinks } from "../citations.ts";
 import { useCopyToast } from "../copy.ts";

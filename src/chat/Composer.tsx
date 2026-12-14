@@ -1,7 +1,7 @@
 import { Check, ChevronDown, Send, Square } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
 
-import { AutoGrowTextarea } from "../atoms/AutoGrowTextarea.tsx";
+import { AutoGrowTextarea } from "../atoms/AutoGrowTextarea/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { cn, MENU, MENU_ROW } from "../styles/index.ts";
 

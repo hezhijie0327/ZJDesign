@@ -1,3 +1,4 @@
+import { useZjT } from "../../i18n/index.ts";
 import { CITE_CHIP, CITE_CHIP_HOVER, CITE_CHIP_PHANTOM, cn } from "../../styles/index.ts";
 
 export interface CitationProps {
@@ -30,5 +31,3 @@ export function Citation({ n, onClick, className }: CitationProps) {
     </button>
   );
 }
-
-import { useZjT } from "../../i18n/index.ts";

@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 import { type ReactNode, useMemo, useRef, useState } from "react";
-
+import { useZjT } from "../../i18n/index.ts";
 import { cn } from "../../styles/index.ts";
 import { Popover } from "../Popover/index.ts";
 
@@ -130,5 +130,3 @@ export function EmojiPicker({ value, onValueChange, children, className, label }
     </span>
   );
 }
-
-import { useZjT } from "../../i18n/index.ts";

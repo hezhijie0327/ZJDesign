@@ -1,6 +1,6 @@
 import { ImagePlus, X } from "lucide-react";
 import { useRef, useState } from "react";
-
+import { useZjT } from "../../i18n/index.ts";
 import { CHIP_BTN, cn } from "../../styles/index.ts";
 
 export interface ImageSelectProps {
@@ -88,5 +88,3 @@ export function ImageSelect({
     </div>
   );
 }
-
-import { useZjT } from "../../i18n/index.ts";

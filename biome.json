@@ -98,7 +98,7 @@
       }
     },
     {
-      "includes": ["src/elements/FloatPanel.tsx"],
+      "includes": ["src/elements/FloatPanel/**"],
       "linter": {
         "rules": {
           "a11y": {
