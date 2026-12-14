@@ -1,6 +1,6 @@
 import { type ReactNode, useMemo, useState } from "react";
 
-import { cn, META } from "../../styles/index.ts";
+import { cn, META, TABLE_HEAD_ROW, TABLE_SHELL, TABLE_TD, TABLE_TH } from "../../styles/index.ts";
 import { Pagination } from "../Pagination/index.ts";
 import { SortHeader, type SortState, useSortState } from "../SortHeader/index.ts";
 
@@ -49,17 +49,18 @@ export function ProTable<T>({ rows, columns, pageSize, rowKey, onRowClick, label
   const safePage = Math.min(page, pageCount);
   const visible = pageSize ? sorted.slice((safePage - 1) * pageSize, safePage * pageSize) : sorted;
   const table = (
-    <div className={cn("overflow-x-auto rounded-xl border border-line bg-surface", className)}>
+    <div className={cn(TABLE_SHELL, className)}>
       <table className="w-full border-collapse text-sm">
         <thead>
-          <tr className="border-b border-line bg-surface-2/50">
+          <tr className={TABLE_HEAD_ROW}>
             {columns.map((column) => {
               const active = sort.key === column.key;
               return (
                 <th
                   aria-sort={active ? (sort.asc ? "ascending" : "descending") : undefined}
                   className={cn(
-                    "px-4 py-2 text-xs font-medium text-ink-3",
+                    TABLE_TH,
+                    "py-2 font-mono",
                     column.align === "end" ? "text-right" : column.align === "center" ? "text-center" : "text-left",
                     column.className,
                   )}
@@ -80,13 +81,10 @@ export function ProTable<T>({ rows, columns, pageSize, rowKey, onRowClick, label
             })}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="divide-y divide-line/60">
           {visible.map((row, i) => (
             <tr
-              className={cn(
-                "border-b border-line/60 transition-colors last:border-b-0",
-                onRowClick && "cursor-pointer hover:bg-surface-2",
-              )}
+              className={cn("transition-colors last:border-b-0", onRowClick && "cursor-pointer hover:bg-surface-2")}
               key={rowKey ? rowKey(row, i) : i}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
             >

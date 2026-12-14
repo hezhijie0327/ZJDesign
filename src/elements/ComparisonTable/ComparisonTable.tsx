@@ -1,7 +1,7 @@
 import { CircleCheck, CircleX, Minus } from "lucide-react";
 import type { ReactNode } from "react";
 import { useZjT } from "../../i18n/index.ts";
-import { cn } from "../../styles/index.ts";
+import { cn, TABLE_HEAD_ROW, TABLE_SHELL, TABLE_TH } from "../../styles/index.ts";
 
 export interface ComparisonRow {
   /** The row label (first column) */
@@ -32,11 +32,11 @@ export function ComparisonTable({ columns, rows, highlightColumn, className }: C
     return <span className="text-[13px] text-ink-2">{value}</span>;
   };
   return (
-    <div className={cn("overflow-x-auto rounded-xl border border-line", className)}>
+    <div className={cn(TABLE_SHELL, className)}>
       <table className="w-full border-collapse text-sm">
         <thead>
-          <tr className="border-b border-line bg-surface-2/60">
-            <th className="px-4 py-2.5 text-left text-xs font-medium text-ink-3" />
+          <tr className={TABLE_HEAD_ROW}>
+            <th className={cn(TABLE_TH, "text-left")} />
             {columns.map((column, i) => (
               <th
                 className={cn(

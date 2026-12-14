@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { cn, META } from "../../styles/index.ts";
+import { cn, META, TABLE_HEAD_ROW, TABLE_SHELL, TABLE_TD, TABLE_TH } from "../../styles/index.ts";
 
 export interface TableColumn<R> {
   key: string;
@@ -29,17 +29,13 @@ export interface TableProps<R> {
  *  the caller. */
 export function Table<R>({ columns, rows, rowKey, caption, onRowClick, className }: TableProps<R>) {
   return (
-    <div className={cn("overflow-x-auto rounded-xl border border-line bg-surface", className)}>
+    <div className={cn(TABLE_SHELL, className)}>
       <table className="w-full border-collapse text-left text-sm">
         <caption className={cn(META, "sr-only")}>{caption}</caption>
         <thead>
-          <tr className="border-b border-line bg-surface-2/50">
+          <tr className={TABLE_HEAD_ROW}>
             {columns.map((column) => (
-              <th
-                key={column.key}
-                className={cn("px-4 py-2.5 font-mono text-xs font-medium text-ink-3", column.className)}
-                scope="col"
-              >
+              <th key={column.key} className={cn(TABLE_TH, "font-mono", column.className)} scope="col">
                 {column.label}
               </th>
             ))}
@@ -53,7 +49,7 @@ export function Table<R>({ columns, rows, rowKey, caption, onRowClick, className
               onClick={onRowClick ? () => onRowClick(row) : undefined}
             >
               {columns.map((column) => (
-                <td key={column.key} className={cn("px-4 py-3 align-middle text-ink", column.className)}>
+                <td key={column.key} className={cn(TABLE_TD, "py-3 text-ink", column.className)}>
                   {column.render ? column.render(row) : String((row as Record<string, unknown>)[column.key] ?? "")}
                 </td>
               ))}

@@ -20,8 +20,9 @@ import { useResultsSettings } from "../settingsContext.tsx";
 import type { ResultItem } from "../types.ts";
 
 /** The viewer is a fixed DARK media overlay in every palette (like photo
-    viewers everywhere): tiles-over-image chrome uses its own zinc scale at
-    AA contrast instead of the theme tokens. */
+    viewers everywhere): the physical-black family — bg-black grounds and
+    white-alpha text, the sanctioned fixed-dark language (DESIGN.md §2
+    scrims / TILE_BADGE), no zinc literals and nothing theme-flipped. */
 
 const IMAGE_VIEWER_HASH = "#image-viewer";
 export function Lightbox({
@@ -128,7 +129,7 @@ export function Lightbox({
     <div
       aria-label={result.title_text || t("image_viewer")}
       aria-modal="true"
-      className={`fixed inset-0 z-50 flex flex-col bg-[#161616]/97 ${closing ? "animate-fade-out" : "animate-fade-in"}`}
+      className={`fixed inset-0 z-50 flex flex-col bg-black/97 ${closing ? "animate-fade-out" : "animate-fade-in"}`}
       inert={closing || undefined}
       onTouchEnd={(event) => {
         const start = touchStartX.current;
@@ -156,12 +157,12 @@ export function Lightbox({
           <Label label={t("source")} value={source} />
           {formats.length > 0 ? (
             <span className="inline-flex flex-wrap items-center gap-x-1">
-              <span className="text-zinc-400">{t("image_formats")}</span>
+              <span className="text-white/55">{t("image_formats")}</span>
               {formats.map((ref, index) => (
                 <span className="whitespace-nowrap" key={`${ref.url} ${ref.label}`}>
-                  {index > 0 ? <span className="text-zinc-500">· </span> : null}
+                  {index > 0 ? <span className="text-white/40">· </span> : null}
                   <a
-                    className="text-zinc-200 transition-colors hover:text-white hover:underline"
+                    className="text-white/90 transition-colors hover:text-white hover:underline"
                     dir="ltr"
                     href={ref.url}
                     {...linkProps}
@@ -173,14 +174,14 @@ export function Lightbox({
             </span>
           ) : null}
           {zoom !== 1 ? (
-            <span className="whitespace-nowrap text-zinc-400" dir="ltr">
+            <span className="whitespace-nowrap text-white/55" dir="ltr">
               {pct}%
             </span>
           ) : null}
         </div>
         <button
           aria-label={t("close")}
-          className="grid size-9 shrink-0 place-items-center rounded-full text-zinc-300 transition-colors hover:bg-white/10 hover:text-white"
+          className="grid size-9 shrink-0 place-items-center rounded-full text-white/75 transition-colors hover:bg-white/10 hover:text-white"
           data-dialog-close=""
           onClick={close}
           type="button"
@@ -203,7 +204,7 @@ export function Lightbox({
           <ProgressiveImage
             alt={imageAlt(result)}
             className="max-h-[76vh] max-w-full rounded-md"
-            fallbackClassName="flex h-[60vh] w-full items-center justify-center bg-transparent text-zinc-400"
+            fallbackClassName="flex h-[60vh] w-full items-center justify-center bg-transparent text-white/55"
             full={result.img_src ?? ""}
             thumbnail={thumbSrc}
           >
@@ -213,7 +214,7 @@ export function Lightbox({
         <div className="absolute bottom-2 right-5 flex gap-2">
           <button
             aria-label={t("previous_page")}
-            className="grid size-11 place-items-center rounded-full bg-white/10 text-zinc-200 backdrop-blur transition-colors hover:bg-white/20 hover:text-white"
+            className="grid size-11 place-items-center rounded-full bg-white/10 text-white/90 backdrop-blur transition-colors hover:bg-white/20 hover:text-white"
             onClick={() => {
               nav(-1);
             }}
@@ -223,7 +224,7 @@ export function Lightbox({
           </button>
           <button
             aria-label={t("next_page")}
-            className="grid size-11 place-items-center rounded-full bg-white/10 text-zinc-200 backdrop-blur transition-colors hover:bg-white/20 hover:text-white"
+            className="grid size-11 place-items-center rounded-full bg-white/10 text-white/90 backdrop-blur transition-colors hover:bg-white/20 hover:text-white"
             onClick={() => {
               nav(1);
             }}
@@ -236,11 +237,11 @@ export function Lightbox({
 
       {/* bottom bar: title block + the fixed action buttons as the right
           anchor; the image details render as the permanent inline row */}
-      <div className="flex items-center gap-x-4 border-t border-white/10 bg-[#1c1c1c]/95 px-5 py-3">
+      <div className="flex items-center gap-x-4 border-t border-white/10 bg-black/97 px-5 py-3">
         <div className="min-w-0 flex-1">
           {result.url ? (
             <a
-              className="block truncate text-sm font-medium text-zinc-100 hover:underline"
+              className="block truncate text-sm font-medium text-white hover:underline"
               dir="auto"
               href={result.url}
               {...linkProps}
@@ -248,12 +249,12 @@ export function Lightbox({
               {result.title_text}
             </a>
           ) : (
-            <p className="truncate text-sm font-medium text-zinc-100" dir="auto">
+            <p className="truncate text-sm font-medium text-white" dir="auto">
               {result.title_text}
             </p>
           )}
           {hostname ? (
-            <p className="truncate text-xs text-zinc-400" dir="ltr">
+            <p className="truncate text-xs text-white/55" dir="ltr">
               {hostname}
             </p>
           ) : null}
@@ -263,7 +264,7 @@ export function Lightbox({
         <div className="flex shrink-0 items-center gap-2 text-[13px]">
           {result.img_src ? (
             <a
-              className="inline-flex items-center gap-1.5 rounded-full border border-zinc-600 px-3 py-1.5 font-medium text-zinc-200 transition-colors hover:border-zinc-400"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/40 px-3 py-1.5 font-medium text-white/90 transition-colors hover:border-white/90"
               href={result.img_src}
               {...linkProps}
             >
@@ -293,8 +294,8 @@ function Label({ label, value }: { label: string; value: string | null | undefin
   }
   return (
     <span className="whitespace-nowrap">
-      <span className="text-zinc-400">{label} </span>
-      <span className="text-zinc-200">{value}</span>
+      <span className="text-white/55">{label} </span>
+      <span className="text-white/90">{value}</span>
     </span>
   );
 }

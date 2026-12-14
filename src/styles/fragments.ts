@@ -367,6 +367,15 @@ export const CHIP_OUTLINE_SM_ACTIVE = "border-accent-strong bg-accent-soft font-
  *  machine-output cell on the muted tier. */
 export const BODY_CELL = "min-w-0 rounded-md bg-surface-2/60 px-2.5 py-2";
 
+/** The data-table family shell (Table / ProTable / ComparisonTable): the
+ *  hairline rounded shell + the muted header band + the row/cell rhythm,
+ *  stated once — the three tables used to hand-type it with drift (mono
+ *  header here, non-mono there, /50 vs /60 band). */
+export const TABLE_SHELL = "overflow-x-auto rounded-xl border border-line bg-surface";
+export const TABLE_HEAD_ROW = "border-b border-line bg-surface-2/50";
+export const TABLE_TH = "px-4 py-2.5 text-xs font-medium text-ink-3";
+export const TABLE_TD = "px-4 py-2 align-middle text-ink-2";
+
 /** The flat card tier (dense result lists, media rows): the CARD shell
  *  without the shadow — the results-area language, where 15+ cards on one
  *  page read calmer flat; CARD keeps the shadow for showcase surfaces. */
