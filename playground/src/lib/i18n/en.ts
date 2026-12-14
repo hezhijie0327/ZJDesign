@@ -542,6 +542,11 @@ export const EN = {
   "demoTitle.layout.backToTop": "BackToTop",
   "demoTitle.layout.footer": "Footer",
   "demoTitle.layout.frame": "Page frame",
+  "demoTitle.layout.chassis": "Chassis",
+  "demo.layout.chassis":
+    "The one-import car frame: AppShell + PageFrame — header, footer, back-to-top, mobile sheet, and the phi-squared rail come with it.",
+  "layout.chassisNote":
+    "The playground itself is the live proof: its header, mobile sheet, rail and footer are the chassis below.",
   "demoTitle.print.print": "printDocument",
   "demoTitle.display.postList": "PostList / TagList / Links",
   "demo.display.postList": "Editorial post list with ghost date watermark, tag rows, back link, and view-all entry.",

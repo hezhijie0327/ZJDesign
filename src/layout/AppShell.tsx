@@ -1,6 +1,9 @@
-import type { ReactNode } from "react";
+import { Menu, X } from "lucide-react";
+import { type ReactNode, useEffect, useState } from "react";
 
+import { IconButton } from "../atoms/IconButton/index.ts";
 import { ProgressBar } from "../atoms/ProgressBar/index.ts";
+import { MobileMenu } from "../elements/MobileMenu/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { cn } from "../styles/index.ts";
 import { BackToTop } from "./BackToTop.tsx";
@@ -18,6 +21,12 @@ export interface AppShellProps {
   centerClass?: string;
   /** NavBar right action area — ignored when `header` is supplied */
   actions?: ReactNode;
+  /** The mobile sheet's content (the nav tree); when present the shell
+   *  renders its own burger button (below `lg`, after the user actions)
+   *  and owns the open state — a nav list is all a new project wires */
+  menu?: ReactNode;
+  /** The mobile sheet's accessible label (defaults to the package i18n) */
+  menuLabel?: string;
   /** Render the top indeterminate loading bar */
   loading?: boolean;
   /** Skip-to-content link label, or `true` to use the package i18n default */
@@ -40,15 +49,20 @@ export interface AppShellProps {
   className?: string;
 }
 
-/** The family app shell: optional progress bar + skip link, glass NavBar (or
- *  custom `header` such as `SiteNav`), a scrollable main region, optional
- *  family `Footer`, and optional floating `BackToTop`. */
+/** The family chassis: optional progress bar + skip link, glass NavBar (or
+ *  custom `header` such as `SiteNav`) with an optional built-in mobile
+ *  sheet (`menu` + burger, state owned here), a scrollable main region,
+ *  optional family `Footer`, and optional floating `BackToTop`. The car
+ *  frame of the family — a new project supplies brand, actions, menu tree
+ *  and pages; the chassis carries them. */
 export function AppShell({
   header,
   brand,
   center,
   centerClass,
   actions,
+  menu,
+  menuLabel,
   loading = false,
   skipLabel,
   mainId = "main-content",
@@ -60,8 +74,34 @@ export function AppShell({
   className,
 }: AppShellProps) {
   const t = useZjT();
+  const [menuOpen, setMenuOpen] = useState(false);
+  // route changes re-render the tree; closing on navigation stays the
+  // menu content's own job (item handlers call their own closes) — the
+  // shell only guarantees Escape and outside dismissal
+  useEffect(() => {
+    if (!menuOpen) {
+      return;
+    }
+    const onHash = () => setMenuOpen(false);
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, [menuOpen]);
   const resolvedSkip = skipLabel === true ? t("misc.skipToContent") : skipLabel || undefined;
   const resolvedBackToTop = backToTopLabel === true ? t("misc.backToTop") : backToTopLabel || undefined;
+  const resolvedMenuLabel = menuLabel ?? t("nav.mobileNav");
+  const burger = menu ? (
+    <IconButton
+      aria-expanded={menuOpen}
+      aria-label={resolvedMenuLabel}
+      className="lg:hidden"
+      label={resolvedMenuLabel}
+      onClick={() => {
+        setMenuOpen((v) => !v);
+      }}
+    >
+      {menuOpen ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
+    </IconButton>
+  ) : null;
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-ink">
       {loading ? <ProgressBar /> : null}
@@ -74,10 +114,24 @@ export function AppShell({
         </a>
       ) : null}
       {header ?? (
-        <NavBar actions={actions} center={center} centerClass={centerClass}>
+        <NavBar
+          actions={
+            <>
+              {actions}
+              {burger}
+            </>
+          }
+          center={center}
+          centerClass={centerClass}
+        >
           {brand}
         </NavBar>
       )}
+      {menu ? (
+        <MobileMenu label={resolvedMenuLabel} onClose={() => setMenuOpen(false)} open={menuOpen}>
+          {menu}
+        </MobileMenu>
+      ) : null}
       <main className={cn("min-w-0 flex-1", className)} id={mainId} tabIndex={-1}>
         {children}
       </main>

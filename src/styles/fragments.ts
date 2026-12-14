@@ -148,12 +148,13 @@ export const SECTION_CHAPTER = `${MEASURE} py-14 sm:py-20 paper-chapter scroll-m
 /** Detail-header meta row (date · stats · chips on one wrapping line) */
 export const META_ROW = "mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-ink-3";
 
-/** Content + sticky rail layout (list/detail pages, xl+): the main column
- *  composes its max width, the aside is the w-60 rail, the sticky wrapper
- *  docks below the app bar. */
+/** Content + sticky rail layout (list/detail pages, lg+): the main column
+ *  composes its max width, the aside is the w-72 rail — 288px against the
+ *  48rem reading measure is 1 : 2.67, the φ² split landed on the 4px grid
+ *  (DESIGN.md §9.4). The sticky wrapper docks below the app bar. */
 export const RAIL_LAYOUT = "mx-auto flex flex-wrap justify-center gap-10";
-export const RAIL_ASIDE = "hidden w-60 shrink-0 xl:block";
-export const RAIL_STICKY = "sticky top-[calc(5rem+env(safe-area-inset-top))]";
+export const RAIL_ASIDE = "hidden w-72 shrink-0 lg:block";
+export const RAIL_STICKY = "sticky top-[calc(4.5rem+env(safe-area-inset-top))]";
 
 /** The rail's WIDE tier (90rem frame): list pages running the shared frame
  *  rather than the reading measure. */
@@ -185,6 +186,17 @@ export const HINT = "text-xs text-ink-3";
 /** Card grid base: one column, the family card gap; containers add their
  *  @container column tiers. */
 export const CARD_GRID = "grid grid-cols-1 gap-3";
+
+/** The φ page split (DESIGN.md §9.4): the asymmetric two-column grid —
+ *  61.8% / 38.2% at lg+, one column below. `GRID_PHI` puts the heavier
+ *  column first (feature + detail, hero + panel); `GRID_PHI_INV` mirrors
+ *  it (lead-in + body). */
+export const GRID_PHI = "grid grid-cols-1 gap-[var(--card-gap)] lg:grid-cols-[1.618fr_1fr]";
+export const GRID_PHI_INV = "grid grid-cols-1 gap-[var(--card-gap)] lg:grid-cols-[1fr_1.618fr]";
+
+/** The φ hero band: the first viewport golden section — the statement band
+ *  that names the page before the scroll starts. */
+export const HERO = "min-h-[var(--band-phi)]";
 
 /* ── App-panel fragments (ZJKVM additions, now family-wide panel furniture) ── */
 

@@ -273,6 +273,11 @@
    of 2560, 80% of 3840 — capped at 240rem. */
 :root {
   --frame-measure: min(240rem, 70vw + 24rem);
+  /* The phi page bands (DESIGN.md 9.4): the hero statement occupies the
+     golden section of the first viewport; the inverse band is its quiet
+     complement (a lead-in strip, a stats band). */
+  --band-phi: 61.8dvh;
+  --band-phi-inv: 38.2dvh;
   /* The family long-form root (DESIGN.md §4): the ONE definition of the
      editorial reading scale. `prose.css` and consumer roots that need the
      same voice (ZJSearch's .zjs-prose) consume the variable — never a

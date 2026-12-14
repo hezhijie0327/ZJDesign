@@ -1,9 +1,9 @@
-import { BackToTop, Footer, NavBar } from "@hezhijie0327/zjdesign/layout";
-import { cn, SECTION_DETAIL } from "@hezhijie0327/zjdesign/styles";
+import { BackToTop, Footer, NavBar, PageFrame } from "@hezhijie0327/zjdesign/layout";
+import { cn, GRID_PHI, HERO, SECTION_DETAIL } from "@hezhijie0327/zjdesign/styles";
 import { ChevronUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
-import { DemoCard } from "./shared.tsx";
+import { CodeSnippet, DemoCard, DemoRow } from "./shared.tsx";
 
 /** The ladder floor by floor. A chip lights once the viewport reaches its
  *  breakpoint, so the last lit chip names the current tier — the class names
@@ -108,6 +108,70 @@ export function FrameDemo() {
           </div>
         </div>
       </div>
+    </DemoCard>
+  );
+}
+
+export function ChassisDemo() {
+  const { t } = useT();
+  return (
+    <DemoCard className="space-y-6">
+      <p className="text-xs text-ink-3">{t("layout.chassisNote")}</p>
+      {/* the chassis, scaled into a preview box: rail on the phi-squared split, sticky, collapsing below lg */}
+      <div className="overflow-hidden rounded-xl border border-line">
+        <div className="border-b border-line/70 bg-surface-2/60 px-4 py-2 font-mono text-xs text-ink-3">
+          AppShell (header + footer + back-to-top + mobile sheet)
+        </div>
+        <PageFrame
+          aside={
+            <div className="space-y-1.5 py-2">
+              {["Getting started", "Tokens", "Components", "Patterns", "Release"].map((item) => (
+                <p className="rounded-lg px-2 py-1 text-control text-ink-2 hover:bg-surface-2" key={item}>
+                  {item}
+                </p>
+              ))}
+            </div>
+          }
+          width="reading"
+        >
+          <div className="space-y-4 py-2">
+            <div
+              className={cn(
+                HERO,
+                "grid place-items-center rounded-xl border border-dashed border-accent-strong/50 bg-accent-soft/30 p-6 text-center",
+              )}
+            >
+              <div>
+                <p className="font-mono text-xs text-accent">--band-phi = 61.8dvh</p>
+                <p className="mt-1 font-serif text-lg text-ink">HERO: the golden section of the first viewport</p>
+              </div>
+            </div>
+            <div className={GRID_PHI}>
+              <div className="rounded-xl border border-line bg-surface-2/40 p-5">
+                <p className="font-mono text-xs text-ink-3">1.618fr</p>
+                <p className="mt-1 text-sm text-ink-2">
+                  GRID_PHI: the heavier column first — feature + detail, hero + panel.
+                </p>
+              </div>
+              <div className="rounded-xl border border-line bg-surface-2/40 p-5">
+                <p className="font-mono text-xs text-ink-3">1fr</p>
+                <p className="mt-1 text-sm text-ink-2">38.2%: the quiet companion.</p>
+              </div>
+            </div>
+          </div>
+        </PageFrame>
+      </div>
+      <DemoRow label="Usage">
+        <CodeSnippet
+          code={[
+            'import { AppShell, PageFrame } from "@hezhijie0327/zjdesign/layout";',
+            "",
+            "<AppShell actions={chrome} brand={<Wordmark>ZJ</Wordmark>} footer menu={navTree}>",
+            '  <PageFrame aside={rail} width="reading">{page}</PageFrame>',
+            "</AppShell>;",
+          ].join("\n")}
+        />
+      </DemoRow>
     </DemoCard>
   );
 }

@@ -70,31 +70,53 @@ import { Tape } from "@hezhijie0327/zjdesign/paper";
 
 子入口一览：
 
-| 入口                                 | 内容                                                                                                                                              |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@hezhijie0327/zjdesign`             | 主入口：全部通用 React 组件、hooks、i18n、`format*` 与浏览器端 crypto 解密                                                                        |
-| `@hezhijie0327/zjdesign/styles`      | Tailwind 片段常量 + `cn()`                                                                                                                        |
-| `@hezhijie0327/zjdesign/hooks`       | 主题控制 / `useTheme` / `useExitPresence` / `useDialogFocus` / `useZoomPan` / 滚动工具                                                            |
-| `@hezhijie0327/zjdesign/i18n`        | `LocaleProvider` / `useZjLocale` / `useZjT` / `createTranslator` + 组件中英文词典                                                                 |
-| `@hezhijie0327/zjdesign/paper`       | `NoteSheet` / `NoteRow`（纸条 idiom）+ `Tape`（djb2 种子物理胶带）                                                                                |
-| `@hezhijie0327/zjdesign/brand`       | `Wordmark` / `FamilyMark` / `OgCard` + favicons                                                                                                   |
-| `@hezhijie0327/zjdesign/tokens`      | 完整 CSS 入口（亦支持 `./tokens/*.css` 按文件单引）                                                                                               |
-| `@hezhijie0327/zjdesign/layout`      | `AppShell` / `NavBar` / `Footer` / `BackToTop` / `StoryBar` / `Reader` / `TableOfContents`                                                        |
-| `@hezhijie0327/zjdesign/media`       | `Lightbox` / `LightboxViewer` / `FailedImage` / `FallbackImage` / `MediaTile`（审阅/选择墙单元）/ `VideoPlayer` / `AudioPlayer` / `CameraPreview` |
-| `@hezhijie0327/zjdesign/markdown`    | `Markdown` / `Streamdown` / `Prose` / `compileDeck` / `createCodeHighlighter` / remark 链                                                         |
-| `@hezhijie0327/zjdesign/chat`        | `Bubble` / `ChatMessage` / `ChatList` / `ThinkBlock` / `ChatActions` / `Composer`（AI 会话时间线，独立子路径）                                    |
-| `@hezhijie0327/zjdesign/editor`      | `TipTapEditor` + `TipTapToolbar` / `TipTapBubbleMenu` / `TipTapSlashMenu` / `MentionMenu` / `CodeLanguageSelect`                                  |
-| `@hezhijie0327/zjdesign/deck`        | `DeckViewer` / `useDeckPlayer` / `DECK_NOSCRIPT_CSS`                                                                                              |
-| `@hezhijie0327/zjdesign/print`       | `printDocument` 打印预览管线 + `PrintButton`                                                                                                      |
-| `@hezhijie0327/zjdesign/comments`    | `GiscusComments` + `GiscusConfig`（可选 peer `@giscus/react`）                                                                                    |
-| `@hezhijie0327/zjdesign/crypto`      | 浏览器端解密（`unlockEnvelope` / `unlockCachedEnvelope` / `createUnlockSubmit`）                                                                  |
-| `@hezhijie0327/zjdesign/crypto/node` | Node 构建期加密（`seal` / `sealBytes` / `createEnvPasswordLoader` / `createLockedImageRegistry`）                                                 |
-| `@hezhijie0327/zjdesign/keyboard`    | 虚拟键盘：`VirtualKeyboard`（full / compact / numpad 变体）、`Keycap`、键位表与 `useModifierLatch` 锁存状态机，`onReport` 回调解耦传输层          |
-| `@hezhijie0327/zjdesign/touchpad`    | 虚拟触控板：`Touchpad` 手势面（拖动移指针、点按左键、双指滚动、长按右键）+ `createTouchpadHandlers` 识别器                                        |
-| `@hezhijie0327/zjdesign/ai`          | 家族 AI 面：工具调用行框架 + 19 个工具视图、运行轨道卡片、浏览器镜像、概览/中止助手（宿主自带翻译器）                                             |
-| `@hezhijie0327/zjdesign/results`     | 搜索结果呈现域：结果行/卡片/答案/侧栏家族、瓦片与网格面、`./results/map`（OpenLayers 兄弟入口）                                                   |
+| 入口                                 | 内容                                                                                                                                                                                                                      |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@hezhijie0327/zjdesign`             | 主入口：全部通用 React 组件、hooks、i18n、`format*` 与浏览器端 crypto 解密                                                                                                                                                |
+| `@hezhijie0327/zjdesign/styles`      | Tailwind 片段常量 + `cn()`                                                                                                                                                                                                |
+| `@hezhijie0327/zjdesign/hooks`       | 主题控制 / `useTheme` / `useExitPresence` / `useDialogFocus` / `useZoomPan` / 滚动工具                                                                                                                                    |
+| `@hezhijie0327/zjdesign/i18n`        | `LocaleProvider` / `useZjLocale` / `useZjT` / `createTranslator` + 组件中英文词典                                                                                                                                         |
+| `@hezhijie0327/zjdesign/paper`       | `NoteSheet` / `NoteRow`（纸条 idiom）+ `Tape`（djb2 种子物理胶带）                                                                                                                                                        |
+| `@hezhijie0327/zjdesign/brand`       | `Wordmark` / `FamilyMark` / `OgCard` + favicons                                                                                                                                                                           |
+| `@hezhijie0327/zjdesign/tokens`      | 完整 CSS 入口（亦支持 `./tokens/*.css` 按文件单引）                                                                                                                                                                       |
+| `@hezhijie0327/zjdesign/layout`      | **底盘**：`AppShell`（页眉/页脚/回顶/内置移动抽屉——传 `menu` 即得）+ `PageFrame`（φ² 侧栏 + 内容度量的车身骨架，`aside`/`width` 一props 出响应式文档页）/ `NavBar` / `Footer` / `StoryBar` / `Reader` / `TableOfContents` |
+| `@hezhijie0327/zjdesign/media`       | `Lightbox` / `LightboxViewer` / `FailedImage` / `FallbackImage` / `MediaTile`（审阅/选择墙单元）/ `VideoPlayer` / `AudioPlayer` / `CameraPreview`                                                                         |
+| `@hezhijie0327/zjdesign/markdown`    | `Markdown` / `Streamdown` / `Prose` / `compileDeck` / `createCodeHighlighter` / remark 链                                                                                                                                 |
+| `@hezhijie0327/zjdesign/chat`        | `Bubble` / `ChatMessage` / `ChatList` / `ThinkBlock` / `ChatActions` / `Composer`（AI 会话时间线，独立子路径）                                                                                                            |
+| `@hezhijie0327/zjdesign/editor`      | `TipTapEditor` + `TipTapToolbar` / `TipTapBubbleMenu` / `TipTapSlashMenu` / `MentionMenu` / `CodeLanguageSelect`                                                                                                          |
+| `@hezhijie0327/zjdesign/deck`        | `DeckViewer` / `useDeckPlayer` / `DECK_NOSCRIPT_CSS`                                                                                                                                                                      |
+| `@hezhijie0327/zjdesign/print`       | `printDocument` 打印预览管线 + `PrintButton`                                                                                                                                                                              |
+| `@hezhijie0327/zjdesign/comments`    | `GiscusComments` + `GiscusConfig`（可选 peer `@giscus/react`）                                                                                                                                                            |
+| `@hezhijie0327/zjdesign/crypto`      | 浏览器端解密（`unlockEnvelope` / `unlockCachedEnvelope` / `createUnlockSubmit`）                                                                                                                                          |
+| `@hezhijie0327/zjdesign/crypto/node` | Node 构建期加密（`seal` / `sealBytes` / `createEnvPasswordLoader` / `createLockedImageRegistry`）                                                                                                                         |
+| `@hezhijie0327/zjdesign/keyboard`    | 虚拟键盘：`VirtualKeyboard`（full / compact / numpad 变体）、`Keycap`、键位表与 `useModifierLatch` 锁存状态机，`onReport` 回调解耦传输层                                                                                  |
+| `@hezhijie0327/zjdesign/touchpad`    | 虚拟触控板：`Touchpad` 手势面（拖动移指针、点按左键、双指滚动、长按右键）+ `createTouchpadHandlers` 识别器                                                                                                                |
+| `@hezhijie0327/zjdesign/ai`          | 家族 AI 面：工具调用行框架 + 19 个工具视图、运行轨道卡片、浏览器镜像、概览/中止助手（宿主自带翻译器）                                                                                                                     |
+| `@hezhijie0327/zjdesign/results`     | 搜索结果呈现域：结果行/卡片/答案/侧栏家族、瓦片与网格面、`./results/map`（OpenLayers 兄弟入口）                                                                                                                           |
 
 页面框架（家族统一）：`NavBar` / `Footer` / `StoryBar` 等外壳共用同一个流式度量 `--frame-measure`（`min(240rem, 70vw + 24rem)`）——80rem 以内通栏，之上每多一像素有 70% 进入页框；内容度量 `MEASURE`（`max-w-7xl` + `px-4`）及其上的内容外壳 `SECTION*` 保持 80rem 阅读宽度并在页框内居中（更宽的文本行不等于更多信息）；自带节奏的页面用 `cn(MEASURE, "py-…")`，需要通栏的网格 / 仪表盘页面直接使用 `FRAME`。断点在 Tailwind 默认值两端各补一档：`xs`（480px）、`3xl`（1920px）、`4xl`（2560px）。
+
+## 页面底盘（一次 import 的车架）
+
+新项目不再设计布局——底盘随包而来：
+
+```tsx
+import { AppShell, PageFrame } from "@hezhijie0327/zjdesign/layout";
+import { Wordmark } from "@hezhijie0327/zjdesign/brand";
+
+<AppShell
+  actions={chrome}
+  brand={<Wordmark>我的应用</Wordmark>}
+  footer
+  menu={navTree} /* 传导航树即得移动端抽屉 + 汉堡按钮 */
+>
+  <PageFrame aside={docsRail} width="reading">
+    {page}
+  </PageFrame>
+</AppShell>;
+```
+
+底盘契约：AppShell 承载页眉（玻璃 NavBar 或自定义 header）、页脚、BackToTop、skip-link、加载条与内置移动抽屉；PageFrame 承载内容骨架——φ² 侧栏分割（288px 侧栏 : 48rem 阅读列 ≈ 1:φ²）、粘性定位、lg 断点响应式收起。布局比例与黄金分割对齐：`GRID_PHI`（61.8/38.2 双列）、`HERO`（--band-phi = 61.8dvh 首屏黄金带）、节距 1:φ²。车架固定，项目只换内饰（内容）、外观（品牌与色板）和发动机（应用逻辑）。
 
 ## 本地开发
 
