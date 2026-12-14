@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
-
 import { useExitPresence } from "../../hooks/index.ts";
+import { clampViewportX, FLOAT_MARGIN } from "../../lib/float.ts";
 import { CARD, cn } from "../../styles/index.ts";
 
 export interface PopoverProps {
@@ -59,12 +59,10 @@ export function Popover({
     }
     const width = panel.offsetWidth;
     const rect = anchor.getBoundingClientRect();
-    const margin = 12; // matches the max-w-[calc(100vw-1.5rem)] cap
     let desired = rect.left;
     if (align === "end") desired = rect.right - width;
     else if (align === "center") desired = rect.left + rect.width / 2 - width / 2;
-    const clamped = Math.min(Math.max(desired, margin), Math.max(margin, window.innerWidth - margin - width));
-    setShiftX(clamped - desired);
+    setShiftX(clampViewportX(desired, width) - desired);
   }, [open, render, side, align, anchorRef]);
 
   useEffect(() => {
@@ -122,7 +120,7 @@ export function Popover({
         CARD,
         closing ? "animate-fade-out" : "animate-fade-up",
         "absolute z-90 w-76 overflow-y-auto overscroll-contain shadow-pop",
-        "max-h-[min(calc(100dvh-9rem),24rem)] max-w-[calc(100vw-1.5rem)]",
+        "max-h-[min(calc(100dvh-9rem),24rem)] max-w-[calc(100vw-1rem)]",
         sideClass,
         alignClass,
         className,

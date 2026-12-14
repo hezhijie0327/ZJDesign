@@ -2,6 +2,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useExitPresence } from "../../hooks/index.ts";
+import { clampViewportX, FLOAT_MARGIN } from "../../lib/float.ts";
 import {
   CHIP_OUTLINE,
   CHIP_OUTLINE_IDLE,
@@ -143,30 +144,28 @@ export function Dropdown({
     setActive(options.findIndex((option) => option.value === value));
     const rect = triggerRef.current?.getBoundingClientRect();
     if (rect) {
-      const margin = 8;
       const minWidth = Math.max(rect.width, 176);
-      const maxLeft = window.innerWidth - minWidth - margin;
-      const left = Math.max(margin, Math.min(rect.left, maxLeft));
+      const left = clampViewportX(rect.left, minWidth, FLOAT_MARGIN);
       // ~36px per plain option row (py-2 + 13px text), ~54px when the
       // option carries a hint's second line, + py-1.5 padding, capped
       // by the panel's own max-h-80
       const menuHeight = Math.min(options.reduce((height, option) => height + (option.hint ? 54 : 36), 0) + 12, 320);
-      const roomBelow = window.innerHeight - margin - rect.bottom;
+      const roomBelow = window.innerHeight - FLOAT_MARGIN - rect.bottom;
       const openUp = roomBelow < menuHeight + 6;
       const style: CSSProperties = {
         position: "fixed",
         minWidth,
-        maxWidth: window.innerWidth - margin * 2,
+        maxWidth: window.innerWidth - FLOAT_MARGIN * 2,
       };
       if (openUp) {
         style.bottom = window.innerHeight - rect.top + 6;
-        style.maxHeight = Math.max(120, Math.min(320, rect.top - margin - 6));
+        style.maxHeight = Math.max(120, Math.min(320, rect.top - FLOAT_MARGIN - 6));
       } else {
         style.top = rect.bottom + 6;
         style.maxHeight = Math.max(120, Math.min(320, roomBelow - 6));
       }
       if (align === "end") {
-        style.right = Math.max(margin, window.innerWidth - rect.right);
+        style.right = Math.max(FLOAT_MARGIN, window.innerWidth - rect.right);
       } else {
         style.left = left;
       }

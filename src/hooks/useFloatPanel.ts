@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
+import { clampViewportX, FLOAT_MARGIN } from "../lib/float.ts";
+
 /** The anchored hover-panel state: open on hover/focus with the anchor's
  *  rect (kept inside the viewport), a 120ms grace when the pointer leaves
  *  (moving onto the panel keeps it), unmount clears the timer. Citation
@@ -37,8 +39,8 @@ export function useFloatPanel() {
     if (!rect) {
       return;
     }
-    // keep the floating panel inside the viewport
-    const x = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+    // keep the floating panel inside the viewport (the shared float contract)
+    const x = clampViewportX(rect.left, width, FLOAT_MARGIN);
     const y = rect.bottom + 8 + height <= window.innerHeight ? rect.bottom + 8 : Math.max(8, rect.top - height - 8);
     setPanel({ x, y, w: width });
   };
