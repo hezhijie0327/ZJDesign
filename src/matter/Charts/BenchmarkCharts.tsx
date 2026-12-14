@@ -43,7 +43,7 @@ export function BenchmarkColumnChart({ columns, entries, className, label }: Ben
       </div>
       <div className="flex">
         {columns.map((column) => (
-          <span className="min-w-0 flex-1 truncate text-center font-mono text-[10px] text-ink-3" key={column}>
+          <span className="min-w-0 flex-1 truncate text-center font-mono text-micro text-ink-3" key={column}>
             {column}
           </span>
         ))}
@@ -81,7 +81,7 @@ export function BenchmarkRankingChart({ entries, unit, className, label }: Bench
     <ol aria-label={label} className={cn("space-y-1.5", className)} role="img">
       {entries.map((entry, i) => (
         <li className="flex items-center gap-3" key={entry.name}>
-          <span className="w-6 shrink-0 text-right font-mono text-[10px] text-ink-3">{i + 1}</span>
+          <span className="w-6 shrink-0 text-right font-mono text-micro text-ink-3">{i + 1}</span>
           <span className="w-28 shrink-0 truncate text-xs text-ink-2">{entry.name}</span>
           <div className="h-4 min-w-0 flex-1 rounded bg-surface-2">
             <div

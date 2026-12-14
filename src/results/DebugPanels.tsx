@@ -148,7 +148,7 @@ export function DebugPanels({
               <Link2 className="size-4.5" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-medium text-ink">{t("copy_search_url")}</p>
+              <p className="text-control font-medium text-ink">{t("copy_search_url")}</p>
               {searchUrl ? (
                 <p className={cn(META, "mt-0.5 truncate")} dir="ltr" title={searchUrl}>
                   {searchUrl}

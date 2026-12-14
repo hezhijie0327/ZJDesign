@@ -75,7 +75,7 @@ export function Collapse({
   return (
     <div
       aria-hidden={!expanded}
-      className={`grid transition-[grid-template-rows] duration-300 ease-out ${className}`}
+      className={`grid transition-[grid-template-rows] dur-base ${className}`}
       id={id}
       inert={!expanded}
       style={{ gridTemplateRows: expanded ? "1fr" : "0fr" }}

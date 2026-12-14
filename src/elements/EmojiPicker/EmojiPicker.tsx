@@ -106,7 +106,7 @@ export function EmojiPicker({ value, onValueChange, children, className, label }
           </div>
           {filtered.map((category) => (
             <div key={category.name}>
-              <p className="mb-1 font-mono text-[11px] uppercase tracking-wider text-ink-3">{category.name}</p>
+              <p className="mb-1 font-mono text-chip uppercase tracking-wider text-ink-3">{category.name}</p>
               <div className="grid grid-cols-8 gap-0.5">
                 {category.emojis.map((emoji) => (
                   <button

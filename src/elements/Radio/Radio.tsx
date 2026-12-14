@@ -33,7 +33,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
     >
       <span
         className={cn(
-          "size-2.5 rounded-full bg-accent-strong transition-transform duration-150 ease-out",
+          "size-2.5 rounded-full bg-accent-strong transition-transform dur-fast",
           resolvedChecked ? "scale-100" : "scale-0",
         )}
       />

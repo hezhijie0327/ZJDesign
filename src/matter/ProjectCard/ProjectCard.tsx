@@ -103,7 +103,7 @@ export function ProjectCard({
             <img
               alt={title}
               className={cn(
-                "w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]",
+                "w-full object-cover transition-transform dur-slow group-hover:scale-[1.03]",
                 compact ? "aspect-[16/9]" : "aspect-[2/1] sm:aspect-[16/10]",
               )}
               height={360}
@@ -117,7 +117,7 @@ export function ProjectCard({
         ) : (
           <div
             className={cn(
-              "project-cover relative flex flex-col items-center justify-center gap-1 transition-transform duration-500 group-hover:scale-[1.03]",
+              "project-cover relative flex flex-col items-center justify-center gap-1 transition-transform dur-slow group-hover:scale-[1.03]",
               compact ? "h-24 sm:h-28" : "h-32 sm:h-40",
             )}
           >

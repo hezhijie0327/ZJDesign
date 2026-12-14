@@ -14,7 +14,7 @@ export function ProgressBar({ value, className }: { value?: number; className?: 
         role="progressbar"
       >
         <span
-          className="block h-full bg-accent-strong transition-[width] duration-300"
+          className="block h-full bg-accent-strong transition-[width] dur-base"
           style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
         />
       </div>

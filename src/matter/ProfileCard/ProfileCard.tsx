@@ -29,13 +29,13 @@ export function ProfileCard({ name, avatar, headline, bio, stats, actions, class
         src={avatar}
       />
       <h3 className="mt-3 font-serif text-lg font-bold text-ink">{name}</h3>
-      {headline ? <p className="mt-0.5 text-[13px] text-accent">{headline}</p> : null}
+      {headline ? <p className="mt-0.5 text-control text-accent">{headline}</p> : null}
       {bio ? <p className="mt-3 text-sm leading-relaxed text-ink-2">{bio}</p> : null}
       {stats?.length ? (
         <dl className="mt-4 flex justify-center gap-6 border-t border-line/60 pt-4">
           {stats.map((stat) => (
             <div key={String(stat.label)}>
-              <dt className="text-[10px] uppercase tracking-[0.15em] text-ink-3">{stat.label}</dt>
+              <dt className="text-micro uppercase tracking-[0.15em] text-ink-3">{stat.label}</dt>
               <dd className="mt-1 font-serif text-xl font-bold tabular-nums text-ink">{stat.value}</dd>
             </div>
           ))}

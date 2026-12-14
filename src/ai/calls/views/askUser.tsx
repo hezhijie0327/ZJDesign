@@ -24,7 +24,7 @@ export const askUserView: ToolView = {
     return (
       <div className="space-y-1.5 rounded-lg bg-surface-2/50 px-2.5 py-2">
         {intro ? (
-          <p className="break-words text-[13px] leading-relaxed text-ink-2" dir="auto">
+          <p className="break-words text-control leading-relaxed text-ink-2" dir="auto">
             {intro}
           </p>
         ) : null}
@@ -35,7 +35,7 @@ export const askUserView: ToolView = {
             // clarify card's own option vocabulary -- a middot-joined
             // string read as prose, not as the pickable set it is)
             <BodyRow key={index}>
-              <p className="break-words text-[13px] text-ink" dir="auto">
+              <p className="break-words text-control text-ink" dir="auto">
                 {String(question.q ?? "")}
               </p>
               <span className="mt-1 flex flex-wrap gap-1">

@@ -235,7 +235,7 @@ export function SessionTabs({
           <button
             aria-label={item.title || sid}
             aria-pressed={active}
-            className={`flex min-w-0 max-w-44 shrink-0 items-center gap-1.5 rounded-t-lg px-2.5 py-1.5 text-[13px] transition-colors ${
+            className={`flex min-w-0 max-w-44 shrink-0 items-center gap-1.5 rounded-t-lg px-2.5 py-1.5 text-control transition-colors ${
               active ? "bg-surface font-medium text-ink" : "text-ink-3 hover:bg-surface/60 hover:text-ink-2"
             }`}
             key={sid}

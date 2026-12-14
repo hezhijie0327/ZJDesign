@@ -21,7 +21,7 @@ export function HeatmapChart({ rows, columns, values, className, label }: Heatma
           <tr>
             <th />
             {columns.map((column) => (
-              <th className="px-0.5 pb-1 font-mono text-[10px] font-normal text-ink-3" key={column}>
+              <th className="px-0.5 pb-1 font-mono text-micro font-normal text-ink-3" key={column}>
                 {column}
               </th>
             ))}
@@ -30,7 +30,7 @@ export function HeatmapChart({ rows, columns, values, className, label }: Heatma
         <tbody>
           {rows.map((row, ri) => (
             <tr key={row}>
-              <th className="pe-2 text-right font-mono text-[10px] font-normal text-ink-3">{row}</th>
+              <th className="pe-2 text-right font-mono text-micro font-normal text-ink-3">{row}</th>
               {columns.map((_, ci) => {
                 const v = values[ri]?.[ci] ?? 0;
                 return (

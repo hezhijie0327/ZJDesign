@@ -106,7 +106,7 @@ export function StoryBar({ sections, label, trailing, onJump, className }: Story
               >
                 <span
                   aria-hidden="true"
-                  className={cn("film-number font-mono text-[10px]", active ? "text-accent" : "text-ink-3 opacity-70")}
+                  className={cn("film-number font-mono text-micro", active ? "text-accent" : "text-ink-3 opacity-70")}
                 >
                   {section.no}
                 </span>

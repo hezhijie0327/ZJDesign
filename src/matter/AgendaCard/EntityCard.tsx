@@ -27,7 +27,7 @@ export function EntityCard({ name, logo, kind, summary, attributes, actions, cla
         <Avatar name={typeof name === "string" ? name : "?"} src={logo} />
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-serif text-base font-bold text-ink">{name}</h3>
-          {kind ? <p className="mt-0.5 text-[13px] text-accent">{kind}</p> : null}
+          {kind ? <p className="mt-0.5 text-control text-accent">{kind}</p> : null}
         </div>
       </header>
       {summary ? <p className="mt-3 text-sm leading-relaxed text-ink-2">{summary}</p> : null}

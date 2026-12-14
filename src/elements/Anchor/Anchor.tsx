@@ -43,7 +43,7 @@ export function Anchor({ items, className, label }: AnchorProps) {
         <a
           aria-current={item.id === activeId ? "location" : undefined}
           className={cn(
-            "flex items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] transition-colors",
+            "flex items-center gap-2 rounded-lg px-2 py-1.5 text-control transition-colors",
             item.level === 2 && "ps-5",
             item.level === 3 && "ps-8",
             item.id === activeId ? "bg-surface-2 font-medium text-ink" : "text-ink-3 hover:bg-surface-2 hover:text-ink",

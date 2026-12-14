@@ -80,7 +80,7 @@ export function FallbackImage({
   return (
     <img
       alt={alt}
-      className={cn(className, fade && "transition-opacity duration-300", fade && !loaded && "opacity-0")}
+      className={cn(className, fade && "transition-opacity dur-base", fade && !loaded && "opacity-0")}
       decoding={decoding}
       fetchPriority={fetchPriority}
       height={height}

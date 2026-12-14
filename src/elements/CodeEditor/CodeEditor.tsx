@@ -59,7 +59,7 @@ export function CodeEditor({
         ) : null}
         <textarea
           aria-label={label}
-          className="w-full bg-transparent p-3 font-mono text-[13px] leading-relaxed text-code-fg outline-none"
+          className="w-full bg-transparent p-3 font-mono text-control leading-relaxed text-code-fg outline-none"
           id={id}
           onChange={(event) => {
             if (value === undefined) setInner(event.target.value);

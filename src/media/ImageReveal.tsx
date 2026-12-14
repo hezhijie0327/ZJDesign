@@ -16,7 +16,7 @@ import { cn } from "../styles/index.ts";
  *  Returns the teardown. */
 
 const CHIP =
-  "fixed z-40 grid size-7 place-items-center rounded-full border border-line bg-surface text-ink-2 opacity-0 shadow-pop transition-opacity duration-150";
+  "fixed z-40 grid size-7 place-items-center rounded-full border border-line bg-surface text-ink-2 opacity-0 shadow-pop transition-opacity dur-fast";
 
 const HIDE_DELAY_MS = 120;
 const CHIP_INSET = 6;

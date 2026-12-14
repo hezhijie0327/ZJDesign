@@ -46,7 +46,7 @@ export const recordFindingsView: ToolView = {
               <div className="min-w-0 flex-1">
                 <Snippet
                   contentHtml={inlineMdHtml(String(fact.text ?? ""))}
-                  textClass="text-[13px] leading-relaxed text-ink-2"
+                  textClass="text-control leading-relaxed text-ink-2"
                 />
                 {tags.length ? (
                   <span className="mt-1 flex flex-wrap gap-1 text-xs text-ink-3">

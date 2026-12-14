@@ -73,7 +73,7 @@ function ImageTile({
     >
       <img
         alt={imageAlt(result)}
-        className={`size-full object-cover transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
+        className={`size-full object-cover transition-opacity dur-base ${loaded ? "opacity-100" : "opacity-0"}`}
         decoding="async"
         fetchPriority={index < 4 ? "high" : undefined}
         loading={index < 4 ? "eager" : "lazy"}

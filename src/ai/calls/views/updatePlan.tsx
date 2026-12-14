@@ -36,7 +36,7 @@ export const updatePlanView: ToolView = {
           const status = String(item.status ?? "pending");
           const done = status === "done";
           return (
-            <BodyRow className="flex items-start gap-2 text-[13px]" key={index}>
+            <BodyRow className="flex items-start gap-2 text-control" key={index}>
               {done ? (
                 <Check aria-hidden="true" className="mt-px size-3.5 shrink-0 text-ok" />
               ) : (

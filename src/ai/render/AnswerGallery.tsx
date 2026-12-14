@@ -53,7 +53,7 @@ function GalleryTile({
         ) : (
           <img
             alt={item.title || ""}
-            className={`size-full object-cover transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
+            className={`size-full object-cover transition-opacity dur-base ${loaded ? "opacity-100" : "opacity-0"}`}
             decoding="async"
             loading="lazy"
             onError={markFailed}

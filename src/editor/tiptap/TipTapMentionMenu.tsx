@@ -146,7 +146,7 @@ export const MentionMenu = Extension.create<MentionMenuOptions>({
 });
 
 const MENTION_ROW =
-  "flex w-full items-center gap-2 px-2.5 py-1.5 text-start text-[13px] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink aria-selected:bg-surface-2 aria-selected:text-ink";
+  "flex w-full items-center gap-2 px-2.5 py-1.5 text-start text-control text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink aria-selected:bg-surface-2 aria-selected:text-ink";
 
 /** The floating people list anchored at the caret — the React face of the
  *  MentionMenu extension (the plugin owns state and keys; this card only

@@ -30,7 +30,7 @@ export function ChartFrame({ title, subtitle, children, footer, extra, className
         {extra}
       </figcaption>
       {children}
-      {footer ? <p className="mt-3 border-t border-line/60 pt-2 font-mono text-[11px] text-ink-3">{footer}</p> : null}
+      {footer ? <p className="mt-3 border-t border-line/60 pt-2 font-mono text-chip text-ink-3">{footer}</p> : null}
     </figure>
   );
 }

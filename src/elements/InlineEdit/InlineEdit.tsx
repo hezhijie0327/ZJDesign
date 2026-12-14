@@ -73,7 +73,7 @@ export function InlineEdit({
   };
 
   const fieldClass =
-    "min-w-0 flex-1 rounded-lg border border-line bg-surface text-[13px] text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent-strong";
+    "min-w-0 flex-1 rounded-lg border border-line bg-surface text-control text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent-strong";
 
   return (
     <div className={cn("flex w-full items-start gap-1.5", className)}>

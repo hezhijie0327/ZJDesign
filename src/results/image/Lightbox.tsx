@@ -261,7 +261,7 @@ export function Lightbox({
           <EnginesLine result={result} tone="dark" />
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 text-[13px]">
+        <div className="flex shrink-0 items-center gap-2 text-control">
           {result.img_src ? (
             <a
               className="inline-flex items-center gap-1.5 rounded-full border border-white/40 px-3 py-1.5 font-medium text-white/90 transition-colors hover:border-white/90"

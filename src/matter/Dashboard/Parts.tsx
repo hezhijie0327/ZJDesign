@@ -61,7 +61,7 @@ export function PageTabs({
           <button
             aria-selected={on}
             className={cn(
-              "-mb-px border-b-2 px-1 pb-2.5 text-[13px] transition-colors",
+              "-mb-px border-b-2 px-1 pb-2.5 text-control transition-colors",
               on ? "border-accent-strong font-medium text-ink" : "border-transparent text-ink-3 hover:text-ink",
             )}
             key={tab.key}

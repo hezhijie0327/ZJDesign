@@ -41,7 +41,7 @@ function labelKey(call: { name?: string; label?: string }, t: AiTranslate) {
 function OldNewBlock({ danger = false, old, children }: { danger?: boolean; old: string; children?: ReactNode }) {
   return (
     <div className="space-y-1 rounded-lg bg-surface-2/50 px-2.5 py-2">
-      <p className="flex items-start gap-2 text-[13px] text-ink-3" dir="auto">
+      <p className="flex items-start gap-2 text-control text-ink-3" dir="auto">
         <span
           aria-hidden="true"
           className={`mt-2 size-1.5 shrink-0 rounded-full ${danger ? "bg-danger/60" : "bg-ink-3/50"}`}
@@ -88,7 +88,7 @@ export const memoryView: ToolView = {
       return (
         <OldNewBlock danger={action === "forget"} old={old}>
           {action === "update" ? (
-            <p className="flex items-start gap-2 text-[13px]" dir="auto">
+            <p className="flex items-start gap-2 text-control" dir="auto">
               <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent/70" />
               <span className="min-w-0 flex-1 break-words text-ink-2">{call.label}</span>
             </p>
@@ -112,7 +112,7 @@ export const memoryView: ToolView = {
     return (
       <ul className="space-y-1">
         {lines.map((line, index) => (
-          <BodyRow className="flex items-start gap-2 text-[13px]" key={index}>
+          <BodyRow className="flex items-start gap-2 text-control" key={index}>
             <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent/70" />
             <span className="min-w-0 flex-1 break-words text-ink-2" dir="auto">
               {line}

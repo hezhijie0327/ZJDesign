@@ -4,7 +4,7 @@ import { cn } from "../../styles/index.ts";
 export type AvatarSize = "xs" | "sm" | "md" | "lg";
 
 const SIZES: Record<AvatarSize, string> = {
-  xs: "size-5 text-[10px]",
+  xs: "size-5 text-micro",
   sm: "size-6 text-xs",
   md: "size-8 text-sm",
   lg: "size-10 text-base",

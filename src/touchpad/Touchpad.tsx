@@ -84,7 +84,7 @@ export function Touchpad({
     // sharing the pad's material, split by a hairline — no visible text.
     className: cn(
       "flex-1 h-12 bg-surface-2 select-none touch-none",
-      "transition-colors duration-100 hover:bg-surface",
+      "transition-colors dur-fast hover:bg-surface",
       "active:bg-accent-strong",
     ),
     onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {

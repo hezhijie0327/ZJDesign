@@ -212,7 +212,7 @@ function NowBody({ payload, t }: { payload: AiCalendarPayload; t: ToolRowProps["
       <p className="text-xs font-medium text-ink-2">{t("ai_calendar_card_now")}</p>
       <div className="mt-0.5 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
         <span className="font-mono text-xl font-semibold tabular-nums text-ink">{payload.time}</span>
-        <span className="text-[13px] text-ink-2" dir="auto">
+        <span className="text-control text-ink-2" dir="auto">
           {weekday} · {payload.today}
         </span>
       </div>
@@ -272,7 +272,7 @@ function DateBody({ payload, t }: { payload: AiCalendarPayload; t: ToolRowProps[
       <p className="text-xs font-medium text-ink-2">{t("ai_calendar_card_date")}</p>
       <div className="mt-0.5 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
         <span className="font-mono text-xl font-semibold tabular-nums text-ink">{target}</span>
-        <span className="text-[13px] text-ink-2" dir="auto">
+        <span className="text-control text-ink-2" dir="auto">
           {weekday}
         </span>
         {relation ? (
@@ -353,8 +353,8 @@ function FindBody({ payload, t }: { payload: AiCalendarPayload; t: ToolRowProps[
           return (
             <div className="flex min-w-0 items-center gap-3 py-1.5 first:pt-1 last:pb-0" key={finding.date}>
               <span className="flex shrink-0 flex-col leading-tight">
-                <span className="font-mono text-[13px] font-medium tabular-nums text-ink">{finding.date}</span>
-                <span className="mt-0.5 text-[11px] text-ink-3">{weekday}</span>
+                <span className="font-mono text-control font-medium tabular-nums text-ink">{finding.date}</span>
+                <span className="mt-0.5 text-chip text-ink-3">{weekday}</span>
               </span>
               <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
                 {extraSuited.map((term) => (

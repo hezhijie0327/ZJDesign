@@ -46,7 +46,7 @@ export function Highlighter({ code, lang = "text", filename, noCopy, className }
         )}
       </figcaption>
       <div
-        className="overflow-x-auto p-3 text-[13px] leading-relaxed [&_pre]:bg-transparent"
+        className="overflow-x-auto p-3 text-control leading-relaxed [&_pre]:bg-transparent"
         dangerouslySetInnerHTML={{ __html: html || `<pre><code>${code}</code></pre>` }}
       />
     </figure>

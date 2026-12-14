@@ -31,7 +31,7 @@ export function TabButton({ icon: Icon, label, title, selected = false, onClick,
     <button
       aria-pressed={selected}
       className={cn(
-        "relative flex min-w-0 shrink-0 items-center gap-1.5 px-4 py-2 text-[13px] transition-colors",
+        "relative flex min-w-0 shrink-0 items-center gap-1.5 px-4 py-2 text-control transition-colors",
         selected ? "font-medium text-accent" : "text-ink-2 hover:text-ink",
         className,
       )}

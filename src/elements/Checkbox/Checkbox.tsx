@@ -48,7 +48,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
           d="M3 8.5 L6.5 12 L13 4.5"
           strokeDasharray="20"
           strokeDashoffset={on ? 0 : 20}
-          style={{ transition: "stroke-dashoffset 0.18s ease-out" }}
+          style={{ transition: "stroke-dashoffset var(--dur-fast) var(--ease-enter)" }}
         />
       </svg>
     </span>

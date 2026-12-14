@@ -101,7 +101,7 @@ export function SearchBox({
         "relative",
         // the type tiers the retired input carried: the panel filter reads
         // 13px, the bare capsule 14px — the editor's compact base is 16px
-        panel ? "[&_.zjs-editor]:text-[13px]" : bare ? "[&_.zjs-editor]:text-sm" : "",
+        panel ? "[&_.zjs-editor]:text-control" : bare ? "[&_.zjs-editor]:text-sm" : "",
         className,
       )}
       ref={rootRef}

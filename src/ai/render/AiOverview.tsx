@@ -272,7 +272,7 @@ export function OverviewCard({
               {t("ai_overview_process")}
               {/* the settled/total counter on the mono chip; the live ping
                   rides beside it while the research is still running */}
-              <span className="font-mono text-[10px] tabular-nums text-ink-3">
+              <span className="font-mono text-micro tabular-nums text-ink-3">
                 {state.steps.filter((step) => step.status === "done").length}/{state.steps.length}
               </span>
               {streaming && !hasAnswer ? <PingDot live={true} /> : null}

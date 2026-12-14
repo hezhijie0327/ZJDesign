@@ -40,7 +40,7 @@ export function ImageGrid({ items, columns = 3, gap, className, onImageClick }: 
           ) : (
             <img
               alt={item.alt}
-              className="size-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+              className="size-full object-cover transition-transform dur-base group-hover:scale-[1.03]"
               loading="lazy"
               onError={() => setFailed((prev) => new Set(prev).add(i))}
               src={item.src}

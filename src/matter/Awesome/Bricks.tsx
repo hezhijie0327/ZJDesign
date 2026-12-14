@@ -160,7 +160,7 @@ export function SpotlightCard({ children, className }: { children: ReactNode; cl
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity dur-base group-hover:opacity-100"
         style={
           {
             background:
@@ -180,7 +180,7 @@ export function CodeShowcase({ code, lang = "tsx", className }: { code: string; 
     <figure className={cn("-rotate-[0.4deg]", className)}>
       <pre
         aria-label={lang}
-        className="overflow-x-auto rounded-2xl border border-line bg-code-bg p-5 font-mono text-[13px] leading-relaxed text-code-fg shadow-card"
+        className="overflow-x-auto rounded-2xl border border-line bg-code-bg p-5 font-mono text-control leading-relaxed text-code-fg shadow-card"
       >
         <code>{code}</code>
       </pre>

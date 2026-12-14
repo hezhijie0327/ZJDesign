@@ -35,7 +35,7 @@ export function AccuracyBarChart({ items, className, label }: AccuracyBarChartPr
                 style={{ left: `${item.target * 100}%` }}
               />
             ) : null}
-            <span className="absolute inset-y-0 right-2 flex items-center font-mono text-[10px] text-ink-2">
+            <span className="absolute inset-y-0 right-2 flex items-center font-mono text-micro text-ink-2">
               {(item.score * 100).toFixed(1)}
             </span>
           </div>

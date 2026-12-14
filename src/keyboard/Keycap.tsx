@@ -31,7 +31,7 @@ interface KeycapProps {
  *  caps drop the mono micro-type for the large centered glyphs of the iOS
  *  keyboard. */
 const KEYCAP =
-  "inline-flex items-center justify-center relative min-w-8 h-9 px-1.5 rounded-lg border border-line bg-surface text-ink leading-none whitespace-nowrap shadow-[0_1px_0_var(--line)] transition-[background-color,color,transform,box-shadow] duration-100 select-none touch-none";
+  "inline-flex items-center justify-center relative min-w-8 h-9 px-1.5 rounded-lg border border-line bg-surface text-ink leading-none whitespace-nowrap shadow-[0_1px_0_var(--line)] transition-[background-color,color,transform,box-shadow] dur-fast select-none touch-none";
 const KEYCAP_HELD = "bg-accent-strong text-accent-contrast border-accent-strong translate-y-px shadow-none";
 const KEYCAP_STACK = "flex-col gap-0.5";
 /** iOS-style special cap (mobile layer switches) and accent action cap
@@ -62,7 +62,7 @@ export function Keycap({ k: rawKey, board, extraClass, fullHeight, skipWidth, gr
   const held = pressed.has(key.code) || (key.code === "CapsLock" && capsOn);
   // Desktop caps print the mono micro-type (MX keycaps); mobile caps go
   // large sans like the iOS keyboard.
-  const typography = isMobile ? "text-[15px] font-sans" : "font-mono text-[11px]";
+  const typography = isMobile ? "text-[15px] font-sans" : "font-mono text-chip";
   return (
     <button
       key={key.code}

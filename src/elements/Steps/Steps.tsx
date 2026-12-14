@@ -31,7 +31,7 @@ export function Steps({ items, current, className }: StepsProps) {
               <span
                 aria-current={active ? "step" : undefined}
                 className={cn(
-                  "grid size-8 shrink-0 place-items-center rounded-full border text-[13px] font-medium transition-colors",
+                  "grid size-8 shrink-0 place-items-center rounded-full border text-control font-medium transition-colors",
                   done && "border-accent-strong bg-accent-strong text-accent-contrast",
                   active && "border-ink bg-surface text-ink",
                   !done && !active && "border-line bg-surface text-ink-3",

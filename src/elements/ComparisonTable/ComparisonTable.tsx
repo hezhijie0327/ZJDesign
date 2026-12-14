@@ -29,7 +29,7 @@ export function ComparisonTable({ columns, rows, highlightColumn, className }: C
     if (value === true) return <CircleCheck aria-label={t("comparison.yes")} className="mx-auto size-4 text-ok" />;
     if (value === false) return <CircleX aria-label={t("comparison.no")} className="mx-auto size-4 text-ink-3/70" />;
     if (value === null) return <Minus aria-hidden="true" className="mx-auto size-4 text-ink-3/60" />;
-    return <span className="text-[13px] text-ink-2">{value}</span>;
+    return <span className="text-control text-ink-2">{value}</span>;
   };
   return (
     <div className={cn(TABLE_SHELL, className)}>

@@ -67,7 +67,7 @@ function TaskItem({
   const sourceCount = task.sources?.length ?? 0;
   return (
     <li>
-      <div className="flex items-start gap-2 text-[13px]">
+      <div className="flex items-start gap-2 text-control">
         <span className="sr-only">
           {t(
             task.status === "done"
@@ -96,7 +96,7 @@ function TaskItem({
         <div className="min-w-0 flex-1">
           <Snippet
             contentHtml={escapeHtml(task.title)}
-            textClass={`text-[13px] leading-relaxed ${task.status === "done" ? "text-ink-3" : "text-ink"}`}
+            textClass={`text-control leading-relaxed ${task.status === "done" ? "text-ink-3" : "text-ink"}`}
           />
           {task.status === "missed" ? (
             <span className="whitespace-nowrap text-xs text-warning">{t("ai_task_missed")}</span>

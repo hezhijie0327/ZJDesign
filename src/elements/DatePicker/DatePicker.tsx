@@ -156,7 +156,7 @@ export function DatePicker({
     return (
       <button
         className={cn(
-          "mx-auto grid size-8 place-items-center rounded-full text-[13px] transition-colors",
+          "mx-auto grid size-8 place-items-center rounded-full text-control transition-colors",
           isEndpoint
             ? "bg-accent-strong font-medium text-accent-contrast"
             : inSpan
@@ -186,7 +186,7 @@ export function DatePicker({
       <button
         aria-label={`week ${isoWeek(sunday)}`}
         className={cn(
-          "mx-auto grid h-8 w-7 place-items-center font-mono text-[10px] transition-colors",
+          "mx-auto grid h-8 w-7 place-items-center font-mono text-micro transition-colors",
           weekHoldsSelection(sunday, saturday) ? "text-accent" : "text-ink-3/45 hover:text-accent",
         )}
         key={`w-${keyBase}`}
@@ -255,7 +255,7 @@ export function DatePicker({
           <div className={cn("grid gap-y-0.5 text-center", weekNumbers ? "grid-cols-8" : "grid-cols-7")}>
             {weekNumbers ? (
               <span
-                className="mx-auto grid h-6 w-7 place-items-center font-mono text-[10px] text-ink-3/45"
+                className="mx-auto grid h-6 w-7 place-items-center font-mono text-micro text-ink-3/45"
                 title={t("datepicker.isoWeek")}
               >
                 W
@@ -263,7 +263,7 @@ export function DatePicker({
             ) : null}
             {WEEKDAYS.map((w, i) => (
               <span
-                className={cn("font-mono text-[11px] text-ink-3", (i === 0 || i === 6) && "text-warning/80")}
+                className={cn("font-mono text-chip text-ink-3", (i === 0 || i === 6) && "text-warning/80")}
                 key={`${w}${i}`}
               >
                 {w}

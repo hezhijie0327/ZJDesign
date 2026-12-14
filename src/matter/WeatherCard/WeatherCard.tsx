@@ -39,7 +39,7 @@ export function WeatherCard({ place, temperature, condition, icon, details, clas
         </div>
         <span
           aria-hidden="true"
-          className={cn(ICON_TILE_SOFT, "size-12 shadow-card transition-transform duration-300 [&>svg]:size-6")}
+          className={cn(ICON_TILE_SOFT, "size-12 shadow-card transition-transform dur-base [&>svg]:size-6")}
         >
           {icon ?? <Sun />}
         </span>

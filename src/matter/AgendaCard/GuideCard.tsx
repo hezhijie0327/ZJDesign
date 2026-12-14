@@ -18,7 +18,7 @@ export function GuideCard({ title, lead, steps, className }: GuideCardProps) {
   return (
     <article className={cn("paper-note p-6", className)}>
       <h3 className="font-serif text-base font-bold text-ink">{title}</h3>
-      {lead ? <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{lead}</p> : null}
+      {lead ? <p className="mt-1 text-control leading-relaxed text-ink-2">{lead}</p> : null}
       <ol className="mt-4 space-y-2.5">
         {steps.map((step, i) => (
           <li className="flex items-baseline gap-3 text-sm leading-relaxed text-ink" key={i}>

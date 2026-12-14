@@ -133,7 +133,7 @@ export function FindingsCard({
                 <Snippet
                   className={fact.status === "active" ? "" : "text-ink-3 line-through decoration-ink-3/60"}
                   contentHtml={factHtml(fact.text, asAiTranslate(t))}
-                  textClass="text-[13px] leading-relaxed text-ink-2"
+                  textClass="text-control leading-relaxed text-ink-2"
                 />
               </div>
               <FactMeta fact={fact} />
@@ -157,7 +157,7 @@ export function FindingsCard({
                   <Snippet
                     className={fact.status === "active" ? "" : "text-ink-3 line-through decoration-ink-3/60"}
                     contentHtml={factHtml(fact.text, asAiTranslate(t))}
-                    textClass="text-[13px] leading-relaxed text-ink-2"
+                    textClass="text-control leading-relaxed text-ink-2"
                   />
                 </div>
                 <FactMeta fact={fact} />
@@ -217,7 +217,7 @@ export function GapsCard({
         </div>
         {onFollowup && openGaps.length > 0 ? (
           <button
-            className={`shrink-0 rounded-full border border-accent-strong/40 bg-accent-soft px-2.5 py-1 text-[13px] font-medium text-accent transition-colors hover:text-accent-hover`}
+            className={`shrink-0 rounded-full border border-accent-strong/40 bg-accent-soft px-2.5 py-1 text-control font-medium text-accent transition-colors hover:text-accent-hover`}
             onClick={() => {
               onFollowup(openGaps.slice(-5).map((gap) => ({ q: gap.q })));
             }}
@@ -239,7 +239,7 @@ export function GapsCard({
             <div className="min-w-0 flex-1" {...citeHandlers(onCiteN)}>
               <Snippet
                 contentHtml={gapHtml(gap, asAiTranslate(t))}
-                textClass={`text-[13px] leading-relaxed ${gap.status === "open" ? "text-ink" : "text-ink-3"}`}
+                textClass={`text-control leading-relaxed ${gap.status === "open" ? "text-ink" : "text-ink-3"}`}
               />
             </div>
           </li>
@@ -257,7 +257,7 @@ export function GapsCard({
               <div className="min-w-0 flex-1" {...citeHandlers(onCiteN)}>
                 <Snippet
                   contentHtml={gapHtml(gap, asAiTranslate(t))}
-                  textClass={`text-[13px] leading-relaxed ${gap.status === "open" ? "text-ink" : "text-ink-3"}`}
+                  textClass={`text-control leading-relaxed ${gap.status === "open" ? "text-ink" : "text-ink-3"}`}
                 />
               </div>
             </li>

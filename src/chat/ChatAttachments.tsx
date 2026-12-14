@@ -95,7 +95,7 @@ export function ChatAttachments({ items, className }: ChatAttachmentsProps) {
                 <Play className="size-3.5 fill-current" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] text-ink">{item.name}</span>
+                <span className="block truncate text-control text-ink">{item.name}</span>
                 {item.meta ? <span className={cn(META, "block")}>{item.meta}</span> : null}
               </span>
               <FileMusic aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
@@ -111,7 +111,7 @@ export function ChatAttachments({ items, className }: ChatAttachmentsProps) {
           >
             <FileTypeIcon name={item.name} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] text-ink">{item.name}</span>
+              <span className="block truncate text-control text-ink">{item.name}</span>
               {item.meta ? <span className={cn(META, "block")}>{item.meta}</span> : null}
             </span>
             <FileText aria-hidden="true" className="size-4 shrink-0 text-ink-3" />

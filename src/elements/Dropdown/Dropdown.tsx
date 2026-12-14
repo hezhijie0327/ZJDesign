@@ -273,12 +273,12 @@ export function Dropdown({
             : variant === "chip"
               ? chipTrigger
               : variant === "bare"
-                ? `relative flex items-center gap-1.5 rounded-lg px-4 py-2 text-[13px] transition-colors ${
+                ? `relative flex items-center gap-1.5 rounded-lg px-4 py-2 text-control transition-colors ${
                     open
                       ? "bg-surface-2 text-ink"
                       : (triggerClassName ?? "text-ink-2 hover:bg-surface-2/70 hover:text-ink")
                   }`
-                : `flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 text-[13px] transition-colors ${
+                : `flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 text-control transition-colors ${
                     open ? "border-ink-3" : "border-line hover:border-ink-3"
                   } bg-surface text-ink ${triggerClassName ?? ""}`
         }

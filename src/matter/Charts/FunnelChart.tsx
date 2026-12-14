@@ -28,12 +28,10 @@ export function FunnelChart({ stages, className, label }: FunnelChartProps) {
                 className="flex h-full items-center justify-end rounded-md bg-accent-strong px-2 transition-all"
                 style={{ width: `${Math.max(share * 100, 8)}%`, opacity: 1 - i * 0.16 }}
               >
-                <span className="font-mono text-[10px] text-accent-contrast">{stage.value}</span>
+                <span className="font-mono text-micro text-accent-contrast">{stage.value}</span>
               </div>
             </div>
-            <span className="w-12 shrink-0 text-right font-mono text-[10px] text-ink-3">
-              {Math.round(share * 100)}%
-            </span>
+            <span className="w-12 shrink-0 text-right font-mono text-micro text-ink-3">{Math.round(share * 100)}%</span>
           </div>
         );
       })}

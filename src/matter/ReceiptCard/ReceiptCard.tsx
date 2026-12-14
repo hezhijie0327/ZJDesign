@@ -38,18 +38,18 @@ export function ReceiptCard({ title, meta, lines, total, totalLabel, stamp, clas
         <dl className="space-y-2.5 py-4">
           {lines.map((line, i) => (
             <div className={cn("flex items-baseline justify-between gap-3", line.muted && "text-ink-3")} key={i}>
-              <dt className="min-w-0 max-w-[60%] truncate text-[13px]">{line.label}</dt>
+              <dt className="min-w-0 max-w-[60%] truncate text-control">{line.label}</dt>
               <span aria-hidden="true" className={RECEIPT_LEADER} />
               <dd className="shrink-0 tabular-nums">{line.value}</dd>
             </div>
           ))}
         </dl>
         <div className="flex items-baseline justify-between gap-3 border-t border-dashed border-line pt-3.5">
-          <span className="text-[13px] font-medium text-ink">{totalLabel}</span>
+          <span className="text-control font-medium text-ink">{totalLabel}</span>
           <span className="font-serif text-lg font-bold tabular-nums text-accent">{total}</span>
         </div>
         {stamp ? (
-          <div className="mt-5 flex rotate-[-4deg] justify-end transition-transform duration-300 hover:rotate-0">
+          <div className="mt-5 flex rotate-[-4deg] justify-end transition-transform dur-base hover:rotate-0">
             {stamp}
           </div>
         ) : null}

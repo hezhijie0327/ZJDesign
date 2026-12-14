@@ -48,7 +48,7 @@ export function PhaseStrip({ segments, current, state = "streaming", className }
               <span
                 aria-hidden="true"
                 className={cn(
-                  "h-px w-5 rounded-full transition-colors duration-500",
+                  "h-px w-5 rounded-full transition-colors dur-slow",
                   index <= active && (done || failed || index - 1 < active)
                     ? state === "error" && index === active + 1
                       ? "bg-warning/60"

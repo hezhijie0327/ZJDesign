@@ -100,10 +100,10 @@ function WeatherTrend({ forecasts }: { forecasts: WeatherItem[] }) {
         <path className="stroke-accent-strong" d={line} fill="none" strokeLinecap="round" strokeWidth={2} />
         {labels.map((label) => (
           <g key={label.x}>
-            <text className="fill-ink text-[10px] font-semibold" textAnchor="middle" x={label.x} y={label.y - 7}>
+            <text className="fill-ink text-micro font-semibold" textAnchor="middle" x={label.x} y={label.y - 7}>
               {Math.round(label.temp)}°
             </text>
-            <text className="fill-ink-3 text-[10px]" textAnchor="middle" x={label.x} y={top + chartH + 14}>
+            <text className="fill-ink-3 text-micro" textAnchor="middle" x={label.x} y={top + chartH + 14}>
               {label.time}
             </text>
           </g>

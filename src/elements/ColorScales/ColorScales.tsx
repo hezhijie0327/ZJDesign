@@ -15,7 +15,7 @@ export function ColorScales({ families, className }: ColorScalesProps) {
     <div className={cn("space-y-3", className)}>
       {families.map((family) => (
         <div key={family.name}>
-          <p className="mb-1.5 font-mono text-[11px] uppercase tracking-wider text-ink-3">{family.name}</p>
+          <p className="mb-1.5 font-mono text-chip uppercase tracking-wider text-ink-3">{family.name}</p>
           <div className="flex overflow-hidden rounded-lg border border-line">
             {family.tokens.map((token) => (
               <div
@@ -26,7 +26,7 @@ export function ColorScales({ families, className }: ColorScalesProps) {
               >
                 <div className="h-9" />
                 <div className="flex items-center justify-between gap-1 border-t border-line/60 bg-surface px-1.5 py-0.5">
-                  <span className="truncate font-mono text-[10px] text-ink-3">{token.name}</span>
+                  <span className="truncate font-mono text-micro text-ink-3">{token.name}</span>
                   <span className="opacity-0 transition-opacity group-hover:opacity-100">
                     <CopyButton
                       label={`copy ${token.name}`}

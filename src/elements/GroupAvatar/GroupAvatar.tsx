@@ -42,7 +42,7 @@ export function GroupAvatar({ items, size = 28, max = 4, className }: GroupAvata
       ))}
       {rest > 0 ? (
         <span
-          className="grid shrink-0 place-items-center rounded-full border border-bg bg-surface-2 font-mono text-[10px] text-ink-2"
+          className="grid shrink-0 place-items-center rounded-full border border-bg bg-surface-2 font-mono text-micro text-ink-2"
           style={{ ...style, zIndex: 0, marginLeft: style.marginLeft }}
         >
           +{rest}
@@ -70,7 +70,7 @@ function GroupAvatarDisc({
   const [failed, markFailed, imgRef] = useImgFallback(src);
   return (
     <span
-      className="z-auto grid shrink-0 place-items-center overflow-hidden rounded-full border border-bg bg-surface-2 text-[10px] font-medium text-ink-2"
+      className="z-auto grid shrink-0 place-items-center overflow-hidden rounded-full border border-bg bg-surface-2 text-micro font-medium text-ink-2"
       style={
         zIndex === undefined
           ? { width: size, height: size }

@@ -95,7 +95,7 @@ export function ClampReveal({
           collapse through the wrapper when expanded); flow-root keeps the
           inner's first-child margin inside the measured box */}
       <div
-        className={`relative overflow-hidden transition-[max-height] duration-300 ease-out ${className}`}
+        className={`relative overflow-hidden transition-[max-height] dur-base ${className}`}
         id={contentId}
         onTransitionEnd={(event) => {
           if (event.propertyName === "max-height" && expanded) {
@@ -117,7 +117,7 @@ export function ClampReveal({
         </div>
         {needsClamp ? (
           <div
-            className={`pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t ${scrimClassName} to-transparent transition-opacity duration-300 ${
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t ${scrimClassName} to-transparent transition-opacity dur-base ${
               expanded ? "opacity-0" : "opacity-100"
             }`}
             data-zjs-clamp-scrim=""

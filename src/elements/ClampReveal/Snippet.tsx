@@ -108,7 +108,7 @@ export function Snippet({
   return (
     <div className={className}>
       <p
-        className={`${textClass} transition-[max-height] duration-300 ease-out ${
+        className={`${textClass} transition-[max-height] dur-base ${
           clamped && animPx === null ? "line-clamp-2 min-h-[3.25em]" : ""
         }`}
         // biome-ignore lint/security/noDangerouslySetInnerHtml: the content pipeline's escaped inline html (build-time product, same channel as the Prose body)

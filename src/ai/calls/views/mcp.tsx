@@ -48,7 +48,7 @@ function ToolMatches({ tools }: { tools: AiToolMatch[] }) {
           {tool.server || t("ai_toolmatch_builtin")}
         </span>
       </div>
-      {tool.description ? <p className="mt-1 text-[13px] leading-snug text-ink-2">{tool.description}</p> : null}
+      {tool.description ? <p className="mt-1 text-control leading-snug text-ink-2">{tool.description}</p> : null}
       {tool.params.length > 0 ? (
         <p className="mt-1 text-xs text-ink-3">
           {t("ai_toolmatch_params", { params: tool.params.join(", ") })}

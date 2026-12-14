@@ -116,7 +116,7 @@ export function LineChart({ series, labels, domain, className, label }: LineChar
             className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-md border border-line bg-surface px-2 py-1 shadow-pop"
             style={{ left: `${xPct(hover)}%` }}
           >
-            <p className="font-mono text-[10px] text-ink-3">{labels[hover]}</p>
+            <p className="font-mono text-micro text-ink-3">{labels[hover]}</p>
             {series.map((s) => (
               <p className="text-xs tabular-nums text-ink" key={s.name}>
                 {s.name}: {s.values[hover]}
@@ -126,7 +126,7 @@ export function LineChart({ series, labels, domain, className, label }: LineChar
         ) : null}
       </div>
       {labels ? (
-        <div className="mt-1 flex justify-between font-mono text-[10px] text-ink-3">
+        <div className="mt-1 flex justify-between font-mono text-micro text-ink-3">
           {labels.map((l, i) => (showLabel(i) ? <span key={`${l}-${i}`}>{l}</span> : <span key={`${l}-${i}`} />))}
         </div>
       ) : null}

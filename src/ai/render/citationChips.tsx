@@ -218,7 +218,7 @@ export function CitationGroupChip({
                   {source ? sourceLabel(source, source.kind === "answer" ? t("ai_source_direct_answer") : "") : ""}
                   <span className="ms-1 text-ink-2">#{n}</span>
                 </span>
-                <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-ink">{source?.t}</span>
+                <span className="mt-0.5 line-clamp-2 block text-control leading-snug text-ink">{source?.t}</span>
               </span>
               {source?.u ? <ArrowUpRight aria-hidden="true" className="mt-1 size-3.5 shrink-0 text-ink-3" /> : null}
             </button>

@@ -41,12 +41,12 @@ export const evaluateView: ToolView = {
       return null;
     }
     return (
-      <div className="mt-1 space-y-2 rounded-lg bg-surface-2/50 px-2.5 py-2 text-[13px]">
+      <div className="mt-1 space-y-2 rounded-lg bg-surface-2/50 px-2.5 py-2 text-control">
         {questions.map((question, index) => {
           const name = String(question.name ?? `q${index}`);
           return (
             <div key={name}>
-              <p className="break-words text-[13px] text-ink-2" dir="auto">
+              <p className="break-words text-control text-ink-2" dir="auto">
                 {String(question.instructions ?? name)}
               </p>
               {answers[name] !== undefined ? <AnswerValue answer={answers[name]} /> : null}

@@ -58,7 +58,7 @@ export function GaugeChart({ value, label, unit, ticks = 10, className }: GaugeC
         })}
       </svg>
       <p className="-mt-8 font-serif text-2xl font-bold tabular-nums text-ink">{Math.round(v * 100)}%</p>
-      <p className="mt-1 font-mono text-[11px] text-ink-3">
+      <p className="mt-1 font-mono text-chip text-ink-3">
         {label}
         {unit ? ` · ${unit}` : ""}
       </p>

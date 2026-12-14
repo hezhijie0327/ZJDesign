@@ -334,7 +334,7 @@ export function BrowserLightbox({
             </>
           ) : null}
           <LivePulse />
-          <span className="min-w-0 flex-1 truncate text-[13px] text-ink-2" title={shown.url}>
+          <span className="min-w-0 flex-1 truncate text-control text-ink-2" title={shown.url}>
             {addressOf(shown.url)}
           </span>
           {isLead ? (
@@ -443,7 +443,7 @@ export function BrowserLightbox({
             >
               <Keyboard aria-hidden="true" className="pointer-events-none absolute left-2.5 size-3.5 text-ink-3" />
               <input
-                className="h-9 w-full rounded-lg border border-line bg-surface pe-14 ps-8 text-[13px] text-ink outline-none placeholder:text-ink-3 focus:border-accent"
+                className="h-9 w-full rounded-lg border border-line bg-surface pe-14 ps-8 text-control text-ink outline-none placeholder:text-ink-3 focus:border-accent"
                 onChange={(event) => setDraft(event.target.value)}
                 placeholder={t("ai_browser_type_hint")}
                 value={draft}
@@ -461,7 +461,7 @@ export function BrowserLightbox({
               </button>
             </form>
             <button
-              className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-accent px-3 text-[13px] font-medium text-accent-contrast transition-colors hover:bg-accent-strong"
+              className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-accent px-3 text-control font-medium text-accent-contrast transition-colors hover:bg-accent-strong"
               onClick={finishAndClose}
               title={t("ai_browser_done_hint")}
               type="button"

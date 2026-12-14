@@ -30,8 +30,8 @@ export function TreemapChart({ nodes, className, label }: TreemapChartProps) {
             style={style}
             title={`${node.name}: ${node.value}`}
           >
-            <span className="truncate text-[10px] font-medium text-accent-contrast">{node.name}</span>
-            <span className="font-mono text-[10px] text-accent-contrast/80">
+            <span className="truncate text-micro font-medium text-accent-contrast">{node.name}</span>
+            <span className="font-mono text-micro text-accent-contrast/80">
               {Math.round((node.value / total) * 100)}%
             </span>
           </div>

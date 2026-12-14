@@ -47,7 +47,7 @@ export function Tree({ nodes, selectedId, onSelect, defaultExpanded, className, 
           <button
             aria-expanded={branch ? open : undefined}
             className={cn(
-              "flex min-h-8 w-full items-center gap-1.5 rounded-lg px-2 text-left text-[13px] transition-colors",
+              "flex min-h-8 w-full items-center gap-1.5 rounded-lg px-2 text-left text-control transition-colors",
               selected ? "bg-accent-soft font-medium text-accent" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
               node.disabled && "pointer-events-none opacity-40",
             )}

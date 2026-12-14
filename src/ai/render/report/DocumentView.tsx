@@ -190,7 +190,7 @@ export function DocumentView({
           {outline.title}
         </h1>
         {outline.subtitle ? (
-          <p className="mt-1 text-[13px] text-ink-3" dir="auto">
+          <p className="mt-1 text-control text-ink-3" dir="auto">
             {outline.subtitle}
           </p>
         ) : null}
@@ -210,7 +210,7 @@ export function DocumentView({
             {outline.sections.map((section, index) => (
               <li key={section.id}>
                 <button
-                  className={`group flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-start text-[13px] transition-colors hover:bg-surface-2/70 ${
+                  className={`group flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-start text-control transition-colors hover:bg-surface-2/70 ${
                     activeId === section.id ? "bg-surface-2/70 font-medium text-accent" : "text-ink-2 hover:text-ink"
                   }`}
                   onClick={() => {
@@ -305,7 +305,7 @@ export function DocumentView({
           {/* negative end margin cancels the tracking's trailing gap, so the
               stamp text optically centers in the ring (same as the blog's
               SEALED postmark) */}
-          <span className="-me-[0.14em] font-mono text-[10px] leading-none tracking-[0.14em] tabular-nums">
+          <span className="-me-[0.14em] font-mono text-micro leading-none tracking-[0.14em] tabular-nums">
             {stampDate}
           </span>
           <span className="-me-[0.22em] font-mono text-[8px] leading-none tracking-[0.22em] uppercase">

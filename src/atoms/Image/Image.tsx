@@ -45,7 +45,7 @@ export function Image({ src, alt, width, height, className, fallback, fit = "cov
       <img
         alt={alt}
         className={cn(
-          "h-full w-full transition-opacity duration-200",
+          "h-full w-full transition-opacity dur-base",
           fit === "cover" ? "object-cover" : "object-contain",
           state === "ok" ? "opacity-100" : "opacity-0",
         )}

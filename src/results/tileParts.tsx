@@ -76,7 +76,7 @@ export function TileThumb({
       alt={alt}
       /* lazy images fade in on load, eager ones paint immediately (LCP);
          the transition lives here so custom imgClassName keep it too */
-      className={`transition-[transform,opacity] duration-300 ${eager || loaded ? "opacity-100" : "opacity-0"} ${imgClassName}`}
+      className={`transition-[transform,opacity] dur-base ${eager || loaded ? "opacity-100" : "opacity-0"} ${imgClassName}`}
       decoding="async"
       fetchPriority={eager ? "high" : undefined}
       loading={eager ? "eager" : "lazy"}

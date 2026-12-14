@@ -77,7 +77,7 @@ export function RadarChart({ axes, series, className, label }: RadarChartProps) 
             {s.name}
           </li>
         ))}
-        <li className="mt-2 border-t border-line/60 pt-2 font-mono text-[10px] leading-relaxed text-ink-3">
+        <li className="mt-2 border-t border-line/60 pt-2 font-mono text-micro leading-relaxed text-ink-3">
           {axes.map((axis) => axis).join(" · ")}
         </li>
       </ul>

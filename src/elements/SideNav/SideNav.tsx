@@ -40,7 +40,7 @@ export function SideNav({ items, activeId, className, label, linkComponent }: Si
           return (
             <Link
               className={cn(
-                "flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] transition-colors",
+                "flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-control transition-colors",
                 on ? "bg-surface-2 font-medium text-accent" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
                 item.disabled && "pointer-events-none opacity-40",
               )}
@@ -55,7 +55,7 @@ export function SideNav({ items, activeId, className, label, linkComponent }: Si
           <button
             aria-current={on ? "true" : undefined}
             className={cn(
-              "flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-left text-[13px] transition-colors",
+              "flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-left text-control transition-colors",
               on ? "bg-surface-2 font-medium text-accent" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
               item.disabled && "pointer-events-none opacity-40",
             )}

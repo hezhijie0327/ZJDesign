@@ -182,7 +182,7 @@ function foldBrokenLinkText(text: string): string {
 export function ReadMarkdown({ text, className = "" }: { text: string; className?: string }) {
   return (
     <div
-      className={`rounded-lg bg-surface-2/50 py-2 ps-3 pe-3 text-[13px] leading-relaxed break-words text-ink-2 ${className}`}
+      className={`rounded-lg bg-surface-2/50 py-2 ps-3 pe-3 text-control leading-relaxed break-words text-ink-2 ${className}`}
       dir="auto"
     >
       <Markdown components={READ_MD_COMPONENTS} normalize>

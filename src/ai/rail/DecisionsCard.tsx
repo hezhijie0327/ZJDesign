@@ -214,7 +214,7 @@ function DecisionBody({ decision }: { decision: AiDecision }) {
     });
     const bareKeys = rows.some((row) => row.label === row.key);
     return (
-      <div className="rounded-lg bg-surface-2/50 px-2.5 py-2 text-[13px] leading-relaxed">
+      <div className="rounded-lg bg-surface-2/50 px-2.5 py-2 text-control leading-relaxed">
         {bareKeys ? questionLine : null}
         {images}
         <div className="mt-1.5 space-y-2">
@@ -240,7 +240,7 @@ function DecisionBody({ decision }: { decision: AiDecision }) {
   // ── Single-answer primitives (noul / choice / score) render directly ──
   if (asObject && isPrimitiveAnswer(asObject)) {
     return (
-      <div className="rounded-lg bg-surface-2/50 px-2.5 py-2 text-[13px] leading-relaxed">
+      <div className="rounded-lg bg-surface-2/50 px-2.5 py-2 text-control leading-relaxed">
         {questionLine}
         {images}
         <AnswerValue answer={asObject} />
@@ -250,7 +250,7 @@ function DecisionBody({ decision }: { decision: AiDecision }) {
   // ── fallback: raw JSON ──
   if (decision.answer !== undefined) {
     return (
-      <div className="rounded-lg bg-surface-2/50 px-2.5 py-2 text-[13px] leading-relaxed">
+      <div className="rounded-lg bg-surface-2/50 px-2.5 py-2 text-control leading-relaxed">
         {questionLine}
         {images}
         <pre
@@ -297,7 +297,7 @@ function DecisionRow({ decision, open, onToggle }: { decision: AiDecision; open:
     <li>
       <button
         aria-expanded={open}
-        className="flex w-full items-center gap-1.5 rounded-lg px-1 py-1 text-[13px] transition-colors hover:bg-surface-2/50"
+        className="flex w-full items-center gap-1.5 rounded-lg px-1 py-1 text-control transition-colors hover:bg-surface-2/50"
         onClick={onToggle}
         type="button"
       >
@@ -309,7 +309,7 @@ function DecisionRow({ decision, open, onToggle }: { decision: AiDecision; open:
             {t(shift.label, { mode: t(`mode_${shift.mode}` as "mode_speed") })}
           </span>
         ) : null}
-        <span className="min-w-0 flex-1 truncate text-start text-[13px] text-ink-2" dir="auto">
+        <span className="min-w-0 flex-1 truncate text-start text-control text-ink-2" dir="auto">
           {decision.target || decision.question || decision.purpose}
         </span>
         {decision.ms ? (

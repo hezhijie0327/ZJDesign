@@ -204,7 +204,7 @@ export const SEGMENT = "inline-flex items-center gap-0.5 rounded-full bg-surface
 
 /** Segmented option base; never wraps — a pill label always stays on one line */
 export const SEGMENT_ITEM =
-  "inline-flex h-7 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-colors";
+  "inline-flex h-7 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 text-control font-medium transition-colors";
 /** Segmented option, selected state (= accent-strong pill, family tab language) */
 export const SEGMENT_ITEM_ON = `${SEGMENT_ITEM} bg-accent-strong text-accent-contrast`;
 /** Segmented option, idle state */
@@ -227,7 +227,7 @@ export const TOOLBAR_DIVIDER = "mx-0.5 h-5 w-px bg-line";
  *  the row scrolls horizontally instead of squeezing chips into two-line CJK
  *  wraps on narrow screens. */
 export const STATUS_CHIP =
-  "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 font-mono text-[11px] text-ink-2";
+  "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 font-mono text-chip text-ink-2";
 
 /** Modal shell: scrim + floating paper panel (family modal language). The
  *  scrim is physical black (never `bg-ink/*`) — ink is a LIGHT color in the
@@ -287,7 +287,7 @@ export const CHIP_BTN =
  *  (Pagination / CompactPager / NumberPager share it; a size-9 page
  *  overrides via cn("size-9")). */
 export const PAGER_BTN =
-  "grid size-8 place-items-center rounded-full text-[13px] transition-colors disabled:pointer-events-none disabled:opacity-40";
+  "grid size-8 place-items-center rounded-full text-control transition-colors disabled:pointer-events-none disabled:opacity-40";
 /** The current page's disc: the gold fill (pair with PAGER_BTN). */
 export const PAGER_BTN_ON = "bg-accent-strong font-medium text-accent-contrast";
 
@@ -302,7 +302,7 @@ export const GROUP_SHELL = "rounded-full border border-line bg-surface p-0.5 sha
 export const MENU = "rounded-xl border border-line bg-surface p-1 shadow-pop";
 /** The compact menu option row (the 13px control tier; pair with MENU). */
 export const MENU_ROW =
-  "flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors hover:bg-surface-2";
+  "flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-control transition-colors hover:bg-surface-2";
 
 /** Floating hover chip over media/cards: invisible until the row/card is
  *  hovered or keyboard-focused (focus-within keeps it tab-reachable). */
@@ -312,7 +312,7 @@ export const HOVER_CHIP =
 /** Outlined chip on the 13px control tier (choice chips, filter pills):
  *  one shape, two states -- pair with CHIP_OUTLINE_IDLE / CHIP_OUTLINE_ACTIVE. */
 export const CHIP_OUTLINE =
-  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] transition-colors";
+  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-control transition-colors";
 export const CHIP_OUTLINE_IDLE = "border-line text-ink-3 hover:bg-surface-2 hover:text-ink";
 export const CHIP_OUTLINE_ACTIVE =
   "border-accent-strong bg-accent-soft font-medium text-accent hover:text-accent-hover";
@@ -320,26 +320,26 @@ export const CHIP_OUTLINE_ACTIVE =
 /** Borderless ghost pill on the same tier: the quiet half of a pill pair
  *  (cancel/dismiss beside a primary pill). */
 export const CHIP_GHOST =
-  "inline-flex items-center rounded-full px-3 py-1.5 text-[13px] text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink";
+  "inline-flex items-center rounded-full px-3 py-1.5 text-control text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink";
 
 /** Accent action chip on the 13px control tier (in-flow continue /
  *  regenerate-style actions): the solid accent fill. */
 export const CHIP_SOLID =
-  "inline-flex items-center gap-1.5 rounded-full bg-accent-strong px-4 py-2 text-[13px] font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center gap-1.5 rounded-full bg-accent-strong px-4 py-2 text-control font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50";
 
 /** The destructive confirm pill: the solid-danger sibling of CHIP_SOLID. */
 export const CHIP_DANGER =
-  "inline-flex items-center gap-1.5 rounded-full bg-danger px-4 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-danger/85";
+  "inline-flex items-center gap-1.5 rounded-full bg-danger px-4 py-1.5 text-control font-medium text-white transition-colors hover:bg-danger/85";
 
 /** Accent chip with the hairline ring (highlighted states that must not
  *  read as buttons). */
 export const CHIP_ACCENT =
-  "inline-flex items-center gap-1.5 rounded-full border border-accent-strong/40 bg-accent-soft px-3 py-1.5 text-[13px] font-medium text-accent transition-colors hover:text-accent-hover";
+  "inline-flex items-center gap-1.5 rounded-full border border-accent-strong/40 bg-accent-soft px-3 py-1.5 text-control font-medium text-accent transition-colors hover:text-accent-hover";
 
 /** Soft accent action pill without the ring (empty-state actions, card
  *  download chips); hover deepens to the accent-strong fill. */
 export const CHIP_ACCENT_SOFT =
-  "inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 text-[13px] font-medium text-accent transition-colors hover:bg-accent-strong hover:text-accent-contrast";
+  "inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 text-control font-medium text-accent transition-colors hover:bg-accent-strong hover:text-accent-contrast";
 
 /** Corner badge over media (duration / filesize): the 12px meta floor on a
  *  fixed-dark scrim, tabular numerals so grid rows align. */
@@ -348,7 +348,7 @@ export const TILE_BADGE = "absolute rounded bg-scrim/70 px-1.5 py-0.5 text-xs fo
 /** Touch-height touch-tier controls (the 36px+ mobile action rows): the
  *  family control sizes with the mobile tap floor. */
 export const SEGMENT_TOUCH =
-  "inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-[13px] transition-colors";
+  "inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-control transition-colors";
 export const SEGMENT_TOUCH_ACTIVE = "bg-accent-strong font-medium text-accent-contrast";
 export const SEGMENT_TOUCH_IDLE = "text-ink-2 hover:bg-surface-2 hover:text-ink";
 
@@ -450,7 +450,7 @@ export const BUBBLE_ACCENT = "bg-accent-soft";
 export const BUBBLE_PAPER = "border border-line bg-bg leading-6";
 /** Delegated sub-agent chip (think rows / call rows / pending rows) */
 export const AGENT_CHIP =
-  "inline-flex shrink-0 items-center rounded-full border border-accent/40 bg-accent-soft px-1.5 text-[10px] text-accent";
+  "inline-flex shrink-0 items-center rounded-full border border-accent/40 bg-accent-soft px-1.5 text-micro text-accent";
 
 /* ---- results-area vocabulary (the AI surfaces' shared fragments) ---- */
 
@@ -482,12 +482,12 @@ export const CODE_CHIP = "rounded bg-surface-2 px-1.5 py-0.5 font-mono text-xs t
 /** Pill chip on the 13px control tier: rounded surface fill; callers
  *  append their own gap-* and hover colour. */
 export const PILL =
-  "inline-flex items-center rounded-full bg-surface-2 px-3 py-1.5 text-[13px] text-ink-2 transition-colors";
+  "inline-flex items-center rounded-full bg-surface-2 px-3 py-1.5 text-control text-ink-2 transition-colors";
 
 /** Outlined action pill (empty-state actions, pagination): bordered chip
  *  that raises to the accent on hover. */
 export const OUTLINE_PILL =
-  "inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-[13px] font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent";
+  "inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-control font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent";
 
 /** Shared disabled treatment for secondary controls: dimmed and
  *  click-transparent, never invisible. */
@@ -508,7 +508,7 @@ export const CITE_CHIP_PHANTOM =
  *  13px control tier with a tighter pad — pair with SEGMENT_TOUCH_ACTIVE /
  *  SEGMENT_TOUCH_IDLE. */
 export const SEGMENT_TOUCH_SM =
-  "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] transition-colors";
+  "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-control transition-colors";
 
 /** Torn-paper strip button (the .paper-strip ground; micro-tilts are
  *  caller-supplied and DETERMINISTIC). */

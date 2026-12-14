@@ -119,7 +119,7 @@ export function Infobox({
         </div>
 
         <ClampReveal
-          buttonClassName="mt-2 flex w-full items-center justify-center gap-1 border-t border-line pt-2.5 text-[13px] text-ink-3 transition-colors hover:text-ink"
+          buttonClassName="mt-2 flex w-full items-center justify-center gap-1 border-t border-line pt-2.5 text-control text-ink-3 transition-colors hover:text-ink"
           className="mt-3"
           labels={{ collapse: t("collapse"), expand: t("expand") }}
           previewPx={INFOBOX_PREVIEW_PX}

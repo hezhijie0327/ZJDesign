@@ -53,7 +53,7 @@ export function Tooltip({ content, side = "top", children, always, className }: 
         id={id}
         className={cn(
           "pointer-events-none absolute z-90 w-max max-w-64 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs leading-relaxed text-ink shadow-pop",
-          "transition-all duration-150",
+          "transition-all dur-fast",
           show ? "animate-fade-in opacity-100" : "opacity-0",
           SIDE[side],
         )}

@@ -54,7 +54,7 @@ export function DonutChart({ data, centerValue, centerLabel, className, label }:
         {centerValue ? (
           <div className="absolute inset-0 grid place-content-center text-center">
             <p className="font-mono text-lg font-semibold tabular-nums text-ink">{centerValue}</p>
-            {centerLabel ? <p className="text-[11px] text-ink-3">{centerLabel}</p> : null}
+            {centerLabel ? <p className="text-chip text-ink-3">{centerLabel}</p> : null}
           </div>
         ) : null}
       </div>
