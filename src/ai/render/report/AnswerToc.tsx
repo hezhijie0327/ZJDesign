@@ -1,5 +1,6 @@
 import { ListTree } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Popover } from "../../../elements/Popover/Popover.tsx";
 import { scrollIntoViewAnimated } from "../../../hooks/index.ts";
 import { useZjT } from "../../../i18n/index.ts";
@@ -37,7 +38,10 @@ export function AnswerToc({ markdown, label, minItems = 3, variant = "card", cla
   }
 
   if (variant === "floating") {
-    return (
+    // PORTAL to the body: hosts wrap answers in transformed ancestors
+    // (stream animations, draggable docks) — a fixed FAB inside one would
+    // position against that ancestor and land mid-document.
+    return createPortal(
       <div className={cn("fixed end-4 z-40 bottom-[calc(10.5rem+env(safe-area-inset-bottom))] print-hide", className)}>
         <button
           ref={fabRef}
@@ -73,7 +77,8 @@ export function AnswerToc({ markdown, label, minItems = 3, variant = "card", cla
             ))}
           </ul>
         </Popover>
-      </div>
+      </div>,
+      document.body,
     );
   }
 
