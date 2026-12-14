@@ -85,12 +85,13 @@ export const BRAND_DOT = "ms-[0.14em] inline-block size-[0.25em] rounded-full bg
 /** Field shell base: the bordered surface ground every input family member
  *  rides (Input / Textarea / Combobox / AutoComplete / Select / ColorPicker
  *  triggers). Size, padding and layout stay at the call site — the shell
- *  owns shape, ground, type, and the disabled treatment. Compose
+ *  owns shape, ground, type, the field padding and the disabled
+ *  treatment. Compose
  *  cn(INPUT, INPUT_IDLE) for a native field, swap INPUT_IDLE for
  *  INPUT_INVALID when invalid; a wrapped shell (Input's prefix/suffix span)
  *  re-states the focus treatment with focus-within: instead of focus:. */
 export const INPUT =
-  "rounded-lg border bg-surface text-sm text-ink transition-colors outline-none placeholder:text-ink-3 disabled:pointer-events-none disabled:opacity-40";
+  "rounded-lg border bg-surface px-3 text-sm text-ink transition-colors outline-none placeholder:text-ink-3 disabled:pointer-events-none disabled:opacity-40";
 /** Idle + focus treatment: hairline border, warm hover edge, the accent
  *  ring on focus (keyboard included — outline-none is safe, the ring shows). */
 export const INPUT_IDLE = "border-line hover:border-ink-3/40 focus:border-ink-3/40 focus:ring-2 focus:ring-accent/30";
