@@ -18,16 +18,36 @@ export function TapeDemo() {
   );
 }
 
-export function PaperStripDemo() {
+export function MaterialsDemo() {
   const { t } = useT();
   return (
-    <DemoCard>
-      <button
-        className="paper-strip -rotate-1 inline-flex h-10 items-center gap-2 px-5 text-sm font-medium text-[#201d17] transition-all hover:-translate-y-0.5 hover:rotate-0 [--strip:var(--accent-strong)]"
-        type="button"
-      >
-        {t("paper.goldStrip")}
-      </button>
+    <DemoCard className="space-y-6">
+      <p className="text-xs text-ink-3">{t("paper.materialsNote")}</p>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <figure className="flex flex-col items-center gap-3 rounded-xl border border-line/60 p-5">
+          <div className="paper-note--blank flex min-h-24 w-full items-center justify-center rounded p-3 text-center [clip-path:none]">
+            <span className="font-serif text-sm">{t("paper.materialPaper")}</span>
+          </div>
+          <figcaption className="font-mono text-xs text-ink-3">paper — content</figcaption>
+        </figure>
+        <figure className="flex flex-col items-center gap-3 rounded-xl border border-glass-line bg-glass p-5 backdrop-blur-md">
+          <div className="flex min-h-24 items-center justify-center">
+            <span className="font-serif text-sm">{t("paper.materialGlass")}</span>
+          </div>
+          <figcaption className="font-mono text-xs text-ink-3">glass — floating chrome</figcaption>
+        </figure>
+        <figure className="flex flex-col items-center gap-3 rounded-xl border border-line/60 p-5">
+          <div className="flex min-h-24 items-center justify-center">
+            <button
+              className="inline-flex h-10 items-center rounded-full bg-accent-strong px-5 text-sm font-semibold text-accent-contrast transition-all active:scale-[0.97] hover:bg-accent-strong-hover"
+              type="button"
+            >
+              {t("paper.materialInk")}
+            </button>
+          </div>
+          <figcaption className="font-mono text-xs text-ink-3">ink — the stamp</figcaption>
+        </figure>
+      </div>
     </DemoCard>
   );
 }

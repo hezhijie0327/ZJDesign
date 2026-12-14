@@ -137,6 +137,14 @@ export const EN = {
   "demo.charts.donutChart": "Share-of-total ring with the family gold ladder and legend.",
   "demo.paper.tape": "Seeded physics tape — deterministic rotation per seed, three corners.",
   "demo.paper.strip": "Torn-edge strip button via the --strip variable.",
+  "demoTitle.paper.materials": "Materials",
+  "demo.paper.materials":
+    "The three materials (DESIGN.md §10): paper carries content, glass floats chrome, ink stamps actions.",
+  "paper.materialsNote":
+    "A control is never paper; content is never glass. The torn edge belongs to what stays on the desk, not to what moves when pressed.",
+  "paper.materialPaper": "A note stays put",
+  "paper.materialGlass": "Chrome floats above",
+  "paper.materialInk": "Press me",
   "demo.paper.note": "Torn-edge note paper pinned by tape.",
   "demo.paper.photoFrame": "Instant-photo frame with the caption mat.",
   "demo.paper.ghost": "Hollow stroked watermark text (aria-hidden).",

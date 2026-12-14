@@ -1359,11 +1359,11 @@ export const GROUPS: DemoGroup[] = [
         component: demo("paper", "TapeDemo"),
       },
       {
-        id: "paper-strip",
-        title: "paper-strip",
-        titleKey: `demoTitle.paper.strip` as StringKey,
-        descKey: "demo.paper.strip",
-        component: demo("paper", "PaperStripDemo"),
+        id: "materials",
+        title: "Materials",
+        titleKey: `demoTitle.paper.materials` as StringKey,
+        descKey: "demo.paper.materials",
+        component: demo("paper", "MaterialsDemo"),
       },
       {
         id: "paper-note",

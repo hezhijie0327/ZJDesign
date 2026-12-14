@@ -15,7 +15,7 @@
 
 /** Round icon button (shared by navigation bar / footer / action areas) */
 export const ICON_BTN =
-  "grid size-9 place-items-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-40";
+  "grid size-9 place-items-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink active:scale-[0.95] disabled:pointer-events-none disabled:opacity-40";
 
 /** Card container: hairline border + surface background + soft warm shadow */
 export const CARD = "rounded-2xl border border-line bg-surface shadow-card";
@@ -278,13 +278,13 @@ export const ICON_TILE_SOFT = "grid shrink-0 place-items-center rounded-full bg-
  *  action tier for in-card rows (row actions, edit/delete); the 36px
  *  ICON_BTN stays the chrome-level tier. */
 export const CHIP_BTN =
-  "grid size-7 place-items-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-40";
+  "grid size-7 place-items-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink active:scale-[0.95] disabled:pointer-events-none disabled:opacity-40";
 
 /** Round pager button: the page/arrow circle of the pagination family
  *  (Pagination / CompactPager / NumberPager share it; a size-9 page
  *  overrides via cn("size-9")). */
 export const PAGER_BTN =
-  "grid size-8 place-items-center rounded-full text-control transition-colors disabled:pointer-events-none disabled:opacity-40";
+  "grid size-8 place-items-center rounded-full text-control transition-colors active:scale-[0.95] disabled:pointer-events-none disabled:opacity-40";
 /** The current page's disc: the gold fill (pair with PAGER_BTN). */
 export const PAGER_BTN_ON = "bg-accent-strong font-medium text-accent-contrast";
 
@@ -336,7 +336,7 @@ export const CHIP_ACCENT =
 /** Soft accent action pill without the ring (empty-state actions, card
  *  download chips); hover deepens to the accent-strong fill. */
 export const CHIP_ACCENT_SOFT =
-  "inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 text-control font-medium text-accent transition-colors hover:bg-accent-strong hover:text-accent-contrast";
+  "inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 text-control font-medium text-accent transition-all active:scale-[0.97] hover:bg-accent-strong hover:text-accent-contrast";
 
 /** Corner badge over media (duration / filesize): the 12px meta floor on a
  *  fixed-dark scrim, tabular numerals so grid rows align. */
