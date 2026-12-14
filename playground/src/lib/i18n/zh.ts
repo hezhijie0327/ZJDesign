@@ -106,6 +106,7 @@ export const ZH: Record<StringKey, string> = {
   "brand.deckTemplate.next": "下一页",
   "brand.deckTemplate.hint": "鼠标移入预览区后，← / → 翻页。",
   "brand.jumpTop": "回到顶部",
+  "brand.jumpBottom": "跳到底部",
   "brand.lightbox": "在灯箱中查看照片",
   "brand.jumpNote": "页面滚动后，浮动跳转按钮出现在视口角落（活的按钮组已在右上角）。",
 

@@ -1,5 +1,5 @@
 import { FAMILY_GLYPHS, FamilyMark, OgCard, Wordmark } from "@hezhijie0327/zjdesign/brand";
-import { ScrollTo } from "@hezhijie0327/zjdesign/layout";
+import { BackToTop } from "@hezhijie0327/zjdesign/layout";
 import { cn, META } from "@hezhijie0327/zjdesign/styles";
 import { ChevronDown, Moon, Sun, SunMoon } from "lucide-react";
 import { useEffect, useRef } from "react";
@@ -68,7 +68,7 @@ export function ScrollToDemo() {
         <p className="text-xs text-ink-3">{t("brand.jumpNote")}</p>
       </div>
       {/* the live pair: appears at the viewport corners once the page scrolls */}
-      <ScrollTo direction="top" label={t("brand.jumpTop")} />
+      <BackToTop direction="bottom" label={t("brand.jumpBottom")} />
     </DemoCard>
   );
 }

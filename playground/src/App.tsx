@@ -1,4 +1,5 @@
 import {
+  BackToTop,
   CommandPalette,
   CopyButton,
   IconButton,
@@ -7,7 +8,6 @@ import {
   LanguageToggle,
   MobileMenu,
   PostNav,
-  ScrollTo,
   ShortcutLayer,
   ThemeToggle,
   useTheme,
@@ -208,7 +208,7 @@ export function App() {
 
       {/* the global jump pair: back-to-top on every long page (the family
           rhythm — the reader page is where it earns its keep) */}
-      <ScrollTo direction="top" label={t("brand.jumpTop")} />
+      <BackToTop label={t("brand.jumpTop")} />
 
       <div className="mx-auto flex w-full max-w-7xl min-w-0 flex-1 gap-8 px-4 pb-20 pt-8">
         {/* the sidebar: every group with its demo pages (desktop only; the
