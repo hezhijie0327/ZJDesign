@@ -1,12 +1,12 @@
 import {
   ActionIconGroup,
   AgentSkillCard,
-  AutoComplete,
   BentoGrid,
   ButtonGroup,
   Carousel,
   CodeEditor,
   ColorScales,
+  Combobox,
   ConsoleShell,
   CssVar,
   FeatureGrid,
@@ -40,7 +40,7 @@ export function AutoCompleteDemo() {
   return (
     <DemoCard>
       <div className="max-w-sm">
-        <AutoComplete
+        <Combobox
           label={t("demoTitle.misc2.autoComplete")}
           onValueChange={(next) => setValue(next ?? undefined)}
           placeholder={t("demo.misc2.autoCompletePh")}

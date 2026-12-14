@@ -5,7 +5,6 @@ export { Accordion, type AccordionItem, type AccordionProps } from "./Accordion/
 export { ActionIconGroup, type ActionIconGroupProps } from "./ActionIconGroup/index.ts";
 export { Alert, type AlertProps, type AlertTone } from "./Alert/index.ts";
 export { Anchor, type AnchorItem, type AnchorProps } from "./Anchor/index.ts";
-export { AutoComplete, type AutoCompleteOption, type AutoCompleteProps } from "./AutoComplete/index.ts";
 export { BackLink, type BackLinkProps } from "./BackLink/index.ts";
 export {
   Block,
