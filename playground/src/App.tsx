@@ -283,114 +283,118 @@ export function App() {
           })()}
         </PageFrame>
       ) : (
-        <div className="mx-auto w-full max-w-7xl px-4 pb-20 pt-8">
-          {/* ── hero:the family theme in one breath ── */}
-          <section className="relative overflow-x-clip pb-14 pt-6 text-center sm:pt-12">
-            {/* the hollow brand monogram pressed into the hero paper —
+        <PageFrame aside={railNav} width="full">
+          <div>
+            {/* ── hero:the family theme in one breath ── */}
+            <section className="relative overflow-x-clip pb-14 pt-6 text-center sm:pt-12">
+              {/* the hollow brand monogram pressed into the hero paper —
                 stroke-drawn SVG (not a text node): decorative whitespace,
                 aria-hidden by contract, immune to the contrast gate */}
-            <svg
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-4 left-1/2 h-[9rem] w-auto -translate-x-1/2 text-ink-3/15 sm:h-[12rem]"
-              fill="none"
-              stroke="currentColor"
-              strokeLinecap="square"
-              strokeWidth={13}
-              viewBox="0 0 196 128"
-            >
-              {/* Z */}
-              <path d="M20 22 H88 L20 106 H88" />
-              {/* J */}
-              <path d="M144 22 V78 C144 98 132 108 114 108 C100 108 92 102 88 94" />
-            </svg>
-            <p className={cn(EYEBROW, "relative")}>{t("hero.eyebrow")}</p>
-            <h1 className="relative mt-3 font-serif text-4xl font-black tracking-tight text-ink sm:text-5xl">
-              {t("hero.title")}
-              <span className="text-accent-strong">.</span>
-            </h1>
-            <p className="relative mx-auto mt-4 max-w-2xl text-base leading-relaxed text-ink-2">{t("hero.subtitle")}</p>
-            <div className="relative mt-7 flex flex-wrap items-center justify-center gap-3">
-              <button
-                className={BTN_PRIMARY}
-                onClick={() => {
-                  jumpTo("home-install");
-                }}
-                type="button"
+              <svg
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-4 left-1/2 h-[9rem] w-auto -translate-x-1/2 text-ink-3/15 sm:h-[12rem]"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="square"
+                strokeWidth={13}
+                viewBox="0 0 196 128"
               >
-                {t("home.ctaStart")}
-              </button>
-              <button
-                className={BTN_OUTLINE}
-                onClick={() => {
-                  setSearchOpen(true);
-                }}
-                type="button"
-              >
-                {t("home.ctaBrowse")}
-              </button>
-              <span className="ml-1 flex items-center gap-1 text-xs text-ink-3">
-                <Kbd>⌘</Kbd>
-                <Kbd>K</Kbd>
-                {t("search.title")}
-              </span>
-            </div>
-          </section>
+                {/* Z */}
+                <path d="M20 22 H88 L20 106 H88" />
+                {/* J */}
+                <path d="M144 22 V78 C144 98 132 108 114 108 C100 108 92 102 88 94" />
+              </svg>
+              <p className={cn(EYEBROW, "relative")}>{t("hero.eyebrow")}</p>
+              <h1 className="relative mt-3 font-serif text-4xl font-black tracking-tight text-ink sm:text-5xl">
+                {t("hero.title")}
+                <span className="text-accent-strong">.</span>
+              </h1>
+              <p className="relative mx-auto mt-4 max-w-2xl text-base leading-relaxed text-ink-2">
+                {t("hero.subtitle")}
+              </p>
+              <div className="relative mt-7 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  className={BTN_PRIMARY}
+                  onClick={() => {
+                    jumpTo("home-install");
+                  }}
+                  type="button"
+                >
+                  {t("home.ctaStart")}
+                </button>
+                <button
+                  className={BTN_OUTLINE}
+                  onClick={() => {
+                    setSearchOpen(true);
+                  }}
+                  type="button"
+                >
+                  {t("home.ctaBrowse")}
+                </button>
+                <span className="ml-1 flex items-center gap-1 text-xs text-ink-3">
+                  <Kbd>⌘</Kbd>
+                  <Kbd>K</Kbd>
+                  {t("search.title")}
+                </span>
+              </div>
+            </section>
 
-          {/* ── quick start:three steps onto the family paper ── */}
-          <section className="scroll-mt-24 border-line/70 border-t py-10" id="home-install">
-            <p className={EYEBROW}>{t("home.installTitle")}</p>
-            <h2 className="mt-1 font-serif text-xl font-bold text-ink">{t("home.installLead")}</h2>
-            <ol className="mt-6 space-y-7">
-              <li>
-                <p className="flex items-baseline gap-2 text-sm font-medium text-ink">
-                  <span className={META}>01</span>
-                  {t("home.installStep1")}
-                </p>
-                <div className="mt-2">
-                  <SnippetCard code={"pnpm add @hezhijie0327/zjdesign"} lang="bash" />
-                </div>
-              </li>
-              <li>
-                <p className="flex items-baseline gap-2 text-sm font-medium text-ink">
-                  <span className={META}>02</span>
-                  {t("home.installStep2")}
-                </p>
-                <div className="mt-2">
-                  <SnippetCard code={CSS_SNIPPET} lang="css" />
-                </div>
-              </li>
-              <li>
-                <p className="flex items-baseline gap-2 text-sm font-medium text-ink">
-                  <span className={META}>03</span>
-                  {t("home.installStep3")}
-                </p>
-                <p className="mt-1 text-sm text-ink-2">{t("home.installStep3Desc")}</p>
-                <div className="mt-2">
-                  <SnippetCard code={USAGE_SNIPPET} lang="ts" />
-                </div>
-              </li>
-            </ol>
-          </section>
-
-          {/* ── foundations:what the family paper is made of ── */}
-          <section className="scroll-mt-24 border-line/70 border-t py-10" id="home-philosophy">
-            <p className={EYEBROW}>{t("home.philosophyTitle")}</p>
-            <h2 className="mt-1 font-serif text-xl font-bold text-ink">{t("home.philosophyLead")}</h2>
-            <div className="mt-6 grid gap-[var(--card-gap)] sm:grid-cols-2">
-              {FOUNDATIONS.map((card, i) => (
-                <div className={cn(CARD_HOVER_LIFT, "group p-5")} key={card.title}>
-                  <p className="flex items-baseline gap-2">
-                    <span className={META}>{String(i + 1).padStart(2, "0")}</span>
-                    <span className="font-serif text-base font-bold text-ink transition-colors group-hover:text-accent">
-                      {t(card.title)}
-                    </span>
+            {/* ── quick start:three steps onto the family paper ── */}
+            <section className="scroll-mt-24 border-line/70 border-t py-10" id="home-install">
+              <p className={EYEBROW}>{t("home.installTitle")}</p>
+              <h2 className="mt-1 font-serif text-xl font-bold text-ink">{t("home.installLead")}</h2>
+              <ol className="mt-6 space-y-7">
+                <li>
+                  <p className="flex items-baseline gap-2 text-sm font-medium text-ink">
+                    <span className={META}>01</span>
+                    {t("home.installStep1")}
                   </p>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-2">{t(card.desc)}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        </div>
+                  <div className="mt-2">
+                    <SnippetCard code={"pnpm add @hezhijie0327/zjdesign"} lang="bash" />
+                  </div>
+                </li>
+                <li>
+                  <p className="flex items-baseline gap-2 text-sm font-medium text-ink">
+                    <span className={META}>02</span>
+                    {t("home.installStep2")}
+                  </p>
+                  <div className="mt-2">
+                    <SnippetCard code={CSS_SNIPPET} lang="css" />
+                  </div>
+                </li>
+                <li>
+                  <p className="flex items-baseline gap-2 text-sm font-medium text-ink">
+                    <span className={META}>03</span>
+                    {t("home.installStep3")}
+                  </p>
+                  <p className="mt-1 text-sm text-ink-2">{t("home.installStep3Desc")}</p>
+                  <div className="mt-2">
+                    <SnippetCard code={USAGE_SNIPPET} lang="ts" />
+                  </div>
+                </li>
+              </ol>
+            </section>
+
+            {/* ── foundations:what the family paper is made of ── */}
+            <section className="scroll-mt-24 border-line/70 border-t py-10" id="home-philosophy">
+              <p className={EYEBROW}>{t("home.philosophyTitle")}</p>
+              <h2 className="mt-1 font-serif text-xl font-bold text-ink">{t("home.philosophyLead")}</h2>
+              <div className="mt-6 grid gap-[var(--card-gap)] sm:grid-cols-2">
+                {FOUNDATIONS.map((card, i) => (
+                  <div className={cn(CARD_HOVER_LIFT, "group p-5")} key={card.title}>
+                    <p className="flex items-baseline gap-2">
+                      <span className={META}>{String(i + 1).padStart(2, "0")}</span>
+                      <span className="font-serif text-base font-bold text-ink transition-colors group-hover:text-accent">
+                        {t(card.title)}
+                      </span>
+                    </p>
+                    <p className="mt-2 text-sm leading-relaxed text-ink-2">{t(card.desc)}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+        </PageFrame>
       )}
 
       <ShortcutLayer
