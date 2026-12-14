@@ -316,7 +316,7 @@ export function Dropdown({
                 "fixed z-50 max-h-80 overflow-auto",
                 MENU,
                 SCROLLBAR_NONE,
-                menuClosing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
+                menuClosing ? "pointer-events-none animate-fade-out" : "animate-pop",
                 menuClassName,
               )}
               inert={menuClosing || undefined}

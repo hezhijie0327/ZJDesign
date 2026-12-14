@@ -43,7 +43,7 @@ export function BackToTop({ direction = "top", label, threshold = 400, className
       aria-label={text}
       className={cn(
         ICON_BTN,
-        "fixed end-6 z-40 border border-line bg-surface shadow-pop transition-all",
+        "fixed end-6 z-40 border border-glass-line bg-glass shadow-pop backdrop-blur-md transition-all",
         direction === "top" ? "bottom-6" : "bottom-20",
         visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0",
         className,

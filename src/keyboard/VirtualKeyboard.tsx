@@ -204,7 +204,7 @@ export function VirtualKeyboard({
         // below the toolbar tree (z-40, popover z-90 inside it) so an open
         // panel always stays readable; the panel auto-closes on toggle
         "z-30 select-none",
-        isMobile ? cn(SHEET, "backdrop-blur-md") : "border-line bg-surface shadow-pop fixed rounded-2xl border",
+        isMobile ? SHEET : "border-line bg-surface shadow-pop fixed rounded-2xl border",
       )}
       style={isMobile ? undefined : { left: pos?.x ?? -9999, top: pos?.y ?? -9999, opacity: pos ? 1 : 0 }}
       role="group"

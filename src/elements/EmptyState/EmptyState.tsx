@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Tape } from "../../paper/index.ts";
-import { cn, EYEBROW, META, PAPER_STRIP, STRIP_PAPER } from "../../styles/index.ts";
+import { BTN_GHOST, cn, EYEBROW, META } from "../../styles/index.ts";
 
 export interface EmptyStateProps {
   /** Top icon, rendered inside the accent-soft disc */
@@ -96,7 +96,7 @@ export function EmptyState({
             />
           </div>
           {progress.cancelLabel && progress.onCancel ? (
-            <button className={cn(PAPER_STRIP, STRIP_PAPER)} onClick={progress.onCancel} type="button">
+            <button className={cn(BTN_GHOST, "h-9 px-4")} onClick={progress.onCancel} type="button">
               {progress.cancelLabel}
             </button>
           ) : null}

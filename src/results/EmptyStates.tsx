@@ -3,7 +3,7 @@
 import { ChevronLeft, Info, RefreshCw, Search, SearchX } from "lucide-react";
 import { EmptyState } from "../components/index.ts";
 import { useZjT } from "../i18n/index.ts";
-import { ACTION_STRIP, CARD_FLAT, CHIP_ACCENT_SOFT, cn } from "../styles/index.ts";
+import { CARD_FLAT, CHIP_ACCENT_SOFT, CHIP_SOLID, cn } from "../styles/index.ts";
 import type { SearchPageData } from "./types.ts";
 
 export function NoResults({
@@ -38,20 +38,12 @@ export function NoResults({
       title={firstPage ? t("sorry") : t("no_more_results")}
     >
       {firstPage ? (
-        <button
-          className={`${ACTION_STRIP} -rotate-1 px-4 py-2 [--strip:var(--surface)]`}
-          onClick={() => window.location.reload()}
-          type="button"
-        >
+        <button className={CHIP_SOLID} onClick={() => window.location.reload()} type="button">
           <RefreshCw className="size-3.5" />
           {t("refresh_page")}
         </button>
       ) : onPrev ? (
-        <button
-          className={`${ACTION_STRIP} -rotate-1 px-4 py-2 [--strip:var(--surface)]`}
-          onClick={onPrev}
-          type="button"
-        >
+        <button className={CHIP_SOLID} onClick={onPrev} type="button">
           <ChevronLeft className="size-3.5" />
           {t("previous_page")}
         </button>

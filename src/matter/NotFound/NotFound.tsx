@@ -4,7 +4,7 @@ import { BareLink, type LinkComponent } from "../../atoms/link.tsx";
 import { EmptyState } from "../../elements/EmptyState/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { Tape } from "../../paper/index.ts";
-import { cn, PAPER_STRIP, STRIP_PRIMARY } from "../../styles/index.ts";
+import { BTN_PRIMARY, cn } from "../../styles/index.ts";
 
 export interface NotFoundProps {
   /** Large status heading (defaults to "404") */
@@ -25,7 +25,7 @@ export interface NotFoundProps {
 }
 
 /** Family 404 / not-found notice sheet (DESIGN.md §7 & §9): torn-edge note
- *  paper pinned with two corner tapes + bare EmptyState + gold paper-strip
+ *  paper pinned with two corner tapes + bare EmptyState + a gold-pill
  *  action button. */
 export function NotFound({
   title = "404",
@@ -55,11 +55,11 @@ export function NotFound({
         <EmptyState
           action={
             onAction ? (
-              <button className={cn(PAPER_STRIP, STRIP_PRIMARY)} onClick={onAction} type="button">
+              <button className={BTN_PRIMARY} onClick={onAction} type="button">
                 {label}
               </button>
             ) : (
-              <Link className={cn(PAPER_STRIP, STRIP_PRIMARY)} href={href}>
+              <Link className={BTN_PRIMARY} href={href}>
                 {label}
               </Link>
             )

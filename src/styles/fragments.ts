@@ -39,32 +39,22 @@ export const DIVIDE_LIST = "divide-y divide-line/70";
 export const LIST_ROW =
   "group flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-surface-2 sm:gap-6 sm:px-6";
 
+/** The ink press: every solid control stamps down when pressed — the
+ *  physical feedback that a control is a thing, not a state (DESIGN.md
+ *  §10 materials; pair with any BTN or CHIP solid face). */
+export const PRESS = "transition-transform active:scale-[0.97]";
+
 /** Primary action button (gold pill) */
 export const BTN_PRIMARY =
-  "inline-flex h-10 items-center gap-2 rounded-full bg-accent-strong px-5 text-sm font-semibold text-accent-contrast shadow-card transition-all hover:bg-accent-strong-hover hover:shadow-pop disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex h-10 items-center gap-2 rounded-full bg-accent-strong px-5 text-sm font-semibold text-accent-contrast shadow-card transition-all hover:bg-accent-strong-hover hover:shadow-pop disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]";
 
 /** Secondary action button (outlined pill) */
 export const BTN_OUTLINE =
-  "inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-5 text-sm font-medium text-ink transition-colors hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-5 text-sm font-medium text-ink transition-colors hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]";
 
 /** Tertiary action button (ghost pill: text only, hover lights the surface) */
 export const BTN_GHOST =
-  "inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-50";
-
-/** Torn-edge paper strip button (pairs with the global .paper-strip background):
- *  the paper color is injected via [--strip:…], slightly tilted, lifted straight
- *  on hover. */
-export const PAPER_STRIP =
-  "paper-strip inline-flex h-10 items-center gap-2 px-5 text-sm font-medium text-ink transition-all hover:-translate-y-0.5 hover:rotate-0 active:translate-y-0";
-
-/** Gold paper strip action (accent-strong face, tilts left; hover deepens the
- *  strip color) — combine with PAPER_STRIP */
-export const STRIP_PRIMARY =
-  "-rotate-1 text-accent-contrast [--strip:var(--accent-strong)] hover:[--strip:var(--accent-strong-hover)]";
-
-/** Neutral paper strip action (surface face, tilts right; hover reads accent)
- *  — combine with PAPER_STRIP */
-export const STRIP_PAPER = "rotate-1 [--strip:var(--surface)] hover:text-accent";
+  "inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]";
 
 /** Danger alert box body (role=alert + copy stay at the call site) */
 export const ALERT_DANGER = "rounded-lg border border-danger/60 bg-danger/10 p-4 text-sm";
@@ -109,6 +99,13 @@ export const INPUT_INVALID = "border-danger/60";
 
 /** Floating panel (canvas chrome / overlay panels): tighter radius + pop shadow */
 export const PANEL = "rounded-xl border border-line bg-surface shadow-pop";
+
+/** The glass material (DESIGN.md §10): the floating-chrome shell —
+ *  translucent surface + blur + hairline + pop shadow. Chrome floats
+ *  ABOVE the content; content never rides glass. The blur stays the
+ *  backdrop-blur-md utility at the call site when the shell composes
+ *  further classes. */
+export const GLASS = "border border-glass-line bg-glass shadow-pop backdrop-blur-md";
 
 /** Tape (paper-feel decoration): a translucent gold rectangle pressed over
  *  the paper edge; positioning / rotation / opacity come from the caller or
@@ -218,7 +215,7 @@ export const PANEL_STATE_CHIP =
 
 /** Toolbar shell: floating glass card above a stage */
 export const TOOLBAR =
-  "flex items-center gap-0.5 rounded-full border border-line/80 bg-bg/80 p-1 shadow-pop backdrop-blur-md";
+  "flex items-center gap-0.5 rounded-full border border-glass-line bg-glass p-1 shadow-pop backdrop-blur-md";
 
 /** Toolbar divider dot between action groups */
 export const TOOLBAR_DIVIDER = "mx-0.5 h-5 w-px bg-line";
@@ -238,17 +235,17 @@ export const MODAL_SCRIM = "fixed inset-0 z-100 flex items-center justify-center
  *  OVER a stage/canvas (ZJStudio's workshop panels, ZJKVM's overlays) —
  *  translucent paper, hairline, blur. Positioning stays with the caller
  *  (absolute/fixed is the composition's business, not the shell's). */
-export const CANVAS_PANEL = "rounded-lg border border-line bg-bg/92 backdrop-blur-md";
+export const CANVAS_PANEL = "rounded-lg border border-glass-line bg-glass backdrop-blur-md";
 
 /** The floating canvas pill: stage-overlay chips (view strips, zoom
  *  badges, hint bars) — translucent paper, hairline, card elevation.
  *  Positioning stays with the caller, like CANVAS_PANEL. */
-export const CANVAS_PILL = "rounded-full border border-line/40 bg-bg/85 shadow-card backdrop-blur";
+export const CANVAS_PILL = "rounded-full border border-glass-line bg-glass shadow-card backdrop-blur";
 export const MODAL_PANEL = "relative w-full overflow-hidden text-left";
 
 /** Bottom sheet (mobile panels / keyboards) */
 export const SHEET =
-  "fixed inset-x-0 bottom-0 z-90 rounded-t-2xl border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-pop";
+  "fixed inset-x-0 bottom-0 z-90 rounded-t-2xl border-t border-glass-line bg-glass pb-[env(safe-area-inset-bottom)] shadow-pop backdrop-blur-md";
 
 /** Ghost watermark: hollow outlined large mono text (family GHOST_DATE
  *  language, content-agnostic) — decorative, keep aria-hidden on consumers */
@@ -299,7 +296,7 @@ export const GROUP_SHELL = "rounded-full border border-line bg-surface p-0.5 sha
  *  p-1 on the surface ground with the pop shadow. The Combobox typeahead
  *  renders its option rows with MENU_ROW too; SearchBox keeps its own
  *  suggestion panel (the search chrome is its job). */
-export const MENU = "rounded-xl border border-line bg-surface p-1 shadow-pop";
+export const MENU = "rounded-xl border border-glass-line bg-glass p-1 shadow-pop backdrop-blur-md";
 /** The compact menu option row (the 13px control tier; pair with MENU). */
 export const MENU_ROW =
   "flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-control transition-colors hover:bg-surface-2";
@@ -325,7 +322,7 @@ export const CHIP_GHOST =
 /** Accent action chip on the 13px control tier (in-flow continue /
  *  regenerate-style actions): the solid accent fill. */
 export const CHIP_SOLID =
-  "inline-flex items-center gap-1.5 rounded-full bg-accent-strong px-4 py-2 text-control font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center gap-1.5 rounded-full bg-accent-strong px-4 py-2 text-control font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]";
 
 /** The destructive confirm pill: the solid-danger sibling of CHIP_SOLID. */
 export const CHIP_DANGER =
@@ -356,7 +353,7 @@ export const SEGMENT_TOUCH_IDLE = "text-ink-2 hover:bg-surface-2 hover:text-ink"
  *  compact halves of CHIP_SOLID / CHIP_DANGER / CHIP_ACCENT_SOFT /
  *  CHIP_OUTLINE — min-h-6 so text-only chips still hit the inline floor. */
 export const CHIP_SOLID_SM =
-  "inline-flex min-h-6 items-center gap-1 rounded-full bg-accent-strong px-2.5 py-0.5 text-xs font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex min-h-6 items-center gap-1 rounded-full bg-accent-strong px-2.5 py-0.5 text-xs font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]";
 export const CHIP_DANGER_SM =
   "inline-flex min-h-6 items-center gap-1 rounded-full bg-danger px-2.5 py-0.5 text-xs font-medium text-white transition-colors hover:bg-danger/85";
 export const CHIP_ACCENT_SOFT_SM =
@@ -389,7 +386,7 @@ export const CARD_FLAT = "rounded-2xl border border-line bg-surface";
  *  blur reads as frosted stock, the hairline warms down so the blur seam
  *  stays quiet. Sits on imagery/gradient stages; on the plain page ground
  *  CARD is calmer. */
-export const CARD_GLASS = "rounded-2xl border border-line/60 bg-surface/78 shadow-card backdrop-blur-md";
+export const CARD_GLASS = `rounded-2xl ${GLASS}`;
 
 /** The over-media dark action family (play/close discs on thumbnails):
  *  the fixed-dark disc that stays readable over any image in every
@@ -510,13 +507,8 @@ export const CITE_CHIP_PHANTOM =
 export const SEGMENT_TOUCH_SM =
   "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-control transition-colors";
 
-/** Torn-paper strip button (the .paper-strip ground; micro-tilts are
- *  caller-supplied and DETERMINISTIC). */
-export const ACTION_STRIP =
-  "paper-strip inline-flex items-center gap-1.5 text-sm font-medium text-ink transition-all hover:-translate-y-0.5 hover:rotate-0 active:translate-y-0";
-
 /** Destructive action button: the danger sibling of BTN_OUTLINE — the
  *  outlined pill on the danger ground (h-10 control tier, like
  *  BTN_PRIMARY/OUTLINE/GHOST). */
 export const BTN_DANGER =
-  "inline-flex h-10 items-center gap-2 rounded-full border border-danger/60 bg-danger/10 px-5 text-sm font-medium text-[color:color-mix(in_oklab,var(--danger)_82%,var(--ink))] transition-colors hover:bg-danger/20 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex h-10 items-center gap-2 rounded-full border border-danger/60 bg-danger/10 px-5 text-sm font-medium text-[color:color-mix(in_oklab,var(--danger)_82%,var(--ink))] transition-colors hover:bg-danger/20 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]";

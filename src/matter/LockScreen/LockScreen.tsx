@@ -3,7 +3,7 @@ import { type SyntheticEvent, useId, useRef, useState } from "react";
 
 import { useZjT } from "../../i18n/index.ts";
 import { Tape } from "../../paper/index.ts";
-import { cn, EYEBROW, PAPER_STRIP, STRIP_PRIMARY } from "../../styles/index.ts";
+import { BTN_PRIMARY, cn, EYEBROW } from "../../styles/index.ts";
 
 export interface LockScreenLabels {
   eyebrow: string;
@@ -135,7 +135,7 @@ export function LockScreen({ seed, onSubmit, labels, className }: LockScreenProp
             </button>
           </div>
           <button
-            className={cn(PAPER_STRIP, STRIP_PRIMARY, "mt-6 px-6", "disabled:pointer-events-none disabled:opacity-60")}
+            className={cn(BTN_PRIMARY, "mt-6 px-6", "disabled:pointer-events-none disabled:opacity-60")}
             disabled={pending || password === ""}
             type="submit"
           >

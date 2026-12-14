@@ -81,7 +81,7 @@ export function StoryBar({ sections, label, trailing, onJump, className }: Story
     <nav
       aria-label={label}
       className={cn(
-        "sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-40 border-b border-line bg-bg/95 backdrop-blur-md",
+        "sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-40 border-b border-glass-line bg-glass backdrop-blur-md",
         className,
       )}
     >

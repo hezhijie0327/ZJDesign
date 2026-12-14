@@ -58,7 +58,7 @@ export function Modal({ open, onClose, dismissible = true, label, className, chi
           CARD,
           "shadow-pop",
           "max-h-full w-full max-w-lg overflow-y-auto",
-          closing ? "animate-fade-out" : "animate-fade-up",
+          closing ? "animate-fade-out" : "animate-pop",
           className,
         )}
       >

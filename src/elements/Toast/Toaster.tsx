@@ -23,8 +23,8 @@ export function Toaster() {
             item.tone === "danger"
               ? "border-danger/60 bg-danger/10 text-danger"
               : item.tone === "accent"
-                ? "border-accent/60 bg-surface/95 text-ink"
-                : "border-line bg-surface/95 text-ink",
+                ? "border-accent/60 bg-glass text-ink"
+                : "border-glass-line bg-glass text-ink",
           )}
         >
           {item.text}

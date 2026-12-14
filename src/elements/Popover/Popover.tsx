@@ -2,7 +2,7 @@ import type { RefObject } from "react";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useExitPresence } from "../../hooks/index.ts";
 import { clampViewportX, FLOAT_MARGIN } from "../../lib/float.ts";
-import { CARD, cn } from "../../styles/index.ts";
+import { cn, GLASS } from "../../styles/index.ts";
 
 export interface PopoverProps {
   open: boolean;
@@ -117,8 +117,9 @@ export function Popover({
       inert={closing || undefined}
       style={shiftX !== 0 ? { marginLeft: `${shiftX}px` } : undefined}
       className={cn(
-        CARD,
-        closing ? "animate-fade-out" : "animate-fade-up",
+        GLASS,
+        "rounded-xl",
+        closing ? "animate-fade-out" : "animate-pop",
         "absolute z-90 w-76 overflow-y-auto overscroll-contain shadow-pop",
         "max-h-[min(calc(100dvh-9rem),24rem)] max-w-[calc(100vw-1rem)]",
         sideClass,

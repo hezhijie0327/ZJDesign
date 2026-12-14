@@ -20,7 +20,7 @@ export interface NavBarProps {
  *  icon-button action area on the right. */
 export function NavBar({ children, actions, center, centerClass = "hidden md:block", className }: NavBarProps) {
   return (
-    <header className={cn("app-bar sticky top-0 z-50 border-b border-line/80 bg-bg/80 backdrop-blur-md", className)}>
+    <header className={cn("app-bar sticky top-0 z-50 border-b border-glass-line bg-glass backdrop-blur-md", className)}>
       <div className={cn(FRAME, "flex h-14 items-center justify-between gap-3")}>
         <div className="flex min-w-0 items-baseline">{children}</div>
         {center ? <div className={centerClass}>{center}</div> : null}
