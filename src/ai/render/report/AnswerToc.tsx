@@ -63,9 +63,13 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
         if (!text || el.hasAttribute("data-zjs-pane-title")) {
           continue;
         }
-        // the anchor: the nearest anchored section (DocumentView's scheme)
-        // or the heading itself (MarkdownAnswer stamps no ids)
-        rows.push({ el: el.closest<HTMLElement>("section[id]") ?? el, text, depth: el.tagName === "H3" ? 3 : 2 });
+        // the anchor: DocumentView's section wrapper (the heading is its
+        // DIRECT child — a further ancestor is some enclosing card, not
+        // this heading's target), else the heading itself (MarkdownAnswer
+        // stamps no ids)
+        const parent = el.parentElement;
+        const anchor = parent && parent.tagName === "SECTION" && parent.id ? parent : el;
+        rows.push({ el: anchor, text, depth: el.tagName === "H3" ? 3 : 2 });
       }
       setDomRows(rows);
     };
