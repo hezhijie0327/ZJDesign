@@ -1,4 +1,4 @@
-import { ChevronDown, ListTree } from "lucide-react";
+import { ListTree } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Popover } from "../elements/Popover/Popover.tsx";
@@ -18,8 +18,9 @@ export interface TableOfContentsProps {
   /** The nav's accessible label / eyebrow (defaults to "On this page") */
   label?: string;
   /** "rail" (default) is the sticky wide-screen sidebar; "collapse" is the
-   *  small-screen `<details>` disclosure rendered above the body — the host
-   *  hides its rail below its own breakpoint and shows this one instead */
+   *  small-screen floating trigger (docked above BackToTop) that opens the
+   *  section list as an anchored panel — the host hides its rail below its
+   *  own breakpoint and shows this one instead */
   variant?: "rail" | "collapse";
   className?: string;
 }
@@ -95,20 +96,13 @@ export function TableOfContents({ items, label, variant = "rail", className }: T
   );
 
   if (variant === "collapse") {
+    // The small-screen variant is the floating trigger alone: an inline
+    // disclosure above the article once duplicated it, but once the reader
+    // is a screen deep it is unreachable and the trigger makes it dead
+    // weight — removed. The trigger docks above BackToTop's corner; the
+    // panel dismisses on the page scroll an anchor jump itself causes.
     return (
       <nav aria-label={heading} className={cn("print-hide", className)}>
-        <details className="group rounded-xl border border-line bg-surface-2/40 px-4 py-2.5">
-          <summary className="flex cursor-pointer list-none items-center justify-between [&::-webkit-details-marker]:hidden">
-            <span className={cn(EYEBROW, "mb-0")}>{heading}</span>
-            <ChevronDown aria-hidden="true" className="size-4 text-ink-3 transition-transform group-open:rotate-180" />
-          </summary>
-          <div className="mt-3 text-sm">{list}</div>
-        </details>
-        {/* Mid-article access: the disclosure lives above the body, so once
-            the reader is a screen deep there is no way back to it on a
-            phone. A floating trigger opens the same list as an anchored
-            panel — docked above BackToTop's corner, dismissed by the page
-            scroll an anchor jump itself causes. */}
         <div className="fixed bottom-[5.5rem] end-6 z-40 print-hide">
           <button
             ref={tocFabRef}
