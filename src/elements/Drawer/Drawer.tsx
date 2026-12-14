@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import type { ReactNode, RefObject } from "react";
 
+import { useZjT } from "../../i18n/index.ts";
 import { cn, ICON_BTN } from "../../styles/index.ts";
 
 export interface DrawerProps {
@@ -17,6 +18,7 @@ export interface DrawerProps {
   className?: string;
   /** Accessible label for the dialog (defaults to the title) */
   label?: string;
+  /** The close buttons' accessible label (defaults: the catalog's Close) */
   closeLabel?: string;
   children: ReactNode;
 }
@@ -27,16 +29,9 @@ export interface DrawerProps {
  *  `data-zjs-overlay-panel` so hosts can anchor floating feedback inside
  *  it. Data plumbing (fetch/route) stays with the host; this is the chrome
  *  and the enter/exit animation contract only. */
-export function Drawer({
-  title,
-  onClose,
-  closing = false,
-  ref,
-  className,
-  label,
-  closeLabel = "Close",
-  children,
-}: DrawerProps) {
+export function Drawer({ title, onClose, closing = false, ref, className, label, closeLabel, children }: DrawerProps) {
+  const t = useZjT();
+  const closeText = closeLabel ?? t("misc.close");
   return (
     <div
       aria-label={label ?? title}
@@ -47,7 +42,7 @@ export function Drawer({
       tabIndex={-1}
     >
       <button
-        aria-label={closeLabel}
+        aria-label={closeText}
         className={cn("absolute inset-0 cursor-default bg-scrim/60", closing ? "animate-fade-out" : "animate-fade-in")}
         onClick={onClose}
         type="button"
@@ -65,7 +60,7 @@ export function Drawer({
       >
         <div className="flex items-center justify-between border-b border-line px-5 py-3">
           <h2 className="text-lg font-semibold text-ink">{title}</h2>
-          <button aria-label={closeLabel} className={ICON_BTN} data-dialog-close="" onClick={onClose} type="button">
+          <button aria-label={closeText} className={ICON_BTN} data-dialog-close="" onClick={onClose} type="button">
             <X className="size-4.5" />
           </button>
         </div>

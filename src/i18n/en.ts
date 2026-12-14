@@ -18,6 +18,7 @@ export const ZJ_EN = {
 
   // Shell & scroll
   "misc.backToTop": "Back to top",
+  "misc.close": "Close",
   "misc.jumpToBottom": "Jump to bottom",
   "misc.skipToContent": "Skip to main content",
   "toc.label": "On this page",

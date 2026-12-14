@@ -18,6 +18,7 @@ export const ZJ_ZH_CN: Record<ZjStringKey, string> = {
 
   // Shell & scroll
   "misc.backToTop": "回到顶部",
+  "misc.close": "关闭",
   "misc.jumpToBottom": "跳到底部",
   "misc.skipToContent": "跳到正文",
   "toc.label": "本页目录",
