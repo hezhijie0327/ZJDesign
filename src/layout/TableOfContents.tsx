@@ -1,6 +1,7 @@
-import { ChevronDown } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChevronDown, ListTree } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
+import { Popover } from "../elements/Popover/Popover.tsx";
 import { useZjT } from "../i18n/index.ts";
 import { cn, EYEBROW } from "../styles/index.ts";
 
@@ -31,6 +32,8 @@ export function TableOfContents({ items, label, variant = "rail", className }: T
   const t = useZjT();
   const heading = label ?? t("toc.label");
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [tocOpen, setTocOpen] = useState(false);
+  const tocFabRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (items.length === 0) {
@@ -101,6 +104,26 @@ export function TableOfContents({ items, label, variant = "rail", className }: T
           </summary>
           <div className="mt-3 text-sm">{list}</div>
         </details>
+        {/* Mid-article access: the disclosure lives above the body, so once
+            the reader is a screen deep there is no way back to it on a
+            phone. A floating trigger opens the same list as an anchored
+            panel — docked above BackToTop's corner, dismissed by the page
+            scroll an anchor jump itself causes. */}
+        <div className="fixed bottom-[5.5rem] end-6 z-40 print-hide">
+          <button
+            ref={tocFabRef}
+            type="button"
+            aria-label={heading}
+            aria-expanded={tocOpen}
+            onClick={() => setTocOpen(!tocOpen)}
+            className="grid size-11 place-items-center rounded-full border border-glass-line bg-glass text-ink-2 shadow-pop backdrop-blur-md transition-transform active:scale-[0.97]"
+          >
+            <ListTree aria-hidden="true" className="size-5" />
+          </button>
+          <Popover open={tocOpen} onClose={() => setTocOpen(false)} anchorRef={tocFabRef} side="top" align="end">
+            <div className="p-3 text-sm">{list}</div>
+          </Popover>
+        </div>
       </nav>
     );
   }
