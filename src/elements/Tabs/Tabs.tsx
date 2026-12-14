@@ -1,4 +1,5 @@
 import type { ComponentType, MouseEvent, ReactNode } from "react";
+import { useEffect, useRef } from "react";
 
 import { cn } from "../../styles/index.ts";
 
@@ -83,9 +84,24 @@ export function Tabs<Id extends string>({
   ariaLabel,
   className,
 }: TabsProps<Id>) {
+  // the row lives in whatever scroller the host provides — when that row
+  // overflows, the selected tab can sit outside the visible strip (the
+  // ZJStudio bench tabs cut their last tab mid-glyph at 375px). Reel it in
+  // after every render (the DOM carries the selection); nearest means a
+  // visible tab costs no movement.
+  const rowRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const current = rowRef.current?.querySelector<HTMLElement>('[aria-selected="true"], [aria-pressed="true"]');
+    current?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+  });
   if (variant === "pill") {
     return (
-      <div aria-label={ariaLabel} className={cn("flex shrink-0 items-center gap-2", className)} role="tablist">
+      <div
+        ref={rowRef}
+        aria-label={ariaLabel}
+        className={cn("flex shrink-0 items-center gap-2", className)}
+        role="tablist"
+      >
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = tab.id === selected;
@@ -114,7 +130,7 @@ export function Tabs<Id extends string>({
     );
   }
   return (
-    <div className={cn("flex shrink-0 items-center", className)}>
+    <div ref={rowRef} className={cn("flex shrink-0 items-center", className)}>
       {tabs.map((tab) => (
         <TabButton
           icon={tab.icon}

@@ -401,7 +401,7 @@ export function DeckViewer({
             </button>
           ) : null}
           <button
-            className={cn(CHIP, "transition-colors hover:border-accent hover:text-accent")}
+            className={cn(CHIP, "shrink-0 whitespace-nowrap transition-colors hover:border-accent hover:text-accent")}
             onClick={() => setMode(mode === "paged" ? "stacked" : "paged")}
             type="button"
           >

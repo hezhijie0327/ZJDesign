@@ -65,7 +65,7 @@ export function MobileMenu({
         // follows the content — a fixed inset pair would keep the container
         // viewport-tall when folded, and the near-opaque paper would blank
         // the page behind it
-        "fixed inset-x-0 top-14 z-40 overflow-hidden border-glass-line bg-glass shadow-pop backdrop-blur-md transition-[height,border-width]",
+        "fixed inset-x-0 top-14 z-40 overflow-hidden border-glass-line bg-glass-strong shadow-pop backdrop-blur-md transition-[height,border-width]",
         open ? "border-t border-line/80" : "border-t-0",
         topClass,
         className,
