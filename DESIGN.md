@@ -147,7 +147,7 @@ One frame, family-wide — for the CHROME. `--frame-measure` (`src/tokens/tokens
 | Column count                              | Peer lists and card grids decide their columns from the container they actually get (container queries), never from the viewport breakpoint                                                                                                                           |
 | Full-width pages                          | A page that wants the whole frame (card grids, dashboards, stages) rides `FRAME` directly instead of a SECTION shell; its cards and grids then decide their columns from the container they actually get                                                              |
 
-The frame is fluid on purpose — the continuous-scaling principle the `.prose` baseline clamp already follows (no breakpoint jumps). The ladder exists for chrome that keys off the viewport: `max-xs:` for the ultra-narrow range, `3xl:` / `4xl:` for the ultra-wide floors. The playground's Page frame demo walks the whole ladder live.
+The frame is fluid on purpose — no breakpoint jumps. The ladder exists for chrome that keys off the viewport: `max-xs:` for the ultra-narrow range, `3xl:` / `4xl:` for the ultra-wide floors. The playground's Page frame demo walks the whole ladder live.
 
 ## 9. Golden-ratio scales (φ = 1.618034)
 
@@ -171,6 +171,8 @@ Base 12px (the informational floor), step φ^(1/3) ≈ 1.174 per nominal tier; t
 | `--text-3xl`     | 31.5px | 40   | hero tier                                     |
 | `--text-4xl`     | 37px   | 48   | display                                       |
 | `--text-5xl`     | 43px   | 52   | hero display                                  |
+
+The long-form body anchors on the ladder too: `--prose-size` is fixed 16.5px (`text-base`), and the prose headings carry the ladder RATIOS as em multipliers — h1 1.9091em (31.5), h2 1.6364em (27), h3 1.3939em (23), h4 1.1818em (19.5), h5 1em, h6 0.8485em (14) — exact rungs at the 16.5px document root in `prose.css` AND the `MD` class strings alike, scaling proportionally inside any scaled root (the overview twin, `calc(var(--prose-size) * 14/16.5)`, keeps the same shape with its body exactly on `text-sm`). The old em-of-17px chain drifted off the ladder on phones; the ratio form cannot.
 
 ### 9.2 Radius scale
 

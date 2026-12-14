@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useExitPresence } from "../../hooks/index.ts";
+import { useExitPresence, useScrollCue } from "../../hooks/index.ts";
 import { clampViewportX, FLOAT_MARGIN } from "../../lib/float.ts";
 import { cn, GLASS } from "../../styles/index.ts";
 
@@ -46,6 +46,9 @@ export function Popover({
 }: PopoverProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const { render, closing } = useExitPresence(open);
+  // same contract as Dropdown: the hidden-scrollbar panel shows a bottom
+  // fade while content hides below the fold
+  const panelCue = useScrollCue(panelRef, open && !closing);
   const [pos, setPos] = useState<CSSProperties | null>(null);
   const [pinned, setPinned] = useState(false);
   const returnFocusRef = useRef<HTMLElement | null>(null);
@@ -191,6 +194,12 @@ export function Popover({
       )}
     >
       {children}
+      {panelCue ? (
+        <span
+          aria-hidden="true"
+          className="sticky bottom-0 -mb-5 block h-5 bg-gradient-to-t from-surface/95 via-surface/40 to-transparent"
+        />
+      ) : null}
     </div>,
     document.body,
   );

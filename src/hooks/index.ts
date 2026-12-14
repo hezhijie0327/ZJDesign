@@ -15,6 +15,7 @@ export * from "./useImgFallback.ts";
 export * from "./useInView.ts";
 export * from "./useIsMobile.ts";
 export * from "./usePwaInstall.ts";
+export * from "./useScrollCue.ts";
 export * from "./useTailFollow.ts";
 export * from "./useTheme.ts";
 export * from "./useWireStream.ts";

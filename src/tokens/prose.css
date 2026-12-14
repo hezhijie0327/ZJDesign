@@ -25,27 +25,31 @@
   }
 
   .prose h1 {
-    font-size: 2em;
+    font-size: 1.9091em; /* 31.5 at the 16.5 root */
     font-weight: 800;
     letter-spacing: -0.02em;
   }
 
   .prose h2 {
-    font-size: 1.5em;
+    font-size: 1.6364em; /* 27 */
   }
 
   .prose h3 {
-    font-size: 1.25em;
+    font-size: 1.3939em; /* 23 */
   }
 
   .prose h4 {
-    font-size: 1.125em;
+    font-size: 1.1818em; /* 19.5 */
     font-weight: 600;
   }
 
-  .prose h5,
-  .prose h6 {
+  .prose h5 {
     font-size: 1em;
+    font-weight: 600;
+  }
+
+  .prose h6 {
+    font-size: 0.8485em; /* 14 */
     font-weight: 600;
   }
 
@@ -117,7 +121,7 @@
     background: var(--surface-2);
     padding: 0.125em 0.375em;
     font-family: var(--font-mono);
-    font-size: 0.875em;
+    font-size: var(--text-sm);
     color: var(--accent-hover);
   }
 
@@ -129,7 +133,7 @@
     background: var(--surface-2);
     padding: 0.75rem;
     font-family: var(--font-mono);
-    font-size: 0.875em;
+    font-size: var(--text-sm);
     line-height: 1.625;
 
     & code {
@@ -142,7 +146,7 @@
   .prose table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.875em;
+    font-size: var(--text-sm);
   }
 
   .prose th {
@@ -173,7 +177,7 @@
     background: var(--surface);
     padding: 0.1em 0.4em;
     font-family: var(--font-mono);
-    font-size: 0.8125em;
+    font-size: var(--text-control);
     color: var(--ink);
   }
 }
@@ -344,11 +348,11 @@ details summary {
 }
 
 .prose :where(h1):not(:where([class~="not-prose"] *)) {
-  font-size: 2em;
+  font-size: 1.9091em;
 }
 
 .prose :where(h4):not(:where([class~="not-prose"] *)) {
-  font-size: 1.125em;
+  font-size: 1.1818em;
 }
 
 .prose :where(h5):not(:where([class~="not-prose"] *)) {
@@ -357,12 +361,12 @@ details summary {
 }
 
 .prose :where(h6):not(:where([class~="not-prose"] *)) {
-  font-size: 0.875em;
+  font-size: 0.8485em;
   font-weight: 600;
 }
 
 .prose :where(.footnotes):not(:where([class~="not-prose"] *)) {
-  font-size: 0.875em;
+  font-size: var(--text-sm);
 }
 
 .prose :where(pre):not(:where([class~="not-prose"] *)) {
@@ -545,7 +549,7 @@ details summary {
   background: var(--surface-2);
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 0.85em;
+  font-size: var(--text-sm);
   line-height: 1.4;
 }
 
@@ -579,7 +583,7 @@ details summary {
    these class names: DocumentView, AiOverview, the knowledge inspector).
    They live here so any host that consumes the renderers gets the voice
    without copying these rules; the overview twin is the document root
-   scaled by 14/17, keeping the tier ratio at every width. */
+   scaled by 14/16.5, landing the body exactly on the text-sm tier. */
 .zjs-prose {
   font-family: var(--font-serif);
   font-size: var(--prose-size);
@@ -588,6 +592,6 @@ details summary {
 
 .zjs-prose-overview {
   font-family: var(--font-serif);
-  font-size: calc(var(--prose-size) * 0.8235);
+  font-size: calc(var(--prose-size) * 0.8485);
   line-height: var(--prose-leading);
 }

@@ -1,7 +1,7 @@
 import { Check, ChevronDown } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useExitPresence } from "../../hooks/index.ts";
+import { useExitPresence, useScrollCue } from "../../hooks/index.ts";
 import { clampViewportX, FLOAT_MARGIN } from "../../lib/float.ts";
 import {
   CHIP_OUTLINE,
@@ -107,6 +107,9 @@ export function Dropdown({
   const [menuStyle, setMenuStyle] = useState<CSSProperties | null>(null);
   // the menu stays mounted through its fade-out window after a dismissal
   const { render: renderMenu, closing: menuClosing } = useExitPresence(open);
+  // the panel scrolls with a hidden scrollbar — the bottom fade is the only
+  // honest "there is more" cue (a last row clipped mid-glyph reads as broken)
+  const menuCue = useScrollCue(menuRef, renderMenu && !menuClosing);
 
   // close on outside clicks (the portaled menu counts as inside)
   useEffect(() => {
@@ -371,6 +374,12 @@ export function Dropdown({
                   </li>
                 );
               })}
+              {menuCue ? (
+                <span
+                  aria-hidden="true"
+                  className="sticky bottom-0 -mb-5 block h-5 bg-gradient-to-t from-surface/95 via-surface/40 to-transparent"
+                />
+              ) : null}
             </div>,
             document.body,
           )

@@ -7,16 +7,16 @@
 // meta) stay sans — THINK vs CONTENT still splits at a glance.
 
 export const MD = {
-  // the in-prose heading chain (DESIGN.md §4, the blog's 2026-10 audit):
-  // six legible steps at em of the 17px long-form root — 34 / 25.5 / 21.3 /
-  // 19.1 / 17 / 14.9 — the Typography defaults were unreadable/inverted
-  // (h4 same size as body, h5/h6 invisible); weights follow the plugin
-  h1: "mt-5 font-serif text-[2em] font-extrabold tracking-tight text-ink first:mt-0",
-  h2: "mt-5 font-serif text-[1.5em] font-bold tracking-tight text-ink first:mt-0",
-  h3: "mt-4 font-serif text-[1.25em] font-bold text-ink first:mt-0",
-  h4: "mt-3 font-serif text-[1.125em] font-semibold text-ink first:mt-0",
+  // the in-prose heading chain (DESIGN.md §9.1): em multipliers of the φ
+  // ladder ratios — 31.5 / 27 / 23 / 19.5 / 16.5 / 14 at the 16.5px document
+  // root, scaling proportionally inside any scaled root (the overview twin);
+  // weights follow the plugin
+  h1: "mt-5 font-serif text-[1.9091em] font-extrabold tracking-tight text-ink first:mt-0",
+  h2: "mt-5 font-serif text-[1.6364em] font-bold tracking-tight text-ink first:mt-0",
+  h3: "mt-4 font-serif text-[1.3939em] font-bold text-ink first:mt-0",
+  h4: "mt-3 font-serif text-[1.1818em] font-semibold text-ink first:mt-0",
   h5: "mt-3 font-serif text-[1em] font-semibold text-ink first:mt-0",
-  h6: "mt-3 font-serif text-[0.875em] font-semibold text-ink first:mt-0",
+  h6: "mt-3 font-serif text-[0.8485em] font-semibold text-ink first:mt-0",
   p: "my-3 break-words first:mt-0",
   a: "font-medium text-accent underline decoration-1 underline-offset-4 transition-colors hover:text-accent-hover",
   blockquote: "my-3 border-s-2 border-accent-strong ps-4 text-ink-2",

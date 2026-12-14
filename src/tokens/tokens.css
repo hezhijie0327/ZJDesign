@@ -286,7 +286,7 @@
      same voice (ZJSearch's .zjs-prose) consume the variable — never a
      re-typed clamp. The overview twins scale it: calc(var(--prose-size) *
      ratio). */
-  --prose-size: clamp(1rem, 0.97rem + 0.14vw, 1.0625rem);
+  --prose-size: 1.03125rem; /* 16.5px — the long-form body sits ON the §9 ladder */
   --prose-leading: 1.8;
 }
 
