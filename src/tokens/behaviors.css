@@ -17,8 +17,8 @@ details::details-content {
   block-size: 0;
   overflow: clip;
   transition:
-    block-size 0.25s ease,
-    content-visibility 0.25s allow-discrete;
+    block-size var(--dur-base) var(--ease-standard),
+    content-visibility var(--dur-base) allow-discrete;
 }
 
 details[open]::details-content {
@@ -29,7 +29,7 @@ details[open]::details-content {
    [open] (panel floats up slightly + backdrop fades in); the reduced-motion
    gate strips it uniformly. */
 .lightbox[open] {
-  animation: fade-up 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fade-up var(--dur-base) var(--ease-enter) both;
 }
 
 /* Lightbox backdrop scrim: dialog::backdrop cannot be targeted by utilities
@@ -40,7 +40,7 @@ details[open]::details-content {
 }
 
 .lightbox[open]::backdrop {
-  animation: fade-in 0.2s ease-out both;
+  animation: fade-in var(--dur-base) var(--ease-standard) both;
 }
 
 /* Hero scroll hint arrow: a gentle vertical bob invites scrolling; the
@@ -78,25 +78,25 @@ details[open]::details-content {
    (0.01ms !important) collapses the fade. */
 html {
   transition:
-    --bg 0.3s ease,
-    --surface 0.3s ease,
-    --surface-2 0.3s ease,
-    --line 0.3s ease,
-    --ink 0.3s ease,
-    --ink-2 0.3s ease,
-    --ink-3 0.3s ease,
-    --accent 0.3s ease,
-    --accent-hover 0.3s ease,
-    --accent-strong 0.3s ease,
-    --accent-strong-hover 0.3s ease,
-    --accent-soft 0.3s ease,
-    --accent-contrast 0.3s ease,
-    --highlight-bg 0.3s ease,
-    --danger 0.3s ease,
-    --warning 0.3s ease,
-    --ok 0.3s ease,
-    --code-bg 0.3s ease,
-    --code-fg 0.3s ease;
+    --bg var(--dur-base) var(--ease-standard),
+    --surface var(--dur-base) var(--ease-standard),
+    --surface-2 var(--dur-base) var(--ease-standard),
+    --line var(--dur-base) var(--ease-standard),
+    --ink var(--dur-base) var(--ease-standard),
+    --ink-2 var(--dur-base) var(--ease-standard),
+    --ink-3 var(--dur-base) var(--ease-standard),
+    --accent var(--dur-base) var(--ease-standard),
+    --accent-hover var(--dur-base) var(--ease-standard),
+    --accent-strong var(--dur-base) var(--ease-standard),
+    --accent-strong-hover var(--dur-base) var(--ease-standard),
+    --accent-soft var(--dur-base) var(--ease-standard),
+    --accent-contrast var(--dur-base) var(--ease-standard),
+    --highlight-bg var(--dur-base) var(--ease-standard),
+    --danger var(--dur-base) var(--ease-standard),
+    --warning var(--dur-base) var(--ease-standard),
+    --ok var(--dur-base) var(--ease-standard),
+    --code-bg var(--dur-base) var(--ease-standard),
+    --code-fg var(--dur-base) var(--ease-standard);
 }
 
 /* Stand-down window (the theme module adds a ~350ms class around the actual

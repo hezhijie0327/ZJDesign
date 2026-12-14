@@ -63,7 +63,7 @@ function ImageTile({
     <button
       aria-label={imageAlt(result)}
       className={`group relative block aspect-[7/5] w-full overflow-hidden rounded-xl bg-surface-2 transition-opacity ${
-        loaded ? "opacity-100" : "opacity-70 animate-pulse-soft"
+        loaded ? "opacity-100" : "opacity-70 animate-pulse"
       }`}
       data-ai-url={result.url}
       onClick={() => {

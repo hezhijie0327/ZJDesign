@@ -51,7 +51,9 @@ Fonts (`@theme inline` mappings, zero webfonts):
 - `--font-serif`: `"Noto Serif SC", "Source Han Serif SC", …` — headings + long-form
 - `--font-mono`: `ui-monospace, "SF Mono", …` — meta / code / readouts
 
-Informational text floor: 12px, with two REGISTERED exceptions: the dense chart tick/legend tier at 10px mono (Charts axis labels, Tracker weekday gutter) and the in-row chip tiers (`STATUS_CHIP` 11px, `AGENT_CHIP` 10px machine voice). Interactive controls: 13px (`text-[13px]`) or 14px — a bordered/tappable control is never on the 12px chip tier (that tier is min-h-6 rounded-full chips only). Brand wordmark: `font-serif text-2xl font-semibold tracking-tight` + gold dot (`BRAND_DOT`, 0.25em circle). Overlay scrims are the `--scrim` token through utilities (`bg-scrim/<alpha>` — `--color-scrim` is mapped in `@theme inline`); solid `bg-black` letterbox backing is the physical-black family.
+Informational text floor: 12px, with two REGISTERED exceptions: the dense chart tick/legend tier at 10px mono (Charts axis labels, Tracker weekday gutter) and the in-row chip tiers (`STATUS_CHIP` 11px, `AGENT_CHIP` 10px machine voice). Interactive controls: 13px (`text-control`) or 14px — a bordered/tappable control is never on the 12px chip tier (that tier is min-h-6 rounded-full chips only). Brand wordmark: `font-serif text-2xl font-semibold tracking-tight` + gold dot (`BRAND_DOT`, 0.25em circle). Overlay scrims are the `--scrim` token through utilities (`bg-scrim/<alpha>` — `--color-scrim` is mapped in `@theme inline`); solid `bg-black` letterbox backing is the physical-black family.
+
+Scale tokens (type / radius / durations / easings / aspect) are the φ system of §9 — defined in `tokens.css` `@theme`, consumed through the standard utilities (`text-*`, `rounded-*`, `dur-*`); no component re-derives a scale value.
 
 ## 3. Fragments (`src/styles/fragments.ts`)
 
@@ -104,8 +106,8 @@ Class strategy: `html.dark` (+ `html.black` OLED tier). `data-theme-mode` drives
 
 ## 6. Motion
 
-- Enter/exit pairs: `fade-up` 0.35s `cubic-bezier(0.22,1,0.36,1)` / `fade-out` 0.16s; overlays `slide-in-right` / `slide-out-right` (ZJSearch).
-- Unmount windows are plain timers sized to the animation (`useExitPresence`), doubling as the timeout fallback (animation contract).
+- Durations and easings are the φ scale of §9.3 (`--dur-fast/base/slow/elaborate`, `--ease-enter/exit/standard`); enter/exit pairs: `fade-up` 0.42s `--ease-enter` / `fade-out` 0.16s; overlays `slide-in-right` 0.26s `--ease-enter` / `slide-out-right` 0.16s.
+- Unmount windows are plain timers sized to the animation (`useExitPresence`, default `--dur-fast`), doubling as the timeout fallback (animation contract).
 - Global reduced-motion gate collapses everything to 0.01ms.
 
 ## 7. Shipped component families & adoption
@@ -148,7 +150,42 @@ One frame, family-wide — for the CHROME. `--frame-measure` (`src/tokens/tokens
 
 The frame is fluid on purpose — the continuous-scaling principle the `.prose` baseline clamp already follows (no breakpoint jumps). The ladder exists for chrome that keys off the viewport: `max-xs:` for the ultra-narrow range, `3xl:` / `4xl:` for the ultra-wide floors. The playground's Page frame demo walks the whole ladder live.
 
-## 9. Governance
+## 9. Golden-ratio scales (φ = 1.618034)
+
+The perceptual systems — type, radius, motion, layout rhythm, media shape — are derived from the golden ratio, so every size in a scale relates to its neighbors by one geometry instead of taste. **Application boundary (normative):** φ drives _perception_ scales only. Ergonomic grids stay on the 4px ladder — control heights (`h-6`…`h-11`, the touch tiers) and spacing utilities (Tailwind's dynamic `--spacing` system) are NOT φ-derived; formalize them, never re-derive them.
+
+### 9.1 Type scale
+
+Base 12px (the informational floor), step φ^(1/3) ≈ 1.174 per nominal tier; the 13px control tier and the 10/11px chip tiers are named off-ladder members (they are documented contract tiers, not scale steps). Line heights sit on the nearest 4px.
+
+| Token            | Size   | Line | Role                                          |
+| ---------------- | ------ | ---- | --------------------------------------------- |
+| `--text-micro`   | 10px   | 14   | machine voice (`AGENT_CHIP`)                  |
+| `--text-chip`    | 11px   | 16   | dense chips (`STATUS_CHIP`)                   |
+| `--text-xs`      | 12px   | 16   | informational floor / META                    |
+| `--text-control` | 13px   | 18   | the bordered-control tier (`MENU_ROW`, chips) |
+| `--text-sm`      | 14px   | 20   | body / UI                                     |
+| `--text-base`    | 16.5px | 24   | emphasis body                                 |
+| `--text-lg`      | 19.5px | 28   | card titles (`CARD_TITLE`)                    |
+| `--text-xl`      | 23px   | 32   | section titles                                |
+| `--text-2xl`     | 27px   | 36   | page titles                                   |
+| `--text-3xl`     | 31.5px | 40   | hero tier                                     |
+| `--text-4xl`     | 37px   | 48   | display                                       |
+| `--text-5xl`     | 43px   | 52   | hero display                                  |
+
+### 9.2 Radius scale
+
+Pure φ ladder from 4px (`rounded-full` untouched): `--radius-sm` 4px → `--radius-md` 6.5px → `--radius-lg` 10.5px → `--radius-xl` 17px → `--radius-2xl` 27.5px → `--radius-3xl` 44.5px. Every `rounded-*` utility inherits this — components never re-derive a radius value.
+
+### 9.3 Motion scale
+
+Durations step by φ: `--dur-fast` 0.16s (exits, instant feedback) → `--dur-base` 0.26s (standard transitions, hovers) → `--dur-slow` 0.42s (primary enters, fade-up) → `--dur-elaborate` 0.68s (staged reveals). Easings are three named curves: `--ease-enter` (the family signature `cubic-bezier(0.22, 1, 0.36, 1)`), `--ease-exit` (`ease-in`), `--ease-standard` (`ease-out`). The `@utility dur-fast/base/slow` utilities carry the tokens into components; raw `duration-N` classes are retired. Loop pacings (shimmer 1.6s, marquee 30s, hint-bob 1.6s) are activity constants, not φ steps.
+
+### 9.4 Layout rhythm & media
+
+`--card-gap` : `--section-gap` = 1 : φ² (16px : 42px at the shipped values). Media that presents a held shape rides φ rectangles: `--aspect-phi: 1.618 / 1` (landscape) and its inverse for portrait — deck pages, photo frames, poster-class cards. The FamilyMark geometry (§7 viewbox 100, stroke 13, dot at 81,81) is the brand-face application of the same ratio.
+
+## 10. Governance
 
 1. Spec change → DESIGN.md (family) → tokens.css → release.
 2. New fragment → fragments.ts + this doc §3 → release.

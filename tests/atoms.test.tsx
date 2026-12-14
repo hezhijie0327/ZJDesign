@@ -83,7 +83,7 @@ describe("Spinner", () => {
   it("renders a decorative aria-hidden ring on the token-paced animation", () => {
     const { container } = render(<Spinner />);
     const ring = container.firstElementChild as HTMLElement;
-    expect(ring.className).toContain("animate-spin-slow");
+    expect(ring.className).toContain("animate-spin");
     expect(ring.getAttribute("aria-hidden")).toBe("true");
   });
 

@@ -68,7 +68,7 @@ export function HotkeyInput({ value, defaultValue, onValueChange, disabled, clas
       type="button"
     >
       {recording ? (
-        <span className="animate-pulse-soft font-mono text-xs text-accent">…</span>
+        <span className="animate-pulse font-mono text-xs text-accent">…</span>
       ) : current.length > 0 ? (
         <Hotkey keys={current} />
       ) : (

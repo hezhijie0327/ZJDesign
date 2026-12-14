@@ -30,7 +30,7 @@ export function InfiniteScrollSentinel({
           sentinel stays a quiet spacer so the eye isn't teased by a fake
           progress indicator */}
       {loading ? (
-        <div className="size-6 animate-spin-slow rounded-full border-2 border-line border-t-accent-strong" />
+        <div className="size-6 animate-spin rounded-full border-2 border-line border-t-accent-strong" />
       ) : null}
     </div>
   );

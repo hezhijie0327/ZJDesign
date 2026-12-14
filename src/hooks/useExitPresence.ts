@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { DUR } from "../motion.ts";
 import { reducedMotion } from "./motion.ts";
 
 /**
@@ -16,7 +17,7 @@ import { reducedMotion } from "./motion.ts";
  * guard collapses the animation to 0.01ms, so an instant unmount is what
  * the user asked for).
  */
-export function useExitPresence(open: boolean, ms = 160): { render: boolean; closing: boolean } {
+export function useExitPresence(open: boolean, ms: number = DUR.fast): { render: boolean; closing: boolean } {
   const [render, setRender] = useState(open);
   const [closing, setClosing] = useState(false);
   useEffect(() => {

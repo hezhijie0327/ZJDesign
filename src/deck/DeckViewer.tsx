@@ -40,7 +40,7 @@ export const HOST_CSS = `
    the origin and scaled */
 .deck-root[data-mode="paged"] .deck-stage { aspect-ratio: 16 / 9; }
 .deck-root[data-mode="paged"] .deck-canvas { position: absolute; left: 0; top: 0; }
-.deck-root[data-mode="paged"] .deck-canvas section { animation: deck-slide-in 0.28s ease; }
+.deck-root[data-mode="paged"] .deck-canvas section { animation: deck-slide-in var(--dur-base) var(--ease-standard); }
 @keyframes deck-slide-in {
   from { opacity: 0; transform: translateX(14px); }
   to { opacity: 1; transform: none; }

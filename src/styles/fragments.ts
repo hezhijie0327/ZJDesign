@@ -26,7 +26,7 @@ export const CARD_HOVER = `${CARD} transition-shadow hover:shadow-pop`;
 /** Card container + the paper pick-up: the card lifts off the desk on
  *  hover (half a step up + the pop shadow). The matter-tier face for
  *  clickable scene cards. */
-export const CARD_HOVER_LIFT = `${CARD} transition-all duration-300 hover:-translate-y-0.5 hover:shadow-pop`;
+export const CARD_HOVER_LIFT = `${CARD} transition-all dur-base hover:-translate-y-0.5 hover:shadow-pop`;
 
 /** Receipt dot leader: the dotted run between a till line's label and its
  *  value (flex-1 dotted rule on the text baseline). */

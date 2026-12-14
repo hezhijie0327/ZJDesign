@@ -16,15 +16,11 @@ export interface SpinnerProps {
   className?: string;
 }
 
-/** The family loading disc: the token-paced ring (`--animate-spin-slow`,
+/** The family loading disc: the token-paced ring (`--animate-spin`,
  *  1.6 s linear — slower than Tailwind's default so streaming UI reads
  *  calm) on a transparent head, inheriting currentColor. */
 export function Spinner({ size = 3.5, label, className }: SpinnerProps) {
-  const ring = cn(
-    "inline-block animate-spin-slow rounded-full border-current border-t-transparent",
-    SIZES[size],
-    className,
-  );
+  const ring = cn("inline-block animate-spin rounded-full border-current border-t-transparent", SIZES[size], className);
   if (label) {
     return <span aria-label={label} className={ring} role="status" />;
   }
