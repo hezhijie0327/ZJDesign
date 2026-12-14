@@ -6,130 +6,131 @@ All implemented components carry the ZJ paper language: tokens (`tokens.css`), f
 
 ## 1. ui.lobehub.com — src(106)
 
-| LobeHub              | ZJDesign                                                         | 状态               |
-| -------------------- | ---------------------------------------------------------------- | ------------------ |
-| Accordion            | `Accordion`                                                      | 已实现             |
-| ActionIcon           | `IconButton`                                                     | 映射               |
-| ActionIconGroup      | `ActionIconGroup`                                                | 已实现             |
-| Agenda               | `AgendaCard`                                                     | 已实现(纸风日程卡) |
-| AgentAvatar          | `AgentAvatar`                                                    | 已实现             |
-| Alert                | `Alert`                                                          | 已实现             |
-| Anchor               | `Anchor`(滚动监听)                                               | 已实现             |
-| AnimatedNumber       | `AnimatedNumber`                                                 | 已实现             |
-| AutoComplete         | `AutoComplete`                                                   | 已实现             |
-| Avatar               | `Avatar`                                                         | 映射               |
-| Badge                | `Badge`                                                          | 映射               |
-| Block                | `Block`                                                          | 已实现             |
-| Breadcrumb           | `Breadcrumb`                                                     | 已实现             |
-| Burger               | `MobileMenu`                                                     | 映射               |
-| Button               | `Button`                                                         | 映射               |
-| ButtonGroup          | `ButtonGroup`                                                    | 已实现             |
-| Carousel             | `Carousel`                                                       | 已实现             |
-| Checkbox             | `Checkbox`                                                       | 已实现             |
-| ChipSelect           | `Segmented` / `ToggleGroup`                                      | 映射               |
-| Citation             | `Citation`                                                       | 已实现             |
-| CodeDiff             | `CodeDiff` + `DiffStat`                                          | 已实现             |
-| CodeEditor           | `CodeEditor`(轻量 mono 面;CodeMirror 属宿主决策,不进包)          | 已实现             |
-| Collapsible          | `Collapse`                                                       | 映射               |
-| ColorPicker          | `ColorPicker`                                                    | 已实现             |
-| ColorSwatches        | `ColorSwatches`                                                  | 已实现             |
-| Combobox             | `Combobox`                                                       | 已实现             |
-| ComparisonTable      | `ComparisonTable`                                                | 已实现             |
-| ConfigProvider       | `MotionProvider` + `LocaleProvider`(库内无全局 CSS-in-JS 配置面) | 映射               |
-| ContextMenu          | `ContextMenu`                                                    | 已实现             |
-| CopyButton           | `CopyButton` / `ClickToCopy`                                     | 映射               |
-| DatePicker           | `DatePicker`                                                     | 已实现             |
-| Descriptions         | `Descriptions`                                                   | 已实现             |
-| DiffStat             | `DiffStat`                                                       | 已实现             |
-| Divider              | `Divider`                                                        | 映射               |
-| DownloadButton       | `DownloadButton`                                                 | 已实现             |
-| DraggablePanel       | `FloatPanel`                                                     | 映射               |
-| DraggableSideNav     | `SideNav` + `FloatPanel` 组合                                    | 映射               |
-| Drawer               | `Drawer`                                                         | 映射               |
-| DropdownMenu         | `Dropdown`                                                       | 映射               |
-| EditableText         | `InlineEdit`                                                     | 映射               |
-| EditorSlashMenu      | `SlashMenu`(Lexical 插件)                                        | 已实现             |
-| ElapsedTime          | `ElapsedTime`                                                    | 已实现             |
-| EmojiPicker          | `EmojiPicker`(系统 emoji,零 webfont)                             | 已实现             |
-| Empty                | `EmptyState`                                                     | 映射               |
-| EntityCard           | `EntityCard`                                                     | 已实现             |
-| EventCard            | `EventCard`                                                      | 已实现             |
-| Favicon              | `Favicon`                                                        | 已实现             |
-| FileTypeIcon         | `FileTypeIcon`(Material 变体同面)                                | 已实现             |
-| Flex / Grid          | Tailwind fragments(`styles.ts`)                                  | 映射               |
-| FloatingPanel        | `FloatPanel`                                                     | 映射               |
-| FloatingSheet        | `Drawer` / `FloatPanel`                                          | 映射               |
-| FluentEmoji          | `EmojiPicker`(弃收贴图 emoji 集:零 webfont 资源策略)             | 弃收               |
-| FocusScope           | `FocusScope`                                                     | 已实现             |
-| FollowUp             | `FollowUp`                                                       | 已实现             |
-| FontLoader           | — 弃收(家族零 webfont 政策)                                      | 弃收               |
-| Form                 | `Field` + 受控原语(库不带表单状态机)                             | 已实现             |
-| Form (Legacy)        | — 弃收(legacy 面)                                                | 弃收               |
-| Freeze               | `Freeze`                                                         | 已实现             |
-| GlideHighlight       | — 弃收(动效光带,反纸面物理)                                      | 弃收               |
-| GlobalFocusRing      | peer-focus-visible 约定                                          | 映射               |
-| GroupAvatar          | `GroupAvatar`                                                    | 已实现             |
-| GuideCard            | `GuideCard`                                                      | 已实现             |
-| Header               | `NavBar` / `AppShell`                                            | 映射               |
-| Highlighter          | `Highlighter`(shiki 双主题)                                      | 已实现             |
-| Hotkey               | `Hotkey`                                                         | 已实现             |
-| HotkeyInput          | `HotkeyInput`                                                    | 已实现             |
-| HtmlPreview          | `HtmlPreview`                                                    | 已实现             |
-| I18n                 | `./i18n`(LocaleProvider/useZjT)                                  | 映射               |
-| Icon                 | `Text/Icon` + lucide 直用                                        | 映射               |
-| Image / Img          | `Image` + `media/FallbackImage`                                  | 已实现             |
-| ImageGallery         | `ImageGallery`                                                   | 已实现             |
-| ImageGrid            | `ImageGrid`                                                      | 已实现             |
-| ImageSelect          | `ImageSelect`                                                    | 已实现             |
-| Input                | `Input`                                                          | 已实现             |
-| Layout               | `./layout`                                                       | 映射               |
-| List                 | `List`                                                           | 已实现             |
-| Markdown             | `./markdown`                                                     | 映射               |
-| MaskShadow           | `MaskShadow`                                                     | 已实现             |
-| MaterialFileTypeIcon | `FileTypeIcon`(同面)                                             | 映射               |
-| MathFormula          | `MathFormula`                                                    | 已实现             |
-| Mermaid              | `MermaidBlock`                                                   | 映射               |
-| Meta                 | `Meta`                                                           | 已实现             |
-| Modal                | `Modal`                                                          | 映射               |
-| MotionProvider       | `MotionProvider`                                                 | 已实现             |
-| Pagination           | `Pagination`                                                     | 已实现             |
-| Popover              | `Popover`                                                        | 映射               |
-| ProfileCard          | `ProfileCard`                                                    | 已实现             |
-| Progress             | `ProgressBar`                                                    | 映射               |
-| ProgressiveBlur      | `ProgressiveBlur`                                                | 已实现             |
-| ProTable             | `ProTable`                                                       | 已实现             |
-| QRCode               | `QRCode`(uqr)                                                    | 已实现             |
-| Radio                | `Radio` + `RadioGroup`                                           | 已实现             |
-| Rate                 | `Rate`                                                           | 已实现             |
-| ReceiptCard          | `ReceiptCard`                                                    | 已实现             |
-| RecipeCard           | `RecipeCard`                                                     | 已实现             |
-| Result               | `Result`                                                         | 已实现             |
-| ScrollArea           | `ScrollArea`                                                     | 已实现             |
-| ScrollShadow         | `ScrollShadow`                                                   | 已实现             |
-| SearchBar            | `SearchBox`                                                      | 映射               |
-| Segmented            | `Segmented`                                                      | 映射               |
-| Select               | `Select`                                                         | 已实现             |
-| SideNav              | `SideNav`                                                        | 已实现             |
-| Skeleton             | `Skeleton`                                                       | 映射               |
-| Slider               | `Slider`                                                         | 映射               |
-| Snippet              | `Snippet`(ClampReveal)                                           | 映射               |
-| SortableList         | `SortableList`                                                   | 已实现             |
-| Spin                 | `Spinner`                                                        | 映射               |
-| Statistic            | `Statistic`                                                      | 已实现             |
-| Steps                | `Steps`                                                          | 已实现             |
-| Switch               | `Switch`                                                         | 映射               |
-| Table                | `Table` + `SortHeader`                                           | 映射               |
-| Tabs                 | `Tabs`                                                           | 映射               |
-| Tag                  | `Tag` + `TagList`                                                | 已实现             |
-| Text                 | `Typography` / `Icon`                                            | 映射               |
-| Toast                | `Toast` 总线                                                     | 映射               |
-| Toc                  | `TableOfContents`                                                | 映射               |
-| ToggleGroup          | `ToggleGroup`                                                    | 已实现             |
-| Tooltip              | `Tooltip`                                                        | 已实现             |
-| Tree                 | `Tree`                                                           | 已实现             |
-| Upload               | `Upload`                                                         | 已实现             |
-| Video / VideoEmbed   | `media/VideoPlayer` / `MediaEmbed`                               | 映射               |
-| WeatherCard          | `WeatherCard`                                                    | 已实现             |
+| LobeHub              | ZJDesign                                                           | 状态               |
+| -------------------- | ------------------------------------------------------------------ | ------------------ |
+| Accordion            | `Accordion`                                                        | 已实现             |
+| ActionIcon           | `IconButton`                                                       | 映射               |
+| ActionIconGroup      | `ActionIconGroup`                                                  | 已实现             |
+| Agenda               | `AgendaCard`                                                       | 已实现(纸风日程卡) |
+| AgentAvatar          | `AgentAvatar`                                                      | 已实现             |
+| Alert                | `Alert`                                                            | 已实现             |
+| Anchor               | `Anchor`(滚动监听)                                                 | 已实现             |
+| AnimatedNumber       | `AnimatedNumber`                                                   | 已实现             |
+| AutoComplete         | `Combobox`（2026-12 合并：`suggestions` 模式吸收，方向键导航补齐） | 映射               |
+| Avatar               | `Avatar`                                                           | 映射               |
+| Badge                | `Badge`                                                            | 映射               |
+| Block                | `Block`                                                            | 已实现             |
+| Breadcrumb           | `Breadcrumb`                                                       | 已实现             |
+| Burger               | `MobileMenu`                                                       | 映射               |
+| ScrollTo（家族自有） | `BackToTop`（2026-12 合并：`direction` 双向）                      | 映射               |
+| Button               | `Button`                                                           | 映射               |
+| ButtonGroup          | `ButtonGroup`                                                      | 已实现             |
+| Carousel             | `Carousel`                                                         | 已实现             |
+| Checkbox             | `Checkbox`                                                         | 已实现             |
+| ChipSelect           | `Segmented` / `ToggleGroup`                                        | 映射               |
+| Citation             | `Citation`                                                         | 已实现             |
+| CodeDiff             | `CodeDiff` + `DiffStat`                                            | 已实现             |
+| CodeEditor           | `CodeEditor`(轻量 mono 面;CodeMirror 属宿主决策,不进包)            | 已实现             |
+| Collapsible          | `Collapse`                                                         | 映射               |
+| ColorPicker          | `ColorPicker`                                                      | 已实现             |
+| ColorSwatches        | `ColorSwatches`                                                    | 已实现             |
+| Combobox             | `Combobox`                                                         | 已实现             |
+| ComparisonTable      | `ComparisonTable`                                                  | 已实现             |
+| ConfigProvider       | `MotionProvider` + `LocaleProvider`(库内无全局 CSS-in-JS 配置面)   | 映射               |
+| ContextMenu          | `ContextMenu`                                                      | 已实现             |
+| CopyButton           | `CopyButton` / `ClickToCopy`                                       | 映射               |
+| DatePicker           | `DatePicker`                                                       | 已实现             |
+| Descriptions         | `Descriptions`                                                     | 已实现             |
+| DiffStat             | `DiffStat`                                                         | 已实现             |
+| Divider              | `Divider`                                                          | 映射               |
+| DownloadButton       | `DownloadButton`                                                   | 已实现             |
+| DraggablePanel       | `FloatPanel`                                                       | 映射               |
+| DraggableSideNav     | `SideNav` + `FloatPanel` 组合                                      | 映射               |
+| Drawer               | `Drawer`                                                           | 映射               |
+| DropdownMenu         | `Dropdown`                                                         | 映射               |
+| EditableText         | `InlineEdit`                                                       | 映射               |
+| EditorSlashMenu      | `SlashMenu`(Lexical 插件)                                          | 已实现             |
+| ElapsedTime          | `ElapsedTime`                                                      | 已实现             |
+| EmojiPicker          | `EmojiPicker`(系统 emoji,零 webfont)                               | 已实现             |
+| Empty                | `EmptyState`                                                       | 映射               |
+| EntityCard           | `EntityCard`                                                       | 已实现             |
+| EventCard            | `EventCard`                                                        | 已实现             |
+| Favicon              | `Favicon`                                                          | 已实现             |
+| FileTypeIcon         | `FileTypeIcon`(Material 变体同面)                                  | 已实现             |
+| Flex / Grid          | Tailwind fragments(`styles.ts`)                                    | 映射               |
+| FloatingPanel        | `FloatPanel`                                                       | 映射               |
+| FloatingSheet        | `Drawer` / `FloatPanel`                                            | 映射               |
+| FluentEmoji          | `EmojiPicker`(弃收贴图 emoji 集:零 webfont 资源策略)               | 弃收               |
+| FocusScope           | `FocusScope`                                                       | 已实现             |
+| FollowUp             | `FollowUp`                                                         | 已实现             |
+| FontLoader           | — 弃收(家族零 webfont 政策)                                        | 弃收               |
+| Form                 | `Field` + 受控原语(库不带表单状态机)                               | 已实现             |
+| Form (Legacy)        | — 弃收(legacy 面)                                                  | 弃收               |
+| Freeze               | `Freeze`                                                           | 已实现             |
+| GlideHighlight       | — 弃收(动效光带,反纸面物理)                                        | 弃收               |
+| GlobalFocusRing      | peer-focus-visible 约定                                            | 映射               |
+| GroupAvatar          | `GroupAvatar`                                                      | 已实现             |
+| GuideCard            | `GuideCard`                                                        | 已实现             |
+| Header               | `NavBar` / `AppShell`                                              | 映射               |
+| Highlighter          | `Highlighter`(shiki 双主题)                                        | 已实现             |
+| Hotkey               | `Hotkey`                                                           | 已实现             |
+| HotkeyInput          | `HotkeyInput`                                                      | 已实现             |
+| HtmlPreview          | `HtmlPreview`                                                      | 已实现             |
+| I18n                 | `./i18n`(LocaleProvider/useZjT)                                    | 映射               |
+| Icon                 | `Text/Icon` + lucide 直用                                          | 映射               |
+| Image / Img          | `Image` + `media/FallbackImage`                                    | 已实现             |
+| ImageGallery         | `ImageGallery`                                                     | 已实现             |
+| ImageGrid            | `ImageGrid`                                                        | 已实现             |
+| ImageSelect          | `ImageSelect`                                                      | 已实现             |
+| Input                | `Input`                                                            | 已实现             |
+| Layout               | `./layout`                                                         | 映射               |
+| List                 | `List`                                                             | 已实现             |
+| Markdown             | `./markdown`                                                       | 映射               |
+| MaskShadow           | `MaskShadow`                                                       | 已实现             |
+| MaterialFileTypeIcon | `FileTypeIcon`(同面)                                               | 映射               |
+| MathFormula          | `MathFormula`                                                      | 已实现             |
+| Mermaid              | `MermaidBlock`                                                     | 映射               |
+| Meta                 | `Meta`                                                             | 已实现             |
+| Modal                | `Modal`                                                            | 映射               |
+| MotionProvider       | `MotionProvider`                                                   | 已实现             |
+| Pagination           | `Pagination`                                                       | 已实现             |
+| Popover              | `Popover`                                                          | 映射               |
+| ProfileCard          | `ProfileCard`                                                      | 已实现             |
+| Progress             | `ProgressBar`                                                      | 映射               |
+| ProgressiveBlur      | `ProgressiveBlur`                                                  | 已实现             |
+| ProTable             | `ProTable`                                                         | 已实现             |
+| QRCode               | `QRCode`(uqr)                                                      | 已实现             |
+| Radio                | `Radio` + `RadioGroup`                                             | 已实现             |
+| Rate                 | `Rate`                                                             | 已实现             |
+| ReceiptCard          | `ReceiptCard`                                                      | 已实现             |
+| RecipeCard           | `RecipeCard`                                                       | 已实现             |
+| Result               | `Result`                                                           | 已实现             |
+| ScrollArea           | `ScrollArea`                                                       | 已实现             |
+| ScrollShadow         | `ScrollShadow`                                                     | 已实现             |
+| SearchBar            | `SearchBox`                                                        | 映射               |
+| Segmented            | `Segmented`                                                        | 映射               |
+| Select               | `Select`                                                           | 已实现             |
+| SideNav              | `SideNav`                                                          | 已实现             |
+| Skeleton             | `Skeleton`                                                         | 映射               |
+| Slider               | `Slider`                                                           | 映射               |
+| Snippet              | `Snippet`(ClampReveal)                                             | 映射               |
+| SortableList         | `SortableList`                                                     | 已实现             |
+| Spin                 | `Spinner`                                                          | 映射               |
+| Statistic            | `Statistic`                                                        | 已实现             |
+| Steps                | `Steps`                                                            | 已实现             |
+| Switch               | `Switch`                                                           | 映射               |
+| Table                | `Table` + `SortHeader`                                             | 映射               |
+| Tabs                 | `Tabs`                                                             | 映射               |
+| Tag                  | `Tag` + `TagList`                                                  | 已实现             |
+| Text                 | `Typography` / `Icon`                                              | 映射               |
+| Toast                | `Toast` 总线                                                       | 映射               |
+| Toc                  | `TableOfContents`                                                  | 映射               |
+| ToggleGroup          | `ToggleGroup`                                                      | 已实现             |
+| Tooltip              | `Tooltip`                                                          | 已实现             |
+| Tree                 | `Tree`                                                             | 已实现             |
+| Upload               | `Upload`                                                           | 已实现             |
+| Video / VideoEmbed   | `media/VideoPlayer` / `MediaEmbed`                                 | 映射               |
+| WeatherCard          | `WeatherCard`                                                      | 已实现             |
 
 ### ui — awesome(19)
 

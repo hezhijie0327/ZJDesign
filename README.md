@@ -13,13 +13,13 @@ ZJ 产品家族的共享设计系统：暖纸底 × 墨色文字 × 琥珀金。
 
 ## 特性
 
-- **Tokens 层（技术栈无关）**：`@property` 注册的颜色 token + 亮 / 暗 / OLED 黑三档 + 整页 0.3s 交叉淡化 + 零 webfont 字体栈 + 纸张/排版/地图/打印/行为样式表
+- **Tokens 层（技术栈无关）**：`@property` 注册的颜色 token + 亮 / 暗 / OLED 黑三档 + 整页交叉淡化 + 零 webfont 字体栈 + 纸张/排版/地图/打印/行为样式表；**φ 黄金分割比例系统**（DESIGN.md §9）——字号（φ^(1/3) 阶梯 + `text-control`/`text-chip`/`text-micro` 命名档）、圆角（4→44.5px 纯 φ 阶梯）、动效（`--dur-fast/base/slow/elaborate` φ 时长 + `--ease-enter/exit/standard` 三缓动）全部出自同一几何，语义间距对保持 1:φ²
 - **Tailwind 片段层**：家族统一的类名片段常量（`CARD` / `BTN_PRIMARY` / `CHIP` / `TOOLBAR` / `MODAL_SCRIM` …）+ `cn()`
 - **共享 i18n 层**：`LocaleProvider` + `useZjLocale` + `useZjT` + `createTranslator` 及内置中英文组件词典，所有组件 `labels` 均可选并自动跟随当前语言
 - **完整 React 组件层**：基础控件（`Button` / `IconButton` / `Modal` / `Drawer` / `Popover` / `Dropdown` / `Segmented` / `Tabs` / `Switch` / `Slider` / `Table` / `SortHeader` / `Kbd` / `Toast` / `Collapse` / `CopyButton` / `ProgressBar` / `Meter` / `Charts`）、框架与编辑积木（`AppShell` / `SiteNav` / `NavBar` / `MobileMenu` / `Footer` / `BackToTop` / `StoryBar` / `Reader` / `TableOfContents` / `CommandPalette` / `NotFound` / `EmptyState` / `SectionHeading` / `PostList` / `PostNav` / `ProjectCard` / `TagList` / `BackLink` / `ViewAllLink` / `AuthorCard` / `LockScreen` / `DossierSheetView` / `SealedDossier` / `InstallAppButton` / `ThemeToggle` / `LanguageToggle`）
 - **表单 / 导航 / 数据展示 / 场景卡（lobe-ui 对齐层）**：`Checkbox` / `Radio` / `Input` / `Textarea` / `Select` / `Combobox` / `DatePicker` / `ColorPicker` / `ToggleGroup` / `Rate` / `Upload` / `Field` / `Alert` / `Tooltip` / `Breadcrumb` / `Pagination` / `Steps` / `Anchor` / `SideNav` / `Tree` / `ContextMenu` / `Hotkey` / `Accordion` / `AnimatedNumber` / `Statistic` / `List` / `Meta` / `Descriptions` / `ComparisonTable` / `ProTable` / `Tag` / `QRCode` / `Avatar 组` / `Favicon` / `FileTypeIcon` / `EmojiPicker` / `Highlighter` / `CodeDiff` / `MathFormula` / `SortableList` / `Citation` / `FollowUp` / `Result` / `ScrollShadow` 家族 / `EventCard` / `ProfileCard` / `ReceiptCard` / `RecipeCard` / `WeatherCard` / `AgendaCard` / `GuideCard` / `EntityCard`
 - **图表库（20 种手绘 SVG，零图表依赖）**：`LineChart` / `BarChart` / `ComposedChart` / `RadarChart` / `ScatterChart` / `HeatmapChart` / `TreemapChart` / `FunnelChart` / `GaugeChart` / `CandlestickChart` / `SankeyChart` / `DataBars` / `AccuracyBarChart` / `Benchmark` 三件套 / `Legend` / `Tracker` / `StockTicker` / `ChartFrame`——全部骑 `CHART_SERIES` 金色梯，悬停读值
-- **实时 Markdown 编辑器**：`LexicalEditor`（语法就地转换的文档面，`**加粗** ` 敲下空格即变粗体，值始终是 markdown）与 `MarkdownEditor`（composer 文本域）并存
+- **实时文档编辑器**：`TipTapEditor`（TipTap 3.x / ProseMirror——语法就地转换、工具栏、`@` 提及面板、slash 菜单；每个家族输入框都骑这一个输入引擎）
 - **主题层**：`useTheme`（auto / light / dark / black 四态）+ 防闪 `THEME_BOOTSTRAP` + localStorage / cookie 双持久化
 - **纸张与品牌语言**：撕纸（`.paper-note`）/ 胶带（`Tape` djb2 种子物理）/ 邮戳 / 荧光笔 / `Wordmark` / `FamilyMark` / `OgCard`
 - **垂直能力子路径**：按需加载的 `./media`、`./markdown`（含 `Prose` / `Streamdown` / `compileDeck` / `createCodeHighlighter`）、`./chat`（AI 会话时间线）、`./editor`、`./deck`、`./print`、`./comments`（可选 `@giscus/react`）、`./crypto`、`./crypto/node`、`./keyboard`（虚拟键盘三变体）与 `./touchpad`（手势式虚拟触控板）
@@ -82,7 +82,7 @@ import { Tape } from "@hezhijie0327/zjdesign/paper";
 | `@hezhijie0327/zjdesign/media`       | `Lightbox` / `LightboxViewer` / `FailedImage` / `FallbackImage` / `MediaTile`（审阅/选择墙单元）/ `VideoPlayer` / `AudioPlayer` / `CameraPreview` |
 | `@hezhijie0327/zjdesign/markdown`    | `Markdown` / `Streamdown` / `Prose` / `compileDeck` / `createCodeHighlighter` / remark 链                                                         |
 | `@hezhijie0327/zjdesign/chat`        | `Bubble` / `ChatMessage` / `ChatList` / `ThinkBlock` / `ChatActions` / `Composer`（AI 会话时间线，独立子路径）                                    |
-| `@hezhijie0327/zjdesign/editor`      | `MarkdownEditor` + 工具栏（独立子路径，避免拖入主入口）                                                                                           |
+| `@hezhijie0327/zjdesign/editor`      | `TipTapEditor` + `TipTapToolbar` / `TipTapBubbleMenu` / `TipTapSlashMenu` / `MentionMenu` / `CodeLanguageSelect`                                  |
 | `@hezhijie0327/zjdesign/deck`        | `DeckViewer` / `useDeckPlayer` / `DECK_NOSCRIPT_CSS`                                                                                              |
 | `@hezhijie0327/zjdesign/print`       | `printDocument` 打印预览管线 + `PrintButton`                                                                                                      |
 | `@hezhijie0327/zjdesign/comments`    | `GiscusComments` + `GiscusConfig`（可选 peer `@giscus/react`）                                                                                    |
@@ -90,6 +90,8 @@ import { Tape } from "@hezhijie0327/zjdesign/paper";
 | `@hezhijie0327/zjdesign/crypto/node` | Node 构建期加密（`seal` / `sealBytes` / `createEnvPasswordLoader` / `createLockedImageRegistry`）                                                 |
 | `@hezhijie0327/zjdesign/keyboard`    | 虚拟键盘：`VirtualKeyboard`（full / compact / numpad 变体）、`Keycap`、键位表与 `useModifierLatch` 锁存状态机，`onReport` 回调解耦传输层          |
 | `@hezhijie0327/zjdesign/touchpad`    | 虚拟触控板：`Touchpad` 手势面（拖动移指针、点按左键、双指滚动、长按右键）+ `createTouchpadHandlers` 识别器                                        |
+| `@hezhijie0327/zjdesign/ai`          | 家族 AI 面：工具调用行框架 + 19 个工具视图、运行轨道卡片、浏览器镜像、概览/中止助手（宿主自带翻译器）                                             |
+| `@hezhijie0327/zjdesign/results`     | 搜索结果呈现域：结果行/卡片/答案/侧栏家族、瓦片与网格面、`./results/map`（OpenLayers 兄弟入口）                                                   |
 
 页面框架（家族统一）：`NavBar` / `Footer` / `StoryBar` 等外壳共用同一个流式度量 `--frame-measure`（`min(240rem, 70vw + 24rem)`）——80rem 以内通栏，之上每多一像素有 70% 进入页框；内容度量 `MEASURE`（`max-w-7xl` + `px-4`）及其上的内容外壳 `SECTION*` 保持 80rem 阅读宽度并在页框内居中（更宽的文本行不等于更多信息）；自带节奏的页面用 `cn(MEASURE, "py-…")`，需要通栏的网格 / 仪表盘页面直接使用 `FRAME`。断点在 Tailwind 默认值两端各补一档：`xs`（480px）、`3xl`（1920px）、`4xl`（2560px）。
 
@@ -103,6 +105,23 @@ pnpm lint               # biome check .
 pnpm test               # vitest run（jsdom）
 pnpm dev                # playground 视觉验证
 ```
+
+## 2026-12 重构（breaking changes）
+
+本轮大整理（去重统一 × φ 黄金分割 × Playground 重造）包含以下不兼容变更，四仓消费者升级时需跟进：
+
+| 变更                                                                | 迁移                                                                                      |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `Typography` 改名 `Text`；`Icon` 移至 `atoms/Icon`                  | 更新导入名（props 不变）                                                                  |
+| `AutoComplete` 并入 `Combobox`                                      | 改用 `Combobox` 的 `suggestions` / `onPick` / `allowFreeText`                             |
+| `ScrollTo` 并入 `BackToTop`                                         | `<BackToTop direction="bottom" />`                                                        |
+| `SettingsCard` 的 `Card` 别名删除                                   | 导入 `SettingsCard`                                                                       |
+| `CompactPager` / `NumberPager` 移至 Pagination 模块                 | 导入路径不变（barrel 重导出）                                                             |
+| `StatusChip` / `StatusTone` 移至 atoms/Badge                        | barrel 导入不变                                                                           |
+| `--radius-*` / `--text-*` 覆写为 φ 阶梯                             | `rounded-2xl`（16→27.5px）与 `text-base/lg/xl` 视觉变化；如需旧值在消费方 `@theme` 覆写回 |
+| `animate-pulse` 即软呼吸（2.4s）、`animate-spin` 即家族慢速（1.6s） | `animate-pulse-soft` / `animate-spin-slow` 已删除                                         |
+| 进入/退出动画改骑 φ 时长（fade-up 0.42s、fade-in 0.26s）            | `useExitPresence` 默认窗口不变（160ms）                                                   |
+| 过渡默认时长/缓动改为 `--dur-fast` + 签名曲线                       | 原内置 150ms/默认缓动如需保留可覆写 `--default-transition-*`                              |
 
 ## 文档
 

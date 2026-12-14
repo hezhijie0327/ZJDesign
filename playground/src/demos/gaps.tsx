@@ -4,7 +4,6 @@ import {
   FocusScope,
   Freeze,
   MaskShadow,
-  MotionProvider,
   ProgressiveBlur,
   ScrollArea,
   ScrollShadow,
@@ -212,7 +211,6 @@ function Tick() {
 }
 
 export function PostmarkComponentDemo() {
-  const { t } = useT();
   return (
     <DemoCard className="space-y-6">
       <DemoRow label="paper/Postmark (the component)">

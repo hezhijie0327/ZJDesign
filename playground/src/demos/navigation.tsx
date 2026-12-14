@@ -9,7 +9,7 @@ import {
   Steps,
   Tree,
 } from "@hezhijie0327/zjdesign";
-import { FileText, FolderOpen, Home, Settings, User } from "lucide-react";
+import { FileText, Home, Settings, User } from "lucide-react";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
