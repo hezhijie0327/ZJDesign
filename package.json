@@ -1,6 +1,6 @@
 {
   "name": "@hezhijie0327/zjdesign",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "ZJDesign — the shared design system of the ZJ product family (warm paper / ink / amber-gold). Tokens, Tailwind fragments, hooks and React components.",
   "keywords": [
     "design-system",

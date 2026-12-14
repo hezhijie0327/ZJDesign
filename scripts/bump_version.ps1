@@ -48,7 +48,7 @@ $utf8NoBom = [Text.UTF8Encoding]::new($false)
 
 $content = [IO.File]::ReadAllText($pkg)
 $content = $content.Replace("`"version`": `"$current`"", "`"version`": `"$next`"")
-if (-not $content.Contains("`"version`": `"$next`""))) { Write-Error "package.json update did not land"; exit 1 }
+if (-not $content.Contains("`"version`": `"$next`"")) { Write-Error "package.json update did not land"; exit 1 }
 [IO.File]::WriteAllText($pkg, $content, $utf8NoBom)
 
 Write-Host "bumped: $current -> $next"
