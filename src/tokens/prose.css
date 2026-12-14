@@ -347,20 +347,28 @@ details summary {
   letter-spacing: -0.01em;
 }
 
-.prose :where(h1):not(:where([class~="not-prose"] *)) {
+.prose h1 {
   font-size: 1.9091em;
 }
 
-.prose :where(h4):not(:where([class~="not-prose"] *)) {
+.prose h2 {
+  font-size: 1.6364em;
+}
+
+.prose h3 {
+  font-size: 1.3939em;
+}
+
+.prose h4 {
   font-size: 1.1818em;
 }
 
-.prose :where(h5):not(:where([class~="not-prose"] *)) {
+.prose h5 {
   font-size: 1em;
   font-weight: 600;
 }
 
-.prose :where(h6):not(:where([class~="not-prose"] *)) {
+.prose h6 {
   font-size: 0.8485em;
   font-weight: 600;
 }
