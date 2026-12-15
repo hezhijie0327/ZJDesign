@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 
 import { faviconTokenValue } from "./host.ts";
 import { fetchJson } from "./http.ts";
+import { aiRoutes } from "./routes.ts";
 
 const cache = new Map<string, string>();
 const inflight = new Map<string, Promise<string>>();
@@ -25,7 +26,7 @@ async function loadFavicon(host: string): Promise<string> {
   }
   let run = inflight.get(host);
   if (!run) {
-    run = fetchJson<{ favicon: string }>("/zjsearch/knowledge/favicon", {
+    run = fetchJson<{ favicon: string }>(aiRoutes().favicon, {
       body: JSON.stringify({ host, tk: faviconTokenValue() }),
       headers: { "Content-type": "application/json" },
       method: "POST",

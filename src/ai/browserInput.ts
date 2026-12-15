@@ -6,6 +6,7 @@
     clamps. */
 
 import { fetchJson } from "./http.ts";
+import { aiRoutes } from "./routes.ts";
 
 export type BrowserInputPayload =
   | { type: "click"; x: number; y: number }
@@ -65,7 +66,7 @@ export function sessionViewport(): { w: number; h: number } {
     their own beat). */
 export async function postBrowserInput(payload: BrowserInputPayload): Promise<BrowserInputFrame | null> {
   try {
-    const out = await fetchJson<{ ok?: boolean; frame?: BrowserInputFrame }>("/zjsearch/browser/input", {
+    const out = await fetchJson<{ ok?: boolean; frame?: BrowserInputFrame }>(aiRoutes().browserInput, {
       body: JSON.stringify({ tk: token, ...payload }),
       headers: { "Content-Type": "application/json" },
       method: "POST",

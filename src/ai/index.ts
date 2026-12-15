@@ -80,6 +80,7 @@ export * from "./render/report/DocumentView.tsx";
 export * from "./render/ThinkScroll.tsx";
 export * from "./render/useOverview.ts";
 export { TEMPLATE_SHAPE_ICONS } from "./reportTemplates.ts";
+export { type AiRoutes, aiRoutes, configureAiRoutes, DEFAULT_AI_ROUTES } from "./routes.ts";
 export type { AiSearchGallery } from "./types.ts";
 export * from "./types.ts";
 export { hostnameOf, isModifiedClick, newTabLinkProps, resultHost } from "./url.ts";

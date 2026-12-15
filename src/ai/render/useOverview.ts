@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { aiHost, newThreadId } from "../host.ts";
 import { fetchStream } from "../http.ts";
+import { aiRoutes } from "../routes.ts";
 import type { AiCapability } from "../types.ts";
 import { extractRunMeta, splitAnswerStream } from "./aiOverview.ts";
 
@@ -204,7 +205,7 @@ export function useOverview(capability: AiCapability | undefined, lang: string):
       }
     };
     void fetchStream(
-      "/zjsearch/ask/search",
+      aiRoutes().ask,
       {
         clarify_state: "skipped",
         context,

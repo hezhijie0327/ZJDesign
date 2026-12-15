@@ -65,6 +65,10 @@ export interface AiSearchGallery {
 }
 
 export interface AiSearchAttachment {
+  /** An UPLOADED attachment's server id: the composer uploads at pick time
+      and the run references the id, so the request body never carries the
+      bytes.  Absent on an inline entry (a legacy payload / a replay). */
+  id?: string;
   /** "image" = data URL bytes; "file" = the document (md/txt as TEXT,
       pdf/docx/pptx/xlsx as base64 bytes -- the server converts) */
   kind: "image" | "file";

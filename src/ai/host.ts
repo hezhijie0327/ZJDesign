@@ -6,6 +6,7 @@
  *  seam — the same pattern the wire input uses.  An unconfigured host
  *  means the app runs without the knowledge store: the run still works,
  *  the archive step silently skips. */
+import { aiRoutes } from "./routes.ts";
 
 export interface AiHost {
   startRun(threadId: string, run: { runNo: number; q: string; mode?: string; startedAt?: number }): void;
@@ -33,9 +34,10 @@ export function aiHost(): AiPersistenceHost | null {
 }
 
 /** The thread's shareable address (browser-local: another device gets
- *  the empty state, never someone else's conversation). */
+ *  the empty state, never someone else's conversation) -- the shape is
+ *  the host app's route (see ./routes.ts). */
 export function threadUrl(id: string): string {
-  return `/zjsearch/ask/thread/${id}`;
+  return aiRoutes().thread(id);
 }
 
 /** A fresh conversation identity (the thread url's uuid). */
