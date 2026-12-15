@@ -1,1 +1,1 @@
-export { IconButton, type IconButtonProps } from "./IconButton.tsx";
+export { IconButton, type IconButtonDotTone, type IconButtonProps } from "./IconButton.tsx";

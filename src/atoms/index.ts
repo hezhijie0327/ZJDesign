@@ -18,7 +18,7 @@ export { ElapsedTime, type ElapsedTimeProps } from "./ElapsedTime/index.ts";
 export { FaviconMark, type FileType, FileTypeIcon, type FileTypeIconProps, fileTypeOf } from "./Favicon/index.ts";
 export { GripDots } from "./GripDots/index.ts";
 export { Icon, type IconSize } from "./Icon/index.ts";
-export { IconButton, type IconButtonProps } from "./IconButton/index.ts";
+export { IconButton, type IconButtonDotTone, type IconButtonProps } from "./IconButton/index.ts";
 export { Image, ImageGrid, type ImageGridItem, type ImageGridProps, type ImageProps } from "./Image/index.ts";
 export { Kbd, ROW_LABEL } from "./Kbd/index.ts";
 export { BareLink, type LinkComponent, type LinkProps } from "./link.tsx";

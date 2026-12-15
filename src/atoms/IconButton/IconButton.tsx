@@ -2,17 +2,33 @@ import { type ButtonHTMLAttributes, forwardRef } from "react";
 
 import { cn, ICON_BTN } from "../../styles/index.ts";
 
+/** The decorative status dot's tones: accent = working/unread, ok = done,
+    danger = needs attention. */
+export type IconButtonDotTone = "accent" | "ok" | "danger";
+
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** accessibility label (aria-label + title) */
   label: string;
   active?: boolean;
   /** aria-expanded passthrough for triggers (popovers / drawers) */
   expanded?: boolean;
+  /** A status dot on the icon's top-end corner (a background job, an
+      unread state, a failed service).  Decorative by default -- the
+      caller keeps the meaning in the label/title when it matters. */
+  dot?: IconButtonDotTone;
+  /** Pulse the dot: a job that is still running. */
+  dotPulse?: boolean;
 }
+
+const DOT_TONE: Record<IconButtonDotTone, string> = {
+  accent: "bg-accent",
+  ok: "bg-ok",
+  danger: "bg-danger",
+};
 
 /** Round icon button (ICON_BTN fragment); `active` lights the accent. */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { label, active = false, expanded, className, type = "button", children, ...props },
+  { label, active = false, expanded, dot, dotPulse = false, className, type = "button", children, ...props },
   ref,
 ) {
   return (
@@ -23,10 +39,20 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       title={label}
       aria-pressed={expanded === undefined ? active || undefined : undefined}
       aria-expanded={expanded}
-      className={cn(ICON_BTN, active && "bg-accent-soft text-accent hover:text-accent", className)}
+      className={cn(ICON_BTN, "relative", active && "bg-accent-soft text-accent hover:text-accent", className)}
       {...props}
     >
       {children}
+      {dot ? (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute end-1 top-1 size-2 rounded-full ring-2 ring-surface",
+            DOT_TONE[dot],
+            dotPulse && "animate-pulse",
+          )}
+        />
+      ) : null}
     </button>
   );
 });
