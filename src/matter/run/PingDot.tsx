@@ -21,8 +21,14 @@ export function PingDot({
     return <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full bg-ink-3/50", className)} />;
   }
   return (
+    // the halo stays INSIDE the 12px box: `animate-ping` doubles the
+    // element's painted size, so a 12px halo would spill 6px past the dot
+    // and any clipping / later-painted neighbour eats it (a row with
+    // `overflow-hidden`, the panel beside it).  A 6px halo peaks at exactly
+    // the box, so the ping reads as a glow around the core, never as a
+    // clipped arc.
     <span className={cn("relative flex size-3 shrink-0 items-center justify-center", className)}>
-      {live ? <span aria-hidden="true" className="absolute size-3 animate-ping rounded-full bg-accent/40" /> : null}
+      {live ? <span aria-hidden="true" className="absolute size-1.5 animate-ping rounded-full bg-accent/40" /> : null}
       <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
     </span>
   );
