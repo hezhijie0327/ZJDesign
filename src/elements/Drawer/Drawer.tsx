@@ -36,7 +36,7 @@ export function Drawer({ title, onClose, closing = false, ref, className, label,
     <div
       aria-label={label ?? title}
       aria-modal="true"
-      className="fixed inset-0 z-50"
+      className="fixed inset-0 z-[60]"
       ref={ref}
       role="dialog"
       tabIndex={-1}
