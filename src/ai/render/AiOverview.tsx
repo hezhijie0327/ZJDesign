@@ -19,12 +19,11 @@ import { citeToLinks } from "../citations.ts";
 import { useCopyToast } from "../copy.ts";
 import { buildAnswerMarkdown } from "../export.ts";
 import type { AiHost } from "../host.ts";
-import { threadUrl } from "../host.ts";
 import { AiRunFooter } from "./AiRunFooter.tsx";
 import { type AiSourceMeta, extractRunMeta, splitAnswerStream } from "./aiOverview.ts";
 import { MarkdownAnswer } from "./MarkdownAnswer.tsx";
+import type { OverviewPhase, OverviewState } from "./overviewTypes.ts";
 import { ThinkScroll } from "./ThinkScroll.tsx";
-import type { OverviewPhase, OverviewState } from "./useOverview.ts";
 
 /**
  * The whole-page AI Overview.  The server puts an {@link AiCapability}
@@ -126,13 +125,12 @@ export function OverviewCard({
   q?: string;
   /** the host seam for the composer's thread hop and the deep-report
    *  upgrade: absent = the actions degrade to plain navigations */
-  host?: Pick<AiHost, "navigate" | "search">;
+  host?: Pick<AiHost, "search" | "followupThread">;
   /** The host-rendered follow-up composer (the AI takeover's full one:
    *  toolbar editor + research depth + attachments).  Receives the ONE
-   *  submit callback that performs the sessionStorage hand-off ({q,
-   *  thread, mode?, attachments?}) and the thread hop; the host thread
-   *  page consumes the hand-off as its first follow-up.  Absent = the
-   *  built-in simple box (a bare editor + a submit disc). */
+   *  submit callback that forwards the composer's picks to the host's
+   *  thread hand-off.  Absent = the built-in simple box (a bare editor +
+   *  a submit disc). */
   renderFollowup?: (submit: (q: string, mode?: string, attachments?: unknown[]) => void) => ReactNode;
 }) {
   const t = useZjT();
@@ -166,30 +164,15 @@ export function OverviewCard({
 
   const markdown = useMemo(() => citeToLinks(holdBackTail(answer, !streaming)), [answer, streaming]);
 
-  // the follow-up's ONE submit: the question rides the AI search with THIS
-  // answer as the conversation's opening history -- a sessionStorage
-  // hand-off survives the navigation (the staged attachments' exact
-  // channel) and the takeover thread's first follow-up consumes it.  The
-  // hand-off also carries the composer's mode/attachments picks (the
-  // host's full composer); a quota failure drops them -- the question
-  // itself must never die with the payload.
+  // the follow-up's ONE submit: the host owns the thread hop and its
+  // hand-off transport (the question + composer picks reach the thread
+  // page through the host's own seam).
   const submitFollowup = (question: string, mode?: string, attachments?: unknown[]) => {
     const trimmed = question.trim();
     if (!trimmed) {
       return;
     }
-    try {
-      window.sessionStorage.setItem(
-        "zjs-overview-thread",
-        JSON.stringify({ q: trimmed, thread: state.threadId, mode, attachments }),
-      );
-    } catch {
-      window.sessionStorage.setItem(
-        "zjs-overview-thread",
-        JSON.stringify({ q: trimmed, thread: state.threadId, mode }),
-      );
-    }
-    host?.navigate(threadUrl(state.threadId));
+    host?.followupThread(state.threadId, { q: trimmed, mode, attachments });
   };
 
   return (

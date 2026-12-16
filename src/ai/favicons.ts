@@ -12,9 +12,7 @@
 
 import { useEffect, useState } from "react";
 
-import { faviconTokenValue } from "./host.ts";
-import { fetchJson } from "./http.ts";
-import { aiRoutes } from "./routes.ts";
+import { aiTransport } from "./transport.ts";
 
 const cache = new Map<string, string>();
 const inflight = new Map<string, Promise<string>>();
@@ -26,15 +24,12 @@ async function loadFavicon(host: string): Promise<string> {
   }
   let run = inflight.get(host);
   if (!run) {
-    run = fetchJson<{ favicon: string }>(aiRoutes().favicon, {
-      body: JSON.stringify({ host, tk: faviconTokenValue() }),
-      headers: { "Content-type": "application/json" },
-      method: "POST",
-    })
-      .then((r) => {
-        const url = String(r.favicon ?? "");
-        cache.set(host, url);
-        return url;
+    const transport = aiTransport();
+    run = (transport ? transport.fetchFavicon(host) : Promise.resolve(""))
+      .then((url) => {
+        const clean = String(url ?? "");
+        cache.set(host, clean);
+        return clean;
       })
       .catch(() => {
         cache.set(host, "");

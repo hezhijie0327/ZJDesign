@@ -5,8 +5,7 @@
     viewport-space (the session's actual launch dimensions) -- the server
     clamps. */
 
-import { fetchJson } from "./http.ts";
-import { aiRoutes } from "./routes.ts";
+import { aiTransport } from "./transport.ts";
 
 export type BrowserInputPayload =
   | { type: "click"; x: number; y: number }
@@ -39,18 +38,15 @@ export interface BrowserInputFrame {
   tabs?: Array<{ index: number; url: string; title: string; active: boolean }>;
 }
 
-let token = "";
-// the session viewport's LAUNCH dimensions (engine WINDOW, riding the ai
+// the session viewport's LAUNCH dimensions (provided by the app's
 // capability) -- the fallback for frames that carry no w/h; live
 // coordinates always map through the frame's own capture dimensions.
-let viewport = { w: 1920, h: 1080 };
+let viewport = { w: 0, h: 0 };
 
-/** Called at boot (and on every landing payload) with the ai capability's
-    page-data token + the session's launch viewport -- absent token = the
-    input route will 403; absent dims fall back to the launch default. */
-export function configureBrowserInput(t: string | undefined, vw?: number, vh?: number): void {
-  token = t ?? "";
-  viewport = { w: vw || 1920, h: vh || 1080 };
+/** Called at boot (and on every landing payload) with the session's
+    launch viewport; the app supplies the dimensions (no package default). */
+export function configureBrowserViewport(vw?: number, vh?: number): void {
+  viewport = { w: vw && vw > 0 ? vw : 0, h: vh && vh > 0 ? vh : 0 };
 }
 
 /** The session viewport the takeover's coordinate math falls back to
@@ -65,13 +61,12 @@ export function sessionViewport(): { w: number; h: number } {
     effect immediately (the model's settlements only update the mirror on
     their own beat). */
 export async function postBrowserInput(payload: BrowserInputPayload): Promise<BrowserInputFrame | null> {
+  const transport = aiTransport();
+  if (!transport) {
+    return null;
+  }
   try {
-    const out = await fetchJson<{ ok?: boolean; frame?: BrowserInputFrame }>(aiRoutes().browserInput, {
-      body: JSON.stringify({ tk: token, ...payload }),
-      headers: { "Content-Type": "application/json" },
-      method: "POST",
-    });
-    return out.frame ?? null;
+    return await transport.sendBrowserInput(payload);
   } catch {
     return null;
   }
