@@ -122,6 +122,12 @@ export {
   type ShareSheetProps,
 } from "./ShareSheet/index.ts";
 export { SideNav, type SideNavItem, type SideNavProps } from "./SideNav/index.ts";
+export {
+  PasswordSignInDialog,
+  type PasswordSignInDialogProps,
+  SignInDialog,
+  type SignInDialogProps,
+} from "./SignInDialog/index.ts";
 export { Slider, type SliderProps } from "./Slider/index.ts";
 export { type SortableItem, SortableList, type SortableListProps } from "./SortableList/index.ts";
 export { SortHeader, type SortHeaderProps } from "./SortHeader/index.ts";

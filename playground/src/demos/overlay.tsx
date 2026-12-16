@@ -7,7 +7,9 @@ import {
   IconButton,
   LightboxRoot,
   Modal,
+  PasswordSignInDialog,
   Popover,
+  SignInDialog,
   StatusChip,
   StatusRow,
   type StatusTone,
@@ -281,6 +283,51 @@ export function StatusRowDemo() {
           </div>
         </DemoRow>
       </div>
+    </DemoCard>
+  );
+}
+
+/** The two sign-in faces share one undismissable pinned shell: the SSO
+    pill and the credential form.  The demo passes onClose (a gate does
+    not) so the playground can dismiss them. */
+export function SignInDemo() {
+  const { t } = useT();
+  const [open, setOpen] = useState<"sso" | "password" | null>(null);
+  return (
+    <DemoCard>
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={() => setOpen("sso")} variant="outline">
+          {t("signIn.openSso")}
+        </Button>
+        <Button onClick={() => setOpen("password")} variant="outline">
+          {t("signIn.openPassword")}
+        </Button>
+      </div>
+      <SignInDialog
+        brand="ZJDesign"
+        ctaHref="#/overlay/signIn"
+        ctaLabel={t("signIn.submit")}
+        description={t("signIn.ssoDesc")}
+        onClose={() => setOpen(null)}
+        open={open === "sso"}
+        requiredLabel={t("signIn.required")}
+        title={t("signIn.title")}
+      />
+      <PasswordSignInDialog
+        brand="ZJDesign"
+        description={t("signIn.passwordDesc")}
+        onClose={() => setOpen(null)}
+        onSubmit={() => {
+          toast(t("signIn.submitted"), "ok");
+          setOpen(null);
+        }}
+        open={open === "password"}
+        passwordLabel={t("signIn.password")}
+        requiredLabel={t("signIn.required")}
+        submitLabel={t("signIn.submit")}
+        title={t("signIn.title")}
+        usernameLabel={t("signIn.username")}
+      />
     </DemoCard>
   );
 }

@@ -829,6 +829,13 @@ export const GROUPS: DemoGroup[] = [
         component: demo("overlay", "ModalDemo"),
       },
       {
+        id: "signIn",
+        title: "Sign-in dialogs",
+        titleKey: `demoTitle.overlay.signIn` as StringKey,
+        descKey: "demo.overlay.signIn",
+        component: demo("overlay", "SignInDemo"),
+      },
+      {
         id: "popover",
         title: "Popover",
         titleKey: `demoTitle.overlay.popover` as StringKey,
