@@ -836,6 +836,13 @@ export const GROUPS: DemoGroup[] = [
         component: demo("overlay", "SignInDemo"),
       },
       {
+        id: "confirm",
+        title: "Confirm dialog",
+        titleKey: `demoTitle.overlay.confirm` as StringKey,
+        descKey: "demo.overlay.confirm",
+        component: demo("overlay", "ConfirmDemo"),
+      },
+      {
         id: "popover",
         title: "Popover",
         titleKey: `demoTitle.overlay.popover` as StringKey,

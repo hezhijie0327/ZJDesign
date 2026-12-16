@@ -3,6 +3,7 @@ import {
   Button,
   ClampReveal,
   Collapse,
+  ConfirmDialog,
   Drawer,
   IconButton,
   LightboxRoot,
@@ -327,6 +328,32 @@ export function SignInDemo() {
         submitLabel={t("signIn.submit")}
         title={t("signIn.title")}
         usernameLabel={t("signIn.username")}
+      />
+    </DemoCard>
+  );
+}
+
+/** The one confirm shape: a titled modal asking one question, the cancel /
+    danger-action pair. */
+export function ConfirmDemo() {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  return (
+    <DemoCard>
+      <Button onClick={() => setOpen(true)} variant="outline">
+        {t("confirm.open")}
+      </Button>
+      <ConfirmDialog
+        cancelLabel={t("modal.cancel")}
+        confirmLabel={t("confirm.action")}
+        message={t("confirm.message")}
+        onCancel={() => setOpen(false)}
+        onConfirm={() => {
+          toast(t("confirm.done"), "ok");
+          setOpen(false);
+        }}
+        open={open}
+        title={t("confirm.title")}
       />
     </DemoCard>
   );

@@ -31,6 +31,7 @@ export { ColorScales, type ColorScalesProps, CssVar, type CssVarProps } from "./
 export { type ColorSwatch, ColorSwatches, type ColorSwatchesProps } from "./ColorSwatches/index.ts";
 export { Combobox, type ComboboxOption, type ComboboxProps } from "./Combobox/index.ts";
 export { type ComparisonRow, ComparisonTable, type ComparisonTableProps } from "./ComparisonTable/index.ts";
+export { ConfirmDialog, type ConfirmDialogProps } from "./ConfirmDialog/index.ts";
 export { ContextMenu, type ContextMenuItem, type ContextMenuProps } from "./ContextMenu/index.ts";
 export {
   ClickToCopy,
@@ -49,6 +50,7 @@ export { EmptyState, type EmptyStateProps } from "./EmptyState/index.ts";
 export { FloatPanel, type FloatPanelProps } from "./FloatPanel/index.ts";
 export { FollowUp, type FollowUpProps } from "./FollowUp/index.ts";
 export { Field, type FieldProps } from "./Form/index.ts";
+export { FormDialog, type FormDialogProps } from "./FormDialog/index.ts";
 export {
   AgentAvatar,
   type AgentAvatarProps,

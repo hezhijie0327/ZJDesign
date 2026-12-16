@@ -151,6 +151,11 @@ export const ZH: Record<StringKey, string> = {
   "signIn.required": "需要登录后才能继续。",
   "signIn.submitted": "凭据已提交（演示）",
 
+  "confirm.open": "打开确认框",
+  "confirm.title": "清空这份数据？",
+  "confirm.message": "此操作会移除所选数据，且无法撤销。",
+  "confirm.action": "清空",
+  "confirm.done": "已清空（演示）",
   "modal.title": "家族模态",
   "modal.body": "墨色遮罩 + 模糊，纸面板浮起，240ms 退场窗口。",
   "modal.cancel": "取消",
@@ -264,6 +269,7 @@ export const ZH: Record<StringKey, string> = {
   "demo.paper.marker": "标题关键词后面的马克笔高亮。",
   "demo.paper.film": "电影胶片齿孔数字——分镜序号。",
   "demo.paper.postmark": "圆形邮戳——外圈虚线、内圈实线。",
+  "demo.overlay.confirm": "统一的确认形态：标题 + 一行说明 + 取消与危险动作。",
   "demo.overlay.modal": "墨色遮罩 + 模糊，纸面板，240ms 退场窗口。",
   "demo.overlay.signIn": "钉住的登录便签：SSO 药丸与账号密码表单共用一个外壳；是否可关闭由宿决定。",
 
@@ -458,6 +464,7 @@ export const ZH: Record<StringKey, string> = {
   "demoTitle.paper.marker": "马克笔高亮",
   "demoTitle.paper.film": "胶片齿孔数字",
   "demoTitle.paper.postmark": "圆形邮戳",
+  "demoTitle.overlay.confirm": "确认对话框",
   "demoTitle.overlay.modal": "模态",
   "demoTitle.overlay.signIn": "登录对话框",
 
