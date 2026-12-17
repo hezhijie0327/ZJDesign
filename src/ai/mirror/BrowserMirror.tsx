@@ -204,7 +204,7 @@ export function BrowserMirrorSection({ view, sessions }: { view: MirrorView; ses
               );
             })}
             {peek ? (
-              <span className="shrink-0 rounded-md bg-accent px-1.5 py-0.5 text-xs font-medium text-accent-contrast">
+              <span className="shrink-0 rounded-md bg-accent-strong px-1.5 py-0.5 text-xs font-medium text-accent-contrast">
                 {t("ai_browser_tab_peek")}
               </span>
             ) : null}
@@ -240,7 +240,7 @@ export function BrowserMirrorSection({ view, sessions }: { view: MirrorView; ses
                   <span className="block text-control font-medium text-ink">{t("ai_browser_wait_bar")}</span>
                   <span className="block truncate text-xs text-ink-3">{view.title || hostnameOf(view.url)}</span>
                 </span>
-                <span className="shrink-0 rounded-full bg-accent px-3 py-1.5 text-control font-medium text-accent-contrast">
+                <span className="shrink-0 rounded-full bg-accent-strong px-3 py-1.5 text-control font-medium text-accent-contrast">
                   {t("ai_browser_open")}
                 </span>
               </button>
@@ -249,7 +249,7 @@ export function BrowserMirrorSection({ view, sessions }: { view: MirrorView; ses
                   header carries on desktop, one tap from anywhere */}
               <button
                 aria-label={t("ai_browser_done_hint")}
-                className="flex shrink-0 items-center gap-1.5 self-center rounded-2xl bg-accent px-3.5 py-3 text-control font-medium text-accent-contrast transition-colors hover:bg-accent-strong"
+                className="flex shrink-0 items-center gap-1.5 self-center rounded-2xl bg-accent-strong px-3.5 py-3 text-control font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover"
                 onClick={() => {
                   void postBrowserInput({ type: "done" });
                 }}

@@ -15,7 +15,7 @@ import { type RefObject, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useDialogFocus } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { CARD, cn, ICON_BTN, MODAL_PANEL } from "../../styles/index.ts";
+import { CARD, CHIP_BTN, CHIP_SOLID, cn, INPUT, INPUT_IDLE, MODAL_PANEL, STATUS_CHIP } from "../../styles/index.ts";
 import { postBrowserInput } from "../browserInput.ts";
 import type { AiSearchRun } from "../types.ts";
 import {
@@ -288,15 +288,16 @@ export function BrowserLightbox({
   return createPortal(
     // the scrim is physical black (fragments.ts MODAL_SCRIM rule): an
     // ink-alpha veil reads as a white fog over the dark-tier pages
-    <div className="fixed inset-0 z-50 flex flex-col bg-scrim/60 p-2 backdrop-blur-[2px] sm:p-6">
+    <div className="fixed inset-0 z-100 flex items-center justify-center bg-scrim/60 p-2 backdrop-blur-[2px] sm:p-6">
       <div aria-hidden="true" className="absolute inset-0 animate-fade-in" onClick={onClose} />
       <div
         aria-label={t("ai_browser_live")}
         aria-modal
         className={cn(
-          "relative z-10 mx-auto my-auto flex h-auto w-full max-w-5xl animate-fade-up flex-col overflow-y-auto",
+          "relative z-10 flex max-h-full w-full animate-fade-up flex-col overflow-hidden outline-none",
+          "max-w-[min(72rem,calc((100dvh-3rem)*1.618))]",
           CARD,
-          "p-2 outline-none sm:p-4 sm:max-h-[calc(100vh-3rem)]",
+          "shadow-pop",
         )}
         onKeyDown={onDialogKeyDown}
         ref={dialogRef}
@@ -304,14 +305,14 @@ export function BrowserLightbox({
         tabIndex={-1}
       >
         {multi ? <SessionTabs activeId={tab} entries={entries} onPick={onTab} /> : null}
-        <div className="flex min-h-9 items-center gap-2 pb-2">
+        {/* browser chrome: history at the start, the address pill taking the
+            golden share of the row, the outbound controls + close at the end */}
+        <div className="flex shrink-0 items-center gap-1.5 border-b border-line bg-surface px-2.5 py-2">
           {isLead ? (
-            // the takeover's chrome: history back/forward at the address
-            // row's start (reload rides with the outbound cluster)
             <>
               <button
                 aria-label={t("ai_browser_back")}
-                className="grid size-6 shrink-0 place-items-center rounded-md text-ink-3 transition-colors hover:bg-surface-2/60 hover:text-ink"
+                className={CHIP_BTN}
                 onClick={() => {
                   send({ type: "back" });
                 }}
@@ -322,7 +323,7 @@ export function BrowserLightbox({
               </button>
               <button
                 aria-label={t("ai_browser_forward")}
-                className="grid size-6 shrink-0 place-items-center rounded-md text-ink-3 transition-colors hover:bg-surface-2/60 hover:text-ink"
+                className={CHIP_BTN}
                 onClick={() => {
                   send({ type: "forward" });
                 }}
@@ -333,14 +334,16 @@ export function BrowserLightbox({
               </button>
             </>
           ) : null}
-          <LivePulse />
-          <span className="min-w-0 flex-1 truncate text-control text-ink-2" title={shown.url}>
-            {addressOf(shown.url)}
-          </span>
+          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-surface-2/60 px-3 py-1.5">
+            <LivePulse />
+            <span className="min-w-0 flex-1 truncate text-control text-ink-2" title={shown.url}>
+              {addressOf(shown.url)}
+            </span>
+          </div>
           {isLead ? (
             <button
               aria-label={t("ai_browser_reload")}
-              className="grid size-6 shrink-0 place-items-center rounded-md text-ink-3 transition-colors hover:bg-surface-2/60 hover:text-ink"
+              className={CHIP_BTN}
               onClick={() => {
                 send({ type: "reload" });
               }}
@@ -352,26 +355,26 @@ export function BrowserLightbox({
           ) : null}
           <a
             aria-label={t("open_source")}
-            className="hidden shrink-0 text-ink-3 transition-colors hover:text-accent sm:block"
+            className={cn(CHIP_BTN, "hidden shrink-0 sm:grid")}
             href={shown.url}
             rel="noreferrer"
             target="_blank"
             title={shown.url}
           >
-            <ExternalLink aria-hidden="true" className="size-4" />
+            <ExternalLink aria-hidden="true" className="size-3.5" />
           </a>
           {isLead && view.waitLeft !== undefined ? (
-            <span className="shrink-0 font-mono text-xs tabular-nums text-ink-3" title={t("ai_browser_wait_hint")}>
+            <span className={cn(STATUS_CHIP, "tabular-nums")} title={t("ai_browser_wait_hint")}>
               {t("ai_browser_wait", { s: String(view.waitLeft) })}
             </span>
           ) : null}
-          <button aria-label={t("ai_browser_close")} className={ICON_BTN} onClick={onClose} type="button">
-            <Minimize2 aria-hidden="true" className="size-4" />
+          <button aria-label={t("ai_browser_close")} className={CHIP_BTN} onClick={onClose} type="button">
+            <Minimize2 aria-hidden="true" className="size-3.5" />
           </button>
         </div>
         {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: the takeover stage -- clicks forward as viewport coordinates (LEAD ONLY); keyboard users type via the bar or direct typing */}
         <div
-          className={`flex min-h-0 items-start justify-center overflow-hidden rounded-xl border border-line bg-surface-2/60 landscape:flex-1 landscape:items-center ${isLead ? "cursor-crosshair" : ""}`}
+          className={`relative flex min-h-0 flex-1 items-center justify-center overflow-auto bg-surface-2/40 p-2 sm:p-3 ${isLead ? "cursor-crosshair" : ""}`}
           onClick={(event) => {
             if (!isLead) {
               return;
@@ -386,7 +389,10 @@ export function BrowserLightbox({
           ref={stageRef}
         >
           <div
-            className={cn(MODAL_PANEL, "rounded-lg")}
+            className={cn(
+              MODAL_PANEL,
+              "max-w-full shrink-0 overflow-hidden rounded-xl border border-line bg-surface shadow-card",
+            )}
             style={{ aspectRatio: `${shown.w || VIEWPORT_W()} / ${shown.h || VIEWPORT_H()}` }}
           >
             {frameFailed || !shown.img ? (
@@ -430,7 +436,7 @@ export function BrowserLightbox({
           /* the keyboard bar: click a field in the page, type here, Enter
               sends to the session; the keycap forwards Escape; Done hands
               the page back to the model */
-          <div className="mt-2 flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2 border-t border-line bg-surface px-2.5 py-2">
             <form
               className="relative flex min-w-0 flex-1 items-center"
               onSubmit={(event) => {
@@ -441,16 +447,16 @@ export function BrowserLightbox({
                 }
               }}
             >
-              <Keyboard aria-hidden="true" className="pointer-events-none absolute left-2.5 size-3.5 text-ink-3" />
+              <Keyboard aria-hidden="true" className="pointer-events-none absolute start-3 size-3.5 text-ink-3" />
               <input
-                className="h-9 w-full rounded-lg border border-line bg-surface pe-14 ps-8 text-control text-ink outline-none placeholder:text-ink-3 focus:border-accent"
+                className={cn(INPUT, INPUT_IDLE, "h-9 w-full pe-12 ps-8 text-control")}
                 onChange={(event) => setDraft(event.target.value)}
                 placeholder={t("ai_browser_type_hint")}
                 value={draft}
               />
               <button
                 aria-label={t("ai_browser_kb_esc")}
-                className="absolute end-1.5 flex h-6 items-center rounded-sm border border-line bg-surface-2 px-1.5 font-mono text-xs leading-none text-ink-3 transition-colors hover:border-accent hover:text-accent"
+                className="absolute end-1.5 flex h-6 items-center rounded-md border border-line bg-surface-2 px-1.5 font-mono text-xs leading-none text-ink-3 transition-colors hover:border-accent hover:text-accent"
                 onClick={() => {
                   send({ type: "key", key: "Escape" });
                 }}
@@ -461,17 +467,17 @@ export function BrowserLightbox({
               </button>
             </form>
             <button
-              className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-accent px-3 text-control font-medium text-accent-contrast transition-colors hover:bg-accent-strong"
+              className={cn(CHIP_SOLID, "h-9 shrink-0 px-4")}
               onClick={finishAndClose}
               title={t("ai_browser_done_hint")}
               type="button"
             >
-              <Check aria-hidden="true" className="size-4" />
+              <Check aria-hidden="true" className="size-3.5" />
               {t("ai_browser_done")}
             </button>
           </div>
         ) : (
-          <div className="mt-2 flex min-h-9 items-center justify-center rounded-lg border border-line bg-surface-2/40 px-3 text-center text-xs leading-snug text-ink-3">
+          <div className="flex shrink-0 items-center justify-center border-t border-line bg-surface px-3 py-2.5 text-center text-xs leading-snug text-ink-3">
             {t("ai_browser_bg_readonly")}
           </div>
         )}

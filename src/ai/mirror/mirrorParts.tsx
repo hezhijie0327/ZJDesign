@@ -92,7 +92,7 @@ export function ActionMark({ view }: { view: MirrorView }) {
     <div className="pointer-events-none absolute inset-0 z-10 animate-fade-in">
       {box ? (
         <div
-          className="absolute rounded-sm border-2 border-accent bg-accent/10"
+          className="absolute rounded-sm border-2 border-accent-strong bg-accent-soft/50"
           style={{
             left: pct(box[0] ?? 0, w),
             top: pct(box[1] ?? 0, h),
@@ -143,7 +143,7 @@ export function ActionMark({ view }: { view: MirrorView }) {
       ) : null}
       {markLabel ? (
         <span
-          className="absolute z-10 max-w-[60%] truncate rounded-md bg-accent px-1.5 py-0.5 text-xs text-accent-contrast shadow-card"
+          className="absolute z-10 max-w-[60%] truncate rounded-md bg-accent-strong px-1.5 py-0.5 text-xs text-accent-contrast shadow-card"
           dir="auto"
           style={{
             left: pct(box ? (box[0] ?? 0) : (view.px ?? 0), w),
