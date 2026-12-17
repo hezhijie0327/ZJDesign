@@ -20,7 +20,10 @@
     local→global translation is the call site's one lambda
     (`citedOrder(map)[local - 1]`). */
 
-export const CITATION_RE = /\[(\d+(?:\s*[,，]\s*\d+)*)\]|\[\*\]/g;
+/** `[n]` / `[n,m]` chips and the literal `[*]` common-knowledge marker --
+    a group may MIX numbers with the star (`[123,*]`, `[361,366,*]`): the
+    numbers still render as citation chips, the star rides along literal. */
+export const CITATION_RE = /\[((?:\d+|\*)(?:\s*[,，]\s*(?:\d+|\*))*)\]/g;
 
 /** Attachment framework rule IDs ([META-04], [RULE-CCM-02]) -- the
     writer cites them verbatim beside their claims (synth.py teaches
@@ -135,9 +138,18 @@ export function citedSourceRows<C extends { n?: number }>(map: CitationMap, rows
     plain `#ref-n` shape.  With a document map the LINK text is the local
     label while the anchor keeps the local slot (the renderer's
     positional meta contract), so hover previews and clicks keep working
-    unchanged; an unmapped number passes through verbatim. */
+    unchanged; an unmapped number passes through verbatim.  A group
+    MIXING a star with numbers (`[123,*]`, `[361,366,*]`) links the numeric
+    members and carries the star as a literal `[*]` right after the chip;
+    a bare `[*]` stays literal. */
 function rewriteCitation(match: string, group: string | undefined, map?: CitationMap): string {
   if (!group) {
+    return match;
+  }
+  const tokens = group.split(/\s*[,，]\s*/);
+  const nums = tokens.filter((token) => /^\d+$/.test(token));
+  const stars = tokens.filter((token) => token === "*").length;
+  if (nums.length === 0) {
     return match;
   }
   const resolve = (n: string) => {
@@ -149,13 +161,11 @@ function rewriteCitation(match: string, group: string | undefined, map?: Citatio
     }
     return n;
   };
-  const nums = group.split(/\s*[,，]\s*/);
-  if (nums.length > 1) {
-    const locals = nums.map(resolve);
-    return `[${locals.join(",")}](#refs-${locals.join(".")})`;
-  }
-  const n = nums[0] ?? "";
-  return `[${n}](#ref-${resolve(n)})`;
+  const link =
+    nums.length > 1
+      ? `[${nums.map(resolve).join(",")}](#refs-${nums.map(resolve).join(".")})`
+      : `[${nums[0]}](#ref-${resolve(nums[0] ?? "")})`;
+  return `${link}${"[*]".repeat(stars)}`;
 }
 
 /** Rewrite [n] / [n,m] citations into `#ref-n` links that the markdown `a`

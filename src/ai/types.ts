@@ -578,6 +578,11 @@ export interface AiSearchRun {
   clarify: string | undefined;
   /** the write phase opened (the write line covers its silence) */
   wrappingUp: boolean;
+  /** the write turn's wire entry id (the open(write) event) -- the fold
+      stamps it so a reattach mid-write still splits the writer's think
+      steps out of the research process record (the open event never
+      re-fires on an attach) */
+  writeEntry?: number;
   /** client clock when the run's RESEARCH began (reset on clarify
       submit -- the question wait is not research time) */
   startedAt: number;
