@@ -168,10 +168,6 @@ export const RAIL_MAIN = "min-w-0 max-w-3xl flex-1";
  *  reading width centered inside whatever shell it sits in. */
 export const READING_MEASURE = "mx-auto max-w-3xl";
 
-/** Full-width button inside a flex row (the family button family's block
- *  form) — callers add the base (BTN_PRIMARY/OUTLINE/GHOST) themselves. */
-export const BTN_BLOCK = "w-full justify-center";
-
 /** Editorial card title: serif, tight, one step above body. */
 export const CARD_TITLE = "font-serif text-xl font-semibold tracking-tight text-ink";
 /** The scene-card title tier: the same serif voice at the text-base
@@ -180,13 +176,6 @@ export const CARD_TITLE_SM = "font-serif text-base font-bold text-ink";
 
 /** Loose body copy (descriptions under titles, note bodies). */
 export const BODY = "text-sm leading-relaxed text-ink-2";
-
-/** Quiet sans hint line (12px informational tier, not the mono META). */
-export const HINT = "text-xs text-ink-3";
-
-/** Card grid base: one column, the family card gap; containers add their
- *  @container column tiers. */
-export const CARD_GRID = "grid grid-cols-1 gap-3";
 
 /** The φ page split (DESIGN.md §9.4): the asymmetric two-column grid —
  *  61.8% / 38.2% at lg+, one column below. `GRID_PHI` puts the heavier
@@ -300,7 +289,7 @@ export const CHIP_BTN =
   "grid size-7 place-items-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink active:scale-[0.95] disabled:pointer-events-none disabled:opacity-40";
 
 /** Round pager button: the page/arrow circle of the pagination family
- *  (Pagination / CompactPager / NumberPager share it; a size-9 page
+ *  (Pagination / CompactPager share it; a size-9 page
  *  overrides via cn("size-9")). */
 export const PAGER_BTN =
   "grid size-8 place-items-center rounded-full text-control transition-colors active:scale-[0.95] disabled:pointer-events-none disabled:opacity-40";
@@ -368,15 +357,16 @@ export const SEGMENT_TOUCH =
 export const SEGMENT_TOUCH_ACTIVE = "bg-accent-strong font-medium text-accent-contrast";
 export const SEGMENT_TOUCH_IDLE = "text-ink-2 hover:bg-surface-2 hover:text-ink";
 
+/** The tablist shell (role=tablist segmented strips: the touch Tabs
+ *  variant, category grids): the wide card shell holding wrapping
+ *  options — a deliberately roomier tier than the MENU panel. */
+export const TABLIST = "flex flex-wrap gap-1.5 rounded-2xl border border-line bg-surface p-2";
+
 /** The 12px chip tier (in-row badges, festival chips, mirror chips): the
  *  compact halves of CHIP_SOLID / CHIP_DANGER / CHIP_ACCENT_SOFT /
  *  CHIP_OUTLINE — min-h-6 so text-only chips still hit the inline floor. */
 export const CHIP_SOLID_SM =
   "inline-flex min-h-6 items-center gap-1 rounded-full bg-accent-strong px-2.5 py-0.5 text-xs font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]";
-export const CHIP_DANGER_SM =
-  "inline-flex min-h-6 items-center gap-1 rounded-full bg-danger px-2.5 py-0.5 text-xs font-medium text-white transition-colors hover:bg-danger/85";
-export const CHIP_ACCENT_SOFT_SM =
-  "inline-flex min-h-6 items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent transition-colors hover:bg-accent-strong hover:text-accent-contrast";
 export const CHIP_OUTLINE_SM =
   "inline-flex min-h-6 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs transition-colors";
 export const CHIP_OUTLINE_SM_IDLE = "border-line text-ink-3 hover:bg-surface-2 hover:text-ink";
