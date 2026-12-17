@@ -1,11 +1,12 @@
 import { ListTree } from "lucide-react";
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { RunHeader } from "../../../components/index.ts";
 import { Popover } from "../../../elements/Popover/Popover.tsx";
 import { scrollIntoViewAnimated } from "../../../hooks/index.ts";
 import { useZjT } from "../../../i18n/index.ts";
 import { extractToc } from "../../../markdown/slug.ts";
-import { cn, EYEBROW } from "../../../styles/index.ts";
+import { cn } from "../../../styles/index.ts";
 
 export interface AnswerTocProps {
   /** The answer's raw markdown — the FALLBACK outline when no scope is
@@ -154,19 +155,20 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
 
   return (
     <section aria-label={label ?? t("toc.label")} className={cn("mb-5", className)}>
-      <p className={cn(EYEBROW, "mb-2 flex items-center gap-1.5")}>
-        <ListTree aria-hidden="true" className="size-3.5" />
-        {label ?? t("toc.label")}
-      </p>
-      <ul className="space-y-0.5 border-l border-line">
+      {/* the same module-header voice as every rail card (RunHeader):
+          icon 4.5 + text-base semibold — never a lone mono eyebrow */}
+      <RunHeader icon={ListTree} title={label ?? t("toc.label")} />
+      <ul className="mt-3 space-y-0.5 border-l border-line">
         {rows.map((row, index) => (
           <li key={`${index}-${row.text}`}>
             <button
               className={cn(
-                "-ml-px block w-full cursor-pointer border-l border-transparent py-1 text-start text-sm text-ink-3 transition-colors hover:border-accent hover:text-ink",
+                "-ml-px block w-full cursor-pointer border-l border-transparent py-1.5 text-start text-control text-ink-3 transition-colors hover:border-accent hover:text-ink",
                 row.depth === 3 ? "pl-7" : "pl-4",
               )}
-              onClick={() => jump(row)}
+              onClick={() => {
+                jump(row);
+              }}
               type="button"
             >
               {row.text}
