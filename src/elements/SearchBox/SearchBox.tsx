@@ -1,16 +1,24 @@
 import { Search, X } from "lucide-react";
-import type { KeyboardEvent } from "react";
-import { useEffect, useRef, useState } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
-import { TipTapEditor } from "../../editor/tiptap/TipTapEditor.tsx";
-import { CARD_FLAT, cn, DIVIDE_LIST } from "../../styles/index.ts";
+import { TipTapEditor, type TipTapEditorProps } from "../../editor/tiptap/TipTapEditor.tsx";
+import { useExitPresence } from "../../hooks/index.ts";
+import { cn, ICON_BTN, MENU, MENU_ROW } from "../../styles/index.ts";
 
-const CARD_LIST = cn(CARD_FLAT, DIVIDE_LIST);
+const PANEL_MAX = 384;
 
 export interface SearchSuggestion {
-  /** Suggestion value handed back through onSelect */
+  /** Suggestion value handed back through onChange / onSuggestionSelect */
   value: string;
+  /** Primary text */
   label: string;
+  /** Rich row: display title (defaults to label) */
+  title?: string;
+  /** Rich row: muted second line */
+  subtitle?: string;
+  /** Rich row: thumbnail URL */
+  image?: string;
 }
 
 export interface SearchBoxProps {
@@ -19,59 +27,145 @@ export interface SearchBoxProps {
   onChange: (value: string) => void;
   /** Submit (Enter or the gold circle); the query is the current value */
   onSubmit?: (query: string) => void;
-  /** Autocomplete suggestions; rendered as the CARD list under the capsule
-   *  (capsule variant only) */
+  /** Autocomplete suggestions; rendered as the listbox panel under the
+   *  field (capsule and bare variants) */
   suggestions?: SearchSuggestion[];
   onSuggestionSelect?: (suggestion: SearchSuggestion) => void;
+  /** The highlighted suggestion (the host's arrow-key walk; -1 = none) */
+  activeIndex?: number;
+  /** Hover over a suggestion row (the host mirrors the walk) */
+  onSuggestionHover?: (index: number) => void;
+  /** Controlled panel visibility (omit: the field's own focus/blur) */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** The listbox id (`aria-controls` / `aria-activedescendant` target) */
+  listboxId?: string;
+  /** The listbox's accessible label (defaults to "Suggestions") */
+  suggestionsLabel?: string;
   placeholder?: string;
   /** Accessible label (defaults to "Search") */
   label?: string;
-  /** Hide the gold submit circle (bare inline form) */
+  /** Capsule only: hide the gold submit circle (inline form) */
   bare?: boolean;
-  /** "capsule" (default): the h-12 hero capsule with the gold submit
-   *  circle. "panel": the panel-scale filter field — a bordered rounded-xl
-   *  chip with the magnifier and a one-tap clear, 13px type, no submit,
-   *  no suggestion list (the drawer/inspector search tier). */
-  variant?: "capsule" | "panel";
-  /** Panel variant: renders the in-field clear X while non-empty; the
-   *  caller owns the semantics */
+  /** "capsule" (default): the h-12 pill with the leading magnifier, clear
+   *  button and gold submit circle. "panel": the panel-scale filter field —
+   *  a bordered rounded-xl chip with the magnifier and a one-tap clear,
+   *  13px type, no submit, no suggestion list. "bare": the inline form —
+   *  no shell chrome, a bare editor surface a wrapping card dresses (the
+   *  AI ask composer). */
+  variant?: "capsule" | "panel" | "bare";
+  /** The clear button's semantics; when provided the button calls this
+   *  instead of the default onChange("") */
   onClear?: () => void;
-  /** Panel variant: the clear X's accessible label (defaults to "Clear") */
+  /** The clear button's accessible label (defaults to "Clear") */
   clearLabel?: string;
+  /** The submit circle's accessible label (defaults to "Submit search") */
+  submitLabel?: string;
   /** Extra key handling forwarded from the field (Escape clears, Enter
    *  submits — the consumer owns its own semantics). Runs in the capture
    *  phase before the field's own Enter submit. */
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
+  /** Capture-phase key handler with the full event (the combobox driver:
+   *  arrows/Escape/Enter/Alt+Enter); runs BEFORE the editor's own keys. */
+  onKeyDownCapture?: TipTapEditorProps["onKeyDownCapture"];
+  /** Extra editor attributes merged over the defaults (combobox ARIA) */
+  editableProps?: TipTapEditorProps["editableProps"];
+  /** Callback ref to the contenteditable surface */
+  editableRef?: (el: HTMLDivElement | null) => void;
+  /** The keyboard-navigated candidate's remainder after the caret (the PM
+   *  ghost decoration — it never enters the value) */
+  ghostText?: string | null;
+  /** Override the editor's single-line mode (default: true except bare) */
+  singleLine?: boolean;
+  /** Show the markdown toolbar (the bare variant's composer) */
+  toolbar?: boolean;
+  /** The editor's compact tier (default: true except bare) */
+  compact?: boolean;
+  /** Bare variant: the dense one-line row (min-h-9) instead of the tall
+   *  composer row (min-h-[3.25rem]) */
+  dense?: boolean;
+  /** Editor max height (the bare variant's composer cap) */
+  maxHeight?: string;
+  /** The panel's trailing slot (the ask-AI hop row etc.) */
+  footer?: ReactNode;
+  /** Panel max height in px (default 384, tightened to the viewport) */
+  panelMaxHeight?: number;
   className?: string;
 }
 
 /** The family search box: every input of the family is the ONE TipTap
  *  engine — this element is its single-line FORM (the ask surfaces in the
- *  apps are the composer forms of the same engine). The h-12 capsule
- *  (hairline + soft shadow) with a gold submit circle, clear button, and
- *  the CARD suggestion list under it — or the panel filter field via
- *  variant="panel". The public contract is unchanged from the retired
- *  native-input version; only the surface moved to the editor. */
+ *  apps are the composer forms of the same engine). Three variants: the
+ *  h-12 capsule (leading magnifier, clear button, gold submit circle, the
+ *  MENU suggestion listbox under it), the panel filter field
+ *  (`variant="panel"`), and the chrome-less inline form (`variant="bare"`,
+ *  a wrapping card dresses it). Hosts that drive a server-side suggestion
+ *  stream wire the combobox state through: `open` / `activeIndex` /
+ *  `ghostText` / `footer` / `editableProps` / `onKeyDownCapture`. */
 export function SearchBox({
   value,
   onChange,
   onSubmit,
   suggestions,
   onSuggestionSelect,
+  activeIndex = -1,
+  onSuggestionHover,
+  open,
+  onOpenChange,
+  listboxId,
+  suggestionsLabel = "Suggestions",
   placeholder = "Search",
   label = "Search",
   bare = false,
   variant = "capsule",
   onClear,
   clearLabel = "Clear",
+  submitLabel = "Submit search",
   onKeyDown,
+  onKeyDownCapture,
+  editableProps,
+  editableRef,
+  ghostText = null,
+  singleLine,
+  toolbar,
+  compact,
+  dense = false,
+  maxHeight,
+  footer,
+  panelMaxHeight = PANEL_MAX,
   className,
 }: SearchBoxProps) {
-  const [open, setOpen] = useState(false);
+  const autoListboxId = useId();
+  const listId = listboxId ?? autoListboxId;
+  const [innerOpen, setInnerOpen] = useState(false);
+  const isOpen = open ?? innerOpen;
+  const setOpen = useCallback(
+    (next: boolean) => {
+      if (open === undefined) {
+        setInnerOpen(next);
+      }
+      onOpenChange?.(next);
+    },
+    [open, onOpenChange],
+  );
   const rootRef = useRef<HTMLDivElement>(null);
-  const editableRef = useRef<HTMLDivElement | null>(null);
+  const editableDom = useRef<HTMLDivElement | null>(null);
+  const [editableEl, setEditableEl] = useState<HTMLDivElement | null>(null);
+  const editableRefProp = useRef(editableRef);
+  editableRefProp.current = editableRef;
+  const setEditable = useCallback((el: HTMLDivElement | null) => {
+    editableDom.current = el;
+    setEditableEl(el);
+    editableRefProp.current?.(el);
+  }, []);
 
-  const pick = (suggestion: NonNullable<SearchBoxProps["suggestions"]>[number]) => {
+  const isPanel = variant === "panel";
+  const isBareVariant = variant === "bare";
+  const singleLineFinal = singleLine ?? !isBareVariant;
+  const toolbarFinal = toolbar ?? (isBareVariant && !singleLineFinal);
+  const compactFinal = compact ?? !isBareVariant;
+
+  const pick = (suggestion: SearchSuggestion) => {
     onChange(suggestion.value);
     setOpen(false);
     onSuggestionSelect?.(suggestion);
@@ -79,29 +173,67 @@ export function SearchBox({
 
   // the dropdown rides the editable's focus (the engine owns the surface)
   useEffect(() => {
-    const dom = editableRef.current;
-    if (!dom) {
+    if (isPanel || !editableEl) {
       return;
     }
     const onFocus = () => setOpen(true);
     const onBlur = () => setOpen(false);
-    dom.addEventListener("focus", onFocus);
-    dom.addEventListener("blur", onBlur);
+    editableEl.addEventListener("focus", onFocus);
+    editableEl.addEventListener("blur", onBlur);
     return () => {
-      dom.removeEventListener("focus", onFocus);
-      dom.removeEventListener("blur", onBlur);
+      editableEl.removeEventListener("focus", onFocus);
+      editableEl.removeEventListener("blur", onBlur);
     };
-  }, []);
+  }, [editableEl, isPanel, setOpen]);
 
-  const panel = variant === "panel";
+  // the panel shows while there are suggestions OR the trailing slot; the
+  // list stays mounted through its fade-out window (the exit presence)
+  const showPanel = !isPanel && isOpen && ((suggestions?.length ?? 0) > 0 || Boolean(footer));
+  const { render: renderPanel, closing } = useExitPresence(showPanel);
+  const lastSuggestions = useRef<SearchSuggestion[]>(suggestions ?? []);
+  if (suggestions && suggestions.length > 0) {
+    lastSuggestions.current = suggestions;
+  }
+  const panelSuggestions = closing ? lastSuggestions.current : (suggestions ?? []);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [panelMax, setPanelMax] = useState(panelMaxHeight);
+  useLayoutEffect(() => {
+    if (!showPanel) {
+      return;
+    }
+    const measure = () => {
+      const panel = panelRef.current;
+      const anchor = (panel?.offsetParent ?? null) as HTMLElement | null;
+      if (!panel || !anchor) {
+        return;
+      }
+      const rect = anchor.getBoundingClientRect();
+      setPanelMax(Math.max(96, Math.min(panelMaxHeight, window.innerHeight - rect.bottom - 24)));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("resize", measure);
+    };
+  }, [showPanel, panelMaxHeight]);
+
+  const clear = () => {
+    if (onClear) {
+      onClear();
+    } else {
+      onChange("");
+      setOpen(true);
+    }
+    editableDom.current?.focus();
+  };
 
   return (
     <div
       className={cn(
-        "relative",
+        isBareVariant ? "w-full" : "relative w-full",
         // the type tiers the retired input carried: the panel filter reads
         // 13px, the bare capsule 14px — the editor's compact base is 16px
-        panel ? "[&_.zjs-editor]:text-control" : bare ? "[&_.zjs-editor]:text-sm" : "",
+        isPanel ? "[&_.zjs-editor]:text-control" : bare ? "[&_.zjs-editor]:text-sm" : "",
         className,
       )}
       ref={rootRef}
@@ -109,10 +241,21 @@ export function SearchBox({
       <form
         className={cn(
           "flex items-center gap-1",
-          panel
-            ? "w-full gap-2 rounded-xl border border-line bg-surface px-3 py-2 transition-colors focus-within:border-accent"
-            : "rounded-full border border-line bg-surface shadow-card transition-shadow focus-within:border-ink-3/40",
-          !panel && (bare ? "pe-2 ps-4 py-2" : "h-12 w-full pe-2 ps-5"),
+          isPanel
+            ? "w-full gap-2 rounded-xl border border-line bg-surface px-3 py-2 transition-colors focus-within:border-ink-3/40 focus-within:ring-2 focus-within:ring-accent/30"
+            : isBareVariant
+              ? cn(
+                  "relative w-full gap-1",
+                  singleLineFinal
+                    ? dense
+                      ? "min-h-9 items-center"
+                      : "min-h-[3.25rem] items-center"
+                    : "min-h-9 items-start",
+                )
+              : cn(
+                  "rounded-full border border-line bg-surface shadow-card transition-shadow focus-within:border-ink-3/40 focus-within:ring-2 focus-within:ring-accent/30",
+                  bare ? "pe-2 ps-4 py-2" : "h-12 w-full pe-2 ps-5",
+                ),
         )}
         onBlur={(event) => {
           if (!rootRef.current?.contains(event.relatedTarget as Node)) setOpen(false);
@@ -124,27 +267,32 @@ export function SearchBox({
         }}
         role="search"
       >
-        <Search
-          aria-hidden="true"
-          className={cn("shrink-0 text-ink-3", panel ? "size-3.5" : bare ? "size-4" : "size-4.5")}
-        />
+        {isBareVariant ? null : (
+          <Search
+            aria-hidden="true"
+            className={cn("shrink-0 text-ink-3", isPanel ? "size-3.5" : bare ? "size-4" : "size-4.5")}
+          />
+        )}
         <TipTapEditor
           className="min-w-0 flex-1 rounded-none border-transparent bg-transparent shadow-none focus-within:border-transparent"
-          compact={true}
+          compact={compactFinal}
           // the filter field is a PLAIN single-line surface: no toolbar, no
           // slash palette, no bubble (the composer hosts opt into those)
-          toolbar={false}
           editableProps={{
             "aria-label": label,
             autoCapitalize: "none",
             role: "searchbox",
             spellCheck: false,
+            ...editableProps,
           }}
-          editableRef={editableRef}
+          editableRef={setEditable}
+          ghostText={ghostText}
           label={label}
+          maxHeight={maxHeight}
           onChange={onChange}
           onKeyDownCapture={(event) => {
             onKeyDown?.(event as KeyboardEvent<HTMLElement>);
+            onKeyDownCapture?.(event);
             // the consumer's forwarded handler owns its Enter semantics when
             // it prevents the default (TagGraphView's graph jump); otherwise
             // the capsule's Enter submits
@@ -155,19 +303,17 @@ export function SearchBox({
             }
           }}
           placeholder={placeholder}
-          singleLine={true}
+          singleLine={singleLineFinal}
+          toolbar={toolbarFinal}
           value={value}
         />
-        {panel
+        {isPanel
           ? onClear !== undefined &&
             value.length > 0 && (
               <button
                 aria-label={clearLabel}
                 className="grid size-5 shrink-0 place-items-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
-                onClick={() => {
-                  onClear?.();
-                  editableRef.current?.focus();
-                }}
+                onClick={clear}
                 title={clearLabel}
                 type="button"
               >
@@ -176,21 +322,22 @@ export function SearchBox({
             )
           : value.length > 0 && (
               <button
-                aria-label="Clear"
-                className="grid size-7 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-surface-2"
-                onClick={() => {
-                  onChange("");
-                  editableRef.current?.focus();
-                  setOpen(true);
-                }}
+                aria-label={clearLabel}
+                className={
+                  isBareVariant
+                    ? cn(ICON_BTN, "mt-1 shrink-0")
+                    : "grid size-7 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-surface-2"
+                }
+                onClick={clear}
+                title={clearLabel}
                 type="button"
               >
-                <X aria-hidden="true" className="size-4" />
+                <X aria-hidden="true" className={isBareVariant ? "size-4.5" : "size-4"} />
               </button>
             )}
-        {!panel && !bare && (
+        {!isPanel && !isBareVariant && !bare && (
           <button
-            aria-label="Submit search"
+            aria-label={submitLabel}
             className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-strong text-accent-contrast shadow-card transition-colors hover:bg-accent-strong-hover"
             type="submit"
           >
@@ -199,41 +346,73 @@ export function SearchBox({
         )}
       </form>
 
-      {hasSuggestionsUi(variant, suggestions, open) && (
+      {renderPanel && (panelSuggestions.length > 0 || footer) && (
         <div
           className={cn(
-            CARD_LIST,
-            "animate-fade-in absolute inset-x-0 top-[calc(100%+0.5rem)] z-90 overflow-y-auto overscroll-contain shadow-pop",
+            "absolute inset-x-0 top-full z-90 mt-2 flex flex-col overflow-hidden",
+            MENU,
+            closing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
           )}
-          role="listbox"
+          ref={panelRef}
+          style={{ maxHeight: panelMax }}
         >
-          {suggestions!.map((suggestion) => (
-            <button
-              key={suggestion.value}
-              className="group flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-ink transition-colors hover:bg-surface-2"
-              onMouseDown={(event) => {
-                // blur fires before click — keep the list mounted through the pick
-                event.preventDefault();
-                pick(suggestion);
-              }}
-              role="option"
-              aria-selected={suggestion.value === value}
-              type="button"
+          {panelSuggestions.length > 0 ? (
+            <div
+              aria-label={suggestionsLabel}
+              className="min-h-0 flex-1 overflow-auto"
+              id={listId}
+              inert={closing || undefined}
+              role="listbox"
             >
-              <Search aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
-              <span className="truncate">{suggestion.label}</span>
-            </button>
-          ))}
+              {panelSuggestions.map((suggestion, index) => (
+                <div key={suggestion.value}>
+                  {/* option role on the button: role=option must not nest
+                      interactive descendants (activedescendant targets this id) */}
+                  <button
+                    aria-selected={index === activeIndex}
+                    className={cn(MENU_ROW, "gap-2.5", index === activeIndex && "bg-surface-2")}
+                    id={`${listId}-${index}`}
+                    onMouseDown={(event) => {
+                      // blur fires before click — keep the list mounted through the pick
+                      event.preventDefault();
+                      pick(suggestion);
+                    }}
+                    onMouseEnter={() => onSuggestionHover?.(index)}
+                    role="option"
+                    type="button"
+                  >
+                    {suggestion.image ? (
+                      <img
+                        alt=""
+                        className="size-9 shrink-0 rounded-lg object-cover"
+                        onError={(event) => {
+                          // a dead thumbnail never leaves a broken-image glyph
+                          event.currentTarget.style.visibility = "hidden";
+                        }}
+                        referrerPolicy="no-referrer"
+                        src={suggestion.image}
+                      />
+                    ) : (
+                      <Search aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+                    )}
+                    <span className="flex min-w-0 flex-col">
+                      <span className="truncate" dir="auto">
+                        {suggestion.title ?? suggestion.label}
+                      </span>
+                      {suggestion.subtitle ? (
+                        <span className="truncate text-xs text-ink-3" dir="auto">
+                          {suggestion.subtitle}
+                        </span>
+                      ) : null}
+                    </span>
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          {footer}
         </div>
       )}
     </div>
   );
-}
-
-function hasSuggestionsUi(
-  variant: SearchBoxProps["variant"],
-  suggestions: SearchBoxProps["suggestions"],
-  open: boolean,
-): boolean {
-  return variant === "capsule" && (suggestions?.length ?? 0) > 0 && open;
 }
