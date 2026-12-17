@@ -13,7 +13,7 @@
 // tail block holds its trailing open syntax back (holdBackTail: a half
 // fence/math/link must not paint). The caller passes the RAW stream text:
 // the hold-back lives HERE, one place, not at every call site.
-import { memo, useCallback, useMemo, useRef, type ReactNode } from "react";
+import { memo, type ReactNode, useCallback, useMemo, useRef } from "react";
 import { splitBlocks } from "../../markdown/blockSplit.ts";
 import { Markdown as FamilyMarkdown } from "../../markdown/index.ts";
 import { holdBackTail } from "../../markdown/plugins.ts";
