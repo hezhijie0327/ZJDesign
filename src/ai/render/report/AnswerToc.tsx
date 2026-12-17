@@ -6,7 +6,7 @@ import { Popover } from "../../../elements/Popover/Popover.tsx";
 import { scrollIntoViewAnimated } from "../../../hooks/index.ts";
 import { useZjT } from "../../../i18n/index.ts";
 import { extractToc } from "../../../markdown/slug.ts";
-import { cn } from "../../../styles/index.ts";
+import { cn, GLASS, ICON_BTN } from "../../../styles/index.ts";
 
 export interface AnswerTocProps {
   /** The answer's raw markdown — the FALLBACK outline when no scope is
@@ -116,16 +116,16 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
     // (stream animations, draggable docks) — a fixed FAB inside one would
     // position against that ancestor and land mid-document.
     return createPortal(
-      <div className={cn("fixed end-3 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-40 print-hide", className)}>
+      <div className={cn("fixed end-6 bottom-6 z-40 print-hide", className)}>
         <button
           ref={fabRef}
           aria-expanded={floatingOpen}
           aria-label={label ?? t("toc.label")}
-          className="grid size-10 place-items-center rounded-full border border-glass-line bg-glass text-ink-2 shadow-pop backdrop-blur-md transition-transform active:scale-[0.97]"
+          className={cn(ICON_BTN, GLASS, "transition-all")}
           onClick={() => setFloatingOpen(!floatingOpen)}
           type="button"
         >
-          <ListTree aria-hidden="true" className="size-5" />
+          <ListTree aria-hidden="true" className="size-4" />
         </button>
         <Popover open={floatingOpen} onClose={() => setFloatingOpen(false)} anchorRef={fabRef} side="top" align="end">
           <ul className="space-y-0.5 p-3">

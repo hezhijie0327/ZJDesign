@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 import { animateScroll } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
-import { cn, ICON_BTN } from "../styles/index.ts";
+import { cn, GLASS, ICON_BTN } from "../styles/index.ts";
 
 export type ScrollDirection = "top" | "bottom";
 
@@ -43,7 +43,8 @@ export function BackToTop({ direction = "top", label, threshold = 400, className
       aria-label={text}
       className={cn(
         ICON_BTN,
-        "fixed end-6 z-40 border border-glass-line bg-glass shadow-pop backdrop-blur-md transition-all",
+        "fixed end-6 z-40 transition-all",
+        GLASS,
         direction === "top" ? "bottom-6" : "bottom-20",
         visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0",
         className,

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Popover } from "../elements/Popover/Popover.tsx";
 import { useZjT } from "../i18n/index.ts";
-import { cn, EYEBROW } from "../styles/index.ts";
+import { cn, EYEBROW, GLASS, ICON_BTN } from "../styles/index.ts";
 
 export interface TocItem {
   /** The heading's anchor id (the same origin as rehype-slug anchors) */
@@ -111,9 +111,9 @@ export function TableOfContents({ items, label, variant = "rail", className }: T
             aria-label={heading}
             aria-expanded={tocOpen}
             onClick={() => setTocOpen(!tocOpen)}
-            className="grid size-11 place-items-center rounded-full border border-glass-line bg-glass text-ink-2 shadow-pop backdrop-blur-md transition-transform active:scale-[0.97]"
+            className={cn(ICON_BTN, GLASS, "transition-all")}
           >
-            <ListTree aria-hidden="true" className="size-5" />
+            <ListTree aria-hidden="true" className="size-4" />
           </button>
           <Popover open={tocOpen} onClose={() => setTocOpen(false)} anchorRef={tocFabRef} side="top" align="end">
             <div className="p-3 text-sm">{list}</div>
