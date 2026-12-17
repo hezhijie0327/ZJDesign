@@ -12,6 +12,10 @@ export interface ColorPickerProps {
   value?: string;
   defaultValue?: string;
   onValueChange?: (color: string) => void;
+  /** Controlled open state (the docs/demo and hosts that orchestrate the
+   *  panel themselves); omit to keep it internal */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   disabled?: boolean;
   className?: string;
   label: string;
@@ -26,16 +30,24 @@ export function ColorPicker({
   value,
   defaultValue,
   onValueChange,
+  open,
+  onOpenChange,
   disabled,
   className,
   label,
 }: ColorPickerProps) {
   const [inner, setInner] = useState(defaultValue ?? colors[0]?.color ?? "#8c6800");
-  const [open, setOpen] = useState(false);
+  const [innerOpen, setInnerOpen] = useState(false);
   const [hexDraft, setHexDraft] = useState<string | null>(null);
   const ref = useRef<HTMLButtonElement>(null);
   const id = useId();
   const current = value ?? inner;
+  const isOpen = open ?? innerOpen;
+  const setOpen = (next: boolean | ((v: boolean) => boolean)) => {
+    const resolved = typeof next === "function" ? next(isOpen) : next;
+    if (open === undefined) setInnerOpen(resolved);
+    onOpenChange?.(resolved);
+  };
   const hsv = useMemo(() => hexToHsv(current || "#8c6800"), [current]);
   const hexValid = hexDraft === null || /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(hexDraft.trim());
 
@@ -83,7 +95,7 @@ export function ColorPicker({
   return (
     <span className={cn("relative inline-flex", className)}>
       <button
-        aria-expanded={open}
+        aria-expanded={isOpen}
         aria-haspopup="dialog"
         className={cn(INPUT, "inline-flex h-10 items-center gap-2 px-3 hover:border-ink-3/40")}
         disabled={disabled}
@@ -95,7 +107,13 @@ export function ColorPicker({
         <span className="size-4 rounded-full border border-line" style={{ background: current }} />
         <span className="font-mono text-xs">{current}</span>
       </button>
-      <Popover align="start" anchorRef={ref} className="w-72 space-y-3 p-3" onClose={() => setOpen(false)} open={open}>
+      <Popover
+        align="start"
+        anchorRef={ref}
+        className="w-72 space-y-3 p-3"
+        onClose={() => setOpen(false)}
+        open={isOpen}
+      >
         <div aria-label={label} className="space-y-3" role="dialog">
           <ColorSwatches
             colors={colors}
