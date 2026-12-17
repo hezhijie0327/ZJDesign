@@ -96,6 +96,19 @@
   scroll-margin-top: calc(4.5rem + env(safe-area-inset-top));
 }
 
+/* Headings are jump targets too (AnswerToc / inline TOC rows scroll the
+   h2/h3 element itself when the markdown renderer leaves it without an id) —
+   the same header clearance so a TOC jump never lands the title under the
+   sticky app bar. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  scroll-margin-top: calc(4.5rem + env(safe-area-inset-top));
+}
+
 /* ── PWA standalone adaptation (DESIGN.md §18)──────────────────────────────
    viewport-fit=cover exposes the notch safe area: the sticky header rises
    below the status bar (glass blur extends into the system UI area) and the
