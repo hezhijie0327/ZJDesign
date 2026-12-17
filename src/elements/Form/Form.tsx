@@ -37,7 +37,10 @@ export function Field({ label, hint, error, required, horizontal, htmlFor, class
           </span>
         ) : null}
       </label>
-      <div className="min-w-0">
+      {/* the control wrapper stretches its direct span child (Input's
+          inline-flex shell) to the field width — a form field fills its
+          column like Textarea/Select do */}
+      <div className="min-w-0 [&>span]:w-full">
         {children}
         {error ? (
           <p className="mt-1 text-xs text-danger" role="alert">
