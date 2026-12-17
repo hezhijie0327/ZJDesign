@@ -316,7 +316,7 @@ export function Dropdown({
             <div
               aria-label={accessibleName}
               className={cn(
-                "fixed z-50 max-h-80 overflow-auto",
+                "fixed z-90 max-h-80 overflow-auto",
                 MENU,
                 SCROLLBAR_NONE,
                 menuClosing ? "pointer-events-none animate-fade-out" : "animate-pop",

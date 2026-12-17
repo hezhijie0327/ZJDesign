@@ -45,7 +45,7 @@ export function FloatPanel({
   return createPortal(
     <div
       aria-label={ariaLabel}
-      className={cn("fixed z-50", PANEL, className)}
+      className={cn("fixed z-90", PANEL, className)}
       onClick={onClick}
       onKeyDown={(event) => {
         if (onEscape && event.key === "Escape") {
