@@ -44,6 +44,7 @@ export { DatePicker, type DatePickerProps } from "./DatePicker/index.ts";
 export { Descriptions, type DescriptionsItem, type DescriptionsProps } from "./Descriptions/index.ts";
 export { DownloadButton, type DownloadButtonProps } from "./DownloadButton/index.ts";
 export { Drawer, type DrawerProps } from "./Drawer/index.ts";
+export { useOverlayPanel } from "./Drawer/overlayPanel.ts";
 export { Dropdown, type DropdownOption, type DropdownProps } from "./Dropdown/index.ts";
 export { EmojiPicker, type EmojiPickerProps } from "./EmojiPicker/index.ts";
 export { EmptyState, type EmptyStateProps } from "./EmptyState/index.ts";

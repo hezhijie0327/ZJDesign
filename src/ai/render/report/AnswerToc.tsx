@@ -2,6 +2,7 @@ import { ListTree } from "lucide-react";
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { RunHeader } from "../../../components/index.ts";
+import { useOverlayPanel } from "../../../elements/Drawer/overlayPanel.ts";
 import { Popover } from "../../../elements/Popover/Popover.tsx";
 import { scrollIntoViewAnimated } from "../../../hooks/index.ts";
 import { useZjT } from "../../../i18n/index.ts";
@@ -48,15 +49,24 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
   const [domRows, setDomRows] = useState<TocRow[] | null>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
   const [floatingOpen, setFloatingOpen] = useState(false);
+  // inside the overlay drawer the FAB portals into the PANEL (Modal's
+  // pattern): at body level it would sit under the drawer's z-[60] surface
+  // and never show; inside, the entrance animation's residual transform
+  // makes `fixed` panel-relative — docked to the drawer's bottom corner,
+  // above its content, and it unmounts with the drawer
+  const overlayPanel = useOverlayPanel();
 
   // live collection: the answer streams and folds, so the outline re-reads
-  // its headings on every settled mutation (rAF-coalesced)
+  // its headings on every settled mutation (timer-coalesced — a starved
+  // compositor never fires rAF, and a stale outline silently downgrades
+  // every jump to the slug fallback, which hosts without anchor ids
+  // cannot serve)
   useEffect(() => {
     const root = scopeRef?.current;
     if (!root) {
       return;
     }
-    let raf = 0;
+    let timer = 0;
     const collect = () => {
       const rows: TocRow[] = [];
       for (const el of root.querySelectorAll<HTMLElement>("h2, h3")) {
@@ -75,15 +85,15 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
       setDomRows(rows);
     };
     const schedule = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(collect);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(collect, 120);
     };
     collect();
     const observer = new MutationObserver(schedule);
     observer.observe(root, { childList: true, subtree: true });
     return () => {
       observer.disconnect();
-      cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
     };
   }, [scopeRef]);
 
@@ -112,9 +122,11 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
   }
 
   if (variant === "floating") {
-    // PORTAL to the body: hosts wrap answers in transformed ancestors
+    // PORTAL past the host tree: hosts wrap answers in transformed ancestors
     // (stream animations, draggable docks) — a fixed FAB inside one would
-    // position against that ancestor and land mid-document.
+    // position against that ancestor and land mid-document.  The overlay
+    // drawer's panel wins when one wraps this tree (useOverlayPanel): the
+    // body-level FAB would sit under the drawer's z-[60] surface.
     return createPortal(
       <div className={cn("fixed end-6 bottom-6 z-40 print-hide", className)}>
         <button
@@ -149,10 +161,9 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
           </ul>
         </Popover>
       </div>,
-      document.body,
+      overlayPanel ?? document.body,
     );
   }
-
   return (
     <section aria-label={label ?? t("toc.label")} className={cn("mb-5", className)}>
       {/* the same module-header voice as every rail card (RunHeader):
