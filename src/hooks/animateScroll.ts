@@ -170,16 +170,51 @@ function animateBox(box: HTMLElement, target: ScrollTarget, opts?: { durationMs?
   );
 }
 
-/** `scrollIntoView` semantics (block start/center against the window
-    scroller, honouring `scroll-margin-top`) driven through `animateScroll`. */
+/** The element's scrollable vertical ancestors, nearest first (overflow-y
+    auto/scroll AND actually overflowing). */
+function scrollableAncestors(el: HTMLElement): HTMLElement[] {
+  const boxes: HTMLElement[] = [];
+  let node: HTMLElement | null = el.parentElement;
+  while (node) {
+    if (node.scrollHeight > node.clientHeight) {
+      const overflowY = getComputedStyle(node).overflowY;
+      if (overflowY === "auto" || overflowY === "scroll") {
+        boxes.push(node);
+      }
+    }
+    node = node.parentElement;
+  }
+  return boxes;
+}
+
+/** `scrollIntoView` semantics (block start/center, honouring
+    `scroll-margin-top`) driven through `animateScroll`.  Fixed-height
+    workspaces scroll INSIDE a column, not the window, so the scroll lands
+    on the element's own scrollable ancestors — the window stays the
+    fallback for the single-surface pages where nothing inner scrolls. */
 export function scrollIntoViewAnimated(el: HTMLElement, block: "start" | "center" = "start"): void {
   const rect = el.getBoundingClientRect();
   const margin = Number.parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-  const top =
-    block === "start"
-      ? rect.top + window.scrollY - margin
-      : rect.top + window.scrollY - (window.innerHeight - rect.height) / 2;
-  animateScroll(window, { top });
+  const boxes = scrollableAncestors(el);
+  if (boxes.length === 0) {
+    const top =
+      block === "start"
+        ? rect.top + window.scrollY - margin
+        : rect.top + window.scrollY - (window.innerHeight - rect.height) / 2;
+    animateScroll(window, { top });
+    return;
+  }
+  // native scrollIntoView alignment, per overflowing ancestor: the target
+  // offset of each box's scrollTop brings the element's edge to the box's
+  // own edge (center uses the BOX's height, not the window's)
+  for (const box of boxes) {
+    const boxRect = box.getBoundingClientRect();
+    const target =
+      block === "start"
+        ? box.scrollTop + rect.top - boxRect.top - margin
+        : box.scrollTop + rect.top - boxRect.top - (boxRect.height - rect.height) / 2;
+    animateScroll(box, { top: target });
+  }
 }
 
 /** Smooth-scroll to the `#id` section with `replaceState` (keeps router back
