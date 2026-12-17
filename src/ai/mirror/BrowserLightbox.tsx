@@ -295,7 +295,7 @@ export function BrowserLightbox({
         aria-modal
         className={cn(
           "relative z-10 flex max-h-full w-full animate-fade-up flex-col overflow-hidden outline-none",
-          "max-w-[min(72rem,calc((100dvh-3rem)*1.618))]",
+          "max-w-[min(72rem,calc((100dvh_-_3rem)*1.618))]",
           CARD,
           "shadow-pop",
         )}
