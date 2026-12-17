@@ -2,7 +2,8 @@ import { type ReactNode, useEffect } from "react";
 import { createPortal } from "react-dom";
 
 import { useDialogFocus, useExitPresence } from "../../hooks/index.ts";
-import { CARD, cn, MODAL_SCRIM } from "../../styles/index.ts";
+import { CARD, cn, MODAL_SCRIM, MODAL_SCRIM_PANEL } from "../../styles/index.ts";
+import { useOverlayPanel } from "../Drawer/overlayPanel.ts";
 
 export interface ModalProps {
   open: boolean;
@@ -16,9 +17,15 @@ export interface ModalProps {
 }
 
 /** Family modal: ink scrim + blur, paper panel floating up, 240 ms exit
- *  animation with timeout fallback (DESIGN.md animation contract). */
+ *  animation with timeout fallback (DESIGN.md animation contract).  Opened
+ *  from inside a Drawer (the drawer is the page), the dialog is scoped to
+ *  the drawer panel — the scrim covers the panel and the panel centers in
+ *  it, never floating over the dimmed viewport on the far side. */
 export function Modal({ open, onClose, dismissible = true, label, className, children }: ModalProps) {
   const { render, closing } = useExitPresence(open, 240);
+  // a dialog rendered inside the overlay drawer's React tree belongs to
+  // that panel (the context crosses portals, the DOM target changes)
+  const overlayPanel = useOverlayPanel();
   // focus enters the dialog on open (first [data-dialog-close], else the panel)
   // and returns to the trigger on close; Tab stays trapped inside
   const panelRef = useDialogFocus<HTMLDivElement>(render && !closing);
@@ -40,7 +47,11 @@ export function Modal({ open, onClose, dismissible = true, label, className, chi
   return createPortal(
     // biome-ignore lint/a11y/noStaticElementInteractions: the scrim itself is the click-to-dismiss affordance (family modal language)
     <div
-      className={cn(MODAL_SCRIM, "py-6", closing ? "animate-fade-out" : "animate-fade-in")}
+      className={cn(
+        overlayPanel ? MODAL_SCRIM_PANEL : MODAL_SCRIM,
+        "py-6",
+        closing ? "animate-fade-out" : "animate-fade-in",
+      )}
       role="presentation"
       onMouseDown={(event) => {
         if (dismissible && onClose && event.target === event.currentTarget) {
@@ -65,6 +76,6 @@ export function Modal({ open, onClose, dismissible = true, label, className, chi
         {children}
       </div>
     </div>,
-    document.body,
+    overlayPanel ?? document.body,
   );
 }

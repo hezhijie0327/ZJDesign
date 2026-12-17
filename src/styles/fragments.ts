@@ -244,6 +244,12 @@ export const STATUS_CHIP =
  *  dark tiers, and an ink-alpha veil reads as a white fog over dark pages. */
 export const MODAL_SCRIM = "fixed inset-0 z-100 flex items-center justify-center bg-scrim/30 px-4 backdrop-blur-[2px]";
 
+/** The modal scrim when the dialog is portaled INTO an overlay drawer panel:
+ *  absolute against the panel (the drawer is the page), so the dialog centers
+ *  in the drawer instead of the viewport's far side. */
+export const MODAL_SCRIM_PANEL =
+  "absolute inset-0 z-100 flex items-center justify-center bg-scrim/30 px-4 backdrop-blur-[2px]";
+
 /** The static canvas-overlay panel: the floating furniture shell that sits
  *  OVER a stage/canvas (ZJStudio's workshop panels, ZJKVM's overlays) —
  *  translucent paper, hairline, blur. Positioning stays with the caller

@@ -1,8 +1,9 @@
 import { X } from "lucide-react";
-import type { ReactNode, RefObject } from "react";
+import { type ReactNode, type RefObject, useState } from "react";
 
 import { useZjT } from "../../i18n/index.ts";
 import { cn, ICON_BTN } from "../../styles/index.ts";
+import { OverlayPanelContext } from "./overlayPanel.ts";
 
 export interface DrawerProps {
   /** The slide-in panel's title (rendered in the header row) */
@@ -32,6 +33,10 @@ export interface DrawerProps {
 export function Drawer({ title, onClose, closing = false, ref, className, label, closeLabel, children }: DrawerProps) {
   const t = useZjT();
   const closeText = closeLabel ?? t("misc.close");
+  // the panel element is the portal host for dialogs rendered inside the
+  // drawer's tree (Modal reads it from the context): dialogs then cover and
+  // center on the drawer instead of the viewport's far side
+  const [panel, setPanel] = useState<HTMLElement | null>(null);
   return (
     <div
       aria-label={label ?? title}
@@ -50,22 +55,25 @@ export function Drawer({ title, onClose, closing = false, ref, className, label,
       {/* data-zjs-overlay-panel: hosts anchor floating feedback here so pills
           center in the drawer instead of the viewport (the entrance
           animation's residual transform contains `fixed`) */}
-      <div
-        className={cn(
-          "absolute inset-y-0 end-0 flex w-full max-w-3xl flex-col bg-bg shadow-pop",
-          closing ? "animate-slide-out-right" : "animate-slide-in-right",
-          className,
-        )}
-        data-zjs-overlay-panel=""
-      >
-        <div className="flex items-center justify-between border-b border-line px-5 py-3">
-          <h2 className="text-lg font-semibold text-ink">{title}</h2>
-          <button aria-label={closeText} className={ICON_BTN} data-dialog-close="" onClick={onClose} type="button">
-            <X className="size-4.5" />
-          </button>
+      <OverlayPanelContext.Provider value={panel}>
+        <div
+          className={cn(
+            "absolute inset-y-0 end-0 flex w-full max-w-3xl flex-col bg-bg shadow-pop",
+            closing ? "animate-slide-out-right" : "animate-slide-in-right",
+            className,
+          )}
+          data-zjs-overlay-panel=""
+          ref={setPanel}
+        >
+          <div className="flex items-center justify-between border-b border-line px-5 py-3">
+            <h2 className="text-lg font-semibold text-ink">{title}</h2>
+            <button aria-label={closeText} className={ICON_BTN} data-dialog-close="" onClick={onClose} type="button">
+              <X className="size-4.5" />
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto pt-4">{children}</div>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto pt-4">{children}</div>
-      </div>
+      </OverlayPanelContext.Provider>
     </div>
   );
 }
