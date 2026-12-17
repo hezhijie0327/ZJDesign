@@ -295,29 +295,35 @@ function DecisionRow({ decision, open, onToggle }: { decision: AiDecision; open:
         : null;
   return (
     <li>
+      {/* the rail's plain list-row language (the findings/gaps rows):
+          leading accent dot, one wrapping text-control line, muted meta
+          line (purpose label · optional shift · timing), trailing chevron
+          for the expandable body — no chip-backed button rows */}
       <button
         aria-expanded={open}
-        className="flex w-full items-center gap-1.5 rounded-lg px-1 py-1.5 text-control transition-colors hover:bg-surface-2/50"
+        className="group flex w-full items-start gap-2 py-1 text-start"
         onClick={onToggle}
         type="button"
       >
-        <span className="shrink-0 rounded-md bg-accent-soft px-1.5 text-xs leading-4 text-accent">
-          {t(label as "ai_dec_judge")}
-        </span>
-        {shift && (shift.mode === "speed" || shift.mode === "balanced" || shift.mode === "deep") ? (
-          <span className="shrink-0 rounded-md bg-accent-soft px-1.5 text-xs leading-4 text-accent">
-            {t(shift.label, { mode: t(`mode_${shift.mode}` as "mode_speed") })}
+        <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent/70" />
+        <span className="min-w-0 flex-1">
+          <span
+            className="line-clamp-2 block text-control leading-relaxed text-ink-2 transition-colors group-hover:text-ink"
+            dir="auto"
+          >
+            {decision.target || decision.question || decision.purpose}
           </span>
-        ) : null}
-        <span className="min-w-0 flex-1 truncate text-start text-control text-ink-2" dir="auto">
-          {decision.target || decision.question || decision.purpose}
+          <span className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-ink-3">
+            <span>{t(label as "ai_dec_judge")}</span>
+            {shift && (shift.mode === "speed" || shift.mode === "balanced" || shift.mode === "deep") ? (
+              <span className="text-accent">{t(shift.label, { mode: t(`mode_${shift.mode}` as "mode_speed") })}</span>
+            ) : null}
+            {decision.ms ? <span className="shrink-0 font-mono tabular-nums">{formatMs(decision.ms)}</span> : null}
+          </span>
         </span>
-        {decision.ms ? (
-          <span className="shrink-0 font-mono text-xs tabular-nums text-ink-3">{formatMs(decision.ms)}</span>
-        ) : null}
         <ChevronDown
           aria-hidden="true"
-          className={`size-3 shrink-0 text-ink-3 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`mt-0.5 size-3.5 shrink-0 text-ink-3 transition-transform ${open ? "rotate-180" : ""}`}
         />
       </button>
       <Collapse className={open ? "mt-1" : ""} open={open}>
@@ -341,7 +347,7 @@ export function DecisionsCard({ decisions }: { decisions: AiDecision[] }) {
           list streams (the reversed VIEW only changes order) */}
       <CapList
         cap={4}
-        headClassName="mt-3 space-y-1.5 px-1"
+        headClassName="mt-3 space-y-1.5"
         items={decisions}
         listRole
         renderItem={(decision) => {
