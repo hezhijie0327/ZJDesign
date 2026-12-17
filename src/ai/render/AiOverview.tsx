@@ -10,7 +10,6 @@ import { ArrowUp, Brain, ChevronDown, Copy, FileText, LoaderCircle, RefreshCw, S
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Collapse } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { holdBackTail } from "../../markdown/index.ts";
 import { CallRow, type CallRowStatus, PingDot, RunHeader } from "../../matter/index.ts";
 import { CARD_FLAT, CHIP_ACCENT, CHIP_BTN, cn, META_TOGGLE } from "../../styles/index.ts";
 import { TOOL_VIEWS } from "../calls/registry.ts";
@@ -162,7 +161,9 @@ export function OverviewCard({
   // failure; a user stop keeps the partial content without an error label
   const failed = state.phase === "error" || (state.phase === "done" && !hasAnswer && !hasThink);
 
-  const markdown = useMemo(() => citeToLinks(holdBackTail(answer, !streaming)), [answer, streaming]);
+  // the open tail is held back INSIDE MarkdownAnswer (the streamdown
+  // doctrine -- one hold, one place)
+  const markdown = useMemo(() => citeToLinks(answer), [answer]);
 
   // the follow-up's ONE submit: the host owns the thread hop and its
   // hand-off transport (the question + composer picks reach the thread

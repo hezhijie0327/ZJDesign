@@ -4,7 +4,6 @@ import { Brain, ChevronDown, CircleAlert, LoaderCircle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Collapse } from "../../../components/index.ts";
 import { useZjT } from "../../../i18n/index.ts";
-import { holdBackTail } from "../../../markdown/index.ts";
 import { META_TOGGLE } from "../../../styles/index.ts";
 import { citedSourceRows, citeToLinks } from "../../citations.ts";
 import type { AiSearchGallery, AiSourceMeta } from "../aiOverview.ts";
@@ -197,7 +196,7 @@ export function DocumentView({
               <MarkdownAnswer
                 figureLightbox
                 galleries={run.galleries}
-                markdown={citeToLinks(holdBackTail(text, settled), citationMap)}
+                markdown={citeToLinks(text, citationMap)}
                 meta={citedMeta}
                 onCite={onCiteLocal}
                 settled={settled}

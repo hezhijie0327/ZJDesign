@@ -288,7 +288,7 @@ export function DeckView({ outline, sections, meta, onCite, settled, fileTag }: 
     return (
       <MarkdownAnswer
         galleries={[]}
-        markdown={citeToLinks(holdBackTail(gluedSource, settled), citationMap)}
+        markdown={citeToLinks(gluedSource, citationMap)}
         meta={citedMeta}
         onCite={onCiteLocal}
         settled={settled}
