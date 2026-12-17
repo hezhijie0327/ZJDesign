@@ -1,8 +1,11 @@
+import { reducedMotion } from "../../hooks/index.ts";
 import { cn } from "../../styles/index.ts";
 
 /** Top-of-page loading bar: 2px accent strip. Without `value` it rides the
- *  `progress` keyframes (indeterminate); with `value` (0–100) it is a
- *  determinate strip (the screening/print transports use this form). */
+ *  `progress` keyframes — a sliding chunk in a transparent track (the route
+ *  transport); with `value` (0–100) it is a determinate strip (the
+ *  screening/print transports use this form). Reduced motion collapses the
+ *  slide to a full-width solid strip. */
 export function ProgressBar({ value, className }: { value?: number; className?: string }) {
   if (value !== undefined) {
     return (
@@ -23,8 +26,16 @@ export function ProgressBar({ value, className }: { value?: number; className?: 
   return (
     <div
       aria-hidden="true"
+      className={cn("fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden", className)}
       role="presentation"
-      className={cn("animate-progress fixed inset-x-0 top-0 z-50 h-0.5 bg-accent-strong", className)}
-    />
+    >
+      <span
+        className={
+          reducedMotion()
+            ? "block h-full w-full bg-accent-strong"
+            : "block h-full w-1/3 animate-progress rounded-full bg-accent-strong"
+        }
+      />
+    </div>
   );
 }

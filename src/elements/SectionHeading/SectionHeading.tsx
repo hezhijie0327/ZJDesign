@@ -13,6 +13,10 @@ export interface SectionHeadingProps {
   en?: string;
   /** Right-side hint (a count, a meta line) */
   hint?: ReactNode;
+  /** One muted line under the title (plain variant) */
+  description?: ReactNode;
+  /** Trailing actions (plain variant; buttons/pills beside the title) */
+  actions?: ReactNode;
   /** 1 = the page title (h1, black weight), 2 = a section heading (default) */
   level?: 1 | 2;
   /** Element to render; defaults to the heading matching level — keeps the
@@ -28,14 +32,17 @@ export interface SectionHeadingProps {
 
 /** Section heading, two family rhythms: the rule variant (mono index +
  *  serif title + hairline running to the edge) and the plain variant (the
- *  ZJBlog list-page heading block with the optional English eyebrow and a
- *  right-side hint). */
+ *  ZJBlog list-page heading block with the optional English eyebrow, a
+ *  right-side hint, and the console page-head slots: description +
+ *  trailing actions). */
 export function SectionHeading({
   id,
   eyebrow,
   title,
   en,
   hint,
+  description,
+  actions,
   level = 2,
   as,
   variant = "rule",
@@ -45,21 +52,29 @@ export function SectionHeading({
 
   if (variant === "plain") {
     return (
-      <div className={cn("mb-10 flex items-end justify-between gap-4", className)}>
-        <div className="flex items-baseline gap-4">
-          {eyebrow && <span className="font-mono text-sm font-medium text-accent">{eyebrow}</span>}
-          <Heading
-            className={
-              level === 1
-                ? "font-serif text-3xl font-black tracking-tight text-ink sm:text-4xl"
-                : "font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl"
-            }
-          >
-            {title}
-          </Heading>
-          {en && <span className={cn(EYEBROW, "hidden sm:inline")}>{en}</span>}
+      <div className={cn("mb-10 flex flex-wrap items-end justify-between gap-4", className)}>
+        <div className="min-w-0">
+          <div className="flex items-baseline gap-4">
+            {eyebrow && <span className="font-mono text-sm font-medium text-accent">{eyebrow}</span>}
+            <Heading
+              className={
+                level === 1
+                  ? "font-serif text-3xl font-black tracking-tight text-ink sm:text-4xl"
+                  : "font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl"
+              }
+            >
+              {title}
+            </Heading>
+            {en && <span className={cn(EYEBROW, "hidden sm:inline")}>{en}</span>}
+          </div>
+          {description && <p className="mt-1 max-w-2xl text-sm text-ink-2">{description}</p>}
         </div>
-        {hint && <span className={META}>{hint}</span>}
+        {(actions || hint) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {hint && <span className={META}>{hint}</span>}
+            {actions}
+          </div>
+        )}
       </div>
     );
   }

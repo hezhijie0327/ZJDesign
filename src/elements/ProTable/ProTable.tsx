@@ -1,8 +1,9 @@
 import { type ReactNode, useMemo, useState } from "react";
 
-import { cn, META, TABLE_HEAD_ROW, TABLE_SHELL, TABLE_TD, TABLE_TH } from "../../styles/index.ts";
+import { cn, META } from "../../styles/index.ts";
 import { Pagination } from "../Pagination/index.ts";
 import { SortHeader, type SortState, useSortState } from "../SortHeader/index.ts";
+import { TableBase, type TableBaseColumn } from "../Table/TableBase.tsx";
 
 export interface ProColumn<T> {
   key: string;
@@ -24,6 +25,8 @@ export interface ProTableProps<T> {
   rowKey?: (row: T, index: number) => string;
   /** Clickable rows */
   onRowClick?: (row: T) => void;
+  /** Accessible caption describing the table */
+  caption?: string;
   /** Rows per page label (i18n) */
   labels?: { pager?: string };
   className?: string;
@@ -32,10 +35,23 @@ export interface ProTableProps<T> {
 const compare = (a: string | number, b: string | number): number =>
   typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b));
 
+const alignClass = (align: ProColumn<never>["align"]): string =>
+  align === "end" ? "text-right" : align === "center" ? "text-center" : "text-left";
+
 /** ProTable: the Table with the working extras — sortable headers (the
  *  SortHeader cycle contract) and client-side Pagination. The data-panel
- *  face for admin/debug surfaces. */
-export function ProTable<T>({ rows, columns, pageSize, rowKey, onRowClick, labels, className }: ProTableProps<T>) {
+ *  face for admin/debug surfaces; the <table> markup itself rides the
+ *  shared TableBase renderer. */
+export function ProTable<T>({
+  rows,
+  columns,
+  pageSize,
+  rowKey,
+  onRowClick,
+  caption,
+  labels,
+  className,
+}: ProTableProps<T>) {
   const { sort, cycleSort } = useSortState<string>();
   const [page, setPage] = useState(1);
   const sorted = useMemo(() => {
@@ -48,63 +64,30 @@ export function ProTable<T>({ rows, columns, pageSize, rowKey, onRowClick, label
   const pageCount = pageSize ? Math.max(1, Math.ceil(sorted.length / pageSize)) : 1;
   const safePage = Math.min(page, pageCount);
   const visible = pageSize ? sorted.slice((safePage - 1) * pageSize, safePage * pageSize) : sorted;
+  const base: TableBaseColumn<T>[] = columns.map((column) => {
+    const active = sort.key === column.key;
+    return {
+      cell: (row) => column.render(row),
+      header: column.sortable ? (
+        <SortHeader columnKey={column.key} label={column.title} onCycle={cycleSort} sort={sort as SortState<string>} />
+      ) : (
+        column.title
+      ),
+      key: column.key,
+      tdClassName: cn(alignClass(column.align), column.className),
+      thClassName: cn("py-2", alignClass(column.align), column.className),
+      thProps: active ? { "aria-sort": sort.asc ? "ascending" : "descending" } : undefined,
+    };
+  });
   const table = (
-    <div className={cn(TABLE_SHELL, className)}>
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr className={TABLE_HEAD_ROW}>
-            {columns.map((column) => {
-              const active = sort.key === column.key;
-              return (
-                <th
-                  aria-sort={active ? (sort.asc ? "ascending" : "descending") : undefined}
-                  className={cn(
-                    TABLE_TH,
-                    "py-2 font-mono",
-                    column.align === "end" ? "text-right" : column.align === "center" ? "text-center" : "text-left",
-                    column.className,
-                  )}
-                  key={column.key}
-                >
-                  {column.sortable ? (
-                    <SortHeader
-                      columnKey={column.key}
-                      label={column.title}
-                      onCycle={cycleSort}
-                      sort={sort as SortState<string>}
-                    />
-                  ) : (
-                    column.title
-                  )}
-                </th>
-              );
-            })}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line/60">
-          {visible.map((row, i) => (
-            <tr
-              className={cn("transition-colors last:border-b-0", onRowClick && "cursor-pointer hover:bg-surface-2")}
-              key={rowKey ? rowKey(row, i) : i}
-              onClick={onRowClick ? () => onRowClick(row) : undefined}
-            >
-              {columns.map((column) => (
-                <td
-                  className={cn(
-                    TABLE_TD,
-                    column.align === "end" ? "text-right" : column.align === "center" ? "text-center" : "text-left",
-                    column.className,
-                  )}
-                  key={column.key}
-                >
-                  {column.render(row)}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <TableBase
+      caption={caption}
+      className={className}
+      columns={base}
+      onRowClick={onRowClick}
+      rowKey={rowKey}
+      rows={visible}
+    />
   );
   if (!pageSize) return table;
   return (

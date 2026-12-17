@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { cn, META, TABLE_HEAD_ROW, TABLE_SHELL, TABLE_TD, TABLE_TH } from "../../styles/index.ts";
+import { cn } from "../../styles/index.ts";
+import { TableBase, type TableBaseColumn } from "./TableBase.tsx";
 
 export interface TableColumn<R> {
   key: string;
@@ -28,35 +29,22 @@ export interface TableProps<R> {
  *  the LIST_ROW rhythm. A semantic <table> — sort/filter state stays with
  *  the caller. */
 export function Table<R>({ columns, rows, rowKey, caption, onRowClick, className }: TableProps<R>) {
+  const base: TableBaseColumn<R>[] = columns.map((column) => ({
+    cell: (row) => (column.render ? column.render(row) : String((row as Record<string, unknown>)[column.key] ?? "")),
+    header: column.label,
+    key: column.key,
+    tdClassName: cn("py-3 text-left text-ink", column.className),
+    thClassName: cn("text-left", column.className),
+  }));
   return (
-    <div className={cn(TABLE_SHELL, className)}>
-      <table className="w-full border-collapse text-left text-sm">
-        <caption className={cn(META, "sr-only")}>{caption}</caption>
-        <thead>
-          <tr className={TABLE_HEAD_ROW}>
-            {columns.map((column) => (
-              <th key={column.key} className={cn(TABLE_TH, "font-mono", column.className)} scope="col">
-                {column.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line/70">
-          {rows.map((row) => (
-            <tr
-              key={rowKey(row)}
-              className={cn("transition-colors hover:bg-surface-2", onRowClick && "cursor-pointer")}
-              onClick={onRowClick ? () => onRowClick(row) : undefined}
-            >
-              {columns.map((column) => (
-                <td key={column.key} className={cn(TABLE_TD, "py-3 text-ink", column.className)}>
-                  {column.render ? column.render(row) : String((row as Record<string, unknown>)[column.key] ?? "")}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <TableBase
+      caption={caption}
+      columns={base}
+      interactive={true}
+      onRowClick={onRowClick}
+      rowKey={(row) => rowKey(row)}
+      rows={rows}
+      className={className}
+    />
   );
 }

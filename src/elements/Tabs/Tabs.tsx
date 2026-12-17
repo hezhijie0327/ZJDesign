@@ -1,27 +1,62 @@
-import type { ComponentType, MouseEvent, ReactNode } from "react";
-import { useEffect, useRef } from "react";
+import type { ComponentType, KeyboardEvent, MouseEvent, ReactNode } from "react";
+import { isValidElement, useEffect, useRef } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn, SEGMENT_TOUCH, SEGMENT_TOUCH_ACTIVE, SEGMENT_TOUCH_IDLE, TABLIST } from "../../styles/index.ts";
+
+/** The tab icon: a Lucide component (receives the size/class from the tab)
+ *  or an already-rendered node (the hosts' translated icon elements). */
+export type TabIcon = ComponentType<{ className?: string }> | ReactNode;
 
 export interface TabItem<Id extends string> {
   id: Id;
-  label: string;
-  /** Leading icon (a Lucide component — receives size/class from the tab) */
-  icon?: ComponentType<{ className?: string }>;
+  label: ReactNode;
+  /** Leading icon — a component receives size/class from the tab; a node
+   *  renders as-is */
+  icon?: TabIcon;
   title?: string;
   /** pill variant: content after the label — a count, a status dot (the
    *  ZJStudio registry strip's numbers and gap dots) */
   badge?: ReactNode;
+  /** React key when ids repeat across sections (defaults to the id) */
+  key?: string;
+  /** touch variant: the panel this tab controls (aria-controls) */
+  controls?: string;
 }
 
 export interface TabButtonProps {
   /** Leading icon (a Lucide component — receives size/class from the tab) */
   icon?: ComponentType<{ className?: string }>;
-  label: string;
+  label: ReactNode;
   title?: string;
   selected?: boolean;
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   className?: string;
+}
+
+/** Whether the tab icon is a component (a function component or a
+ *  forwardRef/memo object — lucide icons are forwardRef) rather than an
+ *  already-rendered node. */
+function isTabIconComponent(icon: TabIcon | undefined): icon is ComponentType<{ className?: string }> {
+  if (!icon || typeof icon === "string" || typeof icon === "number" || typeof icon === "boolean") {
+    return false;
+  }
+  if (isValidElement(icon) || Array.isArray(icon)) {
+    return false;
+  }
+  return typeof icon === "function" || typeof icon === "object";
+}
+
+/** Render the tab icon: a component receives the tab's glyph class, a node
+ *  renders untouched. */
+function renderTabIcon(icon: TabIcon | undefined, className: string): ReactNode {
+  if (!icon) {
+    return null;
+  }
+  if (isTabIconComponent(icon)) {
+    const Icon = icon;
+    return <Icon className={className} />;
+  }
+  return icon;
 }
 
 /** One underline-language tab button — the atom the Tabs row maps
@@ -65,10 +100,16 @@ export interface TabsProps<Id extends string> {
   tabs: Array<TabItem<Id>>;
   selected: Id;
   onSelect: (id: Id, event: MouseEvent<HTMLButtonElement>) => void;
-  /** "underline" (default — the ZJSearch results-tab language) or "pill"
+  /** "underline" (default — the ZJSearch results-tab language), "pill"
    *  (the ZJStudio registry strip: rounded chips with the active one
-   *  ink-filled) */
-  variant?: "underline" | "pill";
+   *  ink-filled), or "touch" (the segmented tab strip in the TABLIST
+   *  shell: equal-width SEGMENT_TOUCH cells with the full ARIA tablist
+   *  keyboard pattern — the active tab is the only tab stop, Arrow keys
+   *  walk the strip, Home/End jump to the ends) */
+  variant?: "underline" | "pill" | "touch";
+  /** touch variant: names the tab buttons (`${idPrefix}-${id}`) so panels
+   *  can wire `aria-labelledby` against them */
+  idPrefix?: string;
   /** accessibility label for the row (a tablist of one) */
   ariaLabel?: string;
   className?: string;
@@ -76,15 +117,17 @@ export interface TabsProps<Id extends string> {
 
 /** The family tab row: "underline" (icon + label, the selected tab in
  *  accent text over the amber underline — the ZJSearch results-tab
- *  language) or "pill" (rounded chips, the active one ink-filled — the
- *  ZJStudio registry strip). The row itself is a shrink-0 horizontal
- *  strip inside whatever scroller the host provides; the role=tablist
- *  semantics ride either variant. */
+ *  language), "pill" (rounded chips, the active one ink-filled — the
+ *  ZJStudio registry strip), or "touch" (the segmented tab strip with
+ *  the ARIA tablist keyboard pattern). The row itself is a shrink-0
+ *  horizontal strip inside whatever scroller the host provides; the
+ *  role=tablist semantics ride the pill and touch variants. */
 export function Tabs<Id extends string>({
   tabs,
   selected,
   onSelect,
   variant = "underline",
+  idPrefix,
   ariaLabel,
   className,
 }: TabsProps<Id>) {
@@ -98,6 +141,72 @@ export function Tabs<Id extends string>({
     const current = rowRef.current?.querySelector<HTMLElement>('[aria-selected="true"], [aria-pressed="true"]');
     current?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
   });
+
+  if (variant === "touch") {
+    const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+      const count = tabs.length;
+      if (count === 0) {
+        return;
+      }
+      let next: number;
+      switch (event.key) {
+        case "ArrowRight":
+        case "ArrowDown":
+          next = (index + 1) % count;
+          break;
+        case "ArrowLeft":
+        case "ArrowUp":
+          next = (index - 1 + count) % count;
+          break;
+        case "Home":
+          next = 0;
+          break;
+        case "End":
+          next = count - 1;
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+      const target = tabs[next];
+      if (!target) {
+        return;
+      }
+      onSelect(target.id, event as unknown as MouseEvent<HTMLButtonElement>);
+      rowRef.current?.querySelector<HTMLButtonElement>(`[data-tab-index="${next}"]`)?.focus();
+    };
+    return (
+      <div aria-label={ariaLabel} className={cn(TABLIST, className)} ref={rowRef} role="tablist">
+        {tabs.map((tab, index) => {
+          const selectedTab = tab.id === selected;
+          return (
+            <button
+              aria-controls={tab.controls}
+              aria-selected={selectedTab}
+              className={cn(
+                SEGMENT_TOUCH,
+                "whitespace-nowrap",
+                selectedTab ? SEGMENT_TOUCH_ACTIVE : SEGMENT_TOUCH_IDLE,
+              )}
+              data-tab-index={index}
+              id={idPrefix ? `${idPrefix}-${tab.id}` : undefined}
+              key={tab.key ?? tab.id}
+              onClick={(event) => onSelect(tab.id, event)}
+              onKeyDown={(event) => onKeyDown(event, index)}
+              role="tab"
+              tabIndex={selectedTab ? 0 : -1}
+              title={tab.title}
+              type="button"
+            >
+              {renderTabIcon(tab.icon, "size-3.5 shrink-0")}
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
   if (variant === "pill") {
     return (
       <div
@@ -107,7 +216,6 @@ export function Tabs<Id extends string>({
         role="tablist"
       >
         {tabs.map((tab) => {
-          const Icon = tab.icon;
           const active = tab.id === selected;
           return (
             <button
@@ -118,13 +226,13 @@ export function Tabs<Id extends string>({
                   ? "border-accent-strong bg-accent-soft text-accent"
                   : "border-line text-ink-2 hover:border-accent hover:text-ink",
               )}
-              key={tab.id}
+              key={tab.key ?? tab.id}
               onClick={(event) => onSelect(tab.id, event)}
               role="tab"
               title={tab.title}
               type="button"
             >
-              {Icon ? <Icon className="size-4" /> : null}
+              {renderTabIcon(tab.icon, "size-4")}
               {tab.label}
               {tab.badge}
             </button>
@@ -137,8 +245,8 @@ export function Tabs<Id extends string>({
     <div ref={rowRef} className={cn("flex shrink-0 items-center", className)}>
       {tabs.map((tab) => (
         <TabButton
-          icon={tab.icon}
-          key={tab.id}
+          icon={isTabIconComponent(tab.icon) ? tab.icon : undefined}
+          key={tab.key ?? tab.id}
           label={tab.label}
           onClick={(event) => onSelect(tab.id, event)}
           selected={tab.id === selected}

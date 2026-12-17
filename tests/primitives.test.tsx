@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Skeleton } from "../src/atoms/Skeleton/index.ts";
-import { NumberPager } from "../src/elements/Pagination/NumberPager.tsx";
+import { Pagination } from "../src/elements/Pagination/Pagination.tsx";
 import { Popover } from "../src/elements/Popover/Popover.tsx";
 import { SearchBox } from "../src/elements/SearchBox/SearchBox.tsx";
 import { useHashDismiss, useTailFollow } from "../src/hooks/index.ts";
@@ -41,14 +41,14 @@ describe("Skeleton", () => {
   });
 });
 
-describe("NumberPager", () => {
+describe("Pagination", () => {
   it("renders nothing while page 1 holds everything", () => {
-    render(<NumberPager onPage={() => {}} page={1} />);
+    render(<Pagination onPageChange={() => {}} page={1} />);
     expect(screen.queryByRole("navigation")).toBeNull();
   });
 
   it("shows the 11-page window from page 1 and marks the current page", () => {
-    render(<NumberPager hasNext={true} onPage={() => {}} page={1} />);
+    render(<Pagination hasNext={true} onPageChange={() => {}} page={1} variant="labeled" />);
     const nav = screen.getByRole("navigation");
     // window 1..11, no prev arrow on page 1
     expect(nav.textContent).toContain("11");
@@ -58,29 +58,29 @@ describe("NumberPager", () => {
   });
 
   it("clamps the window to a known total and keeps both arrows", () => {
-    render(<NumberPager onPage={() => {}} page={7} pages={9} />);
+    render(<Pagination onPageChange={() => {}} page={7} pageCount={9} variant="labeled" />);
     expect(screen.getByText("7").getAttribute("aria-current")).toBe("page");
     expect(screen.getByLabelText("Previous page")).toBeTruthy();
     expect(screen.getByLabelText("Next page")).toBeTruthy();
   });
 
   it("slides the window on an unknown total", () => {
-    render(<NumberPager onPage={() => {}} page={20} />);
+    render(<Pagination onPageChange={() => {}} page={20} />);
     expect(screen.getByText("16")).toBeTruthy();
     expect(screen.getByText("20").getAttribute("aria-current")).toBe("page");
     expect(screen.queryByText("15")).toBeNull();
   });
 
   it("hides the next arrow once the last known page is current", () => {
-    render(<NumberPager onPage={() => {}} page={3} pages={3} />);
-    expect(screen.queryByLabelText("Next")).toBeNull();
+    render(<Pagination onPageChange={() => {}} page={3} pageCount={3} variant="labeled" />);
+    expect(screen.queryByLabelText("Next page")).toBeNull();
   });
 
   it("reports the clicked page", () => {
-    const onPage = vi.fn();
-    render(<NumberPager onPage={onPage} page={2} />);
+    const onPageChange = vi.fn();
+    render(<Pagination onPageChange={onPageChange} page={2} />);
     fireEvent.click(screen.getByText("5"));
-    expect(onPage).toHaveBeenCalledWith(5);
+    expect(onPageChange).toHaveBeenCalledWith(5);
   });
 });
 
