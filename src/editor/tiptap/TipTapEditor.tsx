@@ -157,6 +157,28 @@ function splitEditableProps(props: HTMLAttributes<HTMLDivElement> | undefined): 
   return { staticAttrs, dynamicAttrs };
 }
 
+/** tiptap-markdown's text serializer HTML-escapes every text node, so a
+ *  typed `>` exports as `&gt;` and the value contract ("plain markdown")
+ *  leaks markup into host storage. One leftmost-first pass restores the
+ *  plain characters; a literal `&gt;` the user typed round-trips intact
+ *  (`&amp;gt;` → `&gt;`). */
+function unescapeHtmlEntities(markdown: string): string {
+  return markdown.replace(/&(amp|lt|gt|quot|#39);/g, (_, entity: string) => {
+    switch (entity) {
+      case "amp":
+        return "&";
+      case "lt":
+        return "<";
+      case "gt":
+        return ">";
+      case "quot":
+        return '"';
+      default:
+        return "'";
+    }
+  });
+}
+
 /** The realtime markdown editor (the TipTap rebuild): markdown syntax
  *  converts IN PLACE as it is typed (`**bold** `, `- `, `> `, ``` fences,
  *  `- [ ] ` checklists), the value/onChange contract stays plain markdown
@@ -277,8 +299,10 @@ export function TipTapEditor({
       onUpdate: ({ editor: current }) => {
         const markdown = singleLine
           ? current.getText()
-          : ((current.storage as { markdown?: { getMarkdown: () => string } }).markdown?.getMarkdown() ??
-            current.getText());
+          : unescapeHtmlEntities(
+              (current.storage as { markdown?: { getMarkdown: () => string } }).markdown?.getMarkdown() ??
+                current.getText(),
+            );
         lastExport.current = markdown;
         onChangeRef.current(markdown);
       },
