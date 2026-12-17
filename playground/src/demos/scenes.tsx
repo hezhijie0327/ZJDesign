@@ -8,7 +8,7 @@ import {
   RecipeCard,
   WeatherCard,
 } from "@hezhijie0327/zjdesign";
-import { Droplets, Sun, Wind } from "lucide-react";
+import { CloudSun, Droplets, Sun, Wind } from "lucide-react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard } from "./shared.tsx";
 
@@ -118,6 +118,11 @@ export function WeatherCardDemo() {
         />
         <WeatherCard
           condition={t("demo.scenes.weatherCond2")}
+          details={[
+            { icon: <Droplets className="size-3.5" />, label: t("demo.scenes.weatherHum"), value: "28%" },
+            { icon: <Wind className="size-3.5" />, label: t("demo.scenes.weatherWind"), value: "24 km/h" },
+          ]}
+          icon={<CloudSun />}
           place={t("demo.scenes.weatherPlace2")}
           temperature="9°"
         />

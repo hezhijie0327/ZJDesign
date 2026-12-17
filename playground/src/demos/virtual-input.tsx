@@ -36,7 +36,11 @@ export function VirtualKeyboardDemo() {
           {lastReport}
         </span>
       </div>
+      {/* the keyboard is floating chrome (fixed) — reserve a stage band so
+          the demo never covers its own description */}
+      <div aria-hidden="true" className="h-[330px]" />
       <VirtualKeyboard
+        position={{ x: 265, y: 330 }}
         variant={variant}
         onReport={(report) => setLastReport(report.map((b) => b.toString(16).padStart(2, "0")).join(" "))}
       />

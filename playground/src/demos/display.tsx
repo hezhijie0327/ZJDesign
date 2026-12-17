@@ -33,7 +33,28 @@ import {
 } from "@hezhijie0327/zjdesign";
 import { type FloatPanelState, useDragPosition } from "@hezhijie0327/zjdesign/hooks";
 import { ExportActions } from "@hezhijie0327/zjdesign/print";
-import { CARD_HOVER, CHIP, CODE_CHIP, cn, DIVIDE_LIST, LIST_ROW, META, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
+import {
+  BADGE,
+  BADGE_SOFT_ACCENT,
+  BADGE_SOFT_DANGER,
+  BADGE_SOFT_NEUTRAL,
+  BADGE_SOFT_OK,
+  BADGE_SOFT_WARNING,
+  BADGE_SOLID_ACCENT,
+  BADGE_SOLID_DANGER,
+  BADGE_SOLID_NEUTRAL,
+  BADGE_SOLID_OK,
+  BADGE_SOLID_WARNING,
+  CARD_HOVER,
+  CHIP,
+  CODE_CHIP,
+  cn,
+  DIVIDE_LIST,
+  LIST_ROW,
+  META,
+  MONO_CHIP,
+  STATUS_CHIP,
+} from "@hezhijie0327/zjdesign/styles";
 import {
   ArrowDown,
   ArrowUp,
@@ -98,14 +119,35 @@ export function IconDemo() {
   );
 }
 
+const BADGE_MATRIX: Array<[string, string, string]> = [
+  ["neutral", BADGE_SOFT_NEUTRAL, BADGE_SOLID_NEUTRAL],
+  ["accent", BADGE_SOFT_ACCENT, BADGE_SOLID_ACCENT],
+  ["ok", BADGE_SOFT_OK, BADGE_SOLID_OK],
+  ["warning", BADGE_SOFT_WARNING, BADGE_SOLID_WARNING],
+  ["danger", BADGE_SOFT_DANGER, BADGE_SOLID_DANGER],
+];
+
 export function ChipsDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
-      <div className="flex flex-wrap items-center gap-3">
-        <span className={CHIP}>chip</span>
-        <span className={MONO_CHIP}>mono-chip</span>
-        <span className={META}>2026-12-01</span>
-        <span className={cn(META, "rounded bg-surface-2 px-1.5 py-0.5")}>meta chip</span>
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className={CHIP}>chip</span>
+          <span className={MONO_CHIP}>mono-chip</span>
+          <span className={META}>2026-12-01</span>
+          <span className={cn(META, "rounded bg-surface-2 px-1.5 py-0.5")}>meta chip</span>
+          <span className={STATUS_CHIP}>status chip</span>
+        </div>
+        <div className="space-y-2">
+          {BADGE_MATRIX.map(([tone, soft, solid]) => (
+            <div className="flex flex-wrap items-center gap-2" key={tone}>
+              <span className="w-20 font-mono text-xs text-ink-3">{tone}</span>
+              <span className={cn(BADGE, soft)}>{t("demo.display.badgeSoft")}</span>
+              <span className={cn(BADGE, solid)}>{t("demo.display.badgeSolid")}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </DemoCard>
   );
@@ -223,21 +265,23 @@ export function SortHeaderDemo() {
 }
 
 export function MeterDemo() {
+  const rows: Array<[string, number]> = [
+    ["blog.hezhijie.dev", 48210],
+    ["kvm.hezhijie.dev", 31405],
+    ["search.hezhijie.dev", 22867],
+  ];
   return (
     <DemoCard>
       <div className="flex flex-col gap-3">
-        <div className="flex items-center gap-3">
-          <span className="w-40 font-mono text-xs text-ink-2">blog.hezhijie.dev</span>
-          <Meter fillClassName="bg-accent" max={48210} trackClassName="h-1.5 flex-1" value={48210} />
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="w-40 font-mono text-xs text-ink-2">kvm.hezhijie.dev</span>
-          <Meter fillClassName="bg-accent" max={48210} trackClassName="h-1.5 flex-1" value={31405} />
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="w-40 font-mono text-xs text-ink-2">search.hezhijie.dev</span>
-          <Meter fillClassName="bg-accent-2" max={48210} trackClassName="h-1.5 flex-1" value={22867} />
-        </div>
+        {rows.map(([host, value]) => (
+          <div className="flex items-center gap-3" key={host}>
+            <span className="w-40 font-mono text-xs text-ink-2">{host}</span>
+            <Meter fillClassName="bg-accent" max={48210} trackClassName="h-1.5 flex-1" value={value} />
+            <span className="w-14 text-right font-mono text-xs tabular-nums text-ink-3">
+              {Math.round((value / 48210) * 100)}%
+            </span>
+          </div>
+        ))}
       </div>
     </DemoCard>
   );
@@ -330,6 +374,16 @@ export function TabsDemo() {
         </DemoRow>
         <DemoRow label={t("demo.display.rowTabPill")}>
           <Tabs ariaLabel="Demo pill tabs" onSelect={setTab} selected={tab} tabs={tabs} variant="pill" />
+        </DemoRow>
+        <DemoRow label={t("demo.display.rowTabTouch")}>
+          <Tabs
+            ariaLabel="Demo touch tabs"
+            idPrefix="demo-tab"
+            onSelect={setTab}
+            selected={tab}
+            tabs={tabs.map((tab) => ({ ...tab, controls: "demo-tab-panel" }))}
+            variant="touch"
+          />
         </DemoRow>
         <DemoRow label={t("demo.display.rowTabAtom")}>
           <div className="flex items-center gap-1 border-line/70 border-b">

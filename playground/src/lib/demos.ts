@@ -940,7 +940,7 @@ export const GROUPS: DemoGroup[] = [
         title: "Text",
         titleKey: `demoTitle.display.typography` as StringKey,
         descKey: "demo.display.typography",
-        component: demo("display", "TextDemo"),
+        component: demo("display", "TypographyDemo"),
       },
       {
         id: "icon",
@@ -1203,8 +1203,8 @@ export const GROUPS: DemoGroup[] = [
       {
         id: "tiptap-editor",
         title: "TipTapEditor",
-        titleKey: `demoTitle.editor.lexical` as StringKey,
-        descKey: "demo.editor.lexicalDesc",
+        titleKey: `demoTitle.editor.tiptap` as StringKey,
+        descKey: "demo.editor.tiptapDesc",
         component: demo("editor2", "TipTapEditorDemo"),
       },
     ],
@@ -1609,7 +1609,7 @@ export const GROUPS: DemoGroup[] = [
       },
       {
         id: "console",
-        title: "ConsoleShell & PageHeader",
+        title: "ConsoleShell & SectionHeading",
         titleKey: `demoTitle.misc2.console` as StringKey,
         descKey: "demo.misc2.consoleDesc",
         component: demo("misc2", "ConsoleDemo"),

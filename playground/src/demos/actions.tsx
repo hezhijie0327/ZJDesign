@@ -157,19 +157,30 @@ export function SearchBoxDemo() {
   const [query, setQuery] = useState("");
   return (
     <DemoCard>
-      <SearchBox
-        label={t("demo.actions.searchLabel")}
-        onChange={setQuery}
-        onSubmit={(q) => {
-          toast(t("demo.actions.searchedToast").replace("{q}", q));
-        }}
-        placeholder={t("control.device")}
-        suggestions={[
-          { value: "macbook", label: t("device.macbook") },
-          { value: "display", label: t("device.display") },
-        ]}
-        value={query}
-      />
+      <div className="space-y-4">
+        <SearchBox
+          label={t("demo.actions.searchLabel")}
+          onChange={setQuery}
+          onSubmit={(q) => {
+            toast(t("demo.actions.searchedToast").replace("{q}", q));
+          }}
+          placeholder={t("control.device")}
+          suggestions={[
+            { value: "macbook", label: t("device.macbook") },
+            { value: "display", label: t("device.display") },
+          ]}
+          value={query}
+        />
+        <DemoRow label={t("demo.actions.searchPanel")}>
+          <SearchBox
+            label={t("demo.actions.searchLabel")}
+            onChange={setQuery}
+            onClear={() => setQuery("")}
+            value={query}
+            variant="panel"
+          />
+        </DemoRow>
+      </div>
     </DemoCard>
   );
 }

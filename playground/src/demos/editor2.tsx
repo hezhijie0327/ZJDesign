@@ -22,11 +22,11 @@ export function TipTapEditorDemo() {
     <DemoCard>
       <div className="space-y-4">
         <TipTapEditor
-          label={t("demoTitle.editor.lexical")}
+          label={t("demoTitle.editor.tiptap")}
           mentionPeople={["Aria", "He Zhijie", "Kai", "Ming", "Rin"]}
           minHeight="18rem"
           onChange={setValue}
-          placeholder={t("demo.editor.lexicalPh")}
+          placeholder={t("demo.editor.tiptapPh")}
           value={value}
         />
         <DemoRow label={t("demo.editor.langSelect")}>

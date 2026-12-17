@@ -85,15 +85,33 @@ export function PopoverDemo() {
 
 export function CollapseDemo() {
   const { t } = useT();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   return (
     <DemoCard>
-      <button className={META} onClick={() => setOpen((v) => !v)} type="button">
-        {open ? t("overlay.hide") : t("overlay.show")}
-      </button>
-      <Collapse open={open}>
-        <p className="pt-2 text-sm text-ink-2">{t("overlay.collapsed")}</p>
-      </Collapse>
+      <div className="space-y-6">
+        <div>
+          <button className={META} onClick={() => setOpen((v) => !v)} type="button">
+            {open ? t("overlay.hide") : t("overlay.show")}
+          </button>
+          <Collapse open={open}>
+            <p className="pt-2 text-sm text-ink-2">{t("overlay.collapsed")}</p>
+          </Collapse>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="rounded-xl border border-line p-4">
+            <p className={cn(META, "mb-2")}>{t("demo.display.stateOpen")}</p>
+            <Collapse open={true}>
+              <p className="text-sm text-ink-2">{t("overlay.collapsed")}</p>
+            </Collapse>
+          </div>
+          <div className="rounded-xl border border-line p-4">
+            <p className={cn(META, "mb-2")}>{t("demo.display.stateClosed")}</p>
+            <Collapse open={false}>
+              <p className="text-sm text-ink-2">{t("overlay.collapsed")}</p>
+            </Collapse>
+          </div>
+        </div>
+      </div>
     </DemoCard>
   );
 }

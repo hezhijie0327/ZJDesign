@@ -17,15 +17,15 @@ import {
   InstallBanner,
   LabelWithKey,
   LogoMarquee,
-  PageHeader,
   PageSkeleton,
-  PageTabs,
-  RouteProgress,
+  ProgressBar,
   SafeArea,
+  SectionHeading,
   ServiceIcon,
   SpotlightCard,
   Statistic,
   TabBar,
+  Tabs,
   toast,
 } from "@hezhijie0327/zjdesign";
 import { LoadingDots } from "@hezhijie0327/zjdesign/chat";
@@ -224,26 +224,24 @@ export function ConsoleDemo() {
   return (
     <DemoCard>
       <div className="space-y-6">
-        <PageHeader
-          actions={
-            <button className="rounded-full border border-line px-4 py-2 text-[13px] text-ink" type="button">
-              {t("demo.misc2.consoleExport")}
-            </button>
-          }
+        <SectionHeading
           description={t("demo.misc2.consoleDesc")}
           eyebrow="console"
           title={t("demo.misc2.consoleTitle")}
+          variant="plain"
         />
-        <PageTabs
+        <Tabs
+          ariaLabel={t("demo.misc2.consoleTitle")}
+          onSelect={() => {}}
+          selected="runs"
           tabs={[
-            { key: "runs", label: t("demo.misc2.tabRuns") },
-            { key: "models", label: t("demo.misc2.tabModels") },
-            { key: "keys", label: t("demo.misc2.tabKeys") },
+            { id: "runs", label: t("demo.misc2.tabRuns") },
+            { id: "models", label: t("demo.misc2.tabModels") },
+            { id: "keys", label: t("demo.misc2.tabKeys") },
           ]}
-          value="runs"
         />
         <LabelWithKey keys={["Ctrl", "K"]} label={t("demo.misc2.consoleSearch")} />
-        <RouteProgress pending />
+        <ProgressBar />
         <div className="max-w-md">
           <ConsoleShell
             activeId="runs"

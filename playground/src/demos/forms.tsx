@@ -201,24 +201,35 @@ export function ColorSwatchesDemo() {
 export function ColorPickerDemo() {
   const [color, setColor] = useState("#8c6800");
   const { t } = useT();
+  const colors = [
+    { color: "#f5c84c" },
+    { color: "#8c6800" },
+    { color: "#5a7ba6" },
+    { color: "#3d8a8a" },
+    { color: "#b4635a" },
+    { color: "#8a6a9e" },
+    { color: "#15803d" },
+    { color: "#dc2626" },
+    { color: "#201d17" },
+  ];
   return (
     <DemoCard>
-      <ColorPicker
-        colors={[
-          { color: "#f5c84c" },
-          { color: "#8c6800" },
-          { color: "#5a7ba6" },
-          { color: "#3d8a8a" },
-          { color: "#b4635a" },
-          { color: "#8a6a9e" },
-          { color: "#15803d" },
-          { color: "#dc2626" },
-          { color: "#201d17" },
-        ]}
-        label={t("demoTitle.forms.colorPicker")}
-        onValueChange={setColor}
-        value={color}
-      />
+      <div className="space-y-6">
+        <ColorPicker colors={colors} label={t("demoTitle.forms.colorPicker")} onValueChange={setColor} value={color} />
+        <DemoRow label={t("demo.forms.pickerOpen")}>
+          {/* the controlled-open face: the manual shows the SV square, the
+              hue bar and the hex field without requiring a click */}
+          <div className="flex flex-wrap items-start gap-10">
+            <ColorPicker colors={colors} label={t("demoTitle.forms.colorPicker")} open value={color} />
+            <ColorPicker
+              colors={colors}
+              label={t("demoTitle.forms.colorPicker")}
+              onValueChange={setColor}
+              value={color}
+            />
+          </div>
+        </DemoRow>
+      </div>
     </DemoCard>
   );
 }

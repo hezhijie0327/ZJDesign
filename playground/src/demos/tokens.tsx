@@ -104,7 +104,7 @@ export function PhiDemo() {
         <div className="space-y-1.5">
           {TYPE_STEPS.map((step, i) => (
             <div className="flex items-baseline gap-4" key={step}>
-              <span className="w-24 font-mono text-xs text-ink-3">--text-{step}</span>
+              <span className="w-24 font-mono text-xs whitespace-nowrap text-ink-3">--text-{step}</span>
               <span className="w-14 font-mono text-xs text-ink-2">{typeValues[i]}</span>
               <span className="w-12 font-mono text-xs text-accent">{ratios(typeValues)[i]}</span>
               <span className="text-ink" style={{ fontSize: `var(--text-${step})` }}>
