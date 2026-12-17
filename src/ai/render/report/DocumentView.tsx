@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { Tape } from "@hezhijie0327/zjdesign/paper";
 import { Brain, ChevronDown, CircleAlert, LoaderCircle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Collapse } from "../../../components/index.ts";
-import { scrollIntoViewAnimated } from "../../../hooks/index.ts";
 import { useZjT } from "../../../i18n/index.ts";
 import { holdBackTail } from "../../../markdown/index.ts";
 import { META_TOGGLE } from "../../../styles/index.ts";
@@ -15,17 +13,18 @@ import { ThinkScroll } from "../ThinkScroll.tsx";
 
 /**
  * The REPORT document renderer: the run's outline becomes the document
- * (title + subtitle + a TOC + one rendered section per outline entry),
- * streamed section-by-section -- each section's markdown rides the same
+ * (title + subtitle + one rendered section per outline entry), streamed
+ * section-by-section -- each section's markdown rides the same
  * `MarkdownAnswer` pipeline as the single-write answer (GFM tables,
  * mermaid, KaTeX, citation chips), so a report is the answer contract,
- * typographically elevated.  A section still writing carries the live
- * spinner in the TOC and at its heading; a FAILED section (its stream
+ * typographically elevated.  The rails carry the outline navigation
+ * (AnswerToc); the document itself stays prose.  A section still writing
+ * carries the live spinner at its heading; a FAILED section (its stream
  * died -- the server's gap placeholder shipped) carries the warning
- * mark beside its heading; the TOC row scrolls to its section (the animated scroll -- rAF is not a safe primitive).  A
- * settled document carries the family postmark at its tail (DESIGN.md
- * §7 `.paper-postmark`, the LockScreen stamp's real-meta cousin): the
- * filing date + label, mono, deterministic 12° tilt, in flow.
+ * mark beside its heading.  A settled document carries the family
+ * postmark at its tail (DESIGN.md §7 `.paper-postmark`, the LockScreen
+ * stamp's real-meta cousin): the filing date + label, mono,
+ * deterministic 12° tilt, in flow.
  */
 
 /** The server's gap placeholder (the retired per-section synthesis owned
@@ -130,40 +129,6 @@ export function DocumentView({
   // directly -- a fresh anchorId closure would re-run the observer every render)
   const anchorPrefix = `zjs-report-${run.runNo}-`;
   const anchorId = (id: string) => `${anchorPrefix}${id}`;
-  const doneCount = useMemo(() => outline.sections.filter((s) => s.status === "done").length, [outline.sections]);
-  // scroll-spy: the TOC row of the section nearest the viewport top gets
-  // the active accent (IntersectionObserver -- rootMargin picks whichever
-  // section crosses the upper third of the document pane)
-  const [activeId, setActiveId] = useState<string | null>(null);
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") {
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const id = (entry.target as HTMLElement).id.replace(anchorPrefix, "");
-            setActiveId(id);
-          }
-        }
-      },
-      { rootMargin: "-15% 0px -70% 0px" },
-    );
-    for (const section of outline.sections) {
-      const el = document.getElementById(`${anchorPrefix}${section.id}`);
-      if (el) {
-        io.observe(el);
-      }
-    }
-    return () => {
-      io.disconnect();
-    };
-  }, [outline.sections, anchorPrefix]);
-  const jump = (id: string) => {
-    document.getElementById(anchorId(id)) &&
-      scrollIntoViewAnimated(document.getElementById(anchorId(id)) as HTMLElement);
-  };
   // the postmark's filing date: an ABSOLUTE local YYYY-MM-DD (a stamp is
   // bureaucratic, never relative) — deterministic per settle clock
   const stampDate = (() => {
@@ -195,51 +160,6 @@ export function DocumentView({
           </p>
         ) : null}
       </header>
-      {/* the TOC: the outline IS the progress surface -- pending hollow,
-          writing spinner, done clean; clicking jumps (animated, reduced-
-          motion aware).  The family paper ground (DESIGN.md §7): a torn
-          note with one tape corner -- the report's own quick-reference
-          slip, tape a SIBLING of the clipped note */}
-      <div className="relative mb-5">
-        <Tape className="w-16 bg-accent-soft/80" corner="start" seed={outline.title} />
-        <nav
-          aria-label={t("ai_report_toc")}
-          className="paper-note sticky top-6 max-h-[calc(100dvh-6rem)] overflow-y-auto px-4 py-3"
-        >
-          <ol className="space-y-1">
-            {outline.sections.map((section, index) => (
-              <li key={section.id}>
-                <button
-                  className={`group flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-start text-control transition-colors hover:bg-surface-2/70 ${
-                    activeId === section.id ? "bg-surface-2/70 font-medium text-accent" : "text-ink-2 hover:text-ink"
-                  }`}
-                  onClick={() => {
-                    jump(section.id);
-                  }}
-                  type="button"
-                >
-                  <span className="w-4 shrink-0 text-end font-mono text-xs tabular-nums text-ink-3">{index + 1}</span>
-                  <span className="min-w-0 flex-1 truncate" dir="auto">
-                    {section.title}
-                  </span>
-                  {section.status === "writing" ? (
-                    <LoaderCircle aria-hidden="true" className="size-3 shrink-0 animate-spin text-accent" />
-                  ) : section.status === "failed" ? (
-                    <CircleAlert aria-hidden="true" className="size-3 shrink-0 text-warning" />
-                  ) : section.status === "pending" ? (
-                    <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full border border-ink-3/50" />
-                  ) : null}
-                </button>
-              </li>
-            ))}
-          </ol>
-          {doneCount < outline.sections.length ? (
-            <p className="mt-1 px-1.5 text-xs text-ink-3">
-              {t("ai_report_progress", { done: String(doneCount), total: String(outline.sections.length) })}
-            </p>
-          ) : null}
-        </nav>
-      </div>
       {outline.sections.map((section) => {
         const raw = run.sections?.[section.id] ?? "";
         // the failed section's gap placeholder is the server's machine
