@@ -1,4 +1,6 @@
 import {
+  Badge,
+  Button,
   CommandPalette,
   CopyButton,
   IconButton,
@@ -7,12 +9,24 @@ import {
   LanguageToggle,
   PostNav,
   ShortcutLayer,
+  Spinner,
+  Switch,
+  Tag,
   ThemeToggle,
   useTheme,
 } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { AppShell, PageFrame } from "@hezhijie0327/zjdesign/layout";
-import { BTN_OUTLINE, BTN_PRIMARY, CARD_HOVER_LIFT, cn, EYEBROW, META } from "@hezhijie0327/zjdesign/styles";
+import {
+  BTN_OUTLINE,
+  BTN_PRIMARY,
+  CARD_HOVER_LIFT,
+  CHIP,
+  cn,
+  EYEBROW,
+  META,
+  MONO_CHIP,
+} from "@hezhijie0327/zjdesign/styles";
 import { Search } from "lucide-react";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { GROUPS, resolveRoute } from "./lib/demos.ts";
@@ -336,6 +350,30 @@ export function App() {
                   <Kbd>K</Kbd>
                   {t("search.title")}
                 </span>
+              </div>
+            </section>
+
+            {/* ── sampler:the ink verbs on the family paper, live ── */}
+            <section className="scroll-mt-24 border-line/70 border-t py-10" id="home-sampler">
+              <p className={EYEBROW}>{t("home.samplerTitle")}</p>
+              <h2 className="mt-1 font-serif text-xl font-bold text-ink">{t("home.samplerLead")}</h2>
+              <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface p-5">
+                <Button variant="primary">{t("home.samplerPrimary")}</Button>
+                <Button>{t("home.samplerOutline")}</Button>
+                <Button variant="ghost">{t("home.samplerGhost")}</Button>
+                <span className="h-6 w-px bg-line" aria-hidden="true" />
+                <Badge tone="ok" variant="soft">
+                  {t("home.samplerOk")}
+                </Badge>
+                <Badge tone="accent">{t("home.samplerAccent")}</Badge>
+                <Tag onClose={() => {}}>{t("home.samplerTag")}</Tag>
+                <span className={CHIP}>{t("home.samplerChip")}</span>
+                <span className={MONO_CHIP}>v0.4</span>
+                <span className="h-6 w-px bg-line" aria-hidden="true" />
+                <Kbd>⌘</Kbd>
+                <Kbd>K</Kbd>
+                <Switch checked onChange={() => {}} label={t("home.samplerSwitch")} />
+                <Spinner className="size-4" />
               </div>
             </section>
 
