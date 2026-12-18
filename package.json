@@ -219,7 +219,7 @@
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },
-  "packageManager": "pnpm@12.5.1",
+  "packageManager": "pnpm@12.29.0",
   "peerDependenciesMeta": {
     "@giscus/react": {
       "optional": true
