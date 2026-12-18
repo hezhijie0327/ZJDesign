@@ -524,6 +524,27 @@ details summary {
   min-width: 36rem;
 }
 
+/* Wide math never widens the page (DESIGN.md §8): KaTeX keeps every formula
+   on one line (nowrap + min-content inline-blocks), so a formula wider than
+   the reading column used to push the document's scrollWidth past the
+   viewport — mobile browsers then fit the whole layout below the viewport
+   width (the zoomed-out, smaller-than-the-frame symptom). Display formulas
+   scroll inside their block; inline formulas cap to the column and scroll
+   inside themselves. Unscoped on purpose: the React Markdown surfaces emit
+   raw KaTeX spans without the `.prose` class. */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.katex:not(.katex-display > .katex) {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+}
+
 .prose :where(img):not(:where([class~="not-prose"] *)) {
   cursor: zoom-in;
 }
