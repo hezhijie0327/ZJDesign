@@ -7,6 +7,7 @@ import {
   CHIP_OUTLINE,
   CHIP_OUTLINE_IDLE,
   cn,
+  INPUT,
   INPUT_IDLE,
   INPUT_INVALID,
   MENU,
@@ -268,7 +269,8 @@ export function Dropdown({
         className={
           variant === "field"
             ? cn(
-                "inline-flex h-10 w-full min-w-32 items-center justify-between gap-2 px-3 text-left",
+                INPUT,
+                "inline-flex h-10 w-full min-w-32 cursor-pointer items-center justify-between gap-2 text-left",
                 invalid ? INPUT_INVALID : INPUT_IDLE,
                 disabled && "opacity-40",
                 triggerClassName ?? "",
