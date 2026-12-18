@@ -41,6 +41,8 @@ export const ZJ_ZH_CN: Record<ZjStringKey, string> = {
   "datepicker.prevMonth": "上个月",
   "datepicker.nextMonth": "下个月",
   "datepicker.isoWeek": "ISO 周数",
+  "timepicker.hour": "小时",
+  "timepicker.minute": "分钟",
   "comparison.yes": "是",
   "comparison.no": "否",
   "imageselect.clear": "清除",

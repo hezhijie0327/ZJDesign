@@ -141,6 +141,7 @@ export { TabButton, type TabButtonProps, type TabItem, Tabs, type TabsProps } fr
 export { TagList, type TagListProps } from "./TagList/index.ts";
 export { Textarea, type TextareaProps } from "./Textarea/index.ts";
 export { LanguageToggle, ThemeToggle } from "./ThemeToggle/index.ts";
+export { TimePicker, type TimePickerProps } from "./TimePicker/index.ts";
 export { getToasts, subscribeToasts, Toaster, type ToastItem, toast } from "./Toast/index.ts";
 export { ToggleGroup, type ToggleGroupItem, type ToggleGroupProps } from "./ToggleGroup/index.ts";
 export { Tooltip, type TooltipProps, type TooltipSide } from "./Tooltip/index.ts";

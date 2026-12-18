@@ -41,6 +41,8 @@ export const ZJ_EN = {
   "datepicker.prevMonth": "Previous month",
   "datepicker.nextMonth": "Next month",
   "datepicker.isoWeek": "ISO week",
+  "timepicker.hour": "Hour",
+  "timepicker.minute": "Minute",
   "comparison.yes": "Yes",
   "comparison.no": "No",
   "imageselect.clear": "Clear",
