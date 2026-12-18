@@ -17,15 +17,36 @@ import { memo, type ReactNode, useCallback, useMemo, useRef } from "react";
 import { splitBlocks } from "../../markdown/blockSplit.ts";
 import { Markdown as FamilyMarkdown } from "../../markdown/index.ts";
 import { holdBackTail } from "../../markdown/plugins.ts";
+import { type SmoothPreset, useSmoothText } from "../../markdown/smoothText.ts";
 import { LightboxRoot } from "../../media/index.ts";
 import { AnswerGallery, renderWithGalleries } from "./AnswerGallery.tsx";
 import type { AiSearchGallery, AiSourceMeta } from "./aiOverview.ts";
 import { markdownComponents } from "./markdownComponents.tsx";
 
+/** One rendered markdown block; memoized on its own text so a growing tail
+    never re-renders the finished blocks above it. */
+const AnswerBlock = memo(function AnswerBlock({
+  text,
+  components,
+  streamChars = false,
+}: {
+  text: string;
+  components: Record<string, (props: Record<string, unknown>) => ReactNode>;
+  streamChars?: boolean;
+}) {
+  return (
+    <FamilyMarkdown components={components} normalize streamChars={streamChars}>
+      {text}
+    </FamilyMarkdown>
+  );
+});
+
 /** One markdown segment of the answer, split into top-level blocks: each
     mounts under its stable startOffset key (the fade runs exactly once per
     block — replays and measurement churn never re-animate frozen blocks),
-    and the open tail holds its unpaired syntax back until settle. */
+    and the open tail holds its unpaired syntax back until settle.  While
+    the stream is open the tail block also gets the per-character fade
+    (streamChars) — newly revealed characters fade in one by one. */
 function StreamBlocks({
   text,
   settled,
@@ -33,7 +54,7 @@ function StreamBlocks({
 }: {
   text: string;
   settled: boolean;
-  body: (text: string, key: string) => ReactNode;
+  body: (text: string, key: string, streamChars: boolean) => ReactNode;
 }) {
   const blocks = useMemo(() => splitBlocks(text), [text]);
   return (
@@ -43,7 +64,7 @@ function StreamBlocks({
         const visible = isTail ? holdBackTail(block.raw, false) : block.raw;
         return (
           <div className="animate-fade-up" key={block.startOffset}>
-            {body(visible, `block-${block.startOffset}`)}
+            {body(visible, `block-${block.startOffset}`, isTail)}
           </div>
         );
       })}
@@ -65,11 +86,17 @@ export const MarkdownAnswer = memo(function MarkdownAnswer({
   settled,
   galleries,
   figureLightbox = false,
+  smoothing = "balanced",
 }: {
   markdown: string;
   meta: AiSourceMeta[];
   onCite?: (index: number) => void;
   settled: boolean;
+  /** The streaming reveal pace: "balanced" (default) / "silky" reveal the
+   *  text at a steady character pace while the stream is open;
+   *  "realtime" shows the wire chunks as they arrive (the char fade only).
+   *  Settled answers always render verbatim. */
+  smoothing?: SmoothPreset;
   /** the run's validated inline image groups -- the answer's
       {{zjs-gallery:i}} placeholders render these in place */
   galleries?: AiSearchGallery[][];
@@ -89,15 +116,14 @@ export const MarkdownAnswer = memo(function MarkdownAnswer({
     [meta, stableOnCite, settled, figureLightbox],
   );
   const body = useCallback(
-    (text: string, key: string) => (
-      <FamilyMarkdown components={components} key={key} normalize>
-        {text}
-      </FamilyMarkdown>
+    (text: string, key: string, streamChars: boolean) => (
+      <AnswerBlock components={components} key={key} streamChars={streamChars} text={text} />
     ),
     [components],
   );
+  const smooth = useSmoothText(markdown, settled, smoothing);
   const content = renderWithGalleries(
-    markdown,
+    smooth,
     galleries,
     (text, key) => <StreamBlocks body={body} key={key} settled={settled} text={text} />,
     (index, key) => <AnswerGallery gallery={galleries?.[index] ?? EMPTY_GALLERY} key={key} onCite={stableOnCite} />,

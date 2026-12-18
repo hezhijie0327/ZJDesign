@@ -28,6 +28,7 @@ import { normalizeEmphasis, SHARED_REMARK, translateFlowToMermaid, translateSequ
 import { rehypeRawAllow } from "./rawHtml.ts";
 import { StlBlock } from "./StlBlock.tsx";
 import { slugifyHeading } from "./slug.ts";
+import { rehypeStreamChars } from "./streamChars.ts";
 
 /** Module-level singleton: a stable identity for the mapping — a fresh
  *  object per render makes react-markdown rebuild the whole tree on every
@@ -82,6 +83,10 @@ export interface MarkdownProps {
   lightbox?: boolean;
   /** Accessible labels forwarded to the lightbox viewer */
   lightboxLabels?: Parameters<typeof LightboxRoot>[0]["labels"];
+  /** Streaming tail block: wrap every prose character in its own span so
+   *  newly revealed characters fade in on mount (the streamdown reveal;
+   *  code and math stay whole).  Settled blocks never pass it. */
+  streamChars?: boolean;
 }
 
 /** The family static markdown renderer. */
@@ -93,6 +98,7 @@ export function Markdown({
   components,
   lightbox,
   lightboxLabels,
+  streamChars = false,
 }: MarkdownProps) {
   const text = normalize ? normalizeEmphasis(children) : children;
   const needsMath = MATH_FENCE.test(text);
@@ -107,10 +113,10 @@ export function Markdown({
   // math = [remarkPlugins, rehypePlugins] — spread each list separately;
   // passing the tuple itself lands as an empty preset and crashes unified
   const remarkPlugins = useMemo(() => (math ? [...math[0], ...sharedRemark] : sharedRemark), [math, sharedRemark]);
-  const rehypePlugins = useMemo<PluggableList>(
-    () => (allowHtml ? [...(math?.[1] ?? []), ...rehypeRawAllow] : (math?.[1] ?? [])),
-    [math, allowHtml],
-  );
+  const rehypePlugins = useMemo<PluggableList>(() => {
+    const base = allowHtml ? [...(math?.[1] ?? []), ...rehypeRawAllow] : (math?.[1] ?? []);
+    return streamChars ? [...base, rehypeStreamChars] : base;
+  }, [math, allowHtml, streamChars]);
 
   const familyMap = lightbox ? FAMILY_MAP_LIGHTBOX : FAMILY_MAP;
   const body = (

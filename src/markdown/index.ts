@@ -37,3 +37,5 @@ export { StlBlock } from "./StlBlock.tsx";
 export { Streamdown, type StreamdownProps } from "./Streamdown.tsx";
 export { type CodeHighlighterOptions, createCodeHighlighter, SHIKI_DARK, SHIKI_LIGHT } from "./shiki.ts";
 export { extractToc, slugifyHeading, type TocItem as SlugTocItem } from "./slug.ts";
+export { type SmoothPreset, settleRevealBound, useSmoothText } from "./smoothText.ts";
+export { rehypeStreamChars } from "./streamChars.ts";

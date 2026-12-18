@@ -624,3 +624,11 @@ details summary {
   font-size: calc(var(--prose-size) * 0.8485);
   line-height: var(--prose-leading);
 }
+
+/* The streaming tail's per-character fade (the streamdown reveal): the
+   open streaming block's prose text mounts one character per span; a span
+   fades in once on mount, frozen characters never re-animate.  The
+   keyframes live in tokens.css (fade-in). */
+.zjs-stream-char {
+  animation: fade-in var(--dur-fast) var(--ease-standard) both;
+}
