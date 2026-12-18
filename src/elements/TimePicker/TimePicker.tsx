@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useZjT } from "../../i18n/index.ts";
 import { cn, SCROLLBAR_NONE } from "../../styles/index.ts";
 import { Popover } from "../Popover/index.ts";
@@ -56,7 +56,6 @@ export function TimePicker({
   const [inner, setInner] = useState(defaultValue ?? "");
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
   const id = useId();
 
   const current = value ?? inner;
@@ -84,15 +83,15 @@ export function TimePicker({
     setOpen(false);
   };
 
-  // keep the highlighted hour/minute visible inside the capped columns
-  useEffect(() => {
-    if (!open) return;
-    const panel = panelRef.current;
-    const selected = panel?.querySelector('[aria-selected="true"]');
+  // the panel mounts one render after the trigger opens (Popover's exit
+  // presence), so the selected row scrolls once the panel ref attaches
+  const attachPanel = (node: HTMLDivElement | null) => {
+    if (!node) return;
+    const selected = node.querySelector('[aria-selected="true"]');
     if (selected instanceof HTMLElement) {
       selected.scrollIntoView({ block: "nearest", behavior: "instant" });
     }
-  }, [open]);
+  };
 
   return (
     <span className={cn("relative inline-flex w-full", className)}>
@@ -114,7 +113,7 @@ export function TimePicker({
         {current || label}
       </button>
       <Popover align="start" anchorRef={ref} className="w-56 p-3" onClose={() => setOpen(false)} open={open}>
-        <div aria-label={label} ref={panelRef} role="dialog">
+        <div aria-label={label} ref={attachPanel} role="dialog">
           <div className="mb-2 grid grid-cols-2 gap-2 text-center font-mono text-chip text-ink-3">
             <span>{t("timepicker.hour")}</span>
             <span>{t("timepicker.minute")}</span>
