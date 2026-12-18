@@ -43,3 +43,34 @@ describe("Tabs touch variant", () => {
     expect(onSelect).toHaveBeenLastCalledWith("c", expect.anything());
   });
 });
+
+describe("Tabs selection scroll", () => {
+  it("scrolls only the horizontal scroller, and only when the selection changes", () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, "scrollIntoView");
+    const ui = (selected: string) => (
+      <div style={{ overflowX: "auto" }}>
+        <Tabs idPrefix="t" onSelect={() => {}} selected={selected} tabs={tabs} variant="touch" />
+      </div>
+    );
+    const { rerender } = render(ui("a"));
+    const scroller = screen.getByRole("tablist").parentElement as HTMLDivElement;
+    const scrollBy = vi.fn();
+    scroller.scrollBy = scrollBy;
+    Object.defineProperty(scroller, "scrollWidth", { configurable: true, value: 300 });
+    Object.defineProperty(scroller, "clientWidth", { configurable: true, value: 200 });
+    scroller.getBoundingClientRect = () => new DOMRect(0, 0, 200, 40);
+    const gamma = screen.getByRole("tab", { name: "Gamma" });
+    gamma.getBoundingClientRect = () => new DOMRect(180, 0, 80, 32);
+
+    rerender(ui("c"));
+    expect(scrollBy).toHaveBeenCalledTimes(1);
+    expect(scrollBy).toHaveBeenLastCalledWith({ behavior: "smooth", left: 60 });
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    // a parent re-render with the same selection must not move any scroller
+    rerender(ui("c"));
+    expect(scrollBy).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    scrollIntoView.mockRestore();
+  });
+});

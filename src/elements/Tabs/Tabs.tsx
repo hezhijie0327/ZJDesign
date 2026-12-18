@@ -134,13 +134,44 @@ export function Tabs<Id extends string>({
   // the row lives in whatever scroller the host provides — when that row
   // overflows, the selected tab can sit outside the visible strip (the
   // ZJStudio bench tabs cut their last tab mid-glyph at 375px). Reel it in
-  // after every render (the DOM carries the selection); nearest means a
-  // visible tab costs no movement.
+  // on selection changes only -- and scroll the HORIZONTAL scroller itself:
+  // scrollIntoView also walks vertical ancestors, which yanked a drawer body
+  // back to the top whenever a parent re-rendered with the strip off-screen.
   const rowRef = useRef<HTMLDivElement>(null);
+  const selectionKey = `${selected}:${tabs.length}`;
+  const lastSelectionKey = useRef<string | null>(null);
   useEffect(() => {
-    const current = rowRef.current?.querySelector<HTMLElement>('[aria-selected="true"], [aria-pressed="true"]');
-    current?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
-  });
+    if (lastSelectionKey.current === selectionKey) {
+      return;
+    }
+    const row = rowRef.current;
+    if (!row) {
+      return;
+    }
+    const current = row.querySelector<HTMLElement>('[aria-selected="true"], [aria-pressed="true"]');
+    if (!current) {
+      return;
+    }
+    lastSelectionKey.current = selectionKey;
+    let scroller: HTMLElement | null = row;
+    while (scroller) {
+      const overflowX = getComputedStyle(scroller).overflowX;
+      if ((overflowX === "auto" || overflowX === "scroll") && scroller.scrollWidth > scroller.clientWidth) {
+        break;
+      }
+      scroller = scroller.parentElement;
+    }
+    if (!scroller) {
+      return;
+    }
+    const tabRect = current.getBoundingClientRect();
+    const boxRect = scroller.getBoundingClientRect();
+    if (tabRect.left < boxRect.left) {
+      scroller.scrollBy({ left: tabRect.left - boxRect.left, behavior: "smooth" });
+    } else if (tabRect.right > boxRect.right) {
+      scroller.scrollBy({ left: tabRect.right - boxRect.right, behavior: "smooth" });
+    }
+  }, [selectionKey]);
 
   if (variant === "touch") {
     const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
