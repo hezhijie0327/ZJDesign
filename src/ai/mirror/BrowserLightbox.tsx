@@ -8,12 +8,12 @@
     and the frame forwards pointer/typing input -- regardless of whether a
     wait_user window is open or which session the model is driving. */
 
-import { Check, ExternalLink, Keyboard, X } from "lucide-react";
+import { ArrowUp, Check, ExternalLink, Keyboard, MousePointerClick, X } from "lucide-react";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useDialogFocus } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { CARD, CHIP_BTN, CHIP_SOLID, cn, INPUT, INPUT_IDLE, STATUS_CHIP } from "../../styles/index.ts";
+import { CARD, CHIP_BTN, CHIP_SOLID, cn, STATUS_CHIP } from "../../styles/index.ts";
 import type { BrowserInputAction } from "../browserInput.ts";
 import {
   ActionMark,
@@ -377,12 +377,13 @@ export function BrowserLightbox({
             ) : null}
           </div>
         </div>
-        {/* the keyboard bar: click a field in the page, type here, Enter
-            sends to the session; the keycap forwards Escape; Done hands
-            the page back to the model (wait window only) */}
-        <div className="flex shrink-0 items-center gap-2 border-t border-line bg-surface px-2.5 py-2">
+        {/* the keyboard bar: type IME/Chinese text here and send it to the
+            session (direct typing already reaches the page while the frame
+            is focused); the Esc keycap forwards Escape; Done hands the
+            page back to the model (wait window only) */}
+        <div className="flex shrink-0 items-center gap-2 border-t border-line/80 bg-surface px-3 py-2.5">
           <form
-            className="relative flex min-w-0 flex-1 items-center"
+            className="flex min-w-0 flex-1 items-center gap-1.5 rounded-xl border border-line bg-surface-2/40 py-1 pe-1 ps-3 transition-colors focus-within:border-accent/60 focus-within:bg-surface focus-within:ring-2 focus-within:ring-accent/15"
             onSubmit={(event) => {
               event.preventDefault();
               if (draft.trim()) {
@@ -391,17 +392,17 @@ export function BrowserLightbox({
               }
             }}
           >
-            <Keyboard aria-hidden="true" className="pointer-events-none absolute start-3 size-3.5 text-ink-3" />
+            <Keyboard aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
             <input
               aria-label={t("ai_browser_type_hint")}
-              className={cn(INPUT, INPUT_IDLE, "h-9 w-full pe-12 ps-8 text-control")}
+              className="h-8 min-w-0 flex-1 bg-transparent px-1 text-[13px] text-ink outline-none placeholder:text-ink-3"
               onChange={(event) => setDraft(event.target.value)}
               placeholder={t("ai_browser_type_hint")}
               value={draft}
             />
             <button
               aria-label={t("ai_browser_kb_esc")}
-              className="absolute end-1.5 flex h-6 items-center rounded-md border border-line bg-surface-2 px-1.5 font-mono text-xs leading-none text-ink-3 transition-colors hover:border-accent hover:text-accent"
+              className="hidden h-7 shrink-0 items-center rounded-lg border border-line bg-surface px-2 font-mono text-[11px] leading-none text-ink-3 transition-colors hover:border-accent hover:text-accent sm:inline-flex"
               onClick={() => {
                 forward({ type: "key", key: "Escape" });
               }}
@@ -410,10 +411,19 @@ export function BrowserLightbox({
             >
               Esc
             </button>
+            <button
+              aria-label={t("ai_browser_send")}
+              className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover active:scale-[0.97] disabled:pointer-events-none disabled:bg-surface-2 disabled:text-ink-3"
+              disabled={!draft.trim()}
+              title={t("ai_browser_send")}
+              type="submit"
+            >
+              <ArrowUp aria-hidden="true" className="size-4" />
+            </button>
           </form>
           {waiting ? (
             <button
-              className={cn(CHIP_SOLID, "h-9 shrink-0 px-4")}
+              className={cn(CHIP_SOLID, "h-10 shrink-0 px-4")}
               onClick={finishAndClose}
               title={t("ai_browser_done_hint")}
               type="button"
@@ -422,7 +432,10 @@ export function BrowserLightbox({
               {t("ai_browser_done")}
             </button>
           ) : (
-            <span className="hidden shrink-0 px-1 text-xs text-ink-3 lg:block">{t("ai_browser_control_hint")}</span>
+            <span className="hidden shrink-0 items-center gap-1.5 ps-1 text-[11px] text-ink-3 md:inline-flex">
+              <MousePointerClick aria-hidden="true" className="size-3.5" />
+              {t("ai_browser_control_hint")}
+            </span>
           )}
         </div>
       </div>
