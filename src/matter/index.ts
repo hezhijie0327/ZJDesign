@@ -161,6 +161,13 @@ export {
 } from "./run/index.ts";
 export { SiteNav, type SiteNavItem, type SiteNavLabels, type SiteNavProps } from "./SiteNav/index.ts";
 export {
+  coTagGraph,
+  type TagGraph,
+  TagGraphCard,
+  type TagGraphEdge,
+  type TagGraphNode,
+} from "./TagGraphCard/index.ts";
+export {
   formatTokens,
   UsageFooter,
   type UsageFooterProps,
