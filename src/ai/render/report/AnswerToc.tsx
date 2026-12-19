@@ -169,24 +169,26 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
       {/* the same module-header voice as every rail card (RunHeader):
           icon 4.5 + text-base semibold — never a lone mono eyebrow */}
       <RunHeader icon={ListTree} title={label ?? t("toc.label")} />
-      <ul className="mt-3 space-y-0.5 border-l border-line">
-        {rows.map((row, index) => (
-          <li key={`${index}-${row.text}`}>
-            <button
-              className={cn(
-                "-ml-px block w-full cursor-pointer border-l border-transparent py-1.5 text-start text-control text-ink-3 transition-colors hover:border-accent hover:text-ink",
-                row.depth === 3 ? "pl-7" : "pl-4",
-              )}
-              onClick={() => {
-                jump(row);
-              }}
-              type="button"
-            >
-              {row.text}
-            </button>
-          </li>
-        ))}
-      </ul>
+      <div className="mt-3 rounded-xl border border-line/80 bg-surface-2/20 p-1.5">
+        <ul className="space-y-0.5">
+          {rows.map((row, index) => (
+            <li key={`${index}-${row.text}`}>
+              <button
+                className="flex w-full cursor-pointer items-start gap-2 rounded-lg px-2 py-1.5 text-start text-control leading-relaxed text-ink-2 transition-colors hover:bg-surface-2/60 hover:text-ink"
+                onClick={() => {
+                  jump(row);
+                }}
+                type="button"
+              >
+                <span className="mt-0.5 shrink-0 font-mono text-[11px] tabular-nums text-ink-3">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span className={cn("min-w-0 flex-1 break-words", row.depth === 3 && "ps-3")}>{row.text}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

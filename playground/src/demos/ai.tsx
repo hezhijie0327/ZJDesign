@@ -108,7 +108,7 @@ const DECISION_FIXTURES: AiDecision[] = [
     ms: 641,
   },
   {
-    purpose: "read_gate",
+    purpose: "evidence",
     target: "Source sufficiency — the paper-tokens subtask",
     answer: {
       enough: { type: "noul", noul: 0.92 },

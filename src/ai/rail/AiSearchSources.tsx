@@ -321,7 +321,7 @@ function SourceCard({
     // the body below is the text column + the type's media -- the same
     // pieces the results column renders.
     <div
-      className="group relative rounded-2xl p-3 transition-colors hover:bg-surface sm:p-4"
+      className="group relative rounded-xl border border-line/80 bg-surface-2/20 p-3 transition-colors hover:border-line hover:bg-surface-2/40"
       data-ai-cited={cited || undefined}
       data-ai-n={source.n}
     >
@@ -651,7 +651,7 @@ export function AiSearchSourcesSkeleton() {
         {/* one REAL card's resting height (title 2 lines + snippet slot +
             meta row) -- the swap must not grow the rail */}
         {[0, 1, 2, 3].map((i) => (
-          <div className="h-[188px] animate-pulse rounded-lg bg-surface-2/70" key={i} />
+          <div className="h-[190px] animate-pulse rounded-xl border border-line/80 bg-surface-2/40" key={i} />
         ))}
       </div>
     </section>

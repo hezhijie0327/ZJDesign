@@ -88,6 +88,61 @@ function citeHandlers(onCiteN: (n: number) => void) {
   };
 }
 
+/** One finding row: a soft verdict card (the same rail-card language as
+    the decisions card) -- status mark + snippet + meta tags. */
+function FactRow({ fact, onCiteN }: { fact: LedgerFact; onCiteN: (n: number) => void }) {
+  const t = useZjT();
+  return (
+    <li>
+      <div className="rounded-xl border border-line/80 bg-surface-2/20 px-2.5 py-2">
+        <div className="flex items-start gap-2">
+          {fact.status === "active" ? (
+            <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent/70" />
+          ) : fact.status === "retracted" ? (
+            <CircleAlert aria-hidden="true" className="mt-0.5 size-3 shrink-0 text-warning" />
+          ) : (
+            <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-ink-3/40" />
+          )}
+          <div className="min-w-0 flex-1">
+            <div {...citeHandlers(onCiteN)}>
+              <Snippet
+                className={fact.status === "active" ? "" : "text-ink-3 line-through decoration-ink-3/60"}
+                contentHtml={factHtml(fact.text, asAiTranslate(t))}
+                textClass="text-control leading-relaxed text-ink-2"
+              />
+            </div>
+            <FactMeta fact={fact} />
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/** One gap row: a soft verdict card with the open/closed mark. */
+function GapRow({ gap, onCiteN }: { gap: LedgerGap; onCiteN: (n: number) => void }) {
+  const t = useZjT();
+  return (
+    <li>
+      <div className="rounded-xl border border-line/80 bg-surface-2/20 px-2.5 py-2">
+        <div className="flex items-start gap-2">
+          {gap.status === "open" ? (
+            <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
+          ) : (
+            <Check aria-hidden="true" className="mt-0.5 size-3 shrink-0 text-ok" />
+          )}
+          <div className="min-w-0 flex-1" {...citeHandlers(onCiteN)}>
+            <Snippet
+              contentHtml={gapHtml(gap, asAiTranslate(t))}
+              textClass={`text-control leading-relaxed ${gap.status === "open" ? "text-ink" : "text-ink-3"}`}
+            />
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+}
+
 /** The BELIEF LEDGER card (Findings): what the sources ESTABLISHED --
     active facts carry the accent dot, superseded stay struck, retracted
     ones drop their claim; each fact renders through the SAME measured
@@ -118,51 +173,15 @@ export function FindingsCard({
   return (
     <div className="mb-5">
       <RunHeader count={active.length} icon={NotebookPen} title={t("ai_findings_card")} />
-      <ul className="mt-3 space-y-1.5">
+      <ul className="mt-3 space-y-2">
         {factView.map((fact) => (
-          <li className="flex items-start gap-2" key={fact.id}>
-            {fact.status === "active" ? (
-              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent/70" />
-            ) : fact.status === "retracted" ? (
-              <CircleAlert aria-hidden="true" className="mt-0.5 size-3 shrink-0 text-warning" />
-            ) : (
-              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-ink-3/40" />
-            )}
-            <div className="min-w-0 flex-1">
-              <div {...citeHandlers(onCiteN)}>
-                <Snippet
-                  className={fact.status === "active" ? "" : "text-ink-3 line-through decoration-ink-3/60"}
-                  contentHtml={factHtml(fact.text, asAiTranslate(t))}
-                  textClass="text-control leading-relaxed text-ink-2"
-                />
-              </div>
-              <FactMeta fact={fact} />
-            </div>
-          </li>
+          <FactRow fact={fact} key={fact.id} onCiteN={onCiteN} />
         ))}
       </ul>
-      <Collapse className={expanded && factExtra.length > 0 ? "mt-1.5" : ""} open={expanded && factExtra.length > 0}>
-        <ul className="space-y-1.5">
+      <Collapse className={expanded && factExtra.length > 0 ? "mt-2" : ""} open={expanded && factExtra.length > 0}>
+        <ul className="space-y-2">
           {factExtra.map((fact) => (
-            <li className="flex items-start gap-2" key={fact.id}>
-              {fact.status === "active" ? (
-                <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent/70" />
-              ) : fact.status === "retracted" ? (
-                <CircleAlert aria-hidden="true" className="mt-0.5 size-3 shrink-0 text-warning" />
-              ) : (
-                <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-ink-3/40" />
-              )}
-              <div className="min-w-0 flex-1">
-                <div {...citeHandlers(onCiteN)}>
-                  <Snippet
-                    className={fact.status === "active" ? "" : "text-ink-3 line-through decoration-ink-3/60"}
-                    contentHtml={factHtml(fact.text, asAiTranslate(t))}
-                    textClass="text-control leading-relaxed text-ink-2"
-                  />
-                </div>
-                <FactMeta fact={fact} />
-              </div>
-            </li>
+            <FactRow fact={fact} key={fact.id} onCiteN={onCiteN} />
           ))}
         </ul>
       </Collapse>
@@ -228,39 +247,15 @@ export function GapsCard({
           </button>
         ) : null}
       </div>
-      <ul className="mt-3 space-y-1.5">
+      <ul className="mt-3 space-y-2">
         {gapView.map((gap) => (
-          <li className="flex items-start gap-2" key={gap.id}>
-            {gap.status === "open" ? (
-              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
-            ) : (
-              <Check aria-hidden="true" className="mt-0.5 size-3 shrink-0 text-ok" />
-            )}
-            <div className="min-w-0 flex-1" {...citeHandlers(onCiteN)}>
-              <Snippet
-                contentHtml={gapHtml(gap, asAiTranslate(t))}
-                textClass={`text-control leading-relaxed ${gap.status === "open" ? "text-ink" : "text-ink-3"}`}
-              />
-            </div>
-          </li>
+          <GapRow gap={gap} key={gap.id} onCiteN={onCiteN} />
         ))}
       </ul>
-      <Collapse className={expanded && gapExtra.length > 0 ? "mt-1.5" : ""} open={expanded && gapExtra.length > 0}>
-        <ul className="space-y-1.5">
+      <Collapse className={expanded && gapExtra.length > 0 ? "mt-2" : ""} open={expanded && gapExtra.length > 0}>
+        <ul className="space-y-2">
           {gapExtra.map((gap) => (
-            <li className="flex items-start gap-2" key={gap.id}>
-              {gap.status === "open" ? (
-                <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
-              ) : (
-                <Check aria-hidden="true" className="mt-0.5 size-3 shrink-0 text-ok" />
-              )}
-              <div className="min-w-0 flex-1" {...citeHandlers(onCiteN)}>
-                <Snippet
-                  contentHtml={gapHtml(gap, asAiTranslate(t))}
-                  textClass={`text-control leading-relaxed ${gap.status === "open" ? "text-ink" : "text-ink-3"}`}
-                />
-              </div>
-            </li>
+            <GapRow gap={gap} key={gap.id} onCiteN={onCiteN} />
           ))}
         </ul>
       </Collapse>
