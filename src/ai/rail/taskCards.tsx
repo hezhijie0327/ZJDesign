@@ -30,7 +30,7 @@ export function TaskCard({
   return (
     <div className="mb-5">
       <RunHeader count={`${done}/${plan.length}`} icon={ListTodo} title={t("ai_task_card")} />
-      <ul className="mt-3 space-y-2">
+      <ul className="mt-3 space-y-1.5">
         {plan.map((task, index) => (
           <TaskItem key={`${index}-${task.title}`} live={live} onCiteN={onCiteN} task={task} />
         ))}
@@ -67,82 +67,80 @@ function TaskItem({
   const sourceCount = task.sources?.length ?? 0;
   return (
     <li>
-      <div className="rounded-xl border border-line/80 bg-surface-2/20 px-2.5 py-2 transition-colors hover:border-line hover:bg-surface-2/35">
-        <div className="flex items-start gap-2 text-control">
-          <span className="sr-only">
-            {t(
-              task.status === "done"
-                ? "ai_task_status_done"
-                : task.status === "active"
-                  ? "ai_task_status_active"
-                  : task.status === "missed"
-                    ? "ai_task_status_missed"
-                    : "ai_task_status_pending",
-            )}
-          </span>
-          <span className="mt-0.5 flex shrink-0 items-center justify-center">
-            {task.status === "done" ? (
-              <Check aria-hidden="true" className="size-3 text-ok" />
-            ) : task.status === "active" ? (
-              /* the ping animates ONLY while the run streams: a settled run's
+      <div className="flex items-start gap-2 text-control">
+        <span className="sr-only">
+          {t(
+            task.status === "done"
+              ? "ai_task_status_done"
+              : task.status === "active"
+                ? "ai_task_status_active"
+                : task.status === "missed"
+                  ? "ai_task_status_missed"
+                  : "ai_task_status_pending",
+          )}
+        </span>
+        <span className="mt-0.5 flex shrink-0 items-center justify-center">
+          {task.status === "done" ? (
+            <Check aria-hidden="true" className="size-3 text-ok" />
+          ) : task.status === "active" ? (
+            /* the ping animates ONLY while the run streams: a settled run's
                 never-finished subtask must not leave a permanent animation
                 on the page (the occluded-webview jam feeder) */
-              <PingDot live={live} />
-            ) : task.status === "missed" ? (
-              <CircleAlert aria-hidden="true" className="size-3 text-warning" />
-            ) : (
-              <PingDot state="pending" />
-            )}
-          </span>
-          <div className="min-w-0 flex-1">
-            {/* reserveSpace={false}: plan rows are one-liners — the snippet's
+            <PingDot live={live} />
+          ) : task.status === "missed" ? (
+            <CircleAlert aria-hidden="true" className="size-3 text-warning" />
+          ) : (
+            <PingDot state="pending" />
+          )}
+        </span>
+        <div className="min-w-0 flex-1">
+          {/* reserveSpace={false}: plan rows are one-liners — the snippet's
               fixed 24px toggle slot under each read as unexplained spacing
               between plan items */}
-            <Snippet
-              contentHtml={escapeHtml(task.title)}
-              reserveSpace={false}
-              textClass={`text-control leading-relaxed ${task.status === "done" ? "text-ink-3" : "text-ink"}`}
+          <Snippet
+            contentHtml={escapeHtml(task.title)}
+            reserveSpace={false}
+            textClass={`text-control leading-relaxed ${task.status === "done" ? "text-ink-3" : "text-ink"}`}
+          />
+          {task.status === "missed" ? (
+            <span className="whitespace-nowrap text-xs text-warning">{t("ai_task_missed")}</span>
+          ) : null}
+        </div>
+        {task.status === "done" && sourceCount > 0 ? (
+          <button
+            aria-expanded={sourcesOpen}
+            className="flex shrink-0 items-center gap-0.5 text-xs tabular-nums text-ink-3 transition-colors hover:text-accent"
+            onClick={() => {
+              setSourcesOpen(!sourcesOpen);
+            }}
+            type="button"
+          >
+            {t(sourceCount === 1 ? "ai_task_source_one" : "ai_task_sources", {
+              n: String(sourceCount),
+            })}
+            <ChevronDown
+              aria-hidden="true"
+              className={`size-3 transition-transform ${sourcesOpen ? "rotate-180" : ""}`}
             />
-            {task.status === "missed" ? (
-              <span className="whitespace-nowrap text-xs text-warning">{t("ai_task_missed")}</span>
-            ) : null}
-          </div>
-          {task.status === "done" && sourceCount > 0 ? (
+          </button>
+        ) : null}
+      </div>
+      <Collapse className={sourcesOpen && sourceCount > 0 ? "mt-1" : ""} open={sourcesOpen && sourceCount > 0}>
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-1 ps-5">
+          {(task.sources ?? []).map((n) => (
             <button
-              aria-expanded={sourcesOpen}
-              className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-surface-2 px-1.5 py-0.5 text-[11px] font-medium leading-4 tabular-nums text-ink-3 transition-colors hover:text-accent"
+              className="rounded-md border border-line bg-surface-2/50 px-1.5 py-px text-xs leading-4 text-ink-2 transition-colors hover:border-accent/50 hover:text-accent"
+              key={n}
               onClick={() => {
-                setSourcesOpen(!sourcesOpen);
+                onCiteN?.(n);
               }}
               type="button"
             >
-              {t(sourceCount === 1 ? "ai_task_source_one" : "ai_task_sources", {
-                n: String(sourceCount),
-              })}
-              <ChevronDown
-                aria-hidden="true"
-                className={`size-3 transition-transform ${sourcesOpen ? "rotate-180" : ""}`}
-              />
+              #{n}
             </button>
-          ) : null}
+          ))}
         </div>
-        <Collapse className={sourcesOpen && sourceCount > 0 ? "mt-1.5" : ""} open={sourcesOpen && sourceCount > 0}>
-          <div className="flex flex-wrap items-center gap-x-1 gap-y-1 ps-5">
-            {(task.sources ?? []).map((n) => (
-              <button
-                className="rounded-md border border-line bg-surface-2/50 px-1.5 py-px text-xs leading-4 text-ink-2 transition-colors hover:border-accent/50 hover:text-accent"
-                key={n}
-                onClick={() => {
-                  onCiteN?.(n);
-                }}
-                type="button"
-              >
-                #{n}
-              </button>
-            ))}
-          </div>
-        </Collapse>
-      </div>
+      </Collapse>
     </li>
   );
 }
