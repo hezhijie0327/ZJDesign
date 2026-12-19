@@ -427,6 +427,9 @@ export type AiSearchStep =
       /** rounds summarized / preserved verbatim (micro: 0) */
       summarized: number;
       kept: number;
+      /** the generated digest text on auto/reactive; absent on micro and
+          the mechanical emergency */
+      summary?: string;
     }
   | {
       kind: "sub";
