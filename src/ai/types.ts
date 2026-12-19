@@ -711,9 +711,9 @@ export interface AiSearchRun {
     y2?: number;
     name?: string;
     /** the session's IN-SESSION tab strip (index/url/title/active) --
-        the rail card renders it when the session holds more than one
-        page, and a background tab's peek frame replaces the view
-        locally until the model's next frame */
+        the rail card and the takeover render it when the session holds
+        more than one page; clicking a tab switches the ACTIVE page
+        (switch_tab) so the user drives it directly */
     tabs?: Array<{ index: number; url: string; title: string; active: boolean }>;
   } | null;
   /** ALL live browser sessions keyed by session id (v2.1 R3B: the lead

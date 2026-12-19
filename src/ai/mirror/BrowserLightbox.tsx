@@ -1,48 +1,35 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-/** The interactive browser session's mirror: the rail's live card (the
-    model-driven page, streamed frame by frame) plus the Lightbox
-    takeover (the user's clicks/wheel/keys forwarded to the session's
-    page) and the MOBILE wait bar (below lg the rail stacks under the
-    answer -- a fixed bottom pill keeps the operation window reachable
-    from anywhere on the page).  A wait_user window AUTO-OPENS the
-    takeover once: the run blocks on the user, so hiding the prompt
-    behind a rail card would stall the run silently.  The frames ride
-    the run's ``browser`` wire events; the bytes never persist. */
+/** The interactive browser session's fullscreen takeover: the live page
+    at full size, the user's clicks/wheel/keys forwarded to the session's
+    page.  Every session (lead or a subagent's keyed session) and every
+    in-session page is directly controllable: the session switcher swaps
+    sessions, the page-tab strip switches pages, the address bar navigates,
+    and the frame forwards pointer/typing input -- regardless of whether a
+    wait_user window is open or which session the model is driving. */
 
-import { ArrowLeft, ArrowRight, Check, ExternalLink, Keyboard, Minimize2, RotateCcw } from "lucide-react";
+import { Check, ExternalLink, Keyboard, X } from "lucide-react";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useDialogFocus } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { CARD, CHIP_BTN, CHIP_SOLID, cn, INPUT, INPUT_IDLE, MODAL_PANEL, STATUS_CHIP } from "../../styles/index.ts";
-import { postBrowserInput } from "../browserInput.ts";
-import type { AiSearchRun } from "../types.ts";
+import { CARD, CHIP_BTN, CHIP_SOLID, cn, INPUT, INPUT_IDLE, STATUS_CHIP } from "../../styles/index.ts";
+import type { BrowserInputAction } from "../browserInput.ts";
 import {
   ActionMark,
-  addressOf,
+  BrowserToolbar,
   FramePlaceholder,
-  LivePulse,
+  frameSrc,
+  type MirrorView,
+  PageTabs,
+  resolveSessionId,
   SessionTabs,
+  sessionEntries,
+  useMirrorFrame,
   VIEWPORT_H,
   VIEWPORT_W,
 } from "./mirrorParts.tsx";
 
-type MirrorView = NonNullable<AiSearchRun["browser"]>;
-
-// The session viewport's LAUNCH dimensions (engine WINDOW) ride the ai
-// capability at boot (browserInput.sessionViewport) -- the fallback for
-// frames that carry no w/h; live coordinates always map through the
-// frame's own capture dimensions.  NO local constant: a drifted one is
-// exactly the 1.5x-click bug this replaced.
-
-/** The takeover: the live page at full size, the user's clicks/wheel/keys
-    forwarded to the session.  Mobile-safe: the stage keeps the frame
-    contain-fit, the keyboard bar wraps its two actions.  The session tabs
-    ride along (switch context without leaving the takeover), but a
-    BACKGROUND tab is a READ-ONLY snapshot there: the input channel is
-    bound to the lead's serialized session, so forwarding a click onto a
-    frozen frame would operate a page the frame does not show. */
 /** Map a click on the DISPLAYED frame to the session's viewport space.
     The space comes from the FRAME's own capture dimensions -- the
     viewport is whatever the session launched with, never a constant. */
@@ -62,86 +49,85 @@ function frameCoords(
   };
 }
 
-/** The takeover's interaction frame (LEAD ONLY): the click/drag surface
-    mapping viewport coordinates onto the session's page.  Rendered only
-    for frames that carry bytes -- a byte-less frame is the placeholder
-    (read-only), never a blind input surface. */
+/** The takeover's interaction frame: the click/drag surface mapping
+    viewport coordinates onto the session's page.  Rendered only for
+    frames that carry bytes -- a byte-less frame is the placeholder. */
 function InteractiveFrame({
   shown,
-  isLead,
   send,
   dialogRef,
   suppressClickRef,
   dragStartRef,
   setDragTrail,
+  onImageError,
 }: {
   shown: MirrorView;
-  isLead: boolean;
-  send: (payload: Parameters<typeof postBrowserInput>[0]) => void;
+  send: (action: BrowserInputAction & { session?: string }) => void;
   dialogRef: RefObject<HTMLDivElement | null>;
   suppressClickRef: RefObject<boolean>;
   dragStartRef: RefObject<{ x1: number; y1: number } | null>;
   setDragTrail: (trail: { x1: number; y1: number; x: number; y: number } | null) => void;
+  onImageError: () => void;
 }) {
   return (
-    <>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: the frame IS the
-          interaction surface -- the click forwards as a viewport coordinate;
-          keyboard users use the bar below */}
-      <img
-        alt={shown.title || shown.url}
-        className="h-full w-full touch-none object-contain cursor-crosshair"
-        onClick={(event) => {
-          if (!isLead) {
-            return;
-          }
-          if (suppressClickRef.current) {
-            // a drag just landed -- the pointerup's synthetic click
-            // must not also fire a tap at the endpoint
-            suppressClickRef.current = false;
-            return;
-          }
-          event.stopPropagation();
-          const { x, y } = frameCoords(event, shown.w, shown.h);
-          send({ type: "click", x, y });
-          // clicking a non-focusable element blurs the takeover -- pull
-          // focus back so direct typing keeps flowing
-          dialogRef.current?.focus();
-        }}
-        onPointerDown={(event) => {
-          if (!isLead || event.button !== 0) {
-            return;
-          }
-          const { x, y } = frameCoords(event, shown.w, shown.h);
-          dragStartRef.current = { x1: x, y1: y };
-          setDragTrail({ x1: x, y1: y, x, y });
-          event.currentTarget.setPointerCapture(event.pointerId);
-        }}
-        onPointerMove={(event) => {
-          if (!dragStartRef.current) {
-            return;
-          }
-          const { x, y } = frameCoords(event, shown.w, shown.h);
-          setDragTrail({ x1: dragStartRef.current.x1, y1: dragStartRef.current.y1, x, y });
-        }}
-        onPointerUp={(event) => {
-          const start = dragStartRef.current;
-          dragStartRef.current = null;
-          setDragTrail(null);
-          if (!start || !isLead) {
-            return;
-          }
-          const { x, y } = frameCoords(event, shown.w, shown.h);
-          if (Math.abs(x - start.x1) + Math.abs(y - start.y1) < 8) {
-            return; // a tap -- the click handler owns it
-          }
-          suppressClickRef.current = true;
-          send({ type: "drag", x1: start.x1, y1: start.y1, x2: x, y2: y });
-        }}
-        role="presentation"
-        src={`data:image/jpeg;base64,${shown.img}`}
-      />
-    </>
+    /* biome-ignore lint/a11y/noStaticElementInteractions: the frame IS the
+       interaction surface -- the click forwards as a viewport coordinate;
+       keyboard users type via the bar below */
+    <img
+      alt={shown.title || shown.url}
+      className="h-full w-full cursor-crosshair touch-none select-none object-contain"
+      draggable={false}
+      onClick={(event) => {
+        if (suppressClickRef.current) {
+          // a drag just landed -- the pointerup's synthetic click
+          // must not also fire a tap at the endpoint
+          suppressClickRef.current = false;
+          return;
+        }
+        event.stopPropagation();
+        const { x, y } = frameCoords(event, shown.w, shown.h);
+        send({ type: "click", x, y });
+        // clicking a non-focusable element blurs the takeover -- pull
+        // focus back so direct typing keeps flowing
+        dialogRef.current?.focus();
+      }}
+      onDragStart={(event) => {
+        event.preventDefault();
+      }}
+      onError={onImageError}
+      onPointerDown={(event) => {
+        if (event.button !== 0) {
+          return;
+        }
+        const { x, y } = frameCoords(event, shown.w, shown.h);
+        dragStartRef.current = { x1: x, y1: y };
+        setDragTrail({ x1: x, y1: y, x, y });
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={(event) => {
+        if (!dragStartRef.current) {
+          return;
+        }
+        const { x, y } = frameCoords(event, shown.w, shown.h);
+        setDragTrail({ x1: dragStartRef.current.x1, y1: dragStartRef.current.y1, x, y });
+      }}
+      onPointerUp={(event) => {
+        const start = dragStartRef.current;
+        dragStartRef.current = null;
+        setDragTrail(null);
+        if (!start) {
+          return;
+        }
+        const { x, y } = frameCoords(event, shown.w, shown.h);
+        if (Math.abs(x - start.x1) + Math.abs(y - start.y1) < 8) {
+          return; // a tap -- the click handler owns it
+        }
+        suppressClickRef.current = true;
+        send({ type: "drag", x1: start.x1, y1: start.y1, x2: x, y2: y });
+      }}
+      role="presentation"
+      src={frameSrc(shown.img)}
+    />
   );
 }
 
@@ -151,50 +137,36 @@ export function BrowserLightbox({
   tab,
   onTab,
   view,
-  initialOverride,
 }: {
   onClose: () => void;
   sessions?: Record<string, MirrorView>;
   tab: string;
   onTab: (id: string) => void;
   view: MirrorView;
-  /** the card's peek frame -- enlarging while a strip peek is up must
-      open on THAT tab's frame, not the last wire frame. */
-  initialOverride?: MirrorView | null;
 }) {
   const t = useZjT();
   const dialogRef = useDialogFocus<HTMLDivElement>();
   const [draft, setDraft] = useState("");
   const wheelLock = useRef(0);
   const stageRef = useRef<HTMLDivElement | null>(null);
-  // the takeover's DRAG gesture: pointerdown stores the viewport-space
-  // start, move updates the trail, up lands the slide (>=8px move; a
-  // smaller gesture stays a tap).  The endpoint click is suppressed --
-  // the pointerup's synthetic click must not also fire a tap.
+  const entries = sessionEntries(sessions, view);
+  const multi = entries.length > 1;
+  const activeId = resolveSessionId(entries, tab);
+  const activeView = entries.find(([sid]) => sid === activeId)?.[1] ?? view;
+  const { shown, send } = useMirrorFrame(activeView, activeId);
+  // the wait window belongs to the lead session (only it blocks on the human)
+  const waitLeft = sessions?.lead?.waitLeft ?? (activeId === "lead" ? activeView.waitLeft : undefined);
+  const waiting = waitLeft !== undefined;
+  // the drag gesture: pointerdown stores the viewport-space start, move
+  // updates the trail, up lands the slide (>=8px move; a smaller gesture
+  // stays a tap).  The endpoint click is suppressed -- the pointerup's
+  // synthetic click must not also fire a tap.
   const dragStartRef = useRef<{ x1: number; y1: number } | null>(null);
   const [dragTrail, setDragTrail] = useState<{ x1: number; y1: number; x: number; y: number } | null>(null);
   const suppressClickRef = useRef(false);
-  const entries = Object.entries(sessions ?? {}).filter(([, item]) => item.img);
-  const multi = entries.length > 1;
-  const activeView = (multi ? sessions?.[tab] : undefined) ?? view;
-  const isLead = !multi || tab === "lead";
-  const leadRef = useRef(isLead);
-  leadRef.current = isLead;
-  /** the POST-ACTION frame the input route returns -- the takeover sees
-      its own effect immediately (the model's settlements only update the
-      mirror on their own beat); the next wire frame or tab switch clears
-      it back to the streamed truth. */
-  const [override, setOverride] = useState<MirrorView | null>(initialOverride ?? null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: tab/view are the TRIGGER, not reads -- a new wire frame or a tab switch clears the local overlay back to the streamed truth
-  useEffect(() => {
-    setOverride(null);
-  }, [tab, view]);
-  const shown = override ?? activeView;
-
   // the frame's byte state, the result-thumbnail way (cardParts.Favicon):
-  // seeded from byte-emptiness (a reconnect's replayed events carry no
-  // jpeg), flipped by the img's own onError (corrupt bytes die the same
-  // door), RESET per frame -- the model's next capture restores the view
+  // seeded from byte-emptiness, flipped by the img's own onError (corrupt
+  // bytes die the same door), RESET per frame
   const [frameFailed, setFrameFailed] = useState(!shown.img);
   useEffect(() => {
     setFrameFailed(!shown.img);
@@ -202,8 +174,8 @@ export function BrowserLightbox({
 
   // React's synthetic onWheel is passive -- the takeover must STOP the
   // page behind the fixed overlay from scrolling, so the wheel listener
-  // attaches natively (non-passive) once.  On a background tab the wheel
-  // only scrolls the overlay's own stage -- nothing to forward.
+  // attaches natively (non-passive) once.  Every session's page scrolls
+  // directly (the user drives any live session).
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) {
@@ -211,9 +183,6 @@ export function BrowserLightbox({
     }
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
-      if (!leadRef.current) {
-        return;
-      }
       const now = Date.now();
       if (now - wheelLock.current < 250) {
         return;
@@ -224,11 +193,11 @@ export function BrowserLightbox({
       // to a vertical -600 scrolled the page the wrong way
       if (event.deltaY === 0) {
         if (event.deltaX !== 0) {
-          sendRef.current({ type: "wheel", deltaX: event.deltaX > 0 ? 600 : -600, deltaY: 0 });
+          void sendRef.current({ type: "wheel", deltaX: event.deltaX > 0 ? 600 : -600, deltaY: 0 });
         }
         return;
       }
-      sendRef.current({
+      void sendRef.current({
         type: "wheel",
         deltaX: 0,
         deltaY: event.deltaY > 0 ? 600 : -600,
@@ -238,30 +207,19 @@ export function BrowserLightbox({
     return () => stage.removeEventListener("wheel", onWheel);
   }, []);
 
-  /** Forward one input and overlay the returned post-action frame (the
-      wheel listener reads this through sendRef -- its effect is
-      mount-once).  A failed forward keeps the live frame as the truth. */
-  const send = (payload: Parameters<typeof postBrowserInput>[0]) => {
-    void postBrowserInput(payload).then((frame) => {
-      if (frame) {
-        setOverride({ ...activeView, ...frame });
-      }
-    });
-  };
   const sendRef = useRef(send);
   sendRef.current = send;
+  const forward = (action: Parameters<typeof send>[0]) => {
+    void send(action);
+  };
 
   // DIRECT TYPING: with the takeover focused, every key lands on the
   // session's page (latin keys as keypresses; the text bar below stays
   // for IME/Chinese composition, which cannot forward key-by-key).
   // Interactive targets are EXEMPT -- their keys stay client-side, or a
-  // keyboard user could never activate the close/done buttons (and Tab
-  // must keep traversing the dialog's own controls).  A background tab
-  // forwards nothing.
-  const onDialogKeyDown = (event: React.KeyboardEvent) => {
-    if (!isLead) {
-      return;
-    }
+  // keyboard user could never activate the address bar / close / done
+  // buttons (and Tab must keep traversing the dialog's own controls).
+  const onDialogKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
     if (target.closest("input, textarea, select, button, a")) {
       return; // the takeover's own controls compose/activate locally
@@ -271,20 +229,23 @@ export function BrowserLightbox({
     }
     if (event.key.length === 1) {
       event.preventDefault();
-      send({ type: "type", text: event.key });
+      forward({ type: "type", text: event.key });
     } else if (
       ["Enter", "Backspace", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Escape"].includes(event.key)
     ) {
       event.preventDefault();
-      send({ type: "key", key: event.key });
+      forward({ type: "key", key: event.key });
     }
   };
 
   const finishAndClose = () => {
-    send({ type: "done" });
+    void send({ session: "lead", type: "done" });
     onClose();
   };
-
+  const pageTabs = shown.tabs && shown.tabs.length > 1 ? shown.tabs : null;
+  const frameW = shown.w || VIEWPORT_W();
+  const frameH = shown.h || VIEWPORT_H();
+  const ratio = frameW / frameH;
   return createPortal(
     // the scrim is physical black (fragments.ts MODAL_SCRIM rule): an
     // ink-alpha veil reads as a white fog over the dark-tier pages
@@ -294,8 +255,8 @@ export function BrowserLightbox({
         aria-label={t("ai_browser_live")}
         aria-modal
         className={cn(
-          "relative z-10 flex max-h-full w-full animate-fade-up flex-col overflow-hidden outline-none",
-          "max-w-[min(72rem,calc((100dvh_-_3rem)*1.618))]",
+          "relative z-10 flex max-h-[calc(100dvh-1.5rem)] w-full animate-fade-up flex-col overflow-hidden outline-none sm:max-h-[calc(100dvh-3rem)]",
+          "max-w-[min(74rem,calc(100vw-1.5rem))]",
           CARD,
           "shadow-pop",
         )}
@@ -304,116 +265,101 @@ export function BrowserLightbox({
         role="dialog"
         tabIndex={-1}
       >
-        {multi ? <SessionTabs activeId={tab} entries={entries} onPick={onTab} /> : null}
-        {/* browser chrome: history at the start, the address pill taking the
-            golden share of the row, the outbound controls + close at the end */}
-        <div className="flex shrink-0 items-center gap-1.5 border-b border-line bg-surface px-2.5 py-2">
-          {isLead ? (
+        {multi ? (
+          <div className="flex shrink-0 items-center border-b border-line/70 bg-surface-2/50 px-3 py-1.5">
+            <SessionTabs activeId={activeId} entries={entries} onPick={onTab} />
+          </div>
+        ) : null}
+        {pageTabs ? (
+          <PageTabs
+            onClose={(index) => {
+              forward({ type: "close_tab", index });
+            }}
+            onPick={(index) => {
+              forward({ type: "switch_tab", index });
+            }}
+            tabs={pageTabs}
+          />
+        ) : null}
+        <BrowserToolbar
+          actions={
             <>
+              {waiting ? (
+                <span
+                  className={cn(STATUS_CHIP, "hidden tabular-nums sm:inline-flex")}
+                  title={t("ai_browser_wait_hint")}
+                >
+                  {t("ai_browser_wait", { s: String(waitLeft) })}
+                </span>
+              ) : null}
+              <a
+                aria-label={t("open_source")}
+                className={cn(CHIP_BTN, "hidden shrink-0 sm:grid")}
+                href={shown.url}
+                rel="noreferrer"
+                target="_blank"
+                title={shown.url}
+              >
+                <ExternalLink aria-hidden="true" className="size-3.5" />
+              </a>
               <button
-                aria-label={t("ai_browser_back")}
+                aria-label={t("ai_browser_close")}
                 className={CHIP_BTN}
-                onClick={() => {
-                  send({ type: "back" });
-                }}
-                title={t("ai_browser_back")}
+                onClick={onClose}
+                title={t("ai_browser_close")}
                 type="button"
               >
-                <ArrowLeft aria-hidden="true" className="size-3.5" />
-              </button>
-              <button
-                aria-label={t("ai_browser_forward")}
-                className={CHIP_BTN}
-                onClick={() => {
-                  send({ type: "forward" });
-                }}
-                title={t("ai_browser_forward")}
-                type="button"
-              >
-                <ArrowRight aria-hidden="true" className="size-3.5" />
+                <X aria-hidden="true" className="size-4" />
               </button>
             </>
-          ) : null}
-          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-surface-2/60 px-3 py-1.5">
-            <LivePulse />
-            <span className="min-w-0 flex-1 truncate text-control text-ink-2" title={shown.url}>
-              {addressOf(shown.url)}
-            </span>
-          </div>
-          {isLead ? (
-            <button
-              aria-label={t("ai_browser_reload")}
-              className={CHIP_BTN}
-              onClick={() => {
-                send({ type: "reload" });
-              }}
-              title={t("ai_browser_reload")}
-              type="button"
-            >
-              <RotateCcw aria-hidden="true" className="size-3.5" />
-            </button>
-          ) : null}
-          <a
-            aria-label={t("open_source")}
-            className={cn(CHIP_BTN, "hidden shrink-0 sm:grid")}
-            href={shown.url}
-            rel="noreferrer"
-            target="_blank"
-            title={shown.url}
-          >
-            <ExternalLink aria-hidden="true" className="size-3.5" />
-          </a>
-          {isLead && view.waitLeft !== undefined ? (
-            <span className={cn(STATUS_CHIP, "tabular-nums")} title={t("ai_browser_wait_hint")}>
-              {t("ai_browser_wait", { s: String(view.waitLeft) })}
-            </span>
-          ) : null}
-          <button aria-label={t("ai_browser_close")} className={CHIP_BTN} onClick={onClose} type="button">
-            <Minimize2 aria-hidden="true" className="size-3.5" />
-          </button>
-        </div>
-        {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: the takeover stage -- clicks forward as viewport coordinates (LEAD ONLY); keyboard users type via the bar or direct typing */}
+          }
+          editable
+          send={send}
+          view={shown}
+        />
+        {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: the takeover stage -- clicks on the frame forward as viewport coordinates; clicks on the backdrop only restore focus */}
         <div
-          className={`relative flex min-h-0 flex-1 items-center justify-center overflow-auto bg-surface-2/40 p-2 sm:p-3 ${isLead ? "cursor-crosshair" : ""}`}
+          className="relative flex min-h-0 flex-1 items-center justify-center overflow-auto bg-surface-2/35 p-3 sm:p-4"
           onClick={(event) => {
-            if (!isLead) {
-              return;
+            if (event.target === event.currentTarget) {
+              dialogRef.current?.focus();
             }
-            const target = event.currentTarget;
-            if (event.target === target) {
-              const { x, y } = frameCoords({ ...event, currentTarget: target }, shown.w, shown.h);
-              send({ type: "click", x, y });
-            }
-            dialogRef.current?.focus();
           }}
           ref={stageRef}
         >
           <div
-            className={cn(
-              MODAL_PANEL,
-              "max-w-full shrink-0 overflow-hidden rounded-xl border border-line bg-surface shadow-card",
-            )}
-            style={{ aspectRatio: `${shown.w || VIEWPORT_W()} / ${shown.h || VIEWPORT_H()}` }}
+            className="relative overflow-hidden rounded-xl border border-line bg-surface shadow-card"
+            style={{
+              aspectRatio: `${frameW} / ${frameH}`,
+              width: `min(100%, calc((100dvh - 14rem) * ${ratio}))`,
+            }}
           >
             {frameFailed || !shown.img ? (
               <FramePlaceholder className="h-full w-full" view={shown} />
             ) : (
-              <InteractiveFrame
-                dialogRef={dialogRef}
-                dragStartRef={dragStartRef}
-                isLead={isLead}
-                send={send}
-                setDragTrail={setDragTrail}
-                shown={shown}
-                suppressClickRef={suppressClickRef}
-              />
+              <>
+                <InteractiveFrame
+                  dialogRef={dialogRef}
+                  dragStartRef={dragStartRef}
+                  onImageError={() => {
+                    setFrameFailed(true);
+                  }}
+                  send={(action) => {
+                    forward(action as Parameters<typeof forward>[0]);
+                  }}
+                  setDragTrail={setDragTrail}
+                  shown={shown}
+                  suppressClickRef={suppressClickRef}
+                />
+                <ActionMark view={shown} />
+              </>
             )}
             {dragTrail ? (
               <svg
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-10 h-full w-full"
                 preserveAspectRatio="none"
-                viewBox={`0 0 ${shown.w || VIEWPORT_W()} ${shown.h || VIEWPORT_H()}`}
+                viewBox={`0 0 ${frameW} ${frameH}`}
               >
                 <line
                   className="text-accent"
@@ -429,43 +375,43 @@ export function BrowserLightbox({
                 <circle className="fill-accent" cx={dragTrail.x} cy={dragTrail.y} r={7} />
               </svg>
             ) : null}
-            <ActionMark view={shown} />
           </div>
         </div>
-        {isLead ? (
-          /* the keyboard bar: click a field in the page, type here, Enter
-              sends to the session; the keycap forwards Escape; Done hands
-              the page back to the model */
-          <div className="flex shrink-0 items-center gap-2 border-t border-line bg-surface px-2.5 py-2">
-            <form
-              className="relative flex min-w-0 flex-1 items-center"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (draft.trim()) {
-                  send({ type: "type", text: draft });
-                  setDraft("");
-                }
+        {/* the keyboard bar: click a field in the page, type here, Enter
+            sends to the session; the keycap forwards Escape; Done hands
+            the page back to the model (wait window only) */}
+        <div className="flex shrink-0 items-center gap-2 border-t border-line bg-surface px-2.5 py-2">
+          <form
+            className="relative flex min-w-0 flex-1 items-center"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (draft.trim()) {
+                forward({ type: "type", text: draft });
+                setDraft("");
+              }
+            }}
+          >
+            <Keyboard aria-hidden="true" className="pointer-events-none absolute start-3 size-3.5 text-ink-3" />
+            <input
+              aria-label={t("ai_browser_type_hint")}
+              className={cn(INPUT, INPUT_IDLE, "h-9 w-full pe-12 ps-8 text-control")}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder={t("ai_browser_type_hint")}
+              value={draft}
+            />
+            <button
+              aria-label={t("ai_browser_kb_esc")}
+              className="absolute end-1.5 flex h-6 items-center rounded-md border border-line bg-surface-2 px-1.5 font-mono text-xs leading-none text-ink-3 transition-colors hover:border-accent hover:text-accent"
+              onClick={() => {
+                forward({ type: "key", key: "Escape" });
               }}
+              title={t("ai_browser_kb_esc")}
+              type="button"
             >
-              <Keyboard aria-hidden="true" className="pointer-events-none absolute start-3 size-3.5 text-ink-3" />
-              <input
-                className={cn(INPUT, INPUT_IDLE, "h-9 w-full pe-12 ps-8 text-control")}
-                onChange={(event) => setDraft(event.target.value)}
-                placeholder={t("ai_browser_type_hint")}
-                value={draft}
-              />
-              <button
-                aria-label={t("ai_browser_kb_esc")}
-                className="absolute end-1.5 flex h-6 items-center rounded-md border border-line bg-surface-2 px-1.5 font-mono text-xs leading-none text-ink-3 transition-colors hover:border-accent hover:text-accent"
-                onClick={() => {
-                  send({ type: "key", key: "Escape" });
-                }}
-                title={t("ai_browser_kb_esc")}
-                type="button"
-              >
-                Esc
-              </button>
-            </form>
+              Esc
+            </button>
+          </form>
+          {waiting ? (
             <button
               className={cn(CHIP_SOLID, "h-9 shrink-0 px-4")}
               onClick={finishAndClose}
@@ -475,12 +421,10 @@ export function BrowserLightbox({
               <Check aria-hidden="true" className="size-3.5" />
               {t("ai_browser_done")}
             </button>
-          </div>
-        ) : (
-          <div className="flex shrink-0 items-center justify-center border-t border-line bg-surface px-3 py-2.5 text-center text-xs leading-snug text-ink-3">
-            {t("ai_browser_bg_readonly")}
-          </div>
-        )}
+          ) : (
+            <span className="hidden shrink-0 px-1 text-xs text-ink-3 lg:block">{t("ai_browser_control_hint")}</span>
+          )}
+        </div>
       </div>
     </div>,
     document.body,

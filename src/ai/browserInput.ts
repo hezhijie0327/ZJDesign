@@ -3,11 +3,13 @@
     client-to-server live path.  The token rides the boot capability (the
     same page-data HMAC token every AI endpoint takes); coordinates are
     viewport-space (the session's actual launch dimensions) -- the server
-    clamps. */
+    clamps.  Every payload may carry the target `session` id (the lead or
+    a subagent's keyed session) so the viewer can drive ANY live session
+    directly, not only the lead one. */
 
 import { aiTransport } from "./transport.ts";
 
-export type BrowserInputPayload =
+export type BrowserInputAction =
   | { type: "click"; x: number; y: number }
   | { type: "drag"; x1: number; y1: number; x2: number; y2: number }
   | { type: "wheel"; deltaX: number; deltaY: number }
@@ -16,9 +18,12 @@ export type BrowserInputPayload =
   | { type: "back" }
   | { type: "forward" }
   | { type: "reload" }
-  | { type: "peek"; index: number }
+  | { type: "navigate"; url: string }
+  | { type: "switch_tab"; index: number }
   | { type: "close_tab"; index: number }
   | { type: "done" };
+
+export type BrowserInputPayload = BrowserInputAction & { session?: string };
 
 /** The fresh mirror frame the input route returns after every forwarded
     action (viewport jpeg + page identity + the model pointer when one is
@@ -33,7 +38,11 @@ export interface BrowserInputFrame {
   px?: number;
   py?: number;
   pk?: string;
-  /** the session's in-session tab strip (the rail's peek lane renders
+  box?: number[];
+  x2?: number;
+  y2?: number;
+  name?: string;
+  /** the session's in-session tab strip (the rail's tab strip renders
       it; the model's own frames carry it too) */
   tabs?: Array<{ index: number; url: string; title: string; active: boolean }>;
 }

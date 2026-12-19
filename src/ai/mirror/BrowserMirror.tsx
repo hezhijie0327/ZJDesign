@@ -12,21 +12,26 @@ import { RunHeader } from "../../components/index.ts";
     behind a rail card would stall the run silently.  The frames ride
     the run's ``browser`` wire events; the bytes never persist. */
 
-import { Check, Maximize2, X } from "lucide-react";
+import { Check, Maximize2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useZjT } from "../../i18n/index.ts";
-import { CHIP_SOLID_SM, SCROLLBAR_NONE } from "../../styles/index.ts";
+import { CHIP_BTN, CHIP_SOLID_SM, cn } from "../../styles/index.ts";
 import { postBrowserInput } from "../browserInput.ts";
 import { hostnameOf } from "../url.ts";
 import { BrowserLightbox } from "./BrowserLightbox.tsx";
-import { ActionMark, addressOf, FrameImage, LivePulse, type MirrorView, SessionTabs } from "./mirrorParts.tsx";
-
-// The session viewport's LAUNCH dimensions (engine WINDOW) ride the ai
-// capability at boot (browserInput.sessionViewport) -- the fallback for
-// frames that carry no w/h; live coordinates always map through the
-// frame's own capture dimensions.  NO local constant: a drifted one is
-// exactly the 1.5x-click bug this replaced.
+import {
+  ActionMark,
+  BrowserToolbar,
+  FrameImage,
+  LivePulse,
+  type MirrorView,
+  PageTabs,
+  resolveSessionId,
+  SessionTabs,
+  sessionEntries,
+  useMirrorFrame,
+} from "./mirrorParts.tsx";
 
 /** The rail's transient section: pinned FIRST while a session is live.
     A wait_user window auto-opens the takeover ONCE per window (the run
@@ -34,21 +39,25 @@ import { ActionMark, addressOf, FrameImage, LivePulse, type MirrorView, SessionT
     window.  Also renders the MOBILE wait bar (fixed bottom pill, below
     lg) so the same window stays reachable from anywhere on the page.
     R3B: with PARALLEL SESSIONS (the lead + delegating subagents) the
-    card grows a tab strip -- the ACTIVE tab streams, the background
-    tabs freeze on their last frame with the background badge (bandwidth
-    economy); the takeover stays the LEAD tab's surface (its wait_user
-    is what blocks on the human). */
+    card grows a session switcher; every session and every in-session
+    page is directly controllable from the card chrome or the takeover. */
 export function BrowserMirrorSection({ view, sessions }: { view: MirrorView; sessions?: Record<string, MirrorView> }) {
   const t = useZjT();
   const [tab, setTab] = useState("lead");
   const [full, setFull] = useState(false);
-  // the IN-SESSION tab peek: the viewer's manual look at a page the
-  // model parked -- one captured frame overlaid locally, superseded by
-  // the model's next wire frame (the fold replaces run.browser)
-  const [peek, setPeek] = useState<MirrorView | null>(null);
+  const entries = sessionEntries(sessions, view);
+  const multi = entries.length > 1;
+  const activeId = resolveSessionId(entries, tab);
+  const activeView = entries.find(([sid]) => sid === activeId)?.[1] ?? view;
+  const { shown, send } = useMirrorFrame(activeView, activeId);
+  // the wait window belongs to the lead session (only it blocks on the
+  // human) -- the card surfaces the countdown/Done wherever the viewer is
+  const waitLeft = sessions?.lead?.waitLeft ?? (activeId === "lead" ? activeView.waitLeft : undefined);
+  const waiting = waitLeft !== undefined;
+  // a wait_user window auto-opens the takeover ONCE per window
   const windowOpen = useRef(false);
   useEffect(() => {
-    if (view.waitLeft === undefined) {
+    if (waitLeft === undefined) {
       windowOpen.current = false;
       return;
     }
@@ -56,32 +65,8 @@ export function BrowserMirrorSection({ view, sessions }: { view: MirrorView; ses
       windowOpen.current = true;
       setFull(true);
     }
-  }, [view.waitLeft]);
-  const entries = Object.entries(sessions ?? {}).filter(([, item]) => item.img);
-  const multi = entries.length > 1;
-  const activeView = (multi ? sessions?.[tab] : undefined) ?? view;
-  const leadActive = tab === "lead" || !multi;
-  const waiting = leadActive && view.waitLeft !== undefined;
-  // any wire frame supersedes the peek (the fold replaces the view) --
-  // activeView is the TRIGGER (a new object identity per frame), not a read
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the derived view's identity IS the change signal
-  useEffect(() => {
-    setPeek(null);
-  }, [activeView]);
-  const sessionTabs = leadActive ? (activeView.tabs ?? []) : [];
-  const shown = peek ?? activeView;
-  const peekTo = (index: number) => {
-    void postBrowserInput({ type: "peek", index })
-      .then((frame) => {
-        if (frame) {
-          setPeek({ ...activeView, ...frame, tabs: activeView.tabs });
-        }
-      })
-      .catch(() => {
-        // a cold engine's first peek can outlive the fetch budget (the
-        // launch runs on) -- the strip stays live, a second click succeeds
-      });
-  };
+  }, [waitLeft]);
+  const pageTabs = shown.tabs && shown.tabs.length > 1 ? shown.tabs : null;
   return (
     <section aria-label={t("ai_browser_live")} className="mb-5">
       <RunHeader
@@ -91,16 +76,16 @@ export function BrowserMirrorSection({ view, sessions }: { view: MirrorView; ses
           waiting ? (
             <>
               <span className="shrink-0 font-mono text-xs tabular-nums text-ink-3" title={t("ai_browser_wait_hint")}>
-                {t("ai_browser_wait", { s: String(view.waitLeft) })}
+                {t("ai_browser_wait", { s: String(waitLeft) })}
               </span>
               {/* the operation window's DONE affordance at the card level:
-                the takeover holds the primary button, but the takeover is
-                minimizable -- a viewer who closed it must not wait out the
-                countdown to tell the model the page is ready */}
+                  the takeover holds the primary button, but the takeover is
+                  minimizable -- a viewer who closed it must not wait out the
+                  countdown to tell the model the page is ready */}
               <button
                 className={`${CHIP_SOLID_SM} shrink-0`}
                 onClick={() => {
-                  void postBrowserInput({ type: "done" });
+                  void postBrowserInput({ session: "lead", type: "done" });
                 }}
                 title={t("ai_browser_done_hint")}
                 type="button"
@@ -112,25 +97,34 @@ export function BrowserMirrorSection({ view, sessions }: { view: MirrorView; ses
           ) : null
         }
       />
-      <div className="mt-3 overflow-hidden rounded-xl border border-line bg-surface-2/40 shadow-card">
-        {entries.length > 0 ? (
-          // the session tabs: ALWAYS at least the lead's own tab (a browser
-          // never hides its only tab -- and the page title lives on the
-          // tab, not the address row); shared anatomy with the takeover
-          <SessionTabs activeId={tab} entries={entries} onPick={setTab} />
+      <div
+        className={cn(
+          "mt-3 overflow-hidden rounded-xl border bg-surface transition-shadow",
+          waiting ? "border-accent-strong/50 shadow-card" : "border-line/80",
+        )}
+      >
+        {multi ? (
+          <div className="border-b border-line/70 bg-surface-2/40 px-2 py-1.5">
+            <SessionTabs activeId={activeId} entries={entries} onPick={setTab} />
+          </div>
         ) : null}
-        {/* the ADDRESS ROW: the browser's identity bar -- live pulse, the
-            session's current address, and (lead only) the takeover
-            affordance / the background freeze badge */}
-        <div className="flex min-w-0 items-center gap-2 border-b border-line bg-surface px-2.5 py-1.5">
-          <LivePulse />
-          <span className="min-w-0 flex-1 truncate text-xs text-ink-2" title={activeView.url}>
-            {addressOf(activeView.url)}
-          </span>
-          {leadActive ? (
+        {pageTabs ? (
+          <PageTabs
+            compact
+            onClose={(index) => {
+              void send({ type: "close_tab", index });
+            }}
+            onPick={(index) => {
+              void send({ type: "switch_tab", index });
+            }}
+            tabs={pageTabs}
+          />
+        ) : null}
+        <BrowserToolbar
+          actions={
             <button
               aria-label={t("ai_browser_full")}
-              className="grid size-6 shrink-0 place-items-center rounded-md text-ink-3 transition-colors hover:bg-surface-2/60 hover:text-ink"
+              className={CHIP_BTN}
               onClick={() => {
                 setFull(true);
               }}
@@ -139,100 +133,42 @@ export function BrowserMirrorSection({ view, sessions }: { view: MirrorView; ses
             >
               <Maximize2 aria-hidden="true" className="size-3.5" />
             </button>
-          ) : (
-            <span className="shrink-0 rounded-full bg-surface-2/80 px-2 py-0.5 text-xs leading-none text-ink-3">
-              {t("ai_browser_tab_bg")}
+          }
+          compact
+          send={(action) => send(action)}
+          view={shown}
+        />
+        <button
+          aria-label={t("ai_browser_full")}
+          className="group relative block w-full cursor-zoom-in overflow-hidden bg-surface-2/30"
+          onClick={() => {
+            setFull(true);
+          }}
+          type="button"
+        >
+          <FrameImage
+            compact
+            className="block w-full"
+            imgClassName="block w-full object-contain object-top"
+            overlay={<ActionMark view={shown} />}
+            view={shown}
+          />
+          <span className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-surface/90 px-2.5 py-1 text-[11px] font-medium text-ink-2 shadow-card ring-1 ring-line backdrop-blur-sm">
+              <Maximize2 aria-hidden="true" className="size-3" />
+              {t("ai_browser_takeover")}
             </span>
-          )}
-        </div>
-        {leadActive && sessionTabs.length > 1 ? (
-          // the IN-SESSION tab strip: the pages the MODEL holds -- the
-          // viewer may peek a parked one (a captured frame overlaid
-          // locally); the model's next frame returns the card to live
-          <div
-            className={`flex items-center gap-1 overflow-x-auto border-b border-line bg-surface-2/40 px-1.5 py-1 ${SCROLLBAR_NONE}`}
-          >
-            {sessionTabs.map((t2) => {
-              const peeking = peek !== null && peek.url === t2.url;
-              const chipActive = peeking || (t2.active && peek === null);
-              return (
-                <span
-                  className={`inline-flex min-w-0 max-w-44 shrink-0 items-center gap-0.5 rounded-md border ps-1.5 text-xs transition-colors ${
-                    chipActive
-                      ? "border-accent-strong bg-accent-soft font-medium text-accent"
-                      : "border-line text-ink-3"
-                  }`}
-                  key={t2.index}
-                >
-                  <button
-                    aria-pressed={chipActive}
-                    className={`flex min-w-0 items-center gap-1 py-0.5 transition-colors ${chipActive ? "" : "hover:text-ink"}`}
-                    onClick={() => {
-                      if (t2.active) {
-                        setPeek(null);
-                      } else {
-                        peekTo(t2.index);
-                      }
-                    }}
-                    title={t2.title || t2.url}
-                    type="button"
-                  >
-                    <span className="shrink-0 font-mono leading-none">[{t2.index}]</span>
-                    <span className="truncate">{t2.title || t2.url}</span>
-                  </button>
-                  <button
-                    aria-label={t("ai_browser_tab_close")}
-                    className="shrink-0 rounded p-0.5 transition-colors hover:bg-danger/10 hover:text-danger"
-                    onClick={() => {
-                      void postBrowserInput({ type: "close_tab", index: t2.index })
-                        .then((frame) => {
-                          if (frame) {
-                            // the fresh frame carries the UPDATED strip --
-                            // overlaid like a peek until the next wire
-                            // frame supersedes it
-                            setPeek({ ...activeView, ...frame, tabs: frame.tabs ?? activeView.tabs });
-                          }
-                        })
-                        .catch(() => {});
-                    }}
-                    title={t("ai_browser_tab_close")}
-                    type="button"
-                  >
-                    <X aria-hidden="true" className="size-3" />
-                  </button>
-                </span>
-              );
-            })}
-            {peek ? (
-              <span className="shrink-0 rounded-md bg-accent-strong px-1.5 py-0.5 text-xs font-medium text-accent-contrast">
-                {t("ai_browser_tab_peek")}
-              </span>
-            ) : null}
-          </div>
-        ) : null}
-        {leadActive ? (
-          <button
-            aria-label={t("ai_browser_full")}
-            className="relative block w-full cursor-zoom-in"
-            onClick={() => setFull(true)}
-            type="button"
-          >
-            <FrameImage imgClassName="w-full object-contain object-top" view={shown} />
-            <ActionMark view={shown} />
-          </button>
-        ) : (
-          <div className="relative">
-            <FrameImage imgClassName="w-full object-contain object-top opacity-90" view={activeView} />
-            <ActionMark view={activeView} />
-          </div>
-        )}
+          </span>
+        </button>
       </div>
       {waiting
         ? createPortal(
             <div className="fixed inset-x-4 bottom-4 z-40 flex animate-fade-up justify-center gap-2 lg:hidden">
               <button
                 className="flex min-w-0 max-w-md flex-1 items-center gap-2.5 rounded-2xl border border-accent-strong/40 bg-surface px-4 py-3 text-start shadow-card transition-colors hover:border-accent"
-                onClick={() => setFull(true)}
+                onClick={() => {
+                  setFull(true);
+                }}
                 type="button"
               >
                 <LivePulse />
@@ -251,7 +187,7 @@ export function BrowserMirrorSection({ view, sessions }: { view: MirrorView; ses
                 aria-label={t("ai_browser_done_hint")}
                 className="flex shrink-0 items-center gap-1.5 self-center rounded-2xl bg-accent-strong px-3.5 py-3 text-control font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover"
                 onClick={() => {
-                  void postBrowserInput({ type: "done" });
+                  void postBrowserInput({ session: "lead", type: "done" });
                 }}
                 title={t("ai_browser_done_hint")}
                 type="button"
@@ -264,18 +200,17 @@ export function BrowserMirrorSection({ view, sessions }: { view: MirrorView; ses
           )
         : null}
       {full ? (
-        // the takeover opens from the LEAD's affordances only, but stays
-        // open across the session tabs (a background tab inside it is the
-        // read-only snapshot view)
+        // the takeover opens for EVERY live session (the user may drive the
+        // lead or any subagent's page directly -- switching tabs inside the
+        // takeover is part of the same surface)
         <BrowserLightbox
-          initialOverride={peek}
           onClose={() => {
             setFull(false);
           }}
           onTab={setTab}
           sessions={sessions}
-          tab={tab}
-          view={activeView}
+          tab={activeId}
+          view={view}
         />
       ) : null}
     </section>
