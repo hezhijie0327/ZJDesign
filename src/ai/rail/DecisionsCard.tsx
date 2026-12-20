@@ -22,6 +22,7 @@ import { CapList, Collapse, RunHeader } from "../../components/index.ts";
 import { useImgFallback } from "../../hooks/index.ts";
 import { type Translator, useZjT, type ZjStringKey } from "../../i18n/index.ts";
 import { formatMs, formatScore } from "../../lib/format.ts";
+import { cn, META_ROW_SWIPE, META_TOGGLE } from "../../styles/index.ts";
 import type { AiDecision } from "../types.ts";
 
 type T = Translator<ZjStringKey>;
@@ -566,20 +567,33 @@ function DecisionRow({ decision, open, onToggle }: { decision: AiDecision; open:
           type="button"
         >
           <span className="flex w-full items-center gap-2">
-            <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[11px] font-medium text-ink-3">
+            <span className="flex min-w-0 max-w-[55%] shrink-0 items-center gap-1.5 text-[11px] font-medium text-ink-3">
               <Icon aria-hidden="true" className="size-3.5 shrink-0 text-ink-3/80" />
               <span className="truncate">
                 {isSub ? `${t("ai_dec_sub")} · ` : ""}
                 {t(meta.label)}
               </span>
             </span>
-            {clipped ? (
-              <span
-                className={`shrink-0 text-[11px] font-medium transition-colors ${open ? "text-ink-3" : "text-accent"}`}
-              >
-                {open ? t("collapse") : t("expand")}
+            {verdicts.length > 0 || shiftValid ? (
+              /* the verdict pills sit left of the latency, right-aligned;
+                  too many pills scroll horizontally instead of wrapping */
+              <span className={cn(META_ROW_SWIPE, "min-w-0 flex-1")}>
+                <span className="ms-auto inline-flex items-center gap-1.5">
+                  {verdicts.map((verdict, index) => (
+                    <span className={`${PILL} ${VERDICT_TONE[verdict.tone]}`} key={index}>
+                      {verdict.text}
+                    </span>
+                  ))}
+                  {shiftValid && shift ? (
+                    <span className={`${PILL} border border-accent/35 text-accent`}>
+                      {t(shift.label, { mode: t(`mode_${shift.mode}` as ZjStringKey) })}
+                    </span>
+                  ) : null}
+                </span>
               </span>
-            ) : null}
+            ) : (
+              <span className="min-w-0 flex-1" />
+            )}
             {decision.ms ? (
               <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink-3">{formatMs(decision.ms)}</span>
             ) : null}
@@ -597,17 +611,17 @@ function DecisionRow({ decision, open, onToggle }: { decision: AiDecision; open:
           >
             {titleText}
           </span>
-          {/* the reserved min-height keeps every collapsed card the same
-              height even when a decision carries no verdict pills */}
-          <span className="flex min-h-5 flex-wrap items-center gap-1.5">
-            {verdicts.map((verdict, index) => (
-              <span className={`${PILL} ${VERDICT_TONE[verdict.tone]}`} key={index}>
-                {verdict.text}
-              </span>
-            ))}
-            {shiftValid && shift ? (
-              <span className={`${PILL} border border-accent/35 text-accent`}>
-                {t(shift.label, { mode: t(`mode_${shift.mode}` as ZjStringKey) })}
+          {/* the reserved toggle slot mirrors the plan rows' Snippet control:
+              a left-aligned Show more / Show less under the clamped title, so
+              every collapsed card keeps the same height */}
+          <span className="flex min-h-6 items-center">
+            {clipped ? (
+              <span className={cn(META_TOGGLE, "text-xs text-ink-3 group-hover:text-ink")}>
+                {open ? t("collapse") : t("expand")}
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn("size-3 shrink-0 transition-transform", open ? "rotate-180" : "")}
+                />
               </span>
             ) : null}
           </span>
