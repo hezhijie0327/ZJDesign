@@ -604,27 +604,24 @@ function DecisionRow({ decision, open, onToggle }: { decision: AiDecision; open:
           </span>
           <span
             className={`text-control leading-relaxed text-ink transition-colors group-hover:text-ink ${
-              open ? "" : "line-clamp-2 min-h-[3.25em]"
+              open ? "" : "line-clamp-2"
             }`}
             dir="auto"
             ref={titleRef}
           >
             {titleText}
           </span>
-          {/* the reserved toggle slot mirrors the plan rows' Snippet control:
-              a left-aligned Show more / Show less under the clamped title, so
-              every collapsed card keeps the same height */}
-          <span className="flex min-h-6 items-center">
-            {clipped ? (
-              <span className={cn(META_TOGGLE, "text-xs text-ink-3 group-hover:text-ink")}>
-                {open ? t("collapse") : t("expand")}
-                <ChevronDown
-                  aria-hidden="true"
-                  className={cn("size-3 shrink-0 transition-transform", open ? "rotate-180" : "")}
-                />
-              </span>
-            ) : null}
-          </span>
+          {/* only an actually clamped title pays for the toggle row: the
+              plan rows' left-aligned Snippet control, no reserved blank */}
+          {clipped ? (
+            <span className={cn(META_TOGGLE, "text-xs text-ink-3 group-hover:text-ink")}>
+              {open ? t("collapse") : t("expand")}
+              <ChevronDown
+                aria-hidden="true"
+                className={cn("size-3 shrink-0 transition-transform", open ? "rotate-180" : "")}
+              />
+            </span>
+          ) : null}
         </button>
         <Collapse open={open}>
           <div className="border-t border-line/60 px-2.5 py-2.5">
