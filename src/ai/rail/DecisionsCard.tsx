@@ -17,7 +17,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CapList, Collapse, RunHeader } from "../../components/index.ts";
 import { useImgFallback } from "../../hooks/index.ts";
 import { type Translator, useZjT, type ZjStringKey } from "../../i18n/index.ts";
@@ -526,6 +526,30 @@ function DecisionRow({ decision, open, onToggle }: { decision: AiDecision; open:
         ? { label: "ai_dec_upgrade" as const, mode: decision.record.upgrade }
         : null;
   const shiftValid = shift && (shift.mode === "speed" || shift.mode === "balanced" || shift.mode === "deep");
+  const titleText = decision.target || decision.question || decision.purpose;
+  const titleRef = useRef<HTMLSpanElement>(null);
+  const [clipped, setClipped] = useState(false);
+  // measure the collapsed clamp: the Show more affordance appears only
+  // when the title actually overflows its two-line box (the open state
+  // unclamps, so measure only while collapsed and keep the verdict then)
+  useEffect(() => {
+    if (open) {
+      return;
+    }
+    const el = titleRef.current;
+    if (!el) {
+      return;
+    }
+    const measure = () => {
+      setClipped(el.scrollHeight > el.clientHeight + 1);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+    };
+  }, [open]);
   return (
     <li className="list-none">
       <div
@@ -549,6 +573,13 @@ function DecisionRow({ decision, open, onToggle }: { decision: AiDecision; open:
                 {t(meta.label)}
               </span>
             </span>
+            {clipped ? (
+              <span
+                className={`shrink-0 text-[11px] font-medium transition-colors ${open ? "text-ink-3" : "text-accent"}`}
+              >
+                {open ? t("collapse") : t("expand")}
+              </span>
+            ) : null}
             {decision.ms ? (
               <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink-3">{formatMs(decision.ms)}</span>
             ) : null}
@@ -558,25 +589,28 @@ function DecisionRow({ decision, open, onToggle }: { decision: AiDecision; open:
             />
           </span>
           <span
-            className="line-clamp-2 block text-control leading-relaxed text-ink transition-colors group-hover:text-ink"
+            className={`text-control leading-relaxed text-ink transition-colors group-hover:text-ink ${
+              open ? "" : "line-clamp-2 min-h-[3.25em]"
+            }`}
             dir="auto"
+            ref={titleRef}
           >
-            {decision.target || decision.question || decision.purpose}
+            {titleText}
           </span>
-          {verdicts.length > 0 || shiftValid ? (
-            <span className="flex flex-wrap items-center gap-1.5">
-              {verdicts.map((verdict, index) => (
-                <span className={`${PILL} ${VERDICT_TONE[verdict.tone]}`} key={index}>
-                  {verdict.text}
-                </span>
-              ))}
-              {shiftValid && shift ? (
-                <span className={`${PILL} border border-accent/35 text-accent`}>
-                  {t(shift.label, { mode: t(`mode_${shift.mode}` as ZjStringKey) })}
-                </span>
-              ) : null}
-            </span>
-          ) : null}
+          {/* the reserved min-height keeps every collapsed card the same
+              height even when a decision carries no verdict pills */}
+          <span className="flex min-h-5 flex-wrap items-center gap-1.5">
+            {verdicts.map((verdict, index) => (
+              <span className={`${PILL} ${VERDICT_TONE[verdict.tone]}`} key={index}>
+                {verdict.text}
+              </span>
+            ))}
+            {shiftValid && shift ? (
+              <span className={`${PILL} border border-accent/35 text-accent`}>
+                {t(shift.label, { mode: t(`mode_${shift.mode}` as ZjStringKey) })}
+              </span>
+            ) : null}
+          </span>
         </button>
         <Collapse open={open}>
           <div className="border-t border-line/60 px-2.5 py-2.5">
