@@ -128,13 +128,16 @@ export function CallRow({
           <span className="truncate" dir="auto">
             {label}
           </span>
-          {/* ONE right-aligned cluster: the metric and the timing share a
-              single mono token (middot between) — two competing number
-              groups read as clutter, one aligned edge reads as a table. An
-              EMPTY slot renders nothing (never an orphan separator), and
-              the token stays whole — a 60% opacity cut dropped the 12px
-              timing to ~3.4:1 in dark mode and failed the contrast gate. */}
-          <span className="ms-auto flex shrink-0 items-center gap-1 ps-2 font-mono text-xs tabular-nums">
+          {/* ONE metric token hugging the label: the metric and the timing
+              share a single mono group (middot between) right after the
+              label, so a wide reading column never strands the count/timing
+              300px away from the query it belongs to. The flexible spacer
+              ahead of the chevron pins the chevron and the outside debug
+              chip to ONE aligned right rail (and keeps non-expandable rows'
+              debug chip pinned too) while the row button stays flex-1
+              clickable. An EMPTY metric slot renders nothing (never an
+              orphan separator), and the token stays whole (shrink-0). */}
+          <span className="ms-2 flex shrink-0 items-center gap-1 font-mono text-xs tabular-nums">
             {rowMetric ? <span>{rowMetric}</span> : null}
             {ms !== undefined ? (
               <>
@@ -147,6 +150,7 @@ export function CallRow({
               </>
             ) : null}
           </span>
+          <span aria-hidden="true" className="min-w-0 flex-1" />
           {expandable ? (
             <ChevronDown
               aria-hidden="true"

@@ -33,11 +33,12 @@ export interface LockScreenProps {
   className?: string;
 }
 
-/** Sealed-letter lock screen: straight unruled cotton form paper (`PAPER_CARD`
+/** Sealed-letter lock screen: compact unruled cotton form paper (`PAPER_CARD`
  *  at 0° — no torn clip or tape on a form), a passphrase input with reveal
- *  toggle, an ink primary `Button`, and a decorative `Postmark` in document
- *  flow at the foot (never absolute over form errors). Does not auto-focus on
- *  mount so inline embeds never scroll-jump or pop the touch keyboard. */
+ *  toggle, an ink primary `Button`, and a small in-flow `Postmark` seal beside
+ *  the heading at the top-right (never absolute over form errors, never a
+ *  separate footer row). Does not auto-focus on mount so inline embeds never
+ *  scroll-jump or pop the touch keyboard. */
 export function LockScreen({ onSubmit, labels, className }: LockScreenProps) {
   const t = useZjT();
   const L: LockScreenLabels & { stamp: string } = {
@@ -79,23 +80,30 @@ export function LockScreen({ onSubmit, labels, className }: LockScreenProps) {
   }
 
   return (
-    <div className={cn("mx-auto mt-2 max-w-lg", className)}>
-      <div className={cn(PAPER_CARD, "p-6 sm:p-8")}>
-        <p className={EYEBROW}>{L.eyebrow}</p>
-        <h2 className="mt-3 font-serif text-2xl font-semibold tracking-tight text-ink">{L.title}</h2>
-        <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-2">{L.description}</p>
+    <div className={cn("mx-auto mt-2 w-full max-w-md", className)}>
+      <div className={cn(PAPER_CARD, "p-5 sm:p-6")}>
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className={EYEBROW}>{L.eyebrow}</p>
+            <h2 className="mt-1 font-serif text-xl font-semibold tracking-tight text-ink">{L.title}</h2>
+          </div>
+          {/* In-flow letter seal beside the heading — never an absolute overlay
+              and never a 140px-tall footer row under the form */}
+          <Postmark className="pointer-events-none size-20 opacity-85" label={L.stamp} />
+        </div>
+        <p className="mt-3 text-xs leading-5 text-ink-2">{L.description}</p>
 
-        <form className="mt-7 max-w-sm" onSubmit={handleSubmit}>
+        <form className="mt-5" onSubmit={handleSubmit}>
           <label className={cn(EYEBROW, "block")} htmlFor={inputId}>
             {L.label}
           </label>
-          <div className="relative mt-2">
+          <div className="relative mt-1.5">
             <input
               aria-describedby={failed ? errorId : undefined}
               aria-invalid={failed || undefined}
               autoComplete="off"
               className={cn(
-                "h-10 w-full border-b bg-transparent pr-10 font-mono text-sm tracking-[0.2em] text-ink outline-none transition-colors placeholder:text-ink-3",
+                "h-9 w-full border-b bg-transparent pr-9 font-mono text-sm tracking-[0.2em] text-ink outline-none transition-colors placeholder:text-ink-3",
                 failed ? "border-danger" : "border-line focus-visible:border-accent",
               )}
               disabled={pending}
@@ -112,7 +120,7 @@ export function LockScreen({ onSubmit, labels, className }: LockScreenProps) {
             <button
               aria-label={reveal ? L.hide : L.show}
               aria-pressed={reveal}
-              className="absolute inset-y-0 right-0 grid w-10 place-items-center text-ink-3 transition-colors hover:text-ink"
+              className="absolute inset-y-0 right-0 grid w-9 place-items-center text-ink-3 transition-colors hover:text-ink"
               onClick={() => setReveal((current) => !current)}
               title={reveal ? L.hide : L.show}
               type="button"
@@ -124,18 +132,15 @@ export function LockScreen({ onSubmit, labels, className }: LockScreenProps) {
               )}
             </button>
           </div>
-          <Button className="mt-6" disabled={pending || password === ""} type="submit" variant="primary">
+          <Button className="mt-4" disabled={pending || password === ""} type="submit" variant="primary">
             {pending ? L.pending : L.submit}
           </Button>
           {failed && (
-            <p className="mt-4 text-sm text-danger" id={errorId} role="alert">
+            <p className="mt-3 text-xs text-danger" id={errorId} role="alert">
               {L.wrong}
             </p>
           )}
         </form>
-        <div className="mt-8 flex justify-end">
-          <Postmark className="pointer-events-none" label={L.stamp} />
-        </div>
       </div>
     </div>
   );

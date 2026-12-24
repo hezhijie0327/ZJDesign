@@ -182,6 +182,17 @@ export const RAIL_LAYOUT_WIDE = cn(RAIL_LAYOUT, " max-w-6xl");
 /** The rail's main column: reading measure, never squeezed by the aside. */
 export const RAIL_MAIN = "min-w-0 max-w-3xl flex-1";
 
+/** Detail body grid with an optional right TOC rail: a centered rail group
+ *  whose left reading track holds the header (row 1) and body (row 2) so
+ *  title, export actions and prose share ONE centered track; the aside sits
+ *  in col 2 / row 2 (body row, stretched with it so its inner `sticky` nav
+ *  keeps its full scroll travel and its top stays level with the body). */
+export const DETAIL_RAIL_GRID =
+  "mx-auto grid grid-cols-1 gap-x-10 max-w-6xl lg:grid-cols-[minmax(0,48rem)_18rem] lg:justify-start";
+export const DETAIL_RAIL_HEAD = "w-full min-w-0 lg:col-start-1 lg:row-start-1";
+export const DETAIL_RAIL_BODY = "w-full min-w-0 lg:col-start-1 lg:row-start-2";
+export const DETAIL_RAIL_ASIDE = "lg:col-start-2 lg:row-start-2";
+
 /** The editorial reading measure (long-form columns, tag pages): the 48rem
  *  reading width centered inside whatever shell it sits in. */
 export const READING_MEASURE = "mx-auto max-w-3xl";

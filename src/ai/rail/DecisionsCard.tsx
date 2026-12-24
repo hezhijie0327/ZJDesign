@@ -39,7 +39,6 @@ import {
   cn,
   META_ROW_SWIPE,
   META_TOGGLE,
-  PAPER_CARD,
 } from "../../styles/index.ts";
 import { normalizeDecisionView } from "../decisionView.ts";
 import type { AiDecision, AiDecisionViewItem } from "../types.ts";
@@ -925,15 +924,10 @@ function DecisionRow({
 
   return (
     <li className="list-none">
-      <div
-        className={cn(
-          "overflow-hidden rounded-field border transition-colors dur-base",
-          open ? "border-accent/40" : "border-line/80 hover:border-line",
-        )}
-      >
+      <div className="py-0.5 first:pt-0 last:pb-0">
         <button
           aria-expanded={open}
-          className="group flex w-full flex-col gap-1.5 px-2.5 py-2 text-start"
+          className="group flex w-full flex-col gap-1.5 rounded-field px-2 py-1.5 text-start transition-colors dur-fast hover:bg-surface-2/50"
           onClick={onToggle}
           type="button"
         >
@@ -1026,7 +1020,7 @@ function DecisionRow({
           ) : null}
         </button>
         <Collapse open={open}>
-          <div className="space-y-3 border-t border-line/60 px-3 py-3">
+          <div className="space-y-2.5 px-2 pb-2 pt-1">
             {structuredItems ? (
               <>
                 {showQuestionLine && decision.question ? (
@@ -1055,19 +1049,20 @@ export interface DecisionsCardProps {
   /** Optional explicit fallback gate threshold (0..1) from real config. */
   threshold?: number;
   labels?: { showMore?: string; showLess?: string };
+  className?: string;
   /** Optional citation-locate handler: turns item `#n` source numbers into
    *  buttons that jump to the matching source card */
   onCite?: (n: number) => void;
 }
 
 /**
- * The run's DECISION RESULTS card on cotton paper (`PAPER_CARD`): calibrated
+ * The run's DECISION RESULTS module on transparent rail ground: calibrated
  * threshold-gauge verdicts with real polarity/status from gate config,
  * legacy fallback without blank outlines. Newest-first, capped at four
  * rows with a `Collapse` tail and Show more / Show less below; decision
  * pills stay beside the latency row.
  */
-export function DecisionsCard({ decisions, threshold, labels, onCite }: DecisionsCardProps) {
+export function DecisionsCard({ decisions, threshold, labels, className, onCite }: DecisionsCardProps) {
   const t = useZjT();
   const [openKey, setOpenKey] = useState<string | null>(null);
   const { expanded, toggle, hidden } = useCapExpand(decisions.length, 4);
@@ -1110,7 +1105,7 @@ export function DecisionsCard({ decisions, threshold, labels, onCite }: Decision
     );
   };
   return (
-    <section aria-label={t("ai_decisions_card")} className={cn(PAPER_CARD, "mb-5 p-3")}>
+    <section aria-label={t("ai_decisions_card")} className={cn("mb-5", className)}>
       <RunHeader
         count={decisions.length}
         icon={Scale}
@@ -1136,12 +1131,12 @@ export function DecisionsCard({ decisions, threshold, labels, onCite }: Decision
           ) : undefined
         }
       />
-      <div className="mt-3 space-y-2" role="list">
+      <div className="mt-2 divide-y divide-line/50 px-1" role="list">
         {head.map(renderEntry)}
       </div>
       {tail.length > 0 ? (
-        <Collapse className={expanded ? "mt-2" : ""} open={expanded} unmountAfterHide>
-          <div className="space-y-2" role="list">
+        <Collapse className={expanded ? "mt-0" : ""} open={expanded} unmountAfterHide>
+          <div className="divide-y divide-line/50 border-t border-line/50 px-1" role="list">
             {tail.map(renderEntry)}
           </div>
         </Collapse>

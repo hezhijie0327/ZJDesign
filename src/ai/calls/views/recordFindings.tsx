@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { NotebookPen } from "lucide-react";
-import { Snippet } from "../../../components/index.ts";
-import { inlineMdHtml } from "../../../markdown/index.ts";
-import { CHIP_TOUCH } from "../../../styles/index.ts";
-import { BodyRow } from "../bodyParts.tsx";
+import { InlineCiteText } from "../../citeText.tsx";
 import type { ToolView } from "../types.ts";
 
 interface LedgerArgFact {
@@ -12,9 +9,8 @@ interface LedgerArgFact {
   tags?: unknown;
 }
 
-/** The findings view: the recorded facts fold open (the measured-clamp
-    snippet per fact, accent-marked, the fact's concept tags as meta
-    chips); the settled metric is the fact count the settlement carried. */
+/** The findings view: compact hairline-separated facts with 20px line
+    height and tiny 11px tags — no per-fact padded boxes or Snippet spacers. */
 export const recordFindingsView: ToolView = {
   Icon: NotebookPen,
   label: ({ t }) => t("ai_learnings_row"),
@@ -30,9 +26,7 @@ export const recordFindingsView: ToolView = {
       return null;
     }
     return (
-      // the search_web standard: each fact its OWN elevated card (the
-      // BODY_ROW vocabulary), not a line on a slab
-      <ul className="space-y-1">
+      <ul className="mt-0.5 divide-y divide-line/40">
         {list.map((fact, index) => {
           const tags = Array.isArray(fact.tags)
             ? fact.tags
@@ -41,24 +35,24 @@ export const recordFindingsView: ToolView = {
                 .slice(0, 3)
             : [];
           return (
-            <BodyRow className="flex items-start gap-2" key={index}>
+            <li className="flex items-start gap-2 py-1.5 first:pt-1 last:pb-0" key={index}>
               <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-strong" />
               <div className="min-w-0 flex-1">
-                <Snippet
-                  contentHtml={inlineMdHtml(String(fact.text ?? ""))}
-                  textClass="text-control leading-relaxed text-ink-2"
-                />
+                <InlineCiteText className="text-xs leading-5 text-ink-2" text={String(fact.text ?? "")} />
                 {tags.length ? (
-                  <span className="mt-1 flex flex-wrap gap-1 text-xs text-ink-3">
+                  <span className="mt-1 flex flex-wrap items-center gap-1">
                     {tags.map((tag) => (
-                      <span className={CHIP_TOUCH} key={tag}>
+                      <span
+                        className="inline-flex items-center rounded-full bg-surface-2/80 px-1.5 text-chip leading-4 text-ink-3"
+                        key={tag}
+                      >
                         {tag}
                       </span>
                     ))}
                   </span>
                 ) : null}
               </div>
-            </BodyRow>
+            </li>
           );
         })}
       </ul>

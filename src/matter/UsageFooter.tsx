@@ -48,7 +48,7 @@ export function UsageFooter({ model, segments, halt, outcome, className }: Usage
     outcome?.tone === "ok"
       ? "text-ok"
       : outcome?.tone === "warn"
-        ? "text-warning"
+        ? "text-accent"
         : outcome?.tone === "danger"
           ? "text-danger"
           : "";
@@ -83,7 +83,7 @@ export function UsageFooter({ model, segments, halt, outcome, className }: Usage
         </span>
       ) : null}
       {segments?.length ? (
-        <span className="inline-flex items-center gap-x-3 font-mono tabular-nums">
+        <span className="inline-flex items-center gap-x-3 tabular-nums">
           {segments.map(({ icon, title, value }) => (
             <span className="inline-flex min-h-6 items-center gap-1" key={title} title={title}>
               {icon}
@@ -117,7 +117,7 @@ export function UsageFooter({ model, segments, halt, outcome, className }: Usage
         // the viewport (the swipe row hid the outcome — the one segment the
         // user is there for); in the flow it is visible, the right alignment
         // stays a wide-screen nicety (audit round 2026-11)
-        <span className={cn("inline-flex min-h-6 items-center gap-1 sm:ms-auto", outcomeCls)} title={outcome.text}>
+        <span className={`inline-flex min-h-6 items-center gap-1 sm:ms-auto ${outcomeCls}`} title={outcome.text}>
           {outcome.icon}
           {outcome.text}
         </span>

@@ -97,13 +97,19 @@ export function SendButton({
   }
   const sendLabel = labels?.send ?? t("chat.send");
   return (
-    <div className={cn("flex shrink-0 items-stretch", className)}>
+    /* ONE continuous gold capsule: both segments are transparent children of
+       the same ground and never scale independently (no two-tone hover halves
+       or white seam on press). A quiet hairline separates the chevron menu. */
+    <div
+      className={cn(
+        "flex h-9 shrink-0 items-stretch overflow-hidden rounded-full bg-accent-strong text-accent-contrast transition-colors dur-base hover:bg-accent-strong-hover",
+        disabled && "opacity-50",
+        className,
+      )}
+    >
       <button
         aria-label={sendLabel}
-        className={cn(
-          "grid h-9 w-11 place-items-center rounded-l-full bg-accent-strong text-accent-contrast hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50",
-          PRESS,
-        )}
+        className="grid h-9 w-10 place-items-center bg-transparent text-accent-contrast disabled:pointer-events-none"
         disabled={disabled}
         title={sendLabel}
         type="button"
@@ -111,15 +117,13 @@ export function SendButton({
       >
         <Send aria-hidden="true" className="size-4" />
       </button>
+      <span aria-hidden="true" className="my-2.5 w-px shrink-0 bg-accent-contrast/20" />
       <button
         ref={chevronRef}
         aria-expanded={menuOpen}
         aria-haspopup="menu"
         aria-label={t("chat.sendKey.title")}
-        className={cn(
-          "grid h-9 w-7 place-items-center rounded-r-full bg-accent-strong text-accent-contrast hover:bg-accent-strong-hover",
-          PRESS,
-        )}
+        className="grid h-9 w-7 place-items-center bg-transparent text-accent-contrast transition-colors dur-fast hover:bg-accent-contrast/10"
         title={t("chat.sendKey.title")}
         type="button"
         onClick={() => setMenuOpen((open) => !open)}

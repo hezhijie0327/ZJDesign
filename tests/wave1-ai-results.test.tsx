@@ -8,6 +8,7 @@ import { BrowserLightbox } from "../src/ai/mirror/BrowserLightbox.tsx";
 import { BrowserMirrorSection } from "../src/ai/mirror/BrowserMirror.tsx";
 import { ActionMark, type MirrorView } from "../src/ai/mirror/mirrorParts.tsx";
 import { DecisionsCard } from "../src/ai/rail/DecisionsCard.tsx";
+import { FindingsCard } from "../src/ai/rail/ledgerCards.tsx";
 import { TaskCard } from "../src/ai/rail/taskCards.tsx";
 import { OverviewCard } from "../src/ai/render/AiOverview.tsx";
 import { AiRunFooter } from "../src/ai/render/AiRunFooter.tsx";
@@ -16,6 +17,7 @@ import { MarkdownAnswer } from "../src/ai/render/MarkdownAnswer.tsx";
 import type { OverviewState } from "../src/ai/render/overviewTypes.ts";
 import { ReportPaper } from "../src/ai/render/report/ReportPaper.tsx";
 import type { AiDecision } from "../src/ai/types.ts";
+import { SendButton } from "../src/chat/Composer.tsx";
 import { MotionProvider } from "../src/elements/Block/index.ts";
 import { LocaleProvider } from "../src/i18n/index.ts";
 import { bodyScrollLockCount } from "../src/lib/scrollLock.ts";
@@ -397,7 +399,7 @@ describe("wave1 AI: AiOverview paper face and footer telemetry", () => {
     expect(detail.className).not.toContain("text-danger/");
   });
 
-  it("AiRunFooter folds cached/thinking telemetry into Collapse behind ai.usage.details", () => {
+  it("AiRunFooter renders the classic direct UsageFooter row (model chip + icon-value clusters, no collapse)", () => {
     const { container } = renderEn(
       <AiRunFooter
         finish="stop"
@@ -405,14 +407,11 @@ describe("wave1 AI: AiOverview paper face and footer telemetry", () => {
         usage={{ input: 1000, output: 200, thoughts: 30, cached: 400, cache_write: 0 }}
       />,
     );
-    const toggle = screen.getByRole("button", { name: /Usage details/ });
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(container.querySelector('[data-collapse="open"]')).toBeNull();
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(container.querySelector('[data-collapse="open"]')).toBeTruthy();
-    const chips = container.querySelectorAll('[data-collapse="open"] .bg-surface-2.text-ink-2');
-    expect(chips.length).toBeGreaterThanOrEqual(4);
+    expect(screen.queryByRole("button", { name: /Usage details/ })).toBeNull();
+    expect(container.querySelector("[data-collapse]")).toBeNull();
+    expect(container.textContent).toContain("model-x");
+    expect(container.textContent).toContain("(40%)");
+    expect(container.textContent).toContain("completed");
   });
 });
 
@@ -595,5 +594,49 @@ describe("functional rebrand: task progress meter and unified browser mirror", (
     expect(frameBox).toBeTruthy();
     expect(frameBox.style.width.endsWith("px")).toBe(true);
     expect(frameBox.style.height.endsWith("px")).toBe(true);
+  });
+});
+
+describe("polish pass: transparent rail modules and single-piece SendButton", () => {
+  it("FindingsCard renders on a transparent borderless module with compact lines and small tags", () => {
+    const onCiteN = vi.fn();
+    const { container } = renderEn(
+      <FindingsCard
+        expanded={false}
+        findings={[
+          { id: 1, text: "Fold ratio reaches 15.8m [2]", refs: [2], status: "active", tags: ["paper"] },
+          { id: 2, text: "Old figure retracted [1]", refs: [1], status: "superseded", tags: ["paper"] },
+        ]}
+        onCiteN={onCiteN}
+        onToggleExpanded={() => {}}
+      />,
+    );
+    const section = container.querySelector("section") as HTMLElement;
+    expect(section.className).not.toContain("bg-surface");
+    expect(section.className).not.toContain("border-line");
+    expect(section.className).not.toContain("shadow-card");
+    expect(container.querySelectorAll("li")).toHaveLength(2);
+    const firstLi = container.querySelector("li") as HTMLElement;
+    expect(firstLi.className).toContain("py-1.5");
+    expect(firstLi.innerHTML).toContain("leading-5");
+    // inline citation chip works via delegation
+    const citeBtn = section.querySelector("[data-cite-n='2']") as HTMLButtonElement;
+    fireEvent.click(citeBtn);
+    expect(onCiteN).toHaveBeenCalledWith(2);
+  });
+
+  it("SendButton uses one continuous gold ground with transparent non-scaling segments", () => {
+    const { container } = renderEn(<SendButton />);
+    const sendBtn = screen.getByRole("button", { name: "Send" });
+    const capsule = sendBtn.parentElement as HTMLElement;
+    expect(capsule.className).toContain("bg-accent-strong");
+    expect(capsule.className).toContain("rounded-full");
+    expect(sendBtn.className).toContain("bg-transparent");
+    expect(sendBtn.className).not.toContain("active:scale");
+    const allButtons = container.querySelectorAll("button");
+    for (const b of allButtons) {
+      expect(b.className).not.toContain("rounded-l-full");
+      expect(b.className).not.toContain("rounded-r-full");
+    }
   });
 });

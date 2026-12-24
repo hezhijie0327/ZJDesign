@@ -46,6 +46,10 @@ describe("run primitives", () => {
     expect(row.getAttribute("aria-expanded")).toBe("false");
     expect(row.textContent).toContain("3 hits");
     expect(row.textContent).toContain("1s234ms");
+    // the metric/timing token hugs the label (never stranded at the far right)
+    const token = Array.from(row.querySelectorAll("span")).find((s) => s.classList.contains("font-mono"));
+    expect(token?.classList.contains("ms-2")).toBe(true);
+    expect(token?.classList.contains("ms-auto")).toBe(false);
     // the debug chip speaks the built-in zh catalog
     expect(screen.getByRole("button", { name: "调试此调用" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "调试此调用" }));

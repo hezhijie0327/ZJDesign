@@ -331,7 +331,7 @@ function SourceCard({
     // an @container so the media cell only claims width when the rail is
     // wide enough (container queries, not viewport breakpoints).
     <div
-      className="group relative rounded-card border border-line/80 bg-surface p-3 transition-colors dur-base hover:border-line"
+      className="group relative rounded-field p-2 transition-colors dur-base hover:bg-surface-2/40"
       data-ai-cited={cited || undefined}
       data-ai-n={source.n}
     >

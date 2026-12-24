@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Meter } from "../../atoms/index.ts";
 import { Collapse, PingDot, RunHeader } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { BADGE, BADGE_SOFT_WARNING, CARD_FLAT, CHIP_HOVER, CHIP_TOUCH, cn } from "../../styles/index.ts";
+import { BADGE, BADGE_SOFT_WARNING, cn } from "../../styles/index.ts";
 import type { AiSearchRun } from "../types.ts";
 
 /** Collapsed run-title preview: three lines of text-3xl/leading-tight
@@ -18,7 +18,7 @@ export interface TaskCardProps {
   /** the citation-locate chain (chips -> expand -> scroll + flash) for a
       subtask's own source list */
   onCiteN?: (n: number) => void;
-  /** Extra classes merged over the default compact hairline card chrome */
+  /** Extra classes on the transparent rail module section */
   className?: string;
   /** Inline progress meter under the header (default true) */
   showMeter?: boolean;
@@ -31,12 +31,12 @@ export function TaskCard({ plan, live, onCiteN, className, showMeter = true }: T
   }
   const done = plan.filter((task) => task.status === "done").length;
   return (
-    <section aria-label={t("ai_task_card")} className={cn(CARD_FLAT, "mb-4 p-3", className)}>
+    <section aria-label={t("ai_task_card")} className={cn("mb-5", className)}>
       <RunHeader count={`${done}/${plan.length}`} icon={ListTodo} title={t("ai_task_card")} />
       {showMeter ? (
         <Meter ariaLabel={t("ai_task_card")} max={plan.length} trackClassName="mt-2 block h-1 w-full" value={done} />
       ) : null}
-      <ul className="mt-1.5 divide-y divide-line/50">
+      <ul className="mt-1.5 divide-y divide-line/50 px-1">
         {plan.map((task, index) => (
           <TaskItem key={`${index}-${task.title}`} live={live} onCiteN={onCiteN} task={task} />
         ))}
@@ -119,7 +119,7 @@ function TaskItem({
         {sourceCount > 0 ? (
           <button
             aria-expanded={sourcesOpen}
-            className="flex shrink-0 items-center gap-0.5 self-center font-mono text-xs tabular-nums text-ink-3 transition-colors dur-fast hover:text-accent"
+            className="flex shrink-0 items-center gap-0.5 self-center font-mono text-chip tabular-nums text-ink-3 transition-colors dur-fast hover:text-accent"
             onClick={() => {
               setSourcesOpen(!sourcesOpen);
             }}
@@ -135,11 +135,11 @@ function TaskItem({
           </button>
         ) : null}
       </div>
-      <Collapse className={sourcesOpen && sourceCount > 0 ? "mt-1" : ""} open={sourcesOpen && sourceCount > 0}>
-        <div className="flex flex-wrap items-center gap-1 pt-1 ps-5">
+      <Collapse className={sourcesOpen && sourceCount > 0 ? "mt-0.5" : ""} open={sourcesOpen && sourceCount > 0}>
+        <div className="flex flex-wrap items-center gap-1 ps-6">
           {(task.sources ?? []).map((n) => (
             <button
-              className={cn(CHIP_TOUCH, CHIP_HOVER, "font-mono tabular-nums")}
+              className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-surface-2/80 px-1.5 font-mono text-chip leading-none tabular-nums text-ink-2 transition-colors dur-fast hover:bg-accent-soft hover:text-accent"
               key={n}
               onClick={() => {
                 onCiteN?.(n);
