@@ -32,7 +32,7 @@ export function ColorScales({ families, className }: ColorScalesProps) {
                       label={`copy ${token.name}`}
                       value={`var(${token.name})`}
                       variant="icon"
-                      className="!size-5 [&>svg]:size-3"
+                      className="size-5 [&>svg]:size-3"
                     />
                   </span>
                 </div>

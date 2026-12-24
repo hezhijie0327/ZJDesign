@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 
 import { cn, MONO_CHIP } from "../../styles/index.ts";
 
-/** Mono chip for keys / states. `bare` drops the chip shell for keys that
- *  sit INSIDE a combo frame (the frame carries the border; the keys are
- *  separated names) — the standalone chip face stays the default. */
+/** Physical keycap hint (`rounded-field` + hairline + surface-2 stock and
+ *  card shadow, mono text-xs). `bare` drops the cap shell for keys that sit
+ *  INSIDE a combo frame (the frame carries the border; the keys are
+ *  separated names). */
 export function Kbd({
   children,
   className,
@@ -15,7 +16,13 @@ export function Kbd({
   bare?: boolean;
 }) {
   return (
-    <span className={cn(bare ? "font-mono text-xs text-ink-2" : MONO_CHIP, !bare && "px-1.5 py-0", className)}>
+    <span
+      className={cn(
+        bare ? "font-mono text-xs text-ink-2" : MONO_CHIP,
+        !bare && "rounded-field bg-surface-2 px-1.5 shadow-card",
+        className,
+      )}
+    >
       {children}
     </span>
   );

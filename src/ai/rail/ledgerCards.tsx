@@ -5,8 +5,8 @@ import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { CAP_CHIP_CLASS, CapChip, Collapse, RunHeader, Snippet } from "../../components/index.ts";
 import { asAiTranslate, useZjT } from "../../i18n/index.ts";
 import { inlineMdHtml } from "../../markdown/index.ts";
-import { CHIP_TOUCH, CITE_CHIP, CITE_CHIP_HOVER } from "../../styles/index.ts";
-import type { LedgerFact, LedgerGap } from "../types.ts";
+import { CARD, CHIP_ACCENT, CHIP_TOUCH, CITE_CHIP, CITE_CHIP_HOVER, cn, PRESS } from "../../styles/index.ts";
+import type { AiTranslate, LedgerFact, LedgerGap } from "../types.ts";
 
 /** Collapsed run-title preview: three lines of text-3xl/leading-tight
     (30px × 1.25 ≈ 37.5px).  Matches the boot ghost's `line-clamp-3` and the
@@ -22,7 +22,7 @@ function factHtml(text: string, t: AiTranslate): string {
     }
     return (
       `<button type="button" data-cite-n="${num}" title="${t("source")}"` +
-      ` class="${CITE_CHIP} ${CITE_CHIP_HOVER}">[${num}]</button>`
+      ` class="${cn(CITE_CHIP, CITE_CHIP_HOVER)}">[${num}]</button>`
     );
   });
 }
@@ -45,7 +45,7 @@ function FactMeta({ fact }: { fact: LedgerFact }) {
       {conflict || fact.tags?.length ? (
         <span className="mt-1 flex flex-wrap items-center gap-1 text-xs text-ink-3">
           {conflict ? (
-            <span className={`${CHIP_TOUCH} bg-warning/10 font-medium text-warning`}>
+            <span className={cn(CHIP_TOUCH, "bg-warning-soft font-medium text-warning")}>
               <Swords aria-hidden="true" className="size-3" />
               {t("ai_finding_conflict")}
             </span>
@@ -116,13 +116,13 @@ export function FindingsCard({
   const factView = [...findings.slice(-4)].reverse();
   const factExtra = [...findings.slice(0, Math.max(0, findings.length - 4))].reverse();
   return (
-    <div className="mb-5">
+    <section aria-label={t("ai_findings_card")} className={cn(CARD, "mb-5 p-3")}>
       <RunHeader count={active.length} icon={NotebookPen} title={t("ai_findings_card")} />
-      <ul className="mt-3 space-y-1.5">
+      <ul className="mt-3 divide-y divide-line/70">
         {factView.map((fact) => (
-          <li className="flex items-start gap-2" key={fact.id}>
+          <li className="flex items-start gap-2 py-2 first:pt-1 last:pb-0" key={fact.id}>
             {fact.status === "active" ? (
-              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent/70" />
+              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-strong" />
             ) : fact.status === "retracted" ? (
               <CircleAlert aria-hidden="true" className="mt-0.5 size-3 shrink-0 text-warning" />
             ) : (
@@ -141,12 +141,12 @@ export function FindingsCard({
           </li>
         ))}
       </ul>
-      <Collapse className={expanded && factExtra.length > 0 ? "mt-1.5" : ""} open={expanded && factExtra.length > 0}>
-        <ul className="space-y-1.5">
+      <Collapse className={expanded && factExtra.length > 0 ? "mt-2" : ""} open={expanded && factExtra.length > 0}>
+        <ul className="divide-y divide-line/70 border-t border-line/70 pt-2">
           {factExtra.map((fact) => (
-            <li className="flex items-start gap-2" key={fact.id}>
+            <li className="flex items-start gap-2 py-2 first:pt-1 last:pb-0" key={fact.id}>
               {fact.status === "active" ? (
-                <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent/70" />
+                <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-strong" />
               ) : fact.status === "retracted" ? (
                 <CircleAlert aria-hidden="true" className="mt-0.5 size-3 shrink-0 text-warning" />
               ) : (
@@ -174,7 +174,7 @@ export function FindingsCard({
           onToggleExpanded(!expanded);
         }}
       />
-    </div>
+    </section>
   );
 }
 
@@ -210,14 +210,14 @@ export function GapsCard({
   const gapView = [...gaps.slice(-4)].reverse();
   const gapExtra = [...gaps.slice(0, Math.max(0, gaps.length - 4))].reverse();
   return (
-    <div className="mb-5">
+    <section aria-label={t("ai_findings_gaps")} className={cn(CARD, "mb-5 p-3")}>
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <RunHeader count={gaps.length} icon={CircleHelp} title={t("ai_findings_gaps")} />
         </div>
         {onFollowup && openGaps.length > 0 ? (
           <button
-            className={`shrink-0 rounded-full border border-accent-strong/40 bg-accent-soft px-2.5 py-1 text-control font-medium text-accent transition-colors hover:text-accent-hover`}
+            className={cn(CHIP_ACCENT, PRESS, "shrink-0")}
             onClick={() => {
               onFollowup(openGaps.slice(-5).map((gap) => ({ q: gap.q })));
             }}
@@ -228,11 +228,11 @@ export function GapsCard({
           </button>
         ) : null}
       </div>
-      <ul className="mt-3 space-y-1.5">
+      <ul className="mt-3 divide-y divide-line/70">
         {gapView.map((gap) => (
-          <li className="flex items-start gap-2" key={gap.id}>
+          <li className="flex items-start gap-2 py-2 first:pt-1 last:pb-0" key={gap.id}>
             {gap.status === "open" ? (
-              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
+              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-strong" />
             ) : (
               <Check aria-hidden="true" className="mt-0.5 size-3 shrink-0 text-ok" />
             )}
@@ -245,12 +245,12 @@ export function GapsCard({
           </li>
         ))}
       </ul>
-      <Collapse className={expanded && gapExtra.length > 0 ? "mt-1.5" : ""} open={expanded && gapExtra.length > 0}>
-        <ul className="space-y-1.5">
+      <Collapse className={expanded && gapExtra.length > 0 ? "mt-2" : ""} open={expanded && gapExtra.length > 0}>
+        <ul className="divide-y divide-line/70 border-t border-line/70 pt-2">
           {gapExtra.map((gap) => (
-            <li className="flex items-start gap-2" key={gap.id}>
+            <li className="flex items-start gap-2 py-2 first:pt-1 last:pb-0" key={gap.id}>
               {gap.status === "open" ? (
-                <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
+                <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-strong" />
               ) : (
                 <Check aria-hidden="true" className="mt-0.5 size-3 shrink-0 text-ok" />
               )}
@@ -272,12 +272,6 @@ export function GapsCard({
           onToggleExpanded(!expanded);
         }}
       />
-    </div>
+    </section>
   );
 }
-
-import type { AiTranslate } from "../types.ts";
-
-/** One task row: the colored status mark + the subtask title (+ its source
-    count once covered).  Not interactive -- the process lives in the
-    research timeline. */

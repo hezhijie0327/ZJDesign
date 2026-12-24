@@ -4,6 +4,7 @@ import { hostnameOf, newTabLinkProps } from "../../ai/url.ts";
 import { ClickToCopy } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { useResultsSettings } from "../settingsContext.tsx";
+import { ANSWER_CELL } from "./answerStyles.ts";
 
 /** The general surface: a direct answer with no structured payload renders
     as its text — line breaks kept — with the source link at the tail. The
@@ -13,7 +14,7 @@ export function GeneralAnswer({ text, url, compact = false }: { text: string; ur
   const t = useZjT();
   const hostname = url ? hostnameOf(url) : "";
   return (
-    <div className={`bg-surface-2/60 ${compact ? "rounded-lg px-3 py-2" : "rounded-xl px-3 py-2"}`}>
+    <div className={ANSWER_CELL}>
       <ClickToCopy feedback="toast" toastText={t("copied")} value={text}>
         <p
           className={`whitespace-pre-line leading-relaxed text-ink ${compact ? "text-control" : "text-sm"}`}

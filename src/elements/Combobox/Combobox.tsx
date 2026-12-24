@@ -53,7 +53,8 @@ export function Combobox({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const ref = useRef<HTMLInputElement>(null);
-  const id = useId();
+  const inputId = useId();
+  const listboxId = `${inputId}-listbox`;
   const current = value ?? inner;
   const source = options ?? [];
   const list = suggestions ? suggestions(text) : source;
@@ -82,15 +83,17 @@ export function Combobox({
   return (
     <span className={cn("relative inline-flex w-full", className)}>
       <input
-        aria-activedescendant={active >= 0 && filtered[active] ? `${id}-${active}` : undefined}
+        role="combobox"
+        aria-activedescendant={active >= 0 && filtered[active] ? `${listboxId}-${active}` : undefined}
         aria-autocomplete="list"
-        aria-expanded={open}
+        aria-controls={open && filtered.length > 0 ? listboxId : undefined}
+        aria-expanded={open && filtered.length > 0}
         aria-haspopup="listbox"
         aria-invalid={invalid || undefined}
         aria-label={label}
-        className={cn(INPUT, "h-10 w-full px-3", invalid ? INPUT_INVALID : INPUT_IDLE, disabled && "opacity-40")}
+        className={cn(INPUT, "h-10 w-full", invalid ? INPUT_INVALID : INPUT_IDLE, disabled && "opacity-40")}
         disabled={disabled}
-        id={id}
+        id={inputId}
         onBlur={() => {
           const free = text.trim();
           if (allowFreeText && free) {
@@ -134,15 +137,18 @@ export function Combobox({
       <Popover
         align="start"
         anchorRef={ref}
-        className="max-h-64 w-full p-1"
+        matchAnchorWidth
+        variant="strong"
+        className="max-h-64 p-1"
         onClose={() => setOpen(false)}
         open={open && filtered.length > 0}
       >
-        <div aria-label={label} id={id} role="listbox">
+        <div aria-label={label} id={listboxId} role="listbox">
           {filtered.map((option, i) => (
             <button
               aria-selected={i === active}
-              className={cn(MENU_ROW, "py-2", i === active ? "bg-accent-soft text-accent" : "text-ink")}
+              className={cn(MENU_ROW, i === active ? "bg-accent-soft text-accent" : "text-ink")}
+              id={`${listboxId}-${i}`}
               key={option.value}
               onMouseDown={(event) => {
                 event.preventDefault();

@@ -40,7 +40,7 @@ export function VariantGrid({
     <div className={cn("grid gap-4", tier)}>
       {items.map((item) => (
         <figure
-          className="flex min-w-0 flex-col items-center gap-3 rounded-xl border border-line/60 bg-bg/60 p-5"
+          className="flex min-w-0 flex-col items-center gap-3 rounded-field border border-line/60 bg-surface-2/40 p-5"
           key={item.caption}
         >
           <div className="flex min-h-12 w-full flex-1 items-center justify-center">{item.node}</div>
@@ -132,7 +132,7 @@ export function KnobPanel({
             <label className="flex items-center gap-1.5" key={spec.key}>
               <span className={META}>{spec.label}</span>
               <input
-                className="h-7 w-16 rounded-lg border border-line bg-surface px-2 font-mono text-xs text-ink outline-none focus:border-ink-3/40"
+                className="h-8 w-16 rounded-field border border-line bg-surface px-2 font-mono text-control text-ink outline-none focus:border-accent"
                 max={spec.max}
                 min={spec.min}
                 onChange={(event) => set(spec.key, Number(event.target.value))}
@@ -147,7 +147,7 @@ export function KnobPanel({
           <label className="flex items-center gap-1.5" key={spec.key}>
             <span className={META}>{spec.label}</span>
             <input
-              className="h-7 w-32 rounded-lg border border-line bg-surface px-2 text-xs text-ink outline-none focus:border-ink-3/40"
+              className="h-8 w-32 rounded-field border border-line bg-surface px-2.5 text-control text-ink outline-none focus:border-accent"
               onChange={(event) => set(spec.key, event.target.value)}
               type="text"
               value={String(config[spec.key] ?? "")}
@@ -183,12 +183,12 @@ export function useKnobs<T extends KnobConfig>(
  *  demo pages — the markdown stack stays off the playground's hot path). */
 export function CodeSnippet({ code, lang }: { code: string; lang?: string }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface-2">
-      <div className="flex items-center justify-between border-b border-line/70 px-3 py-1.5">
-        <span className="font-mono text-[0.7rem] tracking-wider text-ink-3">{lang ?? "tsx"}</span>
+    <div className="overflow-hidden rounded-card border border-line bg-code-bg">
+      <div className="flex h-9 items-center justify-between border-b border-line/60 px-3">
+        <span className="font-mono text-xs text-ink-3">{lang ?? "tsx"}</span>
         <CopyButton label="Copy" value={code} variant="icon" />
       </div>
-      <pre className="m-0 overflow-x-auto bg-transparent p-3 font-mono text-[0.875em] leading-relaxed text-ink">
+      <pre className="m-0 overflow-x-auto bg-transparent p-3 font-mono text-xs leading-relaxed text-code-fg">
         <code>{code}</code>
       </pre>
     </div>

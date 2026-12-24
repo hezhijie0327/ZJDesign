@@ -1,7 +1,7 @@
 import { CircleCheck, CircleX, Minus } from "lucide-react";
 import type { ReactNode } from "react";
 import { useZjT } from "../../i18n/index.ts";
-import { cn, TABLE_HEAD_ROW, TABLE_SHELL, TABLE_TH } from "../../styles/index.ts";
+import { cn, TABLE_HEAD_ROW, TABLE_SHELL, TABLE_TD, TABLE_TH } from "../../styles/index.ts";
 
 export interface ComparisonRow {
   /** The row label (first column) */
@@ -40,8 +40,9 @@ export function ComparisonTable({ columns, rows, highlightColumn, className }: C
             {columns.map((column, i) => (
               <th
                 className={cn(
-                  "px-4 py-2.5 text-center font-medium",
-                  i === highlightColumn ? "bg-accent-soft/60 text-accent" : "text-ink",
+                  TABLE_TH,
+                  "text-center",
+                  i === highlightColumn ? "bg-accent-soft text-accent" : "text-ink",
                 )}
                 key={i}
               >
@@ -52,15 +53,15 @@ export function ComparisonTable({ columns, rows, highlightColumn, className }: C
         </thead>
         <tbody>
           {rows.map((row, ri) => (
-            <tr className={cn("border-b border-line/60 last:border-b-0", row.highlight && "bg-surface-2/40")} key={ri}>
+            <tr className={cn("border-b border-line last:border-b-0", row.highlight && "bg-surface-2/40")} key={ri}>
               <th
-                className={cn("px-4 py-2 text-left font-medium", row.highlight ? "text-accent" : "text-ink")}
+                className={cn(TABLE_TD, "text-left font-medium", row.highlight ? "text-accent" : "text-ink")}
                 scope="row"
               >
                 {row.feature}
               </th>
               {row.values.map((value, i) => (
-                <td className={cn("px-4 py-2 text-center", i === highlightColumn && "bg-accent-soft/60")} key={i}>
+                <td className={cn(TABLE_TD, "text-center", i === highlightColumn && "bg-accent-soft")} key={i}>
                   {cell(value)}
                 </td>
               ))}

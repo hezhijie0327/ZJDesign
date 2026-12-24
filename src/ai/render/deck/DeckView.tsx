@@ -41,7 +41,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { splitSlides } from "../../../deck/DeckViewer.tsx";
 import { useZjT } from "../../../i18n/index.ts";
 import { holdBackTail, MermaidBlock } from "../../../markdown/index.ts";
-import { CHIP_TOUCH, cn, ICON_BTN, META_ROW } from "../../../styles/index.ts";
+import { CHIP_HOVER, CHIP_TOUCH, cn, ICON_BTN, META_ROW, PRESS } from "../../../styles/index.ts";
 import { applyLocalCiteNumbers, buildCitationMap, citedSourceRows, citeToLinks } from "../../citations.ts";
 import type { AiSourceMeta } from "../aiOverview.ts";
 import { MarkdownAnswer } from "../MarkdownAnswer.tsx";
@@ -385,7 +385,7 @@ export function DeckView({ outline, sections, meta, onCite, settled, fileTag }: 
           (escaped at compile time) */}
       {showNotes && mode === "paged" && (current?.notes ?? "") !== "" ? (
         <div
-          className="mt-3 rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm leading-relaxed text-ink-2 [&_p]:m-0 [&_p+p]:mt-1.5"
+          className="mt-3 rounded-card border border-line bg-surface-2 px-4 py-3 text-sm leading-relaxed text-ink-2 [&_p]:m-0 [&_p+p]:mt-1.5"
           dangerouslySetInnerHTML={{ __html: current?.notes ?? "" }}
           data-deck-chrome
         />
@@ -438,7 +438,7 @@ export function DeckView({ outline, sections, meta, onCite, settled, fileTag }: 
             </button>
           ) : null}
           <button
-            className={cn(CHIP_TOUCH, "transition-colors hover:border-accent hover:text-accent")}
+            className={cn(CHIP_TOUCH, CHIP_HOVER, PRESS)}
             onClick={() => setMode(mode === "paged" ? "stacked" : "paged")}
             type="button"
           >

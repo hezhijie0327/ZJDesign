@@ -29,6 +29,8 @@ export interface ProTableProps<T> {
   caption?: string;
   /** Rows per page label (i18n) */
   labels?: { pager?: string };
+  /** Pin the header row on a solid `bg-surface` ground */
+  stickyHeader?: boolean;
   className?: string;
 }
 
@@ -50,6 +52,7 @@ export function ProTable<T>({
   onRowClick,
   caption,
   labels,
+  stickyHeader,
   className,
 }: ProTableProps<T>) {
   const { sort, cycleSort } = useSortState<string>();
@@ -75,7 +78,7 @@ export function ProTable<T>({
       ),
       key: column.key,
       tdClassName: cn(alignClass(column.align), column.className),
-      thClassName: cn("py-2", alignClass(column.align), column.className),
+      thClassName: cn(alignClass(column.align), column.className),
       thProps: active ? { "aria-sort": sort.asc ? "ascending" : "descending" } : undefined,
     };
   });
@@ -87,6 +90,7 @@ export function ProTable<T>({
       onRowClick={onRowClick}
       rowKey={rowKey}
       rows={visible}
+      stickyHeader={stickyHeader}
     />
   );
   if (!pageSize) return table;

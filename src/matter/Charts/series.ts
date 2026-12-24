@@ -1,22 +1,21 @@
 /** The family chart internals: the gold ladder and the shared projection.
  *  (Split out of the original Charts.tsx so each chart composes them.) */
 
-/** The series ramp: gold leads, then the nine muted chart companions
- *  (blue / teal / rust / plum / green / slate / gold / clay / iris — all
- *  registered in tokens.css with dark-tier lifts), then the accent + the
- *  ink neutral for reference series. Twelve slots keep multi-series and
- *  categorical charts distinguishable in every palette without a color
- *  input. */
+/** The series ramp: `chart-gold` leads (slot 0, the primary chart line
+ *  color), then the seven muted chart companions in slots 1..7, `accent-strong`
+ *  at slot 8, `iris` at slot 9, and the accent + ink neutral for reference
+ *  series (slots 10–11). Twelve slots keep multi-series and categorical
+ *  charts distinguishable in every palette without a color input. */
 export const CHART_SERIES = [
-  "var(--accent-strong)",
+  "var(--chart-gold)",
   "var(--chart-blue)",
   "var(--chart-teal)",
   "var(--chart-rust)",
   "var(--chart-plum)",
   "var(--chart-green)",
   "var(--chart-slate)",
-  "var(--chart-gold)",
   "var(--chart-clay)",
+  "var(--accent-strong)",
   "var(--chart-iris)",
   "var(--accent)",
   "var(--ink-3)",

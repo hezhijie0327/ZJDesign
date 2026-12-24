@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { cn, FRAME } from "../styles/index.ts";
 
@@ -15,14 +15,29 @@ export interface NavBarProps {
   className?: string;
 }
 
-/** The family top bar: sticky glass (safe-area aware via .app-bar from
- *  base.css), hairline bottom edge, serif wordmark zone on the left and the
- *  icon-button action area on the right. */
+/** The family top bar: sticky optical glass (safe-area aware via .app-bar
+ *  from base.css) with scroll elevation — calm hairline at the top of the
+ *  page, `glass-line` border + `shadow-glass` once the page scrolls. */
 export function NavBar({ children, actions, center, centerClass = "hidden md:block", className }: NavBarProps) {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 4);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
     <header
       data-zj-bar
-      className={cn("app-bar sticky top-0 z-50 border-b border-glass-line bg-glass backdrop-blur-md", className)}
+      className={cn(
+        "app-bar sticky top-0 z-50 border-b bg-glass backdrop-blur-glass backdrop-saturate-125 transition-[box-shadow,border-color] dur-base",
+        scrolled ? "border-glass-line shadow-glass" : "border-glass-line/60 shadow-none",
+        className,
+      )}
     >
       <div className={cn(FRAME, "flex h-14 items-center justify-between gap-3")}>
         <div className="flex min-w-0 items-baseline">{children}</div>

@@ -1,5 +1,7 @@
 import { type ComponentProps, useEffect, useRef } from "react";
 
+import { cn, INPUT, INPUT_IDLE } from "../../styles/index.ts";
+
 type NativeTextareaProps = Omit<ComponentProps<"textarea">, "className" | "rows" | "style">;
 
 /** The ask-pane textarea: grows with its content up to `maxHeight` (default
@@ -38,11 +40,12 @@ export function AutoGrowTextarea({
       return;
     }
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, maxHeight)}px`;
+    const borderY = el.offsetHeight - el.clientHeight;
+    el.style.height = `${Math.min(el.scrollHeight + borderY, maxHeight)}px`;
   });
   return (
     <textarea
-      className={`resize-none overflow-y-auto ${className}`}
+      className={cn(INPUT, INPUT_IDLE, "resize-none overflow-y-auto py-2", className)}
       ref={setRef}
       rows={1}
       style={{ maxHeight }}

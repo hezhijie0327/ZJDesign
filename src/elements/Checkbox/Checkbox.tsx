@@ -29,13 +29,13 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
     <span
       aria-hidden="true"
       className={cn(
-        "relative inline-grid size-[18px] shrink-0 place-items-center rounded-[5px] border transition-all",
+        "relative inline-grid size-4.5 shrink-0 place-items-center rounded-sm border transition-all dur-base ease-spring",
         on ? "border-accent-strong bg-accent-strong" : "border-ink-3/50 bg-surface",
-        "peer-focus-visible:ring-2 peer-focus-visible:ring-accent/30",
+        "peer-focus-visible:ring-2 peer-focus-visible:ring-accent/25",
       )}
     >
       <svg
-        className={cn("text-accent-contrast transition-opacity", on ? "opacity-100" : "opacity-0")}
+        className={cn("text-accent-contrast transition-all dur-base ease-spring", on ? "opacity-100" : "opacity-0")}
         fill="none"
         stroke="currentColor"
         strokeLinecap="round"
@@ -44,12 +44,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         viewBox="0 0 16 16"
         width={12}
       >
-        <path
-          d="M3 8.5 L6.5 12 L13 4.5"
-          strokeDasharray="20"
-          strokeDashoffset={on ? 0 : 20}
-          style={{ transition: "stroke-dashoffset var(--dur-fast) var(--ease-enter)" }}
-        />
+        <path d="M3 8.5 L6.5 12 L13 4.5" strokeDasharray="20" strokeDashoffset={on ? 0 : 20} />
       </svg>
     </span>
   );
@@ -74,7 +69,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
   return (
     <label
       className={cn(
-        "relative inline-flex cursor-pointer items-start gap-2 text-sm text-ink",
+        "relative inline-flex cursor-pointer items-start gap-2 text-control text-ink",
         disabled && "cursor-not-allowed",
         className,
       )}

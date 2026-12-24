@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { Tape } from "../../paper/index.ts";
-import { BTN_GHOST, cn, EYEBROW, META } from "../../styles/index.ts";
+import { BTN_GHOST, CARD, CARD_TITLE, cn, EYEBROW, ICON_TILE_SOFT, META } from "../../styles/index.ts";
 
 export interface EmptyStateProps {
   /** Top icon, rendered inside the accent-soft disc */
@@ -16,14 +15,13 @@ export interface EmptyStateProps {
   action?: ReactNode;
   /** A tertiary hint below the action (smaller, quieter) */
   hint?: ReactNode;
-  /** Heading level: h1 for pages whose ONLY heading lives on the note;
-   *  the default h2 keeps every other empty state out of the outline race */
+  /** Heading level: h1 for pages whose ONLY heading lives on the empty
+   *  state; the default h2 keeps every other empty state out of the outline race */
   heading?: "h1" | "h2";
   /** Anchor id for the heading (the caller's aria-labelledby target) */
   id?: string;
-  /** The import/read progress row (the moments wall's loading notice):
-   *  the host-localized label line, the paper progress bar and an
-   *  optional cancel strip. */
+  /** The import/read progress row: the host-localized label line, the
+   *  progress bar and an optional cancel strip. */
   progress?: {
     label: ReactNode;
     done: number;
@@ -31,16 +29,16 @@ export interface EmptyStateProps {
     cancelLabel?: string;
     onCancel?: () => void;
   };
-  /** Drop the paper shell (full-page scenes; the shell is supplied by the
+  /** Drop the card shell (full-page scenes; the shell is supplied by the
    *  caller) */
   bare?: boolean;
   className?: string;
 }
 
-/** The family empty state: a torn-edge note paper (`.paper-note`) pinned
- *  by two tape corners — the icon disc, the serif title, one muted line,
- *  ONE action slot and an optional quieter hint. `bare` drops the paper
- *  shell for full-page scenes (404) whose shell the caller supplies. */
+/** The family empty state: a clean surface card — accent-soft icon disc,
+ *  serif title (only rendered when `title` is given — never an empty heading),
+ *  one muted line, ONE action slot and an optional quieter hint. `bare` drops
+ *  the card shell for full-page scenes whose shell the caller supplies. */
 export function EmptyState({
   icon: Icon,
   eyebrow,
@@ -59,25 +57,20 @@ export function EmptyState({
   const body = (
     <>
       {Icon ? (
-        <span
-          aria-hidden="true"
-          className="mx-auto grid size-14 place-items-center rounded-full bg-accent-soft text-accent [&>svg]:size-7"
-        >
+        <span aria-hidden="true" className={cn(ICON_TILE_SOFT, "mx-auto size-14 [&>svg]:size-7")}>
           {Icon}
         </span>
       ) : null}
       {eyebrow ? <p className={cn(EYEBROW, "mt-3")}>{eyebrow}</p> : null}
-      <Heading
-        className={cn(
-          "font-serif font-semibold tracking-tight text-ink",
-          heading === "h1" ? "text-3xl font-black sm:text-4xl" : "text-xl",
-          (Icon || eyebrow) && "mt-4",
-        )}
-        id={id}
-      >
-        {title}
-      </Heading>
-      {line ? <p className="mt-1.5 text-sm text-ink-2">{line}</p> : null}
+      {title ? (
+        <Heading
+          className={cn(CARD_TITLE, heading === "h1" ? "text-3xl sm:text-4xl" : "text-xl", (Icon || eyebrow) && "mt-4")}
+          id={id}
+        >
+          {title}
+        </Heading>
+      ) : null}
+      {line ? <p className={cn("text-sm text-ink-2", (title || Icon || eyebrow) && "mt-1.5")}>{line}</p> : null}
       {children ? <div className="mx-auto mt-3 max-w-md text-sm text-ink-2">{children}</div> : null}
       {action ? <div className="mt-5 flex flex-wrap items-center justify-center gap-2">{action}</div> : null}
       {progress ? (
@@ -108,15 +101,5 @@ export function EmptyState({
   if (bare) {
     return <div className={cn("text-center", className)}>{body}</div>;
   }
-  return (
-    <div className={cn("mx-auto max-w-lg py-10 animate-fade-up", className)}>
-      {/* the micro-tilt wraps the note; the tape is a SIBLING of the
-          clipped element (§7), tilts fixed — never random */}
-      <div className="-rotate-[0.35deg]">
-        <Tape className="w-24 bg-accent-soft/80" corner="start" seed="notice-a" />
-        <Tape className="w-20 bg-accent-soft/60" corner="end" seed="notice-b" />
-        <div className="paper-note px-6 py-8 text-center">{body}</div>
-      </div>
-    </div>
-  );
+  return <div className={cn(CARD, "mx-auto max-w-lg px-6 py-10 text-center", className)}>{body}</div>;
 }

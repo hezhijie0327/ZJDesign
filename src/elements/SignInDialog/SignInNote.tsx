@@ -2,11 +2,11 @@ import { X } from "lucide-react";
 import { type ReactNode, useEffect } from "react";
 import { createPortal } from "react-dom";
 
+import { IconButton } from "../../atoms/IconButton/index.ts";
 import { Wordmark } from "../../brand/index.ts";
-import { useDialogFocus, useExitPresence } from "../../hooks/index.ts";
+import { useDialogFocus, useExitPresence, useScrollLock } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { Tape } from "../../paper/index.ts";
-import { cn, ICON_BTN, MODAL_SCRIM } from "../../styles/index.ts";
+import { BTN_PRIMARY, cn, MODAL_SCRIM } from "../../styles/index.ts";
 
 export interface SignInNoteProps {
   open: boolean;
@@ -32,12 +32,11 @@ export interface SignInNoteProps {
   children: ReactNode;
 }
 
-/** The family sign-in note's SHELL: the pinned card shared by every
-    sign-in method.  The tape is a SIBLING of the note (a child would be
-    clipped by the rounded shell) and uses the `center` composition, which
-    centers itself -- never stack a caller `-translate-x-1/2` on top of the
-    tape's own transform.  Internal: consumers mount SignInDialog or
-    PasswordSignInDialog, never this. */
+/** The family sign-in sheet's SHELL: a clean lifted paper card (`bg-paper`,
+    `rounded-card`, `shadow-pop`) shared by every sign-in method — no tape
+    near form fields. Exits ride `paper-out` over the default
+    `useExitPresence` window (150 ms) with the shared body scroll lock.
+    Internal: consumers mount SignInDialog or PasswordSignInDialog, never this. */
 export function SignInNote({
   open,
   brand,
@@ -51,7 +50,8 @@ export function SignInNote({
   children,
 }: SignInNoteProps) {
   const t = useZjT();
-  const { render, closing } = useExitPresence(open, 240);
+  const { render, closing } = useExitPresence(open);
+  useScrollLock(render && !closing);
   // the gate owns focus while it lives (the dialog is the page's only
   // interactive surface)
   const ref = useDialogFocus<HTMLDivElement>(render && !closing);
@@ -73,58 +73,54 @@ export function SignInNote({
   return createPortal(
     // biome-ignore lint/a11y/noStaticElementInteractions: the scrim is the opt-in click-to-dismiss affordance (only when the host passes onClose)
     <div
-      className={cn(MODAL_SCRIM, "py-6", closing ? "animate-fade-out" : "animate-fade-in")}
+      inert={closing || undefined}
+      className={cn(MODAL_SCRIM, "py-6", closing ? "pointer-events-none animate-fade-out" : "animate-fade-in")}
       onMouseDown={
         onClose
           ? (event) => {
-              if (event.target === event.currentTarget) onClose();
+              if (!closing && event.target === event.currentTarget) onClose();
             }
           : undefined
       }
       role="presentation"
     >
-      <div className="relative w-full max-w-sm">
-        <Tape className="w-20 bg-accent-soft/70" corner="center" seed="sign-in" />
-        <div
-          aria-label={title}
-          aria-modal="true"
-          className={cn(
-            "relative rounded-2xl border border-line bg-surface p-7 text-center shadow-card",
-            closing ? "animate-fade-out" : "animate-pop",
-            className,
-          )}
-          data-dialog-close
-          ref={ref}
-          role="dialog"
-          tabIndex={-1}
-        >
-          {onClose ? (
-            <button
-              aria-label={closeLabel ?? t("misc.close")}
-              className={cn(ICON_BTN, "absolute end-2 top-2")}
-              onClick={onClose}
-              type="button"
-            >
-              <X className="size-4" />
-            </button>
-          ) : null}
-          <div className="text-xl font-bold tracking-tight text-ink">
-            <Wordmark>{brand}</Wordmark>
-          </div>
-          <h2 className="mt-4 text-[15px] font-semibold text-ink">{title}</h2>
-          {description ? <p className="mt-1.5 text-[13px] leading-relaxed text-ink-3">{description}</p> : null}
-          {failedLabel ? <p className="mt-3 text-xs font-medium text-danger">{failedLabel}</p> : null}
-          {children}
-          {requiredLabel ? <p className="mt-3 text-xs text-ink-3">{requiredLabel}</p> : null}
+      <div
+        aria-label={title}
+        aria-modal="true"
+        className={cn(
+          "relative mx-auto w-full max-w-sm rounded-card bg-paper p-6 text-center shadow-pop",
+          closing ? "pointer-events-none animate-paper-out" : "animate-paper-in",
+          className,
+        )}
+        ref={ref}
+        role="dialog"
+        tabIndex={-1}
+      >
+        {onClose ? (
+          <IconButton
+            size="sm"
+            label={closeLabel ?? t("misc.close")}
+            className="absolute end-3 top-3"
+            data-dialog-close=""
+            onClick={onClose}
+          >
+            <X className="size-4" />
+          </IconButton>
+        ) : null}
+        <div className="text-xl font-bold tracking-tight text-ink">
+          <Wordmark>{brand}</Wordmark>
         </div>
+        <h2 className="mt-4 text-base font-semibold text-ink">{title}</h2>
+        {description ? <p className="mt-1.5 text-sm leading-relaxed text-ink-3">{description}</p> : null}
+        {failedLabel ? <p className="mt-3 text-xs font-medium text-danger">{failedLabel}</p> : null}
+        {children}
+        {requiredLabel ? <p className="mt-3 text-xs text-ink-3">{requiredLabel}</p> : null}
       </div>
     </div>,
     document.body,
   );
 }
 
-/** The sign-in action pill: the family's amber-gold FILL (`accent-strong`,
-    never the `accent` text token) with the always-dark `accent-contrast`
-    label -- the contrast rule every filled control follows. */
-export const SIGN_IN_BUTTON =
-  "mt-5 flex w-full items-center justify-center rounded-xl bg-accent-strong px-4 py-2.5 text-[13px] font-semibold text-accent-contrast shadow-card transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-60";
+/** The sign-in action button: the family's gold ink stamp (`BTN_PRIMARY` —
+    `accent-strong` fill with `text-accent-contrast` label and PRESS physics). */
+export const SIGN_IN_BUTTON = cn(BTN_PRIMARY, "mt-5 w-full justify-center");

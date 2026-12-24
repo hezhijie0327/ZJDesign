@@ -8,12 +8,10 @@ export interface SwitchProps {
   disabled?: boolean;
 }
 
-/** Family switch: hairline pill track, accent-strong when on. The ON knob
- *  is the classic white-on-amber in the light tier (the state change is
- *  carried by the track — accent vs surface-2 — not by knob contrast);
- *  dark and black keep the amber knob on the dark-amber track; off reads
- *  as the ink-3 knob on the surface-2 track. translate-x is physical:
- *  RTL tracks move the knob the other way. */
+/** Family switch: gold track (`bg-accent-strong`) + ink thumb
+ *  (`--accent-contrast`) across all three palette tiers — no dark: color
+ *  overrides; off reads as the surface-2 recessed track + ink-3 knob.
+ *  Thumb travel rides the spring curve; RTL moves logically. */
 export function Switch({ checked, onChange, label, className, disabled }: SwitchProps) {
   return (
     <button
@@ -25,9 +23,8 @@ export function Switch({ checked, onChange, label, className, disabled }: Switch
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors",
-        "focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent",
-        checked ? "bg-accent-strong dark:bg-accent-soft" : "bg-surface-2 ring-1 ring-line",
+        "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors dur-base",
+        checked ? "bg-accent-strong shadow-card" : "bg-surface-2 ring-1 ring-inset ring-line",
         disabled && "cursor-default opacity-50",
         className,
       )}
@@ -35,8 +32,8 @@ export function Switch({ checked, onChange, label, className, disabled }: Switch
       <span
         aria-hidden="true"
         className={cn(
-          "size-4 rounded-full shadow transition-transform",
-          checked ? "translate-x-5 bg-white rtl:-translate-x-5 dark:bg-accent-strong" : "translate-x-0 bg-ink-3",
+          "size-5 rounded-full transition-all dur-base ease-spring",
+          checked ? "translate-x-5 bg-accent-contrast rtl:-translate-x-5" : "translate-x-0 bg-ink-3",
         )}
       />
     </button>

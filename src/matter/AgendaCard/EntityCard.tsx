@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Avatar } from "../../atoms/Avatar/index.ts";
-import { CARD, CHIP, cn } from "../../styles/index.ts";
+import { CARD, CARD_TITLE, CHIP, cn } from "../../styles/index.ts";
 
 export interface EntityCardProps {
   /** Entity name (serif) */
@@ -26,7 +26,7 @@ export function EntityCard({ name, logo, kind, summary, attributes, actions, cla
       <header className="flex items-center gap-3.5">
         <Avatar name={typeof name === "string" ? name : "?"} src={logo} />
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-serif text-base font-bold text-ink">{name}</h3>
+          <h3 className={cn(CARD_TITLE, "truncate")}>{name}</h3>
           {kind ? <p className="mt-0.5 text-control text-accent">{kind}</p> : null}
         </div>
       </header>

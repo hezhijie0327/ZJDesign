@@ -65,7 +65,9 @@ details[open]::details-content {
   details::details-content {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
@@ -78,6 +80,7 @@ details[open]::details-content {
    (0.01ms !important) collapses the fade. */
 html {
   transition:
+    --paper var(--dur-base) var(--ease-standard),
     --bg var(--dur-base) var(--ease-standard),
     --surface var(--dur-base) var(--ease-standard),
     --surface-2 var(--dur-base) var(--ease-standard),
@@ -95,6 +98,25 @@ html {
     --danger var(--dur-base) var(--ease-standard),
     --warning var(--dur-base) var(--ease-standard),
     --ok var(--dur-base) var(--ease-standard),
+    --danger-soft var(--dur-base) var(--ease-standard),
+    --warning-soft var(--dur-base) var(--ease-standard),
+    --ok-soft var(--dur-base) var(--ease-standard),
+    --on-danger var(--dur-base) var(--ease-standard),
+    --on-warning var(--dur-base) var(--ease-standard),
+    --on-ok var(--dur-base) var(--ease-standard),
+    --brand-period var(--dur-base) var(--ease-standard),
+    --paper-shadow-near var(--dur-base) var(--ease-standard),
+    --paper-shadow-far var(--dur-base) var(--ease-standard),
+    --paper-rim var(--dur-base) var(--ease-standard),
+    --chart-blue var(--dur-base) var(--ease-standard),
+    --chart-teal var(--dur-base) var(--ease-standard),
+    --chart-rust var(--dur-base) var(--ease-standard),
+    --chart-plum var(--dur-base) var(--ease-standard),
+    --chart-green var(--dur-base) var(--ease-standard),
+    --chart-slate var(--dur-base) var(--ease-standard),
+    --chart-gold var(--dur-base) var(--ease-standard),
+    --chart-clay var(--dur-base) var(--ease-standard),
+    --chart-iris var(--dur-base) var(--ease-standard),
     --code-bg var(--dur-base) var(--ease-standard),
     --code-fg var(--dur-base) var(--ease-standard);
 }
@@ -150,4 +172,71 @@ html.zjs-palette-anim :not(html)::after {
 [data-theme-mode="dark"] .theme-icon-dark,
 [data-theme-mode="black"] .theme-icon-black {
   display: block;
+}
+
+/* Opt-in short-group stagger: Fibonacci steps capped at 144ms — never LCP
+   headings or long lists; the reduced-motion gate above zeroes delays. */
+.stagger-phi > :nth-child(1) {
+  animation-delay: 0ms;
+}
+.stagger-phi > :nth-child(2) {
+  animation-delay: 21ms;
+}
+.stagger-phi > :nth-child(3) {
+  animation-delay: 34ms;
+}
+.stagger-phi > :nth-child(4) {
+  animation-delay: 55ms;
+}
+.stagger-phi > :nth-child(5) {
+  animation-delay: 89ms;
+}
+.stagger-phi > :nth-child(n + 6) {
+  animation-delay: 144ms;
+}
+
+/* Streaming tail caret: ONE steady gold bar riding the last block's inline
+   flow — activity-conditional only, never blinks, hidden on print and under
+   reduced motion (class only attached while the stream is open & allowed). */
+.zj-streaming-tail > :is(p, h1, h2, h3, h4, h5, h6, blockquote):last-child::after,
+.zj-streaming-tail > :is(ul, ol):last-child > li:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-inline-start: 0.12em;
+  vertical-align: -0.12em;
+  background: var(--accent-strong);
+  border-radius: 1px;
+}
+
+@media print {
+  .zj-streaming-tail > :is(p, h1, h2, h3, h4, h5, h6, blockquote):last-child::after,
+  .zj-streaming-tail > :is(ul, ol):last-child > li:last-child::after {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zj-streaming-tail > :is(p, h1, h2, h3, h4, h5, h6, blockquote):last-child::after,
+  .zj-streaming-tail > :is(ul, ol):last-child > li:last-child::after {
+    display: none !important;
+  }
+}
+
+/* Mirror click ripple: one-shot expansion ring on pointer press
+   (activity-conditional; collapsed to instant by the reduced-motion gate). */
+.zjs-ripple {
+  animation: zjs-ripple 0.45s var(--ease-exit) both;
+}
+
+@keyframes zjs-ripple {
+  from {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.6);
+  }
 }

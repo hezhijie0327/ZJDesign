@@ -1,32 +1,32 @@
 import { useEffect, useState } from "react";
 
 import { DUR } from "../motion.ts";
-import { reducedMotion } from "./motion.ts";
+import { useMotionAllowed } from "./motion.ts";
 
 /**
  * Exit-animation presence for conditionally rendered surfaces (dropdown
  * menus, dialogs, drawers, popovers): a dismissal keeps the surface mounted
- * for the exit animation instead of snapping it out of the DOM.  Returns
+ * for the exit animation instead of snapping it out of the DOM. Returns
  * `render` (keep the element in the tree) and `closing` (the exit phase —
- * apply the `-out` animation class, set `inert`, and short-circuit handlers
- * that must not re-fire, e.g. a second Escape re-opening history).
+ * apply a `--dur-fast` `-out` animation class, set `inert` +
+ * `pointer-events-none`, and guard close handlers).
  *
- * The unmount is a plain timer sized to the CSS animation duration —
- * deterministic, and it doubles as the timeout fallback for the animation
- * itself.  Reduced motion skips the window entirely (the global stylesheet
- * guard collapses the animation to 0.01ms, so an instant unmount is what
- * the user asked for).
+ * Default window = DUR.fast (150ms), matching `--dur-fast` exit classes so
+ * timer and animation finish together. `MotionProvider enabled={false}` or
+ * `prefers-reduced-motion` skips the window immediately.
  */
 export function useExitPresence(open: boolean, ms: number = DUR.fast): { render: boolean; closing: boolean } {
+  const motionAllowed = useMotionAllowed();
   const [render, setRender] = useState(open);
   const [closing, setClosing] = useState(false);
+
   useEffect(() => {
     if (open) {
       setRender(true);
       setClosing(false);
       return;
     }
-    if (!render || reducedMotion()) {
+    if (!render || !motionAllowed) {
       setRender(false);
       setClosing(false);
       return;
@@ -39,6 +39,7 @@ export function useExitPresence(open: boolean, ms: number = DUR.fast): { render:
     return () => {
       window.clearTimeout(timer);
     };
-  }, [open, ms, render]);
+  }, [open, ms, render, motionAllowed]);
+
   return { render, closing };
 }

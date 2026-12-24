@@ -192,13 +192,15 @@ export function LockScreenDemo() {
   return (
     <DemoCard>
       {unlocked ? (
-        <div className="paper-note mx-auto max-w-lg px-7 py-8 text-center">
-          <p className="font-serif text-lg font-semibold text-ink">{t("demo.editorial.lockOpened")}</p>
-          <p className="mt-2 text-sm text-ink-2">{t("demo.editorial.lockMatched")}</p>
-          <div className="mt-5">
-            <Button onClick={() => setUnlocked(false)} variant="outline">
-              {t("demo.editorial.sealAgain")}
-            </Button>
+        <div className="paper-contour mx-auto max-w-lg">
+          <div className="paper-note px-7 py-8 text-center">
+            <p className="font-serif text-lg font-semibold text-ink">{t("demo.editorial.lockOpened")}</p>
+            <p className="mt-2 text-sm text-ink-2">{t("demo.editorial.lockMatched")}</p>
+            <div className="mt-5">
+              <Button onClick={() => setUnlocked(false)} variant="outline">
+                {t("demo.editorial.sealAgain")}
+              </Button>
+            </div>
           </div>
         </div>
       ) : (

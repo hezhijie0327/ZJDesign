@@ -22,18 +22,19 @@ export interface TableProps<R> {
   caption: string;
   /** Row click handler (hover/selected affordances follow) */
   onRowClick?: (row: R) => void;
+  /** Pin the header row on a solid `bg-surface` ground */
+  stickyHeader?: boolean;
   className?: string;
 }
 
-/** The family table: hairline shell, mono header on the muted tier, rows in
- *  the LIST_ROW rhythm. A semantic <table> — sort/filter state stays with
- *  the caller. */
-export function Table<R>({ columns, rows, rowKey, caption, onRowClick, className }: TableProps<R>) {
+/** The family table: hairline shell, `TABLE_TH` header on the muted tier,
+ *  `TABLE_TD` rows. A semantic <table> — sort/filter state stays with the caller. */
+export function Table<R>({ columns, rows, rowKey, caption, onRowClick, stickyHeader, className }: TableProps<R>) {
   const base: TableBaseColumn<R>[] = columns.map((column) => ({
     cell: (row) => (column.render ? column.render(row) : String((row as Record<string, unknown>)[column.key] ?? "")),
     header: column.label,
     key: column.key,
-    tdClassName: cn("py-3 text-left text-ink", column.className),
+    tdClassName: cn("text-left text-ink", column.className),
     thClassName: cn("text-left", column.className),
   }));
   return (
@@ -44,6 +45,7 @@ export function Table<R>({ columns, rows, rowKey, caption, onRowClick, className
       onRowClick={onRowClick}
       rowKey={(row) => rowKey(row)}
       rows={rows}
+      stickyHeader={stickyHeader}
       className={className}
     />
   );

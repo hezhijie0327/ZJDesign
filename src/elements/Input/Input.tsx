@@ -16,22 +16,29 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
  *  focus treatment itself (focus-within), so slots read as part of the
  *  field. */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { prefix, suffix, invalid, className, ...props },
+  { prefix, suffix, invalid, disabled, className, ...props },
   ref,
 ) {
   return (
     <span
       className={cn(
         INPUT,
-        "inline-flex h-10 items-center gap-2 px-3",
+        "inline-flex h-10 items-center gap-2",
         invalid
           ? INPUT_INVALID
-          : "border-line focus-within:border-ink-3/40 focus-within:ring-2 focus-within:ring-accent/30",
+          : "border-line hover:border-ink-3/50 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25",
+        disabled && "pointer-events-none opacity-40",
         className,
       )}
     >
       {prefix ? <span className="text-ink-3 [&>svg]:size-4">{prefix}</span> : null}
-      <input ref={ref} className="min-w-0 flex-1 bg-transparent outline-none" {...props} />
+      <input
+        ref={ref}
+        aria-invalid={invalid || undefined}
+        className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
+        disabled={disabled}
+        {...props}
+      />
       {suffix ? <span className="text-ink-3 [&>svg]:size-4">{suffix}</span> : null}
     </span>
   );

@@ -73,3 +73,30 @@ describe("TipTapEditor", () => {
     expect(selection?.anchorOffset).toBe("alpha beta gamma".length);
   });
 });
+
+describe("TipTapEditor combobox ARIA co-location", () => {
+  it("keeps combobox role, aria-expanded, aria-controls and aria-autocomplete on one wrapper element", () => {
+    const { container } = render(
+      <TipTapEditor
+        label="Search"
+        singleLine
+        value=""
+        onChange={() => {}}
+        editableProps={{
+          role: "combobox",
+          "aria-autocomplete": "list",
+          "aria-expanded": "false",
+          "aria-controls": "test-listbox",
+        }}
+      />,
+    );
+    const combo = container.querySelector('[role="combobox"]') as HTMLElement;
+    expect(combo).toBeTruthy();
+    expect(combo.getAttribute("aria-expanded")).toBe("false");
+    expect(combo.getAttribute("aria-controls")).toBe("test-listbox");
+    expect(combo.getAttribute("aria-label")).toBe("Search");
+    expect(combo.getAttribute("aria-autocomplete")).toBe("list");
+    const inner = container.querySelector(".ProseMirror") as HTMLElement;
+    expect(inner.getAttribute("role")).not.toBe("combobox");
+  });
+});

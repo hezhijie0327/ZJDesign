@@ -1,113 +1,158 @@
-/* ZJDesign tokens: warm paper / ink text / amber-gold palette.
-   Family-wide single source (migrated verbatim from the family contract in
-   ZJBlog DESIGN.md; ZJKVM/ZJStudio/ZJSearch keep byte-identical copies today).
+/* ZJDesign tokens: archival warm paper / carbon ink / burnished amber gold.
+   Family-wide single source (color contract mirrored in ZJBlog DESIGN.md §3;
+   packaging φ scale, material and motion spec in ZJDesign DESIGN.md §2/§6/§9).
 
-   Color tokens are registered as <color> @property (light / dark / black
-   states), plus Tailwind theme mappings and named keyframes.
-   The .black layer is the OLED extension (ZJSearch). */
+   Every palette color token is registered as <color> @property
+   (inherits: true, initial-value = light tier): when .dark / .black flips, the
+   variables interpolate on <html> (behaviors.css transition list), and
+   print.css resets every registered <color> token via `initial` (never write
+   `initial` on unregistered properties such as --shadow-*). */
 
-/* Content paper: a breath warmer than the chrome surface — screen-white
-   is not paper-white. The paper idioms (paper-note / photo-frame /
-   project-cover) ground on this, so content sinks into paper while
-   chrome rides --surface. */
+/* Content paper: warmer cotton substrate above the ivory card stock. */
 @property --paper {
   syntax: "<color>";
   inherits: true;
-  initial-value: #fffef9;
+  initial-value: #fffefb;
 }
-/* Register the theme color tokens as <color> custom properties: when .dark
-   flips, the variables themselves interpolate on <html> (the behaviors.css
-   html transition), with a single transition driving the whole-page
-   cross-fade. Browsers without @property degrade to instant switching.
-   initial-value takes the light palette. */
 @property --bg {
   syntax: "<color>";
   inherits: true;
-  initial-value: #faf9f6;
+  initial-value: #f6f5f2;
 }
 @property --surface {
   syntax: "<color>";
   inherits: true;
-  initial-value: #ffffff;
+  initial-value: #fcfcfa;
 }
 @property --surface-2 {
   syntax: "<color>";
   inherits: true;
-  initial-value: #f1efe8;
+  initial-value: #efede7;
 }
 @property --line {
   syntax: "<color>";
   inherits: true;
-  initial-value: #e6e2d7;
+  initial-value: #e3e0d8;
 }
 @property --ink {
   syntax: "<color>";
   inherits: true;
-  initial-value: #201d17;
+  initial-value: #1e1b16;
 }
 @property --ink-2 {
   syntax: "<color>";
   inherits: true;
-  initial-value: #6b675c;
+  initial-value: #5f5a50;
 }
 @property --ink-3 {
   syntax: "<color>";
   inherits: true;
-  initial-value: #716c61;
+  initial-value: #686257;
 }
+/* Text accent / focus outline (AA); fills use --accent-strong + --accent-contrast */
 @property --accent {
   syntax: "<color>";
   inherits: true;
-  initial-value: #8c6800;
+  initial-value: #875b06;
 }
 @property --accent-hover {
   syntax: "<color>";
   inherits: true;
-  initial-value: #7a5c00;
+  initial-value: #6d4a04;
 }
 @property --accent-strong {
   syntax: "<color>";
   inherits: true;
-  initial-value: #f5c84c;
+  initial-value: #e2b13c;
 }
 @property --accent-strong-hover {
   syntax: "<color>";
   inherits: true;
-  initial-value: #eebd35;
+  initial-value: #d6a32e;
 }
 @property --accent-soft {
   syntax: "<color>";
   inherits: true;
-  initial-value: #faf0cf;
+  initial-value: #f5eedb;
 }
 @property --accent-contrast {
   syntax: "<color>";
   inherits: true;
-  initial-value: #241d0e;
+  initial-value: #241b0d;
 }
 @property --highlight-bg {
   syntax: "<color>";
   inherits: true;
-  initial-value: #fde68a;
+  initial-value: #f5df9c;
 }
 @property --danger {
   syntax: "<color>";
   inherits: true;
-  initial-value: #dc2626;
+  initial-value: #b83b2e;
 }
 @property --warning {
   syntax: "<color>";
   inherits: true;
-  initial-value: #b45309;
+  initial-value: #8a4d06;
 }
 @property --ok {
   syntax: "<color>";
   inherits: true;
-  initial-value: #15803d;
+  initial-value: #2d6e4c;
 }
-/* Chart ladder extensions: four muted companions so multi-series charts
-   stay distinguishable while keeping the warm-paper harmony (desaturated
-   slate-blue / celadon / terracotta / plum — each AA on both surfaces). */
+@property --danger-soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f7e8e4;
+}
+@property --warning-soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f6ead6;
+}
+@property --ok-soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e6f1ea;
+}
+@property --on-danger {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --on-warning {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --on-ok {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+/* Fixed brand wordmark period (matches FamilyMark anchor dot in all tiers) */
+@property --brand-period {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e2a318;
+}
+/* Paper contour shadow colors (for .paper-contour chained drop-shadow) */
+@property --paper-shadow-near {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(40 29 12 / 0.11);
+}
+@property --paper-shadow-far {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(40 29 12 / 0.15);
+}
+@property --paper-rim {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+/* Chart ladder extensions (non-text data graphics, ≥3:1 on plot ground) */
 @property --chart-blue {
   syntax: "<color>";
   inherits: true;
@@ -141,7 +186,7 @@
 @property --chart-gold {
   syntax: "<color>";
   inherits: true;
-  initial-value: #a8871f;
+  initial-value: #866410;
 }
 @property --chart-clay {
   syntax: "<color>";
@@ -153,82 +198,103 @@
   inherits: true;
   initial-value: #5b6fb8;
 }
-/* Code palette (warm cream background in light / deep warm black in dark,
-   joining the palette cross-fade). Both state backgrounds sit one step closer
-   to the extreme than each shiki high-contrast theme's base background
-   (lighter in light, darker in dark), so syntax colors only gain AA contrast */
+/* Code palette */
 @property --code-bg {
   syntax: "<color>";
   inherits: true;
-  initial-value: #fbfaf6;
+  initial-value: #f6f4ee;
 }
 @property --code-fg {
   syntax: "<color>";
   inherits: true;
-  initial-value: #24211a;
+  initial-value: #221e18;
 }
-/* Warm paper palette: warm neutrals + amber accents */
+
+/* ── Warm rag-paper palette (light) ───────────────────────────────────── */
 :root {
-  --bg: #faf9f6;
-  --surface: #ffffff;
-  --paper: #fffef9;
-  /* Glass material (DESIGN.md §10): the floating-chrome ground — the
-     surface at its float alpha, live-derived so it flips with every
-     palette tier (light / dark / OLED) without its own value table. */
-  --glass-bg: color-mix(in oklab, var(--surface) 72%, transparent);
-  /* the strong glass: text-dense floating faces (menus) keep AA contrast
-     over any ground — macOS-menu opacity */
-  --glass-strong: color-mix(in oklab, var(--surface) 90%, transparent);
-  --glass-line: color-mix(in oklab, var(--line) 60%, transparent);
-  --surface-2: #f1efe8;
-  --line: #e6e2d7;
-  --ink: #201d17;
-  --ink-2: #6b675c;
-  /* Secondary text: keeps ≥ 4.5:1 on every surface it sits on (worst case surface-2 #f1efe8) */
-  --ink-3: #716c61;
-  /* Text accent doubles as small-text color (links / chips) — AA contrast in DESIGN.md */
-  --accent: #8c6800;
-  --accent-hover: #7a5c00;
-  --accent-strong: #f5c84c;
-  --accent-strong-hover: #eebd35;
-  --accent-soft: #faf0cf;
-  --accent-contrast: #241d0e;
-  --highlight-bg: #fde68a;
-  --danger: #dc2626;
-  --warning: #b45309;
-  --ok: #15803d;
-  /* Article code blocks (warm cream background in light,
-     paired with github-light-high-contrast) */
-  --code-bg: #fbfaf6;
-  --code-fg: #24211a;
-  --shadow-card: 0 1px 2px rgb(32 29 23 / 0.05), 0 4px 16px rgb(32 29 23 / 0.05);
-  --shadow-pop: 0 4px 6px rgb(32 29 23 / 0.07), 0 12px 32px rgb(32 29 23 / 0.16);
-  /* Lightbox backdrop scrim: same value in both modes (physical black, never flips with theme) */
+  --phi: 1.61803398875;
+  --phi-fr: 1.618034;
+
+  --bg: #f6f5f2;
+  --surface: #fcfcfa;
+  --paper: #fffefb;
+  --surface-2: #efede7;
+  --line: #e3e0d8;
+  --ink: #1e1b16;
+  --ink-2: #5f5a50;
+  --ink-3: #686257;
+  --accent: #875b06;
+  --accent-hover: #6d4a04;
+  --accent-strong: #e2b13c;
+  --accent-strong-hover: #d6a32e;
+  --accent-soft: #f5eedb;
+  --accent-contrast: #241b0d;
+  --highlight-bg: #f5df9c;
+  --danger: #b83b2e;
+  --warning: #8a4d06;
+  --ok: #2d6e4c;
+  --danger-soft: #f7e8e4;
+  --warning-soft: #f6ead6;
+  --ok-soft: #e6f1ea;
+  --on-danger: #ffffff;
+  --on-warning: #ffffff;
+  --on-ok: #ffffff;
+  --brand-period: #e2a318;
+  --chart-gold: #866410;
+  --code-bg: #f6f4ee;
+  --code-fg: #221e18;
+
+  --paper-shadow-near: rgb(40 29 12 / 0.11);
+  --paper-shadow-far: rgb(40 29 12 / 0.15);
+  --paper-rim: transparent;
+
+  /* Glass material: floating chrome only, live-derived from surface/line */
+  --glass-bg: color-mix(in oklab, var(--surface) 78%, transparent);
+  --glass-strong: color-mix(in oklab, var(--surface) 92%, transparent);
+  --glass-line: color-mix(in oklab, var(--line) 78%, transparent);
+
+  /* Optical elevation ladder (one light source at top-left ~135°) */
+  --shadow-card: 0 1px 2px rgb(30 22 10 / 0.05), 0 4px 14px rgb(30 22 10 / 0.05), inset 0 1px 0 rgb(255 255 255 / 0.7);
+  --shadow-pop: 0 2px 4px rgb(30 22 10 / 0.06), 0 14px 32px rgb(30 22 10 / 0.11), inset 0 1px 0 rgb(255 255 255 / 0.65);
+  --shadow-glass:
+    0 8px 28px rgb(32 24 10 / 0.12), 0 2px 6px rgb(32 24 10 / 0.06), inset 0 1px 0 rgb(255 255 255 / 0.85),
+    inset 0 -1px 0 rgb(140 110 50 / 0.12);
+  --shadow-pressed: inset 0 1px 3px rgb(30 22 10 / 0.14);
+  --shadow-tape: 0 1px 2px rgb(40 28 8 / 0.14), 0 2px 5px rgb(40 28 8 / 0.08);
+  --shadow-keycap: 0 2px 0 rgb(120 105 75 / 0.28), 0 3px 6px rgb(30 22 10 / 0.1);
+  --shadow-keycap-held: 0 0 0 rgb(0 0 0 / 0), 0 1px 2px rgb(30 22 10 / 0.12);
+
+  /* Scrims (physical veils; --scrim is fixed media black, never flips) */
   --scrim: rgb(0 0 0 / 0.6);
+  --scrim-modal: rgb(28 22 14 / 0.26);
   color-scheme: light;
 }
 
 .dark {
-  --bg: #1b1a18;
-  --surface: #232120;
-  --paper: #292419;
-  --surface-2: #2c2a27;
-  --line: #38342f;
-  --ink: #eceae4;
-  --ink-2: #a8a399;
-  --ink-3: #9b958a;
-  --accent: #fec843;
-  --accent-hover: #ffd76b;
-  --accent-strong: #fec843;
-  --accent-strong-hover: #ffd76b;
-  --accent-soft: #3a3320;
-  --accent-contrast: #241d0e;
-  --highlight-bg: #4a4020;
-  --danger: #f87171;
-  --warning: #fbbf24;
-  --ok: #4ade80;
-  --code-bg: #0d0b08;
-  --code-fg: #e0d9c8;
+  --bg: #161512;
+  --surface: #1f1d19;
+  --paper: #27231b;
+  --surface-2: #2a2722;
+  --line: #3c372e;
+  --ink: #eee9de;
+  --ink-2: #b4aea1;
+  --ink-3: #a39d90;
+  --accent: #ebc264;
+  --accent-hover: #f4d27c;
+  --accent-strong: #e6b94a;
+  --accent-strong-hover: #efc661;
+  --accent-soft: #3b311d;
+  --accent-contrast: #21180a;
+  --highlight-bg: #4a3d20;
+  --danger: #ee8575;
+  --warning: #e8ad4a;
+  --ok: #7cc497;
+  --danger-soft: #2e1e1b;
+  --warning-soft: #2e2617;
+  --ok-soft: #1a2b20;
+  --on-danger: #21180a;
+  --on-warning: #21180a;
+  --on-ok: #21180a;
   --chart-blue: #8fb0d8;
   --chart-teal: #6cc4c4;
   --chart-rust: #e0968c;
@@ -238,97 +304,121 @@
   --chart-gold: #d4b34a;
   --chart-clay: #d09a72;
   --chart-iris: #8fa0e8;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 16px rgb(0 0 0 / 0.3);
-  --shadow-pop: 0 4px 6px rgb(0 0 0 / 0.45), 0 12px 32px rgb(0 0 0 / 0.55);
+  --code-bg: #12110e;
+  --code-fg: #e8e1d2;
+
+  --paper-shadow-near: rgb(0 0 0 / 0.42);
+  --paper-shadow-far: rgb(0 0 0 / 0.52);
+  --paper-rim: transparent;
+
+  --glass-bg: color-mix(in oklab, var(--surface) 76%, transparent);
+  --glass-strong: color-mix(in oklab, var(--surface) 92%, transparent);
+  --glass-line: color-mix(in oklab, var(--line) 78%, transparent);
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 14px rgb(0 0 0 / 0.3), inset 0 1px 0 rgb(255 244 214 / 0.04);
+  --shadow-pop: 0 4px 8px rgb(0 0 0 / 0.45), 0 16px 36px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 244 214 / 0.05);
+  --shadow-glass:
+    0 12px 32px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 246 220 / 0.08),
+    inset 0 -1px 0 rgb(0 0 0 / 0.25);
+  --shadow-pressed: inset 0 1px 3px rgb(0 0 0 / 0.5);
+  --shadow-tape: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-keycap: 0 2px 0 rgb(0 0 0 / 0.55), 0 3px 6px rgb(0 0 0 / 0.35);
+  --shadow-keycap-held: 0 0 0 rgb(0 0 0 / 0), 0 1px 2px rgb(0 0 0 / 0.4);
+
+  --scrim-modal: rgb(0 0 0 / 0.5);
   color-scheme: dark;
 }
 
-/* OLED extension (ZJSearch): true black ground under the same warm accent set.
-   Declared after .dark so it wins the cascade; consumers also carry .dark. */
+/* OLED extension (.black layered on .dark): true black desk, smoked glass and
+   luminous hairlines instead of black-on-black shadows. */
 .black {
   --bg: #000000;
   --surface: #0b0b0c;
-  --paper: #131210;
-  --surface-2: #161617;
-  --line: #242426;
-  --ink: #ececec;
-  --ink-2: #9a9a9a;
-  --ink-3: #828282;
-  --accent-soft: #3f3718;
-  --highlight-bg: #3d3617;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.6), 0 4px 16px rgb(0 0 0 / 0.5);
+  --paper: #16130e;
+  --surface-2: #171614;
+  --line: #2b2822;
+  --ink: #eeeae1;
+  --ink-2: #aba59a;
+  --ink-3: #969084;
+  --accent-soft: #302715;
+  --accent-contrast: #21180a;
+  --highlight-bg: #44391c;
+  --danger-soft: #261614;
+  --warning-soft: #261f12;
+  --ok-soft: #142319;
+
+  --paper-shadow-near: rgb(0 0 0 / 0.65);
+  --paper-shadow-far: rgb(0 0 0 / 0.75);
+  --paper-rim: rgb(240 220 175 / 0.16);
+
+  --glass-bg: color-mix(in oklab, var(--surface-2) 82%, transparent);
+  --glass-strong: color-mix(in oklab, var(--surface-2) 92%, transparent);
+  --glass-line: color-mix(in oklab, var(--line) 95%, transparent);
+
+  --shadow-card: 0 0 0 1px rgb(255 240 210 / 0.06), inset 0 1px 0 rgb(255 240 210 / 0.05);
+  --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(255 240 210 / 0.1);
+  --shadow-glass:
+    0 12px 32px rgb(0 0 0 / 0.65), inset 0 0 0 1px rgb(255 240 210 / 0.12), inset 0 1px 0 rgb(255 240 210 / 0.1);
+  --shadow-keycap: 0 2px 0 rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 240 210 / 0.08);
+  --shadow-keycap-held: 0 0 0 1px rgb(255 240 210 / 0.14);
+
+  --scrim-modal: rgb(0 0 0 / 0.64);
 }
 
-/* ── The page frame & the responsive ladder (the family layout contract) ──
-   The frame carries every page-level CHROME container family-wide: NavBar,
-   Footer, StoryBar and the dashboard shells ride --frame-measure (through
-   the FRAME fragment), so brand and actions follow the viewport's edges on a
-   wide screen. Content shells are the other half of the model: the SECTION
-   family (fragments.ts) keeps the 80rem reading measure — fluid like the
-   frame up to 80rem, one edge with the nav bar there, then capped and
-   centered inside the frame (a wider text line is not more information, and
-   a page header must never be stranded at the frame's edge above a centered
-   body). Tailwind's `container` carries no package shell: it steps by
-   breakpoint and left the body inset from the nav bar between 640-1279px.
-   Fluid on purpose, like the .prose baseline clamp: full-bleed up to 80rem
-   (the value exceeds the viewport there), then 70% of every further viewport
-   pixel joins the frame and 30% becomes margin — 95% of a 1536 screen, 85%
-   of 2560, 80% of 3840 — capped at 240rem. */
+/* ── The page frame & the responsive ladder (family layout contract) ───── */
 :root {
-  --frame-measure: min(240rem, 70vw + 24rem);
-  /* The phi page bands (DESIGN.md 9.4): the hero statement occupies the
-     golden section of the first viewport; the inverse band is its quiet
-     complement (a lead-in strip, a stats band). */
-  --band-phi: 61.8dvh;
-  --band-phi-inv: 38.2dvh;
-  /* The family long-form root (DESIGN.md §4): the ONE definition of the
-     editorial reading scale. `prose.css` and consumer roots that need the
-     same voice (ZJSearch's .zjs-prose) consume the variable — never a
-     re-typed clamp. The overview twins scale it: calc(var(--prose-size) *
-     ratio). */
-  --prose-size: 1.03125rem; /* 16.5px — the long-form body sits ON the §9 ladder */
-  --prose-leading: 1.8;
+  /* Chrome frame: full-bleed through 80rem, then 1/φ of further viewport
+     pixels join the frame and 1/φ² become outer margin. */
+  --frame-measure: min(240rem, calc(100vw / var(--phi) + 80rem / var(--phi) / var(--phi)));
+  --band-phi: calc(100dvh / var(--phi));
+  --band-phi-inv: calc(100dvh - var(--band-phi));
+
+  /* Long-form reading root + shared em heading ratios (prose.css, MD, hosts) */
+  --prose-size: 1rem;
+  --prose-leading: 1.75;
+  --prose-overview-scale: 0.875;
+  --prose-h1-size: 1.9006em;
+  --prose-h2-size: 1.618em;
+  --prose-h3-size: 1.3797em;
+  --prose-h4-size: 1.1746em;
 }
 
-/* The family breakpoint ladder: Tailwind's defaults plus one named tier at
-   each end — `xs` names the ultra-narrow ceiling (the <480px one-hand /
-   split-pane range; `max-xs:` targets it) and 3xl / 4xl the ultra-wide floors
-   (full-HD and QHD). Content decides its columns from the container it
-   actually gets (container queries); the ladder is for chrome that keys off
-   the viewport. */
 @theme {
   --breakpoint-xs: 30rem;
   --breakpoint-3xl: 120rem;
   --breakpoint-4xl: 160rem;
 }
 
-/* ── The φ scales (DESIGN.md §9): golden-ratio perceptual systems ──
-   Type steps by φ^(1/3) from the 12px floor (the 13px control tier and the
-   10/11px chip tiers are named contract tiers, not scale steps); radius is
-   the pure φ ladder from 4px; durations step by φ with three named easings
-   (enter = the family signature curve). Ergonomic systems — control heights
-   and spacing utilities — stay on the 4px grid by contract, never φ-derived. */
+/* ── The φ perceptual scales (DESIGN.md §6, §9) ────────────────────────── */
 @theme {
-  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --ease-standard: cubic-bezier(0, 0, 0.2, 1);
-  /* the one overshoot curve: the press/entrance voice of the ink and
-     glass tiers (DESIGN.md §10) */
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --dur-fast: 0.16s;
-  --dur-base: 0.26s;
-  --dur-slow: 0.42s;
-  --dur-elaborate: 0.68s;
-  /* plain transitions default to the fast φ step on the signature curve */
-  --default-transition-duration: var(--dur-fast);
+  --ease-spring: cubic-bezier(0.32, 1.28, 0.64, 1);
+
+  --dur-press: calc(var(--dur-fast) / var(--phi));
+  --dur-fast: 0.15s;
+  --dur-base: 0.243s;
+  --dur-slow: 0.393s;
+  --dur-elaborate: 0.635s;
+  --default-transition-duration: var(--dur-base);
   --default-transition-timing-function: var(--ease-enter);
 
+  --radius-xs: 2.4721px;
+  --radius: 4px;
   --radius-sm: 4px;
   --radius-md: 6.5px;
   --radius-lg: 10.5px;
   --radius-xl: 17px;
   --radius-2xl: 27.5px;
   --radius-3xl: 44.5px;
+  --radius-4xl: 71.7771px;
+  /* Semantic radius roles (overridable by hosts in their own @theme) */
+  --radius-card: var(--radius-xl);
+  --radius-panel: var(--radius-xl);
+  --radius-menu: var(--radius-xl);
+  --radius-field: var(--radius-lg);
+  --radius-sheet: var(--radius-2xl);
 
   --text-micro: 10px;
   --text-micro--line-height: 14px;
@@ -340,27 +430,34 @@
   --text-control--line-height: 18px;
   --text-sm: 14px;
   --text-sm--line-height: 20px;
-  --text-base: 16.5px;
-  --text-base--line-height: 24px;
-  --text-lg: 19.5px;
-  --text-lg--line-height: 28px;
-  --text-xl: 23px;
-  --text-xl--line-height: 32px;
-  --text-2xl: 27px;
-  --text-2xl--line-height: 36px;
-  --text-3xl: 31.5px;
-  --text-3xl--line-height: 40px;
-  --text-4xl: 37px;
-  --text-4xl--line-height: 48px;
-  --text-5xl: 43px;
-  --text-5xl--line-height: 52px;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.1746rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.3797rem;
+  --text-xl--line-height: 2rem;
+  --text-2xl: 1.618rem;
+  --text-2xl--line-height: 2.25rem;
+  --text-3xl: 1.9006rem;
+  --text-3xl--line-height: 2.5rem;
+  --text-4xl: 2.2324rem;
+  --text-4xl--line-height: 2.75rem;
+  --text-5xl: 2.618rem;
+  --text-5xl--line-height: 3.25rem;
+  --text-6xl: 3.0735rem;
+  --text-6xl--line-height: 3.75rem;
 
-  --aspect-phi: 1.618 / 1;
-  --aspect-phi-portrait: 1 / 1.618;
+  --tracking-editorial: -0.015em;
+  --blur-glass: 1rem;
+  --blur-scrim: 0.25rem;
+  --aspect-phi: 1.618034 / 1;
+  --aspect-phi-portrait: 1 / 1.618034;
 }
 
-/* Semantic duration utilities (the φ steps into components); the numeric
-   `duration-*` classes remain available but are retired from family code. */
+/* Semantic duration utilities; raw numeric `duration-N` classes are retired */
+@utility dur-press {
+  transition-duration: var(--dur-press);
+}
 @utility dur-fast {
   transition-duration: var(--dur-fast);
 }
@@ -396,66 +493,137 @@
   --color-danger: var(--danger);
   --color-warning: var(--warning);
   --color-ok: var(--ok);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-ok-soft: var(--ok-soft);
+  --color-on-danger: var(--on-danger);
+  --color-on-warning: var(--on-warning);
+  --color-on-ok: var(--on-ok);
+  --color-brand-period: var(--brand-period);
   --color-code-bg: var(--code-bg);
   --color-code-fg: var(--code-fg);
-  /* the physical-black veil: every translucent overlay scrim rides this
-     token (bg-scrim + alpha) instead of hand-typed black literals */
   --color-scrim: var(--scrim);
+  --color-scrim-modal: var(--scrim-modal);
 
   --shadow-card: var(--shadow-card);
   --shadow-pop: var(--shadow-pop);
+  --shadow-glass: var(--shadow-glass);
+  --shadow-pressed: var(--shadow-pressed);
+  --shadow-tape: var(--shadow-tape);
+  --shadow-keycap: var(--shadow-keycap);
+  --shadow-keycap-held: var(--shadow-keycap-held);
 
-  /* Zero webfont policy: all system font stacks, no font downloads, no
-     blocking. --font-serif is the editorial track (serif headings and long
-     form); sans drives UI chrome; mono carries meta/code. */
+  /* Zero webfont policy: system stacks only, Georgia first for Latin serif */
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
-  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", SimSun, Georgia, serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --font-serif:
+    Georgia, "Times New Roman", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "Noto Serif CJK SC",
+    SimSun, serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
-  /* Layout rhythm (the family's section spacing contract): the gap ABOVE a
-     section heading and BETWEEN cards — SectionHeading and the CARD grids
-     consume them, so every surface inherits the same breathing room and no
-     project re-derives the numbers. The pair holds 1 : φ² (DESIGN.md §9.4).
-     Static values: @theme pipelines reject media blocks, and one rhythm
-     everywhere is the simpler contract. */
+  /* Layout rhythm (4px ergonomic grid + exact φ² section ratio) */
   --card-gap: 1rem;
-  --section-gap: 2.625rem;
+  --section-gap: calc(var(--card-gap) * 2.618034);
 
-  /* Enter/exit animation pairs ride the φ scale (§9.3): fade-up is the slow
-     step on the signature curve, fades and slides pair fast exit with base
-     enter. Loop pacings (progress/shimmer/marquee) are activity constants. */
-  --animate-fade-up: fade-up var(--dur-slow) var(--ease-enter) both;
-  --animate-fade-in: fade-in var(--dur-base) var(--ease-standard) both;
+  /* Material motion voices (§6) */
+  --animate-fade-up: fade-up var(--dur-slow) var(--ease-enter) backwards;
+  --animate-fade-in: fade-in var(--dur-base) var(--ease-standard) backwards;
   --animate-fade-out: fade-out var(--dur-fast) var(--ease-exit) both;
+  --animate-paper-in: paper-in var(--dur-slow) var(--ease-enter) backwards;
+  --animate-paper-out: paper-out var(--dur-fast) var(--ease-exit) both;
+  --animate-glass-in: glass-in var(--dur-base) var(--ease-enter) backwards;
+  --animate-glass-out: glass-out var(--dur-fast) var(--ease-exit) both;
+  --animate-pop: pop var(--dur-base) var(--ease-spring) backwards;
+  --animate-stamp: stamp var(--dur-base) var(--ease-enter) backwards;
+  --animate-typing: typing-wave 1.2s ease-in-out infinite;
   --animate-progress: progress 1.1s cubic-bezier(0.65, 0.05, 0.36, 1) infinite;
-  /* The family spinner pacing (zj-spin): one rotation family, 1.6s —
-     `animate-spin` IS the family pacing (Tailwind's 1s default overridden). */
   --animate-spin: zj-spin 1.6s linear infinite;
-  /* ZJSearch extensions: skeleton shimmer, overlay slide */
   --animate-shimmer: shimmer 1.6s linear infinite;
-  --animate-slide-in-right: slide-in-right var(--dur-base) var(--ease-enter) both;
+  --animate-slide-in-right: slide-in-right var(--dur-base) var(--ease-enter) backwards;
   --animate-slide-out-right: slide-out-right var(--dur-fast) var(--ease-exit) both;
-  /* The family pulse (zj-pulse): one pulse voice — the soft 2.4s breathing;
-     `animate-pulse` IS the soft pacing (Tailwind's harder default overridden). */
+  --animate-slide-in-inline: slide-in-inline var(--dur-base) var(--ease-enter) backwards;
+  --animate-slide-out-inline: slide-out-inline var(--dur-fast) var(--ease-exit) both;
   --animate-pulse: zj-pulse 2.4s ease-in-out infinite;
-  /* the pop: overlays and menus arriving with a spring scale — the
-     glass tier's entrance (fade-up stays the content-tier entrance) */
-  --animate-pop: pop var(--dur-base) var(--ease-spring) both;
-  /* LogoMarquee (the one sanctioned content-conditional loop on a settled
-     page — registered in DESIGN.md §1): the logo strip scroll */
   --animate-marquee: marquee 30s linear infinite;
 }
 
 @keyframes pop {
   from {
     opacity: 0;
-    transform: scale(0.955);
+    transform: scale(0.975);
   }
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@keyframes paper-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes paper-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes glass-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--glass-in-x, 0), var(--glass-in-y, 0.25rem)) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes glass-out {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--glass-in-x, 0), var(--glass-in-y, 0.25rem)) scale(0.975);
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.16) translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes typing-wave {
+  0%,
+  60%,
+  100% {
+    opacity: 0.45;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
   }
 }
 
@@ -534,6 +702,28 @@
   to {
     opacity: 0;
     transform: translateX(24px);
+  }
+}
+
+@keyframes slide-in-inline {
+  from {
+    opacity: 0;
+    transform: translateX(var(--drawer-shift, 24px));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-out-inline {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(var(--drawer-shift, 24px));
   }
 }
 

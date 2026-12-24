@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { MouseEvent, ReactNode } from "react";
 import { useZjT } from "../../i18n/index.ts";
 import { cn, META, OUTLINE_PILL, PAGER_BTN, PAGER_BTN_ON } from "../../styles/index.ts";
 
@@ -11,12 +12,16 @@ export interface PaginationProps {
   /** 1-based current page */
   page: number;
   /** Total pages; omit when the backend cannot know it — the window then
-   *  slides unbounded and `hasNext` gates the next arrow */
+   *  shows only known past neighbours plus page + 1 when `hasNext` */
   pageCount?: number;
   /** Whether more pages exist past `page` (only read when `pageCount` is
    *  unknown — server pagination's contract) */
   hasNext?: boolean;
   onPageChange?: (page: number) => void;
+  /** Optional link builder (e.g. GET search pages): items render `<a href>`
+   *  so users can open pages in new tabs; plain left clicks still call
+   *  `onPageChange` for SPA navigation */
+  hrefFor?: (page: number) => string;
   /** How many numeric buttons flank the current page before collapsing
    *  (the known-total ellipsis window) */
   siblings?: number;
@@ -30,16 +35,80 @@ export interface PaginationProps {
   label?: string;
 }
 
+interface PagerItemProps {
+  target: number;
+  hrefFor?: (page: number) => string;
+  onSelect?: (page: number) => void;
+  current?: boolean;
+  disabled?: boolean;
+  className: string;
+  ariaLabel?: string;
+  children: ReactNode;
+}
+
+/** One pager item: a real `<a href>` when `hrefFor` is supplied (plain
+ *  clicks intercepted for SPA navigation, modifier clicks left to the
+ *  browser), otherwise a `<button>`. */
+function PagerItem({ target, hrefFor, onSelect, current, disabled, className, ariaLabel, children }: PagerItemProps) {
+  if (hrefFor) {
+    if (disabled) {
+      return (
+        <span aria-disabled="true" aria-label={ariaLabel} className={cn(className, "pointer-events-none opacity-40")}>
+          {children}
+        </span>
+      );
+    }
+    const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+        return;
+      }
+      event.preventDefault();
+      if (!current) {
+        onSelect?.(target);
+      }
+    };
+    return (
+      <a
+        aria-current={current ? "page" : undefined}
+        aria-label={ariaLabel}
+        className={className}
+        href={hrefFor(target)}
+        onClick={handleClick}
+      >
+        {children}
+      </a>
+    );
+  }
+  return (
+    <button
+      aria-current={current ? "page" : undefined}
+      aria-label={ariaLabel}
+      className={className}
+      disabled={disabled}
+      onClick={() => {
+        if (!current && !disabled) {
+          onSelect?.(target);
+        }
+      }}
+      type="button"
+    >
+      {children}
+    </button>
+  );
+}
+
 /** The one pager: numbers collapsed with ellipses when the total is known
- *  (`1 … 4 5 6 … 20`), an 11-page sliding window when it is not. The
- *  current page wears the gold pill; the compact face rides disabled
- *  chevrons, the labeled face outlined text pills. Renders nothing while
- *  page 1 holds everything. */
+ *  (`1 … 4 5 6 … 20`); when it is not, only VERIFIED neighbours render —
+ *  past pages down to `max(1, page - 4)` and `page + 1` only while
+ *  `hasNext` is true, never speculative future numbers. The current page
+ *  wears the gold disc; `hrefFor` upgrades items to crawlable/openable
+ *  links. Renders nothing while page 1 holds everything. */
 export function Pagination({
   page,
   pageCount,
   hasNext,
   onPageChange,
+  hrefFor,
   siblings = 1,
   variant = "compact",
   labels,
@@ -57,8 +126,8 @@ export function Pagination({
   const prev = labels?.prev ?? t("previous_page");
   const next = labels?.next ?? t("next_page");
 
-  // The page list: the ellipsis collapse when the total is known, the
-  // 11-page window (re-anchored so the far end fills) when it is not.
+  // The page list: the ellipsis collapse when the total is known; bounded
+  // by what is actually known when it is not.
   const pages: (number | "gap")[] = [];
   if (known) {
     const window = 2 * siblings + 1;
@@ -75,7 +144,13 @@ export function Pagination({
     }
   } else {
     const start = Math.max(1, page - 4);
-    const end = Math.max(page + 6, start + 10);
+    const end = more ? page + 1 : page;
+    if (start > 2) {
+      pages.push(1);
+      pages.push("gap");
+    } else if (start === 2) {
+      pages.push(1);
+    }
     for (let n = start; n <= end; n += 1) pages.push(n);
   }
 
@@ -83,15 +158,16 @@ export function Pagination({
     return (
       <nav aria-label={nav} className={cn("flex flex-wrap items-center justify-center gap-1.5", className)}>
         {hasPrev ? (
-          <button
-            aria-label={prev}
+          <PagerItem
             className={cn(OUTLINE_PILL, "h-9 bg-surface py-0 hover:border-accent hover:text-accent")}
-            onClick={() => onPageChange?.(page - 1)}
-            type="button"
+            hrefFor={hrefFor}
+            onSelect={onPageChange}
+            target={page - 1}
+            ariaLabel={prev}
           >
             <ChevronLeft aria-hidden="true" className="size-3.5" />
             <span className="hidden sm:inline">{prev}</span>
-          </button>
+          </PagerItem>
         ) : null}
         {pages.map((p, i) =>
           p === "gap" ? (
@@ -99,78 +175,85 @@ export function Pagination({
               …
             </span>
           ) : (
-            <button
-              aria-current={p === page ? "page" : undefined}
+            <PagerItem
+              ariaLabel={`${p}`}
               className={cn(
                 PAGER_BTN,
-                "size-9",
+                "size-9 tabular-nums",
                 p === page
                   ? PAGER_BTN_ON
                   : "border border-line bg-surface text-ink-2 hover:border-accent hover:text-accent",
               )}
+              current={p === page}
+              hrefFor={hrefFor}
               key={p}
-              onClick={() => {
-                if (p !== page) {
-                  onPageChange?.(p);
-                }
-              }}
-              type="button"
+              onSelect={onPageChange}
+              target={p}
             >
               {p}
-            </button>
+            </PagerItem>
           ),
         )}
         {more ? (
-          <button
-            aria-label={next}
+          <PagerItem
+            ariaLabel={next}
             className={cn(OUTLINE_PILL, "h-9 bg-surface py-0 hover:border-accent hover:text-accent")}
-            onClick={() => onPageChange?.(page + 1)}
-            type="button"
+            hrefFor={hrefFor}
+            onSelect={onPageChange}
+            target={page + 1}
           >
             <span className="hidden sm:inline">{next}</span>
             <ChevronRight aria-hidden="true" className="size-3.5" />
-          </button>
+          </PagerItem>
         ) : null}
       </nav>
     );
   }
   return (
-    <nav aria-label={nav} className={cn("flex flex-wrap items-center gap-1", className)}>
-      <button
-        aria-label={prev}
+    <nav aria-label={nav} className={cn("flex flex-wrap items-center justify-center gap-1", className)}>
+      <PagerItem
+        ariaLabel={prev}
         className={cn(PAGER_BTN, "text-ink-2 hover:bg-surface-2 hover:text-ink")}
-        disabled={page <= 1}
-        onClick={() => onPageChange?.(page - 1)}
-        type="button"
+        disabled={!hasPrev}
+        hrefFor={hrefFor}
+        onSelect={onPageChange}
+        target={page - 1}
       >
         <ChevronLeft aria-hidden="true" className="size-4" />
-      </button>
+      </PagerItem>
       {pages.map((p, i) =>
         p === "gap" ? (
           <span aria-hidden="true" className={cn(META, "px-1")} key={`gap-${i}`}>
             …
           </span>
         ) : (
-          <button
-            aria-current={p === page ? "page" : undefined}
-            className={cn(PAGER_BTN, p === page ? PAGER_BTN_ON : "text-ink-2 hover:bg-surface-2 hover:text-ink")}
+          <PagerItem
+            ariaLabel={`${p}`}
+            className={cn(
+              PAGER_BTN,
+              "tabular-nums",
+              p === page ? PAGER_BTN_ON : "text-ink-2 hover:bg-surface-2 hover:text-ink",
+            )}
+            current={p === page}
+            hrefFor={hrefFor}
             key={p}
-            onClick={() => onPageChange?.(p)}
-            type="button"
+            onSelect={onPageChange}
+            target={p}
           >
             {p}
-          </button>
+          </PagerItem>
         ),
       )}
-      <button
-        aria-label={next}
+      <PagerItem
+        ariaLabel={next}
         className={cn(PAGER_BTN, "text-ink-2 hover:bg-surface-2 hover:text-ink")}
-        disabled={known ? page >= pageCount : !more}
-        onClick={() => onPageChange?.(page + 1)}
-        type="button"
+        disabled={!more}
+        hrefFor={hrefFor}
+        onSelect={onPageChange}
+        target={page + 1}
       >
         <ChevronRight aria-hidden="true" className="size-4" />
-      </button>
+      </PagerItem>
     </nav>
   );
 }

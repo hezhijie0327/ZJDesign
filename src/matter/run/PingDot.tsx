@@ -1,10 +1,12 @@
+import { useMotionAllowed } from "../../hooks/index.ts";
 import { cn } from "../../styles/index.ts";
 
 /** The run's "this is happening" dot: the accent ping (outer ring expands,
  *  inner core stays) while the run streams, the settled static accent dot
  *  once it does, or the hollow pending dot for work not yet reached. The
- *  ping animates ONLY while live -- a settled run's never-finished item
- *  must not leave a permanent animation on the page. */
+ *  ping animates ONLY while live AND motion is allowed -- a settled run's
+ *  never-finished item must not leave a permanent animation on the page,
+ *  and reduced-motion users get a still dot. */
 export function PingDot({
   state = "active",
   live = true,
@@ -17,6 +19,7 @@ export function PingDot({
   live?: boolean;
   className?: string;
 }) {
+  const motionAllowed = useMotionAllowed();
   if (state === "pending") {
     return <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full bg-ink-3/50", className)} />;
   }
@@ -27,8 +30,10 @@ export function PingDot({
     // `overflow-hidden`, the panel beside it).  A 6px halo peaks at exactly
     // the box, so the ping reads as a glow around the core, never as a
     // clipped arc.
-    <span className={cn("relative flex size-3 shrink-0 items-center justify-center", className)}>
-      {live ? <span aria-hidden="true" className="absolute size-1.5 animate-ping rounded-full bg-accent/40" /> : null}
+    <span aria-hidden="true" className={cn("relative flex size-3 shrink-0 items-center justify-center", className)}>
+      {live && motionAllowed ? (
+        <span aria-hidden="true" className="absolute size-1.5 animate-ping rounded-full bg-accent/40" />
+      ) : null}
       <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
     </span>
   );

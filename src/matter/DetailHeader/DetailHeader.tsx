@@ -36,7 +36,7 @@ export function DetailHeader({
     <header className={cn("mb-10 mt-8 border-b border-line pb-8", className)}>
       {cover}
       <div className="flex items-start justify-between gap-4">
-        <h1 className="font-serif text-3xl font-black leading-tight tracking-tight text-ink sm:text-4xl">{title}</h1>
+        <h1 className="font-serif text-3xl font-bold leading-tight tracking-editorial text-ink sm:text-4xl">{title}</h1>
         {actions && <div className="flex shrink-0 items-center gap-1 pt-1 print-hide">{actions}</div>}
       </div>
       {description && <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-2">{description}</p>}

@@ -18,15 +18,17 @@ export function FunnelChart({ stages, className, label }: FunnelChartProps) {
   const first = stages[0]?.value ?? 1;
   return (
     <div aria-label={label} className={cn("space-y-1.5", className)} role="img">
-      {stages.map((stage, i) => {
+      {stages.map((stage) => {
         const share = stage.value / (first || 1);
         return (
           <div className="flex items-center gap-3" key={stage.name}>
             <span className="w-24 shrink-0 truncate text-xs text-ink-2">{stage.name}</span>
-            <div className="h-6 min-w-0 flex-1 rounded-md bg-surface-2">
+            <div className="h-6 min-w-0 flex-1 rounded-field bg-surface-2">
+              {/* Solid gold fill at every stage: parent opacity would dim the
+                  accent-contrast count below AA (never semi-transparent text) */}
               <div
-                className="flex h-full items-center justify-end rounded-md bg-accent-strong px-2 transition-all"
-                style={{ width: `${Math.max(share * 100, 8)}%`, opacity: 1 - i * 0.16 }}
+                className="flex h-full items-center justify-end rounded-field bg-accent-strong px-2 transition-all dur-base"
+                style={{ width: `${Math.max(share * 100, 8)}%` }}
               >
                 <span className="font-mono text-micro text-accent-contrast">{stage.value}</span>
               </div>

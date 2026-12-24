@@ -1,6 +1,6 @@
-export { Wordmark } from "../brand/index.ts";
+export { Wordmark, type WordmarkProps } from "../brand/index.ts";
 export { AppShell, type AppShellProps } from "./AppShell.tsx";
-export { BackToTop } from "./BackToTop.tsx";
+export { BackToTop, type BackToTopProps, type ScrollDirection } from "./BackToTop.tsx";
 export { Footer, type FooterProps } from "./Footer.tsx";
 export { NavBar, type NavBarProps } from "./NavBar.tsx";
 export { PageFrame, type PageFrameProps } from "./PageFrame.tsx";

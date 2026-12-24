@@ -93,16 +93,16 @@ pnpm run audit          # Lighthouse gate on the built playground (desktop + LH_
 
 ## 4. Contract matrix (the package IS the contract)
 
-| Contract                        | Where                                                    | Audit vector                                                                                                                                                                                                                                             |
-| ------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Token values**                | `src/tokens/tokens.css`                                  | byte-identical to the family contract (ZJBlog DESIGN.md §3); a value change is a SPEC change: DESIGN.md first, then sync, then minor bump. Diff against the ZJBlog copy every round.                                                                     |
-| **Fragments before classes**    | `src/styles/fragments.ts`                                | no hand-typed recurring class strings inside components — grep components for `bg-surface-2                                                                                                                                                              | rounded-xl | text-ink-` patterns that repeat; a recurring pair lands in fragments. |
-| **Tailwind-only styling**       | components                                               | `src/tokens/*.css` carries ONLY what utilities cannot reach (@property, pseudo-elements, clip-path paper language, document behaviors). A widget skin (`.zj-range`) must be token-driven.                                                                |
-| **Subpath exports**             | `package.json` exports ↔ tsdown entry ↔ `src/*/index.ts` | every export-map entry emits a real file; a new subpath updates all THREE in one change.                                                                                                                                                                 |
-| **Named exports only**          | everywhere                                               | zero default exports (grep `export default`).                                                                                                                                                                                                            |
-| **Built-in i18n stays generic** | `src/i18n/`                                              | component labels only (en source of truth, zh-CN implements the union fully — the type system enforces). Host-specific strings never enter; the AI domain's host-named strings flow through the wide `AiTranslate`.                                      |
-| **`@source` consumer setup**    | README                                                   | the fragment classes live in shipped JS; the README's consumer Tailwind snippet stays correct — verify against a fresh consumer build when fragments change.                                                                                             |
-| **ai domain seams**             | `src/ai/transport.ts`, `host.ts`, `browserInput.ts`      | the app injects its network transport (favicon / browser input), navigation callbacks and the overview follow-up hand-off — the package embeds NO route, token or storage key. Grep `src/ai` for `@/`, `/api/` and `sessionStorage`: there must be none. |
+| Contract                        | Where                                                    | Audit vector                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Token values**                | `src/tokens/tokens.css`                                  | color values are the family contract — keep identical to ZJBlog DESIGN.md §3 (light/dark/black palette table); a value change is a SPEC change: ZJBlog DESIGN.md §3 + ZJDesign DESIGN.md §2 first, then `tokens.css`, then sync the four consumers' theme build, then minor bump. Non-color φ/motion/material tokens follow ZJDesign DESIGN.md §2/§9/§10. |
+| **Fragments before classes**    | `src/styles/fragments.ts`                                | no hand-typed recurring class strings inside components — grep components for `bg-surface-2                                                                                                                                                                                                                                                               | rounded-xl | text-ink-` patterns that repeat; a recurring pair lands in fragments. |
+| **Tailwind-only styling**       | components                                               | `src/tokens/*.css` carries ONLY what utilities cannot reach (@property, pseudo-elements, clip-path paper language, document behaviors). A widget skin (`.zj-range`) must be token-driven.                                                                                                                                                                 |
+| **Subpath exports**             | `package.json` exports ↔ tsdown entry ↔ `src/*/index.ts` | every export-map entry emits a real file; a new subpath updates all THREE in one change.                                                                                                                                                                                                                                                                  |
+| **Named exports only**          | everywhere                                               | zero default exports (grep `export default`).                                                                                                                                                                                                                                                                                                             |
+| **Built-in i18n stays generic** | `src/i18n/`                                              | component labels only (en source of truth, zh-CN implements the union fully — the type system enforces). Host-specific strings never enter; the AI domain's host-named strings flow through the wide `AiTranslate`.                                                                                                                                       |
+| **`@source` consumer setup**    | README                                                   | the fragment classes live in shipped JS; the README's consumer Tailwind snippet stays correct — verify against a fresh consumer build when fragments change.                                                                                                                                                                                              |
+| **ai domain seams**             | `src/ai/transport.ts`, `host.ts`, `browserInput.ts`      | the app injects its network transport (favicon / browser input), navigation callbacks and the overview follow-up hand-off — the package embeds NO route, token or storage key. Grep `src/ai` for `@/`, `/api/` and `sessionStorage`: there must be none.                                                                                                  |
 
 ## 5. Consumer verification (every round that ships)
 
@@ -174,11 +174,53 @@ rules from AGENTS.md, covering:
    (`matchMedia` / `IntersectionObserver` / `ResizeObserver`) live in
    `tests/setup.ts` stubs — a new DOM API failing under vitest lands its
    stub there, never a per-test shim.
+9. **Streaming anti-stutter law (DESIGN.md §6)** — production streams
+   (`MarkdownAnswer`, `Streamdown`/`StreamingMarkdown`, ChatBot Kit default
+   renderer) ride `StreamingBlocks` / `StreamingMarkdown`: grep for forbidden
+   hot-path patterns — `rehypeStreamChars` / `streamChars={true}` on production
+   answer paths (compat utility only), `holdBackTail` line-cutting in
+   production `MarkdownAnswer`/`Streamdown` (`openTailView` owns open code /
+   math / partial URL), `animate-fade-up` wrappers around streaming markdown
+   blocks, `useSmoothText` fixed low-cps starvation on new surfaces (36 cps
+   retired — `useStreamReveal` hard max visual lag ≤120ms and flushes on
+   settle), full-document `splitBlocks(content)` inside a render body without
+   `useIncrementalBlocks`, and Shiki `codeToHtml` per stream tick (open code
+   renders plain text in the exact shell; Shiki runs once on closed code and
+   hits the module `htmlCache`). Hosts wrap pure text-delta state commits in
+   synchronous ordered functional `setState` commits (never `startTransition` on phase-guarded stream reducers — urgent `settle` commits first and replay drops skipped deltas; ZJSearch `useAiSearch`, ZJStudio
+   `useWorkshopConversation`); Stop/settle/clarify/error stay synchronous.
+10. **Material & `cn()` contract** — controls never wear `Tape` or torn
+    `clip-path` (keyboards/touchpads/menus/toolbars are glass; content cards
+    and reports sit straight at 0°); scrims are `bg-scrim-modal` / `bg-scrim` /
+    fixed letterbox `bg-black` (never `bg-ink/*`, never `bg-scrim-modal/alpha`);
+    soft statuses are solid `bg-<tone>-soft text-<tone>` and solid fills
+    `bg-<tone> text-on-<tone>` (no `bg-ok/10`, no `text-danger/80`); durations
+    ride `dur-press/fast/base/slow/elaborate` (zero `duration-N` outside
+    tokens.css); `cn()` must merge `rounded-card`/`rounded-field`/`rounded-t-sheet`,
+    `dur-*` and `ease-*` (pinned by `tests/tokens-contract.test.tsx`); every
+    registered `<color>` `@property` is in `behaviors.css` `html` transition list
+    and `print.css` reset list (`--bg: #ffffff` special case, zero `initial` on
+    `--shadow-*`); every fragment export appears in `DESIGN.md` §3 table.
 
 ## 7. Known traps (accepted, do not chase repeatedly)
 
 - **The store overlay reverts on consumer `pnpm install`** (§1) — re-apply
   and rebuild; never commit the consumer's node_modules state.
+- **pnpm 12 `verify-deps-before-run` replaces local junctions** (2026-12):
+  running bare `pnpm exec` or `pnpm run` inside a consumer whose
+  `node_modules/@hezhijie0327/zjdesign` is a junction to the local package
+  triggers pnpm's auto-install (even with lockfile up to date), replacing
+  the junction with `.pnpm` store packages and syncing node_modules (do not
+  touch package.json/pnpm-lock.yaml, so git status looks clean while the link
+  silently died). Under local Link always call direct binaries
+  `./node_modules/.bin/<bin>` (or set `npm_config_verify_deps_before_run=false`).
+  Verify with `realpath node_modules/@hezhijie0327/zjdesign` before measuring or
+  screenshotting a consumer. To un-link cleanly at hand-off, remove the junction
+  and run `pnpm install --frozen-lockfile` (never restore from a cached
+  `originalRealpath` captured after pnpm re-linked). At jest/vitest bench time,
+  rebuild the consumer's bundle after building the package `dist/` — SearXNG
+  serves prebuilt `searx/static/*.min.{js,css}`, so a new package source without
+  `vite build` leaves old code on screen.
 - **Two zjdesign store instances** can exist after a consumer lockfile
   change; `head -1` on the glob may copy into the dead one. Always verify
   the copy landed in the instance `node_modules/@hezhijie0327/zjdesign`

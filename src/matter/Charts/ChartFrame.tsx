@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { CARD, cn } from "../../styles/index.ts";
+import { CARD, CARD_TITLE, cn } from "../../styles/index.ts";
 
 export interface ChartFrameProps {
   /** Chart title (serif, the card head) */
@@ -24,13 +24,13 @@ export function ChartFrame({ title, subtitle, children, footer, extra, className
     <figure className={cn(CARD, "p-5", className)}>
       <figcaption className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="font-serif text-base font-bold text-ink">{title}</h3>
+          <h3 className={CARD_TITLE}>{title}</h3>
           {subtitle ? <p className="mt-0.5 text-xs text-ink-3">{subtitle}</p> : null}
         </div>
         {extra}
       </figcaption>
       {children}
-      {footer ? <p className="mt-3 border-t border-line/60 pt-2 font-mono text-chip text-ink-3">{footer}</p> : null}
+      {footer ? <p className="mt-3 border-t border-line/60 pt-2 font-mono text-xs text-ink-3">{footer}</p> : null}
     </figure>
   );
 }

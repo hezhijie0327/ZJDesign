@@ -6,7 +6,7 @@
     sources play inside the tile like videos do. */
 
 import { Music as MusicIcon, Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useExitPresence } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { formatClock, formatDate, formatLength, imageAlt } from "../lib/format.ts";
@@ -114,7 +114,7 @@ function AudioTilePlayer({
         <span>{formatClock(time)}</span>
         <input
           aria-label={t("length")}
-          className={`w-full accent-white ${DISABLED}`}
+          className={cn("zj-range w-full", DISABLED)}
           disabled={!hasDuration}
           max={hasDuration ? duration : 1}
           min={0}
@@ -127,6 +127,13 @@ function AudioTilePlayer({
             }
           }}
           step={0.1}
+          style={
+            {
+              "--range-progress": `${
+                hasDuration && duration > 0 ? Math.min(100, Math.max(0, (time / duration) * 100)) : 0
+              }%`,
+            } as CSSProperties
+          }
           type="range"
           value={hasDuration ? Math.min(time, duration) : 0}
         />

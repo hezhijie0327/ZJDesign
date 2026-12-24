@@ -149,6 +149,111 @@ const DECISION_FIXTURES: AiDecision[] = [
   },
 ];
 
+const CALIBRATED_DECISION_FIXTURES: AiDecision[] = [
+  {
+    id: "dec-coverage-1",
+    purpose: "coverage",
+    target: "Coverage referee — update plan",
+    threshold: 0.6,
+    view: {
+      version: 1,
+      threshold: 0.6,
+      items: [
+        {
+          id: "task_0",
+          key: "task_0",
+          kind: "noul",
+          label: "Gather the token contract",
+          value: 0.86,
+          threshold: 0.6,
+          polarity: "for",
+          status: "pass",
+        },
+        {
+          id: "task_1",
+          key: "task_1",
+          kind: "noul",
+          label: "Survey the consumer apps",
+          value: 0.42,
+          threshold: 0.6,
+          polarity: "for",
+          status: "fail",
+        },
+      ],
+    },
+    ms: 384,
+  },
+  {
+    id: "dec-claim-1",
+    purpose: "claim_check",
+    target: "Pre-write figure contradiction check",
+    view: {
+      version: 1,
+      items: [
+        {
+          id: "f_2",
+          key: "f_2",
+          kind: "noul",
+          label: "Finding #2",
+          subject: "Average glide distance rises linearly with wing loading",
+          value: 0.72,
+          threshold: 0.55,
+          polarity: "against",
+          status: "warn",
+          sources: [2, 5],
+        },
+        {
+          id: "f_3",
+          key: "f_3",
+          kind: "noul",
+          label: "Finding #3",
+          subject: "Stall time peaks near 6.4 s for 80g stock",
+          value: 0.08,
+          threshold: 0.55,
+          polarity: "against",
+          status: "pass",
+          ref: 3,
+        },
+      ],
+    },
+    ms: 512,
+  },
+  {
+    id: "dec-evidence-1",
+    purpose: "evidence",
+    target: "Pre-write deep source check",
+    view: {
+      version: 1,
+      threshold: 0.45,
+      items: [
+        {
+          id: "s_1",
+          key: "s_1",
+          kind: "noul",
+          label: "Wing loading and glide ratio notes",
+          value: 0.91,
+          threshold: 0.45,
+          polarity: "for",
+          status: "pass",
+          ref: 1,
+        },
+        {
+          id: "s_4",
+          key: "s_4",
+          kind: "noul",
+          label: "Unindexed regional benchmark page",
+          threshold: 0.45,
+          polarity: "for",
+          status: "pending",
+          ref: 4,
+          note: "Decision model unavailable; gate failed open without claiming a pass.",
+        },
+      ],
+    },
+    ms: 438,
+  },
+];
+
 const USAGE_FULL: AiUsage = {
   input: 18432,
   output: 2411,
@@ -410,6 +515,9 @@ export function DecisionsCardDemo() {
   const { t } = useT();
   return (
     <DemoCard>
+      <DemoRow label="Calibrated threshold gauges (backend view.items + real config thresholds)">
+        <DecisionsCard decisions={CALIBRATED_DECISION_FIXTURES} />
+      </DemoRow>
       <DemoRow label={t("demo.ai.rowDecisions")}>
         <DecisionsCard decisions={DECISION_FIXTURES} />
       </DemoRow>

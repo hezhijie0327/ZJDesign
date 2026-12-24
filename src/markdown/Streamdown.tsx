@@ -1,65 +1,42 @@
-// The family streaming markdown renderer (the ZJSearch MarkdownAnswer
-// architecture, package-shaped): content grows while an AI run streams, so
-// the renderer
-//   1. splits the stream into top-level blocks (remark tokenizer — cheap)
-//      and MEMOIZES every settled block: finished paragraphs/tables/fences
-//      stop re-rendering while the tail keeps growing (the lobehub
-//      streamdown block-freeze doctrine),
-//   2. holds back the trailing open fragment whose structure is still open
-//      (holdBackTail — a half link/fence/math block must not paint),
-//   3. normalizes CJK emphasis spacing (normalizeEmphasis),
-//   4. lazy-loads math only when the stream has actually emitted `$$..$$`.
-// New blocks fade up on first mount; memoized blocks never replay the
-// animation. The component is memo-friendly: pass stable `components`.
+// The family streaming markdown renderer (Streamdown): delegates to the
+// shared anti-stutter StreamingMarkdown engine (jitter-buffer reveal +
+// incremental block freeze + visible open code + zero per-char spans).
+// Kept in its own file so `./markdown` callers and lazy ChatBot Kit imports
+// keep the established `Streamdown` name and props.
 
 import type { ReactNode } from "react";
-import { memo, useMemo } from "react";
-
-import { splitBlocks } from "./blockSplit.ts";
-import { Markdown } from "./Markdown.tsx";
-import { holdBackTail, normalizeEmphasis } from "./plugins.ts";
+import { StreamingMarkdown } from "./StreamingMarkdown.tsx";
+import type { SmoothPreset } from "./streamReveal.ts";
 
 export interface StreamdownProps {
   /** The partial markdown emitted so far */
   content: string;
-  /** True when the run has settled (wire settle, local fallback, stop, replay) —
-   *  always flushes the held tail */
+  /** True when the run has settled — always flushes the full verbatim text */
   settled?: boolean;
   className?: string;
-  /** Extra/override component mapping (citations, galleries — app-side hooks) */
+  /** Extra/override component mapping (citations, galleries — app-side hooks).
+   *  Pass a memoized object for maximum frozen-block reuse. */
   components?: Record<string, (props: Record<string, unknown>) => ReactNode>;
+  /** Reveal preset: "balanced" (default) / "silky" / "realtime" */
+  smoothing?: SmoothPreset;
 }
 
-const MemoBlock = memo(function MemoBlock({
-  raw,
+/** The family streaming markdown renderer (ZJ streamdown). */
+export function Streamdown({
+  content,
+  settled = false,
   className,
   components,
-}: {
-  raw: string;
-  className?: string;
-  components?: StreamdownProps["components"];
-}) {
+  smoothing = "balanced",
+}: StreamdownProps) {
   return (
-    <Markdown className={className} components={components}>
-      {raw}
-    </Markdown>
-  );
-});
-
-/** The family streaming markdown renderer (ZJ streamdown). */
-export function Streamdown({ content, settled = false, className, components }: StreamdownProps) {
-  const blocks = useMemo(() => splitBlocks(content), [content]);
-  return (
-    <div className={className}>
-      {blocks.map((block, i) => {
-        const isTail = i === blocks.length - 1 && !settled;
-        const visible = isTail ? normalizeEmphasis(holdBackTail(block.raw, false)) : block.raw;
-        return (
-          <div className="animate-fade-up" key={block.startOffset}>
-            <MemoBlock components={components} raw={visible} />
-          </div>
-        );
-      })}
-    </div>
+    <StreamingMarkdown
+      className={className}
+      components={components}
+      content={content}
+      normalize
+      settled={settled}
+      smoothing={smoothing}
+    />
   );
 }

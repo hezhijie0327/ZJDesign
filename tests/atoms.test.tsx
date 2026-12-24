@@ -70,7 +70,7 @@ describe("Badge", () => {
         done
       </Badge>,
     );
-    expect((container.firstElementChild as HTMLElement).className).toContain("bg-ok/10");
+    expect((container.firstElementChild as HTMLElement).className).toContain("bg-ok-soft");
   });
 
   it("stays interactive-free (no hover states)", () => {

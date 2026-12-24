@@ -26,14 +26,14 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
     <span
       aria-hidden="true"
       className={cn(
-        "relative inline-grid size-[18px] shrink-0 place-items-center rounded-full border transition-all",
-        resolvedChecked ? "border-accent-strong" : "border-ink-3/50 bg-surface",
-        "peer-focus-visible:ring-2 peer-focus-visible:ring-accent/30",
+        "relative inline-grid size-4.5 shrink-0 place-items-center rounded-full border transition-all dur-base ease-spring",
+        resolvedChecked ? "border-accent-strong bg-surface" : "border-ink-3/50 bg-surface",
+        "peer-focus-visible:ring-2 peer-focus-visible:ring-accent/25",
       )}
     >
       <span
         className={cn(
-          "size-2.5 rounded-full bg-accent-strong transition-transform dur-fast",
+          "size-2.5 rounded-full bg-accent-strong transition-transform dur-base ease-spring",
           resolvedChecked ? "scale-100" : "scale-0",
         )}
       />
@@ -66,7 +66,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
   return (
     <label
       className={cn(
-        "relative inline-flex cursor-pointer items-start gap-2 text-sm text-ink",
+        "relative inline-flex cursor-pointer items-start gap-2 text-control text-ink",
         disabled && "cursor-not-allowed",
         className,
       )}

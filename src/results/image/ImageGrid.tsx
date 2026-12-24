@@ -103,7 +103,7 @@ export function ImageGrid({ results: rawResults }: { results: ResultItem[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   // the viewer keeps fading after the index clears; the last index feeds the
   // exit render so the image does not vanish mid-fade
-  const { render: renderViewer, closing: viewerClosing } = useExitPresence(openIndex !== null, 200);
+  const { render: renderViewer, closing: viewerClosing } = useExitPresence(openIndex !== null);
   const lastIndex = useRef(0);
   if (openIndex !== null) {
     lastIndex.current = openIndex;

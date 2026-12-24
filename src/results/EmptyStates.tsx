@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { ChevronLeft, Info, RefreshCw, Search, SearchX } from "lucide-react";
+import { ChevronLeft, ChevronsLeft, Info, RefreshCw, Search, SearchX } from "lucide-react";
 import { EmptyState } from "../components/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { CARD_FLAT, CHIP_ACCENT_SOFT, CHIP_SOLID, cn } from "../styles/index.ts";
@@ -10,11 +10,15 @@ export function NoResults({
   pageno,
   hasInfobox,
   onPrev,
+  onFirstPage,
 }: {
   pageno: number;
   hasInfobox: boolean;
   /** wired by ResultsPage: a real "previous page" action on later pages */
   onPrev?: () => void;
+  /** wired by ResultsPage: jump straight back to page 1 when an optimistic
+   *  hasNext landed the reader on a deep empty page */
+  onFirstPage?: () => void;
 }) {
   const t = useZjT();
   const firstPage = pageno === 1;
@@ -42,12 +46,29 @@ export function NoResults({
           <RefreshCw className="size-3.5" />
           {t("refresh_page")}
         </button>
-      ) : onPrev ? (
-        <button className={CHIP_SOLID} onClick={onPrev} type="button">
-          <ChevronLeft className="size-3.5" />
-          {t("previous_page")}
-        </button>
-      ) : null}
+      ) : (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {onPrev ? (
+            <button className={CHIP_SOLID} onClick={onPrev} type="button">
+              <ChevronLeft className="size-3.5" />
+              {t("previous_page")}
+            </button>
+          ) : null}
+          {pageno > 2 && onFirstPage ? (
+            <button
+              className={cn(
+                CHIP_SOLID,
+                "border border-line bg-surface text-ink-2 hover:border-accent hover:text-accent",
+              )}
+              onClick={onFirstPage}
+              type="button"
+            >
+              <ChevronsLeft className="size-3.5" />
+              {t("back_to_first_page")}
+            </button>
+          ) : null}
+        </div>
+      )}
     </EmptyState>
   );
 }

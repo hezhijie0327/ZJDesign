@@ -129,7 +129,7 @@ export function Lightbox({
     <div
       aria-label={result.title_text || t("image_viewer")}
       aria-modal="true"
-      className={`fixed inset-0 z-50 flex flex-col bg-black/97 ${closing ? "animate-fade-out" : "animate-fade-in"}`}
+      className={`fixed inset-0 z-100 flex flex-col bg-black/97 ${closing ? "pointer-events-none animate-fade-out" : "animate-fade-in"}`}
       inert={closing || undefined}
       onTouchEnd={(event) => {
         const start = touchStartX.current;

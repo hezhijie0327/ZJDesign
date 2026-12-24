@@ -16,6 +16,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   return (
     <textarea
       ref={ref}
+      aria-invalid={invalid || undefined}
       rows={rows}
       className={cn(
         INPUT,

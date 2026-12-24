@@ -9,6 +9,8 @@ export interface SideNavItem {
   /** Rendered as external when given */
   href?: string;
   disabled?: boolean;
+  /** Click callback (runs alongside navigation on `href` rows, or selects on button rows) */
+  onClick?: () => void;
 }
 
 export interface SideNavProps {
@@ -39,6 +41,7 @@ export function SideNav({ items, activeId, className, label, linkComponent }: Si
         if (item.href) {
           return (
             <Link
+              ariaCurrent={on ? "page" : undefined}
               className={cn(
                 "flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-control transition-colors",
                 on ? "bg-surface-2 font-medium text-accent" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
@@ -46,6 +49,7 @@ export function SideNav({ items, activeId, className, label, linkComponent }: Si
               )}
               href={item.href}
               key={item.id}
+              onClick={item.disabled ? undefined : item.onClick}
             >
               {row}
             </Link>
@@ -59,7 +63,9 @@ export function SideNav({ items, activeId, className, label, linkComponent }: Si
               on ? "bg-surface-2 font-medium text-accent" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
               item.disabled && "pointer-events-none opacity-40",
             )}
+            disabled={item.disabled}
             key={item.id}
+            onClick={() => item.onClick?.()}
             type="button"
           >
             {row}

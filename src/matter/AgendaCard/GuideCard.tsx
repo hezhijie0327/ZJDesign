@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { CARD_TITLE, cn, PAPER_CARD } from "../../styles/index.ts";
 
 export interface GuideCardProps {
   /** The guide headline */
@@ -12,12 +12,12 @@ export interface GuideCardProps {
   className?: string;
 }
 
-/** GuideCard: the how-to note on ruled paper — numbered steps over a
- *  .paper-note ground (the family paper language, torn edge). */
+/** GuideCard: the how-to card on straight cotton paper (`PAPER_CARD`) —
+ *  numbered steps separated by clean rhythm, hairline-free and unruled. */
 export function GuideCard({ title, lead, steps, className }: GuideCardProps) {
   return (
-    <article className={cn("paper-note p-6", className)}>
-      <h3 className="font-serif text-base font-bold text-ink">{title}</h3>
+    <article className={cn(PAPER_CARD, "p-6", className)}>
+      <h3 className={CARD_TITLE}>{title}</h3>
       {lead ? <p className="mt-1 text-control leading-relaxed text-ink-2">{lead}</p> : null}
       <ol className="mt-4 space-y-2.5">
         {steps.map((step, i) => (

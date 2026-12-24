@@ -3,6 +3,7 @@ import { ListTree } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Popover } from "../elements/Popover/Popover.tsx";
+import { jumpToSection } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { cn, EYEBROW, GLASS, ICON_BTN } from "../styles/index.ts";
 
@@ -80,13 +81,19 @@ export function TableOfContents({ items, label, variant = "rail", className }: T
             <a
               aria-current={active ? "location" : undefined}
               className={cn(
-                "-ml-px block border-l py-1 transition-colors",
+                "-ml-px block border-l py-1 text-sm transition-colors",
                 item.depth === 3 ? "pl-7" : "pl-4",
                 active
-                  ? "border-accent-strong font-medium text-ink"
+                  ? "border-accent font-medium text-accent"
                   : "border-transparent text-ink-3 hover:border-line hover:text-ink",
               )}
               href={`#${item.id}`}
+              onClick={(event) => {
+                jumpToSection(event, item.id);
+                if (variant === "collapse") {
+                  setTocOpen(false);
+                }
+              }}
             >
               {item.text}
             </a>
@@ -101,7 +108,7 @@ export function TableOfContents({ items, label, variant = "rail", className }: T
     // disclosure above the article once duplicated it, but once the reader
     // is a screen deep it is unreachable and the trigger makes it dead
     // weight — removed. The trigger docks above BackToTop's corner; the
-    // panel dismisses on the page scroll an anchor jump itself causes.
+    // panel dismisses when a section jump lands.
     return (
       <nav aria-label={heading} className={cn("print-hide", className)}>
         <div className="fixed bottom-[5.5rem] end-6 z-40 print-hide">
@@ -111,7 +118,7 @@ export function TableOfContents({ items, label, variant = "rail", className }: T
             aria-label={heading}
             aria-expanded={tocOpen}
             onClick={() => setTocOpen(!tocOpen)}
-            className={cn(ICON_BTN, GLASS, "transition-all")}
+            className={cn(ICON_BTN, GLASS, "size-10 rounded-full")}
           >
             <ListTree aria-hidden="true" className="size-4" />
           </button>

@@ -81,7 +81,7 @@ export function StoryBar({ sections, label, trailing, onJump, className }: Story
     <nav
       aria-label={label}
       className={cn(
-        "sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-40 border-b border-glass-line bg-glass backdrop-blur-md",
+        "sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-40 border-b border-glass-line bg-glass shadow-glass backdrop-blur-glass backdrop-saturate-125",
         className,
       )}
     >
@@ -97,8 +97,8 @@ export function StoryBar({ sections, label, trailing, onJump, className }: Story
               <a
                 aria-current={active ? "location" : undefined}
                 className={cn(
-                  "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs transition-colors",
-                  active ? "bg-surface-2 text-ink" : "text-ink-3 hover:text-ink",
+                  "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-control transition-colors",
+                  active ? "bg-surface-2/60 text-accent" : "text-ink-3 hover:text-ink",
                 )}
                 href={`#${section.id}`}
                 key={section.id}
@@ -106,7 +106,7 @@ export function StoryBar({ sections, label, trailing, onJump, className }: Story
               >
                 <span
                   aria-hidden="true"
-                  className={cn("film-number font-mono text-micro", active ? "text-accent" : "text-ink-3 opacity-70")}
+                  className={cn("film-number font-mono text-micro", active ? "text-accent" : "text-ink-3")}
                 >
                   {section.no}
                 </span>

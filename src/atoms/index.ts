@@ -31,5 +31,6 @@ export { Spinner, type SpinnerProps, type SpinnerSize } from "./Spinner/index.ts
 export { Statistic, type StatisticProps } from "./Statistic/index.ts";
 export { StatTile, type StatTileProps } from "./StatTile/index.ts";
 export { Tag, type TagProps } from "./Tag/index.ts";
-export { Text, type TextProps, type TextSize, type TextTone } from "./Text/index.ts";
+export { cardTilt, seedHash, Tape, type TapeCorner, tapePhysics } from "./Tape/index.ts";
+export { Text, type TextProps, type TextSize, type TextTone, type TextWeight } from "./Text/index.ts";
 export { Typewriter, type TypewriterProps } from "./Typewriter/index.ts";

@@ -301,7 +301,7 @@ export function MultiSteps({ call, t }: { call: ToolRowProps["call"]; t: ToolRow
             </span>
             <span
               className={`mt-px w-3 shrink-0 rounded text-center font-mono leading-4 ${
-                failed ? "bg-danger/10 text-danger" : "bg-accent-soft text-accent"
+                failed ? "bg-danger-soft text-danger" : "bg-accent-soft text-accent"
               }`}
             >
               {i + 1}

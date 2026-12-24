@@ -106,6 +106,7 @@ export function Dropdown({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const [menuStyle, setMenuStyle] = useState<CSSProperties | null>(null);
+  const [openUp, setOpenUp] = useState(false);
   // the menu stays mounted through its fade-out window after a dismissal
   const { render: renderMenu, closing: menuClosing } = useExitPresence(open);
   // the panel scrolls with a hidden scrollbar — the bottom fade is the only
@@ -156,6 +157,7 @@ export function Dropdown({
       const menuHeight = Math.min(options.reduce((height, option) => height + (option.hint ? 54 : 36), 0) + 12, 320);
       const roomBelow = window.innerHeight - FLOAT_MARGIN - rect.bottom;
       const openUp = roomBelow < menuHeight + 6;
+      setOpenUp(openUp);
       const style: CSSProperties = {
         position: "fixed",
         minWidth,
@@ -278,14 +280,17 @@ export function Dropdown({
             : variant === "chip"
               ? chipTrigger
               : variant === "bare"
-                ? `relative flex items-center gap-1.5 rounded-lg px-4 py-2 text-control transition-colors ${
+                ? cn(
+                    "relative flex items-center gap-1.5 rounded-field px-4 py-2 text-control transition-colors",
                     open
                       ? "bg-surface-2 text-ink"
-                      : (triggerClassName ?? "text-ink-2 hover:bg-surface-2/70 hover:text-ink")
-                  }`
-                : `flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 text-control transition-colors ${
-                    open ? "border-ink-3" : "border-line hover:border-ink-3"
-                  } bg-surface text-ink ${triggerClassName ?? ""}`
+                      : (triggerClassName ?? "text-ink-2 hover:bg-surface-2/70 hover:text-ink"),
+                  )
+                : cn(
+                    "flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-field border bg-surface px-3 text-control text-ink transition-colors",
+                    open ? "border-accent ring-2 ring-accent/25" : "border-line hover:border-ink-3/50",
+                    triggerClassName ?? "",
+                  )
         }
         disabled={disabled || options.length === 0}
         id={id}
@@ -309,7 +314,7 @@ export function Dropdown({
         ) : null}
         <ChevronDown
           aria-hidden="true"
-          className={`size-3.5 shrink-0 opacity-70 transition-transform ${open ? "rotate-180" : ""}`}
+          className={cn("size-3.5 shrink-0 opacity-70 transition-transform dur-base", open && "rotate-180")}
         />
       </button>
 
@@ -321,14 +326,21 @@ export function Dropdown({
                 "fixed z-90 max-h-80 overflow-auto",
                 MENU,
                 SCROLLBAR_NONE,
-                menuClosing ? "pointer-events-none animate-fade-out" : "animate-pop",
+                openUp ? "origin-bottom" : "origin-top",
+                menuClosing ? "pointer-events-none animate-glass-out" : "animate-glass-in",
                 menuClassName,
               )}
               inert={menuClosing || undefined}
               id={menuId}
               ref={menuRef}
               role="listbox"
-              style={menuStyle}
+              style={
+                {
+                  ...menuStyle,
+                  "--glass-in-x": "0px",
+                  "--glass-in-y": openUp ? "0.25rem" : "-0.25rem",
+                } as CSSProperties
+              }
             >
               {options.map((option, index) => {
                 const selected = multiple ? (isSelected?.(option.value) ?? false) : option.value === value;
@@ -342,8 +354,8 @@ export function Dropdown({
                       id={`${menuId}-${index}`}
                       className={cn(
                         MENU_ROW,
-                        "mx-1 w-[calc(100%-0.5rem)] justify-between gap-4",
-                        index === active && "bg-surface-2",
+                        "justify-between gap-4",
+                        index === active && "bg-surface-2/60",
                         option.disabled && "pointer-events-none opacity-40",
                       )}
                       onClick={() => pick(index)}
@@ -363,7 +375,7 @@ export function Dropdown({
                       <span className="flex min-w-0 items-center gap-2">
                         {option.icon ? <span className="shrink-0 text-ink-3">{option.icon}</span> : null}
                         <span className="min-w-0">
-                          <span className={`block truncate ${selected ? "font-medium text-ink" : "text-ink-2"}`}>
+                          <span className={cn("block truncate", selected ? "font-medium text-ink" : "text-ink-2")}>
                             {option.label}
                           </span>
                           {option.hint ? (
@@ -379,7 +391,7 @@ export function Dropdown({
               {menuCue ? (
                 <span
                   aria-hidden="true"
-                  className="sticky bottom-0 -mb-5 block h-5 bg-gradient-to-t from-surface/95 via-surface/40 to-transparent"
+                  className="sticky bottom-0 -mb-5 block h-5 bg-gradient-to-t from-glass-strong via-glass-strong/40 to-transparent"
                 />
               ) : null}
             </div>,

@@ -5,7 +5,8 @@ import { Children, isValidElement, type ReactNode, useRef } from "react";
 import { useImgFallback } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { codeTextOf, MD, MermaidBlock } from "../../markdown/index.ts";
-import { CITE_CHIP_PHANTOM, HOVER_CHIP } from "../../styles/index.ts";
+import { CITE_CHIP_PHANTOM, cn, HOVER_CHIP } from "../../styles/index.ts";
+import { sourceByNumber } from "../citations.ts";
 import { useCopyToast } from "../copy.ts";
 import type { AiSourceMeta } from "./aiOverview.ts";
 import { CitationChip, CitationGroupChip } from "./citationChips.tsx";
@@ -58,7 +59,7 @@ function CodeBlock({ children }: { children: ReactNode }) {
 function MdHeading({ children, className, level }: MdProps & { level: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" }) {
   const Tag = level as "h3";
   return (
-    <Tag className={className ? `${MD[level]} ${className}` : MD[level]} dir="auto">
+    <Tag className={cn(MD[level], className)} dir="auto">
       {children}
     </Tag>
   );
@@ -112,14 +113,20 @@ export function markdownComponents(
       const g = /^#refs-([\d.]+)$/.exec(href ?? "");
       if (g) {
         // the citation GROUP pill (citations.ts emits one #refs-a.b link
-        // per [a,b] match): members resolve positionally like single chips
+        // per [a,b] match): members resolve by explicit citation number
         const nums = (g[1] ?? "")
           .split(".")
           .map((part) => Number.parseInt(part, 10))
           .filter((n) => Number.isInteger(n) && n > 0);
-        const sources = nums.map((n) => meta[n - 1]);
+        const sources = nums.map((n) => sourceByNumber(meta, n));
         if (nums.length > 1 && sources.some(Boolean)) {
           return <CitationGroupChip nums={nums} onCite={onCite} sources={sources} />;
+        }
+        if (nums.length === 1 && sources[0]) {
+          return <CitationChip n={nums[0] ?? 0} onCite={onCite} source={sources[0]} />;
+        }
+        if (nums.length === 1) {
+          return <span className={CITE_CHIP_PHANTOM}>[{nums[0]}]</span>;
         }
         return external({ children, href });
       }
@@ -141,7 +148,7 @@ export function markdownComponents(
       if (Number.isNaN(n)) {
         return external({ children, href });
       }
-      const source = meta[n - 1];
+      const source = sourceByNumber(meta, n);
       if (!source) {
         return <span className={CITE_CHIP_PHANTOM}>[{n}]</span>;
       }
@@ -187,7 +194,7 @@ export function markdownComponents(
       </li>
     ),
     p: ({ children, className }) => (
-      <p className={className ? `${MD.p} ${className}` : MD.p} dir="auto">
+      <p className={cn(MD.p, className)} dir="auto">
         {children}
       </p>
     ),
@@ -215,7 +222,7 @@ export function markdownComponents(
       // a hairline, per the §4 footnote area; the sr-only "Footnotes"
       // label keeps speaking through the heading merge
       className?.includes("footnotes") ? (
-        <section className="mt-4 border-t border-line pt-2 text-[0.875em] text-ink-2">{children}</section>
+        <section className="mt-4 border-t border-line pt-2 text-xs text-ink-2">{children}</section>
       ) : (
         <section className={className}>{children}</section>
       ),

@@ -42,7 +42,7 @@ export const updatePlanView: ToolView = {
               ) : (
                 <span
                   aria-hidden="true"
-                  className={`mt-1.5 size-1.5 shrink-0 rounded-full ${status === "active" ? "bg-accent" : "bg-ink-3/50"}`}
+                  className={`mt-1.5 size-1.5 shrink-0 rounded-full ${status === "active" ? "bg-accent-strong" : "bg-ink-3/50"}`}
                 />
               )}
               <span className={`min-w-0 flex-1 break-words ${done ? "text-ink-3" : "text-ink"}`} dir="auto">

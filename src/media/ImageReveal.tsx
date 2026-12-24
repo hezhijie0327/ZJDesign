@@ -2,7 +2,8 @@ import { Maximize2 } from "lucide-react";
 import type { MouseEvent as ReactMouseEvent } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-import { cn } from "../styles/index.ts";
+import { reducedMotion } from "../hooks/motion.ts";
+import { cn, TILE_ACTION_DARK } from "../styles/index.ts";
 
 /** The reveal chip: one floating expand button per prose container. Hovering a
  *  dimmed night-tier figure shows it at the image's corner; clicking it
@@ -15,8 +16,10 @@ import { cn } from "../styles/index.ts";
  *  Touch users reach the same raw view by tapping the figure directly.
  *  Returns the teardown. */
 
-const CHIP =
-  "fixed z-40 grid size-7 place-items-center rounded-full border border-line bg-surface text-ink-2 opacity-0 shadow-pop transition-opacity dur-fast";
+const CHIP = cn(
+  TILE_ACTION_DARK,
+  "fixed z-90 size-7 opacity-0 shadow-glass transition-opacity dur-fast motion-reduce:transition-none",
+);
 
 const HIDE_DELAY_MS = 120;
 const CHIP_INSET = 6;
@@ -45,6 +48,10 @@ export function mountImageReveal(container: HTMLElement, label: string): () => v
 
   const scheduleHide = () => {
     window.clearTimeout(hideTimer);
+    if (reducedMotion()) {
+      hide();
+      return;
+    }
     hideTimer = window.setTimeout(hide, HIDE_DELAY_MS);
   };
 

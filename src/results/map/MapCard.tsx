@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { Snippet } from "@hezhijie0327/zjdesign";
 import { ExternalLink, MapPin } from "lucide-react";
+import { Snippet } from "../../elements/ClampReveal/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { CHIP_HOVER, CHIP_TOUCH, META_ROW } from "../../styles/index.ts";
+import { CHIP_HOVER, CHIP_TOUCH, cn, META_ROW } from "../../styles/index.ts";
 import { type CardProps, EnginesLine, MetaLine, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
 import { MapResult } from "./MapView.tsx";
 
@@ -53,7 +53,7 @@ export function MapCard({ result, globals, autoOpenMap }: CardProps) {
         <div className="mt-2 flex flex-wrap gap-2 text-xs">
           {result.map_links.map((link) => (
             <a
-              className={`${CHIP_TOUCH} ${CHIP_HOVER} text-ink-2`}
+              className={cn(CHIP_TOUCH, CHIP_HOVER, "text-ink-2")}
               href={link.url}
               key={link.url}
               rel="noreferrer"

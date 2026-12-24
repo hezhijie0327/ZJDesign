@@ -21,7 +21,7 @@ export function Meta({ items, className }: MetaProps) {
     <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-1", META, className)}>
       {items.map((item, i) => (
         <span key={i} className="flex items-center gap-1.5">
-          {item.label ? <span className="text-ink-3/80">{item.label}</span> : null}
+          {item.label ? <span className="text-ink-3">{item.label}</span> : null}
           <span className="text-ink-2">{item.value}</span>
         </span>
       ))}

@@ -69,7 +69,7 @@ function GalleryTile({
           to the source card, the image above it is the picture */}
       <button
         aria-label={`[${item.n}]`}
-        className={`absolute bottom-1.5 end-1.5 rounded-full ${TILE_BADGE} leading-none`}
+        className={`absolute bottom-1.5 end-1.5 inline-flex min-h-6 min-w-6 items-center justify-center rounded-full ${TILE_BADGE} px-1.5 py-0 leading-none`}
         onClick={() => {
           onCite?.(item.n);
         }}

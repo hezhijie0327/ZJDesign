@@ -77,7 +77,7 @@ export function PasswordSignInDialog({
         }}
       >
         <div>
-          <label className="mb-1 block text-xs font-medium text-ink-3" htmlFor={usernameId}>
+          <label className="mb-1 block text-sm font-medium text-ink-2" htmlFor={usernameId}>
             {usernameLabel}
           </label>
           <Input
@@ -91,7 +91,7 @@ export function PasswordSignInDialog({
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-ink-3" htmlFor={passwordId}>
+          <label className="mb-1 block text-sm font-medium text-ink-2" htmlFor={passwordId}>
             {passwordLabel}
           </label>
           <Input

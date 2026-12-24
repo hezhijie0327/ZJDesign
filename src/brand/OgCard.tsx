@@ -16,7 +16,7 @@ export interface OgCardProps {
   host: string;
   /** Document language attribute on the canvas (defaults to "zh-CN") */
   lang?: string;
-  /** Pin light theme while mounted (strips `html.dark`, restores on unmount; default true) */
+  /** Pin light theme while mounted (strips `html.dark`/`.black`, restores on unmount; default true) */
   forceLight?: boolean;
   className?: string;
 }
@@ -39,7 +39,7 @@ export function OgCard({
       return;
     }
     const root = document.documentElement;
-    const force = () => root.classList.remove("dark");
+    const force = () => root.classList.remove("dark", "black");
     force();
     const observer = new MutationObserver(force);
     observer.observe(root, { attributeFilter: ["class"] });
@@ -52,7 +52,7 @@ export function OgCard({
   return (
     <div
       className={cn(
-        "relative flex h-[630px] w-[1200px] flex-col justify-center bg-bg px-24 font-serif text-ink",
+        "relative flex h-[630px] w-[1200px] flex-col justify-center bg-paper px-24 font-serif text-ink",
         className,
       )}
       lang={lang}
@@ -61,7 +61,7 @@ export function OgCard({
         <span aria-hidden="true" className="size-3 rounded-full bg-accent-strong" />
         {kicker}
       </p>
-      <h1 className="mt-8 text-[108px] font-black leading-tight tracking-tight">{title}</h1>
+      <h1 className="mt-8 text-[108px] font-bold leading-tight tracking-tight">{title}</h1>
       <p className="mt-7 border-l-5 border-accent-strong pl-5 text-[34px] italic text-ink-2">{motto}</p>
       <span className="absolute bottom-[72px] left-24 font-mono text-[22px] tracking-[0.2em] text-ink-3">{author}</span>
       <span className="absolute bottom-[72px] right-24 font-mono text-[26px] text-ink-3">{host}</span>

@@ -5,7 +5,8 @@ import { Plugin, PluginKey } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/react";
 import { useEditorState } from "@tiptap/react";
 import { AtSign } from "lucide-react";
-import { CARD, cn } from "../../styles/index.ts";
+import { useId } from "react";
+import { cn, MENU, MENU_ROW, SCROLLBAR_NONE } from "../../styles/index.ts";
 
 export interface MentionState {
   /** The "@" position and the moving caret — the query is the text between. */
@@ -145,13 +146,24 @@ export const MentionMenu = Extension.create<MentionMenuOptions>({
   },
 });
 
-const MENTION_ROW =
-  "flex w-full items-center gap-2 px-2.5 py-1.5 text-start text-control text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink aria-selected:bg-surface-2 aria-selected:text-ink";
+const MENTION_ROW = cn(MENU_ROW, "text-start");
+
+function withView(editor: Editor, run: (view: Editor["view"]) => void): void {
+  try {
+    const view = editor.view;
+    if (view?.dom) run(view);
+  } catch {
+    // view proxy unavailable before mount / after teardown
+  }
+}
 
 /** The floating people list anchored at the caret — the React face of the
  *  MentionMenu extension (the plugin owns state and keys; this card only
- *  renders). Clicking a row runs the same commit path as Enter. */
+ *  renders). Clicking a row runs the same commit path as Enter and unmounts
+ *  immediately (no exit-presence ghost panel); the panel has no query key so
+ *  typing never replays its entrance animation. */
 export function TipTapMentionMenu({ editor, people }: { editor: Editor; people: readonly string[] }) {
+  const listboxId = useId();
   const state = useEditorState({
     editor,
     selector: (ctx) => mentionKey.getState(ctx.editor.state),
@@ -164,28 +176,36 @@ export function TipTapMentionMenu({ editor, people }: { editor: Editor; people: 
     return null;
   }
   const selected = Math.min(state.selected, items.length - 1);
-  let left = 0;
+  let left = 8;
   let top = 0;
   try {
     const coords = editor.view.coordsAtPos(state.from);
     const host: HTMLElement = editor.view.dom.parentElement?.parentElement ?? editor.view.dom;
     const rect = host.getBoundingClientRect();
-    left = Math.max(8, Math.min(coords.left - rect.left, rect.width - 176));
+    left = Math.max(8, Math.min(coords.left - rect.left, rect.width - 224));
     top = coords.bottom - rect.top + 6;
   } catch {
-    return null;
+    // keep the fallback anchor rather than dropping the open palette
   }
   return (
     <div
-      className={cn(CARD, "absolute z-90 max-h-56 w-44 overflow-y-auto overscroll-contain shadow-pop")}
+      className={cn(
+        MENU,
+        "absolute z-90 max-h-56 w-56 origin-top overflow-y-auto overscroll-contain animate-glass-in",
+        SCROLLBAR_NONE,
+      )}
+      id={listboxId}
+      role="listbox"
       style={{ left, top }}
     >
       {items.map((name, index) => (
         <button
           aria-selected={index === selected}
-          className={cn(MENTION_ROW, index === selected && "bg-surface-2 text-ink")}
+          className={cn(MENTION_ROW, index === selected && "bg-accent-soft text-accent hover:bg-accent-soft")}
+          id={`${listboxId}-${index}`}
           key={name}
           onClick={() => {
+            withView(editor, (view) => view.dispatch(view.state.tr.setMeta(mentionKey, null)));
             editor
               .chain()
               .focus()
@@ -193,13 +213,16 @@ export function TipTapMentionMenu({ editor, people }: { editor: Editor; people: 
               .insertContent({ text: `@${name} `, type: "text" })
               .run();
           }}
+          onMouseDown={(event) => event.preventDefault()}
           onMouseEnter={() => {
-            editor.view.dispatch(editor.state.tr.setMeta(mentionKey, { ...state, selected: index }));
+            withView(editor, (view) => view.dispatch(view.state.tr.setMeta(mentionKey, { ...state, selected: index })));
           }}
+          role="option"
+          tabIndex={-1}
           type="button"
         >
-          <AtSign aria-hidden="true" className="size-3.5 shrink-0 text-accent" />
-          <span className="truncate">{name}</span>
+          <AtSign aria-hidden="true" className="size-4 shrink-0" />
+          <span className="truncate text-control">{name}</span>
         </button>
       ))}
     </div>

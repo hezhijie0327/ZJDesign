@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 
 import { useZjT } from "../../i18n/index.ts";
-import { cn, TOOLBAR_DIVIDER } from "../../styles/index.ts";
+import { cn, SCROLLBAR_NONE, TOOLBAR_DIVIDER } from "../../styles/index.ts";
 import { ToolButton } from "./ToolButton.tsx";
 
 /** The toolbar surface (the markdown mode): the high-frequency inline
@@ -67,7 +67,8 @@ export function TipTapToolbar({ editor, className }: { editor: Editor; className
   return (
     <div
       className={cn(
-        "flex flex-nowrap items-center gap-0.5 overflow-x-auto border-b border-line px-2 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        "flex flex-nowrap items-center gap-0.5 overflow-x-auto border-b border-line bg-surface/95 px-2 py-1.5 backdrop-blur-glass",
+        SCROLLBAR_NONE,
         className,
       )}
     >

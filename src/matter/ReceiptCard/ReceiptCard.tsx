@@ -23,14 +23,15 @@ export interface ReceiptCardProps {
 }
 
 /** ReceiptCard: the till receipt — the punched serrated paper IS the card
- *  (paper-receipt carries the shape; a till slip never sits in a frame),
- *  mono line items on dotted leaders, the bold total, and the stamp slot
- *  (a paper-postmark "PAID" seal). Everything mono, the way real receipts
- *  print. */
+ *  (`.paper-receipt` carries the sawtooth mask inside an UNCLIPPED outer
+ *  `.paper-contour` wrapper so the drop-shadow follows the sawtooth alpha
+ *  rather than a rectangular box-shadow), mono line items on dotted leaders,
+ *  the bold total, and the in-flow stamp slot at the foot. Everything mono,
+ *  the way real receipts print. */
 export function ReceiptCard({ title, meta, lines, total, totalLabel, stamp, className }: ReceiptCardProps) {
   return (
-    <article className={cn("w-fit font-mono text-sm shadow-card", className)}>
-      <div className="paper-receipt relative px-6 py-7">
+    <div className={cn("paper-contour w-fit max-w-full", className)}>
+      <article className="paper-receipt relative px-6 py-7 font-mono text-sm text-ink">
         <header className="border-b border-dashed border-line pb-3 text-center">
           <h3 className={cn(CARD_TITLE_SM, "tracking-wide")}>{title}</h3>
           {meta ? <p className="mt-1 text-xs tracking-[0.15em] text-ink-3">{meta}</p> : null}
@@ -48,12 +49,8 @@ export function ReceiptCard({ title, meta, lines, total, totalLabel, stamp, clas
           <span className="text-control font-medium text-ink">{totalLabel}</span>
           <span className="font-serif text-lg font-bold tabular-nums text-accent">{total}</span>
         </div>
-        {stamp ? (
-          <div className="mt-5 flex rotate-[-4deg] justify-end transition-transform dur-base hover:rotate-0">
-            {stamp}
-          </div>
-        ) : null}
-      </div>
-    </article>
+        {stamp ? <div className="mt-5 flex justify-end">{stamp}</div> : null}
+      </article>
+    </div>
   );
 }

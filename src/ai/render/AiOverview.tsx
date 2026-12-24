@@ -4,14 +4,15 @@
 // enough to ride the results stylesheet; the woff2 fonts load on demand)
 import "katex/dist/katex.min.css";
 
-import { TipTapEditor } from "@hezhijie0327/zjdesign/editor";
 import { Tape } from "@hezhijie0327/zjdesign/paper";
-import { ArrowUp, Brain, ChevronDown, Copy, FileText, LoaderCircle, RefreshCw, Search, Sparkles } from "lucide-react";
+import { ArrowUp, Brain, ChevronDown, Copy, FileText, RefreshCw, Search, Sparkles } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { Collapse } from "../../components/index.ts";
+import { Button } from "../../atoms/Button/index.ts";
+import { Spinner } from "../../atoms/Spinner/index.ts";
+import { Collapse } from "../../elements/Collapse/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { CallRow, type CallRowStatus, PingDot, RunHeader } from "../../matter/index.ts";
-import { CARD_FLAT, CHIP_ACCENT, CHIP_BTN, cn, META_TOGGLE } from "../../styles/index.ts";
+import { ALERT_DANGER, CHIP_BTN, cn, INPUT, INPUT_IDLE, META_TOGGLE, PAPER_CARD } from "../../styles/index.ts";
 import { TOOL_VIEWS } from "../calls/registry.ts";
 import type { ToolView } from "../calls/types.ts";
 import { citeToLinks } from "../citations.ts";
@@ -185,13 +186,14 @@ export function OverviewCard({
     // reads as a rendering glitch, the owner's call 2026-12).
     // The scroll target id lives on the wrapper (same geometry)
     <div className="relative" id="ai-answer-card">
-      <Tape className="zjs-print-hide w-20 bg-accent-soft/60" seed={q ?? "ai-overview"} />
-      <div className={cn(CARD_FLAT, "animate-fade-up p-4")}>
+      <Tape className="zjs-print-hide w-20 bg-accent-soft/80" seed={q ?? "ai-overview"} />
+      <div className={cn(PAPER_CARD, "p-4")}>
         {/* the family run header (the run rail cards' grammar): the answer
             system's own title row -- the bespoke accent disc is gone, the
             card speaks the same furniture as every run-rail section */}
         <RunHeader
           className="zjs-print-hide"
+          headingLevel={2}
           icon={Sparkles}
           title={t("ai_overview")}
           trailing={
@@ -259,13 +261,10 @@ export function OverviewCard({
               {streaming && !hasAnswer ? <PingDot live={true} /> : null}
               <ChevronDown className={`size-3.5 transition-transform ${processOpen ? "rotate-180" : ""}`} />
             </button>
-            <Collapse className={processOpen ? "mt-1" : ""} open={processOpen}>
-              {/* the research record on the run's own ground (the AI search
-                  research box: rounded-xl bg-surface-2/40 p-1.5) -- every row
-                  rides the shared CallRow skeleton (status mark + tool glyph
-                  + label), the SAME row language the takeover's research
-                  timeline draws; the bespoke spine is gone */}
-              <div className="rounded-xl bg-surface-2/40 p-1.5">
+            <Collapse className={processOpen ? "mt-2" : ""} open={processOpen}>
+              {/* flat disclosure rows on the paper sheet (no nested fill slab):
+                  each row rides the shared CallRow skeleton */}
+              <div className="ms-1 space-y-0.5 border-s border-line/80 ps-2">
                 {state.steps.map((step) => {
                   // the settled-but-never-settled step: a stream that died
                   // leaves pending rows -- the interrupted minus, never a
@@ -336,7 +335,7 @@ export function OverviewCard({
               markdown={markdown}
               meta={sourceMeta}
               onCite={onCite}
-              settled={state.phase === "done"}
+              settled={state.phase !== "streaming"}
             />
             {state.phase === "done" ? (
               <>
@@ -355,61 +354,53 @@ export function OverviewCard({
                     <div className="zjs-print-hide mt-3">{renderFollowup(submitFollowup)}</div>
                   ) : (
                     <form
-                      className="zjs-print-hide mt-3"
+                      className="zjs-print-hide mt-3 rounded-card border border-line bg-paper p-3"
                       onSubmit={(event) => {
                         event.preventDefault();
-                        submitFollowup(followup);
+                        const question = followup.trim();
+                        if (!question) {
+                          return;
+                        }
+                        submitFollowup(question);
                         setFollowup("");
                       }}
                     >
-                      {/* the follow-up speaks the hero ask-card's shape (the
-                          AI takeover's praised composer): the FORM is the box
-                          (rounded-2xl, focus warms the border), the editor
-                          loses its own chrome inside it, and the bottom row
-                          hosts the circular submit right -- the toolbar and
-                          the live-rendered draft ride the editor unchanged.
-                          Enter sends (IME composition owns Enter),
-                          Shift+Enter a newline. */}
-                      <div
-                        className={cn(
-                          CARD_FLAT,
-                          "zjs-print-hide mt-2 p-3 transition-colors focus-within:border-accent",
-                        )}
-                      >
-                        <TipTapEditor
-                          className="rounded-none border-0 focus-within:border-transparent"
-                          editableProps={{
-                            onKeyDown: (event) => {
-                              if (event.nativeEvent.isComposing || event.key !== "Enter" || event.shiftKey) {
-                                return;
-                              }
-                              event.preventDefault();
-                              const question = followup.trim();
-                              if (!question) {
-                                return;
-                              }
-                              submitFollowup(question);
-                              setFollowup("");
-                            },
-                          }}
-                          label={t("ai_followup_placeholder")}
-                          maxHeight="12rem"
-                          onChange={setFollowup}
-                          placeholder={t("ai_followup_placeholder")}
-                          toolbar={false}
-                          value={followup}
-                        />
-                        <div className="flex items-center justify-end">
-                          <button
-                            aria-label={t("ai_followup_action")}
-                            className="grid size-8 place-items-center rounded-full bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-40"
-                            disabled={!followup.trim()}
-                            title={t("ai_followup_action")}
-                            type="submit"
-                          >
-                            <ArrowUp aria-hidden="true" className="size-4" />
-                          </button>
-                        </div>
+                      <label className="sr-only" htmlFor="ai-overview-followup">
+                        {t("ai_followup_placeholder")}
+                      </label>
+                      <textarea
+                        className={cn(INPUT, INPUT_IDLE, "min-h-16 w-full resize-y py-2 leading-relaxed")}
+                        id="ai-overview-followup"
+                        onChange={(event) => {
+                          setFollowup(event.target.value);
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.nativeEvent.isComposing || event.key !== "Enter" || event.shiftKey) {
+                            return;
+                          }
+                          event.preventDefault();
+                          const question = followup.trim();
+                          if (!question) {
+                            return;
+                          }
+                          submitFollowup(question);
+                          setFollowup("");
+                        }}
+                        placeholder={t("ai_followup_placeholder")}
+                        rows={2}
+                        value={followup}
+                      />
+                      <div className="mt-2 flex items-center justify-end">
+                        <Button
+                          aria-label={t("ai_followup_action")}
+                          className="size-10 justify-center px-0"
+                          disabled={!followup.trim()}
+                          title={t("ai_followup_action")}
+                          type="submit"
+                          variant="primary"
+                        >
+                          <ArrowUp aria-hidden="true" className="size-4" />
+                        </Button>
                       </div>
                     </form>
                   )
@@ -421,38 +412,29 @@ export function OverviewCard({
           // the writer's silence cover: the run section's own write-turn
           // line (spinner + text) -- the same grammar, not a bespoke wait
           <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-3">
-            <LoaderCircle aria-hidden="true" className="size-3 shrink-0 animate-spin" />
+            <Spinner size={3} />
             {t("ai_overview_running")}
           </p>
         ) : null}
         {failed ? (
-          // the family failure notice (DESIGN.md §7, the run section's own
-          // failed box): a torn note pinned by one tape corner, the retry
-          // riding it -- the same materials, condensed to the card
-          <div className="relative mt-2 -rotate-[0.35deg]">
-            <Tape className="zjs-print-hide w-16 bg-accent-soft/60" corner="start" seed={q ?? "ai-overview-failed"} />
-            <div className="paper-note px-4 py-3 text-xs text-danger">
-              <p className="font-medium">{t("ai_overview_failed")}</p>
-              {state.error ? (
-                // the transport's own reason (HTTP status + upstream message),
-                // truncated server-side — a broken endpoint must be readable
-                <p className="mt-1 break-words text-danger/80" dir="auto">
-                  {state.error}
-                </p>
-              ) : null}
-              {/* a transient failure (gateway hiccup, rate limit) is worth one
-                click to re-run -- the retry re-asks the SAME question */}
-              <button
-                className={`mt-2 ${CHIP_ACCENT}`}
-                onClick={() => {
-                  state.regenerate();
-                }}
-                type="button"
-              >
-                <RefreshCw aria-hidden="true" className="size-3.5" />
-                {t("regenerate")}
-              </button>
-            </div>
+          <div className={cn(ALERT_DANGER, "zjs-print-hide mt-3")} role="alert">
+            <p className="font-medium text-danger">{t("ai_overview_failed")}</p>
+            {state.error ? (
+              <p className="mt-1 break-words text-danger" dir="auto">
+                {state.error}
+              </p>
+            ) : null}
+            <Button
+              className="mt-3 h-8 px-3 text-control"
+              onClick={() => {
+                state.regenerate();
+              }}
+              type="button"
+              variant="outline"
+            >
+              <RefreshCw aria-hidden="true" className="size-3.5" />
+              {t("regenerate")}
+            </Button>
           </div>
         ) : null}
       </div>

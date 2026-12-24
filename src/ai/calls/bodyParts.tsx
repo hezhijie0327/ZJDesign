@@ -27,13 +27,13 @@ export function BodyRow({ children, className = "" }: { children: ReactNode; cla
 export function CopyValue({ value, t }: { value: string; t: AiTranslate }) {
   const copyToast = useCopyToast();
   return (
-    <div className={`flex min-w-0 flex-wrap items-center gap-1.5 rounded-md bg-surface-2/60 px-2.5 py-2`}>
+    <div className={cn(BODY_CELL, "flex flex-wrap items-center gap-1.5 rounded-field")}>
       <span className="min-w-0 break-all font-mono text-sm text-ink" dir="auto">
         {value}
       </span>
       <button
         aria-label={t("copy")}
-        className={`${MONO_CHIP_TOUCH} cursor-pointer ${CHIP_HOVER}`}
+        className={cn(MONO_CHIP_TOUCH, CHIP_HOVER, "cursor-pointer")}
         onClick={() => {
           copyToast(value);
         }}
@@ -59,14 +59,16 @@ export function DirectoryGrid({
     <div className="mt-1.5 grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1">
       {entries.map((entry) => (
         <div
-          className="flex min-w-0 items-baseline justify-between gap-2 rounded-md bg-surface-2/60 px-2 py-1"
+          className={cn(BODY_CELL, "flex items-baseline justify-between gap-2 rounded-field px-2 py-1")}
           key={entry.key}
           title={entry.title}
         >
           <span className="min-w-0 truncate text-xs text-ink-2" dir="auto">
             {entry.label}
           </span>
-          {entry.trailing ? <span className="shrink-0 text-xs tabular-nums text-ink-3">{entry.trailing}</span> : null}
+          {entry.trailing ? (
+            <span className="shrink-0 font-mono text-xs tabular-nums text-ink-3">{entry.trailing}</span>
+          ) : null}
         </div>
       ))}
     </div>

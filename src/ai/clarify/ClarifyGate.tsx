@@ -7,10 +7,11 @@
     notice slip. */
 
 import { useEffect, useRef, useState } from "react";
-
-import { Field, FormDialog, Input } from "../../components/index.ts";
+import { Field } from "../../elements/Form/index.ts";
+import { FormDialog } from "../../elements/FormDialog/index.ts";
+import { Input } from "../../elements/Input/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { CHIP_OUTLINE, CHIP_OUTLINE_ACTIVE, CHIP_OUTLINE_IDLE } from "../../styles/index.ts";
+import { CHIP_OUTLINE, CHIP_OUTLINE_ACTIVE, CHIP_OUTLINE_IDLE, cn } from "../../styles/index.ts";
 import type { AiAskQuestion } from "../types.ts";
 
 export interface ClarifyGateProps {
@@ -110,7 +111,7 @@ export function ClarifyGate({ ask, onSubmit, open }: ClarifyGateProps) {
               return (
                 <button
                   aria-pressed={on}
-                  className={`${CHIP_OUTLINE} ${on ? CHIP_OUTLINE_ACTIVE : CHIP_OUTLINE_IDLE}`}
+                  className={cn(CHIP_OUTLINE, on ? CHIP_OUTLINE_ACTIVE : CHIP_OUTLINE_IDLE)}
                   key={option}
                   onClick={() => {
                     toggle(qi, option, question.type);

@@ -3,7 +3,7 @@ import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef,
 import { createPortal } from "react-dom";
 import { useExitPresence, useScrollCue } from "../../hooks/index.ts";
 import { clampViewportX, FLOAT_MARGIN } from "../../lib/float.ts";
-import { cn, GLASS } from "../../styles/index.ts";
+import { cn, GLASS, MENU } from "../../styles/index.ts";
 
 export interface PopoverProps {
   open: boolean;
@@ -13,33 +13,36 @@ export interface PopoverProps {
    *  below it. */
   side?: "auto" | "bottom" | "top";
   align?: "center" | "start" | "end";
+  /** Glass material: "strong" (92% glass, MENU shell — text-dense menus and
+   *  forms, the default) or "glass" (78% optical glass card). */
+  variant?: "glass" | "strong";
+  /** Match the panel width to the anchor's live width */
+  matchAnchorWidth?: boolean;
+  /** Optional element id on the floating panel */
+  id?: string;
+  /** Portal host (defaults to document.body; pass a native <dialog> shown
+   *  via showModal() so the panel shares the browser top layer) */
+  container?: HTMLElement | null;
   className?: string;
   children: ReactNode;
   /** The trigger element; outside clicks on it do not close the panel. */
   anchorRef: RefObject<HTMLElement | null>;
 }
 
-/** Anchored floating panel (glass, pop entrance, fade-out exit). Closes on
+/** Anchored floating panel (strong glass MENU shell by default, glass-in
+ *  entrance from the anchor edge and glass-out exit on --dur-fast). Closes on
  *  outside pointerdown, Escape, and page scroll; one instance per trigger —
  *  the caller owns the open state; the exit window rides useExitPresence
- *  (the motion contract).
- *
- *  The panel PORTALS to the body and places itself FIXED from the anchor's
- *  live rect (the same engine as Dropdown): clamped to the viewport on the
- *  x axis, flipped above the anchor when the room below is short, and
- *  height-capped to the room it actually gets. A panel at least as wide as
- *  the viewport minus its margins drops side alignment entirely and pins
- *  at FLOAT_MARGIN from each edge — a narrow phone never sees a panel
- *  spill an edge or slide under a bar. DOM-anchored positioning (with its
- *  containing-block and over-constrained-margin traps) is gone. An anchor
- *  inside a family bar (NavBar, marked data-zj-bar) measures the BAR's
- *  edge as its vertical baseline — the panel clears the chrome, not the
- *  centered control. */
+ *  (default 150 ms). */
 export function Popover({
   open,
   onClose,
   side = "auto",
   align = "center",
+  variant = "strong",
+  matchAnchorWidth = false,
+  id,
+  container,
   className,
   children,
   anchorRef,
@@ -51,6 +54,7 @@ export function Popover({
   const panelCue = useScrollCue(panelRef, open && !closing);
   const [pos, setPos] = useState<CSSProperties | null>(null);
   const [pinned, setPinned] = useState(false);
+  const [placedBelow, setPlacedBelow] = useState(true);
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
   // Placement settles in a layout effect before the first paint — the panel
@@ -69,10 +73,10 @@ export function Popover({
     const barRect = bar instanceof HTMLElement ? bar.getBoundingClientRect() : null;
     const baseBottom = barRect ? barRect.bottom : rect.bottom;
     const baseTop = barRect ? barRect.top : rect.top;
-    const width = panel.offsetWidth || 304; // the w-76 default, pre-measure
+    const width = matchAnchorWidth ? Math.round(rect.width) : panel.offsetWidth || 304;
     const vw = document.documentElement.clientWidth;
 
-    if (width >= vw - FLOAT_MARGIN * 2) {
+    if (!matchAnchorWidth && width >= vw - FLOAT_MARGIN * 2) {
       // Pin: side alignment has no room. Fixed at the viewport margins,
       // vertically following the anchor with the same flip, height capped
       // to the room found.
@@ -80,6 +84,7 @@ export function Popover({
       const roomAbove = baseTop - FLOAT_MARGIN;
       const below = side === "top" ? false : side === "bottom" ? true : roomBelow >= 160 || roomBelow >= roomAbove;
       setPinned(true);
+      setPlacedBelow(below);
       setPos(
         below
           ? {
@@ -102,8 +107,8 @@ export function Popover({
 
     setPinned(false);
     let desired = rect.left;
-    if (align === "end") desired = rect.right - width;
-    else if (align === "center") desired = rect.left + rect.width / 2 - width / 2;
+    if (!matchAnchorWidth && align === "end") desired = rect.right - width;
+    else if (!matchAnchorWidth && align === "center") desired = rect.left + rect.width / 2 - width / 2;
     const left = clampViewportX(desired, width);
     const roomBelow = window.innerHeight - FLOAT_MARGIN - baseBottom;
     const roomAbove = baseTop - FLOAT_MARGIN;
@@ -113,15 +118,17 @@ export function Popover({
         : side === "bottom"
           ? true
           : roomBelow >= (panel.offsetHeight || 40) + 8 || roomBelow >= roomAbove;
+    setPlacedBelow(below);
     setPos({
       left: Math.round(left),
       top: below ? Math.round(baseBottom + 8) : undefined,
       bottom: below ? undefined : Math.round(window.innerHeight - baseTop + 8),
       maxHeight: Math.max(120, Math.round((below ? roomBelow : roomAbove) - 8)),
       maxWidth: vw - FLOAT_MARGIN * 2,
+      width: matchAnchorWidth ? width : undefined,
       visibility: "visible",
     });
-  }, [open, render, side, align, anchorRef]);
+  }, [open, render, side, align, anchorRef, matchAnchorWidth]);
 
   useEffect(() => {
     if (open) {
@@ -178,18 +185,24 @@ export function Popover({
 
   if (!render) return null;
 
-  const panel = createPortal(
+  const glassStyle = {
+    "--glass-in-x": "0px",
+    "--glass-in-y": placedBelow ? "-0.25rem" : "0.25rem",
+  } as CSSProperties;
+
+  return createPortal(
     <div
       ref={panelRef}
+      id={id}
       inert={closing || undefined}
-      style={pos ?? { visibility: "hidden" }}
+      style={{ ...(pos ?? { visibility: "hidden" }), ...glassStyle }}
       className={cn(
-        GLASS,
-        "rounded-xl",
-        "fixed z-90 overflow-y-auto overscroll-contain shadow-pop",
-        pinned ? "" : "w-76",
-        closing ? "animate-fade-out" : "animate-pop",
-        pinned ? "" : "max-h-[min(calc(100dvh-9rem),24rem)]",
+        variant === "strong" ? MENU : cn("rounded-menu", GLASS),
+        "fixed z-90 overflow-y-auto overscroll-contain",
+        placedBelow ? "origin-top" : "origin-bottom",
+        !pinned && !matchAnchorWidth && "w-76",
+        closing ? "pointer-events-none animate-glass-out" : "animate-glass-in",
+        !pinned && "max-h-[min(calc(100dvh-9rem),24rem)]",
         className,
       )}
     >
@@ -197,11 +210,10 @@ export function Popover({
       {panelCue ? (
         <span
           aria-hidden="true"
-          className="sticky bottom-0 -mb-5 block h-5 bg-gradient-to-t from-surface/95 via-surface/40 to-transparent"
+          className="sticky bottom-0 -mb-5 block h-5 bg-gradient-to-t from-glass-strong via-glass-strong/40 to-transparent"
         />
       ) : null}
     </div>,
-    document.body,
+    container ?? document.body,
   );
-  return panel;
 }

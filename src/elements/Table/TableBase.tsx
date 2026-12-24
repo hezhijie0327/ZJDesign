@@ -27,13 +27,15 @@ export interface TableBaseProps<R> {
   /** Keep the row hover affordance even without onRowClick (the semantic
    *  Table's reading rhythm); ProTable leaves it to interactivity */
   interactive?: boolean;
+  /** Pin the header row to the top of a scrolling container on a solid
+   *  `bg-surface` ground (never glass over scrolling table rows) */
+  stickyHeader?: boolean;
   className?: string;
 }
 
-/** The ONE `<table>` renderer: hairline shell, mono header on the muted
- *  tier, rows in the LIST_ROW rhythm. Table (semantic base) and ProTable
- *  (the data-panel face) both render through it — the markup lives here
- *  and nowhere else. */
+/** The ONE `<table>` renderer: hairline shell (`TABLE_SHELL`), `TABLE_TH` /
+ *  `TABLE_TD` rhythm, hairline row dividers. Table (semantic base) and
+ *  ProTable (the data-panel face) both render through it. */
 export function TableBase<R>({
   columns,
   rows,
@@ -41,6 +43,7 @@ export function TableBase<R>({
   caption,
   onRowClick,
   interactive,
+  stickyHeader = false,
   className,
 }: TableBaseProps<R>) {
   const hover = interactive ?? Boolean(onRowClick);
@@ -52,7 +55,7 @@ export function TableBase<R>({
           <tr className={TABLE_HEAD_ROW}>
             {columns.map((column) => (
               <th
-                className={cn(TABLE_TH, "font-mono", column.thClassName)}
+                className={cn(TABLE_TH, stickyHeader && "sticky top-0 z-10 bg-surface", column.thClassName)}
                 key={column.key}
                 scope="col"
                 {...column.thProps}
@@ -62,7 +65,7 @@ export function TableBase<R>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line/60">
+        <tbody className="divide-y divide-line">
           {rows.map((row, i) => (
             <tr
               className={cn(

@@ -1,16 +1,29 @@
-import { ChevronLeft, ChevronRight, Minus, Plus, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Minus, Plus, X } from "lucide-react";
 import {
   type KeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
+  type RefObject,
+  useCallback,
   useEffect,
   useRef,
   useState,
 } from "react";
 
-import { useZoomPan, ZOOM_MAX, ZOOM_MIN } from "../hooks/index.ts";
+import { useExitPresence, useZoomPan, ZOOM_MAX, ZOOM_MIN } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
-import { CARD, cn, ICON_BTN, META } from "../styles/index.ts";
+import { cn, PRESS, TILE_ACTION_DARK } from "../styles/index.ts";
+
+export interface LightboxLabels {
+  close?: string;
+  zoomIn?: string;
+  zoomOut?: string;
+  prev?: string;
+  next?: string;
+  zoomReset?: string;
+  fullscreen?: string;
+  exitFullscreen?: string;
+}
 
 export interface LightboxProps {
   open: boolean;
@@ -19,47 +32,172 @@ export interface LightboxProps {
   label: string;
   children: ReactNode;
   className?: string;
+  /** Optional fullscreen toggle labels (default the catalog's fullscreen labels) */
+  labels?: Pick<LightboxLabels, "exitFullscreen" | "fullscreen">;
 }
 
-/** The family lightbox: a native <dialog> over the --scrim backdrop (the
- *  .lightbox[open] enter animation lives in behaviors.css). Esc and backdrop
- *  clicks close it; content is free-form (an <img>, a video, a gallery). */
-export function Lightbox({ open, onClose, label, children, className }: LightboxProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+/** Dual-track fullscreen (native API when available, state fallback for
+ *  webviews / jsdom where requestFullscreen is missing or half-broken). */
+function useMediaFullscreen(targetRef: RefObject<HTMLElement | null>) {
+  const [nativeFs, setNativeFs] = useState(false);
+  const [pseudoFs, setPseudoFs] = useState(false);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-    } else if (!open && dialog.open) {
-      dialog.close();
+    const onChange = () => setNativeFs(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (nativeFs || document.fullscreenElement) {
+      setNativeFs(false);
+      if (document.exitFullscreen) void document.exitFullscreen().catch(() => {});
+      return;
     }
-  }, [open]);
+    if (pseudoFs) {
+      setPseudoFs(false);
+      return;
+    }
+    const el = targetRef.current;
+    if (el?.requestFullscreen && document.fullscreenEnabled) {
+      el.requestFullscreen().then(
+        () => setNativeFs(true),
+        () => setPseudoFs(true),
+      );
+    } else {
+      setPseudoFs(true);
+    }
+  };
+
+  return { fullscreen: nativeFs || pseudoFs, toggleFullscreen };
+}
+
+/** The family lightbox: a native <dialog> over the physical --scrim backdrop
+ *  (`z-100`, fixed dark media chrome — never a theme-flipped `bg-ink/*` veil).
+ *  Esc and backdrop clicks request close; `useExitPresence(open)` keeps the
+ *  dialog in the top layer through a `dur-fast` fade + 0.98 scale settle
+ *  before unmounting, and closes immediately when motion is disallowed. */
+export function Lightbox({ open, onClose, label, children, className, labels }: LightboxProps) {
+  const t = useZjT();
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const lastDialogRef = useRef<HTMLDialogElement | null>(null);
+  const { fullscreen, toggleFullscreen } = useMediaFullscreen(dialogRef);
+  const { render, closing } = useExitPresence(open);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const openRef = useRef(open);
+  openRef.current = open;
+  const closingRef = useRef(closing);
+  closingRef.current = closing;
+  const closeByPropRef = useRef(!open);
+  closeByPropRef.current = !open || closing;
+  const requestedRef = useRef(false);
+  if (open) requestedRef.current = false;
+
+  const fullscreenText = labels?.fullscreen ?? t("deck.fullscreen");
+  const exitFullscreenText = labels?.exitFullscreen ?? t("deck.exitFullscreen");
+
+  const requestClose = () => {
+    if (!openRef.current || closingRef.current || requestedRef.current) return;
+    requestedRef.current = true;
+    closeByPropRef.current = true;
+    onCloseRef.current();
+  };
+
+  const attachDialog = useCallback((el: HTMLDialogElement | null) => {
+    if (el) {
+      lastDialogRef.current = el;
+      dialogRef.current = el;
+    } else {
+      const previous = lastDialogRef.current;
+      if (previous?.open) {
+        try {
+          previous.close();
+        } catch {
+          // already closed or stub without close
+        }
+      }
+      dialogRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!render) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!dialog.open && openRef.current) {
+      try {
+        dialog.showModal();
+      } catch {
+        // already showing modally
+      }
+    }
+    const onNativeClose = () => {
+      if (closeByPropRef.current) {
+        closeByPropRef.current = false;
+        return;
+      }
+      onCloseRef.current();
+    };
+    dialog.addEventListener("close", onNativeClose);
+    return () => dialog.removeEventListener("close", onNativeClose);
+  }, [render]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog) return;
-    const onClose_ = () => onClose();
-    const onClick = (event: MouseEvent) => {
-      // backdrop clicks land on the <dialog> itself (the content box is the target otherwise)
-      if (event.target === dialog) onClose();
-    };
-    dialog.addEventListener("close", onClose_);
-    dialog.addEventListener("click", onClick);
-    return () => {
-      dialog.removeEventListener("close", onClose_);
-      dialog.removeEventListener("click", onClick);
-    };
-  }, [onClose]);
+    if (!dialog || !render || !open || dialog.open) return;
+    try {
+      dialog.showModal();
+    } catch {
+      // already open in the top layer
+    }
+  }, [render, open]);
+
+  if (!render) return null;
 
   return (
     <dialog
       aria-label={label}
-      className={cn("lightbox m-auto max-h-[92dvh] max-w-[92vw] bg-transparent p-0 backdrop:bg-transparent", className)}
-      ref={dialogRef}
+      className={cn(
+        "lightbox z-100 m-auto max-h-[92dvh] max-w-[92vw] bg-transparent p-0 backdrop:bg-scrim",
+        closing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
+        className,
+      )}
+      inert={closing}
+      onCancel={(event) => {
+        event.preventDefault();
+        requestClose();
+      }}
+      onClick={(event: ReactMouseEvent<HTMLDialogElement>) => {
+        if (event.target === event.currentTarget) requestClose();
+      }}
+      onKeyDown={(event: KeyboardEvent<HTMLDialogElement>) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          requestClose();
+        }
+      }}
+      ref={attachDialog}
+      style={
+        closing
+          ? { animation: "fade-out var(--dur-fast) var(--ease-exit) both", scale: "0.98" }
+          : { animation: "fade-in var(--dur-base) var(--ease-standard) backwards" }
+      }
     >
       {children}
+      <button
+        aria-label={fullscreen ? exitFullscreenText : fullscreenText}
+        className={cn(TILE_ACTION_DARK, PRESS, "absolute top-2 right-2 z-10 size-8")}
+        onClick={toggleFullscreen}
+        title={fullscreen ? exitFullscreenText : fullscreenText}
+        type="button"
+      >
+        {fullscreen ? (
+          <Minimize2 aria-hidden="true" className="size-4" />
+        ) : (
+          <Maximize2 aria-hidden="true" className="size-4" />
+        )}
+      </button>
     </dialog>
   );
 }
@@ -70,32 +208,32 @@ export function Lightbox({ open, onClose, label, children, className }: Lightbox
  *  vectors). */
 export type LightboxItem = { alt: string; kind: "img"; src: string } | { alt: string; html: string; kind: "svg" };
 
-export interface LightboxLabels {
-  close?: string;
-  zoomIn?: string;
-  zoomOut?: string;
-  prev?: string;
-  next?: string;
-}
-
 export interface LightboxViewerProps {
   items: LightboxItem[];
   initialIndex: number;
   onClose: () => void;
-  /** Accessible labels (defaults: English); hosts pass their locale */
+  /** Accessible labels (defaults: package catalog); hosts pass their locale */
   labels?: LightboxLabels;
   className?: string;
 }
 
-/** The gallery viewer (ZJSearch's attachment lightbox, family-wide): a
- *  fixed-size stage — content centered with object-contain, 0.5x–5x zoom
- *  (wheel / +− keys / buttons, double-click or the percentage resets),
- *  drag-to-pan while zoomed, prev/next walks every item (Arrow keys too),
- *  toolbar with the counter, and clicks outside the panel close. */
+/** The gallery viewer (family fixed DARK media chrome in every palette):
+ *  physical-black letterbox over `--scrim`, `TILE_ACTION_DARK` over-media
+ *  discs with accent-strong hover, `z-100` tier, `Maximize2`/`Minimize2`
+ *  fullscreen toggle. Every close path starts `useExitPresence` and holds
+ *  the native `<dialog>` in the top layer for the `dur-fast` fade/zoom-down
+ *  (`animate-fade-out` + scale 0.98), then calls `dialog.close()` and
+ *  notifies `onClose` exactly once (even where a dialog stub never fires
+ *  the `close` event); reduced motion / MotionProvider off skips the exit
+ *  window and closes without timers. */
 export function LightboxViewer({ items, initialIndex, onClose, labels, className }: LightboxViewerProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const lastDialogRef = useRef<HTMLDialogElement | null>(null);
+  const [open, setOpen] = useState(true);
   const [index, setIndex] = useState(initialIndex);
   const [failed, setFailed] = useState(false);
+  const { fullscreen, toggleFullscreen } = useMediaFullscreen(dialogRef);
+  const { render, closing } = useExitPresence(open);
   const item = items[index];
   const { contentProps, pct, resetZoom, stageRef, zoom, zoomBy, zoomed } = useZoomPan();
   const zjT = useZjT();
@@ -105,28 +243,67 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
     zoomOut: labels?.zoomOut ?? zjT("lightbox.zoomOut"),
     prev: labels?.prev ?? zjT("lightbox.prev"),
     next: labels?.next ?? zjT("lightbox.next"),
+    zoomReset: labels?.zoomReset ?? zjT("lightbox.zoomReset"),
+    fullscreen: labels?.fullscreen ?? zjT("deck.fullscreen"),
+    exitFullscreen: labels?.exitFullscreen ?? zjT("deck.exitFullscreen"),
   };
 
-  // Modal on mount; every close path funnels through the native close()
-  // (Esc does naturally), the parent syncs state off the close event —
-  // close the dialog FIRST (releases the top layer, focus can move out),
-  // then unmount the component. Guard open: re-running under HMR on an
-  // already-open dialog makes showModal throw.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) {
-      dialog.showModal();
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const notifiedRef = useRef(false);
+  const openRef = useRef(open);
+  openRef.current = open;
+
+  const notifyClose = useCallback(() => {
+    if (notifiedRef.current) return;
+    notifiedRef.current = true;
+    onCloseRef.current();
+  }, []);
+
+  const requestClose = useCallback(() => {
+    if (!openRef.current) return;
+    openRef.current = false;
+    setOpen(false);
+  }, []);
+
+  // Attach `<dialog>` modal on mount. On unmount of the dialog node (after
+  // the exit window ends), close natively first if still open; the exit
+  // effect below calls notifyClose so hosts unmount even when `close()`
+  // dispatches no DOM event (test stubs).
+  const attachDialog = useCallback((el: HTMLDialogElement | null) => {
+    if (el) {
+      lastDialogRef.current = el;
+      dialogRef.current = el;
+    } else {
+      const previous = lastDialogRef.current;
+      if (previous?.open) {
+        try {
+          previous.close();
+        } catch {
+          // already closed
+        }
+      }
+      dialogRef.current = null;
     }
   }, []);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) {
+    if (!render) {
+      notifyClose();
       return;
     }
-    dialog.addEventListener("close", onClose);
-    return () => dialog.removeEventListener("close", onClose);
-  }, [onClose]);
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) {
+      try {
+        dialog.showModal();
+      } catch {
+        // already showing modally
+      }
+    }
+    if (!dialog) return;
+    dialog.addEventListener("close", notifyClose);
+    return () => dialog.removeEventListener("close", notifyClose);
+  }, [render, notifyClose]);
 
   const step = (delta: number) => {
     setIndex((current) => (current + delta + items.length) % items.length);
@@ -134,9 +311,8 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
     resetZoom();
   };
 
-  const close = () => dialogRef.current?.close();
-
   const onDialogClick = (event: ReactMouseEvent<HTMLDialogElement>) => {
+    if (closing) return;
     if (event.clientX === 0 && event.clientY === 0) {
       return;
     }
@@ -150,11 +326,17 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
       event.clientY < rect.top ||
       event.clientY > rect.bottom
     ) {
-      close();
+      requestClose();
     }
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      requestClose();
+      return;
+    }
+    if (closing) return;
     if (event.key === "ArrowLeft" || event.key === "-") {
       event.preventDefault();
       if (event.key === "ArrowLeft" && items.length > 1) {
@@ -178,32 +360,45 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
     }
   };
 
-  if (!item) {
+  if (!render || !item) {
     return null;
   }
+
+  const overlayButton = cn(TILE_ACTION_DARK, PRESS, "size-9 disabled:pointer-events-none disabled:opacity-40");
 
   return (
     <dialog
       {...(item.alt ? { "aria-label": item.alt } : {})}
       className={cn(
-        CARD,
-        "lightbox fixed inset-0 m-auto flex h-[min(92dvh,44rem)] w-[min(94vw,56rem)] flex-col p-4 sm:p-5",
+        "lightbox fixed inset-0 z-100 m-auto flex h-[min(92dvh,44rem)] w-[min(94vw,56rem)] flex-col overflow-hidden rounded-card border border-white/10 bg-black/95 p-4 text-white shadow-pop sm:p-5 backdrop:bg-scrim",
+        fullscreen && "h-dvh max-h-none w-screen max-w-none rounded-none border-0",
+        closing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
         className,
       )}
+      inert={closing}
+      onCancel={(event) => {
+        event.preventDefault();
+        requestClose();
+      }}
       onClick={onDialogClick}
       onKeyDown={onKeyDown}
-      ref={dialogRef}
+      ref={attachDialog}
+      style={
+        closing
+          ? { animation: "fade-out var(--dur-fast) var(--ease-exit) both", scale: "0.98" }
+          : { animation: "fade-in var(--dur-base) var(--ease-standard) backwards" }
+      }
     >
-      {/* Toolbar: counter + zoom controls + close */}
+      {/* Toolbar: counter + zoom controls + fullscreen + close */}
       <div className="flex min-h-9 items-center justify-end gap-2 pb-2">
         {items.length > 1 && (
-          <span className={cn(META, "me-auto")}>
+          <span className="me-auto font-mono text-xs tabular-nums text-white">
             {index + 1} / {items.length}
           </span>
         )}
         <button
           aria-label={t.zoomOut}
-          className={ICON_BTN}
+          className={overlayButton}
           disabled={zoom <= ZOOM_MIN}
           onClick={() => zoomBy(-1)}
           type="button"
@@ -212,7 +407,8 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
         </button>
         {/* Click the percentage to reset to 100% */}
         <button
-          className="min-h-6 min-w-12 rounded px-2 font-mono text-xs text-ink-2 transition-colors hover:text-ink"
+          aria-label={t.zoomReset}
+          className="min-h-6 min-w-12 rounded-field px-2 font-mono text-xs tabular-nums text-white transition-colors dur-fast hover:bg-scrim/70"
           onClick={resetZoom}
           type="button"
         >
@@ -220,14 +416,27 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
         </button>
         <button
           aria-label={t.zoomIn}
-          className={ICON_BTN}
+          className={overlayButton}
           disabled={zoom >= ZOOM_MAX}
           onClick={() => zoomBy(1)}
           type="button"
         >
           <Plus aria-hidden="true" className="size-4.5" />
         </button>
-        <button aria-label={t.close} className={ICON_BTN} onClick={close} type="button">
+        <button
+          aria-label={fullscreen ? t.exitFullscreen : t.fullscreen}
+          className={overlayButton}
+          onClick={toggleFullscreen}
+          title={fullscreen ? t.exitFullscreen : t.fullscreen}
+          type="button"
+        >
+          {fullscreen ? (
+            <Minimize2 aria-hidden="true" className="size-4.5" />
+          ) : (
+            <Maximize2 aria-hidden="true" className="size-4.5" />
+          )}
+        </button>
+        <button aria-label={t.close} className={overlayButton} onClick={requestClose} type="button">
           <X aria-hidden="true" className="size-4.5" />
         </button>
       </div>
@@ -241,7 +450,7 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
         >
           {item.kind === "img" ? (
             failed ? (
-              <span className="grid max-h-[64dvh] max-w-[min(86vw,52rem)] place-items-center gap-2 self-stretch rounded-lg bg-surface-2/60 p-6 text-ink-3">
+              <span className="grid max-h-[64dvh] max-w-[min(86vw,52rem)] place-items-center gap-2 self-stretch rounded-field bg-scrim/70 p-6 text-white">
                 <span className="text-xs">{item.alt}</span>
               </span>
             ) : (
@@ -265,7 +474,7 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
           <>
             <button
               aria-label={t.prev}
-              className={cn(ICON_BTN, "absolute left-2 top-1/2 size-10 -translate-y-1/2 bg-bg/90 shadow-card")}
+              className={cn(TILE_ACTION_DARK, PRESS, "absolute top-1/2 left-2 size-10 -translate-y-1/2")}
               onClick={() => step(-1)}
               type="button"
             >
@@ -273,7 +482,7 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
             </button>
             <button
               aria-label={t.next}
-              className={cn(ICON_BTN, "absolute right-2 top-1/2 size-10 -translate-y-1/2 bg-bg/90 shadow-card")}
+              className={cn(TILE_ACTION_DARK, PRESS, "absolute top-1/2 right-2 size-10 -translate-y-1/2")}
               onClick={() => step(1)}
               type="button"
             >

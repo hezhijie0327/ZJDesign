@@ -18,17 +18,30 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   dot?: IconButtonDotTone;
   /** Pulse the dot: a job that is still running. */
   dotPulse?: boolean;
+  /** md = 36px chrome tier (default), sm = 28px compact in-row tier */
+  size?: "md" | "sm";
 }
 
 const DOT_TONE: Record<IconButtonDotTone, string> = {
-  accent: "bg-accent",
+  accent: "bg-accent-strong",
   ok: "bg-ok",
   danger: "bg-danger",
 };
 
 /** Round icon button (ICON_BTN fragment); `active` lights the accent. */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { label, active = false, expanded, dot, dotPulse = false, className, type = "button", children, ...props },
+  {
+    label,
+    active = false,
+    expanded,
+    dot,
+    dotPulse = false,
+    size = "md",
+    className,
+    type = "button",
+    children,
+    ...props
+  },
   ref,
 ) {
   return (
@@ -39,7 +52,13 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       title={label}
       aria-pressed={expanded === undefined ? active || undefined : undefined}
       aria-expanded={expanded}
-      className={cn(ICON_BTN, "relative", active && "bg-accent-soft text-accent hover:text-accent", className)}
+      className={cn(
+        ICON_BTN,
+        "relative",
+        size === "sm" && "size-7",
+        active && "bg-accent-soft text-accent hover:text-accent",
+        className,
+      )}
       {...props}
     >
       {children}

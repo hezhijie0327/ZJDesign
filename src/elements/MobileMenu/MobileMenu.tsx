@@ -1,7 +1,9 @@
-import { type ReactNode, useEffect } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { useEffect } from "react";
+
+import { useExitPresence } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { cn } from "../../styles/index.ts";
-import { Collapse } from "../Collapse/index.ts";
+import { cn, GLASS_STRONG } from "../../styles/index.ts";
 
 export interface MobileMenuProps {
   open: boolean;
@@ -26,11 +28,10 @@ export interface MobileMenuProps {
 }
 
 /** The mobile menu sheet (the ZJBlog navigation rhythm, family-wide): a
- *  hamburger toggles this dropdown panel — persistent DOM, the grid-rows
- *  fold animation (smooth both ways, inert when folded), and the list
- *  capped to the viewport with an internal scroll.  The sheet is a fixed
- *  overlay hanging below the family bar — render it anywhere and keep the
- *  trigger button with the host's header row. */
+ *  hamburger toggles this strong-glass dropdown hanging below the bar at
+ *  `z-40`, emerging from the bar with `glass-in` and retracting on
+ *  `glass-out` over the default `useExitPresence` window (150 ms), inert
+ *  and non-interactive while closing. */
 export function MobileMenu({
   open,
   label,
@@ -43,6 +44,8 @@ export function MobileMenu({
 }: MobileMenuProps) {
   const t = useZjT();
   const navLabel = label ?? t("nav.mobileNav");
+  const { render, closing } = useExitPresence(open);
+
   useEffect(() => {
     if (!open || !onClose) {
       return;
@@ -58,25 +61,25 @@ export function MobileMenu({
     };
   }, [open, onClose]);
 
+  if (!render) return null;
+
   return (
-    <Collapse
+    <div
+      inert={closing || undefined}
       className={cn(
-        // no bottom inset: the sheet hangs from the bar and its height
-        // follows the content — a fixed inset pair would keep the container
-        // viewport-tall when folded, and the near-opaque paper would blank
-        // the page behind it
-        "fixed inset-x-0 top-14 z-40 overflow-hidden border-glass-line bg-glass-strong shadow-pop backdrop-blur-md transition-[height,border-width]",
-        open ? "border-t border-line/80" : "border-t-0",
+        GLASS_STRONG,
+        "fixed inset-x-0 z-40 origin-top overflow-hidden rounded-b-menu border-x-0 border-t-0",
+        closing ? "pointer-events-none animate-glass-out" : "animate-glass-in",
         topClass,
         className,
       )}
-      open={open}
+      style={{ "--glass-in-x": "0px", "--glass-in-y": "-0.5rem" } as CSSProperties}
     >
       <nav aria-label={navLabel} className="overflow-hidden" id={id}>
         <div className={cn("overflow-y-auto overscroll-contain p-3", maxHeightClass)}>
           <div className="flex flex-col py-1">{children}</div>
         </div>
       </nav>
-    </Collapse>
+    </div>
   );
 }

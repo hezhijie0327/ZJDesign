@@ -3,8 +3,7 @@ import type { ReactNode } from "react";
 import { BareLink, type LinkComponent } from "../../atoms/link.tsx";
 import { EmptyState } from "../../elements/EmptyState/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { Tape } from "../../paper/index.ts";
-import { BTN_PRIMARY, cn } from "../../styles/index.ts";
+import { BTN_PRIMARY, cn, PAPER_CARD } from "../../styles/index.ts";
 
 export interface NotFoundProps {
   /** Large status heading (defaults to "404") */
@@ -24,9 +23,9 @@ export interface NotFoundProps {
   className?: string;
 }
 
-/** Family 404 / not-found notice sheet (DESIGN.md §7 & §9): torn-edge note
- *  paper pinned with two corner tapes + bare EmptyState + a gold-pill
- *  action button. */
+/** Family 404 / not-found notice: a straight paper card (`PAPER_CARD`, 0°,
+ *  no tape over interactive chrome) carrying a bare `EmptyState` and an
+ *  ink gold-pill action button. */
 export function NotFound({
   title = "404",
   description,
@@ -48,10 +47,7 @@ export function NotFound({
         className,
       )}
     >
-      {/* Tape hangs on the untilted/clipped outer layer (§7: sibling of .paper-note) */}
-      <div className="relative w-full max-w-xl rotate-[0.6deg]">
-        <Tape className="-top-3 left-10 w-24 -rotate-3 bg-accent-soft/80" />
-        <Tape className="-top-3 right-10 w-20 rotate-[4deg] bg-accent-soft/60" />
+      <div className={cn(PAPER_CARD, "w-full max-w-xl")}>
         <EmptyState
           action={
             onAction ? (
@@ -65,7 +61,7 @@ export function NotFound({
             )
           }
           bare
-          className="paper-note px-6 py-14 sm:px-10"
+          className="px-6 py-14 sm:px-10"
           heading="h1"
           icon={icon ?? <Compass className="size-7" />}
           line={description ?? t("notFound.description")}

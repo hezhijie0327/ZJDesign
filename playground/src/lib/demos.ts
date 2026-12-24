@@ -1346,6 +1346,13 @@ export const GROUPS: DemoGroup[] = [
         component: demo("ai", "AiSourcesDemo"),
       },
       {
+        id: "chat-kit",
+        title: "ChatBot Kit",
+        titleKey: `demoTitle.ai.chatKit` as StringKey,
+        descKey: "demo.ai.chatKit",
+        component: demo("chat-kit", "ChatKitDemo"),
+      },
+      {
         id: "chat-spine",
         title: "Chat spine",
         descKey: "demo.chat.spine",

@@ -31,6 +31,7 @@
   .dark,
   .black {
     --bg: #ffffff;
+    --paper: initial;
     --surface: initial;
     --surface-2: initial;
     --line: initial;
@@ -47,10 +48,34 @@
     --danger: initial;
     --warning: initial;
     --ok: initial;
-    --shadow-card: initial;
-    --shadow-pop: initial;
+    --danger-soft: initial;
+    --warning-soft: initial;
+    --ok-soft: initial;
+    --on-danger: initial;
+    --on-warning: initial;
+    --on-ok: initial;
+    --brand-period: initial;
+    --paper-shadow-near: initial;
+    --paper-shadow-far: initial;
+    --paper-rim: initial;
+    --chart-blue: initial;
+    --chart-teal: initial;
+    --chart-rust: initial;
+    --chart-plum: initial;
+    --chart-green: initial;
+    --chart-slate: initial;
+    --chart-gold: initial;
+    --chart-clay: initial;
+    --chart-iris: initial;
     --code-bg: initial;
     --code-fg: initial;
+    --shadow-card: none;
+    --shadow-pop: none;
+    --shadow-glass: none;
+    --shadow-pressed: none;
+    --shadow-tape: none;
+    --shadow-keycap: none;
+    --shadow-keycap-held: none;
     color-scheme: light;
   }
 
@@ -315,6 +340,7 @@
 .dark #zjs-print-view-root.zjs-print-preview,
 .black #zjs-print-view-root.zjs-print-preview {
   --bg: #ffffff;
+  --paper: initial;
   --surface: initial;
   --surface-2: initial;
   --line: initial;
@@ -331,9 +357,33 @@
   --danger: initial;
   --warning: initial;
   --ok: initial;
-  --shadow-card: initial;
-  --shadow-pop: initial;
+  --danger-soft: initial;
+  --warning-soft: initial;
+  --ok-soft: initial;
+  --on-danger: initial;
+  --on-warning: initial;
+  --on-ok: initial;
+  --brand-period: initial;
+  --paper-shadow-near: initial;
+  --paper-shadow-far: initial;
+  --paper-rim: initial;
+  --chart-blue: initial;
+  --chart-teal: initial;
+  --chart-rust: initial;
+  --chart-plum: initial;
+  --chart-green: initial;
+  --chart-slate: initial;
+  --chart-gold: initial;
+  --chart-clay: initial;
+  --chart-iris: initial;
   --code-bg: initial;
   --code-fg: initial;
+  --shadow-card: none;
+  --shadow-pop: none;
+  --shadow-glass: none;
+  --shadow-pressed: none;
+  --shadow-tape: none;
+  --shadow-keycap: none;
+  --shadow-keycap-held: none;
   color-scheme: light;
 }

@@ -7,7 +7,7 @@ import { CapChip, ClickToCopy } from "../../components/index.ts";
 import { useCapExpand } from "../../hooks/index.ts";
 import { asAiTranslate, useZjT } from "../../i18n/index.ts";
 import { capitalize } from "../../lib/format.ts";
-import { CHIP_HOVER, CHIP_TOUCH, SCROLLBAR_NONE } from "../../styles/index.ts";
+import { CHIP_HOVER, CHIP_TOUCH, cn, SCROLLBAR_NONE } from "../../styles/index.ts";
 import type { AiTranslate, AnswerData, WeatherItem } from "../types.ts";
 
 const MAX_SOURCES_SHOWN = 3;
@@ -163,9 +163,10 @@ function WeatherDaily({ forecasts }: { forecasts: WeatherItem[] }) {
     <div className={`mt-4 flex gap-2 overflow-x-auto pb-1 ${SCROLLBAR_NONE}`}>
       {days.map((day, index) => (
         <div
-          className={`min-w-20 flex-1 rounded-2xl border px-2 py-2.5 text-center ${
-            index === 0 ? "border-accent/40 bg-accent-soft/40" : "border-line bg-surface"
-          }`}
+          className={cn(
+            "min-w-20 flex-1 rounded-field border px-2 py-2.5 text-center",
+            index === 0 ? "border-accent-strong/30 bg-accent-soft" : "border-line bg-surface",
+          )}
           key={day.date}
         >
           <p className="text-xs font-medium text-ink">{day.weekday}</p>

@@ -3,6 +3,8 @@
 import { ChevronDown } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
+import { cn } from "../../styles/index.ts";
+
 /**
  * Clamp-and-reveal disclosure for long content (infobox abstract, AI
  * overview): the content shows a fixed-height preview with a gradient scrim
@@ -95,7 +97,7 @@ export function ClampReveal({
           collapse through the wrapper when expanded); flow-root keeps the
           inner's first-child margin inside the measured box */}
       <div
-        className={`relative overflow-hidden transition-[max-height] dur-base ${className}`}
+        className={cn("relative overflow-hidden transition-[max-height] dur-base", className)}
         id={contentId}
         onTransitionEnd={(event) => {
           if (event.propertyName === "max-height" && expanded) {
@@ -117,9 +119,11 @@ export function ClampReveal({
         </div>
         {needsClamp ? (
           <div
-            className={`pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t ${scrimClassName} to-transparent transition-opacity dur-base ${
-              expanded ? "opacity-0" : "opacity-100"
-            }`}
+            className={cn(
+              "pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t to-transparent transition-opacity dur-base",
+              scrimClassName,
+              expanded ? "opacity-0" : "opacity-100",
+            )}
             data-zjs-clamp-scrim=""
           />
         ) : null}
@@ -133,7 +137,7 @@ export function ClampReveal({
           type="button"
         >
           {expanded ? collapseLabel : expandLabel}
-          <ChevronDown className={`size-3.5 transition-transform ${expanded ? "rotate-180" : ""}`} />
+          <ChevronDown className={cn("size-3.5 transition-transform", expanded && "rotate-180")} />
         </button>
       ) : null}
     </>

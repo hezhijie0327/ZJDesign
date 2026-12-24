@@ -28,9 +28,9 @@ export interface ThinkBlockProps {
 
 /** The reasoning fold on the conversation spine: a META_TOGGLE row (brain,
  *  optional agent chip, live/state word, mono duration) over the machine
- *  voice pane (READ_PANE). Auto-expands while deltas land, auto-collapses
- *  once the truncating replace arrives — the family think-stream discipline
- *  (ZJSearch/ZJStudio). */
+ *  voice pane (READ_PANE on a surface-2 cell, capped at max-h-72 internal
+ *  scroll). Auto-expands while deltas land, auto-collapses once the
+ *  truncating replace arrives. */
 export function ThinkBlock({
   text,
   streaming = false,
@@ -45,16 +45,17 @@ export function ThinkBlock({
   const [open, setOpen] = useState(streaming && !legacy);
   useEffect(() => {
     if (settled) setOpen(false);
-  }, [settled]);
+    else if (streaming && !legacy) setOpen(true);
+  }, [streaming, settled, legacy]);
   return (
     <div className={className}>
       <button
         aria-expanded={open}
-        className={cn(META_TOGGLE, "text-xs")}
+        className={cn(META_TOGGLE, "text-xs text-ink-3 hover:text-ink-2")}
         type="button"
         onClick={() => setOpen((v) => !v)}
       >
-        <Brain aria-hidden="true" className="size-3 shrink-0" />
+        <Brain aria-hidden="true" className="size-3.5 shrink-0" />
         {agent ? <span className={AGENT_CHIP}>{agent}</span> : null}
         {legacy || streaming ? (labels?.thinking ?? t("chat.thinking")) : (labels?.thought ?? t("chat.thought"))}
         {settled && duration ? (
@@ -62,10 +63,13 @@ export function ThinkBlock({
         ) : streaming ? (
           <span className="animate-pulse">…</span>
         ) : null}
-        <ChevronDown aria-hidden="true" className={cn("size-3 transition-transform", open && "rotate-180")} />
+        <ChevronDown
+          aria-hidden="true"
+          className={cn("size-3.5 transition-transform dur-base", open && "rotate-180")}
+        />
       </button>
-      <Collapse className={open ? "mt-1" : ""} open={open}>
-        <div className={cn(READ_PANE, "max-h-60 overflow-y-auto overscroll-contain")} dir="auto">
+      <Collapse className={open ? "mt-1.5" : ""} open={open} unmountAfterHide={false}>
+        <div className={cn(READ_PANE, "max-h-72 overflow-y-auto overscroll-contain")} dir="auto">
           {text}
           {streaming && <span className="animate-pulse text-ink-3">▍</span>}
         </div>

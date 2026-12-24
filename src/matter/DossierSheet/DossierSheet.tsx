@@ -13,8 +13,8 @@ import {
 } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
 import { SectionHeading } from "../../elements/SectionHeading/index.ts";
-import { Tape } from "../../paper/index.ts";
-import { CARD, CHIP, cn, EYEBROW, META } from "../../styles/index.ts";
+import { Postmark } from "../../paper/Postmark.tsx";
+import { CHIP, cn, EYEBROW, META, PAPER_CARD } from "../../styles/index.ts";
 import type { DossierBand, DossierBlock, DossierEntry, DossierIconName, DossierSheet } from "./dossier.ts";
 
 /** The icons a sheet may name (DOSSIER_ICON_NAMES order); `github` rides
@@ -50,8 +50,10 @@ export interface DossierSheetViewProps {
   /** Host brand marks merged over the lucide defaults (github) */
   icons?: Partial<Record<DossierIconName, ComponentType<{ className?: string; "aria-hidden"?: "true" }>>>;
   /** Prose runs: the host's article renderer (lightbox bindings, katex);
-   *  defaults to the plain HTML drop */
-  renderProse?: (html: string) => ReactNode;
+   *  receives `needsKatex` as the second argument; defaults to the plain HTML drop */
+  renderProse?: (html: string, needsKatex?: boolean) => ReactNode;
+  /** Forwarded to `renderProse` for prose runs carrying math */
+  needsKatex?: boolean;
   className?: string;
 }
 
@@ -98,12 +100,12 @@ export function fullYearsSince(text: string, withDay: boolean, roundUp: boolean)
   return roundUp ? Math.ceil(months / 12) : Math.floor(months / 12);
 }
 
-/** The dossier sheet: a taped paper card whose letterhead (portrait +
- *  name + headline + quick facts + contacts), positioning statement +
- *  figures, reference blocks and numbered sections read structurally from
- *  the parsed sheet (parseDossierSheet). The chrome the host supplies
- *  (actions) rides the top-right slot; `.zjs-print-hide` marks the pieces
- *  that stay off the paper (the sheet itself is the printout). */
+/** The dossier sheet: a straight cotton paper sheet (`PAPER_CARD`, 0°, no
+ *  tape) whose letterhead (portrait + name + headline + quick facts +
+ *  contacts), positioning statement + figures, reference blocks and numbered
+ *  sections read structurally from the parsed sheet (parseDossierSheet). The
+ *  chrome the host supplies (actions) rides an in-flow top row; `.zjs-print-hide`
+ *  marks the pieces that stay off the paper (the sheet itself is the printout). */
 export function DossierSheetView({
   sheet,
   fallbackName,
@@ -113,34 +115,26 @@ export function DossierSheetView({
   unitLabels,
   icons,
   renderProse,
+  needsKatex,
   className,
 }: DossierSheetViewProps) {
   const { letterhead, bands } = sheet;
   const name = letterhead.name || fallbackName;
   const units = { age: "yrs", experience: "yrs", year: "years", ...unitLabels };
+  const renderSheetProse = renderProse ? (html: string) => renderProse(html, needsKatex) : undefined;
   return (
     <div className={cn("relative mx-auto max-w-4xl xl:max-w-6xl", className)} data-dossier-sheet="">
-      {/* Wide paper gets a single top-center tape (§7 composition tiers).
-          zjs-print-hide: the tape straddles the sheet's top edge
-          (top: -6..-9px), and the paper margin would clip its poking half —
-          it is screen-only decoration; the portrait's tape stays on the
-          paper (it physically sits ON the photo, nothing pokes past an edge) */}
-      <Tape className="zjs-print-hide w-32 bg-accent-soft/80" corner="center" seed="resume" />
       {/* the sheet self-marks its containment: the band ladders below key
           off the width the sheet actually gets (it renders inside Modal/
           Drawer shells at arbitrary widths), never off the viewport */}
-      <article className={cn(CARD, "@container px-6 pb-8 pt-12 sm:px-10 sm:pb-12 sm:pt-16 xl:px-14")}>
+      <article className={cn(PAPER_CARD, "@container px-6 pb-8 pt-8 sm:px-10 sm:pb-12 xl:px-14")}>
         {/* Host actions (unlocked content only, never on paper) */}
-        {actions && (
-          <div className="zjs-print-hide absolute top-4 right-4 flex items-center gap-1 sm:top-6 sm:right-6">
-            {actions}
-          </div>
-        )}
+        {actions && <div className="zjs-print-hide mb-6 flex flex-wrap items-center justify-end gap-2">{actions}</div>}
 
-        {/* Letterhead grid: the portrait lies tilted on the sheet (its own short
-            tape across the top edge) beside the name. From sm up the quick facts
-            and the contact lines sit under the name; on a phone that column is
-            too narrow for them, so they span the full width instead */}
+        {/* Letterhead grid: the portrait lies straight beside the name. From
+            sm up the quick facts and the contact lines sit under the name; on
+            a phone that column is too narrow for them, so they span the full
+            width instead */}
         <header
           className={cn(
             "mb-8 grid gap-x-5 gap-y-5 sm:mb-10 sm:gap-x-10",
@@ -148,11 +142,10 @@ export function DossierSheetView({
           )}
         >
           {letterhead.photo && (
-            <div className="relative -rotate-2 self-start sm:row-span-3">
-              <Tape className="w-16 bg-accent-soft/80" corner="center" seed="resume-portrait" />
+            <div className="self-start sm:row-span-3">
               <img
                 alt={letterhead.photo.alt}
-                className="w-24 rounded-lg border border-line bg-surface p-1.5 shadow-card sm:w-36"
+                className="w-24 rounded-field border border-line bg-surface p-1.5 shadow-card sm:w-36"
                 decoding="async"
                 height={letterhead.photo.height}
                 src={letterhead.photo.src}
@@ -240,7 +233,7 @@ export function DossierSheetView({
                         dangerouslySetInnerHTML={{ __html: stat.label }}
                       />
                       <dd
-                        className="font-serif text-3xl font-black tracking-tight text-ink sm:text-4xl"
+                        className="font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl"
                         dangerouslySetInnerHTML={{ __html: html }}
                       />
                     </div>
@@ -253,24 +246,17 @@ export function DossierSheetView({
 
         {bands.map((band) =>
           band.kind === "compact" ? (
-            <CompactBand band={band} key={band.sections[0]?.title} renderProse={renderProse} />
+            <CompactBand band={band} key={band.sections[0]?.title} renderProse={renderSheetProse} />
           ) : (
-            <NarrativeBand band={band} key={band.section.title} renderProse={renderProse} />
+            <NarrativeBand band={band} key={band.section.title} renderProse={renderSheetProse} />
           ),
         )}
 
-        {/* Closing postmark: the sheet's own date, stamped at the end of the file */}
+        {/* Closing postmark: the sheet's own date, stamped in document flow at
+            the end of the file — carries real date/label info, never aria-hidden */}
         {postmark && (
           <footer className="mt-2 flex justify-end border-t border-line pt-6">
-            <div
-              aria-hidden="true"
-              className="paper-postmark zjs-print-hide pointer-events-none hidden size-16 rotate-12 text-ink-3 sm:grid"
-            >
-              <span className="font-mono text-xs font-semibold">{postmark}</span>
-              {/* Negative right margin cancels the trailing tracking gap so the
-                  postmark text sits optically centered */}
-              <span className="-mr-[0.22em] font-mono text-[8px] leading-none tracking-[0.22em]">{postmarkLabel}</span>
-            </div>
+            <Postmark className="zjs-print-hide" date={postmark} decorative={false} label={postmarkLabel} />
           </footer>
         )}
       </article>

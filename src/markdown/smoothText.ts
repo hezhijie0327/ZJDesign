@@ -12,6 +12,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { useMotionAllowed } from "../hooks/motion.ts";
+
 export type SmoothPreset = "realtime" | "balanced" | "silky";
 
 interface Pace {
@@ -85,7 +87,8 @@ export function settleRevealBound(text: string, n: number): number {
 
 /** The smooth streaming reveal.  Returns the visible prefix of `text`. */
 export function useSmoothText(text: string, settled: boolean, preset: SmoothPreset = "balanced"): string {
-  const enabled = !settled && preset !== "realtime";
+  const motionAllowed = useMotionAllowed();
+  const enabled = !settled && preset !== "realtime" && motionAllowed;
   const [shown, setShown] = useState(text.length);
   const shownRef = useRef(shown);
   const targetRef = useRef(text);

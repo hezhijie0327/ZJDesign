@@ -1,6 +1,7 @@
 import type { ComponentType, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { isValidElement, useEffect, useRef } from "react";
 
+import { useMotionAllowed } from "../../hooks/motion.ts";
 import { cn, SEGMENT_TOUCH, SEGMENT_TOUCH_ACTIVE, SEGMENT_TOUCH_IDLE, TABLIST } from "../../styles/index.ts";
 
 /** The tab icon: a Lucide component (receives the size/class from the tab)
@@ -102,7 +103,8 @@ export interface TabsProps<Id extends string> {
   onSelect: (id: Id, event: MouseEvent<HTMLButtonElement>) => void;
   /** "underline" (default — the ZJSearch results-tab language), "pill"
    *  (the ZJStudio registry strip: rounded chips with the active one
-   *  ink-filled), or "touch" (the segmented tab strip in the TABLIST
+   *  gold-filled `bg-accent-strong text-accent-contrast`), or "touch" (the
+   *  segmented tab strip in the TABLIST
    *  shell: equal-width SEGMENT_TOUCH cells with the full ARIA tablist
    *  keyboard pattern — the active tab is the only tab stop, Arrow keys
    *  walk the strip, Home/End jump to the ends) */
@@ -117,7 +119,7 @@ export interface TabsProps<Id extends string> {
 
 /** The family tab row: "underline" (icon + label, the selected tab in
  *  accent text over the amber underline — the ZJSearch results-tab
- *  language), "pill" (rounded chips, the active one ink-filled — the
+ *  language), "pill" (rounded chips, the active one gold-filled — the
  *  ZJStudio registry strip), or "touch" (the segmented tab strip with
  *  the ARIA tablist keyboard pattern). The row itself is a shrink-0
  *  horizontal strip inside whatever scroller the host provides; the
@@ -138,6 +140,7 @@ export function Tabs<Id extends string>({
   // scrollIntoView also walks vertical ancestors, which yanked a drawer body
   // back to the top whenever a parent re-rendered with the strip off-screen.
   const rowRef = useRef<HTMLDivElement>(null);
+  const motionAllowed = useMotionAllowed();
   const selectionKey = `${selected}:${tabs.length}`;
   const lastSelectionKey = useRef<string | null>(null);
   useEffect(() => {
@@ -166,12 +169,13 @@ export function Tabs<Id extends string>({
     }
     const tabRect = current.getBoundingClientRect();
     const boxRect = scroller.getBoundingClientRect();
+    const behavior: ScrollBehavior = motionAllowed ? "smooth" : "instant";
     if (tabRect.left < boxRect.left) {
-      scroller.scrollBy({ left: tabRect.left - boxRect.left, behavior: "smooth" });
+      scroller.scrollBy({ left: tabRect.left - boxRect.left, behavior });
     } else if (tabRect.right > boxRect.right) {
-      scroller.scrollBy({ left: tabRect.right - boxRect.right, behavior: "smooth" });
+      scroller.scrollBy({ left: tabRect.right - boxRect.right, behavior });
     }
-  }, [selectionKey]);
+  }, [selectionKey, motionAllowed]);
 
   if (variant === "touch") {
     const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -254,7 +258,7 @@ export function Tabs<Id extends string>({
               className={cn(
                 "flex shrink-0 cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-sm transition-colors",
                 active
-                  ? "border-accent-strong bg-accent-soft text-accent"
+                  ? "border-accent-strong bg-accent-strong font-medium text-accent-contrast"
                   : "border-line text-ink-2 hover:border-accent hover:text-ink",
               )}
               key={tab.key ?? tab.id}

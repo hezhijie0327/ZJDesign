@@ -15,9 +15,9 @@ import {
   Table as TableIcon,
   TextCursorInput,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import { useZjT } from "../../i18n/index.ts";
-import { CARD, cn } from "../../styles/index.ts";
+import { cn, MENU, MENU_ROW, SCROLLBAR_NONE } from "../../styles/index.ts";
 
 export interface SlashState {
   /** The "/" position and the moving caret — the query is the text between. */
@@ -215,14 +215,28 @@ const SLASH_ICONS: Record<SlashId, ReactNode> = {
   footnote: <TextCursorInput className="size-4 shrink-0" />,
 };
 
-const SLASH_ROW =
-  "flex w-full items-center gap-2 px-2.5 py-1.5 text-start text-control text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink aria-selected:bg-surface-2 aria-selected:text-ink";
+const SLASH_ROW = cn(MENU_ROW, "text-start");
+
+/** Guarded view access: the TipTap 3 view proxy throws before mount and
+ *  mid-teardown, where menu interactions must simply no-op. */
+function withView(editor: Editor, run: (view: Editor["view"]) => void): void {
+  try {
+    const view = editor.view;
+    if (view?.dom) run(view);
+  } catch {
+    // view unavailable — skip this dispatch
+  }
+}
 
 /** The floating palette anchored at the caret — the React face of the
  *  SlashMenu extension (the plugin owns the state and the keys, this card
- *  only renders). Clicking a row runs the same commit path as Enter. */
+ *  only renders). Clicking a row runs the same commit path as Enter.
+ *  Instant commit exception: the panel unmounts directly on commit or zero
+ *  items (no exit presence), and the panel has no query-derived key so
+ *  typing never replays the glass entrance. */
 export function TipTapSlashMenu({ editor }: { editor: Editor }) {
   const t = useZjT();
+  const listboxId = useId();
   const state = useEditorState({
     editor,
     selector: (ctx) => slashKey.getState(ctx.editor.state),
@@ -235,8 +249,9 @@ export function TipTapSlashMenu({ editor }: { editor: Editor }) {
     return null;
   }
   const selected = Math.min(state.selected, items.length - 1);
-  // anchor at the caret, clamped into the composer's width
-  let left = 0;
+  // anchor at the caret, clamped into the composer's width (falls back to a
+  // safe origin when layout measurement is unavailable, e.g. hidden node)
+  let left = 8;
   let top = 0;
   try {
     const coords = editor.view.coordsAtPos(state.from);
@@ -245,34 +260,46 @@ export function TipTapSlashMenu({ editor }: { editor: Editor }) {
     // between)
     const host: HTMLElement = editor.view.dom.parentElement?.parentElement ?? editor.view.dom;
     const rect = host.getBoundingClientRect();
-    left = Math.max(8, Math.min(coords.left - rect.left, rect.width - 176));
+    left = Math.max(8, Math.min(coords.left - rect.left, rect.width - 224));
     top = coords.bottom - rect.top + 6;
   } catch {
-    // the view can be mid-teardown during the exit window — skip this frame
-    return null;
+    // keep the fallback anchor rather than dropping the open palette
   }
   return (
     <div
-      className={cn(CARD, "absolute z-90 max-h-56 w-44 overflow-y-auto overscroll-contain shadow-pop")}
+      aria-label={t("editor.more")}
+      className={cn(
+        MENU,
+        "absolute z-90 max-h-56 w-56 origin-top overflow-y-auto overscroll-contain animate-glass-in",
+        SCROLLBAR_NONE,
+      )}
+      id={listboxId}
+      role="listbox"
       style={{ left, top }}
     >
       {items.map((item, index) => (
         <button
           aria-label={t(`editor.${item.id}` as const)}
           aria-selected={index === selected}
-          className={cn(SLASH_ROW, index === selected && "bg-surface-2 text-ink")}
+          className={cn(SLASH_ROW, index === selected && "bg-accent-soft text-accent hover:bg-accent-soft")}
+          id={`${listboxId}-${item.id}`}
           key={item.id}
           onClick={() => {
+            withView(editor, (view) => view.dispatch(view.state.tr.setMeta(slashKey, null)));
             editor.chain().focus().deleteRange({ from: state.from, to: state.to }).run();
             runSlashItem(item.id, editor);
           }}
+          onMouseDown={(event) => event.preventDefault()}
           onMouseEnter={() => {
-            editor.view.dispatch(editor.state.tr.setMeta(slashKey, { ...state, selected: index }));
+            withView(editor, (view) => view.dispatch(view.state.tr.setMeta(slashKey, { ...state, selected: index })));
           }}
+          role="option"
+          tabIndex={-1}
           type="button"
         >
           {SLASH_ICONS[item.id]}
-          {t(`editor.${item.id}` as const)}
+          <span className="truncate text-control">{t(`editor.${item.id}` as const)}</span>
+          <span className="ms-auto shrink-0 font-mono text-xs text-ink-3">{item.id}</span>
         </button>
       ))}
     </div>

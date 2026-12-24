@@ -22,6 +22,7 @@ import {
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { FaviconMark } from "../../atoms/Favicon/index.ts";
+import { Skeleton } from "../../atoms/Skeleton/index.ts";
 import { CapChip, CapList, RunHeader, Snippet } from "../../components/index.ts";
 import { useCapExpand, useImgFallback } from "../../hooks/index.ts";
 import { asAiTranslate, useZjT } from "../../i18n/index.ts";
@@ -29,7 +30,16 @@ import { formatDate, formatLength, formatScore } from "../../lib/format.ts";
 import { AnswerSurface, type AnswerSurfaceData } from "../../results/answers/AnswerSurface.tsx";
 import { Thumb, ThumbZoomButton } from "../../results/cardParts.tsx";
 import { TileCloseAction } from "../../results/tileParts.tsx";
-import { CHIP_HOVER, CHIP_TOUCH, META_ROW_SWIPE, TILE_ACTION_DARK } from "../../styles/index.ts";
+import {
+  CHIP_HOVER,
+  CHIP_OUTLINE_SM,
+  CHIP_OUTLINE_SM_ACTIVE,
+  CHIP_OUTLINE_SM_IDLE,
+  CHIP_TOUCH,
+  cn,
+  META_ROW_SWIPE,
+  TILE_ACTION_DARK,
+} from "../../styles/index.ts";
 import { categoryLabel } from "../categories.ts";
 import type { AiSearchSource } from "../types.ts";
 import { prettyPartsOf } from "../url.ts";
@@ -295,13 +305,13 @@ function SourceCard({
   }
   const title =
     source.kind === "answer" ? (
-      <h3 className="line-clamp-2 min-h-12 text-base font-medium leading-6 text-ink" dir="auto" title={source.title}>
+      <h3 className="line-clamp-2 font-sans text-sm font-medium leading-5 text-ink" dir="auto" title={source.title}>
         {source.title}
       </h3>
     ) : source.url ? (
-      <h3 className="line-clamp-2 min-h-12 text-base font-medium leading-6">
+      <h3 className="line-clamp-2 font-sans text-sm font-medium leading-5">
         <a
-          className="text-ink decoration-accent/50 underline-offset-2 hover:text-accent hover:underline"
+          className="text-ink decoration-accent/50 underline-offset-2 transition-colors dur-fast hover:text-accent hover:underline"
           dir="auto"
           href={source.url}
           rel="noreferrer"
@@ -311,31 +321,33 @@ function SourceCard({
         </a>
       </h3>
     ) : (
-      <h3 className="line-clamp-2 min-h-12 text-base font-medium leading-6 text-ink" dir="auto">
+      <h3 className="line-clamp-2 font-sans text-sm font-medium leading-5 text-ink" dir="auto">
         {source.title}
       </h3>
     );
   return (
-    // THE RESULT CARD'S ANATOMY, in the rail: the ADDRESS row spans the
-    // whole card (the [n] and the type chip sit on the card's own edge),
-    // the body below is the text column + the type's media -- the same
-    // pieces the results column renders.
+    // THE RESULT CARD'S ANATOMY, in the rail: hairline surface row, favicon
+    // identity, sans title, snippet, attribution. The enclosing section is
+    // an @container so the media cell only claims width when the rail is
+    // wide enough (container queries, not viewport breakpoints).
     <div
-      className="group relative rounded-2xl p-3 transition-colors hover:bg-surface sm:p-4"
+      className="group relative rounded-card border border-line/80 bg-surface p-3 transition-colors dur-base hover:border-line"
       data-ai-cited={cited || undefined}
       data-ai-n={source.n}
     >
       <div className="flex min-w-0 items-center gap-1.5 text-xs text-ink-3 group-hover:text-ink-2">
         <SourceFavicon source={source} />
         <a
-          className="min-w-0 truncate"
-          dir={lane ? "auto" : "ltr"}
+          className="flex min-w-0 items-center gap-1"
           href={source.url || undefined}
           rel="noreferrer"
           target={source.url ? "_blank" : undefined}
           title={source.url || undefined}
         >
-          {address.join(" › ")}
+          <span className="truncate" dir={lane ? "auto" : "ltr"}>
+            {address.join(" › ")}
+          </span>
+          {source.url ? <ExternalLink aria-hidden="true" className="size-3 shrink-0 text-ink-3" /> : null}
         </a>
         <span className="ms-auto flex shrink-0 items-center gap-1.5">
           {source.crawled ? (
@@ -358,7 +370,7 @@ function SourceCard({
             </span>
           ) : source.pastRefs ? (
             <span
-              className="inline-flex items-center gap-0.5"
+              className="inline-flex items-center gap-0.5 font-mono tabular-nums"
               title={t("knowledge_source_refs", { n: String(source.pastRefs) })}
             >
               <Archive aria-hidden="true" className="size-3" />
@@ -366,11 +378,11 @@ function SourceCard({
             </span>
           ) : null}
           {source.category ? (
-            <span className="shrink-0 rounded-md bg-surface-2 px-1.5 text-xs leading-4 text-ink-3">
+            <span className="shrink-0 rounded-full bg-surface-2 px-2 py-0.5 font-mono text-xs leading-4 text-ink-2">
               {categoryLabel(source.category, t)}
             </span>
           ) : null}
-          <span className="shrink-0 tabular-nums text-ink-3">#{source.n}</span>
+          <span className="shrink-0 font-mono tabular-nums text-ink-3">#{source.n}</span>
         </span>
       </div>
       <div className="mt-1 flex gap-3">
@@ -400,7 +412,7 @@ function SourceCard({
           {source.category === "code" && source.code_html ? (
             // the code card's own channel: the engine's highlighted markup
             <pre
-              className="mt-2 max-h-40 overflow-auto rounded-xl border border-line bg-surface-2 p-2 font-mono text-xs leading-relaxed text-ink-2"
+              className="mt-2 max-h-40 overflow-auto rounded-field border border-line bg-surface-2 p-2 font-mono text-xs leading-relaxed text-ink-2"
               dangerouslySetInnerHTML={{ __html: source.code_html }}
               dir="ltr"
             />
@@ -451,11 +463,11 @@ function SourceCard({
           ) : null}
         </div>
         {source.kind === "answer" ? null : (
-          <div className="hidden shrink-0 self-center sm:block">
+          <div className="hidden shrink-0 self-center @sm:block">
             {source.category === "files" ? (
               // the FILE card's own tile, sized like every other media cell
               <span
-                className="grid aspect-video w-32 place-items-center rounded-xl bg-accent-soft text-accent"
+                className="grid aspect-video w-32 place-items-center rounded-field bg-accent-soft text-accent"
                 title={source.mimetype || source.meta || undefined}
               >
                 <FileText aria-hidden="true" className="size-6" />
@@ -464,7 +476,7 @@ function SourceCard({
               // THE MAP CELL: a real OSM preview at the same 128x72 size --
               // the iframe is inert, the link opens the point
               <a
-                className="relative block aspect-video w-32 overflow-hidden rounded-xl border border-line bg-surface-2"
+                className="relative block aspect-video w-32 overflow-hidden rounded-field border border-line bg-surface-2"
                 href={osmHref}
                 rel="noreferrer"
                 target="_blank"
@@ -476,7 +488,7 @@ function SourceCard({
               // THE VIDEO CARD'S POSTER: the play disc sits on the
               // thumbnail, the iframe replaces it in place (the close action
               // restores the poster) -- the classic card's own behaviour
-              <div className="relative aspect-video w-32 overflow-hidden rounded-xl bg-surface-2">
+              <div className="relative aspect-video w-32 overflow-hidden rounded-field bg-surface-2">
                 <Thumb
                   alt={source.title}
                   className="size-full"
@@ -502,7 +514,7 @@ function SourceCard({
                 ) : (
                   <button
                     aria-label={t("play")}
-                    className="absolute inset-0 z-10 grid size-full place-items-center rounded-xl text-white transition-colors hover:bg-scrim/30"
+                    className="absolute inset-0 z-10 grid size-full place-items-center rounded-field text-white transition-colors dur-fast hover:bg-scrim/30"
                     onClick={() => {
                       setPreviewOpen(true);
                     }}
@@ -596,20 +608,13 @@ export function AiSearchSources({
   return (
     // the rail is viewport-capped and scrolls INSIDE (the aside owns the
     // scroll); this section pins its heading and lists the cards
-    <section aria-label={t("ai_search_sources")} className="mb-5">
+    <section aria-label={t("ai_search_sources")} className="@container mb-5">
       <RunHeader count={list.length} icon={BookOpen} title={t("ai_search_sources")} />
       <div className="mt-2 flex items-center gap-1.5 px-1">
         {chips.map((chip) => (
           <button
             aria-pressed={effective === chip.id}
-            // the bordered 12px filter tier (the meta-toggle sanction:
-            // 12px text on a min-h-6 box) -- CHIP_TOUCH's own bg would fight
-            // the border variants, so the box is typed here once
-            className={`inline-flex min-h-6 items-center gap-1 rounded-full border px-2 py-0.5 text-xs transition-colors ${
-              effective === chip.id
-                ? "border-accent-strong bg-accent-soft font-medium text-accent"
-                : `border-line text-ink-3 ${CHIP_HOVER}`
-            }`}
+            className={cn(CHIP_OUTLINE_SM, effective === chip.id ? CHIP_OUTLINE_SM_ACTIVE : CHIP_OUTLINE_SM_IDLE)}
             key={chip.id}
             onClick={() => {
               onFilter?.();
@@ -617,9 +622,7 @@ export function AiSearchSources({
             }}
             type="button"
           >
-            {/* the count INHERITS the chip's color: a forced ink-3 sat on
-                the active chip's accent-soft ground at 4.21:1 in dark */}
-            {chip.label} <span className="tabular-nums">{chip.count}</span>
+            {chip.label} <span className="font-mono tabular-nums">{chip.count}</span>
           </button>
         ))}
       </div>
@@ -648,10 +651,8 @@ export function AiSearchSourcesSkeleton() {
     <section aria-busy="true" aria-label={t("ai_search_sources")}>
       <RunHeader icon={BookOpen} title={t("ai_search_sources")} />
       <div className="mt-3 flex flex-col gap-2">
-        {/* one REAL card's resting height (title 2 lines + snippet slot +
-            meta row) -- the swap must not grow the rail */}
         {[0, 1, 2, 3].map((i) => (
-          <div className="h-[188px] animate-pulse rounded-lg bg-surface-2/70" key={i} />
+          <Skeleton className="h-24 w-full rounded-card" key={i} />
         ))}
       </div>
     </section>

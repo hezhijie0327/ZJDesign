@@ -1,8 +1,9 @@
 import { Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 
+import { useZjT } from "../i18n/index.ts";
 import { formatClock } from "../lib/format.ts";
-import { cn } from "../styles/index.ts";
+import { cn, PRESS } from "../styles/index.ts";
 
 export interface AudioPlayerProps {
   src: string;
@@ -11,8 +12,10 @@ export interface AudioPlayerProps {
   className?: string;
 }
 
-/** The family audio player: a gold play/pause knob, the .zj-range progress
- *  track and mono time readouts — one control language with the sliders. */
+/** The family audio player on a fixed-dark media bar (`bg-black/85 text-white`,
+ *  `rounded-card`): the gold play/pause knob with `PRESS` physics, the
+ *  `.zj-range` progress track (`--range-progress`) and solid-contrast mono
+ *  tabular time readouts. */
 export function AudioPlayer({ src, title, className }: AudioPlayerProps) {
   const t = useZjT();
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -24,17 +27,23 @@ export function AudioPlayer({ src, title, className }: AudioPlayerProps) {
     const audio = audioRef.current;
     if (!audio) return;
     const onTime = () => setTime(audio.currentTime);
-    const onMeta = () => setDuration(audio.duration);
+    const onMeta = () => setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
     const onEnd = () => setPlaying(false);
+    const onPause = () => setPlaying(false);
+    const onPlay = () => setPlaying(true);
     audio.addEventListener("timeupdate", onTime);
     audio.addEventListener("loadedmetadata", onMeta);
+    audio.addEventListener("durationchange", onMeta);
     audio.addEventListener("ended", onEnd);
-    audio.addEventListener("pause", () => setPlaying(false));
-    audio.addEventListener("play", () => setPlaying(true));
+    audio.addEventListener("pause", onPause);
+    audio.addEventListener("play", onPlay);
     return () => {
       audio.removeEventListener("timeupdate", onTime);
       audio.removeEventListener("loadedmetadata", onMeta);
+      audio.removeEventListener("durationchange", onMeta);
       audio.removeEventListener("ended", onEnd);
+      audio.removeEventListener("pause", onPause);
+      audio.removeEventListener("play", onPlay);
     };
   }, []);
 
@@ -52,25 +61,30 @@ export function AudioPlayer({ src, title, className }: AudioPlayerProps) {
     const audio = audioRef.current;
     if (audio && Number.isFinite(audio.duration)) {
       audio.currentTime = seconds;
+      setTime(seconds);
     }
   };
 
+  const toggleLabel = playing ? t("pause") : t("play");
+  const progress = duration > 0 ? Math.min(100, Math.max(0, (time / duration) * 100)) : 0;
+
   return (
-    <div
-      className={cn("flex items-center gap-3 rounded-xl border border-line bg-surface p-2.5 shadow-card", className)}
-    >
+    <div className={cn("flex items-center gap-3 rounded-card bg-black/85 p-2.5 text-white shadow-card", className)}>
       <button
-        aria-label={playing ? "Pause" : "Play"}
+        aria-label={toggleLabel}
         aria-pressed={playing}
-        className="inline-grid size-9 shrink-0 place-items-center rounded-full bg-accent-strong text-accent-contrast shadow-card transition-colors hover:bg-accent-strong-hover"
+        className={cn(
+          "inline-grid size-9 shrink-0 place-items-center rounded-full bg-accent-strong text-accent-contrast shadow-card hover:bg-accent-strong-hover",
+          PRESS,
+        )}
         onClick={toggle}
-        title={playing ? "Pause" : "Play"}
+        title={toggleLabel}
         type="button"
       >
         {playing ? <Pause aria-hidden="true" className="size-4" /> : <Play aria-hidden="true" className="size-4" />}
       </button>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-medium text-ink">{title}</div>
+        <div className="truncate text-control font-medium text-white">{title}</div>
         <div className="flex items-center gap-2">
           <input
             aria-label={t("audio.seek")}
@@ -79,10 +93,11 @@ export function AudioPlayer({ src, title, className }: AudioPlayerProps) {
             min={0}
             onChange={(event) => seek(Number(event.target.value))}
             step={0.1}
+            style={{ "--range-progress": `${progress}%` } as CSSProperties}
             type="range"
             value={time}
           />
-          <span className="font-mono text-xs tabular-nums text-ink-3">
+          <span className="font-mono text-xs tabular-nums text-white">
             {formatClock(time)} / {formatClock(duration)}
           </span>
         </div>
@@ -93,5 +108,3 @@ export function AudioPlayer({ src, title, className }: AudioPlayerProps) {
     </div>
   );
 }
-
-import { useZjT } from "../i18n/index.ts";

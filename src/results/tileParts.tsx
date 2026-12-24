@@ -11,7 +11,7 @@ import type { GlobalData, ResultItem } from "./types.ts";
 
 /** Corner badge on a media tile — duration, filesize (dark pill, bottom-right). */
 export function TileBadge({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <span className={`bottom-2 right-2 ${TILE_BADGE} ${className}`}>{children}</span>;
+  return <span className={cn(TILE_BADGE, "bottom-2 right-2", className)}>{children}</span>;
 }
 
 /** Source favicon pinned to the bottom-left of a media tile; falls back to the
@@ -76,7 +76,11 @@ export function TileThumb({
       alt={alt}
       /* lazy images fade in on load, eager ones paint immediately (LCP);
          the transition lives here so custom imgClassName keep it too */
-      className={`transition-[transform,opacity] dur-base ${eager || loaded ? "opacity-100" : "opacity-0"} ${imgClassName}`}
+      className={cn(
+        "transition-[transform,opacity] dur-base",
+        eager || loaded ? "opacity-100" : "opacity-0",
+        imgClassName,
+      )}
       decoding="async"
       fetchPriority={eager ? "high" : undefined}
       loading={eager ? "eager" : "lazy"}
@@ -93,7 +97,7 @@ export function TileCloseAction({ label, onClick }: { label: string; onClick: ()
   return (
     <button
       aria-label={label}
-      className={`${TILE_CLOSE_ACTION} absolute end-2 top-2 z-20`}
+      className={cn(TILE_CLOSE_ACTION, "absolute end-2 top-2 z-20")}
       onClick={onClick}
       title={label}
       type="button"
@@ -167,9 +171,10 @@ export function TileCell({
 }) {
   return (
     <article
-      className={`group -m-2 flex flex-col rounded-2xl p-2 ${
-        selected === hotkeyIndex ? "bg-surface ring-1 ring-accent-strong" : ""
-      }`}
+      className={cn(
+        "group -m-2 flex flex-col rounded-card p-2",
+        selected === hotkeyIndex ? "bg-surface ring-1 ring-accent-strong" : "",
+      )}
       data-hotkey-index={hotkeyIndex}
     >
       {children}
@@ -188,7 +193,7 @@ export function TileTitle({
   className?: string;
 }) {
   return (
-    <h2 className={`line-clamp-2 text-base font-medium leading-snug ${className}`}>
+    <h2 className={cn("line-clamp-2 font-sans text-base font-medium leading-snug", className)}>
       <ResultLink
         className="text-ink decoration-accent/50 underline-offset-2 hover:text-accent hover:underline"
         globals={globals}
@@ -216,7 +221,10 @@ export function TileCenterAction({
   download?: boolean;
   onClick?: () => void;
 }) {
-  const className = `${TILE_CENTER_ACTION} absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 opacity-90 shadow-pop group-hover:opacity-100`;
+  const className = cn(
+    TILE_CENTER_ACTION,
+    "absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 opacity-90 shadow-pop group-hover:opacity-100",
+  );
   if (href !== undefined) {
     return (
       <a

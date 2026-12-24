@@ -13,7 +13,7 @@ ZJ 产品家族的共享设计系统：暖纸底 × 墨色文字 × 琥珀金。
 
 ## 特性
 
-- **Tokens 层（技术栈无关）**：`@property` 注册的颜色 token + 亮 / 暗 / OLED 黑三档 + 整页交叉淡化 + 零 webfont 字体栈 + 纸张/排版/地图/打印/行为样式表；**φ 黄金分割比例系统**（DESIGN.md §9）——字号（φ^(1/3) 阶梯 + `text-control`/`text-chip`/`text-micro` 命名档）、圆角（4→44.5px 纯 φ 阶梯）、动效（`--dur-fast/base/slow/elaborate` φ 时长 + `--ease-enter/exit/standard` 三缓动）全部出自同一几何，语义间距对保持 1:φ²
+- **Tokens 层（技术栈无关）**：`@property` 注册的颜色 token + 亮 / 暗 / OLED 黑三档 + 整页交叉淡化 + 零 webfont 字体栈 + 纸张/排版/地图/打印/行为样式表；**φ 黄金分割比例系统**（DESIGN.md §9）——字号（1rem 锚点 `text-base` 起 φ^(1/3) 阶梯至 `text-6xl` + `text-control`/`text-chip`/`text-micro`/`text-xs` 命名档）、圆角（`4→44.5px` φ 阶梯 + `rounded-card`/`rounded-panel`/`rounded-menu`/`rounded-field`/`rounded-t-sheet` 语义角色）、动效（`--dur-press/fast/base/slow/elaborate` ≈ 93 / 150 / 243 / 393 / 635ms φ 时长 + `--ease-enter` 签名曲线 / `--ease-spring` 轻机械回弹）全部出自同一几何，节距对保持 1:φ²，触控高度与间距工具保持 4px 人体工学网格
 - **Tailwind 片段层**：家族统一的类名片段常量（`CARD` / `BTN_PRIMARY` / `CHIP` / `TOOLBAR` / `MODAL_SCRIM` …）+ `cn()`
 - **共享 i18n 层**：`LocaleProvider` + `useZjLocale` + `useZjT` + `createTranslator` 及内置中英文组件词典，所有组件 `labels` 均可选并自动跟随当前语言
 - **完整 React 组件层**：基础控件（`Button` / `IconButton` / `Modal` / `Drawer` / `Popover` / `Dropdown` / `Segmented` / `Tabs` / `Switch` / `Slider` / `Table` / `SortHeader` / `Kbd` / `Toast` / `Collapse` / `CopyButton` / `ProgressBar` / `Meter` / `Charts`）、框架与编辑积木（`AppShell` / `SiteNav` / `NavBar` / `MobileMenu` / `Footer` / `BackToTop` / `StoryBar` / `Reader` / `TableOfContents` / `CommandPalette` / `NotFound` / `EmptyState` / `SectionHeading` / `PostList` / `PostNav` / `ProjectCard` / `TagList` / `BackLink` / `ViewAllLink` / `AuthorCard` / `LockScreen` / `DossierSheetView` / `SealedDossier` / `InstallAppButton` / `ThemeToggle` / `LanguageToggle`）
@@ -21,9 +21,9 @@ ZJ 产品家族的共享设计系统：暖纸底 × 墨色文字 × 琥珀金。
 - **图表库（20 种手绘 SVG，零图表依赖）**：`LineChart` / `BarChart` / `ComposedChart` / `RadarChart` / `ScatterChart` / `HeatmapChart` / `TreemapChart` / `FunnelChart` / `GaugeChart` / `CandlestickChart` / `SankeyChart` / `DataBars` / `AccuracyBarChart` / `Benchmark` 三件套 / `Legend` / `Tracker` / `StockTicker` / `ChartFrame`——全部骑 `CHART_SERIES` 金色梯，悬停读值
 - **实时文档编辑器**：`TipTapEditor`（TipTap 3.x / ProseMirror——语法就地转换、工具栏、`@` 提及面板、slash 菜单；每个家族输入框都骑这一个输入引擎）
 - **主题层**：`useTheme`（auto / light / dark / black 四态）+ 防闪 `THEME_BOOTSTRAP` + localStorage / cookie 双持久化
-- **材质三界（DESIGN.md §10）**：纸承载内容（`--paper` 暖纸底 + 撕纸 / 胶带 / 邮戳）、玻璃悬浮 chrome（`--glass-bg`/`--glass-line` token + `GLASS` 片段——NavBar / 菜单 / Toast / 悬浮按钮 / 底部面板全部骑它）、墨盖下动作（`PRESS` 按压物理 + `--ease-spring` 灵动入场）——控制件绝不骑纸，内容绝不骑玻璃
+- **材质三界（DESIGN.md §10）**：纸承载内容（`--paper` 棉纸底、`PaperSheet`/`PAPER_CARD`、兄弟位 `Tape` + 未裁剪外层 `.paper-contour` 轮廓投影，内容默认 0° 平直不歪）、玻璃只做悬浮 chrome（`GLASS` / `GLASS_STRONG` 92% 强玻璃 + `backdrop-blur-glass` + `shadow-glass` 光学内缘——NavBar / 菜单 / Toast / 工具条 / 键盘与触控板壳骑它，内容不骑玻璃）、墨盖下动作（主按钮 `bg-accent-strong text-accent-contrast` 金底墨字印章 + `PRESS` 93ms `dur-press` 压缩与 `ease-spring` 回弹）；`ThemeToggle` 单击按 `auto → light → dark → black` 循环切换主题
 - **品牌语言**：`Wordmark` / `FamilyMark` / `OgCard`
-- **垂直能力子路径**：按需加载的 `./media`、`./markdown`（含 `Prose` / `Streamdown` / `compileDeck` / `createCodeHighlighter`）、`./chat`（AI 会话时间线）、`./editor`、`./deck`、`./print`、`./comments`（可选 `@giscus/react`）、`./crypto`、`./crypto/node`、`./keyboard`（虚拟键盘三变体）与 `./touchpad`（手势式虚拟触控板）
+- **垂直能力子路径**：按需加载的 `./media`、`./markdown`（含 `Prose` / 抗卡顿流式 `StreamingMarkdown` 与 `Streamdown` / `compileDeck` / `createCodeHighlighter`）、`./chat`（完整 ChatBot Kit，静态入口不含 Markdown/TipTap）、`./editor`、`./deck`、`./print`、`./comments`（可选 `@giscus/react`）、`./crypto`、`./crypto/node`、`./keyboard`（虚拟键盘三变体）与 `./touchpad`（手势式虚拟触控板）
 
 ## 快速开始
 
@@ -70,31 +70,75 @@ import { Tape } from "@hezhijie0327/zjdesign/paper";
 
 子入口一览：
 
-| 入口                                 | 内容                                                                                                                                                                                                                      |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@hezhijie0327/zjdesign`             | 主入口：全部通用 React 组件、hooks、i18n、`format*` 与浏览器端 crypto 解密                                                                                                                                                |
-| `@hezhijie0327/zjdesign/styles`      | Tailwind 片段常量 + `cn()`                                                                                                                                                                                                |
-| `@hezhijie0327/zjdesign/hooks`       | 主题控制 / `useTheme` / `useExitPresence` / `useDialogFocus` / `useZoomPan` / 滚动工具                                                                                                                                    |
-| `@hezhijie0327/zjdesign/i18n`        | `LocaleProvider` / `useZjLocale` / `useZjT` / `createTranslator` + 组件中英文词典                                                                                                                                         |
-| `@hezhijie0327/zjdesign/paper`       | `NoteSheet` / `NoteRow`（纸条 idiom）+ `Tape`（djb2 种子物理胶带）                                                                                                                                                        |
-| `@hezhijie0327/zjdesign/brand`       | `Wordmark` / `FamilyMark` / `OgCard` + favicons                                                                                                                                                                           |
-| `@hezhijie0327/zjdesign/tokens`      | 完整 CSS 入口（亦支持 `./tokens/*.css` 按文件单引）                                                                                                                                                                       |
-| `@hezhijie0327/zjdesign/layout`      | **底盘**：`AppShell`（页眉/页脚/回顶/内置移动抽屉——传 `menu` 即得）+ `PageFrame`（φ² 侧栏 + 内容度量的车身骨架，`aside`/`width` 一props 出响应式文档页）/ `NavBar` / `Footer` / `StoryBar` / `Reader` / `TableOfContents` |
-| `@hezhijie0327/zjdesign/media`       | `Lightbox` / `LightboxViewer` / `FailedImage` / `FallbackImage` / `MediaTile`（审阅/选择墙单元）/ `VideoPlayer` / `AudioPlayer` / `CameraPreview`                                                                         |
-| `@hezhijie0327/zjdesign/markdown`    | `Markdown` / `Streamdown` / `Prose` / `compileDeck` / `createCodeHighlighter` / remark 链                                                                                                                                 |
-| `@hezhijie0327/zjdesign/chat`        | `Bubble` / `ChatMessage` / `ChatList` / `ThinkBlock` / `ChatActions` / `Composer`（AI 会话时间线，独立子路径）                                                                                                            |
-| `@hezhijie0327/zjdesign/editor`      | `TipTapEditor` + `TipTapToolbar` / `TipTapBubbleMenu` / `TipTapSlashMenu` / `MentionMenu` / `CodeLanguageSelect`                                                                                                          |
-| `@hezhijie0327/zjdesign/deck`        | `DeckViewer` / `useDeckPlayer` / `DECK_NOSCRIPT_CSS`                                                                                                                                                                      |
-| `@hezhijie0327/zjdesign/print`       | `printDocument` 打印预览管线 + `PrintButton`                                                                                                                                                                              |
-| `@hezhijie0327/zjdesign/comments`    | `GiscusComments` + `GiscusConfig`（可选 peer `@giscus/react`）                                                                                                                                                            |
-| `@hezhijie0327/zjdesign/crypto`      | 浏览器端解密（`unlockEnvelope` / `unlockCachedEnvelope` / `createUnlockSubmit`）                                                                                                                                          |
-| `@hezhijie0327/zjdesign/crypto/node` | Node 构建期加密（`seal` / `sealBytes` / `createEnvPasswordLoader` / `createLockedImageRegistry`）                                                                                                                         |
-| `@hezhijie0327/zjdesign/keyboard`    | 虚拟键盘：`VirtualKeyboard`（full / compact / numpad 变体）、`Keycap`、键位表与 `useModifierLatch` 锁存状态机，`onReport` 回调解耦传输层                                                                                  |
-| `@hezhijie0327/zjdesign/touchpad`    | 虚拟触控板：`Touchpad` 手势面（拖动移指针、点按左键、双指滚动、长按右键）+ `createTouchpadHandlers` 识别器                                                                                                                |
-| `@hezhijie0327/zjdesign/ai`          | 家族 AI 面：工具调用行框架 + 19 个工具视图、运行轨道卡片、浏览器镜像、概览/中止助手（宿主自带翻译器）                                                                                                                     |
-| `@hezhijie0327/zjdesign/results`     | 搜索结果呈现域：结果行/卡片/答案/侧栏家族、瓦片与网格面、`./results/map`（OpenLayers 兄弟入口）                                                                                                                           |
+| 入口                                 | 内容                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@hezhijie0327/zjdesign`             | 主入口：全部通用 React 组件、hooks、i18n、`format*` 与浏览器端 crypto 解密                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `@hezhijie0327/zjdesign/styles`      | Tailwind 片段常量 + `cn()`                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `@hezhijie0327/zjdesign/hooks`       | 主题控制 / `useTheme` / `useExitPresence`（默认 `DUR.fast` 150ms）/ `useMotionAllowed` / `useReducedMotion` / `useMotionEnabled` / `useScrollLock` / `useDialogFocus` / `useZoomPan` / `animateScroll` 滚动工具                                                                                                                                                                                                                                                               |
+| `@hezhijie0327/zjdesign/i18n`        | `LocaleProvider` / `useZjLocale` / `useZjT` / `createTranslator` + 组件中英文词典                                                                                                                                                                                                                                                                                                                                                                                             |
+| `@hezhijie0327/zjdesign/paper`       | `NoteSheet`（委托主入口 `PaperSheet`）/ `NoteRow` + `Postmark`（统一双环邮戳）+ `Tape` / `tapePhysics` / `cardTilt`（`PaperSheet` 本体在主入口导出）                                                                                                                                                                                                                                                                                                                          |
+| `@hezhijie0327/zjdesign/brand`       | `Wordmark` / `FamilyMark` / `OgCard` + favicons                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `@hezhijie0327/zjdesign/tokens`      | 完整 CSS 入口（亦支持 `./tokens/*.css` 按文件单引）                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `@hezhijie0327/zjdesign/layout`      | **底盘**：`AppShell`（页眉/页脚/回顶/内置移动抽屉——传 `menu` 即得）+ `PageFrame`（φ² 侧栏 + 内容度量的车身骨架，`aside`/`width` 一props 出响应式文档页）/ `NavBar` / `Footer` / `StoryBar` / `Reader` / `TableOfContents`                                                                                                                                                                                                                                                     |
+| `@hezhijie0327/zjdesign/media`       | `Lightbox` / `LightboxViewer` / `FailedImage` / `FallbackImage` / `MediaTile`（审阅/选择墙单元）/ `VideoPlayer` / `AudioPlayer` / `CameraPreview`                                                                                                                                                                                                                                                                                                                             |
+| `@hezhijie0327/zjdesign/markdown`    | `Markdown`（memo 化）/ `StreamingMarkdown` / `Streamdown` / `useStreamReveal` / `createStreamBlockCache` / `openTailView` / `Prose` / `compileDeck`（可选 `brandLine`）/ `createCodeHighlighter` / remark 链                                                                                                                                                                                                                                                                  |
+| `@hezhijie0327/zjdesign/chat`        | 完整 ChatBot Kit：`ChatConversation` / `ChatSessionList` / `ChatToolList` / `PromptStarters` / `ComposerShell` + `Bubble` / `ChatMessage` / `ChatList` / `ThinkBlock` / `ChatActions` / `Composer`（静态子入口不含 Markdown/TipTap，默认流式渲染器懒加载 `./markdown`）                                                                                                                                                                                                       |
+| `@hezhijie0327/zjdesign/editor`      | `TipTapEditor` + `TipTapToolbar` / `TipTapBubbleMenu` / `TipTapSlashMenu` / `MentionMenu` / `CodeLanguageSelect`                                                                                                                                                                                                                                                                                                                                                              |
+| `@hezhijie0327/zjdesign/deck`        | `DeckViewer` / `useDeckPlayer` / `DECK_NOSCRIPT_CSS`                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `@hezhijie0327/zjdesign/print`       | `printDocument` 打印预览管线 + `PrintButton`                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `@hezhijie0327/zjdesign/comments`    | `GiscusComments` + `GiscusConfig`（可选 peer `@giscus/react`）                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `@hezhijie0327/zjdesign/crypto`      | 浏览器端解密（`unlockEnvelope` / `unlockCachedEnvelope` / `createUnlockSubmit`）                                                                                                                                                                                                                                                                                                                                                                                              |
+| `@hezhijie0327/zjdesign/crypto/node` | Node 构建期加密（`seal` / `sealBytes` / `createEnvPasswordLoader` / `createLockedImageRegistry`）                                                                                                                                                                                                                                                                                                                                                                             |
+| `@hezhijie0327/zjdesign/keyboard`    | 虚拟键盘：`VirtualKeyboard`（玻璃壳无胶带，full / compact / numpad 变体，可选 `closing` 配合 `useExitPresence`）、物理唇边 `Keycap`、`useModifierLatch`                                                                                                                                                                                                                                                                                                                       |
+| `@hezhijie0327/zjdesign/touchpad`    | 虚拟触控板：`Touchpad` 手势面 + 玻璃外框 `FloatingTouchpad`（`closing` / `closeOnEscape` 可选）+ `createTouchpadHandlers` 识别器                                                                                                                                                                                                                                                                                                                                              |
+| `@hezhijie0327/zjdesign/ai`          | 家族 AI 面：`MarkdownAnswer`（共享抗卡顿流式引擎）、`OverviewCard` / `OverviewTrigger`、状态聚合与阈值表盘 `DecisionsCard`（`onCite` 可点 `#n` 来源定位，极性按真实 `status` 着色，`normalizeDecisionView` / `AiDecisionView`）、带 `Meter` 进度条的 `TaskCard`、`sourceByNumber` 引用解析、`ReportPaper` / `DocumentView`、工具行框架（18 个工具键 / 17 个 `ToolView` 适配器）、单框平面化浏览器镜像 `BrowserMirrorSection` 与接管台 `BrowserLightbox`（宿主注入传输与翻译） |
+| `@hezhijie0327/zjdesign/results`     | 搜索结果呈现域：结果行/卡片/答案/侧栏家族、瓦片与网格面、`./results/map`（OpenLayers 兄弟入口）                                                                                                                                                                                                                                                                                                                                                                               |
 
-页面框架（家族统一）：`NavBar` / `Footer` / `StoryBar` 等外壳共用同一个流式度量 `--frame-measure`（`min(240rem, 70vw + 24rem)`）——80rem 以内通栏，之上每多一像素有 70% 进入页框；内容度量 `MEASURE`（`max-w-7xl` + `px-4`）及其上的内容外壳 `SECTION*` 保持 80rem 阅读宽度并在页框内居中（更宽的文本行不等于更多信息）；自带节奏的页面用 `cn(MEASURE, "py-…")`，需要通栏的网格 / 仪表盘页面直接使用 `FRAME`。断点在 Tailwind 默认值两端各补一档：`xs`（480px）、`3xl`（1920px）、`4xl`（2560px）。
+页面框架（家族统一）：`NavBar` / `Footer` / `StoryBar` 等外壳共用同一个流式度量 `--frame-measure`（`min(240rem, 100vw/φ + 80rem/φ²)`）——80rem 以内通栏，之上每多一像素有 1/φ（约 61.8%）进入页框、1/φ² 成为外侧留白；内容度量 `MEASURE`（`max-w-7xl` + `px-4`）及其上的内容外壳 `SECTION*` 保持 80rem 阅读宽度并在页框内居中（更宽的文本行不等于更多信息）；自带节奏的页面用 `cn(MEASURE, "py-…")`，需要通栏的网格 / 仪表盘页面直接使用 `FRAME`。断点在 Tailwind 默认值两端各补一档：`xs`（480px）、`3xl`（1920px）、`4xl`（2560px）。
+
+### 抗卡顿流式 Markdown 与 ChatBot Kit
+
+AI 流式回答统一走包内抗卡顿流式引擎（`StreamingMarkdown` / `Streamdown` / `./ai` 的 `MarkdownAnswer`），不要在流式热路径上自行逐字包 `<span>`、调用 `rehypeStreamChars` 或对每个 token 做全文 `remark-parse`：
+
+- **抖动缓冲揭示（`useStreamReveal`）**：把突发到达的字符块摊在自适应窗口释放，硬上限最老未显示字符延迟 ≤120ms（`realtime` 预设立即 verbatim）；网络流 `settled`、替换整段文本、`MotionProvider enabled={false}` 或系统 reduced-motion 时立即显示全文，结束后不会继续拖尾打字。
+- **增量块冻结**：`createStreamBlockCache` / `useIncrementalBlocks` 只扫描新增行（O(增量)），只在确认边界冻结块且冻结块文本永不改写；流式块外层不套 `animate-fade-up`，也没有逐字 `<span>`，活动尾端仅一根静态金色 CSS 光标（`.zj-streaming-tail`）。
+- **未闭合结构立即可见**：开放代码围栏立即以纯文本 `<pre><code>` 渲染在精确同几何的 `.code-card` 壳内（开放围栏期间不跑 Shiki，闭合瞬间只换 token 颜色、零盒跳变），未闭合 `$$` 先显示安静源码，半链接保留标签文字只藏半截 URL。宿主若自带纯 mono `code`/`pre` 覆写映射，开放代码也走同一映射渲染，闭合零重挂载。
+- **宿主状态提交严格保序**：宿主把所有 NDJSON/SSE 线事件按到达顺序同步函数式提交进 React state（`setState(prev => reduce(prev, ev))`；如想降低渲染频率用 `useDeferredValue` 延迟渲染而非延迟入队），**不要**把带 `phase` 守卫或累积器的流式 fold 包进 `startTransition`——React 会先提交 urgent 的 `settle`，再把跳过的 transition updater 放到终态上重放，导致正文 delta 被非终态守卫整批丢弃、或闭合累加器重放出幽灵行（ZJSearch `useAiSearch` 与 ZJStudio 实测踩过并已修正）。抗卡顿视觉节奏由渲染层 `StreamingMarkdown`/`useStreamReveal` 抖动缓冲负责，不要靠打乱状态队列换流畅。
+
+ChatBot Kit（`./chat`）是产品无关的受控组件集合，宿主只接回调与消息数据，不绑定任何后端路由或状态库；默认 Markdown 渲染器经 `React.lazy` 懒加载 `./markdown`，因此静态引入 `./chat` 不会把 Markdown 或 TipTap 拉进首屏包：
+
+```tsx
+import { useState } from "react";
+import { ChatConversation, type ChatConversationMessage } from "@hezhijie0327/zjdesign/chat";
+
+export function AssistantPanel() {
+  const [messages, setMessages] = useState<ChatConversationMessage[]>([]);
+  const [streaming, setStreaming] = useState(false);
+
+  return (
+    <ChatConversation
+      messages={messages}
+      streaming={streaming}
+      title="助手"
+      starters={[{ title: "总结这篇材料", prompt: "请总结这篇材料的核心结论" }]}
+      onSend={(text) => {
+        // 宿主在这里发起自己的 NDJSON / SSE 流并按到达顺序同步更新 messages（平滑渲染交给 StreamingMarkdown）
+        setStreaming(true);
+        setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "user", content: text }]);
+      }}
+      onStop={() => setStreaming(false)}
+      onRegenerate={(messageId) => {
+        // 从该条重新生成；部分中断时 message.error 会自动给出软色重试条
+      }}
+    />
+  );
+}
+```
+
+纸张与浮层组合要点：
+
+- 撕边便签用 `PaperSheet`（主入口导出）或 `NoteSheet`（`./paper` 兼容包装）：`tape`/`tapes` 里的 `Tape` 永远是内层 `.paper-note` 的兄弟节点，投影在未裁剪的 `.paper-contour` 外层。自带 `seed` 的 `Tape` 不要再加 `left-*`/`top-*`/`-translate-x-1/2` 定位类（内联 `transform` 与 `translate` 属性会叠加）。双角或居中贴胶带的内容保持 `tilt="none"` 平直，单角提示签才用 `tilt="auto"`。
+- 承载真实日期或状态信息的 `Postmark` 传 `decorative={false}`（默认装饰态会 `aria-hidden`），放在文档流末尾而非绝对定位压在表单错误上。
 
 ## 页面底盘（一次 import 的车架）
 
@@ -133,18 +177,27 @@ pnpm dev                # playground 视觉验证
 
 本轮大整理（去重统一 × φ 黄金分割 × Playground 重造）包含以下不兼容变更，四仓消费者升级时需跟进：
 
-| 变更                                                                | 迁移                                                                                      |
-| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `Typography` 改名 `Text`；`Icon` 移至 `atoms/Icon`                  | 更新导入名（props 不变）                                                                  |
-| `AutoComplete` 并入 `Combobox`                                      | 改用 `Combobox` 的 `suggestions` / `onPick` / `allowFreeText`                             |
-| `ScrollTo` 并入 `BackToTop`                                         | `<BackToTop direction="bottom" />`                                                        |
-| `SettingsCard` 的 `Card` 别名删除                                   | 导入 `SettingsCard`                                                                       |
-| `CompactPager` / `NumberPager` 移至 Pagination 模块                 | 导入路径不变（barrel 重导出）                                                             |
-| `StatusChip` / `StatusTone` 移至 atoms/Badge                        | barrel 导入不变                                                                           |
-| `--radius-*` / `--text-*` 覆写为 φ 阶梯                             | `rounded-2xl`（16→27.5px）与 `text-base/lg/xl` 视觉变化；如需旧值在消费方 `@theme` 覆写回 |
-| `animate-pulse` 即软呼吸（2.4s）、`animate-spin` 即家族慢速（1.6s） | `animate-pulse-soft` / `animate-spin-slow` 已删除                                         |
-| 进入/退出动画改骑 φ 时长（fade-up 0.42s、fade-in 0.26s）            | `useExitPresence` 默认窗口不变（160ms）                                                   |
-| 过渡默认时长/缓动改为 `--dur-fast` + 签名曲线                       | 原内置 150ms/默认缓动如需保留可覆写 `--default-transition-*`                              |
+| 变更                                                                                       | 迁移                                                                                                                         |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `Typography` 改名 `Text`；`Icon` 移至 `atoms/Icon`                                         | 更新导入名（props 不变）                                                                                                     |
+| `AutoComplete` 并入 `Combobox`                                                             | 改用 `Combobox` 的 `suggestions` / `onPick` / `allowFreeText`                                                                |
+| `ScrollTo` 并入 `BackToTop`                                                                | `<BackToTop direction="bottom" />`                                                                                           |
+| `SettingsCard` 的 `Card` 别名删除                                                          | 导入 `SettingsCard`                                                                                                          |
+| `CompactPager` / `NumberPager` 移至 Pagination 模块                                        | 导入路径不变（barrel 重导出）                                                                                                |
+| `StatusChip` / `StatusTone` 移至 atoms/Badge                                               | barrel 导入不变                                                                                                              |
+| `--radius-*` / `--text-*` 覆写为 φ 阶梯                                                    | `rounded-2xl`（16→27.5px）与 `text-base/lg/xl` 视觉变化；如需旧值在消费方 `@theme` 覆写回                                    |
+| `animate-pulse` 即软呼吸（2.4s）、`animate-spin` 即家族慢速（1.6s）                        | `animate-pulse-soft` / `animate-spin-slow` 已删除                                                                            |
+| 进入/退出动画改骑 φ 时长（`paper-in` 0.393s、`glass-in` 0.243s、出场统一 0.15s）           | `useExitPresence(open)` 默认窗口统一 `DUR.fast`（150ms），不要给退出传 200/240ms；受 `MotionProvider` 与 reduced-motion 联动 |
+| 过渡默认时长/缓动改为 `--dur-base`（243ms）+ 签名曲线 `--ease-enter`，按压用 `--dur-press` | 需要旧值可在消费方 `@theme` 覆写；`duration-N` 原始数值类已退役，改用 `dur-*`                                                |
+
+### 0.8.0 材质与流式刷新迁移提示
+
+| 变更                                                                                                                                            | 消费方迁移                                                                                                                                                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 色板与状态软底重调（`--bg` light `#f6f5f2` / dark `#161512` / black `#000000`，新增 `--*-soft` 与 `--on-*`、`--brand-period`、`--scrim-modal`） | 文字/焦点强调用 `text-accent`，填充主色用 `bg-accent-strong text-accent-contrast`；状态软提示用实心 `bg-danger-soft text-danger` 等替代 `/10` 透明叠色；遮罩用 `bg-scrim-modal`（不要叠 `/alpha`） |
+| `Modal` 改为 `bg-paper` 棉纸壳 + 外层不裁剪 + 内层单滚动容器（`min-h-0 overflow-y-auto rounded-[inherit]`）                                     | `className` 去掉 `overflow-y-auto` 与纸套纸的 `bg-transparent shadow-none`；需要右上角关闭按钮传 `showClose` 并给标题留右侧间距；退出动画统一 150ms                                                |
+| 虚拟键盘 / 悬浮触控板改玻璃壳去胶带，可选 `closing`                                                                                             | 若宿主原先 `{open && ...}` 立即卸载，改用 `useExitPresence(open)` 的 `render` 控制挂载、`closing` 传给组件即可播放退出；ZJKVM 类场景 Esc 事件继续冒泡到目标机，不会被键盘拦截                      |
+| 生产流式默认 `StreamingMarkdown` / `MarkdownAnswer`（`rehypeStreamChars` 与 `useSmoothText` 仅作兼容导出保留）                                  | 删除宿主对 `streamChars`/`holdBackTail` 包装旧回答的依赖；线事件按序同步提交 state，平滑交给 `StreamingMarkdown`                                                                                   |
 
 ## 文档
 

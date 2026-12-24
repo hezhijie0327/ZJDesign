@@ -11,7 +11,8 @@ export interface FieldProps {
   error?: ReactNode;
   /** Required marker (the mono asterisk) */
   required?: boolean;
-  /** Show the label above (default) or inline-left */
+  /** Stack the label above the control (default) or place it inline-left
+   *  from `sm:` up (stacks on narrow screens so the control keeps room) */
   horizontal?: boolean;
   htmlFor?: string;
   className?: string;
@@ -25,7 +26,9 @@ export function Field({ label, hint, error, required, horizontal, htmlFor, class
   return (
     <div
       className={cn(
-        horizontal ? "grid grid-cols-[10rem_1fr] items-start gap-x-4 gap-y-1" : "flex flex-col gap-1.5",
+        horizontal
+          ? "flex flex-col gap-1.5 sm:grid sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-start sm:gap-x-4 sm:gap-y-1"
+          : "flex flex-col gap-1.5",
         className,
       )}
     >

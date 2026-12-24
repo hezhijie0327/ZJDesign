@@ -4,6 +4,8 @@ import {
   Boxes,
   Check,
   ChevronDown,
+  CircleAlert,
+  CircleCheck,
   CircleHelp,
   ClipboardCheck,
   FileCheck2,
@@ -16,14 +18,31 @@ import {
   Scale,
   ShieldCheck,
   Sparkles,
+  TriangleAlert,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { CapList, Collapse, RunHeader } from "../../components/index.ts";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Badge } from "../../atoms/Badge/index.ts";
+import { Collapse } from "../../elements/Collapse/index.ts";
 import { useImgFallback } from "../../hooks/index.ts";
-import { type Translator, useZjT, type ZjStringKey } from "../../i18n/index.ts";
+import { useCapExpand } from "../../hooks/useCapExpand.ts";
+import { asAiTranslate, type Translator, useZjT, type ZjStringKey } from "../../i18n/index.ts";
 import { formatMs, formatScore } from "../../lib/format.ts";
-import { cn, META_ROW_SWIPE, META_TOGGLE } from "../../styles/index.ts";
-import type { AiDecision } from "../types.ts";
+import { RunHeader } from "../../matter/run/RunHeader.tsx";
+import {
+  BADGE,
+  BADGE_SOFT_DANGER,
+  BADGE_SOFT_NEUTRAL,
+  BADGE_SOFT_OK,
+  BADGE_SOFT_WARNING,
+  CHIP_OUTLINE_SM,
+  CHIP_OUTLINE_SM_IDLE,
+  cn,
+  META_ROW_SWIPE,
+  META_TOGGLE,
+  PAPER_CARD,
+} from "../../styles/index.ts";
+import { normalizeDecisionView } from "../decisionView.ts";
+import type { AiDecision, AiDecisionViewItem } from "../types.ts";
 
 type T = Translator<ZjStringKey>;
 
@@ -48,7 +67,7 @@ const CHOICE_LABELS: Record<string, ZjStringKey> = {
   uncovered: "ai_dec_opt_uncovered",
 };
 
-type Tone = "accent" | "warning" | "neutral";
+type Tone = "accent" | "warning" | "neutral" | "ok" | "danger";
 
 interface Verdict {
   text: string;
@@ -57,11 +76,13 @@ interface Verdict {
 
 const VERDICT_TONE: Record<Tone, string> = {
   accent: "bg-accent-soft text-accent",
-  warning: "bg-warning/10 text-warning",
+  warning: "bg-warning-soft text-warning",
   neutral: "bg-surface-2 text-ink-2",
+  ok: "bg-ok-soft text-ok",
+  danger: "bg-danger-soft text-danger",
 };
 
-const PILL = "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium leading-4";
+const VERDICT_PILL = "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium leading-4";
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
@@ -147,7 +168,12 @@ function primitiveVerdict(answer: Record<string, unknown>, t: T): Verdict | null
 /** The collapsed row's verdict pills: what this decision CONCLUDED, in the
     purpose's own vocabulary.  Unknown shapes yield no pill (the row still
     names the purpose + target). */
-function decisionVerdicts(decision: AiDecision, payload: Record<string, unknown> | null, t: T): Verdict[] {
+function decisionVerdicts(
+  decision: AiDecision,
+  payload: Record<string, unknown> | null,
+  t: T,
+  items: AiDecisionViewItem[] = [],
+): Verdict[] {
   const out: Verdict[] = [];
   const purpose = decision.purpose.startsWith("sub:") ? decision.purpose.slice(4) : decision.purpose;
   const record = decision.record ?? {};
@@ -197,41 +223,61 @@ function decisionVerdicts(decision: AiDecision, payload: Record<string, unknown>
         text: t("ai_dec_passed", { a: String(pass), b: String(rows.length) }),
         tone: failing === 0 ? "accent" : "neutral",
       });
-    } else if (["plan_review", "coverage", "evidence", "evaluate"].includes(purpose)) {
-      let pass = 0;
-      let total = 0;
-      for (const row of rows) {
-        const value = row.value;
-        if (!isPrimitiveAnswer(value)) {
-          continue;
+    } else if (purpose === "evaluate") {
+      // evaluate is an open-ended second opinion with NO pass/fail threshold:
+      // never invent a "Passed a/b" verdict from a 0.5 cut.
+      if (rows.length === 1 && rows[0]) {
+        const verdict = primitiveVerdict(rows[0].value, t);
+        if (verdict) {
+          out.push(verdict);
         }
-        if (value.type === "noul" || "noul" in value) {
-          total += 1;
-          if (clamp01(value.noul) >= 0.5) {
-            pass += 1;
+      }
+    } else if (["plan_review", "coverage", "evidence"].includes(purpose)) {
+      // Prefer the server's calibrated item statuses (computed with each
+      // feature's real threshold config) over a hardcoded 0.5 cut.
+      const judged = items.filter((item) => item.status === "pass" || item.status === "warn" || item.status === "fail");
+      if (judged.length > 0) {
+        const pass = judged.filter((item) => item.status === "pass").length;
+        out.push({
+          text: t("ai_dec_passed", { a: String(pass), b: String(judged.length) }),
+          tone: pass === judged.length ? "ok" : pass === 0 ? "danger" : "warning",
+        });
+      } else {
+        let pass = 0;
+        let total = 0;
+        for (const row of rows) {
+          const value = row.value;
+          if (!isPrimitiveAnswer(value)) {
+            continue;
           }
-        } else if (value.type === "score") {
-          const levels = Object.keys(asRecord(value.probabilities) ?? {})
-            .map(Number)
-            .filter(Number.isFinite);
-          const max = levels.length ? Math.max(...levels) : 0;
-          if (max > 0) {
+          if (value.type === "noul" || "noul" in value) {
             total += 1;
-            if (Number(value.score ?? 0) >= max / 2) {
+            if (clamp01(value.noul) >= 0.5) {
               pass += 1;
+            }
+          } else if (value.type === "score") {
+            const levels = Object.keys(asRecord(value.probabilities) ?? {})
+              .map(Number)
+              .filter(Number.isFinite);
+            const max = levels.length ? Math.max(...levels) : 0;
+            if (max > 0) {
+              total += 1;
+              if (Number(value.score ?? 0) >= max / 2) {
+                pass += 1;
+              }
             }
           }
         }
-      }
-      if (total > 0) {
-        out.push({
-          text: t("ai_dec_passed", { a: String(pass), b: String(total) }),
-          tone: pass === total ? "accent" : pass === 0 ? "warning" : "neutral",
-        });
-      } else if (rows.length === 1) {
-        const verdict = primitiveVerdict(rows[0]?.value ?? {}, t);
-        if (verdict) {
-          out.push(verdict);
+        if (total > 0) {
+          out.push({
+            text: t("ai_dec_passed", { a: String(pass), b: String(total) }),
+            tone: pass === total ? "accent" : pass === 0 ? "warning" : "neutral",
+          });
+        } else if (rows.length === 1) {
+          const verdict = primitiveVerdict(rows[0]?.value ?? {}, t);
+          if (verdict) {
+            out.push(verdict);
+          }
         }
       }
     }
@@ -245,9 +291,12 @@ function decisionVerdicts(decision: AiDecision, payload: Record<string, unknown>
 /** The compact probability track shared by the option and level rows. */
 function Bar({ pct, highlight = false }: { pct: number; highlight?: boolean }) {
   return (
-    <span aria-hidden="true" className="h-1 w-14 shrink-0 overflow-hidden rounded-full bg-ink-3/15">
+    <span aria-hidden="true" className="h-1 w-14 shrink-0 overflow-hidden rounded-full bg-surface-2">
       <span
-        className={`block h-full rounded-full ${highlight ? "bg-accent" : "bg-ink-3/45"}`}
+        className={cn(
+          "block h-full rounded-full transition-[width] dur-base ease-enter",
+          highlight ? "bg-accent-strong" : "bg-ink-3/35",
+        )}
         style={{ width: `${clamp01(pct) * 100}%` }}
       />
     </span>
@@ -255,8 +304,8 @@ function Bar({ pct, highlight = false }: { pct: number; highlight?: boolean }) {
 }
 
 /** One distribution row: label + track + percentage (the chosen/majority
-    option takes the accent; long legend labels keep their full text in the
-    title attribute). */
+    option takes the gold accent-strong fill; long legend labels keep their
+    full text in the title attribute). */
 function ProbRow({ label, pct, highlight = false }: { label: string; pct: number; highlight?: boolean }) {
   return (
     <div className="flex items-center gap-2 text-xs" title={label}>
@@ -265,7 +314,7 @@ function ProbRow({ label, pct, highlight = false }: { label: string; pct: number
       </span>
       <Bar highlight={highlight} pct={pct} />
       <span
-        className={`w-9 shrink-0 text-end font-mono text-[11px] tabular-nums ${highlight ? "text-accent" : "text-ink-3"}`}
+        className={`w-9 shrink-0 text-end font-mono text-xs tabular-nums ${highlight ? "text-accent" : "text-ink-3"}`}
       >
         {pctOf(pct)}
       </span>
@@ -293,13 +342,16 @@ export function AnswerValue({ answer }: { answer: unknown }) {
     const yesWins = yes >= 0.5;
     return (
       <div className="mt-1.5">
-        <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-ink-3/15">
+        <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
           <span
-            className={`block h-full rounded-full ${yesWins ? "bg-accent" : "bg-ink-3/45"}`}
+            className={cn(
+              "block h-full rounded-full transition-[width] dur-base ease-enter",
+              yesWins ? "bg-accent-strong" : "bg-ink-3/35",
+            )}
             style={{ width: `${yes * 100}%` }}
           />
         </div>
-        <div className="mt-1 flex items-baseline justify-between text-[11px] tabular-nums">
+        <div className="mt-1 flex items-baseline justify-between font-mono text-xs tabular-nums">
           <span className={yesWins ? "font-medium text-accent" : "text-ink-3"}>
             {t("ai_dec_yes")} {pctOf(yes)}
           </span>
@@ -328,7 +380,7 @@ export function AnswerValue({ answer }: { answer: unknown }) {
               </span>
               <Bar highlight={isChosen} pct={Number(p) || 0} />
               <span
-                className={`w-9 shrink-0 text-end font-mono text-[11px] tabular-nums ${
+                className={`w-9 shrink-0 text-end font-mono text-xs tabular-nums ${
                   isChosen ? "text-accent" : "text-ink-3"
                 }`}
               >
@@ -338,7 +390,7 @@ export function AnswerValue({ answer }: { answer: unknown }) {
           );
         })}
         {record.confidence !== undefined ? (
-          <p className="text-[11px] text-ink-3">
+          <p className="font-mono text-xs text-ink-3">
             {t("ai_dec_confidence")} {pctOf(clamp01(record.confidence))}
           </p>
         ) : null}
@@ -356,7 +408,7 @@ export function AnswerValue({ answer }: { answer: unknown }) {
       <div className="mt-1.5 space-y-1">
         <div className="flex items-baseline gap-1.5">
           <span className="text-base font-semibold leading-none tabular-nums text-accent">{trimScore(score)}</span>
-          {max !== undefined ? <span className="font-mono text-[11px] tabular-nums text-ink-3">/ {max}</span> : null}
+          {max !== undefined ? <span className="font-mono text-xs tabular-nums text-ink-3">/ {max}</span> : null}
         </div>
         {levels.map((level) => (
           <ProbRow
@@ -367,7 +419,7 @@ export function AnswerValue({ answer }: { answer: unknown }) {
           />
         ))}
         {record.confidence !== undefined ? (
-          <p className="text-[11px] text-ink-3">
+          <p className="font-mono text-xs text-ink-3">
             {t("ai_dec_confidence")} {pctOf(clamp01(record.confidence))}
           </p>
         ) : null}
@@ -417,20 +469,14 @@ function DecisionImage({ alt, src }: { alt: string; src: string }) {
   );
 }
 
-/** A decision's expansion: the NAMED-VERDICT-MAP shape (evaluate /
-    plan_review / coverage / evidence / claim_check ... -- any
-    decision whose answer is {name: primitive verdict}) all ride the ONE
-    generic per-row renderer; labels resolve through record_questions
-    question text → target title chain → key name, and the card's question
-    line only appears as a fallback when a row's label degraded to its bare
-    key (the protocol text is machine noise to the user); a single-answer
-    primitive renders directly; only a truly unknown shape falls back to
-    raw JSON. */
+/** A decision's expansion for unknown/raw shapes: the NAMED-VERDICT-MAP
+    shape renders its per-question primitive distributions, a single
+    primitive renders directly, and unknown shapes fall back to raw JSON. */
 function DecisionBody({ decision }: { decision: AiDecision }) {
   const asObject = asRecord(decision.answer);
   const questionLine = decision.question ? (
     <div className="flex items-start gap-1.5 text-xs leading-relaxed text-ink-3">
-      <CircleHelp aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-ink-3/70" />
+      <CircleHelp aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-ink-3" />
       <p className="min-w-0 flex-1 break-words" dir="auto">
         {decision.question}
       </p>
@@ -473,7 +519,7 @@ function DecisionBody({ decision }: { decision: AiDecision }) {
         {questionLine}
         {images}
         <pre
-          className="max-h-40 overflow-y-auto overscroll-contain whitespace-pre-wrap break-words text-xs text-ink-2"
+          className="max-h-40 overflow-y-auto overscroll-contain whitespace-pre-wrap break-words font-mono text-xs text-ink-2"
           dir="ltr"
         >
           {JSON.stringify(decision.answer, null, 2)}
@@ -492,34 +538,360 @@ function DecisionBody({ decision }: { decision: AiDecision }) {
   );
 }
 
-/**
- * The run's DECISION RESULTS card: EVERY decision-model call --
- * loop gates (depth probe / plan review / coverage referee / read gate /
- * pre-write evidence / claim check) and the model's own evaluate tool --
- * one compact verdict card each.  The collapsed card reads purpose + target
- * + the conclusion at a glance (verdict pills), CLICK expands the structured
- * result (per-question distributions), unknown shapes fall back to the raw
- * JSON -- both question and result stay traceable.  The list reads
- * NEWEST-FIRST and caps at four rows (cap-and-expand), so a long run's
- * latest verdicts lead and the history stays one click away.
- */
-/** ONE decision verdict card: meta line (purpose glyph + label + timing +
-    chevron), the target/question title, and the verdict pills.  The open
-    state is the decision's index in the ORIGINAL array -- new verdicts
-    append at the end, so an open row keeps its identity while the list
-    streams (the reversed VIEW only changes order). */
-function DecisionRow({ decision, open, onToggle }: { decision: AiDecision; open: boolean; onToggle: () => void }) {
+/** Calibrated 4px threshold gauge (paper hairline track, gold/status fill,
+    ink hairline threshold tick). Span-based so it can ride inside the row's
+    toggle button without invalid nested block markup. Renders NOTHING when
+    neither a real numeric score nor a real threshold exists -- legacy rows
+    never get a blank track outline or a fabricated 0% bar. */
+function ScoreGauge({
+  score,
+  threshold,
+  status,
+  label,
+}: {
+  score?: number;
+  threshold?: number;
+  status?: AiDecisionViewItem["status"];
+  label?: string;
+}) {
+  const t = useZjT();
+  const score01 = typeof score === "number" && Number.isFinite(score) ? Math.max(0, Math.min(1, score)) : undefined;
+  const threshold01 =
+    typeof threshold === "number" && Number.isFinite(threshold) ? Math.max(0, Math.min(1, threshold)) : undefined;
+  if (score01 === undefined && threshold01 === undefined) {
+    return null;
+  }
+  const fillClass =
+    status === "pass"
+      ? "bg-ok"
+      : status === "warn"
+        ? "bg-warning"
+        : status === "fail"
+          ? "bg-danger"
+          : "bg-accent-strong";
+  const thresholdText = threshold01 !== undefined ? `${t("ai.decision.threshold")} ${pctOf(threshold01)}` : undefined;
+  const trackInner = (
+    <>
+      {score01 !== undefined ? (
+        <span
+          className={cn("block h-full rounded-full transition-[width] dur-base ease-enter", fillClass)}
+          style={{ width: `${score01 * 100}%` }}
+        />
+      ) : null}
+      {threshold01 !== undefined ? (
+        <span
+          aria-hidden="true"
+          className="absolute inset-y-0 w-0.5 bg-ink"
+          data-threshold-marker=""
+          style={{ left: `${threshold01 * 100}%` }}
+        />
+      ) : null}
+    </>
+  );
+  return (
+    <span className="mt-2 block w-full">
+      {score01 !== undefined ? (
+        <span
+          aria-valuemax={100}
+          aria-valuemin={0}
+          aria-valuenow={Math.round(score01 * 100)}
+          className="relative block h-1 w-full overflow-hidden rounded-full bg-surface-2"
+          data-decision-gauge=""
+          role="meter"
+          title={thresholdText ?? label}
+        >
+          {trackInner}
+        </span>
+      ) : (
+        <span
+          className="relative block h-1 w-full overflow-hidden rounded-full bg-surface-2"
+          data-decision-gauge=""
+          title={thresholdText}
+        >
+          {trackInner}
+        </span>
+      )}
+      {score01 !== undefined || thresholdText ? (
+        <span className="mt-1 flex items-center justify-between gap-2 font-mono text-xs tabular-nums text-ink-3">
+          {thresholdText ? <span>{thresholdText}</span> : null}
+          {score01 !== undefined ? <span className="ms-auto">{pctOf(score01)}</span> : null}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+function StatusGlyph({ status }: { status?: AiDecisionViewItem["status"] }) {
+  if (status === "pass") {
+    return <CircleCheck aria-hidden="true" className="size-3.5 shrink-0 text-ok" />;
+  }
+  if (status === "warn") {
+    return <TriangleAlert aria-hidden="true" className="size-3.5 shrink-0 text-warning" />;
+  }
+  if (status === "fail") {
+    return <CircleAlert aria-hidden="true" className="size-3.5 shrink-0 text-danger" />;
+  }
+  return null;
+}
+
+/** One normalized calibrated item: label → subject/note → polarity/status
+    badges → threshold gauge (or count / choice distribution). Only real
+    fields render; missing thresholds/scores produce no gauge box. */
+function NormalizedItemView({ item, t, onCite }: { item: AiDecisionViewItem; t: T; onCite?: (n: number) => void }) {
+  const polarity = item.polarity === "positive" ? "for" : item.polarity === "negative" ? "against" : item.polarity;
+  const numericScore =
+    item.score !== undefined
+      ? clamp01(item.score)
+      : item.kind === "noul" && typeof item.value === "number"
+        ? clamp01(item.value)
+        : undefined;
+  const probabilities = item.probabilities;
+  const maxLevel =
+    item.scale_max ??
+    (probabilities ? Math.max(...Object.keys(probabilities).map(Number).filter(Number.isFinite)) : undefined);
+
+  return (
+    <div className="space-y-1.5" data-decision-item={item.key ?? item.id}>
+      <div className="flex items-start gap-1.5">
+        {item.status && item.status !== "info" && item.status !== "neutral" ? (
+          <StatusGlyph status={item.status} />
+        ) : null}
+        <p className="min-w-0 flex-1 break-words text-xs font-medium text-ink-3" dir="auto">
+          {item.label}
+        </p>
+      </div>
+      {item.subject && item.subject !== item.label ? (
+        <p className="break-words text-sm font-medium text-ink" dir="auto">
+          {item.subject}
+        </p>
+      ) : null}
+      {item.note ? (
+        <p className="break-words text-xs leading-relaxed text-ink-3" dir="auto">
+          {item.note}
+        </p>
+      ) : null}
+      {item.detail ? (
+        <p className="break-words text-sm leading-relaxed text-ink-2" dir="auto">
+          {item.detail}
+        </p>
+      ) : null}
+      {polarity ||
+      item.status === "warn" ||
+      item.confidence !== undefined ||
+      item.ref !== undefined ||
+      item.sources?.length ? (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {polarity === "for" ? (
+            <span
+              className={cn(
+                BADGE,
+                item.status === "fail"
+                  ? BADGE_SOFT_DANGER
+                  : item.status === "warn"
+                    ? BADGE_SOFT_WARNING
+                    : BADGE_SOFT_OK,
+              )}
+            >
+              {t("ai.decision.for")}
+            </span>
+          ) : polarity === "against" ? (
+            /* polarity names which direction the probability measures
+               (e.g. "contradicted?" measures against), NOT whether the gate
+               failed -- only tint it as an alert when status flags it */
+            <span
+              className={cn(
+                BADGE,
+                item.status === "fail"
+                  ? BADGE_SOFT_DANGER
+                  : item.status === "warn"
+                    ? BADGE_SOFT_WARNING
+                    : BADGE_SOFT_NEUTRAL,
+              )}
+            >
+              {t("ai.decision.against")}
+            </span>
+          ) : polarity === "neutral" ? (
+            <span className={cn(BADGE, BADGE_SOFT_NEUTRAL)}>{t("ai.decision.evidence")}</span>
+          ) : null}
+          {item.status === "warn" ? (
+            <span className={cn(BADGE, BADGE_SOFT_WARNING)}>{item.verdict ?? t("ai.decision.risks")}</span>
+          ) : null}
+          {item.confidence !== undefined ? (
+            <span className="font-mono text-xs tabular-nums text-ink-3">
+              {t("ai.decision.confidence")} {pctOf(clamp01(item.confidence))}
+            </span>
+          ) : null}
+          {item.ref !== undefined ? (
+            onCite ? (
+              <button
+                className="font-mono text-xs tabular-nums text-accent hover:underline"
+                onClick={() => onCite(item.ref as number)}
+                type="button"
+              >
+                #{item.ref}
+              </button>
+            ) : (
+              <span className="font-mono text-xs tabular-nums text-ink-3">#{item.ref}</span>
+            )
+          ) : null}
+          {item.sources
+            ?.filter((n) => n !== item.ref)
+            .map((n) =>
+              onCite ? (
+                <button
+                  className="font-mono text-xs tabular-nums text-accent hover:underline"
+                  key={`src-${n}`}
+                  onClick={() => onCite(n)}
+                  type="button"
+                >
+                  #{n}
+                </button>
+              ) : (
+                <span className="font-mono text-xs tabular-nums text-accent" key={`src-${n}`}>
+                  #{n}
+                </span>
+              ),
+            )}
+        </div>
+      ) : null}
+      {item.kind === "count" ? (
+        <p className="font-mono text-lg font-semibold tabular-nums text-ink">{item.count ?? item.value}</p>
+      ) : null}
+      {item.kind === "choice" ? (
+        <div className="space-y-1">
+          {item.chosen ? (
+            <p className="text-sm font-medium text-ink" dir="auto">
+              {optionLabel(item.chosen, t)}
+            </p>
+          ) : null}
+          {probabilities
+            ? Object.entries(probabilities).map(([option, p]) => (
+                <ProbRow highlight={option === item.chosen} key={option} label={optionLabel(option, t)} pct={p} />
+              ))
+            : null}
+        </div>
+      ) : null}
+      {item.kind === "score" && item.value !== undefined ? (
+        <div className="flex items-baseline gap-1.5">
+          <span className="text-base font-semibold tabular-nums text-ink">{trimScore(Number(item.value))}</span>
+          {maxLevel !== undefined && Number.isFinite(maxLevel) ? (
+            <span className="font-mono text-xs tabular-nums text-ink-3">/ {maxLevel}</span>
+          ) : null}
+        </div>
+      ) : null}
+      {item.kind === "score" && probabilities
+        ? Object.entries(probabilities).map(([level, p]) => (
+            <ProbRow
+              highlight={item.value !== undefined && Number(level) === Math.round(Number(item.value))}
+              key={level}
+              label={item.legend?.[level] ?? level}
+              pct={p}
+            />
+          ))
+        : null}
+      {item.kind !== "choice" && item.kind !== "count" && item.kind !== "score" ? (
+        <ScoreGauge label={item.label} score={numericScore} status={item.status} threshold={item.threshold} />
+      ) : null}
+    </div>
+  );
+}
+
+function RawDecisionDetails({ decision }: { decision: AiDecision }) {
+  const t = useZjT();
+  const [open, setOpen] = useState(false);
+  const raw = decision.answer ?? decision.record;
+  if (raw === undefined) {
+    return null;
+  }
+  return (
+    <div>
+      <button
+        aria-expanded={open}
+        className={cn(META_TOGGLE, "font-mono text-xs text-ink-3")}
+        onClick={() => {
+          setOpen((value) => !value);
+        }}
+        type="button"
+      >
+        {t("ai.debug.raw")}
+        <ChevronDown
+          aria-hidden="true"
+          className={cn("size-3 shrink-0 transition-transform dur-base", open && "rotate-180")}
+        />
+      </button>
+      <Collapse open={open}>
+        <pre
+          className="mt-1.5 max-h-48 overflow-auto overscroll-contain whitespace-pre-wrap break-words rounded-field bg-surface-2/50 p-2 font-mono text-xs text-ink-2"
+          dir="ltr"
+        >
+          {JSON.stringify(raw, null, 2)}
+        </pre>
+      </Collapse>
+    </div>
+  );
+}
+
+function calibratedVerdictKey(verdict: string | undefined): ZjStringKey | undefined {
+  if (verdict === "high") return "ai.decision.verdictHigh";
+  if (verdict === "mixed") return "ai.decision.verdictMixed";
+  if (verdict === "low") return "ai.decision.verdictLow";
+  return undefined;
+}
+
+function calibratedVerdictTone(verdict: string | undefined): string {
+  if (verdict === "high") return "bg-ok-soft text-ok";
+  if (verdict === "mixed") return "bg-warning-soft text-warning";
+  if (verdict === "low") return "bg-danger-soft text-danger";
+  return "bg-accent-soft text-accent";
+}
+
+/** ONE decision verdict row: meta line (purpose glyph + label + pills +
+    latency + chevron), the clamped target/question title (hugs content --
+    no reserved min-height slot, 70af60f), and the calibrated summary gauge
+    when a real numeric score/threshold exists. */
+function DecisionRow({
+  decision,
+  open,
+  onToggle,
+  threshold,
+  onCite,
+}: {
+  decision: AiDecision;
+  open: boolean;
+  onToggle: () => void;
+  threshold?: number;
+  onCite?: (n: number) => void;
+}) {
   const t = useZjT();
   const isSub = decision.purpose.startsWith("sub:");
   const purpose = isSub ? decision.purpose.slice(4) : decision.purpose;
   const meta = PURPOSE_META[purpose] ?? DEFAULT_PURPOSE;
   const Icon = meta.icon;
   const payload = asRecord(decision.answer);
-  const verdicts = decisionVerdicts(decision, payload, t);
-  // the depth probe's tier auto-sizing verdict (the wire entry rides
-  // verbatim in `record`): a lookup graded 0 downgrades to the speed
-  // product, a research-project grade upgrades one step -- the row says
-  // so beside the verdict
+  const rowView = useMemo(
+    () =>
+      normalizeDecisionView(decision, {
+        ...(threshold !== undefined ? { threshold } : {}),
+        t: asAiTranslate(t),
+      }),
+    [decision, threshold, t],
+  );
+  const verdicts = decisionVerdicts(decision, payload, t, rowView.items);
+  const primaryItem = rowView.items.find((item) => item.score !== undefined) ?? rowView.items[0];
+  const primaryScore =
+    primaryItem?.score ??
+    (primaryItem?.kind === "noul" && typeof primaryItem.value === "number" ? clamp01(primaryItem.value) : undefined);
+  const primaryThreshold = primaryItem?.threshold ?? rowView.threshold;
+  const primaryPolarity =
+    primaryItem?.polarity === "positive"
+      ? "for"
+      : primaryItem?.polarity === "negative"
+        ? "against"
+        : primaryItem?.polarity;
+  const structuredItems = Boolean(decision.view?.items?.length) || rowView.items.some((item) => item.kind !== "text");
+  const showQuestionLine =
+    Boolean(decision.question) && !rowView.items.some((item) => item.label === decision.question);
+
   const shift =
     typeof decision.record?.downgrade === "string"
       ? { label: "ai_dec_downgrade" as const, mode: decision.record.downgrade }
@@ -530,9 +902,8 @@ function DecisionRow({ decision, open, onToggle }: { decision: AiDecision; open:
   const titleText = decision.target || decision.question || decision.purpose;
   const titleRef = useRef<HTMLSpanElement>(null);
   const [clipped, setClipped] = useState(false);
-  // measure the collapsed clamp: the Show more affordance appears only
-  // when the title actually overflows its two-line box (the open state
-  // unclamps, so measure only while collapsed and keep the verdict then)
+  // measure the collapsed clamp: the toggle affordance appears only when
+  // the title actually overflows two lines (70af60f hug-content contract)
   useEffect(() => {
     if (open) {
       return;
@@ -551,14 +922,14 @@ function DecisionRow({ decision, open, onToggle }: { decision: AiDecision; open:
       ro.disconnect();
     };
   }, [open]);
+
   return (
     <li className="list-none">
       <div
-        className={`overflow-hidden rounded-xl border transition-colors ${
-          open
-            ? "border-accent/35 bg-surface-2/35"
-            : "border-line/80 bg-surface-2/20 hover:border-line hover:bg-surface-2/40"
-        }`}
+        className={cn(
+          "overflow-hidden rounded-field border transition-colors dur-base",
+          open ? "border-accent/40" : "border-line/80 hover:border-line",
+        )}
       >
         <button
           aria-expanded={open}
@@ -567,25 +938,52 @@ function DecisionRow({ decision, open, onToggle }: { decision: AiDecision; open:
           type="button"
         >
           <span className="flex w-full items-center gap-2">
-            <span className="flex min-w-0 max-w-[55%] shrink-0 items-center gap-1.5 text-[11px] font-medium text-ink-3">
-              <Icon aria-hidden="true" className="size-3.5 shrink-0 text-ink-3/80" />
+            <span className="flex min-w-0 max-w-[55%] shrink-0 items-center gap-1.5 text-xs font-medium text-ink-3">
+              <Icon aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
               <span className="truncate">
                 {isSub ? `${t("ai_dec_sub")} · ` : ""}
                 {t(meta.label)}
               </span>
             </span>
-            {verdicts.length > 0 || shiftValid ? (
+            {verdicts.length > 0 || shiftValid || primaryPolarity === "for" || primaryPolarity === "against" ? (
               /* the verdict pills sit left of the latency, right-aligned;
                   too many pills scroll horizontally instead of wrapping */
               <span className={cn(META_ROW_SWIPE, "min-w-0 flex-1")}>
                 <span className="ms-auto inline-flex items-center gap-1.5">
+                  {primaryPolarity === "for" ? (
+                    <span
+                      className={cn(
+                        VERDICT_PILL,
+                        primaryItem?.status === "fail"
+                          ? "bg-danger-soft text-danger"
+                          : primaryItem?.status === "warn"
+                            ? "bg-warning-soft text-warning"
+                            : "bg-ok-soft text-ok",
+                      )}
+                    >
+                      {t("ai.decision.for")}
+                    </span>
+                  ) : primaryPolarity === "against" ? (
+                    <span
+                      className={cn(
+                        VERDICT_PILL,
+                        primaryItem?.status === "fail"
+                          ? "bg-danger-soft text-danger"
+                          : primaryItem?.status === "warn"
+                            ? "bg-warning-soft text-warning"
+                            : "bg-surface-2 text-ink-3",
+                      )}
+                    >
+                      {t("ai.decision.against")}
+                    </span>
+                  ) : null}
                   {verdicts.map((verdict, index) => (
-                    <span className={`${PILL} ${VERDICT_TONE[verdict.tone]}`} key={index}>
+                    <span className={cn(VERDICT_PILL, VERDICT_TONE[verdict.tone])} key={index}>
                       {verdict.text}
                     </span>
                   ))}
                   {shiftValid && shift ? (
-                    <span className={`${PILL} border border-accent/35 text-accent`}>
+                    <span className={cn(VERDICT_PILL, "border border-accent/40 text-accent")}>
                       {t(shift.label, { mode: t(`mode_${shift.mode}` as ZjStringKey) })}
                     </span>
                   ) : null}
@@ -595,37 +993,56 @@ function DecisionRow({ decision, open, onToggle }: { decision: AiDecision; open:
               <span className="min-w-0 flex-1" />
             )}
             {decision.ms ? (
-              <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink-3">{formatMs(decision.ms)}</span>
+              <span className="shrink-0 font-mono text-xs tabular-nums text-ink-3">{formatMs(decision.ms)}</span>
             ) : null}
             <ChevronDown
               aria-hidden="true"
-              className={`size-3.5 shrink-0 text-ink-3 transition-transform ${open ? "rotate-180" : ""}`}
+              className={cn("size-3.5 shrink-0 text-ink-3 transition-transform dur-base", open && "rotate-180")}
             />
           </span>
           <span
-            className={`text-control leading-relaxed text-ink transition-colors group-hover:text-ink ${
-              open ? "" : "line-clamp-2"
-            }`}
+            className={cn("text-sm font-medium leading-relaxed text-ink", open ? "" : "line-clamp-2")}
             dir="auto"
             ref={titleRef}
           >
             {titleText}
           </span>
-          {/* only an actually clamped title pays for the toggle row: the
-              plan rows' left-aligned Snippet control, no reserved blank */}
+          {rowView.items.length <= 1 ? (
+            <ScoreGauge
+              label={titleText}
+              score={primaryScore}
+              status={primaryItem?.status}
+              threshold={primaryThreshold}
+            />
+          ) : null}
           {clipped ? (
             <span className={cn(META_TOGGLE, "text-xs text-ink-3 group-hover:text-ink")}>
               {open ? t("collapse") : t("expand")}
               <ChevronDown
                 aria-hidden="true"
-                className={cn("size-3 shrink-0 transition-transform", open ? "rotate-180" : "")}
+                className={cn("size-3 shrink-0 transition-transform dur-base", open && "rotate-180")}
               />
             </span>
           ) : null}
         </button>
         <Collapse open={open}>
-          <div className="border-t border-line/60 px-2.5 py-2.5">
-            <DecisionBody decision={decision} />
+          <div className="space-y-3 border-t border-line/60 px-3 py-3">
+            {structuredItems ? (
+              <>
+                {showQuestionLine && decision.question ? (
+                  <p className="break-words text-xs leading-relaxed text-ink-3" dir="auto">
+                    {decision.question}
+                  </p>
+                ) : null}
+                {decision.images?.length ? <DecisionImages images={decision.images} /> : null}
+                {rowView.items.map((item, index) => (
+                  <NormalizedItemView item={item} key={item.id ?? item.key ?? index} onCite={onCite} t={t} />
+                ))}
+                <RawDecisionDetails decision={decision} />
+              </>
+            ) : (
+              <DecisionBody decision={decision} />
+            )}
           </div>
         </Collapse>
       </div>
@@ -633,39 +1050,116 @@ function DecisionRow({ decision, open, onToggle }: { decision: AiDecision; open:
   );
 }
 
-export function DecisionsCard({ decisions }: { decisions: AiDecision[] }) {
+export interface DecisionsCardProps {
+  decisions: AiDecision[];
+  /** Optional explicit fallback gate threshold (0..1) from real config. */
+  threshold?: number;
+  labels?: { showMore?: string; showLess?: string };
+  /** Optional citation-locate handler: turns item `#n` source numbers into
+   *  buttons that jump to the matching source card */
+  onCite?: (n: number) => void;
+}
+
+/**
+ * The run's DECISION RESULTS card on cotton paper (`PAPER_CARD`): calibrated
+ * threshold-gauge verdicts with real polarity/status from gate config,
+ * legacy fallback without blank outlines. Newest-first, capped at four
+ * rows with a `Collapse` tail and Show more / Show less below; decision
+ * pills stay beside the latency row.
+ */
+export function DecisionsCard({ decisions, threshold, labels, onCite }: DecisionsCardProps) {
   const t = useZjT();
-  const [openIdx, setOpenIdx] = useState<number | null>(null);
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const { expanded, toggle, hidden } = useCapExpand(decisions.length, 4);
+  const ordered = useMemo(
+    () => decisions.map((decision, originalIndex) => ({ decision, originalIndex })).reverse(),
+    [decisions],
+  );
+  const view = useMemo(
+    () =>
+      normalizeDecisionView({ decisions }, { ...(threshold !== undefined ? { threshold } : {}), t: asAiTranslate(t) }),
+    [decisions, threshold, t],
+  );
+  const summaryKey = calibratedVerdictKey(view.verdict);
+  const judged = view.items.filter(
+    (item) => item.status === "pass" || item.status === "warn" || item.status === "fail",
+  );
+  const passTotal = judged.filter((item) => item.status === "pass").length;
+  const failCount = judged.filter((item) => item.status === "fail").length;
+  const warnCount = judged.filter((item) => item.status === "warn").length;
   if (decisions.length === 0) {
     return null;
   }
-  return (
-    <div className="mb-5">
-      <RunHeader count={decisions.length} icon={Scale} title={t("ai_decisions_card")} />
-      {/* the cap-and-expand is CapList's (newest-first): openIdx keys on
-          the ORIGINAL index, so an open row keeps its identity while the
-          list streams (the reversed VIEW only changes order) */}
-      <CapList
-        cap={4}
-        headClassName="mt-3 space-y-2"
-        items={decisions}
-        listRole
-        renderItem={(decision) => {
-          const idx = decisions.indexOf(decision);
-          return (
-            <DecisionRow
-              decision={decision}
-              key={idx}
-              onToggle={() => {
-                setOpenIdx(openIdx === idx ? null : idx);
-              }}
-              open={openIdx === idx}
-            />
-          );
+  const head = ordered.slice(0, 4);
+  const tail = ordered.slice(4);
+  const rowKey = (entry: { decision: AiDecision; originalIndex: number }) =>
+    entry.decision.id ?? `${entry.decision.purpose}-${entry.originalIndex}`;
+  const renderEntry = (entry: { decision: AiDecision; originalIndex: number }) => {
+    const key = rowKey(entry);
+    return (
+      <DecisionRow
+        decision={entry.decision}
+        key={key}
+        onToggle={() => {
+          setOpenKey(openKey === key ? null : key);
         }}
-        reverse
-        tailClassName="mt-2 space-y-2"
+        onCite={onCite}
+        open={openKey === key}
+        threshold={threshold}
       />
-    </div>
+    );
+  };
+  return (
+    <section aria-label={t("ai_decisions_card")} className={cn(PAPER_CARD, "mb-5 p-3")}>
+      <RunHeader
+        count={decisions.length}
+        icon={Scale}
+        title={t("ai_decisions_card")}
+        trailing={
+          judged.length > 0 ? (
+            <Badge
+              className="ms-auto shrink-0 tabular-nums"
+              tone={failCount > 0 ? "danger" : warnCount > 0 ? "warning" : "ok"}
+              variant="soft"
+            >
+              {t("ai_dec_passed", { a: String(passTotal), b: String(judged.length) })}
+            </Badge>
+          ) : summaryKey ? (
+            <span
+              className={cn(
+                "ms-auto inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium",
+                calibratedVerdictTone(view.verdict),
+              )}
+            >
+              {t(summaryKey)}
+            </span>
+          ) : undefined
+        }
+      />
+      <div className="mt-3 space-y-2" role="list">
+        {head.map(renderEntry)}
+      </div>
+      {tail.length > 0 ? (
+        <Collapse className={expanded ? "mt-2" : ""} open={expanded} unmountAfterHide>
+          <div className="space-y-2" role="list">
+            {tail.map(renderEntry)}
+          </div>
+        </Collapse>
+      ) : null}
+      {hidden > 0 ? (
+        <div className="mt-2 flex justify-start">
+          <button
+            aria-expanded={expanded}
+            className={cn(CHIP_OUTLINE_SM, CHIP_OUTLINE_SM_IDLE, "px-2.5")}
+            onClick={toggle}
+            type="button"
+          >
+            {expanded
+              ? (labels?.showLess ?? t("ai.decision.showLess"))
+              : (labels?.showMore ?? t("ai.decision.showMore"))}
+          </button>
+        </div>
+      ) : null}
+    </section>
   );
 }

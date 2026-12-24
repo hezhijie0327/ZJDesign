@@ -775,15 +775,86 @@ export interface AiSearchArtifact {
   note?: string;
 }
 
+/** Calibrated evidence polarity (`for` / `against` from the gate's real
+    polarity; `positive` / `negative` are accepted wire aliases that
+    `normalizeDecisionView` maps onto `for` / `against`). */
+export type DecisionPolarity = "for" | "against" | "neutral";
+/** Calibrated gate outcome for one item (`info` / `neutral` wire aliases
+    normalize to no status so the UI keeps a neutral fill). */
+export type DecisionStatus = "pass" | "warn" | "fail" | "pending";
+export type AiDecisionItemKind = "noul" | "choice" | "score" | "count" | "text";
+
+/** One calibrated decision item in a decision view. `normalizeDecisionView`
+    always populates `id` and `label`; the optional wire fields mirror the
+    backend's structured `view.items` producer so wire payloads and normalized
+    view models share one type. */
+export interface AiDecisionViewItem {
+  id?: string;
+  key?: string;
+  label?: string;
+  claim?: string;
+  subject?: string;
+  note?: string;
+  detail?: string;
+  label_key?: string;
+  label_params?: Record<string, string | number>;
+  label_text?: string;
+  kind?: AiDecisionItemKind;
+  /** Normalized 0..1 score (noul probability or score / scale_max). Only
+      present when a real numeric value exists -- never a fabricated 0. */
+  score?: number;
+  /** Raw value (noul probability / raw score / choice key / count). */
+  value?: number | string;
+  chosen?: string;
+  probabilities?: Record<string, number>;
+  legend?: Record<string, string>;
+  scale_max?: number;
+  scaleMax?: number;
+  count?: number;
+  /** Gate threshold 0..1 from real gate config (drives marker position). */
+  threshold?: number;
+  confidence?: number;
+  polarity?: DecisionPolarity | "positive" | "negative";
+  status?: DecisionStatus | "info" | "neutral";
+  verdict?: string;
+  /** Related global source numbers (`ref` is the single-source alias). */
+  sources?: number[];
+  citations?: number[];
+  ref?: number;
+}
+
+/** Calibrated decision view consumed by DecisionsCard. */
+export interface AiDecisionView {
+  items: AiDecisionViewItem[];
+  version?: 1;
+  /** Real gate outcome word from the producer (never synthesized prose). */
+  outcome?: string;
+  /** Gate threshold 0..1 shared by the view (when real config provides it). */
+  threshold?: number;
+  /** "high" | "mixed" | "low" (calibrated score vs threshold) or an explicit
+      gate verdict string. Absent when neither score+threshold nor a real
+      verdict field exists. */
+  verdict?: "high" | "mixed" | "low" | (string & {});
+  summary?: string;
+  score?: number;
+}
+
 /** One decision-model call (loop gates or the model's evaluate tool): the
     question asked, the target it was about, and the RAW answer
     (verdicts + probabilities) for click-through. */
 export interface AiDecision {
   purpose: string;
+  /** Optional stable identity for open-row tracking across appends. */
+  id?: string;
   question?: string;
   target?: string;
   answer?: unknown;
   ms?: number;
+  /** Explicit gate threshold (0..1) when the producer stamps it top-level. */
+  threshold?: number;
+  /** Optional calibrated producer view; legacy entries omit it and fall
+      back to answer/record normalization without fabricated thresholds. */
+  view?: AiDecisionView;
   /** the judgment's visual evidence (the evaluate tool's image URLs --
       shared + per-question): the decisions card renders the thumbnails so
       a visual verdict shows what was judged */
@@ -794,7 +865,7 @@ export interface AiDecision {
   /** the name→question-text map the generic verdict renderer labels rows
       with
       (server judgments carry it beside `answers`) */
-  record_questions?: Array<{ name?: unknown; instructions?: unknown }>;
+  record_questions?: Array<{ name?: unknown; instructions?: unknown; why?: unknown }>;
 }
 
 /** The wire's LATE_EVENTS: they trail the settle on purpose and must

@@ -89,7 +89,7 @@ export const memoryView: ToolView = {
         <OldNewBlock danger={action === "forget"} old={old}>
           {action === "update" ? (
             <p className="flex items-start gap-2 text-control" dir="auto">
-              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent/70" />
+              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-strong" />
               <span className="min-w-0 flex-1 break-words text-ink-2">{call.label}</span>
             </p>
           ) : null}
@@ -113,7 +113,7 @@ export const memoryView: ToolView = {
       <ul className="space-y-1">
         {lines.map((line, index) => (
           <BodyRow className="flex items-start gap-2 text-control" key={index}>
-            <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent/70" />
+            <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-strong" />
             <span className="min-w-0 flex-1 break-words text-ink-2" dir="auto">
               {line}
             </span>

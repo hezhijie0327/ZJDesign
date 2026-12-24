@@ -28,7 +28,7 @@ export function ImageGrid({ items, columns = 3, gap, className, onImageClick }: 
     <div className={cn("@container grid grid-cols-2", cols, gap ?? "gap-1.5", className)}>
       {items.map((item, i) => (
         <button
-          className="group relative aspect-square overflow-hidden rounded-lg bg-surface-2"
+          className="group relative aspect-square overflow-hidden rounded-field bg-surface-2"
           key={`${item.src}-${i}`}
           onClick={() => onImageClick?.(i)}
           type="button"

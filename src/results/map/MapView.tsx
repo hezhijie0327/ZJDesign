@@ -3,18 +3,23 @@
 /**
  * Interactive OSM map for map results.  OpenLayers is lazy-loaded only when
  * the user asks for the map (mirrors the upstream MapView client plugin).
+ * Imperative OL colors read tokens via tokenValue (never non-family hexes
+ * or theme-frozen light hexes) and restyle in place on palette flips.
  */
 
-import { CopyButton } from "@hezhijie0327/zjdesign";
-import { reducedMotion } from "@hezhijie0327/zjdesign/hooks";
 import { Crosshair, MapPin } from "lucide-react";
 import type Feature from "ol/Feature.js";
 import type BaseLayer from "ol/layer/Base.js";
 import type { default as OlMap } from "ol/Map.js";
 import type VectorSource from "ol/source/Vector.js";
+import type OlFill from "ol/style/Fill.js";
+import type OlStroke from "ol/style/Stroke.js";
 import { useEffect, useRef, useState } from "react";
+import { CopyButton } from "../../elements/CopyButton/index.ts";
+import { reducedMotion } from "../../hooks/motion.ts";
+import { tokenValue } from "../../hooks/tokenValue.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { PILL } from "../../styles/index.ts";
+import { cn, GLASS, ICON_BTN, PILL } from "../../styles/index.ts";
 
 interface MapResultProps {
   longitude?: string;
@@ -26,22 +31,79 @@ interface MapResultProps {
   autoOpen?: boolean;
 }
 
+function isDarkPalette(): boolean {
+  if (typeof document === "undefined") {
+    return false;
+  }
+  const root = document.documentElement;
+  return root.classList.contains("dark") || root.classList.contains("black");
+}
+
+function withAlpha(color: string, alpha: number): string {
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color.trim());
+  if (!hex) {
+    return color;
+  }
+  let body = hex[1] ?? "";
+  if (body.length === 3) {
+    body = body
+      .split("")
+      .map((ch) => ch + ch)
+      .join("");
+  }
+  const r = Number.parseInt(body.slice(0, 2), 16);
+  const g = Number.parseInt(body.slice(2, 4), 16);
+  const b = Number.parseInt(body.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+/** Token-driven OL palette: --accent stroke / --accent-strong marker fill /
+    --ink rim, with light/dark fallbacks matching tokens.css byte-for-byte. */
+function mapPalette(dark = isDarkPalette()) {
+  const route = tokenValue("--accent", dark) || (dark ? "#ebc264" : "#875b06");
+  const marker = tokenValue("--accent-strong", dark) || (dark ? "#e6b94a" : "#e2b13c");
+  const rim = tokenValue("--ink", dark) || (dark ? "#eee9de" : "#1e1b16");
+  return { route, routeFill: withAlpha(route, 0.15), marker, rim };
+}
+
 export function MapResult({ longitude, latitude, boundingbox, geojson, label, autoOpen = false }: MapResultProps) {
   const [open, setOpen] = useState(autoOpen);
+  const [darkTier, setDarkTier] = useState(isDarkPalette);
   const t = useZjT();
   const containerRef = useRef<HTMLDivElement>(null);
-  // recenter-to-location, wired by the map effect
   const restoreRef = useRef<(() => void) | null>(null);
+  const routeStrokeRef = useRef<OlStroke | null>(null);
+  const routeFillRef = useRef<OlFill | null>(null);
+  const markerFillRef = useRef<OlFill | null>(null);
+  const markerStrokeRef = useRef<OlStroke | null>(null);
   const hasMap = Boolean(longitude && latitude) || Boolean(boundingbox?.length) || Boolean(geojson);
+
+  // Follow html.dark / html.black palette flips without rebuilding the map
+  // (preserving pan/zoom and avoiding an OSM tile reload).
+  useEffect(() => {
+    const root = document.documentElement;
+    const observer = new MutationObserver(() => {
+      setDarkTier(isDarkPalette());
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    const palette = mapPalette(darkTier);
+    routeStrokeRef.current?.setColor(palette.route);
+    routeFillRef.current?.setColor(palette.routeFill);
+    markerFillRef.current?.setColor(palette.marker);
+    markerStrokeRef.current?.setColor(palette.rim);
+  }, [darkTier]);
 
   useEffect(() => {
     if (!open || !containerRef.current) {
       return;
     }
     let instance: OlMap | null = null;
-    // the OpenLayers modules stream in over several awaits — a close during
-    // that window must stop the boot (the map would otherwise mount onto the
-    // detached container and leak)
     let cancelled = false;
 
     void (async () => {
@@ -63,6 +125,7 @@ export function MapResult({ longitude, latitude, boundingbox, geojson, label, au
         return;
       }
 
+      const palette = mapPalette(isDarkPalette());
       const layers: BaseLayer[] = [new TileLayer({ source: new OSM() })];
       let center = fromLonLat([0, 0]);
       let vectorSource: VectorSource<Feature> | null = null;
@@ -77,6 +140,10 @@ export function MapResult({ longitude, latitude, boundingbox, geojson, label, au
         if (cancelled) {
           return;
         }
+        const routeStroke = new StrokeStyle({ color: palette.route, width: 2 });
+        const routeFill = new FillStyle({ color: palette.routeFill });
+        routeStrokeRef.current = routeStroke;
+        routeFillRef.current = routeFill;
         const format = new GeoJSON();
         vectorSource = new VectorSource({
           features: format.readFeatures(geojson, {
@@ -87,12 +154,7 @@ export function MapResult({ longitude, latitude, boundingbox, geojson, label, au
         layers.push(
           new VectorLayer({
             source: vectorSource,
-            style: new Style({
-              // route/area colors are map graphics locked to the tile palette
-              // (readable on every OSM style), not theme surfaces
-              stroke: new StrokeStyle({ color: "#5457d6", width: 2 }),
-              fill: new FillStyle({ color: "rgba(84, 87, 214, 0.15)" }),
-            }),
+            style: new Style({ stroke: routeStroke, fill: routeFill }),
           }),
         );
       }
@@ -108,7 +170,7 @@ export function MapResult({ longitude, latitude, boundingbox, geojson, label, au
         }
       }
 
-      // point results get a location marker (accent dot, theme-styled)
+      // point results get a location marker (accent-strong fill, ink rim)
       if (pointLonLat) {
         const [
           { default: Feature },
@@ -132,15 +194,17 @@ export function MapResult({ longitude, latitude, boundingbox, geojson, label, au
         if (cancelled) {
           return;
         }
+        const markerFill = new Fill({ color: palette.marker });
+        const markerStroke = new Stroke({ color: palette.rim, width: 2 });
+        markerFillRef.current = markerFill;
+        markerStrokeRef.current = markerStroke;
         const marker = new Feature({ geometry: new Point(pointLonLat) });
         marker.setStyle(
           new Style({
             image: new CircleStyle({
               radius: 7,
-              // accent-strong (marker) over ink (rim): matches the theme's
-              // accent dot language; rims stay dark on any tile
-              fill: new Fill({ color: "#fec843" }),
-              stroke: new Stroke({ color: "#201d17", width: 2 }),
+              fill: markerFill,
+              stroke: markerStroke,
             }),
           }),
         );
@@ -206,6 +270,10 @@ export function MapResult({ longitude, latitude, boundingbox, geojson, label, au
     return () => {
       cancelled = true;
       restoreRef.current = null;
+      routeStrokeRef.current = null;
+      routeFillRef.current = null;
+      markerFillRef.current = null;
+      markerStrokeRef.current = null;
       instance?.setTarget(undefined);
     };
   }, [open, longitude, latitude, boundingbox, geojson]);
@@ -218,35 +286,36 @@ export function MapResult({ longitude, latitude, boundingbox, geojson, label, au
     <div className="mt-2">
       <button
         aria-expanded={open}
-        className={`${PILL} gap-1.5 hover:text-ink`}
+        className={cn(PILL, "gap-1.5 hover:text-ink")}
         onClick={() => {
           setOpen((prev) => !prev);
         }}
         type="button"
       >
-        <MapPin className="size-3.5" />
+        <MapPin aria-hidden="true" className="size-3.5" />
         {open ? t("hide_map") : label}
       </button>
       {open ? (
         <div className="relative mt-2">
           <div
-            className="zjs-map h-72 w-full overflow-hidden rounded-2xl border border-line animate-fade-in"
+            className="zjs-map h-72 w-full overflow-hidden rounded-card border border-line bg-surface animate-fade-in"
             ref={containerRef}
           />
           {longitude && latitude ? (
             <CopyButton
-              className="absolute end-2 top-2 z-10 bg-surface font-mono"
+              className={cn(GLASS, "absolute end-2 top-2 z-30 h-8 rounded-full px-2.5 font-mono text-xs")}
               feedback="toast"
-              icon={<MapPin className="size-3 shrink-0" />}
-              label={`${Number(latitude).toFixed(4)}, ${Number(longitude).toFixed(4)}`}
+              icon={<MapPin aria-hidden="true" className="size-3 shrink-0" />}
+              label={t("copy")}
               toastText={t("copied")}
               value={`${latitude}, ${longitude}`}
+              variant="pill"
             />
           ) : null}
           {longitude && latitude ? (
             <button
               aria-label={t("recenter")}
-              className="absolute left-[12px] top-[79px] z-10 grid size-9 place-items-center rounded-full border border-line bg-surface text-ink-2 transition-colors hover:bg-surface-2 hover:text-accent"
+              className={cn(GLASS, ICON_BTN, "absolute left-3 top-18 z-30 bg-glass hover:bg-glass-strong")}
               onClick={() => {
                 restoreRef.current?.();
               }}

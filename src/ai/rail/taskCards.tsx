@@ -1,8 +1,9 @@
-import { escapeHtml } from "@hezhijie0327/zjdesign/print";
 import { Check, ChevronDown, CircleAlert, ListTodo } from "lucide-react";
 import { useState } from "react";
-import { Collapse, PingDot, RunHeader, Snippet } from "../../components/index.ts";
+import { Meter } from "../../atoms/index.ts";
+import { Collapse, PingDot, RunHeader } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
+import { BADGE, BADGE_SOFT_WARNING, CARD_FLAT, CHIP_HOVER, CHIP_TOUCH, cn } from "../../styles/index.ts";
 import type { AiSearchRun } from "../types.ts";
 
 /** Collapsed run-title preview: three lines of text-3xl/leading-tight
@@ -11,31 +12,36 @@ import type { AiSearchRun } from "../types.ts";
     shifts; deep-research briefs pasted as prompts read as a preview +
     expand chip instead of wall-to-wall 30px text. */
 
-export function TaskCard({
-  plan,
-  live,
-  onCiteN,
-}: {
+export interface TaskCardProps {
   plan: AiSearchRun["plan"];
   live: boolean;
   /** the citation-locate chain (chips -> expand -> scroll + flash) for a
       subtask's own source list */
   onCiteN?: (n: number) => void;
-}) {
+  /** Extra classes merged over the default compact hairline card chrome */
+  className?: string;
+  /** Inline progress meter under the header (default true) */
+  showMeter?: boolean;
+}
+
+export function TaskCard({ plan, live, onCiteN, className, showMeter = true }: TaskCardProps) {
   const t = useZjT();
   if (plan.length === 0) {
     return null;
   }
   const done = plan.filter((task) => task.status === "done").length;
   return (
-    <div className="mb-5">
+    <section aria-label={t("ai_task_card")} className={cn(CARD_FLAT, "mb-4 p-3", className)}>
       <RunHeader count={`${done}/${plan.length}`} icon={ListTodo} title={t("ai_task_card")} />
-      <ul className="mt-3 space-y-1.5">
+      {showMeter ? (
+        <Meter ariaLabel={t("ai_task_card")} max={plan.length} trackClassName="mt-2 block h-1 w-full" value={done} />
+      ) : null}
+      <ul className="mt-1.5 divide-y divide-line/50">
         {plan.map((task, index) => (
           <TaskItem key={`${index}-${task.title}`} live={live} onCiteN={onCiteN} task={task} />
         ))}
       </ul>
-    </div>
+    </section>
   );
 }
 
@@ -66,7 +72,7 @@ function TaskItem({
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const sourceCount = task.sources?.length ?? 0;
   return (
-    <li>
+    <li className="py-1.5 first:pt-1 last:pb-0">
       <div className="flex items-start gap-2 text-control">
         <span className="sr-only">
           {t(
@@ -81,35 +87,39 @@ function TaskItem({
         </span>
         <span className="mt-0.5 flex shrink-0 items-center justify-center">
           {task.status === "done" ? (
-            <Check aria-hidden="true" className="size-3 text-ok" />
+            <Check aria-hidden="true" className="size-3.5 text-ok" />
           ) : task.status === "active" ? (
             /* the ping animates ONLY while the run streams: a settled run's
                 never-finished subtask must not leave a permanent animation
                 on the page (the occluded-webview jam feeder) */
             <PingDot live={live} />
           ) : task.status === "missed" ? (
-            <CircleAlert aria-hidden="true" className="size-3 text-warning" />
+            <CircleAlert aria-hidden="true" className="size-3.5 text-warning" />
           ) : (
             <PingDot state="pending" />
           )}
         </span>
-        <div className="min-w-0 flex-1">
-          {/* reserveSpace={false}: plan rows are one-liners — the snippet's
-              fixed 24px toggle slot under each read as unexplained spacing
-              between plan items */}
-          <Snippet
-            contentHtml={escapeHtml(task.title)}
-            reserveSpace={false}
-            textClass={`text-control leading-relaxed ${task.status === "done" ? "text-ink-3" : "text-ink"}`}
-          />
-          {task.status === "missed" ? (
-            <span className="whitespace-nowrap text-xs text-warning">{t("ai_task_missed")}</span>
-          ) : null}
-        </div>
-        {task.status === "done" && sourceCount > 0 ? (
+        <p
+          className={cn(
+            "min-w-0 flex-1 break-words text-control leading-5",
+            task.status === "done" || task.status === "missed"
+              ? "text-ink-3"
+              : task.status === "active"
+                ? "font-medium text-ink"
+                : "text-ink-2",
+          )}
+        >
+          {task.title}
+        </p>
+        {task.status === "missed" ? (
+          <span className={cn(BADGE, BADGE_SOFT_WARNING, "self-center shrink-0 whitespace-nowrap")}>
+            {t("ai_task_missed")}
+          </span>
+        ) : null}
+        {sourceCount > 0 ? (
           <button
             aria-expanded={sourcesOpen}
-            className="flex shrink-0 items-center gap-0.5 text-xs tabular-nums text-ink-3 transition-colors hover:text-accent"
+            className="flex shrink-0 items-center gap-0.5 self-center font-mono text-xs tabular-nums text-ink-3 transition-colors dur-fast hover:text-accent"
             onClick={() => {
               setSourcesOpen(!sourcesOpen);
             }}
@@ -120,16 +130,16 @@ function TaskItem({
             })}
             <ChevronDown
               aria-hidden="true"
-              className={`size-3 transition-transform ${sourcesOpen ? "rotate-180" : ""}`}
+              className={cn("size-3 transition-transform dur-fast", sourcesOpen && "rotate-180")}
             />
           </button>
         ) : null}
       </div>
       <Collapse className={sourcesOpen && sourceCount > 0 ? "mt-1" : ""} open={sourcesOpen && sourceCount > 0}>
-        <div className="flex flex-wrap items-center gap-x-1 gap-y-1 ps-5">
+        <div className="flex flex-wrap items-center gap-1 pt-1 ps-5">
           {(task.sources ?? []).map((n) => (
             <button
-              className="rounded-md border border-line bg-surface-2/50 px-1.5 py-px text-xs leading-4 text-ink-2 transition-colors hover:border-accent/50 hover:text-accent"
+              className={cn(CHIP_TOUCH, CHIP_HOVER, "font-mono tabular-nums")}
               key={n}
               onClick={() => {
                 onCiteN?.(n);

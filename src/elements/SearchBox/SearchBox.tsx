@@ -1,5 +1,5 @@
 import { Search, X } from "lucide-react";
-import type { KeyboardEvent, ReactNode } from "react";
+import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import { TipTapEditor, type TipTapEditorProps } from "../../editor/tiptap/TipTapEditor.tsx";
@@ -49,7 +49,7 @@ export interface SearchBoxProps {
   bare?: boolean;
   /** "capsule" (default): the h-12 pill with the leading magnifier, clear
    *  button and gold submit circle. "panel": the panel-scale filter field —
-   *  a bordered rounded-xl chip with the magnifier and a one-tap clear,
+   *  a bordered rounded-field chip with the magnifier and a one-tap clear,
    *  13px type, no submit, no suggestion list. "bare": the inline form —
    *  no shell chrome, a bare editor surface a wrapping card dresses (the
    *  AI ask composer). */
@@ -242,7 +242,7 @@ export function SearchBox({
         className={cn(
           "flex items-center gap-1",
           isPanel
-            ? "w-full gap-2 rounded-xl border border-line bg-surface px-3 py-2 transition-colors focus-within:border-ink-3/40 focus-within:ring-2 focus-within:ring-accent/30"
+            ? "w-full gap-2 rounded-field border border-line bg-surface px-3 py-2 transition-colors focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25"
             : isBareVariant
               ? cn(
                   "relative w-full gap-1",
@@ -253,7 +253,7 @@ export function SearchBox({
                     : "min-h-9 items-start",
                 )
               : cn(
-                  "rounded-full border border-line bg-surface shadow-card transition-shadow focus-within:border-ink-3/40 focus-within:ring-2 focus-within:ring-accent/30",
+                  "rounded-full border border-line bg-surface shadow-card transition-shadow focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25",
                   bare ? "pe-2 ps-4 py-2" : "h-12 w-full pe-2 ps-5",
                 ),
         )}
@@ -338,7 +338,7 @@ export function SearchBox({
         {!isPanel && !isBareVariant && !bare && (
           <button
             aria-label={submitLabel}
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-strong text-accent-contrast shadow-card transition-colors hover:bg-accent-strong-hover"
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-strong text-accent-contrast shadow-card transition-all dur-base ease-spring hover:bg-accent-strong-hover active:scale-[0.975]"
             type="submit"
           >
             <Search aria-hidden="true" className="size-4.5" />
@@ -349,12 +349,18 @@ export function SearchBox({
       {renderPanel && (panelSuggestions.length > 0 || footer) && (
         <div
           className={cn(
-            "absolute inset-x-0 top-full z-90 mt-2 flex flex-col overflow-hidden",
+            "absolute inset-x-0 top-full z-90 mt-2 flex origin-top flex-col overflow-hidden",
             MENU,
-            closing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
+            closing ? "pointer-events-none animate-glass-out" : "animate-glass-in",
           )}
           ref={panelRef}
-          style={{ maxHeight: panelMax }}
+          style={
+            {
+              maxHeight: panelMax,
+              "--glass-in-x": "0px",
+              "--glass-in-y": "-0.25rem",
+            } as CSSProperties
+          }
         >
           {panelSuggestions.length > 0 ? (
             <div
@@ -370,7 +376,7 @@ export function SearchBox({
                       interactive descendants (activedescendant targets this id) */}
                   <button
                     aria-selected={index === activeIndex}
-                    className={cn(MENU_ROW, "gap-2.5", index === activeIndex && "bg-surface-2")}
+                    className={cn(MENU_ROW, "gap-2.5", index === activeIndex && "bg-surface-2/60")}
                     id={`${listId}-${index}`}
                     onMouseDown={(event) => {
                       // blur fires before click — keep the list mounted through the pick

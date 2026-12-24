@@ -16,9 +16,9 @@ export interface UploadProps {
   label: string;
 }
 
-/** Paper upload: the drop zone — a dashed hairline tray that lights up
- *  (accent-soft + tilt) while a drag rides over it; click opens the file
- *  dialog. Pure intake surface, the transfer is the caller's. */
+/** Paper upload: the drop zone — a straight dashed hairline tray (`rounded-field`)
+ *  that lights up (`border-accent bg-accent-soft`, no paper tilt on controls)
+ *  while a drag rides over it; click opens the file dialog. */
 export function Upload({ onFiles, accept, multiple, disabled, hint, className, label }: UploadProps) {
   const [over, setOver] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
@@ -29,8 +29,8 @@ export function Upload({ onFiles, accept, multiple, disabled, hint, className, l
   return (
     <div
       className={cn(
-        "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-6 text-center transition-all",
-        over ? "rotate-[-0.5deg] border-accent bg-accent-soft" : "border-line bg-surface hover:border-ink-3/40",
+        "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-field border border-dashed p-6 text-center transition-all dur-base focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25 focus-visible:outline-none",
+        over ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-ink-3/50",
         disabled && "pointer-events-none opacity-40",
         className,
       )}

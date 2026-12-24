@@ -1334,5 +1334,10 @@ export const EN = {
   "shortcuts.theme": "Cycle theme",
   "shortcuts.lang": "Switch language",
   "shortcuts.search": "Search components",
+  "demoTitle.ai.chatKit": "ChatBot Kit",
+  "demo.ai.chatKit":
+    "The complete drop-in chat panel: multi-session history, prompt starters, tool activity, partial-body retry and streaming markdown.",
+  "demo.ai.chatKitHint": "Bursty mock wire (5-38 chars / 24ms) · open code streams visibly",
+  "demo.ai.chatKitPlaceholder": "Ask about materials, Python or math...",
 } as const;
 export type StringKey = keyof typeof EN;

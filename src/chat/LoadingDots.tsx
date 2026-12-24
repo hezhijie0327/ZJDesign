@@ -1,21 +1,31 @@
+import { useZjT } from "../i18n/index.ts";
 import { cn } from "../styles/index.ts";
 
 export interface LoadingDotsProps {
   className?: string;
-  /** Accessible label (default "loading") */
+  /** Accessible label (default: t("chat.loadingResponse")) */
   label?: string;
 }
 
-/** LoadingDots: the three-dot typing pulse (the chat pending face) —
- *  activity-conditional by nature; render only while waiting. */
+const DELAYS = ["0ms", "150ms", "300ms"] as const;
+
+/** LoadingDots: the three-dot typing wave (animate-typing, staggered
+ *  0/150/300ms delays; the global reduced-motion gate collapses it).
+ *  Activity-conditional by nature; render only while waiting. */
 export function LoadingDots({ className, label }: LoadingDotsProps) {
+  const t = useZjT();
   return (
-    <span aria-label={label ?? "loading"} className={cn("inline-flex items-center gap-1", className)} role="status">
-      {[0, 1, 2].map((i) => (
+    <span
+      aria-label={label ?? t("chat.loadingResponse")}
+      className={cn("inline-flex items-center gap-1", className)}
+      role="status"
+    >
+      {DELAYS.map((delay) => (
         <span
-          className="size-1.5 animate-pulse rounded-full bg-ink-3"
-          key={i}
-          style={{ animationDelay: `${i * 0.24}s` }}
+          aria-hidden="true"
+          className="size-1.5 animate-typing rounded-full bg-ink-3"
+          key={delay}
+          style={{ animationDelay: delay }}
         />
       ))}
     </span>

@@ -2,7 +2,7 @@ import { Check } from "lucide-react";
 import { useId, useMemo, useRef, useState } from "react";
 
 import { type Hsv, hexToHsv, hsvToHex } from "../../lib/color.ts";
-import { cn, INPUT } from "../../styles/index.ts";
+import { cn, INPUT, INPUT_IDLE, INPUT_INVALID } from "../../styles/index.ts";
 import { type ColorSwatch, ColorSwatches } from "../ColorSwatches/index.ts";
 import { Popover } from "../Popover/index.ts";
 
@@ -97,7 +97,7 @@ export function ColorPicker({
       <button
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        className={cn(INPUT, "inline-flex h-10 items-center gap-2 px-3 hover:border-ink-3/40")}
+        className={cn(INPUT, INPUT_IDLE, "inline-flex h-10 items-center gap-2")}
         disabled={disabled}
         id={id}
         onClick={() => setOpen((v) => !v)}
@@ -105,7 +105,7 @@ export function ColorPicker({
         type="button"
       >
         <span className="size-4 rounded-full border border-line" style={{ background: current }} />
-        <span className="font-mono text-xs">{current}</span>
+        <span className="font-mono text-control">{current}</span>
       </button>
       <Popover
         align="start"
@@ -169,9 +169,11 @@ export function ColorPicker({
           >
             <input
               aria-label={label}
+              aria-invalid={!hexValid}
               className={cn(
-                "h-8 w-full min-w-0 rounded-lg border bg-surface px-2 font-mono text-xs uppercase transition-colors outline-none focus:ring-2 focus:ring-accent/30",
-                hexValid === false ? "border-danger/60" : "border-line focus:border-ink-3/40",
+                INPUT,
+                "h-9 w-full min-w-0 px-2 font-mono uppercase",
+                hexValid === false ? INPUT_INVALID : INPUT_IDLE,
               )}
               onChange={(event) => {
                 setHexDraft(event.target.value);

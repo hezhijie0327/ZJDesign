@@ -1,5 +1,6 @@
+export { createStreamBlockCache, type StreamBlockCache, useIncrementalBlocks } from "./blockCache.ts";
 export { type StreamBlock, splitBlocks } from "./blockSplit.ts";
-export { CODE_LANGS, CodeCard } from "./CodeCard.tsx";
+export { CODE_LANGS, CodeCard, type CodeCardProps } from "./CodeCard.tsx";
 export { deckCallouts } from "./deckCallouts.ts";
 export { decodeEntities, escapeAttr, escapeHtml } from "./escapeHtml.ts";
 export { GeoBlock } from "./GeoBlock.tsx";
@@ -15,6 +16,7 @@ export {
   renderDeckEmbed,
 } from "./marpCompile.ts";
 export { inlineMdHtml, MD } from "./md.ts";
+export { type OpenTailView, openTailView } from "./openTail.ts";
 export { PlantUmlBlock } from "./PlantUmlBlock.tsx";
 export { mountDeckIslands, Prose, type ProseLabels, type ProseProps } from "./Prose.tsx";
 export {
@@ -35,7 +37,14 @@ export {
 export { rehypeRawAllow } from "./rawHtml.ts";
 export { StlBlock } from "./StlBlock.tsx";
 export { Streamdown, type StreamdownProps } from "./Streamdown.tsx";
+export {
+  StreamingBlocks,
+  type StreamingBlocksProps,
+  StreamingMarkdown,
+  type StreamingMarkdownProps,
+} from "./StreamingMarkdown.tsx";
 export { type CodeHighlighterOptions, createCodeHighlighter, SHIKI_DARK, SHIKI_LIGHT } from "./shiki.ts";
 export { extractToc, slugifyHeading, type TocItem as SlugTocItem } from "./slug.ts";
 export { type SmoothPreset, settleRevealBound, useSmoothText } from "./smoothText.ts";
 export { rehypeStreamChars } from "./streamChars.ts";
+export { computeRevealCount, STREAM_REVEAL, useStreamReveal } from "./streamReveal.ts";

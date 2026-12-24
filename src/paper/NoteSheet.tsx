@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { cn, DIVIDE_LIST } from "../styles/index.ts";
-import { Tape, type TapeCorner } from "./Tape.tsx";
+import { PaperSheet } from "../elements/PaperSheet/index.ts";
+import type { TapeCorner } from "./Tape.tsx";
 
 export interface NoteTapeProps {
   /** Tape placement; omitted = the deterministic default corner */
@@ -17,8 +17,12 @@ export interface NoteSheetProps {
   tape?: NoteTapeProps;
   /** Several tapes (a two-corner press); `tape` stays the single-tape sugar */
   tapes?: NoteTapeProps[];
-  /** Deterministic slight tilt: "ccw" = -rotate-[0.35deg], "cw" = rotate-[0.35deg] */
-  tilt?: "ccw" | "cw";
+  /** Tilt mode: "none" (default straight), "ccw" -0.35deg, "cw" +0.35deg, "auto" torque-aware */
+  tilt?: "none" | "ccw" | "cw" | "auto";
+  /** Optional 28px rules (static lists only); default false (unruled cotton paper) */
+  ruled?: boolean;
+  /** Flat unruled paper alias */
+  blank?: boolean;
   /** The note body divides its rows (DIVIDE_LIST) */
   list?: boolean;
   /** Note body classes (padding etc.) */
@@ -26,16 +30,21 @@ export interface NoteSheetProps {
   children?: ReactNode;
 }
 
-/** Paper note sheet (§7 idiom): torn-edge note + optional tape, with the
- *  rotation carried by the outer layer — the torn-edge clip-path clips its
- *  children, so tape hovering off the paper must sit outside the note. */
-export function NoteSheet({ tape, tapes, tilt, list, className, children }: NoteSheetProps) {
+/** Compatibility wrapper over PaperSheet (./paper): same tape/tilt/list props,
+ *  now sharing the unclipped `.paper-contour` + unruled `.paper-note` structure. */
+export function NoteSheet({
+  tape,
+  tapes,
+  tilt = "none",
+  ruled = false,
+  blank = false,
+  list = false,
+  className,
+  children,
+}: NoteSheetProps) {
   return (
-    <div className={cn("relative", tilt === "ccw" && "-rotate-[0.35deg]", tilt === "cw" && "rotate-[0.35deg]")}>
-      {(tapes ?? (tape ? [tape] : [])).map((t) => (
-        <Tape className={cn("bg-accent-soft/80", t.className)} corner={t.corner} key={t.seed} seed={t.seed} />
-      ))}
-      <div className={cn("paper-note", list && DIVIDE_LIST, className)}>{children}</div>
-    </div>
+    <PaperSheet blank={blank} className={className} list={list} ruled={ruled} tape={tape} tapes={tapes} tilt={tilt}>
+      {children}
+    </PaperSheet>
   );
 }

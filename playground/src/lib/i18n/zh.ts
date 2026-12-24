@@ -1271,4 +1271,8 @@ export const ZH: Record<StringKey, string> = {
   "shortcuts.theme": "循环主题",
   "shortcuts.lang": "切换语言",
   "shortcuts.search": "搜索组件",
+  "demoTitle.ai.chatKit": "ChatBot Kit",
+  "demo.ai.chatKit": "完整开箱即用的对话面板：多会话历史、开场引导、工具调用、中断重试与流式 Markdown。",
+  "demo.ai.chatKitHint": "突发模拟流（每 24ms 5–38 字）· 代码边生成边可见",
+  "demo.ai.chatKitPlaceholder": "聊聊材质、Python 或数学…",
 } as const;

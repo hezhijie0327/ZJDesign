@@ -47,14 +47,23 @@ describe("Pagination", () => {
     expect(screen.queryByRole("navigation")).toBeNull();
   });
 
-  it("shows the 11-page window from page 1 and marks the current page", () => {
+  it("unknown total renders only verified neighbours (never speculative future pages)", () => {
     render(<Pagination hasNext={true} onPageChange={() => {}} page={1} variant="labeled" />);
     const nav = screen.getByRole("navigation");
-    // window 1..11, no prev arrow on page 1
-    expect(nav.textContent).toContain("11");
-    expect(screen.queryByText("12")).toBeNull();
+    expect(nav.textContent).toContain("1");
+    expect(nav.textContent).toContain("2");
+    expect(nav.textContent).not.toContain("3");
+    expect(nav.textContent).not.toContain("11");
     expect(screen.queryByLabelText("Previous page")).toBeNull();
     expect(screen.getByText("1").getAttribute("aria-current")).toBe("page");
+  });
+
+  it("stops numeric pages at the current page when hasNext is false", () => {
+    render(<Pagination hasNext={false} onPageChange={() => {}} page={3} variant="labeled" />);
+    expect(screen.getByText("3").getAttribute("aria-current")).toBe("page");
+    expect(screen.getByText("2")).toBeTruthy();
+    expect(screen.queryByText("4")).toBeNull();
+    expect(screen.queryByLabelText("Next page")).toBeNull();
   });
 
   it("clamps the window to a known total and keeps both arrows", () => {
@@ -64,11 +73,13 @@ describe("Pagination", () => {
     expect(screen.getByLabelText("Next page")).toBeTruthy();
   });
 
-  it("slides the window on an unknown total", () => {
+  it("slides the verified past window on an unknown total", () => {
     render(<Pagination onPageChange={() => {}} page={20} />);
     expect(screen.getByText("16")).toBeTruthy();
     expect(screen.getByText("20").getAttribute("aria-current")).toBe("page");
     expect(screen.queryByText("15")).toBeNull();
+    expect(screen.queryByText("21")).toBeNull();
+    expect(screen.getByText("1")).toBeTruthy();
   });
 
   it("hides the next arrow once the last known page is current", () => {
@@ -78,9 +89,36 @@ describe("Pagination", () => {
 
   it("reports the clicked page", () => {
     const onPageChange = vi.fn();
-    render(<Pagination onPageChange={onPageChange} page={2} />);
-    fireEvent.click(screen.getByText("5"));
-    expect(onPageChange).toHaveBeenCalledWith(5);
+    render(<Pagination hasNext={true} onPageChange={onPageChange} page={2} />);
+    fireEvent.click(screen.getByText("3"));
+    expect(onPageChange).toHaveBeenCalledWith(3);
+  });
+
+  it("hrefFor renders real links, intercepts plain clicks for SPA and leaves modifier clicks to browser", () => {
+    const onPageChange = vi.fn();
+    render(
+      <Pagination
+        hasNext={true}
+        hrefFor={(p) => `/search?q=x&pageno=${p}`}
+        onPageChange={onPageChange}
+        page={2}
+        variant="labeled"
+      />,
+    );
+    const link3 = screen.getByText("3").closest("a") as HTMLAnchorElement;
+    expect(link3).toBeTruthy();
+    expect(link3.getAttribute("href")).toBe("/search?q=x&pageno=3");
+    expect(link3.getAttribute("aria-current")).toBeNull();
+    const current = screen.getByText("2").closest("a") as HTMLAnchorElement;
+    expect(current.getAttribute("aria-current")).toBe("page");
+
+    fireEvent.click(link3, { ctrlKey: true });
+    expect(onPageChange).not.toHaveBeenCalled();
+
+    fireEvent.click(link3);
+    expect(onPageChange).toHaveBeenCalledWith(3);
+    fireEvent.click(current);
+    expect(onPageChange).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -9,6 +9,7 @@ import {
 } from "../../crypto/index.ts";
 import { CopyButton } from "../../elements/CopyButton/index.ts";
 import { SectionHeading } from "../../elements/SectionHeading/index.ts";
+import { animateScroll } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { PrintButton } from "../../print/PrintButton.tsx";
 import { LockScreen, type LockScreenLabels } from "../LockScreen/index.ts";
@@ -105,8 +106,9 @@ export function SealedDossier({
       const appBar = document.querySelector(".app-bar");
       const clear = (appBar?.getBoundingClientRect().height ?? 0) + 40;
       if (top < clear) {
-        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        window.scrollBy({ top: top - clear, behavior: reduced ? "instant" : "smooth" });
+        // animateScroll tweens with instant frames and jumps immediately
+        // under reduced motion (DESIGN.md §6 programmatic scroll contract)
+        animateScroll(window, { top: window.scrollY + top - clear });
       }
     }
   }, [sheet]);
@@ -150,9 +152,10 @@ export function SealedDossier({
               </>
             }
             fallbackName={post.title}
+            needsKatex={post.needsKatex}
             postmark={post.date?.slice(0, 7).replaceAll("-", ".")}
             postmarkLabel={postmarkLabel}
-            renderProse={(html) => renderProse(html)}
+            renderProse={renderProse}
             sheet={sheet}
             unitLabels={{
               age: labels.units?.age ?? t("dossier.ageUnit"),

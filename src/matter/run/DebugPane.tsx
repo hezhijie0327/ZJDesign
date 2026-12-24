@@ -42,7 +42,7 @@ export function DebugPane({
     <div className={cn("mt-1", className)}>
       <div className="px-1 pb-1 text-xs font-medium text-ink-3">{label}</div>
       <div className="group relative">
-        <div className={cn(READ_PANE, maxH, "overflow-y-auto overscroll-contain", error && "text-danger/90")} dir={dir}>
+        <div className={cn(READ_PANE, maxH, "overflow-y-auto overscroll-contain", error && "text-danger")} dir={dir}>
           {content}
         </div>
         <button

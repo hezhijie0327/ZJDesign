@@ -83,8 +83,8 @@ export function CodeDiff({ before, after, filename, context = 3, className }: Co
             {rows.map((row, i) => (
               <tr
                 className={cn(
-                  row.kind === "add" && "bg-ok/10 text-ok",
-                  row.kind === "del" && "bg-danger/10 text-danger",
+                  row.kind === "add" && "bg-ok-soft text-ok",
+                  row.kind === "del" && "bg-danger-soft text-danger",
                   row.kind === "gap" && "bg-surface-2/60 text-ink-3",
                 )}
                 key={i}

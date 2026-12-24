@@ -9,6 +9,7 @@
 export * from "./AppsGrid.tsx";
 export * from "./answers/AnswerSurface.tsx";
 export * from "./answers/Answers.tsx";
+export { ANSWER_CELL, ANSWER_HIGHLIGHT } from "./answers/answerStyles.ts";
 export * from "./answers/Calculator.tsx";
 export * from "./answers/DirectAnswer.tsx";
 export * from "./answers/Stock.tsx";
@@ -19,6 +20,7 @@ export * from "./CacheUrlProvider.tsx";
 export * from "./CardList.tsx";
 export { tryEvaluateExpression } from "./calculator.ts";
 export * from "./cardParts.tsx";
+export { RESULT_CARD } from "./cardParts.tsx";
 export * from "./cards/CodeCard.tsx";
 export * from "./cards/DefaultCard.tsx";
 export * from "./cards/DictionaryCard.tsx";

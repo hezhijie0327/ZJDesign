@@ -15,13 +15,11 @@ export interface MediaEmbedProps {
  *  player origins. */
 export function MediaEmbed({ src, title, lazy = true, className }: MediaEmbedProps) {
   return (
-    <div
-      className={cn("my-3 aspect-video w-full overflow-hidden rounded-xl border border-line bg-surface-2", className)}
-    >
+    <div className={cn("my-3 aspect-video w-full overflow-hidden rounded-card border border-line bg-black", className)}>
       <iframe
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         allowFullScreen
-        className="h-full w-full"
+        className="h-full w-full rounded-[calc(var(--radius-card)-1px)]"
         loading={lazy ? "lazy" : undefined}
         referrerPolicy="strict-origin-when-cross-origin"
         sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"

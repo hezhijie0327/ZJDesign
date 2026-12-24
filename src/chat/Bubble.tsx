@@ -26,9 +26,11 @@ export function Bubble({ placement = "start", tone = "paper", children, classNam
       className={cn(
         BUBBLE,
         placement === "end" ? BUBBLE_END : BUBBLE_START,
-        tone === "accent" ? BUBBLE_ACCENT : BUBBLE_PAPER,
+        tone === "accent" ? cn(BUBBLE_ACCENT, "leading-relaxed") : BUBBLE_PAPER,
+        "break-words",
         className,
       )}
+      dir="auto"
     >
       {children}
     </div>

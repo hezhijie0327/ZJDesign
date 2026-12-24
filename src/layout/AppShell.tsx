@@ -1,9 +1,9 @@
 import { Menu, X } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 
 import { IconButton } from "../atoms/IconButton/index.ts";
 import { ProgressBar } from "../atoms/ProgressBar/index.ts";
-import { MobileMenu } from "../elements/MobileMenu/index.ts";
+import { useExitPresence, useScrollLock } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { cn } from "../styles/index.ts";
 import { BackToTop } from "./BackToTop.tsx";
@@ -75,22 +75,35 @@ export function AppShell({
 }: AppShellProps) {
   const t = useZjT();
   const [menuOpen, setMenuOpen] = useState(false);
-  // route changes re-render the tree; closing on navigation stays the
-  // menu content's own job (item handlers call their own closes) — the
-  // shell only guarantees Escape and outside dismissal
+  const sheetId = `zj-sheet-${useId().replaceAll(":", "")}`;
+  const { render: sheetRender, closing: sheetClosing } = useExitPresence(menuOpen);
+  useScrollLock(menuOpen);
+
+  // Escape, outside click (the scrim below) and hash navigation close the
+  // sheet; useExitPresence holds it mounted for the 150ms glass-out exit.
   useEffect(() => {
     if (!menuOpen) {
       return;
     }
     const onHash = () => setMenuOpen(false);
+    const onKeydown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+      }
+    };
     window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
+    window.addEventListener("keydown", onKeydown);
+    return () => {
+      window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("keydown", onKeydown);
+    };
   }, [menuOpen]);
   const resolvedSkip = skipLabel === true ? t("misc.skipToContent") : skipLabel || undefined;
   const resolvedBackToTop = backToTopLabel === true ? t("misc.backToTop") : backToTopLabel || undefined;
   const resolvedMenuLabel = menuLabel ?? t("nav.mobileNav");
   const burger = menu ? (
     <IconButton
+      aria-controls={sheetId}
       aria-expanded={menuOpen}
       aria-label={resolvedMenuLabel}
       className="lg:hidden"
@@ -127,10 +140,33 @@ export function AppShell({
           {brand}
         </NavBar>
       )}
-      {menu ? (
-        <MobileMenu label={resolvedMenuLabel} onClose={() => setMenuOpen(false)} open={menuOpen}>
-          {menu}
-        </MobileMenu>
+      {menu && sheetRender ? (
+        <div className="fixed inset-x-0 bottom-0 top-[calc(3.5rem+env(safe-area-inset-top))] z-40 lg:hidden">
+          <div
+            aria-hidden="true"
+            className={cn(
+              "absolute inset-0 bg-scrim-modal backdrop-blur-scrim transition-opacity dur-fast",
+              sheetClosing ? "pointer-events-none opacity-0" : "opacity-100",
+            )}
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) {
+                setMenuOpen(false);
+              }
+            }}
+            role="presentation"
+          />
+          <nav
+            aria-label={resolvedMenuLabel}
+            className={cn(
+              "relative max-h-full overflow-y-auto overscroll-contain border-b border-glass-line bg-glass-strong p-3 shadow-glass backdrop-blur-glass backdrop-saturate-125",
+              sheetClosing ? "animate-glass-out pointer-events-none" : "animate-glass-in",
+            )}
+            id={sheetId}
+            inert={sheetClosing}
+          >
+            <div className="flex flex-col py-1">{menu}</div>
+          </nav>
+        </div>
       ) : null}
       <main className={cn("min-w-0 flex-1", className)} id={mainId} tabIndex={-1}>
         {children}

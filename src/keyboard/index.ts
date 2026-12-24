@@ -1,4 +1,4 @@
-export { KEYCAP_ACTION, KEYCAP_SPECIAL, Keycap, type KeycapBoard } from "./Keycap.tsx";
+export { KEYCAP_ACTION, KEYCAP_SPECIAL, Keycap, type KeycapBoard, type KeycapProps } from "./Keycap.tsx";
 export { KeyboardReport } from "./keyboardReport.ts";
 export { getKeycode, getModifierBit, isModifier, KeycodeMap, ModifierBits, ModifierMap } from "./keymap.ts";
 export {

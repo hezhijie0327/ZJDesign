@@ -50,10 +50,11 @@ export interface TipTapEditorProps {
   /** Ref to the contenteditable surface (hosts focus it programmatically) */
   editableRef?: Ref<HTMLDivElement>;
   /** Extra props for the input surfaces: the static input attributes
-   *  (role, spellcheck, autocapitalize, aria-label…) land on the
-   *  contenteditable itself, the dynamic combobox state
-   *  (aria-activedescendant / aria-expanded / aria-controls) lands on the
-   *  wrapper that React re-patches per render. */
+   *  (spellcheck, autocapitalize, aria-label…) land on the contenteditable
+   *  itself, the combobox attributes (aria-activedescendant / aria-expanded /
+   *  aria-controls — plus role and aria-autocomplete when role is
+   *  "combobox") land together on the wrapper so the combobox role and its
+   *  required ARIA state live on ONE element. */
   editableProps?: Omit<
     HTMLAttributes<HTMLDivElement>,
     "className" | "style" | "ref" | "children" | "defaultValue" | "defaultChecked" | "suppressContentEditableWarning"
@@ -147,8 +148,14 @@ function splitEditableProps(props: HTMLAttributes<HTMLDivElement> | undefined): 
 } {
   const staticAttrs: Record<string, unknown> = {};
   const dynamicAttrs: Record<string, unknown> = {};
+  const isCombobox = props?.role === "combobox";
   for (const [key, val] of Object.entries(props ?? {})) {
-    if (key === "aria-activedescendant" || key === "aria-expanded" || key === "aria-controls") {
+    if (
+      key === "aria-activedescendant" ||
+      key === "aria-expanded" ||
+      key === "aria-controls" ||
+      (isCombobox && (key === "role" || key === "aria-autocomplete"))
+    ) {
       dynamicAttrs[key] = val;
     } else {
       staticAttrs[key] = val;
@@ -389,7 +396,12 @@ export function TipTapEditor({
   }, [editor, editableRef]);
 
   return (
-    <div className={cn("group relative", className)} {...dynamicAttrs} onKeyDownCapture={onKeyDownCapture}>
+    <div
+      className={cn("group relative", className)}
+      {...dynamicAttrs}
+      aria-label={editableProps?.role === "combobox" ? String(dynamicAttrs["aria-label"] ?? label) : undefined}
+      onKeyDownCapture={onKeyDownCapture}
+    >
       {toolbar && editor ? <TipTapToolbar editor={editor} /> : null}
       {toolbar && editor ? <TipTapSlashMenu editor={editor} /> : null}
       {editor ? <TipTapMentionMenu editor={editor} people={mentionPeople ?? []} /> : null}

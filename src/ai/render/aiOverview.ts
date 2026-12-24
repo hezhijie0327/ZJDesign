@@ -20,9 +20,8 @@ export interface AiSourceMeta {
   t: string;
   /** result url — the panel's external-open icon */
   u: string;
-  /** the run's global registry n (run-path metas carry it; the classic
-      overview's positional array does not) — the document-local citation
-      map matches rows by it (citedSourceRows) */
+  /** the source's explicit citation number [n] — every builder stamps it
+      so chips resolve by `n` (sourceByNumber), never by array position */
   n?: number;
   /** recalled from the browser's knowledge base (a reader-cache page
       head) — no in-page result card exists, so the citation chip opens
@@ -101,6 +100,7 @@ export function aiSourceMeta(
     if (entry.kind === "result") {
       const result = entry.result;
       out.push({
+        n: entry.n,
         domain: resultHost(result.url, result.netloc, true),
         favicon: result.favicon || "",
         t: result.title_text.slice(0, 200),
@@ -113,6 +113,7 @@ export function aiSourceMeta(
       const box = entry.infobox;
       const url = box.urls?.[0]?.url ?? "";
       out.push({
+        n: entry.n,
         domain: url ? resultHost(url, undefined, true) : "",
         favicon: "",
         t: (box.title || htmlToText(box.content_html)).slice(0, 200),
@@ -124,6 +125,7 @@ export function aiSourceMeta(
     }
     if (entry.kind === "answer") {
       out.push({
+        n: entry.n,
         domain: entry.answer.engine ?? "",
         favicon: "",
         t: entry.answer.answer.trim().slice(0, 200),
@@ -135,6 +137,7 @@ export function aiSourceMeta(
     }
     const hit = entry.hit;
     out.push({
+      n: entry.n,
       domain: resultHost(hit.url, undefined, true),
       favicon: "",
       t: hit.title.slice(0, 200),

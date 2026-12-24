@@ -5,6 +5,7 @@ import { ClickToCopy } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { cn, META } from "../../styles/index.ts";
 import { type CalculationAnswer, tryEvaluateExpression } from "../calculator.ts";
+import { ANSWER_CELL, ANSWER_HIGHLIGHT } from "./answerStyles.ts";
 
 /** Interactive calculator for the "calculator" plugin: the query-detected
     expression seeds the display and the keypad keeps evaluating live, like
@@ -47,10 +48,8 @@ export function CalculatorAnswer({ calc }: { calc: CalculationAnswer }) {
     { label: ".", insert: "." },
   ];
   return (
-    // no source url → uncarded answer tier (gray expression, 4xl value,
-    // border-b divider), the keypad follows beneath
-    <div className="animate-fade-up rounded-2xl border border-accent/25 bg-accent-soft/50 px-4 py-3">
-      <div className="rounded-xl bg-surface-2/60 px-4 py-2 text-end">
+    <div className={cn(ANSWER_HIGHLIGHT, "animate-fade-in")}>
+      <div className={cn(ANSWER_CELL, "px-4 py-2 text-end")}>
         <p className={cn(META, "truncate")} dir="ltr">
           {expression}
           {result ? " =" : ""}
@@ -64,13 +63,15 @@ export function CalculatorAnswer({ calc }: { calc: CalculationAnswer }) {
       <div className="mt-3 grid grid-cols-5 gap-2">
         {keys.map((key) => (
           <button
-            className={`h-11 rounded-xl text-sm transition-colors ${
+            className={cn(
+              "h-11 rounded-field text-sm transition-colors dur-fast",
               key.kind === "eq"
                 ? "row-span-2 bg-accent-strong text-base text-accent-contrast hover:bg-accent-strong-hover"
                 : key.kind === "op"
-                  ? "bg-surface-2 text-accent hover:bg-line/40"
-                  : "bg-surface-2 text-ink hover:bg-line/40"
-            } ${key.span ?? ""}`}
+                  ? "bg-surface text-accent hover:bg-accent-soft"
+                  : "bg-surface text-ink hover:bg-surface-2",
+              key.span,
+            )}
             key={key.label}
             onClick={() => {
               if (key.action) {

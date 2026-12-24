@@ -42,7 +42,7 @@ export const recordFindingsView: ToolView = {
             : [];
           return (
             <BodyRow className="flex items-start gap-2" key={index}>
-              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent/70" />
+              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-strong" />
               <div className="min-w-0 flex-1">
                 <Snippet
                   contentHtml={inlineMdHtml(String(fact.text ?? ""))}

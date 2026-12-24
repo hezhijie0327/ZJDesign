@@ -82,7 +82,7 @@ export function delegateImgFallback(container: HTMLElement): () => void {
       <FailedImage
         alt={img.alt}
         caption={(slot?.height ?? 0) >= CAPTION_MIN_HEIGHT}
-        className={cn("rounded-lg border border-line", !slot && "px-4 py-8")}
+        className={cn("rounded-field border border-line", !slot && "px-4 py-8")}
         style={{
           ...(slot && { aspectRatio: `${slot.width} / ${slot.height}`, maxWidth: "100%", width: slot.width }),
           marginBottom,

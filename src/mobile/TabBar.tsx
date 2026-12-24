@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { cn } from "../styles/index.ts";
+import { cn, PRESS } from "../styles/index.ts";
 import { SafeArea } from "./SafeArea.tsx";
 
 export interface TabBarItem {
@@ -16,12 +16,18 @@ export interface TabBarProps {
   className?: string;
 }
 
-/** TabBar: the mobile bottom tab strip (SHEET ground, safe-area padded via
- *  the SafeArea it composes) — icon over label, the active tab in the
- *  accent ink. */
+/** TabBar: the mobile bottom tab strip (floating-chrome glass ground,
+ *  safe-area padded via the SafeArea it composes) — icon over label, the
+ *  active tab in the accent ink. */
 export function TabBar({ items, activeKey, onPick, className }: TabBarProps) {
   return (
-    <nav aria-label="tabs" className={cn("border-t border-line bg-surface", className)}>
+    <nav
+      aria-label="tabs"
+      className={cn(
+        "border-t border-glass-line bg-glass shadow-glass backdrop-blur-glass backdrop-saturate-125",
+        className,
+      )}
+    >
       <SafeArea edges="bottom">
         <div className="mx-auto flex max-w-lg">
           {items.map((item) => {
@@ -30,7 +36,8 @@ export function TabBar({ items, activeKey, onPick, className }: TabBarProps) {
               <button
                 aria-current={on ? "page" : undefined}
                 className={cn(
-                  "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-micro transition-colors",
+                  "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-field text-micro",
+                  PRESS,
                   on ? "text-accent" : "text-ink-3 hover:text-ink",
                 )}
                 key={item.key}

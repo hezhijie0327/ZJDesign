@@ -5,7 +5,9 @@ import { ShieldAlert, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { ClickToCopy } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
+import { cn } from "../../styles/index.ts";
 import type { DirectAnswerData } from "../types.ts";
+import { ANSWER_CELL } from "./answerStyles.ts";
 
 type ConnectivityData = Extract<DirectAnswerData, { kind: "tor_check" | "self" }>;
 
@@ -31,7 +33,7 @@ function IpCheck({
 }) {
   const t = useZjT();
   return (
-    <div className={`bg-surface-2/60 ${compact ? "rounded-lg px-3 py-2" : "rounded-xl px-4 py-3"}`}>
+    <div className={cn(ANSWER_CELL, compact ? "px-3 py-2" : "px-4 py-3")}>
       <p className={`flex items-center gap-2 text-xs ${tone}`}>
         <span className="shrink-0">{glyph}</span>
         <span className="min-w-0 truncate" dir="auto">
@@ -92,7 +94,7 @@ export function ConnectivityAnswer({ data, compact }: { data: ConnectivityData; 
   }
   // the user-agent variant: a paragraph, not an address
   return (
-    <div className={`bg-surface-2/60 ${compact ? "rounded-lg px-3 py-2" : "rounded-xl px-4 py-3"}`}>
+    <div className={cn(ANSWER_CELL, compact ? "px-3 py-2" : "px-4 py-3")}>
       <p className="flex items-center gap-2 text-xs text-ink-3">
         <UserRound className="size-4 shrink-0" />
         <span className="min-w-0 truncate">{data.label}</span>

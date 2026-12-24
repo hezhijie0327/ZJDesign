@@ -1,0 +1,312 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { act, cleanup, fireEvent, render, renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { MotionProvider } from "../src/elements/Block/MotionProvider.tsx";
+import { Collapse } from "../src/elements/Collapse/Collapse.tsx";
+import { Switch } from "../src/elements/Switch/Switch.tsx";
+import { ThemeToggle } from "../src/elements/ThemeToggle/index.ts";
+import { useMotionAllowed } from "../src/hooks/motion.ts";
+import { THEME_BOOTSTRAP, THEME_COLOR_BLACK, THEME_COLOR_DARK, THEME_COLOR_LIGHT } from "../src/hooks/theme.ts";
+import { useExitPresence } from "../src/hooks/useExitPresence.ts";
+import { bodyScrollLockCount, lockBodyScroll, unlockBodyScroll } from "../src/lib/scrollLock.ts";
+import { DUR, EASE_OUT } from "../src/motion.ts";
+import * as fragments from "../src/styles/fragments.ts";
+import { cn } from "../src/styles/index.ts";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const TOKENS_DIR = join(HERE, "..", "src", "tokens");
+const tokensCss = readFileSync(join(TOKENS_DIR, "tokens.css"), "utf8");
+const behaviorsCss = readFileSync(join(TOKENS_DIR, "behaviors.css"), "utf8");
+const printCss = readFileSync(join(TOKENS_DIR, "print.css"), "utf8");
+const designMd = readFileSync(join(HERE, "..", "DESIGN.md"), "utf8");
+
+function blockVars(body: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const m of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+    out[m[1] as string] = (m[2] as string).trim();
+  }
+  return out;
+}
+
+function extractBlock(css: string, selector: string, after = 0): string {
+  const idx = css.indexOf(selector, after);
+  if (idx < 0) throw new Error(`selector not found: ${selector}`);
+  const open = css.indexOf("{", idx);
+  const close = css.indexOf("}", open);
+  return css.slice(open + 1, close);
+}
+
+const props: string[] = [];
+const initials: Record<string, string> = {};
+for (const m of tokensCss.matchAll(
+  /@property\s+(--[\w-]+)\s*\{\s*syntax:\s*"<color>";\s*inherits:\s*true;\s*initial-value:\s*([^;]+);/g,
+)) {
+  props.push(m[1] as string);
+  initials[m[1] as string] = (m[2] as string).trim();
+}
+
+function hexRgb(hex: string): [number, number, number] {
+  const h = hex.replace("#", "");
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number];
+}
+function lum(hex: string): number {
+  const [r, g, b] = hexRgb(hex).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)) as [
+    number,
+    number,
+    number,
+  ];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a: string, b: string): number {
+  const l1 = lum(a);
+  const l2 = lum(b);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe("family color token contract (DESIGN.md §2 / ZJBlog DESIGN.md §3)", () => {
+  const root = blockVars(extractBlock(tokensCss, ":root {"));
+  const dark = { ...root, ...blockVars(extractBlock(tokensCss, ".dark {")) };
+  const black = { ...dark, ...blockVars(extractBlock(tokensCss, ".black {")) };
+
+  it("pins the exact light / dark / black palette values", () => {
+    const expectedLight: Record<string, string> = {
+      "--bg": "#f6f5f2",
+      "--surface": "#fcfcfa",
+      "--paper": "#fffefb",
+      "--surface-2": "#efede7",
+      "--line": "#e3e0d8",
+      "--ink": "#1e1b16",
+      "--ink-2": "#5f5a50",
+      "--ink-3": "#686257",
+      "--accent": "#875b06",
+      "--accent-hover": "#6d4a04",
+      "--accent-strong": "#e2b13c",
+      "--accent-strong-hover": "#d6a32e",
+      "--accent-soft": "#f5eedb",
+      "--accent-contrast": "#241b0d",
+      "--highlight-bg": "#f5df9c",
+      "--danger": "#b83b2e",
+      "--warning": "#8a4d06",
+      "--ok": "#2d6e4c",
+      "--danger-soft": "#f7e8e4",
+      "--warning-soft": "#f6ead6",
+      "--ok-soft": "#e6f1ea",
+      "--on-danger": "#ffffff",
+      "--on-warning": "#ffffff",
+      "--on-ok": "#ffffff",
+      "--brand-period": "#e2a318",
+      "--chart-gold": "#866410",
+      "--code-bg": "#f6f4ee",
+      "--code-fg": "#221e18",
+    };
+    for (const [k, v] of Object.entries(expectedLight)) {
+      expect(root[k], `light ${k}`).toBe(v);
+      expect(initials[k], `@property initial ${k}`).toBe(v);
+    }
+    expect(dark["--bg"]).toBe("#161512");
+    expect(dark["--surface"]).toBe("#1f1d19");
+    expect(dark["--paper"]).toBe("#27231b");
+    expect(dark["--ink"]).toBe("#eee9de");
+    expect(dark["--accent-strong"]).toBe("#e6b94a");
+    expect(dark["--accent"]).toBe("#ebc264");
+    expect(black["--bg"]).toBe("#000000");
+    expect(black["--accent-soft"]).toBe("#302715");
+  });
+
+  it("keeps WCAG AA >= 4.5:1 on every text/fill/status pair across all three tiers", () => {
+    for (const [name, tier] of [
+      ["light", root],
+      ["dark", dark],
+      ["black", black],
+    ] as const) {
+      const surfaces = ["--bg", "--surface", "--paper", "--surface-2", "--accent-soft"];
+      for (const fg of ["--ink", "--ink-2", "--ink-3", "--accent", "--accent-hover"]) {
+        for (const bg of surfaces) {
+          const r = contrast(tier[fg] as string, tier[bg] as string);
+          expect(r, `${name} ${fg} on ${bg} = ${r.toFixed(2)}`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+      expect(contrast(tier["--accent-contrast"] as string, tier["--accent-strong"] as string)).toBeGreaterThanOrEqual(
+        4.5,
+      );
+      expect(
+        contrast(tier["--accent-contrast"] as string, tier["--accent-strong-hover"] as string),
+      ).toBeGreaterThanOrEqual(4.5);
+      for (const tone of ["danger", "warning", "ok"]) {
+        expect(
+          contrast(tier[`--${tone}`] as string, tier[`--${tone}-soft`] as string),
+          `${name} ${tone} on ${tone}-soft`,
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrast(tier[`--on-${tone}`] as string, tier[`--${tone}`] as string),
+          `${name} on-${tone} on ${tone}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(contrast(tier["--code-fg"] as string, tier["--code-bg"] as string)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("keeps @property list, html transition list and print initial resets in sync", () => {
+    expect(props).toHaveLength(39);
+    const transitionBlock = extractBlock(behaviorsCss, "html {\n  transition:");
+    const lightColorKeys = props;
+    for (const p of lightColorKeys) {
+      expect(transitionBlock.includes(`${p} var(--dur-base)`), `transition covers ${p}`).toBe(true);
+    }
+    const blocks = [
+      extractBlock(printCss, "  .dark,\n  .black {"),
+      extractBlock(printCss, ".dark #zjs-print-view-root"),
+    ];
+    for (const b of blocks) {
+      expect(b).toContain("--bg: #ffffff;");
+      for (const p of props) {
+        if (p === "--bg") continue;
+        expect(b.includes(`${p}: initial;`), `print initial for ${p}`).toBe(true);
+      }
+    }
+    expect(printCss).not.toMatch(/--shadow-[\w-]+:\s*initial/);
+    expect(behaviorsCss).toContain("animation-delay: 0s !important");
+    expect(behaviorsCss).toContain("transition-delay: 0s !important");
+  });
+});
+
+describe("φ scales, motion constants, fragments & cn()", () => {
+  it("mirrors the 150ms × φⁿ duration ladder and signature easing", () => {
+    expect(DUR).toEqual({ press: 93, fast: 150, base: 243, slow: 393, elaborate: 635 });
+    expect(EASE_OUT).toBe("cubic-bezier(0.16, 1, 0.3, 1)");
+    for (const cls of ["dur-press", "dur-fast", "dur-base", "dur-slow", "dur-elaborate"]) {
+      expect(tokensCss).toContain(`@utility ${cls}`);
+    }
+    expect(tokensCss).toContain("--text-6xl: 3.0735rem;");
+    expect(tokensCss).toContain("--radius-card: var(--radius-xl);");
+    expect(THEME_COLOR_LIGHT).toBe("#f6f5f2");
+    expect(THEME_COLOR_DARK).toBe("#161512");
+    expect(THEME_COLOR_BLACK).toBe("#000000");
+    expect(THEME_BOOTSTRAP).toContain("#f6f5f2");
+    expect(THEME_BOOTSTRAP).toContain("#161512");
+  });
+
+  it("lists every fragment export in DESIGN.md §3 and avoids template concatenation", () => {
+    const start = designMd.indexOf("<!-- FRAGMENT_TABLE:START -->");
+    const end = designMd.indexOf("<!-- FRAGMENT_TABLE:END -->");
+    expect(start).toBeGreaterThan(0);
+    expect(end).toBeGreaterThan(start);
+    const table = designMd.slice(start, end);
+    const keys = Object.keys(fragments).filter((k) => typeof (fragments as Record<string, unknown>)[k] === "string");
+    expect(keys.length).toBeGreaterThan(100);
+    for (const k of keys) {
+      expect(table.includes(`\`${k}\``), `DESIGN.md §3 lists ${k}`).toBe(true);
+    }
+    const fragSrc = readFileSync(join(HERE, "..", "src", "styles", "fragments.ts"), "utf8");
+    expect(fragSrc.includes("`${")).toBe(false);
+  });
+
+  it("cn() resolves custom duration, easing, semantic radius and named font-size groups", () => {
+    expect(cn("dur-fast", "dur-base")).toBe("dur-base");
+    expect(cn("ease-spring", "ease-enter")).toBe("ease-enter");
+    expect(cn("rounded-card", "rounded-field")).toBe("rounded-field");
+    expect(cn("text-control", "text-accent")).toBe("text-control text-accent");
+    expect(fragments.GLASS).toContain("backdrop-blur-glass");
+    expect(fragments.BTN_PRIMARY).toContain("active:dur-press");
+  });
+});
+
+describe("motion hooks, overlays & scroll lock", () => {
+  it("Switch renders gold track + accent-contrast thumb without dark: classes in all states", () => {
+    const { rerender, container } = render(<Switch checked={false} label="s" onChange={() => {}} />);
+    expect(container.querySelector("button")?.className).not.toContain("dark:");
+    rerender(<Switch checked label="s" onChange={() => {}} />);
+    expect(container.querySelector("button")?.className).toContain("bg-accent-strong");
+    expect(container.querySelector("span")?.className).toContain("bg-accent-contrast");
+    expect(container.querySelector("span")?.className).not.toContain("dark:");
+  });
+
+  it("MotionProvider enabled={false} skips useExitPresence windows and Collapse timers immediately", () => {
+    vi.useFakeTimers();
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <MotionProvider enabled={false}>{children}</MotionProvider>
+    );
+    const allowed = renderHook(() => useMotionAllowed(), { wrapper });
+    expect(allowed.result.current).toBe(false);
+
+    const pres = renderHook(({ open }) => useExitPresence(open), { wrapper, initialProps: { open: true } });
+    pres.rerender({ open: false });
+    expect(pres.result.current).toEqual({ render: false, closing: false });
+
+    const col = render(
+      <Collapse open unmountAfterHide className="">
+        <p>body</p>
+      </Collapse>,
+    );
+    col.rerender(
+      <Collapse open={false} unmountAfterHide className="">
+        <p>body</p>
+      </Collapse>,
+    );
+    expect(col.container.querySelector("[data-collapse='closed']")).not.toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(DUR.base - 2);
+    });
+    expect(col.container.querySelector("[data-collapse='closed']")).not.toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(4);
+    });
+    expect(col.container.querySelector("[data-collapse='closed']")).toBeNull();
+    col.unmount();
+
+    // MotionProvider disabled: unmounts immediately with no timer
+    const col2 = render(
+      <MotionProvider enabled={false}>
+        <Collapse open={false} unmountAfterHide>
+          <p>x</p>
+        </Collapse>
+      </MotionProvider>,
+    );
+    expect(col2.container.textContent).toBe("");
+    col2.unmount();
+  });
+
+  it("ThemeToggle advances on each click through order and wraps (click-to-cycle contract)", () => {
+    let stored = "auto";
+    const storage = {
+      read: () => stored,
+      write: (v: string) => {
+        stored = v;
+      },
+    };
+    const { container, unmount } = render(<ThemeToggle storage={storage} order={["auto", "light", "dark"]} />);
+    const btn = container.querySelector("button") as HTMLButtonElement;
+    expect(btn.getAttribute("aria-label")).toBeTruthy();
+    fireEvent.click(btn);
+    expect(stored).toBe("light");
+    fireEvent.click(btn);
+    expect(stored).toBe("dark");
+    fireEvent.click(btn);
+    expect(stored).toBe("auto");
+    // two rapid clicks in one synchronous burst still advance two distinct steps
+    fireEvent.click(btn);
+    fireEvent.click(btn);
+    expect(stored).toBe("dark");
+    unmount();
+  });
+
+  it("reference-counted scrollLock unlocks body only after the last overlay closes", () => {
+    const prev = document.body.style.overflow;
+    lockBodyScroll();
+    lockBodyScroll();
+    expect(document.body.style.overflow).toBe("hidden");
+    expect(bodyScrollLockCount()).toBe(2);
+    unlockBodyScroll();
+    expect(document.body.style.overflow).toBe("hidden");
+    unlockBodyScroll();
+    expect(document.body.style.overflow).toBe(prev);
+    expect(bodyScrollLockCount()).toBe(0);
+  });
+});

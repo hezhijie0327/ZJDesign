@@ -10,7 +10,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Kbd } from "../../atoms/Kbd/index.ts";
-import { useDialogFocus, useExitPresence } from "../../hooks/index.ts";
+import { useDialogFocus, useExitPresence, useScrollLock } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { CHIP, cn, MENU, META, MODAL_SCRIM } from "../../styles/index.ts";
 import type { CommandPaletteItem } from "./paletteMatch.ts";
@@ -52,13 +52,14 @@ export interface CommandPaletteProps<T extends CommandPaletteItem = CommandPalet
   className?: string;
 }
 
-/** `<mark>` highlight for hits (bg-highlight is the selection/highlight token). */
+/** `<mark>` hit highlight: the ONE family torn gold emphasis strip
+ *  (`mark-highlight`), never stacked `bg-highlight` fills. */
 function Highlight({ text, q }: { text: string; q: string }) {
   return (
     <>
       {highlightParts(text, q.trim()).map((part) =>
         part.hit ? (
-          <mark className="rounded-xs bg-highlight px-0.5 text-ink" key={part.offset}>
+          <mark className="mark-highlight" key={part.offset}>
             {part.text}
           </mark>
         ) : (
@@ -70,8 +71,10 @@ function Highlight({ text, q }: { text: string; q: string }) {
 }
 
 /** Family command palette (Ctrl/⌘+K quick jump): top-anchored MODAL_SCRIM +
- *  combobox/listbox with aria-activedescendant, relevance ranking, `<mark>` hit
- *  highlighting, 240ms exit animation, focus trap & scroll lock. */
+ *  strong-glass combobox/listbox (`MENU` + `glass-in`/`glass-out`) with
+ *  aria-activedescendant, relevance ranking, single-strip `<mark>` hit
+ *  highlighting, 150ms (`DUR.fast`) exit presence, focus trap & shared
+ *  reference-counted scroll lock. */
 export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem>({
   items: staticItems,
   loadItems,
@@ -114,8 +117,8 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
     [isControlled, onOpenChange],
   );
 
-  const { render, closing } = useExitPresence(open, 240);
-  const dialogRef = useDialogFocus<HTMLDivElement>(render);
+  const { render, closing } = useExitPresence(open);
+  const dialogRef = useDialogFocus<HTMLDivElement>(render && !closing);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [query, setQuery] = useState("");
@@ -142,17 +145,8 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
     }
   }, [render]);
 
-  // Lock background scroll while mounted.
-  useEffect(() => {
-    if (!render) {
-      return;
-    }
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [render]);
+  // Lock background scroll while mounted (shared reference-counted lock).
+  useScrollLock(render);
 
   // Global Ctrl/⌘+K toggle, Escape close, and optional custom open event.
   useEffect(() => {
@@ -253,9 +247,13 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
   return createPortal(
     // biome-ignore lint/a11y/noStaticElementInteractions: the scrim itself is the click-to-dismiss affordance (family modal language)
     <div
-      className={cn(MODAL_SCRIM, "items-start pt-[12vh]", closing ? "animate-fade-out" : "animate-fade-in")}
+      className={cn(
+        MODAL_SCRIM,
+        "items-start pt-[12vh]",
+        closing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
+      )}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
+        if (!closing && event.target === event.currentTarget) {
           setOpen(false);
         }
       }}
@@ -264,7 +262,13 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
       <div
         aria-label={L.title}
         aria-modal="true"
-        className={cn("w-full max-w-xl overflow-hidden", MENU, "shadow-pop", className)}
+        className={cn(
+          "w-full max-w-xl overflow-hidden",
+          MENU,
+          closing ? "animate-glass-out pointer-events-none" : "animate-glass-in",
+          className,
+        )}
+        inert={closing}
         ref={dialogRef}
         role="dialog"
         tabIndex={-1}
@@ -308,8 +312,8 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
                 <button
                   aria-selected={i === active}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
-                    i === active ? "bg-surface-2" : "bg-transparent",
+                    "flex w-full items-center gap-3 rounded-field px-3 py-2.5 text-left transition-colors",
+                    i === active ? "bg-surface-2/60" : "bg-transparent",
                   )}
                   id={`${optionPrefix}-${i}`}
                   key={item.id}

@@ -9,27 +9,42 @@ const TONE: Record<PostmarkTone, string> = {
 };
 
 export interface PostmarkProps {
-  /** The seal's text (mono caps, tracked out) */
+  /** The seal's text (mono caps, ≥10px text-micro floor) */
   label: string;
+  /** Optional metadata line above the label (in document flow) */
+  date?: string;
   /** Ring + ink colour; accent is the sealed default */
   tone?: PostmarkTone;
+  /** Decorative stamps are aria-hidden + pointer-events-none (default true).
+   *  Set false when carrying real date/status information. */
+  decorative?: boolean;
+  /** One-shot `animate-stamp` press on mount (respects reduced motion via CSS gate) */
+  animate?: boolean;
+  /** Container size classes (default size-28 = 112px, holds two text-micro lines) */
   className?: string;
 }
 
-/** Standard postmark (§7 paper language): a double ring of accent ink with
- *  tilted mono caps inside — one seal shape for every state, the tone carries
- *  the meaning. Token-coloured, so it rides the theme; a canvas that needs the
- *  same seal draws it by hand (CSS variables cannot reach a canvas). */
-export function Postmark({ label, tone = "accent", className }: PostmarkProps) {
+/** Unified circular postmark (DESIGN.md §4, family §7): `.paper-postmark`
+ *  double ring (dashed outer + solid inner via ::before) with static -12deg
+ *  ink angle set via CSS `rotate` (composes cleanly with transform-based
+ *  `animate-stamp`). Size override via className. */
+export function Postmark({
+  label,
+  date,
+  tone = "accent",
+  decorative = true,
+  animate = false,
+  className,
+}: PostmarkProps) {
   return (
-    <span aria-hidden="true" className={cn("inline-block -rotate-12 rounded-full border p-0.5", TONE[tone], className)}>
-      <span
-        className={cn(
-          "block rounded-full border-2 px-3 py-1.5 text-center font-mono text-xs font-semibold leading-none tracking-widest",
-          TONE[tone],
-        )}
-      >
-        {label}
+    <span
+      aria-hidden={decorative || undefined}
+      className={cn("paper-postmark size-28 shrink-0 font-mono", animate && "animate-stamp", TONE[tone], className)}
+      style={{ rotate: "-12deg" }}
+    >
+      <span className="relative z-10 flex max-w-[7.5rem] flex-col items-center justify-center gap-0.5 px-3 text-center font-mono text-micro font-semibold uppercase leading-tight tracking-wider">
+        {date ? <span className="block tabular-nums">{date}</span> : null}
+        <span className="block">{label}</span>
       </span>
     </span>
   );

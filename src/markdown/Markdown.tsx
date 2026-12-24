@@ -13,7 +13,7 @@
 // sanitize schema: tables with colspan, native details/summary, kbd/mark/u/
 // sub/sup, images — the ZJBlog article vocabulary) for TRUSTED content.
 
-import { type JSX, type ReactNode, useEffect, useMemo, useState } from "react";
+import { type JSX, memo, type ReactNode, useEffect, useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import type { PluggableList } from "unified";
 
@@ -90,7 +90,7 @@ export interface MarkdownProps {
 }
 
 /** The family static markdown renderer. */
-export function Markdown({
+export const Markdown = memo(function Markdown({
   children,
   normalize = false,
   className,
@@ -100,7 +100,7 @@ export function Markdown({
   lightboxLabels,
   streamChars = false,
 }: MarkdownProps) {
-  const text = normalize ? normalizeEmphasis(children) : children;
+  const text = useMemo(() => (normalize ? normalizeEmphasis(children) : children), [normalize, children]);
   const needsMath = MATH_FENCE.test(text);
   const math = useMathPlugins(needsMath);
   const allowHtml = htmlMode === "allow";
@@ -109,7 +109,10 @@ export function Markdown({
   // would convert the html to code before rehype-raw ever sees it. The
   // fallback is the LAST member of SHARED_TAIL, so slicing the chain off
   // the shared list keeps one source of truth.
-  const sharedRemark = allowHtml ? ([...SHARED_REMARK.slice(0, -1)] as PluggableList) : SHARED_REMARK;
+  const sharedRemark = useMemo(
+    () => (allowHtml ? ([...SHARED_REMARK.slice(0, -1)] as PluggableList) : SHARED_REMARK),
+    [allowHtml],
+  );
   // math = [remarkPlugins, rehypePlugins] — spread each list separately;
   // passing the tuple itself lands as an empty preset and crashes unified
   const remarkPlugins = useMemo(() => (math ? [...math[0], ...sharedRemark] : sharedRemark), [math, sharedRemark]);
@@ -119,13 +122,13 @@ export function Markdown({
   }, [math, allowHtml, streamChars]);
 
   const familyMap = lightbox ? FAMILY_MAP_LIGHTBOX : FAMILY_MAP;
+  const mergedComponents = useMemo(
+    () => (components ? { ...familyMap, ...components } : familyMap),
+    [familyMap, components],
+  );
   const body = (
     <div className={className}>
-      <ReactMarkdown
-        components={components ? { ...familyMap, ...components } : familyMap}
-        rehypePlugins={rehypePlugins}
-        remarkPlugins={remarkPlugins}
-      >
+      <ReactMarkdown components={mergedComponents} rehypePlugins={rehypePlugins} remarkPlugins={remarkPlugins}>
         {text}
       </ReactMarkdown>
     </div>
@@ -134,7 +137,7 @@ export function Markdown({
     return <LightboxRoot labels={lightboxLabels}>{body}</LightboxRoot>;
   }
   return body;
-}
+});
 
 /** Lazy math pipeline ([remarkPlugins, rehypePlugins]); null until loaded.
  *  The remark slot is a LIST wrapping the tuple ([[math, options]]) —
@@ -226,19 +229,23 @@ export function buildFamilyMap(lightbox = false): Record<string, (props: Record<
     code: ((props: Record<string, unknown>) => {
       const className = typeof props.className === "string" ? props.className : "";
       const lang = /language-([\w-]+)/.exec(className)?.[1] ?? "";
-      const code = codeTextOf(props.children as ReactNode);
+      const rawCode = codeTextOf(props.children as ReactNode);
+      // Fenced block: carries language-* or a trailing/multi-line body (`pre`
+      // below renders only its children so no wrapper <pre> wraps CodeCard's
+      // div). Bare fences also arrive with a trailing newline from remark.
+      const fenced = Boolean(lang) || /\n/.test(rawCode);
+      if (!fenced) {
+        return <code className={MD.code}>{props.children as ReactNode}</code>;
+      }
+      const code = rawCode.replace(/\n$/, "");
       if (DIAGRAM_LANGS.test(lang)) {
         return diagramBlock(lang, code, lightbox) ?? <CodeCard code={code} lang={lang} />;
       }
-      // a fenced block with a language tag renders as the family code card
-      // (shiki dual themes); a bare fence / inline code keeps the chip
-      if (lang) {
-        return <CodeCard code={code} lang={lang} />;
-      }
-      const Tag = "code";
-      return <Tag className={MD.code}>{props.children as ReactNode}</Tag>;
+      return <CodeCard code={code} lang={lang} />;
     }) as (props: Record<string, unknown>) => ReactNode,
-    pre: styled("pre", MD.pre),
+    pre: ((props: Record<string, unknown>) => <>{props.children as ReactNode}</>) as (
+      props: Record<string, unknown>,
+    ) => ReactNode,
     // GFM alignment rides the cell's style="text-align:*" (the `:---:` colons
     // compile to it) and colspan/rowspan ride the raw-HTML subset — the cell
     // mapping keeps every attribute, the class stays the family recipe

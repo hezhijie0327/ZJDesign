@@ -44,6 +44,8 @@ export interface DeckCompileOptions {
   isRelativeRef?: (url: string) => boolean;
   /** Measure intrinsic dimensions for site-local `/…` images and inject `width`/`height` attributes */
   measureImage?: (src: string) => { width?: number; height?: number } | null;
+  /** Brand line printed by the slide `::before` chrome (default `"ZJDesign."`, JSON-escaped into CSS `content`) */
+  brandLine?: string;
 }
 
 function defaultIsRelativeRef(url: string): boolean {
@@ -190,7 +192,13 @@ export function compileDeck(markdown: string, options: DeckCompileOptions = {}):
   const pages = Array.isArray(rendered.html) ? rendered.html : [rendered.html];
   const { css: fullCss } = getMarp(false, html).render("") as unknown as { css: string };
   const slides = pages.map((page, index) => postProcessSlide(page, index, rendered.comments[index] ?? [], options));
-  const css = stripPageRule ? fullCss.replace(/@page\s*\{[^}]*\}\s*/g, "") : fullCss;
+  // Marpit minifies CSS (`content:"ZJDesign."`); JSON.stringify("ZJDesign.")
+  // yields the exact same literal so default output stays byte-identical.
+  const brandCss = fullCss.replace(
+    'content:"ZJDesign."',
+    `content:${JSON.stringify(options.brandLine ?? "ZJDesign.")}`,
+  );
+  const css = stripPageRule ? brandCss.replace(/@page\s*\{[^}]*\}\s*/g, "") : brandCss;
   return { slides, css, count: slides.length };
 }
 

@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { useZjT } from "../../i18n/index.ts";
-import { cn, SCROLLBAR_NONE } from "../../styles/index.ts";
+import { cn, INPUT, INPUT_IDLE, SCROLLBAR_NONE } from "../../styles/index.ts";
 import { Popover } from "../Popover/index.ts";
 
 export interface TimePickerProps {
@@ -100,9 +100,10 @@ export function TimePicker({
         aria-haspopup="dialog"
         aria-label={label}
         className={cn(
-          "inline-flex h-10 w-full items-center justify-between gap-2 rounded-lg border bg-surface px-3 font-mono text-sm transition-colors",
+          INPUT,
+          INPUT_IDLE,
+          "inline-flex h-10 w-full items-center justify-between gap-2 font-mono text-left",
           current ? "text-ink" : "text-ink-3",
-          disabled && "pointer-events-none opacity-40",
         )}
         disabled={disabled}
         id={id}

@@ -4,8 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { GripDots } from "../atoms/GripDots/GripDots.tsx";
 import { clampToViewport, type DragPos, useDragPosition, useIsMobile } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
-import { Tape } from "../paper/index.ts";
-import { cn, EYEBROW, ICON_BTN, SHEET } from "../styles/index.ts";
+import { cn, EYEBROW, GLASS_STRONG, ICON_BTN, SHEET } from "../styles/index.ts";
 import { KEYCAP_ACTION, KEYCAP_SPECIAL, Keycap, type KeycapBoard } from "./Keycap.tsx";
 import {
   ARROWS,
@@ -48,6 +47,8 @@ export interface VirtualKeyboardProps {
    *  the user agent when omitted. */
   isMac?: boolean;
   onClose?: () => void;
+  /** True while the host's useExitPresence window plays the exit animation */
+  closing?: boolean;
 }
 
 interface Pos {
@@ -57,10 +58,10 @@ interface Pos {
 
 const clampPos = clampToViewport;
 
-/** The family virtual keyboard: a draggable paper card (desktop) or a bottom
- *  sheet (mobile) of real HID keycaps. The modifier latch semantics live in
- *  useModifierLatch, the keycap rendering in Keycap; the host decides where
- *  each report goes. */
+/** The family virtual keyboard: optical glass floating chrome (desktop) or
+ *  a bottom glass sheet (mobile) of physical lip keycaps — chrome, never
+ *  paper or tape. The modifier latch semantics live in useModifierLatch,
+ *  the keycap rendering in Keycap; the host decides where each report goes. */
 export function VirtualKeyboard({
   onReport,
   variant = "full",
@@ -70,6 +71,7 @@ export function VirtualKeyboard({
   topClearance = 64,
   isMac: isMacProp,
   onClose,
+  closing = false,
 }: VirtualKeyboardProps) {
   const t = useZjT();
   const isMobile = useIsMobile();
@@ -163,13 +165,13 @@ export function VirtualKeyboard({
      physical-forward path, so Esc reaches the target machine too — KVM
      semantics, not a swallowed key. */
   useEffect(() => {
-    if (!onClose) return;
+    if (!onClose || closing) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [onClose, closing]);
 
   /* Shift latch flips the keycaps (visual only — the report already carries
      the modifier, the target machine applies the case). Caps lock flips the
@@ -188,6 +190,7 @@ export function VirtualKeyboard({
   };
   const renderKey = (rawKey: VKey, extraClass?: string, fullHeight?: boolean, skipWidth?: boolean, grow?: boolean) => (
     <Keycap
+      key={rawKey.code}
       k={rawKey}
       board={board}
       extraClass={extraClass}
@@ -201,17 +204,17 @@ export function VirtualKeyboard({
     <div
       ref={panelRef}
       className={cn(
-        // below the toolbar tree (z-40, popover z-90 inside it) so an open
-        // panel always stays readable; the panel auto-closes on toggle
-        "z-30 select-none",
-        isMobile ? SHEET : "border-line bg-surface shadow-pop fixed rounded-2xl border",
+        // floating keyboard tier on the z-ladder (z-90): above app bars
+        // and stage furniture, below modals and toasts
+        "z-90 select-none",
+        isMobile ? SHEET : cn("fixed rounded-panel", GLASS_STRONG),
+        closing ? "pointer-events-none animate-glass-out" : "animate-glass-in",
       )}
+      inert={closing}
       style={isMobile ? undefined : { left: pos?.x ?? -9999, top: pos?.y ?? -9999, opacity: pos ? 1 : 0 }}
       role="group"
       aria-label={title}
     >
-      <Tape className="-top-2 left-10 w-24 -rotate-3 bg-accent-soft/80" />
-
       {/* Header doubles as the drag handle (desktop) */}
       <div
         className={cn(
@@ -250,7 +253,7 @@ export function VirtualKeyboard({
                 <button
                   type="button"
                   onClick={onClose}
-                  className={cn(KEYCAP_ACTION, "mt-2 h-11 w-full rounded-xl text-[15px] font-medium")}
+                  className={cn(KEYCAP_ACTION, "mt-2 h-11 w-full rounded-field text-base font-medium")}
                 >
                   {close}
                 </button>
@@ -274,7 +277,7 @@ export function VirtualKeyboard({
                   aria-pressed={layer === "fn"}
                   className={cn(
                     KEYCAP_SPECIAL,
-                    "min-w-0 flex-[1.2] h-11 select-none touch-none text-[15px] font-sans",
+                    "min-w-0 flex-[1.2] h-11 select-none touch-none text-base font-sans",
                     layer === "fn" && KEYCAP_ACTION,
                   )}
                   onClick={() => setLayer(layer === "fn" ? "base" : "fn")}
@@ -286,7 +289,7 @@ export function VirtualKeyboard({
                   aria-pressed={layer !== "base" && layer !== "fn"}
                   className={cn(
                     KEYCAP_SPECIAL,
-                    "min-w-0 flex-[1.2] h-11 select-none touch-none text-[15px] font-sans",
+                    "min-w-0 flex-[1.2] h-11 select-none touch-none text-base font-sans",
                     layer !== "base" && layer !== "fn" && KEYCAP_ACTION,
                   )}
                   onClick={() => setLayer(layer === "num" ? "base" : "num")}
@@ -294,7 +297,7 @@ export function VirtualKeyboard({
                   {layer === "base" || layer === "fn" ? "123" : "ABC"}
                 </button>
                 {renderKey(K("Space", ""), "min-w-0 flex-[3.5] h-11", false, true)}
-                {renderKey(K("Enter", "⏎"), `min-w-0 flex-[1.6] h-11 ${KEYCAP_ACTION}`, false, true)}
+                {renderKey(K("Enter", "⏎"), cn("min-w-0 flex-[1.6] h-11", KEYCAP_ACTION), false, true)}
               </div>
             </>
           )}

@@ -7,16 +7,15 @@
 // meta) stay sans — THINK vs CONTENT still splits at a glance.
 
 export const MD = {
-  // the in-prose heading chain (DESIGN.md §9.1): em multipliers of the φ
-  // ladder ratios — 31.5 / 27 / 23 / 19.5 / 16.5 / 14 at the 16.5px document
-  // root, scaling proportionally inside any scaled root (the overview twin);
-  // weights follow the plugin
-  h1: "mt-5 font-serif text-[1.9091em] font-extrabold tracking-tight text-ink first:mt-0",
-  h2: "mt-5 font-serif text-[1.6364em] font-bold tracking-tight text-ink first:mt-0",
-  h3: "mt-4 font-serif text-[1.3939em] font-bold text-ink first:mt-0",
-  h4: "mt-3 font-serif text-[1.1818em] font-semibold text-ink first:mt-0",
-  h5: "mt-3 font-serif text-[1em] font-semibold text-ink first:mt-0",
-  h6: "mt-3 font-serif text-[0.8485em] font-semibold text-ink first:mt-0",
+  // the in-prose heading chain (DESIGN.md §9.1): shared em-ratio custom
+  // properties off --prose-size (length hint required in text-[...]); weights
+  // stay on the 600/700 serif faces (never synthetic 800/900 CJK smear)
+  h1: "mt-5 font-serif text-[length:var(--prose-h1-size)] font-bold tracking-editorial text-ink first:mt-0",
+  h2: "mt-5 font-serif text-[length:var(--prose-h2-size)] font-bold tracking-editorial text-ink first:mt-0",
+  h3: "mt-4 font-serif text-[length:var(--prose-h3-size)] font-bold tracking-editorial text-ink first:mt-0",
+  h4: "mt-3 font-serif text-[length:var(--prose-h4-size)] font-semibold tracking-editorial text-ink first:mt-0",
+  h5: "mt-3 font-serif text-base font-semibold text-ink first:mt-0",
+  h6: "mt-3 font-serif text-[0.875em] font-semibold text-ink first:mt-0",
   p: "my-3 break-words first:mt-0",
   a: "font-medium text-accent underline decoration-1 underline-offset-4 transition-colors hover:text-accent-hover",
   blockquote: "my-3 border-s-2 border-accent-strong ps-4 text-ink-2",
@@ -28,19 +27,19 @@ export const MD = {
       summary reads as the callout title line, the body keeps the prose
       rhythm; an open disclosure indents its content like the blog's */
   details:
-    "my-3 rounded-xl border border-line bg-surface-2/40 py-2 ps-4 pe-3 [&[open]]:pb-3 [&[open]>p:last-child]:mb-0",
+    "my-3 rounded-card border border-line bg-surface-2/40 py-2 ps-4 pe-3 [&[open]]:pb-3 [&[open]>p:last-child]:mb-0",
   summary: "cursor-pointer select-none font-semibold text-ink marker:text-ink-3",
-  kbd: "rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.85em] text-ink-2",
-  img: "my-3 max-w-full rounded-xl border border-line",
+  kbd: "rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.875em] text-ink-2",
+  img: "my-3 max-w-full rounded-card border border-line",
   /** Video: the family media chrome — rounded hairline frame like img,
       letterboxed on the muted ground; controls are native. */
-  video: "my-3 w-full rounded-xl border border-line bg-surface-2",
+  video: "my-3 w-full rounded-card border border-line bg-surface-2",
   /** inline code: the blog prose recipe — surface chip + the AA-safe accent
       hover tier (--accent fails 4.5:1 on --surface-2, --accent-hover passes);
       the 0.875em tier follows the §4 fluid root (§4: tables/code share the
       tier) */
-  code: "rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.875em] text-accent-hover",
-  pre: "mt-3 overflow-x-auto rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.875em] leading-relaxed text-ink",
+  code: "rounded-field bg-surface-2 px-1.5 py-0.5 font-mono text-[0.875em] text-accent-hover",
+  pre: "mt-3 overflow-x-auto rounded-field border border-line bg-surface-2 p-3 font-mono text-[0.875em] leading-relaxed text-ink",
   tableWrap: "zjs-md-table my-3 overflow-x-auto",
   table: "w-full border-collapse text-[0.875em]",
   th: "break-words border-b border-line px-2.5 py-1.5 text-start font-semibold text-ink",
@@ -55,7 +54,7 @@ export const MD = {
 /** The inline-code chip for the HTML-STRING renderers (the MD.code recipe
     at string scale — react-markdown is not available to one-line chrome
     like the intent narration or the run title). */
-const INLINE_CODE_CLS = "rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.875em] text-accent-hover";
+const INLINE_CODE_CLS = "rounded-field bg-surface-2 px-1.5 py-0.5 font-mono text-[0.875em] text-accent-hover";
 
 /** One-shot INLINE markdown -> safe html for the small chrome lines (the
     run title, intent narrations, the think stream, ledger facts): escape

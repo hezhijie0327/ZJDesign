@@ -58,13 +58,13 @@ export function NoteRow({
       {locked && (
         <>
           <span className="sr-only">({lockedLabel})</span>
-          <Lock aria-hidden="true" className="size-3.5 shrink-0 text-accent-strong" />
+          <Lock aria-hidden="true" className="size-3.5 shrink-0 text-accent" />
         </>
       )}
       {deck && (
         <>
           <span className="sr-only">({deckLabel})</span>
-          <Presentation aria-hidden="true" className="size-3.5 shrink-0 text-accent-strong" />
+          <Presentation aria-hidden="true" className="size-3.5 shrink-0 text-accent" />
         </>
       )}
       {category && <span className={cn(CHIP, "hidden shrink-0 sm:inline-flex")}>{category}</span>}

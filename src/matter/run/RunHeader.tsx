@@ -12,6 +12,7 @@ export function RunHeader({
   count,
   trailing,
   className,
+  headingLevel = 3,
 }: {
   icon: ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
   title: ReactNode;
@@ -19,13 +20,17 @@ export function RunHeader({
   /** extra live content pinned to the row's end (a countdown, a done chip) */
   trailing?: ReactNode;
   className?: string;
+  /** Semantic heading tag (default h3 inside h2-headed runs; pass 2 for a
+      top-level card directly under a page h1 to keep heading order valid) */
+  headingLevel?: 2 | 3 | 4;
 }) {
+  const Tag = headingLevel === 2 ? "h2" : headingLevel === 4 ? "h4" : "h3";
   return (
     <div className={cn("flex items-center gap-2 px-1", className)}>
       <Icon aria-hidden="true" className="size-4.5 shrink-0 text-ink-3" />
-      <h3 className="text-base font-semibold text-ink">{title}</h3>
+      <Tag className="text-base font-semibold text-ink">{title}</Tag>
       {count !== undefined && count !== "" ? (
-        <span className="shrink-0 text-xs tabular-nums text-ink-3">{count}</span>
+        <span className="shrink-0 font-mono text-xs tabular-nums text-ink-3">{count}</span>
       ) : null}
       {trailing}
     </div>

@@ -18,7 +18,7 @@ function BrowserShot({ call, t, hidePage }: ToolRowProps & { hidePage?: boolean 
       {call.img && !failed ? (
         <button
           aria-label={t("ai_browser_zoom")}
-          className="mx-auto block w-fit cursor-zoom-in overflow-hidden rounded-xl border border-line bg-ink/5"
+          className="mx-auto block w-fit cursor-zoom-in overflow-hidden rounded-field border border-line bg-surface-2"
           onClick={() => {
             setZoom(true);
           }}

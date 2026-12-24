@@ -24,7 +24,7 @@ export function PosterGrid({
   const cells = results.map((result, index) => (
     <TileCell hotkeyIndex={indexOffset + index} key={`${result.url}-${index}`} selected={selected}>
       <ResultLink
-        className="relative block aspect-[2/3] overflow-hidden rounded-xl bg-surface-2"
+        className="relative block aspect-phi-portrait overflow-hidden rounded-field bg-surface-2"
         globals={globals}
         result={result}
       >

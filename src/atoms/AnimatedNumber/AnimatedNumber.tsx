@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { reducedMotion } from "../../hooks/index.ts";
+import { useMotionAllowed } from "../../hooks/motion.ts";
 import { cn } from "../../styles/index.ts";
 
 export interface AnimatedNumberProps {
@@ -17,8 +17,10 @@ export interface AnimatedNumberProps {
 }
 
 /** AnimatedNumber: the counting tween — value changes roll from the shown
- *  value to the target over an ease-out (rAF; reduced motion snaps). Text
- *  sits on tabular numerals so wide digits never shift the row. */
+ *  value to the target over an ease-out (rAF). When motion is disallowed
+ *  (`MotionProvider enabled={false}` or reduced motion) the target renders
+ *  immediately and no rAF loop runs. Text sits on tabular numerals so wide
+ *  digits never shift the row. */
 export function AnimatedNumber({
   value,
   duration = 600,
@@ -27,10 +29,11 @@ export function AnimatedNumber({
   prefix,
   className,
 }: AnimatedNumberProps) {
+  const motionAllowed = useMotionAllowed();
   const [shown, setShown] = useState(value);
   const fromRef = useRef(value);
   useEffect(() => {
-    if (reducedMotion()) {
+    if (!motionAllowed) {
       fromRef.current = value;
       setShown(value);
       return;
@@ -54,11 +57,12 @@ export function AnimatedNumber({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [value, duration]);
+  }, [value, duration, motionAllowed]);
+  const display = motionAllowed ? shown : value;
   return (
     <span className={cn("tabular-nums", className)}>
       {prefix}
-      {shown.toFixed(decimals)}
+      {display.toFixed(decimals)}
       {suffix}
     </span>
   );

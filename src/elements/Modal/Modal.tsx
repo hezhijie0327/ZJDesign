@@ -1,8 +1,11 @@
+import { X } from "lucide-react";
 import { type ReactNode, useEffect } from "react";
 import { createPortal } from "react-dom";
 
-import { useDialogFocus, useExitPresence } from "../../hooks/index.ts";
-import { CARD, cn, MODAL_SCRIM, MODAL_SCRIM_PANEL } from "../../styles/index.ts";
+import { IconButton } from "../../atoms/IconButton/index.ts";
+import { useDialogFocus, useExitPresence, useScrollLock } from "../../hooks/index.ts";
+import { useZjT } from "../../i18n/index.ts";
+import { cn, MODAL_SCRIM, MODAL_SCRIM_PANEL } from "../../styles/index.ts";
 import { useOverlayPanel } from "../Drawer/overlayPanel.ts";
 
 export interface ModalProps {
@@ -10,25 +13,35 @@ export interface ModalProps {
   onClose?: () => void;
   /** blocking modals (connect gate) hide the close affordance */
   dismissible?: boolean;
+  /** render the top-end close IconButton outside the scroll box (default false) */
+  showClose?: boolean;
   /** accessibility label for the dialog */
   label: string;
+  closeLabel?: string;
   className?: string;
   children: ReactNode;
 }
 
-/** Family modal: ink scrim + blur, paper panel floating up, 240 ms exit
- *  animation with timeout fallback (DESIGN.md animation contract).  Opened
- *  from inside a Drawer (the drawer is the page), the dialog is scoped to
- *  the drawer panel — the scrim covers the panel and the panel centers in
- *  it, never floating over the dimmed viewport on the far side. */
-export function Modal({ open, onClose, dismissible = true, label, className, children }: ModalProps) {
-  const { render, closing } = useExitPresence(open, 240);
-  // a dialog rendered inside the overlay drawer's React tree belongs to
-  // that panel (the context crosses portals, the DOM target changes)
+/** Family modal: warm veil scrim (`bg-scrim-modal`), lifted cotton-paper sheet
+ *  (`bg-paper`, `shadow-pop`), exit on `--dur-fast` with useExitPresence default
+ *  window. The outer dialog node keeps `overflow: visible` so shadow and close
+ *  button are never clipped by the inner rounded scroll container. Opened from
+ *  inside a Drawer, portals into the drawer panel. */
+export function Modal({
+  open,
+  onClose,
+  dismissible = true,
+  showClose = false,
+  label,
+  closeLabel,
+  className,
+  children,
+}: ModalProps) {
+  const t = useZjT();
+  const { render, closing } = useExitPresence(open);
   const overlayPanel = useOverlayPanel();
-  // focus enters the dialog on open (first [data-dialog-close], else the panel)
-  // and returns to the trigger on close; Tab stays trapped inside
   const panelRef = useDialogFocus<HTMLDivElement>(render && !closing);
+  useScrollLock(render && !closing);
 
   useEffect(() => {
     if (!render || !dismissible || !onClose) return;
@@ -50,11 +63,12 @@ export function Modal({ open, onClose, dismissible = true, label, className, chi
       className={cn(
         overlayPanel ? MODAL_SCRIM_PANEL : MODAL_SCRIM,
         "py-6",
-        closing ? "animate-fade-out" : "animate-fade-in",
+        closing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
       )}
+      inert={closing}
       role="presentation"
       onMouseDown={(event) => {
-        if (dismissible && onClose && event.target === event.currentTarget) {
+        if (dismissible && onClose && !closing && event.target === event.currentTarget) {
           onClose();
         }
       }}
@@ -66,14 +80,22 @@ export function Modal({ open, onClose, dismissible = true, label, className, chi
         aria-label={label}
         tabIndex={-1}
         className={cn(
-          CARD,
-          "shadow-pop",
-          "max-h-full w-full max-w-lg overflow-y-auto",
-          closing ? "animate-fade-out" : "animate-pop",
+          "relative flex max-h-[calc(100dvh-3rem)] w-full max-w-lg flex-col overflow-visible rounded-card bg-paper text-left text-ink shadow-pop",
+          closing ? "pointer-events-none animate-paper-out" : "animate-paper-in",
           className,
         )}
       >
-        {children}
+        {showClose && dismissible && onClose ? (
+          <IconButton
+            className="absolute end-3 top-3 z-10 bg-surface/80 shadow-card"
+            data-dialog-close=""
+            label={closeLabel ?? t("misc.close")}
+            onClick={onClose}
+          >
+            <X className="size-4.5" />
+          </IconButton>
+        ) : null}
+        <div className="min-h-0 overflow-y-auto rounded-[inherit]">{children}</div>
       </div>
     </div>,
     overlayPanel ?? document.body,

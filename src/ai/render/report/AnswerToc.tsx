@@ -4,7 +4,8 @@ import { createPortal } from "react-dom";
 import { RunHeader } from "../../../components/index.ts";
 import { useOverlayPanel } from "../../../elements/Drawer/overlayPanel.ts";
 import { Popover } from "../../../elements/Popover/Popover.tsx";
-import { scrollIntoViewAnimated } from "../../../hooks/index.ts";
+import { scrollIntoViewAnimated } from "../../../hooks/animateScroll.ts";
+import { useMotionAllowed } from "../../../hooks/motion.ts";
 import { useZjT } from "../../../i18n/index.ts";
 import { extractToc } from "../../../markdown/slug.ts";
 import { cn, GLASS, ICON_BTN } from "../../../styles/index.ts";
@@ -37,23 +38,19 @@ interface TocRow {
   depth: 2 | 3;
 }
 
-/** The AI answer's "on this page": the settled report's h2/h3 outline,
- *  each row an animated jump to the heading in the answer column. Reads
- *  the live DOM when a scope is given (renderer-agnostic), else falls
- *  back to the markdown slugs. "card" rides the run rail wherever the
- *  host puts its structure/attachments cards; "floating" keeps phones
- *  covered, where the rail stacks below a full screen of report. */
+/** The AI answer's "on this page": the report's h2/h3 outline on a hairline
+ *  rail with an accent active rule (`border-accent`), jumping through
+ *  `scrollIntoViewAnimated` when motion is allowed and an instant jump
+ *  otherwise. "card" rides the run rail; "floating" is the phones' glass
+ *  trigger (one instance per answer recommended). */
 export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "card", className }: AnswerTocProps) {
   const t = useZjT();
+  const motionAllowed = useMotionAllowed();
   const slugItems = useMemo(() => extractToc(markdown), [markdown]);
   const [domRows, setDomRows] = useState<TocRow[] | null>(null);
+  const [activeText, setActiveText] = useState<string | null>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
   const [floatingOpen, setFloatingOpen] = useState(false);
-  // inside the overlay drawer the FAB portals into the PANEL (Modal's
-  // pattern): at body level it would sit under the drawer's z-[60] surface
-  // and never show; inside, the entrance animation's residual transform
-  // makes `fixed` panel-relative — docked to the drawer's bottom corner,
-  // above its content, and it unmounts with the drawer
   const overlayPanel = useOverlayPanel();
 
   // live collection: the answer streams and folds, so the outline re-reads
@@ -68,21 +65,17 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
     }
     let timer = 0;
     const collect = () => {
-      const rows: TocRow[] = [];
+      const next: TocRow[] = [];
       for (const el of root.querySelectorAll<HTMLElement>("h2, h3")) {
         const text = (el.textContent ?? "").trim();
         if (!text || el.hasAttribute("data-zjs-pane-title")) {
           continue;
         }
-        // the anchor: DocumentView's section wrapper (the heading is its
-        // DIRECT child — a further ancestor is some enclosing card, not
-        // this heading's target), else the heading itself (MarkdownAnswer
-        // stamps no ids)
         const parent = el.parentElement;
         const anchor = parent && parent.tagName === "SECTION" && parent.id ? parent : el;
-        rows.push({ el: anchor, text, depth: el.tagName === "H3" ? 3 : 2 });
+        next.push({ el: anchor, text, depth: el.tagName === "H3" ? 3 : 2 });
       }
-      setDomRows(rows);
+      setDomRows(next);
     };
     const schedule = () => {
       window.clearTimeout(timer);
@@ -97,24 +90,60 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
     };
   }, [scopeRef]);
 
-  const rows: TocRow[] =
-    scopeRef && domRows && domRows.length > 0
-      ? domRows
-      : slugItems.map((item) => ({
-          el: null as unknown as HTMLElement,
-          text: item.text,
-          depth: item.depth,
-        }));
-  const jump = (row: TocRow) => {
-    if (row.el) {
-      scrollIntoViewAnimated(row.el);
+  const rows: TocRow[] = useMemo(
+    () =>
+      scopeRef && domRows && domRows.length > 0
+        ? domRows
+        : slugItems.map((item) => ({
+            el: null as unknown as HTMLElement,
+            text: item.text,
+            depth: item.depth,
+          })),
+    [scopeRef, domRows, slugItems],
+  );
+
+  // active section tracking (accent rule on the current heading's row)
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") {
       return;
     }
-    // slug fallback: hosts that stamp matching ids
+    const targets = rows.map((row) => row.el).filter((el) => Boolean(el?.isConnected));
+    if (targets.length === 0) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting);
+        if (visible.length === 0) {
+          return;
+        }
+        const first = visible[0]?.target;
+        const match = rows.find((row) => row.el === first);
+        if (match) {
+          setActiveText(match.text);
+        }
+      },
+      { rootMargin: "-10% 0px -75% 0px" },
+    );
+    for (const target of targets) {
+      observer.observe(target);
+    }
+    return () => {
+      observer.disconnect();
+    };
+  }, [rows]);
+
+  const jump = (row: TocRow) => {
+    setActiveText(row.text);
     const slug = slugItems.find((item) => item.text === row.text);
-    const heading = slug ? document.getElementById(slug.id) : null;
-    if (heading) {
-      scrollIntoViewAnimated(heading);
+    const target = row.el ?? (slug ? document.getElementById(slug.id) : null);
+    if (!target) {
+      return;
+    }
+    if (motionAllowed) {
+      scrollIntoViewAnimated(target, "start");
+    } else {
+      target.scrollIntoView({ behavior: "instant", block: "start" });
     }
   };
   if (rows.length < minItems) {
@@ -124,9 +153,8 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
   if (variant === "floating") {
     // PORTAL past the host tree: hosts wrap answers in transformed ancestors
     // (stream animations, draggable docks) — a fixed FAB inside one would
-    // position against that ancestor and land mid-document.  The overlay
-    // drawer's panel wins when one wraps this tree (useOverlayPanel): the
-    // body-level FAB would sit under the drawer's z-[60] surface.
+    // position against that ancestor. Inside an overlay Drawer, portal into
+    // its panel so the FAB clears the drawer's z-60 surface.
     return createPortal(
       <div className={cn("fixed end-6 bottom-6 z-40 print-hide", className)}>
         <button
@@ -145,8 +173,10 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
               <li key={`${index}-${row.text}`}>
                 <button
                   className={cn(
-                    "block w-full cursor-pointer py-1 text-start text-sm text-ink-3 transition-colors hover:text-ink",
-                    row.depth === 3 ? "ps-7" : "ps-2",
+                    "block w-full cursor-pointer border-s-2 py-1 ps-2 text-start text-sm transition-colors dur-fast",
+                    row.text === activeText
+                      ? "border-accent font-medium text-ink"
+                      : "border-transparent text-ink-3 hover:border-accent hover:text-ink",
                   )}
                   onClick={() => {
                     setFloatingOpen(false);
@@ -166,26 +196,30 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
   }
   return (
     <section aria-label={label ?? t("toc.label")} className={cn("mb-5", className)}>
-      {/* the same module-header voice as every rail card (RunHeader):
-          icon 4.5 + text-base semibold — never a lone mono eyebrow */}
       <RunHeader icon={ListTree} title={label ?? t("toc.label")} />
-      <ul className="mt-3 space-y-0.5 border-l border-line">
-        {rows.map((row, index) => (
-          <li key={`${index}-${row.text}`}>
-            <button
-              className={cn(
-                "-ml-px block w-full cursor-pointer border-l border-transparent py-1.5 text-start text-control text-ink-3 transition-colors hover:border-accent hover:text-ink",
-                row.depth === 3 ? "pl-7" : "pl-4",
-              )}
-              onClick={() => {
-                jump(row);
-              }}
-              type="button"
-            >
-              {row.text}
-            </button>
-          </li>
-        ))}
+      <ul className="mt-3 space-y-0.5 border-s border-line">
+        {rows.map((row, index) => {
+          const active = row.text === activeText;
+          return (
+            <li key={`${index}-${row.text}`}>
+              <button
+                className={cn(
+                  "-ms-px block w-full cursor-pointer border-s py-1.5 text-start text-control transition-colors dur-fast",
+                  row.depth === 3 ? "ps-7" : "ps-4",
+                  active
+                    ? "border-accent font-medium text-ink"
+                    : "border-transparent text-ink-3 hover:border-accent hover:text-ink",
+                )}
+                onClick={() => {
+                  jump(row);
+                }}
+                type="button"
+              >
+                {row.text}
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

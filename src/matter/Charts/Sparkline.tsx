@@ -27,7 +27,7 @@ export function Sparkline({ data, label, className }: SparklineProps) {
       <polyline
         fill="none"
         points={points}
-        stroke="var(--accent)"
+        stroke="var(--chart-gold)"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth="3"

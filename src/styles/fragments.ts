@@ -7,26 +7,39 @@
  * missing — never hand-write long class strings inside components.
  *
  * Migrated from the family contract (ZJBlog/ZJKVM/ZJStudio/ZJSearch
- * lib/styles.ts): the family sections are byte-identical across the four
- * repos today; app-specific additions live in their own sections below.
+ * lib/styles.ts). Compositions always go through cn() so overrides resolve
+ * through tailwind-merge — never raw template concatenation.
  */
+
+import { cn } from "./cn.ts";
 
 /* ── Family fragments ────────────────────────────────────────────────────── */
 
+/** The ink stamp press: `active:scale-[0.975]` compressed on `--dur-press`
+ *  (93ms) down with `transition-all`, released on the gentle `--ease-spring`
+ *  (`--dur-base` 243ms). Shared by BTN_*, ICON_BTN and interactive CHIP_* —
+ *  never `transition-colors` alone with a scale class. */
+export const PRESS = "transition-all dur-base ease-spring active:scale-[0.975] active:dur-press";
+
 /** Round icon button (shared by navigation bar / footer / action areas) */
-export const ICON_BTN =
-  "grid size-9 place-items-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink active:scale-[0.95] disabled:pointer-events-none disabled:opacity-40";
+export const ICON_BTN = cn(
+  "grid size-9 place-items-center rounded-full text-ink-2 hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-40",
+  PRESS,
+);
 
 /** Card container: hairline border + surface background + soft warm shadow */
-export const CARD = "rounded-2xl border border-line bg-surface shadow-card";
+export const CARD = "rounded-card border border-line bg-surface shadow-card";
+
+/** Content paper card: cotton paper stock + contact shadow (reading surfaces) */
+export const PAPER_CARD = "rounded-card bg-paper shadow-card";
 
 /** Card container + deepened shadow on hover */
-export const CARD_HOVER = `${CARD} transition-shadow hover:shadow-pop`;
+export const CARD_HOVER = cn(CARD, "transition-shadow dur-base hover:shadow-pop");
 
 /** Card container + the paper pick-up: the card lifts off the desk on
  *  hover (half a step up + the pop shadow). The matter-tier face for
  *  clickable scene cards. */
-export const CARD_HOVER_LIFT = `${CARD} transition-all dur-base hover:-translate-y-0.5 hover:shadow-pop`;
+export const CARD_HOVER_LIFT = cn(CARD, "card-lift");
 
 /** Receipt dot leader: the dotted run between a till line's label and its
  *  value (flex-1 dotted rule on the text baseline). */
@@ -39,25 +52,26 @@ export const DIVIDE_LIST = "divide-y divide-line/70";
 export const LIST_ROW =
   "group flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-surface-2 sm:gap-6 sm:px-6";
 
-/** The ink press: every solid control stamps down when pressed — the
- *  physical feedback that a control is a thing, not a state (DESIGN.md
- *  §10 materials; pair with any BTN or CHIP solid face). */
-export const PRESS = "transition-transform active:scale-[0.97]";
-
 /** Primary action button (gold pill) */
-export const BTN_PRIMARY =
-  "inline-flex h-10 items-center gap-2 rounded-full bg-accent-strong px-5 text-sm font-semibold text-accent-contrast shadow-card transition-all hover:bg-accent-strong-hover hover:shadow-pop disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]";
+export const BTN_PRIMARY = cn(
+  "inline-flex h-10 items-center gap-2 rounded-full bg-accent-strong px-5 text-sm font-semibold text-accent-contrast shadow-card hover:bg-accent-strong-hover hover:shadow-pop disabled:pointer-events-none disabled:opacity-50",
+  PRESS,
+);
 
 /** Secondary action button (outlined pill) */
-export const BTN_OUTLINE =
-  "inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-5 text-sm font-medium text-ink transition-colors hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]";
+export const BTN_OUTLINE = cn(
+  "inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-5 text-sm font-medium text-ink hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-50",
+  PRESS,
+);
 
 /** Tertiary action button (ghost pill: text only, hover lights the surface) */
-export const BTN_GHOST =
-  "inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]";
+export const BTN_GHOST = cn(
+  "inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-medium text-ink-2 hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-50",
+  PRESS,
+);
 
 /** Danger alert box body (role=alert + copy stay at the call site) */
-export const ALERT_DANGER = "rounded-lg border border-danger/60 bg-danger/10 p-4 text-sm";
+export const ALERT_DANGER = "rounded-field border border-danger/40 bg-danger-soft p-4 text-sm text-danger";
 
 /** Failed-resource tile: a dead image/media slot keeps its slot geometry on the
  *  secondary-surface ground with one muted glyph; the caller supplies the slot
@@ -68,7 +82,7 @@ export const MEDIA_FAILED = "grid place-items-center content-center gap-2 bg-sur
 export const CHIP = "inline-flex items-center rounded-full border border-line px-2.5 py-0.5 text-xs text-ink-2";
 
 /** Small mono tag chip (keyboard hints / type markers) */
-export const MONO_CHIP = `${CHIP} font-mono text-xs`;
+export const MONO_CHIP = cn(CHIP, "font-mono text-xs");
 
 /** Mono metadata text (dates / counts / keyboard hints) */
 export const META = "font-mono text-xs text-ink-3";
@@ -80,7 +94,7 @@ export const EYEBROW = "font-mono text-xs uppercase tracking-[0.2em] text-ink-3"
 
 /** Brand wordmark dot: the gold full stop after the serif wordmark (em-relative,
  *  scales with the wordmark font size; the 0.14em lead is part of the signature) */
-export const BRAND_DOT = "ms-[0.14em] inline-block size-[0.25em] rounded-full bg-accent-strong";
+export const BRAND_DOT = "ms-[0.14em] inline-block size-[0.25em] rounded-full bg-brand-period";
 
 /** Field shell base: the bordered surface ground every input family member
  *  rides (Input / Textarea / Combobox / AutoComplete / Select / ColorPicker
@@ -91,27 +105,31 @@ export const BRAND_DOT = "ms-[0.14em] inline-block size-[0.25em] rounded-full bg
  *  INPUT_INVALID when invalid; a wrapped shell (Input's prefix/suffix span)
  *  re-states the focus treatment with focus-within: instead of focus:. */
 export const INPUT =
-  "rounded-lg border bg-surface px-3 text-sm text-ink transition-colors outline-none placeholder:text-ink-3 disabled:pointer-events-none disabled:opacity-40";
+  "rounded-field border bg-surface px-3 text-sm text-ink transition-colors outline-none placeholder:text-ink-3 disabled:pointer-events-none disabled:opacity-40";
 /** Idle + focus treatment: hairline border, warm hover edge, the accent
  *  ring on focus (keyboard included — outline-none is safe, the ring shows). */
-export const INPUT_IDLE = "border-line hover:border-ink-3/40 focus:border-ink-3/40 focus:ring-2 focus:ring-accent/30";
+export const INPUT_IDLE = "border-line hover:border-ink-3/50 focus:border-accent focus:ring-2 focus:ring-accent/25";
 /** The invalid state: the danger edge (pair with INPUT). */
 export const INPUT_INVALID = "border-danger/60";
 
 /** Floating panel (canvas chrome / overlay panels): tighter radius + pop shadow */
-export const PANEL = "rounded-xl border border-line bg-surface shadow-pop";
+export const PANEL = "rounded-panel border border-line bg-surface shadow-pop";
 
 /** The glass material (DESIGN.md §10): the floating-chrome shell —
  *  translucent surface + blur + hairline + pop shadow. Chrome floats
  *  ABOVE the content; content never rides glass. The blur stays the
  *  backdrop-blur-md utility at the call site when the shell composes
  *  further classes. */
-export const GLASS = "border border-glass-line bg-glass shadow-pop backdrop-blur-md";
+export const GLASS = "border border-glass-line bg-glass shadow-glass backdrop-blur-glass backdrop-saturate-125";
+
+/** Strong optical glass (92% surface) for text-dense floating menus/forms/toasts */
+export const GLASS_STRONG =
+  "border border-glass-line bg-glass-strong shadow-glass backdrop-blur-glass backdrop-saturate-125";
 
 /** Tape (paper-feel decoration): a translucent gold rectangle pressed over
  *  the paper edge; positioning / rotation / opacity come from the caller or
  *  the Tape component (seed physics). */
-export const TAPE = "pointer-events-none absolute z-10 h-6 bg-accent-soft";
+export const TAPE = "paper-tape pointer-events-none absolute z-10 h-6 bg-accent-soft/80";
 
 /** Ghost date watermark: hollow-outlined large mono digits (hollow-text),
  *  purely decorative so it must be aria-hidden; positional tweaks are applied
@@ -137,14 +155,14 @@ export const FRAME = "mx-auto w-full max-w-[var(--frame-measure)] px-4";
 export const MEASURE = "mx-auto w-full max-w-7xl px-4";
 
 /** Page-level section shell (the content measure + uniform vertical rhythm) */
-export const SECTION = `${MEASURE} py-14 sm:py-20`;
+export const SECTION = cn(MEASURE, " py-14 sm:py-20");
 
 /** Detail-page section shell (tighter rhythm for body pages) */
-export const SECTION_DETAIL = `${MEASURE} py-12 sm:py-16`;
+export const SECTION_DETAIL = cn(MEASURE, " py-12 sm:py-16");
 
 /** Chapter section: SECTION + paper-chapter rhythm with heading scroll
  *  offset (home / about chapters) */
-export const SECTION_CHAPTER = `${MEASURE} py-14 sm:py-20 paper-chapter scroll-mt-28`;
+export const SECTION_CHAPTER = cn(MEASURE, " py-14 sm:py-20 paper-chapter scroll-mt-28");
 
 /** Detail-header meta row (date · stats · chips on one wrapping line) */
 export const META_ROW = "mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-ink-3";
@@ -159,7 +177,7 @@ export const RAIL_STICKY = "sticky top-[calc(4.5rem+env(safe-area-inset-top))]";
 
 /** The rail's WIDE tier (90rem frame): list pages running the shared frame
  *  rather than the reading measure. */
-export const RAIL_LAYOUT_WIDE = `${RAIL_LAYOUT} max-w-6xl`;
+export const RAIL_LAYOUT_WIDE = cn(RAIL_LAYOUT, " max-w-6xl");
 
 /** The rail's main column: reading measure, never squeezed by the aside. */
 export const RAIL_MAIN = "min-w-0 max-w-3xl flex-1";
@@ -169,10 +187,10 @@ export const RAIL_MAIN = "min-w-0 max-w-3xl flex-1";
 export const READING_MEASURE = "mx-auto max-w-3xl";
 
 /** Editorial card title: serif, tight, one step above body. */
-export const CARD_TITLE = "font-serif text-xl font-semibold tracking-tight text-ink";
+export const CARD_TITLE = "font-serif text-lg font-semibold tracking-editorial text-ink";
 /** The scene-card title tier: the same serif voice at the text-base
  *  bold face (AgendaCard / RecipeCard / ReceiptCard headers). */
-export const CARD_TITLE_SM = "font-serif text-base font-bold text-ink";
+export const CARD_TITLE_SM = "font-serif text-base font-semibold tracking-editorial text-ink";
 
 /** Loose body copy (descriptions under titles, note bodies). */
 export const BODY = "text-sm leading-relaxed text-ink-2";
@@ -181,8 +199,8 @@ export const BODY = "text-sm leading-relaxed text-ink-2";
  *  61.8% / 38.2% at lg+, one column below. `GRID_PHI` puts the heavier
  *  column first (feature + detail, hero + panel); `GRID_PHI_INV` mirrors
  *  it (lead-in + body). */
-export const GRID_PHI = "grid grid-cols-1 gap-[var(--card-gap)] lg:grid-cols-[1.618fr_1fr]";
-export const GRID_PHI_INV = "grid grid-cols-1 gap-[var(--card-gap)] lg:grid-cols-[1fr_1.618fr]";
+export const GRID_PHI = "grid grid-cols-1 gap-[var(--card-gap)] lg:grid-cols-[var(--phi-fr)_1fr]";
+export const GRID_PHI_INV = "grid grid-cols-1 gap-[var(--card-gap)] lg:grid-cols-[1fr_var(--phi-fr)]";
 
 /** The φ hero band: the first viewport golden section — the statement band
  *  that names the page before the scroll starts. */
@@ -205,9 +223,9 @@ export const SEGMENT = "inline-flex items-center gap-0.5 rounded-full bg-surface
 export const SEGMENT_ITEM =
   "inline-flex h-7 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 text-control font-medium transition-colors";
 /** Segmented option, selected state (= accent-strong pill, family tab language) */
-export const SEGMENT_ITEM_ON = `${SEGMENT_ITEM} bg-accent-strong text-accent-contrast`;
+export const SEGMENT_ITEM_ON = cn(SEGMENT_ITEM, " bg-accent-strong text-accent-contrast");
 /** Segmented option, idle state */
-export const SEGMENT_ITEM_OFF = `${SEGMENT_ITEM} text-ink-2 hover:text-ink`;
+export const SEGMENT_ITEM_OFF = cn(SEGMENT_ITEM, " text-ink-2 hover:text-ink");
 
 /** In-panel state chip: same height and typography as the h-8 row buttons so
  *  status and action in one row read as a single scale — semantics come from
@@ -217,7 +235,7 @@ export const PANEL_STATE_CHIP =
 
 /** Toolbar shell: floating glass card above a stage */
 export const TOOLBAR =
-  "flex items-center gap-0.5 rounded-full border border-glass-line bg-glass p-1 shadow-pop backdrop-blur-md";
+  "flex items-center gap-0.5 rounded-full border border-glass-line bg-glass p-1 shadow-glass backdrop-blur-glass backdrop-saturate-125";
 
 /** Toolbar divider dot between action groups */
 export const TOOLBAR_DIVIDER = "mx-0.5 h-5 w-px bg-line";
@@ -231,29 +249,32 @@ export const STATUS_CHIP =
 /** Modal shell: scrim + floating paper panel (family modal language). The
  *  scrim is physical black (never `bg-ink/*`) — ink is a LIGHT color in the
  *  dark tiers, and an ink-alpha veil reads as a white fog over dark pages. */
-export const MODAL_SCRIM = "fixed inset-0 z-100 flex items-center justify-center bg-scrim/30 px-4 backdrop-blur-[2px]";
+export const MODAL_SCRIM =
+  "fixed inset-0 z-100 flex items-center justify-center bg-scrim-modal px-4 backdrop-blur-scrim";
 
 /** The modal scrim when the dialog is portaled INTO an overlay drawer panel:
  *  absolute against the panel (the drawer is the page), so the dialog centers
  *  in the drawer instead of the viewport's far side. */
 export const MODAL_SCRIM_PANEL =
-  "absolute inset-0 z-100 flex items-center justify-center bg-scrim/30 px-4 backdrop-blur-[2px]";
+  "absolute inset-0 z-100 flex items-center justify-center bg-scrim-modal px-4 backdrop-blur-scrim";
 
 /** The static canvas-overlay panel: the floating furniture shell that sits
  *  OVER a stage/canvas (ZJStudio's workshop panels, ZJKVM's overlays) —
  *  translucent paper, hairline, blur. Positioning stays with the caller
  *  (absolute/fixed is the composition's business, not the shell's). */
-export const CANVAS_PANEL = "rounded-lg border border-glass-line bg-glass backdrop-blur-md";
+export const CANVAS_PANEL =
+  "rounded-panel border border-glass-line bg-glass shadow-glass backdrop-blur-glass backdrop-saturate-125";
 
 /** The floating canvas pill: stage-overlay chips (view strips, zoom
  *  badges, hint bars) — translucent paper, hairline, card elevation.
  *  Positioning stays with the caller, like CANVAS_PANEL. */
-export const CANVAS_PILL = "rounded-full border border-glass-line bg-glass shadow-card backdrop-blur";
-export const MODAL_PANEL = "relative w-full overflow-hidden text-left";
+export const CANVAS_PILL =
+  "rounded-full border border-glass-line bg-glass shadow-glass backdrop-blur-glass backdrop-saturate-125";
+export const MODAL_PANEL = "relative w-full rounded-card bg-paper text-left text-ink shadow-pop";
 
 /** Bottom sheet (mobile panels / keyboards) */
 export const SHEET =
-  "fixed inset-x-0 bottom-0 z-90 rounded-t-2xl border-t border-glass-line bg-glass pb-[env(safe-area-inset-bottom)] shadow-pop backdrop-blur-md";
+  "fixed inset-x-0 bottom-0 z-90 rounded-t-sheet border-t border-glass-line bg-glass-strong pb-[env(safe-area-inset-bottom)] shadow-glass backdrop-blur-glass backdrop-saturate-125";
 
 /** Ghost watermark: hollow outlined large mono text (family GHOST_DATE
  *  language, content-agnostic) — decorative, keep aria-hidden on consumers */
@@ -285,14 +306,18 @@ export const ICON_TILE_SOFT = "grid shrink-0 place-items-center rounded-full bg-
 /** Auxiliary circular ghost button, 28px with 14px icons -- the compact
  *  action tier for in-card rows (row actions, edit/delete); the 36px
  *  ICON_BTN stays the chrome-level tier. */
-export const CHIP_BTN =
-  "grid size-7 place-items-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink active:scale-[0.95] disabled:pointer-events-none disabled:opacity-40";
+export const CHIP_BTN = cn(
+  "grid size-7 place-items-center rounded-full text-ink-2 hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-40",
+  PRESS,
+);
 
 /** Round pager button: the page/arrow circle of the pagination family
  *  (Pagination / CompactPager share it; a size-9 page
  *  overrides via cn("size-9")). */
-export const PAGER_BTN =
-  "grid size-8 place-items-center rounded-full text-control transition-colors active:scale-[0.95] disabled:pointer-events-none disabled:opacity-40";
+export const PAGER_BTN = cn(
+  "grid size-8 place-items-center rounded-full text-control disabled:pointer-events-none disabled:opacity-40",
+  PRESS,
+);
 /** The current page's disc: the gold fill (pair with PAGER_BTN). */
 export const PAGER_BTN_ON = "bg-accent-strong font-medium text-accent-contrast";
 
@@ -304,10 +329,11 @@ export const GROUP_SHELL = "rounded-full border border-line bg-surface p-0.5 sha
  *  p-1 on the surface ground with the pop shadow. The Combobox typeahead
  *  renders its option rows with MENU_ROW too; SearchBox keeps its own
  *  suggestion panel (the search chrome is its job). */
-export const MENU = "rounded-xl border border-glass-line bg-glass-strong p-1 shadow-pop backdrop-blur-md";
+export const MENU =
+  "rounded-menu border border-glass-line bg-glass-strong p-1 shadow-glass backdrop-blur-glass backdrop-saturate-125";
 /** The compact menu option row (the 13px control tier; pair with MENU). */
 export const MENU_ROW =
-  "flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-control transition-colors hover:bg-surface-2";
+  "flex w-full items-center gap-2 rounded-field px-2.5 py-1.5 text-left text-control text-ink transition-colors hover:bg-surface-2/60";
 
 /** Floating hover chip over media/cards: invisible until the row/card is
  *  hovered or keyboard-focused (focus-within keeps it tab-reachable). */
@@ -316,25 +342,33 @@ export const HOVER_CHIP =
 
 /** Outlined chip on the 13px control tier (choice chips, filter pills):
  *  one shape, two states -- pair with CHIP_OUTLINE_IDLE / CHIP_OUTLINE_ACTIVE. */
-export const CHIP_OUTLINE =
-  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-control transition-colors";
+export const CHIP_OUTLINE = cn(
+  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-control disabled:pointer-events-none disabled:opacity-40",
+  PRESS,
+);
 export const CHIP_OUTLINE_IDLE = "border-line text-ink-3 hover:bg-surface-2 hover:text-ink";
 export const CHIP_OUTLINE_ACTIVE =
   "border-accent-strong bg-accent-soft font-medium text-accent hover:text-accent-hover";
 
 /** Borderless ghost pill on the same tier: the quiet half of a pill pair
  *  (cancel/dismiss beside a primary pill). */
-export const CHIP_GHOST =
-  "inline-flex items-center rounded-full px-3 py-1.5 text-control text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink";
+export const CHIP_GHOST = cn(
+  "inline-flex items-center rounded-full px-3 py-1.5 text-control text-ink-3 hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-40",
+  PRESS,
+);
 
 /** Accent action chip on the 13px control tier (in-flow continue /
  *  regenerate-style actions): the solid accent fill. */
-export const CHIP_SOLID =
-  "inline-flex items-center gap-1.5 rounded-full bg-accent-strong px-4 py-2 text-control font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]";
+export const CHIP_SOLID = cn(
+  "inline-flex items-center gap-1.5 rounded-full bg-accent-strong px-4 py-2 text-control font-medium text-accent-contrast hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50",
+  PRESS,
+);
 
 /** The destructive confirm pill: the solid-danger sibling of CHIP_SOLID. */
-export const CHIP_DANGER =
-  "inline-flex items-center gap-1.5 rounded-full bg-danger px-4 py-1.5 text-control font-medium text-white transition-colors hover:bg-danger/85";
+export const CHIP_DANGER = cn(
+  "inline-flex items-center gap-1.5 rounded-full bg-danger px-4 py-1.5 text-control font-medium text-on-danger hover:bg-danger-soft hover:text-danger disabled:pointer-events-none disabled:opacity-50",
+  PRESS,
+);
 
 /** Accent chip with the hairline ring (highlighted states that must not
  *  read as buttons). */
@@ -380,7 +414,7 @@ export const BODY_CELL = "min-w-0 rounded-md bg-surface-2/60 px-2.5 py-2";
  *  hairline rounded shell + the muted header band + the row/cell rhythm,
  *  stated once — the three tables used to hand-type it with drift (mono
  *  header here, non-mono there, /50 vs /60 band). */
-export const TABLE_SHELL = "overflow-x-auto rounded-xl border border-line bg-surface";
+export const TABLE_SHELL = "overflow-x-auto rounded-card border border-line bg-surface";
 export const TABLE_HEAD_ROW = "border-b border-line bg-surface-2/50";
 export const TABLE_TH = "px-4 py-2.5 text-xs font-medium text-ink-3";
 export const TABLE_TD = "px-4 py-2 align-middle text-ink-2";
@@ -388,14 +422,14 @@ export const TABLE_TD = "px-4 py-2 align-middle text-ink-2";
 /** The flat card tier (dense result lists, media rows): the CARD shell
  *  without the shadow — the results-area language, where 15+ cards on one
  *  page read calmer flat; CARD keeps the shadow for showcase surfaces. */
-export const CARD_FLAT = "rounded-2xl border border-line bg-surface";
+export const CARD_FLAT = "rounded-card border border-line bg-surface";
 
 /** The glass card tier (matter scenes on a stage, floating showcases): the
  *  CARD shell as translucent paper — the surface at 78% over a backdrop
  *  blur reads as frosted stock, the hairline warms down so the blur seam
  *  stays quiet. Sits on imagery/gradient stages; on the plain page ground
  *  CARD is calmer. */
-export const CARD_GLASS = `rounded-2xl ${GLASS}`;
+export const CARD_GLASS = cn("rounded-card", GLASS);
 
 /** The over-media dark action family (play/close discs on thumbnails):
  *  the fixed-dark disc that stays readable over any image in every
@@ -409,8 +443,8 @@ export const TILE_ACTION_DARK =
 export const TILE_ACCENT_SOFT =
   "bg-accent-soft text-accent transition-colors hover:bg-accent-strong hover:text-accent-contrast";
 
-export const TILE_CENTER_ACTION = `${TILE_ACTION_DARK} size-12 hover:scale-105`;
-export const TILE_CLOSE_ACTION = `${TILE_ACTION_DARK} size-7 hover:text-accent-contrast`;
+export const TILE_CENTER_ACTION = cn(TILE_ACTION_DARK, " size-12 hover:scale-105");
+export const TILE_CLOSE_ACTION = cn(TILE_ACTION_DARK, " size-7 hover:text-accent-contrast");
 
 // ---------------------------------------------------------------- badges
 // (the status tier: chips that read state, not action — interactive
@@ -423,15 +457,15 @@ export const BADGE = "inline-flex min-h-6 items-center gap-1 rounded-full px-2 p
 
 export const BADGE_SOFT_NEUTRAL = "bg-surface-2 text-ink-2";
 export const BADGE_SOFT_ACCENT = "bg-accent-soft text-accent";
-export const BADGE_SOFT_OK = "bg-ok/10 text-ok";
-export const BADGE_SOFT_DANGER = "bg-danger/10 text-danger";
-export const BADGE_SOFT_WARNING = "bg-warning/10 text-warning";
+export const BADGE_SOFT_OK = "bg-ok-soft text-ok";
+export const BADGE_SOFT_DANGER = "bg-danger-soft text-danger";
+export const BADGE_SOFT_WARNING = "bg-warning-soft text-warning";
 
 export const BADGE_SOLID_NEUTRAL = "bg-ink text-bg";
 export const BADGE_SOLID_ACCENT = "bg-accent-strong text-accent-contrast";
-export const BADGE_SOLID_OK = "bg-ok text-white";
-export const BADGE_SOLID_DANGER = "bg-danger text-white";
-export const BADGE_SOLID_WARNING = "bg-warning text-white";
+export const BADGE_SOLID_OK = "bg-ok text-on-ok";
+export const BADGE_SOLID_DANGER = "bg-danger text-on-danger";
+export const BADGE_SOLID_WARNING = "bg-warning text-on-warning";
 
 export const BADGE_OUTLINE_NEUTRAL = "border border-line text-ink-3";
 export const BADGE_OUTLINE_ACCENT = "border border-accent-strong/40 text-accent";
@@ -476,7 +510,7 @@ export const CHIP_TOUCH =
   "inline-flex min-h-6 items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 transition-colors";
 
 /** Mono-token variant of CHIP_TOUCH (IPs, digests, language pairs). */
-export const MONO_CHIP_TOUCH = `${CHIP_TOUCH} font-mono text-xs text-ink-2`;
+export const MONO_CHIP_TOUCH = cn(CHIP_TOUCH, " font-mono text-xs text-ink-2");
 
 /** Hover behaviour for interactive chips — every hoverable chip raises
  *  its text colour the same way. */
@@ -519,5 +553,7 @@ export const SEGMENT_TOUCH_SM =
 /** Destructive action button: the danger sibling of BTN_OUTLINE — the
  *  outlined pill on the danger ground (h-10 control tier, like
  *  BTN_PRIMARY/OUTLINE/GHOST). */
-export const BTN_DANGER =
-  "inline-flex h-10 items-center gap-2 rounded-full border border-danger/60 bg-danger/10 px-5 text-sm font-medium text-[color:color-mix(in_oklab,var(--danger)_82%,var(--ink))] transition-colors hover:bg-danger/20 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]";
+export const BTN_DANGER = cn(
+  "inline-flex h-10 items-center gap-2 rounded-full border border-danger/50 bg-danger-soft px-5 text-sm font-medium text-danger hover:bg-danger hover:text-on-danger disabled:pointer-events-none disabled:opacity-50",
+  PRESS,
+);

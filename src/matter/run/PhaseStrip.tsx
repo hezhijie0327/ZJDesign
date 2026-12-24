@@ -57,33 +57,31 @@ export function PhaseStrip({ segments, current, state = "streaming", className }
                 )}
               />
             ) : null}
-            {isDone ? (
-              <Check aria-hidden="true" className="size-3 shrink-0 text-ok" />
+            {isDone || isFailedCurrent || isActive ? null : <PingDot state="pending" />}
+            {isActive ? (
+              /* current stage wears one quiet soft-gold pill (-my-0.5 keeps
+                 the strip's outer line height identical in every state) */
+              <span className="-my-0.5 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2 py-0.5 font-medium whitespace-nowrap text-accent">
+                <PingDot live={live} />
+                {segment.label}
+              </span>
+            ) : isDone ? (
+              <>
+                <Check aria-hidden="true" className="size-3.5 shrink-0 text-ok" />
+                <span className="whitespace-nowrap text-ink-2">{segment.label}</span>
+              </>
             ) : isFailedCurrent ? (
-              state === "error" ? (
-                <CircleAlert aria-hidden="true" className="size-3 shrink-0 text-warning" />
-              ) : (
-                <CircleStop aria-hidden="true" className="size-3 shrink-0 text-warning" />
-              )
-            ) : isActive ? (
-              <PingDot live={live} />
+              <>
+                {state === "error" ? (
+                  <CircleAlert aria-hidden="true" className="size-3.5 shrink-0 text-warning" />
+                ) : (
+                  <CircleStop aria-hidden="true" className="size-3.5 shrink-0 text-warning" />
+                )}
+                <span className="font-medium whitespace-nowrap text-warning">{segment.label}</span>
+              </>
             ) : (
-              <PingDot state="pending" />
+              <span className="whitespace-nowrap text-ink-3">{segment.label}</span>
             )}
-            <span
-              className={cn(
-                "whitespace-nowrap",
-                isDone
-                  ? "text-ink-3"
-                  : isActive
-                    ? "font-medium text-accent"
-                    : isFailedCurrent
-                      ? "text-warning"
-                      : "text-ink-3",
-              )}
-            >
-              {segment.label}
-            </span>
           </span>
         );
       })}

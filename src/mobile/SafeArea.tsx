@@ -9,18 +9,8 @@ export interface SafeAreaProps {
   className?: string;
 }
 
-/** SafeArea: the notch/home-indicator padding wrapper — env() insets as
- *  padding so fixed mobile chrome never hides under them. */
+/** SafeArea: the notch/home-indicator padding wrapper — `pt-safe`/`pb-safe`
+ *  token utilities so fixed mobile chrome never hides under them. */
 export function SafeArea({ children, edges = "both", className }: SafeAreaProps) {
-  return (
-    <div
-      className={cn(className)}
-      style={{
-        paddingTop: edges !== "bottom" ? "env(safe-area-inset-top)" : undefined,
-        paddingBottom: edges !== "top" ? "env(safe-area-inset-bottom)" : undefined,
-      }}
-    >
-      {children}
-    </div>
-  );
+  return <div className={cn(edges !== "bottom" && "pt-safe", edges !== "top" && "pb-safe", className)}>{children}</div>;
 }

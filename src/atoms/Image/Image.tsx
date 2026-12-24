@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn, MEDIA_FAILED } from "../../styles/index.ts";
 
 export interface ImageProps {
   src: string;
@@ -29,16 +29,11 @@ export function Image({ src, alt, width, height, className, fallback, fit = "cov
   const [state, setState] = useState<"loading" | "ok" | "failed">("loading");
   return (
     <span
-      className={cn("relative block overflow-hidden", className)}
+      className={cn("relative block overflow-hidden rounded-field", className)}
       style={width || height ? { width, height } : undefined}
     >
       {state !== "ok" ? (
-        <span
-          className={cn(
-            "absolute inset-0 grid place-items-center",
-            state === "loading" ? "zjs-skeleton" : "bg-surface-2 text-ink-3",
-          )}
-        >
+        <span className={cn("absolute inset-0", state === "loading" ? "zjs-skeleton" : MEDIA_FAILED)}>
           {state === "failed" ? (fallback ?? <span className="text-xs">!</span>) : null}
         </span>
       ) : null}

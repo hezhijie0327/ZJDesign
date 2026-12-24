@@ -11,7 +11,6 @@ import { Copy, Download, Share } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { useCopy } from "../../hooks/index.ts";
-import { Tape } from "../../paper/index.ts";
 import { BTN_OUTLINE, BTN_PRIMARY, cn, EYEBROW } from "../../styles/index.ts";
 import { Modal } from "../Modal/index.ts";
 import { QRCode } from "../QRCode/index.ts";
@@ -152,32 +151,30 @@ export function ShareSheet({
   };
 
   return (
-    <Modal className="max-h-[85dvh] max-w-sm overflow-y-auto p-6" label={labels.title} onClose={onClose} open={open}>
-      {/* Sheet head: the family heading language — mono flourish, serif title,
-          hairline rule — centred to match the card's poster composition */}
-      {labels.eyebrow ? <p className={cn(EYEBROW, "text-center")}>{labels.eyebrow}</p> : null}
-      <h2
-        className={cn("text-center font-serif text-xl font-semibold tracking-tight text-ink", labels.eyebrow && "mt-2")}
-      >
-        {labels.title}
-      </h2>
-      <p className="mt-2 text-center text-sm leading-relaxed text-ink-2">{labels.hint}</p>
-      <div aria-hidden="true" className="mt-5 border-t border-line" />
+    <Modal className="max-w-sm" label={labels.title} onClose={onClose} open={open}>
+      <div className="p-6">
+        {/* Sheet head: the family heading language — mono flourish, serif title,
+            hairline rule — centred to match the card's poster composition */}
+        {labels.eyebrow ? <p className={cn(EYEBROW, "text-center")}>{labels.eyebrow}</p> : null}
+        <h2
+          className={cn(
+            "text-center font-serif text-xl font-semibold tracking-tight text-ink",
+            labels.eyebrow && "mt-2",
+          )}
+        >
+          {labels.title}
+        </h2>
+        <p className="mt-2 text-center text-sm leading-relaxed text-ink-2">{labels.hint}</p>
+        <div aria-hidden="true" className="mt-5 border-t border-line" />
 
-      {/* Composed Moments card (cover mosaic + title + QR), taped up like a snapshot */}
-      <div className="mt-7 flex justify-center">
-        <div className="relative">
-          <Tape
-            className="left-1/2 top-[-0.9rem] w-24 -translate-x-1/2 bg-accent-soft/80"
-            corner="center"
-            seed="share-sheet-card"
-          />
+        {/* Composed Moments card preview (cover mosaic + title + QR) */}
+        <div className="mt-6 flex justify-center">
           {cardUrl ? (
-            <img alt={labels.cardAlt} className="max-h-80 rounded-xl border border-line shadow-card" src={cardUrl} />
+            <img alt={labels.cardAlt} className="max-h-80 rounded-card border border-line shadow-card" src={cardUrl} />
           ) : (
             <div
               className={cn(
-                "flex h-80 w-56 items-center justify-center rounded-xl border border-line bg-surface-2 text-xs text-ink-3",
+                "flex h-80 w-56 items-center justify-center rounded-card border border-line bg-surface-2 text-xs text-ink-3",
                 making && "animate-pulse",
               )}
             >
@@ -185,39 +182,39 @@ export function ShareSheet({
             </div>
           )}
         </div>
-      </div>
 
-      {/* Hidden QR source for the card composer (the visible code lives in the
-          saved card; fixed ink/ground pair per the scan-container exemption) */}
-      <div aria-hidden="true" className="sr-only" ref={qrBoxRef}>
-        {/* canvas-fill literals: the same registered surface as shareCard.ts -
-        CSS variables cannot reach the QR raster (AUDIT \$7 canvas class) */}
-        <QRCode bg={QR_BG} color={QR_INK} size={120} value={href} />
-      </div>
+        {/* Hidden QR source for the card composer (the visible code lives in the
+            saved card; fixed ink/ground pair per the scan-container exemption) */}
+        <div aria-hidden="true" className="sr-only" ref={qrBoxRef}>
+          {/* canvas-fill literals: the same registered surface as shareCard.ts -
+          CSS variables cannot reach the QR raster (AUDIT $7 canvas class) */}
+          <QRCode bg={QR_BG} color={QR_INK} size={120} value={href} />
+        </div>
 
-      {/* Action strip: ruled off from the poster like a ticket stub */}
-      <div className="mt-7 border-t border-line pt-5">
-        <div className="flex gap-2">
-          {cardUrl && (
-            <a className={cn(BTN_PRIMARY, "flex-1 justify-center")} download={fileName} href={cardUrl}>
-              <Download aria-hidden="true" className="size-3.5" />
-              {labels.saveCard}
-            </a>
-          )}
-          <button
-            className={cn(cardUrl ? BTN_OUTLINE : BTN_PRIMARY, "flex-1 justify-center")}
-            onClick={copy}
-            type="button"
-          >
-            <Copy aria-hidden="true" className="size-3.5" />
-            {copied ? labels.copied : labels.copyLink}
-          </button>
-          {canShare && (
-            <button className={cn(BTN_OUTLINE, "flex-1 justify-center")} onClick={share} type="button">
-              <Share aria-hidden="true" className="size-3.5" />
-              {labels.systemShare}
+        {/* Action strip: ruled off from the poster like a ticket stub */}
+        <div className="mt-6 border-t border-line pt-5">
+          <div className="flex flex-wrap gap-2">
+            {cardUrl && (
+              <a className={cn(BTN_PRIMARY, "flex-1 justify-center")} download={fileName} href={cardUrl}>
+                <Download aria-hidden="true" className="size-3.5" />
+                {labels.saveCard}
+              </a>
+            )}
+            <button
+              className={cn(cardUrl ? BTN_OUTLINE : BTN_PRIMARY, "flex-1 justify-center")}
+              onClick={copy}
+              type="button"
+            >
+              <Copy aria-hidden="true" className="size-3.5" />
+              {copied ? labels.copied : labels.copyLink}
             </button>
-          )}
+            {canShare && (
+              <button className={cn(BTN_OUTLINE, "flex-1 justify-center")} onClick={share} type="button">
+                <Share aria-hidden="true" className="size-3.5" />
+                {labels.systemShare}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </Modal>

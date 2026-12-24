@@ -1,6 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { Archive, Award, Calendar, CircleAlert, Clock, Eye, ImageOff, Music, Play, Server, User } from "lucide-react";
+import {
+  Archive,
+  Award,
+  Calendar,
+  CircleAlert,
+  Clock,
+  ExternalLink,
+  Eye,
+  ImageOff,
+  Music,
+  Play,
+  Server,
+  User,
+} from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { newTabLinkProps } from "../ai/url.ts";
 import { FaviconMark } from "../atoms/Favicon/index.ts";
@@ -24,6 +37,14 @@ import { useCacheUrl } from "./CacheUrlProvider.tsx";
 import type { GlobalData, ResultItem } from "./types.ts";
 
 // ------------------------------------------------------------- shared parts
+
+/** Unified flat result-card shell (`CARD_FLAT` hairline + `bg-surface` +
+ *  `rounded-card`) for SERP list density: flat calmer rows without a
+ *  showcase drop shadow on every hit. Consumed by `ResultArticle`. */
+export const RESULT_CARD = cn(
+  CARD_FLAT,
+  "group relative scroll-mt-32 p-4 transition-colors dur-base hover:border-ink-3/40",
+);
 
 export function ResultLink({
   result,
@@ -85,13 +106,14 @@ export function PrettyUrl({ result, globals }: { result: ResultItem; globals: Gl
 
 export function Title({ result, globals }: { result: ResultItem; globals: GlobalData }) {
   return (
-    <h2 className="line-clamp-1 text-base font-medium leading-6">
+    <h2 className="line-clamp-1 font-sans text-base font-medium leading-6">
       <ResultLink
-        className="text-ink decoration-accent/50 underline-offset-2 hover:text-accent hover:underline"
+        className="text-ink decoration-accent/50 underline-offset-2 transition-colors dur-fast hover:text-accent hover:underline"
         globals={globals}
         result={result}
       >
         <span dangerouslySetInnerHTML={{ __html: result.title_html }} dir="auto" />
+        <ExternalLink aria-hidden="true" className="ms-1.5 inline size-3.5 text-ink-3" />
       </ResultLink>
     </h2>
   );
@@ -251,13 +273,13 @@ export function Thumb({
   const [failed, markFailed, , loaded, thumbMarkLoaded] = useImgFallback(src || undefined, { graceMs: 12000 });
   if (failed) {
     return (
-      <span className={cn(MEDIA_FAILED, "rounded-xl", className)}>
+      <span className={cn(MEDIA_FAILED, "rounded-field", className)}>
         <ImageOff className="size-4" />
       </span>
     );
   }
   return (
-    <div className={`relative shrink-0 overflow-hidden rounded-xl bg-surface-2 ${className ?? ""}`}>
+    <div className={`relative shrink-0 overflow-hidden rounded-field bg-surface-2 ${className ?? ""}`}>
       <img
         alt={alt}
         /* lazy images fade in on load (bg-surface-2 shows through), eager
@@ -279,9 +301,7 @@ export function Thumb({
 export function ResultArticle({ children, priority, id }: { children: ReactNode; priority?: string; id?: string }) {
   return (
     <article
-      className={`group relative scroll-mt-32 rounded-2xl border border-transparent p-4 transition-colors hover:bg-surface ${
-        priority === "low" ? "opacity-70" : ""
-      }`}
+      className={cn(RESULT_CARD, priority === "low" && "opacity-70")}
       data-priority={priority || undefined}
       id={id}
     >
@@ -330,7 +350,7 @@ export function EmbedFrame({ src }: { src: string }) {
     // the embed grows with the results column (self-marked containment)
     // instead of capping at the list-text width
     <div className="@container max-w-3xl @4xl:max-w-4xl @5xl:max-w-5xl">
-      <div className="aspect-video w-full overflow-hidden rounded-2xl border border-line bg-black">
+      <div className="aspect-video w-full overflow-hidden rounded-card border border-line bg-black">
         <iframe allowFullScreen className="size-full" referrerPolicy="origin" src={src} title={t("embedded_content")} />
       </div>
     </div>
@@ -420,7 +440,7 @@ export interface CardProps {
     (skeleton.html) mirrors these bars — keep both in sync. */
 export function ResultSkeleton() {
   return (
-    <div className="rounded-2xl p-4">
+    <div className={cn(CARD_FLAT, "p-4")}>
       <Skeleton className="h-4 w-40" />
       <Skeleton className="mt-1 h-6 w-3/4" />
       {/* the meta row's empty slot (the fixed-height card contract) */}

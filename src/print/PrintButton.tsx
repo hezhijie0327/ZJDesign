@@ -1,8 +1,9 @@
 import { Printer } from "lucide-react";
 import { useEffect, useRef } from "react";
 
+import { Button } from "../atoms/Button/index.ts";
 import { useZjT } from "../i18n/index.ts";
-import { cn, ICON_BTN } from "../styles/index.ts";
+import { cn } from "../styles/index.ts";
 import { type PrintSource, printDocument } from "./print.ts";
 
 const DEFAULT_DROP_SELECTORS = [".print-hide", ".zjs-print-hide", "aside"];
@@ -37,8 +38,9 @@ export interface PrintButtonProps {
   className?: string;
 }
 
-/** Icon button wiring the family `printDocument` pipeline with automatic
- *  teardown on unmount so SPA navigation never carries print state across routes. */
+/** Outline stamp button (`Button variant="outline"`, `PRESS` physics) wiring
+ *  the family `printDocument` pipeline with automatic teardown on unmount so
+ *  SPA navigation never carries print state across routes. */
 export function PrintButton({
   title,
   brand,
@@ -62,9 +64,9 @@ export function PrintButton({
   useEffect(() => () => teardownRef.current?.(), []);
 
   return (
-    <button
+    <Button
       aria-label={text}
-      className={cn(ICON_BTN, "print-hide", className)}
+      className={cn("print-hide h-9 w-9 px-0", className)}
       onClick={() => {
         const selector = sourceSelector ?? (paper === "deck" ? "[data-print-deck]" : "[data-print-source]");
         const source = getSource ? getSource() : document.querySelector<HTMLElement>(selector);
@@ -88,9 +90,9 @@ export function PrintButton({
         });
       }}
       title={text}
-      type="button"
+      variant="outline"
     >
       <Printer aria-hidden="true" className="size-4" />
-    </button>
+    </Button>
   );
 }

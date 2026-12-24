@@ -6,6 +6,7 @@
  *  the components speak a wide `AiTranslate` so a host hands its own
  *  translator down without coupling the package to its catalog. */
 
+export { StreamingMarkdown, type StreamingMarkdownProps } from "../markdown/StreamingMarkdown.tsx";
 export {
   BODY_CELL,
   CHIP_HOVER,
@@ -50,16 +51,18 @@ export {
 } from "./calls/views/index.ts";
 export { categoryLabel, engineGroupLabel, NO_CATEGORY, PACKAGES_BLOCK_CATEGORY } from "./categories.ts";
 export * from "./citations.ts";
+export { sourceByNumber } from "./citations.ts";
 export { ClarifyArchiveCard } from "./clarify/ClarifyArchiveCard.tsx";
 export { ClarifyGate, type ClarifyGateProps } from "./clarify/ClarifyGate.tsx";
 export { parseClarifyPairs } from "./clarify/parse.ts";
 export { useCopyToast } from "./copy.ts";
+export { type NormalizeDecisionOptions, normalizeDecisionView } from "./decisionView.ts";
 export * from "./export.ts";
 export { useHostFavicon } from "./favicons.ts";
 export type { AiHost } from "./host.ts";
 export { fetchStream } from "./http.ts";
-export { BrowserLightbox } from "./mirror/BrowserLightbox.tsx";
-export { BrowserMirrorSection } from "./mirror/BrowserMirror.tsx";
+export { BrowserLightbox, type BrowserLightboxProps } from "./mirror/BrowserLightbox.tsx";
+export { BrowserMirrorSection, type BrowserMirrorSectionProps } from "./mirror/BrowserMirror.tsx";
 export * from "./mirror/mirrorParts.tsx";
 export { VIEWPORT_H, VIEWPORT_W } from "./mirror/mirrorParts.tsx";
 export * from "./rail/AiSearchSources.tsx";
@@ -75,16 +78,24 @@ export * from "./render/citationChips.tsx";
 export * from "./render/deck/DeckView.tsx";
 export * from "./render/deck/deckStyles.ts";
 export * from "./render/halts.ts";
-export * from "./render/MarkdownAnswer.tsx";
+export { MarkdownAnswer } from "./render/MarkdownAnswer.tsx";
 export * from "./render/markdownComponents.tsx";
 export * from "./render/overviewTypes.ts";
 export * from "./render/report/AnswerToc.tsx";
 export * from "./render/report/DocumentView.tsx";
+export { ReportPaper, type ReportPaperProps } from "./render/report/ReportPaper.tsx";
 export * from "./render/ThinkScroll.tsx";
 export { TEMPLATE_SHAPE_ICONS } from "./reportTemplates.ts";
 export type { AiTransport } from "./transport.ts";
 export { aiTransport, configureAiTransport } from "./transport.ts";
-export type { AiSearchGallery } from "./types.ts";
+export type {
+  AiDecisionItemKind,
+  AiDecisionView,
+  AiDecisionViewItem,
+  AiSearchGallery,
+  DecisionPolarity,
+  DecisionStatus,
+} from "./types.ts";
 export * from "./types.ts";
 export { hostnameOf, isModifiedClick, newTabLinkProps, resultHost } from "./url.ts";
 export { weekdayKey } from "./weekdays.ts";

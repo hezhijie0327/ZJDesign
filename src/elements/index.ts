@@ -15,7 +15,6 @@ export {
   type FreezeProps,
   MotionProvider,
   type MotionProviderProps,
-  useMotionEnabled,
 } from "./Block/index.ts";
 export { Breadcrumb, type BreadcrumbItem, type BreadcrumbProps } from "./Breadcrumb/index.ts";
 export { ButtonGroup, type ButtonGroupProps } from "./ButtonGroup/index.ts";
@@ -87,6 +86,7 @@ export { MobileMenu, type MobileMenuProps } from "./MobileMenu/index.ts";
 export { Modal, type ModalProps } from "./Modal/index.ts";
 export { CompactPager, type CompactPagerProps } from "./Pagination/CompactPager.tsx";
 export { Pagination, type PaginationLabels, type PaginationProps } from "./Pagination/index.ts";
+export { PaperSheet, type PaperSheetProps, type PaperTapeProps } from "./PaperSheet/index.ts";
 export { Popover, type PopoverProps } from "./Popover/index.ts";
 export { type ProColumn, ProTable, type ProTableProps } from "./ProTable/index.ts";
 export { QRCode, type QRCodeProps } from "./QRCode/index.ts";
@@ -140,7 +140,7 @@ export { Table, type TableColumn, type TableProps } from "./Table/index.ts";
 export { TabButton, type TabButtonProps, type TabItem, Tabs, type TabsProps } from "./Tabs/index.ts";
 export { TagList, type TagListProps } from "./TagList/index.ts";
 export { Textarea, type TextareaProps } from "./Textarea/index.ts";
-export { LanguageToggle, ThemeToggle } from "./ThemeToggle/index.ts";
+export { LanguageToggle, type LanguageToggleProps, ThemeToggle, type ThemeToggleProps } from "./ThemeToggle/index.ts";
 export { TimePicker, type TimePickerProps } from "./TimePicker/index.ts";
 export { getToasts, subscribeToasts, Toaster, type ToastItem, toast } from "./Toast/index.ts";
 export { ToggleGroup, type ToggleGroupItem, type ToggleGroupProps } from "./ToggleGroup/index.ts";

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { reducedMotion } from "../../hooks/motion.ts";
+import { useMotionAllowed } from "../../hooks/motion.ts";
 import { cn } from "../../styles/index.ts";
 
 export interface TypewriterProps {
@@ -13,15 +13,17 @@ export interface TypewriterProps {
 }
 
 /** Types the line out character by character (`.zj-typewriter` — the gold
- *  caret rides behaviors.css). Reduced-motion users get the whole line at
- *  once. Every character mounts in the DOM from the first frame and typing
- *  only flips visibility, so `text-wrap: balance` line breaks are final —
- *  each new character would otherwise re-balance the lines and the caption
- *  would jump. */
+ *  caret rides behaviors.css). When motion is disallowed (reduced motion or
+ *  `MotionProvider enabled={false}`) the whole line renders at once with no
+ *  caret and no timer. Every character mounts in the DOM from the first
+ *  frame and typing only flips visibility, so `text-wrap: balance` line
+ *  breaks are final — each new character would otherwise re-balance the
+ *  lines and the caption would jump. */
 export function Typewriter({ text, interval = 60, className }: TypewriterProps) {
+  const motionAllowed = useMotionAllowed();
   const [shown, setShown] = useState(0);
   useEffect(() => {
-    if (reducedMotion()) {
+    if (!motionAllowed) {
       setShown(text.length);
       return;
     }
@@ -35,12 +37,18 @@ export function Typewriter({ text, interval = 60, className }: TypewriterProps) 
       }
     }, interval);
     return () => window.clearInterval(timer);
-  }, [text, interval]);
+  }, [text, interval, motionAllowed]);
+
+  const visible = motionAllowed ? shown : text.length;
   return (
     <p className={cn("zj-typewriter", className)}>
       {Array.from(text).map((char, index) => (
-        <span className="zj-typewriter-char" data-next={index === shown ? "" : undefined} key={`${char}-${index}`}>
-          <span className={index < shown ? undefined : "invisible"}>{char}</span>
+        <span
+          className="zj-typewriter-char"
+          data-next={motionAllowed && index === visible ? "" : undefined}
+          key={`${char}-${index}`}
+        >
+          <span className={index < visible ? undefined : "invisible"}>{char}</span>
         </span>
       ))}
     </p>

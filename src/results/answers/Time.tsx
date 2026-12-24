@@ -5,6 +5,7 @@ import { ClickToCopy } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { cn, META, MONO_CHIP_TOUCH } from "../../styles/index.ts";
 import type { DirectAnswerData } from "../types.ts";
+import { ANSWER_CELL } from "./answerStyles.ts";
 
 type TimeData = Extract<DirectAnswerData, { kind: "time" }>;
 
@@ -50,9 +51,7 @@ export function TimeAnswer({ data, compact }: { data: TimeData; compact?: boolea
   const minuteDeg = m * 6 + s * 0.1;
   const hourDeg = (h % 12) * 30 + m * 0.5;
   return (
-    <div
-      className={`flex items-center bg-surface-2/60 ${compact ? "gap-3 rounded-lg px-3 py-2" : "gap-4 rounded-xl px-4 py-3"}`}
-    >
+    <div className={cn(ANSWER_CELL, "flex items-center", compact ? "gap-3 px-3 py-2" : "gap-4 px-4 py-3")}>
       <svg aria-hidden="true" className={`shrink-0 ${compact ? "size-10" : "size-16"}`} viewBox="0 0 100 100">
         <circle cx="50" cy="50" fill="var(--surface)" r="46" stroke="var(--line)" strokeWidth="3" />
         {Array.from({ length: 12 }, (_, i) => (

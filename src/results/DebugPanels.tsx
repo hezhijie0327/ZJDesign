@@ -284,7 +284,7 @@ export function DebugPanels({
                     <span className="w-8 shrink-0 text-right tabular-nums text-ink-3">{round1(row.time ?? 0)}</span>
                     <span aria-hidden="true" className="h-1.5 min-w-0 flex-1">
                       <Meter
-                        fillClassName="bg-accent/70"
+                        fillClassName="bg-accent-strong"
                         max={maxTime}
                         trackClassName="h-1.5 min-w-0 flex-1"
                         value={row.time ?? 0}

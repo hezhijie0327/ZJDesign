@@ -12,6 +12,10 @@
     color: var(--ink);
   }
 
+  .code-card pre {
+    background-color: var(--code-bg) !important;
+  }
+
   .prose h1,
   .prose h2,
   .prose h3,
@@ -25,21 +29,21 @@
   }
 
   .prose h1 {
-    font-size: 1.9091em; /* 31.5 at the 16.5 root */
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    font-size: var(--prose-h1-size);
+    font-weight: 700;
+    letter-spacing: -0.015em;
   }
 
   .prose h2 {
-    font-size: 1.6364em; /* 27 */
+    font-size: var(--prose-h2-size);
   }
 
   .prose h3 {
-    font-size: 1.3939em; /* 23 */
+    font-size: var(--prose-h3-size);
   }
 
   .prose h4 {
-    font-size: 1.1818em; /* 19.5 */
+    font-size: var(--prose-h4-size);
     font-weight: 600;
   }
 
@@ -49,7 +53,7 @@
   }
 
   .prose h6 {
-    font-size: 0.8485em; /* 14 */
+    font-size: 0.875em;
     font-weight: 600;
   }
 
@@ -301,7 +305,7 @@ details summary {
 /* map point labels: a stroke halo keeps them readable over the map fill */
 .geo-label {
   fill: var(--ink);
-  font-size: 13px;
+  font-size: var(--text-control);
   font-weight: 600;
   paint-order: stroke;
   stroke: var(--surface);
@@ -344,23 +348,23 @@ details summary {
 
 .prose :where(h1, h2, h3, h4):not(:where([class~="not-prose"] *)) {
   font-family: var(--font-serif);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 .prose h1 {
-  font-size: 1.9091em;
+  font-size: var(--prose-h1-size);
 }
 
 .prose h2 {
-  font-size: 1.6364em;
+  font-size: var(--prose-h2-size);
 }
 
 .prose h3 {
-  font-size: 1.3939em;
+  font-size: var(--prose-h3-size);
 }
 
 .prose h4 {
-  font-size: 1.1818em;
+  font-size: var(--prose-h4-size);
 }
 
 .prose h5 {
@@ -369,7 +373,7 @@ details summary {
 }
 
 .prose h6 {
-  font-size: 0.8485em;
+  font-size: 0.875em;
   font-weight: 600;
 }
 
@@ -456,10 +460,10 @@ details summary {
 }
 
 .prose .code-card {
-  margin-block: 1.5em;
+  margin-block: 0.75em;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-card);
   background: var(--code-bg);
 }
 
@@ -470,7 +474,7 @@ details summary {
   padding: 0.3rem 0.5rem 0.3rem 1rem;
   border-bottom: 1px solid color-mix(in oklab, var(--line) 55%, transparent);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .prose .code-lang {
@@ -602,6 +606,7 @@ details summary {
 .black .code-card span {
   color: var(--shiki-dark) !important;
 }
+
 /* Build-time prose code cards keep the warm-paper --code-bg surface in dark mode */
 .dark .prose .code-card pre,
 .black .prose .code-card pre {
@@ -621,7 +626,7 @@ details summary {
 
 .zjs-prose-overview {
   font-family: var(--font-serif);
-  font-size: calc(var(--prose-size) * 0.8485);
+  font-size: calc(var(--prose-size) * var(--prose-overview-scale));
   line-height: var(--prose-leading);
 }
 

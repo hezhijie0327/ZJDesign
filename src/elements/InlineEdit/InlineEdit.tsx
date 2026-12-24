@@ -1,8 +1,9 @@
 import { Check, X } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { AutoGrowTextarea } from "../../atoms/AutoGrowTextarea/index.ts";
+import { IconButton } from "../../atoms/IconButton/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { cn } from "../../styles/index.ts";
+import { cn, INPUT_IDLE } from "../../styles/index.ts";
 
 export interface InlineEditProps {
   /** The committed value — the editor's draft starts from it */
@@ -72,8 +73,10 @@ export function InlineEdit({
     }
   };
 
-  const fieldClass =
-    "min-w-0 flex-1 rounded-lg border border-line bg-surface text-control text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent-strong";
+  const fieldClass = cn(
+    "min-w-0 flex-1 rounded-field border bg-surface text-control text-ink outline-none",
+    INPUT_IDLE,
+  );
 
   return (
     <div className={cn("flex w-full items-start gap-1.5", className)}>
@@ -106,25 +109,18 @@ export function InlineEdit({
           value={draft}
         />
       )}
-      <button
-        aria-label={t("inlineEdit.save")}
-        className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md text-accent transition-colors hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-40"
+      <IconButton
+        size="sm"
+        label={t("inlineEdit.save")}
+        className="mt-0.5 text-accent"
         disabled={!draft.trim()}
         onClick={commit}
-        title={t("inlineEdit.save")}
-        type="button"
       >
         <Check aria-hidden="true" className="size-3.5" />
-      </button>
-      <button
-        aria-label={t("inlineEdit.cancel")}
-        className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md text-ink-3 transition-colors hover:bg-surface-2"
-        onClick={onCancel}
-        title={t("inlineEdit.cancel")}
-        type="button"
-      >
+      </IconButton>
+      <IconButton size="sm" label={t("inlineEdit.cancel")} className="mt-0.5" onClick={onCancel}>
         <X aria-hidden="true" className="size-3.5" />
-      </button>
+      </IconButton>
     </div>
   );
 }

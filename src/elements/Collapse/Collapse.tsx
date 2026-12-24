@@ -1,47 +1,44 @@
 import { type ReactNode, useEffect, useState } from "react";
+import { useMotionAllowed } from "../../hooks/motion.ts";
+import { DUR } from "../../motion.ts";
+import { cn } from "../../styles/index.ts";
 
 /**
- * The app-wide animated disclosure: children fold via a grid-template-rows
- * 0fr → 1fr transition — smooth in BOTH directions, no max-height guessing.
- * The global prefers-reduced-motion guard clips the transition automatically.
- *
- * Folded content is inert + aria-hidden (focus cannot land inside), and with
- * `unmountAfterHide` it unmounts after the close animation finishes — use
- * that mode when children must not stay alive folded (iframes keep playing,
- * hotkey targets poll the DOM); leave it off when the folded tree is cheap
- * and staying mounted avoids re-render churn.
+ * The family animated disclosure: children fold via a grid-template-rows
+ * 0fr → 1fr transition at dur-base — smooth in BOTH directions, no max-height
+ * guessing. Folded content is inert + aria-hidden; `unmountAfterHide` unmounts
+ * after DUR.base (the exact CSS fold duration). Motion disallowed (MotionProvider
+ * off or prefers-reduced-motion) unmounts immediately without timers.
  */
 export function Collapse({
   open,
   unmountAfterHide = false,
   animateOnMount = false,
-  className = "",
+  className,
   id,
   children,
 }: {
   open: boolean;
   /** unmount the children once the closing transition has finished */
   unmountAfterHide?: boolean;
-  /** an initially-open panel still plays its 0fr → 1fr reveal on mount
-      (auto-opened disclosures — without it the strip pops in expanded) */
+  /** an initially-open panel still plays its 0fr → 1fr reveal on mount */
   animateOnMount?: boolean;
-  /** spacing etc. on the animating wrapper (apply margins conditionally:
-      a static margin under a folded panel reads as a stray gap) */
   className?: string;
   id?: string;
   children: ReactNode;
 }) {
+  const motionAllowed = useMotionAllowed();
   const [present, setPresent] = useState(open);
   const [expanded, setExpanded] = useState(open && !animateOnMount);
 
   useEffect(() => {
     if (open) {
-      if (!present) {
+      if (!motionAllowed || !animateOnMount) {
         setPresent(true);
+        setExpanded(true);
+        return;
       }
-      // mount at 0fr first, then let the transition play on the next frames;
-      // the timeout is the fallback for starved rAF (occluded tab, jammed
-      // compositor) -- without it the panel would stay at 0fr forever
+      if (!present) setPresent(true);
       let done = false;
       const expand = () => {
         if (!done) {
@@ -60,14 +57,19 @@ export function Collapse({
     }
     setExpanded(false);
     if (unmountAfterHide) {
+      if (!motionAllowed) {
+        setPresent(false);
+        return;
+      }
       const timer = window.setTimeout(() => {
         setPresent(false);
-      }, 340);
+      }, DUR.base);
       return () => {
         window.clearTimeout(timer);
       };
     }
-  }, [open, present, unmountAfterHide]);
+    return undefined;
+  }, [open, present, unmountAfterHide, motionAllowed, animateOnMount]);
 
   if (!present) {
     return null;
@@ -75,12 +77,17 @@ export function Collapse({
   return (
     <div
       aria-hidden={!expanded}
-      className={`grid transition-[grid-template-rows] dur-base ${className}`}
+      className={cn("grid transition-[grid-template-rows] dur-base ease-standard", className)}
+      data-collapse={open ? "open" : "closed"}
       id={id}
       inert={!expanded}
       style={{ gridTemplateRows: expanded ? "1fr" : "0fr" }}
     >
-      <div className="min-h-0 overflow-hidden">{children}</div>
+      <div
+        className={cn("min-h-0 overflow-hidden transition-opacity dur-base", expanded ? "opacity-100" : "opacity-0")}
+      >
+        {children}
+      </div>
     </div>
   );
 }

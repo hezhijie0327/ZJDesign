@@ -1,8 +1,9 @@
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Printer, StickyNote } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 
+import { useMotionAllowed } from "../hooks/index.ts";
 import { useZjLocale, useZjT, type ZjLocale } from "../i18n/index.ts";
-import { CHIP, cn, ICON_BTN, META } from "../styles/index.ts";
+import { CHIP, cn, GLASS_STRONG, ICON_BTN, META, PRESS } from "../styles/index.ts";
 import { useDeckPlayer } from "./useDeckPlayer.ts";
 
 /** No-JS `<noscript>` stylesheet for SSR-rendered decks: expands the paged
@@ -26,7 +27,7 @@ export const HOST_CSS = `
   container-type: inline-size;
   --deck-scale: calc(tan(atan2(100cqw, var(--deck-canvas-w))));
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   background: var(--bg);
   overflow: hidden;
   box-shadow: var(--shadow-card);
@@ -45,6 +46,7 @@ export const HOST_CSS = `
   from { opacity: 0; transform: translateX(14px); }
   to { opacity: 1; transform: none; }
 }
+.deck-root[data-motion="off"] .deck-canvas section { animation: none !important; transition: none !important; }
 /* Stacked: sections stack vertically (JS syncs the stage height to the
    scaled canvas) */
 .deck-root[data-mode="stacked"] .deck-canvas section + section { border-top: 1px solid var(--line); }
@@ -66,7 +68,7 @@ export const HOST_CSS = `
 .deck-root[data-fullscreen] {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 100;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -252,6 +254,7 @@ export function DeckViewer({
 }: DeckViewerProps) {
   const t = useZjT();
   const locale = useZjLocale().locale;
+  const motionAllowed = useMotionAllowed();
   const L: Required<Omit<DeckViewerLabels, "slideN">> & Pick<DeckViewerLabels, "slideN"> = {
     prev: t("deck.prev"),
     next: t("deck.next"),
@@ -326,6 +329,7 @@ export function DeckViewer({
       data-embedded={embedded || undefined}
       data-fullscreen={fullscreen || undefined}
       data-mode={mode}
+      data-motion={motionAllowed ? undefined : "off"}
       onKeyDown={embedded ? (event) => onKey(event) : undefined}
       ref={rootRef}
       tabIndex={embedded ? 0 : undefined}
@@ -350,7 +354,7 @@ export function DeckViewer({
           (escaped at compile time) */}
       {showNotes && mode === "paged" && (current?.notes ?? "") !== "" ? (
         <div
-          className="mt-3 rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm leading-relaxed text-ink-2 [&_p]:m-0 [&_p+p]:mt-1.5"
+          className="mt-3 rounded-field border border-line bg-surface-2 px-4 py-3 text-sm leading-relaxed text-ink-2 [&_p]:m-0 [&_p+p]:mt-1.5"
           dangerouslySetInnerHTML={{ __html: current?.notes ?? "" }}
           data-deck-chrome
         />
@@ -360,7 +364,10 @@ export function DeckViewer({
           content below down, counting as CLS). Stacked mode keeps only the
           mode toggle and fullscreen. */}
       {total > 0 ? (
-        <div className="mt-3 flex items-center gap-1.5" data-deck-chrome>
+        <div
+          className={cn(GLASS_STRONG, "mt-3 flex flex-wrap items-center gap-1.5 rounded-full px-2 py-1")}
+          data-deck-chrome
+        >
           {mode === "paged" ? (
             <>
               <button
@@ -401,7 +408,7 @@ export function DeckViewer({
             </button>
           ) : null}
           <button
-            className={cn(CHIP, "shrink-0 whitespace-nowrap transition-colors hover:border-accent hover:text-accent")}
+            className={cn(CHIP, PRESS, "shrink-0 whitespace-nowrap hover:border-accent hover:text-accent")}
             onClick={() => setMode(mode === "paged" ? "stacked" : "paged")}
             type="button"
           >
@@ -413,29 +420,32 @@ export function DeckViewer({
               className={ICON_BTN}
               onClick={() => {
                 // the deck paper: flip to stacked, then clone the root into
-                // the family print document (the 120ms lets the mode flip
-                // flush to the DOM first)
+                // the family print document (motion mode lets the flip flush
+                // to the DOM first; reduced motion skips the delay)
                 setMode("stacked");
                 printTeardownRef.current?.();
-                window.setTimeout(() => {
-                  const source = rootRef.current;
-                  if (!source) {
-                    return;
-                  }
-                  void import("../print/index.ts").then(({ printDocument }) => {
-                    printTeardownRef.current = printDocument({
-                      brand: print.brand,
-                      closeLabel: t("print.close"),
-                      dropSelectors: ["[data-deck-chrome]"],
-                      hint: print.hint ?? t("deck.printHint"),
-                      paper: "deck",
-                      source,
-                      sources: [],
-                      title: print.title ?? t("deck.print"),
-                      wordmark: false,
+                window.setTimeout(
+                  () => {
+                    const source = rootRef.current;
+                    if (!source) {
+                      return;
+                    }
+                    void import("../print/index.ts").then(({ printDocument }) => {
+                      printTeardownRef.current = printDocument({
+                        brand: print.brand,
+                        closeLabel: t("print.close"),
+                        dropSelectors: ["[data-deck-chrome]"],
+                        hint: print.hint ?? t("deck.printHint"),
+                        paper: "deck",
+                        source,
+                        sources: [],
+                        title: print.title ?? t("deck.print"),
+                        wordmark: false,
+                      });
                     });
-                  });
-                }, 120);
+                  },
+                  motionAllowed ? 120 : 0,
+                );
               }}
               title={t("deck.print")}
               type="button"

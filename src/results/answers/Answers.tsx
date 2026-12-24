@@ -2,7 +2,9 @@
 
 import { memo, useMemo } from "react";
 import { useZjT } from "../../i18n/index.ts";
+import { cn } from "../../styles/index.ts";
 import type { AnswerData } from "../types.ts";
+import { ANSWER_HIGHLIGHT } from "./answerStyles.ts";
 import { DirectAnswer } from "./DirectAnswer.tsx";
 import { StockAnswer } from "./Stock.tsx";
 import { TranslationsAnswer } from "./Translations.tsx";
@@ -87,11 +89,7 @@ export const Answers = memo(function Answers({ answers, query }: { answers: Answ
           // the card frame is what tells a plugin answer apart from an
           // organic result at a glance; the slot is the AI Overview's
           // citation-locate key (data-ai-source, answered by the host)
-          <div
-            className="animate-fade-up rounded-2xl border border-accent/25 bg-accent-soft/50 px-4 py-3"
-            data-ai-source={`answer:${slot}`}
-            key={key}
-          >
+          <div className={cn(ANSWER_HIGHLIGHT, "animate-fade-in")} data-ai-source={`answer:${slot}`} key={key}>
             {answer.template === "answer/translations.html" ? (
               <TranslationsAnswer answer={answer} query={query} />
             ) : answer.template === "answer/weather.html" ? (

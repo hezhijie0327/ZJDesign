@@ -1,7 +1,7 @@
 import { Clock, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { CARD_HOVER, CARD_TITLE_SM, cn } from "../../styles/index.ts";
+import { CARD_HOVER_LIFT, CARD_TITLE, CHIP, cn, GLASS } from "../../styles/index.ts";
 
 export interface RecipeCardProps {
   title: ReactNode;
@@ -20,41 +20,33 @@ export interface RecipeCardProps {
   className?: string;
 }
 
-/** RecipeCard: the kitchen card — cover photo (or the ruled-paper cover),
- *  serif title, label chip, the clock/servings meta, ingredient chips.
- *  CARD_HOVER with the whole card clickable. */
+/** RecipeCard: the kitchen card — cover photo (or the ruled-paper cover) in
+ *  the φ media slot, serif title, label chip, the clock/servings meta,
+ *  ingredient chips. `CARD_HOVER_LIFT` with the whole card clickable. */
 export function RecipeCard({ title, cover, tag, minutes, servings, ingredients, onClick, className }: RecipeCardProps) {
   return (
     <article
-      className={cn(
-        CARD_HOVER,
-        "group overflow-hidden transition-transform dur-base hover:-translate-y-0.5",
-        onClick && "cursor-pointer",
-        className,
-      )}
+      className={cn(CARD_HOVER_LIFT, "group overflow-hidden", onClick && "cursor-pointer", className)}
       onClick={onClick}
     >
-      <div className="relative aspect-[4/3] overflow-hidden">
+      <div className="relative aspect-phi overflow-hidden">
         {cover ? (
-          <img
-            alt=""
-            className="size-full object-cover transition-transform dur-slow group-hover:scale-[1.04]"
-            loading="lazy"
-            src={cover}
-          />
+          <img alt="" className="size-full object-cover" loading="lazy" src={cover} />
         ) : (
           <div aria-hidden="true" className="project-cover size-full" />
         )}
         {tag ? (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-surface/85 px-2.5 py-0.5 text-xs font-medium text-ink shadow-card backdrop-blur">
+          <span
+            className={cn(GLASS, "absolute left-2.5 top-2.5 rounded-full px-2.5 py-0.5 text-xs font-medium text-ink")}
+          >
             {tag}
           </span>
         ) : null}
       </div>
       <div className="p-4">
-        <h3 className={cn(CARD_TITLE_SM, "transition-colors group-hover:text-accent")}>{title}</h3>
+        <h3 className={cn(CARD_TITLE, "transition-colors group-hover:text-accent")}>{title}</h3>
         {minutes !== undefined || servings !== undefined ? (
-          <p className="mt-1.5 flex items-center gap-3 font-mono text-chip text-ink-3">
+          <p className="mt-1.5 flex items-center gap-3 font-mono text-xs text-ink-3">
             {minutes !== undefined ? (
               <span className="inline-flex items-center gap-1">
                 <Clock aria-hidden="true" className="size-3" />
@@ -71,7 +63,7 @@ export function RecipeCard({ title, cover, tag, minutes, servings, ingredients, 
         {ingredients?.length ? (
           <ul className="mt-2.5 flex flex-wrap gap-1.5">
             {ingredients.map((ing, i) => (
-              <li className="rounded-full border border-line px-2 py-0.5 text-chip text-ink-2" key={i}>
+              <li className={CHIP} key={i}>
                 {ing}
               </li>
             ))}

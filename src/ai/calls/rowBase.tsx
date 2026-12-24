@@ -11,7 +11,7 @@ import {
 import { useImgFallback } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { Markdown } from "../../markdown/index.ts";
-import { cn, HOVER_CHIP, SCROLLBAR_NONE } from "../../styles/index.ts";
+import { cn, HOVER_CHIP, READ_PANE, SCROLLBAR_NONE } from "../../styles/index.ts";
 import { useCopyToast } from "../copy.ts";
 import { markdownComponents } from "../render/markdownComponents.tsx";
 import type { AiSearchCall, AiSearchResultMore, AiSearchSource } from "../types.ts";
@@ -181,10 +181,7 @@ function foldBrokenLinkText(text: string): string {
     of this mapping elsewhere is the bug it prevents. */
 export function ReadMarkdown({ text, className = "" }: { text: string; className?: string }) {
   return (
-    <div
-      className={`rounded-lg bg-surface-2/50 py-2 ps-3 pe-3 text-control leading-relaxed break-words text-ink-2 ${className}`}
-      dir="auto"
-    >
+    <div className={cn(READ_PANE, "pe-3", className)} dir="auto">
       <Markdown components={READ_MD_COMPONENTS} normalize>
         {foldBrokenLinkText(text)}
       </Markdown>
@@ -290,7 +287,8 @@ export function ResultCellView({
       </span>
     </>
   );
-  const className = "flex h-full flex-col rounded-lg bg-surface-2/70 p-2 transition-colors hover:bg-surface-2";
+  const className =
+    "flex h-full flex-col rounded-field border border-line/70 bg-surface-2/50 p-2 transition-colors dur-base hover:bg-surface-2";
   return url ? (
     <a className={className} href={url} rel="noreferrer" target="_blank">
       {cell}

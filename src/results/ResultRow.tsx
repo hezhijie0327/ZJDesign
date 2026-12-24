@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import type { ReactNode } from "react";
+import { cn } from "../styles/index.ts";
 
 /** First N rows play the entrance animation with a per-row stagger; rows
     appended by infinite scroll (index ≥ N) get a plain fade-in instead of
@@ -15,9 +16,11 @@ export function ResultRow({ index, selected, children }: { index: number; select
   const fadeUp = index < FADE_UP_SLOTS;
   return (
     <div
-      className={`rounded-2xl ${selected ? "bg-surface ring-1 ring-accent-strong" : ""} ${
-        fadeUp ? "animate-fade-up" : "animate-fade-in"
-      }`}
+      className={cn(
+        "rounded-card",
+        selected ? "bg-surface ring-1 ring-accent-strong" : "",
+        fadeUp ? "animate-fade-up" : "animate-fade-in",
+      )}
       data-hotkey-index={index}
       style={fadeUp ? { animationDelay: `${Math.min(index * 30, MAX_STAGGER_MS)}ms` } : undefined}
     >

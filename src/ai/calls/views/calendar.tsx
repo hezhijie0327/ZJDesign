@@ -93,9 +93,9 @@ function AlmanacRow({
           <span
             className={`rounded px-1.5 py-0.5 text-xs leading-4 ${
               tone === "ok"
-                ? "bg-ok/10 text-ok"
+                ? "bg-ok-soft text-ok"
                 : tone === "danger"
-                  ? "bg-danger/10 text-danger"
+                  ? "bg-danger-soft text-danger"
                   : "bg-surface-2 text-ink-2"
             }`}
             key={term}
@@ -281,7 +281,7 @@ function DateBody({ payload, t }: { payload: AiCalendarPayload; t: ToolRowProps[
               payload.relation === "today"
                 ? "bg-accent-soft text-accent"
                 : payload.relation === "future"
-                  ? "bg-ok/10 text-ok"
+                  ? "bg-ok-soft text-ok"
                   : "bg-surface-2 text-ink-3"
             }`}
           >
@@ -358,7 +358,7 @@ function FindBody({ payload, t }: { payload: AiCalendarPayload; t: ToolRowProps[
               </span>
               <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
                 {extraSuited.map((term) => (
-                  <span className="rounded bg-ok/10 px-1.5 py-0.5 text-xs leading-4 text-ok" key={term}>
+                  <span className="rounded bg-ok-soft px-1.5 py-0.5 text-xs leading-4 text-ok" key={term}>
                     {term}
                   </span>
                 ))}

@@ -56,10 +56,10 @@ export function PageSkeleton({ className }: { className?: string }) {
       </div>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div className="zjs-skeleton h-20 rounded-xl" key={i} />
+          <div className="zjs-skeleton h-20 rounded-card" key={i} />
         ))}
       </div>
-      <div className="zjs-skeleton h-64 rounded-2xl" />
+      <div className="zjs-skeleton h-64 rounded-card" />
     </div>
   );
 }

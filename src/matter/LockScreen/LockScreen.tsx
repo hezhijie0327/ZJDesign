@@ -1,9 +1,10 @@
-import { Eye, EyeOff, Lock } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { type SyntheticEvent, useId, useRef, useState } from "react";
 
+import { Button } from "../../atoms/Button/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { Tape } from "../../paper/index.ts";
-import { BTN_PRIMARY, cn, EYEBROW } from "../../styles/index.ts";
+import { Postmark } from "../../paper/Postmark.tsx";
+import { cn, EYEBROW, PAPER_CARD } from "../../styles/index.ts";
 
 export interface LockScreenLabels {
   eyebrow: string;
@@ -21,7 +22,8 @@ export interface LockScreenLabels {
 }
 
 export interface LockScreenProps {
-  /** Deterministic tape seed (e.g. post slug) */
+  /** Content identity seed (retained for host compatibility; the straight
+   *  form paper carries no tape or tilt) */
   seed: string;
   /** Attempt unlock with the entered passphrase; return `false` to display the
    *  inline wrong-passphrase error and preserve the typed value. */
@@ -31,13 +33,14 @@ export interface LockScreenProps {
   className?: string;
 }
 
-/** Sealed-letter lock screen (DESIGN.md §7 paper-craft language): torn-edge
- *  `.paper-note` at a slight tilt, sibling corner tapes, a decorative round
- *  postmark, and a passphrase input with reveal toggle. Does not auto-focus on
+/** Sealed-letter lock screen: straight unruled cotton form paper (`PAPER_CARD`
+ *  at 0° — no torn clip or tape on a form), a passphrase input with reveal
+ *  toggle, an ink primary `Button`, and a decorative `Postmark` in document
+ *  flow at the foot (never absolute over form errors). Does not auto-focus on
  *  mount so inline embeds never scroll-jump or pop the touch keyboard. */
-export function LockScreen({ seed, onSubmit, labels, className }: LockScreenProps) {
+export function LockScreen({ onSubmit, labels, className }: LockScreenProps) {
   const t = useZjT();
-  const L: LockScreenLabels = {
+  const L: LockScreenLabels & { stamp: string } = {
     eyebrow: labels?.eyebrow ?? t("lock.eyebrow"),
     title: labels?.title ?? t("lock.title"),
     description: labels?.description ?? t("lock.description"),
@@ -76,21 +79,8 @@ export function LockScreen({ seed, onSubmit, labels, className }: LockScreenProp
   }
 
   return (
-    <div className={cn("relative mx-auto mt-2 max-w-lg rotate-[0.45deg]", className)}>
-      {/* Tape pressed on two corners, over the torn paper edge (§7: sibling of the clipped element) */}
-      <Tape className="w-24 bg-accent-soft/80" corner="start" seed={`${seed}-a`} />
-      <Tape className="w-20 bg-accent-soft/60" corner="end" seed={`${seed}-b`} />
-
-      {/* Decorative round postmark in bottom-right (hidden on narrow screens) */}
-      <div
-        aria-hidden="true"
-        className="paper-postmark pointer-events-none absolute bottom-6 right-6 z-10 hidden size-20 rotate-12 text-ink-3 sm:grid"
-      >
-        <Lock className="size-4" />
-        <span className="-mr-[0.22em] font-mono text-[8px] leading-none tracking-[0.22em]">{L.stamp}</span>
-      </div>
-
-      <div className="paper-note px-7 pb-10 pt-12 sm:px-10">
+    <div className={cn("mx-auto mt-2 max-w-lg", className)}>
+      <div className={cn(PAPER_CARD, "p-6 sm:p-8")}>
         <p className={EYEBROW}>{L.eyebrow}</p>
         <h2 className="mt-3 font-serif text-2xl font-semibold tracking-tight text-ink">{L.title}</h2>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-2">{L.description}</p>
@@ -134,19 +124,18 @@ export function LockScreen({ seed, onSubmit, labels, className }: LockScreenProp
               )}
             </button>
           </div>
-          <button
-            className={cn(BTN_PRIMARY, "mt-6 px-6", "disabled:pointer-events-none disabled:opacity-60")}
-            disabled={pending || password === ""}
-            type="submit"
-          >
+          <Button className="mt-6" disabled={pending || password === ""} type="submit" variant="primary">
             {pending ? L.pending : L.submit}
-          </button>
+          </Button>
           {failed && (
             <p className="mt-4 text-sm text-danger" id={errorId} role="alert">
               {L.wrong}
             </p>
           )}
         </form>
+        <div className="mt-8 flex justify-end">
+          <Postmark className="pointer-events-none" label={L.stamp} />
+        </div>
       </div>
     </div>
   );

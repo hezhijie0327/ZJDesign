@@ -13,30 +13,40 @@ export interface TreemapChartProps {
   label: string;
 }
 
-/** TreemapChart: the weighted rectangle strip — a squarified single-row
- *  slice per weight (flat, readable, no nesting), CHART_SERIES faces,
- *  hover names each tile. The composition-of-total face. */
+/** TreemapChart: the weighted rectangle strip — one slice per weight
+ *  (`CHART_SERIES` top swatch bar on each tile, AA-safe solid ink labels on
+ *  surface stock below, never accent-contrast text on arbitrary series
+ *  hues or parent-opacity-dimmed text). */
 export function TreemapChart({ nodes, className, label }: TreemapChartProps) {
   const total = nodes.reduce((sum, node) => sum + node.value, 0) || 1;
   return (
-    <div className={cn("flex h-40 w-full overflow-hidden rounded-xl", className)} role="img" aria-label={label}>
+    <div
+      className={cn("flex h-40 w-full gap-1 overflow-hidden rounded-card bg-surface-2 p-1", className)}
+      role="img"
+      aria-label={label}
+    >
       {nodes.map((node, i) => {
         const wPct = (node.value / total) * 100;
-        const style = { width: `${wPct}%`, background: CHART_SERIES[i % CHART_SERIES.length], opacity: 1 - i * 0.13 };
-        const el = (
+        return (
           <div
-            className="group relative flex min-w-0 flex-col justify-end p-2"
+            className="group relative flex min-w-0 flex-col overflow-hidden rounded-[calc(var(--radius-card)-0.25rem)] bg-surface"
             key={node.name}
-            style={style}
+            style={{ width: `${wPct}%` }}
             title={`${node.name}: ${node.value}`}
           >
-            <span className="truncate text-micro font-medium text-accent-contrast">{node.name}</span>
-            <span className="font-mono text-micro text-accent-contrast/80">
-              {Math.round((node.value / total) * 100)}%
-            </span>
+            <span
+              aria-hidden="true"
+              className="block h-2 w-full shrink-0"
+              style={{ background: CHART_SERIES[i % CHART_SERIES.length] }}
+            />
+            <div className="flex min-w-0 flex-1 flex-col justify-end p-2">
+              <span className="truncate text-xs font-medium text-ink">{node.name}</span>
+              <span className="font-mono text-xs tabular-nums text-ink-3">
+                {Math.round((node.value / total) * 100)}%
+              </span>
+            </div>
           </div>
         );
-        return el;
       })}
     </div>
   );

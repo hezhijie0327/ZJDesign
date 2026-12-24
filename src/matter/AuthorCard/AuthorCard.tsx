@@ -1,9 +1,9 @@
 import { UserRound } from "lucide-react";
 import type { ReactNode } from "react";
-
+import { PaperSheet } from "../../elements/PaperSheet/index.ts";
 import { useImgFallback } from "../../hooks/index.ts";
 import { FailedImage } from "../../media/FailedImage.tsx";
-import { Tape } from "../../paper/index.ts";
+import { Postmark } from "../../paper/Postmark.tsx";
 import { cn } from "../../styles/index.ts";
 
 export interface AuthorCardProps {
@@ -29,10 +29,8 @@ export function AuthorCard({ name, title, subtitle, avatar, postmark, seed, clas
   const [avatarFailed, markAvatarFailed, avatarRef] = useImgFallback(avatar);
 
   return (
-    <div className={cn("print-hide relative mt-12 rotate-[0.35deg]", className)}>
-      {/* Single tape on one corner (§7: sibling of the clipped element) */}
-      <Tape className="w-20 bg-accent-soft/60" corner="end" seed={seed ?? name} />
-      <div className="paper-note paper-note--blank flex items-center gap-4 p-5">
+    <div className={cn("print-hide mt-12", className)}>
+      <PaperSheet className="flex items-center gap-4 p-5" tape={{ corner: "end", seed: seed ?? name }} tilt="auto">
         {avatarFailed || !avatar ? (
           <FailedImage alt={name} className="size-12 shrink-0 rounded-full ring-1 ring-line">
             <UserRound aria-hidden="true" className="size-5" />
@@ -54,15 +52,13 @@ export function AuthorCard({ name, title, subtitle, avatar, postmark, seed, clas
           {subtitle && <p className="mt-0.5 text-xs text-ink-3">{subtitle}</p>}
         </div>
         {postmark && (
-          <div
-            aria-hidden="true"
-            className="paper-postmark pointer-events-none hidden size-16 shrink-0 rotate-12 text-ink-3 sm:grid"
-          >
-            <span className="font-mono text-xs font-semibold">{postmark.top}</span>
-            <span className="-mr-[0.18em] font-mono text-[7px] leading-none tracking-[0.18em]">{postmark.bottom}</span>
-          </div>
+          <Postmark
+            className="pointer-events-none hidden shrink-0 sm:grid"
+            date={postmark.top}
+            label={postmark.bottom}
+          />
         )}
-      </div>
+      </PaperSheet>
     </div>
   );
 }

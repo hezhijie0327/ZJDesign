@@ -1,8 +1,9 @@
 import { ChevronDown, Network, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { EmptyState } from "../../elements/index.ts";
+import { EmptyState } from "../../elements/EmptyState/index.ts";
+import { tokenValue } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { CHIP_BTN, CHIP_OUTLINE, CHIP_OUTLINE_IDLE, cn, EYEBROW } from "../../styles/index.ts";
+import { CARD, CHIP_BTN, CHIP_OUTLINE, CHIP_OUTLINE_IDLE, cn, EYEBROW } from "../../styles/index.ts";
 import type { TagGraph } from "./coTagGraph.ts";
 
 /**
@@ -423,11 +424,15 @@ export function TagGraphCard({
       ctx.clearRect(0, 0, cw, ch);
       ctx.translate(panX, panY);
       ctx.scale(zoom, zoom);
+      // tokenValue reads the palette RULE (not the mid-transition computed
+      // value) so a theme flip never paints one frame of stale hexes; the
+      // computed style is only a fallback when no stylesheet rule is loaded
+      const dark = document.documentElement.classList.contains("dark");
       const styles = getComputedStyle(document.documentElement);
-      const ink = styles.getPropertyValue("--ink").trim() || "#222";
-      const ink3 = styles.getPropertyValue("--ink-3").trim() || "#8a8a8a";
-      const accentStrong = styles.getPropertyValue("--accent-strong").trim() || "#8c6800";
-      const accent = styles.getPropertyValue("--accent").trim() || "#8c6800";
+      const ink = tokenValue("--ink", dark) || styles.getPropertyValue("--ink").trim();
+      const ink3 = tokenValue("--ink-3", dark) || styles.getPropertyValue("--ink-3").trim();
+      const accentStrong = tokenValue("--accent-strong", dark) || styles.getPropertyValue("--accent-strong").trim();
+      const accent = tokenValue("--accent", dark) || styles.getPropertyValue("--accent").trim();
       const sel = selectedRef.current;
       const q = queryRef.current;
       const nodes = simRef.current;
@@ -540,10 +545,17 @@ export function TagGraphCard({
     };
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("resize", onResize);
+    // repaint immediately on palette class flips (.dark / .black) even when
+    // the simulation is asleep — canvas pixels do not follow CSS tokens alone
+    const themeObserver = new MutationObserver(() => {
+      draw();
+    });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     return () => {
       cancelAnimationFrame(frameRef.current);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", onResize);
+      themeObserver.disconnect();
       wakeRef.current = () => undefined;
     };
   }, [graph, collapsed]);
@@ -717,25 +729,28 @@ export function TagGraphCard({
           title={collapsed ? t("misc.expand") : t("misc.collapse")}
           type="button"
         >
-          <ChevronDown aria-hidden="true" className={`size-4 transition-transform ${collapsed ? "" : "rotate-180"}`} />
+          <ChevronDown
+            aria-hidden="true"
+            className={cn("size-4 transition-transform dur-base", !collapsed && "rotate-180")}
+          />
         </button>
       </div>
       {!collapsed ? (
-        <div className="rounded-2xl border border-line bg-surface/30">
+        <div className={cn(CARD, "overflow-hidden")}>
           {error ? (
             <div className="px-4 py-8 text-center text-sm text-ink-3">{t("taggraph.error")}</div>
           ) : !graph ? (
             <div className="space-y-3 p-3">
               {["sk-1", "sk-2", "sk-3", "sk-4"].map((k) => (
-                <span className="zjs-skeleton block h-6 rounded-lg" key={k} />
+                <span className="zjs-skeleton block h-6 rounded-field" key={k} />
               ))}
             </div>
           ) : graph.nodes.length === 0 ? (
-            <EmptyState icon={<Network />} line={t("taggraph.empty_line")} title={t("taggraph.empty")} />
+            <EmptyState bare icon={<Network />} line={t("taggraph.empty_line")} title={t("taggraph.empty")} />
           ) : (
             <>
               <div className="p-3">
-                <div className="overflow-hidden rounded-xl border border-line bg-surface">
+                <div className="overflow-hidden rounded-field bg-surface">
                   <canvas
                     className="block h-[240px] w-full touch-none sm:h-[300px]"
                     ref={canvasRef}
@@ -748,7 +763,7 @@ export function TagGraphCard({
                 <div className="border-t border-line px-3 py-2.5">
                   <div className="flex items-center gap-2">
                     <span
-                      className="min-w-0 flex-1 truncate font-serif text-[15px] font-semibold text-ink"
+                      className="min-w-0 flex-1 truncate font-serif text-base font-semibold text-ink"
                       dir="auto"
                       title={selected}
                     >
@@ -773,7 +788,7 @@ export function TagGraphCard({
                           const neighbor = edge.a === selected ? edge.b : edge.a;
                           return (
                             <button
-                              className={`${CHIP_OUTLINE} ${CHIP_OUTLINE_IDLE}`}
+                              className={cn(CHIP_OUTLINE, CHIP_OUTLINE_IDLE)}
                               key={neighbor}
                               onClick={() => onSelectTag(neighbor)}
                               type="button"

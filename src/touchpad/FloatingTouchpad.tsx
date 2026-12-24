@@ -5,8 +5,7 @@ import { GripDots } from "../atoms/GripDots/GripDots.tsx";
 import { IconButton } from "../atoms/IconButton/index.ts";
 import { clampToViewport, type DragPos, useDragPosition } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
-import { Tape } from "../paper/index.ts";
-import { CARD, cn, EYEBROW } from "../styles/index.ts";
+import { cn, EYEBROW, GLASS_STRONG } from "../styles/index.ts";
 import type { TouchpadEvent } from "./gestures.ts";
 import { Touchpad } from "./Touchpad.tsx";
 
@@ -32,12 +31,19 @@ export interface FloatingTouchpadProps {
   wheelDirection?: number;
   /** Minimum ms between wheel reports */
   wheelInterval?: number;
+  /** Exit phase (pair with `useExitPresence`): plays `glass-out` and makes
+   *  the board inert + click-transparent until the host unmounts it. */
+  closing?: boolean;
+  /** Close on Escape while open (default false — opt-in so global hotkeys
+   *  never collide with an embedded host). Calls `onClose` and pauses during
+   *  `closing`. */
+  closeOnEscape?: boolean;
 }
 
 const clampPos = clampToViewport;
 
-/** The touchpad as a draggable floating window (Tape, grip header, close) —
- *  the same shell idiom as the keyboard. The gesture surface inside comes
+/** The touchpad as a draggable floating glass window (grip header, close) —
+ *  the same chrome idiom as the keyboard. The gesture surface inside comes
  *  from `Touchpad`; the host maps `onMouse` onto its own transport. */
 export function FloatingTouchpad({
   onMouse,
@@ -48,6 +54,8 @@ export function FloatingTouchpad({
   onClose,
   wheelDirection,
   wheelInterval,
+  closing = false,
+  closeOnEscape = false,
 }: FloatingTouchpadProps) {
   const t = useZjT();
   const title = labels?.title ?? t("touchpad.title");
@@ -99,6 +107,15 @@ export function FloatingTouchpad({
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
+  useEffect(() => {
+    if (!closeOnEscape || closing || !onClose) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [closeOnEscape, closing, onClose]);
+
   const onHeaderPointerDown = useDragPosition({
     getPos: () => pos ?? { x: 0, y: 0 },
     getSize: () => {
@@ -121,17 +138,15 @@ export function FloatingTouchpad({
     <div
       ref={panelRef}
       className={cn(
-        // below the toolbar tree (z-40) so an open panel stays readable
-        "z-30 fixed w-80 select-none",
-        CARD,
-        "shadow-pop",
+        "fixed z-90 w-80 max-w-[calc(100vw-1rem)] rounded-panel select-none",
+        GLASS_STRONG,
+        closing ? "animate-glass-out pointer-events-none" : "animate-glass-in",
       )}
+      inert={closing}
       style={{ left: pos?.x ?? -9999, top: pos?.y ?? -9999, opacity: pos ? 1 : 0 }}
       role="group"
       aria-label={title}
     >
-      <Tape className="-top-2 left-10 w-24 rotate-3 bg-accent-soft/80" />
-
       {/* Header doubles as the drag handle */}
       <div
         className="flex cursor-grab touch-none items-center justify-between px-4 pt-2 active:cursor-grabbing"

@@ -4,8 +4,8 @@
 // serif display title, gold rule for the subtitle, mono kicker with the brand
 // gold dot.
 //
-// Colour literals here are the light token values (bg #faf9f6, ink #201d17,
-// ink-2 #6b675c, ink-3 #716c61, line #e6e2d7, accent-strong #f5c84c) plus the
+// Colour literals here are the light token values (paper #fffefb, ink #1e1b16,
+// ink-2 #5f5a50, ink-3 #686257, line #e3e0d8, accent-strong #e2b13c) plus the
 // fixed white QR ground — canvas JS colour literals are a registered §3
 // exemption (CSS variables cannot reach a canvas), same as the /og/ card.
 // Every cover must be same-origin: a tainted canvas cannot be exported to a
@@ -38,13 +38,16 @@ export interface ShareCardOptions {
 const W = 1000;
 const H = 1250;
 const PAD = 72;
-/** The QR raster palette (canvas fillStyle - CSS vars cannot reach it). */
-export const QR_INK = "#201d17";
-const INK_2 = "#6b675c";
-const INK_3 = "#716c61";
-const LINE = "#e6e2d7";
-const ACCENT = "#f5c84c";
-export const QR_BG = "#faf9f6";
+/** The share poster light palette (canvas fillStyle - CSS vars cannot reach it).
+ *  Mirrors the light tokens: paper #fffefb, ink #1e1b16, ink-2 #5f5a50, ink-3
+ *  #686257, line #e3e0d8, accent-strong #e2b13c, accent-soft #f5eedb and text
+ *  accent #875b06. Fixed white grounds remain for QR scan contrast. */
+export const QR_INK = "#1e1b16";
+const INK_2 = "#5f5a50";
+const INK_3 = "#686257";
+const LINE = "#e3e0d8";
+const ACCENT = "#e2b13c";
+export const QR_BG = "#fffefb";
 const SANS = '"ui-monospace","SF Mono",Menlo,Consolas,monospace';
 const SERIF = '"Songti SC","SimSun","Noto Serif SC",serif';
 
@@ -173,7 +176,7 @@ export async function composeShareCard(options: ShareCardOptions): Promise<Blob>
     roundRectPath(ctx, PAD, coverY, W - PAD * 2, coverH, 28);
     ctx.stroke();
   } else {
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = QR_BG;
     roundRectPath(ctx, PAD, coverY, W - PAD * 2, coverH, 28);
     ctx.fill();
   }
@@ -181,7 +184,7 @@ export async function composeShareCard(options: ShareCardOptions): Promise<Blob>
   // Washi tape straddling the card's top edge (the family paper language)
   ctx.save();
   ctx.globalAlpha = 0.85;
-  ctx.fillStyle = "#faf0cf";
+  ctx.fillStyle = "#f5eedb";
   ctx.translate(W / 2, 6);
   ctx.rotate(-0.05);
   ctx.fillRect(-95, -14, 190, 40);
@@ -197,7 +200,7 @@ export async function composeShareCard(options: ShareCardOptions): Promise<Blob>
   ctx.beginPath();
   ctx.arc(0, 0, 80, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = "#8c6800";
+  ctx.strokeStyle = "#875b06";
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.arc(0, 0, 74, 0, Math.PI * 2);
@@ -206,7 +209,7 @@ export async function composeShareCard(options: ShareCardOptions): Promise<Blob>
   ctx.beginPath();
   ctx.arc(0, 0, 61, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.fillStyle = "#8c6800";
+  ctx.fillStyle = "#875b06";
   const legacy = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
   legacy.letterSpacing = "5px";
   ctx.font = `700 25px ${SANS}`;

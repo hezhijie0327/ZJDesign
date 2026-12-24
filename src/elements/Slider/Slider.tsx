@@ -1,4 +1,4 @@
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, CSSProperties } from "react";
 
 import { cn, META } from "../../styles/index.ts";
 
@@ -20,8 +20,9 @@ export interface SliderProps {
   className?: string;
 }
 
-/** Native range wearing the family skin (.zj-range from base.css: warm line
- *  track, accent-strong thumb) + optional right-side mono readout. */
+/** Native range wearing the family skin (.zj-range from base.css: 4px gold
+ *  progress track driven by `--range-progress`, 20px paper thumb with
+ *  shadow-card) + optional right-side mono tabular readout. */
 export function Slider({
   value,
   min,
@@ -35,6 +36,7 @@ export function Slider({
   className,
 }: SliderProps) {
   const handle = (event: ChangeEvent<HTMLInputElement>) => onChange(Number(event.target.value));
+  const pct = max > min ? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100)) : 0;
   return (
     <div className={cn("flex items-center gap-3", disabled && "opacity-50", className)}>
       <input
@@ -45,13 +47,14 @@ export function Slider({
         onKeyUp={onCommit}
         onPointerUp={onCommit}
         step={step}
+        style={{ "--range-progress": `${pct}%` } as CSSProperties}
         title={label}
         type="range"
         value={value}
         aria-label={label}
         onChange={handle}
       />
-      {display !== undefined && <span className={cn(META, "w-10 text-right tabular-nums")}>{display}</span>}
+      {display !== undefined && <span className={cn(META, "w-10 text-right font-mono tabular-nums")}>{display}</span>}
     </div>
   );
 }

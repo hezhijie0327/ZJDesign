@@ -30,7 +30,7 @@ export function AreaChart({ data, label, className }: AreaChartProps) {
       <polyline
         fill="none"
         points={points.join(" ")}
-        stroke="var(--accent)"
+        stroke="var(--chart-gold)"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth="2.5"

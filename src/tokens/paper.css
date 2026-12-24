@@ -1,71 +1,191 @@
-/* The family paper language (DESIGN.md §7): torn-edge note paper, strip
-   buttons, marker highlights, hollow watermarks, chapter rules and
-   film-sprocket numerals.  Pure CSS — a jagged clip-path polygon on a
-   background layer, drop-shadow instead of box-shadow (clip-path cuts the
-   box).  Decorations follow the §7 physics: whitespace only, aria-hidden +
-   pointer-events-none, deterministic micro-tilts (never random — SSR and
-   hydration must agree; the Tape component carries the seed algorithm).
+/* The family paper language (DESIGN.md §4 / family DESIGN.md §7):
+   physical cotton/rag paper under one top-left light source.
+   Silhouette shadows live on the UNCLIPPED outer `.paper-contour` wrapper
+   (CSS paints filter before clip-path — a drop-shadow filter on the clipped
+   face itself is erased). Tape always sits as a sibling of the clipped face
+   inside ONE shared tilt/motion group. */
 
-   Written as Tailwind v4 @utility declarations (imported CSS is processed by
-   the consumer's Tailwind pipeline), so variants like hover:paper-strip work
-   and app-level @utility overrides of the same name win cleanly. */
+:root {
+  /* Fine multi-scale deckle edge for torn note paper (deterministic polygon) */
+  --torn-note-clip: polygon(
+    0.6% 1.1%,
+    3.2% 0.4%,
+    6.1% 0.9%,
+    9.4% 0.2%,
+    12.8% 0.7%,
+    16.5% 0.3%,
+    20.2% 0.8%,
+    24.1% 0.2%,
+    27.9% 0.6%,
+    31.4% 0.1%,
+    35.2% 0.7%,
+    39.6% 0.2%,
+    43.1% 0.8%,
+    47.5% 0.3%,
+    51.2% 0.6%,
+    55.8% 0.2%,
+    59.4% 0.7%,
+    63.8% 0.2%,
+    67.5% 0.8%,
+    71.3% 0.3%,
+    75.9% 0.6%,
+    79.6% 0.2%,
+    83.4% 0.7%,
+    87.8% 0.3%,
+    91.2% 0.8%,
+    94.6% 0.4%,
+    97.3% 1.1%,
+    99.4% 2.2%,
+    99.7% 7.5%,
+    99.3% 13.2%,
+    99.8% 19.4%,
+    99.4% 26.1%,
+    99.9% 33.3%,
+    99.4% 40.2%,
+    99.8% 47.5%,
+    99.3% 54.8%,
+    99.8% 62.1%,
+    99.4% 69.4%,
+    99.9% 76.2%,
+    99.4% 83.1%,
+    99.8% 89.7%,
+    99.2% 95.4%,
+    98.4% 98.6%,
+    94.8% 99.4%,
+    90.6% 99.8%,
+    86.2% 99.3%,
+    81.9% 99.9%,
+    77.4% 99.4%,
+    73.1% 99.8%,
+    68.6% 99.3%,
+    64.2% 99.9%,
+    59.8% 99.4%,
+    55.3% 99.8%,
+    50.9% 99.3%,
+    46.4% 99.9%,
+    42.1% 99.4%,
+    37.8% 99.8%,
+    33.2% 99.3%,
+    28.9% 99.9%,
+    24.5% 99.4%,
+    20.1% 99.8%,
+    15.6% 99.3%,
+    11.4% 99.8%,
+    7.2% 99.2%,
+    3.6% 98.8%,
+    1.1% 97.6%,
+    0.5% 92.4%,
+    0.9% 85.8%,
+    0.3% 78.9%,
+    0.8% 72.1%,
+    0.2% 65.2%,
+    0.7% 58.4%,
+    0.2% 51.6%,
+    0.8% 44.5%,
+    0.3% 37.8%,
+    0.7% 30.9%,
+    0.2% 24.1%,
+    0.8% 17.2%,
+    0.3% 10.6%,
+    0.2% 4.8%
+  );
+  /* Micro-serrated washi tape ends (left/right torn-cut edges) */
+  --tape-end-clip: polygon(
+    1.4% 0,
+    100% 0,
+    100% 100%,
+    1.4% 100%,
+    0% 97.5%,
+    1.2% 95%,
+    0% 92.5%,
+    1.1% 90%,
+    0% 87.5%,
+    1.2% 85%,
+    0% 82.5%,
+    1.1% 80%,
+    0% 77.5%,
+    1.2% 75%,
+    0% 72.5%,
+    1.1% 70%,
+    0% 67.5%,
+    1.2% 65%,
+    0% 62.5%,
+    1.1% 60%,
+    0% 57.5%,
+    1.2% 55%,
+    0% 52.5%,
+    1.1% 50%,
+    0% 47.5%,
+    1.2% 45%,
+    0% 42.5%,
+    1.1% 40%,
+    0% 37.5%,
+    1.2% 35%,
+    0% 32.5%,
+    1.1% 30%,
+    0% 27.5%,
+    1.2% 25%,
+    0% 22.5%,
+    1.1% 20%,
+    0% 17.5%,
+    1.2% 15%,
+    0% 12.5%,
+    1.1% 10%,
+    0% 7.5%,
+    1.2% 5%,
+    0% 2.5%
+  );
+}
 
 @layer components {
-  /* Torn-edge note paper: ruled-line texture over --surface.  The clip-path
-     is on the element itself, so tape and other overlap decorations must be
-     SIBLING nodes positioned over it, never children (they would be cut).
-     Kept in the components layer alongside .paper-note--blank so the blank
-     modifier overrides the ruled background cleanly in source order. */
-  .paper-note {
-    background:
-      repeating-linear-gradient(transparent 0 30px, color-mix(in oklab, var(--line) 60%, transparent) 30px 31px),
-      var(--paper);
-    clip-path: polygon(
-      1% 2%,
-      7% 0.5%,
-      16% 1.8%,
-      29% 0%,
-      42% 1.8%,
-      56% 0.4%,
-      69% 1.8%,
-      83% 0%,
-      94% 1.6%,
-      99.2% 3%,
-      100% 13%,
-      99.4% 28%,
-      100% 44%,
-      99% 61%,
-      100% 77%,
-      99.3% 91%,
-      97.2% 100%,
-      86% 99%,
-      71% 100%,
-      56% 98.6%,
-      41% 100%,
-      27% 99.2%,
-      13% 100%,
-      3.2% 98.6%,
-      0% 91%,
-      1.4% 75%,
-      0% 59%,
-      1.8% 43%,
-      0.4% 27%,
-      1% 13%
-    );
-    filter: drop-shadow(0 10px 18px color-mix(in oklab, var(--ink) 14%, transparent));
+  /* Outer UNCLIPPED contour wrapper: drop-shadow follows the clipped/masked
+     alpha silhouette of the child face, never a rectangular box. */
+  .paper-contour {
+    filter: drop-shadow(0 2px 3px var(--paper-shadow-near)) drop-shadow(0 0 1px var(--paper-rim))
+      drop-shadow(0 12px 24px var(--paper-shadow-far));
   }
 
-  /* Blank variant of the note ground: the same torn edge and drop-shadow,
-     NO ruled lines.  The ruled ground only works for STATIC lists — an
-     interactive note whose middle scrolls would drift text across fixed
-     lines, so it pins on the blank slip instead. */
+  /* Torn-edge note face: unruled cotton paper by default (rules are opt-in
+     via .paper-note--ruled on STATIC lists only). The clip-path is on this
+     inner face; Tape is always its sibling inside the shared tilt group. */
+  .paper-note {
+    background:
+      linear-gradient(135deg, color-mix(in oklab, var(--accent-soft) 26%, transparent), transparent 46%), var(--paper);
+    clip-path: var(--torn-note-clip);
+  }
+
+  .paper-note--ruled {
+    background:
+      linear-gradient(135deg, color-mix(in oklab, var(--accent-soft) 22%, transparent), transparent 46%),
+      repeating-linear-gradient(
+        transparent 0 calc(var(--prose-size) * var(--prose-leading) - 1px),
+        color-mix(in oklab, var(--line) 70%, transparent) calc(var(--prose-size) * var(--prose-leading) - 1px)
+          calc(var(--prose-size) * var(--prose-leading))
+      ),
+      var(--paper);
+  }
+
   .paper-note--blank {
     background: var(--paper);
   }
 
-  /* Branded project-card cover (paper placeholder when a ProjectCard has no
-     cover image): ruled paper texture + a subtle warm gradient from the
-     top-left, purely token-driven, cross-fading with the page light/dark. */
+  /* Washi tape skin (the TAPE fragment pairs geometry classes with it):
+     translucent amber fiber gradient, micro-serrated ends, 1px optical
+     diffusion, physical contact shadow. */
+  .paper-tape {
+    background-image: linear-gradient(
+      100deg,
+      color-mix(in oklab, var(--accent-strong) 26%, var(--accent-soft)),
+      color-mix(in oklab, var(--accent-soft) 88%, var(--surface)),
+      color-mix(in oklab, var(--accent-strong) 22%, var(--accent-soft))
+    );
+    clip-path: var(--tape-end-clip);
+    box-shadow: var(--shadow-tape);
+    backdrop-filter: blur(1px);
+  }
+
+  /* Branded project-card cover (coverless card placeholder): ruled warm paper
+     + subtle top-left wash, token-driven and palette-cross-fading. */
   .project-cover {
     display: flex;
     flex-direction: column;
@@ -74,43 +194,33 @@
     padding: 1.5rem;
     text-align: center;
     background:
-      repeating-linear-gradient(transparent 0 22px, color-mix(in oklab, var(--line) 45%, transparent) 22px 23px),
+      repeating-linear-gradient(transparent 0 21px, color-mix(in oklab, var(--line) 45%, transparent) 21px 22px),
       linear-gradient(135deg, color-mix(in oklab, var(--accent-soft) 55%, var(--paper)), var(--paper) 65%);
   }
 
-  /* Instant-photo frame (the moments/postcard frame, redesigned on the
-     family recipe): paper-white mat, thickened bottom for the caption/film
-     index; the tape slot is a sibling Tape (never a child — clip-path).
-     Photo fills via .photo-frame img. */
+  /* Instant-photo frame: thick-bottom paper mat, token radii, φ display slot. */
   .photo-frame {
-    border-radius: 0.5rem;
+    border-radius: var(--radius-md);
     border: 1px solid var(--line);
     background: var(--paper);
     padding: 0.375rem 0.375rem 1.75rem;
     box-shadow: var(--shadow-card);
-
-    & img {
-      display: block;
-      width: 100%;
-      border-radius: 0.25rem;
-      object-fit: cover;
-    }
   }
 
-  /* Round postmark (the SEALED stamp on a sealed letter): a dashed outer
-     ring + a solid inner ring via ::before, sandwiching the real metadata
-     text at the center (date/label) — unlike the decorative pieces above,
-     the postmark carries information and is not aria-hidden.  Size and the
-     deterministic rotation come from the consumer.  Ships its own display,
-     so it must live in the components layer for utilities (hidden / sm:grid)
-     to be able to override it. */
+  .photo-frame img {
+    display: block;
+    width: 100%;
+    aspect-ratio: var(--aspect-phi);
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+  }
+
+  /* Round postmark (double ring via ::before around the real metadata text;
+     keeps display in @layer components so utilities can override it). */
   .paper-postmark {
     position: relative;
     display: grid;
     place-content: center;
-    /* Items must center within their tracks too: place-content only centers
-       the track group, so the icon would start-align inside the track of the
-       widest child (the stamp text), making the whole thing look askew */
     place-items: center;
     gap: 0.125rem;
     border-radius: 9999px;
@@ -120,17 +230,18 @@
   .paper-postmark::before {
     content: "";
     position: absolute;
-    inset: 0.625rem;
+    inset: 0.375rem;
     border-radius: 9999px;
-    border: 1px solid color-mix(in oklab, var(--ink-3) 50%, transparent);
+    border: 1px solid color-mix(in oklab, currentcolor 70%, transparent);
     pointer-events: none;
   }
 }
 
-/* The marker strip's torn edge, shared verbatim by every consumer of the
-   shape (the §7 sync rule): the inner-strip utility below, the composite
-   mark-highlight emphasis, and the marp theme's section mark (which inlines
-   the polygon — the theme css string can render outside the app document). */
+@utility marker-strip {
+  clip-path: var(--torn-strip-clip);
+  transform: rotate(-0.5deg);
+}
+
 :root {
   --torn-strip-clip: polygon(
     0 14%,
@@ -157,28 +268,6 @@
   );
 }
 
-/* Marker-pen highlight behind a headline keyword: a torn gold strip sweeping
-   the lower half of the text.  In the physical world a hand-pressed tape
-   never sits parallel to the baseline, hence the -0.5° tilt.  Position it
-   as the first child of a `relative inline-block` span; the text itself
-   goes in a following `relative` span. */
-@utility marker-strip {
-  clip-path: var(--torn-strip-clip);
-  transform: rotate(-0.5deg);
-}
-
-/* The composite emphasis form of the same marker (§5.1 shared vocabulary):
-   ONE self-contained class for text-level marks — the ==mark== markdown
-   recipe (MD.mark), usable on any inline tag.  The strip paints behind the
-   element's own text: isolation keeps the z-index:-1 pseudo inside the
-   element's stacking context (above the card ground), and the inline-block
-   box wraps as a unit — a mark never splits across lines.  The element
-   itself goes transparent: the UA paints <mark> with an opaque yellow
-   background, and the strip (the ::before) paints INSIDE that box —
-   without the reset the yellow swallows the torn paper whole.  The bare
-   element carries the same emphasis by default (tokens/base.css) — this
-   utility is for class-carrying renderers and the one place to tune the
-   shared geometry. */
 @utility mark-highlight {
   position: relative;
   display: inline-block;
@@ -197,16 +286,11 @@
   }
 }
 
-/* Hollow stroked watermark text: transparent fill, stroke only; the stroke
-   color defaults to soft gold and can be overridden via --hollow-stroke.
-   Pure decoration — consumers must aria-hidden it. */
 @utility hollow-text {
   color: transparent;
   -webkit-text-stroke: 1px var(--hollow-stroke, var(--accent-soft));
 }
 
-/* Hand-drawn section dividers: a hairline slightly rotated between sibling
-   sections, mimicking the journal divider between paper pages. */
 @utility paper-chapter {
   position: relative;
 
@@ -222,9 +306,6 @@
   }
 }
 
-/* Film sprocket number (storyboard numerals): film edges left/right +
-   perforation rows top/bottom; the color follows currentColor, and
-   consumers toggle the active state with text color classes. */
 @utility film-number {
   display: inline-grid;
   place-items: center;
@@ -237,16 +318,10 @@
     repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 6px) left bottom / 100% 2px repeat-x;
 }
 
-/* The till-receipt serration: punched top and bottom edges over a --surface
-   ground (the receipt card's paper face). Pure CSS — the sawtooth rides a
-   repeating conic gradient on mask layers, the ground reads --surface, and
-   the caller keeps the padding; the card still renders flat (and prints)
-   fine without it. */
+/* Sawtooth receipt silhouette (pair with an outer .paper-contour wrapper so
+   the drop-shadow follows the sawtooth alpha, never a rectangular box-shadow). */
 @utility paper-receipt {
   --receipt-tooth: 10px;
-  /* three mask layers: a tooth row top, a tooth row bottom, and an opaque
-     slab filling the middle — tooth depth is half the pitch, so adjacent
-     teeth meet exactly on the tooth rows' inner edge */
   background-color: var(--paper);
   mask:
     conic-gradient(from 135deg at 50% 0%, #0000 25%, #000 25%) 50% 0% / var(--receipt-tooth)
@@ -254,4 +329,19 @@
     conic-gradient(from -45deg at 50% 100%, #0000 25%, #000 25%) 50% 100% / var(--receipt-tooth)
     calc(var(--receipt-tooth) / 2) repeat-x,
     linear-gradient(#000 0 0) 50% calc(var(--receipt-tooth) / 2) / 100% calc(100% - var(--receipt-tooth)) no-repeat;
+}
+
+/* Fine-pointer paper lift: clickable content cards rise ≤2px + shadow on
+   hover (never on touch hover-sticky, never while a form inside is focused). */
+@utility card-lift {
+  transition:
+    transform var(--dur-base) var(--ease-enter),
+    box-shadow var(--dur-base) var(--ease-enter);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:focus-within) {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-pop);
+    }
+  }
 }

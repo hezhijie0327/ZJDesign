@@ -22,25 +22,16 @@ export interface WeatherCardProps {
  *  place-and-day. */
 export function WeatherCard({ place, temperature, condition, icon, details, className }: WeatherCardProps) {
   return (
-    <article
-      className={cn(
-        CARD_HOVER_LIFT,
-        "relative overflow-hidden bg-gradient-to-b from-surface to-surface-2/40 p-5",
-        className,
-      )}
-    >
+    <article className={cn(CARD_HOVER_LIFT, "relative overflow-hidden p-5", className)}>
       <header className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className={cn(EYEBROW, "truncate")}>{place}</p>
           <p className="mt-2 font-serif text-5xl font-bold leading-none tracking-tight tabular-nums text-ink">
             {temperature}
           </p>
-          <p className="mt-2.5 font-serif text-[15px] italic text-ink-2">{condition}</p>
+          <p className="mt-2.5 font-serif text-base italic text-ink-2">{condition}</p>
         </div>
-        <span
-          aria-hidden="true"
-          className={cn(ICON_TILE_SOFT, "size-12 shadow-card transition-transform dur-base [&>svg]:size-6")}
-        >
+        <span aria-hidden="true" className={cn(ICON_TILE_SOFT, "size-12 [&>svg]:size-6")}>
           {icon ?? <Sun />}
         </span>
       </header>

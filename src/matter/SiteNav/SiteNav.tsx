@@ -98,14 +98,14 @@ export function SiteNav({
                 ariaCurrent={item.active ? "page" : undefined}
                 className={cn(
                   "relative rounded-full px-3 py-1.5 text-sm transition-colors",
-                  item.active ? "font-medium text-ink" : "text-ink-2 hover:text-ink",
+                  item.active ? "font-medium text-accent" : "text-ink-2 hover:text-ink",
                 )}
                 href={item.href}
                 key={item.href}
               >
                 {item.label}
                 {item.active && (
-                  <span className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-accent-strong" />
+                  <span aria-hidden="true" className="absolute inset-x-3 bottom-0 h-px rounded-full bg-accent" />
                 )}
               </Link>
             ))}
@@ -122,8 +122,8 @@ export function SiteNav({
           <Link
             ariaCurrent={item.active ? "page" : undefined}
             className={cn(
-              "rounded-lg px-3 py-2 text-sm transition-colors",
-              item.active ? "bg-surface-2 font-medium text-ink" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
+              "rounded-field px-3 py-2 text-sm transition-colors",
+              item.active ? "bg-accent-soft font-medium text-accent" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
             )}
             href={item.href}
             key={item.href}

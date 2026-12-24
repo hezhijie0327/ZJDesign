@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Fragment, useId, useMemo, useRef, useState } from "react";
 import { useZjT } from "../../i18n/index.ts";
-import { cn } from "../../styles/index.ts";
+import { cn, INPUT, INPUT_IDLE } from "../../styles/index.ts";
 import { Popover } from "../Popover/index.ts";
 
 export interface DateRange {
@@ -217,11 +217,14 @@ export function DatePicker({
       <button
         aria-expanded={open}
         aria-haspopup="dialog"
+        aria-label={label}
         className={cn(
-          "inline-flex h-10 w-full items-center justify-between gap-2 rounded-lg border bg-surface px-3 font-mono text-sm transition-colors",
+          INPUT,
+          INPUT_IDLE,
+          "inline-flex h-10 w-full items-center justify-between gap-2 font-mono text-left",
           (range ? selFrom : current) ? "text-ink" : "text-ink-3",
-          disabled && "pointer-events-none opacity-40",
         )}
+        disabled={disabled}
         id={id}
         onClick={() => setOpen((v) => !v)}
         ref={ref}
@@ -263,7 +266,7 @@ export function DatePicker({
             ) : null}
             {WEEKDAYS.map((w, i) => (
               <span
-                className={cn("font-mono text-chip text-ink-3", (i === 0 || i === 6) && "text-warning/80")}
+                className={cn("font-mono text-chip text-ink-3", (i === 0 || i === 6) && "text-warning")}
                 key={`${w}${i}`}
               >
                 {w}

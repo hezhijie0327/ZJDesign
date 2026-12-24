@@ -1,13 +1,13 @@
 import { Sparkles } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 
-import { CARD, CHIP_ACCENT_SOFT, cn, EYEBROW, TILE_ACTION_DARK } from "../../styles/index.ts";
+import { CARD, CHIP_ACCENT_SOFT, cn, EYEBROW, ICON_TILE_SOFT } from "../../styles/index.ts";
 
 /** The landing/awesome bricks (lobe's `awesome` tier redrawn onto the
  *  paper): hero, feature grids, showcase cards. Animated WebGL glows
  *  (Aurora/Fluid/Grainient) are deliberately NOT ported — the paper's
- *  physics are deterministic; depth comes from tape, torn edges and the
- *  ruled ground instead. */
+ *  physics are deterministic; depth comes from paper stock, hairlines and
+ *  the ruled ground instead. */
 
 /** GridBackground: the ruled-paper page ground (the family's answer to
  *  gradient mesh backgrounds) — faint warm rules behind a hero. */
@@ -46,7 +46,7 @@ export function Hero({
   return (
     <section className={cn("py-16 text-center sm:py-24", className)}>
       {eyebrow ? <p className={EYEBROW}>{eyebrow}</p> : null}
-      <h1 className="mx-auto mt-4 max-w-3xl font-serif text-4xl font-black leading-tight text-ink sm:text-6xl">
+      <h1 className="mx-auto mt-4 max-w-3xl font-serif text-4xl font-bold leading-tight text-ink sm:text-6xl">
         {title}
       </h1>
       {lead ? <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-ink-2">{lead}</p> : null}
@@ -80,7 +80,7 @@ export function Features({
           {item.icon ? (
             <div
               aria-hidden="true"
-              className="mb-3 grid size-10 place-items-center rounded-xl bg-accent-soft text-accent [&>svg]:size-5"
+              className="mb-3 grid size-10 place-items-center rounded-field bg-accent-soft text-accent [&>svg]:size-5"
             >
               {item.icon}
             </div>
@@ -107,7 +107,7 @@ export function FeatureGrid({
 }) {
   return (
     <section className={cn("scroll-mt-24 py-12", className)}>
-      {heading ? <h2 className="mb-8 font-serif text-2xl font-black text-ink">{heading}</h2> : null}
+      {heading ? <h2 className="mb-8 font-serif text-2xl font-bold text-ink">{heading}</h2> : null}
       <Features columns={columns} items={items} />
     </section>
   );
@@ -148,7 +148,7 @@ export function BentoGrid({
 export function SpotlightCard({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={cn(CARD, "group relative overflow-hidden transition-shadow hover:shadow-pop", className)}
+      className={cn(CARD, "group relative overflow-hidden transition-shadow dur-base hover:shadow-pop", className)}
       onPointerMove={(event) => {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const rect = event.currentTarget.getBoundingClientRect();
@@ -173,14 +173,14 @@ export function SpotlightCard({ children, className }: { children: ReactNode; cl
   );
 }
 
-/** CodeShowcase: the marketing code panel — a Highlighter face inside a
- *  tilted paper frame (the deterministic micro-tilt). */
+/** CodeShowcase: the marketing code panel — a straight code stock frame
+ *  (`bg-code-bg`, `rounded-card`, 0° tilt). */
 export function CodeShowcase({ code, lang = "tsx", className }: { code: string; lang?: string; className?: string }) {
   return (
-    <figure className={cn("-rotate-[0.4deg]", className)}>
+    <figure className={cn(className)}>
       <pre
         aria-label={lang}
-        className="overflow-x-auto rounded-2xl border border-line bg-code-bg p-5 font-mono text-control leading-relaxed text-code-fg shadow-card"
+        className="overflow-x-auto rounded-card border border-line bg-code-bg p-5 font-mono text-control leading-relaxed text-code-fg shadow-card"
       >
         <code>{code}</code>
       </pre>
@@ -199,7 +199,7 @@ export function LogoMarquee({ logos, className }: { logos: readonly ReactNode[];
         className,
       )}
     >
-      <div className="flex w-max items-center gap-10 animate-marquee motion-reduce:!translate-x-0">
+      <div className="flex w-max items-center gap-10 animate-marquee">
         {[...logos, ...logos].map((logo, i) => (
           <span aria-hidden={i >= logos.length} className="text-ink-3" key={i}>
             {logo}
@@ -211,7 +211,7 @@ export function LogoMarquee({ logos, className }: { logos: readonly ReactNode[];
 }
 
 /** InstallBanner: the PWA install strip — icon disc, one line, the action
- *  right; the tape corner marks it as a note. */
+ *  right; a straight `CARD` row carrying ink controls. */
 export function InstallBanner({
   title,
   description,
@@ -224,13 +224,8 @@ export function InstallBanner({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-accent-soft/60 p-4",
-        className,
-      )}
-    >
-      <span aria-hidden="true" className={cn(TILE_ACTION_DARK, "size-9 bg-accent-strong text-accent-contrast")}>
+    <div className={cn(CARD, "flex flex-wrap items-center gap-3 p-4", className)}>
+      <span aria-hidden="true" className={cn(ICON_TILE_SOFT, "size-9")}>
         <Sparkles className="size-4" />
       </span>
       <div className="min-w-0 flex-1">
@@ -263,17 +258,14 @@ export function AgentSkillCard({
     <button
       className={cn(
         CARD,
-        "flex items-start gap-3.5 p-4 text-left transition-shadow",
+        "flex items-start gap-3.5 p-4 text-left transition-shadow dur-base",
         onClick && "cursor-pointer hover:shadow-pop",
         className,
       )}
       onClick={onClick}
       type="button"
     >
-      <span
-        aria-hidden="true"
-        className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent [&>svg]:size-4.5"
-      >
+      <span aria-hidden="true" className={cn(ICON_TILE_SOFT, "size-9 rounded-field [&>svg]:size-4")}>
         {icon ?? <Sparkles />}
       </span>
       <span className="min-w-0 flex-1">

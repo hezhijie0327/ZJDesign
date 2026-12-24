@@ -53,7 +53,7 @@ export function Rate({
         <button
           aria-hidden={readOnly || undefined}
           className={cn(
-            "transition-all dur-fast",
+            "transition-transform dur-base ease-spring",
             readOnly ? "pointer-events-none" : "hover:scale-110",
             n <= shown ? "text-accent-strong" : "text-line",
           )}

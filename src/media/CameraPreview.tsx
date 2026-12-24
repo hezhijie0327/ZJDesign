@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 
+import { useZjT } from "../i18n/index.ts";
 import { cn } from "../styles/index.ts";
 
 export interface CameraPreviewProps {
@@ -14,8 +15,9 @@ export interface CameraPreviewProps {
 }
 
 /** Family camera preview: mounts a muted, playsInline <video> fed by
- *  getUserMedia; tracks are released on unmount. Permission handling and
- *  device enumeration stay with the caller (see onError + onStream). */
+ *  getUserMedia on a fixed-dark rounded-card media ground; tracks are
+ *  released on unmount. Permission handling and device enumeration stay
+ *  with the caller (see onError + onStream). */
 export function CameraPreview({ constraints, onStream, onError, className }: CameraPreviewProps) {
   const t = useZjT();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -57,11 +59,9 @@ export function CameraPreview({ constraints, onStream, onError, className }: Cam
       ref={videoRef}
       aria-label={t("camera.label")}
       autoPlay
-      className={cn("bg-surface-2 object-contain", className)}
+      className={cn("aspect-video w-full rounded-card bg-black object-contain", className)}
       muted
       playsInline
     />
   );
 }
-
-import { useZjT } from "../i18n/index.ts";

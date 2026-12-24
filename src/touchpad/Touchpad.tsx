@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 
 import { useZjT } from "../i18n/index.ts";
-import { cn } from "../styles/index.ts";
+import { cn, GLASS } from "../styles/index.ts";
 import {
   createInitialTouchpadState,
   createTouchpadHandlers,
@@ -96,8 +96,8 @@ export function Touchpad({
   });
 
   return (
-    <div className={cn("select-none", className)} role="group" aria-label={title}>
-      <div className="overflow-hidden rounded-2xl border border-line">
+    <div className={cn("rounded-panel p-2 select-none", GLASS, className)} role="group" aria-label={title}>
+      <div className="overflow-hidden rounded-[calc(var(--radius-panel)-0.5rem)] bg-surface-2">
         <div
           ref={padRef}
           role="application"

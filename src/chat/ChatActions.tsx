@@ -1,9 +1,11 @@
 import { MoreHorizontal } from "lucide-react";
-import { type ReactNode, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { useRef, useState } from "react";
 
+import { IconButton } from "../atoms/IconButton/index.ts";
 import { Popover } from "../elements/Popover/index.ts";
 import { useZjT } from "../i18n/index.ts";
-import { CHIP_BTN, cn } from "../styles/index.ts";
+import { cn, MENU_ROW } from "../styles/index.ts";
 
 export interface ChatAction {
   /** stable action key (copy / regenerate / edit…) */
@@ -12,6 +14,9 @@ export interface ChatAction {
   label: string;
   icon: ReactNode;
   onClick?: () => void;
+  /** selected toggle face (e.g. active thumbs-up feedback) */
+  active?: boolean;
+  disabled?: boolean;
   danger?: boolean;
 }
 
@@ -25,59 +30,60 @@ export interface ChatActionsProps {
   className?: string;
 }
 
-/** The message actions row: CHIP_BTN-tier discs, hover-revealed by the
- *  message row's group (ChatMessage applies the reveal — render this under
- *  a `group` container), with the tail folding into a Popover menu. */
+/** The message actions row: IconButton size="sm" discs, hover-revealed by
+ *  the message row's group (ChatMessage applies the reveal — render this
+ *  under a `group` container), with the tail folding into a strong-glass
+ *  Popover menu of MENU_ROW items. */
 export function ChatActions({ items, visibleCount = 2, moreLabel, className }: ChatActionsProps) {
   const t = useZjT();
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLButtonElement | null>(null);
   if (items.length === 0) return null;
-  const visible = items.slice(0, visibleCount);
-  const overflow = items.slice(visibleCount);
+  const visible = items.slice(0, Math.max(0, visibleCount));
+  const overflow = items.slice(Math.max(0, visibleCount));
+  const resolvedMoreLabel = moreLabel ?? t("chat.more");
   return (
     <div aria-label={t("chat.actions")} className={cn("flex items-center gap-0.5", className)} role="toolbar">
       {visible.map((item) => (
-        <button
+        <IconButton
+          active={item.active}
+          className={cn(item.danger && "text-danger hover:bg-danger-soft hover:text-danger")}
+          disabled={item.disabled}
           key={item.key}
-          aria-label={item.label}
-          className={cn(CHIP_BTN, "size-7", item.danger && "hover:text-danger")}
-          title={item.label}
-          type="button"
+          label={item.label}
+          size="sm"
           onClick={item.onClick}
         >
           {item.icon}
-        </button>
+        </IconButton>
       ))}
       {overflow.length > 0 && (
         <>
-          <button
+          <IconButton
             ref={moreRef}
-            aria-expanded={moreOpen}
-            aria-label={moreLabel ?? t("chat.more")}
-            className={cn(CHIP_BTN, "size-7")}
-            title={moreLabel ?? t("chat.more")}
-            type="button"
+            expanded={moreOpen}
+            label={resolvedMoreLabel}
+            size="sm"
+            aria-haspopup="menu"
             onClick={() => setMoreOpen((v) => !v)}
           >
             <MoreHorizontal aria-hidden="true" className="size-4" />
-          </button>
+          </IconButton>
           <Popover
-            align="start"
+            align="end"
             anchorRef={moreRef}
-            className="w-40"
+            className="w-48 rounded-menu bg-glass-strong p-1 shadow-glass"
             onClose={() => setMoreOpen(false)}
             open={moreOpen}
             side="top"
           >
-            <div className="p-1">
+            <div aria-label={resolvedMoreLabel} className="flex flex-col gap-0.5 animate-glass-in" role="menu">
               {overflow.map((item) => (
                 <button
                   key={item.key}
-                  className={cn(
-                    "flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-sm transition-colors hover:bg-surface-2",
-                    item.danger && "text-danger",
-                  )}
+                  className={cn(MENU_ROW, item.danger && "text-danger hover:bg-danger-soft")}
+                  disabled={item.disabled}
+                  role="menuitem"
                   type="button"
                   onClick={() => {
                     setMoreOpen(false);
@@ -87,7 +93,7 @@ export function ChatActions({ items, visibleCount = 2, moreLabel, className }: C
                   <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
                     {item.icon}
                   </span>
-                  {item.label}
+                  <span className="truncate">{item.label}</span>
                 </button>
               ))}
             </div>

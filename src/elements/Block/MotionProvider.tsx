@@ -1,22 +1,17 @@
-import { createContext, type ReactNode, useContext } from "react";
+import type { ReactNode } from "react";
 
-const MotionContext = createContext(true);
+import { MotionContext } from "../../hooks/motion.ts";
 
 export interface MotionProviderProps {
-  /** Master motion switch (false collapses all enter/exit animation) */
+  /** Master motion switch (false collapses all enter/exit animation & timers) */
   enabled?: boolean;
   children: ReactNode;
 }
 
-/** MotionProvider: the app-level animation gate — components read
- *  `useMotionEnabled()` to skip enter/exit animations (kiosk mode,
- *  performance-critical hosts). The reduced-motion media preference
- *  rides separately (behaviors.css collapses CSS; hooks/reducedMotion
- *  for JS). */
+/** MotionProvider: the app-level animation gate — provides MotionContext
+ *  (defined in hooks/motion.ts, read by useMotionEnabled / useMotionAllowed).
+ *  The reduced-motion media preference is combined in useMotionAllowed and
+ *  collapsed in CSS by behaviors.css. */
 export function MotionProvider({ enabled = true, children }: MotionProviderProps) {
   return <MotionContext.Provider value={enabled}>{children}</MotionContext.Provider>;
-}
-
-export function useMotionEnabled(): boolean {
-  return useContext(MotionContext);
 }

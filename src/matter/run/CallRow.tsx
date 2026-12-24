@@ -160,7 +160,7 @@ export function CallRow({
             aria-pressed={debugOpen}
             className={cn(
               "grid size-6 shrink-0 place-items-center rounded-md transition-colors hover:bg-surface-2/50 hover:text-ink",
-              status === "error" ? "text-danger/80 hover:text-danger" : debugOpen ? "text-accent" : "",
+              status === "error" ? "text-danger" : debugOpen ? "text-accent" : "",
             )}
             onClick={onToggleDebug}
             title={L.debug}

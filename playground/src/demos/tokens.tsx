@@ -9,6 +9,7 @@ import { CodeSnippet, DemoCard, DemoRow } from "./shared.tsx";
 
 const TOKEN_NAMES = [
   "bg",
+  "paper",
   "surface",
   "surface-2",
   "line",
@@ -25,6 +26,14 @@ const TOKEN_NAMES = [
   "danger",
   "warning",
   "ok",
+  "danger-soft",
+  "warning-soft",
+  "ok-soft",
+  "brand-period",
+  "chart-gold",
+  "glass-bg",
+  "glass-strong",
+  "glass-line",
   "code-bg",
   "code-fg",
   "scrim",
@@ -74,8 +83,23 @@ export function PaletteDemo() {
    same golden-ratio geometry — each row shows the token, the computed
    value, and the step ratio to the previous rung. */
 
-const TYPE_STEPS = ["micro", "chip", "xs", "control", "sm", "base", "lg", "xl", "2xl", "3xl", "4xl", "5xl"] as const;
-const RADIUS_STEPS = ["sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+const TYPE_STEPS = [
+  "micro",
+  "chip",
+  "xs",
+  "control",
+  "sm",
+  "base",
+  "lg",
+  "xl",
+  "2xl",
+  "3xl",
+  "4xl",
+  "5xl",
+  "6xl",
+] as const;
+const RADIUS_STEPS = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"] as const;
+const DUR_STEPS = ["press", "fast", "base", "slow", "elaborate"] as const;
 
 export function PhiDemo() {
   const { t } = useT();
@@ -86,9 +110,17 @@ export function PhiDemo() {
     const style = getComputedStyle(document.documentElement);
     setTypeValues(TYPE_STEPS.map((step) => style.getPropertyValue(`--text-${step}`).trim() || "—"));
     setRadiusValues(RADIUS_STEPS.map((step) => style.getPropertyValue(`--radius-${step}`).trim() || "—"));
-    setDurValues(
-      ["fast", "base", "slow", "elaborate"].map((step) => style.getPropertyValue(`--dur-${step}`).trim() || "—"),
-    );
+    // resolve var() inside --dur-press via a probe's transitionDuration so every row shows seconds
+    const probe = document.createElement("div");
+    probe.style.position = "fixed";
+    probe.style.visibility = "hidden";
+    document.body.appendChild(probe);
+    const seconds = DUR_STEPS.map((step) => {
+      probe.style.transitionDuration = `var(--dur-${step})`;
+      return getComputedStyle(probe).transitionDuration || style.getPropertyValue(`--dur-${step}`).trim() || "—";
+    });
+    probe.remove();
+    setDurValues(seconds);
   }, []);
   const ratios = (values: string[]) =>
     values.map((value, i) => {
@@ -130,18 +162,26 @@ export function PhiDemo() {
       </DemoRow>
       <DemoRow label="--dur-* / --ease-*">
         <div className="space-y-1.5">
-          {["fast", "base", "slow", "elaborate"].map((step, i) => (
-            <div className="flex items-center gap-4" key={step}>
-              <span className="w-28 font-mono text-xs text-ink-3">--dur-{step}</span>
-              <span className="w-14 font-mono text-xs text-ink-2">{durValues[i]}</span>
-              <span className="w-12 font-mono text-xs text-accent">{ratios(durValues)[i]}</span>
-              <div className="h-1.5 w-40 overflow-hidden rounded-full bg-surface-2">
-                <div className="h-full rounded-full bg-accent-strong" style={{ width: `${((i + 1) / 4) * 100}%` }} />
+          {DUR_STEPS.map((step, i) => {
+            const sec = Number.parseFloat(durValues[i] ?? "0");
+            const pct = Number.isNaN(sec) ? 0 : Math.min(100, Math.round(sec * 140));
+            return (
+              <div className="flex items-center gap-4" key={step}>
+                <span className="w-28 font-mono text-xs text-ink-3">--dur-{step}</span>
+                <span className="w-20 font-mono text-xs text-ink-2">{durValues[i]}</span>
+                <span className="w-14 font-mono text-xs text-accent">{ratios(durValues)[i]}</span>
+                <div className="h-1.5 w-40 overflow-hidden rounded-full bg-surface-2">
+                  <div
+                    className="h-full rounded-full bg-accent-strong transition-all dur-base"
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
           <p className="mt-2 font-mono text-xs text-ink-3">
-            --ease-enter cubic-bezier(0.22, 1, 0.36, 1) · --ease-exit · --ease-standard
+            --ease-enter cubic-bezier(0.16, 1, 0.3, 1) · --ease-exit cubic-bezier(0.4, 0, 1, 1) · --ease-spring
+            cubic-bezier(0.32, 1.28, 0.64, 1)
           </p>
         </div>
       </DemoRow>
@@ -149,9 +189,11 @@ export function PhiDemo() {
         <CodeSnippet
           lang="css"
           code={`/* tokens.css @theme — every scale value derives from φ = 1.618 */
---dur-base: 0.26s;    /* 0.16 × φ */
---radius-xl: 17px;    /* 10.5 × φ */
---text-lg: 19.5px;    /* 16.5 × φ^(1/3) */`}
+--dur-press: calc(var(--dur-fast) / var(--phi)); /* press */
+--dur-base: 0.243s;    /* 0.15 x phi */
+--radius-card: var(--radius-xl); /* 17px */
+--text-base: 1rem;     /* 16px root anchor */
+--text-lg: 1.1746rem;  /* 1rem x phi^(1/3) */`}
         />
       </DemoRow>
     </DemoCard>

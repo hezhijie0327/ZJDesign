@@ -8,10 +8,17 @@ import { PingDot } from "../../components/index.ts";
     session switcher and the in-session page tab strip.  One home so the
     card and the takeover cannot drift. */
 
-import { ArrowLeft, ArrowRight, Bot, MousePointer2, RotateCcw, VideoOff, X } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, Bot, Globe, MousePointer2, RotateCcw, VideoOff, X } from "lucide-react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { useMotionAllowed } from "../../hooks/motion.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { CHIP_BTN, cn, SCROLLBAR_NONE } from "../../styles/index.ts";
+import { cn, SCROLLBAR_NONE } from "../../styles/index.ts";
+
+/** Quiet square-ghost chrome button for the browser's fixed toolbar (the
+ *  fixed frame is surface material, not floating capsule chrome). */
+const TOOL_ICON_BTN =
+  "grid size-7 shrink-0 place-items-center rounded-md text-ink-3 transition-colors dur-fast hover:bg-surface-2 hover:text-ink";
+
 import { type BrowserInputAction, type BrowserInputFrame, postBrowserInput, sessionViewport } from "../browserInput.ts";
 import type { AiSearchRun } from "../types.ts";
 import { hostnameOf } from "../url.ts";
@@ -127,9 +134,36 @@ export function useMirrorFrame(baseView: MirrorView, session: string) {
     overlay -- viewport screenshots never contain one -- so the viewer
     sees WHAT the model did, not just where its cursor rests.  Everything
     is optional; old frames render bare. */
-export function ActionMark({ view }: { view: MirrorView }) {
+export interface ActionMarkProps {
+  view: MirrorView;
+  /** Compact preview mode for the narrow rail card: thinner target outline,
+   *  smaller cursor ring, and an 11px label that never overflows the frame */
+  dense?: boolean;
+}
+
+export function ActionMark({ view, dense = false }: ActionMarkProps) {
   const t = useZjT();
+  const motionAllowed = useMotionAllowed();
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const [boxSize, setBoxSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
   const hasPoint = view.px !== undefined && view.py !== undefined;
+  useEffect(() => {
+    const el = overlayRef.current;
+    if (!el) {
+      return;
+    }
+    const measure = () => {
+      setBoxSize({ w: el.clientWidth, h: el.clientHeight });
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    }
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const box = Array.isArray(view.box) && view.box.length === 4 ? view.box : null;
   const dragLine = view.x2 !== undefined && view.y2 !== undefined && hasPoint;
   const verb =
@@ -166,11 +200,22 @@ export function ActionMark({ view }: { view: MirrorView }) {
   const w = view.w || VIEWPORT_W();
   const h = view.h || VIEWPORT_H();
   const pct = (v: number, span: number) => `${Math.min(Math.max(v / span, 0), 1) * 100}%`;
+  // Cursor position rides transform: translate3d(x, y, 0) in displayed px
+  // (never left/top layout properties). Viewport-space (px, py) maps by
+  // fraction into the measured stage box; before first measure the
+  // fallback scale is the frame's own viewport space so x = view.px.
+  const cursorX = hasPoint ? Math.min(Math.max((view.px ?? 0) / w, 0), 1) * (boxSize.w || w) : 0;
+  const cursorY = hasPoint ? Math.min(Math.max((view.py ?? 0) / h, 0), 1) * (boxSize.h || h) : 0;
+  const labelX = box ? (box[0] ?? 0) : (view.px ?? 0);
+  const flipLeft = labelX / (w || 1) > 0.55;
   return (
-    <div className="pointer-events-none absolute inset-0 z-10 animate-fade-in">
+    <div className="pointer-events-none absolute inset-0 z-20" ref={overlayRef}>
       {box ? (
         <div
-          className="absolute rounded-sm border-2 border-accent-strong bg-accent-soft/50"
+          className={cn(
+            "absolute rounded-sm border-accent-strong",
+            dense ? "border bg-accent-strong/10" : "border-2 bg-accent-soft/40",
+          )}
           style={{
             left: pct(box[0] ?? 0, w),
             top: pct(box[1] ?? 0, h),
@@ -187,33 +232,46 @@ export function ActionMark({ view }: { view: MirrorView }) {
           viewBox={`0 0 ${w} ${h}`}
         >
           <line
-            className="text-accent"
+            className="text-accent-strong"
             stroke="currentColor"
             strokeDasharray="10 8"
-            strokeWidth={4}
+            strokeWidth={dense ? 3 : 4}
             x1={view.px}
             x2={view.x2}
             y1={view.py}
             y2={view.y2}
           />
-          <circle className="fill-accent" cx={view.px} cy={view.py} r={7} />
-          <circle className="fill-accent" cx={view.x2} cy={view.y2} r={7} />
+          <circle className="fill-accent-strong" cx={view.px} cy={view.py} r={dense ? 5 : 7} />
+          <circle className="fill-accent-strong" cx={view.x2} cy={view.y2} r={dense ? 5 : 7} />
         </svg>
       ) : null}
       {hasPoint ? (
         <span
-          className="absolute z-10"
+          className="pointer-events-none absolute left-0 top-0 z-30 block"
+          data-mirror-cursor=""
           style={{
-            left: pct(view.px ?? 0, w),
-            top: pct(view.py ?? 0, h),
-            transition: "left 250ms ease, top 250ms ease",
+            transform: `translate3d(${cursorX}px, ${cursorY}px, 0)`,
+            transition: motionAllowed ? "transform var(--dur-base) var(--ease-enter)" : "none",
           }}
         >
-          <MousePointer2 aria-hidden="true" className="size-4 -translate-x-0.5 -translate-y-0.5 fill-ink text-ink" />
+          <span
+            className={cn(
+              "grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-accent-strong bg-accent-strong/20",
+              dense ? "size-4 border" : "size-6 border-2",
+            )}
+          >
+            <MousePointer2
+              aria-hidden="true"
+              className={cn("fill-accent-strong text-ink", dense ? "size-2.5" : "size-3")}
+            />
+          </span>
           {view.pk === "click" ? (
             <span
               aria-hidden="true"
-              className="zjs-ripple absolute left-0 top-0 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-accent"
+              className={cn(
+                "zjs-ripple absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full border-accent-strong",
+                dense ? "size-4 border" : "size-6 border-2",
+              )}
               key={`${view.px}-${view.py}`}
             />
           ) : null}
@@ -221,11 +279,15 @@ export function ActionMark({ view }: { view: MirrorView }) {
       ) : null}
       {markLabel ? (
         <span
-          className="absolute z-10 max-w-[60%] truncate rounded-md bg-accent-strong px-1.5 py-0.5 text-xs text-accent-contrast shadow-card"
+          className={cn(
+            "absolute z-30 max-w-[72%] truncate rounded bg-accent-strong font-medium text-accent-contrast",
+            dense ? "px-1.5 py-0.5 text-chip leading-4" : "px-1.5 py-0.5 text-xs",
+            flipLeft && "-translate-x-full",
+          )}
           dir="auto"
           style={{
-            left: pct(box ? (box[0] ?? 0) : (view.px ?? 0), w),
-            top: pct(box ? Math.max((box[1] ?? 0) - 22, 2) : (view.py ?? 0) + 14, h),
+            left: pct(labelX, w),
+            top: pct(box ? Math.max((box[1] ?? 0) - 22, 2) : (view.py ?? 0) + (dense ? 12 : 14), h),
           }}
         >
           {markLabel}
@@ -269,8 +331,8 @@ export function FramePlaceholder({
         }`}
       >
         <span
-          className={`grid place-items-center rounded-2xl border border-line bg-surface text-ink-3 shadow-card ${
-            compact ? "size-9" : "size-12"
+          className={`grid place-items-center rounded-full bg-surface text-ink-3 ring-1 ring-line ${
+            compact ? "size-8" : "size-11"
           }`}
         >
           <VideoOff aria-hidden="true" className={compact ? "size-4" : "size-5"} />
@@ -280,7 +342,7 @@ export function FramePlaceholder({
             <span className="block truncate">{view.title || host}</span>
           </span>
         ) : null}
-        <span className={`text-ink-3 ${compact ? "text-[11px] leading-snug" : "text-xs"}`}>
+        <span className={`text-ink-3 ${compact ? "text-xs leading-snug" : "text-xs"}`}>
           {t("ai_browser_frame_live")}
         </span>
       </div>
@@ -336,50 +398,40 @@ export function LivePulse() {
 }
 
 /** The session switcher (lead vs the delegating subagents' keyed
-    sessions): pills, not browser tabs -- a session switch swaps the whole
-    page context (the in-session pages are the PageTabs strip below). */
+    sessions): quiet soft-accent segments, not bordered capsules — a
+    session switch swaps the whole page context. */
 export function SessionTabs({
   activeId,
   entries,
   onPick,
+  className,
 }: {
   activeId: string;
   entries: [string, MirrorView][];
   onPick: (id: string) => void;
+  className?: string;
 }) {
   return (
-    <div className={`flex items-center gap-1 overflow-x-auto ${SCROLLBAR_NONE}`}>
+    <div className={cn("flex items-center gap-1 overflow-x-auto", SCROLLBAR_NONE, className)}>
       {entries.map(([sid, item]) => {
         const active = sid === activeId || entries.length === 1;
-        const isLead = sid === "lead";
         const host = hostnameOf(item.url);
         return (
           <button
             aria-label={item.title || sid}
             aria-pressed={active}
             className={cn(
-              "inline-flex min-w-0 max-w-40 shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors",
-              active
-                ? "border-accent-strong/60 bg-accent-soft font-medium text-accent"
-                : "border-line bg-surface text-ink-3 hover:border-ink-3/40 hover:text-ink-2",
+              "inline-flex h-7 min-w-0 max-w-44 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-xs transition-colors dur-fast",
+              active ? "bg-accent-soft font-medium text-accent" : "text-ink-3 hover:bg-surface-2/70 hover:text-ink-2",
             )}
             key={sid}
             onClick={() => {
               onPick(sid);
             }}
-            title={item.title || item.url || sid}
+            title={item.title ? `${item.title} — ${item.url}` : item.url || sid}
             type="button"
           >
-            {isLead ? (
-              <Bot aria-hidden="true" className="size-3.5 shrink-0" />
-            ) : (
-              <span
-                aria-hidden="true"
-                className="grid size-3.5 shrink-0 place-items-center rounded-[4px] border border-line bg-surface text-[9px] font-bold leading-none text-ink-2"
-              >
-                {(host.charAt(0) || "?").toUpperCase()}
-              </span>
-            )}
+            <Bot aria-hidden="true" className={cn("size-3.5 shrink-0", active ? "text-accent" : "text-ink-3")} />
             <span className="truncate">{item.title || host || sid}</span>
           </button>
         );
@@ -388,38 +440,40 @@ export function SessionTabs({
   );
 }
 
-/** The session's IN-SESSION page tabs: the pages the model opened
-    (index/url/title/active).  Clicking one ACTIVATES that page (the user
-    drives it directly, like the model's own tab switch); the close glyph
-    drops it from the strip. */
+/** The session's IN-SESSION page tabs: quiet browser page tabs on one
+    shared track (active tab lifts onto the surface tone so it meets the
+    toolbar below). Clicking activates the page; close is revealed on the
+    active tab or hover/focus instead of shouting on every tab. */
 export function PageTabs({
   tabs,
   compact = false,
   onPick,
   onClose,
+  className,
 }: {
   tabs: NonNullable<MirrorView["tabs"]>;
   compact?: boolean;
   onPick: (index: number) => void;
   onClose: (index: number) => void;
+  className?: string;
 }) {
   const t = useZjT();
   return (
-    <div className={`flex items-end gap-1 overflow-x-auto bg-surface-2/50 px-2 pt-1.5 ${SCROLLBAR_NONE}`}>
+    <div className={cn("flex items-center gap-1 overflow-x-auto px-2 pt-1.5", SCROLLBAR_NONE, className)}>
       {tabs.map((tab) => (
         <div
           className={cn(
-            "group/tab flex min-w-0 shrink-0 items-center rounded-t-lg border border-b-0 text-xs transition-colors",
-            compact ? "max-w-36" : "max-w-52",
+            "group/tab flex h-7 min-w-0 shrink-0 items-center rounded-md text-xs transition-colors dur-fast",
+            compact ? "max-w-40" : "max-w-56",
             tab.active
-              ? "border-line bg-surface text-ink"
-              : "border-transparent text-ink-3 hover:bg-surface/60 hover:text-ink-2",
+              ? "bg-surface font-medium text-ink ring-1 ring-line"
+              : "text-ink-3 hover:bg-surface/60 hover:text-ink-2",
           )}
           key={tab.index}
         >
           <button
             aria-pressed={tab.active}
-            className={cn("flex min-w-0 items-center gap-1.5 py-1.5 ps-2.5 text-start", compact ? "pe-1.5" : "pe-2")}
+            className={cn("flex h-full min-w-0 items-center gap-1.5 ps-2.5 text-start", compact ? "pe-1" : "pe-1.5")}
             onClick={() => {
               onPick(tab.index);
             }}
@@ -430,7 +484,12 @@ export function PageTabs({
           </button>
           <button
             aria-label={t("ai_browser_tab_close")}
-            className="me-1 grid size-5 shrink-0 place-items-center rounded-md text-ink-3 transition-colors hover:bg-danger/10 hover:text-danger"
+            className={cn(
+              "me-1 grid size-4.5 shrink-0 place-items-center rounded text-ink-3 transition-all dur-fast hover:bg-danger-soft hover:text-danger",
+              tab.active
+                ? "opacity-100"
+                : "opacity-0 focus-visible:opacity-100 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100",
+            )}
             onClick={() => {
               onClose(tab.index);
             }}
@@ -456,12 +515,14 @@ export function BrowserToolbar({
   compact = false,
   editable = false,
   actions,
+  className,
 }: {
   view: MirrorView;
   send: (action: BrowserInputAction & { session?: string }) => Promise<boolean>;
   compact?: boolean;
   editable?: boolean;
   actions?: ReactNode;
+  className?: string;
 }) {
   const t = useZjT();
   const [draft, setDraft] = useState<string | null>(null);
@@ -486,10 +547,16 @@ export function BrowserToolbar({
     setError(!ok);
   };
   return (
-    <div className={cn("flex shrink-0 items-center gap-1 bg-surface", compact ? "px-1.5 py-1.5" : "gap-1.5 px-2 py-2")}>
+    <div
+      className={cn(
+        "flex shrink-0 items-center border-b border-line bg-surface",
+        compact ? "gap-0.5 px-2 py-1.5" : "gap-1 px-2.5 py-2",
+        className,
+      )}
+    >
       <button
         aria-label={t("ai_browser_back")}
-        className={CHIP_BTN}
+        className={TOOL_ICON_BTN}
         onClick={() => {
           void send({ type: "back" });
         }}
@@ -500,7 +567,7 @@ export function BrowserToolbar({
       </button>
       <button
         aria-label={t("ai_browser_forward")}
-        className={CHIP_BTN}
+        className={TOOL_ICON_BTN}
         onClick={() => {
           void send({ type: "forward" });
         }}
@@ -511,7 +578,7 @@ export function BrowserToolbar({
       </button>
       <button
         aria-label={t("ai_browser_reload")}
-        className={CHIP_BTN}
+        className={TOOL_ICON_BTN}
         onClick={() => {
           void send({ type: "reload" });
         }}
@@ -520,25 +587,22 @@ export function BrowserToolbar({
       >
         <RotateCcw aria-hidden="true" className={iconSize} />
       </button>
-      <form className="min-w-0 flex-1" onSubmit={submit}>
+      <form className="min-w-0 flex-1 ps-1" onSubmit={submit}>
         <div
           className={cn(
-            "flex min-w-0 items-center gap-2 rounded-full border px-3 transition-colors",
-            compact ? "h-7" : "h-9",
+            "flex min-w-0 items-center gap-2 rounded-md px-2.5 transition-colors dur-fast",
+            compact ? "h-7" : "h-8",
             error
-              ? "border-danger/60 bg-danger/5"
-              : "border-line bg-surface-2/60 focus-within:border-accent/50 focus-within:bg-surface focus-within:ring-2 focus-within:ring-accent/20",
+              ? "bg-danger-soft ring-1 ring-danger/40"
+              : "bg-surface-2/70 focus-within:bg-surface focus-within:ring-2 focus-within:ring-accent/25",
           )}
         >
-          <LivePulse />
+          <Globe aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
           {editable ? (
             <input
               aria-label={t("ai_browser_address")}
               aria-invalid={error}
-              className={cn(
-                "min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-3",
-                compact ? "text-xs" : "text-[13px]",
-              )}
+              className="min-w-0 flex-1 bg-transparent text-xs text-ink outline-none placeholder:text-ink-3"
               onChange={(event) => {
                 setError(false);
                 setDraft(event.target.value);
@@ -564,7 +628,7 @@ export function BrowserToolbar({
           )}
         </div>
       </form>
-      {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
+      {actions ? <div className="flex shrink-0 items-center gap-0.5">{actions}</div> : null}
     </div>
   );
 }

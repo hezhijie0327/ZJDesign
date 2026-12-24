@@ -1,25 +1,26 @@
-import { reducedMotion } from "../../hooks/index.ts";
+import { useMotionAllowed } from "../../hooks/motion.ts";
 import { cn } from "../../styles/index.ts";
 
-/** Top-of-page loading bar: 2px accent strip. Without `value` it rides the
- *  `progress` keyframes — a sliding chunk in a transparent track (the route
+/** Top-of-page loading bar: 2px gold fill strip on a surface-2 track. Without
+ *  `value` it rides the `progress` keyframes — a sliding chunk (the route
  *  transport); with `value` (0–100) it is a determinate strip (the
- *  screening/print transports use this form). Reduced motion collapses the
- *  slide to a full-width solid strip.  Z-100, ABOVE the NavBar's z-50:
- *  both anchor to the viewport top and the chassis renders the strip
- *  BEFORE the header -- at a tied level the glass bar painted over it. */
+ *  screening/print transports use this form). Reduced motion or
+ *  `MotionProvider enabled={false}` collapses the slide to a full-width
+ *  solid strip and skips width transitions. Sits on `z-70`: above the
+ *  NavBar (z-50) and Drawer (z-60), below popovers/menus (z-90). */
 export function ProgressBar({ value, className }: { value?: number; className?: string }) {
+  const motionAllowed = useMotionAllowed();
   if (value !== undefined) {
     return (
       <div
         aria-valuemax={100}
         aria-valuemin={0}
         aria-valuenow={Math.round(value)}
-        className={cn("fixed inset-x-0 top-0 z-100 h-0.5 bg-line", className)}
+        className={cn("fixed inset-x-0 top-0 z-70 h-0.5 bg-surface-2", className)}
         role="progressbar"
       >
         <span
-          className="block h-full bg-accent-strong transition-[width] dur-base"
+          className={cn("block h-full bg-accent-strong", motionAllowed && "transition-[width] dur-base")}
           style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
         />
       </div>
@@ -28,14 +29,14 @@ export function ProgressBar({ value, className }: { value?: number; className?: 
   return (
     <div
       aria-hidden="true"
-      className={cn("fixed inset-x-0 top-0 z-100 h-0.5 overflow-hidden", className)}
+      className={cn("fixed inset-x-0 top-0 z-70 h-0.5 overflow-hidden bg-surface-2", className)}
       role="presentation"
     >
       <span
         className={
-          reducedMotion()
-            ? "block h-full w-full bg-accent-strong"
-            : "block h-full w-1/3 animate-progress rounded-full bg-accent-strong"
+          motionAllowed
+            ? "block h-full w-1/3 animate-progress rounded-full bg-accent-strong"
+            : "block h-full w-full bg-accent-strong"
         }
       />
     </div>

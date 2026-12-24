@@ -28,7 +28,7 @@ function Box({
       {/* same ChevronDown disclosure language as every other collapsible in
           the app — the browser-default triangle is suppressed */}
       <details className="group">
-        <summary className="flex cursor-pointer select-none list-none items-center justify-between gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-ink-3 transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-2.5 font-serif text-sm font-semibold tracking-editorial text-ink transition-colors dur-fast hover:text-accent select-none [&::-webkit-details-marker]:hidden">
           {title}
           <ChevronDown aria-hidden="true" className="size-3.5 shrink-0 transition-transform group-open:rotate-180" />
         </summary>
@@ -76,7 +76,7 @@ export function Sidebar({
         <Box title={t("search_url")}>
           <ClickToCopy feedback="toast" toastText={t("copied")} value={searchUrl}>
             <pre
-              className="min-w-0 overflow-x-auto rounded-xl bg-surface-2 p-3 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-ink-2"
+              className="min-w-0 overflow-x-auto rounded-field bg-surface-2 p-3 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-ink-2"
               dir="ltr"
             >
               {searchUrl}

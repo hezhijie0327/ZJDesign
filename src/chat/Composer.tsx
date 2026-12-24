@@ -2,12 +2,15 @@ import { Check, ChevronDown, Send, Square } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
 
 import { AutoGrowTextarea } from "../atoms/AutoGrowTextarea/index.ts";
+import { Popover } from "../elements/Popover/index.ts";
 import { useZjT } from "../i18n/index.ts";
-import { cn, MENU, MENU_ROW } from "../styles/index.ts";
+import { cn, MENU_ROW, PRESS } from "../styles/index.ts";
+import { ComposerShell } from "./ComposerShell.tsx";
 
 export interface ComposerLabels {
   send?: string;
   stop?: string;
+  placeholder?: string;
 }
 
 /** Which key commits the composer: plain Enter (Shift+Enter breaks, the
@@ -33,12 +36,19 @@ export interface SendButtonProps {
 
 const SEND_KEY_STORAGE = "zjs.send-key";
 
-/** The send/stop morphing button (the family composer's right edge): the
- *  accent pill while idle, the danger pill once a run is live — the SAME
- *  silhouette across the morph (only the tone changes; the danger tone is
- *  the family outline-pill recipe, BTN_DANGER's language). With the split
- *  mode on, a chevron segment rides the button and a menu toggles which
- *  key sends — the choice persists in localStorage. */
+function readStoredSendKey(storageKey: string): SendKeyBehavior {
+  try {
+    return localStorage.getItem(storageKey) === "shift-enter-send" ? "shift-enter-send" : "enter-send";
+  } catch {
+    return "enter-send";
+  }
+}
+
+/** The send/stop morphing split capsule (the family composer's right edge):
+ *  gold accent-strong send segment + chevron menu segment while idle (the
+ *  strong-glass Popover menu switches Enter vs Shift+Enter, persisting the
+ *  choice in localStorage), morphing to a solid danger Stop capsule while
+ *  `busy`. */
 export function SendButton({
   busy = false,
   onSend,
@@ -53,23 +63,18 @@ export function SendButton({
 }: SendButtonProps) {
   const t = useZjT();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [internalKey, setInternalKey] = useState<SendKeyBehavior>(() => {
-    try {
-      return localStorage.getItem(sendKeyStorageKey) === "shift-enter-send" ? "shift-enter-send" : "enter-send";
-    } catch {
-      return "enter-send";
-    }
-  });
+  const [internalKey, setInternalKey] = useState<SendKeyBehavior>(() => readStoredSendKey(sendKeyStorageKey));
+  const chevronRef = useRef<HTMLButtonElement | null>(null);
   const behavior = controlledKey ?? internalKey;
   const setBehavior = (next: SendKeyBehavior) => {
     setMenuOpen(false);
     if (controlledKey === undefined) {
       setInternalKey(next);
-      try {
-        localStorage.setItem(sendKeyStorageKey, next);
-      } catch {
-        /* storage unavailable (private mode) — the choice just won't persist */
-      }
+    }
+    try {
+      localStorage.setItem(sendKeyStorageKey, next);
+    } catch {
+      /* storage unavailable (private mode) — the choice just won't persist */
     }
     onSendKeyChange?.(next);
   };
@@ -78,78 +83,92 @@ export function SendButton({
       <button
         aria-label={labels?.stop ?? t("chat.stop")}
         className={cn(
-          "grid h-9 w-12 shrink-0 place-items-center rounded-full border border-danger/60 bg-danger/10 text-danger transition-colors hover:bg-danger/20",
+          "grid h-9 w-11 shrink-0 place-items-center rounded-full bg-danger text-on-danger shadow-card hover:shadow-pop",
+          PRESS,
           className,
         )}
         title={labels?.stop ?? t("chat.stop")}
         type="button"
         onClick={onStop}
       >
-        <Square aria-hidden="true" className="size-3.5" />
+        <Square aria-hidden="true" className="size-3.5 fill-current" />
       </button>
     );
   }
+  const sendLabel = labels?.send ?? t("chat.send");
   return (
-    <div className={cn("relative flex shrink-0 items-stretch", className)}>
+    <div className={cn("flex shrink-0 items-stretch", className)}>
       <button
-        aria-label={labels?.send ?? t("chat.send")}
+        aria-label={sendLabel}
         className={cn(
-          "grid h-9 w-12 place-items-center rounded-l-full bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50",
+          "grid h-9 w-11 place-items-center rounded-l-full bg-accent-strong text-accent-contrast hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50",
+          PRESS,
         )}
         disabled={disabled}
-        title={labels?.send ?? t("chat.send")}
+        title={sendLabel}
         type="button"
         onClick={onSend}
       >
-        <Send aria-hidden="true" className="size-3.5" />
+        <Send aria-hidden="true" className="size-4" />
       </button>
       <button
+        ref={chevronRef}
         aria-expanded={menuOpen}
         aria-haspopup="menu"
-        aria-label={sendKeyLabels?.enterSend === undefined ? t("chat.sendKey.title") : undefined}
+        aria-label={t("chat.sendKey.title")}
         className={cn(
-          "grid w-6 place-items-center rounded-r-full bg-accent-strong text-accent-contrast transition-colors hover:bg-accent-strong-hover",
-          menuOpen && "rounded-l-none",
+          "grid h-9 w-7 place-items-center rounded-r-full bg-accent-strong text-accent-contrast hover:bg-accent-strong-hover",
+          PRESS,
         )}
         title={t("chat.sendKey.title")}
         type="button"
         onClick={() => setMenuOpen((open) => !open)}
       >
-        <ChevronDown aria-hidden="true" className="size-3" />
+        <ChevronDown aria-hidden="true" className="size-3.5" />
       </button>
-      {menuOpen ? (
-        <>
-          <div
-            aria-hidden="true"
-            className="fixed inset-0 z-40"
-            onClick={() => {
-              setMenuOpen(false);
-            }}
-          />
-          <div className={cn(MENU, "absolute right-0 bottom-full z-50 mb-1 w-max animate-fade-in")} role="menu">
-            <button
-              aria-checked={behavior === "enter-send"}
-              className={cn(MENU_ROW, "text-ink")}
-              role="menuitemradio"
-              type="button"
-              onClick={() => setBehavior("enter-send")}
-            >
-              <Check aria-hidden="true" className={`size-3.5 ${behavior === "enter-send" ? "" : "opacity-0"}`} />
-              {sendKeyLabels?.enterSend ?? t("chat.sendKey.enter")}
-            </button>
-            <button
-              aria-checked={behavior === "shift-enter-send"}
-              className={cn(MENU_ROW, "text-ink")}
-              role="menuitemradio"
-              type="button"
-              onClick={() => setBehavior("shift-enter-send")}
-            >
-              <Check aria-hidden="true" className={`size-3.5 ${behavior === "shift-enter-send" ? "" : "opacity-0"}`} />
-              {sendKeyLabels?.shiftEnterSend ?? t("chat.sendKey.shiftEnter")}
-            </button>
-          </div>
-        </>
-      ) : null}
+      <Popover
+        align="end"
+        anchorRef={chevronRef}
+        className="w-48 rounded-menu bg-glass-strong p-1 shadow-glass"
+        onClose={() => setMenuOpen(false)}
+        open={menuOpen}
+        side="top"
+      >
+        <div aria-label={t("chat.sendKey.title")} className="flex flex-col gap-0.5 animate-glass-in" role="menu">
+          <button
+            aria-checked={behavior === "enter-send"}
+            className={cn(
+              MENU_ROW,
+              behavior === "enter-send" && "bg-accent-soft font-medium text-accent hover:bg-accent-soft",
+            )}
+            role="menuitemradio"
+            type="button"
+            onClick={() => setBehavior("enter-send")}
+          >
+            <Check
+              aria-hidden="true"
+              className={cn("size-3.5 shrink-0", behavior === "enter-send" ? "text-accent" : "invisible")}
+            />
+            <span>{sendKeyLabels?.enterSend ?? t("chat.sendKey.enter")}</span>
+          </button>
+          <button
+            aria-checked={behavior === "shift-enter-send"}
+            className={cn(
+              MENU_ROW,
+              behavior === "shift-enter-send" && "bg-accent-soft font-medium text-accent hover:bg-accent-soft",
+            )}
+            role="menuitemradio"
+            type="button"
+            onClick={() => setBehavior("shift-enter-send")}
+          >
+            <Check
+              aria-hidden="true"
+              className={cn("size-3.5 shrink-0", behavior === "shift-enter-send" ? "text-accent" : "invisible")}
+            />
+            <span>{sendKeyLabels?.shiftEnterSend ?? t("chat.sendKey.shiftEnter")}</span>
+          </button>
+        </div>
+      </Popover>
     </div>
   );
 }
@@ -171,7 +190,7 @@ export interface ComposerProps {
   maxHeight?: number;
   /** the row above the input (attachment chips, skill rows) */
   topAddons?: ReactNode;
-  /** buttons before the textarea (paperclip, tools) */
+  /** buttons on the bottom-left toolbar (paperclip, tools) */
   startAddons?: ReactNode;
   /** extra actions beside stop while busy (steer) */
   busyAddons?: ReactNode;
@@ -185,11 +204,11 @@ export interface ComposerProps {
   className?: string;
 }
 
-/** The chat composer: startAddons + the growing textarea + the send/stop
- *  edge, with a slot row above for attachment chips. The send key follows
- *  the sendKey choice (Enter sends / Shift+Enter breaks by default,
- *  mirrored), IME composition safe — a CJK candidate confirm never fires
- *  the send. */
+/** The chat composer on ComposerShell: topAddons header strip, growing
+ *  AutoGrowTextarea editor, bottom-left startAddons and bottom-right
+ *  SendButton split capsule. The send key follows sendKey (Enter sends /
+ *  Shift+Enter breaks by default, mirrored), IME composition safe — a CJK
+ *  candidate confirm never fires the send. */
 export function Composer({
   value,
   onValueChange,
@@ -210,42 +229,34 @@ export function Composer({
   sendKeyStorageKey,
   className,
 }: ComposerProps) {
+  const t = useZjT();
+  const storageKey = sendKeyStorageKey ?? SEND_KEY_STORAGE;
+  const [internalKey, setInternalKey] = useState<SendKeyBehavior>(() => readStoredSendKey(storageKey));
+  const effectiveKey = sendKey ?? internalKey;
   const composingRef = useRef(false);
+  const placeholderText = placeholder ?? labels?.placeholder ?? t("chat.composerPlaceholder");
+  const trySend = () => {
+    if (!busy && !sendDisabled && value.trim()) {
+      onSend?.();
+    }
+  };
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !composingRef.current && !event.nativeEvent.isComposing) {
-      const sends = sendKey === "shift-enter-send" ? event.shiftKey : !event.shiftKey;
+      const sends = effectiveKey === "shift-enter-send" ? event.shiftKey : !event.shiftKey;
       if (sends) {
         event.preventDefault();
-        if (!busy && value.trim()) {
-          onSend?.();
-        }
-      } else if (sendKey === "shift-enter-send") {
-        // plain Enter keeps its default (newline); Shift+Enter sends above
+        trySend();
       }
     }
   };
   return (
-    <div className={cn("flex flex-col", className)}>
-      {topAddons ? <div className="mb-2 flex min-w-0 flex-col gap-2">{topAddons}</div> : null}
-      <div className="flex items-end gap-2">
-        {startAddons ? <div className="flex shrink-0 items-center gap-1">{startAddons}</div> : null}
-        <AutoGrowTextarea
-          aria-label={ariaLabel ?? placeholder}
-          className="min-h-[38px] min-w-0 flex-1 rounded-lg border border-line bg-bg px-3 py-2 text-sm focus:border-accent focus:outline-none"
-          maxHeight={maxHeight}
-          onChange={(event) => onValueChange(event.target.value)}
-          onCompositionEnd={() => {
-            composingRef.current = false;
-          }}
-          onCompositionStart={() => {
-            composingRef.current = true;
-          }}
-          onKeyDown={onKeyDown}
-          placeholder={placeholder}
-          value={value}
-        />
-        {busy ? (
-          <div className="flex shrink-0 items-center gap-2">
+    <ComposerShell
+      className={className}
+      header={topAddons}
+      toolbar={startAddons ? <div className="flex items-center gap-1">{startAddons}</div> : undefined}
+      actions={
+        busy ? (
+          <div className="flex items-center gap-1.5">
             {busyAddons}
             <SendButton busy labels={labels} onStop={onStop} />
           </div>
@@ -253,14 +264,33 @@ export function Composer({
           <SendButton
             disabled={sendDisabled}
             labels={labels}
-            onSend={onSend}
-            onSendKeyChange={onSendKeyChange}
-            sendKey={sendKey}
+            onSend={trySend}
+            onSendKeyChange={(next) => {
+              setInternalKey(next);
+              onSendKeyChange?.(next);
+            }}
+            sendKey={effectiveKey}
             sendKeyLabels={sendKeyLabels}
-            sendKeyStorageKey={sendKeyStorageKey}
+            sendKeyStorageKey={storageKey}
           />
-        )}
-      </div>
-    </div>
+        )
+      }
+    >
+      <AutoGrowTextarea
+        aria-label={ariaLabel ?? placeholderText}
+        className="min-h-10 min-w-0 flex-1 border-0 bg-transparent px-1 py-1.5 text-base leading-relaxed text-ink shadow-none outline-none placeholder:text-ink-3 focus:border-0 focus:ring-0"
+        maxHeight={maxHeight}
+        onChange={(event) => onValueChange(event.target.value)}
+        onCompositionEnd={() => {
+          composingRef.current = false;
+        }}
+        onCompositionStart={() => {
+          composingRef.current = true;
+        }}
+        onKeyDown={onKeyDown}
+        placeholder={placeholderText}
+        value={value}
+      />
+    </ComposerShell>
   );
 }

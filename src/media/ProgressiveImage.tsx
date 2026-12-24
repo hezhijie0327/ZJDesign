@@ -1,7 +1,7 @@
 import { ImageOff } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { cn } from "../styles/index.ts";
+import { cn, MEDIA_FAILED } from "../styles/index.ts";
 
 export interface ProgressiveImageProps {
   /** The instant placeholder (the thumbnail URL); empty renders the
@@ -65,7 +65,7 @@ export function ProgressiveImage({
   }, [thumbnail, full, delayMs]);
   if (failed) {
     return (
-      <span className={cn("grid place-items-center bg-surface-2/60 text-ink-3", fallbackClassName)}>
+      <span className={cn(MEDIA_FAILED, fallbackClassName)}>
         {children ?? <ImageOff aria-hidden="true" className="size-10" />}
       </span>
     );

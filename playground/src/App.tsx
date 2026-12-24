@@ -16,6 +16,7 @@ import {
   useTheme,
 } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
+import { scrollIntoViewAnimated } from "@hezhijie0327/zjdesign/hooks";
 import { AppShell, PageFrame } from "@hezhijie0327/zjdesign/layout";
 import {
   BTN_OUTLINE,
@@ -37,11 +38,11 @@ import { useT } from "./lib/i18n.tsx";
     markdown/shiki graph off the home entry. */
 function SnippetCard({ code, lang }: { code: string; lang: string }) {
   return (
-    <div className="mt-3 overflow-hidden rounded-xl border border-line bg-surface-2">
+    <div className="mt-3 overflow-hidden rounded-card border border-line bg-code-bg">
       <div className="flex items-center justify-between border-b border-line/70 px-3 py-1.5">
-        <span className="font-mono text-[0.7rem] tracking-wider text-ink-3">{lang}</span>
+        <span className="font-mono text-xs tracking-wider text-ink-3">{lang}</span>
       </div>
-      <pre className="m-0 overflow-x-auto bg-transparent p-3 font-mono text-[0.875em] leading-relaxed text-ink">
+      <pre className="m-0 overflow-x-auto bg-transparent p-3 font-mono text-xs leading-relaxed text-code-fg">
         <code>{code}</code>
       </pre>
       <div className="flex justify-end border-t border-line/70 px-3 py-1.5">
@@ -76,7 +77,10 @@ const ALL_DEMOS = GROUPS.flatMap((group) => group.demos);
 
 function jumpTo(id: string): void {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document.getElementById(id)?.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (reduced) el.scrollIntoView({ behavior: "instant", block: "start" });
+  else scrollIntoViewAnimated(el, "start");
 }
 
 /** The hash route: "#/<group>/<demo>" renders that demo alone, "#" the
@@ -100,17 +104,9 @@ const groupIndex = (id: string): string => String(GROUPS.findIndex((g) => g.id =
 
 export function App() {
   const { t, pref, cycle: langCycle } = useT();
-  const { style, cycle: themeCycle } = useTheme();
+  const { cycle: themeCycle } = useTheme();
   const route = useHashRoute();
 
-  const themeLabel =
-    style === "auto"
-      ? t("header.themeAuto")
-      : style === "light"
-        ? t("header.themeLight")
-        : style === "dark"
-          ? t("header.themeDark")
-          : t("header.themeBlack");
   const langLabel =
     pref === "system" ? t("header.langSystem") : pref === "en" ? t("header.langEn") : t("header.langZh");
   const current = resolveRoute(route);
@@ -226,7 +222,12 @@ export function App() {
           </IconButton>
           <InstallAppButton label={t("header.install")} />
           <ThemeToggle
-            labels={{ auto: themeLabel, light: themeLabel, dark: themeLabel, black: themeLabel }}
+            labels={{
+              auto: t("header.themeAuto"),
+              black: t("header.themeBlack"),
+              dark: t("header.themeDark"),
+              light: t("header.themeLight"),
+            }}
             variant="dynamic"
           />
           <LanguageToggle label={langLabel} onClick={langCycle} />

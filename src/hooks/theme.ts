@@ -11,8 +11,8 @@
 export type ThemeStyle = "auto" | "light" | "dark" | "black";
 
 /** theme-color (browser UI / PWA title bar) takes the page background */
-export const THEME_COLOR_LIGHT = "#faf9f6";
-export const THEME_COLOR_DARK = "#1b1a18";
+export const THEME_COLOR_LIGHT = "#f6f5f2";
+export const THEME_COLOR_DARK = "#161512";
 export const THEME_COLOR_BLACK = "#000000";
 
 /** Read/write adapter for the persisted preference. */

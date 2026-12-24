@@ -14,14 +14,23 @@ export interface MeterProps {
   /** Tailwind classes for the track: height + width (fixed or flex-1) */
   trackClassName?: string;
   fillClassName?: string;
+  /** Accessible name for the role="progressbar" track */
+  ariaLabel?: string;
 }
 
-export function Meter({ value, max, trackClassName = "h-1.5 w-24", fillClassName = "bg-accent" }: MeterProps) {
+export function Meter({
+  value,
+  max,
+  trackClassName = "h-1.5 w-24",
+  fillClassName = "bg-accent-strong",
+  ariaLabel,
+}: MeterProps) {
   if (max <= 0) {
     return null;
   }
   return (
     <span
+      aria-label={ariaLabel}
       aria-valuemax={max}
       aria-valuemin={0}
       aria-valuenow={value}

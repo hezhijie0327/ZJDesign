@@ -2,6 +2,7 @@
 
 import { ArrowDown, ArrowUp } from "lucide-react";
 import type { ReactNode } from "react";
+import { cn } from "../../styles/index.ts";
 import type { SortState } from "./tableSort.ts";
 
 /** Sortable-table header button: label + direction arrow while the column is
@@ -17,7 +18,10 @@ export function SortHeader<K extends string>({ label, columnKey, sort, onCycle }
   const active = sort.key === columnKey;
   return (
     <button
-      className="inline-flex items-center gap-1 transition-colors hover:text-ink"
+      className={cn(
+        "inline-flex items-center gap-1 text-xs font-medium transition-colors",
+        active ? "text-accent" : "text-ink-3 hover:text-ink",
+      )}
       onClick={() => {
         onCycle(columnKey);
       }}

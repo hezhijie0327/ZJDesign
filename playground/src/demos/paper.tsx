@@ -1,5 +1,7 @@
+import { Button, PaperSheet, Switch } from "@hezhijie0327/zjdesign";
 import { NoteRow, NoteSheet, Tape, tapePhysics } from "@hezhijie0327/zjdesign/paper";
 import { cn, GHOST_TEXT, META } from "@hezhijie0327/zjdesign/styles";
+import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
@@ -20,33 +22,54 @@ export function TapeDemo() {
 
 export function MaterialsDemo() {
   const { t } = useT();
+  const [trackOn, setTrackOn] = useState(true);
   return (
     <DemoCard className="space-y-6">
       <p className="text-xs text-ink-3">{t("paper.materialsNote")}</p>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <figure className="flex flex-col items-center gap-3 rounded-xl border border-line/60 p-5">
-          <div className="paper-note--blank flex min-h-24 w-full items-center justify-center rounded p-3 text-center [clip-path:none]">
-            <span className="font-serif text-sm">{t("paper.materialPaper")}</span>
-          </div>
-          <figcaption className="font-mono text-xs text-ink-3">paper — content</figcaption>
-        </figure>
-        <figure className="flex flex-col items-center gap-3 rounded-xl border border-glass-line bg-glass p-5 backdrop-blur-md">
-          <div className="flex min-h-24 items-center justify-center">
-            <span className="font-serif text-sm">{t("paper.materialGlass")}</span>
-          </div>
-          <figcaption className="font-mono text-xs text-ink-3">glass — floating chrome</figcaption>
-        </figure>
-        <figure className="flex flex-col items-center gap-3 rounded-xl border border-line/60 p-5">
-          <div className="flex min-h-24 items-center justify-center">
-            <button
-              className="inline-flex h-10 items-center rounded-full bg-accent-strong px-5 text-sm font-semibold text-accent-contrast transition-all active:scale-[0.97] hover:bg-accent-strong-hover"
-              type="button"
+      <div
+        className="relative overflow-hidden rounded-panel border border-line p-6"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 47% 38%, color-mix(in oklab, var(--accent-strong) 55%, transparent) 0 52px, transparent 53px), radial-gradient(circle at 55% 66%, color-mix(in oklab, var(--ink-3) 30%, transparent) 0 64px, transparent 65px), radial-gradient(circle at 42% 70%, color-mix(in oklab, var(--accent) 24%, transparent) 0 30px, transparent 31px), linear-gradient(135deg, var(--bg), var(--surface-2))",
+        }}
+      >
+        <div className="grid gap-6 sm:grid-cols-3">
+          <figure className="flex flex-col items-center gap-4 pt-4">
+            <PaperSheet
+              className="min-h-32 w-full max-w-56 p-5"
+              tape={{ corner: "center", className: "w-24", seed: "mat-paper" }}
             >
-              {t("paper.materialInk")}
-            </button>
-          </div>
-          <figcaption className="font-mono text-xs text-ink-3">ink — the stamp</figcaption>
-        </figure>
+              <span className="block font-serif text-base font-semibold text-ink">{t("paper.materialPaper")}</span>
+              <span className="mt-1.5 block text-xs text-ink-2">
+                Opaque cotton sheet, sibling tape, contour shadow.
+              </span>
+            </PaperSheet>
+            <figcaption className="font-mono text-xs text-ink-3">paper — content</figcaption>
+          </figure>
+
+          <figure className="flex flex-col items-center justify-center gap-4">
+            <div className="w-full max-w-60 rounded-menu border border-glass-line bg-glass p-1.5 shadow-glass backdrop-blur-glass backdrop-saturate-125">
+              <p className="px-2.5 py-1.5 text-control font-medium text-ink">{t("paper.materialGlass")}</p>
+              <div className="space-y-0.5">
+                <div className="flex items-center justify-between rounded-field px-2.5 py-1.5 text-control text-ink transition-colors hover:bg-surface-2/60">
+                  <span>Translucent glass</span>
+                  <Switch checked={trackOn} label="Glass toggle" onChange={setTrackOn} />
+                </div>
+                <div className="rounded-field px-2.5 py-1.5 text-control text-ink-2">Backdrop colors blur through</div>
+              </div>
+            </div>
+            <figcaption className="font-mono text-xs text-ink-3">glass — floating chrome</figcaption>
+          </figure>
+
+          <figure className="flex flex-col items-center justify-center gap-4 pt-4">
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <Button variant="primary">{t("paper.materialInk")}</Button>
+              <Button variant="outline">Outline</Button>
+            </div>
+            <span className="text-center text-xs text-ink-2">Gold stamp, dur-press compression, spring release.</span>
+            <figcaption className="font-mono text-xs text-ink-3">ink — the stamp</figcaption>
+          </figure>
+        </div>
       </div>
     </DemoCard>
   );
@@ -56,10 +79,11 @@ export function PaperNoteDemo() {
   const { t } = useT();
   return (
     <DemoCard>
-      <div className="paper-note relative max-w-sm p-4" style={{ transform: "rotate(-0.35deg)" }}>
-        <Tape className="w-20 opacity-80" corner="center" seed="demo-note" />
-        <p className="font-serif text-lg">{t("paper.noteTitle")}</p>
-        <p className={META}>{t("paper.noteMeta")}</p>
+      <div className="max-w-sm pt-4">
+        <PaperSheet className="p-5" tape={{ className: "w-20", corner: "center", seed: "demo-note" }} tilt="ccw">
+          <p className="font-serif text-lg font-semibold tracking-editorial text-ink">{t("paper.noteTitle")}</p>
+          <p className={META}>{t("paper.noteMeta")}</p>
+        </PaperSheet>
       </div>
     </DemoCard>
   );
@@ -120,7 +144,7 @@ export function PostmarkDemo() {
   return (
     <DemoCard>
       <div className="paper-postmark size-28 -rotate-6 text-center" style={{ transform: "rotate(-8deg)" }}>
-        <p className="font-mono text-[10px] tracking-widest text-ink-2">XIAMEN</p>
+        <p className="font-mono text-micro tracking-widest text-ink-2">XIAMEN</p>
         <p className="font-mono text-sm font-semibold text-ink">2026.06</p>
       </div>
     </DemoCard>

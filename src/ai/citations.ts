@@ -117,17 +117,38 @@ export function citedOrder(map: CitationMap): number[] {
 
 /** The cited rows in first-citation order, each carrying its local
     label -- the document tail's own data (print, markdown exports, the
-    inspector's Sources card).  Rows match by their `n` field, falling back
-    to the positional index for n-less arrays; an unmatched slot drops. */
+    inspector's Sources card).  Rows resolve by explicit `n` via
+    `sourceByNumber` (positional fallback ONLY for legacy n-less arrays);
+    an unmatched slot drops. */
 export function citedSourceRows<C extends { n?: number }>(map: CitationMap, rows: C[]): Array<C & { local: number }> {
   const out: Array<C & { local: number }> = [];
   for (const [globalN, local] of map) {
-    const row = rows.find((item) => item.n === globalN) ?? rows[globalN - 1];
+    const row = sourceByNumber(rows, globalN);
     if (row) {
       out.push({ ...row, local });
     }
   }
   return out;
+}
+
+/** Resolve a citation's source by its EXPLICIT number `n` (`row.n === n`),
+    never by array position when sources carry numbers: citations may skip
+    numbers (`[3]` with sources `[1, 3]`) or `meta` may be shuffled/filtered.
+    Legacy n-less `AiSourceMeta` arrays (classic overview) keep their
+    1-based positional contract (`rows[n - 1]`). Non-positive or fractional
+    `n` and phantom numbers in numbered arrays resolve to `undefined`. */
+export function sourceByNumber<C extends { n?: number }>(rows: readonly C[], n: number): C | undefined {
+  if (!Number.isInteger(n) || n <= 0) {
+    return undefined;
+  }
+  const explicit = rows.find((row) => row && row.n === n);
+  if (explicit) {
+    return explicit;
+  }
+  if (rows.some((row) => Boolean(row) && Number.isInteger(row.n))) {
+    return undefined;
+  }
+  return rows[n - 1];
 }
 
 /** One [n] / [n,m] match -> `#ref-n` markdown links; `[*]` stays literal

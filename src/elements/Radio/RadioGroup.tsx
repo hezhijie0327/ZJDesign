@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext } from "react";
+import { createContext, type ReactNode, useContext, useId } from "react";
 
 import { cn } from "../../styles/index.ts";
 
@@ -40,7 +40,7 @@ export function RadioGroup({
   vertical,
   label,
 }: RadioGroupProps) {
-  const name = `rg-${Math.random().toString(36).slice(2, 9)}`;
+  const name = `rg-${useId()}`;
   return (
     <div
       className={cn(
