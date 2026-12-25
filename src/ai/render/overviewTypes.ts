@@ -12,7 +12,22 @@ export interface OverviewStep {
   status: string;
 }
 
-export type OverviewSourceSeed = { n: number; url: string; title: string };
+/** One numbered source of the overview's context feed: the SAME [n] the
+    model cites, carrying the source card fields and the store's snippet
+    body so a persisted/replayed overview run renders and stores its
+    sources like a researched run. */
+export type OverviewSourceSeed = {
+  n: number;
+  url: string;
+  title: string;
+  netloc?: string;
+  favicon?: string;
+  content?: string;
+  kind?: "infobox" | "answer";
+  slot?: number;
+  engines?: string[];
+  history?: boolean;
+};
 
 export interface OverviewState {
   phase: OverviewPhase;

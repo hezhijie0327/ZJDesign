@@ -5,7 +5,7 @@
 import "katex/dist/katex.min.css";
 
 import { Tape } from "@hezhijie0327/zjdesign/paper";
-import { ArrowUp, Brain, ChevronDown, Copy, FileText, RefreshCw, Search, Sparkles } from "lucide-react";
+import { ArrowUp, Brain, ChevronDown, Copy, RefreshCw, Search, Sparkles } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Button } from "../../atoms/Button/index.ts";
 import { Spinner } from "../../atoms/Spinner/index.ts";
@@ -121,11 +121,12 @@ export function OverviewCard({
   /** favicon + domain + title per result, in citation order (position = [n]) */
   sourceMeta?: AiSourceMeta[];
   onCite?: (index: number) => void;
-  /** the page query -- enables the deep-report upgrade action */
+  /** the page query -- copy-markdown heading, tape seed and the follow-up
+   *  composer's gate */
   q?: string;
-  /** the host seam for the composer's thread hop and the deep-report
-   *  upgrade: absent = the actions degrade to plain navigations */
-  host?: Pick<AiHost, "search" | "followupThread">;
+  /** the host seam for the composer's thread hop: absent = the follow-up
+   *  degrades to a no-op */
+  host?: Pick<AiHost, "followupThread">;
   /** The host-rendered follow-up composer (the AI takeover's full one:
    *  toolbar editor + research depth + attachments).  Receives the ONE
    *  submit callback that forwards the composer's picks to the host's
@@ -221,19 +222,6 @@ export function OverviewCard({
                       { sources: t("knowledge_inspector_sources") },
                     )}
                   />
-                ) : null}
-                {state.phase === "done" && hasAnswer && q ? (
-                  <button
-                    aria-label={t("ai_deep_report")}
-                    className={cn(CHIP_BTN, "shrink-0 bg-surface-2")}
-                    onClick={() => {
-                      void host?.search({ q, ai: true, mode: "report" });
-                    }}
-                    title={t("ai_deep_report")}
-                    type="button"
-                  >
-                    <FileText className="size-3.5" />
-                  </button>
                 ) : null}
                 {/* downloads (MD/PDF) live in the knowledge base's inspector
                   ONLY -- the answer surfaces stay read-and-ask */}

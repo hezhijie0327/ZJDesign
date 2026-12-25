@@ -2,6 +2,7 @@
 
 import type { InfoboxData, ResultItem } from "../types.ts";
 import { resultHost } from "../url.ts";
+import type { OverviewSourceSeed } from "./overviewTypes.ts";
 
 /**
  * Quick Answer context assembly (client-side by design): the numbered source
@@ -288,15 +289,23 @@ export function buildAiContext(
       answered.  `slot` is the answer's index in the page payload (the
       locate target). */
   answers: Array<{ answer: string; engine?: string; slot?: number; data?: Record<string, unknown> }> = [],
-): { context: string; sources: Array<{ n: number; url: string; title: string }> } {
+): { context: string; sources: OverviewSourceSeed[] } {
   const lines: string[] = [];
-  // the URL-bearing entries in their [n] order -- the run's seeded registry
-  // cites positionally against this exact list
-  const sources: Array<{ n: number; url: string; title: string }> = [];
+  // EVERY numbered entry in its [n] order -- the server seeds the run's
+  // registry and emits this exact list as the overview's `sources` wire
+  // event, so a stored/replayed run's sources match the context's [n]
+  const sources: OverviewSourceSeed[] = [];
   for (const entry of numberedSources(results, DEEP_SOURCES + SHALLOW_SOURCES, infoboxes, answers, recalled)) {
     if (entry.kind === "result") {
       const result = entry.result;
-      sources.push({ n: entry.n, url: result.url, title: result.title_text });
+      sources.push({
+        n: entry.n,
+        url: result.url,
+        title: result.title_text,
+        netloc: resultHost(result.url, result.netloc),
+        favicon: result.favicon || "",
+        content: result.content_text.slice(0, DEEP_SNIPPET_CHARS),
+      });
       lines.push(
         entry.deep
           ? `[${entry.n}] ${resultHost(result.url, result.netloc)}${dateOf(result)}: ${result.title_text}: ${result.content_text.slice(0, DEEP_SNIPPET_CHARS)}`
@@ -306,18 +315,51 @@ export function buildAiContext(
     }
     if (entry.kind === "infobox") {
       const box = entry.infobox;
-      lines.push(`[${entry.n}] ${box.title}: ${htmlToText(box.content_html).slice(0, INFOBOX_CHARS)}`);
+      const text = htmlToText(box.content_html);
+      const url = box.urls?.[0]?.url ?? "";
+      sources.push({
+        n: entry.n,
+        kind: "infobox",
+        slot: 0,
+        url,
+        title: (box.title || text).slice(0, 200),
+        netloc: url ? resultHost(url, undefined, true) : "",
+        favicon: "",
+        content: text.slice(0, INFOBOX_CHARS),
+      });
+      lines.push(`[${entry.n}] ${box.title}: ${text.slice(0, INFOBOX_CHARS)}`);
       continue;
     }
     if (entry.kind === "answer") {
+      const text = entry.answer.answer.trim();
       const tag = entry.answer.engine ? ` (${entry.answer.engine})` : "";
       const facts = answerFacts(entry.answer.data);
+      sources.push({
+        n: entry.n,
+        kind: "answer",
+        slot: entry.answer.slot,
+        url: "",
+        title: text.slice(0, 200),
+        netloc: "",
+        favicon: "",
+        content: text.slice(0, ANSWER_CHARS),
+        engines: entry.answer.engine ? [entry.answer.engine] : [],
+      });
       lines.push(
-        `[${entry.n}] Direct answer${tag}: ${entry.answer.answer.trim().slice(0, ANSWER_CHARS)}${facts ? ` | values: ${facts}` : ""}`,
+        `[${entry.n}] Direct answer${tag}: ${text.slice(0, ANSWER_CHARS)}${facts ? ` | values: ${facts}` : ""}`,
       );
       continue;
     }
     const hit = entry.hit;
+    sources.push({
+      n: entry.n,
+      url: hit.url,
+      title: hit.title,
+      netloc: resultHost(hit.url, undefined),
+      favicon: "",
+      content: hit.text.slice(0, RECALLED_CHARS),
+      history: true,
+    });
     lines.push(
       `[${entry.n}] ${resultHost(hit.url, undefined)}: ${hit.title} (from your past research, read in full; may be outdated): ${hit.text.slice(0, RECALLED_CHARS)}`,
     );

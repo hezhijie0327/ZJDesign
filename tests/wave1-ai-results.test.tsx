@@ -12,7 +12,7 @@ import { FindingsCard } from "../src/ai/rail/ledgerCards.tsx";
 import { TaskCard } from "../src/ai/rail/taskCards.tsx";
 import { OverviewCard } from "../src/ai/render/AiOverview.tsx";
 import { AiRunFooter } from "../src/ai/render/AiRunFooter.tsx";
-import type { AiSourceMeta } from "../src/ai/render/aiOverview.ts";
+import { type AiSourceMeta, buildAiContext } from "../src/ai/render/aiOverview.ts";
 import { MarkdownAnswer } from "../src/ai/render/MarkdownAnswer.tsx";
 import type { OverviewState } from "../src/ai/render/overviewTypes.ts";
 import { ReportPaper } from "../src/ai/render/report/ReportPaper.tsx";
@@ -353,10 +353,9 @@ describe("wave1 AI: AiOverview paper face and footer telemetry", () => {
 
   it("renders on a PAPER_CARD ground without bg-ink scrims and submits the INPUT + ink Button followup on Enter", async () => {
     const followupThread = vi.fn();
-    const search = vi.fn();
     const { container } = renderEn(
       <OverviewCard
-        host={{ search, followupThread }}
+        host={{ followupThread }}
         q="paper test"
         sourceMeta={[{ n: 3, domain: "three.example", favicon: "", t: "Third", u: "https://three.example" }]}
         state={overviewState()}
@@ -397,6 +396,52 @@ describe("wave1 AI: AiOverview paper face and footer telemetry", () => {
     const detail = screen.getByText("Upstream HTTP 502");
     expect(detail.classList.contains("text-danger")).toBe(true);
     expect(detail.className).not.toContain("text-danger/");
+  });
+
+  it("offers no deep-report action on a settled overview", () => {
+    renderEn(
+      <OverviewCard
+        host={{ followupThread: vi.fn() }}
+        q="paper test"
+        sourceMeta={[{ n: 3, domain: "three.example", favicon: "", t: "Third", u: "https://three.example" }]}
+        state={overviewState()}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: /deep report/i })).toBeNull();
+  });
+
+  it("buildAiContext seeds every numbered lane with matching [n] and snippet bodies", () => {
+    const { context, sources } = buildAiContext(
+      [
+        resultItem({
+          url: "https://www.one.example/a",
+          title_text: "One",
+          content_text: "First snippet",
+          favicon: "https://www.one.example/f.ico",
+          netloc: "www.one.example",
+        }),
+        resultItem({ url: "https://two.example/b", title_text: "Two", content_text: "Second snippet" }),
+      ],
+      [
+        {
+          title: "Box",
+          content_html: "<p>Infobox text</p>",
+          img_src: "",
+          urls: [{ title: "Site", url: "https://box.example" }],
+        },
+      ],
+      [{ url: "https://past.example", title: "Past page", text: "Remembered text" }],
+      [{ answer: "42 is the answer", engine: "calc", slot: 0 }],
+    );
+    expect(sources.map((s) => s.n)).toEqual([1, 2, 3, 4, 5]);
+    for (const seed of sources) {
+      expect(context).toContain(`[${seed.n}]`);
+      expect(seed.content).toBeTruthy();
+    }
+    expect(sources[0]).toMatchObject({ content: "First snippet", favicon: "https://www.one.example/f.ico" });
+    expect(sources[2]).toMatchObject({ kind: "infobox", url: "https://box.example", content: "Infobox text" });
+    expect(sources[3]).toMatchObject({ kind: "answer", url: "", engines: ["calc"], content: "42 is the answer" });
+    expect(sources[4]).toMatchObject({ history: true, url: "https://past.example" });
   });
 
   it("AiRunFooter renders the classic direct UsageFooter row (model chip + icon-value clusters, no collapse)", () => {
