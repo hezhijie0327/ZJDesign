@@ -21,10 +21,10 @@
 //     labelled chip groups; anything else is article prose.
 
 /** Icons an author may name in front of a quick fact or a contact line —
- *  lucide names in kebab-case, plus the `github` brand mark (the host
- *  supplies the brand glyph — lucide ships none). The view renders each
- *  name through its matching icon; a leading word outside this list stays
- *  part of the text. */
+ *  lucide names in kebab-case, plus the `github` and `wechat` brand marks
+ *  (simple-icons glyphs — lucide ships no brand marks). The view renders
+ *  each name through its matching icon; a leading word outside this list
+ *  stays part of the text. */
 export const DOSSIER_ICON_NAMES = [
   "cake",
   "briefcase",
@@ -37,6 +37,7 @@ export const DOSSIER_ICON_NAMES = [
   "mail",
   "message-circle",
   "github",
+  "wechat",
 ] as const;
 export type DossierIconName = (typeof DOSSIER_ICON_NAMES)[number];
 

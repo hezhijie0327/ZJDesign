@@ -1,4 +1,4 @@
-import { SiGithub } from "@icons-pack/react-simple-icons";
+import { SiGithub, SiWechat } from "@icons-pack/react-simple-icons";
 import {
   Briefcase,
   Cake,
@@ -17,8 +17,9 @@ import { Postmark } from "../../paper/Postmark.tsx";
 import { CHIP, cn, EYEBROW, META, PAPER_CARD } from "../../styles/index.ts";
 import type { DossierBand, DossierBlock, DossierEntry, DossierIconName, DossierSheet } from "./dossier.ts";
 
-/** The icons a sheet may name (DOSSIER_ICON_NAMES order); `github` rides
- *  `@icons-pack/react-simple-icons` and can still be overridden via `icons`. */
+/** The icons a sheet may name (DOSSIER_ICON_NAMES order); brand marks (`github`,
+ *  `wechat`) ride `@icons-pack/react-simple-icons` and can still be overridden
+ *  via `icons`. */
 const DEFAULT_ICONS: Partial<Record<DossierIconName, ComponentType<{ className?: string; "aria-hidden"?: "true" }>>> = {
   cake: Cake,
   briefcase: Briefcase,
@@ -31,6 +32,7 @@ const DEFAULT_ICONS: Partial<Record<DossierIconName, ComponentType<{ className?:
   mail: Mail,
   "message-circle": MessageCircle,
   github: SiGithub,
+  wechat: SiWechat,
 };
 
 export interface DossierSheetViewProps {
@@ -47,7 +49,7 @@ export interface DossierSheetViewProps {
   /** Unit words so dated chips never go stale ("yrs" / "years"); the
    *  defaults are the English forms */
   unitLabels?: { age?: string; experience?: string; year?: string };
-  /** Host brand marks merged over the lucide defaults (github) */
+  /** Host brand marks merged over the defaults (github, wechat) */
   icons?: Partial<Record<DossierIconName, ComponentType<{ className?: string; "aria-hidden"?: "true" }>>>;
   /** Prose runs: the host's article renderer (lightbox bindings, katex);
    *  receives `needsKatex` as the second argument; defaults to the plain HTML drop */
