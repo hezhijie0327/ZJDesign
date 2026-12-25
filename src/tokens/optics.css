@@ -1,0 +1,90 @@
+/* Optical material layer ("museum-grade light transport", DESIGN.md §10).
+ *
+ * One studio key light at top-left (~135°), one warm ambient room, physical
+ * absorption shadows. Every skin paints ONLY `background-image` (behind text
+ * and children — never overlays, never text clip, never reading prose), never
+ * touches `background-color` (so bg-paper / bg-surface / bg-accent-strong
+ * classes and contrast contracts stay intact) and never animates layout,
+ * filter or backdrop-filter.
+ *
+ * Composition uses CSS layer-list custom properties: `card-sheen` and
+ * `glass-sheen` append these same base layers AFTER their pointer-tracked
+ * radial gradients, so combining a sheen class with a material class never
+ * drops either layer regardless of cascade order.
+ *
+ * Loaded from paper.css (which every consumer imports directly — ZJSearch
+ * imports individual token CSS files rather than tokens/index.css). */
+
+:root {
+  /* Diffuse cotton / ivory reflectance: broad top-left key-light wash, warm
+     amber-soft bounce from the desk, whisper of falloff at bottom-right. */
+  --paper-optical-layers:
+    linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 40%), transparent) 0%,
+      color-mix(in oklab, var(--accent-soft) 24%, transparent) 42%,
+      transparent 74%
+    ),
+    linear-gradient(
+      315deg,
+      color-mix(in oklab, var(--light-shadow) calc(var(--specular-k, 1) * 3%), transparent) 0%,
+      transparent 34%
+    );
+
+  /* Refracted glass: grazing-angle studio reflection band across the upper-left
+     pane + warm refractive caustic line along the lower inner rim. Static
+     (safe on text-dense menus & glass forms — hover sheen is separate). */
+  --glass-optical-layers:
+    linear-gradient(
+      118deg,
+      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 20%), transparent) 0%,
+      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 7%), transparent) 24%,
+      transparent 44%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 87%,
+      color-mix(in oklab, var(--accent-strong) calc(var(--specular-k, 1) * 8%), transparent) 100%
+    );
+
+  /* Burnished gold ink foil: satin specular crest over the upper-left shoulder,
+     rolling into warm physical shadow at the bottom-right rim. Uses universal
+     light/shadow chromaticity so dark tiers get satin light (not dark smudge)
+     and every tier gets deeper shadow at the shadow side. */
+  --ink-stamp-layers:
+    radial-gradient(
+      135% 120% at 22% 0%,
+      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 32%), transparent) 0%,
+      transparent 64%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 14%), transparent) 0%,
+      transparent 48%,
+      color-mix(in oklab, var(--light-shadow) 15%, transparent) 100%
+    );
+
+  /* Recessed field bed: soft inner occlusion along the top lip where the field
+     sits INTO the desk rather than floating above it. */
+  --field-optical-layers: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--light-shadow) calc(var(--specular-k, 1) * 3.5%), transparent) 0%,
+    transparent 28%
+  );
+}
+
+@utility paper-optics {
+  background-image: var(--paper-optical-layers);
+}
+
+@utility glass-optics {
+  background-image: var(--glass-optical-layers);
+}
+
+@utility ink-stamp {
+  background-image: var(--ink-stamp-layers);
+}
+
+@utility field-optics {
+  background-image: var(--field-optical-layers);
+}

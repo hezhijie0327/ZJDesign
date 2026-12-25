@@ -153,6 +153,16 @@
     opacity: 1 !important;
   }
 
+  /* Screen-only optical lighting stays off the physical print sheet */
+  .paper-optics,
+  .glass-optics,
+  .ink-stamp,
+  .field-optics,
+  .card-sheen,
+  .glass-sheen {
+    background-image: none !important;
+  }
+
   main article {
     max-width: none !important;
   }
@@ -221,12 +231,12 @@
   }
 
   /* Shiki dual-theme blocks always print in the light theme on white paper */
-  .dark .prose .code-card pre,
-  .black .prose .code-card pre,
-  .dark .prose .code-card span,
-  .black .prose .code-card span,
-  .dark .prose .code-card pre span,
-  .black .prose .code-card pre span {
+  .dark .code-card pre,
+  .black .code-card pre {
+    background-color: var(--code-bg) !important;
+  }
+  .dark .code-card pre span,
+  .black .code-card pre span {
     color: var(--shiki-light) !important;
   }
 }
@@ -293,7 +303,7 @@
     inset-inline-end: 64px;
     z-index: 95;
     max-width: 340px;
-    font-size: 12px;
+    font-size: var(--text-xs);
     line-height: 1.6;
     color: var(--ink-2);
     text-align: end;
@@ -318,10 +328,10 @@
     border-radius: 9999px;
     background: #ffffff;
     color: var(--ink-2);
-    font-size: 15px;
+    font-size: var(--text-base);
     line-height: 1;
     cursor: pointer;
-    transition: color 150ms;
+    transition: color var(--dur-fast) var(--ease-standard);
   }
 
   #zjs-print-view-root .zjs-print-close:hover {

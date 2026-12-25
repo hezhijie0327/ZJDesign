@@ -58,6 +58,17 @@ details[open]::details-content {
   animation: hint-bob 1.6s ease-in-out infinite alternate;
 }
 
+/* MotionProvider enabled={false} master switch: sets html[data-motion="off"]
+   so CSS enter animations and loops stop alongside JS timers (animation:none
+   drops backwards-fill opacity:0 frames and lands on natural end styles). */
+[data-motion="off"],
+[data-motion="off"] *,
+[data-motion="off"] *::before,
+[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

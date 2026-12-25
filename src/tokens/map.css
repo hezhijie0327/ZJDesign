@@ -60,7 +60,7 @@
   paint-order: stroke;
   stroke: var(--surface);
   stroke-width: 3.5px;
-  transition: fill 0.2s ease;
+  transition: fill var(--dur-base) var(--ease-standard);
 }
 /* On phones the map viewport is only ~310px wide (pins/labels counter-scale
    with --map-zoom: on-screen size = unit value × container width / 1280), so
@@ -76,9 +76,10 @@
 }
 
 /* Per-stop lighting choreography: the unlit base state is opacity:0
-   (fill-mode both covers the delay window).
-   Cadence: stop i's path starts drawing at i*1.3s for 0.9s, the pin pops in
-   at +0.95s, and the name fades in another +0.4s later. */
+   (fill-mode both covers the delay window). All durations and cadence steps
+   ride --dur-* tokens: stop i's line draws for one --dur-elaborate window,
+   stop i+1 starts immediately as it lands (no dead air), and the pin + name
+   settle on the --dur-slow voice right at each stop's arrival. */
 .travel-map .trip-pin,
 .travel-map .trip-line,
 .travel-map .trip-label {
@@ -87,18 +88,18 @@
 .travel-map.lit .trip-pin {
   transform-box: fill-box;
   transform-origin: center;
-  animation: travel-pin-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  animation-delay: calc(var(--seq) * 1.3s + 0.95s);
+  animation: travel-pin-pop var(--dur-slow) var(--ease-enter) both;
+  animation-delay: calc(var(--seq) * var(--dur-elaborate) + var(--dur-base));
 }
 .travel-map.lit .trip-line {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: travel-line-draw 0.9s ease-out both;
-  animation-delay: calc(var(--seq) * 1.3s);
+  animation: travel-line-draw var(--dur-elaborate) var(--ease-enter) both;
+  animation-delay: calc(var(--seq) * var(--dur-elaborate));
 }
 .travel-map.lit .trip-label {
-  animation: travel-label-fade 0.5s ease both;
-  animation-delay: calc(var(--seq) * 1.3s + 1.35s);
+  animation: travel-label-fade var(--dur-slow) var(--ease-standard) both;
+  animation-delay: calc(var(--seq) * var(--dur-elaborate) + var(--dur-slow));
 }
 @keyframes travel-pin-pop {
   from {
@@ -140,7 +141,7 @@
 .travel-map .cluster-member {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.45s ease;
+  transition: opacity var(--dur-slow) var(--ease-standard);
 }
 .travel-map .map-detail.on,
 .travel-map .cluster-member.on {
@@ -148,7 +149,7 @@
   pointer-events: auto;
 }
 .travel-map .cluster-agg {
-  transition: opacity 0.3s ease;
+  transition: opacity var(--dur-base) var(--ease-standard);
 }
 .travel-map .cluster-agg.off {
   opacity: 0;
@@ -157,15 +158,15 @@
 /* Replay choreography (JS attaches .on per element, no delays): shares the
    keyframes of the .lit initial choreography */
 .travel-map .trip-anchor.on .trip-pin {
-  animation: travel-pin-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: travel-pin-pop var(--dur-slow) var(--ease-enter) both;
 }
 .travel-map .trip-anchor.on .trip-label {
-  animation: travel-label-fade 0.5s ease both;
+  animation: travel-label-fade var(--dur-slow) var(--ease-standard) both;
 }
 .travel-map .trip-line.on {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: travel-line-draw 0.9s ease-out both;
+  animation: travel-line-draw var(--dur-elaborate) var(--ease-enter) both;
 }
 .travel-map .trip-anchor:hover .trip-label {
   fill: var(--accent);
@@ -175,6 +176,11 @@
    Third-party widget DOM that utilities cannot reach; scoped under the
    .zjs-map root MapCard renders. Every color is a token, so the chrome
    follows the palette tiers without a per-app copy. */
+.zjs-map {
+  /* OpenLayers official theme variables mapped onto family ink tokens */
+  --ol-foreground-color: var(--ink-2);
+  --ol-subtle-foreground-color: var(--ink-3);
+}
 .zjs-map .ol-zoom {
   top: 0.625rem;
   left: 0.625rem;
@@ -187,7 +193,7 @@
 .zjs-map .ol-zoom button {
   width: 1.75rem;
   height: 1.75rem;
-  font-size: 1.125rem;
+  font-size: var(--text-base);
   font-weight: var(--font-weight-semibold);
   line-height: 1;
   color: var(--ink-2);
@@ -226,6 +232,13 @@
 .zjs-map .ol-attribution {
   background: transparent;
   border-radius: 0;
+  /* `<li>` direct text (© glyph outside `<a>`) must inherit token color, not OL default #333 */
+  color: var(--ink-3);
+}
+.zjs-map .ol-attribution ul {
+  background-color: var(--surface);
+  border-radius: var(--radius-xs);
+  text-shadow: none;
 }
 .zjs-map .ol-attribution a {
   color: var(--ink-3);
