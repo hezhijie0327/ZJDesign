@@ -1,20 +1,18 @@
 import {
   AgentSkillCard,
   Badge,
-  BareLink,
   Button,
   CopyButton,
   Features,
   GridBackground,
   Hero,
   IconButton,
-  Input,
   InstallAppButton,
   InstallBanner,
-  Kbd,
   LogoMarquee,
   Meter,
   PingDot,
+  SectionHeading,
   Segmented,
   Slider,
   Sparkline,
@@ -22,19 +20,16 @@ import {
   Switch,
   Tag,
   Tape,
-  ToggleGroup,
   toast,
+  ViewAllLink,
 } from "@hezhijie0327/zjdesign";
 import { FamilyMark, type FamilyMarkKey, Wordmark } from "@hezhijie0327/zjdesign/brand";
-import { type ThemeStyle, usePointerSheen } from "@hezhijie0327/zjdesign/hooks";
+import { jumpToSection, type ThemeStyle, usePointerSheen } from "@hezhijie0327/zjdesign/hooks";
 import { LocaleProvider, useZjT, ZJ_EN, type ZjLocale } from "@hezhijie0327/zjdesign/i18n";
 import { StoryBar } from "@hezhijie0327/zjdesign/layout";
 import { PaperSheet } from "@hezhijie0327/zjdesign/paper";
 import {
   CARD,
-  CARD_HOVER_LIFT,
-  CARD_SHEEN,
-  CHIP,
   cn,
   EYEBROW,
   GLASS,
@@ -42,10 +37,12 @@ import {
   META,
   PAPER_CARD,
   SECTION,
+  SECTION_CHAPTER,
 } from "@hezhijie0327/zjdesign/styles";
 import {
   ArrowUpRight,
   Box,
+  ChevronDown,
   ChevronRight,
   Feather,
   Globe2,
@@ -54,19 +51,16 @@ import {
   Layers,
   MousePointer2,
   Play,
+  Plus,
   Search,
-  Sparkles,
   WandSparkles,
-  X,
   Zap,
   ZoomIn,
 } from "lucide-react";
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { getComponentIndex } from "./ComponentDirectory.tsx";
 import { FLAT_DEMOS, GROUPS } from "./lib/demos.ts";
-import { GROUP_ICONS } from "./lib/groupIcons.ts";
 import type { StringKey } from "./lib/i18n/en.ts";
-import { EN } from "./lib/i18n/en.ts";
-import { ZH } from "./lib/i18n/zh.ts";
 import { useT } from "./lib/i18n.tsx";
 
 export interface HomePageProps {
@@ -151,14 +145,6 @@ export function App() {
   );
 }`,
 } as const;
-
-const groupIndex = (id: string) => String(GROUPS.findIndex((g) => g.id === id) + 1).padStart(2, "0");
-
-function tokenDisplay(token: string): { name: string; sub: string | null } {
-  const at = token.indexOf(":");
-  if (at === -1) return { name: token, sub: null };
-  return { name: token.slice(at + 1), sub: token.slice(0, at) };
-}
 
 function jumpToId(id: string) {
   const el = document.getElementById(id);
@@ -255,47 +241,152 @@ function ThemeTriptychCard({ initialTier }: { initialTier: PaletteTier }) {
   );
 }
 
-/** Group overview link card with its own pointer-sheen hook instance. */
-function GroupSheenCard({
-  icon,
-  indexLabel,
-  count,
-  title,
-  preview,
-  cta,
-  onSelect,
+const groupDemoHref = (groupId: string, fallback: string) => {
+  const found = FLAT_DEMOS.find((item) => item.group.id === groupId);
+  return `#/${found ? found.route : fallback}`;
+};
+
+function groupLabel(groupId: string, t: ReturnType<typeof useT>["t"]): string {
+  const g = GROUPS.find((item) => item.id === groupId);
+  return g ? t(g.nameKey) : groupId;
+}
+
+/** One compact interactive specimen tile on the home "Featured Work" chapter (state stays local to the tile). */
+function FeaturedSpecimenTile({
+  token,
+  groupId,
+  href,
+  children,
 }: {
-  icon?: React.ReactNode;
-  indexLabel: string;
-  count: number;
-  title: string;
-  preview: string;
-  cta: string;
-  onSelect: () => void;
+  token: string;
+  groupId: string;
+  href: string;
+  children: ReactNode;
 }) {
-  const sheen = usePointerSheen<HTMLAnchorElement>();
+  const { t } = useT();
   return (
-    <BareLink
-      className={cn(CARD_SHEEN, "card-lift group flex h-full flex-col p-5 text-left")}
-      href="#/?section=landing-directory"
-      onClick={onSelect}
-      {...sheen}
-    >
-      <span className="flex items-center justify-between gap-3">
-        <span className="grid size-10 place-items-center rounded-field bg-accent-soft text-accent">{icon}</span>
-        <span className="font-mono text-xs text-ink-3">
-          {indexLabel} · {count}
-        </span>
-      </span>
-      <span className="mt-4 font-serif text-lg font-semibold text-ink transition-colors group-hover:text-accent">
-        {title}
-      </span>
-      <span className="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-ink-3">{preview}</span>
-      <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-accent">
-        {cta}
-        <ArrowUpRight aria-hidden="true" className="size-3.5" />
-      </span>
-    </BareLink>
+    <SpotlightCard className="flex flex-col">
+      <div className="flex h-full flex-col p-5">
+        <div className="flex items-center justify-between gap-2">
+          <a className="font-mono text-sm font-semibold text-ink transition-colors hover:text-accent" href={href}>
+            {token}
+          </a>
+          <span className={META}>{groupLabel(groupId, t)}</span>
+        </div>
+        <div className="my-4 flex min-h-32 flex-1 flex-col items-center justify-center gap-3 rounded-field border border-line/70 bg-bg p-4">
+          {children}
+        </div>
+        <div className="flex justify-end">
+          <a
+            className="inline-flex items-center gap-1 text-xs font-medium text-accent transition-colors hover:text-accent-hover hover:underline"
+            href={href}
+          >
+            {t("landing.openDemo")}
+            <ArrowUpRight aria-hidden="true" className="size-3.5" />
+          </a>
+        </div>
+      </div>
+    </SpotlightCard>
+  );
+}
+
+function FeaturedWorkGrid() {
+  const { t } = useT();
+  const [pressCount, setPressCount] = useState(0);
+  const [switchOn, setSwitchOn] = useState(true);
+  const [level, setLevel] = useState(64);
+  const [tone, setTone] = useState<"neutral" | "ok" | "accent">("accent");
+  const [sparkVariant, setSparkVariant] = useState<"line" | "area" | "bars">("area");
+  const [tags, setTags] = useState<string[]>(["paper", "glass", "ink", "amber"]);
+
+  const sparkOrder: Array<"line" | "area" | "bars"> = ["line", "area", "bars"];
+
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <FeaturedSpecimenTile groupId="controls" href="#/controls/button" token="Button">
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <Button onClick={() => setPressCount((n) => n + 1)} variant="primary">
+            {t("landing.pressInk")}
+          </Button>
+          <Badge tone="accent" variant="soft">
+            ×{pressCount}
+          </Badge>
+        </div>
+      </FeaturedSpecimenTile>
+
+      <FeaturedSpecimenTile groupId="controls" href="#/controls/switch" token="Switch">
+        <Switch checked={switchOn} label={t("home.samplerSwitch")} onChange={setSwitchOn} />
+        <Badge tone={switchOn ? "ok" : "neutral"} variant="soft">
+          {switchOn ? "on" : "off"}
+        </Badge>
+      </FeaturedSpecimenTile>
+
+      <FeaturedSpecimenTile groupId="controls" href="#/controls/slider" token="Slider">
+        <div className="w-full space-y-3">
+          <Slider
+            display={`${level}%`}
+            label={t("landing.levelLabel")}
+            max={100}
+            min={0}
+            onChange={setLevel}
+            value={level}
+          />
+          <Meter ariaLabel={t("landing.levelLabel")} max={100} trackClassName="h-1.5 w-full" value={level} />
+        </div>
+      </FeaturedSpecimenTile>
+
+      <FeaturedSpecimenTile groupId="controls" href="#/controls/segmented" token="Segmented">
+        <Segmented
+          label="Badge tone"
+          onChange={(v) => setTone(v as typeof tone)}
+          options={[
+            { value: "neutral", label: "neutral" },
+            { value: "ok", label: "ok" },
+            { value: "accent", label: "accent" },
+          ]}
+          size="sm"
+          value={tone}
+        />
+        <Badge tone={tone} variant="soft">
+          tone=&quot;{tone}&quot;
+        </Badge>
+      </FeaturedSpecimenTile>
+
+      <FeaturedSpecimenTile groupId="charts" href="#/charts/sparkline" token="Sparkline">
+        <Sparkline data={[12, 18, 15, 24, 21, 30, 28, 36]} label={t("landing.dataSignal")} variant={sparkVariant} />
+        <Button
+          onClick={() => {
+            const next = sparkOrder[(sparkOrder.indexOf(sparkVariant) + 1) % sparkOrder.length] ?? "area";
+            setSparkVariant(next);
+          }}
+          size="sm"
+          variant="ghost"
+        >
+          variant=&quot;{sparkVariant}&quot;
+        </Button>
+      </FeaturedSpecimenTile>
+
+      <FeaturedSpecimenTile groupId="data" href="#/data/tag" token="Tag">
+        {tags.length > 0 ? (
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {tags.map((tag, i) => (
+              <Tag
+                accent={i % 2 === 0}
+                key={tag}
+                mono
+                onClose={() => setTags((prev) => prev.filter((item) => item !== tag))}
+              >
+                {tag}
+              </Tag>
+            ))}
+          </div>
+        ) : (
+          <IconButton label={t("landing.specimenReset")} onClick={() => setTags(["paper", "glass", "ink", "amber"])}>
+            <Plus aria-hidden="true" />
+          </IconButton>
+        )}
+      </FeaturedSpecimenTile>
+    </div>
   );
 }
 
@@ -312,11 +403,6 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
   const [running, setRunning] = useState(false);
   const [seedIdx, setSeedIdx] = useState(0);
 
-  const [query, setQuery] = useState("");
-  const [groupFilter, setGroupFilter] = useState<string | null>(null);
-  const [view, setView] = useState<"pages" | "components">("pages");
-  const [showAllFiltered, setShowAllFiltered] = useState(false);
-  const [showAllComponents, setShowAllComponents] = useState(false);
   const [snippetLang, setSnippetLang] = useState<keyof typeof QUICK_SNIPPETS>("bash");
 
   useEffect(() => {
@@ -350,70 +436,16 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
     heroRef.current?.style.setProperty("--py", "0");
   };
 
-  const componentIndex = useMemo(() => {
-    const seen = new Map<
-      string,
-      { token: string; name: string; sub: string | null; route: string; titleKey: StringKey; groupId: string }
-    >();
-    for (const item of FLAT_DEMOS) {
-      for (const token of item.entry.components ?? []) {
-        if (seen.has(token)) continue;
-        const d = tokenDisplay(token);
-        seen.set(token, {
-          token,
-          name: d.name,
-          sub: d.sub,
-          route: item.route,
-          titleKey: item.entry.titleKey,
-          groupId: item.group.id,
-        });
-      }
-    }
-    return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name, "en") || a.token.localeCompare(b.token));
-  }, []);
-
-  const filteredDemos = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return FLAT_DEMOS.filter(({ entry, group }) => {
-      if (groupFilter && group.id !== groupFilter) return false;
-      if (!q) return true;
-      const haystack = [
-        entry.title,
-        t(entry.titleKey),
-        EN[entry.titleKey],
-        ZH[entry.titleKey],
-        t(entry.descKey),
-        ...(entry.components ?? []),
-      ]
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [query, groupFilter, t]);
-
-  const filteredComponents = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return componentIndex.filter((c) => {
-      if (groupFilter && c.groupId !== groupFilter) return false;
-      if (!q) return true;
-      return (
-        c.token.toLowerCase().includes(q) ||
-        c.name.toLowerCase().includes(q) ||
-        t(c.titleKey).toLowerCase().includes(q) ||
-        EN[c.titleKey].toLowerCase().includes(q) ||
-        ZH[c.titleKey].toLowerCase().includes(q)
-      );
-    });
-  }, [query, groupFilter, componentIndex, t]);
-
-  const totalCoveredTokens = componentIndex.length;
+  const totalCoveredTokens = getComponentIndex().length;
   const totalBuiltInKeys = Object.keys(ZJ_EN).length;
 
   const storySections = [
-    { id: "landing-live", no: "01", label: t("landing.storyLive") },
-    { id: "landing-family", no: "02", label: t("landing.storyFamily") },
-    { id: "landing-directory", no: "03", label: t("landing.storyDirectory") },
-    { id: "landing-start", no: "04", label: t("landing.storyStart") },
+    { id: "landing-featured", no: "01", label: t("landing.featured.title") },
+    { id: "landing-live", no: "02", label: t("landing.palette.title") },
+    { id: "landing-paper", no: "03", label: t("landing.paper.title") },
+    { id: "landing-signal", no: "04", label: t("landing.pulse.title") },
+    { id: "landing-locale", no: "05", label: t("landing.locale.title") },
+    { id: "landing-family", no: "06", label: t("landing.familyChapter.title") },
   ];
 
   const tools = [
@@ -426,7 +458,7 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
     <div>
       {/* ── Hero: brand marks + Awesome GridBackground / Hero + parallax glass chrome ── */}
       <div
-        className="relative overflow-x-clip border-b border-line/70"
+        className="relative flex min-h-[calc(100svh-3.5rem-env(safe-area-inset-top))] flex-col overflow-x-clip border-b border-line/70"
         ref={heroRef}
         onPointerMove={onHeroPointerMove}
         onPointerLeave={resetHeroPointer}
@@ -442,7 +474,7 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
           <div className="absolute -right-10 top-24 size-[22rem] rounded-full border border-accent-strong/25" />
           <svg
             aria-hidden="true"
-            className="absolute -bottom-10 left-[3%] h-56 w-auto text-line"
+            className="absolute bottom-20 left-[3%] h-56 w-auto text-line"
             fill="none"
             stroke="currentColor"
             strokeLinecap="square"
@@ -486,7 +518,7 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
           ))}
         </nav>
 
-        <div className="relative mx-auto max-w-5xl px-4">
+        <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4">
           <Hero
             className="py-12 sm:py-16"
             eyebrow={
@@ -507,7 +539,12 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
             lead={t("landing.heroLead")}
             actions={
               <>
-                <Button onClick={() => jumpToId("landing-directory")} variant="primary">
+                <Button
+                  onClick={() => {
+                    window.location.hash = "#/components";
+                  }}
+                  variant="primary"
+                >
                   {t("landing.ctaDirectory")}
                   <ArrowUpRight aria-hidden="true" className="size-4" />
                 </Button>
@@ -578,68 +615,104 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
               </div>
             ))}
           </dl>
-        </div>
-      </div>
-
-      {/* ── Sanctioned brand marquee ── */}
-      <div className="border-b border-line/70 bg-surface/70 py-3">
-        <div className="mx-auto max-w-7xl px-4">
-          <LogoMarquee
-            logos={FAMILY_CARDS.map((p) => (
-              <span
-                className="flex items-center gap-3 rounded-full border border-line bg-surface px-4 py-2 shadow-card"
-                key={p.key}
-              >
-                <FamilyMark product={p.key} size={26} />
-                <Wordmark className="text-base">{p.name}</Wordmark>
-              </span>
-            ))}
-          />
-        </div>
-      </div>
-
-      <StoryBar label={t("landing.storyLabel")} sections={storySections} />
-
-      {/* ── 01 Live Bento lab ── */}
-      <section className={cn(SECTION, "scroll-mt-28 space-y-8")} id="landing-live">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className={EYEBROW}>{t("landing.liveEyebrow")}</p>
-            <h2 className="mt-2 font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-              {t("landing.liveTitle")}
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-2">{t("landing.liveLead")}</p>
+          <div className="flex justify-center pb-4">
+            <Button onClick={() => jumpToId("landing-live")} size="sm" variant="ghost">
+              {t("landing.scrollHint")}
+              <ChevronDown aria-hidden="true" className="size-3.5" />
+            </Button>
           </div>
-          <Badge tone="accent" variant="soft">
-            <Sparkles aria-hidden="true" className="size-3.5" />
-            {t("landing.liveBadge")}
-          </Badge>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
-          {/* Theme triptych — 3 live palettes at once */}
-          <SpotlightCard className="md:col-span-12 lg:col-span-7">
-            <div className="space-y-4 p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <p className={META}>tokens.css · @property</p>
-                  <h3 className="mt-1 font-serif text-lg font-semibold text-ink">{t("landing.triptychTitle")}</h3>
-                </div>
-                <a className="text-xs font-medium text-accent hover:text-accent-hover" href="#/tokens/palette">
-                  {t("landing.openPalette")}
-                </a>
-              </div>
-              <p className="text-xs leading-relaxed text-ink-3">{t("landing.themeLocalHint")}</p>
-              <div className="grid gap-3 sm:grid-cols-3">
-                {(["light", "dark", "black"] as const).map((tier) => (
-                  <ThemeTriptychCard initialTier={tier} key={tier} />
-                ))}
+        {/* Brand marquee docked at hero bottom so Hero flows straight into StoryBar like ZJBlog */}
+        <div className="relative mt-auto w-full border-t border-line/70 bg-surface/60 py-3">
+          <div className="mx-auto max-w-7xl px-4">
+            <LogoMarquee
+              logos={FAMILY_CARDS.map((p) => (
+                <span
+                  className="flex items-center gap-3 rounded-full border border-line bg-surface px-4 py-2 shadow-card"
+                  key={p.key}
+                >
+                  <FamilyMark product={p.key} size={26} />
+                  <Wordmark className="text-base">{p.name}</Wordmark>
+                </span>
+              ))}
+            />
+          </div>
+        </div>
+      </div>
+
+      <StoryBar
+        label={t("landing.storybar")}
+        onJump={jumpToSection}
+        sections={storySections}
+        trailing={
+          <a
+            className="hidden shrink-0 items-center gap-1 text-xs text-ink-3 transition-colors hover:text-ink lg:flex"
+            href="#/components"
+          >
+            {t("nav.components")}
+            <ArrowUpRight aria-hidden="true" className="inline size-3.5" />
+          </a>
+        }
+      />
+
+      {/* ── 01 Featured components (curated subset for the components nav board) ── */}
+      <section className={SECTION_CHAPTER} id="landing-featured">
+        <SectionHeading
+          description={t("landing.featuredLead")}
+          en={t("landing.featured.en")}
+          eyebrow="01"
+          hint={t("landing.hintCount", { n: totalCoveredTokens })}
+          title={t("landing.featured.title")}
+          variant="plain"
+        />
+        <FeaturedWorkGrid />
+        <ViewAllLink href="#/components" label={t("landing.viewAllFeatured")} />
+      </section>
+
+      {/* ── 02 Palette tiers (editorial chapter for tokens nav; keeps #landing-live + data-local-theme for S3) ── */}
+      <section className={SECTION_CHAPTER} id="landing-live">
+        <SectionHeading
+          description={t("landing.paletteLead")}
+          en={t("landing.palette.en")}
+          eyebrow="02"
+          hint="tokens.css"
+          title={t("landing.palette.title")}
+          variant="plain"
+        />
+        {/* Theme triptych — 3 live palettes at once */}
+        <SpotlightCard>
+          <div className="space-y-4 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className={META}>tokens.css · @property</p>
+                <h3 className="mt-1 font-serif text-lg font-semibold text-ink">{t("landing.triptychTitle")}</h3>
               </div>
             </div>
-          </SpotlightCard>
+            <p className="text-xs leading-relaxed text-ink-3">{t("landing.themeLocalHint")}</p>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {(["light", "dark", "black"] as const).map((tier) => (
+                <ThemeTriptychCard initialTier={tier} key={tier} />
+              ))}
+            </div>
+          </div>
+        </SpotlightCard>
+        <ViewAllLink href={groupDemoHref("tokens", "tokens/palette")} label={t("landing.viewAllTokens")} />
+      </section>
 
+      {/* ── 03 Paper physics (editorial chapter for paper nav) ── */}
+      <section className={SECTION_CHAPTER} id="landing-paper">
+        <SectionHeading
+          description={t("landing.paperLead")}
+          en={t("landing.paper.en")}
+          eyebrow="03"
+          hint="paper-optics · tapePhysics"
+          title={t("landing.paper.title")}
+          variant="plain"
+        />
+        <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
           {/* Material trinity interactive desk */}
-          <SpotlightCard className="md:col-span-12 lg:col-span-5">
+          <SpotlightCard className="h-full">
             <div className="space-y-4 p-5">
               <p className={META}>{t("landing.materialsEyebrow")}</p>
               <h3 className="font-serif text-lg font-semibold text-ink">{t("landing.materialsTitle")}</h3>
@@ -696,75 +769,8 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
               </div>
             </div>
           </SpotlightCard>
-
-          {/* Local i18n scope preview */}
-          <SpotlightCard className="md:col-span-6 lg:col-span-4">
-            <div className="space-y-4 p-5">
-              <div className="flex items-center justify-between gap-2">
-                <p className={META}>LocaleProvider</p>
-                <Segmented
-                  label={t("landing.i18nPreviewLabel")}
-                  onChange={(v) => setPreviewLocale(v as ZjLocale)}
-                  options={[
-                    { value: "en", label: "EN" },
-                    { value: "zh-CN", label: t("ui.langZhShort") },
-                  ]}
-                  size="sm"
-                  value={previewLocale}
-                />
-              </div>
-              <h3 className="font-serif text-lg font-semibold text-ink">{t("landing.i18nCardTitle")}</h3>
-              <LocaleProvider locale={previewLocale} storageKey={false} syncDocumentLang={false}>
-                <div className="rounded-card border border-line bg-bg p-3">
-                  <LocalizedSampleRow />
-                </div>
-              </LocaleProvider>
-              <p className="text-xs leading-relaxed text-ink-3">{t("landing.i18nCardHint")}</p>
-            </div>
-          </SpotlightCard>
-
-          {/* Live data pulse — PingDot loop gated on running only */}
-          <SpotlightCard className="md:col-span-6 lg:col-span-4">
-            <div className="space-y-4 p-5">
-              <div className="flex items-center justify-between gap-2">
-                <p className={META}>Charts · SVG</p>
-                <Badge tone={running ? "accent" : "ok"} variant="soft">
-                  {running ? t("landing.liveStreaming") : t("landing.liveSettled")}
-                </Badge>
-              </div>
-              <h3 className="font-serif text-lg font-semibold text-ink">{t("landing.dataCardTitle")}</h3>
-              <div className="rounded-card border border-line bg-bg p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-2 text-xs text-ink-2">
-                    <PingDot live={running} state={running ? "active" : "pending"} />
-                    {t("landing.dataSignal")}
-                  </span>
-                  <span className="font-serif text-xl font-semibold tabular-nums text-ink">
-                    {SERIES_BANK[seriesIdx]?.at(-1) ?? 0}
-                    <span className="ml-1 font-sans text-xs font-normal text-ok">↑</span>
-                  </span>
-                </div>
-                <Sparkline
-                  className="mt-2"
-                  data={[...(SERIES_BANK[seriesIdx] ?? [])]}
-                  label={t("landing.dataSignal")}
-                  variant="area"
-                />
-              </div>
-              <Button
-                className="w-full justify-center"
-                disabled={running}
-                onClick={() => setRunning(true)}
-                variant="outline"
-              >
-                <Play aria-hidden="true" className="size-3.5" />
-                {running ? t("landing.liveRunning") : t("landing.dataReplay")}
-              </Button>
-            </div>
-          </SpotlightCard>
-
           {/* Seed physics paper card */}
-          <SpotlightCard className="md:col-span-12 lg:col-span-4">
+          <SpotlightCard className="h-full">
             <div className="space-y-4 p-5">
               <div className="flex items-center justify-between gap-2">
                 <p className={META}>tapePhysics(seed)</p>
@@ -797,11 +803,123 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
             </div>
           </SpotlightCard>
         </div>
+        <ViewAllLink href={groupDemoHref("paper", "paper/tape")} label={t("landing.viewAllPaper")} />
+      </section>
 
-        {/* Awesome BentoGrid — family product matrix (no nested cards inside) */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
+      {/* ── 04 Live signal pulse (nav AI → editorial chapter) ── */}
+      <section className={SECTION_CHAPTER} id="landing-signal">
+        <SectionHeading
+          description={t("landing.pulseLead")}
+          en={t("landing.pulse.en")}
+          eyebrow="04"
+          hint="PingDot · Sparkline"
+          title={t("landing.pulse.title")}
+          variant="plain"
+        />
+        <SpotlightCard>
+          <div className="grid items-center gap-6 p-5 lg:grid-cols-[1fr_1.2fr]">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className={META}>Charts · SVG</p>
+                <Badge tone={running ? "accent" : "ok"} variant="soft">
+                  {running ? t("landing.liveStreaming") : t("landing.liveSettled")}
+                </Badge>
+              </div>
+              <h3 className="font-serif text-lg font-semibold text-ink">{t("landing.dataCardTitle")}</h3>
+              <Button disabled={running} onClick={() => setRunning(true)} variant="outline">
+                <Play aria-hidden="true" className="size-3.5" />
+                {running ? t("landing.liveRunning") : t("landing.dataReplay")}
+              </Button>
+            </div>
+            <div className="rounded-card border border-line bg-bg p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 text-xs text-ink-2">
+                  <PingDot live={running} state={running ? "active" : "pending"} />
+                  {t("landing.dataSignal")}
+                </span>
+                <span className="font-serif text-xl font-semibold tabular-nums text-ink">
+                  {SERIES_BANK[seriesIdx]?.at(-1) ?? 0}
+                  <span className="ml-1 font-sans text-xs font-normal text-ok">↑</span>
+                </span>
+              </div>
+              <Sparkline
+                className="mt-2"
+                data={[...(SERIES_BANK[seriesIdx] ?? [])]}
+                label={t("landing.dataSignal")}
+                variant="area"
+              />
+            </div>
+          </div>
+        </SpotlightCard>
+        <ViewAllLink href={groupDemoHref("ai", "ai/chat-kit")} label={t("landing.viewAllAi")} />
+      </section>
+
+      {/* ── 05 Local i18n scope (editorial chapter for locales nav) ── */}
+      <section className={SECTION_CHAPTER} id="landing-locale">
+        <SectionHeading
+          description={t("landing.localeLead")}
+          en={t("landing.locale.en")}
+          eyebrow="05"
+          hint={`${totalBuiltInKeys} keys · en / zh-CN`}
+          title={t("landing.locale.title")}
+          variant="plain"
+        />
+        <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            {/* Local i18n scope preview */}
+            <SpotlightCard className="h-full">
+              <div className="space-y-4 p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className={META}>LocaleProvider</p>
+                  <Segmented
+                    label={t("landing.i18nPreviewLabel")}
+                    onChange={(v) => setPreviewLocale(v as ZjLocale)}
+                    options={[
+                      { value: "en", label: "EN" },
+                      { value: "zh-CN", label: t("ui.langZhShort") },
+                    ]}
+                    size="sm"
+                    value={previewLocale}
+                  />
+                </div>
+                <h3 className="font-serif text-lg font-semibold text-ink">{t("landing.i18nCardTitle")}</h3>
+                <LocaleProvider locale={previewLocale} storageKey={false} syncDocumentLang={false}>
+                  <div className="rounded-card border border-line bg-bg p-3">
+                    <LocalizedSampleRow />
+                  </div>
+                </LocaleProvider>
+                <p className="text-xs leading-relaxed text-ink-3">{t("landing.i18nCardHint")}</p>
+              </div>
+            </SpotlightCard>
+          </div>
+          <div className="lg:col-span-5">
+            <AgentSkillCard
+              description={t("landing.skillI18nDesc")}
+              icon={<Globe2 className="size-4" />}
+              name={t("landing.skillI18nName")}
+              onClick={() => {
+                window.location.hash = groupDemoHref("i18n", "i18n/lab");
+              }}
+              usage={`${totalBuiltInKeys} keys`}
+            />
+          </div>
+        </div>
+        <ViewAllLink href={groupDemoHref("i18n", "i18n/lab")} label={t("landing.viewAllLocale")} />
+      </section>
+
+      {/* ── 06 Family matrix (closing chapter) ── */}
+      <section className={SECTION_CHAPTER} id="landing-family">
+        <SectionHeading
+          description={t("landing.familyLead")}
+          en={t("landing.familyChapter.en")}
+          eyebrow="06"
+          hint={t("landing.familyHint")}
+          title={t("landing.familyChapter.title")}
+          variant="plain"
+        />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FAMILY_CARDS.map((p) => (
-            <div className={cn(CARD, "p-5 sm:col-span-3")} key={p.key}>
+            <div className={cn(CARD, "p-5")} key={p.key}>
               <a className="group block" href={`#/${p.route}`}>
                 <div className="flex items-center justify-between gap-3">
                   <span className="flex items-center gap-3">
@@ -817,7 +935,7 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
               </a>
             </div>
           ))}
-          <div className={cn(CARD, "p-5 sm:col-span-6")}>
+          <div className={cn(CARD, "p-5")}>
             <a className="group block" href="#/tokens/fragments">
               <div className="flex items-center justify-between gap-3">
                 <span className="flex items-center gap-3">
@@ -835,6 +953,7 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
             </a>
           </div>
         </div>
+        <ViewAllLink href={groupDemoHref("brand", "brand/awesome")} label={t("landing.viewAllBrand")} />
       </section>
 
       {/* ── Foundations: Awesome FeatureGrid + AgentSkillCard strip ── */}
@@ -851,24 +970,15 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
               ]}
             />
           </section>
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
             <AgentSkillCard
               description={t("landing.skillTokensDesc")}
               icon={<Box className="size-4" />}
               name={t("landing.skillTokensName")}
               onClick={() => {
-                window.location.hash = "#/tokens/palette";
+                window.location.hash = groupDemoHref("tokens", "tokens/palette");
               }}
               usage="./tokens"
-            />
-            <AgentSkillCard
-              description={t("landing.skillI18nDesc")}
-              icon={<Globe2 className="size-4" />}
-              name={t("landing.skillI18nName")}
-              onClick={() => {
-                window.location.hash = "#/i18n/lab";
-              }}
-              usage={`${totalBuiltInKeys} keys`}
             />
             <AgentSkillCard
               description={t("landing.skillAwesomeDesc")}
@@ -881,236 +991,6 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
             />
           </div>
         </div>
-      </section>
-
-      {/* ── 03 Complete component directory ── */}
-      <section className={cn(SECTION, "scroll-mt-28 space-y-6")} id="landing-directory">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className={EYEBROW}>{t("landing.directoryEyebrow")}</p>
-            <h2 className="mt-2 font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-              {t("landing.directoryTitle")}
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-2">{t("landing.directoryLead")}</p>
-          </div>
-          <div className="flex items-center gap-2 font-mono text-xs text-ink-3">
-            <Kbd>Ctrl</Kbd>
-            <Kbd>K</Kbd>
-            <span>{t("search.title")}</span>
-          </div>
-        </div>
-
-        <div className="space-y-4 rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div className="flex-1 md:max-w-xl">
-              <Input
-                aria-label={t("search.title")}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setShowAllComponents(false);
-                  setShowAllFiltered(false);
-                }}
-                placeholder={t("landing.directorySearchPh")}
-                prefix={<Search aria-hidden="true" className="size-4" />}
-                suffix={
-                  query ? (
-                    <IconButton
-                      label={t("search.clear")}
-                      onClick={() => {
-                        setQuery("");
-                        setShowAllFiltered(false);
-                      }}
-                      size="sm"
-                    >
-                      <X aria-hidden="true" className="size-3.5" />
-                    </IconButton>
-                  ) : undefined
-                }
-                value={query}
-              />
-            </div>
-            <Segmented
-              label={t("landing.viewModeLabel")}
-              onChange={(v) => {
-                setView(v as "pages" | "components");
-                setShowAllComponents(false);
-                setShowAllFiltered(false);
-              }}
-              options={[
-                { value: "pages", label: t("landing.viewPages", { n: filteredDemos.length }) },
-                { value: "components", label: t("landing.viewComponents", { n: filteredComponents.length }) },
-              ]}
-              value={view}
-            />
-          </div>
-
-          <ToggleGroup
-            label={t("landing.filterAllGroups")}
-            onValueChange={(v) => {
-              setGroupFilter(v === "" ? null : String(v));
-              setShowAllFiltered(false);
-            }}
-            options={[
-              { value: "", label: t("landing.filterAllGroups") },
-              ...GROUPS.map((g) => {
-                const Icon = GROUP_ICONS[g.id];
-                return {
-                  value: g.id,
-                  icon: Icon ? <Icon aria-hidden="true" className="size-3.5" /> : undefined,
-                  label: (
-                    <span className="inline-flex items-center gap-1.5">
-                      {t(g.nameKey)}
-                      <span className="font-mono text-xs">{g.demos.length}</span>
-                    </span>
-                  ),
-                };
-              }),
-            ]}
-            value={groupFilter ?? ""}
-          />
-        </div>
-
-        {view === "pages" && groupFilter === null && query.trim() === "" ? (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <p className={cn(META)}>
-                {t("landing.groupOverviewCount", { groups: GROUPS.length, demos: FLAT_DEMOS.length })}
-              </p>
-            </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {GROUPS.map((g) => {
-                const Icon = GROUP_ICONS[g.id];
-                const preview = g.demos
-                  .slice(0, 4)
-                  .map((d) => t(d.titleKey))
-                  .join(" · ");
-                return (
-                  <GroupSheenCard
-                    count={g.demos.length}
-                    cta={t("landing.browseGroup", { n: g.demos.length })}
-                    icon={Icon ? <Icon aria-hidden="true" className="size-5" /> : undefined}
-                    indexLabel={groupIndex(g.id)}
-                    key={g.id}
-                    onSelect={() => {
-                      setGroupFilter(g.id);
-                      setShowAllFiltered(false);
-                    }}
-                    preview={preview}
-                    title={t(g.nameKey)}
-                  />
-                );
-              })}
-            </div>
-          </div>
-        ) : view === "pages" ? (
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className={cn(META)}>
-                {t("landing.showingPages", {
-                  shown: showAllFiltered ? filteredDemos.length : Math.min(24, filteredDemos.length),
-                  total: filteredDemos.length,
-                })}
-              </p>
-              <Button
-                className="h-8 px-3 text-xs"
-                onClick={() => {
-                  setGroupFilter(null);
-                  setQuery("");
-                  setShowAllFiltered(false);
-                }}
-                variant="ghost"
-              >
-                {t("landing.backToGroups")}
-              </Button>
-            </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {(showAllFiltered ? filteredDemos : filteredDemos.slice(0, 24)).map(({ entry, group: g }) => (
-                <SpotlightCard className="h-full p-0" key={`${g.id}/${entry.id}`}>
-                  <a className="flex h-full flex-col p-5" href={`#/${g.id}/${entry.id}`}>
-                    <div className="flex items-center justify-between gap-2">
-                      <code className="truncate font-mono text-xs text-accent">{entry.title}</code>
-                      <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
-                    </div>
-                    <h3 className="mt-2 font-serif text-base font-semibold text-ink">{t(entry.titleKey)}</h3>
-                    <p className="mt-1.5 line-clamp-2 flex-1 text-sm leading-relaxed text-ink-2">{t(entry.descKey)}</p>
-                    {entry.components && entry.components.length > 0 ? (
-                      <div className="mt-4 flex flex-wrap gap-1.5">
-                        {entry.components.slice(0, 3).map((token) => (
-                          <span className={cn(CHIP, "max-w-full truncate font-mono text-xs")} key={token}>
-                            {tokenDisplay(token).name}
-                          </span>
-                        ))}
-                        {entry.components.length > 3 ? (
-                          <span className={cn(CHIP, "font-mono text-xs")}>+{entry.components.length - 3}</span>
-                        ) : null}
-                      </div>
-                    ) : null}
-                  </a>
-                </SpotlightCard>
-              ))}
-            </div>
-            {filteredDemos.length > 24 ? (
-              <div className="flex justify-center pt-2">
-                <Button onClick={() => setShowAllFiltered((v) => !v)} variant="outline">
-                  {showAllFiltered ? t("landing.showLess") : t("landing.showAllGroup", { n: filteredDemos.length })}
-                </Button>
-              </div>
-            ) : null}
-            {filteredDemos.length === 0 ? (
-              <div className={cn(CARD_HOVER_LIFT, "p-10 text-center")}>
-                <p className="font-serif text-lg font-semibold text-ink">{t("search.noResults")}</p>
-                <Button
-                  className="mt-4"
-                  onClick={() => {
-                    setQuery("");
-                    setGroupFilter(null);
-                  }}
-                  variant="outline"
-                >
-                  {t("landing.resetFilters")}
-                </Button>
-              </div>
-            ) : null}
-          </div>
-        ) : (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {(showAllComponents ? filteredComponents : filteredComponents.slice(0, 60)).map((c) => (
-                <a
-                  className={cn(
-                    CARD,
-                    "group flex items-center justify-between gap-2 px-3.5 py-2.5 transition-colors dur-fast hover:border-accent",
-                  )}
-                  href={`#/${c.route}`}
-                  key={c.token}
-                  title={t(c.titleKey)}
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate font-mono text-xs font-medium text-ink group-hover:text-accent">
-                      {c.name}
-                    </span>
-                    <span className="block truncate font-mono text-xs text-ink-3">
-                      {c.sub ? `./${c.sub}` : t(c.titleKey)}
-                    </span>
-                  </span>
-                  <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0 text-ink-3 group-hover:text-accent" />
-                </a>
-              ))}
-            </div>
-            {filteredComponents.length > 60 ? (
-              <div className="flex justify-center pt-2">
-                <Button onClick={() => setShowAllComponents((v) => !v)} variant="outline">
-                  {showAllComponents
-                    ? t("landing.showLess")
-                    : t("landing.showAllComponents", { n: filteredComponents.length })}
-                </Button>
-              </div>
-            ) : null}
-            {filteredComponents.length === 0 ? (
-              <p className="py-8 text-center text-sm text-ink-3">{t("search.noResults")}</p>
-            ) : null}
-          </div>
-        )}
       </section>
 
       {/* ── 04 Quick start: CodeShowcase + InstallBanner ── */}
@@ -1140,7 +1020,7 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
             </ol>
           </div>
 
-          <div className="space-y-4">
+          <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Segmented
                 label="Code snippet language"

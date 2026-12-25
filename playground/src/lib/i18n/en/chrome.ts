@@ -42,6 +42,10 @@ export const enChrome = {
   "section.virtualInput": "Virtual input",
   "nav.components": "Components",
   "nav.home": "Home",
+  "nav.tokens": "Tokens",
+  "nav.paper": "Paper",
+  "nav.ai": "AI",
+  "nav.i18n": "i18n",
   // home:quick start
   "demo.navLabel": "More demos",
   "demo.prevLabel": "Previous",

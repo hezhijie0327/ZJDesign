@@ -43,6 +43,10 @@ export const zhChrome = {
   "section.virtualInput": "虚拟输入",
   "nav.components": "组件",
   "nav.home": "首页",
+  "nav.tokens": "令牌",
+  "nav.paper": "纸张",
+  "nav.ai": "AI",
+  "nav.i18n": "多语言",
   // home:快速开始
   "demo.navLabel": "更多组件",
   "demo.prevLabel": "上一个",

@@ -3,27 +3,30 @@ import {
   Button,
   CopyButton,
   IconButton,
+  InstallAppButton,
   Kbd,
   LanguageToggle,
+  type LinkProps,
   MotionProvider,
   PostNav,
   Segmented,
   ShortcutLayer,
+  SiteNav,
   Skeleton,
   Switch,
-  Tabs,
+  ThemeToggle,
 } from "@hezhijie0327/zjdesign";
-import { FamilyMark, Wordmark } from "@hezhijie0327/zjdesign/brand";
-import { type ThemeStyle, usePointerSheen, useTheme } from "@hezhijie0327/zjdesign/hooks";
+import { Wordmark } from "@hezhijie0327/zjdesign/brand";
+import { type ThemeStyle, useTheme } from "@hezhijie0327/zjdesign/hooks";
 import { AppShell, PageFrame } from "@hezhijie0327/zjdesign/layout";
-import { CHIP, cn, EYEBROW, GLASS, META, MONO_CHIP, SEARCH_TRIGGER } from "@hezhijie0327/zjdesign/styles";
-import { ChevronRight, Contrast, Moon, RotateCcw, Search, Sun, SunMoon } from "lucide-react";
+import { CHIP, cn, EYEBROW, GLASS, META, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
+import { ChevronRight, RotateCcw, Search } from "lucide-react";
 import { Component, lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from "react";
+import { ComponentDirectoryPage } from "./ComponentDirectory.tsx";
 import { HomePage } from "./HomePage.tsx";
 import { FLAT_DEMOS, GROUPS, resolveRoute } from "./lib/demos.ts";
 import { EN } from "./lib/i18n/en.ts";
 import { ZH } from "./lib/i18n/zh.ts";
-import type { LangPref } from "./lib/i18n.tsx";
 import { useT } from "./lib/i18n.tsx";
 import { SidebarNav } from "./SidebarNav.tsx";
 
@@ -97,6 +100,34 @@ class SpecimenErrorBoundary extends Component<
   }
 }
 
+/** Hash SPA link for SiteNav (preserves aria-current & sheet-close onClick, and scrolls home to top on repeat click). */
+function SiteNavHashLink({ href, className, children, ariaCurrent, ariaLabel, title, onClick }: LinkProps) {
+  return (
+    <BareLink
+      ariaLabel={ariaLabel}
+      ariaCurrent={ariaCurrent}
+      className={className}
+      href={href}
+      onClick={(event) => {
+        onClick?.();
+        const currentHash = window.location.hash || "#/";
+        const homeAnchorHash = currentHash.startsWith("#landing-");
+        const sameTarget =
+          currentHash === href || (currentHash === "#/" && href === "#") || (currentHash === "" && href === "#/");
+        if (sameTarget || (href === "#/" && homeAnchorHash)) {
+          event.preventDefault();
+          if (href === "#/") window.history.replaceState(null, "", "#/");
+          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" });
+        }
+      }}
+      title={title}
+    >
+      {children}
+    </BareLink>
+  );
+}
+
 export function App() {
   const { t, pref, lang, setPref, cycle: langCycle } = useT();
   const { style: themeStyle, setStyle: setThemeStyle, cycle: themeCycle } = useTheme();
@@ -109,10 +140,11 @@ export function App() {
   }, [searchOpen]);
   const [motionEnabled, setMotionEnabled] = useState(true);
   const [demoNonce, setDemoNonce] = useState(0);
-  const searchSheen = usePointerSheen<HTMLButtonElement>();
 
-  const current = resolveRoute(route);
+  const isCatalogRoute = (route.split("?")[0] ?? "").replace(/\/+$/, "") === "components";
+  const current = isCatalogRoute ? null : resolveRoute(route);
   const currentRoute = current ? `${current.group.id}/${current.entry.id}` : null;
+  const isHomeRoute = !current && !isCatalogRoute;
   const flatIndex = FLAT_DEMOS.findIndex((d) => d.route === currentRoute);
   const prevDemo = flatIndex > 0 ? FLAT_DEMOS[flatIndex - 1] : undefined;
   const nextDemo = flatIndex >= 0 && flatIndex < FLAT_DEMOS.length - 1 ? FLAT_DEMOS[flatIndex + 1] : undefined;
@@ -152,105 +184,73 @@ export function App() {
   const langLabel =
     pref === "system" ? t("header.langSystem") : pref === "en" ? t("header.langEn") : t("header.langZh");
 
-  const ThemeGlyph =
-    themeStyle === "black" ? Contrast : themeStyle === "dark" ? Moon : themeStyle === "light" ? Sun : SunMoon;
-  const themeLabel =
-    themeStyle === "auto"
-      ? t("header.themeAuto")
-      : themeStyle === "light"
-        ? t("header.themeLight")
-        : themeStyle === "dark"
-          ? t("header.themeDark")
-          : t("header.themeBlack");
-
   const importSpecifier = (subpath?: string) =>
     !subpath || subpath === "." ? "@hezhijie0327/zjdesign" : `@hezhijie0327/zjdesign/${subpath.replace(/^\.\//, "")}`;
 
-  const navLinks = [
-    { id: "catalog", label: t("ui.navCatalog"), href: "#/?section=landing-directory", active: !current },
+  const sectionSet = new Set(["tokens", "paper", "ai", "i18n"]);
+  const componentsActive = isCatalogRoute || (current !== null && !sectionSet.has(current.group.id));
+  const siteNavItems = [
+    { href: "#/", label: t("nav.home"), active: isHomeRoute },
+    { href: "#/components", label: t("nav.components"), active: componentsActive },
     {
-      id: "components",
-      label: t("nav.components"),
-      href: "#/controls/button",
-      active: current?.group.id === "controls" || current?.group.id === "atoms",
+      href: "#/tokens/palette",
+      label: t("nav.tokens"),
+      active: current?.group.id === "tokens",
     },
-    { id: "tokens", label: t("section.tokens"), href: "#/tokens/palette", active: current?.group.id === "tokens" },
-    { id: "i18n", label: "i18n", href: "#/i18n/lab", active: current?.group.id === "i18n" },
-    { id: "paper", label: t("section.paper"), href: "#/paper/tape", active: current?.group.id === "paper" },
-    { id: "ai", label: t("section.ai"), href: "#/ai/chat-kit", active: current?.group.id === "ai" },
+    {
+      href: "#/paper/tape",
+      label: t("nav.paper"),
+      active: current?.group.id === "paper",
+    },
+    { href: "#/ai/chat-kit", label: t("nav.ai"), active: current?.group.id === "ai" },
+    {
+      href: "#/i18n/lab",
+      label: t("nav.i18n"),
+      active: current?.group.id === "i18n",
+    },
   ];
-  const activeNavId = navLinks.find((l) => l.active)?.id ?? "";
-  const onNavSelect = (id: string) => {
-    const target = navLinks.find((l) => l.id === id);
-    if (!target) return;
-    if (target.id === "catalog") {
-      if (!current) {
-        window.history.replaceState(null, "", target.href);
-        jumpToId("landing-directory");
-      } else {
-        window.location.hash = target.href;
-      }
-      return;
-    }
-    window.location.hash = target.href;
-  };
-
   return (
     <AppShell
       backToTopLabel
-      brand={
-        <BareLink className="flex items-center gap-2.5 text-ink" href="#/">
-          <FamilyMark label={t("brand.wordmark")} product="design" size={28} />
-          <Wordmark className="max-[359px]:hidden">{t("brand.wordmark")}</Wordmark>
-        </BareLink>
-      }
-      center={
-        <Tabs
-          ariaLabel={t("nav.components")}
-          onSelect={onNavSelect}
-          selected={activeNavId}
-          tabs={navLinks.map((l) => ({ id: l.id, label: l.label }))}
-          variant="underline"
+      header={
+        <SiteNav
+          actions={
+            <>
+              <button
+                aria-label={t("search.title")}
+                className="inline-flex size-9 shrink-0 items-center justify-center gap-2 rounded-full text-ink-2 transition-all dur-base ease-spring hover:bg-surface-2 hover:text-ink active:scale-[0.975] active:dur-press xl:w-auto xl:border xl:border-line xl:bg-surface xl:px-3.5 xl:shadow-card xl:hover:border-accent-strong/40 xl:hover:text-ink xl:hover:shadow-pop"
+                onClick={() => setSearchOpen(true)}
+                title={t("search.title")}
+                type="button"
+              >
+                <Search aria-hidden="true" className="size-4 shrink-0" />
+                <span className="hidden xl:inline">{t("search.title")}</span>
+                <span aria-hidden="true" className="hidden items-center gap-1 xl:inline-flex">
+                  <Kbd>{IS_MAC ? "⌘" : "Ctrl"}</Kbd>
+                  <Kbd>K</Kbd>
+                </span>
+              </button>
+              <InstallAppButton />
+              <ThemeToggle variant="dynamic" />
+              <LanguageToggle label={langLabel} onClick={langCycle} />
+            </>
+          }
+          brand={
+            <BareLink className="group flex items-center text-ink" href="#/">
+              <Wordmark>{t("brand.wordmark")}</Wordmark>
+            </BareLink>
+          }
+          collapseKey={route}
+          items={siteNavItems}
+          linkComponent={SiteNavHashLink}
+          menuId="pg-site-menu"
         />
       }
-      centerClass="hidden lg:block"
-      actions={
-        <>
-          <button
-            aria-label={t("search.title")}
-            className={cn(SEARCH_TRIGGER, "size-9 justify-center px-0 sm:w-auto sm:px-3.5")}
-            onClick={() => setSearchOpen(true)}
-            title={t("search.title")}
-            type="button"
-            {...searchSheen}
-          >
-            <Search aria-hidden="true" className="size-4 shrink-0" />
-            <span className="hidden sm:inline">{t("search.title")}</span>
-            <span aria-hidden="true" className="hidden items-center gap-1 xl:flex">
-              <Kbd>{IS_MAC ? "⌘" : "Ctrl"}</Kbd>
-              <Kbd>K</Kbd>
-            </span>
-          </button>
-          <IconButton label={themeLabel} onClick={themeCycle} title={themeLabel}>
-            <ThemeGlyph aria-hidden="true" className="size-4" />
-          </IconButton>
-          <LanguageToggle
-            label={langLabel}
-            onValueChange={(v) => setPref(v as LangPref)}
-            options={[
-              { value: "system", label: t("header.langSystem") },
-              { value: "en", label: "English" },
-              { value: "zh", label: t("header.langZh") },
-            ]}
-            value={pref}
-          />
-        </>
-      }
-      menu={<SidebarNav currentRoute={currentRoute} variant="sheet" />}
-      menuLabel={t("nav.components")}
       skipLabel
     >
-      {current ? (
+      {isCatalogRoute ? (
+        <ComponentDirectoryPage />
+      ) : current ? (
         <PageFrame aside={<SidebarNav currentRoute={currentRoute} variant="rail" />} width="full">
           {/* Editorial page header */}
           <header className="border-b border-line pb-7">
@@ -262,10 +262,7 @@ export function App() {
                 <ChevronRight aria-hidden="true" className="size-3.5" />
                 <span>{t(current.group.nameKey)}</span>
               </nav>
-              <a
-                className="text-xs font-medium text-accent hover:text-accent-hover"
-                href="#/?section=landing-directory"
-              >
+              <a className="text-xs font-medium text-accent hover:text-accent-hover" href="#/components">
                 {t("ui.backToCatalog")}
               </a>
             </div>
