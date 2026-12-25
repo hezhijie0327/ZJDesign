@@ -14,9 +14,12 @@ import {
   type AiSourceMeta,
   type AiUsage,
   CallResults,
+  DebugArgs,
+  DebugFeed,
   DecisionsCard,
   OverviewCard,
   OverviewTrigger,
+  ReadMarkdown,
   ThinkScroll,
 } from "@hezhijie0327/zjdesign/ai";
 import { OUTLINE_PILL } from "@hezhijie0327/zjdesign/styles";
@@ -606,7 +609,7 @@ export function ThinkScrollDemo() {
 
 export function AiCallRowDemo() {
   const { t } = useT();
-  const [openRow, setOpenRow] = useState<"browse" | "search" | null>(null);
+  const [openRow, setOpenRow] = useState<"browse" | "search" | null>("search");
   const [debugRow, setDebugRow] = useState<"browse" | "search" | null>(null);
   return (
     <DemoCard>
@@ -666,6 +669,15 @@ export function AiCallRowDemo() {
             <p className="px-1 py-1 text-xs text-ink-3">{t("demo.ai.browseNote")}</p>
           </CallRow>
         </div>
+      </DemoRow>
+      <DemoRow label={t("demo.ai.rowWireDebugPanes")}>
+        <div className="grid gap-4 md:grid-cols-2">
+          <DebugArgs rawArgs={JSON.stringify(SEARCH_CALL.args, null, 2)} />
+          <DebugFeed error feed={BROWSE_CALL.raw ?? ""} />
+        </div>
+      </DemoRow>
+      <DemoRow label={t("demo.ai.rowWireReadMarkdown")}>
+        <ReadMarkdown text="**Receipt digest** — cross-checked `tokens.css` and `fragments.ts` against the spec." />
       </DemoRow>
     </DemoCard>
   );

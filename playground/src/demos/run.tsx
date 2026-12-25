@@ -7,6 +7,7 @@ import {
   Segmented,
   Switch,
 } from "@hezhijie0327/zjdesign";
+import { type AiSearchStage, PhaseStrip as AiStageStrip } from "@hezhijie0327/zjdesign/ai";
 import { cn, META } from "@hezhijie0327/zjdesign/styles";
 import { ListTodo } from "lucide-react";
 import { useState } from "react";
@@ -17,6 +18,7 @@ export function RunHeaderDemo() {
   const { t } = useT();
   const [current, setCurrent] = useState("research");
   const [state, setState] = useState<PhaseStripState>("streaming");
+  const [aiStage, setAiStage] = useState<AiSearchStage>("research");
   const phases = [
     { key: "plan", label: t("demo.run.phasePlan") },
     { key: "research", label: t("demo.run.phaseResearch") },
@@ -55,6 +57,23 @@ export function RunHeaderDemo() {
               onChange={setCurrent}
               options={phases.map((phase) => ({ value: phase.key, label: phase.label }))}
               value={current}
+            />
+          </div>
+        </DemoRow>
+        <DemoRow label={t("demo.run.aiStageStripLabel")}>
+          <div className="space-y-3">
+            <AiStageStrip stage={aiStage} state={state} />
+            <Segmented
+              label={t("demo.run.aiStageStripLabel")}
+              onChange={(value) => setAiStage(value as AiSearchStage)}
+              options={[
+                { value: "ideate", label: t("demo.run.stageIdeate") },
+                { value: "plan", label: t("demo.run.phasePlan") },
+                { value: "research", label: t("demo.run.phaseResearch") },
+                { value: "write", label: t("demo.run.phaseWrite") },
+              ]}
+              size="sm"
+              value={aiStage}
             />
           </div>
         </DemoRow>

@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "@hezhijie0327/zjdesign": "workspace:*",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
     "jszip": "^3.10.2",
     "lucide-react": "^1.94.0",
     "pptxgenjs-plus": "^4.4.2",

@@ -20,6 +20,7 @@ function demo(file: string, exportName: string): ComponentType {
   return lazy(async () => ({ default: (await loader())[exportName] as ComponentType }));
 }
 
+import { DEMO_COMPONENTS } from "./demoComponents.ts";
 import type { StringKey } from "./i18n/en.ts";
 
 export interface DemoEntry {
@@ -30,6 +31,10 @@ export interface DemoEntry {
   titleKey: StringKey;
   descKey: StringKey;
   component: ComponentType;
+  /** Public component tokens showcased on this page (populated from DEMO_COMPONENTS). */
+  components?: readonly string[];
+  /** Package subpath this demo primarily documents ("." = main entry). */
+  subpath?: string;
 }
 
 export interface DemoGroup {
@@ -38,7 +43,7 @@ export interface DemoGroup {
   demos: DemoEntry[];
 }
 
-export const GROUPS: DemoGroup[] = [
+const RAW_GROUPS: DemoGroup[] = [
   {
     id: "tokens",
     nameKey: "section.tokens",
@@ -70,6 +75,36 @@ export const GROUPS: DemoGroup[] = [
         titleKey: `demoTitle.tokens.motion` as StringKey,
         descKey: "demo.tokens.motion",
         component: demo("tokens", "MotionDemo"),
+      },
+      {
+        id: "fragments",
+        title: "Fragments (styles)",
+        titleKey: "demoTitle.tokens.fragments",
+        descKey: "demo.tokens.fragments",
+        subpath: "./styles",
+        component: demo("fragments-lab", "FragmentsLabDemo"),
+      },
+    ],
+  },
+  {
+    id: "i18n",
+    nameKey: "section.i18n",
+    demos: [
+      {
+        id: "lab",
+        title: "i18n Lab",
+        titleKey: "demoTitle.i18n.lab",
+        descKey: "demo.i18n.lab",
+        subpath: "./i18n",
+        component: demo("i18n-lab", "I18nLabDemo"),
+      },
+      {
+        id: "format",
+        title: "Locale format & collation",
+        titleKey: "demoTitle.i18n.format",
+        descKey: "demo.i18n.format",
+        subpath: ".",
+        component: demo("i18n-format", "LocaleFormatDemo"),
       },
     ],
   },
@@ -313,6 +348,20 @@ export const GROUPS: DemoGroup[] = [
         titleKey: `demoTitle.misc2.carousel` as StringKey,
         descKey: "demo.misc2.carouselDesc",
         component: demo("misc2", "CarouselDemo"),
+      },
+      {
+        id: "time-picker",
+        title: "TimePicker",
+        titleKey: "demoTitle.forms.timePicker",
+        descKey: "demo.forms.timePickerDesc",
+        component: demo("controls-extra", "TimePickerShowcaseDemo"),
+      },
+      {
+        id: "action-dock",
+        title: "ActionDock",
+        titleKey: "demoTitle.actions.actionDock",
+        descKey: "demo.actions.actionDock",
+        component: demo("controls-extra", "ActionDockShowcaseDemo"),
       },
     ],
   },
@@ -626,6 +675,27 @@ export const GROUPS: DemoGroup[] = [
         titleKey: `demoTitle.misc2.serviceIcon` as StringKey,
         descKey: "demo.misc2.serviceIconDesc",
         component: demo("misc2", "ServiceIconDemo"),
+      },
+      {
+        id: "tag-graph",
+        title: "TagGraphCard",
+        titleKey: "demoTitle.data.tagGraph",
+        descKey: "demo.data.tagGraphDesc",
+        component: demo("paper-showcase", "TagGraphShowcaseDemo"),
+      },
+      {
+        id: "chip-actions",
+        title: "ClickToCopy, CapChip & Snippet",
+        titleKey: "demoTitle.data.chipActions",
+        descKey: "demo.data.chipActionsDesc",
+        component: demo("controls-extra", "ChipActionsShowcaseDemo"),
+      },
+      {
+        id: "dashboard-parts",
+        title: "Dashboard primitives",
+        titleKey: "demoTitle.data.dashboardParts",
+        descKey: "demo.data.dashboardPartsDesc",
+        component: demo("dashboard-extra", "DashboardPrimitivesDemo"),
       },
     ],
   },
@@ -1068,6 +1138,14 @@ export const GROUPS: DemoGroup[] = [
         titleKey: `demoTitle.display.notFound` as StringKey,
         component: demo("editorial", "NotFoundDemo"),
       },
+      {
+        id: "form-dialog",
+        title: "FormDialog",
+        titleKey: "demoTitle.overlay.formDialog",
+        descKey: "demo.overlay.formDialog",
+        subpath: ".",
+        component: demo("controls-extra", "FormDialogShowcaseDemo"),
+      },
     ],
   },
   {
@@ -1207,6 +1285,30 @@ export const GROUPS: DemoGroup[] = [
         descKey: "demo.editor.tiptapDesc",
         component: demo("editor2", "TipTapEditorDemo"),
       },
+      {
+        id: "streaming-engine",
+        title: "StreamingMarkdown engine",
+        titleKey: "demoTitle.markdown.streamingEngine",
+        descKey: "demo.markdown.streamingEngine",
+        subpath: "./markdown",
+        component: demo("markdown-extra", "StreamingMarkdownLabDemo"),
+      },
+      {
+        id: "block-islands",
+        title: "Markdown blocks & islands",
+        titleKey: "demoTitle.markdown.blockIslands",
+        descKey: "demo.markdown.blockIslands",
+        subpath: "./markdown",
+        component: demo("markdown-extra", "MarkdownBlocksDemo"),
+      },
+      {
+        id: "editor-chrome",
+        title: "Editor chrome & palettes",
+        titleKey: "demoTitle.editor.chrome",
+        descKey: "demo.editor.chromeDesc",
+        subpath: "./editor",
+        component: demo("editor-chrome", "EditorChromeShowcaseDemo"),
+      },
     ],
   },
   {
@@ -1275,6 +1377,30 @@ export const GROUPS: DemoGroup[] = [
         descKey: "demo.display.authorCard",
         titleKey: `demoTitle.display.authorCard` as StringKey,
         component: demo("editorial", "AuthorCardDemo"),
+      },
+      {
+        id: "polaroid",
+        title: "PolaroidCard & ReceiptCard",
+        titleKey: "demoTitle.scenes.polaroid",
+        descKey: "demo.scenes.polaroidDesc",
+        subpath: ".",
+        component: demo("paper-showcase", "PolaroidShowcaseDemo"),
+      },
+      {
+        id: "poster-share",
+        title: "PosterShareSheet",
+        titleKey: "demoTitle.scenes.posterShare",
+        descKey: "demo.scenes.posterShareDesc",
+        subpath: ".",
+        component: demo("paper-showcase", "PosterShareShowcaseDemo"),
+      },
+      {
+        id: "sealed-dossier",
+        title: "SealedDossier",
+        titleKey: "demoTitle.scenes.sealedDossier",
+        descKey: "demo.scenes.sealedDossierDesc",
+        subpath: ".",
+        component: demo("paper-showcase", "SealedDossierShowcaseDemo"),
       },
     ],
   },
@@ -1372,6 +1498,38 @@ export const GROUPS: DemoGroup[] = [
         titleKey: `demoTitle.misc2.chatBits` as StringKey,
         descKey: "demo.misc2.chatBitsDesc",
         component: demo("misc2", "ChatBitsDemo"),
+      },
+      {
+        id: "clarify-parts",
+        title: "ClarifyGate & AI primitives",
+        titleKey: "demoTitle.ai.clarifyParts",
+        descKey: "demo.ai.clarifyParts",
+        subpath: "./ai",
+        component: demo("ai-extra", "AiClarifyPartsDemo"),
+      },
+      {
+        id: "browse-parts",
+        title: "Browser parts & takeover",
+        titleKey: "demoTitle.ai.browseParts",
+        descKey: "demo.ai.browseParts",
+        subpath: "./ai",
+        component: demo("ai-extra", "AiBrowsePartsDemo"),
+      },
+      {
+        id: "documents",
+        title: "ReportPaper, DocumentView & DeckView",
+        titleKey: "demoTitle.ai.documents",
+        descKey: "demo.ai.documents",
+        subpath: "./ai",
+        component: demo("ai-extra", "AiDocumentsDemo"),
+      },
+      {
+        id: "chat-parts",
+        title: "ChatHeader, SendButton & ComposerShell",
+        titleKey: "demoTitle.ai.chatParts",
+        descKey: "demo.chat.partsDesc",
+        subpath: "./chat",
+        component: demo("chat-parts", "ChatPartsShowcaseDemo"),
       },
     ],
   },
@@ -1511,6 +1669,42 @@ export const GROUPS: DemoGroup[] = [
         descKey: "demo.results.imageGrid",
         component: demo("results", "ResultsImageGridDemo"),
       },
+      {
+        id: "view-layouts",
+        title: "ResultsView & layouts",
+        titleKey: "demoTitle.results.viewLayouts",
+        descKey: "demo.results.viewLayouts",
+        component: demo("results-layouts", "ResultsViewShowcaseDemo"),
+      },
+      {
+        id: "card-gallery",
+        title: "Specialized result cards",
+        titleKey: "demoTitle.results.cardGallery",
+        descKey: "demo.results.cardGallery",
+        component: demo("results-layouts", "ResultsCardsGalleryDemo"),
+      },
+      {
+        id: "tile-anatomy",
+        title: "Tile & card parts anatomy",
+        titleKey: "demoTitle.results.tileAnatomy",
+        descKey: "demo.results.tileAnatomy",
+        component: demo("results-layouts", "ResultsTileAnatomyDemo"),
+      },
+      {
+        id: "empty-meta",
+        title: "Empty states & suggestions",
+        titleKey: "demoTitle.results.emptyMeta",
+        descKey: "demo.results.emptyMeta",
+        component: demo("results-empty", "ResultsEmptyAndMetaDemo"),
+      },
+      {
+        id: "map-cards",
+        title: "MapCard & MapResult",
+        titleKey: "demoTitle.results.mapCards",
+        descKey: "demo.results.mapCards",
+        subpath: "./results/map",
+        component: demo("results-map", "ResultsMapShowcaseDemo"),
+      },
     ],
   },
   {
@@ -1587,6 +1781,14 @@ export const GROUPS: DemoGroup[] = [
         titleKey: `demoTitle.media.failedImage` as StringKey,
         component: demo("editorial", "FailedImageDemo"),
       },
+      {
+        id: "lightbox-direct",
+        title: "Lightbox & LightboxViewer",
+        titleKey: "demoTitle.media.lightboxDirect",
+        descKey: "demo.media.lightboxDirect",
+        subpath: "./media",
+        component: demo("media-lightbox", "DirectLightboxShowcaseDemo"),
+      },
     ],
   },
   {
@@ -1641,6 +1843,14 @@ export const GROUPS: DemoGroup[] = [
         titleKey: `demoTitle.misc2.console` as StringKey,
         descKey: "demo.misc2.consoleDesc",
         component: demo("misc2", "ConsoleDemo"),
+      },
+      {
+        id: "panel-header",
+        title: "PanelHeader",
+        titleKey: "demoTitle.layout.panelHeader",
+        descKey: "demo.layout.panelHeaderDesc",
+        subpath: ".",
+        component: demo("controls-extra", "PanelHeaderShowcaseDemo"),
       },
     ],
   },
@@ -1709,6 +1919,14 @@ export const GROUPS: DemoGroup[] = [
         descKey: "demo.virtualInput.touchpad",
         titleKey: `demoTitle.virtualInput.touchpad` as StringKey,
         component: demo("virtual-input", "TouchpadDemo"),
+      },
+      {
+        id: "floating-touchpad",
+        title: "FloatingTouchpad",
+        titleKey: "demoTitle.virtualInput.floatingTouchpad",
+        descKey: "demo.virtualInput.floatingTouchpadDesc",
+        subpath: "./touchpad",
+        component: demo("virtual-extra", "FloatingTouchpadShowcaseDemo"),
       },
     ],
   },
@@ -1810,6 +2028,51 @@ export const GROUPS: DemoGroup[] = [
   },
 ];
 
+/** Default documented subpath per group (entries can override). */
+const GROUP_SUBPATHS: Record<string, string> = {
+  tokens: "./tokens",
+  atoms: ".",
+  controls: ".",
+  navigation: ".",
+  data: ".",
+  charts: ".",
+  feedback: ".",
+  markdown: "./markdown",
+  scenes: ".",
+  ai: "./ai",
+  paper: "./paper",
+  results: "./results",
+  media: "./media",
+  layout: "./layout",
+  print: "./print",
+  "virtual-input": "./keyboard",
+  crypto: "./crypto",
+  brand: "./brand",
+  i18n: "./i18n",
+};
+
+/** The public registry: entries enriched with their covered-component list
+ *  and documented package subpath. Route ids are stable deep links. */
+export const GROUPS: DemoGroup[] = RAW_GROUPS.map((group) => ({
+  ...group,
+  demos: group.demos.map((entry) => ({
+    ...entry,
+    components: entry.components ?? DEMO_COMPONENTS[`${group.id}/${entry.id}`] ?? [],
+    subpath: entry.subpath ?? GROUP_SUBPATHS[group.id] ?? ".",
+  })),
+}));
+
+export interface FlatDemoItem {
+  group: DemoGroup;
+  entry: DemoEntry;
+  /** "<groupId>/<demoId>" — the hash route body */
+  route: string;
+}
+
+export const FLAT_DEMOS: FlatDemoItem[] = GROUPS.flatMap((group) =>
+  group.demos.map((entry) => ({ group, entry, route: `${group.id}/${entry.id}` })),
+);
+
 export interface DemoRoute {
   group: DemoGroup;
   entry: DemoEntry;
@@ -1817,7 +2080,9 @@ export interface DemoRoute {
 
 /** Parse "#/<groupId>/<demoId>" — null means the index page. */
 export function resolveRoute(route: string): DemoRoute | null {
-  const [groupId, demoId] = route.split("/");
+  const cleanRoute = route.replace(/^#\/?/, "").replace(/\?.*$/, "").replace(/\/+$/, "");
+  const [groupId, demoId] = cleanRoute.split("/");
+  if (!groupId || !demoId) return null;
   const group = GROUPS.find((g) => g.id === groupId);
   const entry = group?.demos.find((d) => d.id === demoId);
   return group && entry ? { group, entry } : null;

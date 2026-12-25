@@ -1,14 +1,14 @@
-// UI copy dictionaries: EN (lib/i18n/en.ts) is the baseline; other locales fall
-// back to the EN key by key. Three preference states — system (follow the
-// browser language) / en / zh — cycled by the header toggle and persisted in
-// localStorage ("zj-design-lang"), the family i18n contract.
+// UI copy dictionaries: EN (lib/i18n/en.ts, composed from ./i18n/en/*.ts) is the
+// baseline; ZH (./zh.ts + ./zh/*.ts) is type-checked against every StringKey.
+// Three preference states — system (follow the browser language) / en / zh —
+// persisted in localStorage ("zj-design-lang"), the family i18n contract.
 
 import { LocaleProvider } from "@hezhijie0327/zjdesign/i18n";
-import { createContext, type ReactNode, useContext, useMemo, useState } from "react";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { EN, type StringKey } from "./i18n/en.ts";
 import { ZH } from "./i18n/zh.ts";
 
-type Translate = (key: StringKey) => string;
+type Translate = (key: StringKey, params?: Record<string, string | number>) => string;
 
 export type LangPref = "system" | "en" | "zh";
 export type Lang = "en" | "zh";
@@ -50,6 +50,8 @@ export interface I18n {
   /** the resolved UI language */
   lang: Lang;
   t: Translate;
+  /** set a specific preference and persist it */
+  setPref: (next: LangPref) => void;
   /** advance the preference cycle and persist it */
   cycle: () => void;
 }
@@ -57,20 +59,35 @@ export interface I18n {
 const I18nContext = createContext<I18n | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [pref, setPref] = useState<LangPref>(readLangPref);
+  const [pref, setPrefState] = useState<LangPref>(readLangPref);
   const lang = resolveLang(pref);
+
+  const setPref = useCallback((next: LangPref) => {
+    storeLangPref(next);
+    setPrefState(next);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  }, [lang]);
+
   const value = useMemo<I18n>(
     () => ({
       pref,
       lang,
-      t: (key) => CATALOGS[lang][key] ?? EN[key],
-      cycle: () => {
-        const next = NEXT_PREF[pref];
-        storeLangPref(next);
-        setPref(next);
+      t: (key, params) => {
+        let text: string = CATALOGS[lang][key] ?? EN[key] ?? key;
+        if (params) {
+          for (const [name, value] of Object.entries(params)) {
+            text = text.replaceAll(`{${name}}`, String(value));
+          }
+        }
+        return text;
       },
+      setPref,
+      cycle: () => setPref(NEXT_PREF[pref]),
     }),
-    [pref, lang],
+    [pref, lang, setPref],
   );
   return (
     <LocaleProvider locale={lang === "zh" ? "zh-CN" : "en"} syncDocumentLang={false}>

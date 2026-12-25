@@ -17,6 +17,8 @@ export interface SelectProps {
   disabled?: boolean;
   invalid?: boolean;
   className?: string;
+  /** Menu panel class override (forwarded to Dropdown) — pass z-110 to float above a z-100 Modal scrim */
+  menuClassName?: string;
   /** Accessible label */
   label: string;
 }
@@ -35,6 +37,7 @@ export function Select({
   disabled,
   invalid,
   className,
+  menuClassName,
   label,
 }: SelectProps) {
   const [inner, setInner] = useState(defaultValue);
@@ -46,6 +49,7 @@ export function Select({
       disabled={disabled}
       invalid={invalid}
       label={label}
+      menuClassName={menuClassName}
       onChange={(next) => {
         if (value === undefined) setInner(next);
         onValueChange?.(next);

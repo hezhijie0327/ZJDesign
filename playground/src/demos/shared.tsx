@@ -1,5 +1,14 @@
 import { CopyButton } from "@hezhijie0327/zjdesign";
-import { CARD, CHIP_OUTLINE, CHIP_OUTLINE_ACTIVE, CHIP_OUTLINE_IDLE, cn, META } from "@hezhijie0327/zjdesign/styles";
+import {
+  CARD,
+  CHIP_OUTLINE,
+  CHIP_OUTLINE_ACTIVE,
+  CHIP_OUTLINE_IDLE,
+  cn,
+  INPUT,
+  INPUT_IDLE,
+  META,
+} from "@hezhijie0327/zjdesign/styles";
 import type { ReactNode } from "react";
 import { useState } from "react";
 
@@ -13,8 +22,13 @@ export function DemoCard({ children, className }: { children: ReactNode; classNa
 /** A labelled subsection inside a demo (variant groups, states rows). */
 export function DemoRow({ label, children }: { label?: string; children: ReactNode }) {
   return (
-    <div className="border-t border-line/60 pt-4 [&:first-child]:border-t-0 [&:first-child]:pt-0">
-      {label ? <p className="mb-3 font-mono text-xs text-ink-3">{label}</p> : null}
+    <div className="border-t border-line/70 pt-5 [&:first-child]:border-t-0 [&:first-child]:pt-0">
+      {label ? (
+        <p className={cn(META, "mb-3 flex items-center gap-2 text-ink-2")}>
+          <span aria-hidden="true" className="h-3 w-0.5 rounded-full bg-accent-strong" />
+          {label}
+        </p>
+      ) : null}
       {children}
     </div>
   );
@@ -34,17 +48,19 @@ export function VariantGrid({
     cols === 2
       ? "grid-cols-1 sm:grid-cols-2"
       : cols === 4
-        ? "grid-cols-2 lg:grid-cols-4"
+        ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
         : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
   return (
     <div className={cn("grid gap-4", tier)}>
       {items.map((item) => (
         <figure
-          className="flex min-w-0 flex-col items-center gap-3 rounded-field border border-line/60 bg-surface-2/40 p-5"
+          className="flex min-w-0 flex-col items-center gap-3 rounded-field border border-line bg-surface-2/35 p-4"
           key={item.caption}
         >
-          <div className="flex min-h-12 w-full flex-1 items-center justify-center">{item.node}</div>
-          <figcaption className={cn(META, "text-center")}>{item.caption}</figcaption>
+          <div className="flex min-h-20 w-full flex-1 flex-wrap items-center justify-center gap-2.5">{item.node}</div>
+          <figcaption className="rounded-full border border-line/70 bg-surface px-2.5 py-0.5 text-center font-mono text-xs text-ink-3">
+            {item.caption}
+          </figcaption>
         </figure>
       ))}
     </div>
@@ -86,7 +102,7 @@ export function KnobPanel({
     onConfigChange({ ...config, [key]: value });
   };
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-line bg-surface-2/40 p-3">
       {specs.map((spec) => {
         if (spec.type === "boolean") {
           const on = Boolean(config[spec.key]);
@@ -132,7 +148,7 @@ export function KnobPanel({
             <label className="flex items-center gap-1.5" key={spec.key}>
               <span className={META}>{spec.label}</span>
               <input
-                className="h-8 w-16 rounded-field border border-line bg-surface px-2 font-mono text-control text-ink outline-none focus:border-accent"
+                className={cn(INPUT, INPUT_IDLE, "h-8 w-20 px-2 font-mono text-control")}
                 max={spec.max}
                 min={spec.min}
                 onChange={(event) => set(spec.key, Number(event.target.value))}
@@ -147,7 +163,7 @@ export function KnobPanel({
           <label className="flex items-center gap-1.5" key={spec.key}>
             <span className={META}>{spec.label}</span>
             <input
-              className="h-8 w-32 rounded-field border border-line bg-surface px-2.5 text-control text-ink outline-none focus:border-accent"
+              className={cn(INPUT, INPUT_IDLE, "h-8 w-36 px-2.5 text-control")}
               onChange={(event) => set(spec.key, event.target.value)}
               type="text"
               value={String(config[spec.key] ?? "")}
@@ -186,7 +202,7 @@ export function CodeSnippet({ code, lang }: { code: string; lang?: string }) {
     <div className="overflow-hidden rounded-card border border-line bg-code-bg">
       <div className="flex h-9 items-center justify-between border-b border-line/60 px-3">
         <span className="font-mono text-xs text-ink-3">{lang ?? "tsx"}</span>
-        <CopyButton label="Copy" value={code} variant="icon" />
+        <CopyButton value={code} variant="icon" />
       </div>
       <pre className="m-0 overflow-x-auto bg-transparent p-3 font-mono text-xs leading-relaxed text-code-fg">
         <code>{code}</code>

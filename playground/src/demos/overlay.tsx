@@ -7,6 +7,7 @@ import {
   Drawer,
   IconButton,
   LightboxRoot,
+  MobileMenu,
   Modal,
   PasswordSignInDialog,
   Popover,
@@ -119,40 +120,43 @@ export function CollapseDemo() {
 export function MobileMenuDemo() {
   const { t } = useT();
   const [open, setOpen] = useState(false);
+  const links = [
+    { href: "#/controls/button", key: "controls" },
+    { href: "#/charts/line-chart", key: "charts" },
+    { href: "#/markdown/markdown", key: "editor" },
+  ] as const;
   return (
     <DemoCard>
-      <p className="mb-3 text-xs text-ink-3">{t("overlay.burgerNote")}</p>
-      <div className="flex items-center justify-between border-line/70 border-b pb-2">
-        <span className="font-serif text-lg font-semibold text-ink">Demo</span>
-        <IconButton
-          aria-expanded={open}
-          label={t("overlay.burger")}
-          onClick={() => {
-            setOpen((v) => !v);
-          }}
-        >
-          {open ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
-        </IconButton>
-      </div>
-      <Collapse open={open}>
-        <nav aria-label={t("overlay.burger")} className="py-2">
-          <ul className={DIVIDE_LIST}>
-            {(
-              [
-                { href: "#/controls", key: "controls" },
-                { href: "#/charts", key: "charts" },
-                { href: "#/editor", key: "editor" },
-              ] as const
-            ).map((item) => (
-              <li className={LIST_ROW} key={item.key}>
-                <a className="text-sm text-ink-2 hover:text-accent" href={item.href}>
-                  {t(`demo.overlay.burger_${item.key}`)}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </Collapse>
+      <DemoRow label={t("demo.overlay.mobileMenuLabel")}>
+        <div className="flex items-center justify-between rounded-field border border-line bg-bg px-4 py-2.5">
+          <span className="font-serif text-base font-semibold text-ink">ZJBlog</span>
+          <IconButton aria-expanded={open} label={t("overlay.burger")} onClick={() => setOpen((v) => !v)}>
+            {open ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
+          </IconButton>
+        </div>
+      </DemoRow>
+      <MobileMenu
+        label={t("overlay.burger")}
+        maxHeightClass="max-h-72"
+        onClose={() => setOpen(false)}
+        open={open}
+        topClass="top-14"
+      >
+        <ul className={DIVIDE_LIST}>
+          {links.map((item) => (
+            <li key={item.key}>
+              <a
+                className="block rounded-field px-3 py-2.5 text-sm text-ink transition-colors hover:bg-surface-2 hover:text-accent"
+                href={item.href}
+                onClick={() => setOpen(false)}
+              >
+                {t(`demo.overlay.burger_${item.key}`)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </MobileMenu>
+      <p className="mt-3 text-xs text-ink-3">{t("demo.overlay.mobileMenu")}</p>
     </DemoCard>
   );
 }

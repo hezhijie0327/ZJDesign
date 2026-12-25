@@ -6,7 +6,7 @@
     <meta name="description" content="The ZJ family design system: warm paper, ink, amber gold." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#faf9f6" />
+    <meta name="theme-color" content="#f6f5f2" />
     <title>ZJDesign</title>
     <script>
       // theme bootstrap (THEME_BOOTSTRAP pattern, inlined for first paint)
@@ -19,6 +19,9 @@
           if (d) r.classList.add("dark");
           if (s === "black") r.classList.add("black");
           r.setAttribute("data-theme-mode", s);
+          const lang = localStorage.getItem("zj-design-lang");
+          const zh = lang === "zh" || (lang !== "en" && navigator.language.toLowerCase().startsWith("zh"));
+          r.lang = zh ? "zh-CN" : "en";
         } catch {}
       })();
     </script>

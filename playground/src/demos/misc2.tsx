@@ -2,9 +2,11 @@ import {
   ActionIconGroup,
   AgentSkillCard,
   BentoGrid,
+  Button,
   ButtonGroup,
   Carousel,
   CodeEditor,
+  CodeShowcase,
   ColorScales,
   Combobox,
   ConsoleShell,
@@ -14,6 +16,7 @@ import {
   Hero,
   IconButton,
   ImageSelect,
+  InstallAppButton,
   InstallBanner,
   LabelWithKey,
   LogoMarquee,
@@ -28,8 +31,8 @@ import {
   Tabs,
   toast,
 } from "@hezhijie0327/zjdesign";
-import { LoadingDots } from "@hezhijie0327/zjdesign/chat";
-import { Bell, BookOpen, Box, Compass, Home, Settings } from "lucide-react";
+import { ChatHeader, LoadingDots } from "@hezhijie0327/zjdesign/chat";
+import { Bell, BookOpen, Box, Compass, Home, MoreHorizontal, Settings } from "lucide-react";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
@@ -262,25 +265,27 @@ export function AwesomeDemo() {
   const { t } = useT();
   return (
     <div className="space-y-6">
-      <DemoCard className="!p-0">
-        <GridBackground>
+      <DemoCard className="relative overflow-hidden p-0">
+        <GridBackground className="pointer-events-none absolute inset-0">{null}</GridBackground>
+        <div className="relative">
           <Hero
             actions={
-              <button
-                className="rounded-full bg-accent-strong px-5 py-2.5 text-sm font-medium text-accent-contrast"
-                type="button"
-              >
-                {t("demo.misc2.heroCta")}
-              </button>
+              <>
+                <Button variant="primary" onClick={() => toast(t("toast.done"), "ok")}>
+                  {t("demo.misc2.heroCta")}
+                </Button>
+                <Button onClick={() => toast(t("demo.misc2.heroLead"))}>{t("home.ctaBrowse")}</Button>
+              </>
             }
-            eyebrow="ZJDesign"
+            eyebrow="ZJDesign · Awesome"
             lead={t("demo.misc2.heroLead")}
             title={t("demo.misc2.heroTitle")}
           />
-        </GridBackground>
+        </div>
       </DemoCard>
       <DemoCard>
         <FeatureGrid
+          className="py-0"
           items={[
             { icon: <Box />, title: t("demo.misc2.feat1"), description: t("demo.misc2.feat1Desc") },
             { icon: <Compass />, title: t("demo.misc2.feat2"), description: t("demo.misc2.feat2Desc") },
@@ -288,24 +293,37 @@ export function AwesomeDemo() {
           ]}
         />
       </DemoCard>
-      <DemoCard>
-        <BentoGrid
-          cells={[
-            { content: <Statistic label={t("demo.misc2.bentoRuns")} value="12.8k" />, span: 2 },
-            { content: <Statistic label={t("demo.misc2.bentoModels")} tone="accent" value="18" />, span: 1 },
-            { content: <Statistic label={t("demo.misc2.bentoUptime")} value="99.9%" />, span: 1 },
-            { content: <Statistic label={t("demo.misc2.bentoCache")} value="41%" />, span: 2 },
-          ]}
-        />
-      </DemoCard>
-      <DemoCard>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <SpotlightCard>
-            <p className="text-sm font-medium text-ink">{t("demo.misc2.spotTitle")}</p>
-            <p className="mt-1 text-xs text-ink-2">{t("demo.misc2.spotDesc")}</p>
-          </SpotlightCard>
-          <AgentSkillCard description={t("demo.misc2.skillDesc")} name={t("demo.misc2.skillName")} usage="1.2k" />
-        </div>
+      <DemoCard className="space-y-4">
+        <DemoRow label="BentoGrid">
+          <BentoGrid
+            cells={[
+              { content: <Statistic label={t("demo.misc2.bentoRuns")} value="12.8k" />, span: 2 },
+              { content: <Statistic label={t("demo.misc2.bentoModels")} tone="accent" value="18" /> },
+              { content: <Statistic label={t("demo.misc2.bentoUptime")} value="99.9%" /> },
+              { content: <Statistic label={t("demo.misc2.bentoCache")} value="41%" />, span: 2 },
+            ]}
+          />
+        </DemoRow>
+        <DemoRow label="SpotlightCard & AgentSkillCard">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <SpotlightCard className="p-5">
+              <p className="text-sm font-medium text-ink">{t("demo.misc2.spotTitle")}</p>
+              <p className="mt-1 text-xs text-ink-2">{t("demo.misc2.spotDesc")}</p>
+            </SpotlightCard>
+            <AgentSkillCard
+              description={t("demo.misc2.skillDesc")}
+              name={t("demo.misc2.skillName")}
+              usage="1.2k"
+              onClick={() => toast(t("demo.misc2.skillName"), "ok")}
+            />
+          </div>
+        </DemoRow>
+        <DemoRow label="CodeShowcase">
+          <CodeShowcase
+            lang="tsx"
+            code={'import { Button } from "@hezhijie0327/zjdesign";\n\n<Button variant="primary">Get started</Button>'}
+          />
+        </DemoRow>
       </DemoCard>
       <DemoCard>
         <LogoMarquee
@@ -329,14 +347,7 @@ export function AwesomeDemo() {
         />
         <div className="mt-4">
           <InstallBanner
-            action={
-              <button
-                className="rounded-full bg-accent-strong px-4 py-2 text-[13px] font-medium text-accent-contrast"
-                type="button"
-              >
-                {t("demo.misc2.install")}
-              </button>
-            }
+            action={<InstallAppButton label={t("header.install")} />}
             description={t("demo.misc2.installDesc")}
             title={t("demo.misc2.installTitle")}
           />
@@ -351,23 +362,29 @@ export function ChatBitsDemo() {
   return (
     <DemoCard>
       <div className="space-y-5">
-        <DemoRow>
+        <DemoRow label="LoadingDots">
           <LoadingDots />
         </DemoRow>
         <DemoRow label={t("demo.misc2.chatHeader")}>
-          <div className="rounded-xl border border-line">
-            <div className="flex items-center gap-3 border-b border-line/70 px-4 py-3">
-              <span
-                aria-hidden="true"
-                className="grid size-8 place-items-center rounded-full bg-accent-soft text-accent"
-              >
-                <Box className="size-4" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-ink">{t("demo.misc2.chatTitle")}</p>
-                <p className="truncate text-xs text-ink-3">online</p>
-              </div>
-            </div>
+          <div className="overflow-hidden rounded-card border border-line">
+            <ChatHeader
+              icon={
+                <span
+                  aria-hidden="true"
+                  className="grid size-9 place-items-center rounded-full bg-accent-soft text-accent"
+                >
+                  <Box className="size-4" />
+                </span>
+              }
+              status={t("demo.chat.badgeLive")}
+              subtitle="glm-4.7-flash · context 12k"
+              title={t("demo.misc2.chatTitle")}
+              actions={
+                <IconButton label={t("demo.chat.more")}>
+                  <MoreHorizontal aria-hidden="true" className="size-4" />
+                </IconButton>
+              }
+            />
           </div>
         </DemoRow>
       </div>

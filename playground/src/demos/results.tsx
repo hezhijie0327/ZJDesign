@@ -5,6 +5,7 @@
 import { Button } from "@hezhijie0327/zjdesign";
 import type {
   AnswerData,
+  DirectAnswerData,
   GlobalData,
   InfoboxData,
   ResultItem,
@@ -12,6 +13,7 @@ import type {
   WeatherItem,
 } from "@hezhijie0327/zjdesign/results";
 import {
+  AnswerSurface,
   Answers,
   CalculatorAnswer,
   CardList,
@@ -411,6 +413,98 @@ export function InfoboxDemo() {
   );
 }
 
+const UNIT_DATA: Extract<DirectAnswerData, { kind: "unit_conversion" }> = {
+  kind: "unit_conversion",
+  from_value: "10",
+  from_unit: "km",
+  to_value: "6.21371",
+  to_unit: "mi",
+  units: [
+    { symbol: "km", to_si: 1000 },
+    { symbol: "m", to_si: 1 },
+    { symbol: "cm", to_si: 0.01 },
+    { symbol: "mi", to_si: 1609.344 },
+    { symbol: "ft", to_si: 0.3048 },
+  ],
+};
+
+const STOCK_ANSWER: AnswerData = {
+  template: "answer/stock.html",
+  answer: "186.40 +1.85%",
+  engine: "stock_quote",
+  url: "https://example.com/quote/zjs",
+  data: {
+    kind: "stock",
+    symbol: "ZJS",
+    name: "ZJ Systems",
+    market: "US",
+    exchange: "NASDAQ",
+    currency: "USD",
+    price: 186.4,
+    previous_close: 184.55,
+    change: 1.85,
+    change_percent: 1.0,
+    open: 184.8,
+    high: 187.2,
+    low: 184.1,
+    pe: 28.4,
+    market_cap: 4_680_000_000,
+    week52_high: 210,
+    week52_low: 132,
+    avg_volume: 1_240_000,
+    as_of_date: "2026-12-25",
+    as_of_time: "16:00",
+    ranges: {
+      "1D": {
+        labels: ["09:30", "10:30", "11:30", "12:30", "13:30", "14:30", "15:30"],
+        candles: [
+          [184.8, 185.2, 184.5, 185.0, 12000],
+          [185.0, 185.9, 184.9, 185.7, 14000],
+          [185.7, 186.1, 185.4, 185.8, 11000],
+          [185.8, 186.6, 185.6, 186.4, 15000],
+          [186.4, 186.9, 186.1, 186.6, 13000],
+          [186.6, 187.2, 186.3, 187.0, 16000],
+          [187.0, 187.1, 186.2, 186.4, 18000],
+        ],
+      },
+      "5D": {
+        labels: ["12-21", "12-22", "12-23", "12-24", "12-25"],
+        candles: [
+          [180.2, 182.0, 179.8, 181.5, 90000],
+          [181.5, 183.0, 181.2, 182.6, 95000],
+          [182.6, 185.0, 182.4, 184.55, 102000],
+          [184.55, 185.2, 184.0, 184.55, 88000],
+          [184.8, 187.2, 184.1, 186.4, 110000],
+        ],
+      },
+    },
+    range_bounds: { "1D": ["09:30", "15:30"], "5D": ["12-21", "12-25"] },
+  },
+};
+
+const TRANSLATION_ANSWER: AnswerData = {
+  template: "answer/translations.html",
+  engine: "lingva",
+  url: "https://lingva.ml/en/de/paper",
+  translations: [
+    {
+      text: "warmes Papier",
+      transliteration: "",
+      examples: ["Das warme Papier liegt auf dem Tisch."],
+      definitions: [],
+      synonyms: ["Papierbogen"],
+    },
+  ],
+};
+
+const UNIT_ANSWER: AnswerData = {
+  template: "answer/legacy.html",
+  answer: "10 km = 6.21371 mi",
+  engine: "plugin: unit_converter",
+  url: "",
+  data: UNIT_DATA,
+};
+
 export function AnswersDemo() {
   const { t } = useT();
   return (
@@ -420,6 +514,18 @@ export function AnswersDemo() {
       </DemoRow>
       <DemoRow label={t("demo.results.rowCalc")}>
         <CalculatorAnswer calc={{ expr: "12*(3+4)/7", value: 12 }} />
+      </DemoRow>
+      <DemoRow label={t("demo.results.rowStockTranslations")}>
+        <Answers answers={[STOCK_ANSWER, TRANSLATION_ANSWER]} query="paper" />
+      </DemoRow>
+      <DemoRow label={t("demo.results.rowUnit")}>
+        <Answers answers={[UNIT_ANSWER]} />
+      </DemoRow>
+      <DemoRow label={t("demo.results.rowAnswerCompact")}>
+        <div className="grid items-start gap-4 lg:grid-cols-2">
+          <AnswerSurface answer={{ kind: "unit_conversion", text: "10 km = 6.21371 mi", data: UNIT_DATA }} />
+          <AnswerSurface compact answer={{ kind: "unit_conversion", text: "10 km = 6.21371 mi", data: UNIT_DATA }} />
+        </div>
       </DemoRow>
     </DemoCard>
   );

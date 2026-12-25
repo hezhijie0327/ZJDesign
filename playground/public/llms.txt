@@ -1,3 +1,10 @@
 # ZJDesign playground
 
-The component showcase for the ZJ family design system (warm paper / ink / amber gold). Tokens, Tailwind fragments, hooks and React components.
+> The component showcase for the ZJ family design system (warm paper / ink / amber gold): tokens, Tailwind fragments, hooks, built-in i18n and React components.
+
+## Key pages
+
+- [Playground home and full component catalog](/)
+- [Design language spec (DESIGN.md)](https://github.com/hezhijie0327/ZJDesign/blob/main/DESIGN.md)
+- [Package README and consumer setup](https://github.com/hezhijie0327/ZJDesign/blob/main/README.md)
+- [Source repository](https://github.com/hezhijie0327/ZJDesign)

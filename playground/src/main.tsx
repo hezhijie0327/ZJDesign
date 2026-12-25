@@ -19,15 +19,27 @@ class ErrorBoundary extends Component<{ children?: ReactNode }, { error: Error |
   static getDerivedStateFromError(error: Error) {
     return { error };
   }
+  componentDidMount() {
+    window.addEventListener("hashchange", this.onHashReset);
+  }
+  componentWillUnmount() {
+    window.removeEventListener("hashchange", this.onHashReset);
+  }
+  onHashReset = () => {
+    if (this.state.error) this.setState({ error: null });
+  };
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error("Boundary:", error.message, info.componentStack?.slice(0, 300));
   }
   render() {
     if (this.state.error) {
       return (
-        <pre id="err-display" style={{ padding: 20, color: "red", whiteSpace: "pre-wrap" }}>
-          {String(this.state.error?.stack || this.state.error)}
-        </pre>
+        <div className="mx-auto my-10 max-w-3xl rounded-card border border-danger/50 bg-danger-soft p-5 text-danger">
+          <p className="font-serif text-lg font-semibold">Playground render error</p>
+          <pre id="err-display" className="mt-3 overflow-x-auto font-mono text-xs whitespace-pre-wrap">
+            {String(this.state.error?.stack || this.state.error)}
+          </pre>
+        </div>
       );
     }
     return this.props.children;
