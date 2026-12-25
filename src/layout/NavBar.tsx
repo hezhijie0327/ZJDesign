@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 
-import { cn, FRAME } from "../styles/index.ts";
+import { cn, MEASURE } from "../styles/index.ts";
 
 export interface NavBarProps {
   /** Left zone: the wordmark / brand (rendered before the actions) */
@@ -39,7 +39,7 @@ export function NavBar({ children, actions, center, centerClass = "hidden md:blo
         className,
       )}
     >
-      <div className={cn(FRAME, "flex h-14 items-center justify-between gap-3")}>
+      <div className={cn(MEASURE, "flex h-14 items-center justify-between gap-3")}>
         <div className="flex min-w-0 items-baseline">{children}</div>
         {center ? <div className={centerClass}>{center}</div> : null}
         <div className="flex shrink-0 items-center gap-0.5">{actions}</div>

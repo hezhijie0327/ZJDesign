@@ -123,7 +123,7 @@ export function DossierSheetView({
   const units = { age: "yrs", experience: "yrs", year: "years", ...unitLabels };
   const renderSheetProse = renderProse ? (html: string) => renderProse(html, needsKatex) : undefined;
   return (
-    <div className={cn("relative mx-auto max-w-4xl xl:max-w-6xl", className)} data-dossier-sheet="">
+    <div className={cn("relative w-full", className)} data-dossier-sheet="">
       {/* the sheet self-marks its containment: the band ladders below key
           off the width the sheet actually gets (it renders inside Modal/
           Drawer shells at arbitrary widths), never off the viewport */}

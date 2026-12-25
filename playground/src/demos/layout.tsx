@@ -103,7 +103,8 @@ export function FrameDemo() {
           </NavBar>
           <div className={cn(SECTION_DETAIL, "py-6")}>
             <p className="text-sm text-ink-2">
-              SECTION: one edge with the NavBar up to 80rem, then the capped reading column centered in the frame.
+              SECTION: shares the NavBar&apos;s exact MEASURE left/right edge on every viewport; the bar above reports
+              the opt-in wide FRAME measure.
             </p>
           </div>
         </div>

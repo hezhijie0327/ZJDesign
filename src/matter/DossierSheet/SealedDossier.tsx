@@ -128,12 +128,7 @@ export function SealedDossier({
 
   return (
     <div className={className}>
-      <SectionHeading
-        className={sheet ? "print-hide mx-auto max-w-4xl xl:max-w-6xl" : "print-hide mx-auto max-w-3xl"}
-        en={labels.sectionEn}
-        title={labels.sectionTitle}
-        variant="plain"
-      />
+      <SectionHeading className="print-hide" en={labels.sectionEn} title={labels.sectionTitle} variant="plain" />
       {sheet ? (
         <div data-print-source="" ref={sheetRef}>
           <DossierSheetView

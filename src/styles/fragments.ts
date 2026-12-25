@@ -140,18 +140,17 @@ export const TAPE = "paper-tape pointer-events-none absolute z-10 h-6 bg-accent-
 export const GHOST_DATE =
   "hollow-text pointer-events-none absolute top-2 right-0 select-none whitespace-nowrap font-mono text-[4.5rem] font-bold leading-none sm:text-[5.5rem]";
 
-/** The page frame: the fluid measure every CHROME container rides (NavBar,
- *  Footer, StoryBar, dashboard shells). Full-bleed up to 80rem, then fluid
- *  (`--frame-measure` in tokens.css) — brand and actions follow the
- *  viewport's edges on a wide screen. A grid or dashboard page that really
- *  wants the width rides FRAME directly; content shells use MEASURE. */
+/** The opt-in wide frame for dashboard / full-width tool surfaces that
+ *  deliberately span wider than the reading column (`--frame-measure` in
+ *  tokens.css). Page chrome (NavBar / StoryBar / Footer) and content shells
+ *  both ride MEASURE so they share one left/right edge. */
 export const FRAME = "mx-auto w-full max-w-[var(--frame-measure)] px-4";
 
-/** The content measure — FRAME's capped sibling: fluid up to 80rem (one
- *  edge with the NavBar there), then capped and centered inside the frame,
- *  because a wider text line is not more information. The SECTION shells
- *  add their vertical rhythm on top; a page with its own rhythm (a hero, a
- *  tool page) composes cn(MEASURE, "py-…"). */
+/** The one page column every chrome container (NavBar, StoryBar, Footer)
+ *  and content shell rides: fluid up to 80rem, then capped and centered, so
+ *  brand, chapter bar, page titles and body share one left/right edge on
+ *  every viewport. The SECTION shells add their vertical rhythm on top; a
+ *  page with its own rhythm (a hero, a tool page) composes cn(MEASURE, "py-…"). */
 export const MEASURE = "mx-auto w-full max-w-7xl px-4";
 
 /** Page-level section shell (the content measure + uniform vertical rhythm) */
@@ -175,20 +174,22 @@ export const RAIL_LAYOUT = "mx-auto flex flex-wrap justify-center gap-10";
 export const RAIL_ASIDE = "hidden w-72 shrink-0 lg:block";
 export const RAIL_STICKY = "sticky top-[calc(4.5rem+env(safe-area-inset-top))]";
 
-/** The rail's WIDE tier (90rem frame): list pages running the shared frame
- *  rather than the reading measure. */
-export const RAIL_LAYOUT_WIDE = cn(RAIL_LAYOUT, " max-w-6xl");
+/** The list-page rail layout: fills the MEASURE content track (no inner
+ *  max-width cap), so the heading's left/right edges, the main column and
+ *  the aside's right edge all sit on the page's outer column boundaries. */
+export const RAIL_LAYOUT_WIDE = "mx-auto flex w-full flex-wrap justify-start gap-10";
 
-/** The rail's main column: reading measure, never squeezed by the aside. */
-export const RAIL_MAIN = "min-w-0 max-w-3xl flex-1";
+/** The rail's main column: flexes to fill the track beside the w-72 aside
+ *  (at the 80rem cap: 80rem - 2rem gutters - 18rem rail - 2.5rem gap = 57.5rem). */
+export const RAIL_MAIN = "min-w-0 flex-1";
 
-/** Detail body grid with an optional right TOC rail: a centered rail group
- *  whose left reading track holds the header (row 1) and body (row 2) so
- *  title, export actions and prose share ONE centered track; the aside sits
- *  in col 2 / row 2 (body row, stretched with it so its inner `sticky` nav
- *  keeps its full scroll travel and its top stays level with the body). */
-export const DETAIL_RAIL_GRID =
-  "mx-auto grid grid-cols-1 gap-x-10 max-w-6xl lg:grid-cols-[minmax(0,48rem)_18rem] lg:justify-start";
+/** Detail body grid with an optional right TOC rail: spans the full MEASURE
+ *  content track — col 1 holds the header (row 1) and body (row 2) so title,
+ *  export actions and prose share ONE track, while the 18rem aside sits in
+ *  col 2 / row 2 (body row, stretched with it so its inner `sticky` nav keeps
+ *  its full scroll travel). Matches RAIL_LAYOUT_WIDE + RAIL_MAIN + RAIL_ASIDE
+ *  track-for-track so list→detail columns never shift. */
+export const DETAIL_RAIL_GRID = "mx-auto grid w-full grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_18rem]";
 export const DETAIL_RAIL_HEAD = "w-full min-w-0 lg:col-start-1 lg:row-start-1";
 export const DETAIL_RAIL_BODY = "w-full min-w-0 lg:col-start-1 lg:row-start-2";
 export const DETAIL_RAIL_ASIDE = "lg:col-start-2 lg:row-start-2";
