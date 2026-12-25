@@ -28,17 +28,27 @@ pnpm dev                # playground on :5199 (visual verification surface)
   rebuild the consumer:
 
 ```sh
-pnpm build
-REAL=$(ls -d /path/to/ZJSearch/client/zjsearch/node_modules/.pnpm/@hezhijie0327+zjdesign@*/node_modules/@hezhijie0327/zjdesign | head -1)
-cp -R dist/. "$REAL/dist/" && cp package.json "$REAL/package.json"
-cd /path/to/ZJSearch && make themes.zjsearch
+pnpm build   # (tsdown) — overlay ALL four consumers safely via realpath-resolved .pnpm store dirs:
+bash /path/to/overlay-consumers.sh   # resolves realpath of node_modules/@hezhijie0327/zjdesign,
+  # asserts */.pnpm/*/node_modules/@hezhijie0327/zjdesign, runs `rm -rf "$REAL/dist"` then `cp -R dist "$REAL/dist"`,
+  # atomic package.json temp+mv, and SHA-256 verifies dist/index.mjs on all 4 targets
+cd /path/to/ZJSearch && npm_config_verify_deps_before_run=false make themes.zjsearch
+# After any make/pnpm install step, re-verify the store dist/index.mjs SHA-256 still equals local dist/index.mjs
+# (if pnpm install replaced the store entry: re-run overlay, then run ./node_modules/.bin/vite build directly in client/zjsearch).
 ```
 
-A fresh `pnpm install` in the consumer reverts this — re-apply after any
-consumer-side install. If a type resolution points at ZJDesign's own
-node_modules (csstype/react-type drift), the copy went under the symlink
-instead of the store package — restore the pnpm link shape first
-(`ln -sfn "$REAL"` from `node_modules/@hezhijie0327/zjdesign`).
+Hard rules for store overlay:
+
+- NEVER `cp -R dist/. "$REAL/dist/"` into an existing store `dist` — pnpm store files are hardlinked across the
+  machine, so overwriting in place writes through hardlinks. ALWAYS `rm -rf "$REAL/dist"` first and copy a fresh tree.
+- Resolve `REAL` via `fs.realpathSync("node_modules/@hezhijie0327/zjdesign")` (never `ls -d .pnpm/* | head -1` which can pick a
+  stale peer-suffixed instance when two store instances exist); verify `node_modules/@hezhijie0327/zjdesign` is still a
+  symlink into `.pnpm` (overlay writes inside the store realpath so link shape never changes).
+- ZJSearch `make themes.zjsearch` internally runs `pnpm install --frozen-lockfile` + `pnpm run build` — pass
+  `npm_config_verify_deps_before_run=false` and re-check store SHA-256 afterwards. It writes gitignored
+  `searx/static/themes/zjsearch` and `searx/static/img` (never commit or `git add` them). Never touch any consumer's
+  `package.json` or `pnpm-lock.yaml`, never commit/push consumers during local verification, and never touch ZJSearch's
+  untracked root `HANDOVER.md`.
 
 - The dev instance of the consumer (SearXNG :8888, venv constraints) has its
   own bootstrap in ZJSearch's AUDIT.md §1 — this repo never boots it.
@@ -62,15 +72,19 @@ pnpm run audit          # Lighthouse gate on the built playground (desktop + LH_
   audit and errors under some mirrors — not a gate. Lighthouse `!` lines
   are insights, the gate reads only category scores (Performance ≥ 90 /
   A11y 100 / BP 100 / SEO 100, both form factors).
-- Biome overrides are REGISTERED CONTRACTS, each with an AGENTS-level
-  reason: `src/components/DossierSheet/**` and `src/ai/render/deck/**`
-  disable `noDangerouslySetInnerHtml` (sanitized/pre-rendered payloads);
-  `src/ai/**` disables `noArrayIndexKey` (wire-item rows key on index by
-  design, matching the consumer's config); `src/components/Typewriter/**`
-  disables `noArrayIndexKey` (the character spans are a static series whose
-  index IS the identity — every char mounts on the first frame so
-  `text-wrap: balance` never re-balances mid-type). Adding another override
-  requires the same justification here first.
+- Biome overrides are REGISTERED CONTRACTS (`biome.json` `overrides` is the
+  authoritative list — no `src/components/**` paths exist; components live in
+  `src/atoms/` / `src/elements/` / `src/matter/` and domain dirs): `security.noDangerouslySetInnerHtml: "off"`
+  only on sanitized/pre-rendered HTML surfaces (`src/results/**`, `src/ai/rail/**`, `src/ai/render/deck/**`,
+  `src/matter/DossierSheet/**`, named Shiki/mermaid/marp/lightbox files, and the explicit rich-JSX directory list in
+  `biome.json` — not blanket `src/**`); `suspicious.noArrayIndexKey: "off"` on wire-indexed results/ai/DossierSheet rows
+  and `src/atoms/Typewriter/**` (static character series whose index IS the identity so `text-wrap: balance` never
+  re-balances mid-type); narrow a11y heuristic relaxations (`useMediaCaption` on results, `FloatPanel` role props,
+  listed composite/keyboard/trigger directories) each carry an in-component role/keyboard contract.
+  Discipline: NEVER leave `biome.json` `includes` pointing at deleted files/directories (in 0.12 stale
+  `FocusScope`/`ColorScales`/`Highlighter`/`Awesome`/`Dashboard` overrides were deleted — if left in place, newly
+  extracted components in old directories silently inherit loose exemptions and fail lint). New standalone components
+  belong in their OWN clean `<Name>/` directory with no `noArrayIndexKey` inheritance — precompute non-index keys.
 
 ## 3. Dependency updates (every round)
 
@@ -82,10 +96,7 @@ pnpm run audit          # Lighthouse gate on the built playground (desktop + LH_
   extras) — an app that never mounts them pays zero bytes. A new runtime
   dependency needs a reason it cannot be a peer or an optional peer, and a
   note here.
-- Heavy deps currently in `dependencies` (katex, shiki, marp, markdown-it
-  plugins, react-markdown chain, hash-wasm, lighthouse[dev]) must stay
-  behind dynamic-import boundaries so the main entry never carries them;
-  the ai/chat/markdown subpaths are the sanctioned carriers.
+- Heavy deps currently in `dependencies` (katex, shiki, marp, markdown-it plugins, react-markdown chain, hash-wasm, lighthouse[dev]) must stay behind dynamic-import boundaries so the main entry never carries them; `ai`/`markdown` subpaths are the markdown carriers while `./chat`'s static barrel graph stays markdown- AND TipTap-free (default `Streamdown` via `import("../markdown/Streamdown.tsx")` and all TipTap fields behind internal lazy `ChatFieldEditor` — never statically import `TipTapEditor` from a `./chat` module that is not itself lazy-loaded). TipTap IS intentionally in main entry via `SearchBox`/`InlineEdit`/`CommandPalette`, so hosts that care about landing TTI must lazy-load `CommandPalette` on first open (as playground `App.tsx` does).
 - Never add a state library (jotai/zustand/…) — the Toast bus and
   `LocaleProvider` are deliberately dependency-free (AGENTS constraint).
 - `pnpm audit` (registry security) is checked once per round outside the
@@ -96,7 +107,7 @@ pnpm run audit          # Lighthouse gate on the built playground (desktop + LH_
 | Contract                        | Where                                                    | Audit vector                                                                                                                                                                                                                                                                                                                                              |
 | ------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Token values**                | `src/tokens/tokens.css`                                  | color values are the family contract — keep identical to ZJBlog DESIGN.md §3 (light/dark/black palette table); a value change is a SPEC change: ZJBlog DESIGN.md §3 + ZJDesign DESIGN.md §2 first, then `tokens.css`, then sync the four consumers' theme build, then minor bump. Non-color φ/motion/material tokens follow ZJDesign DESIGN.md §2/§9/§10. |
-| **Fragments before classes**    | `src/styles/fragments.ts`                                | no hand-typed recurring class strings inside components — grep components for `bg-surface-2                                                                                                                                                                                                                                                               | rounded-xl | text-ink-` patterns that repeat; a recurring pair lands in fragments. |
+| **Fragments before classes**    | `src/styles/fragments.ts`                                | No hand-typed recurring class strings inside components — grep components for repeated `bg-surface-2`, `rounded-xl`, `text-ink-*` combinations; recurring pairs land in `fragments.ts` and merge via `cn()`.                                                                                                                                              |
 | **Tailwind-only styling**       | components                                               | `src/tokens/*.css` carries ONLY what utilities cannot reach (@property, pseudo-elements, clip-path paper language, document behaviors). A widget skin (`.zj-range`) must be token-driven.                                                                                                                                                                 |
 | **Subpath exports**             | `package.json` exports ↔ tsdown entry ↔ `src/*/index.ts` | every export-map entry emits a real file; a new subpath updates all THREE in one change.                                                                                                                                                                                                                                                                  |
 | **Named exports only**          | everywhere                                               | zero default exports (grep `export default`).                                                                                                                                                                                                                                                                                                             |
@@ -105,6 +116,22 @@ pnpm run audit          # Lighthouse gate on the built playground (desktop + LH_
 | **ai domain seams**             | `src/ai/transport.ts`, `host.ts`, `browserInput.ts`      | the app injects its network transport (favicon / browser input), navigation callbacks and the overview follow-up hand-off — the package embeds NO route, token or storage key. Grep `src/ai` for `@/`, `/api/` and `sessionStorage`: there must be none.                                                                                                  |
 
 ## 5. Consumer verification (every round that ships)
+
+Run offline-safe local gates with each consumer's DIRECT binaries (`./node_modules/.bin/<bin>`, or
+`npm_config_verify_deps_before_run=false` for `make`) — never bare `pnpm exec`/`pnpm run` which can trigger pnpm
+auto-install and wipe the store overlay (verified in 0.12: `package.json` and lockfiles must remain untouched):
+
+```sh
+# ZJBlog: ./node_modules/.bin/tsc --noEmit && tsc --noEmit -p workers; biome check; node scripts/audit-cjk.mjs;
+#   node scripts/audit-zjdesign.mjs; vite build && vite build --ssr tools/ssr.tsx (+ prerender.mjs + compress-images.mjs)
+# ZJKVM:  ./node_modules/.bin/tsc --noEmit; biome check; node scripts/audit-zjdesign.mjs; vite build
+# ZJSearch (in client/zjsearch): biome check; tsc --noEmit; node scripts/audit-cjk.mjs; node scripts/audit-zjdesign.mjs;
+#   vite build; then root `npm_config_verify_deps_before_run=false make themes.zjsearch` + store SHA-256 re-check
+# ZJStudio (in client): biome check .; tsc --noEmit; vitest run; node scripts/audit-cjk.mjs; node scripts/audit-zjdesign.mjs;
+#   vite build (run `vite build` directly — package `build` script chains `pnpm models` via `uv` which downloads models)
+```
+
+Optional live check (only if the host environment already runs a local SearXNG instance — never boot it from this repo):
 
 ```sh
 # after the store overlay (§1) and make themes.zjsearch:
@@ -225,6 +252,39 @@ rules from AGENTS.md, covering:
     and `print.css` reset list (`--bg: #ffffff` special case, zero `initial` on
     `--shadow-*`); every fragment export appears in `DESIGN.md` §3 table.
 
+13. **Convergence & real-mount contract (automated — `tests/convergence-contract.test.ts` + `tests/playground-live-mount.test.tsx`)** —
+    non-index `src/` files have 0 relative `index.ts` barrel imports and 0 self-package imports; layer boundaries hold
+    (atom non-index modules import 0 PascalCase component modules; `elements` imports 0 `matter`/domain modules; `matter`
+    domain imports stay inside its narrow allowlist); 0 default exports, top-only imports, domain barrels explicit
+    `export ... from` (0 `export *` outside the 4 architecture barrels); file basename = `localName` outside the exact
+    16-file parts/context allowlist; exported `<Name>Props` present on the component's barrel; native `<button>` 4-file,
+    `<input>` 8-file and `<textarea>` 3-file exact whitelists; styling/motion bans (`${FRAGMENT}` template concat, bare
+    `duration-N`, literal `text-[...]` except `text-[length:var(...)]` & `OgCard`, `dark:` colors, alpha text/status bg,
+    numeric CSS `font-weight`, non-token raw CSS transition/animation durations, single `useCopyToast` definition).
+    For Playground, `DEMO_COMPONENTS` token listing is NEVER coverage proof: `playground-live-mount.test.tsx` renders
+    each listed route and walks real mounted React fibers (including real button clicks for overlay-only components
+    and global shell fiber union). Never pass a `DEMO_COMPONENTS` token by mounting it only inside an unrelated helper
+    route while listing it on an empty route.
+14. **Real-browser typography, contrast & React-warning sweep** — run a static-server Puppeteer sweep over all playground
+    routes across `light`/`dark`/`black` (`prefers-reduced-motion: reduce`, fresh browser context per ~35-route chunk,
+    `visited` set + per-route attempt counter max 3 + fresh browser on any failure, NEVER continue after a detached frame
+    and NEVER run 4–5 heavy WebGL/Marp/STL pages concurrently inside one browser — GPU process death kills the whole
+    browser). Pass module constants (like `maxPerKind`) as explicit `page.evaluate` arguments — Puppeteer serializes
+    function source without closures (a module-level `MAX_PER_KIND` reference throws `ReferenceError` inside browser).
+    Required clean metrics on all three tiers: 0 `<12px` non-exempt info text, 0 `<13px` small control text, 0 non-cite
+    non-link 12px controls (`text-control` floor; inline prose/meta links `link12` tracked separately), 0 off-scale font
+    sizes outside registered exemptions (SVG chart text, KaTeX `.katex` internal em geometry, `<sub>`/`<sup>` scripts,
+    fixed `data-deck-canvas`/`foreignObject`/`data-og-card` canvases, `.hollow-text`/`[data-watermark]` hollow watermarks,
+    `[data-fragment-preview]` specimen boxes, `.ol-scale-line-inner`, explicit `text-micro`/`text-chip` tokens & inline
+    `var(--text-micro|chip)` styles), 0 weights outside 400/500/600/700 (Latin poster numeral / hollow stroke exemptions),
+    0 CJK faux-italic, 0 WCAG AA contrast failures outside WCAG-disabled composites (check ancestors 3 levels for
+    `:disabled` / contained `input:disabled` — disabled `Slider`/`Checkbox` labels are siblings of `<input disabled>`)
+    and outside `accOpacity` on non-disabled text (real opacity-dimmed text must be fixed with solid tokens, never exempted),
+    0 translucent foreground text, 0 `pageerror`, 0 route errors. Run a SECOND sweep against Vite DEV server wrapping
+    `console.error` via `evaluateOnNewDocument` (capture stringified args) across all routes and assert **0 routes with
+    `console.error`** — dev-only React warnings (duplicate `key`, `<input value>` without `onChange`, React 19 synchronous
+    root unmount, invalid DOM nesting) never surface as `pageerror` and prod builds minify them away.
+
 ## 7. Known traps (accepted, do not chase repeatedly)
 
 - **The store overlay reverts on consumer `pnpm install`** (§1) — re-apply
@@ -248,10 +308,7 @@ rules from AGENTS.md, covering:
   change; `head -1` on the glob may copy into the dead one. Always verify
   the copy landed in the instance `node_modules/@hezhijie0327/zjdesign`
   resolves to (`readlink`).
-- **`META_ROW` is the package's WRAPPING meta row; `META_ROW_SWIPE` is the
-  horizontal-swipe variant** — the consumer historically imported
-  `META_ROW` meaning the swipe one; its shim maps the name. Do not
-  "fix" either side in isolation.
+- **`META_ROW` (wrap) vs `META_ROW_SWIPE` (swipe) and barrels**: wrapping `META_ROW` lives on `./styles` (and main `.`); `./ai` re-exports `META_ROW_SWIPE` ONLY — the 0.12 cleanup removed `./ai`'s `META_ROW` alias so `./ai` never exports two meanings for meta rows. ZJSearch's host shim maps its local import name; import `META_ROW` from `./styles` and `META_ROW_SWIPE` from `./styles` or `./ai`.
 - **Playground i18n and package i18n are independent catalogs** — a demo
   string is not a component label and vice versa; `audit-cjk` allowlists
   only the three i18n-material paths.
@@ -267,25 +324,36 @@ rules from AGENTS.md, covering:
   `QR_INK`/`QR_BG` — `ctx.fillStyle` cannot read CSS vars),
   `ColorPicker`'s HSV gradient rails (color-space physics; the picker's
   DEFAULT value must stay token-derived), and `marp-theme.ts`'s plate
-  hexes (a document theme, same class as the shiki themes). The
-  `cardParts.tsx`'s `tone="dark"` option is a legacy over-media dark-chip
-  preset kept for callers that opt into it explicitly.
-- **Dead-export claims need a FOUR-REPO grep first**: in-repo zero-refs is
-  NOT enough — `AiSearchSourcesSkeleton`/`ResultSkeleton`/
-  `detectResultsLayout`/`fetchText`/`CallRowShell`/`TOOL_VIEWS`/
+  hexes (a document theme, same class as the shiki themes).
+  (`EnginesLine`'s legacy `tone="dark"` prop was REMOVED in 0.12 — do not re-add it.)
+- **Dead-export claims need a FOUR-REPO AST scan first**: in-repo zero-refs
+  is NOT enough — `FaviconMark` (1 ZJSearch import), `AiSearchSourcesSkeleton`/
+  `ResultSkeleton`/`detectResultsLayout`/`fetchText`/`TOOL_VIEWS`/
   `CHIP_GHOST`/`CARD_GLASS`/`SCROLLBAR_NONE_SM` are all host-consumed
-  (ZJSearch shims + pages). `grep -rwl <name>` across
-  `~/Downloads/{ZJBlog,ZJKVM,ZJSearch/client/zjsearch,ZJStudio/apps/web}/src`
-  before deleting anything.
+  (`CallRowShell` was deleted in 0.12 after migrating ZJSearch's `ToolRow`
+  onto package `ToolCallRow` — 0 host imports). Run an AST named-import/
+  export scan (catches aliases and inline `type` specifiers) across
+  `~/Downloads/{ZJBlog,ZJKVM,ZJSearch/client/zjsearch,ZJStudio/client}/src`
+  (ZJStudio's client is `client/src` — `apps/web` is a stale leftover without
+  `package.json`). Migrate hosts first, hard-delete from package with 0 compat
+  aliases, then assert 0 missing host symbols on every package subpath.
 - **The audit gate's desktop run was broken until 2026-12**:
   `for (const MOBILE of FORM_FACTORS)` treated the string "desktop" as
   truthy — both form factors ran mobile config. Fixed to pass
   `ff === "mobile"`; the first REAL desktop measurement (perf 85) exposed
   the playground home pulling the whole markdown/shiki graph. The fix that
   worked: home quick-start cards render static snippet cards (no runtime
-  highlighter) → both form factors 100/100/100/100. Lazy-chunk Suspense
-  experiments made LCP/TTI WORSE (serial chunk waterfall) — cut the eager
-  graph at the IMPORT, not with Suspense.
+  highlighter) → 100/100/100/100. Never Suspense-gate ABOVE-THE-FOLD LCP hero
+  content (serial waterfall hurts LCP/TTI). By contrast ON-DEMAND chrome
+  opened by user action MUST be code-split: in 0.12 `CommandPalette` moved to
+  TipTap `SearchBox` (~800KB source of ProseMirror/TipTap) and eager
+  `<CommandPalette>` in playground `App.tsx` pulled all of it into the
+  1,467KB landing chunk (perf 69 desktop / 84 mobile). Fix: `React.lazy` +
+  `<Suspense fallback={null}>` mounted only once `searchOpen` first becomes
+  true (kept mounted afterwards so exit animations run) → main chunk 368KB
+  (110KB gzip) and 100/100/100/100 on both form factors (`CommandPalette`
+  focuses its TipTap input on initial `open=true` mount — verified with a
+  real Meta+K → type → Escape puppeteer check).
 - **AiTranslate widening**: the ONLY sanctioned bridge is `asAiTranslate(t)`
   from `./i18n` (contravariant `Translator<never>` face).
   `as unknown as AiTranslate` inside src/ is a P1 — the host-side cast
@@ -295,13 +363,54 @@ rules from AGENTS.md, covering:
   picture grounds / `MONITOR_WELL` letterboxes, over-media `TILE_BADGE` /
   `TILE_ACTION_DARK` / `TILE_CENTER_ACTION` discs — narrow fixed-dark
   exemptions; lightbox chrome and standalone player bars follow theme tokens),
-  `src/results/map/MapView.tsx` and `src/markdown/StlBlock.tsx` (WebGL/canvas graphics locked to the tile /
-  material palette — CSS variables cannot reach a `FillStyle`/`THREE.Color`),
+  imperative canvas/WebGL colors read via `tokenValue` (never hardcoded hex
+  in `src/results/map/MapResult.tsx` — renamed from `MapView.tsx` — or
+  `src/markdown/StlBlock.tsx`, both now use `tokenValue` + `watchThemeTier`),
   `src/brand/FamilyMark.tsx` (the brand-gold gradient) and
   `src/hooks/theme.ts:14-16` (`THEME_COLOR_*` meta injection). The moments
   3D layer in ZJBlog follows the same pattern (`tokenValue(...) || "#hex"`
   fallbacks). Chasing any of these in a later round is wasted effort — they
   are contract surfaces, each with an in-file comment.
+
+- **Never `page.evaluate(fn)` referencing outer module consts** (see §6.14) and
+  never keep one browser alive across 200+ lazy-loaded routes with parallel
+  WebGL tabs — use fresh browsers per ~35–40 routes plus a `visited` set +
+  bounded per-item retry counter (visual-audit `runPassResilient` pattern) so a
+  crashed browser never drops routes and never infinite-loops. Also never run
+  `rm -rf <outDir>` in parallel with the audit command that creates `<outDir>`
+  (parallel tool calls race: cleanup deleted the directory mid-run and
+  `report.json` failed ENOENT at the end — serialize them).
+- **Vitest package-name imports vs `dist`**: without `vitest.config.ts`'s
+  anchored `^@hezhijie0327/zjdesign...$` `src` aliases, `import ... from
+  "@hezhijie0327/zjdesign/..."` inside tests resolves `package.json` `exports`
+  (`./dist/...`) — tests execute stale built code while `tsc` checks fresh `src/`.
+  Keep the aliases and never remove them to make a test pass.
+- **React 19 root unmount & fiber walking**: imperative `createRoot` islands
+  mount into a fresh child `mountEl` and clean up via `mountEl.remove()` +
+  `unmountRootAsync(root)` (`queueMicrotask` `root.unmount()` —
+  `src/lib/unmountRoot.ts`). Synchronous `root.unmount()` inside a parent
+  `useEffect` cleanup logs React 19's "Attempted to synchronously unmount a
+  root" `console.error` (invisible to `pageerror`). When inspecting React 19
+  fibers in tests, `container.__reactContainer$*` is a `FiberNode` whose
+  committed tree may live on `.alternate` — seed from both root and DOM
+  `__reactFiber$` keys and traverse `child`/`sibling`/`return` with a `seen` set.
+- **`@container` on a flex item collapses its intrinsic width to 0**
+  (`container-type: inline-size` size containment): `Descriptions` originally
+  put `@container` on `<dl>` itself inside a `flex flex-wrap` wrapper — `<dl>`
+  computed `width: 0` while its 2-col grid overflowed 92px horizontally and
+  `dd` `@sm:` queried a 0px container. Always put `@container` on an outer
+  `w-full min-w-0` wrapper `<div>` and keep `<dl>`/`dd` querying that wrapper.
+- **Over-media badges & alpha-dimmed text**: `bg-scrim/70` over a bright
+  thumbnail drops white 12px text to ~3:1 — use solid `bg-scrim` (60% black,
+  ≥5.7:1 even over pure white). Never dim active result text with card
+  `opacity-70` (`priority="low"` uses `bg-surface-2` recessed ground instead)
+  — `text-ink-3` is already AA-tuned; ancestor `accOpacity` multiplication is
+  how the browser contrast sweep catches `opacity-*` text dimming even when
+  `text-*` classes are solid tokens.
+- **Unescaped `|` inside backticks in Markdown tables**: Biome's GFM table
+  formatter treats even code-span `|` (like `` `format="markdown"|"text"` ``)
+  as column separators and splits cells. ALWAYS write `\|` inside table code
+  spans and verify table pipe counts after formatting.
 
 ## 8. Closing the loop
 
