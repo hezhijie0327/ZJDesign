@@ -151,18 +151,14 @@ export function sourceByNumber<C extends { n?: number }>(rows: readonly C[], n: 
   return rows[n - 1];
 }
 
-/** One [n] / [n,m] match -> `#ref-n` markdown links; `[*]` stays literal
-    text.  A MULTI-number group becomes ONE link with a `#refs-a.b` anchor
-    (the renderer's group branch merges the members into a single pill
-    whose hover panel lists every source -- the adjacent [1][2][3] chip
-    cluster read as noise and pushed the prose apart); singles keep the
-    plain `#ref-n` shape.  With a document map the LINK text is the local
-    label while the anchor keeps the local slot (the renderer's
-    positional meta contract), so hover previews and clicks keep working
-    unchanged; an unmapped number passes through verbatim.  A group
-    MIXING a star with numbers (`[123,*]`, `[361,366,*]`) links the numeric
-    members and carries the star as a literal `[*]` right after the chip;
-    a bare `[*]` stays literal. */
+/** One [n] / [n,m] match -> ONE `#ref-n` markdown link per numeric member
+    (`[1](#ref-1)[3](#ref-3)` -- adjacent single chips, each jumping to its
+    own source in one click); `[*]` stays literal text.  With a document map
+    the anchor uses the local slot (the renderer's positional meta contract),
+    so hover previews and clicks keep working unchanged; an unmapped number
+    passes through verbatim.  A group MIXING a star with numbers (`[123,*]`,
+    `[361,366,*]`) links the numeric members and carries the star as a
+    literal `[*]` right after the chips; a bare `[*]` stays literal. */
 function rewriteCitation(match: string, group: string | undefined, map?: CitationMap): string {
   if (!group) {
     return match;
@@ -173,20 +169,13 @@ function rewriteCitation(match: string, group: string | undefined, map?: Citatio
   if (nums.length === 0) {
     return match;
   }
-  const resolve = (n: string) => {
-    if (map) {
-      const local = map.get(Number.parseInt(n, 10));
-      if (local) {
-        return String(local);
-      }
-    }
-    return n;
-  };
-  const link =
-    nums.length > 1
-      ? `[${nums.map(resolve).join(",")}](#refs-${nums.map(resolve).join(".")})`
-      : `[${nums[0]}](#ref-${resolve(nums[0] ?? "")})`;
-  return `${link}${"[*]".repeat(stars)}`;
+  const links = nums
+    .map((n) => {
+      const local = map?.get(Number.parseInt(n, 10));
+      return `[${n}](#ref-${local ?? n})`;
+    })
+    .join("");
+  return `${links}${"[*]".repeat(stars)}`;
 }
 
 /** Rewrite [n] / [n,m] citations into `#ref-n` links that the markdown `a`
@@ -275,31 +264,29 @@ export function renumberCitations(text: string, map: CitationMap, linkAnchor?: s
     like the tail underneath it -- the screen's global chips map back
     through the document-local map (global -> local).  A chip whose
     global n has no local slot (a phantom) stays untouched.  Run on the
-    PRINT CLONE only -- the live screen keeps its global chips.  The live
-    chip shapes are matched by their TEXT ([n] and nothing else): the
-    thread's chips are `[${n}]`-labeled BUTTONS (AIOverview, aria-label
-    "open_source {n}"), the run section's locator chips carry
-    `data-cite-n`, the deck's marpit slides render `a[href^="#ref-"]`
-    anchors. */
+    PRINT CLONE only -- the live screen keeps its global chips.  Every
+    chip is a single [n] (multi-number citations already render as
+    adjacent single chips), matched by its TEXT: `CitationChip`'s
+    `[n]`-labeled buttons (aria-label "open_source {n}"), the run
+    section's locator chips carrying `data-cite-n`, and the deck's
+    marpit `a[href^="#ref-"]` anchors. */
 export function applyLocalCiteNumbers(root: HTMLElement, map: CitationMap): void {
-  const GROUP_LABEL = /^\[(\d+(?:\s*[,，]\s*\d+)*)\]$/;
+  const CHIP_LABEL = /^\[(\d+)\]$/;
   for (const chip of root.querySelectorAll<HTMLElement>("button, a")) {
-    const match = GROUP_LABEL.exec((chip.textContent ?? "").trim());
+    const match = CHIP_LABEL.exec((chip.textContent ?? "").trim());
     if (!match) {
       continue;
     }
-    const members = (match[1] ?? "").split(/\s*[,，]\s*/);
-    const locals = members.map((n) => map.get(Number.parseInt(n, 10)));
+    const local = map.get(Number.parseInt(match[1] ?? "", 10));
     // a member with no local slot (a phantom) leaves the chip untouched
-    if (locals.some((local) => !local)) {
+    if (!local) {
       continue;
     }
-    const label = `[${locals.join(",")}]`;
+    const label = `[${local}]`;
     // the paper's chips become REAL ANCHORS: the browser's print-to-PDF
     // preserves same-document fragment links as internal PDF jumps, so a
-    // [n] on the paper jumps straight to its tail row (a group lands on
-    // its FIRST member's row -- the paper has no group pill to hover)
-    const href = `#ref-${locals[0]}`;
+    // [n] on the paper jumps straight to its own tail row
+    const href = `#ref-${local}`;
     if (chip.tagName === "BUTTON") {
       const link = root.ownerDocument.createElement("a");
       link.href = href;
@@ -308,15 +295,15 @@ export function applyLocalCiteNumbers(root: HTMLElement, map: CitationMap): void
       chip.replaceWith(link);
       continue;
     }
-    if (chip.hasAttribute("data-cite-n") && locals.length === 1) {
-      chip.setAttribute("data-cite-n", String(locals[0]));
+    if (chip.hasAttribute("data-cite-n")) {
+      chip.setAttribute("data-cite-n", String(local));
     }
     if (chip.hasAttribute("href")) {
       chip.setAttribute("href", href);
     }
-    if (chip.hasAttribute("aria-label") && locals.length === 1) {
+    if (chip.hasAttribute("aria-label")) {
       const chipLabel = chip.getAttribute("aria-label") ?? "";
-      chip.setAttribute("aria-label", chipLabel.replace(/\d+/, String(locals[0])));
+      chip.setAttribute("aria-label", chipLabel.replace(/\d+/, String(local)));
     }
     chip.textContent = label;
   }

@@ -9,7 +9,7 @@ import { CITE_CHIP_PHANTOM, cn, HOVER_CHIP } from "../../styles/index.ts";
 import { sourceByNumber } from "../citations.ts";
 import { useCopyToast } from "../copy.ts";
 import type { AiSourceMeta } from "./aiOverview.ts";
-import { CitationChip, CitationGroupChip } from "./citationChips.tsx";
+import { CitationChip } from "./citationChips.tsx";
 
 /** The props react-markdown hands to component overrides (hast props, whose
     shape varies per tag -- hence the index signature). */
@@ -110,26 +110,6 @@ export function markdownComponents(
   );
   return {
     a: ({ children, href }) => {
-      const g = /^#refs-([\d.]+)$/.exec(href ?? "");
-      if (g) {
-        // the citation GROUP pill (citations.ts emits one #refs-a.b link
-        // per [a,b] match): members resolve by explicit citation number
-        const nums = (g[1] ?? "")
-          .split(".")
-          .map((part) => Number.parseInt(part, 10))
-          .filter((n) => Number.isInteger(n) && n > 0);
-        const sources = nums.map((n) => sourceByNumber(meta, n));
-        if (nums.length > 1 && sources.some(Boolean)) {
-          return <CitationGroupChip nums={nums} onCite={onCite} sources={sources} />;
-        }
-        if (nums.length === 1 && sources[0]) {
-          return <CitationChip n={nums[0] ?? 0} onCite={onCite} source={sources[0]} />;
-        }
-        if (nums.length === 1) {
-          return <span className={CITE_CHIP_PHANTOM}>[{nums[0]}]</span>;
-        }
-        return external({ children, href });
-      }
       const m = /^#ref-(\d+)$/.exec(href ?? "");
       if (!m) {
         // an in-page anchor (the GFM footnotes' refs and back-refs are the
