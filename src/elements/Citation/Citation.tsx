@@ -37,8 +37,6 @@ export interface CitationProps {
   href?: string;
   /** Optional hover/focus preview card content (composed on FloatPanel + Favicon + BareLink) */
   preview?: CitationPreviewData;
-  /** Optional explicit locate action inside the preview card */
-  onLocate?: () => void;
   /** Accessible label overrides for panel / open-source link */
   labels?: { openSource?: string; previewLabel?: string };
   className?: string;
@@ -53,13 +51,13 @@ export interface CitationProps {
  *  literal `[n]` inside tiny pills). Clickable `<Button>` when `onClick` is
  *  given, external `<BareLink>` when `href` is safe http(s), phantom `<span>`
  *  otherwise. Optional `preview` composes ONE shared FloatPanel hover card
- *  with domain/favicon/title/snippet/external link/locate action. */
+ *  with domain/favicon/title/snippet and the external-link icon (the
+ *  jump affordance -- the text pill is gone, the number rides the chip). */
 export function Citation({
   n,
   onClick,
   href,
   preview,
-  onLocate,
   labels,
   className,
   onMouseEnter,
@@ -181,19 +179,6 @@ export function Citation({
             <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-ink-2" dir="auto">
               {preview.snippet}
             </p>
-          ) : null}
-          {onLocate ? (
-            <Button
-              className="mt-2 h-7 px-2.5 text-control"
-              onClick={() => {
-                onLocate();
-                float.close();
-              }}
-              size="sm"
-              variant="outline"
-            >
-              {t("citation.goto_source", { n })}
-            </Button>
           ) : null}
         </div>
       </FloatPanel>

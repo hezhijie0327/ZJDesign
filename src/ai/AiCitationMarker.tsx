@@ -34,7 +34,6 @@ export function AiCitationMarker({ n, source, onCite, className }: AiCitationMar
             }
           : undefined
       }
-      onLocate={onCite ? () => onCite(n) : undefined}
       preview={{
         title: source.t,
         url: source.u || undefined,
