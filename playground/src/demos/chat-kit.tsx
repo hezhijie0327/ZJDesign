@@ -28,74 +28,66 @@ import { useT } from "../lib/i18n.tsx";
 import { DemoCard } from "./shared.tsx";
 
 type Tree = ChatTreeState<ChatConversationMessage>;
+type TFn = ReturnType<typeof useT>["t"];
 
-const CITATIONS: ChatConversationCitation[] = [
-  {
-    n: 1,
-    title: "Paper and glass material study",
-    url: "https://example.com/materials/paper",
-    domain: "design.example.com",
-    snippet:
-      "Opaque cotton paper keeps long-form reading glare-free, while 92% optical glass belongs on floating menus.",
-  },
-  {
-    n: 2,
-    title: "Ink stamp controls specification",
-    url: "https://example.com/materials/ink",
-    domain: "design.example.com",
-    snippet:
-      "Pressed stamp controls use a solid accent-strong face with accent-contrast type and dur-press compression.",
-  },
-];
-
-const ALL_CITATIONS: ChatConversationCitation[] = [
-  ...CITATIONS,
-  ...Array.from({ length: 33 }, (_, i): ChatConversationCitation => {
-    const domains = [
-      "nature.com",
-      "arxiv.org",
-      "wikipedia.org",
-      "mdn.mozilla.org",
-      "doi.org",
-      "github.com",
-      "ieee.org",
-    ];
-    const d = domains[i % domains.length] ?? "example.com";
-    return {
-      n: i + 3,
-      title: `${["Paper optics and reading fatigue", "Stamp contrast thresholds", "Glassmorphism legibility study", "Material hierarchy in UI"][i % 4]} — ${i + 3}`,
-      url: `https://${d}/study/${i + 3}`,
-      domain: d,
-      snippet: "Supporting evidence for material hierarchy and typography.",
-    };
-  }),
-];
-
-const SEED_REASONING =
-  "The reader wants a calm comparison of paper, glass and ink. Paper must stay opaque for prose, glass is reserved for floating chrome, and ink carries decisive stamp controls.";
-
-function seedBlocks(): ChatBlock[] {
+function makeCitations(t: TFn): ChatConversationCitation[] {
   return [
-    { id: "seed-r", kind: "reasoning", text: SEED_REASONING, duration: "2.4s", streaming: false },
-    { id: "seed-n", kind: "text", tone: "narration", text: "Cross-checking token roles against the material guide…" },
     {
-      id: "seed-t",
+      n: 1,
+      title: t("demo.ai.kit.cit1Title"),
+      url: "https://example.com/materials/paper",
+      domain: "design.example.com",
+      snippet: t("demo.ai.kit.cit1Snippet"),
+    },
+    {
+      n: 2,
+      title: t("demo.ai.kit.cit2Title"),
+      url: "https://example.com/materials/ink",
+      domain: "design.example.com",
+      snippet: t("demo.ai.kit.cit2Snippet"),
+    },
+  ];
+}
+
+function makeAllCitations(t: TFn): ChatConversationCitation[] {
+  const domains = ["nature.com", "arxiv.org", "wikipedia.org", "mdn.mozilla.org", "doi.org", "github.com", "ieee.org"];
+  return [
+    ...makeCitations(t),
+    ...Array.from({ length: 33 }, (_, i): ChatConversationCitation => {
+      const d = domains[i % domains.length] ?? "example.com";
+      return {
+        n: i + 3,
+        title: t("demo.ai.kit.extraTitle", { n: i + 3 }),
+        url: `https://${d}/study/${i + 3}`,
+        domain: d,
+        snippet: t("demo.ai.kit.extraSnippet"),
+      };
+    }),
+  ];
+}
+
+function seedBlocks(t: TFn): ChatBlock[] {
+  return [
+    { id: "seed-r", kind: "reasoning", text: t("demo.ai.kit.r2", { n: 1 }), duration: "2.4s", streaming: false },
+    { id: "seed-n", kind: "text", tone: "narration", text: t("demo.ai.kit.seedNarr") },
+    {
+      id: "seed-tools",
       kind: "tools",
       tools: [
         {
           id: "st1",
-          label: "Read material tokens",
+          label: t("demo.ai.kit.toolReadTokens"),
           tool: "read_file",
           status: "done",
           metric: "12 tokens",
           ms: 140,
           args: { path: "src/tokens/tokens.css", keys: ["paper", "glass", "ink"] },
-          feed: "Loaded 3 core material token groups.",
-          text: "paper = cotton stock #faf9f5 · glass = 92% optical blur · ink = stamped control fill",
+          feed: t("demo.ai.kit.toolFeed"),
+          text: t("demo.ai.kit.toolText"),
         },
         {
           id: "st2",
-          label: "Verify contrast pairs",
+          label: t("demo.ai.kit.toolVerifyContrast"),
           tool: "search_web",
           status: "done",
           metric: "AA / AAA",
@@ -103,73 +95,49 @@ function seedBlocks(): ChatBlock[] {
           args: { query: "paper ink contrast ratio WCAG AAA" },
           results: [
             {
-              title: "Contrast specification",
+              title: t("demo.ai.kit.res1Title"),
               url: "https://example.com/contrast",
               domain: "example.com",
-              snippet: "Ink on warm paper exceeds 12:1 contrast.",
+              snippet: t("demo.ai.kit.res1Snippet"),
             },
           ],
         },
       ],
     },
-    {
-      id: "seed-a",
-      kind: "text",
-      tone: "answer",
-      text:
-        `Warm paper works because it gives reading a **physical ground** — opaque cotton stock, a fine hairline and a soft contact shadow from one top-left light source [1]. Glass only appears on floating menus above the page, never behind paragraphs [2].\n\n` +
-        `| Material | Carries | Why it works |\n|---|---|---|\n| Paper | Content | Opaque diffuse substrate, zero glare on long lines |\n| Glass | Floating chrome | Optical blur keeps menus legible above content |\n| Ink | Stamp controls | Solid contrast face with crisp compression |\n\n` +
-        `> Try regenerating with a suggestion below, switch the \`< 1/2 >\` version pager, or send a follow-up while a run is live to watch the queue tray.`,
-    },
+    { id: "seed-a", kind: "text", tone: "answer", text: t("demo.ai.kit.seedAnswer") },
   ];
 }
 
-const INITIAL_SESSIONS: ChatSessionItem[] = [
-  { id: "s-materials", title: "Paper, glass & ink study", group: "Today", pinned: true },
-  { id: "s-python", title: "Rate limiter sketch", group: "Today" },
-];
-
-function makeAssistantSeed(id: string, version: number): ChatConversationMessage {
-  const base = seedBlocks();
+function makeAssistantSeed(t: TFn, id: string, version: number): ChatConversationMessage {
+  const base = seedBlocks(t);
+  const answerBlock = base[3] as Extract<ChatBlock, { kind: "text" }>;
   return {
     id,
     role: "assistant",
-    content: (base[3] as Extract<ChatBlock, { kind: "text" }>).text,
-    reasoning: SEED_REASONING,
+    content: answerBlock.text,
+    reasoning: t("demo.ai.kit.r2", { n: 1 }),
     reasoningDuration: "2.4s",
     blocks:
       version === 0
         ? base
-        : [
-            ...base.slice(0, 3),
-            {
-              ...(base[3] as Extract<ChatBlock, { kind: "text" }>),
-              text: `**Version 2 (more detail):** ${(base[3] as Extract<ChatBlock, { kind: "text" }>).text}`,
-            },
-          ],
+        : [...base.slice(0, 3), { ...answerBlock, text: `${t("demo.ai.kit.v2Prefix")}${answerBlock.text}` }],
     processSummary: { stepCount: 2, duration: "3s" },
-    citations: CITATIONS,
+    citations: makeCitations(t),
     model: "Paper Pro",
-    usage: {
-      inputTokens: 59800,
-      outputTokens: 6600,
-      tokensPerSecond: 68.4,
-      cachedTokens: 32500,
-      costLabel: "$0.0042",
-    },
+    usage: { inputTokens: 59800, outputTokens: 6600, tokensPerSecond: 68.4, cachedTokens: 32500, costLabel: "$0.0042" },
     streaming: false,
   };
 }
 
-function createInitialTree(): Tree {
+function createInitialTree(t: TFn): Tree {
   const userMsg: ChatConversationMessage = {
     id: "u-seed",
     role: "user",
-    content: "Compare paper, glass and ink for reading and controls.",
+    content: t("demo.ai.kit.userSeed"),
     createdAt: "10:24",
   };
-  const a1 = makeAssistantSeed("a-seed-v1", 0);
-  const a2 = makeAssistantSeed("a-seed-v2", 1);
+  const a1 = makeAssistantSeed(t, "a-seed-v1", 0);
+  const a2 = makeAssistantSeed(t, "a-seed-v2", 1);
   const nodes: Tree["nodes"] = {
     [userMsg.id]: { id: userMsg.id, parentId: null, childrenIds: [a1.id, a2.id], role: "user", data: userMsg },
     [a1.id]: { id: a1.id, parentId: userMsg.id, childrenIds: [], role: "assistant", data: a1 },
@@ -178,12 +146,12 @@ function createInitialTree(): Tree {
   return { nodes, currentId: a1.id, rootIds: [userMsg.id] };
 }
 
-function createPythonSeedTree(): Tree {
-  const u: ChatConversationMessage = { id: "py-u", role: "user", content: "Write a Python rate limiter." };
+function createPythonSeedTree(t: TFn): Tree {
+  const u: ChatConversationMessage = { id: "py-u", role: "user", content: t("demo.ai.kit.pyUserSeed") };
   const a: ChatConversationMessage = {
     id: "py-a",
     role: "assistant",
-    content: "Try asking for a token bucket or send **weather / tools** style prompts in this mock studio.",
+    content: t("demo.ai.kit.pyAssistSeed"),
     streaming: false,
   };
   return {
@@ -206,42 +174,36 @@ interface RunScript {
 }
 
 function buildScript(
+  t: TFn,
   prompt: string,
   variant: number,
   instruction?: string,
   files?: readonly ChatAttachment[],
 ): RunScript {
-  const topic = prompt.trim() || `these ${files?.length ?? 0} attachment(s)`;
-  const angle = instruction ? ` (revision note: ${instruction})` : variant > 1 ? ` (version ${variant} angle)` : "";
-  const r1 =
-    `The user is asking about "${topic.slice(0, 60)}"${angle}. First I should separate process from answer. ` +
-    `I will inspect tokens and verify contrast pairs before drafting. ` +
-    `Each tool result gets a short human summary, never a raw JSON dump in the title.`;
-  const r2 =
-    `Sources agree on paper for prose and glass for floating chrome. ` +
-    `Version ${variant} should keep headings compact and lead with the rule before examples.`;
+  const topic = prompt.trim() || t("demo.ai.kit.topicFiles", { n: files?.length ?? 0 });
+  const angle = instruction
+    ? t("demo.ai.kit.angleInstr", { text: instruction })
+    : variant > 1
+      ? t("demo.ai.kit.angleVer", { n: variant })
+      : "";
+  const r1 = t("demo.ai.kit.r1", { topic: topic.slice(0, 60), angle });
+  const r2 = t("demo.ai.kit.r2", { n: variant });
   const isPython = prompt.toLowerCase().includes("python") || prompt.toLowerCase().includes("rate");
+  const pyCode =
+    "```python\nimport time\n\nclass TokenBucket:\n    def __init__(self, rate: float, capacity: float) -> None:\n        self.rate, self.capacity = rate, capacity\n        self.tokens, self.at = capacity, time.monotonic()\n\n    def allow(self, cost: float = 1.0) -> bool:\n        now = time.monotonic()\n        self.tokens = min(self.capacity, self.tokens + (now - self.at) * self.rate)\n        self.at = now\n        if self.tokens < cost:\n            return False\n        self.tokens -= cost\n        return True\n```";
   const answer = isPython
-    ? `Here is a compact lazy-refill **token bucket**${angle} (version ${variant}) [1]:\n\n` +
-      "```python\nimport time\n\nclass TokenBucket:\n    def __init__(self, rate: float, capacity: float) -> None:\n        self.rate, self.capacity = rate, capacity\n        self.tokens, self.at = capacity, time.monotonic()\n\n    def allow(self, cost: float = 1.0) -> bool:\n        now = time.monotonic()\n        self.tokens = min(self.capacity, self.tokens + (now - self.at) * self.rate)\n        self.at = now\n        if self.tokens < cost:\n            return False\n        self.tokens -= cost\n        return True\n```\n\n" +
-      `The open fence streams in its final \`.code-card\` shell first and highlights **once** at fence close [2].`
-    : `Here is the synthesis for **${topic.slice(0, 36)}**${angle} [1].\n\n` +
-      `1. **Paper carries prose** — opaque ground, generous measure, zero blur behind paragraphs [1].\n` +
-      `2. **Glass floats above** — optical chrome for popovers, status lenses and back-to-bottom only [2].\n` +
-      `3. **Ink seals intent** — amber Send stamp beside a quiet ink Stop stamp.\n\n` +
-      `| Layer | Material | Motion rule |\n|---|---|---|\n| Reading column | Paper | Smooth fractional reveal, ≤120ms lag |\n| Reasoning fold | Paper + ink hairline | Rolls complete sentences only |\n| Live status strip | Glass lens | Breathing caret, no filter transitions |\n| Send / Stop | Ink & gold stamps | Never two-tone hover halves |\n\n` +
-      '```python\nphi = (1 + 5 ** 0.5) / 2\nprint(f"measure = {384 * phi ** 2:.0f}px")\n```\n\n' +
-      `> Everything above the hairline (thinking, narration and tools) folds away once settled — click it to reopen.`;
+    ? `${t("demo.ai.kit.pyLead", { angle, n: variant })}\n\n${pyCode}\n\n${t("demo.ai.kit.pyFoot")}`
+    : t("demo.ai.kit.answerMat", { topic: topic.slice(0, 36), angle });
 
   return {
     r1,
-    n1: "Gathering primary sources and contrast measurements…",
+    n1: t("demo.ai.kit.scriptN1"),
     t1: [
-      { id: "t-search", label: "Search material notes", status: "done", metric: "5 hits", ms: 180 },
-      { id: "t-fetch", label: "Read contrast specification", status: "done", metric: "AA+", ms: 120 },
+      { id: "t-search", label: t("demo.ai.kit.toolSearch"), status: "done", metric: t("demo.ai.kit.hits5"), ms: 180 },
+      { id: "t-fetch", label: t("demo.ai.kit.toolReadSpec"), status: "done", metric: "AA+", ms: 120 },
     ],
     r2,
-    t2: [{ id: "t-verify", label: "Verify token pairs", status: "done", metric: "ok", ms: 85 }],
+    t2: [{ id: "t-verify", label: t("demo.ai.kit.toolVerify"), status: "done", metric: "ok", ms: 85 }],
     answer,
   };
 }
@@ -257,29 +219,32 @@ function answerTextOf(blocks: readonly ChatBlock[]): string {
 const SLICE = (s: string, ratio: number) => s.slice(0, Math.floor(s.length * Math.max(0, Math.min(1, ratio))));
 
 function scriptAt(
+  t: TFn,
   script: RunScript,
   ms: number,
 ): { blocks: ChatBlock[]; done: boolean; phaseLabel: string; todos: ChatTodoItem[] } {
   const todosBase: ChatTodoItem[] = [
-    { id: "td1", text: "Understand request & plan", status: "completed" },
-    { id: "td2", text: "Gather primary sources", status: "todo" },
-    { id: "td3", text: "Synthesize cited answer", status: "todo" },
+    { id: "td1", text: t("demo.ai.kit.todoPlan"), status: "completed" },
+    { id: "td2", text: t("demo.ai.kit.todoGather"), status: "todo" },
+    { id: "td3", text: t("demo.ai.kit.todoSynth"), status: "todo" },
   ];
   if (ms < 1400) {
     const r1 = SLICE(script.r1, ms / 1400);
     return {
       done: false,
-      phaseLabel: "Thinking deeply…",
-      todos: todosBase.map((t) => (t.id === "td1" ? { ...t, status: ms < 500 ? "processing" : "completed" } : t)),
+      phaseLabel: t("demo.ai.kit.phaseThink"),
+      todos: todosBase.map((todo) =>
+        todo.id === "td1" ? { ...todo, status: ms < 500 ? "processing" : "completed" } : todo,
+      ),
       blocks: r1 ? [{ id: "blk-r1", kind: "reasoning", text: r1, streaming: true }] : [],
     };
   }
   if (ms < 3000) {
     const p = (ms - 1400) / 1600;
-    const t1 = script.t1.map((t, i) => ({
-      ...t,
+    const t1 = script.t1.map((toolItem, i) => ({
+      ...toolItem,
       status: p * 2 > i ? ("done" as const) : ("running" as const),
-      ms: p * 2 > i ? t.ms : undefined,
+      ms: p * 2 > i ? toolItem.ms : undefined,
     }));
     const hasN1 = ms > 1550;
     const blocks: ChatBlock[] = [
@@ -298,8 +263,8 @@ function scriptAt(
     ];
     return {
       done: false,
-      phaseLabel: "Gathering sources…",
-      todos: todosBase.map((t) => (t.id === "td2" ? { ...t, status: "processing" } : t)),
+      phaseLabel: t("demo.ai.kit.phaseGather"),
+      todos: todosBase.map((todo) => (todo.id === "td2" ? { ...todo, status: "processing" } : todo)),
       blocks,
     };
   }
@@ -307,8 +272,8 @@ function scriptAt(
     const r2 = SLICE(script.r2, (ms - 3000) / 900);
     return {
       done: false,
-      phaseLabel: "Cross-checking…",
-      todos: todosBase.map((t) => (t.id === "td2" ? { ...t, status: "completed" } : t)),
+      phaseLabel: t("demo.ai.kit.phaseCross"),
+      todos: todosBase.map((todo) => (todo.id === "td2" ? { ...todo, status: "completed" } : todo)),
       blocks: [
         { id: "blk-r1", kind: "reasoning", text: script.r1, duration: "1.2s", streaming: false },
         { id: "blk-n1", kind: "text", tone: "narration", text: script.n1 },
@@ -323,8 +288,8 @@ function scriptAt(
   const answer = SLICE(script.answer, p);
   return {
     done,
-    phaseLabel: "Drafting answer…",
-    todos: todosBase.map((t) => (t.id === "td3" ? { ...t, status: done ? "completed" : "processing" } : t)),
+    phaseLabel: t("demo.ai.kit.phaseDraft"),
+    todos: todosBase.map((todo) => (todo.id === "td3" ? { ...todo, status: done ? "completed" : "processing" } : todo)),
     blocks: [
       { id: "blk-r1", kind: "reasoning", text: script.r1, duration: "1.2s", streaming: false },
       { id: "blk-n1", kind: "text", tone: "narration", text: script.n1 },
@@ -366,31 +331,36 @@ function cloneTreeAppendChild(tree: Tree, parentId: string | null, child: ChatCo
   return { nodes: nextNodes, currentId: child.id, ...(rootIds ? { rootIds } : {}) };
 }
 
-const STARTERS = [
-  {
-    title: "Compare materials",
-    description: "Runs the multi-step process fold demo.",
-    prompt: "Compare paper, glass and ink materials.",
-  },
-  {
-    title: "Python rate limiter",
-    description: "Streams Python with open-fence shell.",
-    prompt: "Write a Python rate limiter.",
-  },
-  {
-    title: "Tool & todo run",
-    description: "Shows Todo progress + glass status lens.",
-    prompt: "Gather sources and summarize the findings.",
-  },
-];
+function makeStarters(t: TFn) {
+  return [
+    {
+      title: t("demo.ai.kit.starter1Title"),
+      description: t("demo.ai.kit.starter1Desc"),
+      prompt: t("demo.ai.kit.starter1Prompt"),
+    },
+    {
+      title: t("demo.ai.kit.starter2Title"),
+      description: t("demo.ai.kit.starter2Desc"),
+      prompt: t("demo.ai.kit.starter2Prompt"),
+    },
+    {
+      title: t("demo.ai.kit.starter3Title"),
+      description: t("demo.ai.kit.starter3Desc"),
+      prompt: t("demo.ai.kit.starter3Prompt"),
+    },
+  ];
+}
 
 export function ChatKitDemo() {
   const { t } = useT();
-  const [sessions, setSessions] = useState<ChatSessionItem[]>(INITIAL_SESSIONS);
+  const [sessions, setSessions] = useState<ChatSessionItem[]>(() => [
+    { id: "s-materials", title: t("demo.ai.kit.sessionA"), group: "today", pinned: true },
+    { id: "s-python", title: t("demo.ai.kit.sessionB"), group: "today" },
+  ]);
   const [activeId, setActiveId] = useState<string>("s-materials");
   const [trees, setTrees] = useState<Record<string, Tree>>(() => ({
-    "s-materials": createInitialTree(),
-    "s-python": createPythonSeedTree(),
+    "s-materials": createInitialTree(t),
+    "s-python": createPythonSeedTree(t),
   }));
   const [runIds, setRunIds] = useState<string[]>([]);
   const [runMeta, setRunMeta] = useState<
@@ -452,7 +422,7 @@ export function ChatKitDemo() {
       }));
       const timer = setInterval(() => {
         const elapsed = Date.now() - startedAt;
-        const view = scriptAt(script, elapsed);
+        const view = scriptAt(t, script, elapsed);
         const durationSec = Math.max(1, Math.round((elapsed / 1000) * 10) / 10);
         const inputT = Math.round(elapsed * 0.35) + 9600;
         const outputT = Math.max(240, Math.floor(elapsed * 0.42));
@@ -463,7 +433,7 @@ export function ChatKitDemo() {
           blocks: view.blocks,
           processSummary: { stepCount: script.t1.length + script.t2.length + 1, duration: `${durationSec}s` },
           citations: view.blocks.some((b) => b.kind === "text" && b.tone === "answer" && b.text.length > 40)
-            ? CITATIONS
+            ? makeCitations(t)
             : undefined,
           model: "Paper Pro",
           usage: view.done
@@ -506,7 +476,7 @@ export function ChatKitDemo() {
       }, 36);
       timersRef.current.set(assistantNodeId, timer);
     },
-    [clearRunTimer],
+    [clearRunTimer, t],
   );
 
   const startFreshTurn = useCallback(
@@ -519,7 +489,7 @@ export function ChatKitDemo() {
         content: text,
         attachments: files && files.length > 0 ? [...files] : undefined,
       };
-      const script = buildScript(text, 1, instruction, files);
+      const script = buildScript(t, text, 1, instruction, files);
       const assistantMsg: ChatConversationMessage = {
         id: aid,
         role: "assistant",
@@ -536,7 +506,7 @@ export function ChatKitDemo() {
       });
       runAssistantNode(sessionId, aid, script);
     },
-    [runAssistantNode],
+    [runAssistantNode, t],
   );
 
   useEffect(() => {
@@ -548,9 +518,9 @@ export function ChatKitDemo() {
   const displayMessages = useMemo(
     () =>
       manySources
-        ? activeMessages.map((m) => (m.role === "assistant" ? { ...m, citations: ALL_CITATIONS } : m))
+        ? activeMessages.map((m) => (m.role === "assistant" ? { ...m, citations: makeAllCitations(t) } : m))
         : activeMessages,
-    [activeMessages, manySources],
+    [activeMessages, manySources, t],
   );
   const activeAssistantNodeId = useMemo(() => {
     const branch = getActiveBranch(activeTree);
@@ -570,7 +540,7 @@ export function ChatKitDemo() {
       // Busy normal send -> queue tray above composer
       const item = {
         id: `q-${++counterRef.current}`,
-        text: trimmed || "(attachments only)",
+        text: trimmed || t("demo.ai.kit.attOnly"),
         files: files ? [...files] : undefined,
       };
       setQueueBySession((prev) => ({ ...prev, [activeId]: [...(prev[activeId] ?? []), item] }));
@@ -602,7 +572,7 @@ export function ChatKitDemo() {
           : prev;
       });
     }
-    startFreshTurn(activeId, text, "Steered immediately mid-run", files);
+    startFreshTurn(activeId, text, t("demo.ai.kit.steered"), files);
   };
 
   const handleStop = () => {
@@ -625,11 +595,11 @@ export function ChatKitDemo() {
     const priorUser = getActiveBranch({ nodes: activeTree.nodes, currentId: node.parentId })
       .filter((n) => n.role === "user")
       .pop();
-    const prompt = (priorUser?.data as ChatConversationMessage | undefined)?.content ?? "Compare materials";
+    const prompt = (priorUser?.data as ChatConversationMessage | undefined)?.content ?? t("demo.ai.kit.compareFb");
     const siblings = getBranchSiblings(activeTree, messageId);
     const variant = (siblings?.ids.length ?? 1) + 1;
     const newId = `a-${++counterRef.current}`;
-    const script = buildScript(prompt, variant, instruction);
+    const script = buildScript(t, prompt, variant, instruction);
     setTrees((prev) => {
       const tree = prev[activeId];
       if (!tree) return prev;
@@ -687,7 +657,7 @@ export function ChatKitDemo() {
           blocks: [],
           streaming: true,
         });
-        window.setTimeout(() => runAssistantNode(activeId, aid, buildScript(nextText, 2, "edited branch")), 30);
+        window.setTimeout(() => runAssistantNode(activeId, aid, buildScript(t, nextText, 2, undefined)), 30);
         return { ...prev, [activeId]: { ...withChild, currentId: aid } };
       }
       return {
@@ -768,51 +738,51 @@ export function ChatKitDemo() {
       groups: [
         {
           key: "session",
-          title: "Session",
+          title: t("demo.ai.kit.ctxSession"),
           items: [
-            { key: "msg", label: "Messages", tokens: chatTokens, tone: "accent" as const },
-            { key: "think", label: "Thinking", tokens: thinkingTokens, tone: "warning" as const },
+            { key: "msg", label: t("demo.ai.kit.ctxMsg"), tokens: chatTokens, tone: "accent" as const },
+            { key: "think", label: t("demo.ai.kit.ctxThink"), tokens: thinkingTokens, tone: "warning" as const },
           ],
         },
         {
           key: "config",
-          title: "Config & tools",
+          title: t("demo.ai.kit.ctxConfig"),
           items: [
-            { key: "sys", label: "System prompt", tokens: systemTokens, tone: "neutral" as const },
-            { key: "tools", label: "Tool definitions", tokens: toolTokens, tone: "ok" as const },
+            { key: "sys", label: t("demo.ai.kit.ctxSys"), tokens: systemTokens, tone: "neutral" as const },
+            { key: "tools", label: t("demo.ai.kit.ctxTools"), tokens: toolTokens, tone: "ok" as const },
           ],
         },
       ],
     };
-  }, [activeMessages]);
+  }, [activeMessages, t]);
 
   const [activeModel, setActiveModel] = useState("paper-pro");
   const [toolToggles, setToolToggles] = useState({ web: true, think: false, kb: false, code: false });
   const composerTools: ComposerToolItem[] = [
     {
       key: "web",
-      label: "Web search",
+      label: t("demo.ai.kit.toolWeb"),
       icon: <Globe className="size-4" />,
       active: toolToggles.web,
       onToggle: (next) => setToolToggles((prev) => ({ ...prev, web: next })),
     },
     {
       key: "think",
-      label: "Deep thinking",
+      label: t("demo.ai.kit.toolThink"),
       icon: <Brain className="size-4" />,
       active: toolToggles.think,
       onToggle: (next) => setToolToggles((prev) => ({ ...prev, think: next })),
     },
     {
       key: "kb",
-      label: "Knowledge base",
+      label: t("demo.ai.kit.toolKb"),
       icon: <BookOpen className="size-4" />,
       active: toolToggles.kb,
       onToggle: (next) => setToolToggles((prev) => ({ ...prev, kb: next })),
     },
     {
       key: "code",
-      label: "Code interpreter",
+      label: t("demo.ai.kit.toolCode"),
       icon: <Code2 className="size-4" />,
       active: toolToggles.code,
       onToggle: (next) => setToolToggles((prev) => ({ ...prev, code: next })),
@@ -826,7 +796,7 @@ export function ChatKitDemo() {
         value: "paper-pro",
         label: "Paper Pro",
         icon: <Zap className="size-3.5 text-accent" />,
-        hint: "Balanced writing & analysis",
+        hint: t("demo.ai.kit.hintPro"),
         tags: ["Plus"],
         meta: "1.2x",
       },
@@ -834,15 +804,15 @@ export function ChatKitDemo() {
         value: "ink-think",
         label: "Ink Think",
         icon: <Brain className="size-3.5 text-accent" />,
-        hint: "Deep reasoning · higher latency",
-        tags: ["Deep"],
+        hint: t("demo.ai.kit.hintThink"),
+        tags: [t("demo.ai.kit.tagDeep")],
         meta: "1.8x",
       },
       {
         value: "gold-flash",
         label: "Gold Flash",
         icon: <Sparkles className="size-3.5 text-accent" />,
-        hint: "Fast everyday answers",
+        hint: t("demo.ai.kit.hintFlash"),
         meta: "0.3x",
       },
     ],
@@ -862,7 +832,7 @@ export function ChatKitDemo() {
               onClick={() => setMotionOn((v) => !v)}
               type="button"
             >
-              MotionProvider: {motionOn ? "on" : "off (verbatim)"}
+              {t("demo.ai.kit.motion")}: {motionOn ? t("demo.ai.kit.on") : t("demo.ai.kit.motionOff")}
             </button>
             <button
               aria-pressed={readOnly}
@@ -873,7 +843,7 @@ export function ChatKitDemo() {
               onClick={() => setReadOnly((v) => !v)}
               type="button"
             >
-              Read-only: {readOnly ? "on" : "off"}
+              {t("demo.ai.kit.readOnly")}: {readOnly ? t("demo.ai.kit.on") : t("demo.ai.kit.off")}
             </button>
             <button
               aria-pressed={editMode === "dialog"}
@@ -884,10 +854,10 @@ export function ChatKitDemo() {
               onClick={() => setEditMode((v) => (v === "inline" ? "dialog" : "inline"))}
               type="button"
             >
-              Edit: {editMode}
+              {t("demo.ai.kit.edit")}: {editMode === "inline" ? t("demo.ai.kit.inline") : t("demo.ai.kit.dialog")}
             </button>
             <Button className="h-8 px-3 text-control" variant="outline" onClick={() => setStandaloneEditOpen(true)}>
-              Edit dialog
+              {t("demo.ai.kit.editDialogBtn")}
             </Button>
             <Button
               aria-pressed={manySources}
@@ -895,7 +865,7 @@ export function ChatKitDemo() {
               variant={manySources ? "primary" : "outline"}
               onClick={() => setManySources((v) => !v)}
             >
-              Sources: {manySources ? 35 : 2}
+              {t("demo.ai.kit.sources")}: {manySources ? 35 : 2}
             </Button>
             <Button
               className="h-8 px-3 text-control"
@@ -906,9 +876,9 @@ export function ChatKitDemo() {
                     id: "int-1",
                     toolCallId: "call-weather",
                     title: "get_weather",
-                    subtitle: "Weather API → query",
+                    subtitle: t("demo.ai.kit.weatherSub"),
                     accountLabel: "research@example.com",
-                    description: "Query live weather in Hangzhou before answering.",
+                    description: t("demo.ai.kit.weatherDesc"),
                     batchKey: "b1",
                     canBatchApprove: true,
                     argsSummary: <pre className="font-mono text-xs text-ink-2">{'{ "city": "Hangzhou" }'}</pre>,
@@ -917,7 +887,7 @@ export function ChatKitDemo() {
                     id: "int-2",
                     toolCallId: "call-search",
                     title: "search_docs",
-                    subtitle: "Knowledge → search",
+                    subtitle: t("demo.ai.kit.kbSub"),
                     batchKey: "b1",
                     canBatchApprove: true,
                     argsSummary: (
@@ -927,7 +897,7 @@ export function ChatKitDemo() {
                 ])
               }
             >
-              Simulate approval
+              {t("demo.ai.kit.simApproval")}
             </Button>
             <Button
               className="h-8 px-3 text-control"
@@ -938,7 +908,7 @@ export function ChatKitDemo() {
                 setRunIds([]);
               }}
             >
-              Reset streams
+              {t("demo.ai.kit.resetStreams")}
             </Button>
           </div>
           <p className="font-mono text-xs text-ink-3">{t("demo.ai.chatKitHint")}</p>
@@ -946,13 +916,13 @@ export function ChatKitDemo() {
 
         <div className="flex flex-col gap-4 md:flex-row">
           <aside className="max-h-52 w-full shrink-0 overflow-y-auto rounded-card border border-line bg-surface p-3 md:max-h-none md:w-64 md:overflow-visible">
-            <p className={cn(EYEBROW, "mb-2 px-1")}>Sessions</p>
+            <p className={cn(EYEBROW, "mb-2 px-1")}>{t("demo.ai.kit.sessions")}</p>
             <ChatSessionList
               activeId={activeId}
               onCreate={() => {
                 const id = `s-${++counterRef.current}`;
                 setSessions((prev) => [
-                  { id, title: `Untitled thread ${counterRef.current}`, group: "Today" },
+                  { id, title: `${t("demo.ai.kit.untitled")} ${counterRef.current}`, group: "today" },
                   ...prev,
                 ]);
                 setTrees((prev) => ({ ...prev, [id]: { nodes: {}, currentId: null, rootIds: [] } }));
@@ -960,7 +930,9 @@ export function ChatKitDemo() {
               }}
               onDelete={(id) => {
                 const rest = sessions.filter((s) => s.id !== id);
-                setSessions(rest.length ? rest : [{ id: "s-fallback", title: "New session", group: "Today" }]);
+                setSessions(
+                  rest.length ? rest : [{ id: "s-fallback", title: t("demo.ai.kit.newSession"), group: "today" }],
+                );
                 const nextId = rest[0]?.id ?? "s-fallback";
                 setActiveId(nextId);
                 setTrees((prev) => ({
@@ -977,7 +949,10 @@ export function ChatKitDemo() {
                 )
               }
               onSelect={(id) => setActiveId(id)}
-              sessions={sessions}
+              sessions={sessions.map((s) => ({
+                ...s,
+                group: s.group === "today" ? t("demo.ai.kit.today") : (s.group ?? ""),
+              }))}
             />
           </aside>
 
@@ -991,9 +966,9 @@ export function ChatKitDemo() {
                 composerPlusMenuItems={[
                   {
                     key: "template",
-                    label: "Insert material template",
+                    label: t("demo.ai.kit.insertTpl"),
                     icon: <Sparkles className="size-3.5" />,
-                    onClick: () => setDraft("Compare [[material A]] with [[material B]]"),
+                    onClick: () => setDraft(t("demo.ai.kit.tplMaterial")),
                   },
                 ]}
                 composerTools={composerTools}
@@ -1001,7 +976,7 @@ export function ChatKitDemo() {
                   used: contextBreakdown.used,
                   max: 128000,
                   groups: contextBreakdown.groups,
-                  extraNote: `Cache hit ${Math.min(96, 78 + totalTurns * 3)}.${totalTurns % 10}%`,
+                  extraNote: `${t("demo.ai.kit.cacheHit")} ${Math.min(96, 78 + totalTurns * 3)}.${totalTurns % 10}%`,
                 }}
                 editMode={editMode}
                 interventions={interventions}
@@ -1009,13 +984,12 @@ export function ChatKitDemo() {
                 onAttach={handleAttach}
                 onRemoveAttachment={handleRemoveAttachment}
                 onBranchChange={handleBranchChange}
-                onPrint={() => toast("Print response (demo)", "ok")}
+                onPrint={() => toast(t("demo.ai.kit.pinToast"), "ok")}
                 onContinue={(messageId) => {
                   const node = activeTree.nodes[messageId];
                   const data = node?.data as ChatConversationMessage | undefined;
                   if (!data) return;
-                  const extra =
-                    "\n\n**Continuation:** the stream continues smoothly from where it paused without a layout jump.";
+                  const extra = t("demo.ai.kit.continuation");
                   const target = data.blocks
                     ? [
                         ...data.blocks.filter((b) => !(b.kind === "text" && b.id === "cont")),
@@ -1054,7 +1028,7 @@ export function ChatKitDemo() {
                 }}
                 onInterventionApproveBatch={(ids) => {
                   setInterventions([]);
-                  startFreshTurn(activeId, `Approved batch (${ids.length} tools) — summarize results.`);
+                  startFreshTurn(activeId, t("demo.ai.kit.approvedBatch", { n: ids.length }));
                 }}
                 onInterventionStop={() => {
                   setInterventions([]);
@@ -1062,10 +1036,8 @@ export function ChatKitDemo() {
                 }}
                 onInterventionSubmit={({ choice, reason, item }) => {
                   setInterventions((prev) => prev.filter((i) => i.id !== item.id));
-                  const note =
-                    choice === "reject"
-                      ? `Rejected ${item.title}${reason ? `: ${reason}` : ""}`
-                      : `Approved ${item.title} — ran tool and continued.`;
+                  const baseNote = choice === "reject" ? t("demo.ai.kit.rejectedNote") : t("demo.ai.kit.approvedNote");
+                  const note = `${baseNote}${reason ? ` (${reason})` : ""}`;
                   window.setTimeout(() => startFreshTurn(activeId, note), 40);
                 }}
                 onQueueEdit={(qid) => {
@@ -1090,7 +1062,7 @@ export function ChatKitDemo() {
                     [activeId]: (prev[activeId] ?? []).filter((q) => q.id !== qid),
                   }));
                   if (activeAssistantNodeId) clearRunTimer(activeAssistantNodeId);
-                  startFreshTurn(activeId, item.text, "Sent from queue immediately", item.files);
+                  startFreshTurn(activeId, item.text, t("demo.ai.kit.queueNow"), item.files);
                 }}
                 onRegenerate={handleRegenerate}
                 onRetry={(messageId) => handleRegenerate(messageId)}
@@ -1099,14 +1071,14 @@ export function ChatKitDemo() {
                 onStop={handleStop}
                 onValueChange={setDraft}
                 placeholder={t("demo.ai.chatKitPlaceholder")}
-                queue={activeQueue.map((q) => ({ id: q.id, text: q.text, timingLabel: "Sends after this turn" }))}
+                queue={activeQueue.map((q) => ({ id: q.id, text: q.text, timingLabel: t("demo.ai.kit.queueTiming") }))}
                 readOnly={readOnly}
                 runStatus={activeRunStatus}
-                starters={STARTERS}
+                starters={makeStarters(t)}
                 streaming={isSessionBusy}
-                subtitle="Branching tree · process fold · trays & shimmer"
+                subtitle={t("demo.ai.kit.subtitle")}
                 suggestions={[t("demo.ai.followUpDark"), t("demo.ai.followUpPython"), t("demo.ai.followUpPaper")]}
-                title="Paper & Ink Studio"
+                title={t("demo.ai.kit.studioTitle")}
                 todos={activeMeta?.todos}
                 value={draft}
               />
@@ -1114,33 +1086,28 @@ export function ChatKitDemo() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-ink-3">
-          <span>Template slots:</span>
+          <span>{t("demo.ai.kit.tplSlots")}</span>
           <button
             type="button"
             className="rounded-field border border-line bg-surface px-2.5 py-1 text-ink-2 transition-colors hover:border-accent-strong/40 hover:text-ink"
-            onClick={() => setDraft("Compare [[material A]] with [[material B]] for reading")}
+            onClick={() => setDraft(t("demo.ai.kit.tplMaterial"))}
           >
-            <PromptTemplateText template="Compare [[material A]] with [[material B]]" />
+            <PromptTemplateText template={t("demo.ai.kit.tplMaterial")} />
           </button>
           <button
             type="button"
             className="rounded-field border border-line bg-surface px-2.5 py-1 text-ink-2 transition-colors hover:border-accent-strong/40 hover:text-ink"
-            onClick={() => setDraft("Write a Python helper for [[topic]]")}
+            onClick={() => setDraft(t("demo.ai.kit.tplPython"))}
           >
-            <PromptTemplateText template="Write a Python helper for [[topic]]" />
+            <PromptTemplateText template={t("demo.ai.kit.tplPython")} />
           </button>
         </div>
-        <p className="text-xs text-ink-3">
-          Try: switch <code>&lt; 1/2 &gt;</code> on the first answer · press <code>Regenerate ▾</code> and type a
-          suggestion · edit your last question with Save vs Send · send while streaming to fill the Queue tray · press{" "}
-          <code>⌘/Ctrl + Enter</code> while busy to steer · click <code>Simulate approval</code> to see the intervention
-          panel replace (never unmount) the composer.
-        </p>
+        <p className="text-xs text-ink-3">{t("demo.ai.kit.footerTips")}</p>
       </DemoCard>
 
       <MessageEditDialog
         allowResend
-        initialValue="Compare paper and ink side by side."
+        initialValue={t("demo.ai.kit.standInit")}
         onOpenChange={setStandaloneEditOpen}
         onSubmit={(next, mode) => {
           startFreshTurn(activeId, mode === "resend" ? next : next);
