@@ -21,9 +21,10 @@ import { cn } from "./cn.ts";
  *  never `transition-colors` alone with a scale class. */
 export const PRESS = "transition-all dur-base ease-spring active:scale-[0.975] active:dur-press";
 
-/** Round icon button (shared by navigation bar / footer / action areas) */
+/** Round icon button (shared by navigation bar / footer / action areas);
+ *  `shrink-0` keeps the 36px circle from squashing in tight flex toolbars. */
 export const ICON_BTN = cn(
-  "grid size-9 place-items-center rounded-full text-ink-2 hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-40",
+  "grid size-9 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-40",
   PRESS,
 );
 

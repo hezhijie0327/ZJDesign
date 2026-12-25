@@ -140,6 +140,7 @@ export { EventCard, type EventCardProps } from "./EventCard/index.ts";
 export { LockScreen, type LockScreenLabels, type LockScreenProps } from "./LockScreen/index.ts";
 export { attachMapController, type MapApi, type MapControllerOptions, useMapZoom } from "./MapShowcase/index.ts";
 export { NotFound, type NotFoundProps } from "./NotFound/index.ts";
+export { PolaroidCard, type PolaroidCardProps } from "./PolaroidCard/index.ts";
 export { PostList, type PostListItem, type PostListProps } from "./PostList/index.ts";
 export { PostNav, type PostNavLinkItem, type PostNavProps } from "./PostNav/index.ts";
 export { ProfileCard, type ProfileCardProps } from "./ProfileCard/index.ts";

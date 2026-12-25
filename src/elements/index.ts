@@ -88,6 +88,15 @@ export { CompactPager, type CompactPagerProps } from "./Pagination/CompactPager.
 export { Pagination, type PaginationLabels, type PaginationProps } from "./Pagination/index.ts";
 export { PaperSheet, type PaperSheetProps, type PaperTapeProps } from "./PaperSheet/index.ts";
 export { Popover, type PopoverProps } from "./Popover/index.ts";
+export {
+  composePolaroidPoster,
+  POLAROID_POSTER_ASPECT,
+  type PolaroidPosterCover,
+  type PolaroidPosterOptions,
+  PosterShareSheet,
+  type PosterShareSheetLabels,
+  type PosterShareSheetProps,
+} from "./PosterShareSheet/index.ts";
 export { type ProColumn, ProTable, type ProTableProps } from "./ProTable/index.ts";
 export { QRCode, type QRCodeProps } from "./QRCode/index.ts";
 export { Radio, RadioGroup, type RadioGroupProps, type RadioProps } from "./Radio/index.ts";
