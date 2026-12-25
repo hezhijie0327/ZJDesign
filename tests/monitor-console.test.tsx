@@ -145,36 +145,42 @@ describe("monitor & console chrome bricks", () => {
     expect(onSelect).toHaveBeenCalledWith("devices");
   });
 
-  it("MonitorFrame aspectRatio fits an exact 16:9 card inside a tall box and bypasses fit in fullscreen", () => {
+  it("MonitorFrame aspectRatio fits the MEDIA WELL to 16:9 above natural-height chrome and bypasses fit in fullscreen", () => {
     const wSpy = vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(1248);
-    const hSpy = vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(1000);
+    const hSpy = vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(800);
+    const ohSpy = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.classList?.contains("min-h-12") ? 48 : 0;
+    });
     try {
       const { container, rerender } = render(
-        <MonitorFrame aspectRatio={16 / 9}>
+        <MonitorFrame aspectRatio={16 / 9} controls={<span>bar</span>}>
           <span>screen</span>
         </MonitorFrame>,
       );
       const frame = container.querySelector("[data-frame-aspect]") as HTMLElement;
+      const well = frame.querySelector(".bg-black") as HTMLElement;
       expect(frame).not.toBeNull();
-      // availH=1000 caps -> h = floor(min(1000, 1248/1.7778)) = 701, w = floor(701*1.7778) = 1246
-      expect(Number.parseInt(frame.style.width, 10)).toBeLessThanOrEqual(1248);
-      expect(Number.parseInt(frame.style.height, 10)).toBeLessThanOrEqual(1000);
-      const w = Number.parseInt(frame.style.width, 10);
-      const h = Number.parseInt(frame.style.height, 10);
-      expect(Math.abs(w / h - 16 / 9)).toBeLessThan(0.005);
+      // box 1248x800 minus 48px chrome strip -> maxWellH=752, maxWellW=1248 -> wellH = floor(min(752, 702)) = 702, wellW = 1248
+      expect(Number.parseInt(well.style.height, 10)).toBe(702);
+      expect(Number.parseInt(frame.style.width, 10)).toBe(1248);
       expect(frame.className.split(" ")).toContain("flex-none");
 
-      // Tall/narrow box (aspect stays 16:9, never stretches into a square)
-      wSpy.mockReturnValue(900);
-      hSpy.mockReturnValue(900);
+      // Tall/narrow box: media well stays 16:9, never stretches into a square
+      wSpy.mockReturnValue(600);
+      hSpy.mockReturnValue(800);
       const { container: tallC } = render(
-        <MonitorFrame aspectRatio={16 / 9}>
+        <MonitorFrame aspectRatio={16 / 9} controls={<span>bar</span>}>
           <span>s</span>
         </MonitorFrame>,
       );
-      const tf = tallC.querySelector("[data-frame-aspect]") as HTMLElement;
-      expect(Number.parseInt(tf.style.height, 10)).toBe(506); // floor(900 / (16/9)) = 506
-      expect(Number.parseInt(tf.style.width, 10)).toBe(899); // floor(506 * 16/9) = 899
+      const tFrame = tallC.querySelector("[data-frame-aspect]") as HTMLElement;
+      const tWell = tFrame.querySelector(".bg-black") as HTMLElement;
+      // maxWellW=600 -> wellH = floor(min(752, 337.5)) = 337, wellW = floor(337*16/9) = 599
+      expect(Number.parseInt(tWell.style.height, 10)).toBe(337);
+      expect(Number.parseInt(tFrame.style.width, 10)).toBe(599);
+      expect(Math.abs(599 / 337 - 16 / 9)).toBeLessThan(0.005);
 
       // Fullscreen ignores aspect fit and stays flush viewport card
       rerender(
@@ -184,9 +190,30 @@ describe("monitor & console chrome bricks", () => {
       );
       expect(container.querySelector("[data-frame-aspect]")).toBeNull();
       expect(container.firstElementChild?.getAttribute("data-fullscreen")).toBe("true");
+
+      // Immersive mode drops all chrome bars, keeping media well + overlay
+      const { container: im } = render(
+        <MonitorFrame
+          fullscreen
+          immersive
+          status={<span>st</span>}
+          controls={<span>ct</span>}
+          dock={<span>dk</span>}
+          overlay={<span>ov</span>}
+        >
+          <span>pic</span>
+        </MonitorFrame>,
+      );
+      expect(screen.queryByText("st")).toBeNull();
+      expect(screen.queryByText("ct")).toBeNull();
+      expect(screen.queryByText("dk")).toBeNull();
+      expect(screen.getByText("pic")).toBeTruthy();
+      expect(screen.getByText("ov")).toBeTruthy();
+      expect(im.firstElementChild?.getAttribute("data-fullscreen")).toBe("true");
     } finally {
       wSpy.mockRestore();
       hSpy.mockRestore();
+      ohSpy.mockRestore();
     }
   });
 });

@@ -15,26 +15,30 @@ export interface MonitorFrameProps {
   dock?: ReactNode;
   /** Overlay content inside the media well above `children` (`z-20` pass-through shell). */
   overlay?: ReactNode;
-  /** Optional target frame aspect ratio (width / height, e.g. `16 / 9` or the
-   *  source's `videoWidth / videoHeight`): in window mode the frame measures its
-   *  flex parent box with `ResizeObserver` and fits exact integer `w × h` inside
-   *  it, centred, instead of stretching vertically to fill a tall parent.
-   *  Ignored when `fullscreen` (which always fills the viewport flush). */
+  /** Optional target aspect ratio (width / height, e.g. `16 / 9` or source
+   *  `videoWidth / videoHeight`) of the MEDIA WELL: in window mode the chrome
+   *  strips keep their natural heights and the black media well is fitted to
+   *  exact integer `w × h` inside the parent box (so an `object-contain` video
+   *  fills it with zero letterbox), instead of stretching the well into a tall
+   *  or near-square rectangle. Ignored when `fullscreen` (fills viewport). */
   aspectRatio?: number;
   /** Visual fullscreen mode: flush edge-to-edge frame without radius/border/shadow
    *  (via `data-[fullscreen]` variants inside `MONITOR_FRAME`). The caller owns
    *  the native Fullscreen API and fullscreen element choice. */
   fullscreen?: boolean;
+  /** Hide the status/control/dock bars so the media well + `overlay` fill the
+   *  whole frame — picture-first takeover where the host supplies floating
+   *  (e.g. auto-hiding) chrome through `overlay`. */
+  immersive?: boolean;
   className?: string;
   mediaClassName?: string;
   children: ReactNode;
 }
 
 /** The flat monitor frame: ONE surface card wrapping optional status / control
- *  strips, a fixed-dark `bg-black` media well (letterbox inside the frame) and
- *  an optional bottom dock. Borrowed from the BrowserLightbox language — chrome
- *  lives on the frame's seams instead of floating capsules over the picture.
- *  Slot content and transport state stay with the host. */
+ *  strips, a fixed-dark `bg-black` media well and an optional bottom dock.
+ *  Chrome lives on the frame's seams instead of floating capsules over the
+ *  picture. Slot content and transport state stay with the host. */
 export function MonitorFrame({
   status,
   statusActions,
@@ -44,13 +48,18 @@ export function MonitorFrame({
   overlay,
   aspectRatio,
   fullscreen = false,
+  immersive = false,
   className,
   mediaClassName,
   children,
 }: MonitorFrameProps) {
   const fit = Boolean(aspectRatio && aspectRatio > 0) && !fullscreen;
   const boxRef = useRef<HTMLDivElement>(null);
-  const [fitted, setFitted] = useState<{ w: number; h: number } | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const statusRef = useRef<HTMLDivElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const [fitted, setFitted] = useState<{ cardW: number; wellH: number } | null>(null);
 
   useLayoutEffect(() => {
     if (!fit) return;
@@ -61,9 +70,20 @@ export function MonitorFrame({
       const availW = box.clientWidth;
       const availH = box.clientHeight;
       if (!availW || !availH) return;
-      const h = Math.max(1, Math.floor(Math.min(availH, availW / ratio)));
-      const w = Math.max(1, Math.floor(h * ratio));
-      setFitted((prev) => (prev && prev.w === w && prev.h === h ? prev : { w, h }));
+      const card = cardRef.current;
+      const borderX = card ? Math.max(0, card.offsetWidth - card.clientWidth) : 0;
+      const borderY = card ? Math.max(0, card.offsetHeight - card.clientHeight) : 0;
+      const chromeY =
+        (statusRef.current?.offsetHeight ?? 0) +
+        (controlsRef.current?.offsetHeight ?? 0) +
+        (dockRef.current?.offsetHeight ?? 0) +
+        borderY;
+      const maxWellW = Math.max(1, availW - borderX);
+      const maxWellH = Math.max(1, availH - chromeY);
+      const wellH = Math.max(1, Math.floor(Math.min(maxWellH, maxWellW / ratio)));
+      const wellW = Math.max(1, Math.floor(wellH * ratio));
+      const next = { cardW: wellW + borderX, wellH };
+      setFitted((prev) => (prev && prev.cardW === next.cardW && prev.wellH === next.wellH ? prev : next));
     };
     measure();
     if (typeof ResizeObserver === "undefined") {
@@ -77,23 +97,30 @@ export function MonitorFrame({
 
   const body = (
     <>
-      {status || statusActions ? (
-        <div className={cn(MONITOR_BAR, "min-h-9 py-1")}>
+      {!immersive && (status || statusActions) ? (
+        <div ref={statusRef} className={cn(MONITOR_BAR, "min-h-9 py-1")}>
           <div className="flex min-w-0 items-center gap-2">{status}</div>
           {statusActions ? <div className="flex shrink-0 items-center gap-1.5">{statusActions}</div> : null}
         </div>
       ) : null}
-      {controls || controlActions ? (
-        <div className={cn(MONITOR_BAR, "min-h-12")}>
+      {!immersive && (controls || controlActions) ? (
+        <div ref={controlsRef} className={cn(MONITOR_BAR, "min-h-12")}>
           <div className="flex min-w-0 items-center gap-1">{controls}</div>
           {controlActions ? <div className="flex shrink-0 items-center gap-0.5">{controlActions}</div> : null}
         </div>
       ) : null}
-      <div className={cn(MONITOR_WELL, mediaClassName)}>
+      <div
+        style={fit && fitted ? { height: fitted.wellH } : undefined}
+        className={cn(MONITOR_WELL, fit && "flex-none", mediaClassName)}
+      >
         {children}
         {overlay ? <div className="pointer-events-none absolute inset-0 z-20">{overlay}</div> : null}
       </div>
-      {dock ? <div className="shrink-0 border-t border-line bg-surface">{dock}</div> : null}
+      {!immersive && dock ? (
+        <div ref={dockRef} className="shrink-0 border-t border-line bg-surface">
+          {dock}
+        </div>
+      ) : null}
     </>
   );
 
@@ -108,9 +135,10 @@ export function MonitorFrame({
   return (
     <div ref={boxRef} data-aspect-box="" className="flex min-h-0 flex-1 items-center justify-center">
       <div
+        ref={cardRef}
         data-frame-aspect={aspectRatio}
-        style={fitted ? { width: fitted.w, height: fitted.h } : { aspectRatio }}
-        className={cn(MONITOR_FRAME, "flex-none", className)}
+        style={fitted ? { width: fitted.cardW } : undefined}
+        className={cn(MONITOR_FRAME, "w-full flex-none", className)}
       >
         {body}
       </div>
