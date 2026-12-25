@@ -4,6 +4,7 @@ import { ImageOff, Scale } from "lucide-react";
 import { useImgFallback } from "../../../hooks/index.ts";
 import { AnswerValue } from "../../rail/DecisionsCard.tsx";
 import { BodyRow } from "../bodyParts.tsx";
+import { CallResults } from "../rowBase.tsx";
 import type { ToolView } from "../types.ts";
 
 function JudgeImage({ src }: { src: string }) {
@@ -29,7 +30,9 @@ function JudgeImage({ src }: { src: string }) {
 /** The evaluate (decision-model) view: one verdict card per named question
     on ivory stock, rendering the SAME structured probability bars the
     rail's decision card draws (one judgment, one rendering), plus any
-    judged image thumbnails. */
+    judged image thumbnails and -- when the judgment was pointed at
+    gathered sources by number -- the standard result strip of what it
+    judged (the same cards every tool row draws for its sources). */
 export const evaluateView: ToolView = {
   Icon: Scale,
   label: ({ call, t }) => call.q || t("ai_decision_row"),
@@ -52,7 +55,7 @@ export const evaluateView: ToolView = {
     }
     return call.result ?? null;
   },
-  Content: ({ call }) => {
+  Content: ({ call, results }) => {
     const questions = (Array.isArray(call.args?.questions) ? call.args.questions : []) as Array<{
       name?: unknown;
       instructions?: unknown;
@@ -64,7 +67,7 @@ export const evaluateView: ToolView = {
           .slice(0, 4)
       : [];
     const answers = call.answers;
-    if ((!answers || !questions.length) && !images.length) {
+    if ((!answers || !questions.length) && !images.length && !results.length) {
       return null;
     }
     return (
@@ -99,6 +102,7 @@ export const evaluateView: ToolView = {
               );
             })
           : null}
+        {results.length ? <CallResults results={results} /> : null}
       </div>
     );
   },

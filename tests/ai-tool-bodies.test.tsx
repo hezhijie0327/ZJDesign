@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { TOOL_VIEWS } from "../src/ai/calls/registry.ts";
 import { ResultCellView } from "../src/ai/calls/rowBase.tsx";
 import type { ToolView } from "../src/ai/calls/types.ts";
-import type { AiSearchCall, AiTranslate } from "../src/ai/types.ts";
+import type { AiSearchCall, AiSearchSource, AiTranslate } from "../src/ai/types.ts";
 import { LocaleProvider } from "../src/i18n/index.ts";
 import { ZJ_ZH_CN } from "../src/i18n/zh-CN.ts";
 import { DirectAnswerCard } from "../src/results/answers/DirectAnswerCard.tsx";
@@ -301,5 +301,32 @@ describe("direct_answer row", () => {
     const view = TOOL_VIEWS.direct_answer;
     expect(view.metric(props({ status: "pending" }))).toBe("作答中…");
     expect(view.metric(props({}))).toBeNull();
+  });
+});
+
+describe("evaluate row", () => {
+  it("shows the sources it judged as the standard result strip", () => {
+    const view = TOOL_VIEWS.evaluate;
+    const call = {
+      id: 1,
+      tool: "evaluate",
+      q: "",
+      category: "",
+      status: "ok",
+      args: { questions: [{ name: "best", instructions: "哪种折法最稳?" }] },
+      answers: { best: { type: "choice", choice: "滑翔形", probabilities: { 滑翔形: 0.8, 镖形: 0.2 } } },
+    } as AiSearchCall;
+    const judged = {
+      n: 2,
+      runNo: 1,
+      round: 1,
+      callId: 1,
+      title: "三种经典折法的步骤图解",
+      url: "https://lab.example.org/folds",
+      netloc: "lab.example.org",
+      favicon: "",
+    } as AiSearchSource;
+    renderZh(<div>{view.Content?.({ call, results: [judged], t })}</div>);
+    expect(screen.getByText("三种经典折法的步骤图解")).toBeTruthy();
   });
 });

@@ -393,6 +393,12 @@ export interface AiSearchCall {
       result strip resolves against the run's registry, so the row still
       expands to what it found */
   dupes?: number[];
+  /** evaluate: the gathered sources the judgment was pointed at, by
+      their [n] -- the generic by-reference lane (the server attached
+      their text to the judged state, the model pasted nothing).  The
+      host resolves them into the row's results the way it resolves
+      `dupes`, so the row shows what was judged */
+  refs?: number[];
 }
 
 /** One chronological segment of a run's research timeline, mirroring one
