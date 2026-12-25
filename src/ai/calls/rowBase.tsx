@@ -8,10 +8,12 @@ import {
   CallRow as PackageCallRow,
   DebugPane as PackageDebugPane,
 } from "../../components/index.ts";
+import { Snippet } from "../../elements/ClampReveal/Snippet.tsx";
 import { useImgFallback } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
+import { escapeHtml } from "../../markdown/escapeHtml.ts";
 import { Markdown } from "../../markdown/index.ts";
-import { cn, HOVER_CHIP, READ_PANE, SCROLLBAR_NONE } from "../../styles/index.ts";
+import { CITE_CHIP, cn, HOVER_CHIP, READ_PANE } from "../../styles/index.ts";
 import { useCopyToast } from "../copy.ts";
 import { markdownComponents } from "../render/markdownComponents.tsx";
 import type { AiSearchCall, AiSearchResultMore, AiSearchSource } from "../types.ts";
@@ -228,73 +230,88 @@ export function CallContent({ call }: { call: AiSearchCall }) {
   );
 }
 
-/** One settled search's result cards (DeltaV's expandable tool row): a
-    swipe strip of small title + favicon + domain cards, each opening the
-    result page.  Fed from the run's [n] registry slice for that call --
-    the DEFAULT expansion body (every row whose content is neither a
-    reading pane nor a bare args pane falls through to it). */
-/** One tool-row body's ITEM ground -- the search_web result card's
-    vocabulary at list scale: items are OBJECTS on the box (their own
-    elevated card, one gap step between), never text lines on a slab.
-    Every list-shaped tool body composes this. */
-
-/** The result-strip GRID (auto-fill: the row's fold is as wide as the
-    answer column; a handful of 11rem tiles bunched on the left left the
-    rest empty).  Shared so the infobox lane can sit IN the same grid as
-    the results -- it is an engine answer with a source page, not a
-    separate block. */
+/** The result GRID (auto-fill ivory cards: wide enough that a full
+    summary's expand never becomes a narrow tower, wrapping cleanly from
+    one column on phones to several on wide folds).  Shared so the
+    infobox lane sits IN the same grid as the results. */
 export function CallResultGrid({ children }: { children: ReactNode }) {
-  return <div className="mt-1 grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2 pb-1">{children}</div>;
+  return (
+    <div className="mt-1.5 grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] items-stretch gap-2 pb-1">
+      {children}
+    </div>
+  );
 }
 
-/** ONE source cell -- the row's object vocabulary at list scale: title
-    link, the content SUMMARY (a classic result card carries one too),
-    and the host/favicon identity row.  Shared by the result strip and
-    the entity-infobox cell (one UI, whichever lane produced the page). */
+/** ONE source cell: title link, the content SUMMARY with the family
+    `Snippet` measured 2-line clamp + Show more / Show less full-summary
+    reveal, and the host/favicon identity row pinned to the card's bottom
+    (with the `[n]` registry chip on fed cells).  The card itself is a
+    `div` — never an `<a>` wrapping the snippet's `<button>` — while both
+    the title and the host link open the result page. */
 export function ResultCellView({
   title,
   summary,
   url,
   host,
   favicon,
+  n,
 }: {
   title: string;
   summary?: string;
   url?: string;
   host: string;
   favicon?: string;
+  /** the [n] registry number (fed cells only; display-only tail omits it) */
+  n?: number;
 }) {
-  const cell = (
-    <>
-      {/* the title holds the two-line slot too (leading-snug ×2 = 2.75em):
-          a one-line title keeps the cell's anatomy identical */}
-      <p className="line-clamp-2 min-h-[2.75em] text-xs font-medium leading-snug text-ink" dir="auto">
-        {title}
-      </p>
-      {summary ? (
-        // the classic result card's FIXED two-line snippet slot
-        // (min-h-[3.25em]: a short summary holds its slot so every cell
-        // in a row keeps the same anatomy)
-        <p className="mt-1 line-clamp-2 min-h-[3.25em] text-xs leading-relaxed text-ink-3" dir="auto">
-          {summary}
+  return (
+    <div className="flex h-full min-w-0 flex-col rounded-field border border-line bg-surface p-2.5 transition-colors dur-base hover:border-accent-strong/40">
+      {url ? (
+        <a
+          className="line-clamp-2 text-control font-medium leading-snug text-ink transition-colors dur-fast hover:text-accent"
+          dir="auto"
+          href={url}
+          rel="noreferrer"
+          target="_blank"
+          title={title}
+        >
+          {title}
+        </a>
+      ) : (
+        <p className="line-clamp-2 text-control font-medium leading-snug text-ink" dir="auto" title={title}>
+          {title}
         </p>
+      )}
+      {summary ? (
+        // text-xs leading-5 = two 20px lines (40px): previewPx matches the
+        // line-height so the collapse ease lands with zero snap
+        <Snippet
+          className="mt-1"
+          contentHtml={escapeHtml(summary)}
+          previewPx={40}
+          reserveSpace={false}
+          textClass="text-xs leading-5 text-ink-3"
+        />
       ) : null}
-      {/* the identity row PINS to the cell's bottom: grid stretch makes
-          the cells equal height, so the host lines align across a row */}
-      <span className="mt-auto flex min-w-0 items-center gap-1 pt-1.5">
+      <div className="mt-auto flex min-w-0 items-center gap-1.5 pt-2">
         <SourceFavicon host={host} src={favicon ?? ""} />
-        <span className="truncate text-xs text-ink-3">{host}</span>
-      </span>
-    </>
-  );
-  const className =
-    "flex h-full flex-col rounded-field border border-line/70 bg-surface-2/50 p-2 transition-colors dur-base hover:bg-surface-2";
-  return url ? (
-    <a className={className} href={url} rel="noreferrer" target="_blank">
-      {cell}
-    </a>
-  ) : (
-    <div className={className}>{cell}</div>
+        {host ? (
+          url ? (
+            <a
+              className="min-w-0 truncate text-xs text-ink-3 transition-colors dur-fast hover:text-accent"
+              href={url}
+              rel="noreferrer"
+              target="_blank"
+            >
+              {host}
+            </a>
+          ) : (
+            <span className="min-w-0 truncate text-xs text-ink-3">{host}</span>
+          )
+        ) : null}
+        {n !== undefined ? <span className={cn(CITE_CHIP, "ms-auto shrink-0")}>{`[${n}]`}</span> : null}
+      </div>
+    </div>
   );
 }
 
@@ -303,6 +320,7 @@ export function CallResultCell({ source }: { source: AiSearchSource }) {
     <ResultCellView
       favicon={source.favicon}
       host={source.netloc}
+      n={source.n}
       summary={source.content}
       title={source.title}
       url={source.url}
@@ -314,20 +332,10 @@ export function CallResults({ results, more }: { results: AiSearchSource[]; more
   return <CallResultStrip more={more} results={results} />;
 }
 
-/** The result STRIP: the call body's ONE swipeable row of result cells --
-    the fed [n] cells plus the display-only tail (hits past the model's
-    feed window).  The strip IS the whole list (swiping reaches every
-    cell), so there is no view-all fold to second-guess it.  Three cells
-    or fewer keep the plain grid: one row of stretched tiles is already
-    compact. */
-const STRIP_FOLD_MIN = 4;
-
-const STRIP_ROW = cn(
-  "mt-1 flex snap-x gap-2 overflow-x-auto pb-1",
-  SCROLLBAR_NONE,
-  "[&>*]:w-[13rem] [&>*]:shrink-0 [&>*]:snap-start",
-);
-
+/** The result SET: the fed [n] cells plus the display-only tail (hits
+    past the model's feed window, without `[n]`) laid out together in one
+    auto-fill grid -- every cell reachable without horizontal swiping,
+    every summary expandable in place. */
 export function CallResultStrip({
   results,
   more = [],
@@ -353,8 +361,5 @@ export function CallResultStrip({
       />
     )),
   ];
-  if (cells.length < STRIP_FOLD_MIN) {
-    return <CallResultGrid>{cells}</CallResultGrid>;
-  }
-  return <div className={STRIP_ROW}>{cells}</div>;
+  return <CallResultGrid>{cells}</CallResultGrid>;
 }

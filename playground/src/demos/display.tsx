@@ -553,6 +553,20 @@ export function CapListDemo() {
   return (
     <DemoCard>
       <div className="space-y-4">
+        <DemoRow label={t("demo.display.rowCapList")}>
+          <CapList
+            cap={3}
+            headClassName="flex flex-col gap-1.5"
+            items={CAP_ENGINES}
+            renderItem={(engine, index) => (
+              <div className={cn(CHIP, "w-full justify-between")} key={engine}>
+                <span>{engine}</span>
+                <span className="font-mono text-xs text-ink-3">#{index + 1}</span>
+              </div>
+            )}
+            tailClassName="mt-2 flex flex-col gap-1.5"
+          />
+        </DemoRow>
         <DemoRow label={t("demo.display.rowCapState")}>
           <CapList
             cap={3}
@@ -566,6 +580,7 @@ export function CapListDemo() {
               </span>
             )}
             tailClassName="mt-2 flex flex-wrap items-center gap-2"
+            variant="count"
           />
         </DemoRow>
         <DemoRow label={t("demo.display.rowCapUncontrolled")}>
@@ -580,6 +595,7 @@ export function CapListDemo() {
             )}
             reverse
             tailClassName="mt-2 flex flex-wrap items-center gap-2"
+            variant="count"
           />
         </DemoRow>
       </div>

@@ -1,21 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { Search } from "lucide-react";
+import { DirectAnswerCard } from "../../../results/answers/DirectAnswerCard.tsx";
 import { CallResultStrip, ResultCellView } from "../rowBase.tsx";
 import type { ToolView } from "../types.ts";
 
 /**
  * The search_web view (and the unknown-tool fallback via the registry):
- * the query, the result count -- the body is the kernel default (the
- * result-card strip).  The settlement's plugin answers and entity
- * infoboxes lead the fold, ABOVE the result strip: the model receives
- * them in its feed, so the reader sees them too -- hidden information is
- * the bug this lane exists for.  Returning null when neither lane rode
- * falls through to the kernel default, so ordinary searches keep their
- * exact row shape.
+ * the query, the result count.  The settlement's plugin direct answers and
+ * entity infoboxes lead the fold, ABOVE the result grid: direct answers sit
+ * in the shared `DirectAnswerCard` warm-gold frame at the compact size, and
+ * each result cell carries its full-summary expand (`Snippet`) and its [n]
+ * registry chip.  Returning null when neither lane rode falls through to
+ * the kernel default (`CallResults`), so ordinary searches share the exact
+ * same result grid.
  */
 
-import { AnswerSurface } from "../../../results/answers/AnswerSurface.tsx";
 export const searchWebView: ToolView = {
   Icon: Search,
   label: ({ call }) => call.q,
@@ -34,21 +34,22 @@ export const searchWebView: ToolView = {
     return (
       <>
         {answers?.length ? (
-          <div className="mt-1 space-y-1.5">
-            {answers.map((answer) => (
-              <AnswerSurface
-                answer={{ kind: answer.kind, data: answer.data, text: answer.text }}
-                key={`${answer.kind ?? ""}:${answer.text}`}
+          <div className="mt-1 space-y-2">
+            {answers.map((answer, index) => (
+              <DirectAnswerCard
+                answer={{
+                  kind: answer.kind,
+                  data: answer.data,
+                  text: answer.text,
+                  engine: answer.engine,
+                }}
+                compact
+                key={`${answer.kind ?? ""}:${index}`}
               />
             ))}
           </div>
         ) : null}
         {infoboxes?.length || results.length > 0 || call.more_results?.length ? (
-          // ONE list: the entity infobox is an ENGINE ANSWER with a source
-          // page, so its cell sits IN the result strip (title link +
-          // snippet + host/favicon) beside the result cells -- lanes mint
-          // before results, so the infobox leads by [n] order.  The
-          // display-only tail (hits past the feed window) closes it.
           <CallResultStrip
             head={infoboxes?.map((box, i) => (
               <ResultCellView

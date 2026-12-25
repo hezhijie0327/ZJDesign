@@ -3,9 +3,10 @@
 /** Local answer-family fragments (domain-local -- `src/styles/fragments.ts`
  *  is the family-wide table, untouched by domain fragments). */
 
-/** Recessed inner answer cell: semantic `rounded-field` radius, hairline,
-    secondary-surface wash. Compose compact/roomy padding via `cn()`. */
-export const ANSWER_CELL = "rounded-field border border-line/60 bg-surface-2/60 px-3 py-2";
+/** Ivory inner answer cell: semantic `rounded-field` radius, hairline,
+ *  solid card stock (`--surface`) — crisp on the warm rag-paper ground AND
+ *  inside `ANSWER_HIGHLIGHT` / `DirectAnswerCard`'s gold-tinted shell. */
+export const ANSWER_CELL = "rounded-field border border-line/80 bg-surface px-3 py-2";
 
 /** Highlight answer shell: rounded-card warm gold hairline on a solid
  *  `accent-soft` ground (`text-accent` punctuation; body copy inside sets

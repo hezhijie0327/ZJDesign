@@ -300,7 +300,7 @@ export function MultiSteps({ call, t }: { call: ToolRowProps["call"]; t: ToolRow
               ) : null}
             </span>
             <span
-              className={`mt-px w-3 shrink-0 rounded text-center font-mono leading-4 ${
+              className={`mt-px min-w-4 shrink-0 rounded px-0.5 text-center font-mono leading-4 ${
                 failed ? "bg-danger-soft text-danger" : "bg-accent-soft text-accent"
               }`}
             >

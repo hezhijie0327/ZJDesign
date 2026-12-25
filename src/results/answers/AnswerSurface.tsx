@@ -17,6 +17,10 @@ export interface AnswerSurfaceData {
   kind?: string;
   text: string;
   data?: Record<string, unknown>;
+  /** the plugin/engine label from the `direct_answers` lane (or the source's
+      engine chip) — shown in the card header */
+  engine?: string;
+  url?: string;
 }
 
 /** One entry point for every direct answer on every surface: the classic
@@ -39,7 +43,7 @@ export function AnswerSurface({ answer, compact = false }: { answer: AnswerSurfa
       case "value":
         return <ValueAnswer compact={compact} data={data as never} />;
       case "unit_conversion":
-        return <UnitConverterAnswer data={data as never} />;
+        return <UnitConverterAnswer compact={compact} data={data as never} />;
       case "weather":
         return (
           <WeatherAnswer
@@ -60,7 +64,15 @@ export function AnswerSurface({ answer, compact = false }: { answer: AnswerSurfa
       case "stock":
         return (
           <StockAnswer
-            answer={{ template: "answer/stock.html", answer: answer.text, engine: "", url: "", data } as never}
+            answer={
+              {
+                template: "answer/stock.html",
+                answer: answer.text,
+                engine: answer.engine ?? "",
+                url: "",
+                data,
+              } as never
+            }
             compact={compact}
           />
         );
@@ -70,7 +82,7 @@ export function AnswerSurface({ answer, compact = false }: { answer: AnswerSurfa
             answer={
               {
                 template: "answer/translations.html",
-                engine: "",
+                engine: answer.engine ?? "",
                 translations: data.translations ?? [],
                 url: "",
               } as never
@@ -80,5 +92,5 @@ export function AnswerSurface({ answer, compact = false }: { answer: AnswerSurfa
         );
     }
   }
-  return <GeneralAnswer compact={compact} text={answer.text} />;
+  return <GeneralAnswer compact={compact} text={answer.text} url={answer.url} />;
 }

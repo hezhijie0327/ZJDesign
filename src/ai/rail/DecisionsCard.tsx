@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "../../atoms/Badge/index.ts";
+import { CapMoreButton } from "../../elements/CapList/index.ts";
 import { Collapse } from "../../elements/Collapse/index.ts";
 import { useImgFallback } from "../../hooks/index.ts";
 import { useCapExpand } from "../../hooks/useCapExpand.ts";
@@ -34,10 +35,7 @@ import {
   BADGE_SOFT_NEUTRAL,
   BADGE_SOFT_OK,
   BADGE_SOFT_WARNING,
-  CHIP_OUTLINE_SM,
-  CHIP_OUTLINE_SM_IDLE,
   cn,
-  META_ROW_SWIPE,
   META_TOGGLE,
 } from "../../styles/index.ts";
 import { normalizeDecisionView } from "../decisionView.ts";
@@ -81,7 +79,7 @@ const VERDICT_TONE: Record<Tone, string> = {
   danger: "bg-danger-soft text-danger",
 };
 
-const VERDICT_PILL = "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium leading-4";
+const VERDICT_PILL = "inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium leading-4";
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
@@ -588,7 +586,7 @@ function ScoreGauge({
     </>
   );
   return (
-    <span className="mt-2 block w-full">
+    <span className="mt-1.5 block w-full">
       {score01 !== undefined ? (
         <span
           aria-valuemax={100}
@@ -655,12 +653,12 @@ function NormalizedItemView({ item, t, onCite }: { item: AiDecisionViewItem; t: 
         {item.status && item.status !== "info" && item.status !== "neutral" ? (
           <StatusGlyph status={item.status} />
         ) : null}
-        <p className="min-w-0 flex-1 break-words text-xs font-medium text-ink-3" dir="auto">
+        <p className="min-w-0 flex-1 break-words text-xs font-medium text-ink-2" dir="auto">
           {item.label}
         </p>
       </div>
       {item.subject && item.subject !== item.label ? (
-        <p className="break-words text-sm font-medium text-ink" dir="auto">
+        <p className="break-words text-control font-medium text-ink" dir="auto">
           {item.subject}
         </p>
       ) : null}
@@ -757,17 +755,16 @@ function NormalizedItemView({ item, t, onCite }: { item: AiDecisionViewItem; t: 
         <p className="font-mono text-lg font-semibold tabular-nums text-ink">{item.count ?? item.value}</p>
       ) : null}
       {item.kind === "choice" ? (
-        <div className="space-y-1">
-          {item.chosen ? (
-            <p className="text-sm font-medium text-ink" dir="auto">
+        <div className="space-y-1 pt-0.5">
+          {probabilities ? (
+            Object.entries(probabilities).map(([option, p]) => (
+              <ProbRow highlight={option === item.chosen} key={option} label={optionLabel(option, t)} pct={p} />
+            ))
+          ) : item.chosen ? (
+            <p className="text-control font-medium text-ink" dir="auto">
               {optionLabel(item.chosen, t)}
             </p>
           ) : null}
-          {probabilities
-            ? Object.entries(probabilities).map(([option, p]) => (
-                <ProbRow highlight={option === item.chosen} key={option} label={optionLabel(option, t)} pct={p} />
-              ))
-            : null}
         </div>
       ) : null}
       {item.kind === "score" && item.value !== undefined ? (
@@ -888,8 +885,9 @@ function DecisionRow({
         ? "against"
         : primaryItem?.polarity;
   const structuredItems = Boolean(decision.view?.items?.length) || rowView.items.some((item) => item.kind !== "text");
-  const showQuestionLine =
-    Boolean(decision.question) && !rowView.items.some((item) => item.label === decision.question);
+  // The in-card raw question line appears ONLY when item labels fell
+  // back to raw keys (the documented rule) — never as a machine prompt echo.
+  const showQuestionLine = rowView.items.some((item) => item.label === item.key);
 
   const shift =
     typeof decision.record?.downgrade === "string"
@@ -924,68 +922,62 @@ function DecisionRow({
 
   return (
     <li className="list-none">
-      <div className="py-0.5 first:pt-0 last:pb-0">
+      <div
+        className={cn(
+          "rounded-field border bg-surface px-2.5 py-2 transition-colors dur-fast",
+          open ? "border-accent-strong/40" : "border-line/80 hover:border-accent-strong/30",
+        )}
+      >
         <button
           aria-expanded={open}
-          className="group flex w-full flex-col gap-1.5 rounded-field px-2 py-1.5 text-start transition-colors dur-fast hover:bg-surface-2/50"
+          className="group flex w-full flex-col gap-1.5 text-start"
           onClick={onToggle}
           type="button"
         >
           <span className="flex w-full items-center gap-2">
-            <span className="flex min-w-0 max-w-[55%] shrink-0 items-center gap-1.5 text-xs font-medium text-ink-3">
-              <Icon aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
-              <span className="truncate">
+            <span className="flex min-w-0 flex-1 items-center gap-1.5 text-xs font-medium text-ink-3">
+              <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+              <span className="truncate" dir="auto">
                 {isSub ? `${t("ai_dec_sub")} · ` : ""}
                 {t(meta.label)}
               </span>
             </span>
-            {verdicts.length > 0 || shiftValid || primaryPolarity === "for" || primaryPolarity === "against" ? (
-              /* the verdict pills sit left of the latency, right-aligned;
-                  too many pills scroll horizontally instead of wrapping */
-              <span className={cn(META_ROW_SWIPE, "min-w-0 flex-1")}>
-                <span className="ms-auto inline-flex items-center gap-1.5">
-                  {primaryPolarity === "for" ? (
-                    <span
-                      className={cn(
-                        VERDICT_PILL,
-                        primaryItem?.status === "fail"
-                          ? "bg-danger-soft text-danger"
-                          : primaryItem?.status === "warn"
-                            ? "bg-warning-soft text-warning"
-                            : "bg-ok-soft text-ok",
-                      )}
-                    >
-                      {t("ai.decision.for")}
-                    </span>
-                  ) : primaryPolarity === "against" ? (
-                    <span
-                      className={cn(
-                        VERDICT_PILL,
-                        primaryItem?.status === "fail"
-                          ? "bg-danger-soft text-danger"
-                          : primaryItem?.status === "warn"
-                            ? "bg-warning-soft text-warning"
-                            : "bg-surface-2 text-ink-3",
-                      )}
-                    >
-                      {t("ai.decision.against")}
-                    </span>
-                  ) : null}
-                  {verdicts.map((verdict, index) => (
-                    <span className={cn(VERDICT_PILL, VERDICT_TONE[verdict.tone])} key={index}>
-                      {verdict.text}
-                    </span>
-                  ))}
-                  {shiftValid && shift ? (
-                    <span className={cn(VERDICT_PILL, "border border-accent/40 text-accent")}>
-                      {t(shift.label, { mode: t(`mode_${shift.mode}` as ZjStringKey) })}
-                    </span>
-                  ) : null}
+            {/* Compact lead pills beside latency (the family two-line card
+                form): at most the polarity pill + the lead verdict — both
+                shrink-0 so the purpose label truncates first and a pill is
+                NEVER sliced. The full pill set renders when expanded. */}
+            <span className="flex shrink-0 items-center gap-1">
+              {primaryPolarity === "for" ? (
+                <span
+                  className={cn(
+                    VERDICT_PILL,
+                    primaryItem?.status === "fail"
+                      ? "bg-danger-soft text-danger"
+                      : primaryItem?.status === "warn"
+                        ? "bg-warning-soft text-warning"
+                        : "bg-ok-soft text-ok",
+                  )}
+                >
+                  {t("ai.decision.for")}
                 </span>
-              </span>
-            ) : (
-              <span className="min-w-0 flex-1" />
-            )}
+              ) : primaryPolarity === "against" ? (
+                <span
+                  className={cn(
+                    VERDICT_PILL,
+                    primaryItem?.status === "fail"
+                      ? "bg-danger-soft text-danger"
+                      : primaryItem?.status === "warn"
+                        ? "bg-warning-soft text-warning"
+                        : "bg-surface-2 text-ink-3",
+                  )}
+                >
+                  {t("ai.decision.against")}
+                </span>
+              ) : null}
+              {verdicts[0] ? (
+                <span className={cn(VERDICT_PILL, VERDICT_TONE[verdicts[0].tone])}>{verdicts[0].text}</span>
+              ) : null}
+            </span>
             {decision.ms ? (
               <span className="shrink-0 font-mono text-xs tabular-nums text-ink-3">{formatMs(decision.ms)}</span>
             ) : null}
@@ -995,7 +987,7 @@ function DecisionRow({
             />
           </span>
           <span
-            className={cn("text-sm font-medium leading-relaxed text-ink", open ? "" : "line-clamp-2")}
+            className={cn("text-control font-medium leading-5 text-ink", open ? "" : "line-clamp-2")}
             dir="auto"
             ref={titleRef}
           >
@@ -1020,7 +1012,21 @@ function DecisionRow({
           ) : null}
         </button>
         <Collapse open={open}>
-          <div className="space-y-2.5 px-2 pb-2 pt-1">
+          <div className="mt-2 space-y-2 border-t border-line/60 pt-2">
+            {verdicts.length > 1 || shiftValid ? (
+              <div className="flex flex-wrap items-center gap-1">
+                {verdicts.map((verdict, index) => (
+                  <span className={cn(VERDICT_PILL, VERDICT_TONE[verdict.tone])} key={index}>
+                    {verdict.text}
+                  </span>
+                ))}
+                {shiftValid && shift ? (
+                  <span className={cn(VERDICT_PILL, "border border-accent/40 text-accent")}>
+                    {t(shift.label, { mode: t(`mode_${shift.mode}` as ZjStringKey) })}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
             {structuredItems ? (
               <>
                 {showQuestionLine && decision.question ? (
@@ -1029,10 +1035,16 @@ function DecisionRow({
                   </p>
                 ) : null}
                 {decision.images?.length ? <DecisionImages images={decision.images} /> : null}
-                {rowView.items.map((item, index) => (
-                  <NormalizedItemView item={item} key={item.id ?? item.key ?? index} onCite={onCite} t={t} />
-                ))}
-                <RawDecisionDetails decision={decision} />
+                <div className="divide-y divide-line/60">
+                  {rowView.items.map((item, index) => (
+                    <div className="py-2.5 first:pt-0 last:pb-0" key={item.id ?? item.key ?? index}>
+                      <NormalizedItemView item={item} onCite={onCite} t={t} />
+                    </div>
+                  ))}
+                </div>
+                <div className="border-t border-line/60 pt-2">
+                  <RawDecisionDetails decision={decision} />
+                </div>
               </>
             ) : (
               <DecisionBody decision={decision} />
@@ -1131,28 +1143,19 @@ export function DecisionsCard({ decisions, threshold, labels, className, onCite 
           ) : undefined
         }
       />
-      <div className="mt-2 divide-y divide-line/50 px-1" role="list">
+      <div className="mt-2.5 space-y-2.5 px-1" role="list">
         {head.map(renderEntry)}
       </div>
       {tail.length > 0 ? (
-        <Collapse className={expanded ? "mt-0" : ""} open={expanded} unmountAfterHide>
-          <div className="divide-y divide-line/50 border-t border-line/50 px-1" role="list">
+        <Collapse className={expanded ? "mt-2.5" : ""} open={expanded} unmountAfterHide>
+          <div className="space-y-2.5 px-1" role="list">
             {tail.map(renderEntry)}
           </div>
         </Collapse>
       ) : null}
       {hidden > 0 ? (
         <div className="mt-2 flex justify-start">
-          <button
-            aria-expanded={expanded}
-            className={cn(CHIP_OUTLINE_SM, CHIP_OUTLINE_SM_IDLE, "px-2.5")}
-            onClick={toggle}
-            type="button"
-          >
-            {expanded
-              ? (labels?.showLess ?? t("ai.decision.showLess"))
-              : (labels?.showMore ?? t("ai.decision.showMore"))}
-          </button>
+          <CapMoreButton expanded={expanded} hidden={hidden} labels={labels} onToggle={toggle} />
         </div>
       ) : null}
     </section>

@@ -1,4 +1,4 @@
-import { Check, Globe, Maximize2 } from "lucide-react";
+import { Check, Globe, Hourglass, Maximize2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -118,10 +118,34 @@ export function BrowserMirrorSection({
           }
         />
       ) : null}
-      <div className={cn(CARD_FLAT, "overflow-hidden", showHeader && "mt-2.5", waiting && "border-accent-strong")}>
+      <div className={cn(CARD_FLAT, "overflow-hidden", showHeader && "mt-2.5", waiting && "border-accent-strong/70")}>
+        {waitRender ? (
+          <div
+            className={cn(
+              "flex items-center justify-between gap-2 border-b border-warning/25 bg-warning-soft px-3 py-2 text-xs text-warning",
+              waitClosing && "opacity-60",
+            )}
+          >
+            <span className="inline-flex min-w-0 items-center gap-1.5">
+              <Hourglass aria-hidden="true" className="size-3.5 shrink-0" />
+              <span className="truncate">{t("ai_browser_wait_bar")}</span>
+            </span>
+            <button
+              className="shrink-0 font-medium text-warning underline decoration-warning/40 underline-offset-2 transition-colors dur-fast hover:decoration-warning"
+              onClick={() => {
+                setFull(true);
+              }}
+              type="button"
+            >
+              {t("ai_browser_takeover")}
+            </button>
+          </div>
+        ) : null}
         {hasTabs ? (
-          <div className="bg-surface-2/40">
-            {multi ? <SessionTabs activeId={activeId} entries={entries} onPick={setTab} /> : null}
+          <div className="border-b border-line/70 bg-surface-2/50">
+            {multi ? (
+              <SessionTabs activeId={activeId} className="px-2 pt-1.5" entries={entries} onPick={setTab} />
+            ) : null}
             {pageTabs ? (
               <PageTabs
                 className="bg-transparent pb-1.5"
@@ -170,9 +194,9 @@ export function BrowserMirrorSection({
             overlay={<ActionMark dense view={shown} />}
             view={shown}
           />
-          <span className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center p-2 opacity-0 transition-opacity dur-base group-hover:opacity-100 group-focus-visible:opacity-100">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-scrim/85 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
-              <Maximize2 aria-hidden="true" className="size-3" />
+          <span className="pointer-events-none absolute bottom-2.5 end-2.5 z-20 flex justify-end">
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface/90 px-2.5 py-1 text-xs font-medium text-ink-2 shadow-card backdrop-blur-sm transition-colors dur-fast group-hover:bg-accent-soft group-hover:text-accent">
+              <Maximize2 aria-hidden="true" className="size-3.5" />
               {t("ai_browser_takeover")}
             </span>
           </span>

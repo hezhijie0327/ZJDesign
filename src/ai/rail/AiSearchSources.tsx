@@ -27,7 +27,8 @@ import { CapChip, CapList, RunHeader, Snippet } from "../../components/index.ts"
 import { useCapExpand, useImgFallback } from "../../hooks/index.ts";
 import { asAiTranslate, useZjT } from "../../i18n/index.ts";
 import { formatDate, formatLength, formatScore } from "../../lib/format.ts";
-import { AnswerSurface, type AnswerSurfaceData } from "../../results/answers/AnswerSurface.tsx";
+import type { AnswerSurfaceData } from "../../results/answers/AnswerSurface.tsx";
+import { DirectAnswerCard } from "../../results/answers/DirectAnswerCard.tsx";
 import { Thumb, ThumbZoomButton } from "../../results/cardParts.tsx";
 import { TileCloseAction } from "../../results/tileParts.tsx";
 import {
@@ -128,14 +129,29 @@ function SourceCard({
   // runtime, torrents their filesize -- one badge string either way
   const isMedia = source.category === "videos" || source.category === "files";
   const { expanded, toggle, hidden } = useCapExpand(source.engines?.length ?? 0, 1);
-  // the URL-LESS lane names itself where a result names its site
-  const lane = source.kind === "answer" ? t("ai_source_direct_answer") : "";
-  const address = lane ? [lane] : prettyPartsOf(source.url);
+  // DIRECT ANSWER lane: the structured panel itself IS the card (no page url,
+  // no duplicate raw-sentence title above the widget) inside the shared
+  // DirectAnswerCard frame — the same card the search_web fold draws.
+  if (source.kind === "answer") {
+    const panel: AnswerSurfaceData = answer ?? { text: source.content || source.title };
+    // The wrapper owns `rounded-card` because the host's `[data-ai-cited]`
+    // dashed outline is drawn on THIS box — without a radius the outline
+    // would be square around the rounded DirectAnswerCard.
+    return (
+      <div className="group relative rounded-card" data-ai-cited={cited || undefined} data-ai-n={source.n}>
+        <DirectAnswerCard
+          answer={{ ...panel, engine: panel.engine ?? source.engines?.[0] }}
+          compact
+          trailing={<span className="font-mono text-xs tabular-nums text-ink-3">#{source.n}</span>}
+        />
+      </div>
+    );
+  }
+  const address = prettyPartsOf(source.url);
   // a video WITH an embed plays in place; the rest keep their thumbnail
-  const playable = source.kind !== "answer" && source.category === "videos" && Boolean(source.iframe_src);
+  const playable = source.category === "videos" && Boolean(source.iframe_src);
   // the map card's own preview: a real OSM embed around the point
-  const hasMapPoint =
-    source.kind !== "answer" && typeof source.latitude === "number" && typeof source.longitude === "number";
+  const hasMapPoint = typeof source.latitude === "number" && typeof source.longitude === "number";
   const mapLabel =
     typeof source.latitude === "number" && typeof source.longitude === "number"
       ? `${source.latitude.toFixed(4)}, ${source.longitude.toFixed(4)}`
@@ -303,39 +319,34 @@ function SourceCard({
       </a>,
     );
   }
-  const title =
-    source.kind === "answer" ? (
-      <h3 className="line-clamp-2 font-sans text-sm font-medium leading-5 text-ink" dir="auto" title={source.title}>
+  const title = source.url ? (
+    <h3 className="line-clamp-2 font-sans text-sm font-medium leading-5">
+      <a
+        className="text-ink decoration-accent/50 underline-offset-2 transition-colors dur-fast hover:text-accent hover:underline"
+        dir="auto"
+        href={source.url}
+        rel="noreferrer"
+        target="_blank"
+      >
         {source.title}
-      </h3>
-    ) : source.url ? (
-      <h3 className="line-clamp-2 font-sans text-sm font-medium leading-5">
-        <a
-          className="text-ink decoration-accent/50 underline-offset-2 transition-colors dur-fast hover:text-accent hover:underline"
-          dir="auto"
-          href={source.url}
-          rel="noreferrer"
-          target="_blank"
-        >
-          {source.title}
-        </a>
-      </h3>
-    ) : (
-      <h3 className="line-clamp-2 font-sans text-sm font-medium leading-5 text-ink" dir="auto">
-        {source.title}
-      </h3>
-    );
+      </a>
+    </h3>
+  ) : (
+    <h3 className="line-clamp-2 font-sans text-sm font-medium leading-5 text-ink" dir="auto">
+      {source.title}
+    </h3>
+  );
   return (
     // THE RESULT CARD'S ANATOMY, in the rail: hairline surface row, favicon
     // identity, sans title, snippet, attribution. The enclosing section is
     // an @container so the media cell only claims width when the rail is
     // wide enough (container queries, not viewport breakpoints).
     <div
-      className="group relative rounded-field p-2 transition-colors dur-base hover:bg-surface-2/40"
+      className="group relative rounded-field border border-line/80 bg-surface p-2.5 transition-colors dur-base hover:border-accent-strong/40"
       data-ai-cited={cited || undefined}
       data-ai-n={source.n}
     >
-      <div className="flex min-w-0 items-center gap-1.5 text-xs text-ink-3 group-hover:text-ink-2">
+      <div className="flex min-w-0 items-center gap-1.5 text-xs text-ink-3">
         <SourceFavicon source={source} />
         <a
           className="flex min-w-0 items-center gap-1"
@@ -344,8 +355,8 @@ function SourceCard({
           target={source.url ? "_blank" : undefined}
           title={source.url || undefined}
         >
-          <span className="truncate" dir={lane ? "auto" : "ltr"}>
-            {address.join(" › ")}
+          <span className="truncate" dir="ltr">
+            {address[0]}
           </span>
           {source.url ? <ExternalLink aria-hidden="true" className="size-3 shrink-0 text-ink-3" /> : null}
         </a>
@@ -378,14 +389,16 @@ function SourceCard({
             </span>
           ) : null}
           {source.category ? (
-            <span className="shrink-0 rounded-full bg-surface-2 px-2 py-0.5 font-mono text-xs leading-4 text-ink-2">
+            <span className="shrink-0 rounded-full bg-surface-2 px-1.5 py-0.5 font-mono text-xs leading-4 text-ink-2">
               {categoryLabel(source.category, t)}
             </span>
           ) : null}
-          <span className="shrink-0 font-mono tabular-nums text-ink-3">#{source.n}</span>
+          <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md bg-accent-soft px-1.5 font-mono text-xs font-medium leading-none text-accent">
+            [{source.n}]
+          </span>
         </span>
       </div>
-      <div className="mt-1 flex gap-3">
+      <div className="mt-2 flex gap-3">
         <div className="min-w-0 flex-1">
           {title}
           {paperMeta.length > 0 ? (
@@ -393,22 +406,13 @@ function SourceCard({
               {paperMeta.join(" · ")}
             </p>
           ) : null}
-          {source.kind === "answer" ? (
-            answer ? (
-              // the structured panel itself: every value the search row shows
-              // (the stock quote's stats, the clock's zone data, ...) -- the
-              // lane has no outbound page, the panel IS the source
-              <div className="mt-2">
-                <AnswerSurface answer={answer} />
-              </div>
-            ) : null
-          ) : (
-            <Snippet
-              className="mt-1.5"
-              contentHtml={escapeHtml(source.content || t("no_description"))}
-              textClass="text-sm leading-relaxed text-ink-2"
-            />
-          )}
+          <Snippet
+            className="mt-1"
+            contentHtml={escapeHtml(source.content || t("no_description"))}
+            previewPx={40}
+            reserveSpace={false}
+            textClass="text-xs leading-5 text-ink-2"
+          />
           {source.category === "code" && source.code_html ? (
             // the code card's own channel: the engine's highlighted markup
             <pre
@@ -462,86 +466,84 @@ function SourceCard({
             </div>
           ) : null}
         </div>
-        {source.kind === "answer" ? null : (
-          <div className="hidden shrink-0 self-center @sm:block">
-            {source.category === "files" ? (
-              // the FILE card's own tile, sized like every other media cell
-              <span
-                className="grid aspect-video w-32 place-items-center rounded-field bg-accent-soft text-accent"
-                title={source.mimetype || source.meta || undefined}
-              >
-                <FileText aria-hidden="true" className="size-6" />
-              </span>
-            ) : hasMapPoint ? (
-              // THE MAP CELL: a real OSM preview at the same 128x72 size --
-              // the iframe is inert, the link opens the point
-              <a
-                className="relative block aspect-video w-32 overflow-hidden rounded-field border border-line bg-surface-2"
-                href={osmHref}
-                rel="noreferrer"
-                target="_blank"
-                title={mapLabel}
-              >
-                <iframe className="pointer-events-none size-full" loading="lazy" src={osmEmbed} title={mapLabel} />
-              </a>
-            ) : playable ? (
-              // THE VIDEO CARD'S POSTER: the play disc sits on the
-              // thumbnail, the iframe replaces it in place (the close action
-              // restores the poster) -- the classic card's own behaviour
-              <div className="relative aspect-video w-32 overflow-hidden rounded-field bg-surface-2">
-                <Thumb
-                  alt={source.title}
-                  className="size-full"
-                  lengthDisplay={formatLength(source.length_display, source.length_seconds) || source.meta}
-                  src={source.img ?? ""}
-                />
-                {previewOpen ? (
-                  <>
-                    <iframe
-                      allowFullScreen
-                      className="absolute inset-0 size-full animate-fade-in"
-                      referrerPolicy="origin"
-                      src={source.iframe_src ?? ""}
-                      title={source.title}
-                    />
-                    <TileCloseAction
-                      label={t("hide_video")}
-                      onClick={() => {
-                        setPreviewOpen(false);
-                      }}
-                    />
-                  </>
-                ) : (
-                  <button
-                    aria-label={t("play")}
-                    className="absolute inset-0 z-10 grid size-full place-items-center rounded-field text-white transition-colors dur-fast hover:bg-scrim/30"
-                    onClick={() => {
-                      setPreviewOpen(true);
-                    }}
-                    title={t("play")}
-                    type="button"
-                  >
-                    <span className={`${TILE_ACTION_DARK} size-8 shadow-pop`}>
-                      <Play className="size-4 translate-x-px" />
-                    </span>
-                  </button>
-                )}
-              </div>
-            ) : source.img ? (
-              // EVERY thumbnail is the same gesture (click opens the image
-              // in the lightbox) and the same HEIGHT; the cell's width
-              // follows the type's own shape (MEDIA_CELL)
-              <ThumbZoomButton
+        <div className="hidden shrink-0 self-center @sm:block">
+          {source.category === "files" ? (
+            // the FILE card's own tile, sized like every other media cell
+            <span
+              className="grid aspect-video w-32 place-items-center rounded-field bg-accent-soft text-accent"
+              title={source.mimetype || source.meta || undefined}
+            >
+              <FileText aria-hidden="true" className="size-6" />
+            </span>
+          ) : hasMapPoint ? (
+            // THE MAP CELL: a real OSM preview at the same 128x72 size --
+            // the iframe is inert, the link opens the point
+            <a
+              className="relative block aspect-video w-32 overflow-hidden rounded-field border border-line bg-surface-2"
+              href={osmHref}
+              rel="noreferrer"
+              target="_blank"
+              title={mapLabel}
+            >
+              <iframe className="pointer-events-none size-full" loading="lazy" src={osmEmbed} title={mapLabel} />
+            </a>
+          ) : playable ? (
+            // THE VIDEO CARD'S POSTER: the play disc sits on the
+            // thumbnail, the iframe replaces it in place (the close action
+            // restores the poster) -- the classic card's own behaviour
+            <div className="relative aspect-video w-32 overflow-hidden rounded-field bg-surface-2">
+              <Thumb
                 alt={source.title}
-                className={MEDIA_CELL[source.category ?? ""] ?? MEDIA_CELL_DEFAULT}
-                lengthDisplay={
-                  source.category === "images" ? source.resolution || source.meta : isMedia ? source.meta : undefined
-                }
-                src={source.img}
+                className="size-full"
+                lengthDisplay={formatLength(source.length_display, source.length_seconds) || source.meta}
+                src={source.img ?? ""}
               />
-            ) : null}
-          </div>
-        )}
+              {previewOpen ? (
+                <>
+                  <iframe
+                    allowFullScreen
+                    className="absolute inset-0 size-full animate-fade-in"
+                    referrerPolicy="origin"
+                    src={source.iframe_src ?? ""}
+                    title={source.title}
+                  />
+                  <TileCloseAction
+                    label={t("hide_video")}
+                    onClick={() => {
+                      setPreviewOpen(false);
+                    }}
+                  />
+                </>
+              ) : (
+                <button
+                  aria-label={t("play")}
+                  className="absolute inset-0 z-10 grid size-full place-items-center rounded-field text-white transition-colors dur-fast hover:bg-scrim/30"
+                  onClick={() => {
+                    setPreviewOpen(true);
+                  }}
+                  title={t("play")}
+                  type="button"
+                >
+                  <span className={`${TILE_ACTION_DARK} size-8 shadow-pop`}>
+                    <Play className="size-4 translate-x-px" />
+                  </span>
+                </button>
+              )}
+            </div>
+          ) : source.img ? (
+            // EVERY thumbnail is the same gesture (click opens the image
+            // in the lightbox) and the same HEIGHT; the cell's width
+            // follows the type's own shape (MEDIA_CELL)
+            <ThumbZoomButton
+              alt={source.title}
+              className={MEDIA_CELL[source.category ?? ""] ?? MEDIA_CELL_DEFAULT}
+              lengthDisplay={
+                source.category === "images" ? source.resolution || source.meta : isMedia ? source.meta : undefined
+              }
+              src={source.img}
+            />
+          ) : null}
+        </div>
       </div>
     </div>
   );
@@ -629,13 +631,13 @@ export function AiSearchSources({
       <CapList
         cap={RAIL_CAP}
         expanded={expanded}
-        headClassName="mt-2 flex flex-col gap-2 px-1"
+        headClassName="mt-2.5 flex flex-col gap-3 px-1"
         items={list}
         onToggle={onToggleExpanded}
         renderItem={(source: AiSearchSource) => (
           <SourceCard answer={answers?.get(source.n)} cited={cited.has(source.n)} key={source.n} source={source} />
         )}
-        tailClassName="mt-2 flex flex-col gap-2 px-1"
+        tailClassName="mt-3 flex flex-col gap-3 px-1"
       />
     </section>
   );

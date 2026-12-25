@@ -18,7 +18,7 @@ export {
 } from "./Block/index.ts";
 export { Breadcrumb, type BreadcrumbItem, type BreadcrumbProps } from "./Breadcrumb/index.ts";
 export { ButtonGroup, type ButtonGroupProps } from "./ButtonGroup/index.ts";
-export { CAP_CHIP_CLASS, CapChip, CapList } from "./CapList/index.ts";
+export { CAP_CHIP_CLASS, CapChip, CapList, CapMoreButton } from "./CapList/index.ts";
 export { Carousel, type CarouselProps } from "./Carousel/index.ts";
 export { Checkbox, type CheckboxProps } from "./Checkbox/index.ts";
 export { Citation, type CitationProps } from "./Citation/index.ts";

@@ -1,14 +1,35 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { Scale } from "lucide-react";
+import { ImageOff, Scale } from "lucide-react";
+import { useImgFallback } from "../../../hooks/index.ts";
 import { AnswerValue } from "../../rail/DecisionsCard.tsx";
+import { BodyRow } from "../bodyParts.tsx";
 import type { ToolView } from "../types.ts";
 
-/** The evaluate (SystemOne decision) view: the settled one-line verdict on the
-    shell; the chevron opens the SAME structured probability bars the rail's
-    decision card renders (one judgment, one rendering -- not a text dump).
-    Legacy settlements without `answers` fall through to the kernel default
-    (reading pane of the text preview). */
+function JudgeImage({ src }: { src: string }) {
+  const [failed, markFailed] = useImgFallback(src);
+  if (failed) {
+    return (
+      <span className="grid size-14 place-items-center rounded-field border border-line bg-surface-2 text-ink-3">
+        <ImageOff aria-hidden="true" className="size-4" />
+      </span>
+    );
+  }
+  return (
+    <img
+      alt=""
+      className="size-14 rounded-field border border-line object-cover"
+      loading="lazy"
+      onError={markFailed}
+      src={src}
+    />
+  );
+}
+
+/** The evaluate (decision-model) view: one verdict card per named question
+    on ivory stock, rendering the SAME structured probability bars the
+    rail's decision card draws (one judgment, one rendering), plus any
+    judged image thumbnails. */
 export const evaluateView: ToolView = {
   Icon: Scale,
   label: ({ call, t }) => call.q || t("ai_decision_row"),
@@ -36,25 +57,52 @@ export const evaluateView: ToolView = {
       name?: unknown;
       instructions?: unknown;
     }>;
+    const images = Array.isArray(call.args?.images)
+      ? (call.args.images as unknown[])
+          .map(String)
+          .filter((u) => /^https?:\/\//.test(u))
+          .slice(0, 4)
+      : [];
     const answers = call.answers;
-    if (!answers || !questions.length) {
+    if ((!answers || !questions.length) && !images.length) {
       return null;
     }
     return (
-      <div className="mt-1 space-y-2 rounded-lg bg-surface-2/50 px-2.5 py-2 text-control">
-        {questions.map((question, index) => {
-          const name = String(question.name ?? `q${index}`);
-          return (
-            <div key={name}>
-              <p className="break-words text-control text-ink-2" dir="auto">
-                {String(question.instructions ?? name)}
-              </p>
-              {answers[name] !== undefined ? <AnswerValue answer={answers[name]} /> : null}
-            </div>
-          );
-        })}
+      <div className="mt-1 space-y-2">
+        {images.length ? (
+          <div className="flex flex-wrap gap-1.5 px-0.5">
+            {images.map((url) => (
+              <JudgeImage key={url} src={url} />
+            ))}
+          </div>
+        ) : null}
+        {answers && questions.length
+          ? questions.map((question, index) => {
+              const name = String(question.name ?? `q${index}`);
+              return (
+                <BodyRow key={name}>
+                  <div className="flex items-start gap-1.5">
+                    <Scale aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-accent" />
+                    <p
+                      className="min-w-0 flex-1 break-words text-control font-medium leading-relaxed text-ink"
+                      dir="auto"
+                    >
+                      {String(question.instructions ?? name)}
+                    </p>
+                  </div>
+                  {answers[name] !== undefined ? (
+                    <div className="mt-2 border-t border-line/60 pt-2">
+                      <AnswerValue answer={answers[name]} />
+                    </div>
+                  ) : null}
+                </BodyRow>
+              );
+            })
+          : null}
       </div>
     );
   },
-  expandable: ({ call, results }) => Boolean(call.answers || call.text) || results.length > 0,
+  expandable: ({ call, results }) =>
+    Boolean(call.answers || call.text || (Array.isArray(call.args?.images) && call.args.images.length)) ||
+    results.length > 0,
 };

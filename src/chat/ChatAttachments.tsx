@@ -97,31 +97,31 @@ export function ChatAttachments({ items, onRemove, className }: ChatAttachmentsP
             const src = item.thumbnail ?? item.src ?? item.url;
             return (
               <div
-                className="group relative overflow-hidden rounded-field border border-line bg-surface-2"
+                className="group relative overflow-hidden rounded-field border border-line bg-surface"
                 key={item.id ?? `${item.name}-img-${i}`}
               >
-                <button
-                  className={cn(
-                    "relative block w-full overflow-hidden",
-                    images.length === 1 ? "aspect-phi" : "aspect-square",
-                  )}
-                  onClick={item.onClick}
-                  type="button"
-                >
-                  {src ? <img alt={item.name} className="size-full object-cover" src={src} /> : null}
+                <button className="block w-full text-start" onClick={item.onClick} type="button">
+                  <span
+                    className={cn(
+                      "relative block w-full overflow-hidden bg-surface-2",
+                      images.length === 1 ? "aspect-phi" : "aspect-square",
+                    )}
+                  >
+                    {src ? <img alt={item.name} className="size-full object-cover" src={src} /> : null}
+                    {item.status === "uploading" ? (
+                      <span className="absolute inset-x-0 top-0 block bg-surface px-2 pt-1.5 pb-1">
+                        <UploadMeter progress={item.progress} />
+                      </span>
+                    ) : null}
+                  </span>
                   <span
                     className={cn(
                       META,
-                      "absolute inset-x-0 bottom-0 truncate bg-scrim px-2 py-1 text-start text-white",
+                      "block truncate border-t border-line/60 bg-surface px-2.5 py-1.5 text-start text-ink-2",
                     )}
                   >
                     {item.name}
                   </span>
-                  {item.status === "uploading" ? (
-                    <span className="absolute inset-x-0 top-0 block bg-surface px-2 pt-1.5 pb-1">
-                      <UploadMeter progress={item.progress} />
-                    </span>
-                  ) : null}
                 </button>
                 {renderRemove(item, true)}
               </div>
@@ -158,7 +158,8 @@ export function ChatAttachments({ items, onRemove, className }: ChatAttachmentsP
         return (
           <div
             className={cn(
-              "flex w-full items-center gap-2 rounded-field border border-line bg-surface-2 px-3 py-2",
+              "flex w-full items-center gap-2 rounded-field border border-line bg-surface px-3 py-2 transition-colors dur-fast",
+              item.onClick && "hover:border-accent-strong/40",
               item.status === "error" && "border-danger",
             )}
             key={item.id ?? `${item.name}-file-${i}`}

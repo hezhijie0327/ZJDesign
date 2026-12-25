@@ -34,9 +34,14 @@ export function TaskCard({ plan, live, onCiteN, className, showMeter = true }: T
     <section aria-label={t("ai_task_card")} className={cn("mb-5", className)}>
       <RunHeader count={`${done}/${plan.length}`} icon={ListTodo} title={t("ai_task_card")} />
       {showMeter ? (
-        <Meter ariaLabel={t("ai_task_card")} max={plan.length} trackClassName="mt-2 block h-1 w-full" value={done} />
+        <Meter
+          ariaLabel={t("ai_task_card")}
+          max={plan.length}
+          trackClassName="mt-2.5 block h-1.5 w-full"
+          value={done}
+        />
       ) : null}
-      <ul className="mt-1.5 divide-y divide-line/50 px-1">
+      <ul className="mt-2 space-y-1.5 px-1">
         {plan.map((task, index) => (
           <TaskItem key={`${index}-${task.title}`} live={live} onCiteN={onCiteN} task={task} />
         ))}
@@ -72,8 +77,13 @@ function TaskItem({
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const sourceCount = task.sources?.length ?? 0;
   return (
-    <li className="py-1.5 first:pt-1 last:pb-0">
-      <div className="flex items-start gap-2 text-control">
+    <li
+      className={cn(
+        "rounded-field border border-line/70 px-2.5 py-1.5 transition-colors dur-fast",
+        task.status === "active" ? "border-s-2 border-s-accent-strong bg-surface" : "bg-surface",
+      )}
+    >
+      <div className="flex items-start gap-2 text-xs">
         <span className="sr-only">
           {t(
             task.status === "done"
@@ -101,7 +111,7 @@ function TaskItem({
         </span>
         <p
           className={cn(
-            "min-w-0 flex-1 break-words text-control leading-5",
+            "min-w-0 flex-1 break-words text-xs leading-5",
             task.status === "done" || task.status === "missed"
               ? "text-ink-3"
               : task.status === "active"
@@ -119,7 +129,7 @@ function TaskItem({
         {sourceCount > 0 ? (
           <button
             aria-expanded={sourcesOpen}
-            className="flex shrink-0 items-center gap-0.5 self-center font-mono text-chip tabular-nums text-ink-3 transition-colors dur-fast hover:text-accent"
+            className="inline-flex min-h-6 shrink-0 items-center gap-1 self-center rounded-full bg-surface-2 px-2 font-mono text-xs tabular-nums text-ink-3 transition-colors dur-fast hover:bg-accent-soft hover:text-accent"
             onClick={() => {
               setSourcesOpen(!sourcesOpen);
             }}
@@ -135,11 +145,11 @@ function TaskItem({
           </button>
         ) : null}
       </div>
-      <Collapse className={sourcesOpen && sourceCount > 0 ? "mt-0.5" : ""} open={sourcesOpen && sourceCount > 0}>
+      <Collapse className={sourcesOpen && sourceCount > 0 ? "mt-1.5" : ""} open={sourcesOpen && sourceCount > 0}>
         <div className="flex flex-wrap items-center gap-1 ps-6">
           {(task.sources ?? []).map((n) => (
             <button
-              className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-surface-2/80 px-1.5 font-mono text-chip leading-none tabular-nums text-ink-2 transition-colors dur-fast hover:bg-accent-soft hover:text-accent"
+              className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-accent-soft px-1.5 font-mono text-xs leading-none tabular-nums text-accent transition-colors dur-fast hover:bg-accent-strong/25"
               key={n}
               onClick={() => {
                 onCiteN?.(n);

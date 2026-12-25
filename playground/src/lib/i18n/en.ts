@@ -183,9 +183,18 @@ export const EN = {
   "demo.ai.thinkScroll":
     "Think blocks with corner copy chips; the live block tail-follows — scroll up to unpin, down to re-pin.",
   "demo.ai.callRow": "The tool-call row language: the results strip, the debug args pane and the raw response pane.",
+  "demo.ai.toolViews":
+    "Every tool settlement view's expanded result page, Direct Answer cards and rail cap-and-expand modules on one QA page.",
+  "demoTitle.ai.toolViews": "Tool result views",
   "demo.ai.sources":
     "The sources rail: crawl/browser/memory/pastRefs marks, the cited set, and a citation click that force-expands the list.",
   "demo.results.row": "General web result rows with the favicon fallback ladder and the hotkey selection ring.",
+  "demo.results.flow":
+    "Mixed relevance flow with labeled category strips, classic card spacing and all infinite-scroll footer states.",
+  "demoTitle.results.flow": "Mixed flow & infinite scroll",
+  "demo.results.rowMixedFlow": "MixedFlow — relevance flow with labeled grid strips (expand swaps to full grid)",
+  "demo.results.rowCardSpacing": "Classic CardList — 12px air gap between result cards",
+  "demo.results.rowInfiniteStates": "InfiniteScrollSentinel — idle / loading / error / end states",
   "demo.results.cards": "The paper, video and product cards, each on a full fixture with its actions.",
   "demo.results.infobox": "The wiki-style infobox: image, facts, hashtags that echo back as searches.",
   "demo.results.answers": "The weather answer card with the hourly trend and daily strip, plus the calculator keypad.",
@@ -754,6 +763,8 @@ export const EN = {
   "demo.display.autoGrowAria": "Auto-grow demo",
   "demo.display.autoGrowPlaceholder": "Write something…",
   "demo.display.autoGrowValue": "Type — the box grows with the content, up to maxHeight.",
+  "demo.display.rowCapList":
+    "CapList (vertical list) — the family Show more / Show less disclosure below the Collapse tail",
   "demo.display.rowCapState": "CapList — the caller owns the state (a citation click can force it open)",
   "demo.display.rowCapUncontrolled": "uncontrolled + newest-first (the tail keeps the original indices)",
   "demo.display.detailTitle": "Anatomy of a detail page",

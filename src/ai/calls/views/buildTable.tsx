@@ -5,12 +5,10 @@ import { Table as DataTable } from "../../../components/index.ts";
 import { CITE_CHIP } from "../../../styles/index.ts";
 import type { ToolView } from "../types.ts";
 
-/** The build_table view (the report mode's structured-evidence
-    channel): the table's caption is the row, the recorded matrix folds
-    open as a real table with per-row citation refs.  The refs column
-    only mounts when at least one row carries refs, and then renders
-    for EVERY row (a headed column, no ragged borders); each ref wears
-    the house [n] chip vocabulary. */
+/** The build_table view: the structured-evidence matrix in the family
+    `Table` hairline shell (no grey wrapper slab around an already-shelled
+    table), citation refs in the house `[n]` chips and the note as a quiet
+    footnote under the bottom rule. */
 export const buildTableView: ToolView = {
   Icon: Table,
   label: ({ call }) => call.q || String(call.args?.title ?? ""),
@@ -35,7 +33,11 @@ export const buildTableView: ToolView = {
       ...columns.map((col, ci) => ({
         key: String(ci),
         label: String(col),
-        render: (row: (typeof tableRows)[number]) => <span dir="auto">{String(row.cells?.[ci] ?? "")}</span>,
+        render: (row: (typeof tableRows)[number]) => (
+          <span className="text-control leading-relaxed text-ink" dir="auto">
+            {String(row.cells?.[ci] ?? "")}
+          </span>
+        ),
       })),
       ...(withRefs
         ? [
@@ -55,18 +57,18 @@ export const buildTableView: ToolView = {
           ]
         : []),
     ];
+    const note = typeof call.args?.note === "string" ? call.args.note.trim() : "";
     return (
-      <div className="mt-1 overflow-x-auto rounded-lg bg-surface-2/50 p-2">
+      <div className="mt-1 space-y-1.5">
         <DataTable
-          caption={String(columns.join(" · "))}
-          className="bg-transparent text-xs shadow-none"
+          caption={String(call.args?.title ?? columns.join(" / "))}
           columns={tableColumns}
           rowKey={(row) => row.id}
           rows={tableRows}
         />
-        {typeof call.args?.note === "string" && call.args.note ? (
-          <p className="mt-1 px-2 text-xs text-ink-3" dir="auto">
-            {call.args.note}
+        {note ? (
+          <p className="px-1 text-xs leading-relaxed text-ink-3" dir="auto">
+            {note}
           </p>
         ) : null}
       </div>

@@ -17,7 +17,7 @@ import { cn, SCROLLBAR_NONE } from "../../styles/index.ts";
 /** Quiet square-ghost chrome button for the browser's fixed toolbar (the
  *  fixed frame is surface material, not floating capsule chrome). */
 const TOOL_ICON_BTN =
-  "grid size-7 shrink-0 place-items-center rounded-md text-ink-3 transition-colors dur-fast hover:bg-surface-2 hover:text-ink";
+  "grid size-7 shrink-0 place-items-center rounded-lg text-ink-3 transition-colors dur-fast hover:bg-surface-2 hover:text-ink";
 
 import { type BrowserInputAction, type BrowserInputFrame, postBrowserInput, sessionViewport } from "../browserInput.ts";
 import type { AiSearchRun } from "../types.ts";
@@ -422,7 +422,9 @@ export function SessionTabs({
             aria-pressed={active}
             className={cn(
               "inline-flex h-7 min-w-0 max-w-44 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-xs transition-colors dur-fast",
-              active ? "bg-accent-soft font-medium text-accent" : "text-ink-3 hover:bg-surface-2/70 hover:text-ink-2",
+              active
+                ? "bg-surface font-medium text-ink ring-1 ring-line"
+                : "text-ink-3 hover:bg-surface/60 hover:text-ink-2",
             )}
             key={sid}
             onClick={() => {
@@ -485,7 +487,7 @@ export function PageTabs({
           <button
             aria-label={t("ai_browser_tab_close")}
             className={cn(
-              "me-1 grid size-4.5 shrink-0 place-items-center rounded text-ink-3 transition-all dur-fast hover:bg-danger-soft hover:text-danger",
+              "me-1 grid size-6 shrink-0 place-items-center rounded-md text-ink-3 transition-colors dur-fast hover:bg-danger-soft hover:text-danger",
               tab.active
                 ? "opacity-100"
                 : "opacity-0 focus-visible:opacity-100 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100",
@@ -550,7 +552,7 @@ export function BrowserToolbar({
     <div
       className={cn(
         "flex shrink-0 items-center border-b border-line bg-surface",
-        compact ? "gap-0.5 px-2 py-1.5" : "gap-1 px-2.5 py-2",
+        compact ? "gap-1 px-2.5 py-2" : "gap-1.5 px-3 py-2.5",
         className,
       )}
     >
@@ -590,11 +592,11 @@ export function BrowserToolbar({
       <form className="min-w-0 flex-1 ps-1" onSubmit={submit}>
         <div
           className={cn(
-            "flex min-w-0 items-center gap-2 rounded-md px-2.5 transition-colors dur-fast",
-            compact ? "h-7" : "h-8",
+            "flex min-w-0 items-center gap-2 rounded-full border transition-colors dur-fast",
+            compact ? "h-7 px-3" : "h-8 px-3.5",
             error
-              ? "bg-danger-soft ring-1 ring-danger/40"
-              : "bg-surface-2/70 focus-within:bg-surface focus-within:ring-2 focus-within:ring-accent/25",
+              ? "border-danger/40 bg-danger-soft"
+              : "border-line/80 bg-surface-2/50 focus-within:border-accent focus-within:bg-surface",
           )}
         >
           <Globe aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />

@@ -2,38 +2,39 @@
 
 import { Copy } from "lucide-react";
 import type { ReactNode } from "react";
-import { BODY_CELL, CHIP_HOVER, cn, MONO_CHIP_TOUCH } from "../../styles/index.ts";
+import { CHIP_HOVER, cn, MONO_CHIP_TOUCH } from "../../styles/index.ts";
 import { useCopyToast } from "../copy.ts";
 import type { AiTranslate } from "../types.ts";
 
 /**
- * The tool-row BODY's shared parts (the search_web result-card standard
- * at body scale) -- ONE home, reused everywhere; a new list-shaped body
- * composes these instead of re-typing grounds (the drift this pass
- * closed: six views had hand-rolled the same structures).
+ * The tool-row BODY's shared parts -- ONE home, reused everywhere; items
+ * are OBJECTS on ivory card stock (`--surface` + hairline border), never
+ * faint washes or bare text lines on a slab.
  */
 
-/** One item card on the body ground: the search_web result card's
-    elevation at list scale -- items are OBJECTS on the box, never text
-    lines on a slab. */
+/** One item card on the body ground: solid ivory fill + hairline so the
+    object boundary stays visible on both the rag-paper desk and tinted
+    panels. */
 export function BodyRow({ children, className = "" }: { children: ReactNode; className?: string }) {
-  // the family BODY_CELL (was a local copy with one drifted class)
-  return <div className={cn(BODY_CELL, className)}>{children}</div>;
+  return (
+    <div className={cn("min-w-0 rounded-field border border-line/80 bg-surface px-3 py-2.5", className)}>
+      {children}
+    </div>
+  );
 }
 
-/** A full-precision copyable value (the hash/ip answer vocabulary): the
-    mono value + one copy chip -- a computed figure or unbreakable
-    payload is something the reader takes elsewhere. */
+/** A full-precision copyable value (the hash/ip/calculate answer
+    vocabulary): the mono value + one copy chip. */
 export function CopyValue({ value, t }: { value: string; t: AiTranslate }) {
   const copyToast = useCopyToast();
   return (
-    <div className={cn(BODY_CELL, "flex flex-wrap items-center gap-1.5 rounded-field")}>
-      <span className="min-w-0 break-all font-mono text-sm text-ink" dir="auto">
+    <div className="mt-1 flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-field border border-line bg-surface px-3 py-2.5">
+      <span className="min-w-0 flex-1 break-all font-mono text-sm text-ink" dir="auto">
         {value}
       </span>
       <button
         aria-label={t("copy")}
-        className={cn(MONO_CHIP_TOUCH, CHIP_HOVER, "cursor-pointer")}
+        className={cn(MONO_CHIP_TOUCH, CHIP_HOVER, "shrink-0 cursor-pointer")}
         onClick={() => {
           copyToast(value);
         }}
@@ -48,18 +49,18 @@ export function CopyValue({ value, t }: { value: string; t: AiTranslate }) {
 
 /** The inventory DIRECTORY GRID (list_engines' categories, the calendar
     terms -- one grid language for every "name [+ count] inventory"):
-    each entry its own elevated cell, left-aligned, the same auto-fill
-    columns; `trailing` rides the right edge (a count, a badge). */
+    each entry its own ivory cell, left-aligned, `trailing` riding the
+    right edge in a mono count pill. */
 export function DirectoryGrid({
   entries,
 }: {
   entries: Array<{ key: string; label: string; title?: string; trailing?: ReactNode }>;
 }) {
   return (
-    <div className="mt-1.5 grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1">
+    <div className="mt-1.5 grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-1.5">
       {entries.map((entry) => (
         <div
-          className={cn(BODY_CELL, "flex items-baseline justify-between gap-2 rounded-field px-2 py-1")}
+          className="flex min-w-0 items-center justify-between gap-2 rounded-field border border-line/80 bg-surface px-2.5 py-1.5"
           key={entry.key}
           title={entry.title}
         >
@@ -67,7 +68,9 @@ export function DirectoryGrid({
             {entry.label}
           </span>
           {entry.trailing ? (
-            <span className="shrink-0 font-mono text-xs tabular-nums text-ink-3">{entry.trailing}</span>
+            <span className="shrink-0 rounded-full bg-surface-2 px-1.5 font-mono text-xs tabular-nums text-ink-2">
+              {entry.trailing}
+            </span>
           ) : null}
         </div>
       ))}

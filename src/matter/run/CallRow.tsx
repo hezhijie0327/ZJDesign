@@ -125,20 +125,16 @@ export function CallRow({
         >
           <CallStatusIcon status={status} />
           {icon}
-          <span className="truncate" dir="auto">
+          {/* The label owns the flexible middle; the metric + timing cluster
+              sits flush RIGHT before the chevron (the family right-edge
+              contract). The timing cell has a fixed min-width and right-aligned
+              tabular numerals so durations — and the metrics beside them —
+              line up in straight columns across sibling rows. */}
+          <span className="min-w-0 flex-1 truncate text-start" dir="auto">
             {label}
           </span>
-          {/* ONE metric token hugging the label: the metric and the timing
-              share a single mono group (middot between) right after the
-              label, so a wide reading column never strands the count/timing
-              300px away from the query it belongs to. The flexible spacer
-              ahead of the chevron pins the chevron and the outside debug
-              chip to ONE aligned right rail (and keeps non-expandable rows'
-              debug chip pinned too) while the row button stays flex-1
-              clickable. An EMPTY metric slot renders nothing (never an
-              orphan separator), and the token stays whole (shrink-0). */}
-          <span className="ms-2 flex shrink-0 items-center gap-1 font-mono text-xs tabular-nums">
-            {rowMetric ? <span>{rowMetric}</span> : null}
+          <span className="ms-2 flex shrink-0 items-center gap-1.5 font-mono text-xs tabular-nums">
+            {rowMetric ? <span className={status === "error" ? "text-danger" : "text-ink-2"}>{rowMetric}</span> : null}
             {ms !== undefined ? (
               <>
                 {rowMetric ? (
@@ -146,17 +142,22 @@ export function CallRow({
                     ·
                   </span>
                 ) : null}
-                <span>{formatMs(ms)}</span>
+                <span className={cn("min-w-[3.75rem] text-end", status === "error" ? "text-danger" : "text-ink-3")}>
+                  {formatMs(ms)}
+                </span>
               </>
             ) : null}
           </span>
-          <span aria-hidden="true" className="min-w-0 flex-1" />
           {expandable ? (
             <ChevronDown
               aria-hidden="true"
-              className={cn("size-3 shrink-0 transition-transform", open ? "rotate-180" : "")}
+              className={cn("size-3 shrink-0 transition-transform dur-base", open ? "rotate-180" : "")}
             />
-          ) : null}
+          ) : (
+            // the empty chevron slot keeps the outside debug chip on one
+            // aligned right column across expandable and plain rows alike
+            <span aria-hidden="true" className="size-3 shrink-0" />
+          )}
         </button>
         {debuggable ? (
           <button

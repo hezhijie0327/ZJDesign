@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { Check, CircleAlert, CircleHelp, NotebookPen, Swords } from "lucide-react";
-import { CAP_CHIP_CLASS, CapChip, Collapse, RunHeader } from "../../components/index.ts";
+import { Check, CircleHelp, NotebookPen, Swords } from "lucide-react";
+import { Collapse, RunHeader } from "../../components/index.ts";
+import { CapMoreButton } from "../../elements/CapList/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { CHIP_ACCENT, cn, PRESS } from "../../styles/index.ts";
 import { InlineCiteText } from "../citeText.tsx";
 import type { LedgerFact, LedgerGap } from "../types.ts";
 
-/** Compact meta row hugging the fact text: status label, conflict chip and
-    concept tags share ONE 11px (text-chip) line instead of stacked blocks. */
+/** Compact meta row hugging the fact card: status label, conflict chip and
+    concept tags share one 12px chip line. */
 function FactMeta({ fact }: { fact: LedgerFact }) {
   const t = useZjT();
   const conflict = fact.status === "active" && fact.conflict_with != null;
@@ -17,21 +18,21 @@ function FactMeta({ fact }: { fact: LedgerFact }) {
     return null;
   }
   return (
-    <span className="mt-1 flex flex-wrap items-center gap-1">
+    <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
       {hasStatus ? (
-        <span className="whitespace-nowrap text-chip text-ink-3">
+        <span className="whitespace-nowrap text-xs text-ink-3">
           {fact.status === "retracted" ? t("ai_finding_retracted") : t("ai_finding_superseded")}
         </span>
       ) : null}
       {conflict ? (
-        <span className="inline-flex items-center gap-0.5 rounded-full bg-warning-soft px-1.5 text-chip leading-4 font-medium text-warning">
-          <Swords aria-hidden="true" className="size-2.5" />
+        <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs leading-4 font-medium text-warning">
+          <Swords aria-hidden="true" className="size-3" />
           {t("ai_finding_conflict")}
         </span>
       ) : null}
       {fact.tags?.map((tag) => (
         <span
-          className="inline-flex items-center rounded-full bg-surface-2/80 px-1.5 text-chip leading-4 text-ink-3"
+          className="inline-flex items-center rounded-full bg-surface-2 px-1.5 py-0.5 text-xs leading-4 text-ink-3"
           key={tag}
         >
           {tag}
@@ -41,9 +42,10 @@ function FactMeta({ fact }: { fact: LedgerFact }) {
   );
 }
 
-/** Right-rail module: transparent ground, no outer border or card fill —
-    RunHeader over a hairline-separated list. Plain inline flow (no
-    `Snippet`'s 3.25em min-height or toggle spacer) so short facts stay short. */
+/** Right-rail findings module: transparent RunHeader over ledger fact cards
+    (active facts wear a gold accent start bar instead of a floating dot,
+    retracted facts warn and strike, superseded facts dim). Newest-first,
+    capped at four with the family `CapMoreButton` over a Collapse tail. */
 export function FindingsCard({
   findings,
   expanded,
@@ -65,15 +67,19 @@ export function FindingsCard({
   const factExtra = [...findings.slice(0, Math.max(0, findings.length - 4))].reverse();
 
   const renderFact = (fact: LedgerFact) => (
-    <li className="flex items-start gap-2 py-1.5 first:pt-1 last:pb-0" key={fact.id}>
-      {fact.status === "active" ? (
-        <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-strong" />
-      ) : fact.status === "retracted" ? (
-        <CircleAlert aria-hidden="true" className="mt-0.5 size-3 shrink-0 text-warning" />
-      ) : (
-        <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-ink-3/40" />
+    <li
+      className={cn(
+        "rounded-field border border-line/70 py-1.5 ps-2.5 pe-2.5 transition-colors dur-fast",
+        fact.status === "active"
+          ? "border-s-2 border-s-accent-strong"
+          : fact.status === "retracted"
+            ? "border-s-2 border-s-warning"
+            : "bg-surface/60 border-s-2 border-s-line",
+        fact.status !== "superseded" && "bg-surface",
       )}
-      <div className="min-w-0 flex-1">
+      key={fact.id}
+    >
+      <div className="min-w-0">
         <InlineCiteText
           className={cn(
             "text-xs leading-5",
@@ -90,23 +96,30 @@ export function FindingsCard({
   return (
     <section aria-label={t("ai_findings_card")} className="mb-5">
       <RunHeader count={active.length} icon={NotebookPen} title={t("ai_findings_card")} />
-      <ul className="mt-2 divide-y divide-line/50">{factView.map(renderFact)}</ul>
-      <Collapse className={expanded && factExtra.length > 0 ? "mt-0" : ""} open={expanded && factExtra.length > 0}>
-        <ul className="divide-y divide-line/50 border-t border-line/50">{factExtra.map(renderFact)}</ul>
+      <ul className="mt-2.5 space-y-1.5 px-1">{factView.map(renderFact)}</ul>
+      <Collapse
+        className={expanded && factExtra.length > 0 ? "mt-1.5" : ""}
+        open={expanded && factExtra.length > 0}
+        unmountAfterHide
+      >
+        <ul className="space-y-1.5 px-1">{factExtra.map(renderFact)}</ul>
       </Collapse>
-      <CapChip
-        className={CAP_CHIP_CLASS}
-        expanded={expanded}
-        hidden={factsHidden}
-        onToggle={() => {
-          onToggleExpanded(!expanded);
-        }}
-      />
+      <div className="mt-2 flex justify-start px-1">
+        <CapMoreButton
+          expanded={expanded}
+          hidden={factsHidden}
+          onToggle={() => {
+            onToggleExpanded(!expanded);
+          }}
+        />
+      </div>
     </section>
   );
 }
 
-/** Open-questions ledger module — same transparent, compact row grammar. */
+/** Open-questions ledger module — same gold start-bar card grammar as the
+ *  record_findings tool body: open gap question over its rationale (`why`),
+ *  settled gaps with a check and their close-out. */
 export function GapsCard({
   gaps,
   expanded,
@@ -130,21 +143,37 @@ export function GapsCard({
   const gapExtra = [...gaps.slice(0, Math.max(0, gaps.length - 4))].reverse();
 
   const renderGap = (gap: LedgerGap) => (
-    <li className="flex items-start gap-2 py-1.5 first:pt-1 last:pb-0" key={gap.id}>
-      {gap.status === "open" ? (
-        <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-strong" />
-      ) : (
-        <Check aria-hidden="true" className="mt-1 size-3 shrink-0 text-ok" />
+    <li
+      className={cn(
+        "rounded-field border border-line/70 py-2 ps-2.5 pe-2.5 transition-colors dur-fast",
+        gap.status === "open" ? "border-s-2 border-s-accent-strong bg-surface" : "bg-surface/70",
       )}
-      <div className="min-w-0 flex-1 text-xs leading-5">
-        <span className={cn("break-words", gap.status === "open" ? "text-ink-2" : "text-ink-3")}>{gap.q}</span>
-        {gap.status === "closed" && gap.close_as ? (
-          <span className="text-ink-3">
-            {" "}
-            <InlineCiteText inline className="text-xs leading-5 text-ink-3" onCiteN={onCiteN} text={gap.close_as} />
-          </span>
-        ) : null}
-      </div>
+      key={gap.id}
+    >
+      {gap.status === "open" ? (
+        <div className="min-w-0">
+          <p className="break-words text-xs font-medium leading-5 text-ink" dir="auto">
+            {gap.q}
+          </p>
+          {gap.why ? (
+            <p className="mt-0.5 break-words text-xs leading-relaxed text-ink-3" dir="auto">
+              {gap.why}
+            </p>
+          ) : null}
+        </div>
+      ) : (
+        <div className="flex min-w-0 items-start gap-2">
+          <Check aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-ok" />
+          <div className="min-w-0 flex-1 text-xs leading-5">
+            <span className="break-words text-ink-3" dir="auto">
+              {gap.q}
+            </span>
+            {gap.close_as ? (
+              <InlineCiteText inline className="text-xs leading-5 text-ink-3" onCiteN={onCiteN} text={gap.close_as} />
+            ) : null}
+          </div>
+        </div>
+      )}
     </li>
   );
 
@@ -167,18 +196,23 @@ export function GapsCard({
           </button>
         ) : null}
       </div>
-      <ul className="mt-2 divide-y divide-line/50">{gapView.map(renderGap)}</ul>
-      <Collapse className={expanded && gapExtra.length > 0 ? "mt-0" : ""} open={expanded && gapExtra.length > 0}>
-        <ul className="divide-y divide-line/50 border-t border-line/50">{gapExtra.map(renderGap)}</ul>
+      <ul className="mt-2.5 space-y-1.5 px-1">{gapView.map(renderGap)}</ul>
+      <Collapse
+        className={expanded && gapExtra.length > 0 ? "mt-1.5" : ""}
+        open={expanded && gapExtra.length > 0}
+        unmountAfterHide
+      >
+        <ul className="space-y-1.5 px-1">{gapExtra.map(renderGap)}</ul>
       </Collapse>
-      <CapChip
-        className={CAP_CHIP_CLASS}
-        expanded={expanded}
-        hidden={gapsHidden}
-        onToggle={() => {
-          onToggleExpanded(!expanded);
-        }}
-      />
+      <div className="mt-2 flex justify-start px-1">
+        <CapMoreButton
+          expanded={expanded}
+          hidden={gapsHidden}
+          onToggle={() => {
+            onToggleExpanded(!expanded);
+          }}
+        />
+      </div>
     </section>
   );
 }

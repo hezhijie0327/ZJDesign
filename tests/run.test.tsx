@@ -36,7 +36,7 @@ function RowHarness() {
 }
 
 describe("run primitives", () => {
-  it("CallRow keeps the metric/timing in one mono token, folds the body with animation, and localizes the debug chip", () => {
+  it("CallRow right-aligns the metric/timing cluster, folds the body with animation, and localizes the debug chip", () => {
     render(
       <LocaleProvider locale="zh-CN" syncDocumentLang={false}>
         <RowHarness />
@@ -46,10 +46,15 @@ describe("run primitives", () => {
     expect(row.getAttribute("aria-expanded")).toBe("false");
     expect(row.textContent).toContain("3 hits");
     expect(row.textContent).toContain("1s234ms");
-    // the metric/timing token hugs the label (never stranded at the far right)
-    const token = Array.from(row.querySelectorAll("span")).find((s) => s.classList.contains("font-mono"));
-    expect(token?.classList.contains("ms-2")).toBe(true);
-    expect(token?.classList.contains("ms-auto")).toBe(false);
+    // the label takes the flexible middle; the metric/timing token follows it
+    // on the right edge (fixed-width right-aligned timing cell)
+    const spans = Array.from(row.querySelectorAll("span"));
+    const labelSpan = spans.find((s) => s.textContent === "search_web");
+    const token = spans.find((s) => s.classList.contains("font-mono"));
+    expect(labelSpan?.classList.contains("min-w-0")).toBe(true);
+    expect(labelSpan?.classList.contains("flex-1")).toBe(true);
+    expect(labelSpan?.nextElementSibling).toBe(token);
+    expect(token?.lastElementChild?.classList.contains("text-end")).toBe(true);
     // the debug chip speaks the built-in zh catalog
     expect(screen.getByRole("button", { name: "调试此调用" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "调试此调用" }));

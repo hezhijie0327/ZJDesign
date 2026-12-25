@@ -24,6 +24,10 @@ export interface SnippetProps {
    *  rows (the plan card) pass false: the reserved 24px under every row
    *  reads as unexplained spacing. */
   reserveSpace?: boolean;
+  /** Collapsed pixel target for the height ease — pass the 2-line rendered
+   *  height of `textClass` (default 46px = 2 lines of text-sm leading-relaxed;
+   *  pass 40 with `text-xs leading-5`). */
+  previewPx?: number;
 }
 
 /** The snippet clamp: a text paragraph that collapses to a two-line
@@ -38,6 +42,7 @@ export function Snippet({
   textClass = "text-sm leading-relaxed text-ink-2",
   labels,
   reserveSpace = true,
+  previewPx = SNIPPET_PREVIEW_PX,
 }: SnippetProps) {
   const t = useZjT();
   const expandLabel = labels?.expand ?? t("misc.expand");
@@ -56,7 +61,7 @@ export function Snippet({
     setClamped(true);
     setAnimPx(null);
     setOverflow(false);
-  }, [contentHtml]);
+  }, [contentHtml, previewPx]);
 
   // overflow = the text needs more than the 2-line preview; re-checked
   // whenever the collapsed box re-flows (rail appearing, container queries
@@ -98,7 +103,7 @@ export function Snippet({
       // the end (the label flips immediately)
       setAnimPx(el.scrollHeight);
       easeFrames(() => {
-        setAnimPx(SNIPPET_PREVIEW_PX);
+        setAnimPx(previewPx);
       });
     } else {
       // expand: pin the preview height, lift the clamp, ease up, drop the cap

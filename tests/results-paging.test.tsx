@@ -65,6 +65,26 @@ describe("InfiniteScrollSentinel", () => {
     fireEvent.click(retry);
     expect(onNext).toHaveBeenCalledTimes(1);
   });
+
+  it("renders a manual Load more pill when idle and the family end marker when hasMore is false", async () => {
+    const onNext = vi.fn();
+    const { rerender } = renderEn(<InfiniteScrollSentinel error={false} loading={false} onNext={onNext} />);
+    await waitFor(() => expect(onNext).toHaveBeenCalledTimes(1));
+    const more = screen.getByRole("button", { name: "Load more results" });
+    fireEvent.click(more);
+    expect(onNext).toHaveBeenCalledTimes(2);
+
+    onNext.mockClear();
+    rerender(
+      <LocaleProvider locale="en" syncDocumentLang={false}>
+        <InfiniteScrollSentinel error={false} hasMore={false} loading={false} onNext={onNext} />
+      </LocaleProvider>,
+    );
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.getByRole("status").textContent).toContain("All results loaded");
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(onNext).not.toHaveBeenCalled();
+  });
 });
 
 describe("NoResults later-page recovery", () => {

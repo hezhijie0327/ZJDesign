@@ -14,10 +14,14 @@ import type {
 import {
   Answers,
   CalculatorAnswer,
+  CardList,
   DebugPanels,
   DefaultCard,
+  entriesOf,
   ImageGrid,
+  InfiniteScrollSentinel,
   Infobox,
+  MixedFlow,
   PaperCard,
   ProductCard,
   ResultRow,
@@ -447,6 +451,68 @@ export function ResultsImageGridDemo() {
     <DemoCard>
       <DemoRow label={t("demo.results.rowImageGrid")}>
         <ImageGrid results={IMAGE_RESULTS} />
+      </DemoRow>
+    </DemoCard>
+  );
+}
+
+export function ResultsFlowDemo() {
+  const { t } = useT();
+  const mixed = [
+    ROW_RESULTS[0] as ResultItem,
+    ...IMAGE_RESULTS.slice(0, 6),
+    ROW_RESULTS[1] as ResultItem,
+    ...Array.from({ length: 3 }, (_, i) => ({
+      ...VIDEO_RESULT,
+      url: `https://video.example.org/watch/${i + 1}`,
+      title_text: `Fold technique walkthrough — episode ${i + 1}`,
+      title_html: `Fold technique walkthrough — episode ${i + 1}`,
+      category: "videos",
+    })),
+    ROW_RESULTS[2] as ResultItem,
+    ...Array.from({ length: 4 }, (_, i) => ({
+      ...mkResult({
+        template: "file",
+        category: "files",
+        url: `https://files.example.org/guide-${i + 1}.pdf`,
+        title_text: `Folding guide volume ${i + 1}.pdf`,
+        filesize: 1_240_000 + i * 180_000,
+        seed: 40 + i * 7,
+        leech: 3 + i,
+      }),
+    })),
+  ];
+  return (
+    <DemoCard>
+      <DemoRow label={t("demo.results.rowMixedFlow")}>
+        <div className="max-w-4xl">
+          <MixedFlow autoOpenMap={false} globals={GLOBALS} results={mixed} selected={-1} />
+        </div>
+      </DemoRow>
+      <DemoRow label={t("demo.results.rowCardSpacing")}>
+        <div className="max-w-3xl">
+          <CardList entries={entriesOf(ROW_RESULTS)} globals={GLOBALS} selected={-1} />
+        </div>
+      </DemoRow>
+      <DemoRow label={t("demo.results.rowInfiniteStates")}>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-card border border-line bg-bg p-3">
+            <p className="px-2 text-xs font-medium text-ink-3">idle (auto on view + manual button)</p>
+            <InfiniteScrollSentinel error={false} loading={false} onNext={() => {}} />
+          </div>
+          <div className="rounded-card border border-line bg-bg p-3">
+            <p className="px-2 text-xs font-medium text-ink-3">loading</p>
+            <InfiniteScrollSentinel error={false} loading onNext={() => {}} />
+          </div>
+          <div className="rounded-card border border-line bg-bg p-3">
+            <p className="px-2 text-xs font-medium text-ink-3">error (retry only)</p>
+            <InfiniteScrollSentinel error loading={false} onNext={() => {}} />
+          </div>
+          <div className="rounded-card border border-line bg-bg p-3">
+            <p className="px-2 text-xs font-medium text-ink-3">end (hasMore=false)</p>
+            <InfiniteScrollSentinel error={false} hasMore={false} loading={false} onNext={() => {}} />
+          </div>
+        </div>
       </DemoRow>
     </DemoCard>
   );

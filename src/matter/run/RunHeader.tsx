@@ -27,8 +27,8 @@ export function RunHeader({
   const Tag = headingLevel === 2 ? "h2" : headingLevel === 4 ? "h4" : "h3";
   return (
     <div className={cn("flex items-center gap-2 px-1", className)}>
-      <Icon aria-hidden="true" className="size-4.5 shrink-0 text-ink-3" />
-      <Tag className="text-base font-semibold text-ink">{title}</Tag>
+      <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
+      <Tag className="text-sm font-semibold text-ink">{title}</Tag>
       {count !== undefined && count !== "" ? (
         <span className="shrink-0 font-mono text-xs tabular-nums text-ink-3">{count}</span>
       ) : null}

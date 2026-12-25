@@ -4,24 +4,25 @@
  * Mixed search: ONE relevance flow (the server's merged order) with the
  * grid-shaped verticals folded into bounded strips at their best rank.
  *
- * The server already mixes the categories into one score order (a run of at
- * most 8 per category); the mixed page used to re-group that order into one
- * block per category, which threw the cross-category ranking away.  Here the
- * text results stay in the payload order and a category whose own page is a
- * GRID (images, videos, music, files, movies, packages, apps, products) is
- * lifted into a horizontal strip AT THE POSITION OF ITS FIRST RESULT -- the
- * strip's placement is the category's best hit's rank, not a fixed slot.
- * The strip renders the category's OWN collection (masonry, grid, cards);
- * "expand" swaps the strip's one-row shape for that same grid in full.
+ * The server already mixes the categories into one score order; text
+ * results stay in payload order and a category whose own page is a GRID
+ * (images, videos, music, files, movies, packages, apps, products) is
+ * lifted into a horizontal strip AT THE POSITION OF ITS FIRST RESULT.
+ * Each strip wears a proper category header (icon + localized label +
+ * count + the expand/collapse chip) so the reader always knows which
+ * vertical they are looking at, and expanding swaps the strip's one-row
+ * shape for that same category's full grid.
  */
 
 import { ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
 import { asAiTranslate, useZjT } from "../i18n/index.ts";
-import { SCROLLBAR_NONE } from "../styles/index.ts";
+import { capitalize } from "../lib/format.ts";
+import { CHIP_OUTLINE_SM, CHIP_OUTLINE_SM_ACTIVE, CHIP_OUTLINE_SM_IDLE, cn, SCROLLBAR_NONE } from "../styles/index.ts";
 import { AppsGrid } from "./AppsGrid.tsx";
 import { ResultCard } from "./cards/ResultCard.tsx";
 import { FilesGrid } from "./FilesGrid.tsx";
+import { CategoryIcon } from "./icons.tsx";
 import { ImageGrid } from "./image/ImageGrid.tsx";
 import { MusicGrid } from "./MusicGrid.tsx";
 import { PackageGrid } from "./PackageGrid.tsx";
@@ -45,22 +46,28 @@ const STRIP_CATEGORIES = new Set([
   "products",
 ]);
 
-/** One row of the category's own grid.  The collection renders
-    `<div class="@container"><div class="{grid|columns}">`, so the strip
-    reaches the inner grid through child variants: flex + scroll there, the
-    cells' own width fixed per family.  Expanded, these classes are dropped
-    and the grid is itself. */
-const STRIP_ROW = `overflow-x-auto [&>div>div]:flex [&>div>div]:gap-2 [&>div>div]:overflow-x-auto [&>div>div]:pb-1 [&>div>div>*]:m-0 [&>div>div>*]:shrink-0 [&>div>div::-webkit-scrollbar]:hidden ${SCROLLBAR_NONE}`;
+/** ONE horizontal scroller (the outer wrapper) holding the category's inner
+    collection as a max-content non-wrapping flex row at a 12px cell gap —
+    the old rule put `overflow-x-auto` on BOTH wrappers and omitted
+    `flex-nowrap`, so narrow cells wrapped instead of swiping cleanly. */
+const STRIP_ROW = cn(
+  "overflow-x-auto pb-2",
+  SCROLLBAR_NONE,
+  "[&>div>div]:flex [&>div>div]:w-max [&>div>div]:max-w-none [&>div>div]:flex-nowrap [&>div>div]:items-stretch [&>div>div]:gap-3 [&>div>div]:overflow-visible [&>div>div]:pb-1 [&>div>div>*]:m-0 [&>div>div>*]:shrink-0",
+);
 
-/** Between-cell widths of the one-row strip.  The cells keep their own
-    collection's anatomy (the image grid's 7:5 crop, the video grid's 16:9
-    media box), so the strip and the single-category page read as the same
-    tiles at a smaller measure. */
+/** Cell widths of the one-row strip (proportionate to each family's media
+    aspect — posters stay compact rather than 300px-tall monoliths). */
 const STRIP_CELL: Record<string, string> = {
-  images: "[&>div>div>*]:w-[10.5rem]",
-  "stock images": "[&>div>div>*]:w-[10.5rem]",
+  images: "[&>div>div>*]:w-[11rem]",
+  "stock images": "[&>div>div>*]:w-[11rem]",
   videos: "[&>div>div>*]:w-[18rem]",
+  music: "[&>div>div>*]:w-[13rem]",
   files: "[&>div>div>*]:w-[15rem]",
+  movies: "[&>div>div>*]:w-[10rem]",
+  packages: "[&>div>div>*]:w-[15rem]",
+  apps: "[&>div>div>*]:w-[15rem]",
+  products: "[&>div>div>*]:w-[14rem]",
 };
 
 /** The category's own collection (the single-category page's presentation). */
@@ -136,30 +143,33 @@ export function MixedFlow({
     return { flow: entries };
   }, [results]);
   return (
-    <div className="flex flex-col [&>*+*]:mt-1">
+    <div className="flex flex-col gap-3">
       {flow.map((entry) =>
         entry.kind === "row" ? (
           <ResultRow index={entry.index} key={`r-${entry.index}`} selected={selected === entry.index}>
             <ResultCard autoOpenMap={autoOpenMap} eager={entry.index < 4} globals={globals} result={entry.result} />
           </ResultRow>
         ) : (
-          <Strip
-            category={entry.category}
-            globals={globals}
-            indexOffset={entry.index}
-            key={`s-${entry.category}`}
-            results={entry.results}
-            selected={selected}
-          />
+          // Extra vertical breathing room around a grid strip so it never
+          // crowds the adjacent text cards in the relevance flow.
+          <div className="py-2" key={`s-${entry.category}`}>
+            <Strip
+              category={entry.category}
+              globals={globals}
+              indexOffset={entry.index}
+              results={entry.results}
+              selected={selected}
+            />
+          </div>
         ),
       )}
     </div>
   );
 }
 
-/** One grid-shaped vertical: its own collection in a one-row strip, the
-    expand control swapping that row for the category's full grid.  No type
-    label -- the content says what it is; the only chrome is the control. */
+/** One grid-shaped vertical: a labeled category header (icon + localized
+    category name + count + family outline toggle) over its own collection
+    in a one-row strip, expanding to the full grid on demand. */
 function Strip({
   category,
   results,
@@ -175,22 +185,33 @@ function Strip({
 }) {
   const t = asAiTranslate(useZjT());
   const [expanded, setExpanded] = useState(false);
+  const key = `cat_${category.replaceAll(" ", "_")}`;
+  const raw = t(key);
+  const label = raw === key ? capitalize(category) : raw;
   return (
-    <section aria-label={category} className="mt-5">
-      <div className="mb-2 flex justify-end">
+    <section aria-label={label} className="min-w-0">
+      <div className="mb-2 flex items-center gap-1.5 px-0.5">
+        <CategoryIcon category={category} className="size-3.5 shrink-0 text-accent" />
+        <h2 className="text-sm font-semibold text-ink">{label}</h2>
+        <span className="font-mono text-xs tabular-nums text-ink-3">{results.length}</span>
         <button
           aria-expanded={expanded}
-          className="inline-flex min-h-6 items-center gap-1 rounded-full border border-line px-2.5 text-xs text-ink-3 transition-colors hover:border-ink-3 hover:text-ink"
+          className={cn(CHIP_OUTLINE_SM, expanded ? CHIP_OUTLINE_SM_ACTIVE : CHIP_OUTLINE_SM_IDLE, "ms-auto")}
           onClick={() => {
             setExpanded((prev) => !prev);
           }}
           type="button"
         >
           {expanded ? t("misc.collapse") : t("misc.expand")}
-          <ChevronDown className={`size-3.5 shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} />
+          <ChevronDown
+            aria-hidden="true"
+            className={cn("size-3 shrink-0 transition-transform dur-base", expanded && "rotate-180")}
+          />
         </button>
       </div>
-      <div className={expanded ? "" : `${STRIP_ROW} ${STRIP_CELL[category] ?? "[&>div>div>*]:w-[16rem]"}`}>
+      <div
+        className={expanded ? "animate-fade-in" : `${STRIP_ROW} ${STRIP_CELL[category] ?? "[&>div>div>*]:w-[16rem]"}`}
+      >
         <Collection
           category={category}
           globals={globals}

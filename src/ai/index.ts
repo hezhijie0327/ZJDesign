@@ -69,6 +69,7 @@ export * from "./rail/AiSearchSources.tsx";
 export * from "./rail/DecisionsCard.tsx";
 export * from "./rail/ledgerCards.tsx";
 export * from "./rail/PhaseStrip.tsx";
+export * from "./rail/structureCards.tsx";
 export * from "./rail/taskCards.tsx";
 export * from "./render/AiOverview.tsx";
 export * from "./render/AiRunFooter.tsx";

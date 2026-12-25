@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 describe("CapList", () => {
-  it("caps the head, animates the tail open, and flips the chip to show-less (zh)", () => {
+  it("caps the head, animates the tail open, and flips the family button to Show less (zh)", () => {
     render(
       <LocaleProvider locale="zh-CN" syncDocumentLang={false}>
         <ul>
@@ -18,16 +18,25 @@ describe("CapList", () => {
         </ul>
       </LocaleProvider>,
     );
-    // the head shows the first 2; the chip offers +2
+    // the head shows the first 2; the family button offers Show more (DecisionsCard parity)
     expect(screen.getByText("a")).toBeTruthy();
     expect(screen.getByText("b")).toBeTruthy();
     expect(screen.queryByText("d")).toBeNull();
-    const chip = screen.getByText("+2");
+    const more = screen.getByRole("button", { name: "展开更多" });
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(more);
+    expect(screen.getByText("d")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "收起" }).getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("keeps the +N inline chip in variant=count", () => {
+    render(
+      <CapList cap={2} items={["a", "b", "c"]} renderItem={(item) => <span key={item}>{item}</span>} variant="count" />,
+    );
+    const chip = screen.getByRole("button", { name: "+1" });
     expect(chip.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(chip);
-    // the tail renders and the chip flips to the localized show-less
-    expect(screen.getByText("d")).toBeTruthy();
-    expect(screen.getByText("收起")).toBeTruthy();
+    expect(screen.getByRole("button", { expanded: true })).toBeTruthy();
   });
 
   it("renders newest-first with original indices when reverse", () => {

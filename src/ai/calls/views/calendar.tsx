@@ -86,8 +86,8 @@ function AlmanacRow({
     return null;
   }
   return (
-    <div className="mt-1 flex min-w-0 flex-wrap items-start gap-x-1.5 gap-y-1 text-xs">
-      <span className={`mt-px w-8 shrink-0 ${labelClassName ?? "text-ink-3"}`}>{label}</span>
+    <div className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-1 text-xs">
+      <span className={`mt-px w-16 shrink-0 ${labelClassName ?? "text-ink-3"}`}>{label}</span>
       <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
         {terms.map((term) => (
           <span
@@ -138,12 +138,12 @@ function AlmanacBlock({ lunar, t }: { lunar: AiCalendarLunar; t: ToolRowProps["t
     return null;
   }
   return (
-    <div className="mt-2 border-t border-line pt-2">
+    <div className="mt-2.5 space-y-1.5 border-t border-line/80 pt-2.5">
       <AlmanacRow label={t("ai_calendar_yi")} labelClassName="font-medium text-ok" terms={suitedTerms} tone="ok" />
       <AlmanacRow label={t("ai_calendar_ji")} terms={a.avoided} tone="danger" />
       {officerBits.length ? (
-        <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs">
-          <span className="w-8 shrink-0 text-ink-3">{t("ai_calendar_officer")}</span>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+          <span className="w-16 shrink-0 text-ink-3">{t("ai_calendar_officer")}</span>
           <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1" dir="auto">
             {officerBits.map((bit) => (
               <span className={MONO_CHIP_TOUCH} key={bit}>
@@ -205,7 +205,7 @@ function NowBody({ payload, t }: { payload: AiCalendarPayload; t: ToolRowProps["
   const copyToast = useCopyToast();
   const weekday = weekdayLabel(payload.today, t) || payload.weekday;
   return (
-    <div className="mt-1 rounded-xl bg-surface-2/50 px-3 py-2.5">
+    <div className="mt-1 rounded-card border border-line bg-surface px-3 py-2.5">
       {/* the card's IDENTITY line (FindBody/TermsBody's title pattern):
           the big mono number alone could be a time OR a date -- the
           caption names what this card answers */}
@@ -266,7 +266,7 @@ function DateBody({ payload, t }: { payload: AiCalendarPayload; t: ToolRowProps[
   const days = payload.days_from_today ?? 0;
   const relation = relationChip(payload, t);
   return (
-    <div className="mt-1 rounded-xl bg-surface-2/50 px-3 py-2.5">
+    <div className="mt-1 rounded-card border border-line bg-surface px-3 py-2.5">
       {/* the identity line: a date hero alone reads like a clock -- the
           caption names it the QUERIED date */}
       <p className="text-xs font-medium text-ink-2">{t("ai_calendar_card_date")}</p>
@@ -328,14 +328,14 @@ function FindBody({ payload, t }: { payload: AiCalendarPayload; t: ToolRowProps[
   const findings = payload.findings ?? [];
   if (!payload.activity || !findings.length) {
     return (
-      <p className="mt-1 flex items-center gap-1.5 rounded-lg bg-surface-2/50 px-2 py-2 text-xs text-ink-3">
+      <p className="mt-1 flex items-center gap-1.5 rounded-field border border-line/80 bg-surface px-3 py-2.5 text-xs text-ink-3">
         <SearchCheck aria-hidden="true" className="size-3.5 shrink-0" />
         {t("ai_calendar_find_empty", { activity: payload.activity ?? "", n: String(payload.scanned_days ?? 0) })}
       </p>
     );
   }
   return (
-    <div className="mt-1 rounded-xl bg-surface-2/50 px-3 py-2.5">
+    <div className="mt-1 rounded-card border border-line bg-surface px-3 py-2.5">
       <p className="text-xs font-medium text-ink-2" dir="auto">
         {t("ai_calendar_find_title", { activity: payload.activity, n: String(payload.scanned_days ?? 0) })}
       </p>

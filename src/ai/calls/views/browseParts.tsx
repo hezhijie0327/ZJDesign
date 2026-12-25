@@ -89,32 +89,30 @@ export function actionOf(call: ToolRowProps["call"]): string {
 }
 
 /** The location line: the page a settled action left the session on --
-    title + host, the browser's own address row in miniature. */
+    title + host/path on a crisp ivory address bar (the browser chrome in
+    miniature, sitting on paper). */
 export function LocationLine({ page }: { page: { url: string; title: string } }) {
-  // the standalone open/snapshot row carries the page the model landed
-  // on as a REAL outbound link (the batch step's link row already did --
-  // the same action, the same affordance)
   const outbound = /^https?:\/\//.test(page.url);
   const body = (
     <>
       <Globe aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
-      <span className="min-w-0 flex-1 truncate font-medium text-ink-2" dir="auto">
+      <span className="min-w-0 flex-1 truncate text-control font-medium text-ink" dir="auto">
         {page.title || pageLabel(page.url)}
       </span>
-      <span className={cn(META, "hidden max-w-[45%] truncate sm:block")}>{pageLabel(page.url)}</span>
-      {outbound ? <ArrowUpRight aria-hidden="true" className="size-3 shrink-0" /> : null}
+      <span className={cn(META, "hidden max-w-[45%] truncate sm:block")} dir="ltr">
+        {pageLabel(page.url)}
+      </span>
+      {outbound ? <ArrowUpRight aria-hidden="true" className="size-3 shrink-0 text-ink-3" /> : null}
     </>
   );
+  const cardClass =
+    "mt-1 flex min-w-0 items-center gap-2 rounded-field border border-line/80 bg-surface px-3 py-2 transition-colors dur-base";
   if (!outbound) {
-    return (
-      <div className="mt-1 flex min-w-0 items-center gap-1.5 rounded-lg bg-surface-2/50 px-2 py-1.5 text-xs">
-        {body}
-      </div>
-    );
+    return <div className={cardClass}>{body}</div>;
   }
   return (
     <a
-      className="mt-1 flex min-w-0 items-center gap-1.5 rounded-lg bg-surface-2/50 px-2 py-1.5 text-xs transition-colors hover:text-ink"
+      className={`${cardClass} hover:border-accent-strong/40`}
       href={page.url}
       rel="noreferrer"
       target="_blank"
@@ -156,12 +154,12 @@ export function BrowserOutline({ snapshot, t }: { snapshot: string; t: ToolRowPr
           const ref = parts[0] ?? "";
           const role = parts[1] ?? "";
           return (
-            <div className="flex min-w-0 items-center gap-1.5 text-xs" key={`${ref}-${i}`}>
-              <span className="shrink-0 rounded bg-accent-soft px-1 font-mono text-xs leading-4 text-accent">
+            <div className="flex min-w-0 items-center gap-2 text-xs" key={`${ref}-${i}`}>
+              <span className="shrink-0 rounded bg-accent-soft px-1.5 py-0.5 font-mono text-xs font-medium leading-4 text-accent">
                 {ref}
               </span>
-              <span className={cn(META, "w-16 shrink-0 truncate")}>{role}</span>
-              <span className="min-w-0 flex-1 truncate text-ink-2" dir="auto">
+              <span className="w-20 shrink-0 truncate font-mono text-xs text-ink-3">{role}</span>
+              <span className="min-w-0 flex-1 truncate text-control text-ink-2" dir="auto">
                 {parts.slice(2).join(" ")}
               </span>
             </div>
@@ -191,8 +189,8 @@ export function TabStripView({ tabs, t }: { tabs: NonNullable<ToolRowProps["call
     <div className="mt-1 flex flex-wrap gap-1">
       {tabs.map((tab) => (
         <span
-          className={`inline-flex min-w-0 max-w-56 items-center gap-1 rounded-md border px-1.5 py-1 text-xs ${
-            tab.active ? "border-accent-strong bg-accent-soft text-accent" : "border-line text-ink-3"
+          className={`inline-flex min-w-0 max-w-56 items-center gap-1.5 rounded-field border px-2.5 py-1.5 text-xs ${
+            tab.active ? "border-accent-strong bg-accent-soft text-accent" : "border-line bg-surface text-ink-2"
           }`}
           key={tab.index}
           title={tab.url}

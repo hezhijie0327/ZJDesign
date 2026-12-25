@@ -11,7 +11,7 @@ import { ArrowLeftRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ClickToCopy, Dropdown, type DropdownOption } from "../../components/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { ICON_BTN } from "../../styles/index.ts";
+import { CHIP_BTN, cn, ICON_BTN } from "../../styles/index.ts";
 
 import type { DirectAnswerData, UnitEntry } from "../types.ts";
 
@@ -66,7 +66,7 @@ function parseValue(raw: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
-export function UnitConverterAnswer({ data }: { data: UnitConversionData }) {
+export function UnitConverterAnswer({ data, compact = false }: { data: UnitConversionData; compact?: boolean }) {
   const t = useZjT();
   const units = useMemo<UnitEntry[]>(
     () => [...(data.units ?? [])].sort((a, b) => a.symbol.localeCompare(b.symbol)),
@@ -99,13 +99,27 @@ export function UnitConverterAnswer({ data }: { data: UnitConversionData }) {
   const unitOptions: DropdownOption[] = units.map((unit) => ({ value: unit.symbol, label: unit.symbol }));
   // unit triggers read as text, not as boxed form controls — the panel is the
   // frame; the negative margin lines the trigger up with the value below it
-  const unitTrigger = "-ms-3 px-3 font-medium text-ink hover:text-accent";
+  const unitTrigger = cn("font-medium text-ink hover:text-accent", compact ? "-ms-2 px-2 text-xs" : "-ms-3 px-3");
+  const panelClass = compact
+    ? "min-w-0 rounded-field bg-surface px-2.5 py-2"
+    : "min-w-0 rounded-xl bg-surface px-4 py-3";
+  const valueClass = cn(
+    "mt-2 truncate text-end font-semibold tabular-nums text-ink",
+    compact ? "text-lg" : "text-3xl sm:text-4xl",
+  );
 
-  // the Answers list wrapper already draws the accent card — render only the
-  // twin panels, no container of our own (a nested one reads as rings)
+  // the Answers list wrapper (or DirectAnswerCard) already draws the accent
+  // card — render only the twin panels, no container of our own (a nested
+  // shell reads as rings). Compact keeps the from → to pair side by side at
+  // a card-fold scale rather than viewport-breakpoint columns.
   return (
-    <div className="grid items-stretch gap-2 md:grid-cols-[1fr_auto_1fr] md:gap-3">
-      <div className="rounded-xl bg-surface px-4 py-3">
+    <div
+      className={cn(
+        "grid items-stretch",
+        compact ? "grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-1.5" : "gap-2 md:grid-cols-[1fr_auto_1fr] md:gap-3",
+      )}
+    >
+      <div className={panelClass}>
         <Dropdown
           align="start"
           ariaLabel={t("unit_from")}
@@ -117,7 +131,7 @@ export function UnitConverterAnswer({ data }: { data: UnitConversionData }) {
         />
         <input
           aria-label={t("unit_value")}
-          className="mt-2 w-full min-w-0 bg-transparent text-end text-3xl font-semibold tabular-nums text-ink outline-none sm:text-4xl"
+          className={cn(valueClass, "w-full min-w-0 bg-transparent outline-none")}
           dir="ltr"
           inputMode="decimal"
           onChange={(event) => {
@@ -126,16 +140,22 @@ export function UnitConverterAnswer({ data }: { data: UnitConversionData }) {
           spellCheck={false}
           value={fromInput}
         />
-        <p className="mt-2 truncate border-t border-line pt-2 text-xs text-ink-3" dir="ltr">
+        <p className="mt-2 truncate border-t border-line pt-1.5 text-xs text-ink-3" dir="ltr">
           {rate !== null ? `1 ${fromUnit} = ${rate} ${toUnit}` : "\u00A0"}
         </p>
       </div>
       <div className="grid place-items-center">
-        <button aria-label={t("unit_swap")} className={ICON_BTN} onClick={swap} title={t("unit_swap")} type="button">
-          <ArrowLeftRight aria-hidden="true" className="size-4.5 max-md:rotate-90" />
+        <button
+          aria-label={t("unit_swap")}
+          className={compact ? CHIP_BTN : ICON_BTN}
+          onClick={swap}
+          title={t("unit_swap")}
+          type="button"
+        >
+          <ArrowLeftRight aria-hidden="true" className={compact ? "size-3.5" : "size-4.5 max-md:rotate-90"} />
         </button>
       </div>
-      <div className="rounded-xl bg-surface px-4 py-3">
+      <div className={panelClass}>
         <Dropdown
           align="start"
           ariaLabel={t("unit_to")}
@@ -147,14 +167,14 @@ export function UnitConverterAnswer({ data }: { data: UnitConversionData }) {
         />
         <ClickToCopy feedback="toast" toastText={t("copied")} value={converted === null ? "" : formatValue(converted)}>
           <p
-            className="mt-2 min-h-10 truncate text-end text-3xl font-semibold tabular-nums text-ink sm:text-4xl"
+            className={cn(valueClass, compact ? "min-h-6" : "min-h-10")}
             dir="ltr"
             title={converted === null ? undefined : formatValue(converted)}
           >
             {converted === null ? "–" : formatValue(converted)}
           </p>
         </ClickToCopy>
-        <p className="mt-2 truncate border-t border-line pt-2 text-xs text-ink-3" dir="ltr">
+        <p className="mt-2 truncate border-t border-line pt-1.5 text-xs text-ink-3" dir="ltr">
           {rateInverse !== null ? `1 ${toUnit} = ${rateInverse} ${fromUnit}` : "\u00A0"}
         </p>
       </div>

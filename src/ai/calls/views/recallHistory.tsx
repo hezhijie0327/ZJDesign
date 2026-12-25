@@ -1,14 +1,39 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { ArrowUpRight, BookMarked } from "lucide-react";
-import { BODY_CELL as BODY_ROW, cn, META } from "../../../styles/index.ts";
+import { ArrowUpRight, BookMarked, History } from "lucide-react";
+import { cn, META } from "../../../styles/index.ts";
 import { resultHost } from "../../url.ts";
+import { SourceFavicon } from "../rowBase.tsx";
 import type { ToolView } from "../types.ts";
 
-/** The recall_history view: the query + its match count, and the matches
-    themselves as identity rows (title + host) -- the past research this
-    call dug up, the source card's own vocabulary at row scale.  The
-    fold stores the settlement's preview lines in ``call.text``. */
+interface RecallLine {
+  title: string;
+  url: string;
+  note: boolean;
+}
+
+function parseLines(text: string): RecallLine[] {
+  return text
+    .split("\n")
+    .map((line) => line.trim().replace(/^-\s*/, ""))
+    .filter(Boolean)
+    .map((line) => {
+      if (line.startsWith("(") && line.endsWith(")")) {
+        return { title: line, url: "", note: true };
+      }
+      const cut = line.lastIndexOf(" -- ");
+      return cut > 0
+        ? { title: line.slice(0, cut), url: line.slice(cut + 4).trim(), note: false }
+        : { title: line, url: "", note: false };
+    });
+}
+
+const ROW_CARD =
+  "flex min-w-0 items-center gap-2.5 rounded-field border border-line/80 bg-surface px-3 py-2 transition-colors dur-base";
+
+/** The recall_history view: recalled pages as archive cards (host favicon
+    or bookmark glyph + page title + mono host + outbound glyph), not
+    dash-prefixed raw preview lines. */
 export const recallHistoryView: ToolView = {
   Icon: BookMarked,
   label: ({ call }) => call.q,
@@ -21,52 +46,50 @@ export const recallHistoryView: ToolView = {
           : null
         : null,
   Content: ({ call }) => {
-    const lines = (call.text ?? "").split("\n").filter((line) => line.trim());
+    const lines = parseLines(call.text ?? "");
     if (!lines.length) {
       return null;
     }
     return (
-      <div className="mt-1 space-y-0.5">
-        {lines.map((line, i) => {
-          const cut = line.lastIndexOf(" -- ");
-          const title = cut > 0 ? line.slice(0, cut) : line;
-          const url = cut > 0 ? line.slice(cut + 4) : "";
-          // a real outbound row when the line carries its url -- the
-          // source card's vocabulary means the past page OPENS (a dead
-          // identity row hid the very thing the recall dug up)
-          const body = (
-            <>
-              <BookMarked aria-hidden="true" className="size-3 shrink-0 text-ink-3" />
-              <span className="min-w-0 flex-1 truncate text-ink-2" dir="auto">
-                {title}
-              </span>
-              {url ? (
-                <>
-                  <span className={cn(META, "hidden max-w-[45%] truncate sm:block")}>
-                    {resultHost(url, undefined, true)}
-                  </span>
-                  <ArrowUpRight aria-hidden="true" className="size-3 shrink-0 text-ink-3" />
-                </>
-              ) : null}
-            </>
-          );
-          const rowClass = `flex min-w-0 items-center gap-1.5 text-xs transition-colors ${BODY_ROW}`;
-          return url ? (
+      <div className="mt-1 space-y-1.5">
+        {lines.map((entry, i) =>
+          entry.note ? (
+            <p className="px-1 text-xs text-ink-3" dir="auto" key={`n-${i}`}>
+              {entry.title}
+            </p>
+          ) : entry.url ? (
             <a
-              className={`${rowClass} hover:text-ink`}
-              href={url}
-              key={`${i}-${line.slice(0, 24)}`}
+              className={`${ROW_CARD} group hover:border-accent-strong/40`}
+              href={entry.url}
+              key={`${i}-${entry.url}`}
               rel="noreferrer"
               target="_blank"
+              title={entry.url}
             >
-              {body}
+              <SourceFavicon host={resultHost(entry.url, undefined, true)} src="" />
+              <span
+                className="min-w-0 flex-1 truncate text-control font-medium text-ink group-hover:text-accent"
+                dir="auto"
+              >
+                {entry.title}
+              </span>
+              <span className={cn(META, "hidden max-w-[40%] shrink-0 truncate sm:block")} dir="ltr">
+                {resultHost(entry.url, undefined, true)}
+              </span>
+              <ArrowUpRight
+                aria-hidden="true"
+                className="size-3.5 shrink-0 text-ink-3 transition-colors group-hover:text-accent"
+              />
             </a>
           ) : (
-            <div className={rowClass} key={`${i}-${line.slice(0, 24)}`}>
-              {body}
+            <div className={ROW_CARD} key={`${i}-${entry.title.slice(0, 24)}`}>
+              <History aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+              <span className="min-w-0 flex-1 truncate text-control text-ink-2" dir="auto">
+                {entry.title}
+              </span>
             </div>
-          );
-        })}
+          ),
+        )}
       </div>
     );
   },

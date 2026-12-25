@@ -196,26 +196,27 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
   }
   return (
     <section aria-label={label ?? t("toc.label")} className={cn("mb-5", className)}>
-      <RunHeader icon={ListTree} title={label ?? t("toc.label")} />
-      <ul className="mt-3 space-y-0.5 border-s border-line">
+      <RunHeader count={rows.length} icon={ListTree} title={label ?? t("toc.label")} />
+      <ul className="mt-2.5 space-y-1 px-1">
         {rows.map((row, index) => {
           const active = row.text === activeText;
           return (
             <li key={`${index}-${row.text}`}>
               <button
                 className={cn(
-                  "-ms-px block w-full cursor-pointer border-s py-1.5 text-start text-control transition-colors dur-fast",
-                  row.depth === 3 ? "ps-7" : "ps-4",
-                  active
-                    ? "border-accent font-medium text-ink"
-                    : "border-transparent text-ink-3 hover:border-accent hover:text-ink",
+                  "block w-full cursor-pointer rounded-field py-1.5 text-start text-control leading-5 transition-colors dur-fast",
+                  row.depth === 3 ? "ps-6 pe-2.5" : "ps-2.5 pe-2.5",
+                  active ? "bg-accent-soft font-medium text-accent" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
                 )}
                 onClick={() => {
                   jump(row);
                 }}
+                title={row.text}
                 type="button"
               >
-                {row.text}
+                <span className="line-clamp-2 break-words" dir="auto">
+                  {row.text}
+                </span>
               </button>
             </li>
           );

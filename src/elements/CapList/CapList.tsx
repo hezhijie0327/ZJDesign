@@ -2,13 +2,18 @@ import { type ReactNode, useState } from "react";
 
 import { Collapse } from "../Collapse/index.ts";
 import { CAP_CHIP_CLASS, CapChip } from "./CapChip.tsx";
+import { CapMoreButton } from "./CapMoreButton.tsx";
 
 /**
  * The CAP-AND-EXPAND list, ONE component: the head items render, the OLDER
- * tail sits inside a Collapse (the +N reveal is a height animation, never a
- * swap -- the rail's contract) and the CapChip rides below. Eight views
- * hand-wired the slice + Collapse + CapChip trio before this; a new capped
- * list composes it instead.
+ * tail sits inside a Collapse (the reveal is a height animation, never a
+ * swap -- the rail's contract) and the disclosure button rides below.
+ *
+ * Two disclosure faces:
+ * - `variant="more"` (default, the family vertical-list design — DecisionsCard's
+ *   Show more / Show less outline pill via `CapMoreButton`);
+ * - `variant="count"` for inline horizontal chip rows where the `+N` count chip
+ *   (`CapChip`) belongs on the same meta line.
  *
  * The cap STATE stays the CALLER's where a citation click must force the
  * list open (the run section owns the rail's states) -- pass `expanded` +
@@ -25,8 +30,9 @@ export function CapList<T>({
   reverse = false,
   headClassName = "",
   tailClassName = "",
-  chipClassName = CAP_CHIP_CLASS,
+  chipClassName,
   listRole = false,
+  variant = "more",
 }: {
   items: T[];
   /** the second arg is the item's index in the ORIGINAL array */
@@ -43,6 +49,8 @@ export function CapList<T>({
       role="list" (a plain div parent reads as an invalid listitem in
       the a11y tree -- the audit's listitem rule) */
   listRole?: boolean;
+  /** "more" = the family Show more/Show less button (vertical lists); "count" = inline +N chip */
+  variant?: "more" | "count";
 }) {
   const [ownOpen, setOwnOpen] = useState(false);
   const isControlled = onToggle !== undefined;
@@ -72,7 +80,18 @@ export function CapList<T>({
         </div>
       </Collapse>
       {hidden > 0 ? (
-        <CapChip className={chipClassName} expanded={open} hidden={hidden} onToggle={() => setOpen(!open)} />
+        variant === "count" ? (
+          <CapChip
+            className={chipClassName ?? CAP_CHIP_CLASS}
+            expanded={open}
+            hidden={hidden}
+            onToggle={() => setOpen(!open)}
+          />
+        ) : (
+          <div className="mt-2 flex justify-start">
+            <CapMoreButton className={chipClassName} expanded={open} hidden={hidden} onToggle={() => setOpen(!open)} />
+          </div>
+        )
       ) : null}
     </>
   );

@@ -1318,6 +1318,13 @@ export const GROUPS: DemoGroup[] = [
         component: demo("ai", "AiCallRowDemo"),
       },
       {
+        id: "tool-views",
+        title: "Tool result views",
+        titleKey: `demoTitle.ai.toolViews` as StringKey,
+        descKey: "demo.ai.toolViews",
+        component: demo("aiTools", "AiToolViewsDemo"),
+      },
+      {
         id: "run-header",
         title: "Run header",
         titleKey: `demoTitle.ai.runHeader` as StringKey,
@@ -1461,6 +1468,13 @@ export const GROUPS: DemoGroup[] = [
         titleKey: `demoTitle.results.row` as StringKey,
         descKey: "demo.results.row",
         component: demo("results", "ResultsRowDemo"),
+      },
+      {
+        id: "flow",
+        title: "Mixed flow & infinite scroll",
+        titleKey: `demoTitle.results.flow` as StringKey,
+        descKey: "demo.results.flow",
+        component: demo("results", "ResultsFlowDemo"),
       },
       {
         id: "cards",

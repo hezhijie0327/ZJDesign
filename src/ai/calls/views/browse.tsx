@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { AppWindow, Camera } from "lucide-react";
+import { AppWindow, ArrowUpRight, Camera, Copy, Maximize2, QrCode } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useImgFallback } from "../../../hooks/index.ts";
+import { useZjT } from "../../../i18n/index.ts";
 import { LightboxViewer } from "../../../media/index.ts";
+import { useCopyToast } from "../../copy.ts";
+import { BodyRow } from "../bodyParts.tsx";
+import { CallContent } from "../rowBase.tsx";
 import type { ToolRowProps, ToolView } from "../types.ts";
 import { ACTION_ICONS, actionOf, BrowserOutline, LocationLine, pageLabel, TabStripView } from "./browseParts.tsx";
 import { MultiSteps } from "./browseSteps.tsx";
@@ -16,21 +20,26 @@ function BrowserShot({ call, t, hidePage }: ToolRowProps & { hidePage?: boolean 
   return (
     <div className="mt-1">
       {call.img && !failed ? (
-        <button
-          aria-label={t("ai_browser_zoom")}
-          className="mx-auto block w-fit cursor-zoom-in overflow-hidden rounded-field border border-line bg-surface-2"
-          onClick={() => {
-            setZoom(true);
-          }}
-          type="button"
-        >
-          <img
-            alt={page?.title || page?.url || t("ai_browser_act_screenshot")}
-            className="h-40 w-auto object-contain"
-            onError={markFailed}
-            src={call.img}
-          />
-        </button>
+        <div className="rounded-card border border-line bg-surface p-2">
+          <button
+            aria-label={t("ai_browser_zoom")}
+            className="relative block w-full cursor-zoom-in overflow-hidden rounded-field bg-surface-2/40"
+            onClick={() => {
+              setZoom(true);
+            }}
+            type="button"
+          >
+            <img
+              alt={page?.title || page?.url || t("ai_browser_act_screenshot")}
+              className="mx-auto max-h-64 object-contain"
+              onError={markFailed}
+              src={call.img}
+            />
+            <span className="absolute end-2 top-2 grid size-7 place-items-center rounded-lg bg-surface/90 text-ink-2 shadow-card transition-colors dur-fast hover:text-accent">
+              <Maximize2 aria-hidden="true" className="size-3.5" />
+            </span>
+          </button>
+        </div>
       ) : (
         <p className="flex items-center gap-1.5 rounded-lg bg-surface-2/50 px-2 py-2 text-xs text-ink-3">
           <Camera aria-hidden="true" className="size-3.5 shrink-0" />
@@ -48,6 +57,102 @@ function BrowserShot({ call, t, hidePage }: ToolRowProps & { hidePage?: boolean 
         />
       ) : null}
     </div>
+  );
+}
+
+interface DecodedCode {
+  format: string;
+  payload: string;
+}
+
+/** Parse the session `decode` feed ("decoded QR_CODE: <payload>" or
+    "decoded:\n- <fmt>: <payload>") into structured code rows. */
+function parseDecoded(feed: string): DecodedCode[] {
+  const text = feed.trim();
+  if (!text.startsWith("decoded")) {
+    return [];
+  }
+  const firstLine = text.split("\n")[0] ?? "";
+  const inlineMatch = /^decoded\s+([^:\n]+):\s*([\s\S]*)$/.exec(firstLine);
+  if (inlineMatch && !text.includes("\n- ")) {
+    const payload = text.slice(text.indexOf(":") + 1).trim();
+    return inlineMatch[1] && payload ? [{ format: inlineMatch[1].trim(), payload }] : [];
+  }
+  const out: DecodedCode[] = [];
+  for (const line of text.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("- ")) continue;
+    const colon = trimmed.indexOf(":", 2);
+    if (colon < 0) continue;
+    const format = trimmed.slice(2, colon).trim();
+    const payload = trimmed.slice(colon + 1).trim();
+    if (format && payload) out.push({ format, payload });
+  }
+  return out;
+}
+
+function DecodedCard({ item }: { item: DecodedCode }) {
+  const t = useZjT();
+  const copyToast = useCopyToast();
+  const isUrl = /^https?:\/\//.test(item.payload);
+  return (
+    <BodyRow className="mt-1 flex items-start gap-2.5">
+      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
+        <QrCode aria-hidden="true" className="size-4" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <span className="inline-flex rounded bg-surface-2 px-1.5 py-0.5 font-mono text-xs leading-4 text-ink-2">
+          {item.format}
+        </span>
+        {isUrl ? (
+          <a
+            className="mt-1 flex min-w-0 items-start gap-1 break-all font-mono text-xs leading-relaxed text-accent hover:underline"
+            dir="ltr"
+            href={item.payload}
+            rel="noreferrer"
+            target="_blank"
+          >
+            <span className="min-w-0 break-all">{item.payload}</span>
+            <ArrowUpRight aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
+          </a>
+        ) : (
+          <p className="mt-1 break-all font-mono text-xs leading-relaxed text-ink" dir="auto">
+            {item.payload}
+          </p>
+        )}
+      </div>
+      <button
+        aria-label={t("copy")}
+        className="grid size-7 shrink-0 place-items-center rounded-lg text-ink-3 transition-colors dur-fast hover:bg-surface-2 hover:text-ink"
+        onClick={() => {
+          copyToast(item.payload);
+        }}
+        title={t("copy")}
+        type="button"
+      >
+        <Copy aria-hidden="true" className="size-3" />
+      </button>
+    </BodyRow>
+  );
+}
+
+function DecodeBody({ call, t }: ToolRowProps) {
+  const codes = parseDecoded(call.feed ?? "");
+  return (
+    <>
+      {call.page ? <LocationLine page={call.page} /> : null}
+      {codes.length ? (
+        <div>
+          {codes.map((item, i) => (
+            <DecodedCard item={item} key={`${item.format}-${i}`} />
+          ))}
+        </div>
+      ) : call.feed ? (
+        <CallContent call={{ ...call, text: call.feed }} />
+      ) : (
+        <p className="mt-1 text-xs text-ink-3">{t("ai_browser_decode_done")}</p>
+      )}
+    </>
   );
 }
 
@@ -218,6 +323,9 @@ export const browseView: ToolView = {
     if (action === "screenshot") {
       return <BrowserShot call={call} results={[]} t={t} />;
     }
+    if (action === "decode") {
+      return <DecodeBody call={call} results={[]} t={t} />;
+    }
     if (action === "open" || action === "snapshot") {
       return (
         <>
@@ -286,6 +394,10 @@ export const browseView: ToolView = {
     ) {
       return true;
     }
-    return Boolean(call.img || call.snapshot || call.page || call.text || call.tabs) || results.length > 0;
+    return (
+      Boolean(call.img || call.snapshot || call.page || call.text || call.tabs) ||
+      (actionOf(call) === "decode" && Boolean(call.feed)) ||
+      results.length > 0
+    );
   },
 };

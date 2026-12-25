@@ -20,9 +20,9 @@ export function entriesOf(results: readonly ResultItem[]): CardListEntry[] {
  * Relevance-ordered card list: the presentation of category intent pages
  * without a dedicated grid and the fallback inside mixed-search blocks.
  * `renderItem` swaps the card (dictionary entries, papers); the default
- * renders the template-dispatched `ResultCard`.  `spaced` keeps highlighted
- * (selected / hovered) cards from touching — mixed blocks turn it off to
- * match their tighter rhythm.
+ * renders the template-dispatched `ResultCard`.  `spaced` (default) sets a
+ * 12px air gap between cards so highlighted (selected / hovered) cards and
+ * dashed cited frames never touch their neighbours.
  */
 export function CardList({
   entries,
@@ -40,7 +40,7 @@ export function CardList({
   renderItem?: (result: ResultItem, index: number) => ReactNode;
 }) {
   return (
-    <div className={cn(spaced && "space-y-1")}>
+    <div className={cn(spaced && "space-y-3")}>
       {entries.map(({ result, index }) => (
         <ResultRow index={index} key={index} selected={selected === index}>
           {renderItem ? (

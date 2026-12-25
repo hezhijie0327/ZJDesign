@@ -12,6 +12,7 @@ export * from "./answers/Answers.tsx";
 export { ANSWER_CELL, ANSWER_HIGHLIGHT } from "./answers/answerStyles.ts";
 export * from "./answers/Calculator.tsx";
 export * from "./answers/DirectAnswer.tsx";
+export * from "./answers/DirectAnswerCard.tsx";
 export * from "./answers/Stock.tsx";
 export * from "./answers/Translations.tsx";
 export * from "./answers/UnitConverter.tsx";
