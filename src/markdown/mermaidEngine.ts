@@ -140,6 +140,9 @@ interface PaletteFallbacks {
   ink2: string;
   ink3: string;
   line: string;
+  danger: string;
+  dangerSoft: string;
+  accent: string;
 }
 
 // Fallback mirrors of tokens.css `:root` / `.dark` / `.black` hex values for
@@ -153,6 +156,9 @@ const LIGHT_FALLBACKS: PaletteFallbacks = {
   ink2: "#5f5a50",
   ink3: "#686257",
   line: "#e3e0d8",
+  danger: "#b83b2e",
+  dangerSoft: "#f7e8e4",
+  accent: "#875b06",
 };
 
 const DARK_FALLBACKS: PaletteFallbacks = {
@@ -164,6 +170,9 @@ const DARK_FALLBACKS: PaletteFallbacks = {
   ink2: "#b4aea1",
   ink3: "#a39d90",
   line: "#3c372e",
+  danger: "#ee8575",
+  dangerSoft: "#2e1e1b",
+  accent: "#ebc264",
 };
 
 const BLACK_FALLBACKS: PaletteFallbacks = {
@@ -175,6 +184,9 @@ const BLACK_FALLBACKS: PaletteFallbacks = {
   ink2: "#aba59a",
   ink3: "#969084",
   line: "#2b2822",
+  danger: "#ee8575",
+  dangerSoft: "#261614",
+  accent: "#ebc264",
 };
 
 /** Warm paper + amber `themeVariables` derived from family color tokens (no
@@ -191,6 +203,9 @@ export function mermaidThemeVariablesForTier(tier: ThemeTier): Record<string, st
   const ink2 = read("--ink-2", fb.ink2);
   const ink3 = read("--ink-3", fb.ink3);
   const line = read("--line", fb.line);
+  const danger = read("--danger", fb.danger);
+  const dangerSoft = read("--danger-soft", fb.dangerSoft);
+  const accent = read("--accent", fb.accent);
   return {
     fontFamily: "var(--font-sans)",
     primaryColor: surface2,
@@ -220,5 +235,33 @@ export function mermaidThemeVariablesForTier(tier: ThemeTier): Record<string, st
     noteBorderColor: accentStrong,
     activationBkgColor: accentSoft,
     activationBorderColor: accentStrong,
+    // Gantt diagram variables — base theme otherwise falls back to stock white task
+    // labels over bright bars in dark tiers. Same node skin as flowchart nodes.
+    taskBkgColor: surface2,
+    taskBorderColor: accentStrong,
+    taskTextColor: ink,
+    taskTextLightColor: ink,
+    taskTextOutsideColor: ink,
+    activeTaskBkgColor: accentSoft,
+    activeTaskBorderColor: accentStrong,
+    activeTaskTextColor: ink,
+    doneTaskBkgColor: accentSoft,
+    doneTaskBorderColor: line,
+    doneTaskTextColor: ink,
+    critBkgColor: dangerSoft,
+    critBorderColor: danger,
+    critTextColor: ink,
+    sectionBkgColor: surface,
+    sectionBkgColor2: surface2,
+    altSectionBkgColor: surface,
+    gridColor: line,
+    todayLineColor: danger,
+    // xychart-beta palette & canvas (mermaid 13 flat xyChart* theme vars): family amber + ink
+    xyChartPlotColorPalette: `${accent},${ink2}`,
+    xyChartBackgroundColor: surface,
+    xyChartTitleColor: ink,
+    xyChartXAxisLabelColor: ink2,
+    xyChartYAxisLabelColor: ink2,
+    xyChartLegendTextColor: ink2,
   };
 }

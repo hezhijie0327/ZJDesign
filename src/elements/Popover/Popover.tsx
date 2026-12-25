@@ -97,7 +97,8 @@ export function Popover({
     const baseBottom = barRect ? barRect.bottom : rect.bottom;
     const baseTop = barRect ? barRect.top : rect.top;
     const width = matchAnchorWidth ? Math.round(rect.width) : panel.offsetWidth || 304;
-    const vw = document.documentElement.clientWidth;
+    // Keep one viewport width basis with clampViewportX and CSS 100vw (clientWidth subtracts classic scrollbars).
+    const vw = window.innerWidth;
 
     if (!matchAnchorWidth && width >= vw - FLOAT_MARGIN * 2) {
       const roomBelow = window.innerHeight - FLOAT_MARGIN - baseBottom;
@@ -111,14 +112,14 @@ export function Popover({
               left: FLOAT_MARGIN,
               right: FLOAT_MARGIN,
               top: Math.round(baseBottom + 8),
-              maxHeight: Math.max(120, Math.round(roomBelow - 8)),
+              maxHeight: Math.min(384, Math.max(120, Math.round(roomBelow - 8))),
               visibility: "visible",
             }
           : {
               left: FLOAT_MARGIN,
               right: FLOAT_MARGIN,
               bottom: Math.round(window.innerHeight - baseTop + 8),
-              maxHeight: Math.max(120, Math.round(roomAbove - 8)),
+              maxHeight: Math.min(384, Math.max(120, Math.round(roomAbove - 8))),
               visibility: "visible",
             },
       );
@@ -143,7 +144,8 @@ export function Popover({
       left: Math.round(left),
       top: below ? Math.round(baseBottom + 8) : undefined,
       bottom: below ? undefined : Math.round(window.innerHeight - baseTop + 8),
-      maxHeight: Math.max(120, Math.round((below ? roomBelow : roomAbove) - 8)),
+      // Respect the 24rem (384px) design ceiling (style prop below still overrides).
+      maxHeight: Math.min(384, Math.max(120, Math.round((below ? roomBelow : roomAbove) - 8))),
       maxWidth: vw - FLOAT_MARGIN * 2,
       width: matchAnchorWidth ? width : undefined,
       visibility: "visible",

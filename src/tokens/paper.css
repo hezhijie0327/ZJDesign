@@ -360,7 +360,9 @@
    overlay hacks). --sheen-alpha interpolates the hover fade; --spot-x / --spot-y
    come from usePointerSheen (defaults give a calm top bloom without the hook).
    card-sheen = warm amber/paper reflection on opaque interactive cards;
-   glass-sheen = optical refraction highlight on floating glass chrome. */
+   glass-sheen = optical refraction highlight on floating glass chrome.
+   Both scale --light-specular by --specular-k so dark/OLED light text never washes
+   out inside a pure-white hotspot; the warm --accent-soft bloom carries the glow. */
 @property --sheen-alpha {
   syntax: "<number>";
   inherits: false;
@@ -371,15 +373,16 @@
   --sheen-alpha: 0;
   background-image:
     radial-gradient(
-      130px circle at var(--spot-x, 35%) var(--spot-y, 25%),
-      color-mix(in oklab, var(--light-specular) calc(var(--sheen-alpha, 0) * 72%), transparent) 0%,
-      color-mix(in oklab, var(--accent-soft) calc(var(--sheen-alpha, 0) * 36%), transparent) 48%,
-      transparent 78%
+      120px circle at var(--spot-x, 35%) var(--spot-y, 25%),
+      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * var(--sheen-alpha, 0) * 18%), transparent)
+        0%,
+      transparent 68%
     ),
     radial-gradient(
-      360px circle at var(--spot-x, 35%) var(--spot-y, 25%),
-      color-mix(in oklab, var(--accent-soft) calc(var(--sheen-alpha, 0) * 62%), transparent) 0%,
-      transparent 76%
+      320px circle at var(--spot-x, 35%) var(--spot-y, 25%),
+      color-mix(in oklab, var(--accent-soft) calc(var(--sheen-alpha, 0) * 58%), transparent) 0%,
+      color-mix(in oklab, var(--accent-soft) calc(var(--sheen-alpha, 0) * 40%), transparent) 48%,
+      transparent 80%
     ),
     var(--paper-optical-layers);
   transition:
@@ -405,14 +408,15 @@
   --sheen-alpha: 0;
   background-image:
     radial-gradient(
-      115px circle at var(--spot-x, 30%) var(--spot-y, 15%),
-      color-mix(in oklab, var(--light-specular) calc(var(--sheen-alpha, 0) * 88%), transparent) 0%,
-      transparent 72%
+      100px circle at var(--spot-x, 30%) var(--spot-y, 15%),
+      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * var(--sheen-alpha, 0) * 12%), transparent)
+        0%,
+      transparent 70%
     ),
     radial-gradient(
-      320px circle at var(--spot-x, 30%) var(--spot-y, 15%),
-      color-mix(in oklab, var(--light-specular) calc(var(--sheen-alpha, 0) * 36%), transparent) 0%,
-      color-mix(in oklab, var(--accent-soft) calc(var(--sheen-alpha, 0) * 20%), transparent) 56%,
+      280px circle at var(--spot-x, 30%) var(--spot-y, 15%),
+      color-mix(in oklab, var(--accent-soft) calc(var(--sheen-alpha, 0) * 52%), transparent) 0%,
+      color-mix(in oklab, var(--accent-soft) calc(var(--sheen-alpha, 0) * 34%), transparent) 56%,
       transparent 84%
     ),
     var(--glass-optical-layers);

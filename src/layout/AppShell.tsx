@@ -14,7 +14,7 @@ import { BackToTop } from "./BackToTop.tsx";
 import { Footer } from "./Footer.tsx";
 
 export interface AppShellProps {
-  /** Custom top header (e.g. `SiteNav`); when omitted a built-in `NavBar` renders from `brand`/`center`/`actions` */
+  /** Custom top header (e.g. `SiteNav`); omitted/`null` renders a built-in `NavBar` from `brand`/`center`/`actions`; pass `false` to render NO header (immersive/fullBleed surfaces that own their chrome) */
   header?: ReactNode;
   /** NavBar brand zone (wordmark) — ignored when `header` is supplied */
   brand?: ReactNode;
@@ -131,7 +131,7 @@ export function AppShell({
           {resolvedSkip}
         </a>
       ) : null}
-      {header ? (
+      {header === false ? null : header ? (
         <>
           {header}
           {menu ? (

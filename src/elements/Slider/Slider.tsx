@@ -45,7 +45,7 @@ export function Slider({
   const handle = (event: ChangeEvent<HTMLInputElement>) => onChange(Number(event.target.value));
   const pct = max > min ? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100)) : 0;
   return (
-    <div className={cn("flex items-center gap-3", disabled && "opacity-50", className)}>
+    <div className={cn("flex min-w-0 flex-1 items-center gap-3", disabled && "opacity-50", className)}>
       <input
         {...rest}
         aria-label={label}
@@ -63,7 +63,9 @@ export function Slider({
         value={value}
         onChange={handle}
       />
-      {display !== undefined && <span className={cn(META, "w-10 text-end font-mono tabular-nums")}>{display}</span>}
+      {display !== undefined && (
+        <span className={cn(META, "min-w-10 shrink-0 text-end font-mono tabular-nums")}>{display}</span>
+      )}
     </div>
   );
 }

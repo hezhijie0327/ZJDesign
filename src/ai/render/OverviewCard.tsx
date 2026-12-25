@@ -164,7 +164,7 @@ export function OverviewCard({ host, state, sourceMeta = [], onCite, q, renderFo
           <div className="zjs-print-hide mt-2">
             <Button
               aria-expanded={thinkOpen}
-              className={cn(META_TOGGLE, "text-ink-3 hover:text-ink")}
+              className={cn(META_TOGGLE, "w-full min-w-0 text-left text-ink-3 hover:text-ink")}
               onClick={() => setThinkForced(!thinkOpen)}
               variant="bare"
             >
@@ -173,7 +173,7 @@ export function OverviewCard({ host, state, sourceMeta = [], onCite, q, renderFo
                 {thinkLive ? t("ai_thinking") : t("chat.thought")}
               </span>
               {!thinkOpen && thinkPreview ? (
-                <span className="ml-1 flex h-4 min-w-0 max-w-xs flex-1 items-center overflow-hidden border-l border-line pl-2 text-xs text-ink-3">
+                <span className="ml-1 flex h-4 min-w-0 flex-1 items-center overflow-hidden border-l border-line pl-2 text-xs text-ink-3">
                   <span
                     className={motionAllowed ? "zjs-stream-roll min-w-0 flex-1 truncate" : "min-w-0 flex-1 truncate"}
                     dir="auto"

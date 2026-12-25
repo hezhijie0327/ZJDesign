@@ -65,7 +65,7 @@ function ImageTile({
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute inset-0 bg-gradient-to-t from-scrim/60 via-transparent to-transparent",
+          "pointer-events-none absolute inset-0 bg-gradient-to-t from-scrim via-scrim via-25% to-transparent",
           CAPTION_REVEAL,
         )}
       />

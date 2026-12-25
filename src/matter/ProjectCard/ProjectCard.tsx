@@ -120,7 +120,7 @@ export function ProjectCard({
             <Heading
               className={cn(
                 CARD_TITLE,
-                "leading-snug transition-colors group-hover:text-accent",
+                "min-w-0 break-words leading-snug transition-colors group-hover:text-accent",
                 compact && "text-base",
               )}
             >

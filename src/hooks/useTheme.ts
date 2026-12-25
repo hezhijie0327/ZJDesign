@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import type { ThemeStorage, ThemeStyle } from "./theme.ts";
 import { createThemeController, localStorageThemeStorage, nextThemeStyle, watchSystemTheme } from "./theme.ts";
 
@@ -25,22 +25,64 @@ export interface UseThemeResult {
   cycle: () => void;
 }
 
+/* Shared store wiring: one MutationObserver + storage listener for all hook
+ * instances. useSyncExternalStore's getServerSnapshot ("auto" / false) matches
+ * SSR markup during hydration so explicit saved themes never cause #418, while
+ * pure client roots (createRoot) read the live client snapshot on first paint. */
+const themeListeners = new Set<() => void>();
+let sharedObserver: MutationObserver | null = null;
+
+function emitThemeChange(): void {
+  for (const listener of themeListeners) listener();
+}
+
+function onStorageEvent(): void {
+  emitThemeChange();
+}
+
+function subscribeTheme(listener: () => void): () => void {
+  themeListeners.add(listener);
+  if (themeListeners.size === 1 && typeof document !== "undefined") {
+    sharedObserver = new MutationObserver(() => emitThemeChange());
+    sharedObserver.observe(document.documentElement, {
+      attributeFilter: ["class", "data-theme-mode"],
+      attributes: true,
+    });
+    window.addEventListener("storage", onStorageEvent);
+  }
+  return () => {
+    themeListeners.delete(listener);
+    if (themeListeners.size === 0) {
+      sharedObserver?.disconnect();
+      sharedObserver = null;
+      if (typeof window !== "undefined") window.removeEventListener("storage", onStorageEvent);
+    }
+  };
+}
+
+const getServerStyle = (): ThemeStyle => "auto";
+const getServerDark = (): boolean => false;
+
 /** React binding over the theme controller: keeps component state in sync with
  *  the html classes, persists the preference, and follows the system in auto
- *  mode. Mount once near the app root. */
+ *  mode. Hydration-safe via getServerSnapshot (SSR frame matches auto; client
+ *  applies stored preference immediately after hydration before paint). */
 export function useTheme({ storage = DEFAULT_STORAGE, order = DEFAULT_ORDER }: UseThemeOptions = {}): UseThemeResult {
   const controller = useMemo(() => createThemeController(storage), [storage]);
-  const [style, setStyleState] = useState<ThemeStyle>(controller.readThemeStyle);
-  // SSR-safe: no document on the server — the client effects below sync it up
-  // right after hydration (html.dark is the single source of truth).
-  const [dark, setDark] = useState(() =>
-    typeof document === "undefined" ? false : document.documentElement.classList.contains("dark"),
+
+  const getStyleSnapshot = useCallback(() => controller.readThemeStyle(), [controller]);
+  const getDarkSnapshot = useCallback(
+    () => (typeof document === "undefined" ? false : document.documentElement.classList.contains("dark")),
+    [],
   );
+
+  const style = useSyncExternalStore(subscribeTheme, getStyleSnapshot, getServerStyle);
+  const dark = useSyncExternalStore(subscribeTheme, getDarkSnapshot, getServerDark);
 
   const setStyle = useCallback(
     (next: ThemeStyle) => {
       controller.setThemeStyle(next);
-      setStyleState(next);
+      emitThemeChange();
     },
     [controller],
   );
@@ -52,14 +94,6 @@ export function useTheme({ storage = DEFAULT_STORAGE, order = DEFAULT_ORDER }: U
 
   // Follow the system while in auto mode
   useEffect(() => watchSystemTheme(storage), [storage]);
-
-  // html.dark is the single source of truth (system-follow also flips it)
-  useEffect(() => {
-    const root = document.documentElement;
-    const observer = new MutationObserver(() => setDark(root.classList.contains("dark")));
-    observer.observe(root, { attributeFilter: ["class"], attributes: true });
-    return () => observer.disconnect();
-  }, []);
 
   return { style, dark, setStyle, cycle };
 }

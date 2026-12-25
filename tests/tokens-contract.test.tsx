@@ -2,9 +2,12 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, cleanup, fireEvent, render, renderHook } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MotionProvider } from "../src/elements/Block/MotionProvider.tsx";
 import { Collapse } from "../src/elements/Collapse/Collapse.tsx";
+import { Slider } from "../src/elements/Slider/Slider.tsx";
 import { Switch } from "../src/elements/Switch/Switch.tsx";
 import { ThemeToggle } from "../src/elements/ThemeToggle/index.ts";
 import { useMotionAllowed } from "../src/hooks/motion.ts";
@@ -12,6 +15,8 @@ import { THEME_BOOTSTRAP, THEME_COLOR_BLACK, THEME_COLOR_DARK, THEME_COLOR_LIGHT
 import { useExitPresence } from "../src/hooks/useExitPresence.ts";
 import { bodyScrollLockCount, lockBodyScroll, unlockBodyScroll } from "../src/lib/scrollLock.ts";
 import { DUR, EASE_OUT } from "../src/motion.ts";
+import { ImageResultsGrid } from "../src/results/image/ImageResultsGrid.tsx";
+import type { ResultItem } from "../src/results/types.ts";
 import * as fragments from "../src/styles/fragments.ts";
 import { cn } from "../src/styles/index.ts";
 
@@ -220,6 +225,10 @@ describe("φ scales, motion constants, fragments & cn()", () => {
     expect(cn("text-control", "text-accent")).toBe("text-control text-accent");
     expect(fragments.GLASS).toContain("backdrop-blur-glass");
     expect(fragments.BTN_PRIMARY).toContain("active:dur-press");
+    // Stamp buttons center their content so icon-only w-* px-0 overrides never glue glyphs left
+    for (const f of [fragments.BTN_PRIMARY, fragments.BTN_OUTLINE, fragments.BTN_GHOST, fragments.BTN_DANGER]) {
+      expect(f).toContain("justify-center");
+    }
     // Optical background-image skins never coexist on one host: sheen wins and
     // carries the static material layers inside its own layer stack.
     expect(cn("paper-optics", "card-sheen")).toBe("card-sheen");
@@ -228,6 +237,34 @@ describe("φ scales, motion constants, fragments & cn()", () => {
     expect(fragments.CARD_SHEEN).toContain("card-sheen");
     expect(fragments.GLASS_SHEEN).not.toContain("glass-optics");
     expect(fragments.GLASS_SHEEN).toContain("glass-sheen");
+    // Floating toolbars & canvas pills carry labels over video/canvas pixels: 92% strong glass keeps AA contrast.
+    expect(fragments.TOOLBAR).toContain("bg-glass-strong");
+    expect(fragments.CANVAS_PILL).toContain("bg-glass-strong");
+    // touch segmented tabs keep content basis (wrap whole on narrow viewports instead of overlapping)
+    expect(fragments.SEGMENT_TOUCH).toContain("flex-auto");
+    expect(fragments.SEGMENT_TOUCH).not.toContain("flex-1");
+    // Image caption scrim never multiplies alpha on the already-translucent --scrim token
+    const ig = render(
+      <ImageResultsGrid
+        results={[
+          {
+            template: "images",
+            url: "https://example.com",
+            title_text: "Photo",
+            thumbnail_src: "/t.png",
+          } as ResultItem,
+        ]}
+      />,
+    );
+    const scrimEl = ig.container.querySelector(".bg-gradient-to-t");
+    expect(scrimEl?.className).toContain("from-scrim");
+    expect(scrimEl?.className).not.toMatch(/from-scrim\/\d+/);
+    ig.unmount();
+    // Slider root shrinks inside flex rows (label + slider layouts) instead of overflowing at intrinsic range width
+    const sl = render(<Slider label="v" min={0} max={100} onChange={() => {}} value={50} display="100%" />);
+    expect(sl.container.firstElementChild?.className).toContain("flex-1");
+    expect(sl.container.firstElementChild?.className).toContain("min-w-0");
+    sl.unmount();
   });
 });
 
@@ -302,6 +339,13 @@ describe("motion hooks, overlays & scroll lock", () => {
     expect(paperCss).not.toContain("0.45em -0.25em");
     expect(paperCss).toContain("@utility card-sheen");
     expect(paperCss).toContain("@utility glass-sheen");
+    // Both sheen utilities scale --light-specular by --specular-k so dark/OLED light text stays AA
+    for (const name of ["card-sheen", "glass-sheen"]) {
+      const start = paperCss.indexOf(`@utility ${name} {`);
+      const block = paperCss.slice(start, start + 2200);
+      expect(block).toContain("var(--specular-k, 1)");
+      expect(block).toContain("var(--accent-soft)");
+    }
     expect(printCss).toContain("--shadow-switch-thumb: none;");
   });
 
@@ -373,6 +417,41 @@ describe("motion hooks, overlays & scroll lock", () => {
     expect(stored).toBe("dark");
     unmount();
   });
+
+  it.each(["tri", "dynamic"] as const)(
+    "ThemeToggle (%s) hydrates SSR markup without mismatch when localStorage holds an explicit theme",
+    async (variant) => {
+      localStorage.setItem("zj-theme", "light");
+      const csr = render(<ThemeToggle variant={variant} />);
+      const expectedLabel = csr.container.querySelector("button")!.getAttribute("aria-label");
+      csr.unmount();
+
+      const host = document.createElement("div");
+      host.innerHTML = renderToString(<ThemeToggle variant={variant} />);
+      document.body.appendChild(host);
+      const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+      let root: ReturnType<typeof hydrateRoot> | undefined;
+      try {
+        await act(async () => {
+          root = hydrateRoot(host, <ThemeToggle variant={variant} />);
+        });
+        const btn = host.querySelector("button") as HTMLButtonElement;
+        expect(btn.getAttribute("aria-label")).toBe(expectedLabel);
+        const hydrationErrors = spy.mock.calls.filter((args) =>
+          args.some((a) => /hydrat|did not match/i.test(String(a))),
+        );
+        expect(hydrationErrors).toEqual([]);
+      } finally {
+        if (root) {
+          const r = root;
+          await act(async () => r.unmount());
+        }
+        spy.mockRestore();
+        host.remove();
+        localStorage.removeItem("zj-theme");
+      }
+    },
+  );
 
   it("reference-counted scrollLock unlocks body only after the last overlay closes", () => {
     const prev = document.body.style.overflow;

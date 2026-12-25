@@ -59,19 +59,19 @@ export const LIST_ROW =
 
 /** Primary action button (gold pill) */
 export const BTN_PRIMARY = cn(
-  "ink-stamp inline-flex h-10 items-center gap-2 rounded-full bg-accent-strong px-5 text-sm font-semibold text-accent-contrast shadow-card hover:bg-accent-strong-hover hover:shadow-pop disabled:pointer-events-none disabled:opacity-50",
+  "ink-stamp inline-flex h-10 items-center justify-center gap-2 rounded-full bg-accent-strong px-5 text-sm font-semibold text-accent-contrast shadow-card hover:bg-accent-strong-hover hover:shadow-pop disabled:pointer-events-none disabled:opacity-50",
   PRESS,
 );
 
 /** Secondary action button (outlined pill) */
 export const BTN_OUTLINE = cn(
-  "inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-5 text-sm font-medium text-ink hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-line bg-surface px-5 text-sm font-medium text-ink hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-50",
   PRESS,
 );
 
 /** Tertiary action button (ghost pill: text only, hover lights the surface) */
 export const BTN_GHOST = cn(
-  "inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-medium text-ink-2 hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium text-ink-2 hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-50",
   PRESS,
 );
 
@@ -217,10 +217,10 @@ export const DETAIL_RAIL_ASIDE = "lg:col-start-2 lg:row-start-2";
 export const READING_MEASURE = "mx-auto max-w-3xl";
 
 /** Editorial card title: serif, tight, one step above body. */
-export const CARD_TITLE = "font-serif text-lg font-semibold tracking-editorial text-ink";
+export const CARD_TITLE = "font-serif text-lg font-semibold tracking-editorial text-ink text-pretty";
 /** The scene-card title tier: the same serif voice at the text-base
  *  bold face (AgendaCard / RecipeCard / ReceiptCard headers). */
-export const CARD_TITLE_SM = "font-serif text-base font-semibold tracking-editorial text-ink";
+export const CARD_TITLE_SM = "font-serif text-base font-semibold tracking-editorial text-ink text-pretty";
 
 /** Loose body copy (descriptions under titles, note bodies). */
 export const BODY = "text-sm leading-relaxed text-ink-2";
@@ -264,7 +264,7 @@ export const PANEL_STATE_CHIP =
   "inline-flex h-8 shrink-0 items-center gap-2 rounded-full border border-line px-3 text-sm font-medium";
 
 /** Toolbar shell: floating glass card above a stage */
-export const TOOLBAR = cn(GLASS_SHEEN, "flex items-center gap-0.5 rounded-full p-1");
+export const TOOLBAR = cn(GLASS_STRONG, "glass-sheen flex items-center gap-0.5 rounded-full p-1");
 
 /** Toolbar divider dot between action groups */
 export const TOOLBAR_DIVIDER = "mx-0.5 h-5 w-px bg-line";
@@ -333,9 +333,9 @@ export const MODAL_SCRIM_PANEL = cn(SCRIM, "absolute inset-0 z-100 flex items-ce
 export const CANVAS_PANEL = cn("rounded-panel", GLASS);
 
 /** The floating canvas pill: stage-overlay chips (view strips, zoom
- *  badges, hint bars) — translucent paper, hairline, card elevation.
+ *  badges, hint bars) — 92% strong optical glass with sheen over media pixels.
  *  Positioning stays with the caller, like CANVAS_PANEL. */
-export const CANVAS_PILL = cn(GLASS_SHEEN, "rounded-full");
+export const CANVAS_PILL = cn(GLASS_STRONG, "glass-sheen rounded-full");
 export const MODAL_PANEL = "paper-optics relative w-full rounded-card bg-paper text-left text-ink shadow-pop";
 
 /** Bottom sheet (mobile panels / keyboards) */
@@ -452,7 +452,7 @@ export const TILE_BADGE = "absolute rounded bg-scrim px-1.5 py-0.5 text-xs font-
 /** Touch-height touch-tier controls (the 36px+ mobile action rows): the
  *  family control sizes with the mobile tap floor. */
 export const SEGMENT_TOUCH =
-  "inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-control transition-colors";
+  "inline-flex min-h-9 flex-auto shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-control transition-colors";
 export const SEGMENT_TOUCH_ACTIVE = "bg-accent-strong font-medium text-accent-contrast";
 export const SEGMENT_TOUCH_IDLE = "text-ink-2 hover:bg-surface-2 hover:text-ink";
 
@@ -671,7 +671,7 @@ export const SEGMENT_TOUCH_SM =
  *  outlined pill on the danger ground (h-10 control tier, like
  *  BTN_PRIMARY/OUTLINE/GHOST). */
 export const BTN_DANGER = cn(
-  "inline-flex h-10 items-center gap-2 rounded-full border border-danger/50 bg-danger-soft px-5 text-sm font-medium text-danger hover:bg-danger hover:text-on-danger disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-danger/50 bg-danger-soft px-5 text-sm font-medium text-danger hover:bg-danger hover:text-on-danger disabled:pointer-events-none disabled:opacity-50",
   PRESS,
 );
 

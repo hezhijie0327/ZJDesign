@@ -30,9 +30,10 @@ export interface TabsProps<Id extends string> {
   /** "underline" (default — the ZJSearch results-tab language), "pill"
    *  (the ZJStudio registry strip: rounded chips with the active one
    *  gold-filled `bg-accent-strong text-accent-contrast`), or "touch" (the
-   *  segmented tab strip in the TABLIST shell: equal-width SEGMENT_TOUCH
-   *  cells). All three ride ONE APG tablist implementation — `role="tablist"`,
-   *  `role="tab"`, `aria-selected`, `aria-controls`, roving tabindex, and
+   *  segmented tab strip in the TABLIST shell: content-basis growing SEGMENT_TOUCH
+   *  cells that wrap whole instead of overlapping on narrow viewports). All three
+   *  ride ONE APG tablist implementation — `role="tablist"`, `role="tab"`,
+   *  `aria-selected`, `aria-controls`, roving tabindex, and
    *  Arrow/Home/End keyboard navigation. */
   variant?: "underline" | "pill" | "touch";
   /** Names the tab buttons (`${idPrefix}-${id}`) so panels can wire

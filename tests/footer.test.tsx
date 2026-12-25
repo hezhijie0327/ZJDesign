@@ -91,4 +91,15 @@ describe("Footer", () => {
     );
     expect(screen.queryByRole("contentinfo")).toBeNull();
   });
+
+  it("renders no header at all when header={false} (immersive chrome hosts)", () => {
+    const { container } = render(
+      <AppShell fullBleed header={false} skipLabel="Skip">
+        <div>Body</div>
+      </AppShell>,
+    );
+    expect(container.querySelector("header, nav")).toBeNull();
+    expect(screen.getByRole("main").textContent).toBe("Body");
+    expect(screen.getByRole("link", { name: "Skip" })).toBeTruthy();
+  });
 });
