@@ -1,50 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-// KaTeX typography for the math pipeline (lazy-loaded plugins, css is small
-// enough to ride the results stylesheet; the woff2 fonts load on demand)
+// KaTeX typography for the math pipeline (kept on the ./ai module so hosts
+// importing ThinkScroll keep the exact same CSS side effect).
 import "katex/dist/katex.min.css";
 
-import { Copy } from "lucide-react";
-import { useTailFollow } from "../../hooks/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { HOVER_CHIP, READ_PANE } from "../../styles/index.ts";
-import { useCopyToast } from "../copy.ts";
+import { ThinkPane } from "../../matter/run/ThinkPane.tsx";
 
-export function ThinkScroll({ active, text }: { active: boolean; text: string }) {
-  const t = useZjT();
-  const copyToast = useCopyToast();
-  // tail-follow must not fight the reader: while streaming the tail is
-  // followed ONLY until the user scrolls away from it; scrolling back to
-  // the bottom re-pins (the classic live-log pattern) — the package
-  // useTailFollow owns the pin/unpin state machine
-  const { onScroll, ref } = useTailFollow<HTMLDivElement>(active);
-  return (
-    <div className="group relative">
-      <div
-        // the machine-voice chrome: the reasoning stream sits on the same
-        // boxed ground as the reading pane and the args debug pane -- THINK
-        // (12px ink-3 on surface-2) vs CONTENT (14px ink on the plain
-        // ground) distinguishes at a glance
-        className={`${READ_PANE} max-h-40 overflow-y-auto overscroll-contain px-3 text-ink-3`}
-        dir="auto"
-        onScroll={onScroll}
-        ref={ref}
-      >
-        {text.trim()}
-      </div>
-      {/* the corner copy chip (the CodeBlock pattern): the reasoning is
-          feed material the user carries elsewhere */}
-      <button
-        aria-label={t("copy")}
-        className={`absolute end-2 top-2 ${HOVER_CHIP}`}
-        onClick={() => {
-          copyToast(text.trim());
-        }}
-        title={t("copy")}
-        type="button"
-      >
-        <Copy aria-hidden="true" className="size-3.5" />
-      </button>
-    </div>
-  );
-}
+/** ThinkScroll is the exact shared ThinkPane component reference (no fork). */
+export const ThinkScroll = ThinkPane;

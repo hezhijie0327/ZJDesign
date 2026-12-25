@@ -1,8 +1,9 @@
 // The family markdown renderer: react-markdown over the shared remark chain
 // (plugins.ts — the ONE vocabulary every AI-content surface speaks), the
 // EDITORIAL component mapping (md.ts) and the lazy math pipeline. The math
-// plugins load only when the content actually carries `$$..$$` (a sizable
-// dependency; until then the body renders as plain markdown — the mermaid
+// plugins start loading as soon as the content carries a `$$` token (even an
+// unclosed opener, preloading ahead of close) or a math fence (a sizable
+// dependency; until loaded the body renders as plain markdown — the mermaid
 // placeholder's own pattern). DELIBERATE FAMILY DIVERGENCE: singleDollarTextMath
 // is OFF — model output is unaudited, and a currency pair would ride straight
 // into KaTeX as garbled formulas. Inline math is `$$..$$` only.
@@ -20,11 +21,17 @@ import type { PluggableList } from "unified";
 import { LightboxRoot } from "../media/index.ts";
 import { CodeCard } from "./CodeCard.tsx";
 import { GeoBlock } from "./GeoBlock.tsx";
+import { MarkdownTable, type MarkdownTableLabels, type MarkdownTableProps } from "./MarkdownTable/index.ts";
 import { MarpBlock } from "./MarpBlock.tsx";
 import { codeTextOf, MermaidBlock } from "./MermaidBlock.tsx";
 import { MD } from "./md.ts";
 import { PlantUmlBlock } from "./PlantUmlBlock.tsx";
-import { normalizeEmphasis, SHARED_REMARK, translateFlowToMermaid, translateSequenceToMermaid } from "./plugins.ts";
+import {
+  normalizeEmphasisOutsideCode,
+  SHARED_REMARK,
+  translateFlowToMermaid,
+  translateSequenceToMermaid,
+} from "./plugins.ts";
 import { rehypeRawAllow } from "./rawHtml.ts";
 import { StlBlock } from "./StlBlock.tsx";
 import { slugifyHeading } from "./slug.ts";
@@ -38,7 +45,10 @@ import { rehypeStreamChars } from "./streamChars.ts";
 const FAMILY_MAP: Record<string, (props: Record<string, unknown>) => ReactNode> = buildFamilyMap();
 const FAMILY_MAP_LIGHTBOX: Record<string, (props: Record<string, unknown>) => ReactNode> = buildFamilyMap(true);
 
-const MATH_FENCE = /\$\$[\s\S]+?\$\$|^```math/m;
+// Preload KaTeX as soon as a `$$` token appears (even an unclosed one), so
+// the math pipeline is warm by the moment the closing `$$` lands and there
+// is no flash of raw TeX on fence close.
+const MATH_FENCE = /\$\$|^```math/m;
 const DIAGRAM_LANGS = /^(language-)?(mermaid|sequence|flow|geojson|topojson|stl|plantuml|marp|deck)(-nobasemap)?$/;
 
 /** A heading with its anchor id stamped (the slugifyHeading rule — the
@@ -67,8 +77,11 @@ function toStringChildren(node: unknown): string {
 export interface MarkdownProps {
   /** Raw markdown text (static content or a settled stream) */
   children: string;
-  /** Normalize CJK emphasis spacing before parse (model-output hygiene) */
+  /** Normalize emphasis spacing in text nodes (model-output hygiene;
+   *  code blocks and inline code stay verbatim). Defaults to true. */
   normalize?: boolean;
+  /** Markdown table chrome labels (copy-as-markdown capsule) */
+  labels?: MarkdownTableLabels;
   /** Class on the root wrapper (the prose voice comes from the mapping) */
   className?: string;
   /** Raw-HTML policy: "escape" (default — untrusted model output) turns an
@@ -92,7 +105,8 @@ export interface MarkdownProps {
 /** The family static markdown renderer. */
 export const Markdown = memo(function Markdown({
   children,
-  normalize = false,
+  normalize = true,
+  labels,
   className,
   htmlMode = "escape",
   components,
@@ -100,7 +114,7 @@ export const Markdown = memo(function Markdown({
   lightboxLabels,
   streamChars = false,
 }: MarkdownProps) {
-  const text = useMemo(() => (normalize ? normalizeEmphasis(children) : children), [normalize, children]);
+  const text = useMemo(() => (normalize ? normalizeEmphasisOutsideCode(children) : children), [children, normalize]);
   const needsMath = MATH_FENCE.test(text);
   const math = useMathPlugins(needsMath);
   const allowHtml = htmlMode === "allow";
@@ -108,9 +122,10 @@ export const Markdown = memo(function Markdown({
   // visible text/fence — the AI doctrine); the allow mode DROPS it, or it
   // would convert the html to code before rehype-raw ever sees it. The
   // fallback is the LAST member of SHARED_TAIL, so slicing the chain off
-  // the shared list keeps one source of truth.
-  const sharedRemark = useMemo(
-    () => (allowHtml ? ([...SHARED_REMARK.slice(0, -1)] as PluggableList) : SHARED_REMARK),
+  // the shared list keeps one source of truth. `remarkNormalizeEmphasis`
+  // slots right before that fallback (AST text-only, code untouched).
+  const sharedRemark = useMemo<PluggableList>(
+    () => (allowHtml ? SHARED_REMARK.slice(0, -1) : SHARED_REMARK.slice()),
     [allowHtml],
   );
   // math = [remarkPlugins, rehypePlugins] — spread each list separately;
@@ -122,9 +137,18 @@ export const Markdown = memo(function Markdown({
   }, [math, allowHtml, streamChars]);
 
   const familyMap = lightbox ? FAMILY_MAP_LIGHTBOX : FAMILY_MAP;
+  // Depend on primitive label strings (not the `labels` object identity) so an
+  // inline `labels={{ ... }}` literal never rebuilds the table component type
+  // and remounts tables on every stream tick.
+  const copyTableLabel = labels?.copyTable;
+  const copiedLabel = labels?.copied;
+  const tableMap = useMemo(() => {
+    if (copyTableLabel === undefined && copiedLabel === undefined) return familyMap;
+    return buildFamilyMap(Boolean(lightbox), { copyTable: copyTableLabel, copied: copiedLabel });
+  }, [familyMap, lightbox, copyTableLabel, copiedLabel]);
   const mergedComponents = useMemo(
-    () => (components ? { ...familyMap, ...components } : familyMap),
-    [familyMap, components],
+    () => (components ? { ...tableMap, ...components } : tableMap),
+    [tableMap, components],
   );
   const body = (
     <div className={className}>
@@ -203,7 +227,10 @@ function diagramBlock(lang: string, code: string, lightbox: boolean): ReactNode 
  *  A factory so callers can spread overrides per-surface without mutating
  *  the shared object. Video rides the same hairline frame as images and
  *  passes through native controls. */
-export function buildFamilyMap(lightbox = false): Record<string, (props: Record<string, unknown>) => ReactNode> {
+export function buildFamilyMap(
+  lightbox = false,
+  tableLabels?: MarkdownTableLabels,
+): Record<string, (props: Record<string, unknown>) => ReactNode> {
   const styled = (tag: keyof JSX.IntrinsicElements, cls: string) =>
     ((props: Record<string, unknown>) => {
       const Tag = tag as "p";
@@ -218,7 +245,20 @@ export function buildFamilyMap(lightbox = false): Record<string, (props: Record<
     h5: heading("h5", MD.h5),
     h6: heading("h6", MD.h6),
     p: styled("p", MD.p),
-    a: styled("a", MD.a),
+    a: ((props: Record<string, unknown>) => {
+      const href = typeof props.href === "string" ? props.href : undefined;
+      const isHttp = href?.startsWith("http://") || href?.startsWith("https://");
+      return (
+        <a
+          className={MD.a}
+          href={href}
+          rel={isHttp ? "noreferrer noopener" : undefined}
+          target={isHttp ? "_blank" : undefined}
+        >
+          {props.children as ReactNode}
+        </a>
+      );
+    }) as (props: Record<string, unknown>) => ReactNode,
     blockquote: styled("blockquote", MD.blockquote),
     ul: styled("ul", MD.ul),
     ol: styled("ol", MD.ol),
@@ -271,14 +311,9 @@ export function buildFamilyMap(lightbox = false): Record<string, (props: Record<
     dd: styled("dd", MD.dd),
     mark: styled("mark", MD.mark),
     kbd: styled("kbd", MD.kbd),
-    table: (props) => {
-      const Tag = "table" as "table";
-      return (
-        <div className={MD.tableWrap}>
-          <Tag className={MD.table}>{props.children as ReactNode}</Tag>
-        </div>
-      );
-    },
+    table: (tableLabels
+      ? (props: Record<string, unknown>) => <MarkdownTable {...(props as MarkdownTableProps)} labels={tableLabels} />
+      : MarkdownTable) as (props: Record<string, unknown>) => ReactNode,
     img: ((props: Record<string, unknown>) => {
       const Tag = "img" as "img";
       const { className: _drop, ...rest } = props;

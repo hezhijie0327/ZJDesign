@@ -1,105 +1,117 @@
 import { MoreHorizontal } from "lucide-react";
-import type { ReactNode } from "react";
 import { useRef, useState } from "react";
 
 import { IconButton } from "../atoms/IconButton/index.ts";
-import { Popover } from "../elements/Popover/index.ts";
+import { Tooltip } from "../elements/Tooltip/index.ts";
 import { useZjT } from "../i18n/index.ts";
-import { cn, MENU_ROW } from "../styles/index.ts";
+import { cn } from "../styles/index.ts";
+import { ChatMenu, type ChatMenuItem, resolveChatMenuItems } from "./ChatMenu/index.ts";
 
-export interface ChatAction {
-  /** stable action key (copy / regenerate / edit…) */
-  key: string;
-  /** accessible label + menu text */
-  label: string;
-  icon: ReactNode;
-  onClick?: () => void;
-  /** selected toggle face (e.g. active thumbs-up feedback) */
-  active?: boolean;
-  disabled?: boolean;
-  danger?: boolean;
-}
+export type ChatAction = ChatMenuItem;
 
 export interface ChatActionsProps {
-  items: ChatAction[];
+  items: readonly ChatAction[];
   /** shown inline before the overflow fold (default 2 — the lobehub
    *  discipline: the common two stay visible, the rest live in the menu) */
   visibleCount?: number;
+  /** explicit items placed inside the "..." menu instead of slicing `items` */
+  overflowItems?: readonly ChatAction[];
   /** the overflow button's label (fallback: the built-in catalog) */
   moreLabel?: string;
+  /** notified whenever the overflow menu open state changes */
+  onOpenChange?: (open: boolean) => void;
   className?: string;
 }
 
+/** Back-compat alias of the unified menu tree cleaner (same reference). */
+export const resolveChatActions = resolveChatMenuItems;
+
 /** The message actions row: IconButton size="sm" discs, hover-revealed by
  *  the message row's group (ChatMessage applies the reveal — render this
- *  under a `group` container), with the tail folding into a strong-glass
- *  Popover menu of MENU_ROW items. */
-export function ChatActions({ items, visibleCount = 2, moreLabel, className }: ChatActionsProps) {
+ *  under a `group` container), with the tail folding into the shared
+ *  ChatMenu ("..." overflow) with icon rows, dividers and submenus. */
+export function ChatActions({
+  items,
+  visibleCount,
+  overflowItems,
+  moreLabel,
+  onOpenChange,
+  className,
+}: ChatActionsProps) {
   const t = useZjT();
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLButtonElement | null>(null);
-  if (items.length === 0) return null;
-  const visible = items.slice(0, Math.max(0, visibleCount));
-  const overflow = items.slice(Math.max(0, visibleCount));
+
+  const setMenuOpen = (next: boolean) => {
+    setMoreOpen(next);
+    onOpenChange?.(next);
+  };
+
+  const start = Math.max(0, visibleCount ?? 2);
+  const visible =
+    overflowItems !== undefined
+      ? (visibleCount !== undefined ? items.slice(0, Math.max(0, visibleCount)) : items).filter(
+          (item) => item.type !== "divider",
+        )
+      : items.slice(0, start).filter((item) => item.type !== "divider");
+  const overflow =
+    overflowItems !== undefined ? resolveChatActions(overflowItems) : resolveChatActions(items.slice(start));
+
+  if (visible.length === 0 && overflow.length === 0) return null;
+
   const resolvedMoreLabel = moreLabel ?? t("chat.more");
   return (
-    <div aria-label={t("chat.actions")} className={cn("flex items-center gap-0.5", className)} role="toolbar">
-      {visible.map((item) => (
-        <IconButton
-          active={item.active}
-          className={cn(item.danger && "text-danger hover:bg-danger-soft hover:text-danger")}
-          disabled={item.disabled}
-          key={item.key}
-          label={item.label}
-          size="sm"
-          onClick={item.onClick}
-        >
-          {item.icon}
-        </IconButton>
-      ))}
-      {overflow.length > 0 && (
+    <div
+      aria-label={t("chat.actions")}
+      className={cn("flex items-center gap-0.5", className)}
+      data-popup-open={moreOpen ? "" : undefined}
+      role="toolbar"
+    >
+      {visible.map((item) =>
+        item.render ? (
+          <span className="inline-flex items-center" key={item.key}>
+            {item.render()}
+          </span>
+        ) : (
+          <Tooltip content={item.label} key={item.key}>
+            <IconButton
+              active={item.active}
+              className={cn(item.danger && "text-danger hover:bg-danger-soft hover:text-danger")}
+              disabled={item.disabled}
+              label={item.label}
+              size="sm"
+              title=""
+              onClick={item.onClick}
+            >
+              {item.icon}
+            </IconButton>
+          </Tooltip>
+        ),
+      )}
+      {overflow.length > 0 ? (
         <>
           <IconButton
             ref={moreRef}
+            active={moreOpen}
+            className={cn(moreOpen && "bg-surface-2 text-ink hover:bg-surface-2 hover:text-ink")}
             expanded={moreOpen}
             label={resolvedMoreLabel}
             size="sm"
             aria-haspopup="menu"
-            onClick={() => setMoreOpen((v) => !v)}
+            onClick={() => setMenuOpen(!moreOpen)}
           >
             <MoreHorizontal aria-hidden="true" className="size-4" />
           </IconButton>
-          <Popover
+          <ChatMenu
             align="end"
             anchorRef={moreRef}
-            className="w-48 rounded-menu bg-glass-strong p-1 shadow-glass"
-            onClose={() => setMoreOpen(false)}
+            ariaLabel={resolvedMoreLabel}
+            items={overflow}
             open={moreOpen}
-            side="top"
-          >
-            <div aria-label={resolvedMoreLabel} className="flex flex-col gap-0.5 animate-glass-in" role="menu">
-              {overflow.map((item) => (
-                <button
-                  key={item.key}
-                  className={cn(MENU_ROW, item.danger && "text-danger hover:bg-danger-soft")}
-                  disabled={item.disabled}
-                  role="menuitem"
-                  type="button"
-                  onClick={() => {
-                    setMoreOpen(false);
-                    item.onClick?.();
-                  }}
-                >
-                  <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
-                    {item.icon}
-                  </span>
-                  <span className="truncate">{item.label}</span>
-                </button>
-              ))}
-            </div>
-          </Popover>
+            onClose={() => setMenuOpen(false)}
+          />
         </>
-      )}
+      ) : null}
     </div>
   );
 }

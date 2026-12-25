@@ -8,8 +8,11 @@ import { useImgFallback } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { escapeHtml } from "../../markdown/escapeHtml.ts";
 import { Markdown } from "../../markdown/index.ts";
-import { type CallRowStatus, CallRow as PackageCallRow } from "../../matter/run/CallRow.tsx";
-import { DebugPane as PackageDebugPane } from "../../matter/run/DebugPane.tsx";
+import {
+  type CallRowStatus,
+  CallRow as PackageCallRow,
+  DebugPane as PackageDebugPane,
+} from "../../matter/run/index.ts";
 import { CITE_CHIP, cn, HOVER_CHIP, READ_PANE } from "../../styles/index.ts";
 import { useCopyToast } from "../copy.ts";
 import { markdownComponents } from "../render/markdownComponents.tsx";

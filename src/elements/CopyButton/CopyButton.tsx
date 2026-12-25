@@ -13,6 +13,9 @@ export interface CopyButtonProps extends Omit<IconButtonProps, "label" | "childr
   value: CopyValue;
   /** Accessibility label; defaults to "Copy" */
   label?: string;
+  /** Optional label used during the copied feedback window (icon variant:
+   *  switches aria-label + sr-only text alongside the check swap) */
+  copiedLabel?: string;
   /** "icon" (default) renders the IconButton; "pill" renders the labelled
    *  action pill (the share-card / copy-markdown shape) */
   variant?: "icon" | "pill";
@@ -36,6 +39,7 @@ export interface CopyButtonProps extends Omit<IconButtonProps, "label" | "childr
 export function CopyButton({
   value,
   label,
+  copiedLabel,
   variant = "icon",
   icon,
   text,
@@ -80,13 +84,15 @@ export function CopyButton({
       </button>
     );
   }
+  const activeLabel = copied && copiedLabel ? copiedLabel : resolvedLabel;
   return (
-    <IconButton {...props} className={className} label={resolvedLabel} onClick={onCopy}>
+    <IconButton {...props} className={className} label={activeLabel} onClick={onCopy}>
       {copied ? (
         <Check aria-hidden="true" className="size-4 text-ok" />
       ) : (
         <Copy aria-hidden="true" className="size-4" />
       )}
+      {copiedLabel ? <span className="sr-only">{activeLabel}</span> : null}
     </IconButton>
   );
 }

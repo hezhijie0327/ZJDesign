@@ -34,6 +34,10 @@ export interface TipTapEditorProps {
    *  only). The toolbar is a permanent layout row — its presence never
    *  depends on focus, so the card's height is stable across states. */
   toolbar?: boolean;
+  /** Extra classes merged onto the built-in TipTapToolbar row */
+  toolbarClassName?: string;
+  /** Focus the editor on initial creation (TipTap autofocus) */
+  autoFocus?: boolean;
   /** The editor min height (CSS) */
   minHeight?: string;
   /** Composer cap: grow to this height then scroll inside (the ask-pane
@@ -200,6 +204,8 @@ export function TipTapEditor({
   onChange,
   placeholder,
   toolbar = true,
+  toolbarClassName,
+  autoFocus = false,
   minHeight,
   maxHeight,
   onKeyDownCapture,
@@ -223,6 +229,7 @@ export function TipTapEditor({
 
   const editor = useEditor(
     {
+      autofocus: autoFocus,
       // the toolbar and the bubble menu read the live selection marks — they
       // re-render through their own useEditorState selectors, the surface
       // stays quiet on transactions
@@ -317,7 +324,7 @@ export function TipTapEditor({
     // the mode flip re-creates the editor: the markdown and the plain modes
     // carry different extension sets, and the placeholder text rides the
     // creation options
-    [singleLine, placeholder],
+    [singleLine, placeholder, autoFocus],
   );
 
   // the external-value bridge: re-sets the document only when `value` moved
@@ -402,7 +409,7 @@ export function TipTapEditor({
       aria-label={editableProps?.role === "combobox" ? String(dynamicAttrs["aria-label"] ?? label) : undefined}
       onKeyDownCapture={onKeyDownCapture}
     >
-      {toolbar && editor ? <TipTapToolbar editor={editor} /> : null}
+      {toolbar && editor ? <TipTapToolbar className={toolbarClassName} editor={editor} /> : null}
       {toolbar && editor ? <TipTapSlashMenu editor={editor} /> : null}
       {editor ? <TipTapMentionMenu editor={editor} people={mentionPeople ?? []} /> : null}
       <EditorContent editor={editor} />

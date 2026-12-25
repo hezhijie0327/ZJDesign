@@ -6,7 +6,7 @@
 
 import type { ReactNode } from "react";
 import { StreamingMarkdown } from "./StreamingMarkdown.tsx";
-import type { SmoothPreset } from "./streamReveal.ts";
+import type { SmoothPreset } from "./smoothText.ts";
 
 export interface StreamdownProps {
   /** The partial markdown emitted so far */

@@ -25,6 +25,7 @@ export { BareLink, type LinkComponent, type LinkProps } from "./link.tsx";
 export { Meta, type MetaItem, type MetaProps } from "./Meta/index.ts";
 export { Meter, type MeterProps } from "./Meter/index.ts";
 export { ProgressBar } from "./ProgressBar/index.ts";
+export { RingProgress, type RingProgressProps } from "./RingProgress/index.ts";
 export { ServiceIcon, type ServiceIconProps } from "./ServiceIcon/index.ts";
 export { Skeleton, type SkeletonProps } from "./Skeleton/index.ts";
 export { Spinner, type SpinnerProps, type SpinnerSize } from "./Spinner/index.ts";

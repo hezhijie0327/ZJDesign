@@ -83,6 +83,29 @@ describe("CommandPalette", () => {
     expect(onSelect).toHaveBeenCalledWith(items[1]);
   });
 
+  it("applies visible accent hover face on pointer mouseEnter and tracks aria-selected", async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    render(
+      <CommandPalette
+        items={[
+          { id: "a", title: "Alpha" },
+          { id: "b", title: "Beta" },
+        ]}
+        labels={PALETTE_LABELS}
+        onSelect={vi.fn()}
+        openEvent="open-palette-hover"
+      />,
+    );
+    fireEvent(window, new CustomEvent("open-palette-hover"));
+    await screen.findByRole("combobox");
+    const options = screen.getAllByRole("option");
+    const second = options[1] as HTMLElement;
+    fireEvent.mouseEnter(second);
+    expect(second.getAttribute("aria-selected")).toBe("true");
+    expect(second.className).toContain("bg-accent-soft");
+    expect(options[0]?.getAttribute("aria-selected")).toBe("false");
+  });
+
   it("focuses the search input once the surface mounts (regression: focus raced the portal)", async () => {
     Element.prototype.scrollIntoView = vi.fn();
     render(

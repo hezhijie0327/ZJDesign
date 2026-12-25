@@ -7,9 +7,9 @@
 // The caller passes the RAW wire stream: reveal + holdback live HERE once.
 
 import { memo, useCallback, useMemo, useRef } from "react";
+import { useStreamReveal } from "../../hooks/useStreamReveal.ts";
 import { StreamingBlocks } from "../../markdown/StreamingMarkdown.tsx";
 import type { SmoothPreset } from "../../markdown/smoothText.ts";
-import { useStreamReveal } from "../../markdown/streamReveal.ts";
 import { LightboxRoot } from "../../media/index.ts";
 import { AnswerGallery } from "./AnswerGallery.tsx";
 import { type AiSearchGallery, type AiSourceMeta, splitGallerySegments } from "./aiOverview.ts";

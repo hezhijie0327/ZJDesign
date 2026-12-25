@@ -2,8 +2,8 @@
 
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { Collapse } from "../../elements/Collapse/Collapse.tsx";
-import { ClickToCopy } from "../../elements/CopyButton/CopyButton.tsx";
+import { Collapse } from "../../elements/Collapse/index.ts";
+import { ClickToCopy } from "../../elements/CopyButton/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { CHIP_TOUCH, cn, META_TOGGLE, MONO_CHIP_TOUCH } from "../../styles/index.ts";
 import type { AnswerData } from "../types.ts";

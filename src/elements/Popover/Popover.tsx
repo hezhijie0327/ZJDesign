@@ -171,7 +171,8 @@ export function Popover({
     // a fixed panel cannot follow its trigger — close on page scroll/resize,
     // but let the panel itself scroll (touch users browsing long panels)
     const onMove = (event: Event) => {
-      if (panelRef.current?.contains(event.target as Node)) {
+      const target = event.target;
+      if (target instanceof Node && panelRef.current?.contains(target)) {
         return;
       }
       onClose();

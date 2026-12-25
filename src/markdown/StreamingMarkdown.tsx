@@ -4,23 +4,31 @@
  * StreamingMarkdown — the ONE anti-stutter streaming markdown engine shared by
  * Streamdown, ai's MarkdownAnswer and the ChatBot Kit default renderer.
  *
- * - `useStreamReveal` jitter buffer: ≤120ms hard max lag, flushes on settle,
- *   verbatim immediately under reduced motion / MotionProvider off.
+ * - `useStreamReveal` jitter buffer: ≤120ms hard max lag, fractional-carry smooth
+ *   release, flushes on settle / hidden tab, verbatim under reduced motion.
  * - Incremental block cache (`useIncrementalBlocks`): O(delta) line scanning,
  *   frozen blocks keep identical `raw` and `startOffset` and NEVER re-render
- *   or re-animate (`Markdown` is memoized; NO `animate-fade-up` wrappers).
+ *   or re-animate (`Markdown` is memoized).
+ * - Open-tail inline soft closing (`softCloseInlineTail`): partial `**bold` and
+ *   `` `code `` parse continuously as <strong>/<code> instead of flashing raw
+ *   delimiters and flipping layout on close. Parse-only suffix — never mutates
+ *   wire text and never freezes into the block cache.
  * - Open code fences render immediately via `CodeCard highlight={false}` in
  *   the exact closed `.code-card` shell; Shiki highlights once at fence close.
- * - No `rehypeStreamChars` per-character span wrapping on production streams;
- *   active tail carries one steady `.zj-streaming-tail` CSS caret.
+ * - Zero per-character span churn: newly mounted tail blocks play ONE soft
+ *   fade-rise (`zjs-stream-tail` on the open tail block only); the single slim
+ *   gold caret breathes softly and fades out on settle.
  */
 
 import { memo, type ReactNode } from "react";
+import { useExitPresence } from "../hooks/useExitPresence.ts";
+import { useStreamReveal } from "../hooks/useStreamReveal.ts";
 import { useIncrementalBlocks } from "./blockCache.ts";
 import { CodeCard } from "./CodeCard.tsx";
+import { softCloseInlineTail } from "./inlineTail.ts";
 import { Markdown } from "./Markdown.tsx";
 import { openTailView } from "./openTail.ts";
-import { type SmoothPreset, useStreamReveal } from "./streamReveal.ts";
+import type { SmoothPreset } from "./smoothText.ts";
 
 export interface StreamingBlocksProps {
   /** Already-revealed markdown prefix */
@@ -62,7 +70,16 @@ export function StreamingBlocks({
   showCaret,
 }: StreamingBlocksProps) {
   const blocks = useIncrementalBlocks(content, settled);
-  const caretOn = showCaret ?? !settled;
+  const caretOn = (showCaret ?? !settled) && !settled;
+  const { render: caretRender, closing: caretClosing } = useExitPresence(caretOn, 150);
+  const tailClass =
+    [
+      caretRender ? "zj-streaming-tail" : undefined,
+      caretRender && (caretClosing || !caretOn) ? "zj-streaming-tail-idle" : undefined,
+      !settled ? "zjs-stream-tail" : undefined,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   return (
     <div className={className}>
@@ -96,6 +113,11 @@ export function StreamingBlocks({
               ) : (
                 <CodeCard code={view.code} highlight={false} lang={view.lang} />
               )}
+              {caretRender ? (
+                <div aria-hidden="true" className="flex items-center pt-1.5">
+                  <span className={caretClosing || !caretOn ? "zjs-inline-caret zjs-caret-idle" : "zjs-inline-caret"} />
+                </div>
+              ) : null}
             </div>
           );
         }
@@ -108,16 +130,21 @@ export function StreamingBlocks({
               <div className="my-3 whitespace-pre-wrap break-words rounded-field bg-surface-2/50 px-3 py-2 font-mono text-xs leading-relaxed text-ink-2">
                 {view.source}
               </div>
+              {caretRender ? (
+                <div aria-hidden="true" className="flex items-center pt-1.5">
+                  <span className={caretClosing || !caretOn ? "zjs-inline-caret zjs-caret-idle" : "zjs-inline-caret"} />
+                </div>
+              ) : null}
             </div>
           );
         }
         return (
           <MemoMarkdownBlock
-            className={caretOn ? "zj-streaming-tail" : undefined}
+            className={tailClass}
             components={components}
             key={block.startOffset}
             normalize={normalize}
-            raw={view.markdown}
+            raw={softCloseInlineTail(view.markdown)}
           />
         );
       })}
@@ -130,7 +157,7 @@ export interface StreamingMarkdownProps {
   settled?: boolean;
   className?: string;
   components?: Record<string, (props: Record<string, unknown>) => ReactNode>;
-  /** Reveal pacing preset: "balanced" (default, ≤80ms target) / "silky" / "realtime" */
+  /** Reveal pacing preset: "balanced" (default) / "silky" / "realtime" */
   smoothing?: SmoothPreset;
   normalize?: boolean;
 }

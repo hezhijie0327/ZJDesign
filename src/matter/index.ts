@@ -159,6 +159,16 @@ export {
   type PhaseStripState,
   PingDot,
   RunHeader,
+  RunIntentRow,
+  type RunIntentRowProps,
+  RunProcess,
+  type RunProcessProps,
+  type RunUsageExtraMetric,
+  RunUsageFooter,
+  type RunUsageFooterLabels,
+  type RunUsageFooterProps,
+  ThinkPane,
+  type ThinkPaneProps,
 } from "./run/index.ts";
 export { SiteNav, type SiteNavItem, type SiteNavLabels, type SiteNavProps } from "./SiteNav/index.ts";
 export {

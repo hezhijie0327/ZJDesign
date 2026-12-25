@@ -53,8 +53,29 @@ if (typeof Range !== "undefined" && typeof Range.prototype.getBoundingClientRect
   };
 }
 
+// jsdom lacks Range.getClientRects — ProseMirror reads client rect lists on
+// selection sync; an empty list makes it fall back to getBoundingClientRect
+if (typeof Range !== "undefined" && typeof Range.prototype.getClientRects !== "function") {
+  Range.prototype.getClientRects = function getClientRects(this: Range) {
+    return [] as unknown as DOMRectList;
+  };
+}
+
 // jsdom lacks Element.scrollIntoView — actively-navigated menus
 // (Dropdown/Segmented) keep the highlighted row visible
 if (typeof Element !== "undefined" && typeof Element.prototype.scrollIntoView !== "function") {
   Element.prototype.scrollIntoView = function scrollIntoView() {};
+}
+
+// jsdom lacks Element.scrollTo — scroll containers animate or jump through it
+if (typeof Element !== "undefined" && typeof Element.prototype.scrollTo !== "function") {
+  Element.prototype.scrollTo = function scrollTo(this: Element, optionsOrX?: ScrollToOptions | number, y?: number) {
+    if (typeof optionsOrX === "number") {
+      this.scrollLeft = optionsOrX;
+      if (typeof y === "number") this.scrollTop = y;
+    } else if (optionsOrX) {
+      if (typeof optionsOrX.left === "number") this.scrollLeft = optionsOrX.left;
+      if (typeof optionsOrX.top === "number") this.scrollTop = optionsOrX.top;
+    }
+  } as typeof Element.prototype.scrollTo;
 }

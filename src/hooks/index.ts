@@ -18,6 +18,7 @@ export * from "./usePointerSheen.ts";
 export * from "./usePwaInstall.ts";
 export * from "./useScrollCue.ts";
 export * from "./useScrollLock.ts";
+export * from "./useStreamReveal.ts";
 export * from "./useTailFollow.ts";
 export * from "./useTheme.ts";
 export * from "./useWireStream.ts";

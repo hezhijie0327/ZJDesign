@@ -163,8 +163,138 @@ export const remarkHtmlFallback = function remarkHtmlFallback() {
   };
 };
 
-/** CJK-aware emphasis + GFM strikethrough pair (shared by full and inline pipelines). */
-export const CJK_REMARK: PluggableList = [remarkCjkFriendly, remarkCjkFriendlyGfmStrikethrough];
+interface MdastTreeNode {
+  type: string;
+  value?: string;
+  url?: string;
+  title?: string | null;
+  children?: MdastTreeNode[];
+  position?: unknown;
+}
+
+/** Depth-first walk over mdast `children` arrays (never touches leaf `value`
+ *  holders like `code` / `inlineCode`, which carry no `children`). `visit`
+ *  returns replacement nodes for `child` (or `null` to keep it and descend);
+ *  the loop skips past replaced ranges so fresh nodes are never revisited. */
+function transformChildren(node: MdastTreeNode, visit: (child: MdastTreeNode) => MdastTreeNode[] | null): void {
+  const children = node.children;
+  if (!Array.isArray(children)) return;
+  for (let i = 0; i < children.length; i += 1) {
+    const child = children[i];
+    if (!child) continue;
+    const replacement = visit(child);
+    if (replacement) {
+      children.splice(i, 1, ...replacement);
+      i += replacement.length - 1;
+    } else if (Array.isArray(child.children)) {
+      transformChildren(child, visit);
+    }
+  }
+}
+
+const BR_HTML_RE = /^<br\s*\/?>$/i;
+
+function splitBrText(value: string): MdastTreeNode[] | null {
+  const re = /<br\s*\/?>/gi;
+  const out: MdastTreeNode[] = [];
+  let last = 0;
+  let matched = false;
+  let m = re.exec(value);
+  while (m !== null) {
+    matched = true;
+    if (m.index > last) out.push({ type: "text", value: value.slice(last, m.index) });
+    out.push({ type: "break" });
+    last = m.index + m[0].length;
+    m = re.exec(value);
+  }
+  if (!matched) return null;
+  if (last < value.length) out.push({ type: "text", value: value.slice(last) });
+  return out;
+}
+
+/** Whitelist `<br>` / `<br/>` / `<br />` as mdast `break` nodes (real `<br>` in
+ *  both escape and allow htmlMode): runs BEFORE `remarkHtmlFallback` so raw
+ *  `<br>` never degrades to literal text, while other raw HTML still follows
+ *  the escape doctrine. Code blocks and inline code hold `value` on leaf
+ *  nodes, so `<br>` inside them stays literal. */
+export const remarkBrSafe = function remarkBrSafe() {
+  return (tree: Node) => {
+    transformChildren(tree as MdastTreeNode, (child) => {
+      if (child.type === "html" && typeof child.value === "string" && BR_HTML_RE.test(child.value.trim())) {
+        return [{ type: "break" }];
+      }
+      if (child.type === "text" && typeof child.value === "string") {
+        return splitBrText(child.value);
+      }
+      return null;
+    });
+  };
+};
+
+// CJK/fullwidth PUNCTUATION only (explicit set + U+3000-U+303F + U+FF01-U+FF0F;
+// fullwidth question mark U+FF1F, colon U+FF1A, semicolon U+FF1B sit above U+FF0F so they come
+// from the explicit set) — NEVER CJK ideographs, kana or Hangul, so a wiki
+// URL path made of CJK characters keeps its title intact.
+const CJK_PUNCT_RE = /[。，、！？；：（）【】《》〈〉「」『』“”‘’—…·\u3000-\u303F\uFF01-\uFF0F]/;
+const TAIL_URL_RE = /https?:\/\/[^\s。，、！？；：（）【】《》〈〉「」『』“”‘’—…·\u3000-\u303F\uFF01-\uFF0F]+/gi;
+
+function stripUrlPrefix(value: string): string {
+  return value.replace(/^https?:\/\//i, "").replace(/^www\./i, "");
+}
+
+function tailToLinkNodes(tail: string): MdastTreeNode[] {
+  const re = new RegExp(TAIL_URL_RE.source, "gi");
+  const out: MdastTreeNode[] = [];
+  let last = 0;
+  let m = re.exec(tail);
+  while (m !== null) {
+    const url = m[0];
+    if (m.index > last) out.push({ type: "text", value: tail.slice(last, m.index) });
+    out.push({ type: "link", url, title: null, children: [{ type: "text", value: url }] });
+    last = m.index + url.length;
+    m = re.exec(tail);
+  }
+  if (last < tail.length) out.push({ type: "text", value: tail.slice(last) });
+  return out;
+}
+
+/** GFM autolink literals swallow a trailing CJK punctuation mark plus the
+ *  Han characters after it into the link URL. Trim bare links at their first CJK
+ *  punctuation mark and re-insert the clipped tail as plain text plus any
+ *  subsequent bare `https?://` links. Explicit `[label](url)` links and links
+ *  whose text is not the URL itself are left untouched. */
+export const remarkCjkAutolinkSafe = function remarkCjkAutolinkSafe() {
+  return (tree: Node) => {
+    transformChildren(tree as MdastTreeNode, (child) => {
+      if (child.type !== "link" || typeof child.url !== "string" || !/^https?:\/\//i.test(child.url)) return null;
+      if (!Array.isArray(child.children) || child.children.length !== 1) return null;
+      const textNode = child.children[0];
+      if (textNode?.type !== "text" || typeof textNode.value !== "string") return null;
+      const text = textNode.value;
+      if (child.url !== text && stripUrlPrefix(child.url) !== stripUrlPrefix(text)) return null;
+
+      const textCut = text.search(CJK_PUNCT_RE);
+      if (textCut <= 0) return null;
+      const urlCut = child.url.search(CJK_PUNCT_RE);
+      child.url = child.url.slice(0, urlCut > 0 ? urlCut : textCut);
+      textNode.value = text.slice(0, textCut);
+      delete child.position;
+      delete textNode.position;
+
+      const tail = text.slice(textCut);
+      return [child, ...tailToLinkNodes(tail)];
+    });
+  };
+};
+
+/** CJK-aware emphasis + GFM strikethrough pair (shared by full and inline pipelines).
+ *  `remark-cjk-friendly-gfm-strikethrough` defaults `singleTilde` to true and
+ *  registers its own micromark extension, so it must ALSO pin `singleTilde:
+ *  false` or single-tilde deletion (`~x~` with Han inside, or `1~5`) would still fire. */
+export const CJK_REMARK: PluggableList = [
+  remarkCjkFriendly,
+  [remarkCjkFriendlyGfmStrikethrough, { singleTilde: false }],
+];
 
 /** Trusted-author editorial remark tail (everything in `SHARED_TAIL` except
  *  `remarkHtmlFallback`, so author-written HTML passes through to rehype-raw). */
@@ -182,16 +312,20 @@ export { remarkGfm };
     ZJBlog's content.ts); the math pipeline stays lazy beside it --
     `sharedRemarkWithMath` slots it right after remark-gfm, the blog's
     own position (one tail, two heads -- the chain cannot drift). */
-const SHARED_TAIL: PluggableList = [...EDITORIAL_REMARK_TAIL, remarkHtmlFallback];
+const SHARED_TAIL: PluggableList = [...EDITORIAL_REMARK_TAIL, remarkBrSafe, remarkCjkAutolinkSafe, remarkHtmlFallback];
 
-export const SHARED_REMARK: PluggableList = [remarkGfm, ...SHARED_TAIL];
+export const SHARED_REMARK: PluggableList = [[remarkGfm, { singleTilde: false }], ...SHARED_TAIL];
 
 /** Slot the lazy math plugins right after remark-gfm (the blog's own
  *  position). `math` must be a LIST of plugins — pass [[remarkMath, options]]
  *  (wrapping the tuple) or [remarkMath]; a bare tuple would spread its
  *  options OBJECT into the chain, which unified reads as an (empty) preset
  *  and crashes. */
-export const sharedRemarkWithMath = (math: PluggableList): PluggableList => [remarkGfm, ...math, ...SHARED_TAIL];
+export const sharedRemarkWithMath = (math: PluggableList): PluggableList => [
+  [remarkGfm, { singleTilde: false }],
+  ...math,
+  ...SHARED_TAIL,
+];
 
 /** Model artifacts: a closing `**` preceded by whitespace is NOT
     right-flanking in CommonMark (CJK answers habitually leave a space
@@ -200,6 +334,69 @@ export const sharedRemarkWithMath = (math: PluggableList): PluggableList => [rem
     emphasis pair so bold survives the model's spacing. */
 export function normalizeEmphasis(text: string): string {
   return text.replace(/\*\*([^*\n]+?)\s*\*\*/g, "**$1**");
+}
+
+/** Pre-parse emphasis normalization that skips fenced code blocks and inline
+ *  code spans (runs BEFORE micromark so `**foo **` still parses as <strong>,
+ *  while code bytes are never rewritten). */
+export function normalizeEmphasisOutsideCode(markdown: string): string {
+  if (!markdown.includes("**")) return markdown;
+  const lines = markdown.split(/\r?\n/);
+  const out: string[] = [];
+  let fence: { char: string; len: number } | null = null;
+  for (const line of lines) {
+    const fenceMatch = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (!fence && fenceMatch) {
+      fence = { char: fenceMatch[1]?.[0] ?? "`", len: fenceMatch[1]?.length ?? 3 };
+      out.push(line);
+      continue;
+    }
+    if (fence) {
+      out.push(line);
+      const closeMatch = /^ {0,3}(`{3,}|~{3,})\s*$/.exec(line);
+      const marker = closeMatch?.[1];
+      if (marker && marker[0] === fence.char && marker.length >= fence.len) fence = null;
+      continue;
+    }
+    // Non-fence line: normalize only outside inline backtick runs
+    let result = "";
+    let plainStart = 0;
+    let i = 0;
+    while (i < line.length) {
+      if (line[i] === "\\") {
+        i += 2;
+        continue;
+      }
+      if (line[i] === "`") {
+        let run = 1;
+        while (i + run < line.length && line[i + run] === "`") run += 1;
+        let close = -1;
+        let j = i + run;
+        while (j < line.length) {
+          if (line[j] === "`") {
+            let closeRun = 1;
+            while (j + closeRun < line.length && line[j + closeRun] === "`") closeRun += 1;
+            if (closeRun === run) {
+              close = j;
+              break;
+            }
+            j += closeRun;
+          } else {
+            j += 1;
+          }
+        }
+        if (close === -1) break; // unclosed inline code on this line: leave remainder verbatim
+        result += normalizeEmphasis(line.slice(plainStart, i)) + line.slice(i, close + run);
+        i = close + run;
+        plainStart = i;
+      } else {
+        i += 1;
+      }
+    }
+    result += normalizeEmphasis(line.slice(plainStart));
+    out.push(result);
+  }
+  return out.join("\n");
 }
 
 /** js-sequence-diagrams syntax → mermaid sequenceDiagram (the ZJBlog build

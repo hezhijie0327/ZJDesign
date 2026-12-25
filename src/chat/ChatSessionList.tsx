@@ -1,11 +1,13 @@
-import { Pencil, Pin, Plus, Trash2 } from "lucide-react";
+import { Check, Pencil, Pin, Plus, Trash2, X } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { Button } from "../atoms/Button/index.ts";
 import { IconButton } from "../atoms/IconButton/index.ts";
 import { ConfirmDialog } from "../elements/ConfirmDialog/index.ts";
+import { Input } from "../elements/Input/index.ts";
+import { Tooltip } from "../elements/Tooltip/index.ts";
 import { useZjT } from "../i18n/index.ts";
-import { cn, INPUT, INPUT_IDLE } from "../styles/index.ts";
+import { cn } from "../styles/index.ts";
 
 export interface ChatSessionItem {
   id: string;
@@ -20,6 +22,8 @@ export interface ChatSessionListLabels {
   newChat?: string;
   emptySessions?: string;
   rename?: string;
+  pin?: string;
+  unpin?: string;
   deleteSession?: string;
   deleteConfirm?: string;
   sessionTitlePlaceholder?: string;
@@ -31,6 +35,7 @@ export interface ChatSessionListProps {
   onSelect: (id: string) => void;
   onCreate?: () => void;
   onRename?: (id: string, title: string) => void;
+  onPinChange?: (id: string, pinned: boolean) => void;
   onDelete?: (id: string) => void;
   labels?: ChatSessionListLabels;
   className?: string;
@@ -39,15 +44,17 @@ export interface ChatSessionListProps {
 
 /** Controlled conversation history sidebar: "New chat" outline button,
  *  order-preserving group headers, single-line session rows with active
- *  accent-soft face + aria-current, hover/coarse-pointer-visible rename
- *  and delete actions, inline Enter/Escape/blur rename, and ConfirmDialog
- *  delete confirmation. */
+ *  accent-soft face + aria-current, hover/coarse-pointer-visible pin /
+ *  rename / delete IconButtons, and an inline rename editor on family Input
+ *  with explicit Check/Cancel IconButtons (Enter commits once, Escape cancels,
+ *  outside blur commits once, IME composition never submits). */
 export function ChatSessionList({
   sessions,
   activeId,
   onSelect,
   onCreate,
   onRename,
+  onPinChange,
   onDelete,
   labels,
   className,
@@ -62,12 +69,19 @@ export function ChatSessionList({
 
   useEffect(() => {
     if (!editingId) return;
-    inputRef.current?.focus();
-    inputRef.current?.select();
+    const el = inputRef.current;
+    if (!el) return;
+    el.focus();
+    el.select();
+    el.scrollLeft = 0;
   }, [editingId]);
 
   const renameLabel = labels?.rename ?? t("chat.rename");
+  const pinLabel = labels?.pin ?? t("chat.pinSession");
+  const unpinLabel = labels?.unpin ?? t("chat.unpinSession");
   const deleteLabel = labels?.deleteSession ?? t("chat.deleteSession");
+  const saveLabel = t("inlineEdit.save");
+  const cancelLabel = t("inlineEdit.cancel");
 
   const startEdit = (item: ChatSessionItem) => {
     settledRef.current = false;
@@ -86,6 +100,7 @@ export function ChatSessionList({
   };
 
   const onInputKeyDown = (event: KeyboardEvent<HTMLInputElement>, item: ChatSessionItem) => {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === "Enter") {
       event.preventDefault();
       event.stopPropagation();
@@ -136,22 +151,49 @@ export function ChatSessionList({
                     <li
                       className={cn(
                         "group flex min-w-0 items-center gap-0.5 rounded-field transition-colors dur-base",
-                        active ? "bg-accent-soft" : "hover:bg-surface-2",
+                        editing
+                          ? "bg-surface-2/70 px-1.5 py-1 ring-1 ring-inset ring-line"
+                          : active
+                            ? "bg-accent-soft"
+                            : "hover:bg-surface-2",
                       )}
                       key={item.id}
                     >
                       {editing ? (
-                        <div className="flex w-full min-w-0 items-center px-1 py-1">
-                          <input
-                            ref={inputRef}
+                        <div className="flex w-full min-w-0 items-center gap-1">
+                          <Input
                             aria-label={renameLabel}
-                            className={cn(INPUT, INPUT_IDLE, "h-8 min-w-0 flex-1 text-control")}
+                            className="h-8 min-w-0 flex-1"
+                            prefix={<Pencil aria-hidden="true" />}
+                            ref={inputRef}
+                            value={draft}
                             onBlur={() => finishEdit(true, item)}
                             onChange={(event) => setDraft(event.target.value)}
                             onKeyDown={(event) => onInputKeyDown(event, item)}
                             placeholder={labels?.sessionTitlePlaceholder ?? t("chat.sessionTitlePlaceholder")}
-                            value={draft}
                           />
+                          <Tooltip content={saveLabel}>
+                            <IconButton
+                              label={saveLabel}
+                              size="sm"
+                              title=""
+                              onMouseDown={(event) => event.preventDefault()}
+                              onClick={() => finishEdit(true, item)}
+                            >
+                              <Check aria-hidden="true" className="size-3.5 text-accent" />
+                            </IconButton>
+                          </Tooltip>
+                          <Tooltip content={cancelLabel}>
+                            <IconButton
+                              label={cancelLabel}
+                              size="sm"
+                              title=""
+                              onMouseDown={(event) => event.preventDefault()}
+                              onClick={() => finishEdit(false, item)}
+                            >
+                              <X aria-hidden="true" className="size-3.5" />
+                            </IconButton>
+                          </Tooltip>
                         </div>
                       ) : (
                         <>
@@ -164,30 +206,51 @@ export function ChatSessionList({
                             type="button"
                             onClick={() => onSelect(item.id)}
                           >
-                            {item.pinned ? <Pin aria-hidden="true" className="size-3 shrink-0 opacity-70" /> : null}
+                            {item.pinned ? <Pin aria-hidden="true" className="size-3 shrink-0 text-accent" /> : null}
                             <span className="truncate">{item.title}</span>
                           </button>
-                          {onRename || onDelete ? (
+                          {onPinChange || onRename || onDelete ? (
                             <div className="flex shrink-0 items-center gap-0.5 pr-0.5 opacity-0 transition-opacity dur-base group-focus-within:opacity-100 group-hover:opacity-100 [@media(pointer:coarse)]:opacity-100">
+                              {onPinChange ? (
+                                <Tooltip content={item.pinned ? unpinLabel : pinLabel}>
+                                  <IconButton
+                                    active={Boolean(item.pinned)}
+                                    aria-pressed={Boolean(item.pinned)}
+                                    className={cn(item.pinned ? "" : active && "text-accent hover:text-accent")}
+                                    label={item.pinned ? unpinLabel : pinLabel}
+                                    size="sm"
+                                    title=""
+                                    onClick={() => onPinChange(item.id, !item.pinned)}
+                                  >
+                                    <Pin aria-hidden="true" className="size-3.5" />
+                                  </IconButton>
+                                </Tooltip>
+                              ) : null}
                               {onRename ? (
-                                <IconButton
-                                  className={cn(active && "text-accent hover:text-accent")}
-                                  label={renameLabel}
-                                  size="sm"
-                                  onClick={() => startEdit(item)}
-                                >
-                                  <Pencil aria-hidden="true" className="size-3.5" />
-                                </IconButton>
+                                <Tooltip content={renameLabel}>
+                                  <IconButton
+                                    className={cn(active && "text-accent hover:text-accent")}
+                                    label={renameLabel}
+                                    size="sm"
+                                    title=""
+                                    onClick={() => startEdit(item)}
+                                  >
+                                    <Pencil aria-hidden="true" className="size-3.5" />
+                                  </IconButton>
+                                </Tooltip>
                               ) : null}
                               {onDelete ? (
-                                <IconButton
-                                  className={cn("hover:text-danger", active && "text-accent hover:text-danger")}
-                                  label={deleteLabel}
-                                  size="sm"
-                                  onClick={() => setDeleteTarget(item)}
-                                >
-                                  <Trash2 aria-hidden="true" className="size-3.5" />
-                                </IconButton>
+                                <Tooltip content={deleteLabel}>
+                                  <IconButton
+                                    className={cn("hover:text-danger", active && "text-accent hover:text-danger")}
+                                    label={deleteLabel}
+                                    size="sm"
+                                    title=""
+                                    onClick={() => setDeleteTarget(item)}
+                                  >
+                                    <Trash2 aria-hidden="true" className="size-3.5" />
+                                  </IconButton>
+                                </Tooltip>
                               ) : null}
                             </div>
                           ) : null}

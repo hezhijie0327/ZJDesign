@@ -7,7 +7,7 @@ import { scrollIntoViewAnimated } from "../../../hooks/animateScroll.ts";
 import { useMotionAllowed } from "../../../hooks/motion.ts";
 import { useZjT } from "../../../i18n/index.ts";
 import { extractToc } from "../../../markdown/slug.ts";
-import { RunHeader } from "../../../matter/run/RunHeader.tsx";
+import { RunHeader } from "../../../matter/run/index.ts";
 import { cn, GLASS, ICON_BTN } from "../../../styles/index.ts";
 
 export interface AnswerTocProps {

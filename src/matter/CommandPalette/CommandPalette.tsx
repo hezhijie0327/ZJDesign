@@ -216,6 +216,12 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
 
   const active = Math.min(activeIndex, Math.max(results.length - 1, 0));
 
+  useEffect(() => {
+    if (!render || closing || results.length === 0) return;
+    const el = document.getElementById(`${optionPrefix}-${active}`);
+    el?.scrollIntoView({ block: "nearest" });
+  }, [active, render, closing, results.length, optionPrefix]);
+
   const choose = useCallback(
     (item: T) => {
       setOpen(false);
@@ -312,8 +318,8 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
                 <button
                   aria-selected={i === active}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-field px-3 py-2.5 text-left transition-colors",
-                    i === active ? "bg-surface-2/60" : "bg-transparent",
+                    "group flex w-full items-center gap-3 rounded-field px-3 py-2.5 text-left transition-colors dur-fast",
+                    i === active ? "bg-accent-soft text-accent" : "bg-transparent hover:bg-surface-2",
                   )}
                   id={`${optionPrefix}-${i}`}
                   key={item.id}
@@ -323,18 +329,18 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
                   onMouseEnter={() => {
                     setActiveIndex(i);
                   }}
-                  ref={(el) => {
-                    if (i === active && el) {
-                      el.scrollIntoView({ block: "nearest" });
-                    }
-                  }}
                   role="option"
                   tabIndex={-1}
                   type="button"
                 >
                   {item.icon}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-ink">
+                    <span
+                      className={cn(
+                        "block truncate text-sm font-medium transition-colors dur-fast",
+                        i === active ? "text-accent" : "text-ink",
+                      )}
+                    >
                       <Highlight q={q} text={item.title} />
                     </span>
                     {context && (
@@ -343,8 +349,24 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
                       </span>
                     )}
                   </span>
-                  {item.badge && <span className={cn(CHIP, "shrink-0 font-mono text-xs")}>{item.badge}</span>}
-                  <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+                  {item.badge && (
+                    <span
+                      className={cn(
+                        CHIP,
+                        "shrink-0 font-mono text-xs transition-colors dur-fast",
+                        i === active && "border-accent-strong/40 bg-accent-soft text-accent",
+                      )}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className={cn(
+                      "size-3.5 shrink-0 transition-colors dur-fast",
+                      i === active ? "text-accent" : "text-ink-3 group-hover:text-accent",
+                    )}
+                  />
                 </button>
               );
             })

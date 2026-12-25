@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { Copy, Plug, Wrench } from "lucide-react";
-import { CapList } from "../../../elements/CapList/CapList.tsx";
+import { CapList } from "../../../elements/CapList/index.ts";
 import { useZjT } from "../../../i18n/index.ts";
 import { useCopyToast } from "../../copy.ts";
 import type { AiToolMatch } from "../../types.ts";

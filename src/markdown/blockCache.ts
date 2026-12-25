@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 
 import { type StreamBlock, splitBlocks } from "./blockSplit.ts";
+import { scanDoubleDollarMath } from "./mathScan.ts";
 
 /**
  * Append-only incremental block segmentation (DESIGN.md §6 anti-stutter law).
@@ -29,10 +30,6 @@ interface FenceState {
 export interface StreamBlockCache {
   update(content: string, settled: boolean): StreamBlock[];
   reset(): void;
-}
-
-function countDollars(line: string): number {
-  return line.match(/\$\$/g)?.length ?? 0;
 }
 
 export function createStreamBlockCache(): StreamBlockCache {
@@ -91,7 +88,7 @@ export function createStreamBlockCache(): StreamBlockCache {
     if (inMath) {
       if (openStart === null) openStart = lineStart;
       openBlockEnd = lineEnd;
-      if (countDollars(clean) % 2 === 1) inMath = false;
+      inMath = scanDoubleDollarMath(clean, true).inMath;
       return;
     }
 
@@ -142,7 +139,7 @@ export function createStreamBlockCache(): StreamBlockCache {
       closedFenceBoundary = false;
     }
 
-    if (countDollars(clean) % 2 === 1) inMath = !inMath;
+    inMath = scanDoubleDollarMath(clean, inMath).inMath;
   };
 
   const update = (content: string, settled: boolean): StreamBlock[] => {

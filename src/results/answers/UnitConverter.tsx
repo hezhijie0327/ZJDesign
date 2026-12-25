@@ -9,8 +9,8 @@
 
 import { ArrowLeftRight } from "lucide-react";
 import { useMemo, useState } from "react";
-import { ClickToCopy } from "../../elements/CopyButton/CopyButton.tsx";
-import { Dropdown, type DropdownOption } from "../../elements/Dropdown/Dropdown.tsx";
+import { ClickToCopy } from "../../elements/CopyButton/index.ts";
+import { Dropdown, type DropdownOption } from "../../elements/Dropdown/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { CHIP_BTN, cn, ICON_BTN } from "../../styles/index.ts";
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { useZjT } from "../../i18n/index.ts";
-import { PhaseStrip as PackagePhaseStrip, type PhaseStripState } from "../../matter/run/PhaseStrip.tsx";
+import { PhaseStrip as PackagePhaseStrip, type PhaseStripState } from "../../matter/run/index.ts";
 import type { AiSearchStage } from "../types.ts";
 
 export type { PhaseStripState };

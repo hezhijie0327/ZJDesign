@@ -3,7 +3,7 @@
 import { SiTorbrowser } from "@icons-pack/react-simple-icons";
 import { ShieldAlert, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
-import { ClickToCopy } from "../../elements/CopyButton/CopyButton.tsx";
+import { ClickToCopy } from "../../elements/CopyButton/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { cn } from "../../styles/index.ts";
 import type { DirectAnswerData } from "../types.ts";

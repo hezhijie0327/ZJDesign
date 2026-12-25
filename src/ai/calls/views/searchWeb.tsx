@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react";
 import { DirectAnswerCard } from "../../../results/answers/DirectAnswerCard.tsx";
-import { CallResultStrip, ResultCellView } from "../rowBase.tsx";
+import { CallResults, ResultCellView } from "../rowBase.tsx";
 import type { ToolView } from "../types.ts";
 
 /**
@@ -50,7 +50,7 @@ export const searchWebView: ToolView = {
           </div>
         ) : null}
         {infoboxes?.length || results.length > 0 || call.more_results?.length ? (
-          <CallResultStrip
+          <CallResults
             head={infoboxes?.map((box, i) => (
               <ResultCellView
                 favicon={box.favicon}

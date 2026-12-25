@@ -224,7 +224,7 @@ describe("φ scales, motion constants, fragments & cn()", () => {
 });
 
 describe("motion hooks, overlays & scroll lock", () => {
-  it("Switch renders state-colored track + ivory switch-thumb knob in both states without dark: classes", () => {
+  it("Switch renders state-colored track + token-driven switch-thumb knob in both states without dark: classes", () => {
     const { rerender, container } = render(<Switch checked={false} label="s" onChange={() => {}} />);
     const thumb = container.querySelector("span")!;
     expect(container.querySelector("button")?.className).not.toContain("dark:");
@@ -268,11 +268,15 @@ describe("motion hooks, overlays & scroll lock", () => {
       "--shadow-glass",
       "--shadow-keycap",
       "--shadow-switch-thumb",
+      "--switch-thumb",
       "--scrim-modal",
     ]) {
       expect(lightScope[derived], `theme-light ${derived}`).toBe(lightRootVars[derived]);
     }
     expect(extractBlock(tokensCss, ".theme-light {")).toContain("color-scheme: light;");
+    expect(extractBlock(tokensCss, ".dark {")).toContain("--switch-thumb: #1f1d19;");
+    expect(extractBlock(tokensCss, ".black {")).toContain("--switch-thumb: #2a261f;");
+    expect(lightScope["--switch-thumb"]).toBe("#fffefb");
 
     for (const css of [proseCss, editorCss, mapCss]) {
       expect(css).not.toMatch(/font-weight:\s*\d/);

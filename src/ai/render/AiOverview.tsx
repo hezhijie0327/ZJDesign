@@ -8,12 +8,12 @@ import { ArrowUp, Brain, ChevronDown, Copy, RefreshCw, Search, Sparkles } from "
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Button } from "../../atoms/Button/index.ts";
 import { Spinner } from "../../atoms/Spinner/index.ts";
-import { Tape } from "../../atoms/Tape/Tape.tsx";
+import { Tape } from "../../atoms/Tape/index.ts";
 import { Collapse } from "../../elements/Collapse/index.ts";
+import { useMotionAllowed } from "../../hooks/motion.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { CallRow, type CallRowStatus } from "../../matter/run/CallRow.tsx";
-import { PingDot } from "../../matter/run/PingDot.tsx";
-import { RunHeader } from "../../matter/run/RunHeader.tsx";
+import { getLatestReasoningLine } from "../../lib/thinkLine.ts";
+import { CallRow, type CallRowStatus, PingDot, RunHeader } from "../../matter/run/index.ts";
 import { ALERT_DANGER, CHIP_BTN, cn, INPUT, INPUT_IDLE, META_TOGGLE, PAPER_CARD } from "../../styles/index.ts";
 import { TOOL_VIEWS } from "../calls/registry.ts";
 import type { ToolView } from "../calls/types.ts";
@@ -137,6 +137,7 @@ export function OverviewCard({
   renderFollowup?: (submit: (q: string, mode?: string, attachments?: unknown[]) => void) => ReactNode;
 }) {
   const t = useZjT();
+  const motionAllowed = useMotionAllowed();
   const [thinkForced, setThinkForced] = useState<boolean | null>(null);
   // the follow-up composer's draft
   const [followup, setFollowup] = useState("");
@@ -160,6 +161,7 @@ export function OverviewCard({
   // once the answer starts arriving so the result takes over (manual
   // override wins)
   const thinkOpen = thinkForced ?? (thinking && !hasAnswer);
+  const thinkPreview = !thinkOpen && streaming ? getLatestReasoningLine(think) : "";
   const processOpen = processForced ?? (streaming && !hasAnswer);
   // a finished stream with neither answer nor reasoning content is a
   // failure; a user stop keeps the partial content without an error label
@@ -294,7 +296,18 @@ export function OverviewCard({
               type="button"
             >
               <Brain className="size-3 shrink-0" />
-              {t("ai_thinking")}
+              <span className={thinking && motionAllowed ? "zjs-shimmer-text" : undefined}>{t("ai_thinking")}</span>
+              {!thinkOpen && thinkPreview ? (
+                <span className="ml-1 flex h-4 min-w-0 max-w-xs flex-1 items-center overflow-hidden border-l border-line pl-2 text-xs text-ink-3">
+                  <span
+                    className={motionAllowed ? "zjs-stream-roll min-w-0 flex-1 truncate" : "min-w-0 flex-1 truncate"}
+                    dir="auto"
+                    key={thinkPreview}
+                  >
+                    {thinkPreview}
+                  </span>
+                </span>
+              ) : null}
               <ChevronDown className={`size-3.5 transition-transform ${thinkOpen ? "rotate-180" : ""}`} />
             </button>
             <Collapse className={thinkOpen ? "mt-1" : ""} open={thinkOpen}>

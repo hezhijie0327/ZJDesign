@@ -25,6 +25,7 @@ export function ElapsedTime({ from, to, running = true, className }: ElapsedTime
     return () => window.clearInterval(id);
   }, [live]);
   const end = to === undefined ? (running ? Date.now() : start) : typeof to === "number" ? to : to.getTime();
-  const seconds = Math.max(0, Math.floor((end - start) / 1000));
-  return <span className={cn("tabular-nums", className)}>{formatDuration(seconds)}</span>;
+  const ms = Math.max(0, end - start);
+  // formatDuration expects milliseconds — passing seconds rounded everything under ~16m40s to 0s
+  return <span className={cn("tabular-nums", className)}>{formatDuration(ms)}</span>;
 }

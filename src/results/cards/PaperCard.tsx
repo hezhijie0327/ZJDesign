@@ -2,8 +2,8 @@
 
 import { Activity, BookOpen, Calendar, ExternalLink, FileText, Fingerprint, Quote, User } from "lucide-react";
 import type { ReactNode } from "react";
-import { CapChip } from "../../elements/CapList/CapChip.tsx";
-import { Snippet } from "../../elements/ClampReveal/Snippet.tsx";
+import { CapChip } from "../../elements/CapList/index.ts";
+import { Snippet } from "../../elements/ClampReveal/index.ts";
 import { useCapExpand } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { formatDate, imageAlt } from "../../lib/format.ts";

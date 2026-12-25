@@ -1,412 +1,254 @@
-import { Check, Copy, ExternalLink, MessageSquare, Pencil, RotateCcw, ThumbsDown, ThumbsUp } from "lucide-react";
-import { lazy, memo, type ReactNode, Suspense, useState } from "react";
+import { MessageSquare } from "lucide-react";
+import { lazy, type ReactNode, Suspense, useCallback, useMemo, useRef, useState } from "react";
 
-import { Button } from "../atoms/Button/index.ts";
-import { useCopy } from "../hooks/useCopy.ts";
+import { FollowUp } from "../elements/FollowUp/index.ts";
 import { useZjT } from "../i18n/index.ts";
-import { CITE_CHIP, CITE_CHIP_HOVER, cn, ICON_TILE_SOFT, INPUT, INPUT_IDLE } from "../styles/index.ts";
-import { type ChatAction, ChatActions } from "./ChatActions.tsx";
-import { type ChatAttachment, ChatAttachments } from "./ChatAttachments.tsx";
+import { CHAT_INLINE_LINK, cn, ICON_TILE_SOFT } from "../styles/index.ts";
+import type { BubbleTone } from "./Bubble.tsx";
+import type { ChatAction } from "./ChatActions.tsx";
+import type { ChatAttachment } from "./ChatAttachments.tsx";
 import { ChatHeader } from "./ChatHeader.tsx";
+import {
+  ChatInterventionBar,
+  type ChatInterventionChoice,
+  type ChatInterventionItem,
+} from "./ChatInterventionBar/index.ts";
 import { ChatList } from "./ChatList.tsx";
-import { ChatMessage } from "./ChatMessage.tsx";
-import { type ChatToolItem, ChatToolList } from "./ChatToolList.tsx";
-import { Composer } from "./Composer.tsx";
-import { LoadingDots } from "./LoadingDots.tsx";
+import { ChatQueueTray, type ChatQueueTrayItem } from "./ChatQueueTray/index.ts";
+import { type ChatTodoItem, ChatTodoProgress } from "./ChatTodoProgress/index.ts";
+import type { ChatToolItem } from "./ChatToolList.tsx";
+import { CitationChip, linkifyCitations } from "./CitationChip/index.ts";
+import { Composer, type ComposerModelSelector, type ComposerToolItem } from "./Composer.tsx";
+import { ContextMeterButton, type ContextMeterProps } from "./ContextMeter/index.ts";
+import { ConversationMessageRow } from "./conversationRow.tsx";
 import { type PromptStarterItem, PromptStarters } from "./PromptStarters.tsx";
-import { ThinkBlock } from "./ThinkBlock.tsx";
+import { RunStatusStrip, type RunStatusStripProps } from "./RunStatusStrip/index.ts";
+import type {
+  ChatBlock,
+  ChatBranchInfo,
+  ChatConversationCitation,
+  ChatConversationLabels,
+  ChatConversationMessage,
+  ChatProcessSummary,
+} from "./types.ts";
+
+export type {
+  ChatBlock,
+  ChatBranchInfo,
+  ChatConversationCitation,
+  ChatConversationLabels,
+  ChatConversationMessage,
+  ChatProcessSummary,
+};
 
 /** Lazily loaded so static `./chat` never pulls markdown/shiki code. */
 const LazyStreamdown = lazy(() =>
   import("../markdown/Streamdown.tsx").then((module) => ({ default: module.Streamdown })),
 );
 
-export interface ChatConversationCitation {
-  n?: number;
-  title: string;
-  url?: string;
-}
-
-export interface ChatConversationMessage {
-  id: string;
-  role: "user" | "assistant" | "system";
-  content: string;
-  reasoning?: string;
-  reasoningDuration?: string;
-  streaming?: boolean;
-  /** present (even "") marks a partial / interrupted answer */
-  error?: string;
-  createdAt?: string | number;
-  attachments?: ChatAttachment[];
-  tools?: ChatToolItem[];
-  citations?: ChatConversationCitation[];
-  /** optional controlled feedback value (falls back to internal state) */
-  feedback?: "up" | "down" | null;
-}
-
-export interface ChatConversationLabels {
-  copy?: string;
-  regenerate?: string;
-  edit?: string;
-  save?: string;
-  cancelEdit?: string;
-  like?: string;
-  dislike?: string;
-  retry?: string;
-  partialError?: string;
-  citations?: string;
-  readOnly?: string;
-}
-
 export interface ChatConversationProps {
   messages: readonly ChatConversationMessage[];
-  onSend?: (text: string) => void;
+  onSend?: (text: string, attachments?: readonly ChatAttachment[]) => void;
   onStop?: () => void;
-  onRegenerate?: (messageId: string) => void;
-  /** optional dedicated partial-retry handler (onRegenerate is preferred when both given) */
+  /** instruction carries optional regenerate guidance from RegenerateMenu */
+  onRegenerate?: (messageId: string, instruction?: string) => void;
+  /** dedicated partial-retry handler for the error banner (falls back to onRegenerate) */
   onRetry?: (messageId: string) => void;
-  onEdit?: (messageId: string, nextText: string) => void;
+  /** optional print action for assistant rows (renders Printer icon in ChatMessageFooter) */
+  onPrint?: (messageId: string) => void;
+  /** plain save calls (id, text); fork resend calls (id, text, { fork: true }) */
+  onEdit?: (messageId: string, nextText: string, options?: { fork?: boolean }) => void;
+  onSaveCopy?: (messageId: string, nextText: string) => void;
   onFeedback?: (messageId: string, value: "up" | "down" | null) => void;
-  onCitationClick?: (citation: ChatConversationCitation) => void;
-  /** run-level busy: composer morphs to Stop, follow-ups hide while streaming */
+  onCitationClick?: (citation: ChatConversationCitation, ctx?: { claim?: string }) => void;
+  onBranchChange?: (messageId: string, nextIndex: number) => void;
+  branchSwitchDisabled?: boolean;
+  onContinue?: (messageId: string) => void;
+  onDelete?: (messageId: string) => void;
+  /** run-level busy: composer shows Stop, follow-ups hide while streaming */
   streaming?: boolean;
+  /** user bubble face: "neutral" warm paper grey (default) or "accent" soft amber */
+  userBubbleTone?: BubbleTone;
+  /** composer behavior for starters and follow-ups (default "fill": fill into composer for review) */
+  starterSelectBehavior?: "fill" | "send";
+  followUpSelectBehavior?: "fill" | "send";
+  followUpVariant?: "stack" | "chips";
+  thinkStreamingDisplay?: "expanded" | "latest-line";
+  collapseProcessOnSettle?: boolean;
+  editMode?: "inline" | "dialog";
+  /** allow Stop + Send side by side while busy (input non-empty); default true */
+  allowSendWhileBusy?: boolean;
+  onAlternateSend?: (text: string, attachments?: readonly ChatAttachment[]) => void;
   /** empty-state starter cards (falls back to suggestions when omitted) */
   starters?: Array<string | PromptStarterItem>;
-  /** follow-up suggestion chips below the thread when idle */
+  /** follow-up suggestions below the thread when idle */
   suggestions?: Array<string | PromptStarterItem>;
+  /** custom welcome hero above empty-state starters */
+  welcome?: ReactNode;
   /** transcript-only mode: no composer, edit/regenerate/feedback/retry hidden */
   readOnly?: boolean;
   title?: string;
   subtitle?: string;
-  /** custom header node; false forces no header. Default renders ChatHeader
-   *  only when title or subtitle is provided (clean chromeless embeds). */
   header?: ReactNode | false;
   labels?: ChatConversationLabels;
-  /** controlled composer text pass-through (uncontrolled when omitted) */
   value?: string;
   onValueChange?: (value: string) => void;
   placeholder?: string;
   renderMarkdown?: (text: string, ctx: { streaming: boolean; settled: boolean; messageId: string }) => ReactNode;
+  renderToolBody?: (item: ChatToolItem) => ReactNode;
+  renderRow?: (ctx: {
+    message: ChatConversationMessage;
+    defaultRow: ReactNode;
+    streaming: boolean;
+    readOnly: boolean;
+  }) => ReactNode;
+  renderDivider?: (message: ChatConversationMessage, prev: ChatConversationMessage | undefined) => ReactNode;
+  /** composer attachment strip and picker bridge */
+  attachments?: readonly ChatAttachment[];
+  /** Required for remove X buttons to appear on controlled composer `attachments` (also bound to Backspace on empty draft) */
+  onRemoveAttachment?: (item: ChatAttachment, index: number) => void;
+  onAttach?: () => void;
+  sendWhileUploading?: boolean;
+  composerTopAddons?: ReactNode;
+  /** queued follow-ups shown in a paper tray docked above the composer */
+  queue?: readonly ChatQueueTrayItem[];
+  onQueueSendNow?: (id: string) => void;
+  onQueueEdit?: (id: string) => void;
+  onQueueRemove?: (id: string) => void;
+  queuePendingIds?: readonly string[];
+  /** pending human-in-the-loop approvals; visually replaces (never unmounts) the composer */
+  interventions?: readonly ChatInterventionItem[];
+  onInterventionSubmit?: (payload: {
+    item: ChatInterventionItem;
+    choice: ChatInterventionChoice;
+    reason?: string;
+  }) => void;
+  onInterventionApproveBatch?: (itemIds: readonly string[]) => void;
+  onInterventionStop?: () => void;
+  interventionBusy?: boolean;
+  /** task list progress tray */
+  todos?: readonly ChatTodoItem[];
+  /** live run status optical-glass lens above the docked trays */
+  runStatus?: RunStatusStripProps;
+  /** context usage meter (rendered as a compact ring gauge trigger + list popover) */
+  contextMeter?: ContextMeterProps | ReactNode;
+  /** rich markdown composer on TipTap with top format toolbar (default true; lazy-loaded) */
+  composerRichText?: boolean;
+  /** show the top format toolbar when composerRichText is on (default true) */
+  composerFormatToolbar?: boolean;
+  /** bottom-left composer tool toggles (web search, thinking, etc.) */
+  composerTools?: readonly ComposerToolItem[];
+  /** bottom-left composer model selector */
+  composerModel?: ComposerModelSelector;
+  /** bottom-left "+" popover menu items */
+  composerPlusMenuItems?: readonly ChatAction[];
   className?: string;
   /** tailwind max-w-* class for the centered reading column (default "max-w-3xl") */
   measureClassName?: string;
 }
 
-interface ConversationRowProps {
-  message: ChatConversationMessage;
-  isLastAssistant: boolean;
-  runStreaming: boolean;
-  readOnly: boolean;
-  labels?: ChatConversationLabels;
-  renderMarkdown?: ChatConversationProps["renderMarkdown"];
-  onRegenerate?: (messageId: string) => void;
-  onRetry?: (messageId: string) => void;
-  onEdit?: (messageId: string, nextText: string) => void;
-  onFeedback?: (messageId: string, value: "up" | "down" | null) => void;
-  onCitationClick?: (citation: ChatConversationCitation) => void;
-}
-
-const ConversationMessageRow = memo(function ConversationMessageRow({
-  message,
-  isLastAssistant,
-  runStreaming,
-  readOnly,
-  labels,
-  renderMarkdown,
-  onRegenerate,
-  onRetry,
-  onEdit,
-  onFeedback,
-  onCitationClick,
-}: ConversationRowProps) {
-  const t = useZjT();
-  const { copied, copy } = useCopy();
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(message.content);
-  const [feedbackState, setFeedbackState] = useState<"up" | "down" | null | undefined>(undefined);
-
-  const feedback = feedbackState !== undefined ? feedbackState : (message.feedback ?? null);
-  const isAssistant = message.role === "assistant";
-  const isMsgStreaming = message.streaming ?? (runStreaming && isLastAssistant && isAssistant);
-  const retryHandler = onRegenerate ?? onRetry;
-
-  if (message.role === "system") {
-    return (
-      <div className="py-1 text-center text-xs text-ink-3" dir="auto">
-        {message.content}
-      </div>
-    );
-  }
-
-  const startEdit = () => {
-    setDraft(message.content);
-    setEditing(true);
-  };
-  const commitEdit = () => {
-    const next = draft.trim();
-    if (!next) return;
-    onEdit?.(message.id, next);
-    setEditing(false);
-  };
-  const chooseFeedback = (value: "up" | "down") => {
-    const next = feedback === value ? null : value;
-    setFeedbackState(next);
-    onFeedback?.(message.id, next);
-  };
-
-  const editBlock = (
-    <div className="flex w-full min-w-0 flex-col gap-2">
-      <textarea
-        aria-label={labels?.edit ?? t("chat.editMessage")}
-        className={cn(INPUT, INPUT_IDLE, "min-h-20 w-full py-2 leading-relaxed text-control")}
-        onChange={(event) => setDraft(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            event.preventDefault();
-            setEditing(false);
+/** Default lazy Streamdown renderer with inline [n] citation chips wired to citations. */
+function ChatMarkdownView(props: {
+  text: string;
+  streaming: boolean;
+  settled: boolean;
+  tone?: "answer" | "narration";
+  citations?: readonly ChatConversationCitation[];
+  onCitationClick?: (citation: ChatConversationCitation, ctx?: { claim?: string }) => void;
+}) {
+  const markdownComponents = useMemo(() => {
+    const byN = new Map<number, ChatConversationCitation>();
+    (props.citations ?? []).forEach((citation, index) => {
+      const key = citation.n ?? index + 1;
+      if (!byN.has(key)) byN.set(key, citation);
+    });
+    const onOpen = props.onCitationClick;
+    return {
+      a: (anchorProps: Record<string, unknown>): ReactNode => {
+        const href = typeof anchorProps.href === "string" ? anchorProps.href : undefined;
+        if (href?.startsWith("#cite-")) {
+          const n = Number(href.slice("#cite-".length));
+          if (Number.isInteger(n) && n > 0) {
+            const citation = byN.get(n);
+            return (
+              <CitationChip
+                citation={citation}
+                n={n}
+                onOpen={onOpen && citation ? (resolved, ctx) => onOpen(resolved, ctx) : undefined}
+              />
+            );
           }
-        }}
-        rows={3}
-        value={draft}
-      />
-      <div className="flex items-center justify-end gap-2">
-        <Button className="h-8 px-3 text-control" variant="ghost" onClick={() => setEditing(false)}>
-          {labels?.cancelEdit ?? t("chat.cancelEdit")}
-        </Button>
-        <Button className="h-8 px-3 text-control" disabled={!draft.trim()} variant="primary" onClick={commitEdit}>
-          {labels?.save ?? t("chat.save")}
-        </Button>
-      </div>
-    </div>
-  );
+        }
+        const isHttp = href?.startsWith("http://") || href?.startsWith("https://");
+        return (
+          <a
+            className={CHAT_INLINE_LINK}
+            href={href}
+            rel={isHttp ? "noreferrer noopener" : undefined}
+            target={isHttp ? "_blank" : undefined}
+          >
+            {anchorProps.children as ReactNode}
+          </a>
+        );
+      },
+    };
+  }, [props.citations, props.onCitationClick]);
 
-  if (!isAssistant) {
-    const userActions: ChatAction[] = [
-      {
-        key: "copy",
-        label: copied ? t("copy.copied") : (labels?.copy ?? t("chat.copyMessage")),
-        icon: copied ? (
-          <Check aria-hidden="true" className="size-3.5" />
-        ) : (
-          <Copy aria-hidden="true" className="size-3.5" />
-        ),
-        onClick: () => {
-          void copy(message.content);
-        },
-      },
-    ];
-    if (onEdit && !readOnly) {
-      userActions.push({
-        key: "edit",
-        label: labels?.edit ?? t("chat.editMessage"),
-        icon: <Pencil aria-hidden="true" className="size-3.5" />,
-        onClick: startEdit,
-      });
-    }
-    return (
-      <ChatMessage
-        actions={editing ? undefined : <ChatActions items={userActions} visibleCount={userActions.length} />}
-        bodyClassName={editing ? "w-full max-w-lg" : undefined}
-        placement="end"
-        tone="accent"
-        variant={editing ? "plain" : "bubble"}
-      >
-        {editing ? (
-          editBlock
-        ) : (
-          <>
-            {message.attachments && message.attachments.length > 0 ? (
-              <ChatAttachments items={message.attachments} />
-            ) : null}
-            <div className="whitespace-pre-wrap" dir="auto">
-              {message.content}
-            </div>
-          </>
-        )}
-      </ChatMessage>
-    );
-  }
-
-  const assistantActions: ChatAction[] = [
-    {
-      key: "copy",
-      label: copied ? t("copy.copied") : (labels?.copy ?? t("chat.copyMessage")),
-      icon: copied ? (
-        <Check aria-hidden="true" className="size-3.5" />
-      ) : (
-        <Copy aria-hidden="true" className="size-3.5" />
-      ),
-      onClick: () => {
-        void copy(message.content);
-      },
-    },
-  ];
-  if (onRegenerate && !readOnly) {
-    assistantActions.push({
-      key: "regenerate",
-      label: labels?.regenerate ?? t("chat.regenerate"),
-      icon: <RotateCcw aria-hidden="true" className="size-3.5" />,
-      onClick: () => onRegenerate(message.id),
-    });
-  }
-  if (onFeedback && !readOnly) {
-    assistantActions.push(
-      {
-        key: "like",
-        label: labels?.like ?? t("chat.like"),
-        icon: <ThumbsUp aria-hidden="true" className="size-3.5" />,
-        active: feedback === "up",
-        onClick: () => chooseFeedback("up"),
-      },
-      {
-        key: "dislike",
-        label: labels?.dislike ?? t("chat.dislike"),
-        icon: <ThumbsDown aria-hidden="true" className="size-3.5" />,
-        active: feedback === "down",
-        onClick: () => chooseFeedback("down"),
-      },
-    );
-  }
-  if (onEdit && !readOnly) {
-    assistantActions.push({
-      key: "edit",
-      label: labels?.edit ?? t("chat.editMessage"),
-      icon: <Pencil aria-hidden="true" className="size-3.5" />,
-      onClick: startEdit,
-    });
-  }
-
-  const citationsLabel = labels?.citations ?? t("chat.citations");
+  const linked = useMemo(() => linkifyCitations(props.text, props.citations ?? []), [props.text, props.citations]);
 
   return (
-    <ChatMessage
-      actions={
-        editing || assistantActions.length === 0 ? undefined : (
-          <ChatActions items={assistantActions} visibleCount={assistantActions.length} />
-        )
-      }
-      placement="start"
-      variant="plain"
-    >
-      {message.reasoning ? (
-        <ThinkBlock
-          className="mb-2"
-          duration={message.reasoningDuration}
-          settled={!isMsgStreaming}
-          streaming={isMsgStreaming}
-          text={message.reasoning}
-        />
-      ) : null}
-      {message.tools && message.tools.length > 0 ? <ChatToolList className="mb-2" items={message.tools} /> : null}
-      {editing ? editBlock : null}
-      {!editing && message.content ? (
-        renderMarkdown ? (
-          renderMarkdown(message.content, {
-            streaming: isMsgStreaming,
-            settled: !isMsgStreaming,
-            messageId: message.id,
-          })
-        ) : (
-          <Suspense fallback={<div className="whitespace-pre-wrap leading-relaxed">{message.content}</div>}>
-            <LazyStreamdown
-              className="prose text-base leading-relaxed text-ink"
-              content={message.content}
-              settled={!isMsgStreaming}
-            />
-          </Suspense>
-        )
-      ) : null}
-      {!editing && isMsgStreaming && !message.content ? (
-        <div className="py-1">
-          <LoadingDots />
-        </div>
-      ) : null}
-      {message.error !== undefined ? (
-        <div
-          className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-field bg-danger-soft px-3 py-2 text-xs text-danger"
-          role="status"
-        >
-          <span className="min-w-0 flex-1" dir="auto">
-            {message.error || (labels?.partialError ?? t("chat.partialError"))}
-          </span>
-          {!readOnly && retryHandler ? (
-            <Button className="h-8 px-3 text-control" variant="outline" onClick={() => retryHandler(message.id)}>
-              <RotateCcw aria-hidden="true" className="size-3.5" />
-              {labels?.retry ?? t("chat.retry")}
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-      {message.citations && message.citations.length > 0 ? (
-        <div aria-label={citationsLabel} className="mt-3 flex flex-wrap items-center gap-1.5">
-          <span className="me-1 text-xs text-ink-3">{citationsLabel}</span>
-          {message.citations.map((citation) => {
-            const pillClass = cn(CITE_CHIP, CITE_CHIP_HOVER, "mx-0 h-6 gap-1 rounded-full px-2.5 py-0.5");
-            const inner = (
-              <>
-                {citation.n !== undefined ? <span className="font-mono">{citation.n}</span> : null}
-                <span className="max-w-56 truncate">{citation.title}</span>
-                {citation.url && !onCitationClick ? (
-                  <ExternalLink aria-hidden="true" className="size-3 shrink-0" />
-                ) : null}
-              </>
-            );
-            if (onCitationClick) {
-              return (
-                <button
-                  className={pillClass}
-                  key={`${citation.n ?? "c"}-${citation.title}`}
-                  type="button"
-                  onClick={() => onCitationClick(citation)}
-                >
-                  {inner}
-                </button>
-              );
-            }
-            if (citation.url) {
-              return (
-                <a
-                  className={pillClass}
-                  href={citation.url}
-                  key={`${citation.n ?? "c"}-${citation.title}`}
-                  rel="noreferrer noopener"
-                  target="_blank"
-                >
-                  {inner}
-                </a>
-              );
-            }
-            return (
-              <span className={cn(pillClass, "cursor-default")} key={`${citation.n ?? "c"}-${citation.title}`}>
-                {inner}
-              </span>
-            );
-          })}
-        </div>
-      ) : null}
-    </ChatMessage>
+    <Suspense fallback={<div className="whitespace-pre-wrap leading-relaxed">{props.text}</div>}>
+      <LazyStreamdown
+        className={
+          props.tone === "narration"
+            ? "font-sans text-[13px] leading-relaxed text-ink-2 [&_p]:my-1 [&_p]:text-[13px] [&_p]:text-ink-2"
+            : "font-sans text-base leading-relaxed text-ink"
+        }
+        components={markdownComponents}
+        content={linked}
+        settled={props.settled}
+      />
+    </Suspense>
   );
-});
+}
 
-/** Drop-in controlled ChatBot panel: optional ChatHeader, tail-following
- *  ChatList reading column (empty PromptStarters state or message rows with
- *  bubbles / plain assistant prose, ThinkBlock, ChatToolList, lazy
- *  Streamdown default renderer, partial-error retry, citations, message
- *  actions) + follow-up chips + Composer (or a read-only bar). Header
- *  renders when `header` node or `title`/`subtitle` is given (`header={false}`
- *  forces none). */
+function isContextMeterProps(value: unknown): value is ContextMeterProps {
+  return typeof value === "object" && value !== null && "used" in value && "max" in value;
+}
+
+/** Drop-in controlled ChatBot panel on paper/ink/glass tokens: optional
+ *  ChatHeader, tail-following ChatList, ordered blocks with process folding or
+ *  classic reasoning/tools/content fields, sibling BranchPager, RegenerateMenu,
+ *  inline or modal editing, citations with hover previews, and a composer dock
+ *  with queue / todo / intervention trays and run-status glass lens. */
 export function ChatConversation({
   messages,
   onSend,
   onStop,
   onRegenerate,
   onRetry,
+  onPrint,
   onEdit,
+  onSaveCopy,
   onFeedback,
   onCitationClick,
+  onBranchChange,
+  branchSwitchDisabled = false,
+  onContinue,
+  onDelete,
   streaming = false,
+  userBubbleTone = "neutral",
+  starterSelectBehavior = "fill",
+  followUpSelectBehavior = "fill",
+  followUpVariant = "stack",
+  thinkStreamingDisplay = "latest-line",
+  collapseProcessOnSettle = true,
+  editMode = "inline",
+  allowSendWhileBusy = true,
+  onAlternateSend,
   starters,
   suggestions,
+  welcome,
   readOnly = false,
   title,
   subtitle,
@@ -416,61 +258,181 @@ export function ChatConversation({
   onValueChange,
   placeholder,
   renderMarkdown,
+  renderToolBody,
+  renderRow,
+  renderDivider,
+  attachments,
+  onRemoveAttachment,
+  onAttach,
+  sendWhileUploading = false,
+  composerTopAddons,
+  queue,
+  onQueueSendNow,
+  onQueueEdit,
+  onQueueRemove,
+  queuePendingIds,
+  interventions,
+  onInterventionSubmit,
+  onInterventionApproveBatch,
+  onInterventionStop,
+  interventionBusy = false,
+  todos,
+  runStatus,
+  contextMeter,
+  composerRichText = true,
+  composerFormatToolbar = true,
+  composerTools,
+  composerModel,
+  composerPlusMenuItems,
   className,
   measureClassName = "max-w-3xl",
 }: ChatConversationProps) {
   const t = useZjT();
   const [internalValue, setInternalValue] = useState("");
   const composerValue = value !== undefined ? value : internalValue;
+  const composerInputRef = useRef<HTMLTextAreaElement | HTMLDivElement | null>(null);
+
   const lastAssistantId = messages.reduce<string | null>((acc, m) => (m.role === "assistant" ? m.id : acc), null);
-  const byId = new Map(messages.map((message) => [message.id, message] as const));
+  const lastUserId = messages.reduce<string | null>((acc, m) => (m.role === "user" ? m.id : acc), null);
+  const byId = useMemo(() => new Map(messages.map((message) => [message.id, message] as const)), [messages]);
 
   const handleValueChange = (next: string) => {
     if (value === undefined) setInternalValue(next);
     onValueChange?.(next);
+  };
+  const focusComposer = () => {
+    composerInputRef.current?.focus({ preventScroll: false });
   };
   const handleSendText = (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || streaming || !onSend) return;
     onSend(trimmed);
   };
-  const handleComposerSend = () => {
+  const handleStarterPrompt = (prompt: string, behavior: "fill" | "send") => {
+    if (readOnly || streaming) return;
+    if (behavior === "send") {
+      handleSendText(prompt);
+      return;
+    }
+    handleValueChange(prompt);
+    focusComposer();
+  };
+
+  const handleComposerSend = (alternate: boolean) => {
     const text = composerValue.trim();
-    if (!text || streaming || !onSend) return;
-    onSend(text);
+    const files = attachments ?? [];
+    if ((!text && files.length === 0) || !onSend) return;
+    if (streaming && !allowSendWhileBusy) return;
+    if (alternate && onAlternateSend) {
+      if (files.length > 0) onAlternateSend(text, files);
+      else onAlternateSend(text);
+    } else if (files.length > 0) {
+      onSend(text, files);
+    } else {
+      onSend(text);
+    }
     if (value === undefined) setInternalValue("");
     onValueChange?.("");
   };
 
+  const renderBody = useCallback(
+    (
+      text: string,
+      ctx: {
+        streaming: boolean;
+        settled: boolean;
+        key: string;
+        tone?: "answer" | "narration";
+        citations?: readonly ChatConversationCitation[];
+      },
+    ) => {
+      if (renderMarkdown) {
+        return renderMarkdown(text, { streaming: ctx.streaming, settled: ctx.settled, messageId: ctx.key });
+      }
+      return (
+        <ChatMarkdownView
+          citations={ctx.citations}
+          onCitationClick={onCitationClick}
+          settled={ctx.settled}
+          streaming={ctx.streaming}
+          text={text}
+          tone={ctx.tone}
+        />
+      );
+    },
+    [renderMarkdown, onCitationClick],
+  );
+
   const starterItems = starters ?? suggestions;
   const emptyNode = (
     <div className="flex min-h-full flex-col items-center justify-center gap-5 py-8">
-      <span aria-hidden="true" className={cn(ICON_TILE_SOFT, "size-12")}>
-        <MessageSquare className="size-5" />
-      </span>
+      {welcome !== undefined ? (
+        <div className="w-full">{welcome}</div>
+      ) : (
+        <span aria-hidden="true" className={cn(ICON_TILE_SOFT, "size-12")}>
+          <MessageSquare className="size-5" />
+        </span>
+      )}
       {starterItems && starterItems.length > 0 ? (
         <PromptStarters
           className="w-full"
           disabled={readOnly || streaming}
           items={starterItems}
-          onSelect={(prompt) => handleSendText(prompt)}
+          onSelect={(prompt) => handleStarterPrompt(prompt, starterSelectBehavior)}
         />
-      ) : (
+      ) : welcome === undefined ? (
         <p className="text-center text-xs text-ink-3">{placeholder ?? t("chat.composerPlaceholder")}</p>
-      )}
+      ) : null}
     </div>
   );
 
+  const pickFollowUp = (picked: string) => {
+    const original = (suggestions ?? []).find((item) => (typeof item === "string" ? item : item.title) === picked);
+    const prompt = original ? (typeof original === "string" ? original : (original.prompt ?? original.title)) : picked;
+    handleStarterPrompt(prompt, followUpSelectBehavior);
+  };
   const followUpNode =
     !streaming && !readOnly && suggestions && suggestions.length > 0 ? (
-      <PromptStarters
-        className="pt-1"
-        items={suggestions}
-        title={null}
-        variant="chips"
-        onSelect={(prompt) => handleSendText(prompt)}
+      <FollowUp
+        className="pt-2"
+        onPick={pickFollowUp}
+        questions={suggestions.map((item) => (typeof item === "string" ? item : item.title))}
+        title={followUpVariant === "stack" ? t("chat.followUpTitle") : undefined}
+        variant={followUpVariant === "chips" ? "chips" : "list"}
       />
     ) : undefined;
+
+  const pendingInterventions = !readOnly && interventions && interventions.length > 0;
+  const hasQueue = Boolean(queue && queue.length > 0);
+  const hasTodos = Boolean(todos && todos.length > 0);
+  let paperTrayIdx = 0;
+  const paperTrayStack =
+    hasQueue || hasTodos ? (
+      <div className="flex min-w-0 flex-col">
+        {hasQueue ? (
+          <ChatQueueTray
+            attachedTop={paperTrayIdx++ > 0}
+            items={queue ?? []}
+            onEdit={onQueueEdit}
+            onRemove={onQueueRemove}
+            onSendNow={onQueueSendNow}
+            pendingIds={queuePendingIds}
+            readOnly={readOnly}
+          />
+        ) : null}
+        {hasTodos ? (
+          <ChatTodoProgress attachedTop={paperTrayIdx++ > 0} generating={streaming} items={todos ?? []} />
+        ) : null}
+      </div>
+    ) : undefined;
+
+  const contextMeterNode = contextMeter ? (
+    isContextMeterProps(contextMeter) ? (
+      <ContextMeterButton meter={contextMeter} />
+    ) : (
+      contextMeter
+    )
+  ) : undefined;
 
   return (
     <div className={cn("flex h-full min-h-0 flex-col bg-bg text-ink", className)}>
@@ -480,30 +442,56 @@ export function ChatConversation({
         <ChatHeader subtitle={subtitle} title={title ?? t("chat.sessions")} />
       ) : null}
       <ChatList
-        active={messages.length > 0}
+        active={streaming || messages.some((m) => m.streaming === true)}
         className="flex-1"
-        contentClassName={cn("mx-auto w-full gap-5 px-4 py-5", measureClassName)}
+        contentClassName={cn("mx-auto w-full gap-6 px-4 py-5", measureClassName)}
         empty={emptyNode}
         entries={messages}
         footer={followUpNode}
-        renderEntry={(entry) => {
+        renderEntry={(entry, index) => {
           const message = byId.get(entry.id);
           if (!message) return null;
-          return (
+          const prev = index > 0 ? messages[index - 1] : undefined;
+          const defaultRow = (
             <ConversationMessageRow
-              key={message.id}
+              branchSwitchDisabled={branchSwitchDisabled}
+              collapseProcessOnSettle={collapseProcessOnSettle}
+              editMode={editMode}
               isLastAssistant={message.id === lastAssistantId}
+              isLastUser={message.id === lastUserId}
               labels={labels}
               message={message}
+              onBranchChange={onBranchChange}
+              onContinue={onContinue}
               onCitationClick={onCitationClick}
+              onDelete={onDelete}
               onEdit={onEdit}
               onFeedback={onFeedback}
               onRegenerate={onRegenerate}
               onRetry={onRetry}
+              onPrint={onPrint}
+              onAttach={onAttach}
+              onSaveCopy={onSaveCopy}
               readOnly={readOnly}
-              renderMarkdown={renderMarkdown}
+              renderBody={renderBody}
+              renderToolBody={renderToolBody}
               runStreaming={streaming}
+              thinkStreamingDisplay={thinkStreamingDisplay}
+              userBubbleTone={userBubbleTone}
             />
+          );
+          return (
+            <div className="min-w-0 motion-safe:animate-fade-up" key={message.id}>
+              {renderDivider ? renderDivider(message, prev) : null}
+              {renderRow
+                ? renderRow({
+                    defaultRow,
+                    message,
+                    readOnly,
+                    streaming: message.streaming ?? (streaming && message.id === lastAssistantId),
+                  })
+                : defaultRow}
+            </div>
           );
         }}
       />
@@ -512,17 +500,47 @@ export function ChatConversation({
           {labels?.readOnly ?? t("chat.readOnly")}
         </div>
       ) : (
-        <div className="shrink-0 border-t border-line px-4 pt-3 pb-4">
+        <div className="shrink-0 px-4 pt-2 pb-4">
           <div className={cn("mx-auto w-full", measureClassName)}>
-            <Composer
-              busy={streaming}
-              onSend={handleComposerSend}
-              onStop={onStop}
-              onValueChange={handleValueChange}
-              placeholder={placeholder ?? t("chat.composerPlaceholder")}
-              sendDisabled={!composerValue.trim() || !onSend}
-              value={composerValue}
-            />
+            {runStatus ? (
+              <div className="mb-2 flex justify-start">
+                <RunStatusStrip {...runStatus} />
+              </div>
+            ) : null}
+            {pendingInterventions ? (
+              <ChatInterventionBar
+                busy={interventionBusy}
+                className="rounded-card border-b shadow-card"
+                items={interventions}
+                onApproveBatch={onInterventionApproveBatch}
+                onStop={onInterventionStop ?? onStop}
+                onSubmit={onInterventionSubmit}
+              />
+            ) : null}
+            <div className={pendingInterventions ? "hidden" : undefined}>
+              <Composer
+                above={paperTrayStack}
+                allowSendWhileBusy={allowSendWhileBusy}
+                attachments={attachments}
+                busy={streaming}
+                inputRef={composerInputRef}
+                model={composerModel}
+                plusMenuItems={composerPlusMenuItems}
+                richText={composerRichText}
+                toolbar={composerFormatToolbar}
+                tools={composerTools}
+                onAttach={onAttach}
+                onRemoveAttachment={onRemoveAttachment}
+                onSend={(options) => handleComposerSend(options?.alternate === true)}
+                onStop={onStop}
+                onValueChange={handleValueChange}
+                placeholder={placeholder ?? t("chat.composerPlaceholder")}
+                sendWhileUploading={sendWhileUploading}
+                status={contextMeterNode}
+                topAddons={composerTopAddons}
+                value={composerValue}
+              />
+            </div>
           </div>
         </div>
       )}

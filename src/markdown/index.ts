@@ -1,3 +1,4 @@
+export { computeRevealCount, STREAM_REVEAL, useStreamReveal } from "../hooks/useStreamReveal.ts";
 export { createStreamBlockCache, type StreamBlockCache, useIncrementalBlocks } from "./blockCache.ts";
 export { type StreamBlock, splitBlocks } from "./blockSplit.ts";
 export { CODE_LANGS, CodeCard, type CodeCardProps } from "./CodeCard.tsx";
@@ -6,6 +7,12 @@ export { decodeEntities, escapeAttr, escapeHtml } from "./escapeHtml.ts";
 export { GeoBlock } from "./GeoBlock.tsx";
 export { ensureKatexStyles } from "./katex.ts";
 export { buildFamilyMap, Markdown, type MarkdownProps, useMathPlugins } from "./Markdown.tsx";
+export {
+  hastTableToMarkdown,
+  MarkdownTable,
+  type MarkdownTableLabels,
+  type MarkdownTableProps,
+} from "./MarkdownTable/index.ts";
 export { codeTextOf, MermaidBlock, type MermaidBlockProps } from "./MermaidBlock.tsx";
 export { MARP_THEME_CSS } from "./marp-theme.ts";
 export {
@@ -15,6 +22,7 @@ export {
   type DeckResult,
   renderDeckEmbed,
 } from "./marpCompile.ts";
+export { type DoubleDollarScanResult, scanDoubleDollarMath } from "./mathScan.ts";
 export { inlineMdHtml, MD } from "./md.ts";
 export { type OpenTailView, openTailView } from "./openTail.ts";
 export { PlantUmlBlock } from "./PlantUmlBlock.tsx";
@@ -24,8 +32,11 @@ export {
   EDITORIAL_REMARK_TAIL,
   holdBackTail,
   normalizeEmphasis,
+  normalizeEmphasisOutsideCode,
   plantumlUrl,
+  remarkBrSafe,
   remarkCallouts,
+  remarkCjkAutolinkSafe,
   remarkGfm,
   remarkHtmlFallback,
   remarkMark,
@@ -47,4 +58,3 @@ export { type CodeHighlighterOptions, createCodeHighlighter, SHIKI_DARK, SHIKI_L
 export { extractToc, slugifyHeading, type TocItem as SlugTocItem } from "./slug.ts";
 export { type SmoothPreset, settleRevealBound, useSmoothText } from "./smoothText.ts";
 export { rehypeStreamChars } from "./streamChars.ts";
-export { computeRevealCount, STREAM_REVEAL, useStreamReveal } from "./streamReveal.ts";

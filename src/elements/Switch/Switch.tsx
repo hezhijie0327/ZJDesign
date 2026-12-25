@@ -9,10 +9,11 @@ export interface SwitchProps {
 }
 
 /** Family switch: the track carries state (`bg-accent-strong` gold when on,
- *  recessed `bg-surface-2` when off) and the knob is always the physical
- *  ivory thumb (`bg-switch-thumb` + contact `shadow-switch-thumb`) — a
- *  ceramic/paper cap never turns ink-black on gold. No `dark:` classes;
- *  thumb travel rides the spring curve and moves logically in RTL. */
+ *  recessed `bg-surface-2` when off) and the knob rides `--switch-thumb`
+ *  (`bg-switch-thumb` + `shadow-switch-thumb`) — ivory `#fffefb` on light,
+ *  dark ink `#1f1d19` on `.dark` and warm charcoal `#2a261f` on `.black`
+ *  (each tier owns its literal token so dark/OLED never render a white cap). No `dark:` classes; thumb travel rides the
+ *  spring curve and moves logically in RTL. */
 export function Switch({ checked, onChange, label, className, disabled }: SwitchProps) {
   return (
     <button
@@ -33,7 +34,7 @@ export function Switch({ checked, onChange, label, className, disabled }: Switch
       <span
         aria-hidden="true"
         className={cn(
-          "size-5 rounded-full bg-switch-thumb shadow-switch-thumb transition-transform dur-base ease-spring",
+          "size-5 rounded-full bg-switch-thumb shadow-switch-thumb ring-1 ring-inset ring-line/60 transition-transform dur-base ease-spring",
           checked ? "translate-x-5 rtl:-translate-x-5" : "translate-x-0",
         )}
       />

@@ -8,7 +8,7 @@
 
 import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
-import { ClickToCopy } from "../elements/CopyButton/CopyButton.tsx";
+import { ClickToCopy } from "../elements/CopyButton/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { CARD_FLAT, cn } from "../styles/index.ts";
 import { Infobox } from "./Infobox.tsx";

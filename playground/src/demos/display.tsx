@@ -15,6 +15,7 @@ import {
   PostNav,
   ProgressBar,
   ProjectCard,
+  RingProgress,
   SectionHeading,
   SectionLabel,
   SettingRow,
@@ -282,6 +283,12 @@ export function MeterDemo() {
             </span>
           </div>
         ))}
+      </div>
+      <div className="mt-4 flex items-center gap-4 border-t border-line pt-3">
+        <RingProgress size={28} value={14} />
+        <RingProgress fillClassName="stroke-ok" size={28} value={64} />
+        <RingProgress fillClassName="stroke-warning" size={28} value={82} />
+        <RingProgress fillClassName="stroke-danger" size={28} value={94} />
       </div>
     </DemoCard>
   );

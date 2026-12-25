@@ -70,6 +70,9 @@ export const enAi = {
   "demo.ai.chatKit":
     "The complete drop-in chat panel: multi-session history, prompt starters, tool activity, partial-body retry and streaming markdown.",
   "demo.ai.chatKitHint": "Bursty mock wire (5-38 chars / 24ms) · open code streams visibly",
+  "demo.ai.followUpDark": "How do paper, glass and ink divide roles in dark mode?",
+  "demo.ai.followUpPython": "Write a token-bucket rate limiter in Python",
+  "demo.ai.followUpPaper": "Why does paper stock suit long-form reading?",
   "demo.ai.chatKitPlaceholder": "Ask about materials, Python or math...",
   "demo.ai.clarifyParts": "Clarification gate, citation hover chips, skeleton rail and tool-body building blocks.",
   "demo.ai.browseParts": "Outline, tabs, multi-step traces and the full-screen BrowserLightbox takeover.",

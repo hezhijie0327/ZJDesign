@@ -49,7 +49,7 @@ function SectionThink({ active, text }: { active: boolean; text: string }) {
         type="button"
       >
         <Brain aria-hidden="true" className="size-3 shrink-0" />
-        {t("ai_thinking")}
+        <span className={active ? "zjs-shimmer-text" : undefined}>{t("ai_thinking")}</span>
         <ChevronDown
           aria-hidden="true"
           className={cn("size-3.5 transition-transform dur-base", open && "rotate-180")}
@@ -117,7 +117,7 @@ export function DocumentView({
         const writing = section.status === "writing";
         const think = run.sectionThink?.[section.id] ?? "";
         return (
-          <section className="scroll-mt-20" id={anchorId(section.id)} key={section.id}>
+          <section className="scroll-mt-20 motion-safe:animate-fade-up" id={anchorId(section.id)} key={section.id}>
             <h2
               className="mt-6 flex items-center gap-2 font-serif text-[length:var(--prose-h2-size)] font-semibold tracking-editorial text-ink first:mt-0"
               dir="auto"

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { hostnameOf, newTabLinkProps } from "../../ai/url.ts";
-import { ClickToCopy } from "../../elements/CopyButton/CopyButton.tsx";
+import { ClickToCopy } from "../../elements/CopyButton/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { useResultsSettings } from "../settingsContext.tsx";
 import { ANSWER_CELL } from "./answerStyles.ts";

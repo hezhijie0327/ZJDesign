@@ -14,6 +14,8 @@
  * Legacy `holdBackTail` stays exported from plugins.ts for compatibility.
  */
 
+import { scanDoubleDollarMath } from "./mathScan.ts";
+
 export type OpenTailView =
   | { kind: "markdown"; markdown: string }
   | { kind: "code"; beforeMarkdown: string; lang: string; info: string; code: string }
@@ -68,17 +70,15 @@ export function openTailView(raw: string, settled: boolean): OpenTailView {
     };
   }
 
-  // 2. unpaired $$ math block: show quiet source text until close
-  const mathOpen = raw.lastIndexOf("$$");
-  if (mathOpen >= 0) {
-    const beforeCount = (raw.slice(0, mathOpen).match(/\$\$/g) ?? []).length;
-    if (beforeCount % 2 === 0) {
-      return {
-        kind: "math",
-        beforeMarkdown: raw.slice(0, mathOpen),
-        source: raw.slice(mathOpen),
-      };
-    }
+  // 2. unpaired $$ math block: show quiet source text until close (escaped
+  //    \$$ and code-span / closed-fence `$$` tokens never toggle math state)
+  const math = scanDoubleDollarMath(raw);
+  if (math.inMath && math.lastOpenIndex >= 0) {
+    return {
+      kind: "math",
+      beforeMarkdown: raw.slice(0, math.lastOpenIndex),
+      source: raw.slice(math.lastOpenIndex),
+    };
   }
 
   // 3. unclosed inline link on last line: keep label + prior text visible

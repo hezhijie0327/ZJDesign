@@ -5,6 +5,7 @@ import { Children, isValidElement, type ReactNode, useRef } from "react";
 import { useImgFallback } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { codeTextOf, MD, MermaidBlock } from "../../markdown/index.ts";
+import { MarkdownTable } from "../../markdown/MarkdownTable/index.ts";
 import { CITE_CHIP_PHANTOM, cn, HOVER_CHIP } from "../../styles/index.ts";
 import { sourceByNumber } from "../citations.ts";
 import { useCopyToast } from "../copy.ts";
@@ -206,12 +207,11 @@ export function markdownComponents(
       ) : (
         <section className={className}>{children}</section>
       ),
-    table: ({ children }) => (
-      // a wide table scrolls INSIDE its block (same language as the code
-      // blocks) — a bare table's min-content width would push the whole
-      // page into a horizontal pan on narrow screens
-      <div className={MD.tableWrap} dir="auto">
-        <table className={MD.table}>{children}</table>
+    table: (props: MdProps) => (
+      // Shared MarkdownTable: wide tables scroll inside their own track AND
+      // offer copy-as-Markdown (answers and research reports alike).
+      <div dir="auto">
+        <MarkdownTable node={(props as { node?: unknown }).node}>{props.children}</MarkdownTable>
       </div>
     ),
   };

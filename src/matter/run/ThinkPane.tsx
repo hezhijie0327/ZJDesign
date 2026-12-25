@@ -1,0 +1,66 @@
+import type { ReactNode } from "react";
+
+import { CopyButton } from "../../elements/CopyButton/index.ts";
+import { useStreamReveal } from "../../hooks/useStreamReveal.ts";
+import { useTailFollow } from "../../hooks/useTailFollow.ts";
+import { useZjT } from "../../i18n/index.ts";
+import { cn, READ_PANE } from "../../styles/index.ts";
+
+export interface ThinkPaneProps {
+  /** true while the reasoning stream is still growing */
+  active: boolean;
+  text: string;
+  /** max-height utility on the scroll pane (default "max-h-40", ZJSearch ThinkScroll tier) */
+  maxHeightClassName?: string;
+  /** tail-follow while active (default true) */
+  autoScroll?: boolean;
+  className?: string;
+  /** Optional rich renderer for the smooth-revealed text (defaults to plain text) */
+  renderText?: (text: string) => ReactNode;
+}
+
+/** The ONE machine-voice reasoning pane shared by chat ThinkBlock and
+ *  ai ThinkScroll: READ_PANE ground (12px muted ink on surface-2), jitter-buffer
+ *  smooth reveal, tail-follow that yields to reader scroll, live fade mask +
+ *  slim caret, and the family CopyButton corner chip on hover. */
+export function ThinkPane({
+  active,
+  text,
+  maxHeightClassName = "max-h-40",
+  autoScroll = true,
+  className,
+  renderText,
+}: ThinkPaneProps) {
+  const t = useZjT();
+  const { onScroll, ref } = useTailFollow<HTMLDivElement>(active && autoScroll);
+  const trimmed = text.trim();
+  const smooth = useStreamReveal(trimmed, !active, "balanced");
+  return (
+    <div className={cn("group/think relative min-w-0", className)}>
+      <div
+        aria-busy={active || undefined}
+        className={cn(
+          READ_PANE,
+          "overflow-y-auto overscroll-contain px-3 text-ink-3",
+          maxHeightClassName,
+          active && "zjs-think-live-mask",
+        )}
+        dir="auto"
+        onScroll={onScroll}
+        ref={ref}
+      >
+        {renderText ? renderText(smooth) : smooth}
+        {active ? <span aria-hidden="true" className="zj-think-caret" /> : null}
+      </div>
+      {trimmed ? (
+        <CopyButton
+          className="pointer-events-none absolute end-2 top-2 grid size-7 place-items-center rounded-lg bg-surface/90 text-ink-3 opacity-0 transition-opacity hover:text-ink focus-visible:pointer-events-auto focus-visible:opacity-100 group-hover/think:pointer-events-auto group-hover/think:opacity-100 group-focus-within/think:pointer-events-auto group-focus-within/think:opacity-100 [&>svg]:size-3.5"
+          label={t("copy")}
+          shape="square"
+          size="sm"
+          value={trimmed}
+        />
+      ) : null}
+    </div>
+  );
+}

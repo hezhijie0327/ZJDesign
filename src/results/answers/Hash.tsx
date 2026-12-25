@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { ClickToCopy } from "../../elements/CopyButton/CopyButton.tsx";
+import { ClickToCopy } from "../../elements/CopyButton/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { cn, MONO_CHIP_TOUCH } from "../../styles/index.ts";
 import type { DirectAnswerData } from "../types.ts";

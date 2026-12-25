@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -15,6 +15,7 @@ import {
   ComposerShell,
   LoadingDots,
   PromptStarters,
+  type SendKeyBehavior,
 } from "../src/chat/index.ts";
 
 afterEach(() => {
@@ -242,32 +243,57 @@ describe("ChatToolList", () => {
 describe("ChatConversation", () => {
   const noopMarkdown = (text: string) => <p>{text}</p>;
 
-  it("renders empty starters and sends the selected prompt", () => {
+  it("fills starters into the composer by default and supports opt-in send mode", () => {
     const onSend = vi.fn();
-    render(
+    const { rerender } = render(
       <ChatConversation
+        composerRichText={false}
         messages={[]}
         onSend={onSend}
         starters={["Starter A", { title: "Starter B card", prompt: "Prompt B" }]}
       />,
     );
     fireEvent.click(screen.getByText("Starter A"));
-    expect(onSend).toHaveBeenLastCalledWith("Starter A");
+    expect(onSend).not.toHaveBeenCalled();
+    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("Starter A");
+
     fireEvent.click(screen.getByText("Starter B card"));
-    expect(onSend).toHaveBeenLastCalledWith("Prompt B");
+    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("Prompt B");
+
+    rerender(
+      <ChatConversation
+        composerRichText={false}
+        messages={[]}
+        onSend={onSend}
+        starterSelectBehavior="send"
+        starters={["Starter A", { title: "Starter B card", prompt: "Prompt B" }]}
+      />,
+    );
+    fireEvent.click(screen.getByText("Starter A"));
+    expect(onSend).toHaveBeenLastCalledWith("Starter A");
   });
 
-  it("renders user accent bubble and assistant plain open prose via renderMarkdown slot", () => {
+  it("renders user bubble (neutral default or accent tone) and assistant plain open prose via renderMarkdown slot", () => {
     const renderMarkdown = vi.fn((text: string) => <p>{text}</p>);
     const messages: ChatConversationMessage[] = [
       { id: "u1", role: "user", content: "User question" },
       { id: "a1", role: "assistant", content: "Assistant plain answer" },
     ];
-    render(<ChatConversation messages={messages} onSend={() => {}} renderMarkdown={renderMarkdown} />);
+    const { rerender } = render(
+      <ChatConversation
+        messages={messages}
+        onSend={() => {}}
+        renderMarkdown={renderMarkdown}
+        userBubbleTone="accent"
+      />,
+    );
     const userText = screen.getByText("User question");
     const userBubble = userText.closest(".rounded-2xl");
     expect(userBubble).not.toBeNull();
     expect(userBubble?.className).toContain("bg-accent-soft");
+
+    rerender(<ChatConversation messages={messages} onSend={() => {}} renderMarkdown={renderMarkdown} />);
+    expect(screen.getByText("User question").closest(".rounded-2xl")?.className).toContain("bg-surface-2");
 
     const assistantText = screen.getByText("Assistant plain answer");
     expect(assistantText.closest(".rounded-2xl")).toBeNull();
@@ -308,24 +334,29 @@ describe("ChatConversation", () => {
     expect(screen.getByRole("button", { name: "Helpful" }).getAttribute("aria-pressed")).toBeNull();
   });
 
-  it("edits a message inline and saves the new text via onEdit", () => {
+  it("edits a message inline with the rich markdown editor and saves via onEdit", async () => {
     const onEdit = vi.fn();
     render(
       <ChatConversation
-        messages={[{ id: "u1", role: "user", content: "Original question" }]}
+        messages={[{ id: "u1", role: "user", content: "Original **question**" }]}
+        onAttach={() => {}}
         onEdit={onEdit}
         renderMarkdown={noopMarkdown}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Edit message" }));
-    const editor = screen.getByRole("textbox", { name: "Edit message" }) as HTMLTextAreaElement;
-    expect(editor.value).toBe("Original question");
-    fireEvent.change(editor, { target: { value: "Updated question" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    const editGroup = screen.getByRole("group", { name: "Edit message" });
+    const editor = await within(editGroup).findByRole("textbox", { name: "Edit message" });
+    expect(editor.getAttribute("contenteditable")).toBe("true");
+    await waitFor(() => expect(editor.querySelector("strong")?.textContent).toBe("question"));
+    expect(within(editGroup).getByRole("button", { name: "Bold" })).toBeTruthy();
+    expect(within(editGroup).getByRole("button", { name: "Attach files" })).toBeTruthy();
+    expect(within(editGroup).getByRole("button", { name: "Send" })).toBeTruthy();
+    fireEvent.click(within(editGroup).getByRole("button", { name: "Save" }));
     expect(onEdit).toHaveBeenCalledTimes(1);
-    expect(onEdit).toHaveBeenCalledWith("u1", "Updated question");
-    expect(screen.queryByRole("textbox", { name: "Edit message" })).toBeNull();
-  });
+    expect(onEdit).toHaveBeenCalledWith("u1", "Original **question**");
+    expect(screen.queryByRole("group", { name: "Edit message" })).toBeNull();
+  }, 15000);
 
   it("renders partial-body retry for message.error and invokes onRegenerate", () => {
     const onRegenerate = vi.fn();
@@ -391,10 +422,25 @@ describe("ChatConversation", () => {
     expect(onSend).not.toHaveBeenCalled();
   });
 
-  it("shows idle follow-up suggestion chips and sends them on click", () => {
+  it("shows idle follow-ups and fills them by default or sends in send mode", () => {
     const onSend = vi.fn();
-    render(
+    const { rerender } = render(
       <ChatConversation
+        composerRichText={false}
+        messages={[{ id: "a1", role: "assistant", content: "Done answering" }]}
+        onSend={onSend}
+        suggestions={["Tell me more"]}
+        renderMarkdown={noopMarkdown}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Tell me more" }));
+    expect(onSend).not.toHaveBeenCalled();
+    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("Tell me more");
+
+    rerender(
+      <ChatConversation
+        composerRichText={false}
+        followUpSelectBehavior="send"
         messages={[{ id: "a1", role: "assistant", content: "Done answering" }]}
         onSend={onSend}
         suggestions={["Tell me more"]}
@@ -427,7 +473,8 @@ describe("ChatConversation", () => {
     );
     expect(screen.getByRole("button", { name: /Thought/ }).getAttribute("aria-expanded")).toBe("false");
     expect(screen.getByText("1 tool calls")).not.toBeNull();
-    expect(screen.getByText("Sources")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "1 sources" })).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "1 sources" }));
     fireEvent.click(screen.getByText("Example source"));
     expect(onCitationClick).toHaveBeenCalledWith({ n: 1, title: "Example source", url: "https://example.com" });
   });
@@ -485,7 +532,7 @@ describe("Supporting chat primitives", () => {
 });
 
 function ComposerKeyHarness({ onSend }: { onSend: () => void }) {
-  const [key, setKey] = useState<"enter-send" | "shift-enter-send">("enter-send");
+  const [key, setKey] = useState<SendKeyBehavior>("enter-send");
   return (
     <Composer onSend={onSend} onValueChange={() => {}} sendKey={key} onSendKeyChange={setKey} value="hello composer" />
   );

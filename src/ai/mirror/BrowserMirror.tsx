@@ -19,7 +19,7 @@ import { StatusChip } from "../../atoms/Badge/StatusChip.tsx";
 import { IconButton } from "../../atoms/IconButton/index.ts";
 import { useExitPresence } from "../../hooks/useExitPresence.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { RunHeader } from "../../matter/run/RunHeader.tsx";
+import { RunHeader } from "../../matter/run/index.ts";
 import { MonitorFrame } from "../../media/MonitorFrame.tsx";
 import { CHIP_SOLID_SM, cn, GLASS_STRONG, PRESS } from "../../styles/index.ts";
 import { postBrowserInput } from "../browserInput.ts";

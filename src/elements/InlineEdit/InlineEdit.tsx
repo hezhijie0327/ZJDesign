@@ -1,5 +1,5 @@
 import { Check, X } from "lucide-react";
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { AutoGrowTextarea } from "../../atoms/AutoGrowTextarea/index.ts";
 import { IconButton } from "../../atoms/IconButton/index.ts";
 import { useZjT } from "../../i18n/index.ts";
@@ -22,6 +22,10 @@ export interface InlineEditProps {
   maxLength?: number;
   /** Extra classes on the wrapping row */
   className?: string;
+  /** Optional footer render prop (draft, commit). When provided the field
+   *  stacks above the custom footer instead of the default check/close icons,
+   *  keeping InlineEdit's focus/select and Escape / Ctrl/Cmd+Enter contract. */
+  footer?: (draft: string, commit: () => void) => ReactNode;
 }
 
 /** The family inline editor: a border-line field that only turns accent
@@ -39,6 +43,7 @@ export function InlineEdit({
   autoGrow = false,
   maxLength,
   className,
+  footer,
 }: InlineEditProps) {
   const t = useZjT();
   const [draft, setDraft] = useState(value);
@@ -77,6 +82,29 @@ export function InlineEdit({
     "min-w-0 flex-1 rounded-field border bg-surface text-control text-ink outline-none",
     INPUT_IDLE,
   );
+
+  if (footer) {
+    return (
+      <div className={cn("flex w-full flex-col gap-2", className)}>
+        <div className="flex w-full items-start gap-1.5">
+          <AutoGrowTextarea
+            aria-label={label}
+            className={cn(fieldClass, "px-2.5 py-1.5 text-base leading-relaxed")}
+            dir="auto"
+            maxLength={maxLength}
+            onChange={(event) => {
+              setDraft(event.target.value);
+            }}
+            onKeyDown={onKeyDown}
+            placeholder={placeholder}
+            ref={ref as React.Ref<HTMLTextAreaElement>}
+            value={draft}
+          />
+        </div>
+        {footer(draft, commit)}
+      </div>
+    );
+  }
 
   return (
     <div className={cn("flex w-full items-start gap-1.5", className)}>

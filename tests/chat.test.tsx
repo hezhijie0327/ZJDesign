@@ -36,7 +36,7 @@ describe("ThinkBlock", () => {
     render(<ThinkBlock streaming text="partial thought" />);
     const pane = screen.getByText(/partial thought/);
     expect(pane.className).toContain("whitespace-pre-wrap");
-    expect(pane.querySelector(".animate-pulse")).not.toBeNull();
+    expect(pane.querySelector(".zj-think-caret")).not.toBeNull();
     expect(screen.getByRole("button", { expanded: true }).textContent).toContain("Thinking");
   });
 

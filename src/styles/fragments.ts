@@ -551,11 +551,53 @@ export const BUBBLE_START = "rounded-bl-md";
 export const BUBBLE_END = "ml-auto rounded-br-md";
 /** The user's face (accent-soft ground) */
 export const BUBBLE_ACCENT = "bg-accent-soft";
+/** Quiet neutral warm-grey user bubble face (no border, symmetric corners) */
+export const BUBBLE_NEUTRAL = "bg-surface-2 text-ink";
 /** The assistant's answer face (hairline + page ground) */
 export const BUBBLE_PAPER = "border border-line bg-bg leading-6";
 /** Delegated sub-agent chip (think rows / call rows / pending rows) */
 export const AGENT_CHIP =
   "inline-flex shrink-0 items-center rounded-full border border-accent/40 bg-accent-soft px-1.5 text-micro text-accent";
+
+/** Hover-revealed message toolbar: hidden & click-transparent until the row
+ *  (or a child focus / open popover) is active; always visible on coarse
+ *  pointers. Pair with `group` on the message row. */
+export const MESSAGE_ACTIONS_REVEAL =
+  "pointer-events-none opacity-0 transition-opacity dur-base group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-has-[[data-popup-open]]:pointer-events-auto group-has-[[data-popup-open]]:opacity-100 [@media(pointer:coarse)]:pointer-events-auto [@media(pointer:coarse)]:opacity-100";
+
+/** Quiet process / reasoning disclosure trigger on open paper. */
+export const CHAT_DISCLOSURE_ROW =
+  "inline-flex max-w-full items-center gap-1.5 rounded-field text-xs text-ink-3 transition-colors dur-base hover:text-ink-2";
+
+/** Left hairline guide rail for expanded process timelines / steps. */
+export const CHAT_TIMELINE_RAIL = "ml-2 border-l border-line pl-3";
+
+/** Opaque paper tray card docking seamlessly onto the composer's top edge
+ *  (paper = resting context; glass stays on floating lenses only). */
+export const CHAT_TRAY = "border-b border-line bg-surface";
+
+/** Seamless upper tray when another tray is docked directly above it. */
+export const CHAT_TRAY_STACKED = "rounded-t-none";
+
+/** Floating optical-glass run-status lens hovering above the composer (the
+ *  only floating glass pill in the composer dock). */
+export const CHAT_STATUS_LENS = cn(GLASS_STRONG, "flex items-center gap-2 rounded-full px-3 py-1 text-xs text-ink-2");
+
+/** Solid ink Stop stamp (paired with the amber Send stamp). */
+export const SEND_BTN_STOP =
+  "grid size-9 shrink-0 place-items-center rounded-full bg-ink text-bg shadow-card transition-transform dur-base ease-spring hover:shadow-pop active:scale-[0.975] active:dur-press disabled:pointer-events-none disabled:opacity-40";
+
+/** Inline prose link inside chat answers (mirrors MD.a, defined here so
+ *  ./chat never statically imports ./markdown). */
+/** Active label text sheen (thinking / running tool status sweep; pair with
+ *  motion gating — CSS also collapses under prefers-reduced-motion). */
+export const SHIMMER_TEXT = "zjs-shimmer-text";
+
+/** Completed-sentence ticker roll (key by the committed sentence text). */
+export const STREAM_ROLL = "zjs-stream-roll";
+
+export const CHAT_INLINE_LINK =
+  "font-medium text-accent underline decoration-1 underline-offset-4 transition-colors hover:text-accent-hover";
 
 /* ---- results-area vocabulary (the AI surfaces' shared fragments) ---- */
 

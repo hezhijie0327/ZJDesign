@@ -41,9 +41,9 @@ export const MD = {
   code: "rounded-field bg-surface-2 px-1.5 py-0.5 font-mono text-[0.875em] text-accent-hover",
   pre: "mt-3 overflow-x-auto rounded-field border border-line bg-surface-2 p-3 font-mono text-[0.875em] leading-relaxed text-ink",
   tableWrap: "zjs-md-table my-3 overflow-x-auto",
-  table: "w-full border-collapse text-[0.875em]",
-  th: "break-words border-b border-line px-2.5 py-1.5 text-start font-semibold text-ink",
-  td: "break-words border-b border-line/70 px-2.5 py-1.5 align-top",
+  table: "w-max min-w-full border-collapse text-[0.875em]",
+  th: "min-w-28 break-words border-b border-line px-2.5 py-1.5 text-start font-semibold text-ink last:pe-10",
+  td: "min-w-28 break-words border-b border-line/70 px-2.5 py-1.5 align-top",
   dt: "mt-3 font-medium text-ink",
   dd: "ms-5 text-ink-2",
   /** ==mark==: the family marker-strip emphasis (§5.1, paper.css

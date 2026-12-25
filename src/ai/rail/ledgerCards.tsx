@@ -2,9 +2,9 @@
 
 import { Check, CircleHelp, NotebookPen, Swords } from "lucide-react";
 import { CapMoreButton } from "../../elements/CapList/index.ts";
-import { Collapse } from "../../elements/Collapse/Collapse.tsx";
+import { Collapse } from "../../elements/Collapse/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { RunHeader } from "../../matter/run/RunHeader.tsx";
+import { RunHeader } from "../../matter/run/index.ts";
 import { CHIP_ACCENT, cn, PRESS } from "../../styles/index.ts";
 import { InlineCiteText } from "../citeText.tsx";
 import type { LedgerFact, LedgerGap } from "../types.ts";

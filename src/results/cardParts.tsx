@@ -17,9 +17,9 @@ import {
 import { type ReactNode, useId, useState } from "react";
 import { newTabLinkProps } from "../ai/url.ts";
 import { FaviconMark } from "../atoms/Favicon/index.ts";
-import { Skeleton } from "../atoms/Skeleton/Skeleton.tsx";
-import { CapChip } from "../elements/CapList/CapChip.tsx";
-import { Collapse } from "../elements/Collapse/Collapse.tsx";
+import { Skeleton } from "../atoms/Skeleton/index.ts";
+import { CapChip } from "../elements/CapList/index.ts";
+import { Collapse } from "../elements/Collapse/index.ts";
 import { useCapExpand, useImgFallback } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { formatDate, formatLength, formatScore } from "../lib/format.ts";

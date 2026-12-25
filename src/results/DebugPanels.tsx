@@ -27,9 +27,9 @@ import { type ReactNode, useState } from "react";
 import { useCopyToast } from "../ai/copy.ts";
 import { downloadResults } from "../ai/export.ts";
 import { isModifiedClick } from "../ai/url.ts";
-import { Meter } from "../atoms/Meter/Meter.tsx";
-import { Collapse } from "../elements/Collapse/Collapse.tsx";
-import { toast } from "../elements/Toast/toast.ts";
+import { Meter } from "../atoms/Meter/index.ts";
+import { Collapse } from "../elements/Collapse/index.ts";
+import { toast } from "../elements/Toast/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { round1 } from "../lib/format.ts";
 import {
