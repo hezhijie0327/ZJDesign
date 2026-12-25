@@ -22,6 +22,8 @@ export const enAi = {
   ai_deliverable_pending: "committing…",
   ai_deliverable_report: "report",
   ai_deliverable_row: "Deliverable shape",
+  ai_direct_answer_pending: "answering…",
+  ai_direct_answer_row: "Direct answer",
   ai_engine_info_bang: "Held-back engines · a !bang reaches them ({n})",
   ai_engine_info_done: "{n} engines available",
   ai_engine_info_paid: "API-billed",

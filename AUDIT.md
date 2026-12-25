@@ -113,7 +113,7 @@ open http://127.0.0.1:8888/zjsearch/debug/thread
 ```
 
 - Walk the scenario dropdown at minimum through: 报告写作 (report
-  container), 确定性工具 (the 19 views' rendering), 浏览器操作 (mirror
+  container), 确定性工具 (the 20 views' rendering), 浏览器操作 (mirror
   chrome), 澄清门 (awaiting). The simulator replays wire-event scripts
   through the real fold — if it cannot show a state, the UI cannot render
   it.

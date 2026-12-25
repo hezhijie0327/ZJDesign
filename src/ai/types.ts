@@ -271,7 +271,8 @@ export interface AiSearchCall {
     | "browse"
     | "delegate_research"
     | "message_subtask"
-    | "set_deliverable";
+    | "set_deliverable"
+    | "direct_answer";
   /** mcp rows: the server-scoped tool label (without the namespace);
       memory rows: "save" | "search" | "update" | "forget" | "reinforce" */
   name?: string;
@@ -284,7 +285,8 @@ export interface AiSearchCall {
   status: "pending" | "ok" | "error" | "interrupted" | "duplicate" | "approval";
   /** search_web: result count */
   n?: number;
-  /** browse read: characters of readable content returned */
+  /** browse read: characters of readable content returned;
+      direct_answer: characters of the submitted answer (the row's metric) */
   chars?: number;
   /** browse rows: the page state the action left the session on --
       the row's expansion renders it as the location line */

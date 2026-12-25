@@ -282,3 +282,24 @@ describe("ResultCellView full summary & DirectAnswerCard", () => {
     expect(screen.getByText("#7")).toBeTruthy();
   });
 });
+
+describe("direct_answer row", () => {
+  const props = (partial: Partial<AiSearchCall>) => ({
+    call: { id: 1, tool: "direct_answer", q: "", category: "", status: "ok", ...partial } as AiSearchCall,
+    results: [],
+    t,
+  });
+
+  it("is one line: the label and the answer's length, never a fold", () => {
+    const view = TOOL_VIEWS.direct_answer;
+    expect(view.label(props({ chars: 286 }))).toBe("直接回答");
+    expect(view.metric(props({ chars: 286 }))).toBe("286 字");
+    expect(view.expandable?.(props({ chars: 286 }))).toBe(false);
+  });
+
+  it("reads answering while pending and shows no metric without a length", () => {
+    const view = TOOL_VIEWS.direct_answer;
+    expect(view.metric(props({ status: "pending" }))).toBe("作答中…");
+    expect(view.metric(props({}))).toBeNull();
+  });
+});

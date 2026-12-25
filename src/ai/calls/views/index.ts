@@ -6,6 +6,7 @@ export { buildTableView } from "./buildTable.tsx";
 export { calculateView } from "./calculate.tsx";
 export { calendarView } from "./calendar.tsx";
 export { delegateResearchView } from "./delegateResearch.tsx";
+export { directAnswerView } from "./directAnswer.tsx";
 export { evaluateView } from "./evaluate.tsx";
 export { inspectImageView } from "./inspectImage.tsx";
 export { listEnginesView } from "./listEngines.tsx";

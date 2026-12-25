@@ -8,6 +8,7 @@ import { buildTableView } from "./views/buildTable.tsx";
 import { calculateView } from "./views/calculate.tsx";
 import { calendarView } from "./views/calendar.tsx";
 import { delegateResearchView } from "./views/delegateResearch.tsx";
+import { directAnswerView } from "./views/directAnswer.tsx";
 import { evaluateView } from "./views/evaluate.tsx";
 import { inspectImageView } from "./views/inspectImage.tsx";
 import { listEnginesView } from "./views/listEngines.tsx";
@@ -45,4 +46,5 @@ export const TOOL_VIEWS: Record<AiSearchCall["tool"], ToolView> = {
   delegate_research: delegateResearchView,
   message_subtask: messageSubtaskView,
   set_deliverable: setDeliverableView,
+  direct_answer: directAnswerView,
 };

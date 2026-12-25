@@ -24,6 +24,8 @@ export const zhAi = {
   ai_deliverable_pending: "确认中…",
   ai_deliverable_report: "报告",
   ai_deliverable_row: "输出形态",
+  ai_direct_answer_pending: "作答中…",
+  ai_direct_answer_row: "直接回答",
   ai_engine_info_bang: "保留引擎 · !bang 直达（{n} 个）",
   ai_engine_info_done: "{n} 个引擎可用",
   ai_engine_info_paid: "API 计费",
