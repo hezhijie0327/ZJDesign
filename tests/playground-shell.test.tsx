@@ -60,4 +60,17 @@ describe("Playground shell & i18n behavior", () => {
     await waitFor(() => expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("i18n 实验室"));
     expect(document.documentElement.lang).toBe("zh-CN");
   });
+
+  it("mounts GiscusCommentsDemo with ZJBlog's live config instead of the placeholder card", async () => {
+    localStorage.setItem("zj-design-lang", "zh");
+    window.location.hash = "#/feedback/giscus-comments";
+    renderShell();
+
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Giscus 评论区"), {
+      timeout: 4000,
+    });
+    const section = (await screen.findByRole("heading", { name: "评论与讨论" }, { timeout: 4000 })).closest("section");
+    expect(section).not.toBeNull();
+    expect(section?.textContent).not.toContain("评论区准备中");
+  });
 });

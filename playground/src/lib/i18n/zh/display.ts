@@ -52,7 +52,8 @@ export const zhDisplay = {
   "demo.display.postList": "带镂空日期水印的编辑态文章列表、标签行、返回链接与查看全部入口。",
   "demo.display.authorCard": "撕边白纸信件署名卡：单角胶带、头像兜底与 CC 邮戳。",
   "demo.display.notFound": "家族通用 404 / 资源不存在撕边纸条提示页（支持链接或按钮回调）。",
-  "demo.display.giscusComments": "进视口惰性加载、明暗实时跟随的 GitHub Discussions 评论组件与未配置占位卡。",
+  "demo.display.giscusComments":
+    "沿用 ZJBlog 的 ZJGiscus 仓库与 Announcements 分类：进视口惰性加载，明暗主题经自托管样式表实时跟随。",
   "demo.display.typeSerif": "18px serif 强调——编辑语态",
   "demo.display.typeBody": "16px 正文——阅读字号",
   "demo.display.typeMeta": "12px meta 下限——时间戳与标注",

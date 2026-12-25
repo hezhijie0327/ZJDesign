@@ -13,6 +13,14 @@ const src = (p: string) => fileURLToPath(new URL(`../src/${p}`, import.meta.url)
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    // Same as ZJBlog: the cross-origin giscus.app iframe fetches the self-hosted
+    // /giscus-*.css themes via <link crossorigin="anonymous"> and needs ACAO back.
+    // Production serves the same header via public/_headers on Workers Static Assets.
+    cors: {
+      origin: [/^https?:\/\/(?:(?:[^:]+\.)?localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/, "https://giscus.app"],
+    },
+  },
   resolve: {
     alias: [
       { find: "@hezhijie0327/zjdesign/brand", replacement: src("brand/index.ts") },

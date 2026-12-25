@@ -1,0 +1,163 @@
+/*! ZJBlog giscus theme (dark). Complete definitions for every variable
+ *  consumed by giscus's current stylesheets (104 of them, old and new primer
+ *  naming coexisting), with values mapped from ZJBlog design tokens
+ *  (DESIGN.md §3). Note that giscus's official theme files do not yet cover
+ *  the new variables (--color-text-* / --color-bg-* / --color-border-primary
+ *  etc.); when undefined, border-color falls back to currentColor and
+ *  backgrounds fall back to transparent, which breaks the comments section —
+ *  this file is the single override source; after upgrading giscus, check its
+ *  stylesheet's variable consumption list and fill in any gaps.
+ *  Site light/dark flips via html.dark; the light/dark pair is switched by
+ *  GiscusComments. */
+
+main {
+  /* Foreground */
+  --color-fg-default: #eee9de;
+  --color-fg-muted: #b4aea1;
+  --color-fg-subtle: #a39d90;
+  --color-text-primary: #eee9de;
+  --color-text-secondary: #b4aea1;
+  --color-text-tertiary: #a39d90;
+  --color-text-link: #ebc264;
+  --color-text-success: #3fb950;
+  --color-text-danger: #f85149;
+
+  /* Background (three surface tiers from warm black desk to warm charcoal) */
+  --color-canvas-default: #1f1d19;
+  --color-canvas-subtle: #2a2722;
+  --color-canvas-inset: #161512;
+  --color-canvas-overlay: #2a2722;
+  --color-bg-primary: #1f1d19;
+  --color-bg-secondary: #2a2722;
+  --color-bg-tertiary: #2a2722;
+  --color-bg-canvas: #1f1d19;
+  --color-bg-canvas-inset: #161512;
+  --color-bg-overlay: #2a2722;
+  --color-bg-info: rgb(235 194 100 / 10%);
+  --color-neutral-muted: rgb(238 233 222 / 10%);
+  --color-hidden-text-expander-bg: #2a2722;
+
+  /* Borders */
+  --color-border-default: #3c372e;
+  --color-border-muted: #3c372e;
+  --color-border-primary: #3c372e;
+  --color-border-secondary: #3c372e;
+  --color-border-tertiary: #3c372e;
+  --color-label-border: #3c372e;
+
+  /* Buttons */
+  --color-btn-text: #eee9de;
+  --color-btn-bg: #2a2722;
+  --color-btn-border: #3c372e;
+  --color-btn-hover-bg: #3c372e;
+  --color-btn-hover-border: #3c372e;
+  --color-btn-active-bg: #3c372e;
+  --color-btn-active-border: #3c372e;
+  --color-btn-shadow: 0 0 transparent;
+  --color-btn-inset-shadow: 0 0 transparent;
+
+  /* Primary button (site amber gold fill) */
+  --color-btn-primary-text: #21180a;
+  --color-btn-primary-bg: #e6b94a;
+  --color-btn-primary-border: #e6b94a;
+  --color-btn-primary-hover-bg: #efc661;
+  --color-btn-primary-hover-border: #efc661;
+  --color-btn-primary-selected-bg: #efc661;
+  --color-btn-primary-selected-shadow: 0 0 transparent;
+  --color-btn-primary-shadow: 0 0 transparent;
+  --color-btn-primary-inset-shadow: 0 0 transparent;
+  --color-btn-primary-disabled-text: #21180a;
+  /* Disabled state = accent-strong mixed opaquely toward the surface color
+     (dark 50%) — no alpha: translucent gold over the dark paper base turns
+     into a muddy olive */
+  --color-btn-primary-disabled-bg: #836b32;
+  --color-btn-primary-disabled-border: #836b32;
+
+  /* Accent and status */
+  --color-accent-fg: #ebc264;
+  --color-accent-emphasis: #e6b94a;
+  --color-accent-muted: rgb(235 194 100 / 40%);
+  --color-accent-subtle: rgb(235 194 100 / 10%);
+  --color-success-fg: #3fb950;
+  --color-attention-fg: #e8ad4a;
+  --color-attention-muted: rgb(230 185 74 / 40%);
+  --color-attention-subtle: rgb(230 185 74 / 15%);
+  --color-danger-fg: #f85149;
+  --color-danger-muted: rgb(229 83 75 / 40%);
+  --color-danger-subtle: rgb(229 83 75 / 10%);
+
+  /* Segmented control (oldest/newest sorting) and emoji reactions */
+  --color-segmented-control-bg: rgb(238 233 222 / 10%);
+  --color-segmented-control-button-bg: #2a2722;
+  --color-segmented-control-button-selected-border: #686257;
+  --color-action-list-item-default-hover-bg: rgb(238 233 222 / 6%);
+  --color-social-reaction-bg-hover: #3c372e;
+  --color-social-reaction-bg-reacted-hover: rgb(235 194 100 / 18%);
+
+  /* Input boxes */
+  --color-input-bg: #1f1d19;
+  --color-input-border: #3c372e;
+  --color-input-contrast-bg: #2a2722;
+
+  /* Misc */
+  --color-auto-gray-7: #b4aea1;
+  --color-diff-blob-num-text: #a39d90;
+  --color-diff-blob-num-hover-text: #eee9de;
+  --color-box-border-info: rgb(235 194 100 / 40%);
+  --color-border-info: rgb(235 194 100 / 40%);
+
+  /* Code highlighting inside comments (GitHub prettylights semantic colors,
+     keeping the official values) */
+  --color-prettylights-syntax-comment: #8b949e;
+  --color-prettylights-syntax-constant: #79c0ff;
+  --color-prettylights-syntax-entity: #d2a8ff;
+  --color-prettylights-syntax-storage-modifier-import: #c9d1d9;
+  --color-prettylights-syntax-entity-tag: #7ee787;
+  --color-prettylights-syntax-keyword: #ff7b72;
+  --color-prettylights-syntax-string: #a5d6ff;
+  --color-prettylights-syntax-variable: #ffa657;
+  --color-prettylights-syntax-brackethighlighter-unmatched: #f85149;
+  --color-prettylights-syntax-invalid-illegal-text: #f0f6fc;
+  --color-prettylights-syntax-invalid-illegal-bg: #8e1519;
+  --color-prettylights-syntax-carriage-return-text: #f0f6fc;
+  --color-prettylights-syntax-carriage-return-bg: #b62324;
+  --color-prettylights-syntax-string-regexp: #7ee787;
+  --color-prettylights-syntax-markup-list: #f2cc60;
+  --color-prettylights-syntax-markup-heading: #1f6feb;
+  --color-prettylights-syntax-markup-italic: #c9d1d9;
+  --color-prettylights-syntax-markup-bold: #c9d1d9;
+  --color-prettylights-syntax-markup-deleted-text: #ffdcd7;
+  --color-prettylights-syntax-markup-deleted-bg: #67060c;
+  --color-prettylights-syntax-markup-inserted-text: #aff5b4;
+  --color-prettylights-syntax-markup-inserted-bg: #033a16;
+  --color-prettylights-syntax-markup-changed-text: #ffdfb6;
+  --color-prettylights-syntax-markup-changed-bg: #5a1e02;
+  --color-prettylights-syntax-markup-ignored-text: #c9d1d9;
+  --color-prettylights-syntax-markup-ignored-bg: #1158c7;
+  --color-prettylights-syntax-meta-diff-range: #d2a8ff;
+  --color-prettylights-syntax-brackethighlighter-angle: #8b949e;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #484f58;
+  --color-prettylights-syntax-constant-other-reference-link: #a5d6ff;
+}
+
+/* Pagination loader placeholder: the official one is a GitHub halftone image, not wanted here */
+main .pagination-loader-container {
+  background-image: none;
+}
+
+main .gsc-loading-image {
+  background-image: url("https://github.githubassets.com/images/mona-loading-dark.gif");
+}
+
+/* Branding takeover of the input box: giscus leaves the textarea background
+ * unset (falling back to browser defaults, which decouple from the palette in
+ * dark mode) and hardcodes the placeholder to cool gray #9ca3af — both clash
+ * with the site palette. */
+main .gsc-comment-box-textarea {
+  background-color: var(--color-input-bg);
+}
+
+main .gsc-comment-box-textarea::placeholder {
+  color: var(--color-fg-subtle);
+  opacity: 1;
+}

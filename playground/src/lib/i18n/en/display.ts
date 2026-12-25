@@ -54,7 +54,7 @@ export const enDisplay = {
     "Blank torn-edge letter signoff card with single corner tape, avatar fallback, and CC postmark.",
   "demo.display.notFound": "Family 404 / missing-resource notice paper with two corner tapes and paper-strip CTA.",
   "demo.display.giscusComments":
-    "Viewport-lazy GitHub Discussions widget synced to html.dark with unconfigured placeholder card.",
+    "Reuses ZJBlog's ZJGiscus repo and Announcements category: viewport-lazy GitHub Discussions synced to light/dark via self-hosted themes.",
   "demo.display.typeSerif": "18px serif accent — editorial voice",
   "demo.display.typeBody": "16px body — the reading size",
   "demo.display.typeMeta": "12px meta floor — timestamps, labels",

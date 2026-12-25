@@ -13,7 +13,7 @@ import {
   ViewAllLink,
 } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
-import { GiscusComments } from "@hezhijie0327/zjdesign/comments";
+import { GiscusComments, type GiscusConfig } from "@hezhijie0327/zjdesign/comments";
 import { StoryBar } from "@hezhijie0327/zjdesign/layout";
 import { Prose } from "@hezhijie0327/zjdesign/markdown";
 import { FailedImage } from "@hezhijie0327/zjdesign/media";
@@ -123,10 +123,19 @@ export function NotFoundDemo() {
   );
 }
 
+// Mirrors ZJBlog src/config/site.ts (`siteConfig.giscus`) — themes resolve to
+// /giscus-{light,dark}.css in playground/public (same self-hosted pair as ZJBlog).
+const BLOG_GISCUS = {
+  repo: "hezhijie0327/ZJGiscus",
+  repoId: "R_kgDOVj8x_A",
+  category: "Announcements",
+  categoryId: "DIC_kwDOVj8x_M4DKcp_",
+} satisfies GiscusConfig;
+
 export function GiscusCommentsDemo() {
   return (
     <DemoCard>
-      <GiscusComments category="" categoryId="" className="mt-0 border-t-0 pt-0" repo="" repoId="" routeKey="/demo" />
+      <GiscusComments {...BLOG_GISCUS} className="mt-0 border-t-0 pt-0" routeKey={window.location.pathname} />
     </DemoCard>
   );
 }
