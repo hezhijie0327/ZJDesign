@@ -1,0 +1,33 @@
+import type { ZjStringKey } from "../en.ts";
+
+// Domain wordbook module: aiDecision. Composed in zh.ts — do not edit generated counts by hand; add keys here.
+export const zhAiDecision = {
+  ai_dec_confidence: "置信度",
+  ai_dec_no: "否",
+  ai_dec_score: "评分",
+  ai_dec_yes: "是",
+  ai_decision_row: "决策模型",
+  ai_decision_running: "判定中…",
+  ai_dec_claim_check: "主张核验",
+  ai_dec_clarify_ask: "建议先确认方向",
+  ai_dec_clarify_clear: "无需确认方向",
+  ai_dec_clarify_gate: "方向预筛",
+  ai_dec_covered: "{a}/{b} 已覆盖",
+  ai_dec_coverage: "覆盖裁判",
+  ai_dec_depth_probe: "深度探针",
+  ai_dec_downgrade: "降档至 {mode}",
+  ai_dec_entity_coverage: "交付物实体",
+  ai_dec_evidence_check: "证据核验",
+  ai_dec_flagged: "{n} 项存疑",
+  ai_dec_judge: "模型判定",
+  ai_dec_opt_covered: "已覆盖",
+  ai_dec_opt_uncovered: "未覆盖",
+  ai_dec_outline: "报告大纲",
+  ai_dec_outline_entities: "{n} 个实体",
+  ai_dec_outline_sections: "{n} 节",
+  ai_dec_outline_uncovered: "{n} 个未覆盖",
+  ai_dec_passed: "{a}/{b} 通过",
+  ai_dec_plan_review: "计划审题",
+  ai_dec_sub: "子任务",
+  ai_dec_upgrade: "升档至 {mode}",
+} satisfies Partial<Record<ZjStringKey, string>>;

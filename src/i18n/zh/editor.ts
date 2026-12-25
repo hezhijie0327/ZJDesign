@@ -1,0 +1,31 @@
+import type { ZjStringKey } from "../en.ts";
+
+// Domain wordbook module: editor. Composed in zh.ts — do not edit generated counts by hand; add keys here.
+export const zhEditor = {
+  "editor.codeLanguage": "代码语言",
+  "editor.bold": "加粗",
+  "editor.italic": "斜体",
+  "editor.strike": "删除线",
+  "editor.code": "行内代码",
+  "editor.bulletList": "无序列表",
+  "editor.quote": "引用",
+  "editor.live": "实时渲染",
+  "editor.source": "纯源码",
+  "editor.language": "语言",
+  "editor.hr": "分割线",
+  "editor.table": "表格",
+  "editor.image": "图片",
+  "editor.imageAlt": "图片",
+  "editor.math": "数学公式",
+  "editor.footnote": "脚注",
+  "editor.linkText": "链接文字",
+  "editor.link": "链接",
+  "editor.h1": "一级标题",
+  "editor.h2": "二级标题",
+  "editor.h3": "三级标题",
+  "editor.orderedList": "有序列表",
+  "editor.taskList": "任务清单",
+  "editor.codeBlock": "代码块",
+  "editor.more": "更多格式",
+  "editor.linkPrompt": "链接地址",
+} satisfies Partial<Record<ZjStringKey, string>>;

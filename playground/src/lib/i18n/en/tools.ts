@@ -1,0 +1,33 @@
+// Domain wordbook module: tools. Composed in en.ts — do not edit generated counts by hand; add keys here.
+export const enTools = {
+  "demo.crypto.sealed": "The sealed-content demo — the envelope rides the page, the password opens it.",
+  "crypto.prompt": "This file is sealed. Enter the password to decrypt it in session memory.",
+  "crypto.passwordLabel": "Password",
+  "crypto.passwordPlaceholder": "Password",
+  "crypto.unlock": "Unlock",
+  "crypto.unlocked": "Unlocked — decrypted in session memory only",
+  "crypto.relock": "Seal it again",
+  "crypto.failed": "Wrong password — the content is unrecoverable",
+  "crypto.hint": "Demo password: ZJDesign",
+  "demo.crypto.unlockSubmit": "createUnlockSubmit wiring over the sealed envelope fixture.",
+  "demo.tokens.palette": "The color token table across light / dark / black tiers.",
+  "demo.tokens.spacing": "--card-gap and --section-gap — the layout rhythm tokens.",
+  "demo.tokens.motion": "The entrance animation set; replay re-mounts the chips.",
+  "demo.crypto.lockScreen": "Sealed-letter passphrase gate on torn-edge paper with reveal toggle and SEALED postmark.",
+  "crypto.submitWiring":
+    "createUnlockSubmit wiring: a wrong password resolves false, the right one unlocks through unlockCachedEnvelope.",
+  "crypto.submitUnlocked": "Envelope unlocked — submit resolved true and handed over the bundle.",
+  "crypto.submitLockAgain": "Lock again",
+  "crypto.submitFailed": "Wrong password — submit resolved false.",
+  "crypto.submitHint":
+    "Fixture envelope password: ZJDesign. Re-unlocking after a re-lock is instant (the bundle cache).",
+  // charts
+  "demo.tokens.spacingNote": "— layout rhythm tokens (cards within a section / sections apart)",
+  "demo.tokens.phiNote": "the φ ladder — live computed values and the step ratio",
+  "demo.tokens.specimen": "Warm paper",
+  "demo.tokens.phi": "Type, radius and durations off one φ geometry (DESIGN.md §9), read live from the document.",
+  "demo.tokens.motionNote": "Every run re-mounts the chips (key = nonce) so the entrance animation replays.",
+  "demo.tokens.replay": "▶ replay",
+  // virtual input
+  "demo.tokens.fragments": "Every string fragment from ./styles with live specimens and copyable class names.",
+} as const;
