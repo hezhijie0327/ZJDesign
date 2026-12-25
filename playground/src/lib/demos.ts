@@ -1532,6 +1532,13 @@ export const GROUPS: DemoGroup[] = [
         component: demo("media", "VideoPlayerDemo"),
       },
       {
+        id: "monitor-frame",
+        title: "MonitorFrame",
+        titleKey: "demoTitle.media.monitorFrame",
+        descKey: "demo.media.monitorFrame",
+        component: demo("media", "MonitorFrameDemo"),
+      },
+      {
         id: "embed",
         title: "MediaEmbed",
         descKey: "demo.media.embed",

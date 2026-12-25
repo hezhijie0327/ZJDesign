@@ -1,6 +1,6 @@
 import { type ButtonHTMLAttributes, forwardRef } from "react";
 
-import { cn, ICON_BTN } from "../../styles/index.ts";
+import { cn, ICON_BTN, ICON_BTN_SQUARE } from "../../styles/index.ts";
 
 /** The decorative status dot's tones: accent = working/unread, ok = done,
     danger = needs attention. */
@@ -20,6 +20,9 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   dotPulse?: boolean;
   /** md = 36px chrome tier (default), sm = 28px compact in-row tier */
   size?: "md" | "sm";
+  /** round = floating circle (default), square = rounded-field ghost button
+   *  for fixed frame chrome (monitor bars, media toolbars) */
+  shape?: "round" | "square";
 }
 
 const DOT_TONE: Record<IconButtonDotTone, string> = {
@@ -37,6 +40,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
     dot,
     dotPulse = false,
     size = "md",
+    shape = "round",
     className,
     type = "button",
     children,
@@ -53,7 +57,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       aria-pressed={expanded === undefined ? active || undefined : undefined}
       aria-expanded={expanded}
       className={cn(
-        ICON_BTN,
+        shape === "square" ? ICON_BTN_SQUARE : ICON_BTN,
         "relative",
         size === "sm" && "size-7",
         active && "bg-accent-soft text-accent hover:text-accent",

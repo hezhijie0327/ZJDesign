@@ -253,6 +253,42 @@ export const TOOLBAR =
 /** Toolbar divider dot between action groups */
 export const TOOLBAR_DIVIDER = "mx-0.5 h-5 w-px bg-line";
 
+/** Square icon button on the ICON_BTN physics: the fixed-frame tool chrome
+ *  tier (monitor bars, media toolbars, PanelHeader close) — `rounded-field`
+ *  instead of a floating circle. */
+export const ICON_BTN_SQUARE = cn(ICON_BTN, "rounded-field");
+
+/** Sticky-capable panel header row: opaque surface strip (never translucent
+ *  over scrolling body text), hairline seam, padding and slot alignment. */
+export const PANEL_HEADER =
+  "flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2.5";
+
+/** Flat monitor frame (BrowserLightbox grammar): ONE surface card around the
+ *  status strip, control bar, fixed-dark media well and optional bottom dock —
+ *  never stacked floating capsules over the picture. */
+export const MONITOR_FRAME =
+  "flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card data-[fullscreen]:rounded-none data-[fullscreen]:border-0 data-[fullscreen]:shadow-none";
+
+/** Monitor frame horizontal chrome strip (status strip or control bar):
+ *  opaque surface + bottom hairline seam above the media well. */
+export const MONITOR_BAR =
+  "flex shrink-0 items-center justify-between gap-2 border-b border-line bg-surface px-2.5 py-1.5";
+
+/** Monitor media well: fixed-dark `bg-black` ground (registered fixed-dark
+ *  letterbox exemption — stays black across light / dark / OLED palettes). */
+export const MONITOR_WELL = "relative min-h-0 flex-1 bg-black";
+
+/** ActionDock track: equal-width cells with even gutters (the border / surface
+ *  seam belongs to the hosting bar, e.g. MonitorFrame's dock slot). */
+export const ACTION_DOCK = "flex items-center gap-1 px-2 py-1.5";
+
+/** ActionDock cell: icon over 13px control label, press physics; the component
+ *  layers the active (`bg-accent-soft text-accent`) or idle tone on top. */
+export const ACTION_DOCK_ITEM = cn(
+  "flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-field px-2 text-control font-medium",
+  PRESS,
+);
+
 /** Status chip: mono, hairline, stage-safe. shrink-0: inside the chips pill
  *  the row scrolls horizontally instead of squeezing chips into two-line CJK
  *  wraps on narrow screens. */

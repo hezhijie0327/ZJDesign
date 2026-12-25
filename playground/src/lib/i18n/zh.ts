@@ -223,6 +223,8 @@ export const ZH: Record<StringKey, string> = {
   "demo.display.dossier": "解析后的简历纸：胶带纸卡、信头、数据条、条目与邮戳。",
   "demo.display.map": "包内 world-atlas 底图上的 travel-map 控制器：滚轮/双指/拖拽、按钮与逐站飞行重放。",
   "demo.media.camera": "getUserMedia 预览；授权与错误留在调用方。",
+  "demo.media.monitorFrame":
+    "一张平面监视器卡承载状态条/控制条、固定黑媒体井、overlay 与 ActionDock 插槽，配方形 IconButton 以及带吸顶标题的 Popover / MobileSheet。",
   "demo.layout.backToTop": "浮动回顶按钮（过折后固定在角落）。",
   "demo.layout.footer": "家族页脚：顶部细线分隔横带，居中展示 ink-3 版权信息。",
   "demo.layout.frame":
@@ -548,6 +550,7 @@ export const ZH: Record<StringKey, string> = {
   "demoTitle.markdown.toc": "目录组件",
   "demoTitle.media.audio": "音频播放器",
   "demoTitle.media.video": "视频播放器",
+  "demoTitle.media.monitorFrame": "监视器框",
   "demoTitle.media.embed": "网页嵌入",
   "demoTitle.media.camera": "摄像头预览",
   "demoTitle.tokens.palette": "调色板",

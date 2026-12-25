@@ -2,6 +2,7 @@
  *  components/index.ts (the compatibility barrel behind the package's
  *  main entry). */
 export { Accordion, type AccordionItem, type AccordionProps } from "./Accordion/index.ts";
+export { ActionDock, type ActionDockItem, type ActionDockProps } from "./ActionDock/index.ts";
 export { ActionIconGroup, type ActionIconGroupProps } from "./ActionIconGroup/index.ts";
 export { Alert, type AlertProps, type AlertTone } from "./Alert/index.ts";
 export { Anchor, type AnchorItem, type AnchorProps } from "./Anchor/index.ts";
@@ -86,6 +87,7 @@ export { MobileMenu, type MobileMenuProps } from "./MobileMenu/index.ts";
 export { Modal, type ModalProps } from "./Modal/index.ts";
 export { CompactPager, type CompactPagerProps } from "./Pagination/CompactPager.tsx";
 export { Pagination, type PaginationLabels, type PaginationProps } from "./Pagination/index.ts";
+export { PanelHeader, type PanelHeaderProps } from "./PanelHeader/index.ts";
 export { PaperSheet, type PaperSheetProps, type PaperTapeProps } from "./PaperSheet/index.ts";
 export { Popover, type PopoverProps } from "./Popover/index.ts";
 export {

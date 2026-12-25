@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 
 import { IconButton } from "../atoms/IconButton/index.ts";
 import { useOverlayPanel } from "../elements/Drawer/overlayPanel.ts";
+import { PanelHeader } from "../elements/PanelHeader/index.ts";
 import { useDialogFocus, useExitPresence } from "../hooks/index.ts";
 import { useScrollLock } from "../hooks/useScrollLock.ts";
 import { useZjT } from "../i18n/index.ts";
@@ -14,6 +15,9 @@ export interface MobileSheetProps {
   onClose: () => void;
   /** Accessible label of the bottom sheet dialog */
   label: string;
+  /** Optional visible PanelHeader title at the top of the sheet (sticky,
+   *  with a `data-dialog-close` close button); replaces the `showClose` row. */
+  title?: ReactNode;
   children: ReactNode;
   /** "menu" = strong-glass chrome SHEET (default); "content" = paper reading sheet */
   variant?: "menu" | "content";
@@ -35,6 +39,7 @@ export function MobileSheet({
   open,
   onClose,
   label,
+  title,
   children,
   variant = "menu",
   showClose = false,
@@ -96,7 +101,16 @@ export function MobileSheet({
           className,
         )}
       >
-        {showClose ? (
+        {title ? (
+          <PanelHeader
+            className="sticky top-0 z-10"
+            title={title}
+            onClose={() => {
+              if (!closing) onClose();
+            }}
+            closeLabel={closeLabel ?? t("misc.close")}
+          />
+        ) : showClose ? (
           <div className="flex items-center justify-end px-3 pt-2">
             <IconButton
               data-dialog-close=""

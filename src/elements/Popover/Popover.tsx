@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { useExitPresence, useScrollCue } from "../../hooks/index.ts";
 import { clampViewportX, FLOAT_MARGIN } from "../../lib/float.ts";
 import { cn, GLASS, MENU } from "../../styles/index.ts";
+import { PanelHeader } from "../PanelHeader/index.ts";
 
 export interface PopoverProps {
   open: boolean;
@@ -20,6 +21,9 @@ export interface PopoverProps {
   matchAnchorWidth?: boolean;
   /** Optional element id on the floating panel */
   id?: string;
+  /** Optional sticky PanelHeader title at the top of the popover (renders a
+   *  close button wired to `onClose`); omit for headerless menu popovers. */
+  title?: ReactNode;
   /** Portal host (defaults to document.body; pass a native <dialog> shown
    *  via showModal() so the panel shares the browser top layer) */
   container?: HTMLElement | null;
@@ -42,6 +46,7 @@ export function Popover({
   variant = "strong",
   matchAnchorWidth = false,
   id,
+  title,
   container,
   className,
   children,
@@ -206,6 +211,7 @@ export function Popover({
         className,
       )}
     >
+      {title ? <PanelHeader className="sticky top-0 z-10" title={title} onClose={onClose} /> : null}
       {children}
       {panelCue ? (
         <span

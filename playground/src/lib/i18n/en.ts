@@ -249,6 +249,8 @@ export const EN = {
   "demo.markdown.toc": "extractToc over the demo document, depth 2.",
   "demo.media.audio": "Paper-styled audio player (opus).",
   "demo.media.video": "Video player with the family chrome.",
+  "demo.media.monitorFrame":
+    "One flat monitor card with status/control strips, a fixed-dark media well, overlay and ActionDock slots, square IconButtons, and titled Popover / MobileSheet headers.",
   "demo.media.embed": "Sandboxed HTML embed frame.",
   "demo.tokens.palette": "The color token table across light / dark / black tiers.",
   "demo.tokens.spacing": "--card-gap and --section-gap — the layout rhythm tokens.",
@@ -565,6 +567,7 @@ export const EN = {
   "demoTitle.markdown.toc": "TableOfContents",
   "demoTitle.media.audio": "AudioPlayer",
   "demoTitle.media.video": "VideoPlayer",
+  "demoTitle.media.monitorFrame": "MonitorFrame",
   "demoTitle.media.embed": "MediaEmbed",
   "demoTitle.media.camera": "CameraPreview",
   "demoTitle.tokens.palette": "Palette",

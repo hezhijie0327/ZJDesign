@@ -1,16 +1,17 @@
-import { Button, Switch } from "@hezhijie0327/zjdesign";
+import { ActionDock, Button, IconButton, MobileSheet, Popover, StatusChip, Switch } from "@hezhijie0327/zjdesign";
 import {
   AudioPlayer,
   CameraPreview,
   FallbackImage,
   MediaEmbed,
   MediaTile,
+  MonitorFrame,
   mountImageReveal,
   ProgressiveImage,
   VideoPlayer,
 } from "@hezhijie0327/zjdesign/media";
-import { cn, MEDIA_FAILED } from "@hezhijie0327/zjdesign/styles";
-import { Camera, ImageOff } from "lucide-react";
+import { cn, DIVIDE_LIST, MEDIA_FAILED, META, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
+import { Camera, Grid3X3, ImageOff, Keyboard, Maximize2, Monitor, SlidersHorizontal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
@@ -29,6 +30,108 @@ export function VideoPlayerDemo() {
     <DemoCard>
       <VideoPlayer label={t("demo.media.videoLabel")} src="/media/flower.mp4" />
     </DemoCard>
+  );
+}
+
+export function MonitorFrameDemo() {
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [overlayOn, setOverlayOn] = useState(false);
+  const [dockKey, setDockKey] = useState("devices");
+  const [sound, setSound] = useState(true);
+  const panelRef = useRef<HTMLButtonElement>(null);
+
+  return (
+    <div className="space-y-4">
+      <DemoCard className="flex flex-col gap-4">
+        <div className="flex h-[26rem] flex-col overflow-hidden rounded-card bg-bg ring-1 ring-line">
+          <MonitorFrame
+            status={
+              <>
+                <StatusChip size="compact" text="HID On" tone="ok" />
+                <span className={cn(META, "truncate tabular-nums")}>1920×1080 · 60 fps</span>
+              </>
+            }
+            statusActions={<span className={META}>NUM CAPS SCRL</span>}
+            controls={
+              <Button
+                ref={panelRef}
+                variant="ghost"
+                aria-expanded={panelOpen}
+                className="h-9 rounded-field px-3 text-control"
+                onClick={() => setPanelOpen((v) => !v)}
+              >
+                <SlidersHorizontal aria-hidden="true" className="size-4" />
+                Settings
+              </Button>
+            }
+            controlActions={
+              <>
+                <Button
+                  variant="ghost"
+                  className="h-9 rounded-field px-3 text-control"
+                  onClick={() => setOverlayOn((v) => !v)}
+                >
+                  {overlayOn ? "Hide overlay" : "Show overlay"}
+                </Button>
+                <IconButton label="Fullscreen" shape="square" onClick={() => setSheetOpen(true)}>
+                  <Maximize2 aria-hidden="true" className="size-4" />
+                </IconButton>
+              </>
+            }
+            overlay={
+              overlayOn ? (
+                <div className="pointer-events-auto flex size-full flex-col items-center justify-center gap-2 bg-bg p-6 text-center">
+                  <Monitor aria-hidden="true" className="size-8 text-accent" />
+                  <p className="font-serif text-xl font-semibold text-ink">No signal on input 1</p>
+                  <p className="text-sm text-ink-2">The overlay slot renders above the media well at z-20.</p>
+                </div>
+              ) : null
+            }
+            dock={
+              <ActionDock
+                label="Monitor dock"
+                activeKey={dockKey}
+                onSelect={setDockKey}
+                items={[
+                  { key: "devices", label: "Devices", icon: <Monitor />, expanded: dockKey === "devices" },
+                  { key: "keyboard", label: "Keyboard", icon: <Keyboard />, expanded: dockKey === "keyboard" },
+                  { key: "grid", label: "Grid", icon: <Grid3X3 /> },
+                ]}
+              />
+            }
+          >
+            <div className="grid size-full place-items-center bg-black font-mono text-sm text-white">
+              Mock remote framebuffer · pass any video or canvas element here
+            </div>
+          </MonitorFrame>
+
+          <Popover
+            anchorRef={panelRef}
+            open={panelOpen}
+            onClose={() => setPanelOpen(false)}
+            title="Source settings"
+            side="bottom"
+            align="start"
+            className="w-80"
+          >
+            <div className={DIVIDE_LIST}>
+              <div className={PANEL_ROW}>
+                <span className="text-sm text-ink">Sound</span>
+                <Switch label="Sound" checked={sound} onChange={setSound} />
+              </div>
+            </div>
+          </Popover>
+        </div>
+
+        <MobileSheet open={sheetOpen} onClose={() => setSheetOpen(false)} label="Quick tools" title="Quick tools">
+          <div className="p-4 text-sm text-ink-2">
+            This sheet was opened with <code className="font-mono">title</code> — a sticky PanelHeader replaced the
+            standalone close row.
+          </div>
+        </MobileSheet>
+      </DemoCard>
+    </div>
   );
 }
 
