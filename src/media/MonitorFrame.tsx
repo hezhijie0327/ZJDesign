@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
 import { cn, MONITOR_BAR, MONITOR_FRAME, MONITOR_WELL } from "../styles/index.ts";
 
@@ -15,6 +15,12 @@ export interface MonitorFrameProps {
   dock?: ReactNode;
   /** Overlay content inside the media well above `children` (`z-20` pass-through shell). */
   overlay?: ReactNode;
+  /** Optional target frame aspect ratio (width / height, e.g. `16 / 9` or the
+   *  source's `videoWidth / videoHeight`): in window mode the frame measures its
+   *  flex parent box with `ResizeObserver` and fits exact integer `w × h` inside
+   *  it, centred, instead of stretching vertically to fill a tall parent.
+   *  Ignored when `fullscreen` (which always fills the viewport flush). */
+  aspectRatio?: number;
   /** Visual fullscreen mode: flush edge-to-edge frame without radius/border/shadow
    *  (via `data-[fullscreen]` variants inside `MONITOR_FRAME`). The caller owns
    *  the native Fullscreen API and fullscreen element choice. */
@@ -36,13 +42,41 @@ export function MonitorFrame({
   controlActions,
   dock,
   overlay,
+  aspectRatio,
   fullscreen = false,
   className,
   mediaClassName,
   children,
 }: MonitorFrameProps) {
-  return (
-    <div data-fullscreen={fullscreen || undefined} className={cn(MONITOR_FRAME, className)}>
+  const fit = Boolean(aspectRatio && aspectRatio > 0) && !fullscreen;
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [fitted, setFitted] = useState<{ w: number; h: number } | null>(null);
+
+  useLayoutEffect(() => {
+    if (!fit) return;
+    const box = boxRef.current;
+    if (!box) return;
+    const ratio = aspectRatio as number;
+    const measure = () => {
+      const availW = box.clientWidth;
+      const availH = box.clientHeight;
+      if (!availW || !availH) return;
+      const h = Math.max(1, Math.floor(Math.min(availH, availW / ratio)));
+      const w = Math.max(1, Math.floor(h * ratio));
+      setFitted((prev) => (prev && prev.w === w && prev.h === h ? prev : { w, h }));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    }
+    const ro = new ResizeObserver(measure);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [aspectRatio, fit]);
+
+  const body = (
+    <>
       {status || statusActions ? (
         <div className={cn(MONITOR_BAR, "min-h-9 py-1")}>
           <div className="flex min-w-0 items-center gap-2">{status}</div>
@@ -60,6 +94,26 @@ export function MonitorFrame({
         {overlay ? <div className="pointer-events-none absolute inset-0 z-20">{overlay}</div> : null}
       </div>
       {dock ? <div className="shrink-0 border-t border-line bg-surface">{dock}</div> : null}
+    </>
+  );
+
+  if (!fit) {
+    return (
+      <div data-fullscreen={fullscreen || undefined} className={cn(MONITOR_FRAME, className)}>
+        {body}
+      </div>
+    );
+  }
+
+  return (
+    <div ref={boxRef} data-aspect-box="" className="flex min-h-0 flex-1 items-center justify-center">
+      <div
+        data-frame-aspect={aspectRatio}
+        style={fitted ? { width: fitted.w, height: fitted.h } : { aspectRatio }}
+        className={cn(MONITOR_FRAME, "flex-none", className)}
+      >
+        {body}
+      </div>
     </div>
   );
 }

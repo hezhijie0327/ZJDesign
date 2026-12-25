@@ -46,6 +46,7 @@ export function MonitorFrameDemo() {
       <DemoCard className="flex flex-col gap-4">
         <div className="flex h-[26rem] flex-col overflow-hidden rounded-card bg-bg ring-1 ring-line">
           <MonitorFrame
+            aspectRatio={16 / 9}
             status={
               <>
                 <StatusChip size="compact" text="HID On" tone="ok" />

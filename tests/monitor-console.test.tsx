@@ -144,4 +144,49 @@ describe("monitor & console chrome bricks", () => {
     fireEvent.click(devices);
     expect(onSelect).toHaveBeenCalledWith("devices");
   });
+
+  it("MonitorFrame aspectRatio fits an exact 16:9 card inside a tall box and bypasses fit in fullscreen", () => {
+    const wSpy = vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(1248);
+    const hSpy = vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(1000);
+    try {
+      const { container, rerender } = render(
+        <MonitorFrame aspectRatio={16 / 9}>
+          <span>screen</span>
+        </MonitorFrame>,
+      );
+      const frame = container.querySelector("[data-frame-aspect]") as HTMLElement;
+      expect(frame).not.toBeNull();
+      // availH=1000 caps -> h = floor(min(1000, 1248/1.7778)) = 701, w = floor(701*1.7778) = 1246
+      expect(Number.parseInt(frame.style.width, 10)).toBeLessThanOrEqual(1248);
+      expect(Number.parseInt(frame.style.height, 10)).toBeLessThanOrEqual(1000);
+      const w = Number.parseInt(frame.style.width, 10);
+      const h = Number.parseInt(frame.style.height, 10);
+      expect(Math.abs(w / h - 16 / 9)).toBeLessThan(0.005);
+      expect(frame.className.split(" ")).toContain("flex-none");
+
+      // Tall/narrow box (aspect stays 16:9, never stretches into a square)
+      wSpy.mockReturnValue(900);
+      hSpy.mockReturnValue(900);
+      const { container: tallC } = render(
+        <MonitorFrame aspectRatio={16 / 9}>
+          <span>s</span>
+        </MonitorFrame>,
+      );
+      const tf = tallC.querySelector("[data-frame-aspect]") as HTMLElement;
+      expect(Number.parseInt(tf.style.height, 10)).toBe(506); // floor(900 / (16/9)) = 506
+      expect(Number.parseInt(tf.style.width, 10)).toBe(899); // floor(506 * 16/9) = 899
+
+      // Fullscreen ignores aspect fit and stays flush viewport card
+      rerender(
+        <MonitorFrame aspectRatio={16 / 9} fullscreen>
+          <span>screen</span>
+        </MonitorFrame>,
+      );
+      expect(container.querySelector("[data-frame-aspect]")).toBeNull();
+      expect(container.firstElementChild?.getAttribute("data-fullscreen")).toBe("true");
+    } finally {
+      wSpy.mockRestore();
+      hSpy.mockRestore();
+    }
+  });
 });
