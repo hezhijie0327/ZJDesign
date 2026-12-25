@@ -11,17 +11,14 @@ import {
   AnswerToc,
   BrowserMirrorSection,
   CallContent,
-  CallResults,
-  CallRowShell,
   ClarifyArchiveCard,
   DecisionsCard,
   FindingsCard,
   GapsCard,
   type MirrorView,
-  rawArgsOf,
   StructureIdentityCard,
   TaskCard,
-  TOOL_VIEWS,
+  ToolCallRow,
 } from "@hezhijie0327/zjdesign/ai";
 import { ChatAttachments } from "@hezhijie0327/zjdesign/chat";
 import { asAiTranslate, useZjT } from "@hezhijie0327/zjdesign/i18n";
@@ -720,40 +717,25 @@ const DIRECT_ANSWERS: AnswerSurfaceData[] = [
 function GalleryRow({ item, open, onToggle }: { item: GalleryItem; open: boolean; onToggle: () => void }) {
   const [debugOpen, setDebugOpen] = useState(false);
   const { call, results = [] } = item;
-  const view = TOOL_VIEWS[call.tool] ?? TOOL_VIEWS.search_web;
-  const props = { call, results, t: asAiTranslate(useZjT()) };
-  const custom = view.Content?.(props) ?? null;
-  const defaultBody = call.text ? (
-    <CallContent call={call} />
-  ) : results.length > 0 || call.more_results?.length ? (
-    <CallResults more={call.more_results} results={results} />
-  ) : null;
-  const body = custom ?? defaultBody;
-  const expandable = view.expandable ? view.expandable(props) : body !== null;
-  const metric = call.status === "pending" || call.status === "ok" ? view.metric(props) : undefined;
+  const t = asAiTranslate(useZjT());
   return (
     <div className="space-y-1.5 border-b border-line/50 pb-4 last:border-b-0 last:pb-0">
       <p className="text-xs font-medium text-ink-3">{item.title}</p>
-      <CallRowShell
+      <ToolCallRow
         call={call}
-        debuggable={Boolean(rawArgsOf(call) || call.feed)}
         debugOpen={debugOpen}
-        expandable={expandable}
-        icon={view.iconFor ? view.iconFor(props) : <view.Icon aria-hidden="true" className="size-3 shrink-0" />}
-        label={view.label(props)}
-        metric={metric ?? ""}
-        onToggle={() => {
+        onOpenChange={(next) => {
           onToggle();
-          if (!open) setDebugOpen(false);
+          if (next) setDebugOpen(false);
         }}
-        onToggleDebug={() => {
-          setDebugOpen(!debugOpen);
-          if (!debugOpen) onToggle();
+        onToggleDebug={(next) => {
+          setDebugOpen(next);
+          if (next) onToggle();
         }}
         open={open}
-      >
-        {body}
-      </CallRowShell>
+        results={results}
+        t={t}
+      />
     </div>
   );
 }
@@ -999,6 +981,20 @@ export function AiToolViewsDemo() {
             sources={railSourcesFixture}
           />
         </div>
+      </section>
+      <section className="space-y-3">
+        <h3 className="text-base font-semibold text-ink">CallContent — standalone reading pane</h3>
+        <CallContent
+          call={{
+            id: 99,
+            tool: "browse",
+            q: "",
+            url: "https://example.com/spec",
+            category: "general",
+            status: "ok",
+            text: "Standalone tool reading pane: readable page text with corner open-source and copy actions.",
+          }}
+        />
       </section>
     </div>
   );

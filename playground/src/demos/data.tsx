@@ -3,6 +3,7 @@ import {
   Accordion,
   AgentAvatar,
   AnimatedNumber,
+  Button,
   Citation,
   CodeDiff,
   ComparisonTable,
@@ -11,23 +12,23 @@ import {
   DownloadButton,
   ElapsedTime,
   EmojiPicker,
-  FaviconMark,
+  EmptyState,
+  Favicon,
   FileTypeIcon,
   FollowUp,
   GroupAvatar,
-  Highlighter,
   HtmlPreview,
   List,
   MathFormula,
   Meta,
   ProTable,
   QRCode,
-  Result,
   SortableList,
   Statistic,
   Tag,
 } from "@hezhijie0327/zjdesign";
-import { useImgFallback } from "@hezhijie0327/zjdesign/hooks";
+import { CodeCard } from "@hezhijie0327/zjdesign/markdown";
+import { Star } from "lucide-react";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard } from "./shared.tsx";
@@ -264,23 +265,6 @@ export function GroupAvatarDemo() {
     belongs to the caller (a public favicon service here), the component
     only renders — and a failed load lands on FaviconMark, the Tor glyph
     for .onion addresses. */
-function ExternalFavicon({ domain }: { domain: string }) {
-  const [failed, markFailed, ref] = useImgFallback(`https://icons.duckduckgo.com/ip3/${domain}.ico`, {
-    graceMs: 8000,
-  });
-  if (failed) {
-    return <FaviconMark address={domain} className="size-4 shrink-0" />;
-  }
-  return (
-    <img
-      alt=""
-      className="size-4 shrink-0 rounded"
-      onError={markFailed}
-      ref={ref}
-      src={`https://icons.duckduckgo.com/ip3/${domain}.ico`}
-    />
-  );
-}
 
 export function FaviconDemo() {
   const { t } = useT();
@@ -296,11 +280,31 @@ export function FaviconDemo() {
         ].map((site) => (
           <span className="flex min-w-0 max-w-full items-center gap-2 font-mono text-xs text-ink-2" key={site}>
             <span className="shrink-0">
-              <ExternalFavicon domain={site} />
+              <Favicon
+                address={site}
+                className="size-4 shrink-0 rounded"
+                src={`https://icons.duckduckgo.com/ip3/${site}.ico`}
+              />
             </span>
             <span className="min-w-0 break-all">{site}</span>
           </span>
         ))}
+        <span
+          className="flex items-center gap-2 rounded-field border border-line bg-surface px-2.5 py-1.5"
+          title="Favicon fallback marks"
+        >
+          <Favicon address="github.com" className="size-4" fallbackClassName="size-4" />
+          <Favicon
+            address="2gzyxa5ihm7nsggfxnu52rck2vv4rvmdlkiu3zzui5du4xyclen53wid.onion"
+            className="size-4"
+            fallbackClassName="size-4"
+          />
+          <Favicon
+            address="custom.lane"
+            fallbackIcon={<Star aria-hidden="true" className="size-3.5 text-accent" />}
+            fallbackClassName="size-4 rounded-full bg-accent-soft"
+          />
+        </span>
         <span className="flex min-w-0 max-w-full flex-wrap items-center gap-2 font-mono text-xs text-ink-2">
           <FileTypeIcon name="report.pdf" /> {t("demo.data.filePdf")}
           <FileTypeIcon name="budget.xlsx" /> {t("demo.data.fileSheet")}
@@ -343,7 +347,7 @@ export function EmojiPickerDemo() {
 export function HighlighterDemo() {
   return (
     <DemoCard>
-      <Highlighter
+      <CodeCard
         code={["function greet(name: string) {", "  return 'hello ' + name;", "}"].join("\n")}
         filename="greet.ts"
         lang="typescript"
@@ -430,17 +434,15 @@ export function ResultDemo() {
   const { t } = useT();
   return (
     <DemoCard>
-      <Result
-        actions={
-          <button
-            className="rounded-full bg-accent-strong px-4 py-2 text-[13px] font-medium text-accent-contrast"
-            type="button"
-          >
+      <EmptyState
+        action={
+          <Button size="sm" variant="primary">
             {t("demo.data.resultAction")}
-          </button>
+          </Button>
         }
-        icon="⟲"
-        subtitle={t("demo.data.resultSub")}
+        bare
+        icon={<span className="font-mono text-lg">⟲</span>}
+        line={t("demo.data.resultSub")}
         title={t("demo.data.resultTitle")}
       />
     </DemoCard>

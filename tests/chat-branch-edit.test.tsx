@@ -1,13 +1,12 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BranchPager } from "../src/chat/BranchPager/index.ts";
 import { ContextMeter } from "../src/chat/ContextMeter/index.ts";
 import { MessageEditDialog } from "../src/chat/MessageEditDialog/index.ts";
-import { RegenerateMenu } from "../src/chat/RegenerateMenu/index.ts";
 import { LocaleProvider } from "../src/i18n/index.ts";
 
 const SOURCE_FILES = [
@@ -16,8 +15,6 @@ const SOURCE_FILES = [
   "src/chat/BranchPager/index.ts",
   "src/chat/MessageEditDialog/MessageEditDialog.tsx",
   "src/chat/MessageEditDialog/index.ts",
-  "src/chat/RegenerateMenu/RegenerateMenu.tsx",
-  "src/chat/RegenerateMenu/index.ts",
   "src/chat/ContextMeter/ContextMeter.tsx",
   "src/chat/ContextMeter/index.ts",
 ];
@@ -37,6 +34,33 @@ function withLocale(locale: "en" | "zh-CN", ui: ReactElement): ReactElement {
 }
 
 const renderEn = (ui: ReactElement) => render(withLocale("en", ui));
+
+const readFieldText = (el: Element | null): string =>
+  el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement ? el.value : (el?.textContent ?? "");
+
+interface TestChainEditor {
+  chain: () => TestChain;
+}
+interface TestChain {
+  focus: () => TestChain;
+  selectAll: () => TestChain;
+  insertContent: (content: unknown) => { run: () => boolean };
+}
+
+function setTipTapText(el: HTMLElement, value: string) {
+  if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+    fireEvent.change(el, { target: { value } });
+    return;
+  }
+  const editor = (el as unknown as { editor?: TestChainEditor }).editor;
+  if (editor) {
+    act(() => {
+      editor.chain().focus().selectAll().insertContent({ type: "text", text: value }).run();
+    });
+    return;
+  }
+  fireEvent.input(el, { target: { textContent: value } });
+}
 
 afterEach(() => {
   cleanup();
@@ -80,7 +104,7 @@ describe("BranchPager", () => {
 });
 
 describe("MessageEditDialog", () => {
-  it("snapshots initialValue on open only and never clobbers an in-progress draft on streaming rerenders", () => {
+  it("snapshots initialValue on open only and never clobbers an in-progress draft on streaming rerenders", async () => {
     const onOpenChange = vi.fn();
     const onSubmit = vi.fn();
     const { rerender } = renderEn(
@@ -91,11 +115,9 @@ describe("MessageEditDialog", () => {
     rerender(
       withLocale("en", <MessageEditDialog open initialValue="first" onOpenChange={onOpenChange} onSubmit={onSubmit} />),
     );
-    const box = screen.getByRole("textbox") as HTMLTextAreaElement;
-    expect(box.value).toBe("first");
-
-    fireEvent.change(box, { target: { value: "draft in progress" } });
-    expect(box.value).toBe("draft in progress");
+    await waitFor(() => expect(readFieldText(screen.getByRole("textbox"))).toBe("first"));
+    setTipTapText(screen.getByRole("textbox") as HTMLElement, "draft in progress");
+    await waitFor(() => expect(readFieldText(screen.getByRole("textbox"))).toBe("draft in progress"));
 
     rerender(
       withLocale(
@@ -103,7 +125,7 @@ describe("MessageEditDialog", () => {
         <MessageEditDialog open initialValue="streamed update" onOpenChange={onOpenChange} onSubmit={onSubmit} />,
       ),
     );
-    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("draft in progress");
+    expect(readFieldText(screen.getByRole("textbox"))).toBe("draft in progress");
 
     rerender(
       withLocale(
@@ -122,7 +144,7 @@ describe("MessageEditDialog", () => {
         <MessageEditDialog open initialValue="fresh snapshot" onOpenChange={onOpenChange} onSubmit={onSubmit} />,
       ),
     );
-    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("fresh snapshot");
+    await waitFor(() => expect(readFieldText(screen.getByRole("textbox"))).toBe("fresh snapshot"));
   });
 
   it("awaits onSubmit, closes on resolve, and gates empty drafts and IME Enter", async () => {
@@ -143,8 +165,10 @@ describe("MessageEditDialog", () => {
     expect(onSubmit).toHaveBeenLastCalledWith("hello", "save");
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
 
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "   " } });
-    expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
+    setTipTapText(screen.getByRole("textbox") as HTMLElement, "   ");
+    await waitFor(() =>
+      expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true),
+    );
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(save.disabled).toBe(true);
@@ -212,7 +236,7 @@ describe("MessageEditDialog", () => {
     );
     expect(screen.getByText("Fork notice")).not.toBeNull();
     expect(screen.getByRole("button", { name: "Cancel" })).not.toBeNull();
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "saved only" } });
+    setTipTapText(screen.getByRole("textbox") as HTMLElement, "saved only");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(saveSubmit).toHaveBeenCalledWith("saved only", "save"));
     expect(saveOpenChange).toHaveBeenCalledWith(false);
@@ -229,7 +253,7 @@ describe("MessageEditDialog", () => {
         onSubmit={resendSubmit}
       />,
     );
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "resend body" } });
+    setTipTapText(screen.getByRole("textbox") as HTMLElement, "resend body");
     fireEvent.click(screen.getByRole("button", { name: "Save and regenerate" }));
     await waitFor(() => expect(resendSubmit).toHaveBeenCalledWith("resend body", "resend"));
     expect(resendOpenChange).toHaveBeenCalledWith(false);
@@ -241,72 +265,6 @@ describe("MessageEditDialog", () => {
     );
     expect(screen.getByRole("button", { name: "\u4fdd\u5b58" })).not.toBeNull();
     expect(screen.getByRole("dialog", { name: "\u7f16\u8f91\u6d88\u606f" })).not.toBeNull();
-  });
-});
-
-describe("RegenerateMenu", () => {
-  it("runs immediately on the main icon and opens the menu only from the chevron", async () => {
-    const onRegenerate = vi.fn();
-    renderEn(<RegenerateMenu onRegenerate={onRegenerate} />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Regenerate" }));
-    expect(onRegenerate).toHaveBeenCalledTimes(1);
-    expect(onRegenerate.mock.calls[0]).toEqual([]);
-
-    const chevron = screen.getByRole("button", { name: "Regenerate options" });
-    expect(chevron.getAttribute("aria-haspopup")).toBe("menu");
-    fireEvent.click(chevron);
-    expect(onRegenerate).toHaveBeenCalledTimes(1);
-
-    expect(screen.getByRole("menu")).not.toBeNull();
-    expect(screen.queryByRole("menuitem", { name: "Try again" })).toBeNull();
-    expect(screen.getByRole("menuitem", { name: "Add details" })).not.toBeNull();
-    expect(screen.getByRole("menuitem", { name: "More concise" })).not.toBeNull();
-
-    fireEvent.click(screen.getByRole("menuitem", { name: "Add details" }));
-    expect(onRegenerate).toHaveBeenCalledTimes(2);
-    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
-  });
-
-  it("supports custom presets and hides the suggestion row when disabled", () => {
-    const onRegenerate = vi.fn();
-    renderEn(
-      <RegenerateMenu
-        onRegenerate={onRegenerate}
-        allowCustomInstruction={false}
-        presets={[{ id: "shorter", label: "Shorter", instruction: "Write half as long" }]}
-      />,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Regenerate options" }));
-    expect(screen.queryByRole("textbox")).toBeNull();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Shorter" }));
-    expect(onRegenerate).toHaveBeenCalledWith("Write half as long");
-  });
-
-  it("submits custom suggestions on Enter while respecting IME composition, and resets on close", async () => {
-    const onRegenerate = vi.fn();
-    renderEn(<RegenerateMenu onRegenerate={onRegenerate} />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Regenerate options" }));
-    const input = screen.getByRole("textbox") as HTMLInputElement;
-    const suggestion = "\u8f93\u5165\u7684\u5efa\u8bae";
-    fireEvent.change(input, { target: { value: suggestion } });
-
-    fireEvent.compositionStart(input);
-    fireEvent.keyDown(input, { key: "Enter" });
-    fireEvent.compositionEnd(input);
-    expect(onRegenerate).not.toHaveBeenCalled();
-
-    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
-    expect(onRegenerate).not.toHaveBeenCalled();
-
-    fireEvent.keyDown(input, { key: "Enter" });
-    expect(onRegenerate).toHaveBeenCalledTimes(1);
-    expect(onRegenerate).toHaveBeenCalledWith("\u8f93\u5165\u7684\u5efa\u8bae");
-    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
-
-    fireEvent.click(screen.getByRole("button", { name: "Regenerate options" }));
-    expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe("");
   });
 });
 

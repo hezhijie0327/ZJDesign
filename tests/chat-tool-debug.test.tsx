@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ChatToolList } from "../src/chat/ChatToolList.tsx";
 import { RunStatusStrip } from "../src/chat/RunStatusStrip/index.ts";
-import { LocaleProvider } from "../src/i18n/index.ts";
-import { RunUsageFooter } from "../src/matter/run/RunUsageFooter.tsx";
+import { LocaleProvider, translateZj } from "../src/i18n/index.ts";
+import { buildTokenUsageView, UsageFooter } from "../src/matter/UsageFooter/UsageFooter.tsx";
 
 function renderEn(ui: React.ReactElement) {
   return render(<LocaleProvider locale="en">{ui}</LocaleProvider>);
@@ -106,14 +106,13 @@ describe("ChatToolList ZJSearch-aligned Debug & tool UI", () => {
 });
 
 describe("Token throughput (tok/s) and price labels", () => {
-  it("RunUsageFooter renders tokensPerSecond as mono tok/s alongside costLabel", () => {
+  it("UsageFooter renders tokensPerSecond as mono tok/s alongside costLabel", () => {
     renderEn(
-      <RunUsageFooter
-        costLabel="$0.0234"
-        inputTokens={20000}
-        outputTokens={3000}
-        model="Paper Pro"
-        tokensPerSecond={202.5}
+      <UsageFooter
+        {...buildTokenUsageView(
+          { costLabel: "$0.0234", inputTokens: 20000, outputTokens: 3000, model: "Paper Pro", tokensPerSecond: 202.5 },
+          translateZj("en"),
+        )}
       />,
     );
     expect(screen.getByText("202.5 tok/s")).not.toBeNull();

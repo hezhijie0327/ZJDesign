@@ -2,8 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LocaleProvider } from "../src/i18n/index.ts";
-import { NoResults } from "../src/results/EmptyStates.tsx";
-import { InfiniteScrollSentinel } from "../src/results/InfiniteScroll.tsx";
+import { InfiniteScrollSentinel } from "../src/results/InfiniteScrollSentinel.tsx";
+import { NoResults } from "../src/results/NoResults.tsx";
 
 function renderEn(ui: ReactElement) {
   return render(

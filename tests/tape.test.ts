@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { tapePhysics } from "../src/paper/Tape.tsx";
+import { tapePhysics } from "../src/atoms/Tape/index.ts";
 
 describe("tapePhysics (DESIGN.md §7 seed spec)", () => {
   it("is deterministic for a given seed", () => {

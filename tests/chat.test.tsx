@@ -8,14 +8,21 @@ afterEach(() => {
 });
 
 describe("Bubble", () => {
-  it("defaults to the assistant face: start corner notch on the paper ground", () => {
+  it("defaults to the neutral warm-grey face with symmetric rounded-2xl corners", () => {
     const { container } = render(<Bubble>answer</Bubble>);
     const el = container.firstElementChild as HTMLElement;
     expect(el.className).toContain("rounded-2xl");
+    expect(el.className).toContain("bg-surface-2");
+    expect(el.className).not.toContain("rounded-bl-md");
+    expect(el.className).not.toContain("ml-auto");
+  });
+
+  it("supports the paper face via tone='paper'", () => {
+    const { container } = render(<Bubble tone="paper">answer</Bubble>);
+    const el = container.firstElementChild as HTMLElement;
     expect(el.className).toContain("rounded-bl-md");
     expect(el.className).toContain("border-line");
     expect(el.className).toContain("bg-bg");
-    expect(el.className).not.toContain("ml-auto");
   });
 
   it("renders the user face: end placement right-aligns on the accent ground", () => {
@@ -74,7 +81,7 @@ describe("ChatMessage", () => {
     expect(screen.getByText("Studio")).not.toBeNull();
     expect(screen.getByText("12:03").parentElement?.className).toContain("font-mono");
     const body = screen.getByText("body");
-    expect(body.className).toContain("bg-bg");
+    expect(body.className).toContain("bg-surface-2");
     // actions are hover-revealed by the row group
     expect(screen.getByText("body").parentElement).not.toBeNull();
     const toolbar = screen.getByRole("toolbar");

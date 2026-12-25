@@ -104,7 +104,7 @@ export const zhMedia = {
   "demo.media.lightboxDirect.openResultsLightbox": "用 imageResults 打开 ResultsLightbox",
   "demo.media.lightboxDirect.resultsNewTabLabel": "ResultsSettingsProvider resultsOnNewTab（链接打开方式）",
   "demo.media.lightboxDirect.resultsLightboxNote":
-    "渲染 results/image/Lightbox，传入 results、index、onNavigate 与 onClose。它遵循上游 #image-viewer hash 返回关闭契约（通过 history.pushState 预写入，避免触发 playground 路由跳转，关闭后地址自动还原），顶栏展示分辨率、格式、大小、来源芯片、格式链接，支持缩放与拖拽。",
+    "渲染 results/image/ImageLightbox，传入 results、index、onNavigate 与 onClose。它遵循上游 #image-viewer hash 返回关闭契约（通过 history.pushState 预写入，避免触发 playground 路由跳转，关闭后地址自动还原），顶栏展示分辨率、格式、大小、来源芯片、格式链接，支持缩放与拖拽。",
   "demo.layout.panelMatrixLabel": "基础变体",
   "demo.layout.panelHeaderSimpleTitle": "阅读偏好设置",
   "demo.layout.panelHeaderSimpleCap": "仅标题 · 无 onClose 与 actions",

@@ -54,6 +54,7 @@ export const zhResults = {
   "demo.results.cardGallery.skeletonModeOn": "当前：ResultSkeleton 骨架屏",
   "demo.results.cardGallery.skeletonModeOff": "当前：加载完成卡片",
   "demo.results.cardGallery.explicitCardsLabel": "垂直卡片组件显式标本",
+  "demo.results.cardGallery.codeCaption": "CodeResultCard — 文件名、语法高亮代码块与复制操作",
   "demo.results.cardGallery.dictIpaCaption": "DictionaryCard — 从 IPA(key): /…/ 提取音标芯片",
   "demo.results.cardGallery.dictPlainCaption": "DictionaryCard — content_html 无 IPA（不渲染音标芯片）",
   "demo.results.cardGallery.keyValueFullCaption": "KeyValueCard：标题插槽 + 键值映射",
@@ -108,7 +109,6 @@ export const zhResults = {
   "demo.results.tileAnatomy.capMetaLine": "MetaLine — 日期、作者、浏览量、时长与 metadata 胶囊",
   "demo.results.tileAnatomy.capEnginesScore": "EnginesLine — 分数胶囊 + 折叠展开 +N",
   "demo.results.tileAnatomy.capEnginesCompact": "EnginesLine — compact 单行 + leading 自定义节点",
-  "demo.results.tileAnatomy.capEnginesDark": "EnginesLine — tone='dark'（固定深色媒体底栏）",
   "demo.results.tileAnatomy.capThumbBadge": "Thumb — 带 lengthDisplay 时长角标",
   "demo.results.tileAnatomy.capThumbFailed": "Thumb — 失败/空 src 的 MEDIA_FAILED 槽",
   "demo.results.tileAnatomy.capResultLink": "ResultLink — 指向 result.url 的基础链接",
@@ -175,6 +175,6 @@ export const zhResults = {
   "demo.results.mapCards.peerNote":
     "OpenLayers（ol）是可选 peer 依赖，仅在地图打开时才懒加载。底图瓦片来自 OpenStreetMap，需要网络访问；加载完成后标记点、版权信息、比例尺、坐标复制和回到位置控件均在本地渲染。",
   "demo.results.rowStockTranslations": "Answers 中的股票与翻译答案",
-  "demo.results.rowUnit": "单位换算（legacy 负载 → DirectAnswer → AnswerSurface → UnitConverterAnswer）",
+  "demo.results.rowUnit": "单位换算（legacy 负载 → AnswerSurface → UnitConverterAnswer）",
   "demo.results.rowAnswerCompact": "AnswerSurface —— 卡片尺寸与 compact AI 行内尺寸",
 } satisfies Partial<Record<StringKey, string>>;

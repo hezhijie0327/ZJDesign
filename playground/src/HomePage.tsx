@@ -1,13 +1,10 @@
 import {
   AgentSkillCard,
-  AreaChart,
   Badge,
   BareLink,
-  BentoGrid,
   Button,
-  CodeShowcase,
   CopyButton,
-  FeatureGrid,
+  Features,
   GridBackground,
   Hero,
   IconButton,
@@ -20,6 +17,7 @@ import {
   PingDot,
   Segmented,
   Slider,
+  Sparkline,
   SpotlightCard,
   Switch,
   Tag,
@@ -31,7 +29,7 @@ import { FamilyMark, type FamilyMarkKey, Wordmark } from "@hezhijie0327/zjdesign
 import { type ThemeStyle, usePointerSheen } from "@hezhijie0327/zjdesign/hooks";
 import { LocaleProvider, useZjT, ZJ_EN, type ZjLocale } from "@hezhijie0327/zjdesign/i18n";
 import { StoryBar } from "@hezhijie0327/zjdesign/layout";
-import { NoteSheet } from "@hezhijie0327/zjdesign/paper";
+import { PaperSheet } from "@hezhijie0327/zjdesign/paper";
 import {
   CARD,
   CARD_HOVER_LIFT,
@@ -66,7 +64,8 @@ import {
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { FLAT_DEMOS, GROUPS } from "./lib/demos.ts";
 import { GROUP_ICONS } from "./lib/groupIcons.ts";
-import { EN, type StringKey } from "./lib/i18n/en.ts";
+import type { StringKey } from "./lib/i18n/en.ts";
+import { EN } from "./lib/i18n/en.ts";
 import { ZH } from "./lib/i18n/zh.ts";
 import { useT } from "./lib/i18n.tsx";
 
@@ -745,10 +744,11 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
                     <span className="ml-1 font-sans text-xs font-normal text-ok">↑</span>
                   </span>
                 </div>
-                <AreaChart
+                <Sparkline
                   className="mt-2"
                   data={[...(SERIES_BANK[seriesIdx] ?? [])]}
                   label={t("landing.dataSignal")}
+                  variant="area"
                 />
               </div>
               <Button
@@ -774,14 +774,14 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
               </div>
               <h3 className="font-serif text-lg font-semibold text-ink">{t("landing.seedCardTitle")}</h3>
               <div className="grid min-h-36 place-items-center rounded-card border border-dashed border-line bg-surface-2/35 p-4">
-                <NoteSheet
+                <PaperSheet
                   className="w-56 p-4"
                   tape={{ corner: "start", seed: SEEDS[seedIdx] ?? SEEDS[0] }}
                   tilt="auto"
                 >
                   <p className="font-serif text-sm font-semibold text-ink">{t("landing.seedNoteTitle")}</p>
                   <p className="mt-1 font-mono text-xs text-ink-3">{t("landing.seedNoteBody")}</p>
-                </NoteSheet>
+                </PaperSheet>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <Button onClick={() => setSeedIdx((i) => (i + SEEDS.length - 1) % SEEDS.length)} variant="ghost">
@@ -799,63 +799,58 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
         </div>
 
         {/* Awesome BentoGrid — family product matrix (no nested cards inside) */}
-        <BentoGrid
-          cells={[
-            ...FAMILY_CARDS.map((p) => ({
-              span: 3 as const,
-              content: (
-                <a className="group block" href={`#/${p.route}`}>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="flex items-center gap-3">
-                      <FamilyMark product={p.key} size={34} />
-                      <Wordmark className="text-lg">{p.name}</Wordmark>
-                    </span>
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="size-4 text-ink-3 transition-transform dur-base group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
-                    />
-                  </div>
-                  <p className="mt-3 text-sm leading-relaxed text-ink-2">{t(p.roleKey)}</p>
-                </a>
-              ),
-            })),
-            {
-              span: 3,
-              content: (
-                <a className="group block" href="#/tokens/fragments">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="flex items-center gap-3">
-                      <span className="grid size-9 place-items-center rounded-field bg-accent-soft text-accent">
-                        <Layers aria-hidden="true" className="size-5" />
-                      </span>
-                      <span className="font-serif text-lg font-semibold text-ink">Fragments</span>
-                    </span>
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="size-4 text-ink-3 transition-transform dur-base group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
-                    />
-                  </div>
-                  <p className="mt-3 text-sm leading-relaxed text-ink-2">{t("landing.prodFragments")}</p>
-                </a>
-              ),
-            },
-          ]}
-        />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
+          {FAMILY_CARDS.map((p) => (
+            <div className={cn(CARD, "p-5 sm:col-span-3")} key={p.key}>
+              <a className="group block" href={`#/${p.route}`}>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex items-center gap-3">
+                    <FamilyMark product={p.key} size={34} />
+                    <Wordmark className="text-lg">{p.name}</Wordmark>
+                  </span>
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="size-4 text-ink-3 transition-transform dur-base group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+                  />
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-ink-2">{t(p.roleKey)}</p>
+              </a>
+            </div>
+          ))}
+          <div className={cn(CARD, "p-5 sm:col-span-6")}>
+            <a className="group block" href="#/tokens/fragments">
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-3">
+                  <span className="grid size-9 place-items-center rounded-field bg-accent-soft text-accent">
+                    <Layers aria-hidden="true" className="size-5" />
+                  </span>
+                  <span className="font-serif text-lg font-semibold text-ink">Fragments</span>
+                </span>
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="size-4 text-ink-3 transition-transform dur-base group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+                />
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-ink-2">{t("landing.prodFragments")}</p>
+            </a>
+          </div>
+        </div>
       </section>
 
       {/* ── Foundations: Awesome FeatureGrid + AgentSkillCard strip ── */}
       <section className="border-t border-line/70 bg-surface/50">
         <div className={SECTION}>
-          <FeatureGrid
-            className="py-0"
-            heading={t("landing.foundationsTitle")}
-            items={[
-              { icon: <Layers />, title: t("home.phi.tokensTitle"), description: t("home.phi.tokensDesc") },
-              { icon: <Feather />, title: t("home.phi.paperTitle"), description: t("home.phi.paperDesc") },
-              { icon: <Zap />, title: t("home.phi.runtimeTitle"), description: t("home.phi.runtimeDesc") },
-              { icon: <Grid3x3 />, title: t("home.phi.fragmentsTitle"), description: t("home.phi.fragmentsDesc") },
-            ]}
-          />
+          <section className="scroll-mt-24 py-0">
+            <h2 className="mb-8 font-serif text-2xl font-bold text-ink">{t("landing.foundationsTitle")}</h2>
+            <Features
+              items={[
+                { icon: <Layers />, title: t("home.phi.tokensTitle"), description: t("home.phi.tokensDesc") },
+                { icon: <Feather />, title: t("home.phi.paperTitle"), description: t("home.phi.paperDesc") },
+                { icon: <Zap />, title: t("home.phi.runtimeTitle"), description: t("home.phi.runtimeDesc") },
+                { icon: <Grid3x3 />, title: t("home.phi.fragmentsTitle"), description: t("home.phi.fragmentsDesc") },
+              ]}
+            />
+          </section>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             <AgentSkillCard
               description={t("landing.skillTokensDesc")}
@@ -1148,7 +1143,7 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Segmented
-                label="CodeShowcase language"
+                label="Code snippet language"
                 onChange={(v) => setSnippetLang(v as keyof typeof QUICK_SNIPPETS)}
                 options={[
                   { value: "bash", label: "bash" },
@@ -1160,7 +1155,14 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
               />
               <CopyButton text={t("label.copy")} value={QUICK_SNIPPETS[snippetLang]} variant="pill" />
             </div>
-            <CodeShowcase code={QUICK_SNIPPETS[snippetLang]} lang={snippetLang} />
+            <figure className="code-card m-0 overflow-hidden rounded-card border border-line bg-code-bg">
+              <figcaption className="code-card-head flex h-9 items-center border-b border-line/60 px-3 font-mono text-xs text-ink-3">
+                {snippetLang}
+              </figcaption>
+              <pre className="m-0 overflow-x-auto p-3 font-mono text-sm leading-relaxed text-code-fg">
+                <code>{QUICK_SNIPPETS[snippetLang]}</code>
+              </pre>
+            </figure>
             <InstallBanner
               action={<InstallAppButton label={t("header.install")} />}
               description={t("demo.misc2.installDesc")}

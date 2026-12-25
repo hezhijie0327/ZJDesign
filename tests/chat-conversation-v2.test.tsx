@@ -1,8 +1,11 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-
-import { ChatConversation, type ChatConversationMessage } from "../src/chat/index.ts";
+import type { ChatConversationMessage } from "../src/chat/index.ts";
+import { ChatConversation } from "../src/chat/index.ts";
 import { LocaleProvider } from "../src/i18n/index.ts";
+
+const readFieldText = (el: Element | null | undefined): string =>
+  el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement ? el.value : (el?.textContent ?? "");
 
 afterEach(() => {
   cleanup();
@@ -118,7 +121,7 @@ describe("ChatConversation v2: branch, regenerate, feedback, retry", () => {
     fireEvent.click(screen.getByRole("button", { name: "More actions" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Regenerate options" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "More concise" }));
-    expect(onRegenerate).toHaveBeenLastCalledWith("a1", "More concise");
+    expect(onRegenerate).toHaveBeenLastCalledWith("a1", expect.stringMatching(/more concise/i));
   });
 
   it("error Retry prefers dedicated onRetry while normal Regenerate still uses onRegenerate", () => {
@@ -137,7 +140,7 @@ describe("ChatConversation v2: branch, regenerate, feedback, retry", () => {
     expect(onRegenerate).not.toHaveBeenCalled();
   });
 
-  it("user last-message edit offers in-place Save and fork resend distinctly on the rich markdown editor", async () => {
+  it("user last-message edit offers in-place Save and fork resend distinctly via InlineEdit", async () => {
     const onEdit = vi.fn();
     renderChat(
       <ChatConversation
@@ -157,7 +160,7 @@ describe("ChatConversation v2: branch, regenerate, feedback, retry", () => {
     const group2 = screen.getByRole("group", { name: "Edit message" });
     const box2 = await within(group2).findByRole("textbox", { name: "Edit message" });
     await waitFor(() => expect(box2.textContent).toContain("First question"));
-    fireEvent.click(within(group2).getByRole("button", { name: "Send" }));
+    fireEvent.click(within(group2).getByRole("button", { name: "Save and regenerate" }));
     expect(onEdit).toHaveBeenLastCalledWith("u1", "First question", { fork: true });
   }, 15000);
 
@@ -238,7 +241,7 @@ describe("ChatConversation v2: attachments, trays and intervention keep-mounted 
     expect(onRemove).toHaveBeenCalledWith("q1");
   });
 
-  it("visually replaces composer with InterventionBar WITHOUT unmounting it (draft preserved)", () => {
+  it("visually replaces composer with InterventionBar WITHOUT unmounting it (draft preserved)", async () => {
     const onSubmit = vi.fn();
     const { container, rerender } = renderChat(
       <ChatConversation
@@ -249,7 +252,11 @@ describe("ChatConversation v2: attachments, trays and intervention keep-mounted 
         onSend={() => {}}
       />,
     );
-    expect(container.querySelector("textarea")?.value).toBe("unsent draft survives approval");
+    await waitFor(() =>
+      expect(readFieldText(container.querySelector("[contenteditable='true'], textarea"))).toBe(
+        "unsent draft survives approval",
+      ),
+    );
 
     rerender(
       <LocaleProvider locale="en">
@@ -273,9 +280,9 @@ describe("ChatConversation v2: attachments, trays and intervention keep-mounted 
       </LocaleProvider>,
     );
     // Composer still mounted in DOM inside hidden wrapper
-    const ta = container.querySelector("textarea") as HTMLTextAreaElement;
+    const ta = container.querySelector("[contenteditable='true'], textarea") as HTMLElement;
     expect(ta).not.toBeNull();
-    expect(ta.value).toBe("unsent draft survives approval");
+    await waitFor(() => expect(readFieldText(ta)).toBe("unsent draft survives approval"));
     expect(ta.closest(".hidden")).not.toBeNull();
 
     // Submit approval via panel primary button (radio options carry role=radio, not button)
@@ -294,12 +301,12 @@ describe("ChatConversation v2: attachments, trays and intervention keep-mounted 
         />
       </LocaleProvider>,
     );
-    expect(container.querySelector("textarea")?.closest(".hidden")).toBeNull();
+    expect(container.querySelector("[contenteditable='true'], textarea")?.closest(".hidden")).toBeNull();
   });
 });
 
 describe("ChatConversation v2: inline citations with lazy Streamdown", () => {
-  it("turns prose [1] into CitationChip linked to citations and leaves [2] phantom and code untouched", async () => {
+  it("turns prose [1] into Citation chip linked to citations and leaves [2] phantom and code untouched", async () => {
     const onCitationClick = vi.fn();
     render(
       <LocaleProvider locale="en">

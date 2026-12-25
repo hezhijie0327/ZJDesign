@@ -1,23 +1,25 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { citedSourceRows, citeToLinks, sourceByNumber } from "../src/ai/citations.ts";
 import { normalizeDecisionView } from "../src/ai/decisionView.ts";
 import * as AiBarrel from "../src/ai/index.ts";
 import { BrowserLightbox } from "../src/ai/mirror/BrowserLightbox.tsx";
-import { BrowserMirrorSection } from "../src/ai/mirror/BrowserMirror.tsx";
-import { ActionMark, type MirrorView } from "../src/ai/mirror/mirrorParts.tsx";
+import { BrowserMirrorSection } from "../src/ai/mirror/BrowserMirrorSection.tsx";
+import type { MirrorView } from "../src/ai/mirror/mirrorParts.tsx";
+import { ActionMark } from "../src/ai/mirror/mirrorParts.tsx";
 import { DecisionsCard } from "../src/ai/rail/DecisionsCard.tsx";
 import { FindingsCard } from "../src/ai/rail/ledgerCards.tsx";
-import { TaskCard } from "../src/ai/rail/taskCards.tsx";
-import { OverviewCard } from "../src/ai/render/AiOverview.tsx";
+import { TaskCard } from "../src/ai/rail/TaskCard.tsx";
 import { AiRunFooter } from "../src/ai/render/AiRunFooter.tsx";
-import { type AiSourceMeta, buildAiContext } from "../src/ai/render/aiOverview.ts";
+import type { AiSourceMeta } from "../src/ai/render/aiOverview.ts";
+import { buildAiContext } from "../src/ai/render/aiOverview.ts";
 import { MarkdownAnswer } from "../src/ai/render/MarkdownAnswer.tsx";
+import { OverviewCard } from "../src/ai/render/OverviewCard.tsx";
 import type { OverviewState } from "../src/ai/render/overviewTypes.ts";
 import { ReportPaper } from "../src/ai/render/report/ReportPaper.tsx";
 import type { AiDecision } from "../src/ai/types.ts";
-import { SendButton } from "../src/chat/Composer.tsx";
+import { SendButton } from "../src/chat/SendButton/SendButton.tsx";
 import { MotionProvider } from "../src/elements/Block/index.ts";
 import { LocaleProvider } from "../src/i18n/index.ts";
 import { bodyScrollLockCount } from "../src/lib/scrollLock.ts";
@@ -234,7 +236,7 @@ describe("wave1 AI: DecisionsCard threshold gauge and overflow", () => {
     expect(screen.queryByText("1/2 passed")).toBeNull();
     // #4 source chip calls onCite(4)
     fireEvent.click(screen.getByText("Claim contradiction gate"));
-    const chip = screen.getByRole("button", { name: "#4" });
+    const chip = screen.getByRole("button", { name: "Go to source 4" });
     fireEvent.click(chip);
     expect(onCite).toHaveBeenCalledWith(4);
   });
@@ -320,11 +322,11 @@ describe("wave1 AI: sourceByNumber explicit citation lookup", () => {
     renderEn(
       <MarkdownAnswer markdown={citeToLinks("Alpha [7] beta [2] ghost [5]")} meta={shuffled} onCite={onCite} settled />,
     );
-    const chip7 = await screen.findByText("[7]");
+    const chip7 = await screen.findByRole("button", { name: "Go to source 7" });
     expect(chip7.tagName).toBe("BUTTON");
     fireEvent.click(chip7);
     expect(onCite).toHaveBeenCalledWith(7);
-    expect(screen.getByText("[2]").tagName).toBe("BUTTON");
+    expect(screen.getByRole("button", { name: "Go to source 2" }).tagName).toBe("BUTTON");
 
     const phantom = screen.getByText("[5]");
     expect(phantom.tagName).toBe("SPAN");
@@ -351,7 +353,7 @@ describe("wave1 AI: AiOverview paper face and footer telemetry", () => {
     };
   }
 
-  it("renders on a PAPER_CARD ground without bg-ink scrims and submits the INPUT + ink Button followup on Enter", async () => {
+  it("renders on a PAPER_CARD ground without bg-ink scrims and submits the TipTap plain field + ink Button followup on Enter", async () => {
     const followupThread = vi.fn();
     const { container } = renderEn(
       <OverviewCard
@@ -367,7 +369,7 @@ describe("wave1 AI: AiOverview paper face and footer telemetry", () => {
     expect(sheet).toBeTruthy();
     expect(card?.innerHTML).not.toContain("bg-ink/");
 
-    await screen.findByText("[3]");
+    await screen.findByRole("button", { name: "Go to source 3" });
 
     const processToggle = screen.getByRole("button", { name: /Research process/ });
     expect(processToggle.getAttribute("aria-expanded")).toBe("false");
@@ -375,16 +377,20 @@ describe("wave1 AI: AiOverview paper face and footer telemetry", () => {
     expect(screen.getByText("search_web")).toBeTruthy();
     expect(card?.innerHTML).not.toContain("bg-surface-2/40");
 
-    const textarea = container.querySelector("textarea");
-    expect(textarea).toBeTruthy();
-    expect(textarea?.className).toContain("rounded-field");
-    expect(textarea?.className).toContain("border-line");
+    const surface = container.querySelector('[contenteditable="true"][role="textbox"]') as
+      | (HTMLElement & {
+          editor?: { commands: { insertContent: (s: string) => boolean } };
+        })
+      | null;
+    expect(surface).not.toBeNull();
+    expect(surface?.getAttribute("aria-label")).toBe("Ask a follow-up…");
     const submit = container.querySelector('button[type="submit"]');
     expect(submit?.className).toContain("bg-accent-strong");
     expect(submit?.className).toContain("text-accent-contrast");
-
-    fireEvent.change(textarea as HTMLTextAreaElement, { target: { value: "Follow-up question" } });
-    fireEvent.keyDown(textarea as HTMLTextAreaElement, { key: "Enter" });
+    act(() => {
+      surface?.editor?.commands.insertContent("Follow-up question");
+    });
+    if (surface) fireEvent.keyDown(surface, { key: "Enter" });
     expect(followupThread).toHaveBeenCalledWith("thread-1", expect.objectContaining({ q: "Follow-up question" }));
   });
 
@@ -533,7 +539,8 @@ describe("wave1 AI: ReportPaper and mirror physics", () => {
     expect(cursor.className).toContain("z-30");
     const ring = cursor.querySelector("span");
     expect(ring?.className).toContain("border-accent-strong");
-    expect(ring?.className).toContain("bg-accent-strong/20");
+    expect(ring?.className).toContain("bg-transparent");
+    expect(ring?.className).not.toContain("bg-accent-strong/");
 
     rerender(
       withLocale(
@@ -665,7 +672,7 @@ describe("polish pass: transparent rail modules and single-piece SendButton", ()
     expect(firstLi.className).toContain("py-1.5");
     expect(firstLi.innerHTML).toContain("leading-5");
     // inline citation chip works via delegation
-    const citeBtn = section.querySelector("[data-cite-n='2']") as HTMLButtonElement;
+    const citeBtn = screen.getByRole("button", { name: "Go to source 2" });
     fireEvent.click(citeBtn);
     expect(onCiteN).toHaveBeenCalledWith(2);
   });

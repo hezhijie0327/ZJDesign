@@ -140,7 +140,7 @@ describe("TipTap view menus & toolbar", () => {
     }
   });
 
-  it("TipTapToolbar docked bar uses clean surface blur and PRESS buttons without raw duration classes", () => {
+  it("TipTapToolbar docked bar uses opaque paper surface and PRESS buttons without raw duration classes", () => {
     const { editor, dispose } = mountEditor("<p>hello</p>");
     try {
       render(<TipTapToolbar editor={editor} />);
@@ -149,14 +149,17 @@ describe("TipTap view menus & toolbar", () => {
       expect(bold.className).toContain("active:scale-[0.975]");
       expect(bold.className).toContain("dur-base");
       expectNoRawMotionClasses(bold);
-      expect(bold.parentElement?.className).toContain("bg-surface/95");
-      expect(bold.parentElement?.className).toContain("border-b");
+      const bar = screen.getByRole("toolbar");
+      expect(bar.className).toContain("bg-surface");
+      expect(bar.className).not.toContain("bg-surface/95");
+      expect(bar.className).not.toContain("backdrop-blur-glass");
+      expect(bar.className).toContain("border-b");
     } finally {
       dispose();
     }
   });
 
-  it("CodeLanguageSelect uses strong-glass MENU + mono MENU_ROW options and closes instantly on select", () => {
+  it("CodeLanguageSelect uses strong-glass MENU + mono MENU_ROW options and closes with glass-out exit on select", () => {
     const onValueChange = vi.fn();
     render(<CodeLanguageSelect onValueChange={onValueChange} value="typescript" />);
     const trigger = screen.getByRole("combobox", { name: "Code language" });
@@ -165,13 +168,13 @@ describe("TipTap view menus & toolbar", () => {
     expect(listbox.className).toContain("bg-glass-strong");
     expectNoRawMotionClasses(listbox);
     const options = screen.getAllByRole("option");
-    expect(options[0]?.className).toContain("font-mono");
+    expect(listbox.className).toContain("font-mono");
     expect(options[0]?.className).toContain("text-control");
     expect(options[0]?.getAttribute("aria-selected")).toBeDefined();
 
     fireEvent.click(screen.getByRole("option", { name: "Python" }));
     expect(onValueChange).toHaveBeenCalledWith("python");
-    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(screen.getByRole("listbox").className).toContain("animate-glass-out");
   });
 });
 

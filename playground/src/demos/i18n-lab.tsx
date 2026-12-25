@@ -32,7 +32,8 @@ import { Languages, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { SAMPLE_ZH_CART, SAMPLE_ZH_OVERRIDES } from "../lib/i18n/samples.ts";
 import { ZH } from "../lib/i18n/zh.ts";
-import { type LangPref, useT } from "../lib/i18n.tsx";
+import type { LangPref } from "../lib/i18n.tsx";
+import { useT } from "../lib/i18n.tsx";
 import { CodeSnippet, DemoCard, DemoRow } from "./shared.tsx";
 
 const KEYS = (Object.keys(ZJ_EN) as ZjStringKey[]).sort((a, b) => a.localeCompare(b));
@@ -395,13 +396,13 @@ export function I18nLabDemo() {
                 setPage(1);
               }}
               variant={namespace === "all" ? "primary" : "ghost"}
-              className="h-8 px-3 text-xs"
+              className="h-8 px-3 text-control"
             >
               {t("demo.i18n.allGroups")}
             </Button>
             {namespaces.map(([ns, count]) => (
               <Button
-                className="h-8 px-3 font-mono text-xs"
+                className="h-8 px-3 font-mono text-control"
                 key={ns}
                 onClick={() => {
                   setNamespace(ns);

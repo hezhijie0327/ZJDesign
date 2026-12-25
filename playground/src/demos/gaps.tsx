@@ -1,17 +1,8 @@
-import {
-  Block,
-  Button,
-  FocusScope,
-  Freeze,
-  MaskShadow,
-  ProgressiveBlur,
-  ScrollArea,
-  ScrollShadow,
-  ShareSheet,
-  Tooltip,
-} from "@hezhijie0327/zjdesign";
+import { Block, Button, MotionProvider, ScrollShadow, ShareSheet, Tooltip } from "@hezhijie0327/zjdesign";
+import { useMotionAllowed } from "@hezhijie0327/zjdesign/hooks";
 import { Postmark } from "@hezhijie0327/zjdesign/paper";
-import { useEffect, useState } from "react";
+import { cn } from "@hezhijie0327/zjdesign/styles";
+import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { CodeSnippet, DemoCard, DemoRow } from "./shared.tsx";
 
@@ -46,9 +37,9 @@ export function ScrollSurfacesDemo() {
   const rows = Array.from({ length: 14 }, (_, i) => `Row ${String(i + 1).padStart(2, "0")}`);
   return (
     <DemoCard className="space-y-6">
-      <DemoRow label="ScrollShadow / ScrollArea">
+      <DemoRow label="ScrollShadow (edge masks + optional bottom reach)">
         <div className="grid gap-4 sm:grid-cols-2">
-          <ScrollShadow className="rounded-xl border border-line" maxHeight="12rem">
+          <ScrollShadow className="rounded-card border border-line" maxHeight="12rem">
             <ul className="divide-y divide-line/70">
               {rows.map((row) => (
                 <li className="px-4 py-2 text-sm text-ink-2" key={row}>
@@ -57,45 +48,20 @@ export function ScrollSurfacesDemo() {
               ))}
             </ul>
           </ScrollShadow>
-          <ScrollArea className="rounded-xl border border-line" maxHeight="12rem">
+          <ScrollShadow className="rounded-card border border-line" fade={24} maxHeight="12rem" scrollbarNone>
             <ul className="divide-y divide-line/70">
-              {rows.map((row) => (
+              {[...rows, ...rows.map((r) => `${r} ·`)].map((row) => (
                 <li className="px-4 py-2 text-sm text-ink-2" key={row}>
                   {row}
                 </li>
               ))}
             </ul>
-          </ScrollArea>
-        </div>
-      </DemoRow>
-      <DemoRow label="MaskShadow / ProgressiveBlur">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <MaskShadow className="rounded-xl border border-line" fade={24}>
-            <ul className="px-1 py-1">
-              {rows.slice(0, 8).map((row) => (
-                <li className="px-3 py-2 text-sm text-ink-2" key={row}>
-                  {row}
-                </li>
-              ))}
-            </ul>
-          </MaskShadow>
-          <div className="relative overflow-hidden rounded-xl border border-line">
-            <ul className="px-1 py-1">
-              {rows.slice(0, 8).map((row) => (
-                <li className="px-3 py-2 text-sm text-ink-2" key={row}>
-                  {row}
-                </li>
-              ))}
-            </ul>
-            <ProgressiveBlur className="absolute inset-x-0 bottom-0" height={48} side="bottom">
-              {null}
-            </ProgressiveBlur>
-          </div>
+          </ScrollShadow>
         </div>
       </DemoRow>
       <DemoRow label="Usage">
         <CodeSnippet
-          code={`import { MaskShadow, ProgressiveBlur, ScrollArea, ScrollShadow } from "@hezhijie0327/zjdesign";\n\n<ScrollShadow maxHeight="12rem">{rows}</ScrollShadow>\n<ProgressiveBlur height={48} side="bottom" />`}
+          code={`import { ScrollShadow } from "@hezhijie0327/zjdesign";\n\n<ScrollShadow maxHeight="12rem" fade={16}>{rows}</ScrollShadow>`}
         />
       </DemoRow>
     </DemoCard>
@@ -153,61 +119,46 @@ function ShareSheetDemoInner({ label }: { label: string }) {
 }
 
 export function BlockFamilyDemo() {
+  const [motionOn, setMotionOn] = useState(true);
   const { t } = useT();
   return (
     <DemoCard className="space-y-6">
       <DemoRow label="Block (titled panel)">
         <Block
-          extra={<span className="font-mono text-xs text-ink-3">block.tsx</span>}
+          extra={<span className="font-mono text-xs text-ink-3">Block.tsx</span>}
           title={t("demo.gaps.blockTitle")}
         >
           <p className="text-sm text-ink-2">{t("demo.gaps.blockBody")}</p>
         </Block>
       </DemoRow>
-      <DemoRow label="FocusScope (trap + loop)">
-        <FocusScope className="rounded-xl border border-line p-4" trap>
-          <p className="mb-3 text-xs text-ink-3">{t("demo.gaps.focusNote")}</p>
-          <div className="flex gap-2">
-            <Button variant="outline">first</Button>
-            <Button variant="outline">second</Button>
-          </div>
-        </FocusScope>
-      </DemoRow>
-      <DemoRow label="Freeze / MotionProvider">
-        <FreezeDemo />
-        <p className="mt-3 text-xs text-ink-3">{t("demo.gaps.freezeNote")}</p>
-        <p className="mt-1 text-xs text-ink-3">MotionProvider wraps the app; useMotionEnabled reads it.</p>
+      <DemoRow label="MotionProvider (context motion gate)">
+        <div className="space-y-3 rounded-card border border-line p-4">
+          <Button onClick={() => setMotionOn((v) => !v)} size="sm" variant="outline">
+            {motionOn ? "Motion: on" : "Motion: off"}
+          </Button>
+          <MotionProvider enabled={motionOn}>
+            <MotionProbe />
+          </MotionProvider>
+          <p className="text-xs text-ink-3">{t("demo.gaps.freezeNote")}</p>
+        </div>
       </DemoRow>
       <DemoRow label="Usage">
         <CodeSnippet
-          code={`import { Block, FocusScope, Freeze, MotionProvider } from "@hezhijie0327/zjdesign";\n\n<Block title="Panel" extra={meta}>…</Block>\n<FocusScope trap>{fields}</FocusScope>\n<Freeze frozen={streaming}>{log}</Freeze>`}
+          code={`import { Block, MotionProvider } from "@hezhijie0327/zjdesign";\n\n<Block title="Panel" extra={meta}>…</Block>\n<MotionProvider enabled={motionAllowed}>{children}</MotionProvider>`}
         />
       </DemoRow>
     </DemoCard>
   );
 }
 
-function FreezeDemo() {
-  const [frozen, setFrozen] = useState(false);
+function MotionProbe() {
+  const allowed = useMotionAllowed();
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button onClick={() => setFrozen((v) => !v)} variant="outline">
-        {frozen ? "unfreeze" : "freeze"}
-      </Button>
-      <Freeze frozen={frozen}>
-        <Tick />
-      </Freeze>
+    <div className="flex items-center gap-2 text-sm text-ink">
+      <span className={cn("size-2.5 rounded-full", allowed ? "bg-ok" : "bg-ink-3")} />
+      <span className="font-mono text-xs">useMotionAllowed = {String(allowed)}</span>
     </div>
   );
-}
-
-function Tick() {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    const timer = window.setInterval(() => setN((v) => v + 1), 500);
-    return () => window.clearInterval(timer);
-  }, []);
-  return <span className="font-mono text-sm text-ink">{n}</span>;
 }
 
 export function PostmarkComponentDemo() {
@@ -221,7 +172,9 @@ export function PostmarkComponentDemo() {
       </DemoRow>
       <DemoRow label="Usage">
         <CodeSnippet
-          code={`import { Postmark } from "@hezhijie0327/zjdesign/paper";\n\n<Postmark className="size-24 rotate-12" label="SEALED · 2026" />`}
+          code={`import { useMotionAllowed } from "@hezhijie0327/zjdesign/hooks";
+import { cn } from "@hezhijie0327/zjdesign/styles";
+import { Postmark } from "@hezhijie0327/zjdesign/paper";\n\n<Postmark className="size-24 rotate-12" label="SEALED · 2026" />`}
         />
       </DemoRow>
     </DemoCard>

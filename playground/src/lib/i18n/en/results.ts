@@ -59,6 +59,7 @@ export const enResults = {
   "demo.results.cardGallery.skeletonModeOn": "Mode: ResultSkeleton placeholders",
   "demo.results.cardGallery.skeletonModeOff": "Mode: loaded cards",
   "demo.results.cardGallery.explicitCardsLabel": "Specialized card components on explicit fixtures",
+  "demo.results.cardGallery.codeCaption": "CodeResultCard — filename, highlighted code block and copy action",
   "demo.results.cardGallery.dictIpaCaption": "DictionaryCard — IPA(key): /…/ lifted into phonetic chip",
   "demo.results.cardGallery.dictPlainCaption": "DictionaryCard — content_html without IPA (no chip)",
   "demo.results.cardGallery.keyValueFullCaption": "KeyValueCard — caption + key_title / value_title + kvmap",
@@ -115,7 +116,6 @@ export const enResults = {
   "demo.results.tileAnatomy.capMetaLine": "MetaLine — date, author, views, length, metadata pill",
   "demo.results.tileAnatomy.capEnginesScore": "EnginesLine — score pill + cap-and-expand +N",
   "demo.results.tileAnatomy.capEnginesCompact": "EnginesLine — compact one-line with leading node",
-  "demo.results.tileAnatomy.capEnginesDark": "EnginesLine — tone='dark' for fixed-dark media chrome",
   "demo.results.tileAnatomy.capThumbBadge": "Thumb — with lengthDisplay badge",
   "demo.results.tileAnatomy.capThumbFailed": "Thumb — failed/empty src MEDIA_FAILED slot",
   "demo.results.tileAnatomy.capResultLink": "ResultLink — raw anchor with result.url",
@@ -183,6 +183,6 @@ export const enResults = {
   "demo.results.mapCards.peerNote":
     "OpenLayers (ol) is an optional peer dependency loaded lazily only when a map opens. Base tiles come from OpenStreetMap and require network access; markers, attribution, scale line, coordinate copy and recenter controls render locally once loaded.",
   "demo.results.rowStockTranslations": "Stock & translation answers in Answers",
-  "demo.results.rowUnit": "Unit conversion (legacy payload -> DirectAnswer -> AnswerSurface -> UnitConverterAnswer)",
+  "demo.results.rowUnit": "Unit conversion (legacy payload -> AnswerSurface -> UnitConverterAnswer)",
   "demo.results.rowAnswerCompact": "AnswerSurface — card vs compact AI-row size",
 } as const;

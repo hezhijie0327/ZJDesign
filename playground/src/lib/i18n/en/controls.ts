@@ -62,7 +62,7 @@ export const enControls = {
   "demo.forms.checkboxDesc": "Ink-outlined box, gold fill + drawn tick when checked. Controlled or not.",
   "demo.forms.radioDesc": "Round ring with the stamped gold dot; group wiring rides RadioGroup.",
   "demo.forms.inputDesc": "The INPUT fragment field with prefix/suffix slots and the invalid face.",
-  "demo.forms.textareaDesc": "Fixed-height multiline field (composers use AutoGrowTextarea).",
+  "demo.forms.textareaDesc": "Fixed-height multiline field (composers use TipTap field).",
   "demo.forms.selectDesc": "Trigger + popover listbox (the Dropdown look at the form tier).",
   "demo.forms.comboboxDesc": "Type-to-filter over options; free text commits on blur when allowed.",
   "demo.forms.rangeSelect": "Pick a range (two clicks)",

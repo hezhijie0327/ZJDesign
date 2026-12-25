@@ -1,10 +1,11 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type BrowserInputFrame, type BrowserInputPayload, postBrowserInput } from "../src/ai/browserInput.ts";
+import type { BrowserInputFrame, BrowserInputPayload } from "../src/ai/browserInput.ts";
+import { postBrowserInput } from "../src/ai/browserInput.ts";
 import { BrowserKeyboardPanel } from "../src/ai/mirror/BrowserKeyboardPanel.tsx";
 import { BrowserLightbox } from "../src/ai/mirror/BrowserLightbox.tsx";
-import { BrowserMirrorSection } from "../src/ai/mirror/BrowserMirror.tsx";
+import { BrowserMirrorSection } from "../src/ai/mirror/BrowserMirrorSection.tsx";
 import type { MirrorView } from "../src/ai/mirror/mirrorParts.tsx";
 import { configureAiTransport } from "../src/ai/transport.ts";
 import { LocaleProvider } from "../src/i18n/index.ts";
@@ -189,9 +190,9 @@ describe("browser monitor console (ZJKVM MonitorFrame grammar)", () => {
     // Compact MonitorFrame density: min-h-8 status bar, min-h-10 control bar
     expect(section.querySelector(".min-h-8")).not.toBeNull();
     expect(section.querySelector(".min-h-10")).not.toBeNull();
-    // NO SessionTabs row in the track; exactly the 2 page tabs carry aria-pressed
+    // NO SessionTabs row in the track; exactly the 2 page tabs use role="tab"
     expect(section.querySelectorAll("[data-session-id]")).toHaveLength(0);
-    const pageToggles = [...section.querySelectorAll("button[aria-pressed]")] as HTMLButtonElement[];
+    const pageToggles = [...section.querySelectorAll('button[role="tab"]')] as HTMLButtonElement[];
     expect(pageToggles.map((b) => b.textContent)).toEqual(["Paper page", "Rules page"]);
     expect(pageToggles[0]?.querySelector(".lucide-globe")).not.toBeNull();
 
@@ -209,7 +210,7 @@ describe("browser monitor console (ZJKVM MonitorFrame grammar)", () => {
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     expect(trigger.textContent).toContain("Subagent S1");
     // Sub session holds a single page -> zero tab-strip rows, and no duplicate tab label
-    expect(section.querySelectorAll("button[aria-pressed]")).toHaveLength(0);
+    expect(section.querySelectorAll('button[role="tab"]')).toHaveLength(0);
   });
 
   it("BrowserLightbox session menu portals inside dialog, layers Escape, and switches session via onTab", () => {
@@ -227,7 +228,7 @@ describe("browser monitor console (ZJKVM MonitorFrame grammar)", () => {
     );
     const dialog = screen.getByRole("dialog", { name: "Browser" });
     // Only the active session's 2 page tabs exist in the tab track
-    expect(dialog.querySelectorAll("button[aria-pressed]")).toHaveLength(2);
+    expect(dialog.querySelectorAll('button[role="tab"]')).toHaveLength(2);
 
     const trigger = dialog.querySelector("[data-session-menu-trigger]") as HTMLButtonElement;
     fireEvent.click(trigger);
@@ -260,7 +261,7 @@ describe("browser monitor console (ZJKVM MonitorFrame grammar)", () => {
     const dialog = screen.getByRole("dialog", { name: "Browser" });
     expect(dialog.querySelector("[data-frame-aspect]")).not.toBeNull();
     expect(dialog.querySelector(".bg-black")).not.toBeNull();
-    expect(dialog.querySelector('input[aria-label="Address"]')).not.toBeNull();
+    expect(dialog.querySelector('[role="textbox"][aria-label="Address"]')).not.toBeNull();
 
     // Open the keyboard Popover from the control bar
     const keyboardTrigger = [...dialog.querySelectorAll("button[aria-expanded]")].find((b) =>
@@ -302,7 +303,7 @@ describe("browser monitor console (ZJKVM MonitorFrame grammar)", () => {
   it("BrowserLightbox maps pointer click/drag in picture space and sends wire drag start x/y", () => {
     const spy = installTransportSpy();
     renderEn(<BrowserLightbox onClose={() => {}} onTab={() => {}} open tab="lead" view={makeView()} />);
-    const img = document.querySelector('img[role="presentation"]') as HTMLImageElement;
+    const img = document.querySelector("[data-mirror-frame-box] img") as HTMLImageElement;
     img.getBoundingClientRect = () =>
       ({ left: 100, top: 50, width: 640, height: 400, right: 740, bottom: 450, x: 100, y: 50 }) as DOMRect;
 
@@ -334,7 +335,10 @@ describe("browser monitor console (ZJKVM MonitorFrame grammar)", () => {
     const send = vi.fn(async () => true);
     renderEn(<BrowserKeyboardPanel send={send} />);
     const input = screen.getByPlaceholderText("Type here -- Enter sends to the page");
-    fireEvent.change(input, { target: { value: "fold 5" } });
+    type EditorDom = HTMLElement & { editor?: { commands: { insertContent: (s: string) => boolean } } };
+    act(() => {
+      (input as EditorDom).editor?.commands.insertContent("fold 5");
+    });
     fireEvent.submit(input.closest("form") as HTMLFormElement);
     expect(send).toHaveBeenCalledWith({ type: "type", text: "fold 5" });
 
@@ -356,7 +360,7 @@ describe("browser monitor console (ZJKVM MonitorFrame grammar)", () => {
       expect(reqFs).toHaveBeenCalledTimes(1);
       const dialog = screen.getByRole("dialog", { name: "Browser" });
       expect(dialog.querySelector('[data-fullscreen="true"]')).not.toBeNull();
-      expect(dialog.querySelector('input[aria-label="Address"]')).toBeNull();
+      expect(dialog.querySelector('[role="textbox"][aria-label="Address"]')).toBeNull();
       const toolbar = dialog.querySelector('[role="toolbar"]') as HTMLElement;
       expect(toolbar).not.toBeNull();
 
@@ -394,7 +398,7 @@ describe("browser monitor console (ZJKVM MonitorFrame grammar)", () => {
     renderEn(<BrowserLightbox onClose={onClose} onTab={() => {}} open tab="lead" view={makeView()} />);
 
     const outerDialog = screen.getByRole("dialog", { name: "Browser" });
-    expect(outerDialog.querySelector('input[aria-label="Address"]')).toBeNull();
+    expect(outerDialog.querySelector('[role="textbox"][aria-label="Address"]')).toBeNull();
     expect(outerDialog.querySelector(".bg-black")).not.toBeNull();
     const dock = outerDialog.querySelector('[role="group"][aria-label="Browser"]') as HTMLElement;
     expect(dock).not.toBeNull();

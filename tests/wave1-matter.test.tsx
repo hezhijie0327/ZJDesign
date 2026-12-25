@@ -2,15 +2,17 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Wordmark } from "../src/brand/index.ts";
 import { MotionProvider } from "../src/elements/Block/MotionProvider.tsx";
-import { K, Keycap, type KeycapBoard, VirtualKeyboard } from "../src/keyboard/index.ts";
+import type { KeycapBoard } from "../src/keyboard/index.ts";
+import { K, Keycap, VirtualKeyboard } from "../src/keyboard/index.ts";
 import { BackToTop } from "../src/layout/index.ts";
 import { CHART_SERIES } from "../src/matter/Charts/series.ts";
-import { type DossierSheet, DossierSheetView } from "../src/matter/DossierSheet/index.ts";
+import type { DossierSheet } from "../src/matter/DossierSheet/index.ts";
+import { DossierSheetView } from "../src/matter/DossierSheet/index.ts";
 import { LockScreen } from "../src/matter/LockScreen/index.ts";
+import { Postmark } from "../src/matter/Postmark/Postmark.tsx";
 import { ProjectCard } from "../src/matter/ProjectCard/index.ts";
 import { ReceiptCard } from "../src/matter/ReceiptCard/index.ts";
 import { PingDot } from "../src/matter/run/index.ts";
-import { Postmark } from "../src/paper/Postmark.tsx";
 import { FloatingTouchpad, Touchpad } from "../src/touchpad/index.ts";
 
 afterEach(() => {

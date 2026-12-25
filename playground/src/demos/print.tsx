@@ -56,7 +56,7 @@ export function PrintButtonDemo() {
     <DemoCard>
       <div className="flex items-center justify-between gap-3 pb-4">
         <p className="text-xs text-ink-3">
-          {t("demo.print.pbNote1")} <code className="font-mono text-[11px]">[data-print-source]</code>{" "}
+          {t("demo.print.pbNote1")} <code className="font-mono text-xs">[data-print-source]</code>{" "}
           {t("demo.print.pbNote2")}
         </p>
         <PrintButton brand="ZJDesign" title={t("demo.print.pbTitle")} />

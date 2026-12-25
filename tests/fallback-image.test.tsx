@@ -1,15 +1,15 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { FallbackImage } from "../src/media/index.ts";
+import { Image } from "../src/media/index.ts";
 
 afterEach(() => {
   cleanup();
 });
 
-describe("FallbackImage", () => {
+describe("Image failure slot", () => {
   it("renders the live img with the priority, size and fade contract", () => {
     const { container } = render(
-      <FallbackImage
+      <Image
         alt="cover"
         decoding="async"
         eager
@@ -29,15 +29,18 @@ describe("FallbackImage", () => {
   });
 
   it("keeps the load fade for default callers", () => {
-    const { container } = render(<FallbackImage alt="x" src="/x.jpg" />);
+    const { container } = render(<Image alt="x" src="/x.jpg" />);
     expect(container.querySelector("img")?.className).toContain("opacity-0");
   });
 
   it("routes the dead slot through the family failed door", () => {
     const { container } = render(
-      <FallbackImage alt="cover" fallbackClassName="aspect-[21/9] w-full" src="/dead.jpg">
-        <span data-testid="glyph">g</span>
-      </FallbackImage>,
+      <Image
+        alt="cover"
+        fallback={<span data-testid="glyph">g</span>}
+        fallbackClassName="aspect-[21/9] w-full"
+        src="/dead.jpg"
+      />,
     );
     const img = container.querySelector("img");
     expect(img).not.toBeNull();

@@ -1,8 +1,8 @@
 import { useMapZoom } from "@hezhijie0327/zjdesign";
-import worldGeo from "@hezhijie0327/zjdesign/markdown/geo/world-110m.json";
 import { cn, ICON_BTN } from "@hezhijie0327/zjdesign/styles";
 import { Map as MapIcon, Maximize, ZoomIn, ZoomOut } from "lucide-react";
 import { useRef, useState } from "react";
+import worldGeo from "../../../src/markdown/geo/world-110m.json";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard } from "./shared.tsx";
 

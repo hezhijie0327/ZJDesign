@@ -20,7 +20,7 @@ import {
   OverviewCard,
   OverviewTrigger,
   ReadMarkdown,
-  ThinkScroll,
+  ThinkPane,
 } from "@hezhijie0327/zjdesign/ai";
 import { OUTLINE_PILL } from "@hezhijie0327/zjdesign/styles";
 import { Globe, Search } from "lucide-react";
@@ -590,7 +590,7 @@ export function ThinkScrollDemo() {
   return (
     <DemoCard>
       <DemoRow label={t("demo.ai.rowThinkSettled")}>
-        <ThinkScroll active={false} text={THINK_SETTLED} />
+        <ThinkPane active={false} text={THINK_SETTLED} />
       </DemoRow>
       <DemoRow label={t("demo.ai.rowThinkLive")}>
         <div className="mb-2">
@@ -598,10 +598,10 @@ export function ThinkScrollDemo() {
             {live ? t("demo.ai.streaming") : t("demo.ai.streamReasoning")}
           </button>
         </div>
-        <ThinkScroll active={live} text={liveText} />
+        <ThinkPane active={live} text={liveText} />
       </DemoRow>
       <DemoRow label={t("demo.ai.rowThinkShort")}>
-        <ThinkScroll active={false} text={THINK_SHORT} />
+        <ThinkPane active={false} text={THINK_SHORT} />
       </DemoRow>
     </DemoCard>
   );

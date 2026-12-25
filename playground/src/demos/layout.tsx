@@ -101,12 +101,14 @@ export function FrameDemo() {
           <NavBar actions={<span className="px-4 font-mono text-xs text-ink-3">actions</span>}>
             <span className="font-serif text-sm font-semibold">Frame</span>
           </NavBar>
-          <div className={cn(SECTION_DETAIL, "py-6")}>
-            <p className="text-sm text-ink-2">
-              SECTION: shares the NavBar&apos;s exact MEASURE left/right edge on every viewport; the bar above reports
-              the opt-in wide FRAME measure.
-            </p>
-          </div>
+          <PageFrame width="reading">
+            <div className={cn(SECTION_DETAIL, "py-6")}>
+              <p className="text-sm text-ink-2">
+                SECTION: shares the NavBar&apos;s exact MEASURE left/right edge on every viewport; the bar above reports
+                the opt-in wide FRAME measure.
+              </p>
+            </div>
+          </PageFrame>
         </div>
       </div>
     </DemoCard>

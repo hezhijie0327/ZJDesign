@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createInitialTouchpadState, createTouchpadHandlers, type TouchpadEvent } from "../src/touchpad/index.ts";
+import type { TouchpadEvent } from "../src/touchpad/index.ts";
+import { createInitialTouchpadState, createTouchpadHandlers } from "../src/touchpad/index.ts";
 
 /** jsdom has no PointerEvent — a minimal stand-in carrying pointerId. */
 class PointerEventPoly extends MouseEvent {

@@ -20,7 +20,7 @@ import {
   DebugPanels,
   DefaultCard,
   entriesOf,
-  ImageGrid,
+  ImageResultsGrid,
   InfiniteScrollSentinel,
   Infobox,
   MixedFlow,
@@ -556,7 +556,7 @@ export function ResultsImageGridDemo() {
   return (
     <DemoCard>
       <DemoRow label={t("demo.results.rowImageGrid")}>
-        <ImageGrid results={IMAGE_RESULTS} />
+        <ImageResultsGrid results={IMAGE_RESULTS} />
       </DemoRow>
     </DemoCard>
   );

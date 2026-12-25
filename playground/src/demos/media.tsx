@@ -1,8 +1,16 @@
-import { ActionDock, Button, IconButton, MobileSheet, Popover, StatusChip, Switch } from "@hezhijie0327/zjdesign";
+import {
+  ActionDock,
+  Button,
+  IconButton,
+  Image,
+  MobileSheet,
+  Popover,
+  StatusChip,
+  Switch,
+} from "@hezhijie0327/zjdesign";
 import {
   AudioPlayer,
   CameraPreview,
-  FallbackImage,
   MediaEmbed,
   MediaTile,
   MonitorFrame,
@@ -189,13 +197,13 @@ export function FallbackImageDemo() {
       <div className="space-y-4">
         <DemoRow>
           <div className="flex flex-wrap items-center gap-6">
-            <FallbackImage
+            <Image
               alt={t("demo.editorial.failedAltCover")}
               className="h-32 w-56 rounded-xl border border-line object-cover"
               fallbackClassName="h-32 w-56 rounded-xl border border-line"
               src={broken ? "/media/missing-cover.webp" : "/media/paper-photo.webp"}
             />
-            <FallbackImage
+            <Image
               alt={t("demo.editorial.failedAltAvatar")}
               className="size-16 rounded-full object-cover ring-1 ring-line"
               fallbackClassName="size-16 rounded-full ring-1 ring-line"

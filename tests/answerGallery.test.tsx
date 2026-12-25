@@ -26,7 +26,7 @@ describe("AnswerGallery", () => {
         />
       </LocaleProvider>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "[30]" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to source 30" }));
     expect(cited).toEqual([30]);
     expect(document.querySelector("dialog[open]")).toBeNull();
   });

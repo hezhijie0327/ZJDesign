@@ -488,7 +488,7 @@ export function EditorDemo() {
               value={ask}
             />
             <div className="px-5 pb-3 text-end">
-              <button className="text-xs text-accent hover:underline" type="submit">
+              <button className="text-control text-accent hover:underline" type="submit">
                 {t("demo.markdown.send")}
               </button>
             </div>

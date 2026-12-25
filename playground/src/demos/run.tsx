@@ -4,10 +4,13 @@ import {
   type PhaseStripState,
   PingDot,
   RunHeader,
+  RunIntentRow,
+  RunProcess,
   Segmented,
   Switch,
 } from "@hezhijie0327/zjdesign";
-import { type AiSearchStage, PhaseStrip as AiStageStrip } from "@hezhijie0327/zjdesign/ai";
+import { type AiSearchStage, phaseSegmentsOf } from "@hezhijie0327/zjdesign/ai";
+import { useZjT } from "@hezhijie0327/zjdesign/i18n";
 import { cn, META } from "@hezhijie0327/zjdesign/styles";
 import { ListTodo } from "lucide-react";
 import { useState } from "react";
@@ -16,6 +19,7 @@ import { DemoCard, DemoRow } from "./shared.tsx";
 
 export function RunHeaderDemo() {
   const { t } = useT();
+  const zjT = useZjT();
   const [current, setCurrent] = useState("research");
   const [state, setState] = useState<PhaseStripState>("streaming");
   const [aiStage, setAiStage] = useState<AiSearchStage>("research");
@@ -62,7 +66,7 @@ export function RunHeaderDemo() {
         </DemoRow>
         <DemoRow label={t("demo.run.aiStageStripLabel")}>
           <div className="space-y-3">
-            <AiStageStrip stage={aiStage} state={state} />
+            <PhaseStrip current={aiStage} segments={phaseSegmentsOf(aiStage, zjT)} state={state} />
             <Segmented
               label={t("demo.run.aiStageStripLabel")}
               onChange={(value) => setAiStage(value as AiSearchStage)}
@@ -75,6 +79,15 @@ export function RunHeaderDemo() {
               size="sm"
               value={aiStage}
             />
+          </div>
+        </DemoRow>
+        <DemoRow label={t("demo.run.phaseResearch")}>
+          <div className="space-y-2">
+            <RunIntentRow>Checking family tokens and paper physics invariants before drafting.</RunIntentRow>
+            <RunIntentRow muted>Superseded note: initial token-only scan.</RunIntentRow>
+            <RunProcess callCountLabel="3 tools" defaultOpen label="Research process">
+              <RunIntentRow>Cross-checking primary sources against the spec.</RunIntentRow>
+            </RunProcess>
           </div>
         </DemoRow>
       </div>

@@ -2,11 +2,11 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ElapsedTime } from "../src/atoms/ElapsedTime/index.ts";
-import { ThinkBlock } from "../src/chat/ThinkBlock.tsx";
 import { computeRevealCount, computeSmoothRevealStep, STREAM_REVEAL } from "../src/hooks/useStreamReveal.ts";
 import { getLatestReasoningLine } from "../src/lib/thinkLine.ts";
 import { softCloseInlineTail } from "../src/markdown/inlineTail.ts";
 import { StreamingMarkdown } from "../src/markdown/StreamingMarkdown.tsx";
+import { ThinkBlock } from "../src/matter/run/ThinkBlock.tsx";
 
 afterEach(() => {
   cleanup();

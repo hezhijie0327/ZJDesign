@@ -5,8 +5,8 @@ import {
   CAP_CHIP_CLASS,
   CapChip,
   CapMoreButton,
-  ClickToCopy,
   Collapse,
+  CopyButton,
   Field,
   FormDialog,
   IconButton,
@@ -27,7 +27,6 @@ import {
 import { CARD, CHIP, cn, EYEBROW, META, PAPER_CARD } from "@hezhijie0327/zjdesign/styles";
 import {
   Bell,
-  Copy,
   Hand,
   Keyboard,
   LayoutGrid,
@@ -691,7 +690,7 @@ export function ChipActionsShowcaseDemo() {
   return (
     <div className="space-y-8">
       <section className="space-y-4">
-        <p className={EYEBROW}>ClickToCopy</p>
+        <p className={EYEBROW}>CopyButton</p>
         <DemoCard className="space-y-5">
           <div className="flex flex-wrap items-center gap-4">
             <Segmented
@@ -709,35 +708,36 @@ export function ChipActionsShowcaseDemo() {
 
           <div className="grid items-start gap-5 lg:grid-cols-2">
             <div className="space-y-2">
-              <ClickToCopy
-                feedback={copyFeedback}
-                label={t("demo.data.clickCopyAria")}
-                toastText={t("demo.data.clickToastText")}
-                value={INSTALL_CMD}
-              >
-                <div className="flex items-center justify-between gap-3 rounded-field border border-line bg-code-bg px-4 py-3 font-mono text-xs text-code-fg transition-colors hover:border-accent">
-                  <span className="flex min-w-0 items-center gap-2">
-                    <Terminal aria-hidden="true" className="size-3.5 shrink-0" />
-                    <code className="truncate">{INSTALL_CMD}</code>
-                  </span>
-                  <Copy aria-hidden="true" className="size-3.5 shrink-0" />
-                </div>
-              </ClickToCopy>
+              <div className="flex items-center justify-between gap-3 rounded-field border border-line bg-code-bg px-4 py-3 font-mono text-xs text-code-fg">
+                <span className="flex min-w-0 items-center gap-2">
+                  <Terminal aria-hidden="true" className="size-3.5 shrink-0" />
+                  <code className="select-all truncate">{INSTALL_CMD}</code>
+                </span>
+                <CopyButton
+                  feedback={copyFeedback}
+                  label={t("demo.data.clickCopyAria")}
+                  toastText={t("demo.data.clickToastText")}
+                  value={INSTALL_CMD}
+                  variant="pill"
+                />
+              </div>
               <p className="text-xs text-ink-3">{t("demo.data.clickCopyHint")}</p>
             </div>
 
             <div className="space-y-2">
-              <ClickToCopy
-                feedback={copyFeedback}
-                label={t("demo.data.clickAsyncAria")}
-                toastText={t("demo.data.clickToastText")}
-                value={asyncPayload}
-              >
-                <div className="rounded-card border border-line bg-paper px-4 py-3 transition-colors hover:border-accent">
+              <div className="flex items-center justify-between gap-3 rounded-card border border-line bg-paper px-4 py-3">
+                <div className="min-w-0">
                   <p className="font-mono text-xs text-ink-3">value = async () =&gt; Promise&lt;string&gt;</p>
                   <p className="mt-1 font-serif text-sm font-semibold text-ink">{t("demo.data.clickAsyncTitle")}</p>
                 </div>
-              </ClickToCopy>
+                <CopyButton
+                  feedback={copyFeedback}
+                  label={t("demo.data.clickAsyncAria")}
+                  toastText={t("demo.data.clickToastText")}
+                  value={asyncPayload}
+                  variant="pill"
+                />
+              </div>
               <p className="text-xs text-ink-3">{t("demo.data.clickAsyncHint")}</p>
             </div>
           </div>

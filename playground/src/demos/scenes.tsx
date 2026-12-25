@@ -1,6 +1,5 @@
 import {
   AgendaCard,
-  EntityCard,
   EventCard,
   GuideCard,
   ProfileCard,
@@ -70,7 +69,7 @@ export function ReceiptCardDemo() {
           ]}
           meta={t("demo.scenes.receiptMeta")}
           stamp={
-            <span className="paper-postmark grid size-16 place-items-center rounded-full font-mono text-[10px] font-medium tracking-widest text-ink-2">
+            <span className="paper-postmark grid size-16 place-items-center rounded-full font-mono text-micro font-medium tracking-widest text-ink-2">
               PAID
             </span>
           }
@@ -169,11 +168,12 @@ export function EntityCardDemo() {
   return (
     <DemoCard>
       <div className="max-w-md">
-        <EntityCard
-          attributes={["est. 2025", t("demo.scenes.entityAttr2"), t("demo.scenes.entityAttr3")]}
-          kind={t("demo.scenes.entityKind")}
+        <ProfileCard
+          align="start"
+          bio={t("demo.scenes.entitySummary")}
+          chips={["est. 2025", t("demo.scenes.entityAttr2"), t("demo.scenes.entityAttr3")]}
+          headline={t("demo.scenes.entityKind")}
           name={t("demo.scenes.entityName")}
-          summary={t("demo.scenes.entitySummary")}
         />
       </div>
     </DemoCard>

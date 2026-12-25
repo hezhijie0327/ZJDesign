@@ -220,6 +220,14 @@ describe("φ scales, motion constants, fragments & cn()", () => {
     expect(cn("text-control", "text-accent")).toBe("text-control text-accent");
     expect(fragments.GLASS).toContain("backdrop-blur-glass");
     expect(fragments.BTN_PRIMARY).toContain("active:dur-press");
+    // Optical background-image skins never coexist on one host: sheen wins and
+    // carries the static material layers inside its own layer stack.
+    expect(cn("paper-optics", "card-sheen")).toBe("card-sheen");
+    expect(cn("glass-optics", "glass-sheen")).toBe("glass-sheen");
+    expect(fragments.CARD_SHEEN).not.toContain("paper-optics");
+    expect(fragments.CARD_SHEEN).toContain("card-sheen");
+    expect(fragments.GLASS_SHEEN).not.toContain("glass-optics");
+    expect(fragments.GLASS_SHEEN).toContain("glass-sheen");
   });
 });
 
@@ -265,10 +273,13 @@ describe("motion hooks, overlays & scroll lock", () => {
       "--glass-strong",
       "--glass-line",
       "--shadow-card",
+      "--shadow-pop",
       "--shadow-glass",
+      "--shadow-pressed",
       "--shadow-keycap",
       "--shadow-switch-thumb",
       "--switch-thumb",
+      "--specular-k",
       "--scrim-modal",
     ]) {
       expect(lightScope[derived], `theme-light ${derived}`).toBe(lightRootVars[derived]);

@@ -126,7 +126,8 @@ function parseRoutes() {
       items.push({ route: `${groupId}/${m[1]}`, id: m[1], group: groupId });
     }
   }
-  if (items.length < 250) throw new Error(`route parser found too few demos: ${items.length}`);
+  // Sanity floor only (duplicate/merged demo routes are pruned during convergence)
+  if (items.length < 200) throw new Error(`route parser found too few demos: ${items.length}`);
   return items;
 }
 
@@ -781,7 +782,7 @@ async function runSpecialScenes(_browser, baseUrl, routes, outDir) {
     }
   });
 
-  // S4 — Switch ivory thumb across light/dark/black (bench toolbar close-up too)
+  // S4 — Switch token thumb (--switch-thumb per tier) across light/dark/black
   await runScene("S4", async (context) => {
     {
       results.switch = {};
@@ -804,7 +805,8 @@ async function runSpecialScenes(_browser, baseUrl, routes, outDir) {
               };
             });
         });
-        results.switch[tier] = { knobs, pass: knobs.length > 0 && knobs.every((k) => k.bg === "rgb(255, 254, 251)") };
+        const expectedThumb = { light: "rgb(255, 254, 251)", dark: "rgb(31, 29, 25)", black: "rgb(42, 38, 31)" }[tier];
+        results.switch[tier] = { knobs, pass: knobs.length > 0 && knobs.every((k) => k.bg === expectedThumb) };
         await specialShot(page, dir, `switch-demo-${tier}-1440`, "main section");
         if (tier === "light") {
           await specialShot(page, dir, "switch-bench-toolbar-light", '[role="toolbar"]');
@@ -821,22 +823,27 @@ async function runSpecialScenes(_browser, baseUrl, routes, outDir) {
       const page = await context.newPage();
       await page.setViewport({ width: 1440, height: 960, deviceScaleFactor: 2 });
       await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
-      await page.goto(`${baseUrl}/#/`, { waitUntil: "domcontentloaded" });
+      await page.goto(`${baseUrl}/#/brand/awesome`, { waitUntil: "domcontentloaded" });
       await setThemeAndReload(page, "light");
       for (const tier of ["light", "dark"]) {
         await setThemeAndReload(page, tier);
-        await page.evaluate(() => document.querySelector("#landing-live")?.scrollIntoView({ behavior: "instant" }));
+        await gotoRoute(page, "brand/awesome", 250);
+        await page.evaluate(() =>
+          document
+            .querySelector("button.card-sheen, a.card-sheen")
+            ?.scrollIntoView({ block: "center", behavior: "instant" }),
+        );
         await sleep(200);
-        const cardHandle = await page.$("#landing-live .card-sheen");
+        const cardHandle = await page.$("button.card-sheen, a.card-sheen");
         const box = await cardHandle.boundingBox();
         const px = box.x + Math.min(box.width - 20, 120);
         const py = box.y + Math.min(box.height - 20, 80);
         await page.mouse.move(px, py, { steps: 4 });
         await sleep(350);
         const state = await page.evaluate(() => {
-          const card = document.querySelector("#landing-live .card-sheen");
+          const card = document.querySelector("button.card-sheen, a.card-sheen");
           const cs = getComputedStyle(card);
-          const p = document.querySelector("#landing-live p");
+          const p = card.querySelector("p, span");
           return {
             alpha: Number.parseFloat(cs.getPropertyValue("--sheen-alpha")),
             spotX: cs.getPropertyValue("--spot-x"),

@@ -134,7 +134,8 @@ export function KeycapDemo() {
 function LayoutKey({ k }: { k: VKey }) {
   return (
     <span
-      className="flex h-7 items-center justify-center overflow-hidden rounded-md border border-line bg-surface px-1 font-mono text-[10px] text-ink-2"
+      data-keycap
+      className="flex h-7 items-center justify-center overflow-hidden rounded-md border border-line bg-surface px-1 font-mono text-micro text-ink-2"
       style={{ flex: `${k.width ?? 1} 1 0%`, minWidth: 0 }}
       title={k.code}
     >

@@ -112,7 +112,7 @@ export function ResultsEmptyAndMetaDemo() {
             <div className="flex flex-wrap items-center gap-1.5">
               {GROUP_OPTIONS.map((option, index) => (
                 <Button
-                  className="h-8 px-3 text-xs"
+                  className="h-8 px-3 text-control"
                   key={option.category}
                   onClick={() => {
                     setGroupIndex(index);
@@ -197,7 +197,7 @@ export function ResultsEmptyAndMetaDemo() {
                 <span className="text-xs text-ink-3">pageno</span>
                 {[1, 2, 4].map((n) => (
                   <Button
-                    className="h-8 px-3 text-xs"
+                    className="h-8 px-3 text-control"
                     key={n}
                     onClick={() => setPageno(n)}
                     variant={pageno === n ? "primary" : "outline"}

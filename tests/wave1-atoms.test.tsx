@@ -2,10 +2,10 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AnimatedNumber } from "../src/atoms/AnimatedNumber/index.ts";
-import { AutoGrowTextarea } from "../src/atoms/AutoGrowTextarea/index.ts";
 import { Badge } from "../src/atoms/Badge/index.ts";
 import { Button } from "../src/atoms/Button/index.ts";
-import { Text, type TextWeight } from "../src/atoms/index.ts";
+import type { TextWeight } from "../src/atoms/index.ts";
+import { Text } from "../src/atoms/index.ts";
 import { Kbd } from "../src/atoms/Kbd/index.ts";
 import { Meta } from "../src/atoms/Meta/index.ts";
 import { Meter } from "../src/atoms/Meter/index.ts";
@@ -13,6 +13,7 @@ import { ProgressBar } from "../src/atoms/ProgressBar/index.ts";
 import { Tag } from "../src/atoms/Tag/index.ts";
 import { Typewriter } from "../src/atoms/Typewriter/index.ts";
 import { MotionProvider } from "../src/elements/Block/MotionProvider.tsx";
+import { Textarea } from "../src/elements/Textarea/Textarea.tsx";
 
 afterEach(() => {
   cleanup();
@@ -211,23 +212,16 @@ describe("Atom hygiene: no retired duration-N or dark: classes (spec §2/§6/§9
     expect(container.innerHTML).not.toContain("text-ink-3/80");
   });
 
-  it("AutoGrowTextarea rides INPUT/INPUT_IDLE with cn overrides and keeps maxHeight cap", () => {
-    render(
-      <AutoGrowTextarea
-        aria-label="ask"
-        className="rounded-lg text-control"
-        maxHeight={120}
-        onChange={() => {}}
-        value="hi"
-      />,
-    );
+  it("Textarea rides the shared INPUT shell and merges cn overrides cleanly", () => {
+    render(<Textarea aria-label="ask" className="rounded-lg text-control" rows={2} defaultValue="hi" />);
     const area = screen.getByRole("textbox", { name: "ask" }) as HTMLTextAreaElement;
     expect(area.className).toContain("rounded-lg");
     expect(area.className).not.toContain("rounded-field");
     expect(area.className).toContain("text-control");
+    expect(area.className).not.toContain("text-sm");
     expect(area.className).toContain("bg-surface");
-    expect(area.className).toContain("resize-none");
-    expect(area.style.maxHeight).toBe("120px");
-    expect(area.rows).toBe(1);
+    expect(area.className).toContain("resize-y");
+    expect(area.rows).toBe(2);
+    expect(area.value).toBe("hi");
   });
 });

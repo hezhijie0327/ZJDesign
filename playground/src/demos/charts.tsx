@@ -1,13 +1,4 @@
-import {
-  AreaChart,
-  BarList,
-  DonutChart,
-  PieChart,
-  RangeLine,
-  SegmentLine,
-  Sparkline,
-  StatCard,
-} from "@hezhijie0327/zjdesign";
+import { BarList, DonutChart, PieChart, RangeLine, SegmentLine, Sparkline, StatCard } from "@hezhijie0327/zjdesign";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard } from "./shared.tsx";
 
@@ -39,7 +30,7 @@ export function StatCardDemo() {
         <StatCard delta="+0.8%" label={t("charts.stat.malware")} trend={TREND} value="1,187" />
         <StatCard label={t("charts.stat.latency")} value="24.6 ms" />
       </div>
-      <p className="mt-3 font-mono text-[11px] text-ink-3">{t("charts.statNote")}</p>
+      <p className="mt-3 font-mono text-xs text-ink-3">{t("charts.statNote")}</p>
     </DemoCard>
   );
 }
@@ -49,7 +40,7 @@ export function SparklineDemo() {
   return (
     <DemoCard>
       <Sparkline data={SERIES} label={t("charts.sparkline")} />
-      <p className="mt-2 font-mono text-[11px] text-ink-3">{t("charts.sparklineNote")}</p>
+      <p className="mt-2 font-mono text-xs text-ink-3">{t("charts.sparklineNote")}</p>
     </DemoCard>
   );
 }
@@ -58,7 +49,7 @@ export function AreaChartDemo() {
   const { t } = useT();
   return (
     <DemoCard>
-      <AreaChart data={SERIES} label={t("charts.sparkline")} />
+      <Sparkline data={SERIES} label={t("charts.sparkline")} variant="area" />
     </DemoCard>
   );
 }
@@ -68,7 +59,7 @@ export function BarListDemo() {
   return (
     <DemoCard>
       <BarList items={BARS} />
-      <p className="mt-2 font-mono text-[11px] text-ink-3">{t("charts.barListNote")}</p>
+      <p className="mt-2 font-mono text-xs text-ink-3">{t("charts.barListNote")}</p>
     </DemoCard>
   );
 }
@@ -78,7 +69,7 @@ export function DonutChartDemo() {
   return (
     <DemoCard>
       <DonutChart centerLabel={t("charts.requests")} centerValue="11.1k" data={SHARES} label={t("charts.donutLabel")} />
-      <p className="mt-2 font-mono text-[11px] text-ink-3">{t("charts.donutNote")}</p>
+      <p className="mt-2 font-mono text-xs text-ink-3">{t("charts.donutNote")}</p>
     </DemoCard>
   );
 }
@@ -90,7 +81,7 @@ export function SegmentLineDemo() {
       <div className="relative h-32">
         <SegmentLine reference={106} series={[100, 108, 104, 112, 101, 106]} />
       </div>
-      <p className="mt-2 font-mono text-[11px] text-ink-3">{t("demo.charts.segmentNote")}</p>
+      <p className="mt-2 font-mono text-xs text-ink-3">{t("demo.charts.segmentNote")}</p>
     </DemoCard>
   );
 }
@@ -119,7 +110,7 @@ export function PieChartDemo() {
         ]}
         label={t("charts.pieLabel")}
       />
-      <p className="mt-2 font-mono text-[11px] text-ink-3">{t("charts.pieNote")}</p>
+      <p className="mt-2 font-mono text-xs text-ink-3">{t("charts.pieNote")}</p>
     </DemoCard>
   );
 }

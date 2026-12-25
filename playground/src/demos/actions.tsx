@@ -125,9 +125,7 @@ export function SliderDemo() {
           />
         </DemoRow>
         <DemoRow label={t("demo.actions.stateDisabled")}>
-          <div className="w-full opacity-50">
-            <Slider display="40%" label={t("control.volume")} max={100} min={0} onChange={() => {}} value={40} />
-          </div>
+          <Slider disabled display="40%" label={t("control.volume")} max={100} min={0} onChange={() => {}} value={40} />
         </DemoRow>
       </div>
     </DemoCard>

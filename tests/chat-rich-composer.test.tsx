@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Brain, Globe } from "lucide-react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,10 +8,34 @@ import { ChatSources } from "../src/chat/ChatSources/index.ts";
 import { ChatToolList } from "../src/chat/ChatToolList.tsx";
 import { Composer } from "../src/chat/Composer.tsx";
 import { ContextMeterButton } from "../src/chat/ContextMeter/index.ts";
-import { LocaleProvider } from "../src/i18n/index.ts";
+import { LocaleProvider, translateZj } from "../src/i18n/index.ts";
 import { RunIntentRow } from "../src/matter/run/RunIntentRow.tsx";
 import { RunProcess } from "../src/matter/run/RunProcess.tsx";
-import { RunUsageFooter } from "../src/matter/run/RunUsageFooter.tsx";
+import { buildTokenUsageView, UsageFooter } from "../src/matter/UsageFooter/UsageFooter.tsx";
+
+interface TestChainEditor {
+  chain: () => TestChain;
+}
+interface TestChain {
+  focus: () => TestChain;
+  selectAll: () => TestChain;
+  insertContent: (content: unknown) => { run: () => boolean };
+}
+
+function setTipTapFieldText(el: HTMLElement, value: string) {
+  const ce =
+    el.getAttribute("contenteditable") === "true"
+      ? el
+      : (el.querySelector('[contenteditable="true"]') as HTMLElement | null);
+  const editor = ce ? (ce as unknown as { editor?: TestChainEditor }).editor : undefined;
+  if (editor) {
+    act(() => {
+      editor.chain().focus().selectAll().insertContent({ type: "text", text: value }).run();
+    });
+    return;
+  }
+  fireEvent.change(el, { target: { value } });
+}
 
 function renderEn(ui: React.ReactElement) {
   return render(<LocaleProvider locale="en">{ui}</LocaleProvider>);
@@ -79,7 +103,7 @@ describe("Unified RunProcess + RunIntentRow timeline", () => {
     expect(screen.getByText("4 calls")).not.toBeNull();
     expect(screen.getByText("2m11s")).not.toBeNull();
     const intent = screen.getByText("I understand the question scope.");
-    expect(intent.className).toContain("text-[13px]");
+    expect(intent.className).toContain("text-control");
     expect(intent.className).not.toContain("text-base");
   });
 });
@@ -126,12 +150,12 @@ describe("Composer richText + bottom toolbar", () => {
     expect(bold).not.toBeNull();
     expect(screen.getByRole("button", { name: "Italic" })).not.toBeNull();
 
-    // Tool toggles live as Switch rows inside the '+' menu
+    // Tool toggles live as menuitemcheckbox rows inside the '+' menu
     fireEvent.click(screen.getByRole("button", { name: "Tools & skills" }));
-    const webSwitch = screen.getByRole("switch", { name: "Web search" });
+    const webSwitch = screen.getByRole("menuitemcheckbox", { name: "Web search" });
     expect(webSwitch.getAttribute("aria-checked")).toBe("false");
     fireEvent.click(webSwitch);
-    expect(screen.getByRole("switch", { name: "Web search" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("menuitemcheckbox", { name: "Web search" }).getAttribute("aria-checked")).toBe("true");
     fireEvent.keyDown(document, { key: "Escape" });
     // Close '+' menu cleanly via outside click / Escape on menu owner
     fireEvent.keyDown(document.body, { key: "Escape" });
@@ -204,16 +228,21 @@ describe("ChatConversation action bar reuse (CopyButton, neutral bubble, outside
   });
 });
 
-describe("RunUsageFooter settled run usage bar", () => {
+describe("UsageFooter settled run usage bar", () => {
   it("renders model pill, compact token stats with cache percent, and completion state", () => {
     renderEn(
-      <RunUsageFooter
-        costLabel="$0.0042"
-        inputTokens={59800}
-        outputTokens={6600}
-        cachedTokens={32500}
-        model="qwen4-max"
-        reasoningTokens={4200}
+      <UsageFooter
+        {...buildTokenUsageView(
+          {
+            costLabel: "$0.0042",
+            inputTokens: 59800,
+            outputTokens: 6600,
+            cachedTokens: 32500,
+            model: "qwen4-max",
+            reasoningTokens: 4200,
+          },
+          translateZj("en"),
+        )}
       />,
     );
     expect(screen.getByText("qwen4-max")).not.toBeNull();
@@ -266,9 +295,9 @@ describe("ChatSources scalable 30+ sources summary & filter popover", () => {
     expect(screen.getByText("Quarterly material study special")).not.toBeNull();
 
     const filter = screen.getByRole("textbox", { name: /Filter sources/i });
-    fireEvent.change(filter, { target: { value: "special" } });
+    setTipTapFieldText(filter, "special");
+    await waitFor(() => expect(screen.queryByText("Source document 20")).toBeNull());
     expect(screen.getByText("Quarterly material study special")).not.toBeNull();
-    expect(screen.queryByText("Source document 20")).toBeNull();
 
     fireEvent.click(screen.getByText("Quarterly material study special"));
     expect(onOpen).toHaveBeenCalledTimes(1);

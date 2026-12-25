@@ -4,19 +4,20 @@ import { fileURLToPath } from "node:url";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { ChatConversationMessage, ChatToolItem, SendKeyBehavior } from "../src/chat/index.ts";
 import {
   ChatAttachments,
   ChatConversation,
-  type ChatConversationMessage,
   ChatSessionList,
-  type ChatToolItem,
   ChatToolList,
   Composer,
   ComposerShell,
   LoadingDots,
   PromptStarters,
-  type SendKeyBehavior,
 } from "../src/chat/index.ts";
+
+const readFieldText = (el: Element | null): string =>
+  el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement ? el.value : (el?.textContent ?? "");
 
 afterEach(() => {
   cleanup();
@@ -243,7 +244,7 @@ describe("ChatToolList", () => {
 describe("ChatConversation", () => {
   const noopMarkdown = (text: string) => <p>{text}</p>;
 
-  it("fills starters into the composer by default and supports opt-in send mode", () => {
+  it("fills starters into the composer by default and supports opt-in send mode", async () => {
     const onSend = vi.fn();
     const { rerender } = render(
       <ChatConversation
@@ -255,10 +256,10 @@ describe("ChatConversation", () => {
     );
     fireEvent.click(screen.getByText("Starter A"));
     expect(onSend).not.toHaveBeenCalled();
-    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("Starter A");
+    await waitFor(() => expect(readFieldText(screen.getByRole("textbox"))).toBe("Starter A"));
 
     fireEvent.click(screen.getByText("Starter B card"));
-    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("Prompt B");
+    await waitFor(() => expect(readFieldText(screen.getByRole("textbox"))).toBe("Prompt B"));
 
     rerender(
       <ChatConversation
@@ -334,7 +335,7 @@ describe("ChatConversation", () => {
     expect(screen.getByRole("button", { name: "Helpful" }).getAttribute("aria-pressed")).toBeNull();
   });
 
-  it("edits a message inline with the rich markdown editor and saves via onEdit", async () => {
+  it("edits a message inline on the shared plain-text InlineEdit preserving literal markdown and saves via onEdit", async () => {
     const onEdit = vi.fn();
     render(
       <ChatConversation
@@ -347,11 +348,11 @@ describe("ChatConversation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit message" }));
     const editGroup = screen.getByRole("group", { name: "Edit message" });
     const editor = await within(editGroup).findByRole("textbox", { name: "Edit message" });
+    await waitFor(() => expect(editor.textContent).toContain("Original **question**"));
     expect(editor.getAttribute("contenteditable")).toBe("true");
-    await waitFor(() => expect(editor.querySelector("strong")?.textContent).toBe("question"));
-    expect(within(editGroup).getByRole("button", { name: "Bold" })).toBeTruthy();
-    expect(within(editGroup).getByRole("button", { name: "Attach files" })).toBeTruthy();
-    expect(within(editGroup).getByRole("button", { name: "Send" })).toBeTruthy();
+    // Plain format="text" InlineEdit never mangles literal ** into HTML or backslash escapes
+    expect(editor.querySelector("strong")).toBeNull();
+    expect(within(editGroup).queryByRole("button", { name: "Bold" })).toBeNull();
     fireEvent.click(within(editGroup).getByRole("button", { name: "Save" }));
     expect(onEdit).toHaveBeenCalledTimes(1);
     expect(onEdit).toHaveBeenCalledWith("u1", "Original **question**");
@@ -422,7 +423,7 @@ describe("ChatConversation", () => {
     expect(onSend).not.toHaveBeenCalled();
   });
 
-  it("shows idle follow-ups and fills them by default or sends in send mode", () => {
+  it("shows idle follow-ups and fills them by default or sends in send mode", async () => {
     const onSend = vi.fn();
     const { rerender } = render(
       <ChatConversation
@@ -435,7 +436,7 @@ describe("ChatConversation", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Tell me more" }));
     expect(onSend).not.toHaveBeenCalled();
-    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("Tell me more");
+    await waitFor(() => expect(readFieldText(screen.getByRole("textbox"))).toBe("Tell me more"));
 
     rerender(
       <ChatConversation

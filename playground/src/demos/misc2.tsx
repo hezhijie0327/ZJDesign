@@ -1,17 +1,12 @@
 import {
-  ActionIconGroup,
   AgentSkillCard,
-  BentoGrid,
   Button,
   ButtonGroup,
   Carousel,
   CodeEditor,
-  CodeShowcase,
-  ColorScales,
   Combobox,
   ConsoleShell,
-  CssVar,
-  FeatureGrid,
+  Features,
   GridBackground,
   Hero,
   IconButton,
@@ -32,9 +27,12 @@ import {
   toast,
 } from "@hezhijie0327/zjdesign";
 import { ChatHeader, LoadingDots } from "@hezhijie0327/zjdesign/chat";
+import { CodeCard } from "@hezhijie0327/zjdesign/markdown";
+import { cn } from "@hezhijie0327/zjdesign/styles";
 import { Bell, BookOpen, Box, Compass, Home, MoreHorizontal, Settings } from "lucide-react";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { ColorScales, CssVar } from "../lib/tokenScales.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 export function AutoCompleteDemo() {
@@ -97,7 +95,7 @@ export function GroupsDemo() {
     <DemoCard>
       <div className="space-y-5">
         <DemoRow>
-          <ActionIconGroup>
+          <ButtonGroup variant="divided">
             <IconButton label="bell">
               <Bell className="size-4" />
             </IconButton>
@@ -107,19 +105,34 @@ export function GroupsDemo() {
             <IconButton label="compass">
               <Compass className="size-4" />
             </IconButton>
-          </ActionIconGroup>
+          </ButtonGroup>
         </DemoRow>
         <DemoRow label={t("demo.misc2.buttonGroup")}>
           <ButtonGroup>
-            <button className="px-4 text-[13px] font-medium text-ink" onClick={() => toast("day")} type="button">
+            <Button
+              variant="bare"
+              className="rounded-field px-3 py-2 text-control font-medium text-ink"
+              onClick={() => toast("day")}
+              type="button"
+            >
               {t("demo.misc2.day")}
-            </button>
-            <button className="px-4 text-[13px] text-ink-2" onClick={() => toast("week")} type="button">
+            </Button>
+            <Button
+              variant="bare"
+              className="rounded-field px-3 py-2 text-control text-ink-2"
+              onClick={() => toast("week")}
+              type="button"
+            >
               {t("demo.misc2.week")}
-            </button>
-            <button className="px-4 text-[13px] text-ink-2" onClick={() => toast("month")} type="button">
+            </Button>
+            <Button
+              variant="bare"
+              className="rounded-field px-3 py-2 text-control text-ink-2"
+              onClick={() => toast("month")}
+              type="button"
+            >
               {t("demo.misc2.month")}
-            </button>
+            </Button>
           </ButtonGroup>
         </DemoRow>
       </div>
@@ -285,7 +298,7 @@ export function AwesomeDemo() {
         </div>
       </DemoCard>
       <DemoCard>
-        <FeatureGrid
+        <Features
           className="py-0"
           items={[
             { icon: <Box />, title: t("demo.misc2.feat1"), description: t("demo.misc2.feat1Desc") },
@@ -295,15 +308,35 @@ export function AwesomeDemo() {
         />
       </DemoCard>
       <DemoCard className="space-y-4">
-        <DemoRow label="BentoGrid">
-          <BentoGrid
-            cells={[
-              { content: <Statistic label={t("demo.misc2.bentoRuns")} value="12.8k" />, span: 2 },
-              { content: <Statistic label={t("demo.misc2.bentoModels")} tone="accent" value="18" /> },
-              { content: <Statistic label={t("demo.misc2.bentoUptime")} value="99.9%" /> },
-              { content: <Statistic label={t("demo.misc2.bentoCache")} value="41%" />, span: 2 },
-            ]}
-          />
+        <DemoRow label="Bento card grid (playground layout)">
+          <div className="grid grid-cols-1 gap-[var(--card-gap)] sm:grid-cols-6">
+            {[
+              {
+                id: "bento-runs",
+                content: <Statistic label={t("demo.misc2.bentoRuns")} value="12.8k" />,
+                span: "sm:col-span-3",
+              },
+              {
+                id: "bento-models",
+                content: <Statistic label={t("demo.misc2.bentoModels")} tone="accent" value="18" />,
+                span: "sm:col-span-2",
+              },
+              {
+                id: "bento-uptime",
+                content: <Statistic label={t("demo.misc2.bentoUptime")} value="99.9%" />,
+                span: "sm:col-span-2",
+              },
+              {
+                id: "bento-cache",
+                content: <Statistic label={t("demo.misc2.bentoCache")} value="41%" />,
+                span: "sm:col-span-5",
+              },
+            ].map((cell) => (
+              <div className={cn("rounded-card border border-line bg-surface p-5", cell.span)} key={cell.id}>
+                {cell.content}
+              </div>
+            ))}
+          </div>
         </DemoRow>
         <DemoRow label="SpotlightCard & AgentSkillCard">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -319,8 +352,8 @@ export function AwesomeDemo() {
             />
           </div>
         </DemoRow>
-        <DemoRow label="CodeShowcase">
-          <CodeShowcase
+        <DemoRow label="CodeCard">
+          <CodeCard
             lang="tsx"
             code={'import { Button } from "@hezhijie0327/zjdesign";\n\n<Button variant="primary">Get started</Button>'}
           />

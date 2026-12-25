@@ -360,81 +360,109 @@ export function demoModuleExports(file: string, exportName: string): boolean {
   return fileExportsName(fs.readFileSync(full, "utf8"), exportName);
 }
 
-/** Compute direct JSX renders per route (transitively through local helper components in the demo module). */
-export function computeDirectRouteComponents(components = getPublicComponents()): Map<string, Set<string>> {
-  // Map JSX tag name -> candidate identity keys for resolving aliased imports.
-  const importTargetMap = new Map<string, string[]>();
-  for (const c of components) {
-    const names = new Set([c.name, c.localName, tokenDisplayPart(c.token)]);
-    for (const n of names) {
-      const list = importTargetMap.get(n) ?? [];
-      list.push(c.key);
-      importTargetMap.set(n, list);
+/** Resolve a package subpath specifier ("@hezhijie0327/zjdesign" or ".../results") to its src entry file. */
+function packageEntryForImport(specifier: string): string | null {
+  const m = /^@hezhijie0327\/zjdesign(?:\/([^"']+))?$/.exec(specifier);
+  if (!m) return null;
+  const sub = m[1];
+  if (!sub) return path.join(ROOT, "src/index.ts");
+  if (sub === "crypto/node") return path.join(ROOT, "src/crypto/node.ts");
+  return resolveSourceFile(path.join(ROOT, "src", sub));
+}
+
+/** Build local JSX tag -> public component keys map from a module's package imports (alias-safe). */
+function buildPackageTagMap(src: string, keyToToken: Map<string, string>): Map<string, Set<string>> {
+  const tagMap = new Map<string, Set<string>>();
+  for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*["'](@hezhijie0327\/zjdesign(?:\/[^"']*)?)["']/g)) {
+    const entry = packageEntryForImport(m[2]!);
+    if (!entry) continue;
+    for (const raw of m[1]!.split(",")) {
+      const part = raw.trim();
+      if (!part || part.startsWith("type ")) continue;
+      const seg = part.split(/\s+as\s+/);
+      const imported = seg[0]!.trim();
+      const local = (seg[1] || seg[0])!.trim();
+      const def = resolveSymbol(entry, imported);
+      if (!def) continue;
+      const key = `${path.relative(ROOT, def.file).replaceAll("\\", "/")}#${def.name}`;
+      if (!keyToToken.has(key)) continue;
+      if (!tagMap.has(local)) tagMap.set(local, new Set());
+      tagMap.get(local)!.add(keyToToken.get(key)!);
     }
   }
+  return tagMap;
+}
 
-  const out = new Map<string, Set<string>>();
-  const cache = new Map<string, string>();
-  const readDemo = (file: string): string => {
-    const full = path.join(ROOT, "playground/src/demos", `${file}.tsx`);
-    if (!fs.existsSync(full)) return "";
-    if (!cache.has(full)) cache.set(full, cleanCode(fs.readFileSync(full, "utf8")));
-    return cache.get(full)!;
+/** Compute JSX-rendered public component tokens per route: follows local same-file AND cross-file
+ *  demo helper functions transitively, resolving package imports via physical definition identity
+ *  (alias- and subpath-safe — never guesses by bare tag name). */
+export function computeDirectRouteComponents(components = getPublicComponents()): Map<string, Set<string>> {
+  const keyToToken = new Map<string, string>();
+  for (const c of components) keyToToken.set(c.key, c.token);
+
+  const fileSrcCache = new Map<string, string>();
+  const readAbs = (absFile: string): string => {
+    if (!fileSrcCache.has(absFile)) {
+      fileSrcCache.set(absFile, fs.existsSync(absFile) ? cleanCode(fs.readFileSync(absFile, "utf8")) : "");
+    }
+    return fileSrcCache.get(absFile)!;
+  };
+  const tagMapCache = new Map<string, Map<string, Set<string>>>();
+  const tagMapFor = (absFile: string): Map<string, Set<string>> => {
+    if (!tagMapCache.has(absFile)) tagMapCache.set(absFile, buildPackageTagMap(readAbs(absFile), keyToToken));
+    return tagMapCache.get(absFile)!;
   };
 
-  for (const r of getRegistryRoutes()) {
-    const src = readDemo(r.file);
-    const found = new Set<string>();
-    if (!src) {
-      out.set(r.routeKey, found);
-      continue;
-    }
-    // local JSX tag -> candidate component keys (imports mapped via original exported name)
-    const tagMap = new Map<string, string[]>();
-    for (const m of src.matchAll(/import\s*\{([\s\S]*?)\}\s*from\s*["']@hezhijie0327\/zjdesign(\/[^"']*)?["']/g)) {
-      const sub = m[2] ? m[2]!.slice(1) : "main";
+  /** Relative local imports inside a module: local tag name -> { fileAbs, exportName }. */
+  const localImportsFor = (absFile: string): Map<string, { fileAbs: string; exportName: string }> => {
+    const out = new Map<string, { fileAbs: string; exportName: string }>();
+    const src = readAbs(absFile);
+    for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*["'](\.[^"']+)["']/g)) {
+      const resolved = resolveSourceFile(path.resolve(path.dirname(absFile), m[2]!));
+      if (!resolved) continue;
       for (const raw of m[1]!.split(",")) {
-        const p = raw.trim();
-        if (!p || p.startsWith("type ")) continue;
-        const seg = p.split(/\s+as\s+/);
+        const part = raw.trim();
+        if (!part || part.startsWith("type ")) continue;
+        const seg = part.split(/\s+as\s+/);
         const imported = seg[0]!.trim();
         const local = (seg[1] || seg[0])!.trim();
-        const candidates = importTargetMap.get(imported) ?? [];
-        const preferred =
-          candidates.length > 1
-            ? candidates.filter((k) => {
-                const comp = components.find((c) => c.key === k)!;
-                return comp.subpaths.includes(sub);
-              })
-            : candidates;
-        tagMap.set(local, preferred.length ? preferred : candidates);
+        out.set(local, { fileAbs: resolved, exportName: imported });
       }
     }
+    return out;
+  };
 
+  const out = new Map<string, Set<string>>();
+  for (const r of getRegistryRoutes()) {
+    const entryFile = path.join(ROOT, "playground/src/demos", `${r.file}.tsx`);
+    const found = new Set<string>();
+    const queue: Array<{ fileAbs: string; fn: string }> = [{ fileAbs: entryFile, fn: r.exportName }];
     const seenFns = new Set<string>();
-    const queue = [r.exportName];
     while (queue.length) {
-      const fn = queue.shift()!;
-      if (seenFns.has(fn)) continue;
-      seenFns.add(fn);
-      const body = extractFunctionSpan(src, fn);
+      const { fileAbs, fn } = queue.shift()!;
+      const sig = `${fileAbs}#${fn}`;
+      if (seenFns.has(sig)) continue;
+      seenFns.add(sig);
+      const body = extractFunctionSpan(readAbs(fileAbs), fn);
       if (!body) continue;
+      const tagMap = tagMapFor(fileAbs);
+      const localImports = localImportsFor(fileAbs);
       for (const tagMatch of body.matchAll(/<([A-Z][A-Za-z0-9]*)\b/g)) {
         const tag = tagMatch[1]!;
-        const keys = tagMap.get(tag);
-        if (keys) {
-          for (const k of keys) found.add(k);
+        const tokens = tagMap.get(tag);
+        if (tokens) {
+          for (const t of tokens) found.add(t);
+          continue;
+        }
+        const imp = localImports.get(tag);
+        if (imp?.fileAbs.includes("/demos/")) {
+          queue.push({ fileAbs: imp.fileAbs, fn: imp.exportName });
         } else {
-          queue.push(tag); // local helper component in the same file
+          queue.push({ fileAbs, fn: tag });
         }
       }
     }
     out.set(r.routeKey, found);
   }
   return out;
-}
-
-function tokenDisplayPart(token: string): string {
-  const at = token.indexOf(":");
-  return at === -1 ? token : token.slice(at + 1);
 }

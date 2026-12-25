@@ -64,7 +64,7 @@ export function PopoverDemo() {
     <DemoCard>
       <div className="relative inline-block">
         <button
-          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[13px]"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-control"
           onClick={() => setOpen(true)}
           ref={anchorRef}
           type="button"
@@ -91,7 +91,7 @@ export function CollapseDemo() {
     <DemoCard>
       <div className="space-y-6">
         <div>
-          <button className={META} onClick={() => setOpen((v) => !v)} type="button">
+          <button className={cn(META, "text-control")} onClick={() => setOpen((v) => !v)} type="button">
             {open ? t("overlay.hide") : t("overlay.show")}
           </button>
           <Collapse open={open}>
@@ -284,7 +284,7 @@ export function StatusRowDemo() {
               tone={restarting ? "pending" : "ok"}
             >
               <button
-                className="inline-flex h-7 items-center rounded-full border border-line px-2.5 text-xs text-ink-2 transition-colors hover:border-accent hover:text-accent"
+                className="inline-flex h-7 items-center rounded-full border border-line px-2.5 text-control text-ink-2 transition-colors hover:border-accent hover:text-accent"
                 onClick={() => {
                   setRestarting(true);
                   window.setTimeout(() => {

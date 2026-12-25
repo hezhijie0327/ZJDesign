@@ -1,4 +1,4 @@
-import { AutoGrowTextarea, Avatar, Badge, Button, IconButton, Kbd, Tag } from "@hezhijie0327/zjdesign";
+import { Avatar, Badge, Button, IconButton, Kbd, Tag, Textarea } from "@hezhijie0327/zjdesign";
 import { Bubble, ChatHeader, ComposerShell, SendButton, type SendKeyBehavior } from "@hezhijie0327/zjdesign/chat";
 import { cn, META, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { Mic, MoreHorizontal, Paperclip, Plus, Settings, Smile, Sparkles } from "lucide-react";
@@ -217,7 +217,7 @@ export function ChatPartsShowcaseDemo() {
                   />
                 }
               >
-                <AutoGrowTextarea
+                <Textarea
                   aria-label={t("demo.chat.partsInputLabel")}
                   className="min-w-0 flex-1"
                   onChange={(event) => {
@@ -374,7 +374,7 @@ export function ChatPartsShowcaseDemo() {
                         onSubmit={resetSession}
                         toolbar={<span className={MONO_CHIP}>default</span>}
                       >
-                        <AutoGrowTextarea
+                        <Textarea
                           aria-label={t("demo.chat.partsInputLabel")}
                           className="min-w-0 flex-1"
                           placeholder={t("demo.chat.partsPlaceholder")}
@@ -394,7 +394,7 @@ export function ChatPartsShowcaseDemo() {
                         onSubmit={sendDraft}
                         toolbar={<span className={MONO_CHIP}>invalid</span>}
                       >
-                        <AutoGrowTextarea
+                        <Textarea
                           aria-label={t("demo.chat.partsInputLabel")}
                           className="min-w-0 flex-1"
                           defaultValue="Too much context pasted into one message without trimming."
@@ -414,7 +414,7 @@ export function ChatPartsShowcaseDemo() {
                         onSubmit={sendDraft}
                         toolbar={<span className={MONO_CHIP}>disabled</span>}
                       >
-                        <AutoGrowTextarea
+                        <Textarea
                           aria-label={t("demo.chat.partsInputLabel")}
                           className="min-w-0 flex-1"
                           disabled
@@ -440,7 +440,7 @@ export function ChatPartsShowcaseDemo() {
                           </div>
                         }
                       >
-                        <AutoGrowTextarea
+                        <Textarea
                           aria-label={t("demo.chat.partsInputLabel")}
                           className="min-w-0 flex-1"
                           placeholder={t("demo.chat.partsPlaceholder")}

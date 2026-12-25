@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import type { ChatTreeState } from "../src/chat/chatTree.ts";
 import {
-  type ChatTreeState,
   deleteBranchTurn,
   forkEditUserMessage,
   getActiveBranch,

@@ -1,18 +1,18 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { LinkComponent } from "../src/atoms/link.tsx";
-import { NoteRow, NoteSheet } from "../src/paper/index.ts";
+import { NoteRow, PaperSheet } from "../src/paper/index.ts";
 
 afterEach(() => {
   cleanup();
 });
 
-describe("NoteSheet", () => {
+describe("PaperSheet", () => {
   it("renders the note body with children", () => {
     render(
-      <NoteSheet list>
+      <PaperSheet list>
         <p>rows</p>
-      </NoteSheet>,
+      </PaperSheet>,
     );
     const sheet = document.querySelector(".paper-note");
     expect(sheet).not.toBeNull();
@@ -21,20 +21,20 @@ describe("NoteSheet", () => {
   });
 
   it("applies the deterministic tilt classes", () => {
-    const { rerender } = render(<NoteSheet tilt="ccw">x</NoteSheet>);
+    const { rerender } = render(<PaperSheet tilt="ccw">x</PaperSheet>);
     expect(document.querySelector(".relative")?.className).toContain("-rotate-[0.35deg]");
-    rerender(<NoteSheet tilt="cw">x</NoteSheet>);
+    rerender(<PaperSheet tilt="cw">x</PaperSheet>);
     expect(document.querySelector(".relative")?.className).toContain("rotate-[0.35deg]");
     expect(document.querySelector(".relative")?.className).not.toContain("-rotate");
-    rerender(<NoteSheet>x</NoteSheet>);
+    rerender(<PaperSheet>x</PaperSheet>);
     expect(document.querySelector(".relative")?.className).not.toContain("rotate-");
   });
 
   it("renders the tape with the accent tint and the seed-driven style", () => {
     render(
-      <NoteSheet tape={{ className: "w-32", corner: "center", seed: "s1" }}>
+      <PaperSheet tape={{ className: "w-32", corner: "center", seed: "s1" }}>
         <p>x</p>
-      </NoteSheet>,
+      </PaperSheet>,
     );
     const tape = document.querySelector(".pointer-events-none");
     expect(tape).not.toBeNull();
@@ -44,7 +44,7 @@ describe("NoteSheet", () => {
   });
 
   it("omits the tape when not requested", () => {
-    render(<NoteSheet>x</NoteSheet>);
+    render(<PaperSheet>x</PaperSheet>);
     expect(document.querySelector(".pointer-events-none")).toBeNull();
   });
 });

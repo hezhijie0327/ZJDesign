@@ -8,19 +8,23 @@ import {
   CATEGORY_ICONS,
   CacheUrlProvider,
   CategoryIcon,
+  CodeResultCard,
   DictionaryCard,
   detectResultsLayout,
   EmbedFrame,
   EnginesLine,
   FileCard,
+  FilesGrid,
   KeyValueCard,
   MediaCollapse,
   MediaFailedChip,
   MediaPane,
   MediaPreview,
   MetaLine,
+  MusicGrid,
   PackageCard,
   PackageGrid,
+  PosterGrid,
   PrettyUrl,
   ProductGrid,
   ResultArticle,
@@ -48,6 +52,7 @@ import {
   TorrentCard,
   useCacheUrl,
   useResultsSettings,
+  VideoGrid,
 } from "@hezhijie0327/zjdesign/results";
 import { cn, META } from "@hezhijie0327/zjdesign/styles";
 import { Download, Film, ImageOff, Link2, Magnet, Music, Play } from "lucide-react";
@@ -147,7 +152,7 @@ export function ResultsViewShowcaseDemo() {
             <div className="flex flex-wrap gap-1.5">
               {ALL_LAYOUT_KINDS.map((item) => (
                 <Button
-                  className="h-8 px-3 font-mono text-xs"
+                  className="h-8 px-3 font-mono text-control"
                   key={item}
                   onClick={() => {
                     setKind(item);
@@ -165,7 +170,7 @@ export function ResultsViewShowcaseDemo() {
             <div className="flex flex-wrap items-center gap-1.5">
               {[-1, 0, 1, 2, 3].map((rowIndex) => (
                 <Button
-                  className="h-8 px-3 text-xs"
+                  className="h-8 px-3 text-control"
                   key={rowIndex}
                   onClick={() => setSelected(rowIndex)}
                   variant={selected === rowIndex ? "primary" : "outline"}
@@ -266,6 +271,16 @@ export function ResultsViewShowcaseDemo() {
           </div>
         </DemoRow>
       </DemoCard>
+      <DemoCard className="space-y-4">
+        <DemoRow label="FilesGrid · MusicGrid · PosterGrid · VideoGrid">
+          <div className="space-y-6">
+            <FilesGrid globals={GLOBALS} layout="strip" results={LAYOUT_RESULTS.files} />
+            <MusicGrid globals={GLOBALS} layout="strip" results={LAYOUT_RESULTS.music} />
+            <PosterGrid globals={GLOBALS} layout="strip" results={LAYOUT_RESULTS.movies} />
+            <VideoGrid globals={GLOBALS} layout="strip" results={LAYOUT_RESULTS.videos} />
+          </div>
+        </DemoRow>
+      </DemoCard>
     </div>
   );
 }
@@ -352,6 +367,10 @@ export function ResultsCardsGalleryDemo() {
   const [dispatchTemplate, setDispatchTemplate] = useState<DispatchTemplate>("general");
 
   const cardSpecimens: Array<{ caption: string; node: ReactNode }> = [
+    {
+      caption: t("demo.results.cardGallery.codeCaption"),
+      node: <CodeResultCard globals={GLOBALS} result={codeResults[0]!} />,
+    },
     {
       caption: t("demo.results.cardGallery.dictIpaCaption"),
       node: <DictionaryCard globals={GLOBALS} result={dictionaryResults[0]!} />,
@@ -445,7 +464,7 @@ export function ResultsCardsGalleryDemo() {
             <div className="flex flex-wrap gap-1.5">
               {DISPATCH_TEMPLATES.map((template) => (
                 <Button
-                  className="h-8 px-3 font-mono text-xs"
+                  className="h-8 px-3 font-mono text-control"
                   key={template}
                   onClick={() => setDispatchTemplate(template)}
                   variant={dispatchTemplate === template ? "primary" : "outline"}
@@ -817,14 +836,6 @@ export function ResultsTileAnatomyDemo() {
                       }
                       result={TILE_SAMPLE}
                     />
-                  </div>
-                ),
-              },
-              {
-                caption: t("demo.results.tileAnatomy.capEnginesDark"),
-                node: (
-                  <div className="w-full rounded-field bg-black px-3 py-2 text-left">
-                    <EnginesLine result={TILE_SAMPLE} tone="dark" />
                   </div>
                 ),
               },

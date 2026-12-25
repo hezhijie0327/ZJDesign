@@ -114,7 +114,7 @@ export const enMedia = {
   "demo.media.lightboxDirect.openResultsLightbox": "Open ResultsLightbox on imageResults",
   "demo.media.lightboxDirect.resultsNewTabLabel": "ResultsSettingsProvider resultsOnNewTab (link targets)",
   "demo.media.lightboxDirect.resultsLightboxNote":
-    "Renders results/image/Lightbox with results, index, onNavigate and onClose. It rides the upstream #image-viewer hash-dismiss contract (pushed via history.pushState so the playground route hash is preserved and restored on close), showing resolution, format, filesize, source chips, formats links and zoom/pan.",
+    "Renders results/image/ImageLightbox with results, index, onNavigate and onClose. It rides the upstream #image-viewer hash-dismiss contract (pushed via history.pushState so the playground route hash is preserved and restored on close), showing resolution, format, filesize, source chips, formats links and zoom/pan.",
   "demo.layout.panelMatrixLabel": "Variants",
   "demo.layout.panelHeaderSimpleTitle": "Reading settings",
   "demo.layout.panelHeaderSimpleCap": "Title only · no onClose, no actions",

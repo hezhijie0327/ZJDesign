@@ -1,10 +1,10 @@
 /** Direct lightbox showcase: the media domain's controlled <Lightbox> shell and
  *  mount-driven <LightboxViewer> gallery, plus the results domain's own
- *  image Lightbox (aliased so all three are unambiguous). */
+ *  ImageLightbox (aliased so all three are unambiguous). */
 
 import { Button, Switch } from "@hezhijie0327/zjdesign";
 import { Lightbox, type LightboxItem, type LightboxLabels, LightboxViewer } from "@hezhijie0327/zjdesign/media";
-import { Lightbox as ResultsLightbox, ResultsSettingsProvider } from "@hezhijie0327/zjdesign/results";
+import { ImageLightbox as ResultsLightbox, ResultsSettingsProvider } from "@hezhijie0327/zjdesign/results";
 import { cn, META } from "@hezhijie0327/zjdesign/styles";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useCallback, useState } from "react";

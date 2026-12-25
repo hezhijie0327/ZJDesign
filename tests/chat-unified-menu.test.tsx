@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-
-import { ChatMenu, type ChatMenuItem } from "../src/chat/ChatMenu/index.ts";
+import type { ChatMenuItem } from "../src/chat/ChatMenu/index.ts";
+import { ChatMenu } from "../src/chat/ChatMenu/index.ts";
 import { LocaleProvider } from "../src/i18n/index.ts";
 
 afterEach(cleanup);
@@ -38,7 +38,7 @@ function MenuHarness({
 }
 
 describe("ChatMenu unified action menu (overflow + switch + submenu + radio)", () => {
-  it("keeps menu open on Switch row toggles (menuitemcheckbox + Switch) and closes on action rows", async () => {
+  it("keeps menu open on single-row Switch toggles (menuitemcheckbox) and closes on action rows", async () => {
     const onToggle = vi.fn();
     const onRun = vi.fn();
     render(
@@ -57,8 +57,11 @@ describe("ChatMenu unified action menu (overflow + switch + submenu + radio)", (
     expect(onToggle).toHaveBeenCalledWith(true);
     expect(screen.getByRole("menu", { name: "Unified actions" })).not.toBeNull();
 
-    // Right-hand Switch control also toggles without closing
-    fireEvent.click(screen.getByRole("switch", { name: "Format tools" }));
+    // Single menuitemcheckbox row — zero nested buttons, zero duplicate switch role
+    expect(screen.getAllByRole("menuitemcheckbox")).toHaveLength(1);
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(screen.getByRole("menuitemcheckbox").querySelectorAll("button")).toHaveLength(0);
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "Format tools" }));
     expect(onToggle).toHaveBeenCalledTimes(2);
     expect(screen.getByRole("menu", { name: "Unified actions" })).not.toBeNull();
 

@@ -79,3 +79,7 @@ if (typeof Element !== "undefined" && typeof Element.prototype.scrollTo !== "fun
     }
   } as typeof Element.prototype.scrollTo;
 }
+
+// jsdom's window.scrollTo is a stub that logs "Not implemented: Window's scrollTo()"
+// to the virtual console — replace it with a quiet no-op.
+window.scrollTo = () => {};

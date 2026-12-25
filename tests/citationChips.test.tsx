@@ -32,9 +32,9 @@ describe("citation group split", () => {
       </LocaleProvider>,
     );
 
-    expect(screen.queryByRole("button", { name: "Open source 3,19" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Open source 3" }));
-    fireEvent.click(screen.getByRole("button", { name: "Open source 19" }));
+    expect(screen.queryByRole("button", { name: "Go to source 3,19" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Go to source 3" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to source 19" }));
     expect(cited).toEqual([3, 19]);
   });
 

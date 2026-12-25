@@ -169,7 +169,7 @@ export function FragmentsLabDemo() {
                   <code className="truncate font-mono text-xs font-medium text-accent">{name}</code>
                   <CopyButton label={t("fragmentsLab.copyName")} value={name} />
                 </div>
-                <div className={CONTAINED}>
+                <div data-fragment-preview className={CONTAINED}>
                   <div className={value}>{TEXT_FRAGMENTS.has(name) ? name : t("fragmentsLab.sampleChip")}</div>
                 </div>
                 <p className="line-clamp-3 font-mono text-xs leading-relaxed text-ink-3">{value}</p>

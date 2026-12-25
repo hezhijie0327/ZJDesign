@@ -4,7 +4,8 @@ import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Home, RotateCcw, Search }
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FLAT_DEMOS, GROUPS } from "./lib/demos.ts";
 import { GROUP_ICONS } from "./lib/groupIcons.ts";
-import { EN, type StringKey } from "./lib/i18n/en.ts";
+import type { StringKey } from "./lib/i18n/en.ts";
+import { EN } from "./lib/i18n/en.ts";
 import { ZH } from "./lib/i18n/zh.ts";
 import { useT } from "./lib/i18n.tsx";
 

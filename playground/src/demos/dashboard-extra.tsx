@@ -1,16 +1,15 @@
 import {
   Badge,
   Button,
-  CodeShowcase,
   Input,
   LabelWithKey,
   PageSkeleton,
   StatTile,
-  Surface,
   Switch,
   TitleWithTips,
 } from "@hezhijie0327/zjdesign";
-import { cn, EYEBROW, META, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
+import { CodeCard } from "@hezhijie0327/zjdesign/markdown";
+import { CARD_FLAT, cn, EYEBROW, META, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { Clock, Coins, Database, Gauge, Search } from "lucide-react";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
@@ -51,7 +50,7 @@ export function DashboardPrimitivesDemo() {
         <div className="space-y-6">
           <DemoRow label={t("demo.data.dashSurfaceRow")}>
             <div className="grid gap-4 md:grid-cols-2">
-              <Surface>
+              <section className={cn(CARD_FLAT, "p-5")}>
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="m-0 text-sm font-medium text-ink">{t("demo.data.dashSurfaceSettingTitle")}</p>
@@ -60,11 +59,11 @@ export function DashboardPrimitivesDemo() {
                   <Switch checked={digestOn} label={t("demo.data.dashSurfaceSettingTitle")} onChange={setDigestOn} />
                 </div>
                 <div className="mt-4 flex items-center justify-between">
-                  <span className={META}>Surface (default)</span>
+                  <span className={META}>CARD_FLAT section</span>
                   <span className={MONO_CHIP}>p-5</span>
                 </div>
-              </Surface>
-              <Surface className="p-8">
+              </section>
+              <section className={cn(CARD_FLAT, "p-5", "p-8")}>
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs text-ink-3">{t("demo.data.dashSurfaceMetricLabel")}</span>
                   <Badge tone="ok">{t("demo.data.dashSurfaceMetricBadge")}</Badge>
@@ -74,7 +73,7 @@ export function DashboardPrimitivesDemo() {
                   <span className={META}>Surface className=&quot;p-8&quot;</span>
                   <span className={MONO_CHIP}>p-8</span>
                 </div>
-              </Surface>
+              </section>
             </div>
           </DemoRow>
 
@@ -163,8 +162,8 @@ export function DashboardPrimitivesDemo() {
         <div className="space-y-6">
           <DemoRow label={t("demo.data.dashCodeRow")}>
             <div className="grid gap-4 lg:grid-cols-2">
-              <CodeShowcase className="min-w-0" code={APP_SHELL_SNIPPET} lang="tsx" />
-              <CodeShowcase className="min-w-0" code={INSTALL_SNIPPET} lang="bash" />
+              <CodeCard className="min-w-0" code={APP_SHELL_SNIPPET} lang="tsx" />
+              <CodeCard className="min-w-0" code={INSTALL_SNIPPET} lang="bash" />
             </div>
           </DemoRow>
 
@@ -194,7 +193,7 @@ export function DashboardPrimitivesDemo() {
                     />
                     <StatTile className="min-w-0" label={t("demo.data.dashStatTotal")} mono value="1,284" />
                   </dl>
-                  <Surface className="h-64">
+                  <section className={cn(CARD_FLAT, "p-5", "h-64")}>
                     <div className="flex items-center justify-between gap-2">
                       <p className="m-0 text-sm font-medium text-ink">{t("demo.data.dashMockPanelTitle")}</p>
                       <Button variant="outline">{t("demo.data.dashMockAction")}</Button>
@@ -212,7 +211,7 @@ export function DashboardPrimitivesDemo() {
                         </div>
                       ))}
                     </div>
-                  </Surface>
+                  </section>
                 </div>
               )}
             </div>

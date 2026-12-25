@@ -5,27 +5,34 @@ import {
   ChatConversation,
   type ChatConversationCitation,
   type ChatConversationMessage,
+  ChatInterventionBar,
   type ChatInterventionItem,
+  ChatQueueTray,
   type ChatSessionItem,
   ChatSessionList,
   type ChatTodoItem,
+  ChatTodoProgress,
   type ChatToolItem,
+  ChatToolList,
   type ChatTreeState,
   type ComposerModelSelector,
   type ComposerToolItem,
+  ContextMeter,
   deleteBranchTurn,
   forkEditUserMessage,
   getActiveBranch,
   getBranchSiblings,
   MessageEditDialog,
+  PromptStarters,
   PromptTemplateText,
+  RunStatusStrip,
   updateNodeData,
 } from "@hezhijie0327/zjdesign/chat";
 import { cn, EYEBROW } from "@hezhijie0327/zjdesign/styles";
 import { BookOpen, Brain, Code2, Globe, Sparkles, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
-import { DemoCard } from "./shared.tsx";
+import { DemoCard, DemoRow } from "./shared.tsx";
 
 type Tree = ChatTreeState<ChatConversationMessage>;
 type TFn = ReturnType<typeof useT>["t"];
@@ -1089,14 +1096,14 @@ export function ChatKitDemo() {
           <span>{t("demo.ai.kit.tplSlots")}</span>
           <button
             type="button"
-            className="rounded-field border border-line bg-surface px-2.5 py-1 text-ink-2 transition-colors hover:border-accent-strong/40 hover:text-ink"
+            className="rounded-field border border-line bg-surface px-2.5 py-1 text-control text-ink-2 transition-colors hover:border-accent-strong/40 hover:text-ink"
             onClick={() => setDraft(t("demo.ai.kit.tplMaterial"))}
           >
             <PromptTemplateText template={t("demo.ai.kit.tplMaterial")} />
           </button>
           <button
             type="button"
-            className="rounded-field border border-line bg-surface px-2.5 py-1 text-ink-2 transition-colors hover:border-accent-strong/40 hover:text-ink"
+            className="rounded-field border border-line bg-surface px-2.5 py-1 text-control text-ink-2 transition-colors hover:border-accent-strong/40 hover:text-ink"
             onClick={() => setDraft(t("demo.ai.kit.tplPython"))}
           >
             <PromptTemplateText template={t("demo.ai.kit.tplPython")} />
@@ -1115,6 +1122,76 @@ export function ChatKitDemo() {
         }}
         open={standaloneEditOpen}
       />
+      <DemoCard className="mt-6 space-y-2">
+        <DemoRow label={t("demo.ai.kit.toolThink")}>
+          <div className="space-y-4">
+            <RunStatusStrip
+              costLabel="$0.0241"
+              live={false}
+              phaseLabel={t("demo.ai.kit.toolThink")}
+              stepCount={4}
+              totalTokens={12840}
+            />
+            <ContextMeter max={128000} used={48320} />
+          </div>
+        </DemoRow>
+        <DemoRow label={t("demo.ai.kit.toolWeb")}>
+          <ChatToolList
+            defaultOpen
+            items={[
+              { id: "spec-t1", label: t("demo.ai.kit.toolWeb"), status: "done", metric: "5 hits", ms: 180 },
+              { id: "spec-t2", label: t("demo.ai.kit.toolKb"), status: "done", ms: 120 },
+            ]}
+          />
+        </DemoRow>
+        <DemoRow label={t("demo.ai.kit.starter1Title")}>
+          <PromptStarters
+            items={[
+              {
+                title: t("demo.ai.kit.starter1Title"),
+                description: t("demo.ai.kit.starter1Desc"),
+                prompt: t("demo.ai.kit.starter1Prompt"),
+              },
+              {
+                title: t("demo.ai.kit.starter3Title"),
+                description: t("demo.ai.kit.starter3Desc"),
+                prompt: t("demo.ai.kit.starter3Prompt"),
+              },
+            ]}
+            onSelect={() => {}}
+          />
+        </DemoRow>
+        <DemoRow label={t("demo.ai.kit.todoPlan")}>
+          <ChatTodoProgress
+            defaultOpen
+            items={[
+              { id: "spec-td1", text: t("demo.ai.kit.todoPlan"), status: "completed" },
+              { id: "spec-td2", text: t("demo.ai.kit.todoGather"), status: "processing" },
+              { id: "spec-td3", text: t("demo.ai.kit.todoSynth"), status: "todo" },
+            ]}
+          />
+        </DemoRow>
+        <DemoRow label={t("demo.ai.kit.queueTiming")}>
+          <ChatQueueTray
+            items={[
+              { id: "spec-q1", text: t("demo.ai.kit.starter1Prompt"), timingLabel: t("demo.ai.kit.queueTiming") },
+            ]}
+          />
+        </DemoRow>
+        <DemoRow label={t("demo.ai.kit.toolKb")}>
+          <ChatInterventionBar
+            items={[
+              {
+                id: "spec-iv1",
+                toolCallId: "spec-tc1",
+                title: t("demo.ai.kit.toolWeb"),
+                subtitle: t("demo.ai.kit.queueTiming"),
+                canBatchApprove: true,
+              },
+            ]}
+          />
+        </DemoRow>
+      </DemoCard>
     </div>
   );
 }

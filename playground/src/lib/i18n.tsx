@@ -5,7 +5,8 @@
 
 import { LocaleProvider } from "@hezhijie0327/zjdesign/i18n";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { EN, type StringKey } from "./i18n/en.ts";
+import type { StringKey } from "./i18n/en.ts";
+import { EN } from "./i18n/en.ts";
 import { ZH } from "./i18n/zh.ts";
 
 type Translate = (key: StringKey, params?: Record<string, string | number>) => string;

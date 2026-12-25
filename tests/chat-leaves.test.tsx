@@ -1,14 +1,19 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type ChatAction, ChatActions, resolveChatActions } from "../src/chat/ChatActions.tsx";
+import type { ChatAction } from "../src/chat/ChatActions.tsx";
+import { ChatActions, resolveChatActions } from "../src/chat/ChatActions.tsx";
 import { ChatMessage } from "../src/chat/ChatMessage.tsx";
-import { type ChatToolItem, ChatToolList } from "../src/chat/ChatToolList.tsx";
-import { CitationChip, linkifyCitations } from "../src/chat/CitationChip/index.ts";
-import { PromptStarters, PromptTemplateText, parsePromptTemplate } from "../src/chat/PromptStarters.tsx";
-import { getLatestReasoningLine, ThinkBlock } from "../src/chat/ThinkBlock.tsx";
+import type { ChatToolItem } from "../src/chat/ChatToolList.tsx";
+import { ChatToolList } from "../src/chat/ChatToolList.tsx";
+import { linkifyCitations } from "../src/chat/linkifyCitations.ts";
+import { PromptStarters } from "../src/chat/PromptStarters.tsx";
+import { PromptTemplateText, parsePromptTemplate } from "../src/chat/PromptTemplateText/PromptTemplateText.tsx";
 import type { ChatConversationCitation } from "../src/chat/types.ts";
+import { Citation } from "../src/elements/Citation/Citation.tsx";
 import { LocaleProvider } from "../src/i18n/index.ts";
+import { citationClaimContext } from "../src/lib/citations.ts";
+import { getLatestReasoningLine, ThinkBlock } from "../src/matter/run/ThinkBlock.tsx";
 
 afterEach(() => {
   cleanup();
@@ -314,12 +319,13 @@ describe("PromptStarters extensions", () => {
     ]);
     const { container } = render(<PromptTemplateText template="查一下 [[城市]] 的 [[时间]]" />);
     expect(container.textContent).toBe("查一下 城市 的 时间");
-    expect(screen.getByText("城市").className).toContain("bg-accent-soft/80");
+    expect(screen.getByText("城市").className).toContain("bg-accent-soft");
+    expect(screen.getByText("城市").className).not.toContain("bg-accent-soft/80");
     expect(screen.getByText("时间")).not.toBeNull();
   });
 });
 
-describe("CitationChip and linkifyCitations", () => {
+describe("Citation and linkifyCitations", () => {
   const sources: ChatConversationCitation[] = [
     { n: 1, title: "Source one" },
     { n: 2, title: "Source two" },
@@ -346,7 +352,7 @@ describe("CitationChip and linkifyCitations", () => {
   });
 
   it("renders an inert phantom chip when citation is missing", () => {
-    const { container } = withLocale(<CitationChip n={7} />);
+    const { container } = withLocale(<Citation n={7} />);
     const chip = screen.getByText("7");
     expect(chip.tagName).toBe("SPAN");
     expect(chip.getAttribute("href")).toBeNull();
@@ -366,7 +372,17 @@ describe("CitationChip and linkifyCitations", () => {
     withLocale(
       <p>
         Claim sentence before the marker
-        <CitationChip citation={citation} n={1} onOpen={onOpen} />
+        <Citation
+          n={1}
+          onClick={(event) => onOpen(citation, { claim: citationClaimContext(event.currentTarget) })}
+          preview={{
+            title: citation.title,
+            url: citation.url,
+            domain: citation.domain,
+            snippet: citation.snippet,
+            page: citation.page,
+          }}
+        />
       </p>,
     );
     const chip = screen.getByRole("button", { name: /1/ });
@@ -383,7 +399,7 @@ describe("CitationChip and linkifyCitations", () => {
   });
 
   it("never renders a link for non-http schemes", () => {
-    withLocale(<CitationChip citation={{ n: 2, title: "Unsafe", url: "javascript:alert(1)" }} n={2} />);
+    withLocale(<Citation n={2} preview={{ title: "Unsafe", url: "javascript:alert(1)" }} />);
     fireEvent.mouseEnter(screen.getByText("2"));
     expect(screen.queryByRole("link")).toBeNull();
   });

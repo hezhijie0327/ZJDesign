@@ -1,9 +1,7 @@
 import {
-  AutoGrowTextarea,
   BareLink,
   Button,
   CapList,
-  CompactPager,
   DetailHeader,
   EmptyState,
   FloatPanel,
@@ -12,10 +10,12 @@ import {
   Icon,
   InlineEdit,
   Meter,
+  Pagination,
   PostNav,
   ProgressBar,
   ProjectCard,
   RingProgress,
+  SearchBox,
   SectionHeading,
   SectionLabel,
   SettingRow,
@@ -444,13 +444,14 @@ export function SettingsDemo() {
             <SectionLabel actions={<span className={META}>3 / 12</span>} label={t("demo.display.sectionLabel")} />
           </SettingsCard>
         </DemoRow>
-        <DemoRow label="CompactPager">
+        <DemoRow label="Pagination (arrows)">
           <div className="flex justify-center">
-            <CompactPager
+            <Pagination
               labels={{ next: t("demo.display.pagerNext"), prev: t("demo.display.pagerPrev") }}
-              onPage={setPage}
-              page={page}
-              pages={6}
+              onPageChange={(next) => setPage(next - 1)}
+              page={page + 1}
+              pageCount={6}
+              variant="arrows"
             />
           </div>
         </DemoRow>
@@ -464,14 +465,15 @@ export function AutoGrowDemo() {
   const [text, setText] = useState<string | null>(null);
   return (
     <DemoCard>
-      <AutoGrowTextarea
-        aria-label={t("demo.display.autoGrowAria")}
-        className="w-full resize-none rounded-xl border border-line bg-surface-2/40 p-3 text-sm text-ink outline-none focus:border-accent"
-        onChange={(event) => {
-          setText(event.target.value);
-        }}
+      <SearchBox
+        format="text"
+        label={t("demo.display.autoGrowAria")}
+        maxHeight="120px"
+        onChange={(next) => setText(next)}
         placeholder={t("demo.display.autoGrowPlaceholder")}
+        singleLine={false}
         value={text ?? t("demo.display.autoGrowValue")}
+        variant="field"
       />
     </DemoCard>
   );

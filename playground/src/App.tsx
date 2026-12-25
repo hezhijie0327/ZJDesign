@@ -1,7 +1,6 @@
 import {
   BareLink,
   Button,
-  CommandPalette,
   CopyButton,
   IconButton,
   Kbd,
@@ -19,13 +18,16 @@ import { type ThemeStyle, usePointerSheen, useTheme } from "@hezhijie0327/zjdesi
 import { AppShell, PageFrame } from "@hezhijie0327/zjdesign/layout";
 import { CHIP, cn, EYEBROW, GLASS, META, MONO_CHIP, SEARCH_TRIGGER } from "@hezhijie0327/zjdesign/styles";
 import { ChevronRight, Contrast, Moon, RotateCcw, Search, Sun, SunMoon } from "lucide-react";
-import { Component, type ReactNode, Suspense, useEffect, useMemo, useState } from "react";
+import { Component, lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from "react";
 import { HomePage } from "./HomePage.tsx";
 import { FLAT_DEMOS, GROUPS, resolveRoute } from "./lib/demos.ts";
 import { EN } from "./lib/i18n/en.ts";
 import { ZH } from "./lib/i18n/zh.ts";
-import { type LangPref, useT } from "./lib/i18n.tsx";
+import type { LangPref } from "./lib/i18n.tsx";
+import { useT } from "./lib/i18n.tsx";
 import { SidebarNav } from "./SidebarNav.tsx";
+
+const LazyCommandPalette = lazy(() => import("@hezhijie0327/zjdesign").then((m) => ({ default: m.CommandPalette })));
 
 const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
@@ -101,6 +103,10 @@ export function App() {
   const route = useHashRoute();
 
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchMounted, setSearchMounted] = useState(false);
+  useEffect(() => {
+    if (searchOpen) setSearchMounted(true);
+  }, [searchOpen]);
   const [motionEnabled, setMotionEnabled] = useState(true);
   const [demoNonce, setDemoNonce] = useState(0);
   const searchSheen = usePointerSheen<HTMLButtonElement>();
@@ -425,18 +431,22 @@ export function App() {
           { key: "l", label: t("shortcuts.lang"), onFire: langCycle },
         ]}
       />
-      <CommandPalette
-        emptyLimit={10}
-        hotkey={false}
-        items={paletteItems}
-        onOpenChange={setSearchOpen}
-        onSelect={(item) => {
-          window.location.hash = `#/${item.id}`;
-          setSearchOpen(false);
-        }}
-        open={searchOpen}
-        resultLimit={16}
-      />
+      {searchMounted ? (
+        <Suspense fallback={null}>
+          <LazyCommandPalette
+            emptyLimit={10}
+            hotkey={false}
+            items={paletteItems}
+            onOpenChange={setSearchOpen}
+            onSelect={(item) => {
+              window.location.hash = `#/${item.id}`;
+              setSearchOpen(false);
+            }}
+            open={searchOpen}
+            resultLimit={16}
+          />
+        </Suspense>
+      ) : null}
     </AppShell>
   );
 }

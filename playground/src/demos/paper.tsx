@@ -1,5 +1,5 @@
 import { Button, PaperSheet, Switch } from "@hezhijie0327/zjdesign";
-import { NoteRow, NoteSheet, Tape, tapePhysics } from "@hezhijie0327/zjdesign/paper";
+import { NoteRow, Tape, tapePhysics } from "@hezhijie0327/zjdesign/paper";
 import { cn, GHOST_TEXT, META } from "@hezhijie0327/zjdesign/styles";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
@@ -156,16 +156,16 @@ export function NoteSheetDemo() {
   return (
     <DemoCard>
       <div className="flex flex-wrap gap-10 pt-4">
-        <NoteSheet className="w-80 p-4" list tape={{ seed: "demo-notesheet" }} tilt="ccw">
+        <PaperSheet className="w-80 p-4" list tape={{ seed: "demo-notesheet" }} tilt="ccw">
           <p className="font-serif text-lg">Reading notes</p>
           <NoteRow category="paper" date="2026-11-02" href="#/paper/" title="The tape physics spec" />
           <NoteRow date="2026-10-18" deck href="#/paper/" title="Deck embeds on paper" />
           <NoteRow date="2026-09-30" href="#/paper/" locked title="Sealed dossier teardown" />
-        </NoteSheet>
-        <NoteSheet className="w-64 p-4" tape={{ corner: "start", seed: "demo-notesheet-2" }} tilt="cw">
+        </PaperSheet>
+        <PaperSheet className="w-64 p-4" tape={{ corner: "start", seed: "demo-notesheet-2" }} tilt="cw">
           <p className="font-serif text-lg">Bare note</p>
           <p className="mt-2 text-sm text-ink-2">{t("demo.paper.bareNoteBody")}</p>
-        </NoteSheet>
+        </PaperSheet>
       </div>
     </DemoCard>
   );

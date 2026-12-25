@@ -72,7 +72,7 @@ export function InputDemo() {
           <Input prefix="@" suffix=".com" />
         </DemoRow>
         <DemoRow label={t("demo.forms.stateInvalid")}>
-          <Input invalid value="not-an-email" />
+          <Input invalid readOnly value="not-an-email" />
         </DemoRow>
       </div>
     </DemoCard>
@@ -304,7 +304,7 @@ export function FieldDemo() {
           <Input />
         </Field>
         <Field error={t("demo.forms.fieldError")} label={t("demo.forms.fieldEmail")}>
-          <Input invalid value="nope" />
+          <Input invalid readOnly value="nope" />
         </Field>
       </div>
     </DemoCard>

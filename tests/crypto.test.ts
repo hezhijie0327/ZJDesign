@@ -2,7 +2,8 @@ import { strict as assert } from "node:assert";
 import { describe, expect, it } from "vitest";
 
 import { buildCitationMap, citeToLinks, renumberCitations } from "../src/ai/citations.ts";
-import { createEnvPasswordLoader, deriveSecretKeys, type SecretRef, seal } from "../src/crypto/node.ts";
+import type { SecretRef } from "../src/crypto/node.ts";
+import { createEnvPasswordLoader, deriveSecretKeys, seal } from "../src/crypto/node.ts";
 import { unlockEnvelope } from "../src/crypto/unlock.ts";
 
 describe("crypto node seal -> browser unlock", () => {

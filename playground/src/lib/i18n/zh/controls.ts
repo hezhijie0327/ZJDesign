@@ -60,7 +60,7 @@ export const zhControls = {
   "demo.forms.checkboxDesc": "墨线方框,选中填金色并描画对勾。受控/非受控皆可。",
   "demo.forms.radioDesc": "圆环配金色圆点;RadioGroup 统一接线。",
   "demo.forms.inputDesc": "INPUT 片段输入框,带前后插槽与错误态。",
-  "demo.forms.textareaDesc": "固定高度多行(输入框场景用 AutoGrowTextarea)。",
+  "demo.forms.textareaDesc": "固定高度多行(输入框场景用 TipTap field)。",
   "demo.forms.selectDesc": "触发器 + 弹层选项(表单层的 Dropdown)。",
   "demo.forms.comboboxDesc": "输入过滤选项;允许自由文本时失焦即提交。",
   "demo.forms.rangeSelect": "选日期范围(点两下)",

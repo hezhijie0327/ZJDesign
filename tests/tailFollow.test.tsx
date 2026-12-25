@@ -1,9 +1,10 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ThinkScroll } from "../src/ai/render/ThinkScroll.tsx";
 import { ChatList } from "../src/chat/ChatList.tsx";
-import { type TailFollowOptions, useTailFollow } from "../src/hooks/useTailFollow.ts";
+import type { TailFollowOptions } from "../src/hooks/useTailFollow.ts";
+import { useTailFollow } from "../src/hooks/useTailFollow.ts";
+import { ThinkPane } from "../src/matter/run/ThinkPane.tsx";
 
 const setupResizeObserver = globalThis.ResizeObserver;
 
@@ -75,9 +76,9 @@ afterEach(() => {
   globalThis.ResizeObserver = setupResizeObserver;
 });
 
-describe("useTailFollow — ThinkScroll compatibility", () => {
-  it("works with ThinkScroll's { onScroll, ref } destructure and snaps to the tail while active", () => {
-    const { container, rerender } = render(<ThinkScroll active={true} text="alpha" />);
+describe("useTailFollow — ThinkPane compatibility", () => {
+  it("works with ThinkPane's { onScroll, ref } destructure and snaps to the tail while active", () => {
+    const { container, rerender } = render(<ThinkPane active={true} text="alpha" />);
     const scroller = container.querySelector<HTMLDivElement>("div.overflow-y-auto");
     expect(scroller).not.toBeNull();
     if (!scroller) return;
@@ -85,18 +86,18 @@ describe("useTailFollow — ThinkScroll compatibility", () => {
     const geo = { scrollHeight: 500, clientHeight: 100 };
     setBoxMetrics(scroller, geo);
 
-    rerender(<ThinkScroll active={true} text="alpha beta" />);
+    rerender(<ThinkPane active={true} text="alpha beta" />);
     expect(scroller.scrollTop).toBe(400);
 
     // Late programmatic echo arriving after growth must not un-follow.
     geo.scrollHeight = 700;
     fireEvent.scroll(scroller);
-    rerender(<ThinkScroll active={true} text="alpha beta gamma" />);
+    rerender(<ThinkPane active={true} text="alpha beta gamma" />);
     expect(scroller.scrollTop).toBe(600);
 
-    // Inactive ThinkScroll is left alone by render passes.
+    // Inactive ThinkPane is left alone by render passes.
     scroller.scrollTop = 120;
-    rerender(<ThinkScroll active={false} text="alpha beta gamma delta" />);
+    rerender(<ThinkPane active={false} text="alpha beta gamma delta" />);
     expect(scroller.scrollTop).toBe(120);
   });
 });
@@ -400,11 +401,13 @@ describe("ChatList — back-to-bottom threshold and bottomInset", () => {
     const topPill = screen.getByRole("button", { name: "Back to bottom" });
     fireEvent.click(topPill);
 
-    expect(scroller.scrollTop).toBe(1500);
+    // Smooth back-to-bottom rides animateScroll (§6): animates over frames
+    // (never a native smooth jump that no-ops in webviews) and lands at bottom.
     expect(document.activeElement).toBe(scroller);
     act(() => {
-      vi.advanceTimersByTime(200);
+      vi.advanceTimersByTime(900);
     });
+    expect(scroller.scrollTop).toBe(1500);
     expect(screen.queryByTitle("Back to bottom")).toBeNull();
     expect(document.activeElement).toBe(scroller);
   });

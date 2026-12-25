@@ -70,8 +70,16 @@ describe("CommandPalette", () => {
 
     fireEvent(window, new CustomEvent("open-palette"));
     const input = await screen.findByRole("combobox");
-    fireEvent.change(input, { target: { value: "rust" } });
+    const editable = input.querySelector('[contenteditable="true"]') as HTMLElement;
+    await waitFor(() => expect(document.activeElement).toBe(editable));
+    fireEvent.paste(editable, {
+      clipboardData: {
+        getData: (type: string) => (type === "text/plain" || type === "text" ? "rust" : ""),
+        types: ["text/plain"],
+      },
+    });
 
+    await waitFor(() => expect(screen.getAllByRole("option")[0]?.textContent).toContain("Rust Guide"));
     const options = screen.getAllByRole("option");
     expect(options).toHaveLength(3);
     expect(options[0]?.textContent).toContain("Rust Guide");
@@ -118,7 +126,8 @@ describe("CommandPalette", () => {
     );
     fireEvent(window, new CustomEvent("open-palette-focus"));
     const input = await screen.findByRole("combobox");
-    expect(document.activeElement).toBe(input);
+    const editable = input.querySelector('[contenteditable="true"]') as HTMLElement;
+    await waitFor(() => expect(document.activeElement).toBe(editable));
   });
 });
 

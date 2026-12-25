@@ -199,7 +199,7 @@ describe("ResultCellView full summary & DirectAnswerCard", () => {
   });
 
   it("BrowserMirrorSection surfaces a wait_user callout strip, countdown badge and corner takeover chip", async () => {
-    const { BrowserMirrorSection } = await import("../src/ai/mirror/BrowserMirror.tsx");
+    const { BrowserMirrorSection } = await import("../src/ai/mirror/BrowserMirrorSection.tsx");
     renderZh(
       <BrowserMirrorSection
         autoOpenOnWait={false}

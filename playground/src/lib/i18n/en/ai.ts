@@ -28,9 +28,9 @@ export const enAi = {
   "demo.ai.rowDecisions":
     "DecisionsCard — every gate and evaluate verdict, newest-first; click a row for the distribution",
   "demo.ai.rowRunFooter": "AiRunFooter — model chip + token segments + halt + outcome (switch the transport outcome)",
-  "demo.ai.rowThinkSettled": "ThinkScroll — a settled reasoning block (copy chip included)",
-  "demo.ai.rowThinkLive": "ThinkScroll — tail-follow while the deltas land (scroll up to unpin, back down to re-pin)",
-  "demo.ai.rowThinkShort": "ThinkScroll — a one-liner stays a pane",
+  "demo.ai.rowThinkSettled": "ThinkPane — a settled reasoning block (copy chip included)",
+  "demo.ai.rowThinkLive": "ThinkPane — tail-follow while the deltas land (scroll up to unpin, back down to re-pin)",
+  "demo.ai.rowThinkShort": "ThinkPane — a one-liner stays a pane",
   "demo.ai.rowCallRow":
     "CallRow + DebugPane — the chevron shows the rendered result, the bug chip shows how it was made",
   "demo.ai.rowSources":
@@ -92,7 +92,7 @@ export const enAi = {
   "demo.ai.avScore": "score",
   "demo.ai.bodyRowCaption": "BodyRow wraps body fragments in opaque ivory card stock",
   "demo.ai.browseBasicsLabel": "Browse body basics: LocationLine, BrowserOutline, TabStripView",
-  "demo.ai.citeCardLabel": "CitationChip inline in prose",
+  "demo.ai.citeCardLabel": "Citation chip inline in prose",
   "demo.ai.citeLastLabel": "Last onCite",
   "demo.ai.citeLogEmpty": "Click any citation chip in the answers, report or deck below.",
   "demo.ai.citeLogLabel": "Citation clicks (newest first)",
@@ -166,7 +166,7 @@ export const enAi = {
   "demo.ai.markClick": "Click + box",
   "demo.ai.markDrag": "Drag gesture",
   "demo.ai.markType": "Type + label",
-  "demo.ai.mirrorPartsLabel": "Mirror chrome: SessionTabs, PageTabs, BrowserToolbar, FrameImage",
+  "demo.ai.mirrorPartsLabel": "Mirror chrome: SessionMenu, PageTabs, BrowserToolbar, FrameImage",
   "demo.ai.multiLabel": "MultiSteps (batch browse timeline)",
   "demo.ai.multiMixed": "Settled batch: open landing, type, partial-failure multi-read, failed click",
   "demo.ai.multiPending": "Pending batch (no feed lines yet - falls back to step URLs)",
@@ -183,7 +183,7 @@ export const enAi = {
   "demo.ai.paperSubtitle": "How opaque cotton paper, ivory object cards and glass chrome share one material grammar.",
   "demo.ai.paperTitle": "The Paper Language of the ZJ Family",
   "demo.ai.partsRowLabel":
-    "Small building blocks (BodyRow, CopyValue, DirectoryGrid, SourceFavicon, AnswerValue, LivePulse)",
+    "Small building blocks (BodyRow, CopyValue, DirectoryGrid, SourceFavicon, AnswerValue, PingDot)",
   "demo.ai.placeholderCompact": "FramePlaceholder (compact=true)",
   "demo.ai.placeholderNormal": "FramePlaceholder (default)",
   "demo.ai.presetBalanced": "Balanced",

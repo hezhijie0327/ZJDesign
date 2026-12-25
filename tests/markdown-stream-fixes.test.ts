@@ -5,7 +5,8 @@ import { type PluggableList, unified } from "unified";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createStreamBlockCache } from "../src/markdown/blockCache.ts";
-import { Markdown, type MarkdownProps, useMathPlugins } from "../src/markdown/Markdown.tsx";
+import type { MarkdownProps } from "../src/markdown/Markdown.tsx";
+import { Markdown, useMathPlugins } from "../src/markdown/Markdown.tsx";
 import { scanDoubleDollarMath } from "../src/markdown/mathScan.ts";
 import { openTailView } from "../src/markdown/openTail.ts";
 import {

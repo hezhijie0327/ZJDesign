@@ -1,4 +1,4 @@
-import { Badge, Button, Segmented, Switch, toast } from "@hezhijie0327/zjdesign";
+import { Badge, Button, Citation, PingDot, Segmented, Switch, toast } from "@hezhijie0327/zjdesign";
 import {
   ActionMark,
   type AiAskQuestion,
@@ -14,7 +14,6 @@ import {
   BrowserLightbox,
   BrowserOutline,
   BrowserToolbar,
-  CitationChip,
   ClarifyGate,
   CopyValue,
   citeToLinks,
@@ -23,14 +22,13 @@ import {
   DocumentView,
   FrameImage,
   FramePlaceholder,
-  LivePulse,
   LocationLine,
   MarkdownAnswer,
   type MirrorView,
   MultiSteps,
   PageTabs,
   ReportPaper,
-  SessionTabs,
+  SessionMenu,
   SourceFavicon,
   sessionEntries,
   TabStripView,
@@ -554,11 +552,40 @@ export function AiClarifyPartsDemo() {
           <div className="space-y-3">
             <p className="max-w-3xl text-sm leading-8 text-ink">
               {t("demo.ai.citeSentenceA")}
-              <CitationChip n={1} onCite={handleCite} source={CITE_META[0]!} />
+              <Citation
+                className="mx-0.5"
+                n={1}
+                onClick={() => handleCite(1)}
+                preview={{
+                  title: CITE_META[0]!.t,
+                  url: CITE_META[0]!.u,
+                  domain: CITE_META[0]!.domain,
+                  favicon: CITE_META[0]!.favicon,
+                }}
+              />
               {t("demo.ai.citeSentenceB")}
-              <CitationChip n={2} onCite={handleCite} source={CITE_META[1]!} />
+              <Citation
+                className="mx-0.5"
+                n={2}
+                onClick={() => handleCite(2)}
+                preview={{
+                  title: CITE_META[1]!.t,
+                  url: CITE_META[1]!.u,
+                  domain: CITE_META[1]!.domain,
+                  favicon: CITE_META[1]!.favicon,
+                }}
+              />
               {t("demo.ai.citeSentenceC")}
-              <CitationChip n={4} onCite={handleCite} source={ANSWER_SOURCE_META} />
+              <Citation
+                className="mx-0.5"
+                n={4}
+                onClick={() => handleCite(4)}
+                preview={{
+                  title: ANSWER_SOURCE_META.t,
+                  url: ANSWER_SOURCE_META.u || undefined,
+                  domain: ANSWER_SOURCE_META.domain,
+                }}
+              />
               {t("demo.ai.citeSentenceD")}
             </p>
             <div className="flex items-center gap-2">
@@ -602,10 +629,10 @@ export function AiClarifyPartsDemo() {
         <DemoRow label={t("demo.ai.partsRowLabel")}>
           <div className="space-y-6">
             <div className="space-y-2">
-              <p className={META}>BodyRow + LivePulse</p>
+              <p className={META}>BodyRow + PingDot</p>
               <BodyRow>
                 <div className="flex flex-wrap items-center gap-3">
-                  <LivePulse />
+                  <PingDot live />
                   <span className="text-sm text-ink">{t("demo.ai.bodyRowCaption")}</span>
                   <span className={cn(MONO_CHIP, "ms-auto")}>bg-surface</span>
                 </div>
@@ -791,9 +818,8 @@ export function AiBrowsePartsDemo() {
         <DemoRow label={t("demo.ai.mirrorPartsLabel")}>
           <div className="space-y-4">
             <div className="overflow-hidden rounded-card border border-line bg-surface-2/40">
-              <SessionTabs
+              <DemoSessionMenu
                 activeId={sessionId}
-                className="px-2 pt-1.5"
                 entries={entries}
                 onPick={(id) => {
                   setSessionId(id);
@@ -805,7 +831,7 @@ export function AiBrowsePartsDemo() {
                 editable={editableToolbar}
                 send={sendToolbarAction}
                 view={currentSessionView}
-                actions={<LivePulse />}
+                actions={<PingDot live />}
               />
               <FrameImage
                 imgClassName="block h-auto w-full"
@@ -1081,4 +1107,17 @@ export function AiDocumentsDemo() {
       </DemoCard>
     </div>
   );
+}
+
+function DemoSessionMenu({
+  activeId,
+  entries,
+  onPick,
+}: {
+  activeId: string;
+  entries: Array<[string, MirrorView]>;
+  onPick: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  return <SessionMenu activeId={activeId} entries={entries} onOpenChange={setOpen} onPick={onPick} open={open} />;
 }

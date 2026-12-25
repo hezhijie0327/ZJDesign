@@ -1,7 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { K, VirtualKeyboard } from "../src/keyboard/index.ts";
-import { Keycap, type KeycapBoard } from "../src/keyboard/Keycap.tsx";
+import type { KeycapBoard } from "../src/keyboard/Keycap.tsx";
+import { Keycap } from "../src/keyboard/Keycap.tsx";
 import { AudioPlayer } from "../src/media/AudioPlayer.tsx";
 import { VideoPlayer } from "../src/media/VideoPlayer.tsx";
 

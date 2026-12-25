@@ -1049,7 +1049,7 @@ const RAW_GROUPS: DemoGroup[] = [
       },
       {
         id: "auto-grow",
-        title: "AutoGrowTextarea",
+        title: "Auto-grow field",
         titleKey: `demoTitle.display.autoGrow` as StringKey,
         descKey: "demo.display.autoGrow",
         component: demo("display", "AutoGrowDemo"),
@@ -1755,7 +1755,7 @@ const RAW_GROUPS: DemoGroup[] = [
       },
       {
         id: "fallback-image",
-        title: "FallbackImage",
+        title: "Image failure slot",
         titleKey: `demoTitle.media.fallbackImage` as StringKey,
         descKey: "demo.media.fallbackImage",
         component: demo("media", "FallbackImageDemo"),

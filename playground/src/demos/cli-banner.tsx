@@ -29,7 +29,7 @@ export function CliBannerDemo() {
           </Field>
         </div>
         <DemoRow>
-          <pre className="overflow-x-auto rounded-lg bg-surface-2 p-4 font-mono text-[11px] leading-[1.3] text-ink">
+          <pre className="overflow-x-auto rounded-lg bg-surface-2 p-4 font-mono text-xs leading-[1.3] text-ink">
             {banner || "—"}
           </pre>
           <div className="mt-3">

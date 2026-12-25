@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { openWireStream, useWireStream, type WireEventLike, WireStreamError } from "../src/hooks/index.ts";
+import type { WireEventLike } from "../src/hooks/index.ts";
+import { openWireStream, useWireStream, WireStreamError } from "../src/hooks/index.ts";
 
 /** Build a fetch mock serving an NDJSON body (one object per line). */
 function ndjsonResponse(lines: unknown[], headers: Record<string, string> = {}): Response {

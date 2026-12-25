@@ -199,7 +199,7 @@ function El({ el }: { el: DeckEl }) {
                     verticalAlign: "top",
                     borderBottom: `${cell.border ?? 1}px solid ${ri === 0 ? css("ink-3") : css("line")}`,
                     color: cell.color ? css(cell.color) : undefined,
-                    fontWeight: cell.bold ? 650 : undefined,
+                    fontWeight: cell.bold ? 600 : undefined,
                     fontSize: cell.size,
                     fontFamily: cell.font ? fam(cell.font) : undefined,
                     lineHeight: 1.55,
@@ -296,7 +296,7 @@ function Chrome({ slide, index, total }: { slide: SlideSpec; index: number; tota
           top: 56,
           whiteSpace: "nowrap",
           fontFamily: fam("latin-serif"),
-          fontWeight: 650,
+          fontWeight: 600,
           fontSize: slide.chrome === "cover" ? 30 : 24,
           color: css(slide.chrome === "cover" ? "plate-ink" : brandColor),
           letterSpacing: "-0.01em",
@@ -336,6 +336,7 @@ export function SpecStage({ slide, index, total }: { slide: SlideSpec; index: nu
   const plate = slide.surface === "plate";
   return (
     <div
+      data-deck-canvas
       className={plate ? "slide-plate" : undefined}
       style={{
         position: "relative",

@@ -609,7 +609,7 @@ export function TagGraphShowcaseDemo() {
                     <button
                       className={cn(
                         CHIP_OUTLINE,
-                        "h-6 px-2 text-xs",
+                        "h-6 px-2 text-control",
                         tag === activeTag ? CHIP_OUTLINE_ACTIVE : CHIP_OUTLINE_IDLE,
                       )}
                       key={tag}

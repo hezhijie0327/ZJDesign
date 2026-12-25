@@ -1,13 +1,9 @@
 import {
   AccuracyBarChart,
   BarChart,
-  BenchmarkColumnChart,
-  BenchmarkRankingChart,
-  BenchmarkScatterChart,
+  BarList,
   CandlestickChart,
-  ChartFrame,
   ComposedChart,
-  DataBars,
   FunnelChart,
   GaugeChart,
   HeatmapChart,
@@ -16,18 +12,47 @@ import {
   RadarChart,
   SankeyChart,
   ScatterChart,
+  Sparkline,
   StockTicker,
   Tracker,
   TreemapChart,
 } from "@hezhijie0327/zjdesign";
+import { CARD, CARD_TITLE, cn } from "@hezhijie0327/zjdesign/styles";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard } from "./shared.tsx";
+
+function ChartShell({
+  title,
+  subtitle,
+  extra,
+  children,
+  className,
+}: {
+  title: React.ReactNode;
+  subtitle?: React.ReactNode;
+  extra?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <figure className={cn(CARD, "p-5", className)}>
+      <figcaption className="mb-4 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className={CARD_TITLE}>{title}</h3>
+          {subtitle ? <p className="mt-0.5 text-xs text-ink-3">{subtitle}</p> : null}
+        </div>
+        {extra}
+      </figcaption>
+      {children}
+    </figure>
+  );
+}
 
 export function LineChartDemo() {
   const { t } = useT();
   return (
     <DemoCard>
-      <ChartFrame
+      <ChartShell
         extra={<Legend items={[t("demo.charts.req"), t("demo.charts.cache")]} />}
         subtitle={t("demo.charts.weekSub")}
         title={t("demo.charts.lineTitle")}
@@ -40,7 +65,7 @@ export function LineChartDemo() {
             { name: t("demo.charts.cache"), values: [20, 28, 25, 40, 35, 18, 22] },
           ]}
         />
-      </ChartFrame>
+      </ChartShell>
     </DemoCard>
   );
 }
@@ -49,7 +74,7 @@ export function BarChartDemo() {
   const { t } = useT();
   return (
     <DemoCard>
-      <ChartFrame subtitle={t("demo.charts.barSub")} title={t("demo.charts.barTitle")}>
+      <ChartShell subtitle={t("demo.charts.barSub")} title={t("demo.charts.barTitle")}>
         <BarChart
           label={t("demo.charts.barTitle")}
           labels={["Mon", "Tue", "Wed", "Thu", "Fri"]}
@@ -58,7 +83,7 @@ export function BarChartDemo() {
             { name: t("demo.charts.research"), values: [60, 82, 74, 110, 95] },
           ]}
         />
-      </ChartFrame>
+      </ChartShell>
     </DemoCard>
   );
 }
@@ -67,14 +92,14 @@ export function ComposedChartDemo() {
   const { t } = useT();
   return (
     <DemoCard>
-      <ChartFrame subtitle={t("demo.charts.composedSub")} title={t("demo.charts.composedTitle")}>
+      <ChartShell subtitle={t("demo.charts.composedSub")} title={t("demo.charts.composedTitle")}>
         <ComposedChart
           bars={[{ name: t("demo.charts.tokens"), values: [320, 410, 380, 520, 460] }]}
           label={t("demo.charts.composedTitle")}
           lines={[{ name: t("demo.charts.quality"), values: [0.72, 0.79, 0.75, 0.86, 0.83] }]}
           labels={["Jan", "Feb", "Mar", "Apr", "May"]}
         />
-      </ChartFrame>
+      </ChartShell>
     </DemoCard>
   );
 }
@@ -237,8 +262,18 @@ export function DataBarsDemo() {
   return (
     <DemoCard>
       <div className="flex items-center gap-6">
-        <DataBars label={t("demo.charts.databarsTitle")} values={[0.4, 0.9, 0.7, 1, 0.55, 0.8, 0.35, 0.65]} />
-        <DataBars label={t("demo.charts.databarsTitle")} values={[0.9, 0.2, 0.5, 0.75, 1]} />
+        <Sparkline
+          className="h-8 w-24"
+          data={[0.4, 0.9, 0.7, 1, 0.55, 0.8, 0.35, 0.65]}
+          label={t("demo.charts.databarsTitle")}
+          variant="bars"
+        />
+        <Sparkline
+          className="h-8 w-24"
+          data={[0.9, 0.2, 0.5, 0.75, 1]}
+          label={t("demo.charts.databarsTitle")}
+          variant="bars"
+        />
       </div>
     </DemoCard>
   );
@@ -264,31 +299,28 @@ export function BenchmarkColumnChartDemo() {
   const { t } = useT();
   return (
     <DemoCard>
-      <BenchmarkColumnChart
-        columns={t("demo.charts.benchSuites").split(", ")}
-        entries={[
+      <BarChart
+        label={t("demo.charts.benchColTitle")}
+        labels={t("demo.charts.benchSuites").split(", ")}
+        series={[
           { name: "GLM-5", values: [88, 84, 91] },
           { name: "baseline", values: [79, 81, 74] },
         ]}
-        label={t("demo.charts.benchColTitle")}
       />
     </DemoCard>
   );
 }
 
 export function BenchmarkRankingChartDemo() {
-  const { t } = useT();
   return (
     <DemoCard>
-      <BenchmarkRankingChart
-        entries={[
-          { name: "GLM-5.3-Flash", value: 88.4 },
-          { name: "GLM-5", value: 86.1 },
-          { name: "baseline-A", value: 79.8 },
-          { name: "baseline-B", value: 74.2 },
+      <BarList
+        items={[
+          { label: "1 · GLM-5.3-Flash", weight: 88.4, valueLabel: "88.4 pts" },
+          { label: "2 · GLM-5", weight: 86.1, valueLabel: "86.1 pts" },
+          { label: "3 · baseline-A", weight: 79.8, valueLabel: "79.8 pts" },
+          { label: "4 · baseline-B", weight: 74.2, valueLabel: "74.2 pts" },
         ]}
-        label={t("demo.charts.benchRankTitle")}
-        unit=" pts"
       />
     </DemoCard>
   );
@@ -298,14 +330,19 @@ export function BenchmarkScatterChartDemo() {
   const { t } = useT();
   return (
     <DemoCard>
-      <BenchmarkScatterChart
-        entries={[
-          { name: "GLM-5.3-Flash", x: 0.42, y: 88 },
-          { name: "GLM-5", x: 0.61, y: 90 },
-          { name: "baseline-A", x: 0.35, y: 74 },
-          { name: "baseline-B", x: 0.8, y: 92 },
-        ]}
+      <ScatterChart
         label={t("demo.charts.benchScatterTitle")}
+        series={[
+          {
+            name: t("demo.charts.benchScatterTitle"),
+            points: [
+              { name: "GLM-5.3-Flash", x: 0.42, y: 88 },
+              { name: "GLM-5", x: 0.61, y: 90 },
+              { name: "baseline-A", x: 0.35, y: 74 },
+              { name: "baseline-B", x: 0.8, y: 92 },
+            ],
+          },
+        ]}
         xLabel="$ / 1M tok"
         yLabel="score"
       />

@@ -1,6 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { DossierSheetView } from "../src/matter/DossierSheet/DossierSheet.tsx";
+import { DossierSheetView } from "../src/matter/DossierSheet/DossierSheetView.tsx";
 import { DOSSIER_ICON_NAMES, parseDossierSheet } from "../src/matter/DossierSheet/dossier.ts";
 
 afterEach(() => {
