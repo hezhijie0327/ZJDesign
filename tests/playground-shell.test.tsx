@@ -28,6 +28,9 @@ describe("Playground shell & i18n behavior", () => {
   it("toggles CommandPalette on Ctrl+K and closes on the second Ctrl+K (no double-fire)", async () => {
     renderShell();
     expect(screen.queryByRole("dialog")).toBeNull();
+    const footer = document.querySelector("footer");
+    expect(footer?.textContent?.trim()).toBe(`© ${new Date().getFullYear()} Zhijie Online`);
+    expect(footer?.querySelectorAll("a")).toHaveLength(0);
 
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     await waitFor(() => expect(screen.getByRole("dialog")).toBeTruthy());

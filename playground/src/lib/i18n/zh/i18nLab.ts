@@ -31,7 +31,7 @@ export const zhI18nLab = {
   "demo.i18n.prefSystem": "跟随系统",
   "demo.i18n.resolvedLabel": "解析后的界面语言",
   "demo.i18n.htmlLangLabel": "<html lang> 属性",
-  "demo.i18n.componentLocaleLabel": "LocaleProvider locale",
+  "demo.i18n.componentLocaleLabel": "LocaleProvider 语言",
   "demo.i18n.sideBySideTitle": "内置标签双栏对照（独立 LocaleProvider 作用域）",
   "demo.i18n.sideBySideHint":
     "两个并列的 LocaleProvider 分别锁定 en 与 zh-CN——各自作用域内的组件标签跟随 useZjT()，不受页面语言开关影响。",

@@ -61,6 +61,8 @@ describe("Playground wordbook modules", () => {
         expect(zh[demo.titleKey], `missing title ZH key ${demo.titleKey}`).toBeTruthy();
         expect(en[demo.descKey], `missing desc EN key ${demo.descKey}`).toBeTruthy();
         expect(zh[demo.descKey], `missing desc ZH key ${demo.descKey}`).toBeTruthy();
+        expect(/[\u3400-\u9fff]/.test(zh[demo.titleKey]!), `unlocalized ZH title for ${demo.titleKey}`).toBe(true);
+        expect(/[\u3400-\u9fff]/.test(zh[demo.descKey]!), `unlocalized ZH description for ${demo.descKey}`).toBe(true);
       }
     }
   });

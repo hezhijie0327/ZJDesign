@@ -56,7 +56,7 @@ export const zhResults = {
   "demo.results.cardGallery.explicitCardsLabel": "垂直卡片组件显式标本",
   "demo.results.cardGallery.dictIpaCaption": "DictionaryCard — 从 IPA(key): /…/ 提取音标芯片",
   "demo.results.cardGallery.dictPlainCaption": "DictionaryCard — content_html 无 IPA（不渲染音标芯片）",
-  "demo.results.cardGallery.keyValueFullCaption": "KeyValueCard — caption + key_title / value_title + kvmap",
+  "demo.results.cardGallery.keyValueFullCaption": "KeyValueCard：标题插槽 + 键值映射",
   "demo.results.cardGallery.keyValueBareCaption": "KeyValueCard — 仅 kvmap（无 caption 和表头）",
   "demo.results.cardGallery.packageFullCaption": "PackageCard — 维护者、热度、许可证、标签与链接齐全",
   "demo.results.cardGallery.packageMinimalCaption": "PackageCard — 精简字段",

@@ -18,7 +18,7 @@ import { FAMILY_GLYPHS, FamilyMark, Wordmark } from "@hezhijie0327/zjdesign/bran
 import { type ThemeStyle, useTheme } from "@hezhijie0327/zjdesign/hooks";
 import { AppShell, PageFrame } from "@hezhijie0327/zjdesign/layout";
 import { CHIP, cn, EYEBROW, GLASS, META, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
-import { ChevronRight, Contrast, ExternalLink, Moon, RotateCcw, Search, Sun, SunMoon } from "lucide-react";
+import { ChevronRight, Contrast, Moon, RotateCcw, Search, Sun, SunMoon } from "lucide-react";
 import { Component, type ReactNode, Suspense, useEffect, useMemo, useState } from "react";
 import { HomePage } from "./HomePage.tsx";
 import { FLAT_DEMOS, GROUPS, resolveRoute } from "./lib/demos.ts";
@@ -232,26 +232,6 @@ export function App() {
             value={pref}
           />
         </>
-      }
-      footer={
-        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-ink-3">
-          <span>© {new Date().getFullYear()} Zhijie Online</span>
-          <BareLink className="transition-colors hover:text-accent" href="#/i18n/lab">
-            i18n Lab
-          </BareLink>
-          <BareLink className="transition-colors hover:text-accent" href="#/tokens/fragments">
-            Fragments
-          </BareLink>
-          <a
-            className="inline-flex items-center gap-1 transition-colors hover:text-accent"
-            href="https://github.com/hezhijie0327/ZJDesign"
-            rel="noreferrer"
-            target="_blank"
-          >
-            GitHub
-            <ExternalLink aria-hidden="true" className="size-3" />
-          </a>
-        </div>
       }
       menu={<SidebarNav currentRoute={currentRoute} variant="sheet" />}
       menuLabel={t("nav.components")}
