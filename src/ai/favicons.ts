@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
-
-// SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 /** The client's favicon channel over the knowledge route: hosts that never
     passed the server's template serialization (knowledge rows, the run's
     page-read / browser sources, the recalled pages behind a citation) ask

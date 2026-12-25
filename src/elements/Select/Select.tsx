@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Dropdown } from "../Dropdown/index.ts";
+import { Dropdown } from "../Dropdown/Dropdown.tsx";
 
 export interface SelectOption {
   value: string;
@@ -54,7 +54,7 @@ export function Select({
         if (value === undefined) setInner(next);
         onValueChange?.(next);
       }}
-      options={options.map((option) => ({ ...option }))}
+      options={options}
       placeholder={placeholder}
       value={current ?? ""}
       variant="field"

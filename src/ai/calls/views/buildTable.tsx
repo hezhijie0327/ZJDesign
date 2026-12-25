@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { Table } from "lucide-react";
-import { Table as DataTable } from "../../../elements/Table/index.ts";
-import { CITE_CHIP } from "../../../styles/index.ts";
+import { Badge } from "../../../atoms/Badge/Badge.tsx";
+import { Citation } from "../../../elements/Citation/Citation.tsx";
+import { Table as DataTable } from "../../../elements/Table/Table.tsx";
 import type { ToolView } from "../types.ts";
 
-/** The build_table view: the structured-evidence matrix in the family
-    `Table` hairline shell (no grey wrapper slab around an already-shelled
-    table), citation refs in the house `[n]` chips and the note as a quiet
-    footnote under the bottom rule. */
+/** The build_table view: structured-evidence matrix in the family `Table`
+ *  hairline shell with `Citation` ref chips and a quiet footnote. */
 export const buildTableView: ToolView = {
   Icon: Table,
   label: ({ call }) => call.q || String(call.args?.title ?? ""),
@@ -46,11 +45,15 @@ export const buildTableView: ToolView = {
               label: t("ai_search_sources"),
               render: (row: (typeof tableRows)[number]) => (
                 <span className="flex flex-wrap items-center gap-1">
-                  {(row.refs ?? []).map(String).map((ref) => (
-                    <span className={CITE_CHIP} key={ref}>
-                      [{ref}]
-                    </span>
-                  ))}
+                  {(row.refs ?? []).map(String).map((ref) =>
+                    /^\d+$/.test(ref) ? (
+                      <Citation key={ref} n={Number.parseInt(ref, 10)} />
+                    ) : (
+                      <Badge key={ref} mono size="xs">
+                        {ref}
+                      </Badge>
+                    ),
+                  )}
                 </span>
               ),
             },

@@ -1,13 +1,14 @@
 import { Check, Pencil, Pin, Plus, Trash2, X } from "lucide-react";
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useRef, useState } from "react";
 
-import { Button } from "../atoms/Button/index.ts";
-import { IconButton } from "../atoms/IconButton/index.ts";
-import { ConfirmDialog } from "../elements/ConfirmDialog/index.ts";
-import { Input } from "../elements/Input/index.ts";
-import { Tooltip } from "../elements/Tooltip/index.ts";
-import { useZjT } from "../i18n/index.ts";
-import { cn } from "../styles/index.ts";
+import { Button } from "../atoms/Button/Button.tsx";
+import { IconButton } from "../atoms/IconButton/IconButton.tsx";
+import { ConfirmDialog } from "../elements/ConfirmDialog/ConfirmDialog.tsx";
+import { Tooltip } from "../elements/Tooltip/Tooltip.tsx";
+import { useZjT } from "../i18n/context.tsx";
+import { cn } from "../styles/cn.ts";
+import { INPUT, INPUT_FOCUS_WITHIN } from "../styles/fragments.ts";
+import { ChatFieldEditor } from "./ChatFieldEditor.tsx";
 
 export interface ChatSessionItem {
   id: string;
@@ -45,8 +46,8 @@ export interface ChatSessionListProps {
 /** Controlled conversation history sidebar: "New chat" outline button,
  *  order-preserving group headers, single-line session rows with active
  *  accent-soft face + aria-current, hover/coarse-pointer-visible pin /
- *  rename / delete IconButtons, and an inline rename editor on family Input
- *  with explicit Check/Cancel IconButtons (Enter commits once, Escape cancels,
+ *  rename / delete IconButtons, and an inline lazy TipTap single-line rename
+ *  editor on the shared INPUT shell (Enter commits once, Escape cancels,
  *  outside blur commits once, IME composition never submits). */
 export function ChatSessionList({
   sessions,
@@ -63,18 +64,9 @@ export function ChatSessionList({
   const t = useZjT();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const draftRef = useRef("");
   const settledRef = useRef(false);
   const [deleteTarget, setDeleteTarget] = useState<ChatSessionItem | null>(null);
-
-  useEffect(() => {
-    if (!editingId) return;
-    const el = inputRef.current;
-    if (!el) return;
-    el.focus();
-    el.select();
-    el.scrollLeft = 0;
-  }, [editingId]);
 
   const renameLabel = labels?.rename ?? t("chat.rename");
   const pinLabel = labels?.pin ?? t("chat.pinSession");
@@ -83,9 +75,14 @@ export function ChatSessionList({
   const saveLabel = t("inlineEdit.save");
   const cancelLabel = t("inlineEdit.cancel");
 
+  const updateDraft = (next: string) => {
+    draftRef.current = next;
+    setDraft(next);
+  };
+
   const startEdit = (item: ChatSessionItem) => {
     settledRef.current = false;
-    setDraft(item.title);
+    updateDraft(item.title);
     setEditingId(item.id);
   };
 
@@ -93,14 +90,14 @@ export function ChatSessionList({
     if (settledRef.current) return;
     settledRef.current = true;
     setEditingId(null);
-    const next = draft.trim();
+    const next = draftRef.current.trim();
     if (commit && next && next !== item.title) {
       onRename?.(item.id, next);
     }
   };
 
-  const onInputKeyDown = (event: KeyboardEvent<HTMLInputElement>, item: ChatSessionItem) => {
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+  const onInputKeyDownCapture = (event: KeyboardEvent<HTMLElement>, item: ChatSessionItem) => {
+    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
     if (event.key === "Enter") {
       event.preventDefault();
       event.stopPropagation();
@@ -161,17 +158,29 @@ export function ChatSessionList({
                     >
                       {editing ? (
                         <div className="flex w-full min-w-0 items-center gap-1">
-                          <Input
-                            aria-label={renameLabel}
-                            className="h-8 min-w-0 flex-1"
-                            prefix={<Pencil aria-hidden="true" />}
-                            ref={inputRef}
-                            value={draft}
-                            onBlur={() => finishEdit(true, item)}
-                            onChange={(event) => setDraft(event.target.value)}
-                            onKeyDown={(event) => onInputKeyDown(event, item)}
-                            placeholder={labels?.sessionTitlePlaceholder ?? t("chat.sessionTitlePlaceholder")}
-                          />
+                          <div
+                            className={cn(
+                              INPUT,
+                              INPUT_FOCUS_WITHIN,
+                              "flex h-8 min-w-0 flex-1 items-center gap-1.5 px-2 py-0",
+                            )}
+                          >
+                            <Pencil aria-hidden="true" className="size-3 shrink-0 text-ink-3" />
+                            <ChatFieldEditor
+                              autoFocus
+                              className="min-w-0 flex-1 [&_.zjs-editor]:p-0 [&_.zjs-editor]:text-control"
+                              compact
+                              fallbackClassName="px-0 py-0 text-control leading-6"
+                              label={renameLabel}
+                              onBlur={() => finishEdit(true, item)}
+                              onChange={updateDraft}
+                              onKeyDownCapture={(event) => onInputKeyDownCapture(event, item)}
+                              placeholder={labels?.sessionTitlePlaceholder ?? t("chat.sessionTitlePlaceholder")}
+                              selectOnMount
+                              singleLine
+                              value={draft}
+                            />
+                          </div>
                           <Tooltip content={saveLabel}>
                             <IconButton
                               label={saveLabel}
@@ -197,18 +206,18 @@ export function ChatSessionList({
                         </div>
                       ) : (
                         <>
-                          <button
+                          <Button
                             aria-current={active ? "true" : undefined}
                             className={cn(
                               "flex min-w-0 flex-1 items-center gap-1.5 rounded-field px-2.5 py-2 text-left text-control transition-colors dur-base",
                               active ? "font-medium text-accent" : "text-ink-2 hover:text-ink",
                             )}
-                            type="button"
                             onClick={() => onSelect(item.id)}
+                            variant="bare"
                           >
                             {item.pinned ? <Pin aria-hidden="true" className="size-3 shrink-0 text-accent" /> : null}
                             <span className="truncate">{item.title}</span>
-                          </button>
+                          </Button>
                           {onPinChange || onRename || onDelete ? (
                             <div className="flex shrink-0 items-center gap-0.5 pr-0.5 opacity-0 transition-opacity dur-base group-focus-within:opacity-100 group-hover:opacity-100 [@media(pointer:coarse)]:opacity-100">
                               {onPinChange ? (

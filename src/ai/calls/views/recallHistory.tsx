@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { ArrowUpRight, BookMarked, History } from "lucide-react";
-import { cn, META } from "../../../styles/index.ts";
+import { BookMarked, ExternalLink, History } from "lucide-react";
+import { cn } from "../../../styles/cn.ts";
+import { META, SURFACE_CELL } from "../../../styles/fragments.ts";
 import { resultHost } from "../../url.ts";
 import { SourceFavicon } from "../rowBase.tsx";
 import type { ToolView } from "../types.ts";
@@ -28,12 +29,10 @@ function parseLines(text: string): RecallLine[] {
     });
 }
 
-const ROW_CARD =
-  "flex min-w-0 items-center gap-2.5 rounded-field border border-line/80 bg-surface px-3 py-2 transition-colors dur-base";
+const ROW_CARD = cn(SURFACE_CELL, "flex min-w-0 items-center gap-2.5 px-3 py-2 transition-colors dur-base");
 
-/** The recall_history view: recalled pages as archive cards (host favicon
-    or bookmark glyph + page title + mono host + outbound glyph), not
-    dash-prefixed raw preview lines. */
+/** The recall_history view: recalled pages as archive rows (`SURFACE_CELL`)
+ *  with `SourceFavicon` (`address` from URL when wire favicon absent). */
 export const recallHistoryView: ToolView = {
   Icon: BookMarked,
   label: ({ call }) => call.q,
@@ -59,10 +58,10 @@ export const recallHistoryView: ToolView = {
             </p>
           ) : entry.url ? (
             <a
-              className={`${ROW_CARD} group hover:border-accent-strong/40`}
+              className={cn(ROW_CARD, "group hover:border-accent-strong/40")}
               href={entry.url}
               key={`${i}-${entry.url}`}
-              rel="noreferrer"
+              rel="noopener noreferrer"
               target="_blank"
               title={entry.url}
             >
@@ -76,7 +75,7 @@ export const recallHistoryView: ToolView = {
               <span className={cn(META, "hidden max-w-[40%] shrink-0 truncate sm:block")} dir="ltr">
                 {resultHost(entry.url, undefined, true)}
               </span>
-              <ArrowUpRight
+              <ExternalLink
                 aria-hidden="true"
                 className="size-3.5 shrink-0 text-ink-3 transition-colors group-hover:text-accent"
               />

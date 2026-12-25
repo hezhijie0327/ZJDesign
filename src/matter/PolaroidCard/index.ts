@@ -1,1 +1,2 @@
-export { PolaroidCard, type PolaroidCardProps } from "./PolaroidCard.tsx";
+export type { PolaroidCardProps } from "./PolaroidCard.tsx";
+export { PolaroidCard } from "./PolaroidCard.tsx";

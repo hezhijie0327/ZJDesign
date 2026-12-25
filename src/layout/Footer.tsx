@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { cn, MEASURE } from "../styles/index.ts";
+import { cn } from "../styles/cn.ts";
+import { MEASURE } from "../styles/fragments.ts";
 
 export interface FooterProps {
   /** Standard family copyright holder — `© {year} Zhijie Online` by default;

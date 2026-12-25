@@ -6,6 +6,7 @@ import { imageAlt } from "../lib/format.ts";
 
 import { Clapperboard } from "lucide-react";
 import { ResultLink } from "./cardParts.tsx";
+import { STRIP_SCROLLER, STRIP_TRACK, stripCellClass } from "./stripLayout.ts";
 import { TileCell, TileEngines, TileFavicon, TilePlaceholder, TileThumb, TileTitle } from "./tileParts.tsx";
 import type { GlobalData, ResultItem } from "./types.ts";
 
@@ -14,15 +15,23 @@ export function PosterGrid({
   globals,
   selected,
   indexOffset = 0,
+  layout = "grid",
 }: {
   results: ResultItem[];
   globals: GlobalData;
   selected?: number;
   /** hotkey indices are page-global: offset by the grid's first result index */
   indexOffset?: number;
+  /** Explicit container shape: "grid" (category page) or "strip" (one-row swipe) */
+  layout?: "grid" | "strip";
 }) {
   const cells = results.map((result, index) => (
-    <TileCell hotkeyIndex={indexOffset + index} key={`${result.url}-${index}`} selected={selected}>
+    <TileCell
+      className={layout === "strip" ? stripCellClass("w-40") : undefined}
+      hotkeyIndex={indexOffset + index}
+      key={`${result.url}-${index}`}
+      selected={selected}
+    >
       <ResultLink
         className="relative block aspect-phi-portrait overflow-hidden rounded-field bg-surface-2"
         globals={globals}
@@ -54,8 +63,14 @@ export function PosterGrid({
     </TileCell>
   ));
   return (
-    <div className="@container">
-      <div className="grid grid-cols-2 gap-x-4 gap-y-8 @sm:grid-cols-3 @[40rem]:grid-cols-4 @[46rem]:grid-cols-5 @5xl:grid-cols-6">
+    <div className={layout === "strip" ? STRIP_SCROLLER : "@container"}>
+      <div
+        className={
+          layout === "strip"
+            ? STRIP_TRACK
+            : "grid grid-cols-2 gap-x-4 gap-y-8 @sm:grid-cols-3 @[40rem]:grid-cols-4 @[46rem]:grid-cols-5 @5xl:grid-cols-6"
+        }
+      >
         {cells}
       </div>
     </div>

@@ -2,9 +2,11 @@
 
 import { Zap } from "lucide-react";
 import type { ReactNode } from "react";
-import { useZjT } from "../../i18n/index.ts";
-import { cn } from "../../styles/index.ts";
-import { AnswerSurface, type AnswerSurfaceData } from "./AnswerSurface.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import type { AnswerSurfaceData } from "./AnswerSurface.tsx";
+import { AnswerSurface } from "./AnswerSurface.tsx";
+import { ANSWER_HIGHLIGHT } from "./answerStyles.ts";
 
 /** Strip the wire's internal `plugin:` prefix so the engine chip reads as a
     clean name ("time_zone"), never plumbing. */
@@ -34,10 +36,7 @@ export function DirectAnswerCard({
   const t = useZjT();
   const engine = engineLabel(answer.engine);
   return (
-    <div
-      className={cn("rounded-card border border-accent-strong/30 bg-accent-soft p-3 text-ink", className)}
-      data-direct-answer=""
-    >
+    <div className={cn(ANSWER_HIGHLIGHT, "p-3 text-ink", className)} data-direct-answer="">
       <div className="flex min-w-0 items-center gap-2">
         <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-accent">
           <Zap aria-hidden="true" className="size-3.5" />

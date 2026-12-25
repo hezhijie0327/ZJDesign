@@ -1,6 +1,2 @@
-export {
-  ModelSelect,
-  type ModelSelectLabels,
-  type ModelSelectOption,
-  type ModelSelectProps,
-} from "./ModelSelect.tsx";
+export type { ModelSelectLabels, ModelSelectOption, ModelSelectProps } from "./ModelSelect.tsx";
+export { ModelSelect } from "./ModelSelect.tsx";

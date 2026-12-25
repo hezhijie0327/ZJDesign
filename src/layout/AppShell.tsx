@@ -1,14 +1,17 @@
 import { Menu, X } from "lucide-react";
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
-import { IconButton } from "../atoms/IconButton/index.ts";
-import { ProgressBar } from "../atoms/ProgressBar/index.ts";
-import { useExitPresence, useScrollLock } from "../hooks/index.ts";
-import { useZjT } from "../i18n/index.ts";
-import { cn } from "../styles/index.ts";
+import { IconButton } from "../atoms/IconButton/IconButton.tsx";
+import { ProgressBar } from "../atoms/ProgressBar/ProgressBar.tsx";
+import { NavBar } from "../elements/NavBar/NavBar.tsx";
+import { useExitPresence } from "../hooks/useExitPresence.ts";
+import { useScrollLock } from "../hooks/useScrollLock.ts";
+import { useZjT } from "../i18n/context.tsx";
+import { useOverlayLayer } from "../lib/overlayStack.ts";
+import { cn } from "../styles/cn.ts";
+import { GLASS_STRONG, SCRIM } from "../styles/fragments.ts";
 import { BackToTop } from "./BackToTop.tsx";
 import { Footer } from "./Footer.tsx";
-import { NavBar } from "./NavBar.tsx";
 
 export interface AppShellProps {
   /** Custom top header (e.g. `SiteNav`); when omitted a built-in `NavBar` renders from `brand`/`center`/`actions` */
@@ -22,8 +25,8 @@ export interface AppShellProps {
   /** NavBar right action area — ignored when `header` is supplied */
   actions?: ReactNode;
   /** The mobile sheet's content (the nav tree); when present the shell
-   *  renders its own burger button (below `lg`, after the user actions)
-   *  and owns the open state — a nav list is all a new project wires */
+   *  renders its own burger button (below `lg`, after the user actions or
+   *  in a mobile trigger strip under a custom header) and owns open state */
   menu?: ReactNode;
   /** The mobile sheet's accessible label (defaults to the package i18n) */
   menuLabel?: string;
@@ -50,11 +53,11 @@ export interface AppShellProps {
 }
 
 /** The family chassis: optional progress bar + skip link, glass NavBar (or
- *  custom `header` such as `SiteNav`) with an optional built-in mobile
- *  sheet (`menu` + burger, state owned here), a scrollable main region,
- *  optional family `Footer`, and optional floating `BackToTop`. The car
- *  frame of the family — a new project supplies brand, actions, menu tree
- *  and pages; the chassis carries them. */
+ *  custom `header` — which still gets a mobile menu trigger strip when `menu`
+ *  is supplied so the menu can never open only through dead state), a mobile
+ *  glass nav sheet on shared `SCRIM`/`GLASS_STRONG` fragments riding the
+ *  shared overlay stack for Escape, a scrollable main region, optional family
+ *  `Footer`, and optional floating `BackToTop`. */
 export function AppShell({
   header,
   brand,
@@ -75,29 +78,30 @@ export function AppShell({
 }: AppShellProps) {
   const t = useZjT();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuNavRef = useRef<HTMLElement>(null);
   const sheetId = `zj-sheet-${useId().replaceAll(":", "")}`;
   const { render: sheetRender, closing: sheetClosing } = useExitPresence(menuOpen);
   useScrollLock(menuOpen);
 
-  // Escape, outside click (the scrim below) and hash navigation close the
-  // sheet; useExitPresence holds it mounted for the 150ms glass-out exit.
+  // Escape rides the shared overlay stack (only the topmost layer closes);
+  // hash navigation (navigating from a menu link) also closes the sheet.
+  useOverlayLayer({
+    active: Boolean(menu && menuOpen && !sheetClosing),
+    nodeRef: menuNavRef,
+    onEscape: () => setMenuOpen(false),
+    escapeEnabled: true,
+    trapFocus: false,
+  });
+
   useEffect(() => {
     if (!menuOpen) {
       return;
     }
     const onHash = () => setMenuOpen(false);
-    const onKeydown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-      }
-    };
     window.addEventListener("hashchange", onHash);
-    window.addEventListener("keydown", onKeydown);
-    return () => {
-      window.removeEventListener("hashchange", onHash);
-      window.removeEventListener("keydown", onKeydown);
-    };
+    return () => window.removeEventListener("hashchange", onHash);
   }, [menuOpen]);
+
   const resolvedSkip = skipLabel === true ? t("misc.skipToContent") : skipLabel || undefined;
   const resolvedBackToTop = backToTopLabel === true ? t("misc.backToTop") : backToTopLabel || undefined;
   const resolvedMenuLabel = menuLabel ?? t("nav.mobileNav");
@@ -115,6 +119,7 @@ export function AppShell({
       {menuOpen ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
     </IconButton>
   ) : null;
+
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-ink">
       {loading ? <ProgressBar /> : null}
@@ -126,7 +131,16 @@ export function AppShell({
           {resolvedSkip}
         </a>
       ) : null}
-      {header ?? (
+      {header ? (
+        <>
+          {header}
+          {menu ? (
+            <div className="relative z-50 flex items-center justify-end border-b border-line/60 bg-surface px-3 py-1.5 lg:hidden">
+              {burger}
+            </div>
+          ) : null}
+        </>
+      ) : (
         <NavBar
           actions={
             <>
@@ -141,11 +155,12 @@ export function AppShell({
         </NavBar>
       )}
       {menu && sheetRender ? (
-        <div className="fixed inset-x-0 bottom-0 top-[calc(3.5rem+env(safe-area-inset-top))] z-40 lg:hidden">
+        <div className="fixed inset-0 z-40 lg:hidden">
           <div
             aria-hidden="true"
             className={cn(
-              "absolute inset-0 bg-scrim-modal backdrop-blur-scrim transition-opacity dur-fast",
+              SCRIM,
+              "absolute inset-0 transition-opacity dur-fast",
               sheetClosing ? "pointer-events-none opacity-0" : "opacity-100",
             )}
             onMouseDown={(event) => {
@@ -158,13 +173,23 @@ export function AppShell({
           <nav
             aria-label={resolvedMenuLabel}
             className={cn(
-              "relative max-h-full overflow-y-auto overscroll-contain border-b border-glass-line bg-glass-strong p-3 shadow-glass backdrop-blur-glass backdrop-saturate-125",
+              GLASS_STRONG,
+              "relative mt-14 flex max-h-[calc(100dvh-3.5rem)] flex-col overflow-hidden border-x-0 border-t-0",
               sheetClosing ? "animate-glass-out pointer-events-none" : "animate-glass-in",
             )}
             id={sheetId}
-            inert={sheetClosing}
+            inert={sheetClosing || undefined}
+            ref={menuNavRef}
           >
-            <div className="flex flex-col py-1">{menu}</div>
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-glass-line px-4 py-2">
+              <span className="text-control font-medium text-ink">{resolvedMenuLabel}</span>
+              <IconButton label={t("nav.closeMenu")} onClick={() => setMenuOpen(false)} size="sm">
+                <X aria-hidden="true" className="size-4" />
+              </IconButton>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
+              <div className="flex flex-col py-1">{menu}</div>
+            </div>
           </nav>
         </div>
       ) : null}

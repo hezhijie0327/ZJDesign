@@ -1,188 +1,144 @@
-/** matter tier of the component tree — re-exported through
- *  components/index.ts (the compatibility barrel behind the package's
- *  main entry). */
-export {
-  AgendaCard,
-  type AgendaCardProps,
-  type AgendaSlot,
-  EntityCard,
-  type EntityCardProps,
-  GuideCard,
-  type GuideCardProps,
-} from "./AgendaCard/index.ts";
-export { AuthorCard, type AuthorCardProps } from "./AuthorCard/index.ts";
-export {
-  AgentSkillCard,
-  BentoGrid,
-  CodeShowcase,
-  FeatureGrid,
-  Features,
-  GridBackground,
-  Hero,
-  InstallBanner,
-  LogoMarquee,
-  SpotlightCard,
-} from "./Awesome/index.ts";
-export {
-  AccuracyBarChart,
-  type AccuracyBarChartProps,
-  AreaChart,
-  type AreaChartProps,
-  BarChart,
-  type BarChartProps,
-  BarList,
-  type BarListProps,
-  type BarSeries,
-  BenchmarkColumnChart,
-  type BenchmarkColumnChartProps,
-  type BenchmarkEntry,
-  BenchmarkRankingChart,
-  type BenchmarkRankingChartProps,
-  BenchmarkScatterChart,
-  type BenchmarkScatterChartProps,
-  type Candle,
-  CandlestickChart,
-  type CandlestickChartProps,
-  CHART_SERIES,
-  ChartFrame,
-  type ChartFrameProps,
-  ComposedChart,
-  type ComposedChartProps,
-  DataBars,
-  type DataBarsProps,
-  DonutChart,
-  type DonutChartProps,
-  FunnelChart,
-  type FunnelChartProps,
-  type FunnelStage,
-  GaugeChart,
-  type GaugeChartProps,
-  HeatmapChart,
-  type HeatmapChartProps,
-  Legend,
-  type LegendProps,
-  LineChart,
-  type LineChartProps,
-  type LineSeries,
-  makeChartScale,
-  PieChart,
-  type PieChartProps,
-  RadarChart,
-  type RadarChartProps,
-  type RadarSeries,
-  RangeLine,
-  type RangeLineProps,
-  SankeyChart,
-  type SankeyChartProps,
-  type SankeyFlow,
-  ScatterChart,
-  type ScatterChartProps,
-  type ScatterPoint,
-  type ScatterSeries,
-  SegmentLine,
-  type SegmentLineProps,
-  Sparkline,
-  type SparklineProps,
-  StatCard,
-  type StatCardProps,
-  StockTicker,
-  type StockTickerProps,
-  type TickerRow,
-  Tracker,
-  type TrackerProps,
-  TreemapChart,
-  type TreemapChartProps,
-  type TreemapNode,
-} from "./Charts/index.ts";
-export {
-  buildContext,
-  CommandPalette,
-  type CommandPaletteItem,
-  type CommandPaletteLabels,
-  type CommandPaletteProps,
-  excerptAround,
-  highlightParts,
-  matchRank,
-} from "./CommandPalette/index.ts";
-export {
-  ConsoleShell,
-  LabelWithKey,
-  PageSkeleton,
-  Surface,
-  TitleWithTips,
-} from "./Dashboard/index.ts";
-export { DetailHeader, type DetailHeaderProps } from "./DetailHeader/index.ts";
-export {
-  DOSSIER_ICON_NAMES,
-  type DossierBand,
-  type DossierBlock,
-  type DossierChipGroup,
-  type DossierContact,
-  type DossierDef,
-  type DossierEntry,
-  type DossierFact,
-  type DossierIconName,
-  type DossierLetterhead,
-  type DossierPhoto,
-  type DossierSection,
-  type DossierSheet,
-  DossierSheetView,
-  type DossierSheetViewProps,
-  type DossierStat,
-  type DossierVariant,
-  fullYearsSince,
-  parseDossierSheet,
-  SealedDossier,
-  type SealedDossierLabels,
-  type SealedDossierProps,
-} from "./DossierSheet/index.ts";
-export { EventCard, type EventCardProps } from "./EventCard/index.ts";
-export { LockScreen, type LockScreenLabels, type LockScreenProps } from "./LockScreen/index.ts";
-export { attachMapController, type MapApi, type MapControllerOptions, useMapZoom } from "./MapShowcase/index.ts";
-export { NotFound, type NotFoundProps } from "./NotFound/index.ts";
-export { PolaroidCard, type PolaroidCardProps } from "./PolaroidCard/index.ts";
-export { PostList, type PostListItem, type PostListProps } from "./PostList/index.ts";
-export { PostNav, type PostNavLinkItem, type PostNavProps } from "./PostNav/index.ts";
-export { ProfileCard, type ProfileCardProps } from "./ProfileCard/index.ts";
-export { ProjectCard, type ProjectCardProps, projectDomain } from "./ProjectCard/index.ts";
-export { ReceiptCard, type ReceiptCardProps, type ReceiptLine } from "./ReceiptCard/index.ts";
-export { RecipeCard, type RecipeCardProps } from "./RecipeCard/index.ts";
-export {
-  CallRow,
-  type CallRowLabels,
-  type CallRowProps,
-  type CallRowStatus,
-  CallStatusIcon,
-  DebugPane,
-  PhaseStrip,
-  type PhaseStripProps,
-  type PhaseStripState,
-  PingDot,
-  RunHeader,
-  RunIntentRow,
-  type RunIntentRowProps,
-  RunProcess,
-  type RunProcessProps,
-  type RunUsageExtraMetric,
-  RunUsageFooter,
-  type RunUsageFooterLabels,
-  type RunUsageFooterProps,
-  ThinkPane,
-  type ThinkPaneProps,
-} from "./run/index.ts";
-export { SiteNav, type SiteNavItem, type SiteNavLabels, type SiteNavProps } from "./SiteNav/index.ts";
-export {
-  coTagGraph,
-  type TagGraph,
-  TagGraphCard,
-  type TagGraphEdge,
-  type TagGraphNode,
-} from "./TagGraphCard/index.ts";
-export {
-  formatTokens,
-  UsageFooter,
-  type UsageFooterProps,
-  type UsageOutcome,
-  type UsageSegment,
-} from "./UsageFooter.tsx";
-export { WeatherCard, type WeatherCardProps } from "./WeatherCard/index.ts";
+/** matter tier of the component tree — explicit physical exports. */
+
+export type { AgendaCardProps, AgendaSlot } from "./AgendaCard/AgendaCard.tsx";
+export { AgendaCard } from "./AgendaCard/AgendaCard.tsx";
+export { AgentSkillCard, type AgentSkillCardProps } from "./AgentSkillCard/AgentSkillCard.tsx";
+export type { AuthorCardProps } from "./AuthorCard/AuthorCard.tsx";
+export { AuthorCard } from "./AuthorCard/AuthorCard.tsx";
+export type { AccuracyBarChartProps } from "./Charts/AccuracyBarChart.tsx";
+export { AccuracyBarChart } from "./Charts/AccuracyBarChart.tsx";
+export type { BarChartProps, BarSeries } from "./Charts/BarChart.tsx";
+export { BarChart } from "./Charts/BarChart.tsx";
+export type { BarListProps } from "./Charts/BarList.tsx";
+export { BarList } from "./Charts/BarList.tsx";
+export type { Candle, CandlestickChartProps } from "./Charts/CandlestickChart.tsx";
+export { CandlestickChart } from "./Charts/CandlestickChart.tsx";
+export type { ComposedChartProps } from "./Charts/ComposedChart.tsx";
+export { ComposedChart } from "./Charts/ComposedChart.tsx";
+export type { DonutChartProps } from "./Charts/DonutChart.tsx";
+export { DonutChart } from "./Charts/DonutChart.tsx";
+export type { FunnelChartProps, FunnelStage } from "./Charts/FunnelChart.tsx";
+export { FunnelChart } from "./Charts/FunnelChart.tsx";
+export type { GaugeChartProps } from "./Charts/GaugeChart.tsx";
+export { GaugeChart } from "./Charts/GaugeChart.tsx";
+export type { HeatmapChartProps } from "./Charts/HeatmapChart.tsx";
+export { HeatmapChart } from "./Charts/HeatmapChart.tsx";
+export type { LegendProps } from "./Charts/Legend.tsx";
+export { Legend } from "./Charts/Legend.tsx";
+export type { LineChartProps, LineSeries } from "./Charts/LineChart.tsx";
+export { LineChart } from "./Charts/LineChart.tsx";
+export type { PieChartProps } from "./Charts/PieChart.tsx";
+export { PieChart } from "./Charts/PieChart.tsx";
+export type { RadarChartProps, RadarSeries } from "./Charts/RadarChart.tsx";
+export { RadarChart } from "./Charts/RadarChart.tsx";
+export type { RangeLineProps } from "./Charts/RangeLine.tsx";
+export { RangeLine } from "./Charts/RangeLine.tsx";
+export type { SankeyChartProps, SankeyFlow } from "./Charts/SankeyChart.tsx";
+export { SankeyChart } from "./Charts/SankeyChart.tsx";
+export type { ScatterChartProps, ScatterPoint, ScatterSeries } from "./Charts/ScatterChart.tsx";
+export { ScatterChart } from "./Charts/ScatterChart.tsx";
+export type { SegmentLineProps } from "./Charts/SegmentLine.tsx";
+export { SegmentLine } from "./Charts/SegmentLine.tsx";
+export type { SparklineProps } from "./Charts/Sparkline.tsx";
+export { Sparkline } from "./Charts/Sparkline.tsx";
+export type { StatCardProps } from "./Charts/StatCard.tsx";
+export { StatCard } from "./Charts/StatCard.tsx";
+export type { StockTickerProps, TickerRow } from "./Charts/StockTicker.tsx";
+export { StockTicker } from "./Charts/StockTicker.tsx";
+export { CHART_SERIES, makeChartScale } from "./Charts/series.ts";
+export type { TrackerProps } from "./Charts/Tracker.tsx";
+export { Tracker } from "./Charts/Tracker.tsx";
+export type { TreemapChartProps, TreemapNode } from "./Charts/TreemapChart.tsx";
+export { TreemapChart } from "./Charts/TreemapChart.tsx";
+export type { CommandPaletteLabels, CommandPaletteProps } from "./CommandPalette/CommandPalette.tsx";
+export { CommandPalette } from "./CommandPalette/CommandPalette.tsx";
+export type { CommandPaletteItem } from "./CommandPalette/paletteMatch.ts";
+export { buildContext, excerptAround, highlightParts, matchRank } from "./CommandPalette/paletteMatch.ts";
+export { ConsoleShell, type ConsoleShellProps } from "./ConsoleShell/ConsoleShell.tsx";
+export type { DetailHeaderProps } from "./DetailHeader/DetailHeader.tsx";
+export { DetailHeader } from "./DetailHeader/DetailHeader.tsx";
+export type { DossierSheetViewProps } from "./DossierSheet/DossierSheetView.tsx";
+export { DossierSheetView, fullYearsSince } from "./DossierSheet/DossierSheetView.tsx";
+export type {
+  DossierBand,
+  DossierBlock,
+  DossierChipGroup,
+  DossierContact,
+  DossierDef,
+  DossierEntry,
+  DossierFact,
+  DossierIconName,
+  DossierLetterhead,
+  DossierPhoto,
+  DossierSection,
+  DossierSheet,
+  DossierStat,
+} from "./DossierSheet/dossier.ts";
+export { DOSSIER_ICON_NAMES, parseDossierSheet } from "./DossierSheet/dossier.ts";
+export type { EventCardProps } from "./EventCard/EventCard.tsx";
+export { EventCard } from "./EventCard/EventCard.tsx";
+export { Features, type FeaturesProps } from "./Features/Features.tsx";
+export { GridBackground, type GridBackgroundProps } from "./GridBackground/GridBackground.tsx";
+export type { GuideCardProps } from "./GuideCard/GuideCard.tsx";
+export { GuideCard } from "./GuideCard/GuideCard.tsx";
+export { Hero, type HeroProps } from "./Hero/Hero.tsx";
+export { InstallBanner, type InstallBannerProps } from "./InstallBanner/InstallBanner.tsx";
+export { LabelWithKey, type LabelWithKeyProps } from "./LabelWithKey/LabelWithKey.tsx";
+export type { LockScreenLabels, LockScreenProps } from "./LockScreen/LockScreen.tsx";
+export { LockScreen } from "./LockScreen/LockScreen.tsx";
+export { LogoMarquee, type LogoMarqueeProps } from "./LogoMarquee/LogoMarquee.tsx";
+export type { MapApi, MapControllerOptions } from "./MapShowcase/mapController.ts";
+export { attachMapController } from "./MapShowcase/mapController.ts";
+export { useMapZoom } from "./MapShowcase/useMapZoom.ts";
+export type { NotFoundProps } from "./NotFound/NotFound.tsx";
+export { NotFound } from "./NotFound/NotFound.tsx";
+export { PageSkeleton, type PageSkeletonProps } from "./PageSkeleton/PageSkeleton.tsx";
+export type { PolaroidCardProps } from "./PolaroidCard/PolaroidCard.tsx";
+export { PolaroidCard } from "./PolaroidCard/PolaroidCard.tsx";
+export type { PostListItem, PostListProps } from "./PostList/PostList.tsx";
+export { PostList } from "./PostList/PostList.tsx";
+export type { PostNavLinkItem, PostNavProps } from "./PostNav/PostNav.tsx";
+export { PostNav } from "./PostNav/PostNav.tsx";
+export type { ProfileCardProps } from "./ProfileCard/ProfileCard.tsx";
+export { ProfileCard } from "./ProfileCard/ProfileCard.tsx";
+export type { ProjectCardProps } from "./ProjectCard/ProjectCard.tsx";
+export { ProjectCard, projectDomain } from "./ProjectCard/ProjectCard.tsx";
+export type { ReceiptCardProps, ReceiptLine } from "./ReceiptCard/ReceiptCard.tsx";
+export { ReceiptCard } from "./ReceiptCard/ReceiptCard.tsx";
+export type { RecipeCardProps } from "./RecipeCard/RecipeCard.tsx";
+export { RecipeCard } from "./RecipeCard/RecipeCard.tsx";
+export type { CallRowLabels, CallRowProps, CallRowStatus } from "./run/CallRow.tsx";
+export { CallRow, CallStatusIcon } from "./run/CallRow.tsx";
+export { DebugPane, type DebugPaneProps } from "./run/DebugPane.tsx";
+export type { PhaseStripProps, PhaseStripState } from "./run/PhaseStrip.tsx";
+export { PhaseStrip } from "./run/PhaseStrip.tsx";
+export { PingDot } from "./run/PingDot.tsx";
+export { RunHeader, type RunHeaderProps } from "./run/RunHeader.tsx";
+export type { RunIntentRowProps } from "./run/RunIntentRow.tsx";
+export { RunIntentRow } from "./run/RunIntentRow.tsx";
+export type { RunProcessProps } from "./run/RunProcess.tsx";
+export { RunProcess } from "./run/RunProcess.tsx";
+export type { ThinkBlockLabels, ThinkBlockProps, ThinkStreamingDisplay } from "./run/ThinkBlock.tsx";
+export { getLatestReasoningLine, ThinkBlock } from "./run/ThinkBlock.tsx";
+export type { ThinkPaneProps } from "./run/ThinkPane.tsx";
+export { ThinkPane } from "./run/ThinkPane.tsx";
+export type { DossierVariant, SealedDossierLabels, SealedDossierProps } from "./SealedDossier/SealedDossier.tsx";
+export { SealedDossier } from "./SealedDossier/SealedDossier.tsx";
+export type { SiteNavItem, SiteNavLabels, SiteNavProps } from "./SiteNav/SiteNav.tsx";
+export { SiteNav } from "./SiteNav/SiteNav.tsx";
+export { SpotlightCard, type SpotlightCardProps } from "./SpotlightCard/SpotlightCard.tsx";
+export type { TagGraph, TagGraphEdge, TagGraphNode } from "./TagGraphCard/coTagGraph.ts";
+export { coTagGraph } from "./TagGraphCard/coTagGraph.ts";
+export { TagGraphCard, type TagGraphCardProps } from "./TagGraphCard/TagGraphCard.tsx";
+export { TitleWithTips, type TitleWithTipsProps } from "./TitleWithTips/TitleWithTips.tsx";
+export type {
+  RunUsageExtraMetric,
+  TokenUsageInput,
+  TokenUsageLabels,
+  UsageFooterProps,
+  UsageOutcome,
+  UsageSegment,
+} from "./UsageFooter/UsageFooter.tsx";
+export { buildTokenUsageView, formatTokens, UsageFooter } from "./UsageFooter/UsageFooter.tsx";
+export type { WeatherCardProps } from "./WeatherCard/WeatherCard.tsx";
+export { WeatherCard } from "./WeatherCard/WeatherCard.tsx";

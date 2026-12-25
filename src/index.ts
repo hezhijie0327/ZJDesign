@@ -14,7 +14,8 @@ export * from "./crypto/index.ts";
 export * from "./hooks/index.ts";
 export * from "./i18n/index.ts";
 export * from "./layout/index.ts";
-export { type Hsv, hexToHsv, hsvToHex, reliabilityColor } from "./lib/color.ts";
+export type { Hsv } from "./lib/color.ts";
+export { hexToHsv, hsvToHex, reliabilityColor } from "./lib/color.ts";
 export {
   capitalize,
   formatClock,

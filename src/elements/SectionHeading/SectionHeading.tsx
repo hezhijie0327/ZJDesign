@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { cn, EYEBROW, META } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { EYEBROW, META } from "../../styles/fragments.ts";
 
 export interface SectionHeadingProps {
   /** Anchor id (scroll-margin applied) */
@@ -17,7 +18,7 @@ export interface SectionHeadingProps {
   description?: ReactNode;
   /** Trailing actions (plain variant; buttons/pills beside the title) */
   actions?: ReactNode;
-  /** 1 = the page title (h1, black weight), 2 = a section heading (default) */
+  /** 1 = the page title (h1, bold 700 weight), 2 = a section heading (default) */
   level?: 1 | 2;
   /** Element to render; defaults to the heading matching level — keeps the
    *  visual recipe while moving the semantic level (a block nested under
@@ -57,6 +58,7 @@ export function SectionHeading({
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
             {eyebrow && <span className="font-mono text-sm font-medium text-accent">{eyebrow}</span>}
             <Heading
+              id={id}
               className={
                 level === 1
                   ? "font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl"
@@ -85,6 +87,7 @@ export function SectionHeading({
     >
       {eyebrow && <span className={META}>{eyebrow}</span>}
       <span className={cn("font-serif font-bold text-ink", level === 1 ? "text-3xl" : "text-xl")}>{title}</span>
+      {en && <span className={cn(EYEBROW, "hidden sm:inline")}>{en}</span>}
       <span className="h-px flex-1 bg-line" />
       {hint && <span className={META}>{hint}</span>}
     </Heading>

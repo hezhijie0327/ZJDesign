@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 
-import { CARD_HOVER_LIFT, CARD_TITLE, cn, META } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { CARD, CARD_HOVER_LIFT, CARD_TITLE, META } from "../../styles/fragments.ts";
 
 export interface EventCardProps {
   /** The day face (the paper-postmark disc): e.g. "24", "DEC" */
@@ -18,12 +19,27 @@ export interface EventCardProps {
 }
 
 /** EventCard: the calendar-invitation card — a paper-postmark date disc,
- *  title + one-liner, meta chips. The agenda face composed from the atoms. */
+ *  title + one-liner, meta chips. Hover lift and keyboard activation only
+ *  when `onClick` is present; passive cards stay still on `CARD`. */
 export function EventCard({ day, month, title, description, meta, onClick, className }: EventCardProps) {
+  const interactiveProps = onClick
+    ? {
+        role: "button",
+        tabIndex: 0,
+        onClick,
+        onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onClick();
+          }
+        },
+      }
+    : {};
+
   return (
     <article
-      className={cn(CARD_HOVER_LIFT, "flex gap-4 p-4", onClick && "cursor-pointer", className)}
-      onClick={onClick}
+      className={cn(onClick ? CARD_HOVER_LIFT : CARD, "flex gap-4 p-4", onClick && "cursor-pointer", className)}
+      {...interactiveProps}
     >
       {/* Date disc carries real day/month info — exposed to AT (never aria-hidden) */}
       <div className="paper-postmark size-14 shrink-0 text-center text-ink">

@@ -1,9 +1,9 @@
 import { Film, ImageOff } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { useImgFallback } from "../hooks/index.ts";
-import { cn } from "../styles/index.ts";
-import { FailedImage } from "./FailedImage.tsx";
+import { Button } from "../atoms/Button/Button.tsx";
+import { Image } from "../atoms/Image/Image.tsx";
+import { cn } from "../styles/cn.ts";
 
 export interface MediaTileProps {
   /** The media source (a thumb URL — the caller picks the size) */
@@ -25,43 +25,32 @@ export interface MediaTileProps {
   className?: string;
 }
 
-/** The family media grid cell (the review/picker wall rhythm): a button
- *  holding a lazy square thumb over a neutral ground, the failed tile
- *  keeping the square, and one corner badge slot — the film mark for
- *  videos, the caller's node for anything else. Geometry, the fallback
- *  ladder and the selection ring are the component's; the label and the
- *  badge semantics are the caller's i18n. */
+/** The family media grid cell (the review/picker wall rhythm): a `Button`
+ *  (`variant="bare"`) holding a lazy square `Image` thumb over a neutral
+ *  ground, the `data-media-failed` tile keeping the square, and one corner
+ *  badge slot. */
 export function MediaTile({ src, alt, label, onClick, kind = "image", badge, selected, className }: MediaTileProps) {
-  const [failed, markFailed, fallbackRef] = useImgFallback(src);
   return (
-    <button
+    <Button
       aria-label={label}
       aria-pressed={selected}
       className={cn(
-        "group relative block aspect-square w-full cursor-pointer overflow-hidden rounded-lg bg-surface-2 transition-all",
+        "group relative block aspect-square w-full overflow-hidden rounded-lg bg-surface-2 transition-all",
         selected ? "ring-2 ring-accent-strong" : "ring-1 ring-line group-hover:ring-ink-3/50",
         className,
       )}
       onClick={onClick}
-      type="button"
+      variant="bare"
     >
-      {failed ? (
-        <FailedImage alt={alt} className="aspect-square w-full">
-          <ImageOff aria-hidden="true" className="size-6" />
-        </FailedImage>
-      ) : (
-        <img
-          alt={alt}
-          className="size-full object-cover"
-          decoding="async"
-          loading="lazy"
-          onError={markFailed}
-          ref={fallbackRef}
-          src={src}
-        />
-      )}
+      <Image
+        alt={alt}
+        className="size-full object-cover"
+        fallback={<ImageOff aria-hidden="true" className="size-6" />}
+        fallbackClassName="aspect-square w-full"
+        src={src}
+      />
       {badge ??
         (kind === "video" ? <Film aria-hidden="true" className="absolute right-2 bottom-2 size-4 text-ink-2" /> : null)}
-    </button>
+    </Button>
   );
 }

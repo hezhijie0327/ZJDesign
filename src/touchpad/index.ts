@@ -1,10 +1,6 @@
-export { FloatingTouchpad, type FloatingTouchpadLabels, type FloatingTouchpadProps } from "./FloatingTouchpad.tsx";
-export {
-  createInitialTouchpadState,
-  createTouchpadHandlers,
-  TOUCHPAD_THRESHOLDS,
-  type TouchpadEvent,
-  type TouchpadOptions,
-  type TouchpadState,
-} from "./gestures.ts";
-export { Touchpad, type TouchpadLabels, type TouchpadProps } from "./Touchpad.tsx";
+export type { FloatingTouchpadLabels, FloatingTouchpadProps } from "./FloatingTouchpad.tsx";
+export { FloatingTouchpad } from "./FloatingTouchpad.tsx";
+export type { TouchpadEvent, TouchpadOptions, TouchpadState } from "./gestures.ts";
+export { createInitialTouchpadState, createTouchpadHandlers, TOUCHPAD_THRESHOLDS } from "./gestures.ts";
+export type { TouchpadLabels, TouchpadProps } from "./Touchpad.tsx";
+export { Touchpad } from "./Touchpad.tsx";

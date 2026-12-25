@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { cn, MEASURE, RAIL_ASIDE, RAIL_STICKY } from "../styles/index.ts";
+import { cn } from "../styles/cn.ts";
+import { MEASURE, RAIL_ASIDE, RAIL_STICKY } from "../styles/fragments.ts";
 
 export interface PageFrameProps {
   /** The rail column (docs nav, TOC, metadata). Hidden below `lg` — the
@@ -16,6 +17,8 @@ export interface PageFrameProps {
   /** Sticky-dock the rail below the app bar (default true) */
   sticky?: boolean;
   className?: string;
+  /** Optional classes on the main column (e.g. custom reading measure `max-w-[72ch]`) */
+  mainClassName?: string;
   children?: ReactNode;
 }
 
@@ -36,6 +39,7 @@ export function PageFrame({
   width = "reading",
   sticky = true,
   className,
+  mainClassName,
   children,
 }: PageFrameProps) {
   const rail = aside ? (
@@ -43,7 +47,7 @@ export function PageFrame({
       <div className={cn(sticky && "max-h-[calc(100dvh-7rem)] overflow-y-auto pb-8")}>{aside}</div>
     </div>
   ) : null;
-  const main = <div className={cn("min-w-0 flex-1", width !== "full" && WIDTHS[width])}>{children}</div>;
+  const main = <div className={cn("min-w-0 flex-1", width !== "full" && WIDTHS[width], mainClassName)}>{children}</div>;
   return (
     <div className={cn(MEASURE, "flex flex-col gap-10 pb-20 pt-8 lg:flex-row", className)}>
       {asideSide === "start" ? (

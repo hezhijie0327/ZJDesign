@@ -1,31 +1,30 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 /** The browser mirror's shared anatomy (the rail card AND the Lightbox
-    takeover): the wire-frame view type, the viewport-space helpers, the
-    address/toolbar chrome, the action mark overlay, the live pulse, the
-    session switcher and the in-session page tab strip.  One home so the
-    card and the takeover cannot drift. */
+ *  takeover): wire-frame view type, viewport helpers, address/toolbar chrome,
+ *  action mark overlay and the page tab strip. */
 
-import { ArrowLeft, ArrowRight, Bot, Globe, MousePointer2, RotateCcw, VideoOff, X } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { IconButton } from "../../atoms/IconButton/index.ts";
+import { ArrowLeft, ArrowRight, Globe, MousePointer2, RotateCcw, VideoOff, X } from "lucide-react";
+import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { SearchBox } from "../../elements/SearchBox/SearchBox.tsx";
 import { useMotionAllowed } from "../../hooks/motion.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { PingDot } from "../../matter/run/index.ts";
-import { cn, SCROLLBAR_NONE } from "../../styles/index.ts";
-import { type BrowserInputAction, type BrowserInputFrame, postBrowserInput, sessionViewport } from "../browserInput.ts";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { SCROLLBAR_NONE } from "../../styles/fragments.ts";
+import type { BrowserInputAction, BrowserInputFrame } from "../browserInput.ts";
+import { postBrowserInput, sessionViewport } from "../browserInput.ts";
 import type { AiSearchRun } from "../types.ts";
 import { hostnameOf } from "../url.ts";
-import { sessionDisplayName } from "./sessionLabels.ts";
+import { httpNavigationUrl } from "../urlSafety.ts";
+import { pageTabLabel } from "./pageTabs.ts";
 
 export type MirrorView = NonNullable<AiSearchRun["browser"]>;
 export type MirrorSend = (action: BrowserInputAction & { session?: string }) => Promise<boolean>;
 
-// The session viewport's LAUNCH dimensions (engine WINDOW) ride the ai
-// capability at boot (browserInput.sessionViewport) -- the fallback for
-// frames that carry no w/h; live coordinates always map through the
-// frame's own capture dimensions.  NO local constant: a drifted one is
-// exactly the 1.5x-click bug this replaced.
+// Launch viewport dims ride the capability; live coordinates map through
+// each frame's own capture dimensions (never a local constant).
 const viewportDims = () => sessionViewport();
 export const VIEWPORT_W = () => viewportDims().w;
 export const VIEWPORT_H = () => viewportDims().h;
@@ -40,9 +39,8 @@ export function addressOf(url: string): string {
   }
 }
 
-/** The frame image src: the server ships raw base64 JPEG; debug fixtures
-    may already carry a full data URL (SVG or JPEG) -- accept both instead
-    of double-prefixing. */
+/** The frame image src: raw base64 JPEG gets a data URL prefix; full data
+ *  URLs pass through untouched. */
 export function frameSrc(img: string): string {
   if (!img) {
     return "";
@@ -50,8 +48,7 @@ export function frameSrc(img: string): string {
   return img.startsWith("data:") ? img : `data:image/jpeg;base64,${img}`;
 }
 
-/** The live sessions offered by a run: all keyed sessions with a URL,
-    falling back to the lead's own view when the fold has none. */
+/** Live sessions offered by a run (falls back to the lead view). */
 export function sessionEntries(
   sessions: Record<string, MirrorView> | undefined,
   view: MirrorView,
@@ -63,8 +60,7 @@ export function sessionEntries(
   return entries;
 }
 
-/** The selected session id: the requested tab when it still exists,
-    else the lead (or the first live session). */
+/** Selected session id: requested tab when it exists, else lead/first. */
 export function resolveSessionId(entries: Array<[string, MirrorView]>, tab: string): string {
   if (entries.some(([sid]) => sid === tab)) {
     return tab;
@@ -94,11 +90,9 @@ function mergeInputFrame(base: MirrorView, frame: BrowserInputFrame): MirrorView
   };
 }
 
-/** One session's interactive frame state: the last wire frame (or the
-    selected session's cached one) plus the local post-action overlay the
-    user's own input returns -- cleared the moment a new wire frame
-    arrives (the stream is the truth).  `send` attaches the session id
-    and resolves whether the action landed. */
+/** One session's interactive frame state: last wire frame + local post-action
+ *  override; `send` attaches session id, merges returned frame and resolves
+ *  `true` on success / `false` on failure. */
 export function useMirrorFrame(baseView: MirrorView, session: string) {
   const [override, setOverride] = useState<MirrorView | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the base view / session identity IS the change signal
@@ -119,21 +113,9 @@ export function useMirrorFrame(baseView: MirrorView, session: string) {
   return { shown: override ?? baseView, send };
 }
 
-/** The ACTION MARK: the session's last model action drawn ON the frame --
-    the touched element's box, the drag's gesture line, and an intent
-    label, plus the cursor + one-shot click ripple at the landing point
-    (px/py viewport space, rendered as percentages of the displayed
-    frame).  The SERVER ships the vocabulary (the action kind + the
-    element's own name from its snapshot directory); the CLIENT speaks
-    the sentence -- the same i18n'd action keys the timeline rows use,
-    so the label names the element, never the machine ref.  A synthetic
-    overlay -- viewport screenshots never contain one -- so the viewer
-    sees WHAT the model did, not just where its cursor rests.  Everything
-    is optional; old frames render bare. */
 export interface ActionMarkProps {
   view: MirrorView;
-  /** Compact preview mode for the narrow rail card: thinner target outline,
-   *  smaller cursor ring, and an 11px label that never overflows the frame */
+  /** Compact preview mode for the narrow rail card */
   dense?: boolean;
 }
 
@@ -196,10 +178,6 @@ export function ActionMark({ view, dense = false }: ActionMarkProps) {
   const w = view.w || VIEWPORT_W();
   const h = view.h || VIEWPORT_H();
   const pct = (v: number, span: number) => `${Math.min(Math.max(v / span, 0), 1) * 100}%`;
-  // Cursor position rides transform: translate3d(x, y, 0) in displayed px
-  // (never left/top layout properties). Viewport-space (px, py) maps by
-  // fraction into the measured stage box; before first measure the
-  // fallback scale is the frame's own viewport space so x = view.px.
   const cursorX = hasPoint ? Math.min(Math.max((view.px ?? 0) / w, 0), 1) * (boxSize.w || w) : 0;
   const cursorY = hasPoint ? Math.min(Math.max((view.py ?? 0) / h, 0), 1) * (boxSize.h || h) : 0;
   const labelX = box ? (box[0] ?? 0) : (view.px ?? 0);
@@ -210,7 +188,7 @@ export function ActionMark({ view, dense = false }: ActionMarkProps) {
         <div
           className={cn(
             "absolute rounded-sm border-accent-strong",
-            dense ? "border bg-accent-strong/10" : "border-2 bg-accent-soft/40",
+            dense ? "border bg-transparent" : "border-2 bg-transparent",
           )}
           style={{
             left: pct(box[0] ?? 0, w),
@@ -252,7 +230,7 @@ export function ActionMark({ view, dense = false }: ActionMarkProps) {
         >
           <span
             className={cn(
-              "grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-accent-strong bg-accent-strong/20",
+              "grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-accent-strong bg-transparent",
               dense ? "size-4 border" : "size-6 border-2",
             )}
           >
@@ -293,12 +271,6 @@ export function ActionMark({ view, dense = false }: ActionMarkProps) {
   );
 }
 
-/** The byte-less frame's honest placeholder: replayed browser events keep
-    their meta but never the volatile jpeg bytes (the run host strips them
-    on every replay line) -- the rail card and the takeover render this
-    instead of a broken image.  A quiet dot-grid ground + an icon disc +
-    the page identity keeps the frame's aspect box from reading as an
-    empty hole. */
 export function FramePlaceholder({
   view,
   className = "",
@@ -313,7 +285,7 @@ export function FramePlaceholder({
   return (
     <div
       aria-label={t("ai_browser_frame_live")}
-      className={`relative grid place-items-center overflow-hidden bg-surface-2/40 ${className}`}
+      className={cn("relative grid place-items-center overflow-hidden bg-surface-2/40", className)}
       role="img"
       style={{
         aspectRatio: `${view.w || VIEWPORT_W()} / ${view.h || VIEWPORT_H()}`,
@@ -322,23 +294,25 @@ export function FramePlaceholder({
       }}
     >
       <div
-        className={`relative flex max-w-[84%] flex-col items-center text-center ${
-          compact ? "gap-1.5 px-3" : "gap-2.5 px-6"
-        }`}
+        className={cn(
+          "relative flex max-w-[84%] flex-col items-center text-center",
+          compact ? "gap-1.5 px-3" : "gap-2.5 px-6",
+        )}
       >
         <span
-          className={`grid place-items-center rounded-full bg-surface text-ink-3 ring-1 ring-line ${
-            compact ? "size-8" : "size-11"
-          }`}
+          className={cn(
+            "grid place-items-center rounded-full bg-surface text-ink-3 ring-1 ring-line",
+            compact ? "size-8" : "size-11",
+          )}
         >
           <VideoOff aria-hidden="true" className={compact ? "size-4" : "size-5"} />
         </span>
         {view.title || host ? (
-          <span className={`min-w-0 max-w-full font-medium text-ink-2 ${compact ? "text-xs" : "text-sm"}`}>
+          <span className={cn("min-w-0 max-w-full font-medium text-ink-2", compact ? "text-xs" : "text-sm")}>
             <span className="block truncate">{view.title || host}</span>
           </span>
         ) : null}
-        <span className={`text-ink-3 ${compact ? "text-xs leading-snug" : "text-xs"}`}>
+        <span className={cn("text-ink-3", compact ? "text-xs leading-snug" : "text-xs")}>
           {t("ai_browser_frame_live")}
         </span>
       </div>
@@ -346,12 +320,6 @@ export function FramePlaceholder({
   );
 }
 
-/** The frame renderer, the result-thumbnail way (cardParts.Favicon):
-    a failed state -- seeded from byte-emptiness, flipped by the img's
-    own onError (corrupt frames die the same door), RESET per frame --
-    swaps the image for the live-only placeholder.  The optional
-    `overlay` (the ActionMark) rides only the real-image branch so a
-    placeholder never wears a stray cursor. */
 export function FrameImage({
   view,
   className = "",
@@ -373,7 +341,7 @@ export function FrameImage({
     return <FramePlaceholder className={className} compact={compact} view={view} />;
   }
   return (
-    <div className={`relative ${className}`}>
+    <div className={cn("relative", className)}>
       <img
         alt={view.title || view.url}
         className={imgClassName}
@@ -388,83 +356,48 @@ export function FrameImage({
   );
 }
 
-export function LivePulse() {
-  // the family ping dot (was a size-2 local variant -- the third copy)
-  return <PingDot live />;
-}
-
-/** Standalone session switcher strip (kept for custom hosts / playground):
-    labels sessions by IDENTITY (`Main session` / `Subagent S1`), never by the
-    page <title>. The rail card and takeover chrome embed `SessionMenu` in
-    their status strip instead so the tab track only holds page tabs. */
-export function SessionTabs({
-  activeId,
-  entries,
-  onPick,
-  className,
-}: {
-  activeId: string;
-  entries: [string, MirrorView][];
-  onPick: (id: string) => void;
-  className?: string;
-}) {
-  const t = useZjT();
-  return (
-    <div className={cn("flex items-center gap-1 overflow-x-auto", SCROLLBAR_NONE, className)}>
-      {entries.map(([sid, item]) => {
-        const active = sid === activeId || entries.length === 1;
-        const name = sessionDisplayName(sid, t);
-        return (
-          <button
-            aria-label={name}
-            aria-pressed={active}
-            className={cn(
-              "inline-flex h-7 min-w-0 max-w-44 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-xs transition-colors dur-fast",
-              active
-                ? "bg-surface font-medium text-ink ring-1 ring-line"
-                : "text-ink-3 hover:bg-surface/60 hover:text-ink-2",
-            )}
-            data-session-id={sid}
-            key={sid}
-            onClick={() => {
-              onPick(sid);
-            }}
-            title={item.title ? `${item.title} — ${item.url}` : item.url || sid}
-            type="button"
-          >
-            <Bot aria-hidden="true" className={cn("size-3.5 shrink-0", active ? "text-accent" : "text-ink-3")} />
-            <span className="truncate">{name}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/** The session's IN-SESSION browser page tabs: ONE row of Globe-icon tabs on
-    a slim track (active tab lifts onto `bg-surface` with a soft hairline).
-    Clicking activates the page; close shows on the active tab and on
-    hover/focus, and stays visible on touch (`hover: none`) devices. */
-export function PageTabs({
-  tabs,
-  compact = false,
-  onPick,
-  onClose,
-  className,
-}: {
+export interface PageTabsProps {
   tabs: NonNullable<MirrorView["tabs"]>;
   compact?: boolean;
   onPick: (index: number) => void;
   onClose: (index: number) => void;
   className?: string;
-}) {
+}
+
+/** In-session browser page tabs on a `role="tablist"` track: `Button` tabs
+ *  with `role="tab"` + `aria-selected` + roving Arrow-key focus and a sibling
+ *  `IconButton` close (non-active close is pointer-events-none while hidden
+ *  so it never traps clicks, and always reachable on touch / focus-within). */
+export function PageTabs({ tabs, compact = false, onPick, onClose, className }: PageTabsProps) {
   const t = useZjT();
+  const onTabListKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End") {
+      return;
+    }
+    const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    if (!buttons.length) return;
+    const activeEl = event.target instanceof HTMLElement ? event.target.closest('[role="tab"]') : null;
+    const idx = buttons.indexOf(activeEl as HTMLButtonElement);
+    if (idx < 0) return;
+    let next = idx;
+    if (event.key === "ArrowRight") next = (idx + 1) % buttons.length;
+    else if (event.key === "ArrowLeft") next = (idx - 1 + buttons.length) % buttons.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = buttons.length - 1;
+    event.preventDefault();
+    buttons[next]?.focus();
+  };
   return (
-    <div className={cn("flex items-center gap-1 overflow-x-auto px-2 pt-1.5", SCROLLBAR_NONE, className)}>
+    <div
+      aria-label={t("ai_browser_pages")}
+      className={cn("flex items-center gap-1 overflow-x-auto px-2 pt-1.5", SCROLLBAR_NONE, className)}
+      onKeyDown={onTabListKeyDown}
+      role="tablist"
+    >
       {tabs.map((tab) => (
         <div
           className={cn(
-            "group/tab flex h-7 min-w-0 shrink-0 items-center rounded-md text-xs transition-colors dur-fast",
+            "group/tab flex h-7 min-w-0 shrink-0 items-center rounded-md text-control transition-colors dur-fast",
             compact ? "max-w-40" : "max-w-56",
             tab.active
               ? "bg-surface font-medium text-ink ring-1 ring-line/80"
@@ -472,45 +405,56 @@ export function PageTabs({
           )}
           key={tab.index}
         >
-          <button
-            aria-pressed={tab.active}
+          <Button
+            aria-selected={tab.active}
             className={cn("flex h-full min-w-0 items-center gap-1.5 ps-2 text-start", compact ? "pe-1.5" : "pe-2")}
-            onClick={() => {
-              onPick(tab.index);
-            }}
+            onClick={() => onPick(tab.index)}
+            role="tab"
+            tabIndex={tab.active ? 0 : -1}
             title={tab.title || tab.url}
-            type="button"
+            variant="bare"
           >
             <Globe aria-hidden="true" className={cn("size-3 shrink-0", tab.active ? "text-accent" : "text-ink-3")} />
-            <span className="truncate">{tab.title || hostnameOf(tab.url) || `#${tab.index + 1}`}</span>
-          </button>
-          <button
-            aria-label={t("ai_browser_tab_close")}
+            <span className="truncate">{pageTabLabel(tab)}</span>
+          </Button>
+          <IconButton
             className={cn(
-              "me-1 grid size-6 shrink-0 place-items-center rounded-md text-ink-3 transition-colors dur-fast hover:bg-danger-soft hover:text-danger",
+              "me-1 shrink-0 rounded-md hover:bg-danger-soft hover:text-danger",
               tab.active
                 ? "opacity-100"
-                : "opacity-0 focus-visible:opacity-100 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100 [@media(hover:none)]:opacity-100",
+                : "pointer-events-none opacity-0 group-hover/tab:pointer-events-auto group-hover/tab:opacity-100 group-focus-within/tab:pointer-events-auto group-focus-within/tab:opacity-100 [@media(pointer:coarse)]:pointer-events-auto [@media(pointer:coarse)]:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100",
             )}
-            onClick={() => {
-              onClose(tab.index);
-            }}
-            title={t("ai_browser_tab_close")}
-            type="button"
+            label={t("ai_browser_tab_close")}
+            onClick={() => onClose(tab.index)}
+            size="xs"
+            variant="bare"
           >
             <X aria-hidden="true" className="size-3" />
-          </button>
+          </IconButton>
         </div>
       ))}
     </div>
   );
 }
 
-/** The browser chrome's toolbar (shared by the card and the takeover):
-    history + reload, the address pill (an editable URL bar in the
-    takeover, a read-only pill in the card), and any trailing actions.
-    Navigation is a real user action on the session's active page, so the
-    address bar can jump anywhere the public-URL gate allows. */
+export interface BrowserToolbarProps {
+  view: MirrorView;
+  send: MirrorSend;
+  compact?: boolean;
+  editable?: boolean;
+  /** Render without the outer seam border / bar padding / background. */
+  bare?: boolean;
+  actions?: ReactNode;
+  className?: string;
+}
+
+/** Browser toolbar on `IconButton` navigation + `SearchBox variant="field"`
+ *  TipTap address input (plain `getText()` so URLs are never markdown-escaped,
+ *  `INPUT` optical field shell on capsule radius via cn overrides, no `<form>`
+ *  wrapper — `SearchBox` `onSubmit` handles Enter with IME guard).
+ *  Draft survives until navigation resolves OK; failures keep the typed URL
+ *  and set `invalid`; sequence counter discards stale async completions and
+ *  blur clears both draft and error. */
 export function BrowserToolbar({
   view,
   send,
@@ -519,41 +463,51 @@ export function BrowserToolbar({
   bare = false,
   actions,
   className,
-}: {
-  view: MirrorView;
-  send: MirrorSend;
-  compact?: boolean;
-  editable?: boolean;
-  /** Render without the outer seam border / bar padding / background so the
-      toolbar can sit inside `MonitorFrame`'s `controls` (or `MONITOR_BAR`)
-      slot — and let the address field flex with `flex-1`. */
-  bare?: boolean;
-  actions?: ReactNode;
-  className?: string;
-}) {
+}: BrowserToolbarProps) {
   const t = useZjT();
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState(false);
-  // a new page (model or user navigation) resets any stale address edit
-  // biome-ignore lint/correctness/useExhaustiveDependencies: view.url IS the change signal
+  const navSeq = useRef(0);
   useEffect(() => {
+    void view.url; // external page change resets any stale address edit
+    navSeq.current += 1;
     setDraft(null);
     setError(false);
   }, [view.url]);
+
   const iconSize = compact ? "size-3.5" : "size-4";
   const btnSize = compact ? "sm" : "md";
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    const raw = (draft ?? "").trim();
+
+  const navigate = async (value: string) => {
+    const raw = value.trim();
     if (!raw) {
       setDraft(null);
+      setError(false);
       return;
     }
-    const url = /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`;
-    setDraft(null);
-    const ok = await send({ type: "navigate", url });
-    setError(!ok);
+    const url = httpNavigationUrl(raw);
+    if (!url) {
+      // Reject javascript:/data:/invalid URLs — keep draft so user can fix it
+      setError(true);
+      return;
+    }
+    const seq = ++navSeq.current;
+    setError(false);
+    let ok = false;
+    try {
+      ok = await send({ type: "navigate", url });
+    } catch {
+      ok = false;
+    }
+    if (seq !== navSeq.current) return;
+    if (ok) {
+      setDraft(null);
+      setError(false);
+    } else {
+      setError(true);
+    }
   };
+
   return (
     <div
       className={cn(
@@ -568,9 +522,7 @@ export function BrowserToolbar({
     >
       <IconButton
         label={t("ai_browser_back")}
-        onClick={() => {
-          void send({ type: "back" });
-        }}
+        onClick={() => void send({ type: "back" })}
         shape="square"
         size={btnSize}
       >
@@ -578,9 +530,7 @@ export function BrowserToolbar({
       </IconButton>
       <IconButton
         label={t("ai_browser_forward")}
-        onClick={() => {
-          void send({ type: "forward" });
-        }}
+        onClick={() => void send({ type: "forward" })}
         shape="square"
         size={btnSize}
       >
@@ -588,55 +538,58 @@ export function BrowserToolbar({
       </IconButton>
       <IconButton
         label={t("ai_browser_reload")}
-        onClick={() => {
-          void send({ type: "reload" });
-        }}
+        onClick={() => void send({ type: "reload" })}
         shape="square"
         size={btnSize}
       >
         <RotateCcw aria-hidden="true" className={iconSize} />
       </IconButton>
-      <form className={cn("min-w-0 flex-1", !bare && "ps-1")} onSubmit={submit}>
+      {editable ? (
+        <div className={cn("min-w-0 flex-1", !bare && "ps-1")}>
+          <SearchBox
+            className={cn(
+              "[&>div]:rounded-full [&>div]:bg-surface [&>div]:px-3",
+              compact ? "[&>div]:min-h-7 [&>div]:py-0.5" : "[&>div]:min-h-8 [&>div]:py-0.5",
+            )}
+            editableProps={{
+              title: view.url,
+              inputMode: "url",
+              onBlur: () => {
+                navSeq.current += 1;
+                setDraft(null);
+                setError(false);
+              },
+            }}
+            format="text"
+            invalid={error}
+            label={t("ai_browser_address")}
+            onChange={(next) => {
+              setDraft(next);
+              if (error) setError(false);
+            }}
+            onSubmit={(next) => {
+              void navigate(next);
+            }}
+            prefix={<Globe aria-hidden="true" className="size-3.5 text-ink-3" />}
+            singleLine
+            value={draft ?? view.url}
+            variant="field"
+          />
+        </div>
+      ) : (
         <div
           className={cn(
-            "flex min-w-0 items-center gap-2 rounded-full border transition-colors dur-fast",
+            "flex min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-surface",
             compact ? "h-7 px-3" : "h-8 px-3.5",
-            error
-              ? "border-danger/40 bg-danger-soft"
-              : "border-line/80 bg-surface-2/50 focus-within:border-accent focus-within:bg-surface",
+            !bare && "ms-1",
           )}
         >
           <Globe aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
-          {editable ? (
-            <input
-              aria-label={t("ai_browser_address")}
-              aria-invalid={error}
-              className="min-w-0 flex-1 bg-transparent text-xs text-ink outline-none placeholder:text-ink-3 max-sm:text-base"
-              onChange={(event) => {
-                setError(false);
-                setDraft(event.target.value);
-              }}
-              onFocus={(event) => {
-                if (draft === null) {
-                  const input = event.currentTarget;
-                  setDraft(view.url);
-                  window.setTimeout(() => input.select(), 0);
-                }
-              }}
-              onBlur={() => {
-                setDraft(null);
-              }}
-              spellCheck={false}
-              title={view.url}
-              value={draft ?? addressOf(view.url)}
-            />
-          ) : (
-            <span className="min-w-0 flex-1 truncate text-xs text-ink-2" title={view.url}>
-              {addressOf(view.url)}
-            </span>
-          )}
+          <span className="min-w-0 flex-1 truncate text-xs text-ink-2" title={view.url}>
+            {addressOf(view.url)}
+          </span>
         </div>
-      </form>
+      )}
       {actions ? <div className="flex shrink-0 items-center gap-0.5">{actions}</div> : null}
     </div>
   );

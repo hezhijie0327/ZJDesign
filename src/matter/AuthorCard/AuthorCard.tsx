@@ -1,10 +1,10 @@
 import { UserRound } from "lucide-react";
 import type { ReactNode } from "react";
-import { PaperSheet } from "../../elements/PaperSheet/index.ts";
-import { useImgFallback } from "../../hooks/index.ts";
-import { FailedImage } from "../../media/FailedImage.tsx";
-import { Postmark } from "../../paper/Postmark.tsx";
-import { cn } from "../../styles/index.ts";
+
+import { Image } from "../../atoms/Image/Image.tsx";
+import { PaperSheet } from "../../elements/PaperSheet/PaperSheet.tsx";
+import { cn } from "../../styles/cn.ts";
+import { Postmark } from "../Postmark/Postmark.tsx";
 
 export interface AuthorCardProps {
   /** Author / signer name (used for avatar alt text and default tape seed) */
@@ -22,31 +22,24 @@ export interface AuthorCardProps {
   className?: string;
 }
 
-/** End-of-article letter-signoff card (DESIGN.md §7): blank torn-edge paper,
- *  single corner tape, avatar with failed-image fallback, and optional
- *  decorative postmark. Hidden on print (`.print-hide`). */
+/** End-of-article letter-signoff card (DESIGN.md §7): straight cotton
+ *  `PaperSheet`, single corner tape, `Image` atom avatar keeping its 48px
+ *  round slot with `UserRound` glyph fallback on missing/failed src, and
+ *  optional decorative postmark. Hidden on print (`.print-hide`). */
 export function AuthorCard({ name, title, subtitle, avatar, postmark, seed, className }: AuthorCardProps) {
-  const [avatarFailed, markAvatarFailed, avatarRef] = useImgFallback(avatar);
-
   return (
     <div className={cn("print-hide mt-12", className)}>
       <PaperSheet className="flex items-center gap-4 p-5" tape={{ corner: "end", seed: seed ?? name }} tilt="auto">
-        {avatarFailed || !avatar ? (
-          <FailedImage alt={name} className="size-12 shrink-0 rounded-full ring-1 ring-line">
-            <UserRound aria-hidden="true" className="size-5" />
-          </FailedImage>
-        ) : (
-          <img
-            alt={name}
-            className="size-12 shrink-0 rounded-full object-cover ring-1 ring-line"
-            height={48}
-            loading="lazy"
-            onError={markAvatarFailed}
-            ref={avatarRef}
-            src={avatar}
-            width={48}
-          />
-        )}
+        <Image
+          alt={name}
+          className="size-12 shrink-0 rounded-full ring-1 ring-line"
+          fallback={<UserRound aria-hidden="true" className="size-5" />}
+          fallbackClassName="size-12 shrink-0 rounded-full ring-1 ring-line"
+          fit="cover"
+          height={48}
+          src={avatar}
+          width={48}
+        />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-ink">{title ?? name}</p>
           {subtitle && <p className="mt-0.5 text-xs text-ink-3">{subtitle}</p>}

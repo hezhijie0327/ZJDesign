@@ -1,10 +1,13 @@
 import { Eye, EyeOff } from "lucide-react";
-import { type SyntheticEvent, useId, useRef, useState } from "react";
+import { type SyntheticEvent, useId, useState } from "react";
 
-import { Button } from "../../atoms/Button/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { Postmark } from "../../paper/Postmark.tsx";
-import { cn, EYEBROW, PAPER_CARD } from "../../styles/index.ts";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { Input } from "../../elements/Input/Input.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { EYEBROW, PAPER_CARD } from "../../styles/fragments.ts";
+import { Postmark } from "../Postmark/Postmark.tsx";
 
 export interface LockScreenLabels {
   eyebrow: string;
@@ -34,11 +37,10 @@ export interface LockScreenProps {
 }
 
 /** Sealed-letter lock screen: compact unruled cotton form paper (`PAPER_CARD`
- *  at 0° — no torn clip or tape on a form), a passphrase input with reveal
- *  toggle, an ink primary `Button`, and a small in-flow `Postmark` seal beside
- *  the heading at the top-right (never absolute over form errors, never a
- *  separate footer row). Does not auto-focus on mount so inline embeds never
- *  scroll-jump or pop the touch keyboard. */
+ *  at 0° — no torn clip or tape on a form), a native password field on the
+ *  shared `Input` FieldShell (`type` password/text — passwords never enter
+ *  contenteditable per Q2) with an `IconButton` reveal suffix, an ink primary
+ *  `Button`, and an in-flow `Postmark` seal beside the heading. */
 export function LockScreen({ onSubmit, labels, className }: LockScreenProps) {
   const t = useZjT();
   const L: LockScreenLabels & { stamp: string } = {
@@ -60,7 +62,6 @@ export function LockScreen({ onSubmit, labels, className }: LockScreenProps) {
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const [reveal, setReveal] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -78,6 +79,19 @@ export function LockScreen({ onSubmit, labels, className }: LockScreenProps) {
       setPending(false);
     }
   }
+
+  const revealToggle = (
+    <IconButton
+      active={reveal}
+      className="size-6"
+      label={reveal ? L.hide : L.show}
+      onClick={() => setReveal((current) => !current)}
+      size="xs"
+      variant="bare"
+    >
+      {reveal ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}
+    </IconButton>
+  );
 
   return (
     <div className={cn("mx-auto mt-2 w-full max-w-md", className)}>
@@ -97,41 +111,22 @@ export function LockScreen({ onSubmit, labels, className }: LockScreenProps) {
           <label className={cn(EYEBROW, "block")} htmlFor={inputId}>
             {L.label}
           </label>
-          <div className="relative mt-1.5">
-            <input
-              aria-describedby={failed ? errorId : undefined}
-              aria-invalid={failed || undefined}
-              autoComplete="off"
-              className={cn(
-                "h-9 w-full border-b bg-transparent pr-9 font-mono text-sm tracking-[0.2em] text-ink outline-none transition-colors placeholder:text-ink-3",
-                failed ? "border-danger" : "border-line focus-visible:border-accent",
-              )}
-              disabled={pending}
-              id={inputId}
-              onChange={(event) => {
-                setPassword(event.target.value);
-                setFailed(false);
-              }}
-              placeholder={L.placeholder}
-              ref={inputRef}
-              type={reveal ? "text" : "password"}
-              value={password}
-            />
-            <button
-              aria-label={reveal ? L.hide : L.show}
-              aria-pressed={reveal}
-              className="absolute inset-y-0 right-0 grid w-9 place-items-center text-ink-3 transition-colors hover:text-ink"
-              onClick={() => setReveal((current) => !current)}
-              title={reveal ? L.hide : L.show}
-              type="button"
-            >
-              {reveal ? (
-                <EyeOff aria-hidden="true" className="size-4" />
-              ) : (
-                <Eye aria-hidden="true" className="size-4" />
-              )}
-            </button>
-          </div>
+          <Input
+            aria-describedby={failed ? errorId : undefined}
+            autoComplete="off"
+            className="mt-1.5 h-9 w-full [&_input]:font-mono [&_input]:tracking-[0.2em]"
+            disabled={pending}
+            id={inputId}
+            invalid={failed}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              setFailed(false);
+            }}
+            placeholder={L.placeholder}
+            suffix={revealToggle}
+            type={reveal ? "text" : "password"}
+            value={password}
+          />
           <Button className="mt-4" disabled={pending || password === ""} type="submit" variant="primary">
             {pending ? L.pending : L.submit}
           </Button>

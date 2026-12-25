@@ -1,4 +1,4 @@
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 import { makeChartScale } from "./series.ts";
 
 export interface RangeLineProps {

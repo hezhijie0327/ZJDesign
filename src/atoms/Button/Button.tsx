@@ -1,34 +1,61 @@
 import { type ButtonHTMLAttributes, forwardRef } from "react";
 
-import { BTN_DANGER, BTN_GHOST, BTN_OUTLINE, BTN_PRIMARY, cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { BTN_DANGER, BTN_GHOST, BTN_OUTLINE, BTN_PRIMARY, INPUT, INPUT_FOCUS_WITHIN } from "../../styles/fragments.ts";
 
-type Variant = "primary" | "outline" | "ghost" | "danger";
-type ButtonSize = "md" | "sm";
+export type ButtonVariant = "primary" | "outline" | "ghost" | "danger" | "bare" | "field";
+export type ButtonSize = "md" | "sm" | "xs";
 
-const VARIANTS: Record<Variant, string> = {
+const VARIANTS: Record<Exclude<ButtonVariant, "bare">, string> = {
   primary: BTN_PRIMARY,
   outline: BTN_OUTLINE,
   ghost: BTN_GHOST,
   danger: BTN_DANGER,
+  field: cn(
+    INPUT,
+    INPUT_FOCUS_WITHIN,
+    "inline-flex h-10 items-center justify-between gap-2 text-control focus:border-accent focus:ring-2 focus:ring-accent/25",
+  ),
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: Variant;
-  /** Control size: "md" (h-10 default stamp) or "sm" (h-9 compact toolbar button, 13px control type) */
+  /** primary = gold ink stamp, outline/ghost/danger = family stamps,
+   *  field = INPUT field-trigger shell (select/date/time/color triggers),
+   *  bare = semantic button root + disabled handling ONLY (no layout, size,
+   *  motion, radius or color assumptions — pair with MENU_ROW for wash rows,
+   *  CHIP/BTN stamp fragments which already carry PRESS, or card fragments). */
+  variant?: ButtonVariant;
+  /** Control size for stamp variants: "md" (h-10), "sm" (h-9, 13px), "xs" (h-8, 13px).
+   *  Ignored for geometry on `bare` (its fragment/className owns size). */
   size?: ButtonSize;
 }
 
-/** Pill button in the family language (BTN_PRIMARY / BTN_OUTLINE / BTN_GHOST
- *  fragments + the danger state). */
+/** The ONE button primitive: every element/domain `<button>` grows from here
+ *  (raw `<button>` JSX belongs inside atoms and narrow role-locked grid cells). */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = "outline", size = "md", className, type = "button", ...props },
   ref,
 ) {
+  if (variant === "bare") {
+    return (
+      <button
+        ref={ref}
+        type={type}
+        className={cn("disabled:pointer-events-none disabled:opacity-50", className)}
+        {...props}
+      />
+    );
+  }
   return (
     <button
       ref={ref}
       type={type}
-      className={cn(VARIANTS[variant], size === "sm" && "h-9 px-4 text-control", className)}
+      className={cn(
+        VARIANTS[variant],
+        size === "sm" && (variant === "field" ? "h-9" : "h-9 px-4 text-control"),
+        size === "xs" && (variant === "field" ? "h-8 text-control" : "h-8 px-3 text-control"),
+        className,
+      )}
       {...props}
     />
   );

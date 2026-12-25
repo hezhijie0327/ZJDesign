@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { AlignLeft, Blocks, Check, CircleAlert, LoaderCircle } from "lucide-react";
-import { useZjT } from "../../i18n/index.ts";
+import { AlignLeft, Blocks, Check, CircleAlert } from "lucide-react";
+import { useZjT } from "../../i18n/context.tsx";
+import { PingDot } from "../../matter/run/PingDot.tsx";
 import { RunHeader } from "../../matter/run/RunHeader.tsx";
-import { cn, ICON_TILE_SOFT } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { SURFACE_CELL } from "../../styles/fragments.ts";
+import { DeliverableFormatCard } from "../cards/DeliverableFormatCard.tsx";
 import { TEMPLATE_SHAPE_ICONS } from "../reportTemplates.ts";
 import type { AiSearchOutline } from "../types.ts";
 
-/** The structure's FIXED identity face: an ivory card with an accent-soft
- *  icon disc over the shape/template name and its one-line contract. */
-export function StructureFace({
-  deck,
-  direct,
-  templateName,
-}: {
+export interface StructureFaceProps {
   deck: boolean;
   direct?: boolean;
   templateName?: string;
-}) {
+}
+
+/** The structure's identity face on the shared `DeliverableFormatCard`. */
+export function StructureFace({ deck, direct, templateName }: StructureFaceProps) {
   const t = useZjT();
   const Icon = direct ? AlignLeft : deck ? TEMPLATE_SHAPE_ICONS.deck : TEMPLATE_SHAPE_ICONS.report;
   const label = direct
@@ -30,27 +30,21 @@ export function StructureFace({
       : deck
         ? t("template_deck_hint")
         : t("ai_output_structure_free");
-  return (
-    <div className="flex items-center gap-2 rounded-field border border-line/80 bg-surface px-2.5 py-2">
-      <span className={cn(ICON_TILE_SOFT, "size-7")}>
-        <Icon aria-hidden="true" className="size-3.5" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="break-words text-xs font-medium leading-5 text-ink" dir="auto">
-          {label}
-        </p>
-        <p className="mt-0.5 break-words text-xs leading-relaxed text-ink-3" dir="auto">
-          {sub}
-        </p>
-      </div>
-    </div>
-  );
+  return <DeliverableFormatCard icon={Icon} label={label} sub={sub} />;
 }
 
-/** The rail's output-structure card AFTER the outline landed: the fixed
- *  identity face over numbered section cards carrying live per-section
- *  status marks through the write phase and the settled record. */
-export function ActiveStructureCard({ deck, outline }: { deck: boolean; outline: AiSearchOutline }) {
+export interface ActiveStructureCardProps {
+  deck: boolean;
+  outline: AiSearchOutline;
+  /** True ONLY while the run streams — gates all ping motion and live accent
+   *  so a settled/aborted run with stale `"writing"` section statuses never
+   *  spins or pings on a settled page. */
+  live?: boolean;
+}
+
+/** Outline landed: identity face over numbered section cards whose live
+ *  status marks are gated on `live` (default false -> settled by default). */
+export function ActiveStructureCard({ deck, outline, live = false }: ActiveStructureCardProps) {
   const t = useZjT();
   if (outline.sections.length === 0) {
     return null;
@@ -64,19 +58,16 @@ export function ActiveStructureCard({ deck, outline }: { deck: boolean; outline:
       <ol className="mt-2 space-y-1.5 px-1">
         {outline.sections.map((section, index) => {
           const done = section.status === "done";
-          const writing = section.status === "writing";
+          const isLiveWriting = section.status === "writing" && live;
           const failed = section.status === "failed";
           return (
-            <li
-              className="flex items-center gap-2.5 rounded-field border border-line/70 bg-surface px-2.5 py-1.5"
-              key={section.id || index}
-            >
+            <li className={cn(SURFACE_CELL, "flex items-center gap-2.5 px-2.5 py-1.5")} key={section.id || index}>
               <span
                 className={cn(
                   "grid size-5 shrink-0 place-items-center rounded-full font-mono text-xs leading-none tabular-nums",
                   done
                     ? "bg-ok-soft text-ok"
-                    : writing
+                    : isLiveWriting
                       ? "bg-accent-soft text-accent"
                       : failed
                         ? "bg-warning-soft text-warning"
@@ -85,8 +76,8 @@ export function ActiveStructureCard({ deck, outline }: { deck: boolean; outline:
               >
                 {done ? (
                   <Check aria-hidden="true" className="size-3" />
-                ) : writing ? (
-                  <LoaderCircle aria-hidden="true" className="size-3 animate-spin" />
+                ) : isLiveWriting ? (
+                  <PingDot live={live} />
                 ) : failed ? (
                   <CircleAlert aria-hidden="true" className="size-3" />
                 ) : (
@@ -96,7 +87,7 @@ export function ActiveStructureCard({ deck, outline }: { deck: boolean; outline:
               <span
                 className={cn(
                   "min-w-0 flex-1 break-words text-xs leading-5",
-                  writing ? "font-medium text-ink" : "text-ink-2",
+                  isLiveWriting ? "font-medium text-ink" : "text-ink-2",
                 )}
                 dir="auto"
               >
@@ -110,9 +101,13 @@ export function ActiveStructureCard({ deck, outline }: { deck: boolean; outline:
   );
 }
 
-/** The rail's output-structure card for a run WITHOUT a minted skeleton
- *  (or a plain run that kept its direct answer): the identity face alone. */
-export function StructureIdentityCard({ deck, direct }: { deck: boolean; direct?: boolean }) {
+export interface StructureIdentityCardProps {
+  deck: boolean;
+  direct?: boolean;
+}
+
+/** Rail output-structure card for a run without an outline: identity face. */
+export function StructureIdentityCard({ deck, direct }: StructureIdentityCardProps) {
   const t = useZjT();
   return (
     <section aria-label={t("ai_output_structure")} className="mb-5">

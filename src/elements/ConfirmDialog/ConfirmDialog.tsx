@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Button } from "../../atoms/Button/index.ts";
-import { Modal } from "../Modal/index.ts";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { Modal } from "../Modal/Modal.tsx";
 
 export interface ConfirmDialogProps {
   open: boolean;

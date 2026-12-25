@@ -1,10 +1,14 @@
 import { Check, ChevronDown, Cpu, Search } from "lucide-react";
-import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useMemo, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { Tag } from "../../atoms/Tag/index.ts";
-import { Popover } from "../../elements/Popover/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { cn, MENU_ROW } from "../../styles/index.ts";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { Tag } from "../../atoms/Tag/Tag.tsx";
+import { useOverlayPanel } from "../../elements/Drawer/overlayPanel.ts";
+import { Popover } from "../../elements/Popover/Popover.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { MENU_ROW } from "../../styles/fragments.ts";
+import { ChatFieldEditor } from "../ChatFieldEditor.tsx";
 
 export interface ModelSelectOption {
   value: string;
@@ -43,10 +47,16 @@ export interface ModelSelectProps {
   className?: string;
 }
 
+function isImeEvent(event: KeyboardEvent<HTMLElement>): boolean {
+  return Boolean(event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229);
+}
+
 /** LobeHub-style model selector on elements/Popover + atoms/Tag: a quiet
  *  outlined text capsule trigger (`icon Label ⌄`) opening a clean list with
- *  a `Search` filter bar on top, single-line model rows (icon + name + tags +
- *  optional right meta + selection check) and full Arrow/Enter/Escape keys. */
+ *  a TipTap single-line `Search` combobox bar on top, single-line model rows
+ *  (icon + name + tags + optional right meta + selection check) and full
+ *  Arrow/Enter/Escape keys. Instance-scoped useId listbox/option ids keep
+ *  multiple simultaneous ModelSelects collision-free. */
 export function ModelSelect({
   value,
   options,
@@ -66,7 +76,8 @@ export function ModelSelect({
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const anchorRef = useRef<HTMLButtonElement | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const listboxId = useId();
+  const overlayPanel = useOverlayPanel();
 
   const resolvedLabel = label ?? t("chat.composerModel");
   const searchLabel = searchPlaceholder ?? labels?.placeholder ?? t("chat.searchModels");
@@ -78,50 +89,85 @@ export function ModelSelect({
     return options.filter((o) => `${o.label} ${o.value} ${o.hint ?? ""}`.toLowerCase().includes(q));
   }, [options, query]);
 
+  const clampedActive = filtered.length > 0 ? Math.min(Math.max(0, active), filtered.length - 1) : 0;
+  const activeOptionId = filtered[clampedActive] ? `${listboxId}-opt-${clampedActive}` : undefined;
+
+  useEffect(() => {
+    if (open && filtered.length > 0 && active >= filtered.length) setActive(filtered.length - 1);
+  }, [active, filtered.length, open]);
+
+  useEffect(() => {
+    if (!open || !activeOptionId) return;
+    document.getElementById(activeOptionId)?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [activeOptionId, open]);
+
   const pick = (option: ModelSelectOption | undefined) => {
     if (!option || option.disabled) return;
     onChange(option.value);
     setOpen(false);
     setQuery("");
+    anchorRef.current?.focus();
   };
 
-  const handleSearchKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      setOpen(false);
-      return;
-    }
+  const handleNavKey = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.defaultPrevented || isImeEvent(event)) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      if (filtered.length > 0) setActive((prev) => (prev + 1) % filtered.length);
+      event.stopPropagation();
+      if (filtered.length > 0) setActive((clampedActive + 1) % filtered.length);
       return;
     }
     if (event.key === "ArrowUp") {
       event.preventDefault();
-      if (filtered.length > 0) setActive((prev) => (prev - 1 + filtered.length) % filtered.length);
+      event.stopPropagation();
+      if (filtered.length > 0) setActive((clampedActive - 1 + filtered.length) % filtered.length);
+      return;
+    }
+    if (event.key === "Home" && filtered.length > 0) {
+      event.preventDefault();
+      event.stopPropagation();
+      setActive(0);
+      return;
+    }
+    if (event.key === "End" && filtered.length > 0) {
+      event.preventDefault();
+      event.stopPropagation();
+      setActive(filtered.length - 1);
       return;
     }
     if (event.key === "Enter") {
       event.preventDefault();
-      const target = filtered[active] ?? filtered[0];
-      pick(target);
+      event.stopPropagation();
+      const enabledStart = filtered.findIndex((o) => !o.disabled);
+      const candidate =
+        filtered[clampedActive] && !filtered[clampedActive]?.disabled
+          ? filtered[clampedActive]
+          : filtered[enabledStart];
+      pick(candidate);
     }
+  };
+
+  const handlePopoverKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      setOpen(false);
+      return;
+    }
+    handleNavKey(event);
   };
 
   return (
     <div className={cn("inline-flex shrink-0 items-center", className)}>
-      <button
+      <Button
         ref={anchorRef}
+        aria-controls={open ? listboxId : undefined}
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={resolvedLabel}
         className={cn(
-          "inline-flex h-8 items-center gap-1.5 rounded-field border border-line bg-surface px-2.5 text-sm text-ink-2 transition-colors dur-base hover:border-accent-strong/40 hover:text-ink disabled:pointer-events-none disabled:opacity-50",
+          "inline-flex h-8 items-center gap-1.5 rounded-field border border-line bg-surface px-2.5 text-control text-ink-2 transition-colors dur-base hover:border-accent-strong/40 hover:text-ink disabled:pointer-events-none disabled:opacity-50",
           open && "border-accent-strong/40 text-ink",
         )}
         disabled={disabled}
-        type="button"
         onClick={() => {
           setOpen((prev) => !prev);
           if (!open) {
@@ -134,6 +180,7 @@ export function ModelSelect({
             );
           }
         }}
+        variant="bare"
       >
         {current?.icon ?? triggerIcon ?? <Cpu aria-hidden="true" className="size-3.5 shrink-0 text-accent" />}
         <span className="max-w-40 truncate">{current?.label ?? value}</span>
@@ -141,64 +188,80 @@ export function ModelSelect({
           aria-hidden="true"
           className={cn("size-3.5 shrink-0 text-ink-3 transition-transform dur-base", open && "rotate-180")}
         />
-      </button>
+      </Button>
 
       <Popover
         align="start"
         anchorRef={anchorRef}
         className="w-72 max-w-[calc(100vw-2rem)] overflow-hidden p-0"
+        container={overlayPanel}
         onClose={() => setOpen(false)}
+        onKeyDown={handlePopoverKeyDown}
         open={open}
-        side="top"
+        side="auto"
       >
         {searchable ? (
           <div className="flex items-center gap-2 border-b border-line px-3 py-2.5">
             <Search aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
-            <input
-              aria-label={searchLabel}
-              aria-activedescendant={filtered[active] ? `model-opt-${filtered[active].value}` : undefined}
-              aria-controls="model-select-listbox"
-              aria-expanded={open}
-              className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
-              placeholder={searchLabel}
-              ref={inputRef}
-              role="combobox"
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
+            <ChatFieldEditor
+              autoFocus
+              className="min-w-0 flex-1 [&_.zjs-editor]:p-0 [&_.zjs-editor]:text-control"
+              compact
+              editableProps={{
+                role: "combobox",
+                "aria-autocomplete": "list",
+                "aria-controls": listboxId,
+                "aria-expanded": open,
+                "aria-activedescendant": activeOptionId,
+                autoCapitalize: "none",
+                spellCheck: false,
+              }}
+              fallbackClassName="py-0 text-control"
+              label={searchLabel}
+              onChange={(next) => {
+                setQuery(next);
                 setActive(0);
               }}
-              onKeyDown={handleSearchKeyDown}
-              onMouseDown={(event) => event.stopPropagation()}
+              onKeyDownCapture={handleNavKey}
+              placeholder={searchLabel}
+              singleLine
+              value={query}
             />
             {headerExtra ? <div className="flex shrink-0 items-center">{headerExtra}</div> : null}
           </div>
         ) : null}
-        <div className="max-h-72 overflow-y-auto overscroll-contain p-1.5" id="model-select-listbox" role="listbox">
+        <div className="max-h-72 overflow-y-auto overscroll-contain p-1.5" id={listboxId} role="listbox">
           {filtered.map((option, index) => {
             const selected = option.value === current?.value;
             return (
-              <button
+              <Button
                 aria-selected={selected}
                 className={cn(
                   MENU_ROW,
                   "gap-2.5 py-2",
-                  (index === active || selected) && "bg-surface-2/50",
+                  index === clampedActive && "bg-surface-2/60",
                   option.disabled && "pointer-events-none opacity-40",
                 )}
                 disabled={option.disabled}
-                id={`model-opt-${option.value}`}
+                id={`${listboxId}-opt-${index}`}
                 key={option.value}
-                role="option"
-                title={option.hint}
-                type="button"
                 onClick={() => pick(option)}
-                onMouseEnter={() => setActive(index)}
+                onMouseDown={(event) => event.preventDefault()}
+                onMouseEnter={() => {
+                  if (!option.disabled) setActive(index);
+                }}
+                role="option"
+                tabIndex={-1}
+                title={option.hint}
+                variant="bare"
               >
-                <span className="grid size-5 shrink-0 place-items-center text-ink-2">
+                <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center text-ink-2">
                   {option.icon ?? <Cpu aria-hidden="true" className="size-4 text-ink-3" />}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-sm text-ink" dir="auto">
+                <span
+                  className={cn("min-w-0 flex-1 truncate text-control", selected ? "font-medium text-ink" : "text-ink")}
+                  dir="auto"
+                >
                   {option.label}
                 </span>
                 {option.tags && option.tags.length > 0 ? (
@@ -213,8 +276,8 @@ export function ModelSelect({
                 {option.meta !== undefined && option.meta !== null ? (
                   <span className="shrink-0 font-mono text-xs tabular-nums text-ink-3">{option.meta}</span>
                 ) : null}
-                {selected ? <Check aria-hidden="true" className="size-4 shrink-0 text-ink" /> : null}
-              </button>
+                <Check aria-hidden="true" className={cn("size-4 shrink-0 text-accent", !selected && "invisible")} />
+              </Button>
             );
           })}
           {filtered.length === 0 ? (

@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
-import { BTN_GHOST, CARD, CARD_TITLE, cn, EYEBROW, ICON_TILE_SOFT, META } from "../../styles/index.ts";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { Meter } from "../../atoms/Meter/Meter.tsx";
+import { cn } from "../../styles/cn.ts";
+import { CARD, CARD_TITLE, EYEBROW, ICON_TILE_SOFT, META } from "../../styles/fragments.ts";
 
 export interface EmptyStateProps {
   /** Top icon, rendered inside the accent-soft disc */
@@ -76,22 +79,27 @@ export function EmptyState({
       {progress ? (
         <div className="mx-auto mt-5 grid w-56 justify-items-center gap-3">
           <p className={META}>{progress.label}</p>
-          <div
-            aria-valuemax={progress.total}
-            aria-valuemin={0}
-            aria-valuenow={progress.done}
-            className="h-1 w-full overflow-hidden rounded-full bg-surface-2"
-            role="progressbar"
-          >
-            <div
-              className="h-full rounded-full bg-accent-strong transition-[width] dur-base"
-              style={{ width: `${progress.total ? Math.round((progress.done / progress.total) * 100) : 0}%` }}
+          {progress.total > 0 ? (
+            <Meter
+              ariaLabel={typeof progress.label === "string" ? progress.label : undefined}
+              max={progress.total}
+              trackClassName="h-1 w-full"
+              value={progress.done}
             />
-          </div>
+          ) : (
+            <div
+              aria-label={typeof progress.label === "string" ? progress.label : undefined}
+              aria-valuemax={0}
+              aria-valuemin={0}
+              aria-valuenow={0}
+              className="h-1 w-full overflow-hidden rounded-full bg-surface-2"
+              role="progressbar"
+            />
+          )}
           {progress.cancelLabel && progress.onCancel ? (
-            <button className={cn(BTN_GHOST, "h-9 px-4")} onClick={progress.onCancel} type="button">
+            <Button variant="ghost" size="sm" onClick={progress.onCancel}>
               {progress.cancelLabel}
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : null}

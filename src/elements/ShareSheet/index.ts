@@ -1,2 +1,4 @@
-export { ShareSheet, type ShareSheetLabels, type ShareSheetProps } from "./ShareSheet.tsx";
-export { composeShareCard, type ShareCardOptions } from "./shareCard.ts";
+export type { ShareSheetLabels, ShareSheetProps } from "./ShareSheet.tsx";
+export { ShareSheet } from "./ShareSheet.tsx";
+export type { ShareCardOptions } from "./shareCard.ts";
+export { composeShareCard } from "./shareCard.ts";

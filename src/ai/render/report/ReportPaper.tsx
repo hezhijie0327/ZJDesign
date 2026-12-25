@@ -2,9 +2,10 @@
 
 import type { ReactNode } from "react";
 import { useMotionAllowed } from "../../../hooks/motion.ts";
-import { useZjT } from "../../../i18n/index.ts";
-import { Postmark } from "../../../paper/Postmark.tsx";
-import { cn, EYEBROW } from "../../../styles/index.ts";
+import { useZjT } from "../../../i18n/context.tsx";
+import { Postmark } from "../../../matter/Postmark/Postmark.tsx";
+import { cn } from "../../../styles/cn.ts";
+import { EYEBROW } from "../../../styles/fragments.ts";
 
 export interface ReportPaperProps {
   title: string;

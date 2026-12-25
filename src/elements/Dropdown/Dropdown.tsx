@@ -1,29 +1,32 @@
 import { Check, ChevronDown } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useExitPresence, useScrollCue } from "../../hooks/index.ts";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { useExitPresence } from "../../hooks/useExitPresence.ts";
+import { useScrollCue } from "../../hooks/useScrollCue.ts";
 import { clampViewportX, FLOAT_MARGIN } from "../../lib/float.ts";
+import { useOverlayLayer } from "../../lib/overlayStack.ts";
+import { cn } from "../../styles/cn.ts";
 import {
   CHIP_OUTLINE,
   CHIP_OUTLINE_IDLE,
-  cn,
   INPUT,
   INPUT_IDLE,
   INPUT_INVALID,
   MENU,
   MENU_ROW,
   SCROLLBAR_NONE,
-} from "../../styles/index.ts";
+} from "../../styles/fragments.ts";
+import { useOverlayPanel } from "../Drawer/overlayPanel.ts";
 
 export interface DropdownOption {
   value: string;
   label: ReactNode;
-  /** The option cannot be picked (dimmed, skipped by pick) */
+  /** The option cannot be picked (dimmed, skipped by keyboard & pick) */
   disabled?: boolean;
   /** Optional icon rendered before the label in the menu */
   icon?: ReactNode;
-  /** Optional muted second line under the label in the menu (the tier
-   *  identity under the tier name) — rows with a hint grow taller */
+  /** Optional muted second line under the label in the menu */
   hint?: string;
 }
 
@@ -32,50 +35,49 @@ export interface DropdownProps {
   label?: string;
   ariaLabel?: string;
   value: string;
-  options: DropdownOption[];
+  options: readonly DropdownOption[];
   onChange: (value: string) => void;
-  /** Called once when the menu opens (e.g. to probe permissions / refresh
-   *  the list) */
+  /** Called once when the menu opens */
   onOpen?: () => void;
   /** Which edge of the trigger the menu aligns to */
   align?: "start" | "end";
-  /** bare: light text trigger (search filters); boxed: bordered control
-   *  (preferences); chip: the 13px pill chip (chip-row toolbars); field:
-   *  the h-10 form-control face (the INPUT shell — Select rides it) */
+  /** bare: light text trigger; boxed: bordered control; chip: 13px pill chip;
+   *  field: h-10 form-control face (Select rides it) */
   variant?: "bare" | "boxed" | "chip" | "field";
   /** Field trigger only: the danger edge */
   invalid?: boolean;
-  /** Show this text on the trigger instead of the selected option label */
+  /** Show this on the trigger instead of the selected option label */
   triggerLabel?: ReactNode;
-  /** Field trigger only: the muted text when nothing is selected yet */
+  /** Field trigger only: muted text when nothing is selected yet */
   placeholder?: string;
-  /** Extra classes for the trigger (active state styling etc.) */
+  /** Extra classes on the trigger (applied in BOTH open and closed states) */
   triggerClassName?: string;
-  /** Multi-select menu: picking toggles the option and keeps the menu open;
-   *  option checks come from `isSelected` instead of `value` */
+  /** Multi-select menu: picking toggles and keeps menu open */
   multiple?: boolean;
   /** Bare trigger only: render the tab-style active underline */
   underline?: boolean;
   /** Multi-select membership predicate */
   isSelected?: (value: string) => boolean;
-  /** Optional icon shown before the label in the trigger; defaults to the
-   *  selected option's icon */
+  /** Optional icon before the trigger label */
   icon?: ReactNode;
-  /** Extra classes on the wrapping container */
   className?: string;
-  /** Extra classes on the menu panel */
   menuClassName?: string;
   disabled?: boolean;
   id?: string;
+  /** Portal host (defaults to enclosing Drawer panel, else document.body) */
+  container?: HTMLElement | null;
+  /** Minimum menu width in px (default: max(trigger width, 176)) */
+  minWidth?: number;
+  /** Non-option chrome rendered above the options inside the menu panel */
+  headerExtra?: ReactNode;
+  /** Non-option chrome rendered below the options inside the menu panel */
+  footer?: ReactNode;
 }
 
-/** Custom select wearing the family skin (no native <select>): the
- *  Kagi-style panel with a check on the active option, full keyboard
- *  navigation and outside-click dismissal. The menu renders in a PORTAL
- *  (fixed positioning) so overflow-x-auto ancestors cannot clip it, the
- *  position is clamped to the viewport, and it OPENS UPWARD when there is
- *  no room below — a bottom-pinned trigger would otherwise push every
- *  option off-screen. */
+/** Custom listbox select on the `Button` atom: portaled `MENU` surface,
+ *  aria-activedescendant keyboard model (focus stays on trigger), disabled
+ *  skipping, Escape owned by the shared overlay stack (never closes a parent
+ *  modal along with this menu), closes on Tab focus leaving the select. */
 export function Dropdown({
   label,
   ariaLabel,
@@ -97,6 +99,10 @@ export function Dropdown({
   className,
   disabled,
   id,
+  container,
+  minWidth,
+  headerExtra,
+  footer,
 }: DropdownProps) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -105,15 +111,21 @@ export function Dropdown({
   const current = options.find((option) => option.value === value);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const overlayPanel = useOverlayPanel();
   const [menuStyle, setMenuStyle] = useState<CSSProperties | null>(null);
   const [openUp, setOpenUp] = useState(false);
-  // the menu stays mounted through its fade-out window after a dismissal
   const { render: renderMenu, closing: menuClosing } = useExitPresence(open);
-  // the panel scrolls with a hidden scrollbar — the bottom fade is the only
-  // honest "there is more" cue (a last row clipped mid-glyph reads as broken)
   const menuCue = useScrollCue(menuRef, renderMenu && !menuClosing);
 
-  // close on outside clicks (the portaled menu counts as inside)
+  useOverlayLayer({
+    active: Boolean(open && renderMenu && !menuClosing),
+    getNode: () => menuRef.current,
+    trapFocus: false,
+    onEscape: () => setOpen(false),
+    escapeEnabled: true,
+  });
+
+  // close on outside clicks, Tab focus leaving the select, scroll and resize
   useEffect(() => {
     if (!open) {
       return;
@@ -124,8 +136,12 @@ export function Dropdown({
         setOpen(false);
       }
     };
-    // a fixed-position menu cannot follow its trigger — close on scroll/resize,
-    // but let the menu itself scroll (touch users browsing long menus)
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target as Node | null;
+      if (target && !rootRef.current?.contains(target) && !menuRef.current?.contains(target)) {
+        setOpen(false);
+      }
+    };
     const onMove = (event: Event) => {
       if (menuRef.current?.contains(event.target as Node)) {
         return;
@@ -133,10 +149,12 @@ export function Dropdown({
       setOpen(false);
     };
     window.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("focusin", onFocusIn);
     window.addEventListener("scroll", onMove, true);
     window.addEventListener("resize", onMove);
     return () => {
       window.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("focusin", onFocusIn);
       window.removeEventListener("scroll", onMove, true);
       window.removeEventListener("resize", onMove);
     };
@@ -146,21 +164,20 @@ export function Dropdown({
     if (!open) {
       onOpen?.();
     }
-    setActive(options.findIndex((option) => option.value === value));
+    const selectedIdx = options.findIndex((option) => option.value === value);
+    const selectedEnabled = selectedIdx >= 0 && !options[selectedIdx]?.disabled;
+    setActive(selectedEnabled ? selectedIdx : options.findIndex((option) => !option.disabled));
     const rect = triggerRef.current?.getBoundingClientRect();
     if (rect) {
-      const minWidth = Math.max(rect.width, 176);
-      const left = clampViewportX(rect.left, minWidth, FLOAT_MARGIN);
-      // ~36px per plain option row (py-2 + 13px text), ~54px when the
-      // option carries a hint's second line, + py-1.5 padding, capped
-      // by the panel's own max-h-80
+      const menuMinWidth = Math.max(rect.width, minWidth ?? 176);
+      const left = clampViewportX(rect.left, menuMinWidth, FLOAT_MARGIN);
       const menuHeight = Math.min(options.reduce((height, option) => height + (option.hint ? 54 : 36), 0) + 12, 320);
       const roomBelow = window.innerHeight - FLOAT_MARGIN - rect.bottom;
       const openUp = roomBelow < menuHeight + 6;
       setOpenUp(openUp);
       const style: CSSProperties = {
         position: "fixed",
-        minWidth,
+        minWidth: menuMinWidth,
         maxWidth: window.innerWidth - FLOAT_MARGIN * 2,
       };
       if (openUp) {
@@ -180,16 +197,15 @@ export function Dropdown({
     setOpen(true);
   };
 
-  // the highlighted row must stay inside a capped (scrolling) menu: arrow-key
-  // navigation past the visible window would otherwise highlight rows the
-  // user cannot see. Instant nearest-block scroll — motion doctrine bans
-  // smooth scrolling in theme code.
   useEffect(() => {
     const menu = menuRef.current;
     if (!open || !menu || active < 0) {
       return;
     }
-    (menu.children[active] as HTMLElement | undefined)?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    // children include div role=presentation wrappers per option — query by id
+    document
+      .getElementById(`${menuIdRef.current}-${active}`)
+      ?.scrollIntoView({ block: "nearest", behavior: "instant" });
   }, [active, open]);
 
   const pick = (index: number) => {
@@ -203,6 +219,29 @@ export function Dropdown({
   };
 
   const menuId = useId();
+  const menuIdRef = useRef(menuId);
+  menuIdRef.current = menuId;
+
+  const stepActive = (direction: 1 | -1, jumpToEdge?: "first" | "last") => {
+    setActive((prev) => {
+      const count = options.length;
+      if (count === 0) return -1;
+      if (jumpToEdge) {
+        const start = jumpToEdge === "first" ? 0 : count - 1;
+        for (let offset = 0; offset < count; offset++) {
+          const idx = (start + offset * direction + count * count) % count;
+          if (!options[idx]?.disabled) return idx;
+        }
+        return -1;
+      }
+      let idx = prev;
+      for (let i = 0; i < count; i++) {
+        idx = (idx + direction + count) % count;
+        if (!options[idx]?.disabled) return idx;
+      }
+      return prev;
+    });
+  };
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (!open) {
@@ -213,69 +252,58 @@ export function Dropdown({
       return;
     }
     switch (event.key) {
-      case "Escape": {
-        // an open menu owns Escape: the host surface's own handler (a stage
-        // dropping its gestures, a page closing its overlay) must not also
-        // fire off the same keypress
-        event.stopPropagation();
-        setOpen(false);
-        break;
-      }
-      case "ArrowDown": {
+      case "ArrowDown":
         event.preventDefault();
-        setActive((prev) => (prev + 1) % options.length);
+        stepActive(1);
         break;
-      }
-      case "ArrowUp": {
+      case "ArrowUp":
         event.preventDefault();
-        setActive((prev) => (prev <= 0 ? options.length - 1 : prev - 1));
+        stepActive(-1);
         break;
-      }
-      case "Home": {
+      case "Home":
         event.preventDefault();
-        setActive(0);
+        stepActive(1, "first");
         break;
-      }
-      case "End": {
+      case "End":
         event.preventDefault();
-        setActive(options.length - 1);
+        stepActive(-1, "last");
         break;
-      }
-      case "Enter": {
+      case "Enter":
         event.preventDefault();
         if (active >= 0) {
           pick(active);
         }
         break;
-      }
     }
   };
 
-  // the chip-row toolbar trigger: the 13px pill chip (the design contract's
-  // chip language) — shape stays put while open, only the colors raise
   const chipTrigger = cn(
     "relative",
     CHIP_OUTLINE,
-    open ? "bg-surface-2 text-ink" : (triggerClassName ?? CHIP_OUTLINE_IDLE),
+    open ? cn("bg-surface-2 text-ink", triggerClassName) : (triggerClassName ?? CHIP_OUTLINE_IDLE),
   );
 
   return (
     <div className={cn("relative", className)} ref={rootRef}>
-      <button
+      <Button
         aria-activedescendant={open && active >= 0 ? `${menuId}-${active}` : undefined}
         aria-controls={open ? menuId : undefined}
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={accessibleName}
         role="combobox"
+        variant="bare"
         className={
           variant === "field"
             ? cn(
                 INPUT,
-                "inline-flex h-10 w-full min-w-32 cursor-pointer items-center justify-between gap-2 text-left",
-                invalid ? INPUT_INVALID : INPUT_IDLE,
+                "inline-flex h-10 w-full min-w-32 cursor-pointer items-center justify-between gap-2 text-left text-control",
+                invalid
+                  ? cn(INPUT_INVALID, "focus-within:border-danger")
+                  : cn(INPUT_IDLE, "focus:border-accent focus:ring-2 focus:ring-accent/25"),
+                open && !invalid && "border-accent ring-2 ring-accent/25",
                 disabled && "opacity-40",
-                triggerClassName ?? "",
+                triggerClassName,
               )
             : variant === "chip"
               ? chipTrigger
@@ -283,13 +311,15 @@ export function Dropdown({
                 ? cn(
                     "relative flex items-center gap-1.5 rounded-field px-4 py-2 text-control transition-colors",
                     open
-                      ? "bg-surface-2 text-ink"
+                      ? cn("bg-surface-2 text-ink", triggerClassName)
                       : (triggerClassName ?? "text-ink-2 hover:bg-surface-2/70 hover:text-ink"),
                   )
                 : cn(
                     "flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-field border bg-surface px-3 text-control text-ink transition-colors",
-                    open ? "border-accent ring-2 ring-accent/25" : "border-line hover:border-ink-3/50",
-                    triggerClassName ?? "",
+                    open
+                      ? "border-accent ring-2 ring-accent/25"
+                      : "border-line hover:border-ink-3/50 focus:border-accent focus:ring-2 focus:ring-accent/25",
+                    triggerClassName,
                   )
         }
         disabled={disabled || options.length === 0}
@@ -303,7 +333,6 @@ export function Dropdown({
         }}
         onKeyDown={onKeyDown}
         ref={triggerRef}
-        type="button"
       >
         {icon ?? (current?.icon ? <span className="shrink-0 text-ink-3">{current.icon}</span> : null)}
         <span className={cn("truncate", !current && variant === "field" && placeholder && "text-ink-3")}>
@@ -316,7 +345,7 @@ export function Dropdown({
           aria-hidden="true"
           className={cn("size-3.5 shrink-0 opacity-70 transition-transform dur-base", open && "rotate-180")}
         />
-      </button>
+      </Button>
 
       {renderMenu && menuStyle
         ? createPortal(
@@ -342,35 +371,32 @@ export function Dropdown({
                 } as CSSProperties
               }
             >
+              {headerExtra ? <div role="presentation">{headerExtra}</div> : null}
               {options.map((option, index) => {
                 const selected = multiple ? (isSelected?.(option.value) ?? false) : option.value === value;
                 return (
-                  <li key={option.value} role="presentation">
-                    {/* the option role sits on the button itself: role=option
-                        must not nest interactive descendants */}
-                    <button
+                  <div key={option.value} role="presentation">
+                    <Button
                       aria-selected={selected}
                       aria-disabled={option.disabled || undefined}
+                      disabled={option.disabled}
                       id={`${menuId}-${index}`}
+                      variant="bare"
                       className={cn(
                         MENU_ROW,
                         "justify-between gap-4",
                         index === active && "bg-surface-2/60",
-                        option.disabled && "pointer-events-none opacity-40",
+                        option.disabled && "opacity-40",
                       )}
                       onClick={() => pick(index)}
                       onMouseDown={(event) => {
-                        // the combobox owns focus (aria-activedescendant):
-                        // clicking an option must not move focus into the
-                        // listbox, or Tab would resume from there
                         event.preventDefault();
                       }}
                       onMouseEnter={() => {
-                        setActive(index);
+                        if (!option.disabled) setActive(index);
                       }}
                       role="option"
                       tabIndex={-1}
-                      type="button"
                     >
                       <span className="flex min-w-0 items-center gap-2">
                         {option.icon ? <span className="shrink-0 text-ink-3">{option.icon}</span> : null}
@@ -384,10 +410,11 @@ export function Dropdown({
                         </span>
                       </span>
                       {selected ? <Check className="size-4 shrink-0 text-accent" /> : null}
-                    </button>
-                  </li>
+                    </Button>
+                  </div>
                 );
               })}
+              {footer ? <div role="presentation">{footer}</div> : null}
               {menuCue ? (
                 <span
                   aria-hidden="true"
@@ -395,7 +422,7 @@ export function Dropdown({
                 />
               ) : null}
             </div>,
-            document.body,
+            container ?? overlayPanel ?? document.body,
           )
         : null}
     </div>

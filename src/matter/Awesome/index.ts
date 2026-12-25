@@ -1,12 +1,14 @@
-export {
-  AgentSkillCard,
-  BentoGrid,
-  CodeShowcase,
-  FeatureGrid,
-  Features,
-  GridBackground,
-  Hero,
-  InstallBanner,
-  LogoMarquee,
-  SpotlightCard,
-} from "./Bricks.tsx";
+export type { AgentSkillCardProps } from "../AgentSkillCard/AgentSkillCard.tsx";
+export { AgentSkillCard } from "../AgentSkillCard/AgentSkillCard.tsx";
+export type { FeaturesProps } from "../Features/Features.tsx";
+export { Features } from "../Features/Features.tsx";
+export type { GridBackgroundProps } from "../GridBackground/GridBackground.tsx";
+export { GridBackground } from "../GridBackground/GridBackground.tsx";
+export type { HeroProps } from "../Hero/Hero.tsx";
+export { Hero } from "../Hero/Hero.tsx";
+export type { InstallBannerProps } from "../InstallBanner/InstallBanner.tsx";
+export { InstallBanner } from "../InstallBanner/InstallBanner.tsx";
+export type { LogoMarqueeProps } from "../LogoMarquee/LogoMarquee.tsx";
+export { LogoMarquee } from "../LogoMarquee/LogoMarquee.tsx";
+export type { SpotlightCardProps } from "../SpotlightCard/SpotlightCard.tsx";
+export { SpotlightCard } from "../SpotlightCard/SpotlightCard.tsx";

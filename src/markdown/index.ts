@@ -1,32 +1,33 @@
 export { computeRevealCount, STREAM_REVEAL, useStreamReveal } from "../hooks/useStreamReveal.ts";
-export { createStreamBlockCache, type StreamBlockCache, useIncrementalBlocks } from "./blockCache.ts";
-export { type StreamBlock, splitBlocks } from "./blockSplit.ts";
-export { CODE_LANGS, CodeCard, type CodeCardProps } from "./CodeCard.tsx";
+export type { StreamBlockCache } from "./blockCache.ts";
+export { createStreamBlockCache, useIncrementalBlocks } from "./blockCache.ts";
+export type { StreamBlock } from "./blockSplit.ts";
+export { splitBlocks } from "./blockSplit.ts";
+export type { CodeCardProps } from "./CodeCard.tsx";
+export { CODE_LANGS, CodeCard } from "./CodeCard.tsx";
 export { deckCallouts } from "./deckCallouts.ts";
 export { decodeEntities, escapeAttr, escapeHtml } from "./escapeHtml.ts";
+export type { GeoBlockProps } from "./GeoBlock.tsx";
 export { GeoBlock } from "./GeoBlock.tsx";
 export { ensureKatexStyles } from "./katex.ts";
-export { buildFamilyMap, Markdown, type MarkdownProps, useMathPlugins } from "./Markdown.tsx";
-export {
-  hastTableToMarkdown,
-  MarkdownTable,
-  type MarkdownTableLabels,
-  type MarkdownTableProps,
-} from "./MarkdownTable/index.ts";
-export { codeTextOf, MermaidBlock, type MermaidBlockProps } from "./MermaidBlock.tsx";
+export type { MarkdownProps } from "./Markdown.tsx";
+export { buildFamilyMap, Markdown, useMathPlugins } from "./Markdown.tsx";
+export type { MarkdownTableLabels, MarkdownTableProps } from "./MarkdownTable/index.ts";
+export { hastTableToMarkdown, MarkdownTable } from "./MarkdownTable/index.ts";
+export type { MermaidBlockProps } from "./MermaidBlock.tsx";
+export { codeTextOf, MermaidBlock } from "./MermaidBlock.tsx";
 export { MARP_THEME_CSS } from "./marp-theme.ts";
-export {
-  compileDeck,
-  createMarp,
-  type DeckCompileOptions,
-  type DeckResult,
-  renderDeckEmbed,
-} from "./marpCompile.ts";
-export { type DoubleDollarScanResult, scanDoubleDollarMath } from "./mathScan.ts";
+export type { DeckCompileOptions, DeckResult } from "./marpCompile.ts";
+export { compileDeck, createMarp, renderDeckEmbed } from "./marpCompile.ts";
+export type { DoubleDollarScanResult } from "./mathScan.ts";
+export { scanDoubleDollarMath } from "./mathScan.ts";
 export { inlineMdHtml, MD } from "./md.ts";
-export { type OpenTailView, openTailView } from "./openTail.ts";
+export type { OpenTailView } from "./openTail.ts";
+export { openTailView } from "./openTail.ts";
+export type { PlantUmlBlockProps } from "./PlantUmlBlock.tsx";
 export { PlantUmlBlock } from "./PlantUmlBlock.tsx";
-export { mountDeckIslands, Prose, type ProseLabels, type ProseProps } from "./Prose.tsx";
+export type { ProseLabels, ProseProps } from "./Prose.tsx";
+export { mountDeckIslands, Prose } from "./Prose.tsx";
 export {
   CJK_REMARK,
   EDITORIAL_REMARK_TAIL,
@@ -46,15 +47,16 @@ export {
   translateSequenceToMermaid,
 } from "./plugins.ts";
 export { rehypeRawAllow } from "./rawHtml.ts";
+export type { StlBlockProps } from "./StlBlock.tsx";
 export { StlBlock } from "./StlBlock.tsx";
-export { Streamdown, type StreamdownProps } from "./Streamdown.tsx";
-export {
-  StreamingBlocks,
-  type StreamingBlocksProps,
-  StreamingMarkdown,
-  type StreamingMarkdownProps,
-} from "./StreamingMarkdown.tsx";
-export { type CodeHighlighterOptions, createCodeHighlighter, SHIKI_DARK, SHIKI_LIGHT } from "./shiki.ts";
-export { extractToc, slugifyHeading, type TocItem as SlugTocItem } from "./slug.ts";
-export { type SmoothPreset, settleRevealBound, useSmoothText } from "./smoothText.ts";
+export type { StreamdownProps } from "./Streamdown.tsx";
+export { Streamdown } from "./Streamdown.tsx";
+export type { StreamingBlocksProps, StreamingMarkdownProps } from "./StreamingMarkdown.tsx";
+export { StreamingBlocks, StreamingMarkdown } from "./StreamingMarkdown.tsx";
+export type { CodeHighlighterOptions } from "./shiki.ts";
+export { createCodeHighlighter, SHIKI_DARK, SHIKI_LIGHT } from "./shiki.ts";
+export type { TocItem as SlugTocItem } from "./slug.ts";
+export { createHeadingSlugger, extractToc, rehypeHeadingIds, slugifyHeading, textOfNode } from "./slug.ts";
+export type { SmoothPreset } from "./smoothText.ts";
+export { settleRevealBound, useSmoothText } from "./smoothText.ts";
 export { rehypeStreamChars } from "./streamChars.ts";

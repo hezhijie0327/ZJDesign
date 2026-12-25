@@ -1,13 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-
-import {
-  createThemeController,
-  localStorageThemeStorage,
-  nextThemeStyle,
-  type ThemeStorage,
-  type ThemeStyle,
-  watchSystemTheme,
-} from "./theme.ts";
+import type { ThemeStorage, ThemeStyle } from "./theme.ts";
+import { createThemeController, localStorageThemeStorage, nextThemeStyle, watchSystemTheme } from "./theme.ts";
 
 const DEFAULT_STORAGE: ThemeStorage = localStorageThemeStorage();
 const DEFAULT_ORDER: ThemeStyle[] = ["auto", "light", "dark", "black"];

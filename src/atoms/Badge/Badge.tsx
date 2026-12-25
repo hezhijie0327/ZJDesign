@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { cn } from "../../styles/cn.ts";
 import {
   BADGE,
   BADGE_OUTLINE_ACCENT,
@@ -17,11 +18,11 @@ import {
   BADGE_SOLID_NEUTRAL,
   BADGE_SOLID_OK,
   BADGE_SOLID_WARNING,
-  cn,
-} from "../../styles/index.ts";
+} from "../../styles/fragments.ts";
 
 export type BadgeTone = "neutral" | "accent" | "ok" | "danger" | "warning";
 export type BadgeVariant = "soft" | "solid" | "outline";
+export type BadgeSize = "sm" | "xs";
 
 const TONES: Record<BadgeVariant, Record<BadgeTone, string>> = {
   soft: {
@@ -50,13 +51,35 @@ const TONES: Record<BadgeVariant, Record<BadgeTone, string>> = {
 export interface BadgeProps {
   tone?: BadgeTone;
   variant?: BadgeVariant;
+  /** sm = 24px min-height default; xs = 20px compact inline readout (20px line) */
+  size?: BadgeSize;
+  /** Mono numerals/codes on the same tone face */
+  mono?: boolean;
   children: ReactNode;
   className?: string;
 }
 
 /** The status chip: reads state, not action (interactive pills stay in the
- *  Button / CHIP_* families). Tone × variant over the badge matrix in
- *  fragments.ts. */
-export function Badge({ tone = "neutral", variant = "soft", children, className }: BadgeProps) {
-  return <span className={cn(BADGE, TONES[variant][tone], className)}>{children}</span>;
+ *  Button / CHIP_* families). Tone × variant × size over fragments.ts. */
+export function Badge({
+  tone = "neutral",
+  variant = "soft",
+  size = "sm",
+  mono = false,
+  children,
+  className,
+}: BadgeProps) {
+  return (
+    <span
+      className={cn(
+        BADGE,
+        size === "xs" && "min-h-5 gap-0.5 px-1.5 py-0 leading-4",
+        mono && "font-mono",
+        TONES[variant][tone],
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
 }

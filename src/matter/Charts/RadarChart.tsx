@@ -1,4 +1,5 @@
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { Legend } from "./Legend.tsx";
 import { CHART_SERIES } from "./series.ts";
 
 export interface RadarSeries {
@@ -16,20 +17,23 @@ export interface RadarChartProps {
 }
 
 /** RadarChart: the web — one polygon per series over the axis spokes,
- *  0–1 normalized values (paper style: hairline web, gold fills at low
- *  opacity so overlaps stay readable). */
+ *  0–1 normalized values, with a shared `<Legend>` key. */
 export function RadarChart({ axes, series, className, label }: RadarChartProps) {
   const cx = 50;
   const cy = 50;
   const r = 42;
+  const spokePoint = (i: number, radius: number) => {
+    const angle = (Math.PI * 2 * i) / Math.max(axes.length, 1) - Math.PI / 2;
+    return { x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle) };
+  };
   const spoke = (i: number, radius: number) => {
-    const angle = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
-    return `${(cx + radius * Math.cos(angle)).toFixed(2)},${(cy + radius * Math.sin(angle)).toFixed(2)}`;
+    const p = spokePoint(i, radius);
+    return `${p.x.toFixed(2)},${p.y.toFixed(2)}`;
   };
   const rings = [0.25, 0.5, 0.75, 1];
   return (
     <div className={cn("flex items-center gap-4", className)}>
-      <svg aria-label={label} className="h-56 w-56 max-w-full" role="img" viewBox="0 0 100 100">
+      <svg aria-label={label} className="h-56 w-56 max-w-full shrink-0" role="img" viewBox="0 0 100 100">
         {rings.map((ring) => (
           <polygon
             fill="none"
@@ -40,18 +44,21 @@ export function RadarChart({ axes, series, className, label }: RadarChartProps) 
             vectorEffect="non-scaling-stroke"
           />
         ))}
-        {axes.map((axis, i) => (
-          <line
-            key={axis}
-            stroke="var(--line)"
-            strokeWidth="0.5"
-            vectorEffect="non-scaling-stroke"
-            x1={cx}
-            x2={spoke(i, r).split(",")[0]}
-            y1={cy}
-            y2={spoke(i, r).split(",")[1]}
-          />
-        ))}
+        {axes.map((axis, i) => {
+          const p = spokePoint(i, r);
+          return (
+            <line
+              key={`${axis}-${i}`}
+              stroke="var(--line)"
+              strokeWidth="0.5"
+              vectorEffect="non-scaling-stroke"
+              x1={cx}
+              x2={p.x}
+              y1={cy}
+              y2={p.y}
+            />
+          );
+        })}
         {series.map((s, si) => (
           <polygon
             fill={CHART_SERIES[si % CHART_SERIES.length]}
@@ -66,21 +73,18 @@ export function RadarChart({ axes, series, className, label }: RadarChartProps) 
           </polygon>
         ))}
       </svg>
-      <ul className="min-w-24 space-y-1.5">
-        {series.map((s, si) => (
-          <li className="flex items-center gap-2 text-xs text-ink-2" key={s.name}>
-            <span
-              aria-hidden="true"
-              className="inline-block size-2.5 rounded-full"
-              style={{ background: CHART_SERIES[si % CHART_SERIES.length] }}
-            />
-            {s.name}
-          </li>
-        ))}
-        <li className="mt-2 border-t border-line/60 pt-2 font-mono text-micro leading-relaxed text-ink-3">
-          {axes.map((axis) => axis).join(" · ")}
-        </li>
-      </ul>
+      <div className="min-w-24">
+        <Legend
+          className="flex-col items-start"
+          items={series.map((s, si) => ({
+            label: s.name,
+            color: CHART_SERIES[si % CHART_SERIES.length],
+          }))}
+        />
+        <p className="mt-2 border-t border-line/60 pt-2 font-mono text-micro leading-relaxed text-ink-3">
+          {axes.join(" · ")}
+        </p>
+      </div>
     </div>
   );
 }

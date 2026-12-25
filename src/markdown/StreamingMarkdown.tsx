@@ -23,6 +23,7 @@
 import { memo, type ReactNode } from "react";
 import { useExitPresence } from "../hooks/useExitPresence.ts";
 import { useStreamReveal } from "../hooks/useStreamReveal.ts";
+import { cn } from "../styles/cn.ts";
 import { useIncrementalBlocks } from "./blockCache.ts";
 import { CodeCard } from "./CodeCard.tsx";
 import { softCloseInlineTail } from "./inlineTail.ts";
@@ -71,15 +72,13 @@ export function StreamingBlocks({
 }: StreamingBlocksProps) {
   const blocks = useIncrementalBlocks(content, settled);
   const caretOn = (showCaret ?? !settled) && !settled;
-  const { render: caretRender, closing: caretClosing } = useExitPresence(caretOn, 150);
+  const { render: caretRender, closing: caretClosing } = useExitPresence(caretOn);
   const tailClass =
-    [
-      caretRender ? "zj-streaming-tail" : undefined,
-      caretRender && (caretClosing || !caretOn) ? "zj-streaming-tail-idle" : undefined,
-      !settled ? "zjs-stream-tail" : undefined,
-    ]
-      .filter(Boolean)
-      .join(" ") || undefined;
+    cn(
+      caretRender && "zj-streaming-tail",
+      caretRender && (caretClosing || !caretOn) && "zj-streaming-tail-idle",
+      !settled && "zjs-stream-tail",
+    ) || undefined;
 
   return (
     <div className={className}>

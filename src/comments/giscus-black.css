@@ -154,7 +154,7 @@ main {
 
 /* Folder tabs: active tab sits on --surface with amber accent label */
 #__next .gsc-main .gsc-comment-box-tabs button {
-  font-weight: 500;
+  font-weight: var(--font-weight-medium, 500);
 }
 
 #__next .gsc-main .gsc-comment-box-tabs button.color-border-primary {
@@ -181,16 +181,16 @@ main {
 #__next .gsc-main .btn {
   border-radius: var(--zj-radius-pill);
   box-shadow: none;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium, 500);
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease,
-    box-shadow 150ms ease;
+    background-color var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(0, 0, 0.2, 1)),
+    border-color var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(0, 0, 0.2, 1)),
+    color var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(0, 0, 0.2, 1)),
+    box-shadow var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(0, 0, 0.2, 1));
 }
 
 #__next .gsc-main .btn-primary {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold, 600);
   box-shadow: var(--color-btn-primary-shadow);
 }
 
@@ -252,7 +252,7 @@ main {
 #__next .gsc-main .gsc-reactions-count,
 #__next .gsc-main .gsc-comments-count {
   font-family: var(--zj-font-serif);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold, 600);
   color: var(--color-fg-default);
   letter-spacing: -0.015em;
 }
@@ -367,7 +367,7 @@ main {
   border-top-color: var(--color-btn-primary-bg);
   border-radius: 9999px;
   background-image: none;
-  animation: zj-giscus-spin 0.8s linear infinite;
+  animation: zj-giscus-spin 1.6s linear infinite;
 }
 
 @keyframes zj-giscus-spin {

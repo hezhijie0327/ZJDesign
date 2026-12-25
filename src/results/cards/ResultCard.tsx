@@ -1,21 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { lazy, memo, Suspense } from "react";
+
+import { Skeleton } from "../../atoms/Skeleton/Skeleton.tsx";
 import type { CardProps } from "../cardParts.tsx";
-import { CodeCard } from "./CodeCard.tsx";
+import { CodeResultCard } from "./CodeResultCard.tsx";
 import { DefaultCard } from "./DefaultCard.tsx";
 import { FileCard } from "./FileCard.tsx";
 import { KeyValueCard } from "./KeyValueCard.tsx";
-
-/** The map card lazy-loads: OpenLayers is an OPTIONAL peer and the map
-    chunk must not ride the results entry. */
-const MapCard = lazy(() => import("../map/MapCard.tsx").then((m) => ({ default: m.MapCard })));
-
 import { PackageCard } from "./PackageCard.tsx";
 import { PaperCard } from "./PaperCard.tsx";
 import { ProductCard } from "./ProductCard.tsx";
 import { TorrentCard } from "./TorrentCard.tsx";
 import { VideoCard } from "./VideoCard.tsx";
+
+/** The map card lazy-loads: OpenLayers is an OPTIONAL peer and the map
+    chunk must not ride the results entry. */
+const MapCard = lazy(() => import("../map/MapCard.tsx").then((m) => ({ default: m.MapCard })));
 
 /** Per-template card dispatch for list views: one memoized component so
     re-renders from hotkey navigation skip unchanged rows. */
@@ -30,7 +31,7 @@ export const ResultCard = memo(function ResultCard(props: CardProps) {
       return <TorrentCard {...props} />;
     case "map":
       return (
-        <Suspense fallback={<div className="h-64 rounded-xl bg-surface-2/60" />}>
+        <Suspense fallback={<Skeleton className="h-64 rounded-xl" />}>
           <MapCard {...props} />
         </Suspense>
       );
@@ -39,7 +40,7 @@ export const ResultCard = memo(function ResultCard(props: CardProps) {
     case "packages":
       return <PackageCard {...props} />;
     case "code":
-      return <CodeCard {...props} />;
+      return <CodeResultCard {...props} />;
     case "file":
       return <FileCard {...props} />;
     case "keyvalue":
@@ -50,6 +51,3 @@ export const ResultCard = memo(function ResultCard(props: CardProps) {
       return <DefaultCard {...props} />;
   }
 });
-// memo: list items only change selection styling on their wrapper (the page
-// renders the ring there), so unchanged props let hotkey navigation skip the
-// whole card subtree

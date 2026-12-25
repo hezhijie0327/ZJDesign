@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
+import { CircleAlert } from "lucide-react";
 import { useState } from "react";
-import { Snippet } from "../../elements/ClampReveal/index.ts";
-import { useZjT } from "../../i18n/index.ts";
+import { Snippet } from "../../elements/Snippet/Snippet.tsx";
+import { useZjT } from "../../i18n/context.tsx";
 import { formatLength, imageAlt } from "../../lib/format.ts";
+import { AudioPlayer } from "../../media/AudioPlayer.tsx";
+import { cn } from "../../styles/cn.ts";
+import type { CardProps } from "../cardParts.tsx";
 import {
-  type CardProps,
   EmbedFrame,
   EnginesLine,
   MediaCollapse,
-  MediaFailedChip,
   MetaLine,
   PrettyUrl,
   ResultArticle,
@@ -30,7 +32,7 @@ export function DefaultCard({ eager, result, globals }: CardProps) {
         {/* the 2xl cap keeps list lines readable beside the thumbnail; a row
             without one drops the cap — the image slot folds back into the
             text instead of sitting empty */}
-        <div className={`min-w-0 w-full ${result.thumbnail ? "max-w-2xl" : ""}`}>
+        <div className={cn("min-w-0 w-full", result.thumbnail ? "max-w-2xl" : "")}>
           <PrettyUrl globals={globals} result={result} />
           <div className="mt-1">
             <Title globals={globals} result={result} />
@@ -48,16 +50,18 @@ export function DefaultCard({ eager, result, globals }: CardProps) {
           <Snippet className="mt-1.5" contentHtml={result.content_html || t("no_description")} />
           {result.audio_src ? (
             mediaFailed ? (
-              <MediaFailedChip />
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-danger" role="alert">
+                <CircleAlert aria-hidden="true" className="size-3.5 shrink-0" />
+                {t("media_source_unavailable")}
+              </p>
             ) : (
-              <audio
-                className="mt-2 w-full max-w-md"
-                controls
+              <AudioPlayer
+                className="mt-2 max-w-md"
                 onError={() => {
                   setMediaFailed(true);
                 }}
-                preload="none"
                 src={result.audio_src}
+                title={result.title_text || t("play")}
               />
             )
           ) : null}

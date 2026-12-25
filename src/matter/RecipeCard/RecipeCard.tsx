@@ -1,7 +1,11 @@
 import { Clock, Users } from "lucide-react";
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 
-import { CARD_HOVER_LIFT, CARD_TITLE, CHIP, cn, GLASS } from "../../styles/index.ts";
+import { Badge } from "../../atoms/Badge/Badge.tsx";
+import { Image } from "../../atoms/Image/Image.tsx";
+import { Tag } from "../../atoms/Tag/Tag.tsx";
+import { cn } from "../../styles/cn.ts";
+import { CARD, CARD_HOVER_LIFT, CARD_TITLE } from "../../styles/fragments.ts";
 
 export interface RecipeCardProps {
   title: ReactNode;
@@ -20,31 +24,51 @@ export interface RecipeCardProps {
   className?: string;
 }
 
-/** RecipeCard: the kitchen card — cover photo (or the ruled-paper cover) in
- *  the φ media slot, serif title, label chip, the clock/servings meta,
- *  ingredient chips. `CARD_HOVER_LIFT` with the whole card clickable. */
+/** RecipeCard: the kitchen card — cover photo (load-aware `Image` atom on an
+ *  opaque failure slot, or the ruled-paper cover) in the φ media slot, opaque
+ *  surface label chip over photo (AA-safe over any photo), serif title,
+ *  meta and `Tag` ingredients. Hover lift + keyboard activation ONLY when
+ *  `onClick` is present (passive cards never lift). */
 export function RecipeCard({ title, cover, tag, minutes, servings, ingredients, onClick, className }: RecipeCardProps) {
+  const interactiveProps = onClick
+    ? {
+        role: "button",
+        tabIndex: 0,
+        onClick,
+        onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onClick();
+          }
+        },
+      }
+    : {};
+
   return (
     <article
-      className={cn(CARD_HOVER_LIFT, "group overflow-hidden", onClick && "cursor-pointer", className)}
-      onClick={onClick}
+      className={cn(onClick ? CARD_HOVER_LIFT : CARD, "group overflow-hidden", onClick && "cursor-pointer", className)}
+      {...interactiveProps}
     >
       <div className="relative aspect-phi overflow-hidden">
         {cover ? (
-          <img alt="" className="size-full object-cover" loading="lazy" src={cover} />
+          <Image
+            alt={typeof title === "string" ? title : ""}
+            className="size-full"
+            fallbackClassName="size-full"
+            fit="cover"
+            src={cover}
+          />
         ) : (
           <div aria-hidden="true" className="project-cover size-full" />
         )}
         {tag ? (
-          <span
-            className={cn(GLASS, "absolute left-2.5 top-2.5 rounded-full px-2.5 py-0.5 text-xs font-medium text-ink")}
-          >
+          <Badge className="absolute start-2.5 top-2.5 bg-surface text-ink" tone="neutral" variant="soft">
             {tag}
-          </span>
+          </Badge>
         ) : null}
       </div>
       <div className="p-4">
-        <h3 className={cn(CARD_TITLE, "transition-colors group-hover:text-accent")}>{title}</h3>
+        <h3 className={cn(CARD_TITLE, onClick && "transition-colors group-hover:text-accent")}>{title}</h3>
         {minutes !== undefined || servings !== undefined ? (
           <p className="mt-1.5 flex items-center gap-3 font-mono text-xs text-ink-3">
             {minutes !== undefined ? (
@@ -63,8 +87,8 @@ export function RecipeCard({ title, cover, tag, minutes, servings, ingredients, 
         {ingredients?.length ? (
           <ul className="mt-2.5 flex flex-wrap gap-1.5">
             {ingredients.map((ing, i) => (
-              <li className={CHIP} key={i}>
-                {ing}
+              <li key={`ing-${i}`}>
+                <Tag size="xs">{ing}</Tag>
               </li>
             ))}
           </ul>

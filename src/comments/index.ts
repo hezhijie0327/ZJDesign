@@ -1,6 +1,2 @@
-export {
-  GiscusComments,
-  type GiscusCommentsLabels,
-  type GiscusCommentsProps,
-  type GiscusConfig,
-} from "./GiscusComments.tsx";
+export type { GiscusCommentsLabels, GiscusCommentsProps, GiscusConfig } from "./GiscusComments.tsx";
+export { GiscusComments } from "./GiscusComments.tsx";

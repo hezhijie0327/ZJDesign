@@ -1,15 +1,19 @@
-import { ArrowUpRight, ChevronDown, ExternalLink, Search } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ExternalLink, Search, X } from "lucide-react";
 import { type RefObject, useMemo, useRef, useState } from "react";
 
-import { FaviconMark } from "../../atoms/Favicon/index.ts";
-import { Input } from "../../elements/Input/index.ts";
-import { Popover } from "../../elements/Popover/index.ts";
-import { ScrollShadow } from "../../elements/ScrollShadow/index.ts";
-import { Tooltip } from "../../elements/Tooltip/index.ts";
-import { useImgFallback } from "../../hooks/useImgFallback.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { CHIP_GHOST, CITE_CHIP, cn, MENU_ROW } from "../../styles/index.ts";
-import { safeHttpUrl } from "../CitationChip/CitationChip.tsx";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { Favicon } from "../../atoms/Favicon/Favicon.tsx";
+import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { BareLink } from "../../atoms/link.tsx";
+import { Citation } from "../../elements/Citation/Citation.tsx";
+import { Popover } from "../../elements/Popover/Popover.tsx";
+import { ScrollShadow } from "../../elements/ScrollShadow/ScrollShadow.tsx";
+import { Tooltip } from "../../elements/Tooltip/Tooltip.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { citationDomain, safeHttpUrl } from "../../lib/url.ts";
+import { cn } from "../../styles/cn.ts";
+import { CHIP_GHOST, CITE_CHIP, INPUT, INPUT_FOCUS_WITHIN, MENU_ROW } from "../../styles/fragments.ts";
+import { ChatFieldEditor } from "../ChatFieldEditor.tsx";
 import type { ChatConversationCitation } from "../types.ts";
 
 export interface ChatSourcesLabels {
@@ -35,37 +39,14 @@ export interface ChatSourcesProps {
   className?: string;
 }
 
-function domainOf(citation: ChatConversationCitation): string {
-  if (citation.domain?.trim()) return citation.domain.replace(/^www\./, "");
-  const url = safeHttpUrl(citation.url);
-  if (url) {
-    try {
-      return new URL(url).hostname.replace(/^www\./, "");
-    } catch {
-      return citation.domain ?? "";
-    }
-  }
-  return citation.domain ?? "";
-}
-
-/** Single favicon disc with graceful mark fallback (useImgFallback + FaviconMark). */
 function SourceFav({ citation, sizeClass }: { citation: ChatConversationCitation; sizeClass: string }) {
-  const [failed, markFailed] = useImgFallback(citation.favicon);
-  const host = domainOf(citation) || citation.title;
-  if (!citation.favicon || failed) {
-    return (
-      <FaviconMark
-        address={safeHttpUrl(citation.url) ?? host}
-        className={cn(sizeClass, "shrink-0 rounded-full text-ink-3")}
-      />
-    );
-  }
   return (
-    <img
-      alt=""
-      className={cn(sizeClass, "shrink-0 rounded-full bg-surface object-contain")}
+    <Favicon
+      address={safeHttpUrl(citation.url) ?? citationDomain(citation) ?? citation.title}
+      className={cn(sizeClass, "rounded-full bg-surface object-contain")}
+      fallbackClassName={cn(sizeClass, "rounded-full text-ink-3")}
+      iconSize={sizeClass === "size-3" ? 10 : 12}
       src={citation.favicon}
-      onError={markFailed}
     />
   );
 }
@@ -91,13 +72,13 @@ export function ChatSources({
   const [query, setQuery] = useState("");
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const anchorRef = externalAnchorRef ?? buttonRef;
-  const resolvedAlign = alignProp ?? "start";
+  const resolvedAlign = alignProp ?? (compact ? "end" : "start");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return citations;
     return citations.filter((c) => {
-      const hay = `${c.title} ${domainOf(c)} ${c.url ?? ""}`.toLowerCase();
+      const hay = `${c.title} ${citationDomain(c)} ${c.url ?? ""}`.toLowerCase();
       return hay.includes(q);
     });
   }, [citations, query]);
@@ -105,21 +86,22 @@ export function ChatSources({
   if (citations.length === 0) return null;
 
   const countLabel = t("chat.sourcesCount", { count: citations.length });
+  const filterLabel = labels?.filterPlaceholder ?? t("chat.filterSources");
   const showSearch = citations.length >= searchableThreshold;
   const stacked = citations.slice(0, stackCount);
 
   const triggerButton = (
-    <button
+    <Button
       ref={buttonRef}
       aria-expanded={open}
       aria-haspopup="dialog"
       aria-label={countLabel}
-      className={cn(CHIP_GHOST, "h-7 gap-1.5 px-1.5 py-0 text-xs font-normal", open && "bg-surface-2 text-ink")}
-      type="button"
+      className={cn(CHIP_GHOST, "h-7 gap-1.5 px-1.5 py-0 text-control font-normal", open && "bg-surface-2 text-ink")}
       onClick={() => {
         setOpen((prev) => !prev);
         if (!open) setQuery("");
       }}
+      variant="bare"
     >
       <span className="flex items-center -space-x-1">
         {stacked.map((citation, index) => (
@@ -138,7 +120,7 @@ export function ChatSources({
           className={cn("size-3 text-ink-3 transition-transform dur-base", open && "rotate-180")}
         />
       )}
-    </button>
+    </Button>
   );
 
   return (
@@ -158,7 +140,8 @@ export function ChatSources({
         className="w-80 max-w-[calc(100vw-2rem)] p-0"
         onClose={() => setOpen(false)}
         open={open}
-        side="top"
+        role="dialog"
+        side="auto"
       >
         <div className="flex items-center justify-between gap-2 border-b border-line/80 px-3 py-2 text-xs text-ink-3">
           <span>{labels?.label ?? t("chat.citations")}</span>
@@ -166,14 +149,30 @@ export function ChatSources({
         </div>
         {showSearch ? (
           <div className="border-b border-line/80 px-2.5 py-2">
-            <Input
-              aria-label={labels?.filterPlaceholder ?? t("chat.filterSources")}
-              className="h-8"
-              placeholder={labels?.filterPlaceholder ?? t("chat.filterSources")}
-              prefix={<Search aria-hidden="true" />}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
+            <div className={cn(INPUT, INPUT_FOCUS_WITHIN, "flex h-8 items-center gap-2 px-2.5 py-0")}>
+              <Search aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+              <ChatFieldEditor
+                className="min-w-0 flex-1 [&_.zjs-editor]:p-0 [&_.zjs-editor]:text-xs"
+                compact
+                fallbackClassName="h-full py-0 text-xs"
+                label={filterLabel}
+                onChange={setQuery}
+                placeholder={filterLabel}
+                singleLine
+                value={query}
+              />
+              {query.length > 0 ? (
+                <IconButton
+                  className="size-5"
+                  label={t("searchbox.clear")}
+                  onClick={() => setQuery("")}
+                  size="xs"
+                  variant="bare"
+                >
+                  <X aria-hidden="true" className="size-3" />
+                </IconButton>
+              ) : null}
+            </div>
           </div>
         ) : null}
         <div className="p-1.5">
@@ -181,11 +180,11 @@ export function ChatSources({
             <div className="flex flex-col gap-0.5">
               {filtered.map((citation, index) => {
                 const safeUrl = safeHttpUrl(citation.url);
-                const domain = domainOf(citation);
+                const domain = citationDomain(citation);
                 const num = citation.n ?? index + 1;
                 const rowInner = (
                   <>
-                    <span className={cn(CITE_CHIP, "mt-0.5 shrink-0")}>{num}</span>
+                    <Citation className={cn(CITE_CHIP, "mt-0.5 shrink-0")} n={num} />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="line-clamp-2 text-xs font-medium leading-snug text-ink" dir="auto">
                         {citation.title}
@@ -213,22 +212,22 @@ export function ChatSources({
                 const key = `${citation.n ?? index}-${citation.title}`;
                 if (onOpen) {
                   return (
-                    <button
+                    <Button
                       className={cn(MENU_ROW, "items-start py-2")}
                       key={key}
-                      type="button"
                       onClick={() => {
                         setOpen(false);
                         onOpen(citation);
                       }}
+                      variant="bare"
                     >
                       {rowInner}
-                    </button>
+                    </Button>
                   );
                 }
                 if (safeUrl) {
                   return (
-                    <a
+                    <BareLink
                       className={cn(MENU_ROW, "items-start py-2 no-underline")}
                       href={safeUrl}
                       key={key}
@@ -236,7 +235,7 @@ export function ChatSources({
                       target="_blank"
                     >
                       {rowInner}
-                    </a>
+                    </BareLink>
                   );
                 }
                 return (

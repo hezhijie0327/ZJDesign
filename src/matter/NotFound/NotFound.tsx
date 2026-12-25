@@ -1,9 +1,12 @@
 import { Compass } from "lucide-react";
 import type { ReactNode } from "react";
-import { BareLink, type LinkComponent } from "../../atoms/link.tsx";
-import { EmptyState } from "../../elements/EmptyState/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { BTN_PRIMARY, cn, PAPER_CARD } from "../../styles/index.ts";
+import { Button } from "../../atoms/Button/Button.tsx";
+import type { LinkComponent } from "../../atoms/link.tsx";
+import { BareLink } from "../../atoms/link.tsx";
+import { EmptyState } from "../../elements/EmptyState/EmptyState.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { BTN_PRIMARY, PAPER_CARD } from "../../styles/fragments.ts";
 
 export interface NotFoundProps {
   /** Large status heading (defaults to "404") */
@@ -51,9 +54,9 @@ export function NotFound({
         <EmptyState
           action={
             onAction ? (
-              <button className={BTN_PRIMARY} onClick={onAction} type="button">
+              <Button onClick={onAction} variant="primary">
                 {label}
-              </button>
+              </Button>
             ) : (
               <Link className={BTN_PRIMARY} href={href}>
                 {label}

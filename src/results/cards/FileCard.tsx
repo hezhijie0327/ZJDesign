@@ -1,24 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { Download, FileText, Film, Music } from "lucide-react";
+import { CircleAlert, Download, FileText, Film, Music } from "lucide-react";
 import { useState } from "react";
-import { Snippet } from "../../elements/ClampReveal/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { CHIP_ACCENT_SOFT, META_ROW } from "../../styles/index.ts";
-import {
-  type CardProps,
-  EnginesLine,
-  MediaCollapse,
-  MediaFailedChip,
-  MediaPane,
-  PrettyUrl,
-  ResultArticle,
-  Title,
-} from "../cardParts.tsx";
+
+import { Snippet } from "../../elements/Snippet/Snippet.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { AudioPlayer } from "../../media/AudioPlayer.tsx";
+import { VideoPlayer } from "../../media/VideoPlayer.tsx";
+import { cn } from "../../styles/cn.ts";
+import { CHIP_ACCENT_SOFT, META_ROW } from "../../styles/fragments.ts";
+import type { CardProps } from "../cardParts.tsx";
+import { EnginesLine, MediaCollapse, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
 
 /** General file-download layout, sharing the transfer-card language of the
-    torrent card: type icon tile, compact stat strip, primary action. */
-
+    torrent card: type icon tile, compact stat strip, primary action. Media
+    previews ride the canonical `VideoPlayer` / `AudioPlayer` bars with a
+    flat inline error line on failure (never a card inside a card). */
 export function FileCard({ result, globals }: CardProps) {
   const t = useZjT();
   const [mediaFailed, setMediaFailed] = useState(false);
@@ -39,10 +36,17 @@ export function FileCard({ result, globals }: CardProps) {
     [t("date"), result.time],
     [t("type"), result.mimetype],
   ];
+  const errorLine = mediaFailed ? (
+    <p className="mt-2 flex items-center gap-1.5 text-xs text-danger" role="alert">
+      <CircleAlert aria-hidden="true" className="size-3.5 shrink-0" />
+      {t("media_source_unavailable")}
+    </p>
+  ) : null;
+
   return (
     <ResultArticle priority={result.priority}>
       <div className="flex gap-4">
-        <span className={`grid size-14 shrink-0 self-start place-items-center rounded-xl ${tileClass}`}>
+        <span className={cn("grid size-14 shrink-0 self-start place-items-center rounded-xl", tileClass)}>
           {tileIcon}
         </span>
         <div className="min-w-0 flex-1">
@@ -50,7 +54,7 @@ export function FileCard({ result, globals }: CardProps) {
           <div className="mt-1">
             <Title globals={globals} result={result} />
           </div>
-          <div className={`${META_ROW} mt-1 gap-x-4 text-xs text-ink-3`}>
+          <div className={cn(META_ROW, "mt-1 gap-x-4 text-xs text-ink-3")}>
             {stats
               .filter(([, value]) => Boolean(value))
               .map(([label, value]) => (
@@ -69,50 +73,42 @@ export function FileCard({ result, globals }: CardProps) {
               result.mtype === "video" ? (
                 <MediaCollapse hideLabel={t("hide_media")} showLabel={t("show_media")}>
                   {() =>
-                    mediaFailed ? (
-                      <MediaFailedChip />
+                    mediaFailed || !result.embedded ? (
+                      errorLine
                     ) : (
-                      <video
-                        className="w-full max-w-lg rounded-xl"
-                        controls
-                        onError={() => {
-                          setMediaFailed(true);
-                        }}
-                        poster={result.thumbnail}
-                        preload="metadata"
-                        src={result.embedded}
-                      />
+                      <div className="max-w-lg [&>div]:my-0">
+                        <VideoPlayer
+                          label={result.title_text || t("play")}
+                          onError={() => setMediaFailed(true)}
+                          poster={result.thumbnail}
+                          src={result.embedded}
+                        />
+                      </div>
                     )
                   }
                 </MediaCollapse>
+              ) : mediaFailed ? (
+                errorLine
               ) : (
-                // audio: inline player, no collapse - music results should be
-                // playable in one click (preload="none" keeps it cheap)
-                <MediaPane icon={<Music className="size-4 shrink-0 text-accent" />} tone="text-ink">
-                  {mediaFailed ? (
-                    <MediaFailedChip />
-                  ) : (
-                    <audio
-                      className="h-8 w-full"
-                      controls
-                      onError={() => {
-                        setMediaFailed(true);
-                      }}
-                      preload="none"
-                      src={result.embedded}
-                    />
-                  )}
-                </MediaPane>
+                // audio: inline player bar (preload="metadata" inside AudioPlayer keeps it cheap)
+                <AudioPlayer
+                  className="mt-2 max-w-md"
+                  onError={() => {
+                    setMediaFailed(true);
+                  }}
+                  src={result.embedded}
+                  title={result.title_text || t("play")}
+                />
               )
             ) : (
               <a
-                className={`mt-2 ${CHIP_ACCENT_SOFT}`}
+                className={cn("mt-2", CHIP_ACCENT_SOFT)}
                 download
                 href={result.embedded}
                 rel="noreferrer"
                 target="_blank"
               >
-                <Download className="size-3.5" />
+                <Download aria-hidden="true" className="size-3.5" />
                 {t("download")}
               </a>
             )

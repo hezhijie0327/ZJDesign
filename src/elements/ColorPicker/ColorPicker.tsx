@@ -1,10 +1,14 @@
 import { Check } from "lucide-react";
 import { useId, useMemo, useRef, useState } from "react";
 
-import { type Hsv, hexToHsv, hsvToHex } from "../../lib/color.ts";
-import { cn, INPUT, INPUT_IDLE, INPUT_INVALID } from "../../styles/index.ts";
-import { type ColorSwatch, ColorSwatches } from "../ColorSwatches/index.ts";
-import { Popover } from "../Popover/index.ts";
+import { Button } from "../../atoms/Button/Button.tsx";
+import type { Hsv } from "../../lib/color.ts";
+import { hexToHsv, hsvToHex } from "../../lib/color.ts";
+import { cn } from "../../styles/cn.ts";
+import type { ColorSwatch } from "../ColorSwatches/ColorSwatches.tsx";
+import { ColorSwatches } from "../ColorSwatches/ColorSwatches.tsx";
+import { Input } from "../Input/Input.tsx";
+import { Popover } from "../Popover/Popover.tsx";
 
 export interface ColorPickerProps {
   /** The preset pad rows */
@@ -21,10 +25,15 @@ export interface ColorPickerProps {
   label: string;
 }
 
-/** Color picker: the swatch pad behind a trigger chip, and INSIDE the
- *  popover a paper-skinned saturation/value square + hue bar (the native
- *  color popup is deliberately absent — it cannot wear the paper skin) —
- *  drag inside the square for S/V, the bar for the hue, or type the hex. */
+/** Mirror of `--accent` (`#875b06` light token) for the initial seed before
+ *  any preset or typed hex lands; spectrum rails stay fixed-color exempt. */
+const DEFAULT_ACCENT_HEX = "#875b06";
+
+/** Color picker: the swatch pad behind a `Button variant="field"` trigger, and
+ *  INSIDE the popover a paper-skinned saturation/value square + hue bar (the
+ *  native color popup is deliberately absent — it cannot wear the paper skin)
+ *  — drag inside the square for S/V, the bar for the hue, or type the hex in
+ *  the native `Input` (color hex is a Q2 native field exception). */
 export function ColorPicker({
   colors,
   value,
@@ -36,7 +45,7 @@ export function ColorPicker({
   className,
   label,
 }: ColorPickerProps) {
-  const [inner, setInner] = useState(defaultValue ?? colors[0]?.color ?? "#8c6800");
+  const [inner, setInner] = useState(defaultValue ?? colors[0]?.color ?? DEFAULT_ACCENT_HEX);
   const [innerOpen, setInnerOpen] = useState(false);
   const [hexDraft, setHexDraft] = useState<string | null>(null);
   const ref = useRef<HTMLButtonElement>(null);
@@ -48,7 +57,7 @@ export function ColorPicker({
     if (open === undefined) setInnerOpen(resolved);
     onOpenChange?.(resolved);
   };
-  const hsv = useMemo(() => hexToHsv(current || "#8c6800"), [current]);
+  const hsv = useMemo(() => hexToHsv(current || DEFAULT_ACCENT_HEX), [current]);
   const hexValid = hexDraft === null || /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(hexDraft.trim());
 
   const emit = (next: string) => {
@@ -94,19 +103,21 @@ export function ColorPicker({
 
   return (
     <span className={cn("relative inline-flex", className)}>
-      <button
+      <Button
+        variant="field"
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        className={cn(INPUT, INPUT_IDLE, "inline-flex h-10 items-center gap-2")}
+        aria-label={label}
+        className="font-mono"
         disabled={disabled}
         id={id}
         onClick={() => setOpen((v) => !v)}
         ref={ref}
         type="button"
       >
-        <span className="size-4 rounded-full border border-line" style={{ background: current }} />
+        <span className="size-4 shrink-0 rounded-full border border-line" style={{ background: current }} />
         <span className="font-mono text-control">{current}</span>
-      </button>
+      </Button>
       <Popover
         align="start"
         anchorRef={ref}
@@ -164,17 +175,14 @@ export function ColorPicker({
             className="flex items-center gap-2"
             onSubmit={(event) => {
               event.preventDefault();
-              setHexDraft(null);
+              if (hexValid) setHexDraft(null);
             }}
           >
-            <input
+            <Input
               aria-label={label}
-              aria-invalid={!hexValid}
-              className={cn(
-                INPUT,
-                "h-9 w-full min-w-0 px-2 font-mono uppercase",
-                hexValid === false ? INPUT_INVALID : INPUT_IDLE,
-              )}
+              className="h-9 min-w-0 flex-1 font-mono uppercase"
+              inputClassName="px-0 font-mono uppercase"
+              invalid={!hexValid}
               onChange={(event) => {
                 setHexDraft(event.target.value);
                 const c = event.target.value.trim();
@@ -182,7 +190,7 @@ export function ColorPicker({
                   emit(c);
                 }
               }}
-              placeholder="#8c6800"
+              placeholder={DEFAULT_ACCENT_HEX}
               value={hexDraft ?? current}
             />
             <span
@@ -190,7 +198,11 @@ export function ColorPicker({
               className="grid size-8 shrink-0 place-items-center rounded-lg border border-line"
               style={{ background: current }}
             >
-              {hexValid ? <Check className="size-3.5 text-accent-contrast" /> : null}
+              {hexValid ? (
+                <span className="grid size-4.5 place-items-center rounded-full bg-paper text-ink shadow-card">
+                  <Check className="size-3" />
+                </span>
+              ) : null}
             </span>
           </form>
         </div>

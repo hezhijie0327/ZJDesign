@@ -1,1 +1,2 @@
-export { Text, type TextProps, type TextSize, type TextTone, type TextWeight } from "./Text.tsx";
+export type { TextProps, TextSize, TextTone, TextWeight } from "./Text.tsx";
+export { Text } from "./Text.tsx";

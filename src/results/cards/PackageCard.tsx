@@ -1,18 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { Calendar, Code, ExternalLink, Scale, Star, User } from "lucide-react";
+import { Calendar, ExternalLink, Scale, Star, User } from "lucide-react";
 import type { ReactNode } from "react";
-import { CapChip } from "../../elements/CapList/index.ts";
-import { Snippet } from "../../elements/ClampReveal/index.ts";
-import { useCapExpand } from "../../hooks/index.ts";
-import { useZjT } from "../../i18n/index.ts";
+import { Tag } from "../../atoms/Tag/Tag.tsx";
+import { Snippet } from "../../elements/Snippet/Snippet.tsx";
+import { useZjT } from "../../i18n/context.tsx";
 import { formatDate } from "../../lib/format.ts";
-import { CHIP_HOVER, CHIP_TOUCH, META_ROW } from "../../styles/index.ts";
-import { type CardProps, EnginesLine, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
+import { cn } from "../../styles/cn.ts";
+import { CHIP_HOVER, CHIP_TOUCH, META_ROW } from "../../styles/fragments.ts";
+import type { CardProps } from "../cardParts.tsx";
+import { EnginesLine, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
+import { InlineCapChips } from "../InlineCapChips.tsx";
 
 export function PackageCard({ result, globals }: CardProps) {
   const t = useZjT();
-  const { expanded: tagsExpanded, toggle: toggleTags, hidden: hiddenTags } = useCapExpand(result.tags?.length ?? 0, 4);
   // same slot rhythm as DefaultCard: url / title / meta / content / engines;
   // secondary links fold into the engines row so no card grows extra rows
   const links: Array<{ icon: ReactNode; label: string; url: string }> = [];
@@ -20,7 +21,7 @@ export function PackageCard({ result, globals }: CardProps) {
     links.push({ icon: <ExternalLink className="size-3" />, label: t("homepage"), url: result.homepage });
   }
   if (result.source_code_url && result.source_code_url !== result.url) {
-    links.push({ icon: <Code className="size-3" />, label: t("repository"), url: result.source_code_url });
+    links.push({ icon: <ExternalLink className="size-3" />, label: t("repository"), url: result.source_code_url });
   }
   for (const [name, url] of Object.entries(result.project_links ?? {})) {
     if (url !== result.url) {
@@ -34,7 +35,7 @@ export function PackageCard({ result, globals }: CardProps) {
         <Title globals={globals} result={result} />
       </div>
       {result.published_date || result.maintainer || result.popularity || result.license_name || result.version ? (
-        <div className={`${META_ROW} mt-1 gap-x-3 text-xs text-ink-3`}>
+        <div className={cn(META_ROW, "mt-1 gap-x-3 text-xs text-ink-3")}>
           {result.published_date ? (
             <span className="inline-flex items-center gap-1" key="date">
               <Calendar className="size-3" />
@@ -81,29 +82,14 @@ export function PackageCard({ result, globals }: CardProps) {
       ) : null}
       {result.content_html ? <Snippet className="mt-1.5 max-w-prose" contentHtml={result.content_html} /> : null}
       {result.tags && result.tags.length > 0 ? (
-        <div className="mt-1.5 flex flex-wrap items-center gap-1 text-xs">
-          {result.tags.slice(0, tagsExpanded ? result.tags.length : 4).map((tag) => (
-            <span className={CHIP_TOUCH} key={tag} title={tag}>
-              #{tag}
-            </span>
-          ))}
-          {hiddenTags > 0 ? (
-            <CapChip
-              className={`${CHIP_TOUCH} ${CHIP_HOVER}`}
-              expanded={tagsExpanded}
-              hidden={hiddenTags}
-              onToggle={toggleTags}
-              title={result.tags.join(", ")}
-            />
-          ) : null}
-        </div>
+        <InlineCapChips cap={4} items={result.tags} renderItem={(tag) => <Tag size="xs">#{tag}</Tag>} />
       ) : null}
       <EnginesLine
         leading={
           links.length > 0
             ? links.map((link) => (
                 <a
-                  className={`${CHIP_TOUCH} ${CHIP_HOVER} text-ink-2`}
+                  className={cn(CHIP_TOUCH, CHIP_HOVER, "text-ink-2")}
                   href={link.url}
                   key={link.url}
                   rel="noreferrer"

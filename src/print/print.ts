@@ -17,6 +17,14 @@
  * travels / projects / deck).
  */
 
+import { escapeHtml } from "../markdown/escapeHtml.ts";
+import { mermaidThemeVariablesForTier, withMermaidTheme } from "../markdown/mermaidEngine.ts";
+
+export { escapeHtml } from "../markdown/escapeHtml.ts";
+
+const CLOSE_ICON_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+
 export interface PrintSource {
   n: number;
   title: string;
@@ -109,7 +117,7 @@ export function printDocument(options: PrintOptions): () => void {
 
   const wordmark =
     brand && withWordmark
-      ? `<div style="font-family: var(--font-serif, Georgia, serif); font-size:20px;font-weight:600;color:var(--ink);">${escapeHtml(
+      ? `<div style="font-family: var(--font-serif, Georgia, serif); font-size:20px;font-weight:var(--font-weight-semibold);color:var(--ink);">${escapeHtml(
           brand,
         )}<span style="color:var(--accent-strong);">.</span></div>`
       : "";
@@ -192,7 +200,7 @@ export function printDocument(options: PrintOptions): () => void {
         ${
           hasTail
             ? `<div style="break-before: page;margin-top:24px;">
-          ${sourcesLabel ? `<div style="font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px;">${escapeHtml(sourcesLabel)}</div>` : ""}
+          ${sourcesLabel ? `<div style="font-size:12.5px;font-weight:var(--font-weight-semibold);color:var(--ink-2);margin-bottom:6px;">${escapeHtml(sourcesLabel)}</div>` : ""}
           ${sourceRows}
         </div>`
             : ""
@@ -208,7 +216,7 @@ export function printDocument(options: PrintOptions): () => void {
         ${wordmark}
         ${
           heading
-            ? `<div style="font-family: var(--font-serif, Georgia, serif); font-size:24px;font-weight:600;color:var(--ink);margin-top:14px;">${escapeHtml(heading)}</div>`
+            ? `<div style="font-family: var(--font-serif, Georgia, serif); font-size:24px;font-weight:var(--font-weight-semibold);color:var(--ink);margin-top:14px;">${escapeHtml(heading)}</div>`
             : ""
         }
         <div style="height:1px;background:var(--line);margin:16px 0 24px;"></div>
@@ -216,7 +224,7 @@ export function printDocument(options: PrintOptions): () => void {
         ${
           hasTail
             ? `<div style="height:1px;background:var(--line);margin:28px 0 12px;"></div>
-        ${sourcesLabel ? `<div style="font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:6px;">${escapeHtml(sourcesLabel)}</div>` : ""}
+        ${sourcesLabel ? `<div style="font-size:12px;font-weight:var(--font-weight-semibold);color:var(--ink-2);margin-bottom:6px;">${escapeHtml(sourcesLabel)}</div>` : ""}
         ${sourceRows}`
             : ""
         }
@@ -272,7 +280,7 @@ export function printDocument(options: PrintOptions): () => void {
     chip.className = "zjs-print-close zjs-print-hide";
     chip.setAttribute("aria-label", closeLabel);
     chip.title = closeLabel;
-    chip.textContent = "✕";
+    chip.innerHTML = CLOSE_ICON_SVG;
     chip.setAttribute("data-zjs-print-close", "");
     chip.addEventListener("click", () => {
       teardown();
@@ -318,62 +326,85 @@ export function printDocument(options: PrintOptions): () => void {
     // dark charts / never-rendered placeholders: render neutral copies
     // off-screen first — a bounded budget keeps a pathological chart from
     // blocking the dialog forever
-    void renderLightDiagrams(mermaidBlocks).then((lightDiagrams) => {
-      if (!cancelled) {
-        build(lightDiagrams);
-        revealSheet();
-        openDialog();
-      }
-    });
+    void renderLightDiagrams(mermaidBlocks, timers).then(
+      (lightDiagrams) => {
+        if (!cancelled) {
+          build(lightDiagrams);
+          revealSheet();
+          openDialog();
+        }
+      },
+      () => {
+        // diagram pre-render failed (optional peer missing / engine error) —
+        // the paper must still open with whatever the live DOM carries
+        if (!cancelled) {
+          build(new Map());
+          revealSheet();
+          openDialog();
+        }
+      },
+    );
   }
   return () => dispose();
 }
 
-/** Render the given mermaid blocks in the NEUTRAL (light) theme, keyed by
-    chart source.  mermaid's config is global mutable state, so the neutral
-    initialization is restored to the live theme afterwards — the live
-    blocks never re-render (nothing flashes on screen), but a later palette
-    flip must not inherit the print theme.  The budget scales with the
-    chart count (a multi-figure report needs more than one chart) and
+let printRenderSeq = 0;
+
+/** Render the given mermaid blocks in the light `neutral` theme, keyed by
+    chart source, through the ONE shared `mermaidEngine` queue. Because the
+    whole batch (initialize + sequential renders + restore) runs inside ONE
+    `withMermaidTheme` transaction on the shared queue, no on-screen diagram
+    can interleave mid-print and the previous global mermaid config is always
+    restored with the engine's tracked key kept in sync — the live blocks
+    never re-render or flash. The budget scales with the chart count and
     still bounds the whole loop. */
-async function renderLightDiagrams(blocks: Element[]): Promise<Map<string, string>> {
+async function renderLightDiagrams(blocks: Element[], teardownTimers: number[]): Promise<Map<string, string>> {
   const charts = [...new Set(blocks.map((el) => el.getAttribute("data-zjs-mermaid") ?? "").filter(Boolean))];
   const out = new Map<string, string>();
   if (charts.length === 0) {
     return out;
   }
-  const mermaid = (await import("mermaid")).default;
-  const config = {
-    startOnLoad: false,
-    securityLevel: "strict",
-    fontFamily: "var(--font-sans)",
-  } as const;
-  const liveDark =
-    document.documentElement.classList.contains("dark") || document.documentElement.classList.contains("black");
-  mermaid.initialize({ ...config, theme: "neutral" });
   try {
-    const renders = (async () => {
-      for (const [index, chart] of charts.entries()) {
+    await withMermaidTheme(
+      {
+        theme: "neutral",
+        themeVariables: mermaidThemeVariablesForTier("light"),
+        fontFamily: "var(--font-sans)",
+      },
+      async (api) => {
+        let timedOut = false;
+        let budgetTimer = 0;
+        const budget = new Promise<"timeout">((resolve) => {
+          budgetTimer = window.setTimeout(
+            () => {
+              timedOut = true;
+              resolve("timeout");
+            },
+            Math.max(4000, charts.length * 3000),
+          );
+          teardownTimers.push(budgetTimer);
+        });
+        const renders = (async () => {
+          for (const chart of charts) {
+            if (timedOut) break;
+            try {
+              const id = `zjs-print-mmd-${(printRenderSeq++).toString(36)}`;
+              const { svg } = await api.render(id, chart);
+              out.set(chart, svg);
+            } catch {
+              // an unparsable chart keeps whatever the clone carries
+            }
+          }
+        })();
         try {
-          const { svg } = await mermaid.render(`zjs-print-mmd-${index.toString(36)}`, chart);
-          out.set(chart, svg);
-        } catch {
-          // an unparsable chart keeps whatever the clone carries
+          await Promise.race([renders, budget]);
+        } finally {
+          window.clearTimeout(budgetTimer);
         }
-      }
-    })();
-    await Promise.race([
-      renders,
-      new Promise<void>((resolve) => {
-        window.setTimeout(resolve, Math.max(4000, charts.length * 3000));
-      }),
-    ]);
-  } finally {
-    mermaid.initialize({ ...config, theme: liveDark ? "dark" : "neutral" });
+      },
+    );
+  } catch {
+    // mermaid optional peer unavailable — return whatever rendered so far
   }
   return out;
-}
-
-export function escapeHtml(text: string): string {
-  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }

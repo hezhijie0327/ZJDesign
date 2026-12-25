@@ -1,7 +1,7 @@
-import { CopyButton } from "../elements/CopyButton/index.ts";
-import type { CopyValue } from "../hooks/index.ts";
-import { useZjT } from "../i18n/index.ts";
-import { cn } from "../styles/index.ts";
+import { CopyButton } from "../elements/CopyButton/CopyButton.tsx";
+import type { CopyValue } from "../hooks/useCopy.ts";
+import { useZjT } from "../i18n/context.tsx";
+import { cn } from "../styles/cn.ts";
 import { PrintButton } from "./PrintButton.tsx";
 
 export interface ExportActionsProps {
@@ -21,6 +21,12 @@ export interface ExportActionsProps {
   wordmark?: boolean;
   /** Copy button accessibility label; defaults to the package catalog */
   copyLabel?: string;
+  /** Print button accessible label override forwarded to `PrintButton` */
+  printLabel?: string;
+  /** Print preview close button label forwarded to `PrintButton` */
+  printCloseLabel?: string;
+  /** Print preview hint line forwarded to `PrintButton` */
+  printHint?: string;
   className?: string;
 }
 
@@ -37,6 +43,9 @@ export function ExportActions({
   paper = "a4",
   wordmark = true,
   copyLabel,
+  printLabel,
+  printCloseLabel,
+  printHint,
   className,
 }: ExportActionsProps) {
   const t = useZjT();
@@ -57,7 +66,15 @@ export function ExportActions({
             }))
         }
       />
-      <PrintButton brand={brand} paper={paper} title={title} wordmark={wordmark} />
+      <PrintButton
+        brand={brand}
+        closeLabel={printCloseLabel}
+        hint={printHint}
+        label={printLabel}
+        paper={paper}
+        title={title}
+        wordmark={wordmark}
+      />
     </div>
   );
 }

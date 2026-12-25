@@ -1,4 +1,4 @@
-import { Kbd } from "../../atoms/Kbd/index.ts";
+import { Kbd } from "../../atoms/Kbd/Kbd.tsx";
 
 export interface HotkeyProps {
   /** The combo pieces, e.g. ["Ctrl", "Shift", "P"] */

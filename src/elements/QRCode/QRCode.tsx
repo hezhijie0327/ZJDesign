@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { encode } from "uqr";
-import { useZjT } from "../../i18n/index.ts";
-import { cn } from "../../styles/index.ts";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
 
 export interface QRCodeProps {
   value: string;

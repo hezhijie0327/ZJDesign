@@ -6,6 +6,18 @@
 // react-markdown components. Machine-voice surfaces (think panes, tool rows,
 // meta) stay sans — THINK vs CONTENT still splits at a glance.
 
+import { cn } from "../styles/cn.ts";
+import { CHAT_INLINE_LINK, MONO_CHIP } from "../styles/fragments.ts";
+
+/** Inline code chip: `--prose-code-size` (`calc(var(--prose-size) * 0.875)` = 14px at
+ *  default root) via `text-[length:var(--prose-code-size)]` — on-ladder 14px that
+ *  never shrinks below 12px inside small prose wrappers. */
+const PROSE_INLINE_CODE =
+  "rounded-field bg-surface-2 px-1.5 py-0.5 font-mono text-[length:var(--prose-code-size)] text-accent-hover";
+
+/** The `Kbd` atom recipe (kept in sync with atoms/Kbd/Kbd.tsx via cn). */
+const KBD_CHIP = cn(MONO_CHIP, "rounded-field bg-surface-2 px-1.5 shadow-card");
+
 export const MD = {
   // the in-prose heading chain (DESIGN.md §9.1): shared em-ratio custom
   // properties off --prose-size (length hint required in text-[...]); weights
@@ -15,9 +27,9 @@ export const MD = {
   h3: "mt-4 font-serif text-[length:var(--prose-h3-size)] font-bold tracking-editorial text-ink first:mt-0",
   h4: "mt-3 font-serif text-[length:var(--prose-h4-size)] font-semibold tracking-editorial text-ink first:mt-0",
   h5: "mt-3 font-serif text-base font-semibold text-ink first:mt-0",
-  h6: "mt-3 font-serif text-[0.875em] font-semibold text-ink first:mt-0",
+  h6: "mt-3 font-serif text-[length:var(--prose-code-size)] font-semibold text-ink first:mt-0",
   p: "my-3 break-words first:mt-0",
-  a: "font-medium text-accent underline decoration-1 underline-offset-4 transition-colors hover:text-accent-hover",
+  a: CHAT_INLINE_LINK,
   blockquote: "my-3 border-s-2 border-accent-strong ps-4 text-ink-2",
   ul: "my-3 list-disc space-y-1.5 ps-6 first:mt-0 marker:text-ink-3",
   ol: "my-3 list-decimal space-y-1.5 ps-6 first:mt-0 marker:text-ink-3",
@@ -29,7 +41,7 @@ export const MD = {
   details:
     "my-3 rounded-card border border-line bg-surface-2/40 py-2 ps-4 pe-3 [&[open]]:pb-3 [&[open]>p:last-child]:mb-0",
   summary: "cursor-pointer select-none font-semibold text-ink marker:text-ink-3",
-  kbd: "rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.875em] text-ink-2",
+  kbd: KBD_CHIP,
   img: "my-3 max-w-full rounded-card border border-line",
   /** Video: the family media chrome — rounded hairline frame like img,
       letterboxed on the muted ground; controls are native. */
@@ -38,10 +50,10 @@ export const MD = {
       hover tier (--accent fails 4.5:1 on --surface-2, --accent-hover passes);
       the 0.875em tier follows the §4 fluid root (§4: tables/code share the
       tier) */
-  code: "rounded-field bg-surface-2 px-1.5 py-0.5 font-mono text-[0.875em] text-accent-hover",
-  pre: "mt-3 overflow-x-auto rounded-field border border-line bg-surface-2 p-3 font-mono text-[0.875em] leading-relaxed text-ink",
-  tableWrap: "zjs-md-table my-3 overflow-x-auto",
-  table: "w-max min-w-full border-collapse text-[0.875em]",
+  code: PROSE_INLINE_CODE,
+  pre: "mt-3 overflow-x-auto rounded-field border border-line bg-surface-2 p-3 font-mono text-[length:var(--prose-code-size)] leading-relaxed text-ink",
+  tableWrap: "zjs-md-table table-scroll my-3 overflow-x-auto",
+  table: "w-max min-w-full border-collapse",
   th: "min-w-28 break-words border-b border-line px-2.5 py-1.5 text-start font-semibold text-ink last:pe-10",
   td: "min-w-28 break-words border-b border-line/70 px-2.5 py-1.5 align-top",
   dt: "mt-3 font-medium text-ink",
@@ -54,7 +66,7 @@ export const MD = {
 /** The inline-code chip for the HTML-STRING renderers (the MD.code recipe
     at string scale — react-markdown is not available to one-line chrome
     like the intent narration or the run title). */
-const INLINE_CODE_CLS = "rounded-field bg-surface-2 px-1.5 py-0.5 font-mono text-[0.875em] text-accent-hover";
+const INLINE_CODE_CLS = PROSE_INLINE_CODE;
 
 /** One-shot INLINE markdown -> safe html for the small chrome lines (the
     run title, intent narrations, the think stream, ledger facts): escape

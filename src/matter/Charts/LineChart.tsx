@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { ChartGrid } from "./ChartGrid.tsx";
+import { Legend } from "./Legend.tsx";
 import { CHART_SERIES, makeChartScale } from "./series.ts";
 
 export interface LineSeries {
@@ -20,19 +22,32 @@ export interface LineChartProps {
   label: string;
 }
 
+const LINE_GRID_TICKS: readonly number[] = [8, 33, 58, 83];
+
 /** LineChart: the multi-series polyline over axes — CHART_SERIES ladder
- *  strokes, hover crosshair naming every series value at the point (the
- *  hover state paints the dots and a mono value pill). */
+ *  strokes, hover crosshair naming every series value at the point, and
+ *  `<Legend>` automatically for multi-series charts. */
 export function LineChart({ series, labels, domain, className, label }: LineChartProps) {
   const [hover, setHover] = useState<number | null>(null);
-  const all = series.flatMap((s) => s.values);
-  const scale = useMemo(() => makeChartScale(all, domain), [all, domain]);
+  const scale = useMemo(() => {
+    const all = series.flatMap((s) => s.values);
+    return makeChartScale(all, domain);
+  }, [series, domain]);
   const points = series[0]?.values.length ?? 0;
   const xPct = (idx: number) => (points < 2 ? 0 : (idx / (points - 1)) * 100);
   const showLabel = (i: number) =>
     !labels || labels.length <= 8 || i % Math.ceil(labels.length / 8) === 0 || i === labels.length - 1;
   return (
     <div className={cn("min-w-0", className)}>
+      {series.length > 1 ? (
+        <Legend
+          className="mb-2"
+          items={series.map((s, si) => ({
+            label: s.name,
+            color: CHART_SERIES[si % CHART_SERIES.length],
+          }))}
+        />
+      ) : null}
       <div className="relative">
         <svg
           aria-label={label}
@@ -43,33 +58,15 @@ export function LineChart({ series, labels, domain, className, label }: LineChar
           onPointerLeave={() => setHover(null)}
           onPointerMove={(event) => {
             const rect = event.currentTarget.getBoundingClientRect();
+            if (rect.width <= 0 || points <= 1) {
+              setHover(points > 0 ? 0 : null);
+              return;
+            }
             const pct = ((event.clientX - rect.left) / rect.width) * (points - 1);
             setHover(Math.max(0, Math.min(points - 1, Math.round(pct))));
           }}
         >
-          {/* hairline gridlines (quartiles) */}
-          {[0, 25, 50, 75].map((y) => (
-            <line
-              key={y}
-              stroke="var(--line)"
-              strokeDasharray="2 3"
-              strokeWidth="0.5"
-              vectorEffect="non-scaling-stroke"
-              x1="0"
-              x2="100"
-              y1={y + 8}
-              y2={y + 8}
-            />
-          ))}
-          <line
-            stroke="var(--line)"
-            strokeWidth="0.75"
-            vectorEffect="non-scaling-stroke"
-            x1="0"
-            x2="100"
-            y1="98"
-            y2="98"
-          />
+          <ChartGrid baselineY={98} ticks={LINE_GRID_TICKS} />
           {series.map((s, si) => {
             const pts = s.values.map((v, i) => `${xPct(i).toFixed(2)},${scale.yPct(v).toFixed(2)}`).join(" ");
             return (
@@ -126,7 +123,7 @@ export function LineChart({ series, labels, domain, className, label }: LineChar
         ) : null}
       </div>
       {labels ? (
-        <div className="mt-1 flex justify-between font-mono text-micro text-ink-3">
+        <div className="mt-1 flex justify-between font-mono text-xs text-ink-3">
           {labels.map((l, i) => (showLabel(i) ? <span key={`${l}-${i}`}>{l}</span> : <span key={`${l}-${i}`} />))}
         </div>
       ) : null}

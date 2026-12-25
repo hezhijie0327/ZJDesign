@@ -1,18 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { Reply } from "lucide-react";
-import { useZjT } from "../../../i18n/index.ts";
+import { Badge } from "../../../atoms/Badge/Badge.tsx";
+import type { AiTranslate } from "../../types.ts";
 import { BodyRow } from "../bodyParts.tsx";
 import { ReadMarkdown } from "../rowBase.tsx";
 import type { ToolRowProps, ToolView } from "../types.ts";
+import { useToolTranslator } from "./toolT.ts";
 
-/** The message_subtask view: the FULL follow-up message addressed to the
-    subagent (the row label clamps it at 80 chars) with its S-key chip,
-    followed by the fresh digest (`call.result`) when the resumed pass
-    settles.  The resumed child's live timeline still re-opens the
-    sibling kind:"sub" row. */
-function SubtaskMessageBody({ call }: { call: ToolRowProps["call"] }) {
-  const t = useZjT();
+function SubtaskMessageBody({ call, t: tProp }: { call: ToolRowProps["call"]; t?: AiTranslate }) {
+  const t = useToolTranslator(tProp);
   const key = String(call.args?.id ?? "").trim();
   const message = String(call.args?.message ?? "").trim();
   const digest = (call.result ?? call.text ?? "").trim();
@@ -24,12 +21,19 @@ function SubtaskMessageBody({ call }: { call: ToolRowProps["call"] }) {
       {message || key ? (
         <BodyRow>
           {key ? (
-            <span className="inline-flex items-center rounded bg-accent-soft px-1.5 py-0.5 font-mono text-xs font-medium leading-4 text-accent">
+            <Badge mono size="xs" tone="accent">
               {key}
-            </span>
+            </Badge>
           ) : null}
           {message ? (
-            <p className={`break-words text-control leading-relaxed text-ink ${key ? "mt-1.5" : ""}`} dir="auto">
+            <p
+              className={
+                key
+                  ? "mt-1.5 break-words text-control leading-relaxed text-ink"
+                  : "break-words text-control leading-relaxed text-ink"
+              }
+              dir="auto"
+            >
               {message}
             </p>
           ) : null}
@@ -49,6 +53,11 @@ export const messageSubtaskView: ToolView = {
   Icon: Reply,
   label: ({ call }) => call.label || call.q,
   metric: ({ call, t }) => (call.status === "ok" && call.chars ? t("ai_page_chars", { n: String(call.chars) }) : null),
-  Content: ({ call }) => <SubtaskMessageBody call={call} />,
-  expandable: ({ call }) => Boolean(String(call.args?.message ?? "").trim() || (call.result ?? call.text ?? "").trim()),
+  Content: ({ call, t }) => <SubtaskMessageBody call={call} t={t} />,
+  expandable: ({ call }) =>
+    Boolean(
+      String(call.args?.id ?? "").trim() ||
+        String(call.args?.message ?? "").trim() ||
+        (call.result ?? call.text ?? "").trim(),
+    ),
 };

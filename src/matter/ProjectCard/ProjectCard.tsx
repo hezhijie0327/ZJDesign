@@ -1,8 +1,11 @@
 import { ArrowUpRight, ExternalLink } from "lucide-react";
-import { BareLink, type LinkComponent } from "../../atoms/link.tsx";
-import { useImgFallback } from "../../hooks/index.ts";
-import { FailedImage } from "../../media/FailedImage.tsx";
-import { CARD_TITLE, cn, META, PAPER_CARD } from "../../styles/index.ts";
+
+import { Divider } from "../../atoms/Divider/Divider.tsx";
+import { Image } from "../../atoms/Image/Image.tsx";
+import type { LinkComponent } from "../../atoms/link.tsx";
+import { BareLink } from "../../atoms/link.tsx";
+import { cn } from "../../styles/cn.ts";
+import { CARD_TITLE, META, PAPER_CARD } from "../../styles/fragments.ts";
 
 /** The domain line for a project link: GitHub links show owner/repo,
  *  everything else uses the hostname. Pure helper — the host supplies its
@@ -53,9 +56,9 @@ export interface ProjectCardProps {
 
 /** The project card (the ZJBlog SELECTED-WORK card, family-wide): a straight
  *  paper content card (`PAPER_CARD`, 0° tilt, no tape) with a concentric
- *  `aspect-phi` cover (image, or a branded paper cover with the initial
- *  letter) + index/domain + serif title + description + link arrow. A dead
- *  cover keeps its slot as the failed tile; `BareLink` anchors when the host
+ *  `aspect-phi` cover (load-aware `Image` atom with intrinsic 640×396 dims,
+ *  or a branded paper cover with the initial letter) + index/domain + serif
+ *  title + description + link arrow. `BareLink` anchors when the host
  *  supplies no SPA link component. */
 export function ProjectCard({
   title,
@@ -71,7 +74,6 @@ export function ProjectCard({
   showDate = true,
   className,
 }: ProjectCardProps) {
-  const [coverFailed, markCoverFailed, coverRef] = useImgFallback(image);
   const Heading = heading;
   // Short name for the cover: the main name before " - " so long titles do
   // not wrap on the cover
@@ -86,20 +88,15 @@ export function ProjectCard({
         {/* Concentric cover: outer radius 17px inset by p-2 (8px) -> 17 - 8 = 9px */}
         <div className="relative aspect-phi w-full overflow-hidden rounded-[calc(var(--radius-card)-0.5rem)] bg-paper">
           {image ? (
-            coverFailed ? (
-              <FailedImage alt={title} className="size-full" />
-            ) : (
-              <img
-                alt={title}
-                className="size-full object-cover"
-                height={396}
-                loading="lazy"
-                onError={markCoverFailed}
-                ref={coverRef}
-                src={image}
-                width={640}
-              />
-            )
+            <Image
+              alt={title}
+              className="size-full"
+              fallbackClassName="size-full"
+              fit="cover"
+              height={396}
+              src={image}
+              width={640}
+            />
           ) : (
             <div className="project-cover relative flex size-full flex-col items-center justify-center gap-1">
               <span
@@ -116,7 +113,7 @@ export function ProjectCard({
         <div className={cn("flex flex-1 flex-col", compact ? "px-2 pt-3 pb-2" : "px-2.5 pt-3.5 pb-2.5")}>
           <div className={cn(META, "flex items-center gap-2", compact ? "mb-1.5" : "mb-2.5")}>
             <span>{String(index + 1).padStart(2, "0")}</span>
-            <span aria-hidden="true" className="h-3 w-px bg-line" />
+            <Divider className="h-3 self-center" orientation="vertical" />
             <span className="truncate">{domain ?? ""}</span>
           </div>
           <div className="flex items-start justify-between gap-3">

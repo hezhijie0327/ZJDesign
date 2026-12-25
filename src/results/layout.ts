@@ -7,7 +7,7 @@
  * searches where every result shares one template.
  */
 
-import { NO_CATEGORY } from "../ai/categories.ts";
+import { NO_CATEGORY } from "../lib/categories.ts";
 import type { ResultItem, SearchPageData } from "./types.ts";
 
 type ResultsLayoutKind =

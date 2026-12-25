@@ -1,33 +1,53 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { ArrowUp, Keyboard } from "lucide-react";
-import { useState } from "react";
-import { Button } from "../../atoms/Button/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { cn, INPUT, INPUT_IDLE } from "../../styles/index.ts";
+import { useCallback, useState } from "react";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { SearchBox } from "../../elements/SearchBox/SearchBox.tsx";
+import { useZjT } from "../../i18n/context.tsx";
 import type { MirrorSend } from "./mirrorParts.tsx";
 
-/** Special keys forwarded through `page.keyboard.press` (the host's `key`
- *  input op). Labels are keycap glyphs / universal key names; non-letter
- *  glyphs carry explicit English aria-labels. */
-const SPECIAL_KEYS: ReadonlyArray<{ label: string; key: string; aria?: string }> = [
-  { label: "Esc", key: "Escape" },
-  { label: "Tab", key: "Tab" },
-  { label: "Enter", key: "Enter" },
-  { label: "⌫", key: "Backspace", aria: "Backspace" },
-  { label: "←", key: "ArrowLeft", aria: "ArrowLeft" },
-  { label: "↑", key: "ArrowUp", aria: "ArrowUp" },
-  { label: "↓", key: "ArrowDown", aria: "ArrowDown" },
-  { label: "→", key: "ArrowRight", aria: "ArrowRight" },
+type ZjKey = Parameters<ReturnType<typeof useZjT>>[0];
+
+/** Special keys forwarded through `page.keyboard.press`. Labels use catalog
+ *  keys where they exist and locale-neutral keycap glyphs (`⌫`, arrows) for
+ *  keys the built-in catalog has no name key for (never hardcoded English). */
+const SPECIAL_KEYS: ReadonlyArray<{ glyph: string; key: string; labelKey?: ZjKey }> = [
+  { glyph: "Esc", key: "Escape", labelKey: "ai_browser_kb_esc" },
+  { glyph: "Tab", key: "Tab" },
+  { glyph: "Enter", key: "Enter" },
+  { glyph: "⌫", key: "Backspace" },
+  { glyph: "←", key: "ArrowLeft" },
+  { glyph: "↑", key: "ArrowUp" },
+  { glyph: "↓", key: "ArrowDown" },
+  { glyph: "→", key: "ArrowRight" },
 ];
 
 /** Keyboard input panel shared by the desktop `Popover` and phone `MobileSheet`:
- *  a text field (`type` on Enter) plus the non-printing keys a software keyboard
- *  or bare takeover frame cannot type. */
+ *  TipTap `SearchBox variant="field"` (`format="text"` plain `getText()` so
+ *  `*`, `_`, `#` are NEVER markdown-escaped to remote pages; IME-guarded
+ *  Enter submits through `onSubmit`; `<form>` stays a `<div>`-shelled outer
+ *  wrapper — `SearchBox` field renders no nested `<form>`). */
 export function BrowserKeyboardPanel({ send }: { send: MirrorSend }) {
   const t = useZjT();
   const [draft, setDraft] = useState("");
   const sendLabel = t("ai_browser_send");
+  const hint = t("ai_browser_type_hint");
+  // TipTap Placeholder uses data-placeholder CSS; mirror literal placeholder
+  // attribute on the contenteditable surface for native query compatibility.
+  const setSurfaceRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      if (el) el.setAttribute("placeholder", hint);
+    },
+    [hint],
+  );
+
+  const sendText = (value: string) => {
+    const text = value.trim();
+    if (!text) return;
+    setDraft("");
+    void send({ type: "type", text });
+  };
 
   return (
     <div className="space-y-3 p-3">
@@ -35,31 +55,22 @@ export function BrowserKeyboardPanel({ send }: { send: MirrorSend }) {
         className="flex items-center gap-2"
         onSubmit={(event) => {
           event.preventDefault();
-          const text = draft.trim();
-          if (!text) return;
-          setDraft("");
-          void send({ type: "type", text });
+          sendText(draft);
         }}
       >
-        <div className="relative min-w-0 flex-1">
-          <Keyboard
-            aria-hidden="true"
-            className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3"
-          />
-          <input
-            aria-label={t("ai_browser_type_hint")}
-            className={cn(INPUT, INPUT_IDLE, "h-10 w-full ps-9 pe-3 text-base sm:text-sm")}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={(event) => {
-              // IME composition owns Enter (candidate pick must not submit)
-              if (event.key === "Enter" && event.nativeEvent.isComposing) {
-                event.preventDefault();
-              }
-            }}
-            placeholder={t("ai_browser_type_hint")}
-            value={draft}
-          />
-        </div>
+        <SearchBox
+          className="min-w-0 flex-1"
+          editableRef={setSurfaceRef}
+          format="text"
+          label={hint}
+          onChange={setDraft}
+          onSubmit={(next) => sendText(next)}
+          placeholder={hint}
+          prefix={<Keyboard aria-hidden="true" className="size-4" />}
+          singleLine
+          value={draft}
+          variant="field"
+        />
         <Button
           aria-label={sendLabel}
           className="size-10 shrink-0 justify-center px-0"
@@ -73,25 +84,24 @@ export function BrowserKeyboardPanel({ send }: { send: MirrorSend }) {
       </form>
 
       <div className="grid grid-cols-4 gap-1.5">
-        {SPECIAL_KEYS.map((item) => (
-          <Button
-            aria-label={item.aria ?? (item.key === "Escape" ? t("ai_browser_kb_esc") : item.label)}
-            className="h-10 justify-center rounded-field px-1 font-mono text-xs"
-            key={item.key}
-            onClick={() => {
-              void send({ type: "key", key: item.key });
-            }}
-            size="sm"
-            variant="outline"
-          >
-            {item.key === "Escape" ? t("ai_browser_kb_esc") : item.label}
-          </Button>
-        ))}
+        {SPECIAL_KEYS.map((item) => {
+          const label = item.labelKey ? t(item.labelKey) : item.glyph;
+          return (
+            <Button
+              aria-label={label}
+              className="h-10 justify-center rounded-field px-1 font-mono text-xs"
+              key={item.key}
+              onClick={() => void send({ type: "key", key: item.key })}
+              size="sm"
+              variant="outline"
+            >
+              {label}
+            </Button>
+          );
+        })}
         <Button
           className="col-span-4 h-10 rounded-field font-mono text-xs"
-          onClick={() => {
-            void send({ type: "key", key: "Space" });
-          }}
+          onClick={() => void send({ type: "key", key: "Space" })}
           size="sm"
           variant="outline"
         >

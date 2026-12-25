@@ -1,28 +1,31 @@
 import {
-  AlignLeft,
+  ArrowUp,
   Copy,
+  CopyPlus,
   CornerDownRight,
-  Minimize2,
   Pencil,
   Printer,
   RotateCcw,
-  SlidersHorizontal,
   ThumbsDown,
   ThumbsUp,
   Trash2,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useRef, useState } from "react";
-
-import { CopyButton } from "../../elements/CopyButton/index.ts";
-import { Tooltip } from "../../elements/Tooltip/index.ts";
+import { type KeyboardEvent, useRef, useState } from "react";
+import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { CopyButton } from "../../elements/CopyButton/CopyButton.tsx";
+import { Tooltip } from "../../elements/Tooltip/Tooltip.tsx";
 import type { CopyValue } from "../../hooks/useCopy.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { RunUsageFooter } from "../../matter/run/RunUsageFooter.tsx";
-import { cn, MESSAGE_ACTIONS_REVEAL } from "../../styles/index.ts";
-import { BranchPager } from "../BranchPager/index.ts";
-import { type ChatAction, ChatActions } from "../ChatActions.tsx";
-import { ChatSources } from "../ChatSources/index.ts";
+import { useZjT } from "../../i18n/context.tsx";
+import { buildTokenUsageView, UsageFooter } from "../../matter/UsageFooter/UsageFooter.tsx";
+import { cn } from "../../styles/cn.ts";
+import { INPUT, INPUT_FOCUS_WITHIN, MESSAGE_ACTIONS_REVEAL } from "../../styles/fragments.ts";
+import { BranchPager } from "../BranchPager/BranchPager.tsx";
+import type { ChatAction } from "../ChatActions.tsx";
+import { ChatActions } from "../ChatActions.tsx";
+import { ChatFieldEditor } from "../ChatFieldEditor.tsx";
+import { ChatSources } from "../ChatSources/ChatSources.tsx";
+import { buildRegenerateOverflowItems } from "../regenerateItems.tsx";
 import type { ChatBranchInfo, ChatConversationCitation, ChatMessageUsage } from "../types.ts";
 
 export interface ChatMessageFooterLabels {
@@ -38,12 +41,17 @@ export interface ChatMessageFooterLabels {
   regenerate?: string;
   regenerateMenu?: string;
   citations?: string;
+  saveAsCopy?: string;
+  suggestPlaceholder?: string;
+  submitSuggestion?: string;
+  detailInstruction?: string;
+  conciseInstruction?: string;
 }
 
 export interface ChatMessageFooterProps {
   /** Copy payload (string or lazy getter, forwarded to family CopyButton) */
   copyValue?: CopyValue;
-  /** Model label shown in RunUsageFooter (and on bar only when usage is absent) */
+  /** Model label shown in UsageFooter (and on bar only when usage is absent) */
   model?: string;
   /** Settled usage shown once streaming is false */
   usage?: ChatMessageUsage;
@@ -64,9 +72,11 @@ export interface ChatMessageFooterProps {
   onFeedback?: (value: "up" | "down" | null) => void;
   feedback?: "up" | "down" | null;
   onEdit?: () => void;
+  /** Explicit "Save as copy" item in the overflow menu (wired when onEdit is also present) */
+  onSaveCopy?: () => void;
   onDelete?: () => void;
   onContinue?: () => void;
-  /** Regenerate callback with optional instruction (adds regenerate + preset submenu) */
+  /** Regenerate callback with optional instruction (adds regenerate + preset submenu + suggestion header) */
   onRegenerate?: (instruction?: string) => void;
   /** Extra host menu items appended to the "..." menu (before delete) */
   extraMenuItems?: readonly ChatAction[];
@@ -79,11 +89,72 @@ export interface ChatMessageFooterProps {
   className?: string;
 }
 
-/** ONE reusable assistant-turn footer — action bar + settled RunUsageFooter.
+function RegenerateSuggestionHeader({
+  placeholder,
+  submitLabel,
+  onSubmit,
+}: {
+  placeholder: string;
+  submitLabel: string;
+  onSubmit: (instruction: string) => void;
+}) {
+  const [draft, setDraft] = useState("");
+  const composingRef = useRef(false);
+
+  const submit = () => {
+    const instruction = draft.trim();
+    if (!instruction) return;
+    setDraft("");
+    onSubmit(instruction);
+  };
+
+  const onKeyDownCapture = (event: KeyboardEvent<HTMLElement>) => {
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey &&
+      !composingRef.current &&
+      !event.nativeEvent.isComposing &&
+      event.nativeEvent.keyCode !== 229
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      submit();
+    }
+  };
+
+  return (
+    <div className={cn(INPUT, INPUT_FOCUS_WITHIN, "flex h-8 items-center gap-1.5 px-2 py-0")}>
+      <ChatFieldEditor
+        autoFocus
+        className="min-w-0 flex-1 [&_.zjs-editor]:p-0 [&_.zjs-editor]:text-xs"
+        compact
+        fallbackClassName="px-0 py-0 text-xs"
+        label={placeholder}
+        onChange={setDraft}
+        onCompositionEnd={() => {
+          composingRef.current = false;
+        }}
+        onCompositionStart={() => {
+          composingRef.current = true;
+        }}
+        onKeyDownCapture={onKeyDownCapture}
+        placeholder={placeholder}
+        singleLine
+        value={draft}
+      />
+      <IconButton disabled={!draft.trim()} label={submitLabel} onClick={submit} size="xs" variant="bare">
+        <ArrowUp aria-hidden="true" className="size-3" />
+      </IconButton>
+    </div>
+  );
+}
+
+/** ONE reusable assistant-turn footer — action bar + settled UsageFooter.
  *  Shared by ChatConversation rows and hosts (such as ZJSearch) that render
  *  their own answer surface and want the exact chat action design for
  *  retry / copy / print (Retry / CopyButton / Printer), feedback, grouped
- *  "..." ChatMenu, compact ChatSources and token/speed/price usage. */
+ *  "..." ChatMenu (with regenerate presets + custom-instruction suggestion
+ *  header), compact ChatSources and token/speed/price usage. */
 export function ChatMessageFooter({
   copyValue,
   model,
@@ -102,6 +173,7 @@ export function ChatMessageFooter({
   onFeedback,
   feedback,
   onEdit,
+  onSaveCopy,
   onDelete,
   onContinue,
   onRegenerate,
@@ -114,7 +186,7 @@ export function ChatMessageFooter({
   className,
 }: ChatMessageFooterProps) {
   const t = useZjT();
-  const barRowRef = useRef<HTMLDivElement | null>(null);
+  const chatSourcesAnchorRef = useRef<HTMLSpanElement | null>(null);
   const [internalFeedback, setInternalFeedback] = useState<"up" | "down" | null>(feedback ?? null);
   const activeFeedback = feedback !== undefined ? feedback : internalFeedback;
 
@@ -192,6 +264,14 @@ export function ChatMessageFooter({
       onClick: onEdit,
     });
   }
+  if (actionsAllowed && onEdit && onSaveCopy) {
+    editGroup.push({
+      key: "save-copy",
+      label: labels?.saveAsCopy ?? t("chat.saveAsCopy"),
+      icon: <CopyPlus aria-hidden="true" className="size-3.5" />,
+      onClick: onSaveCopy,
+    });
+  }
   if (actionsAllowed && onContinue) {
     editGroup.push({
       key: "continue",
@@ -219,34 +299,17 @@ export function ChatMessageFooter({
     });
   }
   if (actionsAllowed && onRegenerate) {
-    const detailLabel = t("chat.regenerateMoreDetails");
-    const conciseLabel = t("chat.regenerateMoreConcise");
     runGroup.push(
-      {
-        key: "regenerate",
-        label: regenerateLabel,
-        icon: <RotateCcw aria-hidden="true" className="size-3.5" />,
-        onClick: () => onRegenerate(undefined),
-      },
-      {
-        key: "regenerate-presets",
-        label: labels?.regenerateMenu ?? t("chat.regenerateMenu"),
-        icon: <SlidersHorizontal aria-hidden="true" className="size-3.5" />,
-        children: [
-          {
-            key: "more-details",
-            label: detailLabel,
-            icon: <AlignLeft aria-hidden="true" className="size-3.5" />,
-            onClick: () => onRegenerate(detailLabel),
-          },
-          {
-            key: "more-concise",
-            label: conciseLabel,
-            icon: <Minimize2 aria-hidden="true" className="size-3.5" />,
-            onClick: () => onRegenerate(conciseLabel),
-          },
-        ],
-      },
+      ...buildRegenerateOverflowItems({
+        t,
+        onRegenerate,
+        regenerateLabel,
+        regenerateMenuLabel: labels?.regenerateMenu,
+        presetLabels: {
+          detailInstruction: labels?.detailInstruction,
+          conciseInstruction: labels?.conciseInstruction,
+        },
+      }),
     );
   }
 
@@ -276,11 +339,24 @@ export function ChatMessageFooter({
     Boolean(citations && citations.length > 0) ||
     Boolean(footerMeta);
 
+  const suggestionHeader =
+    actionsAllowed && onRegenerate && menuItems.length > 0
+      ? (closeMenu: () => void) => (
+          <RegenerateSuggestionHeader
+            onSubmit={(instruction) => {
+              closeMenu();
+              onRegenerate(instruction);
+            }}
+            placeholder={labels?.suggestPlaceholder ?? t("chat.regenerateSuggestPlaceholder")}
+            submitLabel={labels?.submitSuggestion ?? t("chat.regenerateSubmit")}
+          />
+        )
+      : undefined;
+
   return (
     <div className={cn("flex w-full min-w-0 flex-col gap-1.5", className)}>
       {showBar ? (
         <div
-          ref={barRowRef}
           className={cn(
             "flex w-full min-w-0 flex-wrap items-center gap-1",
             actionsReveal === "hover" && MESSAGE_ACTIONS_REVEAL,
@@ -296,19 +372,22 @@ export function ChatMessageFooter({
           ) : null}
           <ChatActions
             items={barItems}
+            overflowHeader={suggestionHeader}
             overflowItems={menuItems}
             visibleCount={barItems.length}
             {...(labels?.more !== undefined ? { moreLabel: labels.more } : {})}
           />
           {citations && citations.length > 0 ? (
-            <ChatSources
-              align="start"
-              anchorRef={barRowRef}
-              compact
-              citations={citations}
-              labels={labels?.citations ? { label: labels.citations } : undefined}
-              onOpen={onCitationClick ? (citation) => onCitationClick(citation) : undefined}
-            />
+            <span ref={chatSourcesAnchorRef} className="inline-flex">
+              <ChatSources
+                align="start"
+                anchorRef={chatSourcesAnchorRef}
+                compact
+                citations={citations}
+                labels={labels?.citations ? { label: labels.citations } : undefined}
+                onOpen={onCitationClick ? (citation) => onCitationClick(citation) : undefined}
+              />
+            </span>
           ) : null}
           {footerMeta || (model && !usage) ? (
             <span className="ml-2 flex items-center gap-2 font-mono text-xs tabular-nums text-ink-3">
@@ -319,11 +398,12 @@ export function ChatMessageFooter({
         </div>
       ) : null}
       {!streaming && usage ? (
-        <RunUsageFooter
+        <UsageFooter
           className="pt-0.5"
-          model={model}
-          status={hasError ? "error" : interrupted ? "interrupted" : "done"}
-          {...usage}
+          {...buildTokenUsageView(
+            { model, status: hasError ? "error" : interrupted ? "interrupted" : "done", ...usage },
+            t,
+          )}
         />
       ) : null}
     </div>

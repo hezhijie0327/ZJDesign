@@ -1,4 +1,5 @@
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { CHART_HEAT, heatColor } from "./series.ts";
 
 export interface TrackerProps {
   /** Day cells, oldest first; 0–1 activity (0 = skipped, 1 = full) */
@@ -12,8 +13,8 @@ export interface TrackerProps {
 const WEEK = ["M", "T", "W", "T", "F", "S", "S"];
 
 /** Tracker: the streak grid (GitHub-contribution face in the paper
- *  palette) — day cells shaded by the 0–1 activity value on the gold
- *  ladder. Deterministic, no date math: callers pass the sequence. */
+ *  palette) — day cells on the shared `CHART_HEAT` ramp and token
+ *  `rounded-xs` radius. Deterministic, no date math. */
 export function Tracker({ values, showWeekdays, className, label }: TrackerProps) {
   const cells = [...values];
   // pad the head so the grid breaks into weeks on the Monday boundary
@@ -32,13 +33,10 @@ export function Tracker({ values, showWeekdays, className, label }: TrackerProps
       <div className="grid grid-flow-col grid-rows-7 gap-[3px]">
         {cells.map((v, i) => (
           <div
-            className="size-3 rounded-[3px]"
-            key={i}
+            className="size-3 rounded-xs"
+            key={`day-${i}`}
             style={{
-              background:
-                v > 0
-                  ? `color-mix(in oklab, var(--accent-strong) ${Math.round(30 + v * 70)}%, var(--surface-2))`
-                  : "var(--surface-2)",
+              background: v > 0 ? heatColor(v) : CHART_HEAT[0],
             }}
             title={v > 0 ? `${Math.round(v * 100)}%` : "—"}
           />

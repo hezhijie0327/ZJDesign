@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 
-import { cardTilt, Tape, type TapeCorner } from "../../atoms/Tape/index.ts";
-import { cn, DIVIDE_LIST } from "../../styles/index.ts";
+import type { TapeCorner } from "../../atoms/Tape/Tape.tsx";
+import { cardTilt, Tape } from "../../atoms/Tape/Tape.tsx";
+import { cn } from "../../styles/cn.ts";
+import { DIVIDE_LIST } from "../../styles/fragments.ts";
 
 export interface PaperTapeProps {
   /** Tape placement; omitted = the deterministic default side from seed */

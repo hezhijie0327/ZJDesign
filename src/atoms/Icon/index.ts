@@ -1,1 +1,2 @@
-export { Icon, type IconSize } from "./Icon.tsx";
+export type { IconProps, IconSize } from "./Icon.tsx";
+export { Icon } from "./Icon.tsx";

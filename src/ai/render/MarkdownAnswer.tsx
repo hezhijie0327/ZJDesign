@@ -10,23 +10,16 @@ import { memo, useCallback, useMemo, useRef } from "react";
 import { useStreamReveal } from "../../hooks/useStreamReveal.ts";
 import { StreamingBlocks } from "../../markdown/StreamingMarkdown.tsx";
 import type { SmoothPreset } from "../../markdown/smoothText.ts";
-import { LightboxRoot } from "../../media/index.ts";
+import { LightboxRoot } from "../../media/LightboxRoot.tsx";
 import { AnswerGallery } from "./AnswerGallery.tsx";
-import { type AiSearchGallery, type AiSourceMeta, splitGallerySegments } from "./aiOverview.ts";
+import type { AiSearchGallery, AiSourceMeta } from "./aiOverview.ts";
+import { splitGallerySegments } from "./aiOverview.ts";
 import { markdownComponents } from "./markdownComponents.tsx";
 
 /** The answer body, memoized: measurement churn on the host card (contentPx)
  *  never re-renders the document subtree while `markdown` / `meta` / `settled`
  *  are unchanged. */
-export const MarkdownAnswer = memo(function MarkdownAnswer({
-  markdown,
-  meta,
-  onCite,
-  settled,
-  galleries,
-  figureLightbox = false,
-  smoothing = "balanced",
-}: {
+export interface MarkdownAnswerProps {
   markdown: string;
   meta: AiSourceMeta[];
   onCite?: (index: number) => void;
@@ -39,7 +32,17 @@ export const MarkdownAnswer = memo(function MarkdownAnswer({
   galleries?: AiSearchGallery[][];
   /** The reading pane's figure lightbox (body images + mermaid gallery) */
   figureLightbox?: boolean;
-}) {
+}
+
+export const MarkdownAnswer = memo(function MarkdownAnswer({
+  markdown,
+  meta,
+  onCite,
+  settled,
+  galleries,
+  figureLightbox = false,
+  smoothing = "balanced",
+}: MarkdownAnswerProps) {
   // a caller-side inline onCite must not defeat per-block memoization
   const citeRef = useRef(onCite);
   citeRef.current = onCite;

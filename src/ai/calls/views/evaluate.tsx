@@ -1,38 +1,40 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { ImageOff, Scale } from "lucide-react";
-import { useImgFallback } from "../../../hooks/index.ts";
-import { AnswerValue } from "../../rail/DecisionsCard.tsx";
+import { Scale } from "lucide-react";
+import { AnswerValue } from "../../cards/AnswerValue.tsx";
+import { ImagePreviewCard } from "../../ImagePreviewCard.tsx";
+import type { AiTranslate } from "../../types.ts";
 import { BodyRow } from "../bodyParts.tsx";
 import { CallResults } from "../rowBase.tsx";
-import type { ToolView } from "../types.ts";
+import type { ToolRowProps, ToolView } from "../types.ts";
 
-function JudgeImage({ src }: { src: string }) {
-  const [failed, markFailed] = useImgFallback(src);
-  if (failed) {
-    return (
-      <span className="grid size-14 place-items-center rounded-field border border-line bg-surface-2 text-ink-3">
-        <ImageOff aria-hidden="true" className="size-4" />
-      </span>
-    );
-  }
+function JudgeImages({ urls, t }: { urls: string[]; t: AiTranslate }) {
   return (
-    <img
-      alt=""
-      className="size-14 rounded-field border border-line object-cover"
-      loading="lazy"
-      onError={markFailed}
-      src={src}
-    />
+    <div className="flex flex-wrap gap-1.5 px-0.5">
+      {urls.map((url) => (
+        <ImagePreviewCard key={url} alt={url} src={url} thumb zoomLabel={t("ai_gallery_image")} />
+      ))}
+    </div>
   );
 }
 
-/** The evaluate (decision-model) view: one verdict card per named question
-    on ivory stock, rendering the SAME structured probability bars the
-    rail's decision card draws (one judgment, one rendering), plus any
-    judged image thumbnails and -- when the judgment was pointed at
-    gathered sources by number -- the standard result strip of what it
-    judged (the same cards every tool row draws for its sources). */
+/** Pure predicate shared by `Content` and `expandable` so they can NEVER
+ *  disagree (`answers` without `questions` previously earned a chevron over
+ *  an empty body). */
+function hasEvaluateBody(call: ToolRowProps["call"], results: ToolRowProps["results"]): boolean {
+  const questions = Array.isArray(call.args?.questions) ? call.args.questions : [];
+  const images = Array.isArray(call.args?.images)
+    ? (call.args.images as unknown[])
+        .map(String)
+        .filter((u) => /^https?:\/\//.test(u))
+        .slice(0, 4)
+    : [];
+  return Boolean((call.answers && questions.length > 0) || images.length > 0 || results.length > 0);
+}
+
+/** The evaluate (decision-model) view: verdict cards rendering `AnswerValue`
+ *  on ivory `BodyRow` stock, judged image `ImagePreviewCard` thumbnails and
+ *  the standard result strip of judged sources. */
 export const evaluateView: ToolView = {
   Icon: Scale,
   label: ({ call, t }) => call.q || t("ai_decision_row"),
@@ -43,9 +45,6 @@ export const evaluateView: ToolView = {
     if (call.status !== "ok") {
       return null;
     }
-    // the metric carries the VERDICT VALUE only -- the wire's protocol
-    // prefix ("choice: X (p=0.72)") is machine vocabulary; the expansion
-    // below renders the full answer map
     const first = call.answers ? Object.values(call.answers)[0] : undefined;
     if (first && typeof first === "object") {
       const v = first as { choice?: unknown };
@@ -55,7 +54,7 @@ export const evaluateView: ToolView = {
     }
     return call.result ?? null;
   },
-  Content: ({ call, results }) => {
+  Content: ({ call, results, t }) => {
     const questions = (Array.isArray(call.args?.questions) ? call.args.questions : []) as Array<{
       name?: unknown;
       instructions?: unknown;
@@ -63,22 +62,16 @@ export const evaluateView: ToolView = {
     const images = Array.isArray(call.args?.images)
       ? (call.args.images as unknown[])
           .map(String)
-          .filter((u) => /^https?:\/\//.test(u))
+          .filter((u) => /^https?:\/\//i.test(u))
           .slice(0, 4)
       : [];
     const answers = call.answers;
-    if ((!answers || !questions.length) && !images.length && !results.length) {
+    if (!hasEvaluateBody(call, results)) {
       return null;
     }
     return (
       <div className="mt-1 space-y-2">
-        {images.length ? (
-          <div className="flex flex-wrap gap-1.5 px-0.5">
-            {images.map((url) => (
-              <JudgeImage key={url} src={url} />
-            ))}
-          </div>
-        ) : null}
+        {images.length ? <JudgeImages t={t} urls={images} /> : null}
         {answers && questions.length
           ? questions.map((question, index) => {
               const name = String(question.name ?? `q${index}`);
@@ -106,7 +99,5 @@ export const evaluateView: ToolView = {
       </div>
     );
   },
-  expandable: ({ call, results }) =>
-    Boolean(call.answers || call.text || (Array.isArray(call.args?.images) && call.args.images.length)) ||
-    results.length > 0,
+  expandable: ({ call, results }) => hasEvaluateBody(call, results),
 };

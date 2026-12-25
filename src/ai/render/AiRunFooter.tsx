@@ -22,54 +22,15 @@ import {
   ShieldAlert,
   Wrench,
 } from "lucide-react";
-import type { ReactNode } from "react";
-import { asAiTranslate, useZjT } from "../../i18n/index.ts";
-import { formatTokens, UsageFooter } from "../../matter/UsageFooter.tsx";
+import { type ReactNode, useMemo } from "react";
+import { asAiTranslate, useZjT } from "../../i18n/context.tsx";
+import { formatTokens, UsageFooter } from "../../matter/UsageFooter/UsageFooter.tsx";
+import type { AiUsage } from "../types.ts";
 import { haltLabelText, haltReasonText } from "./halts.ts";
 
-/** The run's consolidated token usage -- the shape every dialect's usage
-    capture produces (AI Search's finish wire event and the AI Overview's
-    trailing meta sentinel both carry it). */
-interface AiUsagePhase {
-  input: number;
-  output: number;
-  thoughts?: number;
-  cached?: number;
-  cache_write?: number;
-}
+export type { AiUsage, AiUsagePhase } from "../types.ts";
 
-export interface AiUsage {
-  input: number;
-  output: number;
-  thoughts: number | null;
-  cached: number;
-  cache_write: number;
-  /** the PER-PHASE split (the loop's research turns vs the writer) and the
-      gates' account (the small completions: research gate, clarify,
-      standalone rewrite, related fallback, memory extraction) -- the row
-      shows the totals; every segment toggles ITS metric's distribution */
-  research?: AiUsagePhase | null;
-  write?: AiUsagePhase | null;
-  gates?: (AiUsagePhase & { calls: number }) | null;
-  /** the ranking cascade's endpoint spend (NOT LLM tokens) */
-  rerank?: { calls: number; tokens: number };
-  /** the decision model's judgments (input tokens; ``output`` carries the
-      generated answers' tokens when the family reported them) */
-  decision?: { calls: number; tokens: number; output?: number };
-  /** the server-side embedding spend (input-only; ``chars`` rides for the
-      character-billed gemini family) */
-  embedding?: { calls: number; tokens: number; chars?: number };
-}
-
-/** Mount the package row once the run settles; every finish reason gets a
-    visible state (truncation "length" and friends are warnings the user
-    must see, never silently swallowed). */
-export function AiRunFooter({
-  finish,
-  model,
-  usage,
-  haltReason,
-}: {
+export interface AiRunFooterProps {
   finish?: string | null;
   model?: string | null;
   usage?: AiUsage | null;
@@ -77,8 +38,14 @@ export function AiRunFooter({
       research (stalled / time_budget / round_budget / loop_detected) --
       an honest guard note the user must see, never silently swallowed */
   haltReason?: string | null;
-}) {
+}
+
+/** Mount the package row once the run settles; every finish reason gets a
+    visible state (truncation "length" and friends are warnings the user
+    must see, never silently swallowed). */
+export function AiRunFooter({ finish, model, usage, haltReason }: AiRunFooterProps) {
   const t = useZjT();
+  const aiT = useMemo(() => asAiTranslate(t), [t]);
   if (!finish && !usage && !model && !haltReason) {
     return null;
   }
@@ -203,8 +170,8 @@ export function AiRunFooter({
     : [];
   const halt = haltReason
     ? (() => {
-        const label = haltLabelText(haltReason, asAiTranslate(t));
-        const detail = haltReasonText(haltReason, asAiTranslate(t));
+        const label = haltLabelText(haltReason, aiT);
+        const detail = haltReasonText(haltReason, aiT);
         return { label, detail, icon: icon(<Flag aria-hidden="true" className="size-3" />) };
       })()
     : null;

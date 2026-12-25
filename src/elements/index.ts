@@ -1,161 +1,201 @@
-/** elements tier of the component tree — re-exported through
- *  components/index.ts (the compatibility barrel behind the package's
- *  main entry). */
-export { Accordion, type AccordionItem, type AccordionProps } from "./Accordion/index.ts";
-export { ActionDock, type ActionDockItem, type ActionDockProps } from "./ActionDock/index.ts";
-export { ActionIconGroup, type ActionIconGroupProps } from "./ActionIconGroup/index.ts";
-export { Alert, type AlertProps, type AlertTone } from "./Alert/index.ts";
-export { Anchor, type AnchorItem, type AnchorProps } from "./Anchor/index.ts";
-export { BackLink, type BackLinkProps } from "./BackLink/index.ts";
-export {
-  Block,
-  type BlockProps,
-  FocusScope,
-  type FocusScopeProps,
-  Freeze,
-  type FreezeProps,
-  MotionProvider,
-  type MotionProviderProps,
-} from "./Block/index.ts";
-export { Breadcrumb, type BreadcrumbItem, type BreadcrumbProps } from "./Breadcrumb/index.ts";
-export { ButtonGroup, type ButtonGroupProps } from "./ButtonGroup/index.ts";
-export { CAP_CHIP_CLASS, CapChip, CapList, CapMoreButton } from "./CapList/index.ts";
-export { Carousel, type CarouselProps } from "./Carousel/index.ts";
-export { Checkbox, type CheckboxProps } from "./Checkbox/index.ts";
-export { Citation, type CitationProps } from "./Citation/index.ts";
-export { ClampReveal, Snippet, type SnippetProps } from "./ClampReveal/index.ts";
-export { CodeEditor, type CodeEditorProps } from "./CodeEditor/index.ts";
-export { Collapse } from "./Collapse/index.ts";
-export { ColorPicker, type ColorPickerProps } from "./ColorPicker/index.ts";
-export { ColorScales, type ColorScalesProps, CssVar, type CssVarProps } from "./ColorScales/index.ts";
-export { type ColorSwatch, ColorSwatches, type ColorSwatchesProps } from "./ColorSwatches/index.ts";
-export { Combobox, type ComboboxOption, type ComboboxProps } from "./Combobox/index.ts";
-export { type ComparisonRow, ComparisonTable, type ComparisonTableProps } from "./ComparisonTable/index.ts";
-export { ConfirmDialog, type ConfirmDialogProps } from "./ConfirmDialog/index.ts";
-export { ContextMenu, type ContextMenuItem, type ContextMenuProps } from "./ContextMenu/index.ts";
-export {
-  ClickToCopy,
-  type ClickToCopyProps,
-  CopyButton,
-  type CopyButtonProps,
-  type CopyFeedback,
-} from "./CopyButton/index.ts";
-export { DatePicker, type DatePickerProps } from "./DatePicker/index.ts";
-export { Descriptions, type DescriptionsItem, type DescriptionsProps } from "./Descriptions/index.ts";
-export { DownloadButton, type DownloadButtonProps } from "./DownloadButton/index.ts";
-export { Drawer, type DrawerProps } from "./Drawer/index.ts";
+/** elements tier of the component tree — explicit physical exports. */
+
+export type { AccordionItem, AccordionProps } from "./Accordion/Accordion.tsx";
+export { Accordion } from "./Accordion/Accordion.tsx";
+export type { ActionDockItem, ActionDockProps } from "./ActionDock/ActionDock.tsx";
+export { ActionDock } from "./ActionDock/ActionDock.tsx";
+export type { AgentAvatarProps } from "./AgentAvatar/AgentAvatar.tsx";
+export { AgentAvatar } from "./AgentAvatar/AgentAvatar.tsx";
+export type { AlertProps, AlertTone } from "./Alert/Alert.tsx";
+export { Alert } from "./Alert/Alert.tsx";
+export type { AnchorItem, AnchorProps } from "./Anchor/Anchor.tsx";
+export { Anchor } from "./Anchor/Anchor.tsx";
+export type { BackLinkProps } from "./BackLink/BackLink.tsx";
+export { BackLink } from "./BackLink/BackLink.tsx";
+export type { BlockProps } from "./Block/Block.tsx";
+export { Block } from "./Block/Block.tsx";
+export type { MotionProviderProps } from "./Block/MotionProvider.tsx";
+export { MotionProvider } from "./Block/MotionProvider.tsx";
+export type { BreadcrumbItem, BreadcrumbProps } from "./Breadcrumb/Breadcrumb.tsx";
+export { Breadcrumb } from "./Breadcrumb/Breadcrumb.tsx";
+export type { ButtonGroupProps, ButtonGroupVariant } from "./ButtonGroup/ButtonGroup.tsx";
+export { ButtonGroup } from "./ButtonGroup/ButtonGroup.tsx";
+export type { CapChipProps } from "./CapList/CapChip.tsx";
+export { CAP_CHIP_CLASS, CapChip } from "./CapList/CapChip.tsx";
+export type { CapListProps } from "./CapList/CapList.tsx";
+export { CapList } from "./CapList/CapList.tsx";
+export type { CapMoreButtonProps } from "./CapList/CapMoreButton.tsx";
+export { CapMoreButton } from "./CapList/CapMoreButton.tsx";
+export type { CarouselProps } from "./Carousel/Carousel.tsx";
+export { Carousel } from "./Carousel/Carousel.tsx";
+export type { CheckboxProps } from "./Checkbox/Checkbox.tsx";
+export { Checkbox } from "./Checkbox/Checkbox.tsx";
+export type { CitationPreviewData, CitationProps } from "./Citation/Citation.tsx";
+export { Citation } from "./Citation/Citation.tsx";
+export type { ClampRevealProps } from "./ClampReveal/ClampReveal.tsx";
+export { ClampReveal } from "./ClampReveal/ClampReveal.tsx";
+export type { CodeDiffProps } from "./CodeDiff/CodeDiff.tsx";
+export { CodeDiff } from "./CodeDiff/CodeDiff.tsx";
+export type { CodeEditorProps } from "./CodeEditor/CodeEditor.tsx";
+export { CodeEditor } from "./CodeEditor/CodeEditor.tsx";
+export type { CollapseProps } from "./Collapse/Collapse.tsx";
+export { Collapse } from "./Collapse/Collapse.tsx";
+export type { ColorPickerProps } from "./ColorPicker/ColorPicker.tsx";
+export { ColorPicker } from "./ColorPicker/ColorPicker.tsx";
+export type { ColorSwatch, ColorSwatchesProps } from "./ColorSwatches/ColorSwatches.tsx";
+export { ColorSwatches } from "./ColorSwatches/ColorSwatches.tsx";
+export type { ComboboxOption, ComboboxProps } from "./Combobox/Combobox.tsx";
+export { Combobox } from "./Combobox/Combobox.tsx";
+export type { ComparisonRow, ComparisonTableProps } from "./ComparisonTable/ComparisonTable.tsx";
+export { ComparisonTable } from "./ComparisonTable/ComparisonTable.tsx";
+export type { ConfirmDialogProps } from "./ConfirmDialog/ConfirmDialog.tsx";
+export { ConfirmDialog } from "./ConfirmDialog/ConfirmDialog.tsx";
+export type { ContextMenuItem, ContextMenuProps } from "./ContextMenu/ContextMenu.tsx";
+export { ContextMenu } from "./ContextMenu/ContextMenu.tsx";
+export type { CopyButtonProps, CopyFeedback } from "./CopyButton/CopyButton.tsx";
+export { CopyButton } from "./CopyButton/CopyButton.tsx";
+export type { DatePickerProps } from "./DatePicker/DatePicker.tsx";
+export { DatePicker } from "./DatePicker/DatePicker.tsx";
+export type { DescriptionsItem, DescriptionsProps } from "./Descriptions/Descriptions.tsx";
+export { Descriptions } from "./Descriptions/Descriptions.tsx";
+export type { DiffStatProps } from "./DiffStat/DiffStat.tsx";
+export { DiffStat } from "./DiffStat/DiffStat.tsx";
+export type { DownloadButtonProps } from "./DownloadButton/DownloadButton.tsx";
+export { DownloadButton } from "./DownloadButton/DownloadButton.tsx";
+export type { DrawerProps } from "./Drawer/Drawer.tsx";
+export { Drawer } from "./Drawer/Drawer.tsx";
 export { useOverlayPanel } from "./Drawer/overlayPanel.ts";
-export { Dropdown, type DropdownOption, type DropdownProps } from "./Dropdown/index.ts";
-export { EmojiPicker, type EmojiPickerProps } from "./EmojiPicker/index.ts";
-export { EmptyState, type EmptyStateProps } from "./EmptyState/index.ts";
-export { FloatPanel, type FloatPanelProps } from "./FloatPanel/index.ts";
-export { FollowUp, type FollowUpProps } from "./FollowUp/index.ts";
-export { Field, type FieldProps } from "./Form/index.ts";
-export { FormDialog, type FormDialogProps } from "./FormDialog/index.ts";
-export {
-  AgentAvatar,
-  type AgentAvatarProps,
-  GroupAvatar,
-  type GroupAvatarItem,
-  type GroupAvatarProps,
-} from "./GroupAvatar/index.ts";
-export {
-  CodeDiff,
-  type CodeDiffProps,
-  DiffStat,
-  type DiffStatProps,
-  Highlighter,
-  type HighlighterProps,
-} from "./Highlighter/index.ts";
-export {
-  Hotkey,
-  HotkeyInput,
-  type HotkeyInputProps,
-  type HotkeyProps,
-  type ShortcutEntry,
-  ShortcutLayer,
-  type ShortcutLayerProps,
-} from "./Hotkey/index.ts";
-export { HtmlPreview, type HtmlPreviewProps } from "./HtmlPreview/index.ts";
-export { ImageSelect, type ImageSelectProps } from "./ImageSelect/index.ts";
-export { InlineEdit, type InlineEditProps } from "./InlineEdit/index.ts";
-export { Input, type InputProps } from "./Input/index.ts";
-export { InstallAppButton, type InstallAppButtonProps } from "./InstallAppButton/index.ts";
-export { List, type ListItem, type ListProps } from "./List/index.ts";
-export { MathFormula, type MathFormulaProps } from "./MathFormula/index.ts";
-export { MobileMenu, type MobileMenuProps } from "./MobileMenu/index.ts";
-export { Modal, type ModalProps } from "./Modal/index.ts";
-export { CompactPager, type CompactPagerProps } from "./Pagination/CompactPager.tsx";
-export { Pagination, type PaginationLabels, type PaginationProps } from "./Pagination/index.ts";
-export { PanelHeader, type PanelHeaderProps } from "./PanelHeader/index.ts";
-export { PaperSheet, type PaperSheetProps, type PaperTapeProps } from "./PaperSheet/index.ts";
-export { Popover, type PopoverProps } from "./Popover/index.ts";
-export {
-  composePolaroidPoster,
-  POLAROID_POSTER_ASPECT,
-  type PolaroidPosterCover,
-  type PolaroidPosterOptions,
-  PosterShareSheet,
-  type PosterShareSheetLabels,
-  type PosterShareSheetProps,
-} from "./PosterShareSheet/index.ts";
-export { type ProColumn, ProTable, type ProTableProps } from "./ProTable/index.ts";
-export { QRCode, type QRCodeProps } from "./QRCode/index.ts";
-export { Radio, RadioGroup, type RadioGroupProps, type RadioProps } from "./Radio/index.ts";
-export { Rate, type RateProps } from "./Rate/index.ts";
-export { Result, type ResultProps } from "./Result/index.ts";
-export {
-  MaskShadow,
-  type MaskShadowProps,
-  ProgressiveBlur,
-  type ProgressiveBlurProps,
-  ScrollArea,
-  type ScrollAreaProps,
-  ScrollShadow,
-  type ScrollShadowProps,
-} from "./ScrollShadow/index.ts";
-export { SearchBox, type SearchBoxProps, type SearchSuggestion } from "./SearchBox/index.ts";
-export { SectionHeading, type SectionHeadingProps } from "./SectionHeading/index.ts";
-export { Segmented, type SegmentedProps } from "./Segmented/index.ts";
-export { Select, type SelectOption, type SelectProps } from "./Select/index.ts";
-export {
-  SectionLabel,
-  type SectionLabelProps,
-  SettingRow,
-  type SettingRowProps,
-  SettingsCard,
-  StatusRow,
-  type StatusRowProps,
-} from "./SettingParts/index.ts";
-export {
-  composeShareCard,
-  type ShareCardOptions,
-  ShareSheet,
-  type ShareSheetLabels,
-  type ShareSheetProps,
-} from "./ShareSheet/index.ts";
-export { SideNav, type SideNavItem, type SideNavProps } from "./SideNav/index.ts";
-export {
-  PasswordSignInDialog,
-  type PasswordSignInDialogProps,
-  SignInDialog,
-  type SignInDialogProps,
-} from "./SignInDialog/index.ts";
-export { Slider, type SliderProps } from "./Slider/index.ts";
-export { type SortableItem, SortableList, type SortableListProps } from "./SortableList/index.ts";
-export { SortHeader, type SortHeaderProps } from "./SortHeader/index.ts";
-export { type SortState, useSortState } from "./SortHeader/tableSort.ts";
-export { type StepItem, Steps, type StepsProps } from "./Steps/index.ts";
-export { Switch, type SwitchProps } from "./Switch/index.ts";
-export { Table, type TableColumn, type TableProps } from "./Table/index.ts";
-export { TabButton, type TabButtonProps, type TabItem, Tabs, type TabsProps } from "./Tabs/index.ts";
-export { TagList, type TagListProps } from "./TagList/index.ts";
-export { Textarea, type TextareaProps } from "./Textarea/index.ts";
-export { LanguageToggle, type LanguageToggleProps, ThemeToggle, type ThemeToggleProps } from "./ThemeToggle/index.ts";
-export { TimePicker, type TimePickerProps } from "./TimePicker/index.ts";
-export { getToasts, subscribeToasts, Toaster, type ToastItem, toast } from "./Toast/index.ts";
-export { ToggleGroup, type ToggleGroupItem, type ToggleGroupProps } from "./ToggleGroup/index.ts";
-export { Tooltip, type TooltipProps, type TooltipSide } from "./Tooltip/index.ts";
-export { Tree, type TreeNode, type TreeProps } from "./Tree/index.ts";
-export { Upload, type UploadProps } from "./Upload/index.ts";
-export { ViewAllLink, type ViewAllLinkProps } from "./ViewAllLink/index.ts";
+export type { DropdownOption, DropdownProps } from "./Dropdown/Dropdown.tsx";
+export { Dropdown } from "./Dropdown/Dropdown.tsx";
+export type { EmojiPickerProps } from "./EmojiPicker/EmojiPicker.tsx";
+export { EmojiPicker } from "./EmojiPicker/EmojiPicker.tsx";
+export type { EmptyStateProps } from "./EmptyState/EmptyState.tsx";
+export { EmptyState } from "./EmptyState/EmptyState.tsx";
+export type { FieldProps } from "./Field/Field.tsx";
+export { Field } from "./Field/Field.tsx";
+export type { FloatPanelProps } from "./FloatPanel/FloatPanel.tsx";
+export { FloatPanel } from "./FloatPanel/FloatPanel.tsx";
+export type { FollowUpProps } from "./FollowUp/FollowUp.tsx";
+export { FollowUp } from "./FollowUp/FollowUp.tsx";
+export type { FormDialogProps } from "./FormDialog/FormDialog.tsx";
+export { FormDialog } from "./FormDialog/FormDialog.tsx";
+export type { GroupAvatarItem, GroupAvatarProps } from "./GroupAvatar/GroupAvatar.tsx";
+export { GroupAvatar } from "./GroupAvatar/GroupAvatar.tsx";
+export type { HotkeyProps } from "./Hotkey/Hotkey.tsx";
+export { Hotkey } from "./Hotkey/Hotkey.tsx";
+export type { HotkeyInputProps } from "./HotkeyInput/HotkeyInput.tsx";
+export { HotkeyInput } from "./HotkeyInput/HotkeyInput.tsx";
+export type { HtmlPreviewProps } from "./HtmlPreview/HtmlPreview.tsx";
+export { HtmlPreview } from "./HtmlPreview/HtmlPreview.tsx";
+export type { ImageGridItem, ImageGridProps } from "./ImageGrid/ImageGrid.tsx";
+export { ImageGrid } from "./ImageGrid/ImageGrid.tsx";
+export type { ImageSelectProps } from "./ImageSelect/ImageSelect.tsx";
+export { ImageSelect } from "./ImageSelect/ImageSelect.tsx";
+export type { InlineEditProps } from "./InlineEdit/InlineEdit.tsx";
+export { InlineEdit } from "./InlineEdit/InlineEdit.tsx";
+export type { InputProps } from "./Input/Input.tsx";
+export { Input } from "./Input/Input.tsx";
+export type { InstallAppButtonProps } from "./InstallAppButton/InstallAppButton.tsx";
+export { InstallAppButton } from "./InstallAppButton/InstallAppButton.tsx";
+export type { LanguageToggleProps } from "./LanguageToggle/LanguageToggle.tsx";
+export { LanguageToggle } from "./LanguageToggle/LanguageToggle.tsx";
+export type { ListItem, ListProps } from "./List/List.tsx";
+export { List } from "./List/List.tsx";
+export type { MathFormulaProps } from "./MathFormula/MathFormula.tsx";
+export { MathFormula } from "./MathFormula/MathFormula.tsx";
+export type { MobileMenuProps } from "./MobileMenu/MobileMenu.tsx";
+export { MobileMenu } from "./MobileMenu/MobileMenu.tsx";
+export type { ModalProps } from "./Modal/Modal.tsx";
+export { Modal } from "./Modal/Modal.tsx";
+export type { PaginationLabels, PaginationProps } from "./Pagination/Pagination.tsx";
+export { Pagination } from "./Pagination/Pagination.tsx";
+export type { PanelHeaderProps } from "./PanelHeader/PanelHeader.tsx";
+export { PanelHeader } from "./PanelHeader/PanelHeader.tsx";
+export type { PaperSheetProps, PaperTapeProps } from "./PaperSheet/PaperSheet.tsx";
+export { PaperSheet } from "./PaperSheet/PaperSheet.tsx";
+export type { PopoverProps } from "./Popover/Popover.tsx";
+export { Popover } from "./Popover/Popover.tsx";
+export type { PosterShareSheetLabels, PosterShareSheetProps } from "./PosterShareSheet/PosterShareSheet.tsx";
+export { PosterShareSheet } from "./PosterShareSheet/PosterShareSheet.tsx";
+export type { PolaroidPosterCover, PolaroidPosterOptions } from "./PosterShareSheet/polaroidPoster.ts";
+export { composePolaroidPoster, POLAROID_POSTER_ASPECT } from "./PosterShareSheet/polaroidPoster.ts";
+export type { ProColumn, ProTableProps } from "./ProTable/ProTable.tsx";
+export { ProTable } from "./ProTable/ProTable.tsx";
+export type { QRCodeProps } from "./QRCode/QRCode.tsx";
+export { QRCode } from "./QRCode/QRCode.tsx";
+export type { RadioProps } from "./Radio/Radio.tsx";
+export { Radio } from "./Radio/Radio.tsx";
+export type { RadioGroupProps } from "./Radio/RadioGroup.tsx";
+export { RadioGroup } from "./Radio/RadioGroup.tsx";
+export type { RateProps } from "./Rate/Rate.tsx";
+export { Rate } from "./Rate/Rate.tsx";
+export type { ScrollShadowProps } from "./ScrollShadow/ScrollShadow.tsx";
+export { ScrollShadow } from "./ScrollShadow/ScrollShadow.tsx";
+export type { SearchBoxProps, SearchSuggestion } from "./SearchBox/SearchBox.tsx";
+export { SearchBox } from "./SearchBox/SearchBox.tsx";
+export type { SectionHeadingProps } from "./SectionHeading/SectionHeading.tsx";
+export { SectionHeading } from "./SectionHeading/SectionHeading.tsx";
+export type { SegmentedProps } from "./Segmented/Segmented.tsx";
+export { Segmented } from "./Segmented/Segmented.tsx";
+export type { SelectOption, SelectProps } from "./Select/Select.tsx";
+export { Select } from "./Select/Select.tsx";
+export type {
+  SectionLabelProps,
+  SettingRowProps,
+  SettingsCardProps,
+  StatusRowProps,
+} from "./SettingParts/SettingParts.tsx";
+export { SectionLabel, SettingRow, SettingsCard, StatusRow } from "./SettingParts/SettingParts.tsx";
+export type { ShareSheetLabels, ShareSheetProps } from "./ShareSheet/ShareSheet.tsx";
+export { ShareSheet } from "./ShareSheet/ShareSheet.tsx";
+export type { ShareCardOptions } from "./ShareSheet/shareCard.ts";
+export { composeShareCard } from "./ShareSheet/shareCard.ts";
+export type { ShortcutEntry, ShortcutLayerProps } from "./ShortcutLayer/ShortcutLayer.tsx";
+export { ShortcutLayer } from "./ShortcutLayer/ShortcutLayer.tsx";
+export type { SideNavItem, SideNavProps } from "./SideNav/SideNav.tsx";
+export { SideNav } from "./SideNav/SideNav.tsx";
+export type { PasswordSignInDialogProps } from "./SignInDialog/PasswordSignInDialog.tsx";
+export { PasswordSignInDialog } from "./SignInDialog/PasswordSignInDialog.tsx";
+export type { SignInDialogProps } from "./SignInDialog/SignInDialog.tsx";
+export { SignInDialog } from "./SignInDialog/SignInDialog.tsx";
+export type { SliderProps } from "./Slider/Slider.tsx";
+export { Slider } from "./Slider/Slider.tsx";
+export type { SnippetProps } from "./Snippet/Snippet.tsx";
+export { Snippet } from "./Snippet/Snippet.tsx";
+export type { SortableItem, SortableListProps } from "./SortableList/SortableList.tsx";
+export { SortableList } from "./SortableList/SortableList.tsx";
+export type { SortHeaderProps } from "./SortHeader/SortHeader.tsx";
+export { SortHeader } from "./SortHeader/SortHeader.tsx";
+export type { SortState } from "./SortHeader/tableSort.ts";
+export { useSortState } from "./SortHeader/tableSort.ts";
+export type { StepItem, StepsProps } from "./Steps/Steps.tsx";
+export { Steps } from "./Steps/Steps.tsx";
+export type { SwitchProps } from "./Switch/Switch.tsx";
+export { Switch } from "./Switch/Switch.tsx";
+export type { TabButtonProps, TabIcon } from "./TabButton/TabButton.tsx";
+export { TabButton } from "./TabButton/TabButton.tsx";
+export type { TableColumn, TableProps } from "./Table/Table.tsx";
+export { Table } from "./Table/Table.tsx";
+export type { TabItem, TabsProps } from "./Tabs/Tabs.tsx";
+export { Tabs } from "./Tabs/Tabs.tsx";
+export type { TagListProps } from "./TagList/TagList.tsx";
+export { TagList } from "./TagList/TagList.tsx";
+export type { TextareaProps } from "./Textarea/Textarea.tsx";
+export { Textarea } from "./Textarea/Textarea.tsx";
+export type { ThemeToggleProps } from "./ThemeToggle/ThemeToggle.tsx";
+export { ThemeToggle } from "./ThemeToggle/ThemeToggle.tsx";
+export type { TimePickerProps } from "./TimePicker/TimePicker.tsx";
+export { TimePicker } from "./TimePicker/TimePicker.tsx";
+export { Toaster } from "./Toast/Toaster.tsx";
+export { getToasts, subscribeToasts, toast } from "./Toast/toast.ts";
+export type { ToastItem } from "./Toast/types.ts";
+export type { ToggleGroupItem, ToggleGroupProps } from "./ToggleGroup/ToggleGroup.tsx";
+export { ToggleGroup } from "./ToggleGroup/ToggleGroup.tsx";
+export type { TooltipProps, TooltipSide } from "./Tooltip/Tooltip.tsx";
+export { Tooltip } from "./Tooltip/Tooltip.tsx";
+export type { TreeNode, TreeProps } from "./Tree/Tree.tsx";
+export { Tree } from "./Tree/Tree.tsx";
+export type { UploadProps } from "./Upload/Upload.tsx";
+export { Upload } from "./Upload/Upload.tsx";
+export type { ViewAllLinkProps } from "./ViewAllLink/ViewAllLink.tsx";
+export { ViewAllLink } from "./ViewAllLink/ViewAllLink.tsx";

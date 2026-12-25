@@ -1,10 +1,13 @@
 import { CircleCheck, CircleX, Minus } from "lucide-react";
 import type { ReactNode } from "react";
-import { useZjT } from "../../i18n/index.ts";
-import { cn, TABLE_HEAD_ROW, TABLE_SHELL, TABLE_TD, TABLE_TH } from "../../styles/index.ts";
+
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import type { TableBaseColumn } from "../Table/TableBase.tsx";
+import { TableBase } from "../Table/TableBase.tsx";
 
 export interface ComparisonRow {
-  /** The row label (first column) */
+  /** The row label (first column, rendered `<th scope="row">`) */
   feature: ReactNode;
   /** Cell per column: boolean → check/cross icon, null → dash, node → text */
   values: readonly (boolean | null | ReactNode)[];
@@ -17,58 +20,55 @@ export interface ComparisonTableProps {
   rows: readonly ComparisonRow[];
   /** Zero-based column index to highlight (the recommended pick) */
   highlightColumn?: number;
+  /** Optional sr-only caption describing the matrix */
+  caption?: string;
   className?: string;
 }
 
-/** ComparisonTable: the feature-by-product matrix — feature rows down,
- *  columns across, boolean cells as check/cross discs, `null` cells as a
- *  dash. The recommended column wears the accent-soft ground. */
-export function ComparisonTable({ columns, rows, highlightColumn, className }: ComparisonTableProps) {
+/** ComparisonTable: the feature-by-product matrix — rendered through the ONE
+ *  `TableBase` renderer (`<th scope="col">` headers, `<th scope="row">` feature
+ *  column via `rowHeaderKey`, optional sr-only caption) instead of a forked
+ *  `<table>`. Boolean cells wear solid status tokens (`text-ok` / `text-ink-3`,
+ *  no alpha status icons under 3:1). */
+export function ComparisonTable({ columns, rows, highlightColumn, caption, className }: ComparisonTableProps) {
   const t = useZjT();
-  const cell = (value: boolean | null | ReactNode) => {
+
+  const renderCell = (value: boolean | null | ReactNode | undefined) => {
     if (value === true) return <CircleCheck aria-label={t("comparison.yes")} className="mx-auto size-4 text-ok" />;
-    if (value === false) return <CircleX aria-label={t("comparison.no")} className="mx-auto size-4 text-ink-3/70" />;
-    if (value === null) return <Minus aria-hidden="true" className="mx-auto size-4 text-ink-3/60" />;
+    if (value === false) return <CircleX aria-label={t("comparison.no")} className="mx-auto size-4 text-ink-3" />;
+    if (value === null || value === undefined)
+      return <Minus aria-hidden="true" className="mx-auto size-4 text-ink-3" />;
     return <span className="text-control text-ink-2">{value}</span>;
   };
+
+  const baseColumns: TableBaseColumn<ComparisonRow>[] = [
+    {
+      key: "__feature",
+      header: "",
+      cell: (row) => row.feature,
+      thClassName: "text-start",
+      tdClassName: (row) => cn("text-start font-medium", row.highlight ? "text-accent" : "text-ink"),
+    },
+    ...columns.map((column, i): TableBaseColumn<ComparisonRow> => {
+      const highlighted = i === highlightColumn;
+      return {
+        key: `col-${i}`,
+        header: column,
+        thClassName: cn("text-center", highlighted ? "bg-accent-soft text-accent" : "text-ink"),
+        tdClassName: cn("text-center", highlighted && "bg-accent-soft"),
+        cell: (row) => renderCell(row.values[i]),
+      };
+    }),
+  ];
+
   return (
-    <div className={cn(TABLE_SHELL, className)}>
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr className={TABLE_HEAD_ROW}>
-            <th className={cn(TABLE_TH, "text-left")} />
-            {columns.map((column, i) => (
-              <th
-                className={cn(
-                  TABLE_TH,
-                  "text-center",
-                  i === highlightColumn ? "bg-accent-soft text-accent" : "text-ink",
-                )}
-                key={i}
-              >
-                {column}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, ri) => (
-            <tr className={cn("border-b border-line last:border-b-0", row.highlight && "bg-surface-2/40")} key={ri}>
-              <th
-                className={cn(TABLE_TD, "text-left font-medium", row.highlight ? "text-accent" : "text-ink")}
-                scope="row"
-              >
-                {row.feature}
-              </th>
-              {row.values.map((value, i) => (
-                <td className={cn(TABLE_TD, "text-center", i === highlightColumn && "bg-accent-soft")} key={i}>
-                  {cell(value)}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <TableBase
+      caption={caption}
+      className={className}
+      columns={baseColumns}
+      rowClassName={(row) => (row.highlight ? "bg-surface-2" : undefined)}
+      rowHeaderKey="__feature"
+      rows={rows}
+    />
   );
 }

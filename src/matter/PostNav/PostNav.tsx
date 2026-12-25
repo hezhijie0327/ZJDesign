@@ -1,7 +1,9 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { BareLink, type LinkComponent } from "../../atoms/link.tsx";
-import { useZjT } from "../../i18n/index.ts";
-import { CARD_HOVER_LIFT, cn, META } from "../../styles/index.ts";
+import type { LinkComponent } from "../../atoms/link.tsx";
+import { BareLink } from "../../atoms/link.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { CARD_HOVER_LIFT, META } from "../../styles/fragments.ts";
 
 export interface PostNavLinkItem {
   slug: string;
@@ -59,7 +61,7 @@ export function PostNav({ prev, next, hrefBase = "/", hrefFor, linkComponent, la
         <span />
       )}
       {next && (
-        <Link className={cn(cardClass, "group text-right")} href={hrefOf(next)}>
+        <Link className={cn(cardClass, "group text-end")} href={hrefOf(next)}>
           <span className={cn(META, "flex items-center justify-end gap-1.5")}>
             {L.next}
             <ArrowRight aria-hidden="true" className="size-3" />

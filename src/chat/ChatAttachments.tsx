@@ -1,10 +1,14 @@
 import { FileMusic, Film, Play, X } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { Button } from "../atoms/Button/Button.tsx";
 import { FileTypeIcon } from "../atoms/Favicon/FileTypeIcon.tsx";
-import { IconButton } from "../atoms/IconButton/index.ts";
-import { useZjT } from "../i18n/index.ts";
-import { cn, META } from "../styles/index.ts";
+import { IconButton } from "../atoms/IconButton/IconButton.tsx";
+import { Meter } from "../atoms/Meter/Meter.tsx";
+import { useZjT } from "../i18n/context.tsx";
+import { cn } from "../styles/cn.ts";
+import { ICON_TILE_SOFT, META } from "../styles/fragments.ts";
+import { AttachmentThumb } from "./AttachmentThumb.tsx";
 
 export interface ChatAttachment {
   type: "image" | "video" | "audio" | "file";
@@ -36,108 +40,157 @@ export interface ChatAttachmentsProps {
   items: readonly ChatAttachment[];
   /** when provided, each attachment shows a remove IconButton */
   onRemove?: (item: ChatAttachment, index: number) => void;
+  /** message = full preview tiles / file rows; composer = compact chip strip above the input */
+  density?: "message" | "composer";
   className?: string;
 }
 
-function UploadMeter({ progress }: { progress?: number }) {
+function UploadMeter({ progress, label }: { progress?: number; label: string }) {
   const value = Math.max(0, Math.min(100, Math.round(progress ?? 0)));
-  return (
-    <div
-      aria-valuemax={100}
-      aria-valuemin={0}
-      aria-valuenow={value}
-      className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-line"
-      role="progressbar"
-    >
-      <span
-        className="block h-full rounded-full bg-accent-strong transition-[width] dur-base"
-        style={{ width: `${value}%` }}
-      />
-    </div>
-  );
+  return <Meter ariaLabel={label} max={100} trackClassName="mt-1.5 h-1 w-full bg-line" value={value} />;
 }
 
 /** ChatAttachments: the message's attachment block (images, video, audio
- *  and documents) — images tile on rounded-field hairline frames, video
- *  keeps a poster frame with the play disc, audio a play row, files a
- *  document row with the extension-keyed icon. Optional onRemove adds a
- *  remove IconButton per item (composer chip strips); status="uploading"
- *  shows an accent-strong meter and status="error" uses solid text-danger. */
-export function ChatAttachments({ items, onRemove, className }: ChatAttachmentsProps) {
+ *  and documents) on `Image` / `Meter` / `Button` / `IconButton` atoms —
+ *  images tile on rounded-field hairline frames, files and media ride compact
+ *  rows, optional onRemove adds a remove IconButton per item (indexed by
+ *  original position, never O(n) indexOf), status="uploading" shows an accent
+ *  meter and status="error" renders solid text-danger + border-danger on both
+ *  image and file tiles. `density="composer"` renders compact horizontal chips. */
+export function ChatAttachments({ items, onRemove, density = "message", className }: ChatAttachmentsProps) {
   const t = useZjT();
   if (items.length === 0) return null;
   const removeLabel = t("chat.removeAttachment");
+  const uploadingLabel = t("chat.attachmentsUploading");
 
-  const renderRemove = (item: ChatAttachment, overlay: boolean) => {
+  const indexed = items.map((item, index) => ({ item, index }));
+
+  const renderRemove = (item: ChatAttachment, index: number, overlay: boolean) => {
     if (!onRemove) return null;
-    const originalIndex = items.indexOf(item);
     return (
       <IconButton
-        className={cn(
-          "bg-surface text-ink-2 hover:text-danger",
-          overlay && "absolute end-1.5 top-1.5 z-10 shadow-card",
-        )}
+        className={cn(overlay && "absolute end-1.5 top-1.5 z-10", overlay ? "" : "shrink-0 hover:text-danger")}
         label={removeLabel}
-        size="sm"
-        onClick={() => onRemove(item, originalIndex)}
+        onClick={(event) => {
+          event.stopPropagation();
+          onRemove(item, index);
+        }}
+        size="xs"
+        variant={overlay ? "glass" : "ghost"}
       >
         <X aria-hidden="true" className="size-3.5" />
       </IconButton>
     );
   };
 
-  const images = items.filter((item) => item.type === "image");
-  const others = items.filter((item) => item.type !== "image");
+  if (density === "composer") {
+    return (
+      <div className={cn("mb-1 flex flex-wrap items-center gap-1.5", className)}>
+        {indexed.map(({ item, index }) => {
+          const thumbSrc = item.thumbnail ?? item.src ?? item.url;
+          return (
+            <div
+              className={cn(
+                "group flex max-w-56 items-center gap-1.5 rounded-field border border-line bg-surface px-2 py-1 text-xs text-ink-2",
+                item.status === "error" && "border-danger",
+              )}
+              key={item.id ?? `${item.name}-${index}`}
+            >
+              {item.type === "image" && thumbSrc ? (
+                <span className="size-5 shrink-0 overflow-hidden rounded">
+                  <AttachmentThumb alt={item.name} className="size-5 object-cover" src={thumbSrc} />
+                </span>
+              ) : item.type === "audio" ? (
+                <FileMusic aria-hidden="true" className="size-3.5 shrink-0 text-accent" />
+              ) : item.type === "video" ? (
+                <Film aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+              ) : (
+                <FileTypeIcon name={item.name} />
+              )}
+              <span className="min-w-0 flex-1 truncate" title={item.name}>
+                {item.name}
+              </span>
+              {item.status === "uploading" ? (
+                <Meter
+                  ariaLabel={uploadingLabel}
+                  max={100}
+                  trackClassName="h-1 w-8 shrink-0"
+                  value={item.progress ?? 0}
+                />
+              ) : null}
+              {item.error ? <span className="max-w-24 truncate text-danger">{item.error}</span> : null}
+              {renderRemove(item, index, false)}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  const images = indexed.filter(({ item }) => item.type === "image");
+  const others = indexed.filter(({ item }) => item.type !== "image");
 
   return (
     <div className={cn("mb-1.5 space-y-1.5", className)}>
       {images.length > 0 ? (
         <div className={cn("grid gap-1.5", images.length === 1 ? "grid-cols-1" : "grid-cols-2")}>
-          {images.map((item, i) => {
+          {images.map(({ item, index }) => {
             const src = item.thumbnail ?? item.src ?? item.url;
+            const content = (
+              <>
+                <span
+                  className={cn(
+                    "relative block w-full overflow-hidden bg-surface-2",
+                    images.length === 1 ? "aspect-phi" : "aspect-square",
+                  )}
+                >
+                  <AttachmentThumb alt={item.name} className="size-full object-cover" src={src} />
+                  {item.status === "uploading" ? (
+                    <span className="absolute inset-x-0 top-0 block bg-surface px-2 pt-1.5 pb-1">
+                      <UploadMeter label={uploadingLabel} progress={item.progress} />
+                    </span>
+                  ) : null}
+                </span>
+                <span
+                  className={cn(
+                    META,
+                    "block truncate border-t border-line/60 bg-surface px-2.5 py-1.5 text-start text-ink-2",
+                  )}
+                >
+                  {item.name}
+                </span>
+              </>
+            );
             return (
               <div
-                className="group relative overflow-hidden rounded-field border border-line bg-surface"
-                key={item.id ?? `${item.name}-img-${i}`}
+                className={cn(
+                  "group relative overflow-hidden rounded-field border border-line bg-surface",
+                  item.status === "error" && "border-danger",
+                )}
+                key={item.id ?? `${item.name}-img-${index}`}
               >
-                <button className="block w-full text-start" onClick={item.onClick} type="button">
-                  <span
-                    className={cn(
-                      "relative block w-full overflow-hidden bg-surface-2",
-                      images.length === 1 ? "aspect-phi" : "aspect-square",
-                    )}
-                  >
-                    {src ? <img alt={item.name} className="size-full object-cover" src={src} /> : null}
-                    {item.status === "uploading" ? (
-                      <span className="absolute inset-x-0 top-0 block bg-surface px-2 pt-1.5 pb-1">
-                        <UploadMeter progress={item.progress} />
-                      </span>
-                    ) : null}
-                  </span>
-                  <span
-                    className={cn(
-                      META,
-                      "block truncate border-t border-line/60 bg-surface px-2.5 py-1.5 text-start text-ink-2",
-                    )}
-                  >
-                    {item.name}
-                  </span>
-                </button>
-                {renderRemove(item, true)}
+                {item.onClick ? (
+                  <Button className="block w-full text-start" onClick={item.onClick} variant="bare">
+                    {content}
+                  </Button>
+                ) : (
+                  <div className="block w-full text-start">{content}</div>
+                )}
+                {item.status === "error" && item.error ? (
+                  <span className="block bg-surface px-2.5 py-1 text-xs text-danger">{item.error}</span>
+                ) : null}
+                {renderRemove(item, index, true)}
               </div>
             );
           })}
         </div>
       ) : null}
-      {others.map((item, i) => {
+      {others.map(({ item, index }) => {
         const icon =
           item.type === "video" ? (
             <Film aria-hidden="true" className="size-5 shrink-0 text-ink-3" />
           ) : item.type === "audio" ? (
-            <span
-              aria-hidden="true"
-              className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-strong text-accent-contrast"
-            >
+            <span aria-hidden="true" className={cn(ICON_TILE_SOFT, "size-7")}>
               <Play className="size-3.5 fill-current" />
             </span>
           ) : (
@@ -149,7 +202,7 @@ export function ChatAttachments({ items, onRemove, className }: ChatAttachmentsP
             <span className="min-w-0 flex-1">
               <span className="block truncate text-control text-ink">{item.name}</span>
               {item.meta ? <span className={cn(META, "block")}>{item.meta}</span> : null}
-              {item.status === "uploading" ? <UploadMeter progress={item.progress} /> : null}
+              {item.status === "uploading" ? <UploadMeter label={uploadingLabel} progress={item.progress} /> : null}
               {item.error ? <span className="mt-0.5 block text-xs text-danger">{item.error}</span> : null}
             </span>
             {item.type === "audio" ? <FileMusic aria-hidden="true" className="size-4 shrink-0 text-ink-3" /> : null}
@@ -162,20 +215,20 @@ export function ChatAttachments({ items, onRemove, className }: ChatAttachmentsP
               item.onClick && "hover:border-accent-strong/40",
               item.status === "error" && "border-danger",
             )}
-            key={item.id ?? `${item.name}-file-${i}`}
+            key={item.id ?? `${item.name}-file-${index}`}
           >
             {item.onClick ? (
-              <button
+              <Button
                 className="flex min-w-0 flex-1 items-center gap-2.5 text-left transition-colors hover:text-accent"
                 onClick={item.onClick}
-                type="button"
+                variant="bare"
               >
                 {body}
-              </button>
+              </Button>
             ) : (
               <div className="flex min-w-0 flex-1 items-center gap-2.5">{body}</div>
             )}
-            {renderRemove(item, false)}
+            {renderRemove(item, index, false)}
           </div>
         );
       })}

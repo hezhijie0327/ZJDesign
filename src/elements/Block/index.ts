@@ -1,4 +1,4 @@
-export { Block, type BlockProps } from "./Block.tsx";
-export { FocusScope, type FocusScopeProps } from "./FocusScope.tsx";
-export { Freeze, type FreezeProps } from "./Freeze.tsx";
-export { MotionProvider, type MotionProviderProps } from "./MotionProvider.tsx";
+export type { BlockProps } from "./Block.tsx";
+export { Block } from "./Block.tsx";
+export type { MotionProviderProps } from "./MotionProvider.tsx";
+export { MotionProvider } from "./MotionProvider.tsx";

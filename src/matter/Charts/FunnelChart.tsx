@@ -1,4 +1,5 @@
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { BarRow } from "./BarRow.tsx";
 
 export interface FunnelStage {
   name: string;
@@ -11,30 +12,34 @@ export interface FunnelChartProps {
   label: string;
 }
 
-/** FunnelChart: the tapering stage strip — each stage a full-width band
- *  sized by share-of-first, labels left, mono counts right. The
- *  conversion face. */
+/** FunnelChart: the tapering stage strip — name left, gold `Meter` band
+ *  sized by share-of-first, solid mono count + share% right OUTSIDE the
+ *  fill so text contrast never sits under translucent/gold paint. */
 export function FunnelChart({ stages, className, label }: FunnelChartProps) {
   const first = stages[0]?.value ?? 1;
+  const safeFirst = first > 0 ? first : 1;
   return (
     <div aria-label={label} className={cn("space-y-1.5", className)} role="img">
       {stages.map((stage) => {
-        const share = stage.value / (first || 1);
+        const share = stage.value / safeFirst;
         return (
-          <div className="flex items-center gap-3" key={stage.name}>
-            <span className="w-24 shrink-0 truncate text-xs text-ink-2">{stage.name}</span>
-            <div className="h-6 min-w-0 flex-1 rounded-field bg-surface-2">
-              {/* Solid gold fill at every stage: parent opacity would dim the
-                  accent-contrast count below AA (never semi-transparent text) */}
-              <div
-                className="flex h-full items-center justify-end rounded-field bg-accent-strong px-2 transition-all dur-base"
-                style={{ width: `${Math.max(share * 100, 8)}%` }}
-              >
-                <span className="font-mono text-micro text-accent-contrast">{stage.value}</span>
-              </div>
-            </div>
-            <span className="w-12 shrink-0 text-right font-mono text-micro text-ink-3">{Math.round(share * 100)}%</span>
-          </div>
+          <BarRow
+            key={stage.name}
+            fillClassName="rounded-field bg-accent-strong"
+            label={stage.name}
+            labelClassName="w-24"
+            max={safeFirst}
+            minFill={8}
+            trackClassName="h-6 rounded-field"
+            value={stage.value}
+            valueClassName="w-24 text-ink-2"
+            valueLabel={
+              <>
+                <span className="text-ink">{stage.value}</span>
+                <span className="ms-1.5 text-ink-3">{Math.round(share * 100)}%</span>
+              </>
+            }
+          />
         );
       })}
     </div>

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { Extension } from "@tiptap/core";
+import { Extension, type JSONContent } from "@tiptap/core";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
 import TaskItem from "@tiptap/extension-task-item";
@@ -13,81 +13,51 @@ import type { HTMLAttributes, Ref } from "react";
 import { useEffect, useMemo, useRef } from "react";
 import { Markdown } from "tiptap-markdown";
 
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 import { TipTapBubbleMenu } from "./TipTapBubbleMenu.tsx";
-import { MentionMenu, TipTapMentionMenu } from "./TipTapMentionMenu.tsx";
+import { MentionMenu, setMentionMenuPeople, TipTapMentionMenu } from "./TipTapMentionMenu.tsx";
 import { SlashMenu, TipTapSlashMenu } from "./TipTapSlashMenu.tsx";
 import { TipTapToolbar } from "./TipTapToolbar.tsx";
 
 export interface TipTapEditorProps {
-  /** Markdown in/out — the controlled bridge: the initial content, and the
-   *  external rewrites (draft restore, route-driven query, the autocomplete
-   *  adoption through selectTailFrom) re-set the document. Local edits
-   *  round-trip through onChange. */
+  /** Controlled value (markdown in `"markdown"` mode; literal plain text in
+   *  `"text"` and `singleLine` modes — never markdown/HTML-parsed). */
   value: string;
-  onChange: (markdown: string) => void;
+  onChange: (value: string) => void;
   placeholder?: string;
-  /** The people directory for the `@` mention palette (absent = the
-   *  mention menu never activates) */
+  /** People directory for the `@` mention palette (hot-updated in place). */
   mentionPeople?: readonly string[];
-  /** Format toolbar on top + the selection bubble menu (the markdown mode
-   *  only). The toolbar is a permanent layout row — its presence never
-   *  depends on focus, so the card's height is stable across states. */
   toolbar?: boolean;
-  /** Extra classes merged onto the built-in TipTapToolbar row */
   toolbarClassName?: string;
-  /** Focus the editor on initial creation (TipTap autofocus) */
   autoFocus?: boolean;
-  /** The editor min height (CSS) */
   minHeight?: string;
-  /** Composer cap: grow to this height then scroll inside (the ask-pane
-   *  shape — a pasted multi-KB brief stays bounded) */
   maxHeight?: string;
-  /** Capture-phase keydown on the editor wrapper — fires BEFORE TipTap's
-   *  own keydown listeners, so a committing Enter can preventDefault +
-   *  stopPropagation and TipTap never runs its paragraph split. Callers
-   *  pass their commit logic and gate it themselves. */
   onKeyDownCapture?: (event: React.KeyboardEvent<HTMLDivElement>) => void;
   className?: string;
-  /** Accessible label */
   label: string;
-  /** Ref to the contenteditable surface (hosts focus it programmatically) */
+  /** Ref to the contenteditable surface (HTMLDivElement — focus() works;
+   *  select all via Range.selectNodeContents(el)). */
   editableRef?: Ref<HTMLDivElement>;
-  /** Extra props for the input surfaces: the static input attributes
-   *  (spellcheck, autocapitalize, aria-label…) land on the contenteditable
-   *  itself, the combobox attributes (aria-activedescendant / aria-expanded /
-   *  aria-controls — plus role and aria-autocomplete when role is
-   *  "combobox") land together on the wrapper so the combobox role and its
-   *  required ARIA state live on ONE element. */
   editableProps?: Omit<
     HTMLAttributes<HTMLDivElement>,
     "className" | "style" | "ref" | "children" | "defaultValue" | "defaultChecked" | "suppressContentEditableWarning"
   >;
-  /** The keyboard-navigated candidate's remainder, rendered as the dimmed
-   *  ghost text after the caret (the PM decoration — it never enters the
-   *  document, the export is untouched). Null clears the ghost. */
   ghostText?: string | null;
-  /** The single-line search mode: no markdown lifting, no lists/headings —
-   *  Enter never splits (the hosts submit on it), pasted newlines flatten,
-   *  no toolbar and no bubble menu. The classic search and the results
-   *  navbar pill. */
+  /** Single-line search mode: plain getText() out, Enter never splits, pasted
+   *  newlines flatten, no toolbar/bubble. */
   singleLine?: boolean;
-  /** The compact input tier (the navbar pill, the classic hero): no surface
-   *  padding and the 16px text tier (the mobile zoom guard). */
+  /** Plain-text vs markdown export (orthogonal to singleLine): `"text"` on a
+   *  multi-line surface keeps `*`, `#`, `<` literal and emits `getText` joined
+   *  with `\n` — lossless plain prompts, URLs, names and code snippets. */
+  format?: "markdown" | "text";
+  /** Disable editing without recreating the editor (preserves undo & value). */
+  disabled?: boolean;
+  /** Compact input tier: no surface padding and 16px mobile zoom-guard type. */
   compact?: boolean;
 }
 
-/** Split the caller's editableProps: the static input attributes ride the
- *  contenteditable itself (captured at the editor creation — the values
- *  don't change), the dynamic combobox state rides the wrapper (React
- *  re-patches it per render). */
 const ghostKey = new PluginKey<string>("zjsGhostText");
 
-/** The autocomplete ghost: the keyboard-navigated candidate's remainder
- *  rendered as the dimmed text right after the caret — a DECORATION, never
- *  document content (the export stays untouched). The host dispatches the
- *  remainder through the meta; any document change (typing, composition)
- *  clears it. */
 const GhostText = Extension.create({
   name: "zjsGhostText",
   addProseMirrorPlugins() {
@@ -98,25 +68,17 @@ const GhostText = Extension.create({
           init: () => "",
           apply(tr, old) {
             const meta = tr.getMeta(ghostKey);
-            if (meta !== undefined) {
-              return meta as string;
-            }
-            if (tr.docChanged) {
-              return "";
-            }
+            if (meta !== undefined) return meta as string;
+            if (tr.docChanged) return "";
             return old;
           },
         },
         props: {
           decorations: (state) => {
             const ghost = ghostKey.getState(state);
-            if (!ghost) {
-              return DecorationSet.empty;
-            }
+            if (!ghost) return DecorationSet.empty;
             const { $head, empty } = state.selection;
-            if (!empty) {
-              return DecorationSet.empty;
-            }
+            if (!empty) return DecorationSet.empty;
             const widget = Decoration.widget(
               $head.pos,
               () => {
@@ -135,9 +97,6 @@ const GhostText = Extension.create({
   },
 });
 
-/** The view access on a v3 editor instance THROWS before the EditorContent
- *  mount (the view proxy guards unmounted reads) — gate every view access
- *  through this probe. */
 function isViewReady(editor: Editor): boolean {
   try {
     return Boolean(editor.view?.dom);
@@ -147,32 +106,31 @@ function isViewReady(editor: Editor): boolean {
 }
 
 function splitEditableProps(props: HTMLAttributes<HTMLDivElement> | undefined): {
-  staticAttrs: Record<string, unknown>;
-  dynamicAttrs: Record<string, unknown>;
+  contentAttrs: Record<string, unknown>;
+  wrapperProps: Record<string, unknown>;
 } {
-  const staticAttrs: Record<string, unknown> = {};
-  const dynamicAttrs: Record<string, unknown> = {};
+  const contentAttrs: Record<string, unknown> = {};
+  const wrapperProps: Record<string, unknown> = {};
   const isCombobox = props?.role === "combobox";
   for (const [key, val] of Object.entries(props ?? {})) {
-    if (
+    if (typeof val === "function") {
+      // onFocus/onBlur/etc. ride React's wrapper events (focus events bubble
+      // via focusin/focusout in React) — never setAttribute'd onto DOM, never stale
+      wrapperProps[key] = val;
+    } else if (
       key === "aria-activedescendant" ||
       key === "aria-expanded" ||
       key === "aria-controls" ||
       (isCombobox && (key === "role" || key === "aria-autocomplete"))
     ) {
-      dynamicAttrs[key] = val;
+      wrapperProps[key] = val;
     } else {
-      staticAttrs[key] = val;
+      contentAttrs[key] = val;
     }
   }
-  return { staticAttrs, dynamicAttrs };
+  return { contentAttrs, wrapperProps };
 }
 
-/** tiptap-markdown's text serializer HTML-escapes every text node, so a
- *  typed `>` exports as `&gt;` and the value contract ("plain markdown")
- *  leaks markup into host storage. One leftmost-first pass restores the
- *  plain characters; a literal `&gt;` the user typed round-trips intact
- *  (`&amp;gt;` → `&gt;`). */
 function unescapeHtmlEntities(markdown: string): string {
   return markdown.replace(/&(amp|lt|gt|quot|#39);/g, (_, entity: string) => {
     switch (entity) {
@@ -190,14 +148,19 @@ function unescapeHtmlEntities(markdown: string): string {
   });
 }
 
-/** The realtime markdown editor (the TipTap rebuild): markdown syntax
- *  converts IN PLACE as it is typed (`**bold** `, `- `, `> `, ``` fences,
- *  `- [ ] ` checklists), the value/onChange contract stays plain markdown
- *  (tiptap-markdown round-trips), and the input-method composition rides
- *  ProseMirror's DOM observer — the engine Notion-class editors sit on.
- *  The selection raises the bubble menu; the single-line mode turns the
- *  same component into the plain search input (the classic hero, the
- *  results navbar pill). */
+/** Build a literal plain-text ProseMirror JSON doc — strings containing `<`,
+ *  `&`, `*` or `#` become plain text nodes, NEVER parsed as HTML or Markdown. */
+function plainTextDoc(text: string): JSONContent {
+  const lines = text.length > 0 ? text.split("\n") : [""];
+  return {
+    type: "doc",
+    content: lines.map((line) => ({
+      type: "paragraph",
+      ...(line ? { content: [{ type: "text", text: line }] } : {}),
+    })),
+  };
+}
+
 export function TipTapEditor({
   mentionPeople,
   value,
@@ -215,26 +178,49 @@ export function TipTapEditor({
   editableProps,
   ghostText = null,
   singleLine = false,
+  format = "markdown",
+  disabled = false,
   compact = false,
 }: TipTapEditorProps) {
-  // the last markdown this surface exported — the loop breaker: the external
-  // bridge re-sets the document only when `value` moved for reasons the
-  // surface did not produce (the host's undo, the draft restore, the route)
+  const plainMode = singleLine || format === "text";
   const lastExport = useRef(value);
   const pending = useRef<string | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
-  const { staticAttrs, dynamicAttrs } = useMemo(() => splitEditableProps(editableProps), [editableProps]);
+  const { contentAttrs, wrapperProps } = useMemo(() => splitEditableProps(editableProps), [editableProps]);
+  const attributes = useMemo(() => {
+    // ProseMirror setAttribute stringifies undefined into the literal
+    // string "undefined" — strip null/undefined and normalize values to strings.
+    const cleanContent: Record<string, string> = {};
+    for (const [k, v] of Object.entries(contentAttrs)) {
+      if (v === undefined || v === null) continue;
+      cleanContent[k] = typeof v === "string" ? v : String(v);
+    }
+    return {
+      ...cleanContent,
+      class: cn(
+        "zjs-editor w-full bg-transparent outline-none leading-relaxed text-ink",
+        compact ? "text-base" : "p-3 max-sm:text-base sm:text-sm",
+        singleLine && "zjs-editor-single",
+      ),
+      "aria-label": (contentAttrs["aria-label"] as string | undefined) ?? label,
+      ...(disabled ? { "aria-disabled": "true" } : {}),
+      style: [minHeight ? `min-height:${minHeight}` : "", maxHeight ? `max-height:${maxHeight};overflow-y:auto` : ""]
+        .filter(Boolean)
+        .join(";"),
+    };
+  }, [contentAttrs, label, minHeight, maxHeight, singleLine, compact, disabled]);
+  const attributesRef = useRef(attributes);
+  attributesRef.current = attributes;
+  const attributesKey = useMemo(() => JSON.stringify(attributes), [attributes]);
 
   const editor = useEditor(
     {
       autofocus: autoFocus,
-      // the toolbar and the bubble menu read the live selection marks — they
-      // re-render through their own useEditorState selectors, the surface
-      // stays quiet on transactions
+      editable: !disabled,
       shouldRerenderOnTransaction: false,
-      extensions: singleLine
+      extensions: plainMode
         ? [
             StarterKit.configure({
               blockquote: false,
@@ -255,22 +241,16 @@ export function TipTapEditor({
               trailingNode: false,
               underline: false,
             }),
-            Placeholder.configure({
-              placeholder: placeholder ?? "",
-            }),
+            Placeholder.configure({ placeholder: placeholder ?? "" }),
             GhostText,
           ]
         : [
             StarterKit.configure({
               heading: { levels: [1, 2, 3] },
-              // the editor's own links must not navigate while editing
               link: { openOnClick: false, autolink: true },
             }),
             TaskList,
             TaskItem.configure({ nested: true }),
-            // the toolbar's table insert: a real table NODE — tiptap-markdown
-            // serializes it to GFM (a snippet's newlines could not survive the
-            // export)
             Table.configure({ resizable: false }),
             TableRow,
             TableHeader,
@@ -278,74 +258,66 @@ export function TipTapEditor({
             SlashMenu,
             ...(mentionPeople ? [MentionMenu.configure({ people: mentionPeople })] : []),
             Markdown,
-            Placeholder.configure({
-              placeholder: placeholder ?? "",
-            }),
+            Placeholder.configure({ placeholder: placeholder ?? "" }),
             GhostText,
           ],
-      content: value,
+      content: plainMode ? plainTextDoc(value) : value,
       editorProps: {
-        attributes: {
-          ...staticAttrs,
-          class: cn(
-            "zjs-editor w-full bg-transparent outline-none leading-relaxed text-ink",
-            compact ? "text-base" : "p-3 max-sm:text-base sm:text-sm",
-            // the single-line surfaces carry ONE margin-less paragraph — a
-            // bottom margin would off-center the line inside the
-            // fixed-height capsule (tokens/editor.css zeroes it)
-            singleLine && "zjs-editor-single",
-          ),
-          "aria-label": label,
-          style: [
-            minHeight ? `min-height:${minHeight}` : "",
-            maxHeight ? `max-height:${maxHeight};overflow-y:auto` : "",
-          ]
-            .filter(Boolean)
-            .join(";"),
-        },
-        // the single-line belt: the hosts submit on the committing Enter (the
-        // capture handler above TipTap); any Enter that still reaches the
-        // editor must never split the one-line surface
+        attributes,
         handleKeyDown: singleLine ? (_view, event) => event.key === "Enter" : undefined,
-        // the single-line paste flattens: newlines would split the surface
         transformPastedText: singleLine ? (text) => text.replace(/\r?\n/g, " ") : undefined,
       },
       onUpdate: ({ editor: current }) => {
-        const markdown = singleLine
+        const next = singleLine
           ? current.getText()
-          : unescapeHtmlEntities(
-              (current.storage as { markdown?: { getMarkdown: () => string } }).markdown?.getMarkdown() ??
-                current.getText(),
-            );
-        lastExport.current = markdown;
-        onChangeRef.current(markdown);
+          : format === "text"
+            ? current.getText({ blockSeparator: "\n" })
+            : unescapeHtmlEntities(
+                (current.storage as { markdown?: { getMarkdown: () => string } }).markdown?.getMarkdown() ??
+                  current.getText(),
+              );
+        lastExport.current = next;
+        onChangeRef.current(next);
       },
     },
-    // the mode flip re-creates the editor: the markdown and the plain modes
-    // carry different extension sets, and the placeholder text rides the
-    // creation options
-    [singleLine, placeholder, autoFocus],
+    [plainMode, singleLine, placeholder, autoFocus],
   );
 
-  // the external-value bridge: re-sets the document only when `value` moved
-  // for reasons the surface did not produce (the host's undo, the draft
-  // restore, the route-driven query). Local edits round-trip through
-  // onChange and land back in `value` equal to lastExport — no re-set.
-  // During a live input-method composition the re-set is DEFERRED, not
-  // dropped: replacing the document mid-composition would clobber the
-  // in-flight pinyin; the compositionend listener flushes it.
+  // Reactive editorProps.attributes sync (useEditor with non-empty deps never
+  // hot-updates options — TipTap EditorInstanceManager refreshes deps only).
   useEffect(() => {
-    if (!editor || !isViewReady(editor)) {
-      return;
-    }
+    void attributesKey;
+    if (!editor || editor.isDestroyed || !isViewReady(editor)) return;
+    editor.setOptions({
+      editorProps: {
+        ...editor.options.editorProps,
+        attributes: attributesRef.current,
+      },
+    });
+  }, [editor, attributesKey]);
+
+  // Disabled hot toggle — emitUpdate:false so toggling never fires onChange
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    editor.setEditable(!disabled, false);
+  }, [editor, disabled]);
+
+  // Live mention directory update in the plugin's shared runtime holder
+  // (TipTap's options getter returns a fresh copy per access).
+  useEffect(() => {
+    if (!editor || editor.isDestroyed || !mentionPeople) return;
+    setMentionMenuPeople(editor, mentionPeople);
+  }, [editor, mentionPeople]);
+
+  // External-value bridge with composition safety
+  useEffect(() => {
+    if (!editor || !isViewReady(editor)) return;
     const dom = editor.view.dom;
     const onCompositionEnd = () => {
       const held = pending.current;
-      if (held === null) {
-        return;
-      }
+      if (held === null) return;
       pending.current = null;
-      editor.commands.setContent(held, { emitUpdate: false });
+      editor.commands.setContent(plainMode ? plainTextDoc(held) : held, { emitUpdate: false });
       lastExport.current = held;
       editor.commands.setTextSelection(editor.state.doc.content.size);
     };
@@ -353,39 +325,27 @@ export function TipTapEditor({
     return () => {
       dom.removeEventListener("compositionend", onCompositionEnd);
     };
-  }, [editor]);
+  }, [editor, plainMode]);
 
   useEffect(() => {
-    if (!editor || !isViewReady(editor)) {
-      return;
-    }
-    if (value === lastExport.current) {
-      return;
-    }
+    if (!editor || !isViewReady(editor)) return;
+    if (value === lastExport.current) return;
     if (editor.view.composing) {
       pending.current = value;
       return;
     }
-    editor.commands.setContent(value, { emitUpdate: false });
+    editor.commands.setContent(plainMode ? plainTextDoc(value) : value, { emitUpdate: false });
     lastExport.current = value;
     editor.commands.setTextSelection(editor.state.doc.content.size);
-  }, [value, editor]);
+  }, [value, editor, plainMode]);
 
-  // the ghost text rides the meta: the navigation dispatches the remainder,
-  // any document change clears it (the plugin's apply handles both)
   useEffect(() => {
-    if (!editor || !isViewReady(editor)) {
-      return;
-    }
+    if (!editor || !isViewReady(editor)) return;
     editor.view.dispatch(editor.state.tr.setMeta(ghostKey, ghostText ?? ""));
   }, [ghostText, editor]);
 
-  // the contenteditable hand-off: the hosts focus/blur the surface through
-  // the ref
   useEffect(() => {
-    if (!editor || !editableRef || !isViewReady(editor)) {
-      return;
-    }
+    if (!editor || !editableRef || !isViewReady(editor)) return;
     const dom = editor.view.dom as HTMLDivElement;
     const cleanup = () => {
       if (typeof editableRef === "function") {
@@ -404,16 +364,16 @@ export function TipTapEditor({
 
   return (
     <div
-      className={cn("group relative", className)}
-      {...dynamicAttrs}
-      aria-label={editableProps?.role === "combobox" ? String(dynamicAttrs["aria-label"] ?? label) : undefined}
+      className={cn("group relative", disabled && "pointer-events-none opacity-50", className)}
+      {...(wrapperProps as HTMLAttributes<HTMLDivElement>)}
+      aria-label={editableProps?.role === "combobox" ? String(wrapperProps["aria-label"] ?? label) : undefined}
       onKeyDownCapture={onKeyDownCapture}
     >
-      {toolbar && editor ? <TipTapToolbar className={toolbarClassName} editor={editor} /> : null}
-      {toolbar && editor ? <TipTapSlashMenu editor={editor} /> : null}
+      {toolbar && !plainMode && editor ? <TipTapToolbar className={toolbarClassName} editor={editor} /> : null}
+      {toolbar && !plainMode && editor ? <TipTapSlashMenu editor={editor} /> : null}
       {editor ? <TipTapMentionMenu editor={editor} people={mentionPeople ?? []} /> : null}
       <EditorContent editor={editor} />
-      {toolbar && editor ? <TipTapBubbleMenu editor={editor} /> : null}
+      {toolbar && !plainMode && editor ? <TipTapBubbleMenu editor={editor} /> : null}
     </div>
   );
 }

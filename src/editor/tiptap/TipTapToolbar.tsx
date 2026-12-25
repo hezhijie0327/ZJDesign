@@ -2,31 +2,28 @@
 
 import type { Editor } from "@tiptap/react";
 import { useEditorState } from "@tiptap/react";
-import {
-  Bold,
-  Code,
-  Heading1,
-  Heading2,
-  Italic,
-  Link as LinkIcon,
-  List,
-  ListOrdered,
-  Strikethrough,
-} from "lucide-react";
+import { Bold, Code, Heading1, Heading2, Italic, List, ListOrdered, Strikethrough } from "lucide-react";
 
-import { useZjT } from "../../i18n/index.ts";
-import { cn, SCROLLBAR_NONE, TOOLBAR_DIVIDER } from "../../styles/index.ts";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { SCROLLBAR_NONE, TOOLBAR_DIVIDER } from "../../styles/fragments.ts";
+import { LinkMenuButton } from "./LinkMenuButton.tsx";
 import { ToolButton } from "./ToolButton.tsx";
 
 /** The toolbar surface (the markdown mode): the high-frequency inline
- *  formats only — nine buttons on ONE swipeable line on every width. The
+ *  formats only — buttons on ONE swipeable line on every width. The
  *  block-level inserts (heading 3, task list, quote, code block, divider,
  *  table, image, math, footnote) live behind the SLASH MENU
  *  (TipTapSlashMenu): typing `/` opens the palette, typing filters it —
  *  the Notion/lobe gesture, no folding popover needed. State reads ride
  *  useEditorState's selector — the surface itself stays quiet on
  *  transactions; every button runs through TipTap's chain commands. */
-export function TipTapToolbar({ editor, className }: { editor: Editor; className?: string }) {
+export interface TipTapToolbarProps {
+  editor: Editor;
+  className?: string;
+}
+
+export function TipTapToolbar({ editor, className }: TipTapToolbarProps) {
   const t = useZjT();
   const state = useEditorState({
     editor,
@@ -45,52 +42,44 @@ export function TipTapToolbar({ editor, className }: { editor: Editor; className
 
   const chain = () => editor.chain().focus();
 
-  /** The link toggle: on a selection it wraps (or strips) the href; with the
-   *  caret bare it seeds an `https://` link whose text is edited in place. */
-  const toggleLink = () => {
-    if (state.link) {
-      chain().unsetLink().run();
-      return;
-    }
-    const { from, empty } = editor.state.selection;
-    if (empty) {
-      chain()
-        .insertContent("https://")
-        .setTextSelection({ from, to: from + 8 })
-        .toggleLink({ href: "https://" })
-        .run();
-    } else {
-      chain().toggleLink({ href: "https://" }).run();
-    }
-  };
-
   return (
     <div
+      aria-label={t("editor.more")}
       className={cn(
-        "flex flex-nowrap items-center gap-0.5 overflow-x-auto border-b border-line bg-surface/95 px-2 py-1.5 backdrop-blur-glass",
+        "flex flex-nowrap items-center gap-0.5 overflow-x-auto border-b border-line bg-surface px-2 py-1.5",
         SCROLLBAR_NONE,
         className,
       )}
+      role="toolbar"
     >
-      {btn(state.h1, t("editor.h1"), () => chain().toggleHeading({ level: 1 }).run(), <Heading1 className="size-4" />)}
-      {btn(state.h2, t("editor.h2"), () => chain().toggleHeading({ level: 2 }).run(), <Heading2 className="size-4" />)}
+      <ToolButton active={state.h1} label={t("editor.h1")} onClick={() => chain().toggleHeading({ level: 1 }).run()}>
+        <Heading1 className="size-4" />
+      </ToolButton>
+      <ToolButton active={state.h2} label={t("editor.h2")} onClick={() => chain().toggleHeading({ level: 2 }).run()}>
+        <Heading2 className="size-4" />
+      </ToolButton>
       <span className={TOOLBAR_DIVIDER} />
-      {btn(state.bold, t("editor.bold"), () => chain().toggleBold().run(), <Bold className="size-4" />)}
-      {btn(state.italic, t("editor.italic"), () => chain().toggleItalic().run(), <Italic className="size-4" />)}
-      {btn(state.strike, t("editor.strike"), () => chain().toggleStrike().run(), <Strikethrough className="size-4" />)}
-      {btn(state.code, t("editor.code"), () => chain().toggleCode().run(), <Code className="size-4" />)}
+      <ToolButton active={state.bold} label={t("editor.bold")} onClick={() => chain().toggleBold().run()}>
+        <Bold className="size-4" />
+      </ToolButton>
+      <ToolButton active={state.italic} label={t("editor.italic")} onClick={() => chain().toggleItalic().run()}>
+        <Italic className="size-4" />
+      </ToolButton>
+      <ToolButton active={state.strike} label={t("editor.strike")} onClick={() => chain().toggleStrike().run()}>
+        <Strikethrough className="size-4" />
+      </ToolButton>
+      <ToolButton active={state.code} label={t("editor.code")} onClick={() => chain().toggleCode().run()}>
+        <Code className="size-4" />
+      </ToolButton>
       <span className={TOOLBAR_DIVIDER} />
-      {btn(state.link, t("editor.link"), toggleLink, <LinkIcon className="size-4" />)}
+      <LinkMenuButton active={state.link} editor={editor} label={t("editor.link")} />
       <span className={TOOLBAR_DIVIDER} />
-      {btn(state.ul, t("editor.bulletList"), () => chain().toggleBulletList().run(), <List className="size-4" />)}
-      {btn(
-        state.ol,
-        t("editor.orderedList"),
-        () => chain().toggleOrderedList().run(),
-        <ListOrdered className="size-4" />,
-      )}
+      <ToolButton active={state.ul} label={t("editor.bulletList")} onClick={() => chain().toggleBulletList().run()}>
+        <List className="size-4" />
+      </ToolButton>
+      <ToolButton active={state.ol} label={t("editor.orderedList")} onClick={() => chain().toggleOrderedList().run()}>
+        <ListOrdered className="size-4" />
+      </ToolButton>
     </div>
   );
 }
-
-const btn = ToolButton;

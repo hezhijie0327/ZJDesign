@@ -1,8 +1,7 @@
 import { useMemo } from "react";
-import { useZjT } from "../i18n/index.ts";
+import { useZjT } from "../i18n/context.tsx";
+import { CodeCard } from "./CodeCard.tsx";
 import worldGeo from "./geo/world-110m.json";
-
-import { MD } from "./md.ts";
 
 type Json = Record<string, unknown>;
 type Coord = [number, number];
@@ -132,20 +131,6 @@ export interface GeoBlockProps {
   /** The fence language: geojson | topojson | geojson-nobasemap |
    *  topojson-nobasemap */
   lang: string;
-}
-
-export interface GeoFailureProps {
-  code: string;
-}
-
-export function GeoFailure({ code }: GeoFailureProps) {
-  return (
-    <div className="mt-2">
-      <pre className={MD.pre}>
-        <code>{code}</code>
-      </pre>
-    </div>
-  );
 }
 
 /** The geojson / topojson fence: the data projects straight to inline SVG
@@ -331,7 +316,7 @@ export function GeoBlock({ code, lang }: GeoBlockProps) {
   }, [code, lang, t]);
 
   if (!svg) {
-    return <GeoFailure code={code} />;
+    return <CodeCard code={code} highlight={false} lang={lang} />;
   }
   return (
     <div className="mt-3 overflow-hidden rounded-xl border border-line" dangerouslySetInnerHTML={{ __html: svg }} />

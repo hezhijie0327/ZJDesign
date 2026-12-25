@@ -1,4 +1,5 @@
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { heatColor } from "./series.ts";
 
 export interface HeatmapChartProps {
   /** Row labels */
@@ -11,12 +12,14 @@ export interface HeatmapChartProps {
   label: string;
 }
 
-/** HeatmapChart: the value grid — cell intensity rides the accent ladder
- *  (soft → strong), row/column labels mono. The density matrix face. */
+/** HeatmapChart: the value grid — solid `CHART_HEAT` sequential ramp on
+ *  token `rounded-xs` cells (no double opacity dimming), native `<table>`
+ *  semantics with an sr-only `<caption>` (no conflicting `role="img"`). */
 export function HeatmapChart({ rows, columns, values, className, label }: HeatmapChartProps) {
   return (
     <div className={cn("overflow-x-auto", className)}>
-      <table aria-label={label} className="border-collapse" role="img">
+      <table className="border-collapse">
+        <caption className="sr-only">{label}</caption>
         <thead>
           <tr>
             <th />
@@ -30,17 +33,16 @@ export function HeatmapChart({ rows, columns, values, className, label }: Heatma
         <tbody>
           {rows.map((row, ri) => (
             <tr key={row}>
-              <th className="pe-2 text-right font-mono text-micro font-normal text-ink-3">{row}</th>
+              <th className="pe-2 text-end font-mono text-micro font-normal text-ink-3" scope="row">
+                {row}
+              </th>
               {columns.map((_, ci) => {
                 const v = values[ri]?.[ci] ?? 0;
                 return (
-                  <td key={ci} className="p-[1px]">
+                  <td key={`cell-${ri}-${ci}`} className="p-px">
                     <div
-                      className="size-5 rounded-[3px]"
-                      style={{
-                        background: `color-mix(in oklab, var(--accent-strong) ${Math.round(v * 100)}%, var(--accent-soft))`,
-                        opacity: 0.35 + v * 0.65,
-                      }}
+                      className="size-5 rounded-xs"
+                      style={{ background: heatColor(v) }}
                       title={`${row} × ${columns[ci]}: ${(v * 100).toFixed(0)}%`}
                     />
                   </td>

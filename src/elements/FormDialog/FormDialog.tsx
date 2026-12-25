@@ -1,8 +1,8 @@
 import type { FormEvent, ReactNode } from "react";
 
-import { Button } from "../../atoms/Button/index.ts";
-import { cn } from "../../styles/index.ts";
-import { Modal } from "../Modal/index.ts";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { cn } from "../../styles/cn.ts";
+import { Modal } from "../Modal/Modal.tsx";
 
 export interface FormDialogProps {
   open: boolean;

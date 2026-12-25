@@ -1,6 +1,2 @@
-export {
-  LanguageToggle,
-  type LanguageToggleProps,
-  ThemeToggle,
-  type ThemeToggleProps,
-} from "./ThemeToggle.tsx";
+export type { ThemeToggleProps } from "./ThemeToggle.tsx";
+export { ThemeToggle } from "./ThemeToggle.tsx";

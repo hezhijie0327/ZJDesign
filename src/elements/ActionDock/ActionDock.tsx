@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
-import { ACTION_DOCK, ACTION_DOCK_ITEM, cn } from "../../styles/index.ts";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { cn } from "../../styles/cn.ts";
+import { ACTION_DOCK, ACTION_DOCK_ITEM } from "../../styles/fragments.ts";
 
 export interface ActionDockItem {
   key: string;
@@ -29,7 +31,8 @@ export function ActionDock({ items, activeKey, onSelect, label, className }: Act
       {items.map((item) => {
         const active = item.key === activeKey;
         return (
-          <button
+          <Button
+            variant="bare"
             type="button"
             key={item.key}
             aria-expanded={item.expanded}
@@ -44,7 +47,7 @@ export function ActionDock({ items, activeKey, onSelect, label, className }: Act
               {item.icon}
             </span>
             <span className="max-w-full truncate">{item.label}</span>
-          </button>
+          </Button>
         );
       })}
     </div>

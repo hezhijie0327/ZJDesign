@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { toast } from "../elements/Toast/index.ts";
-import { copyText } from "../hooks/index.ts";
-import { useZjT } from "../i18n/index.ts";
+import { toast } from "../elements/Toast/toast.ts";
+import { copyText } from "../hooks/useCopy.ts";
+import { useZjT } from "../i18n/context.tsx";
 
 /** React flavour of the copy idiom: write through the package copyText +
     the shared green "Copied" toast so copy feedback stays consistent. */

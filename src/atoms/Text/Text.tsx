@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 
 /** The family type scale for component text (DESIGN.md §9.1 φ ladder + named tiers). */
 export type TextSize =

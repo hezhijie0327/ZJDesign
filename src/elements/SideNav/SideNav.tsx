@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
-import { BareLink, type LinkComponent } from "../../atoms/link.tsx";
-import { cn } from "../../styles/index.ts";
+import { Button } from "../../atoms/Button/Button.tsx";
+import type { LinkComponent } from "../../atoms/link.tsx";
+import { BareLink } from "../../atoms/link.tsx";
+import { cn } from "../../styles/cn.ts";
 
 export interface SideNavItem {
   id: string;
@@ -56,7 +58,8 @@ export function SideNav({ items, activeId, className, label, linkComponent }: Si
           );
         }
         return (
-          <button
+          <Button
+            variant="bare"
             aria-current={on ? "true" : undefined}
             className={cn(
               "flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-left text-control transition-colors",
@@ -69,7 +72,7 @@ export function SideNav({ items, activeId, className, label, linkComponent }: Si
             type="button"
           >
             {row}
-          </button>
+          </Button>
         );
       })}
     </nav>

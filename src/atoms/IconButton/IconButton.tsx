@@ -1,28 +1,31 @@
 import { type ButtonHTMLAttributes, forwardRef } from "react";
 
-import { cn, ICON_BTN, ICON_BTN_SQUARE } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { GLASS_ICON_BTN, ICON_BTN, ICON_BTN_PRIMARY, ICON_BTN_SQUARE, PRESS } from "../../styles/fragments.ts";
 
-/** The decorative status dot's tones: accent = working/unread, ok = done,
-    danger = needs attention. */
+/** Decorative status dot tones: accent = working/unread, ok = done, danger = attention. */
 export type IconButtonDotTone = "accent" | "ok" | "danger";
+export type IconButtonVariant = "ghost" | "primary" | "glass" | "bare";
+export type IconButtonSize = "md" | "sm" | "xs";
 
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** accessibility label (aria-label + title) */
+  /** Accessibility label (aria-label + default title) */
   label: string;
+  /** Toggle active state: explicit true/false both emit aria-pressed (omitted when not a toggle). */
   active?: boolean;
   /** aria-expanded passthrough for triggers (popovers / drawers) */
   expanded?: boolean;
-  /** A status dot on the icon's top-end corner (a background job, an
-      unread state, a failed service).  Decorative by default -- the
-      caller keeps the meaning in the label/title when it matters. */
+  /** A status dot on the icon's top-end corner */
   dot?: IconButtonDotTone;
-  /** Pulse the dot: a job that is still running. */
+  /** Pulse the dot: a job that is still running */
   dotPulse?: boolean;
-  /** md = 36px chrome tier (default), sm = 28px compact in-row tier */
-  size?: "md" | "sm";
-  /** round = floating circle (default), square = rounded-field ghost button
-   *  for fixed frame chrome (monitor bars, media toolbars) */
+  /** md = 36px chrome tier (default), sm = 28px compact in-row, xs = 24px inline */
+  size?: IconButtonSize;
+  /** round = circle (default), square = rounded-field fixed-frame chrome */
   shape?: "round" | "square";
+  /** ghost = ICON_BTN (default), primary = gold ink stamp disc, glass = optical
+   *  floating disc (GLASS_ICON_BTN), bare = minimal icon press target */
+  variant?: IconButtonVariant;
 }
 
 const DOT_TONE: Record<IconButtonDotTone, string> = {
@@ -31,16 +34,16 @@ const DOT_TONE: Record<IconButtonDotTone, string> = {
   danger: "bg-danger",
 };
 
-/** Round icon button (ICON_BTN fragment); `active` lights the accent. */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
   {
     label,
-    active = false,
+    active,
     expanded,
     dot,
     dotPulse = false,
     size = "md",
     shape = "round",
+    variant = "ghost",
     className,
     type = "button",
     children,
@@ -48,21 +51,42 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
   },
   ref,
 ) {
+  const base =
+    variant === "primary"
+      ? cn(ICON_BTN_PRIMARY, size === "md" ? "size-9" : size === "sm" ? "size-7" : "size-6")
+      : variant === "glass"
+        ? cn(
+            GLASS_ICON_BTN,
+            "relative shrink-0",
+            size === "sm" && "size-7",
+            size === "xs" && "size-6",
+            shape === "square" && "rounded-field",
+          )
+        : variant === "bare"
+          ? cn(
+              "grid shrink-0 place-items-center rounded-full text-ink-3 hover:text-ink disabled:pointer-events-none disabled:opacity-40",
+              PRESS,
+              size === "md" ? "size-9" : size === "sm" ? "size-7" : "size-6",
+            )
+          : cn(
+              shape === "square" ? ICON_BTN_SQUARE : ICON_BTN,
+              "relative",
+              size === "sm" && "size-7",
+              size === "xs" && "size-6",
+            );
+
+  const activeClass =
+    active && variant !== "primary" ? "bg-accent-soft text-accent hover:bg-accent-soft hover:text-accent" : undefined;
+
   return (
     <button
       ref={ref}
       type={type}
       aria-label={label}
       title={label}
-      aria-pressed={expanded === undefined ? active || undefined : undefined}
+      aria-pressed={expanded === undefined ? active : undefined}
       aria-expanded={expanded}
-      className={cn(
-        shape === "square" ? ICON_BTN_SQUARE : ICON_BTN,
-        "relative",
-        size === "sm" && "size-7",
-        active && "bg-accent-soft text-accent hover:text-accent",
-        className,
-      )}
+      className={cn(base, activeClass, className)}
       {...props}
     >
       {children}

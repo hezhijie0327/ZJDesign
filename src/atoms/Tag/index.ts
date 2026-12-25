@@ -1,1 +1,2 @@
-export { Tag, type TagProps } from "./Tag.tsx";
+export type { TagProps } from "./Tag.tsx";
+export { Tag } from "./Tag.tsx";

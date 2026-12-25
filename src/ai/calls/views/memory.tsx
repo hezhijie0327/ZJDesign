@@ -1,23 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { BookmarkPlus, BookUser, type LucideIcon, Repeat, SquarePen, Trash2 } from "lucide-react";
-import { useZjT } from "../../../i18n/index.ts";
+import { Badge } from "../../../atoms/Badge/Badge.tsx";
 import type { AiTranslate } from "../../types.ts";
 import { BodyRow } from "../bodyParts.tsx";
 import type { ToolRowProps, ToolView } from "../types.ts";
-
-/** The memory view -- one distinctive body per v2 action: search (parsed
-    recall cards with procedure/site badges), save & reinforce (content
-    card with kind / host / tag chips), update (red-to-green wording diff),
-    forget (what left on a danger-tinted card). */
+import { useToolTranslator } from "./toolT.ts";
 
 type MemoryAction = "search" | "save" | "update" | "forget" | "reinforce" | string;
 
-function actionOf(call: { name?: string }): MemoryAction {
+function memoryActionOf(call: { name?: string }): MemoryAction {
   return call.name ?? "search";
 }
 
-const ACTION_ICONS: Record<string, LucideIcon> = {
+const MEMORY_ICONS: Record<string, LucideIcon> = {
   save: BookmarkPlus,
   update: SquarePen,
   forget: Trash2,
@@ -31,7 +27,7 @@ function detailOf(call: ToolRowProps["call"]): string {
 
 function labelKey(call: ToolRowProps["call"], t: AiTranslate) {
   const detail = detailOf(call).trim();
-  switch (actionOf(call)) {
+  switch (memoryActionOf(call)) {
     case "save":
       return `${t("ai_memory_save")}${detail ? `: ${detail}` : ""}`;
     case "update":
@@ -45,27 +41,26 @@ function labelKey(call: ToolRowProps["call"], t: AiTranslate) {
   }
 }
 
-function KindBadge({ kind }: { kind: string }) {
-  const t = useZjT();
+function KindBadge({ kind, t }: { kind: string; t: AiTranslate }) {
   if (kind === "procedure") {
     return (
-      <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium leading-4 text-accent">
+      <Badge size="xs" tone="accent">
         {t("ai.memory.kindProcedure")}
-      </span>
+      </Badge>
     );
   }
   if (kind === "lesson") {
     return (
-      <span className="rounded-full bg-ok-soft px-2 py-0.5 text-xs font-medium leading-4 text-ok">
+      <Badge size="xs" tone="ok">
         {t("ai.memory.kindLesson")}
-      </span>
+      </Badge>
     );
   }
   if (kind === "fact") {
     return (
-      <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-medium leading-4 text-ink-2">
+      <Badge size="xs" tone="neutral">
         {t("ai.memory.kindFact")}
-      </span>
+      </Badge>
     );
   }
   return null;
@@ -77,8 +72,6 @@ interface RecallItem {
   host?: string;
 }
 
-/** Parse one `_memory_line` ("- [procedure] [site host] content") — also
-    tolerates plain lines without the `- ` prefix. */
 function parseRecallLine(raw: string): RecallItem | null {
   let line = raw.trim();
   if (!line || (line.startsWith("(") && line.endsWith(")"))) {
@@ -103,7 +96,7 @@ function parseRecallLine(raw: string): RecallItem | null {
   return line ? { text: line, procedure, host } : null;
 }
 
-function SaveCard({ call }: { call: ToolRowProps["call"] }) {
+function SaveCard({ call, t }: { call: ToolRowProps["call"]; t: AiTranslate }) {
   const content = detailOf(call).trim() || (call.text ?? "").trim();
   if (!content) {
     return null;
@@ -122,27 +115,27 @@ function SaveCard({ call }: { call: ToolRowProps["call"] }) {
         {content}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        <KindBadge kind={kind} />
+        <KindBadge kind={kind} t={t} />
         {host ? (
-          <span className="rounded-full bg-surface-2 px-2 py-0.5 font-mono text-xs leading-4 text-ink-2">{host}</span>
+          <Badge mono size="xs" tone="neutral">
+            {host}
+          </Badge>
         ) : null}
         {tags.map((tag) => (
-          <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs leading-4 text-ink-2" key={tag}>
+          <Badge key={tag} size="xs" tone="neutral">
             {tag}
-          </span>
+          </Badge>
         ))}
       </div>
     </BodyRow>
   );
 }
 
-function MemoryBody({ call }: { call: ToolRowProps["call"] }) {
-  const action = actionOf(call);
-  if (action === "save") {
-    return <SaveCard call={call} />;
-  }
-  if (action === "reinforce") {
-    return <SaveCard call={call} />;
+function MemoryBody({ call, t: tProp }: { call: ToolRowProps["call"]; t?: AiTranslate }) {
+  const t = useToolTranslator(tProp);
+  const action = memoryActionOf(call);
+  if (action === "save" || action === "reinforce") {
+    return <SaveCard call={call} t={t} />;
   }
   if (action === "update") {
     const oldText = (call.text ?? "").trim() || String(call.args?.target ?? "").trim();
@@ -153,12 +146,12 @@ function MemoryBody({ call }: { call: ToolRowProps["call"] }) {
     return (
       <div className="mt-1 overflow-hidden rounded-field border border-line bg-surface">
         {oldText ? (
-          <div className="flex items-start gap-2 bg-danger-soft/60 px-3 py-2">
+          <div className="flex items-start gap-2 bg-danger-soft px-3 py-2">
             <span aria-hidden="true" className="shrink-0 font-mono text-xs font-semibold leading-5 text-danger">
               -
             </span>
             <p
-              className="min-w-0 flex-1 break-words text-control leading-5 text-ink-3 line-through decoration-ink-3/40"
+              className="min-w-0 flex-1 break-words text-control leading-5 text-ink-3 line-through decoration-ink-3"
               dir="auto"
             >
               {oldText}
@@ -166,7 +159,7 @@ function MemoryBody({ call }: { call: ToolRowProps["call"] }) {
           </div>
         ) : null}
         {nextText ? (
-          <div className="flex items-start gap-2 bg-ok-soft/60 px-3 py-2.5">
+          <div className="flex items-start gap-2 bg-ok-soft px-3 py-2.5">
             <span aria-hidden="true" className="shrink-0 font-mono text-xs font-semibold leading-5 text-ok">
               +
             </span>
@@ -184,7 +177,7 @@ function MemoryBody({ call }: { call: ToolRowProps["call"] }) {
       return null;
     }
     return (
-      <BodyRow className="mt-1 border-danger/30 bg-danger-soft/50">
+      <BodyRow className="mt-1 border-danger/30 bg-danger-soft">
         <div className="flex items-start gap-2">
           <Trash2 aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-danger" />
           <p className="min-w-0 flex-1 break-words text-control leading-relaxed text-ink-2" dir="auto">
@@ -218,11 +211,11 @@ function MemoryBody({ call }: { call: ToolRowProps["call"] }) {
           </p>
           {item.procedure || item.host ? (
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-              {item.procedure ? <KindBadge kind="procedure" /> : null}
+              {item.procedure ? <KindBadge kind="procedure" t={t} /> : null}
               {item.host ? (
-                <span className="rounded-full bg-surface-2 px-2 py-0.5 font-mono text-xs leading-4 text-ink-2">
+                <Badge mono size="xs" tone="neutral">
                   {item.host}
-                </span>
+                </Badge>
               ) : null}
             </div>
           ) : null}
@@ -235,7 +228,7 @@ function MemoryBody({ call }: { call: ToolRowProps["call"] }) {
 export const memoryView: ToolView = {
   Icon: BookUser,
   iconFor: ({ call }) => {
-    const Icon = ACTION_ICONS[actionOf(call)] ?? BookUser;
+    const Icon = MEMORY_ICONS[memoryActionOf(call)] ?? BookUser;
     return <Icon aria-hidden="true" className="size-3 shrink-0" />;
   },
   label: ({ call, t }) => labelKey(call, t),
@@ -246,7 +239,7 @@ export const memoryView: ToolView = {
     if (call.status !== "ok") {
       return null;
     }
-    switch (actionOf(call)) {
+    switch (memoryActionOf(call)) {
       case "save":
         return t("ai_memory_saved");
       case "update":
@@ -259,17 +252,19 @@ export const memoryView: ToolView = {
         return (call.n ?? 0) > 0 ? t("ai_memory_hits", { n: String(call.n ?? 0) }) : null;
     }
   },
-  Content: ({ call }) => <MemoryBody call={call} />,
+  Content: ({ call, t }) => <MemoryBody call={call} t={t} />,
   expandable: ({ call }) => {
-    const action = actionOf(call);
-    if (action === "save" || action === "reinforce") {
+    const action = memoryActionOf(call);
+    if (action === "save" || action === "reinforce" || action === "forget") {
       return Boolean(detailOf(call).trim() || (call.text ?? "").trim());
     }
     if (action === "update") {
-      return Boolean((call.text ?? "").trim() || String(call.args?.target ?? "").trim() || call.label);
-    }
-    if (action === "forget") {
-      return Boolean(detailOf(call).trim() || (call.text ?? "").trim());
+      return Boolean(
+        (call.text ?? "").trim() ||
+          String(call.args?.target ?? "").trim() ||
+          String(call.args?.content ?? "").trim() ||
+          call.label,
+      );
     }
     return (call.text ?? "").split("\n").some((line) => line.trim());
   },

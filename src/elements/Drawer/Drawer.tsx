@@ -1,19 +1,28 @@
 import { X } from "lucide-react";
-import { type ReactNode, type RefObject, useState } from "react";
+import { type ReactNode, type Ref, useCallback, useState } from "react";
 
-import { useScrollLock } from "../../hooks/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { cn, ICON_BTN } from "../../styles/index.ts";
+import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { useDialogFocus } from "../../hooks/useDialogFocus.ts";
+import { useExitPresence } from "../../hooks/useExitPresence.ts";
+import { useScrollLock } from "../../hooks/useScrollLock.ts";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
 import { OverlayPanelContext } from "./overlayPanel.ts";
 
 export interface DrawerProps {
   /** The slide-in panel's title (rendered in the header row) */
   title: string;
   onClose: () => void;
+  /** Controlled open state (drives internal exit presence); omit to keep the
+   *  legacy host-mounted mode where the host keeps the drawer mounted through
+   *  its exit window and passes `closing` */
+  open?: boolean;
   /** True while the exit animation plays — switches the slide/fade classes */
   closing?: boolean;
-  /** Ref for the panel element */
-  ref?: RefObject<HTMLDivElement | null>;
+  /** Opt-out dismissal (default true; false swallows Escape and disables scrim click) */
+  dismissible?: boolean;
+  /** Ref for the inner `role="dialog"` panel element */
+  ref?: Ref<HTMLDivElement>;
   /** Panel width classes (default max-w-3xl full-width rail) */
   className?: string;
   /** Accessible label for the dialog (defaults to the title) */
@@ -25,51 +34,93 @@ export interface DrawerProps {
 
 /** The family slide-in drawer: paper rail (`bg-bg`, `shadow-pop`) on the
  *  inline-end edge, `--drawer-shift` RTL-aware slide (`slide-in-inline` /
- *  `slide-out-inline`), `bg-scrim-modal` veil, z-60 tier. */
-export function Drawer({ title, onClose, closing = false, ref, className, label, closeLabel, children }: DrawerProps) {
+ *  `slide-out-inline`), `bg-scrim-modal` veil, z-60 tier. `role="dialog"`
+ *  lives on the inner panel (never the full-screen scrim wrapper), Escape and
+ *  Tab trapping ride `useDialogFocus` (the shared overlay stack), and dialogs
+ *  rendered in its React tree portal into `data-zjs-overlay-panel`. */
+export function Drawer({
+  title,
+  onClose,
+  open,
+  closing = false,
+  dismissible = true,
+  ref,
+  className,
+  label,
+  closeLabel,
+  children,
+}: DrawerProps) {
   const t = useZjT();
   const closeText = closeLabel ?? t("misc.close");
-  const [panel, setPanel] = useState<HTMLElement | null>(null);
-  useScrollLock(!closing);
+  const presence = useExitPresence(open ?? true);
+  const render = open !== undefined ? presence.render : true;
+  const isClosing = Boolean(closing) || (open !== undefined && presence.closing);
+  const active = render && !isClosing;
+  const [panelNode, setPanelNode] = useState<HTMLDivElement | null>(null);
+  const escapeClose = dismissible && onClose ? () => onClose() : undefined;
+  const focusRef = useDialogFocus<HTMLDivElement>(active, {
+    onEscape: escapeClose,
+    escapeEnabled: true,
+  });
+  useScrollLock(active);
+
+  const setPanelRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      focusRef.current = node;
+      setPanelNode(node);
+      if (typeof ref === "function") {
+        ref(node);
+      } else if (ref) {
+        (ref as { current: HTMLDivElement | null }).current = node;
+      }
+    },
+    [focusRef, ref],
+  );
+
+  if (!render) return null;
+
   return (
     <div
-      aria-label={label ?? title}
-      aria-modal="true"
-      className={cn("fixed inset-0 z-60", closing && "pointer-events-none")}
-      inert={closing}
-      ref={ref}
-      role="dialog"
-      tabIndex={-1}
+      className={cn("fixed inset-0 z-60", isClosing && "pointer-events-none")}
+      inert={isClosing || undefined}
+      role="presentation"
     >
-      <button
-        aria-label={closeText}
+      <div
+        aria-hidden="true"
         className={cn(
-          "absolute inset-0 cursor-default bg-scrim-modal backdrop-blur-scrim",
-          closing ? "animate-fade-out" : "animate-fade-in",
+          "absolute inset-0 bg-scrim-modal backdrop-blur-scrim",
+          isClosing ? "animate-fade-out" : "animate-fade-in",
         )}
-        onClick={onClose}
-        tabIndex={-1}
-        type="button"
+        onMouseDown={(event) => {
+          if (dismissible && onClose && !isClosing && event.target === event.currentTarget) {
+            onClose();
+          }
+        }}
+        role="presentation"
       />
-      <OverlayPanelContext.Provider value={panel}>
-        <div
-          className={cn(
-            "absolute inset-y-0 end-0 flex w-full max-w-3xl flex-col border-s border-line bg-bg shadow-pop",
-            closing ? "animate-slide-out-inline" : "animate-slide-in-inline",
-            className,
-          )}
-          data-zjs-overlay-panel=""
-          ref={setPanel}
-        >
+      <div
+        aria-label={label ?? title}
+        aria-modal="true"
+        className={cn(
+          "absolute inset-y-0 end-0 flex w-full max-w-3xl flex-col border-s border-line bg-bg shadow-pop outline-none",
+          isClosing ? "animate-slide-out-inline" : "animate-slide-in-inline",
+          className,
+        )}
+        data-zjs-overlay-panel=""
+        ref={setPanelRef}
+        role="dialog"
+        tabIndex={-1}
+      >
+        <OverlayPanelContext.Provider value={panelNode}>
           <div className="flex items-center justify-between border-b border-line px-5 py-3">
             <h2 className="font-serif text-lg font-semibold tracking-editorial text-ink">{title}</h2>
-            <button aria-label={closeText} className={ICON_BTN} data-dialog-close="" onClick={onClose} type="button">
-              <X className="size-4.5" />
-            </button>
+            <IconButton label={closeText} data-dialog-close="" onClick={onClose}>
+              <X aria-hidden="true" className="size-4.5" />
+            </IconButton>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-5">{children}</div>
-        </div>
-      </OverlayPanelContext.Provider>
+        </OverlayPanelContext.Provider>
+      </div>
     </div>
   );
 }

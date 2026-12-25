@@ -20,6 +20,8 @@
 
 import { type UIEvent, useCallback, useEffect, useRef, useState } from "react";
 
+import { animateScroll } from "./animateScroll.ts";
+
 export interface TailFollowOptions {
   /** px band from bottom that counts as visually at bottom (default 24) */
   bottomThreshold?: number;
@@ -166,18 +168,28 @@ export function useTailFollow<T extends HTMLElement = HTMLDivElement>(active: bo
       }
       const target = Math.max(0, el.scrollHeight - el.clientHeight);
       if (opts?.smooth === true) {
+        // Signature deceleration tween per frame (DESIGN.md §6): native
+        // behavior:"smooth" silently no-ops in some webviews and ignores
+        // reduced motion. Downward frames keep `following` true (never
+        // misread as upward user detach), and user wheel/touch cancels tween.
         programmaticTopRef.current = null;
-        el.scrollTo({ top: target, behavior: "smooth" });
+        animateScroll(el, { top: target });
+        // Immediately settle the affordance state on click intent — the pill
+        // retracts on press instead of lingering through the glide.
+        commitDistance(0);
+        commitPinned(true);
       } else if (el.scrollTop !== target) {
         programmaticTopRef.current = target;
         el.scrollTop = target;
       } else {
         programmaticTopRef.current = null;
       }
-      prevScrollTopRef.current = el.scrollTop;
-      const distance = Math.max(0, el.scrollHeight - el.scrollTop - el.clientHeight);
-      commitDistance(distance);
-      commitPinned(distance <= thresholdsRef.current.bottomThreshold);
+      if (opts?.smooth !== true) {
+        prevScrollTopRef.current = el.scrollTop;
+        const distance = Math.max(0, el.scrollHeight - el.scrollTop - el.clientHeight);
+        commitDistance(distance);
+        commitPinned(distance <= thresholdsRef.current.bottomThreshold);
+      }
     },
     [commitDistance, commitFollowing, commitPinned],
   );

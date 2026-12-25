@@ -1,6 +1,7 @@
 import { Check, CircleAlert, CircleStop } from "lucide-react";
 
-import { cn } from "../../styles/index.ts";
+import { Badge } from "../../atoms/Badge/Badge.tsx";
+import { cn } from "../../styles/cn.ts";
 import { PingDot } from "./PingDot.tsx";
 
 export type PhaseStripState = "streaming" | "awaiting" | "done" | "stopped" | "error";
@@ -51,8 +52,8 @@ export function PhaseStrip({ segments, current, state = "streaming", className }
                   "h-px w-5 rounded-full transition-colors dur-slow",
                   index <= active && (done || failed || index - 1 < active)
                     ? state === "error" && index === active + 1
-                      ? "bg-warning/60"
-                      : "bg-accent-strong/60"
+                      ? "bg-warning"
+                      : "bg-accent-strong"
                     : "bg-line",
                 )}
               />
@@ -61,10 +62,14 @@ export function PhaseStrip({ segments, current, state = "streaming", className }
             {isActive ? (
               /* current stage wears one quiet soft-gold pill (-my-0.5 keeps
                  the strip's outer line height identical in every state) */
-              <span className="-my-0.5 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2 py-0.5 font-medium whitespace-nowrap text-accent">
+              <Badge
+                className="-my-0.5 min-h-0 gap-1.5 px-2 py-0.5 leading-4 whitespace-nowrap"
+                tone="accent"
+                variant="soft"
+              >
                 <PingDot live={live} />
                 {segment.label}
-              </span>
+              </Badge>
             ) : isDone ? (
               <>
                 <Check aria-hidden="true" className="size-3.5 shrink-0 text-ok" />

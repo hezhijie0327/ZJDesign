@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 
 export interface DescriptionsItem {
   label: ReactNode;
@@ -17,34 +17,45 @@ export interface DescriptionsProps {
 }
 
 /** Descriptions: the key–value ledger — label column muted, value column
- *  ink, on a hairline grid. The document/fact-sheet face. Column tiers key
- *  off the container the ledger actually gets (it embeds inside cards,
- *  sheets and split panes), not the viewport. */
+ *  ink, on a hairline grid. Column tiers key off the container (`@sm` / `@lg`)
+ *  the ledger actually gets, and row hairlines use column-aware `nth-child`
+ *  first-row resets instead of `divide-y` + `i % 2` (which sliced a hairline
+ *  across half the first row and used physical `border-l`). Logical
+ *  `text-end` / `text-start` only. */
 export function Descriptions({ items, columns = 2, bordered = true, className }: DescriptionsProps) {
+  const firstRowReset =
+    columns === 1
+      ? "[&>*:first-child]:border-t-0"
+      : columns === 2
+        ? "@sm:[&>*:nth-child(-n+2)]:border-t-0 [&>*:first-child]:border-t-0"
+        : "@sm:[&>*:nth-child(-n+2)]:border-t-0 @lg:[&>*:nth-child(-n+3)]:border-t-0 [&>*:first-child]:border-t-0";
+
+  // `@container` sits on the outer w-full block, never on `<dl>` itself: an inline-size
+  // query container's own intrinsic inline size is 0, which collapsed flex-item `<dl>`
+  // to width 0 while its columns overflowed (and left `<dd>` querying a 0px container).
   return (
-    <dl
-      className={cn(
-        "@container grid gap-x-8",
-        columns === 1 && "grid-cols-1",
-        columns === 2 && "@sm:grid-cols-2",
-        columns === 3 && "@sm:grid-cols-2 @lg:grid-cols-3",
-        bordered && "overflow-hidden rounded-xl border border-line",
-        bordered ? "divide-y divide-line/70" : "gap-y-3",
-        className,
-      )}
-    >
-      {items.map((item, i) => (
-        <div
-          className={cn(
-            "flex items-baseline gap-3 px-4 py-2.5",
-            bordered && i % 2 === 1 && "@sm:border-l @sm:border-line/70",
-          )}
-          key={i}
-        >
-          <dt className="shrink-0 text-xs text-ink-3">{item.label}</dt>
-          <dd className="min-w-0 flex-1 text-right text-sm text-ink @sm:text-left">{item.value}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className="w-full min-w-0 @container">
+      <dl
+        className={cn(
+          "grid gap-x-8",
+          columns === 1 && "grid-cols-1",
+          columns === 2 && "@sm:grid-cols-2",
+          columns === 3 && "@sm:grid-cols-2 @lg:grid-cols-3",
+          bordered && "overflow-hidden rounded-xl border border-line",
+          bordered ? firstRowReset : "gap-y-3",
+          className,
+        )}
+      >
+        {items.map((item, i) => (
+          <div
+            className={cn("flex min-w-0 items-baseline gap-3 px-4 py-2.5", bordered && "border-t border-line/70")}
+            key={i}
+          >
+            <dt className="shrink-0 text-xs text-ink-3">{item.label}</dt>
+            <dd className="min-w-0 flex-1 break-words text-end text-sm text-ink @sm:text-start">{item.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }

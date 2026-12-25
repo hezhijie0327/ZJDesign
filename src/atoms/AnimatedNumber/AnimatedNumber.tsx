@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { useMotionAllowed } from "../../hooks/motion.ts";
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 
 export interface AnimatedNumberProps {
   /** The target number */

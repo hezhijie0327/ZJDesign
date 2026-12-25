@@ -1,58 +1,102 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-/** The results presentation domain: the wire contract slice, the card
- *  primitives, the category grids, the image group, the answers tier and
- *  the debug panels — ZJSearch is the first consumer; hosts pass their own
- *  translator (AiTranslate) and wire the two React seams
- *  (ResultsSettingsProvider / CacheUrlProvider) around the results area. */
-
-export * from "./AppsGrid.tsx";
-export * from "./answers/AnswerSurface.tsx";
-export * from "./answers/Answers.tsx";
+/** The results presentation domain — curated explicit exports to physical modules. */
+export type { AiTranslate } from "../ai/types.ts";
+export { AppsGrid } from "./AppsGrid.tsx";
+export type { AnswerSurfaceData } from "./answers/AnswerSurface.tsx";
+export { AnswerSurface } from "./answers/AnswerSurface.tsx";
+export { Answers } from "./answers/Answers.tsx";
 export { ANSWER_CELL, ANSWER_HIGHLIGHT } from "./answers/answerStyles.ts";
-export * from "./answers/Calculator.tsx";
-export * from "./answers/DirectAnswer.tsx";
-export * from "./answers/DirectAnswerCard.tsx";
-export * from "./answers/Stock.tsx";
-export * from "./answers/Translations.tsx";
-export * from "./answers/UnitConverter.tsx";
-export * from "./answers/Weather.tsx";
-export * from "./CacheUrlProvider.tsx";
-export * from "./CardList.tsx";
+export type { CalculatorAnswerProps } from "./answers/CalculatorAnswer.tsx";
+export { CalculatorAnswer } from "./answers/CalculatorAnswer.tsx";
+export { DirectAnswerCard } from "./answers/DirectAnswerCard.tsx";
+export { StockAnswer } from "./answers/StockAnswer.tsx";
+export { TranslationsAnswer } from "./answers/TranslationsAnswer.tsx";
+export { UnitConverterAnswer } from "./answers/UnitConverterAnswer.tsx";
+export { WeatherAnswer } from "./answers/WeatherAnswer.tsx";
+export { CacheUrlProvider, useCacheUrl } from "./CacheUrlProvider.tsx";
+export { CardList, entriesOf } from "./CardList.tsx";
+export { CATEGORY_ICONS, CategoryIcon } from "./CategoryIcon.tsx";
+export { Corrections } from "./Corrections.tsx";
 export { tryEvaluateExpression } from "./calculator.ts";
-export * from "./cardParts.tsx";
-export { RESULT_CARD } from "./cardParts.tsx";
-export * from "./cards/CodeCard.tsx";
-export * from "./cards/DefaultCard.tsx";
-export * from "./cards/DictionaryCard.tsx";
-export * from "./cards/FileCard.tsx";
-export * from "./cards/KeyValueCard.tsx";
-export * from "./cards/PackageCard.tsx";
-export * from "./cards/PaperCard.tsx";
-export * from "./cards/ProductCard.tsx";
-export * from "./cards/ResultCard.tsx";
-export * from "./cards/TorrentCard.tsx";
-export * from "./cards/VideoCard.tsx";
-export * from "./DebugPanels.tsx";
-export * from "./EmptyStates.tsx";
-export * from "./FilesGrid.tsx";
-export * from "./GroupHeader.tsx";
-export * from "./InfiniteScroll.tsx";
-export * from "./Infobox.tsx";
-export { CATEGORY_ICONS, CategoryIcon } from "./icons.tsx";
-export * from "./image/ImageGrid.tsx";
-export * from "./image/Lightbox.tsx";
-export * from "./layout.ts";
-export * from "./MixedFlow.tsx";
-export * from "./MusicGrid.tsx";
-export * from "./PackageGrid.tsx";
-export * from "./PosterGrid.tsx";
-export * from "./ProductGrid.tsx";
-export * from "./ResultRow.tsx";
-export * from "./ResultsView.tsx";
-export * from "./Sidebar.tsx";
-export * from "./SuggestionsBox.tsx";
+export type { CardProps, EnginesLineProps } from "./cardParts.tsx";
+export {
+  EmbedFrame,
+  EnginesLine,
+  MediaCollapse,
+  MediaFailedChip,
+  MediaPane,
+  MediaPreview,
+  MetaLine,
+  PrettyUrl,
+  RESULT_CARD,
+  ResultArticle,
+  ResultLink,
+  ResultSkeleton,
+  Thumb,
+  ThumbZoomButton,
+  Title,
+} from "./cardParts.tsx";
+export { CodeResultCard } from "./cards/CodeResultCard.tsx";
+export { DefaultCard } from "./cards/DefaultCard.tsx";
+export { DictionaryCard } from "./cards/DictionaryCard.tsx";
+export { FileCard } from "./cards/FileCard.tsx";
+export { KeyValueCard } from "./cards/KeyValueCard.tsx";
+export { PackageCard } from "./cards/PackageCard.tsx";
+export { PaperCard } from "./cards/PaperCard.tsx";
+export { ProductCard } from "./cards/ProductCard.tsx";
+export { ResultCard } from "./cards/ResultCard.tsx";
+export { TorrentCard } from "./cards/TorrentCard.tsx";
+export { VideoCard } from "./cards/VideoCard.tsx";
+export { DebugPanels } from "./DebugPanels.tsx";
+export { FilesGrid } from "./FilesGrid.tsx";
+export { GroupHeader } from "./GroupHeader.tsx";
+export { InfiniteScrollSentinel } from "./InfiniteScrollSentinel.tsx";
+export { Infobox } from "./Infobox.tsx";
+export type { ImageLightboxProps } from "./image/ImageLightbox.tsx";
+export { ImageLightbox } from "./image/ImageLightbox.tsx";
+export type { ImageResultsGridProps } from "./image/ImageResultsGrid.tsx";
+export { ImageResultsGrid } from "./image/ImageResultsGrid.tsx";
+export type { ResultsLayout } from "./layout.ts";
+export { detectResultsLayout } from "./layout.ts";
+export { MixedFlow } from "./MixedFlow.tsx";
+export { MusicGrid } from "./MusicGrid.tsx";
+export { NoResults } from "./NoResults.tsx";
+export { PackageGrid } from "./PackageGrid.tsx";
+export { PosterGrid } from "./PosterGrid.tsx";
+export { ProductGrid } from "./ProductGrid.tsx";
+export { ResultRow } from "./ResultRow.tsx";
+export { ResultsView } from "./ResultsView.tsx";
+export { Sidebar } from "./Sidebar.tsx";
+export { SuggestionsBox } from "./SuggestionsBox.tsx";
 export { ResultsSettingsProvider, useResultsSettings } from "./settingsContext.tsx";
-export * from "./tileParts.tsx";
-export * from "./types.ts";
-export * from "./VideoGrid.tsx";
+export {
+  TileBadge,
+  TileCell,
+  TileCenterAction,
+  TileCloseAction,
+  TileEngines,
+  TileFavicon,
+  TileMeta,
+  TileMetaAuthor,
+  TileMetaDate,
+  TileMetaViews,
+  TilePlaceholder,
+  TileThumb,
+  TileTitle,
+} from "./tileParts.tsx";
+export type {
+  AiCapability,
+  AnswerData,
+  DirectAnswerData,
+  GlobalData,
+  InfoboxData,
+  LocaleInfo,
+  ResultItem,
+  SearchPageData,
+  StockAnswerPayload,
+  StockSeries,
+  UnitEntry,
+  WeatherItem,
+} from "./types.ts";
+export { VideoGrid } from "./VideoGrid.tsx";

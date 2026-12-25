@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 
 export interface StatisticProps {
   /** The headline value (string keeps full control, number rides AnimatedNumber) */

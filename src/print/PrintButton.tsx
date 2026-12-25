@@ -1,10 +1,11 @@
 import { Printer } from "lucide-react";
 import { useEffect, useRef } from "react";
 
-import { IconButton } from "../atoms/IconButton/index.ts";
-import { useZjT } from "../i18n/index.ts";
-import { cn } from "../styles/index.ts";
-import { type PrintSource, printDocument } from "./print.ts";
+import { IconButton } from "../atoms/IconButton/IconButton.tsx";
+import { useZjT } from "../i18n/context.tsx";
+import { cn } from "../styles/cn.ts";
+import type { PrintSource } from "./print.ts";
+import { printDocument } from "./print.ts";
 
 const DEFAULT_DROP_SELECTORS = [".print-hide", ".zjs-print-hide", "aside"];
 

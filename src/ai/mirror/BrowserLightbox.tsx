@@ -1,26 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-/** The interactive browser session's console takeover, built on the family
-    `MonitorFrame` grammar (ZJKVM console anatomy):
-    - window mode (desktop/tablet): status strip (live/wait chip + mono
-      resolution + countdown / Done / external / picture-fullscreen / close)
-      -> shared tab track -> address control bar -> exact-aspect black media
-      well, centred on the warm paper `--bg` desk inside the modal.
-    - phone portrait window: flush edge-to-edge MonitorFrame, no tab/control
-      bands — black cinema well (`flex-1`) between status strip and bottom
-      `ActionDock`; tabs/sessions/address and keyboard live in `MobileSheet`s.
-    - picture fullscreen & short landscape phones: `MonitorFrame
-      fullscreen immersive` (pure black well + letterboxed picture, all bars
-      hidden) with ONE floating `TOOLBAR` optical-glass pill in the overlay
-      slot that auto-hides on 2.5s non-touch idle while no panel is open.
-    Panels portal INTO the dialog node (`container`) so their z-60/z-90 tiers
-    and Tab scope stay inside this z-100 modal; native fullscreen is requested
-    on `document.documentElement` so portaled panels stay reachable. */
+/** The interactive browser session's console takeover on `MonitorFrame`
+ *  (window / phone portrait dock / picture-fullscreen & compact-landscape
+ *  immersive modes). Escape rides the shared overlay stack via
+ *  `useDialogFocus` `onEscape` (no competing document listener): open
+ *  Popover closes first on stack, MobileSheet / session panels close before
+ *  picture-fullscreen exit and takeover dismissal. */
 
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
   ExternalLink,
   Keyboard as KeyboardIcon,
   Layers,
@@ -31,30 +20,33 @@ import {
 } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Badge } from "../../atoms/Badge/index.ts";
-import { StatusChip } from "../../atoms/Badge/StatusChip.tsx";
-import { Button } from "../../atoms/Button/index.ts";
-import { IconButton } from "../../atoms/IconButton/index.ts";
-import { ActionDock } from "../../elements/ActionDock/index.ts";
-import { Popover } from "../../elements/Popover/index.ts";
-import { useDialogFocus } from "../../hooks/index.ts";
+import { Badge } from "../../atoms/Badge/Badge.tsx";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { BareLink } from "../../atoms/link.tsx";
+import { StatusChip } from "../../atoms/StatusChip/StatusChip.tsx";
+import { ActionDock } from "../../elements/ActionDock/ActionDock.tsx";
+import { useOverlayPanel } from "../../elements/Drawer/overlayPanel.ts";
+import { Popover } from "../../elements/Popover/Popover.tsx";
+import { useDialogFocus } from "../../hooks/useDialogFocus.ts";
 import { useExitPresence } from "../../hooks/useExitPresence.ts";
 import { useIsMobile } from "../../hooks/useIsMobile.ts";
 import { useScrollLock } from "../../hooks/useScrollLock.ts";
-import { useZjT } from "../../i18n/index.ts";
+import { useZjT } from "../../i18n/context.tsx";
 import { MonitorFrame } from "../../media/MonitorFrame.tsx";
 import { MobileSheet } from "../../mobile/MobileSheet.tsx";
-import { cn, ICON_BTN, TOOLBAR, TOOLBAR_DIVIDER } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { ICON_BTN, TOOLBAR, TOOLBAR_DIVIDER } from "../../styles/fragments.ts";
 import type { BrowserInputAction } from "../browserInput.ts";
 import { BrowserKeyboardPanel } from "./BrowserKeyboardPanel.tsx";
 import { BrowserTabsPanel } from "./BrowserTabsPanel.tsx";
+import { MirrorDoneButton } from "./MirrorDoneButton.tsx";
+import type { MirrorSend, MirrorView } from "./mirrorParts.tsx";
 import {
   ActionMark,
   BrowserToolbar,
   FramePlaceholder,
   frameSrc,
-  type MirrorSend,
-  type MirrorView,
   PageTabs,
   resolveSessionId,
   sessionEntries,
@@ -68,16 +60,41 @@ import { useLandscapeCompact } from "./useLandscapeCompact.ts";
 type MirrorPanel = "tabs" | "keyboard" | "sessions";
 type SheetPanel = "tabs" | "keyboard";
 
-/** Map a click on the DISPLAYED frame box to the session's viewport space.
-    The box itself is sized to the frame's exact aspect ratio, so rect maps
-    1:1 with zero letterbox; the space comes from the FRAME's own capture
-    dimensions, never a constant. */
+/** Pure guard for DIRECT TYPING remote key forwarding: never forward keys
+ *  typed into form fields, links, TipTap/contenteditable surfaces or open
+ *  menu/listbox/combobox popups (prevents local AND remote double typing). */
+export function isRemoteForwardBlockedTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  if (target.closest("input, textarea, select, button, a")) return true;
+  if (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || target.getAttribute("contenteditable") === "true")
+  ) {
+    return true;
+  }
+  if (target.closest('[contenteditable="true"], [role="combobox"], [role="listbox"], [role="menu"]')) return true;
+  return false;
+}
+
+export type LightboxEscapeAction = "close-panel" | "exit-fullscreen-native" | "exit-picture-full" | "close-takeover";
+
+/** Pure Escape policy for the takeover stack handler. Unlike the old
+ *  `if (immersive)` branch (where `immersive = pictureFull || compactLandscape`
+ *  made Escape a no-op on compact landscape), compact-landscape Escape with
+ *  no open panel and no picture-fullscreen proceeds to close the takeover. */
+export function resolveLightboxEscapeAction(opts: {
+  activePanel: string | null;
+  nativeFullscreen: boolean;
+  pictureFull: boolean;
+}): LightboxEscapeAction {
+  if (opts.activePanel !== null) return "close-panel";
+  if (opts.nativeFullscreen) return "exit-fullscreen-native";
+  if (opts.pictureFull) return "exit-picture-full";
+  return "close-takeover";
+}
+
 function frameCoords(
-  event: {
-    clientX: number;
-    clientY: number;
-    currentTarget: { getBoundingClientRect(): DOMRect };
-  },
+  event: { clientX: number; clientY: number; currentTarget: { getBoundingClientRect(): DOMRect } },
   spaceW?: number,
   spaceH?: number,
 ): { x: number; y: number } {
@@ -90,10 +107,16 @@ function frameCoords(
   };
 }
 
-/** The takeover's interaction frame: the click/drag surface mapping
-    viewport coordinates onto the session's page. Rendered only for frames
-    that carry bytes; touches outside the fitted picture hit the black well
-    instead and never jump the remote cursor. */
+interface InteractiveDragStart {
+  x1: number;
+  y1: number;
+  /** Pointer-down viewport client coords — tap vs drag travel is measured in
+   *  screen CSS px (never scaled remote viewport px, which inflated 8px to
+   *  ~28px on phones). */
+  clientX: number;
+  clientY: number;
+}
+
 function InteractiveFrame({
   shown,
   send,
@@ -107,16 +130,14 @@ function InteractiveFrame({
   send: (action: BrowserInputAction) => void;
   dialogRef: { current: HTMLDivElement | null };
   suppressClickRef: { current: boolean };
-  dragStartRef: { current: { x1: number; y1: number } | null };
+  dragStartRef: { current: InteractiveDragStart | null };
   setDragTrail: (trail: { x1: number; y1: number; x: number; y: number } | null) => void;
   onImageError: () => void;
 }) {
   return (
-    /* biome-ignore lint/a11y/noStaticElementInteractions: the frame IS the
-       interaction surface -- the click forwards as a viewport coordinate;
-       keyboard users type via the keyboard panel or focused dialog */
     <img
-      alt={shown.title || shown.url}
+      alt=""
+      aria-hidden="true"
       className="block size-full cursor-crosshair touch-none select-none object-contain"
       draggable={false}
       onClick={(event) => {
@@ -130,7 +151,6 @@ function InteractiveFrame({
         dialogRef.current?.focus();
       }}
       onContextMenu={(event) => {
-        // long-press on touch must not open the save-image context menu
         event.preventDefault();
       }}
       onDragStart={(event) => {
@@ -146,9 +166,13 @@ function InteractiveFrame({
           return;
         }
         const { x, y } = frameCoords(event, shown.w, shown.h);
-        dragStartRef.current = { x1: x, y1: y };
+        dragStartRef.current = { x1: x, y1: y, clientX: event.clientX, clientY: event.clientY };
         setDragTrail({ x1: x, y1: y, x, y });
-        event.currentTarget.setPointerCapture(event.pointerId);
+        try {
+          event.currentTarget.setPointerCapture(event.pointerId);
+        } catch {
+          // synthetic events / engines without pointer capture still track state
+        }
       }}
       onPointerMove={(event) => {
         if (!dragStartRef.current) {
@@ -164,14 +188,14 @@ function InteractiveFrame({
         if (!start) {
           return;
         }
-        const { x, y } = frameCoords(event, shown.w, shown.h);
-        if (Math.abs(x - start.x1) + Math.abs(y - start.y1) < 8) {
-          return; // a tap -- the click handler owns it
+        const travel = Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY);
+        if (travel < 8) {
+          return; // tap in client CSS px — click handler owns it
         }
+        const { x, y } = frameCoords(event, shown.w, shown.h);
         suppressClickRef.current = true;
         send({ type: "drag", x1: start.x1, y1: start.y1, x2: x, y2: y });
       }}
-      role="presentation"
       src={frameSrc(shown.img)}
     />
   );
@@ -183,31 +207,23 @@ export interface BrowserLightboxProps {
   tab: string;
   onTab: (id: string) => void;
   view: MirrorView;
-  /** Controlled visibility (default true for legacy callers that mount on
-      open). Closing stays mounted for useExitPresence's default window. */
+  /** Controlled visibility (default true for legacy mount-on-open callers) */
   open?: boolean;
   className?: string;
 }
 
 export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = true, className }: BrowserLightboxProps) {
   const t = useZjT();
+  const overlayPanel = useOverlayPanel();
   const { render, closing } = useExitPresence(open);
-  const dialogFocusRef = useDialogFocus<HTMLDivElement>(render && !closing);
-  useScrollLock(render && !closing);
-  const [dialogNode, setDialogNode] = useState<HTMLDivElement | null>(null);
-  const attachDialog = useCallback(
-    (node: HTMLDivElement | null) => {
-      dialogFocusRef.current = node;
-      setDialogNode(node);
-    },
-    [dialogFocusRef],
-  );
-
   const isMobile = useIsMobile();
   const compactLandscape = useLandscapeCompact();
   const [pictureFull, setPictureFull] = useState(false);
   const immersive = pictureFull || compactLandscape;
   const ownsNativeFsRef = useRef(false);
+  const [activePanel, setActivePanel] = useState<MirrorPanel | null>(null);
+  const activePanelRef = useRef<MirrorPanel | null>(activePanel);
+  activePanelRef.current = activePanel;
 
   const leaveNativeFullscreen = useCallback(() => {
     if (ownsNativeFsRef.current && document.fullscreenElement && typeof document.exitFullscreen === "function") {
@@ -216,8 +232,6 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
     ownsNativeFsRef.current = false;
   }, []);
 
-  // Sync browser-native Esc / fullscreen exit back into window mode without
-  // closing the takeover itself.
   useEffect(() => {
     const onFsChange = () => {
       if (!document.fullscreenElement) {
@@ -231,7 +245,6 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
 
   useEffect(() => () => leaveNativeFullscreen(), [leaveNativeFullscreen]);
 
-  const [activePanel, setActivePanel] = useState<MirrorPanel | null>(null);
   useEffect(() => {
     if (!open) {
       setActivePanel(null);
@@ -246,8 +259,6 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
   }
   const sheetPanel: SheetPanel =
     activePanel === "tabs" || activePanel === "keyboard" ? activePanel : lastSheetRef.current;
-  const activePanelRef = useRef<MirrorPanel | null>(activePanel);
-  activePanelRef.current = activePanel;
 
   const closePanel = useCallback(() => setActivePanel(null), []);
   const onSessionMenuOpenChange = useCallback((next: boolean) => setActivePanel(next ? "sessions" : null), []);
@@ -258,13 +269,9 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
   const enterPictureFull = useCallback(() => {
     setActivePanel(null);
     setPictureFull(true);
-    // Fullscreen the document root (never the dialog subtree) so portaled
-    // Popovers / MobileSheets / Toaster stay inside the fullscreen element.
     if (!document.fullscreenElement && typeof document.documentElement.requestFullscreen === "function") {
       ownsNativeFsRef.current = true;
       void document.documentElement.requestFullscreen().catch(() => {
-        // Native fullscreen rejected (iOS Safari / permissions policy): keep
-        // the visual immersive overlay — it is already fixed inset-0 z-100.
         ownsNativeFsRef.current = false;
       });
     }
@@ -283,6 +290,36 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
     onClose();
   }, [closing, leaveNativeFullscreen, onClose]);
 
+  // Escape owned by the shared overlay stack through useDialogFocus — ONLY
+  // the topmost Escape-owning layer runs; Popovers above close first alone.
+  const handleEscape = useCallback(() => {
+    const action = resolveLightboxEscapeAction({
+      activePanel: activePanelRef.current,
+      nativeFullscreen: Boolean(document.fullscreenElement),
+      pictureFull,
+    });
+    if (action === "close-panel") {
+      setActivePanel(null);
+    } else if (action === "exit-picture-full") {
+      exitPictureFull();
+    } else if (action === "close-takeover") {
+      requestClose();
+    }
+    // exit-fullscreen-native: the browser's native Esc exits fullscreen and
+    // `fullscreenchange` syncs state without closing the takeover.
+  }, [exitPictureFull, pictureFull, requestClose]);
+
+  const dialogFocusRef = useDialogFocus<HTMLDivElement>(render && !closing, { onEscape: handleEscape });
+  useScrollLock(render && !closing);
+  const [dialogNode, setDialogNode] = useState<HTMLDivElement | null>(null);
+  const attachDialog = useCallback(
+    (node: HTMLDivElement | null) => {
+      dialogFocusRef.current = node;
+      setDialogNode(node);
+    },
+    [dialogFocusRef],
+  );
+
   const keyboardAnchorRef = useRef<HTMLButtonElement>(null);
   const immTabsAnchorRef = useRef<HTMLButtonElement>(null);
   const immKeyboardAnchorRef = useRef<HTMLButtonElement>(null);
@@ -294,7 +331,7 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
   const { shown, send } = useMirrorFrame(activeView, activeId);
   const waitLeft = sessions?.lead?.waitLeft ?? (activeId === "lead" ? activeView.waitLeft : undefined);
   const waiting = waitLeft !== undefined;
-  const dragStartRef = useRef<{ x1: number; y1: number } | null>(null);
+  const dragStartRef = useRef<InteractiveDragStart | null>(null);
   const [dragTrail, setDragTrail] = useState<{ x1: number; y1: number; x: number; y: number } | null>(null);
   const suppressClickRef = useRef(false);
   const [frameFailed, setFrameFailed] = useState(!shown.img);
@@ -307,9 +344,6 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
     sendRef.current = send;
   }, [send]);
 
-  // Measure the black media well so the inner picture box keeps the EXACT
-  // frame aspect — both in the fitted window well and on the phone/immersive
-  // black cinema well (letterbox bands belong to the black well, never map).
   const [wellNode, setWellNode] = useState<HTMLDivElement | null>(null);
   const [wellSize, setWellSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
   useEffect(() => {
@@ -329,8 +363,6 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
     return () => ro.disconnect();
   }, [render, wellNode]);
 
-  // Wheel forwarding attaches to the media well (never the monitor bars or
-  // open panels); non-passive so the locked page behind never moves.
   const wheelLock = useRef(0);
   useEffect(() => {
     if (!render || !wellNode) {
@@ -359,10 +391,6 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
     return () => wellNode.removeEventListener("wheel", onWheel);
   }, [render, wellNode]);
 
-  // Immersive floating TOOLBAR auto-hide (ZJKVM contract): mouse/pen move or
-  // any pointerdown/keydown wakes; 2.5s idle hides only on non-touch (or
-  // compact-landscape touch) while no panel is open. Passive listeners never
-  // preventDefault keys meant for the remote page.
   const [chromeAwake, setChromeAwake] = useState(true);
   const idleTimerRef = useRef<number | null>(null);
   const wakeChrome = useCallback(() => {
@@ -402,38 +430,9 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
 
   const chromeHidden = immersive && (!isMobile || compactLandscape) && !chromeAwake && activePanel === null;
 
-  // Escape layering: an open Popover / MobileSheet owns Escape and closes
-  // itself alone; native fullscreen's Esc exits fullscreen alone (handled by
-  // the browser + fullscreenchange); visual-only immersive drops back to
-  // window mode; window mode Escape closes the takeover.
+  // Keep keyboard focus on the dialog across chrome mode switches
   useEffect(() => {
-    if (!render || closing) {
-      return;
-    }
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") {
-        return;
-      }
-      if (activePanelRef.current !== null || document.fullscreenElement) {
-        return;
-      }
-      event.preventDefault();
-      event.stopPropagation();
-      if (immersive) {
-        setPictureFull(false);
-        return;
-      }
-      onClose();
-    };
-    document.addEventListener("keydown", onKey, true);
-    return () => document.removeEventListener("keydown", onKey, true);
-  }, [render, closing, immersive, onClose]);
-
-  // Keep keyboard focus on the dialog when chrome buttons mount/unmount
-  // across mode switches (their activeElement would otherwise drop to body
-  // and stop reaching the dialog's key forwarding handler).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: refocus the dialog when a mode switch unmounts the focused chrome button
-  useEffect(() => {
+    void immersive; // mode switch unmounts focused chrome buttons -> refocus dialog
     if (!render || closing) return;
     const dialog = dialogFocusRef.current;
     if (dialog && !dialog.contains(document.activeElement)) {
@@ -441,42 +440,20 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
     }
   }, [immersive, render, closing, dialogFocusRef]);
 
-  const forward: MirrorSend = useCallback(
-    async (action) => {
-      return send(action);
-    },
-    [send],
-  );
+  const forward: MirrorSend = useCallback(async (action) => send(action), [send]);
   const sendFrameInput = (action: BrowserInputAction) => {
     void send(action);
   };
 
-  const finishAndClose = () => {
-    void send({ session: "lead", type: "done" });
-    requestClose();
-  };
-
-  const handleDockSelect = (key: string) => {
-    if (key === "tabs" || key === "keyboard") {
-      togglePanel(key);
-      return;
-    }
-    if (key === "back" || key === "forward" || key === "reload") {
-      void send({ type: key });
-    }
-  };
-
-  // DIRECT TYPING: with the takeover focused, keys land on the session's
-  // page; interactive targets and nested dialogs (MobileSheet) compose locally.
   const onDialogKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (closing || event.nativeEvent.isComposing) {
+    if (closing || event.nativeEvent.isComposing || event.keyCode === 229) {
       return;
     }
-    const target = event.target as HTMLElement;
-    if (target.closest("input, textarea, select, button, a")) {
+    const target = event.target;
+    if (isRemoteForwardBlockedTarget(target)) {
       return;
     }
-    const ownerDialog = target.closest('[role="dialog"]');
+    const ownerDialog = target instanceof Element ? target.closest('[role="dialog"]') : null;
     if (ownerDialog && ownerDialog !== event.currentTarget) {
       return;
     }
@@ -519,21 +496,23 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
     />
   );
 
-  const doneButton = waiting ? (
-    <Button
-      className="h-9 shrink-0 px-3"
-      onClick={finishAndClose}
-      size="sm"
-      title={t("ai_browser_done_hint")}
-      variant="primary"
-    >
-      <Check aria-hidden="true" className="size-3.5" />
-      {t("ai_browser_done")}
-    </Button>
-  ) : null;
+  const renderDoneButton = (extraClass = "") =>
+    waiting ? (
+      <MirrorDoneButton
+        closeAfter={true}
+        hint={t("ai_browser_done_hint")}
+        label={t("ai_browser_done")}
+        onCloseAfter={requestClose}
+        send={send}
+        session="lead"
+        variant="primary"
+        className={extraClass || undefined}
+      />
+    ) : null;
 
-  const pictureFullButton = (
+  const renderPictureFullButton = (cls = "shrink-0") => (
     <IconButton
+      className={cls}
       label={pictureFull ? t("ai_browser_picture_full_exit") : t("ai_browser_picture_full")}
       onClick={pictureFull ? exitPictureFull : enterPictureFull}
       shape="square"
@@ -558,8 +537,7 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
   );
   const keyboardPanel = <BrowserKeyboardPanel send={send} />;
 
-  // Immersive floating TOOLBAR pill — the ONLY chrome over pixels, and it
-  // yields entirely on idle.
+  const doneButton = renderDoneButton();
   const immersiveChrome: ReactNode = immersive ? (
     <div className="flex justify-center px-3 pt-3">
       <div
@@ -574,69 +552,70 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
         role="toolbar"
       >
         <span className="hidden shrink-0 items-center md:inline-flex">{statusChip}</span>
-        <IconButton label={t("ai_browser_back")} onClick={() => void send({ type: "back" })} className="shrink-0">
+        <IconButton
+          className="shrink-0"
+          label={t("ai_browser_back")}
+          onClick={() => void send({ type: "back" })}
+          shape="square"
+        >
           <ArrowLeft aria-hidden="true" className="size-4" />
         </IconButton>
         <IconButton
+          className="hidden shrink-0 sm:grid"
           label={t("ai_browser_forward")}
           onClick={() => void send({ type: "forward" })}
-          className="hidden shrink-0 sm:grid"
+          shape="square"
         >
           <ArrowRight aria-hidden="true" className="size-4" />
         </IconButton>
         <IconButton
+          className="hidden shrink-0 sm:grid"
           label={t("ai_browser_reload")}
           onClick={() => void send({ type: "reload" })}
-          className="hidden shrink-0 sm:grid"
+          shape="square"
         >
           <RotateCcw aria-hidden="true" className="size-4" />
         </IconButton>
         <span aria-hidden="true" className={TOOLBAR_DIVIDER} />
         <IconButton
           ref={immTabsAnchorRef}
-          label={panelTitles.tabs}
-          active={activePanel === "tabs"}
-          expanded={activePanel === "tabs"}
-          onClick={() => togglePanel("tabs")}
           className="shrink-0"
+          expanded={activePanel === "tabs"}
+          label={panelTitles.tabs}
+          onClick={() => togglePanel("tabs")}
         >
           <Layers aria-hidden="true" className="size-4" />
         </IconButton>
         <IconButton
           ref={immKeyboardAnchorRef}
-          label={panelTitles.keyboard}
-          active={activePanel === "keyboard"}
-          expanded={activePanel === "keyboard"}
-          onClick={() => togglePanel("keyboard")}
           className="shrink-0"
+          expanded={activePanel === "keyboard"}
+          label={panelTitles.keyboard}
+          onClick={() => togglePanel("keyboard")}
         >
           <KeyboardIcon aria-hidden="true" className="size-4" />
         </IconButton>
         {shown.url ? (
-          <a
+          <BareLink
             aria-label={t("open_source")}
-            className={cn(ICON_BTN, "hidden shrink-0 lg:inline-flex")}
+            className={cn(ICON_BTN, "hidden shrink-0 rounded-field lg:grid")}
             href={shown.url}
-            rel="noreferrer"
+            rel="noopener noreferrer"
             target="_blank"
             title={shown.url}
           >
             <ExternalLink aria-hidden="true" className="size-4" />
-          </a>
+          </BareLink>
         ) : null}
         {doneButton ? <span className="mx-0.5 inline-flex shrink-0">{doneButton}</span> : null}
+        {renderPictureFullButton()}
         <IconButton
-          label={pictureFull ? t("ai_browser_picture_full_exit") : t("ai_browser_picture_full")}
-          onClick={pictureFull ? exitPictureFull : enterPictureFull}
           className="shrink-0"
+          data-dialog-close=""
+          label={t("ai_browser_close")}
+          onClick={requestClose}
+          shape="square"
         >
-          {pictureFull ? (
-            <Minimize2 aria-hidden="true" className="size-4" />
-          ) : (
-            <Maximize2 aria-hidden="true" className="size-4" />
-          )}
-        </IconButton>
-        <IconButton label={t("ai_browser_close")} data-dialog-close="" onClick={requestClose} className="shrink-0">
           <X aria-hidden="true" className="size-4" />
         </IconButton>
       </div>
@@ -655,8 +634,7 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
       role="presentation"
       onMouseDown={(event) => {
         if (closing || event.target !== event.currentTarget) return;
-        // One click outside an open panel dismisses THAT panel first, never
-        // both the panel and the takeover at once.
+        // One outside click dismisses an open panel first, never both layers.
         if (activePanelRef.current !== null) {
           setActivePanel(null);
           return;
@@ -672,8 +650,6 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
           phoneWindow || immersive
             ? "h-dvh w-screen max-w-none rounded-none"
             : "h-[calc(100dvh-1.5rem)] w-[calc(100vw-1.5rem)] max-w-[96rem] rounded-card sm:h-[calc(100dvh-3rem)] sm:w-[calc(100vw-3rem)]",
-          // Opacity-only motion: a transform animation on the dialog would
-          // become the containing block for `container`-portaled fixed panels.
           closing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
           className,
         )}
@@ -711,7 +687,15 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
                 <ActionDock
                   activeKey={activePanel}
                   label={t("ai_browser_live")}
-                  onSelect={handleDockSelect}
+                  onSelect={(key) => {
+                    if (key === "tabs" || key === "keyboard") {
+                      togglePanel(key);
+                      return;
+                    }
+                    if (key === "back" || key === "forward" || key === "reload") {
+                      void send({ type: key });
+                    }
+                  }}
                   items={[
                     { key: "back", label: t("ai_browser_act_back"), icon: <ArrowLeft /> },
                     { key: "forward", label: t("ai_browser_act_forward"), icon: <ArrowRight /> },
@@ -763,19 +747,19 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
                 ) : null}
                 {doneButton}
                 {shown.url ? (
-                  <a
+                  <BareLink
                     aria-label={t("open_source")}
-                    className={cn(ICON_BTN, "hidden shrink-0 rounded-field sm:inline-flex")}
+                    className={cn(ICON_BTN, "hidden shrink-0 rounded-field sm:grid")}
                     href={shown.url}
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     target="_blank"
                     title={shown.url}
                   >
                     <ExternalLink aria-hidden="true" className="size-4" />
-                  </a>
+                  </BareLink>
                 ) : null}
-                {pictureFullButton}
-                <IconButton label={t("ai_browser_close")} data-dialog-close="" onClick={requestClose} shape="square">
+                {renderPictureFullButton()}
+                <IconButton data-dialog-close="" label={t("ai_browser_close")} onClick={requestClose} shape="square">
                   <X aria-hidden="true" className="size-4" />
                 </IconButton>
               </>
@@ -784,12 +768,8 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
               !isMobile && pageTabs ? (
                 <PageTabs
                   className="px-2 py-1"
-                  onClose={(index) => {
-                    void send({ type: "close_tab", index });
-                  }}
-                  onPick={(index) => {
-                    void send({ type: "switch_tab", index });
-                  }}
+                  onClose={(index) => void send({ type: "close_tab", index })}
+                  onPick={(index) => void send({ type: "switch_tab", index })}
                   tabs={pageTabs}
                 />
               ) : undefined
@@ -811,9 +791,7 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
                     <InteractiveFrame
                       dialogRef={dialogFocusRef}
                       dragStartRef={dragStartRef}
-                      onImageError={() => {
-                        setFrameFailed(true);
-                      }}
+                      onImageError={() => setFrameFailed(true)}
                       send={sendFrameInput}
                       setDragTrail={setDragTrail}
                       shown={shown}
@@ -848,7 +826,6 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
           </MonitorFrame>
         </div>
 
-        {/* Desktop window keyboard panel (status/control seams never float) */}
         {!isMobile && !immersive ? (
           <Popover
             align="end"
@@ -865,7 +842,6 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
           </Popover>
         ) : null}
 
-        {/* Immersive floating pill panels (desktop/keyboard-pointer branch) */}
         {immersive && !isMobile ? (
           <>
             <Popover
@@ -897,7 +873,6 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
           </>
         ) : null}
 
-        {/* Phone bottom sheets (both window dock and immersive pill triggers) */}
         {isMobile ? (
           <MobileSheet
             closeLabel={t("misc.close")}
@@ -912,6 +887,6 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
         ) : null}
       </div>
     </div>,
-    document.body,
+    overlayPanel ?? document.body,
   );
 }

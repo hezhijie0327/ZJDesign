@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { CARD, cn, EYEBROW } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { CARD, EYEBROW } from "../../styles/fragments.ts";
 
 export interface BlockProps {
   children: ReactNode;

@@ -1,4 +1,4 @@
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 
 export interface RingProgressProps {
   /** Current value (0..max) */

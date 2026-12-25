@@ -1,6 +1,2 @@
-export {
-  ChatMenu,
-  type ChatMenuItem,
-  type ChatMenuProps,
-  resolveChatMenuItems,
-} from "./ChatMenu.tsx";
+export type { ChatMenuItem, ChatMenuProps } from "./ChatMenu.tsx";
+export { ChatMenu, resolveChatMenuItems } from "./ChatMenu.tsx";

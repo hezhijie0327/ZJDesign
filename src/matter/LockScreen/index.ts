@@ -1,1 +1,2 @@
-export { LockScreen, type LockScreenLabels, type LockScreenProps } from "./LockScreen.tsx";
+export type { LockScreenLabels, LockScreenProps } from "./LockScreen.tsx";
+export { LockScreen } from "./LockScreen.tsx";

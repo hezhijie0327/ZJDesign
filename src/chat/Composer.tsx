@@ -1,22 +1,23 @@
-import { ChevronDown, Paperclip, Plus, Send, Square } from "lucide-react";
-import { type KeyboardEvent, lazy, type ReactNode, type RefObject, Suspense, useRef, useState } from "react";
+import { Paperclip, Plus } from "lucide-react";
+import { type KeyboardEvent, type ReactNode, type RefObject, useCallback, useId, useRef, useState } from "react";
 
-import { AutoGrowTextarea } from "../atoms/AutoGrowTextarea/index.ts";
-import { IconButton } from "../atoms/IconButton/index.ts";
-import { Kbd } from "../atoms/Kbd/index.ts";
-import { Tooltip } from "../elements/Tooltip/index.ts";
-import { useZjT } from "../i18n/index.ts";
-import { cn, PRESS, SEND_BTN_STOP } from "../styles/index.ts";
+import { IconButton } from "../atoms/IconButton/IconButton.tsx";
+import { Kbd } from "../atoms/Kbd/Kbd.tsx";
+import { Tooltip } from "../elements/Tooltip/Tooltip.tsx";
+import { useZjT } from "../i18n/context.tsx";
+import { cn } from "../styles/cn.ts";
 import type { ChatAction } from "./ChatActions.tsx";
-import { type ChatAttachment, ChatAttachments } from "./ChatAttachments.tsx";
-import { ChatMenu } from "./ChatMenu/index.ts";
+import type { ChatAttachment } from "./ChatAttachments.tsx";
+import { ChatAttachments } from "./ChatAttachments.tsx";
+import { ChatFieldEditor } from "./ChatFieldEditor.tsx";
+import { ChatMenu } from "./ChatMenu/ChatMenu.tsx";
 import { ComposerShell } from "./ComposerShell.tsx";
-import { ModelSelect, type ModelSelectOption, type ModelSelectProps } from "./ModelSelect/index.ts";
+import type { ModelSelectOption, ModelSelectProps } from "./ModelSelect/ModelSelect.tsx";
+import { ModelSelect } from "./ModelSelect/ModelSelect.tsx";
+import type { SendKeyBehavior } from "./SendButton/SendButton.tsx";
+import { readStoredSendKey, SEND_KEY_STORAGE, SendButton } from "./SendButton/SendButton.tsx";
 
 /** Lazily mounted rich surface on TipTapEditor — static ./chat stays free of TipTap. */
-const LazyChatComposerEditor = lazy(() =>
-  import("../editor/ChatComposerEditor.tsx").then((module) => ({ default: module.ChatComposerEditor })),
-);
 
 export interface ComposerLabels {
   send?: string;
@@ -25,9 +26,6 @@ export interface ComposerLabels {
   attach?: string;
   uploading?: string;
 }
-
-/** Which key commits the composer: plain Enter, Shift+Enter, or Cmd/Ctrl+Enter. */
-export type SendKeyBehavior = "enter-send" | "shift-enter-send" | "mod-enter-send";
 
 /** Structured placeholder hint segment (text or keycap chips). */
 export interface ComposerHintPart {
@@ -48,178 +46,6 @@ export interface ComposerToolItem {
 export type ComposerModelOption = ModelSelectOption;
 export type ComposerModelSelector = ModelSelectProps;
 
-export interface SendButtonProps {
-  busy?: boolean;
-  onSend?: () => void;
-  onStop?: () => void;
-  disabled?: boolean;
-  labels?: ComposerLabels;
-  /** split mode: a chevron rides the button and a menu toggles send-key behavior. */
-  sendKey?: SendKeyBehavior;
-  onSendKeyChange?: (behavior: SendKeyBehavior) => void;
-  sendKeyLabels?: { enterSend?: string; shiftEnterSend?: string; modEnterSend?: string };
-  sendKeyStorageKey?: string;
-  /** false renders a single round Send stamp without the chevron segment. */
-  split?: boolean;
-  /** Stop stamp tone: solid ink (default, quiet run control) or legacy danger red. */
-  stopTone?: "ink" | "danger";
-  className?: string;
-}
-
-const SEND_KEY_STORAGE = "zj.chat.send-key";
-const LEGACY_SEND_KEY_STORAGE = "zjs.send-key";
-
-function isSendKeyBehavior(value: string | null): value is SendKeyBehavior {
-  return value === "enter-send" || value === "shift-enter-send" || value === "mod-enter-send";
-}
-
-function readStoredSendKey(storageKey: string): SendKeyBehavior {
-  try {
-    const primary = localStorage.getItem(storageKey);
-    if (isSendKeyBehavior(primary)) return primary;
-    if (storageKey === SEND_KEY_STORAGE) {
-      const legacy = localStorage.getItem(LEGACY_SEND_KEY_STORAGE);
-      if (isSendKeyBehavior(legacy)) return legacy;
-    }
-  } catch {
-    /* storage unavailable */
-  }
-  return "enter-send";
-}
-
-/** The send/stop stamps in the family language: an amber Send stamp (split
- *  capsule with the send-key menu by default, or a single round stamp in
- *  `split={false}`) and a solid ink Stop stamp while `busy`. */
-export function SendButton({
-  busy = false,
-  onSend,
-  onStop,
-  disabled,
-  labels,
-  sendKey: controlledKey,
-  onSendKeyChange,
-  sendKeyLabels,
-  sendKeyStorageKey = SEND_KEY_STORAGE,
-  split = true,
-  stopTone = "ink",
-  className,
-}: SendButtonProps) {
-  const t = useZjT();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [internalKey, setInternalKey] = useState<SendKeyBehavior>(() => readStoredSendKey(sendKeyStorageKey));
-  const chevronRef = useRef<HTMLButtonElement | null>(null);
-  const behavior = controlledKey ?? internalKey;
-  const setBehavior = (next: SendKeyBehavior) => {
-    setMenuOpen(false);
-    if (controlledKey === undefined) {
-      setInternalKey(next);
-      try {
-        localStorage.setItem(sendKeyStorageKey, next);
-      } catch {
-        /* storage unavailable */
-      }
-    }
-    onSendKeyChange?.(next);
-  };
-
-  if (busy) {
-    const stopLabel = labels?.stop ?? t("chat.stop");
-    return (
-      <button
-        aria-label={stopLabel}
-        className={cn(
-          stopTone === "ink"
-            ? SEND_BTN_STOP
-            : "grid size-9 shrink-0 place-items-center rounded-full bg-danger text-on-danger shadow-card hover:shadow-pop",
-          PRESS,
-          className,
-        )}
-        title={stopLabel}
-        type="button"
-        onClick={onStop}
-      >
-        <Square aria-hidden="true" className="size-3 fill-current" />
-      </button>
-    );
-  }
-
-  const sendLabel = labels?.send ?? t("chat.send");
-  if (!split) {
-    return (
-      <button
-        aria-label={sendLabel}
-        className={cn(
-          "grid size-9 shrink-0 place-items-center rounded-full bg-accent-strong text-accent-contrast shadow-card transition-colors dur-base hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-40",
-          PRESS,
-          className,
-        )}
-        disabled={disabled}
-        title={sendLabel}
-        type="button"
-        onClick={onSend}
-      >
-        <Send aria-hidden="true" className="size-4" />
-      </button>
-    );
-  }
-
-  const options: Array<{ value: SendKeyBehavior; label: string }> = [
-    { value: "enter-send", label: sendKeyLabels?.enterSend ?? t("chat.sendKey.enter") },
-    { value: "shift-enter-send", label: sendKeyLabels?.shiftEnterSend ?? t("chat.sendKey.shiftEnter") },
-    { value: "mod-enter-send", label: sendKeyLabels?.modEnterSend ?? t("chat.sendKey.cmdEnter") },
-  ];
-
-  return (
-    <div
-      className={cn(
-        "flex h-9 shrink-0 items-stretch overflow-hidden rounded-full bg-accent-strong text-accent-contrast shadow-card transition-colors dur-base hover:bg-accent-strong-hover hover:shadow-pop",
-        disabled && "opacity-50",
-        className,
-      )}
-      data-popup-open={menuOpen ? "" : undefined}
-    >
-      <button
-        aria-label={sendLabel}
-        className="grid h-9 w-10 place-items-center bg-transparent text-accent-contrast disabled:pointer-events-none"
-        disabled={disabled}
-        title={sendLabel}
-        type="button"
-        onClick={onSend}
-      >
-        <Send aria-hidden="true" className="size-4" />
-      </button>
-      <span aria-hidden="true" className="my-2.5 w-px shrink-0 bg-accent-contrast/20" />
-      <button
-        ref={chevronRef}
-        aria-expanded={menuOpen}
-        aria-haspopup="menu"
-        aria-label={t("chat.sendKey.title")}
-        className="grid h-9 w-7 place-items-center bg-transparent text-accent-contrast transition-colors dur-fast hover:bg-accent-contrast/10"
-        title={t("chat.sendKey.title")}
-        type="button"
-        onClick={() => setMenuOpen((open) => !open)}
-      >
-        <ChevronDown aria-hidden="true" className="size-3.5" />
-      </button>
-      <ChatMenu
-        align="end"
-        anchorRef={chevronRef}
-        ariaLabel={t("chat.sendKey.title")}
-        className="w-52"
-        items={options.map((option) => ({
-          key: option.value,
-          label: option.label,
-          selected: behavior === option.value,
-          onClick: () => setBehavior(option.value),
-        }))}
-        open={menuOpen}
-        side="top"
-        onClose={() => setMenuOpen(false)}
-      />
-    </div>
-  );
-}
-
 export interface ComposerProps {
   value: string;
   onValueChange: (value: string) => void;
@@ -231,12 +57,12 @@ export interface ComposerProps {
   /** allow sending (queue / steer) while a run is live; Stop stays pinned beside Send */
   allowSendWhileBusy?: boolean;
   placeholder?: string;
-  /** rich keycap placeholder overlay rendered when value is empty (plain textarea mode) */
+  /** rich keycap placeholder overlay rendered when value is empty (plain text mode) */
   placeholderParts?: readonly ComposerHintPart[];
   ariaLabel?: string;
   sendDisabled?: boolean;
   maxHeight?: number;
-  /** maximum visible rows cap (plain textarea mode) */
+  /** maximum visible rows cap (plain text mode) */
   maxRows?: number;
   /** rich markdown editor on the TipTap engine (lazy-loaded; top format toolbar included) */
   richText?: boolean;
@@ -246,7 +72,7 @@ export interface ComposerProps {
   autoFocus?: boolean;
   /** bottom-left tool toggle buttons (web search, thinking, knowledge…) */
   tools?: readonly ComposerToolItem[];
-  /** bottom-left model selector on elements/Dropdown */
+  /** bottom-left model selector (ModelSelect) */
   model?: ComposerModelSelector;
   /** items of the bottom-left "+" popover menu */
   plusMenuItems?: readonly ChatAction[];
@@ -270,9 +96,11 @@ export interface ComposerProps {
   busyAddons?: ReactNode;
   /** tray content docked above the composer shell */
   above?: ReactNode;
-  /** host / menu key handler runs BEFORE send logic; call preventDefault to consume */
-  onKeyDown?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
-  /** direct ref to the inner input surface (textarea in plain mode, contenteditable div in rich mode) */
+  /** host / menu key handler runs BEFORE send logic (capture phase, before ProseMirror);
+   *  call preventDefault to consume. Receives the key event from either the plain
+   *  text surface or the rich contenteditable. */
+  onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
+  /** direct ref to the inner input surface (textarea while loading, contenteditable div once mounted) */
   inputRef?: RefObject<HTMLTextAreaElement | HTMLDivElement | null>;
   labels?: ComposerLabels;
   sendKey?: SendKeyBehavior;
@@ -294,7 +122,7 @@ function isComposingKey(
 /** The chat composer on ComposerShell: ONE paper card hosting optional top
  *  TipTap format toolbar (richText mode), attachments/header strip, editor,
  *  full bottom toolbar (+ menu, paperclip, tool toggles with glass Tooltips,
- *  model Dropdown, startAddons), context status slot and the gold Send / ink
+ *  ModelSelect, startAddons), context status slot and the gold Send / ink
  *  Stop stamps. IME-safe, host-key-first, and never swallows Enter when sending
  *  is unavailable. */
 export function Composer({
@@ -341,9 +169,9 @@ export function Composer({
   const [internalKey, setInternalKey] = useState<SendKeyBehavior>(() => readStoredSendKey(storageKey));
   const effectiveKey = sendKey ?? internalKey;
   const composingRef = useRef(false);
-  const innerTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [plusOpen, setPlusOpen] = useState(false);
   const plusAnchorRef = useRef<HTMLButtonElement | null>(null);
+  const plusMenuId = useId();
 
   const hasAttachmentContent = hasAttachments ?? Boolean(attachments && attachments.length > 0);
   const hasUploading = (attachments ?? []).some((item) => item.status === "uploading");
@@ -359,14 +187,12 @@ export function Composer({
           .join("")
       : t("chat.composerPlaceholder"));
 
-  const setTextareaRef = (el: HTMLTextAreaElement | null) => {
-    innerTextareaRef.current = el;
-    if (inputRef) inputRef.current = el;
-  };
-
-  const setRichEditableRef = (el: HTMLDivElement | null) => {
-    if (inputRef) inputRef.current = el;
-  };
+  const setSurfaceRef = useCallback(
+    (el: HTMLTextAreaElement | HTMLDivElement | null) => {
+      if (inputRef) inputRef.current = el;
+    },
+    [inputRef],
+  );
 
   const trySend = (alternate = false) => {
     if (busy) {
@@ -445,16 +271,11 @@ export function Composer({
     trySend(false);
   };
 
-  const onTextareaKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+  const onSurfaceKeyDownCapture = (event: KeyboardEvent<HTMLElement>) => {
     onKeyDown?.(event);
     handleCommitKeys(event);
-  };
-
-  const onRichKeyDownCapture = (event: KeyboardEvent<HTMLDivElement>) => {
-    onKeyDown?.(event as unknown as KeyboardEvent<HTMLTextAreaElement>);
-    handleCommitKeys(event);
-    if (event.defaultPrevented && event.key === "Enter") {
-      // consumed Enter must never reach ProseMirror's paragraph split
+    if (event.defaultPrevented) {
+      // consumed keys never reach ProseMirror's newline/hardBreak or host handlers twice
       event.stopPropagation();
     }
   };
@@ -481,6 +302,8 @@ export function Composer({
       <Tooltip content={resolvedPlusLabel}>
         <IconButton
           ref={plusAnchorRef}
+          aria-controls={plusOpen ? plusMenuId : undefined}
+          aria-haspopup="menu"
           expanded={plusOpen}
           label={resolvedPlusLabel}
           size="sm"
@@ -495,20 +318,19 @@ export function Composer({
         anchorRef={plusAnchorRef}
         ariaLabel={resolvedPlusLabel}
         className="w-60"
+        id={plusMenuId}
         items={plusEntries}
-        open={plusOpen}
         onClose={() => setPlusOpen(false)}
+        open={plusOpen}
       />
     </>
   ) : null;
 
   const modelNode = model ? (
     <ModelSelect
-      className="shrink-0"
+      {...model}
+      className={cn("shrink-0", model.className)}
       label={model.label ?? t("chat.composerModel")}
-      onChange={model.onChange}
-      options={model.options}
-      value={model.value}
     />
   ) : null;
 
@@ -538,7 +360,7 @@ export function Composer({
 
   const attachmentsNode =
     attachments && attachments.length > 0 ? (
-      <ChatAttachments items={attachments} onRemove={onRemoveAttachment} />
+      <ChatAttachments density="composer" items={attachments} onRemove={onRemoveAttachment} />
     ) : null;
   const headerNode =
     attachmentsNode || topAddons ? (
@@ -550,6 +372,8 @@ export function Composer({
 
   const showRichPlaceholder = value.length === 0 && Boolean(placeholderParts && placeholderParts.length > 0);
   const editorLabel = ariaLabel ?? placeholderText;
+  const plainMaxHeight =
+    maxHeight !== undefined ? `${maxHeight}px` : maxRows !== undefined ? `calc(${maxRows} * 1.5em + 0.75rem)` : "7rem";
 
   return (
     <ComposerShell
@@ -587,40 +411,45 @@ export function Composer({
       toolbar={toolbarNode}
     >
       {richText ? (
-        <Suspense
-          fallback={
-            <div className="min-h-10 w-full py-1.5 text-base leading-relaxed text-ink-3">{placeholderText}</div>
-          }
-        >
-          <LazyChatComposerEditor
-            autoFocus={autoFocus}
-            editableRef={setRichEditableRef}
-            label={editorLabel}
-            maxHeight={maxHeight ? `${maxHeight}px` : undefined}
-            onChange={onValueChange}
-            onKeyDownCapture={onRichKeyDownCapture}
-            placeholder={placeholderText}
-            toolbar={toolbar}
-            value={value}
-          />
-        </Suspense>
+        <ChatFieldEditor
+          autoFocus={autoFocus}
+          className="w-full min-w-0 [&_.zjs-editor_p:last-child]:mb-0 [&_.zjs-editor_p]:mb-1 [&_.zjs-editor]:px-1 [&_.zjs-editor]:py-1 [&_.zjs-editor]:text-base [&_.zjs-editor]:sm:text-base"
+          compact={false}
+          editableRef={setSurfaceRef}
+          fallbackClassName="min-h-10 px-1 py-1.5 text-base"
+          format="markdown"
+          label={editorLabel}
+          maxHeight={maxHeight ? `${maxHeight}px` : "11rem"}
+          minHeight="2.75rem"
+          onChange={onValueChange}
+          onKeyDownCapture={onSurfaceKeyDownCapture}
+          placeholder={placeholderText}
+          singleLine={false}
+          toolbar={toolbar}
+          toolbarClassName="mb-1.5 -mx-3 -mt-3 rounded-none bg-surface px-2.5 py-1.5"
+          value={value}
+        />
       ) : (
         <div className="relative min-w-0 flex-1">
-          <AutoGrowTextarea
-            aria-label={editorLabel}
-            className="min-h-10 w-full min-w-0 border-0 bg-transparent px-1 py-1.5 text-base leading-relaxed text-ink shadow-none outline-none placeholder:text-ink-3 focus:border-0 focus:ring-0"
-            maxHeight={maxHeight ?? (maxRows ? undefined : 112)}
-            maxRows={maxRows}
-            onChange={(event) => onValueChange(event.target.value)}
+          <ChatFieldEditor
+            autoFocus={autoFocus}
+            className="w-full [&_.zjs-editor]:px-1 [&_.zjs-editor]:py-1.5 [&_.zjs-editor]:text-base"
+            fallbackClassName="min-h-10 px-1 py-1.5 text-base"
+            format="text"
+            label={editorLabel}
+            maxHeight={plainMaxHeight}
+            minHeight="2.5rem"
+            onChange={onValueChange}
             onCompositionEnd={() => {
               composingRef.current = false;
             }}
             onCompositionStart={() => {
               composingRef.current = true;
             }}
-            onKeyDown={onTextareaKeyDown}
+            onKeyDownCapture={onSurfaceKeyDownCapture}
             placeholder={showRichPlaceholder ? "" : placeholderText}
-            ref={setTextareaRef}
+            singleLine={false}
+            surfaceRef={setSurfaceRef}
             value={value}
           />
           {showRichPlaceholder ? (

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 
 export interface StatTileProps {
   /** The metric's name (the tile's quiet top line) */
@@ -23,7 +23,7 @@ export interface StatTileProps {
     allows.  The family's account/usage surfaces share this one anatomy. */
 export function StatTile({ label, value, unit, icon, mono, title, className }: StatTileProps) {
   return (
-    <div className={cn("rounded-xl border border-line bg-surface px-3 py-2.5", className)}>
+    <div className={cn("rounded-card border border-line bg-surface px-3 py-2.5", className)}>
       <dt className="flex items-center gap-1 text-xs text-ink-3">
         {icon}
         {label}

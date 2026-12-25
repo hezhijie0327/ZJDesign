@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 
-import { CopyButton } from "../../elements/CopyButton/index.ts";
+import { CopyButton } from "../../elements/CopyButton/CopyButton.tsx";
 import { useStreamReveal } from "../../hooks/useStreamReveal.ts";
 import { useTailFollow } from "../../hooks/useTailFollow.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { cn, READ_PANE } from "../../styles/index.ts";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { READ_PANE } from "../../styles/fragments.ts";
 
 export interface ThinkPaneProps {
   /** true while the reasoning stream is still growing */
@@ -41,7 +42,7 @@ export function ThinkPane({
         aria-busy={active || undefined}
         className={cn(
           READ_PANE,
-          "overflow-y-auto overscroll-contain px-3 text-ink-3",
+          "overflow-y-auto overscroll-contain ps-3 text-ink-3",
           maxHeightClassName,
           active && "zjs-think-live-mask",
         )}

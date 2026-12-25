@@ -1,1 +1,2 @@
-export { ActionDock, type ActionDockItem, type ActionDockProps } from "./ActionDock.tsx";
+export type { ActionDockItem, ActionDockProps } from "./ActionDock.tsx";
+export { ActionDock } from "./ActionDock.tsx";

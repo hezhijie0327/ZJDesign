@@ -11,10 +11,11 @@
 
 import type { ReactNode } from "react";
 
-import { type TailFollowOptions, useTailFollow } from "../hooks/useTailFollow.ts";
-import { useZjT } from "../i18n/index.ts";
+import type { TailFollowOptions } from "../hooks/useTailFollow.ts";
+import { useTailFollow } from "../hooks/useTailFollow.ts";
+import { useZjT } from "../i18n/context.tsx";
 import { BackToTop } from "../layout/BackToTop.tsx";
-import { cn } from "../styles/index.ts";
+import { cn } from "../styles/cn.ts";
 
 export interface ChatEntry {
   /** stable entry identity (the app's message/wire id) */

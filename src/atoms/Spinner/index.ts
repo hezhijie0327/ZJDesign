@@ -1,1 +1,2 @@
-export { Spinner, type SpinnerProps, type SpinnerSize } from "./Spinner.tsx";
+export type { SpinnerProps, SpinnerSize } from "./Spinner.tsx";
+export { Spinner } from "./Spinner.tsx";

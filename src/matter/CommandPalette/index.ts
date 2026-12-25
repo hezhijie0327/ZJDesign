@@ -1,8 +1,4 @@
-export { CommandPalette, type CommandPaletteLabels, type CommandPaletteProps } from "./CommandPalette.tsx";
-export {
-  buildContext,
-  type CommandPaletteItem,
-  excerptAround,
-  highlightParts,
-  matchRank,
-} from "./paletteMatch.ts";
+export type { CommandPaletteLabels, CommandPaletteProps } from "./CommandPalette.tsx";
+export { CommandPalette } from "./CommandPalette.tsx";
+export type { CommandPaletteItem } from "./paletteMatch.ts";
+export { buildContext, excerptAround, highlightParts, matchRank } from "./paletteMatch.ts";

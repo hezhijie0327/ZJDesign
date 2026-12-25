@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 
-import { useZjT } from "../i18n/index.ts";
-import { cn, MESSAGE_ACTIONS_REVEAL, META } from "../styles/index.ts";
-import { Bubble, type BubblePlacement, type BubbleTone } from "./Bubble.tsx";
+import { Badge } from "../atoms/Badge/Badge.tsx";
+import { useZjT } from "../i18n/context.tsx";
+import { cn } from "../styles/cn.ts";
+import { MESSAGE_ACTIONS_REVEAL, META } from "../styles/fragments.ts";
+import type { BubblePlacement, BubbleTone } from "./Bubble.tsx";
+import { Bubble } from "./Bubble.tsx";
 
 export interface ChatMessageProps {
   /** start = the assistant's row; end = the user's (mirrored) */
@@ -87,7 +90,11 @@ export function ChatMessage({
           <div className={cn(META, "flex flex-wrap items-center gap-2")}>
             {name ? <span className="font-medium text-ink-2">{name}</span> : null}
             {time ? <span>{time}</span> : null}
-            {edited ? <span>{editedLabel ?? t("chat.edited")}</span> : null}
+            {edited ? (
+              <Badge size="xs" variant="soft">
+                {editedLabel ?? t("chat.edited")}
+              </Badge>
+            ) : null}
             {headerExtra}
           </div>
         ) : null}

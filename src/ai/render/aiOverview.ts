@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import type { InfoboxData, ResultItem } from "../types.ts";
+import type { AiUsage, InfoboxData, ResultItem } from "../types.ts";
 import { resultHost } from "../url.ts";
 import type { OverviewSourceSeed } from "./overviewTypes.ts";
 
+export type { AiSearchGallery, AiUsage } from "../types.ts";
 /**
  * Quick Answer context assembly (client-side by design): the numbered source
  * list is built from the page payload the browser already has, so the server
@@ -211,12 +212,6 @@ export function answerFacts(data: Record<string, unknown> | undefined): string {
     registry before the event flew, so the client renders blindly.  The
     answer text carries a ``{{zjs-gallery:i}}`` placeholder at the group's
     position; the tile click reuses the citation jump (its source card). */
-export interface AiSearchGallery {
-  url: string;
-  /** the global [n] of the source the image came from */
-  n: number;
-  title: string;
-}
 
 /** The answer-text placeholder the server injects where a gallery fence
     stood (the fence itself never reaches the client).  Module-internal:
@@ -393,13 +388,7 @@ export function splitAnswerStream(text: string): { think: string; answer: string
 export interface AiRunMeta {
   finish?: string | null;
   model?: string | null;
-  usage?: {
-    input: number;
-    output: number;
-    thoughts: number | null;
-    cached: number;
-    cache_write: number;
-  } | null;
+  usage?: AiUsage | null;
 }
 
 /** The AI Overview's raw-text wire carries that meta as a TRAILING

@@ -2,12 +2,15 @@
 
 import { ExternalLink, ImageOff, Search } from "lucide-react";
 import { useState } from "react";
-import { newTabLinkProps } from "../ai/url.ts";
-import { ClampReveal } from "../elements/ClampReveal/index.ts";
-import { useImgFallback } from "../hooks/index.ts";
-import { useZjT } from "../i18n/index.ts";
-import { type LightboxItem, LightboxViewer } from "../media/index.ts";
-import { cn, MEDIA_FAILED, PAPER_CARD, PILL } from "../styles/index.ts";
+import { Button } from "../atoms/Button/Button.tsx";
+import { Image } from "../atoms/Image/Image.tsx";
+import { ClampReveal } from "../elements/ClampReveal/ClampReveal.tsx";
+import { useZjT } from "../i18n/context.tsx";
+import { newTabLinkProps } from "../lib/url.ts";
+import type { LightboxItem } from "../media/Lightbox.tsx";
+import { LightboxViewer } from "../media/Lightbox.tsx";
+import { cn } from "../styles/cn.ts";
+import { PAPER_CARD, PILL } from "../styles/fragments.ts";
 import type { GlobalData, InfoboxData } from "./types.ts";
 
 /** Collapsed infobox preview height (the old max-h-72 clamp). */
@@ -17,31 +20,25 @@ const INFOBOX_PREVIEW_PX = 288;
     `rounded-field` inner cell. A dead source URL swaps to the failed glyph;
     clicking opens the prose figure viewer (`LightboxViewer`). */
 export function InfoboxImage({ src, title }: { src: string; title: string }) {
-  const [failed, markFailed] = useImgFallback(src);
   const [preview, setPreview] = useState<{ items: LightboxItem[]; index: number } | null>(null);
   const items: LightboxItem[] = [{ alt: title, kind: "img", src }];
-  return failed ? (
-    <span className={cn(MEDIA_FAILED, "aspect-phi w-32 shrink-0 rounded-field border border-line sm:w-36 2xl:w-40")}>
-      <ImageOff aria-hidden="true" className="size-6 text-ink-3" />
-    </span>
-  ) : (
+  return (
     <>
-      <button
+      <Button
         className="shrink-0 cursor-zoom-in"
         onClick={() => {
           setPreview({ index: 0, items });
         }}
-        type="button"
+        variant="bare"
       >
-        <img
+        <Image
           alt={title}
           className="aspect-phi w-32 shrink-0 rounded-field border border-line bg-surface-2 object-cover transition-colors dur-fast hover:border-ink-3 sm:w-36 2xl:w-40"
-          decoding="async"
-          loading="lazy"
-          onError={markFailed}
+          fallback={<ImageOff aria-hidden="true" className="size-6 text-ink-3" />}
+          fallbackClassName="aspect-phi w-32 shrink-0 rounded-field border border-line bg-surface-2 sm:w-36 2xl:w-40"
           src={src}
         />
-      </button>
+      </Button>
       {preview ? (
         <LightboxViewer initialIndex={preview.index} items={preview.items} onClose={() => setPreview(null)} />
       ) : null}
@@ -51,29 +48,27 @@ export function InfoboxImage({ src, title }: { src: string; title: string }) {
 
 /** An attribute figure (a captioned image row -- e.g. the dictionary
     word-frequency chart): clicking opens the figure viewer; a dead
-    source vanishes while its caption/value stays. */
+    source vanishes (`hideOnError`) while its caption/value stays. */
 export function InfoboxFigure({ src, alt }: { src: string; alt: string }) {
-  const [failed, markFailed] = useImgFallback(src);
   const [preview, setPreview] = useState<{ items: LightboxItem[]; index: number } | null>(null);
   const items: LightboxItem[] = [{ alt, kind: "img", src }];
-  return failed ? null : (
+  return (
     <>
-      <button
+      <Button
         className="mx-auto block w-fit cursor-zoom-in"
         onClick={() => {
           setPreview({ index: 0, items });
         }}
-        type="button"
+        variant="bare"
       >
-        <img
+        <Image
           alt={alt}
           className="max-h-56 max-w-full rounded-field border border-line bg-surface-2 object-contain transition-colors dur-fast hover:border-ink-3"
-          decoding="async"
-          loading="lazy"
-          onError={markFailed}
+          fit="contain"
+          hideOnError
           src={src}
         />
-      </button>
+      </Button>
       {preview ? (
         <LightboxViewer initialIndex={preview.index} items={preview.items} onClose={() => setPreview(null)} />
       ) : null}
@@ -176,17 +171,17 @@ export function Infobox({
                 </h4>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {topic.suggestions.map((suggestion) => (
-                    <button
+                    <Button
                       className={cn(PILL, "hover:bg-accent-soft hover:text-accent")}
                       key={suggestion}
                       onClick={() => {
                         onSearch(suggestion);
                       }}
-                      type="button"
+                      variant="bare"
                     >
                       <Search aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
                       {suggestion}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>

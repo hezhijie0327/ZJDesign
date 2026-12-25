@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { ExternalLink, MapPin } from "lucide-react";
-import { Snippet } from "../../elements/ClampReveal/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { CHIP_HOVER, CHIP_TOUCH, cn, META_ROW } from "../../styles/index.ts";
-import { type CardProps, EnginesLine, MetaLine, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
-import { MapResult } from "./MapView.tsx";
+import { Snippet } from "../../elements/Snippet/Snippet.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { CHIP_HOVER, CHIP_TOUCH, META_ROW } from "../../styles/fragments.ts";
+import type { CardProps } from "../cardParts.tsx";
+import { EnginesLine, MetaLine, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
+import { MapResult } from "./MapResult.tsx";
 
 export function MapCard({ result, globals, autoOpenMap }: CardProps) {
   const t = useZjT();
@@ -32,7 +34,7 @@ export function MapCard({ result, globals, autoOpenMap }: CardProps) {
         </p>
       ) : null}
       {result.data && result.data.length > 0 ? (
-        <dl className={`${META_ROW} mt-1 gap-x-4 text-xs text-ink-3`}>
+        <dl className={cn(META_ROW, "mt-1 gap-x-4 text-xs text-ink-3")}>
           {result.data.map((item) => (
             <div className="flex gap-1" key={item.label}>
               <dt>{item.label}:</dt>

@@ -1,13 +1,20 @@
 import { type ReactNode, useMemo, useState } from "react";
 
-import { cn, META } from "../../styles/index.ts";
-import { Pagination } from "../Pagination/index.ts";
-import { SortHeader, type SortState, useSortState } from "../SortHeader/index.ts";
-import { TableBase, type TableBaseColumn } from "../Table/TableBase.tsx";
+import { cn } from "../../styles/cn.ts";
+import { META } from "../../styles/fragments.ts";
+import { Pagination } from "../Pagination/Pagination.tsx";
+import { SortHeader } from "../SortHeader/SortHeader.tsx";
+import type { SortState } from "../SortHeader/tableSort.ts";
+import { useSortState } from "../SortHeader/tableSort.ts";
+import type { TableBaseColumn } from "../Table/TableBase.tsx";
+import { TableBase } from "../Table/TableBase.tsx";
 
 export interface ProColumn<T> {
   key: string;
-  title: ReactNode;
+  /** Column header label (alias `label` accepted — `label ?? title`) */
+  title?: ReactNode;
+  /** Optional alias for `title` matching `TableColumn` */
+  label?: ReactNode;
   render: (row: T) => ReactNode;
   sortable?: boolean;
   /** Extract the sort value (string/number compare) */
@@ -38,7 +45,7 @@ const compare = (a: string | number, b: string | number): number =>
   typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b));
 
 const alignClass = (align: ProColumn<never>["align"]): string =>
-  align === "end" ? "text-right" : align === "center" ? "text-center" : "text-left";
+  align === "end" ? "text-end" : align === "center" ? "text-center" : "text-start";
 
 /** ProTable: the Table with the working extras — sortable headers (the
  *  SortHeader cycle contract) and client-side Pagination. The data-panel
@@ -69,12 +76,13 @@ export function ProTable<T>({
   const visible = pageSize ? sorted.slice((safePage - 1) * pageSize, safePage * pageSize) : sorted;
   const base: TableBaseColumn<T>[] = columns.map((column) => {
     const active = sort.key === column.key;
+    const heading = column.label ?? column.title;
     return {
       cell: (row) => column.render(row),
       header: column.sortable ? (
-        <SortHeader columnKey={column.key} label={column.title} onCycle={cycleSort} sort={sort as SortState<string>} />
+        <SortHeader columnKey={column.key} label={heading} onCycle={cycleSort} sort={sort as SortState<string>} />
       ) : (
-        column.title
+        heading
       ),
       key: column.key,
       tdClassName: cn(alignClass(column.align), column.className),
@@ -100,7 +108,9 @@ export function ProTable<T>({
       <div className="flex items-center justify-between">
         <span className={META}>
           {labels?.pager ??
-            `${(safePage - 1) * pageSize + 1}–${Math.min(safePage * pageSize, sorted.length)} / ${sorted.length}`}
+            (sorted.length === 0
+              ? `0 / ${sorted.length}`
+              : `${(safePage - 1) * pageSize + 1}–${Math.min(safePage * pageSize, sorted.length)} / ${sorted.length}`)}
         </span>
         <Pagination onPageChange={setPage} page={safePage} pageCount={pageCount} />
       </div>

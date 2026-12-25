@@ -12,9 +12,10 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
-import { useExitPresence } from "../../hooks/index.ts";
+import { useExitPresence } from "../../hooks/useExitPresence.ts";
 import { clampViewportX, FLOAT_MARGIN } from "../../lib/float.ts";
-import { cn, GLASS_STRONG } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { GLASS_STRONG } from "../../styles/fragments.ts";
 
 export type TooltipSide = "top" | "bottom" | "left" | "right";
 
@@ -126,7 +127,7 @@ export function Tooltip({ content, side = "top", children, always, container, cl
       onFocusCapture={enter}
       onBlurCapture={leave}
       onKeyDown={(event) => {
-        if (event.key === "Escape") leave();
+        if (event.key === "Escape" && open && !event.defaultPrevented) leave();
       }}
     >
       {trigger}

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { cn, TABLE_HEAD_ROW, TABLE_SHELL, TABLE_TD, TABLE_TH } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { TABLE_HEAD_ROW, TABLE_SHELL, TABLE_TD, TABLE_TH } from "../../styles/fragments.ts";
 
 /** One resolved column of the shared table renderer: the header node is
  *  final (a plain label or a sort button), the cell factory receives the
@@ -11,7 +12,7 @@ export interface TableBaseColumn<R> {
   /** Extra th attributes (aria-sort et al.) */
   thProps?: Record<string, unknown>;
   thClassName?: string;
-  tdClassName?: string;
+  tdClassName?: string | ((row: R, index: number) => string | undefined);
   cell: (row: R, index: number) => ReactNode;
 }
 
@@ -24,9 +25,13 @@ export interface TableBaseProps<R> {
   caption?: string;
   /** Row click handler (hover/selected affordances follow) */
   onRowClick?: (row: R) => void;
-  /** Keep the row hover affordance even without onRowClick (the semantic
-   *  Table's reading rhythm); ProTable leaves it to interactivity */
+  /** Keep the row hover affordance even without onRowClick; defaults to
+   *  `Boolean(onRowClick)` */
   interactive?: boolean;
+  /** Column key rendered as `<th scope="row">` in body rows (row header) */
+  rowHeaderKey?: string;
+  /** Extra per-row classes (highlight / selected row face) */
+  rowClassName?: (row: R, index: number) => string | undefined;
   /** Pin the header row to the top of a scrolling container on a solid
    *  `bg-surface` ground (never glass over scrolling table rows) */
   stickyHeader?: boolean;
@@ -34,8 +39,9 @@ export interface TableBaseProps<R> {
 }
 
 /** The ONE `<table>` renderer: hairline shell (`TABLE_SHELL`), `TABLE_TH` /
- *  `TABLE_TD` rhythm, hairline row dividers. Table (semantic base) and
- *  ProTable (the data-panel face) both render through it. */
+ *  `TABLE_TD` rhythm, `<th scope="col">` column headers and optional
+ *  `<th scope="row">` row headers, hairline row dividers. Table, ProTable and
+ *  ComparisonTable all render through it. */
 export function TableBase<R>({
   columns,
   rows,
@@ -43,6 +49,8 @@ export function TableBase<R>({
   caption,
   onRowClick,
   interactive,
+  rowHeaderKey,
+  rowClassName,
   stickyHeader = false,
   className,
 }: TableBaseProps<R>) {
@@ -72,15 +80,26 @@ export function TableBase<R>({
                 "transition-colors last:border-b-0",
                 hover && "hover:bg-surface-2",
                 onRowClick && "cursor-pointer",
+                rowClassName?.(row, i),
               )}
               key={rowKey ? rowKey(row, i) : i}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
             >
-              {columns.map((column) => (
-                <td className={cn(TABLE_TD, column.tdClassName)} key={column.key}>
-                  {column.cell(row, i)}
-                </td>
-              ))}
+              {columns.map((column) => {
+                const cellClass = cn(
+                  TABLE_TD,
+                  typeof column.tdClassName === "function" ? column.tdClassName(row, i) : column.tdClassName,
+                );
+                return column.key === rowHeaderKey ? (
+                  <th className={cellClass} key={column.key} scope="row">
+                    {column.cell(row, i)}
+                  </th>
+                ) : (
+                  <td className={cellClass} key={column.key}>
+                    {column.cell(row, i)}
+                  </td>
+                );
+              })}
             </tr>
           ))}
         </tbody>

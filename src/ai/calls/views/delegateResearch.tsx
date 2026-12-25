@@ -1,17 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { Bot } from "lucide-react";
-import { useZjT } from "../../../i18n/index.ts";
+import type { AiTranslate } from "../../types.ts";
 import { BodyRow } from "../bodyParts.tsx";
 import { ReadMarkdown } from "../rowBase.tsx";
 import type { ToolRowProps, ToolView } from "../types.ts";
+import { useToolTranslator } from "./toolT.ts";
 
 /** The delegate_research view: the four-field brief above and the child's
-    full digest (`call.result` — the wire carries it there, never on
-    `preview`) below.  The live mini-timeline still rides the sibling
-    kind:"sub" row; this row is the brief + the contracted result. */
-function DelegateBody({ call }: { call: ToolRowProps["call"] }) {
-  const t = useZjT();
+ *  full digest (`call.result`) below. */
+function DelegateBody({ call, t: tProp }: { call: ToolRowProps["call"]; t?: AiTranslate }) {
+  const t = useToolTranslator(tProp);
   const objective = String(call.args?.objective ?? "").trim();
   const fields: Array<{ label: string; value: string }> = [
     { label: t("ai.sub.outputFormat"), value: String(call.args?.output_format ?? "").trim() },
@@ -65,12 +64,13 @@ export const delegateResearchView: ToolView = {
       : call.status === "ok" && call.chars
         ? t("ai_page_chars", { n: String(call.chars) })
         : null,
-  Content: ({ call }) => <DelegateBody call={call} />,
+  Content: ({ call, t }) => <DelegateBody call={call} t={t} />,
   expandable: ({ call }) =>
     Boolean(
       String(call.args?.objective ?? "").trim() ||
         (call.result ?? call.text ?? "").trim() ||
-        call.args?.output_format ||
-        call.args?.boundaries,
+        String(call.args?.output_format ?? "").trim() ||
+        String(call.args?.tool_guidance ?? "").trim() ||
+        String(call.args?.boundaries ?? "").trim(),
     ),
 };

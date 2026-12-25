@@ -1,10 +1,15 @@
-import { Bug, Check, ChevronDown, CircleAlert, Hourglass, LoaderCircle, Minus } from "lucide-react";
+import { Bug, Check, ChevronDown, CircleAlert, Hourglass, Minus } from "lucide-react";
 import type { ReactNode } from "react";
-import { Collapse } from "../../elements/Collapse/index.ts";
+
+import { Button } from "../../atoms/Button/Button.tsx";
+import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { Spinner } from "../../atoms/Spinner/Spinner.tsx";
+import { Collapse } from "../../elements/Collapse/Collapse.tsx";
 import { useMotionAllowed } from "../../hooks/motion.ts";
-import { useZjT } from "../../i18n/index.ts";
+import { useZjT } from "../../i18n/context.tsx";
 import { formatMs } from "../../lib/format.ts";
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { SHIMMER_TEXT } from "../../styles/fragments.ts";
 
 export type CallRowStatus = "pending" | "ok" | "approval" | "interrupted" | "duplicate" | "error";
 
@@ -18,13 +23,12 @@ export interface CallRowLabels {
   failed?: string;
 }
 
-/** The row-leading status mark: the pending spinner, the settled check,
- *  the interrupted/duplicate minus, the held-for-approval hourglass (the
- *  paid gate's parked state is a row the user must ACT on — it does not
- *  read as a skipped row), the error alert. */
+/** The row-leading status mark: the pending `Spinner`, the settled check,
+ *  the interrupted/duplicate minus, the held-for-approval hourglass, the
+ *  error alert. Kept exported for barrel compatibility (parent unexports). */
 export function CallStatusIcon({ status }: { status: CallRowStatus }) {
   return status === "pending" ? (
-    <LoaderCircle aria-hidden="true" className="size-3 shrink-0 animate-spin" />
+    <Spinner className="shrink-0" size={3} />
   ) : status === "ok" ? (
     <Check aria-hidden="true" className="size-3 shrink-0 text-ok" />
   ) : status === "approval" ? (
@@ -65,11 +69,10 @@ export interface CallRowProps {
 }
 
 /** The shared tool-call row skeleton: status mark + tool icon, label and
- *  metric behind the fold toggle (aria-expanded + the rotating chevron),
- *  and — beside the toggle, NOT nested in it — the BUG chip that reveals
- *  the debug panes. The chevron shows the RENDERED result; the bug shows
- *  how it was made. Every per-tool row composes from this so rows can only
- *  drift in their own icon/label/metric/body, never in the row language. */
+ *  metric behind the fold toggle (`Button variant="bare"` + aria-expanded
+ *  when expandable, plain `<div>` when non-expandable — never a dead
+ *  `<button>`), and — beside the toggle, NOT nested in it — an `IconButton`
+ *  bug chip that reveals the debug panes. */
 export function CallRow({
   status,
   icon,
@@ -107,6 +110,42 @@ export function CallRow({
             : undefined;
   const rowMetric = metric ?? settledText;
   const expandable = Boolean(children) && Boolean(onToggle);
+  const rowInner = (
+    <>
+      <CallStatusIcon status={status} />
+      {icon}
+      {/* The label owns the flexible middle; the metric + timing cluster
+          sits flush RIGHT before the chevron (the family right-edge
+          contract). */}
+      <span className="min-w-0 flex-1 truncate text-start" dir="auto">
+        {status === "pending" && motionAllowed ? <span className={SHIMMER_TEXT}>{label}</span> : label}
+      </span>
+      <span className="ms-2 flex shrink-0 items-center gap-1.5 font-mono text-xs tabular-nums">
+        {rowMetric ? <span className={status === "error" ? "text-danger" : "text-ink-2"}>{rowMetric}</span> : null}
+        {ms !== undefined ? (
+          <>
+            {rowMetric ? (
+              <span aria-hidden="true" className="opacity-40">
+                ·
+              </span>
+            ) : null}
+            <span className={cn("min-w-[3.75rem] text-end", status === "error" ? "text-danger" : "text-ink-3")}>
+              {formatMs(ms)}
+            </span>
+          </>
+        ) : null}
+      </span>
+      {expandable ? (
+        <ChevronDown
+          aria-hidden="true"
+          className={cn("size-3 shrink-0 transition-transform dur-base", open && "rotate-180")}
+        />
+      ) : (
+        <span aria-hidden="true" className="size-3 shrink-0" />
+      )}
+    </>
+  );
+
   return (
     <div className={className}>
       <div
@@ -115,71 +154,33 @@ export function CallRow({
           status === "error" ? "text-danger" : "text-ink-3",
         )}
       >
-        <button
-          aria-expanded={expandable ? open : undefined}
-          className={cn("flex min-w-0 flex-1 items-center gap-1.5", expandable && "transition-colors hover:text-ink")}
-          onClick={() => {
-            if (expandable) {
-              onToggle?.();
-            }
-          }}
-          type="button"
-        >
-          <CallStatusIcon status={status} />
-          {icon}
-          {/* The label owns the flexible middle; the metric + timing cluster
-              sits flush RIGHT before the chevron (the family right-edge
-              contract). The timing cell has a fixed min-width and right-aligned
-              tabular numerals so durations — and the metrics beside them —
-              line up in straight columns across sibling rows. */}
-          <span className="min-w-0 flex-1 truncate text-start" dir="auto">
-            {status === "pending" && motionAllowed ? <span className="zjs-shimmer-text">{label}</span> : label}
-          </span>
-          <span className="ms-2 flex shrink-0 items-center gap-1.5 font-mono text-xs tabular-nums">
-            {rowMetric ? <span className={status === "error" ? "text-danger" : "text-ink-2"}>{rowMetric}</span> : null}
-            {ms !== undefined ? (
-              <>
-                {rowMetric ? (
-                  <span aria-hidden="true" className="opacity-40">
-                    ·
-                  </span>
-                ) : null}
-                <span className={cn("min-w-[3.75rem] text-end", status === "error" ? "text-danger" : "text-ink-3")}>
-                  {formatMs(ms)}
-                </span>
-              </>
-            ) : null}
-          </span>
-          {expandable ? (
-            <ChevronDown
-              aria-hidden="true"
-              className={cn("size-3 shrink-0 transition-transform dur-base", open ? "rotate-180" : "")}
-            />
-          ) : (
-            // the empty chevron slot keeps the outside debug chip on one
-            // aligned right column across expandable and plain rows alike
-            <span aria-hidden="true" className="size-3 shrink-0" />
-          )}
-        </button>
+        {expandable ? (
+          <Button
+            aria-expanded={open}
+            className="flex min-w-0 flex-1 items-center gap-1.5 text-control text-start transition-colors dur-fast hover:text-ink"
+            onClick={onToggle}
+            variant="bare"
+          >
+            {rowInner}
+          </Button>
+        ) : (
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">{rowInner}</div>
+        )}
         {debuggable ? (
-          <button
-            aria-label={L.debug}
-            aria-pressed={debugOpen}
-            className={cn(
-              "grid size-6 shrink-0 place-items-center rounded-md transition-colors hover:bg-surface-2/50 hover:text-ink",
-              status === "error" ? "text-danger" : debugOpen ? "text-accent" : "",
-            )}
+          <IconButton
+            active={debugOpen}
+            className={cn("size-6 rounded-md hover:bg-surface-2/50", status === "error" && "text-danger")}
+            label={L.debug}
             onClick={onToggleDebug}
-            title={L.debug}
-            type="button"
+            shape="square"
+            size="xs"
+            variant="bare"
           >
             <Bug aria-hidden="true" className="size-3" />
-          </button>
+          </IconButton>
         ) : null}
       </div>
-      {/* the bug panes sit BESIDE the fold, not inside it — the debug view
-          must survive the result body being folded away. The mt-1 rides the
-          open state: a folded 0fr grid row must not leave a margin seam. */}
+      {/* The bug panes sit BESIDE the fold, not inside it. */}
       {debuggable && debugContent ? (
         <Collapse className={debugOpen ? "mt-1" : ""} open={debugOpen}>
           {debugContent}
@@ -193,5 +194,3 @@ export function CallRow({
     </div>
   );
 }
-
-/** The model's raw tool-call arguments pane (the debug chip's first pane). */

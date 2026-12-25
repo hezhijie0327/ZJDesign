@@ -7,25 +7,38 @@
  */
 
 import { ChevronDown } from "lucide-react";
-import type { ReactNode } from "react";
-import { ClickToCopy } from "../elements/CopyButton/index.ts";
-import { useZjT } from "../i18n/index.ts";
-import { CARD_FLAT, cn } from "../styles/index.ts";
+import { type ReactNode, useId, useState } from "react";
+
+import { Button } from "../atoms/Button/Button.tsx";
+import { Collapse } from "../elements/Collapse/Collapse.tsx";
+import { useZjT } from "../i18n/context.tsx";
+import { cn } from "../styles/cn.ts";
+import { CARD_FLAT } from "../styles/fragments.ts";
+import { CopyValueRow } from "./CopyValueRow.tsx";
 import { Infobox } from "./Infobox.tsx";
 import type { SearchPageData } from "./types.ts";
 
 function Box({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
   return (
     <section className={cn(CARD_FLAT, "overflow-hidden")}>
-      {/* same ChevronDown disclosure language as every other collapsible in
-          the app — the browser-default triangle is suppressed */}
-      <details className="group">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-2.5 font-serif text-sm font-semibold tracking-editorial text-ink transition-colors dur-fast hover:text-accent select-none [&::-webkit-details-marker]:hidden">
-          {title}
-          <ChevronDown aria-hidden="true" className="size-3.5 shrink-0 transition-transform group-open:rotate-180" />
-        </summary>
+      <Button
+        aria-controls={panelId}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left font-serif text-sm font-semibold tracking-editorial text-ink transition-colors dur-fast hover:text-accent select-none"
+        onClick={() => setOpen((v) => !v)}
+        variant="bare"
+      >
+        {title}
+        <ChevronDown
+          aria-hidden="true"
+          className={cn("size-3.5 shrink-0 transition-transform dur-base", open && "rotate-180")}
+        />
+      </Button>
+      <Collapse id={panelId} open={open}>
         <div className="px-4 pb-3">{children}</div>
-      </details>
+      </Collapse>
     </section>
   );
 }
@@ -43,9 +56,6 @@ export function Sidebar({
   const t = useZjT();
   const globals = data.globals;
   const hasInfobox = data.infoboxes.length > 0;
-  // POST mode keeps the query out of the address bar, so the sidebar offers
-  // the shareable URL reconstructed from the current search (upstream parity)
-  // the share URL is the host's build (searchParams stays app-side)
   const searchUrl = shareUrl ?? "";
 
   return (
@@ -66,14 +76,14 @@ export function Sidebar({
 
       {globals.method === "POST" ? (
         <Box title={t("search_url")}>
-          <ClickToCopy feedback="toast" toastText={t("copied")} value={searchUrl}>
+          <CopyValueRow value={searchUrl} toastText={t("copied")}>
             <pre
               className="min-w-0 overflow-x-auto rounded-field bg-surface-2 p-3 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-ink-2"
               dir="ltr"
             >
               {searchUrl}
             </pre>
-          </ClickToCopy>
+          </CopyValueRow>
         </Box>
       ) : null}
     </aside>

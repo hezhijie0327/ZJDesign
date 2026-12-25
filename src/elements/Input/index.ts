@@ -1,1 +1,2 @@
-export { Input, type InputProps } from "./Input.tsx";
+export type { InputProps } from "./Input.tsx";
+export { Input } from "./Input.tsx";

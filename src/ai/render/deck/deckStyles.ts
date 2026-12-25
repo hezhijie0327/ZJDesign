@@ -1,14 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { HOST_CSS as FAMILY_HOST_CSS } from "../../../deck/DeckViewer.tsx";
-
-/** Host styles for the STREAMING deck: the family HOST_CSS (the package
- *  DeckViewer's own sheet — stage scaling, modes, fullscreen, print /
- *  preview paper) plus the multi-part canvas delta, the only rule the
- *  single-canvas family viewer has no counterpart for: stacked adjacent
- *  PARTS join through a divider (intra-part joins ride the family rule). */
-export const HOST_CSS = `${FAMILY_HOST_CSS}
-.deck-root[data-mode="stacked"] .deck-canvas .deck-part + .deck-part > section:first-child {
+/** Multi-part canvas delta over the shared family deck host CSS: stacked
+ *  adjacent PARTS join through a hairline divider (intra-part joins ride the
+ *  family rule already in `ensureDeckHostCss`). The family host sheet itself
+ *  is NEVER re-declared here — `DeckView` mounts it once via `ensureDeckHostCss`. */
+export const DECK_PART_DELTA_CSS = `.deck-root[data-mode="stacked"] .deck-canvas .deck-part + .deck-part > section:first-child {
   border-top: 1px solid var(--line);
 }
 `;
+
+export const DECK_PART_DELTA_STYLE_ID = "zjs-deck-part-delta-css";
+
+/** Idempotently mount the `.deck-part` delta sheet once into `doc.head`. */
+export function ensureDeckPartDeltaCss(doc?: Document): HTMLStyleElement | null {
+  const target = doc ?? (typeof document !== "undefined" ? document : undefined);
+  if (!target) return null;
+  const existing = target.getElementById(DECK_PART_DELTA_STYLE_ID);
+  if (existing instanceof HTMLStyleElement) return existing;
+  const style = target.createElement("style");
+  style.id = DECK_PART_DELTA_STYLE_ID;
+  style.textContent = DECK_PART_DELTA_CSS;
+  (target.head ?? target.documentElement).appendChild(style);
+  return style;
+}

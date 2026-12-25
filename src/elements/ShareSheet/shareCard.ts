@@ -43,15 +43,30 @@ const PAD = 72;
  *  #686257, line #e3e0d8, accent-strong #e2b13c, accent-soft #f5eedb and text
  *  accent #875b06. Fixed white grounds remain for QR scan contrast. */
 export const QR_INK = "#1e1b16";
-const INK_2 = "#5f5a50";
-const INK_3 = "#686257";
-const LINE = "#e3e0d8";
+export const INK_2 = "#5f5a50";
+export const INK_3 = "#686257";
+export const LINE = "#e3e0d8";
 const ACCENT = "#e2b13c";
 export const QR_BG = "#fffefb";
-const SANS = '"ui-monospace","SF Mono",Menlo,Consolas,monospace';
-const SERIF = '"Songti SC","SimSun","Noto Serif SC",serif';
 
-function loadImage(src: string): Promise<HTMLImageElement> {
+// Exact tokens.css font-stack mirrors (shared by shareCard and polaroidPoster —
+// canvas font shorthand cannot read CSS variables):
+export const SANS =
+  'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+export const SERIF =
+  'Georgia, "Times New Roman", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "Noto Serif CJK SC", SimSun, serif';
+export const MONO =
+  'ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace';
+
+/** Letter-spacing bridge guarded by feature detection (canvas2d letterSpacing). */
+export function setTracking(ctx: CanvasRenderingContext2D, value: string): void {
+  const target = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
+  if ("letterSpacing" in ctx) {
+    target.letterSpacing = value;
+  }
+}
+
+export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
@@ -64,7 +79,14 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+export function roundRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -135,12 +157,11 @@ export async function composeShareCard(options: ShareCardOptions): Promise<Blob>
   ctx.arc(PAD + 9, PAD + 20, 9, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = INK_3;
-  ctx.font = `600 26px ${SANS}`;
+  ctx.font = `600 26px ${MONO}`;
   ctx.textBaseline = "alphabetic";
-  const legacyCtx = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
-  legacyCtx.letterSpacing = "6px";
+  setTracking(ctx, "6px");
   ctx.fillText(options.kicker, PAD + 34, PAD + 30);
-  legacyCtx.letterSpacing = "0px";
+  setTracking(ctx, "0px");
 
   // Cover mosaic (degrades to plain paper when no image can be loaded)
   const coverY = PAD + 68;
@@ -210,9 +231,8 @@ export async function composeShareCard(options: ShareCardOptions): Promise<Blob>
   ctx.arc(0, 0, 61, 0, Math.PI * 2);
   ctx.stroke();
   ctx.fillStyle = "#875b06";
-  const legacy = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
-  legacy.letterSpacing = "5px";
-  ctx.font = `700 25px ${SANS}`;
+  setTracking(ctx, "5px");
+  ctx.font = `700 25px ${MONO}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   const stampWords = options.stamp.split(/\s+/).filter((w) => w !== "");
@@ -227,14 +247,14 @@ export async function composeShareCard(options: ShareCardOptions): Promise<Blob>
     const offset = (i - (stampLines.length - 1) / 2) * 34;
     ctx.fillText(line, 0, offset);
   });
-  legacy.letterSpacing = "0px";
+  setTracking(ctx, "0px");
   ctx.restore();
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
 
-  // Title: serif black, at most two lines
+  // Title: serif bold, at most two lines
   ctx.fillStyle = QR_INK;
-  ctx.font = `900 64px ${SERIF}`;
+  ctx.font = `700 64px ${SERIF}`;
   const titleLines = wrapText(ctx, options.title, W - PAD * 2, 2);
   let ty = coverY + coverH + 96;
   for (const line of titleLines) {
@@ -252,7 +272,7 @@ export async function composeShareCard(options: ShareCardOptions): Promise<Blob>
 
   // QR tile (fixed white ground) bottom left + caption; receipt-style cards
   // skip the code entirely and rest the footer on the bottom baseline
-  ctx.font = `500 22px ${SANS}`;
+  ctx.font = `500 22px ${MONO}`;
   ctx.fillStyle = INK_3;
   if (options.qrSvg) {
     const tile = 240;

@@ -1,24 +1,19 @@
 import { X } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type KeyboardEvent as ReactKeyboardEvent, useRef, useState } from "react";
 
+import { Button } from "../atoms/Button/Button.tsx";
 import { GripDots } from "../atoms/GripDots/GripDots.tsx";
-import { clampToViewport, type DragPos, useDragPosition, useIsMobile } from "../hooks/index.ts";
-import { useZjT } from "../i18n/index.ts";
-import { cn, EYEBROW, GLASS_STRONG, ICON_BTN, SHEET } from "../styles/index.ts";
-import { KEYCAP_ACTION, KEYCAP_SHELL, KEYCAP_SPECIAL, Keycap, type KeycapBoard } from "./Keycap.tsx";
-import {
-  ARROWS,
-  CONTROL_KEYS,
-  K,
-  MOBILE_BASE,
-  MOBILE_FN,
-  MOBILE_NUM,
-  MOBILE_PAD,
-  type MobileLayer,
-  NUMPAD,
-  ROWS,
-  type VKey,
-} from "./layouts.ts";
+import { IconButton } from "../atoms/IconButton/IconButton.tsx";
+import type { DragPos } from "../hooks/useDragPosition.ts";
+import { useFloatingWindow } from "../hooks/useFloatingWindow.ts";
+import { useIsMobile } from "../hooks/useIsMobile.ts";
+import { useZjT } from "../i18n/context.tsx";
+import { cn } from "../styles/cn.ts";
+import { EYEBROW, GLASS_STRONG, SHEET } from "../styles/fragments.ts";
+import type { KeycapBoard } from "./Keycap.tsx";
+import { KEYCAP_ACTION, KEYCAP_SHELL, KEYCAP_SPECIAL, Keycap } from "./Keycap.tsx";
+import type { MobileLayer, VKey } from "./layouts.ts";
+import { ARROWS, CONTROL_KEYS, K, MOBILE_BASE, MOBILE_FN, MOBILE_NUM, MOBILE_PAD, NUMPAD, ROWS } from "./layouts.ts";
 import { useModifierLatch } from "./useModifierLatch.ts";
 
 export type VirtualKeyboardVariant = "full" | "compact" | "numpad";
@@ -51,17 +46,45 @@ export interface VirtualKeyboardProps {
   closing?: boolean;
 }
 
-interface Pos {
-  x: number;
-  y: number;
+/** Vertical neighbor lookup for roving focus: geometric row matching when
+ *  layout rects exist (browser), linear row-stride fallback in jsdom. */
+function verticalNeighbor(els: HTMLButtonElement[], current: number, dir: -1 | 1): number {
+  const cur = els[current];
+  if (!cur) return current;
+  const cr = cur.getBoundingClientRect();
+  if (cr.width > 0 || cr.height > 0 || cr.top !== 0 || cr.left !== 0) {
+    const curMidX = cr.left + cr.width / 2;
+    const curMidY = cr.top + cr.height / 2;
+    let bestRowDelta = Number.POSITIVE_INFINITY;
+    let bestIndex = current;
+    let bestXDist = Number.POSITIVE_INFINITY;
+    els.forEach((el, idx) => {
+      if (idx === current) return;
+      const r = el.getBoundingClientRect();
+      const midY = r.top + r.height / 2;
+      const dy = midY - curMidY;
+      if (dir > 0 ? dy <= 4 : dy >= -4) return;
+      const rowDelta = Math.abs(dy);
+      const xDist = Math.abs(r.left + r.width / 2 - curMidX);
+      if (rowDelta < bestRowDelta - 4 || (Math.abs(rowDelta - bestRowDelta) <= 4 && xDist < bestXDist)) {
+        bestRowDelta = rowDelta;
+        bestXDist = xDist;
+        bestIndex = idx;
+      }
+    });
+    return bestIndex;
+  }
+  // No layout (jsdom): approximate one keyboard row stride
+  const stride = 4;
+  return Math.max(0, Math.min(els.length - 1, current + dir * stride));
 }
-
-const clampPos = clampToViewport;
 
 /** The family virtual keyboard: optical glass floating chrome (desktop) or
  *  a bottom glass sheet (mobile) of physical lip keycaps — chrome, never
- *  paper or tape. The modifier latch semantics live in useModifierLatch,
- *  the keycap rendering in Keycap; the host decides where each report goes. */
+ *  paper or tape. Modifier latch semantics live in `useModifierLatch`,
+ *  keycap rendering in `Keycap`; roving tabindex + Arrow navigation give
+ *  one Tab stop for the whole key field, and Enter/Space on a focused
+ *  keycap emits clean HID down/up reports. */
 export function VirtualKeyboard({
   onReport,
   variant = "full",
@@ -76,35 +99,32 @@ export function VirtualKeyboard({
   const t = useZjT();
   const isMobile = useIsMobile();
   const isMac = isMacProp ?? /Mac|iPhone|iPad/i.test(navigator.userAgent);
-  const panelRef = useRef<HTMLDivElement>(null);
+  const [layer, setLayer] = useState<MobileLayer>("base");
+  const [rovingIdx, setRovingIdx] = useState(0);
+  const keyElsRef = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const { panelRef, onHeaderPointerDown, windowStyle } = useFloatingWindow({
+    position,
+    onPositionChange,
+    topClearance,
+    enabled: !isMobile,
+    inertia: true,
+    closeOnEscape: Boolean(onClose),
+    onClose,
+    closing,
+  });
+
+  // Reset roving position synchronously when the rendered key set changes shape
+  // (derived-state reset during render — zero stale frame).
+  const shapeKey = `${String(isMobile)}-${variant}-${layer}`;
+  const [prevShape, setPrevShape] = useState(shapeKey);
+  if (prevShape !== shapeKey) {
+    setPrevShape(shapeKey);
+    setRovingIdx(0);
+  }
 
   const title = labels?.title ?? t("keyboard.title");
   const close = labels?.close ?? t("keyboard.close");
-
-  /* Floating window position (desktop). Controlled when `position` is
-     passed; uncontrolled otherwise. null = not measured yet — the layout
-     effect places a fresh window bottom-center and clamps saved ones. */
-  const [innerPos, setInnerPos] = useState<DragPos | null>(null);
-  const pos = position !== undefined ? position : innerPos;
-  const posRef = useRef<Pos | null>(pos);
-  posRef.current = pos;
-  /* The host callbacks ride refs: inline arrows change identity every
-     render, and a placement/clamp effect depending on them would emit a new
-     position object per run — an infinite controlled-update loop. */
-  const onPositionChangeRef = useRef(onPositionChange);
-  onPositionChangeRef.current = onPositionChange;
-  const topClearanceRef = useRef(topClearance);
-  topClearanceRef.current = topClearance;
-  const [layer, setLayer] = useState<MobileLayer>("base");
-
-  /* Commit a tentative position to the host (controlled) or locally
-     (uncontrolled). Skips no-op corrections. */
-  const commitPos = (next: DragPos) => {
-    const cur = posRef.current;
-    if (cur && cur.x === next.x && cur.y === next.y) return;
-    if (position !== undefined) onPositionChangeRef.current?.(next);
-    else setInnerPos(next);
-  };
 
   const send = async (report: number[]) => {
     await onReport(report);
@@ -116,66 +136,6 @@ export function VirtualKeyboard({
     toBase: () => setLayer("base"),
   });
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: mount-scoped placement — commitPos rides refs
-  useLayoutEffect(() => {
-    if (isMobile || !panelRef.current) return;
-    const el = panelRef.current;
-    const saved = posRef.current;
-    const fresh = {
-      x: Math.round((window.innerWidth - el.offsetWidth) / 2),
-      y: Math.max(8, window.innerHeight - el.offsetHeight - 48),
-    };
-    commitPos(clampPos(saved ?? fresh, el.offsetWidth, el.offsetHeight, topClearanceRef.current));
-  }, [isMobile]);
-
-  /* Desktop: keep the floating window inside a reshaped viewport (rotate,
-     snapped tiling, devtools) so the drag handle never strands off-screen. */
-  // biome-ignore lint/correctness/useExhaustiveDependencies: mount-scoped — the resize listener rides refs
-  useEffect(() => {
-    if (isMobile) return;
-    const onResize = () => {
-      const el = panelRef.current;
-      if (!el || !posRef.current) return;
-      commitPos(clampPos(posRef.current, el.offsetWidth, el.offsetHeight, topClearanceRef.current));
-    };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [isMobile]);
-
-  const onHeaderPointerDown = useDragPosition({
-    getPos: () => pos ?? { x: 0, y: 0 },
-    getSize: () => {
-      const el = panelRef.current;
-      return { width: el?.offsetWidth ?? 0, height: el?.offsetHeight ?? 0 };
-    },
-    shouldIgnore: (event) =>
-      isMobile ||
-      !posRef.current ||
-      event.button !== 0 ||
-      (event.target instanceof HTMLElement && event.target.closest("button") !== null),
-    onMove: (next, { width, height }) => {
-      commitPos(clampPos(next, width, height, topClearanceRef.current));
-    },
-    onEnd: () => {
-      if (posRef.current) onPositionChange?.(posRef.current);
-    },
-  });
-
-  /* Esc closes the floating window. The key event still travels on to the
-     physical-forward path, so Esc reaches the target machine too — KVM
-     semantics, not a swallowed key. */
-  useEffect(() => {
-    if (!onClose || closing) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose, closing]);
-
-  /* Shift latch flips the keycaps (visual only — the report already carries
-     the modifier, the target machine applies the case). Caps lock flips the
-     same way and stays flipped until Caps is tapped again. */
   const shiftActive = latched.has("ShiftLeft") || latched.has("ShiftRight");
   const upperActive = shiftActive || capsOn;
 
@@ -188,32 +148,79 @@ export function VirtualKeyboard({
     onPress: keyPress,
     onRelease: keyRelease,
   };
-  const renderKey = (rawKey: VKey, extraClass?: string, fullHeight?: boolean, skipWidth?: boolean, grow?: boolean) => (
-    <Keycap
-      key={rawKey.code}
-      k={rawKey}
-      board={board}
-      extraClass={extraClass}
-      fullHeight={fullHeight}
-      skipWidth={skipWidth}
-      grow={grow}
-    />
-  );
+
+  let keySeq = 0;
+  const renderKey = (rawKey: VKey, extraClass?: string, fullHeight?: boolean, skipWidth?: boolean, grow?: boolean) => {
+    const idx = keySeq++;
+    return (
+      <Keycap
+        key={rawKey.code}
+        k={rawKey}
+        board={board}
+        extraClass={extraClass}
+        fullHeight={fullHeight}
+        skipWidth={skipWidth}
+        grow={grow}
+        tabIndex={rovingIdx === idx ? 0 : -1}
+        onFocus={() => {
+          setRovingIdx(idx);
+        }}
+        ref={(el) => {
+          keyElsRef.current[idx] = el;
+        }}
+      />
+    );
+  };
+
+  const onBoardKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (!(event.target instanceof HTMLButtonElement)) return;
+    const els = keyElsRef.current.filter((el): el is HTMLButtonElement => el !== null);
+    const current = els.indexOf(event.target);
+    if (current === -1) return;
+    let next: number | null = null;
+    switch (event.key) {
+      case "ArrowRight":
+        next = Math.min(els.length - 1, current + 1);
+        break;
+      case "ArrowLeft":
+        next = Math.max(0, current - 1);
+        break;
+      case "ArrowDown":
+        next = verticalNeighbor(els, current, 1);
+        break;
+      case "ArrowUp":
+        next = verticalNeighbor(els, current, -1);
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = els.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    if (next !== null) {
+      setRovingIdx(next);
+      els[next]?.focus();
+    }
+  };
 
   return (
     <div
       ref={panelRef}
       className={cn(
-        // floating keyboard tier on the z-ladder (z-90): above app bars
-        // and stage furniture, below modals and toasts
         "z-90 select-none",
         isMobile ? SHEET : cn(GLASS_STRONG, "fixed flex max-w-[calc(100vw-1rem)] flex-col rounded-panel"),
         closing ? "pointer-events-none animate-glass-out" : "animate-glass-in",
       )}
       inert={closing}
-      style={isMobile ? undefined : { left: pos?.x ?? -9999, top: pos?.y ?? -9999, opacity: pos ? 1 : 0 }}
+      style={isMobile ? undefined : windowStyle}
       role="group"
       aria-label={title}
+      onKeyDown={onBoardKeyDown}
     >
       {/* Header doubles as the drag handle (desktop) */}
       <div
@@ -232,34 +239,28 @@ export function VirtualKeyboard({
           {title}
         </p>
         {onClose && (
-          <button type="button" aria-label={close} title={close} onClick={onClose} className={cn(ICON_BTN, "size-8")}>
+          <IconButton className="size-8" label={close} onClick={onClose} size="sm">
             <X aria-hidden="true" className="size-4" />
-          </button>
+          </IconButton>
         )}
       </div>
 
-      {/* Mobile: iOS-style layers that always fit the screen — no horizontal
-          scrolling. Letters stagger like the iOS keyboard (shift/backspace
-          ride row 3), the 123 layer carries digits + the punctuation run,
-          Fn carries F-keys/modifiers/arrows for BIOS chords, and the bottom
-          row is 123 / Fn / space / ⏎. Alt layers fall back to letters after
-          a tap. The numpad variant is the iOS dial-pad grid. */}
       {isMobile ? (
         <div className="px-2 pt-1.5 pb-2">
-          <div className="rounded-card border border-line/80 bg-surface-2/55 p-1.5 shadow-pressed">
+          <div className="rounded-card border border-line bg-surface-2 p-1.5 shadow-pressed">
             {variant === "numpad" ? (
               <>
                 <div className="grid grid-cols-3 gap-1.5">
                   {MOBILE_PAD.flat().map((k) => renderKey(k, "min-w-0 h-11"))}
                 </div>
                 {onClose && (
-                  <button
-                    type="button"
+                  <Button
+                    className={cn(KEYCAP_SHELL, KEYCAP_ACTION, "mt-2 h-11 w-full font-sans text-base font-medium")}
                     onClick={onClose}
-                    className={cn(KEYCAP_SHELL, KEYCAP_ACTION, "mt-2 h-11 w-full text-base font-medium")}
+                    variant="bare"
                   >
                     {close}
-                  </button>
+                  </Button>
                 )}
               </>
             ) : (
@@ -275,32 +276,32 @@ export function VirtualKeyboard({
                   ))}
                 </div>
                 <div className="mt-2 flex gap-1.5">
-                  <button
-                    type="button"
+                  <Button
                     aria-pressed={layer === "fn"}
                     className={cn(
                       KEYCAP_SHELL,
                       KEYCAP_SPECIAL,
-                      "min-w-0 flex-[1.2] h-11 font-sans text-base font-medium",
+                      "h-11 min-w-0 flex-[1.2] font-sans text-base font-medium",
                       layer === "fn" && KEYCAP_ACTION,
                     )}
                     onClick={() => setLayer(layer === "fn" ? "base" : "fn")}
+                    variant="bare"
                   >
                     Fn
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
                     aria-pressed={layer !== "base" && layer !== "fn"}
                     className={cn(
                       KEYCAP_SHELL,
                       KEYCAP_SPECIAL,
-                      "min-w-0 flex-[1.2] h-11 font-sans text-base font-medium",
+                      "h-11 min-w-0 flex-[1.2] font-sans text-base font-medium",
                       layer !== "base" && layer !== "fn" && KEYCAP_ACTION,
                     )}
                     onClick={() => setLayer(layer === "num" ? "base" : "num")}
+                    variant="bare"
                   >
                     {layer === "base" || layer === "fn" ? "123" : "ABC"}
-                  </button>
+                  </Button>
                   {renderKey(K("Space", ""), "min-w-0 flex-[3.5] h-11", false, true)}
                   {renderKey(K("Enter", "⏎"), cn("min-w-0 flex-[1.6] h-11", KEYCAP_ACTION), false, true)}
                 </div>
@@ -309,13 +310,10 @@ export function VirtualKeyboard({
           </div>
         </div>
       ) : (
-        /* Desktop: recessed matte tray inside the glass chassis gives the
-           outermost keycaps a real bezel margin. Main rows flex proportionally
-           to 15u-equivalent width units; control grid and numpad share the
-           exact 2.5rem (h-10) row track + 0.375rem gap so arrows and numpad
-           seams land flush on the main block rows. */
+        /* Desktop: opaque recessed matte tray inside the glass chassis gives
+           the outermost keycaps a real bezel margin. */
         <div className="min-h-0 px-3 pt-1.5 pb-3">
-          <div className="overflow-x-auto rounded-card border border-line/80 bg-surface-2/55 p-2.5 shadow-pressed">
+          <div className="overflow-x-auto rounded-card border border-line bg-surface-2 p-2.5 shadow-pressed">
             <div className="mx-auto flex w-fit items-start gap-4">
               {variant !== "numpad" ? (
                 <div className="flex shrink-0 flex-col gap-1.5">

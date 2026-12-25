@@ -1,7 +1,4 @@
-export { PosterShareSheet, type PosterShareSheetLabels, type PosterShareSheetProps } from "./PosterShareSheet.tsx";
-export {
-  composePolaroidPoster,
-  POLAROID_POSTER_ASPECT,
-  type PolaroidPosterCover,
-  type PolaroidPosterOptions,
-} from "./polaroidPoster.ts";
+export type { PosterShareSheetLabels, PosterShareSheetProps } from "./PosterShareSheet.tsx";
+export { PosterShareSheet } from "./PosterShareSheet.tsx";
+export type { PolaroidPosterCover, PolaroidPosterOptions } from "./polaroidPoster.ts";
+export { composePolaroidPoster, POLAROID_POSTER_ASPECT } from "./polaroidPoster.ts";

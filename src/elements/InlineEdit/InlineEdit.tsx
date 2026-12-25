@@ -1,9 +1,11 @@
 import { Check, X } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { AutoGrowTextarea } from "../../atoms/AutoGrowTextarea/index.ts";
-import { IconButton } from "../../atoms/IconButton/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { cn, INPUT_IDLE } from "../../styles/index.ts";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+
+import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { TipTapEditor } from "../../editor/tiptap/TipTapEditor.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { INPUT, INPUT_FOCUS_WITHIN } from "../../styles/fragments.ts";
 
 export interface InlineEditProps {
   /** The committed value — the editor's draft starts from it */
@@ -28,12 +30,14 @@ export interface InlineEditProps {
   footer?: (draft: string, commit: () => void) => ReactNode;
 }
 
-/** The family inline editor: a border-line field that only turns accent
- *  while focused (a committed gold border reads as "always active"), with
- *  confirm/cancel icon buttons and the row keyboard contract — Enter saves,
- *  Escape cancels, and neither key leaks to the host surface. `autoGrow`
- *  turns it into the prose editor: a long memory reads and edits as text,
- *  not a one-line scroll box. */
+/** The family inline editor: a TipTap plain-text surface on the shared INPUT
+ *  optical shell (`format="text"` so notes with `*`/`#` never get markdown
+ *  escaping), with confirm/cancel `IconButton` atoms and the row keyboard
+ *  contract — Enter saves (one-line), Ctrl/Cmd+Enter saves (`autoGrow`),
+ *  Escape cancels, and handled keys never leak to the host surface. IME
+ *  composition (isComposing / keyCode 229) never saves or cancels. Mounting
+ *  focuses the surface and selects the draft via a DOM Range (contenteditable
+ *  has no `.select()`). */
 export function InlineEdit({
   value,
   onSave,
@@ -47,60 +51,75 @@ export function InlineEdit({
 }: InlineEditProps) {
   const t = useZjT();
   const [draft, setDraft] = useState(value);
-  const ref = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+  const [editorDom, setEditorDom] = useState<HTMLDivElement | null>(null);
+  const initializedRef = useRef(false);
 
   useEffect(() => {
-    const el = ref.current;
-    if (el) {
-      el.focus();
-      el.select();
-    }
-  }, []);
+    if (!editorDom || initializedRef.current) return;
+    initializedRef.current = true;
+    editorDom.focus();
+    const range = document.createRange();
+    range.selectNodeContents(editorDom);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+  }, [editorDom]);
 
-  const commit = () => {
+  const commit = useCallback(() => {
     const next = draft.trim();
     if (!next) {
       return;
     }
     onSave(next);
-  };
+  }, [draft, onSave]);
 
-  const onKeyDown = (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    // the row is the editor: Enter saves (one-line), Ctrl/Cmd+Enter saves
-    // (prose), Escape cancels — and the drawer must not read either key
-    event.stopPropagation();
-    if (event.key === "Escape") {
-      onCancel();
-    }
-    if (event.key === "Enter" && (!autoGrow || event.metaKey || event.ctrlKey)) {
-      event.preventDefault();
-      commit();
-    }
-  };
+  const handleChange = useCallback(
+    (next: string) => {
+      setDraft(maxLength !== undefined ? next.slice(0, maxLength) : next);
+    },
+    [maxLength],
+  );
 
-  const fieldClass = cn(
-    "min-w-0 flex-1 rounded-field border bg-surface text-control text-ink outline-none",
-    INPUT_IDLE,
+  const field = (
+    <div
+      className={cn(INPUT, INPUT_FOCUS_WITHIN, "min-w-0 flex-1 px-2.5 py-1.5", !autoGrow && "flex items-center py-1")}
+    >
+      <TipTapEditor
+        className="w-full min-w-0 [&_.zjs-editor]:p-0"
+        editableProps={{
+          dir: "auto",
+          "aria-label": label,
+        }}
+        editableRef={setEditorDom}
+        format="text"
+        label={label}
+        onChange={handleChange}
+        onKeyDownCapture={(event) => {
+          event.stopPropagation();
+          const composing = event.nativeEvent.isComposing || event.keyCode === 229;
+          if (composing) return;
+          if (event.key === "Escape") {
+            event.preventDefault();
+            onCancel();
+            return;
+          }
+          if (event.key === "Enter" && (!autoGrow || event.metaKey || event.ctrlKey) && !event.shiftKey) {
+            event.preventDefault();
+            commit();
+          }
+        }}
+        placeholder={placeholder}
+        singleLine={!autoGrow}
+        toolbar={false}
+        value={draft}
+      />
+    </div>
   );
 
   if (footer) {
     return (
       <div className={cn("flex w-full flex-col gap-2", className)}>
-        <div className="flex w-full items-start gap-1.5">
-          <AutoGrowTextarea
-            aria-label={label}
-            className={cn(fieldClass, "px-2.5 py-1.5 text-base leading-relaxed")}
-            dir="auto"
-            maxLength={maxLength}
-            onChange={(event) => {
-              setDraft(event.target.value);
-            }}
-            onKeyDown={onKeyDown}
-            placeholder={placeholder}
-            ref={ref as React.Ref<HTMLTextAreaElement>}
-            value={draft}
-          />
-        </div>
+        {field}
         {footer(draft, commit)}
       </div>
     );
@@ -108,35 +127,7 @@ export function InlineEdit({
 
   return (
     <div className={cn("flex w-full items-start gap-1.5", className)}>
-      {autoGrow ? (
-        <AutoGrowTextarea
-          aria-label={label}
-          className={cn(fieldClass, "px-2.5 py-1.5 leading-relaxed")}
-          maxLength={maxLength}
-          onChange={(event) => {
-            setDraft(event.target.value);
-          }}
-          onKeyDown={onKeyDown}
-          placeholder={placeholder}
-          ref={ref as React.Ref<HTMLTextAreaElement>}
-          value={draft}
-        />
-      ) : (
-        <input
-          aria-label={label}
-          className={cn(fieldClass, "h-8 px-2.5")}
-          dir="auto"
-          maxLength={maxLength}
-          onChange={(event) => {
-            setDraft(event.target.value);
-          }}
-          onKeyDown={onKeyDown}
-          placeholder={placeholder}
-          ref={ref as React.Ref<HTMLInputElement>}
-          type="text"
-          value={draft}
-        />
-      )}
+      {field}
       <IconButton
         size="sm"
         label={t("inlineEdit.save")}

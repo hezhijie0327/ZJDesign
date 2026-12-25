@@ -1,2 +1,4 @@
-export { Badge, type BadgeProps, type BadgeTone, type BadgeVariant } from "./Badge.tsx";
-export { StatusChip, type StatusTone } from "./StatusChip.tsx";
+export type { StatusChipProps, StatusTone } from "../StatusChip/StatusChip.tsx";
+export { StatusChip } from "../StatusChip/StatusChip.tsx";
+export type { BadgeProps, BadgeSize, BadgeTone, BadgeVariant } from "./Badge.tsx";
+export { Badge } from "./Badge.tsx";

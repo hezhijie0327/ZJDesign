@@ -1,9 +1,13 @@
 import { ArrowUp, CornerDownRight, Pencil, Trash2 } from "lucide-react";
 
-import { IconButton } from "../../atoms/IconButton/index.ts";
-import { Spinner } from "../../atoms/Spinner/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { CHAT_TRAY, CHAT_TRAY_STACKED, cn } from "../../styles/index.ts";
+import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { Spinner } from "../../atoms/Spinner/Spinner.tsx";
+import { Tag } from "../../atoms/Tag/Tag.tsx";
+import { Tooltip } from "../../elements/Tooltip/Tooltip.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { CHAT_TRAY, CHAT_TRAY_STACKED } from "../../styles/fragments.ts";
+import { AttachmentThumb, attachmentThumbSrc } from "../AttachmentThumb.tsx";
 
 export interface ChatQueueTrayAttachment {
   id?: string;
@@ -11,6 +15,9 @@ export interface ChatQueueTrayAttachment {
   src?: string;
   url?: string;
   thumbnail?: string;
+  /** Optional explicit media kind (e.g. "image") so extensionless URLs resolve as thumbnails */
+  type?: string;
+  mimeType?: string;
   uploading?: boolean;
   error?: boolean;
 }
@@ -46,18 +53,6 @@ export interface ChatQueueTrayProps {
   attachedTop?: boolean;
   labels?: ChatQueueTrayLabels;
   className?: string;
-}
-
-const IMAGE_EXT = /\.(?:avif|bmp|gif|jpe?g|png|svg|webp)(?:$|\?)/i;
-
-function attachmentThumbSrc(att: ChatQueueTrayAttachment): string | undefined {
-  if (att.thumbnail) return att.thumbnail;
-  const candidate = att.src || att.url;
-  if (!candidate) return undefined;
-  if (candidate.startsWith("data:image/") || IMAGE_EXT.test(candidate) || IMAGE_EXT.test(att.name)) {
-    return candidate;
-  }
-  return undefined;
 }
 
 /** Queued / steering message tray: an opaque paper drawer docked onto the
@@ -119,7 +114,7 @@ export function ChatQueueTray({
                         )}
                         key={key}
                       >
-                        <img
+                        <AttachmentThumb
                           alt={att.name}
                           className={cn("size-6 rounded-field object-cover", att.uploading && "opacity-50")}
                           src={thumbSrc}
@@ -133,16 +128,15 @@ export function ChatQueueTray({
                     );
                   }
                   return (
-                    <span
+                    <Tag
                       className={cn(
-                        "max-w-24 shrink-0 truncate rounded bg-surface-2 px-1.5 py-0.5 text-xs",
+                        "max-w-24 shrink-0 truncate px-1.5 py-0.5 text-xs",
                         att.error ? "text-danger" : "text-ink-3",
                       )}
                       key={key}
-                      title={att.name}
                     >
                       {att.name}
-                    </span>
+                    </Tag>
                   );
                 })}
                 {extraCount > 0 ? <span className="shrink-0 font-mono text-xs text-ink-3">+{extraCount}</span> : null}
@@ -169,24 +163,43 @@ export function ChatQueueTray({
             {!readOnly ? (
               <span className="flex shrink-0 items-center gap-0.5">
                 {onSendNow ? (
-                  <IconButton
-                    disabled={isPending || hasUnsettledAttachment}
-                    label={sendNowLabel}
-                    size="sm"
-                    onClick={() => onSendNow(item.id)}
-                  >
-                    <ArrowUp aria-hidden="true" className="size-3.5" />
-                  </IconButton>
+                  <Tooltip content={sendNowLabel}>
+                    <IconButton
+                      disabled={isPending || hasUnsettledAttachment}
+                      label={sendNowLabel}
+                      onClick={() => onSendNow(item.id)}
+                      size="sm"
+                      title=""
+                    >
+                      <ArrowUp aria-hidden="true" className="size-3.5" />
+                    </IconButton>
+                  </Tooltip>
                 ) : null}
                 {onEdit ? (
-                  <IconButton disabled={isPending} label={editLabel} size="sm" onClick={() => onEdit(item.id)}>
-                    <Pencil aria-hidden="true" className="size-3.5" />
-                  </IconButton>
+                  <Tooltip content={editLabel}>
+                    <IconButton
+                      disabled={isPending}
+                      label={editLabel}
+                      onClick={() => onEdit(item.id)}
+                      size="sm"
+                      title=""
+                    >
+                      <Pencil aria-hidden="true" className="size-3.5" />
+                    </IconButton>
+                  </Tooltip>
                 ) : null}
                 {onRemove ? (
-                  <IconButton disabled={isPending} label={removeLabel} size="sm" onClick={() => onRemove(item.id)}>
-                    <Trash2 aria-hidden="true" className="size-3.5" />
-                  </IconButton>
+                  <Tooltip content={removeLabel}>
+                    <IconButton
+                      disabled={isPending}
+                      label={removeLabel}
+                      onClick={() => onRemove(item.id)}
+                      size="sm"
+                      title=""
+                    >
+                      <Trash2 aria-hidden="true" className="size-3.5" />
+                    </IconButton>
+                  </Tooltip>
                 ) : null}
               </span>
             ) : null}

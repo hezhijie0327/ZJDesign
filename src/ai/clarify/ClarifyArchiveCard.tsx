@@ -2,16 +2,17 @@
 
 import { Check, MessageCircleQuestion } from "lucide-react";
 import { useState } from "react";
-import { CapMoreButton } from "../../elements/CapList/index.ts";
-import { Collapse } from "../../elements/Collapse/index.ts";
-import { useZjT } from "../../i18n/index.ts";
+import { CapMoreButton } from "../../elements/CapList/CapMoreButton.tsx";
+import { Collapse } from "../../elements/Collapse/Collapse.tsx";
+import { useZjT } from "../../i18n/context.tsx";
 import { RunHeader } from "../../matter/run/RunHeader.tsx";
+import { cn } from "../../styles/cn.ts";
+import { SURFACE_CELL } from "../../styles/fragments.ts";
 import { parseClarifyPairs } from "./parse.ts";
 
-/** The clarify round-trip ARCHIVE (the confirmed direction the research was
- *  built on): RunHeader over ivory answer cards (question caption over the
- *  confirmed answer), capped at 4 with the family Show more / Show less
- *  disclosure so longer archives never silently hide their tail. */
+/** The clarify round-trip archive on ivory `SURFACE_CELL` answer rows, newest
+ *  first, capped at 4 with the family `CapMoreButton` over a `Collapse` tail
+ *  (guarded wrapper -> zero empty margin spacers when nothing is hidden). */
 export function ClarifyArchiveCard({ clarify }: { clarify: string }) {
   const t = useZjT();
   const [expanded, setExpanded] = useState(false);
@@ -21,7 +22,6 @@ export function ClarifyArchiveCard({ clarify }: { clarify: string }) {
   }
   const parsed = parseClarifyPairs(text);
   const items: Array<{ q: string; a: string }> = [...parsed];
-  // the grammar's trailing label-less pair IS the free-text note
   const notePair = parsed.length > 0 ? parsed[parsed.length - 1] : undefined;
   if (notePair && notePair.q === "") {
     items.splice(items.length - 1, 1, { q: t("ai_clarify_more"), a: notePair.a });
@@ -33,7 +33,7 @@ export function ClarifyArchiveCard({ clarify }: { clarify: string }) {
 
   const renderItem = (item: { q: string; a: string }, index: number) => (
     <li
-      className="flex items-start gap-2 rounded-field border border-line/70 bg-surface px-2.5 py-1.5"
+      className={cn(SURFACE_CELL, "flex items-start gap-2 px-2.5 py-1.5")}
       key={`${index}-${item.q}-${item.a.slice(0, 24)}`}
     >
       <Check aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-ok" />
@@ -61,13 +61,7 @@ export function ClarifyArchiveCard({ clarify }: { clarify: string }) {
       ) : null}
       {hidden > 0 ? (
         <div className="mt-2 flex justify-start px-1">
-          <CapMoreButton
-            expanded={expanded}
-            hidden={hidden}
-            onToggle={() => {
-              setExpanded(!expanded);
-            }}
-          />
+          <CapMoreButton expanded={expanded} hidden={hidden} onToggle={() => setExpanded(!expanded)} />
         </div>
       ) : null}
     </section>

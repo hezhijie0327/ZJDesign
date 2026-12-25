@@ -1,8 +1,10 @@
-import type { ChangeEvent, CSSProperties } from "react";
+import type { ChangeEvent, CSSProperties, InputHTMLAttributes, Ref } from "react";
 
-import { cn, META } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { META } from "../../styles/fragments.ts";
 
-export interface SliderProps {
+export interface SliderProps
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "min" | "max" | "onChange" | "size"> {
   value: number;
   min: number;
   max: number;
@@ -18,11 +20,14 @@ export interface SliderProps {
    *  not per pixel). Absent = live changes only. */
   onCommit?: () => void;
   className?: string;
+  /** Ref to the native `input[type="range"]` */
+  ref?: Ref<HTMLInputElement>;
 }
 
 /** Native range wearing the family skin (.zj-range from base.css: 4px gold
  *  progress track driven by `--range-progress`, 20px paper thumb with
- *  shadow-card) + optional right-side mono tabular readout. */
+ *  shadow-card) + optional right-side mono tabular readout. Forwards
+ *  `id`/`name`/`form` and standard native input attributes. */
 export function Slider({
   value,
   min,
@@ -34,27 +39,31 @@ export function Slider({
   disabled = false,
   onCommit,
   className,
+  ref,
+  ...rest
 }: SliderProps) {
   const handle = (event: ChangeEvent<HTMLInputElement>) => onChange(Number(event.target.value));
   const pct = max > min ? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100)) : 0;
   return (
     <div className={cn("flex items-center gap-3", disabled && "opacity-50", className)}>
       <input
+        {...rest}
+        aria-label={label}
         className="zj-range min-w-0 flex-1"
         disabled={disabled}
         max={max}
         min={min}
         onKeyUp={onCommit}
         onPointerUp={onCommit}
+        ref={ref}
         step={step}
         style={{ "--range-progress": `${pct}%` } as CSSProperties}
         title={label}
         type="range"
         value={value}
-        aria-label={label}
         onChange={handle}
       />
-      {display !== undefined && <span className={cn(META, "w-10 text-right font-mono tabular-nums")}>{display}</span>}
+      {display !== undefined && <span className={cn(META, "w-10 text-end font-mono tabular-nums")}>{display}</span>}
     </div>
   );
 }

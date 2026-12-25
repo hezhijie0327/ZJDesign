@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { Meter } from "../../atoms/Meter/index.ts";
-import { RingProgress } from "../../atoms/RingProgress/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { cn } from "../../styles/index.ts";
+import { Meter } from "../../atoms/Meter/Meter.tsx";
+import { RingProgress } from "../../atoms/RingProgress/RingProgress.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
 
 export interface ContextMeterSegment {
   key: string;
@@ -53,14 +53,14 @@ export interface ContextMeterProps {
 const TONE_BG: Record<NonNullable<ContextMeterSegment["tone"]>, string> = {
   accent: "bg-accent-strong",
   warning: "bg-warning",
-  neutral: "bg-ink-3/60",
+  neutral: "bg-ink-3",
   ok: "bg-ok",
 };
 
 const DOT_BG: Record<NonNullable<ContextMeterSegment["tone"]>, string> = {
   accent: "bg-accent-strong",
   warning: "bg-warning",
-  neutral: "bg-ink-3/50",
+  neutral: "bg-ink-3",
   ok: "bg-ok",
 };
 
@@ -178,7 +178,7 @@ export function ContextMeter({
                     <span className="font-mono tabular-nums">{fmt(total)}</span>
                   </div>
                 ) : null}
-                <div className="divide-y divide-line/70 overflow-hidden rounded-field border border-line bg-surface">
+                <div className="divide-y divide-line/70 overflow-hidden rounded-field border border-line bg-surface-2/60">
                   {group.items.map((item) => (
                     <div className="flex items-center gap-1.5 px-2.5 py-2 text-xs" key={item.key}>
                       {item.icon ? (

@@ -110,4 +110,7 @@ export const zhChat = {
   "chat.runSteps": "{count} 次模型调用",
   "chat.errorDetails": "详情",
   "chat.hideErrorDetails": "收起详情",
+  "chat.switchToAuto": "自动",
+  "chat.regenerateDetailInstruction": "请补充更多细节、具体示例和支撑依据，让回答更充实且结构清晰。",
+  "chat.regenerateConciseInstruction": "请让回答更简洁直接：删去重复与冗余表述，同时保留所有关键事实和结论。",
 } satisfies Partial<Record<ZjStringKey, string>>;

@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 
-import { DeckViewer, type DeckViewerLabels } from "../deck/DeckViewer.tsx";
-import { MD } from "./md.ts";
+import { Skeleton } from "../atoms/Skeleton/Skeleton.tsx";
+import type { DeckViewerLabels } from "../deck/DeckViewer.tsx";
+import { DeckViewer } from "../deck/DeckViewer.tsx";
+import { CodeCard } from "./CodeCard.tsx";
+import { mountDeckIslands } from "./mountDeckIslands.tsx";
 
 export interface MarpBlockProps {
   /** The raw Marpit-dialect markdown (the fence body) */
@@ -17,8 +20,9 @@ export interface MarpBlockProps {
  *  deck (theme css + data-slide sections — the ZJBlog embed form); the
  *  app-side player upgrades it where one exists, and the fence itself is
  *  the readable no-JS view.  mermaid/sequence/flow inside slides land as
- *  mermaid placeholders for the host's renderer.  A failed compile keeps
- *  the fence source visible. */
+ *  mermaid placeholders mounted by the shared `mountDeckIslands` hook
+ *  (alongside slide image failure fallbacks). A failed compile keeps the
+ *  fence source visible in `CodeCard`. */
 export function MarpBlock({ code, html = false, labels }: MarpBlockProps) {
   const [result, setResult] = useState<{ html: string; css: string } | null>(null);
   /** The compile error after the final attempt (null = still trying/served) */
@@ -26,6 +30,7 @@ export function MarpBlock({ code, html = false, labels }: MarpBlockProps) {
 
   useEffect(() => {
     let cancelled = false;
+    setFailedMsg(null);
     // one automatic retry: the compile is a lazy chunk + a heavy engine —
     // a first-load hiccup (a slow network, a busy main thread) must not be
     // the final word; a real compile error fails twice and shows its message
@@ -68,22 +73,33 @@ export function MarpBlock({ code, html = false, labels }: MarpBlockProps) {
 
   if (failedMsg) {
     return (
-      <div className="mt-2">
-        <pre className={MD.pre}>
-          <code>{code}</code>
-        </pre>
-        <p className="mt-1 font-mono text-[0.7rem] text-ink-3" role="note">
+      <div className="mt-3">
+        <CodeCard className="my-0" code={code} highlight={false} lang="marp" />
+        <p className="mt-1.5 font-mono text-xs text-ink-3" role="note">
           marp compile failed: {failedMsg}
         </p>
       </div>
     );
   }
   if (!result) {
-    return <div className="mt-3 min-h-24 rounded-xl border border-line bg-surface-2/40" data-zjs-marp="" />;
+    return (
+      <div className="mt-4" data-zjs-marp="">
+        <Skeleton className="aspect-video w-full rounded-card" />
+      </div>
+    );
   }
   // the compiled deck rides the package player: paged ↔ stacked (the two
   // view modes), keyboard/buttons/swipes, speaker notes — the slides and
   // theme css arrive from the runtime compile (trusted local — the fence
   // source is the audit trail)
-  return <DeckViewer className="mt-4" css={result.css} html={result.html} labels={labels} print={false} />;
+  return (
+    <DeckViewer
+      className="mt-4"
+      css={result.css}
+      html={result.html}
+      labels={labels}
+      mountExtras={mountDeckIslands}
+      print={false}
+    />
+  );
 }

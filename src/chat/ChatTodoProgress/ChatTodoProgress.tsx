@@ -1,10 +1,13 @@
 import { ChevronDown, Circle, CircleArrowRight, CircleCheck } from "lucide-react";
 import { useState } from "react";
 
-import { RingProgress } from "../../atoms/RingProgress/index.ts";
-import { Collapse } from "../../elements/Collapse/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { CHAT_TRAY, CHAT_TRAY_STACKED, cn } from "../../styles/index.ts";
+import { Badge } from "../../atoms/Badge/Badge.tsx";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { RingProgress } from "../../atoms/RingProgress/RingProgress.tsx";
+import { Collapse } from "../../elements/Collapse/Collapse.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { CHAT_TRAY, CHAT_TRAY_STACKED } from "../../styles/fragments.ts";
 
 export interface ChatTodoItem {
   id?: string;
@@ -22,7 +25,7 @@ export interface ChatTodoProgressProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** Generating hint state: breathes the progress ring while a round is live */
+  /** Generating hint state: breathes the progress ring only while tasks remain incomplete */
   generating?: boolean;
   attachedTop?: boolean;
   labels?: ChatTodoProgressLabels;
@@ -66,14 +69,14 @@ export function ChatTodoProgress({
       className={cn(CHAT_TRAY, attachedTop && CHAT_TRAY_STACKED, className)}
       role="group"
     >
-      <button
+      <Button
         aria-expanded={isOpen}
         className="flex w-full items-center gap-2 px-3 py-2 text-left"
         onClick={toggleOpen}
-        type="button"
+        variant="bare"
       >
         <RingProgress
-          className={cn("size-3.5", generating && "animate-pulse")}
+          className={cn("size-3.5", generating && !allDone && "animate-pulse")}
           fillClassName={allDone ? "stroke-ok" : "stroke-accent"}
           max={items.length}
           size={14}
@@ -83,14 +86,14 @@ export function ChatTodoProgress({
         <span className="min-w-0 flex-1 truncate text-xs font-medium text-ink" title={currentText}>
           {currentText}
         </span>
-        <span className="shrink-0 rounded-full bg-surface-2 px-2 py-0.5 font-mono text-xs tabular-nums text-ink-2">
+        <Badge className="px-2 font-mono tabular-nums" mono size="xs">
           {doneCount}/{items.length}
-        </span>
+        </Badge>
         <ChevronDown
           aria-hidden="true"
           className={cn("size-3.5 shrink-0 text-ink-3 transition-transform dur-base", isOpen && "rotate-180")}
         />
-      </button>
+      </Button>
       <Collapse open={isOpen}>
         <div className="max-h-72 overflow-y-auto overscroll-contain px-3 pb-2">
           <ul className="flex flex-col">

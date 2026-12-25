@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from "react";
 
 /** The family link contract — every host SPA Link satisfies this shape
  *  (ZJBlog/ZJSearch `Link`): href passthrough + the aria/tooltip/click
@@ -20,19 +20,33 @@ export interface LinkProps {
 
 export type LinkComponent = (props: LinkProps) => ReactNode;
 
-/** Plain-anchor fallback for hosts without an SPA router. */
-export function BareLink({ href, className, children, ariaCurrent, ariaLabel, title, onClick }: LinkProps) {
-  const handleClick = () => {
-    onClick?.();
+/** Full anchor props for BareLink (plus LinkProps shorthand aliases). */
+export type BareLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "onClick"> &
+  Omit<LinkProps, "onClick"> & {
+    onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
   };
+
+/** Plain-anchor fallback for hosts without an SPA router — forwards full
+ *  native anchor attributes (target, rel, download, data attributes, style). */
+export function BareLink({
+  href,
+  className,
+  children,
+  ariaCurrent,
+  ariaLabel,
+  title,
+  onClick,
+  ...rest
+}: BareLinkProps) {
   return (
     <a
+      {...rest}
       className={className}
       href={href}
-      onClick={handleClick}
-      {...(ariaCurrent ? { "aria-current": ariaCurrent } : {})}
-      {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
-      {...(title ? { title } : {})}
+      onClick={onClick}
+      aria-current={rest["aria-current"] ?? ariaCurrent}
+      aria-label={rest["aria-label"] ?? ariaLabel}
+      title={title}
     >
       {children}
     </a>

@@ -1,4 +1,5 @@
-import { cn, META } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { META } from "../../styles/fragments.ts";
 
 export interface DividerProps {
   /** Centered label between the two hairlines (chat day separators,

@@ -7,14 +7,16 @@
 // flips with the theme cannot be scanned reliably). All copy arrives via
 // `labels` — the package never hardcodes a language.
 
-import { Copy, Download, Share } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import { useCopy } from "../../hooks/index.ts";
-import { BTN_OUTLINE, BTN_PRIMARY, cn, EYEBROW } from "../../styles/index.ts";
-import { Modal } from "../Modal/index.ts";
-import { QRCode } from "../QRCode/index.ts";
+import { useCopy } from "../../hooks/useCopy.ts";
+import { cn } from "../../styles/cn.ts";
+import { DownloadButton } from "../DownloadButton/DownloadButton.tsx";
+import { Modal } from "../Modal/Modal.tsx";
+import { QRCode } from "../QRCode/QRCode.tsx";
+import { CopyLinkButton, ShareSheetHeading, SystemShareButton } from "./ShareActionButtons.tsx";
 import { composeShareCard, QR_BG, QR_INK } from "./shareCard.ts";
+import { useComposedShareCard } from "./useComposedShareCard.ts";
 
 export interface ShareSheetLabels {
   /** The sheet's accessible name and heading */
@@ -81,35 +83,10 @@ export function ShareSheet({
 }: ShareSheetProps) {
   const { copied, copy: copyHref } = useCopy(2000);
   const [canShare, setCanShare] = useState(false);
-  const [cardUrl, setCardUrl] = useState<string | null>(null);
-  const [making, setMaking] = useState(false);
-  const qrBoxRef = useRef<HTMLDivElement>(null);
 
-  // navigator.share is a client-only capability: probe it after mount so SSR
-  // and the hydration first frame render the same (no system-share button),
-  // then reveal it where the platform has one.
-  useEffect(() => {
-    setCanShare(typeof navigator.share === "function");
-  }, []);
-
-  // Compose the Moments card once the sheet is open (the QRCode svg must be in
-  // the DOM first, hence the frame delay); the previous blob is revoked.
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    let cancelled = false;
-    setCardUrl((prev) => {
-      if (prev) {
-        URL.revokeObjectURL(prev);
-      }
-      return null;
-    });
-    setMaking(true);
-    const timer = window.setTimeout(() => {
-      const svg = qrBoxRef.current?.querySelector("svg");
-      const qrSvg = svg ? new XMLSerializer().serializeToString(svg) : "";
-      void composeShareCard({
+  const composeCard = useCallback(
+    (qrSvg: string) =>
+      composeShareCard({
         covers,
         footer,
         kicker,
@@ -119,30 +96,18 @@ export function ShareSheet({
         subtitle: cardSubtitle,
         title: cardTitle,
         url: href,
-      })
-        .then((blob) => {
-          if (cancelled) {
-            URL.revokeObjectURL(URL.createObjectURL(blob));
-            return;
-          }
-          setMaking(false);
-          setCardUrl(URL.createObjectURL(blob));
-        })
-        .catch(() => {
-          if (!cancelled) {
-            setMaking(false);
-          }
-        });
-    }, 80);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [open, href, covers, cardTitle, cardSubtitle, kicker, footer, scanLabel, stamp]);
+      }),
+    [covers, footer, kicker, scanLabel, stamp, cardSubtitle, cardTitle, href],
+  );
+  const { cardUrl, cardMaking: making, qrBoxRef } = useComposedShareCard(open, composeCard);
 
-  const copy = () => {
-    void copyHref(href);
-  };
+  // navigator.share is a client-only capability: probe it after mount so SSR
+  // and the hydration first frame render the same (no system-share button),
+  // then reveal it where the platform has one.
+  useEffect(() => {
+    setCanShare(typeof navigator.share === "function");
+  }, []);
+
   const share = () => {
     // AbortError = the user closed the native sheet; nothing to announce
     void navigator
@@ -153,18 +118,7 @@ export function ShareSheet({
   return (
     <Modal className="max-w-sm" label={labels.title} onClose={onClose} open={open}>
       <div className="p-6">
-        {/* Sheet head: the family heading language — mono flourish, serif title,
-            hairline rule — centred to match the card's poster composition */}
-        {labels.eyebrow ? <p className={cn(EYEBROW, "text-center")}>{labels.eyebrow}</p> : null}
-        <h2
-          className={cn(
-            "text-center font-serif text-xl font-semibold tracking-tight text-ink",
-            labels.eyebrow && "mt-2",
-          )}
-        >
-          {labels.title}
-        </h2>
-        <p className="mt-2 text-center text-sm leading-relaxed text-ink-2">{labels.hint}</p>
+        <ShareSheetHeading eyebrow={labels.eyebrow} hint={labels.hint} title={labels.title} variant="compact" />
         <div aria-hidden="true" className="mt-5 border-t border-line" />
 
         {/* Composed Moments card preview (cover mosaic + title + QR) */}
@@ -194,26 +148,24 @@ export function ShareSheet({
         {/* Action strip: ruled off from the poster like a ticket stub */}
         <div className="mt-6 border-t border-line pt-5">
           <div className="flex flex-wrap gap-2">
-            {cardUrl && (
-              <a className={cn(BTN_PRIMARY, "flex-1 justify-center")} download={fileName} href={cardUrl}>
-                <Download aria-hidden="true" className="size-3.5" />
+            {cardUrl ? (
+              <DownloadButton variant="primary" className="flex-1 justify-center" download={fileName} href={cardUrl}>
                 {labels.saveCard}
-              </a>
-            )}
-            <button
-              className={cn(cardUrl ? BTN_OUTLINE : BTN_PRIMARY, "flex-1 justify-center")}
-              onClick={copy}
-              type="button"
-            >
-              <Copy aria-hidden="true" className="size-3.5" />
-              {copied ? labels.copied : labels.copyLink}
-            </button>
-            {canShare && (
-              <button className={cn(BTN_OUTLINE, "flex-1 justify-center")} onClick={share} type="button">
-                <Share aria-hidden="true" className="size-3.5" />
-                {labels.systemShare}
-              </button>
-            )}
+              </DownloadButton>
+            ) : null}
+            <CopyLinkButton
+              className="flex-1 justify-center"
+              copied={copied}
+              copiedLabel={labels.copied}
+              label={labels.copyLink}
+              onClick={() => {
+                void copyHref(href);
+              }}
+              primary={!cardUrl}
+            />
+            {canShare ? (
+              <SystemShareButton className="flex-1 justify-center" label={labels.systemShare} onClick={share} />
+            ) : null}
           </div>
         </div>
       </div>

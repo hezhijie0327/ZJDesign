@@ -1,2 +1,3 @@
-export { attachMapController, type MapApi, type MapControllerOptions } from "./mapController.ts";
+export type { MapApi, MapControllerOptions } from "./mapController.ts";
+export { attachMapController } from "./mapController.ts";
 export { useMapZoom } from "./useMapZoom.ts";

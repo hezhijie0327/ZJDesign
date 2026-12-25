@@ -6,11 +6,16 @@
 // Rendered figures carry `data-zjs-figure`, the LightboxRoot delegation
 // marker, so the reading pane's gallery includes them.
 
-import { isValidElement, type ReactNode, useEffect, useRef, useState } from "react";
+import { isValidElement, type ReactNode, useEffect, useState } from "react";
 
-import { useZjT } from "../i18n/index.ts";
-import { cn } from "../styles/index.ts";
-import { MD } from "./md.ts";
+import { Skeleton } from "../atoms/Skeleton/Skeleton.tsx";
+import type { ThemeTier } from "../hooks/theme.ts";
+import { resolveThemeTier, watchThemeTier } from "../hooks/theme.ts";
+import { useInView } from "../hooks/useInView.ts";
+import { useZjT } from "../i18n/context.tsx";
+import { cn } from "../styles/cn.ts";
+import { CodeCard } from "./CodeCard.tsx";
+import { mermaidThemeVariablesForTier, renderMermaidSvg } from "./mermaidEngine.ts";
 
 /** The text content of a react-markdown code child (the raw fence body). */
 export function codeTextOf(node: ReactNode): string {
@@ -29,24 +34,6 @@ export function codeTextOf(node: ReactNode): string {
   return "";
 }
 
-let mermaidInitKey: string | null = null;
-async function mermaidFor(dark: boolean) {
-  const mermaid = (await import("mermaid")).default;
-  const key = dark ? "dark" : "neutral";
-  if (mermaidInitKey !== key) {
-    mermaid.initialize({
-      startOnLoad: false,
-      securityLevel: "strict",
-      fontFamily: "var(--font-sans)",
-      theme: key,
-    });
-    mermaidInitKey = key;
-  }
-  return mermaid;
-}
-
-let mermaidSeq = 0;
-
 export interface MermaidBlockProps {
   chart: string;
   /** Mark the rendered figure for the reading pane's lightbox gallery */
@@ -54,82 +41,98 @@ export interface MermaidBlockProps {
   /** The rendered figure's aria-label (defaults to the package catalog's
    *  `mermaid.figure`); hosts pass their own copy */
   label?: string;
-  /** The palette probe — a host whose dark vocabulary is wider than the
-   *  html.dark class (ZJSearch also runs html.black) passes its own
-   *  predicate; it must be pure and stable across calls. */
+  /** The palette probe — defaults to html.dark OR html.black (both family
+   *  dark tiers); hosts with a custom dark vocabulary pass their own
+   *  predicate, which must be pure and stable across calls. */
   isDark?: () => boolean;
 }
 
-const defaultIsDark = () => typeof window !== "undefined" && document.documentElement.classList.contains("dark");
+const defaultIsDark = () =>
+  typeof window !== "undefined" &&
+  (document.documentElement.classList.contains("dark") || document.documentElement.classList.contains("black"));
+const noIoInitially = () => typeof window === "undefined" || !("IntersectionObserver" in window);
+/** Streaming debounce before paying for a diagram parse/render (not a motion duration). */
+const RENDER_DEBOUNCE_MS = 300;
 
 export function MermaidBlock({ chart, lightbox = false, label, isDark = defaultIsDark }: MermaidBlockProps) {
   const t = useZjT();
   const figureLabel = label ?? t("mermaid.figure");
   const [svg, setSvg] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const [nearViewport, setNearViewport] = useState(
-    () => typeof window === "undefined" || !("IntersectionObserver" in window),
-  );
-  const [theme, setTheme] = useState(isDark);
+  // A changed fence body (stream edit / host swap) re-arms a failed render
+  const [prevChart, setPrevChart] = useState(chart);
+  if (prevChart !== chart) {
+    setPrevChart(chart);
+    setSvg(null);
+    setFailed(false);
+  }
+  const { ref: containerRef, inView: nearViewport } = useInView<HTMLDivElement>({
+    rootMargin: "300px",
+    once: true,
+    initialInView: noIoInitially(),
+  });
+  const [printRequested, setPrintRequested] = useState(false);
+  const [palette, setPalette] = useState<{ tier: ThemeTier; dark: boolean }>(() => ({
+    tier: resolveThemeTier(),
+    dark: isDark(),
+  }));
 
-  // Load only once near the viewport — offscreen figures in a long
-  // document never pay for nothing. A figure never scrolled to prints as
-  // an empty placeholder; best effort, trigger one render for print.
+  // A figure never scrolled to still prints as its rendered diagram: the
+  // beforeprint listener flips the lazy gate immediately (useInView stays the
+  // ONE IntersectionObserver for viewport lazy mounting).
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el || nearViewport) {
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setNearViewport(true);
-        }
-      },
-      { rootMargin: "300px" },
-    );
-    io.observe(el);
-    const onBeforePrint = () => setNearViewport(true);
+    const onBeforePrint = () => setPrintRequested(true);
     window.addEventListener("beforeprint", onBeforePrint);
-    return () => {
-      io.disconnect();
-      window.removeEventListener("beforeprint", onBeforePrint);
-    };
-  }, [nearViewport]);
+    return () => window.removeEventListener("beforeprint", onBeforePrint);
+  }, []);
 
-  // Re-render in the new palette after a theme flip (html class swap,
-  // including auto following the system)
+  // Re-render in the new palette after a theme flip (shared three-tier watcher
+  // on html classes, including auto following the system).
   useEffect(() => {
-    const mo = new MutationObserver(() => setTheme(isDark()));
-    mo.observe(document.documentElement, { attributeFilter: ["class"] });
-    return () => mo.disconnect();
+    const sync = (tier: ThemeTier) => {
+      const dark = isDark();
+      setPalette((prev) => (prev.tier === tier && prev.dark === dark ? prev : { tier, dark }));
+    };
+    sync(resolveThemeTier());
+    return watchThemeTier(sync);
   }, [isDark]);
 
+  const shouldRender = nearViewport || printRequested;
+  const varTier: ThemeTier = palette.dark && palette.tier === "light" ? "dark" : palette.tier;
   useEffect(() => {
-    if (!nearViewport) {
+    if (!shouldRender) {
       return;
     }
     let cancelled = false;
-    const timer = window.setTimeout(async () => {
-      try {
-        const mermaid = await mermaidFor(theme);
-        await mermaid.parse(chart);
-        const rendered = await mermaid.render(`zjs-mmd-${(mermaidSeq++).toString(36)}`, chart);
-        if (!cancelled) {
-          setSvg(rendered.svg);
-        }
-      } catch {
-        if (!cancelled) {
-          setFailed(true);
-        }
-      }
-    }, 300);
+    const timer = window.setTimeout(() => {
+      void renderMermaidSvg({
+        code: chart,
+        idPrefix: "zjs-mmd",
+        parseFirst: true,
+        theme: {
+          theme: "base",
+          themeVariables: mermaidThemeVariablesForTier(varTier),
+          fontFamily: "var(--font-sans)",
+        },
+      }).then(
+        (rendered) => {
+          if (!cancelled) {
+            setSvg(rendered);
+            setFailed(false);
+          }
+        },
+        () => {
+          if (!cancelled) {
+            setFailed(true);
+          }
+        },
+      );
+    }, RENDER_DEBOUNCE_MS);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [nearViewport, chart, theme]);
+  }, [shouldRender, chart, varTier]);
 
   if (svg) {
     return (
@@ -145,14 +148,14 @@ export function MermaidBlock({ chart, lightbox = false, label, isDark = defaultI
   }
   if (failed) {
     return (
-      <div className="mt-2">
-        <pre className={MD.pre}>
-          <code>{chart}</code>
-        </pre>
+      <div className="zjs-mermaid mt-3" data-zjs-mermaid={chart}>
+        <CodeCard className="my-0" code={chart} highlight={false} lang="mermaid" />
       </div>
     );
   }
   return (
-    <div className="zjs-mermaid mt-2 min-h-24 rounded-xl bg-surface-2" data-zjs-mermaid={chart} ref={containerRef} />
+    <div className="zjs-mermaid mt-2 rounded-xl" data-zjs-mermaid={chart} ref={containerRef}>
+      <Skeleton className="h-40 w-full rounded-xl" />
+    </div>
   );
 }

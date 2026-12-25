@@ -17,7 +17,7 @@ import {
 import { Box } from "lucide-react";
 import type { ComponentType } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 
 type IconComponent = ComponentType<{ className?: string; style?: { width: number; height: number } }>;
 

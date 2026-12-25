@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
-import { Tape } from "../../atoms/Tape/index.ts";
-import type { PaperTapeProps } from "../../elements/PaperSheet/index.ts";
-import { CARD_TITLE_SM, cn, RECEIPT_LEADER } from "../../styles/index.ts";
+import { Tape } from "../../atoms/Tape/Tape.tsx";
+import type { PaperTapeProps } from "../../elements/PaperSheet/PaperSheet.tsx";
+import { cn } from "../../styles/cn.ts";
+import { CARD_TITLE_SM, RECEIPT_LEADER } from "../../styles/fragments.ts";
 
 export interface ReceiptLine {
   label: ReactNode;

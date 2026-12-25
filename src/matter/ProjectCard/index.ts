@@ -1,1 +1,2 @@
-export { ProjectCard, type ProjectCardProps, projectDomain } from "./ProjectCard.tsx";
+export type { ProjectCardProps } from "./ProjectCard.tsx";
+export { ProjectCard, projectDomain } from "./ProjectCard.tsx";

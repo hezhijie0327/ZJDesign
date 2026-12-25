@@ -1,5 +1,5 @@
 import { useMotionAllowed } from "../../hooks/motion.ts";
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 
 /** Top-of-page loading bar: 2px gold fill strip on a surface-2 track. Without
  *  `value` it rides the `progress` keyframes — a sliding chunk (the route
@@ -8,7 +8,12 @@ import { cn } from "../../styles/index.ts";
  *  `MotionProvider enabled={false}` collapses the slide to a full-width
  *  solid strip and skips width transitions. Sits on `z-70`: above the
  *  NavBar (z-50) and Drawer (z-60), below popovers/menus (z-90). */
-export function ProgressBar({ value, className }: { value?: number; className?: string }) {
+export interface ProgressBarProps {
+  value?: number;
+  className?: string;
+}
+
+export function ProgressBar({ value, className }: ProgressBarProps) {
   const motionAllowed = useMotionAllowed();
   if (value !== undefined) {
     return (

@@ -1,1 +1,2 @@
-export { Tooltip, type TooltipProps, type TooltipSide } from "./Tooltip.tsx";
+export type { TooltipProps, TooltipSide } from "./Tooltip.tsx";
+export { Tooltip } from "./Tooltip.tsx";

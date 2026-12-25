@@ -1,7 +1,9 @@
 import { ImageOff } from "lucide-react";
+import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 
-import { cn, MEDIA_FAILED } from "../styles/index.ts";
+import { Image as ImageAtom } from "../atoms/Image/Image.tsx";
+import { cn } from "../styles/cn.ts";
 
 export interface ProgressiveImageProps {
   /** The instant placeholder (the thumbnail URL); empty renders the
@@ -19,14 +21,14 @@ export interface ProgressiveImageProps {
    *  beat to paint — default 600ms) */
   delayMs?: number;
   /** The failed tile's glyph (defaults to ImageOff size-10) */
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 
 /** The thumbnail→full two-stage image (the image-results lightbox
  *  pattern): the thumbnail paints instantly, the full source decodes
- *  off-DOM after a beat and swaps in without a flash — a failed swap
- *  falls back to the thumbnail, a failed thumbnail renders the family
- *  failed tile. */
+ *  off-DOM after a beat and swaps in without a flash — a failed thumbnail
+ *  (or an empty one) renders the family failed tile through the `Image`
+ *  atom's shared load-aware pipeline. */
 export function ProgressiveImage({
   thumbnail,
   full,
@@ -37,17 +39,12 @@ export function ProgressiveImage({
   children,
 }: ProgressiveImageProps) {
   const [src, setSrc] = useState(thumbnail);
-  const [failed, setFailed] = useState(!thumbnail);
   useEffect(() => {
     setSrc(thumbnail);
-    // the failed state is PER-IMAGE: without this reset one broken source
-    // would render the placeholder for every image navigated to afterwards
-    // (the component instance survives the navigation)
-    setFailed(!thumbnail);
-    if (!full || full === thumbnail) {
+    if (!thumbnail || !full || full === thumbnail) {
       return;
     }
-    const image = new Image();
+    const image = new window.Image();
     const timer = window.setTimeout(() => {
       image.onload = () => {
         setSrc(full);
@@ -63,22 +60,17 @@ export function ProgressiveImage({
       image.onerror = null;
     };
   }, [thumbnail, full, delayMs]);
-  if (failed) {
-    return (
-      <span className={cn(MEDIA_FAILED, fallbackClassName)}>
-        {children ?? <ImageOff aria-hidden="true" className="size-10" />}
-      </span>
-    );
-  }
+
   return (
-    <img
+    <ImageAtom
       alt={alt}
       className={cn("select-none object-contain", className)}
-      draggable={false}
-      onError={() => {
-        setFailed(true);
-      }}
-      src={src}
+      eager
+      fade={false}
+      fallback={children ?? <ImageOff aria-hidden="true" className="size-10" />}
+      fallbackClassName={fallbackClassName}
+      fit="contain"
+      src={thumbnail ? src : undefined}
     />
   );
 }

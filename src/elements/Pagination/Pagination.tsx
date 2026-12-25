@@ -1,7 +1,10 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
-import { useZjT } from "../../i18n/index.ts";
-import { cn, META, OUTLINE_PILL, PAGER_BTN, PAGER_BTN_ON } from "../../styles/index.ts";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { BareLink } from "../../atoms/link.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { META, OUTLINE_PILL, PAGER_BTN, PAGER_BTN_ON } from "../../styles/fragments.ts";
 
 export interface PaginationLabels {
   prev?: string;
@@ -25,10 +28,11 @@ export interface PaginationProps {
   /** How many numeric buttons flank the current page before collapsing
    *  (the known-total ellipsis window) */
   siblings?: number;
-  /** "compact" (default — chevron arrows, the data-panel face) or
+  /** "compact" (default — numbered window with chevrons, the data-panel face),
    *  "labeled" (outlined prev/next pills carrying their text labels from
-   *  `sm:` up, the server-pager face) */
-  variant?: "compact" | "labeled";
+   *  `sm:` up, the server-pager face), or "arrows" (chevron circle pair around
+   *  an `n / m` mono readout — the client slice pager face) */
+  variant?: "compact" | "labeled" | "arrows";
   labels?: PaginationLabels;
   className?: string;
   /** Accessible nav label */
@@ -68,7 +72,7 @@ function PagerItem({ target, hrefFor, onSelect, current, disabled, className, ar
       }
     };
     return (
-      <a
+      <BareLink
         aria-current={current ? "page" : undefined}
         aria-label={ariaLabel}
         className={className}
@@ -76,11 +80,12 @@ function PagerItem({ target, hrefFor, onSelect, current, disabled, className, ar
         onClick={handleClick}
       >
         {children}
-      </a>
+      </BareLink>
     );
   }
   return (
-    <button
+    <Button
+      variant="bare"
       aria-current={current ? "page" : undefined}
       aria-label={ariaLabel}
       className={className}
@@ -93,7 +98,7 @@ function PagerItem({ target, hrefFor, onSelect, current, disabled, className, ar
       type="button"
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -152,6 +157,39 @@ export function Pagination({
       pages.push(1);
     }
     for (let n = start; n <= end; n += 1) pages.push(n);
+  }
+
+  if (variant === "arrows") {
+    return (
+      <nav
+        aria-label={nav}
+        className={cn("flex items-center justify-center gap-4 py-4 text-control text-ink-3", className)}
+      >
+        <PagerItem
+          ariaLabel={prev}
+          className={cn(PAGER_BTN, "text-ink-2 hover:bg-surface-2 hover:text-ink")}
+          disabled={!hasPrev}
+          hrefFor={hrefFor}
+          onSelect={onPageChange}
+          target={page - 1}
+        >
+          <ChevronLeft aria-hidden="true" className="size-4" />
+        </PagerItem>
+        <span className="font-mono text-xs tabular-nums">
+          {page} / {pageCount ?? "?"}
+        </span>
+        <PagerItem
+          ariaLabel={next}
+          className={cn(PAGER_BTN, "text-ink-2 hover:bg-surface-2 hover:text-ink")}
+          disabled={!more}
+          hrefFor={hrefFor}
+          onSelect={onPageChange}
+          target={page + 1}
+        >
+          <ChevronRight aria-hidden="true" className="size-4" />
+        </PagerItem>
+      </nav>
+    );
   }
 
   if (variant === "labeled") {

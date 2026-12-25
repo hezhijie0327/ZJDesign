@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
-import { CHIP_OUTLINE, CHIP_OUTLINE_ACTIVE, CHIP_OUTLINE_IDLE, cn, DISABLED } from "../../styles/index.ts";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { cn } from "../../styles/cn.ts";
+import { CHIP_OUTLINE, CHIP_OUTLINE_ACTIVE, CHIP_OUTLINE_IDLE, DISABLED } from "../../styles/fragments.ts";
 
 export interface ToggleGroupItem {
   value: string;
@@ -42,7 +44,8 @@ export function ToggleGroup({ value, options, onValueChange, multiple, className
       {options.map((option) => {
         const on = selected.includes(option.value);
         return (
-          <button
+          <Button
+            variant="bare"
             aria-pressed={on}
             className={cn(CHIP_OUTLINE, on ? CHIP_OUTLINE_ACTIVE : CHIP_OUTLINE_IDLE, option.disabled && DISABLED)}
             disabled={option.disabled}
@@ -52,7 +55,7 @@ export function ToggleGroup({ value, options, onValueChange, multiple, className
           >
             {option.icon}
             {option.label}
-          </button>
+          </Button>
         );
       })}
     </div>

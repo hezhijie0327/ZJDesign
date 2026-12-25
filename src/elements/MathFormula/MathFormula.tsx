@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 
 export interface MathFormulaProps {
   /** SSR note: the KaTeX stylesheet is the HOST's job (ensureKatexStyles
@@ -8,7 +8,7 @@ export interface MathFormulaProps {
    *  import) — a CSS import here would break Node-side prerenders. */
   /** TeX source (without the $$ markers) */
   tex: string;
-  /** Inline (span) vs block (figure, centered) */
+  /** Inline (span, displayMode=false) vs block (figure, displayMode=true) */
   inline?: boolean;
   className?: string;
 }
@@ -24,31 +24,47 @@ function loadKatex(): Promise<Katex> {
   return katexPromise;
 }
 
+/** Escape TeX source before interpolating into `<code>` HTML — untrusted TeX
+ *  containing `<img onerror>` must render as inert text in both the loading
+ *  fallback and the KaTeX error fallback (never XSS via innerHTML). */
+function escapeHtml(raw: string): string {
+  return raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
 function renderTex(katex: Katex, tex: string, inline: boolean): string {
   try {
     return katex.renderToString(tex, { displayMode: !inline, throwOnError: false });
   } catch {
-    return `<code>${tex}</code>`;
+    return `<code>${escapeHtml(tex)}</code>`;
   }
 }
 
-/** MathFormula: the KaTeX face outside markdown — renderToHtml, styles ride
- *  the host page (ensureKatexStyles in the markdown subpath injects them). */
+/** MathFormula: the KaTeX face outside markdown — renderToString, styles ride
+ *  the host page (ensureKatexStyles in the markdown subpath injects them).
+ *  `inline={true}` renders inline math (`displayMode: false` in a `<span>`);
+ *  default / `inline={false}` renders display math (`displayMode: true` in a
+ *  centered `<figure>`). Fallback `<code>` always HTML-escapes `tex`. */
 export function MathFormula({ tex, inline, className }: MathFormulaProps) {
-  const [html, setHtml] = useState<string | null>(null);
+  const [state, setState] = useState<{ key: string; html: string } | null>(null);
+  const renderKey = `${Boolean(inline)}:${tex}`;
   useEffect(() => {
     let cancelled = false;
-    void loadKatex().then((katex) => {
-      if (!cancelled) {
-        setHtml(renderTex(katex, tex, !inline));
-      }
-    });
+    void loadKatex()
+      .then((katex) => {
+        if (!cancelled) {
+          setState({ key: renderKey, html: renderTex(katex, tex, Boolean(inline)) });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setState(null);
+      });
     return () => {
       cancelled = true;
     };
-  }, [tex, inline]);
-  // pre-engine (and failure) fallback: the plain TeX in a code span
-  const out = html ?? `<code>${tex}</code>`;
+  }, [tex, inline, renderKey]);
+  // pre-engine (and failure) fallback: HTML-escaped plain TeX in a code span
+  const fallbackHtml = `<code>${escapeHtml(tex)}</code>`;
+  const out = state && state.key === renderKey ? state.html : fallbackHtml;
   if (inline) {
     return <span className={className} dangerouslySetInnerHTML={{ __html: out }} />;
   }

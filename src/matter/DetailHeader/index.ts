@@ -1,1 +1,2 @@
-export { DetailHeader, type DetailHeaderProps } from "./DetailHeader.tsx";
+export type { DetailHeaderProps } from "./DetailHeader.tsx";
+export { DetailHeader } from "./DetailHeader.tsx";

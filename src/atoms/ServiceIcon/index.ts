@@ -1,1 +1,2 @@
-export { ServiceIcon, type ServiceIconProps } from "./ServiceIcon.tsx";
+export type { ServiceIconProps } from "./ServiceIcon.tsx";
+export { ServiceIcon } from "./ServiceIcon.tsx";

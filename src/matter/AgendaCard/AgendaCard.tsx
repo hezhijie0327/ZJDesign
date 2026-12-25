@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { CARD, CARD_TITLE, cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { CARD, CARD_TITLE } from "../../styles/fragments.ts";
 
 export interface AgendaSlot {
   /** The time cell (mono): "09:00" */

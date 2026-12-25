@@ -1,17 +1,20 @@
 import { X } from "lucide-react";
-import { type ReactNode, useEffect } from "react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-import { IconButton } from "../../atoms/IconButton/index.ts";
-import { useDialogFocus, useExitPresence, useScrollLock } from "../../hooks/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { cn, MODAL_SCRIM, MODAL_SCRIM_PANEL } from "../../styles/index.ts";
+import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { useDialogFocus } from "../../hooks/useDialogFocus.ts";
+import { useExitPresence } from "../../hooks/useExitPresence.ts";
+import { useScrollLock } from "../../hooks/useScrollLock.ts";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { MODAL_PANEL, MODAL_SCRIM, MODAL_SCRIM_PANEL } from "../../styles/fragments.ts";
 import { useOverlayPanel } from "../Drawer/overlayPanel.ts";
 
 export interface ModalProps {
   open: boolean;
   onClose?: () => void;
-  /** blocking modals (connect gate) hide the close affordance */
+  /** blocking modals (connect gate) hide the close affordance and swallow Escape */
   dismissible?: boolean;
   /** render the top-end close IconButton outside the scroll box (default false) */
   showClose?: boolean;
@@ -23,10 +26,10 @@ export interface ModalProps {
 }
 
 /** Family modal: warm veil scrim (`bg-scrim-modal`), lifted cotton-paper sheet
- *  (`bg-paper`, `shadow-pop`), exit on `--dur-fast` with useExitPresence default
- *  window. The outer dialog node keeps `overflow: visible` so shadow and close
- *  button are never clipped by the inner rounded scroll container. Opened from
- *  inside a Drawer, portals into the drawer panel. */
+ *  (`bg-paper`, optical paper surface, `shadow-pop`), exit on `--dur-fast`.
+ *  Escape rides the shared overlay stack: only the topmost dismissible layer
+ *  closes; a non-dismissible gate swallows Escape rather than closing a sheet
+ *  underneath. Portals into an enclosing Drawer overlay panel when present. */
 export function Modal({
   open,
   onClose,
@@ -40,20 +43,12 @@ export function Modal({
   const t = useZjT();
   const { render, closing } = useExitPresence(open);
   const overlayPanel = useOverlayPanel();
-  const panelRef = useDialogFocus<HTMLDivElement>(render && !closing);
+  const escapeClose = dismissible && onClose ? () => onClose() : undefined;
+  const panelRef = useDialogFocus<HTMLDivElement>(render && !closing, {
+    onEscape: escapeClose,
+    escapeEnabled: true,
+  });
   useScrollLock(render && !closing);
-
-  useEffect(() => {
-    if (!render || !dismissible || !onClose) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        onClose();
-      }
-    };
-    document.addEventListener("keydown", onKey, true);
-    return () => document.removeEventListener("keydown", onKey, true);
-  }, [render, dismissible, onClose]);
 
   if (!render) return null;
 
@@ -65,7 +60,7 @@ export function Modal({
         "py-6",
         closing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
       )}
-      inert={closing}
+      inert={closing || undefined}
       role="presentation"
       onMouseDown={(event) => {
         if (dismissible && onClose && !closing && event.target === event.currentTarget) {
@@ -80,14 +75,14 @@ export function Modal({
         aria-label={label}
         tabIndex={-1}
         className={cn(
-          "relative flex max-h-[calc(100dvh-3rem)] w-full max-w-lg flex-col overflow-visible rounded-card bg-paper text-left text-ink shadow-pop",
+          cn(MODAL_PANEL, "flex max-h-[calc(100dvh-3rem)] max-w-lg flex-col overflow-visible"),
           closing ? "pointer-events-none animate-paper-out" : "animate-paper-in",
           className,
         )}
       >
         {showClose && dismissible && onClose ? (
           <IconButton
-            className="absolute end-3 top-3 z-10 bg-surface/80 shadow-card"
+            className="absolute end-3 top-3 z-10 bg-surface shadow-card"
             data-dialog-close=""
             label={closeLabel ?? t("misc.close")}
             onClick={onClose}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useMotionAllowed } from "../../hooks/motion.ts";
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 
 export interface TypewriterProps {
   /** The line being typed out (pre-localized by the caller) */

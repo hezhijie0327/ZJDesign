@@ -1,8 +1,8 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import { IconButton } from "../../atoms/IconButton/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { cn } from "../../styles/index.ts";
+import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
 
 export interface BranchPagerLabels {
   previous?: string;
@@ -16,7 +16,7 @@ export interface BranchPagerProps {
   count: number;
   onChange: (nextIndex: number) => void;
   disabled?: boolean;
-  /** sm = compact 20px row (default), md = 28px control row */
+  /** sm = 28px control row (default), md = 36px control row */
   size?: "sm" | "md";
   className?: string;
   labels?: BranchPagerLabels;
@@ -37,7 +37,7 @@ export function BranchPager({
   const safeIndex = Number.isFinite(index) ? Math.min(Math.max(index, 0), count - 1) : 0;
   const previousLabel = labels?.previous ?? t("chat.branchPrev");
   const nextLabel = labels?.next ?? t("chat.branchNext");
-  const buttonClass = cn(size === "md" ? "size-7" : "size-5");
+  const iconSize = size === "md" ? "size-4" : "size-3.5";
 
   return (
     <div
@@ -47,25 +47,23 @@ export function BranchPager({
       className={cn("inline-flex items-center gap-0.5", className)}
     >
       <IconButton
-        className={buttonClass}
-        disabled={disabled || index <= 0}
+        disabled={disabled || safeIndex <= 0}
         label={previousLabel}
-        size="sm"
         onClick={() => onChange(safeIndex - 1)}
+        size={size}
       >
-        <ChevronLeft aria-hidden="true" className="size-3.5" />
+        <ChevronLeft aria-hidden="true" className={iconSize} />
       </IconButton>
       <span className="min-w-8 text-center font-mono text-xs tabular-nums text-ink-3">
         {safeIndex + 1}/{count}
       </span>
       <IconButton
-        className={buttonClass}
-        disabled={disabled || index >= count - 1}
+        disabled={disabled || safeIndex >= count - 1}
         label={nextLabel}
-        size="sm"
         onClick={() => onChange(safeIndex + 1)}
+        size={size}
       >
-        <ChevronRight aria-hidden="true" className="size-3.5" />
+        <ChevronRight aria-hidden="true" className={iconSize} />
       </IconButton>
     </div>
   );

@@ -5,7 +5,8 @@ import type { AiSearchCall, AiSearchSource, AiTranslate } from "../types.ts";
 
 /**
  * The settlement-view contract: ONE declaration per tool kind, consumed
- * by the shared `ToolRow` kernel.  A view owns exactly the per-tool
+ * by the shared `ToolCallRow` kernel over `matter/run` `CallRow` (and by
+ * host kernels reading these descriptors).  A view owns exactly the per-tool
  * vocabulary -- icon, row label, the right-side metric phrase, and (when
  * the default does not fit) the expanded body -- never the row language
  * itself (status mark, fold chevron, debug panes, the metric/timing

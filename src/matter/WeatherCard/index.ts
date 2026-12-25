@@ -1,1 +1,2 @@
-export { WeatherCard, type WeatherCardProps } from "./WeatherCard.tsx";
+export type { WeatherCardProps } from "./WeatherCard.tsx";
+export { WeatherCard } from "./WeatherCard.tsx";

@@ -1,14 +1,11 @@
-import { useEffect } from "react";
-
-import { applyThemeStyle, readThemeStyle } from "../hooks/index.ts";
-import { cn } from "../styles/index.ts";
+import { cn } from "../styles/cn.ts";
 
 export interface OgCardProps {
   /** Mono eyebrow line above the display title */
   kicker: string;
   /** Large serif brand / site title */
   title: string;
-  /** Italic quote / tagline with accent left rule */
+  /** Quote / tagline with accent left rule (upright serif — CJK-safe) */
   motto: string;
   /** Bottom-left signature (e.g. author uppercase) */
   author: string;
@@ -16,14 +13,18 @@ export interface OgCardProps {
   host: string;
   /** Document language attribute on the canvas (defaults to "zh-CN") */
   lang?: string;
-  /** Pin light theme while mounted (strips `html.dark`/`.black`, restores on unmount; default true) */
+  /** Local light counter-scope via `.theme-light` on this card root ONLY (never
+   *  touches `<html>` classes or global theme state; default true) */
   forceLight?: boolean;
   className?: string;
 }
 
 /** Fixed 1200×630 OpenGraph share-card canvas in the warm-paper family voice:
  *  mount on a dedicated noindex `/og/` utility route and screenshot headlessly
- *  to produce `public/og-default.png`. */
+ *  to produce `public/og-default.png`. Light pinning is purely local
+ *  (`.theme-light` restates every light token + color-scheme on the subtree),
+ *  so mounting an `OgCard` inside a dark/black page never fights global theme
+ *  observers or other mounted consumers. */
 export function OgCard({
   kicker,
   title,
@@ -34,24 +35,11 @@ export function OgCard({
   forceLight = true,
   className,
 }: OgCardProps) {
-  useEffect(() => {
-    if (!forceLight) {
-      return;
-    }
-    const root = document.documentElement;
-    const force = () => root.classList.remove("dark", "black");
-    force();
-    const observer = new MutationObserver(force);
-    observer.observe(root, { attributeFilter: ["class"] });
-    return () => {
-      observer.disconnect();
-      applyThemeStyle(readThemeStyle());
-    };
-  }, [forceLight]);
-
   return (
     <div
+      data-og-card
       className={cn(
+        forceLight && "theme-light",
         "relative flex h-[630px] w-[1200px] flex-col justify-center bg-paper px-24 font-serif text-ink",
         className,
       )}
@@ -62,7 +50,7 @@ export function OgCard({
         {kicker}
       </p>
       <h1 className="mt-8 text-[108px] font-bold leading-tight tracking-tight">{title}</h1>
-      <p className="mt-7 border-l-5 border-accent-strong pl-5 text-[34px] italic text-ink-2">{motto}</p>
+      <p className="mt-7 border-l-5 border-accent-strong pl-5 text-[34px] text-ink-2">{motto}</p>
       <span className="absolute bottom-[72px] left-24 font-mono text-[22px] tracking-[0.2em] text-ink-3">{author}</span>
       <span className="absolute bottom-[72px] right-24 font-mono text-[26px] text-ink-3">{host}</span>
     </div>

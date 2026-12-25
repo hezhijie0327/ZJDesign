@@ -1,8 +1,11 @@
 import { Clapperboard } from "lucide-react";
-import { type MouseEvent, type ReactNode, useEffect, useState } from "react";
+import type { MouseEvent, ReactNode } from "react";
+import { useMemo } from "react";
 
-import { jumpToSection } from "../hooks/index.ts";
-import { cn, MEASURE } from "../styles/index.ts";
+import { jumpToSection } from "../hooks/animateScroll.ts";
+import { useScrollSpy } from "../hooks/useScrollSpy.ts";
+import { cn } from "../styles/cn.ts";
+import { GLASS, MEASURE } from "../styles/fragments.ts";
 
 export interface StorySection {
   id: string;
@@ -27,53 +30,8 @@ export interface StoryBarProps {
  *  highlight. The section row scrolls horizontally on narrow screens — the
  *  affordance is never dropped (DESIGN.md §8 narrow floor). */
 export function StoryBar({ sections, label, trailing, onJump, className }: StoryBarProps) {
-  const [activeId, setActiveId] = useState<string | null>(null);
-
-  useEffect(() => {
-    const visible = sections
-      .map((section) => ({ id: section.id, el: document.getElementById(section.id) }))
-      .filter((s): s is { id: string; el: HTMLElement } => s.el !== null);
-    const last = visible[visible.length - 1];
-    if (!last) {
-      return;
-    }
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const vh = window.innerHeight;
-      // Page-end fallback: when the document is scrolled to the bottom the
-      // band often still holds the previous section, so light up the last item
-      if (window.scrollY + vh >= document.documentElement.scrollHeight - 1) {
-        setActiveId(last.id);
-        return;
-      }
-      const bandTop = vh * 0.3;
-      const bandBottom = vh * 0.45;
-      let current: string | null = null;
-      for (const { id, el } of visible) {
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= bandBottom && rect.bottom > bandTop) {
-          current = id;
-        }
-      }
-      setActiveId(current);
-    };
-    const schedule = () => {
-      if (!raf) {
-        raf = requestAnimationFrame(update);
-      }
-    };
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule, { passive: true });
-    update();
-    return () => {
-      if (raf) {
-        cancelAnimationFrame(raf);
-      }
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-    };
-  }, [sections]);
+  const ids = useMemo(() => sections.map((section) => section.id), [sections]);
+  const { activeId } = useScrollSpy(ids);
 
   const handleJump = onJump ?? jumpToSection;
 
@@ -81,7 +39,8 @@ export function StoryBar({ sections, label, trailing, onJump, className }: Story
     <nav
       aria-label={label}
       className={cn(
-        "sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-40 border-b border-glass-line bg-glass shadow-glass backdrop-blur-glass backdrop-saturate-125",
+        GLASS,
+        "sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-40 border-b border-x-0 border-t-0",
         className,
       )}
     >
@@ -98,7 +57,7 @@ export function StoryBar({ sections, label, trailing, onJump, className }: Story
                 aria-current={active ? "location" : undefined}
                 className={cn(
                   "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-control transition-colors",
-                  active ? "bg-surface-2/60 text-accent" : "text-ink-3 hover:text-ink",
+                  active ? "bg-surface-2 text-accent" : "text-ink-3 hover:text-ink",
                 )}
                 href={`#${section.id}`}
                 key={section.id}

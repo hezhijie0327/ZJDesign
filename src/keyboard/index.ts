@@ -1,6 +1,8 @@
-export { KEYCAP_ACTION, KEYCAP_SHELL, KEYCAP_SPECIAL, Keycap, type KeycapBoard, type KeycapProps } from "./Keycap.tsx";
+export type { KeycapBoard, KeycapProps } from "./Keycap.tsx";
+export { KEYCAP_ACTION, KEYCAP_SHELL, KEYCAP_SPECIAL, Keycap } from "./Keycap.tsx";
 export { KeyboardReport } from "./keyboardReport.ts";
 export { getKeycode, getModifierBit, isModifier, KeycodeMap, ModifierBits, ModifierMap } from "./keymap.ts";
+export type { MobileLayer, VKey } from "./layouts.ts";
 export {
   ARROWS,
   CONTROL_KEYS,
@@ -11,16 +13,10 @@ export {
   MOBILE_NUM,
   MODIFIER_LEGEND_PARTS,
   MODIFIER_LEGENDS,
-  type MobileLayer,
   macModifierOrder,
   NUMPAD,
   ROWS,
-  type VKey,
 } from "./layouts.ts";
 export { useModifierLatch } from "./useModifierLatch.ts";
-export {
-  VirtualKeyboard,
-  type VirtualKeyboardLabels,
-  type VirtualKeyboardProps,
-  type VirtualKeyboardVariant,
-} from "./VirtualKeyboard.tsx";
+export type { VirtualKeyboardLabels, VirtualKeyboardProps, VirtualKeyboardVariant } from "./VirtualKeyboard.tsx";
+export { VirtualKeyboard } from "./VirtualKeyboard.tsx";

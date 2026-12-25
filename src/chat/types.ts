@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import type { RunUsageExtraMetric } from "../matter/UsageFooter/UsageFooter.tsx";
 import type { ChatAttachment } from "./ChatAttachments.tsx";
 import type { ChatToolItem } from "./ChatToolList.tsx";
 
@@ -43,6 +44,8 @@ export type ChatBlock =
       text: string;
       /** narration = short tool prelude; answer = substantive prose */
       tone?: "answer" | "narration";
+      /** explicit live segment flag overriding the position heuristic */
+      streaming?: boolean;
     }
   | {
       id: string;
@@ -77,7 +80,7 @@ export interface ChatMessageUsage {
   cacheHitPercent?: number;
   reasoningTokens?: number;
   costLabel?: string;
-  extraMetrics?: readonly import("../matter/run/RunUsageFooter.tsx").RunUsageExtraMetric[];
+  extraMetrics?: readonly RunUsageExtraMetric[];
 }
 
 export interface ChatConversationMessage {
@@ -102,7 +105,7 @@ export interface ChatConversationMessage {
   model?: string;
   /** right/beside usage meta in the footer row (custom node, e.g. token breakdown popover) */
   footerMeta?: ReactNode;
-  /** settled token usage stats rendered in a RunUsageFooter once the run finishes (never mid-stream) */
+  /** settled token usage stats rendered in a UsageFooter once the run finishes (never mid-stream) */
   usage?: ChatMessageUsage;
   attachments?: ChatAttachment[];
   tools?: ChatToolItem[];

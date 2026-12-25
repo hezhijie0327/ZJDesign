@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 
 export interface StepItem {
   title: ReactNode;
@@ -42,7 +42,7 @@ export function Steps({ items, current, className }: StepsProps) {
               {i < items.length - 1 ? (
                 <span
                   aria-hidden="true"
-                  className={cn("mt-1 w-px flex-1 border-l border-dashed", done ? "border-accent/50" : "border-line")}
+                  className={cn("mt-1 w-px flex-1 border-s border-dashed", done ? "border-accent/50" : "border-line")}
                 />
               ) : null}
             </div>

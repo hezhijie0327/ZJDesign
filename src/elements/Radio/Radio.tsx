@@ -1,6 +1,6 @@
 import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 import { useRadioGroup } from "./RadioGroup.tsx";
 
 export interface RadioProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "children" | "onChange"> {
@@ -11,24 +11,23 @@ export interface RadioProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 /** Paper radio: a round ink-outlined ring whose checked state seats a gold
  *  dot that scales in with a small bounce (the "stamped" feel). The native
  *  input stays visually hidden and carries all semantics. Inside a
- *  RadioGroup the name/checked/change wiring rides the group context. */
+ *  RadioGroup the group `name`/`value`/`onChange` win over rest-spread props
+ *  so native radio grouping and arrow-key behavior never break. */
 export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
-  { children, className, disabled, onValueChange, checked, ...props },
+  { children, className, disabled, onValueChange, checked, name, value: valueProp, ...rest },
   ref,
 ) {
   const group = useRadioGroup();
-  const value = String(props.value ?? "");
+  const value = String(valueProp ?? "");
   const resolvedChecked = group ? group.value !== undefined && group.value === value : checked;
-  const emit = (next: string) => {
-    (group?.onValueChange ?? onValueChange)?.(next);
-  };
   const dot = (
     <span
       aria-hidden="true"
       className={cn(
-        "relative inline-grid size-4.5 shrink-0 place-items-center rounded-full border transition-all dur-base ease-spring",
+        "relative inline-grid size-4.5 shrink-0 place-items-center rounded-full border transition-colors dur-base ease-standard",
         resolvedChecked ? "border-accent-strong bg-surface" : "border-ink-3/50 bg-surface",
         "peer-focus-visible:ring-2 peer-focus-visible:ring-accent/25",
+        disabled && "opacity-50",
       )}
     >
       <span
@@ -41,16 +40,22 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
   );
   const input = (
     <input
+      {...rest}
       ref={ref}
-      checked={group ? resolvedChecked : checked}
-      className="peer sr-only"
-      disabled={disabled}
-      name={group?.name ?? props.name}
-      onChange={(event) => {
-        if (event.target.checked) emit(value);
-      }}
       type="radio"
-      {...props}
+      className="peer sr-only"
+      name={group?.name ?? name}
+      value={valueProp}
+      checked={group ? resolvedChecked : checked}
+      disabled={disabled}
+      onChange={(event) => {
+        if (!event.target.checked) return;
+        if (group?.onValueChange) {
+          group.onValueChange(value);
+        } else {
+          onValueChange?.(value);
+        }
+      }}
     />
   );
   if (children === undefined) {

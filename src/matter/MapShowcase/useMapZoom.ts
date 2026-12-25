@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useRef } from "react";
-import { attachMapController, type MapApi, type MapControllerOptions } from "./mapController.ts";
+import type { MapApi, MapControllerOptions } from "./mapController.ts";
+import { attachMapController } from "./mapController.ts";
 
 /** Each map (the main view + city close-ups) keeps its own viewport state;
  *  the buttons and choreography address them by container. Attaches the

@@ -1,6 +1,2 @@
-export {
-  hastTableToMarkdown,
-  MarkdownTable,
-  type MarkdownTableLabels,
-  type MarkdownTableProps,
-} from "./MarkdownTable.tsx";
+export type { MarkdownTableLabels, MarkdownTableProps } from "./MarkdownTable.tsx";
+export { hastTableToMarkdown, MarkdownTable } from "./MarkdownTable.tsx";

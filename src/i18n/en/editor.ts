@@ -1,6 +1,8 @@
 // Domain wordbook module: editor. Composed in en.ts — do not edit generated counts by hand; add keys here.
 export const enEditor = {
   "editor.codeLanguage": "Code language",
+  "editor.linkApply": "Apply",
+  "editor.linkRemove": "Remove link",
   "editor.bold": "Bold",
   "editor.italic": "Italic",
   "editor.strike": "Strikethrough",

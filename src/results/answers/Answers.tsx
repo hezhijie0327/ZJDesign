@@ -1,19 +1,47 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { memo, useMemo } from "react";
-import { useZjT } from "../../i18n/index.ts";
-import { cn } from "../../styles/index.ts";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
 import type { AnswerData } from "../types.ts";
+import { AnswerSurface } from "./AnswerSurface.tsx";
 import { ANSWER_HIGHLIGHT } from "./answerStyles.ts";
-import { DirectAnswer } from "./DirectAnswer.tsx";
-import { StockAnswer } from "./Stock.tsx";
-import { TranslationsAnswer } from "./Translations.tsx";
-import { WeatherAnswer } from "./Weather.tsx";
+import { GeneralAnswer } from "./GeneralAnswer.tsx";
+import { StockAnswer } from "./StockAnswer.tsx";
+import { TranslationsAnswer } from "./TranslationsAnswer.tsx";
+import { WeatherAnswer } from "./WeatherAnswer.tsx";
 
-/** Answer tiering (see AGENTS.md): rich widgets (weather, translations) and
-    the interactive converter keep the accent card; every other legacy answer
-    (calculator, time, ip, hash, random, stats, tor — none has a source url)
-    renders uncarded with a border-b divider, Google-style. */
+function LegacyAnswer({
+  answer,
+}: {
+  answer: {
+    answer: string;
+    url?: string;
+    engine?: string;
+    data?: Extract<AnswerData, { template: "answer/legacy.html" }>["data"];
+  };
+}) {
+  const data = answer.data;
+  if (data) {
+    return (
+      <AnswerSurface
+        answer={{
+          kind: data.kind,
+          text: answer.answer,
+          data: { ...data },
+          engine: answer.engine,
+          url: answer.url,
+        }}
+      />
+    );
+  }
+  return <GeneralAnswer text={answer.answer} url={answer.url} />;
+}
+
+/** The `Answers` list is the single owner of the outer `ANSWER_HIGHLIGHT`
+    accent frame for every plugin answer on the classic page; leaf answer
+    components render their inner cells/bodies without re-drawing an outer
+    highlight shell. */
 /** Content-identity key: stateful widgets (weather source list expansion)
     must not inherit their state from a different answer after a new search
     the way index keys let them. The index suffix keeps duplicates safe. */
@@ -99,9 +127,9 @@ export const Answers = memo(function Answers({ answers, query }: { answers: Answ
             ) : answer.template === "answer/stock.html" ? (
               // a stock answer without its payload degrades to the raw
               // text -- the payload-bound card would crash on it
-              <DirectAnswer answer={{ ...answer, template: "answer/legacy.html", data: undefined }} />
+              <LegacyAnswer answer={{ ...answer, data: undefined }} />
             ) : (
-              <DirectAnswer answer={answer} />
+              <LegacyAnswer answer={answer} />
             )}
           </div>
         );

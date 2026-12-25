@@ -1,1 +1,2 @@
-export { PaperSheet, type PaperSheetProps, type PaperTapeProps } from "./PaperSheet.tsx";
+export type { PaperSheetProps, PaperTapeProps } from "./PaperSheet.tsx";
+export { PaperSheet } from "./PaperSheet.tsx";

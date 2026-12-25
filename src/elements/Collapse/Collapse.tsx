@@ -1,7 +1,15 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type HTMLAttributes, useEffect, useState } from "react";
 import { useMotionAllowed } from "../../hooks/motion.ts";
 import { DUR } from "../../motion.ts";
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+
+export interface CollapseProps extends HTMLAttributes<HTMLDivElement> {
+  open: boolean;
+  /** unmount the children once the closing transition has finished */
+  unmountAfterHide?: boolean;
+  /** an initially-open panel still plays its 0fr → 1fr reveal on mount */
+  animateOnMount?: boolean;
+}
 
 /**
  * The family animated disclosure: children fold via a grid-template-rows
@@ -9,6 +17,7 @@ import { cn } from "../../styles/index.ts";
  * guessing. Folded content is inert + aria-hidden; `unmountAfterHide` unmounts
  * after DUR.base (the exact CSS fold duration). Motion disallowed (MotionProvider
  * off or prefers-reduced-motion) unmounts immediately without timers.
+ * Extra `data-*` / ARIA attributes pass through to the fold container.
  */
 export function Collapse({
   open,
@@ -17,16 +26,9 @@ export function Collapse({
   className,
   id,
   children,
-}: {
-  open: boolean;
-  /** unmount the children once the closing transition has finished */
-  unmountAfterHide?: boolean;
-  /** an initially-open panel still plays its 0fr → 1fr reveal on mount */
-  animateOnMount?: boolean;
-  className?: string;
-  id?: string;
-  children: ReactNode;
-}) {
+  style,
+  ...rest
+}: CollapseProps) {
   const motionAllowed = useMotionAllowed();
   const [present, setPresent] = useState(open);
   const [expanded, setExpanded] = useState(open && !animateOnMount);
@@ -76,12 +78,13 @@ export function Collapse({
   }
   return (
     <div
+      {...rest}
       aria-hidden={!expanded}
       className={cn("grid transition-[grid-template-rows] dur-base ease-standard", className)}
       data-collapse={open ? "open" : "closed"}
       id={id}
       inert={!expanded}
-      style={{ gridTemplateRows: expanded ? "1fr" : "0fr" }}
+      style={{ ...style, gridTemplateRows: expanded ? "1fr" : "0fr" }}
     >
       <div
         className={cn("min-h-0 overflow-hidden transition-opacity dur-base", expanded ? "opacity-100" : "opacity-0")}

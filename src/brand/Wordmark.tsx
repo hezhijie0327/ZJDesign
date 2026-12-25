@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { BRAND_DOT, cn } from "../styles/index.ts";
+import { cn } from "../styles/cn.ts";
+import { BRAND_DOT } from "../styles/fragments.ts";
 
 /** Family wordmark: serif logotype + the gold full stop (em-relative dot,
  *  scales with the wordmark font size — the family signature). The default

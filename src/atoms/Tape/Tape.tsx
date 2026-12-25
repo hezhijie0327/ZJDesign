@@ -15,7 +15,8 @@
 
 import type { CSSProperties } from "react";
 
-import { cn, TAPE } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { TAPE } from "../../styles/fragments.ts";
 
 export type TapeCorner = "start" | "end" | "center";
 
@@ -67,18 +68,16 @@ export function tapePhysics(seed: string, corner?: TapeCorner): CSSProperties {
     : { insetInlineEnd: `${inset}px`, top: `${top}px`, transform: `rotate(${rotate}deg)` };
 }
 
-export function Tape({
-  className,
-  seed,
-  corner,
-}: {
+export interface TapeProps {
   className?: string;
   seed?: string;
   /** Composition: start/end corner press (the two-corner composition assigns
       left/right itself); center is top-center; omit and the corner side
       follows the seed */
   corner?: TapeCorner;
-}) {
+}
+
+export function Tape({ className, seed, corner }: TapeProps) {
   return (
     <span aria-hidden="true" className={cn(TAPE, className)} style={seed ? tapePhysics(seed, corner) : undefined} />
   );

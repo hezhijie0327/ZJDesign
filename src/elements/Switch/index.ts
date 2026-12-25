@@ -1,1 +1,2 @@
-export { Switch, type SwitchProps } from "./Switch.tsx";
+export type { SwitchProps } from "./Switch.tsx";
+export { Switch } from "./Switch.tsx";

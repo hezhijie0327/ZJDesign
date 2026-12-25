@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 
-import { type StreamBlock, splitBlocks } from "./blockSplit.ts";
+import type { StreamBlock } from "./blockSplit.ts";
+import { splitBlocks } from "./blockSplit.ts";
 import { scanDoubleDollarMath } from "./mathScan.ts";
 
 /**

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { CODE_CHIP } from "../../styles/index.ts";
-import { type CardProps, EnginesLine, ResultArticle, ResultLink } from "../cardParts.tsx";
+import { CODE_CHIP } from "../../styles/fragments.ts";
+import type { CardProps } from "../cardParts.tsx";
+import { EnginesLine, ResultArticle, ResultLink } from "../cardParts.tsx";
 
 /** Dictionary entry card for the dictionaries/define categories: the headword
     is the identity (no URL chrome), a phonetic chip is lifted out of the

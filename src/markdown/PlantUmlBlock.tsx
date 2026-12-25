@@ -1,5 +1,10 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
+import { Skeleton } from "../atoms/Skeleton/Skeleton.tsx";
+import { useImgFallback } from "../hooks/useImgFallback.ts";
+import { useInView } from "../hooks/useInView.ts";
+import { useZjT } from "../i18n/context.tsx";
+import { CodeCard } from "./CodeCard.tsx";
 import { plantumlUrl } from "./plugins.ts";
 
 export interface PlantUmlBlockProps {
@@ -11,41 +16,24 @@ export interface PlantUmlBlockProps {
 
 /** The PlantUML fence: the public rendering service draws it — the same
  *  route the ZJBlog build pipeline serves (the family has no local java
- *  dependency by doctrine). The <img> lazy-loads; a dead service keeps
- *  the fence source visible (honest degradation, never swallowed). */
+ *  dependency by doctrine). Viewport-lazy via the shared `useInView`, `<img>`
+ *  lazy-loads; a dead service keeps the fence source visible in `CodeCard`
+ *  (honest degradation, never swallowed). */
 export function PlantUmlBlock({ code, label }: PlantUmlBlockProps) {
-  const [failed, setFailed] = useState(false);
-  // viewport-lazy: an offscreen diagram never pays for the request
-  const ref = useRef<HTMLDivElement | null>(null);
-  const [nearViewport, setNearViewport] = useState(
-    () => typeof window === "undefined" || !("IntersectionObserver" in window),
-  );
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || nearViewport) {
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setNearViewport(true);
-        }
-      },
-      { rootMargin: "300px" },
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-    };
-  }, [nearViewport]);
+  const t = useZjT();
+  const { ref, inView: nearViewport } = useInView<HTMLDivElement>({
+    rootMargin: "300px",
+    once: true,
+    initialInView: typeof window === "undefined" || !("IntersectionObserver" in window),
+  });
+  const url = plantumlUrl(code);
+  const [failed, markFailed, imgRef] = useImgFallback(url);
+  const alt = typeof label === "string" && label ? label : t("ai_figure");
 
   if (failed) {
     return (
-      <div className="mt-2">
-        <pre className="overflow-x-auto rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.875em] leading-relaxed text-ink">
-          <code>{code}</code>
-        </pre>
+      <div className="mt-3">
+        <CodeCard className="my-0" code={code} highlight={false} lang="plantuml" />
       </div>
     );
   }
@@ -53,17 +41,18 @@ export function PlantUmlBlock({ code, label }: PlantUmlBlockProps) {
     <div className="mt-3 overflow-x-auto rounded-xl border border-line bg-surface p-3" ref={ref}>
       {nearViewport ? (
         <img
-          alt={typeof label === "string" ? label : "PlantUML diagram"}
+          alt={alt}
           className="mx-auto max-w-full"
           decoding="async"
           loading="lazy"
-          onError={() => {
-            setFailed(true);
-          }}
-          src={plantumlUrl(code)}
+          onError={markFailed}
+          ref={imgRef}
+          src={url}
         />
       ) : (
-        <p className="py-8 text-center text-sm text-ink-3">PlantUML…</p>
+        <div aria-label={t("ai_figure")} role="status">
+          <Skeleton className="aspect-video w-full rounded-field" />
+        </div>
       )}
     </div>
   );

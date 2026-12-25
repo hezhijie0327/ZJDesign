@@ -11,10 +11,14 @@ const RADIUS_ROLES = ["xs", "card", "panel", "menu", "field", "sheet"];
 const DUR_TIERS = ["press", "fast", "base", "slow", "elaborate"];
 const EASE_VOICES = ["enter", "exit", "standard", "spring"];
 
-const twMerge = extendTailwindMerge({
+const twMerge = extendTailwindMerge<"optical-paint">({
   extend: {
     classGroups: {
-      "font-size": [{ text: ["control", "chip", "micro"] }],
+      "font-size": [{ text: ["control", "chip", "micro", "watermark", "watermark-lg"] }],
+      // Optical background-image skins are mutually exclusive on one host:
+      // later fragment/class wins so a sheen utility never has its radial
+      // layers clobbered by a static paper/glass/ink background-image class.
+      "optical-paint": ["paper-optics", "glass-optics", "ink-stamp", "field-optics", "card-sheen", "glass-sheen"],
       rounded: [{ rounded: RADIUS_ROLES }],
       "rounded-s": [{ "rounded-s": RADIUS_ROLES }],
       "rounded-e": [{ "rounded-e": RADIUS_ROLES }],
@@ -28,6 +32,39 @@ const twMerge = extendTailwindMerge({
       "rounded-es": [{ "rounded-es": RADIUS_ROLES }],
       duration: [{ dur: DUR_TIERS }],
       ease: [{ ease: EASE_VOICES }],
+      // Custom material utilities must merge with Tailwind's built-ins
+      // (backdrop-blur-none overrides backdrop-blur-glass; shadow-none
+      // overrides shadow-glass; one enter/exit animation class at a time).
+      "backdrop-blur": ["backdrop-blur-glass", "backdrop-blur-scrim"],
+      shadow: [
+        "shadow-card",
+        "shadow-pop",
+        "shadow-glass",
+        "shadow-pressed",
+        "shadow-tape",
+        "shadow-keycap",
+        "shadow-keycap-held",
+        "shadow-switch-thumb",
+      ],
+      animate: [
+        "animate-fade-up",
+        "animate-fade-in",
+        "animate-fade-out",
+        "animate-paper-in",
+        "animate-paper-out",
+        "animate-glass-in",
+        "animate-glass-out",
+        "animate-pop",
+        "animate-stamp",
+        "animate-typing",
+        "animate-progress",
+        "animate-shimmer",
+        "animate-slide-in-right",
+        "animate-slide-out-right",
+        "animate-slide-in-inline",
+        "animate-slide-out-inline",
+        "animate-marquee",
+      ],
     },
   },
 });

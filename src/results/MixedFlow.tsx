@@ -4,36 +4,28 @@
  * Mixed search: ONE relevance flow (the server's merged order) with the
  * grid-shaped verticals folded into bounded strips at their best rank.
  *
- * The server already mixes the categories into one score order; text
- * results stay in payload order and a category whose own page is a GRID
- * (images, videos, music, files, movies, packages, apps, products) is
- * lifted into a horizontal strip AT THE POSITION OF ITS FIRST RESULT.
- * Each strip wears a proper category header (icon + localized label +
- * count + the expand/collapse chip) so the reader always knows which
- * vertical they are looking at, and expanding swaps the strip's one-row
- * shape for that same category's full grid.
+ * Text results stay in payload order and a category whose own page is a GRID
+ * is lifted into a horizontal strip AT THE POSITION OF ITS FIRST RESULT.
+ * Each strip header toggles the collection between strip and grid layout
+ * (`layout` prop on `Collection` — a layout-mode switch with `aria-pressed`,
+ * not an `aria-expanded` disclosure, because every item stays mounted).
  */
 
 import { ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
-import { asAiTranslate, useZjT } from "../i18n/index.ts";
+
+import { Button } from "../atoms/Button/Button.tsx";
+import { asAiTranslate, useZjT } from "../i18n/context.tsx";
 import { capitalize } from "../lib/format.ts";
-import { CHIP_OUTLINE_SM, CHIP_OUTLINE_SM_ACTIVE, CHIP_OUTLINE_SM_IDLE, cn, SCROLLBAR_NONE } from "../styles/index.ts";
-import { AppsGrid } from "./AppsGrid.tsx";
+import { cn } from "../styles/cn.ts";
+import { CHIP_OUTLINE_SM, CHIP_OUTLINE_SM_ACTIVE, CHIP_OUTLINE_SM_IDLE, PRESS } from "../styles/fragments.ts";
+import { CategoryIcon } from "./CategoryIcon.tsx";
+import { Collection } from "./Collection.tsx";
 import { ResultCard } from "./cards/ResultCard.tsx";
-import { FilesGrid } from "./FilesGrid.tsx";
-import { CategoryIcon } from "./icons.tsx";
-import { ImageGrid } from "./image/ImageGrid.tsx";
-import { MusicGrid } from "./MusicGrid.tsx";
-import { PackageGrid } from "./PackageGrid.tsx";
-import { PosterGrid } from "./PosterGrid.tsx";
-import { ProductGrid } from "./ProductGrid.tsx";
 import { ResultRow } from "./ResultRow.tsx";
 import type { GlobalData, ResultItem } from "./types.ts";
-import { VideoGrid } from "./VideoGrid.tsx";
 
-/** The categories whose own page is a GRID -- the ones lifted into a strip.
-    Everything else is a card in the flow. */
+/** The categories whose own page is a GRID -- the ones lifted into a strip. */
 const STRIP_CATEGORIES = new Set([
   "images",
   "stock images",
@@ -45,67 +37,6 @@ const STRIP_CATEGORIES = new Set([
   "apps",
   "products",
 ]);
-
-/** ONE horizontal scroller (the outer wrapper) holding the category's inner
-    collection as a max-content non-wrapping flex row at a 12px cell gap —
-    the old rule put `overflow-x-auto` on BOTH wrappers and omitted
-    `flex-nowrap`, so narrow cells wrapped instead of swiping cleanly. */
-const STRIP_ROW = cn(
-  "overflow-x-auto pb-2",
-  SCROLLBAR_NONE,
-  "[&>div>div]:flex [&>div>div]:w-max [&>div>div]:max-w-none [&>div>div]:flex-nowrap [&>div>div]:items-stretch [&>div>div]:gap-3 [&>div>div]:overflow-visible [&>div>div]:pb-1 [&>div>div>*]:m-0 [&>div>div>*]:shrink-0",
-);
-
-/** Cell widths of the one-row strip (proportionate to each family's media
-    aspect — posters stay compact rather than 300px-tall monoliths). */
-const STRIP_CELL: Record<string, string> = {
-  images: "[&>div>div>*]:w-[11rem]",
-  "stock images": "[&>div>div>*]:w-[11rem]",
-  videos: "[&>div>div>*]:w-[18rem]",
-  music: "[&>div>div>*]:w-[13rem]",
-  files: "[&>div>div>*]:w-[15rem]",
-  movies: "[&>div>div>*]:w-[10rem]",
-  packages: "[&>div>div>*]:w-[15rem]",
-  apps: "[&>div>div>*]:w-[15rem]",
-  products: "[&>div>div>*]:w-[14rem]",
-};
-
-/** The category's own collection (the single-category page's presentation). */
-function Collection({
-  category,
-  results,
-  globals,
-  selected,
-  indexOffset,
-}: {
-  category: string;
-  results: ResultItem[];
-  globals: GlobalData;
-  selected: number;
-  indexOffset: number;
-}) {
-  switch (category) {
-    case "images":
-    case "stock images":
-      return <ImageGrid results={results} />;
-    case "videos":
-      return <VideoGrid globals={globals} indexOffset={indexOffset} results={results} selected={selected} />;
-    case "music":
-      return <MusicGrid globals={globals} indexOffset={indexOffset} results={results} selected={selected} />;
-    case "files":
-      return <FilesGrid globals={globals} indexOffset={indexOffset} results={results} selected={selected} />;
-    case "movies":
-      return <PosterGrid globals={globals} indexOffset={indexOffset} results={results} selected={selected} />;
-    case "packages":
-      return <PackageGrid globals={globals} indexOffset={indexOffset} results={results} selected={selected} />;
-    case "apps":
-      return <AppsGrid globals={globals} indexOffset={indexOffset} results={results} selected={selected} />;
-    case "products":
-      return <ProductGrid globals={globals} indexOffset={indexOffset} results={results} selected={selected} />;
-    default:
-      return null;
-  }
-}
 
 type FlowEntry =
   | { kind: "row"; result: ResultItem; index: number }
@@ -142,16 +73,27 @@ export function MixedFlow({
     });
     return { flow: entries };
   }, [results]);
+
+  // Only the FIRST map card on the page may auto-open an OpenLayers map.
+  const firstMapIndex = autoOpenMap ? results.findIndex((result) => result.template === "map") : -1;
+
   return (
     <div className="flex flex-col gap-3">
       {flow.map((entry) =>
         entry.kind === "row" ? (
-          <ResultRow index={entry.index} key={`r-${entry.index}`} selected={selected === entry.index}>
-            <ResultCard autoOpenMap={autoOpenMap} eager={entry.index < 4} globals={globals} result={entry.result} />
+          <ResultRow
+            index={entry.index}
+            key={`r-${entry.result.url || entry.index}`}
+            selected={selected === entry.index}
+          >
+            <ResultCard
+              autoOpenMap={entry.result.template === "map" && entry.index === firstMapIndex}
+              eager={entry.index < 4}
+              globals={globals}
+              result={entry.result}
+            />
           </ResultRow>
         ) : (
-          // Extra vertical breathing room around a grid strip so it never
-          // crowds the adjacent text cards in the relevance flow.
           <div className="py-2" key={`s-${entry.category}`}>
             <Strip
               category={entry.category}
@@ -167,9 +109,8 @@ export function MixedFlow({
   );
 }
 
-/** One grid-shaped vertical: a labeled category header (icon + localized
-    category name + count + family outline toggle) over its own collection
-    in a one-row strip, expanding to the full grid on demand. */
+/** One grid-shaped vertical: a labeled category header over its collection in
+ *  a one-row strip, switching to the full grid layout on demand. */
 function Strip({
   category,
   results,
@@ -194,32 +135,29 @@ function Strip({
         <CategoryIcon category={category} className="size-3.5 shrink-0 text-accent" />
         <h2 className="text-sm font-semibold text-ink">{label}</h2>
         <span className="font-mono text-xs tabular-nums text-ink-3">{results.length}</span>
-        <button
-          aria-expanded={expanded}
-          className={cn(CHIP_OUTLINE_SM, expanded ? CHIP_OUTLINE_SM_ACTIVE : CHIP_OUTLINE_SM_IDLE, "ms-auto")}
+        <Button
+          aria-pressed={expanded}
+          className={cn(CHIP_OUTLINE_SM, "ms-auto", PRESS, expanded ? CHIP_OUTLINE_SM_ACTIVE : CHIP_OUTLINE_SM_IDLE)}
           onClick={() => {
             setExpanded((prev) => !prev);
           }}
-          type="button"
+          variant="bare"
         >
           {expanded ? t("misc.collapse") : t("misc.expand")}
           <ChevronDown
             aria-hidden="true"
             className={cn("size-3 shrink-0 transition-transform dur-base", expanded && "rotate-180")}
           />
-        </button>
+        </Button>
       </div>
-      <div
-        className={expanded ? "animate-fade-in" : `${STRIP_ROW} ${STRIP_CELL[category] ?? "[&>div>div>*]:w-[16rem]"}`}
-      >
-        <Collection
-          category={category}
-          globals={globals}
-          indexOffset={indexOffset}
-          results={results}
-          selected={selected}
-        />
-      </div>
+      <Collection
+        globals={globals}
+        indexOffset={indexOffset}
+        kind={category}
+        results={results}
+        selected={selected}
+        variant={expanded ? "grid" : "strip"}
+      />
     </section>
   );
 }

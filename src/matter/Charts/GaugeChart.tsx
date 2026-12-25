@@ -1,4 +1,4 @@
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 
 export interface GaugeChartProps {
   /** Current reading 0–1 */

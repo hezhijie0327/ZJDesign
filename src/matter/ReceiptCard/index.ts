@@ -1,1 +1,2 @@
-export { ReceiptCard, type ReceiptCardProps, type ReceiptLine } from "./ReceiptCard.tsx";
+export type { ReceiptCardProps, ReceiptLine } from "./ReceiptCard.tsx";
+export { ReceiptCard } from "./ReceiptCard.tsx";

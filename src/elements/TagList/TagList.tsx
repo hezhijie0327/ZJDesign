@@ -1,5 +1,6 @@
-import { BareLink, type LinkComponent } from "../../atoms/link.tsx";
-import { cn } from "../../styles/index.ts";
+import type { LinkComponent } from "../../atoms/link.tsx";
+import { BareLink } from "../../atoms/link.tsx";
+import { cn } from "../../styles/cn.ts";
 
 export interface TagListProps {
   tags: string[];

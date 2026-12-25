@@ -1,1 +1,2 @@
-export { ImageSelect, type ImageSelectProps } from "./ImageSelect.tsx";
+export type { ImageSelectProps } from "./ImageSelect.tsx";
+export { ImageSelect } from "./ImageSelect.tsx";

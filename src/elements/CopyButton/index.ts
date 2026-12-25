@@ -1,7 +1,2 @@
-export {
-  ClickToCopy,
-  type ClickToCopyProps,
-  CopyButton,
-  type CopyButtonProps,
-  type CopyFeedback,
-} from "./CopyButton.tsx";
+export type { CopyButtonProps, CopyFeedback } from "./CopyButton.tsx";
+export { CopyButton } from "./CopyButton.tsx";

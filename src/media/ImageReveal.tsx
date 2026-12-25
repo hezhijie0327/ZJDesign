@@ -1,9 +1,11 @@
 import { Maximize2 } from "lucide-react";
 import type { MouseEvent as ReactMouseEvent } from "react";
-import { createRoot, type Root } from "react-dom/client";
-
+import { createRoot } from "react-dom/client";
+import { IconButton } from "../atoms/IconButton/IconButton.tsx";
 import { reducedMotion } from "../hooks/motion.ts";
-import { cn, TILE_ACTION_DARK } from "../styles/index.ts";
+import { unmountRootAsync } from "../lib/unmountRoot.ts";
+import { cn } from "../styles/cn.ts";
+import { TILE_ACTION_DARK } from "../styles/fragments.ts";
 
 /** The reveal chip: one floating expand button per prose container. Hovering a
  *  dimmed night-tier figure shows it at the image's corner; clicking it
@@ -29,7 +31,6 @@ export function mountImageReveal(container: HTMLElement, label: string): () => v
   // No box of its own: the chip is position:fixed against the viewport
   host.style.display = "contents";
   document.body.appendChild(host);
-  const roots: Root[] = [];
   let chip: HTMLButtonElement | null = null;
   let current: HTMLImageElement | null = null;
   let hideTimer = 0;
@@ -86,9 +87,9 @@ export function mountImageReveal(container: HTMLElement, label: string): () => v
 
   const root = createRoot(host);
   root.render(
-    <button
-      aria-label={label}
+    <IconButton
       className={cn(CHIP, "pointer-events-none")}
+      label={label}
       onClick={reveal}
       onMouseEnter={() => {
         window.clearTimeout(hideTimer);
@@ -98,12 +99,11 @@ export function mountImageReveal(container: HTMLElement, label: string): () => v
         chip = el;
       }}
       title={label}
-      type="button"
+      variant="bare"
     >
       <Maximize2 aria-hidden="true" className="size-3.5" />
-    </button>,
+    </IconButton>,
   );
-  roots.push(root);
 
   const onOver = (event: MouseEvent) => {
     if (!(event.target instanceof Element)) {
@@ -134,9 +134,7 @@ export function mountImageReveal(container: HTMLElement, label: string): () => v
     container.removeEventListener("mouseover", onOver);
     container.removeEventListener("mouseout", onOut);
     window.removeEventListener("scroll", onScroll, { capture: true });
-    for (const root of roots) {
-      root.unmount();
-    }
     host.remove();
+    unmountRootAsync(root);
   };
 }

@@ -1,11 +1,13 @@
 import { Check, ChevronRight } from "lucide-react";
-import { type ReactNode, type RefObject, useState } from "react";
+import { type KeyboardEvent, type ReactNode, type RefObject, useRef, useState } from "react";
 
-import { Divider } from "../../atoms/Divider/index.ts";
-import { Collapse } from "../../elements/Collapse/index.ts";
-import { Popover } from "../../elements/Popover/index.ts";
-import { Switch } from "../../elements/Switch/index.ts";
-import { cn, MENU_ROW } from "../../styles/index.ts";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { Divider } from "../../atoms/Divider/Divider.tsx";
+import { Collapse } from "../../elements/Collapse/Collapse.tsx";
+import { useOverlayPanel } from "../../elements/Drawer/overlayPanel.ts";
+import { Popover } from "../../elements/Popover/Popover.tsx";
+import { cn } from "../../styles/cn.ts";
+import { MENU_ROW, SWITCH_THUMB, SWITCH_TRACK } from "../../styles/fragments.ts";
 
 export interface ChatMenuItem {
   key: string;
@@ -20,7 +22,7 @@ export interface ChatMenuItem {
   danger?: boolean;
   /** "divider" renders a hairline group separator */
   type?: "action" | "divider";
-  /** Switch row: renders a Switch on the right and toggles without closing the menu */
+  /** Switch row: renders one menuitemcheckbox row with a visual switch track and never closes the menu */
   checked?: boolean;
   onCheckedChange?: (next: boolean) => void;
   /** Inline toolbar custom renderer (used by ChatActions visible row; menu rows render icon+label) */
@@ -38,6 +40,10 @@ export interface ChatMenuProps {
   align?: "start" | "center" | "end";
   className?: string;
   ariaLabel?: string;
+  /** Optional id on the role=menu element (for trigger aria-controls) */
+  id?: string;
+  /** Optional portal host forwarded to Popover */
+  container?: HTMLElement | null;
   /** Header block inside the menu above the items (e.g. suggestion input row) */
   header?: ReactNode;
   /** Footer block inside the menu below the items */
@@ -71,6 +77,13 @@ export function resolveChatMenuItems(items: readonly ChatMenuItem[]): ChatMenuIt
   return result;
 }
 
+function depthIndent(depth: number): string | undefined {
+  if (depth === 1) return "ps-7";
+  if (depth === 2) return "ps-10";
+  if (depth >= 3) return "ps-14";
+  return undefined;
+}
+
 function MenuItemRow({
   item,
   depth,
@@ -81,6 +94,7 @@ function MenuItemRow({
   onSelect: (item: ChatMenuItem) => void;
 }) {
   const [subOpen, setSubOpen] = useState(false);
+  const indent = depthIndent(depth);
 
   if (item.type === "divider") {
     return <Divider className="my-1" />;
@@ -89,27 +103,32 @@ function MenuItemRow({
   const isSwitchRow = item.checked !== undefined && Boolean(item.onCheckedChange);
   if (isSwitchRow) {
     return (
-      <div className={cn(MENU_ROW, "justify-between py-1.5")} role="none">
-        <button
-          aria-checked={item.checked}
-          className={cn(
-            "flex min-w-0 flex-1 items-center gap-2 text-left disabled:pointer-events-none disabled:opacity-40",
-          )}
-          disabled={item.disabled}
-          role="menuitemcheckbox"
-          type="button"
-          onClick={() => item.onCheckedChange?.(!item.checked)}
-        >
-          <span className="grid size-4 shrink-0 place-items-center">{item.icon ?? null}</span>
+      <Button
+        aria-checked={item.checked}
+        className={cn(MENU_ROW, indent, "justify-between py-1.5")}
+        disabled={item.disabled}
+        onClick={() => item.onCheckedChange?.(!item.checked)}
+        role="menuitemcheckbox"
+        tabIndex={-1}
+        variant="bare"
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
+            {item.icon ?? null}
+          </span>
           <span className="truncate">{item.label}</span>
-        </button>
-        <Switch
-          checked={Boolean(item.checked)}
-          disabled={item.disabled}
-          label={item.label}
-          onChange={(next) => item.onCheckedChange?.(next)}
-        />
-      </div>
+        </span>
+        <span
+          aria-hidden="true"
+          className={cn(
+            SWITCH_TRACK,
+            "pointer-events-none",
+            item.checked ? "bg-accent-strong shadow-card" : "bg-surface-2 ring-1 ring-inset ring-line",
+          )}
+        >
+          <span className={cn(SWITCH_THUMB, item.checked ? "translate-x-5 rtl:-translate-x-5" : "translate-x-0")} />
+        </span>
+      </Button>
     );
   }
 
@@ -117,26 +136,25 @@ function MenuItemRow({
   if (subItems.length > 0) {
     return (
       <div className="flex flex-col gap-0.5" role="none">
-        <button
+        <Button
           aria-expanded={subOpen}
           aria-haspopup="menu"
-          className={cn(
-            MENU_ROW,
-            item.danger && "text-danger hover:bg-danger-soft",
-            "disabled:pointer-events-none disabled:opacity-40",
-          )}
+          className={cn(MENU_ROW, indent, item.danger && "text-danger hover:bg-danger-soft")}
           disabled={item.disabled}
-          role="menuitem"
-          type="button"
           onClick={() => setSubOpen((prev) => !prev)}
+          role="menuitem"
+          tabIndex={-1}
+          variant="bare"
         >
-          <span className="grid size-4 shrink-0 place-items-center">{item.icon ?? null}</span>
+          <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
+            {item.icon ?? null}
+          </span>
           <span className="min-w-0 flex-1 truncate">{item.label}</span>
           <ChevronRight
             aria-hidden="true"
             className={cn("size-3 shrink-0 text-ink-3 transition-transform dur-base", subOpen && "rotate-90")}
           />
-        </button>
+        </Button>
         <Collapse open={subOpen} unmountAfterHide={false}>
           <div className="flex flex-col gap-0.5" role="menu">
             {subItems.map((sub) => (
@@ -151,33 +169,36 @@ function MenuItemRow({
   const isRadio = item.selected !== undefined;
   const highlighted = item.active || (isRadio && item.selected);
   return (
-    <button
+    <Button
       aria-checked={isRadio ? item.selected : undefined}
       className={cn(
         MENU_ROW,
-        depth > 0 && "pl-7",
+        indent,
         item.danger && "text-danger hover:bg-danger-soft",
         highlighted && "bg-accent-soft font-medium text-accent hover:bg-accent-soft",
-        "disabled:pointer-events-none disabled:opacity-40",
       )}
       disabled={item.disabled}
-      role={isRadio ? "menuitemradio" : "menuitem"}
-      type="button"
       onClick={() => onSelect(item)}
+      role={isRadio ? "menuitemradio" : "menuitem"}
+      tabIndex={-1}
+      variant="bare"
     >
-      <span className="grid size-4 shrink-0 place-items-center">{item.icon ?? null}</span>
-      <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
+      <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
+        {item.icon ?? null}
+      </span>
+      <span className="min-w-0 flex-1 truncate text-start">{item.label}</span>
       {isRadio ? (
         <Check aria-hidden="true" className={cn("size-3.5 shrink-0 text-accent", !item.selected && "invisible")} />
       ) : null}
-    </button>
+    </Button>
   );
 }
 
 /** ONE unified action dropdown menu shared by ChatActions ("..." overflow),
- *  Composer ("+" tools/skills menu with Switch rows), RegenerateMenu presets
- *  and SendButton key-behavior radio menu. Combines LobeHub's icon-aligned
- *  group-divided menu with Switch toggle rows, submenus and radio items. */
+ *  Composer ("+" tools/skills menu with Switch rows), message regenerate presets
+ *  and SendButton key-behavior radio menu. Switch rows are single
+ *  menuitemcheckbox controls (never nested buttons), ArrowUp/Down/Home/End
+ *  walk visible menu items, and Escape rides Popover's shared overlay stack. */
 export function ChatMenu({
   items,
   open,
@@ -187,11 +208,15 @@ export function ChatMenu({
   align = "start",
   className,
   ariaLabel,
+  id,
+  container,
   header,
   footer,
   closeOnSelect = true,
 }: ChatMenuProps) {
   const resolved = resolveChatMenuItems(items);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const overlayPanel = useOverlayPanel();
 
   const handleSelect = (item: ChatMenuItem) => {
     if (item.disabled) return;
@@ -199,18 +224,48 @@ export function ChatMenu({
     item.onClick?.();
   };
 
+  const handleMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented) return;
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    const menu = menuRef.current;
+    if (!menu) return;
+    const candidates = Array.from(
+      menu.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]'),
+    ).filter(
+      (el) => !el.hasAttribute("disabled") && el.getAttribute("aria-disabled") !== "true" && !el.closest("[inert]"),
+    );
+    if (candidates.length === 0) return;
+    event.preventDefault();
+    const currentIdx = candidates.indexOf(document.activeElement as HTMLElement);
+    let nextIdx = 0;
+    if (event.key === "Home") nextIdx = 0;
+    else if (event.key === "End") nextIdx = candidates.length - 1;
+    else if (event.key === "ArrowDown") nextIdx = currentIdx < 0 ? 0 : (currentIdx + 1) % candidates.length;
+    else nextIdx = currentIdx <= 0 ? candidates.length - 1 : currentIdx - 1;
+    candidates[nextIdx]?.focus();
+  };
+
   return (
     <Popover
       align={align}
       anchorRef={anchorRef}
       className={cn("w-60 p-1.5", className)}
+      container={container ?? overlayPanel ?? undefined}
       onClose={onClose}
       open={open}
       side={side}
     >
       {header ? <div className="mb-1">{header}</div> : null}
       {header && resolved.length > 0 ? <Divider className="my-1" /> : null}
-      <div aria-label={ariaLabel} className="flex flex-col gap-0.5" role="menu">
+      <div
+        aria-label={ariaLabel}
+        className="flex flex-col gap-0.5"
+        id={id}
+        onKeyDown={handleMenuKeyDown}
+        ref={menuRef}
+        role="menu"
+        tabIndex={-1}
+      >
         {resolved.map((item) => (
           <MenuItemRow depth={0} item={item} key={item.key} onSelect={handleSelect} />
         ))}

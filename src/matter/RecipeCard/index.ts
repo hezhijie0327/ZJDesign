@@ -1,1 +1,2 @@
-export { RecipeCard, type RecipeCardProps } from "./RecipeCard.tsx";
+export type { RecipeCardProps } from "./RecipeCard.tsx";
+export { RecipeCard } from "./RecipeCard.tsx";

@@ -2,11 +2,13 @@
 
 import { Bot, Check, ChevronDown } from "lucide-react";
 import { useCallback, useRef } from "react";
-import { Popover } from "../../elements/Popover/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { cn } from "../../styles/index.ts";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { Popover } from "../../elements/Popover/Popover.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
 import { hostnameOf } from "../url.ts";
 import type { MirrorView } from "./mirrorParts.tsx";
+import { SelectableRow } from "./SelectableRow.tsx";
 import { sessionDisplayName } from "./sessionLabels.ts";
 
 export interface SessionListProps {
@@ -15,9 +17,9 @@ export interface SessionListProps {
   onPick: (id: string) => void;
 }
 
-/** Vertical session rows (identity name on top, current page title/URL below
- *  + page count and active check). Shared by the status-bar `SessionMenu`
- *  dropdown and the tabs panel so session labeling never diverges. */
+/** Vertical session rows on shared `SelectableRow` (`Button` toggle-button
+ *  `aria-pressed` semantics so native button role and explicit pressed state
+ *  both hold; identity label on top, page title/host below). */
 export function SessionList({ entries, activeId, onPick }: SessionListProps) {
   const t = useZjT();
   return (
@@ -27,17 +29,7 @@ export function SessionList({ entries, activeId, onPick }: SessionListProps) {
         const name = sessionDisplayName(sid, t);
         const subtitle = item.title || hostnameOf(item.url) || sid;
         return (
-          <button
-            aria-pressed={active}
-            className={cn(
-              "flex min-h-11 w-full items-center gap-2.5 rounded-field px-2.5 py-1.5 text-start transition-colors dur-fast",
-              active ? "bg-accent-soft text-accent" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
-            )}
-            data-session-id={sid}
-            key={sid}
-            onClick={() => onPick(sid)}
-            type="button"
-          >
+          <SelectableRow active={active} ariaPressed={active} dataSessionId={sid} key={sid} onClick={() => onPick(sid)}>
             <Bot aria-hidden="true" className={cn("size-4 shrink-0", active ? "text-accent" : "text-ink-3")} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-control font-medium">{name}</span>
@@ -47,7 +39,7 @@ export function SessionList({ entries, activeId, onPick }: SessionListProps) {
               <span className="shrink-0 font-mono text-xs tabular-nums text-ink-3">{item.tabs.length}</span>
             ) : null}
             {active ? <Check aria-hidden="true" className="size-4 shrink-0 text-accent" /> : null}
-          </button>
+          </SelectableRow>
         );
       })}
     </div>
@@ -64,10 +56,9 @@ export interface SessionMenuProps {
   className?: string;
 }
 
-/** Status-strip session selector pill: quiet rounded-pill control (visually
- *  distinct from square-ish browser page tabs below) opening a strong-glass
- *  menu of sessions. Controlled `open` so the enclosing modal's Escape /
- *  scrim layering owns panel dismissal before closing the takeover. */
+/** Status-strip session selector pill (`Button` root) opening a `role="dialog"`
+ *  `Popover` (matches `aria-haspopup="dialog"`) whose Escape rides the shared
+ *  overlay stack so an enclosing takeover never closes along with it. */
 export function SessionMenu({ entries, activeId, onPick, open, onOpenChange, container, className }: SessionMenuProps) {
   const t = useZjT();
   const anchorRef = useRef<HTMLButtonElement>(null);
@@ -75,7 +66,7 @@ export function SessionMenu({ entries, activeId, onPick, open, onOpenChange, con
   const currentName = sessionDisplayName(activeId, t);
   return (
     <>
-      <button
+      <Button
         ref={anchorRef}
         aria-expanded={open}
         aria-haspopup="dialog"
@@ -88,7 +79,7 @@ export function SessionMenu({ entries, activeId, onPick, open, onOpenChange, con
         data-session-menu-trigger=""
         onClick={() => onOpenChange(!open)}
         title={`${t("ai_browser_sessions")} — ${currentName}`}
-        type="button"
+        variant="bare"
       >
         <Bot aria-hidden="true" className="size-3.5 shrink-0 text-accent" />
         <span className="truncate">{currentName}</span>
@@ -96,7 +87,7 @@ export function SessionMenu({ entries, activeId, onPick, open, onOpenChange, con
           aria-hidden="true"
           className={cn("size-3 shrink-0 text-ink-3 transition-transform dur-fast", open && "rotate-180")}
         />
-      </button>
+      </Button>
       <Popover
         align="start"
         anchorRef={anchorRef}
@@ -104,6 +95,7 @@ export function SessionMenu({ entries, activeId, onPick, open, onOpenChange, con
         container={container}
         onClose={close}
         open={open}
+        role="dialog"
         side="bottom"
         title={t("ai_browser_sessions")}
         variant="strong"

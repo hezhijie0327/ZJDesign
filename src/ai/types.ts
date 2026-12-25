@@ -57,6 +57,34 @@ export interface LedgerGap {
   round?: number;
 }
 
+/** Per-phase token usage slice (`research` / `write` / `gates`). */
+export interface AiUsagePhase {
+  input: number;
+  output: number;
+  thoughts?: number;
+  cached?: number;
+  cache_write?: number;
+}
+
+/** Consolidated token usage across a run (AI Search finish wire event and AI
+ *  Overview trailing meta sentinel share this one contract). */
+export interface AiUsage {
+  input: number;
+  output: number;
+  thoughts: number | null;
+  cached: number;
+  cache_write: number;
+  research?: AiUsagePhase | null;
+  write?: AiUsagePhase | null;
+  gates?: (AiUsagePhase & { calls: number }) | null;
+  /** the ranking cascade's endpoint spend (NOT LLM tokens) */
+  rerank?: { calls: number; tokens: number };
+  /** the decision model's judgments (input tokens; `output` carries answer tokens) */
+  decision?: { calls: number; tokens: number; output?: number };
+  /** the server-side embedding spend (input-only; `chars` for char-billed models) */
+  embedding?: { calls: number; tokens: number; chars?: number };
+}
+
 export interface AiSearchGallery {
   url: string;
   /** the global [n] of the source the image came from */
@@ -624,19 +652,7 @@ export interface AiSearchRun {
       write counts (0 when the endpoint does not break them out);
       research/write/gates are the PER-PHASE split -- the whole flow,
       nothing dark matter */
-  usage?: {
-    input: number;
-    output: number;
-    thoughts: number | null;
-    cached: number;
-    cache_write: number;
-    research?: { input: number; output: number } | null;
-    write?: { input: number; output: number } | null;
-    gates?: { input: number; output: number; calls: number } | null;
-    rerank?: { calls: number; tokens: number };
-    decision?: { calls: number; tokens: number; output?: number };
-    embedding?: { calls: number; tokens: number; chars?: number };
-  } | null;
+  usage?: AiUsage | null;
   /** the server's halt explanation carried on settle (stall verdict,
       truncation, transport cut) -- the meta row renders it */
   halt?: string | null;

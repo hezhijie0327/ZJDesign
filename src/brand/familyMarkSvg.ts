@@ -1,10 +1,6 @@
-import {
-  FAMILY_MARK_COLORS,
-  FAMILY_MARK_DOT,
-  FAMILY_MARKS,
-  type FamilyMarkKey,
-  type FamilyMarkShape,
-} from "./familyMarks.ts";
+import { escapeHtml } from "../markdown/escapeHtml.ts";
+import type { FamilyMarkKey, FamilyMarkShape } from "./familyMarks.ts";
+import { FAMILY_MARK_COLORS, FAMILY_MARK_DOT, FAMILY_MARKS } from "./familyMarks.ts";
 
 export function familyGradientId(product: FamilyMarkKey): string {
   return `zj${product.charAt(0).toUpperCase()}${product.slice(1)}Grad`;
@@ -41,7 +37,7 @@ export function familyMarkSvg(
     );
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
-  <title>${options.label ?? spec.name}</title>
+  <title>${escapeHtml(options.label ?? spec.name)}</title>
   <defs>
     <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="${FAMILY_MARK_COLORS.from}" />

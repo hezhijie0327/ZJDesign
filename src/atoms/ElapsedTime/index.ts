@@ -1,1 +1,2 @@
-export { ElapsedTime, type ElapsedTimeProps } from "./ElapsedTime.tsx";
+export type { ElapsedTimeProps } from "./ElapsedTime.tsx";
+export { ElapsedTime } from "./ElapsedTime.tsx";

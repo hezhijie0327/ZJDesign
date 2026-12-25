@@ -1,6 +1,7 @@
-import { useId, useRef, useState } from "react";
+import { type Ref, useId, useRef, useState } from "react";
 
-import { CODE_CHIP, cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { CODE_CHIP } from "../../styles/fragments.ts";
 
 export interface CodeEditorProps {
   value?: string;
@@ -15,12 +16,17 @@ export interface CodeEditorProps {
   disabled?: boolean;
   className?: string;
   label: string;
+  /** Ref to the native `<textarea>` surface */
+  ref?: Ref<HTMLTextAreaElement>;
 }
 
-/** CodeEditor: the mono editing surface — a plain textarea in the paper
- *  code face (the family keeps zero editor-framework weight; CodeMirror
- *  stays a host concern). Line-number gutter included, language chip
- *  riding the head. */
+/** CodeEditor: the mono source-code editing surface — a native `<textarea>`
+ *  on the paper code ground. Source code intentionally stays on a native
+ *  textarea (Q2 code-editor exception, alongside password/number/hotkey):
+ *  TipTap's markdown parser would rewrite literal `#` headings, `-` lists or
+ *  `*` markers in source files. Line numbers share the exact 24px line box
+ *  and translate with the textarea's `scrollTop` so gutter and code never
+ *  drift apart while scrolling. */
 export function CodeEditor({
   value,
   defaultValue,
@@ -31,45 +37,64 @@ export function CodeEditor({
   disabled,
   className,
   label,
+  ref,
 }: CodeEditorProps) {
   const [inner, setInner] = useState(defaultValue ?? "");
-  const ref = useRef<HTMLTextAreaElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const gutterInnerRef = useRef<HTMLDivElement>(null);
   const id = useId();
   const current = value ?? inner;
   const lines = (current || "\n").split("\n").length;
+
+  const setTextareaRef = (node: HTMLTextAreaElement | null) => {
+    textareaRef.current = node;
+    if (typeof ref === "function") ref(node);
+    else if (ref) (ref as { current: HTMLTextAreaElement | null }).current = node;
+  };
+
   return (
     <div
-      className={cn("overflow-hidden rounded-xl border border-line bg-code-bg focus-within:border-ink-3/40", className)}
+      className={cn(
+        "overflow-hidden rounded-card border border-line bg-code-bg focus-within:border-ink-3/40",
+        className,
+      )}
     >
       {lang ? (
         <div className="flex items-center border-b border-line/70 px-3 py-1.5">
           <span className={CODE_CHIP}>{lang}</span>
         </div>
       ) : null}
-      <div className="flex">
+      <div className="flex items-stretch">
         {lineNumbers ? (
           <div
             aria-hidden="true"
-            className="select-none border-e border-line/60 px-2 py-3 text-end font-mono text-xs leading-relaxed text-ink-3/70"
+            className="relative w-11 shrink-0 select-none overflow-hidden border-e border-line/60 text-end font-mono text-xs leading-6 text-ink-3"
           >
-            {Array.from({ length: lines }, (_, i) => (
-              <div key={i}>{i + 1}</div>
-            ))}
+            <div ref={gutterInnerRef} className="px-2 py-3 will-change-transform">
+              {Array.from({ length: lines }, (_, i) => (
+                <div key={i}>{i + 1}</div>
+              ))}
+            </div>
           </div>
         ) : null}
         <textarea
           aria-label={label}
-          className="w-full bg-transparent p-3 font-mono text-control leading-relaxed text-code-fg outline-none"
+          className="min-h-40 w-full bg-transparent p-3 font-mono text-control leading-6 text-code-fg outline-none"
+          disabled={disabled}
           id={id}
           onChange={(event) => {
             if (value === undefined) setInner(event.target.value);
             onChange?.(event.target.value);
           }}
-          ref={ref}
+          onScroll={(event) => {
+            if (gutterInnerRef.current) {
+              gutterInnerRef.current.style.transform = `translateY(${-event.currentTarget.scrollTop}px)`;
+            }
+          }}
+          ref={setTextareaRef}
           spellCheck={false}
-          style={minHeight ? { minHeight } : { minHeight: "10rem" }}
+          style={minHeight ? { minHeight } : undefined}
           value={current}
-          disabled={disabled}
           wrap="off"
         />
       </div>

@@ -1,12 +1,14 @@
 import { CornerDownRight, MessageCircleQuestion, Repeat2 } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { cn, OUTLINE_PILL } from "../../styles/index.ts";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { cn } from "../../styles/cn.ts";
+import { OUTLINE_PILL } from "../../styles/fragments.ts";
 
 export interface FollowUpProps {
   /** The suggested follow-up questions (visible labels) */
   questions: readonly string[];
-  onPick: (question: string) => void;
+  onPick: (question: string, index: number) => void;
   /** chips = ask-next chip wall (default); list = open hairline related-questions list */
   variant?: "chips" | "list";
   /** Optional heading above the list (renders Repeat2 icon + title header like RunHeader) */
@@ -43,13 +45,14 @@ export function FollowUp({
           </div>
         ) : null}
         <div className={cn(hasTitle && "mt-3")}>
-          {questions.map((question) => (
+          {questions.map((question, index) => (
             <div key={question}>
               <div className="h-px bg-line" />
-              <button
+              <Button
+                variant="bare"
                 className="group flex w-full items-center justify-between gap-3 py-2 text-left disabled:pointer-events-none disabled:opacity-50"
                 disabled={disabled}
-                onClick={() => onPick(question)}
+                onClick={() => onPick(question, index)}
                 title={question}
                 type="button"
               >
@@ -65,7 +68,7 @@ export function FollowUp({
                     {question}
                   </span>
                 </span>
-              </button>
+              </Button>
             </div>
           ))}
           <div className="h-px bg-line" />
@@ -76,17 +79,18 @@ export function FollowUp({
 
   return (
     <div className={cn("flex flex-wrap gap-2", className)}>
-      {questions.map((question) => (
-        <button
+      {questions.map((question, index) => (
+        <Button
+          variant="bare"
           className={cn(OUTLINE_PILL, "bg-transparent px-3 py-1.5 font-normal")}
           disabled={disabled}
           key={question}
-          onClick={() => onPick(question)}
+          onClick={() => onPick(question, index)}
           type="button"
         >
           <MessageCircleQuestion aria-hidden="true" className="size-3.5 text-ink-3" />
           {question}
-        </button>
+        </Button>
       ))}
     </div>
   );

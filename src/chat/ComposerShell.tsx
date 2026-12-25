@@ -1,9 +1,9 @@
 import type { FormEvent, ReactNode } from "react";
 
-import { cn } from "../styles/index.ts";
+import { cn } from "../styles/cn.ts";
 
 export interface ComposerShellProps {
-  /** editor slot (TipTapEditor surface, AutoGrowTextarea, plain textarea…) */
+  /** editor slot (TipTapEditor surface, SearchBox, plain textarea…) */
   children: ReactNode;
   /** attachment / context strip above the editor */
   header?: ReactNode;

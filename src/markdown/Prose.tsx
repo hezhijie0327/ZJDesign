@@ -1,13 +1,21 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-
-import { DeckViewer, type DeckViewerLabels, type DeckViewerProps } from "../deck/index.ts";
-import { copyText } from "../hooks/index.ts";
-import { LocaleProvider, useZjLocale, useZjT, type ZjLocale } from "../i18n/index.ts";
-import { delegateImgFallback, type LightboxItem, LightboxViewer, mountImageReveal } from "../media/index.ts";
-import { cn } from "../styles/index.ts";
+import type { DeckViewerLabels, DeckViewerProps } from "../deck/DeckViewer.tsx";
+import { DeckViewer } from "../deck/DeckViewer.tsx";
+import { copyText } from "../hooks/useCopy.ts";
+import type { ZjLocale } from "../i18n/context.tsx";
+import { LocaleProvider, useZjLocale, useZjT } from "../i18n/context.tsx";
+import { unmountRootAsync } from "../lib/unmountRoot.ts";
+import { delegateImgFallback } from "../media/FailedImage.tsx";
+import { mountImageReveal } from "../media/ImageReveal.tsx";
+import type { LightboxItem, LightboxViewerProps } from "../media/Lightbox.tsx";
+import { LightboxViewer } from "../media/Lightbox.tsx";
+import { cn } from "../styles/cn.ts";
 import { MermaidBlock } from "./MermaidBlock.tsx";
+import { mountDeckIslands } from "./mountDeckIslands.tsx";
 import { StlBlock } from "./StlBlock.tsx";
+
+export { mountDeckIslands } from "./mountDeckIslands.tsx";
 
 /** Islands mount through their own React root — outside this tree, so the
  *  active UI locale must be re-provided (a bare root sees no
@@ -20,28 +28,9 @@ function IslandLocale({ locale, children }: { locale: ZjLocale; children: ReactN
   );
 }
 
-/** Mounts lazy Mermaid islands and the delegated failed-image fallback inside
- *  a rendered slide deck canvas (`DeckViewer`'s `mountExtras` hook). Returns
- *  the cleanup function. */
-export function mountDeckIslands(canvas: HTMLElement, options?: { locale?: ZjLocale }): () => void {
-  const roots: Root[] = [];
-  for (const el of canvas.querySelectorAll<HTMLElement>(".mermaid-placeholder")) {
-    const root = createRoot(el);
-    root.render(
-      <IslandLocale locale={options?.locale ?? "en"}>
-        <MermaidBlock chart={el.dataset.chart ?? ""} />
-      </IslandLocale>,
-    );
-    roots.push(root);
-  }
-  const stopFallback = delegateImgFallback(canvas);
-  return () => {
-    for (const root of roots) {
-      root.unmount();
-    }
-    stopFallback();
-  };
-}
+/** Feedback window for imperative HTML `.copy-code` buttons — matches
+ *  `CopyButton` / `useCopy`'s default feedbackMs (1600ms). */
+const COPY_RESET_MS = 1600;
 
 export interface ProseLabels {
   /** Idle label for delegated `.copy-code` buttons (defaults to "Copy") */
@@ -53,6 +42,8 @@ export interface ProseLabels {
   imageReveal?: string;
   /** Localized labels forwarded to embedded `DeckViewer` islands */
   deck?: DeckViewerLabels;
+  /** Accessible labels forwarded to the figure `LightboxViewer` */
+  lightbox?: LightboxViewerProps["labels"];
 }
 
 export interface ProseProps {
@@ -83,6 +74,7 @@ export function Prose({ html, needsKatex, onNeedsKatex, labels, deckPrint, class
 
   const copyLabel = labels?.copyCode ?? t("copy.idle");
   const copiedLabel = labels?.copied ?? t("copy.copied");
+  const failedCopyLabel = t("copy.failed");
   const deckLabelsRef = useRef(labels?.deck);
   deckLabelsRef.current = labels?.deck;
   const deckPrintRef = useRef(deckPrint);
@@ -99,23 +91,39 @@ export function Prose({ html, needsKatex, onNeedsKatex, labels, deckPrint, class
     if (needsKatex) {
       onNeedsKatexRef.current?.();
     }
-    const roots: Root[] = [];
+    const roots: { root: Root; mountEl: HTMLDivElement }[] = [];
+    const mountChild = (host: HTMLElement, node: ReactNode) => {
+      const mountEl = document.createElement("div");
+      host.appendChild(mountEl);
+      const root = createRoot(mountEl);
+      root.render(node);
+      roots.push({ root, mountEl });
+    };
     for (const el of container.querySelectorAll<HTMLElement>(".mermaid-placeholder")) {
-      const root = createRoot(el);
-      root.render(
+      mountChild(
+        el,
         <IslandLocale locale={locale}>
           <MermaidBlock chart={el.dataset.chart ?? ""} lightbox />
         </IslandLocale>,
       );
-      roots.push(root);
     }
+    // Mount each embedded DeckViewer into an APPENDED child node so the
+    // original `<style data-deck-css>` and `[data-deck-content]` source nodes
+    // survive effect cleanups (locale/needsKatex switches, root.unmount()).
+    // Mounting directly onto `el` wiped the source HTML so re-effects found
+    // body === "" and decks permanently vanished on locale switch.
+    const deckMounts: { root: Root; mountEl: HTMLDivElement; sourceContent: HTMLElement }[] = [];
     for (const el of container.querySelectorAll<HTMLElement>(".deck-embed")) {
       const css = el.querySelector("style[data-deck-css]")?.textContent ?? "";
-      const body = el.querySelector("[data-deck-content]")?.innerHTML ?? "";
-      if (body === "") {
+      const sourceContent = el.querySelector<HTMLElement>("[data-deck-content]");
+      const body = sourceContent?.innerHTML ?? "";
+      if (!sourceContent || body === "") {
         continue;
       }
-      const root = createRoot(el);
+      const mountEl = document.createElement("div");
+      sourceContent.style.display = "none";
+      el.appendChild(mountEl);
+      const root = createRoot(mountEl);
       root.render(
         <IslandLocale locale={locale}>
           <DeckViewer
@@ -128,20 +136,25 @@ export function Prose({ html, needsKatex, onNeedsKatex, labels, deckPrint, class
           />
         </IslandLocale>,
       );
-      roots.push(root);
+      deckMounts.push({ root, mountEl, sourceContent });
     }
     for (const el of container.querySelectorAll<HTMLElement>(".stl-placeholder")) {
-      const root = createRoot(el);
-      root.render(
+      mountChild(
+        el,
         <IslandLocale locale={locale}>
           <StlBlock code={el.dataset.stl ?? ""} />
         </IslandLocale>,
       );
-      roots.push(root);
     }
     return () => {
-      for (const root of roots) {
-        root.unmount();
+      for (const { root, mountEl, sourceContent } of deckMounts) {
+        mountEl.remove();
+        sourceContent.style.display = "";
+        unmountRootAsync(root);
+      }
+      for (const { root, mountEl } of roots) {
+        mountEl.remove();
+        unmountRootAsync(root);
       }
     };
   }, [html, locale, needsKatex]);
@@ -154,11 +167,25 @@ export function Prose({ html, needsKatex, onNeedsKatex, labels, deckPrint, class
     if (!container) {
       return;
     }
+    const timers = new Map<HTMLButtonElement, number>();
     for (const button of container.querySelectorAll<HTMLButtonElement>(".copy-code")) {
       if (!button.dataset.copied) {
         button.textContent = copyLabel;
       }
     }
+    const flash = (button: HTMLButtonElement, text: string, markCopied: boolean) => {
+      const prev = timers.get(button);
+      if (prev !== undefined) window.clearTimeout(prev);
+      button.textContent = text;
+      if (markCopied) button.dataset.copied = "true";
+      else delete button.dataset.copied;
+      const timer = window.setTimeout(() => {
+        timers.delete(button);
+        button.textContent = copyLabel;
+        delete button.dataset.copied;
+      }, COPY_RESET_MS);
+      timers.set(button, timer);
+    };
     const onClick = (event: MouseEvent) => {
       const button = (event.target as HTMLElement).closest(".copy-code");
       const code = button?.closest(".code-card")?.querySelector("pre code");
@@ -168,20 +195,19 @@ export function Prose({ html, needsKatex, onNeedsKatex, labels, deckPrint, class
       const text = code.textContent ?? "";
       void copyText(text)
         .then(() => {
-          button.textContent = copiedLabel;
-          button.dataset.copied = "true";
-          window.setTimeout(() => {
-            button.textContent = copyLabel;
-            delete button.dataset.copied;
-          }, 1600);
+          flash(button, copiedLabel, true);
         })
-        .catch(() => {});
+        .catch(() => {
+          flash(button, failedCopyLabel, false);
+        });
     };
     container.addEventListener("click", onClick);
     return () => {
       container.removeEventListener("click", onClick);
+      for (const timer of timers.values()) window.clearTimeout(timer);
+      timers.clear();
     };
-  }, [copyLabel, copiedLabel, html]);
+  }, [copyLabel, copiedLabel, failedCopyLabel, html]);
 
   // Delegated lightbox gallery for article images and rendered mermaid figures.
   useEffect(() => {
@@ -194,7 +220,7 @@ export function Prose({ html, needsKatex, onNeedsKatex, labels, deckPrint, class
       if (!(target instanceof Element) || !container.contains(target)) {
         return;
       }
-      if (target.closest(".deck-embed")) {
+      if (target.closest(".deck-embed") || target.closest("button")) {
         return;
       }
       const image = target.closest("img");
@@ -205,7 +231,7 @@ export function Prose({ html, needsKatex, onNeedsKatex, labels, deckPrint, class
       const items: LightboxItem[] = [];
       let index = -1;
       for (const node of container.querySelectorAll("img, [data-zjs-figure]")) {
-        if (node.closest(".deck-embed")) {
+        if (node.closest(".deck-embed") || node.closest("button")) {
           continue;
         }
         if (node instanceof HTMLImageElement) {
@@ -279,7 +305,12 @@ export function Prose({ html, needsKatex, onNeedsKatex, labels, deckPrint, class
         ref={ref}
       />
       {preview && preview.items.length > 0 && (
-        <LightboxViewer initialIndex={preview.index} items={preview.items} onClose={closePreview} />
+        <LightboxViewer
+          initialIndex={preview.index}
+          items={preview.items}
+          labels={labels?.lightbox}
+          onClose={closePreview}
+        />
       )}
     </>
   );

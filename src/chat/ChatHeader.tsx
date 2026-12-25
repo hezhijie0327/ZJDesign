@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
-import { CARD_TITLE_SM, cn } from "../styles/index.ts";
+import { cn } from "../styles/cn.ts";
+import { CARD_TITLE_SM, PANEL_HEADER } from "../styles/fragments.ts";
 
 export interface ChatHeaderProps {
-  /** Serif conversation title (omit for an actions-only bar) */
+  /** Serif conversation title (omit for an actions-only or subtitle-only bar) */
   title?: ReactNode;
   /** The muted second line (model name, context) */
   subtitle?: ReactNode;
@@ -21,13 +22,14 @@ export interface ChatHeaderProps {
 }
 
 /** ChatHeader: the conversation's top bar — avatar/icon, serif title +
- *  muted subtitle/status line, trailing actions, hairline bottom. */
+ *  muted subtitle/status line, trailing actions, hairline bottom. Renders
+ *  subtitle/status without injecting a fallback title when title is omitted. */
 export function ChatHeader({ title, subtitle, status, avatar, icon, actions, trailing, className }: ChatHeaderProps) {
   return (
-    <header className={cn("flex shrink-0 items-center gap-3 border-b border-line bg-bg px-4 py-3", className)}>
+    <header className={cn(PANEL_HEADER, "bg-bg py-3", className)}>
       {avatar ?? icon}
       <div className="min-w-0 flex-1">
-        {title ? <p className={cn(CARD_TITLE_SM, "truncate")}>{title}</p> : null}
+        {title ? <h2 className={cn(CARD_TITLE_SM, "truncate")}>{title}</h2> : null}
         {subtitle || status ? (
           <div className="flex items-center gap-2 text-xs text-ink-3">
             {subtitle ? <span className="truncate">{subtitle}</span> : null}

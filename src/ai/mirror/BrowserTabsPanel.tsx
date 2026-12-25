@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { ExternalLink, Globe, X } from "lucide-react";
-import { IconButton } from "../../atoms/IconButton/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { cn, META } from "../../styles/index.ts";
+import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { META } from "../../styles/fragments.ts";
 import { hostnameOf } from "../url.ts";
-import { BrowserToolbar, type MirrorSend, type MirrorView } from "./mirrorParts.tsx";
+import type { MirrorSend, MirrorView } from "./mirrorParts.tsx";
+import { BrowserToolbar } from "./mirrorParts.tsx";
+import { pageTabLabel } from "./pageTabs.ts";
+import { SelectableRow } from "./SelectableRow.tsx";
 import { SessionList } from "./SessionMenu.tsx";
 
 export interface BrowserTabsPanelProps {
@@ -17,9 +21,9 @@ export interface BrowserTabsPanelProps {
   onClosePanel: () => void;
 }
 
-/** Pages / sessions / address panel shared by the phone `MobileSheet` and the
- *  immersive `Popover`: big touch rows with always-visible close buttons (a
- *  hover-only tab close X never shows on a touch screen). */
+/** Pages / sessions / address panel shared by the phone `MobileSheet` and
+ *  immersive `Popover`: touch `SelectableRow` rows with sibling `IconButton`
+ *  close buttons (never nested inside select button, always visible). */
 export function BrowserTabsPanel({
   view,
   entries,
@@ -43,7 +47,7 @@ export function BrowserTabsPanel({
         <a
           className="flex min-h-10 items-center gap-2 rounded-field px-3 text-control text-ink-2 transition-colors dur-fast hover:bg-surface-2 hover:text-ink"
           href={view.url}
-          rel="noreferrer"
+          rel="noopener noreferrer"
           target="_blank"
         >
           <ExternalLink aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
@@ -74,41 +78,33 @@ export function BrowserTabsPanel({
           </div>
           <div className="space-y-1">
             {tabs.map((tab) => (
-              <div
-                className={cn(
-                  "flex min-h-11 items-center rounded-field transition-colors dur-fast",
-                  tab.active ? "bg-accent-soft text-accent" : "bg-surface text-ink-2 hover:bg-surface-2 hover:text-ink",
-                )}
+              <SelectableRow
+                active={tab.active}
+                ariaPressed={tab.active}
                 key={tab.index}
+                onClick={() => {
+                  void send({ type: "switch_tab", index: tab.index });
+                  onClosePanel();
+                }}
+                trailing={
+                  <IconButton
+                    className="me-1.5 shrink-0"
+                    label={t("ai_browser_tab_close")}
+                    onClick={() => {
+                      void send({ type: "close_tab", index: tab.index });
+                    }}
+                    size="sm"
+                  >
+                    <X aria-hidden="true" className="size-3.5" />
+                  </IconButton>
+                }
               >
-                <button
-                  aria-pressed={tab.active}
-                  className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 px-3 text-start text-control"
-                  onClick={() => {
-                    void send({ type: "switch_tab", index: tab.index });
-                    onClosePanel();
-                  }}
-                  type="button"
-                >
-                  <Globe
-                    aria-hidden="true"
-                    className={cn("size-4 shrink-0", tab.active ? "text-accent" : "text-ink-3")}
-                  />
-                  <span className="min-w-0 flex-1 truncate font-medium">
-                    {tab.title || hostnameOf(tab.url) || `#${tab.index + 1}`}
-                  </span>
-                </button>
-                <IconButton
-                  className="me-1.5 shrink-0"
-                  label={t("ai_browser_tab_close")}
-                  onClick={() => {
-                    void send({ type: "close_tab", index: tab.index });
-                  }}
-                  size="sm"
-                >
-                  <X aria-hidden="true" className="size-3.5" />
-                </IconButton>
-              </div>
+                <Globe
+                  aria-hidden="true"
+                  className={cn("size-4 shrink-0", tab.active ? "text-accent" : "text-ink-3")}
+                />
+                <span className="min-w-0 flex-1 truncate font-medium">{pageTabLabel(tab)}</span>
+              </SelectableRow>
             ))}
           </div>
         </section>

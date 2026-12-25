@@ -1,17 +1,22 @@
-import { LoaderCircle } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 
-import { ElapsedTime } from "../../atoms/ElapsedTime/index.ts";
-import { useZjT } from "../../i18n/index.ts";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { ElapsedTime } from "../../atoms/ElapsedTime/ElapsedTime.tsx";
+import { Spinner } from "../../atoms/Spinner/Spinner.tsx";
+import { useZjT } from "../../i18n/context.tsx";
 import { round1 } from "../../lib/format.ts";
-import { CHAT_STATUS_LENS, cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { CHAT_STATUS_LENS } from "../../styles/fragments.ts";
 
 export interface RunStatusStripProps {
   /** Localized phase label supplied by the host (for example "Thinking deeply") */
   phaseLabel: string;
   /** Start timestamp in ms epoch; renders a live ElapsedTime clock */
   startedAt?: number;
-  /** End timestamp in ms epoch; freezes the clock when present */
+  /** End timestamp in ms epoch; freezes the clock and stops the spinner when present */
   endedAt?: number;
+  /** Explicit live flag overriding the endedAt-derived live state */
+  live?: boolean;
   /** Model call step count */
   stepCount?: number;
   /** Total / context tokens (compact k/M formatting) */
@@ -35,11 +40,13 @@ function formatCompactTokens(value: number): string {
 
 /** Real-time run status lens: the ONE floating optical-glass pill above the
  *  composer's paper trays. Non-interactive by default (role=status with live
- *  updates muted so streaming ticks never interrupt screen readers). */
+ *  updates muted so streaming ticks never interrupt screen readers). The
+ *  spinner only runs while live — settled runs render a quiet check mark. */
 export function RunStatusStrip({
   phaseLabel,
   startedAt,
   endedAt,
+  live,
   stepCount,
   totalTokens,
   tokensPerSecond,
@@ -48,6 +55,7 @@ export function RunStatusStrip({
   className,
 }: RunStatusStripProps) {
   const t = useZjT();
+  const isLive = live ?? endedAt === undefined;
   const hasMetrics =
     stepCount !== undefined || totalTokens !== undefined || tokensPerSecond !== undefined || costLabel !== undefined;
   const rootClassName = cn(
@@ -59,15 +67,14 @@ export function RunStatusStrip({
 
   const body = (
     <>
-      <LoaderCircle aria-hidden="true" className="size-3.5 shrink-0 animate-spin text-accent" />
+      {isLive ? (
+        <Spinner className="shrink-0 text-accent" size={3.5} />
+      ) : (
+        <CircleCheck aria-hidden="true" className="size-3.5 shrink-0 text-ok" />
+      )}
       <span className="min-w-0 truncate text-ink">{phaseLabel}</span>
       {startedAt !== undefined ? (
-        <ElapsedTime
-          className="shrink-0 font-mono text-xs text-ink-3"
-          from={startedAt}
-          running={endedAt === undefined}
-          to={endedAt}
-        />
+        <ElapsedTime className="shrink-0 font-mono text-xs text-ink-3" from={startedAt} running={isLive} to={endedAt} />
       ) : null}
       {hasMetrics ? (
         <span className="flex shrink-0 items-center gap-2 font-mono text-xs tabular-nums text-ink-3">
@@ -88,9 +95,9 @@ export function RunStatusStrip({
 
   if (onClick) {
     return (
-      <button className={rootClassName} type="button" onClick={onClick}>
+      <Button className={rootClassName} onClick={onClick} variant="bare">
         {body}
-      </button>
+      </Button>
     );
   }
 

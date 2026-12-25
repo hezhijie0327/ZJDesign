@@ -1,1 +1,2 @@
-export { TimePicker, type TimePickerProps } from "./TimePicker.tsx";
+export type { TimePickerProps } from "./TimePicker.tsx";
+export { TimePicker } from "./TimePicker.tsx";

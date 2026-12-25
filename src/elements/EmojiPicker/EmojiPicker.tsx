@@ -1,8 +1,12 @@
-import { Search } from "lucide-react";
 import { type ReactNode, useMemo, useRef, useState } from "react";
-import { useZjT } from "../../i18n/index.ts";
-import { cn } from "../../styles/index.ts";
-import { Popover } from "../Popover/index.ts";
+
+import { Button } from "../../atoms/Button/Button.tsx";
+import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import type { ZjStringKey } from "../../i18n/en.ts";
+import { cn } from "../../styles/cn.ts";
+import { Popover } from "../Popover/Popover.tsx";
+import { SearchBox } from "../SearchBox/SearchBox.tsx";
 
 export interface EmojiPickerProps {
   value?: string;
@@ -14,10 +18,11 @@ export interface EmojiPickerProps {
 }
 
 /** The built-in emoji table (system emoji only — the family's zero-webfont
- *  rule): ~260 common glyphs across 8 categories, keyed for search. */
-const CATEGORIES: readonly { name: string; emojis: readonly string[] }[] = [
+ *  rule): ~260 common glyphs across 8 categories. */
+const CATEGORIES: readonly { name: string; labelKey: ZjStringKey; emojis: readonly string[] }[] = [
   {
     name: "Smileys",
+    labelKey: "emoji.catSmileys",
     emojis:
       "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😗 😚 😋 😜 🤪 🤗 🤭 🤫 🤔 😐 😑 😶 🙄 😏 😣 😥 😮 😯 😴 😌 😔 😕 🙃 😲 ☹️ 🙁 😖 😞 😟 😤 😢 😭 😦 😧 😨 😩 🤯 😬 😰 😱".split(
         " ",
@@ -25,14 +30,17 @@ const CATEGORIES: readonly { name: string; emojis: readonly string[] }[] = [
   },
   {
     name: "Gestures",
+    labelKey: "emoji.catGestures",
     emojis: "👋 🤚 ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 👐 🤲 🤝 🙏 💪".split(" "),
   },
   {
     name: "Objects",
+    labelKey: "emoji.catObjects",
     emojis: "⌚ 📱 💻 ⌨️ 🖥 🖨 🖱 💽 💾 💿 📀 🎥 📷 📸 📹 🔋 🔌 💡 🔍 📔 📒 📓 📗 📘 📙 📚 📖 🔖 🧷 🔗 📎".split(" "),
   },
   {
     name: "Nature",
+    labelKey: "emoji.catNature",
     emojis:
       "🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🦆 🦉 🦀 🐙 🐢 🐍 🐳 🐬 🌵 🌲 🌳 🌴 🌱 🌿 ☘️ 🍀 🍁 🍄 🌾 💐 🌷 🌹 🥀 🌺 🌸 🌼 🌻 🌞 🌝 🌚 🌈 ⭐ 🌟 ✨ ⚡ ☄️ 💫 ☀️ 🌤 ⛅ 🌧 ⛈ ❄️ ☃️ 🌊 🌍".split(
         " ",
@@ -40,6 +48,7 @@ const CATEGORIES: readonly { name: string; emojis: readonly string[] }[] = [
   },
   {
     name: "Food",
+    labelKey: "emoji.catFood",
     emojis:
       "🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🥦 🥕 🌽 🌶 🥒 🥬 🧄 🧅 🥔 🍠 🥐 🍞 🥖 🥨 🧀 🥚 🍳 🥞 🧇 🥓 🍗 🍖 🌭 🍔 🍟 🍕 🥪 🌮 🌯 🥗 🍝 🍜 🍲 🍛 🍣 🍱 🍚 🍙 🍢 🍡 🍧 🍨 🍦 🍰 🎂 🧁 🥧 🍫 🍬 🍭 🍩 🍪 ☕ 🍵 🧋 🥤 🍺 🍻 🥂 🍷".split(
         " ",
@@ -47,6 +56,7 @@ const CATEGORIES: readonly { name: string; emojis: readonly string[] }[] = [
   },
   {
     name: "Activity",
+    labelKey: "emoji.catActivity",
     emojis:
       "⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🥅 🏒 🏑 🥍 🏏 ⛳ 🏹 🎣 🤿 🥊 🥋 🎽 🛹 🛼 🏆 🥇 🥈 🥉 🎖 🏵 🎫 🎪 🎭 🎨 🎬 🎤 🎧 🎼 🎹 🥁 🎷 🎺 🎸 🪕 🎻".split(
         " ",
@@ -54,6 +64,7 @@ const CATEGORIES: readonly { name: string; emojis: readonly string[] }[] = [
   },
   {
     name: "Travel",
+    labelKey: "emoji.catTravel",
     emojis:
       "🚗 🚕 🚙 🚌 🚎 🏎 🚓 🚑 🚒 🚐 🛻 🚚 🚛 🚜 🛵 🏍 🚲 🚨 🚔 🚍 🚘 🚖 🚡 🚠 🚟 🚃 🚋 🚞 🚝 🚄 🚅 🚈 🚂 🚆 🚇 🚊 🚉 ✈️ 🛫 🛬 🛩 💺 🛰 🚀 🛸 🚁 🛶 ⛵ 🚤 🛥 🛳 ⛴ 🚢 ⚓ 🪝 ⛽ 🚧 🚦 🚥 🗺 🗿 🗽 🗼 🏰 🏯 🎡 🎢".split(
         " ",
@@ -61,6 +72,7 @@ const CATEGORIES: readonly { name: string; emojis: readonly string[] }[] = [
   },
   {
     name: "Symbols",
+    labelKey: "emoji.catSymbols",
     emojis:
       "❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 ☮️ ✝️ ☪️ 🕉 ☸️ ✡️ 🔯 🕎 ☯️ ☦️ ⛎ ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ 🆔 ⚛️ 🉑 ☢️ ☣️ ✅ ❌ ❎ ➕ ➖ ➗ ✖️ 💯 💢 💥 💫 💦 💨".split(
         " ",
@@ -68,48 +80,61 @@ const CATEGORIES: readonly { name: string; emojis: readonly string[] }[] = [
   },
 ];
 
-/** EmojiPicker: the categorized emoji grid behind a trigger (system emoji
- *  only — the zero-webfont rule) with a filter box. Search keys on the
- *  category names and the glyphs' codepoints; picking fires the emoji. */
+/** EmojiPicker: the categorized emoji grid behind an `IconButton` trigger
+ *  (system emoji only — the zero-webfont rule) with a TipTap `SearchBox`
+ *  filter. Typing an emoji glyph matches that glyph directly; typing a
+ *  category name matches the whole category (was: category-name-only match
+ *  so typing `"😀"` returned nothing). Picking fires `onValueChange` and closes. */
 export function EmojiPicker({ value, onValueChange, children, className, label }: EmojiPickerProps) {
   const t = useZjT();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const ref = useRef<HTMLButtonElement>(null);
   const filtered = useMemo(() => {
-    if (!query.trim()) return CATEGORIES;
-    return CATEGORIES.filter((category) => category.name.toLowerCase().includes(query.toLowerCase()));
-  }, [query]);
+    const q = query.trim().toLowerCase();
+    if (!q) return CATEGORIES;
+    const out: { name: string; labelKey: ZjStringKey; emojis: readonly string[] }[] = [];
+    for (const category of CATEGORIES) {
+      const localized = t(category.labelKey).toLowerCase();
+      if (category.name.toLowerCase().includes(q) || localized.includes(q)) {
+        out.push(category);
+        continue;
+      }
+      const matched = category.emojis.filter((emoji) => emoji.toLowerCase().includes(q));
+      if (matched.length > 0) out.push({ ...category, emojis: matched });
+    }
+    return out;
+  }, [query, t]);
   return (
     <span className={cn("relative inline-flex", className)}>
-      <button
-        aria-expanded={open}
-        aria-label={label ?? "emoji"}
-        className="grid size-9 place-items-center rounded-full text-2xl transition-colors hover:bg-surface-2"
+      <IconButton
+        label={label ?? t("emoji.filter")}
+        aria-haspopup="dialog"
+        expanded={open}
+        className="text-2xl"
         onClick={() => setOpen((v) => !v)}
         ref={ref}
-        type="button"
       >
         {children ?? value ?? "😀"}
-      </button>
+      </IconButton>
       <Popover align="start" anchorRef={ref} className="w-72 p-2" onClose={() => setOpen(false)} open={open}>
         <div className="space-y-2">
-          <div className="flex items-center gap-2 rounded-lg border border-line bg-surface px-2">
-            <Search aria-hidden="true" className="size-3.5 text-ink-3" />
-            <input
-              aria-label={t("emoji.filter")}
-              className="h-8 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-3"
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t("emoji.search")}
-              value={query}
-            />
-          </div>
+          <SearchBox
+            label={t("emoji.filter")}
+            onChange={setQuery}
+            onClear={() => setQuery("")}
+            placeholder={t("emoji.search")}
+            value={query}
+            variant="panel"
+          />
           {filtered.map((category) => (
             <div key={category.name}>
-              <p className="mb-1 font-mono text-chip uppercase tracking-wider text-ink-3">{category.name}</p>
+              <p className="mb-1 font-mono text-xs uppercase tracking-wider text-ink-3">{t(category.labelKey)}</p>
               <div className="grid grid-cols-8 gap-0.5">
                 {category.emojis.map((emoji) => (
-                  <button
+                  <Button
+                    variant="bare"
+                    aria-label={emoji}
                     className="grid size-8 place-items-center rounded-md text-xl transition-colors hover:bg-surface-2"
                     key={emoji}
                     onClick={() => {
@@ -120,7 +145,7 @@ export function EmojiPicker({ value, onValueChange, children, className, label }
                     type="button"
                   >
                     {emoji}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>

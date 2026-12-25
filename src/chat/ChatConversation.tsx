@@ -1,28 +1,34 @@
 import { MessageSquare } from "lucide-react";
 import { lazy, type ReactNode, Suspense, useCallback, useMemo, useRef, useState } from "react";
-
-import { FollowUp } from "../elements/FollowUp/index.ts";
-import { useZjT } from "../i18n/index.ts";
-import { CHAT_INLINE_LINK, cn, ICON_TILE_SOFT } from "../styles/index.ts";
+import { Citation } from "../elements/Citation/Citation.tsx";
+import { FollowUp } from "../elements/FollowUp/FollowUp.tsx";
+import { useZjT } from "../i18n/context.tsx";
+import { citationClaimContext } from "../lib/citations.ts";
+import { isExternalHttpHref } from "../lib/url.ts";
+import { cn } from "../styles/cn.ts";
+import { CHAT_INLINE_LINK, ICON_TILE_SOFT } from "../styles/fragments.ts";
 import type { BubbleTone } from "./Bubble.tsx";
 import type { ChatAction } from "./ChatActions.tsx";
 import type { ChatAttachment } from "./ChatAttachments.tsx";
 import { ChatHeader } from "./ChatHeader.tsx";
-import {
-  ChatInterventionBar,
-  type ChatInterventionChoice,
-  type ChatInterventionItem,
-} from "./ChatInterventionBar/index.ts";
+import type { ChatInterventionChoice, ChatInterventionItem } from "./ChatInterventionBar/ChatInterventionBar.tsx";
+import { ChatInterventionBar } from "./ChatInterventionBar/ChatInterventionBar.tsx";
 import { ChatList } from "./ChatList.tsx";
-import { ChatQueueTray, type ChatQueueTrayItem } from "./ChatQueueTray/index.ts";
-import { type ChatTodoItem, ChatTodoProgress } from "./ChatTodoProgress/index.ts";
+import type { ChatQueueTrayItem } from "./ChatQueueTray/ChatQueueTray.tsx";
+import { ChatQueueTray } from "./ChatQueueTray/ChatQueueTray.tsx";
+import type { ChatTodoItem } from "./ChatTodoProgress/ChatTodoProgress.tsx";
+import { ChatTodoProgress } from "./ChatTodoProgress/ChatTodoProgress.tsx";
 import type { ChatToolItem } from "./ChatToolList.tsx";
-import { CitationChip, linkifyCitations } from "./CitationChip/index.ts";
-import { Composer, type ComposerModelSelector, type ComposerToolItem } from "./Composer.tsx";
-import { ContextMeterButton, type ContextMeterProps } from "./ContextMeter/index.ts";
-import { ConversationMessageRow } from "./conversationRow.tsx";
-import { type PromptStarterItem, PromptStarters } from "./PromptStarters.tsx";
-import { RunStatusStrip, type RunStatusStripProps } from "./RunStatusStrip/index.ts";
+import type { ComposerModelSelector, ComposerToolItem } from "./Composer.tsx";
+import { Composer } from "./Composer.tsx";
+import type { ContextMeterProps } from "./ContextMeter/ContextMeter.tsx";
+import { ContextMeterButton } from "./ContextMeterButton/ContextMeterButton.tsx";
+import { ConversationMessageRow } from "./ConversationMessageRow.tsx";
+import { linkifyCitations } from "./linkifyCitations.ts";
+import type { PromptStarterItem } from "./PromptStarters.tsx";
+import { PromptStarters } from "./PromptStarters.tsx";
+import type { RunStatusStripProps } from "./RunStatusStrip/RunStatusStrip.tsx";
+import { RunStatusStrip } from "./RunStatusStrip/RunStatusStrip.tsx";
 import type {
   ChatBlock,
   ChatBranchInfo,
@@ -50,7 +56,7 @@ export interface ChatConversationProps {
   messages: readonly ChatConversationMessage[];
   onSend?: (text: string, attachments?: readonly ChatAttachment[]) => void;
   onStop?: () => void;
-  /** instruction carries optional regenerate guidance from RegenerateMenu */
+  /** instruction carries optional regenerate guidance from ChatMessageFooter's regenerate menu */
   onRegenerate?: (messageId: string, instruction?: string) => void;
   /** dedicated partial-retry handler for the error banner (falls back to onRegenerate) */
   onRetry?: (messageId: string) => void;
@@ -142,6 +148,8 @@ export interface ChatConversationProps {
   composerModel?: ComposerModelSelector;
   /** bottom-left "+" popover menu items */
   composerPlusMenuItems?: readonly ChatAction[];
+  /** Extra host menu items appended to assistant overflow menus (before delete) */
+  extraMenuItems?: readonly ChatAction[];
   className?: string;
   /** tailwind max-w-* class for the centered reading column (default "max-w-3xl") */
   measureClassName?: string;
@@ -171,15 +179,34 @@ function ChatMarkdownView(props: {
           if (Number.isInteger(n) && n > 0) {
             const citation = byN.get(n);
             return (
-              <CitationChip
-                citation={citation}
+              <Citation
+                className={citation ? (onOpen ? "mx-0.5" : "mx-0.5 no-underline") : "mx-0.5"}
+                href={!onOpen && citation ? citation.url : undefined}
                 n={n}
-                onOpen={onOpen && citation ? (resolved, ctx) => onOpen(resolved, ctx) : undefined}
+                onClick={
+                  onOpen && citation
+                    ? (event) => {
+                        onOpen(citation, { claim: citationClaimContext(event.currentTarget) });
+                      }
+                    : undefined
+                }
+                preview={
+                  citation
+                    ? {
+                        title: citation.title,
+                        url: citation.url,
+                        domain: citation.domain,
+                        favicon: citation.favicon,
+                        snippet: citation.snippet,
+                        page: citation.page,
+                      }
+                    : undefined
+                }
               />
             );
           }
         }
-        const isHttp = href?.startsWith("http://") || href?.startsWith("https://");
+        const isHttp = isExternalHttpHref(href);
         return (
           <a
             className={CHAT_INLINE_LINK}
@@ -201,7 +228,7 @@ function ChatMarkdownView(props: {
       <LazyStreamdown
         className={
           props.tone === "narration"
-            ? "font-sans text-[13px] leading-relaxed text-ink-2 [&_p]:my-1 [&_p]:text-[13px] [&_p]:text-ink-2"
+            ? "font-sans text-control leading-relaxed text-ink-2 [&_p]:my-1 [&_p]:text-control [&_p]:text-ink-2"
             : "font-sans text-base leading-relaxed text-ink"
         }
         components={markdownComponents}
@@ -218,8 +245,8 @@ function isContextMeterProps(value: unknown): value is ContextMeterProps {
 
 /** Drop-in controlled ChatBot panel on paper/ink/glass tokens: optional
  *  ChatHeader, tail-following ChatList, ordered blocks with process folding or
- *  classic reasoning/tools/content fields, sibling BranchPager, RegenerateMenu,
- *  inline or modal editing, citations with hover previews, and a composer dock
+ *  classic reasoning/tools/content fields, sibling BranchPager, ChatMessageFooter
+ *  with regenerate presets & suggestion header, inline or modal editing, citations with hover previews, and a composer dock
  *  with queue / todo / intervention trays and run-status glass lens. */
 export function ChatConversation({
   messages,
@@ -284,6 +311,7 @@ export function ChatConversation({
   composerTools,
   composerModel,
   composerPlusMenuItems,
+  extraMenuItems,
   className,
   measureClassName = "max-w-3xl",
 }: ChatConversationProps) {
@@ -386,8 +414,14 @@ export function ChatConversation({
     </div>
   );
 
-  const pickFollowUp = (picked: string) => {
-    const original = (suggestions ?? []).find((item) => (typeof item === "string" ? item : item.title) === picked);
+  const pickFollowUp = (picked: string, ...rest: unknown[]) => {
+    const list = suggestions ?? [];
+    const rawIndex = typeof rest[0] === "number" ? rest[0] : undefined;
+    const index =
+      rawIndex !== undefined && rawIndex >= 0 && rawIndex < list.length
+        ? rawIndex
+        : list.findIndex((item) => (typeof item === "string" ? item : item.title) === picked);
+    const original = index >= 0 ? list[index] : undefined;
     const prompt = original ? (typeof original === "string" ? original : (original.prompt ?? original.title)) : picked;
     handleStarterPrompt(prompt, followUpSelectBehavior);
   };
@@ -439,7 +473,7 @@ export function ChatConversation({
       {header === false ? null : header !== undefined ? (
         header
       ) : title !== undefined || subtitle !== undefined ? (
-        <ChatHeader subtitle={subtitle} title={title ?? t("chat.sessions")} />
+        <ChatHeader subtitle={subtitle} title={title} />
       ) : null}
       <ChatList
         active={streaming || messages.some((m) => m.streaming === true)}
@@ -457,6 +491,7 @@ export function ChatConversation({
               branchSwitchDisabled={branchSwitchDisabled}
               collapseProcessOnSettle={collapseProcessOnSettle}
               editMode={editMode}
+              extraMenuItems={extraMenuItems}
               isLastAssistant={message.id === lastAssistantId}
               isLastUser={message.id === lastUserId}
               labels={labels}
@@ -504,7 +539,7 @@ export function ChatConversation({
           <div className={cn("mx-auto w-full", measureClassName)}>
             {runStatus ? (
               <div className="mb-2 flex justify-start">
-                <RunStatusStrip {...runStatus} />
+                <RunStatusStrip {...runStatus} live={runStatus.live ?? streaming} />
               </div>
             ) : null}
             {pendingInterventions ? (

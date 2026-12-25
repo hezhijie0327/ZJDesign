@@ -1,4 +1,5 @@
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { ChartGrid } from "./ChartGrid.tsx";
 
 export interface Candle {
   /** Period label (date) */
@@ -14,6 +15,8 @@ export interface CandlestickChartProps {
   className?: string;
   label: string;
 }
+
+const CANDLE_TICKS: readonly number[] = [6, 31, 56, 81];
 
 /** CandlestickChart: the OHLC bars — up days gold (accent-strong), down
  *  days ink-hairline, wicks riding the same domain. Deterministic layout,
@@ -36,26 +39,14 @@ export function CandlestickChart({ candles, className, label }: CandlestickChart
       role="img"
       viewBox="0 0 100 100"
     >
-      {[0, 25, 50, 75].map((gy) => (
-        <line
-          key={gy}
-          stroke="var(--line)"
-          strokeDasharray="2 3"
-          strokeWidth="0.5"
-          vectorEffect="non-scaling-stroke"
-          x1="0"
-          x2="100"
-          y1={gy + 6}
-          y2={gy + 6}
-        />
-      ))}
+      <ChartGrid ticks={CANDLE_TICKS} />
       {candles.map((c, i) => {
         const up = c.close >= c.open;
         const x = i * slot + slot / 2;
         const top = y(Math.max(c.open, c.close));
         const bottom = y(Math.min(c.open, c.close));
         return (
-          <g key={c.time}>
+          <g key={`${c.time}-${i}`}>
             <line
               stroke={up ? "var(--accent)" : "var(--ink-3)"}
               strokeWidth="0.75"

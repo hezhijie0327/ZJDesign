@@ -1,4 +1,8 @@
-import { cn, SEGMENT, SEGMENT_ITEM_OFF, SEGMENT_ITEM_ON } from "../../styles/index.ts";
+import { type KeyboardEvent, useRef } from "react";
+
+import { Button } from "../../atoms/Button/Button.tsx";
+import { cn } from "../../styles/cn.ts";
+import { SEGMENT, SEGMENT_ITEM_OFF, SEGMENT_ITEM_ON } from "../../styles/fragments.ts";
 
 export interface SegmentedProps<T extends string | number> {
   value: T;
@@ -11,8 +15,10 @@ export interface SegmentedProps<T extends string | number> {
 }
 
 /** Family segmented control: warm surface-2 track + gold `accent-strong`
- *  selected pill (`text-accent-contrast`), smooth `dur-base ease-enter`
- *  state transitions on the option buttons. */
+ *  selected pill (`text-accent-contrast`), color-only `dur-base` transitions,
+ *  and a full APG radiogroup pattern — one roving Tab stop on the selected
+ *  option (first option when none selected) with Arrow keys / Home / End
+ *  moving both focus and selection. */
 export function Segmented<T extends string | number>({
   value,
   options,
@@ -21,25 +27,64 @@ export function Segmented<T extends string | number>({
   size = "md",
   className,
 }: SegmentedProps<T>) {
+  const groupRef = useRef<HTMLDivElement>(null);
+  const hasSelected = options.some((option) => option.value === value);
+
+  const onOptionKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const count = options.length;
+    if (count === 0) return;
+    let next: number;
+    switch (event.key) {
+      case "ArrowRight":
+      case "ArrowDown":
+        next = (index + 1) % count;
+        break;
+      case "ArrowLeft":
+      case "ArrowUp":
+        next = (index - 1 + count) % count;
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = count - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    const target = options[next];
+    if (!target) return;
+    onChange(target.value);
+    groupRef.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus();
+  };
+
   return (
-    <div role="radiogroup" aria-label={label} className={cn(SEGMENT, size === "sm" && "p-0.5", className)}>
-      {options.map((option) => {
+    <div
+      role="radiogroup"
+      aria-label={label}
+      ref={groupRef}
+      className={cn(SEGMENT, size === "sm" && "p-0.5", className)}
+    >
+      {options.map((option, index) => {
         const selected = option.value === value;
         return (
-          <button
+          <Button
             key={String(option.value)}
-            type="button"
+            variant="bare"
             role="radio"
             aria-checked={selected}
+            tabIndex={selected || (!hasSelected && index === 0) ? 0 : -1}
             className={cn(
               selected ? SEGMENT_ITEM_ON : SEGMENT_ITEM_OFF,
-              "transition-all dur-base ease-enter",
+              "transition-[background-color,color] dur-base ease-enter",
               size === "sm" && "h-6 px-2.5",
             )}
             onClick={() => onChange(option.value)}
+            onKeyDown={(event) => onOptionKeyDown(event, index)}
           >
             {option.label}
-          </button>
+          </Button>
         );
       })}
     </div>

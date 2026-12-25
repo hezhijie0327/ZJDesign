@@ -1,7 +1,9 @@
 import { useId, useState } from "react";
 
-import { Input } from "../Input/index.ts";
-import { SIGN_IN_BUTTON, SignInNote } from "./SignInNote.tsx";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { Field } from "../Field/Field.tsx";
+import { Input } from "../Input/Input.tsx";
+import { SignInNote } from "./SignInNote.tsx";
 
 export interface PasswordSignInDialogProps {
   /** Whether the gate is up (the host's auth state drives it) */
@@ -76,10 +78,7 @@ export function PasswordSignInDialog({
           void Promise.resolve(onSubmit(username, password)).finally(() => setBusy(false));
         }}
       >
-        <div>
-          <label className="mb-1 block text-sm font-medium text-ink-2" htmlFor={usernameId}>
-            {usernameLabel}
-          </label>
+        <Field label={usernameLabel} htmlFor={usernameId}>
           <Input
             autoComplete="username"
             className="w-full"
@@ -89,24 +88,22 @@ export function PasswordSignInDialog({
             type="text"
             value={username}
           />
-        </div>
-        <div>
-          <label className="mb-1 block text-sm font-medium text-ink-2" htmlFor={passwordId}>
-            {passwordLabel}
-          </label>
+        </Field>
+        <Field label={passwordLabel} htmlFor={passwordId}>
           <Input
             autoComplete="current-password"
             className="w-full"
             id={passwordId}
+            invalid={Boolean(failedLabel)}
             onChange={(event) => setPassword(event.target.value)}
             required
             type="password"
             value={password}
           />
-        </div>
-        <button className={SIGN_IN_BUTTON} disabled={busy} type="submit">
+        </Field>
+        <Button variant="primary" className="mt-5 w-full justify-center" disabled={busy} type="submit">
           {submitLabel}
-        </button>
+        </Button>
       </form>
     </SignInNote>
   );

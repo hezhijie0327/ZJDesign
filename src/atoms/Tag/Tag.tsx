@@ -1,35 +1,53 @@
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
-import { useZjT } from "../../i18n/index.ts";
-import { CHIP, cn } from "../../styles/index.ts";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { CHIP, TAG_CLOSE } from "../../styles/fragments.ts";
 
 export interface TagProps {
   children: ReactNode;
   /** Leading icon */
   icon?: ReactNode;
-  /** Closable tag (the X fires onClose) */
+  /** Closable tag (the X fires onClose; interactive tag uses 13px control type) */
   onClose?: () => void;
   /** Soft accent face (the highlight ground) */
   accent?: boolean;
+  /** sm = default CHIP; xs = compact inline tag (leading-4, tighter pad) */
+  size?: "sm" | "xs";
+  mono?: boolean;
   className?: string;
 }
 
 /** Tag: the single chip — CHIP face, optional icon, optional close (the
- *  filter-token shape). TagList is the row of these minus a category. */
-export function Tag({ children, icon, onClose, accent, className }: TagProps) {
+ *  filter-token shape). TagList is the editorial `#tag` text-link row. */
+export function Tag({ children, icon, onClose, accent, size = "sm", mono = false, className }: TagProps) {
   const t = useZjT();
   return (
-    <span className={cn(CHIP, accent && "border-accent-strong/40 bg-accent-soft text-accent", className)}>
+    <span
+      className={cn(
+        CHIP,
+        size === "xs" && "px-2 py-0 leading-4",
+        mono && "font-mono",
+        accent && "border-accent-strong/40 bg-accent-soft text-accent",
+        onClose && "text-control",
+        className,
+      )}
+    >
       {icon}
       {children}
       {onClose ? (
         <button
           aria-label={t("tag.remove")}
-          className="ms-0.5 grid size-4 place-items-center rounded-full transition-colors hover:bg-surface-2 hover:text-ink"
-          onClick={onClose}
+          className={TAG_CLOSE}
+          onClick={(event) => {
+            // Never trigger a wrapping link/card navigation when removing a tag
+            event.preventDefault();
+            event.stopPropagation();
+            onClose();
+          }}
           type="button"
         >
-          <X className="size-3" />
+          <X aria-hidden="true" className="size-3" />
         </button>
       ) : null}
     </span>

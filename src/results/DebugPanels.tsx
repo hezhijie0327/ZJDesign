@@ -11,7 +11,6 @@
 import {
   AlertTriangle,
   ChevronDown,
-  Copy,
   FileCode2,
   FileJson,
   FileSpreadsheet,
@@ -24,24 +23,17 @@ import {
   Timer,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { useCopyToast } from "../ai/copy.ts";
-import { downloadResults } from "../ai/export.ts";
-import { isModifiedClick } from "../ai/url.ts";
-import { Meter } from "../atoms/Meter/index.ts";
-import { Collapse } from "../elements/Collapse/index.ts";
-import { toast } from "../elements/Toast/index.ts";
-import { useZjT } from "../i18n/index.ts";
+import { Button } from "../atoms/Button/Button.tsx";
+import { Meter } from "../atoms/Meter/Meter.tsx";
+import { Collapse } from "../elements/Collapse/Collapse.tsx";
+import { CopyButton } from "../elements/CopyButton/CopyButton.tsx";
+import { toast } from "../elements/Toast/toast.ts";
+import { useZjT } from "../i18n/context.tsx";
 import { round1 } from "../lib/format.ts";
-import {
-  CARD_FLAT,
-  cn,
-  ICON_TILE_SOFT,
-  META,
-  META_TOGGLE,
-  OUTLINE_PILL,
-  PILL,
-  SCROLLBAR_NONE,
-} from "../styles/index.ts";
+import { downloadResults } from "../lib/resultExport.ts";
+import { isModifiedClick } from "../lib/url.ts";
+import { cn } from "../styles/cn.ts";
+import { CARD_FLAT, ICON_TILE_SOFT, META, META_TOGGLE, PILL, SCROLLBAR_NONE } from "../styles/fragments.ts";
 import type { ResultItem, SearchPageData } from "./types.ts";
 
 /** per-format icons for the download strip; unknown configured formats fall
@@ -63,7 +55,7 @@ function formatOrder(format: string): number {
 }
 
 const metaToggle = META_TOGGLE;
-const stripChip = `${PILL} gap-1 hover:text-ink`;
+const stripChip = cn(PILL, "gap-1 hover:text-ink");
 
 export function DebugPanels({
   open,
@@ -89,7 +81,6 @@ export function DebugPanels({
   actions?: ReactNode;
 }) {
   const t = useZjT();
-  const copyToast = useCopyToast();
   // the overlay opens through the host seam (the drawer is the app's)
   const openOverlay = open ?? (() => {});
   const hasEnginesPanel = data.unresponsive_engines.length > 0 || data.timings.length > 0;
@@ -108,37 +99,46 @@ export function DebugPanels({
       {/* single line at every width — narrow viewports scroll the row
           (left-right swipe), exactly like the filter dropdown row above */}
       <div
-        className={`flex items-center gap-x-3 overflow-x-auto whitespace-nowrap text-xs text-ink-3 ${SCROLLBAR_NONE} [&>*]:shrink-0`}
+        className={cn(
+          "flex items-center gap-x-3 overflow-x-auto whitespace-nowrap text-xs text-ink-3 [&>*]:shrink-0",
+          SCROLLBAR_NONE,
+        )}
       >
-        <button
+        <Button
           aria-expanded={openPanel === "results"}
           className={metaToggle}
           onClick={() => {
             toggle("results");
           }}
-          type="button"
+          variant="bare"
         >
-          <List className="size-3 shrink-0" />
+          <List aria-hidden="true" className="size-3 shrink-0" />
           {t("meta_found")} {results.length} {t("meta_results")}
-          <ChevronDown className={`size-3.5 transition-transform ${openPanel === "results" ? "rotate-180" : ""}`} />
-        </button>
+          <ChevronDown
+            aria-hidden="true"
+            className={cn("size-3.5 transition-transform dur-base", openPanel === "results" && "rotate-180")}
+          />
+        </Button>
         {hasEnginesPanel ? (
-          <button
+          <Button
             aria-expanded={openPanel === "engines"}
             className={metaToggle}
             onClick={() => {
               toggle("engines");
             }}
-            type="button"
+            variant="bare"
           >
-            <Timer className="size-3 shrink-0" />
+            <Timer aria-hidden="true" className="size-3 shrink-0" />
             {results.length === 0
               ? t("engines_messages")
               : roundedTime !== null
                 ? `${t("took")} ${roundedTime} ${t("seconds")}`
                 : t("engines_messages")}
-            <ChevronDown className={`size-3.5 transition-transform ${openPanel === "engines" ? "rotate-180" : ""}`} />
-          </button>
+            <ChevronDown
+              aria-hidden="true"
+              className={cn("size-3.5 transition-transform dur-base", openPanel === "engines" && "rotate-180")}
+            />
+          </Button>
         ) : null}
         {actions}
       </div>
@@ -157,19 +157,16 @@ export function DebugPanels({
                 </p>
               ) : null}
             </div>
-            {/* confirmation comes from the shared green toast */}
-            <button
-              className={cn(OUTLINE_PILL, "shrink-0 bg-transparent px-3 py-1.5")}
-              onClick={() => {
-                if (searchUrl) {
-                  copyToast(searchUrl);
-                }
-              }}
-              type="button"
-            >
-              <Copy className="size-3.5" />
-              {t("copy_link")}
-            </button>
+            <CopyButton
+              className="shrink-0"
+              disabled={!searchUrl}
+              feedback="toast"
+              label={t("copy_link")}
+              text={t("copy_link")}
+              toastText={t("copied")}
+              value={searchUrl ?? ""}
+              variant="pill"
+            />
           </div>
           {searchUrl && data.globals.search_formats.length > 0 ? (
             <div className="mt-3 border-t border-line pt-3">
@@ -225,16 +222,16 @@ export function DebugPanels({
                   <FileText className="size-3.5 shrink-0 text-ink-3" />
                   MD
                 </a>
-                <button
+                <Button
                   className={stripChip}
                   onClick={() => {
                     window.print();
                   }}
-                  type="button"
+                  variant="bare"
                 >
-                  <Printer className="size-3.5 shrink-0 text-ink-3" />
+                  <Printer aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
                   {t("print_page")}
-                </button>
+                </Button>
               </div>
             </div>
           ) : null}
@@ -260,18 +257,18 @@ export function DebugPanels({
                 .map((timing) => ({ errorMessage: null as string | null, name: timing.name, time: timing.time })),
             ].map((row) => (
               <div className="flex min-w-0 items-center gap-2 py-0.5" key={row.name}>
-                <button
+                <Button
                   className={cn(
-                    "w-20 shrink-0 truncate text-left hover:text-accent",
+                    "w-20 shrink-0 truncate text-control text-start hover:text-accent",
                     row.errorMessage ? "font-medium text-ink-2" : "text-ink-2",
                   )}
                   onClick={() => {
                     openOverlay(`/stats?engine=${encodeURIComponent(row.name)}`, t("engine_stats"));
                   }}
-                  type="button"
+                  variant="bare"
                 >
                   {row.name}
-                </button>
+                </Button>
                 {row.errorMessage ? (
                   <span
                     className="inline-flex min-w-0 flex-1 items-center justify-end gap-1 truncate text-danger"
@@ -284,14 +281,15 @@ export function DebugPanels({
                 ) : (
                   <>
                     <span className="w-8 shrink-0 text-right tabular-nums text-ink-3">{round1(row.time ?? 0)}</span>
-                    <span aria-hidden="true" className="h-1.5 min-w-0 flex-1">
+                    <div className="min-w-0 flex-1">
                       <Meter
+                        ariaLabel={row.name}
                         fillClassName="bg-accent-strong"
-                        max={maxTime}
-                        trackClassName="h-1.5 min-w-0 flex-1"
+                        max={maxTime || 1}
+                        trackClassName="h-1.5 w-full"
                         value={row.time ?? 0}
                       />
-                    </span>
+                    </div>
                   </>
                 )}
               </div>

@@ -1,2 +1,3 @@
-export { coTagGraph, type TagGraph, type TagGraphEdge, type TagGraphNode } from "./coTagGraph.ts";
+export type { TagGraph, TagGraphEdge, TagGraphNode } from "./coTagGraph.ts";
+export { coTagGraph } from "./coTagGraph.ts";
 export { TagGraphCard } from "./TagGraphCard.tsx";

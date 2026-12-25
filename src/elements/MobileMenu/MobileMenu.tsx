@@ -1,9 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
-import { useExitPresence } from "../../hooks/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { cn, GLASS_STRONG } from "../../styles/index.ts";
+import { useExitPresence } from "../../hooks/useExitPresence.ts";
+import { useZjT } from "../../i18n/context.tsx";
+import { useOverlayLayer } from "../../lib/overlayStack.ts";
+import { cn } from "../../styles/cn.ts";
+import { GLASS_STRONG } from "../../styles/fragments.ts";
 
 export interface MobileMenuProps {
   open: boolean;
@@ -31,7 +33,8 @@ export interface MobileMenuProps {
  *  hamburger toggles this strong-glass dropdown hanging below the bar at
  *  `z-40`, emerging from the bar with `glass-in` and retracting on
  *  `glass-out` over the default `useExitPresence` window (150 ms), inert
- *  and non-interactive while closing. */
+ *  and non-interactive while closing. Escape rides the shared overlay stack
+ *  (closes only this top menu, never a modal underneath). */
 export function MobileMenu({
   open,
   label,
@@ -45,26 +48,38 @@ export function MobileMenu({
   const t = useZjT();
   const navLabel = label ?? t("nav.mobileNav");
   const { render, closing } = useExitPresence(open);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  const layer = useOverlayLayer({
+    active: Boolean(open && render && !closing && onClose),
+    getNode: () => rootRef.current,
+    trapFocus: false,
+    onEscape: onClose ? () => onClose() : undefined,
+    escapeEnabled: Boolean(onClose),
+  });
+  const layerRef = useRef(layer);
+  layerRef.current = layer;
 
   useEffect(() => {
-    if (!open || !onClose) {
-      return;
-    }
+    if (!open || !onClose) return;
     const onKeydown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
+      // Document-targeted Escape is consumed upstream by the document-capture
+      // overlay stack (defaultPrevented=true here). Handle only unconsumed
+      // Escape that reached window bubble while this layer is topmost.
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (!layerRef.current.isTopLayer()) return;
+      event.preventDefault();
+      onClose();
     };
     window.addEventListener("keydown", onKeydown);
-    return () => {
-      window.removeEventListener("keydown", onKeydown);
-    };
+    return () => window.removeEventListener("keydown", onKeydown);
   }, [open, onClose]);
 
   if (!render) return null;
 
   return (
     <div
+      ref={rootRef}
       inert={closing || undefined}
       className={cn(
         GLASS_STRONG,

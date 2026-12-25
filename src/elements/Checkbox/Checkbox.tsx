@@ -1,12 +1,14 @@
-import { forwardRef, type InputHTMLAttributes, type ReactNode, useState } from "react";
+import { forwardRef, type InputHTMLAttributes, type ReactNode, useCallback, useState } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 
 export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "children"> {
   /** Controlled checked state (uncontrolled when omitted — defaultChecked seeds it) */
   checked?: boolean;
   defaultChecked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
+  /** Mixed/indeterminate DOM state on the native checkbox (parent toggles) */
+  indeterminate?: boolean;
   /** The checkbox label (renders beside the box, clicking toggles) */
   children?: ReactNode;
 }
@@ -16,11 +18,20 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
  *  physical "pen stroke" feel). The native input stays visually hidden and
  *  carries all semantics; focus/keyboard work unchanged. */
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
-  { checked, defaultChecked, onCheckedChange, children, className, disabled, ...props },
+  { checked, defaultChecked, onCheckedChange, children, className, disabled, indeterminate, ...rest },
   ref,
 ) {
   const [inner, setInner] = useState(defaultChecked ?? false);
   const on = checked ?? inner;
+  const setInputRef = useCallback(
+    (node: HTMLInputElement | null) => {
+      if (node) node.indeterminate = Boolean(indeterminate);
+      if (typeof ref === "function") ref(node);
+      else if (ref) (ref as { current: HTMLInputElement | null }).current = node;
+    },
+    [indeterminate, ref],
+  );
+
   const toggle = (next: boolean) => {
     if (checked === undefined) setInner(next);
     onCheckedChange?.(next);
@@ -29,13 +40,17 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
     <span
       aria-hidden="true"
       className={cn(
-        "relative inline-grid size-4.5 shrink-0 place-items-center rounded-sm border transition-all dur-base ease-spring",
-        on ? "border-accent-strong bg-accent-strong" : "border-ink-3/50 bg-surface",
+        "relative inline-grid size-4.5 shrink-0 place-items-center rounded-sm border transition-colors dur-base ease-standard",
+        on || indeterminate ? "border-accent-strong bg-accent-strong" : "border-ink-3/50 bg-surface",
         "peer-focus-visible:ring-2 peer-focus-visible:ring-accent/25",
+        disabled && "opacity-50",
       )}
     >
       <svg
-        className={cn("text-accent-contrast transition-all dur-base ease-spring", on ? "opacity-100" : "opacity-0")}
+        className={cn(
+          "text-accent-contrast transition-opacity dur-base ease-spring",
+          on || indeterminate ? "opacity-100" : "opacity-0",
+        )}
         fill="none"
         stroke="currentColor"
         strokeLinecap="round"
@@ -44,47 +59,36 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         viewBox="0 0 16 16"
         width={12}
       >
-        <path d="M3 8.5 L6.5 12 L13 4.5" strokeDasharray="20" strokeDashoffset={on ? 0 : 20} />
+        <path
+          d={indeterminate ? "M3.5 8 L12.5 8" : "M3 8.5 L6.5 12 L13 4.5"}
+          strokeDasharray="20"
+          strokeDashoffset={on || indeterminate ? 0 : 20}
+        />
       </svg>
     </span>
   );
-  if (children === undefined) {
-    return (
-      <label
-        className={cn("relative inline-flex cursor-pointer items-center", disabled && "cursor-not-allowed", className)}
-      >
-        <input
-          ref={ref}
-          checked={on}
-          className="peer sr-only"
-          disabled={disabled}
-          onChange={(event) => toggle(event.target.checked)}
-          type="checkbox"
-          {...props}
-        />
-        {box}
-      </label>
-    );
-  }
   return (
     <label
       className={cn(
-        "relative inline-flex cursor-pointer items-start gap-2 text-control text-ink",
+        "relative",
+        children === undefined
+          ? "inline-flex cursor-pointer items-center"
+          : "inline-flex cursor-pointer items-start gap-2 text-control text-ink",
         disabled && "cursor-not-allowed",
         className,
       )}
     >
       <input
-        ref={ref}
+        {...rest}
+        ref={setInputRef}
         checked={on}
         className="peer sr-only"
         disabled={disabled}
         onChange={(event) => toggle(event.target.checked)}
         type="checkbox"
-        {...props}
       />
       {box}
-      <span className={cn("leading-6", disabled && "opacity-40")}>{children}</span>
+      {children !== undefined ? <span className={cn("leading-6", disabled && "opacity-40")}>{children}</span> : null}
     </label>
   );
 });

@@ -1,10 +1,12 @@
 import { Menu, X } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
-import { BareLink, type LinkComponent } from "../../atoms/link.tsx";
+import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import type { LinkComponent } from "../../atoms/link.tsx";
+import { BareLink } from "../../atoms/link.tsx";
 import { MobileMenu } from "../../elements/MobileMenu/MobileMenu.tsx";
-import { useZjT } from "../../i18n/index.ts";
-import { NavBar } from "../../layout/NavBar.tsx";
-import { cn, ICON_BTN } from "../../styles/index.ts";
+import { NavBar } from "../../elements/NavBar/NavBar.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
 
 export interface SiteNavItem {
   href: string;
@@ -76,19 +78,17 @@ export function SiteNav({
         actions={
           <>
             {actions}
-            <button
+            <IconButton
               aria-controls={menuId}
-              aria-expanded={open}
-              aria-label={open ? L.close : L.open}
-              className={cn(ICON_BTN, "md:hidden")}
+              className="md:hidden"
+              expanded={open}
+              label={open ? L.close : L.open}
               onClick={() => {
                 setOpen(!open);
               }}
-              title={open ? L.close : L.open}
-              type="button"
             >
               {open ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
-            </button>
+            </IconButton>
           </>
         }
         center={

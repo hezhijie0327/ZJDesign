@@ -11,7 +11,7 @@ import type { AiTranslate } from "./types.ts";
 
 /** Pseudo category of engine-bang searches (`!imdb bat`): the results carry
     their real category and the page inherits its presentation from them. */
-export const NO_CATEGORY = "none";
+export { NO_CATEGORY } from "../lib/categories.ts";
 
 /** In mixed searches the packages results are presented inside the it block. */
 export const PACKAGES_BLOCK_CATEGORY = "it";

@@ -1,1 +1,2 @@
-export { Slider, type SliderProps } from "./Slider.tsx";
+export type { SliderProps } from "./Slider.tsx";
+export { Slider } from "./Slider.tsx";

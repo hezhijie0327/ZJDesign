@@ -2,9 +2,13 @@
 
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { animateScroll } from "../hooks/index.ts";
-import { useZjT } from "../i18n/index.ts";
-import { DISABLED, PILL, SCROLLBAR_NONE } from "../styles/index.ts";
+
+import { Button } from "../atoms/Button/Button.tsx";
+import { IconButton } from "../atoms/IconButton/IconButton.tsx";
+import { animateScroll } from "../hooks/animateScroll.ts";
+import { useZjT } from "../i18n/context.tsx";
+import { cn } from "../styles/cn.ts";
+import { PILL, SCROLLBAR_NONE } from "../styles/fragments.ts";
 import type { SearchPageData } from "./types.ts";
 
 export function SuggestionsBox({ data, onSearch }: { data: SearchPageData; onSearch: (q: string) => void }) {
@@ -45,53 +49,52 @@ export function SuggestionsBox({ data, onSearch }: { data: SearchPageData; onSea
     animateScroll(strip, { left: strip.scrollLeft + direction * strip.clientWidth * 0.8 });
   };
 
-  // buttons are persistent so flipping state never shifts the chips; a
-  // larger touch target on mobile (36px) collapsing to 28px with a pointer
-  const arrowClass = `flex size-9 shrink-0 items-center justify-center rounded-full text-ink-3 transition hover:bg-surface-2 hover:text-ink sm:size-7 ${DISABLED}`;
+  // Persistent 36px mobile / 28px desktop icon buttons so flipping disabled
+  // state never shifts the chips.
   return (
     <div className="flex items-center gap-1">
-      <button
-        aria-label={t("previous_page")}
-        className={arrowClass}
+      <IconButton
+        className="size-9 sm:size-7"
         disabled={!canLeft}
+        label={t("previous_page")}
         onClick={() => {
           page(-1);
         }}
-        type="button"
+        size="sm"
       >
-        <ChevronLeft className="size-3.5" />
-      </button>
+        <ChevronLeft aria-hidden="true" className="size-3.5" />
+      </IconButton>
       <div
-        className={`flex min-w-0 flex-1 gap-1.5 overflow-x-auto ${SCROLLBAR_NONE}`}
+        className={cn("flex min-w-0 flex-1 gap-1.5 overflow-x-auto", SCROLLBAR_NONE)}
         onScroll={measure}
         ref={stripRef}
       >
         {data.suggestions.map((suggestion) => (
-          <button
-            className={`${PILL} shrink-0 gap-1.5 hover:bg-accent-soft hover:text-accent`}
+          <Button
+            className={cn(PILL, "shrink-0 gap-1.5 hover:bg-accent-soft hover:text-accent")}
             dir="auto"
             key={suggestion.q}
             onClick={() => {
               onSearch(suggestion.q);
             }}
-            type="button"
+            variant="bare"
           >
-            <Search className="size-3.5 shrink-0 text-ink-3" />
+            <Search aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
             <span className="max-w-40 truncate">{suggestion.title}</span>
-          </button>
+          </Button>
         ))}
       </div>
-      <button
-        aria-label={t("next_page")}
-        className={arrowClass}
+      <IconButton
+        className="size-9 sm:size-7"
         disabled={!canRight}
+        label={t("next_page")}
         onClick={() => {
           page(1);
         }}
-        type="button"
+        size="sm"
       >
-        <ChevronRight className="size-3.5" />
-      </button>
+        <ChevronRight aria-hidden="true" className="size-3.5" />
+      </IconButton>
     </div>
   );
 }

@@ -1,6 +1,11 @@
 // Domain wordbook module: chat. Composed in en.ts — do not edit generated counts by hand; add keys here.
 export const enChat = {
   "chat.actions": "Actions",
+  "chat.switchToAuto": "Auto",
+  "chat.regenerateDetailInstruction":
+    "Add more detail, concrete specifics and supporting evidence to the answer while keeping it clear and well structured.",
+  "chat.regenerateConciseInstruction":
+    "Make the answer more concise and direct: cut repetition and filler while preserving every key fact and conclusion.",
   "chat.thinking": "Thinking",
   "chat.thought": "Thought",
   "chat.thoughtFor": "Thought for {duration}",

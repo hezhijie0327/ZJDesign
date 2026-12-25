@@ -1,7 +1,7 @@
 import { CircleCheck, Info, ShieldAlert, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 
 export type AlertTone = "info" | "ok" | "warning" | "danger";
 

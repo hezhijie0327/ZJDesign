@@ -20,29 +20,36 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { FaviconMark } from "../../atoms/Favicon/index.ts";
-import { Skeleton } from "../../atoms/Skeleton/index.ts";
-import { CapChip, CapList } from "../../elements/CapList/index.ts";
-import { Snippet } from "../../elements/ClampReveal/index.ts";
-import { useCapExpand, useImgFallback } from "../../hooks/index.ts";
-import { asAiTranslate, useZjT } from "../../i18n/index.ts";
+import { Badge } from "../../atoms/Badge/Badge.tsx";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { Favicon } from "../../atoms/Favicon/Favicon.tsx";
+import { Skeleton } from "../../atoms/Skeleton/Skeleton.tsx";
+import { CapChip } from "../../elements/CapList/CapChip.tsx";
+import { CapList } from "../../elements/CapList/CapList.tsx";
+import { Citation } from "../../elements/Citation/Citation.tsx";
+import { CopyButton } from "../../elements/CopyButton/CopyButton.tsx";
+import { Snippet } from "../../elements/Snippet/Snippet.tsx";
+import { useCapExpand } from "../../hooks/useCapExpand.ts";
+import { asAiTranslate, useZjT } from "../../i18n/context.tsx";
 import { formatDate, formatLength, formatScore } from "../../lib/format.ts";
-import { RunHeader } from "../../matter/run/index.ts";
-import { escapeHtml } from "../../print/print.ts";
+import { escapeHtml } from "../../markdown/escapeHtml.ts";
+import { RunHeader } from "../../matter/run/RunHeader.tsx";
+import { AudioPlayer } from "../../media/AudioPlayer.tsx";
+import { MediaEmbed } from "../../media/MediaEmbed.tsx";
 import type { AnswerSurfaceData } from "../../results/answers/AnswerSurface.tsx";
 import { DirectAnswerCard } from "../../results/answers/DirectAnswerCard.tsx";
 import { Thumb, ThumbZoomButton } from "../../results/cardParts.tsx";
 import { TileCloseAction } from "../../results/tileParts.tsx";
+import { cn } from "../../styles/cn.ts";
 import {
   CHIP_HOVER,
   CHIP_OUTLINE_SM,
   CHIP_OUTLINE_SM_ACTIVE,
   CHIP_OUTLINE_SM_IDLE,
   CHIP_TOUCH,
-  cn,
   META_ROW_SWIPE,
   TILE_ACTION_DARK,
-} from "../../styles/index.ts";
+} from "../../styles/fragments.ts";
 import { categoryLabel } from "../categories.ts";
 import type { AiSearchSource } from "../types.ts";
 import { prettyPartsOf } from "../url.ts";
@@ -62,35 +69,27 @@ import { prettyPartsOf } from "../url.ts";
     glyph when it does not OR the image fails at runtime, so with-icon and
     without-icon cards render identically. */
 function SourceFavicon({ source }: { source: AiSearchSource }) {
-  const [failed, markFailed, ref] = useImgFallback(source.favicon, { graceMs: 8000 });
-  // the browser MINT wears the agent mark (the session tab's glyph): this
-  // [n] was DRIVEN -- open / read / a click navigation / a popup -- never
-  // searched, so the favicon slot would be a lie either way (the session
-  // never resolves favicons for driven pages)
-  const Bot = source.browser;
-  // the AUTHORITATIVE lanes have no site to resolve: the instant answer
-  // and the entity infobox wear their own glyph on the accent disc
-  const Lane = source.kind === "answer" ? Sparkles : null;
+  const laneIcon =
+    source.kind === "answer" ? (
+      <Sparkles aria-hidden="true" className="size-3 text-accent" />
+    ) : source.browser ? (
+      <BotGlyph aria-hidden="true" className="size-3 text-accent" />
+    ) : undefined;
   return (
     <span
-      className={`flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-sm ring-1 ring-line ${Lane ? "bg-accent-soft" : "bg-surface"}`}
-    >
-      {Lane ? (
-        <Lane aria-hidden="true" className="size-3 text-accent" />
-      ) : Bot ? (
-        <BotGlyph aria-hidden="true" className="size-3 text-accent" />
-      ) : source.favicon && !failed ? (
-        <img
-          alt=""
-          aria-hidden="true"
-          className="size-3.5 object-contain"
-          onError={markFailed}
-          ref={ref}
-          src={source.favicon}
-        />
-      ) : (
-        <FaviconMark address={source.netloc} className="size-3 text-ink-3" />
+      className={cn(
+        "flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-sm ring-1 ring-line",
+        laneIcon ? "bg-accent-soft" : "bg-surface",
       )}
+    >
+      <Favicon
+        address={source.netloc}
+        className="size-3.5 object-contain"
+        fallbackClassName="size-full"
+        fallbackIcon={laneIcon}
+        iconSize={12}
+        src={laneIcon ? undefined : source.favicon}
+      />
     </span>
   );
 }
@@ -153,22 +152,18 @@ function SourceCard({
   // a video WITH an embed plays in place; the rest keep their thumbnail
   const playable = source.category === "videos" && Boolean(source.iframe_src);
   // the map card's own preview: a real OSM embed around the point
-  const hasMapPoint = typeof source.latitude === "number" && typeof source.longitude === "number";
-  const mapLabel =
-    typeof source.latitude === "number" && typeof source.longitude === "number"
-      ? `${source.latitude.toFixed(4)}, ${source.longitude.toFixed(4)}`
+  const lat = source.latitude;
+  const lon = source.longitude;
+  const hasMapPoint = typeof lat === "number" && typeof lon === "number";
+  const mapLabel = hasMapPoint ? `${lat.toFixed(4)}, ${lon.toFixed(4)}` : "";
+  const osmHref = hasMapPoint ? `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=15/${lat}/${lon}` : "";
+  const osmEmbed =
+    typeof lat === "number" && typeof lon === "number"
+      ? (() => {
+          const d = 0.008;
+          return `https://www.openstreetmap.org/export/embed.html?bbox=${(lon - d).toFixed(4)}%2C${(lat - d).toFixed(4)}%2C${(lon + d).toFixed(4)}%2C${(lat + d).toFixed(4)}&layer=mapnik&marker=${lat}%2C${lon}`;
+        })()
       : "";
-  const osmHref = hasMapPoint
-    ? `https://www.openstreetmap.org/?mlat=${source.latitude}&mlon=${source.longitude}#map=15/${source.latitude}/${source.longitude}`
-    : "";
-  const osmEmbed = hasMapPoint
-    ? (() => {
-        const lat = Number(source.latitude);
-        const lon = Number(source.longitude);
-        const d = 0.008;
-        return `https://www.openstreetmap.org/export/embed.html?bbox=${(lon - d).toFixed(4)}%2C${(lat - d).toFixed(4)}%2C${(lon + d).toFixed(4)}%2C${(lat + d).toFixed(4)}&layer=mapnik&marker=${lat}%2C${lon}`;
-      })()
-    : "";
   // the PAPER card's meta line (date · authors · venue) -- the same pieces
   // the science intent's card renders
   const paperMeta: string[] = [];
@@ -199,7 +194,7 @@ function SourceCard({
   if (source.pdf_url) {
     typeChips.push(
       <a
-        className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`}
+        className={cn(CHIP_TOUCH, CHIP_HOVER, "shrink-0")}
         href={source.pdf_url}
         key="pdf"
         rel="noreferrer"
@@ -213,7 +208,7 @@ function SourceCard({
   if (source.html_url) {
     typeChips.push(
       <a
-        className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`}
+        className={cn(CHIP_TOUCH, CHIP_HOVER, "shrink-0")}
         href={source.html_url}
         key="html"
         rel="noreferrer"
@@ -227,7 +222,7 @@ function SourceCard({
   if (source.doi) {
     typeChips.push(
       <a
-        className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`}
+        className={cn(CHIP_TOUCH, CHIP_HOVER, "shrink-0")}
         href={source.doi.startsWith("http") ? source.doi : `https://doi.org/${source.doi}`}
         key="doi"
         rel="noreferrer"
@@ -241,53 +236,53 @@ function SourceCard({
   }
   if (source.version) {
     typeChips.push(
-      <span className={CHIP_TOUCH} key="version">
+      <Badge key="version" mono size="xs" tone="neutral">
         {source.version}
-      </span>,
+      </Badge>,
     );
   }
   if (source.license_name) {
     typeChips.push(
-      <span className={CHIP_TOUCH} key="license">
+      <Badge key="license" size="xs" tone="neutral">
         {source.license_name}
-      </span>,
+      </Badge>,
     );
   }
   if (source.price) {
     typeChips.push(
-      <span className={CHIP_TOUCH} key="price">
+      <Badge key="price" mono size="xs" tone="neutral">
         {source.price}
-      </span>,
+      </Badge>,
     );
   }
   if (source.shipping) {
     typeChips.push(
-      <span className={CHIP_TOUCH} key="shipping">
+      <Badge key="shipping" size="xs" tone="neutral">
         {source.shipping}
-      </span>,
+      </Badge>,
     );
   }
   if (typeof source.seed === "number") {
     typeChips.push(
-      <span className={CHIP_TOUCH} key="seed">
-        <ArrowUp aria-hidden="true" className="size-3 shrink-0 text-ok" />
-        <span className="font-semibold text-ok">{source.seed}</span>
+      <Badge key="seed" size="xs" tone="ok">
+        <ArrowUp aria-hidden="true" className="size-3 shrink-0" />
+        {source.seed}
         {t("seeder")}
-      </span>,
+      </Badge>,
     );
   }
   if (typeof source.leech === "number") {
     typeChips.push(
-      <span className={CHIP_TOUCH} key="leech">
-        <ArrowDown aria-hidden="true" className="size-3 shrink-0 text-danger" />
-        <span className="font-semibold text-danger">{source.leech}</span>
+      <Badge key="leech" size="xs" tone="danger">
+        <ArrowDown aria-hidden="true" className="size-3 shrink-0" />
+        {source.leech}
         {t("leecher")}
-      </span>,
+      </Badge>,
     );
   }
   if (source.magnetlink) {
     typeChips.push(
-      <a className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`} href={source.magnetlink} key="magnet" rel="noreferrer">
+      <a className={cn(CHIP_TOUCH, CHIP_HOVER, "shrink-0")} href={source.magnetlink} key="magnet" rel="noreferrer">
         <Magnet aria-hidden="true" className="size-3 shrink-0" />
         {t("magnet_link")}
       </a>,
@@ -296,7 +291,7 @@ function SourceCard({
   if (source.torrentfile) {
     typeChips.push(
       <a
-        className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`}
+        className={cn(CHIP_TOUCH, CHIP_HOVER, "shrink-0")}
         href={source.torrentfile}
         key="torrent"
         rel="noreferrer"
@@ -307,17 +302,11 @@ function SourceCard({
       </a>,
     );
   }
-  if (typeof source.latitude === "number" && typeof source.longitude === "number") {
+  if (osmHref && mapLabel) {
     typeChips.push(
-      <a
-        className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`}
-        href={`https://www.openstreetmap.org/?mlat=${source.latitude}&mlon=${source.longitude}#map=15/${source.latitude}/${source.longitude}`}
-        key="map"
-        rel="noreferrer"
-        target="_blank"
-      >
+      <a className={cn(CHIP_TOUCH, CHIP_HOVER, "shrink-0")} href={osmHref} key="map" rel="noreferrer" target="_blank">
         <MapPin aria-hidden="true" className="size-3 shrink-0" />
-        {source.latitude.toFixed(4)}, {source.longitude.toFixed(4)}
+        {mapLabel}
       </a>,
     );
   }
@@ -391,13 +380,11 @@ function SourceCard({
             </span>
           ) : null}
           {source.category ? (
-            <span className="shrink-0 rounded-full bg-surface-2 px-1.5 py-0.5 font-mono text-xs leading-4 text-ink-2">
+            <Badge className="shrink-0" mono size="xs" tone="neutral">
               {categoryLabel(source.category, t)}
-            </span>
+            </Badge>
           ) : null}
-          <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md bg-accent-soft px-1.5 font-mono text-xs font-medium leading-none text-accent">
-            [{source.n}]
-          </span>
+          <Citation className="shrink-0" n={source.n} />
         </span>
       </div>
       <div className="mt-2 flex gap-3">
@@ -416,16 +403,41 @@ function SourceCard({
             textClass="text-xs leading-5 text-ink-2"
           />
           {source.category === "code" && source.code_html ? (
-            // the code card's own channel: the engine's highlighted markup
-            <pre
-              className="mt-2 max-h-40 overflow-auto rounded-field border border-line bg-surface-2 p-2 font-mono text-xs leading-relaxed text-ink-2"
-              dangerouslySetInnerHTML={{ __html: source.code_html }}
+            <div
+              className="code-card mt-2 overflow-hidden rounded-field border border-line bg-code-bg text-ink-2"
               dir="ltr"
-            />
+            >
+              <div className="code-card-head flex items-center justify-between gap-2 border-b border-line px-3 py-1.5">
+                <span className="truncate font-mono text-xs text-ink-3">
+                  {source.filename || source.repository || categoryLabel("code", t)}
+                </span>
+                <CopyButton
+                  feedback="toast"
+                  size="xs"
+                  value={() => {
+                    // Plain text for copy extracted from the engine's highlight markup
+                    const doc = new DOMParser().parseFromString(source.code_html ?? "", "text/html");
+                    return (doc.body.textContent ?? source.content ?? "").trimEnd();
+                  }}
+                />
+              </div>
+              {/* Trust boundary: code_html is the search engine's server-sanitized
+                  syntax-highlight markup (same payload the classic results code
+                  card renders verbatim); render once in .code-card shell, never
+                  re-run through Shiki per render. */}
+              <pre
+                className="max-h-40 overflow-auto p-3 font-mono text-xs leading-relaxed"
+                dangerouslySetInnerHTML={{ __html: source.code_html }}
+              />
+            </div>
           ) : null}
           {source.audio_src ? (
-            // biome-ignore lint/a11y/useMediaCaption: an external stream -- its captions are not ours to supply (the results cards' audio carries the same exemption)
-            <audio className="mt-2 w-full max-w-md" controls preload="none" src={source.audio_src} />
+            <AudioPlayer
+              className="mt-2 max-w-md shadow-none"
+              compact
+              src={source.audio_src}
+              title={source.title || address[0] || t("ai_search_sources")}
+            />
           ) : null}
           {typeof source.score === "number" || (source.engines?.length ?? 0) > 0 || typeChips.length > 0 ? (
             // the result card's attribution row: score + engines, the type's
@@ -433,9 +445,9 @@ function SourceCard({
             // ONE line that swipes when it overflows (the family's meta
             // row): the chips never wrap into extra rows, so a card's height
             // stays the base anatomy's
-            <div className={`mt-2 ${META_ROW_SWIPE} min-h-6 gap-x-2 text-xs text-ink-3`}>
+            <div className={cn(META_ROW_SWIPE, "mt-2 min-h-6 gap-x-2 text-xs text-ink-3")}>
               {typeof source.score === "number" ? (
-                <span className={`${CHIP_TOUCH} shrink-0 tabular-nums`} title={t("score")}>
+                <span className={cn(CHIP_TOUCH, "shrink-0 tabular-nums")} title={t("score")}>
                   <Award aria-hidden="true" className="size-3 shrink-0" />
                   {formatScore(source.score)}
                 </span>
@@ -443,13 +455,13 @@ function SourceCard({
               {typeChips}
               {source.engines && source.engines.length > 0 ? (
                 <>
-                  <span className={`${CHIP_TOUCH} shrink-0`} title={source.engines.join(", ")}>
+                  <span className={cn(CHIP_TOUCH, "shrink-0")} title={source.engines.join(", ")}>
                     <Server aria-hidden="true" className="size-3 shrink-0" />
                     {source.engines[0]}
                   </span>
                   {expanded
                     ? source.engines.slice(1).map((engine) => (
-                        <span className={`${CHIP_TOUCH} shrink-0`} key={engine}>
+                        <span className={cn(CHIP_TOUCH, "shrink-0")} key={engine}>
                           <Server aria-hidden="true" className="size-3 shrink-0" />
                           {engine}
                         </span>
@@ -457,7 +469,7 @@ function SourceCard({
                     : null}
                   {hidden > 0 ? (
                     <CapChip
-                      className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER}`}
+                      className={cn(CHIP_TOUCH, CHIP_HOVER, "shrink-0")}
                       expanded={expanded}
                       hidden={hidden}
                       onToggle={toggle}
@@ -502,10 +514,10 @@ function SourceCard({
               />
               {previewOpen ? (
                 <>
-                  <iframe
-                    allowFullScreen
-                    className="absolute inset-0 size-full animate-fade-in"
-                    referrerPolicy="origin"
+                  <MediaEmbed
+                    className="absolute inset-0 my-0 aspect-auto size-full animate-fade-in rounded-none border-0"
+                    iframeClassName="rounded-none"
+                    lazy={false}
                     src={source.iframe_src ?? ""}
                     title={source.title}
                   />
@@ -517,19 +529,24 @@ function SourceCard({
                   />
                 </>
               ) : (
-                <button
+                <Button
                   aria-label={t("play")}
-                  className="absolute inset-0 z-10 grid size-full place-items-center rounded-field text-white transition-colors dur-fast hover:bg-scrim/30"
+                  className="group absolute inset-0 z-10 grid size-full place-items-center rounded-field text-white transition-colors dur-fast hover:bg-scrim/30"
                   onClick={() => {
                     setPreviewOpen(true);
                   }}
                   title={t("play")}
-                  type="button"
+                  variant="bare"
                 >
-                  <span className={`${TILE_ACTION_DARK} size-8 shadow-pop`}>
-                    <Play className="size-4 translate-x-px" />
+                  <span
+                    className={cn(
+                      TILE_ACTION_DARK,
+                      "size-8 shadow-pop transition-colors dur-fast group-hover:bg-accent-strong group-hover:text-accent-contrast",
+                    )}
+                  >
+                    <Play aria-hidden="true" className="size-4 translate-x-px" />
                   </span>
-                </button>
+                </Button>
               )}
             </div>
           ) : source.img ? (
@@ -616,7 +633,7 @@ export function AiSearchSources({
       <RunHeader count={list.length} icon={BookOpen} title={t("ai_search_sources")} />
       <div className="mt-2 flex items-center gap-1.5 px-1">
         {chips.map((chip) => (
-          <button
+          <Button
             aria-pressed={effective === chip.id}
             className={cn(CHIP_OUTLINE_SM, effective === chip.id ? CHIP_OUTLINE_SM_ACTIVE : CHIP_OUTLINE_SM_IDLE)}
             key={chip.id}
@@ -624,10 +641,10 @@ export function AiSearchSources({
               onFilter?.();
               setFilter(chip.id);
             }}
-            type="button"
+            variant="bare"
           >
             {chip.label} <span className="font-mono tabular-nums">{chip.count}</span>
-          </button>
+          </Button>
         ))}
       </div>
       <CapList

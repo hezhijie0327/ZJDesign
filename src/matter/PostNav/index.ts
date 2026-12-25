@@ -1,1 +1,2 @@
-export { PostNav, type PostNavLinkItem, type PostNavProps } from "./PostNav.tsx";
+export type { PostNavLinkItem, PostNavProps } from "./PostNav.tsx";
+export { PostNav } from "./PostNav.tsx";

@@ -1,25 +1,34 @@
-// In-viewport detection (shared by Giscus / Mermaid / STL lazy mounting etc.): an
-// IntersectionObserver wrapper. once mode latches to true after the first trigger (heavy
-// dependencies load only once); by default it keeps tracking enter/leave.
-// The SSR initial value is always false — the first frame mounts no heavy dependency,
-// matching the hydration contract.
+// In-viewport detection (shared by Giscus / Mermaid / STL lazy mounting etc.):
+// an IntersectionObserver wrapper. `once` latches to true after first entry;
+// `initialInView` seeds SSR / non-IO environments for blocks that must render
+// content immediately when observation is unavailable.
 
 import { useEffect, useRef, useState } from "react";
 
-interface UseInViewOptions {
+export interface UseInViewOptions {
   /** Viewport expansion buffer (same as IntersectionObserver rootMargin) */
   rootMargin?: string;
   /** Stop tracking after the first entry (for lazily mounting heavy dependencies) */
   once?: boolean;
+  /** Initial in-view state (default false — keeps hydration deterministic) */
+  initialInView?: boolean;
 }
 
-export function useInView<T extends Element>({ rootMargin = "300px", once = false }: UseInViewOptions = {}) {
+export function useInView<T extends Element>({
+  rootMargin = "300px",
+  once = false,
+  initialInView = false,
+}: UseInViewOptions = {}) {
   const ref = useRef<T>(null);
-  const [inView, setInView] = useState(false);
+  const [inView, setInView] = useState(initialInView);
 
   useEffect(() => {
     const el = ref.current;
     if (!el || (once && inView)) {
+      return;
+    }
+    if (typeof IntersectionObserver === "undefined") {
+      setInView(true);
       return;
     }
     const observer = new IntersectionObserver(

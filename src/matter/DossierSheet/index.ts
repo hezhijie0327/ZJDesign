@@ -1,24 +1,20 @@
-export { DossierSheetView, type DossierSheetViewProps, fullYearsSince } from "./DossierSheet.tsx";
-export {
-  DOSSIER_ICON_NAMES,
-  type DossierBand,
-  type DossierBlock,
-  type DossierChipGroup,
-  type DossierContact,
-  type DossierDef,
-  type DossierEntry,
-  type DossierFact,
-  type DossierIconName,
-  type DossierLetterhead,
-  type DossierPhoto,
-  type DossierSection,
-  type DossierSheet,
-  type DossierStat,
-  parseDossierSheet,
+export type { DossierVariant, SealedDossierLabels, SealedDossierProps } from "../SealedDossier/SealedDossier.tsx";
+export { SealedDossier } from "../SealedDossier/SealedDossier.tsx";
+export type { DossierSheetViewProps } from "./DossierSheetView.tsx";
+export { DossierSheetView, fullYearsSince } from "./DossierSheetView.tsx";
+export type {
+  DossierBand,
+  DossierBlock,
+  DossierChipGroup,
+  DossierContact,
+  DossierDef,
+  DossierEntry,
+  DossierFact,
+  DossierIconName,
+  DossierLetterhead,
+  DossierPhoto,
+  DossierSection,
+  DossierSheet,
+  DossierStat,
 } from "./dossier.ts";
-export {
-  type DossierVariant,
-  SealedDossier,
-  type SealedDossierLabels,
-  type SealedDossierProps,
-} from "./SealedDossier.tsx";
+export { DOSSIER_ICON_NAMES, parseDossierSheet } from "./dossier.ts";

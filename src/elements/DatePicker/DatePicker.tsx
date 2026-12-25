@@ -1,8 +1,11 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Fragment, useId, useMemo, useRef, useState } from "react";
-import { useZjT } from "../../i18n/index.ts";
-import { cn, INPUT, INPUT_IDLE } from "../../styles/index.ts";
-import { Popover } from "../Popover/index.ts";
+
+import { Button } from "../../atoms/Button/Button.tsx";
+import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { useZjLocale, useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { Popover } from "../Popover/Popover.tsx";
 
 export interface DateRange {
   from: string;
@@ -38,8 +41,6 @@ export interface DatePickerProps {
   label: string;
 }
 
-const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
-
 const iso = (d: Date): string =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
@@ -51,14 +52,14 @@ const isoWeek = (d: Date): number => {
   return Math.ceil(((target.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
 };
 
-/** Paper date picker: a month-grid popover over the trigger field. Sunday
- *  first; weekend columns carry the warm tint; today a hollow ring; the
- *  leading/trailing cross-month days render muted but stay clickable
- *  (ranges span months). Single-day mode: the picked day wears the gold
- *  circle. Range mode: first click seats `from`, second `to`, the span
- *  paints the accent-soft sweep with gold circle endpoints. With
- *  `weekNumbers` a quiet W## gutter rides the left — clicking one selects
- *  that whole row (Sun–Sat), and the selected week's number highlights. */
+/** Paper date picker: a month-grid popover over the `Button variant="field"`
+ *  trigger. Sunday first; locale-aware narrow weekday labels via
+ *  `Intl.DateTimeFormat` (zero hardcoded English letters); today a hollow ring;
+ *  cross-month days use solid `text-ink-3` (no stacked alpha text) and stay
+ *  clickable so ranges span months; `min`/`max` out-of-range days carry the
+ *  native `disabled` attribute (keyboard Enter can never pick them). Range
+ *  mode: first click seats `from`, second `to`; `weekNumbers` adds a W##
+ *  gutter that selects the whole Sun–Sat row. */
 export function DatePicker({
   value,
   defaultValue,
@@ -75,6 +76,7 @@ export function DatePicker({
   label,
 }: DatePickerProps) {
   const t = useZjT();
+  const { locale } = useZjLocale();
   const [innerDay, setInnerDay] = useState(defaultValue ?? "");
   const [innerRange, setInnerRange] = useState<DateRange>({ from: "", to: "" });
   const [open, setOpen] = useState(false);
@@ -86,6 +88,12 @@ export function DatePicker({
   const id = useId();
   const current = value ?? innerDay;
   const today = iso(new Date());
+
+  const narrowWeekdays = useMemo(() => {
+    const formatter = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
+    // 2024-01-07 is a Sunday — matches the Sunday-first grid
+    return Array.from({ length: 7 }, (_, i) => formatter.format(new Date(2024, 0, 7 + i)));
+  }, [locale]);
 
   const selected = range ? (rangeValue ?? innerRange) : null;
   const selFrom = selected?.from ?? "";
@@ -111,9 +119,11 @@ export function DatePicker({
     return cells;
   }, [view]);
 
-  const outOfRange = (d: Date) => (min && iso(d) < min) || (max && iso(d) > max);
+  const outOfRange = (d: Date) => Boolean((min && iso(d) < min) || (max && iso(d) > max));
+  const isoOutOfRange = (day: string) => Boolean((min && day < min) || (max && day > max));
 
   const pickDay = (day: string) => {
+    if (isoOutOfRange(day)) return;
     if (!range) {
       if (value === undefined) setInnerDay(day);
       onValueChange?.(day);
@@ -153,27 +163,32 @@ export function DatePicker({
     const outside = d.getMonth() !== view.m;
     const isEndpoint = (range && (day === selFrom || (selTo && day === selTo))) || (!range && day === current);
     const inSpan = range && selFrom && selTo ? day > selFrom && day < selTo : false;
+    const isOut = outOfRange(d);
     return (
-      <button
+      <Button
+        variant="bare"
+        aria-current={day === today ? "date" : undefined}
+        aria-pressed={isEndpoint}
+        disabled={isOut}
         className={cn(
           "mx-auto grid size-8 place-items-center rounded-full text-control transition-colors",
           isEndpoint
             ? "bg-accent-strong font-medium text-accent-contrast"
             : inSpan
               ? "bg-accent-soft text-accent"
-              : iso(d) === today && !outside
+              : day === today && !outside
                 ? "text-accent ring-1 ring-accent/40"
                 : outside
-                  ? "text-ink-3/45 hover:text-ink-2"
+                  ? "text-ink-3 hover:bg-surface-2 hover:text-ink"
                   : "text-ink hover:bg-surface-2",
-          outOfRange(d) && "pointer-events-none opacity-30",
+          isOut && "disabled:opacity-30",
         )}
         key={day}
         onClick={() => pickDay(day)}
         type="button"
       >
         {d.getDate()}
-      </button>
+      </Button>
     );
   };
 
@@ -183,11 +198,12 @@ export function DatePicker({
     const sunday: Date = rowDays[0] ?? fallback;
     const saturday: Date = rowDays[rowDays.length - 1] ?? fallback;
     return (
-      <button
-        aria-label={`week ${isoWeek(sunday)}`}
+      <Button
+        variant="bare"
+        aria-label={`${t("datepicker.isoWeek")} ${isoWeek(sunday)}`}
         className={cn(
           "mx-auto grid h-8 w-7 place-items-center font-mono text-micro transition-colors",
-          weekHoldsSelection(sunday, saturday) ? "text-accent" : "text-ink-3/45 hover:text-accent",
+          weekHoldsSelection(sunday, saturday) ? "text-accent" : "text-ink-3 hover:text-accent",
         )}
         key={`w-${keyBase}`}
         onClick={() => {
@@ -208,22 +224,18 @@ export function DatePicker({
         type="button"
       >
         {isoWeek(sunday)}
-      </button>
+      </Button>
     );
   };
 
   return (
     <span className={cn("relative inline-flex w-full", className)}>
-      <button
+      <Button
+        variant="field"
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={label}
-        className={cn(
-          INPUT,
-          INPUT_IDLE,
-          "inline-flex h-10 w-full items-center justify-between gap-2 font-mono text-left",
-          (range ? selFrom : current) ? "text-ink" : "text-ink-3",
-        )}
+        className={cn("w-full font-mono", (range ? selFrom : current) ? "text-ink" : "text-ink-3")}
         disabled={disabled}
         id={id}
         onClick={() => setOpen((v) => !v)}
@@ -231,40 +243,38 @@ export function DatePicker({
         type="button"
       >
         {triggerText}
-      </button>
+      </Button>
       <Popover align="start" anchorRef={ref} className="w-72 p-3" onClose={() => setOpen(false)} open={open}>
         <div aria-label={label} role="dialog">
           <div className="mb-2 flex items-center justify-between">
-            <button
-              aria-label={t("datepicker.prevMonth")}
-              className="grid size-7 place-items-center rounded-md text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+            <IconButton
+              size="sm"
+              label={t("datepicker.prevMonth")}
               onClick={() => setView((v) => (v.m === 0 ? { y: v.y - 1, m: 11 } : { ...v, m: v.m - 1 }))}
-              type="button"
             >
-              <ChevronLeft className="size-4" />
-            </button>
+              <ChevronLeft aria-hidden="true" className="size-4" />
+            </IconButton>
             <span className="font-mono text-sm text-ink">
               {view.y}-{String(view.m + 1).padStart(2, "0")}
             </span>
-            <button
-              aria-label={t("datepicker.nextMonth")}
-              className="grid size-7 place-items-center rounded-md text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+            <IconButton
+              size="sm"
+              label={t("datepicker.nextMonth")}
               onClick={() => setView((v) => (v.m === 11 ? { y: v.y + 1, m: 0 } : { ...v, m: v.m + 1 }))}
-              type="button"
             >
-              <ChevronRight className="size-4" />
-            </button>
+              <ChevronRight aria-hidden="true" className="size-4" />
+            </IconButton>
           </div>
           <div className={cn("grid gap-y-0.5 text-center", weekNumbers ? "grid-cols-8" : "grid-cols-7")}>
             {weekNumbers ? (
               <span
-                className="mx-auto grid h-6 w-7 place-items-center font-mono text-micro text-ink-3/45"
+                className="mx-auto grid h-6 w-7 place-items-center font-mono text-micro text-ink-3"
                 title={t("datepicker.isoWeek")}
               >
                 W
               </span>
             ) : null}
-            {WEEKDAYS.map((w, i) => (
+            {narrowWeekdays.map((w, i) => (
               <span
                 className={cn("font-mono text-chip text-ink-3", (i === 0 || i === 6) && "text-warning")}
                 key={`${w}${i}`}

@@ -1,9 +1,11 @@
 import { ArrowUpRight, Lock, Presentation } from "lucide-react";
-
-import { BareLink, type LinkComponent } from "../atoms/link.tsx";
-import { useZjT } from "../i18n/index.ts";
+import type { LinkComponent } from "../atoms/link.tsx";
+import { BareLink } from "../atoms/link.tsx";
+import { Tag } from "../atoms/Tag/Tag.tsx";
+import { useZjT } from "../i18n/context.tsx";
 import { formatDateISO } from "../lib/format.ts";
-import { CHIP, cn, LIST_ROW, META } from "../styles/index.ts";
+import { cn } from "../styles/cn.ts";
+import { LIST_ROW, META } from "../styles/fragments.ts";
 
 export interface NoteRowProps {
   href: string;
@@ -67,7 +69,11 @@ export function NoteRow({
           <Presentation aria-hidden="true" className="size-3.5 shrink-0 text-accent" />
         </>
       )}
-      {category && <span className={cn(CHIP, "hidden shrink-0 sm:inline-flex")}>{category}</span>}
+      {category && (
+        <Tag className="hidden shrink-0 sm:inline-flex" size="xs">
+          {category}
+        </Tag>
+      )}
       <ArrowUpRight
         aria-hidden="true"
         className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-accent"

@@ -1,6 +1,8 @@
 import { ArrowLeft } from "lucide-react";
-import { BareLink, type LinkComponent } from "../../atoms/link.tsx";
-import { cn, META } from "../../styles/index.ts";
+import type { LinkComponent } from "../../atoms/link.tsx";
+import { BareLink } from "../../atoms/link.tsx";
+import { cn } from "../../styles/cn.ts";
+import { META } from "../../styles/fragments.ts";
 
 export interface BackLinkProps {
   href: string;

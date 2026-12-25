@@ -1,11 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { Calendar, Eye, type LucideIcon, User, X } from "lucide-react";
+import { Calendar, Eye, ImageOff, type LucideIcon, User, X } from "lucide-react";
 import type { ReactNode } from "react";
-import { FaviconMark } from "../atoms/Favicon/index.ts";
-import { useImgFallback } from "../hooks/index.ts";
+import { Button } from "../atoms/Button/Button.tsx";
+import { Favicon } from "../atoms/Favicon/Favicon.tsx";
+import { FaviconMark } from "../atoms/Favicon/FaviconMark.tsx";
+import { Image } from "../atoms/Image/Image.tsx";
 import { isOnionUrl } from "../lib/onion.ts";
-import { cn, ICON_TILE_SOFT, TILE_BADGE, TILE_CENTER_ACTION, TILE_CLOSE_ACTION } from "../styles/index.ts";
+import { cn } from "../styles/cn.ts";
+import {
+  FAVICON_PLATE,
+  ICON_TILE_SOFT,
+  TILE_BADGE,
+  TILE_CENTER_ACTION,
+  TILE_CLOSE_ACTION,
+} from "../styles/fragments.ts";
 import { EnginesLine, ResultLink } from "./cardParts.tsx";
 import type { GlobalData, ResultItem } from "./types.ts";
 
@@ -19,28 +28,22 @@ export function TileBadge({ children, className = "" }: { children: ReactNode; c
     A hidden-service result falls back to the Tor glyph — and a tile with neither
     a favicon nor an onion address renders no badge at all. */
 export function TileFavicon({ src, url }: { src?: string; url?: string }) {
-  const [failed, markFailed, ref] = useImgFallback(src, { graceMs: 8000 });
   const onion = url ? isOnionUrl(url) : false;
   if (!src && !onion) {
     return null;
   }
-  if (failed) {
-    return (
-      <span className="absolute bottom-2 left-2 flex size-6 items-center justify-center rounded-full bg-white ring-1 ring-white/25">
-        <FaviconMark address={url ?? ""} className="size-3.5 text-ink-2" />
-      </span>
-    );
-  }
+  const plate = cn("size-full rounded-full", FAVICON_PLATE);
   return (
-    <img
-      alt=""
-      className="absolute bottom-2 left-2 size-6 rounded-full bg-white object-contain ring-1 ring-white/25"
-      decoding="async"
-      loading="lazy"
-      onError={markFailed}
-      ref={ref}
-      src={src}
-    />
+    <span className="absolute bottom-2 left-2 size-6 rounded-full">
+      <Favicon
+        address={url ?? ""}
+        className={cn(plate, "object-contain")}
+        fallbackClassName={plate}
+        fallbackIcon={<FaviconMark address={url ?? ""} className="size-3.5 text-ink-2" />}
+        graceMs={8000}
+        src={src}
+      />
+    </span>
   );
 }
 
@@ -67,26 +70,17 @@ export function TileThumb({
   eager?: boolean;
   imgClassName?: string;
 }) {
-  const [failed, markFailed, , loaded, markLoaded] = useImgFallback(src, { graceMs: 12000 });
-  if (failed) {
-    return <>{placeholder}</>;
-  }
   return (
-    <img
+    <Image
       alt={alt}
-      /* lazy images fade in on load, eager ones paint immediately (LCP);
-         the transition lives here so custom imgClassName keep it too */
-      className={cn(
-        "transition-[transform,opacity] dur-base",
-        eager || loaded ? "opacity-100" : "opacity-0",
-        imgClassName,
-      )}
-      decoding="async"
+      className={imgClassName}
+      eager={eager}
+      fade={!eager}
+      fallback={placeholder ?? <ImageOff aria-hidden="true" className="size-6 text-ink-3" />}
+      fallbackClassName={placeholder ? "size-full" : "size-full bg-surface-2"}
       fetchPriority={eager ? "high" : undefined}
-      loading={eager ? "eager" : "lazy"}
-      onError={markFailed}
-      onLoad={() => markLoaded(true)}
-      src={src ?? ""}
+      graceMs={12000}
+      src={src}
     />
   );
 }
@@ -95,15 +89,15 @@ export function TileThumb({
     grid and card that swaps a tile for an embed/player. */
 export function TileCloseAction({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button
+    <Button
       aria-label={label}
       className={cn(TILE_CLOSE_ACTION, "absolute end-2 top-2 z-20")}
       onClick={onClick}
       title={label}
-      type="button"
+      variant="bare"
     >
-      <X className="size-3.5" />
-    </button>
+      <X aria-hidden="true" className="size-3.5" />
+    </Button>
   );
 }
 
@@ -163,10 +157,13 @@ export function TileMetaDate({ date }: { date?: string | null }) {
 export function TileCell({
   selected,
   hotkeyIndex,
+  className,
   children,
 }: {
   selected?: number;
   hotkeyIndex: number;
+  /** Optional cell width overrides (e.g. fixed strip cell width + `m-0`) */
+  className?: string;
   children: ReactNode;
 }) {
   return (
@@ -174,6 +171,7 @@ export function TileCell({
       className={cn(
         "group -m-2 flex flex-col rounded-card p-2",
         selected === hotkeyIndex ? "bg-surface ring-1 ring-accent-strong" : "",
+        className,
       )}
       data-hotkey-index={hotkeyIndex}
     >
@@ -240,9 +238,9 @@ export function TileCenterAction({
     );
   }
   return (
-    <button aria-label={label} className={className} onClick={onClick} title={label} type="button">
+    <Button aria-label={label} className={className} onClick={onClick} title={label} variant="bare">
       {icon}
-    </button>
+    </Button>
   );
 }
 

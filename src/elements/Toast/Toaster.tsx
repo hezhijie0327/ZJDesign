@@ -1,7 +1,8 @@
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
 import { useSyncExternalStore } from "react";
 
-import { cn, GLASS_STRONG } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { GLASS_STRONG } from "../../styles/fragments.ts";
 import { getToasts, subscribeToasts } from "./toast.ts";
 import type { ToastItem } from "./types.ts";
 

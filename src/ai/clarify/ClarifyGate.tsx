@@ -1,40 +1,38 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-/** The clarify / ask_user GATE: the run blocks on the model's questions
-    until the user picks options (or skips).  It composes the family
-    FormDialog shell — the same field stack, cancel/submit pair and modal
-    semantics as every other create-row form — instead of a hand-rolled
-    notice slip. */
+/** The clarify / ask_user GATE on the family `FormDialog` shell. Option chips
+ *  ride `Button variant="bare"`, the free-text note rides TipTap `SearchBox
+ *  variant="field"` (`format="text"`, singleLine Enter submits via the gate's
+ *  IME-safe submit with `submitted` re-entry lock; `SearchBox field` renders
+ *  a `<div>` shell so no `<form>` nests inside `FormDialog`'s form). */
 
-import { useEffect, useRef, useState } from "react";
-import { Field } from "../../elements/Form/index.ts";
-import { FormDialog } from "../../elements/FormDialog/index.ts";
-import { Input } from "../../elements/Input/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { CHIP_OUTLINE, CHIP_OUTLINE_ACTIVE, CHIP_OUTLINE_IDLE, cn } from "../../styles/index.ts";
+import { useEffect, useId, useRef, useState } from "react";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { Field } from "../../elements/Field/Field.tsx";
+import { FormDialog } from "../../elements/FormDialog/FormDialog.tsx";
+import { SearchBox } from "../../elements/SearchBox/SearchBox.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { CHIP_OUTLINE, CHIP_OUTLINE_ACTIVE, CHIP_OUTLINE_IDLE } from "../../styles/fragments.ts";
 import type { AiAskQuestion } from "../types.ts";
 
 export interface ClarifyGateProps {
   /** The run's waiting questions (null = not waiting on the clarify gate) */
   ask: { intro: string; questions: AiAskQuestion[] } | null;
-  /** The submitted transcript (`null` = skipped: the run proceeds on its
-      best interpretation) */
+  /** The submitted transcript (`null` = skipped) */
   onSubmit?: (text: string | null) => void;
   open: boolean;
 }
 
 export function ClarifyGate({ ask, onSubmit, open }: ClarifyGateProps) {
   const t = useZjT();
+  const noteId = useId();
   const [picked, setPicked] = useState<Record<number, string[]>>({});
   const [note, setNote] = useState("");
   const submitted = useRef(false);
   const askKey = ask
     ? `${ask.intro}\u0000${ask.questions.map((question) => `${question.q}:${question.options.join(",")}`).join("\u0000")}`
     : "";
-  // a fresh ask always starts unanswered (the gate instance stays mounted
-  // across runs — FormDialog owns its own exit window); reset on OPEN and
-  // on a different ask, never on the closing edge (the submitted guard
-  // must hold through the exit fade)
   const prev = useRef({ open: false, key: "" });
   useEffect(() => {
     if ((open && !prev.current.open) || askKey !== prev.current.key) {
@@ -65,9 +63,6 @@ export function ClarifyGate({ ask, onSubmit, open }: ClarifyGateProps) {
       return;
     }
     submitted.current = true;
-    // the transcript travels to the model AND is replayed in the clarify
-    // archive -- the punctuation comes from the catalog so an English
-    // session reads as English (full-width marks in zh-CN)
     const join = t("ai_clarify_options_join");
     const lines = ask.questions.map((question, index) =>
       t("ai_clarify_answer_line", {
@@ -79,8 +74,6 @@ export function ClarifyGate({ ask, onSubmit, open }: ClarifyGateProps) {
     if (note.trim()) {
       lines.push(t("ai_clarify_more_line", { label: t("ai_clarify_more"), text: note.trim() }));
     }
-    // confirmed with NOTHING picked and nothing typed: degrade to the skip
-    // path (research without a clarified direction)
     const hasInput = ask.questions.some((_, qi) => (picked[qi] ?? []).length > 0) || note.trim().length > 0;
     onSubmit?.(hasInput ? lines.join("\n") : null);
   };
@@ -109,29 +102,31 @@ export function ClarifyGate({ ask, onSubmit, open }: ClarifyGateProps) {
             {question.options.map((option) => {
               const on = (picked[qi] ?? []).includes(option);
               return (
-                <button
+                <Button
                   aria-pressed={on}
                   className={cn(CHIP_OUTLINE, on ? CHIP_OUTLINE_ACTIVE : CHIP_OUTLINE_IDLE)}
                   key={option}
-                  onClick={() => {
-                    toggle(qi, option, question.type);
-                  }}
-                  type="button"
+                  onClick={() => toggle(qi, option, question.type)}
+                  variant="bare"
                 >
                   {option}
-                </button>
+                </Button>
               );
             })}
           </div>
         </Field>
       ))}
-      <Field htmlFor="ai-clarify-note" label={t("ai_clarify_more")}>
-        <Input
-          id="ai-clarify-note"
-          onChange={(event) => {
-            setNote(event.target.value);
-          }}
+      <Field label={t("ai_clarify_more")}>
+        <SearchBox
+          format="text"
+          id={noteId}
+          label={t("ai_clarify_more")}
+          onChange={setNote}
+          onSubmit={() => submit()}
+          placeholder={t("ai_clarify_more")}
+          singleLine
           value={note}
+          variant="field"
         />
       </Field>
     </FormDialog>

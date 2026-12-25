@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { formatDuration } from "../../lib/format.ts";
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 
 export interface ElapsedTimeProps {
   /** Start timestamp (ms epoch) or Date; live ticks to Date.now() */

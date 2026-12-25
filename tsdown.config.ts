@@ -42,6 +42,8 @@ export default defineConfig([
       /^lucide-react(?:\/|$)/,
       /^mermaid$/,
       /^three(?:\/|$)/,
+      // OpenLayers is an optional peer: never bundle it into ./results chunks
+      /^ol(?:\/|$)/,
       /^@giscus\/react(?:\/|$)/,
       // ./comments/vite exports a Vite plugin type — keep "vite" external in JS and dts
       "vite",

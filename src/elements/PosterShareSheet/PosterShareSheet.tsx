@@ -5,14 +5,17 @@
 // share, and native PNG-file share (where navigator.canShare files works).
 // Copy all arrives via `labels`; package never hardcodes a display language.
 
-import { Check, Copy, Download, Send, Share } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Send } from "lucide-react";
+import { type ReactNode, useEffect, useState } from "react";
 
-import { useCopy } from "../../hooks/index.ts";
-import { BTN_OUTLINE, BTN_PRIMARY, cn, EYEBROW } from "../../styles/index.ts";
-import { Modal } from "../Modal/index.ts";
-import { QRCode } from "../QRCode/index.ts";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { useCopy } from "../../hooks/useCopy.ts";
+import { DownloadButton } from "../DownloadButton/DownloadButton.tsx";
+import { Modal } from "../Modal/Modal.tsx";
+import { QRCode } from "../QRCode/QRCode.tsx";
+import { CopyLinkButton, ShareSheetHeading, SystemShareButton } from "../ShareSheet/ShareActionButtons.tsx";
 import { QR_BG, QR_INK } from "../ShareSheet/shareCard.ts";
+import { useComposedShareCard } from "../ShareSheet/useComposedShareCard.ts";
 
 export interface PosterShareSheetLabels {
   /** Accessible dialog name and visible heading */
@@ -68,10 +71,7 @@ export function PosterShareSheet({
   const { copied, copy: copyHref } = useCopy(2000);
   const [canShare, setCanShare] = useState(false);
   const [canShareFile, setCanShareFile] = useState(false);
-  const [cardUrl, setCardUrl] = useState<string | null>(null);
-  const [cardBlob, setCardBlob] = useState<Blob | null>(null);
-  const qrBoxRef = useRef<HTMLDivElement>(null);
-  const cardUrlRef = useRef<string | null>(null);
+  const { cardUrl, cardBlob, qrBoxRef } = useComposedShareCard(open, compose);
 
   // Capability probes after mount only: SSR and hydration first frame agree.
   useEffect(() => {
@@ -83,49 +83,6 @@ export function PosterShareSheet({
       setCanShareFile(false);
     }
   }, []);
-
-  // Compose after commit so the QR <svg> is in the DOM; clear the previous
-  // poster immediately so a different href never flashes an old card, and
-  // revoke blob URLs on replacement and on unmount.
-  useEffect(() => {
-    if (!open || !href) {
-      return;
-    }
-    let cancelled = false;
-    setCardUrl(null);
-    const timer = window.setTimeout(() => {
-      const svg = qrBoxRef.current?.querySelector("svg");
-      const qrSvg = svg ? new XMLSerializer().serializeToString(svg) : "";
-      void compose(qrSvg)
-        .then((blob) => {
-          if (cancelled) {
-            return;
-          }
-          const nextUrl = URL.createObjectURL(blob);
-          if (cardUrlRef.current) {
-            URL.revokeObjectURL(cardUrlRef.current);
-          }
-          cardUrlRef.current = nextUrl;
-          setCardUrl(nextUrl);
-          setCardBlob(blob);
-        })
-        .catch(() => {});
-    }, 60);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [open, href, compose]);
-
-  useEffect(
-    () => () => {
-      if (cardUrlRef.current) {
-        URL.revokeObjectURL(cardUrlRef.current);
-        cardUrlRef.current = null;
-      }
-    },
-    [],
-  );
 
   const shareLink = () => {
     void navigator.share({ text: shareText, title: shareTitle, url: href }).catch(() => {});
@@ -145,24 +102,15 @@ export function PosterShareSheet({
   return (
     <Modal className="max-w-3xl" label={labels.title} onClose={onClose} open={open} showClose>
       <div className="p-5 sm:p-7">
-        <div className="px-6 text-center">
-          {labels.eyebrow ? <p className={EYEBROW}>{labels.eyebrow}</p> : null}
-          <h2
-            className={cn(
-              "font-serif text-xl font-semibold tracking-editorial text-ink sm:text-2xl",
-              labels.eyebrow && "mt-2",
-            )}
-          >
-            {labels.title}
-          </h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-ink-2">{labels.hint}</p>
-        </div>
+        <ShareSheetHeading eyebrow={labels.eyebrow} hint={labels.hint} title={labels.title} variant="wide" />
 
         <div className="mt-6 grid items-start gap-6 sm:grid-cols-2 sm:gap-7">
           {/* Poster preview sits after the actions on mobile (actions stay
               above the fold) and on the left from sm upward */}
           <div className="relative order-2 mx-auto w-full max-w-[16rem] sm:order-1 sm:max-w-none">
-            <div className="rounded-card border border-line bg-paper p-2.5 shadow-card">
+            {/* p-3 (12px) outer + 0.75rem inner subtraction = exact concentric
+                radius matching PolaroidCard */}
+            <div className="rounded-card border border-line bg-paper p-3 shadow-card">
               <div
                 className="w-full overflow-hidden rounded-[calc(var(--radius-card)-0.75rem)] bg-surface-2"
                 style={{ aspectRatio }}
@@ -182,9 +130,13 @@ export function PosterShareSheet({
             {summary}
 
             {/* Live face-to-face QR: caption sits on token paper outside the
-                fixed white code box so dark mode keeps text AA legible */}
+                fixed QR_BG code box (mat shares QR_BG so no two-tone square) */}
             <div className="rounded-card border border-line bg-surface p-4 text-center">
-              <div className="mx-auto w-fit rounded-md bg-white p-2 shadow-card" ref={qrBoxRef}>
+              <div
+                className="mx-auto w-fit rounded-md p-2 shadow-card"
+                ref={qrBoxRef}
+                style={{ backgroundColor: QR_BG }}
+              >
                 <QRCode bg={QR_BG} color={QR_INK} margin={1} size={136} value={href} />
               </div>
               {labels.qrHint ? <p className="mt-2.5 text-xs font-medium text-ink-2">{labels.qrHint}</p> : null}
@@ -192,48 +144,39 @@ export function PosterShareSheet({
 
             <div className="space-y-2.5">
               {cardUrl ? (
-                <a className={cn(BTN_PRIMARY, "w-full justify-center")} download={fileName} href={cardUrl}>
-                  <Download aria-hidden="true" className="size-4" />
+                <DownloadButton variant="primary" className="w-full justify-center" download={fileName} href={cardUrl}>
                   {labels.saveCard}
-                </a>
+                </DownloadButton>
               ) : (
-                <button className={cn(BTN_PRIMARY, "w-full justify-center")} disabled type="button">
+                <Button variant="primary" className="w-full justify-center" disabled type="button">
                   {labels.cardMaking}
-                </button>
+                </Button>
               )}
 
               <div className="flex flex-wrap gap-2">
-                <button
-                  className={cn(BTN_OUTLINE, "min-w-0 flex-1 justify-center px-3")}
+                <CopyLinkButton
+                  className="min-w-0 flex-1 justify-center px-3"
+                  copied={copied}
+                  copiedLabel={labels.copied}
+                  label={labels.copyLink}
                   onClick={() => {
                     void copyHref(href);
                   }}
-                  type="button"
-                >
-                  {copied ? (
-                    <Check aria-hidden="true" className="size-4 shrink-0 text-ok" />
-                  ) : (
-                    <Copy aria-hidden="true" className="size-4 shrink-0" />
-                  )}
-                  <span className="truncate">{copied ? labels.copied : labels.copyLink}</span>
-                </button>
+                />
                 {canShare ? (
-                  <button
-                    className={cn(BTN_OUTLINE, "min-w-0 flex-1 justify-center px-3")}
+                  <SystemShareButton
+                    className="min-w-0 flex-1 justify-center px-3"
+                    label={labels.systemShare}
                     onClick={shareLink}
-                    type="button"
-                  >
-                    <Share aria-hidden="true" className="size-4 shrink-0" />
-                    <span className="truncate">{labels.systemShare}</span>
-                  </button>
+                  />
                 ) : null}
               </div>
 
               {canShareFile && cardBlob && labels.sendImage ? (
-                <button className={cn(BTN_OUTLINE, "w-full justify-center")} onClick={shareImage} type="button">
+                <Button variant="outline" className="w-full justify-center" onClick={shareImage} type="button">
                   <Send aria-hidden="true" className="size-4" />
                   {labels.sendImage}
-                </button>
+                </Button>
               ) : null}
             </div>
           </div>

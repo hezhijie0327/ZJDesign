@@ -1,15 +1,19 @@
 import { ChevronDown, CircleAlert, ExternalLink, Hourglass, Wrench } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
-import { FaviconMark } from "../atoms/Favicon/index.ts";
-import { Collapse } from "../elements/Collapse/index.ts";
-import { useImgFallback } from "../hooks/useImgFallback.ts";
-import { useZjT } from "../i18n/index.ts";
+import { Button } from "../atoms/Button/Button.tsx";
+import { Favicon } from "../atoms/Favicon/Favicon.tsx";
+import { BareLink } from "../atoms/link.tsx";
+import { Citation } from "../elements/Citation/Citation.tsx";
+import { Collapse } from "../elements/Collapse/Collapse.tsx";
+import { useZjT } from "../i18n/context.tsx";
 import { formatMs } from "../lib/format.ts";
-import { CallRow, type CallRowLabels, type CallRowStatus } from "../matter/run/CallRow.tsx";
+import { safeHttpUrl } from "../lib/url.ts";
+import type { CallRowLabels, CallRowStatus } from "../matter/run/CallRow.tsx";
+import { CallRow } from "../matter/run/CallRow.tsx";
 import { DebugPane } from "../matter/run/DebugPane.tsx";
-import { CITE_CHIP, cn, READ_PANE } from "../styles/index.ts";
-import { safeHttpUrl } from "./CitationChip/CitationChip.tsx";
+import { cn } from "../styles/cn.ts";
+import { CARD_FLAT, CITE_CHIP, READ_PANE } from "../styles/fragments.ts";
 
 /** CallRow status plus ergonomic "running" / "done" aliases. */
 export type ChatToolStatus = CallRowStatus | "running" | "done";
@@ -113,14 +117,13 @@ function serializeArgs(args: Record<string, unknown> | undefined): string | unde
 }
 
 function ToolFav({ item }: { item: ChatToolResultItem }) {
-  const [failed, markFailed] = useImgFallback(item.favicon);
-  if (item.favicon && !failed) {
-    return <img alt="" className="size-3.5 shrink-0 rounded object-contain" src={item.favicon} onError={markFailed} />;
-  }
   return (
-    <FaviconMark
+    <Favicon
       address={safeHttpUrl(item.url) ?? item.domain ?? item.title}
-      className="size-3.5 shrink-0 text-ink-3"
+      className="size-3.5 shrink-0 rounded object-contain"
+      fallbackClassName="size-3.5 shrink-0 rounded text-ink-3"
+      iconSize={12}
+      src={item.favicon}
     />
   );
 }
@@ -132,7 +135,7 @@ function DefaultResultsList({ results }: { results: readonly ChatToolResultItem[
         const safeUrl = safeHttpUrl(r.url);
         const inner = (
           <>
-            <span className={cn(CITE_CHIP, "mt-0.5 shrink-0")}>{r.n ?? index + 1}</span>
+            <Citation className={cn(CITE_CHIP, "mt-0.5 shrink-0")} n={r.n ?? index + 1} />
             <span className="min-w-0 flex-1">
               <span className="line-clamp-1 block font-medium text-ink" dir="auto">
                 {r.title}
@@ -153,7 +156,7 @@ function DefaultResultsList({ results }: { results: readonly ChatToolResultItem[
         const cls = "flex items-start gap-2 px-2.5 py-2 text-xs";
         const key = `${r.n ?? index}-${r.title}`;
         return safeUrl ? (
-          <a
+          <BareLink
             className={cn(cls, "transition-colors dur-fast hover:bg-surface-2/50 no-underline")}
             href={safeUrl}
             key={key}
@@ -161,7 +164,7 @@ function DefaultResultsList({ results }: { results: readonly ChatToolResultItem[
             target="_blank"
           >
             {inner}
-          </a>
+          </BareLink>
         ) : (
           <div className={cls} key={key}>
             {inner}
@@ -213,6 +216,8 @@ export function ChatToolList({
     0,
   );
 
+  // Group settle auto-collapse keys on tool-item running status (not message
+  // streaming), so standalone ChatToolList outside a message stream still folds.
   useEffect(() => {
     const wasRunning = prevRunningRef.current;
     prevRunningRef.current = anyRunning;
@@ -279,8 +284,8 @@ export function ChatToolList({
         const isDebugOpen = item.debugOpen ?? rowDebug[item.id] ?? false;
 
         const rawArgsText = item.rawArgs ?? serializeArgs(item.args ?? item.arguments);
-        const feedText = item.raw ?? item.feed;
         const feedIsRaw = item.raw !== undefined && item.raw !== null;
+        const feedText = item.raw ?? item.feed;
         const feedError = status === "error";
         const autoDebugContent =
           rawArgsText || feedText ? (
@@ -347,17 +352,15 @@ export function ChatToolList({
   }
 
   return (
-    <div
-      className={cn(variant === "card" ? "rounded-card border border-line bg-surface px-3 py-2" : "py-0.5", className)}
-    >
-      <button
+    <div className={cn(variant === "card" ? cn(CARD_FLAT, "px-3 py-2") : "py-0.5", className)}>
+      <Button
         aria-expanded={groupOpen}
         className={cn(
-          "group/tools flex w-full items-center gap-2 py-0.5 text-left text-xs transition-colors dur-base",
+          "group/tools flex w-full items-center gap-2 py-0.5 text-left text-control transition-colors dur-base",
           variant === "card" ? "text-ink-2 hover:text-ink" : "text-ink-3 hover:text-ink",
         )}
-        type="button"
         onClick={toggleGroup}
+        variant="bare"
       >
         <Wrench aria-hidden="true" className={cn("size-3.5 shrink-0", anyRunning ? "text-accent" : "text-ink-3")} />
         <span className="min-w-0 flex-1 truncate">{headerText}</span>
@@ -386,7 +389,7 @@ export function ChatToolList({
           aria-hidden="true"
           className={cn("size-3.5 shrink-0 text-ink-3 transition-transform dur-base", groupOpen && "rotate-180")}
         />
-      </button>
+      </Button>
       <Collapse className={groupOpen ? "mt-1" : ""} open={groupOpen} unmountAfterHide={false}>
         {rowsNode}
       </Collapse>

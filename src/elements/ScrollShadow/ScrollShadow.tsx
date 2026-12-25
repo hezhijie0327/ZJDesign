@@ -1,61 +1,95 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import type { CSSProperties, ReactNode, UIEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
+import { SCROLLBAR_NONE } from "../../styles/fragments.ts";
+
+const THIN_SCROLLBAR = "[scrollbar-width:thin] [scrollbar-color:var(--line)_transparent]";
 
 export interface ScrollShadowProps {
   children: ReactNode;
   /** Max height driving the scroll (CSS value) */
   maxHeight?: string;
+  /** Hide the scrollbar (content still scrolls) */
+  scrollbarNone?: boolean;
+  /** Fires on scroll when the user comes within 24px of the bottom
+   *  (infinite-scroll triggers) */
+  onReachBottom?: () => void;
+  /** Edge fade height in px on scrollable edges (default 14) */
+  fade?: number;
   className?: string;
 }
 
-/** ScrollShadow: a scrolling region whose cut edges fade out (top and/or
- *  bottom veil while more content hides beyond them). Intersection-free:
- *  scrollTop/scrollHeight math on scroll events, cheap enough here. */
-export function ScrollShadow({ children, maxHeight, className }: ScrollShadowProps) {
-  const ref = useRef<HTMLDivElement>(null);
+/** ScrollShadow: a scrolling region whose cut edges fade out via CSS
+ *  `mask-image` directly on the scrolling container — alpha-only mask stops
+ *  (`transparent` / `black`) that never smudge an opaque `bg` stripe over
+ *  `bg-paper` cards or glass surfaces, and sit on edges that actually have
+ *  hidden overflow. ResizeObserver watches BOTH the scroller and an inner
+ *  content wrapper so content growth refreshes the edge flags. */
+export function ScrollShadow({
+  children,
+  maxHeight,
+  scrollbarNone,
+  onReachBottom,
+  fade = 14,
+  className,
+}: ScrollShadowProps) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ top: false, bottom: false });
-  const measure = () => {
-    const el = ref.current;
+
+  const measure = useCallback(() => {
+    const el = scrollerRef.current;
     if (!el) return;
     setEdges({
       top: el.scrollTop > 4,
       bottom: el.scrollTop + el.clientHeight < el.scrollHeight - 4,
     });
-  };
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const update = () => {
-      setEdges({
-        top: el.scrollTop > 4,
-        bottom: el.scrollTop + el.clientHeight < el.scrollHeight - 4,
-      });
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    // maxHeight re-runs the measurement when the container cap changes
+    void maxHeight;
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    if (scrollerRef.current) observer.observe(scrollerRef.current);
+    if (contentRef.current) observer.observe(contentRef.current);
+    return () => observer.disconnect();
+  }, [measure, maxHeight]);
+
+  const onScroll = (event: UIEvent<HTMLDivElement>) => {
+    const el = event.currentTarget;
+    setEdges({
+      top: el.scrollTop > 4,
+      bottom: el.scrollTop + el.clientHeight < el.scrollHeight - 4,
+    });
+    if (onReachBottom && el.scrollTop + el.clientHeight >= el.scrollHeight - 24) {
+      onReachBottom();
+    }
+  };
+
+  const maskImage =
+    edges.top || edges.bottom
+      ? `linear-gradient(to bottom, ${
+          edges.top ? `transparent 0, black ${fade}px` : "black 0"
+        }, ${edges.bottom ? `black calc(100% - ${fade}px), transparent 100%` : "black 100%"})`
+      : undefined;
+
   return (
-    <div className={cn("relative", className)}>
-      <div
-        aria-hidden="true"
-        className={cn(
-          "pointer-events-none absolute inset-x-0 top-0 z-10 h-8 bg-gradient-to-b from-bg to-transparent transition-opacity",
-          edges.top ? "opacity-100" : "opacity-0",
-        )}
-      />
-      <div
-        aria-hidden="true"
-        className={cn(
-          "pointer-events-none absolute inset-x-0 bottom-0 z-10 h-8 bg-gradient-to-t from-bg to-transparent transition-opacity",
-          edges.bottom ? "opacity-100" : "opacity-0",
-        )}
-      />
-      <div className="overflow-y-auto" onScroll={measure} ref={ref} style={maxHeight ? { maxHeight } : undefined}>
-        {children}
-      </div>
+    <div
+      className={cn("overflow-y-auto", scrollbarNone ? SCROLLBAR_NONE : THIN_SCROLLBAR, className)}
+      onScroll={onScroll}
+      ref={scrollerRef}
+      style={
+        {
+          maxHeight,
+          maskImage,
+          WebkitMaskImage: maskImage,
+        } as CSSProperties
+      }
+    >
+      <div ref={contentRef}>{children}</div>
     </div>
   );
 }

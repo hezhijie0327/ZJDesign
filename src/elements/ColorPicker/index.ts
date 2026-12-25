@@ -1,1 +1,2 @@
-export { ColorPicker, type ColorPickerProps } from "./ColorPicker.tsx";
+export type { ColorPickerProps } from "./ColorPicker.tsx";
+export { ColorPicker } from "./ColorPicker.tsx";

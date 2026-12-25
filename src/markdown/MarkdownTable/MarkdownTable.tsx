@@ -1,8 +1,8 @@
 import { type CSSProperties, memo, type ReactNode, useRef } from "react";
 
-import { CopyButton } from "../../elements/CopyButton/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { cn } from "../../styles/index.ts";
+import { CopyButton } from "../../elements/CopyButton/CopyButton.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
 import { MD } from "../md.ts";
 
 export interface MarkdownTableLabels {
@@ -296,7 +296,7 @@ function domTableToMarkdown(table: HTMLTableElement): string {
 }
 
 const COPY_BUTTON_BASE =
-  "absolute end-2 top-2 z-10 inline-flex cursor-pointer items-center justify-center rounded-field border border-line bg-surface px-2 py-0.5 text-xs text-ink-2 shadow-card transition-opacity dur-base hover:text-ink";
+  "absolute end-2 top-2 z-10 bg-surface text-ink-2 shadow-card transition-opacity dur-base hover:text-ink";
 const COPY_BUTTON_IDLE =
   "pointer-events-none opacity-0 group-hover/table:pointer-events-auto group-hover/table:opacity-100 group-focus-within/table:pointer-events-auto group-focus-within/table:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 [@media(pointer:coarse)]:pointer-events-auto [@media(pointer:coarse)]:opacity-100";
 
@@ -319,12 +319,13 @@ export const MarkdownTable = memo(function MarkdownTable({
   const doneLabel = labels?.copied ?? t("copy.copied");
 
   return (
-    <div className="group/table relative my-3">
+    <div className="group/table relative">
       <CopyButton
         className={cn(COPY_BUTTON_BASE, COPY_BUTTON_IDLE)}
         copiedLabel={doneLabel}
         label={idleLabel}
-        title={idleLabel}
+        size="sm"
+        style={{ transitionProperty: "opacity, transform" }}
         value={() => {
           const fromHast = hastTableToMarkdown(nodeRef.current);
           if (fromHast) return fromHast;

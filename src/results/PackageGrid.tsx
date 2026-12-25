@@ -4,11 +4,11 @@
     language of FilesGrid applied to software packages - icon tile with the
     version badge, author/updated meta row, homepage/source actions. */
 
-import { Code, ExternalLink, Package as PackageIcon } from "lucide-react";
-import { useZjT } from "../i18n/index.ts";
+import { ExternalLink, Package as PackageIcon } from "lucide-react";
+import { useZjT } from "../i18n/context.tsx";
 import { formatDate } from "../lib/format.ts";
-import { TILE_ACCENT_SOFT } from "../styles/index.ts";
 import { ResultLink } from "./cardParts.tsx";
+import { STRIP_SCROLLER, STRIP_TRACK, stripCellClass } from "./stripLayout.ts";
 import { TileCell, TileEngines, TileFavicon, TileMeta, TileMetaAuthor, TileMetaDate, TileTitle } from "./tileParts.tsx";
 import type { GlobalData, ResultItem } from "./types.ts";
 
@@ -17,16 +17,24 @@ export function PackageGrid({
   globals,
   selected,
   indexOffset = 0,
+  layout = "grid",
 }: {
   results: ResultItem[];
   globals: GlobalData;
   selected?: number;
   /** hotkey indices are page-global: offset by the grid's first result index */
   indexOffset?: number;
+  /** Explicit container shape: "grid" (category page) or "strip" (one-row swipe) */
+  layout?: "grid" | "strip";
 }) {
   const t = useZjT();
   const cells = results.map((result, index) => (
-    <TileCell hotkeyIndex={indexOffset + index} key={`${result.url}-${index}`} selected={selected}>
+    <TileCell
+      className={layout === "strip" ? stripCellClass("w-60") : undefined}
+      hotkeyIndex={indexOffset + index}
+      key={`${result.url}-${index}`}
+      selected={selected}
+    >
       <ResultLink
         className="relative block aspect-square overflow-hidden rounded-xl border border-line bg-gradient-to-br from-surface-2 to-surface"
         globals={globals}
@@ -53,7 +61,7 @@ export function PackageGrid({
           {result.homepage ? (
             <a
               aria-label={t("homepage")}
-              className={`${TILE_ACCENT_SOFT} grid size-7 place-items-center rounded-full`}
+              className="grid size-7 place-items-center rounded-full bg-accent-soft text-accent transition-colors hover:bg-accent-strong hover:text-accent-contrast"
               href={result.homepage}
               rel="noreferrer"
               target="_blank"
@@ -71,7 +79,7 @@ export function PackageGrid({
               target="_blank"
               title={t("repository")}
             >
-              <Code className="size-3.5" />
+              <ExternalLink className="size-3.5" />
             </a>
           ) : null}
         </div>
@@ -79,8 +87,14 @@ export function PackageGrid({
     </TileCell>
   ));
   return (
-    <div className="@container">
-      <div className="grid grid-cols-2 gap-x-4 gap-y-8 @sm:grid-cols-3 @[46rem]:grid-cols-4 @5xl:grid-cols-5">
+    <div className={layout === "strip" ? STRIP_SCROLLER : "@container"}>
+      <div
+        className={
+          layout === "strip"
+            ? STRIP_TRACK
+            : "grid grid-cols-2 gap-x-4 gap-y-8 @sm:grid-cols-3 @[46rem]:grid-cols-4 @5xl:grid-cols-5"
+        }
+      >
         {cells}
       </div>
     </div>

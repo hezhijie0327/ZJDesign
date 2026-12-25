@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { ArrowDown, ArrowUp, Calendar, Download, FileText, Magnet, Package } from "lucide-react";
-import { Snippet } from "../../elements/ClampReveal/index.ts";
-import { useZjT } from "../../i18n/index.ts";
+import { Snippet } from "../../elements/Snippet/Snippet.tsx";
+import { useZjT } from "../../i18n/context.tsx";
 import { formatDate, formatFilesize } from "../../lib/format.ts";
-import { CHIP_TOUCH, META_ROW, TILE_ACCENT_SOFT } from "../../styles/index.ts";
-import { type CardProps, EnginesLine, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
+import { cn } from "../../styles/cn.ts";
+import { CHIP_TOUCH, META_ROW, TILE_ACCENT_SOFT } from "../../styles/fragments.ts";
+import type { CardProps } from "../cardParts.tsx";
+import { EnginesLine, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
 
 /** File-share layout: the magnet link doubles as the card's primary action
     tile, health stats read as a colored seeder/leecher strip - the
@@ -20,7 +22,7 @@ export function TorrentCard({ result, globals }: CardProps) {
         {result.magnetlink ? (
           <a
             aria-label={t("magnet_link")}
-            className={`${TILE_ACCENT_SOFT} grid size-14 shrink-0 self-start place-items-center rounded-xl`}
+            className={cn(TILE_ACCENT_SOFT, "grid size-14 shrink-0 self-start place-items-center rounded-xl")}
             href={result.magnetlink}
             title={t("magnet_link")}
           >
@@ -36,7 +38,7 @@ export function TorrentCard({ result, globals }: CardProps) {
           <div className="mt-1">
             <Title globals={globals} result={result} />
           </div>
-          <div className={`${META_ROW} mt-1 gap-x-4 text-xs text-ink-3`}>
+          <div className={cn(META_ROW, "mt-1 gap-x-4 text-xs text-ink-3")}>
             {result.seed !== undefined ? (
               <span className="inline-flex items-center gap-1">
                 <ArrowUp className="size-3 text-ok" />
@@ -73,7 +75,7 @@ export function TorrentCard({ result, globals }: CardProps) {
           {result.content_html ? <Snippet className="mt-1.5 max-w-prose" contentHtml={result.content_html} /> : null}
           {result.torrentfile ? (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-              <a className={`${CHIP_TOUCH} text-ink-2 transition-colors hover:text-ink`} href={result.torrentfile}>
+              <a className={cn(CHIP_TOUCH, "text-ink-2 transition-colors hover:text-ink")} href={result.torrentfile}>
                 <Download className="size-3" />
                 {t("torrent_file")}
               </a>

@@ -4,4 +4,5 @@
     consumers without the map stack never import this path. */
 
 export { MapCard } from "./MapCard.tsx";
-export { MapResult } from "./MapView.tsx";
+export type { MapResultProps } from "./MapResult.tsx";
+export { MapResult } from "./MapResult.tsx";

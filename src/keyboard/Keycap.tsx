@@ -1,8 +1,14 @@
-import type { PointerEvent as ReactPointerEvent } from "react";
+import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+  type Ref,
+  useRef,
+} from "react";
 
-import { cn } from "../styles/index.ts";
+import { cn } from "../styles/cn.ts";
 import { isModifier } from "./keymap.ts";
-import { MAC_LABELS_COMPACT, MODIFIER_LEGEND_PARTS, MODIFIER_LEGENDS, macModifierOrder, type VKey } from "./layouts.ts";
+import type { VKey } from "./layouts.ts";
+import { MAC_LABELS_COMPACT, MODIFIER_LEGEND_PARTS, MODIFIER_LEGENDS, macModifierOrder } from "./layouts.ts";
 
 /** The keyboard state + handlers every keycap shares (owned by
  *  VirtualKeyboard, passed down unchanged). */
@@ -24,6 +30,10 @@ export interface KeycapProps {
   fullHeight?: boolean;
   skipWidth?: boolean;
   grow?: boolean;
+  /** Roving tabIndex supplied by VirtualKeyboard (default native tab stop when omitted). */
+  tabIndex?: number;
+  onFocus?: () => void;
+  ref?: Ref<HTMLButtonElement>;
 }
 
 /** Physical sculpted PBT keycap shell: 40px cap height, crisp 6.5px corner
@@ -50,7 +60,17 @@ const KEYCAP_STACK_COMPACT = "flex-col gap-0.5";
  *  string), shifted pairs use two 12px rows, 3-4 char words use text-xs,
  *  5+ char words use text-micro (4px+ side air on 40px caps) and letters text-sm. The spacebar stays visually blank with
  *  aria-label="Space". */
-export function Keycap({ k: rawKey, board, extraClass, fullHeight, skipWidth, grow }: KeycapProps) {
+export function Keycap({
+  k: rawKey,
+  board,
+  extraClass,
+  fullHeight,
+  skipWidth,
+  grow,
+  tabIndex,
+  onFocus,
+  ref,
+}: KeycapProps) {
   const { isMac, isMobile, pressed, capsOn, upperActive, onPress, onRelease } = board;
   const key = macModifierOrder(rawKey, isMac);
   // Aria-label derivation keeps the historical flavor strings (tests and
@@ -68,11 +88,50 @@ export function Keycap({ k: rawKey, board, extraClass, fullHeight, skipWidth, gr
   }
   const held = pressed.has(key.code) || (key.code === "CapsLock" && capsOn);
   const stacked = parts ? true : !isMobile && Boolean(key.shift);
+  // Tracks which input channel currently holds this cap down so pointer and
+  // keyboard releases never double-fire and focus loss never sticks a key.
+  const heldChannelRef = useRef<"pointer" | "keyboard" | null>(null);
+
+  const pressFrom = (channel: "pointer" | "keyboard") => {
+    if (heldChannelRef.current !== null) return;
+    heldChannelRef.current = channel;
+    onPress(key);
+  };
+  const releaseFrom = (channel: "pointer" | "keyboard") => {
+    if (heldChannelRef.current !== channel) return;
+    heldChannelRef.current = null;
+    onRelease(key);
+  };
+
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.repeat) return;
+    pressFrom("keyboard");
+  };
+  const handleKeyUp = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    event.stopPropagation();
+    releaseFrom("keyboard");
+  };
 
   return (
     <button
+      ref={ref}
       key={key.code}
       type="button"
+      tabIndex={tabIndex}
+      onFocus={onFocus}
+      onKeyDown={handleKeyDown}
+      onKeyUp={handleKeyUp}
+      onBlur={() => {
+        if (heldChannelRef.current !== null) {
+          const channel = heldChannelRef.current;
+          releaseFrom(channel);
+        }
+      }}
       aria-label={secondary ? `${primary} (${secondary})` : primary}
       data-pressed={held || undefined}
       className={cn(
@@ -93,11 +152,13 @@ export function Keycap({ k: rawKey, board, extraClass, fullHeight, skipWidth, gr
       }}
       onPointerDown={(event: ReactPointerEvent<HTMLButtonElement>) => {
         event.preventDefault();
-        onPress(key);
+        event.currentTarget.focus({ preventScroll: true });
+        pressFrom("pointer");
       }}
-      onPointerUp={() => onRelease(key)}
+      onPointerUp={() => releaseFrom("pointer")}
+      onPointerCancel={() => releaseFrom("pointer")}
       onPointerLeave={() => {
-        if (pressed.has(key.code) && !isModifier(key.code)) onRelease(key);
+        if (!isModifier(key.code)) releaseFrom("pointer");
       }}
       onContextMenu={(event) => event.preventDefault()}
     >

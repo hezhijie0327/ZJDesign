@@ -1,61 +1,35 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { AppWindow, ArrowUpRight, Camera, Copy, Maximize2, QrCode } from "lucide-react";
-import { type ReactNode, useState } from "react";
-import { useImgFallback } from "../../../hooks/index.ts";
-import { useZjT } from "../../../i18n/index.ts";
-import { LightboxViewer } from "../../../media/index.ts";
-import { useCopyToast } from "../../copy.ts";
+import { AppWindow, Camera, ExternalLink, QrCode } from "lucide-react";
+import type { ReactNode } from "react";
+import { Badge } from "../../../atoms/Badge/Badge.tsx";
+import { CopyButton } from "../../../elements/CopyButton/CopyButton.tsx";
+import { ImagePreviewCard } from "../../ImagePreviewCard.tsx";
+import type { AiTranslate } from "../../types.ts";
 import { BodyRow } from "../bodyParts.tsx";
 import { CallContent } from "../rowBase.tsx";
 import type { ToolRowProps, ToolView } from "../types.ts";
 import { ACTION_ICONS, actionOf, BrowserOutline, LocationLine, pageLabel, TabStripView } from "./browseParts.tsx";
-import { MultiSteps } from "./browseSteps.tsx";
+import { MultiSteps } from "./MultiSteps.tsx";
 
 function BrowserShot({ call, t, hidePage }: ToolRowProps & { hidePage?: boolean }): ReactNode {
-  const [zoom, setZoom] = useState(false);
-  // corrupt bytes route into the same volatile verdict as absent ones
-  const [failed, markFailed] = useImgFallback(call.img);
   const page = call.page;
   return (
     <div className="mt-1">
-      {call.img && !failed ? (
-        <div className="rounded-card border border-line bg-surface p-2">
-          <button
-            aria-label={t("ai_browser_zoom")}
-            className="relative block w-full cursor-zoom-in overflow-hidden rounded-field bg-surface-2/40"
-            onClick={() => {
-              setZoom(true);
-            }}
-            type="button"
-          >
-            <img
-              alt={page?.title || page?.url || t("ai_browser_act_screenshot")}
-              className="mx-auto max-h-64 object-contain"
-              onError={markFailed}
-              src={call.img}
-            />
-            <span className="absolute end-2 top-2 grid size-7 place-items-center rounded-lg bg-surface/90 text-ink-2 shadow-card transition-colors dur-fast hover:text-accent">
-              <Maximize2 aria-hidden="true" className="size-3.5" />
-            </span>
-          </button>
-        </div>
+      {call.img ? (
+        <ImagePreviewCard
+          alt={page?.title || page?.url || t("ai_browser_act_screenshot")}
+          className="mt-0"
+          src={call.img}
+          zoomLabel={t("ai_browser_zoom")}
+        />
       ) : (
-        <p className="flex items-center gap-1.5 rounded-lg bg-surface-2/50 px-2 py-2 text-xs text-ink-3">
+        <p className="flex items-center gap-1.5 rounded-field bg-surface-2 px-2 py-2 text-xs text-ink-3">
           <Camera aria-hidden="true" className="size-3.5 shrink-0" />
           {t("ai_browser_shot_volatile")}
         </p>
       )}
       {page && !hidePage ? <LocationLine page={page} /> : null}
-      {zoom && call.img ? (
-        <LightboxViewer
-          initialIndex={0}
-          items={[{ alt: page?.title || page?.url || t("ai_browser_act_screenshot"), kind: "img", src: call.img }]}
-          onClose={() => {
-            setZoom(false);
-          }}
-        />
-      ) : null}
     </div>
   );
 }
@@ -66,7 +40,7 @@ interface DecodedCode {
 }
 
 /** Parse the session `decode` feed ("decoded QR_CODE: <payload>" or
-    "decoded:\n- <fmt>: <payload>") into structured code rows. */
+ *  "decoded:\n- <fmt>: <payload>") into structured code rows. */
 function parseDecoded(feed: string): DecodedCode[] {
   const text = feed.trim();
   if (!text.startsWith("decoded")) {
@@ -91,29 +65,27 @@ function parseDecoded(feed: string): DecodedCode[] {
   return out;
 }
 
-function DecodedCard({ item }: { item: DecodedCode }) {
-  const t = useZjT();
-  const copyToast = useCopyToast();
-  const isUrl = /^https?:\/\//.test(item.payload);
+function DecodedCard({ item, t }: { item: DecodedCode; t: AiTranslate }) {
+  const isUrl = /^https?:\/\//i.test(item.payload);
   return (
     <BodyRow className="mt-1 flex items-start gap-2.5">
       <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
         <QrCode aria-hidden="true" className="size-4" />
       </span>
       <div className="min-w-0 flex-1">
-        <span className="inline-flex rounded bg-surface-2 px-1.5 py-0.5 font-mono text-xs leading-4 text-ink-2">
+        <Badge mono size="xs" tone="neutral">
           {item.format}
-        </span>
+        </Badge>
         {isUrl ? (
           <a
             className="mt-1 flex min-w-0 items-start gap-1 break-all font-mono text-xs leading-relaxed text-accent hover:underline"
             dir="ltr"
             href={item.payload}
-            rel="noreferrer"
+            rel="noopener noreferrer"
             target="_blank"
           >
             <span className="min-w-0 break-all">{item.payload}</span>
-            <ArrowUpRight aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
+            <ExternalLink aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
           </a>
         ) : (
           <p className="mt-1 break-all font-mono text-xs leading-relaxed text-ink" dir="auto">
@@ -121,17 +93,7 @@ function DecodedCard({ item }: { item: DecodedCode }) {
           </p>
         )}
       </div>
-      <button
-        aria-label={t("copy")}
-        className="grid size-7 shrink-0 place-items-center rounded-lg text-ink-3 transition-colors dur-fast hover:bg-surface-2 hover:text-ink"
-        onClick={() => {
-          copyToast(item.payload);
-        }}
-        title={t("copy")}
-        type="button"
-      >
-        <Copy aria-hidden="true" className="size-3" />
-      </button>
+      <CopyButton feedback="toast" label={t("copy")} size="sm" value={item.payload} />
     </BodyRow>
   );
 }
@@ -144,7 +106,7 @@ function DecodeBody({ call, t }: ToolRowProps) {
       {codes.length ? (
         <div>
           {codes.map((item, i) => (
-            <DecodedCard item={item} key={`${item.format}-${i}`} />
+            <DecodedCard item={item} key={`${item.format}-${i}`} t={t} />
           ))}
         </div>
       ) : call.feed ? (
@@ -167,9 +129,6 @@ export const browseView: ToolView = {
     const args = call.args as Record<string, unknown> | undefined;
     switch (action) {
       case "open":
-        // the landed page first (a redirect's truth), then the REQUESTED
-        // url the model named -- a pending or failed open row carries it
-        // in args and used to render "?" until the settle arrived
         return pageLabel(call.url || call.page?.url || String(args?.url ?? ""));
       case "snapshot":
         return t("ai_browser_act_snapshot");
@@ -262,9 +221,6 @@ export const browseView: ToolView = {
         if (target) {
           return pageLabel(target);
         }
-        // a pending session read has no url yet -- the generic running
-        // text beats a literal "read ?"; a SETTLED row without one (an
-        // interrupted read that never settled) shows the neutral verb
         return call.status === "pending" ? t("ai_browser_row_running") : t("ai_browser_act_read");
       }
       case "wait_user":
@@ -302,8 +258,6 @@ export const browseView: ToolView = {
         return t(call.n === 1 ? "ai_browser_element_one" : "ai_browser_elements", { n: String(call.n) });
       case "read":
       case "fetch":
-        // the fetched document's pane rides the same settlement fields --
-        // the chars metric reads identically on both rows
         if (call.chars) {
           return t("ai_page_chars", { n: String(call.chars) });
         }
@@ -343,18 +297,11 @@ export const browseView: ToolView = {
       );
     }
     if (action === "multi") {
-      // the landing card duplicates the LAST step's own card when the
-      // batch ended on that page (an open/read step renders it) -- show
-      // it only when no structured step already carries the url
       const landing = call.page?.url;
       const covered = (call.steps ?? []).some((st) => st.status !== "error" && st.url === landing);
       return (
         <>
           <MultiSteps call={call} t={t} />
-          {/* a batch can END on a screenshot (its settlement's img): the
-            same shot card the standalone row renders, minus the location
-            line (the step cards above already name the page) -- gated on
-            the wire shot mark so a volatile mirror frame never renders */}
           {call.shot && call.img ? <BrowserShot call={call} hidePage results={[]} t={t} /> : null}
           {call.page && !covered ? <LocationLine page={call.page} /> : null}
           {call.snapshot ? <BrowserOutline snapshot={call.snapshot} t={t} /> : null}
@@ -379,14 +326,9 @@ export const browseView: ToolView = {
         </>
       );
     }
-    // read / wait_user carry the reading pane through the DEFAULT body
-    // (call.text -> CallContent); returning null falls through to it
     return null;
   },
   expandable: ({ call, results }) => {
-    // a PENDING multi is expandable too: the planned steps are the one
-    // thing worth reading before the batch finishes (46s of silence
-    // otherwise)
     if (
       actionOf(call) === "multi" &&
       Array.isArray((call.args as Record<string, unknown> | undefined)?.steps) &&

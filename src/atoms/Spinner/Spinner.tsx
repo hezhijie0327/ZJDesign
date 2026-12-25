@@ -1,4 +1,4 @@
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 
 export type SpinnerSize = 3 | 3.5 | 4 | 5;
 

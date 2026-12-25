@@ -1,174 +1,136 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { Copy, ImageOff } from "lucide-react";
-import { Children, isValidElement, type ReactNode, useRef } from "react";
-import { useImgFallback } from "../../hooks/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { codeTextOf, MD, MermaidBlock } from "../../markdown/index.ts";
-import { MarkdownTable } from "../../markdown/MarkdownTable/index.ts";
-import { CITE_CHIP_PHANTOM, cn, HOVER_CHIP } from "../../styles/index.ts";
-import { sourceByNumber } from "../citations.ts";
-import { useCopyToast } from "../copy.ts";
+import { isValidElement, type ReactNode } from "react";
+import { Image } from "../../atoms/Image/Image.tsx";
+import { sourceByAnchor } from "../../lib/citations.ts";
+import { MarkdownTable } from "../../markdown/MarkdownTable/MarkdownTable.tsx";
+import { MD } from "../../markdown/md.ts";
+import { slugifyHeading } from "../../markdown/slug.ts";
+import { cn } from "../../styles/cn.ts";
+import { CITE_CHIP_PHANTOM } from "../../styles/fragments.ts";
+import { AiCitationMarker } from "../AiCitationMarker.tsx";
+import type { CitationMap } from "../citations.ts";
+import { citedOrder } from "../citations.ts";
+import { classifyMarkdownHref } from "../urlSafety.ts";
 import type { AiSourceMeta } from "./aiOverview.ts";
-import { CitationChip } from "./citationChips.tsx";
 
 /** The props react-markdown hands to component overrides (hast props, whose
-    shape varies per tag -- hence the index signature). */
+ *  shape varies per tag -- hence the index signature). */
 type MdProps = {
   alt?: string;
   children?: ReactNode;
   className?: string;
   href?: string;
+  id?: string;
   src?: string;
   [key: string]: unknown;
 };
 
-const CODE_BLOCK = MD.pre;
-
-/** A fenced code block with a hover copy button (ZJBlog's code-card
-    language): the shared clipboard+toast path in a corner chip. */
-function CodeBlock({ children }: { children: ReactNode }) {
-  const t = useZjT();
-  const copyToast = useCopyToast();
-  const ref = useRef<HTMLPreElement | null>(null);
-  return (
-    <div className="group relative">
-      <pre className={CODE_BLOCK} ref={ref}>
-        {children}
-      </pre>
-      <button
-        aria-label={t("copy")}
-        className={`absolute end-2 top-2 ${HOVER_CHIP}`}
-        onClick={() => {
-          copyToast(ref.current?.textContent ?? "");
-        }}
-        title={t("copy")}
-        type="button"
-      >
-        <Copy className="size-3.5" />
-      </button>
-    </div>
-  );
+function textOf(node: unknown): string {
+  if (typeof node === "string") return node;
+  if (typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (isValidElement(node)) {
+    return textOf((node.props as { children?: unknown }).children);
+  }
+  return "";
 }
 
-// the family editorial levels (DESIGN.md §5.1): serif, weighted by depth.
-// MODULE LEVEL so the component identity is stable across renders (biome's
-// noComponentHookFactories: a heading factory rebuilt per render remounts
-// every heading subtree on every streaming chunk). An incoming class rides
-// along -- the GFM footnotes' sr-only section label is the one producer,
-// and stripping it would paint an a11y-only heading in full serif
-function MdHeading({ children, className, level }: MdProps & { level: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" }) {
-  const Tag = level as "h3";
+// The family editorial levels (DESIGN.md §5.1) with anchor ids stamped via
+// the shared `slugifyHeading` rule (matches `extractToc` so `AnswerToc` links
+// land). MODULE LEVEL so component identity never rebuilds per render.
+// `node` (HAST) is destructured out and never spread onto the DOM tag.
+function MdHeading({
+  children,
+  className,
+  level,
+  id,
+  node: _node,
+}: MdProps & { level: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" }) {
+  const Tag = level;
+  const slug = slugifyHeading(textOf(children));
+  const resolvedId = id?.trim() ? id : slug || undefined;
   return (
-    <Tag className={cn(MD[level], className)} dir="auto">
+    <Tag className={cn(MD[level], className)} dir="auto" id={resolvedId}>
       {children}
     </Tag>
   );
 }
 
-/** Markdown figure images (remote answer sources): a dead URL swaps to
-    the failed glyph -- same door as every other image site. */
+/** Markdown figure images: `Image` atom (load fade + slot-preserving
+ *  `data-media-failed` tile, no hardcoded English fallback copy) rendering a
+ *  live `<img>` so `LightboxRoot` delegation still finds it. */
 function MdImage({ alt, src }: { alt?: string; src?: string }) {
-  const [failed, markFailed] = useImgFallback(src);
-  return failed ? (
-    <span className="my-2 flex items-center gap-2 rounded-lg border border-line bg-surface-2/60 px-3 py-2 text-xs text-ink-3">
-      <ImageOff aria-hidden="true" className="size-4 shrink-0" />
-      <span className="min-w-0 truncate">{alt || "image unavailable"}</span>
-    </span>
-  ) : (
-    <img alt={alt ?? ""} className={MD.img} loading="lazy" onError={markFailed} src={src} />
-  );
-}
-
-/** The settled ```mermaid fence: the package MermaidBlock (viewport gate,
-    palette watch, print trigger) with the answer-side wiring — the
-    localized figure label, the run palette's wider dark vocabulary
-    (html.black), and the reading-pane lightbox marker. */
-function AnswerMermaidBlock({ chart, lightbox }: { chart: string; lightbox: boolean }) {
-  const t = useZjT();
   return (
-    <MermaidBlock
-      chart={chart}
-      isDark={() =>
-        document.documentElement.classList.contains("dark") || document.documentElement.classList.contains("black")
-      }
-      label={t("ai_figure")}
-      lightbox={lightbox}
+    <Image
+      alt={alt ?? ""}
+      className={MD.img}
+      fallbackClassName={cn(MD.img, "flex items-center gap-2 bg-surface-2 px-3 py-2 text-xs text-ink-3")}
+      src={src ?? ""}
     />
   );
 }
 
+/** Answer markdown component overrides over `Markdown`'s family map.
+ *  `code` and `pre` are INTENTIONALLY omitted: `StreamingBlocks` then renders
+ *  open code fences in canonical `<CodeCard highlight={false}>` `.code-card`
+ *  shells (plain code visible immediately, Shiki once on close) and closed
+ *  fences through `Markdown`'s own `code` mapping (`CodeCard` + native
+ *  `MermaidBlock`/diagram routing + inline `MD.code`). */
 export function markdownComponents(
   meta: AiSourceMeta[],
   onCite: ((index: number) => void) | undefined,
-  settled: boolean,
-  figureLightbox: boolean,
+  _settled: boolean,
+  _figureLightbox: boolean,
+  citationMap?: CitationMap,
 ): Record<string, (props: MdProps) => ReactNode> {
-  const external = ({ children, href }: MdProps) => (
-    <a className={MD.a} href={href} rel="noreferrer" target="_blank">
-      {children}
-    </a>
-  );
+  const orderedGlobals = citationMap ? citedOrder(citationMap) : null;
+  const external = ({ children, href }: MdProps) => {
+    const link = classifyMarkdownHref(href);
+    if (!link) {
+      return <span>{children}</span>;
+    }
+    if (!link.external) {
+      return (
+        <a className={MD.a} href={link.href}>
+          {children}
+        </a>
+      );
+    }
+    return (
+      <a className={MD.a} href={link.href} rel="noopener noreferrer" target="_blank">
+        {children}
+      </a>
+    );
+  };
   return {
     a: ({ children, href }) => {
       const m = /^#ref-(\d+)$/.exec(href ?? "");
       if (!m) {
-        // an in-page anchor (the GFM footnotes' refs and back-refs are the
-        // chain's producers): a plain same-document jump -- external's
-        // target="_blank" would open this very page in a new tab
-        if (href?.startsWith("#")) {
-          return (
-            <a className={MD.a} href={href}>
-              {children}
-            </a>
-          );
-        }
         return external({ children, href });
       }
-      const n = Number.parseInt(m[1] ?? "", 10);
-      if (Number.isNaN(n)) {
+      const anchor = Number.parseInt(m[1] ?? "", 10);
+      if (Number.isNaN(anchor) || anchor <= 0) {
         return external({ children, href });
       }
-      const source = sourceByNumber(meta, n);
+      // Anchors are local slots when a citation map was applied, global `n`
+      // when `citeToLinks` ran without a map.
+      const globalN = orderedGlobals ? (orderedGlobals[anchor - 1] ?? anchor) : anchor;
+      const source = orderedGlobals
+        ? (meta.find((row) => row.n === globalN) ?? sourceByAnchor(meta, anchor))
+        : sourceByAnchor(meta, anchor);
       if (!source) {
-        return <span className={CITE_CHIP_PHANTOM}>[{n}]</span>;
+        return <span className={CITE_CHIP_PHANTOM}>[{globalN}]</span>;
       }
-      // compact [n] whose hover opens the source preview panel
-      return <CitationChip n={n} onCite={onCite} source={source} />;
+      return <AiCitationMarker n={source.n ?? globalN} onCite={onCite} source={source} />;
     },
-    code: ({ className, children }) =>
-      className ? <code className={className}>{children}</code> : <code className={MD.code}>{children}</code>,
-    h1: ({ children, className }) => (
-      <MdHeading className={className} level="h1">
-        {children}
-      </MdHeading>
-    ),
-    h2: ({ children, className }) => (
-      <MdHeading className={className} level="h2">
-        {children}
-      </MdHeading>
-    ),
-    h3: ({ children, className }) => (
-      <MdHeading className={className} level="h3">
-        {children}
-      </MdHeading>
-    ),
-    h4: ({ children, className }) => (
-      <MdHeading className={className} level="h4">
-        {children}
-      </MdHeading>
-    ),
-    h5: ({ children, className }) => (
-      <MdHeading className={className} level="h5">
-        {children}
-      </MdHeading>
-    ),
-    h6: ({ children, className }) => (
-      <MdHeading className={className} level="h6">
-        {children}
-      </MdHeading>
-    ),
-    img: ({ alt, src }) => <MdImage alt={alt} src={src} />,
+    h1: (props: MdProps) => <MdHeading {...props} level="h1" />,
+    h2: (props: MdProps) => <MdHeading {...props} level="h2" />,
+    h3: (props: MdProps) => <MdHeading {...props} level="h3" />,
+    h4: (props: MdProps) => <MdHeading {...props} level="h4" />,
+    h5: (props: MdProps) => <MdHeading {...props} level="h5" />,
+    h6: (props: MdProps) => <MdHeading {...props} level="h6" />,
+    img: ({ alt, src, node: _node }) => <MdImage alt={alt} src={src} />,
     li: ({ children }) => (
       <li className={MD.li} dir="auto">
         {children}
@@ -179,39 +141,15 @@ export function markdownComponents(
         {children}
       </p>
     ),
-    pre: ({ children }) => {
-      // a settled ```mermaid fence becomes the package diagram block --
-      // while the stream is still growing into the fence it stays a code
-      // block (a diagram re-rendered on every chunk reads as flicker);
-      // every other block keeps the mono chrome of the 12px tier
-      const child = Children.toArray(children).find(isValidElement);
-      const props = child?.props as { children?: ReactNode; className?: string } | undefined;
-      if ((props?.className ?? "").includes("language-mermaid")) {
-        if (!settled) {
-          return <pre className={CODE_BLOCK}>{props?.children}</pre>;
-        }
-        // the lightbox follows the reading pane -- the data-zjs-figure
-        // marker is LightboxRoot delegation's entry (the blog side's same
-        // wiring: the Prose mount passes lightbox)
-        return <AnswerMermaidBlock chart={codeTextOf(props?.children)} lightbox={figureLightbox} />;
-      }
-      return <CodeBlock>{children}</CodeBlock>;
-    },
     section: ({ children, className }) =>
-      // the GFM footnotes block (the shared chain's only section
-      // producer): the answer's asides collect at the 0.875em tier under
-      // a hairline, per the §4 footnote area; the sr-only "Footnotes"
-      // label keeps speaking through the heading merge
       className?.includes("footnotes") ? (
         <section className="mt-4 border-t border-line pt-2 text-xs text-ink-2">{children}</section>
       ) : (
         <section className={className}>{children}</section>
       ),
     table: (props: MdProps) => (
-      // Shared MarkdownTable: wide tables scroll inside their own track AND
-      // offer copy-as-Markdown (answers and research reports alike).
       <div dir="auto">
-        <MarkdownTable node={(props as { node?: unknown }).node}>{props.children}</MarkdownTable>
+        <MarkdownTable node={props.node}>{props.children}</MarkdownTable>
       </div>
     ),
   };

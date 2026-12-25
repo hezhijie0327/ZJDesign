@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 
-import { useZjT } from "../i18n/index.ts";
-import { cn } from "../styles/index.ts";
+import { useZjT } from "../i18n/context.tsx";
+import { cn } from "../styles/cn.ts";
 
 export interface CameraPreviewProps {
   /** getUserMedia video constraints; defaults to the user-facing camera */

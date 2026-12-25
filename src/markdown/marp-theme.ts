@@ -51,7 +51,7 @@ section::before {
   left: 88px;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   letter-spacing: -0.01em;
   color: var(--ink);
 }
@@ -76,7 +76,7 @@ h4,
 h5,
 h6 {
   font-family: var(--font-serif);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   letter-spacing: -0.01em;
   line-height: 1.25;
   color: var(--ink);
@@ -115,7 +115,7 @@ a {
 
 strong {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 
 ul,
@@ -242,7 +242,7 @@ section .callout > :last-child {
 }
 
 section .callout-title {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: color-mix(in oklab, var(--callout-color) 45%, var(--ink));
 }
 
@@ -290,7 +290,7 @@ section dl {
 }
 
 section dt {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--ink);
 }
 
@@ -417,7 +417,7 @@ section a[href^="#ref-"] {
   color: var(--accent);
   font-family: var(--font-mono);
   font-size: 0.62em;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   line-height: 1.7;
   text-decoration: none;
 }
@@ -439,7 +439,7 @@ td {
 th {
   border-bottom: 2px solid var(--ink-3);
   color: var(--ink);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 td {

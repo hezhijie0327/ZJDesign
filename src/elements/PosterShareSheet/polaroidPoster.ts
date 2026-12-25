@@ -11,7 +11,18 @@
 // display string arrives via options (package owns no display copy). All
 // cover images must be same-origin (a tainted canvas cannot export).
 
-import { QR_INK } from "../ShareSheet/shareCard.ts";
+import {
+  INK_2,
+  INK_3,
+  LINE,
+  loadImage,
+  MONO,
+  QR_INK,
+  roundRectPath,
+  SANS,
+  SERIF,
+  setTracking,
+} from "../ShareSheet/shareCard.ts";
 
 export interface PolaroidPosterCover {
   src: string;
@@ -59,45 +70,19 @@ const H = 1580;
 const PAD_X = 76;
 export const POLAROID_POSTER_ASPECT = `${W} / ${H}`;
 
-const DESK_BG = "#f3efe6";
+// Exact light token mirrors (canvas JS cannot read CSS custom properties):
+// DESK_BG = --bg, PAPER_BG = --paper, SLOT_BG = --surface, DASH/LINE = --line.
+// MAT_BG stays pure white for the instant-photo print stock.
+const DESK_BG = "#f6f5f2";
 const PAPER_BG = "#fffefb";
 const MAT_BG = "#ffffff";
-const SLOT_BG = "#f7f2e6";
+const SLOT_BG = "#fcfcfa";
 const INK = QR_INK;
-const INK_2 = "#5f5a50";
-const INK_3 = "#686257";
-const LINE = "#e3e0d8";
-const DASH = "#cfc8b8";
+const DASH = "#e3e0d8";
 const ACCENT = "#875b06";
 const ACCENT_STRONG = "#e2b13c";
 const BRAND_DOT = "#e2a318";
 const STAMP_RED = "#b83b2e";
-
-const SERIF =
-  'Georgia, "Times New Roman", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "Noto Serif CJK SC", SimSun, serif';
-const SANS = 'system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
-const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace';
-
-function setTracking(ctx: CanvasRenderingContext2D, value: string): void {
-  const target = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
-  if ("letterSpacing" in ctx) {
-    target.letterSpacing = value;
-  }
-}
-
-function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-}
-
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("poster image failed to load"));
-    img.src = src;
-  });
-}
 
 function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
   if (ctx.measureText(text).width <= maxWidth) {

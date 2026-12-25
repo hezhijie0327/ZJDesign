@@ -7,8 +7,9 @@
     media play buttons. */
 
 import { ArrowDown, ArrowUp, Download, FileText, Film, Magnet, Music } from "lucide-react";
-import { useZjT } from "../i18n/index.ts";
+import { useZjT } from "../i18n/context.tsx";
 import { formatDate, formatFilesize } from "../lib/format.ts";
+import { STRIP_SCROLLER, STRIP_TRACK, stripCellClass } from "./stripLayout.ts";
 import {
   TileBadge,
   TileCell,
@@ -42,17 +43,26 @@ export function FilesGrid({
   globals,
   selected,
   indexOffset = 0,
+  layout = "grid",
 }: {
   results: ResultItem[];
   globals: GlobalData;
   selected?: number;
   /** hotkey indices are page-global: offset by the grid's first result index */
   indexOffset?: number;
+  /** Explicit container shape: "grid" (category page) or "strip" (one-row swipe) */
+  layout?: "grid" | "strip";
 }) {
   const t = useZjT();
   return (
-    <div className="@container">
-      <div className="grid grid-cols-2 gap-x-4 gap-y-8 @sm:grid-cols-3 @[46rem]:grid-cols-4 @5xl:grid-cols-5">
+    <div className={layout === "strip" ? STRIP_SCROLLER : "@container"}>
+      <div
+        className={
+          layout === "strip"
+            ? STRIP_TRACK
+            : "grid grid-cols-2 gap-x-4 gap-y-8 @sm:grid-cols-3 @[46rem]:grid-cols-4 @5xl:grid-cols-5"
+        }
+      >
         {results.map((result, index) => {
           const extension = detectExtension(result.filename || result.title_text);
           const size = formatFilesize(result.filesize ?? result.size);
@@ -70,7 +80,12 @@ export function FilesGrid({
               ? t("torrent_file")
               : t("download");
           return (
-            <TileCell hotkeyIndex={indexOffset + index} key={`${result.url}-${index}`} selected={selected}>
+            <TileCell
+              className={layout === "strip" ? stripCellClass("w-60") : undefined}
+              hotkeyIndex={indexOffset + index}
+              key={`${result.url}-${index}`}
+              selected={selected}
+            >
               <div className="relative aspect-video overflow-hidden rounded-xl border border-line bg-gradient-to-br from-surface-2 to-surface">
                 <span className="absolute left-3 top-3 flex items-center gap-1.5 text-ink-3">
                   <TileIcon result={result} />

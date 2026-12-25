@@ -1,37 +1,36 @@
 import { useId } from "react";
 
-import { cn } from "../styles/index.ts";
+import { cn } from "../styles/cn.ts";
 import { familyGradientId } from "./familyMarkSvg.ts";
-import {
-  FAMILY_MARK_COLORS,
-  FAMILY_MARK_DOT,
-  FAMILY_MARKS,
-  type FamilyMarkKey,
-  type FamilyMarkShape,
-} from "./familyMarks.ts";
+import type { FamilyMarkKey, FamilyMarkShape } from "./familyMarks.ts";
+import { FAMILY_MARK_COLORS, FAMILY_MARK_DOT, FAMILY_MARKS, familyMarkGlyphD } from "./familyMarks.ts";
 
-/** Representative path `d` per product for callers that only need a raw
- *  path string. For rendering family marks ALWAYS pass `<FamilyMark
- *  product="...">` (or `glyph={FAMILY_GLYPHS.x}`) so multi-primitive fill/stroke
- *  artwork renders exactly like `favicons/<product>.svg`. */
+/** Complete canonical path `d` per product (compound subpaths derived directly
+ *  from `FAMILY_MARKS` — magnifier handle, KVM chevron and both design bars
+ *  included). `<FamilyMark glyph={FAMILY_GLYPHS.x}>` resolves via `KNOWN_GLYPHS`
+ *  to the exact multi-primitive favicon artwork (`<FamilyMark product="...">`). */
 export const FAMILY_GLYPHS: Record<FamilyMarkKey, string> = {
-  blog: "M 22 22 H 76 L 22 74 H 56",
-  search: "M 20 42 A 22 22 0 1 1 64 42 A 22 22 0 1 1 20 42 Z",
-  kvm: "M 78 55 V 27 A 11 11 0 0 0 67 16 H 26 A 11 11 0 0 0 15 27 V 63 A 11 11 0 0 0 26 74 H 60",
-  studio: "M 45 14 C 48 34, 58 44, 76 45 C 58 48, 48 58, 45 76 C 42 58, 32 48, 14 45 C 32 44, 42 34, 45 14 Z",
-  design: "M 26 18 H 52 A 8 8 0 0 1 60 26 V 74 A 8 8 0 0 1 52 82 H 26 A 8 8 0 0 1 18 74 V 26 A 8 8 0 0 1 26 18 Z",
+  blog: familyMarkGlyphD("blog"),
+  search: familyMarkGlyphD("search"),
+  kvm: familyMarkGlyphD("kvm"),
+  studio: familyMarkGlyphD("studio"),
+  design: familyMarkGlyphD("design"),
 };
 
-// Older releases exposed single-stroke approximations (oversized lens, magnet
-// outline, hollow bento). Mapping them back to canonical products heals
-// existing `<FamilyMark glyph="...">` call sites on package upgrade.
+// Older releases exposed single-stroke approximations (and incomplete glyph
+// strings missing the search handle / KVM chevron / second design bar).
+// Mapping them back to canonical products heals existing `glyph` call sites.
 const LEGACY_GLYPH_ALIASES: Record<string, FamilyMarkKey> = {
   "M 22 22 H 76 L 22 74 H 56": "blog",
   "M51 16 A35 35 0 1 0 51.01 16 M64 60 L82 78": "search",
+  "M 20 42 A 22 22 0 1 1 64 42 A 22 22 0 1 1 20 42 Z": "search",
+  "M 78 55 V 27 A 11 11 0 0 0 67 16 H 26 A 11 11 0 0 0 15 27 V 63 A 11 11 0 0 0 26 74 H 60": "kvm",
   "M 78 55 V 27 A 11 11 0 0 0 67 16 H 26 A 11 11 0 0 0 15 27 V 63 A 11 11 0 0 0 26 74 H 60 M 32 37 L 45 45 L 32 53":
     "kvm",
+  "M 45 14 C 48 34, 58 44, 76 45 C 58 48, 48 58, 45 76 C 42 58, 32 48, 14 45 C 32 44, 42 34, 45 14 Z": "studio",
   "M25 15 H64 A10 10 0 0 1 74 25 V64 A10 10 0 0 1 64 74 H25 A10 10 0 0 1 15 64 V25 A10 10 0 0 1 25 15 Z M74 54.5 L64 44.5 A6.5 6.5 0 0 0 55 44.5 L25 74 M60 32 L60.01 32":
     "studio",
+  "M 26 18 H 52 A 8 8 0 0 1 60 26 V 74 A 8 8 0 0 1 52 82 H 26 A 8 8 0 0 1 18 74 V 26 A 8 8 0 0 1 26 18 Z": "design",
   "M18 18 H60 V82 H18 Z M70 18 H84 V62 H70 Z": "design",
 };
 

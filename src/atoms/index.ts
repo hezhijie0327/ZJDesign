@@ -1,37 +1,57 @@
 /** atoms tier of the component tree — re-exported through
  *  components/index.ts (the compatibility barrel behind the package's
  *  main entry). */
-export { AnimatedNumber, type AnimatedNumberProps } from "./AnimatedNumber/index.ts";
-export { AutoGrowTextarea } from "./AutoGrowTextarea/index.ts";
-export { Avatar, type AvatarProps, type AvatarSize, type AvatarTone } from "./Avatar/index.ts";
-export {
-  Badge,
-  type BadgeProps,
-  type BadgeTone,
-  type BadgeVariant,
-  StatusChip,
-  type StatusTone,
-} from "./Badge/index.ts";
-export { Button, type ButtonProps } from "./Button/index.ts";
-export { Divider, type DividerProps } from "./Divider/index.ts";
-export { ElapsedTime, type ElapsedTimeProps } from "./ElapsedTime/index.ts";
-export { FaviconMark, type FileType, FileTypeIcon, type FileTypeIconProps, fileTypeOf } from "./Favicon/index.ts";
+
+export type { AnimatedNumberProps } from "./AnimatedNumber/index.ts";
+export { AnimatedNumber } from "./AnimatedNumber/index.ts";
+export type { AvatarProps, AvatarSize, AvatarTone } from "./Avatar/index.ts";
+export { Avatar } from "./Avatar/index.ts";
+export type { BadgeProps, BadgeSize, BadgeTone, BadgeVariant, StatusChipProps, StatusTone } from "./Badge/index.ts";
+export { Badge, StatusChip } from "./Badge/index.ts";
+export type { ButtonProps, ButtonSize, ButtonVariant } from "./Button/index.ts";
+export { Button } from "./Button/index.ts";
+export type { DividerProps } from "./Divider/index.ts";
+export { Divider } from "./Divider/index.ts";
+export type { ElapsedTimeProps } from "./ElapsedTime/index.ts";
+export { ElapsedTime } from "./ElapsedTime/index.ts";
+export type { FaviconProps, FileType, FileTypeIconProps } from "./Favicon/index.ts";
+export { Favicon, FaviconMark, FileTypeIcon, fileTypeOf } from "./Favicon/index.ts";
 export { GripDots } from "./GripDots/index.ts";
-export { Icon, type IconSize } from "./Icon/index.ts";
-export { IconButton, type IconButtonDotTone, type IconButtonProps } from "./IconButton/index.ts";
-export { Image, ImageGrid, type ImageGridItem, type ImageGridProps, type ImageProps } from "./Image/index.ts";
+export type { IconProps, IconSize } from "./Icon/index.ts";
+export { Icon } from "./Icon/index.ts";
+export type { IconButtonDotTone, IconButtonProps, IconButtonSize, IconButtonVariant } from "./IconButton/index.ts";
+export { IconButton } from "./IconButton/index.ts";
+export type { ImageProps } from "./Image/index.ts";
+export { Image } from "./Image/index.ts";
+export type { KbdProps } from "./Kbd/index.ts";
 export { Kbd, ROW_LABEL } from "./Kbd/index.ts";
-export { BareLink, type LinkComponent, type LinkProps } from "./link.tsx";
-export { Meta, type MetaItem, type MetaProps } from "./Meta/index.ts";
-export { Meter, type MeterProps } from "./Meter/index.ts";
+export type { LoadingDotsProps } from "./LoadingDots/index.ts";
+export { LoadingDots } from "./LoadingDots/index.ts";
+export type { BareLinkProps, LinkComponent, LinkProps } from "./link.tsx";
+export { BareLink } from "./link.tsx";
+export type { MetaItem, MetaProps } from "./Meta/index.ts";
+export { Meta } from "./Meta/index.ts";
+export type { MeterProps } from "./Meter/index.ts";
+export { Meter } from "./Meter/index.ts";
+export type { ProgressBarProps } from "./ProgressBar/index.ts";
 export { ProgressBar } from "./ProgressBar/index.ts";
-export { RingProgress, type RingProgressProps } from "./RingProgress/index.ts";
-export { ServiceIcon, type ServiceIconProps } from "./ServiceIcon/index.ts";
-export { Skeleton, type SkeletonProps } from "./Skeleton/index.ts";
-export { Spinner, type SpinnerProps, type SpinnerSize } from "./Spinner/index.ts";
-export { Statistic, type StatisticProps } from "./Statistic/index.ts";
-export { StatTile, type StatTileProps } from "./StatTile/index.ts";
-export { Tag, type TagProps } from "./Tag/index.ts";
-export { cardTilt, seedHash, Tape, type TapeCorner, tapePhysics } from "./Tape/index.ts";
-export { Text, type TextProps, type TextSize, type TextTone, type TextWeight } from "./Text/index.ts";
-export { Typewriter, type TypewriterProps } from "./Typewriter/index.ts";
+export type { RingProgressProps } from "./RingProgress/index.ts";
+export { RingProgress } from "./RingProgress/index.ts";
+export type { ServiceIconProps } from "./ServiceIcon/index.ts";
+export { ServiceIcon } from "./ServiceIcon/index.ts";
+export type { SkeletonProps } from "./Skeleton/index.ts";
+export { Skeleton } from "./Skeleton/index.ts";
+export type { SpinnerProps, SpinnerSize } from "./Spinner/index.ts";
+export { Spinner } from "./Spinner/index.ts";
+export type { StatisticProps } from "./Statistic/index.ts";
+export { Statistic } from "./Statistic/index.ts";
+export type { StatTileProps } from "./StatTile/index.ts";
+export { StatTile } from "./StatTile/index.ts";
+export type { TagProps } from "./Tag/index.ts";
+export { Tag } from "./Tag/index.ts";
+export type { TapeCorner, TapeProps } from "./Tape/index.ts";
+export { cardTilt, seedHash, Tape, tapePhysics } from "./Tape/index.ts";
+export type { TextProps, TextSize, TextTone, TextWeight } from "./Text/index.ts";
+export { Text } from "./Text/index.ts";
+export type { TypewriterProps } from "./Typewriter/index.ts";
+export { Typewriter } from "./Typewriter/index.ts";

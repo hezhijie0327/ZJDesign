@@ -1,1 +1,2 @@
-export { cardTilt, seedHash, Tape, type TapeCorner, tapePhysics } from "./Tape.tsx";
+export type { TapeCorner, TapeProps } from "./Tape.tsx";
+export { cardTilt, seedHash, Tape, tapePhysics } from "./Tape.tsx";

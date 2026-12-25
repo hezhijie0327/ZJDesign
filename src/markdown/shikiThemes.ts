@@ -6,3 +6,31 @@
  *  high-contrast variants clear it on every tier. */
 export const SHIKI_LIGHT = "github-light-high-contrast";
 export const SHIKI_DARK = "github-dark-high-contrast";
+
+/** The highlight languages the family teaches (the ZJBlog whitelist). A
+ *  fence outside the list degrades to the plain block — a new language
+ *  joins here first. Lives beside the shared theme pair so `shiki.ts` and
+ *  `CodeCard.tsx` share ONE list without an import cycle. */
+export const CODE_LANGS = [
+  "bash",
+  "shell",
+  "typescript",
+  "ts",
+  "javascript",
+  "js",
+  "python",
+  "yaml",
+  "go",
+  "dockerfile",
+  "json",
+  "toml",
+  "ini",
+  "css",
+  "batch",
+  "sql",
+  "rust",
+  "java",
+  "c",
+  "cpp",
+  "text",
+] as const;

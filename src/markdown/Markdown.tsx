@@ -14,14 +14,19 @@
 // sanitize schema: tables with colspan, native details/summary, kbd/mark/u/
 // sub/sup, images — the ZJBlog article vocabulary) for TRUSTED content.
 
-import { type JSX, memo, type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ImgHTMLAttributes, type JSX, memo, type ReactNode, useEffect, useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import type { PluggableList } from "unified";
 
-import { LightboxRoot } from "../media/index.ts";
+import { FailedImage } from "../atoms/FailedImage/FailedImage.tsx";
+import { Kbd } from "../atoms/Kbd/Kbd.tsx";
+import { useImgFallback } from "../hooks/useImgFallback.ts";
+import { LightboxRoot } from "../media/LightboxRoot.tsx";
+import { cn } from "../styles/cn.ts";
 import { CodeCard } from "./CodeCard.tsx";
 import { GeoBlock } from "./GeoBlock.tsx";
-import { MarkdownTable, type MarkdownTableLabels, type MarkdownTableProps } from "./MarkdownTable/index.ts";
+import type { MarkdownTableLabels, MarkdownTableProps } from "./MarkdownTable/MarkdownTable.tsx";
+import { MarkdownTable } from "./MarkdownTable/MarkdownTable.tsx";
 import { MarpBlock } from "./MarpBlock.tsx";
 import { codeTextOf, MermaidBlock } from "./MermaidBlock.tsx";
 import { MD } from "./md.ts";
@@ -34,8 +39,10 @@ import {
 } from "./plugins.ts";
 import { rehypeRawAllow } from "./rawHtml.ts";
 import { StlBlock } from "./StlBlock.tsx";
-import { slugifyHeading } from "./slug.ts";
+import { rehypeHeadingIds, slugifyHeading, textOfNode } from "./slug.ts";
 import { rehypeStreamChars } from "./streamChars.ts";
+
+export { slugifyHeading } from "./slug.ts";
 
 /** Module-level singleton: a stable identity for the mapping — a fresh
  *  object per render makes react-markdown rebuild the whole tree on every
@@ -51,27 +58,50 @@ const FAMILY_MAP_LIGHTBOX: Record<string, (props: Record<string, unknown>) => Re
 const MATH_FENCE = /\$\$|^```math/m;
 const DIAGRAM_LANGS = /^(language-)?(mermaid|sequence|flow|geojson|topojson|stl|plantuml|marp|deck)(-nobasemap)?$/;
 
-/** A heading with its anchor id stamped (the slugifyHeading rule — the
- *  same ids extractToc derives, so the reading pane's TOC links land). */
+/** A heading with its anchor id stamped (rehypeHeadingIds stamps deduplicated
+ *  ids on the HAST tree — the exact ids extractToc derives, so TOC links land
+ *  even on repeated heading labels; standalone buildFamilyMap fallback keeps
+ *  the pure slugifyHeading rule). */
 function heading(tag: "h1" | "h2" | "h3" | "h4" | "h5" | "h6", cls: string) {
   return ((props: Record<string, unknown>) => {
     const Tag = tag;
-    const text = toStringChildren(props.children);
+    const id = typeof props.id === "string" && props.id ? props.id : slugifyHeading(textOfNode(props.children));
     return (
-      <Tag className={cls} id={slugifyHeading(text)}>
+      <Tag className={cls} id={id}>
         {props.children as ReactNode}
       </Tag>
     );
   }) as (props: Record<string, unknown>) => ReactNode;
 }
 
-function toStringChildren(node: unknown): string {
-  if (typeof node === "string") return node;
-  if (Array.isArray(node)) return node.map(toStringChildren).join("");
-  if (node !== null && typeof node === "object" && "props" in node) {
-    return toStringChildren((node as { props: { children?: unknown } }).props.children);
+/** Inline markdown figure image: bare `<img>` while loading/loaded so inline
+ *  `<p>` flow and `LightboxRoot` `closest("img")` delegation keep working, and
+ *  the phrasing-safe `FailedImage` `<span>` tile on failure. Rides the shared
+ *  `useImgFallback` state machine (src-change reset, grace/rearm) and forwards
+ *  every pass-through attribute (`width`/`height`/`data-*`/`title`) except the
+ *  HAST `node` and the editorial class. */
+function MarkdownImage(props: Record<string, unknown>) {
+  const { node: _node, className, src, alt, ...rest } = props;
+  const srcStr = typeof src === "string" && src ? src : undefined;
+  const altStr = typeof alt === "string" ? alt : "";
+  const [failed, markFailed, imgRef] = useImgFallback(srcStr);
+  if (failed) {
+    return (
+      <FailedImage alt={altStr} caption className="my-3 min-h-24 w-full max-w-full rounded-card border border-line" />
+    );
   }
-  return "";
+  return (
+    <img
+      decoding="async"
+      loading="lazy"
+      {...(rest as ImgHTMLAttributes<HTMLImageElement>)}
+      alt={altStr}
+      className={cn(MD.img, typeof className === "string" ? className : undefined)}
+      onError={markFailed}
+      ref={imgRef}
+      src={srcStr}
+    />
+  );
 }
 
 export interface MarkdownProps {
@@ -132,8 +162,9 @@ export const Markdown = memo(function Markdown({
   // passing the tuple itself lands as an empty preset and crashes unified
   const remarkPlugins = useMemo(() => (math ? [...math[0], ...sharedRemark] : sharedRemark), [math, sharedRemark]);
   const rehypePlugins = useMemo<PluggableList>(() => {
-    const base = allowHtml ? [...(math?.[1] ?? []), ...rehypeRawAllow] : (math?.[1] ?? []);
-    return streamChars ? [...base, rehypeStreamChars] : base;
+    const base = allowHtml ? [...(math?.[1] ?? []), ...rehypeRawAllow] : [...(math?.[1] ?? [])];
+    const withIds: PluggableList = [...base, rehypeHeadingIds];
+    return streamChars ? [...withIds, rehypeStreamChars] : withIds;
   }, [math, allowHtml, streamChars]);
 
   const familyMap = lightbox ? FAMILY_MAP_LIGHTBOX : FAMILY_MAP;
@@ -290,37 +321,31 @@ export function buildFamilyMap(
     // compile to it) and colspan/rowspan ride the raw-HTML subset — the cell
     // mapping keeps every attribute, the class stays the family recipe
     th: ((props: Record<string, unknown>) => {
-      const Tag = "th" as "th";
-      const { children, className: _drop, ...rest } = props;
+      const { node: _node, children, className: _drop, ...rest } = props;
       return (
-        <Tag className={MD.th} {...(rest as object)}>
+        <th className={MD.th} {...(rest as object)}>
           {children as ReactNode}
-        </Tag>
+        </th>
       );
     }) as (props: Record<string, unknown>) => ReactNode,
     td: ((props: Record<string, unknown>) => {
-      const Tag = "td" as "td";
-      const { children, className: _drop, ...rest } = props;
+      const { node: _node, children, className: _drop, ...rest } = props;
       return (
-        <Tag className={MD.td} {...(rest as object)}>
+        <td className={MD.td} {...(rest as object)}>
           {children as ReactNode}
-        </Tag>
+        </td>
       );
     }) as (props: Record<string, unknown>) => ReactNode,
     dt: styled("dt", MD.dt),
     dd: styled("dd", MD.dd),
     mark: styled("mark", MD.mark),
-    kbd: styled("kbd", MD.kbd),
+    kbd: ((props: Record<string, unknown>) => <Kbd as="kbd">{props.children as ReactNode}</Kbd>) as (
+      props: Record<string, unknown>,
+    ) => ReactNode,
     table: (tableLabels
       ? (props: Record<string, unknown>) => <MarkdownTable {...(props as MarkdownTableProps)} labels={tableLabels} />
       : MarkdownTable) as (props: Record<string, unknown>) => ReactNode,
-    img: ((props: Record<string, unknown>) => {
-      const Tag = "img" as "img";
-      const { className: _drop, ...rest } = props;
-      return (
-        <Tag className={MD.img} {...(rest as object)} alt={String(props.alt ?? "")} src={String(props.src ?? "")} />
-      );
-    }) as (props: Record<string, unknown>) => ReactNode,
+    img: MarkdownImage as (props: Record<string, unknown>) => ReactNode,
     video: (props) => {
       const Tag = "video" as "video";
       return (

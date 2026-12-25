@@ -42,10 +42,10 @@ export function useImgFallback(
 ): readonly [
   boolean,
   () => void,
-  (img: HTMLImageElement | null) => void,
+  (img: HTMLImageElement | null) => (() => void) | undefined,
   /** the image has fired load (the fade-in / placeholder-slot signal) */
   boolean,
-  /** bind to the img's onLoad — it clears the grace clock */
+  /** bind to the img's onLoad — it clears the grace clock (also wired by ref) */
   (loaded: boolean) => void,
 ] {
   const [failed, setFailed] = useState(!src);
@@ -53,9 +53,19 @@ export function useImgFallback(
   // the request has actually started: a lazy img outside the viewport has
   // not started anything, and its wait must not read as a hung request
   const [started, setStarted] = useState(false);
+  // Reset state synchronously when the source changes (derived-state reset
+  // during render, before DOM commit) so a failed slot mounts the new <img>
+  // immediately instead of latching the previous failure forever.
+  const [prevSrc, setPrevSrc] = useState(src);
+  if (prevSrc !== src) {
+    setPrevSrc(src);
+    setFailed(!src);
+    setLoaded(false);
+    setStarted(false);
+  }
   const graceMs = options?.graceMs;
   // the grace clock: armed only once the request is in flight, cleared by
-  // either outcome (markFailed / markLoaded)
+  // either outcome (markFailed / markLoaded — wired by ref as well as onLoad)
   useEffect(() => {
     if (graceMs === undefined || loaded || failed || !started) {
       return;
@@ -64,19 +74,35 @@ export function useImgFallback(
     return () => window.clearTimeout(timer);
   }, [failed, graceMs, loaded, started]);
   const markFailed = useCallback(() => setFailed(true), []);
-  const markLoaded = useCallback(() => setLoaded(true), []);
+  const markLoaded = useCallback((_loaded?: boolean) => setLoaded(true), []);
   const ref = useCallback((img: HTMLImageElement | null) => {
-    if (img) {
-      rearmSettledImage(img);
+    if (!img) {
+      return undefined;
+    }
+    rearmSettledImage(img);
+    const onLoadStart = () => setStarted(true);
+    const onLoad = () => {
+      setLoaded(true);
+      setStarted(true);
+    };
+    // Bind load + loadstart on the element itself so graceMs clears even for
+    // callers that only destructure [failed, markFailed, ref] and never wire
+    // onLoad (previously loaded favicons expired into fallback after graceMs!).
+    img.addEventListener("loadstart", onLoadStart);
+    img.addEventListener("load", onLoad);
+    if (img.complete && img.naturalWidth > 0 && img.getAttribute("src")) {
+      setLoaded(true);
+      setStarted(true);
+    } else if (img.currentSrc !== "") {
       // a request already in flight (a cached eager hit settled before the
       // ref ran) shows a non-empty currentSrc; a lazy img still waiting for
-      // the viewport arms here and starts its grace when the fetch begins
-      if (img.currentSrc !== "") {
-        setStarted(true);
-      } else {
-        img.addEventListener("loadstart", () => setStarted(true), { once: true });
-      }
+      // the viewport arms when the fetch begins
+      setStarted(true);
     }
+    return () => {
+      img.removeEventListener("loadstart", onLoadStart);
+      img.removeEventListener("load", onLoad);
+    };
   }, []);
   return [failed || !src, markFailed, ref, loaded, markLoaded] as const;
 }

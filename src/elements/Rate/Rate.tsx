@@ -1,7 +1,8 @@
 import { Star } from "lucide-react";
-import { useState } from "react";
+import { type KeyboardEvent, useState } from "react";
 
-import { cn } from "../../styles/index.ts";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
 
 export interface RateProps {
   /** Controlled value (uncontrolled when omitted — defaultValue seeds it) */
@@ -19,10 +20,13 @@ export interface RateProps {
   label?: string;
 }
 
-/** Paper rate: the star row with the highlighter gold — filled stars are the
- *  marker sweep, the hover preview fills right up to the pointer, and the
- *  active star sits a hair larger (the pressed-feel). Read-only renders the
- *  plain gold row. */
+/** Paper rate: ONE focusable `role="slider"` element owning `tabIndex`,
+ *  Arrow/Home/End keyboard stepping and `aria-valuemin`/`max`/`now` — the
+ *  stars themselves are `aria-hidden` spans (never unnamed `<button>`s
+ *  trapped inside a slider role). Colors use `text-accent` (AA text accent)
+ *  for filled stars and solid `text-ink-3` for unfilled stars (never the
+ *  1.2:1 `text-line` or fill-token `text-accent-strong`). Read-only renders
+ *  `role="img"` with no tab stop. */
 export function Rate({
   value,
   defaultValue = 0,
@@ -33,44 +37,79 @@ export function Rate({
   className,
   label,
 }: RateProps) {
+  const t = useZjT();
   const [inner, setInner] = useState(defaultValue);
   const [hover, setHover] = useState<number | null>(null);
   const current = value ?? inner;
   const shown = hover ?? current;
+  const accessibleLabel = label ?? t("score");
   const commit = (next: number) => {
-    if (value === undefined) setInner(next);
-    onChange?.(next);
+    const clamped = Math.max(0, Math.min(count, next));
+    if (value === undefined) setInner(clamped);
+    onChange?.(clamped);
   };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (readOnly) return;
+    let next: number | null = null;
+    switch (event.key) {
+      case "ArrowRight":
+      case "ArrowUp":
+        next = Math.min(count, current + 1);
+        break;
+      case "ArrowLeft":
+      case "ArrowDown":
+        next = Math.max(0, current - 1);
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = count;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    commit(next);
+  };
+
   return (
     <div
-      aria-label={label}
-      className={cn("inline-flex items-center gap-0.5", className)}
+      aria-label={accessibleLabel}
+      aria-valuemax={readOnly ? undefined : count}
+      aria-valuemin={readOnly ? undefined : 0}
+      aria-valuenow={readOnly ? undefined : Math.max(0, Math.min(count, current))}
+      className={cn(
+        "inline-flex items-center gap-0.5 rounded-full outline-none",
+        !readOnly && "focus-visible:ring-2 focus-visible:ring-accent/25",
+        className,
+      )}
+      onKeyDown={onKeyDown}
       onPointerLeave={() => setHover(null)}
       role={readOnly ? "img" : "slider"}
-      {...(readOnly ? {} : { "aria-valuemax": count, "aria-valuemin": 0, "aria-valuenow": current })}
+      tabIndex={readOnly ? -1 : 0}
     >
       {Array.from({ length: count }, (_, i) => i + 1).map((n) => (
-        <button
-          aria-hidden={readOnly || undefined}
-          className={cn(
-            "transition-transform dur-base ease-spring",
-            readOnly ? "pointer-events-none" : "hover:scale-110",
-            n <= shown ? "text-accent-strong" : "text-line",
-          )}
+        <span
+          aria-hidden="true"
+          className={cn("inline-flex transition-colors dur-base", !readOnly && "cursor-pointer")}
           key={n}
           onClick={() => {
             if (readOnly) return;
-            const next = allowClear && n === current ? 0 : n;
-            commit(next);
+            commit(allowClear && n === current ? 0 : n);
           }}
           onPointerEnter={() => {
             if (!readOnly) setHover(n);
           }}
-          tabIndex={readOnly ? -1 : 0}
-          type="button"
         >
-          <Star className={cn("size-4", n <= shown ? "fill-accent-strong" : "fill-transparent")} />
-        </button>
+          <Star
+            className={cn(
+              "size-4 transition-colors dur-base",
+              n <= shown ? "fill-current text-accent" : "fill-transparent text-ink-3",
+            )}
+          />
+        </span>
       ))}
     </div>
   );

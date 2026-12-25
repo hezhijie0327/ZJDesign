@@ -562,7 +562,3 @@ export function holdBackTail(markdown: string, settled: boolean): string {
   }
   return markdown;
 }
-
-/** The inline-code chip for the HTML-STRING renderers (the MD.code recipe
-    at string scale -- react-markdown is not available to one-line chrome
-    like the intent narration or the run title). */

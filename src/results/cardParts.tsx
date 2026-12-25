@@ -9,32 +9,29 @@ import {
   ExternalLink,
   Eye,
   ImageOff,
-  Music,
   Play,
   Server,
   User,
 } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
-import { newTabLinkProps } from "../ai/url.ts";
-import { FaviconMark } from "../atoms/Favicon/index.ts";
-import { Skeleton } from "../atoms/Skeleton/index.ts";
-import { CapChip } from "../elements/CapList/index.ts";
-import { Collapse } from "../elements/Collapse/index.ts";
-import { useCapExpand, useImgFallback } from "../hooks/index.ts";
-import { useZjT } from "../i18n/index.ts";
+import { Badge } from "../atoms/Badge/Badge.tsx";
+import { Button } from "../atoms/Button/Button.tsx";
+import { Favicon } from "../atoms/Favicon/Favicon.tsx";
+import { FaviconMark } from "../atoms/Favicon/FaviconMark.tsx";
+import { Image } from "../atoms/Image/Image.tsx";
+import { Skeleton } from "../atoms/Skeleton/Skeleton.tsx";
+import { CapChip } from "../elements/CapList/CapChip.tsx";
+import { Collapse } from "../elements/Collapse/Collapse.tsx";
+import { useCapExpand } from "../hooks/useCapExpand.ts";
+import { useZjT } from "../i18n/context.tsx";
 import { formatDate, formatLength, formatScore } from "../lib/format.ts";
-import { type LightboxItem, LightboxViewer } from "../media/index.ts";
-import {
-  CARD_FLAT,
-  CHIP_HOVER,
-  CHIP_TOUCH,
-  cn,
-  ICON_TILE_SOFT,
-  MEDIA_FAILED,
-  META_ROW,
-  PILL,
-  TILE_BADGE,
-} from "../styles/index.ts";
+import { newTabLinkProps } from "../lib/url.ts";
+import { AudioPlayer } from "../media/AudioPlayer.tsx";
+import type { LightboxItem } from "../media/Lightbox.tsx";
+import { LightboxViewer } from "../media/Lightbox.tsx";
+import { MediaEmbed } from "../media/MediaEmbed.tsx";
+import { cn } from "../styles/cn.ts";
+import { CARD_FLAT, CHIP_HOVER, CHIP_TOUCH, META_ROW, PILL, TILE_BADGE } from "../styles/fragments.ts";
 import { useCacheUrl } from "./CacheUrlProvider.tsx";
 import type { GlobalData, ResultItem } from "./types.ts";
 
@@ -67,27 +64,6 @@ export function ResultLink({
   );
 }
 
-function Favicon({ result }: { result: ResultItem }) {
-  // graceMs: a resolver 404 / a dead host must land on the mark, never on
-  // the browser's broken-image placeholder (some engines settle the request
-  // without firing error)
-  const [failed, markFailed, ref] = useImgFallback(result.favicon, { graceMs: 8000 });
-  if (failed) {
-    return <FaviconMark address={result.url} className="size-4 shrink-0 text-ink-3" />;
-  }
-  return (
-    <img
-      alt=""
-      className="size-4 shrink-0 rounded-sm object-contain"
-      decoding="async"
-      loading="lazy"
-      onError={markFailed}
-      ref={ref}
-      src={result.favicon}
-    />
-  );
-}
-
 export function PrettyUrl({ result, globals }: { result: ResultItem; globals: GlobalData }) {
   if (!result.pretty_url || result.pretty_url.length === 0) {
     return null;
@@ -98,7 +74,14 @@ export function PrettyUrl({ result, globals }: { result: ResultItem; globals: Gl
       globals={globals}
       result={result}
     >
-      <Favicon result={result} />
+      <Favicon
+        address={result.url}
+        className="size-4 rounded-sm object-contain"
+        fallbackClassName="size-4 text-ink-3"
+        fallbackIcon={<FaviconMark address={result.url} className="size-4 shrink-0 text-ink-3" />}
+        graceMs={8000}
+        src={result.favicon}
+      />
       <span className="truncate" dir="ltr">
         {result.pretty_url.join("")}
       </span>
@@ -164,31 +147,25 @@ export function MetaLine({ result }: { result: ResultItem }) {
     <div className={cn(META_ROW, "mt-0 min-h-5 gap-x-3 text-xs text-ink-3")}>
       {bits}
       {result.metadata ? (
-        <span className="rounded bg-accent-soft px-1.5 py-0.5 text-accent" dir="auto">
+        <Badge tone="accent" variant="soft" size="xs">
           {result.metadata}
-        </span>
+        </Badge>
       ) : null}
     </div>
   );
 }
 
 /** Unified engine attribution for EVERY view: [score] [first engine] [+N],
-    expanding inline on demand.  The score leads as a tabular pill; the
-    first pill's title always carries the full engine list.  `tone="dark"`
-    renders the fixed-dark chip language of the image lightbox. */
-export function EnginesLine({
-  result,
-  leading,
-  compact = false,
-  tone = "light",
-}: {
+    expanding inline on demand. Passive chips are `Badge` atoms; the `+N` and
+    cache link are interactive chip links on token fragments. */
+export interface EnginesLineProps {
   result: ResultItem;
   leading?: ReactNode;
   /** tile views: single-line row that swipes horizontally instead of wrapping */
   compact?: boolean;
-  /** light: theme chips (default, also the image lightbox); dark: legacy fixed-dark over-media chips */
-  tone?: "dark" | "light";
-}) {
+}
+
+export function EnginesLine({ result, leading, compact = false }: EnginesLineProps) {
   const t = useZjT();
   const cacheUrl = useCacheUrl();
   // cap-and-expand: the first engine leads, "+N" reveals the rest
@@ -197,49 +174,43 @@ export function EnginesLine({
   if (engines.length === 0 && !leading) {
     return null;
   }
-  const chip =
-    tone === "dark"
-      ? "inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs text-white"
-      : CHIP_TOUCH;
-  const chipHover = tone === "dark" ? "transition-colors hover:text-white" : CHIP_HOVER;
+  const actionChip = cn(CHIP_TOUCH, CHIP_HOVER, "text-ink-2");
   return (
     <div
-      className={`mt-2 flex min-w-0 items-center gap-x-2 text-xs ${
-        tone === "dark" ? "text-white" : "text-ink-3"
-      } ${compact ? "flex-nowrap overflow-hidden" : "flex-wrap gap-y-1"}`}
+      className={cn(
+        "mt-2 flex min-w-0 items-center gap-x-2 text-xs text-ink-3",
+        compact ? "flex-nowrap overflow-hidden" : "flex-wrap gap-y-1",
+      )}
     >
       {typeof result.score === "number" ? (
-        <span className={`${chip} shrink-0 tabular-nums`} title={t("scores")}>
+        <Badge className="shrink-0 tabular-nums" size="xs">
           <Award className="size-3 shrink-0" />
           {formatScore(result.score)}
-        </span>
+        </Badge>
       ) : null}
       {leading}
       {engines.length > 0 ? (
-        // the lead engine truncates inside the row (tiles pin this line to
-        // the tile bottom — it must never overflow the tile edge)
-        <span className={`${chip} min-w-0 max-w-full truncate`} title={engines.join(", ")}>
+        <Badge className="min-w-0 max-w-full" size="xs">
           <Server className="size-3 shrink-0" />
-          {engines[0]}
-        </span>
+          <span className="truncate">{engines[0]}</span>
+        </Badge>
       ) : null}
       {expanded
         ? engines.slice(1).map((engine) => (
-            <span className={`${chip} shrink-0`} key={engine}>
+            <Badge className="shrink-0" key={engine} size="xs">
               <Server className="size-3 shrink-0" />
               {engine}
-            </span>
+            </Badge>
           ))
         : null}
       {hidden > 0 ? (
-        <CapChip className={`${chip} shrink-0 ${chipHover}`} expanded={expanded} hidden={hidden} onToggle={toggle} />
+        <CapChip className={cn(actionChip, "shrink-0")} expanded={expanded} hidden={hidden} onToggle={toggle} />
       ) : null}
       {cacheUrl ? (
         compact ? (
-          // tiles: icon-only so the pinned one-liner never overflows the tile
           <a
             aria-label={t("cached")}
-            className={`${chip} shrink-0 ${chipHover}`}
+            className={cn(actionChip, "shrink-0")}
             href={cacheUrl + result.url}
             {...newTabLinkProps(true)}
             title={t("cached")}
@@ -247,7 +218,7 @@ export function EnginesLine({
             <Archive className="size-3 shrink-0" />
           </a>
         ) : (
-          <a className={`${chip} ${chipHover}`} href={cacheUrl + result.url} {...newTabLinkProps(true)}>
+          <a className={actionChip} href={cacheUrl + result.url} {...newTabLinkProps(true)}>
             <Archive className="size-3 shrink-0" />
             {t("cached")}
           </a>
@@ -270,32 +241,21 @@ export function Thumb({
   lengthDisplay?: string | null;
   eager?: boolean;
 }) {
-  // the shared 12s grace: a hung thumbnail degrades to the placeholder
-  // exactly like the grid tiles (the old local state waited forever)
-  const [failed, markFailed, , loaded, thumbMarkLoaded] = useImgFallback(src || undefined, { graceMs: 12000 });
-  if (failed) {
-    return (
-      <span className={cn(MEDIA_FAILED, "rounded-field", className)}>
-        <ImageOff className="size-4" />
-      </span>
-    );
-  }
+  // the shared 12s grace: a hung thumbnail degrades to the failure tile
+  // (Image atom resets cleanly on src change); eager paints immediately (LCP)
   return (
-    <div className={`relative shrink-0 overflow-hidden rounded-field bg-surface-2 ${className ?? ""}`}>
-      <img
+    <div className={cn("relative shrink-0 overflow-hidden rounded-field bg-surface-2", className)}>
+      <Image
         alt={alt}
-        /* lazy images fade in on load (bg-surface-2 shows through), eager
-           ones paint immediately (LCP) */
-        className={`size-full object-cover transition-opacity dur-base ${eager || loaded ? "opacity-100" : "opacity-0"}`}
-        decoding="async"
-        loading={eager ? "eager" : "lazy"}
-        onError={markFailed}
-        onLoad={() => {
-          thumbMarkLoaded(true);
-        }}
-        src={src}
+        className="size-full object-cover"
+        eager={eager}
+        fade={!eager}
+        fallback={<ImageOff aria-hidden="true" className="size-4" />}
+        fallbackClassName="size-full rounded-none"
+        graceMs={12000}
+        src={src || undefined}
       />
-      {lengthDisplay ? <span className={`bottom-1 right-1 ${TILE_BADGE}`}>{lengthDisplay}</span> : null}
+      {lengthDisplay ? <span className={cn(TILE_BADGE, "bottom-1 right-1")}>{lengthDisplay}</span> : null}
     </div>
   );
 }
@@ -303,7 +263,7 @@ export function Thumb({
 export function ResultArticle({ children, priority, id }: { children: ReactNode; priority?: string; id?: string }) {
   return (
     <article
-      className={cn(RESULT_CARD, priority === "low" && "opacity-70")}
+      className={cn(RESULT_CARD, priority === "low" && "bg-surface-2")}
       data-priority={priority || undefined}
       id={id}
     >
@@ -325,18 +285,18 @@ export function MediaCollapse({
   const panelId = useId();
   return (
     <div>
-      <button
+      <Button
         aria-controls={panelId}
         aria-expanded={open}
-        className={`${PILL} mt-1 gap-1.5 hover:text-ink`}
+        className={cn(PILL, "mt-1 gap-1.5 hover:text-ink")}
         onClick={() => {
           setOpen((prev) => !prev);
         }}
-        type="button"
+        variant="bare"
       >
-        <Play className="size-3.5" />
+        <Play aria-hidden="true" className="size-3.5" />
         {open ? hideLabel : showLabel}
-      </button>
+      </Button>
       {/* unmount after the close animation: folded embeds must not keep
           streaming video/audio */}
       <Collapse className={open ? "mt-2" : ""} id={panelId} open={open} unmountAfterHide>
@@ -352,9 +312,7 @@ export function EmbedFrame({ src }: { src: string }) {
     // the embed grows with the results column (self-marked containment)
     // instead of capping at the list-text width
     <div className="@container max-w-3xl @4xl:max-w-4xl @5xl:max-w-5xl">
-      <div className="aspect-video w-full overflow-hidden rounded-card border border-line bg-black">
-        <iframe allowFullScreen className="size-full" referrerPolicy="origin" src={src} title={t("embedded_content")} />
-      </div>
+      <MediaEmbed className="my-0" lazy={false} src={src} title={t("embedded_content")} />
     </div>
   );
 }
@@ -398,31 +356,23 @@ export function MediaFailedChip() {
   );
 }
 
-export function MediaPreview({ src, video = false }: { src: string; video?: boolean }) {
+export function MediaPreview({ src, video = false, title }: { src: string; video?: boolean; title?: string }) {
+  const t = useZjT();
   const [audioFailed, setAudioFailed] = useState(false);
-  if (video || audioFailed) {
+  if (video) {
     return <EmbedFrame src={src} />;
   }
+  if (audioFailed) {
+    return (
+      <p className="mt-2 text-xs text-danger" role="alert">
+        {t("media_source_unavailable")}
+      </p>
+    );
+  }
   return (
-    <MediaPane
-      className="@4xl:max-w-4xl @5xl:max-w-5xl max-w-3xl"
-      icon={
-        <span className={cn(ICON_TILE_SOFT, "size-9")}>
-          <Music className="size-4.5" />
-        </span>
-      }
-      tone="text-ink"
-    >
-      <audio
-        className="h-9 w-full"
-        controls
-        onError={() => {
-          setAudioFailed(true);
-        }}
-        preload="none"
-        src={src}
-      />
-    </MediaPane>
+    <div className="mt-2 @container max-w-md @4xl:max-w-4xl @5xl:max-w-5xl">
+      <AudioPlayer compact onError={() => setAudioFailed(true)} src={src} title={title ?? t("play")} />
+    </div>
   );
 }
 
@@ -478,7 +428,7 @@ export function ThumbZoomButton({
   const [preview, setPreview] = useState<{ items: LightboxItem[]; index: number } | null>(null);
   return (
     <span className="ms-auto shrink-0 self-start">
-      <button
+      <Button
         aria-label={alt}
         className="group relative block cursor-zoom-in"
         onClick={(event) => {
@@ -486,7 +436,7 @@ export function ThumbZoomButton({
           event.stopPropagation();
           setPreview({ index: 0, items: [{ alt, kind: "img", src }] });
         }}
-        type="button"
+        variant="bare"
       >
         <Thumb
           alt={alt}
@@ -495,7 +445,7 @@ export function ThumbZoomButton({
           lengthDisplay={lengthDisplay}
           src={src}
         />
-      </button>
+      </Button>
       {preview ? (
         <LightboxViewer initialIndex={preview.index} items={preview.items} onClose={() => setPreview(null)} />
       ) : null}

@@ -9,10 +9,18 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { Kbd } from "../../atoms/Kbd/index.ts";
-import { useDialogFocus, useExitPresence, useScrollLock } from "../../hooks/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { CHIP, cn, MENU, META, MODAL_SCRIM } from "../../styles/index.ts";
+
+import { Badge } from "../../atoms/Badge/Badge.tsx";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { Kbd } from "../../atoms/Kbd/Kbd.tsx";
+import { useOverlayPanel } from "../../elements/Drawer/overlayPanel.ts";
+import { SearchBox } from "../../elements/SearchBox/SearchBox.tsx";
+import { useDialogFocus } from "../../hooks/useDialogFocus.ts";
+import { useExitPresence } from "../../hooks/useExitPresence.ts";
+import { useScrollLock } from "../../hooks/useScrollLock.ts";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { MENU, META, MODAL_SCRIM, MODAL_SCRIM_PANEL } from "../../styles/fragments.ts";
 import type { CommandPaletteItem } from "./paletteMatch.ts";
 import { buildContext, highlightParts, matchRank } from "./paletteMatch.ts";
 
@@ -70,10 +78,11 @@ function Highlight({ text, q }: { text: string; q: string }) {
   );
 }
 
-/** Family command palette (Ctrl/⌘+K quick jump): top-anchored MODAL_SCRIM +
- *  strong-glass combobox/listbox (`MENU` + `glass-in`/`glass-out`) with
- *  aria-activedescendant, relevance ranking, single-strip `<mark>` hit
- *  highlighting, 150ms (`DUR.fast`) exit presence, focus trap & shared
+/** Family command palette (Ctrl/⌘+K quick jump): top-anchored modal scrim +
+ *  strong-glass combobox/listbox (`MENU` + `glass-in`/`glass-out`) with the
+ *  TipTap `SearchBox` (`format="text"`, `role="combobox"` + aria-activedescendant
+ *  co-located on wrapper), IME-guarded key navigation, relevance ranking,
+ *  `<mark>` hit highlight, shared overlay-stack Escape/focus trap, and
  *  reference-counted scroll lock. */
 export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem>({
   items: staticItems,
@@ -118,24 +127,35 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
   );
 
   const { render, closing } = useExitPresence(open);
-  const dialogRef = useDialogFocus<HTMLDivElement>(render && !closing);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const overlayPanel = useOverlayPanel();
+  const handleEscape = useCallback(() => {
+    setOpen(false);
+  }, [setOpen]);
+  const dialogRef = useDialogFocus<HTMLDivElement>(render && !closing, {
+    onEscape: handleEscape,
+    escapeEnabled: true,
+  });
+  const inputElRef = useRef<HTMLDivElement | null>(null);
+  const handleEditableRef = useCallback((el: HTMLDivElement | null) => {
+    inputElRef.current = el;
+  }, []);
 
   const [query, setQuery] = useState("");
   const [loadedItems, setLoadedItems] = useState<T[] | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // Focus the search input once the surface actually mounts. `render` flips one
-  // commit after `open` (useExitPresence), so keying on `open` alone races the
-  // portal mount — the rAF fired with the input still null and the dialog
-  // container kept focus. Runs in the same commit as useDialogFocus, declared
-  // after it, so input focus wins over the dialog container fallback (and a
-  // reopen during the exit window re-runs via `open`).
+  // Focus the TipTap contenteditable once the portal surface mounts (`render`
+  // flips one commit after `open`). Runs after useDialogFocus's container
+  // focus and after child TipTap mount effects; rAF fallback covers late init.
   useEffect(() => {
-    if (open && render) {
-      inputRef.current?.focus();
-    }
-  }, [open, render]);
+    if (!open || !render || closing) return;
+    const focusInput = () => {
+      inputElRef.current?.focus();
+    };
+    focusInput();
+    const frame = requestAnimationFrame(focusInput);
+    return () => cancelAnimationFrame(frame);
+  }, [open, render, closing]);
 
   // Clear query after exit animation completes so text never flashes blank mid-fade.
   useEffect(() => {
@@ -148,15 +168,14 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
   // Lock background scroll while mounted (shared reference-counted lock).
   useScrollLock(render);
 
-  // Global Ctrl/⌘+K toggle, Escape close, and optional custom open event.
+  // Global Ctrl/⌘+K toggle and optional custom open event. Escape is owned by
+  // the shared overlay stack (useDialogFocus above) — no window Escape listener
+  // here so Escape never double-fires or bubbles to page handlers.
   useEffect(() => {
     const onKeydown = (e: KeyboardEvent) => {
       if (hotkey && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen(!open);
-      } else if (open && e.key === "Escape") {
-        e.stopPropagation();
-        setOpen(false);
       }
     };
     const onCustomOpen = () => {
@@ -214,7 +233,7 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
       .map((entry) => entry.item);
   }, [source, query, emptyLimit, resultLimit]);
 
-  const active = Math.min(activeIndex, Math.max(results.length - 1, 0));
+  const active = results.length === 0 ? 0 : Math.min(Math.max(activeIndex, 0), results.length - 1);
 
   useEffect(() => {
     if (!render || closing || results.length === 0) return;
@@ -230,14 +249,26 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
     [setOpen, onSelect],
   );
 
-  const onInputKeydown = (e: ReactKeyboardEvent<HTMLInputElement>) => {
+  const onInputKeyDownCapture = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    // CJK IME candidate selection: never preventDefault or select an item on
+    // the composition-confirming Enter/Arrow keypress.
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActiveIndex((i) => Math.min(i + 1, results.length - 1));
+      setActiveIndex((i) => (results.length === 0 ? 0 : Math.min(i + 1, results.length - 1)));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setActiveIndex((i) => Math.max(i - 1, 0));
+      setActiveIndex((i) => Math.max(0, i - 1));
+    } else if (e.key === "Home" && results.length > 0) {
+      e.preventDefault();
+      setActiveIndex(0);
+    } else if (e.key === "End" && results.length > 0) {
+      e.preventDefault();
+      setActiveIndex(results.length - 1);
     } else if (e.key === "Enter") {
+      // Always preventDefault on Enter (even with no match) so TipTap never
+      // inserts a newline and SearchBox never runs its own submit branch
+      // (SearchBox checks `event.defaultPrevented` after our capture hook).
       e.preventDefault();
       const item = results[active];
       if (item) {
@@ -254,7 +285,7 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
     // biome-ignore lint/a11y/noStaticElementInteractions: the scrim itself is the click-to-dismiss affordance (family modal language)
     <div
       className={cn(
-        MODAL_SCRIM,
+        overlayPanel ? MODAL_SCRIM_PANEL : MODAL_SCRIM,
         "items-start pt-[12vh]",
         closing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
       )}
@@ -279,27 +310,33 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
         role="dialog"
         tabIndex={-1}
       >
-        {/* Input */}
-        <div className="flex items-center gap-3 border-b border-line px-4">
+        {/* TipTap combobox input (SearchBox variant="bare": no form, chrome-less
+            on glass with the header hairline carrying the seam) */}
+        <div className="flex items-center gap-3 border-b border-line px-4 py-1.5">
           <Search aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
-          <input
-            aria-activedescendant={results.length > 0 ? `${optionPrefix}-${active}` : undefined}
-            aria-autocomplete="list"
-            aria-controls={listId}
-            aria-expanded="true"
-            aria-label={L.inputLabel}
-            autoComplete="off"
-            className="h-12 min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
-            onChange={(e) => {
-              setQuery(e.target.value);
+          <SearchBox
+            className="min-w-0 flex-1 [&_.zjs-editor]:py-1 [&_.zjs-editor]:text-sm"
+            compact
+            dense
+            editableProps={{
+              role: "combobox",
+              "aria-autocomplete": "list",
+              "aria-expanded": true,
+              "aria-controls": listId,
+              "aria-activedescendant": results.length > 0 ? `${optionPrefix}-${active}` : undefined,
+            }}
+            editableRef={handleEditableRef}
+            format="text"
+            label={L.inputLabel}
+            onChange={(next) => {
+              setQuery(next);
               setActiveIndex(0);
             }}
-            onKeyDown={onInputKeydown}
+            onKeyDownCapture={onInputKeyDownCapture}
             placeholder={L.placeholder}
-            ref={inputRef}
-            role="combobox"
-            type="text"
+            singleLine
             value={query}
+            variant="bare"
           />
           <Kbd>ESC</Kbd>
         </div>
@@ -315,10 +352,10 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
               const q = query.trim();
               const context = buildContext(item, q);
               return (
-                <button
+                <Button
                   aria-selected={i === active}
                   className={cn(
-                    "group flex w-full items-center gap-3 rounded-field px-3 py-2.5 text-left transition-colors dur-fast",
+                    "group flex w-full items-center gap-3 rounded-field px-3 py-2.5 text-start transition-colors dur-fast",
                     i === active ? "bg-accent-soft text-accent" : "bg-transparent hover:bg-surface-2",
                   )}
                   id={`${optionPrefix}-${i}`}
@@ -331,7 +368,7 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
                   }}
                   role="option"
                   tabIndex={-1}
-                  type="button"
+                  variant="bare"
                 >
                   {item.icon}
                   <span className="min-w-0 flex-1">
@@ -350,15 +387,15 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
                     )}
                   </span>
                   {item.badge && (
-                    <span
-                      className={cn(
-                        CHIP,
-                        "shrink-0 font-mono text-xs transition-colors dur-fast",
-                        i === active && "border-accent-strong/40 bg-accent-soft text-accent",
-                      )}
+                    <Badge
+                      className="shrink-0"
+                      mono
+                      size="xs"
+                      tone={i === active ? "accent" : "neutral"}
+                      variant={i === active ? "soft" : "outline"}
                     >
                       {item.badge}
-                    </span>
+                    </Badge>
                   )}
                   <ArrowUpRight
                     aria-hidden="true"
@@ -367,7 +404,7 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
                       i === active ? "text-accent" : "text-ink-3 group-hover:text-accent",
                     )}
                   />
-                </button>
+                </Button>
               );
             })
           )}
@@ -391,6 +428,6 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
         </div>
       </div>
     </div>,
-    document.body,
+    overlayPanel ?? document.body,
   );
 }

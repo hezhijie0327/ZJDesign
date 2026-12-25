@@ -17,9 +17,10 @@
  * transport-recovery machinery lives HERE so every family run rides it.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
-import { KEEPALIVE_INTERVAL_MS, type KeepaliveWorker, startKeepaliveWorker } from "./keepalive.ts";
-import { openWireStream, type WireEventLike, WireStreamError } from "./wireStream.ts";
+import type { KeepaliveWorker } from "./keepalive.ts";
+import { KEEPALIVE_INTERVAL_MS, startKeepaliveWorker } from "./keepalive.ts";
+import type { WireEventLike } from "./wireStream.ts";
+import { openWireStream, WireStreamError } from "./wireStream.ts";
 
 export type WireStreamStatus = "idle" | "connecting" | "live" | "reconnecting" | "closed";
 

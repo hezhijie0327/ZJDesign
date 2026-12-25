@@ -1,4 +1,5 @@
-import { cn } from "../../styles/index.ts";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
 
 export interface HtmlPreviewProps {
   /** The HTML document / fragment to render (sandboxed, no scripts) */
@@ -8,16 +9,19 @@ export interface HtmlPreviewProps {
   title?: string;
 }
 
-/** HtmlPreview: untrusted HTML rendered in a sandboxed iframe (no scripts,
- *  no same-origin) — the pasted-snippet / email-HTML face. */
+/** HtmlPreview: untrusted HTML rendered in a fully sandboxed iframe
+ *  (`sandbox=""` — scripts AND same-origin both blocked, matching the
+ *  documented isolation contract; never `allow-same-origin` on `srcDoc`
+ *  which would let the document reach into the parent origin). */
 export function HtmlPreview({ html, height = 240, className, title }: HtmlPreviewProps) {
+  const t = useZjT();
   return (
     <iframe
-      className={cn("w-full rounded-xl border border-line bg-surface", className)}
-      sandbox="allow-same-origin"
+      className={cn("w-full rounded-card border border-line bg-surface", className)}
+      sandbox=""
       srcDoc={html}
       style={{ height }}
-      title={title ?? "HTML preview"}
+      title={title ?? t("htmlPreview.title")}
     />
   );
 }

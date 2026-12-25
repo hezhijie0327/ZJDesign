@@ -1,9 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
+
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { type CSSProperties, useEffect, useState } from "react";
 
-import { animateScroll, useExitPresence } from "../hooks/index.ts";
-import { useZjT } from "../i18n/index.ts";
-import { cn, GLASS, ICON_BTN } from "../styles/index.ts";
+import { IconButton } from "../atoms/IconButton/IconButton.tsx";
+import { animateScroll } from "../hooks/animateScroll.ts";
+import { useExitPresence } from "../hooks/useExitPresence.ts";
+import { useZjT } from "../i18n/context.tsx";
+import { cn } from "../styles/cn.ts";
+import { GLASS } from "../styles/fragments.ts";
+import { FAB_STACK } from "./fabStack.ts";
 
 export type ScrollDirection = "top" | "bottom";
 
@@ -26,7 +32,8 @@ export interface BackToTopProps {
  *  picks back-to-top or jump-to-bottom, with glass-in / glass-out presence
  *  and reduced-motion `animateScroll`. Defaults to window scrolling;
  *  `visible` + `onJump` let inner scroll containers (ChatList) reuse the
- *  exact same disc without a text label. */
+ *  exact same disc without a text label. Shares `FAB_STACK` bottom offset
+ *  with the TOC collapse FAB so the two never overlap. */
 export function BackToTop({
   direction = "top",
   label,
@@ -68,30 +75,28 @@ export function BackToTop({
   };
 
   return (
-    <button
+    <IconButton
       aria-hidden={closing || undefined}
-      aria-label={text}
       className={cn(
-        ICON_BTN,
         position === "absolute" ? "absolute end-6 z-20" : "fixed end-6 z-40",
         "size-10 rounded-full",
         GLASS,
-        position === "fixed" && (direction === "top" ? "bottom-6" : "bottom-20"),
+        position === "fixed" && FAB_STACK.baseBottom,
         closing ? "animate-glass-out pointer-events-none" : "animate-glass-in",
         className,
       )}
       inert={closing || undefined}
+      label={text}
       onClick={handleClick}
       style={style}
       tabIndex={closing ? -1 : 0}
-      title={text}
-      type="button"
+      variant="ghost"
     >
       {direction === "top" ? (
         <ChevronUp aria-hidden="true" className="size-4" />
       ) : (
         <ChevronDown aria-hidden="true" className="size-4" />
       )}
-    </button>
+    </IconButton>
   );
 }

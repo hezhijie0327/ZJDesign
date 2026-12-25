@@ -1,1 +1,2 @@
-export { Divider, type DividerProps } from "./Divider.tsx";
+export type { DividerProps } from "./Divider.tsx";
+export { Divider } from "./Divider.tsx";

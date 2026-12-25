@@ -2,12 +2,11 @@
 
 import {
   ArrowUpDown,
-  ArrowUpRight,
   BookOpenText,
   Camera,
   Check,
   ChevronsUpDown,
-  Copy,
+  ExternalLink,
   FileDown,
   Globe,
   History,
@@ -25,13 +24,12 @@ import {
   QrCode,
   Smartphone,
 } from "lucide-react";
-import { cn, HOVER_CHIP, META, READ_PANE } from "../../../styles/index.ts";
-import { useCopyToast } from "../../copy.ts";
+import { Badge } from "../../../atoms/Badge/Badge.tsx";
+import { CopyButton } from "../../../elements/CopyButton/CopyButton.tsx";
+import { cn } from "../../../styles/cn.ts";
+import { META, READ_PANE, SURFACE_CELL } from "../../../styles/fragments.ts";
 import type { ToolRowProps } from "../types.ts";
 
-/** Compact label for a read row: host + trimmed path -- the url is
-    what identifies the read (two pages on one site must look different);
-    a malformed url shows as-is. */
 export function pageLabel(url: string | undefined): string {
   if (!url) {
     return "?";
@@ -39,27 +37,17 @@ export function pageLabel(url: string | undefined): string {
   try {
     const parsed = new URL(url);
     const raw = parsed.pathname === "/" ? "" : parsed.pathname + parsed.search;
-    // the raw path is percent-encoded mojibake for CJK queries -- decode
-    // for the human eye (a malformed sequence keeps the raw form)
     let path = raw;
     try {
       path = decodeURIComponent(raw);
     } catch {
-      /* keep the raw form */
+      // keep the raw form
     }
     return parsed.hostname + path;
   } catch {
     return url;
   }
 }
-
-/** The interactive browser session's row: one row per ACTION, each with
-    its own icon, label and rendered result -- the screenshot shows its
-    shot (click to zoom), open/snapshot render the session's interactive
-    element outline, click/type/press/scroll render the page they left
-    the session on, read/wait_user render the reading pane.  The frame
-    images are VOLATILE (never persisted): a replay keeps the trail's
-    text, the live run shows everything. */
 
 export const ACTION_ICONS: Record<string, LucideIcon> = {
   open: Globe,
@@ -88,11 +76,9 @@ export function actionOf(call: ToolRowProps["call"]): string {
   return String((call.args as Record<string, unknown> | undefined)?.action ?? "");
 }
 
-/** The location line: the page a settled action left the session on --
-    title + host/path on a crisp ivory address bar (the browser chrome in
-    miniature, sitting on paper). */
+/** The location line: page title + host/path on a `SURFACE_CELL` address bar. */
 export function LocationLine({ page }: { page: { url: string; title: string } }) {
-  const outbound = /^https?:\/\//.test(page.url);
+  const outbound = /^https?:\/\//i.test(page.url);
   const body = (
     <>
       <Globe aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
@@ -102,19 +88,18 @@ export function LocationLine({ page }: { page: { url: string; title: string } })
       <span className={cn(META, "hidden max-w-[45%] truncate sm:block")} dir="ltr">
         {pageLabel(page.url)}
       </span>
-      {outbound ? <ArrowUpRight aria-hidden="true" className="size-3 shrink-0 text-ink-3" /> : null}
+      {outbound ? <ExternalLink aria-hidden="true" className="size-3 shrink-0 text-ink-3" /> : null}
     </>
   );
-  const cardClass =
-    "mt-1 flex min-w-0 items-center gap-2 rounded-field border border-line/80 bg-surface px-3 py-2 transition-colors dur-base";
+  const cardClass = cn(SURFACE_CELL, "mt-1 flex min-w-0 items-center gap-2 px-3 py-2 transition-colors dur-base");
   if (!outbound) {
     return <div className={cardClass}>{body}</div>;
   }
   return (
     <a
-      className={`${cardClass} hover:border-accent-strong/40`}
+      className={cn(cardClass, "hover:border-accent-strong/40")}
       href={page.url}
-      rel="noreferrer"
+      rel="noopener noreferrer"
       target="_blank"
       title={page.url}
     >
@@ -123,14 +108,10 @@ export function LocationLine({ page }: { page: { url: string; title: string } })
   );
 }
 
-/** The session's interactive-element outline (the model's primary read):
-    one row per element -- ref chip, role, name -- so the user sees
-    exactly what the model sees.  Outline text is untrusted page content:
-    rendered as plain text runs, never HTML.  The corner copy chip (the
-    reading panes' vocabulary) -- an outline is feed material the user
-    may carry elsewhere. */
+/** Session interactive-element outline (untrusted page text rendered as
+ *  plain runs). `pe-10` clearance preserved via `cn` so outline text never
+ *  scrolls under the always-visible corner `CopyButton`. */
 export function BrowserOutline({ snapshot, t }: { snapshot: string; t: ToolRowProps["t"] }) {
-  const copyToast = useCopyToast();
   const lines = snapshot.split("\n");
   const rows = lines.filter((line) => /^(?:f\d+)?e\d+\t/.test(line));
   if (!rows.length) {
@@ -138,7 +119,7 @@ export function BrowserOutline({ snapshot, t }: { snapshot: string; t: ToolRowPr
   }
   return (
     <div className="group relative">
-      <div className={`${READ_PANE} mt-1 max-h-56 space-y-0.5 overflow-y-auto overscroll-contain p-1.5`}>
+      <div className={cn(READ_PANE, "mt-1 max-h-56 space-y-0.5 overflow-y-auto overscroll-contain p-1.5 pe-10")}>
         {lines.map((line, i) => {
           if (line.startsWith("-- frame ")) {
             return (
@@ -155,9 +136,9 @@ export function BrowserOutline({ snapshot, t }: { snapshot: string; t: ToolRowPr
           const role = parts[1] ?? "";
           return (
             <div className="flex min-w-0 items-center gap-2 text-xs" key={`${ref}-${i}`}>
-              <span className="shrink-0 rounded bg-accent-soft px-1.5 py-0.5 font-mono text-xs font-medium leading-4 text-accent">
+              <Badge mono size="xs" tone="accent">
                 {ref}
-              </span>
+              </Badge>
               <span className="w-20 shrink-0 truncate font-mono text-xs text-ink-3">{role}</span>
               <span className="min-w-0 flex-1 truncate text-control text-ink-2" dir="auto">
                 {parts.slice(2).join(" ")}
@@ -166,45 +147,38 @@ export function BrowserOutline({ snapshot, t }: { snapshot: string; t: ToolRowPr
           );
         })}
       </div>
-      <button
-        aria-label={t("copy")}
-        className={`absolute end-2 top-2 ${HOVER_CHIP}`}
-        onClick={() => {
-          copyToast(snapshot);
-        }}
-        title={t("copy")}
-        type="button"
-      >
-        <Copy aria-hidden="true" className="size-3.5" />
-      </button>
+      <CopyButton
+        className="absolute end-2 top-2 bg-surface/90 shadow-card"
+        feedback="toast"
+        label={t("copy")}
+        shape="square"
+        size="sm"
+        value={snapshot}
+      />
     </div>
   );
 }
 
-/** The tab action's rendered result: the session's tab strip as chips --
-    the mirror tab bar's vocabulary at row scale (index badge, title,
-    the active tab in accent). */
+/** The tab action's passive tab strip readout on `Badge` chips. */
 export function TabStripView({ tabs, t }: { tabs: NonNullable<ToolRowProps["call"]["tabs"]>; t: ToolRowProps["t"] }) {
   return (
     <div className="mt-1 flex flex-wrap gap-1">
       {tabs.map((tab) => (
-        <span
-          className={`inline-flex min-w-0 max-w-56 items-center gap-1.5 rounded-field border px-2.5 py-1.5 text-xs ${
-            tab.active ? "border-accent-strong bg-accent-soft text-accent" : "border-line bg-surface text-ink-2"
-          }`}
+        <Badge
+          className="max-w-56"
           key={tab.index}
-          title={tab.url}
+          size="xs"
+          tone={tab.active ? "accent" : "neutral"}
+          variant={tab.active ? "soft" : "outline"}
         >
           <span className="shrink-0 font-mono leading-none">[{tab.index}]</span>
-          <span className="truncate">{tab.title || tab.url}</span>
+          <span className="truncate" title={tab.url}>
+            {tab.title || tab.url}
+          </span>
           {tab.active ? <Check aria-hidden="true" className="size-3 shrink-0" /> : null}
-        </span>
+        </Badge>
       ))}
       <span className="sr-only">{t("ai_browser_act_tab")}</span>
     </div>
   );
 }
-
-/** One step summary's DOCUMENT groups: a multi-index read's per-tab
-    sections, or the single-document shape (url + text) every other step
-    speaks.  Empty unless the step carries readable documents. */

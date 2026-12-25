@@ -7,10 +7,10 @@ import {
   useState,
 } from "react";
 
-import { AutoGrowTextarea } from "../../atoms/AutoGrowTextarea/index.ts";
-import { Button } from "../../atoms/Button/index.ts";
-import { Modal } from "../../elements/Modal/index.ts";
-import { useZjT } from "../../i18n/index.ts";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { Modal } from "../../elements/Modal/Modal.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { ChatFieldEditor } from "../ChatFieldEditor.tsx";
 
 export interface MessageEditDialogLabels {
   title?: string;
@@ -29,6 +29,8 @@ export interface MessageEditDialogProps {
   allowResend?: boolean;
   /** Optional note on the left side of the footer (for example a non-reversible fork warning). */
   notice?: ReactNode;
+  /** Show the TipTap format toolbar on the default editor (default false). */
+  toolbar?: boolean;
   renderEditor?: (ctx: {
     value: string;
     onChange: (next: string) => void;
@@ -38,6 +40,10 @@ export interface MessageEditDialogProps {
   labels?: MessageEditDialogLabels;
 }
 
+/** Modal message editor: snapshot-on-open draft protection, ONE markdown
+ *  TipTap surface by default (lazy-loaded via ChatFieldEditor, matching custom
+ *  TipTap renderEditor slots), Cmd/Ctrl+Enter commit in capture phase BEFORE
+ *  ProseMirror inserts a hard break, and a registerReady gate for custom slots. */
 export function MessageEditDialog({
   open,
   onOpenChange,
@@ -45,6 +51,7 @@ export function MessageEditDialog({
   onSubmit,
   allowResend = false,
   notice,
+  toolbar = false,
   renderEditor,
   labels,
 }: MessageEditDialogProps) {
@@ -86,21 +93,21 @@ export function MessageEditDialog({
     }
   };
 
-  const onEditorKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+  const onEditorKeyDownCapture = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (
       event.key === "Enter" &&
       (event.metaKey || event.ctrlKey) &&
       !composingRef.current &&
       !event.nativeEvent.isComposing &&
-      event.keyCode !== 229
+      event.nativeEvent.keyCode !== 229
     ) {
       event.preventDefault();
+      event.stopPropagation();
       void submit(allowResend ? "resend" : "save");
     }
   };
 
   const submitDisabled = !ready || submitting || draft.trim().length === 0;
-  const compactButtonClass = "h-8 px-3 text-control";
 
   return (
     <Modal
@@ -114,13 +121,13 @@ export function MessageEditDialog({
         <h2 className="text-base font-semibold text-ink">{title}</h2>
         <div
           className="mt-4"
-          onKeyDown={onEditorKeyDown}
-          onCompositionStart={() => {
-            composingRef.current = true;
-          }}
           onCompositionEnd={() => {
             composingRef.current = false;
           }}
+          onCompositionStart={() => {
+            composingRef.current = true;
+          }}
+          onKeyDownCapture={onEditorKeyDownCapture}
         >
           {renderEditor ? (
             renderEditor({
@@ -130,12 +137,17 @@ export function MessageEditDialog({
               autoFocus: true,
             })
           ) : (
-            <AutoGrowTextarea
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              aria-label={title}
-              maxHeight={360}
+            <ChatFieldEditor
               autoFocus
+              className="w-full rounded-field border border-line bg-surface"
+              format="markdown"
+              label={title}
+              maxHeight="360px"
+              minHeight="8rem"
+              onChange={setDraft}
+              singleLine={false}
+              toolbar={toolbar}
+              value={draft}
             />
           )}
         </div>
@@ -147,34 +159,21 @@ export function MessageEditDialog({
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-3">
             {allowResend ? (
-              <Button
-                variant="outline"
-                size="sm"
-                className={compactButtonClass}
-                disabled={submitDisabled}
-                onClick={() => void submit("save")}
-              >
+              <Button disabled={submitDisabled} onClick={() => void submit("save")} size="xs" variant="outline">
                 {saveLabel}
               </Button>
             ) : null}
             {notice ? <div className="text-xs text-ink-3">{notice}</div> : null}
           </div>
           <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              className={compactButtonClass}
-              disabled={submitting}
-              onClick={() => onOpenChange(false)}
-            >
+            <Button disabled={submitting} onClick={() => onOpenChange(false)} size="xs" variant="ghost">
               {labels?.cancel ?? t("chat.cancelEdit")}
             </Button>
             <Button
-              variant="primary"
-              size="sm"
-              className={compactButtonClass}
               disabled={submitDisabled}
               onClick={() => void submit(allowResend ? "resend" : "save")}
+              size="xs"
+              variant="primary"
             >
               {allowResend ? (labels?.resend ?? t("chat.saveAndResend")) : saveLabel}
             </Button>

@@ -9,7 +9,7 @@ import {
   FileVideo,
 } from "lucide-react";
 
-import { cn } from "../../styles/index.ts";
+import { cn } from "../../styles/cn.ts";
 
 export type FileType =
   "pdf" | "doc" | "sheet" | "slide" | "image" | "audio" | "video" | "code" | "archive" | "text" | "file";

@@ -1,6 +1,7 @@
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
-import { cn, MONITOR_BAR, MONITOR_FRAME, MONITOR_WELL } from "../styles/index.ts";
+import { cn } from "../styles/cn.ts";
+import { MONITOR_BAR, MONITOR_FRAME, MONITOR_WELL } from "../styles/fragments.ts";
 
 export interface MonitorFrameProps {
   /** Left slot of the slim top status strip (status chips, mono readouts). */

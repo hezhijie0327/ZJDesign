@@ -1,25 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { Globe, Tag, Truck } from "lucide-react";
-import { Snippet } from "../../elements/ClampReveal/index.ts";
+import { Globe, Tag as TagIcon, Truck } from "lucide-react";
+import { Snippet } from "../../elements/Snippet/Snippet.tsx";
 import { imageAlt } from "../../lib/format.ts";
-import { META_ROW } from "../../styles/index.ts";
-import {
-  type CardProps,
-  EnginesLine,
-  MetaLine,
-  PrettyUrl,
-  ResultArticle,
-  ThumbZoomButton,
-  Title,
-} from "../cardParts.tsx";
+import { cn } from "../../styles/cn.ts";
+import { META_ROW } from "../../styles/fragments.ts";
+import type { CardProps } from "../cardParts.tsx";
+import { EnginesLine, MetaLine, PrettyUrl, ResultArticle, ThumbZoomButton, Title } from "../cardParts.tsx";
 
 export function ProductCard({ result, globals }: CardProps) {
   return (
     <ResultArticle priority={result.priority}>
       <div className="flex gap-4">
         {/* same doctrine as DefaultCard: no thumbnail, no 2xl cap */}
-        <div className={`min-w-0 w-full ${result.thumbnail ? "max-w-2xl" : ""}`}>
+        <div className={cn("min-w-0 w-full", result.thumbnail ? "max-w-2xl" : "")}>
           <PrettyUrl globals={globals} result={result} />
           <div className="mt-1">
             <Title globals={globals} result={result} />
@@ -27,10 +21,10 @@ export function ProductCard({ result, globals }: CardProps) {
           <div className="mt-1">
             <MetaLine result={result} />
           </div>
-          <div className={`${META_ROW} mt-1 gap-x-3`}>
+          <div className={cn(META_ROW, "mt-1 gap-x-3")}>
             {result.price ? (
               <span className="inline-flex items-center gap-1 text-lg font-semibold text-ink">
-                <Tag className="size-4 shrink-0 text-ink-3" />
+                <TagIcon className="size-4 shrink-0 text-ink-3" />
                 {result.price}
               </span>
             ) : null}

@@ -1,14 +1,16 @@
 import { X } from "lucide-react";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useRef } from "react";
 import { createPortal } from "react-dom";
 
-import { IconButton } from "../atoms/IconButton/index.ts";
+import { IconButton } from "../atoms/IconButton/IconButton.tsx";
 import { useOverlayPanel } from "../elements/Drawer/overlayPanel.ts";
-import { PanelHeader } from "../elements/PanelHeader/index.ts";
-import { useDialogFocus, useExitPresence } from "../hooks/index.ts";
+import { PanelHeader } from "../elements/PanelHeader/PanelHeader.tsx";
+import { useDialogFocus } from "../hooks/useDialogFocus.ts";
+import { useExitPresence } from "../hooks/useExitPresence.ts";
 import { useScrollLock } from "../hooks/useScrollLock.ts";
-import { useZjT } from "../i18n/index.ts";
-import { cn, SHEET } from "../styles/index.ts";
+import { useZjT } from "../i18n/context.tsx";
+import { cn } from "../styles/cn.ts";
+import { SCRIM, SHEET } from "../styles/fragments.ts";
 
 export interface MobileSheetProps {
   open: boolean;
@@ -33,12 +35,12 @@ export interface MobileSheetProps {
 }
 
 /** Mobile bottom sheet (DESIGN.md §6 / §10): menu sheets ride the strong-glass
- *  `SHEET` fragment on `z-90` over a `bg-scrim-modal` scrim (`z-60`, never
- *  `bg-ink/*`), content sheets ride cotton paper (`bg-paper rounded-t-sheet`).
- *  `useExitPresence(open)` runs the `dur-fast` `glass-out`/`fade-out` exit
- *  with `inert` + `pointer-events-none` (skipped immediately when motion is
- *  disallowed); `useScrollLock` and `useDialogFocus` guard modal focus and
- *  body scroll. Safe-area bottom inset rides `SHEET` / `pb-safe`. */
+ *  `SHEET` fragment on `z-90` with `glass-in`/`glass-out` over a `SCRIM` scrim,
+ *  content sheets ride cotton paper (`bg-paper rounded-t-sheet`) with the
+ *  `paper-in`/`paper-out` voice. Outer dialog is `overflow-visible` so the
+ *  shadow is never clipped; an inner `rounded-t-sheet` scroller owns scroll.
+ *  Escape rides `useDialogFocus` over the shared overlay stack (topmost layer
+ *  only — nested sheets never close the dialog behind them). */
 export function MobileSheet({
   open,
   onClose,
@@ -54,20 +56,17 @@ export function MobileSheet({
   const t = useZjT();
   const { render, closing } = useExitPresence(open);
   const overlayPanel = useOverlayPanel();
-  const panelRef = useDialogFocus<HTMLDivElement>(render && !closing);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const closingRef = useRef(closing);
+  closingRef.current = closing;
+  const panelRef = useDialogFocus<HTMLDivElement>(render && !closing, {
+    onEscape: () => {
+      if (!closingRef.current) onCloseRef.current();
+    },
+    escapeEnabled: true,
+  });
   useScrollLock(render && !closing);
-
-  useEffect(() => {
-    if (!render || closing) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        onClose();
-      }
-    };
-    document.addEventListener("keydown", onKey, true);
-    return () => document.removeEventListener("keydown", onKey, true);
-  }, [render, closing, onClose]);
 
   if (!render) return null;
 
@@ -79,8 +78,9 @@ export function MobileSheet({
       <div
         aria-hidden="true"
         className={cn(
+          SCRIM,
           container || !overlayPanel ? "fixed" : "absolute",
-          "inset-0 z-60 bg-scrim-modal backdrop-blur-scrim",
+          "inset-0 z-60",
           closing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
         )}
         onMouseDown={() => {
@@ -93,42 +93,44 @@ export function MobileSheet({
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
-        inert={closing}
+        inert={closing || undefined}
         className={cn(
           contentVariant
-            ? "fixed inset-x-0 bottom-0 z-90 max-h-[85dvh] overflow-y-auto rounded-t-sheet bg-paper pb-safe text-ink shadow-pop"
-            : cn(SHEET, "max-h-[85dvh] overflow-y-auto"),
+            ? "fixed inset-x-0 bottom-0 z-90 flex max-h-[85dvh] flex-col overflow-visible rounded-t-sheet bg-paper text-ink shadow-pop"
+            : cn(SHEET, "flex max-h-[85dvh] flex-col overflow-visible"),
           closing
-            ? cn("pointer-events-none", contentVariant ? "animate-fade-out" : "animate-glass-out")
+            ? cn("pointer-events-none", contentVariant ? "animate-paper-out" : "animate-glass-out")
             : contentVariant
-              ? "animate-fade-in"
+              ? "animate-paper-in"
               : "animate-glass-in",
           className,
         )}
       >
-        {title ? (
-          <PanelHeader
-            className="sticky top-0 z-10"
-            title={title}
-            onClose={() => {
-              if (!closing) onClose();
-            }}
-            closeLabel={closeLabel ?? t("misc.close")}
-          />
-        ) : showClose ? (
-          <div className="flex items-center justify-end px-3 pt-2">
-            <IconButton
-              data-dialog-close=""
-              label={closeLabel ?? t("misc.close")}
-              onClick={() => {
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-t-sheet">
+          {title ? (
+            <PanelHeader
+              className="sticky top-0 z-10"
+              title={title}
+              onClose={() => {
                 if (!closing) onClose();
               }}
-            >
-              <X aria-hidden="true" className="size-4.5" />
-            </IconButton>
-          </div>
-        ) : null}
-        {children}
+              closeLabel={closeLabel ?? t("misc.close")}
+            />
+          ) : showClose ? (
+            <div className="flex items-center justify-end px-3 pt-2">
+              <IconButton
+                data-dialog-close=""
+                label={closeLabel ?? t("misc.close")}
+                onClick={() => {
+                  if (!closing) onClose();
+                }}
+              >
+                <X aria-hidden="true" className="size-4.5" />
+              </IconButton>
+            </div>
+          ) : null}
+          {children}
+        </div>
       </div>
     </>,
     container ?? overlayPanel ?? document.body,

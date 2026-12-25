@@ -1,11 +1,12 @@
 import { MoreHorizontal } from "lucide-react";
-import { useRef, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 
-import { IconButton } from "../atoms/IconButton/index.ts";
-import { Tooltip } from "../elements/Tooltip/index.ts";
-import { useZjT } from "../i18n/index.ts";
-import { cn } from "../styles/index.ts";
-import { ChatMenu, type ChatMenuItem, resolveChatMenuItems } from "./ChatMenu/index.ts";
+import { IconButton } from "../atoms/IconButton/IconButton.tsx";
+import { Tooltip } from "../elements/Tooltip/Tooltip.tsx";
+import { useZjT } from "../i18n/context.tsx";
+import { cn } from "../styles/cn.ts";
+import type { ChatMenuItem } from "./ChatMenu/ChatMenu.tsx";
+import { ChatMenu, resolveChatMenuItems } from "./ChatMenu/ChatMenu.tsx";
 
 export type ChatAction = ChatMenuItem;
 
@@ -20,6 +21,9 @@ export interface ChatActionsProps {
   moreLabel?: string;
   /** notified whenever the overflow menu open state changes */
   onOpenChange?: (open: boolean) => void;
+  /** Optional header block inside the overflow ChatMenu (e.g. regenerate
+   *  suggestion input). Function form receives a close callback for the menu. */
+  overflowHeader?: ReactNode | ((close: () => void) => ReactNode);
   className?: string;
 }
 
@@ -36,11 +40,13 @@ export function ChatActions({
   overflowItems,
   moreLabel,
   onOpenChange,
+  overflowHeader,
   className,
 }: ChatActionsProps) {
   const t = useZjT();
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLButtonElement | null>(null);
+  const menuId = useId();
 
   const setMenuOpen = (next: boolean) => {
     setMoreOpen(next);
@@ -55,7 +61,7 @@ export function ChatActions({
         )
       : items.slice(0, start).filter((item) => item.type !== "divider");
   const overflow =
-    overflowItems !== undefined ? resolveChatActions(overflowItems) : resolveChatActions(items.slice(start));
+    overflowItems !== undefined ? resolveChatMenuItems(overflowItems) : resolveChatMenuItems(items.slice(start));
 
   if (visible.length === 0 && overflow.length === 0) return null;
 
@@ -75,7 +81,7 @@ export function ChatActions({
         ) : (
           <Tooltip content={item.label} key={item.key}>
             <IconButton
-              active={item.active}
+              active={item.active ? true : undefined}
               className={cn(item.danger && "text-danger hover:bg-danger-soft hover:text-danger")}
               disabled={item.disabled}
               label={item.label}
@@ -90,25 +96,31 @@ export function ChatActions({
       )}
       {overflow.length > 0 ? (
         <>
-          <IconButton
-            ref={moreRef}
-            active={moreOpen}
-            className={cn(moreOpen && "bg-surface-2 text-ink hover:bg-surface-2 hover:text-ink")}
-            expanded={moreOpen}
-            label={resolvedMoreLabel}
-            size="sm"
-            aria-haspopup="menu"
-            onClick={() => setMenuOpen(!moreOpen)}
-          >
-            <MoreHorizontal aria-hidden="true" className="size-4" />
-          </IconButton>
+          <Tooltip content={resolvedMoreLabel}>
+            <IconButton
+              ref={moreRef}
+              active={moreOpen ? true : undefined}
+              aria-controls={moreOpen ? menuId : undefined}
+              aria-haspopup="menu"
+              className={cn(moreOpen && "bg-surface-2 text-ink hover:bg-surface-2 hover:text-ink")}
+              expanded={moreOpen}
+              label={resolvedMoreLabel}
+              size="sm"
+              title=""
+              onClick={() => setMenuOpen(!moreOpen)}
+            >
+              <MoreHorizontal aria-hidden="true" className="size-4" />
+            </IconButton>
+          </Tooltip>
           <ChatMenu
             align="end"
             anchorRef={moreRef}
             ariaLabel={resolvedMoreLabel}
+            header={typeof overflowHeader === "function" ? overflowHeader(() => setMenuOpen(false)) : overflowHeader}
+            id={menuId}
             items={overflow}
-            open={moreOpen}
             onClose={() => setMenuOpen(false)}
+            open={moreOpen}
           />
         </>
       ) : null}

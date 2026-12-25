@@ -90,3 +90,44 @@ export const FAMILY_MARKS: Record<FamilyMarkKey, FamilyMarkSpec> = {
     ],
   },
 };
+
+function n(value: number): string {
+  return String(Math.round(value * 1000) / 1000);
+}
+
+/** Convert one canonical shape into an equivalent SVG path `d` subpath
+ *  (circles, lines and rounded rects become exact arc/line subpaths so a
+ *  single path `d` string can carry the complete canonical geometry). */
+export function shapeToPathD(shape: FamilyMarkShape): string {
+  switch (shape.kind) {
+    case "path":
+    case "fillPath":
+      return shape.d;
+    case "circle":
+      return `M ${n(shape.cx - shape.r)} ${n(shape.cy)} A ${n(shape.r)} ${n(shape.r)} 0 1 1 ${n(shape.cx + shape.r)} ${n(shape.cy)} A ${n(shape.r)} ${n(shape.r)} 0 1 1 ${n(shape.cx - shape.r)} ${n(shape.cy)} Z`;
+    case "line":
+      return `M ${n(shape.x1)} ${n(shape.y1)} L ${n(shape.x2)} ${n(shape.y2)}`;
+    case "rect": {
+      const { x, y, width: w, height: h, rx } = shape;
+      return [
+        `M ${n(x + rx)} ${n(y)}`,
+        `H ${n(x + w - rx)}`,
+        `A ${n(rx)} ${n(rx)} 0 0 1 ${n(x + w)} ${n(y + rx)}`,
+        `V ${n(y + h - rx)}`,
+        `A ${n(rx)} ${n(rx)} 0 0 1 ${n(x + w - rx)} ${n(y + h)}`,
+        `H ${n(x + rx)}`,
+        `A ${n(rx)} ${n(rx)} 0 0 1 ${n(x)} ${n(y + h - rx)}`,
+        `V ${n(y + rx)}`,
+        `A ${n(rx)} ${n(rx)} 0 0 1 ${n(x + rx)} ${n(y)}`,
+        "Z",
+      ].join(" ");
+    }
+  }
+}
+
+/** The complete canonical artwork of a family mark as ONE compound path `d`
+ *  string (multi-subpath `M` moveto chains) derived directly from `FAMILY_MARKS`
+ *  so raw path consumers never drift from `favicons/<product>.svg` geometry. */
+export function familyMarkGlyphD(key: FamilyMarkKey): string {
+  return FAMILY_MARKS[key].shapes.map(shapeToPathD).join(" ");
+}

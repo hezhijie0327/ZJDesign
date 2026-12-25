@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import { StatusChip, type StatusTone } from "../../atoms/Badge/index.ts";
-import { ROW_LABEL } from "../../atoms/Kbd/index.ts";
-import { CARD_FLAT, cn, ICON_TILE_SOFT, PANEL_ROW } from "../../styles/index.ts";
+import { ROW_LABEL } from "../../atoms/Kbd/Kbd.tsx";
+import type { StatusTone } from "../../atoms/StatusChip/StatusChip.tsx";
+import { StatusChip } from "../../atoms/StatusChip/StatusChip.tsx";
+import { cn } from "../../styles/cn.ts";
+import { CARD_FLAT, ICON_TILE_SOFT, PANEL_ROW } from "../../styles/fragments.ts";
 
 /** The panel furniture shared by the slide-in panels (preferences,
  *  knowledge, stats — the ZJSearch panels, family-wide): sectioned cards,
@@ -53,9 +55,16 @@ export function SettingRow({ icon, title, description, children, stacked }: Sett
   );
 }
 
-/** The sectioned card: divide-y rows inside one rounded surface. */
-export function SettingsCard({ children }: { children: ReactNode }) {
-  return <div className={cn(CARD_FLAT, "divide-y divide-line overflow-hidden animate-fade-up")}>{children}</div>;
+export interface SettingsCardProps {
+  children: ReactNode;
+  className?: string;
+}
+
+/** The sectioned card: divide-y rows inside one rounded surface (no
+ *  automatic entrance animation on passive containers — §6 restraint and
+ *  never a double fade inside Modals/Drawers). */
+export function SettingsCard({ children, className }: SettingsCardProps) {
+  return <div className={cn(CARD_FLAT, "divide-y divide-line overflow-hidden", className)}>{children}</div>;
 }
 
 export interface SectionLabelProps {
@@ -68,7 +77,7 @@ export interface SectionLabelProps {
  *  separators, so a fragment of header + rows works as one group. */
 export function SectionLabel({ actions, label }: SectionLabelProps) {
   return (
-    <div className="flex items-center gap-2 bg-surface-2/60 px-5 py-2.5 sm:px-6">
+    <div className="flex items-center gap-2 bg-surface-2 px-5 py-2.5 sm:px-6">
       <p className="min-w-0 flex-1 text-xs font-medium text-ink-3">{label}</p>
       {actions}
     </div>

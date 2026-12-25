@@ -28,4 +28,6 @@ export const zhEditor = {
   "editor.codeBlock": "代码块",
   "editor.more": "更多格式",
   "editor.linkPrompt": "链接地址",
+  "editor.linkApply": "应用",
+  "editor.linkRemove": "移除链接",
 } satisfies Partial<Record<ZjStringKey, string>>;

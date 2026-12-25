@@ -1,9 +1,15 @@
 import { ChevronDown, Network, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { EmptyState } from "../../elements/EmptyState/index.ts";
-import { tokenValue } from "../../hooks/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { CARD, CHIP_BTN, CHIP_OUTLINE, CHIP_OUTLINE_IDLE, cn, EYEBROW } from "../../styles/index.ts";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { Skeleton } from "../../atoms/Skeleton/Skeleton.tsx";
+import { Collapse } from "../../elements/Collapse/Collapse.tsx";
+import { EmptyState } from "../../elements/EmptyState/EmptyState.tsx";
+import { useMotionAllowed } from "../../hooks/motion.ts";
+import { tokenValue } from "../../hooks/tokenValue.ts";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { CARD, CHIP_OUTLINE, CHIP_OUTLINE_IDLE, EYEBROW } from "../../styles/fragments.ts";
 import type { TagGraph } from "./coTagGraph.ts";
 
 /**
@@ -58,16 +64,7 @@ interface SimNode {
   cy: number;
 }
 
-export function TagGraphCard({
-  activeTag = null,
-  graph,
-  error = false,
-  query = "",
-  title,
-  onSelectTag,
-  focusTag = null,
-  onFocusConsumed,
-}: {
+export interface TagGraphCardProps {
   /** the host's active tag filter (controlled by the parent) */
   activeTag?: string | null;
   graph: TagGraph | null;
@@ -81,9 +78,24 @@ export function TagGraphCard({
    *  chips): focus the node once the layout landed, then hand back */
   focusTag?: string | null;
   onFocusConsumed?: () => void;
-}) {
+}
+
+export function TagGraphCard({
+  activeTag = null,
+  graph,
+  error = false,
+  query = "",
+  title,
+  onSelectTag,
+  focusTag = null,
+  onFocusConsumed,
+}: TagGraphCardProps) {
   const t = useZjT();
+  const motionAllowed = useMotionAllowed();
+  const graphRegionId = useId();
   const [collapsed, setCollapsed] = useState(false);
+  const collapsedRef = useRef(collapsed);
+  collapsedRef.current = collapsed;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const simRef = useRef<SimNode[]>([]);
   const edgesRef = useRef<TagGraph["edges"]>([]);
@@ -178,9 +190,18 @@ export function TagGraphCard({
     };
   }, [focusTag, graph, focusNode, onFocusConsumed]);
 
+  // Wake (or park) the loop when the card folds/unfolds WITHOUT tearing down
+  // the simulation — the canvas stays mounted inside Collapse so node
+  // positions and user pan/zoom survive collapse toggles.
+  useEffect(() => {
+    if (!collapsed) {
+      wakeRef.current();
+    }
+  }, [collapsed]);
+
   // ── the simulation + render loop ─────────────────────────────────────
   useEffect(() => {
-    if (!graph || graph.nodes.length === 0 || collapsed) {
+    if (!graph || graph.nodes.length === 0) {
       return;
     }
     const canvas = canvasRef.current;
@@ -273,7 +294,6 @@ export function TagGraphCard({
     }
 
     let alpha = 1;
-    let framesSinceFit = 0;
     const fitToContent = () => {
       // center + zoom on the nodes' bounding box (the settled graph is
       // smaller than the fixed layout -- fit-zoom alone leaves it adrift)
@@ -379,7 +399,6 @@ export function TagGraphCard({
           }
         }
       }
-      const anyPinned = nodes.some((node) => node.pinned);
       for (const node of nodes) {
         if (node.pinned) {
           continue;
@@ -397,13 +416,8 @@ export function TagGraphCard({
         node.y = Math.max(20, Math.min(LAYOUT_H - 20, node.y));
       }
       alpha = Math.max(0.2, alpha * 0.995);
-      if (!anyPinned) {
-        framesSinceFit += 1;
-        if (framesSinceFit > 90) {
-          framesSinceFit = 0;
-          fitToContent();
-        }
-      }
+      // Never auto-fit on a timer: once settled, the camera belongs to the
+      // reader (pan/zoom/focus are never yanked back by force ticks).
     };
 
     const draw = () => {
@@ -483,6 +497,28 @@ export function TagGraphCard({
       step();
     }
     fitToContent();
+
+    if (!motionAllowed) {
+      // Reduced motion / MotionProvider off: pre-settled layout drawn ONCE as
+      // a static frame — no live force ticks and no rAF loop. External
+      // selection/hover/camera changes redraw the still layout directly.
+      const redraw = () => draw();
+      wakeRef.current = redraw;
+      draw();
+      const onResizeStatic = () => draw();
+      window.addEventListener("resize", onResizeStatic);
+      const themeObserver = new MutationObserver(() => {
+        draw();
+      });
+      themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+      return () => {
+        cancelAnimationFrame(frameRef.current);
+        window.removeEventListener("resize", onResizeStatic);
+        themeObserver.disconnect();
+        wakeRef.current = () => undefined;
+      };
+    }
+
     let last = performance.now();
     // THE SLEEP: a force graph at equilibrium renders nothing new -- the
     // old loop stepped + redrew at ~35fps FOREVER, an invisible permanent
@@ -505,7 +541,7 @@ export function TagGraphCard({
     };
     wakeRef.current = wake;
     const loop = (time: number) => {
-      if (document.hidden) {
+      if (document.hidden || collapsedRef.current) {
         // an occluded pane never paints; stepping is pure waste -- park
         // the loop and let the visibility handler restart it
         asleep = true;
@@ -538,9 +574,7 @@ export function TagGraphCard({
       }
     };
     const onResize = () => {
-      // the buffer re-fits on the next draw; a resize may expose clipped
-      // nodes, so the periodic fit re-runs from a fresh wake
-      framesSinceFit = 90;
+      // the buffer re-fits on the next draw without resetting the camera
       wake();
     };
     document.addEventListener("visibilitychange", onVisibility);
@@ -558,7 +592,7 @@ export function TagGraphCard({
       themeObserver.disconnect();
       wakeRef.current = () => undefined;
     };
-  }, [graph, collapsed]);
+  }, [graph, motionAllowed]);
 
   // ── hit testing + pointer interaction (zoom / pan / drag / select) ──
   const toLayout = useCallback((clientX: number, clientY: number): { x: number; y: number } | null => {
@@ -708,103 +742,103 @@ export function TagGraphCard({
 
   const selected = activeTag;
   return (
-    <section aria-label={title ?? t("taggraph.title")} className="space-y-2">
-      <div className="flex items-center justify-between gap-2 px-2 pt-1">
+    <section aria-label={title ?? t("taggraph.title")}>
+      <div className="flex items-center justify-between gap-2 px-2 py-1">
         <p className={cn(EYEBROW, "min-w-0 truncate")}>
           {title ?? t("taggraph.title")}
           {graph ? (
             <span>
-              {" · "}
+              {" \u00b7 "}
               {t("taggraph.stats", { links: String(graph.edges.length), tags: String(graph.nodes.length) })}
             </span>
           ) : null}
         </p>
-        <button
-          aria-expanded={!collapsed}
-          aria-label={collapsed ? t("misc.expand") : t("misc.collapse")}
-          className={cn(CHIP_BTN, "-me-1 shrink-0 text-ink-3")}
+        <IconButton
+          aria-controls={graphRegionId}
+          className="-me-1 shrink-0"
+          expanded={!collapsed}
+          label={collapsed ? t("misc.expand") : t("misc.collapse")}
           onClick={() => {
             setCollapsed((value) => !value);
           }}
-          title={collapsed ? t("misc.expand") : t("misc.collapse")}
-          type="button"
+          size="sm"
         >
           <ChevronDown
             aria-hidden="true"
             className={cn("size-4 transition-transform dur-base", !collapsed && "rotate-180")}
           />
-        </button>
+        </IconButton>
       </div>
-      {!collapsed ? (
-        <div className={cn(CARD, "overflow-hidden")}>
-          {error ? (
-            <div className="px-4 py-8 text-center text-sm text-ink-3">{t("taggraph.error")}</div>
-          ) : !graph ? (
-            <div className="space-y-3 p-3">
-              {["sk-1", "sk-2", "sk-3", "sk-4"].map((k) => (
-                <span className="zjs-skeleton block h-6 rounded-field" key={k} />
-              ))}
-            </div>
-          ) : graph.nodes.length === 0 ? (
-            <EmptyState bare icon={<Network />} line={t("taggraph.empty_line")} title={t("taggraph.empty")} />
-          ) : (
-            <>
-              <div className="p-3">
-                <div className="overflow-hidden rounded-field bg-surface">
-                  <canvas
-                    className="block h-[240px] w-full touch-none sm:h-[300px]"
-                    ref={canvasRef}
-                    style={{ width: "100%" }}
-                  />
-                </div>
-                <p className="mt-1.5 px-1 text-xs text-ink-3">{t("taggraph.hint")}</p>
+      {/* Collapse (unmountAfterHide=false) keeps the canvas mounted so node
+          positions and user camera survive folding. The pt-2 inner spacer
+          sits inside the clipped 0fr track so nothing shows when folded. */}
+      <Collapse id={graphRegionId} open={!collapsed} unmountAfterHide={false}>
+        <div className="pt-2">
+          <div className={cn(CARD, "overflow-hidden")}>
+            {error ? (
+              <EmptyState bare className="py-8" line={t("taggraph.error")} />
+            ) : !graph ? (
+              <div className="space-y-3 p-3">
+                {["sk-1", "sk-2", "sk-3", "sk-4"].map((k) => (
+                  <Skeleton className="h-6 rounded-field" key={k} />
+                ))}
               </div>
-              {selected ? (
-                <div className="border-t border-line px-3 py-2.5">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="min-w-0 flex-1 truncate font-serif text-base font-semibold text-ink"
-                      dir="auto"
-                      title={selected}
-                    >
-                      {selected}
-                    </span>
-                    <button
-                      aria-label={t("taggraph.clear")}
-                      className={cn(CHIP_BTN, "-me-1 shrink-0 text-ink-3")}
-                      onClick={() => onSelectTag(null)}
-                      title={t("taggraph.clear")}
-                      type="button"
-                    >
-                      <X aria-hidden="true" className="size-4" />
-                    </button>
+            ) : graph.nodes.length === 0 ? (
+              <EmptyState bare icon={<Network />} line={t("taggraph.empty_line")} title={t("taggraph.empty")} />
+            ) : (
+              <>
+                <div className="p-3">
+                  <div className="overflow-hidden rounded-field bg-surface">
+                    <canvas
+                      className="block h-[240px] w-full touch-none sm:h-[300px]"
+                      ref={canvasRef}
+                      style={{ width: "100%" }}
+                    />
                   </div>
-                  {graph.edges.some((edge) => edge.a === selected || edge.b === selected) ? (
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      {graph.edges
-                        .filter((edge) => edge.a === selected || edge.b === selected)
-                        .slice(0, 8)
-                        .map((edge) => {
-                          const neighbor = edge.a === selected ? edge.b : edge.a;
-                          return (
-                            <button
-                              className={cn(CHIP_OUTLINE, CHIP_OUTLINE_IDLE)}
-                              key={neighbor}
-                              onClick={() => onSelectTag(neighbor)}
-                              type="button"
-                            >
-                              {neighbor}
-                            </button>
-                          );
-                        })}
-                    </div>
-                  ) : null}
+                  <p className="mt-1.5 px-1 text-xs text-ink-3">{t("taggraph.hint")}</p>
                 </div>
-              ) : null}
-            </>
-          )}
+                {selected ? (
+                  <div className="border-t border-line px-3 py-2.5">
+                    <div className="flex items-center gap-2">
+                      <span className="min-w-0 flex-1 truncate font-serif text-base font-semibold text-ink" dir="auto">
+                        {selected}
+                      </span>
+                      <IconButton
+                        className="-me-1 shrink-0"
+                        label={t("taggraph.clear")}
+                        onClick={() => onSelectTag(null)}
+                        size="sm"
+                      >
+                        <X aria-hidden="true" className="size-4" />
+                      </IconButton>
+                    </div>
+                    {graph.edges.some((edge) => edge.a === selected || edge.b === selected) ? (
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        {graph.edges
+                          .filter((edge) => edge.a === selected || edge.b === selected)
+                          .slice(0, 8)
+                          .map((edge) => {
+                            const neighbor = edge.a === selected ? edge.b : edge.a;
+                            return (
+                              <Button
+                                className={cn(CHIP_OUTLINE, CHIP_OUTLINE_IDLE)}
+                                key={neighbor}
+                                onClick={() => onSelectTag(neighbor)}
+                                variant="bare"
+                              >
+                                {neighbor}
+                              </Button>
+                            );
+                          })}
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
+              </>
+            )}
+          </div>
         </div>
-      ) : null}
+      </Collapse>
     </section>
   );
 }

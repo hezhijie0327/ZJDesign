@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { BUBBLE, BUBBLE_ACCENT, BUBBLE_END, BUBBLE_NEUTRAL, BUBBLE_PAPER, BUBBLE_START, cn } from "../styles/index.ts";
+import { cn } from "../styles/cn.ts";
+import { BUBBLE, BUBBLE_ACCENT, BUBBLE_END, BUBBLE_NEUTRAL, BUBBLE_PAPER, BUBBLE_START } from "../styles/fragments.ts";
 
 export type BubblePlacement = "start" | "end";
 export type BubbleTone = "accent" | "paper" | "neutral";
@@ -17,7 +18,7 @@ export interface BubbleProps {
 
 /** The chat bubble: content-only rounded face (actions live OUTSIDE in
  *  ChatMessage's dedicated slots, never inside the bubble). */
-export function Bubble({ placement = "start", tone = "paper", children, className }: BubbleProps) {
+export function Bubble({ placement = "start", tone = "neutral", children, className }: BubbleProps) {
   const cornerClass =
     tone === "neutral" ? (placement === "end" ? "ml-auto" : "") : placement === "end" ? BUBBLE_END : BUBBLE_START;
   return (

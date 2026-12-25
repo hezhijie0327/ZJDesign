@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { Activity, BookOpen, Calendar, ExternalLink, FileText, Fingerprint, Quote, User } from "lucide-react";
+import { Activity, BookOpen, Calendar, ExternalLink, FileText, Quote, User } from "lucide-react";
 import type { ReactNode } from "react";
-import { CapChip } from "../../elements/CapList/index.ts";
-import { Snippet } from "../../elements/ClampReveal/index.ts";
-import { useCapExpand } from "../../hooks/index.ts";
-import { useZjT } from "../../i18n/index.ts";
+import { Tag } from "../../atoms/Tag/Tag.tsx";
+import { Snippet } from "../../elements/Snippet/Snippet.tsx";
+import { useZjT } from "../../i18n/context.tsx";
 import { formatDate, imageAlt } from "../../lib/format.ts";
-import { CHIP_HOVER, CHIP_TOUCH, META_ROW, MONO_CHIP_TOUCH, TILE_ACCENT_SOFT } from "../../styles/index.ts";
-import { type CardProps, EnginesLine, PrettyUrl, ResultArticle, ThumbZoomButton, Title } from "../cardParts.tsx";
+import { cn } from "../../styles/cn.ts";
+import { CHIP_HOVER, CHIP_TOUCH, META_ROW, MONO_CHIP_TOUCH, TILE_ACCENT_SOFT } from "../../styles/fragments.ts";
+import type { CardProps } from "../cardParts.tsx";
+import { EnginesLine, PrettyUrl, ResultArticle, ThumbZoomButton, Title } from "../cardParts.tsx";
+import { InlineCapChips } from "../InlineCapChips.tsx";
 
 /** Scholarly layout (science intent, arxiv/pubmed/...): authors · venue ·
     date meta line, clamped abstract, PDF/HTML actions and a compact DOI
@@ -71,13 +73,12 @@ export function PaperCard({ result, globals }: CardProps) {
   // in ONE footer row in a fixed order, so cards share the same skeleton no
   // matter which fields the source engine provides
   const tags = result.tags ?? [];
-  const { expanded: tagsExpanded, toggle: toggleTags, hidden: hiddenTags } = useCapExpand(tags.length, 2);
   const hasFooter = Boolean(result.pdf_url || result.html_url || result.doi || result.comments || tags.length > 0);
   return (
     <ResultArticle priority={result.priority}>
       <div className="flex gap-4">
         {/* same doctrine as DefaultCard: no thumbnail, no 2xl cap */}
-        <div className={`min-w-0 w-full ${result.thumbnail ? "max-w-2xl" : ""}`}>
+        <div className={cn("min-w-0 w-full", result.thumbnail ? "max-w-2xl" : "")}>
           <PrettyUrl globals={globals} result={result} />
           <div className="mt-1">
             <Title globals={globals} result={result} />
@@ -86,7 +87,7 @@ export function PaperCard({ result, globals }: CardProps) {
             // single line that swipes horizontally when it overflows (same
             // interaction as the filter rows) - touch users can reach the
             // truncated tail, no hover needed
-            <p className={`${META_ROW} mt-1 gap-1 text-xs text-ink-3`} dir="auto">
+            <p className={cn(META_ROW, "mt-1 gap-1 text-xs text-ink-3")} dir="auto">
               {metaBits.filter(Boolean).map((bit, index) => (
                 <span key={index}>
                   {index > 0 ? <span className="text-ink-3"> · </span> : null}
@@ -104,7 +105,10 @@ export function PaperCard({ result, globals }: CardProps) {
                 <div className="flex min-w-0 flex-wrap items-center gap-1">
                   {result.pdf_url ? (
                     <a
-                      className={`${TILE_ACCENT_SOFT} inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5`}
+                      className={cn(
+                        TILE_ACCENT_SOFT,
+                        "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-control",
+                      )}
                       href={result.pdf_url}
                       rel="noreferrer"
                       target="_blank"
@@ -115,7 +119,7 @@ export function PaperCard({ result, globals }: CardProps) {
                   ) : null}
                   {result.html_url ? (
                     <a
-                      className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER} text-ink-2`}
+                      className={cn(CHIP_TOUCH, "shrink-0 text-ink-2", CHIP_HOVER)}
                       href={result.html_url}
                       rel="noreferrer"
                       target="_blank"
@@ -126,20 +130,20 @@ export function PaperCard({ result, globals }: CardProps) {
                   ) : null}
                   {result.doi ? (
                     <a
-                      className={`${MONO_CHIP_TOUCH} min-w-0 max-w-full shrink-0 ${CHIP_HOVER}`}
+                      className={cn(MONO_CHIP_TOUCH, "min-w-0 max-w-full shrink-0", CHIP_HOVER)}
                       dir="ltr"
                       href={doiHref}
                       rel="noreferrer"
                       target="_blank"
                       title={`DOI ${result.doi}`}
                     >
-                      <Fingerprint className="size-3 shrink-0" />
+                      <ExternalLink aria-hidden="true" className="size-3 shrink-0" />
                       <span className="truncate">{result.doi}</span>
                     </a>
                   ) : null}
                   {result.doi ? (
                     <a
-                      className={`${CHIP_TOUCH} shrink-0 ${CHIP_HOVER} text-ink-2`}
+                      className={cn(CHIP_TOUCH, "shrink-0 text-ink-2", CHIP_HOVER)}
                       href={`https://www.altmetric.com/details/doi/${result.doi}`}
                       rel="noreferrer"
                       target="_blank"
@@ -152,22 +156,12 @@ export function PaperCard({ result, globals }: CardProps) {
                 </div>
               ) : null}
               {tags.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-1">
-                  {tags.slice(0, tagsExpanded ? tags.length : 2).map((tag) => (
-                    <span className={`${CHIP_TOUCH} text-ink-3`} key={tag} title={tag}>
-                      #{tag}
-                    </span>
-                  ))}
-                  {hiddenTags > 0 ? (
-                    <CapChip
-                      className={`${CHIP_TOUCH} text-ink-3 ${CHIP_HOVER}`}
-                      expanded={tagsExpanded}
-                      hidden={hiddenTags}
-                      onToggle={toggleTags}
-                      title={tags.join(", ")}
-                    />
-                  ) : null}
-                </div>
+                <InlineCapChips
+                  cap={2}
+                  className="mt-0 text-ink-3"
+                  items={tags}
+                  renderItem={(tag) => <Tag size="xs">#{tag}</Tag>}
+                />
               ) : null}
             </div>
           ) : null}

@@ -29,10 +29,10 @@ export const ICON_BTN = cn(
 );
 
 /** Card container: hairline border + surface background + soft warm shadow */
-export const CARD = "rounded-card border border-line bg-surface shadow-card";
+export const CARD = "rounded-card border border-line bg-surface paper-optics shadow-card";
 
 /** Content paper card: cotton paper stock + contact shadow (reading surfaces) */
-export const PAPER_CARD = "rounded-card bg-paper shadow-card";
+export const PAPER_CARD = "rounded-card bg-paper paper-optics shadow-card";
 
 /** Card container + deepened shadow on hover */
 export const CARD_HOVER = cn(CARD, "transition-shadow dur-base hover:shadow-pop");
@@ -59,7 +59,7 @@ export const LIST_ROW =
 
 /** Primary action button (gold pill) */
 export const BTN_PRIMARY = cn(
-  "inline-flex h-10 items-center gap-2 rounded-full bg-accent-strong px-5 text-sm font-semibold text-accent-contrast shadow-card hover:bg-accent-strong-hover hover:shadow-pop disabled:pointer-events-none disabled:opacity-50",
+  "ink-stamp inline-flex h-10 items-center gap-2 rounded-full bg-accent-strong px-5 text-sm font-semibold text-accent-contrast shadow-card hover:bg-accent-strong-hover hover:shadow-pop disabled:pointer-events-none disabled:opacity-50",
   PRESS,
 );
 
@@ -110,7 +110,11 @@ export const BRAND_DOT = "ms-[0.14em] inline-block size-[0.25em] rounded-full bg
  *  INPUT_INVALID when invalid; a wrapped shell (Input's prefix/suffix span)
  *  re-states the focus treatment with focus-within: instead of focus:. */
 export const INPUT =
-  "rounded-field border bg-surface px-3 text-sm text-ink transition-colors outline-none placeholder:text-ink-3 disabled:pointer-events-none disabled:opacity-40";
+  "field-optics rounded-field border bg-surface px-3 text-sm text-ink transition-colors outline-none placeholder:text-ink-3 disabled:pointer-events-none disabled:opacity-40";
+/** Field-shell focus-within ring (shared by wrapped Input shells and
+ *  TipTap-driven SearchBox / field triggers so every input focus looks identical). */
+export const INPUT_FOCUS_WITHIN =
+  "border-line hover:border-ink-3/50 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25";
 /** Idle + focus treatment: hairline border, warm hover edge, the accent
  *  ring on focus (keyboard included — outline-none is safe, the ring shows). */
 export const INPUT_IDLE = "border-line hover:border-ink-3/50 focus:border-accent focus:ring-2 focus:ring-accent/25";
@@ -125,11 +129,12 @@ export const PANEL = "rounded-panel border border-line bg-surface shadow-pop";
  *  ABOVE the content; content never rides glass. The blur stays the
  *  backdrop-blur-md utility at the call site when the shell composes
  *  further classes. */
-export const GLASS = "border border-glass-line bg-glass shadow-glass backdrop-blur-glass backdrop-saturate-125";
+export const GLASS =
+  "glass-optics border border-glass-line bg-glass shadow-glass backdrop-blur-glass backdrop-saturate-125";
 
 /** Strong optical glass (92% surface) for text-dense floating menus/forms/toasts */
 export const GLASS_STRONG =
-  "border border-glass-line bg-glass-strong shadow-glass backdrop-blur-glass backdrop-saturate-125";
+  "glass-optics border border-glass-line bg-glass-strong shadow-glass backdrop-blur-glass backdrop-saturate-125";
 
 /** Floating glass chrome with optical refraction sheen (no lift/transform of its own). */
 export const GLASS_SHEEN = cn(GLASS, "glass-sheen");
@@ -151,7 +156,7 @@ export const TAPE = "paper-tape pointer-events-none absolute z-10 h-6 bg-accent-
  *  a negative offset crossed the DIVIDE_LIST hairline above (read as the
  *  neighbor's date). */
 export const GHOST_DATE =
-  "hollow-text pointer-events-none absolute top-2 right-0 select-none whitespace-nowrap font-mono text-[4.5rem] font-bold leading-none sm:text-[5.5rem]";
+  "hollow-text pointer-events-none absolute top-2 right-0 select-none whitespace-nowrap font-mono text-watermark font-bold leading-none sm:text-watermark-lg";
 
 /** The opt-in wide frame for dashboard / full-width tool surfaces that
  *  deliberately span wider than the reading column (`--frame-measure` in
@@ -259,8 +264,7 @@ export const PANEL_STATE_CHIP =
   "inline-flex h-8 shrink-0 items-center gap-2 rounded-full border border-line px-3 text-sm font-medium";
 
 /** Toolbar shell: floating glass card above a stage */
-export const TOOLBAR =
-  "glass-sheen flex items-center gap-0.5 rounded-full border border-glass-line bg-glass p-1 shadow-glass backdrop-blur-glass backdrop-saturate-125";
+export const TOOLBAR = cn(GLASS_SHEEN, "flex items-center gap-0.5 rounded-full p-1");
 
 /** Toolbar divider dot between action groups */
 export const TOOLBAR_DIVIDER = "mx-0.5 h-5 w-px bg-line";
@@ -314,32 +318,29 @@ export const STATUS_CHIP =
 /** Modal shell: scrim + floating paper panel (family modal language). The
  *  scrim is physical black (never `bg-ink/*`) — ink is a LIGHT color in the
  *  dark tiers, and an ink-alpha veil reads as a white fog over dark pages. */
-export const MODAL_SCRIM =
-  "fixed inset-0 z-100 flex items-center justify-center bg-scrim-modal px-4 backdrop-blur-scrim";
+export const SCRIM = "bg-scrim-modal backdrop-blur-scrim";
+export const MODAL_SCRIM = cn(SCRIM, "fixed inset-0 z-100 flex items-center justify-center px-4");
 
 /** The modal scrim when the dialog is portaled INTO an overlay drawer panel:
  *  absolute against the panel (the drawer is the page), so the dialog centers
  *  in the drawer instead of the viewport's far side. */
-export const MODAL_SCRIM_PANEL =
-  "absolute inset-0 z-100 flex items-center justify-center bg-scrim-modal px-4 backdrop-blur-scrim";
+export const MODAL_SCRIM_PANEL = cn(SCRIM, "absolute inset-0 z-100 flex items-center justify-center px-4");
 
 /** The static canvas-overlay panel: the floating furniture shell that sits
  *  OVER a stage/canvas (ZJStudio's workshop panels, ZJKVM's overlays) —
  *  translucent paper, hairline, blur. Positioning stays with the caller
  *  (absolute/fixed is the composition's business, not the shell's). */
-export const CANVAS_PANEL =
-  "rounded-panel border border-glass-line bg-glass shadow-glass backdrop-blur-glass backdrop-saturate-125";
+export const CANVAS_PANEL = cn("rounded-panel", GLASS);
 
 /** The floating canvas pill: stage-overlay chips (view strips, zoom
  *  badges, hint bars) — translucent paper, hairline, card elevation.
  *  Positioning stays with the caller, like CANVAS_PANEL. */
-export const CANVAS_PILL =
-  "glass-sheen rounded-full border border-glass-line bg-glass shadow-glass backdrop-blur-glass backdrop-saturate-125";
-export const MODAL_PANEL = "relative w-full rounded-card bg-paper text-left text-ink shadow-pop";
+export const CANVAS_PILL = cn(GLASS_SHEEN, "rounded-full");
+export const MODAL_PANEL = "paper-optics relative w-full rounded-card bg-paper text-left text-ink shadow-pop";
 
 /** Bottom sheet (mobile panels / keyboards) */
 export const SHEET =
-  "fixed inset-x-0 bottom-0 z-90 rounded-t-sheet border-t border-glass-line bg-glass-strong pb-[env(safe-area-inset-bottom)] shadow-glass backdrop-blur-glass backdrop-saturate-125";
+  "glass-optics fixed inset-x-0 bottom-0 z-90 rounded-t-sheet border-t border-glass-line bg-glass-strong pb-[env(safe-area-inset-bottom)] shadow-glass backdrop-blur-glass backdrop-saturate-125";
 
 /** Ghost watermark: hollow outlined large mono text (family GHOST_DATE
  *  language, content-agnostic) — decorative, keep aria-hidden on consumers */
@@ -347,7 +348,7 @@ export const GHOST_TEXT =
   "hollow-text pointer-events-none absolute select-none whitespace-nowrap font-mono font-bold leading-none";
 
 /** Timeline fold toggle row (ZJSearch/ZJStudio family: think/step headers) */
-export const META_TOGGLE = "inline-flex min-h-6 items-center gap-1 transition-colors hover:text-ink";
+export const META_TOGGLE = "inline-flex min-h-6 items-center gap-1 text-control transition-colors hover:text-ink";
 
 /** The machine-voice pane (AI reading panes, args debug panes): the boxed
  *  ground that says "produced by the pipeline, not the answer" — ZJSearch
@@ -394,8 +395,7 @@ export const GROUP_SHELL = "rounded-full border border-line bg-surface p-0.5 sha
  *  p-1 on the surface ground with the pop shadow. The Combobox typeahead
  *  renders its option rows with MENU_ROW too; SearchBox keeps its own
  *  suggestion panel (the search chrome is its job). */
-export const MENU =
-  "rounded-menu border border-glass-line bg-glass-strong p-1 shadow-glass backdrop-blur-glass backdrop-saturate-125";
+export const MENU = cn(GLASS_STRONG, "rounded-menu p-1");
 /** The compact menu option row (the 13px control tier; pair with MENU). */
 export const MENU_ROW =
   "flex w-full items-center gap-2 rounded-field px-2.5 py-1.5 text-left text-control text-ink transition-colors hover:bg-surface-2/60";
@@ -425,7 +425,7 @@ export const CHIP_GHOST = cn(
 /** Accent action chip on the 13px control tier (in-flow continue /
  *  regenerate-style actions): the solid accent fill. */
 export const CHIP_SOLID = cn(
-  "inline-flex items-center gap-1.5 rounded-full bg-accent-strong px-4 py-2 text-control font-medium text-accent-contrast hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50",
+  "ink-stamp inline-flex items-center gap-1.5 rounded-full bg-accent-strong px-4 py-2 text-control font-medium text-accent-contrast hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50",
   PRESS,
 );
 
@@ -447,7 +447,7 @@ export const CHIP_ACCENT_SOFT =
 
 /** Corner badge over media (duration / filesize): the 12px meta floor on a
  *  fixed-dark scrim, tabular numerals so grid rows align. */
-export const TILE_BADGE = "absolute rounded bg-scrim/70 px-1.5 py-0.5 text-xs font-medium tabular-nums text-white";
+export const TILE_BADGE = "absolute rounded bg-scrim px-1.5 py-0.5 text-xs font-medium tabular-nums text-white";
 
 /** Touch-height touch-tier controls (the 36px+ mobile action rows): the
  *  family control sizes with the mobile tap floor. */
@@ -465,9 +465,9 @@ export const TABLIST = "flex flex-wrap gap-1.5 rounded-2xl border border-line bg
  *  compact halves of CHIP_SOLID / CHIP_DANGER / CHIP_ACCENT_SOFT /
  *  CHIP_OUTLINE — min-h-6 so text-only chips still hit the inline floor. */
 export const CHIP_SOLID_SM =
-  "inline-flex min-h-6 items-center gap-1 rounded-full bg-accent-strong px-2.5 py-0.5 text-xs font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]";
+  "inline-flex min-h-6 items-center gap-1 rounded-full bg-accent-strong px-2.5 py-0.5 text-control font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]";
 export const CHIP_OUTLINE_SM =
-  "inline-flex min-h-6 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs transition-colors";
+  "inline-flex min-h-6 items-center gap-1 rounded-full border px-2.5 py-0.5 text-control transition-colors";
 export const CHIP_OUTLINE_SM_IDLE = "border-line text-ink-3 hover:bg-surface-2 hover:text-ink";
 export const CHIP_OUTLINE_SM_ACTIVE = "border-accent-strong bg-accent-soft font-medium text-accent";
 
@@ -489,6 +489,15 @@ export const TABLE_TD = "px-4 py-2 align-middle text-ink-2";
  *  page read calmer flat; CARD keeps the shadow for showcase surfaces. */
 export const CARD_FLAT = "rounded-card border border-line bg-surface";
 
+/** Inner surface cell (field/list/ledger box): one solid border + surface token
+ *  — replaces ad-hoc border-line/70, border-line/80 and padding drift. */
+export const SURFACE_CELL = "rounded-field border border-line bg-surface";
+
+/** Third-party favicon backplate: fixed light plate keeps multicolor or dark
+ *  brand glyphs legible on dark/OLED grounds (registered fixed-light logo
+ *  plate exemption alongside the QR scan ground). */
+export const FAVICON_PLATE = "bg-white ring-1 ring-line/60";
+
 /** The glass card tier (matter scenes on a stage, floating showcases): the
  *  CARD shell as translucent paper — the surface at 78% over a backdrop
  *  blur reads as frosted stock, the hairline warms down so the blur seam
@@ -500,7 +509,7 @@ export const CARD_GLASS = cn("rounded-card", GLASS);
  *  the fixed-dark disc that stays readable over any image in every
  *  palette — the accent-strong hover lifts it. */
 export const TILE_ACTION_DARK =
-  "grid place-items-center rounded-full bg-scrim/70 text-white transition-all hover:bg-accent-strong hover:text-accent-contrast";
+  "grid place-items-center rounded-full bg-scrim text-white transition-all hover:bg-accent-strong hover:text-accent-contrast";
 /** Soft-accent icon/chip ground with the mandatory contrast hover lift
  *  (accent-soft -> accent-strong); callers compose their own shape — round
  *  discs, rounded tiles, chips. The chip-shaped halves live as
@@ -574,7 +583,7 @@ export const CHAT_TIMELINE_RAIL = "ml-2 border-l border-line pl-3";
 
 /** Opaque paper tray card docking seamlessly onto the composer's top edge
  *  (paper = resting context; glass stays on floating lenses only). */
-export const CHAT_TRAY = "border-b border-line bg-surface";
+export const CHAT_TRAY = "rounded-t-card border-b border-line bg-surface";
 
 /** Seamless upper tray when another tray is docked directly above it. */
 export const CHAT_TRAY_STACKED = "rounded-t-none";
@@ -611,13 +620,14 @@ export const SCROLLBAR_NONE_SM = "sm:[scrollbar-width:none] sm:[&::-webkit-scrol
  *  kept its ZJSearch-era name there.) */
 export const META_ROW_SWIPE = `flex items-center overflow-x-auto whitespace-nowrap [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`;
 
-/** Tiny meta chip (engine pills, mono tokens, tag pills): min-h-6 keeps
- *  every chip a 24px touch target without changing the 12px type tier. */
+/** Touch meta chip (engine pills, tappable tag/source chips): min-h-6 keeps
+ *  a 24px row height on the 13px `text-control` control floor. Passive
+ *  non-touch tags use `CHIP` (12px meta tier). */
 export const CHIP_TOUCH =
-  "inline-flex min-h-6 items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 transition-colors";
+  "inline-flex min-h-6 items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-control transition-colors";
 
 /** Mono-token variant of CHIP_TOUCH (IPs, digests, language pairs). */
-export const MONO_CHIP_TOUCH = cn(CHIP_TOUCH, " font-mono text-xs text-ink-2");
+export const MONO_CHIP_TOUCH = cn(CHIP_TOUCH, " font-mono text-ink-2");
 
 /** Hover behaviour for interactive chips — every hoverable chip raises
  *  its text colour the same way. */
@@ -664,3 +674,21 @@ export const BTN_DANGER = cn(
   "inline-flex h-10 items-center gap-2 rounded-full border border-danger/50 bg-danger-soft px-5 text-sm font-medium text-danger hover:bg-danger hover:text-on-danger disabled:pointer-events-none disabled:opacity-50",
   PRESS,
 );
+
+/** Removable Tag inner close button face (atoms cannot import IconButton —
+ *  shared fragment keeps the close skin in one place; 20px hit area with
+ *  negative end margin compensating the chip padding). */
+export const TAG_CLOSE =
+  "ms-0.5 -me-1 grid size-5 shrink-0 place-items-center rounded-full text-ink-3 transition-colors dur-base hover:bg-surface-2 hover:text-ink";
+
+/** Switch track & thumb base skins (shared by Switch and non-interactive menu
+ *  switch previews rendered on plain <span>s — never nest two <button>s). */
+export const SWITCH_TRACK =
+  "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors dur-base";
+export const SWITCH_THUMB =
+  "size-5 rounded-full bg-switch-thumb shadow-switch-thumb ring-1 ring-inset ring-line/60 transition-transform dur-base ease-spring";
+
+/** Solid gold ink-stamp icon disc (Button/IconButton primary face — Send, play,
+ *  gold submit circle). Size comes from IconButton size axis (size-9 default). */
+export const ICON_BTN_PRIMARY =
+  "grid shrink-0 place-items-center rounded-full ink-stamp bg-accent-strong text-accent-contrast shadow-card transition-all dur-base ease-spring hover:bg-accent-strong-hover hover:shadow-pop active:scale-[0.975] active:dur-press disabled:pointer-events-none disabled:opacity-40";

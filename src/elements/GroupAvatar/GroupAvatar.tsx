@@ -1,7 +1,7 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { useImgFallback } from "../../hooks/index.ts";
-import { cn } from "../../styles/index.ts";
+import { Avatar } from "../../atoms/Avatar/Avatar.tsx";
+import { cn } from "../../styles/cn.ts";
 
 export interface GroupAvatarItem {
   /** Image src; absent renders the fallback initial */
@@ -20,68 +20,40 @@ export interface GroupAvatarProps {
   className?: string;
 }
 
-/** GroupAvatar: the stacked avatar cluster — members overlap, the tail disc
- *  counts the overflow (+N). Deterministic order: callers pass members in
- *  display order. A failed image falls back to the member's fallback node
- *  (the same broken-image contract the Avatar atom carries). */
+/** GroupAvatar: the stacked avatar cluster — each disc composes the `Avatar`
+ *  atom (shared loader, fallback and failure-slot contract) with logical
+ *  `marginInlineStart` overlap (RTL-safe), and the tail `+N` disc counts the
+ *  overflow. Deterministic order: callers pass members in display order. */
 export function GroupAvatar({ items, size = 28, max = 4, className }: GroupAvatarProps) {
   const shown = items.slice(0, max);
   const rest = items.length - shown.length;
-  const style: CSSProperties = { width: size, height: size, marginLeft: size * -0.28 };
   return (
     <div className={cn("flex items-center", className)}>
       {shown.map((item, i) => (
-        <GroupAvatarDisc
-          fallback={item.fallback}
-          src={item.src}
-          alt={item.alt}
-          size={size}
-          zIndex={i === 0 ? undefined : shown.length - i}
+        <Avatar
           key={i}
+          name={item.alt ?? ""}
+          src={item.src}
+          tone="neutral"
+          fallback={item.fallback ?? (item.alt ? undefined : "?")}
+          decorative={item.alt ? undefined : true}
+          className="border border-bg text-micro"
+          style={{
+            width: size,
+            height: size,
+            marginInlineStart: i === 0 ? undefined : size * -0.28,
+            zIndex: i === 0 ? undefined : shown.length - i,
+          }}
         />
       ))}
       {rest > 0 ? (
         <span
           className="grid shrink-0 place-items-center rounded-full border border-bg bg-surface-2 font-mono text-micro text-ink-2"
-          style={{ ...style, zIndex: 0, marginLeft: style.marginLeft }}
+          style={{ width: size, height: size, marginInlineStart: size * -0.28, zIndex: 0 }}
         >
           +{rest}
         </span>
       ) : null}
     </div>
-  );
-}
-
-/** One cluster disc: the image with the failed-src fallback (the Avatar
- *  contract, pixel-sized for the overlap). */
-function GroupAvatarDisc({
-  src,
-  alt,
-  fallback,
-  size,
-  zIndex,
-}: {
-  src?: string;
-  alt?: string;
-  fallback?: ReactNode;
-  size: number;
-  zIndex?: number;
-}) {
-  const [failed, markFailed, imgRef] = useImgFallback(src);
-  return (
-    <span
-      className="z-auto grid shrink-0 place-items-center overflow-hidden rounded-full border border-bg bg-surface-2 text-micro font-medium text-ink-2"
-      style={
-        zIndex === undefined
-          ? { width: size, height: size }
-          : { width: size, height: size, marginLeft: size * -0.28, zIndex }
-      }
-    >
-      {failed || !src ? (
-        <span aria-hidden="true">{fallback ?? "?"}</span>
-      ) : (
-        <img ref={imgRef} alt={alt ?? ""} className="size-full object-cover" onError={markFailed} src={src} />
-      )}
-    </span>
   );
 }

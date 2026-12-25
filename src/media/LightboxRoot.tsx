@@ -1,9 +1,10 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
-import { useZjT } from "../i18n/index.ts";
-import { cn } from "../styles/index.ts";
+import { useZjT } from "../i18n/context.tsx";
+import { cn } from "../styles/cn.ts";
 import { mountImageReveal } from "./ImageReveal.tsx";
-import { type LightboxItem, LightboxViewer, type LightboxViewerProps } from "./Lightbox.tsx";
+import type { LightboxItem, LightboxViewerProps } from "./Lightbox.tsx";
+import { LightboxViewer } from "./Lightbox.tsx";
 
 export interface LightboxRootProps {
   children: ReactNode;

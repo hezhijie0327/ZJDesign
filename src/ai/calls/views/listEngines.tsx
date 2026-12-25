@@ -2,19 +2,17 @@
 
 import { CircleDollarSign, DatabaseSearch } from "lucide-react";
 import { useState } from "react";
-import { CapMoreButton } from "../../../elements/CapList/index.ts";
-import { Collapse } from "../../../elements/Collapse/index.ts";
-import { useZjT } from "../../../i18n/index.ts";
-import type { AiEngineInventory } from "../../types.ts";
+import { Badge } from "../../../atoms/Badge/Badge.tsx";
+import { CapMoreButton } from "../../../elements/CapList/CapMoreButton.tsx";
+import { Collapse } from "../../../elements/Collapse/Collapse.tsx";
+import { cn } from "../../../styles/cn.ts";
+import { SURFACE_CELL } from "../../../styles/fragments.ts";
+import type { AiEngineInventory, AiTranslate } from "../../types.ts";
 import { DirectoryGrid } from "../bodyParts.tsx";
 import type { ToolView } from "../types.ts";
 
 const BANG_CELLS_CAP = 8;
 
-/** The list_engines view: the structured deployment listing as directory
-    boards on ivory cells — category cells with mono count pills, then the
-    held-back engine cards (name + paid badge, accent `!bang` token + verticals)
-    behind the family Show more / Show less disclosure. */
 export const listEnginesView: ToolView = {
   Icon: DatabaseSearch,
   label: ({ t }) => t("ai_engine_info_row"),
@@ -24,19 +22,19 @@ export const listEnginesView: ToolView = {
       : call.status === "ok"
         ? t("ai_engine_info_done", { n: String(call.n ?? 0) })
         : null,
-  Content: ({ call }) => {
+  Content: ({ call, t }) => {
     const inv = call.inventory;
     if (!inv) {
       return null;
     }
-    return <InventoryBody inv={inv} />;
+    return <InventoryBody inv={inv} t={t} />;
   },
 };
 
 function BangCell({ engine, paidLabel }: { engine: AiEngineInventory["disabled"][number]; paidLabel: string }) {
   return (
     <div
-      className="min-w-0 rounded-field border border-line/80 bg-surface px-2.5 py-2"
+      className={cn(SURFACE_CELL, "min-w-0 px-2.5 py-2")}
       title={engine.cats.join(", ") + (engine.paid ? ` · ${paidLabel}` : "")}
     >
       <div className="flex min-w-0 items-center gap-2">
@@ -44,19 +42,16 @@ function BangCell({ engine, paidLabel }: { engine: AiEngineInventory["disabled"]
           {engine.name}
         </span>
         {engine.paid ? (
-          <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-accent-soft px-1.5 py-0.5 text-xs leading-4 text-accent">
+          <Badge className="shrink-0" size="xs" tone="accent">
             <CircleDollarSign aria-hidden="true" className="size-3 shrink-0" />
             <span className="sr-only">{paidLabel}</span>
-          </span>
+          </Badge>
         ) : null}
       </div>
       <div className="mt-1 flex min-w-0 items-center gap-1.5">
-        <span
-          className="shrink-0 rounded bg-accent-soft px-1.5 py-0.5 font-mono text-xs font-medium leading-4 text-accent"
-          dir="ltr"
-        >
+        <Badge mono size="xs" tone="accent">
           !{engine.bang}
-        </span>
+        </Badge>
         {engine.cats.length > 0 ? (
           <span className="min-w-0 truncate text-xs text-ink-3" dir="auto">
             {engine.cats.join(", ")}
@@ -67,8 +62,7 @@ function BangCell({ engine, paidLabel }: { engine: AiEngineInventory["disabled"]
   );
 }
 
-function InventoryBody({ inv }: { inv: AiEngineInventory }) {
-  const t = useZjT();
+function InventoryBody({ inv, t }: { inv: AiEngineInventory; t: AiTranslate }) {
   const [bangsOpen, setBangsOpen] = useState(false);
   const categories = [...inv.categories].sort((a, b) => b.count - a.count);
   const hidden = Math.max(0, inv.disabled.length - BANG_CELLS_CAP);
@@ -101,13 +95,7 @@ function InventoryBody({ inv }: { inv: AiEngineInventory }) {
           </Collapse>
           {hidden > 0 ? (
             <div className="mt-2 flex justify-start">
-              <CapMoreButton
-                expanded={bangsOpen}
-                hidden={hidden}
-                onToggle={() => {
-                  setBangsOpen(!bangsOpen);
-                }}
-              />
+              <CapMoreButton expanded={bangsOpen} hidden={hidden} onToggle={() => setBangsOpen(!bangsOpen)} />
             </div>
           ) : null}
         </>

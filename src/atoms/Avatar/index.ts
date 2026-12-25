@@ -1,1 +1,2 @@
-export { Avatar, type AvatarProps, type AvatarSize, type AvatarTone } from "./Avatar.tsx";
+export type { AvatarProps, AvatarSize, AvatarTone } from "./Avatar.tsx";
+export { Avatar } from "./Avatar.tsx";

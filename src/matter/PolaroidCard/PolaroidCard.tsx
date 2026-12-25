@@ -2,17 +2,17 @@
 // concentric inner media slot and optional Tape sibling(s) in one torque-aware
 // outer group (same torque law as PaperSheet: tilt="auto" micro-tilts ONLY a
 // single-corner press; 0 or >=2 tapes stay straight at 0 deg). The media slot
-// dies through the useImgFallback door + FailedImage keeping its slot geometry
+// rides the `Image` atom keeping its square slot geometry on failure
 // (DESIGN.md §5.4), and inner media radius stays concentric:
 // outer --radius-card (17px) minus p-3 (12px, 4px grid) inset -> 5px.
 
 import type { ReactNode } from "react";
 
-import { cardTilt, Tape } from "../../atoms/Tape/index.ts";
-import type { PaperTapeProps } from "../../elements/PaperSheet/index.ts";
-import { useImgFallback } from "../../hooks/index.ts";
-import { FailedImage } from "../../media/FailedImage.tsx";
-import { cn, PAPER_CARD } from "../../styles/index.ts";
+import { Image } from "../../atoms/Image/Image.tsx";
+import { cardTilt, Tape } from "../../atoms/Tape/Tape.tsx";
+import type { PaperTapeProps } from "../../elements/PaperSheet/PaperSheet.tsx";
+import { cn } from "../../styles/cn.ts";
+import { PAPER_CARD } from "../../styles/fragments.ts";
 
 export interface PolaroidCardProps {
   /** Image URL (complete string literal so host asset rewriting sees it) */
@@ -69,7 +69,6 @@ export function PolaroidCard({
   tapes,
   tilt = "none",
 }: PolaroidCardProps) {
-  const [failed, markFailed, ref] = useImgFallback(src);
   const items = tapes ?? (tape ? [tape] : []);
   const firstTapeSeed = items[0]?.seed;
   let tiltClass = "";
@@ -91,18 +90,7 @@ export function PolaroidCard({
             mediaClassName,
           )}
         >
-          {failed ? (
-            <FailedImage alt={alt} className="size-full" />
-          ) : (
-            <img
-              alt={alt}
-              className={cn("size-full", fit === "contain" ? "object-contain" : "object-cover")}
-              loading={loading}
-              onError={markFailed}
-              ref={ref}
-              src={src}
-            />
-          )}
+          <Image alt={alt} className="size-full" fallbackClassName="size-full" fit={fit} loading={loading} src={src} />
           {badge ? <div className="absolute start-2.5 top-2.5">{badge}</div> : null}
           {badgeEnd ? <div className="absolute end-2.5 top-2.5">{badgeEnd}</div> : null}
           {photoOverlay ? (

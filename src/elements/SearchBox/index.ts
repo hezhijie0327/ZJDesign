@@ -1,1 +1,2 @@
-export { SearchBox, type SearchBoxProps, type SearchSuggestion } from "./SearchBox.tsx";
+export type { SearchBoxProps, SearchSuggestion } from "./SearchBox.tsx";
+export { SearchBox } from "./SearchBox.tsx";

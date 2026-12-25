@@ -1,14 +1,15 @@
-import { ChevronDown, Layers } from "lucide-react";
+import { ChevronDown, Waypoints } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
-import { Badge } from "../../atoms/Badge/index.ts";
-import { Collapse } from "../../elements/Collapse/index.ts";
-import { cn } from "../../styles/index.ts";
+import { Badge } from "../../atoms/Badge/Badge.tsx";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { Collapse } from "../../elements/Collapse/Collapse.tsx";
+import { cn } from "../../styles/cn.ts";
 
 export interface RunProcessProps {
   /** Bold header title (e.g. "Ran 4 steps" or the host's process label) */
   label: ReactNode;
-  /** Leading header icon (defaults to stacked Layers; pass Waypoints for research) */
+  /** Leading header icon (defaults to Waypoints per DESIGN run grammar) */
   icon?: ReactNode;
   /** Live run flag (Waypoints accent icon + section aria-busy) */
   streaming?: boolean;
@@ -83,21 +84,21 @@ export function RunProcess({
   return (
     <section aria-busy={streaming || undefined} className={cn("min-w-0", className)}>
       <div className="flex flex-wrap items-center gap-2 px-1">
-        <button
+        <Button
           aria-expanded={isOpen}
-          className="inline-flex min-h-7 max-w-full items-center gap-2 text-left text-sm font-semibold text-ink transition-colors dur-fast hover:text-ink-2"
-          type="button"
+          className="inline-flex min-h-7 max-w-full items-center gap-2 text-start text-sm font-semibold text-ink transition-colors dur-fast hover:text-ink-2"
           onClick={toggle}
+          variant="bare"
         >
           {icon ?? (
-            <Layers aria-hidden="true" className={cn("size-4 shrink-0", streaming ? "text-accent" : "text-ink-3")} />
+            <Waypoints aria-hidden="true" className={cn("size-4 shrink-0", streaming ? "text-accent" : "text-ink-3")} />
           )}
           <span className="truncate">{label}</span>
           <ChevronDown
             aria-hidden="true"
             className={cn("size-3.5 shrink-0 text-ink-3 transition-transform dur-base", isOpen && "rotate-180")}
           />
-        </button>
+        </Button>
         {callCountLabel ? (
           <Badge tone="neutral" variant="soft">
             {callCountLabel}

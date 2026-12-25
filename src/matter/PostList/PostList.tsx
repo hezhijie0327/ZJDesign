@@ -1,8 +1,11 @@
 import { ArrowUpRight, Lock, Presentation } from "lucide-react";
-import { BareLink, type LinkComponent } from "../../atoms/link.tsx";
-import { TagList } from "../../elements/TagList/index.ts";
-import { useZjT } from "../../i18n/index.ts";
-import { CHIP, cn, DIVIDE_LIST, GHOST_DATE, META } from "../../styles/index.ts";
+import type { LinkComponent } from "../../atoms/link.tsx";
+import { BareLink } from "../../atoms/link.tsx";
+import { Tag } from "../../atoms/Tag/Tag.tsx";
+import { TagList } from "../../elements/TagList/TagList.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { DIVIDE_LIST, GHOST_DATE, META } from "../../styles/fragments.ts";
 
 export interface PostListItem {
   slug: string;
@@ -64,7 +67,7 @@ export function PostList({ items, hrefBase = "/blogs/", hrefFor, linkComponent, 
                     {item.locked && (
                       <>
                         <span className="sr-only">({lockedLabel})</span>
-                        <Lock aria-hidden="true" className="ml-1.5 inline size-4 align-baseline text-accent-strong" />
+                        <Lock aria-hidden="true" className="ms-1.5 inline size-4 align-baseline text-accent-strong" />
                       </>
                     )}
                     {item.deck && (
@@ -72,14 +75,14 @@ export function PostList({ items, hrefBase = "/blogs/", hrefFor, linkComponent, 
                         <span className="sr-only">({deckLabel})</span>
                         <Presentation
                           aria-hidden="true"
-                          className="ml-1.5 inline size-4 align-baseline text-accent-strong"
+                          className="ms-1.5 inline size-4 align-baseline text-accent-strong"
                         />
                       </>
                     )}
                   </h2>
                   <ArrowUpRight
                     aria-hidden="true"
-                    className="size-5 shrink-0 text-ink-3 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+                    className="size-5 shrink-0 text-ink-3 transition-[transform,color] dur-base group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
                   />
                 </div>
 
@@ -87,7 +90,7 @@ export function PostList({ items, hrefBase = "/blogs/", hrefFor, linkComponent, 
                   <div className={cn(META, "mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5")}>
                     {displayDate && <time dateTime={item.date ?? displayDate}>{displayDate}</time>}
                     {item.meta && <span>{item.meta}</span>}
-                    {item.category && <span className={CHIP}>{item.category}</span>}
+                    {item.category && <Tag size="xs">{item.category}</Tag>}
                   </div>
                 )}
 

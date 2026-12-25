@@ -1,3 +1,4 @@
+import { BareLink } from "../../atoms/link.tsx";
 import { SIGN_IN_BUTTON, SignInNote } from "./SignInNote.tsx";
 
 export interface SignInDialogProps {
@@ -21,12 +22,12 @@ export interface SignInDialogProps {
 }
 
 /** The family SIGN-IN GATE for SSO deployments: an UNDISMISSABLE pinned
-    note -- a deployment that requires sign-in has no "later", so there is
-    no X, no backdrop dismissal and no Escape (the data stays behind the
-    API's 401s; this dialog is the page's whole content).  The button label
-    is the host's call (a plain "Sign in" reads better than method jargon);
-    data plumbing stays with the host -- this is the chrome and the
-    focus/animation contract only. */
+ *  note -- a deployment that requires sign-in has no "later", so there is
+ *  no X, no backdrop dismissal and no Escape (the data stays behind the
+ *  API's 401s; this dialog is the page's whole content).  The button label
+ *  is the host's call (a plain "Sign in" reads better than method jargon);
+ *  data plumbing stays with the host -- this is the chrome and the
+ *  focus/animation contract only. */
 export function SignInDialog({
   open,
   brand,
@@ -52,9 +53,9 @@ export function SignInDialog({
       requiredLabel={requiredLabel}
       title={title}
     >
-      <a className={SIGN_IN_BUTTON} href={ctaHref}>
+      <BareLink className={SIGN_IN_BUTTON} href={ctaHref}>
         {ctaLabel}
-      </a>
+      </BareLink>
     </SignInNote>
   );
 }

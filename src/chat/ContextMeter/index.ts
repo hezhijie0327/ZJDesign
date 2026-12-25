@@ -1,9 +1,4 @@
-export {
-  ContextMeter,
-  type ContextMeterGroup,
-  type ContextMeterLabels,
-  type ContextMeterProps,
-  type ContextMeterSegment,
-  defaultFormatContextTokens,
-} from "./ContextMeter.tsx";
-export { ContextMeterButton, type ContextMeterButtonProps } from "./ContextMeterButton.tsx";
+export type { ContextMeterButtonProps } from "../ContextMeterButton/ContextMeterButton.tsx";
+export { ContextMeterButton } from "../ContextMeterButton/ContextMeterButton.tsx";
+export type { ContextMeterGroup, ContextMeterLabels, ContextMeterProps, ContextMeterSegment } from "./ContextMeter.tsx";
+export { ContextMeter, defaultFormatContextTokens } from "./ContextMeter.tsx";

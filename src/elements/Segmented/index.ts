@@ -1,1 +1,2 @@
-export { Segmented, type SegmentedProps } from "./Segmented.tsx";
+export type { SegmentedProps } from "./Segmented.tsx";
+export { Segmented } from "./Segmented.tsx";

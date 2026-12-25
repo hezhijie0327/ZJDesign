@@ -1,6 +1,6 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
-
-import { ZJ_EN, type ZjStringKey } from "./en.ts";
+import type { ZjStringKey } from "./en.ts";
+import { ZJ_EN } from "./en.ts";
 import { ZJ_ZH_CN } from "./zh-CN.ts";
 
 /** Family locales shipped with ZJDesign's built-in component catalog. */

@@ -1,1 +1,2 @@
-export { InlineEdit, type InlineEditProps } from "./InlineEdit.tsx";
+export type { InlineEditProps } from "./InlineEdit.tsx";
+export { InlineEdit } from "./InlineEdit.tsx";

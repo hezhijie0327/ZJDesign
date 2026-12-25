@@ -3,27 +3,45 @@
 import type { RefObject } from "react";
 import { useEffect, useRef } from "react";
 
+import { useOverlayLayer } from "../lib/overlayStack.ts";
+
+export interface DialogFocusOptions {
+  /** Escape handler invoked by the shared overlay stack ONLY when this dialog
+   *  is the topmost Escape-owning layer. Omit when the caller owns its own
+   *  Escape handling (legacy Escape listeners then keep working untouched). */
+  onEscape?: (event: KeyboardEvent) => void;
+  /** Override stack Escape ownership (defaults to true when `onEscape` is
+   *  provided — so a non-dismissible dialog with no `onEscape` can also pass
+   *  `escapeEnabled: true` explicitly to swallow Escape without closing). */
+  escapeEnabled?: boolean;
+}
+
 /**
- * Focus management for the conditionally-rendered modal dialogs (overlay
- * drawer, image lightbox, help modal): on mount focus moves to the element
- * marked `data-dialog-close` (or the dialog itself — give it tabIndex={-1}),
- * on unmount focus returns to the trigger, and Tab cycles inside the dialog
- * so keyboard users cannot land behind the overlay.  Escape handling stays
- * with each dialog (the lightbox closes through history state, the drawer
- * through its own handler).
- *
- * `active` covers dialogs whose element is rendered by an always-mounted
- * provider (the overlay drawer): pass e.g. `open !== null` so the effect
- * re-runs when the dialog actually appears — the ref alone cannot trigger
- * the effect, it only receives the element during the same commit.
- *
- * Nesting: a dialog rendered INSIDE another one (the knowledge panel's
- * inspector / admin / confirm over the overlay drawer) traps and closes
- * on its own — the outer trap and the outer Escape stand down while the
- * focus lives in the deeper `[role="dialog"]`.
+ * Focus management for modal dialogs, backed by the ONE shared overlay stack
+ * (`src/lib/overlayStack.ts`):
+ * - Tab cycles inside this dialog INCLUDING `[contenteditable="true"]` (TipTap),
+ *   and automatically stands down while focus lives inside a HIGHER portaled
+ *   layer (e.g. a Popover opened above the modal) or another stacked dialog.
+ * - Initial focus moves to `[data-dialog-close]` (or the dialog); on close
+ *   focus returns to the previously focused trigger.
+ * - When `onEscape` (or `escapeEnabled`) is supplied, Escape runs through the
+ *   stack's top-layer-only dispatch — never closing stacked dialogs together.
  */
-export function useDialogFocus<T extends HTMLElement>(active = true): RefObject<T | null> {
+export function useDialogFocus<T extends HTMLElement>(
+  active = true,
+  options: DialogFocusOptions = {},
+): RefObject<T | null> {
   const ref = useRef<T>(null);
+  const { onEscape, escapeEnabled } = options;
+
+  useOverlayLayer({
+    active,
+    getNode: () => ref.current,
+    trapFocus: true,
+    onEscape,
+    escapeEnabled: escapeEnabled ?? Boolean(onEscape),
+  });
+
   useEffect(() => {
     if (!active) {
       return;
@@ -31,43 +49,18 @@ export function useDialogFocus<T extends HTMLElement>(active = true): RefObject<
     const dialog = ref.current;
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const close = dialog?.querySelector<HTMLElement>("[data-dialog-close]");
-    (close ?? dialog)?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Tab" || !dialog) {
-        return;
-      }
-      // a nested dialog owns the keyboard while the focus sits inside it
-      // (the knowledge panel's inspector over the drawer): the deeper
-      // trap wraps within itself, this one stands down
-      const owner =
-        document.activeElement instanceof Element ? document.activeElement.closest('[role="dialog"]') : null;
-      if (owner && owner !== dialog) {
-        return;
-      }
-      const focusables = Array.from(
-        dialog.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
-      );
-      if (focusables.length === 0) {
-        return;
-      }
-      const first = focusables[0] as HTMLElement;
-      const last = focusables[focusables.length - 1] as HTMLElement;
-      const current = document.activeElement;
-      if (event.shiftKey && (current === first || !(current instanceof HTMLElement) || !dialog.contains(current))) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && current === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown, true);
+    const activeEl = document.activeElement;
+    const focusAlreadyInside = Boolean(dialog && activeEl instanceof HTMLElement && dialog.contains(activeEl));
+    if (!focusAlreadyInside) (close ?? dialog)?.focus();
     return () => {
-      document.removeEventListener("keydown", onKeyDown, true);
-      previouslyFocused?.focus();
+      // Restore focus only if nothing else has claimed it meanwhile (e.g. a
+      // sibling/child overlay still open above must keep its own focus).
+      const current = document.activeElement;
+      if (current === null || current === document.body || dialog?.contains(current)) {
+        previouslyFocused?.focus();
+      }
     };
   }, [active]);
+
   return ref;
 }
