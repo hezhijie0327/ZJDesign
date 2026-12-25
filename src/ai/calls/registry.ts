@@ -17,6 +17,7 @@ import { memoryView } from "./views/memory.tsx";
 import { messageSubtaskView } from "./views/messageSubtask.tsx";
 import { recallHistoryView } from "./views/recallHistory.tsx";
 import { recordFindingsView } from "./views/recordFindings.tsx";
+import { searchMoreView } from "./views/searchMore.tsx";
 import { searchWebView } from "./views/searchWeb.tsx";
 import { setDeliverableView } from "./views/setDeliverable.tsx";
 import { updatePlanView } from "./views/updatePlan.tsx";
@@ -29,6 +30,7 @@ import { updatePlanView } from "./views/updatePlan.tsx";
  */
 export const TOOL_VIEWS: Record<AiSearchCall["tool"], ToolView> = {
   search_web: searchWebView,
+  search_more: searchMoreView,
   browse: browseView,
   calculate: calculateView,
   calendar: calendarView,

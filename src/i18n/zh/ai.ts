@@ -83,6 +83,7 @@ export const zhAi = {
   ai_recall_running: "检索过往研究…",
   ai_search_no_results: "无结果",
   ai_search_results: "（{n}）",
+  ai_search_more_results: "更多 {n} 条",
   ai_search_running: "检索中…",
   ai_search_sources: "来源",
   ai_source_crawled: "已读全文",

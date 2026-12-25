@@ -283,6 +283,7 @@ export interface AiSearchCall {
   /** which tool produced the row */
   tool:
     | "search_web"
+    | "search_more"
     | "calculate"
     | "clock"
     | "calendar"

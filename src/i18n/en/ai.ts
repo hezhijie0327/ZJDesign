@@ -81,6 +81,7 @@ export const enAi = {
   ai_recall_running: "Searching your past research…",
   ai_search_no_results: "no results",
   ai_search_results: "({n})",
+  ai_search_more_results: "+{n} more",
   ai_search_running: "searching…",
   ai_search_sources: "Sources",
   ai_source_crawled: "Read in full",
