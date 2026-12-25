@@ -14,6 +14,7 @@ export { type HotkeyBinding, useHotkeys } from "./useHotkeys.ts";
 export * from "./useImgFallback.ts";
 export * from "./useInView.ts";
 export * from "./useIsMobile.ts";
+export * from "./usePointerSheen.ts";
 export * from "./usePwaInstall.ts";
 export * from "./useScrollCue.ts";
 export * from "./useScrollLock.ts";

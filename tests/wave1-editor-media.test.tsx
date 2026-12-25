@@ -178,7 +178,7 @@ describe("TipTap view menus & toolbar", () => {
 describe("Media lightbox chrome, fullscreen icon & smooth exit", () => {
   const items = [{ alt: "Cover", kind: "img" as const, src: "/cover.png" }];
 
-  it("LightboxViewer mounts open on z-100 fixed-dark chrome with Maximize2/Minimize2 and 150ms smooth close", () => {
+  it("LightboxViewer mounts open on z-100 theme paper chrome with Maximize2/Minimize2 and 150ms smooth close", () => {
     vi.useFakeTimers();
     const onClose = vi.fn();
     render(<LightboxViewer initialIndex={0} items={items} onClose={onClose} />);
@@ -186,6 +186,10 @@ describe("Media lightbox chrome, fullscreen icon & smooth exit", () => {
     expect(dialog?.open).toBe(true);
     expect(dialog?.className).toContain("z-100");
     expect(dialog?.className).not.toContain("bg-ink/");
+    expect(dialog?.className).toContain("bg-surface");
+    expect(dialog?.className).toContain("text-ink");
+    expect(dialog?.className).not.toContain("bg-black/95");
+    expect(document.activeElement).toBe(dialog);
     expectNoRawMotionClasses(dialog as Element);
 
     const fsButton = screen.getByRole("button", { name: "Fullscreen" });

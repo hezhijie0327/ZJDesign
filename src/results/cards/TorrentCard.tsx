@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { ArrowDown, ArrowUp, Calendar, Download, FileText, Magnet, Package } from "lucide-react";
-import { Snippet } from "../../components/index.ts";
+import { Snippet } from "../../elements/ClampReveal/Snippet.tsx";
 import { useZjT } from "../../i18n/index.ts";
 import { formatDate, formatFilesize } from "../../lib/format.ts";
 import { CHIP_TOUCH, META_ROW, TILE_ACCENT_SOFT } from "../../styles/index.ts";

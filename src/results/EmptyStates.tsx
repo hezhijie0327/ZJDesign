@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { ChevronLeft, ChevronsLeft, Info, RefreshCw, Search, SearchX } from "lucide-react";
-import { EmptyState } from "../components/index.ts";
+import { EmptyState } from "../elements/EmptyState/EmptyState.tsx";
 import { useZjT } from "../i18n/index.ts";
 import { CARD_FLAT, CHIP_ACCENT_SOFT, CHIP_SOLID, cn } from "../styles/index.ts";
 import type { SearchPageData } from "./types.ts";

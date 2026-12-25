@@ -169,27 +169,50 @@ rules from AGENTS.md, covering:
    list-shaped body composes the shared furniture (BodyRow /
    DirectoryGrid / CapList / SettingParts) instead of re-typing grounds;
    naming per the lobe-ui layout (`Widget.tsx` + `index.ts`).
-8. **Test coverage** — `tests/` carries the behavioral contracts (editor
-   live-render state machine, catalog parity, domain logic); jsdom gaps
-   (`matchMedia` / `IntersectionObserver` / `ResizeObserver`) live in
-   `tests/setup.ts` stubs — a new DOM API failing under vitest lands its
-   stub there, never a per-test shim.
-9. **Streaming anti-stutter law (DESIGN.md §6)** — production streams
-   (`MarkdownAnswer`, `Streamdown`/`StreamingMarkdown`, ChatBot Kit default
-   renderer) ride `StreamingBlocks` / `StreamingMarkdown`: grep for forbidden
-   hot-path patterns — `rehypeStreamChars` / `streamChars={true}` on production
-   answer paths (compat utility only), `holdBackTail` line-cutting in
-   production `MarkdownAnswer`/`Streamdown` (`openTailView` owns open code /
-   math / partial URL), `animate-fade-up` wrappers around streaming markdown
-   blocks, `useSmoothText` fixed low-cps starvation on new surfaces (36 cps
-   retired — `useStreamReveal` hard max visual lag ≤120ms and flushes on
-   settle), full-document `splitBlocks(content)` inside a render body without
-   `useIncrementalBlocks`, and Shiki `codeToHtml` per stream tick (open code
-   renders plain text in the exact shell; Shiki runs once on closed code and
-   hits the module `htmlCache`). Hosts wrap pure text-delta state commits in
-   synchronous ordered functional `setState` commits (never `startTransition` on phase-guarded stream reducers — urgent `settle` commits first and replay drops skipped deltas; ZJSearch `useAiSearch`, ZJStudio
-   `useWorkshopConversation`); Stop/settle/clarify/error stay synchronous.
-10. **Material & `cn()` contract** — controls never wear `Tape` or torn
+8. **Internal boundaries & shallow wrappers** — run the static checks in
+   `tests/wrapper-boundaries.test.tsx` (plus review): inside `src/` forbid
+   tier/compatibility barrel imports, self-package imports through
+   `@hezhijie0327/zjdesign/*` (resolves to `dist/` instead of `src`), and
+   internal imports of back-compat shim files. Distinguish sanctioned atoms
+   (tokens/fragments/a11y over HTML), documented multi-caller presets and
+   physics-mandated wrappers (`.paper-contour` / `.paper-note`) from shallow
+   delegates: pure prop-forwarding wrappers must share a type alias and
+   spread `{...props}` (never hand-copy a prop subset — silent prop drops),
+   and two exported names for one implementation must alias the same
+   component reference (`A = B`, `===`) rather than wrapping it.
+9. **Responsive & material visual audit** — after `pnpm build` and a
+   playground `vite build`, run `pnpm audit:responsive`
+   (`scripts/visual-audit.mjs`): every playground route must pass at the
+   five device tiers (320 touch / 390 touch / 768 touch / 1440 / 2560) plus
+   480 non-touch narrow windows and dark / OLED / EN cross-passes with zero
+   page horizontal overflow, zero off-viewport header controls or toolbars,
+   zero specimen errors and zero non-fixture local 4xx. Interactive scenes
+   verify computed material tokens and geometry (mark foot placement,
+   `.theme-light` inside dark pages, switch thumb color, sheen background
+   paint, lightbox/player chrome per tier, keycap four-side clearances).
+   Give each heavy browser pass fresh browser processes per chunk rather
+   than one long-lived browser across hundreds of lazy-loaded routes.
+10. **Test coverage** — `tests/` carries the behavioral contracts (editor
+    live-render state machine, catalog parity, domain logic); jsdom gaps
+    (`matchMedia` / `IntersectionObserver` / `ResizeObserver`) live in
+    `tests/setup.ts` stubs — a new DOM API failing under vitest lands its
+    stub there, never a per-test shim.
+11. **Streaming anti-stutter law (DESIGN.md §6)** — production streams
+    (`MarkdownAnswer`, `Streamdown`/`StreamingMarkdown`, ChatBot Kit default
+    renderer) ride `StreamingBlocks` / `StreamingMarkdown`: grep for forbidden
+    hot-path patterns — `rehypeStreamChars` / `streamChars={true}` on production
+    answer paths (compat utility only), `holdBackTail` line-cutting in
+    production `MarkdownAnswer`/`Streamdown` (`openTailView` owns open code /
+    math / partial URL), `animate-fade-up` wrappers around streaming markdown
+    blocks, `useSmoothText` fixed low-cps starvation on new surfaces (36 cps
+    retired — `useStreamReveal` hard max visual lag ≤120ms and flushes on
+    settle), full-document `splitBlocks(content)` inside a render body without
+    `useIncrementalBlocks`, and Shiki `codeToHtml` per stream tick (open code
+    renders plain text in the exact shell; Shiki runs once on closed code and
+    hits the module `htmlCache`). Hosts wrap pure text-delta state commits in
+    synchronous ordered functional `setState` commits (never `startTransition` on phase-guarded stream reducers — urgent `settle` commits first and replay drops skipped deltas; ZJSearch `useAiSearch`, ZJStudio
+    `useWorkshopConversation`); Stop/settle/clarify/error stay synchronous.
+12. **Material & `cn()` contract** — controls never wear `Tape` or torn
     `clip-path` (keyboards/touchpads/menus/toolbars are glass; content cards
     and reports sit straight at 0°); scrims are `bg-scrim-modal` / `bg-scrim` /
     fixed letterbox `bg-black` (never `bg-ink/*`, never `bg-scrim-modal/alpha`);
@@ -245,8 +268,8 @@ rules from AGENTS.md, covering:
   `ColorPicker`'s HSV gradient rails (color-space physics; the picker's
   DEFAULT value must stay token-derived), and `marp-theme.ts`'s plate
   hexes (a document theme, same class as the shiki themes). The
-  darkroom tone also shows through `cardParts.tsx`'s `tone="dark"` rows —
-  Lightbox chrome in the shared results file, same registered surface.
+  `cardParts.tsx`'s `tone="dark"` option is a legacy over-media dark-chip
+  preset kept for callers that opt into it explicitly.
 - **Dead-export claims need a FOUR-REPO grep first**: in-repo zero-refs is
   NOT enough — `AiSearchSourcesSkeleton`/`ResultSkeleton`/
   `detectResultsLayout`/`fetchText`/`CallRowShell`/`TOOL_VIEWS`/
@@ -268,10 +291,11 @@ rules from AGENTS.md, covering:
   `as unknown as AiTranslate` inside src/ is a P1 — the host-side cast
   stays host-side.
 - **Color literals outside tokens.css are REGISTERED, not leaks** — the §6.1
-  grep sweep hits these and stops: `src/results/image/Lightbox.tsx` (the
-  fixed darkroom chrome — zinc scale at AA contrast, documented in-file, the
-  `--scrim` "physical black" philosophy), `src/results/map/MapView.tsx` +
-  `src/markdown/StlBlock.tsx` (WebGL/canvas graphics locked to the tile /
+  grep sweep hits these and stops: fixed-dark media exemptions (`bg-black`
+  picture grounds / `MONITOR_WELL` letterboxes, over-media `TILE_BADGE` /
+  `TILE_ACTION_DARK` / `TILE_CENTER_ACTION` discs — narrow fixed-dark
+  exemptions; lightbox chrome and standalone player bars follow theme tokens),
+  `src/results/map/MapView.tsx` and `src/markdown/StlBlock.tsx` (WebGL/canvas graphics locked to the tile /
   material palette — CSS variables cannot reach a `FillStyle`/`THREE.Color`),
   `src/brand/FamilyMark.tsx` (the brand-gold gradient) and
   `src/hooks/theme.ts:14-16` (`THEME_COLOR_*` meta injection). The moments

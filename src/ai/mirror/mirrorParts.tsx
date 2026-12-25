@@ -9,9 +9,9 @@
 import { ArrowLeft, ArrowRight, Bot, Globe, MousePointer2, RotateCcw, VideoOff, X } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { IconButton } from "../../atoms/IconButton/index.ts";
-import { PingDot } from "../../components/index.ts";
 import { useMotionAllowed } from "../../hooks/motion.ts";
 import { useZjT } from "../../i18n/index.ts";
+import { PingDot } from "../../matter/run/PingDot.tsx";
 import { cn, SCROLLBAR_NONE } from "../../styles/index.ts";
 import { type BrowserInputAction, type BrowserInputFrame, postBrowserInput, sessionViewport } from "../browserInput.ts";
 import type { AiSearchRun } from "../types.ts";

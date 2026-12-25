@@ -1,6 +1,6 @@
 {
   "name": "@hezhijie0327/zjdesign",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "ZJDesign — the shared design system of the ZJ product family (warm paper / ink / amber-gold). Tokens, Tailwind fragments, hooks and React components.",
   "keywords": [
     "design-system",
@@ -140,6 +140,7 @@
     "bump-version": "node scripts/bump-version.mjs",
     "ci": "pnpm build && pnpm lint && pnpm check && pnpm test",
     "audit": "vite build playground --config playground/vite.config.ts && node scripts/audit.mjs",
+    "audit:responsive": "node scripts/visual-audit.mjs",
     "precommit": "pnpm run ci",
     "install-hooks": "git config core.hooksPath .githooks",
     "install-hooks:win": "powershell -ExecutionPolicy Bypass -File scripts/install-hooks.ps1"

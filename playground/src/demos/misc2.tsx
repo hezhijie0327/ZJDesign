@@ -247,6 +247,7 @@ export function ConsoleDemo() {
         <ProgressBar />
         <div className="max-w-md">
           <ConsoleShell
+            as="div"
             activeId="runs"
             nav={[
               { icon: <Home className="size-4" />, id: "runs", label: t("demo.misc2.tabRuns") },

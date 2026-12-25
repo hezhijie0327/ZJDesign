@@ -1,8 +1,10 @@
 import { Check, ChevronDown, CircleAlert, ListTodo } from "lucide-react";
 import { useState } from "react";
-import { Meter } from "../../atoms/index.ts";
-import { Collapse, PingDot, RunHeader } from "../../components/index.ts";
+import { Meter } from "../../atoms/Meter/Meter.tsx";
+import { Collapse } from "../../elements/Collapse/Collapse.tsx";
 import { useZjT } from "../../i18n/index.ts";
+import { PingDot } from "../../matter/run/PingDot.tsx";
+import { RunHeader } from "../../matter/run/RunHeader.tsx";
 import { BADGE, BADGE_SOFT_WARNING, cn } from "../../styles/index.ts";
 import type { AiSearchRun } from "../types.ts";
 

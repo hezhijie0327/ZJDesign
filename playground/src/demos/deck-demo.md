@@ -71,7 +71,7 @@ deck.slides.forEach((slide, i) => {
 
 <!-- _color: "#241d0e" -->
 
-![bg](/images/deck-demo.jpg)
+![bg](/media/paper-photo.webp)
 
 `![bg]()` 在构建期转为 section 内联背景样式，compress-images 的字符串
 改写会同步把引用换成 webp。浅色插图上用 `_color` 锁深色文字，
@@ -79,7 +79,7 @@ deck.slides.forEach((slide, i) => {
 
 # 站内图片自动带固有尺寸
 
-![w:520](/images/deck-demo.jpg) ![w:260](/images/deck-demo.jpg)
+![w:520](/media/paper-photo.webp) ![w:260](/media/paper-photo.webp)
 
 `w:` / `h:` 修饰符控制显示尺寸；所有站内图构建期注入 width/height
 固有尺寸（unsized-images 审计零扣分），换页、解锁、嵌入场景都走同一条
@@ -101,7 +101,7 @@ raw HTML 行内标签都有主题样式：<mark>mark 高亮</mark>、<u>下划�
 
 # 背景图 fit 模式
 
-![bg fit](/images/deck-demo.jpg)
+![bg fit](/media/paper-photo.webp)
 
 `![bg fit]` 以 contain 方式完整放入页面（不裁剪、留白居中）；
 默认 `![bg]()` 是 cover 铺满裁剪。多层 `![bg]` 叠加与

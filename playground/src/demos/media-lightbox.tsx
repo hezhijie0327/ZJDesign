@@ -102,7 +102,7 @@ export function DirectLightboxShowcaseDemo() {
             onClose={() => setShellOpen(false)}
             open={shellOpen}
           >
-            <div className="w-[min(88vw,48rem)] rounded-card border border-white/10 bg-black/90 p-4 text-white shadow-pop">
+            <div className="w-[min(88vw,48rem)] rounded-card border border-line bg-surface p-4 text-ink shadow-pop">
               <div className="mb-3 flex items-center justify-between gap-3 pe-12">
                 <p className="truncate text-sm font-medium">
                   {shellMode === "image" ? viewerItems[shellIndex]?.alt : t("demo.media.lightboxDirect.videoCaption")}
@@ -119,12 +119,14 @@ export function DirectLightboxShowcaseDemo() {
               </div>
               <div className="flex items-center justify-center">
                 {shellMode === "video" ? (
-                  // biome-ignore lint/a11y/useMediaCaption: silent local flower clip with no dialogue
-                  <video className="max-h-[65dvh] w-full rounded-field" controls src={LOCAL_VIDEO} />
+                  <div className="overflow-hidden rounded-field bg-black">
+                    {/* biome-ignore lint/a11y/useMediaCaption: silent local flower clip with no dialogue */}
+                    <video className="block max-h-[65dvh] w-full object-contain" controls src={LOCAL_VIDEO} />
+                  </div>
                 ) : (
                   <img
                     alt={viewerItems[shellIndex]?.alt ?? ""}
-                    className="max-h-[65dvh] rounded-field object-contain"
+                    className="max-h-[65dvh] rounded-field bg-bg object-contain shadow-card"
                     src={viewerItems[shellIndex]?.src ?? LOCAL_PHOTO}
                   />
                 )}
@@ -138,7 +140,7 @@ export function DirectLightboxShowcaseDemo() {
                     <ChevronLeft aria-hidden="true" className="size-4" />
                     {t("demo.media.lightboxDirect.labelPrev")}
                   </Button>
-                  <span className="font-mono text-xs text-white">
+                  <span className="font-mono text-xs text-ink-2">
                     {shellIndex + 1} / {viewerItems.length}
                   </span>
                   <Button onClick={() => setShellIndex((i) => (i + 1) % viewerItems.length)} variant="outline">

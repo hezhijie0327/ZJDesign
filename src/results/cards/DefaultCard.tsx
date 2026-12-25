@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { useState } from "react";
-import { Snippet } from "../../components/index.ts";
+import { Snippet } from "../../elements/ClampReveal/Snippet.tsx";
 import { useZjT } from "../../i18n/index.ts";
 import { formatLength, imageAlt } from "../../lib/format.ts";
 import {

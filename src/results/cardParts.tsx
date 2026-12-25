@@ -17,7 +17,9 @@ import {
 import { type ReactNode, useId, useState } from "react";
 import { newTabLinkProps } from "../ai/url.ts";
 import { FaviconMark } from "../atoms/Favicon/index.ts";
-import { CapChip, Collapse, Skeleton } from "../components/index.ts";
+import { Skeleton } from "../atoms/Skeleton/Skeleton.tsx";
+import { CapChip } from "../elements/CapList/CapChip.tsx";
+import { Collapse } from "../elements/Collapse/Collapse.tsx";
 import { useCapExpand, useImgFallback } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { formatDate, formatLength, formatScore } from "../lib/format.ts";
@@ -184,7 +186,7 @@ export function EnginesLine({
   leading?: ReactNode;
   /** tile views: single-line row that swipes horizontally instead of wrapping */
   compact?: boolean;
-  /** light: theme chips; dark: the lightbox's fixed-dark media chrome */
+  /** light: theme chips (default, also the image lightbox); dark: legacy fixed-dark over-media chips */
   tone?: "dark" | "light";
 }) {
   const t = useZjT();
@@ -197,13 +199,13 @@ export function EnginesLine({
   }
   const chip =
     tone === "dark"
-      ? "inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs text-zinc-300"
+      ? "inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs text-white"
       : CHIP_TOUCH;
   const chipHover = tone === "dark" ? "transition-colors hover:text-white" : CHIP_HOVER;
   return (
     <div
       className={`mt-2 flex min-w-0 items-center gap-x-2 text-xs ${
-        tone === "dark" ? "text-zinc-300" : "text-ink-3"
+        tone === "dark" ? "text-white" : "text-ink-3"
       } ${compact ? "flex-nowrap overflow-hidden" : "flex-wrap gap-y-1"}`}
     >
       {typeof result.score === "number" ? (

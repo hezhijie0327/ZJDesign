@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { Check, CircleHelp, NotebookPen, Swords } from "lucide-react";
-import { Collapse, RunHeader } from "../../components/index.ts";
 import { CapMoreButton } from "../../elements/CapList/index.ts";
+import { Collapse } from "../../elements/Collapse/Collapse.tsx";
 import { useZjT } from "../../i18n/index.ts";
+import { RunHeader } from "../../matter/run/RunHeader.tsx";
 import { CHIP_ACCENT, cn, PRESS } from "../../styles/index.ts";
 import { InlineCiteText } from "../citeText.tsx";
 import type { LedgerFact, LedgerGap } from "../types.ts";

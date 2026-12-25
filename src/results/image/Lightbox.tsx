@@ -15,14 +15,15 @@ import { useDialogFocus, useHashDismiss, useZoomPan } from "../../hooks/index.ts
 import { useZjT } from "../../i18n/index.ts";
 import { formatFilesize } from "../../lib/format.ts";
 import { ProgressiveImage } from "../../media/index.ts";
+import { cn, GLASS_ICON_BTN, ICON_BTN } from "../../styles/index.ts";
 import { EnginesLine } from "../cardParts.tsx";
 import { useResultsSettings } from "../settingsContext.tsx";
 import type { ResultItem } from "../types.ts";
 
-/** The viewer is a fixed DARK media overlay in every palette (like photo
-    viewers everywhere): the physical-black family — bg-black grounds and
-    white-alpha text, the sanctioned fixed-dark language (DESIGN.md §2
-    scrims / TILE_BADGE), no zinc literals and nothing theme-flipped. */
+/** Theme-following full-screen image desk: warm `--bg` paper ground,
+    opaque `--surface` top/bottom bars with token ink text and controls, and
+    `GLASS_ICON_BTN` discs for over-stage paging. Only physical media veils
+    stay fixed; chrome never locks to black in the light tier. */
 
 const IMAGE_VIEWER_HASH = "#image-viewer";
 export function Lightbox({
@@ -129,7 +130,10 @@ export function Lightbox({
     <div
       aria-label={result.title_text || t("image_viewer")}
       aria-modal="true"
-      className={`fixed inset-0 z-100 flex flex-col bg-black/97 ${closing ? "pointer-events-none animate-fade-out" : "animate-fade-in"}`}
+      className={cn(
+        "fixed inset-0 z-100 flex flex-col bg-bg text-ink",
+        closing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
+      )}
       inert={closing || undefined}
       onTouchEnd={(event) => {
         const start = touchStartX.current;
@@ -149,7 +153,7 @@ export function Lightbox({
       {/* top bar: the image details as a permanent inline row (wrapping on
           narrow viewports — same data at every width, no toggle), the zoom
           percentage appended while zoomed, close at the end */}
-      <div className="flex items-start justify-between gap-3 p-3">
+      <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line bg-surface px-3 py-2 sm:px-4">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-0.5 py-1.5 text-xs leading-5">
           <Label label={t("resolution")} value={result.resolution} />
           <Label label={t("type")} value={result.img_format} />
@@ -157,12 +161,12 @@ export function Lightbox({
           <Label label={t("source")} value={source} />
           {formats.length > 0 ? (
             <span className="inline-flex flex-wrap items-center gap-x-1">
-              <span className="text-white/55">{t("image_formats")}</span>
+              <span className="text-ink-3">{t("image_formats")}</span>
               {formats.map((ref, index) => (
                 <span className="whitespace-nowrap" key={`${ref.url} ${ref.label}`}>
-                  {index > 0 ? <span className="text-white/40">· </span> : null}
+                  {index > 0 ? <span className="text-ink-3">· </span> : null}
                   <a
-                    className="text-white/90 transition-colors hover:text-white hover:underline"
+                    className="text-accent transition-colors hover:text-accent-hover hover:underline"
                     dir="ltr"
                     href={ref.url}
                     {...linkProps}
@@ -174,47 +178,41 @@ export function Lightbox({
             </span>
           ) : null}
           {zoom !== 1 ? (
-            <span className="whitespace-nowrap text-white/55" dir="ltr">
+            <span className="whitespace-nowrap text-ink-3" dir="ltr">
               {pct}%
             </span>
           ) : null}
         </div>
-        <button
-          aria-label={t("close")}
-          className="grid size-9 shrink-0 place-items-center rounded-full text-white/75 transition-colors hover:bg-white/10 hover:text-white"
-          data-dialog-close=""
-          onClick={close}
-          type="button"
-        >
+        <button aria-label={t("close")} className={ICON_BTN} data-dialog-close="" onClick={close} type="button">
           <X className="size-4.5" />
         </button>
       </div>
 
-      {/* image */}
+      {/* image on the warm paper desk */}
       <div
-        className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-4 pb-4"
+        className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3 sm:p-5"
         ref={stageRef}
       >
         <div
           aria-label={result.title_text}
-          className={`flex items-center justify-center ${zoom > 1 ? "touch-none" : ""}`}
+          className={cn("flex h-full w-full items-center justify-center", zoom > 1 && "touch-none")}
           role="img"
           {...contentProps}
         >
           <ProgressiveImage
             alt={imageAlt(result)}
-            className="max-h-[76vh] max-w-full rounded-md"
-            fallbackClassName="flex h-[60vh] w-full items-center justify-center bg-transparent text-white/55"
+            className="max-h-full max-w-full rounded-field shadow-card"
+            fallbackClassName="h-full max-h-96 w-full bg-surface-2 text-ink-3"
             full={result.img_src ?? ""}
             thumbnail={thumbSrc}
           >
             <ImageOff className="size-10" />
           </ProgressiveImage>
         </div>
-        <div className="absolute bottom-2 right-5 flex gap-2">
+        <div className="absolute right-4 bottom-4 flex gap-2 sm:right-6">
           <button
             aria-label={t("previous_page")}
-            className="grid size-11 place-items-center rounded-full bg-white/10 text-white/90 backdrop-blur transition-colors hover:bg-white/20 hover:text-white"
+            className={cn(GLASS_ICON_BTN, "size-11")}
             onClick={() => {
               nav(-1);
             }}
@@ -224,7 +222,7 @@ export function Lightbox({
           </button>
           <button
             aria-label={t("next_page")}
-            className="grid size-11 place-items-center rounded-full bg-white/10 text-white/90 backdrop-blur transition-colors hover:bg-white/20 hover:text-white"
+            className={cn(GLASS_ICON_BTN, "size-11")}
             onClick={() => {
               nav(1);
             }}
@@ -235,13 +233,12 @@ export function Lightbox({
         </div>
       </div>
 
-      {/* bottom bar: title block + the fixed action buttons as the right
-          anchor; the image details render as the permanent inline row */}
-      <div className="flex items-center gap-x-4 border-t border-white/10 bg-black/97 px-5 py-3">
-        <div className="min-w-0 flex-1">
+      {/* bottom bar: title block + actions; wraps cleanly below sm */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line bg-surface px-3 py-2.5 sm:px-5 sm:py-3">
+        <div className="min-w-0 flex-1 basis-44">
           {result.url ? (
             <a
-              className="block truncate text-sm font-medium text-white hover:underline"
+              className="block truncate text-sm font-medium text-ink hover:text-accent hover:underline"
               dir="auto"
               href={result.url}
               {...linkProps}
@@ -249,22 +246,22 @@ export function Lightbox({
               {result.title_text}
             </a>
           ) : (
-            <p className="truncate text-sm font-medium text-white" dir="auto">
+            <p className="truncate text-sm font-medium text-ink" dir="auto">
               {result.title_text}
             </p>
           )}
           {hostname ? (
-            <p className="truncate text-xs text-white/55" dir="ltr">
+            <p className="truncate text-xs text-ink-3" dir="ltr">
               {hostname}
             </p>
           ) : null}
-          <EnginesLine result={result} tone="dark" />
+          <EnginesLine result={result} />
         </div>
 
         <div className="flex shrink-0 items-center gap-2 text-control">
           {result.img_src ? (
             <a
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/40 px-3 py-1.5 font-medium text-white/90 transition-colors hover:border-white/90"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface px-3 py-1.5 text-control font-medium text-ink-2 transition-colors dur-base hover:border-accent hover:text-accent"
               href={result.img_src}
               {...linkProps}
             >
@@ -274,7 +271,7 @@ export function Lightbox({
           ) : null}
           {result.img_src ? (
             <a
-              className="inline-flex items-center gap-1.5 rounded-full bg-accent-strong px-3 py-1.5 font-medium text-accent-contrast transition-colors hover:bg-accent-strong-hover"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-accent-strong px-3 py-1.5 text-control font-medium text-accent-contrast transition-colors dur-base hover:bg-accent-strong-hover"
               href={result.img_src}
               {...linkProps}
             >
@@ -294,8 +291,8 @@ function Label({ label, value }: { label: string; value: string | null | undefin
   }
   return (
     <span className="whitespace-nowrap">
-      <span className="text-white/55">{label} </span>
-      <span className="text-white/90">{value}</span>
+      <span className="text-ink-3">{label} </span>
+      <span className="text-ink-2">{value}</span>
     </span>
   );
 }

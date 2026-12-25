@@ -33,14 +33,14 @@
  * per-page pagination).
  */
 
-import { useDeckPlayer } from "@hezhijie0327/zjdesign/deck";
-import { type PrintSource, printDocument } from "@hezhijie0327/zjdesign/print";
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Printer, StickyNote } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { splitSlides } from "../../../deck/DeckViewer.tsx";
+import { useDeckPlayer } from "../../../deck/useDeckPlayer.ts";
 import { useZjT } from "../../../i18n/index.ts";
 import { holdBackTail, MermaidBlock } from "../../../markdown/index.ts";
+import { type PrintSource, printDocument } from "../../../print/print.ts";
 import { CHIP_HOVER, CHIP_TOUCH, cn, ICON_BTN, META_ROW, PRESS } from "../../../styles/index.ts";
 import { applyLocalCiteNumbers, buildCitationMap, citedSourceRows, citeToLinks } from "../../citations.ts";
 import type { AiSourceMeta } from "../aiOverview.ts";
@@ -145,7 +145,7 @@ export function DeckView({ outline, sections, meta, onCite, settled, fileTag }: 
     let timer = 0;
     const run = async () => {
       try {
-        const { compileDeck } = await import("@hezhijie0327/zjdesign/markdown");
+        const { compileDeck } = await import("../../../markdown/marpCompile.ts");
         if (cancelled) {
           return;
         }

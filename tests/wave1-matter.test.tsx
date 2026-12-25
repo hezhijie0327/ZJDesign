@@ -44,7 +44,9 @@ describe("wave1 material boundaries: virtual keyboard & touchpad", () => {
     const rest = container.querySelector("button") as HTMLButtonElement;
     expect(rest.hasAttribute("data-pressed")).toBe(false);
     expect(rest.classList.contains("shadow-keycap")).toBe(true);
-    expect(rest.classList.contains("text-base")).toBe(true);
+    expect(rest.className).toContain("h-10");
+    expect(rest.classList.contains("font-mono")).toBe(true);
+    expect(rest.querySelector("span")?.className).toContain("text-sm");
     expect(rest.classList.contains("data-pressed:translate-y-[2px]")).toBe(true);
     expect(rest.classList.contains("data-pressed:shadow-keycap-held")).toBe(true);
 

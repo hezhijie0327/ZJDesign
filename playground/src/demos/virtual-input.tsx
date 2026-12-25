@@ -19,6 +19,15 @@ export function VirtualKeyboardDemo() {
   const { t } = useT();
   const [variant, setVariant] = useState<"full" | "compact" | "numpad">("full");
   const [lastReport, setLastReport] = useState<string>("—");
+  // Controlled position MUST own state + onPositionChange so VirtualKeyboard's
+  // mount/resize clamping can actually pull the window back into narrow viewports.
+  const [position, setPosition] = useState(() => ({
+    x:
+      typeof window === "undefined"
+        ? 16
+        : Math.max(8, Math.round((window.innerWidth - Math.min(940, window.innerWidth - 16)) / 2)),
+    y: 320,
+  }));
   return (
     <DemoCard>
       <div className="flex flex-wrap items-center gap-3 pb-4">
@@ -38,9 +47,10 @@ export function VirtualKeyboardDemo() {
       </div>
       {/* the keyboard is floating chrome (fixed) — reserve a stage band so
           the demo never covers its own description */}
-      <div aria-hidden="true" className="h-[330px]" />
+      <div aria-hidden="true" className="h-[380px]" />
       <VirtualKeyboard
-        position={{ x: 265, y: 330 }}
+        onPositionChange={setPosition}
+        position={position}
         variant={variant}
         onReport={(report) => setLastReport(report.map((b) => b.toString(16).padStart(2, "0")).join(" "))}
       />

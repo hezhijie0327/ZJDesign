@@ -3,16 +3,13 @@
 import { ArrowUpRight, Copy } from "lucide-react";
 import type { ReactNode } from "react";
 import { FaviconMark } from "../../atoms/Favicon/index.ts";
-import {
-  type CallRowStatus,
-  CallRow as PackageCallRow,
-  DebugPane as PackageDebugPane,
-} from "../../components/index.ts";
 import { Snippet } from "../../elements/ClampReveal/Snippet.tsx";
 import { useImgFallback } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { escapeHtml } from "../../markdown/escapeHtml.ts";
 import { Markdown } from "../../markdown/index.ts";
+import { type CallRowStatus, CallRow as PackageCallRow } from "../../matter/run/CallRow.tsx";
+import { DebugPane as PackageDebugPane } from "../../matter/run/DebugPane.tsx";
 import { CITE_CHIP, cn, HOVER_CHIP, READ_PANE } from "../../styles/index.ts";
 import { useCopyToast } from "../copy.ts";
 import { markdownComponents } from "../render/markdownComponents.tsx";
@@ -328,25 +325,19 @@ export function CallResultCell({ source }: { source: AiSearchSource }) {
   );
 }
 
-export function CallResults({ results, more }: { results: AiSearchSource[]; more?: AiSearchResultMore[] }) {
-  return <CallResultStrip more={more} results={results} />;
-}
-
-/** The result SET: the fed [n] cells plus the display-only tail (hits
-    past the model's feed window, without `[n]`) laid out together in one
-    auto-fill grid -- every cell reachable without horizontal swiping,
-    every summary expandable in place. */
-export function CallResultStrip({
-  results,
-  more = [],
-  head = [],
-}: {
+export interface CallResultsProps {
   results: AiSearchSource[];
   /** the hits past the feed window (display-only, no [n]) */
   more?: AiSearchResultMore[];
   /** leading cells rendered before the results (the entity infobox lane) */
   head?: ReactNode[];
-}) {
+}
+
+/** The result SET: the fed [n] cells plus the display-only tail (hits past the
+ *  model's feed window, without `[n]`, plus optional leading `head` cells) laid
+ *  out together in one auto-fill grid — every cell reachable without
+ *  horizontal swiping, every summary expandable in place. */
+export function CallResults({ results, more = [], head = [] }: CallResultsProps) {
   const cells: ReactNode[] = [
     ...head,
     ...results.map((source) => <CallResultCell key={`n-${source.n}`} source={source} />),
@@ -363,3 +354,6 @@ export function CallResultStrip({
   ];
   return <CallResultGrid>{cells}</CallResultGrid>;
 }
+
+/** Back-compat alias of CallResults — same component reference, zero wrapper. */
+export const CallResultStrip = CallResults;

@@ -14,10 +14,10 @@ import {
   Switch,
   Tabs,
 } from "@hezhijie0327/zjdesign";
-import { FAMILY_GLYPHS, FamilyMark, Wordmark } from "@hezhijie0327/zjdesign/brand";
-import { type ThemeStyle, useTheme } from "@hezhijie0327/zjdesign/hooks";
+import { FamilyMark, Wordmark } from "@hezhijie0327/zjdesign/brand";
+import { type ThemeStyle, usePointerSheen, useTheme } from "@hezhijie0327/zjdesign/hooks";
 import { AppShell, PageFrame } from "@hezhijie0327/zjdesign/layout";
-import { CHIP, cn, EYEBROW, GLASS, META, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
+import { CHIP, cn, EYEBROW, GLASS, META, MONO_CHIP, SEARCH_TRIGGER } from "@hezhijie0327/zjdesign/styles";
 import { ChevronRight, Contrast, Moon, RotateCcw, Search, Sun, SunMoon } from "lucide-react";
 import { Component, type ReactNode, Suspense, useEffect, useMemo, useState } from "react";
 import { HomePage } from "./HomePage.tsx";
@@ -103,6 +103,7 @@ export function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [motionEnabled, setMotionEnabled] = useState(true);
   const [demoNonce, setDemoNonce] = useState(0);
+  const searchSheen = usePointerSheen<HTMLButtonElement>();
 
   const current = resolveRoute(route);
   const currentRoute = current ? `${current.group.id}/${current.entry.id}` : null;
@@ -193,8 +194,8 @@ export function App() {
       backToTopLabel
       brand={
         <BareLink className="flex items-center gap-2.5 text-ink" href="#/">
-          <FamilyMark glyph={FAMILY_GLYPHS.design} label={t("brand.wordmark")} size={28} />
-          <Wordmark>{t("brand.wordmark")}</Wordmark>
+          <FamilyMark label={t("brand.wordmark")} product="design" size={28} />
+          <Wordmark className="max-[359px]:hidden">{t("brand.wordmark")}</Wordmark>
         </BareLink>
       }
       center={
@@ -209,15 +210,21 @@ export function App() {
       centerClass="hidden lg:block"
       actions={
         <>
-          <Button className="font-normal" onClick={() => setSearchOpen(true)} size="sm" type="button" variant="outline">
-            <Search aria-hidden="true" className="size-4" />
-            <span className="sr-only lg:hidden">{t("search.title")}</span>
-            <span className="hidden lg:inline">{t("search.title")}</span>
-            <span aria-hidden="true" className="hidden items-center gap-0.5 xl:flex">
+          <button
+            aria-label={t("search.title")}
+            className={cn(SEARCH_TRIGGER, "size-9 justify-center px-0 sm:w-auto sm:px-3.5")}
+            onClick={() => setSearchOpen(true)}
+            title={t("search.title")}
+            type="button"
+            {...searchSheen}
+          >
+            <Search aria-hidden="true" className="size-4 shrink-0" />
+            <span className="hidden sm:inline">{t("search.title")}</span>
+            <span aria-hidden="true" className="hidden items-center gap-1 xl:flex">
               <Kbd>{IS_MAC ? "⌘" : "Ctrl"}</Kbd>
               <Kbd>K</Kbd>
             </span>
-          </Button>
+          </button>
           <IconButton label={themeLabel} onClick={themeCycle} title={themeLabel}>
             <ThemeGlyph aria-hidden="true" className="size-4" />
           </IconButton>

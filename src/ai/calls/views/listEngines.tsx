@@ -2,8 +2,8 @@
 
 import { CircleDollarSign, DatabaseSearch } from "lucide-react";
 import { useState } from "react";
-import { Collapse } from "../../../components/index.ts";
 import { CapMoreButton } from "../../../elements/CapList/index.ts";
+import { Collapse } from "../../../elements/Collapse/Collapse.tsx";
 import { useZjT } from "../../../i18n/index.ts";
 import type { AiEngineInventory } from "../../types.ts";
 import { DirectoryGrid } from "../bodyParts.tsx";

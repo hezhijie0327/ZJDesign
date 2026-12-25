@@ -12,6 +12,8 @@
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
+    /* Real Latin italic faces render; CJK fallback fonts never skew synthetically. */
+    font-synthesis: weight;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -51,10 +53,13 @@
      opaque yellow background is the trap: the strip is the ::before and
      paints INSIDE the element's box, so the element itself must go
      transparent or the yellow swallows the torn paper whole.  Geometry
-     mirrors the mark-highlight utility verbatim. */
+     mirrors the mark-highlight utility verbatim. The strip is anchored to
+     the bottom of the em box (line-height independent) so it kisses the glyph
+     foot instead of slicing across lower counters at large display sizes. */
   mark {
     position: relative;
     display: inline-block;
+    max-width: 100%;
     isolation: isolate;
     padding: 0 0.1em;
     background-color: transparent;
@@ -65,7 +70,9 @@
     content: "";
     position: absolute;
     z-index: -1;
-    inset: 0.45em -0.25em 0.08em;
+    bottom: calc((100% - 1em) / 2 - 0.02em);
+    inset-inline: -0.22em;
+    height: 0.26em;
     background: var(--accent-soft);
     clip-path: var(--torn-strip-clip);
     transform: rotate(-0.5deg);

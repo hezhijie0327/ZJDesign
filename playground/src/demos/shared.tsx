@@ -16,7 +16,7 @@ import { useState } from "react";
  *  (title + description) is rendered by the App from the demo registry —
  *  a page's body is just the demo, sitting in a paper card. */
 export function DemoCard({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cn(CARD, "p-6", className)}>{children}</section>;
+  return <section className={cn(CARD, "min-w-0 p-4 sm:p-6", className)}>{children}</section>;
 }
 
 /** A labelled subsection inside a demo (variant groups, states rows). */
@@ -25,8 +25,8 @@ export function DemoRow({ label, children }: { label?: string; children: ReactNo
     <div className="border-t border-line/70 pt-5 [&:first-child]:border-t-0 [&:first-child]:pt-0">
       {label ? (
         <p className={cn(META, "mb-3 flex items-center gap-2 text-ink-2")}>
-          <span aria-hidden="true" className="h-3 w-0.5 rounded-full bg-accent-strong" />
-          {label}
+          <span aria-hidden="true" className="h-3 w-0.5 shrink-0 rounded-full bg-accent-strong" />
+          <span className="min-w-0 break-words">{label}</span>
         </p>
       ) : null}
       {children}
@@ -123,7 +123,7 @@ export function KnobPanel({
           return (
             <div className="flex items-center gap-1.5" key={spec.key}>
               <span className={META}>{spec.label}</span>
-              <div className="flex gap-1">
+              <div className="flex flex-wrap gap-1">
                 {spec.options?.map((option) => (
                   <button
                     aria-pressed={option === value}

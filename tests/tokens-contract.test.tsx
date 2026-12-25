@@ -20,6 +20,11 @@ const TOKENS_DIR = join(HERE, "..", "src", "tokens");
 const tokensCss = readFileSync(join(TOKENS_DIR, "tokens.css"), "utf8");
 const behaviorsCss = readFileSync(join(TOKENS_DIR, "behaviors.css"), "utf8");
 const printCss = readFileSync(join(TOKENS_DIR, "print.css"), "utf8");
+const baseCss = readFileSync(join(TOKENS_DIR, "base.css"), "utf8");
+const paperCss = readFileSync(join(TOKENS_DIR, "paper.css"), "utf8");
+const proseCss = readFileSync(join(TOKENS_DIR, "prose.css"), "utf8");
+const editorCss = readFileSync(join(TOKENS_DIR, "editor.css"), "utf8");
+const mapCss = readFileSync(join(TOKENS_DIR, "map.css"), "utf8");
 const designMd = readFileSync(join(HERE, "..", "DESIGN.md"), "utf8");
 
 function blockVars(body: string): Record<string, string> {
@@ -219,13 +224,70 @@ describe("φ scales, motion constants, fragments & cn()", () => {
 });
 
 describe("motion hooks, overlays & scroll lock", () => {
-  it("Switch renders gold track + accent-contrast thumb without dark: classes in all states", () => {
+  it("Switch renders state-colored track + ivory switch-thumb knob in both states without dark: classes", () => {
     const { rerender, container } = render(<Switch checked={false} label="s" onChange={() => {}} />);
+    const thumb = container.querySelector("span")!;
     expect(container.querySelector("button")?.className).not.toContain("dark:");
+    expect(thumb.className).toContain("bg-switch-thumb");
+    expect(thumb.className).toContain("shadow-switch-thumb");
+    expect(thumb.className).not.toContain("bg-ink-3");
+    expect(thumb.className).not.toContain("bg-accent-contrast");
     rerender(<Switch checked label="s" onChange={() => {}} />);
     expect(container.querySelector("button")?.className).toContain("bg-accent-strong");
-    expect(container.querySelector("span")?.className).toContain("bg-accent-contrast");
-    expect(container.querySelector("span")?.className).not.toContain("dark:");
+    expect(thumb.className).toContain("bg-switch-thumb");
+    expect(thumb.className).not.toContain("bg-accent-contrast");
+    expect(thumb.className).not.toContain("dark:");
+  });
+
+  it("typography weight/style tokens, .theme-light counter-scope and foot-anchored mark strip stay in sync", () => {
+    for (const token of [
+      "--font-weight-normal: 400;",
+      "--font-weight-medium: 500;",
+      "--font-weight-semibold: 600;",
+      "--font-weight-bold: 700;",
+      "--font-style-normal: normal;",
+      "--font-style-italic: italic;",
+      "@utility font-style-italic",
+      "@utility font-style-normal",
+      "--color-switch-thumb: var(--switch-thumb);",
+      "--shadow-switch-thumb: var(--shadow-switch-thumb);",
+    ]) {
+      expect(tokensCss).toContain(token);
+    }
+
+    const lightScope = blockVars(extractBlock(tokensCss, ".theme-light {"));
+    const lightRootVars = blockVars(extractBlock(tokensCss, ":root {"));
+    for (const pName of props) {
+      expect(lightScope[pName], `theme-light ${pName}`).toBe(initials[pName]);
+    }
+    for (const derived of [
+      "--glass-bg",
+      "--glass-strong",
+      "--glass-line",
+      "--shadow-card",
+      "--shadow-glass",
+      "--shadow-keycap",
+      "--shadow-switch-thumb",
+      "--scrim-modal",
+    ]) {
+      expect(lightScope[derived], `theme-light ${derived}`).toBe(lightRootVars[derived]);
+    }
+    expect(extractBlock(tokensCss, ".theme-light {")).toContain("color-scheme: light;");
+
+    for (const css of [proseCss, editorCss, mapCss]) {
+      expect(css).not.toMatch(/font-weight:\s*\d/);
+    }
+    expect(baseCss).toContain("font-synthesis: weight");
+    expect(editorCss).toContain("font-synthesis: weight");
+
+    const stripGeometry = "bottom: calc((100% - 1em) / 2 - 0.02em)";
+    expect(baseCss).toContain(stripGeometry);
+    expect(paperCss).toContain(stripGeometry);
+    expect(baseCss).not.toContain("0.45em -0.25em");
+    expect(paperCss).not.toContain("0.45em -0.25em");
+    expect(paperCss).toContain("@utility card-sheen");
+    expect(paperCss).toContain("@utility glass-sheen");
+    expect(printCss).toContain("--shadow-switch-thumb: none;");
   });
 
   it("MotionProvider enabled={false} skips useExitPresence windows and Collapse timers immediately", () => {

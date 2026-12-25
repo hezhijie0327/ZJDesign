@@ -42,6 +42,10 @@ export const CARD_HOVER = cn(CARD, "transition-shadow dur-base hover:shadow-pop"
  *  clickable scene cards. */
 export const CARD_HOVER_LIFT = cn(CARD, "card-lift");
 
+/** Interactive showcase card with the pointer-tracked warm sheen (paint sits
+ *  in background-image, behind content); compose card-lift for paper lift. */
+export const CARD_SHEEN = cn(CARD, "card-sheen hover:border-accent-strong/40 hover:shadow-pop");
+
 /** Receipt dot leader: the dotted run between a till line's label and its
  *  value (flex-1 dotted rule on the text baseline). */
 export const RECEIPT_LEADER = "mx-1 min-w-4 flex-1 border-b border-dotted border-line/80";
@@ -126,6 +130,14 @@ export const GLASS = "border border-glass-line bg-glass shadow-glass backdrop-bl
 /** Strong optical glass (92% surface) for text-dense floating menus/forms/toasts */
 export const GLASS_STRONG =
   "border border-glass-line bg-glass-strong shadow-glass backdrop-blur-glass backdrop-saturate-125";
+
+/** Floating glass chrome with optical refraction sheen (no lift/transform of its own). */
+export const GLASS_SHEEN = cn(GLASS, "glass-sheen");
+
+/** Floating glass icon disc over media or stage: 92% frosted surface, top
+ *  specular bevel, gold-stamp hover; stays legible on bright or dark pixels. */
+export const GLASS_ICON_BTN =
+  "grid size-9 place-items-center rounded-full border border-glass-line bg-glass-strong text-ink shadow-glass backdrop-blur-glass backdrop-saturate-125 transition-all dur-base ease-spring hover:bg-accent-strong hover:text-accent-contrast active:scale-[0.975] active:dur-press disabled:pointer-events-none disabled:opacity-40";
 
 /** Tape (paper-feel decoration): a translucent gold rectangle pressed over
  *  the paper edge; positioning / rotation / opacity come from the caller or
@@ -248,7 +260,7 @@ export const PANEL_STATE_CHIP =
 
 /** Toolbar shell: floating glass card above a stage */
 export const TOOLBAR =
-  "flex items-center gap-0.5 rounded-full border border-glass-line bg-glass p-1 shadow-glass backdrop-blur-glass backdrop-saturate-125";
+  "glass-sheen flex items-center gap-0.5 rounded-full border border-glass-line bg-glass p-1 shadow-glass backdrop-blur-glass backdrop-saturate-125";
 
 /** Toolbar divider dot between action groups */
 export const TOOLBAR_DIVIDER = "mx-0.5 h-5 w-px bg-line";
@@ -256,6 +268,10 @@ export const TOOLBAR_DIVIDER = "mx-0.5 h-5 w-px bg-line";
 /** Square icon button on the ICON_BTN physics: the fixed-frame tool chrome
  *  tier (monitor bars, media toolbars, PanelHeader close) — `rounded-field`
  *  instead of a floating circle. */
+export const SEARCH_TRIGGER = cn(
+  "card-sheen inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-control font-normal text-ink-2 shadow-card hover:border-accent-strong/40 hover:text-ink hover:shadow-pop active:scale-[0.975] active:dur-press disabled:pointer-events-none disabled:opacity-50",
+);
+
 export const ICON_BTN_SQUARE = cn(ICON_BTN, "rounded-field");
 
 /** Sticky-capable panel header row: opaque surface strip (never translucent
@@ -318,7 +334,7 @@ export const CANVAS_PANEL =
  *  badges, hint bars) — translucent paper, hairline, card elevation.
  *  Positioning stays with the caller, like CANVAS_PANEL. */
 export const CANVAS_PILL =
-  "rounded-full border border-glass-line bg-glass shadow-glass backdrop-blur-glass backdrop-saturate-125";
+  "glass-sheen rounded-full border border-glass-line bg-glass shadow-glass backdrop-blur-glass backdrop-saturate-125";
 export const MODAL_PANEL = "relative w-full rounded-card bg-paper text-left text-ink shadow-pop";
 
 /** Bottom sheet (mobile panels / keyboards) */

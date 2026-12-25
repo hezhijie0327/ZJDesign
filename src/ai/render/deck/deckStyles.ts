@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { HOST_CSS as FAMILY_HOST_CSS } from "@hezhijie0327/zjdesign/deck";
+import { HOST_CSS as FAMILY_HOST_CSS } from "../../../deck/DeckViewer.tsx";
 
 /** Host styles for the STREAMING deck: the family HOST_CSS (the package
  *  DeckViewer's own sheet — stage scaling, modes, fullscreen, print /

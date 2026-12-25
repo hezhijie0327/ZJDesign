@@ -3,7 +3,7 @@
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import { type ReactNode, useRef } from "react";
 import { FaviconMark } from "../../atoms/Favicon/index.ts";
-import { FloatPanel } from "../../components/index.ts";
+import { FloatPanel } from "../../elements/FloatPanel/FloatPanel.tsx";
 import { useFloatPanel, useImgFallback } from "../../hooks/index.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { isOnionHost } from "../../lib/onion.ts";

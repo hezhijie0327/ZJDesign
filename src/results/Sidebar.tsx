@@ -8,21 +8,13 @@
 
 import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
-import { ClickToCopy } from "../components/index.ts";
+import { ClickToCopy } from "../elements/CopyButton/CopyButton.tsx";
 import { useZjT } from "../i18n/index.ts";
 import { CARD_FLAT, cn } from "../styles/index.ts";
 import { Infobox } from "./Infobox.tsx";
 import type { SearchPageData } from "./types.ts";
 
-function Box({
-  title,
-  children,
-}: {
-  /** the shareable search URL (the host builds it from searchParams) */
-  shareUrl?: string;
-  title: string;
-  children: ReactNode;
-}) {
+function Box({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className={cn(CARD_FLAT, "overflow-hidden")}>
       {/* same ChevronDown disclosure language as every other collapsible in

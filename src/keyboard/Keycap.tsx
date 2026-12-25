@@ -2,7 +2,7 @@ import type { PointerEvent as ReactPointerEvent } from "react";
 
 import { cn } from "../styles/index.ts";
 import { isModifier } from "./keymap.ts";
-import { MAC_LABELS_COMPACT, MODIFIER_LEGENDS, macModifierOrder, type VKey } from "./layouts.ts";
+import { MAC_LABELS_COMPACT, MODIFIER_LEGEND_PARTS, MODIFIER_LEGENDS, macModifierOrder, type VKey } from "./layouts.ts";
 
 /** The keyboard state + handlers every keycap shares (owned by
  *  VirtualKeyboard, passed down unchanged). */
@@ -26,44 +26,49 @@ export interface KeycapProps {
   grow?: boolean;
 }
 
-/** Physical lip keycap: `--shadow-keycap` lip at rest, `--shadow-keycap-held`
- *  + 2px stem travel while `data-pressed` (also driven by the `data-pressed:`
- *  variant so the attribute alone holds the state). Presses down on `dur-press`
- *  and releases on the gentle `dur-base` `ease-spring`. */
-const KEYCAP =
-  "relative inline-flex h-9 min-w-8 items-center justify-center rounded-lg border border-line bg-surface px-1.5 text-ink leading-none whitespace-nowrap shadow-keycap transition-[background-color,color,transform,box-shadow] dur-base ease-spring select-none touch-none data-pressed:translate-y-[2px] data-pressed:dur-press data-pressed:shadow-keycap-held";
+/** Physical sculpted PBT keycap shell: 40px cap height, crisp 6.5px corner
+ *  radius, top-left specular inner bevel + bottom lip (`--shadow-keycap`), and
+ *  2px stem travel on `--shadow-keycap-held` while pressed. Shared by Keycap
+ *  and the keyboard's layer-switch buttons so every cap has one shell. */
+export const KEYCAP_SHELL =
+  "relative inline-flex h-10 min-w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface px-1 text-ink leading-none whitespace-nowrap shadow-keycap transition-[background-color,border-color,color,transform,box-shadow] dur-base ease-spring select-none touch-none hover:border-accent-strong/45 hover:bg-paper data-pressed:translate-y-[2px] data-pressed:dur-press data-pressed:shadow-keycap-held";
+
+/** Special cap surface (mobile layer switches) — compose with KEYCAP_SHELL. */
+export const KEYCAP_SPECIAL = "bg-surface-2 text-ink-2 hover:bg-line/60 hover:text-ink";
+
+/** Accent action cap (mobile return / active layer) — compose with KEYCAP_SHELL. */
+export const KEYCAP_ACTION =
+  "border-accent-strong/50 bg-accent-soft text-accent hover:bg-accent-soft hover:text-accent";
+
 const KEYCAP_HELD =
   "border-accent-strong bg-accent-strong text-accent-contrast translate-y-[2px] dur-press shadow-keycap-held";
-const KEYCAP_STACK = "flex-col gap-0.5";
-/** iOS-style special cap (mobile layer switches) and accent action cap
- *  (the mobile ⏎) — applied by VirtualKeyboard's own buttons / extraClass. */
-export const KEYCAP_SPECIAL = "bg-surface-2 hover:bg-line";
-export const KEYCAP_ACTION = "bg-accent-soft border-transparent text-accent";
+const KEYCAP_STACK = "flex-col gap-1";
+const KEYCAP_STACK_COMPACT = "flex-col gap-0.5";
 
-/** One keycap. Four visual variants: MX dual-OS modifier legend, stacked
- *  shift pair, icon, plain (with the shifted glyph at the top-left corner). */
+/** One keycap. Legends leave generous air on all four sides of a 40px cap:
+ *  dual-OS modifiers print symbol above short name (never a wide "⌥ Opt"
+ *  string), shifted pairs use two 12px rows, 3-4 char words use text-xs,
+ *  5+ char words use text-micro (4px+ side air on 40px caps) and letters text-sm. The spacebar stays visually blank with
+ *  aria-label="Space". */
 export function Keycap({ k: rawKey, board, extraClass, fullHeight, skipWidth, grow }: KeycapProps) {
   const { isMac, isMobile, pressed, capsOn, upperActive, onPress, onRelease } = board;
   const key = macModifierOrder(rawKey, isMac);
-  // Legends key off the pre-swap code (the physical position) so each
-  // keycap prints the MX Keys pair; the effective code drives the press.
+  // Aria-label derivation keeps the historical flavor strings (tests and
+  // screen readers keep the same names); visible typography is laid out below.
   const legend = MODIFIER_LEGENDS[rawKey.code];
+  const parts = MODIFIER_LEGEND_PARTS[rawKey.code];
   let primary = key.label || key.code;
   let secondary: string | undefined;
   if (legend && !isMobile) {
-    // Both flavors printed; the local machine's gets the bright legend.
     primary = isMac ? legend.mac : legend.win;
     secondary = isMac ? legend.win : legend.mac;
   } else if (legend && isMobile) {
-    // Same dual-OS idea, mobile-stacked: the local flavor's glyph on top,
-    // the other OS's short name dimmed under it.
     primary = isMac ? MAC_LABELS_COMPACT[rawKey.code]! : legend.win;
     secondary = isMac ? legend.win.split(" ")[0]! : legend.mac.split(" ")[0]!;
   }
   const held = pressed.has(key.code) || (key.code === "CapsLock" && capsOn);
-  // Legend floor is text-base on both desktop mono and mobile sans; the
-  // secondary flavor rides the text-micro sublabel tier.
-  const typography = isMobile ? "font-sans text-base" : "font-mono text-base";
+  const stacked = parts ? true : !isMobile && Boolean(key.shift);
+
   return (
     <button
       key={key.code}
@@ -71,19 +76,17 @@ export function Keycap({ k: rawKey, board, extraClass, fullHeight, skipWidth, gr
       aria-label={secondary ? `${primary} (${secondary})` : primary}
       data-pressed={held || undefined}
       className={cn(
-        KEYCAP,
-        typography,
+        KEYCAP_SHELL,
+        isMobile ? "font-sans" : "font-mono",
+        stacked && KEYCAP_STACK,
+        isMobile && secondary && !stacked && KEYCAP_STACK_COMPACT,
         held && KEYCAP_HELD,
-        (secondary || (!isMobile && key.shift)) && KEYCAP_STACK,
         extraClass,
       )}
       style={{
         // inline (not a utility) on purpose: the unlayered min-width floor
         // would beat min-w-0 and force narrow mobile rows to overflow
         ...(skipWidth ? { minWidth: 0 } : key.width ? { minWidth: `${key.width * 2}rem` } : undefined),
-        // grow rows: keys share a fixed-width row proportionally to their
-        // width units, so every row's edges land flush regardless of how
-        // many keys/gaps it has (rows differ by up to 3 gaps otherwise)
         ...(grow ? { flex: `${key.width ?? 1} 1 0%`, minWidth: 0 } : undefined),
         // spanning keys must fill their grid area
         ...(fullHeight ? { height: "auto", minHeight: "100%" } : undefined),
@@ -98,26 +101,50 @@ export function Keycap({ k: rawKey, board, extraClass, fullHeight, skipWidth, gr
       }}
       onContextMenu={(event) => event.preventDefault()}
     >
-      {!isMobile && legend ? (
-        // MX dual legend: primary flavor on top, hairline, sublabel flavor.
-        <>
-          <span className="leading-none">{primary}</span>
-          <span aria-hidden="true" className="my-0.5 h-px w-2/3 bg-line" />
-          <span className={cn("text-micro leading-none", held ? "text-accent-contrast" : "text-ink-3")}>
-            {secondary}
-          </span>
-        </>
+      {!isMobile && parts ? (
+        isMac ? (
+          <>
+            <span className="text-sm leading-none">{parts.macSymbol}</span>
+            <span className={cn("text-micro leading-none", held ? "text-accent-contrast" : "text-ink-3")}>
+              {parts.macName}
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="text-xs font-medium leading-none">{parts.win}</span>
+            <span className={cn("text-xs leading-none", held ? "text-accent-contrast" : "text-ink-3")}>
+              {parts.macSymbol}
+            </span>
+          </>
+        )
       ) : !isMobile && key.shift ? (
-        // MX stacked shift pair: a latched Shift swaps which glyph reads
-        // bright — dim ink moves, never semi-transparent text.
+        // Symmetric MX shift pair: two 12px rows, active flavor bright, other dimmed.
         <>
-          <span className={cn("text-base leading-none", !upperActive && !held && "text-ink-3")}>{key.shift}</span>
-          <span className={cn("text-micro leading-none", upperActive && !held && "text-ink-3")}>{primary}</span>
+          <span className={cn("text-xs leading-none", !upperActive && !held ? "text-ink-3" : "font-medium")}>
+            {key.shift}
+          </span>
+          <span className={cn("text-xs leading-none", upperActive && !held ? "text-ink-3" : "font-medium")}>
+            {key.label}
+          </span>
         </>
       ) : key.icon ? (
         <key.icon aria-hidden="true" className="size-4" />
-      ) : (
-        <span>{upperActive && /^[a-z]$/.test(primary) ? primary.toUpperCase() : primary}</span>
+      ) : isMobile ? (
+        <span className={legend ? "text-sm leading-none" : "text-base leading-none"}>
+          {legend ? primary : upperActive && /^[a-z]$/.test(key.label) ? key.label.toUpperCase() : key.label}
+        </span>
+      ) : key.label === "" ? null : (
+        <span
+          className={
+            primary.length >= 5
+              ? "text-micro font-medium leading-none"
+              : primary.length >= 3
+                ? "text-xs font-medium leading-none"
+                : "text-sm leading-none"
+          }
+        >
+          {primary}
+        </span>
       )}
       {secondary && isMobile && (
         <span

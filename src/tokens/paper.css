@@ -271,6 +271,7 @@
 @utility mark-highlight {
   position: relative;
   display: inline-block;
+  max-width: 100%;
   isolation: isolate;
   padding: 0 0.1em;
   background-color: transparent;
@@ -279,7 +280,9 @@
     content: "";
     position: absolute;
     z-index: -1;
-    inset: 0.45em -0.25em 0.08em;
+    bottom: calc((100% - 1em) / 2 - 0.02em);
+    inset-inline: -0.22em;
+    height: 0.26em;
     background: var(--accent-soft);
     clip-path: var(--torn-strip-clip);
     transform: rotate(-0.5deg);
@@ -336,12 +339,91 @@
 @utility card-lift {
   transition:
     transform var(--dur-base) var(--ease-enter),
-    box-shadow var(--dur-base) var(--ease-enter);
+    box-shadow var(--dur-base) var(--ease-enter),
+    --sheen-alpha var(--dur-base) var(--ease-standard);
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:focus-within) {
       transform: translateY(-2px);
       box-shadow: var(--shadow-pop);
     }
+  }
+}
+
+/* Optical sheen (DESIGN.md §10): pointer-tracked light painted in the host's
+   background-image — ALWAYS behind every child/text node (zero z-index or
+   overlay hacks). --sheen-alpha interpolates the hover fade; --spot-x / --spot-y
+   come from usePointerSheen (defaults give a calm top bloom without the hook).
+   card-sheen = warm amber/paper reflection on opaque interactive cards;
+   glass-sheen = optical refraction highlight on floating glass chrome. */
+@property --sheen-alpha {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@utility card-sheen {
+  --sheen-alpha: 0;
+  background-image:
+    radial-gradient(
+      200px circle at var(--spot-x, 50%) var(--spot-y, 35%),
+      color-mix(in oklab, var(--accent-strong) calc(var(--sheen-alpha, 0) * 10%), transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      360px circle at var(--spot-x, 50%) var(--spot-y, 35%),
+      color-mix(in oklab, var(--accent-soft) calc(var(--sheen-alpha, 0) * 95%), transparent),
+      transparent 78%
+    );
+  transition:
+    --sheen-alpha var(--dur-base) var(--ease-standard),
+    background-color var(--dur-base) var(--ease-enter),
+    border-color var(--dur-base) var(--ease-enter),
+    box-shadow var(--dur-base) var(--ease-enter),
+    color var(--dur-base) var(--ease-enter),
+    transform var(--dur-base) var(--ease-spring);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      --sheen-alpha: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    --sheen-alpha: 0;
+    background-image: none;
+  }
+}
+
+@utility glass-sheen {
+  --sheen-alpha: 0;
+  background-image:
+    radial-gradient(
+      160px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+      color-mix(in oklab, var(--accent-strong) calc(var(--sheen-alpha, 0) * 9%), transparent),
+      transparent 75%
+    ),
+    radial-gradient(
+      340px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+      color-mix(in oklab, var(--surface) calc(var(--sheen-alpha, 0) * 65%), transparent),
+      transparent 80%
+    );
+  transition:
+    --sheen-alpha var(--dur-base) var(--ease-standard),
+    background-color var(--dur-base) var(--ease-enter),
+    border-color var(--dur-base) var(--ease-enter),
+    box-shadow var(--dur-base) var(--ease-enter),
+    color var(--dur-base) var(--ease-enter),
+    transform var(--dur-base) var(--ease-spring);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      --sheen-alpha: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    --sheen-alpha: 0;
+    background-image: none;
   }
 }

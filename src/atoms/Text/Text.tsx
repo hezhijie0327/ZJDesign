@@ -54,17 +54,20 @@ export interface TextProps {
   weight?: TextWeight;
   /** Font track: sans (UI) / serif (editorial) / mono (meta & code) */
   font?: "sans" | "serif" | "mono";
+  /** Italic emphasis (true italic faces on Latin; CJK never synthesizes slant) */
+  italic?: boolean;
   as?: "p" | "span" | "div";
   className?: string;
 }
 
-/** Family text primitive: the size/tone/font triad over token classes. */
+/** Family text primitive: size / tone / font (+ weight & italic) over token classes. */
 export function Text({
   children,
   size = "sm",
   tone = "ink",
   weight,
   font = "sans",
+  italic = false,
   as = "span",
   className,
 }: TextProps) {
@@ -77,6 +80,7 @@ export function Text({
         weight && WEIGHTS[weight],
         font === "serif" && "font-serif",
         font === "mono" && "font-mono",
+        italic && "italic",
         className,
       )}
     >

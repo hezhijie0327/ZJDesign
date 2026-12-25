@@ -2,6 +2,7 @@ import { Info } from "lucide-react";
 import type { ReactNode } from "react";
 import type { SideNavItem } from "../../elements/SideNav/index.ts";
 import { SideNav } from "../../elements/SideNav/index.ts";
+import { useZjT } from "../../i18n/index.ts";
 import { CARD_FLAT, cn, FRAME, META } from "../../styles/index.ts";
 
 /** The dashboard/console furniture family (lobe's dashboard tier, paper
@@ -71,18 +72,26 @@ export function ConsoleShell({
   activeId,
   children,
   className,
+  as = "main",
+  label,
 }: {
   nav: readonly SideNavItem[];
   activeId?: string;
   children: ReactNode;
   className?: string;
+  /** Content element tag — pass "div" when rendered inside AppShell's <main> */
+  as?: "main" | "div";
+  /** Sidebar accessible label (defaults to the package nav catalog label) */
+  label?: string;
 }) {
+  const t = useZjT();
+  const ContentTag = as;
   return (
     <div className={cn(FRAME, "flex gap-8 py-8", className)}>
       <aside className="sticky top-8 hidden w-56 shrink-0 lg:block">
-        <SideNav items={nav} activeId={activeId} label="console" />
+        <SideNav items={nav} activeId={activeId} label={label ?? t("nav.mobileNav")} />
       </aside>
-      <main className="min-w-0 flex-1">{children}</main>
+      <ContentTag className="min-w-0 flex-1">{children}</ContentTag>
     </div>
   );
 }

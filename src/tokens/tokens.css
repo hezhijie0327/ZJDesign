@@ -261,8 +261,12 @@
     inset 0 -1px 0 rgb(140 110 50 / 0.12);
   --shadow-pressed: inset 0 1px 3px rgb(30 22 10 / 0.14);
   --shadow-tape: 0 1px 2px rgb(40 28 8 / 0.14), 0 2px 5px rgb(40 28 8 / 0.08);
-  --shadow-keycap: 0 2px 0 rgb(120 105 75 / 0.28), 0 3px 6px rgb(30 22 10 / 0.1);
-  --shadow-keycap-held: 0 0 0 rgb(0 0 0 / 0), 0 1px 2px rgb(30 22 10 / 0.12);
+  --shadow-keycap:
+    0 2px 0 rgb(120 105 75 / 0.24), 0 4px 8px rgb(30 22 10 / 0.07), inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -1px 0 rgb(120 105 75 / 0.08);
+  --shadow-keycap-held: inset 0 1px 3px rgb(30 22 10 / 0.18), 0 1px 1px rgb(30 22 10 / 0.08);
+  --switch-thumb: #fffefb;
+  --shadow-switch-thumb: 0 1px 2px rgb(30 22 10 / 0.2), 0 2px 5px rgb(30 22 10 / 0.14);
 
   /* Scrims (physical veils; --scrim is fixed media black, never flips) */
   --scrim: rgb(0 0 0 / 0.6);
@@ -322,8 +326,11 @@
     inset 0 -1px 0 rgb(0 0 0 / 0.25);
   --shadow-pressed: inset 0 1px 3px rgb(0 0 0 / 0.5);
   --shadow-tape: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-keycap: 0 2px 0 rgb(0 0 0 / 0.55), 0 3px 6px rgb(0 0 0 / 0.35);
-  --shadow-keycap-held: 0 0 0 rgb(0 0 0 / 0), 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-keycap:
+    0 2px 0 rgb(0 0 0 / 0.6), 0 4px 8px rgb(0 0 0 / 0.3), inset 0 1px 0 rgb(255 244 214 / 0.08),
+    inset 0 -1px 0 rgb(0 0 0 / 0.3);
+  --shadow-keycap-held: inset 0 1px 3px rgb(0 0 0 / 0.5);
+  --shadow-switch-thumb: 0 1px 2px rgb(0 0 0 / 0.5), 0 2px 5px rgb(0 0 0 / 0.4);
 
   --scrim-modal: rgb(0 0 0 / 0.5);
   color-scheme: dark;
@@ -359,10 +366,75 @@
   --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(255 240 210 / 0.1);
   --shadow-glass:
     0 12px 32px rgb(0 0 0 / 0.65), inset 0 0 0 1px rgb(255 240 210 / 0.12), inset 0 1px 0 rgb(255 240 210 / 0.1);
-  --shadow-keycap: 0 2px 0 rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 240 210 / 0.08);
-  --shadow-keycap-held: 0 0 0 1px rgb(255 240 210 / 0.14);
+  --shadow-keycap:
+    0 2px 0 rgb(0 0 0 / 0.85), inset 0 0 0 1px rgb(255 240 210 / 0.09), inset 0 1px 0 rgb(255 240 210 / 0.08);
+  --shadow-keycap-held: inset 0 1px 3px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 240 210 / 0.14);
+  --shadow-switch-thumb: 0 1px 2px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 240 210 / 0.12);
 
   --scrim-modal: rgb(0 0 0 / 0.64);
+}
+
+/* Local light counter-scope: embeds a true light preview inside a .dark or .black
+   subtree without resetting inherited custom properties by hand. Every value
+   mirrors the light :root / @property initial values (contract-tested). */
+.theme-light {
+  --paper: #fffefb;
+  --bg: #f6f5f2;
+  --surface: #fcfcfa;
+  --surface-2: #efede7;
+  --line: #e3e0d8;
+  --ink: #1e1b16;
+  --ink-2: #5f5a50;
+  --ink-3: #686257;
+  --accent: #875b06;
+  --accent-hover: #6d4a04;
+  --accent-strong: #e2b13c;
+  --accent-strong-hover: #d6a32e;
+  --accent-soft: #f5eedb;
+  --accent-contrast: #241b0d;
+  --highlight-bg: #f5df9c;
+  --danger: #b83b2e;
+  --warning: #8a4d06;
+  --ok: #2d6e4c;
+  --danger-soft: #f7e8e4;
+  --warning-soft: #f6ead6;
+  --ok-soft: #e6f1ea;
+  --on-danger: #ffffff;
+  --on-warning: #ffffff;
+  --on-ok: #ffffff;
+  --brand-period: #e2a318;
+  --paper-shadow-near: rgb(40 29 12 / 0.11);
+  --paper-shadow-far: rgb(40 29 12 / 0.15);
+  --paper-rim: transparent;
+  --chart-blue: #5a7ba6;
+  --chart-teal: #3d8a8a;
+  --chart-rust: #b4635a;
+  --chart-plum: #8a6a9e;
+  --chart-green: #4d8a5f;
+  --chart-slate: #6e7b8f;
+  --chart-gold: #866410;
+  --chart-clay: #a66b4d;
+  --chart-iris: #5b6fb8;
+  --code-bg: #f6f4ee;
+  --code-fg: #221e18;
+
+  --glass-bg: color-mix(in oklab, var(--surface) 78%, transparent);
+  --glass-strong: color-mix(in oklab, var(--surface) 92%, transparent);
+  --glass-line: color-mix(in oklab, var(--line) 78%, transparent);
+  --shadow-card: 0 1px 2px rgb(30 22 10 / 0.05), 0 4px 14px rgb(30 22 10 / 0.05), inset 0 1px 0 rgb(255 255 255 / 0.7);
+  --shadow-pop: 0 2px 4px rgb(30 22 10 / 0.06), 0 14px 32px rgb(30 22 10 / 0.11), inset 0 1px 0 rgb(255 255 255 / 0.65);
+  --shadow-glass:
+    0 8px 28px rgb(32 24 10 / 0.12), 0 2px 6px rgb(32 24 10 / 0.06), inset 0 1px 0 rgb(255 255 255 / 0.85),
+    inset 0 -1px 0 rgb(140 110 50 / 0.12);
+  --shadow-pressed: inset 0 1px 3px rgb(30 22 10 / 0.14);
+  --shadow-tape: 0 1px 2px rgb(40 28 8 / 0.14), 0 2px 5px rgb(40 28 8 / 0.08);
+  --shadow-keycap:
+    0 2px 0 rgb(120 105 75 / 0.24), 0 4px 8px rgb(30 22 10 / 0.07), inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -1px 0 rgb(120 105 75 / 0.08);
+  --shadow-keycap-held: inset 0 1px 3px rgb(30 22 10 / 0.18), 0 1px 1px rgb(30 22 10 / 0.08);
+  --shadow-switch-thumb: 0 1px 2px rgb(30 22 10 / 0.2), 0 2px 5px rgb(30 22 10 / 0.14);
+  --scrim-modal: rgb(28 22 14 / 0.26);
+  color-scheme: light;
 }
 
 /* ── The page frame & the responsive ladder (family layout contract) ───── */
@@ -381,12 +453,28 @@
   --prose-h2-size: 1.618em;
   --prose-h3-size: 1.3797em;
   --prose-h4-size: 1.1746em;
+
+  /* Font style tokens (paired with font-synthesis: weight on body/prose) */
+  --font-style-normal: normal;
+  --font-style-italic: italic;
 }
 
 @theme {
   --breakpoint-xs: 30rem;
   --breakpoint-3xl: 120rem;
   --breakpoint-4xl: 160rem;
+
+  /* Weight ladder tokens: UI/body/headings use 400-700 (DESIGN.md §9.1);
+     800/900 remain available for Latin display & hollow watermarks only. */
+  --font-weight-thin: 100;
+  --font-weight-extralight: 200;
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
 }
 
 /* ── The φ perceptual scales (DESIGN.md §6, §9) ────────────────────────── */
@@ -471,6 +559,14 @@
   transition-duration: var(--dur-elaborate);
 }
 
+@utility font-style-normal {
+  font-style: var(--font-style-normal);
+}
+
+@utility font-style-italic {
+  font-style: var(--font-style-italic);
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -500,6 +596,7 @@
   --color-on-warning: var(--on-warning);
   --color-on-ok: var(--on-ok);
   --color-brand-period: var(--brand-period);
+  --color-switch-thumb: var(--switch-thumb);
   --color-code-bg: var(--code-bg);
   --color-code-fg: var(--code-fg);
   --color-scrim: var(--scrim);
@@ -512,6 +609,7 @@
   --shadow-tape: var(--shadow-tape);
   --shadow-keycap: var(--shadow-keycap);
   --shadow-keycap-held: var(--shadow-keycap-held);
+  --shadow-switch-thumb: var(--shadow-switch-thumb);
 
   /* Zero webfont policy: system stacks only, Georgia first for Latin serif */
   --font-sans:

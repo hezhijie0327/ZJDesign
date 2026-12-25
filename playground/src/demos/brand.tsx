@@ -1,4 +1,4 @@
-import { FAMILY_GLYPHS, FamilyMark, OgCard, Wordmark } from "@hezhijie0327/zjdesign/brand";
+import { FamilyMark, type FamilyMarkKey, OgCard, Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { BackToTop } from "@hezhijie0327/zjdesign/layout";
 import { cn, META } from "@hezhijie0327/zjdesign/styles";
 import { ChevronDown, Contrast, Moon, Sun, SunMoon } from "lucide-react";
@@ -20,13 +20,13 @@ export function WordmarkDemo() {
   );
 }
 
-const PRODUCT_MARKS = [
-  { key: "blog", name: "ZJBlog", glyph: FAMILY_GLYPHS.blog },
-  { key: "search", name: "ZJSearch", glyph: FAMILY_GLYPHS.search },
-  { key: "kvm", name: "ZJKVM", glyph: FAMILY_GLYPHS.kvm },
-  { key: "studio", name: "ZJStudio", glyph: FAMILY_GLYPHS.studio },
-  { key: "design", name: "ZJDesign", glyph: FAMILY_GLYPHS.design },
-] as const;
+const PRODUCT_MARKS: readonly { key: FamilyMarkKey; name: string }[] = [
+  { key: "blog", name: "ZJBlog" },
+  { key: "search", name: "ZJSearch" },
+  { key: "kvm", name: "ZJKVM" },
+  { key: "studio", name: "ZJStudio" },
+  { key: "design", name: "ZJDesign" },
+];
 
 export function FamilyMarkDemo() {
   const { t } = useT();
@@ -40,12 +40,7 @@ export function FamilyMarkDemo() {
                 className="flex flex-col items-center gap-3 rounded-card border border-line bg-paper p-5 text-center shadow-card"
                 key={mark.key}
               >
-                <FamilyMark
-                  glyph={mark.glyph}
-                  label={`${mark.name} mark`}
-                  size={52}
-                  strokeWidth={mark.key === "studio" ? 10 : 13}
-                />
+                <FamilyMark label={`${mark.name} mark`} product={mark.key} size={56} />
                 <div>
                   <Wordmark className="text-base">{mark.name}</Wordmark>
                   <p className={cn(META, "mt-1")}>{mark.key}</p>
@@ -59,12 +54,9 @@ export function FamilyMarkDemo() {
         <DemoRow label={t("demo.brand.familyMarkVariants")}>
           <VariantGrid
             items={[
-              { caption: "size 32 · stroke 13", node: <FamilyMark glyph={FAMILY_GLYPHS.design} size={32} /> },
-              { caption: "hideDot · glyph only", node: <FamilyMark glyph={FAMILY_GLYPHS.blog} size={56} hideDot /> },
-              {
-                caption: "strokeWidth 10 · studio",
-                node: <FamilyMark glyph={FAMILY_GLYPHS.studio} size={56} strokeWidth={10} />,
-              },
+              { caption: "product · size 32", node: <FamilyMark product="design" size={32} /> },
+              { caption: "hideDot · glyph only", node: <FamilyMark hideDot product="blog" size={56} /> },
+              { caption: "product · size 64 · search", node: <FamilyMark product="search" size={64} /> },
             ]}
           />
         </DemoRow>
@@ -120,17 +112,18 @@ export function ScrollToDemo() {
 export function FaviconsDemo() {
   return (
     <DemoCard>
-      <div className="flex flex-wrap items-center justify-center gap-8">
-        {[
-          ["blog", "ZJBlog"],
-          ["search", "ZJSearch"],
-          ["kvm", "ZJKVM"],
-          ["studio", "ZJStudio"],
-          ["design", "ZJDesign"],
-        ].map(([product, name]) => (
-          <figure className="text-center" key={product}>
-            <img alt={`${name} favicon`} className="mx-auto" height={64} src={`/favicons/${product}.svg`} width={64} />
-            <figcaption className={cn("mt-2 font-serif text-xs text-ink-2", META)}>{name}</figcaption>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {PRODUCT_MARKS.map(({ key, name }) => (
+          <figure
+            className="flex min-w-0 flex-col items-center gap-2 rounded-field border border-line bg-paper p-4 text-center"
+            key={key}
+          >
+            <div className="flex items-center justify-center gap-3">
+              <img alt={`${name} favicon file`} height={56} src={`/favicons/${key}.svg`} width={56} />
+              <FamilyMark product={key} size={56} />
+            </div>
+            <figcaption className="text-center font-serif text-sm font-semibold text-ink">{name}</figcaption>
+            <span className={cn(META, "text-center")}>file · inline</span>
           </figure>
         ))}
       </div>

@@ -1,5 +1,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 
+import { usePointerSheen } from "../hooks/usePointerSheen.ts";
+
 import { cn, MEASURE } from "../styles/index.ts";
 
 export interface NavBarProps {
@@ -20,6 +22,7 @@ export interface NavBarProps {
  *  page, `glass-line` border + `shadow-glass` once the page scrolls. */
 export function NavBar({ children, actions, center, centerClass = "hidden md:block", className }: NavBarProps) {
   const [scrolled, setScrolled] = useState(false);
+  const sheen = usePointerSheen<HTMLElement>();
 
   useEffect(() => {
     const onScroll = () => {
@@ -34,13 +37,14 @@ export function NavBar({ children, actions, center, centerClass = "hidden md:blo
     <header
       data-zj-bar
       className={cn(
-        "app-bar sticky top-0 z-50 border-b bg-glass backdrop-blur-glass backdrop-saturate-125 transition-[box-shadow,border-color] dur-base",
+        "app-bar glass-sheen sticky top-0 z-50 border-b bg-glass backdrop-blur-glass backdrop-saturate-125",
         scrolled ? "border-glass-line shadow-glass" : "border-glass-line/60 shadow-none",
         className,
       )}
+      {...sheen}
     >
       <div className={cn(MEASURE, "flex h-14 items-center justify-between gap-3")}>
-        <div className="flex min-w-0 items-baseline">{children}</div>
+        <div className="flex min-w-0 items-center">{children}</div>
         {center ? <div className={centerClass}>{center}</div> : null}
         <div className="flex shrink-0 items-center gap-0.5">{actions}</div>
       </div>

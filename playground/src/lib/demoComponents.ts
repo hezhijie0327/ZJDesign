@@ -185,7 +185,6 @@ export const DEMO_COMPONENTS: Record<string, readonly string[]> = {
     "ai:CallResultCell",
     "ai:CallResultGrid",
     "ai:CallResults",
-    "ai:CallResultStrip",
     "ai:DebugArgs",
     "ai:DebugFeed",
     "ai:ReadMarkdown",

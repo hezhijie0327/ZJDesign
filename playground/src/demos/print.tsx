@@ -79,7 +79,7 @@ export function ExportActionsDemo() {
     <DemoCard>
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="font-serif text-2xl font-black text-ink">{t("demo.print.exportTitle")}</h3>
+          <h3 className="font-serif text-2xl font-bold text-ink">{t("demo.print.exportTitle")}</h3>
           <p className="mt-2 max-w-md text-sm text-ink-2">{t("demo.print.exportDesc")}</p>
         </div>
         <ExportActions brand="ZJDesign" markdownUrl="/llms.txt" title={t("demo.print.exportDemoTitle")} />

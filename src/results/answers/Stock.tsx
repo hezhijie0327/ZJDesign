@@ -10,8 +10,11 @@
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import type { AiTranslate } from "../../ai/types.ts";
-import { ClickToCopy, makeChartScale, RangeLine, SegmentLine } from "../../components/index.ts";
+import { ClickToCopy } from "../../elements/CopyButton/CopyButton.tsx";
 import { asAiTranslate, useZjLocale, useZjT } from "../../i18n/index.ts";
+import { RangeLine } from "../../matter/Charts/RangeLine.tsx";
+import { SegmentLine } from "../../matter/Charts/SegmentLine.tsx";
+import { makeChartScale } from "../../matter/Charts/series.ts";
 import { SEGMENT_TOUCH_ACTIVE, SEGMENT_TOUCH_SM } from "../../styles/index.ts";
 import type { AnswerData, StockAnswerPayload, StockSeries } from "../types.ts";
 

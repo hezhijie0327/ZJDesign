@@ -56,7 +56,7 @@
   fill: var(--ink-2);
   font-family: var(--font-mono);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   paint-order: stroke;
   stroke: var(--surface);
   stroke-width: 3.5px;
@@ -188,7 +188,7 @@
   width: 1.75rem;
   height: 1.75rem;
   font-size: 1.125rem;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   line-height: 1;
   color: var(--ink-2);
   background-color: var(--surface);

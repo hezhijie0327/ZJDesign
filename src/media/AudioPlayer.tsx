@@ -12,10 +12,10 @@ export interface AudioPlayerProps {
   className?: string;
 }
 
-/** The family audio player on a fixed-dark media bar (`bg-black/85 text-white`,
- *  `rounded-card`): the gold play/pause knob with `PRESS` physics, the
- *  `.zj-range` progress track (`--range-progress`) and solid-contrast mono
- *  tabular time readouts. */
+/** The family audio player on a theme-following paper/ivory bar (`bg-surface`
+ *  + `border-line`, `rounded-card`): the gold ink play/pause stamp with
+ *  `PRESS` physics, `.zj-range` progress track (`--range-progress`) and mono
+ *  `tabular-nums` ink-2 readouts — reads naturally on light, dark and OLED. */
 export function AudioPlayer({ src, title, className }: AudioPlayerProps) {
   const t = useZjT();
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -69,7 +69,12 @@ export function AudioPlayer({ src, title, className }: AudioPlayerProps) {
   const progress = duration > 0 ? Math.min(100, Math.max(0, (time / duration) * 100)) : 0;
 
   return (
-    <div className={cn("flex items-center gap-3 rounded-card bg-black/85 p-2.5 text-white shadow-card", className)}>
+    <div
+      className={cn(
+        "flex items-center gap-3 rounded-card border border-line bg-surface p-2.5 text-ink shadow-card",
+        className,
+      )}
+    >
       <button
         aria-label={toggleLabel}
         aria-pressed={playing}
@@ -84,7 +89,7 @@ export function AudioPlayer({ src, title, className }: AudioPlayerProps) {
         {playing ? <Pause aria-hidden="true" className="size-4" /> : <Play aria-hidden="true" className="size-4" />}
       </button>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-control font-medium text-white">{title}</div>
+        <div className="truncate text-control font-medium text-ink">{title}</div>
         <div className="flex items-center gap-2">
           <input
             aria-label={t("audio.seek")}
@@ -97,7 +102,7 @@ export function AudioPlayer({ src, title, className }: AudioPlayerProps) {
             type="range"
             value={time}
           />
-          <span className="font-mono text-xs tabular-nums text-white">
+          <span className="shrink-0 font-mono text-xs tabular-nums text-ink-2">
             {formatClock(time)} / {formatClock(duration)}
           </span>
         </div>

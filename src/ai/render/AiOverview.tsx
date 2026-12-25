@@ -4,14 +4,16 @@
 // enough to ride the results stylesheet; the woff2 fonts load on demand)
 import "katex/dist/katex.min.css";
 
-import { Tape } from "@hezhijie0327/zjdesign/paper";
 import { ArrowUp, Brain, ChevronDown, Copy, RefreshCw, Search, Sparkles } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Button } from "../../atoms/Button/index.ts";
 import { Spinner } from "../../atoms/Spinner/index.ts";
+import { Tape } from "../../atoms/Tape/Tape.tsx";
 import { Collapse } from "../../elements/Collapse/index.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { CallRow, type CallRowStatus, PingDot, RunHeader } from "../../matter/index.ts";
+import { CallRow, type CallRowStatus } from "../../matter/run/CallRow.tsx";
+import { PingDot } from "../../matter/run/PingDot.tsx";
+import { RunHeader } from "../../matter/run/RunHeader.tsx";
 import { ALERT_DANGER, CHIP_BTN, cn, INPUT, INPUT_IDLE, META_TOGGLE, PAPER_CARD } from "../../styles/index.ts";
 import { TOOL_VIEWS } from "../calls/registry.ts";
 import type { ToolView } from "../calls/types.ts";

@@ -1,7 +1,8 @@
 // Domain wordbook module: brand. Composed in en.ts — do not edit generated counts by hand; add keys here.
 export const enBrand = {
   "demo.brand.wordmark": "The serif wordmark with the gold dot, at several sizes.",
-  "demo.brand.familyMark": "The product marks from one FamilyMark frame (stroke 13, gold dot).",
+  "demo.brand.familyMark":
+    "Product marks rendered by FamilyMark from the exact favicon primitives (native stroke widths and fills, gold anchor dot).",
   "demo.brand.themeGlyphs": "The tri-state theme icons driven by CSS classes.",
   "demo.brand.scrollTo": "The floating jump pair (decorative stand-ins + the live back-to-top).",
   "demo.brand.favicons": "The family favicon suite, served from the package's favicons/.",
@@ -33,6 +34,6 @@ export const enBrand = {
   "demo.brand.markAria": "ZJBlog brand mark",
   "demo.brand.markNote": "blog — the single-stroke Z (the reference glyph)",
   // new component groups (forms / navigation / data / charts-ii / scenes / editor)
-  "demo.brand.familyMarkSet": "The five family marks (FAMILY_GLYPHS) on one frame and gold anchor dot",
+  "demo.brand.familyMarkSet": "Five family marks (FamilyMark product) — identical to favicons/*.svg primitives",
   "demo.brand.familyMarkVariants": "Sizes, hideDot and strokeWeight",
 } as const;

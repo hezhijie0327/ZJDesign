@@ -17,8 +17,6 @@ export interface PaperSheetProps {
   tape?: PaperTapeProps;
   /** Multi-corner tape composition */
   tapes?: PaperTapeProps[];
-  /** Seed for tilt="auto" when tapes are omitted */
-  seed?: string;
   /** Torque-aware tilt: "none" (default straight 0°), "ccw" -0.35deg, "cw" +0.35deg,
    *  "auto" = cardTilt(seed) ONLY for a single-corner notice slip (0 or >=2 tapes stay straight) */
   tilt?: "none" | "ccw" | "cw" | "auto";
@@ -40,7 +38,6 @@ export interface PaperSheetProps {
 export function PaperSheet({
   tape,
   tapes,
-  seed,
   tilt = "none",
   ruled = false,
   blank = false,
@@ -54,7 +51,7 @@ export function PaperSheet({
   if (tilt === "ccw") tiltClass = "-rotate-[0.35deg]";
   else if (tilt === "cw") tiltClass = "rotate-[0.35deg]";
   else if (tilt === "auto" && items.length === 1) {
-    tiltClass = cardTilt(firstTapeSeed ?? seed ?? "paper");
+    tiltClass = cardTilt(firstTapeSeed ?? "paper");
   }
 
   return (

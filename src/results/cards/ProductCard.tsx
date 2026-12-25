@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { Globe, Tag, Truck } from "lucide-react";
-import { Snippet } from "../../components/index.ts";
+import { Snippet } from "../../elements/ClampReveal/Snippet.tsx";
 import { imageAlt } from "../../lib/format.ts";
 import { META_ROW } from "../../styles/index.ts";
 import {

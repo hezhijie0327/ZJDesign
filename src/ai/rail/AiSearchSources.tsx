@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { escapeHtml } from "@hezhijie0327/zjdesign/print";
 import {
   Archive,
   ArrowDown,
@@ -23,10 +22,14 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { FaviconMark } from "../../atoms/Favicon/index.ts";
 import { Skeleton } from "../../atoms/Skeleton/index.ts";
-import { CapChip, CapList, RunHeader, Snippet } from "../../components/index.ts";
+import { CapChip } from "../../elements/CapList/CapChip.tsx";
+import { CapList } from "../../elements/CapList/CapList.tsx";
+import { Snippet } from "../../elements/ClampReveal/Snippet.tsx";
 import { useCapExpand, useImgFallback } from "../../hooks/index.ts";
 import { asAiTranslate, useZjT } from "../../i18n/index.ts";
 import { formatDate, formatLength, formatScore } from "../../lib/format.ts";
+import { RunHeader } from "../../matter/run/RunHeader.tsx";
+import { escapeHtml } from "../../print/print.ts";
 import type { AnswerSurfaceData } from "../../results/answers/AnswerSurface.tsx";
 import { DirectAnswerCard } from "../../results/answers/DirectAnswerCard.tsx";
 import { Thumb, ThumbZoomButton } from "../../results/cardParts.tsx";

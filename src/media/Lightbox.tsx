@@ -12,7 +12,7 @@ import {
 
 import { useExitPresence, useZoomPan, ZOOM_MAX, ZOOM_MIN } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
-import { cn, PRESS, TILE_ACTION_DARK } from "../styles/index.ts";
+import { cn, GLASS_ICON_BTN, ICON_BTN } from "../styles/index.ts";
 
 export interface LightboxLabels {
   close?: string;
@@ -72,9 +72,9 @@ function useMediaFullscreen(targetRef: RefObject<HTMLElement | null>) {
   return { fullscreen: nativeFs || pseudoFs, toggleFullscreen };
 }
 
-/** The family lightbox: a native <dialog> over the physical --scrim backdrop
- *  (`z-100`, fixed dark media chrome — never a theme-flipped `bg-ink/*` veil).
- *  Esc and backdrop clicks request close; `useExitPresence(open)` keeps the
+/** The family lightbox shell: a native <dialog> over the physical --scrim
+ *  backdrop (`z-100`; caller owns panel material, glass fullscreen disc uses
+ *  GLASS_ICON_BTN). Esc and backdrop clicks request close; `useExitPresence(open)` keeps the
  *  dialog in the top layer through a `dur-fast` fade + 0.98 scale settle
  *  before unmounting, and closes immediately when motion is disallowed. */
 export function Lightbox({ open, onClose, label, children, className, labels }: LightboxProps) {
@@ -187,7 +187,7 @@ export function Lightbox({ open, onClose, label, children, className, labels }: 
       {children}
       <button
         aria-label={fullscreen ? exitFullscreenText : fullscreenText}
-        className={cn(TILE_ACTION_DARK, PRESS, "absolute top-2 right-2 z-10 size-8")}
+        className={cn(GLASS_ICON_BTN, "absolute top-2 right-2 z-10 size-8")}
         onClick={toggleFullscreen}
         title={fullscreen ? exitFullscreenText : fullscreenText}
         type="button"
@@ -217,15 +217,13 @@ export interface LightboxViewerProps {
   className?: string;
 }
 
-/** The gallery viewer (family fixed DARK media chrome in every palette):
- *  physical-black letterbox over `--scrim`, `TILE_ACTION_DARK` over-media
- *  discs with accent-strong hover, `z-100` tier, `Maximize2`/`Minimize2`
- *  fullscreen toggle. Every close path starts `useExitPresence` and holds
- *  the native `<dialog>` in the top layer for the `dur-fast` fade/zoom-down
- *  (`animate-fade-out` + scale 0.98), then calls `dialog.close()` and
- *  notifies `onClose` exactly once (even where a dialog stub never fires
- *  the `close` event); reduced motion / MotionProvider off skips the exit
- *  window and closes without timers. */
+/** The gallery viewer on the family paper/ink/glass grammar: an opaque
+ *  theme-following `bg-surface` dialog frame (dialogs never ride glass), an
+ *  opaque `bg-bg` paper mat stage for the artwork, token-ink toolbar buttons
+ *  and `GLASS_ICON_BTN` floating discs (gold-stamp hover) on the stage edges.
+ *  `--scrim` stays the physical dark page veil so the paper lightbox lifts
+ *  cleanly off the dimmed page in every palette. Esc / arrows / +/- / 0 and
+ *  `useExitPresence` follow the shared motion & reduced-motion contract. */
 export function LightboxViewer({ items, initialIndex, onClose, labels, className }: LightboxViewerProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const lastDialogRef = useRef<HTMLDialogElement | null>(null);
@@ -301,6 +299,14 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
       }
     }
     if (!dialog) return;
+    // Focus the dialog frame itself rather than letting showModal autofocus the
+    // first toolbar button (zoom-out): arrow keys / Escape / +/- still bubble
+    // to the dialog, and opening never shows a stray ring on zoom-out.
+    try {
+      dialog.focus({ preventScroll: true });
+    } catch {
+      // non-focusable stub
+    }
     dialog.addEventListener("close", notifyClose);
     return () => dialog.removeEventListener("close", notifyClose);
   }, [render, notifyClose]);
@@ -364,13 +370,13 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
     return null;
   }
 
-  const overlayButton = cn(TILE_ACTION_DARK, PRESS, "size-9 disabled:pointer-events-none disabled:opacity-40");
+  const overlayButton = ICON_BTN;
 
   return (
     <dialog
       {...(item.alt ? { "aria-label": item.alt } : {})}
       className={cn(
-        "lightbox fixed inset-0 z-100 m-auto flex h-[min(92dvh,44rem)] w-[min(94vw,56rem)] flex-col overflow-hidden rounded-card border border-white/10 bg-black/95 p-4 text-white shadow-pop sm:p-5 backdrop:bg-scrim",
+        "lightbox fixed inset-0 z-100 m-auto flex h-[min(92dvh,46rem)] w-[min(94vw,60rem)] flex-col overflow-hidden rounded-card border border-line bg-surface p-3 text-ink shadow-pop outline-none sm:p-4 backdrop:bg-scrim",
         fullscreen && "h-dvh max-h-none w-screen max-w-none rounded-none border-0",
         closing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
         className,
@@ -383,6 +389,7 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
       onClick={onDialogClick}
       onKeyDown={onKeyDown}
       ref={attachDialog}
+      tabIndex={-1}
       style={
         closing
           ? { animation: "fade-out var(--dur-fast) var(--ease-exit) both", scale: "0.98" }
@@ -390,9 +397,9 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
       }
     >
       {/* Toolbar: counter + zoom controls + fullscreen + close */}
-      <div className="flex min-h-9 items-center justify-end gap-2 pb-2">
+      <div className="flex min-h-9 shrink-0 items-center justify-end gap-1 pb-2">
         {items.length > 1 && (
-          <span className="me-auto font-mono text-xs tabular-nums text-white">
+          <span className="me-auto font-mono text-xs tabular-nums text-ink-2">
             {index + 1} / {items.length}
           </span>
         )}
@@ -408,7 +415,7 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
         {/* Click the percentage to reset to 100% */}
         <button
           aria-label={t.zoomReset}
-          className="min-h-6 min-w-12 rounded-field px-2 font-mono text-xs tabular-nums text-white transition-colors dur-fast hover:bg-scrim/70"
+          className="min-h-8 min-w-12 rounded-full px-2 font-mono text-xs tabular-nums text-ink-2 transition-colors dur-fast hover:bg-surface-2 hover:text-ink"
           onClick={resetZoom}
           type="button"
         >
@@ -441,22 +448,22 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
         </button>
       </div>
 
-      {/* Stage: fixed size, content centered with object-contain; zoom/pan
-          ride transform and never touch layout */}
-      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden" ref={stageRef}>
-        <div
-          className={cn("flex items-center justify-center", item.kind === "svg" && "w-full", zoomed && "touch-none")}
-          {...contentProps}
-        >
+      {/* Stage: theme paper mat with a fixed stage box — image/SVG fit by
+          max-w/max-h inside the h-full wrapper; zoom/pan only transform. */}
+      <div
+        className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-field border border-line/80 bg-bg p-2 sm:p-3"
+        ref={stageRef}
+      >
+        <div className={cn("flex h-full w-full items-center justify-center", zoomed && "touch-none")} {...contentProps}>
           {item.kind === "img" ? (
             failed ? (
-              <span className="grid max-h-[64dvh] max-w-[min(86vw,52rem)] place-items-center gap-2 self-stretch rounded-field bg-scrim/70 p-6 text-white">
+              <span className="grid place-items-center gap-2 rounded-field bg-surface-2 p-6 text-ink-2">
                 <span className="text-xs">{item.alt}</span>
               </span>
             ) : (
               <img
                 alt={item.alt}
-                className="max-h-[64dvh] max-w-[min(86vw,52rem)] select-none object-contain"
+                className="max-h-full max-w-full select-none rounded-field object-contain shadow-card"
                 draggable={false}
                 onError={() => setFailed(true)}
                 src={item.src}
@@ -465,7 +472,7 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
           ) : (
             <div
               aria-hidden="true"
-              className="w-full max-w-[min(86vw,52rem)] select-none [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-h-[64dvh] [&_svg]:w-full"
+              className="flex h-full w-full select-none items-center justify-center [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-h-full [&_svg]:max-w-full [&_svg]:w-auto"
               dangerouslySetInnerHTML={{ __html: item.html }}
             />
           )}
@@ -474,7 +481,7 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
           <>
             <button
               aria-label={t.prev}
-              className={cn(TILE_ACTION_DARK, PRESS, "absolute top-1/2 left-2 size-10 -translate-y-1/2")}
+              className={cn(GLASS_ICON_BTN, "absolute top-1/2 left-2 size-10 -translate-y-1/2")}
               onClick={() => step(-1)}
               type="button"
             >
@@ -482,7 +489,7 @@ export function LightboxViewer({ items, initialIndex, onClose, labels, className
             </button>
             <button
               aria-label={t.next}
-              className={cn(TILE_ACTION_DARK, PRESS, "absolute top-1/2 right-2 size-10 -translate-y-1/2")}
+              className={cn(GLASS_ICON_BTN, "absolute top-1/2 right-2 size-10 -translate-y-1/2")}
               onClick={() => step(1)}
               type="button"
             >

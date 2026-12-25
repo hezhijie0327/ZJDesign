@@ -2,7 +2,7 @@
 
 import { Download, FileText, Film, Music } from "lucide-react";
 import { useState } from "react";
-import { Snippet } from "../../components/index.ts";
+import { Snippet } from "../../elements/ClampReveal/Snippet.tsx";
 import { useZjT } from "../../i18n/index.ts";
 import { CHIP_ACCENT_SOFT, META_ROW } from "../../styles/index.ts";
 import {

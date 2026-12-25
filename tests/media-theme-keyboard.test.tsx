@@ -1,0 +1,61 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { K, VirtualKeyboard } from "../src/keyboard/index.ts";
+import { Keycap, type KeycapBoard } from "../src/keyboard/Keycap.tsx";
+import { AudioPlayer } from "../src/media/AudioPlayer.tsx";
+import { VideoPlayer } from "../src/media/VideoPlayer.tsx";
+
+afterEach(cleanup);
+
+describe("Theme-following media chrome", () => {
+  it("AudioPlayer uses a theme surface bar and ink text (no fixed bg-black/85 bar)", () => {
+    const { container } = render(<AudioPlayer src="/track.opus" title="Demo track" />);
+    const bar = container.firstElementChild as HTMLElement;
+    expect(bar.className).toContain("bg-surface");
+    expect(bar.className).toContain("text-ink");
+    expect(bar.className).not.toContain("bg-black/85");
+    expect(screen.getByText("Demo track").className).toContain("text-ink");
+  });
+
+  it("VideoPlayer wraps the black picture well in a surface frame with a surface-2 transport bar", () => {
+    const { container } = render(<VideoPlayer label="Demo video" src="/clip.mp4" />);
+    const frame = container.firstElementChild as HTMLElement;
+    expect(frame.className).toContain("bg-surface");
+    expect(frame.className).toContain("border-line");
+    expect(frame.className).not.toContain("bg-black/85");
+    const video = container.querySelector("video")!;
+    expect(video.className).toContain("bg-black");
+  });
+});
+
+describe("Refined physical keycaps", () => {
+  it("desktop modifier legends split symbol and short name while keeping the accessible name", () => {
+    render(<VirtualKeyboard isMac onReport={() => {}} />);
+    const opt = screen.getByRole("button", { name: "⌥ Opt (Win)" });
+    expect(opt.textContent).not.toContain("⌥ Opt");
+    expect(opt.textContent).toContain("opt");
+    expect(opt.textContent).toContain("⌥");
+    expect(opt.className).toContain("h-10");
+    expect(opt.className).toContain("rounded-md");
+
+    const space = screen.getByRole("button", { name: "Space" });
+    expect(space.textContent).toBe("");
+  });
+
+  it("mobile compact modifier caps compose the shared physical shell", () => {
+    const board: KeycapBoard = {
+      isMac: true,
+      isMobile: true,
+      pressed: new Set(),
+      capsOn: false,
+      upperActive: false,
+      onPress: vi.fn(),
+      onRelease: vi.fn(),
+    };
+    const { container } = render(<Keycap board={board} k={K("MetaLeft", "Win", 1.2)} />);
+    const btn = container.querySelector("button")!;
+    expect(btn.getAttribute("aria-label")).toContain("Win");
+    expect(btn.textContent).toContain("⌥");
+    expect(btn.className).toContain("shadow-keycap");
+  });
+});

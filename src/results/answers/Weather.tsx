@@ -3,7 +3,8 @@
 import { MapPin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { weekdayKey } from "../../ai/weekdays.ts";
-import { CapChip, ClickToCopy } from "../../components/index.ts";
+import { CapChip } from "../../elements/CapList/CapChip.tsx";
+import { ClickToCopy } from "../../elements/CopyButton/CopyButton.tsx";
 import { useCapExpand } from "../../hooks/index.ts";
 import { asAiTranslate, useZjT } from "../../i18n/index.ts";
 import { capitalize } from "../../lib/format.ts";

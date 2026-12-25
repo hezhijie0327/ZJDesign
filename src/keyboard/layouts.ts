@@ -139,6 +139,20 @@ export const MODIFIER_LEGENDS: Record<string, { win: string; mac: string }> = {
   ControlRight: { win: "Ctrl", mac: "⌥ Opt" },
 };
 
+/** Structured modifier legends for the two-line MX keycap face: on macOS the
+ *  symbol prints on line 1 and the short name on line 2; on Windows the word
+ *  prints on line 1 and the secondary symbol on line 2. Never concatenated
+ *  into a wide `"⌥ Opt"` run that would touch the cap walls. */
+export const MODIFIER_LEGEND_PARTS: Record<
+  string,
+  { readonly win: string; readonly macSymbol: string; readonly macName: string }
+> = {
+  MetaLeft: { win: "Win", macSymbol: "⌥", macName: "opt" },
+  AltLeft: { win: "Alt", macSymbol: "⌘", macName: "cmd" },
+  AltRight: { win: "Alt", macSymbol: "⌘", macName: "cmd" },
+  ControlRight: { win: "Ctrl", macSymbol: "⌥", macName: "opt" },
+};
+
 /** Compact macOS forms for the tight mobile rows (single legend there),
  *  keyed by position like MODIFIER_LEGENDS. */
 export const MAC_LABELS_COMPACT: Record<string, string> = {

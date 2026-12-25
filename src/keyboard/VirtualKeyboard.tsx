@@ -5,7 +5,7 @@ import { GripDots } from "../atoms/GripDots/GripDots.tsx";
 import { clampToViewport, type DragPos, useDragPosition, useIsMobile } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { cn, EYEBROW, GLASS_STRONG, ICON_BTN, SHEET } from "../styles/index.ts";
-import { KEYCAP_ACTION, KEYCAP_SPECIAL, Keycap, type KeycapBoard } from "./Keycap.tsx";
+import { KEYCAP_ACTION, KEYCAP_SHELL, KEYCAP_SPECIAL, Keycap, type KeycapBoard } from "./Keycap.tsx";
 import {
   ARROWS,
   CONTROL_KEYS,
@@ -207,7 +207,7 @@ export function VirtualKeyboard({
         // floating keyboard tier on the z-ladder (z-90): above app bars
         // and stage furniture, below modals and toasts
         "z-90 select-none",
-        isMobile ? SHEET : cn("fixed rounded-panel", GLASS_STRONG),
+        isMobile ? SHEET : cn(GLASS_STRONG, "fixed flex max-w-[calc(100vw-1rem)] flex-col rounded-panel"),
         closing ? "pointer-events-none animate-glass-out" : "animate-glass-in",
       )}
       inert={closing}
@@ -218,7 +218,7 @@ export function VirtualKeyboard({
       {/* Header doubles as the drag handle (desktop) */}
       <div
         className={cn(
-          "flex items-center justify-between px-4 pt-2",
+          "flex shrink-0 items-center justify-between px-4 pt-2.5",
           !isMobile && "cursor-grab touch-none active:cursor-grabbing",
         )}
         onPointerDown={onHeaderPointerDown}
@@ -245,124 +245,126 @@ export function VirtualKeyboard({
           row is 123 / Fn / space / ⏎. Alt layers fall back to letters after
           a tap. The numpad variant is the iOS dial-pad grid. */}
       {isMobile ? (
-        <div className="px-2 pb-3 pt-1">
-          {variant === "numpad" ? (
-            <>
-              <div className="grid grid-cols-3 gap-2">{MOBILE_PAD.flat().map((k) => renderKey(k, "min-w-0 h-11"))}</div>
-              {onClose && (
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className={cn(KEYCAP_ACTION, "mt-2 h-11 w-full rounded-field text-base font-medium")}
-                >
-                  {close}
-                </button>
-              )}
-            </>
-          ) : (
-            <>
-              <div className="flex flex-col gap-2">
-                {(layer === "base" ? MOBILE_BASE : layer === "fn" ? MOBILE_FN : MOBILE_NUM).map((row, i) => (
-                  <div
-                    key={row[0]?.code ?? row.length}
-                    className={cn("flex gap-1", layer === "base" && i === 1 && "px-5")}
+        <div className="px-2 pt-1.5 pb-2">
+          <div className="rounded-card border border-line/80 bg-surface-2/55 p-1.5 shadow-pressed">
+            {variant === "numpad" ? (
+              <>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {MOBILE_PAD.flat().map((k) => renderKey(k, "min-w-0 h-11"))}
+                </div>
+                {onClose && (
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className={cn(KEYCAP_SHELL, KEYCAP_ACTION, "mt-2 h-11 w-full text-base font-medium")}
                   >
-                    {row.map((k) => renderKey(k, "min-w-0 flex-1 h-11", false, true))}
-                  </div>
-                ))}
-              </div>
-              <div className="mt-2 flex gap-1.5">
-                <button
-                  type="button"
-                  aria-pressed={layer === "fn"}
-                  className={cn(
-                    KEYCAP_SPECIAL,
-                    "min-w-0 flex-[1.2] h-11 select-none touch-none text-base font-sans",
-                    layer === "fn" && KEYCAP_ACTION,
-                  )}
-                  onClick={() => setLayer(layer === "fn" ? "base" : "fn")}
-                >
-                  Fn
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={layer !== "base" && layer !== "fn"}
-                  className={cn(
-                    KEYCAP_SPECIAL,
-                    "min-w-0 flex-[1.2] h-11 select-none touch-none text-base font-sans",
-                    layer !== "base" && layer !== "fn" && KEYCAP_ACTION,
-                  )}
-                  onClick={() => setLayer(layer === "num" ? "base" : "num")}
-                >
-                  {layer === "base" || layer === "fn" ? "123" : "ABC"}
-                </button>
-                {renderKey(K("Space", ""), "min-w-0 flex-[3.5] h-11", false, true)}
-                {renderKey(K("Enter", "⏎"), cn("min-w-0 flex-[1.6] h-11", KEYCAP_ACTION), false, true)}
-              </div>
-            </>
-          )}
+                    {close}
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="flex flex-col gap-2">
+                  {(layer === "base" ? MOBILE_BASE : layer === "fn" ? MOBILE_FN : MOBILE_NUM).map((row, i) => (
+                    <div
+                      key={row[0]?.code ?? row.length}
+                      className={cn("flex gap-1", layer === "base" && i === 1 && "px-3")}
+                    >
+                      {row.map((k) => renderKey(k, "min-w-0 flex-1 h-11", false, true))}
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-2 flex gap-1.5">
+                  <button
+                    type="button"
+                    aria-pressed={layer === "fn"}
+                    className={cn(
+                      KEYCAP_SHELL,
+                      KEYCAP_SPECIAL,
+                      "min-w-0 flex-[1.2] h-11 font-sans text-base font-medium",
+                      layer === "fn" && KEYCAP_ACTION,
+                    )}
+                    onClick={() => setLayer(layer === "fn" ? "base" : "fn")}
+                  >
+                    Fn
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={layer !== "base" && layer !== "fn"}
+                    className={cn(
+                      KEYCAP_SHELL,
+                      KEYCAP_SPECIAL,
+                      "min-w-0 flex-[1.2] h-11 font-sans text-base font-medium",
+                      layer !== "base" && layer !== "fn" && KEYCAP_ACTION,
+                    )}
+                    onClick={() => setLayer(layer === "num" ? "base" : "num")}
+                  >
+                    {layer === "base" || layer === "fn" ? "123" : "ABC"}
+                  </button>
+                  {renderKey(K("Space", ""), "min-w-0 flex-[3.5] h-11", false, true)}
+                  {renderKey(K("Enter", "⏎"), cn("min-w-0 flex-[1.6] h-11", KEYCAP_ACTION), false, true)}
+                </div>
+              </>
+            )}
+          </div>
         </div>
       ) : (
-        /* Desktop: centered keyboard group — main block + control/arrows +
-            numpad clusters. Main-block rows are one fixed width; keys flex
-            proportionally to their width units so all six rows end flush. */
-        <div className="overflow-x-auto px-4 pb-4 pt-1">
-          <div className="mx-auto flex w-fit max-w-full items-start gap-4">
-            {variant !== "numpad" ? (
-              <div className="flex flex-col gap-1.5">
-                {ROWS.map((row) => (
-                  <div key={row[0]?.code ?? row.length} className="flex w-[34.875rem] gap-1.5">
-                    {row.map((k) => renderKey(k, undefined, false, false, true))}
-                  </div>
-                ))}
-              </div>
-            ) : null}
-
-            {/* Control cluster + arrows (wide screens). self-stretch lets
-                justify-between drop the arrows to the bottom row — ↑ sits on
-                the Shift row and ←↓→ on the Ctrl row, like MX Keys. */}
-            {variant !== "numpad" && (
-              <div className="hidden shrink-0 flex-col justify-between gap-1.5 self-stretch md:flex">
-                <div className="grid grid-cols-3 gap-1.5">{CONTROL_KEYS.map((k) => renderKey(k))}</div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  <span />
-                  {renderKey(ARROWS[0]!)}
-                  <span />
-                  {renderKey(ARROWS[1]!)}
-                  {renderKey(ARROWS[2]!)}
-                  {renderKey(ARROWS[3]!)}
+        /* Desktop: recessed matte tray inside the glass chassis gives the
+           outermost keycaps a real bezel margin. Main rows flex proportionally
+           to 15u-equivalent width units; control grid and numpad share the
+           exact 2.5rem (h-10) row track + 0.375rem gap so arrows and numpad
+           seams land flush on the main block rows. */
+        <div className="min-h-0 px-3 pt-1.5 pb-3">
+          <div className="overflow-x-auto rounded-card border border-line/80 bg-surface-2/55 p-2.5 shadow-pressed">
+            <div className="mx-auto flex w-fit items-start gap-4">
+              {variant !== "numpad" ? (
+                <div className="flex shrink-0 flex-col gap-1.5">
+                  {ROWS.map((row) => (
+                    <div key={row[0]?.code ?? row.length} className="flex w-[34.875rem] gap-1.5">
+                      {row.map((k) => renderKey(k, undefined, false, false, true))}
+                    </div>
+                  ))}
                 </div>
-              </div>
-            )}
+              ) : null}
 
-            {/* Numpad (full variant, wide screens): starts one row down (number
-                row) so its bottom lands on the Ctrl row, matching the main block. */}
-            {variant !== "compact" && (
-              <div
-                className={cn(
-                  "hidden shrink-0 gap-1.5 md:grid md:grid-cols-4",
-                  variant === "full" && "md:mt-[2.625rem]",
-                )}
-              >
-                {renderKey(NUMPAD[0]![0]!)}
-                {renderKey(NUMPAD[0]![1]!)}
-                {renderKey(NUMPAD[0]![2]!)}
-                {renderKey(NUMPAD[0]![3]!)}
-                {renderKey(NUMPAD[1]![0]!)}
-                {renderKey(NUMPAD[1]![1]!)}
-                {renderKey(NUMPAD[1]![2]!)}
-                {renderKey(NUMPAD[1]![3]!, "row-span-2", true)}
-                {renderKey(NUMPAD[2]![0]!)}
-                {renderKey(NUMPAD[2]![1]!)}
-                {renderKey(NUMPAD[2]![2]!)}
-                {renderKey(NUMPAD[3]![0]!)}
-                {renderKey(NUMPAD[3]![1]!)}
-                {renderKey(NUMPAD[3]![2]!)}
-                {renderKey(K("NumpadEnter", "⏎"), "row-span-2", true)}
-                {renderKey(NUMPAD[4]![0]!, "col-span-2")}
-                {renderKey(NUMPAD[4]![1]!)}
-              </div>
-            )}
+              {variant !== "numpad" && (
+                <div className="hidden shrink-0 grid-cols-3 gap-1.5 md:grid" style={{ gridAutoRows: "2.5rem" }}>
+                  {CONTROL_KEYS.map((k) => renderKey(k, "h-10 w-10", false, true))}
+                  {renderKey(ARROWS[0]!, "col-start-2 row-start-5 h-10 w-full", false, true)}
+                  {renderKey(ARROWS[1]!, "col-start-1 row-start-6 h-10 w-full", false, true)}
+                  {renderKey(ARROWS[2]!, "col-start-2 row-start-6 h-10 w-full", false, true)}
+                  {renderKey(ARROWS[3]!, "col-start-3 row-start-6 h-10 w-full", false, true)}
+                </div>
+              )}
+
+              {variant !== "compact" && (
+                <div
+                  className={cn(
+                    "hidden shrink-0 grid-cols-4 gap-1.5 md:grid",
+                    variant === "full" && "md:mt-[2.875rem]",
+                  )}
+                  style={{ gridAutoRows: "2.5rem" }}
+                >
+                  {renderKey(NUMPAD[0]![0]!, "h-10 w-10", false, true)}
+                  {renderKey(NUMPAD[0]![1]!, "h-10 w-10", false, true)}
+                  {renderKey(NUMPAD[0]![2]!, "h-10 w-10", false, true)}
+                  {renderKey(NUMPAD[0]![3]!, "h-10 w-10", false, true)}
+                  {renderKey(NUMPAD[1]![0]!, "h-10 w-10", false, true)}
+                  {renderKey(NUMPAD[1]![1]!, "h-10 w-10", false, true)}
+                  {renderKey(NUMPAD[1]![2]!, "h-10 w-10", false, true)}
+                  {renderKey(NUMPAD[1]![3]!, "row-span-2 w-full", true)}
+                  {renderKey(NUMPAD[2]![0]!, "h-10 w-10", false, true)}
+                  {renderKey(NUMPAD[2]![1]!, "h-10 w-10", false, true)}
+                  {renderKey(NUMPAD[2]![2]!, "h-10 w-10", false, true)}
+                  {renderKey(NUMPAD[3]![0]!, "h-10 w-10", false, true)}
+                  {renderKey(NUMPAD[3]![1]!, "h-10 w-10", false, true)}
+                  {renderKey(NUMPAD[3]![2]!, "h-10 w-10", false, true)}
+                  {renderKey(K("NumpadEnter", "⏎"), "row-span-2 w-full", true)}
+                  {renderKey(NUMPAD[4]![0]!, "col-span-2 h-10 w-full", false, true)}
+                  {renderKey(NUMPAD[4]![1]!, "h-10 w-10", false, true)}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}

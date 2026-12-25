@@ -286,7 +286,7 @@ export function FaviconDemo() {
   const { t } = useT();
   return (
     <DemoCard>
-      <div className="flex flex-wrap items-center gap-5">
+      <div className="flex flex-wrap items-center gap-4 sm:gap-5">
         {[
           "github.com",
           "developer.mozilla.org",
@@ -294,11 +294,14 @@ export function FaviconDemo() {
           "not-a-real-domain.invalid",
           "2gzyxa5ihm7nsggfxnu52rck2vv4rvmdlkiu3zzui5du4xyclen53wid.onion",
         ].map((site) => (
-          <span className="flex items-center gap-2 font-mono text-xs text-ink-2" key={site}>
-            <ExternalFavicon domain={site} /> {site}
+          <span className="flex min-w-0 max-w-full items-center gap-2 font-mono text-xs text-ink-2" key={site}>
+            <span className="shrink-0">
+              <ExternalFavicon domain={site} />
+            </span>
+            <span className="min-w-0 break-all">{site}</span>
           </span>
         ))}
-        <span className="flex items-center gap-2 font-mono text-xs text-ink-2">
+        <span className="flex min-w-0 max-w-full flex-wrap items-center gap-2 font-mono text-xs text-ink-2">
           <FileTypeIcon name="report.pdf" /> {t("demo.data.filePdf")}
           <FileTypeIcon name="budget.xlsx" /> {t("demo.data.fileSheet")}
           <FileTypeIcon name="scene.mp4" /> {t("demo.data.fileVideo")}

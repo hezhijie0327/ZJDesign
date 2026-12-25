@@ -22,7 +22,8 @@ export const zhBrand = {
   "brand.ghost": "ZJ",
   // ── 每页一条描述（页标题即组件名）──
   "demo.brand.wordmark": "serif 字标 + 金点，多档字号。",
-  "demo.brand.familyMark": "同一个 FamilyMark 框架派生的产品标（stroke 13、金点）。",
+  "demo.brand.familyMark":
+    "由 FamilyMark 按 favicon 原始图元直接渲染的产品标（保留各自描边粗细与实心填充，右下金点锚定）。",
   "demo.brand.themeGlyphs": "CSS 类驱动的三态主题图标。",
   "demo.brand.scrollTo": "浮动跳转对（示意替身 + 活的回顶按钮）。",
   "demo.brand.favicons": "家族 favicon 套件，由包的 favicons/ 提供。",
@@ -32,6 +33,6 @@ export const zhBrand = {
   "demo.brand.markAria": "ZJBlog 产品标",
   "demo.brand.markNote": "blog——单笔 Z（基准字形）",
   // 新组件组(表单/导航/数据/图表二/场景卡/编辑器)
-  "demo.brand.familyMarkSet": "五枚家族印记（FAMILY_GLYPHS）共用同一几何框与金色锚点",
-  "demo.brand.familyMarkVariants": "尺寸、hideDot 与笔画粗细",
+  "demo.brand.familyMarkSet": "五枚家族印记（FamilyMark product）——与 brand/favicons 的 favicon 文件完全同源",
+  "demo.brand.familyMarkVariants": "尺寸与 hideDot 组合",
 } satisfies Partial<Record<StringKey, string>>;

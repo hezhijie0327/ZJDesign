@@ -27,18 +27,20 @@ import {
   ToggleGroup,
   toast,
 } from "@hezhijie0327/zjdesign";
-import { FAMILY_GLYPHS, FamilyMark, Wordmark } from "@hezhijie0327/zjdesign/brand";
-import type { ThemeStyle } from "@hezhijie0327/zjdesign/hooks";
+import { FamilyMark, type FamilyMarkKey, Wordmark } from "@hezhijie0327/zjdesign/brand";
+import { type ThemeStyle, usePointerSheen } from "@hezhijie0327/zjdesign/hooks";
 import { LocaleProvider, useZjT, ZJ_EN, type ZjLocale } from "@hezhijie0327/zjdesign/i18n";
 import { StoryBar } from "@hezhijie0327/zjdesign/layout";
 import { NoteSheet } from "@hezhijie0327/zjdesign/paper";
 import {
   CARD,
   CARD_HOVER_LIFT,
+  CARD_SHEEN,
   CHIP,
   cn,
   EYEBROW,
   GLASS,
+  GLASS_SHEEN,
   META,
   PAPER_CARD,
   SECTION,
@@ -46,7 +48,6 @@ import {
 import {
   ArrowUpRight,
   Box,
-  Check,
   ChevronRight,
   Feather,
   Globe2,
@@ -75,70 +76,54 @@ export interface HomePageProps {
   onOpenSearch: () => void;
 }
 
-/** All 39 registered color @property tokens reset to their light initial-value. */
-const LIGHT_SCOPE_VARS = Object.fromEntries(
-  [
-    "--paper",
-    "--bg",
-    "--surface",
-    "--surface-2",
-    "--line",
-    "--ink",
-    "--ink-2",
-    "--ink-3",
-    "--accent",
-    "--accent-hover",
-    "--accent-strong",
-    "--accent-strong-hover",
-    "--accent-soft",
-    "--accent-contrast",
-    "--highlight-bg",
-    "--danger",
-    "--warning",
-    "--ok",
-    "--danger-soft",
-    "--warning-soft",
-    "--ok-soft",
-    "--on-danger",
-    "--on-warning",
-    "--on-ok",
-    "--brand-period",
-    "--paper-shadow-near",
-    "--paper-shadow-far",
-    "--paper-rim",
-    "--chart-blue",
-    "--chart-teal",
-    "--chart-rust",
-    "--chart-plum",
-    "--chart-green",
-    "--chart-slate",
-    "--chart-gold",
-    "--chart-clay",
-    "--chart-iris",
-    "--code-bg",
-    "--code-fg",
-  ].map((name) => [name, "initial"]),
-) as CSSProperties;
+const FAMILY_CARDS: readonly { key: FamilyMarkKey; name: string; roleKey: StringKey; route: string }[] = [
+  { key: "blog", name: "ZJBlog", roleKey: "landing.prodBlog", route: "markdown/reader" },
+  { key: "search", name: "ZJSearch", roleKey: "landing.prodSearch", route: "results/row" },
+  { key: "kvm", name: "ZJKVM", roleKey: "landing.prodKvm", route: "virtual-input/virtual-keyboard" },
+  { key: "studio", name: "ZJStudio", roleKey: "landing.prodStudio", route: "ai/chat-kit" },
+  { key: "design", name: "ZJDesign", roleKey: "landing.prodDesign", route: "tokens/palette" },
+];
 
-const FAMILY_CARDS = [
-  { key: "blog", name: "ZJBlog", glyph: FAMILY_GLYPHS.blog, roleKey: "landing.prodBlog", route: "markdown/reader" },
-  { key: "search", name: "ZJSearch", glyph: FAMILY_GLYPHS.search, roleKey: "landing.prodSearch", route: "results/row" },
+const HERO_ORBIT_MARKS = [
+  {
+    key: "blog",
+    name: "ZJBlog",
+    route: "markdown/reader",
+    pos: "left-[max(2rem,calc(50%-38rem))] top-[22%]",
+    dx: "-12px",
+    dy: "-8px",
+  },
+  {
+    key: "search",
+    name: "ZJSearch",
+    route: "results/row",
+    pos: "left-[max(3rem,calc(50%-36rem))] top-[56%]",
+    dx: "-10px",
+    dy: "10px",
+  },
   {
     key: "kvm",
     name: "ZJKVM",
-    glyph: FAMILY_GLYPHS.kvm,
-    roleKey: "landing.prodKvm",
     route: "virtual-input/virtual-keyboard",
+    pos: "right-[max(2rem,calc(50%-38rem))] top-[24%]",
+    dx: "12px",
+    dy: "-10px",
   },
-  { key: "studio", name: "ZJStudio", glyph: FAMILY_GLYPHS.studio, roleKey: "landing.prodStudio", route: "ai/chat-kit" },
   {
-    key: "design",
-    name: "ZJDesign",
-    glyph: FAMILY_GLYPHS.design,
-    roleKey: "landing.prodDesign",
-    route: "tokens/palette",
+    key: "studio",
+    name: "ZJStudio",
+    route: "ai/chat-kit",
+    pos: "right-[max(3rem,calc(50%-36rem))] top-[58%]",
+    dx: "10px",
+    dy: "12px",
   },
 ] as const;
+
+type PaletteTier = "light" | "dark" | "black";
+
+function nextTier(tier: PaletteTier): PaletteTier {
+  return tier === "light" ? "dark" : tier === "dark" ? "black" : "light";
+}
 
 const SERIES_BANK: readonly (readonly number[])[] = [
   [12, 18, 14, 24, 21, 32, 28, 39, 34, 46, 42, 56],
@@ -207,6 +192,114 @@ function LocalizedSampleRow() {
   );
 }
 
+/** Self-contained palette specimen: its tier state is local to this card
+ *  (`.theme-light` / `.dark` / `.dark.black` + inline @property resets for
+ *  nested light on dark pages come from tokens.css's `.theme-light` class),
+ *  so cycling a card NEVER touches document.documentElement or global theme. */
+function ThemeTriptychCard({ initialTier }: { initialTier: PaletteTier }) {
+  const { t } = useT();
+  const [tier, setTier] = useState<PaletteTier>(initialTier);
+  const [pressCount, setPressCount] = useState(0);
+  const tierLabel = tier === "light" ? t("ui.themeLight") : tier === "dark" ? t("ui.themeDark") : t("ui.themeBlack");
+  const baseValue = tier === "light" ? 64 : tier === "dark" ? 78 : 90;
+  const meterValue = Math.min(100, baseValue + (pressCount % 4) * 8);
+
+  return (
+    <div
+      className={cn(
+        "flex flex-col justify-between gap-3 rounded-card border bg-bg p-3.5 text-ink transition-colors dur-base",
+        tier === "dark" && "dark",
+        tier === "black" && "dark black",
+        tier === "light" && "theme-light",
+        "border-line hover:border-accent-strong/45",
+      )}
+      data-local-theme={tier}
+    >
+      <div className="flex items-center justify-between gap-1">
+        <span className="font-mono text-xs text-ink-3">{tierLabel}</span>
+        <span className="font-mono text-xs text-accent">{t("landing.themeLocalTag")}</span>
+      </div>
+      <div className="space-y-2.5 rounded-field border border-line bg-paper p-3">
+        <div className="flex items-center justify-between">
+          <span className="font-serif text-sm font-semibold text-ink">Aa</span>
+          <Badge tone="accent" variant="soft">
+            amber
+          </Badge>
+        </div>
+        <Meter
+          ariaLabel={`${t("landing.levelLabel")} · ${tierLabel}`}
+          trackClassName="block h-1.5 w-full"
+          value={meterValue}
+          max={100}
+        />
+        <div className="flex items-center gap-1.5">
+          <Button
+            aria-pressed={pressCount % 2 === 1}
+            onClick={() => setPressCount((n) => n + 1)}
+            size="sm"
+            variant="primary"
+          >
+            {t("ui.primaryShort")}
+          </Button>
+          <span
+            className={cn(
+              "size-4 rounded-full ring-1 transition-colors",
+              pressCount % 2 === 1 ? "bg-accent-soft ring-accent" : "bg-ok-soft ring-ok",
+            )}
+          />
+        </div>
+      </div>
+      <Button className="w-full justify-center" onClick={() => setTier((cur) => nextTier(cur))} variant="outline">
+        {t("landing.themeCycleLocal")}
+      </Button>
+    </div>
+  );
+}
+
+/** Group overview link card with its own pointer-sheen hook instance. */
+function GroupSheenCard({
+  icon,
+  indexLabel,
+  count,
+  title,
+  preview,
+  cta,
+  onSelect,
+}: {
+  icon?: React.ReactNode;
+  indexLabel: string;
+  count: number;
+  title: string;
+  preview: string;
+  cta: string;
+  onSelect: () => void;
+}) {
+  const sheen = usePointerSheen<HTMLAnchorElement>();
+  return (
+    <BareLink
+      className={cn(CARD_SHEEN, "card-lift group flex h-full flex-col p-5 text-left")}
+      href="#/?section=landing-directory"
+      onClick={onSelect}
+      {...sheen}
+    >
+      <span className="flex items-center justify-between gap-3">
+        <span className="grid size-10 place-items-center rounded-field bg-accent-soft text-accent">{icon}</span>
+        <span className="font-mono text-xs text-ink-3">
+          {indexLabel} · {count}
+        </span>
+      </span>
+      <span className="mt-4 font-serif text-lg font-semibold text-ink transition-colors group-hover:text-accent">
+        {title}
+      </span>
+      <span className="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-ink-3">{preview}</span>
+      <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-accent">
+        {cta}
+        <ArrowUpRight aria-hidden="true" className="size-3.5" />
+      </span>
+    </BareLink>
+  );
+}
+
 export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePageProps) {
   const { t, lang, setPref } = useT();
   const heroRef = useRef<HTMLDivElement>(null);
@@ -214,6 +307,7 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
   const [autoTune, setAutoTune] = useState(true);
   const [activeTool, setActiveTool] = useState("cursor");
   const [previewLocale, setPreviewLocale] = useState<ZjLocale>(lang === "zh" ? "zh-CN" : "en");
+  const consoleSheen = usePointerSheen<HTMLDivElement>();
 
   const [seriesIdx, setSeriesIdx] = useState(0);
   const [running, setRunning] = useState(false);
@@ -361,39 +455,44 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
           </svg>
         </div>
 
-        {/* Floating glass family marks (pointer parallax — transform/opacity only) */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden xl:block">
-          {[
-            { name: "ZJBlog", glyph: FAMILY_GLYPHS.blog, pos: "left-4 top-10", dx: "-14px", dy: "-8px" },
-            { name: "ZJSearch", glyph: FAMILY_GLYPHS.search, pos: "left-6 bottom-24", dx: "-10px", dy: "12px" },
-            { name: "ZJKVM", glyph: FAMILY_GLYPHS.kvm, pos: "right-4 top-12", dx: "14px", dy: "-10px" },
-            { name: "ZJStudio", glyph: FAMILY_GLYPHS.studio, pos: "right-4 bottom-24", dx: "12px", dy: "10px" },
-          ].map((m) => (
+        {/* Floating optical-glass family orbit: center-relative anchors never hug
+            the viewport edge; parallax transform sits on the outer wrapper so
+            the glass link's own hover/sheen styles never collide with it. */}
+        <nav
+          aria-label={t("landing.familyOrbitLabel")}
+          className="pointer-events-none absolute inset-0 z-10 hidden xl:block"
+        >
+          {HERO_ORBIT_MARKS.map((m) => (
             <div
-              className={cn(
-                CARD,
-                "absolute flex items-center gap-2.5 px-3 py-2 transition-transform dur-fast ease-out motion-reduce:transition-none",
-                m.pos,
-              )}
-              key={m.name}
+              className={cn("absolute", m.pos)}
+              data-hero-orbit={m.key}
+              key={m.key}
               style={
                 {
                   transform: `translate3d(calc(var(--px, 0) * ${m.dx}), calc(var(--py, 0) * ${m.dy}), 0)`,
                 } as CSSProperties
               }
             >
-              <FamilyMark glyph={m.glyph} size={24} />
-              <span className="font-serif text-sm font-semibold text-ink">{m.name}</span>
+              <a
+                className={cn(
+                  GLASS_SHEEN,
+                  "pointer-events-auto flex items-center gap-2 rounded-full py-1.5 pr-3.5 pl-2 transition-transform dur-base ease-spring hover:scale-[1.03] motion-reduce:transition-none",
+                )}
+                href={`#/${m.route}`}
+              >
+                <FamilyMark product={m.key} size={24} />
+                <span className="font-serif text-sm font-semibold text-ink">{m.name}</span>
+              </a>
             </div>
           ))}
-        </div>
+        </nav>
 
         <div className="relative mx-auto max-w-5xl px-4">
           <Hero
             className="py-12 sm:py-16"
             eyebrow={
               <span className="inline-flex flex-wrap items-center justify-center gap-2.5">
-                <FamilyMark glyph={FAMILY_GLYPHS.design} size={22} />
+                <FamilyMark product="design" size={22} />
                 <span>{t("landing.eyebrow")}</span>
               </span>
             }
@@ -429,7 +528,13 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
           />
 
           {/* Live theme & language quick console + stats strip */}
-          <div className="mx-auto mt-2 mb-5 flex max-w-4xl flex-wrap items-center justify-center gap-x-6 gap-y-4 rounded-card border border-line bg-surface px-5 py-3.5 shadow-card">
+          <div
+            className={cn(
+              GLASS_SHEEN,
+              "mx-auto mt-2 mb-5 flex max-w-4xl flex-wrap items-center justify-center gap-x-6 gap-y-4 rounded-card px-5 py-3.5",
+            )}
+            {...consoleSheen}
+          >
             <div className="flex items-center gap-2">
               <span className={META}>{t("landing.themeLabel")}</span>
               <Segmented
@@ -486,7 +591,7 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
                 className="flex items-center gap-3 rounded-full border border-line bg-surface px-4 py-2 shadow-card"
                 key={p.key}
               >
-                <FamilyMark glyph={p.glyph} size={26} />
+                <FamilyMark product={p.key} size={26} />
                 <Wordmark className="text-base">{p.name}</Wordmark>
               </span>
             ))}
@@ -525,60 +630,11 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
                   {t("landing.openPalette")}
                 </a>
               </div>
+              <p className="text-xs leading-relaxed text-ink-3">{t("landing.themeLocalHint")}</p>
               <div className="grid gap-3 sm:grid-cols-3">
-                {(
-                  [
-                    { id: "light", label: t("ui.themeLight") },
-                    { id: "dark", label: t("ui.themeDark") },
-                    { id: "black", label: t("ui.themeBlack") },
-                  ] as const
-                ).map((tier) => {
-                  const active = themeStyle === tier.id;
-                  return (
-                    <div
-                      className={cn(
-                        "flex flex-col justify-between gap-3 rounded-card border bg-bg p-3.5 text-ink transition-shadow dur-base",
-                        tier.id === "dark" && "dark",
-                        tier.id === "black" && "dark black",
-                        active ? "border-accent ring-2 ring-accent/25" : "border-line",
-                      )}
-                      key={tier.id}
-                      style={tier.id === "light" ? LIGHT_SCOPE_VARS : undefined}
-                    >
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="font-mono text-xs text-ink-3">{tier.label}</span>
-                        {active ? <Check aria-hidden="true" className="size-3.5 text-accent" /> : null}
-                      </div>
-                      <div className="space-y-2.5 rounded-field border border-line bg-paper p-3">
-                        <div className="flex items-center justify-between">
-                          <span className="font-serif text-sm font-semibold text-ink">Aa</span>
-                          <Badge tone="accent" variant="soft">
-                            amber
-                          </Badge>
-                        </div>
-                        <Meter
-                          ariaLabel={`${t("landing.levelLabel")} · ${tier.label}`}
-                          trackClassName="block h-1.5 w-full"
-                          value={tier.id === "light" ? 64 : tier.id === "dark" ? 78 : 90}
-                          max={100}
-                        />
-                        <div className="flex items-center gap-1.5">
-                          <Button onClick={() => onThemeChange(tier.id)} size="sm" variant="primary">
-                            {t("ui.primaryShort")}
-                          </Button>
-                          <span className="size-4 rounded-full bg-ok-soft ring-1 ring-ok" />
-                        </div>
-                      </div>
-                      <Button
-                        className="w-full justify-center"
-                        onClick={() => onThemeChange(tier.id)}
-                        variant={active ? "primary" : "outline"}
-                      >
-                        {active ? t("landing.themeActive") : t("landing.themeApply", { tier: tier.label })}
-                      </Button>
-                    </div>
-                  );
-                })}
+                {(["light", "dark", "black"] as const).map((tier) => (
+                  <ThemeTriptychCard initialTier={tier} key={tier} />
+                ))}
               </div>
             </div>
           </SpotlightCard>
@@ -751,7 +807,7 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
                 <a className="group block" href={`#/${p.route}`}>
                   <div className="flex items-center justify-between gap-3">
                     <span className="flex items-center gap-3">
-                      <FamilyMark glyph={p.glyph} size={34} />
+                      <FamilyMark product={p.key} size={34} />
                       <Wordmark className="text-lg">{p.name}</Wordmark>
                     </span>
                     <ArrowUpRight
@@ -934,32 +990,19 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
                   .map((d) => t(d.titleKey))
                   .join(" · ");
                 return (
-                  <BareLink
-                    className={cn(CARD_HOVER_LIFT, "group flex h-full flex-col p-5 text-left")}
-                    href="#/?section=landing-directory"
+                  <GroupSheenCard
+                    count={g.demos.length}
+                    cta={t("landing.browseGroup", { n: g.demos.length })}
+                    icon={Icon ? <Icon aria-hidden="true" className="size-5" /> : undefined}
+                    indexLabel={groupIndex(g.id)}
                     key={g.id}
-                    onClick={() => {
+                    onSelect={() => {
                       setGroupFilter(g.id);
                       setShowAllFiltered(false);
                     }}
-                  >
-                    <span className="flex items-center justify-between gap-3">
-                      <span className="grid size-10 place-items-center rounded-field bg-accent-soft text-accent">
-                        {Icon ? <Icon aria-hidden="true" className="size-5" /> : null}
-                      </span>
-                      <span className="font-mono text-xs text-ink-3">
-                        {groupIndex(g.id)} · {g.demos.length}
-                      </span>
-                    </span>
-                    <span className="mt-4 font-serif text-lg font-semibold text-ink transition-colors group-hover:text-accent">
-                      {t(g.nameKey)}
-                    </span>
-                    <span className="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-ink-3">{preview}</span>
-                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-accent">
-                      {t("landing.browseGroup", { n: g.demos.length })}
-                      <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                    </span>
-                  </BareLink>
+                    preview={preview}
+                    title={t(g.nameKey)}
+                  />
                 );
               })}
             </div>

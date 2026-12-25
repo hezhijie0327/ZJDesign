@@ -3,7 +3,7 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 import { useZjT } from "../i18n/index.ts";
 import { formatClock } from "../lib/format.ts";
-import { cn, PRESS, TILE_ACTION_DARK, TILE_CENTER_ACTION } from "../styles/index.ts";
+import { cn, ICON_BTN, TILE_CENTER_ACTION } from "../styles/index.ts";
 
 export interface VideoPlayerProps {
   src: string;
@@ -14,11 +14,12 @@ export interface VideoPlayerProps {
   className?: string;
 }
 
-/** The family video player: fixed-dark media frame (`rounded-card`, 0.25rem
- *  concentric inner radius) with the over-media play/pause disc and a
- *  `bg-black/85 text-white` control bar carrying `.zj-range` seeking, mono
- *  `tabular-nums` time readouts and a `Maximize2`/`Minimize2` fullscreen
- *  toggle. */
+/** The family video player: a theme-following `bg-surface` paper frame
+ *  (`border-line`) around the fixed-black video letterbox well (`bg-black` is
+ *  only for the picture ground). Over-video play/pause keeps the fixed-dark
+ *  `TILE_CENTER_ACTION` scrim disc so it reads on any frame; the transport
+ *  strip below is a recessed `bg-surface-2` paper bar with `.zj-range` seeking,
+ *  `text-ink-2` tabular readouts and an `ICON_BTN` fullscreen toggle. */
 export function VideoPlayer({ src, poster, label, className }: VideoPlayerProps) {
   const t = useZjT();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -102,16 +103,21 @@ export function VideoPlayer({ src, poster, label, className }: VideoPlayerProps)
   return (
     <div
       className={cn(
-        "group relative my-3 overflow-hidden rounded-card bg-black p-1 shadow-card",
-        fullscreen && "fixed inset-0 z-100 my-0 flex flex-col rounded-none",
+        "group relative my-3 overflow-hidden rounded-card border border-line bg-surface p-1.5 shadow-card",
+        fullscreen && "fixed inset-0 z-100 my-0 flex flex-col rounded-none border-0 bg-black p-0",
         className,
       )}
       ref={rootRef}
     >
-      <div className={cn("relative", fullscreen && "flex min-h-0 flex-1 items-center justify-center")}>
+      <div
+        className={cn(
+          "relative overflow-hidden rounded-[calc(var(--radius-card)-0.375rem)] bg-black",
+          fullscreen && "flex min-h-0 flex-1 items-center justify-center",
+        )}
+      >
         <video
           className={cn(
-            "aspect-video w-full rounded-[calc(var(--radius-card)-0.25rem)] bg-black object-contain",
+            "aspect-video w-full rounded-[calc(var(--radius-card)-0.375rem)] bg-black object-contain",
             fullscreen && "max-h-full",
           )}
           poster={poster}
@@ -145,7 +151,7 @@ export function VideoPlayer({ src, poster, label, className }: VideoPlayerProps)
         </button>
       </div>
 
-      <div className="mt-1 flex items-center gap-2 rounded-[calc(var(--radius-card)-0.25rem)] bg-black/85 px-2.5 py-1 text-white">
+      <div className="mt-1.5 flex shrink-0 items-center gap-2 rounded-field border border-line/70 bg-surface-2/60 px-2.5 py-1 text-ink">
         <input
           aria-label={t("audio.seek")}
           className="zj-range min-w-0 flex-1"
@@ -157,12 +163,12 @@ export function VideoPlayer({ src, poster, label, className }: VideoPlayerProps)
           type="range"
           value={time}
         />
-        <span className="shrink-0 font-mono text-xs tabular-nums text-white">
+        <span className="shrink-0 font-mono text-xs tabular-nums text-ink-2">
           {formatClock(time)} / {formatClock(duration)}
         </span>
         <button
           aria-label={fsLabel}
-          className={cn(TILE_ACTION_DARK, PRESS, "size-7 shrink-0")}
+          className={cn(ICON_BTN, "size-8 shrink-0")}
           onClick={toggleFullscreen}
           title={fsLabel}
           type="button"

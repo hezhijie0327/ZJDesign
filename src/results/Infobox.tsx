@@ -3,7 +3,7 @@
 import { ExternalLink, ImageOff, Search } from "lucide-react";
 import { useState } from "react";
 import { newTabLinkProps } from "../ai/url.ts";
-import { ClampReveal } from "../components/index.ts";
+import { ClampReveal } from "../elements/ClampReveal/ClampReveal.tsx";
 import { useImgFallback } from "../hooks/index.ts";
 import { useZjT } from "../i18n/index.ts";
 import { type LightboxItem, LightboxViewer } from "../media/index.ts";

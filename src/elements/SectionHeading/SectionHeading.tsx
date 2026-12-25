@@ -54,12 +54,12 @@ export function SectionHeading({
     return (
       <div className={cn("mb-10 flex flex-wrap items-end justify-between gap-4", className)}>
         <div className="min-w-0">
-          <div className="flex items-baseline gap-4">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
             {eyebrow && <span className="font-mono text-sm font-medium text-accent">{eyebrow}</span>}
             <Heading
               className={
                 level === 1
-                  ? "font-serif text-3xl font-black tracking-tight text-ink sm:text-4xl"
+                  ? "font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl"
                   : "font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl"
               }
             >

@@ -323,7 +323,7 @@ export function SectionHeadingDemo() {
         </DemoRow>
         <DemoRow label={t("demo.display.rowTypewriter")}>
           <Typewriter
-            className="font-serif text-2xl font-black tracking-tight text-ink"
+            className="font-serif text-2xl font-bold tracking-tight text-ink"
             text={t("demo.display.typewriterText")}
           />
         </DemoRow>

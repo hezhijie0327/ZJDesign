@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { Table } from "lucide-react";
-import { Table as DataTable } from "../../../components/index.ts";
+import { Table as DataTable } from "../../../elements/Table/Table.tsx";
 import { CITE_CHIP } from "../../../styles/index.ts";
 import type { ToolView } from "../types.ts";
 

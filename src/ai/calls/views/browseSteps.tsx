@@ -12,7 +12,7 @@ import {
   Globe,
 } from "lucide-react";
 import { useState } from "react";
-import { Collapse } from "../../../components/index.ts";
+import { Collapse } from "../../../elements/Collapse/Collapse.tsx";
 import { cn, HOVER_CHIP, META } from "../../../styles/index.ts";
 import { useCopyToast } from "../../copy.ts";
 import { BodyRow } from "../bodyParts.tsx";

@@ -1,7 +1,8 @@
 import { Sparkles } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { CARD, CHIP_ACCENT_SOFT, cn, EYEBROW, ICON_TILE_SOFT } from "../../styles/index.ts";
+import { usePointerSheen } from "../../hooks/index.ts";
+import { CARD, CARD_SHEEN, CHIP_ACCENT_SOFT, cn, EYEBROW, ICON_TILE_SOFT } from "../../styles/index.ts";
 
 /** The landing/awesome bricks (lobe's `awesome` tier redrawn onto the
  *  paper): hero, feature grids, showcase cards. Animated WebGL glows
@@ -142,33 +143,15 @@ export function BentoGrid({
   );
 }
 
-/** SpotlightCard: the hover-follow sheen, paper edition — a soft accent
- *  glow tracking the pointer inside the card (deterministic; disabled
- *  under reduced motion). */
+/** SpotlightCard: interactive showcase card with the optical sheen — a warm
+ *  paper/gold light bloom tracking the pointer in `background-image` (always
+ *  behind content; zero overlay spans). Fine pointers only; reduced motion
+ *  and MotionProvider off disable tracking. */
 export function SpotlightCard({ children, className }: { children: ReactNode; className?: string }) {
+  const sheen = usePointerSheen<HTMLDivElement>();
   return (
-    <div
-      className={cn(CARD, "group relative overflow-hidden transition-shadow dur-base hover:shadow-pop", className)}
-      onPointerMove={(event) => {
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        const rect = event.currentTarget.getBoundingClientRect();
-        const x = event.clientX - rect.left;
-        const y = event.clientY - rect.top;
-        event.currentTarget.style.setProperty("--spot-x", `${x}px`);
-        event.currentTarget.style.setProperty("--spot-y", `${y}px`);
-      }}
-    >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity dur-base group-hover:opacity-100"
-        style={
-          {
-            background:
-              "radial-gradient(160px circle at var(--spot-x, 50%) var(--spot-y, 50%), var(--accent-soft), transparent 70%)",
-          } as CSSProperties
-        }
-      />
-      <div className="relative">{children}</div>
+    <div className={cn(CARD_SHEEN, "relative overflow-hidden", className)} {...sheen}>
+      {children}
     </div>
   );
 }
@@ -254,16 +237,18 @@ export function AgentSkillCard({
   onClick?: () => void;
   className?: string;
 }) {
+  const sheen = usePointerSheen<HTMLButtonElement>();
   return (
     <button
       className={cn(
-        CARD,
-        "flex items-start gap-3.5 p-4 text-left transition-shadow dur-base",
-        onClick && "cursor-pointer hover:shadow-pop",
+        onClick ? CARD_SHEEN : CARD,
+        "flex items-start gap-3.5 p-4 text-left",
+        onClick && "cursor-pointer",
         className,
       )}
       onClick={onClick}
       type="button"
+      {...(onClick ? sheen : {})}
     >
       <span aria-hidden="true" className={cn(ICON_TILE_SOFT, "size-9 rounded-field [&>svg]:size-4")}>
         {icon ?? <Sparkles />}

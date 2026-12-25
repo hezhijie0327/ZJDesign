@@ -23,8 +23,8 @@ import {
   Wrench,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { formatTokens, UsageFooter } from "../../components/index.ts";
 import { asAiTranslate, useZjT } from "../../i18n/index.ts";
+import { formatTokens, UsageFooter } from "../../matter/UsageFooter.tsx";
 import { haltLabelText, haltReasonText } from "./halts.ts";
 
 /** The run's consolidated token usage -- the shape every dialect's usage
