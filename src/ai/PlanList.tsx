@@ -234,7 +234,7 @@ function PlanRow({
             aria-expanded={sourcesOpen}
             className={cn(
               META_TOGGLE,
-              "shrink-0 self-center rounded-full bg-surface-2 px-2 font-mono text-control tabular-nums text-ink-3 hover:bg-accent-soft hover:text-accent",
+              "shrink-0 self-center rounded-full bg-surface-2 px-2 font-mono text-xs tabular-nums text-ink-3 hover:bg-accent-soft hover:text-accent",
             )}
             onClick={() => setSourcesOpen(!sourcesOpen)}
             variant="bare"
