@@ -341,6 +341,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
   const actionsAllowed = !readOnly && !isMsgStreaming;
   const turnFooterNode = !inlineEdit ? (
     <ChatMessageFooter
+      key="footer"
       actionsReveal={isLastAssistant ? "always" : actionsReveal}
       branch={message.branch}
       branchSwitchDisabled={branchSwitchDisabled}
