@@ -978,7 +978,8 @@ export function AiToolViewsDemo() {
             {simulateWait ? "Clear wait_user state" : "Simulate wait_user window"}
           </Button>
           <span className="text-xs text-ink-3">
-            Session tabs + page tabs + toolbar address pill + frame corner takeover chip
+            Compact MonitorFrame: status strip + session menu + single page-tab row + slim address bar; hover frame for
+            takeover chip
           </span>
         </div>
         <div className="flex w-80 flex-col rounded-card border border-line bg-bg p-3">

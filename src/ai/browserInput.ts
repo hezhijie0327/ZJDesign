@@ -75,7 +75,11 @@ export async function postBrowserInput(payload: BrowserInputPayload): Promise<Br
     return null;
   }
   try {
-    return await transport.sendBrowserInput(payload);
+    // Wire compatibility: the public action names the drag start `x1`/`y1`
+    // (`x2`/`y2` end), while the host input endpoint reads `x`/`y` as the
+    // pointer-down origin (a bare x1/y1 payload starts the drag at 0,0).
+    const wirePayload = payload.type === "drag" ? { ...payload, x: payload.x1, y: payload.y1 } : payload;
+    return await transport.sendBrowserInput(wirePayload);
   } catch {
     return null;
   }

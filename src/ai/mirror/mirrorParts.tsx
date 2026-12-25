@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { PingDot } from "../../components/index.ts";
-
 /** The browser mirror's shared anatomy (the rail card AND the Lightbox
     takeover): the wire-frame view type, the viewport-space helpers, the
     address/toolbar chrome, the action mark overlay, the live pulse, the
@@ -10,20 +8,18 @@ import { PingDot } from "../../components/index.ts";
 
 import { ArrowLeft, ArrowRight, Bot, Globe, MousePointer2, RotateCcw, VideoOff, X } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { IconButton } from "../../atoms/IconButton/index.ts";
+import { PingDot } from "../../components/index.ts";
 import { useMotionAllowed } from "../../hooks/motion.ts";
 import { useZjT } from "../../i18n/index.ts";
 import { cn, SCROLLBAR_NONE } from "../../styles/index.ts";
-
-/** Quiet square-ghost chrome button for the browser's fixed toolbar (the
- *  fixed frame is surface material, not floating capsule chrome). */
-const TOOL_ICON_BTN =
-  "grid size-7 shrink-0 place-items-center rounded-lg text-ink-3 transition-colors dur-fast hover:bg-surface-2 hover:text-ink";
-
 import { type BrowserInputAction, type BrowserInputFrame, postBrowserInput, sessionViewport } from "../browserInput.ts";
 import type { AiSearchRun } from "../types.ts";
 import { hostnameOf } from "../url.ts";
+import { sessionDisplayName } from "./sessionLabels.ts";
 
 export type MirrorView = NonNullable<AiSearchRun["browser"]>;
+export type MirrorSend = (action: BrowserInputAction & { session?: string }) => Promise<boolean>;
 
 // The session viewport's LAUNCH dimensions (engine WINDOW) ride the ai
 // capability at boot (browserInput.sessionViewport) -- the fallback for
@@ -397,9 +393,10 @@ export function LivePulse() {
   return <PingDot live />;
 }
 
-/** The session switcher (lead vs the delegating subagents' keyed
-    sessions): quiet soft-accent segments, not bordered capsules — a
-    session switch swaps the whole page context. */
+/** Standalone session switcher strip (kept for custom hosts / playground):
+    labels sessions by IDENTITY (`Main session` / `Subagent S1`), never by the
+    page <title>. The rail card and takeover chrome embed `SessionMenu` in
+    their status strip instead so the tab track only holds page tabs. */
 export function SessionTabs({
   activeId,
   entries,
@@ -411,14 +408,15 @@ export function SessionTabs({
   onPick: (id: string) => void;
   className?: string;
 }) {
+  const t = useZjT();
   return (
     <div className={cn("flex items-center gap-1 overflow-x-auto", SCROLLBAR_NONE, className)}>
       {entries.map(([sid, item]) => {
         const active = sid === activeId || entries.length === 1;
-        const host = hostnameOf(item.url);
+        const name = sessionDisplayName(sid, t);
         return (
           <button
-            aria-label={item.title || sid}
+            aria-label={name}
             aria-pressed={active}
             className={cn(
               "inline-flex h-7 min-w-0 max-w-44 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-xs transition-colors dur-fast",
@@ -426,6 +424,7 @@ export function SessionTabs({
                 ? "bg-surface font-medium text-ink ring-1 ring-line"
                 : "text-ink-3 hover:bg-surface/60 hover:text-ink-2",
             )}
+            data-session-id={sid}
             key={sid}
             onClick={() => {
               onPick(sid);
@@ -434,7 +433,7 @@ export function SessionTabs({
             type="button"
           >
             <Bot aria-hidden="true" className={cn("size-3.5 shrink-0", active ? "text-accent" : "text-ink-3")} />
-            <span className="truncate">{item.title || host || sid}</span>
+            <span className="truncate">{name}</span>
           </button>
         );
       })}
@@ -442,10 +441,10 @@ export function SessionTabs({
   );
 }
 
-/** The session's IN-SESSION page tabs: quiet browser page tabs on one
-    shared track (active tab lifts onto the surface tone so it meets the
-    toolbar below). Clicking activates the page; close is revealed on the
-    active tab or hover/focus instead of shouting on every tab. */
+/** The session's IN-SESSION browser page tabs: ONE row of Globe-icon tabs on
+    a slim track (active tab lifts onto `bg-surface` with a soft hairline).
+    Clicking activates the page; close shows on the active tab and on
+    hover/focus, and stays visible on touch (`hover: none`) devices. */
 export function PageTabs({
   tabs,
   compact = false,
@@ -468,21 +467,22 @@ export function PageTabs({
             "group/tab flex h-7 min-w-0 shrink-0 items-center rounded-md text-xs transition-colors dur-fast",
             compact ? "max-w-40" : "max-w-56",
             tab.active
-              ? "bg-surface font-medium text-ink ring-1 ring-line"
+              ? "bg-surface font-medium text-ink ring-1 ring-line/80"
               : "text-ink-3 hover:bg-surface/60 hover:text-ink-2",
           )}
           key={tab.index}
         >
           <button
             aria-pressed={tab.active}
-            className={cn("flex h-full min-w-0 items-center gap-1.5 ps-2.5 text-start", compact ? "pe-1" : "pe-1.5")}
+            className={cn("flex h-full min-w-0 items-center gap-1.5 ps-2 text-start", compact ? "pe-1.5" : "pe-2")}
             onClick={() => {
               onPick(tab.index);
             }}
             title={tab.title || tab.url}
             type="button"
           >
-            <span className="truncate">{tab.title || hostnameOf(tab.url) || `#${tab.index}`}</span>
+            <Globe aria-hidden="true" className={cn("size-3 shrink-0", tab.active ? "text-accent" : "text-ink-3")} />
+            <span className="truncate">{tab.title || hostnameOf(tab.url) || `#${tab.index + 1}`}</span>
           </button>
           <button
             aria-label={t("ai_browser_tab_close")}
@@ -490,7 +490,7 @@ export function PageTabs({
               "me-1 grid size-6 shrink-0 place-items-center rounded-md text-ink-3 transition-colors dur-fast hover:bg-danger-soft hover:text-danger",
               tab.active
                 ? "opacity-100"
-                : "opacity-0 focus-visible:opacity-100 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100",
+                : "opacity-0 focus-visible:opacity-100 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100 [@media(hover:none)]:opacity-100",
             )}
             onClick={() => {
               onClose(tab.index);
@@ -516,13 +516,18 @@ export function BrowserToolbar({
   send,
   compact = false,
   editable = false,
+  bare = false,
   actions,
   className,
 }: {
   view: MirrorView;
-  send: (action: BrowserInputAction & { session?: string }) => Promise<boolean>;
+  send: MirrorSend;
   compact?: boolean;
   editable?: boolean;
+  /** Render without the outer seam border / bar padding / background so the
+      toolbar can sit inside `MonitorFrame`'s `controls` (or `MONITOR_BAR`)
+      slot — and let the address field flex with `flex-1`. */
+  bare?: boolean;
   actions?: ReactNode;
   className?: string;
 }) {
@@ -536,6 +541,7 @@ export function BrowserToolbar({
     setError(false);
   }, [view.url]);
   const iconSize = compact ? "size-3.5" : "size-4";
+  const btnSize = compact ? "sm" : "md";
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     const raw = (draft ?? "").trim();
@@ -551,45 +557,46 @@ export function BrowserToolbar({
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center border-b border-line bg-surface",
-        compact ? "gap-1 px-2.5 py-2" : "gap-1.5 px-3 py-2.5",
+        bare
+          ? "flex min-w-0 flex-1 items-center gap-1"
+          : cn(
+              "flex shrink-0 items-center border-b border-line bg-surface",
+              compact ? "gap-1 px-2.5 py-2" : "gap-1.5 px-3 py-2.5",
+            ),
         className,
       )}
     >
-      <button
-        aria-label={t("ai_browser_back")}
-        className={TOOL_ICON_BTN}
+      <IconButton
+        label={t("ai_browser_back")}
         onClick={() => {
           void send({ type: "back" });
         }}
-        title={t("ai_browser_back")}
-        type="button"
+        shape="square"
+        size={btnSize}
       >
         <ArrowLeft aria-hidden="true" className={iconSize} />
-      </button>
-      <button
-        aria-label={t("ai_browser_forward")}
-        className={TOOL_ICON_BTN}
+      </IconButton>
+      <IconButton
+        label={t("ai_browser_forward")}
         onClick={() => {
           void send({ type: "forward" });
         }}
-        title={t("ai_browser_forward")}
-        type="button"
+        shape="square"
+        size={btnSize}
       >
         <ArrowRight aria-hidden="true" className={iconSize} />
-      </button>
-      <button
-        aria-label={t("ai_browser_reload")}
-        className={TOOL_ICON_BTN}
+      </IconButton>
+      <IconButton
+        label={t("ai_browser_reload")}
         onClick={() => {
           void send({ type: "reload" });
         }}
-        title={t("ai_browser_reload")}
-        type="button"
+        shape="square"
+        size={btnSize}
       >
         <RotateCcw aria-hidden="true" className={iconSize} />
-      </button>
-      <form className="min-w-0 flex-1 ps-1" onSubmit={submit}>
+      </IconButton>
+      <form className={cn("min-w-0 flex-1", !bare && "ps-1")} onSubmit={submit}>
         <div
           className={cn(
             "flex min-w-0 items-center gap-2 rounded-full border transition-colors dur-fast",
@@ -604,7 +611,7 @@ export function BrowserToolbar({
             <input
               aria-label={t("ai_browser_address")}
               aria-invalid={error}
-              className="min-w-0 flex-1 bg-transparent text-xs text-ink outline-none placeholder:text-ink-3"
+              className="min-w-0 flex-1 bg-transparent text-xs text-ink outline-none placeholder:text-ink-3 max-sm:text-base"
               onChange={(event) => {
                 setError(false);
                 setDraft(event.target.value);

@@ -7,7 +7,10 @@ export interface MonitorFrameProps {
   status?: ReactNode;
   /** Right slot of the slim top status strip. */
   statusActions?: ReactNode;
-  /** Left slot of the main control bar (panel triggers / primary tools). */
+  /** Optional shared tab track between the status strip and control bar
+   *  (browser page/session tabs); hidden in immersive and counted in chromeY. */
+  tabs?: ReactNode;
+  /** Left slot of the main control bar (flex-1: panel triggers / address bar). */
   controls?: ReactNode;
   /** Right slot of the main control bar (secondary icon actions). */
   controlActions?: ReactNode;
@@ -30,6 +33,10 @@ export interface MonitorFrameProps {
    *  whole frame — picture-first takeover where the host supplies floating
    *  (e.g. auto-hiding) chrome through `overlay`. */
   immersive?: boolean;
+  /** Control chrome density: default = full monitor console bars (status
+      min-h-9, controls min-h-12); "compact" = narrow rail surfaces with
+      smaller 28px controls (status min-h-8, controls min-h-10). */
+  density?: "default" | "compact";
   className?: string;
   mediaClassName?: string;
   children: ReactNode;
@@ -42,6 +49,7 @@ export interface MonitorFrameProps {
 export function MonitorFrame({
   status,
   statusActions,
+  tabs,
   controls,
   controlActions,
   dock,
@@ -49,18 +57,25 @@ export function MonitorFrame({
   aspectRatio,
   fullscreen = false,
   immersive = false,
+  density = "default",
   className,
   mediaClassName,
   children,
 }: MonitorFrameProps) {
   const fit = Boolean(aspectRatio && aspectRatio > 0) && !fullscreen;
+  const showStatus = !immersive && Boolean(status || statusActions);
+  const showTabs = !immersive && Boolean(tabs);
+  const showControls = !immersive && Boolean(controls || controlActions);
+  const showDock = !immersive && Boolean(dock);
   const boxRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   const [fitted, setFitted] = useState<{ cardW: number; wellH: number } | null>(null);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-observe chrome strips when slot presence mounts/unmounts a bar
   useLayoutEffect(() => {
     if (!fit) return;
     const box = boxRef.current;
@@ -75,6 +90,7 @@ export function MonitorFrame({
       const borderY = card ? Math.max(0, card.offsetHeight - card.clientHeight) : 0;
       const chromeY =
         (statusRef.current?.offsetHeight ?? 0) +
+        (tabsRef.current?.offsetHeight ?? 0) +
         (controlsRef.current?.offsetHeight ?? 0) +
         (dockRef.current?.offsetHeight ?? 0) +
         borderY;
@@ -92,20 +108,31 @@ export function MonitorFrame({
     }
     const ro = new ResizeObserver(measure);
     ro.observe(box);
+    // Chrome strips can grow/shrink (wrapped tabs, badge labels) without
+    // changing box.clientHeight — observe them so the well never overflows.
+    for (const strip of [statusRef.current, tabsRef.current, controlsRef.current, dockRef.current]) {
+      if (strip) ro.observe(strip);
+    }
     return () => ro.disconnect();
-  }, [aspectRatio, fit]);
+  }, [aspectRatio, fit, showStatus, showTabs, showControls, showDock]);
 
+  const compact = density === "compact";
   const body = (
     <>
-      {!immersive && (status || statusActions) ? (
-        <div ref={statusRef} className={cn(MONITOR_BAR, "min-h-9 py-1")}>
+      {showStatus ? (
+        <div ref={statusRef} className={cn(MONITOR_BAR, compact ? "min-h-8 py-0.5" : "min-h-9 py-1")}>
           <div className="flex min-w-0 items-center gap-2">{status}</div>
           {statusActions ? <div className="flex shrink-0 items-center gap-1.5">{statusActions}</div> : null}
         </div>
       ) : null}
-      {!immersive && (controls || controlActions) ? (
-        <div ref={controlsRef} className={cn(MONITOR_BAR, "min-h-12")}>
-          <div className="flex min-w-0 items-center gap-1">{controls}</div>
+      {showTabs ? (
+        <div ref={tabsRef} className="shrink-0 border-b border-line bg-surface-2/40">
+          {tabs}
+        </div>
+      ) : null}
+      {showControls ? (
+        <div ref={controlsRef} className={cn(MONITOR_BAR, compact ? "min-h-10 py-1" : "min-h-12")}>
+          <div className="flex min-w-0 flex-1 items-center gap-1">{controls}</div>
           {controlActions ? <div className="flex shrink-0 items-center gap-0.5">{controlActions}</div> : null}
         </div>
       ) : null}
@@ -116,7 +143,7 @@ export function MonitorFrame({
         {children}
         {overlay ? <div className="pointer-events-none absolute inset-0 z-20">{overlay}</div> : null}
       </div>
-      {!immersive && dock ? (
+      {showDock ? (
         <div ref={dockRef} className="shrink-0 border-t border-line bg-surface">
           {dock}
         </div>

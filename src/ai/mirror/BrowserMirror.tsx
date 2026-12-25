@@ -15,10 +15,13 @@ import { createPortal } from "react-dom";
     the run's ``browser`` wire events; the bytes never persist. */
 
 import { Badge } from "../../atoms/Badge/index.ts";
+import { StatusChip } from "../../atoms/Badge/StatusChip.tsx";
+import { IconButton } from "../../atoms/IconButton/index.ts";
 import { RunHeader } from "../../components/index.ts";
 import { useExitPresence } from "../../hooks/useExitPresence.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { CARD_FLAT, CHIP_SOLID_SM, cn, GLASS_STRONG, PRESS } from "../../styles/index.ts";
+import { MonitorFrame } from "../../media/MonitorFrame.tsx";
+import { CHIP_SOLID_SM, cn, GLASS_STRONG, PRESS } from "../../styles/index.ts";
 import { postBrowserInput } from "../browserInput.ts";
 import { hostnameOf } from "../url.ts";
 import { BrowserLightbox } from "./BrowserLightbox.tsx";
@@ -29,10 +32,12 @@ import {
   type MirrorView,
   PageTabs,
   resolveSessionId,
-  SessionTabs,
   sessionEntries,
   useMirrorFrame,
+  VIEWPORT_H,
+  VIEWPORT_W,
 } from "./mirrorParts.tsx";
+import { SessionMenu } from "./SessionMenu.tsx";
 
 export interface BrowserMirrorSectionProps {
   view: MirrorView;
@@ -45,11 +50,11 @@ export interface BrowserMirrorSectionProps {
 }
 
 /** The rail's transient section: pinned FIRST while a session is live.
-    One quiet surface card -- a single shared tab track (session switcher +
-    page tabs on the same ground), one flat toolbar with square ghost
-    buttons and a hairline seam, then the uncluttered frame with a dense
-    action mark and a high-contrast takeover chip on hover/focus.
-    `wait_user` surfaces a right-aligned countdown + Done button. */
+    One flat `MonitorFrame` console card (compact density) — status strip
+    (live/wait chip + session dropdown when multi-session + mono resolution)
+    + ONE page-tab track (only when the session has >1 page) + slim address
+    bar on the frame seams, then the fixed-dark media well with the dense
+    action mark. */
 export function BrowserMirrorSection({
   view,
   sessions,
@@ -60,6 +65,7 @@ export function BrowserMirrorSection({
   const t = useZjT();
   const [tab, setTab] = useState("lead");
   const [full, setFull] = useState(false);
+  const [sessionMenuOpen, setSessionMenuOpen] = useState(false);
   const entries = sessionEntries(sessions, view);
   const multi = entries.length > 1;
   const activeId = resolveSessionId(entries, tab);
@@ -83,7 +89,6 @@ export function BrowserMirrorSection({
     }
   }, [autoOpenOnWait, waitLeft]);
   const pageTabs = shown.tabs && shown.tabs.length > 1 ? shown.tabs : null;
-  const hasTabs = multi || pageTabs !== null;
   return (
     <section aria-label={t("ai_browser_live")} className={cn("mb-5", className)}>
       {showHeader ? (
@@ -118,70 +123,95 @@ export function BrowserMirrorSection({
           }
         />
       ) : null}
-      <div className={cn(CARD_FLAT, "overflow-hidden", showHeader && "mt-2.5", waiting && "border-accent-strong/70")}>
-        {waitRender ? (
-          <div
-            className={cn(
-              "flex items-center justify-between gap-2 border-b border-warning/25 bg-warning-soft px-3 py-2 text-xs text-warning",
-              waitClosing && "opacity-60",
-            )}
+      {waitRender ? (
+        <div
+          className={cn(
+            "flex items-center justify-between gap-2 rounded-card border border-warning/25 bg-warning-soft px-3 py-2 text-xs text-warning",
+            showHeader && "mt-2.5",
+            waitClosing && "opacity-60",
+          )}
+        >
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <Hourglass aria-hidden="true" className="size-3.5 shrink-0" />
+            <span className="truncate">{t("ai_browser_wait_bar")}</span>
+          </span>
+          <button
+            className="shrink-0 font-medium text-warning underline decoration-warning/40 underline-offset-2 transition-colors dur-fast hover:decoration-warning"
+            onClick={() => {
+              setFull(true);
+            }}
+            type="button"
           >
-            <span className="inline-flex min-w-0 items-center gap-1.5">
-              <Hourglass aria-hidden="true" className="size-3.5 shrink-0" />
-              <span className="truncate">{t("ai_browser_wait_bar")}</span>
-            </span>
-            <button
-              className="shrink-0 font-medium text-warning underline decoration-warning/40 underline-offset-2 transition-colors dur-fast hover:decoration-warning"
-              onClick={() => {
-                setFull(true);
-              }}
-              type="button"
-            >
-              {t("ai_browser_takeover")}
-            </button>
-          </div>
-        ) : null}
-        {hasTabs ? (
-          <div className="border-b border-line/70 bg-surface-2/50">
+            {t("ai_browser_takeover")}
+          </button>
+        </div>
+      ) : null}
+      <MonitorFrame
+        className={cn(showHeader || waitRender ? "mt-2.5" : "", waiting && "border-accent-strong/70")}
+        controls={
+          <BrowserToolbar
+            actions={
+              <IconButton
+                label={t("ai_browser_full")}
+                onClick={() => {
+                  setFull(true);
+                }}
+                shape="square"
+                size="sm"
+              >
+                <Maximize2 aria-hidden="true" className="size-3.5" />
+              </IconButton>
+            }
+            bare
+            compact
+            send={send}
+            view={shown}
+          />
+        }
+        density="compact"
+        mediaClassName="flex-none select-none"
+        status={
+          <>
+            <StatusChip
+              size="compact"
+              text={waiting ? t("ai_browser_act_wait") : t("ai_browser_live_status")}
+              tone={waiting ? "pending" : "ok"}
+            />
             {multi ? (
-              <SessionTabs activeId={activeId} className="px-2 pt-1.5" entries={entries} onPick={setTab} />
-            ) : null}
-            {pageTabs ? (
-              <PageTabs
-                className="bg-transparent pb-1.5"
-                compact
-                onClose={(index) => {
-                  void send({ type: "close_tab", index });
-                }}
-                onPick={(index) => {
-                  void send({ type: "switch_tab", index });
-                }}
-                tabs={pageTabs}
+              <SessionMenu
+                activeId={activeId}
+                entries={entries}
+                onOpenChange={setSessionMenuOpen}
+                onPick={setTab}
+                open={sessionMenuOpen}
               />
             ) : null}
-          </div>
-        ) : null}
-        <BrowserToolbar
-          actions={
-            <button
-              aria-label={t("ai_browser_full")}
-              className="grid size-7 shrink-0 place-items-center rounded-md text-ink-3 transition-colors dur-fast hover:bg-surface-2 hover:text-ink"
-              onClick={() => {
-                setFull(true);
+          </>
+        }
+        statusActions={
+          <span className="font-mono text-xs tabular-nums text-ink-3">
+            {shown.w || VIEWPORT_W()}×{shown.h || VIEWPORT_H()}
+          </span>
+        }
+        tabs={
+          pageTabs ? (
+            <PageTabs
+              className="bg-transparent px-2 py-1"
+              compact
+              onClose={(index) => {
+                void send({ type: "close_tab", index });
               }}
-              title={t("ai_browser_full")}
-              type="button"
-            >
-              <Maximize2 aria-hidden="true" className="size-3.5" />
-            </button>
-          }
-          compact
-          send={(action) => send(action)}
-          view={shown}
-        />
+              onPick={(index) => {
+                void send({ type: "switch_tab", index });
+              }}
+              tabs={pageTabs}
+            />
+          ) : undefined
+        }
+      >
         <button
           aria-label={t("ai_browser_full")}
-          className="group relative block w-full cursor-zoom-in overflow-hidden bg-surface-2/30"
+          className="group relative block w-full cursor-zoom-in overflow-hidden bg-black"
           onClick={() => {
             setFull(true);
           }}
@@ -194,14 +224,14 @@ export function BrowserMirrorSection({
             overlay={<ActionMark dense view={shown} />}
             view={shown}
           />
-          <span className="pointer-events-none absolute bottom-2.5 end-2.5 z-20 flex justify-end">
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface/90 px-2.5 py-1 text-xs font-medium text-ink-2 shadow-card backdrop-blur-sm transition-colors dur-fast group-hover:bg-accent-soft group-hover:text-accent">
+          <span className="pointer-events-none absolute bottom-2.5 end-2.5 z-30 flex justify-end">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-glass px-2.5 py-1 text-xs font-medium text-ink opacity-0 shadow-glass backdrop-blur-glass transition-opacity dur-fast group-hover:bg-accent-soft group-hover:text-accent group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
               <Maximize2 aria-hidden="true" className="size-3.5" />
               {t("ai_browser_takeover")}
             </span>
           </span>
         </button>
-      </div>
+      </MonitorFrame>
       {waitRender
         ? createPortal(
             <div
@@ -255,8 +285,8 @@ export function BrowserMirrorSection({
           )
         : null}
       {/* Always mounted while the section lives: BrowserLightbox owns its
-          exit-presence window so closing plays the 150ms exit instead of
-          snapping out of the DOM. */}
+          exit-presence window so closing plays the exit instead of snapping
+          out of the DOM. */}
       <BrowserLightbox
         onClose={() => {
           setFull(false);

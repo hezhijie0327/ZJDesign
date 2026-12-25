@@ -25,6 +25,10 @@ export interface MobileSheetProps {
   showClose?: boolean;
   /** Close button label (defaults to the catalog's close label) */
   closeLabel?: string;
+  /** Optional portal host override (default `overlayPanel ?? document.body`).
+   *  Pass an enclosing modal dialog element so the sheet and its scrim share
+   *  that dialog's stacking context (both ride `fixed` viewport geometry). */
+  container?: HTMLElement | null;
   className?: string;
 }
 
@@ -44,6 +48,7 @@ export function MobileSheet({
   variant = "menu",
   showClose = false,
   closeLabel,
+  container,
   className,
 }: MobileSheetProps) {
   const t = useZjT();
@@ -74,7 +79,7 @@ export function MobileSheet({
       <div
         aria-hidden="true"
         className={cn(
-          overlayPanel ? "absolute" : "fixed",
+          container || !overlayPanel ? "fixed" : "absolute",
           "inset-0 z-60 bg-scrim-modal backdrop-blur-scrim",
           closing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
         )}
@@ -126,6 +131,6 @@ export function MobileSheet({
         {children}
       </div>
     </>,
-    overlayPanel ?? document.body,
+    container ?? overlayPanel ?? document.body,
   );
 }

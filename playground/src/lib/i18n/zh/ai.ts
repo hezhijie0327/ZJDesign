@@ -148,7 +148,7 @@ export const zhAi = {
   "demo.ai.lastActionLabel": "工具栏事件",
   "demo.ai.lightboxCardLabel": "BrowserLightbox（全屏交互接管）",
   "demo.ai.lightboxNote":
-    "以 Portal 打开接管对话框，包含 lead、S1、S2 会话切换、页内标签页和可编辑地址栏。未配置后端 transport 时，转发的点击和按键在本地安全空转；按 Esc 或点击遮罩关闭。",
+    "基于 MonitorFrame 的接管控制台：状态条（多会话时含会话下拉）、单行页签与地址栏位于接缝，画面贴合纯黑媒体井。「画面全屏」隐藏全部接缝条，仅留自动隐藏的 TOOLBAR 悬浮胶囊；触屏手机切换为底部 ActionDock + MobileSheet。按 Esc 或点遮罩先关面板、再关接管台。",
   "demo.ai.locationHttp": "HTTP(S) 链接（可点击外链并带 ArrowUpRight）",
   "demo.ai.locationLocal": "相对地址（纯展示行，标题为空时回退 pageLabel）",
   "demo.ai.markClick": "点击 + 目标框",

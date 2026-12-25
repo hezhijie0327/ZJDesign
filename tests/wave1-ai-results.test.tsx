@@ -634,8 +634,8 @@ describe("functional rebrand: task progress meter and unified browser mirror", (
     fireEvent.click(openBtn);
     const dialog = document.querySelector('[role="dialog"]') as HTMLElement;
     expect(dialog).toBeTruthy();
-    // fitted frame box uses explicit pixel width & height (exact ratio), no 15rem formula
-    const frameBox = dialog.querySelector(".ring-1.ring-line") as HTMLElement;
+    // fitted picture box inside the MonitorFrame black well uses explicit px w/h
+    const frameBox = dialog.querySelector("[data-mirror-frame-box]") as HTMLElement;
     expect(frameBox).toBeTruthy();
     expect(frameBox.style.width.endsWith("px")).toBe(true);
     expect(frameBox.style.height.endsWith("px")).toBe(true);

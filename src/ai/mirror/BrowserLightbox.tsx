@@ -1,49 +1,77 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-/** The interactive browser session's fullscreen takeover: the live page
-    at full size, the user's clicks/wheel/keys forwarded to the session's
-    page.  Every session (lead or a subagent's keyed session) and every
-    in-session page is directly controllable: the session switcher swaps
-    sessions, the page-tab strip switches pages, the address bar navigates,
-    and the frame forwards pointer/typing input -- regardless of whether a
-    wait_user window is open or which session the model is driving.
-    Smooth close via useExitPresence default window, reference-counted
-    body scroll lock. Chrome is ONE flat browser frame (surface + hairlines,
-    not stacked floating pills); the stage fits the exact frame aspect by
-    measured box so `frameCoords` stays pixel-exact without letterboxing. */
+/** The interactive browser session's console takeover, built on the family
+    `MonitorFrame` grammar (ZJKVM console anatomy):
+    - window mode (desktop/tablet): status strip (live/wait chip + mono
+      resolution + countdown / Done / external / picture-fullscreen / close)
+      -> shared tab track -> address control bar -> exact-aspect black media
+      well, centred on the warm paper `--bg` desk inside the modal.
+    - phone portrait window: flush edge-to-edge MonitorFrame, no tab/control
+      bands — black cinema well (`flex-1`) between status strip and bottom
+      `ActionDock`; tabs/sessions/address and keyboard live in `MobileSheet`s.
+    - picture fullscreen & short landscape phones: `MonitorFrame
+      fullscreen immersive` (pure black well + letterboxed picture, all bars
+      hidden) with ONE floating `TOOLBAR` optical-glass pill in the overlay
+      slot that auto-hides on 2.5s non-touch idle while no panel is open.
+    Panels portal INTO the dialog node (`container`) so their z-60/z-90 tiers
+    and Tab scope stay inside this z-100 modal; native fullscreen is requested
+    on `document.documentElement` so portaled panels stay reachable. */
 
-import { ArrowUp, Check, ExternalLink, Keyboard, MousePointerClick, X } from "lucide-react";
-import { type RefObject, useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ExternalLink,
+  Keyboard as KeyboardIcon,
+  Layers,
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+  X,
+} from "lucide-react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Badge } from "../../atoms/Badge/index.ts";
+import { StatusChip } from "../../atoms/Badge/StatusChip.tsx";
 import { Button } from "../../atoms/Button/index.ts";
+import { IconButton } from "../../atoms/IconButton/index.ts";
+import { ActionDock } from "../../elements/ActionDock/index.ts";
+import { Popover } from "../../elements/Popover/index.ts";
 import { useDialogFocus } from "../../hooks/index.ts";
 import { useExitPresence } from "../../hooks/useExitPresence.ts";
+import { useIsMobile } from "../../hooks/useIsMobile.ts";
 import { useScrollLock } from "../../hooks/useScrollLock.ts";
 import { useZjT } from "../../i18n/index.ts";
-import { cn, MODAL_PANEL } from "../../styles/index.ts";
+import { MonitorFrame } from "../../media/MonitorFrame.tsx";
+import { MobileSheet } from "../../mobile/MobileSheet.tsx";
+import { cn, ICON_BTN, TOOLBAR, TOOLBAR_DIVIDER } from "../../styles/index.ts";
 import type { BrowserInputAction } from "../browserInput.ts";
+import { BrowserKeyboardPanel } from "./BrowserKeyboardPanel.tsx";
+import { BrowserTabsPanel } from "./BrowserTabsPanel.tsx";
 import {
   ActionMark,
   BrowserToolbar,
   FramePlaceholder,
   frameSrc,
+  type MirrorSend,
   type MirrorView,
   PageTabs,
   resolveSessionId,
-  SessionTabs,
   sessionEntries,
   useMirrorFrame,
   VIEWPORT_H,
   VIEWPORT_W,
 } from "./mirrorParts.tsx";
+import { SessionMenu } from "./SessionMenu.tsx";
+import { useLandscapeCompact } from "./useLandscapeCompact.ts";
 
-const CHROME_ICON_BTN =
-  "grid size-7 shrink-0 place-items-center rounded-md text-ink-3 transition-colors dur-fast hover:bg-surface-2 hover:text-ink";
+type MirrorPanel = "tabs" | "keyboard" | "sessions";
+type SheetPanel = "tabs" | "keyboard";
 
-/** Map a click on the DISPLAYED frame to the session's viewport space.
-    The space comes from the FRAME's own capture dimensions -- the
-    viewport is whatever the session launched with, never a constant. */
+/** Map a click on the DISPLAYED frame box to the session's viewport space.
+    The box itself is sized to the frame's exact aspect ratio, so rect maps
+    1:1 with zero letterbox; the space comes from the FRAME's own capture
+    dimensions, never a constant. */
 function frameCoords(
   event: {
     clientX: number;
@@ -63,8 +91,9 @@ function frameCoords(
 }
 
 /** The takeover's interaction frame: the click/drag surface mapping
-    viewport coordinates onto the session's page.  Rendered only for
-    frames that carry bytes -- a byte-less frame is the placeholder. */
+    viewport coordinates onto the session's page. Rendered only for frames
+    that carry bytes; touches outside the fitted picture hit the black well
+    instead and never jump the remote cursor. */
 function InteractiveFrame({
   shown,
   send,
@@ -75,20 +104,20 @@ function InteractiveFrame({
   onImageError,
 }: {
   shown: MirrorView;
-  send: (action: BrowserInputAction & { session?: string }) => void;
-  dialogRef: RefObject<HTMLDivElement | null>;
-  suppressClickRef: RefObject<boolean>;
-  dragStartRef: RefObject<{ x1: number; y1: number } | null>;
+  send: (action: BrowserInputAction) => void;
+  dialogRef: { current: HTMLDivElement | null };
+  suppressClickRef: { current: boolean };
+  dragStartRef: { current: { x1: number; y1: number } | null };
   setDragTrail: (trail: { x1: number; y1: number; x: number; y: number } | null) => void;
   onImageError: () => void;
 }) {
   return (
     /* biome-ignore lint/a11y/noStaticElementInteractions: the frame IS the
        interaction surface -- the click forwards as a viewport coordinate;
-       keyboard users type via the bar below */
+       keyboard users type via the keyboard panel or focused dialog */
     <img
       alt={shown.title || shown.url}
-      className="h-full w-full cursor-crosshair touch-none select-none object-contain"
+      className="block size-full cursor-crosshair touch-none select-none object-contain"
       draggable={false}
       onClick={(event) => {
         if (suppressClickRef.current) {
@@ -100,10 +129,18 @@ function InteractiveFrame({
         send({ type: "click", x, y });
         dialogRef.current?.focus();
       }}
+      onContextMenu={(event) => {
+        // long-press on touch must not open the save-image context menu
+        event.preventDefault();
+      }}
       onDragStart={(event) => {
         event.preventDefault();
       }}
       onError={onImageError}
+      onPointerCancel={() => {
+        dragStartRef.current = null;
+        setDragTrail(null);
+      }}
       onPointerDown={(event) => {
         if (event.button !== 0) {
           return;
@@ -155,13 +192,101 @@ export interface BrowserLightboxProps {
 export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = true, className }: BrowserLightboxProps) {
   const t = useZjT();
   const { render, closing } = useExitPresence(open);
-  const dialogRef = useDialogFocus<HTMLDivElement>(render && !closing);
+  const dialogFocusRef = useDialogFocus<HTMLDivElement>(render && !closing);
   useScrollLock(render && !closing);
-  const [draft, setDraft] = useState("");
-  const wheelLock = useRef(0);
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const stageInnerRef = useRef<HTMLDivElement | null>(null);
-  const [stageSize, setStageSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
+  const [dialogNode, setDialogNode] = useState<HTMLDivElement | null>(null);
+  const attachDialog = useCallback(
+    (node: HTMLDivElement | null) => {
+      dialogFocusRef.current = node;
+      setDialogNode(node);
+    },
+    [dialogFocusRef],
+  );
+
+  const isMobile = useIsMobile();
+  const compactLandscape = useLandscapeCompact();
+  const [pictureFull, setPictureFull] = useState(false);
+  const immersive = pictureFull || compactLandscape;
+  const ownsNativeFsRef = useRef(false);
+
+  const leaveNativeFullscreen = useCallback(() => {
+    if (ownsNativeFsRef.current && document.fullscreenElement && typeof document.exitFullscreen === "function") {
+      void document.exitFullscreen().catch(() => {});
+    }
+    ownsNativeFsRef.current = false;
+  }, []);
+
+  // Sync browser-native Esc / fullscreen exit back into window mode without
+  // closing the takeover itself.
+  useEffect(() => {
+    const onFsChange = () => {
+      if (!document.fullscreenElement) {
+        ownsNativeFsRef.current = false;
+        setPictureFull(false);
+      }
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
+
+  useEffect(() => () => leaveNativeFullscreen(), [leaveNativeFullscreen]);
+
+  const [activePanel, setActivePanel] = useState<MirrorPanel | null>(null);
+  useEffect(() => {
+    if (!open) {
+      setActivePanel(null);
+      setPictureFull(false);
+      leaveNativeFullscreen();
+    }
+  }, [open, leaveNativeFullscreen]);
+
+  const lastSheetRef = useRef<SheetPanel>("tabs");
+  if (activePanel === "tabs" || activePanel === "keyboard") {
+    lastSheetRef.current = activePanel;
+  }
+  const sheetPanel: SheetPanel =
+    activePanel === "tabs" || activePanel === "keyboard" ? activePanel : lastSheetRef.current;
+  const activePanelRef = useRef<MirrorPanel | null>(activePanel);
+  activePanelRef.current = activePanel;
+
+  const closePanel = useCallback(() => setActivePanel(null), []);
+  const onSessionMenuOpenChange = useCallback((next: boolean) => setActivePanel(next ? "sessions" : null), []);
+  const togglePanel = useCallback((panel: MirrorPanel) => {
+    setActivePanel((prev) => (prev === panel ? null : panel));
+  }, []);
+
+  const enterPictureFull = useCallback(() => {
+    setActivePanel(null);
+    setPictureFull(true);
+    // Fullscreen the document root (never the dialog subtree) so portaled
+    // Popovers / MobileSheets / Toaster stay inside the fullscreen element.
+    if (!document.fullscreenElement && typeof document.documentElement.requestFullscreen === "function") {
+      ownsNativeFsRef.current = true;
+      void document.documentElement.requestFullscreen().catch(() => {
+        // Native fullscreen rejected (iOS Safari / permissions policy): keep
+        // the visual immersive overlay — it is already fixed inset-0 z-100.
+        ownsNativeFsRef.current = false;
+      });
+    }
+  }, []);
+
+  const exitPictureFull = useCallback(() => {
+    setPictureFull(false);
+    leaveNativeFullscreen();
+  }, [leaveNativeFullscreen]);
+
+  const requestClose = useCallback(() => {
+    if (closing) return;
+    setActivePanel(null);
+    setPictureFull(false);
+    leaveNativeFullscreen();
+    onClose();
+  }, [closing, leaveNativeFullscreen, onClose]);
+
+  const keyboardAnchorRef = useRef<HTMLButtonElement>(null);
+  const immTabsAnchorRef = useRef<HTMLButtonElement>(null);
+  const immKeyboardAnchorRef = useRef<HTMLButtonElement>(null);
+
   const entries = sessionEntries(sessions, view);
   const multi = entries.length > 1;
   const activeId = resolveSessionId(entries, tab);
@@ -178,20 +303,21 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
   }, [shown.img]);
 
   const sendRef = useRef(send);
-  sendRef.current = send;
-
-  // Measure the inner stage box so the frame box fits with its EXACT aspect
-  // ratio (zero letterbox -> frameCoords maps through rect.width/height 1:1).
   useEffect(() => {
-    if (!render) {
-      return;
-    }
-    const el = stageInnerRef.current;
-    if (!el) {
+    sendRef.current = send;
+  }, [send]);
+
+  // Measure the black media well so the inner picture box keeps the EXACT
+  // frame aspect — both in the fitted window well and on the phone/immersive
+  // black cinema well (letterbox bands belong to the black well, never map).
+  const [wellNode, setWellNode] = useState<HTMLDivElement | null>(null);
+  const [wellSize, setWellSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
+  useEffect(() => {
+    if (!render || !wellNode) {
       return;
     }
     const measure = () => {
-      setStageSize({ w: el.clientWidth, h: el.clientHeight });
+      setWellSize({ w: wellNode.clientWidth, h: wellNode.clientHeight });
     };
     measure();
     if (typeof ResizeObserver === "undefined") {
@@ -199,19 +325,15 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
       return () => window.removeEventListener("resize", measure);
     }
     const ro = new ResizeObserver(measure);
-    ro.observe(el);
+    ro.observe(wellNode);
     return () => ro.disconnect();
-  }, [render]);
+  }, [render, wellNode]);
 
-  // Wheel forwarding attaches whenever the stage actually mounts (`render`
-  // can flip false -> true on an already-mounted component). The native
-  // non-passive listener prevents the page behind the overlay from moving.
+  // Wheel forwarding attaches to the media well (never the monitor bars or
+  // open panels); non-passive so the locked page behind never moves.
+  const wheelLock = useRef(0);
   useEffect(() => {
-    if (!render) {
-      return;
-    }
-    const stage = stageRef.current;
-    if (!stage) {
+    if (!render || !wellNode) {
       return;
     }
     const onWheel = (event: WheelEvent) => {
@@ -233,40 +355,129 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
         deltaY: event.deltaY > 0 ? 600 : -600,
       });
     };
-    stage.addEventListener("wheel", onWheel, { passive: false });
-    return () => stage.removeEventListener("wheel", onWheel);
-  }, [render]);
+    wellNode.addEventListener("wheel", onWheel, { passive: false });
+    return () => wellNode.removeEventListener("wheel", onWheel);
+  }, [render, wellNode]);
 
-  // Escape closes the takeover (the keyboard bar's explicit Esc chip still
-  // forwards Escape to the remote page when that is what the user means).
+  // Immersive floating TOOLBAR auto-hide (ZJKVM contract): mouse/pen move or
+  // any pointerdown/keydown wakes; 2.5s idle hides only on non-touch (or
+  // compact-landscape touch) while no panel is open. Passive listeners never
+  // preventDefault keys meant for the remote page.
+  const [chromeAwake, setChromeAwake] = useState(true);
+  const idleTimerRef = useRef<number | null>(null);
+  const wakeChrome = useCallback(() => {
+    setChromeAwake(true);
+    if (idleTimerRef.current !== null) window.clearTimeout(idleTimerRef.current);
+    idleTimerRef.current = window.setTimeout(() => {
+      if (activePanelRef.current === null) setChromeAwake(false);
+    }, 2500);
+  }, []);
+
+  useEffect(() => {
+    if (!render || !immersive) {
+      if (idleTimerRef.current !== null) {
+        window.clearTimeout(idleTimerRef.current);
+        idleTimerRef.current = null;
+      }
+      setChromeAwake(true);
+      return;
+    }
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === "mouse" || event.pointerType === "pen") wakeChrome();
+    };
+    wakeChrome();
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", wakeChrome, { passive: true });
+    window.addEventListener("keydown", wakeChrome);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", wakeChrome);
+      window.removeEventListener("keydown", wakeChrome);
+      if (idleTimerRef.current !== null) {
+        window.clearTimeout(idleTimerRef.current);
+        idleTimerRef.current = null;
+      }
+    };
+  }, [render, immersive, wakeChrome]);
+
+  const chromeHidden = immersive && (!isMobile || compactLandscape) && !chromeAwake && activePanel === null;
+
+  // Escape layering: an open Popover / MobileSheet owns Escape and closes
+  // itself alone; native fullscreen's Esc exits fullscreen alone (handled by
+  // the browser + fullscreenchange); visual-only immersive drops back to
+  // window mode; window mode Escape closes the takeover.
   useEffect(() => {
     if (!render || closing) {
       return;
     }
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        onClose();
+      if (event.key !== "Escape") {
+        return;
       }
+      if (activePanelRef.current !== null || document.fullscreenElement) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      if (immersive) {
+        setPictureFull(false);
+        return;
+      }
+      onClose();
     };
     document.addEventListener("keydown", onKey, true);
     return () => document.removeEventListener("keydown", onKey, true);
-  }, [render, closing, onClose]);
+  }, [render, closing, immersive, onClose]);
 
-  const forward = (action: Parameters<typeof send>[0]) => {
+  // Keep keyboard focus on the dialog when chrome buttons mount/unmount
+  // across mode switches (their activeElement would otherwise drop to body
+  // and stop reaching the dialog's key forwarding handler).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refocus the dialog when a mode switch unmounts the focused chrome button
+  useEffect(() => {
+    if (!render || closing) return;
+    const dialog = dialogFocusRef.current;
+    if (dialog && !dialog.contains(document.activeElement)) {
+      dialog.focus();
+    }
+  }, [immersive, render, closing, dialogFocusRef]);
+
+  const forward: MirrorSend = useCallback(
+    async (action) => {
+      return send(action);
+    },
+    [send],
+  );
+  const sendFrameInput = (action: BrowserInputAction) => {
     void send(action);
   };
 
-  // DIRECT TYPING: with the takeover focused, every key lands on the
-  // session's page; interactive targets are EXEMPT so the takeover's own
-  // controls compose/activate locally.
+  const finishAndClose = () => {
+    void send({ session: "lead", type: "done" });
+    requestClose();
+  };
+
+  const handleDockSelect = (key: string) => {
+    if (key === "tabs" || key === "keyboard") {
+      togglePanel(key);
+      return;
+    }
+    if (key === "back" || key === "forward" || key === "reload") {
+      void send({ type: key });
+    }
+  };
+
+  // DIRECT TYPING: with the takeover focused, keys land on the session's
+  // page; interactive targets and nested dialogs (MobileSheet) compose locally.
   const onDialogKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (closing) {
+    if (closing || event.nativeEvent.isComposing) {
       return;
     }
     const target = event.target as HTMLElement;
     if (target.closest("input, textarea, select, button, a")) {
+      return;
+    }
+    const ownerDialog = target.closest('[role="dialog"]');
+    if (ownerDialog && ownerDialog !== event.currentTarget) {
       return;
     }
     if (event.metaKey || event.ctrlKey || event.altKey) {
@@ -281,11 +492,6 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
     }
   };
 
-  const finishAndClose = () => {
-    void send({ session: "lead", type: "done" });
-    onClose();
-  };
-
   if (!render) {
     return null;
   }
@@ -293,226 +499,417 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
   const pageTabs = shown.tabs && shown.tabs.length > 1 ? shown.tabs : null;
   const frameW = shown.w || VIEWPORT_W() || 1280;
   const frameH = shown.h || VIEWPORT_H() || 800;
-  const availW = stageSize.w || 960;
-  const availH = stageSize.h || 600;
+  const availW = wellSize.w || 960;
+  const availH = wellSize.h || 600;
   const scale = Math.min(availW / frameW, availH / frameH);
   const fittedW = Math.max(1, Math.floor(frameW * scale));
   const fittedH = Math.max(1, Math.floor(frameH * scale));
+  const phoneWindow = isMobile && !immersive;
+
+  const panelTitles: Record<SheetPanel, string> = {
+    tabs: t("ai_browser_tab_list"),
+    keyboard: t("ai_browser_keyboard"),
+  };
+
+  const statusChip = (
+    <StatusChip
+      size="compact"
+      text={waiting ? t("ai_browser_act_wait") : t("ai_browser_live_status")}
+      tone={waiting ? "pending" : "ok"}
+    />
+  );
+
+  const doneButton = waiting ? (
+    <Button
+      className="h-9 shrink-0 px-3"
+      onClick={finishAndClose}
+      size="sm"
+      title={t("ai_browser_done_hint")}
+      variant="primary"
+    >
+      <Check aria-hidden="true" className="size-3.5" />
+      {t("ai_browser_done")}
+    </Button>
+  ) : null;
+
+  const pictureFullButton = (
+    <IconButton
+      label={pictureFull ? t("ai_browser_picture_full_exit") : t("ai_browser_picture_full")}
+      onClick={pictureFull ? exitPictureFull : enterPictureFull}
+      shape="square"
+    >
+      {pictureFull ? (
+        <Minimize2 aria-hidden="true" className="size-4" />
+      ) : (
+        <Maximize2 aria-hidden="true" className="size-4" />
+      )}
+    </IconButton>
+  );
+
+  const tabsPanel = (
+    <BrowserTabsPanel
+      activeSessionId={activeId}
+      entries={entries}
+      onClosePanel={closePanel}
+      onPickSession={onTab}
+      send={send}
+      view={shown}
+    />
+  );
+  const keyboardPanel = <BrowserKeyboardPanel send={send} />;
+
+  // Immersive floating TOOLBAR pill — the ONLY chrome over pixels, and it
+  // yields entirely on idle.
+  const immersiveChrome: ReactNode = immersive ? (
+    <div className="flex justify-center px-3 pt-3">
+      <div
+        aria-label={t("ai_browser_live")}
+        aria-orientation="horizontal"
+        className={cn(
+          TOOLBAR,
+          "pointer-events-auto max-w-full select-none transition-opacity dur-base",
+          chromeHidden && "pointer-events-none opacity-0",
+        )}
+        inert={chromeHidden || undefined}
+        role="toolbar"
+      >
+        <span className="hidden shrink-0 items-center md:inline-flex">{statusChip}</span>
+        <IconButton label={t("ai_browser_back")} onClick={() => void send({ type: "back" })} className="shrink-0">
+          <ArrowLeft aria-hidden="true" className="size-4" />
+        </IconButton>
+        <IconButton
+          label={t("ai_browser_forward")}
+          onClick={() => void send({ type: "forward" })}
+          className="hidden shrink-0 sm:grid"
+        >
+          <ArrowRight aria-hidden="true" className="size-4" />
+        </IconButton>
+        <IconButton
+          label={t("ai_browser_reload")}
+          onClick={() => void send({ type: "reload" })}
+          className="hidden shrink-0 sm:grid"
+        >
+          <RotateCcw aria-hidden="true" className="size-4" />
+        </IconButton>
+        <span aria-hidden="true" className={TOOLBAR_DIVIDER} />
+        <IconButton
+          ref={immTabsAnchorRef}
+          label={panelTitles.tabs}
+          active={activePanel === "tabs"}
+          expanded={activePanel === "tabs"}
+          onClick={() => togglePanel("tabs")}
+          className="shrink-0"
+        >
+          <Layers aria-hidden="true" className="size-4" />
+        </IconButton>
+        <IconButton
+          ref={immKeyboardAnchorRef}
+          label={panelTitles.keyboard}
+          active={activePanel === "keyboard"}
+          expanded={activePanel === "keyboard"}
+          onClick={() => togglePanel("keyboard")}
+          className="shrink-0"
+        >
+          <KeyboardIcon aria-hidden="true" className="size-4" />
+        </IconButton>
+        {shown.url ? (
+          <a
+            aria-label={t("open_source")}
+            className={cn(ICON_BTN, "hidden shrink-0 lg:inline-flex")}
+            href={shown.url}
+            rel="noreferrer"
+            target="_blank"
+            title={shown.url}
+          >
+            <ExternalLink aria-hidden="true" className="size-4" />
+          </a>
+        ) : null}
+        {doneButton ? <span className="mx-0.5 inline-flex shrink-0">{doneButton}</span> : null}
+        <IconButton
+          label={pictureFull ? t("ai_browser_picture_full_exit") : t("ai_browser_picture_full")}
+          onClick={pictureFull ? exitPictureFull : enterPictureFull}
+          className="shrink-0"
+        >
+          {pictureFull ? (
+            <Minimize2 aria-hidden="true" className="size-4" />
+          ) : (
+            <Maximize2 aria-hidden="true" className="size-4" />
+          )}
+        </IconButton>
+        <IconButton label={t("ai_browser_close")} data-dialog-close="" onClick={requestClose} className="shrink-0">
+          <X aria-hidden="true" className="size-4" />
+        </IconButton>
+      </div>
+    </div>
+  ) : null;
+
   return createPortal(
+    // biome-ignore lint/a11y/noStaticElementInteractions: modal scrim dismissal (same contract as package Modal)
     <div
       className={cn(
-        "fixed inset-0 z-100 flex items-center justify-center bg-scrim p-2 backdrop-blur-scrim sm:p-6",
+        "fixed inset-0 z-100 flex items-center justify-center bg-scrim overscroll-none",
+        phoneWindow || immersive ? "p-0" : "p-2 sm:p-4",
         closing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
       )}
       inert={closing}
       role="presentation"
+      onMouseDown={(event) => {
+        if (closing || event.target !== event.currentTarget) return;
+        // One click outside an open panel dismisses THAT panel first, never
+        // both the panel and the takeover at once.
+        if (activePanelRef.current !== null) {
+          setActivePanel(null);
+          return;
+        }
+        requestClose();
+      }}
     >
-      <div
-        aria-hidden="true"
-        className="absolute inset-0"
-        onClick={() => {
-          if (!closing) {
-            onClose();
-          }
-        }}
-      />
       <div
         aria-label={t("ai_browser_live")}
         aria-modal="true"
         className={cn(
-          MODAL_PANEL,
-          "relative z-20 flex h-[calc(100dvh-1.5rem)] w-full max-w-[min(84rem,calc(100vw-1.5rem))] flex-col overflow-hidden outline-none sm:h-[calc(100dvh-3rem)]",
-          closing ? "pointer-events-none animate-paper-out" : "animate-paper-in",
+          "relative z-20 flex flex-col overflow-hidden bg-bg text-ink shadow-pop outline-none",
+          phoneWindow || immersive
+            ? "h-dvh w-screen max-w-none rounded-none"
+            : "h-[calc(100dvh-1.5rem)] w-[calc(100vw-1.5rem)] max-w-[96rem] rounded-card sm:h-[calc(100dvh-3rem)] sm:w-[calc(100vw-3rem)]",
+          // Opacity-only motion: a transform animation on the dialog would
+          // become the containing block for `container`-portaled fixed panels.
+          closing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
           className,
         )}
         inert={closing}
         onKeyDown={onDialogKeyDown}
-        ref={dialogRef}
+        ref={attachDialog}
         role="dialog"
         tabIndex={-1}
       >
-        {/* ONE flat browser frame: tabs on the shared track -> active tab
-            meets the surface toolbar -> hairline -> the page */}
-        <div className="shrink-0 bg-surface">
-          {multi || pageTabs ? (
-            <div className="bg-surface-2/40">
-              {multi ? (
-                <SessionTabs activeId={activeId} entries={entries} onPick={onTab} className="px-2 pt-1.5" />
-              ) : null}
-              {pageTabs ? (
-                <PageTabs
-                  className="bg-transparent px-2 pb-1.5"
-                  onClose={(index) => {
-                    forward({ type: "close_tab", index });
-                  }}
-                  onPick={(index) => {
-                    forward({ type: "switch_tab", index });
-                  }}
-                  tabs={pageTabs}
+        <div className={cn("flex min-h-0 flex-1 flex-col", phoneWindow || immersive ? "p-0" : "p-2 sm:p-3")}>
+          <MonitorFrame
+            aspectRatio={!phoneWindow && !immersive ? frameW / frameH : undefined}
+            className={phoneWindow ? "rounded-none border-0 shadow-none" : undefined}
+            controlActions={
+              isMobile ? undefined : (
+                <Button
+                  ref={keyboardAnchorRef}
+                  aria-expanded={activePanel === "keyboard"}
+                  className={cn(
+                    "h-9 shrink-0 rounded-field px-2.5 text-control",
+                    activePanel === "keyboard" && "bg-accent-soft text-accent hover:bg-accent-soft hover:text-accent",
+                  )}
+                  onClick={() => togglePanel("keyboard")}
+                  size="sm"
+                  variant="ghost"
+                >
+                  <KeyboardIcon aria-hidden="true" className="size-4 shrink-0" />
+                  <span className="hidden xl:inline">{t("ai_browser_keyboard")}</span>
+                </Button>
+              )
+            }
+            controls={isMobile ? undefined : <BrowserToolbar bare editable send={send} view={shown} />}
+            dock={
+              isMobile ? (
+                <ActionDock
+                  activeKey={activePanel}
+                  label={t("ai_browser_live")}
+                  onSelect={handleDockSelect}
+                  items={[
+                    { key: "back", label: t("ai_browser_act_back"), icon: <ArrowLeft /> },
+                    { key: "forward", label: t("ai_browser_act_forward"), icon: <ArrowRight /> },
+                    { key: "reload", label: t("ai_browser_act_reload"), icon: <RotateCcw /> },
+                    {
+                      key: "tabs",
+                      label: t("ai_browser_dock_tabs"),
+                      icon: <Layers />,
+                      expanded: activePanel === "tabs",
+                    },
+                    {
+                      key: "keyboard",
+                      label: t("ai_browser_dock_keys"),
+                      icon: <KeyboardIcon />,
+                      expanded: activePanel === "keyboard",
+                    },
+                  ]}
                 />
-              ) : null}
-            </div>
-          ) : null}
-          <BrowserToolbar
-            actions={
+              ) : undefined
+            }
+            fullscreen={immersive}
+            immersive={immersive}
+            mediaClassName="overscroll-none select-none"
+            overlay={immersiveChrome}
+            status={
+              <>
+                {statusChip}
+                {!isMobile && multi ? (
+                  <SessionMenu
+                    activeId={activeId}
+                    container={dialogNode}
+                    entries={entries}
+                    onOpenChange={onSessionMenuOpenChange}
+                    onPick={onTab}
+                    open={activePanel === "sessions"}
+                  />
+                ) : null}
+                <span className="hidden font-mono text-xs tabular-nums text-ink-3 min-[380px]:inline">
+                  {frameW}×{frameH}
+                </span>
+              </>
+            }
+            statusActions={
               <>
                 {waiting ? (
-                  <Badge className="hidden tabular-nums sm:inline-flex" tone="warning" variant="soft">
+                  <Badge className="hidden tabular-nums min-[380px]:inline-flex" tone="warning" variant="soft">
                     {t("ai_browser_wait", { s: String(waitLeft) })}
                   </Badge>
                 ) : null}
-                <a
-                  aria-label={t("open_source")}
-                  className={cn(CHROME_ICON_BTN, "hidden sm:grid")}
-                  href={shown.url}
-                  rel="noreferrer"
-                  target="_blank"
-                  title={shown.url}
-                >
-                  <ExternalLink aria-hidden="true" className="size-3.5" />
-                </a>
-                <button
-                  aria-label={t("ai_browser_close")}
-                  className={CHROME_ICON_BTN}
-                  data-dialog-close=""
-                  onClick={() => {
-                    if (!closing) {
-                      onClose();
-                    }
-                  }}
-                  title={t("ai_browser_close")}
-                  type="button"
-                >
+                {doneButton}
+                {shown.url ? (
+                  <a
+                    aria-label={t("open_source")}
+                    className={cn(ICON_BTN, "hidden shrink-0 rounded-field sm:inline-flex")}
+                    href={shown.url}
+                    rel="noreferrer"
+                    target="_blank"
+                    title={shown.url}
+                  >
+                    <ExternalLink aria-hidden="true" className="size-4" />
+                  </a>
+                ) : null}
+                {pictureFullButton}
+                <IconButton label={t("ai_browser_close")} data-dialog-close="" onClick={requestClose} shape="square">
                   <X aria-hidden="true" className="size-4" />
-                </button>
+                </IconButton>
               </>
             }
-            editable
-            send={send}
-            view={shown}
-          />
-        </div>
-        {/* stage: one quiet ground, one hairline frame at exact aspect */}
-        {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: the takeover stage -- clicks on the frame forward as viewport coordinates; clicks on the backdrop only restore focus */}
-        <div
-          className="relative flex min-h-0 flex-1 flex-col bg-surface-2/50 p-2 sm:p-3"
-          onClick={(event) => {
-            if (event.target === event.currentTarget || event.target === stageInnerRef.current) {
-              dialogRef.current?.focus();
+            tabs={
+              !isMobile && pageTabs ? (
+                <PageTabs
+                  className="px-2 py-1"
+                  onClose={(index) => {
+                    void send({ type: "close_tab", index });
+                  }}
+                  onPick={(index) => {
+                    void send({ type: "switch_tab", index });
+                  }}
+                  tabs={pageTabs}
+                />
+              ) : undefined
             }
-          }}
-          ref={stageRef}
-        >
-          <div className="flex h-full w-full min-h-0 items-center justify-center" ref={stageInnerRef}>
+          >
             <div
-              className="relative overflow-hidden rounded-md bg-paper ring-1 ring-line"
-              style={{ width: `${fittedW}px`, height: `${fittedH}px` }}
+              ref={setWellNode}
+              className="absolute inset-0 flex touch-none items-center justify-center overflow-hidden"
             >
-              {frameFailed || !shown.img ? (
-                <FramePlaceholder className="h-full w-full" view={shown} />
-              ) : (
-                <>
-                  <InteractiveFrame
-                    dialogRef={dialogRef}
-                    dragStartRef={dragStartRef}
-                    onImageError={() => {
-                      setFrameFailed(true);
-                    }}
-                    send={(action) => {
-                      forward(action as Parameters<typeof forward>[0]);
-                    }}
-                    setDragTrail={setDragTrail}
-                    shown={shown}
-                    suppressClickRef={suppressClickRef}
-                  />
-                  <ActionMark view={shown} />
-                </>
-              )}
-              {dragTrail ? (
-                <svg
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-30 h-full w-full"
-                  preserveAspectRatio="none"
-                  viewBox={`0 0 ${frameW} ${frameH}`}
-                >
-                  <line
-                    className="text-accent-strong"
-                    stroke="currentColor"
-                    strokeDasharray="10 8"
-                    strokeWidth={4}
-                    x1={dragTrail.x1}
-                    x2={dragTrail.x}
-                    y1={dragTrail.y1}
-                    y2={dragTrail.y}
-                  />
-                  <circle className="fill-accent-strong" cx={dragTrail.x1} cy={dragTrail.y1} r={7} />
-                  <circle className="fill-accent-strong" cx={dragTrail.x} cy={dragTrail.y} r={7} />
-                </svg>
-              ) : null}
-            </div>
-          </div>
-        </div>
-        {/* bottom control bar: flat input field + external Esc keycap chip */}
-        <div className="flex shrink-0 items-center gap-2 border-t border-line bg-surface px-3 py-2.5 sm:px-4">
-          <div className="flex min-w-0 flex-1 items-center gap-1.5">
-            <form
-              className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-field border border-line bg-bg px-2.5 transition-colors dur-fast focus-within:border-accent/50 focus-within:bg-paper"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (draft.trim()) {
-                  forward({ type: "type", text: draft });
-                  setDraft("");
-                }
-              }}
-            >
-              <Keyboard aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
-              <input
-                aria-label={t("ai_browser_type_hint")}
-                className="h-8 min-w-0 flex-1 bg-transparent text-xs text-ink outline-none placeholder:text-ink-3"
-                onChange={(event) => setDraft(event.target.value)}
-                placeholder={t("ai_browser_type_hint")}
-                value={draft}
-              />
-              <Button
-                aria-label={t("ai_browser_send")}
-                className="size-6 justify-center rounded-md px-0"
-                disabled={!draft.trim()}
-                title={t("ai_browser_send")}
-                type="submit"
-                variant="primary"
+              <div
+                className="relative bg-black"
+                data-mirror-frame-box=""
+                style={{ width: `${fittedW}px`, height: `${fittedH}px` }}
               >
-                <ArrowUp aria-hidden="true" className="size-3.5" />
-              </Button>
-            </form>
-            <button
-              aria-label={t("ai_browser_kb_esc")}
-              className="hidden h-8 shrink-0 items-center rounded-md px-2 font-mono text-xs text-ink-3 transition-colors dur-fast hover:bg-surface-2 hover:text-ink sm:inline-flex"
-              onClick={() => {
-                forward({ type: "key", key: "Escape" });
-              }}
-              title={t("ai_browser_kb_esc")}
-              type="button"
-            >
-              Esc
-            </button>
-          </div>
-          {waiting ? (
-            <Button
-              className="h-9 shrink-0 px-3.5"
-              onClick={finishAndClose}
-              title={t("ai_browser_done_hint")}
-              variant="primary"
-            >
-              <Check aria-hidden="true" className="size-3.5" />
-              {t("ai_browser_done")}
-            </Button>
-          ) : (
-            <span className="hidden shrink-0 items-center gap-1.5 ps-1 text-xs text-ink-3 md:inline-flex">
-              <MousePointerClick aria-hidden="true" className="size-3.5" />
-              {t("ai_browser_control_hint")}
-            </span>
-          )}
+                {frameFailed || !shown.img ? (
+                  <FramePlaceholder className="size-full" view={shown} />
+                ) : (
+                  <>
+                    <InteractiveFrame
+                      dialogRef={dialogFocusRef}
+                      dragStartRef={dragStartRef}
+                      onImageError={() => {
+                        setFrameFailed(true);
+                      }}
+                      send={sendFrameInput}
+                      setDragTrail={setDragTrail}
+                      shown={shown}
+                      suppressClickRef={suppressClickRef}
+                    />
+                    <ActionMark view={shown} />
+                  </>
+                )}
+                {dragTrail ? (
+                  <svg
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-30 size-full"
+                    preserveAspectRatio="none"
+                    viewBox={`0 0 ${frameW} ${frameH}`}
+                  >
+                    <line
+                      className="text-accent-strong"
+                      stroke="currentColor"
+                      strokeDasharray="10 8"
+                      strokeWidth={4}
+                      x1={dragTrail.x1}
+                      x2={dragTrail.x}
+                      y1={dragTrail.y1}
+                      y2={dragTrail.y}
+                    />
+                    <circle className="fill-accent-strong" cx={dragTrail.x1} cy={dragTrail.y1} r={7} />
+                    <circle className="fill-accent-strong" cx={dragTrail.x} cy={dragTrail.y} r={7} />
+                  </svg>
+                ) : null}
+              </div>
+            </div>
+          </MonitorFrame>
         </div>
+
+        {/* Desktop window keyboard panel (status/control seams never float) */}
+        {!isMobile && !immersive ? (
+          <Popover
+            align="end"
+            anchorRef={keyboardAnchorRef}
+            className="w-96 max-w-[calc(100vw-1.5rem)]"
+            container={dialogNode}
+            onClose={closePanel}
+            open={activePanel === "keyboard"}
+            side="bottom"
+            title={panelTitles.keyboard}
+            variant="strong"
+          >
+            {keyboardPanel}
+          </Popover>
+        ) : null}
+
+        {/* Immersive floating pill panels (desktop/keyboard-pointer branch) */}
+        {immersive && !isMobile ? (
+          <>
+            <Popover
+              align="center"
+              anchorRef={immTabsAnchorRef}
+              className="w-88 max-w-[calc(100vw-1.5rem)]"
+              container={dialogNode}
+              onClose={closePanel}
+              open={activePanel === "tabs"}
+              side="bottom"
+              title={panelTitles.tabs}
+              variant="strong"
+            >
+              {tabsPanel}
+            </Popover>
+            <Popover
+              align="center"
+              anchorRef={immKeyboardAnchorRef}
+              className="w-96 max-w-[calc(100vw-1.5rem)]"
+              container={dialogNode}
+              onClose={closePanel}
+              open={activePanel === "keyboard"}
+              side="bottom"
+              title={panelTitles.keyboard}
+              variant="strong"
+            >
+              {keyboardPanel}
+            </Popover>
+          </>
+        ) : null}
+
+        {/* Phone bottom sheets (both window dock and immersive pill triggers) */}
+        {isMobile ? (
+          <MobileSheet
+            closeLabel={t("misc.close")}
+            container={dialogNode}
+            label={panelTitles[sheetPanel]}
+            onClose={closePanel}
+            open={activePanel === "tabs" || activePanel === "keyboard"}
+            title={panelTitles[sheetPanel]}
+          >
+            {sheetPanel === "tabs" ? tabsPanel : keyboardPanel}
+          </MobileSheet>
+        ) : null}
       </div>
     </div>,
     document.body,

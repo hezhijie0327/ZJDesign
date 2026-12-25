@@ -736,6 +736,7 @@ export interface AiSearchRun {
       x2?: number;
       y2?: number;
       name?: string;
+      tabs?: Array<{ index: number; url: string; title: string; active: boolean }>;
     }
   >;
 }

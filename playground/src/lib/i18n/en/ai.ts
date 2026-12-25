@@ -157,7 +157,7 @@ export const enAi = {
   "demo.ai.lastActionLabel": "Toolbar event",
   "demo.ai.lightboxCardLabel": "BrowserLightbox (fullscreen interactive takeover)",
   "demo.ai.lightboxNote":
-    "Opens a portal takeover with lead + S1 + S2 session tabs, page tabs and an editable address bar. With no backend transport configured, forwarded clicks and keys resolve as local no-ops; Esc or backdrop click closes.",
+    "MonitorFrame console: status strip (session dropdown when multi-session) + one page-tab row + address bar on seams around a fitted black well. Picture fullscreen hides all bars for a floating auto-hiding TOOLBAR pill; touch phones get a bottom ActionDock with MobileSheets. Esc or backdrop dismisses an open panel first, then the takeover.",
   "demo.ai.locationHttp": "HTTP(S) URL (anchor link + ArrowUpRight)",
   "demo.ai.locationLocal": "Relative URL (plain row, pageLabel fallback when title is blank)",
   "demo.ai.markClick": "Click + box",
