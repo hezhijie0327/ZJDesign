@@ -123,8 +123,8 @@ export function NotFoundDemo() {
   );
 }
 
-// Mirrors ZJBlog src/config/site.ts (`siteConfig.giscus`) — themes resolve to
-// /giscus-{light,dark}.css in playground/public (same self-hosted pair as ZJBlog).
+// Reuses ZJBlog's `siteConfig.giscus` (src/config/site.ts). Theme stylesheets
+// come from ZJDesign via the giscusThemeAssets() Vite plugin in vite.config.ts.
 const BLOG_GISCUS = {
   repo: "hezhijie0327/ZJGiscus",
   repoId: "R_kgDOVj8x_A",
@@ -133,10 +133,27 @@ const BLOG_GISCUS = {
 } satisfies GiscusConfig;
 
 export function GiscusCommentsDemo() {
+  const { t } = useT();
   return (
-    <DemoCard>
-      <GiscusComments {...BLOG_GISCUS} className="mt-0 border-t-0 pt-0" routeKey={window.location.pathname} />
-    </DemoCard>
+    <div className="space-y-6">
+      <DemoCard>
+        <DemoRow label={t("demo.display.giscusUnconfiguredLabel")}>
+          <GiscusComments
+            category=""
+            categoryId=""
+            className="mt-0 border-t-0 pt-0"
+            repo=""
+            repoId=""
+            routeKey="demo-empty"
+          />
+        </DemoRow>
+      </DemoCard>
+      <DemoCard>
+        <DemoRow label={t("demo.display.giscusConfiguredLabel")}>
+          <GiscusComments {...BLOG_GISCUS} className="mt-0 border-t-0 pt-0" routeKey={window.location.pathname} />
+        </DemoRow>
+      </DemoCard>
+    </div>
   );
 }
 

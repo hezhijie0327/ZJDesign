@@ -53,7 +53,9 @@ export const zhDisplay = {
   "demo.display.authorCard": "撕边白纸信件署名卡：单角胶带、头像兜底与 CC 邮戳。",
   "demo.display.notFound": "家族通用 404 / 资源不存在撕边纸条提示页（支持链接或按钮回调）。",
   "demo.display.giscusComments":
-    "沿用 ZJBlog 的 ZJGiscus 仓库与 Announcements 分类：进视口惰性加载，明暗主题经自托管样式表实时跟随。",
+    "同页展示未配置占位卡与已配置真实评论区两种状态；已配置态沿用 ZJBlog 的 ZJGiscus 参数，亮 / 暗 / 纯黑三档主题由 ZJDesign 的 giscusThemeAssets() 统一提供并实时跟随。",
+  "demo.display.giscusUnconfiguredLabel": "未配置状态（默认占位卡）",
+  "demo.display.giscusConfiguredLabel": "已配置状态（沿用 ZJBlog ZJGiscus 仓库与 Announcements 分类）",
   "demo.display.typeSerif": "18px serif 强调——编辑语态",
   "demo.display.typeBody": "16px 正文——阅读字号",
   "demo.display.typeMeta": "12px meta 下限——时间戳与标注",

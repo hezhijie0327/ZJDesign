@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import { giscusThemeAssets } from "@hezhijie0327/zjdesign/comments/vite";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
@@ -12,18 +13,13 @@ import { defineConfig } from "vite";
 const src = (p: string) => fileURLToPath(new URL(`../src/${p}`, import.meta.url));
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  server: {
-    // Same as ZJBlog: the cross-origin giscus.app iframe fetches the self-hosted
-    // /giscus-*.css themes via <link crossorigin="anonymous"> and needs ACAO back.
-    // Production serves the same header via public/_headers on Workers Static Assets.
-    cors: {
-      origin: [/^https?:\/\/(?:(?:[^:]+\.)?localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/, "https://giscus.app"],
-    },
-  },
+  plugins: [react(), tailwindcss(), giscusThemeAssets()],
   resolve: {
     alias: [
       { find: "@hezhijie0327/zjdesign/brand", replacement: src("brand/index.ts") },
+      // Note: giscusThemeAssets() imported in this config resolves via package
+      // exports to dist/comments/vite.mjs (Node-side), so library `pnpm build`
+      // must run before `vite build` (already chained in playground/package.json).
       { find: "@hezhijie0327/zjdesign/comments", replacement: src("comments/index.ts") },
       { find: "@hezhijie0327/zjdesign/chat", replacement: src("chat/index.ts") },
       { find: "@hezhijie0327/zjdesign/i18n", replacement: src("i18n/index.ts") },

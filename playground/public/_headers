@@ -1,10 +1,13 @@
-# Workers Static Assets headers (copied to dist/ root by Vite). The giscus.app
-# iframe loads the self-hosted theme CSS via <link crossorigin="anonymous">, so
-# ACAO must be present or the browser blocks the stylesheet. Dev serves the same
-# header via vite.config.ts server.cors. Synced with ZJBlog public/_headers.
+# Workers Static Assets headers (copied to dist/ root by Vite). The CSS files
+# themselves are emitted from ZJDesign by the giscusThemeAssets() Vite plugin;
+# the cross-origin giscus.app iframe loads them via <link crossorigin="anonymous">
+# and needs ACAO back. Hosts consume the same set from ZJDesign.
 
 /giscus-light.css
   Access-Control-Allow-Origin: *
 
 /giscus-dark.css
+  Access-Control-Allow-Origin: *
+
+/giscus-black.css
   Access-Control-Allow-Origin: *

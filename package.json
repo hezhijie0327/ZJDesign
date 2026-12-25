@@ -37,6 +37,11 @@
       "types": "./dist/comments/index.d.mts",
       "import": "./dist/comments/index.mjs"
     },
+    "./comments/vite": {
+      "types": "./dist/comments/vite.d.mts",
+      "import": "./dist/comments/vite.mjs"
+    },
+    "./comments/*.css": "./dist/comments/*.css",
     "./keyboard": {
       "types": "./dist/keyboard/index.d.mts",
       "import": "./dist/keyboard/index.mjs"

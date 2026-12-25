@@ -1,0 +1,385 @@
+/*! ZJDesign giscus theme (light) — package-owned mirror of src/tokens/tokens.css.
+ *  Loaded inside the cross-origin https://giscus.app iframe (swapped by
+ *  GiscusComments via its default theme URL /giscus-light.css), so token values
+ *  are mirrored as literals here and pinned to tokens.css by tests/giscus-theme.test.ts.
+ *  Covers every custom property consumed by giscus 1.6 (including the three
+ *  --font-family-* variables) and maps syntax colors to SHIKI_LIGHT
+ *  plus diff backgrounds to family *-soft tokens. */
+
+main {
+  --font-family-default:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-family-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-family-monospace:
+    ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --zj-font-serif:
+    Georgia, "Times New Roman", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "Noto Serif CJK SC",
+    SimSun, serif;
+  --color-fg-default: #1e1b16;
+  --color-fg-muted: #5f5a50;
+  --color-fg-subtle: #686257;
+  --color-text-primary: #1e1b16;
+  --color-text-secondary: #5f5a50;
+  --color-text-tertiary: #686257;
+  --color-text-link: #875b06;
+  --color-text-success: #2d6e4c;
+  --color-text-danger: #b83b2e;
+  --color-canvas-default: #fcfcfa;
+  --color-canvas-subtle: #efede7;
+  --color-canvas-inset: #f6f5f2;
+  --color-canvas-overlay: #fcfcfa;
+  --color-bg-primary: #fcfcfa;
+  --color-bg-secondary: #efede7;
+  --color-bg-tertiary: #efede7;
+  --color-bg-canvas: #fcfcfa;
+  --color-bg-canvas-inset: #f6f5f2;
+  --color-bg-overlay: #fcfcfa;
+  --color-bg-info: #f5eedb;
+  --color-neutral-muted: #efede7;
+  --color-hidden-text-expander-bg: #efede7;
+  --color-border-default: #e3e0d8;
+  --color-border-muted: #e3e0d8;
+  --color-border-primary: #e3e0d8;
+  --color-border-secondary: #e3e0d8;
+  --color-border-tertiary: #e3e0d8;
+  --color-label-border: #e3e0d8;
+  --color-border-info: #e2b13c;
+  --color-box-border-info: #e2b13c;
+  --color-btn-text: #1e1b16;
+  --color-btn-bg: #fcfcfa;
+  --color-btn-border: #e3e0d8;
+  --color-btn-hover-bg: #efede7;
+  --color-btn-hover-border: #e3e0d8;
+  --color-btn-active-bg: #efede7;
+  --color-btn-active-border: #e3e0d8;
+  --color-btn-shadow: 0 0 transparent;
+  --color-btn-inset-shadow: 0 0 transparent;
+  --color-btn-primary-text: #241b0d;
+  --color-btn-primary-bg: #e2b13c;
+  --color-btn-primary-border: #e2b13c;
+  --color-btn-primary-hover-bg: #d6a32e;
+  --color-btn-primary-hover-border: #d6a32e;
+  --color-btn-primary-selected-bg: #d6a32e;
+  --color-btn-primary-selected-shadow: 0 0 transparent;
+  --color-btn-primary-shadow: 0 1px 2px rgb(30 22 10 / 0.06);
+  --color-btn-primary-inset-shadow: 0 0 transparent;
+  --color-btn-primary-disabled-text: #686257;
+  --color-btn-primary-disabled-bg: #f5eedb;
+  --color-btn-primary-disabled-border: #f5eedb;
+  --color-accent-fg: #875b06;
+  --color-accent-emphasis: #e2b13c;
+  --color-accent-muted: rgb(135 91 6 / 40%);
+  --color-accent-subtle: #f5eedb;
+  --color-success-fg: #2d6e4c;
+  --color-attention-fg: #8a4d06;
+  --color-attention-muted: rgb(138 77 6 / 40%);
+  --color-attention-subtle: #f6ead6;
+  --color-danger-fg: #b83b2e;
+  --color-danger-muted: rgb(184 59 46 / 40%);
+  --color-danger-subtle: #f7e8e4;
+  --color-segmented-control-bg: #efede7;
+  --color-segmented-control-button-bg: #fcfcfa;
+  --color-segmented-control-button-selected-border: #e3e0d8;
+  --color-action-list-item-default-hover-bg: #efede7;
+  --color-social-reaction-bg-hover: #efede7;
+  --color-social-reaction-bg-reacted-hover: #f5eedb;
+  --color-input-bg: #fcfcfa;
+  --color-input-border: #e3e0d8;
+  --color-input-contrast-bg: #efede7;
+  --color-auto-gray-7: #5f5a50;
+  --color-diff-blob-num-text: #686257;
+  --color-diff-blob-num-hover-text: #1e1b16;
+  --zj-accent-hover: #6d4a04;
+  --zj-highlight-bg: #f5df9c;
+  --zj-radius-field: 10.5px;
+  --zj-radius-card: 17px;
+  --zj-radius-pill: 9999px;
+  --zj-shadow-card:
+    0 1px 2px rgb(30 22 10 / 0.05), 0 4px 14px rgb(30 22 10 / 0.05), inset 0 1px 0 rgb(255 255 255 / 0.7);
+  --zj-shadow-pop:
+    0 2px 4px rgb(30 22 10 / 0.06), 0 14px 32px rgb(30 22 10 / 0.11), inset 0 1px 0 rgb(255 255 255 / 0.65);
+  --zj-input-focus-ring: 0 0 0 2px rgb(135 91 6 / 25%);
+  --color-prettylights-syntax-comment: #59636e;
+  --color-prettylights-syntax-constant: #023b95;
+  --color-prettylights-syntax-entity: #512598;
+  --color-prettylights-syntax-entity-tag: #023b95;
+  --color-prettylights-syntax-keyword: #a0111f;
+  --color-prettylights-syntax-string: #032563;
+  --color-prettylights-syntax-variable: #702c00;
+  --color-prettylights-syntax-markup-heading: #023b95;
+  --color-prettylights-syntax-markup-deleted-text: #6e011a;
+  --color-prettylights-syntax-markup-inserted-text: #024c1a;
+  --color-prettylights-syntax-markup-changed-text: #702c00;
+  --color-prettylights-syntax-meta-diff-range: #622cbc;
+  --color-prettylights-syntax-storage-modifier-import: #a0111f;
+  --color-prettylights-syntax-brackethighlighter-unmatched: #6e011a;
+  --color-prettylights-syntax-invalid-illegal-text: #6e011a;
+  --color-prettylights-syntax-invalid-illegal-bg: #f7e8e4;
+  --color-prettylights-syntax-carriage-return-text: #6e011a;
+  --color-prettylights-syntax-carriage-return-bg: #f7e8e4;
+  --color-prettylights-syntax-string-regexp: #032563;
+  --color-prettylights-syntax-markup-list: #702c00;
+  --color-prettylights-syntax-markup-italic: #1e1b16;
+  --color-prettylights-syntax-markup-bold: #1e1b16;
+  --color-prettylights-syntax-markup-deleted-bg: #f7e8e4;
+  --color-prettylights-syntax-markup-inserted-bg: #e6f1ea;
+  --color-prettylights-syntax-markup-changed-bg: #f6ead6;
+  --color-prettylights-syntax-markup-ignored-text: #686257;
+  --color-prettylights-syntax-markup-ignored-bg: #efede7;
+  --color-prettylights-syntax-brackethighlighter-angle: #5f5a50;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #686257;
+  --color-prettylights-syntax-constant-other-reference-link: #032563;
+}
+
+/* Paper card anatomy (mirrors CARD + CodeCard header): hairline --line border,
+ * warm --surface body, --surface-2 header band, concentric inner corners.
+ * Specificity (#__next .gsc-main ...) intentionally beats giscus's single-class
+ * utilities even though our <link> precedes giscus's stylesheet in <head>. */
+#__next .gsc-main .Box,
+#__next .gsc-main .gsc-comment-box {
+  border-color: var(--color-border-default);
+  background-color: var(--color-canvas-default);
+  border-radius: var(--zj-radius-card);
+  box-shadow: var(--zj-shadow-card);
+}
+
+#__next .gsc-main .Box-header,
+#__next .gsc-main .gsc-comment-box-tabs {
+  border-color: var(--color-border-default);
+  background-color: var(--color-canvas-subtle);
+  border-start-start-radius: calc(var(--zj-radius-card) - 1px);
+  border-start-end-radius: calc(var(--zj-radius-card) - 1px);
+}
+
+/* Folder tabs: active tab sits on --surface with amber accent label */
+#__next .gsc-main .gsc-comment-box-tabs button {
+  font-weight: 500;
+}
+
+#__next .gsc-main .gsc-comment-box-tabs button.color-border-primary {
+  color: var(--color-accent-fg);
+}
+
+#__next .gsc-main .gsc-comment-box-tabs button:not(.color-border-primary):hover {
+  color: var(--color-fg-default);
+  background-color: var(--color-social-reaction-bg-hover);
+}
+
+#__next .gsc-main .gsc-toolbar-item {
+  border-radius: var(--zj-radius-pill);
+  color: var(--color-fg-muted);
+}
+
+#__next .gsc-main .gsc-toolbar-item:hover {
+  color: var(--color-fg-default);
+  background-color: var(--color-social-reaction-bg-hover);
+}
+
+/* Pill buttons (mirrors BTN_PRIMARY / BTN_OUTLINE: rounded-full, flat outline,
+ * gold stamp primary with shadow-card -> shadow-pop on hover) */
+#__next .gsc-main .btn {
+  border-radius: var(--zj-radius-pill);
+  box-shadow: none;
+  font-weight: 500;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+#__next .gsc-main .btn-primary {
+  font-weight: 600;
+  box-shadow: var(--color-btn-primary-shadow);
+}
+
+#__next .gsc-main .btn-primary:hover {
+  box-shadow: var(--zj-shadow-pop);
+}
+
+#__next .gsc-main .btn:disabled,
+#__next .gsc-main .btn[aria-disabled="true"] {
+  opacity: 1;
+}
+
+/* Segmented controls (mirrors ToggleGroup pill group) */
+#__next .gsc-main .BtnGroup {
+  border: 1px solid var(--color-border-default);
+  background-color: var(--color-segmented-control-bg);
+  border-radius: var(--zj-radius-pill);
+}
+
+#__next .gsc-main .BtnGroup-item,
+#__next .gsc-main .BtnGroup .btn {
+  border-radius: var(--zj-radius-pill);
+}
+
+/* Reaction chips (mirrors CHIP_OUTLINE + CHIP_OUTLINE_ACTIVE) */
+#__next .gsc-main .gsc-social-reaction-summary-item,
+#__next .gsc-main .gsc-reactions-button,
+#__next .gsc-main .gsc-upvote-button {
+  border-radius: var(--zj-radius-pill);
+}
+
+/* Inputs & textareas (mirrors INPUT / INPUT_IDLE: bg-surface, line border,
+ * accent border + 25% accent ring on focus, ink-3 placeholder) */
+#__next .gsc-main .form-control,
+#__next .gsc-main .gsc-comment-box-textarea {
+  border-color: var(--color-input-border);
+  background-color: var(--color-input-bg);
+  color: var(--color-fg-default);
+}
+
+#__next .gsc-main .gsc-comment-box-textarea::placeholder {
+  color: var(--color-fg-subtle);
+  opacity: 1;
+}
+
+#__next .gsc-main .gsc-comment-box-textarea:focus,
+#__next .gsc-main .gsc-comment-box-write:focus-within,
+#__next .gsc-main .form-control:focus {
+  border-color: var(--color-accent-fg);
+  outline: none;
+  box-shadow: var(--zj-input-focus-ring);
+}
+
+#__next .gsc-main .gsc-comment-box-markdown-hint {
+  color: var(--color-fg-subtle);
+}
+
+/* Serif section counts (mirrors CARD_TITLE voice inside the widget) */
+#__next .gsc-main .gsc-reactions-count,
+#__next .gsc-main .gsc-comments-count {
+  font-family: var(--zj-font-serif);
+  font-weight: 600;
+  color: var(--color-fg-default);
+  letter-spacing: -0.015em;
+}
+
+/* Reading body (mirrors prose.css: serif reading text, accent underlined links,
+ * accent-strong blockquote bar, surface-2 code & inline code, kbd, mark, hr) */
+#__next .gsc-main .gsc-comment-content .markdown,
+#__next .gsc-main .gsc-reply-content .markdown,
+#__next .gsc-main .gsc-comment-box-preview .markdown {
+  font-family: var(--zj-font-serif);
+  line-height: 1.625;
+  color: var(--color-fg-default);
+}
+
+#__next .gsc-main .markdown h1,
+#__next .gsc-main .markdown h2,
+#__next .gsc-main .markdown h3,
+#__next .gsc-main .markdown h4,
+#__next .gsc-main .markdown h5,
+#__next .gsc-main .markdown h6 {
+  color: var(--color-fg-default);
+  border-color: var(--color-border-default);
+}
+
+#__next .gsc-main .markdown a:not(.user-mention):not(.team-mention):not(.link-secondary) {
+  color: var(--color-text-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+#__next .gsc-main .markdown a:not(.user-mention):not(.team-mention):not(.link-secondary):hover {
+  color: var(--zj-accent-hover);
+}
+
+#__next .gsc-main .markdown blockquote {
+  border-left: 2px solid var(--color-btn-primary-bg);
+  color: var(--color-fg-muted);
+  background: transparent;
+}
+
+#__next .gsc-main .markdown hr {
+  height: 1px;
+  margin-block: 1rem;
+  border: 0;
+  border-top: 1px solid var(--color-border-default);
+  background-color: transparent;
+}
+
+#__next .gsc-main .markdown img,
+#__next .gsc-main .markdown video {
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--zj-radius-field);
+}
+
+#__next .gsc-main .markdown pre code {
+  padding: 0;
+  background: none;
+  color: var(--color-fg-default);
+}
+
+#__next .gsc-main .markdown code:not(pre > code),
+#__next .gsc-main .markdown tt {
+  padding: 0.125em 0.375em;
+  border-radius: 4px;
+  background-color: var(--color-canvas-subtle);
+  color: var(--zj-accent-hover);
+  font-family: var(--font-family-monospace);
+  font-size: 0.875em;
+}
+
+#__next .gsc-main .markdown pre,
+#__next .gsc-main .markdown .highlight pre {
+  padding: 0.75rem;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--zj-radius-field);
+  background-color: var(--color-canvas-subtle);
+  color: var(--color-fg-default);
+  font-family: var(--font-family-monospace);
+  font-size: 14px;
+  line-height: 1.625;
+}
+
+#__next .gsc-main .markdown kbd {
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--color-border-default);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  background-color: var(--color-canvas-default);
+  color: var(--color-fg-default);
+  font-family: var(--font-family-monospace);
+  font-size: 13px;
+}
+
+#__next .gsc-main .markdown mark {
+  background-color: var(--zj-highlight-bg);
+  color: var(--color-fg-default);
+}
+
+/* Pagination loader: no GitHub halftone placeholder */
+#__next .pagination-loader-container {
+  background-image: none;
+}
+
+/* Loading ring: local amber-gold ring instead of fetching the external GitHub
+ * Octocat GIF (third-party request, off-palette, slow on some networks) */
+#__next .gsc-loading-image {
+  width: 20px;
+  height: 20px;
+  margin: 0 auto 8px;
+  border: 2px solid var(--color-canvas-subtle);
+  border-top-color: var(--color-btn-primary-bg);
+  border-radius: 9999px;
+  background-image: none;
+  animation: zj-giscus-spin 0.8s linear infinite;
+}
+
+@keyframes zj-giscus-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #__next .gsc-loading-image {
+    animation: none;
+  }
+}

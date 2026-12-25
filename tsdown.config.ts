@@ -16,6 +16,7 @@ export default defineConfig([
       "src/paper/index.ts",
       "src/brand/index.ts",
       "src/comments/index.ts",
+      "src/comments/vite.ts",
       "src/markdown/index.ts",
       "src/editor/index.ts",
       "src/deck/index.ts",
@@ -42,6 +43,8 @@ export default defineConfig([
       /^mermaid$/,
       /^three(?:\/|$)/,
       /^@giscus\/react(?:\/|$)/,
+      // ./comments/vite exports a Vite plugin type — keep "vite" external in JS and dts
+      "vite",
     ],
     copy: [
       // tsdown 0.23: `from` is a glob and copies flatten by default — a bare
@@ -49,6 +52,7 @@ export default defineConfig([
       // tokens/...). Flat css lands flat in dist/tokens/; favicons keeps its
       // png/<app>/ structure (flatten: false).
       { from: "src/tokens/**", to: "dist/tokens" },
+      { from: "src/comments/*.css", to: "dist/comments" },
       { from: "favicons/**", to: "dist/favicons", flatten: false },
     ],
   },

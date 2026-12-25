@@ -173,6 +173,27 @@ export function watchThemeDark(onChange: (dark: boolean) => void): () => void {
   };
 }
 
+/** Resolved palette tier (auto resolves via html.dark / html.black classes). */
+export type ThemeTier = "light" | "dark" | "black";
+
+/** Read the active tier from html classes (`.black` layers on `.dark`). */
+export function resolveThemeTier(root: Element = document.documentElement): ThemeTier {
+  if (root.classList.contains("black")) return "black";
+  return root.classList.contains("dark") ? "dark" : "light";
+}
+
+/** Subscribe to the three-tier palette (light / dark / black-OLED), e.g. giscus
+ *  theme stylesheet swap. Fires on html class changes; initial read via
+ *  `resolveThemeTier()` (same semantics as `watchThemeDark`). */
+export function watchThemeTier(onChange: (tier: ThemeTier) => void): () => void {
+  const root = document.documentElement;
+  const observer = new MutationObserver(() => onChange(resolveThemeTier(root)));
+  observer.observe(root, { attributeFilter: ["class"], attributes: true });
+  return () => {
+    observer.disconnect();
+  };
+}
+
 /** Inline script for the prerendered HTML <head>: attaches .dark / .black and
  *  data-theme-mode before the first frame to prevent light/dark and icon flashes;
  *  under an explicit theme it also collapses the theme-color meta (auto keeps the

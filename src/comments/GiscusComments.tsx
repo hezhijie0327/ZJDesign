@@ -2,7 +2,7 @@ import Giscus from "@giscus/react";
 import { MessageSquare } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { useInView, watchThemeDark } from "../hooks/index.ts";
+import { resolveThemeTier, type ThemeTier, useInView, watchThemeTier } from "../hooks/index.ts";
 import { useZjLocale, useZjT } from "../i18n/index.ts";
 import { CARD, cn } from "../styles/index.ts";
 
@@ -31,7 +31,8 @@ export interface GiscusCommentsProps extends GiscusConfig {
   lang?: string;
   /** Mapping strategy (defaults to "pathname") */
   mapping?: "pathname" | "url" | "title" | "og:title" | "specific" | "number";
-  /** Custom theme URL resolver; defaults to `${window.location.origin}/giscus-${dark ? "dark" : "light"}.css` */
+  /** Custom theme URL resolver (receives `dark` = tier !== "light"); defaults to
+   *  `${window.location.origin}/giscus-${tier}.css` for tier in light / dark / black */
   themeFor?: (dark: boolean) => string;
   /** Localized labels (defaults to package i18n catalog) */
   labels?: Partial<GiscusCommentsLabels>;
@@ -39,8 +40,8 @@ export interface GiscusCommentsProps extends GiscusConfig {
 }
 
 /** Lazy viewport-mounted giscus comments (powered by GitHub Discussions):
- *  zero requests on first paint, live light/dark stylesheet swap via
- *  `watchThemeDark` without remounting the iframe (drafts survive), and a
+ *  zero requests on first paint, live light/dark/black stylesheet swap via
+ *  `watchThemeTier` without remounting the iframe (drafts survive), and a
  *  family paper placeholder card when config is incomplete. */
 export function GiscusComments({
   repo,
@@ -57,9 +58,7 @@ export function GiscusComments({
   const t = useZjT();
   const { locale } = useZjLocale();
   const { ref: containerRef, inView: visible } = useInView<HTMLElement>({ once: true });
-  const [dark, setDark] = useState(
-    () => typeof window !== "undefined" && document.documentElement.classList.contains("dark"),
-  );
+  const [tier, setTier] = useState<ThemeTier>(() => (typeof window !== "undefined" ? resolveThemeTier() : "light"));
 
   const configured = Boolean(repo && repoId && category && categoryId);
   const L: GiscusCommentsLabels = {
@@ -68,14 +67,11 @@ export function GiscusComments({
     notConfiguredBlurb: labels?.notConfiguredBlurb ?? t("comments.notConfiguredBlurb"),
   };
 
-  useEffect(() => watchThemeDark(setDark), []);
+  useEffect(() => watchThemeTier(setTier), []);
 
+  const dark = tier !== "light";
   const theme =
-    typeof window === "undefined"
-      ? ""
-      : themeFor
-        ? themeFor(dark)
-        : `${window.location.origin}/giscus-${dark ? "dark" : "light"}.css`;
+    typeof window === "undefined" ? "" : themeFor ? themeFor(dark) : `${window.location.origin}/giscus-${tier}.css`;
 
   return (
     <section className={cn("print-hide mt-14 border-t border-line pt-8", className)} ref={containerRef}>
