@@ -103,7 +103,7 @@ describe("unified citations: chat linkify parity", () => {
 
   it("also skips reference links, link labels and image alt text (stricter link protection)", () => {
     expect(linkifyCitations("[1][ref] and [2]")).toBe("[1][ref] and [2](#cite-2)");
-    expect(linkifyCitations("Adjacency [1][2] never mind [3]")).toBe("Adjacency [1][2] never mind [3](#cite-3)");
+    expect(linkifyCitations("Non-numeric label [foo][2] and [3]")).toBe("Non-numeric label [foo][2] and [3](#cite-3)");
     expect(linkifyCitations("[1][] and [2]")).toBe("[1][] and [2](#cite-2)");
     expect(linkifyCitations("[see [1]](https://x) and [2]")).toBe("[see [1]](https://x) and [2](#cite-2)");
     expect(linkifyCitations("![see [1]](x.png) and [2]")).toBe("![see [1]](x.png) and [2](#cite-2)");
@@ -188,6 +188,21 @@ describe("unified citations: AI citeToLinks grammar and options", () => {
 });
 
 describe("unified citations: corruption regressions", () => {
+  it("treats adjacent numeric citation brackets [13][32] as citations, not reference links", () => {
+    expect(citeToLinks("see [13][32] and [1, 2]")).toBe("see [13](#ref-13)[32](#ref-32) and [1](#ref-1)[2](#ref-2)");
+    expect(citeToLinks("see [13][32][7] tail")).toBe("see [13](#ref-13)[32](#ref-32)[7](#ref-7) tail");
+    expect(citeToLinks("full [13\uFF0C14][7]")).toBe("full [13](#ref-13)[14](#ref-14)[7](#ref-7)");
+    expect(linkifyCitations("see [13][32]")).toBe("see [13](#cite-13)[32](#cite-32)");
+    // non-numeric reference links, collapsed links and code spans stay verbatim
+    expect(citeToLinks("[1][ref] [foo][32] [1][] `[1][2]`")).toBe("[1][ref] [foo][32] [1][] `[1][2]`");
+    // map & tail builders see every number in the run (nothing dropped from tail rows)
+    expect(extractCitedNumbers("a [13][32] b")).toEqual([13, 32]);
+    expect([...buildCitationMap(["x [13][32] y"]).entries()]).toEqual([
+      [13, 1],
+      [32, 2],
+    ]);
+  });
+
   it("never mangles markdown links, images or reference syntax into nested brackets", () => {
     expect(citeToLinks("[1](https://example.com)")).toBe("[1](https://example.com)");
     expect(citeToLinks("![1](a.png)")).toBe("![1](a.png)");

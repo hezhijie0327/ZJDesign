@@ -133,6 +133,11 @@ const GROUP_NUM_ASCII_RE = /\[(\d+(?:\s*,\s*\d+)*)\]/y;
 const SEP_FW_RE = /\s*[,\uFF0C]\s*/;
 const SEP_ASCII_RE = /\s*,\s*/;
 const DIGITS_RE = /^\d+$/;
+/** Inner text of a pure numeric citation group (`13`, `13, 14` -- fullwidth
+ *  comma only in the fullwidth grammar), used to tell an adjacent citation
+ *  `[13][32]` apart from a `[label][ref]` reference-style link. */
+const NUM_GROUP_INNER_FW_RE = /^\d+(?:\s*[,\uFF0C]\s*\d+)*$/;
+const NUM_GROUP_INNER_ASCII_RE = /^\d+(?:\s*,\s*\d+)*$/;
 const RULE_ID_AT_RE = /\[([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)\]/y;
 
 const BACKTICK = 96;
@@ -299,12 +304,21 @@ function scanLine(
           continue;
         }
         if (nextChar === "[") {
-          // Reference-style link `[label][ref]` / collapsed `[label][]`.
           const refEnd = findClosingBracket(line, after);
-          const end = refEnd !== -1 ? refEnd + 1 : after;
-          out += line.slice(i, end);
-          i = end;
-          continue;
+          // Adjacent numeric citations (`[13][32]`, `[1,2][3]`) are citation
+          // runs, NOT a `[label][ref]` reference link: fall through to the
+          // group scanner so this bracket converts and the next iteration
+          // handles the bracket after it.  Non-numeric labels/refs (`[foo][1]`,
+          // `[1][ref]`) and collapsed `[1][]` keep the link protection.
+          const innerRe = fullwidth ? NUM_GROUP_INNER_FW_RE : NUM_GROUP_INNER_ASCII_RE;
+          const isAdjacentCitations =
+            refEnd !== -1 && innerRe.test(line.slice(i + 1, closeIdx)) && innerRe.test(line.slice(after + 1, refEnd));
+          if (!isAdjacentCitations) {
+            const end = refEnd !== -1 ? refEnd + 1 : after;
+            out += line.slice(i, end);
+            i = end;
+            continue;
+          }
         }
         if (nextChar === ":") {
           // Reference definition `[n]: ...`: leave the bracketed label alone.
