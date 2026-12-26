@@ -149,10 +149,19 @@ export function PosterShareSheet({
               <div className="mx-auto w-fit rounded-md bg-paper p-2 shadow-card">
                 <QRCode {...qrProps} size={136} value={href} />
               </div>
-              {/* Hidden fixed-hex source for poster canvas composition (var() cannot reach
-                  serialized SVG images; fixed light ground keeps print posters scannable) */}
-              <div aria-hidden="true" className="sr-only" ref={qrBoxRef}>
-                <QRCode {...qrProps} bg={QR_BG} color={QR_INK} size={136} value={href} />
+              {/* Hidden fixed-hex source for poster canvas composition (fixed cotton ground keeps
+                  print posters scannable; .theme-light scopes accent icon vars to print-amber
+                  instead of dark-page yellow; crosshairs stay pure QR_INK). */}
+              <div aria-hidden="true" className="sr-only theme-light" ref={qrBoxRef}>
+                <QRCode
+                  {...qrProps}
+                  alignmentColor={QR_INK}
+                  bg={QR_BG}
+                  color={QR_INK}
+                  eyeColor={QR_INK}
+                  size={136}
+                  value={href}
+                />
               </div>
               {labels.qrHint ? <p className="mt-2.5 text-xs font-medium text-ink-2">{labels.qrHint}</p> : null}
             </div>

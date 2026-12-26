@@ -178,12 +178,12 @@ describe("QRCode 3x2 dot primitives and matching eye styles", () => {
     const bullseyes = container.querySelectorAll("svg > g > g[data-alignment] > path");
     expect(bullseyes.length).toBeGreaterThan(0);
     expect(bullseyes[0]?.getAttribute("d")).toBe(alignmentPathD("circle"));
-    expect(bullseyes[0]?.getAttribute("fill")).toBe("#111"); // defaults to module ink
+    expect(bullseyes[0]?.getAttribute("fill")).toBe("var(--ok)"); // default pine alignment token
     expect(container.querySelectorAll('svg path[fill-rule="evenodd"]')).toHaveLength(3); // only finders carry fill-rule on <path>
 
     rerender(
       <QRCode
-        alignmentColor="var(--ok)"
+        alignmentColor="#123456"
         color="#111"
         dotFusion={false}
         dotStyle="circle"
@@ -193,7 +193,7 @@ describe("QRCode 3x2 dot primitives and matching eye styles", () => {
         value={longValue}
       />,
     );
-    expect(container.querySelector("svg > g > g[data-alignment] > path")?.getAttribute("fill")).toBe("var(--ok)");
+    expect(container.querySelector("svg > g > g[data-alignment] > path")?.getAttribute("fill")).toBe("#123456");
     expect(container.querySelector("svg > g > path:not([fill-rule])")?.getAttribute("fill")).toBe("#111");
   });
 

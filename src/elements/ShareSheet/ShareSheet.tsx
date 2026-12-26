@@ -142,7 +142,7 @@ export function ShareSheet({
         <div aria-hidden="true" className="sr-only" ref={qrBoxRef}>
           {/* canvas-fill literals: the same registered surface as shareCard.ts -
           CSS variables cannot reach the QR raster (AUDIT $7 canvas class) */}
-          <QRCode bg={QR_BG} color={QR_INK} size={120} value={href} />
+          <QRCode alignmentColor={QR_INK} bg={QR_BG} color={QR_INK} eyeColor={QR_INK} size={120} value={href} />
         </div>
 
         {/* Action strip: ruled off from the poster like a ticket stub */}

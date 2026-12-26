@@ -38,9 +38,9 @@ export interface QRCodeProps {
   dotFusion?: boolean;
   /** Finder-pattern shape (default "square"; curated "square" | "rounded" | "circle") */
   eyeStyle?: QRCodeEyeStyle;
-  /** Finder-pattern ink color (defaults to color) */
+  /** Finder-pattern ink color (default "var(--accent)" amber token; set to color for monochrome) */
   eyeColor?: string;
-  /** Alignment bullseye ink color (defaults to module color; set a token like var(--accent) for custom tint) */
+  /** Alignment bullseye ink color (default "var(--ok)" pine token; set to color for monochrome) */
   alignmentColor?: string;
   /** Center logo icon rendered with a backing badge over the symbol center (lucide / brand ReactNode;
    *  inherits theme accent var(--accent) by default unless the icon sets its own color/fill) */
@@ -126,8 +126,8 @@ export function QRCode({
   dotStyle = "square",
   dotFusion = true,
   eyeStyle = "square",
-  eyeColor,
-  alignmentColor,
+  eyeColor = "var(--accent)",
+  alignmentColor = "var(--ok)",
   icon,
   cornerIcon,
   cornerPositions,
@@ -220,8 +220,8 @@ export function QRCode({
     badgeClearHalf,
     iconShape,
   ]);
-  const finderFill = eyeColor ?? color;
-  const alignFill = alignmentColor ?? color;
+  const finderFill = eyeColor;
+  const alignFill = alignmentColor;
 
   const code = (
     <svg
