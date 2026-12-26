@@ -2,7 +2,14 @@ import { cleanup, fireEvent, render } from "@testing-library/react";
 import { encode } from "uqr";
 import { afterEach, describe, expect, it } from "vitest";
 import { QRCode } from "../src/elements/QRCode/QRCode.tsx";
-import { dotStylePath, finderPathD, QRCODE_DOT_STYLES, QRCODE_EYE_STYLES } from "../src/elements/QRCode/qrShapes.ts";
+import {
+  alignmentPathD,
+  bullseyeOrigins,
+  dotStylePath,
+  finderPathD,
+  QRCODE_DOT_STYLES,
+  QRCODE_EYE_STYLES,
+} from "../src/elements/QRCode/qrShapes.ts";
 import { LightboxRoot } from "../src/media/LightboxRoot.tsx";
 
 afterEach(() => {
@@ -45,6 +52,7 @@ describe("QRCode curated dot/eye styles", () => {
     expect(rounded.startsWith("M1.618 0")).toBe(true);
     expect(rounded).toContain("M1.618 1");
     expect(rounded).toContain("A0.618 0.618");
+    expect(rounded).toContain("M2.382 2"); // squircle 3×3 pupil with radius 1/φ² = 0.382
 
     const circle = finderPathD("circle");
     expect(circle.match(/a/g)).toHaveLength(6); // 3 circles × 2 arc segments
@@ -79,15 +87,41 @@ describe("QRCode curated dot/eye styles", () => {
     expect(container.querySelector("foreignObject")).toBeNull();
   });
 
-  it("keeps timing, alignment and format function modules square when data dots are styled", () => {
-    // Version 3 (29×29 modules) has an alignment pattern plus timing lines and format bits.
+  it("speaks one dotStyle across data/format/timing modules and draws style-matched bullseyes", () => {
+    // Longer payload (version >= 2) includes alignment bullseyes.
     const longValue = `https://zj.design/${"functional-pattern".repeat(3)}`;
-    const { container } = render(<QRCode dotStyle="dots" eyeStyle="circle" margin={2} value={longValue} />);
-    const data = container.querySelector("svg > g > path:not([fill-rule])");
-    const d = data?.getAttribute("d") ?? "";
-    expect(d).toContain("a"); // styled circular data modules
-    expect(d).toContain("h1.02"); // crisp square function modules preserved
-    expect(encode(longValue, { ecc: "M" }).size - 2).toBeGreaterThanOrEqual(29);
+    const { container, rerender } = render(<QRCode dotStyle="dots" eyeStyle="circle" margin={2} value={longValue} />);
+    const modulePath = container.querySelector("svg > g > path:not([fill-rule])");
+    const d = modulePath?.getAttribute("d") ?? "";
+    expect(d).toContain("a"); // styled circular modules (data + format + timing)
+    expect(d).not.toContain("h1.02"); // zero square module rects mixed into dots
+    // Alignment bullseyes live in their own nested <g fill-rule="evenodd"> (paths carry no fill-rule attr)
+    const bullseyes = container.querySelectorAll('svg > g > g[fill-rule="evenodd"] > path');
+    expect(bullseyes.length).toBeGreaterThan(0);
+    expect(bullseyes[0]?.getAttribute("d")).toContain("a"); // circular bullseye for dots
+    // Finder selector still counts exactly the 3 finder eyes
+    expect(container.querySelectorAll('svg path[fill-rule="evenodd"]')).toHaveLength(3);
+
+    rerender(<QRCode dotStyle="rounded" eyeStyle="rounded" margin={2} value={longValue} />);
+    const roundedBullseyes = container.querySelectorAll('svg > g > g[fill-rule="evenodd"] > path');
+    expect(roundedBullseyes.length).toBeGreaterThan(0);
+    expect(roundedBullseyes[0]?.getAttribute("d")).toContain("A"); // squircle arcs, not squares
+    expect(roundedBullseyes[0]?.getAttribute("d")).not.toContain("h"); // no h-line rect shortcuts
+  });
+
+  it("alignmentPathD and bullseyeOrigins locate full 5×5 blocks at exact module origins", () => {
+    expect(alignmentPathD("square")).toContain("M0 0");
+    expect(
+      bullseyeOrigins([
+        [false, false],
+        [false, false],
+      ]),
+    ).toEqual([]);
+    // 7×7 footprint with one 5×5 block at (2, 3)
+    const grid = Array.from({ length: 9 }, (_, y) =>
+      Array.from({ length: 9 }, (_, x) => x >= 2 && x < 7 && y >= 3 && y < 8),
+    );
+    expect(bullseyeOrigins(grid)).toEqual([[2, 3]]);
   });
 
   it("supports eyeColor with the default square eye shape by coloring finder paths separately", () => {

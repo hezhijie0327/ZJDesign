@@ -57,7 +57,8 @@ function rectD(x: number, y: number, w: number, h: number): string {
  *  nested subpaths filled with even-odd parity so one <path> draws the whole eye.
  *  - square: exact ISO 7×7 / 5×5 / 3×3.
  *  - rounded: outer radius φ and hole radius 1/φ inset by 1 module share the exact
- *    corner center (φ, φ) — true concentric arcs — with a 1.5-radius circular pupil.
+ *    corner center (φ, φ) — true concentric arcs — with a 1/φ²-corner squircle 3×3
+ *    pupil that preserves the 3-module crosshair run across a wide band.
  *  - circle: concentric circles at radii 1.5 / 2.5 / 3.5 (uniform 1-module ring and
  *    clearance, maximal timing/sampling stability). */
 export function finderPathD(style: QRCodeEyeStyle): string {
@@ -66,7 +67,11 @@ export function finderPathD(style: QRCodeEyeStyle): string {
     case "square":
       return ring(roundedRectD(0, 0, 7, 7, 0), roundedRectD(1, 1, 5, 5, 0), roundedRectD(2, 2, 3, 3, 0));
     case "rounded":
-      return ring(roundedRectD(0, 0, 7, 7, PHI), roundedRectD(1, 1, 5, 5, INV_PHI), circleD(3.5, 3.5, 1.5));
+      return ring(
+        roundedRectD(0, 0, 7, 7, PHI),
+        roundedRectD(1, 1, 5, 5, INV_PHI),
+        roundedRectD(2, 2, 3, 3, INV_PHI_SQ),
+      );
     case "circle":
       return ring(circleD(3.5, 3.5, 3.5), circleD(3.5, 3.5, 2.5), circleD(3.5, 3.5, 1.5));
   }
@@ -144,4 +149,50 @@ export function dotStylePath(
     }
   }
   return d;
+}
+
+/** Alignment bullseye path in its local 0..5 unit box — shape language matches the
+ *  chosen dot style so styled matrices never carry alien square bullseyes.
+ *  Meant to be drawn inside a `<g fill-rule="evenodd">` wrapper (outer/hole/core
+ *  subpaths share winding; even-odd parity cuts the hole and core cleanly).
+ *  - square: exact ISO 5×5 / 3×3 / 1×1.
+ *  - dots: concentric circles at radii 0.5 / 1.5 / 2.5 (1-module ring and clearance).
+ *  - rounded / grid: concentric φ squircle outer (R = φ) and hole (r = 1/φ inset by 1)
+ *    plus a 1/φ²-radius rounded 1×1 core. */
+export function alignmentPathD(style: QRCodeDotStyle): string {
+  switch (style) {
+    case "square":
+      return roundedRectD(0, 0, 5, 5, 0) + roundedRectD(1, 1, 3, 3, 0) + roundedRectD(2, 2, 1, 1, 0);
+    case "dots":
+      return circleD(2.5, 2.5, 2.5) + circleD(2.5, 2.5, 1.5) + circleD(2.5, 2.5, 0.5);
+    case "rounded":
+    case "grid":
+      return roundedRectD(0, 0, 5, 5, PHI) + roundedRectD(1, 1, 3, 3, INV_PHI) + roundedRectD(2, 2, 1, 1, INV_PHI_SQ);
+  }
+}
+
+/** Locate the top-left pure-module [x, y] of every 5×5 alignment block marked true
+ *  in `bullseyeGrid` (uqr marks all 25 modules — dark and light — of a bullseye with
+ *  QrCodeDataType.Alignment). Top-left = true cell whose left and upper neighbors
+ *  are not part of an alignment block, verified over the full 5×5 extent. */
+export function bullseyeOrigins(bullseyeGrid: readonly (readonly boolean[])[]): Array<[number, number]> {
+  const n = bullseyeGrid.length;
+  const on = (x: number, y: number) => bullseyeGrid[y]?.[x] === true;
+  const origins: Array<[number, number]> = [];
+  for (let y = 0; y <= n - 5; y++) {
+    for (let x = 0; x <= n - 5; x++) {
+      if (!on(x, y) || on(x - 1, y) || on(x, y - 1)) continue;
+      let complete = true;
+      for (let j = 0; j < 5 && complete; j++) {
+        for (let i = 0; i < 5; i++) {
+          if (!on(x + i, y + j)) {
+            complete = false;
+            break;
+          }
+        }
+      }
+      if (complete) origins.push([x, y]);
+    }
+  }
+  return origins;
 }

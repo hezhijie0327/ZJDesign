@@ -2,7 +2,14 @@ import { cloneElement, isValidElement, type ReactNode, useMemo } from "react";
 import { encode, QrCodeDataType } from "uqr";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
-import { dotStylePath, finderPathD, type QRCodeDotStyle, type QRCodeEyeStyle } from "./qrShapes.ts";
+import {
+  alignmentPathD,
+  bullseyeOrigins,
+  dotStylePath,
+  finderPathD,
+  type QRCodeDotStyle,
+  type QRCodeEyeStyle,
+} from "./qrShapes.ts";
 
 export { QRCODE_DOT_STYLES, QRCODE_EYE_STYLES } from "./qrShapes.ts";
 export type { QRCodeDotStyle, QRCodeEyeStyle };
@@ -98,8 +105,9 @@ function svgIconGroup(icon: ReactNode, key: string, cx: number, cy: number, box:
 
 /** QRCode: token-colored ink on cotton paper (default var(--ink) on var(--paper)),
  *  4-module ISO quiet zone and φ-derived radii. Style geometry is curated to four
- *  dot styles and three eye styles; timing, alignment and format function modules
- *  always stay crisp squares so custom shapes keep scan reliability. Icons ride
+ *  dot styles and three eye styles; data, format and timing modules share dotStyle
+ *  while alignment patterns take matching mini-bullseyes (no stray square specks).
+ *  Icons ride
  *  inside the same SVG so LightboxRoot cloning keeps them. */
 export function QRCode({
   value,
@@ -163,22 +171,15 @@ export function QRCode({
   const hasCenterIcon = icon !== undefined;
   const badgeClearHalf = centerBadgeSize / 2 + BADGE_HALO;
   const legacyMatrix = dotStyle === "square" && eyeStyle === "square" && eyeColor === undefined;
-  const { dataPath, finderD } = useMemo(() => {
-    if (legacyMatrix) return { dataPath: "", finderD: "" };
+  const { dataPath, alignD, alignOrigins, finderD } = useMemo(() => {
+    if (legacyMatrix) return { dataPath: "", alignD: "", alignOrigins: [] as Array<[number, number]>, finderD: "" };
     const n = pureModules;
     const inClearing = (x: number, y: number) =>
       hasCenterIcon && inBadgePocket(x, y, pureModules, badgeClearHalf, iconShape);
-    const dataGrid = Array.from({ length: n }, (_, y) =>
-      Array.from({ length: n }, (_, x) => {
-        if (inClearing(x, y)) return false;
-        const cy = y + 1;
-        const cx = x + 1;
-        return cells[cy]?.[cx] === true && types[cy]?.[cx] === QrCodeDataType.Data;
-      }),
-    );
-    // Timing lines, alignment bullseyes and format/version bits stay exact squares —
-    // turning them into separated dots breaks sampling grids and decodability.
-    const functionGrid = Array.from({ length: n }, (_, y) =>
+    // Data, format/version bits and timing lines all speak the chosen dotStyle so
+    // no square function specks break the visual rhythm. Alignment 5×5 blocks are
+    // drawn separately as style-matched bullseyes (skipped where the center pocket clears them).
+    const moduleGrid = Array.from({ length: n }, (_, y) =>
       Array.from({ length: n }, (_, x) => {
         if (inClearing(x, y)) return false;
         const cy = y + 1;
@@ -186,14 +187,20 @@ export function QRCode({
         const type = types[cy]?.[cx];
         return (
           cells[cy]?.[cx] === true &&
-          (type === QrCodeDataType.Function || type === QrCodeDataType.Timing || type === QrCodeDataType.Alignment)
+          (type === QrCodeDataType.Data || type === QrCodeDataType.Function || type === QrCodeDataType.Timing)
         );
       }),
     );
+    const alignFootprint = Array.from({ length: n }, (_, y) =>
+      Array.from({ length: n }, (_, x) => types[y + 1]?.[x + 1] === QrCodeDataType.Alignment),
+    );
+    const alignOrigins = bullseyeOrigins(alignFootprint)
+      .filter(([x, y]) => !inClearing(x + 2, y + 2))
+      .map(([x, y]) => [finderOrigin + x, finderOrigin + y] as [number, number]);
     return {
-      dataPath:
-        dotStylePath(dotStyle, dataGrid, finderOrigin, finderOrigin) +
-        dotStylePath("square", functionGrid, finderOrigin, finderOrigin),
+      dataPath: dotStylePath(dotStyle, moduleGrid, finderOrigin, finderOrigin),
+      alignD: alignmentPathD(dotStyle),
+      alignOrigins,
       finderD: finderPathD(eyeStyle),
     };
   }, [
@@ -240,6 +247,19 @@ export function QRCode({
         <g>
           {dataPath ? (
             <path d={dataPath} fill={color} shapeRendering={dotStyle === "square" ? "crispEdges" : undefined} />
+          ) : null}
+          {alignOrigins.length > 0 ? (
+            <g fillRule="evenodd">
+              {alignOrigins.map(([x, y]) => (
+                <path
+                  d={alignD}
+                  fill={color}
+                  key={`align-${x}-${y}`}
+                  shapeRendering={dotStyle === "square" ? "crispEdges" : undefined}
+                  transform={`translate(${x} ${y})`}
+                />
+              ))}
+            </g>
           ) : null}
           {finderCenters.map(([pos, cx, cy]) => (
             <path

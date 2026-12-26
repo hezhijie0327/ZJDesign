@@ -168,7 +168,7 @@ export const enDisplay = {
   "demo.data.qrCodeBgLabel": "Paper ground",
   "demo.data.qrCodeIconColorLabel": "Icon color",
   "demo.data.qrCodeBadgeBgLabel": "Badge backing",
-  "demo.data.qrCodeBadgeTransparent": "Transparent",
+  "demo.data.qrCodeBadgeBgHint": "Follows the ground by default; pick another color to show the backing",
   "demo.data.qrCodeShapeLabel": "Badge shape",
   "demo.data.qrCodeShapeCircle": "Circle",
   "demo.data.qrCodeShapeRoundedSquare": "Rounded square",

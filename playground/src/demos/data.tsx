@@ -449,7 +449,6 @@ export function QRCodeDemo() {
   const [bg, setBg] = useState("var(--paper)");
   const [iconColor, setIconColor] = useState("var(--accent)");
   const [iconBadgeBg, setIconBadgeBg] = useState("var(--paper)");
-  const [iconBadgeTransparent, setIconBadgeTransparent] = useState(false);
   const [iconShape, setIconShape] = useState<"circle" | "roundedSquare">("roundedSquare");
   const [ecc, setEcc] = useState<"auto" | "L" | "M" | "Q" | "H">("auto");
   const [dotStyle, setDotStyle] = useState<QRCodeDotStyle>("rounded");
@@ -510,8 +509,7 @@ export function QRCodeDemo() {
     }
   } else if (hasCenterIcon) {
     qrLines.push(`  icon={<${iconSpec.componentName} color="${iconColor}" />}`);
-    if (iconBadgeTransparent) qrLines.push(`  iconBadgeBg="transparent"`);
-    else if (iconBadgeBg !== bg) qrLines.push(`  iconBadgeBg="${iconBadgeBg}"`);
+    if (iconBadgeBg !== bg) qrLines.push(`  iconBadgeBg="${iconBadgeBg}"`);
     if (iconShape !== "circle") qrLines.push(`  iconShape="${iconShape}"`);
   }
   qrLines.push("  lightbox");
@@ -660,7 +658,7 @@ export function QRCodeDemo() {
                       eyeColor={eyeColor}
                       eyeStyle={eyeStyle}
                       icon={hasCenterIcon ? <IconComp color={iconColor} /> : undefined}
-                      iconBadgeBg={iconBadgeTransparent ? "transparent" : iconBadgeBg}
+                      iconBadgeBg={iconBadgeBg}
                       iconShape={iconShape}
                       lightbox
                       margin={Number(margin)}
@@ -929,24 +927,13 @@ export function QRCodeDemo() {
                         value={iconShape}
                       />
                     </Field>
-                    <Field label={t("demo.data.qrCodeBadgeBgLabel")}>
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                        <ColorPicker
-                          colors={QR_BG_SWATCHES}
-                          disabled={iconBadgeTransparent}
-                          label={t("demo.data.qrCodeBadgeBgLabel")}
-                          onValueChange={setIconBadgeBg}
-                          value={iconBadgeBg}
-                        />
-                        <div className="flex items-center gap-2 text-control text-ink-2">
-                          <Switch
-                            checked={iconBadgeTransparent}
-                            label={t("demo.data.qrCodeBadgeTransparent")}
-                            onChange={setIconBadgeTransparent}
-                          />
-                          <span>{t("demo.data.qrCodeBadgeTransparent")}</span>
-                        </div>
-                      </div>
+                    <Field hint={t("demo.data.qrCodeBadgeBgHint")} label={t("demo.data.qrCodeBadgeBgLabel")}>
+                      <ColorPicker
+                        colors={QR_BG_SWATCHES}
+                        label={t("demo.data.qrCodeBadgeBgLabel")}
+                        onValueChange={setIconBadgeBg}
+                        value={iconBadgeBg}
+                      />
                     </Field>
                   </div>
                 ) : null}

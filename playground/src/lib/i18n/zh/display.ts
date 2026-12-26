@@ -162,7 +162,7 @@ export const zhDisplay = {
   "demo.data.qrCodeBgLabel": "纸面底色",
   "demo.data.qrCodeIconColorLabel": "图标颜色",
   "demo.data.qrCodeBadgeBgLabel": "徽标底托色",
-  "demo.data.qrCodeBadgeTransparent": "透明镂空",
+  "demo.data.qrCodeBadgeBgHint": "默认跟随底色融入净区；选其他色可显出底托",
   "demo.data.qrCodeShapeLabel": "徽标形状",
   "demo.data.qrCodeShapeCircle": "圆形",
   "demo.data.qrCodeShapeRoundedSquare": "圆角正方形",
