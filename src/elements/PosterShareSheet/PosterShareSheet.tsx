@@ -13,7 +13,7 @@ import { Image } from "../../atoms/Image/Image.tsx";
 import { useCopy } from "../../hooks/useCopy.ts";
 import { DownloadButton } from "../DownloadButton/DownloadButton.tsx";
 import { Modal } from "../Modal/Modal.tsx";
-import { QRCode } from "../QRCode/QRCode.tsx";
+import { QRCode, type QRCodeProps } from "../QRCode/QRCode.tsx";
 import { CopyLinkButton, ShareSheetHeading, SystemShareButton } from "../ShareSheet/ShareActionButtons.tsx";
 import { QR_BG, QR_INK } from "../ShareSheet/shareCard.ts";
 import { useComposedShareCard } from "../ShareSheet/useComposedShareCard.ts";
@@ -54,6 +54,11 @@ export interface PosterShareSheetProps {
   shareText?: string;
   /** Optional summary block rendered above the live QR */
   summary?: ReactNode;
+  /** Optional QRCode style overrides (dotStyle, eyeStyle, icon, iconShape, etc.)
+   *  shared by the live theme QR and the hidden poster source; value and size stay
+   *  controlled, poster source keeps fixed print QR_BG / QR_INK, and iconBadgeBg
+   *  defaults to each face's own bg so backing always matches its ground. */
+  qrProps?: Partial<QRCodeProps>;
   labels: PosterShareSheetLabels;
 }
 
@@ -65,6 +70,7 @@ export function PosterShareSheet({
   labels,
   onClose,
   open,
+  qrProps,
   shareText,
   shareTitle,
   summary,
@@ -141,12 +147,12 @@ export function PosterShareSheet({
                 hidden fixed-hex QR source below (same split as ShareSheet). */}
             <div className="rounded-card border border-line bg-surface p-4 text-center">
               <div className="mx-auto w-fit rounded-md bg-paper p-2 shadow-card">
-                <QRCode size={136} value={href} />
+                <QRCode {...qrProps} size={136} value={href} />
               </div>
               {/* Hidden fixed-hex source for poster canvas composition (var() cannot reach
                   serialized SVG images; fixed light ground keeps print posters scannable) */}
               <div aria-hidden="true" className="sr-only" ref={qrBoxRef}>
-                <QRCode bg={QR_BG} color={QR_INK} size={136} value={href} />
+                <QRCode {...qrProps} bg={QR_BG} color={QR_INK} size={136} value={href} />
               </div>
               {labels.qrHint ? <p className="mt-2.5 text-xs font-medium text-ink-2">{labels.qrHint}</p> : null}
             </div>

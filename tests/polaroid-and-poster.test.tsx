@@ -187,6 +187,43 @@ describe("PosterShareSheet", () => {
     qrHint: "Point a camera here",
   };
 
+  it("applies qrProps styling to live and hidden QRs while keeping poster source fixed print bg/ink", async () => {
+    const compose = vi.fn(async (_qrSvg: string) => new Blob(["png"], { type: "image/png" }));
+    render(
+      <PosterShareSheet
+        aspectRatio={POLAROID_POSTER_ASPECT}
+        compose={compose}
+        href="https://example.test/menu/?t=1"
+        labels={labels}
+        onClose={() => {}}
+        open
+        qrProps={{
+          dotStyle: "rounded",
+          eyeStyle: "rounded",
+          icon: (
+            <svg viewBox="0 0 24 24">
+              <title>Mark</title>
+              <circle cx="12" cy="12" r="8" fill="#07C160" />
+            </svg>
+          ),
+          iconShape: "roundedSquare",
+        }}
+      />,
+    );
+    await waitFor(() => expect(compose).toHaveBeenCalled());
+    const svgs = Array.from(document.querySelectorAll('[role="dialog"] svg[role="img"]'));
+    const visibleQr = svgs.find((s) => !s.closest(".sr-only"));
+    const hiddenQr = svgs.find((s) => s.closest(".sr-only"));
+    expect(visibleQr?.querySelector("rect")?.getAttribute("fill")).toBe("var(--paper)");
+    expect(hiddenQr?.querySelector("rect")?.getAttribute("fill")).toBe(QR_BG);
+    expect(
+      visibleQr?.querySelector('g[fill-rule="evenodd"] path[fill-rule="evenodd"]') ||
+        visibleQr?.querySelector("rect[rx]"),
+    ).not.toBeNull();
+    expect(hiddenQr?.querySelector("rect[rx]")).not.toBeNull(); // roundedSquare badge rect on export source too
+    expect(hiddenQr?.getAttribute("viewBox")).toBe(visibleQr?.getAttribute("viewBox")); // identical matrix geometry
+  });
+
   it("renders live QR + summary, composes from QR svg and revokes blob on unmount", async () => {
     const compose = vi.fn(async (_qrSvg: string) => new Blob(["png"], { type: "image/png" }));
     const { unmount } = render(
