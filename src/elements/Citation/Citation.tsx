@@ -40,6 +40,11 @@ export interface CitationProps {
   /** Accessible label overrides for panel / open-source link */
   labels?: { openSource?: string; previewLabel?: string };
   className?: string;
+  /** Render as an anchor-styled chip (`BareLink`) even with `onClick` -- for
+   *  labels inside a fold `<Button>` where a nested button element would be
+   *  invalid HTML.  Click prevents default and stops propagation so the
+   *  enclosing fold toggle never fires alongside the citation jump. */
+  asLink?: boolean;
   /** Optional hover/focus passthroughs for custom composition */
   onMouseEnter?: MouseEventHandler<HTMLElement>;
   onMouseLeave?: MouseEventHandler<HTMLElement>;
@@ -60,6 +65,7 @@ export function Citation({
   preview,
   labels,
   className,
+  asLink,
   onMouseEnter,
   onMouseLeave,
   onFocus,
@@ -89,7 +95,24 @@ export function Citation({
   };
 
   let trigger: ReactNode;
-  if (onClick) {
+  if (onClick && asLink) {
+    trigger = (
+      <BareLink
+        data-citation-marker
+        className={cn(CITE_CHIP, CITE_CHIP_HOVER, className)}
+        href={`#cite-${n}`}
+        aria-label={t("citation.goto_source", { n })}
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          (onClick as (e: ReactMouseEvent<Element>) => void)(event);
+        }}
+        {...hoverHandlers}
+      >
+        {n}
+      </BareLink>
+    );
+  } else if (onClick) {
     trigger = (
       <Button
         data-citation-marker

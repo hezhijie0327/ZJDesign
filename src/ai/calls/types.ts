@@ -18,6 +18,8 @@ export interface ToolRowProps {
   /** the run's [n] registry slice for this call (dupes resolved) */
   results: AiSearchSource[];
   t: AiTranslate;
+  /** Optional citation-locate handler for inline `[n]` chips inside row labels. */
+  onCite?: (n: number) => void;
 }
 
 export interface ToolView {

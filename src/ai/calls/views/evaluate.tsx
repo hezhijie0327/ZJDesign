@@ -3,6 +3,7 @@
 import { Scale } from "lucide-react";
 import { AnswerValue } from "../../cards/AnswerValue.tsx";
 import { ImagePreviewCard } from "../../ImagePreviewCard.tsx";
+import { InlineCiteText } from "../../InlineCiteText.tsx";
 import type { AiTranslate } from "../../types.ts";
 import { BodyRow } from "../bodyParts.tsx";
 import { CallResults } from "../rowBase.tsx";
@@ -37,24 +38,19 @@ function hasEvaluateBody(call: ToolRowProps["call"], results: ToolRowProps["resu
  *  the standard result strip of judged sources. */
 export const evaluateView: ToolView = {
   Icon: Scale,
-  label: ({ call, t }) => call.q || t("ai_decision_row"),
-  metric: ({ call, t }) => {
-    if (call.status === "pending") {
-      return t("ai_decision_running");
-    }
-    if (call.status !== "ok") {
-      return null;
-    }
-    const first = call.answers ? Object.values(call.answers)[0] : undefined;
-    if (first && typeof first === "object") {
-      const v = first as { choice?: unknown };
-      if (typeof v.choice === "string" && v.choice) {
-        return v.choice;
-      }
-    }
-    return call.result ?? null;
+  // Like browse's multi row: a short action label with a count,
+  // no verdict string on the folded line -- open the fold to read verdicts.
+  label: ({ call, t }) => {
+    const rawQ = call.args?.questions;
+    const count = Array.isArray(rawQ)
+      ? rawQ.length
+      : rawQ && typeof rawQ === "object"
+        ? Object.keys(rawQ).length
+        : (call.n ?? 0);
+    return count > 0 ? `${t("ai_dec_judge")} ${t("ai_search_results", { n: String(count) })}` : t("ai_dec_judge");
   },
-  Content: ({ call, results, t }) => {
+  metric: ({ call, t }) => (call.status === "pending" ? t("ai_decision_running") : null),
+  Content: ({ call, results, onCite, t }) => {
     const questions = (Array.isArray(call.args?.questions) ? call.args.questions : []) as Array<{
       name?: unknown;
       instructions?: unknown;
@@ -79,12 +75,20 @@ export const evaluateView: ToolView = {
                 <BodyRow key={name}>
                   <div className="flex items-start gap-1.5">
                     <Scale aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-accent" />
-                    <p
+                    <div
                       className="min-w-0 flex-1 break-words text-control font-medium leading-relaxed text-ink"
                       dir="auto"
                     >
-                      {String(question.instructions ?? name)}
-                    </p>
+                      {onCite ? (
+                        <InlineCiteText
+                          onCiteN={onCite}
+                          text={String(question.instructions ?? name)}
+                          textClassName="text-control font-medium leading-relaxed text-ink"
+                        />
+                      ) : (
+                        String(question.instructions ?? name)
+                      )}
+                    </div>
                   </div>
                   {answers[name] !== undefined ? (
                     <div className="mt-2 border-t border-line/60 pt-2">

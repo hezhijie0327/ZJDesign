@@ -45,6 +45,7 @@ import {
   trimScore,
 } from "../cards/AnswerValue.tsx";
 import { normalizeDecisionView } from "../decisionView.ts";
+import { InlineCiteText } from "../InlineCiteText.tsx";
 import type { AiDecision, AiDecisionViewItem } from "../types.ts";
 
 // Re-exported via `export ... from` so `./ai` barrel & host imports keep the
@@ -236,13 +237,18 @@ function decisionVerdicts(
 
 /** A decision's expansion: named-verdict-map rows, primitive `AnswerValue`
  *  or `DebugPane` raw JSON with real prose/thumbnail lines above. */
-function DecisionBody({ decision, t }: { decision: AiDecision; t: T }) {
+function DecisionBody({ decision, onCite, t }: { decision: AiDecision; onCite?: (n: number) => void; t: T }) {
   const asObject = asRecord(decision.answer);
   const questionLine = decision.question ? (
     <div className="flex items-start gap-1.5 text-xs leading-relaxed text-ink-3">
       <CircleHelp aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-ink-3" />
       <p className="min-w-0 flex-1 break-words" dir="auto">
-        {decision.question}
+        <InlineCiteText
+          inline
+          onCiteN={onCite}
+          text={decision.question}
+          textClassName="text-xs leading-relaxed text-ink-3"
+        />
       </p>
     </div>
   ) : null;
@@ -261,7 +267,12 @@ function DecisionBody({ decision, t }: { decision: AiDecision; t: T }) {
           <div key={row.key}>
             {row.label === row.key && bareKeys ? null : (
               <p className="break-words text-xs font-medium leading-relaxed text-ink-2" dir="auto">
-                {row.label}
+                <InlineCiteText
+                  inline
+                  onCiteN={onCite}
+                  text={row.label}
+                  textClassName="text-xs font-medium leading-relaxed text-ink-2"
+                />
               </p>
             )}
             <AnswerValueImpl answer={row.value} />
@@ -417,7 +428,12 @@ function NormalizedItemView({ item, t, onCite }: { item: AiDecisionViewItem; t: 
           <StatusGlyph status={item.status} />
         ) : null}
         <p className="min-w-0 flex-1 break-words text-xs font-medium text-ink-2" dir="auto">
-          {item.label}
+          <InlineCiteText
+            inline
+            onCiteN={onCite}
+            text={item.label ?? ""}
+            textClassName="text-xs font-medium text-ink-2"
+          />
         </p>
       </div>
       {item.subject && item.subject !== item.label ? (
@@ -514,7 +530,13 @@ function NormalizedItemView({ item, t, onCite }: { item: AiDecisionViewItem; t: 
             />
           ))
         : null}
-      {item.kind !== "choice" && item.kind !== "count" && item.kind !== "score" ? (
+      {item.kind === "noul" && numericScore !== undefined ? (
+        <div className="space-y-1 pt-0.5">
+          <ProbRow highlight={numericScore >= 0.5} label={t("ai_dec_yes")} pct={numericScore} />
+          <ProbRow highlight={numericScore < 0.5} label={t("ai_dec_no")} pct={1 - numericScore} />
+        </div>
+      ) : null}
+      {item.kind !== "choice" && item.kind !== "count" && item.kind !== "score" && item.kind !== "noul" ? (
         <ScoreGauge label={item.label} score={numericScore} status={item.status} threshold={item.threshold} />
       ) : null}
     </div>
@@ -667,10 +689,16 @@ function DecisionRow({
           />
         </span>
         <span className={cn("text-control font-medium leading-5 text-ink", open ? "" : "line-clamp-2")} dir="auto">
-          {titleText}
+          <InlineCiteText
+            asLink
+            inline
+            onCiteN={onCite}
+            text={titleText}
+            textClassName="text-control font-medium leading-5 text-ink"
+          />
         </span>
       </Button>
-      {rowView.items.length <= 1 ? (
+      {!open && rowView.items.length <= 1 ? (
         <ScoreGauge label={titleText} score={primaryScore} status={primaryItem?.status} threshold={primaryThreshold} />
       ) : null}
       <Collapse open={open} unmountAfterHide>
@@ -693,7 +721,12 @@ function DecisionRow({
             <>
               {showQuestionLine && decision.question ? (
                 <p className="break-words text-xs leading-relaxed text-ink-3" dir="auto">
-                  {decision.question}
+                  <InlineCiteText
+                    inline
+                    onCiteN={onCite}
+                    text={decision.question}
+                    textClassName="text-xs leading-relaxed text-ink-3"
+                  />
                 </p>
               ) : null}
               {decision.images?.length ? (
@@ -711,7 +744,7 @@ function DecisionRow({
               </div>
             </>
           ) : (
-            <DecisionBody decision={decision} t={t} />
+            <DecisionBody decision={decision} onCite={onCite} t={t} />
           )}
         </div>
       </Collapse>

@@ -72,6 +72,8 @@ export interface ToolCallRowProps {
   onToggleDebug?: (open: boolean) => void;
   labels?: CallRowLabels;
   className?: string;
+  /** Optional citation-locate handler passed through to the row view. */
+  onCite?: (n: number) => void;
 }
 
 /** The shared `ToolView` kernel on `matter/run` `CallRow`: resolves `iconFor`
@@ -92,13 +94,14 @@ export function ToolCallRow({
   onToggleDebug,
   labels,
   className,
+  onCite,
 }: ToolCallRowProps) {
   const tt = useToolTranslator(t);
   const [innerOpen, setInnerOpen] = useState(defaultOpen);
   const [innerDebugOpen, setInnerDebugOpen] = useState(false);
   const registry = TOOL_VIEWS as Partial<Record<string, ToolView>>;
   const view = viewProp ?? registry[call.tool] ?? searchWebView;
-  const rowProps: ToolRowProps = { call, results, t: tt };
+  const rowProps: ToolRowProps = { call, results, t: tt, ...(onCite ? { onCite } : {}) };
 
   const label = view.label(rowProps);
   const metric = view.metric(rowProps) ?? undefined;

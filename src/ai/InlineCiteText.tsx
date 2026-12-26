@@ -10,6 +10,8 @@ export interface InlineCiteTextProps {
   text: string;
   className?: string;
   onCiteN?: (n: number) => void;
+  /** Render chips as anchor-styled BareLinks (safe inside a fold Button). */
+  asLink?: boolean;
   /** Render inline (span) instead of a block (div) */
   inline?: boolean;
   /** Classes applied ONLY to plain/bold text spans (never citation chips) */
@@ -48,6 +50,7 @@ export function InlineCiteText({
   text,
   className,
   onCiteN,
+  asLink,
   inline = false,
   textClassName,
 }: InlineCiteTextProps): ReactNode {
@@ -84,7 +87,13 @@ export function InlineCiteText({
       const n = token.nums[j] ?? 0;
       if (!Number.isInteger(n) || n <= 0) continue;
       nodes.push(
-        <Citation className="mx-0.5" key={`c-${i}-${j}`} n={n} onClick={onCiteN ? () => onCiteN(n) : undefined} />,
+        <Citation
+          asLink={asLink === true ? true : undefined}
+          className="mx-0.5"
+          key={`c-${i}-${j}`}
+          n={n}
+          onClick={onCiteN ? () => onCiteN(n) : undefined}
+        />,
       );
     }
   }
