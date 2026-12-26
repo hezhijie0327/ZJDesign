@@ -78,6 +78,7 @@ export function CopyButton(props: CopyButtonProps) {
       toastText: _toastText,
       icon,
       text,
+      className: _className,
       ...buttonProps
     } = props;
     const activeText = copied && copiedLabel ? copiedLabel : (text ?? resolvedLabel);

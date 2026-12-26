@@ -137,4 +137,14 @@ describe("CopyButton failure feedback", () => {
     await vi.advanceTimersByTimeAsync(2000);
     vi.useRealTimers();
   });
+
+  it("keeps the composed pill classes when caller passes className", () => {
+    render(
+      <CopyButton variant="pill" label="Copy link" text="Copy link" value="https://example.com" className="shrink-0" />,
+    );
+    const btn = screen.getByRole("button", { name: "Copy link" });
+    for (const cls of ["inline-flex", "rounded-full", "border", "bg-surface", "px-3", "shrink-0"]) {
+      expect(btn.classList.contains(cls)).toBe(true);
+    }
+  });
 });
