@@ -151,25 +151,14 @@ export function dotStylePath(
   return d;
 }
 
-/** Alignment bullseye path in its local 0..5 unit box — shape language matches the
- *  chosen dot style so styled matrices never carry alien square bullseyes.
- *  Meant to be drawn inside a `<g fill-rule="evenodd">` wrapper (outer/hole/core
- *  subpaths share winding; even-odd parity cuts the hole and core cleanly).
- *  - square: exact ISO 5×5 / 3×3 / 1×1.
- *  - dots: concentric circles at radii 0.5 / 1.5 / 2.5 (1-module ring and clearance).
- *  - rounded / grid: concentric φ squircle outer (R = φ) and hole (r = 1/φ inset by 1)
- *    plus a 1/φ²-radius rounded 1×1 core. */
-export function alignmentPathD(style: QRCodeDotStyle): string {
-  switch (style) {
-    case "square":
-      return roundedRectD(0, 0, 5, 5, 0) + roundedRectD(1, 1, 3, 3, 0) + roundedRectD(2, 2, 1, 1, 0);
-    case "dots":
-      return circleD(2.5, 2.5, 2.5) + circleD(2.5, 2.5, 1.5) + circleD(2.5, 2.5, 0.5);
-    case "rounded":
-    case "grid":
-      return roundedRectD(0, 0, 5, 5, PHI) + roundedRectD(1, 1, 3, 3, INV_PHI) + roundedRectD(2, 2, 1, 1, INV_PHI_SQ);
-  }
-}
+/** Canonical ISO alignment bullseye in its local 0..5 unit box: 5×5 square outer
+ *  ring (1-module thick), 3×3 square hole and crisp 1×1 square core, drawn with a
+ *  `<g fill-rule="evenodd">` wrapper (no `fill-rule` attribute on child `<path>`s).
+ *  Keeping the standard square bullseye geometry (in module ink `color`, not eye
+ *  accent `eyeColor`) makes it read as a classic QR alignment marker rather than
+ *  a fourth finder eye — and maximizes decodability across every decoder. */
+export const ALIGNMENT_BULLSEYE_D =
+  roundedRectD(0, 0, 5, 5, 0) + roundedRectD(1, 1, 3, 3, 0) + roundedRectD(2, 2, 1, 1, 0);
 
 /** Locate the top-left pure-module [x, y] of every 5×5 alignment block marked true
  *  in `bullseyeGrid` (uqr marks all 25 modules — dark and light — of a bullseye with

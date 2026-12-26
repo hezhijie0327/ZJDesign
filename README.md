@@ -83,7 +83,7 @@ import { Tape } from "@hezhijie0327/zjdesign/paper";
   - `square`（方正）：标准 ISO 7×7 外框、5×5 内孔、3×3 内核。
   - `rounded`（圆角）：外圆角半径 `φ`、内孔圆角半径 `1/φ` 且向内缩进 1 模块，内外弧圆心严格同心，搭配 `1/φ²` 圆角方瞳孔。
   - `circle`（圆形）：外径 `3.5`、内孔 `2.5`、内核 `1.5` 三个同心圆，环宽与净距均为 1 模块。
-  - `rounded` 码眼瞳孔采用 `1/φ²` 圆角方芯（方圆瞳孔在更宽的横向/纵向带上保持稳定 3 模块行宽，实测兼容严格解码器）。非 `square` 的 `dotStyle` 下，数据、格式信息与计时模块统一跟随所选 `dotStyle` 造型；校正靶环（alignment bullseye）采用与码点同族的迷你靶环（`dots` 为同心圆靶环 `0.5 / 1.5 / 2.5`，`rounded`/`grid` 为外径 `φ`、内径 `1/φ` 的同心圆角方环），不会在圆点/圆融里混入突兀的方形格式点或方形靶块；`square` 时全部保持标准方形。纯函数构建器 `dotStylePath(style, grid, offsetX, offsetY)` 与 `finderPathD(style)` 已从主入口导出，便于绘制同规格缩略图。
+  - `rounded` 码眼瞳孔采用 `1/φ²` 圆角方芯（方圆瞳孔在更宽的横向/纵向带上保持稳定 3 模块行宽，实测兼容严格解码器）。非 `square` 的 `dotStyle` 下，数据、格式信息与计时模块统一跟随所选 `dotStyle` 造型（不在点阵里混入零散的方形格式点/计时块）；校正图案（alignment bullseye）保留标准 ISO 几何 `5×5 / 3×3 / 1×1` 方环方芯、并用数据墨色 `color`（不跟着码眼琥珀色走）绘制——经典校正块与三枚大码眼在尺寸、圆角和颜色层级上清晰区分，不会看起来像「多出一个码眼」，且在正相/反相、各造型组合下保持最高解码通过率。纯函数构建器 `dotStylePath(style, grid, offsetX, offsetY)` 与 `finderPathD(style)` 已从主入口导出，便于绘制同规格缩略图。
 - **`eyeColor`**：码眼独立墨色（默认跟随 `color`，例如传 `"var(--accent)"` 得到琥珀码眼）；与任意码点/码眼组合都只输出纯矢量 `<path>`。
 - **`version`**：固定码版本 `1–40`（载荷放不下时自动回退到自动版本）。
 - **`cornerIcon` 与 `cornerPositions`**：`cornerIcon` 把图标叠加在定位眼的 3×3 内核正中（保留完整定位眼外框，图标统一为 2.3 模块大小）。`cornerPositions` 控制具体放在哪几个定位角，类型为 `QRCodeCornerPosition`（`"topLeft" | "topRight" | "bottomLeft"`，常量 `QRCODE_CORNER_POSITIONS` 可遍历）：**不传默认三个都放，也可传任意 1 个、任意 2 个或空数组 `[]`（不放）**。角标图标较小，线性图标建议加 `strokeWidth={3}` 并选用与内核高对比的 token 色（如琥珀码眼配 `var(--paper)`）。

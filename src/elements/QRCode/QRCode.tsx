@@ -3,7 +3,7 @@ import { encode, QrCodeDataType } from "uqr";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
 import {
-  alignmentPathD,
+  ALIGNMENT_BULLSEYE_D,
   bullseyeOrigins,
   dotStylePath,
   finderPathD,
@@ -106,7 +106,8 @@ function svgIconGroup(icon: ReactNode, key: string, cx: number, cy: number, box:
 /** QRCode: token-colored ink on cotton paper (default var(--ink) on var(--paper)),
  *  4-module ISO quiet zone and φ-derived radii. Style geometry is curated to four
  *  dot styles and three eye styles; data, format and timing modules share dotStyle
- *  while alignment patterns take matching mini-bullseyes (no stray square specks).
+ *  while alignment blocks use the canonical ISO bullseye in module ink (never
+ *  styled like a fourth eye).
  *  Icons ride
  *  inside the same SVG so LightboxRoot cloning keeps them. */
 export function QRCode({
@@ -171,14 +172,14 @@ export function QRCode({
   const hasCenterIcon = icon !== undefined;
   const badgeClearHalf = centerBadgeSize / 2 + BADGE_HALO;
   const legacyMatrix = dotStyle === "square" && eyeStyle === "square" && eyeColor === undefined;
-  const { dataPath, alignD, alignOrigins, finderD } = useMemo(() => {
-    if (legacyMatrix) return { dataPath: "", alignD: "", alignOrigins: [] as Array<[number, number]>, finderD: "" };
+  const { dataPath, alignOrigins, finderD } = useMemo(() => {
+    if (legacyMatrix) return { dataPath: "", alignOrigins: [] as Array<[number, number]>, finderD: "" };
     const n = pureModules;
     const inClearing = (x: number, y: number) =>
       hasCenterIcon && inBadgePocket(x, y, pureModules, badgeClearHalf, iconShape);
-    // Data, format/version bits and timing lines all speak the chosen dotStyle so
-    // no square function specks break the visual rhythm. Alignment 5×5 blocks are
-    // drawn separately as style-matched bullseyes (skipped where the center pocket clears them).
+    // Data, format/version bits and timing lines speak the chosen dotStyle so no
+    // stray square format specks break the field. Alignment patterns use the
+    // canonical ISO bullseye in module ink (skipped where the center pocket clears them).
     const moduleGrid = Array.from({ length: n }, (_, y) =>
       Array.from({ length: n }, (_, x) => {
         if (inClearing(x, y)) return false;
@@ -199,7 +200,6 @@ export function QRCode({
       .map(([x, y]) => [finderOrigin + x, finderOrigin + y] as [number, number]);
     return {
       dataPath: dotStylePath(dotStyle, moduleGrid, finderOrigin, finderOrigin),
-      alignD: alignmentPathD(dotStyle),
       alignOrigins,
       finderD: finderPathD(eyeStyle),
     };
@@ -252,7 +252,7 @@ export function QRCode({
             <g fillRule="evenodd">
               {alignOrigins.map(([x, y]) => (
                 <path
-                  d={alignD}
+                  d={ALIGNMENT_BULLSEYE_D}
                   fill={color}
                   key={`align-${x}-${y}`}
                   shapeRendering={dotStyle === "square" ? "crispEdges" : undefined}
