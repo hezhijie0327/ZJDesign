@@ -31,7 +31,7 @@ import type { LightboxItem } from "../media/Lightbox.tsx";
 import { LightboxViewer } from "../media/Lightbox.tsx";
 import { MediaEmbed } from "../media/MediaEmbed.tsx";
 import { cn } from "../styles/cn.ts";
-import { CARD_FLAT, CHIP_META, CHIP_META_IDLE, META_ROW, PILL, TILE_BADGE } from "../styles/fragments.ts";
+import { CARD_FLAT, CHIP_META, CHIP_META_IDLE, META_ROW_SWIPE, PILL, TILE_BADGE } from "../styles/fragments.ts";
 import { useCacheUrl } from "./CacheUrlProvider.tsx";
 import type { GlobalData, ResultItem } from "./types.ts";
 
@@ -104,6 +104,18 @@ export function Title({ result, globals }: { result: ResultItem; globals: Global
   );
 }
 
+/** Whether `MetaLine` renders anything for this result (cards use it to
+ *  keep equal heights via the trailing spacer when the row is absent). */
+export function hasResultMeta(result: ResultItem): boolean {
+  return Boolean(
+    result.published_date ||
+      result.author ||
+      result.views ||
+      formatLength(result.length_display, result.length_seconds) ||
+      result.metadata,
+  );
+}
+
 export function MetaLine({ result }: { result: ResultItem }) {
   const bits: ReactNode[] = [];
   if (result.published_date) {
@@ -139,12 +151,15 @@ export function MetaLine({ result }: { result: ResultItem }) {
       </span>,
     );
   }
+  // No meta -> no row at all: an empty min-h-5 slot read as a dead gap
+  // between the title and the snippet (cards add a trailing spacer to hold
+  // the text-card height instead).  One-line horizontal swipe: wrapping
+  // meta would make cards taller than their neighbours.
+  if (!hasResultMeta(result)) {
+    return null;
+  }
   return (
-    // the row is a FIXED slot whether or not the result carries meta
-    // (min-h-5): one list renders one card height.  The card wraps it in
-    // its own mt-1 rhythm -- META_ROW's page-level mt-5 would add 20px
-    // inside a card and blow that height.
-    <div className={cn(META_ROW, "mt-0 min-h-5 gap-x-3 text-xs text-ink-3")}>
+    <div className={cn(META_ROW_SWIPE, "mt-1 min-h-5 gap-x-3 text-xs text-ink-3")}>
       {bits}
       {result.metadata ? (
         <Badge tone="accent" variant="soft" size="xs">
@@ -395,8 +410,6 @@ export function ResultSkeleton() {
     <div className={cn(CARD_FLAT, "p-4")}>
       <Skeleton className="h-4 w-40" />
       <Skeleton className="mt-1 h-6 w-3/4" />
-      {/* the meta row's empty slot (the fixed-height card contract) */}
-      <div className="mt-1 h-5" />
       <Skeleton className="mt-1.5 h-5.5 w-full" />
       <Skeleton className="mt-1.5 h-5.5 w-5/6" />
       {/* the snippet toggle's reserved slot */}

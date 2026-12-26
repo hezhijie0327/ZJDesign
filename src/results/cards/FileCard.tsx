@@ -8,7 +8,7 @@ import { useZjT } from "../../i18n/context.tsx";
 import { AudioPlayer } from "../../media/AudioPlayer.tsx";
 import { VideoPlayer } from "../../media/VideoPlayer.tsx";
 import { cn } from "../../styles/cn.ts";
-import { CHIP_META_OUTLINE, META_ROW } from "../../styles/fragments.ts";
+import { CHIP_META_OUTLINE, META_ROW_SWIPE } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
 import { EnginesLine, MediaCollapse, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
 
@@ -43,6 +43,7 @@ export function FileCard({ result, globals }: CardProps) {
     </p>
   ) : null;
 
+  const hasMeta = stats.some(([, value]) => Boolean(value));
   return (
     <ResultArticle priority={result.priority}>
       <div className="flex gap-4">
@@ -54,7 +55,7 @@ export function FileCard({ result, globals }: CardProps) {
           <div className="mt-1">
             <Title globals={globals} result={result} />
           </div>
-          <div className={cn(META_ROW, "mt-1 gap-x-4 text-xs text-ink-3")}>
+          <div className={cn(META_ROW_SWIPE, "mt-1 min-h-5 gap-x-4 text-xs text-ink-3")}>
             {stats
               .filter(([, value]) => Boolean(value))
               .map(([label, value]) => (
@@ -111,6 +112,7 @@ export function FileCard({ result, globals }: CardProps) {
         </div>
       ) : null}
       <EnginesLine result={result} />
+      {hasMeta ? null : <div aria-hidden="true" className="mt-1 h-5" />}
     </ResultArticle>
   );
 }

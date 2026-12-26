@@ -5,7 +5,7 @@ import { Snippet } from "../../elements/Snippet/Snippet.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { formatDate, formatFilesize } from "../../lib/format.ts";
 import { cn } from "../../styles/cn.ts";
-import { CHIP_TOUCH, META_ROW, TILE_ACCENT_SOFT } from "../../styles/fragments.ts";
+import { CHIP_TOUCH, META_ROW_SWIPE, TILE_ACCENT_SOFT } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
 import { EnginesLine, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
 
@@ -16,6 +16,9 @@ import { EnginesLine, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
 export function TorrentCard({ result, globals }: CardProps) {
   const t = useZjT();
   const size = formatFilesize(result.filesize);
+  const hasMeta = Boolean(
+    result.seed !== undefined || result.leech !== undefined || size || result.files || result.published_date,
+  );
   return (
     <ResultArticle priority={result.priority}>
       <div className="flex gap-4">
@@ -38,7 +41,7 @@ export function TorrentCard({ result, globals }: CardProps) {
           <div className="mt-1">
             <Title globals={globals} result={result} />
           </div>
-          <div className={cn(META_ROW, "mt-1 gap-x-4 text-xs text-ink-3")}>
+          <div className={cn(META_ROW_SWIPE, "mt-1 min-h-5 gap-x-4 text-xs text-ink-3")}>
             {result.seed !== undefined ? (
               <span className="inline-flex items-center gap-1">
                 <ArrowUp className="size-3 text-ok" />
@@ -82,6 +85,7 @@ export function TorrentCard({ result, globals }: CardProps) {
             </div>
           ) : null}
           <EnginesLine result={result} />
+          {hasMeta ? null : <div aria-hidden="true" className="mt-1 h-5" />}
         </div>
       </div>
     </ResultArticle>

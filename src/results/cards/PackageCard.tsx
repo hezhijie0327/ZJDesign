@@ -7,7 +7,7 @@ import { Snippet } from "../../elements/Snippet/Snippet.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { formatDate } from "../../lib/format.ts";
 import { cn } from "../../styles/cn.ts";
-import { CHIP_META_OUTLINE, META_ROW } from "../../styles/fragments.ts";
+import { CHIP_META_OUTLINE, META_ROW_SWIPE } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
 import { EnginesLine, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
 import { InlineCapChips } from "../InlineCapChips.tsx";
@@ -27,14 +27,17 @@ export function PackageCard({ result, globals }: CardProps) {
       links.push({ icon: <ExternalLink className="size-3" />, label: name, url });
     }
   }
+  const hasMeta = Boolean(
+    result.published_date || result.maintainer || result.popularity || result.license_name || result.version,
+  );
   return (
     <ResultArticle priority={result.priority}>
       <PrettyUrl globals={globals} result={result} />
       <div className="mt-1">
         <Title globals={globals} result={result} />
       </div>
-      {result.published_date || result.maintainer || result.popularity || result.license_name || result.version ? (
-        <div className={cn(META_ROW, "mt-1 gap-x-3 text-xs text-ink-3")}>
+      {hasMeta ? (
+        <div className={cn(META_ROW_SWIPE, "mt-1 min-h-5 gap-x-3 text-xs text-ink-3")}>
           {result.published_date ? (
             <span className="inline-flex items-center gap-1" key="date">
               <Calendar className="size-3" />
@@ -94,6 +97,7 @@ export function PackageCard({ result, globals }: CardProps) {
         </div>
       ) : null}
       <EnginesLine result={result} />
+      {hasMeta ? null : <div aria-hidden="true" className="mt-1 h-5" />}
     </ResultArticle>
   );
 }

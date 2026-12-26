@@ -11,6 +11,7 @@ import type { CardProps } from "../cardParts.tsx";
 import {
   EmbedFrame,
   EnginesLine,
+  hasResultMeta,
   MediaCollapse,
   MetaLine,
   PrettyUrl,
@@ -37,9 +38,7 @@ export function DefaultCard({ eager, result, globals }: CardProps) {
           <div className="mt-1">
             <Title globals={globals} result={result} />
           </div>
-          <div className="mt-1">
-            <MetaLine result={result} />
-          </div>
+          <MetaLine result={result} />
           {result.iframe_src ? (
             <div className="mt-2">
               <MediaCollapse hideLabel={t("hide_media")} showLabel={t("show_media")}>
@@ -77,6 +76,7 @@ export function DefaultCard({ eager, result, globals }: CardProps) {
         ) : null}
       </div>
       <EnginesLine result={result} />
+      {hasResultMeta(result) ? null : <div aria-hidden="true" className="mt-1 h-5" />}
     </ResultArticle>
   );
 }

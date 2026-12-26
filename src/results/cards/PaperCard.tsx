@@ -7,7 +7,7 @@ import { Snippet } from "../../elements/Snippet/Snippet.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { formatDate, imageAlt } from "../../lib/format.ts";
 import { cn } from "../../styles/cn.ts";
-import { CHIP_HOVER, CHIP_TOUCH, META_ROW, MONO_CHIP_TOUCH, TILE_ACCENT_SOFT } from "../../styles/fragments.ts";
+import { CHIP_HOVER, CHIP_TOUCH, META_ROW_SWIPE, MONO_CHIP_TOUCH, TILE_ACCENT_SOFT } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
 import { EnginesLine, PrettyUrl, ResultArticle, ThumbZoomButton, Title } from "../cardParts.tsx";
 import { InlineCapChips } from "../InlineCapChips.tsx";
@@ -72,6 +72,7 @@ export function PaperCard({ result, globals }: CardProps) {
   // every optional extra (PDF/HTML, DOI, citation note, subject tags) lives
   // in ONE footer row in a fixed order, so cards share the same skeleton no
   // matter which fields the source engine provides
+  const hasMeta = metaBits.some(Boolean);
   const tags = result.tags ?? [];
   const hasFooter = Boolean(result.pdf_url || result.html_url || result.doi || result.comments || tags.length > 0);
   return (
@@ -83,11 +84,11 @@ export function PaperCard({ result, globals }: CardProps) {
           <div className="mt-1">
             <Title globals={globals} result={result} />
           </div>
-          {metaBits.some(Boolean) ? (
+          {hasMeta ? (
             // single line that swipes horizontally when it overflows (same
             // interaction as the filter rows) - touch users can reach the
             // truncated tail, no hover needed
-            <p className={cn(META_ROW, "mt-1 gap-1 text-xs text-ink-3")} dir="auto">
+            <p className={cn(META_ROW_SWIPE, "mt-1 min-h-5 gap-1 text-xs text-ink-3")} dir="auto">
               {metaBits.filter(Boolean).map((bit, index) => (
                 <span key={index}>
                   {index > 0 ? <span className="text-ink-3"> · </span> : null}
@@ -171,6 +172,7 @@ export function PaperCard({ result, globals }: CardProps) {
         ) : null}
       </div>
       <EnginesLine result={result} />
+      {hasMeta ? null : <div aria-hidden="true" className="mt-1 h-5" />}
     </ResultArticle>
   );
 }

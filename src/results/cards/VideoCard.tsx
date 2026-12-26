@@ -11,7 +11,16 @@ import { MediaEmbed } from "../../media/MediaEmbed.tsx";
 import { cn } from "../../styles/cn.ts";
 import { OUTLINE_PILL, TILE_ACTION_DARK } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
-import { EnginesLine, MetaLine, PrettyUrl, ResultArticle, ResultLink, Thumb, Title } from "../cardParts.tsx";
+import {
+  EnginesLine,
+  hasResultMeta,
+  MetaLine,
+  PrettyUrl,
+  ResultArticle,
+  ResultLink,
+  Thumb,
+  Title,
+} from "../cardParts.tsx";
 import { TilePreviewOverlay } from "../TilePreviewOverlay.tsx";
 
 export function VideoCard({ eager, result, globals }: CardProps) {
@@ -29,9 +38,7 @@ export function VideoCard({ eager, result, globals }: CardProps) {
           <div className="mt-1">
             <Title globals={globals} result={result} />
           </div>
-          <div className="mt-1">
-            <MetaLine result={result} />
-          </div>
+          <MetaLine result={result} />
           {/* Play trigger is reachable BOTH with and without a thumbnail — the
               inline preview branch below now mounts for no-thumbnail results too. */}
           {!result.thumbnail && hasMedia ? (
@@ -108,6 +115,7 @@ export function VideoCard({ eager, result, globals }: CardProps) {
         ) : null}
       </div>
       <EnginesLine result={result} />
+      {hasResultMeta(result) ? null : <div aria-hidden="true" className="mt-1 h-5" />}
     </ResultArticle>
   );
 }
