@@ -30,6 +30,8 @@ export {
   round1,
   setDateFormatLocale,
 } from "./lib/format.ts";
+export type { WifiQrOptions } from "./lib/wifiQr.ts";
+export { wifiQrValue } from "./lib/wifiQr.ts";
 export * from "./media/index.ts";
 export * from "./mobile/index.ts";
 export * from "./motion.ts";

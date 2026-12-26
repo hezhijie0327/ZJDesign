@@ -68,6 +68,35 @@ import { Tape } from "@hezhijie0327/zjdesign/paper";
 </LocaleProvider>;
 ```
 
+### QRCode 自定义与 Wi-Fi 二维码
+
+`QRCode` 在原有 `value` / `size` / `margin` / `color` / `bg` 之上支持以下自定义能力（`icon` / `cornerIcon` 接收 SVG 图标组件如 lucide 或品牌图标，以纯矢量 `<g>` 直接内嵌进二维码 `<svg>`，不经 `<foreignObject>` 低分辨率栅格化，开启 `lightbox` 后放大查看器里同样完整保留图标）：
+
+- **`cornerIcon`**：把图标居中放进三个定位角的 3×3 黑色方块内（保留完整标准定位角、不加额外底色圆片）——传与深色底对比明显的品牌色图标（如绿色 / 蓝色 / 亮琥珀色图标）即可得到官方收款码风格。
+- **`icon`**：在码中心放一枚带底托的徽标（`iconShape: "circle" | "rounded"` 选圆底或圆角方底，`iconBadgeBg` 指定底托色，默认 `bg`）。
+- **`ecc`**：纠错等级 `"L" | "M" | "Q" | "H"`；未显式指定时无图标默认 `"M"`、带 `icon` / `cornerIcon` 自动默认 `"H"`。
+- **`wifiQrValue({ ssid, password, encryption?, hidden? })`**：生成 ZXing 协议的 Wi-Fi 扫码联网字符串（自动按规范转义 `\ ; , : "`，`encryption` 支持 `"WPA" | "WEP" | "nopass"`，缺省按有无密码推断），直接传给 `value`。
+
+流式铺满容器时把 `className="size-full"` 传给 `QRCode`（`lightbox` 模式下会作用在外层触发器上，内部 `<svg>` 跟随铺满）：
+
+```tsx
+import { LightboxRoot, QRCode, wifiQrValue } from "@hezhijie0327/zjdesign";
+
+<LightboxRoot>
+  {/* Wi-Fi 扫码联网：三个定位角放 Wi-Fi 图标 */}
+  <div className="aspect-square w-48 rounded-xl border border-line bg-white p-3">
+    <QRCode
+      bg="#ffffff"
+      className="size-full"
+      color="#1e1b16"
+      cornerIcon={<Wifi color="#07C160" />}
+      lightbox
+      value={wifiQrValue({ ssid: "HomeWiFi", password: "secret-pass", encryption: "WPA" })}
+    />
+  </div>
+</LightboxRoot>;
+```
+
 子入口一览：
 
 | 入口                                 | 内容                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |

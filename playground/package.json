@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@hezhijie0327/zjdesign": "workspace:*",
+    "@icons-pack/react-simple-icons": "^13.16.0",
     "@tiptap/react": "^3.35.3",
     "@tiptap/starter-kit": "^3.35.3",
     "jszip": "^3.10.2",
