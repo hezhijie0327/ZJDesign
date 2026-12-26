@@ -213,7 +213,7 @@
 /* ── Warm rag-paper palette (light) ───────────────────────────────────── */
 :root {
   --phi: 1.61803398875;
-  --phi-fr: 1.618034;
+  --phi-fr: 1.618034fr;
 
   --bg: #f6f5f2;
   --surface: #fcfcfa;

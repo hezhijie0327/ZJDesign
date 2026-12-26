@@ -188,6 +188,13 @@ describe("family color token contract (DESIGN.md §2 / ZJBlog DESIGN.md §3)", (
 });
 
 describe("φ scales, motion constants, fragments & cn()", () => {
+  it("defines --phi-fr with a fractional fr unit so GRID_PHI grid tracks are valid CSS", () => {
+    const rootVars = blockVars(extractBlock(tokensCss, ":root {"));
+    expect(rootVars["--phi-fr"]).toBe("1.618034fr");
+    expect(fragments.GRID_PHI).toContain("lg:grid-cols-[var(--phi-fr)_1fr]");
+    expect(fragments.GRID_PHI_INV).toContain("lg:grid-cols-[1fr_var(--phi-fr)]");
+  });
+
   it("mirrors the 150ms × φⁿ duration ladder and signature easing", () => {
     expect(DUR).toEqual({ press: 93, fast: 150, base: 243, slow: 393, elaborate: 635 });
     expect(EASE_OUT).toBe("cubic-bezier(0.16, 1, 0.3, 1)");
