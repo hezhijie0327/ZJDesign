@@ -145,7 +145,7 @@ export const zhDisplay = {
   "demo.data.qrCodeLightboxNote":
     "开启 lightbox 的二维码挂入同一画廊：点击任意样张即可矢量放大、滚轮缩放，用手机实测扫码。",
   "demo.data.qrCodeDesc":
-    "纸上墨色的二维码（uqr）：四种 φ 比例码点、三种同心码眼、Token 配色、可控方位角标、中心徽标与 Wi-Fi 联网载荷。",
+    "纸上墨色的二维码（uqr）：四种 φ 比例码点、四种同源几何码眼、Token 配色、可控方位角标、中心徽标与 Wi-Fi 联网载荷。",
   "demo.data.qrCodeCustomTitle": "二维码工作台",
   "demo.data.qrCodeSpecimenTitle": "风格样张",
   "demo.data.qrCodeSpecimenTokenTitle": "墨与棉纸",
@@ -201,7 +201,10 @@ export const zhDisplay = {
   "demo.data.qrCodeCurrentStyle": "当前形态",
   "demo.data.qrCodeDotLabel": "码点形状",
   "demo.data.qrCodeEyeLabel": "码眼形状",
+  "demo.data.qrCodeEyeAutoReset": "恢复码眼自动搭配",
   "demo.data.qrCodeEyeColorLabel": "码眼颜色",
+  "demo.data.qrCodeAlignColorLabel": "校正图案色",
+  "demo.data.qrCodeAlignColorHint": "默认跟随码点墨色，选色后独立",
   "demo.data.qrCodeMarginLabel": "额外静区（模块）",
   "demo.data.qrCodeVersionLabel": "码版本",
   "demo.data.qrCodeDotSquare": "方正",
@@ -210,6 +213,7 @@ export const zhDisplay = {
   "demo.data.qrCodeDotGrid": "网格",
   "demo.data.qrCodeEyeSquare": "方正",
   "demo.data.qrCodeEyeRounded": "圆角",
+  "demo.data.qrCodeEyeTile": "方砖",
   "demo.data.qrCodeEyeCircle": "圆形",
   "demo.data.groupAvatarDesc": "堆叠头像簇带 +N 尾盘;旁边是 agent 圆盘。",
   "demo.data.faviconDesc":

@@ -151,7 +151,7 @@ export const enDisplay = {
   "demo.data.qrCodeLightboxNote":
     "Lightbox-enabled codes share one gallery: click any specimen for vector zoom and a real phone-camera scan test.",
   "demo.data.qrCodeDesc":
-    "Ink-on-paper QR codes (uqr) with four φ-proportioned dot styles, three concentric eye styles, token colors, position-selectable corner icons, center badges and Wi-Fi payloads.",
+    "Ink-on-paper QR codes (uqr) with four φ-proportioned dot styles, four dot-derived eye styles, token colors, position-selectable corner icons, center badges and Wi-Fi payloads.",
   "demo.data.qrCodeCustomTitle": "QR studio",
   "demo.data.qrCodeSpecimenTitle": "Specimen gallery",
   "demo.data.qrCodeSpecimenTokenTitle": "Ink on cotton",
@@ -208,7 +208,10 @@ export const enDisplay = {
   "demo.data.qrCodeCurrentStyle": "Current style",
   "demo.data.qrCodeDotLabel": "Dot shape",
   "demo.data.qrCodeEyeLabel": "Eye shape",
+  "demo.data.qrCodeEyeAutoReset": "Reset eye auto-matching",
   "demo.data.qrCodeEyeColorLabel": "Eye color",
+  "demo.data.qrCodeAlignColorLabel": "Alignment color",
+  "demo.data.qrCodeAlignColorHint": "Follows module ink until customized",
   "demo.data.qrCodeMarginLabel": "Extra quiet zone (modules)",
   "demo.data.qrCodeVersionLabel": "QR version",
   "demo.data.qrCodeDotSquare": "Square",
@@ -217,6 +220,7 @@ export const enDisplay = {
   "demo.data.qrCodeDotGrid": "Grid",
   "demo.data.qrCodeEyeSquare": "Square",
   "demo.data.qrCodeEyeRounded": "Rounded",
+  "demo.data.qrCodeEyeTile": "Tile",
   "demo.data.qrCodeEyeCircle": "Circle",
   "demo.data.groupAvatarDesc": "Stacked avatar cluster with the +N tail; the agent disc beside it.",
   "demo.data.faviconDesc":

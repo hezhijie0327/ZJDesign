@@ -314,6 +314,15 @@ const QR_EYE_LABELS: Record<QRCodeEyeStyle, StringKey> = {
   circle: "demo.data.qrCodeEyeCircle",
   rounded: "demo.data.qrCodeEyeRounded",
   square: "demo.data.qrCodeEyeSquare",
+  tile: "demo.data.qrCodeEyeTile",
+};
+
+/** Shared-geometry eye companion for each dot style (studio auto-matching default). */
+const QR_COORDINATED_EYE: Record<QRCodeDotStyle, QRCodeEyeStyle> = {
+  dots: "circle",
+  grid: "tile",
+  rounded: "rounded",
+  square: "square",
 };
 
 const QR_WIFI_ENCRYPTION_OPTIONS: readonly { value: WifiQrEncryption; label: string }[] = [
@@ -453,7 +462,9 @@ export function QRCodeDemo() {
   const [ecc, setEcc] = useState<"auto" | "L" | "M" | "Q" | "H">("auto");
   const [dotStyle, setDotStyle] = useState<QRCodeDotStyle>("rounded");
   const [eyeStyle, setEyeStyle] = useState<QRCodeEyeStyle>("rounded");
+  const [eyeAuto, setEyeAuto] = useState(true);
   const [eyeColor, setEyeColor] = useState("var(--accent)");
+  const [alignmentColor, setAlignmentColor] = useState<string | undefined>(undefined);
   const [margin, setMargin] = useState("3");
   const [version, setVersion] = useState("auto");
 
@@ -499,6 +510,7 @@ export function QRCodeDemo() {
   if (dotStyle !== "square") qrLines.push(`  dotStyle="${dotStyle}"`);
   if (eyeStyle !== "square") qrLines.push(`  eyeStyle="${eyeStyle}"`);
   if (eyeColor !== color) qrLines.push(`  eyeColor="${eyeColor}"`);
+  if (alignmentColor !== undefined && alignmentColor !== color) qrLines.push(`  alignmentColor="${alignmentColor}"`);
   if (version !== "auto") qrLines.push(`  version={${version}}`);
   if (ecc !== "auto") qrLines.push(`  ecc="${ecc}"`);
   if (hasCorners) {
@@ -647,6 +659,7 @@ export function QRCodeDemo() {
                       bg={bg}
                       className="size-full"
                       color={color}
+                      alignmentColor={alignmentColor}
                       cornerIcon={
                         hasCorners ? (
                           <IconComp color={iconColor} strokeWidth={iconSpec.stroke ? 3 : undefined} />
@@ -797,7 +810,10 @@ export function QRCodeDemo() {
                         active={dotStyle === style}
                         key={style}
                         label={t(QR_DOT_LABELS[style])}
-                        onClick={() => setDotStyle(style)}
+                        onClick={() => {
+                          setDotStyle(style);
+                          if (eyeAuto) setEyeStyle(QR_COORDINATED_EYE[style]);
+                        }}
                       >
                         <DotStylePreview dotStyle={style} />
                       </QrStyleTile>
@@ -805,18 +821,35 @@ export function QRCodeDemo() {
                   </div>
                 </Field>
                 <Field label={t("demo.data.qrCodeEyeLabel")}>
-                  <div className="grid grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                     {QRCODE_EYE_STYLES.map((style) => (
                       <QrStyleTile
                         active={eyeStyle === style}
                         key={style}
                         label={t(QR_EYE_LABELS[style])}
-                        onClick={() => setEyeStyle(style)}
+                        onClick={() => {
+                          setEyeStyle(style);
+                          setEyeAuto(false);
+                        }}
                       >
                         <EyeStylePreview eyeStyle={style} />
                       </QrStyleTile>
                     ))}
                   </div>
+                  {eyeAuto ? null : (
+                    <div className="mt-2 flex justify-end">
+                      <Button
+                        onClick={() => {
+                          setEyeStyle(QR_COORDINATED_EYE[dotStyle]);
+                          setEyeAuto(true);
+                        }}
+                        size="xs"
+                        variant="ghost"
+                      >
+                        {t("demo.data.qrCodeEyeAutoReset")}
+                      </Button>
+                    </div>
+                  )}
                 </Field>
               </QrGroup>
 
@@ -940,7 +973,7 @@ export function QRCodeDemo() {
               </QrGroup>
 
               <QrGroup hint={t("demo.data.qrCodeColorHint")} index="04" title={t("demo.data.qrCodeSectionColor")}>
-                <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-3">
                   <Field label={t("demo.data.qrCodeInkLabel")}>
                     <ColorPicker
                       colors={QR_INK_SWATCHES}
@@ -955,6 +988,14 @@ export function QRCodeDemo() {
                       label={t("demo.data.qrCodeEyeColorLabel")}
                       onValueChange={setEyeColor}
                       value={eyeColor}
+                    />
+                  </Field>
+                  <Field hint={t("demo.data.qrCodeAlignColorHint")} label={t("demo.data.qrCodeAlignColorLabel")}>
+                    <ColorPicker
+                      colors={QR_INK_SWATCHES}
+                      label={t("demo.data.qrCodeAlignColorLabel")}
+                      onValueChange={setAlignmentColor}
+                      value={alignmentColor ?? color}
                     />
                   </Field>
                   <Field label={t("demo.data.qrCodeBgLabel")}>

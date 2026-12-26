@@ -79,11 +79,13 @@ import { Tape } from "@hezhijie0327/zjdesign/paper";
   - `rounded`（圆融）：相邻码点融合为圆润丝带，孤立模块呈正圆（胶囊端点）。
   - `dots`（圆点）：半径 `1/φ²` 的圆点，圆点间隙恰为 `1/φ³`。
   - `grid`（网格）：边长 `1/φ` 的小方砖居中排布，砖间总间隙为 `1/φ²`（`1/φ + 1/φ² = 1` 黄金分割），圆角半径 `1/(2φ²)`。
-- **`eyeStyle`**：码眼（三个定位角）形状，默认 `"square"`，共 3 种（可用 `QRCODE_EYE_STYLES` 遍历）：
-  - `square`（方正）：标准 ISO 7×7 外框、5×5 内孔、3×3 内核。
-  - `rounded`（圆角）：外圆角半径 `φ`、内孔圆角半径 `1/φ` 且向内缩进 1 模块，内外弧圆心严格同心，搭配 `1/φ²` 圆角方瞳孔。
-  - `circle`（圆形）：外径 `3.5`、内孔 `2.5`、内核 `1.5` 三个同心圆，环宽与净距均为 1 模块。
-  - `rounded` 码眼瞳孔采用 `1/φ²` 圆角方芯（方圆瞳孔在更宽的横向/纵向带上保持稳定 3 模块行宽，实测兼容严格解码器）。非 `square` 的 `dotStyle` 下，数据、格式信息与计时模块统一跟随所选 `dotStyle` 造型（不在点阵里混入零散的方形格式点/计时块）；校正图案（alignment bullseye）保留标准 ISO 几何 `5×5 / 3×3 / 1×1` 方环方芯、并用数据墨色 `color`（不跟着码眼琥珀色走）绘制——经典校正块与三枚大码眼在尺寸、圆角和颜色层级上清晰区分，不会看起来像「多出一个码眼」，且在正相/反相、各造型组合下保持最高解码通过率。纯函数构建器 `dotStylePath(style, grid, offsetX, offsetY)` 与 `finderPathD(style)` 已从主入口导出，便于绘制同规格缩略图。
+  - 数据、格式信息、计时线与**校正图案（alignment bullseye）**全部从所选 `dotStyle` 的同族几何尺度生成（用选中码点去实现校正块，5×5 靶环位置按标准固定）：`square` 为方模块标准靶、`rounded` 为圆融胶囊模块融合靶、`dots` 为「细环 + 同径圆芯」（外环线宽 = 数据圆点直径 `2/φ²`、中心圆点半径 = 数据圆点半径 `1/φ²`，绝不比数据点大一号）、`grid` 为带方砖 `inset` 圆角的满宽模块靶。校正图案默认用数据墨色 `color`，可用 **`alignmentColor`** 独立改色（如传 `var(--accent)` 与码眼同色或其他 token 色）。纯函数构建器 `dotStylePath(style, grid, offsetX, offsetY)` 与 `finderPathD(style)` 已从主入口导出，便于绘制同规格缩略图。
+- **`eyeStyle`**：码眼（三个定位角）形状，默认 `"square"`，共 4 种，**与 4 种码点共享同一组几何常量推导（同源设计）**（可用 `QRCODE_EYE_STYLES` 遍历）：
+  - `square`（方正，配 `square` 码点）：标准 ISO 7×7 / 5×5 / 3×3 直角方眼。
+  - `rounded`（圆角方眼，配 `rounded` 码点）：直接复用 `rounded` 码点的胶囊圆角半径 `r = 0.5` 模块——外环圆角 `3r`、内孔圆角 `r`（内缩 1 模块后内外弧圆心同为 `3r` 严格同心），3×3 瞳孔圆角也用同一个 `r`（等于 `rounded` 码点块的自身圆角）。
+  - `circle`（圆形眼，配 `dots` 圆点码点）：同心圆外径 `3.5`、内孔 `2.5`（环厚 1 模块），圆瞳孔半径取 φ 幂次 `φ^(2/3)`（经多解码器验证的最优圆比例）。
+  - `tile`（方砖眼，配 `grid` 网格码点）：直接复用 `grid` 方砖的「圆角/边长比」`c/s`（`1/(2φ)`），外环 `7×(c/s)`、同心内孔、3×3 瞳孔 `3×(c/s)`——码眼每处圆角比例与方砖完全一致。
+  - 组件层 `eyeStyle` 与 `dotStyle` 为独立 prop（不传默认 `square`/`square`）；Playground 工作台默认开启「码眼自动搭配」（`square→square`、`rounded→rounded`、`dots→circle`、`grid→tile`），手动改码眼后可用「恢复码眼自动搭配」一键复位。
 - **`eyeColor`**：码眼独立墨色（默认跟随 `color`，例如传 `"var(--accent)"` 得到琥珀码眼）；与任意码点/码眼组合都只输出纯矢量 `<path>`。
 - **`version`**：固定码版本 `1–40`（载荷放不下时自动回退到自动版本）。
 - **`cornerIcon` 与 `cornerPositions`**：`cornerIcon` 把图标叠加在定位眼的 3×3 内核正中（保留完整定位眼外框，图标统一为 2.3 模块大小）。`cornerPositions` 控制具体放在哪几个定位角，类型为 `QRCodeCornerPosition`（`"topLeft" | "topRight" | "bottomLeft"`，常量 `QRCODE_CORNER_POSITIONS` 可遍历）：**不传默认三个都放，也可传任意 1 个、任意 2 个或空数组 `[]`（不放）**。角标图标较小，线性图标建议加 `strokeWidth={3}` 并选用与内核高对比的 token 色（如琥珀码眼配 `var(--paper)`）。
