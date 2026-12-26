@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import {
+  Activity,
   Archive,
   ArrowDown,
   ArrowUp,
@@ -8,15 +9,25 @@ import {
   BookMarked,
   BookOpen,
   Bot as BotGlyph,
+  Calendar,
+  Clock,
   Download,
   ExternalLink,
+  Eye,
   FileText,
+  Film,
   Fingerprint,
   Magnet,
   MapPin,
+  Music,
+  Package,
+  Pause,
   Play,
+  Scale,
   Server,
   Sparkles,
+  Star,
+  User,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
@@ -24,11 +35,15 @@ import { Badge } from "../../atoms/Badge/Badge.tsx";
 import { Button } from "../../atoms/Button/Button.tsx";
 import { Favicon } from "../../atoms/Favicon/Favicon.tsx";
 import { Skeleton } from "../../atoms/Skeleton/Skeleton.tsx";
+import { Tag } from "../../atoms/Tag/Tag.tsx";
 import { CapChip } from "../../elements/CapList/CapChip.tsx";
 import { CapList } from "../../elements/CapList/CapList.tsx";
 import { Citation } from "../../elements/Citation/Citation.tsx";
+import { ClampReveal } from "../../elements/ClampReveal/ClampReveal.tsx";
 import { CopyButton } from "../../elements/CopyButton/CopyButton.tsx";
+import { Descriptions } from "../../elements/Descriptions/Descriptions.tsx";
 import { Snippet } from "../../elements/Snippet/Snippet.tsx";
+import { Table } from "../../elements/Table/Table.tsx";
 import { useCapExpand } from "../../hooks/useCapExpand.ts";
 import { asAiTranslate, useZjT } from "../../i18n/context.tsx";
 import { formatDate, formatLength, formatScore } from "../../lib/format.ts";
@@ -39,14 +54,16 @@ import { MediaEmbed } from "../../media/MediaEmbed.tsx";
 import type { AnswerSurfaceData } from "../../results/answers/AnswerSurface.tsx";
 import { DirectAnswerCard } from "../../results/answers/DirectAnswerCard.tsx";
 import { Thumb, ThumbZoomButton } from "../../results/cardParts.tsx";
+import { FoldedChips } from "../../results/FoldedChips.tsx";
 import { TileCloseAction } from "../../results/tileParts.tsx";
 import { cn } from "../../styles/cn.ts";
 import {
-  CHIP_HOVER,
+  CHIP_META_ACCENT,
+  CHIP_META_OUTLINE,
   CHIP_OUTLINE_SM,
   CHIP_OUTLINE_SM_ACTIVE,
   CHIP_OUTLINE_SM_IDLE,
-  CHIP_TOUCH,
+  CODE_CHIP,
   META_ROW_SWIPE,
   TILE_ACTION_DARK,
 } from "../../styles/fragments.ts";
@@ -100,6 +117,7 @@ function SourceFavicon({ source }: { source: AiSearchSource }) {
     16:9 crop.  A poster squeezed into 16:9 would lose the artwork's top
     and bottom. */
 const MEDIA_CELL: Record<string, string> = {
+  images: "aspect-[7/5] w-32",
   movies: "h-[4.5rem] w-12",
   music: "size-[4.5rem]",
   apps: "size-[4.5rem]",
@@ -126,6 +144,7 @@ function SourceCard({
   // play button sits ON the poster, the iframe replaces it, the close
   // action restores the poster -- never a second block below the text
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [mediaOpen, setMediaOpen] = useState(false);
   // the traditional presentations' type adaptation: videos carry their
   // runtime, torrents their filesize -- one badge string either way
   const isMedia = source.category === "videos" || source.category === "files";
@@ -152,11 +171,32 @@ function SourceCard({
   // a video WITH an embed plays in place; the rest keep their thumbnail
   const playable = source.category === "videos" && Boolean(source.iframe_src);
   // the map card's own preview: a real OSM embed around the point
-  const lat = source.latitude;
-  const lon = source.longitude;
+  const bbox = source.boundingbox;
+  const bboxLat = bbox && bbox.length === 4 ? (Number(bbox[1]) + Number(bbox[3])) / 2 : undefined;
+  const bboxLon = bbox && bbox.length === 4 ? (Number(bbox[0]) + Number(bbox[2])) / 2 : undefined;
+  const lat = typeof source.latitude === "number" ? source.latitude : bboxLat;
+  const lon = typeof source.longitude === "number" ? source.longitude : bboxLon;
   const hasMapPoint = typeof lat === "number" && typeof lon === "number";
   const mapLabel = hasMapPoint ? `${lat.toFixed(4)}, ${lon.toFixed(4)}` : "";
   const osmHref = hasMapPoint ? `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=15/${lat}/${lon}` : "";
+  const fileExt = /\.([a-z0-9]{1,4})$/i.exec(source.filename || source.title)?.[1]?.toUpperCase() ?? null;
+  const addressLine = source.address
+    ? [
+        source.address.name,
+        source.address.road,
+        source.address.house_number,
+        source.address.postcode,
+        source.address.locality,
+        source.address.country,
+      ]
+        .filter(Boolean)
+        .join(", ")
+    : "";
+  const ipaMatch = /IPA\(key\):\s*\/([^/]+)\//.exec(source.content ?? "");
+  const bodyContent = ipaMatch ? (source.content ?? "").replaceAll(ipaMatch[0], "").trim() : (source.content ?? "");
+  const kvEntries = Object.entries(source.kvmap ?? {}).map(([key, value]) => ({ key, value: String(value) }));
+  const hasKv = kvEntries.length > 0;
+  const hasKvHeaders = Boolean(source.key_title || source.value_title);
   const osmEmbed =
     typeof lat === "number" && typeof lon === "number"
       ? (() => {
@@ -180,6 +220,7 @@ function SourceCard({
     const venue = [
       source.journal,
       source.volume ? `vol. ${source.volume}` : "",
+      source.number ? `no. ${source.number}` : "",
       source.pages ? `pp. ${source.pages}` : "",
     ]
       .filter(Boolean)
@@ -187,42 +228,201 @@ function SourceCard({
     if (venue) {
       paperMeta.push(venue);
     }
+    if (source.comments) {
+      paperMeta.push(source.comments);
+    }
   }
-  // the type's own chips: the paper's PDF/HTML/DOI, a package's version and
-  // license, a product's price, a torrent's health and links, a map's point
-  const typeChips: ReactNode[] = [];
+  // Result-card anatomy: meta info rides ONE swipe row with dot separators;
+  // action chips + tags + metadata fold into their own FoldedChips row above
+  // the attribution row.
+  const metaBits: ReactNode[] = [];
+  if (paperMeta.length > 0) {
+    metaBits.push(
+      <span className="inline-flex items-center gap-1" dir="auto" key="paper">
+        {paperMeta.join(" · ")}
+      </span>,
+    );
+  } else if (source.published_date) {
+    metaBits.push(
+      <span className="inline-flex items-center gap-1" key="date">
+        <Calendar className="size-3 shrink-0" />
+        {formatDate(source.published_date)}
+      </span>,
+    );
+  }
+  if (!paperMeta.length && source.author) {
+    metaBits.push(
+      <span className="inline-flex items-center gap-1" key="author">
+        <User className="size-3 shrink-0" />
+        {source.author}
+      </span>,
+    );
+  }
+  if (source.views) {
+    metaBits.push(
+      <span className="inline-flex items-center gap-1" key="views">
+        <Eye className="size-3 shrink-0" />
+        {source.views}
+      </span>,
+    );
+  }
+  const length = formatLength(source.length_display, source.length_seconds);
+  if (length) {
+    metaBits.push(
+      <span className="inline-flex items-center gap-1" key="length">
+        <Clock className="size-3 shrink-0" />
+        {length}
+      </span>,
+    );
+  }
+  if (source.maintainer) {
+    metaBits.push(
+      <span className="inline-flex items-center gap-1" key="maintainer">
+        <User className="size-3 shrink-0" />
+        <span dir="auto">{source.maintainer}</span>
+      </span>,
+    );
+  }
+  if (source.popularity) {
+    metaBits.push(
+      <span className="inline-flex items-center gap-1" key="popularity">
+        <Star className="size-3 shrink-0" />
+        {source.popularity}
+      </span>,
+    );
+  }
+  if (source.license_name) {
+    metaBits.push(
+      <span className="inline-flex items-center gap-1" key="license">
+        <Scale className="size-3 shrink-0" />
+        {source.license_url ? (
+          <a className="text-accent hover:underline" href={source.license_url} rel="noreferrer" target="_blank">
+            {source.license_name}
+          </a>
+        ) : (
+          source.license_name
+        )}
+      </span>,
+    );
+  }
+  if (source.version) {
+    metaBits.push(<span key="version">v{source.version}</span>);
+  }
+  if (source.price) {
+    metaBits.push(
+      <span key="price" className="font-semibold tabular-nums text-ink">
+        {source.price}
+      </span>,
+    );
+  }
+  if (source.shipping) {
+    metaBits.push(<span key="shipping">{source.shipping}</span>);
+  }
+  if (source.source_country) {
+    metaBits.push(<span key="country">{source.source_country}</span>);
+  }
+  if (typeof source.seed === "number") {
+    metaBits.push(
+      <span className="inline-flex items-center gap-1" key="seed">
+        <ArrowUp aria-hidden="true" className="size-3 shrink-0 text-ok" />
+        <span className="font-semibold text-ok">{source.seed}</span>
+        {t("seeder")}
+      </span>,
+    );
+  }
+  if (typeof source.leech === "number") {
+    metaBits.push(
+      <span className="inline-flex items-center gap-1" key="leech">
+        <ArrowDown aria-hidden="true" className="size-3 shrink-0 text-danger" />
+        <span className="font-semibold text-danger">{source.leech}</span>
+        {t("leecher")}
+      </span>,
+    );
+  }
+  if (source.files) {
+    metaBits.push(
+      <span className="inline-flex items-center gap-1" key="files">
+        <Package aria-hidden="true" className="size-3 shrink-0" />
+        {source.files} {t("files")}
+      </span>,
+    );
+  }
+  if (source.filename) {
+    metaBits.push(
+      <span className="inline-flex items-center gap-1" key="filename">
+        <FileText className="size-3 shrink-0" />
+        {source.filename}
+      </span>,
+    );
+  }
+  if (source.size) {
+    metaBits.push(<span key="size">{source.size}</span>);
+  }
+  if (source.filesize) {
+    metaBits.push(<span key="filesize">{source.filesize}</span>);
+  }
+  if (source.time) {
+    metaBits.push(<span key="time">{source.time}</span>);
+  }
+  if (source.mimetype) {
+    metaBits.push(<span key="mimetype">{source.mimetype}</span>);
+  }
+  if (source.resolution) {
+    metaBits.push(<span key="resolution">{source.resolution}</span>);
+  }
+  if (source.img_format) {
+    metaBits.push(<span key="format">{source.img_format}</span>);
+  }
+  if (addressLine) {
+    metaBits.push(
+      <span className="inline-flex items-center gap-1" key="address">
+        <MapPin className="size-3 shrink-0" />
+        <span dir="auto">{addressLine}</span>
+      </span>,
+    );
+  }
+  for (const item of source.data ?? []) {
+    metaBits.push(
+      <span key={`${item.label}-${item.value}`}>
+        {item.label}: <span className="text-ink-2">{item.value}</span>
+      </span>,
+    );
+  }
+  if (source.caption) {
+    metaBits.push(<span key="caption">{source.caption}</span>);
+  }
+  if (source.repository) {
+    metaBits.push(
+      <span className="inline-flex items-center gap-1" key="repository">
+        <ExternalLink className="size-3 shrink-0" />
+        <a className="text-accent hover:underline" href={source.repository} rel="noreferrer" target="_blank">
+          {source.repository}
+        </a>
+      </span>,
+    );
+  }
+
+  const footerChips: ReactNode[] = [];
   if (source.pdf_url) {
-    typeChips.push(
-      <a
-        className={cn(CHIP_TOUCH, CHIP_HOVER, "shrink-0")}
-        href={source.pdf_url}
-        key="pdf"
-        rel="noreferrer"
-        target="_blank"
-      >
+    footerChips.push(
+      <a className={CHIP_META_ACCENT} href={source.pdf_url} key="pdf" rel="noreferrer" target="_blank">
         <FileText aria-hidden="true" className="size-3 shrink-0" />
         PDF
       </a>,
     );
   }
   if (source.html_url) {
-    typeChips.push(
-      <a
-        className={cn(CHIP_TOUCH, CHIP_HOVER, "shrink-0")}
-        href={source.html_url}
-        key="html"
-        rel="noreferrer"
-        target="_blank"
-      >
+    footerChips.push(
+      <a className={CHIP_META_OUTLINE} href={source.html_url} key="html" rel="noreferrer" target="_blank">
         <ExternalLink aria-hidden="true" className="size-3 shrink-0" />
         HTML
       </a>,
     );
   }
   if (source.doi) {
-    typeChips.push(
+    footerChips.push(
       <a
-        className={cn(CHIP_TOUCH, CHIP_HOVER, "shrink-0")}
+        className={cn(CHIP_META_OUTLINE, "font-mono")}
         href={source.doi.startsWith("http") ? source.doi : `https://doi.org/${source.doi}`}
         key="doi"
         rel="noreferrer"
@@ -232,85 +432,120 @@ function SourceCard({
         <Fingerprint aria-hidden="true" className="size-3 shrink-0" />
         {source.doi}
       </a>,
+      <a
+        className={CHIP_META_OUTLINE}
+        href={`https://www.altmetric.com/details/doi/${source.doi}`}
+        key="altmetric"
+        rel="noreferrer"
+        target="_blank"
+        title="Altmetric"
+      >
+        <Activity aria-hidden="true" className="size-3 shrink-0" />
+        Altmetric
+      </a>,
     );
   }
-  if (source.version) {
-    typeChips.push(
-      <Badge key="version" mono size="xs" tone="neutral">
-        {source.version}
-      </Badge>,
+  if (source.homepage) {
+    footerChips.push(
+      <a className={CHIP_META_OUTLINE} href={source.homepage} key="homepage" rel="noreferrer" target="_blank">
+        <ExternalLink aria-hidden="true" className="size-3 shrink-0" />
+        {t("homepage")}
+      </a>,
     );
   }
-  if (source.license_name) {
-    typeChips.push(
-      <Badge key="license" size="xs" tone="neutral">
-        {source.license_name}
-      </Badge>,
+  if (source.source_code_url && source.source_code_url !== source.url) {
+    footerChips.push(
+      <a className={CHIP_META_OUTLINE} href={source.source_code_url} key="source-code" rel="noreferrer" target="_blank">
+        <ExternalLink aria-hidden="true" className="size-3 shrink-0" />
+        {t("repository")}
+      </a>,
     );
   }
-  if (source.price) {
-    typeChips.push(
-      <Badge key="price" mono size="xs" tone="neutral">
-        {source.price}
-      </Badge>,
-    );
-  }
-  if (source.shipping) {
-    typeChips.push(
-      <Badge key="shipping" size="xs" tone="neutral">
-        {source.shipping}
-      </Badge>,
-    );
-  }
-  if (typeof source.seed === "number") {
-    typeChips.push(
-      <Badge key="seed" size="xs" tone="ok">
-        <ArrowUp aria-hidden="true" className="size-3 shrink-0" />
-        {source.seed}
-        {t("seeder")}
-      </Badge>,
-    );
-  }
-  if (typeof source.leech === "number") {
-    typeChips.push(
-      <Badge key="leech" size="xs" tone="danger">
-        <ArrowDown aria-hidden="true" className="size-3 shrink-0" />
-        {source.leech}
-        {t("leecher")}
-      </Badge>,
-    );
+  for (const [name, href] of Object.entries(source.project_links ?? {})) {
+    if (href && href !== source.url) {
+      footerChips.push(
+        <a className={CHIP_META_OUTLINE} href={href} key={`link-${name}`} rel="noreferrer" target="_blank">
+          <ExternalLink aria-hidden="true" className="size-3 shrink-0" />
+          {name}
+        </a>,
+      );
+    }
   }
   if (source.magnetlink) {
-    typeChips.push(
-      <a className={cn(CHIP_TOUCH, CHIP_HOVER, "shrink-0")} href={source.magnetlink} key="magnet" rel="noreferrer">
+    footerChips.push(
+      <a className={CHIP_META_OUTLINE} href={source.magnetlink} key="magnet" rel="noreferrer">
         <Magnet aria-hidden="true" className="size-3 shrink-0" />
         {t("magnet_link")}
       </a>,
     );
   }
   if (source.torrentfile) {
-    typeChips.push(
-      <a
-        className={cn(CHIP_TOUCH, CHIP_HOVER, "shrink-0")}
-        href={source.torrentfile}
-        key="torrent"
-        rel="noreferrer"
-        target="_blank"
-      >
+    footerChips.push(
+      <a className={CHIP_META_OUTLINE} href={source.torrentfile} key="torrent" rel="noreferrer" target="_blank">
         <Download aria-hidden="true" className="size-3 shrink-0" />
         {t("torrent_file")}
       </a>,
     );
   }
+  if (source.embedded && source.mtype !== "audio" && source.mtype !== "video") {
+    footerChips.push(
+      <a className={CHIP_META_OUTLINE} download href={source.embedded} key="download" rel="noreferrer" target="_blank">
+        <Download aria-hidden="true" className="size-3 shrink-0" />
+        {t("download")}
+      </a>,
+    );
+  }
   if (osmHref && mapLabel) {
-    typeChips.push(
-      <a className={cn(CHIP_TOUCH, CHIP_HOVER, "shrink-0")} href={osmHref} key="map" rel="noreferrer" target="_blank">
+    footerChips.push(
+      <a className={CHIP_META_OUTLINE} href={osmHref} key="map" rel="noreferrer" target="_blank">
         <MapPin aria-hidden="true" className="size-3 shrink-0" />
         {mapLabel}
       </a>,
     );
   }
-  const title = source.url ? (
+  for (const link of source.map_links ?? []) {
+    if (link.url) {
+      footerChips.push(
+        <a className={CHIP_META_OUTLINE} href={link.url} key={`map-link-${link.url}`} rel="noreferrer" target="_blank">
+          <ExternalLink aria-hidden="true" className="size-3 shrink-0" />
+          {link.label || link.url}
+        </a>,
+      );
+    }
+  }
+  const musicCoverPlayable = source.category === "music" && Boolean(source.img) && Boolean(source.audio_src);
+  if ((source.audio_src && !musicCoverPlayable) || (source.iframe_src && !playable)) {
+    footerChips.push(
+      <Button
+        aria-expanded={mediaOpen}
+        className={cn(CHIP_META_OUTLINE, "shrink-0")}
+        key="media"
+        onClick={() => {
+          setMediaOpen((prev) => !prev);
+        }}
+        type="button"
+        variant="bare"
+      >
+        <Play aria-hidden="true" className="size-3 shrink-0" />
+        {mediaOpen ? t("misc.collapse") : source.audio_src ? t("play") : t("show_media")}
+      </Button>,
+    );
+  }
+  for (const tag of source.tags ?? []) {
+    footerChips.push(
+      <Tag key={`tag-${tag}`} size="xs">
+        #{tag}
+      </Tag>,
+    );
+  }
+  if (source.metadata) {
+    footerChips.push(
+      <Tag key="metadata" size="xs">
+        {source.metadata}
+      </Tag>,
+    );
+  }
+  const titleNode = source.url ? (
     <h3 className="line-clamp-2 font-sans text-sm font-medium leading-5">
       <a
         className="text-ink decoration-accent/50 underline-offset-2 transition-colors dur-fast hover:text-accent hover:underline"
@@ -327,13 +562,25 @@ function SourceCard({
       {source.title}
     </h3>
   );
+  const snippetLines =
+    metaBits.length > 0 && footerChips.length > 0 ? 2 : metaBits.length > 0 || footerChips.length > 0 ? 3 : 4;
+  const title = ipaMatch ? (
+    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+      {titleNode}
+      <code className={CODE_CHIP} dir="ltr">
+        /{ipaMatch[1]}/
+      </code>
+    </div>
+  ) : (
+    titleNode
+  );
   return (
     // THE RESULT CARD'S ANATOMY, in the rail: hairline surface row, favicon
     // identity, sans title, snippet, attribution. The enclosing section is
     // an @container so the media cell only claims width when the rail is
     // wide enough (container queries, not viewport breakpoints).
     <div
-      className="group relative rounded-field border border-line/80 bg-surface p-2.5 transition-colors dur-base hover:border-accent-strong/40"
+      className="group relative flex min-h-[14rem] flex-col rounded-card border border-line bg-surface px-2.5 py-2 transition-colors dur-base hover:border-ink-3/40"
       data-ai-cited={cited || undefined}
       data-ai-n={source.n}
     >
@@ -387,107 +634,100 @@ function SourceCard({
           <Citation className="shrink-0" n={source.n} />
         </span>
       </div>
-      <div className="mt-2 flex gap-3">
-        <div className="min-w-0 flex-1">
+      <div className="mt-0.5 flex min-h-0 flex-1 items-center gap-3">
+        <div className="flex min-w-0 flex-1 flex-col self-stretch">
           {title}
-          {paperMeta.length > 0 ? (
-            <p className="mt-1 line-clamp-2 text-xs text-ink-3" dir="auto">
-              {paperMeta.join(" · ")}
-            </p>
-          ) : null}
-          <Snippet
-            className="mt-1"
-            contentHtml={escapeHtml(source.content || t("no_description"))}
-            previewPx={40}
-            reserveSpace={false}
-            textClass="text-xs leading-5 text-ink-2"
-          />
-          {source.category === "code" && source.code_html ? (
-            <div
-              className="code-card mt-2 overflow-hidden rounded-field border border-line bg-code-bg text-ink-2"
-              dir="ltr"
-            >
-              <div className="code-card-head flex items-center justify-between gap-2 border-b border-line px-3 py-1.5">
-                <span className="truncate font-mono text-xs text-ink-3">
-                  {source.filename || source.repository || categoryLabel("code", t)}
+          {metaBits.length > 0 ? (
+            <div className={cn(META_ROW_SWIPE, "mt-1 min-h-5 gap-1 text-xs text-ink-3")}>
+              {metaBits.map((bit, index) => (
+                <span className="inline-flex items-center gap-1" key={index}>
+                  {index > 0 ? <span className="text-ink-3"> · </span> : null}
+                  {bit}
                 </span>
-                <CopyButton
-                  feedback="toast"
-                  size="xs"
-                  value={() => {
-                    // Plain text for copy extracted from the engine's highlight markup
-                    const doc = new DOMParser().parseFromString(source.code_html ?? "", "text/html");
-                    return (doc.body.textContent ?? source.content ?? "").trimEnd();
-                  }}
+              ))}
+            </div>
+          ) : null}
+          {source.code_html ? (
+            <ClampReveal buttonClassName={cn(CHIP_META_OUTLINE, "mt-1 self-start")} className="mt-1" previewPx={64}>
+              <div
+                className="code-card overflow-hidden rounded-field border border-line bg-code-bg text-ink-2"
+                dir="ltr"
+              >
+                <div className="code-card-head flex h-9 items-center justify-between gap-2 border-b border-line px-3 font-mono text-xs">
+                  <span className="truncate text-ink-3">
+                    {source.filename || source.repository || categoryLabel("code", t)}
+                  </span>
+                  <CopyButton
+                    feedback="toast"
+                    size="xs"
+                    value={() => {
+                      // Plain text for copy extracted from the engine's highlight markup
+                      const doc = new DOMParser().parseFromString(source.code_html ?? "", "text/html");
+                      return (doc.body.textContent ?? source.content ?? "").trimEnd();
+                    }}
+                  />
+                </div>
+                {/* Trust boundary: code_html is the search engine's server-sanitized
+                    syntax-highlight markup (same payload the classic results code
+                    card renders verbatim); render once in .code-card shell, never
+                    re-run through Shiki per render. */}
+                <pre
+                  className="max-h-40 overflow-auto p-3 font-mono text-xs leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: source.code_html }}
                 />
               </div>
-              {/* Trust boundary: code_html is the search engine's server-sanitized
-                  syntax-highlight markup (same payload the classic results code
-                  card renders verbatim); render once in .code-card shell, never
-                  re-run through Shiki per render. */}
-              <pre
-                className="max-h-40 overflow-auto p-3 font-mono text-xs leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: source.code_html }}
-              />
-            </div>
-          ) : null}
-          {source.audio_src ? (
-            <AudioPlayer
-              className="mt-2 max-w-md shadow-none"
-              compact
-              src={source.audio_src}
-              title={source.title || address[0] || t("ai_search_sources")}
+            </ClampReveal>
+          ) : hasKv ? (
+            <ClampReveal buttonClassName={cn(CHIP_META_OUTLINE, "mt-1 self-start")} className="mt-1" previewPx={88}>
+              {hasKvHeaders ? (
+                <Table
+                  caption={source.caption || t("info")}
+                  columns={[
+                    { key: "key", label: source.key_title ?? "", className: "w-2/5" },
+                    { key: "value", label: source.value_title ?? "" },
+                  ]}
+                  rowKey={(row) => row.key}
+                  rows={kvEntries}
+                />
+              ) : (
+                <Descriptions
+                  bordered={false}
+                  columns={1}
+                  items={kvEntries.map((entry) => ({ label: entry.key, value: entry.value }))}
+                />
+              )}
+            </ClampReveal>
+          ) : (
+            <Snippet
+              chipToggle
+              clampLines={snippetLines}
+              className="mt-1"
+              contentHtml={escapeHtml(bodyContent || t("no_description"))}
+              previewPx={snippetLines * 20}
+              reserveSpace={false}
+              textClass="text-xs leading-5 text-ink-2"
             />
-          ) : null}
-          {typeof source.score === "number" || (source.engines?.length ?? 0) > 0 || typeChips.length > 0 ? (
-            // the result card's attribution row: score + engines, the type's
-            // own links beside them
-            // ONE line that swipes when it overflows (the family's meta
-            // row): the chips never wrap into extra rows, so a card's height
-            // stays the base anatomy's
-            <div className={cn(META_ROW_SWIPE, "mt-2 min-h-6 gap-x-2 text-xs text-ink-3")}>
-              {typeof source.score === "number" ? (
-                <span className={cn(CHIP_TOUCH, "shrink-0 tabular-nums")} title={t("score")}>
-                  <Award aria-hidden="true" className="size-3 shrink-0" />
-                  {formatScore(source.score)}
-                </span>
-              ) : null}
-              {typeChips}
-              {source.engines && source.engines.length > 0 ? (
-                <>
-                  <span className={cn(CHIP_TOUCH, "shrink-0")} title={source.engines.join(", ")}>
-                    <Server aria-hidden="true" className="size-3 shrink-0" />
-                    {source.engines[0]}
-                  </span>
-                  {expanded
-                    ? source.engines.slice(1).map((engine) => (
-                        <span className={cn(CHIP_TOUCH, "shrink-0")} key={engine}>
-                          <Server aria-hidden="true" className="size-3 shrink-0" />
-                          {engine}
-                        </span>
-                      ))
-                    : null}
-                  {hidden > 0 ? (
-                    <CapChip
-                      className={cn(CHIP_TOUCH, CHIP_HOVER, "shrink-0")}
-                      expanded={expanded}
-                      hidden={hidden}
-                      onToggle={toggle}
-                    />
-                  ) : null}
-                </>
-              ) : null}
-            </div>
-          ) : null}
+          )}
         </div>
         <div className="hidden shrink-0 self-center @sm:block">
           {source.category === "files" ? (
             // the FILE card's own tile, sized like every other media cell
             <span
-              className="grid aspect-video w-32 place-items-center rounded-field bg-accent-soft text-accent"
+              className="relative grid aspect-video w-32 place-items-center rounded-field bg-accent-soft text-accent"
               title={source.mimetype || source.meta || undefined}
             >
-              <FileText aria-hidden="true" className="size-6" />
+              {source.mtype === "audio" ? (
+                <Music aria-hidden="true" className="size-6" />
+              ) : source.mtype === "video" ? (
+                <Film aria-hidden="true" className="size-6" />
+              ) : (
+                <FileText aria-hidden="true" className="size-6" />
+              )}
+              {fileExt ? (
+                <span className="absolute bottom-1 end-1 rounded bg-scrim px-1 font-mono text-xs font-medium text-white">
+                  {fileExt}
+                </span>
+              ) : null}
             </span>
           ) : hasMapPoint ? (
             // THE MAP CELL: a real OSM preview at the same 128x72 size --
@@ -549,6 +789,41 @@ function SourceCard({
                 </Button>
               )}
             </div>
+          ) : musicCoverPlayable ? (
+            // MusicGrid's cover-player grammar: play disc on the square
+            // cover; the compact AudioPlayer bar opens below the snippet
+            <div className="relative size-[4.5rem] shrink-0 overflow-hidden rounded-field bg-surface-2">
+              <Thumb
+                alt={source.title}
+                className="size-full"
+                lengthDisplay={formatLength(source.length_display, source.length_seconds) || source.meta}
+                src={source.img ?? ""}
+              />
+              <Button
+                aria-expanded={mediaOpen}
+                aria-label={mediaOpen ? t("misc.collapse") : t("play")}
+                className="group absolute inset-0 z-10 grid size-full place-items-center rounded-field text-white transition-colors dur-fast hover:bg-scrim/30"
+                onClick={() => {
+                  setMediaOpen((prev) => !prev);
+                }}
+                title={mediaOpen ? t("misc.collapse") : t("play")}
+                type="button"
+                variant="bare"
+              >
+                <span
+                  className={cn(
+                    TILE_ACTION_DARK,
+                    "size-8 shadow-pop transition-colors dur-fast group-hover:bg-accent-strong group-hover:text-accent-contrast",
+                  )}
+                >
+                  {mediaOpen ? (
+                    <Pause aria-hidden="true" className="size-4" />
+                  ) : (
+                    <Play aria-hidden="true" className="size-4 translate-x-px" />
+                  )}
+                </span>
+              </Button>
+            </div>
           ) : source.img ? (
             // EVERY thumbnail is the same gesture (click opens the image
             // in the lightbox) and the same HEIGHT; the cell's width
@@ -557,13 +832,78 @@ function SourceCard({
               alt={source.title}
               className={MEDIA_CELL[source.category ?? ""] ?? MEDIA_CELL_DEFAULT}
               lengthDisplay={
-                source.category === "images" ? source.resolution || source.meta : isMedia ? source.meta : undefined
+                source.category === "images"
+                  ? source.resolution || source.meta
+                  : formatLength(source.length_display, source.length_seconds) || (isMedia ? source.meta : undefined)
               }
               src={source.img}
             />
           ) : null}
         </div>
       </div>
+      {footerChips.length > 0 ? (
+        <div className="mt-1 min-w-0 text-xs">
+          <FoldedChips>{footerChips}</FoldedChips>
+        </div>
+      ) : null}
+      {mediaOpen && source.iframe_src && !playable ? (
+        <div className="mt-1.5 min-w-0">
+          <MediaEmbed
+            className="aspect-video w-full rounded-field border-0"
+            lazy={false}
+            src={source.iframe_src}
+            title={source.title}
+          />
+        </div>
+      ) : null}
+      {mediaOpen && source.audio_src ? (
+        <div className="mt-1.5 min-w-0">
+          <AudioPlayer
+            autoPlay={source.category === "music"}
+            className="mx-auto max-w-md shadow-none"
+            compact
+            onError={() => {
+              setMediaOpen(false);
+            }}
+            src={source.audio_src}
+            title={source.title || address[0] || t("ai_search_sources")}
+          />
+        </div>
+      ) : null}
+      {typeof source.score === "number" || (source.engines?.length ?? 0) > 0 ? (
+        <div className={cn(META_ROW_SWIPE, "mt-1 min-h-5 gap-x-2 text-xs text-ink-3")}>
+          {typeof source.score === "number" ? (
+            <Badge className="shrink-0 tabular-nums" size="xs">
+              <Award aria-hidden="true" className="size-3 shrink-0" />
+              {formatScore(source.score)}
+            </Badge>
+          ) : null}
+          {source.engines && source.engines.length > 0 ? (
+            <>
+              <Badge className="shrink-0" size="xs">
+                <Server aria-hidden="true" className="size-3 shrink-0" />
+                {source.engines[0]}
+              </Badge>
+              {expanded
+                ? source.engines.slice(1).map((engine) => (
+                    <Badge className="shrink-0" key={engine} size="xs">
+                      <Server aria-hidden="true" className="size-3 shrink-0" />
+                      {engine}
+                    </Badge>
+                  ))
+                : null}
+              {hidden > 0 ? (
+                <CapChip
+                  className={cn(CHIP_META_OUTLINE, "shrink-0")}
+                  expanded={expanded}
+                  hidden={hidden}
+                  onToggle={toggle}
+                />
+              ) : null}
+            </>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

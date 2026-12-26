@@ -544,13 +544,24 @@ export interface AiSearchSource {
       image tile's resolution, the video's runtime, the file's name/size/
       type -- carried only when the result has them (old records lack
       them; every card degrades to the text anatomy) */
+  template?: string;
+  metadata?: string;
+  tags?: string[];
+  views?: string;
   resolution?: string;
   img_format?: string;
+  source?: string;
+  formats?: Array<{ url?: string; label?: string }>;
   filesize?: string;
+  size?: string;
+  time?: string;
   length_display?: string;
   length_seconds?: number;
   filename?: string;
   mimetype?: string;
+  mtype?: string;
+  subtype?: string;
+  embedded?: string;
   /** the playable/watchable pieces the classic cards carry: the video
       embed (an iframe player), the audio stream, a torrent's magnet link
       and .torrent file */
@@ -563,10 +574,15 @@ export interface AiSearchSource {
   /** the paper card's fields (science) */
   author?: string;
   authors?: string[];
+  editor?: string;
+  publisher?: string;
   journal?: string;
   volume?: string;
+  number?: string;
   pages?: string;
   doi?: string;
+  issn?: string;
+  isbn?: string;
   pdf_url?: string;
   html_url?: string;
   comments?: string;
@@ -574,8 +590,12 @@ export interface AiSearchSource {
   package_name?: string;
   version?: string;
   license_name?: string;
+  license_url?: string;
   maintainer?: string;
   popularity?: string;
+  homepage?: string;
+  source_code_url?: string;
+  project_links?: Record<string, string>;
   /** the product card's fields */
   price?: string;
   shipping?: string;
@@ -583,13 +603,32 @@ export interface AiSearchSource {
   /** the code card's fields */
   repository?: string;
   code_html?: string;
-  /** the torrent card's fields */
+  /** the torrent / file cards' fields */
   seed?: number;
   leech?: number;
   files?: number;
-  /** the map card's coordinates */
+  abstract_html?: string;
+  /** the map card's fields */
+  address?: {
+    name?: string;
+    road?: string;
+    house_number?: string;
+    postcode?: string;
+    locality?: string;
+    country?: string;
+    country_code?: string;
+  };
+  map_links?: Array<{ label?: string; url?: string }>;
+  data?: Array<{ label?: string; value?: string }>;
+  boundingbox?: number[];
+  geojson?: unknown;
   latitude?: number;
   longitude?: number;
+  /** the key/value card's fields */
+  caption?: string;
+  key_title?: string;
+  value_title?: string;
+  kvmap?: Record<string, string | number>;
 }
 
 export interface AiSearchRun {
