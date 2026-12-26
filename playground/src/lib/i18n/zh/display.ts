@@ -185,6 +185,8 @@ export const zhDisplay = {
   "demo.data.qrCodeWifiPassword": "Wi-Fi 密码",
   "demo.data.qrCodeWifiEncryption": "加密方式",
   "demo.data.qrCodeWifiHidden": "隐藏网络 (SSID)",
+  "demo.data.qrCodeWifiSaeIdentifier": "SAE 密码标识（可选）",
+  "demo.data.qrCodeWifiSaePkKey": "SAE-PK 公钥（可选）",
   "demo.data.qrCodeWifiIdentity": "用户名（身份）",
   "demo.data.qrCodeWifiAnonymousIdentity": "匿名身份",
   "demo.data.qrCodeWifiEapMethod": "EAP 方法",

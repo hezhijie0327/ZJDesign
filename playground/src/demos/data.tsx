@@ -489,6 +489,8 @@ export function QRCodeDemo() {
   const [password, setPassword] = useState("paper-amber-2026");
   const [encryption, setEncryption] = useState<WifiQrEncryption>("WPA2/WPA3");
   const [hidden, setHidden] = useState(false);
+  const [saeIdentifier, setSaeIdentifier] = useState("");
+  const [saePkPublicKey, setSaePkPublicKey] = useState("");
   const [identity, setIdentity] = useState("alice");
   const [anonymousIdentity, setAnonymousIdentity] = useState("anon");
   const [eapMethod, setEapMethod] = useState<"PEAP" | "TTLS" | "TLS">("PEAP");
@@ -515,6 +517,7 @@ export function QRCodeDemo() {
   const [downloading, setDownloading] = useState<"png" | "svg" | null>(null);
 
   const enterprise = isEnterpriseEncryption(encryption);
+  const personalWpa = !enterprise && encryption !== "nopass" && encryption !== "WEP";
   const qrValue =
     mode === "wifi"
       ? wifiQrValue({
@@ -526,7 +529,10 @@ export function QRCodeDemo() {
           identity: enterprise ? identity : undefined,
           password: encryption === "nopass" ? "" : password,
           phase2Method: enterprise && eapMethod !== "TLS" ? phase2Method : undefined,
+          saePasswordIdentifier: personalWpa ? saeIdentifier : undefined,
+          saePkPublicKey: personalWpa ? saePkPublicKey : undefined,
           ssid,
+          transitionDisable: personalWpa && saePkPublicKey !== "" ? 2 : undefined,
         })
       : textValue;
   const iconSpec = QR_DEMO_ICONS[iconKey];
@@ -842,6 +848,24 @@ export function QRCodeDemo() {
                         <span>{t("demo.data.qrCodeWifiHidden")}</span>
                         <Switch checked={hidden} label={t("demo.data.qrCodeWifiHidden")} onChange={setHidden} />
                       </div>
+                      {personalWpa ? (
+                        <>
+                          <Field label={t("demo.data.qrCodeWifiSaeIdentifier")}>
+                            <Input
+                              onChange={(event) => setSaeIdentifier(event.target.value)}
+                              placeholder="my-id"
+                              value={saeIdentifier}
+                            />
+                          </Field>
+                          <Field label={t("demo.data.qrCodeWifiSaePkKey")}>
+                            <Input
+                              onChange={(event) => setSaePkPublicKey(event.target.value)}
+                              placeholder="MDkwEwYH..."
+                              value={saePkPublicKey}
+                            />
+                          </Field>
+                        </>
+                      ) : null}
                       {enterprise ? (
                         <>
                           <Field label={t("demo.data.qrCodeWifiIdentity")}>

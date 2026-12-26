@@ -192,6 +192,8 @@ export const enDisplay = {
   "demo.data.qrCodeWifiPassword": "Wi-Fi password",
   "demo.data.qrCodeWifiEncryption": "Encryption",
   "demo.data.qrCodeWifiHidden": "Hidden SSID",
+  "demo.data.qrCodeWifiSaeIdentifier": "SAE password identifier (optional)",
+  "demo.data.qrCodeWifiSaePkKey": "SAE-PK public key (optional)",
   "demo.data.qrCodeWifiIdentity": "Username / identity",
   "demo.data.qrCodeWifiAnonymousIdentity": "Anonymous identity",
   "demo.data.qrCodeWifiEapMethod": "EAP method",

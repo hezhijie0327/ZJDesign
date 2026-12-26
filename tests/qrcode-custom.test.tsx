@@ -11,25 +11,46 @@ afterEach(() => {
 });
 
 describe("wifiQrValue", () => {
-  it("defaults to WPA with a password and nopass without one", () => {
+  it("defaults to WPA with a password and omits T for open networks", () => {
     expect(wifiQrValue({ ssid: "HomeWiFi", password: "s3cret" })).toBe("WIFI:T:WPA;S:HomeWiFi;P:s3cret;;");
-    expect(wifiQrValue({ ssid: "Guest" })).toBe("WIFI:T:nopass;S:Guest;;");
-    expect(wifiQrValue({ ssid: "Guest", password: "ignored", encryption: "nopass" })).toBe("WIFI:T:nopass;S:Guest;;");
+    expect(wifiQrValue({ ssid: "Guest" })).toBe("WIFI:S:Guest;;");
+    expect(wifiQrValue({ ssid: "Guest", password: "ignored", encryption: "nopass" })).toBe("WIFI:S:Guest;;");
   });
 
   it("escapes ZXing special characters backslash-first and honors WEP + hidden", () => {
     const raw = String.raw`A;B,C:"D\E`;
     const expected = String.raw`A\;B\,C\:\"D\\E`;
     expect(wifiQrValue({ ssid: raw, password: raw, encryption: "WEP", hidden: true })).toBe(
-      `WIFI:T:WEP;S:${expected};P:${expected};H:true;;`,
+      `WIFI:T:WEP;S:${expected};H:true;P:${expected};;`,
     );
   });
 
-  it("emits the spec-compliant T:WPA field for WPA3-Personal and WPA2/WPA3 transition networks", () => {
-    expect(wifiQrValue({ encryption: "WPA3", password: "s3cret", ssid: "Home" })).toBe("WIFI:T:WPA;S:Home;P:s3cret;;");
-    expect(wifiQrValue({ encryption: "WPA2/WPA3", hidden: true, password: "s3cret", ssid: "Home" })).toBe(
-      "WIFI:T:WPA;S:Home;P:s3cret;H:true;;",
+  it("marks WPA3-Personal-only with R:1 while WPA2/WPA3 transition mode carries no R field", () => {
+    expect(wifiQrValue({ encryption: "WPA3", password: "s3cret", ssid: "Home" })).toBe(
+      "WIFI:T:WPA;R:1;S:Home;P:s3cret;;",
     );
+    expect(wifiQrValue({ encryption: "WPA2/WPA3", hidden: true, password: "s3cret", ssid: "Home" })).toBe(
+      "WIFI:T:WPA;S:Home;H:true;P:s3cret;;",
+    );
+    expect(wifiQrValue({ encryption: "WPA", password: "s3cret", ssid: "Home" })).toBe("WIFI:T:WPA;S:Home;P:s3cret;;");
+  });
+
+  it("emits the WPA3 transition-disable bitmap as hex and ORs extra SAE / Enhanced Open bits", () => {
+    expect(
+      wifiQrValue({
+        encryption: "WPA3",
+        password: "s3cret",
+        saePasswordIdentifier: "myid",
+        saePkPublicKey: "MDkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDIgAD",
+        ssid: "Home",
+        transitionDisable: 2,
+      }),
+    ).toBe("WIFI:T:WPA;R:3;S:Home;I:myid;P:s3cret;K:MDkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDIgAD;;");
+    expect(wifiQrValue({ encryption: "nopass", ssid: "Cafe", transitionDisable: 8 })).toBe("WIFI:R:8;S:Cafe;;");
+    expect(wifiQrValue({ ssid: "Home", transitionDisable: 0b1111, password: "pw" })).toBe(
+      "WIFI:T:WPA;R:F;S:Home;P:pw;;",
+    );
+    expect(wifiQrValue({ ssid: "Home", transitionDisable: 0x1f, password: "pw" })).toBe("WIFI:T:WPA;R:F;S:Home;P:pw;;");
   });
 
   it("emits 802.1X RADIUS enterprise fields for WPA2/WPA3-Enterprise and WPA3-Enterprise 192-bit", () => {
@@ -45,7 +66,7 @@ describe("wifiQrValue", () => {
         phase2Method: "MSCHAPV2",
         ssid: "Corp",
       }),
-    ).toBe("WIFI:T:WPA2-EAP;S:Corp;E:TTLS;A:anon;I:alice;P:p\\;w;PH2:MSCHAPV2;D:corp.example;H:true;;");
+    ).toBe("WIFI:T:WPA2-EAP;S:Corp;H:true;E:TTLS;A:anon;I:alice;P:p\\;w;PH2:MSCHAPV2;D:corp.example;;");
     expect(
       wifiQrValue({
         eapMethod: "PEAP",
@@ -55,9 +76,9 @@ describe("wifiQrValue", () => {
         phase2Method: "MSCHAPV2",
         ssid: "Corp3",
       }),
-    ).toBe("WIFI:T:WPA3-EAP;S:Corp3;E:PEAP;I:bob;P:pw;PH2:MSCHAPV2;;");
+    ).toBe("WIFI:T:WPA3-EAP;R:4;S:Corp3;E:PEAP;I:bob;P:pw;PH2:MSCHAPV2;;");
     expect(wifiQrValue({ encryption: "WPA3-EAP-192", identity: "bob", ssid: "Corp192" })).toBe(
-      "WIFI:T:WPA3-EAP;S:Corp192;I:bob;;",
+      "WIFI:T:WPA3-EAP;R:4;S:Corp192;I:bob;;",
     );
   });
 });
