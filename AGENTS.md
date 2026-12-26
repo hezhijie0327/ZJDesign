@@ -178,6 +178,8 @@ pnpm dev                # vite playground (visual verification, :5199 in docs)
 
 Release (OIDC trusted publishing — no NPM_TOKEN secret): every push to main that touches the package stamps `X.Y.Z-<sha7>` and publishes; `latest` lands on the newest commit (consumers depend on `latest`). The semver baseline moves via `scripts/bump_version.sh` (Windows: `scripts/bump_version.ps1`), which also prints the release commands. The workflow (release.yml) gates on lint + typecheck + tests + build; the one-time "Trusted Publisher" binding on npmjs.com is repo `hezhijie0327/ZJDesign` + workflow `release.yml` (npm CLI ≥ 11.5.1 via Node 24; provenance automatic). Playground changes do NOT trigger a publish (paths filter).
 
+**Consumer version pins (exact, never `"latest"`)**: ZJBlog / ZJKVM / ZJSearch / ZJStudio pin an exact version of `@hezhijie0327/zjdesign` in their `package.json` (no `^`, no `"latest"`) and commit the matching lockfile. pnpm resolves through the lockfile anyway, so `"latest"` hid real versions and forced stale-lockfile traps; the old `audit-zjdesign` `"latest"` lint gates were removed family-wide. Bump a consumer deliberately with `pnpm add @hezhijie0327/zjdesign@<exact-version>` (or `pnpm install @hezhijie0327/zjdesign@<exact-version> --save-exact`) and verify its own gates before pushing.
+
 ## Conventions
 
 - **Named export only**, no default exports; explicit `.ts` / `.tsx` import extensions (bundler resolution + `allowImportingTsExtensions`).

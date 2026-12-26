@@ -121,13 +121,15 @@ Run offline-safe local gates with each consumer's DIRECT binaries (`./node_modul
 `npm_config_verify_deps_before_run=false` for `make`) — never bare `pnpm exec`/`pnpm run` which can trigger pnpm
 auto-install and wipe the store overlay (verified in 0.12: `package.json` and lockfiles must remain untouched):
 
+Consumer apps pin an **exact** `@hezhijie0327/zjdesign` version in `package.json` (e.g. `"0.12.0-6e21733"` — never `"latest"`); the old `audit-zjdesign.mjs` `"latest"` gates were retired. Bump consumers deliberately (`pnpm add @hezhijie0327/zjdesign@<exact>`) and commit the refreshed lockfile alongside the pin.
+
 ```sh
 # ZJBlog: ./node_modules/.bin/tsc --noEmit && tsc --noEmit -p workers; biome check; node scripts/audit-cjk.mjs;
-#   node scripts/audit-zjdesign.mjs; vite build && vite build --ssr tools/ssr.tsx (+ prerender.mjs + compress-images.mjs)
-# ZJKVM:  ./node_modules/.bin/tsc --noEmit; biome check; node scripts/audit-zjdesign.mjs; vite build
-# ZJSearch (in client/zjsearch): biome check; tsc --noEmit; node scripts/audit-cjk.mjs; node scripts/audit-zjdesign.mjs;
+#   vite build && vite build --ssr tools/ssr.tsx (+ prerender.mjs + compress-images.mjs)
+# ZJKVM:  ./node_modules/.bin/tsc --noEmit; biome check; vite build
+# ZJSearch (in client/zjsearch): biome check; tsc --noEmit; node scripts/audit-cjk.mjs;
 #   vite build; then root `npm_config_verify_deps_before_run=false make themes.zjsearch` + store SHA-256 re-check
-# ZJStudio (in client): biome check .; tsc --noEmit; vitest run; node scripts/audit-cjk.mjs; node scripts/audit-zjdesign.mjs;
+# ZJStudio (in client): biome check .; tsc --noEmit; vitest run; node scripts/audit-cjk.mjs;
 #   vite build (run `vite build` directly — package `build` script chains `pnpm models` via `uv` which downloads models)
 ```
 
