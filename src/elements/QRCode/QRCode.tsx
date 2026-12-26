@@ -27,19 +27,22 @@ export interface QRCodeProps {
   eyeStyle?: QRCodeEyeStyle;
   /** Finder-pattern ink color (defaults to color) */
   eyeColor?: string;
-  /** Center logo icon rendered in a padded badge over the symbol center (lucide / brand ReactNode) */
+  /** Center logo icon rendered with a backing badge over the symbol center (lucide / brand ReactNode) */
   icon?: ReactNode;
-  /** Brand-colored icon (2.3-module box) drawn centered inside each of the three 3x3 black finder
-   *  cores with dark margin around it (pass a color that contrasts on the dark ink core). */
+  /** Brand-colored icon drawn centered over each of the three finder eyes' dark inner core
+   *  (the full finder ring + core stay intact; the icon badge uses one uniform module size). */
   cornerIcon?: ReactNode;
-  /** Badge shape for the center icon badge (default "circle") */
-  iconShape?: "circle" | "rounded";
-  /** Badge backing fill for the center icon badge (default bg) */
+  /** Badge shape for the center icon backing (default "circle"; `"rounded"` is a legacy alias of `"roundedRect"`) */
+  iconShape?: "circle" | "rounded" | "roundedRect" | "rect";
+  /** Backing fill behind the center icon (default bg; pass "transparent" for a see-through backing) */
   iconBadgeBg?: string;
   /** Mark the code for a surrounding LightboxRoot gallery: clicks delegate into the zoomable SVG viewer */
   lightbox?: boolean;
   className?: string;
 }
+
+/** Corner-icon badge size in QR modules — uniform across every eye style. */
+const CORNER_ICON_BOX = 2.3;
 
 /** Embed an SVG icon component (lucide / simple-icons, 24x24 viewBox) as pure vector
  *  <svg> inside the QR <svg> — never <foreignObject>, which rasterizes its HTML subtree
@@ -112,6 +115,8 @@ export function QRCode({
     ["bl", finderOrigin + 3.5, total - finderOrigin - 3.5],
   ];
   const centerBadgeSize = Math.round(pureModules * 0.24 * 10) / 10;
+  const centerBadgeRectWidth = centerBadgeSize * 1.15;
+  const centerBadgeRounded = iconShape === "rounded" || iconShape === "roundedRect";
   const legacyMatrix = dotStyle === "square" && eyeStyle === "square" && eyeColor === undefined;
   const { dataPath, finderD } = useMemo(() => {
     if (legacyMatrix) return { dataPath: "", finderD: "" };
@@ -168,7 +173,7 @@ export function QRCode({
         </g>
       )}
       {cornerIcon !== undefined
-        ? finderCenters.map(([pos, cx, cy]) => svgIconGroup(cornerIcon, `finder-${pos}`, cx, cy, 2.3))
+        ? finderCenters.map(([pos, cx, cy]) => svgIconGroup(cornerIcon, `finder-${pos}`, cx, cy, CORNER_ICON_BOX))
         : null}
       {icon !== undefined ? (
         <g key="center-icon">
@@ -178,9 +183,9 @@ export function QRCode({
             <rect
               fill={badgeBg}
               height={centerBadgeSize}
-              rx={centerBadgeSize * 0.28}
-              width={centerBadgeSize}
-              x={total / 2 - centerBadgeSize / 2}
+              rx={centerBadgeRounded ? centerBadgeSize * 0.24 : undefined}
+              width={centerBadgeRectWidth}
+              x={total / 2 - centerBadgeRectWidth / 2}
               y={total / 2 - centerBadgeSize / 2}
             />
           )}

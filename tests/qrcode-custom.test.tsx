@@ -88,7 +88,7 @@ describe("QRCode customization", () => {
     expect(container.querySelector("svg")?.getAttribute("viewBox")).toBe(`0 0 ${qTotal} ${qTotal}`);
   });
 
-  it("renders cornerIcon as pure vector svg groups centered inside the intact 3x3 finder cores", () => {
+  it("renders cornerIcon as pure vector svg groups centered over the intact 3x3 finder cores", () => {
     const { container } = render(<QRCode cornerIcon={<Wifi color="#07C160" />} margin={2} value={value} />);
     const total = encode(value, { ecc: "H" }).size + 4;
     const origin = 3; // margin (2) + uqr border (1)
@@ -117,13 +117,41 @@ describe("QRCode customization", () => {
     expect(hasModule(total - origin - 1, origin)).toBe(true);
   });
 
-  it("uses rounded rect badges for center icon when iconShape is rounded and circle badges by default", () => {
-    const { container, rerender } = render(<QRCode icon={<Wifi />} value={value} />);
-    expect(container.querySelector("svg > g > circle")).not.toBeNull();
+  it("keeps one uniform cornerIcon size across custom eye styles", () => {
+    const { container, rerender } = render(
+      <QRCode cornerIcon={<Wifi color="#07C160" />} eyeStyle="diamond" value={value} />,
+    );
+    const center = 3 + 3.5; // default margin 2 + uqr border 1, finder centre
+    const box = 2.3;
+    const expected = `translate(${center - box / 2} ${center - box / 2}) scale(${box / 24})`;
+    const groups = Array.from(container.querySelectorAll("svg > g > svg")).map((s) => s.parentElement);
+    expect(groups.some((g) => g?.getAttribute("transform") === expected)).toBe(true);
 
-    rerender(<QRCode icon={<Wifi />} iconShape="rounded" value={value} />);
+    rerender(<QRCode cornerIcon={<Wifi color="#07C160" />} eyeStyle="circleBold" value={value} />);
+    const groups2 = Array.from(container.querySelectorAll("svg > g > svg")).map((s) => s.parentElement);
+    expect(groups2.some((g) => g?.getAttribute("transform") === expected)).toBe(true);
+  });
+
+  it("renders center icon with a bg-colored backing badge by default and supports transparent / rounded badges", () => {
+    const { container, rerender } = render(<QRCode bg="#fff" icon={<Wifi />} value={value} />);
+    const circle = container.querySelector("svg > g > circle");
+    expect(circle).not.toBeNull();
+    expect(circle?.getAttribute("fill")).toBe("#fff");
+
+    rerender(<QRCode bg="#fff" icon={<Wifi />} iconBadgeBg="transparent" value={value} />);
+    expect(container.querySelector("svg > g > circle")?.getAttribute("fill")).toBe("transparent");
+
+    rerender(<QRCode bg="#fff" icon={<Wifi />} iconBadgeBg="#123456" iconShape="roundedRect" value={value} />);
     expect(container.querySelector("svg > g > circle")).toBeNull();
-    expect(container.querySelector("svg > g > rect[rx]")).not.toBeNull();
+    const roundedRect = container.querySelector("svg > g > rect[rx]");
+    expect(roundedRect?.getAttribute("fill")).toBe("#123456");
+    expect(Number(roundedRect?.getAttribute("width"))).toBeGreaterThan(Number(roundedRect?.getAttribute("height")));
+
+    rerender(<QRCode bg="#fff" icon={<Wifi />} iconBadgeBg="#123456" iconShape="rect" value={value} />);
+    expect(container.querySelector("svg > g > rect[rx]")).toBeNull();
+    const sharpRect = container.querySelector("svg > g:last-child > rect");
+    expect(sharpRect?.getAttribute("fill")).toBe("#123456");
+    expect(Number(sharpRect?.getAttribute("width"))).toBeGreaterThan(Number(sharpRect?.getAttribute("height")));
   });
 
   it("clones vector icon svg into the LightboxRoot stage svg and supports size-full layout sizing", () => {

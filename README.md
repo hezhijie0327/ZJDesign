@@ -76,8 +76,8 @@ import { Tape } from "@hezhijie0327/zjdesign/paper";
 - **`eyeStyle`**：码眼（三个定位角）形状，默认 `"square"`；13 种：`square`（方正）、`rounded`（圆角）、`roundedBold`（粗圆角）、`roundedMedium`（中圆角）、`roundedThin`（细圆角）、`circleBold`（粗圆形）、`circleThin`（细圆形）、`diamond`（菱形）、`star`（星形）、`bubble`（气泡）、`eye`（眼睛）、`singleRound`（单圆角）、`fourEye`（四码眼）。可用 `QRCODE_EYE_STYLES` 遍历全部取值。
 - **`eyeColor`**：码眼独立颜色（默认跟随 `color`）；与任意码点/码眼形状组合都只输出纯矢量 `<path>`，灯箱放大后依然清晰。
 - **`version`**：固定码版本 `1–40`（载荷放不下时自动回退到自动版本）。
-- **`cornerIcon`**：把图标居中放进三个定位角的 3×3 黑色方块内（保留完整标准定位角、不加额外底色圆片）——传与深色底对比明显的品牌色图标（如绿色 / 蓝色 / 亮琥珀色图标）即可得到官方收款码风格。
-- **`icon`**：在码中心放一枚带底托的徽标（`iconShape: "circle" | "rounded"` 选圆底或圆角方底，`iconBadgeBg` 指定底托色，默认 `bg`）。
+- **`cornerIcon`**：把图标叠加在三个定位角的 3×3 黑色内芯正中（保留完整标准定位角，各码眼形状下图标尺寸统一为 2.3 模块）——传与深色内芯对比明显的品牌色图标即可得到品牌收款码风格。
+- **`icon`**：在码中心放一枚带底托的徽标（默认底托色跟随 `bg`，`iconShape` 支持 `"circle"` 圆形 / `"roundedRect"` 圆角矩形 / `"rect"` 矩形（兼容旧别名 `"rounded"`），`iconBadgeBg` 可改底托色，传 `"transparent"` 则为透明底托）。
 - **`ecc`**：纠错等级 `"L" | "M" | "Q" | "H"`；未显式指定时无图标默认 `"M"`、带 `icon` / `cornerIcon` 自动默认 `"H"`。
 - **`wifiQrValue({ ssid, password, encryption?, hidden?, identity?, anonymousIdentity?, eapMethod?, phase2Method?, domain? })`**：生成 ZXing 协议的 Wi-Fi 扫码联网字符串（自动按规范转义 `\ ; , : "`），直接传给 `value`。
   - 个人网：`encryption` 支持 `"WPA" | "WPA2/WPA3" | "WPA3" | "WEP" | "nopass"`（缺省按有无密码推断）；`WPA3` / `WPA2/WPA3` 按 WPA3 规范统一输出 `T:WPA`，由路由器协商 SAE。
