@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { ExternalLink, ImageOff, Search } from "lucide-react";
+import { ExternalLink, ImageOff } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../atoms/Button/Button.tsx";
 import { Image } from "../atoms/Image/Image.tsx";
 import { ClampReveal } from "../elements/ClampReveal/ClampReveal.tsx";
+import { SuggestionChip } from "../elements/SuggestionChip/SuggestionChip.tsx";
 import { useZjT } from "../i18n/context.tsx";
 import { newTabLinkProps } from "../lib/url.ts";
 import type { LightboxItem } from "../media/Lightbox.tsx";
 import { LightboxViewer } from "../media/Lightbox.tsx";
 import { cn } from "../styles/cn.ts";
-import { PAPER_CARD, PILL } from "../styles/fragments.ts";
+import { PAPER_CARD } from "../styles/fragments.ts";
 import type { GlobalData, InfoboxData } from "./types.ts";
 
 /** Collapsed infobox preview height (the old max-h-72 clamp). */
@@ -171,17 +172,14 @@ export function Infobox({
                 </h4>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {topic.suggestions.map((suggestion) => (
-                    <Button
-                      className={cn(PILL, "hover:bg-accent-soft hover:text-accent")}
+                    <SuggestionChip
                       key={suggestion}
                       onClick={() => {
                         onSearch(suggestion);
                       }}
-                      variant="bare"
                     >
-                      <Search aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
                       {suggestion}
-                    </Button>
+                    </SuggestionChip>
                   ))}
                 </div>
               </div>

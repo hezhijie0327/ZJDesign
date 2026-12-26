@@ -1,20 +1,14 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SuggestionsBox } from "../src/results/SuggestionsBox.tsx";
 import type { SearchPageData } from "../src/results/types.ts";
 
 afterEach(() => {
-  cleanupTest();
+  cleanup();
 });
 
-import { cleanup } from "@testing-library/react";
-
-function cleanupTest() {
-  cleanup();
-}
-
-describe("SuggestionsBox unified on FollowUp", () => {
-  it("renders FollowUp outline chips without scroll pager buttons and submits raw query q on click", () => {
+describe("SuggestionsBox", () => {
+  it("renders a single-row horizontal strip with persistent pager buttons and submits raw query q on click", () => {
     const onSearch = vi.fn();
     const data = {
       suggestions: [
@@ -23,11 +17,12 @@ describe("SuggestionsBox unified on FollowUp", () => {
       ],
     } as unknown as SearchPageData;
     const { container } = render(<SuggestionsBox data={data} onSearch={onSearch} />);
-    expect(screen.queryByRole("button", { name: "previous_page" })).toBeNull();
-    const buttons = screen.getAllByRole("button");
-    expect(buttons).toHaveLength(2);
-    expect(container.querySelector(".overflow-x-auto")).toBeNull();
-    fireEvent.click(buttons[1] as HTMLButtonElement);
+    expect(screen.getByRole("button", { name: "Previous page" })).toBeInstanceOf(HTMLButtonElement);
+    expect(screen.getByRole("button", { name: "Next page" })).toBeInstanceOf(HTMLButtonElement);
+    expect(container.querySelector(".overflow-x-auto")).not.toBeNull();
+    const chipButtons = container.querySelectorAll(".overflow-x-auto > button");
+    expect(chipButtons).toHaveLength(2);
+    fireEvent.click(chipButtons[1] as HTMLButtonElement);
     expect(onSearch).toHaveBeenCalledWith("marker pen price");
   });
 

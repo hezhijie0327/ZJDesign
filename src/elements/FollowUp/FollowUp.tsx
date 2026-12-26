@@ -1,9 +1,9 @@
-import { CornerDownRight, MessageCircleQuestion, Repeat2 } from "lucide-react";
+import { CornerDownRight, Repeat2 } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "../../atoms/Button/Button.tsx";
 import { cn } from "../../styles/cn.ts";
-import { OUTLINE_PILL } from "../../styles/fragments.ts";
+import { SuggestionChip } from "../SuggestionChip/SuggestionChip.tsx";
 
 export interface FollowUpProps {
   /** The suggested follow-up questions (visible labels) */
@@ -80,17 +80,9 @@ export function FollowUp({
   return (
     <div className={cn("flex flex-wrap gap-2", className)}>
       {questions.map((question, index) => (
-        <Button
-          variant="bare"
-          className={cn(OUTLINE_PILL, "bg-transparent px-3 py-1.5 font-normal")}
-          disabled={disabled}
-          key={question}
-          onClick={() => onPick(question, index)}
-          type="button"
-        >
-          <MessageCircleQuestion aria-hidden="true" className="size-3.5 text-ink-3" />
+        <SuggestionChip disabled={disabled} key={question} onClick={() => onPick(question, index)}>
           {question}
-        </Button>
+        </SuggestionChip>
       ))}
     </div>
   );
