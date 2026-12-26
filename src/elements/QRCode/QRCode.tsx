@@ -32,8 +32,10 @@ export interface QRCodeProps {
   ecc?: "L" | "M" | "Q" | "H";
   /** Force a QR symbol version 1–40 (falls back to auto when the payload doesn't fit) */
   version?: number;
-  /** Data-module shape (default "square"; curated "square" | "rounded" | "dots" | "grid") */
+  /** Base dot primitive (default "square"; curated "square" | "rounded" | "circle") */
   dotStyle?: QRCodeDotStyle;
+  /** How adjacent dots relate (default true = liquid-fused; false = independent dots with golden gutters) */
+  dotFusion?: boolean;
   /** Finder-pattern shape (default "square"; curated "square" | "rounded" | "circle") */
   eyeStyle?: QRCodeEyeStyle;
   /** Finder-pattern ink color (defaults to color) */
@@ -106,9 +108,10 @@ function svgIconGroup(icon: ReactNode, key: string, cx: number, cy: number, box:
 }
 
 /** QRCode: token-colored ink on cotton paper (default var(--ink) on var(--paper)),
- *  4-module ISO quiet zone and φ-derived radii. Style geometry is curated to four
- *  dot styles and four shared-geometry eye styles; data, format, timing and
- *  alignment modules all derive from the selected dotStyle's shape family.
+ *  4-module ISO quiet zone and φ-derived radii. Style geometry is curated to three
+ *  base dot primitives crossed with separate vs liquid-fused modes, plus three matching
+ *  eye styles; data, format and timing modules derive from dotStyle + dotFusion (one intrinsic dot size, bridges only when fused) while
+ *  alignment bullseyes keep ISO 1:1:1:1:1 crosshair runs in dotStyle's corner language.
  *  Icons ride
  *  inside the same SVG so LightboxRoot cloning keeps them. */
 export function QRCode({
@@ -120,6 +123,7 @@ export function QRCode({
   ecc,
   version,
   dotStyle = "square",
+  dotFusion = true,
   eyeStyle = "square",
   eyeColor,
   alignmentColor,
@@ -173,9 +177,7 @@ export function QRCode({
   // modules are omitted with a 1/φ² halo, never merely painted over by a sticker.
   const hasCenterIcon = icon !== undefined;
   const badgeClearHalf = centerBadgeSize / 2 + BADGE_HALO;
-  const legacyMatrix = dotStyle === "square" && eyeStyle === "square" && eyeColor === undefined;
   const { dataPath, alignD, alignOrigins, finderD } = useMemo(() => {
-    if (legacyMatrix) return { dataPath: "", alignD: "", alignOrigins: [] as Array<[number, number]>, finderD: "" };
     const n = pureModules;
     const inClearing = (x: number, y: number) =>
       hasCenterIcon && inBadgePocket(x, y, pureModules, badgeClearHalf, iconShape);
@@ -200,7 +202,7 @@ export function QRCode({
       .filter(([x, y]) => !inClearing(x + 2, y + 2))
       .map(([x, y]) => [finderOrigin + x, finderOrigin + y] as [number, number]);
     return {
-      dataPath: dotStylePath(dotStyle, moduleGrid, finderOrigin, finderOrigin),
+      dataPath: dotStylePath(dotStyle, moduleGrid, finderOrigin, finderOrigin, dotFusion),
       alignD: alignmentPathD(dotStyle),
       alignOrigins,
       finderD: finderPathD(eyeStyle),
@@ -210,9 +212,9 @@ export function QRCode({
     types,
     pureModules,
     dotStyle,
+    dotFusion,
     eyeStyle,
     finderOrigin,
-    legacyMatrix,
     hasCenterIcon,
     badgeClearHalf,
     iconShape,
@@ -230,52 +232,26 @@ export function QRCode({
       width={size}
     >
       <rect fill={bg} height={total} width={total} />
-      {legacyMatrix ? (
-        <g shapeRendering="crispEdges">
-          {cells.map((row, y) =>
-            row.map((on, x) =>
-              on &&
-              !(
-                hasCenterIcon &&
-                x >= 1 &&
-                y >= 1 &&
-                inBadgePocket(x - 1, y - 1, pureModules, badgeClearHalf, iconShape)
-              ) ? (
-                <rect fill={color} height={1.02} key={`${x}-${y}`} width={1.02} x={x + margin} y={y + margin} />
-              ) : null,
-            ),
-          )}
-        </g>
-      ) : (
-        <g>
-          {dataPath ? (
-            <path d={dataPath} fill={color} shapeRendering={dotStyle === "square" ? "crispEdges" : undefined} />
-          ) : null}
-          {alignOrigins.length > 0 ? (
-            <g data-alignment="" fillRule={dotStyle === "dots" ? "evenodd" : "nonzero"}>
-              {alignOrigins.map(([x, y]) => (
-                <path
-                  d={alignD}
-                  fill={alignFill}
-                  key={`align-${x}-${y}`}
-                  shapeRendering={dotStyle === "square" ? "crispEdges" : undefined}
-                  transform={`translate(${x} ${y})`}
-                />
-              ))}
-            </g>
-          ) : null}
-          {finderCenters.map(([pos, cx, cy]) => (
-            <path
-              d={finderD}
-              fill={finderFill}
-              fillRule="evenodd"
-              key={`finder-${pos}`}
-              shapeRendering={eyeStyle === "square" ? "crispEdges" : undefined}
-              transform={`translate(${cx - 3.5} ${cy - 3.5})`}
-            />
-          ))}
-        </g>
-      )}
+      <g>
+        {dataPath ? <path d={dataPath} fill={color} /> : null}
+        {alignOrigins.length > 0 ? (
+          <g data-alignment="" fillRule="evenodd">
+            {alignOrigins.map(([x, y]) => (
+              <path d={alignD} fill={alignFill} key={`align-${x}-${y}`} transform={`translate(${x} ${y})`} />
+            ))}
+          </g>
+        ) : null}
+        {finderCenters.map(([pos, cx, cy]) => (
+          <path
+            d={finderD}
+            fill={finderFill}
+            fillRule="evenodd"
+            key={`finder-${pos}`}
+            shapeRendering={eyeStyle === "square" ? "crispEdges" : undefined}
+            transform={`translate(${cx - 3.5} ${cy - 3.5})`}
+          />
+        ))}
+      </g>
       {cornerIcon !== undefined
         ? visibleCorners.map(([pos, cx, cy]) => svgIconGroup(cornerIcon, `finder-${pos}`, cx, cy, CORNER_ICON_BOX))
         : null}

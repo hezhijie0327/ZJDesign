@@ -17,73 +17,140 @@ afterEach(() => {
 });
 
 const value = "https://zj.design/qr";
+const SAMPLE_GRID = [
+  [true, true, false, true],
+  [false, true, true, false],
+  [true, false, true, true],
+  [false, true, false, true],
+];
 
-describe("QRCode curated dot/eye styles", () => {
-  it("curates four dot styles and four shared-geometry eye styles and keeps the default square/squares legacy renderer", () => {
+describe("QRCode 3x2 dot primitives and matching eye styles", () => {
+  it("curates three base dot styles and three matching eye styles rendered purely as vector paths", () => {
     const { container } = render(<QRCode value={value} />);
-    expect(container.querySelector("svg path")).toBeNull();
-    expect(container.querySelectorAll("svg > g[shape-rendering='crispEdges'] > rect").length).toBeGreaterThan(0);
-    expect(QRCODE_DOT_STYLES).toEqual(["square", "rounded", "dots", "grid"]);
-    expect(QRCODE_EYE_STYLES).toEqual(["square", "rounded", "circle", "tile"]);
+    expect(container.querySelectorAll("svg > rect")).toHaveLength(1); // ground rect only
+    expect(container.querySelector("svg > g > path:not([fill-rule])")).not.toBeNull();
+    expect(container.querySelectorAll('svg > g > path[fill-rule="evenodd"]')).toHaveLength(3);
+    expect(QRCODE_DOT_STYLES).toEqual(["square", "rounded", "circle"]);
+    expect(QRCODE_EYE_STYLES).toEqual(["square", "rounded", "circle"]);
   });
 
-  it("renders every dot style and eye style as pure vector SVG with three finder paths", () => {
+  it("renders every dot style × dotFusion × eyeStyle combination as pure vector SVG with three finder paths", () => {
     for (const dotStyle of QRCODE_DOT_STYLES) {
-      const { container, unmount } = render(<QRCode dotStyle={dotStyle} eyeColor="#f00" value={value} />);
-      expect(container.querySelector("svg path")).not.toBeNull();
-      expect(container.querySelector("foreignObject")).toBeNull();
-      unmount();
-    }
-    for (const eyeStyle of QRCODE_EYE_STYLES) {
-      const { container, unmount } = render(<QRCode eyeColor="#f00" eyeStyle={eyeStyle} value={value} />);
-      const finders = container.querySelectorAll('svg path[fill-rule="evenodd"]');
-      expect(finders).toHaveLength(3);
-      for (const finder of finders) {
-        expect(finder.getAttribute("fill")).toBe("#f00");
-        expect(finder.getAttribute("d")).toBeTruthy();
+      for (const dotFusion of [false, true]) {
+        for (const eyeStyle of QRCODE_EYE_STYLES) {
+          const { container, unmount } = render(
+            <QRCode dotFusion={dotFusion} dotStyle={dotStyle} eyeColor="#f00" eyeStyle={eyeStyle} value={value} />,
+          );
+          expect(container.querySelector("svg > g > path:not([fill-rule])")).not.toBeNull();
+          expect(container.querySelector("foreignObject")).toBeNull();
+          expect(container.querySelectorAll('svg > g > path[fill-rule="evenodd"]')).toHaveLength(3);
+          unmount();
+        }
       }
-      unmount();
     }
   });
 
-  it("derives eye radii from shared dot constants and golden partitions for dot tiles", () => {
-    // `rounded` eye derives from ROUNDED_DOT_RADIUS = 0.5: outer R = 3r = 1.5, concentric hole r = 0.5
-    // (corner centers both at 1 + r = 1.5), pupil radius = r = 0.5.
+  it("keeps intrinsic dot size and silhouette IDENTICAL between fusion modes — fusion only adds bridges", () => {
+    for (const style of QRCODE_DOT_STYLES) {
+      // Isolated module byte-identical whether fusion is on or off
+      const sepOne = dotStylePath(style, [[true]], 0, 0, false);
+      const fusOne = dotStylePath(style, [[true]], 0, 0, true);
+      expect(fusOne).toBe(sepOne);
+
+      // Universal invariant: separate dot subpaths are an exact prefix of fused output
+      const sep = dotStylePath(style, SAMPLE_GRID, 4, 4, false);
+      const fused = dotStylePath(style, SAMPLE_GRID, 4, 4, true);
+      expect(fused.startsWith(sep)).toBe(true);
+      expect(fused.length).toBeGreaterThan(sep.length);
+    }
+  });
+
+  it("uses master dot scale DOT_SCALE = 1/sqrt(phi) and exact per-primitive dot sizes", () => {
+    // square: side = 1/√φ ≈ 0.786, inset ≈ 0.107 → module area ratio = 1/φ ≈ 61.8%
+    expect(dotStylePath("square", [[true]], 0, 0, false)).toBe("M0.107 0.107h0.786v0.786h-0.786Z");
+
+    // rounded: same 0.786 side with golden corner radius d/(2φ) ≈ 0.243
+    const rDot = dotStylePath("rounded", [[true]], 0, 0, false);
+    expect(rDot.startsWith("M0.35 0.107")).toBe(true);
+    expect(rDot).toContain("A0.243 0.243");
+
+    // circle: radius 1/φ² ≈ 0.382 (diameter 0.764 ≈ 97% of square side)
+    expect(dotStylePath("circle", [[true]], 0, 0, false)).toContain("a0.382 0.382");
+  });
+
+  it("fuses dense square/rounded clusters solidly (2x2 crossroads filled, outer silhouette unchanged) and supports non-square grids", () => {
+    // 2×2 all-dark block fills its interior 1×1 crossroads square
+    const sq2x2 = dotStylePath(
+      "square",
+      [
+        [true, true],
+        [true, true],
+      ],
+      0,
+      0,
+      true,
+    );
+    expect(sq2x2).toContain("M0.5 0.5h1v1h-1Z");
+    // Without a 2×2 diagonal block, no crossroads square is emitted
+    const lShape = dotStylePath(
+      "square",
+      [
+        [true, true],
+        [true, false],
+      ],
+      0,
+      0,
+      true,
+    );
+    expect(lShape).not.toContain("h1v1h-1Z");
+    // Non-square rectangular grid emits every dark module (no grid.length column bug)
+    expect((dotStylePath("square", [[true, true, true]], 0, 0, false).match(/M/g) ?? []).length).toBe(3);
+  });
+
+  it("emits smooth G1-tangent liquid bridges only between adjacent circle dots when fused", () => {
+    const lone = dotStylePath("circle", [[true]], 0, 0, true);
+    expect(lone).toContain("a0.382 0.382");
+    expect(lone).not.toContain("L"); // isolated circle: zero bridges
+
+    const rowPair = dotStylePath("circle", [[true, true]], 0, 0, true);
+    const colPair = dotStylePath("circle", [[true], [true]], 0, 0, true);
+    expect(rowPair).toContain("A0.191 0.191"); // concave fillet arcs
+    expect(rowPair).toContain("L");
+    expect(colPair).toContain("A0.191 0.191");
+  });
+
+  it("derives eye radii from shared dot constants and golden proportions", () => {
     const rounded = finderPathD("rounded");
     expect(rounded.startsWith("M1.5 0")).toBe(true);
     expect(rounded).toContain("M1.5 1");
     expect(rounded).toContain("A0.5 0.5");
-    expect(rounded).toContain("M2.5 2"); // pupil roundedRect starts at x + r = 2 + 0.5
+    expect(rounded).toContain("M2.5 2");
 
-    // `circle` eye (dots companion): concentric outer 3.5 / hole 2.5 circles and φ^(2/3) pupil radius (1.378)
     const circle = finderPathD("circle");
     expect(circle.match(/a/g)).toHaveLength(6); // 3 circles × 2 arc segments
     expect(circle).toContain("a1.378 1.378");
     expect(circle).toContain("a2.5 2.5");
     expect(circle).toContain("a3.5 3.5");
 
-    // `tile` eye (grid companion): outer R = 7/(2φ) ≈ 2.165, core starts at 2 + 3/(2φ) ≈ 2.927
-    const tile = finderPathD("tile");
-    expect(tile.startsWith(`M${Number((7 / (2 * 1.61803398875)).toFixed(3))} 0`)).toBe(true);
-    expect(tile).toContain(`M${Number((2 + 3 / (2 * 1.61803398875)).toFixed(3))} 2`);
-
-    // Dots: radius 1/φ² = 0.382, leaving a 1/φ³ gutter between centers.
-    expect(dotStylePath("dots", [[true]], 0, 0)).toContain("a0.382 0.382");
-    // Grid: tile side 1/φ = 0.618 centered in the 1-module cell (inset 0.191).
-    const gridTile = dotStylePath("grid", [[true]], 0, 0);
-    expect(gridTile.startsWith("M0.382 0.191")).toBe(true);
-    expect(gridTile).toContain("H0.618");
-    expect(gridTile).toContain("A0.191 0.191");
+    expect(finderPathD("square")).toBe("M0 0H7V7H0V0ZM1 1H6V6H1V1ZM2 2H5V5H2V2Z");
   });
 
-  it("suppresses finder modules from the data path and draws custom colored finders at the three corners", () => {
+  it("suppresses finder modules from data path and draws custom colored finders at the three corners", () => {
     const { container } = render(
-      <QRCode color="#111" dotStyle="dots" eyeColor="#0a0" eyeStyle="rounded" margin={2} value={value} />,
+      <QRCode
+        color="#111"
+        dotFusion={false}
+        dotStyle="circle"
+        eyeColor="#0a0"
+        eyeStyle="rounded"
+        margin={2}
+        value={value}
+      />,
     );
     const data = container.querySelector("svg > g > path:not([fill-rule])");
     expect(data?.getAttribute("fill")).toBe("#111");
     expect(data?.getAttribute("d")).toContain("a");
-    const finders = Array.from(container.querySelectorAll('svg path[fill-rule="evenodd"]'));
+    const finders = Array.from(container.querySelectorAll('svg > g > path[fill-rule="evenodd"]'));
     expect(finders).toHaveLength(3);
     const expectedOrigins = [
       "translate(3 3)",
@@ -91,52 +158,55 @@ describe("QRCode curated dot/eye styles", () => {
       `translate(3 ${encode(value, { ecc: "M" }).size - 2 - 4})`,
     ];
     expect(finders.map((f) => f.getAttribute("transform")).sort()).toEqual(expectedOrigins.sort());
-    expect(container.querySelector("foreignObject")).toBeNull();
   });
 
-  it("derives data/format/timing and alignment bullseyes from dotStyle with exact dot-scale proportions", () => {
+  it("derives alignment bullseyes from dotStyle in ISO 1:1 crosshair proportions and supports alignmentColor", () => {
     const longValue = `https://zj.design/${"functional-pattern".repeat(3)}`;
     const { container, rerender } = render(
-      <QRCode color="#111" dotStyle="dots" eyeColor="#b00" eyeStyle="circle" margin={2} value={longValue} />,
-    );
-    const modulePath = container.querySelector("svg > g > path:not([fill-rule])");
-    const d = modulePath?.getAttribute("d") ?? "";
-    expect(d).toContain("a");
-    expect(d).not.toContain("h1.02");
-    const bullseyes = container.querySelectorAll("svg > g > g[data-alignment] > path");
-    expect(bullseyes.length).toBeGreaterThan(0);
-    const alignD = bullseyes[0]?.getAttribute("d") ?? "";
-    expect(alignD).toBe(alignmentPathD("dots"));
-    expect(alignD).toContain("a0.382 0.382"); // core circle radius == data dot radius 1/φ²
-    expect(bullseyes[0]?.getAttribute("fill")).toBe("#111"); // defaults to module ink
-    expect(container.querySelectorAll('svg path[fill-rule="evenodd"]')).toHaveLength(3); // only finders carry fill-rule on path
-
-    rerender(
       <QRCode
-        alignmentColor="var(--accent)"
         color="#111"
-        dotStyle="dots"
+        dotFusion={false}
+        dotStyle="circle"
         eyeColor="#b00"
         eyeStyle="circle"
         margin={2}
         value={longValue}
       />,
     );
-    const tinted = container.querySelectorAll("svg > g > g[data-alignment] > path");
-    expect(tinted[0]?.getAttribute("fill")).toBe("var(--accent)");
-    expect(container.querySelector("svg > g > path:not([fill-rule])")?.getAttribute("fill")).toBe("#111");
+    const alignGroup = container.querySelector("svg > g > g[data-alignment]");
+    expect(alignGroup?.getAttribute("fill-rule")).toBe("evenodd"); // same evenodd rule for all 3 families
+    const bullseyes = container.querySelectorAll("svg > g > g[data-alignment] > path");
+    expect(bullseyes.length).toBeGreaterThan(0);
+    expect(bullseyes[0]?.getAttribute("d")).toBe(alignmentPathD("circle"));
+    expect(bullseyes[0]?.getAttribute("fill")).toBe("#111"); // defaults to module ink
+    expect(container.querySelectorAll('svg path[fill-rule="evenodd"]')).toHaveLength(3); // only finders carry fill-rule on <path>
 
-    rerender(<QRCode dotStyle="grid" eyeStyle="tile" margin={2} value={longValue} />);
-    expect(container.querySelector("svg > g > g[data-alignment] > path")?.getAttribute("d")).toBe(
-      alignmentPathD("grid"),
+    rerender(
+      <QRCode
+        alignmentColor="var(--ok)"
+        color="#111"
+        dotFusion={false}
+        dotStyle="circle"
+        eyeColor="#b00"
+        eyeStyle="circle"
+        margin={2}
+        value={longValue}
+      />,
     );
+    expect(container.querySelector("svg > g > g[data-alignment] > path")?.getAttribute("fill")).toBe("var(--ok)");
+    expect(container.querySelector("svg > g > path:not([fill-rule])")?.getAttribute("fill")).toBe("#111");
   });
 
-  it("alignmentPathD and bullseyeOrigins build dot-scale bullseyes at exact 5×5 origins", () => {
-    expect(alignmentPathD("dots")).toContain("a1.736 1.736"); // inner hole radius 2.5 - 2/φ²
-    expect(alignmentPathD("dots")).toContain("a0.382 0.382"); // center dot radius = data dot radius
-    expect(alignmentPathD("rounded")).toContain("A");
-    expect(alignmentPathD("grid")).toContain("A");
+  it("alignmentPathD keeps ISO 1:1:1:1:1 crosshair widths in each family's corner language", () => {
+    // Concentric circles 2.5 / 1.5 / 0.5 → ring 1 module, gap 1 module, core 1 module
+    expect(alignmentPathD("circle")).toContain("a2.5 2.5");
+    expect(alignmentPathD("circle")).toContain("a1.5 1.5");
+    expect(alignmentPathD("circle")).toContain("a0.5 0.5");
+    // Rounded-square bullseye: outer r = 1 on 5×5, square hole at (1,1), rounded-square center r ≈ 0.243 (never r = 0.5 circle)
+    expect(alignmentPathD("rounded").startsWith("M1 0")).toBe(true);
+    expect(alignmentPathD("rounded")).toContain("M1 1H4V4H1V1Z");
+    expect(alignmentPathD("rounded")).toContain("A0.243 0.243");
+    expect(alignmentPathD("square").startsWith("M0 0H5")).toBe(true);
     expect(
       bullseyeOrigins([
         [false, false],
@@ -153,7 +223,7 @@ describe("QRCode curated dot/eye styles", () => {
     const { container } = render(<QRCode color="#111" eyeColor="#c00" value={value} />);
     const data = container.querySelector("svg > g > path:not([fill-rule])");
     expect(data?.getAttribute("fill")).toBe("#111");
-    const finders = Array.from(container.querySelectorAll('svg path[fill-rule="evenodd"]'));
+    const finders = Array.from(container.querySelectorAll('svg > g > path[fill-rule="evenodd"]'));
     expect(finders).toHaveLength(3);
     for (const finder of finders) {
       expect(finder.getAttribute("fill")).toBe("#c00");
@@ -175,7 +245,7 @@ describe("QRCode curated dot/eye styles", () => {
   it("clones styled dot/eye paths into the LightboxRoot stage svg", () => {
     const { container } = render(
       <LightboxRoot>
-        <QRCode lightbox dotStyle="dots" eyeColor="#07C160" eyeStyle="rounded" value={value} />
+        <QRCode lightbox dotFusion={false} dotStyle="circle" eyeColor="#07C160" eyeStyle="rounded" value={value} />
       </LightboxRoot>,
     );
     fireEvent.click(container.querySelector("[data-zjs-figure] svg") as SVGElement);

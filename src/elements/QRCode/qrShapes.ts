@@ -1,35 +1,42 @@
-/** Curated geometric path builders for QRCode — four dot styles and three eye
- *  styles chosen for the ZJ warm-paper / carbon-ink / amber-gold language rather
- *  than an exhaustive novelty catalogue. Radii and module partitions derive from
- *  φ (mirrors `--phi` in tokens.css) in QR module units. Pure string helpers —
- *  no React, no DOM. */
+/** Curated geometric path builders for QRCode — three base dot primitives crossed
+ *  with two connection modes (separate vs fused) and three matching eye archetypes
+ *  in the ZJ warm-paper / carbon-ink / amber-gold language. A dot's own silhouette
+ *  and size NEVER depend on fusion: dotFusion only adds connectors between adjacent
+ *  dots. Radii and module partitions derive from φ (mirrors `--phi` in tokens.css)
+ *  in QR module units. All data/bridge subpaths wind clockwise-positive so `nonzero`
+ *  fill unions them cleanly. Pure string helpers — no React, no DOM. */
 
-export const QRCODE_DOT_STYLES = ["square", "rounded", "dots", "grid"] as const;
+export const QRCODE_DOT_STYLES = ["square", "rounded", "circle"] as const;
 
 export type QRCodeDotStyle = (typeof QRCODE_DOT_STYLES)[number];
 
-export const QRCODE_EYE_STYLES = ["square", "rounded", "circle", "tile"] as const;
+export const QRCODE_EYE_STYLES = ["square", "rounded", "circle"] as const;
 
 export type QRCodeEyeStyle = (typeof QRCODE_EYE_STYLES)[number];
 
-/** Golden ratio φ = 1.61803398875 and its exact negative powers. */
+/** Golden ratio φ = 1.61803398875 and its negative powers. */
 const PHI = 1.61803398875;
-/** 1/φ = φ − 1 ≈ 0.618 (major segment of a 1-module span). */
 const INV_PHI = 1 / PHI;
-/** 1/φ² = 1 − 1/φ ≈ 0.382 (minor segment of a 1-module span). */
 const INV_PHI_SQ = 1 / (PHI * PHI);
 
-/** Shared dot geometry constants — dotStylePath and finderPathD reference the SAME
- *  values so paired dot and eye styles derive from one source, never drift apart. */
-/** `rounded` capsule corner radius on a 1×1 module (modules fuse into 0.5 capsule ends). */
-const ROUNDED_DOT_RADIUS = 0.5;
-/** `dots` circle radius (1/φ²). */
+/** Shared geometry constants — dotModuleD, finderPathD and alignmentPathD reference
+ *  these values so dot, eye and alignment families derive from one source. */
+/** Master dot scale DOT_SCALE = 1/√φ ≈ 0.786 — square side whose module area ratio is
+ *  DOT_SCALE² = 1/φ ≈ 61.8% (golden area partition inside the 52%–78% robust ink sweet spot). */
+const DOT_SCALE = 1 / Math.sqrt(PHI);
+/** Centering inset of a dot inside its 1×1 cell = half the 1 − 1/√φ gutter (~0.107). */
+const DOT_SCALE_INSET = (1 - DOT_SCALE) / 2;
+/** `rounded` dot corner radius = DOT_SCALE / (2φ) (golden corner-to-side ratio 1/(2φ) ≈ 0.243). */
+const DOT_CORNER_RADIUS = DOT_SCALE / (2 * PHI);
+/** `circle` dot radius = 1/φ² ≈ 0.382 (diameter 0.764 ≈ 97% of DOT_SCALE square side). */
 const DOT_RADIUS = INV_PHI_SQ;
-/** `grid` tile side (1/φ) and centering inset (half the 1/φ² gutter). */
-const GRID_TILE_SIDE = INV_PHI;
-const GRID_TILE_INSET = (1 - GRID_TILE_SIDE) / 2;
-/** `grid` corner-to-side ratio — also applied to the paired `tile` eye's corners. */
-const GRID_CORNER_RATIO = GRID_TILE_INSET / GRID_TILE_SIDE;
+/** Capsule radius r = 0.5 shared by the `rounded` eye (outer 3r, hole r, core r) and
+ *  the `rounded` alignment bullseye (outer 3r, hole r, center module radius r). */
+const CAPSULE_RADIUS = 0.5;
+/** Liquid bridge half-width = 1/(2φ) (waist width = 1/φ ≈ 0.618) and concave fillet
+ *  radius = 1/(2φ²) (~0.191) for G1-tangent droplet necks on 1/φ²-radius circles. */
+const BRIDGE_HALF_WIDTH = INV_PHI / 2;
+const BRIDGE_FILLET = 1 / (2 * PHI * PHI);
 /** `circle` eye pupil radius = φ^(2/3) modules (golden power scale, decode-verified). */
 const CIRCLE_PUPIL_RADIUS = Math.cbrt(PHI * PHI);
 
@@ -58,157 +65,148 @@ function roundedRectD(x: number, y: number, w: number, h: number, r: number | Ra
   return `${d}Z`;
 }
 
+/** Clockwise-positive circle (sweep=1) so nonzero fill unions it with bridge subpaths. */
 function circleD(cx: number, cy: number, r: number): string {
   const d = fmt(r * 2);
-  return `M${fmt(cx - r)} ${fmt(cy)}a${fmt(r)} ${fmt(r)} 0 1 0 ${d} 0a${fmt(r)} ${fmt(r)} 0 1 0 ${fmt(-r * 2)} 0Z`;
+  return `M${fmt(cx - r)} ${fmt(cy)}a${fmt(r)} ${fmt(r)} 0 1 1 ${d} 0a${fmt(r)} ${fmt(r)} 0 1 1 ${fmt(-r * 2)} 0Z`;
 }
 
 function rectD(x: number, y: number, w: number, h: number): string {
   return `M${fmt(x)} ${fmt(y)}h${fmt(w)}v${fmt(h)}h${fmt(-w)}Z`;
 }
 
-/** Finder pattern in its local 0..7 unit box — geometry derived from the shared
- *  dot constants of the matching dot style (outer ring, inner hole, core filled with
- *  even-odd parity on one <path>). Continuous rings keep crosshair run ratios stable.
- *  - square (companion of square): exact ISO 7×7 / 5×5 / 3×3.
- *  - rounded (companion of rounded, capsule radius r = 0.5): outer R = 3r and inner
- *    hole r inset by 1 module (corner centers both at 3r = 1.5 — true concentric
- *    arcs), core corner radius = r — literally the rounded dot block's own radius.
- *  - circle (companion of dots, circular motif): concentric circles outer 3.5 /
- *    hole 2.5 (1-module ring) and pupil radius φ^(2/3) — decode-verified circle scale.
- *  - tile (companion of grid, corner-to-side ratio c/s): corners at ratio × side —
- *    outer R = 7c/s, concentric hole R − 1, core radius 3c/s — identical roundness
- *    ratio to the grid tiles. */
+/** Single intrinsic dot primitive at pure module (x, y). Size and silhouette never
+ *  depend on fusion — fusion only adds bridges on top of these exact subpaths. */
+function dotModuleD(style: QRCodeDotStyle, offsetX: number, offsetY: number, x: number, y: number): string {
+  const px = offsetX + x;
+  const py = offsetY + y;
+  if (style === "square") {
+    return rectD(px + DOT_SCALE_INSET, py + DOT_SCALE_INSET, DOT_SCALE, DOT_SCALE);
+  }
+  if (style === "rounded") {
+    return roundedRectD(px + DOT_SCALE_INSET, py + DOT_SCALE_INSET, DOT_SCALE, DOT_SCALE, DOT_CORNER_RADIUS);
+  }
+  return circleD(px + 0.5, py + 0.5, DOT_RADIUS);
+}
+
+/** Liquid bridge between two adjacent circle dots of radius DOT_RADIUS centered 1 module
+ *  apart around midpoint (mx, my). Each concave neck fillet arc of radius f is externally
+ *  tangent to its circle and tangent to the bridge edge at distance b — exact G1 continuity,
+ *  no sharp cusps. Emitted as one closed clockwise-positive subpath. */
+function circleBridgeD(mx: number, my: number, vertical: boolean): string {
+  const R = DOT_RADIUS;
+  const b = BRIDGE_HALF_WIDTH;
+  const f = BRIDGE_FILLET;
+  const dxF = Math.sqrt((R + f) * (R + f) - (b + f) * (b + f));
+  const sh = Math.max(0, 0.5 - dxF);
+  const tOffX = (R / (R + f)) * dxF;
+  const tOffY = (R / (R + f)) * (b + f);
+  const pt = (dx: number, dy: number): string =>
+    vertical ? `${fmt(mx - dy)} ${fmt(my + dx)}` : `${fmt(mx + dx)} ${fmt(my + dy)}`;
+  const rr = fmt(R);
+  const rf = fmt(f);
+  return (
+    `M${pt(-0.5 + tOffX, tOffY)}` +
+    `A${rr} ${rr} 0 1 1 ${pt(-0.5 + tOffX, -tOffY)}` +
+    `A${rf} ${rf} 0 0 0 ${pt(-sh, -b)}` +
+    `L${pt(sh, -b)}` +
+    `A${rf} ${rf} 0 0 0 ${pt(0.5 - tOffX, -tOffY)}` +
+    `A${rr} ${rr} 0 1 1 ${pt(0.5 - tOffX, tOffY)}` +
+    `A${rf} ${rf} 0 0 0 ${pt(sh, b)}` +
+    `L${pt(-sh, b)}` +
+    `A${rf} ${rf} 0 0 0 ${pt(-0.5 + tOffX, tOffY)}Z`
+  );
+}
+
+/** Finder pattern in its local 0..7 unit box — three archetypes matching the three base
+ *  dot primitives (continuous rings keep crosshair run ratios stable; nested subpaths
+ *  filled with even-odd parity on one <path>). */
 export function finderPathD(style: QRCodeEyeStyle): string {
   const ring = (outer: string, hole: string, core: string) => outer + hole + core;
   switch (style) {
     case "square":
       return ring(roundedRectD(0, 0, 7, 7, 0), roundedRectD(1, 1, 5, 5, 0), roundedRectD(2, 2, 3, 3, 0));
     case "rounded": {
-      const r = ROUNDED_DOT_RADIUS;
+      const r = CAPSULE_RADIUS;
       return ring(roundedRectD(0, 0, 7, 7, 3 * r), roundedRectD(1, 1, 5, 5, r), roundedRectD(2, 2, 3, 3, r));
     }
     case "circle":
       return ring(circleD(3.5, 3.5, 3.5), circleD(3.5, 3.5, 2.5), circleD(3.5, 3.5, CIRCLE_PUPIL_RADIUS));
-    case "tile": {
-      const outerR = 7 * GRID_CORNER_RATIO;
-      return ring(
-        roundedRectD(0, 0, 7, 7, outerR),
-        roundedRectD(1, 1, 5, 5, outerR - 1),
-        roundedRectD(2, 2, 3, 3, 3 * GRID_CORNER_RATIO),
-      );
-    }
   }
 }
 
-/** Build one SVG path string for every true module in `grid`. Coordinates are
- *  shifted by (offsetX, offsetY) into the QR viewBox.
- *  - square: exact grid squares with a hairline overlap against anti-alias seams.
- *  - rounded: connected modules fuse into liquid ribbons with 0.5-module capsule
- *    ends (isolated modules become full circles).
- *  - dots: circles of radius 1/φ² (diameter 2/φ²) leaving an exact 1/φ³ gutter.
- *  - grid: golden-section tiles of side 1/φ separated by a 1/φ² gutter (1/φ + 1/φ² = 1),
- *    corner radius half the gutter (1/(2φ²)). */
+/** Build one SVG path string for every true module in `grid` shifted by (offsetX, offsetY).
+ *  Intrinsic dot size is identical for fusion=true and fusion=false:
+ *  - square: side DOT_SCALE = 1/√φ (area 1/φ); fused appends flush rect bridges of
+ *    thickness DOT_SCALE between adjacent dot centers.
+ *  - rounded: side DOT_SCALE with golden corner DOT_CORNER_RADIUS; fused appends the
+ *    same flush rect bridges (end caps stay rounded by the end dots themselves).
+ *  - circle: radius DOT_RADIUS = 1/φ²; fused appends G1-tangent liquid circle bridges.
+ *  - For square/rounded, every all-dark 2×2 block also fills its inner 1×1 crossroads
+ *    square so orthogonal bridges never leave tiny enclosed pinholes (strictly inside
+ *    the outer bar frame — outer silhouette unchanged).
+ *  Dot module subpaths are always emitted first in the same order, so the separate
+ *  output is an exact string prefix of the fused output for any grid. */
 export function dotStylePath(
   style: QRCodeDotStyle,
   grid: readonly (readonly boolean[])[],
   offsetX: number,
   offsetY: number,
+  fusion = true,
 ): string {
-  const n = grid.length;
   let d = "";
-
-  if (style === "square") {
-    for (let y = 0; y < n; y++) {
-      const row = grid[y]!;
-      for (let x = 0; x < n; x++) {
-        if (row[x]) d += rectD(offsetX + x, offsetY + y, 1.02, 1.02);
-      }
-    }
-    return d;
-  }
-
-  if (style === "rounded") {
-    const radius = ROUNDED_DOT_RADIUS;
-    for (let y = 0; y < n; y++) {
-      const row = grid[y]!;
-      for (let x = 0; x < n; x++) {
-        if (!row[x]) continue;
-        const up = grid[y - 1]?.[x] === true;
-        const down = grid[y + 1]?.[x] === true;
-        const left = grid[y]?.[x - 1] === true;
-        const right = grid[y]?.[x + 1] === true;
-        const rx = offsetX + x - (left ? 0.01 : 0);
-        const ry = offsetY + y - (up ? 0.01 : 0);
-        const rw = 1 + (left ? 0.01 : 0) + (right ? 0.01 : 0);
-        const rh = 1 + (up ? 0.01 : 0) + (down ? 0.01 : 0);
-        d += roundedRectD(rx, ry, rw, rh, [
-          !up && !left ? radius : 0,
-          !up && !right ? radius : 0,
-          !down && !right ? radius : 0,
-          !down && !left ? radius : 0,
-        ]);
-      }
-    }
-    return d;
-  }
-
-  if (style === "dots") {
-    for (let y = 0; y < n; y++) {
-      const row = grid[y]!;
-      for (let x = 0; x < n; x++) {
-        if (row[x]) d += circleD(offsetX + x + 0.5, offsetY + y + 0.5, DOT_RADIUS);
-      }
-    }
-    return d;
-  }
-
-  // grid: golden partition of each 1-module cell (shares GRID_TILE_SIDE / GRID_TILE_INSET with tile eye).
-  const side = GRID_TILE_SIDE;
-  const inset = GRID_TILE_INSET;
-  for (let y = 0; y < n; y++) {
+  for (let y = 0; y < grid.length; y++) {
     const row = grid[y]!;
-    for (let x = 0; x < n; x++) {
-      if (row[x]) d += roundedRectD(offsetX + x + inset, offsetY + y + inset, side, side, inset);
+    for (let x = 0; x < row.length; x++) {
+      if (row[x]) d += dotModuleD(style, offsetX, offsetY, x, y);
+    }
+  }
+  if (!fusion) return d;
+
+  const inset = DOT_SCALE_INSET;
+  const side = DOT_SCALE;
+  for (let y = 0; y < grid.length; y++) {
+    const row = grid[y]!;
+    for (let x = 0; x < row.length; x++) {
+      if (!row[x]) continue;
+      const right = grid[y]?.[x + 1] === true;
+      const down = grid[y + 1]?.[x] === true;
+      if (style === "circle") {
+        if (right) d += circleBridgeD(offsetX + x + 1, offsetY + y + 0.5, false);
+        if (down) d += circleBridgeD(offsetX + x + 0.5, offsetY + y + 1, true);
+      } else {
+        if (right) d += rectD(offsetX + x + 0.5, offsetY + y + inset, 1, side);
+        if (down) d += rectD(offsetX + x + inset, offsetY + y + 0.5, side, 1);
+        if (right && down && grid[y + 1]?.[x + 1] === true) {
+          d += rectD(offsetX + x + 0.5, offsetY + y + 0.5, 1, 1);
+        }
+      }
     }
   }
   return d;
 }
 
-/** 5×5 alignment bullseye dark-module pattern (16 outer ring modules + 1 center module). */
-const BULLSEYE_DARK_GRID: readonly (readonly boolean[])[] = Array.from({ length: 5 }, (_, y) =>
-  Array.from({ length: 5 }, (_, x) => Math.max(Math.abs(x - 2), Math.abs(y - 2)) !== 1),
-);
-
-/** Alignment bullseye path in its local 0..5 unit box, built from the SELECTED dotStyle's
- *  own module geometry and scale so alignment never introduces oversized or alien shapes:
- *  - square: dotStylePath("square") square bullseye modules (union via nonzero).
- *  - rounded: dotStylePath("rounded") fused capsule bullseye modules (union via nonzero).
- *  - dots: continuous circular ring of thickness = data dot DIAMETER (2 × DOT_RADIUS) plus a
- *    center dot of the EXACT data dot radius (DOT_RADIUS = 1/φ²) — needs fill-rule="evenodd"
- *    on a wrapper <g> to cut the inner hole (outer 2.5, hole 2.5 − 2·DOT_RADIUS, core DOT_RADIUS).
- *  - grid: full 1×1 module cells with the shared GRID_TILE_INSET corner radius (union via
- *    nonzero) — corner roundness from grid tiles, 1-module cell width keeps crosshair continuous.
- *  Render inside `<g data-alignment="" fill-rule={...}>`. */
+/** 5×5 alignment bullseye path in its local 0..5 unit box, styled in the selected base
+ *  dot primitive's corner/radius language while preserving the exact ISO `1:1:1:1:1`
+ *  crosshair run ratio (ring stroke = 1 module, white gap = 1 module, center = 1 module)
+ *  so decoders anchor reliably even on dense symbols:
+ *  - square: exact ISO 5×5 / 3×3 / 1×1.
+ *  - rounded: rounded-square bullseye — outer 5×5 corner r = 1, inner 3×3 square hole
+ *    (ring stroke uniformly 1 module), center 1×1 rounded square with the shared dot
+ *    corner radius DOT_CORNER_RADIUS (crosshair width still exactly 1 module, never a circle).
+ *  - circle: concentric circles outer 2.5 / inner hole 1.5 (1-module ring) / center dot 0.5.
+ *  Each string nests center inside hole inside outer — ALWAYS render on a wrapper
+ *  `<g data-alignment="" fillRule="evenodd">` (parities 1 / 2 / 3 → ring, hole, core). */
 export function alignmentPathD(style: QRCodeDotStyle): string {
   switch (style) {
     case "square":
-      return dotStylePath("square", BULLSEYE_DARK_GRID, 0, 0);
+      return roundedRectD(0, 0, 5, 5, 0) + roundedRectD(1, 1, 3, 3, 0) + roundedRectD(2, 2, 1, 1, 0);
     case "rounded":
-      return dotStylePath("rounded", BULLSEYE_DARK_GRID, 0, 0);
-    case "dots": {
+      return roundedRectD(0, 0, 5, 5, 1) + roundedRectD(1, 1, 3, 3, 0) + roundedRectD(2, 2, 1, 1, DOT_CORNER_RADIUS);
+    case "circle": {
       const outerR = 2.5;
-      const holeR = outerR - 2 * DOT_RADIUS;
-      return circleD(outerR, outerR, outerR) + circleD(outerR, outerR, holeR) + circleD(outerR, outerR, DOT_RADIUS);
-    }
-    case "grid": {
-      let d = "";
-      for (let y = 0; y < 5; y++) {
-        for (let x = 0; x < 5; x++) {
-          if (BULLSEYE_DARK_GRID[y]![x]) d += roundedRectD(x, y, 1, 1, GRID_TILE_INSET);
-        }
-      }
-      return d;
+      const holeR = outerR - 1;
+      return circleD(outerR, outerR, outerR) + circleD(outerR, outerR, holeR) + circleD(outerR, outerR, CAPSULE_RADIUS);
     }
   }
 }

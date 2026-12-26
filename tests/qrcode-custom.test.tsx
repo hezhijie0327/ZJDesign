@@ -109,12 +109,14 @@ describe("QRCode customization", () => {
     }
 
     expect(container.querySelectorAll("circle")).toHaveLength(0);
-    const moduleRects = Array.from(container.querySelectorAll("svg > g[shape-rendering='crispEdges'] > rect"));
-    const hasModule = (x: number, y: number) =>
-      moduleRects.some((r) => Number(r.getAttribute("x")) === x && Number(r.getAttribute("y")) === y);
-    expect(hasModule(origin, origin)).toBe(true);
-    expect(hasModule(origin + 3, origin + 3)).toBe(true);
-    expect(hasModule(total - origin - 1, origin)).toBe(true);
+    // Finder modules render in the three finder <path>s (never omitted by cornerIcon overlay)
+    const finderPaths = Array.from(container.querySelectorAll('svg > g > path[fill-rule="evenodd"]'));
+    expect(finderPaths).toHaveLength(3);
+    expect(finderPaths.map((p) => p.getAttribute("transform"))).toEqual([
+      `translate(${origin} ${origin})`,
+      `translate(${total - origin - 7} ${origin})`,
+      `translate(${origin} ${total - origin - 7})`,
+    ]);
   });
 
   it("keeps one uniform cornerIcon size across custom eye styles", () => {
@@ -186,39 +188,49 @@ describe("QRCode customization", () => {
   });
 
   it("reserves a center badge pocket at module creation for both opaque and transparent badges", () => {
-    const { container, rerender } = render(<QRCode ecc="H" value={value} />);
-    const bareRects = container.querySelectorAll("svg > g[shape-rendering='crispEdges'] > rect").length;
+    // Independent square mode emits one plain rect subpath per non-pocket module (no bridges)
+    const { container, rerender } = render(<QRCode dotFusion={false} dotStyle="square" ecc="H" value={value} />);
+    const dataD = () => container.querySelector("svg > g > path:not([fill-rule])")?.getAttribute("d") ?? "";
+    const bareCount = (dataD().match(/M/g) ?? []).length;
 
-    rerender(<QRCode ecc="H" icon={<Wifi />} value={value} />);
-    const opaqueRects = container.querySelectorAll("svg > g[shape-rendering='crispEdges'] > rect").length;
+    rerender(<QRCode dotFusion={false} dotStyle="square" ecc="H" icon={<Wifi />} value={value} />);
+    const opaqueCount = (dataD().match(/M/g) ?? []).length;
     expect(container.querySelector("svg > g > circle")?.getAttribute("fill")).toBe("var(--paper)");
-    expect(bareRects - opaqueRects).toBeGreaterThan(5);
-    expect(bareRects - opaqueRects).toBeLessThan(bareRects * 0.2);
+    expect(bareCount - opaqueCount).toBeGreaterThan(5);
+    expect(bareCount - opaqueCount).toBeLessThan(bareCount * 0.2);
 
     // Every remaining module square lies outside the clearance circle (badge radius + 1/φ² halo).
     const svgTotal = Number(container.querySelector("svg")?.getAttribute("viewBox")?.split(" ")[2]);
     const badgeR = Number(container.querySelector("svg > g > circle")?.getAttribute("r"));
-    for (const r of Array.from(container.querySelectorAll("svg > g[shape-rendering='crispEdges'] > rect"))) {
-      const dx = Math.abs(Number(r.getAttribute("x")) + 0.5 - svgTotal / 2);
-      const dy = Math.abs(Number(r.getAttribute("y")) + 0.5 - svgTotal / 2);
+    const phi = 1.61803398875;
+    const inset = (1 - 1 / Math.sqrt(phi)) / 2;
+    for (const m of dataD().matchAll(/M(-?\d*\.?\d+) (-?\d*\.?\d+)h/g)) {
+      const left = Number(m[1]) - inset;
+      const top = Number(m[2]) - inset;
+      const dx = Math.abs(left + 0.5 - svgTotal / 2);
+      const dy = Math.abs(top + 0.5 - svgTotal / 2);
       expect(Math.hypot(Math.max(0, dx - 0.5), Math.max(0, dy - 0.5))).toBeGreaterThanOrEqual(
-        badgeR + 1 / 1.61803398875 - 1e-6,
+        badgeR + 1 / (phi * phi) - 1e-3,
       );
     }
 
     // Transparent backing reserves the exact same pocket, just without drawing a badge fill.
-    rerender(<QRCode ecc="H" icon={<Wifi />} iconBadgeBg="transparent" value={value} />);
+    rerender(
+      <QRCode dotFusion={false} dotStyle="square" ecc="H" icon={<Wifi />} iconBadgeBg="transparent" value={value} />,
+    );
     expect(container.querySelector("svg > g > circle")?.getAttribute("fill")).toBe("transparent");
-    expect(container.querySelectorAll("svg > g[shape-rendering='crispEdges'] > rect")).toHaveLength(opaqueRects);
+    expect((dataD().match(/M/g) ?? []).length).toBe(opaqueCount);
 
-    // Custom dot paths also omit data modules inside the pocket (fewer circle arcs).
+    // Custom circle dot paths also omit data modules inside the pocket (fewer circle arcs).
     const countArcs = () => {
       const d = container.querySelector("svg > g > path:not([fill-rule])")?.getAttribute("d") ?? "";
       return (d.match(/a/g) ?? []).length;
     };
-    rerender(<QRCode ecc="H" dotStyle="dots" value={value} />);
+    rerender(<QRCode ecc="H" dotFusion={false} dotStyle="circle" value={value} />);
     const bareArcs = countArcs();
-    rerender(<QRCode ecc="H" dotStyle="dots" icon={<Wifi />} iconShape="roundedSquare" value={value} />);
+    rerender(
+      <QRCode ecc="H" dotFusion={false} dotStyle="circle" icon={<Wifi />} iconShape="roundedSquare" value={value} />,
+    );
     expect(countArcs()).toBeLessThan(bareArcs);
     expect(container.querySelector("svg > g > rect[rx]")).not.toBeNull();
   });

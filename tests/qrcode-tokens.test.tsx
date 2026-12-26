@@ -15,10 +15,14 @@ describe("QRCode token defaults and ColorPicker token support", () => {
     expect(svg.getAttribute("viewBox")).toBe("0 0 29 29"); // version 1 (21) + uqr border (2) + 2×margin (3+3)
     const ground = svg.querySelector(":scope > rect");
     expect(ground?.getAttribute("fill")).toBe("var(--paper)");
-    const modules = Array.from(svg.querySelectorAll("svg > g > rect"));
-    expect(modules.length).toBeGreaterThan(0);
-    for (const m of modules.slice(0, 10)) expect(m.getAttribute("fill")).toBe("var(--ink)");
-    expect(svg.querySelectorAll('rect[x="4"][y="4"]')).toHaveLength(1); // pure module (0,0) at margin + uqr border
+    const dataPath = svg.querySelector("svg > g > path:not([fill-rule])");
+    expect(dataPath?.getAttribute("fill")).toBe("var(--ink)");
+    expect(dataPath?.getAttribute("d")).toContain("M");
+    const finders = svg.querySelectorAll('svg > g > path[fill-rule="evenodd"]');
+    expect(finders).toHaveLength(3);
+    for (const f of finders) expect(f.getAttribute("fill")).toBe("var(--ink)");
+    // Top-left finder sits at margin + uqr border = 4
+    expect(Array.from(finders).some((f) => f.getAttribute("transform") === "translate(4 4)")).toBe(true);
   });
 
   it("lets ColorPicker use var(--token) presets without NaN HSV geometry and emits token strings", () => {

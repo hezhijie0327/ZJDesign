@@ -293,6 +293,17 @@ function tokenSwatches(tokens: readonly string[]): { color: string; name: string
  *  while ColorPicker's spectrum / hex field remains available for custom values. */
 const QR_INK_SWATCHES = tokenSwatches(["--ink", "--accent", "--accent-hover", "--ok", "--danger", "--ink-2"]);
 const QR_BG_SWATCHES = tokenSwatches(["--paper", "--surface", "--bg", "--accent-soft", "--surface-2"]);
+/** Alignment bullseye token swatches: hues deliberately distinct from ink and amber
+ *  so dot / eye / alignment layers separate (all >=4.4:1 contrast across paper tiers). */
+const QR_ALIGN_SWATCHES = tokenSwatches([
+  "--ink",
+  "--accent",
+  "--ok",
+  "--chart-iris",
+  "--chart-plum",
+  "--danger",
+  "--ink-2",
+]);
 const QR_ICON_SWATCHES = tokenSwatches([
   "--accent",
   "--accent-strong",
@@ -304,8 +315,7 @@ const QR_ICON_SWATCHES = tokenSwatches([
 ]);
 
 const QR_DOT_LABELS: Record<QRCodeDotStyle, StringKey> = {
-  dots: "demo.data.qrCodeDotDots",
-  grid: "demo.data.qrCodeDotGrid",
+  circle: "demo.data.qrCodeDotCircle",
   rounded: "demo.data.qrCodeDotRounded",
   square: "demo.data.qrCodeDotSquare",
 };
@@ -314,15 +324,6 @@ const QR_EYE_LABELS: Record<QRCodeEyeStyle, StringKey> = {
   circle: "demo.data.qrCodeEyeCircle",
   rounded: "demo.data.qrCodeEyeRounded",
   square: "demo.data.qrCodeEyeSquare",
-  tile: "demo.data.qrCodeEyeTile",
-};
-
-/** Shared-geometry eye companion for each dot style (studio auto-matching default). */
-const QR_COORDINATED_EYE: Record<QRCodeDotStyle, QRCodeEyeStyle> = {
-  dots: "circle",
-  grid: "tile",
-  rounded: "rounded",
-  square: "square",
 };
 
 const QR_WIFI_ENCRYPTION_OPTIONS: readonly { value: WifiQrEncryption; label: string }[] = [
@@ -366,10 +367,10 @@ function samePositions(a: readonly QRCodeCornerPosition[], b: readonly QRCodeCor
   return a.length === b.length && b.every((pos) => a.includes(pos));
 }
 
-function DotStylePreview({ dotStyle }: { dotStyle: QRCodeDotStyle }) {
+function DotStylePreview({ dotFusion, dotStyle }: { dotFusion: boolean; dotStyle: QRCodeDotStyle }) {
   return (
     <svg aria-hidden="true" className="size-14 shrink-0" viewBox="0 0 7 7">
-      <path d={dotStylePath(dotStyle, DOT_SWATCH_GRID, 1, 1)} fill="currentColor" />
+      <path d={dotStylePath(dotStyle, DOT_SWATCH_GRID, 1, 1, dotFusion)} fill="currentColor" />
     </svg>
   );
 }
@@ -462,9 +463,10 @@ export function QRCodeDemo() {
   const [ecc, setEcc] = useState<"auto" | "L" | "M" | "Q" | "H">("auto");
   const [dotStyle, setDotStyle] = useState<QRCodeDotStyle>("rounded");
   const [eyeStyle, setEyeStyle] = useState<QRCodeEyeStyle>("rounded");
-  const [eyeAuto, setEyeAuto] = useState(true);
+  const [dotAuto, setDotAuto] = useState(true);
+  const [dotFusion, setDotFusion] = useState(true);
   const [eyeColor, setEyeColor] = useState("var(--accent)");
-  const [alignmentColor, setAlignmentColor] = useState<string | undefined>(undefined);
+  const [alignmentColor, setAlignmentColor] = useState<string | undefined>("var(--ok)");
   const [margin, setMargin] = useState("3");
   const [version, setVersion] = useState("auto");
 
@@ -508,6 +510,7 @@ export function QRCodeDemo() {
   if (color !== "var(--ink)") qrLines.push(`  color="${color}"`);
   if (margin !== "3") qrLines.push(`  margin={${margin}}`);
   if (dotStyle !== "square") qrLines.push(`  dotStyle="${dotStyle}"`);
+  if (!dotFusion) qrLines.push("  dotFusion={false}");
   if (eyeStyle !== "square") qrLines.push(`  eyeStyle="${eyeStyle}"`);
   if (eyeColor !== color) qrLines.push(`  eyeColor="${eyeColor}"`);
   if (alignmentColor !== undefined && alignmentColor !== color) qrLines.push(`  alignmentColor="${alignmentColor}"`);
@@ -541,13 +544,14 @@ export function QRCodeDemo() {
     {
       bg: "var(--paper)",
       node: <QRCode className="size-full" lightbox size={160} value="https://zj.design" />,
-      spec: "square · var(--ink)",
+      spec: "square · fused",
       title: t("demo.data.qrCodeSpecimenTokenTitle"),
     },
     {
       bg: "var(--paper)",
       node: (
         <QRCode
+          alignmentColor="var(--accent)"
           className="size-full"
           dotStyle="rounded"
           eyeColor="var(--accent)"
@@ -557,15 +561,18 @@ export function QRCodeDemo() {
           value="https://zj.design"
         />
       ),
-      spec: "rounded · var(--accent)",
+      spec: "rounded · fused",
       title: t("demo.data.qrCodeSpecimenAmberTitle"),
     },
     {
       bg: "var(--paper)",
       node: (
         <QRCode
+          alignmentColor="var(--ok)"
           className="size-full"
-          dotStyle="dots"
+          dotFusion={false}
+          dotStyle="circle"
+          eyeColor="var(--accent)"
           eyeStyle="circle"
           lightbox
           margin={3}
@@ -573,7 +580,7 @@ export function QRCodeDemo() {
           value="https://zj.design"
         />
       ),
-      spec: "dots · circle",
+      spec: "circle · separate",
       title: t("demo.data.qrCodeSpecimenDotTitle"),
     },
     {
@@ -647,7 +654,8 @@ export function QRCodeDemo() {
                 <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
                   <span className={META}>{t("demo.data.qrCodeStageLabel")}</span>
                   <span className="truncate text-xs font-medium text-ink">
-                    {t(QR_DOT_LABELS[dotStyle])} · {t(QR_EYE_LABELS[eyeStyle])}
+                    {t(QR_EYE_LABELS[eyeStyle])} · {t(QR_DOT_LABELS[dotStyle])} ·{" "}
+                    {dotFusion ? t("demo.data.qrCodeFusionMerged") : t("demo.data.qrCodeFusionSeparate")}
                   </span>
                 </div>
                 <div className="bg-bg p-5 sm:p-7">
@@ -666,6 +674,7 @@ export function QRCodeDemo() {
                         ) : undefined
                       }
                       cornerPositions={hasCorners ? cornerSelection : undefined}
+                      dotFusion={dotFusion}
                       dotStyle={dotStyle}
                       ecc={ecc === "auto" ? undefined : ecc}
                       eyeColor={eyeColor}
@@ -803,25 +812,8 @@ export function QRCodeDemo() {
               </QrGroup>
 
               <QrGroup index="02" title={t("demo.data.qrCodeSectionShapes")}>
-                <Field label={t("demo.data.qrCodeDotLabel")}>
-                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                    {QRCODE_DOT_STYLES.map((style) => (
-                      <QrStyleTile
-                        active={dotStyle === style}
-                        key={style}
-                        label={t(QR_DOT_LABELS[style])}
-                        onClick={() => {
-                          setDotStyle(style);
-                          if (eyeAuto) setEyeStyle(QR_COORDINATED_EYE[style]);
-                        }}
-                      >
-                        <DotStylePreview dotStyle={style} />
-                      </QrStyleTile>
-                    ))}
-                  </div>
-                </Field>
                 <Field label={t("demo.data.qrCodeEyeLabel")}>
-                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  <div className="grid grid-cols-3 gap-2.5">
                     {QRCODE_EYE_STYLES.map((style) => (
                       <QrStyleTile
                         active={eyeStyle === style}
@@ -829,27 +821,55 @@ export function QRCodeDemo() {
                         label={t(QR_EYE_LABELS[style])}
                         onClick={() => {
                           setEyeStyle(style);
-                          setEyeAuto(false);
+                          if (dotAuto) setDotStyle(style);
                         }}
                       >
                         <EyeStylePreview eyeStyle={style} />
                       </QrStyleTile>
                     ))}
                   </div>
-                  {eyeAuto ? null : (
+                </Field>
+                <Field label={t("demo.data.qrCodeDotLabel")}>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {QRCODE_DOT_STYLES.map((style) => (
+                      <QrStyleTile
+                        active={dotStyle === style}
+                        key={style}
+                        label={t(QR_DOT_LABELS[style])}
+                        onClick={() => {
+                          setDotStyle(style);
+                          setDotAuto(false);
+                        }}
+                      >
+                        <DotStylePreview dotFusion={dotFusion} dotStyle={style} />
+                      </QrStyleTile>
+                    ))}
+                  </div>
+                  {dotAuto ? null : (
                     <div className="mt-2 flex justify-end">
                       <Button
                         onClick={() => {
-                          setEyeStyle(QR_COORDINATED_EYE[dotStyle]);
-                          setEyeAuto(true);
+                          setDotStyle(eyeStyle);
+                          setDotAuto(true);
                         }}
                         size="xs"
                         variant="ghost"
                       >
-                        {t("demo.data.qrCodeEyeAutoReset")}
+                        {t("demo.data.qrCodeDotAutoReset")}
                       </Button>
                     </div>
                   )}
+                </Field>
+                <Field hint={t("demo.data.qrCodeFusionHint")} label={t("demo.data.qrCodeFusionLabel")}>
+                  <Segmented
+                    label={t("demo.data.qrCodeFusionLabel")}
+                    onChange={(value) => setDotFusion(value === "fused")}
+                    options={[
+                      { label: t("demo.data.qrCodeFusionMerged"), value: "fused" },
+                      { label: t("demo.data.qrCodeFusionSeparate"), value: "separate" },
+                    ]}
+                    value={dotFusion ? "fused" : "separate"}
+                  />
                 </Field>
               </QrGroup>
 
@@ -992,7 +1012,7 @@ export function QRCodeDemo() {
                   </Field>
                   <Field hint={t("demo.data.qrCodeAlignColorHint")} label={t("demo.data.qrCodeAlignColorLabel")}>
                     <ColorPicker
-                      colors={QR_INK_SWATCHES}
+                      colors={QR_ALIGN_SWATCHES}
                       label={t("demo.data.qrCodeAlignColorLabel")}
                       onValueChange={setAlignmentColor}
                       value={alignmentColor ?? color}
