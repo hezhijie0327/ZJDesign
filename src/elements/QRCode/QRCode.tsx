@@ -3,7 +3,7 @@ import { encode, QrCodeDataType } from "uqr";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
 import {
-  ALIGNMENT_BULLSEYE_D,
+  alignmentPathD,
   bullseyeOrigins,
   dotStylePath,
   finderPathD,
@@ -38,6 +38,8 @@ export interface QRCodeProps {
   eyeStyle?: QRCodeEyeStyle;
   /** Finder-pattern ink color (defaults to color) */
   eyeColor?: string;
+  /** Alignment bullseye ink color (defaults to module color; set a token like var(--accent) for custom tint) */
+  alignmentColor?: string;
   /** Center logo icon rendered with a backing badge over the symbol center (lucide / brand ReactNode) */
   icon?: ReactNode;
   /** Brand-colored icon drawn centered over the dark inner core of the selected finder eyes
@@ -105,9 +107,8 @@ function svgIconGroup(icon: ReactNode, key: string, cx: number, cy: number, box:
 
 /** QRCode: token-colored ink on cotton paper (default var(--ink) on var(--paper)),
  *  4-module ISO quiet zone and φ-derived radii. Style geometry is curated to four
- *  dot styles and three eye styles; data, format and timing modules share dotStyle
- *  while alignment blocks use the canonical ISO bullseye in module ink (never
- *  styled like a fourth eye).
+ *  dot styles and four shared-geometry eye styles; data, format, timing and
+ *  alignment modules all derive from the selected dotStyle's shape family.
  *  Icons ride
  *  inside the same SVG so LightboxRoot cloning keeps them. */
 export function QRCode({
@@ -121,6 +122,7 @@ export function QRCode({
   dotStyle = "square",
   eyeStyle = "square",
   eyeColor,
+  alignmentColor,
   icon,
   cornerIcon,
   cornerPositions,
@@ -172,14 +174,13 @@ export function QRCode({
   const hasCenterIcon = icon !== undefined;
   const badgeClearHalf = centerBadgeSize / 2 + BADGE_HALO;
   const legacyMatrix = dotStyle === "square" && eyeStyle === "square" && eyeColor === undefined;
-  const { dataPath, alignOrigins, finderD } = useMemo(() => {
-    if (legacyMatrix) return { dataPath: "", alignOrigins: [] as Array<[number, number]>, finderD: "" };
+  const { dataPath, alignD, alignOrigins, finderD } = useMemo(() => {
+    if (legacyMatrix) return { dataPath: "", alignD: "", alignOrigins: [] as Array<[number, number]>, finderD: "" };
     const n = pureModules;
     const inClearing = (x: number, y: number) =>
       hasCenterIcon && inBadgePocket(x, y, pureModules, badgeClearHalf, iconShape);
-    // Data, format/version bits and timing lines speak the chosen dotStyle so no
-    // stray square format specks break the field. Alignment patterns use the
-    // canonical ISO bullseye in module ink (skipped where the center pocket clears them).
+    // Data, format/version bits, timing lines and alignment bullseyes all derive
+    // from the selected dotStyle's module language (skipped where center pocket clears them).
     const moduleGrid = Array.from({ length: n }, (_, y) =>
       Array.from({ length: n }, (_, x) => {
         if (inClearing(x, y)) return false;
@@ -200,6 +201,7 @@ export function QRCode({
       .map(([x, y]) => [finderOrigin + x, finderOrigin + y] as [number, number]);
     return {
       dataPath: dotStylePath(dotStyle, moduleGrid, finderOrigin, finderOrigin),
+      alignD: alignmentPathD(dotStyle),
       alignOrigins,
       finderD: finderPathD(eyeStyle),
     };
@@ -216,6 +218,7 @@ export function QRCode({
     iconShape,
   ]);
   const finderFill = eyeColor ?? color;
+  const alignFill = alignmentColor ?? color;
 
   const code = (
     <svg
@@ -249,11 +252,11 @@ export function QRCode({
             <path d={dataPath} fill={color} shapeRendering={dotStyle === "square" ? "crispEdges" : undefined} />
           ) : null}
           {alignOrigins.length > 0 ? (
-            <g fillRule="evenodd">
+            <g data-alignment="" fillRule={dotStyle === "dots" ? "evenodd" : "nonzero"}>
               {alignOrigins.map(([x, y]) => (
                 <path
-                  d={ALIGNMENT_BULLSEYE_D}
-                  fill={color}
+                  d={alignD}
+                  fill={alignFill}
                   key={`align-${x}-${y}`}
                   shapeRendering={dotStyle === "square" ? "crispEdges" : undefined}
                   transform={`translate(${x} ${y})`}

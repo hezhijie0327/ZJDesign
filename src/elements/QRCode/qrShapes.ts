@@ -8,7 +8,7 @@ export const QRCODE_DOT_STYLES = ["square", "rounded", "dots", "grid"] as const;
 
 export type QRCodeDotStyle = (typeof QRCODE_DOT_STYLES)[number];
 
-export const QRCODE_EYE_STYLES = ["square", "rounded", "circle"] as const;
+export const QRCODE_EYE_STYLES = ["square", "rounded", "circle", "tile"] as const;
 
 export type QRCodeEyeStyle = (typeof QRCODE_EYE_STYLES)[number];
 
@@ -18,6 +18,20 @@ const PHI = 1.61803398875;
 const INV_PHI = 1 / PHI;
 /** 1/φ² = 1 − 1/φ ≈ 0.382 (minor segment of a 1-module span). */
 const INV_PHI_SQ = 1 / (PHI * PHI);
+
+/** Shared dot geometry constants — dotStylePath and finderPathD reference the SAME
+ *  values so paired dot and eye styles derive from one source, never drift apart. */
+/** `rounded` capsule corner radius on a 1×1 module (modules fuse into 0.5 capsule ends). */
+const ROUNDED_DOT_RADIUS = 0.5;
+/** `dots` circle radius (1/φ²). */
+const DOT_RADIUS = INV_PHI_SQ;
+/** `grid` tile side (1/φ) and centering inset (half the 1/φ² gutter). */
+const GRID_TILE_SIDE = INV_PHI;
+const GRID_TILE_INSET = (1 - GRID_TILE_SIDE) / 2;
+/** `grid` corner-to-side ratio — also applied to the paired `tile` eye's corners. */
+const GRID_CORNER_RATIO = GRID_TILE_INSET / GRID_TILE_SIDE;
+/** `circle` eye pupil radius = φ^(2/3) modules (golden power scale, decode-verified). */
+const CIRCLE_PUPIL_RADIUS = Math.cbrt(PHI * PHI);
 
 type Radii = readonly [number, number, number, number];
 
@@ -53,27 +67,37 @@ function rectD(x: number, y: number, w: number, h: number): string {
   return `M${fmt(x)} ${fmt(y)}h${fmt(w)}v${fmt(h)}h${fmt(-w)}Z`;
 }
 
-/** Finder pattern in its local 0..7 unit box. Outer ring, inner hole and core are
- *  nested subpaths filled with even-odd parity so one <path> draws the whole eye.
- *  - square: exact ISO 7×7 / 5×5 / 3×3.
- *  - rounded: outer radius φ and hole radius 1/φ inset by 1 module share the exact
- *    corner center (φ, φ) — true concentric arcs — with a 1/φ²-corner squircle 3×3
- *    pupil that preserves the 3-module crosshair run across a wide band.
- *  - circle: concentric circles at radii 1.5 / 2.5 / 3.5 (uniform 1-module ring and
- *    clearance, maximal timing/sampling stability). */
+/** Finder pattern in its local 0..7 unit box — geometry derived from the shared
+ *  dot constants of the matching dot style (outer ring, inner hole, core filled with
+ *  even-odd parity on one <path>). Continuous rings keep crosshair run ratios stable.
+ *  - square (companion of square): exact ISO 7×7 / 5×5 / 3×3.
+ *  - rounded (companion of rounded, capsule radius r = 0.5): outer R = 3r and inner
+ *    hole r inset by 1 module (corner centers both at 3r = 1.5 — true concentric
+ *    arcs), core corner radius = r — literally the rounded dot block's own radius.
+ *  - circle (companion of dots, circular motif): concentric circles outer 3.5 /
+ *    hole 2.5 (1-module ring) and pupil radius φ^(2/3) — decode-verified circle scale.
+ *  - tile (companion of grid, corner-to-side ratio c/s): corners at ratio × side —
+ *    outer R = 7c/s, concentric hole R − 1, core radius 3c/s — identical roundness
+ *    ratio to the grid tiles. */
 export function finderPathD(style: QRCodeEyeStyle): string {
   const ring = (outer: string, hole: string, core: string) => outer + hole + core;
   switch (style) {
     case "square":
       return ring(roundedRectD(0, 0, 7, 7, 0), roundedRectD(1, 1, 5, 5, 0), roundedRectD(2, 2, 3, 3, 0));
-    case "rounded":
-      return ring(
-        roundedRectD(0, 0, 7, 7, PHI),
-        roundedRectD(1, 1, 5, 5, INV_PHI),
-        roundedRectD(2, 2, 3, 3, INV_PHI_SQ),
-      );
+    case "rounded": {
+      const r = ROUNDED_DOT_RADIUS;
+      return ring(roundedRectD(0, 0, 7, 7, 3 * r), roundedRectD(1, 1, 5, 5, r), roundedRectD(2, 2, 3, 3, r));
+    }
     case "circle":
-      return ring(circleD(3.5, 3.5, 3.5), circleD(3.5, 3.5, 2.5), circleD(3.5, 3.5, 1.5));
+      return ring(circleD(3.5, 3.5, 3.5), circleD(3.5, 3.5, 2.5), circleD(3.5, 3.5, CIRCLE_PUPIL_RADIUS));
+    case "tile": {
+      const outerR = 7 * GRID_CORNER_RATIO;
+      return ring(
+        roundedRectD(0, 0, 7, 7, outerR),
+        roundedRectD(1, 1, 5, 5, outerR - 1),
+        roundedRectD(2, 2, 3, 3, 3 * GRID_CORNER_RATIO),
+      );
+    }
   }
 }
 
@@ -105,7 +129,7 @@ export function dotStylePath(
   }
 
   if (style === "rounded") {
-    const radius = 0.5;
+    const radius = ROUNDED_DOT_RADIUS;
     for (let y = 0; y < n; y++) {
       const row = grid[y]!;
       for (let x = 0; x < n; x++) {
@@ -133,15 +157,15 @@ export function dotStylePath(
     for (let y = 0; y < n; y++) {
       const row = grid[y]!;
       for (let x = 0; x < n; x++) {
-        if (row[x]) d += circleD(offsetX + x + 0.5, offsetY + y + 0.5, INV_PHI_SQ);
+        if (row[x]) d += circleD(offsetX + x + 0.5, offsetY + y + 0.5, DOT_RADIUS);
       }
     }
     return d;
   }
 
-  // grid: golden partition of each 1-module cell.
-  const side = INV_PHI;
-  const inset = (1 - side) / 2;
+  // grid: golden partition of each 1-module cell (shares GRID_TILE_SIDE / GRID_TILE_INSET with tile eye).
+  const side = GRID_TILE_SIDE;
+  const inset = GRID_TILE_INSET;
   for (let y = 0; y < n; y++) {
     const row = grid[y]!;
     for (let x = 0; x < n; x++) {
@@ -151,14 +175,43 @@ export function dotStylePath(
   return d;
 }
 
-/** Canonical ISO alignment bullseye in its local 0..5 unit box: 5×5 square outer
- *  ring (1-module thick), 3×3 square hole and crisp 1×1 square core, drawn with a
- *  `<g fill-rule="evenodd">` wrapper (no `fill-rule` attribute on child `<path>`s).
- *  Keeping the standard square bullseye geometry (in module ink `color`, not eye
- *  accent `eyeColor`) makes it read as a classic QR alignment marker rather than
- *  a fourth finder eye — and maximizes decodability across every decoder. */
-export const ALIGNMENT_BULLSEYE_D =
-  roundedRectD(0, 0, 5, 5, 0) + roundedRectD(1, 1, 3, 3, 0) + roundedRectD(2, 2, 1, 1, 0);
+/** 5×5 alignment bullseye dark-module pattern (16 outer ring modules + 1 center module). */
+const BULLSEYE_DARK_GRID: readonly (readonly boolean[])[] = Array.from({ length: 5 }, (_, y) =>
+  Array.from({ length: 5 }, (_, x) => Math.max(Math.abs(x - 2), Math.abs(y - 2)) !== 1),
+);
+
+/** Alignment bullseye path in its local 0..5 unit box, built from the SELECTED dotStyle's
+ *  own module geometry and scale so alignment never introduces oversized or alien shapes:
+ *  - square: dotStylePath("square") square bullseye modules (union via nonzero).
+ *  - rounded: dotStylePath("rounded") fused capsule bullseye modules (union via nonzero).
+ *  - dots: continuous circular ring of thickness = data dot DIAMETER (2 × DOT_RADIUS) plus a
+ *    center dot of the EXACT data dot radius (DOT_RADIUS = 1/φ²) — needs fill-rule="evenodd"
+ *    on a wrapper <g> to cut the inner hole (outer 2.5, hole 2.5 − 2·DOT_RADIUS, core DOT_RADIUS).
+ *  - grid: full 1×1 module cells with the shared GRID_TILE_INSET corner radius (union via
+ *    nonzero) — corner roundness from grid tiles, 1-module cell width keeps crosshair continuous.
+ *  Render inside `<g data-alignment="" fill-rule={...}>`. */
+export function alignmentPathD(style: QRCodeDotStyle): string {
+  switch (style) {
+    case "square":
+      return dotStylePath("square", BULLSEYE_DARK_GRID, 0, 0);
+    case "rounded":
+      return dotStylePath("rounded", BULLSEYE_DARK_GRID, 0, 0);
+    case "dots": {
+      const outerR = 2.5;
+      const holeR = outerR - 2 * DOT_RADIUS;
+      return circleD(outerR, outerR, outerR) + circleD(outerR, outerR, holeR) + circleD(outerR, outerR, DOT_RADIUS);
+    }
+    case "grid": {
+      let d = "";
+      for (let y = 0; y < 5; y++) {
+        for (let x = 0; x < 5; x++) {
+          if (BULLSEYE_DARK_GRID[y]![x]) d += roundedRectD(x, y, 1, 1, GRID_TILE_INSET);
+        }
+      }
+      return d;
+    }
+  }
+}
 
 /** Locate the top-left pure-module [x, y] of every 5×5 alignment block marked true
  *  in `bullseyeGrid` (uqr marks all 25 modules — dark and light — of a bullseye with

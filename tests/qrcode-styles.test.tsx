@@ -3,7 +3,7 @@ import { encode } from "uqr";
 import { afterEach, describe, expect, it } from "vitest";
 import { QRCode } from "../src/elements/QRCode/QRCode.tsx";
 import {
-  ALIGNMENT_BULLSEYE_D,
+  alignmentPathD,
   bullseyeOrigins,
   dotStylePath,
   finderPathD,
@@ -19,12 +19,12 @@ afterEach(() => {
 const value = "https://zj.design/qr";
 
 describe("QRCode curated dot/eye styles", () => {
-  it("curates four dot styles and three eye styles and keeps the default square/squares legacy renderer", () => {
+  it("curates four dot styles and four shared-geometry eye styles and keeps the default square/squares legacy renderer", () => {
     const { container } = render(<QRCode value={value} />);
     expect(container.querySelector("svg path")).toBeNull();
     expect(container.querySelectorAll("svg > g[shape-rendering='crispEdges'] > rect").length).toBeGreaterThan(0);
     expect(QRCODE_DOT_STYLES).toEqual(["square", "rounded", "dots", "grid"]);
-    expect(QRCODE_EYE_STYLES).toEqual(["square", "rounded", "circle"]);
+    expect(QRCODE_EYE_STYLES).toEqual(["square", "rounded", "circle", "tile"]);
   });
 
   it("renders every dot style and eye style as pure vector SVG with three finder paths", () => {
@@ -46,19 +46,26 @@ describe("QRCode curated dot/eye styles", () => {
     }
   });
 
-  it("uses φ-derived concentric radii for the rounded eye and golden partitions for dot tiles", () => {
+  it("derives eye radii from shared dot constants and golden partitions for dot tiles", () => {
+    // `rounded` eye derives from ROUNDED_DOT_RADIUS = 0.5: outer R = 3r = 1.5, concentric hole r = 0.5
+    // (corner centers both at 1 + r = 1.5), pupil radius = r = 0.5.
     const rounded = finderPathD("rounded");
-    // Outer radius φ = 1.618; hole inset by 1 module has radius 1/φ = 0.618 and starts at x = 1 + 1/φ = φ.
-    expect(rounded.startsWith("M1.618 0")).toBe(true);
-    expect(rounded).toContain("M1.618 1");
-    expect(rounded).toContain("A0.618 0.618");
-    expect(rounded).toContain("M2.382 2"); // squircle 3×3 pupil with radius 1/φ² = 0.382
+    expect(rounded.startsWith("M1.5 0")).toBe(true);
+    expect(rounded).toContain("M1.5 1");
+    expect(rounded).toContain("A0.5 0.5");
+    expect(rounded).toContain("M2.5 2"); // pupil roundedRect starts at x + r = 2 + 0.5
 
+    // `circle` eye (dots companion): concentric outer 3.5 / hole 2.5 circles and φ^(2/3) pupil radius (1.378)
     const circle = finderPathD("circle");
     expect(circle.match(/a/g)).toHaveLength(6); // 3 circles × 2 arc segments
-    expect(circle).toContain("a1.5 1.5");
+    expect(circle).toContain("a1.378 1.378");
     expect(circle).toContain("a2.5 2.5");
     expect(circle).toContain("a3.5 3.5");
+
+    // `tile` eye (grid companion): outer R = 7/(2φ) ≈ 2.165, core starts at 2 + 3/(2φ) ≈ 2.927
+    const tile = finderPathD("tile");
+    expect(tile.startsWith(`M${Number((7 / (2 * 1.61803398875)).toFixed(3))} 0`)).toBe(true);
+    expect(tile).toContain(`M${Number((2 + 3 / (2 * 1.61803398875)).toFixed(3))} 2`);
 
     // Dots: radius 1/φ² = 0.382, leaving a 1/φ³ gutter between centers.
     expect(dotStylePath("dots", [[true]], 0, 0)).toContain("a0.382 0.382");
@@ -87,38 +94,55 @@ describe("QRCode curated dot/eye styles", () => {
     expect(container.querySelector("foreignObject")).toBeNull();
   });
 
-  it("styles data/format/timing modules with dotStyle and keeps canonical ISO alignment bullseyes in module ink", () => {
+  it("derives data/format/timing and alignment bullseyes from dotStyle with exact dot-scale proportions", () => {
     const longValue = `https://zj.design/${"functional-pattern".repeat(3)}`;
     const { container, rerender } = render(
       <QRCode color="#111" dotStyle="dots" eyeColor="#b00" eyeStyle="circle" margin={2} value={longValue} />,
     );
     const modulePath = container.querySelector("svg > g > path:not([fill-rule])");
     const d = modulePath?.getAttribute("d") ?? "";
-    expect(d).toContain("a"); // styled circular modules (data + format + timing)
-    expect(d).not.toContain("h1.02"); // zero square format/timing specks mixed into dots
-    const bullseyes = container.querySelectorAll('svg > g > g[fill-rule="evenodd"] > path');
+    expect(d).toContain("a");
+    expect(d).not.toContain("h1.02");
+    const bullseyes = container.querySelectorAll("svg > g > g[data-alignment] > path");
     expect(bullseyes.length).toBeGreaterThan(0);
-    expect(bullseyes[0]?.getAttribute("d")).toBe(ALIGNMENT_BULLSEYE_D); // crisp square 5x5 / 3x3 / 1x1 bullseye
-    expect(bullseyes[0]?.getAttribute("fill")).toBe("#111"); // module ink, not eye accent #b00
-    expect(container.querySelectorAll('svg path[fill-rule="evenodd"]')).toHaveLength(3); // exactly 3 finder eyes
+    const alignD = bullseyes[0]?.getAttribute("d") ?? "";
+    expect(alignD).toBe(alignmentPathD("dots"));
+    expect(alignD).toContain("a0.382 0.382"); // core circle radius == data dot radius 1/φ²
+    expect(bullseyes[0]?.getAttribute("fill")).toBe("#111"); // defaults to module ink
+    expect(container.querySelectorAll('svg path[fill-rule="evenodd"]')).toHaveLength(3); // only finders carry fill-rule on path
 
-    rerender(<QRCode dotStyle="rounded" eyeStyle="rounded" margin={2} value={longValue} />);
-    const roundedBullseyes = container.querySelectorAll('svg > g > g[fill-rule="evenodd"] > path');
-    expect(roundedBullseyes.length).toBeGreaterThan(0);
-    expect(roundedBullseyes[0]?.getAttribute("d")).toBe(ALIGNMENT_BULLSEYE_D);
-    // Default data module ink on default QR
-    expect(roundedBullseyes[0]?.getAttribute("fill")).toBe("var(--ink)");
+    rerender(
+      <QRCode
+        alignmentColor="var(--accent)"
+        color="#111"
+        dotStyle="dots"
+        eyeColor="#b00"
+        eyeStyle="circle"
+        margin={2}
+        value={longValue}
+      />,
+    );
+    const tinted = container.querySelectorAll("svg > g > g[data-alignment] > path");
+    expect(tinted[0]?.getAttribute("fill")).toBe("var(--accent)");
+    expect(container.querySelector("svg > g > path:not([fill-rule])")?.getAttribute("fill")).toBe("#111");
+
+    rerender(<QRCode dotStyle="grid" eyeStyle="tile" margin={2} value={longValue} />);
+    expect(container.querySelector("svg > g > g[data-alignment] > path")?.getAttribute("d")).toBe(
+      alignmentPathD("grid"),
+    );
   });
 
-  it("ALIGNMENT_BULLSEYE_D and bullseyeOrigins define the exact 5×5 bullseye geometry and origins", () => {
-    expect(ALIGNMENT_BULLSEYE_D).toBe("M0 0H5V5H0V0ZM1 1H4V4H1V1ZM2 2H3V3H2V2Z");
+  it("alignmentPathD and bullseyeOrigins build dot-scale bullseyes at exact 5×5 origins", () => {
+    expect(alignmentPathD("dots")).toContain("a1.736 1.736"); // inner hole radius 2.5 - 2/φ²
+    expect(alignmentPathD("dots")).toContain("a0.382 0.382"); // center dot radius = data dot radius
+    expect(alignmentPathD("rounded")).toContain("A");
+    expect(alignmentPathD("grid")).toContain("A");
     expect(
       bullseyeOrigins([
         [false, false],
         [false, false],
       ]),
     ).toEqual([]);
-    // 7×7 footprint with one 5×5 block at (2, 3)
     const grid = Array.from({ length: 9 }, (_, y) =>
       Array.from({ length: 9 }, (_, x) => x >= 2 && x < 7 && y >= 3 && y < 8),
     );
