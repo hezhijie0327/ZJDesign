@@ -1,2 +1,2 @@
-export type { QRCodeProps } from "./QRCode.tsx";
-export { QRCode } from "./QRCode.tsx";
+export type { QRCodeDotStyle, QRCodeEyeStyle, QRCodeProps } from "./QRCode.tsx";
+export { QRCODE_DOT_STYLES, QRCODE_EYE_STYLES, QRCode } from "./QRCode.tsx";

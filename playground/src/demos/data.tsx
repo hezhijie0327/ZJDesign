@@ -26,18 +26,25 @@ import {
   MathFormula,
   Meta,
   ProTable,
+  QRCODE_DOT_STYLES,
+  QRCODE_EYE_STYLES,
   QRCode,
+  type QRCodeDotStyle,
+  type QRCodeEyeStyle,
   Segmented,
+  Select,
   SortableList,
   Statistic,
   Switch,
   Tag,
+  type WifiQrEncryption,
   wifiQrValue,
 } from "@hezhijie0327/zjdesign";
 import { CodeCard } from "@hezhijie0327/zjdesign/markdown";
 import { SiAlipay, SiWechat } from "@icons-pack/react-simple-icons";
 import { Coffee, Heart, Link2, Star, Wifi } from "lucide-react";
 import { type ComponentType, useState } from "react";
+import type { StringKey } from "../lib/i18n/en.ts";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard } from "./shared.tsx";
 
@@ -284,14 +291,121 @@ const QR_ICON_COLOR_SWATCHES = [
   { color: "#ffffff", name: "White" },
 ] as const;
 
+const QR_DOT_LABELS: Record<QRCodeDotStyle, StringKey> = {
+  boldStar: "demo.data.qrCodeDotBoldStar",
+  diamond: "demo.data.qrCodeDotDiamond",
+  dots: "demo.data.qrCodeDotDots",
+  grid: "demo.data.qrCodeDotGrid",
+  horizontalStripes: "demo.data.qrCodeDotHorizontalStripes",
+  liquify: "demo.data.qrCodeDotLiquify",
+  rounded: "demo.data.qrCodeDotRounded",
+  smallDots: "demo.data.qrCodeDotSmallDots",
+  smallSquares: "demo.data.qrCodeDotSmallSquares",
+  square: "demo.data.qrCodeDotSquare",
+  stripes: "demo.data.qrCodeDotStripes",
+  thinStar: "demo.data.qrCodeDotThinStar",
+  tile: "demo.data.qrCodeDotTile",
+  verticalStripes: "demo.data.qrCodeDotVerticalStripes",
+};
+
+const QR_EYE_LABELS: Record<QRCodeEyeStyle, StringKey> = {
+  bubble: "demo.data.qrCodeEyeBubble",
+  circleBold: "demo.data.qrCodeEyeCircleBold",
+  circleThin: "demo.data.qrCodeEyeCircleThin",
+  diamond: "demo.data.qrCodeEyeDiamond",
+  eye: "demo.data.qrCodeEyeEye",
+  fourEye: "demo.data.qrCodeEyeFourEye",
+  rounded: "demo.data.qrCodeEyeRounded",
+  roundedBold: "demo.data.qrCodeEyeRoundedBold",
+  roundedMedium: "demo.data.qrCodeEyeRoundedMedium",
+  roundedThin: "demo.data.qrCodeEyeRoundedThin",
+  singleRound: "demo.data.qrCodeEyeSingleRound",
+  square: "demo.data.qrCodeEyeSquare",
+  star: "demo.data.qrCodeEyeStar",
+};
+
+const QR_DEMO_PRESETS: readonly {
+  readonly key: string;
+  readonly labelKey: StringKey;
+  readonly dotStyle: QRCodeDotStyle;
+  readonly eyeStyle: QRCodeEyeStyle;
+  readonly color: string;
+  readonly bg: string;
+}[] = [
+  {
+    bg: "#ffffff",
+    color: "#1e1b16",
+    dotStyle: "square",
+    eyeStyle: "square",
+    key: "basic",
+    labelKey: "demo.data.qrCodePresetBasic",
+  },
+  {
+    bg: "#fff7e6",
+    color: "#1e1b16",
+    dotStyle: "rounded",
+    eyeStyle: "roundedMedium",
+    key: "rounded",
+    labelKey: "demo.data.qrCodePresetRounded",
+  },
+  {
+    bg: "#ffffff",
+    color: "#875B06",
+    dotStyle: "dots",
+    eyeStyle: "circleBold",
+    key: "dots",
+    labelKey: "demo.data.qrCodePresetDots",
+  },
+  {
+    bg: "#faf9f6",
+    color: "#1e1b16",
+    dotStyle: "boldStar",
+    eyeStyle: "star",
+    key: "stars",
+    labelKey: "demo.data.qrCodePresetStars",
+  },
+];
+
+const QR_WIFI_ENCRYPTION_OPTIONS: readonly { value: WifiQrEncryption; label: string }[] = [
+  { label: "WPA2/WPA3-Personal", value: "WPA2/WPA3" },
+  { label: "WPA3-Personal", value: "WPA3" },
+  { label: "WPA/WPA2-Personal", value: "WPA" },
+  { label: "WEP", value: "WEP" },
+  { label: "Open (nopass)", value: "nopass" },
+  { label: "WPA2/WPA3-Enterprise", value: "WPA2-EAP" },
+  { label: "WPA3-Enterprise", value: "WPA3-EAP" },
+  { label: "WPA3-Enterprise 192-bit", value: "WPA3-EAP-192" },
+];
+
+const QR_WIFI_EAP_OPTIONS = [
+  { label: "PEAP", value: "PEAP" },
+  { label: "TTLS", value: "TTLS" },
+  { label: "TLS", value: "TLS" },
+] as const;
+
+const QR_WIFI_PHASE2_OPTIONS = [
+  { label: "MSCHAPV2", value: "MSCHAPV2" },
+  { label: "GTC", value: "GTC" },
+  { label: "TLS", value: "TLS" },
+] as const;
+
+function isEnterpriseEncryption(value: WifiQrEncryption): boolean {
+  return value.endsWith("-EAP") || value === "WPA3-EAP-192";
+}
+
 export function QRCodeDemo() {
   const { t } = useT();
   const [mode, setMode] = useState<"text" | "wifi">("wifi");
   const [textValue, setTextValue] = useState("https://zj.design");
   const [ssid, setSsid] = useState("ZJFamily-5G");
   const [password, setPassword] = useState("paper-amber-2026");
-  const [encryption, setEncryption] = useState<"WPA" | "WEP" | "nopass">("WPA");
+  const [encryption, setEncryption] = useState<WifiQrEncryption>("WPA2/WPA3");
   const [hidden, setHidden] = useState(false);
+  const [identity, setIdentity] = useState("alice");
+  const [anonymousIdentity, setAnonymousIdentity] = useState("anon");
+  const [eapMethod, setEapMethod] = useState<"PEAP" | "TTLS" | "TLS">("PEAP");
+  const [phase2Method, setPhase2Method] = useState<"MSCHAPV2" | "GTC" | "TLS">("MSCHAPV2");
+  const [domain, setDomain] = useState("corp.example");
   const [placement, setPlacement] = useState<"corners" | "center" | "none">("corners");
   const [iconKey, setIconKey] = useState<QrDemoIconKey>("wifi");
   const [color, setColor] = useState("#1e1b16");
@@ -300,20 +414,61 @@ export function QRCodeDemo() {
   const [iconBadgeBg, setIconBadgeBg] = useState("#ffffff");
   const [iconShape, setIconShape] = useState<"circle" | "rounded">("circle");
   const [ecc, setEcc] = useState<"auto" | "L" | "M" | "Q" | "H">("auto");
+  const [dotStyle, setDotStyle] = useState<QRCodeDotStyle>("square");
+  const [eyeStyle, setEyeStyle] = useState<QRCodeEyeStyle>("square");
+  const [eyeColorEnabled, setEyeColorEnabled] = useState(false);
+  const [eyeColor, setEyeColor] = useState("#1e1b16");
+  const [margin, setMargin] = useState("2");
+  const [version, setVersion] = useState("auto");
 
-  const qrValue = mode === "wifi" ? wifiQrValue({ ssid, password, encryption, hidden }) : textValue;
+  const enterprise = isEnterpriseEncryption(encryption);
+  const qrValue =
+    mode === "wifi"
+      ? wifiQrValue({
+          anonymousIdentity: enterprise ? anonymousIdentity : undefined,
+          domain: enterprise ? domain : undefined,
+          eapMethod: enterprise ? eapMethod : undefined,
+          encryption,
+          hidden,
+          identity: enterprise ? identity : undefined,
+          password: encryption === "nopass" ? "" : password,
+          phase2Method: enterprise && eapMethod !== "TLS" ? phase2Method : undefined,
+          ssid,
+        })
+      : textValue;
   const iconSpec = QR_DEMO_ICONS[iconKey];
   const IconComp = iconSpec.Comp;
-  const badgeBgJsx = placement === "center" && iconBadgeBg !== bg ? `\n  iconBadgeBg="${iconBadgeBg}"` : "";
-  const shapeJsx = placement === "center" && iconShape !== "circle" ? `\n  iconShape="${iconShape}"` : "";
-  const eccJsx = ecc !== "auto" ? `\n  ecc="${ecc}"` : "";
-  const iconJsx =
-    placement === "corners"
-      ? `\n  cornerIcon={<${iconSpec.componentName} color="${iconColor}" />}`
-      : placement === "center"
-        ? `\n  icon={<${iconSpec.componentName} color="${iconColor}" />}`
-        : "";
-  const jsxSnippet = `<QRCode\n  value={${JSON.stringify(qrValue)}}\n  bg="${bg}"\n  color="${color}"${iconJsx}${badgeBgJsx}${shapeJsx}${eccJsx}\n  lightbox\n/>`;
+  const qrLines = [`  value={${JSON.stringify(qrValue)}}`, `  bg="${bg}"`, `  color="${color}"`];
+  if (margin !== "2") qrLines.push(`  margin={${margin}}`);
+  if (dotStyle !== "square") qrLines.push(`  dotStyle="${dotStyle}"`);
+  if (eyeStyle !== "square") qrLines.push(`  eyeStyle="${eyeStyle}"`);
+  if (eyeColorEnabled) qrLines.push(`  eyeColor="${eyeColor}"`);
+  if (version !== "auto") qrLines.push(`  version={${version}}`);
+  if (ecc !== "auto") qrLines.push(`  ecc="${ecc}"`);
+  if (placement === "corners") {
+    qrLines.push(`  cornerIcon={<${iconSpec.componentName} color="${iconColor}" />}`);
+  } else if (placement === "center") {
+    qrLines.push(`  icon={<${iconSpec.componentName} color="${iconColor}" />}`);
+    if (iconBadgeBg !== bg) qrLines.push(`  iconBadgeBg="${iconBadgeBg}"`);
+    if (iconShape !== "circle") qrLines.push(`  iconShape="${iconShape}"`);
+  }
+  qrLines.push("  lightbox");
+  const jsxSnippet = `<QRCode\n${qrLines.join("\n")}\n/>`;
+  const presetMatches = (preset: (typeof QR_DEMO_PRESETS)[number]) =>
+    dotStyle === preset.dotStyle &&
+    eyeStyle === preset.eyeStyle &&
+    color === preset.color &&
+    bg === preset.bg &&
+    !eyeColorEnabled;
+  const versionOptions = [
+    { label: t("demo.data.qrCodeAuto"), value: "auto" },
+    ...Array.from({ length: 10 }, (_, index) => {
+      const v = index + 1;
+      const side = 17 + v * 4;
+      return { label: `${v} (${side}×${side})`, value: String(v) };
+    }),
+  ];
+  const marginOptions = Array.from({ length: 6 }, (_, index) => ({ label: String(index), value: String(index) }));
 
   return (
     <DemoCard>
@@ -359,209 +514,389 @@ export function QRCodeDemo() {
 
       <div className="mt-8 border-t border-line pt-6">
         <p className="mb-3 font-serif text-sm font-semibold text-ink">{t("demo.data.qrCodeCustomTitle")}</p>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <Segmented
-            label={t("demo.data.qrCodeModeLabel")}
-            onChange={setMode}
-            options={[
-              { value: "wifi", label: t("demo.data.qrCodeModeWifi") },
-              { value: "text", label: t("demo.data.qrCodeModeText") },
-            ]}
-            value={mode}
-          />
-          <Segmented
-            label={t("demo.data.qrCodeBadgePlacement")}
-            onChange={setPlacement}
-            options={[
-              { value: "corners", label: t("demo.data.qrCodePlaceCorners") },
-              { value: "center", label: t("demo.data.qrCodePlaceCenter") },
-              { value: "none", label: t("demo.data.qrCodePlaceNone") },
-            ]}
-            value={placement}
-          />
-        </div>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+          <div className="min-w-0 space-y-5">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+              <Segmented
+                label={t("demo.data.qrCodeModeLabel")}
+                onChange={setMode}
+                options={[
+                  { label: t("demo.data.qrCodeModeWifi"), value: "wifi" },
+                  { label: t("demo.data.qrCodeModeText"), value: "text" },
+                ]}
+                value={mode}
+              />
+              <Segmented
+                label={t("demo.data.qrCodeBadgePlacement")}
+                onChange={setPlacement}
+                options={[
+                  { label: t("demo.data.qrCodePlaceCorners"), value: "corners" },
+                  { label: t("demo.data.qrCodePlaceCenter"), value: "center" },
+                  { label: t("demo.data.qrCodePlaceNone"), value: "none" },
+                ]}
+                value={placement}
+              />
+            </div>
 
-        {mode === "wifi" ? (
-          <div className="mt-4 max-w-2xl">
-            <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
-              <Field label={t("demo.data.qrCodeWifiSsid")}>
-                <Input onChange={(event) => setSsid(event.target.value)} placeholder="ZJFamily-5G" value={ssid} />
+            {mode === "wifi" ? (
+              <div className="space-y-3">
+                <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+                  <Field label={t("demo.data.qrCodeWifiSsid")}>
+                    <Input onChange={(event) => setSsid(event.target.value)} placeholder="ZJFamily-5G" value={ssid} />
+                  </Field>
+                  <Field label={t("demo.data.qrCodeWifiEncryption")}>
+                    <Select
+                      label={t("demo.data.qrCodeWifiEncryption")}
+                      onValueChange={(value) => setEncryption(value as WifiQrEncryption)}
+                      options={QR_WIFI_ENCRYPTION_OPTIONS}
+                      value={encryption}
+                    />
+                  </Field>
+                  <Field label={t("demo.data.qrCodeWifiPassword")}>
+                    <Input
+                      disabled={encryption === "nopass"}
+                      onChange={(event) => setPassword(event.target.value)}
+                      value={password}
+                    />
+                  </Field>
+                  <div className="flex items-center gap-2 self-end pb-2 text-sm text-ink-2">
+                    <Switch checked={hidden} label={t("demo.data.qrCodeWifiHidden")} onChange={setHidden} />
+                    <span>{t("demo.data.qrCodeWifiHidden")}</span>
+                  </div>
+                  {enterprise && (
+                    <>
+                      <Field label={t("demo.data.qrCodeWifiIdentity")}>
+                        <Input onChange={(event) => setIdentity(event.target.value)} value={identity} />
+                      </Field>
+                      <Field label={t("demo.data.qrCodeWifiAnonymousIdentity")}>
+                        <Input
+                          onChange={(event) => setAnonymousIdentity(event.target.value)}
+                          value={anonymousIdentity}
+                        />
+                      </Field>
+                      <Field label={t("demo.data.qrCodeWifiEapMethod")}>
+                        <Select
+                          label={t("demo.data.qrCodeWifiEapMethod")}
+                          onValueChange={(value) => setEapMethod(value as "PEAP" | "TTLS" | "TLS")}
+                          options={QR_WIFI_EAP_OPTIONS}
+                          value={eapMethod}
+                        />
+                      </Field>
+                      <Field label={t("demo.data.qrCodeWifiPhase2Method")}>
+                        <Select
+                          disabled={eapMethod === "TLS"}
+                          label={t("demo.data.qrCodeWifiPhase2Method")}
+                          onValueChange={(value) => setPhase2Method(value as "MSCHAPV2" | "GTC" | "TLS")}
+                          options={QR_WIFI_PHASE2_OPTIONS}
+                          value={phase2Method}
+                        />
+                      </Field>
+                      <Field label={t("demo.data.qrCodeWifiDomain")}>
+                        <Input onChange={(event) => setDomain(event.target.value)} value={domain} />
+                      </Field>
+                    </>
+                  )}
+                </div>
+                {enterprise && (
+                  <p className="rounded-lg bg-surface-2 p-3 text-xs text-ink-3">
+                    {t("demo.data.qrCodeWifiEnterpriseNote")}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="max-w-2xl">
+                <Field label={t("demo.data.qrCodeTextLabel")}>
+                  <Input onChange={(event) => setTextValue(event.target.value)} value={textValue} />
+                </Field>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <Button onClick={() => setTextValue("https://zj.design")} size="xs" variant="outline">
+                    zj.design
+                  </Button>
+                  <Button
+                    onClick={() => setTextValue("wxp://f2f0TEvZy4xqQLu0w9-rNxAk0JtYbf5IEG4a")}
+                    size="xs"
+                    variant="outline"
+                  >
+                    WeChat payload
+                  </Button>
+                  <Button
+                    onClick={() => setTextValue("https://qr.alipay.com/fkx19124qzdcw5pj0ee0h8a")}
+                    size="xs"
+                    variant="outline"
+                  >
+                    Alipay payload
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            <Field label={t("demo.data.qrCodePresetsLabel")}>
+              <div className="flex flex-wrap gap-2">
+                {QR_DEMO_PRESETS.map((preset) => {
+                  const active = presetMatches(preset);
+                  return (
+                    <Button
+                      aria-pressed={active}
+                      className="h-auto flex-col gap-1 px-2 py-1.5"
+                      key={preset.key}
+                      onClick={() => {
+                        setDotStyle(preset.dotStyle);
+                        setEyeStyle(preset.eyeStyle);
+                        setColor(preset.color);
+                        setBg(preset.bg);
+                        setEyeColorEnabled(false);
+                      }}
+                      size="xs"
+                      variant={active ? "primary" : "outline"}
+                    >
+                      <QRCode
+                        bg="#ffffff"
+                        color={preset.color}
+                        dotStyle={preset.dotStyle}
+                        eyeStyle={preset.eyeStyle}
+                        margin={1}
+                        size={36}
+                        value="test"
+                      />
+                      <span className="text-xs">{t(preset.labelKey)}</span>
+                    </Button>
+                  );
+                })}
+              </div>
+            </Field>
+
+            <Field label={t("demo.data.qrCodeDotLabel")}>
+              <div className="flex flex-wrap gap-1.5">
+                {QRCODE_DOT_STYLES.map((style) => {
+                  const active = dotStyle === style;
+                  return (
+                    <Button
+                      aria-pressed={active}
+                      className="h-auto flex-col gap-1 px-1.5 py-1.5"
+                      key={style}
+                      onClick={() => setDotStyle(style)}
+                      size="xs"
+                      variant={active ? "primary" : "outline"}
+                    >
+                      <QRCode
+                        bg="#ffffff"
+                        color="#1e1b16"
+                        dotStyle={style}
+                        eyeStyle="square"
+                        margin={1}
+                        size={40}
+                        value="test"
+                      />
+                      <span className="text-xs">{t(QR_DOT_LABELS[style])}</span>
+                    </Button>
+                  );
+                })}
+              </div>
+            </Field>
+
+            <Field label={t("demo.data.qrCodeEyeLabel")}>
+              <div className="flex flex-wrap gap-1.5">
+                {QRCODE_EYE_STYLES.map((style) => {
+                  const active = eyeStyle === style;
+                  return (
+                    <Button
+                      aria-pressed={active}
+                      className="h-auto flex-col gap-1 px-1.5 py-1.5"
+                      key={style}
+                      onClick={() => setEyeStyle(style)}
+                      size="xs"
+                      variant={active ? "primary" : "outline"}
+                    >
+                      <QRCode
+                        bg="#ffffff"
+                        color="#1e1b16"
+                        dotStyle="square"
+                        eyeStyle={style}
+                        margin={1}
+                        size={40}
+                        value="test"
+                      />
+                      <span className="text-xs">{t(QR_EYE_LABELS[style])}</span>
+                    </Button>
+                  );
+                })}
+              </div>
+            </Field>
+
+            {placement !== "none" && (
+              <Field label={t("demo.data.qrCodeIconLabel")}>
+                <div className="flex flex-wrap gap-2">
+                  {QR_DEMO_ICON_KEYS.map((key) => {
+                    const spec = QR_DEMO_ICONS[key];
+                    const SpecIcon = spec.Comp;
+                    const active = iconKey === key;
+                    return (
+                      <Button
+                        key={key}
+                        onClick={() => {
+                          setIconKey(key);
+                          setIconColor(spec.defaultColor);
+                        }}
+                        size="xs"
+                        variant={active ? "primary" : "outline"}
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <SpecIcon aria-hidden="true" className="size-3.5" />
+                          {spec.label}
+                        </span>
+                      </Button>
+                    );
+                  })}
+                </div>
               </Field>
-              <Field label={t("demo.data.qrCodeWifiPassword")}>
-                <Input
-                  disabled={encryption === "nopass"}
-                  onChange={(event) => setPassword(event.target.value)}
-                  value={password}
+            )}
+
+            <div className="flex flex-wrap items-start gap-x-6 gap-y-4">
+              <Field label={t("demo.data.qrCodeInkLabel")}>
+                <ColorPicker
+                  colors={QR_INK_SWATCHES}
+                  label={t("demo.data.qrCodeInkLabel")}
+                  onValueChange={setColor}
+                  value={color}
                 />
               </Field>
+              <Field label={t("demo.data.qrCodeBgLabel")}>
+                <ColorPicker
+                  colors={QR_BG_SWATCHES}
+                  label={t("demo.data.qrCodeBgLabel")}
+                  onValueChange={setBg}
+                  value={bg}
+                />
+              </Field>
+              <Field label={t("demo.data.qrCodeEyeColorLabel")}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Switch
+                    checked={eyeColorEnabled}
+                    label={t("demo.data.qrCodeEyeColorToggle")}
+                    onChange={setEyeColorEnabled}
+                  />
+                  {eyeColorEnabled && (
+                    <ColorPicker
+                      colors={QR_ICON_COLOR_SWATCHES}
+                      label={t("demo.data.qrCodeEyeColorLabel")}
+                      onValueChange={setEyeColor}
+                      value={eyeColor}
+                    />
+                  )}
+                </div>
+              </Field>
+              {placement !== "none" && (
+                <Field label={t("demo.data.qrCodeIconColorLabel")}>
+                  <ColorPicker
+                    colors={QR_ICON_COLOR_SWATCHES}
+                    label={t("demo.data.qrCodeIconColorLabel")}
+                    onValueChange={setIconColor}
+                    value={iconColor}
+                  />
+                </Field>
+              )}
+              {placement === "center" && (
+                <Field label={t("demo.data.qrCodeBadgeBgLabel")}>
+                  <ColorPicker
+                    colors={QR_BG_SWATCHES}
+                    label={t("demo.data.qrCodeBadgeBgLabel")}
+                    onValueChange={setIconBadgeBg}
+                    value={iconBadgeBg}
+                  />
+                </Field>
+              )}
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
+
+            <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
+              <Field label={t("demo.data.qrCodeMarginLabel")}>
+                <div className="w-24">
+                  <Select
+                    label={t("demo.data.qrCodeMarginLabel")}
+                    onValueChange={setMargin}
+                    options={marginOptions}
+                    value={margin}
+                  />
+                </div>
+              </Field>
+              <Field label={t("demo.data.qrCodeVersionLabel")}>
+                <div className="w-36">
+                  <Select
+                    label={t("demo.data.qrCodeVersionLabel")}
+                    onValueChange={setVersion}
+                    options={versionOptions}
+                    value={version}
+                  />
+                </div>
+              </Field>
               <Segmented
-                label={t("demo.data.qrCodeWifiEncryption")}
-                onChange={setEncryption}
+                label={t("demo.data.qrCodeEccLabel")}
+                onChange={setEcc}
                 options={[
-                  { value: "WPA", label: "WPA / WPA2" },
-                  { value: "WEP", label: "WEP" },
-                  { value: "nopass", label: "nopass" },
+                  { label: t("demo.data.qrCodeAuto"), value: "auto" },
+                  { label: "L", value: "L" },
+                  { label: "M", value: "M" },
+                  { label: "Q", value: "Q" },
+                  { label: "H", value: "H" },
                 ]}
-                value={encryption}
+                value={ecc}
               />
-              <div className="flex items-center gap-2 text-sm text-ink-2">
-                <Switch checked={hidden} label={t("demo.data.qrCodeWifiHidden")} onChange={setHidden} />
-                <span>{t("demo.data.qrCodeWifiHidden")}</span>
-              </div>
+              {placement === "center" && (
+                <Segmented
+                  label={t("demo.data.qrCodeShapeLabel")}
+                  onChange={setIconShape}
+                  options={[
+                    { label: t("demo.data.qrCodeShapeCircle"), value: "circle" },
+                    { label: t("demo.data.qrCodeShapeRounded"), value: "rounded" },
+                  ]}
+                  value={iconShape}
+                />
+              )}
             </div>
           </div>
-        ) : (
-          <div className="mt-4 max-w-2xl">
-            <Field label={t("demo.data.qrCodeTextLabel")}>
-              <Input onChange={(event) => setTextValue(event.target.value)} value={textValue} />
-            </Field>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <Button onClick={() => setTextValue("https://zj.design")} size="xs" variant="outline">
-                zj.design
-              </Button>
-              <Button
-                onClick={() => setTextValue("wxp://f2f0TEvZy4xqQLu0w9-rNxAk0JtYbf5IEG4a")}
-                size="xs"
-                variant="outline"
-              >
-                WeChat payload
-              </Button>
-              <Button
-                onClick={() => setTextValue("https://qr.alipay.com/fkx19124qzdcw5pj0ee0h8a")}
-                size="xs"
-                variant="outline"
-              >
-                Alipay payload
-              </Button>
-            </div>
-          </div>
-        )}
 
-        {placement !== "none" && (
-          <Field className="mt-4" label={t("demo.data.qrCodeIconLabel")}>
-            <div className="flex flex-wrap gap-2">
-              {QR_DEMO_ICON_KEYS.map((key) => {
-                const spec = QR_DEMO_ICONS[key];
-                const SpecIcon = spec.Comp;
-                const active = iconKey === key;
-                return (
-                  <Button
-                    key={key}
-                    onClick={() => {
-                      setIconKey(key);
-                      setIconColor(spec.defaultColor);
-                    }}
-                    size="xs"
-                    variant={active ? "primary" : "outline"}
-                  >
-                    <span className="inline-flex items-center gap-1.5">
-                      <SpecIcon aria-hidden="true" className="size-3.5" />
-                      {spec.label}
-                    </span>
-                  </Button>
-                );
-              })}
+          <aside className="min-w-0 lg:sticky lg:top-4 lg:self-start">
+            <p className="mb-2 text-xs text-ink-3">
+              {t("demo.data.qrCodeCurrentStyle")}:
+              <span className="text-ink">
+                {t(QR_DOT_LABELS[dotStyle])} · {t(QR_EYE_LABELS[eyeStyle])}
+              </span>
+            </p>
+            <div
+              className="mx-auto aspect-square w-full max-w-56 rounded-xl border border-line p-3"
+              style={{ backgroundColor: bg }}
+            >
+              <QRCode
+                bg={bg}
+                className="size-full"
+                color={color}
+                cornerIcon={placement === "corners" ? <IconComp color={iconColor} /> : undefined}
+                dotStyle={dotStyle}
+                ecc={ecc === "auto" ? undefined : ecc}
+                eyeColor={eyeColorEnabled ? eyeColor : undefined}
+                eyeStyle={eyeStyle}
+                icon={placement === "center" ? <IconComp color={iconColor} /> : undefined}
+                iconBadgeBg={iconBadgeBg}
+                iconShape={iconShape}
+                lightbox
+                margin={Number(margin)}
+                value={qrValue}
+                version={version === "auto" ? undefined : Number(version)}
+              />
             </div>
-          </Field>
-        )}
-
-        <div className="mt-4 flex flex-wrap items-start gap-x-6 gap-y-4">
-          <Field label={t("demo.data.qrCodeInkLabel")}>
-            <ColorPicker
-              colors={QR_INK_SWATCHES}
-              label={t("demo.data.qrCodeInkLabel")}
-              onValueChange={setColor}
-              value={color}
-            />
-          </Field>
-          <Field label={t("demo.data.qrCodeBgLabel")}>
-            <ColorPicker
-              colors={QR_BG_SWATCHES}
-              label={t("demo.data.qrCodeBgLabel")}
-              onValueChange={setBg}
-              value={bg}
-            />
-          </Field>
-          {placement !== "none" && (
-            <Field label={t("demo.data.qrCodeIconColorLabel")}>
-              <ColorPicker
-                colors={QR_ICON_COLOR_SWATCHES}
-                label={t("demo.data.qrCodeIconColorLabel")}
-                onValueChange={setIconColor}
-                value={iconColor}
-              />
-            </Field>
-          )}
-          {placement === "center" && (
-            <Field label={t("demo.data.qrCodeBadgeBgLabel")}>
-              <ColorPicker
-                colors={QR_BG_SWATCHES}
-                label={t("demo.data.qrCodeBadgeBgLabel")}
-                onValueChange={setIconBadgeBg}
-                value={iconBadgeBg}
-              />
-            </Field>
-          )}
+            <p className="mt-3 text-xs text-ink-3">{t("demo.data.qrCodeScanHint")}</p>
+          </aside>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <Segmented
-            label={t("demo.data.qrCodeEccLabel")}
-            onChange={setEcc}
-            options={[
-              { value: "auto", label: t("demo.data.qrCodeAuto") },
-              { value: "L", label: "L" },
-              { value: "M", label: "M" },
-              { value: "Q", label: "Q" },
-              { value: "H", label: "H" },
-            ]}
-            value={ecc}
-          />
-          {placement === "center" && (
-            <Segmented
-              label={t("demo.data.qrCodeShapeLabel")}
-              onChange={setIconShape}
-              options={[
-                { value: "circle", label: t("demo.data.qrCodeShapeCircle") },
-                { value: "rounded", label: t("demo.data.qrCodeShapeRounded") },
-              ]}
-              value={iconShape}
-            />
-          )}
-        </div>
-
-        <p className="mt-4 text-xs text-ink-3">{t("demo.data.qrCodeScanHint")}</p>
-        <div className="mt-3 flex flex-wrap items-start gap-6">
-          <div
-            className="aspect-square w-44 shrink-0 rounded-xl border border-line p-3"
-            style={{ backgroundColor: bg }}
-          >
-            <QRCode
-              bg={bg}
-              className="size-full"
-              color={color}
-              cornerIcon={placement === "corners" ? <IconComp color={iconColor} /> : undefined}
-              ecc={ecc === "auto" ? undefined : ecc}
-              icon={placement === "center" ? <IconComp color={iconColor} /> : undefined}
-              iconBadgeBg={iconBadgeBg}
-              iconShape={iconShape}
-              lightbox
-              value={qrValue}
-            />
+        <div className="mt-5 grid gap-3 md:grid-cols-2">
+          <div className="min-w-0">
+            <p className="mb-1 font-mono text-xs text-ink-3">{t("demo.data.qrCodePayloadLabel")}</p>
+            <pre className="overflow-x-auto rounded-lg bg-surface-2 p-3 font-mono text-xs break-all whitespace-pre-wrap text-ink">
+              {qrValue}
+            </pre>
           </div>
-          <div className="min-w-0 flex-1 basis-72 space-y-3">
-            <div>
-              <p className="mb-1 font-mono text-xs text-ink-3">{t("demo.data.qrCodePayloadLabel")}</p>
-              <pre className="overflow-x-auto rounded-lg bg-surface-2 p-3 font-mono text-xs break-all whitespace-pre-wrap text-ink">
-                {qrValue}
-              </pre>
-            </div>
-            <div>
-              <p className="mb-1 font-mono text-xs text-ink-3">{t("demo.data.qrCodeJsxLabel")}</p>
-              <pre className="overflow-x-auto rounded-lg bg-surface-2 p-3 font-mono text-xs text-ink">{jsxSnippet}</pre>
-            </div>
+          <div className="min-w-0">
+            <p className="mb-1 font-mono text-xs text-ink-3">{t("demo.data.qrCodeJsxLabel")}</p>
+            <pre className="overflow-x-auto rounded-lg bg-surface-2 p-3 font-mono text-xs text-ink">{jsxSnippet}</pre>
           </div>
         </div>
       </div>

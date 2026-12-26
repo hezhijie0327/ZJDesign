@@ -24,6 +24,42 @@ describe("wifiQrValue", () => {
       `WIFI:T:WEP;S:${expected};P:${expected};H:true;;`,
     );
   });
+
+  it("emits the spec-compliant T:WPA field for WPA3-Personal and WPA2/WPA3 transition networks", () => {
+    expect(wifiQrValue({ encryption: "WPA3", password: "s3cret", ssid: "Home" })).toBe("WIFI:T:WPA;S:Home;P:s3cret;;");
+    expect(wifiQrValue({ encryption: "WPA2/WPA3", hidden: true, password: "s3cret", ssid: "Home" })).toBe(
+      "WIFI:T:WPA;S:Home;P:s3cret;H:true;;",
+    );
+  });
+
+  it("emits 802.1X RADIUS enterprise fields for WPA2/WPA3-Enterprise and WPA3-Enterprise 192-bit", () => {
+    expect(
+      wifiQrValue({
+        anonymousIdentity: "anon",
+        domain: "corp.example",
+        eapMethod: "TTLS",
+        encryption: "WPA2-EAP",
+        hidden: true,
+        identity: "alice",
+        password: "p;w",
+        phase2Method: "MSCHAPV2",
+        ssid: "Corp",
+      }),
+    ).toBe("WIFI:T:WPA2-EAP;S:Corp;E:TTLS;A:anon;I:alice;P:p\\;w;PH2:MSCHAPV2;D:corp.example;H:true;;");
+    expect(
+      wifiQrValue({
+        eapMethod: "PEAP",
+        encryption: "WPA3-EAP",
+        identity: "bob",
+        password: "pw",
+        phase2Method: "MSCHAPV2",
+        ssid: "Corp3",
+      }),
+    ).toBe("WIFI:T:WPA3-EAP;S:Corp3;E:PEAP;I:bob;P:pw;PH2:MSCHAPV2;;");
+    expect(wifiQrValue({ encryption: "WPA3-EAP-192", identity: "bob", ssid: "Corp192" })).toBe(
+      "WIFI:T:WPA3-EAP;S:Corp192;I:bob;;",
+    );
+  });
 });
 
 describe("QRCode customization", () => {

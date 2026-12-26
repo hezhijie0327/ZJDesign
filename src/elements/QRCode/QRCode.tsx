@@ -1,7 +1,11 @@
 import { cloneElement, isValidElement, type ReactNode, useMemo } from "react";
-import { encode } from "uqr";
+import { encode, QrCodeDataType } from "uqr";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
+import { dotStylePath, finderPathD, type QRCodeDotStyle, type QRCodeEyeStyle } from "./qrShapes.ts";
+
+export { QRCODE_DOT_STYLES, QRCODE_EYE_STYLES } from "./qrShapes.ts";
+export type { QRCodeDotStyle, QRCodeEyeStyle };
 
 export interface QRCodeProps {
   value: string;
@@ -15,6 +19,14 @@ export interface QRCodeProps {
   bg?: string;
   /** Error correction level (default "M", or "H" when icon / cornerIcon is set) */
   ecc?: "L" | "M" | "Q" | "H";
+  /** Force a QR symbol version 1–40 (falls back to auto when the payload doesn't fit) */
+  version?: number;
+  /** Data-module shape (default "square") */
+  dotStyle?: QRCodeDotStyle;
+  /** Finder-pattern (eye) shape (default "square") */
+  eyeStyle?: QRCodeEyeStyle;
+  /** Finder-pattern ink color (defaults to color) */
+  eyeColor?: string;
   /** Center logo icon rendered in a padded badge over the symbol center (lucide / brand ReactNode) */
   icon?: ReactNode;
   /** Brand-colored icon (2.3-module box) drawn centered inside each of the three 3x3 black finder
@@ -46,7 +58,9 @@ function svgIconGroup(icon: ReactNode, key: string, cx: number, cy: number, box:
 /** QRCode: the ink-on-paper square code, token-colored so it stays coherent
  *  with the palette (scan reliability: dark-on-light — in dark tiers the
  *  caller should pass explicit light colors). Optional center icon / finder
- *  corner icons ride inside the same SVG so lightbox cloning keeps them. */
+ *  corner icons ride inside the same SVG so lightbox cloning keeps them.
+ *  dotStyle / eyeStyle / eyeColor / version mirror the cli.im style editor
+ *  (data-module shapes, finder-pattern shapes, separate eye ink and fixed version). */
 export function QRCode({
   value,
   size = 128,
@@ -54,6 +68,10 @@ export function QRCode({
   color = "var(--ink)",
   bg = "var(--surface)",
   ecc,
+  version,
+  dotStyle = "square",
+  eyeStyle = "square",
+  eyeColor,
   icon,
   cornerIcon,
   iconShape = "circle",
@@ -64,11 +82,25 @@ export function QRCode({
   const t = useZjT();
   const eccLevel = ecc ?? (icon !== undefined || cornerIcon !== undefined ? "H" : "M");
   const badgeBg = iconBadgeBg ?? bg;
-  const { cells, size: matrixSize } = useMemo(() => {
+  const {
+    cells,
+    types,
+    size: matrixSize,
+  } = useMemo(() => {
     // uqr's default border: 1 sits inside r.data / r.size — pure QR modules = matrixSize - 2
-    const r = encode(value, { ecc: eccLevel });
-    return { cells: r.data, size: r.size };
-  }, [value, eccLevel]);
+    const opts = { ecc: eccLevel };
+    let r: ReturnType<typeof encode>;
+    if (version !== undefined) {
+      try {
+        r = encode(value, { ...opts, maxVersion: version, minVersion: version });
+      } catch {
+        r = encode(value, opts);
+      }
+    } else {
+      r = encode(value, opts);
+    }
+    return { cells: r.data, size: r.size, types: r.types };
+  }, [value, eccLevel, version]);
   const total = matrixSize + margin * 2;
   const pureModules = matrixSize - 2;
   // uqr's 1-module border sits at index 0 of cells, so pure module (0,0) (the top-left
@@ -80,6 +112,23 @@ export function QRCode({
     ["bl", finderOrigin + 3.5, total - finderOrigin - 3.5],
   ];
   const centerBadgeSize = Math.round(pureModules * 0.24 * 10) / 10;
+  const legacyMatrix = dotStyle === "square" && eyeStyle === "square" && eyeColor === undefined;
+  const { dataPath, finderD } = useMemo(() => {
+    if (legacyMatrix) return { dataPath: "", finderD: "" };
+    const n = matrixSize - 2;
+    const grid = Array.from({ length: n }, (_, y) =>
+      Array.from({ length: n }, (_, x) => {
+        const cy = y + 1;
+        const cx = x + 1;
+        return cells[cy]?.[cx] === true && types[cy]?.[cx] !== QrCodeDataType.Position;
+      }),
+    );
+    return {
+      dataPath: dotStylePath(dotStyle, grid, finderOrigin, finderOrigin),
+      finderD: finderPathD(eyeStyle),
+    };
+  }, [cells, types, matrixSize, dotStyle, eyeStyle, finderOrigin, legacyMatrix]);
+  const finderFill = eyeColor ?? color;
 
   const code = (
     <svg
@@ -91,15 +140,33 @@ export function QRCode({
       width={size}
     >
       <rect fill={bg} height={total} width={total} />
-      <g shapeRendering="crispEdges">
-        {cells.map((row, y) =>
-          row.map((on, x) =>
-            on ? (
-              <rect fill={color} height={1.02} key={`${x}-${y}`} width={1.02} x={x + margin} y={y + margin} />
-            ) : null,
-          ),
-        )}
-      </g>
+      {legacyMatrix ? (
+        <g shapeRendering="crispEdges">
+          {cells.map((row, y) =>
+            row.map((on, x) =>
+              on ? (
+                <rect fill={color} height={1.02} key={`${x}-${y}`} width={1.02} x={x + margin} y={y + margin} />
+              ) : null,
+            ),
+          )}
+        </g>
+      ) : (
+        <g>
+          {dataPath ? (
+            <path d={dataPath} fill={color} shapeRendering={dotStyle === "square" ? "crispEdges" : undefined} />
+          ) : null}
+          {finderCenters.map(([pos, cx, cy]) => (
+            <path
+              d={finderD}
+              fill={finderFill}
+              fillRule="evenodd"
+              key={`finder-${pos}`}
+              shapeRendering={eyeStyle === "square" ? "crispEdges" : undefined}
+              transform={`translate(${cx - 3.5} ${cy - 3.5})`}
+            />
+          ))}
+        </g>
+      )}
       {cornerIcon !== undefined
         ? finderCenters.map(([pos, cx, cy]) => svgIconGroup(cornerIcon, `finder-${pos}`, cx, cy, 2.3))
         : null}
