@@ -7,10 +7,9 @@ import { Snippet } from "../../elements/Snippet/Snippet.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { formatDate, imageAlt } from "../../lib/format.ts";
 import { cn } from "../../styles/cn.ts";
-import { CHIP_HOVER, CHIP_TOUCH, META_ROW_SWIPE, MONO_CHIP_TOUCH, TILE_ACCENT_SOFT } from "../../styles/fragments.ts";
+import { CHIP_META_ACCENT, CHIP_META_OUTLINE, META_ROW_SWIPE } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
-import { EnginesLine, PrettyUrl, ResultArticle, ThumbZoomButton, Title } from "../cardParts.tsx";
-import { InlineCapChips } from "../InlineCapChips.tsx";
+import { PrettyUrl, TextResultCard, ThumbZoomButton, Title } from "../cardParts.tsx";
 
 /** Scholarly layout (science intent, arxiv/pubmed/...): authors · venue ·
     date meta line, clamped abstract, PDF/HTML actions and a compact DOI
@@ -74,10 +73,56 @@ export function PaperCard({ result, globals }: CardProps) {
   // matter which fields the source engine provides
   const hasMeta = metaBits.some(Boolean);
   const tags = result.tags ?? [];
-  const hasFooter = Boolean(result.pdf_url || result.html_url || result.doi || result.comments || tags.length > 0);
+  const footerChips = [
+    result.pdf_url ? (
+      <a className={CHIP_META_ACCENT} href={result.pdf_url} key="pdf" rel="noreferrer" target="_blank">
+        <FileText className="size-3 shrink-0" />
+        PDF
+      </a>
+    ) : null,
+    result.html_url ? (
+      <a className={CHIP_META_OUTLINE} href={result.html_url} key="html" rel="noreferrer" target="_blank">
+        <ExternalLink className="size-3 shrink-0" />
+        HTML
+      </a>
+    ) : null,
+    result.doi ? (
+      <a
+        className={cn(CHIP_META_OUTLINE, "max-w-full font-mono")}
+        dir="ltr"
+        href={doiHref}
+        key="doi"
+        rel="noreferrer"
+        target="_blank"
+        title={`DOI ${result.doi}`}
+      >
+        <ExternalLink aria-hidden="true" className="size-3 shrink-0" />
+        <span className="truncate">{result.doi}</span>
+      </a>
+    ) : null,
+    result.doi ? (
+      <a
+        className={CHIP_META_OUTLINE}
+        href={`https://www.altmetric.com/details/doi/${result.doi}`}
+        key="altmetric"
+        rel="noreferrer"
+        target="_blank"
+        title="Altmetric"
+      >
+        <Activity className="size-3 shrink-0" />
+        Altmetric
+      </a>
+    ) : null,
+    ...tags.map((tag) => (
+      <Tag key={`tag-${tag}`} size="xs">
+        #{tag}
+      </Tag>
+    )),
+  ].filter(Boolean);
+  const footer = footerChips.length > 0 ? footerChips : null;
   return (
-    <ResultArticle priority={result.priority}>
-      <div className="flex gap-4">
+    <TextResultCard footer={footer} result={result} priority={result.priority}>
+      <div className="flex h-full items-center gap-4">
         {/* same doctrine as DefaultCard: no thumbnail, no 2xl cap */}
         <div className={cn("min-w-0 w-full", result.thumbnail ? "max-w-2xl" : "")}>
           <PrettyUrl globals={globals} result={result} />
@@ -98,81 +143,11 @@ export function PaperCard({ result, globals }: CardProps) {
             </p>
           ) : null}
           {result.content_html ? <Snippet className="mt-1.5" contentHtml={result.content_html} /> : null}
-          {hasFooter ? (
-            // two stacked rows: actions + DOI, then topic tags as pills
-            // with a +N fold - nothing truncates against its neighbours
-            <div className="mt-2 space-y-1.5 text-xs">
-              {result.pdf_url || result.html_url || result.doi ? (
-                <div className="flex min-w-0 flex-wrap items-center gap-1">
-                  {result.pdf_url ? (
-                    <a
-                      className={cn(
-                        TILE_ACCENT_SOFT,
-                        "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-control",
-                      )}
-                      href={result.pdf_url}
-                      rel="noreferrer"
-                      target="_blank"
-                    >
-                      <FileText className="size-3" />
-                      PDF
-                    </a>
-                  ) : null}
-                  {result.html_url ? (
-                    <a
-                      className={cn(CHIP_TOUCH, "shrink-0 text-ink-2", CHIP_HOVER)}
-                      href={result.html_url}
-                      rel="noreferrer"
-                      target="_blank"
-                    >
-                      <ExternalLink className="size-3" />
-                      HTML
-                    </a>
-                  ) : null}
-                  {result.doi ? (
-                    <a
-                      className={cn(MONO_CHIP_TOUCH, "min-w-0 max-w-full shrink-0", CHIP_HOVER)}
-                      dir="ltr"
-                      href={doiHref}
-                      rel="noreferrer"
-                      target="_blank"
-                      title={`DOI ${result.doi}`}
-                    >
-                      <ExternalLink aria-hidden="true" className="size-3 shrink-0" />
-                      <span className="truncate">{result.doi}</span>
-                    </a>
-                  ) : null}
-                  {result.doi ? (
-                    <a
-                      className={cn(CHIP_TOUCH, "shrink-0 text-ink-2", CHIP_HOVER)}
-                      href={`https://www.altmetric.com/details/doi/${result.doi}`}
-                      rel="noreferrer"
-                      target="_blank"
-                      title="Altmetric"
-                    >
-                      <Activity className="size-3" />
-                      Altmetric
-                    </a>
-                  ) : null}
-                </div>
-              ) : null}
-              {tags.length > 0 ? (
-                <InlineCapChips
-                  cap={2}
-                  className="mt-0 text-ink-3"
-                  items={tags}
-                  renderItem={(tag) => <Tag size="xs">#{tag}</Tag>}
-                />
-              ) : null}
-            </div>
-          ) : null}
         </div>
         {result.thumbnail ? (
           <ThumbZoomButton alt={imageAlt(result)} className="h-28 w-28" src={result.thumbnail} />
         ) : null}
       </div>
-      <EnginesLine result={result} />
-      {hasMeta ? null : <div aria-hidden="true" className="mt-1 h-5" />}
-    </ResultArticle>
+    </TextResultCard>
   );
 }

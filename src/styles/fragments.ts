@@ -630,6 +630,10 @@ export const CHIP_META =
 export const CHIP_META_IDLE = "bg-surface-2 text-ink-3 hover:bg-surface hover:text-ink";
 export const CHIP_META_OUTLINE =
   "inline-flex min-h-5 items-center gap-1 rounded-full border border-line px-2 py-0 text-xs leading-4 text-ink-2 transition-colors hover:border-accent-strong/40 hover:text-accent";
+/** Accent-face compact meta action chip (the primary action on a card row,
+ *  e.g. PDF on a paper result) — same 12px/20px geometry as CHIP_META. */
+export const CHIP_META_ACCENT =
+  "inline-flex min-h-5 items-center gap-1 rounded-full bg-accent-soft px-2 py-0 text-xs leading-4 text-accent transition-colors hover:bg-accent-strong hover:text-accent-contrast";
 
 export const CHIP_TOUCH =
   "inline-flex min-h-6 items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-control transition-colors";

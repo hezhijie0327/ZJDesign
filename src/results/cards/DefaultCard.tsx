@@ -10,12 +10,10 @@ import { cn } from "../../styles/cn.ts";
 import type { CardProps } from "../cardParts.tsx";
 import {
   EmbedFrame,
-  EnginesLine,
-  hasResultMeta,
   MediaCollapse,
   MetaLine,
   PrettyUrl,
-  ResultArticle,
+  TextResultCard,
   ThumbZoomButton,
   Title,
 } from "../cardParts.tsx";
@@ -28,8 +26,8 @@ export function DefaultCard({ eager, result, globals }: CardProps) {
   const t = useZjT();
   const [mediaFailed, setMediaFailed] = useState(false);
   return (
-    <ResultArticle priority={result.priority}>
-      <div className="flex gap-4">
+    <TextResultCard result={result} priority={result.priority}>
+      <div className="flex h-full items-center gap-4">
         {/* the 2xl cap keeps list lines readable beside the thumbnail; a row
             without one drops the cap — the image slot folds back into the
             text instead of sitting empty */}
@@ -75,8 +73,6 @@ export function DefaultCard({ eager, result, globals }: CardProps) {
           />
         ) : null}
       </div>
-      <EnginesLine result={result} />
-      {hasResultMeta(result) ? null : <div aria-hidden="true" className="mt-1 h-5" />}
-    </ResultArticle>
+    </TextResultCard>
   );
 }

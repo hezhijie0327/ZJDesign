@@ -11,16 +11,7 @@ import { MediaEmbed } from "../../media/MediaEmbed.tsx";
 import { cn } from "../../styles/cn.ts";
 import { OUTLINE_PILL, TILE_ACTION_DARK } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
-import {
-  EnginesLine,
-  hasResultMeta,
-  MetaLine,
-  PrettyUrl,
-  ResultArticle,
-  ResultLink,
-  Thumb,
-  Title,
-} from "../cardParts.tsx";
+import { MetaLine, PrettyUrl, ResultLink, TextResultCard, Thumb, Title } from "../cardParts.tsx";
 import { TilePreviewOverlay } from "../TilePreviewOverlay.tsx";
 
 export function VideoCard({ eager, result, globals }: CardProps) {
@@ -30,8 +21,8 @@ export function VideoCard({ eager, result, globals }: CardProps) {
   const embedSrc = result.iframe_src ?? "";
 
   return (
-    <ResultArticle priority={result.priority}>
-      <div className="flex gap-4">
+    <TextResultCard result={result} priority={result.priority}>
+      <div className="flex h-full items-center gap-4">
         {/* same doctrine as DefaultCard: no thumbnail, no 2xl cap */}
         <div className={cn("min-w-0 w-full", result.thumbnail ? "max-w-2xl" : "")}>
           <PrettyUrl globals={globals} result={result} />
@@ -114,8 +105,6 @@ export function VideoCard({ eager, result, globals }: CardProps) {
           </div>
         ) : null}
       </div>
-      <EnginesLine result={result} />
-      {hasResultMeta(result) ? null : <div aria-hidden="true" className="mt-1 h-5" />}
-    </ResultArticle>
+    </TextResultCard>
   );
 }

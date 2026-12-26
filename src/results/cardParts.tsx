@@ -13,13 +13,14 @@ import {
   Server,
   User,
 } from "lucide-react";
-import { type ReactNode, useId, useState } from "react";
+import { Children, type ReactNode, useId, useState } from "react";
 import { Badge } from "../atoms/Badge/Badge.tsx";
 import { Button } from "../atoms/Button/Button.tsx";
 import { Favicon } from "../atoms/Favicon/Favicon.tsx";
 import { FaviconMark } from "../atoms/Favicon/FaviconMark.tsx";
 import { Image } from "../atoms/Image/Image.tsx";
 import { Skeleton } from "../atoms/Skeleton/Skeleton.tsx";
+import { Tag } from "../atoms/Tag/Tag.tsx";
 import { CapChip } from "../elements/CapList/CapChip.tsx";
 import { Collapse } from "../elements/Collapse/Collapse.tsx";
 import { useCapExpand } from "../hooks/useCapExpand.ts";
@@ -33,6 +34,7 @@ import { MediaEmbed } from "../media/MediaEmbed.tsx";
 import { cn } from "../styles/cn.ts";
 import { CARD_FLAT, CHIP_META, CHIP_META_IDLE, META_ROW_SWIPE, PILL, TILE_BADGE } from "../styles/fragments.ts";
 import { useCacheUrl } from "./CacheUrlProvider.tsx";
+import { FoldedChips } from "./FoldedChips.tsx";
 import type { GlobalData, ResultItem } from "./types.ts";
 
 // ------------------------------------------------------------- shared parts
@@ -111,12 +113,11 @@ export function hasResultMeta(result: ResultItem): boolean {
     result.published_date ||
       result.author ||
       result.views ||
-      formatLength(result.length_display, result.length_seconds) ||
-      result.metadata,
+      formatLength(result.length_display, result.length_seconds),
   );
 }
 
-export function MetaLine({ result }: { result: ResultItem }) {
+export function MetaLine({ result, extra = [] }: { result: ResultItem; extra?: ReactNode[] }) {
   const bits: ReactNode[] = [];
   if (result.published_date) {
     bits.push(
@@ -155,17 +156,18 @@ export function MetaLine({ result }: { result: ResultItem }) {
   // between the title and the snippet (cards add a trailing spacer to hold
   // the text-card height instead).  One-line horizontal swipe: wrapping
   // meta would make cards taller than their neighbours.
-  if (!hasResultMeta(result)) {
+  const items = [...bits, ...extra].filter(Boolean);
+  if (items.length === 0) {
     return null;
   }
   return (
-    <div className={cn(META_ROW_SWIPE, "mt-1 min-h-5 gap-x-3 text-xs text-ink-3")}>
-      {bits}
-      {result.metadata ? (
-        <Badge tone="accent" variant="soft" size="xs">
-          {result.metadata}
-        </Badge>
-      ) : null}
+    <div className={cn(META_ROW_SWIPE, "mt-1 min-h-5 gap-1 text-xs text-ink-3")}>
+      {items.map((bit, index) => (
+        <span className="inline-flex items-center gap-1" key={index}>
+          {index > 0 ? <span className="text-ink-3"> · </span> : null}
+          {bit}
+        </span>
+      ))}
     </div>
   );
 }
@@ -176,25 +178,32 @@ export function MetaLine({ result }: { result: ResultItem }) {
 export interface EnginesLineProps {
   result: ResultItem;
   leading?: ReactNode;
+  trailing?: ReactNode;
+  /** single-line horizontal swipe row (text cards: secondary chips + engines) */
+  swipe?: boolean;
   /** tile views: single-line row that swipes horizontally instead of wrapping */
   compact?: boolean;
 }
 
-export function EnginesLine({ result, leading, compact = false }: EnginesLineProps) {
+export function EnginesLine({ result, leading, trailing, swipe = false, compact = false }: EnginesLineProps) {
   const t = useZjT();
   const cacheUrl = useCacheUrl();
   // cap-and-expand: the first engine leads, "+N" reveals the rest
   const { expanded, toggle, hidden } = useCapExpand(result.engines?.length ?? 0, 1);
   const engines = result.engines ?? [];
-  if (engines.length === 0 && !leading) {
+  if (engines.length === 0 && !leading && !trailing) {
     return null;
   }
   const actionChip = cn(CHIP_META, CHIP_META_IDLE, "shrink-0");
   return (
     <div
       className={cn(
-        "mt-2 flex min-w-0 items-center gap-x-2 text-xs text-ink-3",
-        compact ? "flex-nowrap overflow-hidden" : "flex-wrap gap-y-1",
+        "flex min-w-0 items-center gap-x-2 text-xs text-ink-3",
+        compact
+          ? "mt-2 flex-nowrap overflow-hidden"
+          : swipe
+            ? cn(META_ROW_SWIPE, "mt-1.5 gap-x-2")
+            : "mt-2 flex-wrap gap-y-1",
       )}
     >
       {typeof result.score === "number" ? (
@@ -239,6 +248,7 @@ export function EnginesLine({ result, leading, compact = false }: EnginesLinePro
           </a>
         )
       ) : null}
+      {trailing}
     </div>
   );
 }
@@ -283,6 +293,54 @@ export function ResultArticle({ children, priority, id }: { children: ReactNode;
       id={id}
     >
       {children}
+    </article>
+  );
+}
+
+/** Collapsed height shared by every text-type result card. */
+export const TEXT_CARD_HEIGHT = "min-h-[14rem]";
+
+/** The uniform text-result card shell: minimum collapsed height, engines row
+ *  pinned to the card foot, extra rows folded into the meta row / engines
+ *  row (single-line swipe) — only long snippet text grows the card through
+ *  its own "show more". */
+export function TextResultCard({
+  result,
+  priority,
+  id,
+  footer,
+  children,
+}: {
+  result: ResultItem;
+  priority?: string;
+  id?: string;
+  /** Secondary chips rendered as their own row above the engines row */
+  footer?: ReactNode;
+  children: ReactNode;
+}) {
+  const footerItems = [
+    ...Children.toArray(footer),
+    ...(result.metadata
+      ? [
+          <Tag key="metadata" size="xs">
+            {result.metadata}
+          </Tag>,
+        ]
+      : []),
+  ];
+  return (
+    <article
+      className={cn(RESULT_CARD, "flex flex-col p-3", priority === "low" && "bg-surface-2", TEXT_CARD_HEIGHT)}
+      data-priority={priority || undefined}
+      id={id}
+    >
+      <div className="min-h-0 flex-1">{children}</div>
+      {footerItems.length > 0 ? (
+        <div className="mt-1.5 min-w-0 text-xs">
+          <FoldedChips>{footerItems}</FoldedChips>
+        </div>
+      ) : null}
+      <EnginesLine result={result} swipe />
     </article>
   );
 }
@@ -407,15 +465,13 @@ export interface CardProps {
     (skeleton.html) mirrors these bars — keep both in sync. */
 export function ResultSkeleton() {
   return (
-    <div className={cn(CARD_FLAT, "p-4")}>
+    <div className={cn(CARD_FLAT, "flex flex-col p-3", TEXT_CARD_HEIGHT)}>
       <Skeleton className="h-4 w-40" />
       <Skeleton className="mt-1 h-6 w-3/4" />
       <Skeleton className="mt-1.5 h-5.5 w-full" />
       <Skeleton className="mt-1.5 h-5.5 w-5/6" />
-      {/* the snippet toggle's reserved slot */}
-      <div className="mt-0.5 h-6" />
-      {/* engines-row slot so the skeleton matches the loaded card height */}
-      <Skeleton className="mt-2 h-5.5 w-28 rounded-full" />
+      {/* engines row pinned at the card foot (matches TextResultCard) */}
+      <Skeleton className="mt-auto h-5.5 w-28 rounded-full" />
     </div>
   );
 }
@@ -440,7 +496,7 @@ export function ThumbZoomButton({
 }) {
   const [preview, setPreview] = useState<{ items: LightboxItem[]; index: number } | null>(null);
   return (
-    <span className="ms-auto shrink-0 self-start">
+    <span className="ms-auto shrink-0 self-center">
       <Button
         aria-label={alt}
         className="group relative block cursor-zoom-in"

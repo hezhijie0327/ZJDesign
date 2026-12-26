@@ -26,7 +26,7 @@ export function Tag({ children, icon, onClose, accent, size = "sm", mono = false
     <span
       className={cn(
         CHIP,
-        size === "xs" && "px-2 py-0 leading-4",
+        size === "xs" && "min-h-5 px-2 py-0 leading-4",
         mono && "font-mono",
         accent && "border-accent-strong/40 bg-accent-soft text-accent",
         onClose && "text-control",

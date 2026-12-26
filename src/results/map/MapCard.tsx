@@ -6,7 +6,7 @@ import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
 import { CHIP_META_OUTLINE, META_ROW_SWIPE } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
-import { EnginesLine, hasResultMeta, MetaLine, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
+import { EnginesLine, MetaLine, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
 import { MapResult } from "./MapResult.tsx";
 
 export function MapCard({ result, globals, autoOpenMap }: CardProps) {
@@ -62,7 +62,6 @@ export function MapCard({ result, globals, autoOpenMap }: CardProps) {
         longitude={result.longitude}
       />
       <EnginesLine result={result} />
-      {hasResultMeta(result) ? null : <div aria-hidden="true" className="mt-1 h-5" />}
     </ResultArticle>
   );
 }

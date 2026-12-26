@@ -5,9 +5,9 @@ import { Snippet } from "../../elements/Snippet/Snippet.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { formatDate, formatFilesize } from "../../lib/format.ts";
 import { cn } from "../../styles/cn.ts";
-import { CHIP_TOUCH, META_ROW_SWIPE, TILE_ACCENT_SOFT } from "../../styles/fragments.ts";
+import { CHIP_META_OUTLINE, META_ROW_SWIPE, TILE_ACCENT_SOFT } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
-import { EnginesLine, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
+import { PrettyUrl, TextResultCard, Title } from "../cardParts.tsx";
 
 /** File-share layout: the magnet link doubles as the card's primary action
     tile, health stats read as a colored seeder/leecher strip - the
@@ -16,11 +16,48 @@ import { EnginesLine, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
 export function TorrentCard({ result, globals }: CardProps) {
   const t = useZjT();
   const size = formatFilesize(result.filesize);
-  const hasMeta = Boolean(
-    result.seed !== undefined || result.leech !== undefined || size || result.files || result.published_date,
-  );
+  const metaBits = [
+    result.seed !== undefined ? (
+      <span className="inline-flex items-center gap-1" key="seed">
+        <ArrowUp className="size-3 text-ok" />
+        <span className="font-semibold text-ok">{result.seed}</span>
+        {t("seeder")}
+      </span>
+    ) : null,
+    result.leech !== undefined ? (
+      <span className="inline-flex items-center gap-1" key="leech">
+        <ArrowDown className="size-3 text-danger" />
+        <span className="font-semibold text-danger">{result.leech}</span>
+        {t("leecher")}
+      </span>
+    ) : null,
+    size ? (
+      <span className="inline-flex items-center gap-1" key="size">
+        <FileText className="size-3" />
+        {size}
+      </span>
+    ) : null,
+    result.files ? (
+      <span className="inline-flex items-center gap-1" key="files">
+        <Package className="size-3" />
+        {result.files} {t("files")}
+      </span>
+    ) : null,
+    result.published_date ? (
+      <span className="inline-flex items-center gap-1" key="date">
+        <Calendar className="size-3" />
+        {formatDate(result.published_date)}
+      </span>
+    ) : null,
+  ].filter(Boolean);
+  const footer = result.torrentfile ? (
+    <a className={CHIP_META_OUTLINE} href={result.torrentfile}>
+      <Download className="size-3" />
+      {t("torrent_file")}
+    </a>
+  ) : null;
   return (
-    <ResultArticle priority={result.priority}>
+    <TextResultCard footer={footer} result={result} priority={result.priority}>
       <div className="flex gap-4">
         {result.magnetlink ? (
           <a
@@ -41,53 +78,19 @@ export function TorrentCard({ result, globals }: CardProps) {
           <div className="mt-1">
             <Title globals={globals} result={result} />
           </div>
-          <div className={cn(META_ROW_SWIPE, "mt-1 min-h-5 gap-x-4 text-xs text-ink-3")}>
-            {result.seed !== undefined ? (
-              <span className="inline-flex items-center gap-1">
-                <ArrowUp className="size-3 text-ok" />
-                <span className="font-semibold text-ok">{result.seed}</span>
-                {t("seeder")}
-              </span>
-            ) : null}
-            {result.leech !== undefined ? (
-              <span className="inline-flex items-center gap-1">
-                <ArrowDown className="size-3 text-danger" />
-                <span className="font-semibold text-danger">{result.leech}</span>
-                {t("leecher")}
-              </span>
-            ) : null}
-            {size ? (
-              <span className="inline-flex items-center gap-1">
-                <FileText className="size-3" />
-                {size}
-              </span>
-            ) : null}
-            {result.files ? (
-              <span className="inline-flex items-center gap-1">
-                <Package className="size-3" />
-                {result.files} {t("files")}
-              </span>
-            ) : null}
-            {result.published_date ? (
-              <span className="inline-flex items-center gap-1">
-                <Calendar className="size-3" />
-                {formatDate(result.published_date)}
-              </span>
-            ) : null}
-          </div>
-          {result.content_html ? <Snippet className="mt-1.5 max-w-prose" contentHtml={result.content_html} /> : null}
-          {result.torrentfile ? (
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-              <a className={cn(CHIP_TOUCH, "text-ink-2 transition-colors hover:text-ink")} href={result.torrentfile}>
-                <Download className="size-3" />
-                {t("torrent_file")}
-              </a>
+          {metaBits.length > 0 ? (
+            <div className={cn(META_ROW_SWIPE, "mt-1 min-h-5 gap-1 text-xs text-ink-3")}>
+              {metaBits.map((bit, index) => (
+                <span className="inline-flex items-center gap-1" key={index}>
+                  {index > 0 ? <span className="text-ink-3"> · </span> : null}
+                  {bit}
+                </span>
+              ))}
             </div>
           ) : null}
-          <EnginesLine result={result} />
-          {hasMeta ? null : <div aria-hidden="true" className="mt-1 h-5" />}
+          {result.content_html ? <Snippet className="mt-1.5 max-w-prose" contentHtml={result.content_html} /> : null}
         </div>
       </div>
-    </ResultArticle>
+    </TextResultCard>
   );
 }

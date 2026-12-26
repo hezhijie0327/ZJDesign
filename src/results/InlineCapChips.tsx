@@ -36,7 +36,7 @@ export function InlineCapChips<T>({ items, cap, renderItem, title, className }: 
         <CapChip
           className={cn(
             CHIP,
-            "shrink-0 px-2 py-0 text-ink-3 leading-4 transition-colors hover:border-accent-strong/40 hover:text-ink",
+            "shrink-0 min-h-5 px-2 py-0 text-ink-3 leading-4 transition-colors hover:border-accent-strong/40 hover:text-ink",
           )}
           expanded={expanded}
           hidden={hidden}

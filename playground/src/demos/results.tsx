@@ -367,7 +367,7 @@ export function ResultsRowDemo() {
             </Button>
           ))}
         </div>
-        <div className="mt-3 max-w-3xl">
+        <div className="mt-3 max-w-3xl space-y-3">
           {ROW_RESULTS.map((result, index) => (
             <ResultRow index={index} key={result.url} selected={selected === index}>
               <DefaultCard globals={GLOBALS} result={result} />

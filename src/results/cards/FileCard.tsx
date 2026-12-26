@@ -10,7 +10,7 @@ import { VideoPlayer } from "../../media/VideoPlayer.tsx";
 import { cn } from "../../styles/cn.ts";
 import { CHIP_META_OUTLINE, META_ROW_SWIPE } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
-import { EnginesLine, MediaCollapse, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
+import { MediaCollapse, PrettyUrl, TextResultCard, Title } from "../cardParts.tsx";
 
 /** General file-download layout, sharing the transfer-card language of the
     torrent card: type icon tile, compact stat strip, primary action. Media
@@ -43,9 +43,15 @@ export function FileCard({ result, globals }: CardProps) {
     </p>
   ) : null;
 
-  const hasMeta = stats.some(([, value]) => Boolean(value));
+  const footer =
+    result.embedded && !isMedia ? (
+      <a className={CHIP_META_OUTLINE} download href={result.embedded} rel="noreferrer" target="_blank">
+        <Download aria-hidden="true" className="size-3" />
+        {t("download")}
+      </a>
+    ) : null;
   return (
-    <ResultArticle priority={result.priority}>
+    <TextResultCard footer={footer} result={result} priority={result.priority}>
       <div className="flex gap-4">
         <span className={cn("grid size-14 shrink-0 self-start place-items-center rounded-xl", tileClass)}>
           {tileIcon}
@@ -55,18 +61,21 @@ export function FileCard({ result, globals }: CardProps) {
           <div className="mt-1">
             <Title globals={globals} result={result} />
           </div>
-          <div className={cn(META_ROW_SWIPE, "mt-1 min-h-5 gap-x-4 text-xs text-ink-3")}>
-            {stats
-              .filter(([, value]) => Boolean(value))
-              .map(([label, value]) => (
-                <span className="inline-flex items-center gap-1" key={label}>
-                  {label}:
-                  <span className="text-ink-2" dir="auto">
-                    {value}
+          {stats.some(([, value]) => Boolean(value)) ? (
+            <div className={cn(META_ROW_SWIPE, "mt-1 min-h-5 gap-1 text-xs text-ink-3")}>
+              {stats
+                .filter(([, value]) => Boolean(value))
+                .map(([label, value], index) => (
+                  <span className="inline-flex items-center gap-1" key={label}>
+                    {index > 0 ? <span className="text-ink-3"> · </span> : null}
+                    {label}:
+                    <span className="text-ink-2" dir="auto">
+                      {value}
+                    </span>
                   </span>
-                </span>
-              ))}
-          </div>
+                ))}
+            </div>
+          ) : null}
           {result.abstract_html ? <Snippet className="mt-1.5 max-w-prose" contentHtml={result.abstract_html} /> : null}
           {result.content_html ? <Snippet className="mt-1.5 max-w-prose" contentHtml={result.content_html} /> : null}
           {result.embedded && isMedia ? (
@@ -103,16 +112,6 @@ export function FileCard({ result, globals }: CardProps) {
           ) : null}
         </div>
       </div>
-      {result.embedded && !isMedia ? (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-          <a className={CHIP_META_OUTLINE} download href={result.embedded} rel="noreferrer" target="_blank">
-            <Download aria-hidden="true" className="size-3" />
-            {t("download")}
-          </a>
-        </div>
-      ) : null}
-      <EnginesLine result={result} />
-      {hasMeta ? null : <div aria-hidden="true" className="mt-1 h-5" />}
-    </ResultArticle>
+    </TextResultCard>
   );
 }
