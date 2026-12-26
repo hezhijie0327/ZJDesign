@@ -435,6 +435,7 @@ function serializeQrSvgForExport(svg: SVGSVGElement, px: number): string {
       target.setAttribute("stroke", cs.stroke);
       target.setAttribute("stroke-width", cs.strokeWidth);
     }
+    if (source.hasAttribute("color")) target.setAttribute("color", cs.color);
   }
   clone.removeAttribute("class");
   clone.setAttribute("width", String(px));
