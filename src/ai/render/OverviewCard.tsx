@@ -207,7 +207,12 @@ export function OverviewCard({ host, state, sourceMeta = [], onCite, q, renderFo
               <>
                 {!failed && meta ? (
                   <div className="mt-2">
-                    <AiRunFooter finish={meta.finish ?? null} model={meta.model ?? null} usage={meta.usage ?? null} />
+                    <AiRunFooter
+                      finish={meta.finish ?? null}
+                      model={meta.model ?? null}
+                      tokensPerSecond={meta.tokensPerSecond ?? null}
+                      usage={meta.usage ?? null}
+                    />
                   </div>
                 ) : null}
                 {q ? (

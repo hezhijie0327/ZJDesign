@@ -654,6 +654,11 @@ export interface AiSearchRun {
       research/write/gates are the PER-PHASE split -- the whole flow,
       nothing dark matter */
   usage?: AiUsage | null;
+  /** per-entry pure-generation tokens (`close.tok.out`) and generation
+      window milliseconds (`close.gen_ms`) for closed lead entries, keyed by
+      entry id so the fold is replay-idempotent -- the run footer's tok/s
+      divides their sums (generation throughput, excluding tool time/TTFT) */
+  genByEntry?: Record<number, { out: number; ms: number }>;
   /** the server's halt explanation carried on settle (stall verdict,
       truncation, transport cut) -- the meta row renders it */
   halt?: string | null;

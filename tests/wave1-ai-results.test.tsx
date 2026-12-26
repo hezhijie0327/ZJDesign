@@ -464,6 +464,28 @@ describe("wave1 AI: AiOverview paper face and footer telemetry", () => {
     expect(container.textContent).toContain("(40%)");
     expect(container.textContent).toContain("completed");
   });
+
+  it("AiRunFooter renders tokensPerSecond as a tok/s speed segment when positive", () => {
+    const { container, unmount } = renderEn(
+      <AiRunFooter
+        finish="stop"
+        model="model-x"
+        tokensPerSecond={72.46}
+        usage={{ input: 1000, output: 200, thoughts: 0, cached: 0, cache_write: 0 }}
+      />,
+    );
+    expect(container.textContent).toContain("72.5 tok/s");
+    unmount();
+    const off = renderEn(
+      <AiRunFooter
+        finish="stop"
+        model="model-x"
+        tokensPerSecond={0}
+        usage={{ input: 1000, output: 200, thoughts: 0, cached: 0, cache_write: 0 }}
+      />,
+    );
+    expect(off.container.textContent).not.toContain("tok/s");
+  });
 });
 
 describe("wave1 AI: ReportPaper and mirror physics", () => {

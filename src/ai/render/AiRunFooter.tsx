@@ -17,6 +17,7 @@ import {
   Database,
   DatabaseZap,
   Flag,
+  Gauge,
   Network,
   Scale,
   ShieldAlert,
@@ -24,6 +25,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useMemo } from "react";
 import { asAiTranslate, useZjT } from "../../i18n/context.tsx";
+import { round1 } from "../../lib/format.ts";
 import { formatTokens, UsageFooter } from "../../matter/UsageFooter/UsageFooter.tsx";
 import type { AiUsage } from "../types.ts";
 import { haltLabelText, haltReasonText } from "./halts.ts";
@@ -34,6 +36,9 @@ export interface AiRunFooterProps {
   finish?: string | null;
   model?: string | null;
   usage?: AiUsage | null;
+  /** pure-generation output throughput (output tokens / generation window
+      seconds, from the closes' tok.out and gen_ms) -- rendered as `N tok/s` */
+  tokensPerSecond?: number | null;
   /** the settle's machine key for a guard-caused early end of the
       research (stalled / time_budget / round_budget / loop_detected) --
       an honest guard note the user must see, never silently swallowed */
@@ -43,7 +48,7 @@ export interface AiRunFooterProps {
 /** Mount the package row once the run settles; every finish reason gets a
     visible state (truncation "length" and friends are warnings the user
     must see, never silently swallowed). */
-export function AiRunFooter({ finish, model, usage, haltReason }: AiRunFooterProps) {
+export function AiRunFooter({ finish, model, usage, haltReason, tokensPerSecond }: AiRunFooterProps) {
   const t = useZjT();
   const aiT = useMemo(() => asAiTranslate(t), [t]);
   if (!finish && !usage && !model && !haltReason) {
@@ -168,6 +173,13 @@ export function AiRunFooter({ finish, model, usage, haltReason }: AiRunFooterPro
           : []),
       ]
     : [];
+  if (tokensPerSecond !== undefined && tokensPerSecond !== null && tokensPerSecond > 0) {
+    segments.push({
+      icon: icon(<Gauge aria-hidden="true" className="size-3" />),
+      title: t("chat.usageSpeed"),
+      value: `${round1(tokensPerSecond)} tok/s`,
+    });
+  }
   const halt = haltReason
     ? (() => {
         const label = haltLabelText(haltReason, aiT);

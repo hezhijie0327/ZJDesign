@@ -389,6 +389,7 @@ export interface AiRunMeta {
   finish?: string | null;
   model?: string | null;
   usage?: AiUsage | null;
+  tokensPerSecond?: number | null;
 }
 
 /** The AI Overview's raw-text wire carries that meta as a TRAILING
