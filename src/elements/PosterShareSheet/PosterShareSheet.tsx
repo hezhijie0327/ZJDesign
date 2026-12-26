@@ -144,7 +144,7 @@ export function PosterShareSheet({
                 ref={qrBoxRef}
                 style={{ backgroundColor: QR_BG }}
               >
-                <QRCode bg={QR_BG} color={QR_INK} margin={1} size={136} value={href} />
+                <QRCode bg={QR_BG} color={QR_INK} size={136} value={href} />
               </div>
               {labels.qrHint ? <p className="mt-2.5 text-xs font-medium text-ink-2">{labels.qrHint}</p> : null}
             </div>

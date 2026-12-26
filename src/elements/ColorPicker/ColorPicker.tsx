@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { Button } from "../../atoms/Button/Button.tsx";
 import type { Hsv } from "../../lib/color.ts";
@@ -28,6 +28,33 @@ export interface ColorPickerProps {
 /** Mirror of `--accent` (`#875b06` light token) for the initial seed before
  *  any preset or typed hex lands; spectrum rails stay fixed-color exempt. */
 const DEFAULT_ACCENT_HEX = "#875b06";
+const HEX_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+const COLOR_INPUT_RE = /^(?:#(?:[0-9a-f]{3}|[0-9a-f]{6})|var\(\s*--[\w-]+(?:\s*,\s*[^)]+)?\s*\))$/i;
+
+/** Normalize a hex literal to #rrggbb, or resolve any CSS color / var(--token)
+ *  through a mounted probe element into sRGB hex for the HSV editor seed. */
+function toHexSeed(value: string, probe: HTMLSpanElement | null): string {
+  const v = value.trim();
+  if (HEX_RE.test(v)) {
+    const h = v.slice(1);
+    return `#${(
+      h.length === 3
+        ? h
+            .split("")
+            .map((c) => c + c)
+            .join("")
+        : h
+    ).toLowerCase()}`;
+  }
+  if (!probe || typeof window === "undefined") return "";
+  probe.style.color = "";
+  probe.style.color = v;
+  if (!probe.style.color) return "";
+  const computed = window.getComputedStyle(probe).color;
+  const m = /rgba?\(\s*([\d.]+)[,\s/]+([\d.]+)[,\s/]+([\d.]+)/.exec(computed);
+  if (!m) return computed.startsWith("#") ? toHexSeed(computed, null) : "";
+  return `#${[m[1], m[2], m[3]].map((n) => Math.round(Number(n)).toString(16).padStart(2, "0")).join("")}`;
+}
 
 /** Color picker: the swatch pad behind a `Button variant="field"` trigger, and
  *  INSIDE the popover a paper-skinned saturation/value square + hue bar (the
@@ -52,13 +79,27 @@ export function ColorPicker({
   const id = useId();
   const current = value ?? inner;
   const isOpen = open ?? innerOpen;
+  const probeRef = useRef<HTMLSpanElement>(null);
+  const [tokenSeed, setTokenSeed] = useState(DEFAULT_ACCENT_HEX);
   const setOpen = (next: boolean | ((v: boolean) => boolean)) => {
     const resolved = typeof next === "function" ? next(isOpen) : next;
+    if (resolved && !HEX_RE.test(current.trim())) {
+      setTokenSeed(toHexSeed(current, probeRef.current) || DEFAULT_ACCENT_HEX);
+    }
     if (open === undefined) setInnerOpen(resolved);
     onOpenChange?.(resolved);
   };
-  const hsv = useMemo(() => hexToHsv(current || DEFAULT_ACCENT_HEX), [current]);
-  const hexValid = hexDraft === null || /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(hexDraft.trim());
+  const currentHex = useMemo(() => toHexSeed(current, null), [current]);
+  useEffect(() => {
+    if (!currentHex) setTokenSeed(toHexSeed(current, probeRef.current) || DEFAULT_ACCENT_HEX);
+  }, [current, currentHex]);
+  const hsv = useMemo(() => hexToHsv(currentHex || tokenSeed), [currentHex, tokenSeed]);
+  const hexValid = hexDraft === null || COLOR_INPUT_RE.test(hexDraft.trim());
+  const upperHex = (hexDraft ?? current).trim().startsWith("#");
+  const trimmedCurrent = current.trim();
+  const triggerText = /^var\(\s*--[\w-]+\s*\)$/.test(trimmedCurrent)
+    ? trimmedCurrent.slice(trimmedCurrent.indexOf("--"), -1)
+    : current;
 
   const emit = (next: string) => {
     if (value === undefined) setInner(next);
@@ -103,6 +144,7 @@ export function ColorPicker({
 
   return (
     <span className={cn("relative inline-flex", className)}>
+      <span aria-hidden="true" className="hidden" ref={probeRef} />
       <Button
         variant="field"
         aria-expanded={isOpen}
@@ -116,7 +158,7 @@ export function ColorPicker({
         type="button"
       >
         <span className="size-4 shrink-0 rounded-full border border-line" style={{ background: current }} />
-        <span className="font-mono text-control">{current}</span>
+        <span className="font-mono text-control">{triggerText}</span>
       </Button>
       <Popover
         align="start"
@@ -180,13 +222,13 @@ export function ColorPicker({
           >
             <Input
               aria-label={label}
-              className="h-9 min-w-0 flex-1 font-mono uppercase"
-              inputClassName="px-0 font-mono uppercase"
+              className={cn("h-9 min-w-0 flex-1 font-mono", upperHex && "uppercase")}
+              inputClassName={cn("px-0 font-mono", upperHex && "uppercase")}
               invalid={!hexValid}
               onChange={(event) => {
                 setHexDraft(event.target.value);
                 const c = event.target.value.trim();
-                if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(c)) {
+                if (COLOR_INPUT_RE.test(c)) {
                   emit(c);
                 }
               }}

@@ -63,11 +63,13 @@ export function ColorSwatches({ colors, value, defaultValue, onValueChange, clas
     groupRef.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus();
   };
 
+  // p-1 reserves 4px around every pad so the 2px ring-offset + 2px selected ring
+  // (and the 4px focus outline) stay inside overflow-clipped popover scrollports.
   return (
     <div
       aria-label={label}
       ref={groupRef}
-      className={cn("flex flex-wrap items-center gap-2", className)}
+      className={cn("flex flex-wrap items-center gap-2 p-1", className)}
       role="radiogroup"
     >
       {colors.map((swatch, index) => {

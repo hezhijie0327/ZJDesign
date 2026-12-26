@@ -70,35 +70,50 @@ import { Tape } from "@hezhijie0327/zjdesign/paper";
 
 ### QRCode 自定义与 Wi-Fi 二维码
 
-`QRCode` 在原有 `value` / `size` / `margin` / `color` / `bg` 之上支持以下自定义能力（`icon` / `cornerIcon` 接收 SVG 图标组件如 lucide 或品牌图标，以纯矢量 `<g>` 直接内嵌进二维码 `<svg>`，不经 `<foreignObject>` 低分辨率栅格化，开启 `lightbox` 后放大查看器里同样完整保留图标；底层编码使用 `uqr`，Wi-Fi 载荷遵循 ZXing 协议格式）：
+`QRCode` 基于 `uqr` 输出纯矢量 SVG，默认即为家族 token 配色：`color` 默认 `var(--ink)`、`bg` 默认 `var(--paper)`（棉纸色，与分享卡片底纸一致），`margin` 默认 `3`（叠加 uqr 自带 1 模块边框后恰为 **4 模块 ISO 标准静区**）。因为颜色走 token，`light` / `dark` / `black` 三档色板切换时底纸、墨色、码眼色与外层托底会一起平滑过渡（暗色与纯黑下同样保持高对比度）。若场景要求**固定浅底深墨**（如导出海报、印刷品或放进 canvas），可显式传入固定浅纸色与墨色（如 `bg="#fffefb" color="#1e1b16"`），或在外层套 `.theme-light` 局部亮色作用域（注意 canvas 序列化 SVG 时请传具体色值而非 `var()`，`ShareSheet` 内部就是这么做的）。
 
-- **`dotStyle`**：码点形状，默认 `"square"`；对齐草料样式编辑器的 14 种码点：`square`（普通）、`liquify`（液化）、`rounded`（圆液化）、`stripes`（条纹）、`horizontalStripes`（横条纹）、`verticalStripes`（竖条纹）、`grid`（网格）、`tile`（瓷砖）、`dots`（大圆点）、`smallDots`（小圆点）、`boldStar`（粗星形）、`thinStar`（细星形）、`diamond`（菱形）、`smallSquares`（小方点）。可用 `QRCODE_DOT_STYLES` 遍历全部取值。
-- **`eyeStyle`**：码眼（三个定位角）形状，默认 `"square"`；13 种：`square`（方正）、`rounded`（圆角）、`roundedBold`（粗圆角）、`roundedMedium`（中圆角）、`roundedThin`（细圆角）、`circleBold`（粗圆形）、`circleThin`（细圆形）、`diamond`（菱形）、`star`（星形）、`bubble`（气泡）、`eye`（眼睛）、`singleRound`（单圆角）、`fourEye`（四码眼）。可用 `QRCODE_EYE_STYLES` 遍历全部取值。
-- **`eyeColor`**：码眼独立颜色（默认跟随 `color`）；与任意码点/码眼形状组合都只输出纯矢量 `<path>`，灯箱放大后依然清晰。
+样式遵循「要精不全」与黄金分割（φ）原则，只保留契合暖纸 / 碳墨 / 琥珀金语言的款式，圆角与模块比例均由 φ 推导（`--phi`），而不是照搬草料全量造型库：
+
+- **`dotStyle`**：码点形状，默认 `"square"`，共 4 种（可用 `QRCODE_DOT_STYLES` 遍历）：
+  - `square`（方正）：标准直角码点，定位与识别基线。
+  - `rounded`（圆融）：相邻码点融合为圆润丝带，孤立模块呈正圆（胶囊端点）。
+  - `dots`（圆点）：半径 `1/φ²` 的圆点，圆点间隙恰为 `1/φ³`。
+  - `grid`（网格）：边长 `1/φ` 的小方砖居中排布，砖间总间隙为 `1/φ²`（`1/φ + 1/φ² = 1` 黄金分割），圆角半径 `1/(2φ²)`。
+- **`eyeStyle`**：码眼（三个定位角）形状，默认 `"square"`，共 3 种（可用 `QRCODE_EYE_STYLES` 遍历）：
+  - `square`（方正）：标准 ISO 7×7 外框、5×5 内孔、3×3 内核。
+  - `rounded`（圆角）：外圆角半径 `φ`、内孔圆角半径 `1/φ` 且向内缩进 1 模块，内外弧圆心严格同心，搭配正圆瞳孔。
+  - `circle`（圆形）：外径 `3.5`、内孔 `2.5`、内核 `1.5` 三个同心圆，环宽与净距均为 1 模块。
+  - 自定义 `dotStyle` / `eyeStyle` / `eyeColor` 时，计时线、校正图案与格式信息等功能模块仍保持规整方形绘制，避免圆点化后采样网格失真影响扫码；纯函数构建器 `dotStylePath(style, grid, offsetX, offsetY)` 与 `finderPathD(style)` 也已从主入口导出，便于绘制同规格缩略图。
+- **`eyeColor`**：码眼独立墨色（默认跟随 `color`，例如传 `"var(--accent)"` 得到琥珀码眼）；与任意码点/码眼组合都只输出纯矢量 `<path>`。
 - **`version`**：固定码版本 `1–40`（载荷放不下时自动回退到自动版本）。
-- **`cornerIcon`**：把图标叠加在三个定位角的 3×3 黑色内芯正中（保留完整标准定位角，各码眼形状下图标尺寸统一为 2.3 模块）——传与深色内芯对比明显的品牌色图标即可得到品牌收款码风格。
-- **`icon`**：在码中心放一枚带底托的徽标（默认底托色跟随 `bg`，`iconShape` 支持 `"circle"` 圆形 / `"roundedRect"` 圆角矩形 / `"rect"` 矩形（兼容旧别名 `"rounded"`），`iconBadgeBg` 可改底托色，传 `"transparent"` 则为透明底托）。
-- **`ecc`**：纠错等级 `"L" | "M" | "Q" | "H"`；未显式指定时无图标默认 `"M"`、带 `icon` / `cornerIcon` 自动默认 `"H"`。
+- **`cornerIcon` 与 `cornerPositions`**：`cornerIcon` 把图标叠加在定位眼的 3×3 内核正中（保留完整定位眼外框，图标统一为 2.3 模块大小）。`cornerPositions` 控制具体放在哪几个定位角，类型为 `QRCodeCornerPosition`（`"topLeft" | "topRight" | "bottomLeft"`，常量 `QRCODE_CORNER_POSITIONS` 可遍历）：**不传默认三个都放，也可传任意 1 个、任意 2 个或空数组 `[]`（不放）**。角标图标较小，线性图标建议加 `strokeWidth={3}` 并选用与内核高对比的 token 色（如琥珀码眼配 `var(--paper)`）。
+- **`icon`（中心徽标）**：在码中心放一枚徽标，底托仅保留两种最稳的形态：`iconShape="circle"`（圆形，组件默认）或 `"roundedSquare"`（严格 1:1 圆角正方形，圆角半径为边长的 `1/(2φ)`）。徽标边长取符号宽度的 `1/(2φ²)`（约 19.1%，紧凑徽标比例），图标在徽标内占 `1/√φ`（约 78.6%）清晰饱满。**只要传入 `icon`，组件就会在生成模块渲染时主动为中心预留避让净区**：与「徽标外扩 `1/φ²` 模块呼吸净边」形状相交的码点整颗省略（不留半颗残边，也不是先画满再用底托盖住），空地外接框通常只占码宽约 24%，徽标外圈有一圈干净均匀的细留白；带 `icon` 时自动默认 `ecc="H"`（30% 纠错），覆盖这块净区绰绰有余。底托色 `iconBadgeBg` 默认跟随 `bg`；传 `"transparent"` 则不绘制底托填充，直接露出这块预留好的净区。线性图标配中心徽标推荐 `color="var(--accent)"` + 纸色底托（亮色下琥珀墨对比度 5.9:1）。
+- **`ecc`**：纠错等级 `"L" | "M" | "Q" | "H"`；未显式指定时无图标默认 `"M"`、带 `icon` 或非空 `cornerIcon` 自动默认 `"H"`。
 - **`wifiQrValue({ ssid, password, encryption?, hidden?, identity?, anonymousIdentity?, eapMethod?, phase2Method?, domain? })`**：生成 ZXing 协议的 Wi-Fi 扫码联网字符串（自动按规范转义 `\ ; , : "`），直接传给 `value`。
   - 个人网：`encryption` 支持 `"WPA" | "WPA2/WPA3" | "WPA3" | "WEP" | "nopass"`（缺省按有无密码推断）；`WPA3` / `WPA2/WPA3` 按 WPA3 规范统一输出 `T:WPA`，由路由器协商 SAE。
   - 企业网（RADIUS / 802.1X）：`encryption` 支持 `"WPA2-EAP" | "WPA3-EAP" | "WPA3-EAP-192"`，并可选传 `identity`（`I:` 用户名）、`anonymousIdentity`（`A:`）、`eapMethod`（`E:`，如 `PEAP` / `TTLS` / `TLS`）、`phase2Method`（`PH2:`，如 `MSCHAPV2`）、`domain`（`D:`）、`password`（`P:`）。**注意**：系统相机扫码通常不会自动加入企业网，需使用支持解析这些 ZXing 扩展字段的扫码工具；CA/客户端证书与 192-bit 套件约束无法写入二维码载荷。
 
-流式铺满容器时把 `className="size-full"` 传给 `QRCode`（`lightbox` 模式下会作用在外层触发器上，内部 `<svg>` 跟随铺满）：
+流式铺满容器时把 `className="size-full"` 传给 `QRCode`（`lightbox` 模式下会作用在外层触发器上，内部 `<svg>` 跟随铺满）。下面的例子全部使用家族 token，并只在上方两个定位角放角标：
 
 ```tsx
 import { LightboxRoot, QRCode, wifiQrValue } from "@hezhijie0327/zjdesign";
+import { Wifi } from "lucide-react";
 
 <LightboxRoot>
-  {/* Wi-Fi 扫码联网：圆角码点 + 独立码眼色 + 定位角 Wi-Fi 图标 */}
-  <div className="aspect-square w-48 rounded-xl border border-line bg-white p-3">
+  {/* Token 配色自动适配 light / dark / black：圆融码点 + 琥珀圆角码眼 + 上方两个定位眼角标 */}
+  <div
+    className="aspect-square w-56 rounded-card border border-line p-4 shadow-card"
+    style={{ backgroundColor: "var(--paper)" }}
+  >
     <QRCode
-      bg="#ffffff"
+      bg="var(--paper)"
       className="size-full"
-      color="#1e1b16"
-      cornerIcon={<Wifi color="#07C160" />}
+      color="var(--ink)"
+      cornerIcon={<Wifi color="var(--paper)" strokeWidth={3} />}
+      cornerPositions={["topLeft", "topRight"]}
       dotStyle="rounded"
-      eyeColor="#875B06"
-      eyeStyle="roundedMedium"
+      eyeColor="var(--accent)"
+      eyeStyle="rounded"
       lightbox
       value={wifiQrValue({ ssid: "HomeWiFi", password: "secret-pass", encryption: "WPA2/WPA3" })}
     />

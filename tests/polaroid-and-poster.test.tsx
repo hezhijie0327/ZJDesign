@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PosterShareSheet } from "../src/elements/PosterShareSheet/index.ts";
 import { POLAROID_POSTER_ASPECT } from "../src/elements/PosterShareSheet/polaroidPoster.ts";
+import { QR_INK } from "../src/elements/ShareSheet/shareCard.ts";
 import { PolaroidCard } from "../src/matter/PolaroidCard/index.ts";
 import { ReceiptCard } from "../src/matter/ReceiptCard/index.ts";
 import { ICON_BTN } from "../src/styles/index.ts";
@@ -185,7 +186,12 @@ describe("PosterShareSheet", () => {
       expect(screen.getByAltText("Poster preview").getAttribute("src")).toBe("blob:mock-poster");
     });
     expect(compose).toHaveBeenCalledTimes(1);
-    expect(String(compose.mock.calls[0]?.[0])).toContain("<svg");
+    const qrSvg = String(compose.mock.calls[0]?.[0]);
+    expect(qrSvg).toContain("<svg");
+    // Default ISO 4-module quiet zone (uqr 1 + margin 3 each side) and explicit hex fills for canvas rasterization.
+    const encodedSize = (await import("uqr")).encode("https://example.test/item?t=1", { ecc: "M" }).size;
+    expect(qrSvg).toContain(`viewBox="0 0 ${encodedSize + 6} ${encodedSize + 6}"`);
+    expect(qrSvg).toContain(`fill="${QR_INK}"`);
     const save = screen.getByText("Save poster").closest("a") as HTMLAnchorElement;
     expect(save.getAttribute("download")).toBe("share-card.png");
     expect(save.getAttribute("href")).toBe("blob:mock-poster");

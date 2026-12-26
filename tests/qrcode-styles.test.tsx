@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render } from "@testing-library/react";
 import { encode } from "uqr";
 import { afterEach, describe, expect, it } from "vitest";
 import { QRCode } from "../src/elements/QRCode/QRCode.tsx";
-import { QRCODE_DOT_STYLES, QRCODE_EYE_STYLES } from "../src/elements/QRCode/qrShapes.ts";
+import { dotStylePath, finderPathD, QRCODE_DOT_STYLES, QRCODE_EYE_STYLES } from "../src/elements/QRCode/qrShapes.ts";
 import { LightboxRoot } from "../src/media/LightboxRoot.tsx";
 
 afterEach(() => {
@@ -11,13 +11,13 @@ afterEach(() => {
 
 const value = "https://zj.design/qr";
 
-describe("QRCode dot/eye style customization", () => {
-  it("keeps the default square/squares path on the legacy matrix renderer", () => {
+describe("QRCode curated dot/eye styles", () => {
+  it("curates four dot styles and three eye styles and keeps the default square/squares legacy renderer", () => {
     const { container } = render(<QRCode value={value} />);
     expect(container.querySelector("svg path")).toBeNull();
     expect(container.querySelectorAll("svg > g[shape-rendering='crispEdges'] > rect").length).toBeGreaterThan(0);
-    expect(QRCODE_DOT_STYLES).toHaveLength(14);
-    expect(QRCODE_EYE_STYLES).toHaveLength(13);
+    expect(QRCODE_DOT_STYLES).toEqual(["square", "rounded", "dots", "grid"]);
+    expect(QRCODE_EYE_STYLES).toEqual(["square", "rounded", "circle"]);
   });
 
   it("renders every dot style and eye style as pure vector SVG with three finder paths", () => {
@@ -39,13 +39,34 @@ describe("QRCode dot/eye style customization", () => {
     }
   });
 
+  it("uses φ-derived concentric radii for the rounded eye and golden partitions for dot tiles", () => {
+    const rounded = finderPathD("rounded");
+    // Outer radius φ = 1.618; hole inset by 1 module has radius 1/φ = 0.618 and starts at x = 1 + 1/φ = φ.
+    expect(rounded.startsWith("M1.618 0")).toBe(true);
+    expect(rounded).toContain("M1.618 1");
+    expect(rounded).toContain("A0.618 0.618");
+
+    const circle = finderPathD("circle");
+    expect(circle.match(/a/g)).toHaveLength(6); // 3 circles × 2 arc segments
+    expect(circle).toContain("a1.5 1.5");
+    expect(circle).toContain("a2.5 2.5");
+    expect(circle).toContain("a3.5 3.5");
+
+    // Dots: radius 1/φ² = 0.382, leaving a 1/φ³ gutter between centers.
+    expect(dotStylePath("dots", [[true]], 0, 0)).toContain("a0.382 0.382");
+    // Grid: tile side 1/φ = 0.618 centered in the 1-module cell (inset 0.191).
+    const gridTile = dotStylePath("grid", [[true]], 0, 0);
+    expect(gridTile.startsWith("M0.382 0.191")).toBe(true);
+    expect(gridTile).toContain("H0.618");
+    expect(gridTile).toContain("A0.191 0.191");
+  });
+
   it("suppresses finder modules from the data path and draws custom colored finders at the three corners", () => {
     const { container } = render(
       <QRCode color="#111" dotStyle="dots" eyeColor="#0a0" eyeStyle="rounded" margin={2} value={value} />,
     );
     const data = container.querySelector("svg > g > path:not([fill-rule])");
     expect(data?.getAttribute("fill")).toBe("#111");
-    // Isolated "dots" style uses arcs, not square module rects.
     expect(data?.getAttribute("d")).toContain("a");
     const finders = Array.from(container.querySelectorAll('svg path[fill-rule="evenodd"]'));
     expect(finders).toHaveLength(3);
@@ -56,6 +77,17 @@ describe("QRCode dot/eye style customization", () => {
     ];
     expect(finders.map((f) => f.getAttribute("transform")).sort()).toEqual(expectedOrigins.sort());
     expect(container.querySelector("foreignObject")).toBeNull();
+  });
+
+  it("keeps timing, alignment and format function modules square when data dots are styled", () => {
+    // Version 3 (29×29 modules) has an alignment pattern plus timing lines and format bits.
+    const longValue = `https://zj.design/${"functional-pattern".repeat(3)}`;
+    const { container } = render(<QRCode dotStyle="dots" eyeStyle="circle" margin={2} value={longValue} />);
+    const data = container.querySelector("svg > g > path:not([fill-rule])");
+    const d = data?.getAttribute("d") ?? "";
+    expect(d).toContain("a"); // styled circular data modules
+    expect(d).toContain("h1.02"); // crisp square function modules preserved
+    expect(encode(longValue, { ecc: "M" }).size - 2).toBeGreaterThanOrEqual(29);
   });
 
   it("supports eyeColor with the default square eye shape by coloring finder paths separately", () => {
@@ -72,19 +104,19 @@ describe("QRCode dot/eye style customization", () => {
 
   it("forces a requested QR version when the payload fits and falls back to auto when it does not", () => {
     const { container, rerender } = render(<QRCode version={3} value={value} />);
-    const v3Total = encode(value, { ecc: "M", maxVersion: 3, minVersion: 3 }).size + 4;
+    const v3Total = encode(value, { ecc: "M", maxVersion: 3, minVersion: 3 }).size + 6;
     expect(container.querySelector("svg")?.getAttribute("viewBox")).toBe(`0 0 ${v3Total} ${v3Total}`);
 
     const longValue = `https://zj.design/${"a".repeat(120)}`;
     rerender(<QRCode version={1} value={longValue} />);
-    const autoTotal = encode(longValue, { ecc: "M" }).size + 4;
+    const autoTotal = encode(longValue, { ecc: "M" }).size + 6;
     expect(container.querySelector("svg")?.getAttribute("viewBox")).toBe(`0 0 ${autoTotal} ${autoTotal}`);
   });
 
   it("clones styled dot/eye paths into the LightboxRoot stage svg", () => {
     const { container } = render(
       <LightboxRoot>
-        <QRCode lightbox dotStyle="diamond" eyeColor="#07C160" eyeStyle="bubble" value={value} />
+        <QRCode lightbox dotStyle="dots" eyeColor="#07C160" eyeStyle="rounded" value={value} />
       </LightboxRoot>,
     );
     fireEvent.click(container.querySelector("[data-zjs-figure] svg") as SVGElement);

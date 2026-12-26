@@ -7,42 +7,80 @@ import { dotStylePath, finderPathD, type QRCodeDotStyle, type QRCodeEyeStyle } f
 export { QRCODE_DOT_STYLES, QRCODE_EYE_STYLES } from "./qrShapes.ts";
 export type { QRCodeDotStyle, QRCodeEyeStyle };
 
+export const QRCODE_CORNER_POSITIONS = ["topLeft", "topRight", "bottomLeft"] as const;
+
+export type QRCodeCornerPosition = (typeof QRCODE_CORNER_POSITIONS)[number];
+
 export interface QRCodeProps {
   value: string;
   /** Pixel size (default 128) */
   size?: number;
-  /** Extra quiet-zone modules on top of uqr's 1-module border (default 2, i.e. 3 modules total) */
+  /** Extra quiet-zone modules on top of uqr's 1-module border (default 3 → 4-module ISO quiet zone) */
   margin?: number;
-  /** Ink color (default var(--ink)) */
+  /** Module ink color (default var(--ink)) */
   color?: string;
-  /** Ground color (default var(--surface)) */
+  /** Ground color (default var(--paper)) */
   bg?: string;
   /** Error correction level (default "M", or "H" when icon / cornerIcon is set) */
   ecc?: "L" | "M" | "Q" | "H";
   /** Force a QR symbol version 1–40 (falls back to auto when the payload doesn't fit) */
   version?: number;
-  /** Data-module shape (default "square") */
+  /** Data-module shape (default "square"; curated "square" | "rounded" | "dots" | "grid") */
   dotStyle?: QRCodeDotStyle;
-  /** Finder-pattern (eye) shape (default "square") */
+  /** Finder-pattern shape (default "square"; curated "square" | "rounded" | "circle") */
   eyeStyle?: QRCodeEyeStyle;
   /** Finder-pattern ink color (defaults to color) */
   eyeColor?: string;
   /** Center logo icon rendered with a backing badge over the symbol center (lucide / brand ReactNode) */
   icon?: ReactNode;
-  /** Brand-colored icon drawn centered over each of the three finder eyes' dark inner core
-   *  (the full finder ring + core stay intact; the icon badge uses one uniform module size). */
+  /** Brand-colored icon drawn centered over the dark inner core of the selected finder eyes
+   *  (the full finder ring + core stay intact; the icon uses one uniform module size). */
   cornerIcon?: ReactNode;
-  /** Badge shape for the center icon backing (default "circle"; `"rounded"` is a legacy alias of `"roundedRect"`) */
-  iconShape?: "circle" | "rounded" | "roundedRect" | "rect";
-  /** Backing fill behind the center icon (default bg; pass "transparent" for a see-through backing) */
+  /** Which finder eyes receive `cornerIcon` — any 1, 2 or all 3 positions (default all three) */
+  cornerPositions?: readonly QRCodeCornerPosition[];
+  /** Center badge backing shape (default "circle"; `"roundedSquare"` is a 1:1 φ-rounded square) */
+  iconShape?: "circle" | "roundedSquare";
+  /** Backing fill behind the center icon (default bg; pass "transparent" to skip the badge fill over the reserved pocket) */
   iconBadgeBg?: string;
   /** Mark the code for a surrounding LightboxRoot gallery: clicks delegate into the zoomable SVG viewer */
   lightbox?: boolean;
   className?: string;
 }
 
-/** Corner-icon badge size in QR modules — uniform across every eye style. */
+/** Corner-icon box in QR modules — uniform across every eye style. */
 const CORNER_ICON_BOX = 2.3;
+
+/** Golden ratio φ (mirrors --phi in tokens.css); drives center-badge proportions. */
+const PHI = 1.61803398875;
+/** Center badge side = pureModules / (2φ²) (~19.1% of symbol — compact emblem proportion). */
+const BADGE_SIDE_RATIO = 1 / (2 * PHI * PHI);
+/** Rounded-square badge corner radius = badge side / (2φ) (golden squircle). */
+const BADGE_CORNER_RATIO = 1 / (2 * PHI);
+/** Clear halo around the center badge = 1/φ² module (~0.382) — clean paper ring without a wide white blob. */
+const BADGE_HALO = 1 / (PHI * PHI);
+/** Icon glyph box inside the badge = badge side / √φ (~78.6% fill so the mark reads boldly). */
+const ICON_GLYPH_RATIO = 1 / Math.sqrt(PHI);
+
+/** Exact whole-module avoidance for the center badge pocket: a module is omitted iff
+ *  its 1×1 square intersects the clearance shape (badge expanded by BADGE_HALO).
+ *  Removing whole modules avoids half-cut stubs around non-rectangular badges and
+ *  leaves a clean breathing halo for both opaque and transparent badge fills. */
+function inBadgePocket(
+  px: number,
+  py: number,
+  pureModules: number,
+  clearHalf: number,
+  shape: "circle" | "roundedSquare",
+): boolean {
+  const dx = Math.abs(px + 0.5 - pureModules / 2);
+  const dy = Math.abs(py + 0.5 - pureModules / 2);
+  if (shape === "circle") {
+    // Exact distance from badge center to the nearest point of the module square.
+    return Math.hypot(Math.max(0, dx - 0.5), Math.max(0, dy - 0.5)) < clearHalf;
+  }
+  // Exact AABB overlap between the module square and the clearance square.
+  return dx <= clearHalf + 0.5 && dy <= clearHalf + 0.5;
+}
 
 /** Embed an SVG icon component (lucide / simple-icons, 24x24 viewBox) as pure vector
  *  <svg> inside the QR <svg> — never <foreignObject>, which rasterizes its HTML subtree
@@ -58,18 +96,17 @@ function svgIconGroup(icon: ReactNode, key: string, cx: number, cy: number, box:
   );
 }
 
-/** QRCode: the ink-on-paper square code, token-colored so it stays coherent
- *  with the palette (scan reliability: dark-on-light — in dark tiers the
- *  caller should pass explicit light colors). Optional center icon / finder
- *  corner icons ride inside the same SVG so lightbox cloning keeps them.
- *  dotStyle / eyeStyle / eyeColor / version mirror the cli.im style editor
- *  (data-module shapes, finder-pattern shapes, separate eye ink and fixed version). */
+/** QRCode: token-colored ink on cotton paper (default var(--ink) on var(--paper)),
+ *  4-module ISO quiet zone and φ-derived radii. Style geometry is curated to four
+ *  dot styles and three eye styles; timing, alignment and format function modules
+ *  always stay crisp squares so custom shapes keep scan reliability. Icons ride
+ *  inside the same SVG so LightboxRoot cloning keeps them. */
 export function QRCode({
   value,
   size = 128,
-  margin = 2,
+  margin = 3,
   color = "var(--ink)",
-  bg = "var(--surface)",
+  bg = "var(--paper)",
   ecc,
   version,
   dotStyle = "square",
@@ -77,6 +114,7 @@ export function QRCode({
   eyeColor,
   icon,
   cornerIcon,
+  cornerPositions,
   iconShape = "circle",
   iconBadgeBg,
   lightbox = false,
@@ -109,30 +147,67 @@ export function QRCode({
   // uqr's 1-module border sits at index 0 of cells, so pure module (0,0) (the top-left
   // of the 7x7 finder ring) lands at viewBox coordinate (margin + 1, margin + 1).
   const finderOrigin = margin + 1;
-  const finderCenters: Array<[string, number, number]> = [
-    ["tl", finderOrigin + 3.5, finderOrigin + 3.5],
-    ["tr", total - finderOrigin - 3.5, finderOrigin + 3.5],
-    ["bl", finderOrigin + 3.5, total - finderOrigin - 3.5],
+  const finderCenters: Array<[QRCodeCornerPosition, number, number]> = [
+    ["topLeft", finderOrigin + 3.5, finderOrigin + 3.5],
+    ["topRight", total - finderOrigin - 3.5, finderOrigin + 3.5],
+    ["bottomLeft", finderOrigin + 3.5, total - finderOrigin - 3.5],
   ];
-  const centerBadgeSize = Math.round(pureModules * 0.24 * 10) / 10;
-  const centerBadgeRectWidth = centerBadgeSize * 1.15;
-  const centerBadgeRounded = iconShape === "rounded" || iconShape === "roundedRect";
+  const activeCornerPositions = cornerPositions === undefined ? null : new Set<string>(cornerPositions);
+  const visibleCorners = activeCornerPositions
+    ? finderCenters.filter(([pos]) => activeCornerPositions.has(pos))
+    : finderCenters;
+  const centerBadgeSize = pureModules * BADGE_SIDE_RATIO;
+  const centerBadgeRadius = centerBadgeSize * BADGE_CORNER_RATIO;
+  // Center icon always reserves a quiet pocket when building modules — whole
+  // modules are omitted with a 1/φ² halo, never merely painted over by a sticker.
+  const hasCenterIcon = icon !== undefined;
+  const badgeClearHalf = centerBadgeSize / 2 + BADGE_HALO;
   const legacyMatrix = dotStyle === "square" && eyeStyle === "square" && eyeColor === undefined;
   const { dataPath, finderD } = useMemo(() => {
     if (legacyMatrix) return { dataPath: "", finderD: "" };
-    const n = matrixSize - 2;
-    const grid = Array.from({ length: n }, (_, y) =>
+    const n = pureModules;
+    const inClearing = (x: number, y: number) =>
+      hasCenterIcon && inBadgePocket(x, y, pureModules, badgeClearHalf, iconShape);
+    const dataGrid = Array.from({ length: n }, (_, y) =>
       Array.from({ length: n }, (_, x) => {
+        if (inClearing(x, y)) return false;
         const cy = y + 1;
         const cx = x + 1;
-        return cells[cy]?.[cx] === true && types[cy]?.[cx] !== QrCodeDataType.Position;
+        return cells[cy]?.[cx] === true && types[cy]?.[cx] === QrCodeDataType.Data;
+      }),
+    );
+    // Timing lines, alignment bullseyes and format/version bits stay exact squares —
+    // turning them into separated dots breaks sampling grids and decodability.
+    const functionGrid = Array.from({ length: n }, (_, y) =>
+      Array.from({ length: n }, (_, x) => {
+        if (inClearing(x, y)) return false;
+        const cy = y + 1;
+        const cx = x + 1;
+        const type = types[cy]?.[cx];
+        return (
+          cells[cy]?.[cx] === true &&
+          (type === QrCodeDataType.Function || type === QrCodeDataType.Timing || type === QrCodeDataType.Alignment)
+        );
       }),
     );
     return {
-      dataPath: dotStylePath(dotStyle, grid, finderOrigin, finderOrigin),
+      dataPath:
+        dotStylePath(dotStyle, dataGrid, finderOrigin, finderOrigin) +
+        dotStylePath("square", functionGrid, finderOrigin, finderOrigin),
       finderD: finderPathD(eyeStyle),
     };
-  }, [cells, types, matrixSize, dotStyle, eyeStyle, finderOrigin, legacyMatrix]);
+  }, [
+    cells,
+    types,
+    pureModules,
+    dotStyle,
+    eyeStyle,
+    finderOrigin,
+    legacyMatrix,
+    hasCenterIcon,
+    badgeClearHalf,
+    iconShape,
+  ]);
   const finderFill = eyeColor ?? color;
 
   const code = (
@@ -149,7 +224,13 @@ export function QRCode({
         <g shapeRendering="crispEdges">
           {cells.map((row, y) =>
             row.map((on, x) =>
-              on ? (
+              on &&
+              !(
+                hasCenterIcon &&
+                x >= 1 &&
+                y >= 1 &&
+                inBadgePocket(x - 1, y - 1, pureModules, badgeClearHalf, iconShape)
+              ) ? (
                 <rect fill={color} height={1.02} key={`${x}-${y}`} width={1.02} x={x + margin} y={y + margin} />
               ) : null,
             ),
@@ -173,7 +254,7 @@ export function QRCode({
         </g>
       )}
       {cornerIcon !== undefined
-        ? finderCenters.map(([pos, cx, cy]) => svgIconGroup(cornerIcon, `finder-${pos}`, cx, cy, CORNER_ICON_BOX))
+        ? visibleCorners.map(([pos, cx, cy]) => svgIconGroup(cornerIcon, `finder-${pos}`, cx, cy, CORNER_ICON_BOX))
         : null}
       {icon !== undefined ? (
         <g key="center-icon">
@@ -183,13 +264,13 @@ export function QRCode({
             <rect
               fill={badgeBg}
               height={centerBadgeSize}
-              rx={centerBadgeRounded ? centerBadgeSize * 0.24 : undefined}
-              width={centerBadgeRectWidth}
-              x={total / 2 - centerBadgeRectWidth / 2}
+              rx={centerBadgeRadius}
+              width={centerBadgeSize}
+              x={total / 2 - centerBadgeSize / 2}
               y={total / 2 - centerBadgeSize / 2}
             />
           )}
-          {svgIconGroup(icon, "center-icon-glyph", total / 2, total / 2, centerBadgeSize * 0.62)}
+          {svgIconGroup(icon, "center-icon-glyph", total / 2, total / 2, centerBadgeSize * ICON_GLYPH_RATIO)}
         </g>
       ) : null}
     </svg>

@@ -121,8 +121,14 @@ export type { PolaroidPosterCover, PolaroidPosterOptions } from "./PosterShareSh
 export { composePolaroidPoster, POLAROID_POSTER_ASPECT } from "./PosterShareSheet/polaroidPoster.ts";
 export type { ProColumn, ProTableProps } from "./ProTable/ProTable.tsx";
 export { ProTable } from "./ProTable/ProTable.tsx";
-export type { QRCodeDotStyle, QRCodeEyeStyle, QRCodeProps } from "./QRCode/QRCode.tsx";
-export { QRCODE_DOT_STYLES, QRCODE_EYE_STYLES, QRCode } from "./QRCode/QRCode.tsx";
+export type {
+  QRCodeCornerPosition,
+  QRCodeDotStyle,
+  QRCodeEyeStyle,
+  QRCodeProps,
+} from "./QRCode/QRCode.tsx";
+export { QRCODE_CORNER_POSITIONS, QRCode } from "./QRCode/QRCode.tsx";
+export { dotStylePath, finderPathD, QRCODE_DOT_STYLES, QRCODE_EYE_STYLES } from "./QRCode/qrShapes.ts";
 export type { RadioProps } from "./Radio/Radio.tsx";
 export { Radio } from "./Radio/Radio.tsx";
 export type { RadioGroupProps } from "./Radio/RadioGroup.tsx";

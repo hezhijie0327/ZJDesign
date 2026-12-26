@@ -67,7 +67,7 @@ describe("QRCode customization", () => {
 
   it("keeps the default bare QR matrix + quiet zone unchanged (ECC M, no nested icon svg)", () => {
     const { container } = render(<QRCode value={value} />);
-    const expectedTotal = encode(value, { ecc: "M" }).size + 4;
+    const expectedTotal = encode(value, { ecc: "M" }).size + 6;
     expect(container.querySelector("svg")?.getAttribute("viewBox")).toBe(`0 0 ${expectedTotal} ${expectedTotal}`);
     expect(container.querySelectorAll("svg svg")).toHaveLength(0);
     expect(container.querySelector("foreignObject")).toBeNull();
@@ -75,7 +75,7 @@ describe("QRCode customization", () => {
 
   it("defaults ECC to H when an icon is present, renders pure vector svg icon, and honors explicit ecc", () => {
     const { container, rerender } = render(<QRCode icon={<Wifi size={99} />} value={value} />);
-    const hTotal = encode(value, { ecc: "H" }).size + 4;
+    const hTotal = encode(value, { ecc: "H" }).size + 6;
     expect(container.querySelector("svg")?.getAttribute("viewBox")).toBe(`0 0 ${hTotal} ${hTotal}`);
     expect(container.querySelector("foreignObject")).toBeNull();
     const iconSvg = container.querySelector("svg > g > g > svg");
@@ -84,7 +84,7 @@ describe("QRCode customization", () => {
     expect(iconSvg?.getAttribute("width")).toBe("24");
 
     rerender(<QRCode ecc="Q" icon={<Wifi />} value={value} />);
-    const qTotal = encode(value, { ecc: "Q" }).size + 4;
+    const qTotal = encode(value, { ecc: "Q" }).size + 6;
     expect(container.querySelector("svg")?.getAttribute("viewBox")).toBe(`0 0 ${qTotal} ${qTotal}`);
   });
 
@@ -119,20 +119,20 @@ describe("QRCode customization", () => {
 
   it("keeps one uniform cornerIcon size across custom eye styles", () => {
     const { container, rerender } = render(
-      <QRCode cornerIcon={<Wifi color="#07C160" />} eyeStyle="diamond" value={value} />,
+      <QRCode cornerIcon={<Wifi color="#07C160" />} eyeStyle="rounded" value={value} />,
     );
-    const center = 3 + 3.5; // default margin 2 + uqr border 1, finder centre
+    const center = 4 + 3.5; // default margin 3 + uqr border 1, finder centre
     const box = 2.3;
     const expected = `translate(${center - box / 2} ${center - box / 2}) scale(${box / 24})`;
     const groups = Array.from(container.querySelectorAll("svg > g > svg")).map((s) => s.parentElement);
     expect(groups.some((g) => g?.getAttribute("transform") === expected)).toBe(true);
 
-    rerender(<QRCode cornerIcon={<Wifi color="#07C160" />} eyeStyle="circleBold" value={value} />);
+    rerender(<QRCode cornerIcon={<Wifi color="#07C160" />} eyeStyle="circle" value={value} />);
     const groups2 = Array.from(container.querySelectorAll("svg > g > svg")).map((s) => s.parentElement);
     expect(groups2.some((g) => g?.getAttribute("transform") === expected)).toBe(true);
   });
 
-  it("renders center icon with a bg-colored backing badge by default and supports transparent / rounded badges", () => {
+  it("renders center icon with a bg-colored circle or φ-rounded square badge and supports transparent backing", () => {
     const { container, rerender } = render(<QRCode bg="#fff" icon={<Wifi />} value={value} />);
     const circle = container.querySelector("svg > g > circle");
     expect(circle).not.toBeNull();
@@ -141,17 +141,86 @@ describe("QRCode customization", () => {
     rerender(<QRCode bg="#fff" icon={<Wifi />} iconBadgeBg="transparent" value={value} />);
     expect(container.querySelector("svg > g > circle")?.getAttribute("fill")).toBe("transparent");
 
-    rerender(<QRCode bg="#fff" icon={<Wifi />} iconBadgeBg="#123456" iconShape="roundedRect" value={value} />);
+    rerender(<QRCode bg="#fff" icon={<Wifi />} iconBadgeBg="#123456" iconShape="roundedSquare" value={value} />);
     expect(container.querySelector("svg > g > circle")).toBeNull();
-    const roundedRect = container.querySelector("svg > g > rect[rx]");
-    expect(roundedRect?.getAttribute("fill")).toBe("#123456");
-    expect(Number(roundedRect?.getAttribute("width"))).toBeGreaterThan(Number(roundedRect?.getAttribute("height")));
+    const square = container.querySelector("svg > g > rect[rx]") as SVGRectElement;
+    expect(square).not.toBeNull();
+    expect(square.getAttribute("fill")).toBe("#123456");
+    expect(square.getAttribute("width")).toBe(square.getAttribute("height"));
+    const h = Number(square.getAttribute("height"));
+    const rx = Number(square.getAttribute("rx"));
+    // Corner radius = side / (2φ)
+    expect(rx / h).toBeCloseTo(1 / (2 * 1.61803398875), 3);
+  });
 
-    rerender(<QRCode bg="#fff" icon={<Wifi />} iconBadgeBg="#123456" iconShape="rect" value={value} />);
-    expect(container.querySelector("svg > g > rect[rx]")).toBeNull();
-    const sharpRect = container.querySelector("svg > g:last-child > rect");
-    expect(sharpRect?.getAttribute("fill")).toBe("#123456");
-    expect(Number(sharpRect?.getAttribute("width"))).toBeGreaterThan(Number(sharpRect?.getAttribute("height")));
+  it("honors cornerPositions for one, two, three or zero finder corner icons", () => {
+    const box = 2.3;
+    const { container, rerender } = render(
+      <QRCode cornerIcon={<Wifi />} cornerPositions={["topLeft"]} margin={2} value={value} />,
+    );
+    const total = encode(value, { ecc: "H" }).size + 4;
+    const origin = 3;
+    const tl: [number, number] = [origin + 3.5, origin + 3.5];
+    const tr: [number, number] = [total - origin - 3.5, origin + 3.5];
+    const bl: [number, number] = [origin + 3.5, total - origin - 3.5];
+    const tf = ([cx, cy]: [number, number]) => `translate(${cx - box / 2} ${cy - box / 2}) scale(${box / 24})`;
+    const transforms = () =>
+      Array.from(container.querySelectorAll("svg > g > svg")).map((s) => s.parentElement?.getAttribute("transform"));
+
+    expect(transforms()).toEqual([tf(tl)]);
+
+    rerender(<QRCode cornerIcon={<Wifi />} cornerPositions={["topLeft", "topRight"]} margin={2} value={value} />);
+    expect(transforms().sort()).toEqual([tf(tl), tf(tr)].sort());
+
+    rerender(
+      <QRCode cornerIcon={<Wifi />} cornerPositions={["topLeft", "topRight", "bottomLeft"]} margin={2} value={value} />,
+    );
+    expect(transforms()).toHaveLength(3);
+
+    rerender(<QRCode cornerIcon={<Wifi />} cornerPositions={[]} margin={2} value={value} />);
+    expect(transforms()).toHaveLength(0);
+
+    rerender(<QRCode cornerIcon={<Wifi />} margin={2} value={value} />);
+    expect(transforms()).toEqual(expect.arrayContaining([tf(tl), tf(tr), tf(bl)]));
+    expect(transforms()).toHaveLength(3);
+  });
+
+  it("reserves a center badge pocket at module creation for both opaque and transparent badges", () => {
+    const { container, rerender } = render(<QRCode ecc="H" value={value} />);
+    const bareRects = container.querySelectorAll("svg > g[shape-rendering='crispEdges'] > rect").length;
+
+    rerender(<QRCode ecc="H" icon={<Wifi />} value={value} />);
+    const opaqueRects = container.querySelectorAll("svg > g[shape-rendering='crispEdges'] > rect").length;
+    expect(container.querySelector("svg > g > circle")?.getAttribute("fill")).toBe("var(--paper)");
+    expect(bareRects - opaqueRects).toBeGreaterThan(5);
+    expect(bareRects - opaqueRects).toBeLessThan(bareRects * 0.2);
+
+    // Every remaining module square lies outside the clearance circle (badge radius + 1/φ² halo).
+    const svgTotal = Number(container.querySelector("svg")?.getAttribute("viewBox")?.split(" ")[2]);
+    const badgeR = Number(container.querySelector("svg > g > circle")?.getAttribute("r"));
+    for (const r of Array.from(container.querySelectorAll("svg > g[shape-rendering='crispEdges'] > rect"))) {
+      const dx = Math.abs(Number(r.getAttribute("x")) + 0.5 - svgTotal / 2);
+      const dy = Math.abs(Number(r.getAttribute("y")) + 0.5 - svgTotal / 2);
+      expect(Math.hypot(Math.max(0, dx - 0.5), Math.max(0, dy - 0.5))).toBeGreaterThanOrEqual(
+        badgeR + 1 / 1.61803398875 - 1e-6,
+      );
+    }
+
+    // Transparent backing reserves the exact same pocket, just without drawing a badge fill.
+    rerender(<QRCode ecc="H" icon={<Wifi />} iconBadgeBg="transparent" value={value} />);
+    expect(container.querySelector("svg > g > circle")?.getAttribute("fill")).toBe("transparent");
+    expect(container.querySelectorAll("svg > g[shape-rendering='crispEdges'] > rect")).toHaveLength(opaqueRects);
+
+    // Custom dot paths also omit data modules inside the pocket (fewer circle arcs).
+    const countArcs = () => {
+      const d = container.querySelector("svg > g > path:not([fill-rule])")?.getAttribute("d") ?? "";
+      return (d.match(/a/g) ?? []).length;
+    };
+    rerender(<QRCode ecc="H" dotStyle="dots" value={value} />);
+    const bareArcs = countArcs();
+    rerender(<QRCode ecc="H" dotStyle="dots" icon={<Wifi />} iconShape="roundedSquare" value={value} />);
+    expect(countArcs()).toBeLessThan(bareArcs);
+    expect(container.querySelector("svg > g > rect[rx]")).not.toBeNull();
   });
 
   it("clones vector icon svg into the LightboxRoot stage svg and supports size-full layout sizing", () => {
