@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useEffect, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PosterShareSheet } from "../src/elements/PosterShareSheet/index.ts";
@@ -149,6 +150,20 @@ describe("ReceiptCard extensions (backward compatible)", () => {
   });
 });
 
+function DelayedPortalQrHost({ onCompose }: { onCompose: (svg: string) => Promise<Blob> }) {
+  const { qrBoxRef } = useComposedShareCard(true, onCompose);
+  // Mirrors Modal's useExitPresence: open flips true one render before portal children mount.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  return mounted ? (
+    <div ref={qrBoxRef}>
+      <QRCode value="https://example.test/delayed-portal" />
+    </div>
+  ) : null;
+}
+
 function TokenQrHost({ onCompose }: { onCompose: (svg: string) => Promise<Blob> }) {
   const { qrBoxRef } = useComposedShareCard(true, onCompose);
   return (
@@ -226,6 +241,15 @@ describe("PosterShareSheet", () => {
     expect(svgMarkup).not.toContain("var(--ink)");
     expect(svgMarkup).not.toContain("var(--paper)");
     expect(svgMarkup).not.toContain('fill=""');
+  });
+
+  it("waits for a delayed portal-mounted QR svg instead of composing an empty string", async () => {
+    const compose = vi.fn(async (_svg: string) => new Blob(["png"], { type: "image/png" }));
+    render(<DelayedPortalQrHost onCompose={compose} />);
+    await waitFor(() => expect(compose).toHaveBeenCalledTimes(1));
+    const qrSvg = String(compose.mock.calls[0]?.[0]);
+    expect(qrSvg).toContain("<svg");
+    expect(qrSvg.length).toBeGreaterThan(200);
   });
 
   it("re-composes when compose identity or href changes", async () => {

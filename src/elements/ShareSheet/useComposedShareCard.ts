@@ -14,7 +14,10 @@ export interface ComposedShareCardState {
  *  change, creates ONE preview object URL and guarantees `revokeObjectURL` on
  *  URL replacement, on modal close and on unmount. A stale promise resolving
  *  after cancel creates NO object URL at all (never create-then-revoke a
- *  throwaway URL). */
+ *  throwaway URL). When the host mounts behind an exit-presence wrapper
+ *  (Modal/Drawer useExitPresence renders portal children one effect later on
+ *  open=false→true), waits for the <svg> via MutationObserver instead of
+ *  composing an empty qrSvg — zero timers, starts immediately when present. */
 
 /** Serialize a <QRCode> SVG for rasterization inside a standalone data:image/svg+xml
  *  document. External SVG images cannot read CSS custom properties or `currentColor`,
@@ -63,29 +66,50 @@ export function useComposedShareCard(open: boolean, compose: (qrSvg: string) => 
     }
 
     let cancelled = false;
+    let started = false;
+    let observer: MutationObserver | null = null;
     revokeCurrent();
     setCardUrl(null);
     setCardBlob(null);
     setCardMaking(true);
 
-    const svg = qrBoxRef.current?.querySelector("svg");
-    const qrSvg = svg ? serializeQrSvgForCanvas(svg) : "";
-    void compose(qrSvg)
-      .then((blob) => {
-        if (cancelled) return;
-        const nextUrl = URL.createObjectURL(blob);
-        revokeCurrent();
-        urlRef.current = nextUrl;
-        setCardBlob(blob);
-        setCardUrl(nextUrl);
-        setCardMaking(false);
-      })
-      .catch(() => {
-        if (!cancelled) setCardMaking(false);
+    const runCompose = (svg: SVGSVGElement) => {
+      if (started || cancelled) return;
+      started = true;
+      observer?.disconnect();
+      observer = null;
+      const qrSvg = serializeQrSvgForCanvas(svg);
+      void compose(qrSvg)
+        .then((blob) => {
+          if (cancelled) return;
+          const nextUrl = URL.createObjectURL(blob);
+          revokeCurrent();
+          urlRef.current = nextUrl;
+          setCardBlob(blob);
+          setCardUrl(nextUrl);
+          setCardMaking(false);
+        })
+        .catch(() => {
+          if (!cancelled) setCardMaking(false);
+        });
+    };
+    const tryStart = () => {
+      const svg = qrBoxRef.current?.querySelector("svg");
+      if (!svg) return false;
+      runCompose(svg as SVGSVGElement);
+      return true;
+    };
+
+    if (!tryStart() && typeof MutationObserver !== "undefined") {
+      observer = new MutationObserver(() => {
+        tryStart();
       });
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
 
     return () => {
       cancelled = true;
+      observer?.disconnect();
       revokeCurrent();
     };
   }, [open, compose]);
