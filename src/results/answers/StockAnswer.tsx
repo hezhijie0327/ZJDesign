@@ -11,7 +11,6 @@ import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "../../atoms/Button/Button.tsx";
 import { CopyButton } from "../../elements/CopyButton/CopyButton.tsx";
-import { Descriptions } from "../../elements/Descriptions/Descriptions.tsx";
 import { asAiTranslate, useZjLocale, useZjT } from "../../i18n/context.tsx";
 import { RangeLine } from "../../matter/Charts/RangeLine.tsx";
 import { SegmentLine } from "../../matter/Charts/SegmentLine.tsx";
@@ -20,6 +19,14 @@ import { cn } from "../../styles/cn.ts";
 import { PANEL, PRESS } from "../../styles/fragments.ts";
 import { COPY_REVEAL } from "../CopyValueRow.tsx";
 import type { AiTranslate, AnswerData, StockAnswerPayload, StockSeries } from "../types.ts";
+import {
+  ANSWER_META_GRID,
+  ANSWER_META_ITEM,
+  ANSWER_META_LABEL,
+  ANSWER_META_VALUE,
+  ANSWER_SIZE_SPECS,
+  answerSizeTier,
+} from "./answerStyles.ts";
 
 type RangeKey = "1D" | "5D" | "1M" | "YTD" | "1Y" | "5Y" | "MAX";
 
@@ -70,6 +77,9 @@ export function StockAnswer({
   compact?: boolean;
 }) {
   const t = useZjT();
+  const tier = answerSizeTier("stock", compact);
+  const spec = ANSWER_SIZE_SPECS[tier];
+  const smTier = tier === "sm";
   const { locale } = useZjLocale();
   const redUp = locale.startsWith("zh");
   const d: StockAnswerPayload = answer.data;
@@ -148,205 +158,209 @@ export function StockAnswer({
   };
 
   return (
-    <div>
-      {/* header: company name primary, exchange:ticker as the quiet identity */}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="text-lg font-semibold text-ink">{d.name}</h3>
-        <span className="font-mono text-sm text-ink-2">
-          {d.exchange}:{d.symbol}
-        </span>
-      </div>
-      {!compact && d.as_of_date ? (
-        <p className="mt-0.5 text-xs text-ink-3">
-          {t("stock_asof")} {d.as_of_date}
-          {d.as_of_time ? ` · ${d.as_of_time}` : ""}
-        </p>
-      ) : null}
-
-      {/* price hero: selectable price + explicit adjacent CopyButton */}
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <div className="group inline-flex items-center gap-1.5">
-          <span className={cn("font-semibold tabular-nums text-ink", compact ? "text-xl" : "text-3xl")}>
-            {d.price ?? "–"}
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className={smTier ? "flex flex-1 flex-col justify-between" : "flex min-h-0 flex-1 flex-col"}>
+        {/* header: company name primary, exchange:ticker as the quiet identity */}
+        <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h3 className="text-lg font-semibold text-ink">{d.name}</h3>
+          <span className="font-mono text-sm text-ink-2">
+            {d.exchange}:{d.symbol}
           </span>
-          <CopyButton
-            className={COPY_REVEAL}
-            feedback="toast"
-            size="sm"
-            toastText={t("copied")}
-            value={d.price === undefined || d.price === null ? "" : String(d.price)}
-          />
         </div>
-        <span className="text-sm text-ink-3">{d.currency}</span>
-        <span className={cn("inline-flex items-center gap-0.5 text-sm font-medium tabular-nums", tone)}>
-          {up ? <ArrowUpRight className="size-4" /> : <ArrowDownRight className="size-4" />}
-          {sign}
-          {fmtChange} ({sign}
-          {fmtChangePercent}%)
-        </span>
-      </div>
+        {!compact && d.as_of_date ? (
+          <p className="mt-0.5 text-xs text-ink-3">
+            {t("stock_asof")} {d.as_of_date}
+            {d.as_of_time ? ` · ${d.as_of_time}` : ""}
+          </p>
+        ) : null}
 
-      {/* range selector: native <button aria-pressed> selection pills */}
-      {!compact && Object.keys(ranges).length > 0 ? (
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
-          {RANGES.filter((key) => (ranges[key]?.candles.length ?? 0) > 1).map((key) => (
-            <Button
-              aria-pressed={key === range}
-              className={cn(
-                "min-h-7 rounded-full px-3 text-control",
-                PRESS,
-                key === range
-                  ? "bg-accent-strong font-medium text-accent-contrast"
-                  : "bg-surface-2 text-ink-2 hover:text-ink",
-              )}
-              key={key}
-              onClick={() => {
-                setRange(key);
-                setHover(null);
-              }}
-              variant="bare"
-            >
-              {rangeLabel(key, asAiTranslate(t))}
-            </Button>
-          ))}
-        </div>
-      ) : null}
-
-      {/* chart with hover + keyboard crosshair */}
-      {!compact && candles.length > 0 ? (
-        <div className="mt-2.5">
-          <div
-            role="slider"
-            aria-label={d.name}
-            aria-valuemin={0}
-            aria-valuemax={Math.max(0, candles.length - 1)}
-            aria-valuenow={hover ?? Math.max(0, candles.length - 1)}
-            aria-valuetext={
-              hover !== null ? `${active.labels[hover] ?? ""} ${fmtNum(hoverClose ?? price, locale)}` : undefined
-            }
-            aria-describedby={hover !== null && candles[hover] ? tooltipId : undefined}
-            tabIndex={0}
-            className="relative h-40 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
-            onKeyDown={onChartKeyDown}
-            onPointerLeave={() => {
-              setHover(null);
-            }}
-            onPointerMove={(e) => {
-              const rect = e.currentTarget.getBoundingClientRect();
-              const ratio = rect.width > 0 ? (e.clientX - rect.left) / rect.width : 0;
-              setHover(Math.max(0, Math.min(candles.length - 1, Math.round(ratio * (candles.length - 1)))));
-            }}
-          >
-            <div aria-hidden="true" className="absolute inset-0 flex flex-col justify-between">
-              {[0, 1, 2].map((row) => (
-                <div aria-hidden="true" className="border-t border-line/40" key={row} />
-              ))}
+        {/* price hero: price + currency on the left, change on the right */}
+        <div className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-1", smTier ? "" : "mt-2")}>
+          <div className="flex items-center gap-2">
+            <div className="group inline-flex items-center gap-1.5">
+              <span className={cn("font-semibold tabular-nums text-ink", spec.hero)}>{d.price ?? "–"}</span>
+              <CopyButton
+                className={COPY_REVEAL}
+                feedback="toast"
+                size="sm"
+                toastText={t("copied")}
+                value={d.price === undefined || d.price === null ? "" : String(d.price)}
+              />
             </div>
-            {range === "1D" ? (
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-0 border-t border-dashed border-ink-3/60"
-                style={{ top: `${scale.yPct(d.previous_close ?? change)}%` }}
-              />
-            ) : null}
-            {range === "1D" ? (
-              <SegmentLine
-                bearStroke={bearStroke}
-                bullStroke={bullStroke}
-                reference={d.previous_close ?? change}
-                series={closes}
-              />
-            ) : (
-              <RangeLine
-                areaClass={up ? bullArea : bearArea}
-                series={closes}
-                strokeClass={up ? bullStroke : bearStroke}
-              />
-            )}
-            {/* crosshair + marker dot */}
-            {hover !== null && hoverClose !== undefined ? (
-              <>
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-y-0 border-s border-dashed border-ink-3/60"
-                  style={{ left: `${scale.xPct(hover)}%` }}
-                />
-                <div
-                  aria-hidden="true"
-                  className={cn(
-                    "absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-line bg-surface",
-                    tone,
-                  )}
-                  style={{ left: `${scale.xPct(hover)}%`, top: `${scale.yPct(hoverClose)}%` }}
-                />
-              </>
-            ) : null}
-            {/* y labels */}
-            {closes.length > 1 ? (
-              <>
-                <span
-                  aria-hidden="true"
-                  className="absolute end-0 top-0 -translate-y-1/2 rounded bg-surface px-1 text-xs text-ink-3"
-                >
-                  {fmtNum(Math.max(...closes), "en")}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="absolute bottom-0 end-0 translate-y-1/2 rounded bg-surface px-1 text-xs text-ink-3"
-                >
-                  {fmtNum(Math.min(...closes), "en")}
-                </span>
-              </>
-            ) : null}
-            {/* price tag: hovered close, else the last one */}
-            <div className="absolute end-0 -translate-y-1/2" style={{ top: `${scale.yPct(hoverClose ?? d.price)}%` }}>
-              <span
-                className={cn(
-                  "rounded border border-line bg-surface px-1 py-0.5 text-xs font-medium tabular-nums",
-                  hover !== null && hoverClose !== undefined ? tone : "text-ink",
-                )}
-              >
-                {fmtNum(hoverClose ?? price, "en")}
-              </span>
-            </div>
-            {/* crosshair tooltip on the PANEL opaque card fragment */}
-            {hover !== null && candles[hover] ? (
-              <div
-                className={cn(
-                  PANEL,
-                  "pointer-events-none absolute top-1 z-10 w-44 animate-fade-in p-2 text-xs",
-                  scale.xPct(hover) > 55 ? "right-1/2 mr-3" : "left-1/2 ml-3",
-                )}
-                id={tooltipId}
-                role="tooltip"
-              >
-                <div className="mb-1 font-medium text-ink">{active.labels[hover]}</div>
-                <TooltipRow label={t("tip_close")} value={fmtNum(candles[hover][3], locale)} />
-                <TooltipRow label={t("tip_open")} value={fmtNum(candles[hover][0], locale)} />
-                <TooltipRow label={t("tip_high")} value={fmtNum(candles[hover][1], locale)} />
-                <TooltipRow label={t("tip_low")} value={fmtNum(candles[hover][2], locale)} />
-                <TooltipRow label={t("tip_volume")} value={fmtCompact(candles[hover][4], locale)} />
-              </div>
-            ) : null}
+            <span className="text-sm text-ink-3">{d.currency}</span>
           </div>
-          {/* x axis labels: five evenly spaced bars */}
-          <div aria-hidden="true" className="mt-1 flex justify-between text-xs text-ink-3">
-            {xAxisLabels(active.labels).map((label, index) => (
-              <span key={index}>{label}</span>
+          <span className={cn("inline-flex items-center gap-0.5 text-sm font-medium tabular-nums", tone)}>
+            {up ? <ArrowUpRight className="size-4" /> : <ArrowDownRight className="size-4" />}
+            {sign}
+            {fmtChange} ({sign}
+            {fmtChangePercent}%)
+          </span>
+        </div>
+
+        {/* range selector: native <button aria-pressed> selection pills */}
+        {!compact && Object.keys(ranges).length > 0 ? (
+          <div className="mt-3 flex shrink-0 flex-wrap gap-1.5">
+            {RANGES.filter((key) => (ranges[key]?.candles.length ?? 0) > 1).map((key) => (
+              <Button
+                aria-pressed={key === range}
+                className={cn(
+                  "min-h-7 rounded-full px-3 text-control",
+                  PRESS,
+                  key === range
+                    ? "bg-accent-strong font-medium text-accent-contrast"
+                    : "bg-surface-2 text-ink-2 hover:text-ink",
+                )}
+                key={key}
+                onClick={() => {
+                  setRange(key);
+                  setHover(null);
+                }}
+                variant="bare"
+              >
+                {rangeLabel(key, asAiTranslate(t))}
+              </Button>
             ))}
           </div>
-        </div>
-      ) : null}
+        ) : null}
 
-      {/* statistics ledger */}
-      {stats.length > 0 ? (
-        <Descriptions
-          bordered={false}
-          className="mt-3 gap-x-4 gap-y-0 [&>div]:px-0 [&>div]:py-1.5"
-          columns={3}
-          items={stats}
-        />
-      ) : null}
+        {/* chart with hover + keyboard crosshair */}
+        {!compact && candles.length > 0 ? (
+          <div className="mt-3 flex min-h-0 flex-1 flex-col">
+            <div
+              role="slider"
+              aria-label={d.name}
+              aria-valuemin={0}
+              aria-valuemax={Math.max(0, candles.length - 1)}
+              aria-valuenow={hover ?? Math.max(0, candles.length - 1)}
+              aria-valuetext={
+                hover !== null ? `${active.labels[hover] ?? ""} ${fmtNum(hoverClose ?? price, locale)}` : undefined
+              }
+              aria-describedby={hover !== null && candles[hover] ? tooltipId : undefined}
+              tabIndex={0}
+              className="relative min-h-20 flex-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+              onKeyDown={onChartKeyDown}
+              onPointerLeave={() => {
+                setHover(null);
+              }}
+              onPointerMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const ratio = rect.width > 0 ? (e.clientX - rect.left) / rect.width : 0;
+                setHover(Math.max(0, Math.min(candles.length - 1, Math.round(ratio * (candles.length - 1)))));
+              }}
+            >
+              <div aria-hidden="true" className="absolute inset-0 flex flex-col justify-between">
+                {[0, 1, 2].map((row) => (
+                  <div aria-hidden="true" className="border-t border-line/40" key={row} />
+                ))}
+              </div>
+              {range === "1D" ? (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 border-t border-dashed border-ink-3/60"
+                  style={{ top: `${scale.yPct(d.previous_close ?? change)}%` }}
+                />
+              ) : null}
+              {range === "1D" ? (
+                <SegmentLine
+                  bearStroke={bearStroke}
+                  bullStroke={bullStroke}
+                  reference={d.previous_close ?? change}
+                  series={closes}
+                />
+              ) : (
+                <RangeLine
+                  areaClass={up ? bullArea : bearArea}
+                  series={closes}
+                  strokeClass={up ? bullStroke : bearStroke}
+                />
+              )}
+              {/* crosshair + marker dot */}
+              {hover !== null && hoverClose !== undefined ? (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-y-0 border-s border-dashed border-ink-3/60"
+                    style={{ left: `${scale.xPct(hover)}%` }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-line bg-surface",
+                      tone,
+                    )}
+                    style={{ left: `${scale.xPct(hover)}%`, top: `${scale.yPct(hoverClose)}%` }}
+                  />
+                </>
+              ) : null}
+              {/* y labels */}
+              {closes.length > 1 ? (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="absolute end-0 top-0 -translate-y-1/2 rounded bg-surface px-1 text-xs text-ink-3"
+                  >
+                    {fmtNum(Math.max(...closes), "en")}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0 end-0 translate-y-1/2 rounded bg-surface px-1 text-xs text-ink-3"
+                  >
+                    {fmtNum(Math.min(...closes), "en")}
+                  </span>
+                </>
+              ) : null}
+              {/* price tag: hovered close, else the last one */}
+              <div className="absolute end-0 -translate-y-1/2" style={{ top: `${scale.yPct(hoverClose ?? d.price)}%` }}>
+                <span
+                  className={cn(
+                    "rounded border border-line bg-surface px-1 py-0.5 text-xs font-medium tabular-nums",
+                    hover !== null && hoverClose !== undefined ? tone : "text-ink",
+                  )}
+                >
+                  {fmtNum(hoverClose ?? price, "en")}
+                </span>
+              </div>
+              {/* crosshair tooltip on the PANEL opaque card fragment */}
+              {hover !== null && candles[hover] ? (
+                <div
+                  className={cn(
+                    PANEL,
+                    "pointer-events-none absolute top-1 z-10 w-44 animate-fade-in p-2 text-xs",
+                    scale.xPct(hover) > 55 ? "right-1/2 mr-3" : "left-1/2 ml-3",
+                  )}
+                  id={tooltipId}
+                  role="tooltip"
+                >
+                  <div className="mb-1 font-medium text-ink">{active.labels[hover]}</div>
+                  <TooltipRow label={t("tip_close")} value={fmtNum(candles[hover][3], locale)} />
+                  <TooltipRow label={t("tip_open")} value={fmtNum(candles[hover][0], locale)} />
+                  <TooltipRow label={t("tip_high")} value={fmtNum(candles[hover][1], locale)} />
+                  <TooltipRow label={t("tip_low")} value={fmtNum(candles[hover][2], locale)} />
+                  <TooltipRow label={t("tip_volume")} value={fmtCompact(candles[hover][4], locale)} />
+                </div>
+              ) : null}
+            </div>
+            {/* x axis labels: five evenly spaced bars */}
+            <div aria-hidden="true" className="mt-1 flex shrink-0 justify-between text-xs text-ink-3">
+              {xAxisLabels(active.labels).map((label, index) => (
+                <span key={index}>{label}</span>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      {/* statistics ledger: bottom-pinned footer outside the scroll body */}
+      {smTier || stats.length === 0 ? null : (
+        <dl className={cn(ANSWER_META_GRID, "shrink-0 gap-y-1 pt-3")}>
+          {stats.map((item) => (
+            <div className={ANSWER_META_ITEM} key={item.label}>
+              <dt className={ANSWER_META_LABEL}>{item.label}</dt>
+              <dd className={ANSWER_META_VALUE}>{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
   );
 }

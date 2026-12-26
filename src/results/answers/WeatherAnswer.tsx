@@ -1,18 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { MapPin, Sun } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
 
 import { Image } from "../../atoms/Image/Image.tsx";
 import { Tag } from "../../atoms/Tag/Tag.tsx";
 import { asAiTranslate, useZjT } from "../../i18n/context.tsx";
 import { capitalize } from "../../lib/format.ts";
 import { weekdayKey } from "../../lib/weekdays.ts";
+import { RangeLine } from "../../matter/Charts/RangeLine.tsx";
+import { makeChartScale } from "../../matter/Charts/series.ts";
 import { cn } from "../../styles/cn.ts";
 import { CHIP_TOUCH, SCROLLBAR_NONE } from "../../styles/fragments.ts";
 import { CopyValueRow } from "../CopyValueRow.tsx";
 import { InlineCapChips } from "../InlineCapChips.tsx";
 import type { AiTranslate, AnswerData, WeatherItem } from "../types.ts";
+import {
+  ANSWER_META_GRID,
+  ANSWER_META_ITEM,
+  ANSWER_META_LABEL,
+  ANSWER_META_VALUE,
+  ANSWER_META_VALUE_SM,
+  ANSWER_SIZE_SPECS,
+  answerSizeTier,
+} from "./answerStyles.ts";
 
 const MAX_SOURCES_SHOWN = 3;
 
@@ -45,69 +55,57 @@ function formatWeekday(item: WeatherItem, t: AiTranslate): string {
   return (key ? t(key) : "") || fallback;
 }
 
-/** SVG temperature trend over the next hourly slots (accent area line with
-    temp / time labels every third slot), horizontally scrollable. */
+/** Hourly temperature trend: composes the family `RangeLine` chart and the
+    shared `makeChartScale` projection (same architecture as StockAnswer) —
+    never a hand-rolled SVG path with bespoke pixel math. Labels sit at exact
+    projected coordinates (`i % 3`), and `RangeLine` scales to the fixed card
+    width without a horizontal scroll track. */
 function WeatherTrend({ forecasts }: { forecasts: WeatherItem[] }) {
   const t = asAiTranslate(useZjT());
   const slots = forecasts.slice(0, 24);
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const [trackWidth, setTrackWidth] = useState(0);
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el) {
-      return;
-    }
-    const measure = () => setTrackWidth(el.clientWidth);
-    measure();
-    if (typeof ResizeObserver === "undefined") {
-      return;
-    }
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
   if (slots.length < 3) {
     return null;
   }
-  const step = trackWidth > 0 ? Math.max(38, trackWidth / slots.length) : 38;
-  const top = 22;
-  const chartH = 46;
-  const height = top + chartH + 22;
-  const vals = slots.map((f) => f.temp_c);
-  const min = Math.min(...vals);
-  const max = Math.max(...vals);
-  const span = max - min || 1;
-  const points = slots.map((f, i) => ({
-    x: i * step + step / 2,
-    y: top + chartH * (1 - (f.temp_c - min) / span),
-  }));
-  const line = points.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
-  const endX = (points.length - 1) * step + step / 2;
-  const area = `${line} L${endX.toFixed(1)} ${top + chartH} L${(step / 2).toFixed(1)} ${top + chartH} Z`;
-  const labels: Array<{ x: number; y: number; temp: number; time: string }> = [];
-  points.forEach((p, i) => {
-    const slot = slots[i];
-    if (slot && i % 3 === 0) {
-      labels.push({ x: p.x, y: p.y, temp: slot.temp_c, time: formatSlotTime(slot) });
-    }
-  });
+  const temps = slots.map((f) => f.temp_c);
+  const scale = makeChartScale(temps);
+  const marks = slots.flatMap((slot, i) =>
+    i % 3 === 0
+      ? [
+          {
+            key: slot.datetime_iso ?? `${i}`,
+            time: formatSlotTime(slot),
+            temp: Math.round(slot.temp_c),
+            x: scale.xPct(i),
+            y: scale.yPct(slot.temp_c),
+          },
+        ]
+      : [],
+  );
   return (
-    <div className={cn("mt-4 overflow-x-auto pb-1", SCROLLBAR_NONE)} ref={trackRef}>
-      <svg className="block" height={height} role="img" width={slots.length * step}>
-        <title>{t("weather_trend")}</title>
-        <path className="fill-accent-soft" d={area} />
-        <path className="stroke-accent-strong" d={line} fill="none" strokeLinecap="round" strokeWidth={2} />
-        {labels.map((label) => (
-          <g key={label.x}>
-            <text className="fill-ink text-micro font-semibold" textAnchor="middle" x={label.x} y={label.y - 7}>
-              {Math.round(label.temp)}°
-            </text>
-            <text className="fill-ink-3 text-micro" textAnchor="middle" x={label.x} y={top + chartH + 14}>
-              {label.time}
-            </text>
-          </g>
+    <div aria-label={t("weather_trend")} className="mt-4 px-4" role="img">
+      <div className="relative h-20">
+        <RangeLine areaClass="fill-accent-soft" series={temps} strokeClass="stroke-accent-strong" />
+        {marks.map((m) => (
+          <span
+            className="absolute -translate-x-1/2 -translate-y-full pb-1 text-micro font-semibold text-ink tabular-nums"
+            key={m.key}
+            style={{ left: `${m.x}%`, top: `${m.y}%` }}
+          >
+            {m.temp}°
+          </span>
         ))}
-      </svg>
+      </div>
+      <div className="relative mt-1 h-4">
+        {marks.map((m) => (
+          <span
+            className="absolute -translate-x-1/2 text-micro text-ink-3 tabular-nums"
+            key={m.key}
+            style={{ left: `${m.x}%` }}
+          >
+            {m.time}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -199,6 +197,8 @@ export function WeatherAnswer({
 }) {
   const t = asAiTranslate(useZjT());
   const current = answer.current;
+  const tier = answerSizeTier("weather", compact);
+  const spec = ANSWER_SIZE_SPECS[tier];
   const heroC = Math.round(current.temp_c);
   const heroF = Math.round(current.temp_f);
   const meta: Array<[string, string]> = [];
@@ -217,77 +217,116 @@ export function WeatherAnswer({
   if (current.pressure !== undefined) {
     meta.push([t("pressure"), `${Math.round(current.pressure)} hPa`]);
   }
-  return (
-    <div>
-      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
-        <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-sm font-medium text-ink">
+
+  // `sm` two-band compact template: band 1 = location (left) + condition (right),
+  // band 2 = hero temperature (left) + compact 2x2 meta (right). Fills width.
+  if (tier === "sm") {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col justify-between">
+        <div className="flex min-w-0 items-center justify-between gap-3">
+          <p className="flex min-w-0 items-center gap-1.5 truncate text-sm font-medium text-ink">
             <MapPin className="size-3.5 shrink-0 text-ink-3" />
             {current.location_name}
           </p>
-          <div className="mt-2 flex items-center gap-4">
-            {current.symbol ? (
-              <Image
-                alt=""
-                className="size-16"
-                fallback={<Sun aria-hidden="true" className="size-10 text-accent" />}
-                fallbackClassName="size-16 bg-transparent text-ink-3"
-                fit="contain"
-                src={current.symbol}
-              />
-            ) : null}
-            <div>
-              <CopyValueRow value={`${heroC} °C`} toastText={t("copied")}>
-                <p className="flex items-start gap-2">
-                  <span className={cn("font-semibold leading-none text-ink", compact ? "text-2xl" : "text-4xl")}>
-                    {heroC}
-                    <span className="ms-0.5 align-top text-lg font-medium text-ink-3">°C</span>
-                  </span>
-                  <span className="mt-1 border-s border-line ps-2 text-sm text-ink-3">{heroF} °F</span>
-                </p>
-              </CopyValueRow>
-              <p className="mt-2 text-sm text-ink-2">{conditionLabel(current.condition, t)}</p>
+          <span className="shrink-0 text-xs text-ink-2">{conditionLabel(current.condition, t)}</span>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <CopyValueRow className="items-center" value={`${heroC} °C`} toastText={t("copied")}>
+            <p className="flex items-start gap-2">
+              <span className={cn("font-semibold leading-none text-ink", spec.hero)}>
+                {heroC}
+                <span className="ms-0.5 align-top text-sm font-medium text-ink-3">°C</span>
+              </span>
+              <span className="mt-0.5 text-xs text-ink-3">{heroF} °F</span>
+            </p>
+          </CopyValueRow>
+          {meta.length > 0 ? (
+            <dl className={cn(ANSWER_META_GRID, "shrink-0 gap-x-4 gap-y-1")}>
+              {meta.map(([label, value]) => (
+                <div className={ANSWER_META_ITEM} key={label}>
+                  <dt className={ANSWER_META_LABEL}>{label}</dt>
+                  <dd className={ANSWER_META_VALUE_SM}>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
+  // `lg` rich template: hero + RangeLine trend + daily strip on top, source chips pinned bottom.
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col justify-between">
+        <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4 sm:items-center">
+          <div className="min-w-0">
+            <p className="flex items-center gap-1.5 text-sm font-medium text-ink">
+              <MapPin className="size-3.5 shrink-0 text-ink-3" />
+              {current.location_name}
+            </p>
+            <div className="mt-2 flex items-center gap-4">
+              {current.symbol ? (
+                <Image
+                  alt=""
+                  className="size-16"
+                  fallback={<Sun aria-hidden="true" className="size-10 text-accent" />}
+                  fallbackClassName="size-16 bg-transparent text-ink-3"
+                  fit="contain"
+                  src={current.symbol}
+                />
+              ) : null}
+              <div>
+                <CopyValueRow value={`${heroC} °C`} toastText={t("copied")}>
+                  <p className="flex items-start gap-2">
+                    <span className={cn("font-semibold leading-none text-ink", spec.hero)}>
+                      {heroC}
+                      <span className="ms-0.5 align-top text-lg font-medium text-ink-3">°C</span>
+                    </span>
+                    <span className="mt-1 border-s border-line ps-2 text-sm text-ink-3">{heroF} °F</span>
+                  </p>
+                </CopyValueRow>
+                <p className="mt-2 text-sm text-ink-2">{conditionLabel(current.condition, t)}</p>
+              </div>
             </div>
           </div>
+          {meta.length === 0 ? null : (
+            <dl className={cn(ANSWER_META_GRID, "w-full sm:w-auto")}>
+              {meta.map(([label, value]) => (
+                <div className={ANSWER_META_ITEM} key={label}>
+                  <dt className={ANSWER_META_LABEL}>{label}</dt>
+                  <dd className={cn(ANSWER_META_VALUE, "whitespace-nowrap")}>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
-        {compact || meta.length === 0 ? null : (
-          <dl className="grid w-full grid-cols-2 gap-x-6 gap-y-2 sm:w-auto sm:text-end">
-            {meta.map(([label, value]) => (
-              <div className="flex min-w-0 flex-wrap items-baseline gap-x-2" key={label}>
-                <dt className="text-xs text-ink-3">{label}</dt>
-                <dd className="whitespace-nowrap text-xs font-medium text-ink tabular-nums sm:text-sm">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        <WeatherTrend forecasts={answer.forecasts} />
+        <WeatherDaily forecasts={answer.forecasts} />
       </div>
-      {compact ? null : (
-        <>
-          <WeatherTrend forecasts={answer.forecasts} />
-          <WeatherDaily forecasts={answer.forecasts} />
-        </>
-      )}
-      {!compact && sources.length > 0 ? (
-        <InlineCapChips
-          cap={MAX_SOURCES_SHOWN}
-          className="mt-2 gap-x-2 gap-y-1 text-ink-3"
-          items={sources}
-          renderItem={(source) =>
-            source.url ? (
-              <a
-                className={cn(CHIP_TOUCH, "text-ink-2 transition-colors hover:text-ink")}
-                href={source.url}
-                rel="noreferrer"
-                target="_blank"
-              >
-                {source.service}
-              </a>
-            ) : (
-              <Tag size="xs">{source.service}</Tag>
-            )
-          }
-          title={sources.map((source) => source.service).join(", ")}
-        />
+      {sources.length > 0 ? (
+        <div className="shrink-0 pt-3">
+          <InlineCapChips
+            cap={MAX_SOURCES_SHOWN}
+            className="gap-x-2 gap-y-1 text-ink-3"
+            items={sources}
+            renderItem={(source) =>
+              source.url ? (
+                <a
+                  className={cn(CHIP_TOUCH, "text-ink-2 transition-colors hover:text-ink")}
+                  href={source.url}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  {source.service}
+                </a>
+              ) : (
+                <Tag size="xs">{source.service}</Tag>
+              )
+            }
+            title={sources.map((source) => source.service).join(", ")}
+          />
+        </div>
       ) : null}
     </div>
   );

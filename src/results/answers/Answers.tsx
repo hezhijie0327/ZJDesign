@@ -2,10 +2,9 @@
 
 import { memo, useMemo } from "react";
 import { useZjT } from "../../i18n/context.tsx";
-import { cn } from "../../styles/cn.ts";
 import type { AnswerData } from "../types.ts";
 import { AnswerSurface } from "./AnswerSurface.tsx";
-import { ANSWER_HIGHLIGHT } from "./answerStyles.ts";
+import { answerBodyClass, answerShellClass, answerSizeTier } from "./answerStyles.ts";
 import { GeneralAnswer } from "./GeneralAnswer.tsx";
 import { StockAnswer } from "./StockAnswer.tsx";
 import { TranslationsAnswer } from "./TranslationsAnswer.tsx";
@@ -38,10 +37,10 @@ function LegacyAnswer({
   return <GeneralAnswer text={answer.answer} url={answer.url} />;
 }
 
-/** The `Answers` list is the single owner of the outer `ANSWER_HIGHLIGHT`
-    accent frame for every plugin answer on the classic page; leaf answer
-    components render their inner cells/bodies without re-drawing an outer
-    highlight shell. */
+/** The `Answers` list is the single owner of the outer card frame for every
+    plugin answer on the classic page, sized by the fixed `answerSizeTier`
+    table; leaf components never re-draw an outer frame or pick their own
+    card width/padding. */
 /** Content-identity key: stateful widgets (weather source list expansion)
     must not inherit their state from a different answer after a new search
     the way index keys let them. The index suffix keeps duplicates safe. */
@@ -113,24 +112,39 @@ export const Answers = memo(function Answers({ answers, query }: { answers: Answ
   return (
     <section aria-label={t("answers")} className="space-y-2">
       {visible.map(({ answer, key, slot }) => {
+        const kind =
+          answer.template === "answer/translations.html"
+            ? "translations"
+            : answer.template === "answer/weather.html"
+              ? "weather"
+              : answer.template === "answer/stock.html"
+                ? answer.data
+                  ? "stock"
+                  : "general"
+                : answer.template === "answer/legacy.html"
+                  ? (answer.data?.kind ?? "general")
+                  : "general";
+        const tier = answerSizeTier(kind);
         return (
           // the card frame is what tells a plugin answer apart from an
           // organic result at a glance; the slot is the AI Overview's
           // citation-locate key (data-ai-source, answered by the host)
-          <div className={cn(ANSWER_HIGHLIGHT, "animate-fade-in")} data-ai-source={`answer:${slot}`} key={key}>
-            {answer.template === "answer/translations.html" ? (
-              <TranslationsAnswer answer={answer} query={query} />
-            ) : answer.template === "answer/weather.html" ? (
-              <WeatherAnswer answer={answer} sources={weatherSources} />
-            ) : answer.template === "answer/stock.html" && answer.data ? (
-              <StockAnswer answer={answer} />
-            ) : answer.template === "answer/stock.html" ? (
-              // a stock answer without its payload degrades to the raw
-              // text -- the payload-bound card would crash on it
-              <LegacyAnswer answer={{ ...answer, data: undefined }} />
-            ) : (
-              <LegacyAnswer answer={answer} />
-            )}
+          <div className={answerShellClass(tier, "animate-fade-in")} data-ai-source={`answer:${slot}`} key={key}>
+            <div className={answerBodyClass(tier)}>
+              {answer.template === "answer/translations.html" ? (
+                <TranslationsAnswer answer={answer} query={query} />
+              ) : answer.template === "answer/weather.html" ? (
+                <WeatherAnswer answer={answer} sources={weatherSources} />
+              ) : answer.template === "answer/stock.html" && answer.data ? (
+                <StockAnswer answer={answer} />
+              ) : answer.template === "answer/stock.html" ? (
+                // a stock answer without its payload degrades to the raw
+                // text -- the payload-bound card would crash on it
+                <LegacyAnswer answer={{ ...answer, data: undefined }} />
+              ) : (
+                <LegacyAnswer answer={answer} />
+              )}
+            </div>
           </div>
         );
       })}

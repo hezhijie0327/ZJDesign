@@ -17,6 +17,7 @@ import { cn } from "../../styles/cn.ts";
 import { CopyValueRow } from "../CopyValueRow.tsx";
 
 import type { DirectAnswerData, UnitEntry } from "../types.ts";
+import { ANSWER_CELL, ANSWER_SIZE_SPECS, answerSizeTier } from "./answerStyles.ts";
 
 type UnitConversionData = Extract<DirectAnswerData, { kind: "unit_conversion" }>;
 
@@ -71,6 +72,7 @@ function parseValue(raw: string): number | null {
 
 export function UnitConverterAnswer({ data, compact = false }: { data: UnitConversionData; compact?: boolean }) {
   const t = useZjT();
+  const spec = ANSWER_SIZE_SPECS[answerSizeTier("unit_conversion", compact)];
   const units = useMemo<UnitEntry[]>(
     () => [...(data.units ?? [])].sort((a, b) => a.symbol.localeCompare(b.symbol)),
     [data.units],
@@ -102,82 +104,75 @@ export function UnitConverterAnswer({ data, compact = false }: { data: UnitConve
   const unitOptions: DropdownOption[] = units.map((unit) => ({ value: unit.symbol, label: unit.symbol }));
   // unit triggers read as text, not as boxed form controls — the panel is the
   // frame; the negative margin lines the trigger up with the value below it
-  const unitTrigger = cn("font-medium text-ink hover:text-accent", compact ? "-ms-2 px-2 text-control" : "-ms-3 px-3");
-  const panelClass = compact
-    ? "min-w-0 rounded-field bg-surface px-2.5 py-2"
-    : "min-w-0 rounded-xl bg-surface px-4 py-3";
-  const valueClass = cn(
-    "mt-2 truncate text-end font-semibold tabular-nums text-ink",
-    compact ? "text-lg" : "text-3xl sm:text-4xl",
-  );
+  const unitTrigger = "-ms-2 px-2 text-control font-medium text-ink hover:text-accent";
+  const panelClass = cn(ANSWER_CELL, "min-w-0");
+  const valueClass = cn("mt-2 h-9 truncate text-end font-semibold leading-9 tabular-nums text-ink", spec.unitValue);
+  const rateNoteClass = "mt-2 truncate border-t border-line pt-2 text-xs text-ink-3";
 
   // the Answers list wrapper (or DirectAnswerCard) already draws the accent
   // card — render only the twin panels, no container of our own (a nested
   // shell reads as rings). Compact keeps the from → to pair side by side at
   // a card-fold scale rather than viewport-breakpoint columns.
   return (
-    <div
-      className={cn(
-        "grid items-stretch",
-        compact ? "grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-1.5" : "gap-2 md:grid-cols-[1fr_auto_1fr] md:gap-3",
-      )}
-    >
-      <div className={panelClass}>
-        <Dropdown
-          align="start"
-          ariaLabel={t("unit_from")}
-          onChange={setFromUnit}
-          options={unitOptions}
-          triggerClassName={unitTrigger}
-          value={fromUnit}
-          variant="bare"
-        />
-        <input
-          aria-label={t("unit_value")}
-          className={cn(
-            valueClass,
-            "w-full min-w-0 rounded-md bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-accent/35",
-          )}
-          dir="ltr"
-          type="text"
-          inputMode="decimal"
-          onChange={(event) => {
-            setFromInput(event.target.value);
-          }}
-          spellCheck={false}
-          value={fromInput}
-        />
-        <p className="mt-2 truncate border-t border-line pt-1.5 text-xs text-ink-3" dir="ltr">
-          {rate !== null ? `1 ${fromUnit} = ${rate} ${toUnit}` : "\u00A0"}
-        </p>
-      </div>
-      <div className="grid place-items-center">
-        <IconButton label={t("unit_swap")} onClick={swap} size={compact ? "sm" : "md"}>
-          <ArrowLeftRight aria-hidden="true" className={compact ? "size-3.5" : "size-4.5 max-md:rotate-90"} />
-        </IconButton>
-      </div>
-      <div className={panelClass}>
-        <Dropdown
-          align="start"
-          ariaLabel={t("unit_to")}
-          onChange={setToUnit}
-          options={unitOptions}
-          triggerClassName={unitTrigger}
-          value={toUnit}
-          variant="bare"
-        />
-        <CopyValueRow value={converted === null ? "" : formatValue(converted)} toastText={t("copied")}>
-          <p
-            className={cn(valueClass, compact ? "min-h-6" : "min-h-10")}
+    <div className="flex min-h-0 flex-1 flex-col justify-center">
+      <div className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-2">
+        <div className={panelClass}>
+          <Dropdown
+            align="start"
+            ariaLabel={t("unit_from")}
+            onChange={setFromUnit}
+            options={unitOptions}
+            triggerClassName={unitTrigger}
+            value={fromUnit}
+            variant="bare"
+          />
+          <input
+            aria-label={t("unit_value")}
+            className={cn(
+              valueClass,
+              "w-full min-w-0 rounded-md bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-accent/35",
+            )}
             dir="ltr"
-            title={converted === null ? undefined : formatValue(converted)}
-          >
-            {converted === null ? "–" : formatValue(converted)}
-          </p>
-        </CopyValueRow>
-        <p className="mt-2 truncate border-t border-line pt-1.5 text-xs text-ink-3" dir="ltr">
-          {rateInverse !== null ? `1 ${toUnit} = ${rateInverse} ${fromUnit}` : "\u00A0"}
-        </p>
+            type="text"
+            inputMode="decimal"
+            onChange={(event) => {
+              setFromInput(event.target.value);
+            }}
+            spellCheck={false}
+            value={fromInput}
+          />
+          {compact ? null : (
+            <p className={rateNoteClass} dir="ltr">
+              {rate !== null ? `1 ${fromUnit} = ${rate} ${toUnit}` : "\u00A0"}
+            </p>
+          )}
+        </div>
+        <div className="grid place-items-center">
+          <IconButton label={t("unit_swap")} onClick={swap} size={compact ? "sm" : "md"}>
+            <ArrowLeftRight aria-hidden="true" className="size-4" />
+          </IconButton>
+        </div>
+        <div className={panelClass}>
+          <Dropdown
+            align="start"
+            ariaLabel={t("unit_to")}
+            onChange={setToUnit}
+            options={unitOptions}
+            triggerClassName={unitTrigger}
+            value={toUnit}
+            variant="bare"
+          />
+          <CopyValueRow value={converted === null ? "" : formatValue(converted)} toastText={t("copied")}>
+            <p className={valueClass} dir="ltr" title={converted === null ? undefined : formatValue(converted)}>
+              {converted === null ? "–" : formatValue(converted, compact ? 4 : 6)}
+            </p>
+          </CopyValueRow>
+          {compact ? null : (
+            <p className={rateNoteClass} dir="ltr">
+              {rateInverse !== null ? `1 ${toUnit} = ${rateInverse} ${fromUnit}` : "\u00A0"}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

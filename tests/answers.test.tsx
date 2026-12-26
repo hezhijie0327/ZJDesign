@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { LocaleProvider } from "../src/i18n/index.ts";
+import { AnswerSurface } from "../src/results/answers/AnswerSurface.tsx";
 import { Answers } from "../src/results/answers/Answers.tsx";
 import { WeatherAnswer } from "../src/results/answers/WeatherAnswer.tsx";
 import type { AnswerData } from "../src/results/types.ts";
@@ -167,12 +168,120 @@ describe("WeatherAnswer compact top-right meta", () => {
     expect(dl?.textContent).toContain("1013 hPa");
   });
 
-  it("keeps compact mode free of the meta block", () => {
+  it("gives compact mode a two-band summary with compact meta and no trend chart", () => {
     const { container } = render(
       <LocaleProvider locale="zh-CN">
         <WeatherAnswer answer={weatherAnswer} compact sources={[]} />
       </LocaleProvider>,
     );
-    expect(container.querySelector("dl")).toBeNull();
+    expect(container.querySelector("dl")?.textContent).toContain("11 °C");
+    expect(container.querySelector('[role="img"]')).toBeNull();
+  });
+});
+
+describe("Answer fixed size tiers (Option A: shared width + fixed-height rectangles)", () => {
+  it("maps every kind to its fixed tier and forces sm under compact", async () => {
+    const { answerSizeTier, ANSWER_SIZE_SPECS } = await import("../src/results/answers/answerStyles.ts");
+    for (const k of ["sm", "md", "lg"] as const) {
+      expect(ANSWER_SIZE_SPECS[k].width).toBe("w-full");
+    }
+    expect(ANSWER_SIZE_SPECS.sm.height).toBe("h-44");
+    expect(ANSWER_SIZE_SPECS.md.height).toBe("h-56");
+    expect(ANSWER_SIZE_SPECS.lg.height).toBe("h-108");
+    for (const k of ["time", "value", "hash", "stats", "tor_check", "self"]) {
+      expect(answerSizeTier(k)).toBe("sm");
+    }
+    for (const k of ["general", "translations", "unit_conversion"]) {
+      expect(answerSizeTier(k)).toBe("md");
+    }
+    for (const k of ["weather", "stock", "calculator"]) {
+      expect(answerSizeTier(k)).toBe("lg");
+    }
+    for (const k of ["time", "general", "translations", "unit_conversion", "weather", "stock"]) {
+      expect(answerSizeTier(k, true)).toBe("sm");
+    }
+  });
+
+  it("wraps mixed kinds at one width with fixed tier heights, zero nested card shells and a fixed body slot", async () => {
+    const { DirectAnswerCard } = await import("../src/results/answers/DirectAnswerCard.tsx");
+    const { CalculatorAnswer } = await import("../src/results/answers/CalculatorAnswer.tsx");
+    const tr: AnswerData = {
+      template: "answer/translations.html",
+      engine: "libretranslate",
+      url: "https://example.com/en/de/hello",
+      translations: [{ text: "hallo", transliteration: "", examples: [], definitions: [], synonyms: [] }],
+    };
+    const legacyTime: AnswerData = {
+      template: "answer/legacy.html",
+      engine: "plugin: time_zone",
+      answer: "18:41",
+      url: "",
+      data: { kind: "time", zone: "Asia/Tokyo", time: "18:41", abbr: "JST" },
+    };
+    const { container } = render(
+      <LocaleProvider locale="en">
+        <Answers answers={[tr, legacyTime]} />
+      </LocaleProvider>,
+    );
+    const items = [...container.querySelectorAll("[data-ai-source]")] as HTMLElement[];
+    expect(items).toHaveLength(2);
+    expect(items[0]?.classList.contains("h-56")).toBe(true);
+    expect(items[1]?.classList.contains("h-44")).toBe(true);
+    for (const item of items) {
+      expect(item.classList.contains("w-full")).toBe(true);
+      expect(item.classList.contains("overflow-hidden")).toBe(true);
+      expect(item.classList.contains("max-w-sm")).toBe(false);
+      expect(item.classList.contains("max-w-md")).toBe(false);
+      expect(item.classList.contains("max-w-xl")).toBe(false);
+      expect(item.querySelector(".rounded-card")).toBeNull();
+      expect(item.firstElementChild?.classList.contains("flex-1")).toBe(true);
+    }
+
+    const da = render(
+      <LocaleProvider locale="en">
+        <DirectAnswerCard
+          answer={{
+            kind: "hash",
+            text: "abc",
+            data: { kind: "hash", algo: "md5", digest: "d41d8cd98f00b204e9800998ecf8427e" },
+          }}
+        />
+      </LocaleProvider>,
+    );
+    const daCard = da.container.querySelector("[data-direct-answer]") as HTMLElement;
+    expect(daCard.classList.contains("h-44")).toBe(true);
+    expect(daCard.classList.contains("w-full")).toBe(true);
+    expect(daCard.classList.contains("p-3")).toBe(true);
+    da.unmount();
+
+    const calc = render(<CalculatorAnswer calc={{ expr: "1+1", value: 2 }} />);
+    const calcCard = calc.container.firstElementChild as HTMLElement;
+    expect(calcCard.classList.contains("h-108")).toBe(true);
+    expect(calcCard.classList.contains("w-full")).toBe(true);
+    expect(calcCard.classList.contains("p-4")).toBe(true);
+  });
+});
+
+describe("UnitConverterAnswer readable fixed-panel values", () => {
+  it("formats compact values to 4 decimals and full cards to 6 while copy keeps full precision", () => {
+    const data = {
+      kind: "unit_conversion",
+      from_value: "10",
+      from_unit: "km",
+      to_value: "6.21371",
+      to_unit: "mi",
+      units: [
+        { symbol: "km", to_si: 1000 },
+        { symbol: "mi", to_si: 1609.34 },
+      ],
+    };
+    const { container } = render(
+      <LocaleProvider locale="en">
+        <AnswerSurface answer={{ kind: "unit_conversion", text: "10 km = 6.2137 mi", data }} compact />
+      </LocaleProvider>,
+    );
+    const result = [...container.querySelectorAll("p")].find((el) => el.textContent === "6.2137");
+    expect(result).toBeTruthy();
+    expect(result?.title).toBe("6.2137273665");
   });
 });

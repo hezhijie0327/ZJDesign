@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
-import { META, MONO_CHIP_TOUCH } from "../../styles/fragments.ts";
+import { MONO_CHIP } from "../../styles/fragments.ts";
 import { CopyValueRow } from "../CopyValueRow.tsx";
 import type { DirectAnswerData } from "../types.ts";
-import { ANSWER_CELL } from "./answerStyles.ts";
+import { ANSWER_SIZE_SPECS, answerSizeTier } from "./answerStyles.ts";
 
 type TimeData = Extract<DirectAnswerData, { kind: "time" }>;
 
@@ -65,17 +65,19 @@ function partsIn(zone: string | undefined, now: Date): { h: number; m: number; s
       timeZone: zone,
     }).formatToParts(now);
     const get = (type: string) => Number(parts.find((part) => part.type === type)?.value ?? 0);
-    return { h: get("hour") % 24, m: get("minute"), s: get("second") };
+    return { h: get("hour") % 24, m: get("minute") % 60, s: get("second") % 60 };
   } catch {
     return { h: now.getHours(), m: now.getMinutes(), s: now.getSeconds() };
   }
 }
 
-/** The time-zone answer: a live dial beside the digital readout. Initial paint
- *  reads the deterministic `data.time` snapshot (hydration-safe); after mount
- *  the clock ticks live in the answer's zone while the tab is visible. */
+/** `sm` fixed compact template: two horizontal bands on `justify-between` —
+ *  top band = zone + abbr chip (left/right), bottom band = digital readout
+ *  (left) + dial (right). Digital readout is deterministic pre-mount and
+ *  ticks live once mounted. */
 export function TimeAnswer({ data, compact }: { data: TimeData; compact?: boolean }) {
   const t = useZjT();
+  const spec = ANSWER_SIZE_SPECS[answerSizeTier("time", compact)];
   const now = useMountedTicking(1000);
   const { h, m, s } = now ? partsIn(data.zone, now) : snapshotParts(data.time);
   const hh = String(h).padStart(2, "0");
@@ -85,69 +87,68 @@ export function TimeAnswer({ data, compact }: { data: TimeData; compact?: boolea
   const minuteDeg = m * 6 + s * 0.1;
   const hourDeg = (h % 12) * 30 + m * 0.5;
   return (
-    <div className={cn(ANSWER_CELL, "flex items-center", compact ? "gap-3 px-3 py-2" : "gap-4 px-4 py-3")}>
-      <svg aria-hidden="true" className={cn("shrink-0", compact ? "size-10" : "size-16")} viewBox="0 0 100 100">
-        <circle cx="50" cy="50" fill="var(--surface)" r="46" stroke="var(--line)" strokeWidth="3" />
-        {Array.from({ length: 12 }, (_, i) => (
-          <line
-            key={i}
-            stroke="var(--line)"
-            strokeWidth="3"
-            transform={`rotate(${i * 30} 50 50)`}
-            x1="50"
-            x2="50"
-            y1="10"
-            y2="16"
-          />
-        ))}
-        <line
-          className="transition-transform dur-base"
-          stroke="var(--ink)"
-          strokeLinecap="round"
-          strokeWidth="5"
-          transform={`rotate(${hourDeg} 50 50)`}
-          x1="50"
-          x2="50"
-          y1="50"
-          y2="28"
-        />
-        <line
-          className="transition-transform dur-base"
-          stroke="var(--ink-2)"
-          strokeLinecap="round"
-          strokeWidth="3.5"
-          transform={`rotate(${minuteDeg} 50 50)`}
-          x1="50"
-          x2="50"
-          y1="50"
-          y2="18"
-        />
-        <line
-          className="transition-transform dur-base"
-          stroke="var(--accent)"
-          strokeLinecap="round"
-          strokeWidth="2"
-          transform={`rotate(${secondDeg} 50 50)`}
-          x1="50"
-          x2="50"
-          y1="56"
-          y2="14"
-        />
-        <circle cx="50" cy="50" fill="var(--accent)" r="2.5" />
-      </svg>
-      <div className="min-w-0 flex-1">
-        <CopyValueRow value={`${hh}:${mm}:${ss}`} toastText={t("copied")}>
-          <p
-            className={cn("font-mono font-semibold tabular-nums text-ink", compact ? "text-xl" : "text-3xl")}
-            dir="ltr"
-          >
+    <div className="flex min-h-0 flex-1 flex-col justify-between">
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <span className="truncate text-xs text-ink-3" dir="ltr">
+          {data.zone || data.time}
+        </span>
+        {data.abbr ? <span className={MONO_CHIP}>{data.abbr}</span> : null}
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <CopyValueRow className="items-center" value={`${hh}:${mm}:${ss}`} toastText={t("copied")}>
+          <p className={cn("font-mono font-semibold tabular-nums text-ink", spec.hero)} dir="ltr">
             {hh}:{mm}:{ss}
           </p>
         </CopyValueRow>
-        <p className={cn(META, "mt-0.5 truncate")} dir="ltr">
-          {data.zone || data.time}
-          {data.abbr ? <span className={cn(MONO_CHIP_TOUCH, "ms-2")}>{data.abbr}</span> : null}
-        </p>
+        <svg aria-hidden="true" className="size-12 shrink-0" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" fill="var(--surface)" r="46" stroke="var(--line)" strokeWidth="3" />
+          {Array.from({ length: 12 }, (_, i) => (
+            <line
+              key={i}
+              stroke="var(--line)"
+              strokeWidth="3"
+              transform={`rotate(${i * 30} 50 50)`}
+              x1="50"
+              x2="50"
+              y1="10"
+              y2="16"
+            />
+          ))}
+          <line
+            className="transition-transform dur-base"
+            stroke="var(--ink)"
+            strokeLinecap="round"
+            strokeWidth="5"
+            transform={`rotate(${hourDeg} 50 50)`}
+            x1="50"
+            x2="50"
+            y1="50"
+            y2="28"
+          />
+          <line
+            className="transition-transform dur-base"
+            stroke="var(--ink-2)"
+            strokeLinecap="round"
+            strokeWidth="3.5"
+            transform={`rotate(${minuteDeg} 50 50)`}
+            x1="50"
+            x2="50"
+            y1="50"
+            y2="18"
+          />
+          <line
+            className="transition-transform dur-base"
+            stroke="var(--accent)"
+            strokeLinecap="round"
+            strokeWidth="2"
+            transform={`rotate(${secondDeg} 50 50)`}
+            x1="50"
+            x2="50"
+            y1="56"
+            y2="14"
+          />
+          <circle cx="50" cy="50" fill="var(--accent)" r="2.5" />
+        </svg>
       </div>
     </div>
   );

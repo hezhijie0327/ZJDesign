@@ -4,9 +4,10 @@ import { Zap } from "lucide-react";
 import type { ReactNode } from "react";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
+import { MONO_CHIP } from "../../styles/fragments.ts";
 import type { AnswerSurfaceData } from "./AnswerSurface.tsx";
 import { AnswerSurface } from "./AnswerSurface.tsx";
-import { ANSWER_HIGHLIGHT } from "./answerStyles.ts";
+import { ANSWER_SIZE_SPECS, answerBodyClass, answerShellClass, answerSizeTier } from "./answerStyles.ts";
 
 /** Strip the wire's internal `plugin:` prefix so the engine chip reads as a
     clean name ("time_zone"), never plumbing. */
@@ -34,25 +35,24 @@ export function DirectAnswerCard({
   className?: string;
 }) {
   const t = useZjT();
+  const kind = answer.kind ?? (typeof answer.data?.kind === "string" ? answer.data.kind : "general");
+  const tier = answerSizeTier(kind, compact);
   const engine = engineLabel(answer.engine);
   return (
-    <div className={cn(ANSWER_HIGHLIGHT, "p-3 text-ink", className)} data-direct-answer="">
-      <div className="flex min-w-0 items-center gap-2">
+    <div className={answerShellClass(tier, className)} data-direct-answer="">
+      <div className="flex min-w-0 shrink-0 items-center gap-2">
         <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-accent">
           <Zap aria-hidden="true" className="size-3.5" />
           {t("ai_source_direct_answer")}
         </span>
         {engine ? (
-          <span
-            className="min-w-0 truncate rounded-full bg-surface px-2 py-0.5 font-mono text-xs text-ink-2"
-            title={engine}
-          >
+          <span className={MONO_CHIP} title={engine}>
             {engine}
           </span>
         ) : null}
         {trailing ? <span className="ms-auto flex shrink-0 items-center">{trailing}</span> : null}
       </div>
-      <div className="mt-2.5">
+      <div className={cn(ANSWER_SIZE_SPECS[tier].section, answerBodyClass(tier))}>
         <AnswerSurface answer={answer} compact={compact} />
       </div>
     </div>

@@ -6,14 +6,14 @@ import { META, PRESS } from "../../styles/fragments.ts";
 import { CopyValueRow } from "../CopyValueRow.tsx";
 import type { CalculationAnswer } from "../calculator.ts";
 import { tryEvaluateExpression } from "../calculator.ts";
-import { ANSWER_CELL, ANSWER_HIGHLIGHT } from "./answerStyles.ts";
+import { ANSWER_CELL, ANSWER_SIZE_SPECS, answerBodyClass, answerShellClass, answerSizeTier } from "./answerStyles.ts";
 
 const KEY_BASE = cn("h-11 rounded-field border border-line text-sm font-medium", PRESS);
 
 export interface CalculatorAnswerProps {
   calc: CalculationAnswer;
-  /** Draw the outer `ANSWER_HIGHLIGHT` shell (default true). Pass `false` when
-   *  a caller (`Answers` list) already owns the outer accent card frame. */
+  /** Draw the outer `lg` tier shell (default true). Pass `false` when a
+   *  caller already owns the outer card frame. */
   framed?: boolean;
 }
 
@@ -23,6 +23,7 @@ export interface CalculatorAnswerProps {
     so it never double-frames and never renders unframed standalone. */
 export function CalculatorAnswer({ calc, framed = true }: CalculatorAnswerProps) {
   const t = useZjT();
+  const spec = ANSWER_SIZE_SPECS[answerSizeTier("calculator")];
   const [expression, setExpression] = useState(calc.expr);
   const result = tryEvaluateExpression(expression);
   const press = (key: string) => {
@@ -61,13 +62,13 @@ export function CalculatorAnswer({ calc, framed = true }: CalculatorAnswerProps)
 
   const body = (
     <>
-      <div className={cn(ANSWER_CELL, "px-4 py-2 text-end")}>
+      <div className={cn(ANSWER_CELL, "text-end")}>
         <p className={cn(META, "truncate")} dir="ltr">
           {expression}
           {result ? " =" : ""}
         </p>
         <CopyValueRow value={result ? String(result.value) : ""} toastText={t("copied")}>
-          <p className="min-h-10 truncate text-end text-4xl font-semibold tabular-nums text-ink" dir="ltr">
+          <p className={cn("min-h-9 truncate text-end font-semibold tabular-nums text-ink", spec.hero)} dir="ltr">
             {result ? result.value : ""}
           </p>
         </CopyValueRow>
@@ -114,7 +115,11 @@ export function CalculatorAnswer({ calc, framed = true }: CalculatorAnswerProps)
   );
 
   if (framed) {
-    return <div className={cn(ANSWER_HIGHLIGHT, "animate-fade-in")}>{body}</div>;
+    return (
+      <div className={answerShellClass("lg", "animate-fade-in")}>
+        <div className={answerBodyClass("lg")}>{body}</div>
+      </div>
+    );
   }
   return body;
 }

@@ -2,36 +2,34 @@
 
 import { useZjT } from "../../i18n/context.tsx";
 import { hostnameOf, newTabLinkProps } from "../../lib/url.ts";
-import { cn } from "../../styles/cn.ts";
 import { CopyValueRow } from "../CopyValueRow.tsx";
 import { useResultsSettings } from "../settingsContext.tsx";
-import { ANSWER_CELL } from "./answerStyles.ts";
 
-/** The general surface: a direct answer with no structured payload renders
-    as selectable text — line breaks kept — with an explicit trailing copy
-    button and the source link outside any copy click target. */
-export function GeneralAnswer({ text, url, compact = false }: { text: string; url?: string; compact?: boolean }) {
+/** `md` general text template: scrollable selectable body over a bottom-pinned
+ *  source link (`mt-auto` footer shared across the standard tier). */
+export function GeneralAnswer({ text, url }: { text: string; url?: string; compact?: boolean }) {
   const settings = useResultsSettings();
   const t = useZjT();
   const hostname = url ? hostnameOf(url) : "";
   return (
-    <div className={ANSWER_CELL}>
-      <CopyValueRow value={text} toastText={t("copied")}>
-        <p
-          className={cn("whitespace-pre-line leading-relaxed text-ink", compact ? "text-control" : "text-sm")}
-          dir="auto"
-        >
-          {text}
-        </p>
-      </CopyValueRow>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <CopyValueRow value={text} toastText={t("copied")}>
+          <p className="whitespace-pre-line text-sm leading-relaxed text-ink" dir="auto">
+            {text}
+          </p>
+        </CopyValueRow>
+      </div>
       {url ? (
-        <a
-          href={url}
-          {...newTabLinkProps(settings.resultsOnNewTab)}
-          className="mt-1 inline-block max-w-full truncate text-xs text-accent hover:underline"
-        >
-          {hostname}
-        </a>
+        <div className="mt-auto shrink-0 pt-2">
+          <a
+            className="inline-block max-w-full truncate text-xs text-accent hover:underline"
+            href={url}
+            {...newTabLinkProps(settings.resultsOnNewTab)}
+          >
+            {hostname}
+          </a>
+        </div>
       ) : null}
     </div>
   );
