@@ -136,14 +136,16 @@ export function PosterShareSheet({
           <div className="order-1 space-y-4 sm:order-2">
             {summary}
 
-            {/* Live face-to-face QR: caption sits on token paper outside the
-                fixed QR_BG code box (mat shares QR_BG so no two-tone square) */}
+            {/* Live face-to-face QR follows theme tokens on token paper (no stark white box in
+                dark tiers); the poster PNG stays fixed cotton print stock and reads its own
+                hidden fixed-hex QR source below (same split as ShareSheet). */}
             <div className="rounded-card border border-line bg-surface p-4 text-center">
-              <div
-                className="mx-auto w-fit rounded-md p-2 shadow-card"
-                ref={qrBoxRef}
-                style={{ backgroundColor: QR_BG }}
-              >
+              <div className="mx-auto w-fit rounded-md bg-paper p-2 shadow-card">
+                <QRCode size={136} value={href} />
+              </div>
+              {/* Hidden fixed-hex source for poster canvas composition (var() cannot reach
+                  serialized SVG images; fixed light ground keeps print posters scannable) */}
+              <div aria-hidden="true" className="sr-only" ref={qrBoxRef}>
                 <QRCode bg={QR_BG} color={QR_INK} size={136} value={href} />
               </div>
               {labels.qrHint ? <p className="mt-2.5 text-xs font-medium text-ink-2">{labels.qrHint}</p> : null}

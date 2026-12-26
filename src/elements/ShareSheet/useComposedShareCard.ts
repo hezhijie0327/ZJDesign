@@ -15,6 +15,31 @@ export interface ComposedShareCardState {
  *  URL replacement, on modal close and on unmount. A stale promise resolving
  *  after cancel creates NO object URL at all (never create-then-revoke a
  *  throwaway URL). */
+
+/** Serialize a <QRCode> SVG for rasterization inside a standalone data:image/svg+xml
+ *  document. External SVG images cannot read CSS custom properties or `currentColor`,
+ *  so inline resolved fill/stroke ONLY for attributes that use them (explicit hex/rgb
+ *  attributes stay byte-identical, and jsdom never overwrites them with default black). */
+function serializeQrSvgForCanvas(svg: SVGSVGElement): string {
+  const clone = svg.cloneNode(true) as SVGSVGElement;
+  const sources = [svg, ...Array.from(svg.querySelectorAll("*"))];
+  const targets = [clone, ...Array.from(clone.querySelectorAll("*"))];
+  for (let i = 0; i < sources.length; i++) {
+    const source = sources[i];
+    const target = targets[i];
+    if (!source || !(target instanceof Element)) continue;
+    const computed = window.getComputedStyle(source);
+    const fillAttr = source.getAttribute("fill");
+    if (fillAttr && (fillAttr.includes("var(") || fillAttr.includes("currentColor"))) {
+      target.setAttribute("fill", computed.fill || fillAttr);
+    }
+    const strokeAttr = source.getAttribute("stroke");
+    if (strokeAttr && (strokeAttr.includes("var(") || strokeAttr.includes("currentColor"))) {
+      target.setAttribute("stroke", computed.stroke || strokeAttr);
+    }
+  }
+  return new XMLSerializer().serializeToString(clone);
+}
 export function useComposedShareCard(open: boolean, compose: (qrSvg: string) => Promise<Blob>): ComposedShareCardState {
   const qrBoxRef = useRef<HTMLDivElement>(null);
   const [cardUrl, setCardUrl] = useState<string | null>(null);
@@ -44,7 +69,7 @@ export function useComposedShareCard(open: boolean, compose: (qrSvg: string) => 
     setCardMaking(true);
 
     const svg = qrBoxRef.current?.querySelector("svg");
-    const qrSvg = svg ? new XMLSerializer().serializeToString(svg) : "";
+    const qrSvg = svg ? serializeQrSvgForCanvas(svg) : "";
     void compose(qrSvg)
       .then((blob) => {
         if (cancelled) return;

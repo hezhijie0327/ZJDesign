@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PosterShareSheet } from "../src/elements/PosterShareSheet/index.ts";
 import { POLAROID_POSTER_ASPECT } from "../src/elements/PosterShareSheet/polaroidPoster.ts";
-import { QR_INK } from "../src/elements/ShareSheet/shareCard.ts";
+import { QRCode } from "../src/elements/QRCode/QRCode.tsx";
+import { QR_BG, QR_INK } from "../src/elements/ShareSheet/shareCard.ts";
+import { useComposedShareCard } from "../src/elements/ShareSheet/useComposedShareCard.ts";
 import { PolaroidCard } from "../src/matter/PolaroidCard/index.ts";
 import { ReceiptCard } from "../src/matter/ReceiptCard/index.ts";
 import { ICON_BTN } from "../src/styles/index.ts";
@@ -147,6 +149,15 @@ describe("ReceiptCard extensions (backward compatible)", () => {
   });
 });
 
+function TokenQrHost({ onCompose }: { onCompose: (svg: string) => Promise<Blob> }) {
+  const { qrBoxRef } = useComposedShareCard(true, onCompose);
+  return (
+    <div ref={qrBoxRef}>
+      <QRCode color="var(--ink)" bg="var(--paper)" value="https://example.test/token" />
+    </div>
+  );
+}
+
 describe("PosterShareSheet", () => {
   const labels = {
     title: "Share poster",
@@ -176,6 +187,12 @@ describe("PosterShareSheet", () => {
     );
     // Live QR svg and summary are in the DOM immediately on open
     expect(document.querySelector('[role="dialog"] svg[role="img"]')).not.toBeNull();
+    // Visible preview QR follows theme tokens; hidden export source uses fixed hex paper/ink.
+    const allQrSvgs = Array.from(document.querySelectorAll('[role="dialog"] svg[role="img"]'));
+    const visibleQr = allQrSvgs.find((s) => !s.closest(".sr-only"));
+    const hiddenQr = allQrSvgs.find((s) => s.closest(".sr-only"));
+    expect(visibleQr?.querySelector("rect")?.getAttribute("fill")).toBe("var(--paper)");
+    expect(hiddenQr?.querySelector("rect")?.getAttribute("fill")).toBe(QR_BG);
     expect(screen.getByTestId("summary").textContent).toBe("2 items");
     expect(screen.getByText("Point a camera here")).not.toBeNull();
     // Fixed aspect-ratio preview frame before blob lands (modal portals to body)
@@ -198,6 +215,17 @@ describe("PosterShareSheet", () => {
 
     unmount();
     expect(revokeObjectURLMock).toHaveBeenCalledWith("blob:mock-poster");
+  });
+
+  it("inlines var(--token) paint attributes when serializing a custom QR svg for canvas", async () => {
+    const compose = vi.fn(async (_svg: string) => new Blob(["png"], { type: "image/png" }));
+    render(<TokenQrHost onCompose={compose} />);
+    await waitFor(() => expect(compose).toHaveBeenCalledTimes(1));
+    const svgMarkup = String(compose.mock.calls[0]?.[0]);
+    expect(svgMarkup).toContain("<svg");
+    expect(svgMarkup).not.toContain("var(--ink)");
+    expect(svgMarkup).not.toContain("var(--paper)");
+    expect(svgMarkup).not.toContain('fill=""');
   });
 
   it("re-composes when compose identity or href changes", async () => {
