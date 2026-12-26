@@ -14,14 +14,16 @@ export function lockBodyScroll(): void {
   if (lockCount === 0) {
     savedOverflow = document.body.style.overflow;
     savedPaddingRight = document.body.style.paddingRight;
-    // Measure the REAL layout width change from hiding overflow, rather than
-    // assuming it equals the pre-lock scrollbar width: with `scrollbar-gutter: stable`
-    // the gutter stays reserved on lock (delta = 0, never double-compensate), and
-    // overlay scrollbars / jsdom zero-layout also yield delta = 0.
-    const beforeClientW = document.documentElement.clientWidth;
+    // Measure the REAL body layout box width change from hiding overflow (never
+    // `documentElement.clientWidth`, which Blink reports WITHOUT subtracting a
+    // reserved `scrollbar-gutter` track even though visual layout keeps it). With
+    // `scrollbar-gutter: stable` or overlay scrollbars body width stays put
+    // (delta = 0, never double-compensate); plain classic scrollbars free their
+    // width (delta = +scrollbar width) and get exact body padding compensation.
+    const beforeBodyW = document.body.getBoundingClientRect().width;
     document.body.style.overflow = "hidden";
-    if (beforeClientW > 0) {
-      const freedWidth = document.documentElement.clientWidth - beforeClientW;
+    if (beforeBodyW > 0) {
+      const freedWidth = document.body.getBoundingClientRect().width - beforeBodyW;
       if (freedWidth > 0) {
         const computedPr = Number.parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
         document.body.style.paddingRight = `${computedPr + freedWidth}px`;

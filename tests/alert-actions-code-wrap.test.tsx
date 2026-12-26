@@ -80,15 +80,11 @@ describe("scrollLock scrollbar compensation", () => {
   it("pads body right by scrollbar width while locked and restores saved inline values on last unlock", async () => {
     const { lockBodyScroll, unlockBodyScroll, bodyScrollLockCount } = await import("../src/lib/scrollLock.ts");
     const originalInner = window.innerWidth;
-    const clientWidthDescriptor =
-      Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth") ??
-      Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
     const innerDescriptor = Object.getOwnPropertyDescriptor(window, "innerWidth");
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440 });
-    Object.defineProperty(document.documentElement, "clientWidth", {
-      configurable: true,
-      get: () => (document.body.style.overflow === "hidden" ? 1440 : 1425),
-    });
+    const origRect = document.body.getBoundingClientRect;
+    document.body.getBoundingClientRect = () =>
+      ({ width: document.body.style.overflow === "hidden" ? 1440 : 1425 }) as DOMRect;
     document.body.style.paddingRight = "4px";
     const baseline = bodyScrollLockCount();
     try {
@@ -105,25 +101,16 @@ describe("scrollLock scrollbar compensation", () => {
       expect(bodyScrollLockCount()).toBe(baseline);
     } finally {
       document.body.style.paddingRight = "";
-      Object.defineProperty(document.documentElement, "clientWidth", {
-        configurable: true,
-        value: clientWidthDescriptor ? undefined : 0,
-      });
-      if (clientWidthDescriptor?.get) Object.defineProperty(Element.prototype, "clientWidth", clientWidthDescriptor);
+      document.body.getBoundingClientRect = origRect;
       if (innerDescriptor) Object.defineProperty(window, "innerWidth", innerDescriptor);
       void originalInner;
     }
   });
 
-  it("adds no body padding when scrollbar-gutter keeps clientWidth unchanged on lock", async () => {
+  it("adds no body padding when scrollbar-gutter keeps body width unchanged on lock", async () => {
     const { lockBodyScroll, unlockBodyScroll, bodyScrollLockCount } = await import("../src/lib/scrollLock.ts");
-    const clientWidthDescriptor =
-      Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth") ??
-      Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
-    Object.defineProperty(document.documentElement, "clientWidth", {
-      configurable: true,
-      get: () => 1425, // reserved gutter keeps clientWidth fixed even with overflow hidden
-    });
+    const origRect = document.body.getBoundingClientRect;
+    document.body.getBoundingClientRect = () => ({ width: 1425 }) as DOMRect; // reserved gutter keeps box fixed
     document.body.style.paddingRight = "4px";
     const baseline = bodyScrollLockCount();
     try {
@@ -136,8 +123,7 @@ describe("scrollLock scrollbar compensation", () => {
       expect(bodyScrollLockCount()).toBe(baseline);
     } finally {
       document.body.style.paddingRight = "";
-      if (clientWidthDescriptor?.get) Object.defineProperty(Element.prototype, "clientWidth", clientWidthDescriptor);
-      else Object.defineProperty(document.documentElement, "clientWidth", { configurable: true, value: 0 });
+      document.body.getBoundingClientRect = origRect;
     }
   });
 });
