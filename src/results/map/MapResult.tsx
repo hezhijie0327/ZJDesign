@@ -325,13 +325,13 @@ export function MapResult({
       <div className="flex flex-wrap items-center gap-2">
         <Button
           aria-expanded={open}
-          className={cn(CHIP_META_OUTLINE, "px-2.5 text-accent")}
+          className={CHIP_META_OUTLINE}
           onClick={() => {
             setOpen((prev) => !prev);
           }}
           variant="bare"
         >
-          <MapPin aria-hidden="true" className="size-3.5" />
+          <MapPin aria-hidden="true" className="size-3 shrink-0" />
           {open ? t("hide_map") : label}
         </Button>
         {actions}

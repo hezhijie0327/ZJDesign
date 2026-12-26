@@ -9,7 +9,7 @@ import { formatDate, imageAlt } from "../../lib/format.ts";
 import { cn } from "../../styles/cn.ts";
 import { CHIP_META_ACCENT, CHIP_META_OUTLINE, META_ROW_SWIPE } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
-import { PrettyUrl, TextResultCard, ThumbZoomButton, Title } from "../cardParts.tsx";
+import { PrettyUrl, resultSnippetClamp, TextResultCard, ThumbZoomButton, Title } from "../cardParts.tsx";
 
 /** Scholarly layout (science intent, arxiv/pubmed/...): authors · venue ·
     date meta line, clamped abstract, PDF/HTML actions and a compact DOI
@@ -120,6 +120,7 @@ export function PaperCard({ result, globals }: CardProps) {
     )),
   ].filter(Boolean);
   const footer = footerChips.length > 0 ? footerChips : null;
+  const snippetClamp = resultSnippetClamp(hasMeta, Boolean(footer || result.metadata));
   return (
     <TextResultCard footer={footer} result={result} priority={result.priority}>
       <div className="flex h-full items-center gap-4">
@@ -142,7 +143,9 @@ export function PaperCard({ result, globals }: CardProps) {
               ))}
             </p>
           ) : null}
-          {result.content_html ? <Snippet className="mt-1.5" contentHtml={result.content_html} /> : null}
+          {result.content_html ? (
+            <Snippet {...snippetClamp} chipToggle className="mt-1.5" contentHtml={result.content_html} />
+          ) : null}
         </div>
         {result.thumbnail ? (
           <ThumbZoomButton alt={imageAlt(result)} className="h-28 w-28" src={result.thumbnail} />

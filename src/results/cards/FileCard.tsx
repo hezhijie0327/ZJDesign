@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { CircleAlert, Download, FileText, Film, Music } from "lucide-react";
-import { useState } from "react";
+import { CircleAlert, Download, FileText, Film, Music, Play } from "lucide-react";
+import { type ReactNode, useState } from "react";
 
+import { Button } from "../../atoms/Button/Button.tsx";
 import { Snippet } from "../../elements/Snippet/Snippet.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { AudioPlayer } from "../../media/AudioPlayer.tsx";
@@ -10,7 +11,7 @@ import { VideoPlayer } from "../../media/VideoPlayer.tsx";
 import { cn } from "../../styles/cn.ts";
 import { CHIP_META_OUTLINE, META_ROW_SWIPE } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
-import { MediaCollapse, PrettyUrl, TextResultCard, Title } from "../cardParts.tsx";
+import { PrettyUrl, resultSnippetClamp, TextResultCard, Title } from "../cardParts.tsx";
 
 /** General file-download layout, sharing the transfer-card language of the
     torrent card: type icon tile, compact stat strip, primary action. Media
@@ -19,6 +20,7 @@ import { MediaCollapse, PrettyUrl, TextResultCard, Title } from "../cardParts.ts
 export function FileCard({ result, globals }: CardProps) {
   const t = useZjT();
   const [mediaFailed, setMediaFailed] = useState(false);
+  const [mediaOpen, setMediaOpen] = useState(false);
   const isMedia = result.mtype === "audio" || result.mtype === "video";
   const tileClass = isMedia ? "bg-accent-soft text-accent" : "bg-surface-2 text-ink-3";
   const tileIcon =
@@ -43,15 +45,65 @@ export function FileCard({ result, globals }: CardProps) {
     </p>
   ) : null;
 
-  const footer =
-    result.embedded && !isMedia ? (
-      <a className={CHIP_META_OUTLINE} download href={result.embedded} rel="noreferrer" target="_blank">
-        <Download aria-hidden="true" className="size-3" />
+  const snippetClamp = resultSnippetClamp(
+    stats.some(([, value]) => Boolean(value)),
+    Boolean((result.embedded && !isMedia) || result.metadata || (result.embedded && isMedia)),
+  );
+  const footerChips: ReactNode[] = [];
+  if (result.embedded && !isMedia) {
+    footerChips.push(
+      <a className={CHIP_META_OUTLINE} download href={result.embedded} key="download" rel="noreferrer" target="_blank">
+        <Download aria-hidden="true" className="size-3 shrink-0" />
         {t("download")}
-      </a>
+      </a>,
+    );
+  }
+  if (result.embedded && isMedia) {
+    footerChips.push(
+      <Button
+        aria-expanded={mediaOpen}
+        className={CHIP_META_OUTLINE}
+        key="media"
+        onClick={() => {
+          setMediaOpen((prev) => !prev);
+        }}
+        type="button"
+        variant="bare"
+      >
+        <Play aria-hidden="true" className="size-3 shrink-0" />
+        {mediaOpen ? t("misc.collapse") : result.mtype === "video" ? t("show_media") : t("play")}
+      </Button>,
+    );
+  }
+  const footer = footerChips.length > 0 ? footerChips : null;
+  const mediaExpansion =
+    mediaOpen && result.embedded && isMedia ? (
+      result.mtype === "video" ? (
+        mediaFailed ? (
+          errorLine
+        ) : (
+          <div className="mx-auto w-full max-w-lg [&>div]:my-0">
+            <VideoPlayer
+              label={result.title_text || t("play")}
+              onError={() => setMediaFailed(true)}
+              poster={result.thumbnail}
+              src={result.embedded}
+            />
+          </div>
+        )
+      ) : mediaFailed ? (
+        errorLine
+      ) : (
+        <AudioPlayer
+          className="mx-auto max-w-md"
+          onError={() => setMediaFailed(true)}
+          src={result.embedded}
+          title={result.title_text || t("play")}
+        />
+      )
     ) : null;
   return (
-    <TextResultCard footer={footer} result={result} priority={result.priority}>
+    <TextResultCard expansion={mediaExpansion} footer={footer} result={result} priority={result.priority}>
       <div className="flex gap-4">
         <span className={cn("grid size-14 shrink-0 self-start place-items-center rounded-xl", tileClass)}>
           {tileIcon}
@@ -76,39 +128,11 @@ export function FileCard({ result, globals }: CardProps) {
                 ))}
             </div>
           ) : null}
-          {result.abstract_html ? <Snippet className="mt-1.5 max-w-prose" contentHtml={result.abstract_html} /> : null}
-          {result.content_html ? <Snippet className="mt-1.5 max-w-prose" contentHtml={result.content_html} /> : null}
-          {result.embedded && isMedia ? (
-            result.mtype === "video" ? (
-              <MediaCollapse hideLabel={t("hide_media")} showLabel={t("show_media")}>
-                {() =>
-                  mediaFailed || !result.embedded ? (
-                    errorLine
-                  ) : (
-                    <div className="max-w-lg [&>div]:my-0">
-                      <VideoPlayer
-                        label={result.title_text || t("play")}
-                        onError={() => setMediaFailed(true)}
-                        poster={result.thumbnail}
-                        src={result.embedded}
-                      />
-                    </div>
-                  )
-                }
-              </MediaCollapse>
-            ) : mediaFailed ? (
-              errorLine
-            ) : (
-              // audio: inline player bar (preload="metadata" inside AudioPlayer keeps it cheap)
-              <AudioPlayer
-                className="mt-2 max-w-md"
-                onError={() => {
-                  setMediaFailed(true);
-                }}
-                src={result.embedded}
-                title={result.title_text || t("play")}
-              />
-            )
+          {result.abstract_html ? (
+            <Snippet {...snippetClamp} chipToggle className="mt-1.5 max-w-prose" contentHtml={result.abstract_html} />
+          ) : null}
+          {result.content_html ? (
+            <Snippet {...snippetClamp} chipToggle className="mt-1.5 max-w-prose" contentHtml={result.content_html} />
           ) : null}
         </div>
       </div>

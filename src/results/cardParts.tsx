@@ -32,7 +32,14 @@ import type { LightboxItem } from "../media/Lightbox.tsx";
 import { LightboxViewer } from "../media/Lightbox.tsx";
 import { MediaEmbed } from "../media/MediaEmbed.tsx";
 import { cn } from "../styles/cn.ts";
-import { CARD_FLAT, CHIP_META, CHIP_META_IDLE, META_ROW_SWIPE, PILL, TILE_BADGE } from "../styles/fragments.ts";
+import {
+  CARD_FLAT,
+  CHIP_META,
+  CHIP_META_IDLE,
+  CHIP_META_OUTLINE,
+  META_ROW_SWIPE,
+  TILE_BADGE,
+} from "../styles/fragments.ts";
 import { useCacheUrl } from "./CacheUrlProvider.tsx";
 import { FoldedChips } from "./FoldedChips.tsx";
 import type { GlobalData, ResultItem } from "./types.ts";
@@ -104,6 +111,14 @@ export function Title({ result, globals }: { result: ResultItem; globals: Global
       </ResultLink>
     </h2>
   );
+}
+
+/** The snippet's collapsed line budget for a fixed-height text card: the
+ *  card's own rows (meta / footer) shrink the available body height, so a
+ *  taller card shows more lines before exposing the show-more toggle. */
+export function resultSnippetClamp(hasMeta: boolean, hasFooter: boolean): { clampLines: number; previewPx: number } {
+  const clampLines = hasMeta && hasFooter ? 2 : hasMeta || hasFooter ? 3 : 4;
+  return { clampLines, previewPx: clampLines * 23 };
 }
 
 /** Whether `MetaLine` renders anything for this result (cards use it to
@@ -309,6 +324,7 @@ export function TextResultCard({
   priority,
   id,
   footer,
+  expansion,
   children,
 }: {
   result: ResultItem;
@@ -316,6 +332,8 @@ export function TextResultCard({
   id?: string;
   /** Secondary chips rendered as their own row above the engines row */
   footer?: ReactNode;
+  /** Toggled content revealed BELOW the footer button row (media players) */
+  expansion?: ReactNode;
   children: ReactNode;
 }) {
   const footerItems = [
@@ -340,6 +358,7 @@ export function TextResultCard({
           <FoldedChips>{footerItems}</FoldedChips>
         </div>
       ) : null}
+      {expansion ? <div className="mt-1.5 min-w-0">{expansion}</div> : null}
       <EnginesLine result={result} swipe />
     </article>
   );
@@ -361,13 +380,13 @@ export function MediaCollapse({
       <Button
         aria-controls={panelId}
         aria-expanded={open}
-        className={cn(PILL, "mt-1 gap-1.5 hover:text-ink")}
+        className={cn(CHIP_META_OUTLINE, "mt-1 self-start")}
         onClick={() => {
           setOpen((prev) => !prev);
         }}
         variant="bare"
       >
-        <Play aria-hidden="true" className="size-3.5" />
+        <Play aria-hidden="true" className="size-3 shrink-0" />
         {open ? hideLabel : showLabel}
       </Button>
       {/* unmount after the close animation: folded embeds must not keep

@@ -6,6 +6,10 @@ import { CapChip } from "../elements/CapList/CapChip.tsx";
 import { cn } from "../styles/cn.ts";
 import { CHIP_META_OUTLINE } from "../styles/fragments.ts";
 
+/** Never show more than this many chips on the collapsed row — a long run
+ *  folds its tail behind `+N` even when the text would still fit. */
+const MAX_VISIBLE_CHIPS = 6;
+
 export interface FoldedChipsProps {
   children: ReactNode;
   className?: string;
@@ -37,7 +41,8 @@ export function FoldedChips({ children, className }: FoldedChipsProps) {
       const capWidth = 34;
       let used = 0;
       let count = 0;
-      for (let i = 0; i < kids.length; i++) {
+      const limit = Math.min(kids.length, MAX_VISIBLE_CHIPS);
+      for (let i = 0; i < limit; i++) {
         const width = kids[i]?.getBoundingClientRect().width ?? 0;
         const next = used + (count > 0 ? gap : 0) + width;
         const reserve = i < kids.length - 1 ? capWidth + gap : 0;

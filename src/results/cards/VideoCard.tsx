@@ -9,13 +9,23 @@ import { useZjT } from "../../i18n/context.tsx";
 import { formatLength, imageAlt } from "../../lib/format.ts";
 import { MediaEmbed } from "../../media/MediaEmbed.tsx";
 import { cn } from "../../styles/cn.ts";
-import { OUTLINE_PILL, TILE_ACTION_DARK } from "../../styles/fragments.ts";
+import { CHIP_META_OUTLINE, TILE_ACTION_DARK } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
-import { MetaLine, PrettyUrl, ResultLink, TextResultCard, Thumb, Title } from "../cardParts.tsx";
+import {
+  hasResultMeta,
+  MetaLine,
+  PrettyUrl,
+  ResultLink,
+  resultSnippetClamp,
+  TextResultCard,
+  Thumb,
+  Title,
+} from "../cardParts.tsx";
 import { TilePreviewOverlay } from "../TilePreviewOverlay.tsx";
 
 export function VideoCard({ eager, result, globals }: CardProps) {
   const t = useZjT();
+  const snippetClamp = resultSnippetClamp(hasResultMeta(result), Boolean(result.metadata));
   const [previewOpen, setPreviewOpen] = useState(false);
   const hasMedia = Boolean(result.iframe_src);
   const embedSrc = result.iframe_src ?? "";
@@ -35,11 +45,11 @@ export function VideoCard({ eager, result, globals }: CardProps) {
           {!result.thumbnail && hasMedia ? (
             <Button
               aria-pressed={previewOpen}
-              className={cn(OUTLINE_PILL, "mt-2 h-8 px-3 py-0 text-control")}
+              className={cn(CHIP_META_OUTLINE, "mt-1 self-start")}
               onClick={() => setPreviewOpen((prev) => !prev)}
               variant="bare"
             >
-              <Play aria-hidden="true" className="size-3.5" />
+              <Play aria-hidden="true" className="size-3 shrink-0" />
               {previewOpen ? t("hide_video") : t("play")}
             </Button>
           ) : null}
@@ -48,7 +58,12 @@ export function VideoCard({ eager, result, globals }: CardProps) {
               <MediaEmbed className="my-0" lazy={false} src={embedSrc} title={result.title_text} />
             </TilePreviewOverlay>
           ) : null}
-          <Snippet className="mt-1.5" contentHtml={result.content_html || t("no_description")} />
+          <Snippet
+            {...snippetClamp}
+            chipToggle
+            className="mt-1.5"
+            contentHtml={result.content_html || t("no_description")}
+          />
         </div>
         {result.thumbnail ? (
           // fixed slot width (no layout-width `transition-all` between two widths)

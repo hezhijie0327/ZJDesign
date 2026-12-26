@@ -7,7 +7,7 @@ import { formatDate, formatFilesize } from "../../lib/format.ts";
 import { cn } from "../../styles/cn.ts";
 import { CHIP_META_OUTLINE, META_ROW_SWIPE, TILE_ACCENT_SOFT } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
-import { PrettyUrl, TextResultCard, Title } from "../cardParts.tsx";
+import { PrettyUrl, resultSnippetClamp, TextResultCard, Title } from "../cardParts.tsx";
 
 /** File-share layout: the magnet link doubles as the card's primary action
     tile, health stats read as a colored seeder/leecher strip - the
@@ -50,6 +50,7 @@ export function TorrentCard({ result, globals }: CardProps) {
       </span>
     ) : null,
   ].filter(Boolean);
+  const snippetClamp = resultSnippetClamp(metaBits.length > 0, Boolean(result.torrentfile || result.metadata));
   const footer = result.torrentfile ? (
     <a className={CHIP_META_OUTLINE} href={result.torrentfile}>
       <Download className="size-3" />
@@ -88,7 +89,9 @@ export function TorrentCard({ result, globals }: CardProps) {
               ))}
             </div>
           ) : null}
-          {result.content_html ? <Snippet className="mt-1.5 max-w-prose" contentHtml={result.content_html} /> : null}
+          {result.content_html ? (
+            <Snippet {...snippetClamp} chipToggle className="mt-1.5 max-w-prose" contentHtml={result.content_html} />
+          ) : null}
         </div>
       </div>
     </TextResultCard>

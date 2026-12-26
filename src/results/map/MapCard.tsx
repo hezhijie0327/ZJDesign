@@ -3,10 +3,9 @@
 import { ExternalLink, MapPin } from "lucide-react";
 import { Snippet } from "../../elements/Snippet/Snippet.tsx";
 import { useZjT } from "../../i18n/context.tsx";
-import { cn } from "../../styles/cn.ts";
-import { CHIP_META_OUTLINE, META_ROW_SWIPE } from "../../styles/fragments.ts";
+import { CHIP_META_OUTLINE } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
-import { EnginesLine, MetaLine, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
+import { MetaLine, PrettyUrl, TextResultCard, Title } from "../cardParts.tsx";
 import { MapResult } from "./MapResult.tsx";
 
 export function MapCard({ result, globals, autoOpenMap }: CardProps) {
@@ -17,43 +16,48 @@ export function MapCard({ result, globals, autoOpenMap }: CardProps) {
         .filter(Boolean)
         .join(", ")
     : "";
+  const metaBits = [
+    addressLine ? (
+      <span className="inline-flex items-center gap-1" key="address">
+        <MapPin className="size-3 shrink-0" />
+        <span dir="auto">{addressLine}</span>
+      </span>
+    ) : null,
+    ...(result.data ?? []).map((item) => (
+      <span key={`${item.label}-${item.value}`}>
+        {item.label}: <span className="text-ink-2">{item.value}</span>
+      </span>
+    )),
+  ].filter(Boolean);
+  const mapActions =
+    result.map_links && result.map_links.length > 0 ? (
+      <>
+        {result.map_links.map((link) => (
+          <a className={CHIP_META_OUTLINE} href={link.url} key={link.url} rel="noreferrer" target="_blank">
+            <ExternalLink className="size-3" />
+            {link.label}
+          </a>
+        ))}
+      </>
+    ) : undefined;
   return (
-    <ResultArticle priority={result.priority}>
+    <TextResultCard result={result} priority={result.priority}>
       <PrettyUrl globals={globals} result={result} />
       <div className="mt-1">
         <Title globals={globals} result={result} />
       </div>
-      <MetaLine result={result} />
-      {result.content_html ? <Snippet className="mt-1.5 max-w-prose" contentHtml={result.content_html} /> : null}
-      {addressLine ? (
-        <p className="mt-2 flex items-start gap-1 text-sm text-ink-2">
-          <MapPin className="mt-0.5 size-3.5 shrink-0 text-ink-3" />
-          <span dir="auto">{addressLine}</span>
-        </p>
-      ) : null}
-      {result.data && result.data.length > 0 ? (
-        <dl className={cn(META_ROW_SWIPE, "mt-1 min-h-5 gap-x-4 text-xs text-ink-3")}>
-          {result.data.map((item) => (
-            <div className="flex gap-1" key={item.label}>
-              <dt>{item.label}:</dt>
-              <dd className="text-ink-2">{item.value}</dd>
-            </div>
-          ))}
-        </dl>
+      <MetaLine extra={metaBits} result={result} />
+      {result.content_html ? (
+        <Snippet
+          chipToggle
+          className="mt-1 max-w-prose"
+          clampLines={2}
+          contentHtml={result.content_html}
+          previewPx={46}
+        />
       ) : null}
       <MapResult
-        actions={
-          result.map_links && result.map_links.length > 0 ? (
-            <>
-              {result.map_links.map((link) => (
-                <a className={cn(CHIP_META_OUTLINE)} href={link.url} key={link.url} rel="noreferrer" target="_blank">
-                  <ExternalLink className="size-3" />
-                  {link.label}
-                </a>
-              ))}
-            </>
-          ) : undefined
-        }
+        actions={mapActions}
         autoOpen={autoOpenMap}
         boundingbox={result.boundingbox}
         geojson={result.geojson}
@@ -61,7 +65,6 @@ export function MapCard({ result, globals, autoOpenMap }: CardProps) {
         latitude={result.latitude}
         longitude={result.longitude}
       />
-      <EnginesLine result={result} />
-    </ResultArticle>
+    </TextResultCard>
   );
 }

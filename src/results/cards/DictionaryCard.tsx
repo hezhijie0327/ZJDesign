@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
+import { Snippet } from "../../elements/Snippet/Snippet.tsx";
 import { CODE_CHIP } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
-import { EnginesLine, ResultArticle, ResultLink } from "../cardParts.tsx";
+import { ResultLink, resultSnippetClamp, TextResultCard } from "../cardParts.tsx";
 
 /** Dictionary entry card for the dictionaries/define categories: the headword
     is the identity (no URL chrome), a phonetic chip is lifted out of the
@@ -11,8 +12,9 @@ import { EnginesLine, ResultArticle, ResultLink } from "../cardParts.tsx";
 export function DictionaryCard({ result, globals }: CardProps) {
   const ipa = /IPA\(key\):\s*\/([^/]+)\//.exec(result.content_html ?? "");
   const content = ipa ? (result.content_html ?? "").replaceAll(ipa[0], "") : result.content_html;
+  const snippetClamp = resultSnippetClamp(false, Boolean(result.metadata));
   return (
-    <ResultArticle priority={result.priority}>
+    <TextResultCard result={result} priority={result.priority}>
       <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h3 className="line-clamp-2 min-w-0 text-base font-medium leading-snug">
           <ResultLink
@@ -29,14 +31,7 @@ export function DictionaryCard({ result, globals }: CardProps) {
           </code>
         ) : null}
       </div>
-      {content ? (
-        <p
-          className="mt-1.5 line-clamp-3 max-w-prose text-sm leading-relaxed text-ink-2"
-          dangerouslySetInnerHTML={{ __html: content }}
-          dir="auto"
-        />
-      ) : null}
-      <EnginesLine result={result} />
-    </ResultArticle>
+      {content ? <Snippet {...snippetClamp} chipToggle className="mt-1.5 max-w-prose" contentHtml={content} /> : null}
+    </TextResultCard>
   );
 }
