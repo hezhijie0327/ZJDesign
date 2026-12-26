@@ -270,17 +270,17 @@ interface QrDemoIconSpec {
   componentName: string;
   /** Lucide stroke glyphs get a heavier stroke inside tiny 2.3-module corner cores. */
   stroke?: boolean;
-  label: string;
+  labelKey: StringKey;
 }
 
 const QR_DEMO_ICONS: Record<QrDemoIconKey, QrDemoIconSpec> = {
-  wechat: { Comp: SiWechat, componentName: "SiWechat", label: "WeChat" },
-  alipay: { Comp: SiAlipay, componentName: "SiAlipay", label: "Alipay" },
-  wifi: { Comp: Wifi, componentName: "Wifi", label: "Wi-Fi", stroke: true },
-  coffee: { Comp: Coffee, componentName: "Coffee", label: "Coffee", stroke: true },
-  link: { Comp: Link2, componentName: "Link2", label: "Link", stroke: true },
-  heart: { Comp: Heart, componentName: "Heart", label: "Heart", stroke: true },
-  star: { Comp: Star, componentName: "Star", label: "Star", stroke: true },
+  wechat: { Comp: SiWechat, componentName: "SiWechat", labelKey: "demo.data.qrCodeIconWechat" },
+  alipay: { Comp: SiAlipay, componentName: "SiAlipay", labelKey: "demo.data.qrCodeIconAlipay" },
+  wifi: { Comp: Wifi, componentName: "Wifi", labelKey: "demo.data.qrCodeIconWifi", stroke: true },
+  coffee: { Comp: Coffee, componentName: "Coffee", labelKey: "demo.data.qrCodeIconCoffee", stroke: true },
+  link: { Comp: Link2, componentName: "Link2", labelKey: "demo.data.qrCodeIconLink", stroke: true },
+  heart: { Comp: Heart, componentName: "Heart", labelKey: "demo.data.qrCodeIconHeart", stroke: true },
+  star: { Comp: Star, componentName: "Star", labelKey: "demo.data.qrCodeIconStar", stroke: true },
 };
 
 const QR_DEMO_ICON_KEYS: readonly QrDemoIconKey[] = ["wechat", "alipay", "wifi", "coffee", "link", "heart", "star"];
@@ -442,7 +442,7 @@ function QrGroup({
 export function QRCodeDemo() {
   const { t } = useT();
   const [mode, setMode] = useState<"text" | "wifi">("text");
-  const [textValue, setTextValue] = useState("https://zj.design");
+  const [textValue, setTextValue] = useState("https://www.zhijie.online");
   const [ssid, setSsid] = useState("ZJFamily-5G");
   const [password, setPassword] = useState("paper-amber-2026");
   const [encryption, setEncryption] = useState<WifiQrEncryption>("WPA2/WPA3");
@@ -539,12 +539,15 @@ export function QRCodeDemo() {
     }),
   ];
   const marginOptions = Array.from({ length: 6 }, (_, index) => ({ label: String(index), value: String(index) }));
+  const wifiEncryptionOptions = QR_WIFI_ENCRYPTION_OPTIONS.map((option) =>
+    option.value === "nopass" ? { ...option, label: t("demo.data.qrCodeWifiOpen") } : option,
+  );
 
   const specimens = [
     {
       bg: "var(--paper)",
-      node: <QRCode className="size-full" lightbox size={160} value="https://zj.design" />,
-      spec: "square · fused",
+      node: <QRCode className="size-full" lightbox size={160} value="https://www.zhijie.online" />,
+      spec: `square · ${t("demo.data.qrCodeFusionMerged")}`,
       title: t("demo.data.qrCodeSpecimenTokenTitle"),
     },
     {
@@ -558,10 +561,10 @@ export function QRCodeDemo() {
           eyeStyle="rounded"
           lightbox
           size={160}
-          value="https://zj.design"
+          value="https://www.zhijie.online"
         />
       ),
-      spec: "rounded · fused",
+      spec: `rounded · ${t("demo.data.qrCodeFusionMerged")}`,
       title: t("demo.data.qrCodeSpecimenAmberTitle"),
     },
     {
@@ -577,10 +580,10 @@ export function QRCodeDemo() {
           lightbox
           margin={3}
           size={160}
-          value="https://zj.design"
+          value="https://www.zhijie.online"
         />
       ),
-      spec: "circle · separate",
+      spec: `circle · ${t("demo.data.qrCodeFusionSeparate")}`,
       title: t("demo.data.qrCodeSpecimenDotTitle"),
     },
     {
@@ -596,7 +599,7 @@ export function QRCodeDemo() {
           iconShape="roundedSquare"
           lightbox
           size={160}
-          value="https://zj.design"
+          value="https://www.zhijie.online"
         />
       ),
       spec: "iconShape=roundedSquare",
@@ -724,7 +727,7 @@ export function QRCodeDemo() {
                         <Select
                           label={t("demo.data.qrCodeWifiEncryption")}
                           onValueChange={(value) => setEncryption(value as WifiQrEncryption)}
-                          options={QR_WIFI_ENCRYPTION_OPTIONS}
+                          options={wifiEncryptionOptions}
                           value={encryption}
                         />
                       </Field>
@@ -787,24 +790,24 @@ export function QRCodeDemo() {
                     <div className="flex flex-wrap gap-2">
                       <Button
                         className={cn(CHIP_OUTLINE, CHIP_OUTLINE_IDLE)}
-                        onClick={() => setTextValue("https://zj.design")}
+                        onClick={() => setTextValue("https://www.zhijie.online")}
                         variant="bare"
                       >
-                        zj.design
+                        zhijie.online
                       </Button>
                       <Button
                         className={cn(CHIP_OUTLINE, CHIP_OUTLINE_IDLE)}
                         onClick={() => setTextValue("wxp://f2f0TEvZy4xqQLu0w9-rNxAk0JtYbf5IEG4a")}
                         variant="bare"
                       >
-                        WeChat payload
+                        {t("demo.data.qrCodePresetWechat")}
                       </Button>
                       <Button
                         className={cn(CHIP_OUTLINE, CHIP_OUTLINE_IDLE)}
                         onClick={() => setTextValue("https://qr.alipay.com/fkx19124qzdcw5pj0ee0h8a")}
                         variant="bare"
                       >
-                        Alipay payload
+                        {t("demo.data.qrCodePresetAlipay")}
                       </Button>
                     </div>
                   </div>
@@ -900,7 +903,7 @@ export function QRCodeDemo() {
                             variant="bare"
                           >
                             <SpecIcon aria-hidden="true" className="size-3.5" />
-                            {spec.label}
+                            {t(spec.labelKey)}
                           </Button>
                         );
                       })}
