@@ -115,7 +115,7 @@ export function Barcode({
   const code = (
     <svg
       aria-label={t("barcode.label")}
-      className={lightbox ? "block size-full" : cn("shrink-0", className)}
+      className={lightbox ? "block h-auto w-full" : cn("shrink-0", className)}
       height={svgHeight}
       role="img"
       viewBox={`0 0 ${svgWidth} ${svgHeight}`}

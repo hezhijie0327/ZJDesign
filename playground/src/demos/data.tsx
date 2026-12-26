@@ -287,13 +287,55 @@ const BARCODE_DEMO_LABELS: Record<BarcodeFormat, string> = {
   upca: "UPC-A",
 };
 
+const BARCODE_THUMB_VALUES: Record<BarcodeFormat, string> = {
+  code128: "ZJ",
+  code39: "ZJ",
+  ean13: "5901234123457",
+  ean8: "96385074",
+  upca: "036000291452",
+};
+
+const BARCODE_BAR_STYLE_LABELS: Record<BarcodeBarStyle, StringKey> = {
+  rounded: "demo.data.barcodeBarStyleRounded",
+  square: "demo.data.barcodeBarStyleSquare",
+};
+
+function BarcodeThumb({
+  barStyle = "square",
+  format = "code128",
+}: {
+  barStyle?: BarcodeBarStyle;
+  format?: BarcodeFormat;
+}) {
+  return (
+    <Barcode
+      barStyle={barStyle}
+      bg="transparent"
+      className="h-auto w-24 max-w-full"
+      color="currentColor"
+      format={format}
+      guardColor="currentColor"
+      height={18}
+      margin={2}
+      moduleWidth={1}
+      showText={false}
+      value={BARCODE_THUMB_VALUES[format]}
+    />
+  );
+}
+
 export function BarcodeDemo() {
   const { t } = useT();
   const [format, setFormat] = useState<BarcodeFormat>("code128");
   const [value, setValue] = useState(BARCODE_DEMO_VALUES.code128);
   const [barStyle, setBarStyle] = useState<BarcodeBarStyle>("square");
   const [showText, setShowText] = useState(true);
-  const [monoGuards, setMonoGuards] = useState(false);
+  const [color, setColor] = useState("var(--ink)");
+  const [bg, setBg] = useState("var(--paper)");
+  const [guardColor, setGuardColor] = useState("var(--accent)");
+  const [textColor, setTextColor] = useState("var(--ink)");
+  const [moduleWidth, setModuleWidth] = useState("2");
+  const [height, setHeight] = useState("64");
   const [extraMargin, setExtraMargin] = useState("0");
   const [downloading, setDownloading] = useState<"png" | "svg" | null>(null);
   const stageBoxRef = useRef<HTMLDivElement>(null);
@@ -303,9 +345,12 @@ export function BarcodeDemo() {
   };
   const hasGuards = format === "ean13" || format === "ean8" || format === "upca";
   let baseQuietZone = 10;
+  let humanText = value;
   let exportable = true;
   try {
-    baseQuietZone = encodeBarcode(format, value).quietZone;
+    const symbol = encodeBarcode(format, value);
+    baseQuietZone = symbol.quietZone;
+    humanText = symbol.text;
   } catch {
     exportable = false;
   }
@@ -314,15 +359,22 @@ export function BarcodeDemo() {
     label: index === 0 ? "0 (ISO)" : String(index),
     value: String(index),
   }));
+  const moduleWidthOptions = [1, 2, 3, 4].map((n) => ({ label: `${n}px`, value: String(n) }));
+  const heightOptions = [40, 56, 64, 80, 96, 112].map((n) => ({ label: `${n}px`, value: String(n) }));
   const specimen: ReactNode = exportable ? (
     <Barcode
       barStyle={barStyle}
-      className="max-w-full"
+      bg={bg}
+      className="w-full"
+      color={color}
       format={format}
-      guardColor={monoGuards ? "var(--ink)" : undefined}
+      guardColor={hasGuards ? guardColor : undefined}
+      height={Number(height)}
       lightbox
       margin={quietZone}
+      moduleWidth={Number(moduleWidth)}
       showText={showText}
+      textColor={textColor}
       value={value}
     />
   ) : (
@@ -364,90 +416,284 @@ export function BarcodeDemo() {
       setDownloading(null);
     }
   };
+
+  const specimens = [
+    {
+      bg: "var(--paper)",
+      node: <Barcode className="w-full" format="code128" lightbox showText value="ZJDesign-2026" />,
+      spec: "Code 128 · square · text",
+      title: t("demo.data.barcodeSpecimenTokenTitle"),
+    },
+    {
+      bg: "var(--paper)",
+      node: (
+        <Barcode
+          barStyle="rounded"
+          className="w-full"
+          format="ean13"
+          guardColor="var(--accent)"
+          lightbox
+          showText
+          value="5901234123457"
+        />
+      ),
+      spec: "EAN-13 · rounded · guards",
+      title: t("demo.data.barcodeSpecimenAmberTitle"),
+    },
+    {
+      bg: "var(--paper)",
+      node: <Barcode className="w-full" format="code39" lightbox showText value="ZJ-DESIGN-2026" />,
+      spec: "Code 39 · square · mono",
+      title: t("demo.data.barcodeSpecimenMonoTitle"),
+    },
+    {
+      bg: "var(--paper)",
+      node: (
+        <Barcode
+          barStyle="rounded"
+          className="w-full"
+          format="upca"
+          guardColor="var(--accent)"
+          lightbox
+          showText
+          value="036000291452"
+        />
+      ),
+      spec: "UPC-A · rounded · guards",
+      title: t("demo.data.barcodeSpecimenRetailTitle"),
+    },
+  ];
+
+  const jsxLines = [`  value={${JSON.stringify(value)}}`];
+  if (format !== "code128") jsxLines.push(`  format="${format}"`);
+  if (moduleWidth !== "2") jsxLines.push(`  moduleWidth={${moduleWidth}}`);
+  if (height !== "64") jsxLines.push(`  height={${height}}`);
+  if (extraMargin !== "0") jsxLines.push(`  margin={${quietZone}}`);
+  if (barStyle !== "square") jsxLines.push(`  barStyle="${barStyle}"`);
+  if (color !== "var(--ink)") jsxLines.push(`  color="${color}"`);
+  if (bg !== "var(--paper)") jsxLines.push(`  bg="${bg}"`);
+  if (hasGuards && guardColor !== "var(--accent)") jsxLines.push(`  guardColor="${guardColor}"`);
+  if (showText) jsxLines.push("  showText");
+  if (showText && textColor !== "var(--ink)") jsxLines.push(`  textColor="${textColor}"`);
+  jsxLines.push("  lightbox");
+  const jsxSnippet = `<Barcode\n${jsxLines.join("\n")}\n/>`;
+
   return (
     <DemoCard>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h3 className={CARD_TITLE}>{t("demo.data.barcodeSpecimenTitle")}</h3>
+        <p className="max-w-xl text-xs leading-relaxed text-ink-3">{t("demo.data.barcodeLightboxNote")}</p>
+      </div>
       <LightboxRoot>
-        <div className="space-y-5">
-          <div className="overflow-hidden rounded-card border border-line bg-paper">
-            <div className="flex min-h-36 items-center justify-center overflow-x-auto p-5" ref={stageBoxRef}>
-              {specimen}
-            </div>
-            <div className="border-t border-line px-4 py-3 text-center">
-              <p className="font-mono text-xs text-ink-3">{`${BARCODE_DEMO_LABELS[format]} · QZ ${quietZone}`}</p>
-              <p className="mt-1.5 text-xs leading-relaxed text-ink-3">{t("demo.data.barcodeLightboxHint")}</p>
-              <p className="mt-1 text-xs leading-relaxed text-ink-3">{t("demo.data.barcodeExportNote")}</p>
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                <Button
-                  disabled={downloading !== null || !exportable}
-                  onClick={() => void handleDownload("png")}
-                  size="sm"
-                  type="button"
-                  variant="primary"
-                >
-                  <Download aria-hidden="true" className="size-3.5" />
-                  {t("demo.data.barcodeDownloadPng")}
-                </Button>
-                <Button
-                  disabled={downloading !== null || !exportable}
-                  onClick={() => void handleDownload("svg")}
-                  size="sm"
-                  type="button"
-                  variant="outline"
-                >
-                  <Download aria-hidden="true" className="size-3.5" />
-                  {t("demo.data.barcodeDownloadSvg")}
-                </Button>
+        <div className="mt-4 grid grid-cols-2 gap-4 xl:grid-cols-4">
+          {specimens.map((item) => (
+            <figure className="m-0 min-w-0" key={item.title}>
+              <div
+                className="flex aspect-[16/9] w-full items-center justify-center rounded-card border border-line p-3 shadow-card transition-shadow dur-base hover:shadow-pop"
+                style={{ backgroundColor: item.bg }}
+              >
+                {item.node}
               </div>
+              <figcaption className="mt-2.5 flex min-w-0 flex-col gap-0.5">
+                <span className="text-control font-medium text-ink">{item.title}</span>
+                <span className="truncate font-mono text-xs text-ink-3" title={item.spec}>
+                  {item.spec}
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+
+        <div className="mt-10 border-t border-line pt-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className={CARD_TITLE}>{t("demo.data.barcodeCustomTitle")}</h3>
+            <span className={META}>encoder · SVG · φ</span>
+          </div>
+
+          <div className={cn(GRID_PHI_INV, "mt-5 items-start")}>
+            <aside className="min-w-0 lg:sticky lg:top-32">
+              <div className={cn(PAPER_CARD, "overflow-hidden border border-line")}>
+                <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+                  <span className={META}>{t("demo.data.barcodeStageLabel")}</span>
+                  <span className="truncate text-xs font-medium text-ink">
+                    {BARCODE_DEMO_LABELS[format]} · {t(BARCODE_BAR_STYLE_LABELS[barStyle])}
+                  </span>
+                </div>
+                <div className="bg-bg p-5 sm:p-7">
+                  <div
+                    className="mx-auto flex min-h-28 w-full items-center justify-center rounded-card border border-line p-4 shadow-card"
+                    ref={stageBoxRef}
+                    style={{ backgroundColor: bg }}
+                  >
+                    {specimen}
+                  </div>
+                </div>
+                <div className="border-t border-line px-4 py-3 text-center">
+                  <p className="font-mono text-xs text-ink-3">
+                    {`${BARCODE_DEMO_LABELS[format]} · QZ ${quietZone} · ${moduleWidth}px`}
+                  </p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-ink-3">{t("demo.data.barcodeLightboxHint")}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-3">{t("demo.data.barcodeExportNote")}</p>
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                    <Button
+                      disabled={downloading !== null || !exportable}
+                      onClick={() => void handleDownload("png")}
+                      size="sm"
+                      type="button"
+                      variant="primary"
+                    >
+                      <Download aria-hidden="true" className="size-3.5" />
+                      {t("demo.data.barcodeDownloadPng")}
+                    </Button>
+                    <Button
+                      disabled={downloading !== null || !exportable}
+                      onClick={() => void handleDownload("svg")}
+                      size="sm"
+                      type="button"
+                      variant="outline"
+                    >
+                      <Download aria-hidden="true" className="size-3.5" />
+                      {t("demo.data.barcodeDownloadSvg")}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+            <div className={cn(CARD_FLAT, "min-w-0 divide-y divide-line")}>
+              <WorkbenchGroup index="01" title={t("demo.data.barcodeSectionContent")}>
+                <Field label={t("demo.data.barcodeFormatLabel")}>
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                    {BARCODE_FORMATS.map((item) => (
+                      <StyleTile
+                        active={format === item}
+                        key={item}
+                        label={BARCODE_DEMO_LABELS[item]}
+                        onClick={() => selectFormat(item)}
+                      >
+                        <BarcodeThumb format={item} />
+                      </StyleTile>
+                    ))}
+                  </div>
+                </Field>
+                <Field label={t("demo.data.barcodeValueLabel")}>
+                  <Input
+                    inputClassName="font-mono"
+                    invalid={!exportable}
+                    onChange={(event) => setValue(event.target.value)}
+                    value={value}
+                  />
+                </Field>
+              </WorkbenchGroup>
+
+              <WorkbenchGroup index="02" title={t("demo.data.barcodeSectionShapes")}>
+                <Field label={t("demo.data.barcodeBarStyleLabel")}>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {BARCODE_BAR_STYLES.map((style) => (
+                      <StyleTile
+                        active={barStyle === style}
+                        key={style}
+                        label={t(BARCODE_BAR_STYLE_LABELS[style])}
+                        onClick={() => setBarStyle(style)}
+                      >
+                        <BarcodeThumb barStyle={style} />
+                      </StyleTile>
+                    ))}
+                  </div>
+                </Field>
+                <div className="flex min-h-10 items-center justify-between gap-3 rounded-field border border-line px-3 text-sm text-ink">
+                  <span>{t("demo.data.barcodeShowText")}</span>
+                  <Switch checked={showText} label={t("demo.data.barcodeShowText")} onChange={setShowText} />
+                </div>
+              </WorkbenchGroup>
+
+              <WorkbenchGroup
+                hint={t("demo.data.qrCodeColorHint")}
+                index="03"
+                title={t("demo.data.barcodeSectionColor")}
+              >
+                <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+                  <Field label={t("demo.data.barcodeInkLabel")}>
+                    <ColorPicker
+                      colors={QR_INK_SWATCHES}
+                      label={t("demo.data.barcodeInkLabel")}
+                      onValueChange={setColor}
+                      value={color}
+                    />
+                  </Field>
+                  <Field label={t("demo.data.barcodeBgLabel")}>
+                    <ColorPicker
+                      colors={QR_BG_SWATCHES}
+                      label={t("demo.data.barcodeBgLabel")}
+                      onValueChange={setBg}
+                      value={bg}
+                    />
+                  </Field>
+                  {hasGuards ? (
+                    <Field hint={t("demo.data.barcodeGuardColorHint")} label={t("demo.data.barcodeGuardColorLabel")}>
+                      <ColorPicker
+                        colors={QR_INK_SWATCHES}
+                        label={t("demo.data.barcodeGuardColorLabel")}
+                        onValueChange={setGuardColor}
+                        value={guardColor}
+                      />
+                    </Field>
+                  ) : null}
+                  {showText ? (
+                    <Field label={t("demo.data.barcodeTextColorLabel")}>
+                      <ColorPicker
+                        colors={QR_INK_SWATCHES}
+                        label={t("demo.data.barcodeTextColorLabel")}
+                        onValueChange={setTextColor}
+                        value={textColor}
+                      />
+                    </Field>
+                  ) : null}
+                </div>
+              </WorkbenchGroup>
+
+              <WorkbenchGroup index="04" title={t("demo.data.barcodeSectionParams")}>
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                  <Field label={t("demo.data.barcodeModuleWidthLabel")}>
+                    <Select
+                      label={t("demo.data.barcodeModuleWidthLabel")}
+                      onValueChange={setModuleWidth}
+                      options={moduleWidthOptions}
+                      value={moduleWidth}
+                    />
+                  </Field>
+                  <Field label={t("demo.data.barcodeHeightLabel")}>
+                    <Select
+                      label={t("demo.data.barcodeHeightLabel")}
+                      onValueChange={setHeight}
+                      options={heightOptions}
+                      value={height}
+                    />
+                  </Field>
+                  <Field className="col-span-2 sm:col-span-1" label={t("demo.data.barcodeMarginLabel")}>
+                    <Select
+                      label={t("demo.data.barcodeMarginLabel")}
+                      onValueChange={setExtraMargin}
+                      options={marginOptions}
+                      value={extraMargin}
+                    />
+                  </Field>
+                </div>
+              </WorkbenchGroup>
             </div>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("demo.data.barcodeFormatLabel")}>
-              <Segmented
-                label={t("demo.data.barcodeFormatLabel")}
-                onChange={selectFormat}
-                options={BARCODE_FORMATS.map((f) => ({ label: BARCODE_DEMO_LABELS[f], value: f }))}
-                value={format}
-              />
-            </Field>
-            <Field label={t("demo.data.barcodeValueLabel")}>
-              <Input inputClassName="font-mono" onChange={(event) => setValue(event.target.value)} value={value} />
-            </Field>
-            <Field label={t("demo.data.barcodeBarStyleLabel")}>
-              <Segmented
-                label={t("demo.data.barcodeBarStyleLabel")}
-                onChange={setBarStyle}
-                options={BARCODE_BAR_STYLES.map((style) => ({
-                  label: t(style === "square" ? "demo.data.barcodeBarStyleSquare" : "demo.data.barcodeBarStyleRounded"),
-                  value: style,
-                }))}
-                value={barStyle}
-              />
-            </Field>
-            <div className="flex min-h-10 items-center justify-between gap-3 self-end rounded-field border border-line px-3 text-sm text-ink">
-              <span>{t("demo.data.barcodeShowText")}</span>
-              <Switch checked={showText} label={t("demo.data.barcodeShowText")} onChange={setShowText} />
+
+          <div className={cn(GRID_PHI, "mt-5 items-start")}>
+            <CodeCard className="my-0" code={jsxSnippet} filename="Barcode.tsx" lang="typescript" />
+            <div className="flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-code-bg">
+              <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-line/60 px-3 font-mono text-xs">
+                <span className="truncate text-ink-3">{t("demo.data.barcodePayloadLabel")}</span>
+                <CopyButton size="sm" value={humanText} />
+              </div>
+              <pre className="m-0 max-h-64 min-h-24 overflow-auto p-3 font-mono text-sm leading-relaxed break-all whitespace-pre-wrap text-ink">
+                {humanText}
+              </pre>
             </div>
-            <Field label={t("demo.data.barcodeMarginLabel")}>
-              <Select
-                label={t("demo.data.barcodeMarginLabel")}
-                onValueChange={setExtraMargin}
-                options={marginOptions}
-                value={extraMargin}
-              />
-            </Field>
-            {hasGuards ? (
-              <Field label={t("demo.data.barcodeGuardLabel")}>
-                <Segmented
-                  label={t("demo.data.barcodeGuardLabel")}
-                  onChange={(next) => setMonoGuards(next === "mono")}
-                  options={[
-                    { label: t("demo.data.barcodeGuardAmber"), value: "amber" },
-                    { label: t("demo.data.barcodeGuardMono"), value: "mono" },
-                  ]}
-                  value={monoGuards ? "mono" : "amber"}
-                />
-              </Field>
-            ) : null}
           </div>
         </div>
       </LightboxRoot>
@@ -573,7 +819,7 @@ function EyeStylePreview({ eyeStyle, small = false }: { eyeStyle: QRCodeEyeStyle
   );
 }
 
-function QrStyleTile({
+function StyleTile({
   active,
   children,
   label,
@@ -649,7 +895,7 @@ function triggerBlobDownload(blob: Blob, fileName: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-function QrGroup({
+function WorkbenchGroup({
   children,
   hint,
   index,
@@ -1017,7 +1263,7 @@ export function QRCodeDemo() {
             </aside>
 
             <div className={cn(CARD_FLAT, "min-w-0 divide-y divide-line")}>
-              <QrGroup index="01" title={t("demo.data.qrCodeSectionContent")}>
+              <WorkbenchGroup index="01" title={t("demo.data.qrCodeSectionContent")}>
                 <Segmented
                   label={t("demo.data.qrCodeModeLabel")}
                   onChange={setMode}
@@ -1163,13 +1409,13 @@ export function QRCodeDemo() {
                     </div>
                   </div>
                 )}
-              </QrGroup>
+              </WorkbenchGroup>
 
-              <QrGroup index="02" title={t("demo.data.qrCodeSectionShapes")}>
+              <WorkbenchGroup index="02" title={t("demo.data.qrCodeSectionShapes")}>
                 <Field label={t("demo.data.qrCodeEyeLabel")}>
                   <div className="grid grid-cols-3 gap-2.5">
                     {QRCODE_EYE_STYLES.map((style) => (
-                      <QrStyleTile
+                      <StyleTile
                         active={eyeStyle === style}
                         key={style}
                         label={t(QR_EYE_LABELS[style])}
@@ -1179,14 +1425,14 @@ export function QRCodeDemo() {
                         }}
                       >
                         <EyeStylePreview eyeStyle={style} />
-                      </QrStyleTile>
+                      </StyleTile>
                     ))}
                   </div>
                 </Field>
                 <Field label={t("demo.data.qrCodeDotLabel")}>
                   <div className="grid grid-cols-3 gap-2.5">
                     {QRCODE_DOT_STYLES.map((style) => (
-                      <QrStyleTile
+                      <StyleTile
                         active={dotStyle === style}
                         key={style}
                         label={t(QR_DOT_LABELS[style])}
@@ -1196,7 +1442,7 @@ export function QRCodeDemo() {
                         }}
                       >
                         <DotStylePreview dotFusion={dotFusion} dotStyle={style} />
-                      </QrStyleTile>
+                      </StyleTile>
                     ))}
                   </div>
                   {dotAuto ? null : (
@@ -1225,9 +1471,9 @@ export function QRCodeDemo() {
                     value={dotFusion ? "fused" : "separate"}
                   />
                 </Field>
-              </QrGroup>
+              </WorkbenchGroup>
 
-              <QrGroup index="03" title={t("demo.data.qrCodeSectionBranding")}>
+              <WorkbenchGroup index="03" title={t("demo.data.qrCodeSectionBranding")}>
                 <Segmented
                   label={t("demo.data.qrCodeBadgePlacement")}
                   onChange={handlePlacementChange}
@@ -1344,9 +1590,13 @@ export function QRCodeDemo() {
                     </Field>
                   </div>
                 ) : null}
-              </QrGroup>
+              </WorkbenchGroup>
 
-              <QrGroup hint={t("demo.data.qrCodeColorHint")} index="04" title={t("demo.data.qrCodeSectionColor")}>
+              <WorkbenchGroup
+                hint={t("demo.data.qrCodeColorHint")}
+                index="04"
+                title={t("demo.data.qrCodeSectionColor")}
+              >
                 <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-3">
                   <Field label={t("demo.data.qrCodeInkLabel")}>
                     <ColorPicker
@@ -1391,9 +1641,9 @@ export function QRCodeDemo() {
                     </Field>
                   ) : null}
                 </div>
-              </QrGroup>
+              </WorkbenchGroup>
 
-              <QrGroup index="05" title={t("demo.data.qrCodeSectionParams")}>
+              <WorkbenchGroup index="05" title={t("demo.data.qrCodeSectionParams")}>
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                   <Field label={t("demo.data.qrCodeMarginLabel")}>
                     <Select
@@ -1426,7 +1676,7 @@ export function QRCodeDemo() {
                     />
                   </Field>
                 </div>
-              </QrGroup>
+              </WorkbenchGroup>
             </div>
           </div>
 
