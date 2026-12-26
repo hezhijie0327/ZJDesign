@@ -14,14 +14,18 @@ export function lockBodyScroll(): void {
   if (lockCount === 0) {
     savedOverflow = document.body.style.overflow;
     savedPaddingRight = document.body.style.paddingRight;
-    // Classic scrollbar width (0 on overlay scrollbars / jsdom zero-layout):
-    // compensate body padding so hiding overflow never shifts centered layout.
-    const docClientW = document.documentElement.clientWidth;
-    const scrollbarW = docClientW > 0 && docClientW < window.innerWidth ? window.innerWidth - docClientW : 0;
+    // Measure the REAL layout width change from hiding overflow, rather than
+    // assuming it equals the pre-lock scrollbar width: with `scrollbar-gutter: stable`
+    // the gutter stays reserved on lock (delta = 0, never double-compensate), and
+    // overlay scrollbars / jsdom zero-layout also yield delta = 0.
+    const beforeClientW = document.documentElement.clientWidth;
     document.body.style.overflow = "hidden";
-    if (scrollbarW > 0) {
-      const computedPr = Number.parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
-      document.body.style.paddingRight = `${computedPr + scrollbarW}px`;
+    if (beforeClientW > 0) {
+      const freedWidth = document.documentElement.clientWidth - beforeClientW;
+      if (freedWidth > 0) {
+        const computedPr = Number.parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
+        document.body.style.paddingRight = `${computedPr + freedWidth}px`;
+      }
     }
   }
   lockCount += 1;

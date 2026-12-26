@@ -5,6 +5,11 @@
   html {
     height: 100%;
     scroll-behavior: smooth;
+    /* Reserve classic scrollbar track width permanently: route skeletons and
+       short pages never toggle layout width (centered containers shifting by
+       half the scrollbar). No-op on overlay scrollbars; scrollLock measures the
+       post-lock clientWidth delta so modal locks never double-compensate. */
+    scrollbar-gutter: stable;
   }
 
   body {

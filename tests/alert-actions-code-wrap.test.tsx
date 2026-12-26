@@ -85,7 +85,10 @@ describe("scrollLock scrollbar compensation", () => {
       Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
     const innerDescriptor = Object.getOwnPropertyDescriptor(window, "innerWidth");
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440 });
-    Object.defineProperty(document.documentElement, "clientWidth", { configurable: true, value: 1425 });
+    Object.defineProperty(document.documentElement, "clientWidth", {
+      configurable: true,
+      get: () => (document.body.style.overflow === "hidden" ? 1440 : 1425),
+    });
     document.body.style.paddingRight = "4px";
     const baseline = bodyScrollLockCount();
     try {
@@ -109,6 +112,32 @@ describe("scrollLock scrollbar compensation", () => {
       if (clientWidthDescriptor?.get) Object.defineProperty(Element.prototype, "clientWidth", clientWidthDescriptor);
       if (innerDescriptor) Object.defineProperty(window, "innerWidth", innerDescriptor);
       void originalInner;
+    }
+  });
+
+  it("adds no body padding when scrollbar-gutter keeps clientWidth unchanged on lock", async () => {
+    const { lockBodyScroll, unlockBodyScroll, bodyScrollLockCount } = await import("../src/lib/scrollLock.ts");
+    const clientWidthDescriptor =
+      Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth") ??
+      Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
+    Object.defineProperty(document.documentElement, "clientWidth", {
+      configurable: true,
+      get: () => 1425, // reserved gutter keeps clientWidth fixed even with overflow hidden
+    });
+    document.body.style.paddingRight = "4px";
+    const baseline = bodyScrollLockCount();
+    try {
+      lockBodyScroll();
+      expect(document.body.style.overflow).toBe("hidden");
+      expect(document.body.style.paddingRight).toBe("4px");
+      unlockBodyScroll();
+      expect(document.body.style.paddingRight).toBe("4px");
+      expect(document.body.style.overflow).toBe("");
+      expect(bodyScrollLockCount()).toBe(baseline);
+    } finally {
+      document.body.style.paddingRight = "";
+      if (clientWidthDescriptor?.get) Object.defineProperty(Element.prototype, "clientWidth", clientWidthDescriptor);
+      else Object.defineProperty(document.documentElement, "clientWidth", { configurable: true, value: 0 });
     }
   });
 });
