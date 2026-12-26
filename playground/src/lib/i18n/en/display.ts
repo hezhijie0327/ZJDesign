@@ -190,6 +190,8 @@ export const enDisplay = {
   "demo.data.qrCodeCornerPresetOne": "Top-left only",
   "demo.data.qrCodeWifiSsid": "Network name (SSID)",
   "demo.data.qrCodeWifiPassword": "Wi-Fi password",
+  "demo.data.qrCodeWifiShowPassword": "Show password",
+  "demo.data.qrCodeWifiHidePassword": "Hide password",
   "demo.data.qrCodeWifiEncryption": "Encryption",
   "demo.data.qrCodeWifiHidden": "Hidden SSID",
   "demo.data.qrCodeWifiSaeIdentifier": "SAE password identifier (optional)",

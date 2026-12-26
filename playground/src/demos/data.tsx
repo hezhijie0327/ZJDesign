@@ -23,6 +23,7 @@ import {
   finderPathD,
   GroupAvatar,
   HtmlPreview,
+  IconButton,
   Input,
   LightboxRoot,
   List,
@@ -60,7 +61,7 @@ import {
   PAPER_CARD,
 } from "@hezhijie0327/zjdesign/styles";
 import { SiAlipay, SiWechat } from "@icons-pack/react-simple-icons";
-import { Coffee, Download, Heart, Link2, Star, Wifi } from "lucide-react";
+import { Coffee, Download, Eye, EyeOff, Heart, Link2, Star, Wifi } from "lucide-react";
 import { type ComponentType, type ReactNode, useRef, useState } from "react";
 import type { StringKey } from "../lib/i18n/en.ts";
 import { useT } from "../lib/i18n.tsx";
@@ -327,14 +328,12 @@ const QR_EYE_LABELS: Record<QRCodeEyeStyle, StringKey> = {
 };
 
 const QR_WIFI_ENCRYPTION_OPTIONS: readonly { value: WifiQrEncryption; label: string }[] = [
-  { label: "WPA2/WPA3-Personal", value: "WPA2/WPA3" },
-  { label: "WPA3-Personal", value: "WPA3" },
-  { label: "WPA/WPA2-Personal", value: "WPA" },
+  { label: "WPA/WPA2/WPA3-Personal", value: "WPA2/WPA3" },
+  { label: "WPA3-Personal only", value: "WPA3" },
   { label: "WEP", value: "WEP" },
   { label: "Open (nopass)", value: "nopass" },
   { label: "WPA2/WPA3-Enterprise", value: "WPA2-EAP" },
   { label: "WPA3-Enterprise", value: "WPA3-EAP" },
-  { label: "WPA3-Enterprise 192-bit", value: "WPA3-EAP-192" },
 ];
 
 const QR_WIFI_EAP_OPTIONS = [
@@ -360,7 +359,7 @@ const DOT_SWATCH_GRID: readonly (readonly boolean[])[] = [
 ];
 
 function isEnterpriseEncryption(value: WifiQrEncryption): boolean {
-  return value.endsWith("-EAP") || value === "WPA3-EAP-192";
+  return value.endsWith("-EAP");
 }
 
 function samePositions(a: readonly QRCodeCornerPosition[], b: readonly QRCodeCornerPosition[]): boolean {
@@ -485,8 +484,9 @@ export function QRCodeDemo() {
   const { t } = useT();
   const [mode, setMode] = useState<"text" | "wifi">("text");
   const [textValue, setTextValue] = useState("https://www.zhijie.online");
-  const [ssid, setSsid] = useState("ZJFamily-5G");
-  const [password, setPassword] = useState("paper-amber-2026");
+  const [ssid, setSsid] = useState("ZJDesign");
+  const [password, setPassword] = useState("ZJDesign");
+  const [showPassword, setShowPassword] = useState(true);
   const [encryption, setEncryption] = useState<WifiQrEncryption>("WPA2/WPA3");
   const [hidden, setHidden] = useState(false);
   const [saeIdentifier, setSaeIdentifier] = useState("");
@@ -823,11 +823,7 @@ export function QRCodeDemo() {
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
                       <Field label={t("demo.data.qrCodeWifiSsid")}>
-                        <Input
-                          onChange={(event) => setSsid(event.target.value)}
-                          placeholder="ZJFamily-5G"
-                          value={ssid}
-                        />
+                        <Input onChange={(event) => setSsid(event.target.value)} placeholder="ZJDesign" value={ssid} />
                       </Field>
                       <Field label={t("demo.data.qrCodeWifiEncryption")}>
                         <Select
@@ -839,8 +835,31 @@ export function QRCodeDemo() {
                       </Field>
                       <Field label={t("demo.data.qrCodeWifiPassword")}>
                         <Input
+                          autoComplete="off"
                           disabled={encryption === "nopass"}
                           onChange={(event) => setPassword(event.target.value)}
+                          suffix={
+                            <IconButton
+                              active={showPassword}
+                              className="size-6"
+                              disabled={encryption === "nopass"}
+                              label={
+                                showPassword
+                                  ? t("demo.data.qrCodeWifiHidePassword")
+                                  : t("demo.data.qrCodeWifiShowPassword")
+                              }
+                              onClick={() => setShowPassword((current) => !current)}
+                              size="xs"
+                              variant="bare"
+                            >
+                              {showPassword ? (
+                                <EyeOff aria-hidden="true" className="size-4" />
+                              ) : (
+                                <Eye aria-hidden="true" className="size-4" />
+                              )}
+                            </IconButton>
+                          }
+                          type={showPassword ? "text" : "password"}
                           value={password}
                         />
                       </Field>

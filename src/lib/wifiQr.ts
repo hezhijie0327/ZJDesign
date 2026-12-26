@@ -1,13 +1,13 @@
-export type WifiQrPersonalEncryption = "WPA" | "WPA2/WPA3" | "WPA3" | "WEP" | "nopass";
-export type WifiQrEnterpriseEncryption = "WPA2-EAP" | "WPA3-EAP" | "WPA3-EAP-192";
+export type WifiQrPersonalEncryption = "WPA2/WPA3" | "WPA3" | "WEP" | "nopass";
+export type WifiQrEnterpriseEncryption = "WPA2-EAP" | "WPA3-EAP";
 export type WifiQrEncryption = WifiQrPersonalEncryption | WifiQrEnterpriseEncryption;
 
 export interface WifiQrOptions {
   ssid: string;
   password?: string;
-  /** Encryption type (default: "WPA" when a password is given, else "nopass").
+  /** Encryption type (default: "WPA2/WPA3" when a password is given, else "nopass").
    *  All password-based personal networks emit `T:WPA`; WPA3-only modes are marked by the
-   *  WPA3 `R:` transition-disable bitmap (`WPA3` → `R:1`, `WPA3-EAP`/`WPA3-EAP-192` → `R:4`).
+   *  WPA3 `R:` transition-disable bitmap (`WPA3` → `R:1`, `WPA3-EAP` → `R:4`).
    *  "*‑EAP" values also emit 802.1X enterprise fields. */
   encryption?: WifiQrEncryption;
   /** Hidden SSID flag (`H:true`) */
@@ -38,7 +38,7 @@ function escapeWifiField(value: string): string {
 }
 
 function isEnterprise(encryption: WifiQrEncryption): encryption is WifiQrEnterpriseEncryption {
-  return encryption.endsWith("-EAP") || encryption === "WPA3-EAP-192";
+  return encryption.endsWith("-EAP");
 }
 
 function personalTField(encryption: WifiQrPersonalEncryption): string {
@@ -50,7 +50,7 @@ function personalTField(encryption: WifiQrPersonalEncryption): string {
 
 function encryptionTransitionDisable(encryption: WifiQrEncryption): number {
   if (encryption === "WPA3") return 1;
-  if (encryption === "WPA3-EAP" || encryption === "WPA3-EAP-192") return 4;
+  if (encryption === "WPA3-EAP") return 4;
   return 0;
 }
 
@@ -77,7 +77,7 @@ export function wifiQrValue({
   phase2Method,
   domain,
 }: WifiQrOptions): string {
-  const mode = encryption ?? (password !== "" ? "WPA" : "nopass");
+  const mode = encryption ?? (password !== "" ? "WPA2/WPA3" : "nopass");
   const enterprise = isEnterprise(mode);
   const tField = enterprise ? (mode === "WPA2-EAP" ? "WPA2-EAP" : "WPA3-EAP") : personalTField(mode);
   const rBitmap = ((transitionDisable ?? 0) | encryptionTransitionDisable(mode)) & 0b1111;

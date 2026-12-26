@@ -183,6 +183,8 @@ export const zhDisplay = {
   "demo.data.qrCodeCornerPresetOne": "仅左上",
   "demo.data.qrCodeWifiSsid": "网络名称 (SSID)",
   "demo.data.qrCodeWifiPassword": "Wi-Fi 密码",
+  "demo.data.qrCodeWifiShowPassword": "显示密码",
+  "demo.data.qrCodeWifiHidePassword": "隐藏密码",
   "demo.data.qrCodeWifiEncryption": "加密方式",
   "demo.data.qrCodeWifiHidden": "隐藏网络 (SSID)",
   "demo.data.qrCodeWifiSaeIdentifier": "SAE 密码标识（可选）",
