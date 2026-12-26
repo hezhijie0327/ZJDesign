@@ -242,7 +242,7 @@ function DecisionBody({ decision, onCite, t }: { decision: AiDecision; onCite?: 
   const questionLine = decision.question ? (
     <div className="flex items-start gap-1.5 text-xs leading-relaxed text-ink-3">
       <CircleHelp aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-ink-3" />
-      <p className="min-w-0 flex-1 break-words" dir="auto">
+      <p className="min-w-0 flex-1 wrap-anywhere" dir="auto">
         <InlineCiteText
           inline
           onCiteN={onCite}
@@ -266,7 +266,7 @@ function DecisionBody({ decision, onCite, t }: { decision: AiDecision; onCite?: 
         {rows.map((row) => (
           <div key={row.key}>
             {row.label === row.key && bareKeys ? null : (
-              <p className="break-words text-xs font-medium leading-relaxed text-ink-2" dir="auto">
+              <p className="wrap-anywhere text-xs font-medium leading-relaxed text-ink-2" dir="auto">
                 <InlineCiteText
                   inline
                   onCiteN={onCite}
@@ -427,7 +427,7 @@ function NormalizedItemView({ item, t, onCite }: { item: AiDecisionViewItem; t: 
         {item.status && item.status !== "info" && item.status !== "neutral" ? (
           <StatusGlyph status={item.status} />
         ) : null}
-        <p className="min-w-0 flex-1 break-words text-xs font-medium text-ink-2" dir="auto">
+        <p className="min-w-0 flex-1 wrap-anywhere text-xs font-medium text-ink-2" dir="auto">
           <InlineCiteText
             inline
             onCiteN={onCite}
@@ -437,17 +437,17 @@ function NormalizedItemView({ item, t, onCite }: { item: AiDecisionViewItem; t: 
         </p>
       </div>
       {item.subject && item.subject !== item.label ? (
-        <p className="break-words text-control font-medium text-ink" dir="auto">
+        <p className="wrap-anywhere text-control font-medium text-ink" dir="auto">
           {item.subject}
         </p>
       ) : null}
       {item.note ? (
-        <p className="break-words text-xs leading-relaxed text-ink-3" dir="auto">
+        <p className="wrap-anywhere text-xs leading-relaxed text-ink-3" dir="auto">
           {item.note}
         </p>
       ) : null}
       {item.detail ? (
-        <p className="break-words text-sm leading-relaxed text-ink-2" dir="auto">
+        <p className="wrap-anywhere text-sm leading-relaxed text-ink-2" dir="auto">
           {item.detail}
         </p>
       ) : null}
@@ -506,7 +506,7 @@ function NormalizedItemView({ item, t, onCite }: { item: AiDecisionViewItem; t: 
               <ProbRow highlight={option === item.chosen} key={option} label={optionLabel(option, t)} pct={p} />
             ))
           ) : item.chosen ? (
-            <p className="text-control font-medium text-ink" dir="auto">
+            <p className="wrap-anywhere text-control font-medium text-ink" dir="auto">
               {optionLabel(item.chosen, t)}
             </p>
           ) : null}
@@ -688,7 +688,10 @@ function DecisionRow({
             className={cn("size-3.5 shrink-0 text-ink-3 transition-transform dur-base", open && "rotate-180")}
           />
         </span>
-        <span className={cn("text-control font-medium leading-5 text-ink", open ? "" : "line-clamp-2")} dir="auto">
+        <span
+          className={cn("wrap-anywhere text-control font-medium leading-5 text-ink", open ? "" : "line-clamp-2")}
+          dir="auto"
+        >
           <InlineCiteText
             asLink
             inline
@@ -720,7 +723,7 @@ function DecisionRow({
           {structuredItems ? (
             <>
               {showQuestionLine && decision.question ? (
-                <p className="break-words text-xs leading-relaxed text-ink-3" dir="auto">
+                <p className="wrap-anywhere text-xs leading-relaxed text-ink-3" dir="auto">
                   <InlineCiteText
                     inline
                     onCiteN={onCite}
