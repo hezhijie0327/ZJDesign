@@ -42,7 +42,8 @@ export interface QRCodeProps {
   eyeColor?: string;
   /** Alignment bullseye ink color (defaults to module color; set a token like var(--accent) for custom tint) */
   alignmentColor?: string;
-  /** Center logo icon rendered with a backing badge over the symbol center (lucide / brand ReactNode) */
+  /** Center logo icon rendered with a backing badge over the symbol center (lucide / brand ReactNode;
+   *  inherits theme accent var(--accent) by default unless the icon sets its own color/fill) */
   icon?: ReactNode;
   /** Brand-colored icon drawn centered over the dark inner core of the selected finder eyes
    *  (the full finder ring + core stay intact; the icon uses one uniform module size). */
@@ -256,7 +257,7 @@ export function QRCode({
         ? visibleCorners.map(([pos, cx, cy]) => svgIconGroup(cornerIcon, `finder-${pos}`, cx, cy, CORNER_ICON_BOX))
         : null}
       {icon !== undefined ? (
-        <g key="center-icon">
+        <g color="var(--accent)" key="center-icon">
           {iconShape === "circle" ? (
             <circle cx={total / 2} cy={total / 2} fill={badgeBg} r={centerBadgeSize / 2} />
           ) : (

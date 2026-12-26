@@ -73,6 +73,17 @@ describe("QRCode customization", () => {
     expect(container.querySelector("foreignObject")).toBeNull();
   });
 
+  it("defaults uncolored center icon currentColor to theme var(--accent) without overriding explicit icon color or badge fill", () => {
+    const { container, rerender } = render(<QRCode icon={<Wifi />} value={value} />);
+    const group = container.querySelector('svg > g[color="var(--accent)"]');
+    expect(group).not.toBeNull();
+    // Badge ground keeps explicit fill (var(--paper) by default), unaffected by group color
+    expect(group?.querySelector("circle")?.getAttribute("fill")).toBe("var(--paper)");
+
+    rerender(<QRCode icon={<Wifi color="#07C160" />} value={value} />);
+    expect(container.querySelector('svg > g[color="var(--accent)"] > g svg')?.getAttribute("stroke")).toBe("#07C160");
+  });
+
   it("defaults ECC to H when an icon is present, renders pure vector svg icon, and honors explicit ecc", () => {
     const { container, rerender } = render(<QRCode icon={<Wifi size={99} />} value={value} />);
     const hTotal = encode(value, { ecc: "H" }).size + 6;
