@@ -33,7 +33,7 @@ import { formatMs } from "../../lib/format.ts";
 import { DebugPane } from "../../matter/run/DebugPane.tsx";
 import { RunHeader } from "../../matter/run/RunHeader.tsx";
 import { cn } from "../../styles/cn.ts";
-import { META_TOGGLE, SURFACE_CELL } from "../../styles/fragments.ts";
+import { SURFACE_CELL } from "../../styles/fragments.ts";
 import {
   AnswerValue as AnswerValueImpl,
   asRecord,
@@ -543,34 +543,6 @@ function NormalizedItemView({ item, t, onCite }: { item: AiDecisionViewItem; t: 
   );
 }
 
-function RawDecisionDetails({ decision }: { decision: AiDecision }) {
-  const t = useZjT();
-  const [open, setOpen] = useState(false);
-  const raw = decision.answer ?? decision.record;
-  if (raw === undefined) {
-    return null;
-  }
-  return (
-    <div>
-      <Button
-        aria-expanded={open}
-        className={cn(META_TOGGLE, "font-mono text-ink-3")}
-        onClick={() => setOpen((value) => !value)}
-        variant="bare"
-      >
-        {t("ai.debug.raw")}
-        <ChevronDown
-          aria-hidden="true"
-          className={cn("size-3 shrink-0 transition-transform dur-base", open && "rotate-180")}
-        />
-      </Button>
-      <Collapse open={open} unmountAfterHide>
-        <DebugPane content={JSON.stringify(raw, null, 2)} label={t("ai.debug.raw")} maxH="max-h-48" />
-      </Collapse>
-    </div>
-  );
-}
-
 function calibratedVerdictKey(verdict: string | undefined): ZjStringKey | undefined {
   if (verdict === "high") return "ai.decision.verdictHigh";
   if (verdict === "mixed") return "ai.decision.verdictMixed";
@@ -741,9 +713,6 @@ function DecisionRow({
                     <NormalizedItemView item={item} onCite={onCite} t={t} />
                   </div>
                 ))}
-              </div>
-              <div className="border-t border-line/60 pt-2">
-                <RawDecisionDetails decision={decision} />
               </div>
             </>
           ) : (
