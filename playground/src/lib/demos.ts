@@ -2070,6 +2070,14 @@ export const GROUPS: DemoGroup[] = RAW_GROUPS.map((group) => ({
   })),
 }));
 
+export type DemoLang = "en" | "zh";
+
+/** Alphabetical copy of a demo list, ordered by its localized title. */
+export function sortDemoEntries<T>(entries: readonly T[], titleOf: (entry: T) => string, lang: DemoLang): T[] {
+  const collator = new Intl.Collator(lang === "zh" ? "zh-CN" : "en", { numeric: true, sensitivity: "base" });
+  return [...entries].sort((a, b) => collator.compare(titleOf(a), titleOf(b)));
+}
+
 export interface FlatDemoItem {
   group: DemoGroup;
   entry: DemoEntry;

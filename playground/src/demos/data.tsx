@@ -330,10 +330,10 @@ const QR_EYE_LABELS: Record<QRCodeEyeStyle, StringKey> = {
 const QR_WIFI_ENCRYPTION_OPTIONS: readonly { value: WifiQrEncryption; label: string }[] = [
   { label: "WPA/WPA2/WPA3-Personal", value: "WPA2/WPA3" },
   { label: "WPA3-Personal only", value: "WPA3" },
-  { label: "WEP", value: "WEP" },
-  { label: "Open (nopass)", value: "nopass" },
   { label: "WPA2/WPA3-Enterprise", value: "WPA2-EAP" },
   { label: "WPA3-Enterprise", value: "WPA3-EAP" },
+  { label: "WEP", value: "WEP" },
+  { label: "Open (nopass)", value: "nopass" },
 ];
 
 const QR_WIFI_EAP_OPTIONS = [

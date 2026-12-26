@@ -2,7 +2,7 @@ import { BareLink, Button, IconButton, Input, Kbd } from "@hezhijie0327/zjdesign
 import { cn, EYEBROW, META } from "@hezhijie0327/zjdesign/styles";
 import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Home, RotateCcw, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FLAT_DEMOS, GROUPS } from "./lib/demos.ts";
+import { FLAT_DEMOS, GROUPS, sortDemoEntries } from "./lib/demos.ts";
 import { GROUP_ICONS } from "./lib/groupIcons.ts";
 import type { StringKey } from "./lib/i18n/en.ts";
 import { EN } from "./lib/i18n/en.ts";
@@ -19,7 +19,7 @@ function matchesQuery(text: string, q: string): boolean {
 }
 
 export function SidebarNav({ currentRoute, variant }: SidebarNavProps) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [query, setQuery] = useState("");
   const currentGroupId = useMemo(() => {
     const found = FLAT_DEMOS.find((d) => d.route === currentRoute);
@@ -50,9 +50,9 @@ export function SidebarNav({ currentRoute, variant }: SidebarNavProps) {
         ].join(" ");
         return matchesQuery(hay, q);
       });
-      return { group, demos };
+      return { group, demos: sortDemoEntries(demos, (d) => t(d.titleKey), lang) };
     }).filter((g) => g.demos.length > 0);
-  }, [query, t]);
+  }, [query, t, lang]);
 
   const matchCount = groupsWithMatches.reduce((sum, g) => sum + g.demos.length, 0);
   const allOpen = GROUPS.every((g) => openIds.has(g.id));

@@ -24,7 +24,7 @@ import { ChevronRight, RotateCcw, Search } from "lucide-react";
 import { Component, lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from "react";
 import { ComponentDirectoryPage } from "./ComponentDirectory.tsx";
 import { HomePage } from "./HomePage.tsx";
-import { FLAT_DEMOS, GROUPS, resolveRoute } from "./lib/demos.ts";
+import { FLAT_DEMOS, GROUPS, resolveRoute, sortDemoEntries } from "./lib/demos.ts";
 import { EN } from "./lib/i18n/en.ts";
 import { ZH } from "./lib/i18n/zh.ts";
 import { useT } from "./lib/i18n.tsx";
@@ -145,9 +145,20 @@ export function App() {
   const current = isCatalogRoute ? null : resolveRoute(route);
   const currentRoute = current ? `${current.group.id}/${current.entry.id}` : null;
   const isHomeRoute = !current && !isCatalogRoute;
-  const flatIndex = FLAT_DEMOS.findIndex((d) => d.route === currentRoute);
-  const prevDemo = flatIndex > 0 ? FLAT_DEMOS[flatIndex - 1] : undefined;
-  const nextDemo = flatIndex >= 0 && flatIndex < FLAT_DEMOS.length - 1 ? FLAT_DEMOS[flatIndex + 1] : undefined;
+  const orderedDemos = useMemo(
+    () =>
+      GROUPS.flatMap((group) =>
+        sortDemoEntries(group.demos, (entry) => t(entry.titleKey), lang).map((entry) => ({
+          group,
+          entry,
+          route: `${group.id}/${entry.id}`,
+        })),
+      ),
+    [t, lang],
+  );
+  const flatIndex = orderedDemos.findIndex((d) => d.route === currentRoute);
+  const prevDemo = flatIndex > 0 ? orderedDemos[flatIndex - 1] : undefined;
+  const nextDemo = flatIndex >= 0 && flatIndex < orderedDemos.length - 1 ? orderedDemos[flatIndex + 1] : undefined;
 
   useEffect(() => {
     const section = sectionFromRoute(route);

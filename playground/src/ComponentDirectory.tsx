@@ -12,7 +12,7 @@ import { usePointerSheen } from "@hezhijie0327/zjdesign/hooks";
 import { CARD, CARD_HOVER_LIFT, CARD_SHEEN, CHIP, cn, EYEBROW, MEASURE, META } from "@hezhijie0327/zjdesign/styles";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { FLAT_DEMOS, GROUPS } from "./lib/demos.ts";
+import { FLAT_DEMOS, GROUPS, sortDemoEntries } from "./lib/demos.ts";
 import { GROUP_ICONS } from "./lib/groupIcons.ts";
 import { EN, type StringKey } from "./lib/i18n/en.ts";
 import { ZH } from "./lib/i18n/zh.ts";
@@ -111,7 +111,7 @@ function GroupSheenCard({
 }
 
 export function ComponentDirectory() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [query, setQuery] = useState("");
   const [groupFilter, setGroupFilter] = useState<string | null>(null);
   const [view, setView] = useState<"pages" | "components">("pages");
@@ -120,9 +120,21 @@ export function ComponentDirectory() {
 
   const componentIndex = useMemo(() => getComponentIndex(), []);
 
+  const sortedDemos = useMemo(
+    () =>
+      GROUPS.flatMap((group) =>
+        sortDemoEntries(group.demos, (entry) => t(entry.titleKey), lang).map((entry) => ({
+          group,
+          entry,
+          route: `${group.id}/${entry.id}`,
+        })),
+      ),
+    [t, lang],
+  );
+
   const filteredDemos = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return FLAT_DEMOS.filter(({ entry, group }) => {
+    return sortedDemos.filter(({ entry, group }) => {
       if (groupFilter && group.id !== groupFilter) return false;
       if (!q) return true;
       const haystack = [
@@ -137,7 +149,7 @@ export function ComponentDirectory() {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [query, groupFilter, t]);
+  }, [query, groupFilter, sortedDemos, t]);
 
   const filteredComponents = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -236,7 +248,7 @@ export function ComponentDirectory() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {GROUPS.map((g) => {
               const Icon = GROUP_ICONS[g.id];
-              const preview = g.demos
+              const preview = sortDemoEntries(g.demos, (d) => t(d.titleKey), lang)
                 .slice(0, 4)
                 .map((d) => t(d.titleKey))
                 .join(" · ");
