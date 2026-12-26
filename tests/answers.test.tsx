@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { LocaleProvider } from "../src/i18n/index.ts";
 import { Answers } from "../src/results/answers/Answers.tsx";
+import { WeatherAnswer } from "../src/results/answers/WeatherAnswer.tsx";
 import type { AnswerData } from "../src/results/types.ts";
 
 afterEach(() => {
@@ -124,5 +125,54 @@ describe("Answers render boundary", () => {
       </LocaleProvider>,
     );
     expect(screen.getByText("3")).toBeTruthy();
+  });
+});
+
+describe("WeatherAnswer compact top-right meta", () => {
+  const weatherAnswer: Extract<AnswerData, { template: "answer/weather.html" }> = {
+    template: "answer/weather.html",
+    engine: "open-meteo",
+    service: "Open-Meteo",
+    url: "https://open-meteo.org/",
+    current: {
+      summary: "light rain",
+      symbol: "",
+      location_name: "San Francisco",
+      condition: "light rain",
+      temp_c: 12,
+      temp_f: 54,
+      feels_like: 11,
+      wind: "NW",
+      wind_speed: 14,
+      humidity: 84,
+      pressure: 1013,
+    },
+    forecasts: [],
+  };
+
+  it("places the compact stats dl beside the hero in the top row instead of a full-width band below", () => {
+    const { container } = render(
+      <LocaleProvider locale="zh-CN">
+        <WeatherAnswer answer={weatherAnswer} sources={[]} />
+      </LocaleProvider>,
+    );
+    const dl = container.querySelector("dl");
+    expect(dl).not.toBeNull();
+    const hero = container.querySelector("dl")?.parentElement;
+    expect(hero?.textContent).toContain("San Francisco");
+    expect(dl?.textContent).toContain("体感温度");
+    expect(dl?.textContent).toContain("11 °C");
+    expect(dl?.textContent).toContain("84%");
+    expect(dl?.textContent).toContain("NW 14 km/h");
+    expect(dl?.textContent).toContain("1013 hPa");
+  });
+
+  it("keeps compact mode free of the meta block", () => {
+    const { container } = render(
+      <LocaleProvider locale="zh-CN">
+        <WeatherAnswer answer={weatherAnswer} compact sources={[]} />
+      </LocaleProvider>,
+    );
+    expect(container.querySelector("dl")).toBeNull();
   });
 });

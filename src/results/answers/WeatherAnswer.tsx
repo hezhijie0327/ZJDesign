@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 
 import { Image } from "../../atoms/Image/Image.tsx";
 import { Tag } from "../../atoms/Tag/Tag.tsx";
-import { Descriptions } from "../../elements/Descriptions/Descriptions.tsx";
 import { asAiTranslate, useZjT } from "../../i18n/context.tsx";
 import { capitalize } from "../../lib/format.ts";
 import { weekdayKey } from "../../lib/weekdays.ts";
@@ -220,42 +219,46 @@ export function WeatherAnswer({
   }
   return (
     <div>
-      <p className="flex items-center gap-1.5 text-sm font-medium text-ink">
-        <MapPin className="size-3.5 shrink-0 text-ink-3" />
-        {current.location_name}
-      </p>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-10 gap-y-3">
-        <div className="flex items-center gap-4">
-          {current.symbol ? (
-            <Image
-              alt=""
-              className="size-16"
-              fallback={<Sun aria-hidden="true" className="size-10 text-accent" />}
-              fallbackClassName="size-16 bg-transparent text-ink-3"
-              fit="contain"
-              src={current.symbol}
-            />
-          ) : null}
-          <div>
-            <CopyValueRow value={`${heroC} °C`} toastText={t("copied")}>
-              <p className="flex items-start gap-2">
-                <span className={cn("font-semibold leading-none text-ink", compact ? "text-2xl" : "text-4xl")}>
-                  {heroC}
-                  <span className="ms-0.5 align-top text-lg font-medium text-ink-3">°C</span>
-                </span>
-                <span className="mt-1 border-s border-line ps-2 text-sm text-ink-3">{heroF} °F</span>
-              </p>
-            </CopyValueRow>
-            <p className="mt-2 text-sm text-ink-2">{conditionLabel(current.condition, t)}</p>
+      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+        <div className="min-w-0">
+          <p className="flex items-center gap-1.5 text-sm font-medium text-ink">
+            <MapPin className="size-3.5 shrink-0 text-ink-3" />
+            {current.location_name}
+          </p>
+          <div className="mt-2 flex items-center gap-4">
+            {current.symbol ? (
+              <Image
+                alt=""
+                className="size-16"
+                fallback={<Sun aria-hidden="true" className="size-10 text-accent" />}
+                fallbackClassName="size-16 bg-transparent text-ink-3"
+                fit="contain"
+                src={current.symbol}
+              />
+            ) : null}
+            <div>
+              <CopyValueRow value={`${heroC} °C`} toastText={t("copied")}>
+                <p className="flex items-start gap-2">
+                  <span className={cn("font-semibold leading-none text-ink", compact ? "text-2xl" : "text-4xl")}>
+                    {heroC}
+                    <span className="ms-0.5 align-top text-lg font-medium text-ink-3">°C</span>
+                  </span>
+                  <span className="mt-1 border-s border-line ps-2 text-sm text-ink-3">{heroF} °F</span>
+                </p>
+              </CopyValueRow>
+              <p className="mt-2 text-sm text-ink-2">{conditionLabel(current.condition, t)}</p>
+            </div>
           </div>
         </div>
         {compact || meta.length === 0 ? null : (
-          <Descriptions
-            bordered={false}
-            className="gap-x-8 text-xs"
-            columns={2}
-            items={meta.map(([label, value]) => ({ label, value }))}
-          />
+          <dl className="grid w-full grid-cols-2 gap-x-6 gap-y-2 sm:w-auto sm:text-end">
+            {meta.map(([label, value]) => (
+              <div className="flex min-w-0 flex-wrap items-baseline gap-x-2" key={label}>
+                <dt className="text-xs text-ink-3">{label}</dt>
+                <dd className="whitespace-nowrap text-xs font-medium text-ink tabular-nums sm:text-sm">{value}</dd>
+              </div>
+            ))}
+          </dl>
         )}
       </div>
       {compact ? null : (
