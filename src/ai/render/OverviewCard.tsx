@@ -27,6 +27,7 @@ import { AiRunFooter } from "./AiRunFooter.tsx";
 import type { AiSourceMeta } from "./aiOverview.ts";
 import { extractRunMeta, splitAnswerStream } from "./aiOverview.ts";
 import { MarkdownAnswer } from "./MarkdownAnswer.tsx";
+import { markdownComponents } from "./markdownComponents.tsx";
 import type { OverviewState } from "./overviewTypes.ts";
 
 export interface OverviewCardProps {
@@ -70,6 +71,10 @@ export function OverviewCard({ host, state, sourceMeta = [], onCite, q, renderFo
   const failed = state.phase === "error" || (state.phase === "done" && !hasAnswer && !hasThink);
 
   const markdown = useMemo(() => citeToLinks(answer), [answer]);
+  const thinkComponents = useMemo(
+    () => markdownComponents(sourceMeta, onCite, state.phase !== "streaming", false),
+    [sourceMeta, onCite, state.phase],
+  );
 
   const submitFollowup = (question: string, mode?: string, attachments?: unknown[]) => {
     const trimmed = question.trim();
@@ -189,7 +194,13 @@ export function OverviewCard({ host, state, sourceMeta = [], onCite, q, renderFo
               />
             </Button>
             <Collapse className={thinkOpen ? "mt-1" : ""} open={thinkOpen}>
-              <ThinkPane active={thinkLive} text={think} />
+              <ThinkPane
+                active={thinkLive}
+                markdown
+                markdownComponents={thinkComponents}
+                text={think}
+                transformMarkdown={citeToLinks}
+              />
             </Collapse>
           </div>
         ) : null}

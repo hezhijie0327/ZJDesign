@@ -178,6 +178,7 @@ export function ChatProcessView({
           duration={block.duration}
           endedAt={block.endedAt}
           followPhase={false}
+          markdown
           startedAt={block.startedAt}
           streaming={isLive}
           streamingDisplay="expanded"

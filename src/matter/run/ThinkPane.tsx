@@ -4,6 +4,7 @@ import { CopyButton } from "../../elements/CopyButton/CopyButton.tsx";
 import { useStreamReveal } from "../../hooks/useStreamReveal.ts";
 import { useTailFollow } from "../../hooks/useTailFollow.ts";
 import { useZjT } from "../../i18n/context.tsx";
+import { StreamingBlocks } from "../../markdown/StreamingMarkdown.tsx";
 import { cn } from "../../styles/cn.ts";
 import { READ_PANE } from "../../styles/fragments.ts";
 
@@ -16,6 +17,16 @@ export interface ThinkPaneProps {
   /** tail-follow while active (default true) */
   autoScroll?: boolean;
   className?: string;
+  /** Parse the reasoning text as markdown (the shared streaming markdown
+   *  engine, same syntax surface as answers/read panes); default false =
+   *  plain text. `renderText` wins when both are supplied. */
+  markdown?: boolean;
+  /** Component overrides for the markdown renderer (same mapping the answer
+   *  body uses — citations, links, tables, code). */
+  markdownComponents?: Record<string, (props: Record<string, unknown>) => ReactNode>;
+  /** Pre-render markdown transform (e.g. citation links); the copy chip still
+   *  copies the raw reasoning text. */
+  transformMarkdown?: (text: string) => string;
   /** Optional rich renderer for the smooth-revealed text (defaults to plain text) */
   renderText?: (text: string) => ReactNode;
 }
@@ -30,12 +41,16 @@ export function ThinkPane({
   maxHeightClassName = "max-h-40",
   autoScroll = true,
   className,
+  markdown = false,
+  markdownComponents,
+  transformMarkdown,
   renderText,
 }: ThinkPaneProps) {
   const t = useZjT();
   const { onScroll, ref } = useTailFollow<HTMLDivElement>(active && autoScroll);
   const trimmed = text.trim();
   const smooth = useStreamReveal(trimmed, !active, "balanced");
+  const settled = !active && smooth === trimmed;
   return (
     <div className={cn("group/think relative min-w-0", className)}>
       <div
@@ -43,6 +58,7 @@ export function ThinkPane({
         className={cn(
           READ_PANE,
           "overflow-y-auto overscroll-contain ps-3 text-ink-3",
+          markdown && "whitespace-normal",
           maxHeightClassName,
           active && "zjs-think-live-mask",
         )}
@@ -50,7 +66,19 @@ export function ThinkPane({
         onScroll={onScroll}
         ref={ref}
       >
-        {renderText ? renderText(smooth) : smooth}
+        {renderText ? (
+          renderText(smooth)
+        ) : markdown ? (
+          <StreamingBlocks
+            components={markdownComponents}
+            content={transformMarkdown ? transformMarkdown(smooth) : smooth}
+            normalize
+            settled={settled}
+            showCaret={false}
+          />
+        ) : (
+          smooth
+        )}
         {active ? <span aria-hidden="true" className="zj-think-caret" /> : null}
       </div>
       {trimmed ? (

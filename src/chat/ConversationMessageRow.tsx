@@ -408,6 +408,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                 duration={message.reasoningDuration}
                 endedAt={message.reasoningEndedAt}
                 followPhase={false}
+                markdown
                 settled={!(message.reasoningStreaming ?? (isMsgStreaming && !message.content && !hasTools))}
                 startedAt={message.reasoningStartedAt}
                 streaming={message.reasoningStreaming ?? (isMsgStreaming && !message.content && !hasTools)}

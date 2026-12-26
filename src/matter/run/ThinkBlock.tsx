@@ -54,6 +54,8 @@ export interface ThinkBlockProps {
   latestLine?: string;
   /** keep a streaming open pane pinned to the bottom unless the user scrolled up */
   autoScroll?: boolean;
+  /** parse the reasoning text as markdown (the shared streaming markdown engine) */
+  markdown?: boolean;
   /** custom body renderer (default: smooth-revealed text plus the slim live caret) */
   renderContent?: (text: string) => ReactNode;
 }
@@ -81,6 +83,7 @@ export function ThinkBlock({
   endedAt,
   latestLine,
   autoScroll = true,
+  markdown = false,
   renderContent,
 }: ThinkBlockProps) {
   const t = useZjT();
@@ -165,7 +168,13 @@ export function ThinkBlock({
         />
       </Button>
       <Collapse className={isOpen ? "mt-1.5" : ""} open={isOpen} unmountAfterHide={false}>
-        <ThinkPane active={reasoningLive} autoScroll={autoScroll} renderText={renderContent} text={text} />
+        <ThinkPane
+          active={reasoningLive}
+          autoScroll={autoScroll}
+          markdown={markdown}
+          renderText={renderContent}
+          text={text}
+        />
       </Collapse>
     </div>
   );

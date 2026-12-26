@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { Brain, ChevronDown, CircleAlert } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "../../../atoms/Button/Button.tsx";
 import { Skeleton } from "../../../atoms/Skeleton/Skeleton.tsx";
 import { Spinner } from "../../../atoms/Spinner/Spinner.tsx";
@@ -14,6 +14,7 @@ import { META_TOGGLE, SHIMMER_TEXT } from "../../../styles/fragments.ts";
 import { citeToLinks } from "../../citations.ts";
 import type { AiSearchGallery, AiSourceMeta } from "../aiOverview.ts";
 import { MarkdownAnswer } from "../MarkdownAnswer.tsx";
+import { markdownComponents } from "../markdownComponents.tsx";
 import { ReportPaper } from "./ReportPaper.tsx";
 
 const GAP_PLACEHOLDER = "*Section generation failed upstream*";
@@ -22,10 +23,21 @@ const GAP_PLACEHOLDER = "*Section generation failed upstream*";
  *  shimmer + caret only while `active` (the run is live and this section is
  *  still thinking); settled label switches to `chat.thought` and shimmer
  *  stops even if the wire left `section.status` at `"writing"`. */
-function SectionThink({ active, text }: { active: boolean; text: string }) {
+function SectionThink({
+  active,
+  text,
+  meta,
+  onCite,
+}: {
+  active: boolean;
+  text: string;
+  meta: AiSourceMeta[];
+  onCite: (n: number) => void;
+}) {
   const t = useZjT();
   const motionAllowed = useMotionAllowed();
   const [forced, setForced] = useState<boolean | null>(null);
+  const components = useMemo(() => markdownComponents(meta, onCite, true, false), [meta, onCite]);
   useEffect(() => {
     if (active) {
       setForced(null);
@@ -53,7 +65,13 @@ function SectionThink({ active, text }: { active: boolean; text: string }) {
         />
       </Button>
       <Collapse className={open ? "mt-1" : ""} open={open}>
-        <ThinkPane active={active} text={text} />
+        <ThinkPane
+          active={active}
+          markdown
+          markdownComponents={components}
+          text={text}
+          transformMarkdown={citeToLinks}
+        />
       </Collapse>
     </div>
   );
@@ -110,7 +128,7 @@ export function DocumentView({ run, meta, onCite, settled, stamp }: DocumentView
               ) : null}
               <span className="min-w-0">{section.title}</span>
             </h2>
-            <SectionThink active={liveWriting && !text.trim()} text={think} />
+            <SectionThink active={liveWriting && !text.trim()} meta={meta} onCite={onCite} text={think} />
             {text ? (
               <MarkdownAnswer
                 figureLightbox
