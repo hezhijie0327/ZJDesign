@@ -142,6 +142,8 @@ export const zhDisplay = {
   "demo.data.comparisonTableDesc": "特性 × 产品矩阵;对/错圆盘,推荐列着色。",
   "demo.data.proTableDesc": "表格 + 可排序表头 + 客户端分页。",
   "demo.data.tagDesc": "单枚芯片,带关闭叉。",
+  "demo.data.qrCodeLightboxNote":
+    "开启 lightbox 属性的二维码会挂入 LightboxRoot 画廊：点击任意一枚即可在查看器中矢量缩放、滚轮放大，多枚之间可前后切换。",
   "demo.data.qrCodeDesc": "纸上墨色的方形码(uqr),随 token 上色。",
   "demo.data.groupAvatarDesc": "堆叠头像簇带 +N 尾盘;旁边是 agent 圆盘。",
   "demo.data.faviconDesc":

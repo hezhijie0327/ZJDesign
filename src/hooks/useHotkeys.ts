@@ -7,8 +7,9 @@ export interface HotkeyBinding {
   /** The modifier: "meta" accepts ⌘ and Ctrl alike, "shift" requires
    *  Shift, omitted = the bare key. */
   mod?: "meta" | "shift";
-  /** Fire while the focus sits in an input/textarea/select/contenteditable
-   *  (default false — typing "t" into a composer must never flip the theme). */
+  /** Fire while the focus sits in an input/textarea/select/contenteditable or
+   *  inside an open dialog (default false — typing into a composer or pressing
+   *  gallery arrows inside a lightbox must never fire app shortcuts). */
   allowInInput?: boolean;
   /** preventDefault the event when matched (default true — the shortcut
    *  wins over the browser's own binding for that key). */
@@ -34,9 +35,10 @@ export function useHotkeys(bindings: readonly HotkeyBinding[]): void {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat || event.isComposing) return;
+      if (event.repeat || event.isComposing || event.defaultPrevented) return;
       const target = event.target;
       const inEditable = isEditable(target);
+      const inDialog = target instanceof Element && target.closest("dialog[open]") !== null;
       for (const binding of table.current) {
         if (binding.mod === "meta") {
           if (!(event.metaKey || event.ctrlKey)) continue;
@@ -47,7 +49,7 @@ export function useHotkeys(bindings: readonly HotkeyBinding[]): void {
           const literalShift = binding.key.length === 1 && !/[a-z0-9]/i.test(binding.key);
           if (binding.mod === "shift" ? !event.shiftKey : event.shiftKey && !literalShift) continue;
         }
-        if (!binding.allowInInput && inEditable) continue;
+        if (!binding.allowInInput && (inEditable || inDialog)) continue;
         const hit =
           binding.key.length === 1 ? event.key.toLowerCase() === binding.key.toLowerCase() : event.key === binding.key;
         if (!hit) continue;

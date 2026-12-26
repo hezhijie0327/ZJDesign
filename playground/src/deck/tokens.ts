@@ -1,9 +1,11 @@
 // The deck template's single style source: every color the 14-slide spec
-// references is defined HERE, once. The React preview resolves token keys to
+// references is defined HERE, once, derived from the family tokens.css light
+// contract (pinned by tests/deck-tokens-contract.test.ts so the palette can
+// never drift back to legacy hexes). The React preview resolves token keys to
 // CSS variables (so light/dark/black cross-fade stays live); the pptxgenjs
 // exporter resolves them to the light-tier hex (a generated .pptx has no
 // theme flip — light is the design of record). Ink plates are physical values
-// that never flip, same precedent as --scrim.
+// derived from token hexes that never flip, same precedent as --scrim.
 
 export type DeckColor =
   | "bg"
@@ -17,6 +19,7 @@ export type DeckColor =
   | "gold"
   | "gold-hover"
   | "soft"
+  | "highlight"
   | "contrast"
   | "danger"
   | "ok"
@@ -24,6 +27,7 @@ export type DeckColor =
   | "rust"
   | "rust-deep"
   | "blue-deep"
+  | "plum"
   | "code-bg"
   | "plate"
   | "plate-ink"
@@ -33,34 +37,36 @@ export type DeckColor =
   | "plate-hairline"
   | "ghost";
 
-/** Light-tier hex of record (pptx exporter). */
+/** Light-tier hex of record (pptx exporter) — token-backed values match tokens.css verbatim. */
 export const DECK_HEX: Record<DeckColor, string> = {
-  bg: "FAF9F6",
-  surface: "FFFFFF",
-  "surface-2": "F1EFE8",
-  line: "E6E2D7",
-  ink: "201D17",
-  "ink-2": "6B675C",
-  "ink-3": "716C61",
-  accent: "8C6800",
-  gold: "F5C84C",
-  "gold-hover": "EEBD35",
-  soft: "FAF0CF",
-  contrast: "241D0E",
-  danger: "DC2626",
-  ok: "15803D",
+  bg: "F6F5F2",
+  surface: "FCFCFA",
+  "surface-2": "EFEDE7",
+  line: "E3E0D8",
+  ink: "1E1B16",
+  "ink-2": "5F5A50",
+  "ink-3": "686257",
+  accent: "875B06",
+  gold: "E2B13C",
+  "gold-hover": "D6A32E",
+  soft: "F5EEDB",
+  highlight: "F5DF9C",
+  contrast: "241B0D",
+  danger: "B83B2E",
+  ok: "2D6E4C",
   slate: "6E7B8F",
   rust: "B4635A",
-  "rust-deep": "99564E",
-  "blue-deep": "4E6889",
-  "code-bg": "FBFAF6",
-  plate: "201D17",
-  "plate-ink": "FAF9F6",
-  "plate-muted": "A8A49B",
-  "plate-faint": "8F8B81",
-  "plate-gold": "F5C84C",
-  "plate-hairline": "4A463C",
-  ghost: "3A352B",
+  "rust-deep": "A66B4D",
+  "blue-deep": "5A7BA6",
+  plum: "8A6A9E",
+  "code-bg": "F6F4EE",
+  plate: "#1E1B16",
+  "plate-ink": "#FFFEFB",
+  "plate-muted": "#B4AEA1",
+  "plate-faint": "#A39D90",
+  "plate-gold": "#E2B13C",
+  "plate-hairline": "#3C372E",
+  ghost: "#3C372E",
 };
 
 /** CSS color the React preview renders (token vars cross-fade with the tiers). */
@@ -76,21 +82,23 @@ export const DECK_CSS: Record<DeckColor, string> = {
   gold: "var(--accent-strong)",
   "gold-hover": "var(--accent-strong-hover)",
   soft: "var(--accent-soft)",
+  highlight: "var(--highlight-bg)",
   contrast: "var(--accent-contrast)",
   danger: "var(--danger)",
   ok: "var(--ok)",
   slate: "var(--chart-slate)",
-  rust: "color-mix(in oklab, var(--chart-rust) 82%, var(--ink))",
-  "rust-deep": "color-mix(in oklab, var(--chart-rust) 82%, var(--ink))",
-  "blue-deep": "color-mix(in oklab, var(--chart-blue) 80%, var(--ink))",
+  rust: "var(--chart-rust)",
+  "rust-deep": "var(--chart-clay)",
+  "blue-deep": "var(--chart-blue)",
+  plum: "var(--chart-plum)",
   "code-bg": "var(--code-bg)",
-  plate: `#${DECK_HEX.plate}`,
-  "plate-ink": `#${DECK_HEX["plate-ink"]}`,
-  "plate-muted": `#${DECK_HEX["plate-muted"]}`,
-  "plate-faint": `#${DECK_HEX["plate-faint"]}`,
-  "plate-gold": `#${DECK_HEX["plate-gold"]}`,
-  "plate-hairline": `#${DECK_HEX["plate-hairline"]}`,
-  ghost: `#${DECK_HEX.ghost}`,
+  plate: "#" + DECK_HEX["plate"],
+  "plate-ink": "#" + DECK_HEX["plate-ink"],
+  "plate-muted": "#" + DECK_HEX["plate-muted"],
+  "plate-faint": "#" + DECK_HEX["plate-faint"],
+  "plate-gold": "#" + DECK_HEX["plate-gold"],
+  "plate-hairline": "#" + DECK_HEX["plate-hairline"],
+  ghost: "#" + DECK_HEX["ghost"],
 };
 
 export type DeckFont = "serif" | "sans" | "mono" | "latin-serif";

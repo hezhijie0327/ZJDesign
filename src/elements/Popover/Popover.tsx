@@ -233,8 +233,12 @@ export function Popover({
       inert={closing || undefined}
       style={{ ...(pos ?? { visibility: "hidden" }), ...glassStyle, ...style }}
       className={cn(
-        variant === "strong" ? MENU : cn("rounded-menu", GLASS),
-        "fixed z-90 overflow-y-auto overscroll-contain",
+        variant === "strong"
+          ? title
+            ? "rounded-menu border border-line bg-surface p-0 shadow-pop"
+            : MENU
+          : cn("rounded-menu", GLASS),
+        "fixed z-90 flex flex-col overflow-hidden overscroll-contain",
         placedBelow ? "origin-top" : "origin-bottom",
         !pinned && !matchAnchorWidth && "w-76",
         closing ? "pointer-events-none animate-glass-out" : "animate-glass-in",
@@ -242,14 +246,16 @@ export function Popover({
         className,
       )}
     >
-      {title ? <PanelHeader className="sticky top-0 z-10" title={title} onClose={onClose} /> : null}
-      {children}
-      {panelCue ? (
-        <span
-          aria-hidden="true"
-          className="sticky bottom-0 -mb-5 block h-5 bg-gradient-to-t from-glass-strong via-glass-strong/40 to-transparent"
-        />
-      ) : null}
+      {title ? <PanelHeader className="shrink-0" title={title} onClose={onClose} /> : null}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        {children}
+        {panelCue ? (
+          <span
+            aria-hidden="true"
+            className="sticky bottom-0 block h-5 bg-gradient-to-t from-glass-strong via-glass-strong/40 to-transparent"
+          />
+        ) : null}
+      </div>
     </div>,
     container ?? document.body,
   );

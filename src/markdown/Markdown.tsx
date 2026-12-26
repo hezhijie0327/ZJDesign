@@ -126,6 +126,8 @@ export interface MarkdownProps {
   lightbox?: boolean;
   /** Accessible labels forwarded to the lightbox viewer */
   lightboxLabels?: Parameters<typeof LightboxRoot>[0]["labels"];
+  /** Soft-wrap code fence lines instead of horizontal scrolling (default false) */
+  codeWrap?: boolean;
   /** Streaming tail block: wrap every prose character in its own span so
    *  newly revealed characters fade in on mount (the streamdown reveal;
    *  code and math stay whole).  Settled blocks never pass it. */
@@ -142,6 +144,7 @@ export const Markdown = memo(function Markdown({
   components,
   lightbox,
   lightboxLabels,
+  codeWrap = false,
   streamChars = false,
 }: MarkdownProps) {
   const text = useMemo(() => (normalize ? normalizeEmphasisOutsideCode(children) : children), [children, normalize]);
@@ -167,7 +170,10 @@ export const Markdown = memo(function Markdown({
     return streamChars ? [...withIds, rehypeStreamChars] : withIds;
   }, [math, allowHtml, streamChars]);
 
-  const familyMap = lightbox ? FAMILY_MAP_LIGHTBOX : FAMILY_MAP;
+  const familyMap = useMemo(() => {
+    if (codeWrap) return buildFamilyMap(Boolean(lightbox), undefined, true);
+    return lightbox ? FAMILY_MAP_LIGHTBOX : FAMILY_MAP;
+  }, [codeWrap, lightbox]);
   // Depend on primitive label strings (not the `labels` object identity) so an
   // inline `labels={{ ... }}` literal never rebuilds the table component type
   // and remounts tables on every stream tick.
@@ -175,8 +181,8 @@ export const Markdown = memo(function Markdown({
   const copiedLabel = labels?.copied;
   const tableMap = useMemo(() => {
     if (copyTableLabel === undefined && copiedLabel === undefined) return familyMap;
-    return buildFamilyMap(Boolean(lightbox), { copyTable: copyTableLabel, copied: copiedLabel });
-  }, [familyMap, lightbox, copyTableLabel, copiedLabel]);
+    return buildFamilyMap(Boolean(lightbox), { copyTable: copyTableLabel, copied: copiedLabel }, codeWrap);
+  }, [familyMap, lightbox, copyTableLabel, copiedLabel, codeWrap]);
   const mergedComponents = useMemo(
     () => (components ? { ...tableMap, ...components } : tableMap),
     [tableMap, components],
@@ -261,6 +267,7 @@ function diagramBlock(lang: string, code: string, lightbox: boolean): ReactNode 
 export function buildFamilyMap(
   lightbox = false,
   tableLabels?: MarkdownTableLabels,
+  codeWrap = false,
 ): Record<string, (props: Record<string, unknown>) => ReactNode> {
   const styled = (tag: keyof JSX.IntrinsicElements, cls: string) =>
     ((props: Record<string, unknown>) => {
@@ -310,9 +317,9 @@ export function buildFamilyMap(
       }
       const code = rawCode.replace(/\n$/, "");
       if (DIAGRAM_LANGS.test(lang)) {
-        return diagramBlock(lang, code, lightbox) ?? <CodeCard code={code} lang={lang} />;
+        return diagramBlock(lang, code, lightbox) ?? <CodeCard code={code} lang={lang} wrap={codeWrap} />;
       }
-      return <CodeCard code={code} lang={lang} />;
+      return <CodeCard code={code} lang={lang} wrap={codeWrap} />;
     }) as (props: Record<string, unknown>) => ReactNode,
     pre: ((props: Record<string, unknown>) => <>{props.children as ReactNode}</>) as (
       props: Record<string, unknown>,

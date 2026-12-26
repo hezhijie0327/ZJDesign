@@ -43,8 +43,13 @@ export interface CodeCardProps {
   filename?: string;
   /** Hide the header copy button (read-only snippets) */
   noCopy?: boolean;
+  /** Soft-wrap long lines instead of horizontal scrolling (default false) */
+  wrap?: boolean;
   className?: string;
 }
+
+const PRE_WRAP_CLASSES =
+  " [&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere [&_code]:whitespace-pre-wrap [&_.line]:whitespace-pre-wrap";
 
 const PRE_CLASSES =
   "[&_code]:block [&_code]:bg-transparent [&_code]:p-0 [&_pre]:m-0 [&_pre]:overflow-visible [&_pre]:border-0 [&_pre]:bg-transparent [&_pre]:p-3 [&_pre]:font-mono [&_pre]:text-sm [&_pre]:leading-relaxed [&_pre]:text-ink";
@@ -55,7 +60,15 @@ const PRE_CLASSES =
  *  disappears until close and never jumps when Shiki lands. Highlighted HTML
  *  is computed once per (lang, code) and cached module-wide through the ONE
  *  shared `createCodeHighlighter` engine. */
-export function CodeCard({ code, lang = "", highlight = true, filename, noCopy = false, className }: CodeCardProps) {
+export function CodeCard({
+  code,
+  lang = "",
+  highlight = true,
+  filename,
+  noCopy = false,
+  wrap = false,
+  className,
+}: CodeCardProps) {
   const norm = lang.toLowerCase();
   const supported = (CODE_LANGS as readonly string[]).includes(norm) && norm !== "text" && norm !== "";
   const shikiLang = normalizeCodeLang(norm);
@@ -85,16 +98,16 @@ export function CodeCard({ code, lang = "", highlight = true, filename, noCopy =
         </span>
         {noCopy ? null : <CopyButton copiedLabel={t("copy.copied")} label={t("copy.code")} size="sm" value={code} />}
       </div>
-      <div className="overflow-x-auto">
+      <div className={wrap ? "overflow-x-hidden" : "overflow-x-auto"}>
         {html ? (
           <div
-            className={PRE_CLASSES}
+            className={cn(PRE_CLASSES, wrap && PRE_WRAP_CLASSES)}
             // shiki output is generated locally from trusted grammars; themes
             // cross-fade via --shiki-dark vars in prose.css without re-highlighting
             dangerouslySetInnerHTML={{ __html: html }}
           />
         ) : (
-          <pre className={bodyCls}>
+          <pre className={cn(bodyCls, wrap && "whitespace-pre-wrap wrap-anywhere")}>
             <code>{code}</code>
           </pre>
         )}

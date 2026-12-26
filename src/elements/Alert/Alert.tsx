@@ -18,26 +18,28 @@ export interface AlertProps {
   title?: ReactNode;
   /** The body */
   children?: ReactNode;
-  /** Trailing actions row (buttons/chips) */
+  /** Trailing actions docked on the end side (stack below the body below sm) */
   actions?: ReactNode;
   className?: string;
 }
 
 /** Alert: solid soft-tone ground (`bg-<tone>-soft text-<tone>`) with a matching
- *  hairline border, `rounded-field` radius, `text-sm` type and the tone icon
- *  in the reading gutter. */
+ *  hairline border, `rounded-field` radius, `text-sm` type, the tone icon in
+ *  the reading gutter, and `actions` on the trailing side. */
 export function Alert({ tone = "info", title, children, actions, className }: AlertProps) {
   const { box, Icon } = TONES[tone];
   return (
     <div
-      className={cn("flex gap-3 rounded-field border p-4 text-sm", box, className)}
+      className={cn("flex items-start gap-3 rounded-field border p-4 text-sm", box, className)}
       role={tone === "danger" ? "alert" : "status"}
     >
       <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-      <div className="min-w-0 flex-1 leading-relaxed">
-        {title ? <p className={cn("font-medium", actions && "mb-1")}>{title}</p> : null}
-        {children ? <div className={cn(actions && "mb-2")}>{children}</div> : null}
-        {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="min-w-0">
+          {title ? <p className={cn("font-medium", children && "mb-1")}>{title}</p> : null}
+          {children ? <div className="leading-relaxed">{children}</div> : null}
+        </div>
+        {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
     </div>
   );

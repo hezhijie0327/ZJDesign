@@ -15,7 +15,7 @@ import type { default as OlMap } from "ol/Map.js";
 import type VectorSource from "ol/source/Vector.js";
 import type OlFill from "ol/style/Fill.js";
 import type OlStroke from "ol/style/Stroke.js";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { Button } from "../../atoms/Button/Button.tsx";
 import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
@@ -30,7 +30,7 @@ import { tokenValue } from "../../hooks/tokenValue.ts";
 import { useZjT } from "../../i18n/context.tsx";
 import { DUR } from "../../motion.ts";
 import { cn } from "../../styles/cn.ts";
-import { GLASS, PILL } from "../../styles/fragments.ts";
+import { CHIP_META_OUTLINE, GLASS } from "../../styles/fragments.ts";
 
 export interface MapResultProps {
   longitude?: string;
@@ -40,6 +40,8 @@ export interface MapResultProps {
   label: string;
   /** render the map expanded from the start (map-intent searches) */
   autoOpen?: boolean;
+  /** Extra chips/links rendered inline after the show/hide map toggle on the same row */
+  actions?: ReactNode;
 }
 
 // ONE shared theme-tier subscription across all mounted maps (instead of a
@@ -97,7 +99,15 @@ function mapPalette(tier: ThemeTier) {
   return { route, routeFill: withAlpha(route, 0.15), marker, rim };
 }
 
-export function MapResult({ longitude, latitude, boundingbox, geojson, label, autoOpen = false }: MapResultProps) {
+export function MapResult({
+  longitude,
+  latitude,
+  boundingbox,
+  geojson,
+  label,
+  autoOpen = false,
+  actions,
+}: MapResultProps) {
   const [open, setOpen] = useState(autoOpen);
   const tier = useSyncExternalStore(subscribeThemeTier, getThemeTierSnapshot, getThemeTierSnapshot);
   const tierRef = useRef(tier);
@@ -307,22 +317,25 @@ export function MapResult({ longitude, latitude, boundingbox, geojson, label, au
   }, [mapEl, longitude, latitude, boundingbox, geojson, attempt]);
 
   if (!hasMap) {
-    return null;
+    return actions ? <div className="mt-2 flex flex-wrap items-center gap-2">{actions}</div> : null;
   }
 
   return (
     <div className="mt-2">
-      <Button
-        aria-expanded={open}
-        className={cn(PILL, "gap-1.5 hover:text-ink")}
-        onClick={() => {
-          setOpen((prev) => !prev);
-        }}
-        variant="bare"
-      >
-        <MapPin aria-hidden="true" className="size-3.5" />
-        {open ? t("hide_map") : label}
-      </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          aria-expanded={open}
+          className={cn(CHIP_META_OUTLINE, "px-2.5 text-accent")}
+          onClick={() => {
+            setOpen((prev) => !prev);
+          }}
+          variant="bare"
+        >
+          <MapPin aria-hidden="true" className="size-3.5" />
+          {open ? t("hide_map") : label}
+        </Button>
+        {actions}
+      </div>
       <Collapse className={open ? "mt-2" : ""} open={open} unmountAfterHide>
         <div className="relative">
           {loadError ? (

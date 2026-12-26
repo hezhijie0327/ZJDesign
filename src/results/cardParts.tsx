@@ -31,7 +31,7 @@ import type { LightboxItem } from "../media/Lightbox.tsx";
 import { LightboxViewer } from "../media/Lightbox.tsx";
 import { MediaEmbed } from "../media/MediaEmbed.tsx";
 import { cn } from "../styles/cn.ts";
-import { CARD_FLAT, CHIP_HOVER, CHIP_TOUCH, META_ROW, PILL, TILE_BADGE } from "../styles/fragments.ts";
+import { CARD_FLAT, CHIP_META, CHIP_META_IDLE, META_ROW, PILL, TILE_BADGE } from "../styles/fragments.ts";
 import { useCacheUrl } from "./CacheUrlProvider.tsx";
 import type { GlobalData, ResultItem } from "./types.ts";
 
@@ -93,7 +93,7 @@ export function Title({ result, globals }: { result: ResultItem; globals: Global
   return (
     <h2 className="line-clamp-1 font-sans text-base font-medium leading-6">
       <ResultLink
-        className="text-ink decoration-accent/50 underline-offset-2 transition-colors dur-fast hover:text-accent hover:underline"
+        className="relative text-ink transition-colors dur-fast hover:text-accent after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:z-10 after:h-px after:bg-current after:opacity-0 after:transition-opacity after:dur-fast hover:after:opacity-100"
         globals={globals}
         result={result}
       >
@@ -174,7 +174,7 @@ export function EnginesLine({ result, leading, compact = false }: EnginesLinePro
   if (engines.length === 0 && !leading) {
     return null;
   }
-  const actionChip = cn(CHIP_TOUCH, CHIP_HOVER, "text-ink-2");
+  const actionChip = cn(CHIP_META, CHIP_META_IDLE, "shrink-0");
   return (
     <div
       className={cn(

@@ -7,15 +7,14 @@ import { Snippet } from "../../elements/Snippet/Snippet.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { formatDate } from "../../lib/format.ts";
 import { cn } from "../../styles/cn.ts";
-import { CHIP_HOVER, CHIP_TOUCH, META_ROW } from "../../styles/fragments.ts";
+import { CHIP_META_OUTLINE, META_ROW } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
 import { EnginesLine, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
 import { InlineCapChips } from "../InlineCapChips.tsx";
 
 export function PackageCard({ result, globals }: CardProps) {
   const t = useZjT();
-  // same slot rhythm as DefaultCard: url / title / meta / content / engines;
-  // secondary links fold into the engines row so no card grows extra rows
+  // slot rhythm follows DefaultCard: url / title / meta / content / tags / links / engines
   const links: Array<{ icon: ReactNode; label: string; url: string }> = [];
   if (result.homepage) {
     links.push({ icon: <ExternalLink className="size-3" />, label: t("homepage"), url: result.homepage });
@@ -84,25 +83,17 @@ export function PackageCard({ result, globals }: CardProps) {
       {result.tags && result.tags.length > 0 ? (
         <InlineCapChips cap={4} items={result.tags} renderItem={(tag) => <Tag size="xs">#{tag}</Tag>} />
       ) : null}
-      <EnginesLine
-        leading={
-          links.length > 0
-            ? links.map((link) => (
-                <a
-                  className={cn(CHIP_TOUCH, CHIP_HOVER, "text-ink-2")}
-                  href={link.url}
-                  key={link.url}
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  {link.icon}
-                  {link.label}
-                </a>
-              ))
-            : null
-        }
-        result={result}
-      />
+      {links.length > 0 ? (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+          {links.map((link) => (
+            <a className={CHIP_META_OUTLINE} href={link.url} key={link.url} rel="noreferrer" target="_blank">
+              {link.icon}
+              {link.label}
+            </a>
+          ))}
+        </div>
+      ) : null}
+      <EnginesLine result={result} />
     </ResultArticle>
   );
 }

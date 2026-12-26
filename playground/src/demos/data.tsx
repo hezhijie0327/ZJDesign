@@ -18,6 +18,7 @@ import {
   FollowUp,
   GroupAvatar,
   HtmlPreview,
+  LightboxRoot,
   List,
   MathFormula,
   Meta,
@@ -231,9 +232,22 @@ export function TagDemo() {
 }
 
 export function QRCodeDemo() {
+  const { t } = useT();
   return (
     <DemoCard>
-      <QRCode value="https://zj.design" />
+      <p className="mb-4 text-xs text-ink-3">{t("demo.data.qrCodeLightboxNote")}</p>
+      <LightboxRoot>
+        <div className="flex flex-wrap items-center gap-8">
+          <figure className="m-0 flex w-40 flex-col items-center gap-2">
+            <QRCode lightbox value="https://zj.design" />
+            <figcaption className="font-mono text-xs text-ink-3">zj.design · 128px</figcaption>
+          </figure>
+          <figure className="m-0 flex w-40 flex-col items-center gap-2">
+            <QRCode bg="white" color="black" lightbox margin={4} size={160} value="https://github.com/hezhijie0327" />
+            <figcaption className="font-mono text-xs text-ink-3">github.com · 160px</figcaption>
+          </figure>
+        </div>
+      </LightboxRoot>
     </DemoCard>
   );
 }

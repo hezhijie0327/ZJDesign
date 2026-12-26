@@ -148,6 +148,8 @@ export const enDisplay = {
   "demo.data.comparisonTableDesc": "Feature × product matrix; check/cross discs, recommended column tinted.",
   "demo.data.proTableDesc": "Table + sortable headers + client pagination.",
   "demo.data.tagDesc": "Single chip with the close token.",
+  "demo.data.qrCodeLightboxNote":
+    "QR codes with the lightbox prop join the surrounding LightboxRoot gallery — click either code to open the zoomable vector viewer and page between them.",
   "demo.data.qrCodeDesc": "Ink-on-paper square code (uqr), token-colored.",
   "demo.data.groupAvatarDesc": "Stacked avatar cluster with the +N tail; the agent disc beside it.",
   "demo.data.faviconDesc":

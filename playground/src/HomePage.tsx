@@ -24,7 +24,7 @@ import {
   ViewAllLink,
 } from "@hezhijie0327/zjdesign";
 import { FamilyMark, type FamilyMarkKey, Wordmark } from "@hezhijie0327/zjdesign/brand";
-import { jumpToSection, type ThemeStyle, usePointerSheen } from "@hezhijie0327/zjdesign/hooks";
+import { jumpToSection } from "@hezhijie0327/zjdesign/hooks";
 import { LocaleProvider, useZjT, ZJ_EN, type ZjLocale } from "@hezhijie0327/zjdesign/i18n";
 import { StoryBar } from "@hezhijie0327/zjdesign/layout";
 import { PaperSheet } from "@hezhijie0327/zjdesign/paper";
@@ -43,7 +43,6 @@ import {
   ArrowUpRight,
   Box,
   ChevronDown,
-  ChevronRight,
   Feather,
   Globe2,
   Grid3x3,
@@ -64,8 +63,6 @@ import type { StringKey } from "./lib/i18n/en.ts";
 import { useT } from "./lib/i18n.tsx";
 
 export interface HomePageProps {
-  themeStyle: ThemeStyle;
-  onThemeChange: (style: ThemeStyle) => void;
   onOpenSearch: () => void;
 }
 
@@ -390,14 +387,13 @@ function FeaturedWorkGrid() {
   );
 }
 
-export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePageProps) {
-  const { t, lang, setPref } = useT();
+export function HomePage({ onOpenSearch }: HomePageProps) {
+  const { t, lang } = useT();
   const heroRef = useRef<HTMLDivElement>(null);
   const [volume, setVolume] = useState(68);
   const [autoTune, setAutoTune] = useState(true);
   const [activeTool, setActiveTool] = useState("cursor");
   const [previewLocale, setPreviewLocale] = useState<ZjLocale>(lang === "zh" ? "zh-CN" : "en");
-  const consoleSheen = usePointerSheen<HTMLDivElement>();
 
   const [seriesIdx, setSeriesIdx] = useState(0);
   const [running, setRunning] = useState(false);
@@ -521,12 +517,6 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
         <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4">
           <Hero
             className="py-12 sm:py-16"
-            eyebrow={
-              <span className="inline-flex flex-wrap items-center justify-center gap-2.5">
-                <FamilyMark product="design" size={22} />
-                <span>{t("landing.eyebrow")}</span>
-              </span>
-            }
             title={
               <>
                 <span className="block">{t("landing.heroLine1")}</span>
@@ -552,57 +542,12 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
                   <Search aria-hidden="true" className="size-4" />
                   {t("landing.ctaSearch")}
                 </Button>
-                <a
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-hover"
-                  href="#/i18n/lab"
-                >
-                  {t("landing.ctaI18n")}
-                  <ChevronRight aria-hidden="true" className="size-4" />
-                </a>
               </>
             }
           />
 
-          {/* Live theme & language quick console + stats strip */}
-          <div
-            className={cn(
-              GLASS_SHEEN,
-              "mx-auto mt-2 mb-5 flex max-w-4xl flex-wrap items-center justify-center gap-x-6 gap-y-4 rounded-card px-5 py-3.5",
-            )}
-            {...consoleSheen}
-          >
-            <div className="flex items-center gap-2">
-              <span className={META}>{t("landing.themeLabel")}</span>
-              <Segmented
-                label={t("landing.themeLabel")}
-                onChange={(v) => onThemeChange(v as ThemeStyle)}
-                options={[
-                  { value: "light", label: t("ui.themeLight") },
-                  { value: "dark", label: t("ui.themeDark") },
-                  { value: "black", label: t("ui.themeBlack") },
-                  { value: "auto", label: t("ui.themeAuto") },
-                ]}
-                size="sm"
-                value={themeStyle}
-              />
-            </div>
-            <span aria-hidden="true" className="hidden h-5 w-px bg-line sm:block" />
-            <div className="flex items-center gap-2">
-              <span className={META}>{t("landing.langLabel")}</span>
-              <Segmented
-                label={t("landing.langLabel")}
-                onChange={(v) => setPref(v as "en" | "zh")}
-                options={[
-                  { value: "en", label: "EN" },
-                  { value: "zh", label: t("ui.langZhShort") },
-                ]}
-                size="sm"
-                value={lang}
-              />
-            </div>
-          </div>
-
-          <dl className="mx-auto grid max-w-3xl grid-cols-2 gap-3 pb-12 text-center sm:grid-cols-4">
+          {/* Hero summary stats */}
+          <dl className="mx-auto grid w-full max-w-3xl grid-cols-2 gap-3 pb-4 text-center sm:grid-cols-4">
             {[
               { value: String(FLAT_DEMOS.length), label: t("landing.statPages") },
               { value: String(totalCoveredTokens), label: t("landing.statComponents") },
@@ -962,6 +907,7 @@ export function HomePage({ themeStyle, onThemeChange, onOpenSearch }: HomePagePr
           <section className="scroll-mt-24 py-0">
             <h2 className="mb-8 font-serif text-2xl font-bold text-ink">{t("landing.foundationsTitle")}</h2>
             <Features
+              columns={4}
               items={[
                 { icon: <Layers />, title: t("home.phi.tokensTitle"), description: t("home.phi.tokensDesc") },
                 { icon: <Feather />, title: t("home.phi.paperTitle"), description: t("home.phi.paperDesc") },

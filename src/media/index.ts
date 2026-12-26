@@ -15,6 +15,8 @@ export type { MediaEmbedProps } from "./MediaEmbed.tsx";
 export { MediaEmbed } from "./MediaEmbed.tsx";
 export type { MediaTileProps } from "./MediaTile.tsx";
 export { MediaTile } from "./MediaTile.tsx";
+export type { ModelFormat, ModelViewerProps } from "./ModelViewer.tsx";
+export { ModelViewer } from "./ModelViewer.tsx";
 export type { MonitorFrameProps } from "./MonitorFrame.tsx";
 export { MonitorFrame } from "./MonitorFrame.tsx";
 export type { ProgressiveImageProps } from "./ProgressiveImage.tsx";

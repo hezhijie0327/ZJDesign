@@ -249,9 +249,9 @@ describe("conv-ai: InlineCiteText code safety & AiCitationMarker panel semantics
     expect(ext).not.toBeNull();
     expect(ext?.querySelector("svg.lucide-external-link")).not.toBeNull();
     expect(ext?.querySelector("svg.lucide-arrow-up-right")).toBeNull();
-    const buttons = screen.getAllByRole("button", { name: "Go to source 3" });
-    expect(buttons.length).toBe(2);
-    fireEvent.click(buttons[1] as HTMLButtonElement);
+    // The duplicate text jump pill is retired: panel carries only the icon link, trigger chip jumps on click
+    expect(screen.getAllByRole("button", { name: "Go to source 3" })).toHaveLength(1);
+    fireEvent.click(chip);
     expect(onCite).toHaveBeenCalledWith(3);
   });
 });

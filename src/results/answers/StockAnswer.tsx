@@ -151,7 +151,7 @@ export function StockAnswer({
     <div>
       {/* header: company name primary, exchange:ticker as the quiet identity */}
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="text-xl font-semibold text-ink">{d.name}</h3>
+        <h3 className="text-lg font-semibold text-ink">{d.name}</h3>
         <span className="font-mono text-sm text-ink-2">
           {d.exchange}:{d.symbol}
         </span>
@@ -164,9 +164,9 @@ export function StockAnswer({
       ) : null}
 
       {/* price hero: selectable price + explicit adjacent CopyButton */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
         <div className="group inline-flex items-center gap-1.5">
-          <span className={cn("font-semibold tabular-nums text-ink", compact ? "text-2xl" : "text-4xl")}>
+          <span className={cn("font-semibold tabular-nums text-ink", compact ? "text-xl" : "text-3xl")}>
             {d.price ?? "–"}
           </span>
           <CopyButton
@@ -188,7 +188,7 @@ export function StockAnswer({
 
       {/* range selector: native <button aria-pressed> selection pills */}
       {!compact && Object.keys(ranges).length > 0 ? (
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
           {RANGES.filter((key) => (ranges[key]?.candles.length ?? 0) > 1).map((key) => (
             <Button
               aria-pressed={key === range}
@@ -214,7 +214,7 @@ export function StockAnswer({
 
       {/* chart with hover + keyboard crosshair */}
       {!compact && candles.length > 0 ? (
-        <div className="mt-3">
+        <div className="mt-2.5">
           <div
             role="slider"
             aria-label={d.name}
@@ -226,7 +226,7 @@ export function StockAnswer({
             }
             aria-describedby={hover !== null && candles[hover] ? tooltipId : undefined}
             tabIndex={0}
-            className="relative h-52 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+            className="relative h-40 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
             onKeyDown={onChartKeyDown}
             onPointerLeave={() => {
               setHover(null);
@@ -339,7 +339,14 @@ export function StockAnswer({
       ) : null}
 
       {/* statistics ledger */}
-      {stats.length > 0 ? <Descriptions bordered={false} className="mt-4 gap-x-6" columns={3} items={stats} /> : null}
+      {stats.length > 0 ? (
+        <Descriptions
+          bordered={false}
+          className="mt-3 gap-x-4 gap-y-0 [&>div]:px-0 [&>div]:py-1.5"
+          columns={3}
+          items={stats}
+        />
+      ) : null}
     </div>
   );
 }

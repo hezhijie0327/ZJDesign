@@ -818,15 +818,19 @@ export function AiBrowsePartsDemo() {
         <DemoRow label={t("demo.ai.mirrorPartsLabel")}>
           <div className="space-y-4">
             <div className="overflow-hidden rounded-card border border-line bg-surface-2/40">
-              <DemoSessionMenu
-                activeId={sessionId}
-                entries={entries}
-                onPick={(id) => {
-                  setSessionId(id);
-                  setLastAction(`session -> ${id}`);
-                }}
-              />
-              <PageTabs onClose={closePageTab} onPick={pickPageTab} tabs={pageTabs} />
+              <div className="flex items-start justify-between gap-2 border-b border-line/60">
+                <PageTabs className="min-w-0 flex-1 pb-1" onClose={closePageTab} onPick={pickPageTab} tabs={pageTabs} />
+                <div className="flex shrink-0 items-center pe-2 pt-1.5">
+                  <DemoSessionMenu
+                    activeId={sessionId}
+                    entries={entries}
+                    onPick={(id) => {
+                      setSessionId(id);
+                      setLastAction(`session -> ${id}`);
+                    }}
+                  />
+                </div>
+              </div>
               <BrowserToolbar
                 editable={editableToolbar}
                 send={sendToolbarAction}

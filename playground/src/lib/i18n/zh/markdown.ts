@@ -87,6 +87,7 @@ export const zhMarkdown = {
   "demo.markdown.geoLabel": "GeoBlock（world-atlas 世界底图投影与纯矢量模式）",
   "demo.markdown.geoMapCaption": "geojson（经纬度城市点与多边形叠加世界底图）",
   "demo.markdown.geoVectorCaption": "geojson-nobasemap（纯矢量几何投影）",
+  "demo.markdown.codeWrapLabel": "自动换行",
   "demo.markdown.highlightLabel": "Shiki 语法高亮",
   "demo.markdown.labControlsLabel": "突发流式生产者控制",
   "demo.markdown.labNote":

@@ -15,10 +15,10 @@ function engineLabel(engine: string | undefined): string {
 }
 
 /**
- * The AI surfaces' Direct Answer card: a warm gold-tinted paper shell with
- * the Direct Answer identity header and the plugin engine badge over the
- * compact AnswerSurface body (ivory inner cells sit crisply on the gold
- * ground). Shared by the search_web tool fold and the rail's answer
+ * The AI surfaces' Direct Answer card: an ivory paper shell with a warm gold
+ * hairline, the Direct Answer identity header and the plugin engine badge over
+ * the compact AnswerSurface body (recessed `--bg` inner cells sit crisply on
+ * the ivory ground). Shared by the search_web tool fold and the rail's answer
  * source card so a direct answer carries ONE visual identity everywhere.
  */
 export function DirectAnswerCard({

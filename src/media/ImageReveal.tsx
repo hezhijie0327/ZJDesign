@@ -61,6 +61,7 @@ export function mountImageReveal(container: HTMLElement, label: string): () => v
     if (
       !isDark() ||
       img.closest(".deck-embed") ||
+      img.closest("[data-model-viewer]") ||
       img.closest("button") ||
       img.closest("[data-media-failed]") ||
       !chip

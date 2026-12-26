@@ -327,7 +327,7 @@ section mark::before {
   bottom: calc((100% - 1em) / 2 - 0.02em);
   inset-inline: -0.22em;
   height: 0.26em;
-  background: var(--accent-soft);
+  background: var(--highlight-bg);
   clip-path: polygon(
     0 14%,
     6% 4%,

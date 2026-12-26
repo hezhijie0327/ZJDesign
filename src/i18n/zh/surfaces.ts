@@ -76,6 +76,11 @@ export const zhSurfaces = {
   "dossier.yearUnit": "年",
 
   // Virtual keyboard
+  model_viewer_label: "3D 模型",
+  model_viewer_load: "加载 3D 预览",
+  model_viewer_reset: "重置视角",
+  model_viewer_expand: "在灯箱中放大",
+  model_viewer_failed: "3D 预览不可用",
   "keyboard.title": "虚拟键盘",
   "keyboard.close": "关闭",
 

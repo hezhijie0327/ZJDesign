@@ -121,6 +121,7 @@ export const zhTitles = {
   "demoTitle.markdown.reader": "阅读视图与目录",
   "demoTitle.markdown.toc": "目录组件",
   "demoTitle.media.audio": "音频播放器",
+  "demoTitle.media.modelViewer": "三维模型查看器",
   "demoTitle.media.video": "视频播放器",
   "demoTitle.media.monitorFrame": "监视器框",
   "demoTitle.media.embed": "网页嵌入",

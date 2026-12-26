@@ -8,8 +8,9 @@
    this points at node_modules/@hezhijie0327/zjdesign/dist). */
 @source "../../src";
 
-/* Ink-plate variant of the deck template marker strip: the paper-tier soft
-   gold washes out on the dark plate, so the strip goes translucent gold. */
+/* Ink-plate variant of the deck template marker strip: a translucent warm
+   accent-strong wash stays visible behind light plate-ink type on the dark
+   plate without diluting its contrast. */
 .slide-plate .mark-highlight::before {
-  background: rgb(245 200 76 / 0.26);
+  background: color-mix(in srgb, var(--accent-strong) 34%, transparent);
 }

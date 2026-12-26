@@ -93,21 +93,21 @@ describe("Popover glass portal and props", () => {
     document.body.appendChild(host);
     try {
       const { rerender } = render(<PopoverHarness open container={host} />);
-      const inHost = screen.getByText("panel content");
-      expect(inHost.parentElement).toBe(host);
+      const shell = screen.getByText("panel content").closest(".fixed") as HTMLElement;
+      expect(shell.parentElement).toBe(host);
 
       rerender(<PopoverHarness open={false} container={host} />);
       // exit presence keeps it mounted for the 150ms --dur-fast window
-      expect(inHost.parentElement).toBe(host);
-      expect(inHost.className).toContain("animate-glass-out");
-      expect(inHost.className).toContain("pointer-events-none");
+      expect(shell.parentElement).toBe(host);
+      expect(shell.className).toContain("animate-glass-out");
+      expect(shell.className).toContain("pointer-events-none");
       cleanup();
     } finally {
       host.remove();
     }
 
     render(<PopoverHarness open />);
-    expect(screen.getByText("panel content").parentElement).toBe(document.body);
+    expect(screen.getByText("panel content").closest(".fixed")?.parentElement).toBe(document.body);
   });
 
   it("applies matchAnchorWidth width style and strong glass by default", () => {
@@ -116,7 +116,7 @@ describe("Popover glass portal and props", () => {
       return new DOMRect(0, 0, 320, 160);
     });
     render(<PopoverHarness open matchAnchorWidth />);
-    const panel = screen.getByText("panel content");
+    const panel = screen.getByText("panel content").closest(".fixed") as HTMLElement;
     expect(panel.style.width).toBe("240px");
     expect(panel.className).toContain("bg-glass-strong");
     expect(panel.className).toContain("animate-glass-in");
@@ -125,7 +125,7 @@ describe("Popover glass portal and props", () => {
 
   it("supports variant='glass' optical glass shells", () => {
     render(<GlassHarness />);
-    const panel = screen.getByText("glass body");
+    const panel = screen.getByText("glass body").closest(".fixed") as HTMLElement;
     expect(panel.id).toBe("pop-glass");
     expect(panel.className).toContain("bg-glass");
     expect(panel.className).not.toContain("bg-glass-strong");

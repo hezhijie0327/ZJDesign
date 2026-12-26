@@ -3,6 +3,10 @@ export const enMedia = {
   "demo.media.fallbackImage": "The failed-tile ladder: a dead source degrades to the glyph tile.",
   "demo.media.progressiveImage": "Thumbnail first, the full image on decode.",
   "demo.media.imageReveal": "The night-tier reveal chip re-dispatches the figure's own click.",
+  "demo.media.modelViewer":
+    "Lazy three.js orbit stage for glTF/GLB, STL and OBJ with poster gate and Lightbox preview.",
+  "demo.media.modelViewerNote":
+    "Drag to orbit, scroll to zoom, or open the lightbox for a large 3D stage. three stays an optional lazy peer.",
   "demo.media.mediaTile": "The review/picker wall cell: square thumb, failed-tile fallback, film mark, selection ring.",
   "demo.print.printButton": "PrintButton targets the data-print-source region.",
   "demo.print.exportActions": "The export row: copy-to-clipboard and print.",

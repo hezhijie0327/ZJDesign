@@ -27,7 +27,7 @@ function shapeOpts(s: ShapeStyle) {
     rectRadius: s.radius !== undefined ? inch(s.radius) : undefined,
     rotate: s.rotate,
     shadow: s.shadow
-      ? { type: "outer" as const, color: "201D17", blur: 7, offset: 2, angle: 90, opacity: 0.13 }
+      ? { type: "outer" as const, color: hex("ink"), blur: 7, offset: 2, angle: 90, opacity: 0.13 }
       : undefined,
   };
 }
@@ -160,7 +160,7 @@ function drawEl(pptx: PptxGenJS, slide: ReturnType<PptxGenJS["addSlide"]>, el: D
       rectRadius: inch(6),
       fill: { color: hex(el.fill ?? "surface") },
       line: { color: DECK_HEX.line, width: 0.75 },
-      shadow: { type: "outer", color: "201D17", blur: 9, offset: 3, angle: 90, opacity: 0.2 },
+      shadow: { type: "outer", color: hex("ink"), blur: 9, offset: 3, angle: 90, opacity: 0.2 },
     });
     // serrated top/bottom edges: small paper teeth biting outward
     for (let k = 0; k < teeth; k++) {
@@ -294,7 +294,7 @@ function decorObject(el: DeckEl): MasterObject {
         : { type: "none" },
       rectRadius: s.radius !== undefined ? inch(s.radius) : undefined,
       rotate: s.rotate,
-      shadow: s.shadow ? { type: "outer", color: "201D17", blur: 7, offset: 2, angle: 90, opacity: 0.13 } : undefined,
+      shadow: s.shadow ? { type: "outer", color: hex("ink"), blur: 7, offset: 2, angle: 90, opacity: 0.13 } : undefined,
     },
   };
 }
@@ -345,19 +345,19 @@ const BODY_BOX: Record<string, { x: number; y: number; w: number; h: number } | 
 function injectTheme(xml: string): string {
   const clrScheme =
     '<a:clrScheme name="ZJDesign">' +
-    '<a:dk1><a:srgbClr val="201D17"/></a:dk1>' +
-    '<a:lt1><a:srgbClr val="FAF9F6"/></a:lt1>' +
-    '<a:dk2><a:srgbClr val="201D17"/></a:dk2>' +
-    '<a:lt2><a:srgbClr val="F1EFE8"/></a:lt2>' +
-    '<a:accent1><a:srgbClr val="F5C84C"/></a:accent1>' +
-    '<a:accent2><a:srgbClr val="8C6800"/></a:accent2>' +
-    '<a:accent3><a:srgbClr val="6E7B8F"/></a:accent3>' +
-    '<a:accent4><a:srgbClr val="4D8A5F"/></a:accent4>' +
-    '<a:accent5><a:srgbClr val="B4635A"/></a:accent5>' +
-    '<a:accent6><a:srgbClr val="8A6A9E"/></a:accent6>' +
-    '<a:hlink><a:srgbClr val="8C6800"/></a:hlink>' +
-    '<a:folHlink><a:srgbClr val="716C61"/></a:folHlink>' +
-    "</a:clrScheme>";
+    `<a:dk1><a:srgbClr val="${DECK_HEX.ink}"/></a:dk1>` +
+    `<a:lt1><a:srgbClr val="${DECK_HEX.bg}"/></a:lt1>` +
+    `<a:dk2><a:srgbClr val="${DECK_HEX.ink}"/></a:dk2>` +
+    `<a:lt2><a:srgbClr val="${DECK_HEX["surface-2"]}"/></a:lt2>` +
+    `<a:accent1><a:srgbClr val="${DECK_HEX.gold}"/></a:accent1>` +
+    `<a:accent2><a:srgbClr val="${DECK_HEX.accent}"/></a:accent2>` +
+    `<a:accent3><a:srgbClr val="${DECK_HEX.slate}"/></a:accent3>` +
+    `<a:accent4><a:srgbClr val="${DECK_HEX.ok}"/></a:accent4>` +
+    `<a:accent5><a:srgbClr val="${DECK_HEX.rust}"/></a:accent5>` +
+    `<a:accent6><a:srgbClr val="${DECK_HEX.plum}"/></a:accent6>` +
+    `<a:hlink><a:srgbClr val="${DECK_HEX.accent}"/></a:hlink>` +
+    `<a:folHlink><a:srgbClr val="${DECK_HEX["ink-3"]}"/></a:folHlink>`;
+  ("</a:clrScheme>");
   const fontScheme =
     '<a:fontScheme name="ZJDesign">' +
     '<a:majorFont><a:latin typeface="Georgia"/><a:ea typeface="宋体"/><a:cs typeface=""/></a:majorFont>' +

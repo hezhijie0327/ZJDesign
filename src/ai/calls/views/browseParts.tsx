@@ -6,6 +6,7 @@ import {
   Camera,
   Check,
   ChevronsUpDown,
+  CircleDot,
   ExternalLink,
   FileDown,
   Globe,
@@ -13,6 +14,7 @@ import {
   Hourglass,
   Keyboard,
   Layers,
+  Link2,
   ListChecks,
   ListTree,
   LogOut,
@@ -22,7 +24,11 @@ import {
   Paperclip,
   Pointer,
   QrCode,
+  SlidersHorizontal,
   Smartphone,
+  SquareCheck,
+  TextCursorInput,
+  ToggleRight,
 } from "lucide-react";
 import { Badge } from "../../../atoms/Badge/Badge.tsx";
 import { CopyButton } from "../../../elements/CopyButton/CopyButton.tsx";
@@ -108,9 +114,23 @@ export function LocationLine({ page }: { page: { url: string; title: string } })
   );
 }
 
+const ROLE_ICONS: Record<string, LucideIcon> = {
+  button: MousePointerClick,
+  checkbox: SquareCheck,
+  combobox: ChevronsUpDown,
+  link: Link2,
+  radio: CircleDot,
+  searchbox: TextCursorInput,
+  slider: SlidersHorizontal,
+  switch: ToggleRight,
+  textbox: TextCursorInput,
+};
+
 /** Session interactive-element outline (untrusted page text rendered as
- *  plain runs). `pe-10` clearance preserved via `cn` so outline text never
- *  scrolls under the always-visible corner `CopyButton`. */
+ *  plain runs): structured roster — accent ref chip, icon + mono role column,
+ *  medium-ink name, parsed iframe group bands, and a page context line.
+ *  `pe-10` clearance preserved via `cn` so outline text never scrolls under
+ *  the always-visible corner `CopyButton`. */
 export function BrowserOutline({ snapshot, t }: { snapshot: string; t: ToolRowProps["t"] }) {
   const lines = snapshot.split("\n");
   const rows = lines.filter((line) => /^(?:f\d+)?e\d+\t/.test(line));
@@ -119,29 +139,66 @@ export function BrowserOutline({ snapshot, t }: { snapshot: string; t: ToolRowPr
   }
   return (
     <div className="group relative">
-      <div className={cn(READ_PANE, "mt-1 max-h-56 space-y-0.5 overflow-y-auto overscroll-contain p-1.5 pe-10")}>
+      <div
+        className={cn(
+          READ_PANE,
+          "mt-1 max-h-64 space-y-0.5 overflow-y-auto overscroll-contain p-1.5 pe-10 leading-normal",
+        )}
+      >
         {lines.map((line, i) => {
-          if (line.startsWith("-- frame ")) {
+          const trimmed = line.trim();
+          if (!trimmed) return null;
+          if (trimmed.startsWith("-- frame ")) {
+            const m = /^-- frame (\S+)(?:\s+\((.*)\))?$/.exec(trimmed);
+            const frameId = m?.[1] ?? trimmed;
+            const frameUrl = m?.[2] ?? "";
             return (
-              <p className={cn(META, "px-1 pt-1")} dir="auto" key={`f${i}`}>
-                {line.trim()}
-              </p>
+              <div
+                className="mt-2 flex min-w-0 items-center gap-2 border-t border-line/70 px-1.5 pt-2 pb-0.5 first:mt-0 first:border-t-0 first:pt-0.5"
+                key={`frame-${i}`}
+              >
+                <Layers aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+                <span className="shrink-0 font-mono text-xs font-medium text-ink-2">{frameId}</span>
+                {frameUrl ? (
+                  <span className="min-w-0 flex-1 truncate font-mono text-micro text-ink-3" dir="auto" title={frameUrl}>
+                    {frameUrl}
+                  </span>
+                ) : null}
+              </div>
             );
           }
           const parts = line.split("\t");
           if (parts.length < 3 || !/^(?:f\d+)?e\d+$/.test(parts[0] ?? "")) {
-            return null;
+            return (
+              <div className="mb-1 flex min-w-0 items-center gap-1.5 px-1.5 text-xs text-ink-3" key={`ctx-${i}`}>
+                <Globe aria-hidden="true" className="size-3.5 shrink-0" />
+                <span className="min-w-0 flex-1 truncate" dir="auto" title={trimmed.replace(/^Page:\s*/, "")}>
+                  {trimmed.replace(/^Page:\s*/, "")}
+                </span>
+              </div>
+            );
           }
           const ref = parts[0] ?? "";
           const role = parts[1] ?? "";
+          const name = parts.slice(2).join(" ");
+          const RoleIcon = ROLE_ICONS[role] ?? ListTree;
           return (
-            <div className="flex min-w-0 items-center gap-2 text-xs" key={`${ref}-${i}`}>
-              <Badge mono size="xs" tone="accent">
+            <div
+              className={cn(
+                "flex min-w-0 items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-surface/80",
+                /^f\d+e/.test(ref) && "ms-3 border-s border-line/50 ps-2.5",
+              )}
+              key={`${ref}-${i}`}
+            >
+              <Badge className="min-w-11 shrink-0 justify-center" mono size="xs" tone="accent">
                 {ref}
               </Badge>
-              <span className="w-20 shrink-0 truncate font-mono text-xs text-ink-3">{role}</span>
-              <span className="min-w-0 flex-1 truncate text-control text-ink-2" dir="auto">
-                {parts.slice(2).join(" ")}
+              <span className="flex w-22 shrink-0 items-center gap-1.5 text-ink-3" title={role}>
+                <RoleIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                <span className="truncate font-mono text-xs">{role}</span>
+              </span>
+              <span className="min-w-0 flex-1 truncate text-xs font-medium text-ink" dir="auto" title={name}>
+                {name}
               </span>
             </div>
           );

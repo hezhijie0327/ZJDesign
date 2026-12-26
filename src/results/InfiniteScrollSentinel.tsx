@@ -5,7 +5,6 @@ import { useEffect, useRef } from "react";
 import { Button } from "../atoms/Button/Button.tsx";
 import { Divider } from "../atoms/Divider/Divider.tsx";
 import { Spinner } from "../atoms/Spinner/Spinner.tsx";
-import { Alert } from "../elements/Alert/Alert.tsx";
 import { useInView } from "../hooks/useInView.ts";
 import { useZjT } from "../i18n/context.tsx";
 import { cn } from "../styles/cn.ts";
@@ -47,17 +46,12 @@ export function InfiniteScrollSentinel({
           <Divider label={t("infinite.end")} />
         </div>
       ) : error ? (
-        <Alert
-          actions={
-            <Button onClick={() => onNextRef.current()} size="sm" variant="outline">
-              {t("chat.retry")}
-            </Button>
-          }
-          className="rounded-card px-4 py-3 text-xs"
-          tone="danger"
-        >
-          {t("error_loading_next_page")}
-        </Alert>
+        <div className="flex flex-col items-center justify-center gap-2.5 py-4 text-center text-xs" role="alert">
+          <span className="text-danger">{t("error_loading_next_page")}</span>
+          <Button onClick={() => onNextRef.current()} size="sm" variant="outline">
+            {t("chat.retry")}
+          </Button>
+        </div>
       ) : loading ? (
         <div className="flex items-center justify-center gap-2 py-5 text-xs text-ink-3" role="status">
           <Spinner className="text-accent-strong" size={4} />

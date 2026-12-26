@@ -8,7 +8,7 @@ import { useZjT } from "../../i18n/context.tsx";
 import { AudioPlayer } from "../../media/AudioPlayer.tsx";
 import { VideoPlayer } from "../../media/VideoPlayer.tsx";
 import { cn } from "../../styles/cn.ts";
-import { CHIP_ACCENT_SOFT, META_ROW } from "../../styles/fragments.ts";
+import { CHIP_META_OUTLINE, META_ROW } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
 import { EnginesLine, MediaCollapse, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
 
@@ -68,54 +68,49 @@ export function FileCard({ result, globals }: CardProps) {
           </div>
           {result.abstract_html ? <Snippet className="mt-1.5 max-w-prose" contentHtml={result.abstract_html} /> : null}
           {result.content_html ? <Snippet className="mt-1.5 max-w-prose" contentHtml={result.content_html} /> : null}
-          {result.embedded ? (
-            isMedia ? (
-              result.mtype === "video" ? (
-                <MediaCollapse hideLabel={t("hide_media")} showLabel={t("show_media")}>
-                  {() =>
-                    mediaFailed || !result.embedded ? (
-                      errorLine
-                    ) : (
-                      <div className="max-w-lg [&>div]:my-0">
-                        <VideoPlayer
-                          label={result.title_text || t("play")}
-                          onError={() => setMediaFailed(true)}
-                          poster={result.thumbnail}
-                          src={result.embedded}
-                        />
-                      </div>
-                    )
-                  }
-                </MediaCollapse>
-              ) : mediaFailed ? (
-                errorLine
-              ) : (
-                // audio: inline player bar (preload="metadata" inside AudioPlayer keeps it cheap)
-                <AudioPlayer
-                  className="mt-2 max-w-md"
-                  onError={() => {
-                    setMediaFailed(true);
-                  }}
-                  src={result.embedded}
-                  title={result.title_text || t("play")}
-                />
-              )
+          {result.embedded && isMedia ? (
+            result.mtype === "video" ? (
+              <MediaCollapse hideLabel={t("hide_media")} showLabel={t("show_media")}>
+                {() =>
+                  mediaFailed || !result.embedded ? (
+                    errorLine
+                  ) : (
+                    <div className="max-w-lg [&>div]:my-0">
+                      <VideoPlayer
+                        label={result.title_text || t("play")}
+                        onError={() => setMediaFailed(true)}
+                        poster={result.thumbnail}
+                        src={result.embedded}
+                      />
+                    </div>
+                  )
+                }
+              </MediaCollapse>
+            ) : mediaFailed ? (
+              errorLine
             ) : (
-              <a
-                className={cn("mt-2", CHIP_ACCENT_SOFT)}
-                download
-                href={result.embedded}
-                rel="noreferrer"
-                target="_blank"
-              >
-                <Download aria-hidden="true" className="size-3.5" />
-                {t("download")}
-              </a>
+              // audio: inline player bar (preload="metadata" inside AudioPlayer keeps it cheap)
+              <AudioPlayer
+                className="mt-2 max-w-md"
+                onError={() => {
+                  setMediaFailed(true);
+                }}
+                src={result.embedded}
+                title={result.title_text || t("play")}
+              />
             )
           ) : null}
-          <EnginesLine result={result} />
         </div>
       </div>
+      {result.embedded && !isMedia ? (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+          <a className={CHIP_META_OUTLINE} download href={result.embedded} rel="noreferrer" target="_blank">
+            <Download aria-hidden="true" className="size-3" />
+            {t("download")}
+          </a>
+        </div>
+      ) : null}
+      <EnginesLine result={result} />
     </ResultArticle>
   );
 }

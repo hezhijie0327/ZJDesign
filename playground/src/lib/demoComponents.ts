@@ -331,6 +331,7 @@ export const DEMO_COMPONENTS: Record<string, readonly string[]> = {
   "results/map-cards": ["results/map:MapCard", "results/map:MapResult"],
   "media/audio": ["AudioPlayer"],
   "media/video": ["VideoPlayer"],
+  "media/model-viewer": ["ModelViewer"],
   "media/monitor-frame": ["MobileSheet", "MonitorFrame"],
   "media/embed": ["MediaEmbed"],
   "media/media-tile": ["MediaTile"],

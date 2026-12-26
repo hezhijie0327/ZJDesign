@@ -623,6 +623,14 @@ export const META_ROW_SWIPE = `flex items-center overflow-x-auto whitespace-nowr
 /** Touch meta chip (engine pills, tappable tag/source chips): min-h-6 keeps
  *  a 24px row height on the 13px `text-control` control floor. Passive
  *  non-touch tags use `CHIP` (12px meta tier). */
+/** Compact 12px meta-row action chip (pairs with `Badge size="xs"` height & type
+ *  on result-card rows — never mixes 13px `CHIP_TOUCH` into 12px meta rows). */
+export const CHIP_META =
+  "inline-flex min-h-5 items-center gap-1 rounded-full px-2 py-0 text-xs leading-4 transition-colors";
+export const CHIP_META_IDLE = "bg-surface-2 text-ink-3 hover:bg-surface hover:text-ink";
+export const CHIP_META_OUTLINE =
+  "inline-flex min-h-5 items-center gap-1 rounded-full border border-line px-2 py-0 text-xs leading-4 text-ink-2 transition-colors hover:border-accent-strong/40 hover:text-accent";
+
 export const CHIP_TOUCH =
   "inline-flex min-h-6 items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-control transition-colors";
 

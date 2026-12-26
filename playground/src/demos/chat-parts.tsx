@@ -1,5 +1,13 @@
-import { Avatar, Badge, Button, IconButton, Kbd, Tag, Textarea } from "@hezhijie0327/zjdesign";
-import { Bubble, ChatHeader, ComposerShell, SendButton, type SendKeyBehavior } from "@hezhijie0327/zjdesign/chat";
+import { Avatar, Badge, Button, IconButton, Kbd, Textarea } from "@hezhijie0327/zjdesign";
+import {
+  Bubble,
+  type ChatAttachment,
+  ChatAttachments,
+  ChatHeader,
+  ComposerShell,
+  SendButton,
+  type SendKeyBehavior,
+} from "@hezhijie0327/zjdesign/chat";
 import { cn, META, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { Mic, MoreHorizontal, Paperclip, Plus, Settings, Smile, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -15,7 +23,19 @@ interface ChatLine {
   role: "user" | "assistant";
   kind: LineKind;
   text: string;
+  attachments?: ChatAttachment[];
 }
+
+const INITIAL_ATTACHMENTS: ChatAttachment[] = [
+  { id: "att-seed-img", name: "paper-photo.webp", src: "/media/paper-photo.webp", type: "image" },
+  { id: "att-seed-md", name: "design-tokens.md", type: "file" },
+];
+
+const ATTACH_POOL: Array<Pick<ChatAttachment, "name" | "src" | "type">> = [
+  { name: "paper-photo.webp", src: "/media/paper-photo.webp", type: "image" },
+  { name: "tokens-spec.pdf", type: "file" },
+  { name: "design-tokens.md", type: "file" },
+];
 
 const SEED_LINES: ChatLine[] = [
   { id: "seed-assistant", role: "assistant", kind: "seed", text: "" },
@@ -32,7 +52,7 @@ export function ChatPartsShowcaseDemo() {
   const [matrixSendKey, setMatrixSendKey] = useState<SendKeyBehavior>("shift-enter-send");
   const [specimenBusy, setSpecimenBusy] = useState(true);
   const [messages, setMessages] = useState<ChatLine[]>(SEED_LINES);
-  const [chipIds, setChipIds] = useState<string[]>(["design", "brief"]);
+  const [attachments, setAttachments] = useState<ChatAttachment[]>(INITIAL_ATTACHMENTS);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const idCounterRef = useRef(0);
 
@@ -50,12 +70,6 @@ export function ChatPartsShowcaseDemo() {
     if (line.kind === "seedUser") return t("demo.chat.partsSeedUser");
     if (line.kind === "reply") return t("demo.chat.partsMockReply");
     return line.text;
-  };
-
-  const chipLabel = (chipId: string): string => {
-    if (chipId === "design") return t("demo.chat.partsChipDesign");
-    if (chipId === "brief") return t("demo.chat.partsChipBrief");
-    return t("demo.chat.partsChipExtra");
   };
 
   const stopStream = () => {
@@ -78,8 +92,10 @@ export function ChatPartsShowcaseDemo() {
     const userId = `user-${idCounterRef.current}`;
     idCounterRef.current += 1;
     const replyId = `reply-${idCounterRef.current}`;
-    setMessages((prev) => [...prev, { id: userId, role: "user", kind: "typed", text }]);
+    const sentAttachments = attachments.length > 0 ? attachments : undefined;
+    setMessages((prev) => [...prev, { attachments: sentAttachments, id: userId, kind: "typed", role: "user", text }]);
     setDraft("");
+    setAttachments([]);
     setInvalid(false);
     setStreaming(true);
     timerRef.current = setTimeout(() => {
@@ -94,11 +110,16 @@ export function ChatPartsShowcaseDemo() {
     setDraft("");
     setInvalid(false);
     setMessages(SEED_LINES);
+    setAttachments(INITIAL_ATTACHMENTS);
   };
 
   const addChip = () => {
     idCounterRef.current += 1;
-    setChipIds((prev) => [...prev, `extra-${idCounterRef.current}`]);
+    const n = idCounterRef.current;
+    const tpl = ATTACH_POOL[n % ATTACH_POOL.length] ?? ATTACH_POOL[0];
+    if (!tpl) return;
+    const name = tpl.name.includes(".") ? tpl.name.replace(/(\.[^.]+)$/, `-${n}$1`) : `${tpl.name}-${n}`;
+    setAttachments((prev) => [...prev, { ...tpl, id: `att-${n}`, name }]);
   };
 
   const sendLabels = { send: t("demo.chat.partsSend"), stop: t("demo.chat.partsStop") };
@@ -148,13 +169,16 @@ export function ChatPartsShowcaseDemo() {
             />
             <div className="flex min-h-48 flex-col gap-3 p-4">
               {messages.map((line) => (
-                <div className={line.role === "user" ? "flex justify-end" : "flex justify-start"} key={line.id}>
+                <div className={cn("flex flex-col", line.role === "user" ? "items-end" : "items-start")} key={line.id}>
                   <Bubble
                     placement={line.role === "user" ? "end" : "start"}
                     tone={line.role === "user" ? "accent" : "paper"}
                   >
                     {lineText(line)}
                   </Bubble>
+                  {line.attachments?.length ? (
+                    <ChatAttachments className="mt-1.5 w-full max-w-xs" items={line.attachments} />
+                  ) : null}
                 </div>
               ))}
             </div>
@@ -162,21 +186,13 @@ export function ChatPartsShowcaseDemo() {
               <ComposerShell
                 error={invalid ? t("demo.chat.partsEmptyError") : undefined}
                 header={
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {chipIds.map((chipId) => (
-                      <Tag
-                        accent={chipId === "design" || chipId === "brief"}
-                        icon={<Paperclip aria-hidden="true" className="me-1 size-3" />}
-                        key={chipId}
-                        onClose={() => setChipIds((prev) => prev.filter((id) => id !== chipId))}
-                      >
-                        {chipLabel(chipId)}
-                      </Tag>
-                    ))}
-                    {chipIds.length === 0 ? (
-                      <span className="text-xs text-ink-3">{t("demo.chat.partsNoChips")}</span>
-                    ) : null}
-                  </div>
+                  attachments.length > 0 ? (
+                    <ChatAttachments
+                      density="composer"
+                      items={attachments}
+                      onRemove={(_item, index) => setAttachments((prev) => prev.filter((_, i) => i !== index))}
+                    />
+                  ) : undefined
                 }
                 invalid={invalid}
                 onSubmit={sendDraft}

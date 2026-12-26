@@ -43,9 +43,11 @@ export function EventCard({ day, month, title, description, meta, onClick, class
     >
       {/* Date disc carries real day/month info — exposed to AT (never aria-hidden) */}
       <div className="paper-postmark size-14 shrink-0 text-center text-ink">
-        <span className="leading-none">
-          <span className="block font-serif text-lg font-bold text-ink">{day}</span>
-          {month ? <span className="mt-0.5 block font-mono text-micro uppercase text-ink-3">{month}</span> : null}
+        <span className="relative z-10 flex flex-col items-center justify-center px-1.5 text-center">
+          <span className="block font-serif text-lg font-bold leading-none text-ink">{day}</span>
+          {month ? (
+            <span className="mt-0.5 block font-mono text-micro uppercase leading-none text-ink-3">{month}</span>
+          ) : null}
         </span>
       </div>
       <div className="min-w-0 flex-1">

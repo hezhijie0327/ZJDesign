@@ -60,14 +60,15 @@ export interface CommandPaletteProps<T extends CommandPaletteItem = CommandPalet
   className?: string;
 }
 
-/** `<mark>` hit highlight: the ONE family torn gold emphasis strip
- *  (`mark-highlight`), never stacked `bg-highlight` fills. */
+/** Query-hit emphasis: true inline accent-semibold `<mark>` (overrides the
+ *  global `<mark>` `inline-block` + `0.1em` padding strip via utility layer) so
+ *  single-letter hits never split word kerning or leave horizontal gaps. */
 function Highlight({ text, q }: { text: string; q: string }) {
   return (
     <>
       {highlightParts(text, q.trim()).map((part) =>
         part.hit ? (
-          <mark className="mark-highlight" key={part.offset}>
+          <mark className="inline bg-transparent p-0 font-semibold text-accent before:hidden" key={part.offset}>
             {part.text}
           </mark>
         ) : (

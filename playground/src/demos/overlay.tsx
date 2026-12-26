@@ -19,7 +19,7 @@ import {
 } from "@hezhijie0327/zjdesign";
 import { useExitPresence } from "@hezhijie0327/zjdesign/hooks";
 import { cn, DIVIDE_LIST, LIST_ROW, META } from "@hezhijie0327/zjdesign/styles";
-import { Check, Menu, Send, X } from "lucide-react";
+import { Check, ChevronDown, Menu, Send, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
@@ -59,26 +59,58 @@ export function ModalDemo() {
 export function PopoverDemo() {
   const { t } = useT();
   const [open, setOpen] = useState(false);
+  const [openTitled, setOpenTitled] = useState(false);
   const anchorRef = useRef<HTMLButtonElement | null>(null);
+  const anchorTitledRef = useRef<HTMLButtonElement | null>(null);
   return (
     <DemoCard>
-      <div className="relative inline-block">
-        <button
-          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-control"
-          onClick={() => setOpen(true)}
-          ref={anchorRef}
-          type="button"
-        >
-          {t("demo.overlay.popoverTrigger")} <Check aria-hidden="true" className="size-3.5" />
-        </button>
-        <Popover anchorRef={anchorRef} onClose={() => setOpen(false)} open={open}>
-          <div className={DIVIDE_LIST}>
-            <div className={LIST_ROW}>
-              <span className="text-sm">{t("overlay.popoverRow")}</span>
-              <Send aria-hidden="true" className="size-4 text-ink-3" />
+      <div className="flex flex-wrap items-start gap-4">
+        <div className="relative inline-block">
+          <button
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-control"
+            onClick={() => setOpen(true)}
+            ref={anchorRef}
+            type="button"
+          >
+            {t("demo.overlay.popoverTrigger")} <Check aria-hidden="true" className="size-3.5" />
+          </button>
+          <Popover anchorRef={anchorRef} onClose={() => setOpen(false)} open={open}>
+            <div className={DIVIDE_LIST}>
+              <div className={LIST_ROW}>
+                <span className="text-sm">{t("overlay.popoverRow")}</span>
+                <Send aria-hidden="true" className="size-4 text-ink-3" />
+              </div>
             </div>
-          </div>
-        </Popover>
+          </Popover>
+        </div>
+        <div className="relative inline-block">
+          <button
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-control"
+            onClick={() => setOpenTitled(true)}
+            ref={anchorTitledRef}
+            type="button"
+          >
+            {t("overlay.popoverRow")} <ChevronDown aria-hidden="true" className="size-3.5" />
+          </button>
+          <Popover
+            anchorRef={anchorTitledRef}
+            className="w-80 max-w-[calc(100vw-1.5rem)]"
+            onClose={() => setOpenTitled(false)}
+            open={openTitled}
+            title={t("overlay.popoverRow")}
+            variant="strong"
+          >
+            <div className={DIVIDE_LIST}>
+              {["r01", "r02", "r03", "r04", "r05", "r06", "r07", "r08", "r09", "r10"].map((rowId, i) => (
+                <div className={LIST_ROW} key={rowId}>
+                  <span className="text-sm">
+                    {t("overlay.popoverRow")} {i + 1}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </Popover>
+        </div>
       </div>
     </DemoCard>
   );

@@ -13,6 +13,8 @@ export interface QRCodeProps {
   color?: string;
   /** Ground color (default var(--surface)) */
   bg?: string;
+  /** Mark the code for a surrounding LightboxRoot gallery: clicks delegate into the zoomable SVG viewer */
+  lightbox?: boolean;
   className?: string;
 }
 
@@ -25,6 +27,7 @@ export function QRCode({
   margin = 2,
   color = "var(--ink)",
   bg = "var(--surface)",
+  lightbox = false,
   className,
 }: QRCodeProps) {
   const t = useZjT();
@@ -33,7 +36,7 @@ export function QRCode({
     return { cells: r.data, size: r.size };
   }, [value]);
   const total = modules + margin * 2;
-  return (
+  const code = (
     <svg
       aria-label={t("qrcode.label")}
       className={cn("shrink-0", className)}
@@ -50,5 +53,12 @@ export function QRCode({
         ),
       )}
     </svg>
+  );
+  if (!lightbox) return code;
+  // LightboxRoot delegates [data-zjs-figure] and reads its descendant <svg>
+  return (
+    <span aria-label={value} className="inline-flex shrink-0 cursor-zoom-in" data-zjs-figure="" role="group">
+      {code}
+    </span>
   );
 }

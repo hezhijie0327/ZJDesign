@@ -23,7 +23,7 @@ rhythm — dark ink plates (cover / chapter / end) sandwiching light paper conte
    legitimate near-miss is the English phrase "the ZJ design language" (family words,
    not the brand).
 2. **Wordmark**: serif (宋体-class) `ZJDesign` + the gold full stop `.` — the period is
-   colored `#F5C84C` and scales with the wordmark (the family signature). Never a
+   colored `--brand-period` (`#E2A318`) and scales with the wordmark (the family signature). Never a
    rectangle, never a logo image.
 3. **All-caps contexts** drop the space too: `ZJDESIGN SYSTEM`, `ZJBLOG · ZJKVM ·
    ZJSEARCH · ZJSTUDIO`. The bare family prefix `ZJ` stays legal (ghost watermark `ZJ`,
@@ -32,17 +32,23 @@ rhythm — dark ink plates (cover / chapter / end) sandwiching light paper conte
 
 ## Design Tokens (family contract, byte-exact)
 
-| Role                                 | Light                             | Dark                              | Black (OLED)                      |
-| ------------------------------------ | --------------------------------- | --------------------------------- | --------------------------------- |
-| bg                                   | `#FAF9F6`                         | `#1B1A18`                         | `#000000`                         |
-| surface / surface-2                  | `#FFFFFF` / `#F1EFE8`             | `#232120` / `#2C2A27`             | `#0B0B0C` / `#161617`             |
-| line                                 | `#E6E2D7`                         | `#38342F`                         | `#242426`                         |
-| ink / ink-2 / ink-3                  | `#201D17` / `#6B675C` / `#716C61` | `#ECEAE4` / `#A8A399` / `#9B958A` | `#ECECEC` / `#9A9A9A` / `#828282` |
-| accent (text) / strong (fill) / soft | `#8C6800` / `#F5C84C` / `#FAF0CF` | `#FEC843` / `#FEC843` / `#3A3320` | gold unchanged                    |
-| accent-contrast (on gold fill)       | `#241D0E` both tiers              |                                   |                                   |
-| code bg/fg                           | `#FBFAF6` / `#24211A`             | `#0D0B08` / `#E0D9C8`             |                                   |
+| Role                                   | Light      | Dark       | Black (OLED) |
+| -------------------------------------- | ---------- | ---------- | ------------ |
+| bg (`--bg`)                            | `##F6F5F2` | `##161512` | `##000000`   |
+| surface (`--surface`)                  | `##FCFCFA` | `##1F1D19` | `##0B0B0C`   |
+| surface-2 (`--surface-2`)              | `##EFEDE7` | `##2A2722` | `##171614`   |
+| line (`--line`)                        | `##E3E0D8` | `##3C372E` | `##2B2822`   |
+| ink (`--ink`)                          | `##1E1B16` | `##EEE9DE` | `##EEEAE1`   |
+| ink-2 (`--ink-2`)                      | `##5F5A50` | `##B4AEA1` | `##ABA59A`   |
+| ink-3 (`--ink-3`)                      | `##686257` | `##A39D90` | `##969084`   |
+| accent text (`--accent`)               | `##875B06` | `##EBC264` | `##EBC264`   |
+| accent-strong fill (`--accent-strong`) | `##E2B13C` | `##E6B94A` | `##E6B94A`   |
+| accent-soft (`--accent-soft`)          | `##F5EEDB` | `##3B311D` | `##302715`   |
+| marker highlight (`--highlight-bg`)    | `##F5DF9C` | `##4A3D20` | `##44391C`   |
+| accent-contrast (`--accent-contrast`)  | `##241B0D` | `##21180A` | `##21180A`   |
+| code bg (`--code-bg`)                  | `##F6F4EE` | `##12110E` | `##12110E`   |
 
-Chart companions: slate `#6E7B8F`, green `#4D8A5F`, gold `#A8871F`, clay `#A66B4D` (dark
+Chart companions: slate `##6E7B8F`, green `##4D8A5F` (`--chart-green`), gold `##866410` (`--chart-gold`), clay `##A66B4D` (`--chart-clay`) (dark
 tiers brighten — copy from `src/tokens/tokens.css`). Gold is THE accent: one gold main
 series, one gold fill per page, marker-strip per keyword — never a flood.
 
@@ -58,14 +64,14 @@ names, pull quotes) must use **Georgia**.
 The deck lives in `playground/src/deck/` + `playground/src/lib/deckPptx.ts`. Edit the
 spec once; BOTH renderers update — the preview and the .pptx cannot drift.
 
-| File                          | Role                                                                               |
-| ----------------------------- | ---------------------------------------------------------------------------------- |
-| `src/deck/tokens.ts`          | the one color/font table — CSS vars for the preview, light-tier hex for the export |
-| `src/deck/types.ts`           | the SlideSpec element vocabulary (text runs / rect / oval / line / chart / table)  |
-| `src/deck/slides.ts`          | the 14 slides as pure data — copy AND geometry, design px on a 1920×1080 canvas    |
-| `src/deck/SpecStage.tsx`      | React renderer: `SpecStage` (fixed canvas) + `FitStage` (container-scaled)         |
-| `src/lib/deckPptx.ts`         | pptxgenjs exporter (lazy-imported on download; browser-side generation)            |
-| `src/demos/deck-template.tsx` | the demo: stage + thumbnail grid + client-side download                            |
+| File                                     | Role                                                                               |
+| ---------------------------------------- | ---------------------------------------------------------------------------------- |
+| `playground/src/deck/tokens.ts`          | the one color/font table — CSS vars for the preview, light-tier hex for the export |
+| `playground/src/deck/types.ts`           | the SlideSpec element vocabulary (text runs / rect / oval / line / chart / table)  |
+| `playground/src/deck/slides.ts`          | the 14 slides as pure data — copy AND geometry, design px on a 1920×1080 canvas    |
+| `playground/src/deck/SpecStage.tsx`      | React renderer: `SpecStage` (fixed canvas) + `FitStage` (container-scaled)         |
+| `playground/src/lib/deckPptx.ts`         | pptxgenjs exporter (lazy-imported on download; browser-side generation)            |
+| `playground/src/demos/deck-template.tsx` | the demo: stage + thumbnail grid + client-side download                            |
 
 - Spec coordinates are design px: pptx inches = px / 144 (13.33 in canvas), ppt pt =
   px / 2. Colors are `DeckColor` token keys — never raw hex outside `tokens.ts`.
@@ -113,7 +119,7 @@ spec once; BOTH renderers update — the preview and the .pptx cannot drift.
 
 ## Workflow
 
-1. Edit `src/deck/slides.ts` — copy within each box's visual budget, positions in
+1. Edit `playground/src/deck/slides.ts` — copy within each box's visual budget, positions in
    design px; add palette entries ONLY in `tokens.ts`.
 2. Check the preview at `#brand/deck-template` (biome + tsc gate it).
 3. Branding sweep: `grep -rni "zj design"` must return zero in the deliverable.

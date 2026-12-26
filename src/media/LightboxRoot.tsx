@@ -25,6 +25,30 @@ export interface LightboxRootProps {
  *  <img src>'s secure static mode does not render htmlLabels'
  *  foreignObject. Wrap ANY content — a markdown surface, a figure grid —
  *  and every image inside benefits automatically. */
+/** Serialize a figure's <svg> for the lightbox stage with generous intrinsic
+ *  width/height derived from its viewBox ratio (longest edge 960px): small
+ *  intrinsic SVGs (e.g. a 128px QRCode) then open large on the stage, while
+ *  w/h-auto + max-w/max-h-full fit wide figures to the stage by ratio without
+ *  letterboxing the element box. Inline max-width caps from chart libraries
+ *  are cleared on the clone only. */
+function stageSvgMarkup(svg: SVGSVGElement): string {
+  const clone = svg.cloneNode(true) as SVGSVGElement;
+  const vb = (svg.getAttribute("viewBox") ?? "")
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  const ratio = vb.length === 4 && Number(vb[2]) > 0 && Number(vb[3]) > 0 ? Number(vb[3]) / Number(vb[2]) : 1;
+  const longest = 960;
+  const w = ratio <= 1 ? longest : Math.round(longest / ratio);
+  const h = ratio <= 1 ? Math.round(longest * ratio) : longest;
+  clone.setAttribute("width", String(w));
+  clone.setAttribute("height", String(h));
+  clone.style.removeProperty("max-width");
+  clone.style.removeProperty("width");
+  clone.style.removeProperty("height");
+  return clone.outerHTML;
+}
+
 export function LightboxRoot({ children, labels, figures = true, className }: LightboxRootProps) {
   const t = useZjT();
   const ref = useRef<HTMLDivElement | null>(null);
@@ -54,8 +78,8 @@ export function LightboxRoot({ children, labels, figures = true, className }: Li
       if (!(target instanceof Element) || !container.contains(target)) {
         return;
       }
-      if (target.closest("button")) {
-        return; // gallery thumbnails / citation chips keep their own click semantics, out of the lightbox
+      if (target.closest("button") || target.closest("[data-model-viewer]")) {
+        return; // buttons & interactive 3D stages keep their own click semantics, out of the lightbox
       }
       const image = target.closest("img");
       const figure = image ? null : target.closest<HTMLElement>("[data-zjs-figure]");
@@ -66,7 +90,7 @@ export function LightboxRoot({ children, labels, figures = true, className }: Li
       const items: LightboxItem[] = [];
       let index = -1;
       for (const node of container.querySelectorAll(selector)) {
-        if (node.closest("button")) {
+        if (node.closest("button") || node.closest("[data-model-viewer]")) {
           continue;
         }
         if (node instanceof HTMLImageElement) {
@@ -84,7 +108,7 @@ export function LightboxRoot({ children, labels, figures = true, className }: Li
           }
           items.push({
             alt: node.getAttribute("aria-label") ?? "",
-            html: svg.outerHTML,
+            html: stageSvgMarkup(svg),
             kind: "svg",
           });
         }

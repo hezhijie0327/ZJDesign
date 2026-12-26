@@ -75,6 +75,11 @@ export const enSurfaces = {
   "dossier.yearUnit": "years",
 
   // Virtual keyboard
+  model_viewer_label: "3D model",
+  model_viewer_load: "Load 3D preview",
+  model_viewer_reset: "Reset view",
+  model_viewer_expand: "Open in lightbox",
+  model_viewer_failed: "3D preview unavailable",
   "keyboard.title": "Virtual keyboard",
   "keyboard.close": "Close",
 

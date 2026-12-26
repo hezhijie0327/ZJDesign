@@ -1733,6 +1733,14 @@ const RAW_GROUPS: DemoGroup[] = [
         component: demo("media", "MonitorFrameDemo"),
       },
       {
+        id: "model-viewer",
+        title: "ModelViewer",
+        subpath: "./media",
+        titleKey: `demoTitle.media.modelViewer` as StringKey,
+        descKey: "demo.media.modelViewer",
+        component: demo("media", "ModelViewerDemo"),
+      },
+      {
         id: "embed",
         title: "MediaEmbed",
         descKey: "demo.media.embed",

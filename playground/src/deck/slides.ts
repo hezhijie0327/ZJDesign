@@ -136,7 +136,7 @@ export const SLIDES: SlideSpec[] = [
         { font: "mono", size: 18, charSpacing: 0.2 },
       ),
       // marker strip under 琥珀金 (second title line)
-      rect(106, 478, 396, 96, { fill: "soft", alpha: 74, mark: true, rotate: -0.5 }),
+      rect(106, 478, 396, 96, { fill: "highlight", mark: true, rotate: -0.5 }),
       txt(
         132,
         648,
@@ -447,7 +447,7 @@ export const SLIDES: SlideSpec[] = [
                 ]
               : i === 2
                 ? [
-                    rect(x + 69, 442, 260, 74, { fill: "soft", mark: true, rotate: -0.5 }),
+                    rect(x + 69, 442, 260, 74, { fill: "highlight", mark: true, rotate: -0.5 }),
                     txt(x + 34, 430, 331, 80, [{ text: "琥珀金", color: "ink" }], {
                       font: "serif",
                       size: 44,

@@ -39,7 +39,7 @@ describe("monitor & console chrome bricks", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("Popover title mounts a sticky header with close wired to onClose; omitted stays headerless", () => {
+  it("Popover title mounts a fixed header outside the scroller with overflow-hidden shell; omitted stays headerless", () => {
     const onClose = vi.fn();
     const anchor = document.createElement("button");
     document.body.appendChild(anchor);
@@ -49,8 +49,16 @@ describe("monitor & console chrome bricks", () => {
         <p>body</p>
       </Popover>,
     );
-    expect(screen.getByRole("heading", { name: "Keyboard" })).toBeTruthy();
-    expect(screen.getByText("body")).toBeTruthy();
+    const heading = screen.getByRole("heading", { name: "Keyboard" });
+    const bodyText = screen.getByText("body");
+    expect(heading).toBeTruthy();
+    expect(bodyText).toBeTruthy();
+    const scroller = bodyText.closest(".overflow-y-auto") as HTMLElement;
+    expect(scroller).not.toBeNull();
+    expect(scroller.contains(heading)).toBe(false);
+    const shell = scroller.parentElement as HTMLElement;
+    expect(shell.className).toContain("overflow-hidden");
+    expect(shell.className).not.toContain("overflow-y-auto");
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(onClose).toHaveBeenCalledTimes(1);
 

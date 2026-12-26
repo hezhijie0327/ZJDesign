@@ -4,7 +4,7 @@ import { ExternalLink, MapPin } from "lucide-react";
 import { Snippet } from "../../elements/Snippet/Snippet.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
-import { CHIP_HOVER, CHIP_TOUCH, META_ROW } from "../../styles/fragments.ts";
+import { CHIP_META_OUTLINE, META_ROW } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
 import { EnginesLine, MetaLine, PrettyUrl, ResultArticle, Title } from "../cardParts.tsx";
 import { MapResult } from "./MapResult.tsx";
@@ -44,6 +44,18 @@ export function MapCard({ result, globals, autoOpenMap }: CardProps) {
         </dl>
       ) : null}
       <MapResult
+        actions={
+          result.map_links && result.map_links.length > 0 ? (
+            <>
+              {result.map_links.map((link) => (
+                <a className={cn(CHIP_META_OUTLINE)} href={link.url} key={link.url} rel="noreferrer" target="_blank">
+                  <ExternalLink className="size-3" />
+                  {link.label}
+                </a>
+              ))}
+            </>
+          ) : undefined
+        }
         autoOpen={autoOpenMap}
         boundingbox={result.boundingbox}
         geojson={result.geojson}
@@ -51,22 +63,6 @@ export function MapCard({ result, globals, autoOpenMap }: CardProps) {
         latitude={result.latitude}
         longitude={result.longitude}
       />
-      {result.map_links && result.map_links.length > 0 ? (
-        <div className="mt-2 flex flex-wrap gap-2 text-xs">
-          {result.map_links.map((link) => (
-            <a
-              className={cn(CHIP_TOUCH, CHIP_HOVER, "text-ink-2")}
-              href={link.url}
-              key={link.url}
-              rel="noreferrer"
-              target="_blank"
-            >
-              <ExternalLink className="size-3" />
-              {link.label}
-            </a>
-          ))}
-        </div>
-      ) : null}
       <EnginesLine result={result} />
     </ResultArticle>
   );

@@ -13,6 +13,8 @@ export const zhMedia = {
   "demo.media.fallbackImage": "失败瓦片阶梯：死源降级为字形瓦片。",
   "demo.media.progressiveImage": "先缩略图，解码后换全图。",
   "demo.media.imageReveal": "暗色层的揭示芯片，重新派发图片自身的点击。",
+  "demo.media.modelViewer": "基于懒加载 three 的三维模型舞台，支持 glTF/GLB、STL、OBJ，海报按需加载并可进入灯箱放大。",
+  "demo.media.modelViewerNote": "拖拽旋转、滚轮缩放，或点右下角放大进入灯箱三维舞台；three 始终保持可选懒加载。",
   "demo.media.mediaTile": "审阅/选择墙单元：方形缩略、失败瓦片兜底、视频胶片标、选中环。",
   "demo.print.printButton": "PrintButton 指向 data-print-source 区域。",
   "demo.print.exportActions": "导出行：复制到剪贴板与打印。",

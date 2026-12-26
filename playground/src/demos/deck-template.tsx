@@ -1,4 +1,5 @@
-import { BTN_OUTLINE, BTN_PRIMARY } from "@hezhijie0327/zjdesign/styles";
+import { Button, IconButton } from "@hezhijie0327/zjdesign";
+import { cn } from "@hezhijie0327/zjdesign/styles";
 import { ChevronLeft, ChevronRight, Download, LayoutGrid } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FitStage } from "../deck/SpecStage.tsx";
@@ -51,44 +52,45 @@ export function DeckTemplateDemo() {
             14 layouts · 1920×1080 · zero-webfont
           </p>
           <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              className={BTN_PRIMARY}
+            <Button
               disabled={busy}
               onClick={() => {
                 void download();
               }}
+              variant="primary"
             >
               <Download aria-hidden="true" className="size-4" />
               {busy ? t("brand.deckTemplate.exporting") : t("brand.deckTemplate.download")}
-            </button>
-            <button
-              type="button"
-              className={BTN_OUTLINE}
+            </Button>
+            <Button
               onClick={() => {
                 setGrid(!grid);
               }}
+              variant="outline"
             >
               <LayoutGrid aria-hidden="true" className="size-4" />
               {t("brand.deckTemplate.grid")}
-            </button>
+            </Button>
           </div>
         </div>
         {grid ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {SLIDES.map((slide, i) => (
-              <button
+              <Button
+                className={cn(
+                  "overflow-hidden rounded-xl border bg-surface p-0 text-start transition-shadow hover:shadow-pop",
+                  i === idx ? "border-accent-strong ring-1 ring-accent-strong" : "border-line",
+                )}
                 key={slide.layout}
-                type="button"
                 onClick={() => {
                   setIdx(i);
                   setGrid(false);
                 }}
-                className={`overflow-hidden rounded-xl border bg-surface text-start transition-shadow hover:shadow-pop ${i === idx ? "border-gold" : "border-line"}`}
+                variant="bare"
               >
                 <FitStage slide={slide} index={i} total={SLIDES.length} />
-                <p className="px-3 py-2 font-mono text-xs text-ink-3">{`${String(i + 1).padStart(2, "0")} · ${slide.kind}`}</p>
-              </button>
+                <span className="block px-3 py-2 font-mono text-xs text-ink-3">{`${String(i + 1).padStart(2, "0")} · ${slide.kind}`}</span>
+              </Button>
             ))}
           </div>
         ) : (
@@ -104,27 +106,25 @@ export function DeckTemplateDemo() {
         )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              aria-label={t("brand.deckTemplate.prev")}
-              className="inline-flex size-9 items-center justify-center rounded-full border border-line text-ink-2 hover:bg-surface-2"
+            <IconButton
+              label={t("brand.deckTemplate.prev")}
               onClick={() => {
                 setIdx((idx - 1 + SLIDES.length) % SLIDES.length);
               }}
+              size="sm"
             >
               <ChevronLeft aria-hidden="true" className="size-4" />
-            </button>
+            </IconButton>
             <span className="font-mono text-sm text-ink-2">{`${String(idx + 1).padStart(2, "0")} / ${String(SLIDES.length).padStart(2, "0")}`}</span>
-            <button
-              type="button"
-              aria-label={t("brand.deckTemplate.next")}
-              className="inline-flex size-9 items-center justify-center rounded-full border border-line text-ink-2 hover:bg-surface-2"
+            <IconButton
+              label={t("brand.deckTemplate.next")}
               onClick={() => {
                 setIdx((idx + 1) % SLIDES.length);
               }}
+              size="sm"
             >
               <ChevronRight aria-hidden="true" className="size-4" />
-            </button>
+            </IconButton>
           </div>
           <p className="font-mono text-xs text-ink-3">{t("brand.deckTemplate.hint")}</p>
         </div>

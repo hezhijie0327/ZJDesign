@@ -37,19 +37,23 @@ export function Features({ items, columns = 3, className }: FeaturesProps) {
   });
   return (
     // container-keyed: the brick grid embeds in drawers/split panes where a
-    // viewport breakpoint lies about the room it actually has
-    <div className={cn("@container grid gap-[var(--card-gap)]", cols, className)}>
-      {keyedItems.map(({ item, key }) => (
-        <div className="min-w-0" key={key}>
-          {item.icon ? (
-            <div aria-hidden="true" className={cn(ICON_TILE_SOFT, "mb-3 size-10 rounded-field [&>svg]:size-5")}>
-              {item.icon}
-            </div>
-          ) : null}
-          <h3 className="font-serif text-base font-bold text-ink">{item.title}</h3>
-          {item.description ? <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{item.description}</p> : null}
-        </div>
-      ))}
+    // viewport breakpoint lies about the room it actually has. `@container`
+    // MUST sit on an outer wrapper — container queries never query the element
+    // itself, so putting `@container` and `grid-cols` on one node stayed 1-col.
+    <div className="@container w-full min-w-0">
+      <div className={cn("grid gap-[var(--card-gap)]", cols, className)}>
+        {keyedItems.map(({ item, key }) => (
+          <div className="min-w-0" key={key}>
+            {item.icon ? (
+              <div aria-hidden="true" className={cn(ICON_TILE_SOFT, "mb-3 size-10 rounded-field [&>svg]:size-5")}>
+                {item.icon}
+              </div>
+            ) : null}
+            <h3 className="font-serif text-base font-bold text-ink">{item.title}</h3>
+            {item.description ? <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{item.description}</p> : null}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

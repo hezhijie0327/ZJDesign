@@ -89,6 +89,7 @@ export const enMarkdown = {
   "demo.markdown.geoLabel": "GeoBlock (GeoJSON projection on world-atlas basemap and pure vector mode)",
   "demo.markdown.geoMapCaption": "geojson (lng/lat points + polygon on basemap)",
   "demo.markdown.geoVectorCaption": "geojson-nobasemap (pure vector shape)",
+  "demo.markdown.codeWrapLabel": "Soft wrap",
   "demo.markdown.highlightLabel": "Shiki highlight",
   "demo.markdown.labControlsLabel": "Bursty producer controls",
   "demo.markdown.labNote":

@@ -302,7 +302,7 @@ function Chrome({ slide, index, total }: { slide: SlideSpec; index: number; tota
           letterSpacing: "-0.01em",
         }}
       >
-        ZJDesign<span style={{ color: css(dotColor) }}>.</span>
+        ZJDesign<span style={{ color: plate ? css(dotColor) : "var(--brand-period)" }}>.</span>
       </div>
       <div
         style={{

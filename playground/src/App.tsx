@@ -395,7 +395,7 @@ export function App() {
           />
         </PageFrame>
       ) : (
-        <HomePage onOpenSearch={() => setSearchOpen(true)} onThemeChange={setThemeStyle} themeStyle={themeStyle} />
+        <HomePage onOpenSearch={() => setSearchOpen(true)} />
       )}
 
       <ShortcutLayer

@@ -118,6 +118,7 @@ export const enTitles = {
   "demoTitle.markdown.reader": "Reader & TOC",
   "demoTitle.markdown.toc": "TableOfContents",
   "demoTitle.media.audio": "AudioPlayer",
+  "demoTitle.media.modelViewer": "ModelViewer",
   "demoTitle.media.video": "VideoPlayer",
   "demoTitle.media.monitorFrame": "MonitorFrame",
   "demoTitle.media.embed": "MediaEmbed",

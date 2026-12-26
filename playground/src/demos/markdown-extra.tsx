@@ -439,28 +439,35 @@ const PLANTUML_SRC = [
 export function MarkdownBlocksDemo() {
   const t = useDemoT();
   const [highlight, setHighlight] = useState(true);
+  const [wrap, setWrap] = useState(false);
   const [mermaidLightbox, setMermaidLightbox] = useState(true);
 
   return (
     <div className="space-y-8">
       <DemoCard>
         <DemoRow label={t("demo.markdown.codeCardLabel")}>
-          <div className="mb-3 flex items-center gap-2">
-            <Switch checked={highlight} label={t("demo.markdown.highlightLabel")} onChange={setHighlight} />
-            <span className="text-xs text-ink-2">{t("demo.markdown.highlightLabel")}</span>
+          <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <span className="flex items-center gap-2">
+              <Switch checked={highlight} label={t("demo.markdown.highlightLabel")} onChange={setHighlight} />
+              <span className="text-xs text-ink-2">{t("demo.markdown.highlightLabel")}</span>
+            </span>
+            <span className="flex items-center gap-2">
+              <Switch checked={wrap} label={t("demo.markdown.codeWrapLabel")} onChange={setWrap} />
+              <span className="text-xs text-ink-2">{t("demo.markdown.codeWrapLabel")}</span>
+            </span>
           </div>
           <div className="grid items-start gap-4 lg:grid-cols-3">
             <div className="min-w-0">
               <p className={META}>{t("demo.markdown.codeTsCaption")}</p>
-              <CodeCard code={CODE_TS} highlight={highlight} lang="ts" />
+              <CodeCard code={CODE_TS} highlight={highlight} lang="ts" wrap={wrap} />
             </div>
             <div className="min-w-0">
               <p className={META}>{t("demo.markdown.codePyCaption")}</p>
-              <CodeCard code={CODE_PY} highlight={highlight} lang="python" />
+              <CodeCard code={CODE_PY} highlight={highlight} lang="python" wrap={wrap} />
             </div>
             <div className="min-w-0">
               <p className={META}>{t("demo.markdown.codePlainCaption")}</p>
-              <CodeCard code={CODE_PLAIN} highlight={highlight} lang="cobol" />
+              <CodeCard code={CODE_PLAIN} highlight={highlight} lang="cobol" wrap={wrap} />
             </div>
           </div>
         </DemoRow>

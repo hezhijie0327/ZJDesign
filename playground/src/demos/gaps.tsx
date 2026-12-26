@@ -166,15 +166,13 @@ export function PostmarkComponentDemo() {
     <DemoCard className="space-y-6">
       <DemoRow label="paper/Postmark (the component)">
         <div className="flex flex-wrap items-center gap-8 py-4">
-          <Postmark className="size-24 rotate-12" label="SEALED · 2026" tone="accent" />
-          <Postmark className="size-20 -rotate-6" label="ZJ BLOG" tone="warning" />
+          <Postmark className="size-28" date="2026" label="SEALED" tone="accent" />
+          <Postmark className="size-24 -rotate-6" label="ZJ BLOG" tone="warning" />
         </div>
       </DemoRow>
       <DemoRow label="Usage">
         <CodeSnippet
-          code={`import { useMotionAllowed } from "@hezhijie0327/zjdesign/hooks";
-import { cn } from "@hezhijie0327/zjdesign/styles";
-import { Postmark } from "@hezhijie0327/zjdesign/paper";\n\n<Postmark className="size-24 rotate-12" label="SEALED · 2026" />`}
+          code={`import { Postmark } from "@hezhijie0327/zjdesign/paper";\n\n<Postmark label="SEALED" date="2026" />\n<Postmark className="size-24 -rotate-6" label="ZJ BLOG" />`}
         />
       </DemoRow>
     </DemoCard>

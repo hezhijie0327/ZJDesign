@@ -719,59 +719,103 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
             fullscreen={immersive}
             immersive={immersive}
             mediaClassName="overscroll-none select-none"
+            density={isMobile ? "default" : "compact"}
             overlay={immersiveChrome}
             status={
-              <>
-                {statusChip}
-                {!isMobile && multi ? (
-                  <SessionMenu
-                    activeId={activeId}
-                    container={dialogNode}
-                    entries={entries}
-                    onOpenChange={onSessionMenuOpenChange}
-                    onPick={onTab}
-                    open={activePanel === "sessions"}
-                  />
-                ) : null}
-                <span className="hidden font-mono text-xs tabular-nums text-ink-3 min-[380px]:inline">
-                  {frameW}×{frameH}
-                </span>
-              </>
+              isMobile ? (
+                <>
+                  {statusChip}
+                  <span className="hidden font-mono text-xs tabular-nums text-ink-3 min-[380px]:inline">
+                    {frameW}×{frameH}
+                  </span>
+                </>
+              ) : undefined
             }
             statusActions={
-              <>
-                {waiting ? (
-                  <Badge className="hidden tabular-nums min-[380px]:inline-flex" tone="warning" variant="soft">
-                    {t("ai_browser_wait", { s: String(waitLeft) })}
-                  </Badge>
-                ) : null}
-                {doneButton}
-                {shown.url ? (
-                  <BareLink
-                    aria-label={t("open_source")}
-                    className={cn(ICON_BTN, "hidden shrink-0 rounded-field sm:grid")}
-                    href={shown.url}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                    title={shown.url}
-                  >
-                    <ExternalLink aria-hidden="true" className="size-4" />
-                  </BareLink>
-                ) : null}
-                {renderPictureFullButton()}
-                <IconButton data-dialog-close="" label={t("ai_browser_close")} onClick={requestClose} shape="square">
-                  <X aria-hidden="true" className="size-4" />
-                </IconButton>
-              </>
+              isMobile ? (
+                <>
+                  {waiting ? (
+                    <Badge className="hidden tabular-nums min-[380px]:inline-flex" tone="warning" variant="soft">
+                      {t("ai_browser_wait", { s: String(waitLeft) })}
+                    </Badge>
+                  ) : null}
+                  {doneButton}
+                  {shown.url ? (
+                    <BareLink
+                      aria-label={t("open_source")}
+                      className={cn(ICON_BTN, "hidden shrink-0 rounded-field sm:grid")}
+                      href={shown.url}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                      title={shown.url}
+                    >
+                      <ExternalLink aria-hidden="true" className="size-4" />
+                    </BareLink>
+                  ) : null}
+                  {renderPictureFullButton()}
+                  <IconButton data-dialog-close="" label={t("ai_browser_close")} onClick={requestClose} shape="square">
+                    <X aria-hidden="true" className="size-4" />
+                  </IconButton>
+                </>
+              ) : undefined
             }
             tabs={
-              !isMobile && pageTabs ? (
-                <PageTabs
-                  className="px-2 py-1"
-                  onClose={(index) => void send({ type: "close_tab", index })}
-                  onPick={(index) => void send({ type: "switch_tab", index })}
-                  tabs={pageTabs}
-                />
+              !isMobile ? (
+                <div className="flex min-w-0 items-center gap-2 py-1 pe-2 ps-2">
+                  <span className="hidden shrink-0 min-[420px]:inline-flex">{statusChip}</span>
+                  {pageTabs ? (
+                    <PageTabs
+                      className="min-w-0 flex-1 px-0 py-0"
+                      onClose={(index) => void send({ type: "close_tab", index })}
+                      onPick={(index) => void send({ type: "switch_tab", index })}
+                      tabs={pageTabs}
+                    />
+                  ) : (
+                    <div className="min-w-0 flex-1" />
+                  )}
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {multi ? (
+                      <SessionMenu
+                        activeId={activeId}
+                        container={dialogNode}
+                        entries={entries}
+                        onOpenChange={onSessionMenuOpenChange}
+                        onPick={onTab}
+                        open={activePanel === "sessions"}
+                      />
+                    ) : null}
+                    <span className="hidden font-mono text-xs tabular-nums text-ink-3 xl:inline">
+                      {frameW}×{frameH}
+                    </span>
+                    {waiting ? (
+                      <Badge className="hidden tabular-nums min-[380px]:inline-flex" tone="warning" variant="soft">
+                        {t("ai_browser_wait", { s: String(waitLeft) })}
+                      </Badge>
+                    ) : null}
+                    {doneButton}
+                    {shown.url ? (
+                      <BareLink
+                        aria-label={t("open_source")}
+                        className={cn(ICON_BTN, "hidden shrink-0 rounded-field sm:grid")}
+                        href={shown.url}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                        title={shown.url}
+                      >
+                        <ExternalLink aria-hidden="true" className="size-4" />
+                      </BareLink>
+                    ) : null}
+                    {renderPictureFullButton()}
+                    <IconButton
+                      data-dialog-close=""
+                      label={t("ai_browser_close")}
+                      onClick={requestClose}
+                      shape="square"
+                    >
+                      <X aria-hidden="true" className="size-4" />
+                    </IconButton>
+                  </div>
+                </div>
               ) : undefined
             }
           >

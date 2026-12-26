@@ -281,6 +281,36 @@ describe("browser monitor console (ZJKVM MonitorFrame grammar)", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("BrowserLightbox desktop merges status/session/actions into one tab strip (2 chrome rows before picture)", () => {
+    installTransportSpy();
+    const view = makeView({
+      tabs: [
+        { active: true, index: 0, title: "Paper page", url: "https://club.example.org/paper" },
+        { active: false, index: 1, title: "Rules page", url: "https://club.example.org/rules" },
+      ],
+    });
+    renderEn(
+      <BrowserLightbox
+        onClose={() => {}}
+        onTab={() => {}}
+        open
+        sessions={{ lead: view, sub1: makeView() }}
+        tab="lead"
+        view={view}
+      />,
+    );
+    const dialog = screen.getByRole("dialog", { name: "Browser" });
+    const card = dialog.querySelector("[data-frame-aspect]") as HTMLElement;
+    const kids = Array.from(card.children) as HTMLElement[];
+    const wellIdx = kids.findIndex((el) => el.classList.contains("bg-black"));
+    expect(wellIdx).toBe(2);
+    const strip = kids[0] as HTMLElement;
+    expect(strip.querySelectorAll('button[role="tab"]').length).toBe(2);
+    expect(strip.querySelector("[data-session-menu-trigger]")).not.toBeNull();
+    expect(strip.querySelector("[data-dialog-close]")).not.toBeNull();
+    expect(kids[1]?.querySelector('[role="textbox"][aria-label="Address"]')).not.toBeNull();
+  });
+
   it("BrowserLightbox outside click on scrim dismisses an open panel before touching the takeover", () => {
     installTransportSpy();
     const onClose = vi.fn();

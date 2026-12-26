@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { CapChip } from "../elements/CapList/CapChip.tsx";
 import { useCapExpand } from "../hooks/useCapExpand.ts";
 import { cn } from "../styles/cn.ts";
-import { CHIP_HOVER, CHIP_TOUCH } from "../styles/fragments.ts";
+import { CHIP } from "../styles/fragments.ts";
 
 export interface InlineCapChipsProps<T> {
   items: readonly T[];
@@ -34,7 +34,10 @@ export function InlineCapChips<T>({ items, cap, renderItem, title, className }: 
       ))}
       {hidden > 0 ? (
         <CapChip
-          className={cn(CHIP_TOUCH, CHIP_HOVER, "shrink-0 text-ink-2")}
+          className={cn(
+            CHIP,
+            "shrink-0 px-2 py-0 text-ink-3 leading-4 transition-colors hover:border-accent-strong/40 hover:text-ink",
+          )}
           expanded={expanded}
           hidden={hidden}
           onToggle={toggle}

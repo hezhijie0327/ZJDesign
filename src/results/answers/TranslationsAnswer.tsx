@@ -6,7 +6,7 @@ import { Button } from "../../atoms/Button/Button.tsx";
 import { Collapse } from "../../elements/Collapse/Collapse.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
-import { CHIP_TOUCH, META_TOGGLE, MONO_CHIP_TOUCH } from "../../styles/fragments.ts";
+import { CHIP, META_TOGGLE, MONO_CHIP } from "../../styles/fragments.ts";
 import { CopyValueRow } from "../CopyValueRow.tsx";
 import type { AnswerData } from "../types.ts";
 
@@ -79,7 +79,7 @@ export function TranslationsAnswer({
       <div>
         <div className="flex flex-wrap items-center gap-2">
           {langPair ? (
-            <span className={MONO_CHIP_TOUCH} dir="ltr">
+            <span className={MONO_CHIP} dir="ltr">
               {langPair.from}
               <ArrowRight className="size-3 shrink-0" />
               {langPair.to}
@@ -91,8 +91,8 @@ export function TranslationsAnswer({
             </span>
           ) : null}
         </div>
-        <CopyValueRow className="mt-2.5" value={first.text} toastText={t("copied")}>
-          <p className="text-xl font-medium leading-snug text-ink" dir="auto">
+        <CopyValueRow className="mt-2" value={first.text} toastText={t("copied")}>
+          <p className="text-lg font-medium leading-snug text-ink" dir="auto">
             {first.text}
           </p>
         </CopyValueRow>
@@ -115,7 +115,7 @@ export function TranslationsAnswer({
         ) : null}
         {compact ? null : (
           <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-3">
-            <span className={CHIP_TOUCH}>{answer.engine}</span>
+            <span className={CHIP}>{answer.engine}</span>
           </div>
         )}
       </div>
@@ -146,7 +146,7 @@ export function TranslationsAnswer({
         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-3">
           <span>{t("synonyms")}:</span>
           {first.synonyms.slice(0, 6).map((synonym) => (
-            <span className={CHIP_TOUCH} dir="auto" key={synonym}>
+            <span className={CHIP} dir="auto" key={synonym}>
               {synonym}
             </span>
           ))}
@@ -205,7 +205,7 @@ export function TranslationsAnswer({
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-3">
                   <span>{t("synonyms")}:</span>
                   {tailSynonyms.map((synonym) => (
-                    <span className={CHIP_TOUCH} dir="auto" key={synonym}>
+                    <span className={CHIP} dir="auto" key={synonym}>
                       {synonym}
                     </span>
                   ))}

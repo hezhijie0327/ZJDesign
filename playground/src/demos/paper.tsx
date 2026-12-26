@@ -103,10 +103,17 @@ export function PhotoFrameDemo() {
 export function GhostTextDemo() {
   const { t } = useT();
   return (
-    <DemoCard className="relative overflow-hidden">
-      <span aria-hidden="true" className={cn(GHOST_TEXT, "-bottom-4 -right-2 text-[6rem]")}>
+    <DemoCard className="relative min-h-48 overflow-hidden sm:min-h-56">
+      <span
+        aria-hidden="true"
+        className={cn(GHOST_TEXT, "top-1/2 right-4 -translate-y-1/2 text-watermark sm:text-watermark-lg")}
+      >
         {t("brand.ghost")}
       </span>
+      <div className="relative z-10 max-w-xs space-y-2 py-4">
+        <p className={META}>hollow-text</p>
+        <p className="text-xs leading-relaxed text-ink-2">{t("demo.paper.ghost")}</p>
+      </div>
     </DemoCard>
   );
 }
@@ -115,11 +122,8 @@ export function MarkerStripDemo() {
   const { t } = useT();
   return (
     <DemoCard>
-      <p className="text-xl">
-        <span className="relative inline-block">
-          <span aria-hidden="true" className="marker-strip absolute inset-x-0 bottom-0.5 top-1/2 bg-accent-soft/80" />
-          <span className="relative font-semibold">{t("demo.paper.markerText")}</span>
-        </span>
+      <p className="text-xl leading-relaxed">
+        <mark>{t("demo.paper.markerText")}</mark>
         {t("demo.paper.markerAfter")}
       </p>
     </DemoCard>
