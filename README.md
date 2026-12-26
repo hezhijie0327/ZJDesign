@@ -17,7 +17,7 @@ ZJ 产品家族的共享设计系统：暖纸底 × 墨色文字 × 琥珀金。
 - **Tailwind 片段层**：家族统一的类名片段常量（`CARD` / `BTN_PRIMARY` / `CHIP` / `TOOLBAR` / `MODAL_SCRIM` …）+ `cn()`
 - **共享 i18n 层**：`LocaleProvider` + `useZjLocale` + `useZjT` + `createTranslator` 及内置中英文组件词典，所有组件 `labels` 均可选并自动跟随当前语言
 - **完整 React 组件层**：基础控件（`Button`（含 `size="sm"` 紧凑工具条尺寸） / `IconButton`（含 `shape="square"` 固定框幽灵钮）/ `Modal` / `Drawer` / `Popover`（支持 `title` 吸顶面板头）/ `Dropdown` / `Segmented` / `Tabs` / `Switch` / `Slider` / `Table` / `SortHeader` / `Kbd` / `Toast` / `Collapse` / `CopyButton` / `ProgressBar` / `Meter` / `Charts`）、框架与编辑积木（`AppShell` / `SiteNav` / `NavBar` / `MobileMenu` / `Footer` / `BackToTop` / `StoryBar` / `Reader` / `TableOfContents` / `CommandPalette` / `NotFound` / `EmptyState` / `SectionHeading` / `PostList` / `PostNav` / `ProjectCard` / `TagList` / `BackLink` / `ViewAllLink` / `AuthorCard` / `LockScreen` / `DossierSheetView` / `SealedDossier` / `InstallAppButton` / `ThemeToggle` / `LanguageToggle`）
-- **表单 / 导航 / 数据展示 / 场景卡（lobe-ui 对齐层）**：`Checkbox` / `Radio` / `Input` / `Textarea` / `SearchBox`（TipTap 搜索/纯文本输入） / `Select` / `Combobox` / `DatePicker` / `TimePicker` / `ColorPicker` / `ToggleGroup` / `Rate` / `Upload` / `Field` / `Alert` / `Tooltip` / `Breadcrumb` / `Pagination`（含 `variant="arrows"`） / `Steps` / `Anchor` / `SideNav` / `Tree` / `ContextMenu` / `Hotkey` / `Accordion` / `AnimatedNumber` / `Statistic` / `List` / `Meta` / `Descriptions` / `ComparisonTable` / `ProTable` / `Tag` / `QRCode` / `Avatar 组` / `Favicon` / `FileTypeIcon` / `EmojiPicker` / `CodeDiff` / `DiffStat` / `MathFormula` / `SortableList` / `Citation` / `FollowUp` / `DownloadButton` / `EmptyState` / `ScrollShadow` / `EventCard` / `ProfileCard`（含 `align="start"` 实体卡形态） / `ReceiptCard` / `PolaroidCard` / `PosterShareSheet`（含 `composePolaroidPoster`） / `RecipeCard` / `WeatherCard` / `AgendaCard` / `GuideCard` / `DossierSheetView`
+- **表单 / 导航 / 数据展示 / 场景卡（lobe-ui 对齐层）**：`Checkbox` / `Radio` / `Input` / `Textarea` / `SearchBox`（TipTap 搜索/纯文本输入） / `Select` / `Combobox` / `DatePicker` / `TimePicker` / `ColorPicker` / `ToggleGroup` / `Rate` / `Upload` / `Field` / `Alert` / `Tooltip` / `Breadcrumb` / `Pagination`（含 `variant="arrows"`） / `Steps` / `Anchor` / `SideNav` / `Tree` / `ContextMenu` / `Hotkey` / `Accordion` / `AnimatedNumber` / `Statistic` / `List` / `Meta` / `Descriptions` / `ComparisonTable` / `ProTable` / `Tag` / `QRCode` / `Barcode` / `Avatar 组` / `Favicon` / `FileTypeIcon` / `EmojiPicker` / `CodeDiff` / `DiffStat` / `MathFormula` / `SortableList` / `Citation` / `FollowUp` / `DownloadButton` / `EmptyState` / `ScrollShadow` / `EventCard` / `ProfileCard`（含 `align="start"` 实体卡形态） / `ReceiptCard` / `PolaroidCard` / `PosterShareSheet`（含 `composePolaroidPoster`） / `RecipeCard` / `WeatherCard` / `AgendaCard` / `GuideCard` / `DossierSheetView`
 - **图表库（手绘 SVG，零图表依赖）**：`LineChart` / `BarChart` / `BarList` / `ComposedChart` / `RadarChart` / `ScatterChart` / `HeatmapChart` / `TreemapChart` / `FunnelChart` / `GaugeChart` / `CandlestickChart` / `SankeyChart` / `Sparkline`（`variant="line"|"area"|"bars"` 三合一） / `AccuracyBarChart` / `Legend` / `Tracker` / `StockTicker`——全部骑 `CHART_SERIES` 金色梯，悬停读值；语法高亮代码卡统一用 `./markdown` 的 `CodeCard`
 - **实时文档编辑器**：`TipTapEditor`（TipTap 3.x / ProseMirror——语法就地转换、工具栏、`@` 提及面板、slash 菜单；每个家族输入框都骑这一个输入引擎）
 - **主题层**：`useTheme`（auto / light / dark / black 四态）+ 防闪 `THEME_BOOTSTRAP` + localStorage / cookie 双持久化
@@ -125,6 +125,24 @@ import { Wifi } from "lucide-react";
       value={wifiQrValue({ ssid: "HomeWiFi", password: "secret-pass", encryption: "WPA2/WPA3" })}
     />
   </div>
+</LightboxRoot>;
+```
+
+### Barcode 线性条形码
+
+`Barcode` 沿用 `QRCode` 的纸墨语言与纯矢量 SVG 输出（无 `foreignObject`、无额外运行时依赖，内置纯函数编码器 `encodeBarcode`）：默认 `color="var(--ink)"`、`bg="var(--paper)"`、`guardColor="var(--accent)"`，`light` / `dark` / `black` 三档色板自动适配。`format` 支持 `code128`（默认，自动切换 B/C 子码并附加校验符）、`code39`、`ean13`、`ean8`、`upca`，可用 `BARCODE_FORMATS` 遍历。
+
+- **尺寸与静区**：`moduleWidth` 默认 `2`（单个窄模块像素宽），`height` 默认 `64`（条高像素）。`margin` 为四边对称静区（左右为码制 ISO 标准静区，上下留出同样的呼吸空间，不再顶天立地），默认取各码制 ISO 值（Code128 / Code39 `10`、EAN-13 `11`、EAN-8 `7`、UPC-A `9` 模块）。
+- **校验位**：EAN-13 / EAN-8 / UPC-A 传 `12 / 7 / 11` 位纯数字时自动补校验位；传完整长度时校验并拒绝错误校验位；非法载荷（含 Code 128 非 ASCII、Code 39 不支持字符）直接抛错。
+- **守护条与条端形状**：EAN/UPC 的起始/中间/终止守护条默认 `guardColor="var(--accent)"` 琥珀色，并向条底延伸 5 个窄模块（与二维码琥珀码眼同源）；传 `guardColor={color}` 可回到纯墨单色。`barStyle` 支持 `"square"`（默认，锐利像素）与 `"rounded"`（圆角半径 `moduleWidth/(2φ)`，与二维码圆融点同源），可用 `BARCODE_BAR_STYLES` 遍历。
+- **可读文字与灯箱**：`showText` 默认关闭，开启后在条下居中渲染等宽可读文字（`textColor` 默认随 `color`）；`lightbox` 与 `QRCode` 一样把符号挂入 `LightboxRoot` 画廊，可矢量放大。
+
+```tsx
+import { Barcode, LightboxRoot } from "@hezhijie0327/zjdesign";
+
+<LightboxRoot>
+  <Barcode className="max-w-full" format="ean13" guardColor="var(--ink)" showText value="5901234123457" />
+  <Barcode format="code128" value="ZJDesign-2026" />
 </LightboxRoot>;
 ```
 

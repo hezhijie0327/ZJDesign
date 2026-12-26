@@ -189,6 +189,7 @@ export const enTitles = {
   "demoTitle.data.proTable": "ProTable",
   "demoTitle.data.tag": "Tag",
   "demoTitle.data.qrCode": "QRCode",
+  "demoTitle.data.barcode": "Barcode",
   "demoTitle.data.groupAvatar": "GroupAvatar",
   "demoTitle.data.favicon": "Favicon",
   "demoTitle.data.elapsedTime": "ElapsedTime",

@@ -3,6 +3,11 @@ import {
   Accordion,
   AgentAvatar,
   AnimatedNumber,
+  BARCODE_BAR_STYLES,
+  BARCODE_FORMATS,
+  Barcode,
+  type BarcodeBarStyle,
+  type BarcodeFormat,
   Button,
   Citation,
   CodeDiff,
@@ -16,6 +21,7 @@ import {
   ElapsedTime,
   EmojiPicker,
   EmptyState,
+  encodeBarcode,
   Favicon,
   Field,
   FileTypeIcon,
@@ -63,6 +69,7 @@ import {
 import { SiAlipay, SiWechat } from "@icons-pack/react-simple-icons";
 import { Coffee, Download, Eye, EyeOff, Heart, Link2, Star, Wifi } from "lucide-react";
 import { type ComponentType, type ReactNode, useRef, useState } from "react";
+import { encode } from "uqr";
 import type { StringKey } from "../lib/i18n/en.ts";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard } from "./shared.tsx";
@@ -264,6 +271,190 @@ export function TagDemo() {
   );
 }
 
+const BARCODE_DEMO_VALUES: Record<BarcodeFormat, string> = {
+  code128: "ZJDesign-2026",
+  code39: "ZJ-DESIGN-2026",
+  ean13: "5901234123457",
+  ean8: "96385074",
+  upca: "036000291452",
+};
+
+const BARCODE_DEMO_LABELS: Record<BarcodeFormat, string> = {
+  code128: "Code 128",
+  code39: "Code 39",
+  ean13: "EAN-13",
+  ean8: "EAN-8",
+  upca: "UPC-A",
+};
+
+export function BarcodeDemo() {
+  const { t } = useT();
+  const [format, setFormat] = useState<BarcodeFormat>("code128");
+  const [value, setValue] = useState(BARCODE_DEMO_VALUES.code128);
+  const [barStyle, setBarStyle] = useState<BarcodeBarStyle>("square");
+  const [showText, setShowText] = useState(true);
+  const [monoGuards, setMonoGuards] = useState(false);
+  const [extraMargin, setExtraMargin] = useState("0");
+  const [downloading, setDownloading] = useState<"png" | "svg" | null>(null);
+  const stageBoxRef = useRef<HTMLDivElement>(null);
+  const selectFormat = (next: BarcodeFormat) => {
+    setFormat(next);
+    setValue(BARCODE_DEMO_VALUES[next]);
+  };
+  const hasGuards = format === "ean13" || format === "ean8" || format === "upca";
+  let baseQuietZone = 10;
+  let exportable = true;
+  try {
+    baseQuietZone = encodeBarcode(format, value).quietZone;
+  } catch {
+    exportable = false;
+  }
+  const quietZone = baseQuietZone + Number(extraMargin);
+  const marginOptions = Array.from({ length: 11 }, (_, index) => ({
+    label: index === 0 ? "0 (ISO)" : String(index),
+    value: String(index),
+  }));
+  const specimen: ReactNode = exportable ? (
+    <Barcode
+      barStyle={barStyle}
+      className="max-w-full"
+      format={format}
+      guardColor={monoGuards ? "var(--ink)" : undefined}
+      lightbox
+      margin={quietZone}
+      showText={showText}
+      value={value}
+    />
+  ) : (
+    <p className="text-sm text-danger">{t("demo.data.barcodeInvalid")}</p>
+  );
+  const handleDownload = async (exportFormat: "png" | "svg") => {
+    const svg = stageBoxRef.current?.querySelector("svg");
+    if (!svg) return;
+    setDownloading(exportFormat);
+    try {
+      const viewBox = svg.viewBox.baseVal;
+      const sourceWidth = viewBox?.width || Number(svg.getAttribute("width")) || 1;
+      const sourceHeight = viewBox?.height || Number(svg.getAttribute("height")) || 1;
+      const exportWidth = 1024;
+      const exportHeight = Math.max(1, Math.round(exportWidth * (sourceHeight / sourceWidth)));
+      const markup = serializeSvgForExport(svg, exportWidth, exportHeight);
+      const svgBlob = new Blob([markup], { type: "image/svg+xml;charset=utf-8" });
+      if (exportFormat === "svg") {
+        triggerBlobDownload(svgBlob, "zj-barcode.svg");
+        return;
+      }
+      const url = URL.createObjectURL(svgBlob);
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = exportWidth;
+        canvas.height = exportHeight;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, exportWidth, exportHeight);
+        const pngBlob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+        if (pngBlob) triggerBlobDownload(pngBlob, "zj-barcode.png");
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    } finally {
+      setDownloading(null);
+    }
+  };
+  return (
+    <DemoCard>
+      <LightboxRoot>
+        <div className="space-y-5">
+          <div className="overflow-hidden rounded-card border border-line bg-paper">
+            <div className="flex min-h-36 items-center justify-center overflow-x-auto p-5" ref={stageBoxRef}>
+              {specimen}
+            </div>
+            <div className="border-t border-line px-4 py-3 text-center">
+              <p className="font-mono text-xs text-ink-3">{`${BARCODE_DEMO_LABELS[format]} · QZ ${quietZone}`}</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-3">{t("demo.data.barcodeLightboxHint")}</p>
+              <p className="mt-1 text-xs leading-relaxed text-ink-3">{t("demo.data.barcodeExportNote")}</p>
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                <Button
+                  disabled={downloading !== null || !exportable}
+                  onClick={() => void handleDownload("png")}
+                  size="sm"
+                  type="button"
+                  variant="primary"
+                >
+                  <Download aria-hidden="true" className="size-3.5" />
+                  {t("demo.data.barcodeDownloadPng")}
+                </Button>
+                <Button
+                  disabled={downloading !== null || !exportable}
+                  onClick={() => void handleDownload("svg")}
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                >
+                  <Download aria-hidden="true" className="size-3.5" />
+                  {t("demo.data.barcodeDownloadSvg")}
+                </Button>
+              </div>
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t("demo.data.barcodeFormatLabel")}>
+              <Segmented
+                label={t("demo.data.barcodeFormatLabel")}
+                onChange={selectFormat}
+                options={BARCODE_FORMATS.map((f) => ({ label: BARCODE_DEMO_LABELS[f], value: f }))}
+                value={format}
+              />
+            </Field>
+            <Field label={t("demo.data.barcodeValueLabel")}>
+              <Input inputClassName="font-mono" onChange={(event) => setValue(event.target.value)} value={value} />
+            </Field>
+            <Field label={t("demo.data.barcodeBarStyleLabel")}>
+              <Segmented
+                label={t("demo.data.barcodeBarStyleLabel")}
+                onChange={setBarStyle}
+                options={BARCODE_BAR_STYLES.map((style) => ({
+                  label: t(style === "square" ? "demo.data.barcodeBarStyleSquare" : "demo.data.barcodeBarStyleRounded"),
+                  value: style,
+                }))}
+                value={barStyle}
+              />
+            </Field>
+            <div className="flex min-h-10 items-center justify-between gap-3 self-end rounded-field border border-line px-3 text-sm text-ink">
+              <span>{t("demo.data.barcodeShowText")}</span>
+              <Switch checked={showText} label={t("demo.data.barcodeShowText")} onChange={setShowText} />
+            </div>
+            <Field label={t("demo.data.barcodeMarginLabel")}>
+              <Select
+                label={t("demo.data.barcodeMarginLabel")}
+                onValueChange={setExtraMargin}
+                options={marginOptions}
+                value={extraMargin}
+              />
+            </Field>
+            {hasGuards ? (
+              <Field label={t("demo.data.barcodeGuardLabel")}>
+                <Segmented
+                  label={t("demo.data.barcodeGuardLabel")}
+                  onChange={(next) => setMonoGuards(next === "mono")}
+                  options={[
+                    { label: t("demo.data.barcodeGuardAmber"), value: "amber" },
+                    { label: t("demo.data.barcodeGuardMono"), value: "mono" },
+                  ]}
+                  value={monoGuards ? "mono" : "amber"}
+                />
+              </Field>
+            ) : null}
+          </div>
+        </div>
+      </LightboxRoot>
+    </DemoCard>
+  );
+}
+
 type QrDemoIconKey = "wechat" | "alipay" | "wifi" | "coffee" | "link" | "heart" | "star";
 
 interface QrDemoIconSpec {
@@ -411,9 +602,9 @@ function QrStyleTile({
   );
 }
 
-/** Serialize a live stage <svg> with computed fills/strokes inlined so exported
+/** Serialize a live stage <svg> with computed fills/strokes/fonts inlined so exported
  *  SVG/PNG files render identically outside the page (CSS vars don't reach files). */
-function serializeQrSvgForExport(svg: SVGSVGElement, px: number): string {
+function serializeSvgForExport(svg: SVGSVGElement, width: number, height: number): string {
   const clone = svg.cloneNode(true) as SVGSVGElement;
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   const sources = [svg, ...Array.from(svg.querySelectorAll("*"))];
@@ -426,7 +617,7 @@ function serializeQrSvgForExport(svg: SVGSVGElement, px: number): string {
     const cs = window.getComputedStyle(source);
     if (
       source.hasAttribute("fill") ||
-      ["path", "rect", "circle", "ellipse", "polygon", "polyline", "svg"].includes(tag)
+      ["path", "rect", "circle", "ellipse", "polygon", "polyline", "svg", "text"].includes(tag)
     ) {
       target.setAttribute("fill", cs.fill);
     }
@@ -435,10 +626,15 @@ function serializeQrSvgForExport(svg: SVGSVGElement, px: number): string {
       target.setAttribute("stroke-width", cs.strokeWidth);
     }
     if (source.hasAttribute("color")) target.setAttribute("color", cs.color);
+    if (tag === "text") {
+      target.setAttribute("font-family", cs.fontFamily);
+      target.setAttribute("font-size", cs.fontSize);
+      target.setAttribute("font-weight", cs.fontWeight);
+    }
   }
   clone.removeAttribute("class");
-  clone.setAttribute("width", String(px));
-  clone.setAttribute("height", String(px));
+  clone.setAttribute("width", String(width));
+  clone.setAttribute("height", String(height));
   return new XMLSerializer().serializeToString(clone);
 }
 
@@ -540,13 +736,19 @@ export function QRCodeDemo() {
   const hasCorners = placement === "corners" && cornerSelection.length > 0;
   const hasCenterIcon = placement === "center";
   const eccEffective = ecc === "auto" ? (hasCorners || hasCenterIcon ? "H" : "M") : ecc;
+  let exportable = true;
+  try {
+    encode(qrValue, { ecc: eccEffective });
+  } catch {
+    exportable = false;
+  }
 
   const handleDownload = async (format: "png" | "svg") => {
     const svg = stageBoxRef.current?.querySelector("svg");
     if (!svg) return;
     setDownloading(format);
     try {
-      const markup = serializeQrSvgForExport(svg as SVGSVGElement, 1024);
+      const markup = serializeSvgForExport(svg as SVGSVGElement, 1024, 1024);
       const svgBlob = new Blob([markup], { type: "image/svg+xml;charset=utf-8" });
       if (format === "svg") {
         triggerBlobDownload(svgBlob, "zj-qrcode.svg");
@@ -750,31 +952,37 @@ export function QRCodeDemo() {
                     ref={stageBoxRef}
                     style={{ backgroundColor: bg }}
                   >
-                    <QRCode
-                      bg={bg}
-                      className="size-full"
-                      color={color}
-                      alignmentColor={alignmentColor}
-                      cornerIcon={
-                        hasCorners ? (
-                          <IconComp color={iconColor} strokeWidth={iconSpec.stroke ? 3 : undefined} />
-                        ) : undefined
-                      }
-                      cornerPositions={hasCorners ? cornerSelection : undefined}
-                      dotFusion={dotFusion}
-                      dotStyle={dotStyle}
-                      ecc={ecc === "auto" ? undefined : ecc}
-                      eyeColor={eyeColor}
-                      eyeStyle={eyeStyle}
-                      icon={hasCenterIcon ? <IconComp color={iconColor} /> : undefined}
-                      iconBadgeBg={iconBadgeBg}
-                      iconShape={iconShape}
-                      lightbox
-                      margin={Number(margin)}
-                      size={256}
-                      value={qrValue}
-                      version={version === "auto" ? undefined : Number(version)}
-                    />
+                    {exportable ? (
+                      <QRCode
+                        bg={bg}
+                        className="size-full"
+                        color={color}
+                        alignmentColor={alignmentColor}
+                        cornerIcon={
+                          hasCorners ? (
+                            <IconComp color={iconColor} strokeWidth={iconSpec.stroke ? 3 : undefined} />
+                          ) : undefined
+                        }
+                        cornerPositions={hasCorners ? cornerSelection : undefined}
+                        dotFusion={dotFusion}
+                        dotStyle={dotStyle}
+                        ecc={ecc === "auto" ? undefined : ecc}
+                        eyeColor={eyeColor}
+                        eyeStyle={eyeStyle}
+                        icon={hasCenterIcon ? <IconComp color={iconColor} /> : undefined}
+                        iconBadgeBg={iconBadgeBg}
+                        iconShape={iconShape}
+                        lightbox
+                        margin={Number(margin)}
+                        size={256}
+                        value={qrValue}
+                        version={version === "auto" ? undefined : Number(version)}
+                      />
+                    ) : (
+                      <p className="grid size-full place-items-center text-center text-sm text-danger">
+                        {t("demo.data.qrCodeInvalid")}
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="border-t border-line px-4 py-3 text-center">
@@ -784,7 +992,7 @@ export function QRCodeDemo() {
                   <p className="mt-1.5 text-xs leading-relaxed text-ink-3">{t("demo.data.qrCodeScanHint")}</p>
                   <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                     <Button
-                      disabled={downloading !== null}
+                      disabled={downloading !== null || !exportable}
                       onClick={() => void handleDownload("png")}
                       size="sm"
                       type="button"
@@ -794,7 +1002,7 @@ export function QRCodeDemo() {
                       {t("demo.data.qrCodeDownloadPng")}
                     </Button>
                     <Button
-                      disabled={downloading !== null}
+                      disabled={downloading !== null || !exportable}
                       onClick={() => void handleDownload("svg")}
                       size="sm"
                       type="button"

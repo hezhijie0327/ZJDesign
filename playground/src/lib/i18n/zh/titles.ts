@@ -189,6 +189,7 @@ export const zhTitles = {
   "demoTitle.data.proTable": "数据表格",
   "demoTitle.data.tag": "标签",
   "demoTitle.data.qrCode": "二维码",
+  "demoTitle.data.barcode": "条形码",
   "demoTitle.data.groupAvatar": "头像组",
   "demoTitle.data.favicon": "站点图标",
   "demoTitle.data.elapsedTime": "计时器",

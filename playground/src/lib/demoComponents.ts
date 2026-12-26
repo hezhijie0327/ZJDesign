@@ -63,6 +63,7 @@ export const DEMO_COMPONENTS: Record<string, readonly string[]> = {
   "data/pro-table": ["ProTable"],
   "data/tag": ["Tag"],
   "data/qr-code": ["QRCode"],
+  "data/barcode": ["Barcode"],
   "data/group-avatar": ["AgentAvatar", "GroupAvatar"],
   "data/favicon": ["FileTypeIcon", "Favicon"],
   "data/elapsed-time": ["ElapsedTime"],

@@ -28,6 +28,7 @@ export const enControls = {
   "citation.goto_source": "Go to source {n}",
   "tag.remove": "Remove",
   "qrcode.label": "QR code",
+  "barcode.label": "Barcode",
   "datepicker.prevMonth": "Previous month",
   "datepicker.nextMonth": "Next month",
   "datepicker.isoWeek": "ISO week",

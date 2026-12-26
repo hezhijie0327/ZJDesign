@@ -30,6 +30,7 @@ export const zhControls = {
   "citation.goto_source": "跳转来源 {n}",
   "tag.remove": "移除",
   "qrcode.label": "二维码",
+  "barcode.label": "条形码",
   "datepicker.prevMonth": "上个月",
   "datepicker.nextMonth": "下个月",
   "datepicker.isoWeek": "ISO 周数",

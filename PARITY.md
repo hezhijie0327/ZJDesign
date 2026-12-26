@@ -19,6 +19,7 @@ All implemented components carry the ZJ paper language: tokens (`tokens.css`), f
 | AutoComplete         | `Combobox`（2026-12 合并：`suggestions` 模式吸收，方向键导航补齐） | 映射               |
 | Avatar               | `Avatar`                                                           | 映射               |
 | Badge                | `Badge`                                                            | 映射               |
+| Barcode（家族自有）  | `Barcode`（内置 Code128/Code39/EAN-13/EAN-8/UPC-A 编码器）         | 已实现             |
 | Block                | `Block`                                                            | 已实现             |
 | Breadcrumb           | `Breadcrumb`                                                       | 已实现             |
 | Burger               | `MobileMenu`                                                       | 映射               |

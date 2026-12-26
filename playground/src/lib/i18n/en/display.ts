@@ -152,6 +152,24 @@ export const enDisplay = {
     "Lightbox-enabled codes share one gallery: click any specimen for vector zoom and a real phone-camera scan test.",
   "demo.data.qrCodeDesc":
     "Ink-on-paper QR codes (uqr) built from three base dot primitives (square / rounded / circle) with liquid-fused or separate layouts, three matching eye styles, token colors, center badges and Wi-Fi payloads.",
+  "demo.data.barcodeDesc":
+    "Ink-on-paper linear barcodes rendered as pure vector SVG: Code 128 / Code 39 / EAN-13 / EAN-8 / UPC-A, token colors, ISO quiet zones and amber retail guard bars.",
+  "demo.data.barcodeFormatLabel": "Symbology",
+  "demo.data.barcodeValueLabel": "Encoded value",
+  "demo.data.barcodeBarStyleLabel": "Bar terminals",
+  "demo.data.barcodeBarStyleSquare": "Square",
+  "demo.data.barcodeBarStyleRounded": "Rounded",
+  "demo.data.barcodeGuardLabel": "Guard bars",
+  "demo.data.barcodeGuardAmber": "Amber accent",
+  "demo.data.barcodeGuardMono": "Monochrome",
+  "demo.data.barcodeShowText": "Human-readable text",
+  "demo.data.barcodeMarginLabel": "Extra quiet zone (modules)",
+  "demo.data.barcodeInvalid": "This value does not fit the selected symbology.",
+  "demo.data.barcodeLightboxHint": "Click the barcode for vector zoom in the shared gallery lightbox.",
+  "demo.data.barcodeExportNote":
+    "Exports inline the active palette's computed ink, paper and text colors so the SVG/PNG renders identically outside the page.",
+  "demo.data.barcodeDownloadPng": "Download PNG",
+  "demo.data.barcodeDownloadSvg": "Download SVG",
   "demo.data.qrCodeCustomTitle": "QR studio",
   "demo.data.qrCodeSpecimenTitle": "Specimen gallery",
   "demo.data.qrCodeSpecimenTokenTitle": "Ink on cotton",
@@ -177,6 +195,7 @@ export const enDisplay = {
   "demo.data.qrCodePayloadLabel": "Encoded payload",
   "demo.data.qrCodeScanHint":
     "Click the specimen to zoom and scan with a phone. Token colors adapt to the active palette tier.",
+  "demo.data.qrCodeInvalid": "Payload exceeds the QR capacity at this error-correction level.",
   "demo.data.qrCodeBadgePlacement": "Icon placement",
   "demo.data.qrCodePlaceCorners": "Finder corners",
   "demo.data.qrCodePlaceCenter": "Center badge",
