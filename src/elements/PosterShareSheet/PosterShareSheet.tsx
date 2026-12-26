@@ -9,6 +9,7 @@ import { Send } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { Button } from "../../atoms/Button/Button.tsx";
+import { Image } from "../../atoms/Image/Image.tsx";
 import { useCopy } from "../../hooks/useCopy.ts";
 import { DownloadButton } from "../DownloadButton/DownloadButton.tsx";
 import { Modal } from "../Modal/Modal.tsx";
@@ -116,7 +117,13 @@ export function PosterShareSheet({
                 style={{ aspectRatio }}
               >
                 {cardUrl ? (
-                  <img alt={labels.cardAlt} className="size-full object-contain" src={cardUrl} />
+                  <Image
+                    alt={labels.cardAlt}
+                    className="size-full"
+                    fallbackClassName="size-full"
+                    fit="contain"
+                    src={cardUrl}
+                  />
                 ) : (
                   <div className="flex size-full items-center justify-center px-4 text-center text-xs text-ink-3 animate-pulse">
                     {labels.cardMaking}

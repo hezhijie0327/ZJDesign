@@ -3,11 +3,14 @@ import { Button } from "../../atoms/Button/Button.tsx";
 import type { LinkComponent } from "../../atoms/link.tsx";
 import { BareLink } from "../../atoms/link.tsx";
 import { cn } from "../../styles/cn.ts";
+import { META } from "../../styles/fragments.ts";
 
 export interface SideNavItem {
   id: string;
   label: ReactNode;
   icon?: ReactNode;
+  /** Inline-end slot on the row (counts, meta readouts) */
+  trailing?: ReactNode;
   /** Rendered as external when given */
   href?: string;
   disabled?: boolean;
@@ -37,7 +40,10 @@ export function SideNav({ items, activeId, className, label, linkComponent }: Si
         const row = (
           <>
             {item.icon}
-            <span className="truncate">{item.label}</span>
+            <span className="min-w-0 flex-1 truncate">{item.label}</span>
+            {item.trailing !== undefined && item.trailing !== null ? (
+              <span className={cn(META, "shrink-0 tabular-nums")}>{item.trailing}</span>
+            ) : null}
           </>
         );
         if (item.href) {

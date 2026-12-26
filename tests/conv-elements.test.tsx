@@ -26,6 +26,7 @@ import { Rate } from "../src/elements/Rate/Rate.tsx";
 import { ScrollShadow } from "../src/elements/ScrollShadow/ScrollShadow.tsx";
 import { SectionHeading } from "../src/elements/SectionHeading/SectionHeading.tsx";
 import { Segmented } from "../src/elements/Segmented/Segmented.tsx";
+import { SideNav } from "../src/elements/SideNav/SideNav.tsx";
 import { PasswordSignInDialog } from "../src/elements/SignInDialog/PasswordSignInDialog.tsx";
 import { SignInDialog } from "../src/elements/SignInDialog/SignInDialog.tsx";
 import { SortableList } from "../src/elements/SortableList/SortableList.tsx";
@@ -271,6 +272,28 @@ describe("RadioGroup / Checkbox / Segmented", () => {
     expect(onChange).toHaveBeenCalledWith("table");
     expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Table" }));
   });
+
+  it("Segmented renders an optional aria-hidden icon without changing the radio accessible name", () => {
+    const onChange = vi.fn();
+    render(
+      <Segmented
+        label="Atmosphere"
+        value="dust"
+        onChange={onChange}
+        options={[
+          { value: "dust", label: "Dust", icon: <svg data-testid="dust-icon" /> },
+          { value: "snow", label: "Snow", icon: <svg data-testid="snow-icon" /> },
+        ]}
+      />,
+    );
+    const dust = screen.getByRole("radio", { name: "Dust" });
+    expect(dust.querySelector('[aria-hidden="true"] [data-testid="dust-icon"]')).not.toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "Snow" }));
+    expect(onChange).toHaveBeenCalledWith("snow");
+    fireEvent.keyDown(dust, { key: "ArrowRight" });
+    expect(onChange).toHaveBeenCalledTimes(2);
+    expect(onChange).toHaveBeenLastCalledWith("snow");
+  });
 });
 
 describe("Tabs unified APG behavior", () => {
@@ -447,6 +470,61 @@ describe("ScrollShadow CSS mask fades and bottom reach", () => {
     fireEvent.scroll(scroller);
     expect(onReachBottom).toHaveBeenCalled();
     expect(scroller.className).toContain("scrollbar-width:none");
+  });
+
+  it("horizontal orientation fades inline edges on real overflow and fires onReachBottom at inline end", () => {
+    const onReachBottom = vi.fn();
+    const { container } = render(
+      <ScrollShadow orientation="horizontal" scrollbarNone fade={16} onReachBottom={onReachBottom}>
+        <div style={{ width: 800 }}>rail</div>
+      </ScrollShadow>,
+    );
+    const scroller = container.querySelector(".overflow-x-auto") as HTMLDivElement;
+    expect(scroller).not.toBeNull();
+    expect(scroller.className).not.toContain("overflow-y-auto");
+    expect(scroller.firstElementChild?.className).toContain("w-max");
+    Object.defineProperty(scroller, "clientWidth", { configurable: true, value: 200 });
+    Object.defineProperty(scroller, "scrollWidth", { configurable: true, value: 800 });
+    scroller.scrollLeft = 0;
+    fireEvent.scroll(scroller);
+    const atStart = scroller.style.maskImage;
+    expect(atStart).not.toBe("");
+    expect(atStart).toContain("transparent 100%");
+    expect(atStart.startsWith("linear-gradient(black") || atStart.startsWith("linear-gradient(to right")).toBe(true);
+
+    scroller.scrollLeft = 100;
+    fireEvent.scroll(scroller);
+    expect(scroller.style.maskImage).toContain("transparent 0");
+    expect(scroller.style.maskImage).toContain("transparent 100%");
+
+    scroller.scrollLeft = 600;
+    fireEvent.scroll(scroller);
+    expect(scroller.style.maskImage).not.toContain("transparent 100%");
+    expect(onReachBottom).toHaveBeenCalled();
+  });
+});
+
+describe("SideNav slots", () => {
+  it("renders icon, truncating label and inline-end trailing slot on selectable rows", () => {
+    const onClick = vi.fn();
+    render(
+      <SideNav
+        label="Categories"
+        activeId="tea"
+        items={[
+          { id: "tea", label: "Tea", icon: <span data-testid="tea-icon">T</span>, trailing: "(3)", onClick },
+          { id: "cake", label: "Cake", trailing: "(0)" },
+        ]}
+      />,
+    );
+    const tea = screen.getByRole("button", { name: /Tea/ });
+    expect(tea.getAttribute("aria-current")).toBe("true");
+    expect(tea.textContent).toBe("TTea(3)");
+    expect(screen.getByText("Tea").className).toContain("truncate");
+    expect(screen.getByText("Tea").className).toContain("flex-1");
+    expect(screen.getByText("(0)")).not.toBeNull();
+    fireEvent.click(tea);
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 });
 

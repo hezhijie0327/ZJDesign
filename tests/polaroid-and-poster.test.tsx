@@ -220,4 +220,26 @@ describe("PosterShareSheet", () => {
     );
     await waitFor(() => expect(composeB).toHaveBeenCalledTimes(1));
   });
+
+  it("routes a dead poster preview through the failed-image door without losing the slot", async () => {
+    const compose = vi.fn(async (_qrSvg: string) => new Blob(["png"], { type: "image/png" }));
+    render(
+      <PosterShareSheet
+        aspectRatio={POLAROID_POSTER_ASPECT}
+        compose={compose}
+        href="https://example.test/item"
+        labels={labels}
+        onClose={() => {}}
+        open
+      />,
+    );
+    await waitFor(() => expect(screen.getByAltText("Poster preview").tagName).toBe("IMG"));
+    fireEvent.error(screen.getByAltText("Poster preview"));
+    const failed = document.querySelector("[data-media-failed]") as HTMLElement;
+    expect(failed).not.toBeNull();
+    expect(failed.getAttribute("role")).toBe("img");
+    expect(failed.getAttribute("aria-label")).toBe("Poster preview");
+    expect(failed.className).toContain("size-full");
+    expect(screen.queryByAltText("Poster preview")).toBeNull();
+  });
 });

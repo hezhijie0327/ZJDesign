@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useRef } from "react";
+import { type KeyboardEvent, type ReactNode, useRef } from "react";
 
 import { Button } from "../../atoms/Button/Button.tsx";
 import { cn } from "../../styles/cn.ts";
@@ -6,7 +6,7 @@ import { SEGMENT, SEGMENT_ITEM_OFF, SEGMENT_ITEM_ON } from "../../styles/fragmen
 
 export interface SegmentedProps<T extends string | number> {
   value: T;
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; icon?: ReactNode }[];
   onChange: (value: T) => void;
   label: string;
   /** Track density: "md" (default, h-7 options) or "sm" (compact h-6 options, same 13px control type) */
@@ -83,6 +83,11 @@ export function Segmented<T extends string | number>({
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => onOptionKeyDown(event, index)}
           >
+            {option.icon ? (
+              <span aria-hidden="true" className="inline-flex shrink-0 items-center">
+                {option.icon}
+              </span>
+            ) : null}
             {option.label}
           </Button>
         );
