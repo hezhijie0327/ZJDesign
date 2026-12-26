@@ -60,8 +60,8 @@ import {
   PAPER_CARD,
 } from "@hezhijie0327/zjdesign/styles";
 import { SiAlipay, SiWechat } from "@icons-pack/react-simple-icons";
-import { Coffee, Heart, Link2, Star, Wifi } from "lucide-react";
-import { type ComponentType, type ReactNode, useState } from "react";
+import { Coffee, Download, Heart, Link2, Star, Wifi } from "lucide-react";
+import { type ComponentType, type ReactNode, useRef, useState } from "react";
 import type { StringKey } from "../lib/i18n/en.ts";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard } from "./shared.tsx";
@@ -412,6 +412,47 @@ function QrStyleTile({
   );
 }
 
+/** Serialize a live stage <svg> with computed fills/strokes inlined so exported
+ *  SVG/PNG files render identically outside the page (CSS vars don't reach files). */
+function serializeQrSvgForExport(svg: SVGSVGElement, px: number): string {
+  const clone = svg.cloneNode(true) as SVGSVGElement;
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  const sources = [svg, ...Array.from(svg.querySelectorAll("*"))];
+  const targets = [clone, ...Array.from(clone.querySelectorAll("*"))];
+  for (let i = 0; i < sources.length; i++) {
+    const source = sources[i];
+    const target = targets[i];
+    if (!source || !(target instanceof Element)) continue;
+    const tag = source.tagName.toLowerCase();
+    const cs = window.getComputedStyle(source);
+    if (
+      source.hasAttribute("fill") ||
+      ["path", "rect", "circle", "ellipse", "polygon", "polyline", "svg"].includes(tag)
+    ) {
+      target.setAttribute("fill", cs.fill);
+    }
+    if (source.hasAttribute("stroke") || ["path", "circle", "line", "polyline", "svg"].includes(tag)) {
+      target.setAttribute("stroke", cs.stroke);
+      target.setAttribute("stroke-width", cs.strokeWidth);
+    }
+  }
+  clone.removeAttribute("class");
+  clone.setAttribute("width", String(px));
+  clone.setAttribute("height", String(px));
+  return new XMLSerializer().serializeToString(clone);
+}
+
+function triggerBlobDownload(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
 function QrGroup({
   children,
   hint,
@@ -469,6 +510,8 @@ export function QRCodeDemo() {
   const [alignmentColor, setAlignmentColor] = useState<string | undefined>("var(--ok)");
   const [margin, setMargin] = useState("3");
   const [version, setVersion] = useState("auto");
+  const stageBoxRef = useRef<HTMLDivElement>(null);
+  const [downloading, setDownloading] = useState<"png" | "svg" | null>(null);
 
   const enterprise = isEnterpriseEncryption(encryption);
   const qrValue =
@@ -491,6 +534,38 @@ export function QRCodeDemo() {
   const hasCenterIcon = placement === "center";
   const eccEffective = ecc === "auto" ? (hasCorners || hasCenterIcon ? "H" : "M") : ecc;
 
+  const handleDownload = async (format: "png" | "svg") => {
+    const svg = stageBoxRef.current?.querySelector("svg");
+    if (!svg) return;
+    setDownloading(format);
+    try {
+      const markup = serializeQrSvgForExport(svg as SVGSVGElement, 1024);
+      const svgBlob = new Blob([markup], { type: "image/svg+xml;charset=utf-8" });
+      if (format === "svg") {
+        triggerBlobDownload(svgBlob, "zj-qrcode.svg");
+        return;
+      }
+      const url = URL.createObjectURL(svgBlob);
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = 1024;
+        canvas.height = 1024;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, 1024, 1024);
+        const pngBlob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+        if (pngBlob) triggerBlobDownload(pngBlob, "zj-qrcode.png");
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    } finally {
+      setDownloading(null);
+    }
+  };
+
   const handlePlacementChange = (next: "corners" | "center" | "none") => {
     setPlacement(next);
     if (next === "corners") setIconColor("var(--paper)");
@@ -512,8 +587,9 @@ export function QRCodeDemo() {
   if (dotStyle !== "square") qrLines.push(`  dotStyle="${dotStyle}"`);
   if (!dotFusion) qrLines.push("  dotFusion={false}");
   if (eyeStyle !== "square") qrLines.push(`  eyeStyle="${eyeStyle}"`);
-  if (eyeColor !== color) qrLines.push(`  eyeColor="${eyeColor}"`);
-  if (alignmentColor !== undefined && alignmentColor !== color) qrLines.push(`  alignmentColor="${alignmentColor}"`);
+  if (eyeColor !== "var(--accent)") qrLines.push(`  eyeColor="${eyeColor}"`);
+  if (alignmentColor !== undefined && alignmentColor !== "var(--ok)")
+    qrLines.push(`  alignmentColor="${alignmentColor}"`);
   if (version !== "auto") qrLines.push(`  version={${version}}`);
   if (ecc !== "auto") qrLines.push(`  ecc="${ecc}"`);
   if (hasCorners) {
@@ -664,6 +740,7 @@ export function QRCodeDemo() {
                 <div className="bg-bg p-5 sm:p-7">
                   <div
                     className="mx-auto aspect-square w-full max-w-72 rounded-card border border-line p-4 shadow-card"
+                    ref={stageBoxRef}
                     style={{ backgroundColor: bg }}
                   >
                     <QRCode
@@ -698,6 +775,28 @@ export function QRCodeDemo() {
                     {`ECC ${eccEffective} · QZ ${Number(margin) + 1} · V${version === "auto" ? "auto" : version}`}
                   </p>
                   <p className="mt-1.5 text-xs leading-relaxed text-ink-3">{t("demo.data.qrCodeScanHint")}</p>
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                    <Button
+                      disabled={downloading !== null}
+                      onClick={() => void handleDownload("png")}
+                      size="sm"
+                      type="button"
+                      variant="primary"
+                    >
+                      <Download aria-hidden="true" className="size-3.5" />
+                      {t("demo.data.qrCodeDownloadPng")}
+                    </Button>
+                    <Button
+                      disabled={downloading !== null}
+                      onClick={() => void handleDownload("svg")}
+                      size="sm"
+                      type="button"
+                      variant="outline"
+                    >
+                      <Download aria-hidden="true" className="size-3.5" />
+                      {t("demo.data.qrCodeDownloadSvg")}
+                    </Button>
+                  </div>
                 </div>
               </div>
             </aside>
