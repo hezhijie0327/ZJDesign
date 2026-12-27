@@ -119,6 +119,30 @@ function resolveSymbol(file: string, name: string, seen = new Set<string>()): { 
   return null;
 }
 
+/** Resolve `return someHelper(...)` where the local or relative-imported helper itself renders JSX. */
+function returnsJsxThroughHelper(slice: string, fromFile: string): boolean {
+  const m = /\breturn\s+([A-Za-z_$][\w$]*)\s*\(/.exec(slice);
+  if (!m?.[1]) return false;
+  const helper = m[1];
+  const src = cleanCode(readSourceCached(fromFile));
+  const localSpan = extractFunctionSpan(src, helper);
+  if (localSpan && /<[A-Za-z][A-Za-z0-9]*[\s/>]/.test(localSpan)) return true;
+  for (const im of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*["'](\.[^"']+)["']/g)) {
+    for (const raw of im[1]!.split(",")) {
+      const seg = raw.trim().split(/\s+as\s+/);
+      const imported = seg[0]!.trim();
+      const local = (seg[1] || seg[0])!.trim();
+      if (local !== helper) continue;
+      const target = resolveSourceFile(path.resolve(path.dirname(fromFile), im[2]!));
+      if (!target) continue;
+      const targetSrc = cleanCode(readSourceCached(target));
+      const span = extractFunctionSpan(targetSrc, imported);
+      if (span && /<[A-Za-z][A-Za-z0-9]*[\s/>]/.test(span)) return true;
+    }
+  }
+  return false;
+}
+
 function matchingBracket(src: string, openIndex: number, open: string, close: string): number {
   let depth = 0;
   for (let i = openIndex; i < src.length; i++) {
@@ -240,12 +264,13 @@ export function getPublicComponents(): PublicComponent[] {
       if (!def?.file.endsWith(".tsx")) continue;
       const src = cleanCode(fs.readFileSync(def.file, "utf8"));
       const slice = declarationSlice(src, def.name);
-      if (
-        !/(?:return|createPortal)\s*\(?\s*<(?:[A-Za-z>])|=>\s*\(?\s*<(?:[A-Za-z>])|createElement\s*\(|\bjsx\s*\(/.test(
+      const hasJsx =
+        /(?:return|createPortal)\s*\(?\s*<(?:[A-Za-z>])|=>\s*\(?\s*<(?:[A-Za-z>])|createElement\s*\(|\bjsx\s*\(/.test(
           slice,
-        )
-      )
-        continue;
+        ) ||
+        (/\breturn\b/.test(slice) && /<[A-Z][A-Za-z0-9.]*/.test(slice)) ||
+        returnsJsxThroughHelper(slice, def.file);
+      if (!hasJsx) continue;
       if (/\.create(?:<[^>]+>)?\s*\(/.test(slice.slice(0, 140))) continue;
       if (/extends\s+(Error|Map|Set)\b/.test(slice.slice(0, 200))) continue;
 

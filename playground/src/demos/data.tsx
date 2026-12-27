@@ -23,6 +23,7 @@ import {
   EmptyState,
   encodeBarcode,
   Favicon,
+  FaviconMark,
   Field,
   FileTypeIcon,
   FollowUp,
@@ -1754,6 +1755,7 @@ export function FaviconDemo() {
           title="Favicon fallback marks"
         >
           <Favicon address="github.com" className="size-4" fallbackClassName="size-4" />
+          <FaviconMark address="github.com" className="size-4" />
           <Favicon
             address="2gzyxa5ihm7nsggfxnu52rck2vv4rvmdlkiu3zzui5du4xyclen53wid.onion"
             className="size-4"

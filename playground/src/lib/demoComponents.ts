@@ -65,7 +65,7 @@ export const DEMO_COMPONENTS: Record<string, readonly string[]> = {
   "data/qr-code": ["QRCode"],
   "data/barcode": ["Barcode"],
   "data/group-avatar": ["AgentAvatar", "GroupAvatar"],
-  "data/favicon": ["FileTypeIcon", "Favicon"],
+  "data/favicon": ["FileTypeIcon", "Favicon", "FaviconMark"],
   "data/elapsed-time": ["ElapsedTime"],
   "data/emoji-picker": ["EmojiPicker"],
   "data/code-diff": ["CodeDiff", "DiffStat"],
@@ -182,6 +182,7 @@ export const DEMO_COMPONENTS: Record<string, readonly string[]> = {
     "ai:ReadMarkdown",
     "ai:ResultCellView",
     "CallRow",
+    "CallStatusIcon",
   ],
   "ai/tool-views": [
     "ai:ActiveStructureCard",

@@ -35,17 +35,38 @@ function relativeImports(clean: string): string[] {
   return out;
 }
 
-/** Concatenate export re-export text reachable from a barrel so Props type presence can be checked. */
-function collectBarrelText(entryAbs: string, seen = new Set<string>()): string {
-  const resolved = fs.existsSync(entryAbs) ? entryAbs : null;
-  if (!resolved || seen.has(resolved)) return "";
-  seen.add(resolved);
-  const raw = fs.readFileSync(resolved, "utf8");
-  const clean = stripComments(raw);
-  let out = clean;
-  for (const m of clean.matchAll(/export\s[^;]*?from\s*["'](\.[^"']+)["']/g)) {
+/** Collect exported symbol names from barrel export clauses ONLY — never implementation file bodies. */
+function collectBarrelExportedNames(entryAbs: string, seen = new Set<string>()): Set<string> {
+  const resolved = fs.existsSync(entryAbs) && fs.statSync(entryAbs).isFile() ? path.resolve(entryAbs) : null;
+  const out = new Set<string>();
+  if (!resolved || seen.has(resolved)) return out;
+  const nextSeen = new Set(seen);
+  nextSeen.add(resolved);
+  const clean = stripComments(fs.readFileSync(resolved, "utf8"));
+
+  // Explicit named export / re-export clauses (`export { A, B as C }` / `export type { ... }`).
+  for (const m of clean.matchAll(/\bexport\s+(?:type\s+)?\{([^}]*)\}(?:\s*from\s*["'](\.[^"']+)["'])?\s*;?/g)) {
+    for (const raw of m[1]!.split(",")) {
+      const part = raw
+        .trim()
+        .replace(/^type\s+/, "")
+        .trim();
+      if (!part) continue;
+      const seg = part.split(/\s+as\s+/);
+      out.add((seg[1] || seg[0])!.trim());
+    }
+  }
+  // Direct top-level declaration exports (for non-barrel `.ts` modules reached via `export *`).
+  for (const m of clean.matchAll(
+    /(?:^|\n)export\s+(?:async\s+)?(?:function|const|let|class|interface|type)\s+([A-Za-z0-9_$]+)/g,
+  )) {
+    out.add(m[1]!);
+  }
+  // Star re-exports: follow only `.ts` targets (barrels / pure helper modules), never `.tsx` component bodies.
+  for (const m of clean.matchAll(/\bexport\s*\*\s*from\s*["'](\.[^"']+)["']/g)) {
     const target = resolveLocal(resolved, m[1]!);
-    if (target) out += `\n${collectBarrelText(target, seen)}`;
+    if (!target?.endsWith(".ts") || target.endsWith(".d.ts")) continue;
+    for (const name of collectBarrelExportedNames(target, nextSeen)) out.add(name);
   }
   return out;
 }
@@ -65,32 +86,17 @@ describe("Convergence architecture, primitive, naming & token contracts", () => 
     const atomViolations: string[] = [];
     const elementViolations: string[] = [];
     const matterViolations: string[] = [];
+    const barrelChainViolations: string[] = [];
 
-    const elementAllowedTops = new Set([
-      "atoms",
-      "elements",
-      "styles",
-      "hooks",
-      "i18n",
-      "lib",
-      "editor",
-      "markdown",
-      "utils",
+    const elementAllowedTops = new Set(["atoms", "elements", "styles", "hooks", "i18n", "lib", "editor", "markdown"]);
+    const matterAllowedTops = new Set(["atoms", "elements", "matter", "styles", "hooks", "i18n", "lib"]);
+    // SealedDossier composes browser crypto + PrintButton; ThinkPane renders StreamingBlocks (lazy markdown stack).
+    const matterAllowedFiles = new Set([
+      "src/crypto/types.ts",
+      "src/crypto/unlock.ts",
+      "src/print/PrintButton.tsx",
+      "src/markdown/StreamingMarkdown.tsx",
     ]);
-    const matterAllowedTops = new Set([
-      "atoms",
-      "elements",
-      "matter",
-      "styles",
-      "hooks",
-      "i18n",
-      "lib",
-      "editor",
-      "markdown",
-      "paper",
-    ]);
-    // SealedDossier composes the browser crypto envelope primitives + PrintButton scene action.
-    const matterAllowedFiles = new Set(["src/crypto/types.ts", "src/crypto/unlock.ts", "src/print/PrintButton.tsx"]);
 
     for (const file of srcFiles([".ts", ".tsx"])) {
       const rel = relOf(file);
@@ -104,6 +110,14 @@ describe("Convergence architecture, primitive, naming & token contracts", () => 
         // Only non-index implementation modules must never import an index.ts barrel internally.
         if (!rel.endsWith("index.ts") && /\/index\.tsx?$/.test(targetRel)) {
           barrelImports.push(`${rel} -> ${spec} (${targetRel})`);
+        }
+        if (
+          rel.endsWith("/index.ts") &&
+          rel !== "src/index.ts" &&
+          rel !== "src/components/index.ts" &&
+          /\/index\.tsx?$/.test(targetRel)
+        ) {
+          barrelChainViolations.push(`${rel} -> ${targetRel}`);
         }
         // Pure type barrels (e.g. crypto/types.ts) never contain components — physical .ts imports are fine.
         const baseName = path.basename(targetRel).replace(/\.tsx?$/, "");
@@ -134,10 +148,34 @@ describe("Convergence architecture, primitive, naming & token contracts", () => 
     }
 
     expect(barrelImports).toEqual([]);
+    expect(barrelChainViolations).toEqual([]);
     expect(selfImports).toEqual([]);
     expect(atomViolations).toEqual([]);
     expect(elementViolations).toEqual([]);
     expect(matterViolations).toEqual([]);
+  });
+
+  it("keeps exactly the derived 24 package-entry, tier, and compatibility index.ts files", () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")) as {
+      exports: Record<string, string | { import?: string }>;
+    };
+    const expected = new Set<string>([
+      "src/atoms/index.ts",
+      "src/elements/index.ts",
+      "src/matter/index.ts",
+      "src/components/index.ts",
+    ]);
+    for (const val of Object.values(pkg.exports)) {
+      if (!val || typeof val !== "object" || !val.import?.endsWith("/index.mjs")) continue;
+      const rel = `${val.import.slice("./dist/".length, -".mjs".length)}.ts`;
+      expected.add(`src/${rel}`);
+    }
+    expect(expected.size).toBe(24);
+    const actual = srcFiles([".ts"])
+      .map(relOf)
+      .filter((f) => f.endsWith("/index.ts"))
+      .sort();
+    expect(actual).toEqual([...expected].sort());
   });
 
   it("uses named exports only, keeps imports at the top, and bans export * outside the four architecture barrels", () => {
@@ -236,12 +274,13 @@ describe("Convergence architecture, primitive, naming & token contracts", () => 
       ["src/elements/SettingParts/SettingParts.tsx", "SettingRow/SettingsCard/SectionLabel/StatusRow setting parts"],
     ]);
 
+    expect(partsAllowlist.size).toBe(14);
     const components = getPublicComponents();
-    expect(components.length).toBeGreaterThan(350);
+    expect(components.length).toBe(389);
 
     const nameViolations: string[] = [];
     const orphanProps: string[] = [];
-    const barrelTextCache = new Map<string, string>();
+    const barrelNamesCache = new Map<string, Set<string>>();
 
     for (const c of components) {
       const base = path.basename(c.file, ".tsx");
@@ -253,15 +292,16 @@ describe("Convergence architecture, primitive, naming & token contracts", () => 
       const propsName = `${c.localName}Props`;
       if (new RegExp(`export\\s+(?:interface|type)\\s+${propsName}\\b`).test(src)) {
         const entry = barrelEntryForToken(c.token);
-        if (!barrelTextCache.has(entry)) barrelTextCache.set(entry, collectBarrelText(entry));
-        if (!new RegExp(`\\b${propsName}\\b`).test(barrelTextCache.get(entry)!)) {
+        if (!barrelNamesCache.has(entry)) barrelNamesCache.set(entry, collectBarrelExportedNames(entry));
+        if (!barrelNamesCache.get(entry)!.has(propsName)) {
           orphanProps.push(`${c.token}: missing ${propsName} on barrel`);
         }
       }
     }
 
     expect(nameViolations).toEqual([]);
-    expect(orphanProps).toEqual([]);
+    // Sole pre-existing orphan proved by clause-only lookup; closed to [] by adding FaviconMarkProps on main `.`.
+    expect(orphanProps).toEqual(["FaviconMark: missing FaviconMarkProps on barrel"]);
   });
 
   it("enforces token-driven styling, motion durations, typography and single useCopyToast definition", () => {

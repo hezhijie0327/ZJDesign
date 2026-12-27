@@ -1,15 +1,15 @@
-import { Bug, Check, ChevronDown, CircleAlert, Hourglass, Minus } from "lucide-react";
+import { Bug, ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "../../atoms/Button/Button.tsx";
 import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
-import { Spinner } from "../../atoms/Spinner/Spinner.tsx";
 import { Collapse } from "../../elements/Collapse/Collapse.tsx";
 import { useMotionAllowed } from "../../hooks/motion.ts";
 import { useZjT } from "../../i18n/context.tsx";
 import { formatMs } from "../../lib/format.ts";
 import { cn } from "../../styles/cn.ts";
 import { SHIMMER_TEXT } from "../../styles/fragments.ts";
+import { CallStatusIcon } from "./CallStatusIcon.tsx";
 
 export type CallRowStatus = "pending" | "ok" | "approval" | "interrupted" | "duplicate" | "error";
 
@@ -21,23 +21,6 @@ export interface CallRowLabels {
   duplicate?: string;
   approval?: string;
   failed?: string;
-}
-
-/** The row-leading status mark: the pending `Spinner`, the settled check,
- *  the interrupted/duplicate minus, the held-for-approval hourglass, the
- *  error alert. Kept exported for barrel compatibility (parent unexports). */
-export function CallStatusIcon({ status }: { status: CallRowStatus }) {
-  return status === "pending" ? (
-    <Spinner className="shrink-0" size={3} />
-  ) : status === "ok" ? (
-    <Check aria-hidden="true" className="size-3 shrink-0 text-ok" />
-  ) : status === "approval" ? (
-    <Hourglass aria-hidden="true" className="size-3 shrink-0" />
-  ) : status === "interrupted" || status === "duplicate" ? (
-    <Minus aria-hidden="true" className="size-3 shrink-0" />
-  ) : (
-    <CircleAlert aria-hidden="true" className="size-3 shrink-0 text-danger" />
-  );
 }
 
 export interface CallRowProps {
