@@ -2,7 +2,7 @@ import { act, cleanup, render, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { MarkdownAnswer } from "../src/ai/render/MarkdownAnswer.tsx";
-import { MotionProvider } from "../src/elements/Block/MotionProvider.tsx";
+import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import { computeRevealCount, STREAM_REVEAL, useStreamReveal } from "../src/hooks/useStreamReveal.ts";
 import { createStreamBlockCache } from "../src/markdown/blockCache.ts";
 import { splitBlocks } from "../src/markdown/blockSplit.ts";

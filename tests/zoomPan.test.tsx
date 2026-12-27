@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { type CSSProperties, type ReactNode, StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MotionProvider } from "../src/elements/Block/MotionProvider.tsx";
+import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import type { ZoomPanOptions } from "../src/hooks/useZoomPan.ts";
 import { useZoomPan, ZOOM_MAX, ZOOM_MIN } from "../src/hooks/useZoomPan.ts";
 

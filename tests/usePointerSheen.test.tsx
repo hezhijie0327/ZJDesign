@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MotionProvider } from "../src/elements/Block/MotionProvider.tsx";
+import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import { usePointerSheen } from "../src/hooks/usePointerSheen.ts";
 import { SpotlightCard } from "../src/matter/SpotlightCard/SpotlightCard.tsx";
 

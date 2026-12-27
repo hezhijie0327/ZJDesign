@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { App } from "../playground/src/App.tsx";
 import { DEMO_COMPONENTS } from "../playground/src/lib/demoComponents.ts";
 import { I18nProvider } from "../playground/src/lib/i18n.tsx";
-import { MotionProvider } from "../src/elements/Block/MotionProvider.tsx";
+import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import * as mainBarrel from "../src/index.ts";
 import { Toaster } from "../src/index.ts";
 import * as resultsMapBarrel from "../src/results/map/index.ts";

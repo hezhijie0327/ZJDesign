@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Wordmark } from "../src/brand/index.ts";
-import { MotionProvider } from "../src/elements/Block/MotionProvider.tsx";
+import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import type { KeycapBoard } from "../src/keyboard/index.ts";
 import { K, Keycap, VirtualKeyboard } from "../src/keyboard/index.ts";
 import { BackToTop } from "../src/layout/index.ts";

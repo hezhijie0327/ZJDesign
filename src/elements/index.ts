@@ -18,8 +18,6 @@ export type { BarcodeFormat, BarcodeSymbol } from "./Barcode/barcodeEncoders.ts"
 export { BARCODE_FORMATS, encodeBarcode } from "./Barcode/barcodeEncoders.ts";
 export type { BlockProps } from "./Block/Block.tsx";
 export { Block } from "./Block/Block.tsx";
-export type { MotionProviderProps } from "./Block/MotionProvider.tsx";
-export { MotionProvider } from "./Block/MotionProvider.tsx";
 export type { BreadcrumbItem, BreadcrumbProps } from "./Breadcrumb/Breadcrumb.tsx";
 export { Breadcrumb } from "./Breadcrumb/Breadcrumb.tsx";
 export type { ButtonGroupProps, ButtonGroupVariant } from "./ButtonGroup/ButtonGroup.tsx";
@@ -111,6 +109,8 @@ export type { MobileMenuProps } from "./MobileMenu/MobileMenu.tsx";
 export { MobileMenu } from "./MobileMenu/MobileMenu.tsx";
 export type { ModalProps } from "./Modal/Modal.tsx";
 export { Modal } from "./Modal/Modal.tsx";
+export type { MotionProviderProps } from "./MotionProvider/MotionProvider.tsx";
+export { MotionProvider } from "./MotionProvider/MotionProvider.tsx";
 export type { PaginationLabels, PaginationProps } from "./Pagination/Pagination.tsx";
 export { Pagination } from "./Pagination/Pagination.tsx";
 export type { PanelHeaderProps } from "./PanelHeader/PanelHeader.tsx";

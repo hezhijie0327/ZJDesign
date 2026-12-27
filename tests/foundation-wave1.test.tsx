@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Favicon } from "../src/atoms/Favicon/index.ts";
 import { Icon } from "../src/atoms/Icon/index.ts";
 import { Image } from "../src/atoms/Image/index.ts";
-import { MotionProvider } from "../src/elements/Block/MotionProvider.tsx";
+import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import { cn, GLASS, GLASS_STRONG } from "../src/styles/index.ts";
 
 afterEach(() => {

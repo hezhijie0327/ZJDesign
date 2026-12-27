@@ -5,8 +5,8 @@ import { act, cleanup, fireEvent, render, renderHook } from "@testing-library/re
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MotionProvider } from "../src/elements/Block/MotionProvider.tsx";
 import { Collapse } from "../src/elements/Collapse/Collapse.tsx";
+import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import { Slider } from "../src/elements/Slider/Slider.tsx";
 import { Switch } from "../src/elements/Switch/Switch.tsx";
 import { ThemeToggle } from "../src/elements/ThemeToggle/index.ts";

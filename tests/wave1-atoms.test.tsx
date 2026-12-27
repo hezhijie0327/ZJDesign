@@ -12,7 +12,7 @@ import { Meter } from "../src/atoms/Meter/index.ts";
 import { ProgressBar } from "../src/atoms/ProgressBar/index.ts";
 import { Tag } from "../src/atoms/Tag/index.ts";
 import { Typewriter } from "../src/atoms/Typewriter/index.ts";
-import { MotionProvider } from "../src/elements/Block/MotionProvider.tsx";
+import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import { Textarea } from "../src/elements/Textarea/Textarea.tsx";
 
 afterEach(() => {

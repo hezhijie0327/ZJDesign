@@ -7,7 +7,7 @@ import { CodeLanguageSelect } from "../src/editor/CodeLanguageSelect.tsx";
 import { MentionMenu, mentionKey, TipTapMentionMenu } from "../src/editor/tiptap/TipTapMentionMenu.tsx";
 import { SlashMenu, slashKey, TipTapSlashMenu } from "../src/editor/tiptap/TipTapSlashMenu.tsx";
 import { TipTapToolbar } from "../src/editor/tiptap/TipTapToolbar.tsx";
-import { MotionProvider } from "../src/elements/Block/MotionProvider.tsx";
+import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import { compileDeck } from "../src/markdown/marpCompile.ts";
 import { FailedImage, Lightbox, LightboxViewer } from "../src/media/index.ts";
 import { MobileSheet } from "../src/mobile/index.ts";

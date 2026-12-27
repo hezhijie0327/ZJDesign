@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { MotionProvider } from "../src/elements/Block/MotionProvider.tsx";
+import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import { LocaleProvider } from "../src/i18n/context.tsx";
 import { translateZj } from "../src/i18n/index.ts";
 import { BarChart } from "../src/matter/Charts/BarChart.tsx";
