@@ -1002,18 +1002,56 @@ export function AiSearchSources({
   );
 }
 
-/** Streaming placeholder: pulsing source cards shown while the agent's
-    searches are still running (or before the first sources arrive) so the
-    section occupies its final footprint -- four cells, the same cap the
-    real section leads with. */
+/** Streaming placeholder: four source-card ghosts on the exact `AiSearchSources`
+    tracks (`@container mb-5` section, `RunHeader` + count slot, 24px filter-chip
+    row, `mt-2.5 gap-3 px-1` CapList rhythm, `min-h-[14rem]` card shells with the
+    identity / flex body / 16:9 `@sm` media cell / 20px attribution rows). */
 export function AiSearchSourcesSkeleton() {
   const t = asAiTranslate(useZjT());
   return (
-    <section aria-busy="true" aria-label={t("ai_search_sources")}>
-      <RunHeader icon={BookOpen} title={t("ai_search_sources")} />
-      <div className="mt-3 flex flex-col gap-2">
+    <section aria-busy="true" aria-label={t("ai_search_sources")} className="@container mb-5">
+      <RunHeader icon={BookOpen} title={t("ai_search_sources")} trailing={<Skeleton className="h-4 w-3 rounded" />} />
+      <div className="mt-2 flex items-center gap-1.5 px-1">
+        <Skeleton className="h-6 w-14 rounded-full" />
+        <Skeleton className="h-6 w-16 rounded-full" />
+        <Skeleton className="h-6 w-12 rounded-full" />
+      </div>
+      <div className="mt-2.5 flex flex-col gap-3 px-1">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton className="h-24 w-full rounded-card" key={i} />
+          <div className="flex min-h-[14rem] flex-col rounded-card border border-line bg-surface px-2.5 py-2" key={i}>
+            <div className="flex h-5 items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <Skeleton className="size-4 shrink-0 rounded-sm" />
+                <Skeleton className="h-3 w-28 max-w-full rounded" />
+              </div>
+              <Skeleton className="size-4 shrink-0 rounded" />
+            </div>
+            <div className="mt-0.5 flex min-h-0 flex-1 items-center gap-3">
+              <div className="flex min-w-0 flex-1 flex-col self-stretch">
+                <div className="flex h-5 items-center">
+                  <Skeleton className="h-3 w-11/12 rounded" />
+                </div>
+                <div className="mt-1 flex h-5 items-center">
+                  <Skeleton className="h-3 w-2/5 rounded" />
+                </div>
+                <div className="mt-1 space-y-1">
+                  <div className="flex h-5 items-center">
+                    <Skeleton className="h-3 w-full rounded" />
+                  </div>
+                  <div className="flex h-5 items-center">
+                    <Skeleton className="h-3 w-5/6 rounded" />
+                  </div>
+                </div>
+              </div>
+              <div className="hidden shrink-0 self-center @sm:block">
+                <Skeleton className="aspect-video w-32 rounded-field" />
+              </div>
+            </div>
+            <div className="mt-1 flex h-5 items-center gap-2">
+              <Skeleton className="h-5 w-12 rounded-full" />
+              <Skeleton className="h-5 w-20 rounded-full" />
+            </div>
+          </div>
         ))}
       </div>
     </section>

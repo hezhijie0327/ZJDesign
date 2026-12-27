@@ -479,18 +479,22 @@ export interface CardProps {
   eager?: boolean;
 }
 /** Placeholder of a text card, in the loaded card's exact slot rhythm
-    (url / mt-1 title / mt-1.5 snippet ×2 / mt-2 engines pill) so the swap to
-    the real cards does not shift heights.  The streamed server skeleton
-    (skeleton.html) mirrors these bars — keep both in sync. */
+    (16px favicon/url line / mt-1 24px title / snippet line ghosts / foot-pinned
+    20px engines pills on mt-1.5 clearance inside the same `TEXT_CARD_HEIGHT`
+    `CARD_FLAT` p-3 shell). Text bars use `rounded` (4px) rather than the
+    primitive's default 8px so short lines don't read as capsules. The streamed
+    server skeleton (skeleton.html) mirrors the outer card track. */
 export function ResultSkeleton() {
   return (
-    <div className={cn(CARD_FLAT, "flex flex-col p-3", TEXT_CARD_HEIGHT)}>
-      <Skeleton className="h-4 w-40" />
-      <Skeleton className="mt-1 h-6 w-3/4" />
-      <Skeleton className="mt-1.5 h-5.5 w-full" />
-      <Skeleton className="mt-1.5 h-5.5 w-5/6" />
-      {/* engines row pinned at the card foot (matches TextResultCard) */}
-      <Skeleton className="mt-auto h-5.5 w-28 rounded-full" />
+    <div aria-busy="true" className={cn(CARD_FLAT, "flex min-w-0 flex-col p-3", TEXT_CARD_HEIGHT)}>
+      <Skeleton className="h-4 w-40 max-w-full rounded" />
+      <Skeleton className="mt-1 h-6 w-3/4 rounded" />
+      <Skeleton className="mt-1.5 h-5.5 w-full rounded" />
+      <Skeleton className="mt-1 h-5.5 w-5/6 rounded" />
+      {/* engines row pinned at the card foot with EnginesLine's mt-1.5 minimum gap */}
+      <div className="mt-auto pt-1.5">
+        <Skeleton className="h-5 w-28 rounded-full" />
+      </div>
     </div>
   );
 }

@@ -157,7 +157,7 @@ import { Barcode, LightboxRoot } from "@hezhijie0327/zjdesign";
 | `@hezhijie0327/zjdesign/paper`       | `PaperSheet`（主入口与 `./paper` 导出同一组件；旧 `NoteSheet` 包装已于 0.12 删除）/ `NoteRow` / `Postmark`（统一双环邮戳，物理在 `matter/Postmark`，仅从 `./paper` 导出）+ `Tape` / `tapePhysics` / `cardTilt`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `@hezhijie0327/zjdesign/brand`       | `Wordmark` / `FamilyMark`（`product` 同源 favicon）/ `OgCard` + favicons                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `@hezhijie0327/zjdesign/tokens`      | 完整 CSS 入口（亦支持 `./tokens/*.css` 按文件单引）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `@hezhijie0327/zjdesign/layout`      | **底盘**：`AppShell`（页眉/页脚/回顶/内置移动抽屉——传 `menu` 即得；默认 `header` 渲染内置 `NavBar`，传 `header={false}` 则不渲染任何页眉，适合 `fullBleed` 沉浸画布）+ `PageFrame`（φ² 侧栏 + 内容度量的车身骨架，`aside`/`width` 一props 出响应式文档页）/ `NavBar` / `Footer` / `StoryBar` / `Reader` / `TableOfContents`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `@hezhijie0327/zjdesign/layout`      | **底盘**：`AppShell`（页眉/页脚/回顶/内置移动抽屉——传 `menu` 即得；默认 `header` 渲染内置 `NavBar`，传 `header={false}` 则不渲染任何页眉，适合 `fullBleed` 沉浸画布）+ `PageFrame`（共享 `MEASURE` 内容骨架 + 4px 网格响应式侧栏，`aside`/`asideSide`/`width` 组合 Editorial / Showcase / Instrument）/ `NavBar` / `Footer` / `StoryBar` / `Reader` / `TableOfContents`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `@hezhijie0327/zjdesign/media`       | `Lightbox` / `LightboxViewer` / `Image`（图片原子，与主入口同一引用）/ `FailedImage`（失败占位图块，公开仅从 `./media` 导出）+ `delegateImgFallback`（非 React HTML 图片失败兜底）/ `MediaTile`（审阅/选择墙单元）/ `ModelViewer`（3D 模型舞台：glTF/GLB/STL/OBJ、海报按需加载、可进灯箱放大；`LightboxItem` 支持 `kind: "model"` 与图片混排翻页，`three` 为懒加载 optional peer）/ `VideoPlayer` / `AudioPlayer` / `CameraPreview` / `MonitorFrame`（哑光棉纸壳监视器框：机壳统一持有 `paper-optics` 静态光学场，透明状态/标签/控制/dock 接缝条共享同一场不叠渐变；固定纯黑 `bg-black` 媒体井无光学层 / 自适应 `aspectRatio` 井尺寸 / `fullscreen` / `immersive` 视觉态 / `density` 紧凑密度）                                                                                                                                                                                                             |
 | `@hezhijie0327/zjdesign/markdown`    | `Markdown`（memo 化）/ `StreamingMarkdown` / `Streamdown` / `useStreamReveal` / `createStreamBlockCache` / `openTailView` / `Prose` / `compileDeck`（可选 `brandLine`）/ `createCodeHighlighter` / remark 链                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `@hezhijie0327/zjdesign/chat`        | 完整 ChatBot Kit：`ChatConversation` / `ChatSessionList` / `ChatToolList` / `PromptStarters` / `ComposerShell` + `Bubble` / `ChatMessage` / `ChatList` / `ThinkBlock` / `ChatActions` / `Composer`（静态子入口不含 Markdown/TipTap，默认流式渲染器懒加载 `./markdown`）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -225,22 +225,47 @@ export function AssistantPanel() {
 新项目不再设计布局——底盘随包而来：
 
 ```tsx
-import { AppShell, PageFrame } from "@hezhijie0327/zjdesign/layout";
+import { AppShell, PageFrame, Reader } from "@hezhijie0327/zjdesign/layout";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
 
+// 文档 / 产品正文：Editorial 阅读列 + 右侧目录（或直接 Reader toc）
 <AppShell
   actions={chrome}
   brand={<Wordmark>我的应用</Wordmark>}
-  footer
+  footerCopyright="我的应用"
   menu={navTree} /* 传导航树即得移动端抽屉 + 汉堡按钮 */
 >
   <PageFrame aside={docsRail} width="reading">
     {page}
   </PageFrame>
 </AppShell>;
+
+// 文章阅读页：Reader 自带 PageFrame 度量，有无 toc 外层度量都不变
+<AppShell brand={<Wordmark>我的博客</Wordmark>}>
+  <Reader toc={toc} tocLabel="本页目录">
+    {article}
+  </Reader>
+</AppShell>;
 ```
 
-底盘契约：AppShell 承载页眉（玻璃 NavBar 或自定义 header）、页脚、BackToTop、skip-link、加载条与内置移动抽屉；PageFrame 承载内容骨架——φ² 侧栏分割（288px 侧栏 : 48rem 阅读列 ≈ 1:φ²）、粘性定位、lg 断点响应式收起。布局比例与黄金分割对齐：`GRID_PHI`（61.8/38.2 双列）、`HERO`（--band-phi = 61.8dvh 首屏黄金带）、节距 1:φ²。车架固定，项目只换内饰（内容）、外观（品牌与色板）和发动机（应用逻辑）。
+底盘契约：
+
+- **`AppShell`** 承载页眉（玻璃 `NavBar` 或自定义 `header`）、页脚、BackToTop、skip-link、加载条与内置移动抽屉；`fullBleed` 隐藏页脚 / 回顶，`header={false}` 不渲染页眉，适合自带 chrome 的沉浸画布。移动抽屉严格对齐 `NavBar` 的 `3.5rem`（56px）高度加安全区（`margin-top: calc(3.5rem + env(safe-area-inset-top))`），不会钻到刘海屏页眉下或超出视口底。
+- **`PageFrame`** 与 `NavBar` / `StoryBar` / `Footer` 共用同一条 `MEASURE`（`max-w-7xl` + `px-4`）内外轨道：侧栏贴合 `MEASURE` 内容边缘（`lg` 为 `15rem` / 240px，`xl+` 为 `18rem` / 288px，均在 4px 网格上），小于 `lg` 收起；侧栏列独占一层吸顶与一层内部纵向滚动，`TableOfContents` 不再叠加第二层 `sticky` / 滚动条。`width` 控制主列内容上限：`reading`（`48rem`，默认）/ `wide`（`64rem`）/ `full`（占满轨道）。无侧栏时定宽主列在 `MEASURE` 内居中；末端侧栏（`asideSide="end"`）时正文紧贴侧栏左方 `gap-10`，侧栏右缘与页眉页脚内缘对齐。直接嵌在另一 `PageFrame` 主内容列里的子 `PageFrame` 自动复用父级轨道（不再叠加第二层 `px-4`），而卡片预览盒内的 `PageFrame` 保留自身 `px-4` 与盒内 `NavBar`/`Footer` 对齐。
+- **`Reader`** 用 `PageFrame width="reading" asideSide="end"` 组合阅读列，内层正文限宽 `max-w-[72ch]`（约 34–40 个汉字或 65–75 个拉丁字符一行，兼顾 CJK 与拉丁）；`toc` 为空与否只切换侧栏和 `<lg` 目录折叠按钮（`lg:hidden` 配对），不切换外层 `PageFrame`。
+
+三种布局意图（现有原语组合，不新增平行布局 API）：
+
+| 意图           | 适用场景                                    | 组合方式与比例边界                                                                                                                                                                                                                                                                                                                                                |
+| -------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Editorial**  | 长文、文档、博客正文                        | `Reader`（或 `PageFrame width="reading" asideSide="end"`）+ `.prose` / `Prose`。正文限 `72ch` / `48rem`；侧栏走 4px 网格，不硬套 `GRID_PHI`；字号始终由 `--prose-size` 驱动，不缩字凑宽度。                                                                                                                                                                       |
+| **Showcase**   | 首页陈述、特性 / 版本发布、作品展示         | `PageFrame width="full"`（或 `MEASURE` / `SECTION`）+ `HERO` + `GRID_PHI`。`HERO`（`min-height: 100dvh / φ`）是真实首屏陈述带（标题、导语、动作齐备），不是小卡片里的数值占位框；`GRID_PHI` 在 `lg+` 给主列 61.8%、伴随面板 38.2%（扣除 `--card-gap` 后），下方单列；媒体保持源宽高比（如 `aspect-phi` 配合同比 viewBox 或 `h-auto w-full` 原始比例，绝不拉伸）。 |
+| **Instrument** | 媒体舞台、Chat 工作台、换算器、控制台、画布 | 普通工具页用 `PageFrame width="full"` 配 `MEASURE` 页眉页脚；沉浸画布用 `AppShell fullBleed header={false}`；选 `FRAME` 宽轨道时必须页眉、主体、页脚整条带一致使用，切勿 `FRAME` 主体配 `MEASURE` 页眉页脚。媒体井用 `aspect-video` 等源比例与 `MONITOR_WELL` 固定深底，工具台不套 `HERO` 或 `GRID_PHI`。                                                         |
+
+窄屏与骨架约定：
+
+- **320px 诚实回收留白**：外层 `MEASURE` 保留 `px-4`（16px）可读外边距与页眉页脚对齐；回收的是重复卡片内边距——`Answers`、`CalculatorAnswer`（`framed`）等自带外框的卡片不再外包一层有内边距的 `DemoCard`，`AnswerSurface` 的外框交给 `Answers` 或 `DirectAnswerCard`。`DemoCard` 在 `<sm` 使用 `p-3`（12px，4px 网格），`sm:` 起仍为 `p-6`。`prose.css` 为 `.prose` 提供层内 `min-width: 0; max-width: 100%`、媒体 `height: auto` 与行内代码 `overflow-wrap: anywhere`，长代码 token 不再撑破横向页面。
+- **骨架轨道对齐**：`PageSkeleton` 使用与最终面板相同的 `space-y-4`、56px 标题轨道、60px `StatTile` 结构幽灵格与 `CARD_FLAT h-64` 面板内部轨道（标题 + 40px 动作胶囊 + 三条 30px 进度行），替换加载内容时高度差为 0（320px 下仅有真实标题折行差）；`ResultSkeleton` 在同款 `CARD_FLAT p-3` + `min-h-[14rem]` 壳内对齐 URL / 标题 / 摘要与底部 20px 引擎胶囊（`mt-auto pt-1.5`），短文本条统一 `rounded`（4px）而非默认 8px。骨架扫光只在 `aria-busy` 为真且允许动态效果时运行；`aria-busy="false"`、`prefers-reduced-motion: reduce` 或 `<html data-motion="off">` 下停止扫光并隐藏光带，加载完成后骨架直接卸载。详见 `DESIGN.md` §8.1 / §8.2。
 
 ## 本地开发
 

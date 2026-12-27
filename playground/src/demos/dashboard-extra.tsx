@@ -172,16 +172,16 @@ export function DashboardPrimitivesDemo() {
               <Switch checked={skeletonOn} label={t("demo.data.dashSkeletonToggle")} onChange={setSkeletonOn} />
               <span className="text-sm text-ink-2">{t("demo.data.dashSkeletonToggle")}</span>
             </div>
-            <div className="rounded-card border border-line bg-bg p-4">
+            <div className="rounded-card border border-line bg-bg p-3 sm:p-4">
               {skeletonOn ? (
                 <PageSkeleton />
               ) : (
                 <div className="space-y-4">
                   <div className="space-y-1">
-                    <p className={cn(EYEBROW, "m-0")}>{t("demo.data.dashMockEyebrow")}</p>
-                    <h2 className="m-0 font-serif text-2xl font-semibold text-ink">{t("demo.data.dashMockTitle")}</h2>
+                    <p className={EYEBROW}>{t("demo.data.dashMockEyebrow")}</p>
+                    <h2 className="font-serif text-2xl font-semibold text-ink">{t("demo.data.dashMockTitle")}</h2>
                   </div>
-                  <dl className="m-0 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                     <StatTile className="min-w-0" label={t("demo.data.dashStatLatency")} mono unit="ms" value="118" />
                     <StatTile className="min-w-0" label={t("demo.data.dashStatSuccess")} unit="%" value="99.8" />
                     <StatTile
