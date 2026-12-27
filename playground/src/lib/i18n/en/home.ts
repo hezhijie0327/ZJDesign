@@ -132,12 +132,24 @@ export const enHome = {
   "landing.prodDesign": "The shared source: tokens, fragments, hooks and the three-tier tree.",
   "landing.prodFragments": "Recurring Tailwind combinations in one typed module — compose with cn().",
   "landing.foundationsTitle": "Four load-bearing rules of the family paper",
-  "landing.skillTokensName": "Tokens are the contract",
-  "landing.skillTokensDesc": "Light, dark and black palettes plus chart, paper and code tokens.",
-  "landing.skillI18nName": "i18n in the box",
-  "landing.skillI18nDesc": "Every built-in component label follows LocaleProvider in en and zh-CN.",
-  "landing.skillAwesomeName": "Awesome, redrawn on paper",
-  "landing.skillAwesomeDesc": "The landing bricks themselves — inspect each one live.",
+  "landing.skills.title": "Agent Skills & llms.txt",
+  "landing.skills.en": "Machine-readable docs",
+  "landing.skills.lead":
+    "Give your coding agent one URL to learn tokens, fragments, subpaths and every component — plus real ZJ brand skills from this repo.",
+  "landing.skills.agentEyebrow": "AGENT ENTRY POINT",
+  "landing.skills.agentTitle": "Use with AI Agent",
+  "landing.skills.agentBody":
+    "Paste this prompt into your agent. It fetches skills.md and the linked static Markdown references — no browser rendering required.",
+  "landing.skills.workflow1": "1. Pick components from the category index in llms.txt or skills.md.",
+  "landing.skills.workflow2": "2. Fetch each component's /skills/<group>/<demo>.md reference before writing code.",
+  "landing.skills.workflow3": "3. Compose with documented props, package subpaths and cn() fragments on tokens.css.",
+  "landing.skills.deckShort": "On-brand 14-layout decks with PPTX export.",
+  "landing.skills.deckSummary":
+    "Real repo skill for ZJ-family presentation requests: builds the 14-layout template from one TSX data source, exports an editable PPTX, and sweeps wordmark and brand consistency.",
+  "landing.skills.faviconShort": "ZJ matrix SVG favicons and CLI banners.",
+  "landing.skills.faviconSummary":
+    "Real repo skill for family favicons, app icons and CLI banners: 100x100 safe area, amber gradient, thick rounded strokes and the bottom-right anchor dot.",
+  "landing.skills.liveDemo": "Live demo",
   "landing.directoryEyebrow": "Full component catalog",
   "landing.directoryTitle": "Every component. Every subpath. One index.",
   "landing.directoryLead":

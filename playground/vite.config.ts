@@ -3,6 +3,7 @@ import { giscusThemeAssets } from "@hezhijie0327/zjdesign/comments/vite";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { agentDocsPlugin } from "./agent-docs/plugin.ts";
 
 // The playground resolves the package subpaths to SOURCE, not dist. This
 // keeps react-markdown / unified / the remark plugin chain on ONE
@@ -13,7 +14,7 @@ import { defineConfig } from "vite";
 const src = (p: string) => fileURLToPath(new URL(`../src/${p}`, import.meta.url));
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), giscusThemeAssets()],
+  plugins: [react(), tailwindcss(), giscusThemeAssets(), agentDocsPlugin()],
   resolve: {
     alias: [
       { find: "@hezhijie0327/zjdesign/brand", replacement: src("brand/index.ts") },

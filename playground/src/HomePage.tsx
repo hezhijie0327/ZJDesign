@@ -1,6 +1,7 @@
 import {
   AgentSkillCard,
   Badge,
+  BareLink,
   Button,
   CopyButton,
   Features,
@@ -41,18 +42,19 @@ import {
 } from "@hezhijie0327/zjdesign/styles";
 import {
   ArrowUpRight,
-  Box,
   ChevronDown,
+  ExternalLink,
   Feather,
   Globe2,
   Grid3x3,
   Hand,
   Layers,
+  LayoutTemplate,
   MousePointer2,
   Play,
   Plus,
   Search,
-  WandSparkles,
+  Shapes,
   Zap,
   ZoomIn,
 } from "lucide-react";
@@ -123,6 +125,26 @@ const SERIES_BANK: readonly (readonly number[])[] = [
 ];
 
 const SEEDS = ["zj-paper", "amber-gold", "ink-stamp", "cotton-rag", "warm-desk"] as const;
+
+const GITHUB_SKILLS_ROOT = "https://github.com/hezhijie0327/ZJDesign/blob/main/skills";
+
+/** The two real agent skills shipped in this repository (skills/<name>/SKILL.md). */
+const REPO_SKILLS = [
+  {
+    name: "zj-brand-deck",
+    rawPath: "/skills/zj-brand-deck/SKILL.md",
+    repoUrl: `${GITHUB_SKILLS_ROOT}/zj-brand-deck/SKILL.md`,
+    liveHref: "#/brand/deck-template",
+    Icon: LayoutTemplate,
+  },
+  {
+    name: "zj-brand-favicon",
+    rawPath: "/skills/zj-brand-favicon/SKILL.md",
+    repoUrl: `${GITHUB_SKILLS_ROOT}/zj-brand-favicon/SKILL.md`,
+    liveHref: "#/brand/favicons",
+    Icon: Shapes,
+  },
+] as const;
 
 const QUICK_SNIPPETS = {
   bash: "pnpm add @hezhijie0327/zjdesign",
@@ -434,6 +456,12 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
 
   const totalCoveredTokens = getComponentIndex().length;
   const totalBuiltInKeys = Object.keys(ZJ_EN).length;
+  const liveOrigin =
+    typeof window !== "undefined" && window.location.origin && window.location.origin !== "null"
+      ? window.location.origin
+      : "";
+  const skillMdUrl = `${liveOrigin}/skills.md`;
+  const agentPrompt = `Read ${skillMdUrl} and follow it to build UI with @hezhijie0327/zjdesign.`;
 
   const storySections = [
     { id: "landing-featured", no: "01", label: t("landing.featured.title") },
@@ -442,6 +470,8 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
     { id: "landing-signal", no: "04", label: t("landing.pulse.title") },
     { id: "landing-locale", no: "05", label: t("landing.locale.title") },
     { id: "landing-family", no: "06", label: t("landing.familyChapter.title") },
+    { id: "landing-skills", no: "07", label: t("landing.skills.title") },
+    { id: "landing-start", no: "08", label: t("landing.storyStart") },
   ];
 
   const tools = [
@@ -838,15 +868,25 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
             </SpotlightCard>
           </div>
           <div className="lg:col-span-5">
-            <AgentSkillCard
-              description={t("landing.skillI18nDesc")}
-              icon={<Globe2 className="size-4" />}
-              name={t("landing.skillI18nName")}
-              onClick={() => {
-                window.location.hash = groupDemoHref("i18n", "i18n/lab");
-              }}
-              usage={`${totalBuiltInKeys} keys`}
-            />
+            <SpotlightCard className="h-full">
+              <div className="flex h-full flex-col justify-between gap-4 p-5">
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-accent">
+                    <Globe2 aria-hidden="true" className="size-4" />
+                    <span className="font-mono text-xs">{totalBuiltInKeys} keys</span>
+                  </div>
+                  <h3 className="mt-3 font-serif text-lg font-semibold text-ink">{t("landing.locale.en")}</h3>
+                  <p className="mt-1.5 font-mono text-xs text-ink-3">en / zh-CN · LocaleProvider</p>
+                </div>
+                <a
+                  className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+                  href={groupDemoHref("i18n", "i18n/lab")}
+                >
+                  {t("landing.viewAllLocale")}
+                  <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                </a>
+              </div>
+            </SpotlightCard>
           </div>
         </div>
         <ViewAllLink href={groupDemoHref("i18n", "i18n/lab")} label={t("landing.viewAllLocale")} />
@@ -901,7 +941,7 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
         <ViewAllLink href={groupDemoHref("brand", "brand/awesome")} label={t("landing.viewAllBrand")} />
       </section>
 
-      {/* ── Foundations: Awesome FeatureGrid + AgentSkillCard strip ── */}
+      {/* ── Foundations: family rules ── */}
       <section className="border-t border-line/70 bg-surface/50">
         <div className={SECTION}>
           <section className="scroll-mt-24 py-0">
@@ -916,25 +956,119 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
               ]}
             />
           </section>
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <AgentSkillCard
-              description={t("landing.skillTokensDesc")}
-              icon={<Box className="size-4" />}
-              name={t("landing.skillTokensName")}
-              onClick={() => {
-                window.location.hash = groupDemoHref("tokens", "tokens/palette");
-              }}
-              usage="./tokens"
-            />
-            <AgentSkillCard
-              description={t("landing.skillAwesomeDesc")}
-              icon={<WandSparkles className="size-4" />}
-              name={t("landing.skillAwesomeName")}
-              onClick={() => {
-                window.location.hash = "#/brand/awesome";
-              }}
-              usage="Awesome"
-            />
+        </div>
+      </section>
+
+      {/* ── 07 Agent skills & machine-readable docs (real repo skills only) ── */}
+      <section className={SECTION_CHAPTER} id="landing-skills">
+        <SectionHeading
+          description={t("landing.skills.lead")}
+          en={t("landing.skills.en")}
+          eyebrow="07"
+          hint="/skills.md · /llms.txt"
+          title={t("landing.skills.title")}
+          variant="plain"
+        />
+        <div className="grid items-start gap-5 lg:grid-cols-12">
+          <div className={cn(CARD, "min-w-0 p-5 lg:col-span-5")} data-agent-prompt-box="">
+            <p className={META}>{t("landing.skills.agentEyebrow")}</p>
+            <h3 className="mt-1 font-serif text-lg font-semibold text-ink">{t("landing.skills.agentTitle")}</h3>
+            <p className="mt-2 text-xs leading-relaxed text-ink-2">{t("landing.skills.agentBody")}</p>
+
+            <div className="mt-4 min-w-0 rounded-field border border-line bg-code-bg p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/50 pb-2 font-mono text-xs text-ink-3">
+                <span>/skills.md</span>
+                <CopyButton text={t("label.copy")} value={agentPrompt} variant="pill" />
+              </div>
+              <code
+                className="mt-2 block font-mono text-xs leading-relaxed whitespace-pre-wrap text-code-fg break-words"
+                data-agent-prompt={skillMdUrl}
+              >
+                {agentPrompt}
+              </code>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+              <BareLink
+                className="font-mono font-medium text-accent hover:underline"
+                href="/skills.md"
+                rel="noreferrer"
+                target="_blank"
+              >
+                /skills.md
+              </BareLink>
+              <BareLink
+                className="font-mono font-medium text-accent hover:underline"
+                href="/llms.txt"
+                rel="noreferrer"
+                target="_blank"
+              >
+                /llms.txt
+              </BareLink>
+              <BareLink
+                className="font-mono text-ink-2 hover:text-accent hover:underline"
+                href="/skills/design-tokens.md"
+                rel="noreferrer"
+                target="_blank"
+              >
+                /skills/design-tokens.md
+              </BareLink>
+            </div>
+
+            <ul className="mt-4 space-y-1.5 border-t border-line/70 pt-3 text-xs leading-relaxed text-ink-2">
+              <li>{t("landing.skills.workflow1")}</li>
+              <li>{t("landing.skills.workflow2")}</li>
+              <li>{t("landing.skills.workflow3")}</li>
+            </ul>
+          </div>
+
+          <div className="grid min-w-0 gap-5 sm:grid-cols-2 lg:col-span-7">
+            {REPO_SKILLS.map((skill) => {
+              const Icon = skill.Icon;
+              const summaryKey =
+                skill.name === "zj-brand-deck" ? "landing.skills.deckSummary" : "landing.skills.faviconSummary";
+              const shortKey =
+                skill.name === "zj-brand-deck" ? "landing.skills.deckShort" : "landing.skills.faviconShort";
+              return (
+                <div className="flex min-w-0 flex-col gap-2.5" key={skill.name}>
+                  <AgentSkillCard
+                    className="w-full"
+                    description={t(shortKey)}
+                    icon={<Icon className="size-4" />}
+                    name={skill.name}
+                    usage="SKILL.md"
+                  />
+                  <p className="px-1 text-xs leading-relaxed text-ink-2">{t(summaryKey)}</p>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-1">
+                    <BareLink
+                      className="font-mono text-xs text-accent break-all hover:underline"
+                      href={skill.rawPath}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      {skill.rawPath}
+                    </BareLink>
+                    <BareLink
+                      className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+                      href={skill.liveHref}
+                    >
+                      {t("landing.skills.liveDemo")}
+                      <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                    </BareLink>
+                    <BareLink
+                      ariaLabel={`${skill.name} on GitHub`}
+                      className="inline-flex items-center gap-1 text-xs text-ink-2 hover:text-accent"
+                      href={skill.repoUrl}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      GitHub
+                      <ExternalLink aria-hidden="true" className="size-3" />
+                    </BareLink>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
