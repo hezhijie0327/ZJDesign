@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { BookOpen } from "lucide-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { generateAgentDocs } from "../playground/agent-docs/generate.ts";
 import {
   AutoGrowDemo,
   BareLinkDemo,
@@ -659,3 +661,89 @@ describe("Display examples tsc, render parity, Node data import and live routes"
 
 void Text;
 void Icon;
+
+describe("Tabs icon size source-truth regression", () => {
+  it("renders pill size-4, touch size-3.5 and underline mt-[3px] size-3.5 icon classes matching Tabs source", () => {
+    for (const variant of ["pill", "touch", "underline"] as const) {
+      const v = renderInDocProviders(
+        <Tabs
+          ariaLabel={`${variant} icon tabs`}
+          selected="one"
+          onSelect={() => {}}
+          tabs={[
+            { id: "one", label: "One", icon: BookOpen },
+            { id: "two", label: "Two", icon: BookOpen },
+          ]}
+          variant={variant}
+        />,
+      );
+      const tab = v.container.querySelector('button[role="tab"]') as HTMLButtonElement;
+      const svg = tab.querySelector("svg") as SVGElement;
+      const cls = svg.getAttribute("class") ?? "";
+      expect(cls).toContain("shrink-0");
+      if (variant === "pill") {
+        expect(cls).toContain("size-4");
+        expect(cls).not.toContain("size-3.5");
+        expect(cls).not.toContain("mt-[3px]");
+      } else if (variant === "touch") {
+        expect(cls).toContain("size-3.5");
+        expect(cls).not.toContain("size-4");
+        expect(cls).not.toContain("mt-[3px]");
+      } else {
+        expect(cls).toContain("size-3.5");
+        expect(cls).toContain("mt-[3px]");
+        expect(cls).not.toContain("size-4");
+      }
+      v.unmount();
+    }
+  });
+
+  it("wraps ReactNode icons in sized span without overwriting inner glyph size", () => {
+    for (const variant of ["pill", "touch", "underline"] as const) {
+      const v = renderInDocProviders(
+        <Tabs
+          selected="one"
+          onSelect={() => {}}
+          tabs={[{ id: "one", label: "One", icon: <BookOpen className="size-6" /> }]}
+          variant={variant}
+        />,
+      );
+      const span = v.container.querySelector('button[role="tab"] span[aria-hidden="true"]') as HTMLElement;
+      expect(span).not.toBeNull();
+      expect(span.className).toContain("inline-flex");
+      expect(span.querySelector("svg")?.getAttribute("class")).toContain("size-6");
+      expect(span.className).toContain(variant === "pill" ? "size-4" : "size-3.5");
+      if (variant === "underline") expect(span.className).toContain("mt-[3px]");
+      else expect(span.className).not.toContain("mt-[3px]");
+      v.unmount();
+    }
+  });
+
+  it("keeps tabsBehIcon EN/ZH prose, rendered behavior section and generated Markdown accurate", () => {
+    expect(EN["demo.docsB.tabsBehIcon"]).toContain(
+      'pill icons get "size-4 shrink-0", touch icons get "size-3.5 shrink-0"',
+    );
+    expect(EN["demo.docsB.tabsBehIcon"]).toContain("underline passes undefined");
+    expect(EN["demo.docsB.tabsBehIcon"]).toContain('"mt-[3px] size-3.5 shrink-0"');
+    expect(EN["demo.docsB.tabsBehIcon"]).not.toContain("pill/touch");
+    expect(ZH["demo.docsB.tabsBehIcon"]).toContain('pill 图标拿到 "size-4 shrink-0"');
+    expect(ZH["demo.docsB.tabsBehIcon"]).toContain('touch 图标拿到 "size-3.5 shrink-0"');
+    expect(ZH["demo.docsB.tabsBehIcon"]).toContain('"mt-[3px] size-3.5 shrink-0"');
+
+    const v = renderInDocProviders(<TabsDemo />);
+    assertDocShellRendered(tabsDocData, tabsExamples);
+    expect(document.getElementById("behavior")?.textContent).toContain(EN["demo.docsB.tabsBehIcon"]);
+    v.unmount();
+
+    const files = generateAgentDocs({
+      repoRoot: process.cwd(),
+      curatedDocs: { "navigation/tabs": tabsDocData },
+    });
+    const md = files.find((f) => f.fileName === "skills/navigation/tabs.md")?.content ?? "";
+    expect(md).not.toBe("");
+    expect(md).toContain("size-4 shrink-0");
+    expect(md).toContain("size-3.5 shrink-0");
+    expect(md).toContain("mt-[3px] size-3.5 shrink-0");
+    expect(md).not.toContain("pill/touch");
+  });
+});

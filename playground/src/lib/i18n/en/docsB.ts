@@ -940,7 +940,7 @@ export const enDocsB = {
   "demo.docsB.tabsBehAria":
     'Inside Tabs, TabButton receives role="tab" so it sets aria-selected (and NEVER aria-pressed) and tabIndex={0|-1}. Standalone TabButton (role undefined) omits aria-selected and sets aria-pressed={selected} — one button primitive, correct ARIA per context.',
   "demo.docsB.tabsBehIcon":
-    'TabIcon accepts a component type OR a rendered ReactNode: component types receive className={iconClassName} directly (default "mt-[3px] size-3.5 shrink-0" in underline, "size-4 shrink-0" in pill/touch); ReactNodes render inside a sized <span aria-hidden="true"> wrapper so pre-sized custom icons are never dropped.',
+    'TabIcon = ComponentType<{ className?: string }> | ReactNode. Tabs.tsx computes iconClass = variant === "pill" ? "size-4 shrink-0" : "size-3.5 shrink-0" and passes iconClassName = variant === "underline" ? undefined : iconClass: pill icons get "size-4 shrink-0", touch icons get "size-3.5 shrink-0", and underline passes undefined so TabButton\'s default parameter ("mt-[3px] size-3.5 shrink-0") applies. Component icons render <Icon className={iconClassName} /> directly; non-component ReactNode icons render inside <span aria-hidden="true" className={cn("inline-flex shrink-0 items-center justify-center", iconClassName)}> so the wrapper holds the size box and inner custom icon classes are never overwritten.',
   "demo.docsB.tabsBehControls":
     'tab.controls forwards to aria-controls on the tab button and tab.badge renders after the label in ALL variants (counts or status dots). Pair with idPrefix + host-rendered <div role="tabpanel" id={tab.controls} aria-labelledby={idPrefix + "-" + tab.id}> panels — panels are rendered by the host, not Tabs.',
   "demo.docsB.tabsBehReveal":
@@ -2069,8 +2069,7 @@ export const enDocsB = {
     "Configured + in view (useInView { once: true }): once section enters viewport, mounts <Giscus> inside a reserved min-h-32 box and stays mounted afterwards.",
   "demo.docsB.gcVarTheme":
     "Theme tiers light / dark / black: watchThemeTier drives theme URL swap without changing React key (iframe draft survives); routeKey changes remount widget for the new discussion.",
-  "demo.docsB.gcPropRepo":
-    'GiscusConfig repo in "owner/name" form or "" — empty string renders placeholder (typed {string}/{string} | ""). All four config fields are required keys in GiscusConfig (pass "" when unset to get the placeholder).',
+  "demo.docsB.gcPropRepo": `GiscusConfig repo in "owner/name" form or "" — exact TS type is \${string}/\${string} | "" (template-literal union of strings containing "/" plus the empty-string unconfigured sentinel). Empty string renders the placeholder card. All four GiscusConfig fields (repo, repoId, category, categoryId) are required keys in TS — pass "" when unset to get the placeholder.`,
   "demo.docsB.gcPropRepoId":
     "Repository GraphQL node ID from giscus.app (string) — required key; empty string marks config unconfigured.",
   "demo.docsB.gcPropCategory":

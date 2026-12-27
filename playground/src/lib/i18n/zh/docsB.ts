@@ -856,7 +856,7 @@ export const zhDocsB = {
   "demo.docsB.tabsBehAria":
     '在 Tabs 内，TabButton 拿到 role="tab" 因此设置 aria-selected（且不设置 aria-pressed）和 tabIndex={0|-1}；单独使用 TabButton（role 未定义）则不设 aria-selected 而设置 aria-pressed={selected} —— 同一个按钮原语按场景输出正确 ARIA。',
   "demo.docsB.tabsBehIcon":
-    'TabIcon 既接受组件类型也接受已渲染的 ReactNode：组件类型直接拿到 className={iconClassName}（underline 默认 "mt-[3px] size-3.5 shrink-0"，pill/touch 为 "size-4 shrink-0"）；ReactNode 包在带尺寸的 <span aria-hidden="true"> 里，自定义图标不会被丢弃。',
+    'TabIcon = ComponentType<{ className?: string }> | ReactNode。Tabs.tsx 计算 iconClass = variant === "pill" ? "size-4 shrink-0" : "size-3.5 shrink-0"，并传入 iconClassName = variant === "underline" ? undefined : iconClass：pill 图标拿到 "size-4 shrink-0"，touch 图标拿到 "size-3.5 shrink-0"，underline 传 undefined 从而回退到 TabButton 默认参数（"mt-[3px] size-3.5 shrink-0"）。组件型图标直接渲染 <Icon className={iconClassName} />；非组件的 ReactNode 图标渲染在 <span aria-hidden="true" className={cn("inline-flex shrink-0 items-center justify-center", iconClassName)}> 内 —— 外层 span 承担尺寸布局盒，内部自定义图标自身类不被覆盖。',
   "demo.docsB.tabsBehControls":
     'tab.controls 透传为标签按钮的 aria-controls；tab.badge 在所有变体中都渲染在文字后（计数或状态点）。配合 idPrefix 与宿主渲染的 <div role="tabpanel" id={tab.controls} aria-labelledby={idPrefix + "-" + tab.id}> 面板使用 —— Tabs 不负责渲染面板。',
   "demo.docsB.tabsBehReveal":
@@ -1913,8 +1913,7 @@ export const zhDocsB = {
     "已配置且进入视口（useInView { once: true }）：区块进入视口后在预留的 min-h-32 容器内挂载 <Giscus>，此后一直保留挂载。",
   "demo.docsB.gcVarTheme":
     "主题三档 light / dark / black：watchThemeTier 只切换 theme URL 而不改 React key（iframe 草稿不丢）；routeKey 变化则通过 key={routeKey} 重新挂载到新讨论串。",
-  "demo.docsB.gcPropRepo":
-    'GiscusConfig 的 repo，格式 "owner/name" 或 "" —— 空串渲染占位卡（类型为 owner/name 模板字符串 | ""）。GiscusConfig 四个配置键在类型上均必填（未配置时传 "" 即显示占位卡）。',
+  "demo.docsB.gcPropRepo": `GiscusConfig 的 repo，格式为 "owner/name" 或 "" —— 精确 TS 类型为 \${string}/\${string} | ""（含 "/" 的字符串模板字面量与空串未配置哨兵的联合类型）。传空串渲染占位卡。GiscusConfig 四个字段（repo、repoId、category、categoryId）在 TS 类型上均必填 —— 未配置时传 "" 即显示占位卡。`,
   "demo.docsB.gcPropRepoId": "来自 giscus.app 的仓库 GraphQL node ID（string）—— 类型必填键；空串会被视为未配置完整。",
   "demo.docsB.gcPropCategory": 'Discussions 分类名称（如 "Announcements"）—— 类型必填键；空串会被视为未配置完整。',
   "demo.docsB.gcPropCategoryId": "来自 giscus.app 的分类 GraphQL ID —— 类型必填键；空串会被视为未配置完整。",

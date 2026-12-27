@@ -197,7 +197,8 @@ export const giscusCommentsDocData: DemoDocData = {
     types: [
       {
         name: "GiscusConfig",
-        definition: '{ repo: "{owner}/{name}" | "; repoId: string; category: string; categoryId: string }',
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: literal TypeScript template-literal type of GiscusConfig.repo
+        definition: '{ repo: `${string}/${string}` | ""; repoId: string; category: string; categoryId: string }',
       },
       {
         name: "GiscusCommentsLabels",

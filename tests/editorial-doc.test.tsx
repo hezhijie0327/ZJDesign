@@ -1,5 +1,7 @@
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mdTableCell } from "../playground/agent-docs/curated.ts";
+import { generateAgentDocs } from "../playground/agent-docs/generate.ts";
 import {
   authorCardDocData,
   commandPaletteDocData,
@@ -367,4 +369,54 @@ describe("Editorial examples and live routes", () => {
     assertColdSectionAlignment(<PostListDemo />, "feedback/post-list", "api");
     assertColdSectionAlignment(<SiteNavDemo />, "navigation/site-nav", "behavior");
   }, 60_000);
+});
+
+describe("GiscusConfig source-truth regression", () => {
+  const EXPECTED_GISCUS_ALIAS = `{ repo: \`\${string}/\${string}\` | ""; repoId: string; category: string; categoryId: string }`;
+
+  it("declares exact GiscusConfig alias text and accurate gcPropRepo prose in EN/ZH and rendered DOM", () => {
+    const giscusType = (giscusCommentsDocData.api?.types ?? []).find((t) => t.name === "GiscusConfig");
+    expect(giscusType?.definition).toBe(EXPECTED_GISCUS_ALIAS);
+
+    expect(EN["demo.docsB.gcPropRepo"]).toContain(`\${string}/\${string} | ""`);
+    expect(ZH["demo.docsB.gcPropRepo"]).toContain(`\${string}/\${string} | ""`);
+    expect(EN["demo.docsB.gcPropRepo"]).not.toContain("{owner}");
+    expect(ZH["demo.docsB.gcPropRepo"]).not.toContain("{owner}");
+    expect(EN["demo.docsB.gcPropRepo"]).not.toContain("typed {string}/{string}");
+    expect(ZH["demo.docsB.gcPropRepo"]).not.toContain("类型为 {string}/{string}");
+
+    const v = renderInDocProviders(<GiscusCommentsDemo />);
+    assertDocShellRendered(giscusCommentsDocData, undefined);
+    const typeItem = document.querySelector('[data-doc-type="GiscusConfig"]') as HTMLElement;
+    expect(typeItem).not.toBeNull();
+    const codes = typeItem.querySelectorAll("code");
+    expect(codes[1]?.textContent).toBe(EXPECTED_GISCUS_ALIAS);
+    expect(document.getElementById("api")?.textContent).toContain(EN["demo.docsB.gcPropRepo"]);
+    v.unmount();
+  });
+
+  it("emits clean GiscusConfig type row and gcPropRepo cell in generated agent Markdown", () => {
+    const files = generateAgentDocs({
+      repoRoot: process.cwd(),
+      curatedDocs: { "feedback/giscus-comments": giscusCommentsDocData },
+    });
+    const md = files.find((f) => f.fileName === "skills/feedback/giscus-comments.md")?.content ?? "";
+    expect(md).not.toBe("");
+    expect(md).not.toContain("{owner}");
+    expect(md).toContain(`\${string}/\${string}`);
+    expect(md).toContain(mdTableCell(EN["demo.docsB.gcPropRepo"]));
+
+    const propRepoRow = md.split("\n").find((l) => l.startsWith("| `repo`")) ?? "";
+    expect(propRepoRow).not.toBe("");
+    // Four-column GFM props row: escaped `\|` inside gcPropRepo keeps the row at exactly 4 columns.
+    expect(propRepoRow.split(/(?<!\\)\|/).length).toBe(6);
+
+    const typeRow = md.split("\n").find((l) => l.startsWith("| `GiscusConfig` |")) ?? "";
+    expect(typeRow).not.toBe("");
+    // Two-column GFM type row: leading + 2 cells + trailing = 4 unescaped-pipe segments.
+    expect(typeRow.split(/(?<!\\)\|/).length).toBe(4);
+    // codeSpan converts inner template-literal backticks to apostrophes so only the 4 wrapper backticks remain.
+    expect(typeRow.match(/`/g)).toHaveLength(4);
+    expect(typeRow).toContain("repoId: string; category: string; categoryId: string");
+  });
 });
