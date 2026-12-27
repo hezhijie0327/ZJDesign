@@ -18,6 +18,7 @@ import { SendButton } from "../src/chat/SendButton/SendButton.tsx";
 import { LocaleProvider } from "../src/i18n/index.ts";
 import { MarkdownTable } from "../src/markdown/MarkdownTable/MarkdownTable.tsx";
 import { cn } from "../src/styles/cn.ts";
+import { type BrowserDisplay, startBrowserDisplay } from "./browserDisplay.ts";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -300,6 +301,7 @@ const EVIDENCE_DIR = process.env.MATTER2_EVIDENCE_DIR;
 
 let viteServer: ViteDevServer | null = null;
 let sharedBrowser: BrowserLike | null = null;
+let browserDisplay: BrowserDisplay | null = null;
 let baseUrl = "";
 let cacheDir = "";
 
@@ -453,15 +455,18 @@ beforeAll(async () => {
     launch?: (o: Record<string, unknown>) => Promise<BrowserLike>;
   };
   const launcher = mod.default ?? (mod as { launch(o: Record<string, unknown>): Promise<BrowserLike> });
+  browserDisplay = await startBrowserDisplay();
   sharedBrowser = await launcher.launch({
     executablePath: browserPath,
-    headless: true,
+    headless: !browserDisplay.display,
+    ...(browserDisplay.display ? { env: { ...process.env, DISPLAY: browserDisplay.display } } : {}),
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
 }, 120_000);
 
 afterAll(async () => {
   if (sharedBrowser) await sharedBrowser.close();
+  if (browserDisplay) await browserDisplay.stop();
   if (viteServer) await viteServer.close();
   if (cacheDir) rmSync(cacheDir, { recursive: true, force: true });
 }, 30_000);

@@ -25,6 +25,7 @@ import { formatMs } from "../src/lib/format.ts";
 import { UnitConverterAnswer } from "../src/results/answers/UnitConverterAnswer.tsx";
 import { RESULT_CARD } from "../src/results/cardParts.tsx";
 import { CARD_FLAT, SURFACE_CELL } from "../src/styles/fragments.ts";
+import { type BrowserDisplay, startBrowserDisplay } from "./browserDisplay.ts";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -754,6 +755,7 @@ const EVIDENCE_DIR = process.env.MATTER2_EVIDENCE_DIR;
 
 let viteServer: ViteDevServer | null = null;
 let sharedBrowser: BrowserLike | null = null;
+let browserDisplay: BrowserDisplay | null = null;
 let baseUrl = "";
 let cacheDir = "";
 
@@ -1008,15 +1010,18 @@ beforeAll(async () => {
     launch?: (o: Record<string, unknown>) => Promise<BrowserLike>;
   };
   const launcher = mod.default ?? (mod as { launch(o: Record<string, unknown>): Promise<BrowserLike> });
+  browserDisplay = await startBrowserDisplay();
   sharedBrowser = await launcher.launch({
     executablePath: browserPath,
-    headless: true,
+    headless: !browserDisplay.display,
+    ...(browserDisplay.display ? { env: { ...process.env, DISPLAY: browserDisplay.display } } : {}),
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
 }, 120_000);
 
 afterAll(async () => {
   if (sharedBrowser) await sharedBrowser.close();
+  if (browserDisplay) await browserDisplay.stop();
   if (viteServer) await viteServer.close();
   if (cacheDir) rmSync(cacheDir, { recursive: true, force: true });
 }, 30_000);

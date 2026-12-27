@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Composer } from "../src/chat/Composer.tsx";
 import { ComposerShell } from "../src/chat/ComposerShell.tsx";
 import { LocaleProvider } from "../src/i18n/index.ts";
+import { type BrowserDisplay, startBrowserDisplay } from "./browserDisplay.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -134,6 +135,7 @@ const EVIDENCE_DIR = process.env.COMPOSER_EVIDENCE_DIR;
 
 let viteServer: ViteDevServer | null = null;
 let sharedBrowser: BrowserLike | null = null;
+let browserDisplay: BrowserDisplay | null = null;
 let baseUrl = "";
 let cacheDir = "";
 
@@ -260,15 +262,18 @@ beforeAll(async () => {
     launch?: (o: Record<string, unknown>) => Promise<BrowserLike>;
   };
   const launcher = mod.default ?? (mod as { launch(o: Record<string, unknown>): Promise<BrowserLike> });
+  browserDisplay = await startBrowserDisplay();
   sharedBrowser = await launcher.launch({
     executablePath: browserPath,
-    headless: true,
+    headless: !browserDisplay.display,
+    ...(browserDisplay.display ? { env: { ...process.env, DISPLAY: browserDisplay.display } } : {}),
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
 }, 120_000);
 
 afterAll(async () => {
   if (sharedBrowser) await sharedBrowser.close();
+  if (browserDisplay) await browserDisplay.stop();
   if (viteServer) await viteServer.close();
   if (cacheDir) rmSync(cacheDir, { recursive: true, force: true });
 }, 30_000);

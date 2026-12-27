@@ -16,6 +16,7 @@ import { Spinner } from "../src/atoms/Spinner/Spinner.tsx";
 import { StatusChip } from "../src/atoms/StatusChip/StatusChip.tsx";
 import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import * as fragments from "../src/styles/fragments.ts";
+import { type BrowserDisplay, startBrowserDisplay } from "./browserDisplay.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
@@ -385,6 +386,7 @@ function findBrowserExecutable(): string | null {
 
 const browserPath = findBrowserExecutable();
 let sharedBrowser: BrowserLike | null = null;
+let browserDisplay: BrowserDisplay | null = null;
 let cssCache = "";
 
 beforeAll(async () => {
@@ -417,15 +419,18 @@ beforeAll(async () => {
     launch?: (o: Record<string, unknown>) => Promise<BrowserLike>;
   };
   const launcher = mod.default ?? (mod as { launch(o: Record<string, unknown>): Promise<BrowserLike> });
+  browserDisplay = await startBrowserDisplay();
   sharedBrowser = await launcher.launch({
     executablePath: browserPath,
-    headless: true,
+    headless: !browserDisplay.display,
+    ...(browserDisplay.display ? { env: { ...process.env, DISPLAY: browserDisplay.display } } : {}),
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
 }, 60_000);
 
 afterAll(async () => {
   if (sharedBrowser) await sharedBrowser.close();
+  if (browserDisplay) await browserDisplay.stop();
 }, 30_000);
 
 async function analyzeBarShot(page: PageLike, b64: string) {

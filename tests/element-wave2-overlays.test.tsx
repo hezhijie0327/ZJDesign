@@ -41,6 +41,7 @@ import { Popover } from "../src/elements/Popover/Popover.tsx";
 import { LocaleProvider } from "../src/i18n/index.ts";
 import { bodyScrollLockCount } from "../src/lib/scrollLock.ts";
 import * as fragments from "../src/styles/fragments.ts";
+import { type BrowserDisplay, startBrowserDisplay } from "./browserDisplay.ts";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
 
 const ROOT = process.cwd();
@@ -937,6 +938,7 @@ const browserPath = findBrowserExecutable();
 const EVIDENCE_DIR = process.env.ZJ_OVERLAY_EVIDENCE_DIR ?? join(ROOT, "node_modules/.cache/zj-element-wave2-evidence");
 
 let sharedBrowser: BrowserLike | null = null;
+let browserDisplay: BrowserDisplay | null = null;
 let jsBundle = "";
 let cssBundle = "";
 let httpServer: HttpServer | null = null;
@@ -1232,15 +1234,18 @@ function App() {
     launch?: (o: Record<string, unknown>) => Promise<BrowserLike>;
   };
   const launcher = mod.default ?? (mod as { launch(o: Record<string, unknown>): Promise<BrowserLike> });
+  browserDisplay = await startBrowserDisplay();
   sharedBrowser = await launcher.launch({
     executablePath: browserPath,
-    headless: true,
+    headless: !browserDisplay.display,
+    ...(browserDisplay.display ? { env: { ...process.env, DISPLAY: browserDisplay.display } } : {}),
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
 }, 120_000);
 
 afterAll(async () => {
   if (sharedBrowser) await sharedBrowser.close();
+  if (browserDisplay) await browserDisplay.stop();
   if (httpServer) await new Promise<void>((r) => httpServer!.close(() => r()));
 }, 30_000);
 

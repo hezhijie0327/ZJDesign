@@ -12,6 +12,7 @@ import { compile } from "tailwindcss";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Segmented, type SegmentedProps } from "../src/elements/Segmented/Segmented.tsx";
 import * as fragments from "../src/styles/fragments.ts";
+import { type BrowserDisplay, startBrowserDisplay } from "./browserDisplay.ts";
 
 const ROOT = process.cwd();
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -392,6 +393,7 @@ const browserPath = findBrowserExecutable();
 const EVIDENCE_DIR = process.env.ZJ_SEG_EVIDENCE_DIR ?? join(ROOT, "node_modules/.cache/zj-seg-wrap-evidence");
 
 let sharedBrowser: BrowserLike | null = null;
+let browserDisplay: BrowserDisplay | null = null;
 let cssBundle = "";
 let jsBundle = "";
 let httpServer: HttpServer | null = null;
@@ -555,15 +557,18 @@ createRoot(document.getElementById("root")!).render(scene === "resize" ? <Resize
     launch?: (o: Record<string, unknown>) => Promise<BrowserLike>;
   };
   const launcher = mod.default ?? (mod as { launch(o: Record<string, unknown>): Promise<BrowserLike> });
+  browserDisplay = await startBrowserDisplay();
   sharedBrowser = await launcher.launch({
     executablePath: browserPath,
-    headless: true,
+    headless: !browserDisplay.display,
+    ...(browserDisplay.display ? { env: { ...process.env, DISPLAY: browserDisplay.display } } : {}),
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
 }, 120_000);
 
 afterAll(async () => {
   if (sharedBrowser) await sharedBrowser.close();
+  if (browserDisplay) await browserDisplay.stop();
   if (httpServer) await new Promise<void>((r) => httpServer!.close(() => r()));
 }, 30_000);
 

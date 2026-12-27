@@ -18,6 +18,7 @@ import { PageSkeleton } from "../src/matter/PageSkeleton/PageSkeleton.tsx";
 import { ResultSkeleton } from "../src/results/cardParts.tsx";
 import { RAIL_ASIDE, RAIL_STICKY } from "../src/styles/fragments.ts";
 import { GRID_PHI } from "../src/styles/index.ts";
+import { type BrowserDisplay, startBrowserDisplay } from "./browserDisplay.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -507,6 +508,7 @@ window.__mount = (el, mode) => {
 
 let viteServer: ViteDevServer | null = null;
 let browser: BrowserLike | null = null;
+let browserDisplay: BrowserDisplay | null = null;
 let baseUrl = "";
 
 beforeAll(async () => {
@@ -549,15 +551,18 @@ beforeAll(async () => {
     launch?: (o: Record<string, unknown>) => Promise<BrowserLike>;
   };
   const launcher = mod.default ?? (mod as { launch(o: Record<string, unknown>): Promise<BrowserLike> });
+  browserDisplay = await startBrowserDisplay();
   browser = await launcher.launch({
     executablePath: browserPath,
-    headless: true,
+    headless: !browserDisplay.display,
+    ...(browserDisplay.display ? { env: { ...process.env, DISPLAY: browserDisplay.display } } : {}),
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
 }, 120_000);
 
 afterAll(async () => {
   if (browser) await browser.close();
+  if (browserDisplay) await browserDisplay.stop();
   if (viteServer) await viteServer.close();
   rmSync(harnessDir, { recursive: true, force: true });
   rmSync(viteCacheDir, { recursive: true, force: true });
