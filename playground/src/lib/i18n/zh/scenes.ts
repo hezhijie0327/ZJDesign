@@ -79,7 +79,7 @@ export const zhScenes = {
   "demo.scenes.polaroidBrokenNote": "加载失败后 FailedImage 保持正方形槽位几何。",
   "demo.scenes.polaroidTorqueLabel": "扭矩定律",
   "demo.scenes.polaroidTorqueNote":
-    "tilt='auto' 仅在恰好有一张胶带时按 cardTilt(seed) 施加微倾；没有胶带或两张及以上胶带时始终保持 0° 水平。",
+    "tilt='auto' 仅在单角胶带时按 cardTilt(seed) 施加微倾；无胶带、顶中胶带或两张及以上胶带时始终保持 0° 水平。",
   "demo.scenes.receiptGroupTitle": "小票卡插槽",
   "demo.scenes.receiptCapBare": "经典裸小票 · 仅传必需属性",
   "demo.scenes.receiptCapFull": "完整插槽 · 顶胶带 + 行首图 + 票号 + 合计标签",

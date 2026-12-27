@@ -1,8 +1,12 @@
-import { Button, PaperSheet, Switch } from "@hezhijie0327/zjdesign";
+import { Button, PaperSheet, type PaperSheetProps, type PaperTapeProps, Switch } from "@hezhijie0327/zjdesign";
 import { NoteRow, Tape, tapePhysics } from "@hezhijie0327/zjdesign/paper";
-import { cn, GHOST_TEXT, GLASS, META } from "@hezhijie0327/zjdesign/styles";
-import { useState } from "react";
+import { CARD_TITLE, cn, GHOST_TEXT, GLASS, META } from "@hezhijie0327/zjdesign/styles";
+import { Children, isValidElement, type ReactNode, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { createFields, type FieldDef } from "../workbench/controls.tsx";
+import { formatJsxProp, formatJsxProps, formatJsxTextChild, jsxExpr } from "../workbench/jsxCode.ts";
+import type { WorkbenchPreset } from "../workbench/model.ts";
+import { Workbench, type WorkbenchRenderContext } from "../workbench/Workbench.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 export function TapeDemo() {
@@ -94,17 +98,270 @@ export function MaterialsDemo() {
   );
 }
 
+export type PaperNoteTapePreset = "none" | "start" | "center" | "end" | "pair";
+
+export interface PaperNoteModel {
+  tilt: NonNullable<PaperSheetProps["tilt"]>;
+  tapePreset: PaperNoteTapePreset;
+  seed: string;
+  ruled: boolean;
+  blank: boolean;
+  list: boolean;
+  title: string;
+  meta: string;
+}
+
+export const PAPER_NOTE_DEFAULTS: PaperNoteModel = {
+  tilt: "none",
+  tapePreset: "start",
+  seed: "demo-note",
+  ruled: false,
+  blank: false,
+  list: false,
+  title: "Paper note with seeded tape",
+  meta: "deterministic ±4..7° rotation",
+};
+
+const PAPER_NOTE_LIST_ROWS = ["Inspect the matte cotton field", "Check tape edge clearance", "Keep static notes level"];
+
+function paperNoteChildren(model: Pick<PaperNoteModel, "title" | "meta" | "list">): ReactNode[] {
+  const rows: ReactNode[] = [];
+  if (model.title !== "") {
+    rows.push(
+      <p
+        className={
+          model.list
+            ? "px-2 py-2 font-serif text-lg font-semibold text-ink"
+            : "font-serif text-lg font-semibold tracking-editorial text-ink"
+        }
+        key="title"
+      >
+        {model.title}
+      </p>,
+    );
+  }
+  if (model.meta !== "") {
+    rows.push(
+      <p
+        className={model.list ? "px-2 py-2 font-mono text-xs text-ink-3" : "mt-1 font-mono text-xs text-ink-3"}
+        key="meta"
+      >
+        {model.meta}
+      </p>,
+    );
+  }
+  if (model.list) {
+    for (const row of PAPER_NOTE_LIST_ROWS) {
+      rows.push(
+        <p className="px-2 py-2 text-sm text-ink-2" key={row}>
+          {row}
+        </p>,
+      );
+    }
+  }
+  return rows;
+}
+
+/** Pure model -> PaperSheetProps mapper. `blank` always wins over `ruled`; empty
+ *  seed falls back deterministically (Workbench validate flags empty seed). */
+export function toPaperNoteProps(model: PaperNoteModel): PaperSheetProps {
+  const seed = model.seed === "" ? "demo-note" : model.seed;
+  const tape: PaperTapeProps | undefined =
+    model.tapePreset === "none" || model.tapePreset === "pair"
+      ? undefined
+      : { corner: model.tapePreset, className: "w-20", seed };
+  const tapes: PaperTapeProps[] | undefined =
+    model.tapePreset === "pair"
+      ? [
+          { corner: "start", className: "w-20", seed: `${seed}-start` },
+          { corner: "end", className: "w-20", seed: `${seed}-end` },
+        ]
+      : undefined;
+  return {
+    tape,
+    tapes,
+    tilt: model.tilt,
+    ruled: model.blank ? false : model.ruled,
+    blank: model.blank,
+    list: model.list,
+    className: "p-5",
+    children: paperNoteChildren(model),
+  };
+}
+
+function formatTapeLiteral(t: PaperTapeProps): string {
+  const entries: string[] = [];
+  if (t.corner !== undefined) entries.push(`corner: ${JSON.stringify(t.corner)}`);
+  if (t.className !== undefined) entries.push(`className: ${JSON.stringify(t.className)}`);
+  entries.push(`seed: ${JSON.stringify(t.seed)}`);
+  return `{ ${entries.join(", ")} }`;
+}
+
+function serializePaperNoteChildren(children: ReactNode): string {
+  const lines: string[] = [];
+  Children.forEach(children, (child) => {
+    if (!isValidElement<{ className?: string; children?: ReactNode }>(child) || child.type !== "p") return;
+    const cls = child.props.className ? ` ${formatJsxProp("className", child.props.className)}` : "";
+    const text = typeof child.props.children === "string" ? formatJsxTextChild(child.props.children) : "";
+    lines.push(`  <p${cls}>${text}</p>`);
+  });
+  return lines.join("\n");
+}
+
+/** Deterministic JSX snippet reading the exact resolved PaperSheetProps as Stage. */
+export function paperNoteSnippet({ props }: WorkbenchRenderContext<PaperNoteModel, PaperSheetProps>): string {
+  const serializable: Record<string, unknown> = {
+    tape: props.tape ? jsxExpr(formatTapeLiteral(props.tape)) : undefined,
+    tapes: props.tapes ? jsxExpr(`[${props.tapes.map(formatTapeLiteral).join(", ")}]`) : undefined,
+    tilt: props.tilt,
+    ruled: props.ruled,
+    blank: props.blank,
+    list: props.list,
+    className: props.className,
+  };
+  const attrs = formatJsxProps(serializable, {
+    defaults: { tilt: "none", ruled: false, blank: false, list: false },
+    order: ["tape", "tapes", "tilt", "ruled", "blank", "list", "className"],
+  });
+  const body = serializePaperNoteChildren(props.children);
+  const open = attrs ? `<PaperSheet\n${attrs}\n>` : "<PaperSheet>";
+  return [
+    'import { PaperSheet } from "@hezhijie0327/zjdesign";',
+    "",
+    body ? `${open}\n${body}\n</PaperSheet>` : `<PaperSheet${attrs ? `\n${attrs}\n` : ""} />`,
+  ].join("\n");
+}
+
+const paperNoteF = createFields<PaperNoteModel>();
+
+function buildPaperNoteFields(t: ReturnType<typeof useT>["t"]): FieldDef<PaperNoteModel>[] {
+  const paperGroup = t("demo.paper.noteGroupPaper");
+  const tapeGroup = t("demo.paper.noteGroupTape");
+  const contentGroup = t("demo.paper.noteGroupContent");
+  const seedError = (m: PaperNoteModel) => (m.seed.trim() === "" ? t("demo.paper.noteSeedRequired") : undefined);
+  return [
+    paperNoteF.segmented("tilt", {
+      label: t("demo.paper.noteTiltField"),
+      group: paperGroup,
+      hint: t("demo.paper.noteTiltHint"),
+      span: 2,
+      options: (["none", "ccw", "cw", "auto"] as const).map((value) => ({ value, label: value })),
+    }),
+    paperNoteF.boolean("ruled", {
+      label: t("demo.paper.noteRuledField"),
+      group: paperGroup,
+      disabled: (m) => m.blank,
+      hint: t("demo.paper.noteRuledHint"),
+    }),
+    paperNoteF.boolean("blank", {
+      label: t("demo.paper.noteBlankField"),
+      group: paperGroup,
+      toPatch: (blank) => (blank ? { blank: true, ruled: false } : { blank: false }),
+    }),
+    paperNoteF.boolean("list", {
+      label: t("demo.paper.noteListField"),
+      group: paperGroup,
+    }),
+    paperNoteF.segmented("tapePreset", {
+      label: t("demo.paper.noteTapeField"),
+      group: tapeGroup,
+      span: 2,
+      options: [
+        { value: "none", label: t("demo.paper.noteTapeNone") },
+        { value: "start", label: t("demo.paper.noteTapeStart") },
+        { value: "center", label: t("demo.paper.noteTapeCenter") },
+        { value: "end", label: t("demo.paper.noteTapeEnd") },
+        { value: "pair", label: t("demo.paper.noteTapePair") },
+      ],
+    }),
+    paperNoteF.text("seed", {
+      label: t("demo.paper.noteSeedField"),
+      group: tapeGroup,
+      mono: true,
+      span: 2,
+      error: seedError,
+      invalid: (m) => m.seed.trim() === "",
+    }),
+    paperNoteF.text("title", { label: t("demo.paper.noteTitleField"), group: contentGroup, span: 2 }),
+    paperNoteF.text("meta", { label: t("demo.paper.noteMetaField"), group: contentGroup, span: 2 }),
+  ];
+}
+
+const TORQUE_GALLERY_CASES = [
+  { key: "bare", tape: undefined, tapes: undefined },
+  { key: "corner", tape: { corner: "start", seed: "support-start" } as PaperTapeProps, tapes: undefined },
+  { key: "center", tape: { corner: "center", seed: "support-center" } as PaperTapeProps, tapes: undefined },
+  {
+    key: "pair",
+    tape: undefined,
+    tapes: [
+      { corner: "start", seed: "support-a" },
+      { corner: "end", seed: "support-b" },
+    ] as PaperTapeProps[],
+  },
+] as const;
+
 export function PaperNoteDemo() {
   const { t } = useT();
-  return (
-    <DemoCard>
-      <div className="max-w-sm pt-4">
-        <PaperSheet className="p-5" tape={{ className: "w-20", corner: "center", seed: "demo-note" }} tilt="ccw">
-          <p className="font-serif text-lg font-semibold tracking-editorial text-ink">{t("paper.noteTitle")}</p>
-          <p className={META}>{t("paper.noteMeta")}</p>
-        </PaperSheet>
+  const fields = buildPaperNoteFields(t);
+  const presets: readonly WorkbenchPreset<PaperNoteModel>[] = [
+    {
+      id: "corner-auto",
+      label: t("demo.paper.notePresetAuto"),
+      state: { tilt: "auto", tapePreset: "start", seed: "corner-slip", ruled: false, blank: false, list: false },
+    },
+    {
+      id: "ruled-list",
+      label: t("demo.paper.notePresetRuled"),
+      state: { tilt: "none", tapePreset: "pair", seed: "ruled-list", ruled: true, blank: false, list: true },
+    },
+    {
+      id: "blank-center",
+      label: t("demo.paper.notePresetBlank"),
+      state: { tilt: "auto", tapePreset: "center", seed: "blank-center", ruled: false, blank: true, list: false },
+    },
+  ];
+  const galleryLabels: Record<(typeof TORQUE_GALLERY_CASES)[number]["key"], string> = {
+    bare: `${t("demo.paper.noteTapeNone")} · auto`,
+    corner: `${t("demo.paper.noteTapeStart")} · auto`,
+    center: `${t("demo.paper.noteTapeCenter")} · auto`,
+    pair: `${t("demo.paper.noteTapePair")} · auto`,
+  };
+  const gallery = (
+    <div className="space-y-3">
+      <p className={CARD_TITLE}>{t("demo.paper.noteGalleryTitle")}</p>
+      <div className="grid grid-cols-1 gap-6 rounded-card border border-line p-6 pt-10 sm:grid-cols-2">
+        {TORQUE_GALLERY_CASES.map((item) => (
+          <div className="space-y-2" data-paper-support={item.key} key={item.key}>
+            <PaperSheet className="p-4" tape={item.tape} tapes={item.tapes ? [...item.tapes] : undefined} tilt="auto">
+              <p className="font-serif text-base font-semibold text-ink">{t("paper.materialPaper")}</p>
+            </PaperSheet>
+            <p className={META}>{galleryLabels[item.key]}</p>
+          </div>
+        ))}
       </div>
-    </DemoCard>
+    </div>
+  );
+
+  return (
+    <Workbench<PaperNoteModel, PaperSheetProps>
+      code={paperNoteSnippet}
+      codeFilename="PaperSheet.tsx"
+      codeLang="typescript"
+      defaults={PAPER_NOTE_DEFAULTS}
+      fields={fields}
+      gallery={gallery}
+      presets={presets}
+      renderStage={({ props }) => (
+        <div className="flex min-h-44 items-center justify-center rounded-card border border-line p-6 pt-10">
+          <div className="w-full max-w-sm" data-paper-note-stage="">
+            <PaperSheet {...props} />
+          </div>
+        </div>
+      )}
+      toProps={toPaperNoteProps}
+      validate={(m) => (m.seed.trim() === "" ? t("demo.paper.noteSeedRequired") : undefined)}
+    />
   );
 }
 

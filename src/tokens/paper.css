@@ -382,6 +382,34 @@
   }
 }
 
+/* Shared paper-assembly lift for compositions with sibling Tape outside the
+   paper face: put `group-lift` on the UNSHAPED outer motion group (alongside its
+   static rotate class — independent `translate` composes with individual `rotate`
+   and lifts straight up in desk space) and `group-lift-face` on the shaped paper
+   face. Only the face carries shadow-card -> shadow-pop, so no unshaped wrapper
+   paints a second rectangular shadow and Tape/content move in lockstep with the
+   face. Focus-within, coarse/touch pointers, reduced motion and data-motion="off"
+   never lift; static matte paper-optics stay painted in every state. */
+@utility group-lift {
+  transition: translate var(--dur-base) var(--ease-enter);
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :where(html:not([data-motion="off"])) &:hover:not(:focus-within) {
+      translate: 0 -2px;
+    }
+  }
+}
+
+@utility group-lift-face {
+  transition: box-shadow var(--dur-base) var(--ease-enter);
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :where(html:not([data-motion="off"])) .group-lift:hover:not(:focus-within) & {
+      box-shadow: var(--shadow-pop);
+    }
+  }
+}
+
 /* View-dependent optical sheen (DESIGN.md §10): the environmental key light
    stays fixed at top-left (~135°); the pointer moves the OBSERVER, not the sun.
    Painted in the host's background-image — ALWAYS behind every child/text node

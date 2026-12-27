@@ -1,10 +1,12 @@
-// PolaroidCard: instant-photo print card — a straight cotton-paper mat with a
-// concentric inner media slot and optional Tape sibling(s) in one torque-aware
-// outer group (same torque law as PaperSheet: tilt="auto" micro-tilts ONLY a
-// single-corner press; 0 or >=2 tapes stay straight at 0 deg). The media slot
-// rides the `Image` atom keeping its square slot geometry on failure
-// (DESIGN.md §5.4), and inner media radius stays concentric:
-// outer --radius-card (17px) minus p-3 (12px, 4px grid) inset -> 5px.
+// PolaroidCard: instant-photo print card — a cotton-paper mat with a concentric
+// inner media slot and optional Tape sibling(s) in one torque-aware lift group
+// (same torque law as PaperSheet: tilt="auto" micro-tilts ONLY a single-corner
+// press; 0 tapes, top-center or >=2 tapes stay straight at 0 deg). The shared
+// group-lift translates the WHOLE assembly (Tape + mat + badges) while the shaped
+// mat alone owns group-lift-face shadow-card -> shadow-pop (never a second
+// rectangular wrapper shadow). The media slot rides the `Image` atom keeping its
+// square slot geometry on failure (DESIGN.md §5.4), and inner media radius stays
+// concentric: outer --radius-card (17px) minus p-3 (12px, 4px grid) inset -> 5px.
 
 import type { ReactNode } from "react";
 
@@ -31,7 +33,7 @@ export interface PolaroidCardProps {
   /** Seed for tilt="auto" when tapes are omitted */
   seed?: string;
   /** Torque-aware tilt, identical to PaperSheet ("none" default, "auto" only
-   *  tilts a single-tape sheet via cardTilt(seed)) */
+   *  tilts a single-corner tape via cardTilt(seed); center/pair/bare stay 0°) */
   tilt?: "none" | "ccw" | "cw" | "auto";
   /** Top-start overlay on the photo (stamp badge, label chip) */
   badge?: ReactNode;
@@ -74,16 +76,16 @@ export function PolaroidCard({
   let tiltClass = "";
   if (tilt === "ccw") tiltClass = "-rotate-[0.35deg]";
   else if (tilt === "cw") tiltClass = "rotate-[0.35deg]";
-  else if (tilt === "auto" && items.length === 1) {
+  else if (tilt === "auto" && items.length === 1 && items[0]?.corner !== "center") {
     tiltClass = cardTilt(firstTapeSeed ?? seed ?? src);
   }
 
   return (
-    <div className={cn("relative h-full", tiltClass)} id={id}>
+    <div className={cn("group-lift relative h-full", tiltClass)} id={id}>
       {items.map((t) => (
         <Tape className={cn("w-20 bg-accent-soft/80", t.className)} corner={t.corner} key={t.seed} seed={t.seed} />
       ))}
-      <div className={cn(PAPER_CARD, "card-lift flex h-full flex-col border border-line p-3", className)}>
+      <div className={cn(PAPER_CARD, "group-lift-face flex h-full flex-col border border-line p-3", className)}>
         <div
           className={cn(
             "relative aspect-square w-full overflow-hidden rounded-[calc(var(--radius-card)-0.75rem)] border border-line bg-surface-2",

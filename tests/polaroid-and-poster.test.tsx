@@ -66,7 +66,7 @@ describe("PolaroidCard", () => {
     expect(screen.getByText("Hug")).not.toBeNull();
   });
 
-  it("places single-corner Tape as a sibling of the card face with auto torque tilt", () => {
+  it("places single-corner Tape as a sibling of the card face in one shared group-lift with auto torque tilt", () => {
     const { container } = render(
       <PolaroidCard alt="A" src="/a.webp" tape={{ corner: "start", seed: "dish-1" }} tilt="auto">
         body
@@ -74,10 +74,14 @@ describe("PolaroidCard", () => {
     );
     const root = container.firstElementChild as HTMLElement;
     const tape = container.querySelector(".paper-tape") as HTMLElement;
-    const face = root.querySelector(".card-lift") as HTMLElement;
+    const face = root.querySelector(".group-lift-face") as HTMLElement;
     expect(tape).not.toBeNull();
     expect(face).not.toBeNull();
+    expect(root.classList.contains("group-lift")).toBe(true);
+    expect(root.className).not.toContain("shadow-");
+    expect(face.className).not.toContain("card-lift");
     expect(tape.parentElement).toBe(root);
+    expect(face.parentElement).toBe(root);
     expect(face.querySelector(".paper-tape")).toBeNull();
     expect(root.className.includes("-rotate-[0.35deg]") || root.className.includes("rotate-[0.45deg]")).toBe(true);
   });

@@ -215,9 +215,9 @@ export function AssistantPanel() {
 
 纸张与浮层组合要点：
 
-- 撕边便签统一用 `PaperSheet`（主入口与 `./paper` 导出同一组件）：`tape`/`tapes` 里的 `Tape` 永远是内层 `.paper-note` 的兄弟节点，投影在未裁剪的 `.paper-contour` 外层。自带 `seed` 的 `Tape` 不要再加 `left-*`/`top-*`/`-translate-x-1/2` 定位类（内联 `transform` 与 `translate` 属性会叠加）。双角或居中贴胶带的内容保持 `tilt="none"` 平直，单角提示签才用 `tilt="auto"`。
+- 撕边便签统一用 `PaperSheet`（主入口与 `./paper` 导出同一组件）：`tape`/`tapes` 里的 `Tape` 永远是内层 `.paper-note` 的兄弟节点，投影在未裁剪的 `.paper-contour` 外层。自带 `seed` 的 `Tape` 不要再加 `left-*`/`top-*`/`-translate-x-1/2` 定位类（内联 `transform` 与 `translate` 属性会叠加）。`tilt="auto"` 只对单角胶带按 `cardTilt(seed)` 微倾；无胶带、`corner="center"` 顶中或双角及以上支撑都保持 0° 平直。`PaperSheet` 与小票本身从不悬停抬升。
 - 承载真实日期或状态信息的 `Postmark` 传 `decorative={false}`（默认装饰态会 `aria-hidden`），放在文档流末尾而非绝对定位压在表单错误上。
-- 拍立得照片卡用 `PolaroidCard`（内建 `useImgFallback` 失败兜底门与同心圆角媒体位，`fit="contain"` 可不裁边展示贴纸插画；`tilt="auto"` 同样只在单角胶带时微倾）。小票组件 `ReceiptCard` 支持行首 `leading` 缩略图插槽、`tape` 顶部外置胶带（自动放在锯齿遮罩外）与 `stampNote` 票号位。富海报分享弹窗 `PosterShareSheet` 组合海报预览、当面扫码二维码与可选 `summary` 插槽（保存 PNG / 复制链接 / 系统分享 / 发送图片文件，`compose` 回调配合 `composePolaroidPoster` 使用，所有文案经 `labels` 传入），可选 `qrProps` 自定义二维码样式（`dotStyle`/`eyeStyle`/`icon`/`iconShape` 等同步作用于屏幕码与海报隐藏码源，海报码源仍固定棉纸底墨色）。
+- 拍立得照片卡用 `PolaroidCard`（内建 `useImgFallback` 失败兜底门与同心圆角媒体位，`fit="contain"` 可不裁边展示贴纸插画；`tilt="auto"` 同样只在单角胶带时微倾）。悬停抬升作用于整个外层 `group-lift` 装配组（`translate` 与静态 `rotate` 独立合成），胶带、角标、正文与纸面同步移动 2px；`shadow-card → shadow-pop` 只落在纸面 `group-lift-face` 上，外层不产生矩形投影；细指针悬停且非 `focus-within`、非减弱动效时才触发。小票组件 `ReceiptCard` 支持行首 `leading` 缩略图插槽、`tape` 顶部外置胶带（自动放在锯齿遮罩外）与 `stampNote` 票号位。富海报分享弹窗 `PosterShareSheet` 组合海报预览、当面扫码二维码与可选 `summary` 插槽（保存 PNG / 复制链接 / 系统分享 / 发送图片文件，`compose` 回调配合 `composePolaroidPoster` 使用，所有文案经 `labels` 传入），可选 `qrProps` 自定义二维码样式（`dotStyle`/`eyeStyle`/`icon`/`iconShape` 等同步作用于屏幕码与海报隐藏码源，海报码源仍固定棉纸底墨色）。
 
 ## 页面底盘（一次 import 的车架）
 

@@ -81,7 +81,7 @@ export const enScenes = {
   "demo.scenes.polaroidBrokenNote": "FailedImage keeps the square slot geometry.",
   "demo.scenes.polaroidTorqueLabel": "Torque rule",
   "demo.scenes.polaroidTorqueNote":
-    "tilt='auto' applies cardTilt(seed) only when exactly one Tape is present; zero tapes or two or more tapes stay straight at 0 degrees.",
+    "tilt='auto' applies cardTilt(seed) only to a single-corner Tape; zero tapes, a top-center tape or two or more tapes stay straight at 0 degrees.",
   "demo.scenes.receiptGroupTitle": "ReceiptCard slots",
   "demo.scenes.receiptCapBare": "Bare receipt · minimal props only",
   "demo.scenes.receiptCapFull": "Full slots · tape + leading + stampNote + totalLabel",
