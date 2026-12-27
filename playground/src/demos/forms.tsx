@@ -1,119 +1,876 @@
 import {
+  Button,
   Checkbox,
+  type CheckboxProps,
   ColorPicker,
   ColorSwatches,
   Combobox,
   DatePicker,
   Field,
   Input,
+  type InputProps,
   Radio,
   RadioGroup,
+  type RadioGroupProps,
   Rate,
   Select,
+  type SelectOption,
+  type SelectProps,
   Textarea,
+  type TextareaProps,
   ToggleGroup,
+  type ToggleGroupProps,
   toast,
   Upload,
 } from "@hezhijie0327/zjdesign";
-import { useState } from "react";
+import { CARD_TITLE, CHIP_OUTLINE, CHIP_OUTLINE_ACTIVE, CHIP_OUTLINE_IDLE, cn } from "@hezhijie0327/zjdesign/styles";
+import { Children, isValidElement, type ReactNode, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { createFields, type FieldDef } from "../workbench/controls.tsx";
+import { formatJsxProps, formatJsxTextChild, type JsxExpr, jsxExpr } from "../workbench/jsxCode.ts";
+import { Workbench, type WorkbenchRenderContext } from "../workbench/Workbench.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
-export function CheckboxDemo() {
-  const [checked, setChecked] = useState(true);
-  const { t } = useT();
+/* ── Workbench form studios: shared stateful snippet helpers ─────────────────
+   Stage binds live Workbench model via ctx.patch on the resolved toProps value;
+   snippets serialize that same resolved props object inside a small useState
+   wrapper with a real change handler so pasted examples are never read-only. */
+
+function nonEmpty(value: string): string | undefined {
+  return value === "" ? undefined : value;
+}
+
+function finiteNumber(raw: string, fallback: number): number {
+  const n = Number(raw);
+  return raw.trim() !== "" && Number.isFinite(n) ? n : fallback;
+}
+
+function optionsExpr(options: readonly { value: string; label: string; disabled?: boolean }[]): JsxExpr {
+  const items = options.map((o) => {
+    const head = `{ value: ${JSON.stringify(o.value)}, label: ${JSON.stringify(o.label)}`;
+    return `${head}${o.disabled ? ", disabled: true" : ""} }`;
+  });
+  return jsxExpr(`[${items.join(", ")}]`);
+}
+
+function composeStatefulModule(packageImports: string[], stateLines: string[], jsxLines: string[]): string {
+  return [
+    'import { useState } from "react";',
+    ...packageImports,
+    "",
+    "export function Example() {",
+    ...stateLines.map((line) => `  ${line}`),
+    "  return (",
+    ...jsxLines.map((line) => `    ${line}`),
+    "  );",
+    "}",
+    "",
+  ].join("\n");
+}
+
+function tagLines(tag: string, attrs: string, childrenLines?: readonly string[]): string[] {
+  const openAndAttrs = attrs ? [`<${tag}`, ...attrs.split("\n")] : [`<${tag}`];
+  if (childrenLines === undefined) return [...openAndAttrs, "/>"];
+  return [...openAndAttrs, ">", ...childrenLines.map((line) => `  ${line}`), `</${tag}>`];
+}
+
+function wrapLines(componentLines: string[], wrapperClass: string): string[] {
+  return [`<div className="${wrapperClass}">`, ...componentLines.map((line) => `  ${line}`), "</div>"];
+}
+
+function stageShell(children: ReactNode) {
   return (
-    <DemoCard>
-      <div className="space-y-4">
-        <DemoRow>
-          <div className="flex flex-wrap items-center gap-6">
-            <Checkbox checked={checked} onCheckedChange={setChecked}>
-              {t("demo.forms.agree")}
-            </Checkbox>
-            <Checkbox defaultChecked>{t("demo.forms.default")}</Checkbox>
-            <Checkbox disabled>{t("demo.forms.disabled")}</Checkbox>
-          </div>
-        </DemoRow>
-        <DemoRow label={t("demo.forms.state")}>
-          <p className="text-sm text-ink-2">{checked ? t("demo.forms.checkedOn") : t("demo.forms.checkedOff")}</p>
-        </DemoRow>
-      </div>
-    </DemoCard>
+    <div className="flex min-h-32 items-center justify-center rounded-card border border-line p-4 sm:p-6">
+      {children}
+    </div>
   );
 }
 
-export function RadioDemo() {
-  const [plan, setPlan] = useState("pro");
-  const { t } = useT();
+function galleryShell(title: string, cells: readonly { caption: string; node: ReactNode }[], cols: 1 | 2 = 2) {
   return (
-    <DemoCard>
-      <DemoRow>
-        <RadioGroup label={t("demoTitle.forms.radio")} onValueChange={setPlan} value={plan}>
-          <Radio value="free">{t("demo.forms.planFree")}</Radio>
-          <Radio value="pro">{t("demo.forms.planPro")}</Radio>
-          <Radio disabled value="enterprise">
-            {t("demo.forms.planEnt")}
-          </Radio>
-        </RadioGroup>
-      </DemoRow>
-    </DemoCard>
+    <div className="space-y-3">
+      <p className={CARD_TITLE}>{title}</p>
+      <div className={cols === 2 ? "grid grid-cols-1 gap-3 sm:grid-cols-2" : "grid grid-cols-1 gap-3"}>
+        {cells.map((cell) => (
+          <div className="min-w-0 space-y-2 rounded-field border border-line p-3" key={cell.caption}>
+            <span className="font-mono text-xs text-ink-3">{cell.caption}</span>
+            <div className="min-w-0">{cell.node}</div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
+}
+
+export interface CheckboxModel {
+  checked: boolean;
+  label: string;
+  disabled: boolean;
+  indeterminate: boolean;
+}
+
+export const CHECKBOX_DEFAULTS: CheckboxModel = {
+  checked: true,
+  label: "I agree to the terms",
+  disabled: false,
+  indeterminate: false,
+};
+
+/** Single pure model -> CheckboxProps mapper feeding Stage and code. */
+export function toCheckboxProps(model: CheckboxModel): CheckboxProps {
+  return {
+    checked: model.checked,
+    disabled: model.disabled,
+    indeterminate: model.indeterminate,
+    children: nonEmpty(model.label),
+  };
+}
+
+export function checkboxSnippet({ props }: WorkbenchRenderContext<CheckboxModel, CheckboxProps>): string {
+  const { children, ...rest } = props;
+  const serializable: Record<string, unknown> = {
+    ...rest,
+    checked: jsxExpr("checked"),
+    indeterminate: props.indeterminate ? jsxExpr("indeterminate") : false,
+    onCheckedChange: jsxExpr(
+      props.indeterminate ? "(next) => { setChecked(next); setIndeterminate(false); }" : "setChecked",
+    ),
+  };
+  const attrs = formatJsxProps(serializable, {
+    defaults: { disabled: false, indeterminate: false },
+    order: ["checked", "onCheckedChange", "indeterminate", "disabled"],
+  });
+  const componentLines =
+    children !== undefined
+      ? tagLines("Checkbox", attrs, [formatJsxTextChild(String(children))])
+      : tagLines("Checkbox", attrs);
+  const stateLines = [`const [checked, setChecked] = useState(${props.checked ? "true" : "false"});`];
+  if (props.indeterminate) stateLines.push("const [indeterminate, setIndeterminate] = useState(true);");
+  return composeStatefulModule(
+    ['import { Checkbox } from "@hezhijie0327/zjdesign";'],
+    stateLines,
+    wrapLines(componentLines, "w-full max-w-md"),
+  );
+}
+
+const cbF = createFields<CheckboxModel>();
+
+function buildCheckboxFields(t: ReturnType<typeof useT>["t"]): FieldDef<CheckboxModel>[] {
+  return [
+    cbF.text("label", { label: t("demo.forms.wbLabelText"), group: t("demo.forms.wbGroupContent"), span: 2 }),
+    cbF.boolean("checked", { label: t("demo.forms.wbChecked"), group: t("demo.forms.state") }),
+    cbF.boolean("indeterminate", { label: t("demo.forms.wbIndeterminate"), group: t("demo.forms.state") }),
+    cbF.boolean("disabled", { label: t("demo.forms.disabled"), group: t("demo.forms.state") }),
+  ];
+}
+
+export function CheckboxDemo() {
+  const { t } = useT();
+  const fields = buildCheckboxFields(t);
+  const presets = [
+    {
+      id: "checked",
+      label: t("demo.forms.wbPresetChecked"),
+      state: { checked: true, indeterminate: false, disabled: false },
+    },
+    {
+      id: "unchecked",
+      label: t("demo.forms.wbPresetUnchecked"),
+      state: { checked: false, indeterminate: false, disabled: false },
+    },
+    {
+      id: "indeterminate",
+      label: t("demo.forms.wbPresetIndeterminate"),
+      state: { checked: false, indeterminate: true, disabled: false },
+    },
+    {
+      id: "disabled-checked",
+      label: t("demo.forms.wbPresetDisabledChecked"),
+      state: { checked: true, indeterminate: false, disabled: true },
+    },
+  ] satisfies readonly { id: string; label: string; state: Partial<CheckboxModel> }[];
+
+  const gallery = galleryShell(t("demo.forms.wbGalleryStateMatrix"), [
+    { caption: "unchecked", node: <Checkbox defaultChecked={false}>unchecked</Checkbox> },
+    { caption: "checked", node: <Checkbox defaultChecked>checked</Checkbox> },
+    {
+      caption: "indeterminate",
+      node: (
+        <Checkbox defaultChecked={false} indeterminate>
+          indeterminate
+        </Checkbox>
+      ),
+    },
+    {
+      caption: "disabled",
+      node: (
+        <Checkbox defaultChecked={false} disabled>
+          disabled
+        </Checkbox>
+      ),
+    },
+    {
+      caption: "disabled checked",
+      node: (
+        <Checkbox defaultChecked disabled>
+          disabled checked
+        </Checkbox>
+      ),
+    },
+    { caption: "no label", node: <Checkbox defaultChecked /> },
+  ]);
+
+  return (
+    <Workbench<CheckboxModel, CheckboxProps>
+      code={checkboxSnippet}
+      codeFilename="Checkbox.tsx"
+      codeLang="typescript"
+      defaults={CHECKBOX_DEFAULTS}
+      fields={fields}
+      gallery={gallery}
+      presets={presets}
+      renderStage={({ props, patch }) =>
+        stageShell(
+          <div className="w-full max-w-md">
+            <Checkbox {...props} onCheckedChange={(next) => patch({ checked: next, indeterminate: false })} />
+          </div>,
+        )
+      }
+      toProps={toCheckboxProps}
+    />
+  );
+}
+
+export const RADIO_DEMO_OPTIONS = [
+  { value: "free", label: "Free" },
+  { value: "pro", label: "Pro" },
+  { value: "enterprise", label: "Enterprise" },
+] as const;
+
+export interface RadioModel {
+  value: string;
+  label: string;
+  name: string;
+  vertical: boolean;
+  disabled: boolean;
+}
+
+export const RADIO_DEFAULTS: RadioModel = {
+  value: "pro",
+  label: "Plan",
+  name: "plan",
+  vertical: false,
+  disabled: false,
+};
+
+/** Single pure model -> RadioGroupProps (including Radio children) feeding Stage and code. */
+export function toRadioGroupProps(model: RadioModel): RadioGroupProps {
+  return {
+    label: model.label || "Plan",
+    name: nonEmpty(model.name),
+    value: model.value,
+    vertical: model.vertical,
+    children: RADIO_DEMO_OPTIONS.map((opt) => (
+      <Radio disabled={model.disabled || undefined} key={opt.value} value={opt.value}>
+        {opt.label}
+      </Radio>
+    )),
+  };
+}
+
+export function radioSnippet({ props }: WorkbenchRenderContext<RadioModel, RadioGroupProps>): string {
+  const radioLines: string[] = [];
+  Children.forEach(props.children, (child) => {
+    if (!isValidElement<{ value?: string; disabled?: boolean; children?: ReactNode }>(child)) return;
+    const valueAttr = JSON.stringify(String(child.props.value ?? ""));
+    const disabledAttr = child.props.disabled ? " disabled" : "";
+    radioLines.push(
+      `  <Radio value=${valueAttr}${disabledAttr}>${formatJsxTextChild(String(child.props.children ?? ""))}</Radio>`,
+    );
+  });
+  const serializable: Record<string, unknown> = {
+    label: props.label,
+    name: props.name,
+    value: jsxExpr("value"),
+    onValueChange: jsxExpr("setValue"),
+    vertical: props.vertical,
+  };
+  const attrs = formatJsxProps(serializable, {
+    defaults: { vertical: false },
+    order: ["label", "name", "value", "onValueChange", "vertical"],
+  });
+  return composeStatefulModule(
+    ['import { Radio, RadioGroup } from "@hezhijie0327/zjdesign";'],
+    [`const [value, setValue] = useState(${JSON.stringify(props.value ?? "")});`],
+    wrapLines(tagLines("RadioGroup", attrs, radioLines), "w-full max-w-md"),
+  );
+}
+
+const rdF = createFields<RadioModel>();
+
+function buildRadioFields(t: ReturnType<typeof useT>["t"]): FieldDef<RadioModel>[] {
+  return [
+    rdF.select("value", {
+      label: t("demo.forms.wbValue"),
+      group: t("demo.forms.wbGroupContent"),
+      options: RADIO_DEMO_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
+    }),
+    rdF.text("label", { label: t("demo.forms.wbGroupLabel"), group: t("demo.forms.wbGroupContent") }),
+    rdF.text("name", { label: t("demo.forms.wbName"), group: t("demo.forms.wbGroupContent") }),
+    rdF.boolean("vertical", { label: t("demo.forms.wbVertical"), group: t("demo.forms.state") }),
+    rdF.boolean("disabled", { label: t("demo.forms.disabled"), group: t("demo.forms.state") }),
+  ];
+}
+
+export function RadioDemo() {
+  const { t } = useT();
+  const fields = buildRadioFields(t);
+  const presets = [
+    {
+      id: "horizontal",
+      label: t("demo.forms.wbRadioPresetRow"),
+      state: { vertical: false, value: "pro", disabled: false },
+    },
+    {
+      id: "vertical",
+      label: t("demo.forms.wbRadioPresetColumn"),
+      state: { vertical: true, value: "free", disabled: false },
+    },
+    {
+      id: "disabled",
+      label: t("demo.forms.wbRadioPresetDisabled"),
+      state: { disabled: true, value: "pro" },
+    },
+  ] satisfies readonly { id: string; label: string; state: Partial<RadioModel> }[];
+
+  const gallery = galleryShell(t("demo.forms.wbGalleryRadio"), [
+    {
+      caption: "horizontal · defaultValue=pro",
+      node: (
+        <RadioGroup defaultValue="pro" label="Gallery horizontal">
+          {RADIO_DEMO_OPTIONS.map((o) => (
+            <Radio key={o.value} value={o.value}>
+              {o.label}
+            </Radio>
+          ))}
+        </RadioGroup>
+      ),
+    },
+    {
+      caption: "vertical · option disabled",
+      node: (
+        <RadioGroup defaultValue="free" label="Gallery vertical" vertical>
+          {RADIO_DEMO_OPTIONS.map((o, i) => (
+            <Radio disabled={i === 2} key={o.value} value={o.value}>
+              {o.label}
+            </Radio>
+          ))}
+        </RadioGroup>
+      ),
+    },
+  ]);
+
+  return (
+    <Workbench<RadioModel, RadioGroupProps>
+      code={radioSnippet}
+      codeFilename="RadioGroup.tsx"
+      codeLang="typescript"
+      defaults={RADIO_DEFAULTS}
+      fields={fields}
+      gallery={gallery}
+      presets={presets}
+      renderStage={({ props, patch }) =>
+        stageShell(
+          <div className="w-full max-w-md">
+            <RadioGroup {...props} onValueChange={(next) => patch({ value: next })} />
+          </div>,
+        )
+      }
+      toProps={toRadioGroupProps}
+    />
+  );
+}
+
+export type InputDemoType = "text" | "email" | "password" | "search";
+
+export interface InputModel {
+  value: string;
+  placeholder: string;
+  label: string;
+  type: InputDemoType;
+  prefix: string;
+  suffix: string;
+  disabled: boolean;
+  readOnly: boolean;
+  invalid: boolean;
+}
+
+export const INPUT_DEFAULTS: InputModel = {
+  value: "",
+  placeholder: "you@example.com",
+  label: "Email",
+  type: "text",
+  prefix: "",
+  suffix: "",
+  disabled: false,
+  readOnly: false,
+  invalid: false,
+};
+
+const INPUT_TYPES: readonly InputDemoType[] = ["text", "email", "password", "search"];
+
+/** Single pure model -> InputProps mapper feeding Stage and code. */
+export function toInputProps(model: InputModel): InputProps {
+  return {
+    className: "w-full",
+    disabled: model.disabled,
+    invalid: model.invalid,
+    placeholder: nonEmpty(model.placeholder),
+    prefix: nonEmpty(model.prefix),
+    readOnly: model.readOnly,
+    suffix: nonEmpty(model.suffix),
+    type: model.type === "text" ? undefined : model.type,
+    value: model.value,
+    "aria-label": nonEmpty(model.label),
+  };
+}
+
+export function inputSnippet({ props }: WorkbenchRenderContext<InputModel, InputProps>): string {
+  const serializable: Record<string, unknown> = {
+    ...props,
+    value: jsxExpr("value"),
+    onChange: jsxExpr("(event) => setValue(event.target.value)"),
+  };
+  const attrs = formatJsxProps(serializable, {
+    defaults: { disabled: false, invalid: false, readOnly: false },
+    order: [
+      "aria-label",
+      "type",
+      "placeholder",
+      "prefix",
+      "suffix",
+      "value",
+      "onChange",
+      "className",
+      "disabled",
+      "readOnly",
+      "invalid",
+    ],
+  });
+  return composeStatefulModule(
+    ['import { Input } from "@hezhijie0327/zjdesign";'],
+    [`const [value, setValue] = useState(${JSON.stringify(props.value ?? "")});`],
+    wrapLines(tagLines("Input", attrs), "w-full max-w-md"),
+  );
+}
+
+const inF = createFields<InputModel>();
+
+function buildInputFields(t: ReturnType<typeof useT>["t"]): FieldDef<InputModel>[] {
+  const contentGroup = t("demo.forms.wbGroupContent");
+  const optionsGroup = t("demo.forms.wbGroupOptions");
+  const stateGroup = t("demo.forms.state");
+  return [
+    inF.text("value", { label: t("demo.forms.wbValue"), group: contentGroup, span: 2 }),
+    inF.text("placeholder", { label: t("demo.forms.wbPlaceholder"), group: contentGroup }),
+    inF.text("label", { label: t("demo.forms.wbAriaLabel"), group: contentGroup }),
+    inF.select("type", {
+      label: t("demo.forms.wbType"),
+      group: optionsGroup,
+      options: INPUT_TYPES.map((v) => ({ value: v, label: v })),
+    }),
+    inF.text("prefix", { label: t("demo.forms.wbPrefix"), group: optionsGroup }),
+    inF.text("suffix", { label: t("demo.forms.wbSuffix"), group: optionsGroup }),
+    inF.boolean("disabled", { label: t("demo.forms.disabled"), group: stateGroup }),
+    inF.boolean("readOnly", { label: t("demo.forms.wbReadOnly"), group: stateGroup }),
+    inF.boolean("invalid", { label: t("demo.forms.stateInvalid"), group: stateGroup }),
+  ];
 }
 
 export function InputDemo() {
   const { t } = useT();
+  const fields = buildInputFields(t);
+  const presets = [
+    {
+      id: "basic-email",
+      label: t("demo.forms.wbInputPresetBasic"),
+      state: { value: "hello@example.com", type: "email" as const, placeholder: "you@example.com", label: "Email" },
+    },
+    {
+      id: "slots",
+      label: t("demo.forms.wbInputPresetSlots"),
+      state: {
+        value: "zhijie",
+        type: "text" as const,
+        prefix: "@",
+        suffix: ".com",
+        label: "Domain",
+        placeholder: "domain",
+      },
+    },
+    {
+      id: "invalid-readonly",
+      label: t("demo.forms.wbInputPresetInvalidRo"),
+      state: { value: "not-an-email", type: "email" as const, invalid: true, readOnly: true },
+    },
+    {
+      id: "disabled",
+      label: t("demo.forms.wbInputPresetDisabled"),
+      state: { disabled: true, value: "disabled@example.com" },
+    },
+  ] satisfies readonly { id: string; label: string; state: Partial<InputModel> }[];
+
+  const gallery = galleryShell(t("demo.forms.wbGalleryStateMatrix"), [
+    { caption: "default", node: <Input aria-label="Gallery default" className="w-full" defaultValue="Paper text" /> },
+    {
+      caption: "invalid",
+      node: <Input aria-label="Gallery invalid" className="w-full" defaultValue="not-an-email" invalid />,
+    },
+    {
+      caption: "readOnly",
+      node: <Input aria-label="Gallery readOnly" className="w-full" defaultValue="Read-only value" readOnly />,
+    },
+    {
+      caption: "disabled",
+      node: <Input aria-label="Gallery disabled" className="w-full" defaultValue="Disabled value" disabled />,
+    },
+  ]);
+
   return (
-    <DemoCard>
-      <div className="grid max-w-lg gap-4">
-        <DemoRow>
-          <Input placeholder={t("demo.forms.inputPh")} />
-        </DemoRow>
-        <DemoRow label={t("demo.forms.withSlots")}>
-          <Input prefix="@" suffix=".com" />
-        </DemoRow>
-        <DemoRow label={t("demo.forms.stateInvalid")}>
-          <Input invalid readOnly value="not-an-email" />
-        </DemoRow>
-      </div>
-    </DemoCard>
+    <Workbench<InputModel, InputProps>
+      code={inputSnippet}
+      codeFilename="Input.tsx"
+      codeLang="typescript"
+      defaults={INPUT_DEFAULTS}
+      fields={fields}
+      gallery={gallery}
+      presets={presets}
+      renderStage={({ props, patch }) =>
+        stageShell(
+          <div className="w-full max-w-md">
+            <Input {...props} onChange={(event) => patch({ value: event.target.value })} />
+          </div>,
+        )
+      }
+      toProps={toInputProps}
+    />
   );
+}
+
+export interface TextareaModel {
+  value: string;
+  placeholder: string;
+  label: string;
+  rows: string;
+  disabled: boolean;
+  readOnly: boolean;
+  invalid: boolean;
+}
+
+export const TEXTAREA_DEFAULTS: TextareaModel = {
+  value: "",
+  placeholder: "Write a note on paper...",
+  label: "Note",
+  rows: "4",
+  disabled: false,
+  readOnly: false,
+  invalid: false,
+};
+
+const ROW_OPTIONS = ["2", "3", "4", "6", "8"].map((v) => ({ value: v, label: v }));
+
+/** Single pure model -> TextareaProps mapper feeding Stage and code. */
+export function toTextareaProps(model: TextareaModel): TextareaProps {
+  return {
+    disabled: model.disabled,
+    invalid: model.invalid,
+    placeholder: nonEmpty(model.placeholder),
+    readOnly: model.readOnly,
+    rows: finiteNumber(model.rows, 4),
+    value: model.value,
+    "aria-label": nonEmpty(model.label),
+  };
+}
+
+export function textareaSnippet({ props }: WorkbenchRenderContext<TextareaModel, TextareaProps>): string {
+  const serializable: Record<string, unknown> = {
+    ...props,
+    value: jsxExpr("value"),
+    onChange: jsxExpr("(event) => setValue(event.target.value)"),
+  };
+  const attrs = formatJsxProps(serializable, {
+    defaults: { rows: 4, disabled: false, invalid: false, readOnly: false },
+    order: ["aria-label", "placeholder", "rows", "value", "onChange", "disabled", "readOnly", "invalid"],
+  });
+  return composeStatefulModule(
+    ['import { Textarea } from "@hezhijie0327/zjdesign";'],
+    [`const [value, setValue] = useState(${JSON.stringify(props.value ?? "")});`],
+    wrapLines(tagLines("Textarea", attrs), "w-full max-w-md"),
+  );
+}
+
+const taF = createFields<TextareaModel>();
+
+function buildTextareaFields(t: ReturnType<typeof useT>["t"]): FieldDef<TextareaModel>[] {
+  const contentGroup = t("demo.forms.wbGroupContent");
+  const stateGroup = t("demo.forms.state");
+  return [
+    taF.text("value", { label: t("demo.forms.wbValue"), group: contentGroup, span: 2, multiline: true, rows: 3 }),
+    taF.text("placeholder", { label: t("demo.forms.wbPlaceholder"), group: contentGroup }),
+    taF.text("label", { label: t("demo.forms.wbAriaLabel"), group: contentGroup }),
+    taF.select("rows", { label: t("demo.forms.wbRows"), group: contentGroup, options: ROW_OPTIONS }),
+    taF.boolean("disabled", { label: t("demo.forms.disabled"), group: stateGroup }),
+    taF.boolean("readOnly", { label: t("demo.forms.wbReadOnly"), group: stateGroup }),
+    taF.boolean("invalid", { label: t("demo.forms.stateInvalid"), group: stateGroup }),
+  ];
 }
 
 export function TextareaDemo() {
-  const [text, setText] = useState("");
   const { t } = useT();
+  const fields = buildTextareaFields(t);
+  const presets = [
+    {
+      id: "default-notes",
+      label: t("demo.forms.wbTextareaPresetDefault"),
+      state: { value: "", rows: "4" },
+    },
+    {
+      id: "tall-rows",
+      label: t("demo.forms.wbTextareaPresetTall"),
+      state: { value: "Long-form draft on warm paper.", rows: "8" },
+    },
+    {
+      id: "invalid-readonly",
+      label: t("demo.forms.wbInputPresetInvalidRo"),
+      state: { value: "Archived draft (locked)", rows: "3", invalid: true, readOnly: true },
+    },
+    {
+      id: "disabled",
+      label: t("demo.forms.wbInputPresetDisabled"),
+      state: { disabled: true, value: "Disabled note copy" },
+    },
+  ] satisfies readonly { id: string; label: string; state: Partial<TextareaModel> }[];
+
+  const gallery = galleryShell(t("demo.forms.wbGalleryStateMatrix"), [
+    { caption: "rows=2", node: <Textarea aria-label="Gallery compact" defaultValue="Compact two-row note" rows={2} /> },
+    {
+      caption: "rows=4 (default)",
+      node: <Textarea aria-label="Gallery default" defaultValue="Default four-row paper note" />,
+    },
+    { caption: "invalid", node: <Textarea aria-label="Gallery invalid" defaultValue="Needs review" invalid /> },
+    { caption: "disabled", node: <Textarea aria-label="Gallery disabled" defaultValue="Disabled note" disabled /> },
+  ]);
+
   return (
-    <DemoCard>
-      <div className="max-w-lg">
-        <Textarea
-          onChange={(event) => setText(event.target.value)}
-          placeholder={t("demo.forms.textareaPh")}
-          value={text}
-        />
-      </div>
-    </DemoCard>
+    <Workbench<TextareaModel, TextareaProps>
+      code={textareaSnippet}
+      codeFilename="Textarea.tsx"
+      codeLang="typescript"
+      defaults={TEXTAREA_DEFAULTS}
+      fields={fields}
+      gallery={gallery}
+      presets={presets}
+      renderStage={({ props, patch }) =>
+        stageShell(
+          <div className="w-full max-w-md">
+            <Textarea {...props} onChange={(event) => patch({ value: event.target.value })} />
+          </div>,
+        )
+      }
+      toProps={toTextareaProps}
+    />
   );
 }
 
+export type SelectOptionSetKey = "languages" | "frameworks" | "long";
+
+export const SELECT_OPTION_SETS: Record<SelectOptionSetKey, readonly SelectOption[]> = {
+  languages: [
+    { value: "ts", label: "TypeScript" },
+    { value: "py", label: "Python" },
+    { value: "go", label: "Go" },
+    { value: "rs", label: "Rust" },
+    { value: "java", label: "Java" },
+  ],
+  frameworks: [
+    { value: "react", label: "React" },
+    { value: "vue", label: "Vue" },
+    { value: "svelte", label: "Svelte" },
+    { value: "solid", label: "Solid" },
+    { value: "legacy", label: "Ember (legacy)", disabled: true },
+  ],
+  long: Array.from({ length: 18 }, (_, i) => ({
+    value: `item-${i + 1}`,
+    label: `Option ${String(i + 1).padStart(2, "0")}`,
+  })),
+};
+
+function selectSetOptions(key: SelectOptionSetKey): readonly SelectOption[] {
+  return SELECT_OPTION_SETS[key] ?? SELECT_OPTION_SETS.languages;
+}
+
+function firstEnabledValue(options: readonly SelectOption[]): string {
+  return options.find((o) => !o.disabled)?.value ?? options[0]?.value ?? "";
+}
+
+export interface SelectModel {
+  value: string;
+  optionsSet: SelectOptionSetKey;
+  placeholder: string;
+  label: string;
+  disabled: boolean;
+  invalid: boolean;
+}
+
+export const SELECT_DEFAULTS: SelectModel = {
+  value: "ts",
+  optionsSet: "languages",
+  placeholder: "Pick a language",
+  label: "Language",
+  disabled: false,
+  invalid: false,
+};
+
+/** Single pure model -> SelectProps mapper feeding Stage and code. */
+export function toSelectProps(model: SelectModel): SelectProps {
+  return {
+    label: model.label || "Select",
+    options: selectSetOptions(model.optionsSet),
+    value: model.value,
+    placeholder: nonEmpty(model.placeholder),
+    disabled: model.disabled,
+    invalid: model.invalid,
+  };
+}
+
+export function selectSnippet({ props }: WorkbenchRenderContext<SelectModel, SelectProps>): string {
+  const serializable: Record<string, unknown> = {
+    label: props.label,
+    options: optionsExpr(props.options),
+    value: jsxExpr("value"),
+    onValueChange: jsxExpr("setValue"),
+    placeholder: props.placeholder,
+    disabled: props.disabled,
+    invalid: props.invalid,
+  };
+  const attrs = formatJsxProps(serializable, {
+    defaults: { disabled: false, invalid: false },
+    order: ["label", "options", "value", "onValueChange", "placeholder", "disabled", "invalid"],
+  });
+  return composeStatefulModule(
+    ['import { Select } from "@hezhijie0327/zjdesign";'],
+    [`const [value, setValue] = useState(${JSON.stringify(props.value ?? "")});`],
+    wrapLines(tagLines("Select", attrs), "w-full max-w-xs"),
+  );
+}
+
+const selF = createFields<SelectModel>();
+
+function buildSelectFields(t: ReturnType<typeof useT>["t"]): FieldDef<SelectModel>[] {
+  const contentGroup = t("demo.forms.wbGroupContent");
+  const optionsGroup = t("demo.forms.wbGroupOptions");
+  const stateGroup = t("demo.forms.state");
+  return [
+    selF.custom({
+      id: "value",
+      group: contentGroup,
+      label: t("demo.forms.wbValue"),
+      render: ({ model: m, patch }) => (
+        <div className="w-full">
+          <Select
+            label={t("demo.forms.wbValue")}
+            onValueChange={(next) => patch({ value: next })}
+            options={selectSetOptions(m.optionsSet)
+              .filter((o) => !o.disabled)
+              .map((o) => ({ value: o.value, label: o.label }))}
+            value={m.value}
+          />
+        </div>
+      ),
+    }),
+    selF.select("optionsSet", {
+      label: t("demo.forms.wbOptionSet"),
+      group: optionsGroup,
+      options: [
+        { value: "languages", label: t("demo.forms.wbOptLanguages") },
+        { value: "frameworks", label: t("demo.forms.wbOptFrameworks") },
+        { value: "long", label: t("demo.forms.wbOptLong") },
+      ],
+      toPatch: (nextSet) => {
+        const opts = selectSetOptions(nextSet);
+        return { optionsSet: nextSet, value: firstEnabledValue(opts) };
+      },
+    }),
+    selF.text("label", { label: t("demo.forms.wbLabel"), group: contentGroup }),
+    selF.text("placeholder", { label: t("demo.forms.wbPlaceholder"), group: contentGroup }),
+    selF.boolean("disabled", { label: t("demo.forms.disabled"), group: stateGroup }),
+    selF.boolean("invalid", { label: t("demo.forms.stateInvalid"), group: stateGroup }),
+  ];
+}
+
 export function SelectDemo() {
-  const [lang, setLang] = useState("ts");
   const { t } = useT();
+  const fields = buildSelectFields(t);
+  const presets = [
+    {
+      id: "language",
+      label: t("demo.forms.wbSelectPresetLanguage"),
+      state: { optionsSet: "languages" as const, value: "ts", label: "Language" },
+    },
+    {
+      id: "frameworks",
+      label: t("demo.forms.wbSelectPresetFramework"),
+      state: { optionsSet: "frameworks" as const, value: "react", label: "Framework" },
+    },
+    {
+      id: "scroll",
+      label: t("demo.forms.wbSelectPresetScroll"),
+      state: { optionsSet: "long" as const, value: "item-1", label: "Pick option" },
+    },
+    {
+      id: "disabled-invalid",
+      label: t("demo.forms.wbSelectPresetDisabledInvalid"),
+      state: { disabled: true, invalid: true, optionsSet: "languages" as const, value: "py" },
+    },
+  ] satisfies readonly { id: string; label: string; state: Partial<SelectModel> }[];
+
+  const gallery = galleryShell(t("demo.forms.wbGalleryStateMatrix"), [
+    {
+      caption: "defaultValue",
+      node: <Select defaultValue="ts" label="Gallery default" options={SELECT_OPTION_SETS.languages} />,
+    },
+    {
+      caption: "placeholder",
+      node: <Select label="Gallery placeholder" options={SELECT_OPTION_SETS.languages} placeholder="Choose..." />,
+    },
+    {
+      caption: "invalid",
+      node: <Select defaultValue="py" invalid label="Gallery invalid" options={SELECT_OPTION_SETS.languages} />,
+    },
+    {
+      caption: "disabled",
+      node: <Select defaultValue="go" disabled label="Gallery disabled" options={SELECT_OPTION_SETS.languages} />,
+    },
+  ]);
+
   return (
-    <DemoCard>
-      <div className="max-w-xs">
-        <Select
-          label={t("demoTitle.forms.select")}
-          onValueChange={setLang}
-          options={[
-            { value: "ts", label: "TypeScript" },
-            { value: "py", label: "Python" },
-            { value: "go", label: "Go" },
-          ]}
-          value={lang}
-        />
-        <p className="mt-2 font-mono text-xs text-ink-3">{lang}</p>
-      </div>
-    </DemoCard>
+    <Workbench<SelectModel, SelectProps>
+      code={selectSnippet}
+      codeFilename="Select.tsx"
+      codeLang="typescript"
+      defaults={SELECT_DEFAULTS}
+      fields={fields}
+      gallery={gallery}
+      presets={presets}
+      renderStage={({ props, patch }) =>
+        stageShell(
+          <div className="w-full max-w-xs">
+            <Select {...props} onValueChange={(next) => patch({ value: next })} />
+          </div>,
+        )
+      }
+      toProps={toSelectProps}
+    />
   );
 }
 
@@ -234,30 +991,187 @@ export function ColorPickerDemo() {
   );
 }
 
-export function ToggleGroupDemo() {
-  const [sel, setSel] = useState<readonly string[]>(["bold"]);
-  const { t } = useT();
+export type ToggleDemoOptionValue = "bold" | "italic" | "underline";
+
+export const TOGGLE_DEMO_OPTIONS: readonly { value: ToggleDemoOptionValue; label: string }[] = [
+  { value: "bold", label: "Bold" },
+  { value: "italic", label: "Italic" },
+  { value: "underline", label: "Underline" },
+];
+
+export interface ToggleGroupModel {
+  value: string | string[];
+  multiple: boolean;
+  label: string;
+}
+
+export const TOGGLE_GROUP_DEFAULTS: ToggleGroupModel = {
+  value: ["bold"],
+  multiple: true,
+  label: "Text style",
+};
+
+function normalizeToggleValue(value: string | string[], multiple: boolean): string | string[] {
+  if (multiple) return Array.isArray(value) ? value : value === "" ? [] : [value];
+  return Array.isArray(value) ? (value[0] ?? "bold") : value;
+}
+
+/** Single pure model -> ToggleGroupProps mapper feeding Stage and code. */
+export function toToggleGroupProps(model: ToggleGroupModel): ToggleGroupProps {
+  return {
+    label: model.label || "Toggle group",
+    multiple: model.multiple,
+    options: TOGGLE_DEMO_OPTIONS,
+    value: normalizeToggleValue(model.value, model.multiple),
+  };
+}
+
+export function toggleGroupSnippet({ props }: WorkbenchRenderContext<ToggleGroupModel, ToggleGroupProps>): string {
+  const serializable: Record<string, unknown> = {
+    label: props.label,
+    multiple: props.multiple,
+    options: optionsExpr(props.options.map((o) => ({ value: String(o.value), label: String(o.label) }))),
+    value: jsxExpr("value"),
+    onValueChange: jsxExpr("setValue"),
+  };
+  const attrs = formatJsxProps(serializable, {
+    defaults: { multiple: false },
+    order: ["label", "multiple", "options", "value", "onValueChange"],
+  });
+  return composeStatefulModule(
+    ['import { ToggleGroup } from "@hezhijie0327/zjdesign";'],
+    [`const [value, setValue] = useState<string | readonly string[]>(${JSON.stringify(props.value)});`],
+    wrapLines(tagLines("ToggleGroup", attrs), "w-full max-w-md"),
+  );
+}
+
+const tgF = createFields<ToggleGroupModel>();
+
+function buildToggleGroupFields(t: ReturnType<typeof useT>["t"]): FieldDef<ToggleGroupModel>[] {
+  return [
+    tgF.text("label", { label: t("demo.forms.wbGroupLabel"), group: t("demo.forms.wbGroupContent"), span: 2 }),
+    tgF.custom({
+      id: "selection",
+      group: t("demo.forms.wbGroupContent"),
+      label: t("demo.forms.wbSelection"),
+      span: 2,
+      render: ({ model: m, patch }) => (
+        <div className="flex flex-wrap gap-2">
+          {TOGGLE_DEMO_OPTIONS.map((opt) => {
+            const arr = Array.isArray(m.value) ? m.value : [m.value];
+            const active = arr.includes(opt.value);
+            return (
+              <Button
+                aria-pressed={active}
+                className={cn(CHIP_OUTLINE, active ? CHIP_OUTLINE_ACTIVE : CHIP_OUTLINE_IDLE)}
+                key={opt.value}
+                onClick={() => {
+                  if (m.multiple) {
+                    const nextArr = active ? arr.filter((v) => v !== opt.value) : [...arr, opt.value];
+                    patch({ value: nextArr });
+                  } else {
+                    patch({ value: opt.value });
+                  }
+                }}
+                type="button"
+                variant="bare"
+              >
+                {opt.label}
+              </Button>
+            );
+          })}
+        </div>
+      ),
+    }),
+    tgF.boolean("multiple", {
+      label: t("demo.forms.wbMultiple"),
+      group: t("demo.forms.wbGroupOptions"),
+      toPatch: (next, m) => ({
+        multiple: next,
+        value: normalizeToggleValue(m.value, next),
+      }),
+    }),
+  ];
+}
+
+function ToggleGroupGallerySpecimen({
+  caption,
+  initial,
+  multiple,
+  label,
+}: {
+  caption: string;
+  initial: string | string[];
+  multiple: boolean;
+  label: string;
+}) {
+  const [value, setValue] = useState<string | readonly string[]>(initial);
   return (
-    <DemoCard>
-      <div className="space-y-4">
-        <DemoRow>
-          <ToggleGroup
-            label={t("demoTitle.forms.toggleGroup")}
-            multiple
-            onValueChange={(next) => setSel(Array.isArray(next) ? next : [next])}
-            options={[
-              { value: "bold", label: "Bold" },
-              { value: "italic", label: "Italic" },
-              { value: "underline", label: "Underline" },
-            ]}
-            value={sel}
-          />
-        </DemoRow>
-        <DemoRow label={t("demo.forms.state")}>
-          <p className="font-mono text-xs text-ink-2">[{sel.join(", ")}]</p>
-        </DemoRow>
+    <div className="min-w-0 space-y-2 rounded-field border border-line p-3">
+      <span className="font-mono text-xs text-ink-3">{caption}</span>
+      <ToggleGroup
+        label={label}
+        multiple={multiple}
+        onValueChange={setValue}
+        options={TOGGLE_DEMO_OPTIONS}
+        value={value}
+      />
+    </div>
+  );
+}
+
+export function ToggleGroupDemo() {
+  const { t } = useT();
+  const fields = buildToggleGroupFields(t);
+  const presets = [
+    {
+      id: "multi-bold",
+      label: t("demo.forms.wbTogglePresetMultiBold"),
+      state: { multiple: true, value: ["bold"] },
+    },
+    {
+      id: "multi-pair",
+      label: t("demo.forms.wbTogglePresetMultiPair"),
+      state: { multiple: true, value: ["bold", "underline"] },
+    },
+    {
+      id: "single-italic",
+      label: t("demo.forms.wbTogglePresetSingleItalic"),
+      state: { multiple: false, value: "italic" },
+    },
+  ] satisfies readonly { id: string; label: string; state: Partial<ToggleGroupModel> }[];
+
+  const gallery = (
+    <div className="space-y-3">
+      <p className={CARD_TITLE}>{t("demo.forms.wbGalleryToggle")}</p>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <ToggleGroupGallerySpecimen caption="multiple={false}" initial="bold" label="Gallery single" multiple={false} />
+        <ToggleGroupGallerySpecimen caption="multiple" initial={["italic"]} label="Gallery multiple" multiple />
       </div>
-    </DemoCard>
+    </div>
+  );
+
+  return (
+    <Workbench<ToggleGroupModel, ToggleGroupProps>
+      code={toggleGroupSnippet}
+      codeFilename="ToggleGroup.tsx"
+      codeLang="typescript"
+      defaults={TOGGLE_GROUP_DEFAULTS}
+      fields={fields}
+      gallery={gallery}
+      presets={presets}
+      renderStage={({ props, patch }) =>
+        stageShell(
+          <div className="w-full max-w-md">
+            <ToggleGroup
+              {...props}
+              onValueChange={(next) => patch({ value: Array.isArray(next) ? [...next] : String(next) })}
+            />
+          </div>,
+        )
+      }
+      toProps={toToggleGroupProps}
+    />
   );
 }
 
