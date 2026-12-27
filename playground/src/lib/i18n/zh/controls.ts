@@ -54,7 +54,12 @@ export const zhControls = {
   "demo.actions.sliderStepLabel": "步长",
   "demo.actions.sliderDisplayLabel": "数值读数",
   "demo.actions.sliderGalleryTitle": "端点、步长、禁用与 RTL",
-  "demo.actions.dropdown": "下拉选择，绑定状态。",
+  "demo.actions.dropdown":
+    "下拉选择：boxed/field 共享凹陷 field-optics 外壳与有意的站外交互关闭行为（内部滚动不关闭，平滑滚动跟随锚点重定位）。",
+  "demo.actions.dropdownBoxedLabel": "boxed 触发器（默认）",
+  "demo.actions.dropdownVariantsLabel": "变体：boxed、field、chip、bare",
+  "demo.actions.dropdownLongListLabel": "可滚动长列表（24 项）",
+  "demo.actions.dropdownItemLabel": "选项",
   "demo.actions.searchBox": "带建议行的搜索输入框；提交弹 toast。",
   "demo.actions.kbd": "被动哑光键帽：带边缘厚度的独立键帽与等宽徽章内的 bare 键名——无按压动效。",
   "demo.actions.kbdStandalone": "独立被动键帽",

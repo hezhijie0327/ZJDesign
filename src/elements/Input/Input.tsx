@@ -18,7 +18,9 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
  *  the shell hosts the prefix/suffix slots on one baseline and carries the
  *  focus treatment itself (focus-within), so slots read as part of the
  *  field. The inner input inherits the shell's font (`font: inherit`), so
- *  `className="text-xs font-mono"` on the wrapper scales the typed text. */
+ *  `className="text-xs font-mono"` on the wrapper scales the typed text.
+ *  Hover lights only the neutral border; focus (`focus-within:hover:border-accent`
+ *  guard) always wins accent border + ring over hover even while hovered. */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   { prefix, suffix, invalid, disabled, className, inputClassName, ...props },
   ref,
@@ -30,7 +32,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         "inline-flex h-10 items-center gap-2",
         invalid
           ? cn(INPUT_INVALID, "focus-within:border-danger focus-within:ring-2 focus-within:ring-danger/20")
-          : INPUT_FOCUS_WITHIN,
+          : cn(INPUT_FOCUS_WITHIN, "focus-within:hover:border-accent"),
         disabled && "pointer-events-none opacity-40",
         className,
       )}

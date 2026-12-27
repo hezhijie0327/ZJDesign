@@ -41,7 +41,12 @@ export const enControls = {
   "demo.actions.sliderStepLabel": "Step",
   "demo.actions.sliderDisplayLabel": "Readout",
   "demo.actions.sliderGalleryTitle": "Endpoints, step, disabled and RTL",
-  "demo.actions.dropdown": "A select-style dropdown bound to state.",
+  "demo.actions.dropdown":
+    "Dropdown variants with shared recessed field-optics on boxed/field shells and intentional outside-interaction dismissal (inner scroll allowed, smooth scroll follows anchor).",
+  "demo.actions.dropdownBoxedLabel": "Boxed trigger (default)",
+  "demo.actions.dropdownVariantsLabel": "Variants: boxed, field, chip, bare",
+  "demo.actions.dropdownLongListLabel": "Scrollable list (24 options)",
+  "demo.actions.dropdownItemLabel": "Item",
   "demo.actions.searchBox": "Search input with suggestion rows; submit fires a toast.",
   "demo.actions.kbd":
     "Passive matte keycaps: standalone caps with edge depth and bare keys inside mono chips — no press motion.",

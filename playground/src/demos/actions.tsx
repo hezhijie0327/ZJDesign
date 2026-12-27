@@ -804,17 +804,53 @@ export function SliderDemo() {
 export function DropdownDemo() {
   const { t } = useT();
   const [device, setDevice] = useState("a");
+  const [scrollPick, setScrollPick] = useState("item-0");
+  const longOptions = Array.from({ length: 24 }, (_, i) => ({
+    value: `item-${i}`,
+    label: `${t("demo.actions.dropdownItemLabel")} ${i + 1}`,
+  }));
   return (
-    <DemoCard>
-      <Dropdown
-        label={t("control.device")}
-        onChange={setDevice}
-        options={[
-          { value: "a", label: t("device.macbook") },
-          { value: "b", label: t("device.display") },
-        ]}
-        value={device}
-      />
+    <DemoCard className="space-y-5">
+      <DemoRow label={t("demo.actions.dropdownBoxedLabel")}>
+        <Dropdown
+          label={t("control.device")}
+          onChange={setDevice}
+          options={[
+            { value: "a", label: t("device.macbook") },
+            { value: "b", label: t("device.display") },
+          ]}
+          value={device}
+        />
+      </DemoRow>
+      <DemoRow label={t("demo.actions.dropdownVariantsLabel")}>
+        <div className="flex max-w-full flex-wrap items-center gap-3">
+          {(["boxed", "field", "chip", "bare"] as const).map((v) => (
+            <div key={v} data-dropdown-variant={v} className={v === "bare" || v === "chip" ? "" : "w-44 max-w-full"}>
+              <Dropdown
+                label={`${t("control.device")} ${v}`}
+                onChange={() => {}}
+                options={[
+                  { value: "a", label: t("device.macbook") },
+                  { value: "b", label: t("device.display") },
+                ]}
+                value="a"
+                variant={v}
+              />
+            </div>
+          ))}
+        </div>
+      </DemoRow>
+      <DemoRow label={t("demo.actions.dropdownLongListLabel")}>
+        <div className="max-w-xs" data-dropdown-long-list="">
+          <Dropdown
+            label={t("demo.actions.dropdownLongListLabel")}
+            onChange={setScrollPick}
+            options={longOptions}
+            value={scrollPick}
+            variant="field"
+          />
+        </div>
+      </DemoRow>
     </DemoCard>
   );
 }

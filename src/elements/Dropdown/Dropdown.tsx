@@ -1,5 +1,14 @@
 import { Check, ChevronDown } from "lucide-react";
-import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../../atoms/Button/Button.tsx";
 import { useExitPresence } from "../../hooks/useExitPresence.ts";
@@ -41,8 +50,9 @@ export interface DropdownProps {
   onOpen?: () => void;
   /** Which edge of the trigger the menu aligns to */
   align?: "start" | "end";
-  /** bare: light text trigger; boxed: bordered control; chip: 13px pill chip;
-   *  field: h-10 form-control face (Select rides it) */
+  /** bare: light text trigger; boxed: h-9 recessed INPUT field-optics control;
+   *  chip: 13px pill chip (CHIP_OUTLINE, not a field); field: h-10 form-control
+   *  face (Select rides it) */
   variant?: "bare" | "boxed" | "chip" | "field";
   /** Field trigger only: the danger edge */
   invalid?: boolean;
@@ -74,10 +84,45 @@ export interface DropdownProps {
   footer?: ReactNode;
 }
 
+/** Fixed menu placement measured from a live trigger rect. Shared by open and
+ *  anchor-tracking reposition so scroll/anchor sync never drifts from open math. */
+function measureMenuPlacement(
+  rect: DOMRect,
+  options: readonly DropdownOption[],
+  minWidth: number | undefined,
+  align: "start" | "end",
+): { style: CSSProperties; openUp: boolean } {
+  const menuMinWidth = Math.max(rect.width, minWidth ?? 176);
+  const left = clampViewportX(rect.left, menuMinWidth, FLOAT_MARGIN);
+  const menuHeight = Math.min(options.reduce((height, option) => height + (option.hint ? 54 : 36), 0) + 12, 320);
+  const roomBelow = window.innerHeight - FLOAT_MARGIN - rect.bottom;
+  const openUp = roomBelow < menuHeight + 6;
+  const style: CSSProperties = {
+    position: "fixed",
+    minWidth: menuMinWidth,
+    maxWidth: window.innerWidth - FLOAT_MARGIN * 2,
+  };
+  if (openUp) {
+    style.bottom = window.innerHeight - rect.top + 6;
+    style.maxHeight = Math.max(120, Math.min(320, rect.top - FLOAT_MARGIN - 6));
+  } else {
+    style.top = rect.bottom + 6;
+    style.maxHeight = Math.max(120, Math.min(320, roomBelow - 6));
+  }
+  if (align === "end") {
+    style.right = Math.max(FLOAT_MARGIN, window.innerWidth - rect.right);
+  } else {
+    style.left = left;
+  }
+  return { style, openUp };
+}
+
 /** Custom listbox select on the `Button` atom: portaled `MENU` surface,
  *  aria-activedescendant keyboard model (focus stays on trigger), disabled
  *  skipping, Escape owned by the shared overlay stack (never closes a parent
- *  modal along with this menu), closes on Tab focus leaving the select. */
+ *  modal along with this menu), closes on outside pointer/focus and genuine
+ *  outside wheel/touch pan. Inner list scroll stays open; programmatic/smooth
+ *  scroll repositions to follow the trigger and closes only if it leaves view. */
 export function Dropdown({
   label,
   ariaLabel,
@@ -125,7 +170,48 @@ export function Dropdown({
     escapeEnabled: true,
   });
 
-  // close on outside clicks, Tab focus leaving the select, scroll and resize
+  const menuStyleKeyRef = useRef<string>("");
+  const syncRafRef = useRef<number | null>(null);
+
+  const cancelPendingSync = useCallback(() => {
+    if (syncRafRef.current !== null) {
+      window.cancelAnimationFrame(syncRafRef.current);
+      syncRafRef.current = null;
+    }
+  }, []);
+
+  /** Follow the anchor on programmatic/smooth scrolls instead of detaching or closing.
+   *  Returns false (caller closes) only when the anchor is detached, hidden or fully out of view. */
+  const syncMenuToAnchor = useCallback(() => {
+    const trigger = triggerRef.current;
+    if (!trigger?.isConnected) return false;
+    const rect = trigger.getBoundingClientRect();
+    if (
+      (rect.width === 0 && rect.height === 0) ||
+      rect.bottom <= FLOAT_MARGIN ||
+      rect.top >= window.innerHeight - FLOAT_MARGIN
+    ) {
+      return false;
+    }
+    const next = measureMenuPlacement(rect, options, minWidth, align);
+    const key = JSON.stringify(next.style);
+    if (key !== menuStyleKeyRef.current) {
+      menuStyleKeyRef.current = key;
+      setMenuStyle(next.style);
+      setOpenUp(next.openUp);
+    }
+    return true;
+  }, [align, minWidth, options]);
+
+  useEffect(() => cancelPendingSync, [cancelPendingSync]);
+
+  // Intentional outside-interaction dismissal:
+  // - outside pointerdown / focusin close; Escape stays owned by useOverlayLayer.
+  // - menu-internal scroll/wheel/touchmove NEVER close the menu.
+  // - programmatic/smooth document or outer scroll events never close on their own:
+  //   they rAF-coalesce an anchor reposition (and close only if the trigger left view).
+  // - genuine user outside wheel / touch pan close immediately (no timeout hacks).
+  // - window resize closes (existing viewport contract).
   useEffect(() => {
     if (!open) {
       return;
@@ -133,6 +219,7 @@ export function Dropdown({
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
       if (!rootRef.current?.contains(target) && !menuRef.current?.contains(target)) {
+        cancelPendingSync();
         setOpen(false);
       }
     };
@@ -142,23 +229,53 @@ export function Dropdown({
         setOpen(false);
       }
     };
-    const onMove = (event: Event) => {
-      if (menuRef.current?.contains(event.target as Node)) {
-        return;
+    const scheduleAnchorSync = () => {
+      if (syncRafRef.current !== null) return;
+      syncRafRef.current = window.requestAnimationFrame(() => {
+        syncRafRef.current = null;
+        if (!syncMenuToAnchor()) setOpen(false);
+      });
+    };
+    const onScroll = (event: Event) => {
+      const target = event.target;
+      if (target instanceof Node && menuRef.current?.contains(target)) {
+        return; // menu/list scrolling is always allowed
       }
+      scheduleAnchorSync();
+    };
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || (event.deltaX === 0 && event.deltaY === 0)) return; // pinch-zoom / zero-delta noise
+      const target = event.target as Node | null;
+      if (target && menuRef.current?.contains(target)) return; // scrolling inside list
+      cancelPendingSync();
+      setOpen(false);
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      const target = event.target as Node | null;
+      if (target && menuRef.current?.contains(target)) return;
+      cancelPendingSync();
+      setOpen(false);
+    };
+    const onResize = () => {
+      cancelPendingSync();
       setOpen(false);
     };
     window.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("focusin", onFocusIn);
-    window.addEventListener("scroll", onMove, true);
-    window.addEventListener("resize", onMove);
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("resize", onResize);
     return () => {
+      cancelPendingSync();
       window.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("focusin", onFocusIn);
-      window.removeEventListener("scroll", onMove, true);
-      window.removeEventListener("resize", onMove);
+      window.removeEventListener("scroll", onScroll, { capture: true } as EventListenerOptions);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("resize", onResize);
     };
-  }, [open]);
+  }, [open, cancelPendingSync, syncMenuToAnchor]);
 
   const openMenu = () => {
     if (!open) {
@@ -169,30 +286,10 @@ export function Dropdown({
     setActive(selectedEnabled ? selectedIdx : options.findIndex((option) => !option.disabled));
     const rect = triggerRef.current?.getBoundingClientRect();
     if (rect) {
-      const menuMinWidth = Math.max(rect.width, minWidth ?? 176);
-      const left = clampViewportX(rect.left, menuMinWidth, FLOAT_MARGIN);
-      const menuHeight = Math.min(options.reduce((height, option) => height + (option.hint ? 54 : 36), 0) + 12, 320);
-      const roomBelow = window.innerHeight - FLOAT_MARGIN - rect.bottom;
-      const openUp = roomBelow < menuHeight + 6;
-      setOpenUp(openUp);
-      const style: CSSProperties = {
-        position: "fixed",
-        minWidth: menuMinWidth,
-        maxWidth: window.innerWidth - FLOAT_MARGIN * 2,
-      };
-      if (openUp) {
-        style.bottom = window.innerHeight - rect.top + 6;
-        style.maxHeight = Math.max(120, Math.min(320, rect.top - FLOAT_MARGIN - 6));
-      } else {
-        style.top = rect.bottom + 6;
-        style.maxHeight = Math.max(120, Math.min(320, roomBelow - 6));
-      }
-      if (align === "end") {
-        style.right = Math.max(FLOAT_MARGIN, window.innerWidth - rect.right);
-      } else {
-        style.left = left;
-      }
-      setMenuStyle(style);
+      const next = measureMenuPlacement(rect, options, minWidth, align);
+      menuStyleKeyRef.current = JSON.stringify(next.style);
+      setOpenUp(next.openUp);
+      setMenuStyle(next.style);
     }
     setOpen(true);
   };
@@ -202,10 +299,17 @@ export function Dropdown({
     if (!open || !menu || active < 0) {
       return;
     }
-    // children include div role=presentation wrappers per option — query by id
-    document
-      .getElementById(`${menuIdRef.current}-${active}`)
-      ?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    // Keep keyboard active option visible by scrolling ONLY the menu container —
+    // scrollIntoView would also scroll outer page containers and disturb anchor/page.
+    const opt = document.getElementById(`${menuIdRef.current}-${active}`);
+    if (!opt) return;
+    const mRect = menu.getBoundingClientRect();
+    const oRect = opt.getBoundingClientRect();
+    if (oRect.top < mRect.top) {
+      menu.scrollTop += oRect.top - mRect.top;
+    } else if (oRect.bottom > mRect.bottom) {
+      menu.scrollTop += oRect.bottom - mRect.bottom;
+    }
   }, [active, open]);
 
   const pick = (index: number) => {
@@ -315,10 +419,10 @@ export function Dropdown({
                       : (triggerClassName ?? "text-ink-2 hover:bg-surface-2/70 hover:text-ink"),
                   )
                 : cn(
-                    "flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-field border bg-surface px-3 text-control text-ink transition-colors",
-                    open
-                      ? "border-accent ring-2 ring-accent/25"
-                      : "border-line hover:border-ink-3/50 focus:border-accent focus:ring-2 focus:ring-accent/25",
+                    INPUT,
+                    "flex h-9 w-full cursor-pointer items-center justify-between gap-2 text-left text-control",
+                    open ? "border-accent ring-2 ring-accent/25" : INPUT_IDLE,
+                    disabled && "opacity-40",
                     triggerClassName,
                   )
         }
