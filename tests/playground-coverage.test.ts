@@ -72,6 +72,7 @@ describe("Playground wordbook modules", () => {
     const files = [
       ...walkFiles("playground/src/demos").filter((f) => f.endsWith(".tsx")),
       ...walkFiles("playground/src/lib").filter((f) => f.endsWith(".tsx")),
+      ...walkFiles("playground/src/workbench").filter((f) => f.endsWith(".tsx")),
       ...fs
         .readdirSync("playground/src")
         .filter((f) => f.endsWith(".tsx"))

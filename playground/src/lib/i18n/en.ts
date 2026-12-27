@@ -18,6 +18,7 @@ import { enResults } from "./en/results.ts";
 import { enScenes } from "./en/scenes.ts";
 import { enTitles } from "./en/titles.ts";
 import { enTools } from "./en/tools.ts";
+import { enWorkbench } from "./en/workbench.ts";
 
 export const EN = {
   ...enChrome,
@@ -37,5 +38,6 @@ export const EN = {
   ...enBrand,
   ...enTools,
   ...enI18nLab,
+  ...enWorkbench,
 };
 export type StringKey = keyof typeof EN;

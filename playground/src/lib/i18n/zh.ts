@@ -19,6 +19,7 @@ import { zhResults } from "./zh/results.ts";
 import { zhScenes } from "./zh/scenes.ts";
 import { zhTitles } from "./zh/titles.ts";
 import { zhTools } from "./zh/tools.ts";
+import { zhWorkbench } from "./zh/workbench.ts";
 
 export const ZH: Record<StringKey, string> = {
   ...zhChrome,
@@ -38,4 +39,5 @@ export const ZH: Record<StringKey, string> = {
   ...zhBrand,
   ...zhTools,
   ...zhI18nLab,
+  ...zhWorkbench,
 };
