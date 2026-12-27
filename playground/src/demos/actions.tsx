@@ -27,6 +27,8 @@ import { createFields, type FieldDef } from "../workbench/controls.tsx";
 import { DemoDoc } from "../workbench/DemoDoc.tsx";
 import { formatJsxProps, formatJsxTextChild, jsxExpr } from "../workbench/jsxCode.ts";
 import { Workbench, type WorkbenchRenderContext } from "../workbench/Workbench.tsx";
+import { buttonDocData } from "./docs/buttonDocData.ts";
+import { buttonExamples } from "./docs/buttonExamples.tsx";
 import { iconButtonDocData } from "./docs/iconButtonDocData.ts";
 import { iconButtonExamples } from "./docs/iconButtonExamples.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
@@ -216,35 +218,41 @@ export function ButtonDemo() {
   );
 
   return (
-    <Workbench<ButtonModel, ButtonProps>
-      code={buttonSnippet}
-      codeFilename="Button.tsx"
-      codeLang="typescript"
-      defaults={BUTTON_DEFAULTS}
-      fields={fields}
-      gallery={gallery}
-      renderStage={({ props }) => (
-        <div className="flex min-h-32 items-center justify-center rounded-card border border-line p-6">
-          <Button {...props} />
-        </div>
-      )}
-      stageFooter={() => (
-        <p
-          className="text-center text-xs text-ink-3"
-          data-click-count={clickCount}
-          data-last-click={lastClickLabel ?? ""}
-        >
-          {t("demo.actions.buttonClickReadout", {
-            count: clickCount,
-            label: lastClickLabel ?? t("demo.actions.buttonNeverClicked"),
-          })}
-        </p>
-      )}
-      toProps={(m) =>
-        toButtonProps(m, (label) => {
-          setClickCount((n) => n + 1);
-          setLastClickLabel(label);
-        })
+    <DemoDoc
+      data={buttonDocData}
+      examples={buttonExamples}
+      playground={
+        <Workbench<ButtonModel, ButtonProps>
+          code={buttonSnippet}
+          codeFilename="Button.tsx"
+          codeLang="typescript"
+          defaults={BUTTON_DEFAULTS}
+          fields={fields}
+          gallery={gallery}
+          renderStage={({ props }) => (
+            <div className="flex min-h-32 items-center justify-center rounded-card border border-line p-6">
+              <Button {...props} />
+            </div>
+          )}
+          stageFooter={() => (
+            <p
+              className="text-center text-xs text-ink-3"
+              data-click-count={clickCount}
+              data-last-click={lastClickLabel ?? ""}
+            >
+              {t("demo.actions.buttonClickReadout", {
+                count: clickCount,
+                label: lastClickLabel ?? t("demo.actions.buttonNeverClicked"),
+              })}
+            </p>
+          )}
+          toProps={(m) =>
+            toButtonProps(m, (label) => {
+              setClickCount((n) => n + 1);
+              setLastClickLabel(label);
+            })
+          }
+        />
       }
     />
   );

@@ -350,4 +350,78 @@ export const zhControls = {
   "demo.actions.iconButtonDocExampleToolbarTitle": "尺寸与形状工具栏",
   "demo.actions.iconButtonDocExampleToolbarWhy":
     '紧凑的 sm/xs 方形外框让 ghost 与 glass 在密集工具条里整齐对齐。primary 确认圆片同样传了 shape="square"，用实例说明它的契约：primary 几何始终为圆形。',
+  "demo.actions.buttonDocWhen":
+    "当用户需要触发一个动作（提交、确认、打开视图或执行命令）时使用 Button。主强调变体要克制使用（一组操作中只放一个 primary），当空间只容得下一个熟悉图标时改用 IconButton。",
+  "demo.actions.buttonDocVarPrimary":
+    "一组操作中的主行动：实心琥珀油墨章胶囊，带缎面脊线，也是 Button 中唯一有指针追光的变体。每组操作至多一个。",
+  "demo.actions.buttonDocVarOutline":
+    "次级默认动作：不透明纸张 bg-surface 胶囊配细发丝边框，悬停呈 bg-surface-2 底色。是对话框与工具栏的安全默认（也是 Button 默认变体）。",
+  "demo.actions.buttonDocVarGhost":
+    "密集行、卡片或次要底栏中的三级动作：静态无底色无边框，悬停点亮 surface-2 胶囊底色并将文字提至 text-ink。",
+  "demo.actions.buttonDocVarDanger":
+    "破坏性不可逆操作（删除、吊销、清空）：danger-soft 底、danger 边框与文字。让它与主行动琥珀金章明确区分，避免误点。",
+  "demo.actions.buttonDocVarField":
+    "选择类控件的触发器外观（Select、日期、时间、颜色选择器）：圆角方形 rounded-field 的 INPUT 外壳，带 field-optics 内凹纸面与输入框聚焦环——既不是文本输入框，也不是胶囊章。",
+  "demo.actions.buttonDocVarBare":
+    "仅保留语义按钮根节点与禁用行为：用于菜单行、列表项或自带 className 布局皮肤的宿主。默认没有尺寸、圆角、机械动效或背景。",
+  "demo.actions.buttonDocPropVariant":
+    "六种家族中的材质/动作章。primary、outline、ghost、danger 是 rounded-full 胶囊章；field 是 rounded-field 输入框触发器外壳；bare 不套任何章片段。",
+  "demo.actions.buttonDocPropSize":
+    "md（默认）为 h-10 配 px-5 章内边距，非 field 变体上 sm = h-9 px-4 text-control、xs = h-8 px-3 text-control。field 上 sm/xs 只改高度为 h-9/h-8。在 bare 上尺寸不影响几何。",
+  "demo.actions.buttonDocInheritNative":
+    "继承 ButtonHTMLAttributes<HTMLButtonElement> 并将 ref 转发到底层 <button>。原生 disabled（默认 undefined 即可用）、onClick、aria-*、data-*、form、name 等在内部属性之后透传。",
+  "demo.actions.buttonDocInheritType":
+    'type 默认 "button" 而非浏览器默认的 "submit"，避免按钮误提交表单。需要提交表单时显式传入 type="submit"。',
+  "demo.actions.buttonDocInheritChildren":
+    'children 放文字标签和可选图标（常见图标为 size-4 且 aria-hidden="true"）。章与 field 变体自带 inline-flex 与 gap-2；bare 只是普通按钮根节点，不带 flex 或 gap 类。',
+  "demo.actions.buttonDocInheritClass":
+    "className 通过 cn() 合并在变体与尺寸类之后，Tailwind 冲突可干净覆盖。在 bare 上，className 是附加布局、圆角与片段皮肤（如 MENU_ROW 或 CHIP_OUTLINE）的主要途径。",
+  "demo.actions.buttonDocBehBare":
+    'bare 只渲染 cn("disabled:pointer-events-none disabled:opacity-50", className)：没有 inline-flex、px/py、圆角、PRESS 缩放、悬停底色或指针追光。看似无样式正是它的契约而非缺陷。',
+  "demo.actions.buttonDocBehField":
+    "field 组合 INPUT + INPUT_FOCUS_WITHIN + inline-flex justify-between：它是用来打开菜单、日期网格、时间面板或颜色浮层的按钮触发器，不承载可编辑文本（没有 value/onChange 文本语义）。",
+  "demo.actions.buttonDocBehSheen":
+    '只有启用态的 variant="primary" 运行 usePointerSheen（tracksSheen 条件为 primary 且未 disabled、未 aria-disabled）。outline、ghost、danger、field、bare 绝不追踪指针移动——宿主指针回调直接透传，不排 rAF。',
+  "demo.actions.buttonDocBehDisabled":
+    '原生 disabled 设置 disabled 属性、pointer-events-none 和 opacity-50，并在开启禁用或切离 primary 时通过 useEffect 立即终止进行中的追光会话。而 aria-disabled="true" 只停追光、保留可聚焦性，若不加守卫 onClick 仍会触发，需宿主自行判断。',
+  "demo.actions.buttonDocBehSizeField":
+    "同一按钮行内保持统一尺寸档位，并注意 field 只随尺寸改高度（保留 INPUT 的 px-3 横向内边距，不套 sm/xs 章的 px-4/px-3 规则）。",
+  "demo.actions.buttonDocMatSummary":
+    "动作层级来自纸张章、唯一琥珀油墨章、内凹 field 外壳或完全无外壳——绝不叠放两个 primary，也不给低优先级动作套主行动重量。",
+  "demo.actions.buttonDocMatPrimaryNote":
+    "BTN_PRIMARY 在实心 bg-accent-strong 与 text-accent-contrast 上叠加 ink-stamp 静态缎面脊层（--ink-stamp-layers）。精细指针悬停时，观察器 --view-x/--view-y 推动窄条 --light-specular 按 --specular-k 与 --sheen-alpha 缩放移动；悬停同时 -translate-y-px 微抬并加深 shadow-pop。",
+  "demo.actions.buttonDocMatOutlineNote":
+    "BTN_OUTLINE 使用不透明 bg-surface 纸面、border-line 细发丝边框与悬停 bg-surface-2——在棉纸卡片上像一枚纸质按键，无追光、无模糊。",
+  "demo.actions.buttonDocMatGhostNote":
+    "BTN_GHOST 静态无边框无底色（text-ink-2），只在悬停时铺一层 bg-surface-2 底色并将文字提至 text-ink。",
+  "demo.actions.buttonDocMatDangerNote":
+    "BTN_DANGER 组合 bg-danger-soft、border-danger/50 与 text-danger；悬停边框加深至 danger 并加 shadow-card，按压收至 shadow-pressed——用色调与边框表达警示而非动效噪音。",
+  "demo.actions.buttonDocMatFieldNote":
+    "field 基于 INPUT（field-optics 光学内凹层）+ INPUT_FOCUS_WITHIN 构建，悬停/聚焦表现与文本 Input、Select 触发器一致。圆角保持 rounded-field 而非 rounded-full，以便自然融入表单行。",
+  "demo.actions.buttonDocMatBareNote":
+    "bare 省略全部 BTN/INPUT 片段：皮肤、圆角、字体排版与布局完全交给宿主 className 或片段（例如菜单内的 MENU_ROW）。",
+  "demo.actions.buttonDocMatMotionNote":
+    "press-motion 把色彩过渡与机械过渡分开：颜色（background-color、border-color、color）以 dur-fast ease-standard 快速响应，阴影用 dur-base ease-enter；机械几何（transform、scale、translate）走 dur-base ease-spring，active:dur-press 让按压反馈更干脆。悬停微抬（仅 primary 的 -translate-y-px）与按压缩放（active:scale-[0.975]）都不改变文档流布局。",
+  "demo.actions.buttonDocMatFragmentNote":
+    "所有章与 field 都由 src/styles/fragments.ts 中的片段经 cn() 组合而来；bare 刻意不消费任何章皮肤片段。",
+  "demo.actions.buttonDocRelIconButton":
+    "当图标本身足够清晰且空间紧凑时改用 IconButton；注意 IconButton 有四种变体，且 glass 也有追光（Button 只有 primary 追光）。",
+  "demo.actions.buttonDocRelSegmented":
+    "若需要在若干始终可见的互斥选项中选择，优先用带 radio 语义的 Segmented，而非一排看似开关的 Button。",
+  "demo.actions.buttonDocRelDropdown":
+    "当按钮用于打开一列选项菜单时，使用 Dropdown（或 field 变体触发器模式），不要拿普通 Button 再手写 absolute 浮层。",
+  "demo.actions.buttonDocRelCopyButton":
+    "带剪贴板复制与内置已复制图标/标签切换或 toast 反馈的复制动作，直接用 CopyButton 而非自己往 Button 上接线。",
+  "demo.actions.buttonDocExRolesTitle": "材质与动作角色",
+  "demo.actions.buttonDocExRolesWhy":
+    "六种变体同纸并列：一个主行动章、安静的 outline 与 ghost 动作、留给破坏性操作的 danger、用于选项选择的 field 触发器，以及刻意无皮肤的 bare 根节点。",
+  "demo.actions.buttonDocExIconTitle": "图标文字组合与禁用态",
+  "demo.actions.buttonDocExIconWhy":
+    "前置 size-4 且 aria-hidden 的图标强化动作含义而不取代文字标签。原生 disabled 将不透明度降到 opacity-50 并阻止触发，同时保持胶囊几何不变。",
+  "demo.actions.buttonDocExSizeTitle": "同一基线上的尺寸档位",
+  "demo.actions.buttonDocExSizeWhy":
+    "md、sm、xs 将高度从 h-10（40px）降到 h-9（36px）与 h-8（32px）。非 md 档收紧横向内边距并使用 13px text-control 字号；bare 则完全忽略这些几何类。",
+  "demo.actions.buttonDocExMotionTitle": "按压与悬停反馈",
+  "demo.actions.buttonDocExMotionWhy":
+    "primary 悬停微抬并加深 shadow-pop 与缎面追光，按压时回到 active:translate-y-0 并叠加 scale-[0.975]；outline 与 field 不做抬升和追光，只靠底色/聚焦环与按压缩放。",
 } satisfies Partial<Record<StringKey, string>>;

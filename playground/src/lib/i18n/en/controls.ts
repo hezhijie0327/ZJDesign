@@ -367,4 +367,78 @@ export const enControls = {
   "demo.actions.iconButtonDocExampleToolbarTitle": "Sizes & shapes toolbar",
   "demo.actions.iconButtonDocExampleToolbarWhy":
     'Compact sm/xs square frames keep a dense tool strip aligned on ghost and glass. The primary Confirm disc still receives shape="square" to demonstrate its contract: primary geometry stays round.',
+  "demo.actions.buttonDocWhen":
+    "Use Button for the primary way to trigger an action: submitting, confirming, opening a view or committing a command. Choose the highest-emphasis variant sparingly (one primary stamp per cluster), and switch to IconButton when space allows only a single familiar glyph.",
+  "demo.actions.buttonDocVarPrimary":
+    "Single dominant action in a cluster: solid amber ink-stamp pill with satin crest and the only observer-driven pointer sheen on Button. Use once per action group.",
+  "demo.actions.buttonDocVarOutline":
+    "Secondary default action: opaque paper bg-surface pill with hairline border and hover bg-surface-2 wash. Safe default for dialogs and toolbars (Button default).",
+  "demo.actions.buttonDocVarGhost":
+    "Tertiary inline action inside dense rows, cards or low-priority footers: no box or border at rest, hover lights a surface-2 pill wash and text-ink.",
+  "demo.actions.buttonDocVarDanger":
+    "Destructive or irreversible action (delete, revoke, wipe): danger-soft ground, danger border and text. Keep it visually distinct from primary gold stamps.",
+  "demo.actions.buttonDocVarField":
+    "Field-trigger face for select, date, time or color pickers: INPUT shell with rounded-field corners, field-optics recessed paper and input focus ring — not a text input and not a pill stamp.",
+  "demo.actions.buttonDocVarBare":
+    "Semantic button root plus disabled behavior ONLY: for menu rows, list items or hosts supplying their own layout and skin via className. No geometry, radius, motion or background by default.",
+  "demo.actions.buttonDocPropVariant":
+    "Material/action stamp chosen from six families. primary, outline, ghost and danger are rounded-full pill stamps; field is a rounded-field input trigger shell; bare skips every stamp fragment.",
+  "demo.actions.buttonDocPropSize":
+    "md (default) h-10 with px-5 stamp padding, sm = h-9 px-4 text-control on non-field stamps, xs = h-8 px-3 text-control. On field sm/xs change height to h-9/h-8 only. Ignored for geometry on bare.",
+  "demo.actions.buttonDocInheritNative":
+    "Extends ButtonHTMLAttributes<HTMLButtonElement> and forwards ref to the underlying <button>. Native disabled (default undefined = enabled), onClick, aria-*, data-*, form and name pass through after internal props.",
+  "demo.actions.buttonDocInheritType":
+    'type defaults to "button" (not browser "submit") so Button never submits a form accidentally. Pass type="submit" explicitly for form submit controls.',
+  "demo.actions.buttonDocInheritChildren":
+    'children carries label text and optional icons (typical icon: size-4 with aria-hidden="true"). Stamp and field variants supply inline-flex with gap-2; bare is a plain button root with no flex or gap classes.',
+  "demo.actions.buttonDocInheritClass":
+    "className merges via cn() after variant and size classes so Tailwind conflicts resolve cleanly. On bare, className is the primary way to attach layout, radius and fragment skin (e.g. MENU_ROW or CHIP_OUTLINE).",
+  "demo.actions.buttonDocBehBare":
+    'bare renders cn("disabled:pointer-events-none disabled:opacity-50", className) only: no inline-flex, no px/py, no rounded-*, no PRESS scale, no hover wash and no pointer sheen. Unstyled appearance is the contract, not a bug.',
+  "demo.actions.buttonDocBehField":
+    "field composes INPUT + INPUT_FOCUS_WITHIN + inline-flex justify-between: it behaves as a button trigger that opens a menu, date grid, time panel or color popover. It never holds editable text (no value/onChange text props).",
+  "demo.actions.buttonDocBehSheen":
+    'ONLY enabled variant="primary" runs usePointerSheen (tracksSheen = variant === "primary" && !disabled && aria-disabled !== true). outline, ghost, danger, field and bare never track pointer movement — host pointer handlers pass straight through without rAF.',
+  "demo.actions.buttonDocBehDisabled":
+    'Native disabled sets the disabled attribute, pointer-events-none and opacity-50, and stops any live primary sheen session via useEffect when toggled on or when leaving primary. By contrast aria-disabled="true" stops sheen while keeping focusability, but native onClick still fires unless your handler guards it.',
+  "demo.actions.buttonDocBehSizeField":
+    "Keep the same size across a button row, and remember field sizes height independently of stamp horizontal padding (field keeps px-3 from INPUT instead of sm/xs px-4/px-3 stamp rules).",
+  "demo.actions.buttonDocMatSummary":
+    "Action hierarchy comes from paper stamps, a single amber ink stamp, one recessed field shell or no shell at all — never stack two primary stamps or give low-priority actions primary weight.",
+  "demo.actions.buttonDocMatPrimaryNote":
+    "BTN_PRIMARY layers ink-stamp static satin crest (--ink-stamp-layers) on solid bg-accent-strong with text-accent-contrast. On fine-pointer hover, observer --view-x/--view-y shifts a narrow --light-specular band scaled by --specular-k and --sheen-alpha; hover also lifts -translate-y-px with shadow-pop.",
+  "demo.actions.buttonDocMatOutlineNote":
+    "BTN_OUTLINE uses opaque bg-surface paper with border-line hairline and hover bg-surface-2 — reads as a physical paper key on cotton cards, with no sheen or blur.",
+  "demo.actions.buttonDocMatGhostNote":
+    "BTN_GHOST stays borderless and transparent at rest (text-ink-2) and only paints a hover bg-surface-2 wash while lifting text to text-ink.",
+  "demo.actions.buttonDocMatDangerNote":
+    "BTN_DANGER combines bg-danger-soft, border-danger/50 and text-danger; hover strengthens border to danger and shadow-card, active settles to shadow-pressed — warning through tone and border rather than animation noise.",
+  "demo.actions.buttonDocMatFieldNote":
+    "Field builds on INPUT (field-optics optical recess) + INPUT_FOCUS_WITHIN so hover/focus mirrors text Input and Select triggers. Radius stays rounded-field rather than rounded-full to sit naturally beside form fields.",
+  "demo.actions.buttonDocMatBareNote":
+    "bare omits all BTN/INPUT fragments: skin, radius, typography and layout belong entirely to the host className or fragment (for example MENU_ROW inside menus).",
+  "demo.actions.buttonDocMatMotionNote":
+    "Chromatic vs mechanical transitions stay separated in press-motion: colors (background-color, border-color, color) transition at dur-fast ease-standard while shadows use dur-base ease-enter; mechanical geometry (transform, scale, translate) runs on dur-base ease-spring with active:dur-press shortening active press feedback. Hover lift (-translate-y-px on primary only) and press scale (active:scale-[0.975]) never shift layout flow.",
+  "demo.actions.buttonDocMatFragmentNote":
+    "Stamps and field all derive from src/styles/fragments.ts composed with cn(); bare intentionally consumes none of the stamp skins.",
+  "demo.actions.buttonDocRelIconButton":
+    "Switch to IconButton when an icon alone is recognizable and space is tight; note IconButton has four variants and adds glass sheen where Button only sheens primary.",
+  "demo.actions.buttonDocRelSegmented":
+    "For choosing among mutually exclusive options that stay visible, prefer Segmented's radio semantics over a row of toggle-looking Buttons.",
+  "demo.actions.buttonDocRelDropdown":
+    "When a button opens a listbox of choices, use Dropdown (or field-variant trigger patterns) rather than a plain Button plus hand-rolled absolute menu.",
+  "demo.actions.buttonDocRelCopyButton":
+    "For copy-to-clipboard actions with built-in copied icon/label swap or toast feedback, use CopyButton instead of wiring clipboard logic onto Button.",
+  "demo.actions.buttonDocExRolesTitle": "Material & action roles",
+  "demo.actions.buttonDocExRolesWhy":
+    "Six variants side by side on paper: one primary stamp, quiet outline and ghost actions, danger reserved for destruction, a field trigger for option picking and an intentionally unstyled bare root.",
+  "demo.actions.buttonDocExIconTitle": "Icon + label & disabled states",
+  "demo.actions.buttonDocExIconWhy":
+    "Leading size-4 aria-hidden icons reinforce an action without replacing its label text. Native disabled dims to opacity-50 and blocks activation while keeping pill geometry fixed.",
+  "demo.actions.buttonDocExSizeTitle": "Size tiers on a common baseline",
+  "demo.actions.buttonDocExSizeWhy":
+    "md, sm and xs step heights from h-10 (40px) to h-9 (36px) and h-8 (32px). Non-md tiers tighten horizontal padding and use 13px text-control labels; bare ignores all of them.",
+  "demo.actions.buttonDocExMotionTitle": "Press vs hover feedback",
+  "demo.actions.buttonDocExMotionWhy":
+    "primary lifts slightly on hover with shadow-pop and sheen, then presses down with active:translate-y-0 and scale-[0.975]. outline and field skip lift and pointer sheen, relying on wash/ring and press scale.",
 } as const;
