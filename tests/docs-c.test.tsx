@@ -397,7 +397,7 @@ afterEach(() => {
 });
 
 describe("Domain C DemoDoc route coverage & non-component boundary", () => {
-  it("covers every component-role route in C files exactly once and skips all 10 design-token/skill routes", () => {
+  it("covers every component-role route in C files exactly once and skips the last fragments-lab token route", () => {
     expect(ALL_DOC_DATA).toHaveLength(54);
     expect(new Set(ALL_DOC_DATA.map((d) => d.routeKey)).size).toBe(54);
     const registryRoutes = getRegistryRoutes();
@@ -414,25 +414,37 @@ describe("Domain C DemoDoc route coverage & non-component boundary", () => {
       "fragments-lab",
       "media-lightbox",
     ]);
-    const expectedComponent = registryRoutes.filter(
-      (r) => ownedFiles.has(r.file) && getRouteNavRole(r.routeKey) === "component",
-    );
-    const expectedNonComponent = registryRoutes.filter(
-      (r) => ownedFiles.has(r.file) && getRouteNavRole(r.routeKey) !== "component",
-    );
-    expect(expectedComponent).toHaveLength(54);
-    expect(expectedNonComponent).toHaveLength(10);
-    expect(new Set(ALL_DOC_DATA.map((d) => d.routeKey))).toEqual(new Set(expectedComponent.map((r) => r.routeKey)));
+    // Former token/skill specimen pages now component-role but still plain DemoCard
+    // benches without DemoDoc catalogs — listed explicitly, never DocData-covered.
+    const SPECIMEN_ONLY = new Set([
+      "paper/materials",
+      "paper/photo-frame",
+      "paper/ghost-text",
+      "paper/marker-strip",
+      "paper/film-number",
+      "paper/postmark",
+      "paper/tape-physics",
+      "crypto/sealed-demo",
+      "crypto/unlock-submit",
+      "tokens/fragments",
+    ]);
+    const owned = registryRoutes.filter((r) => ownedFiles.has(r.file));
+    expect(owned).toHaveLength(64);
+    const covered = new Set(ALL_DOC_DATA.map((d) => d.routeKey));
+    for (const r of owned) {
+      if (SPECIMEN_ONLY.has(r.routeKey)) {
+        expect(covered.has(r.routeKey), `${r.routeKey} specimen page must not own DemoDoc data`).toBe(false);
+      } else {
+        expect(covered.has(r.routeKey), `${r.routeKey} component page must own DemoDoc data`).toBe(true);
+        expect(getRouteNavRole(r.routeKey)).toBe("component");
+      }
+    }
     expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(267);
     expect(registryRoutes).toHaveLength(267);
 
     // Demo modules never mention non-component route DocData or mount DemoDoc on token/skill components.
     expect(fs.readFileSync("playground/src/demos/fragments-lab.tsx", "utf8")).not.toContain("DemoDoc");
     expect(fs.readFileSync("playground/src/demos/crypto-page.tsx", "utf8")).not.toContain("DemoDoc");
-    for (const route of expectedNonComponent) {
-      const meta = route;
-      expect(meta.file).toBeTruthy();
-    }
 
     for (const doc of ALL_DOC_DATA) {
       const resolved = resolveRoute(doc.routeKey);

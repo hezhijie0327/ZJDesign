@@ -52,7 +52,7 @@ const FLAT_SIDEBAR_ITEMS: readonly SidebarRouteItem[] = FLAT_DEMOS.map(({ entry,
   category: getRouteCategory(route) ?? "general",
 }));
 
-// Strictly domain-scoped trees: 229 component / 13 design-token / 25 skill routes.
+// Strictly domain-scoped trees: 260 component / 6 design-token / 1 skill routes.
 // A domain tree never renders routes belonging to another navRole.
 const DOMAIN_SECTIONS: Record<NavRole, readonly DomainSection[]> = {
   component: buildDomainSections("component"),

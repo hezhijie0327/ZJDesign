@@ -118,11 +118,11 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
       ["data/qr-code", "#/controls/input"],
       ["tokens/palette", "#/tokens/palette"],
       ["tokens/phi", "#/tokens/palette"],
-      ["paper/materials", "#/tokens/palette"],
-      ["markdown/inline", "#/skills/docs"],
-      ["markdown/headings", "#/skills/docs"],
-      ["i18n/lab", "#/skills/docs"],
-      ["print/print", "#/skills/docs"],
+      ["paper/materials", "#/controls/input"],
+      ["markdown/inline", "#/controls/input"],
+      ["markdown/headings", "#/controls/input"],
+      ["i18n/lab", "#/controls/input"],
+      ["print/print", "#/controls/input"],
     ];
     for (const [routeId, expectedHref] of activeCases) {
       const r = renderAppAt(`#/${routeId}`);
@@ -191,7 +191,7 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
     await navigateHash("#/tokens/palette");
     await switchTo("tokens/palette", "#/tokens/phi", "demoTitle.tokens.phi", "#/tokens/palette");
     await navigateHash("#/markdown/inline");
-    await switchTo("markdown/inline", "#/markdown/headings", "demoTitle.markdown.headings", "#/skills/docs");
+    await switchTo("markdown/inline", "#/markdown/headings", "demoTitle.markdown.headings", "#/controls/input");
   });
 
   it("PostNav and ArrowLeft/ArrowRight stay inside the current navRole domain for all three defaults", async () => {
@@ -211,6 +211,13 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
           ]! as keyof typeof EN
         ],
       });
+      // Single-route domains (the skills docs page) render no PostNav at all.
+      if (!expectedPrev && !expectedNext) {
+        expect(container.querySelector("nav.print-hide")).toBeNull();
+        cleanup();
+        window.location.hash = "";
+        continue;
+      }
       const postNav = container.querySelector("nav.print-hide");
       expect(postNav).not.toBeNull();
       const hrefs = Array.from(postNav!.querySelectorAll("a")).map((a) => a.getAttribute("href"));
@@ -291,8 +298,8 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
       { timeout: 5000 },
     );
     // Palette contains links/items spanning all 3 domains (global index, not scoped tree).
-    expect(DESIGN_TOKEN_ROUTES.length).toBe(13);
-    expect(SKILL_ROUTES.length).toBe(25);
+    expect(DESIGN_TOKEN_ROUTES.length).toBe(6);
+    expect(SKILL_ROUTES.length).toBe(1);
   });
 
   it("detail headers have no legacy catalog shortcut: domain-local links only, no cross-domain Component List link or redundant self-link", async () => {
@@ -312,9 +319,9 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
 
     const cases: Array<[string, NavRole]> = [
       ["tokens/palette", "design-token"],
-      ["paper/materials", "design-token"],
-      ["markdown/inline", "skill"],
-      ["i18n/lab", "skill"],
+      ["paper/materials", "component"],
+      ["markdown/inline", "component"],
+      ["i18n/lab", "component"],
       ["controls/input", "component"],
       ["controls/button", "component"],
     ];

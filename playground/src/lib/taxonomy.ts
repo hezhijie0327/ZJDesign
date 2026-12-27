@@ -366,43 +366,11 @@ export const DESIGN_TOKEN_ROUTES: readonly string[] = [
   "tokens/motion",
   "tokens/fragments",
   "data/token-scales",
-  "brand/theme-glyphs",
-  "paper/materials",
-  "paper/photo-frame",
-  "paper/ghost-text",
-  "paper/marker-strip",
-  "paper/film-number",
-  "paper/postmark",
 ];
 
-/** skill (Home/Skills) navRole exception set (default navRole is "component"). */
-export const SKILL_ROUTES: readonly string[] = [
-  "skills/docs",
-  "i18n/lab",
-  "i18n/format",
-  "feedback/map",
-  "brand/deck-template",
-  "paper/tape-physics",
-  "markdown/inline",
-  "markdown/headings",
-  "markdown/lists",
-  "markdown/code",
-  "markdown/callout",
-  "markdown/details",
-  "markdown/math",
-  "markdown/mermaid",
-  "markdown/images",
-  "markdown/app-fences",
-  "markdown/editor",
-  "print/print",
-  "brand/favicons",
-  "virtual-input/layouts",
-  "virtual-input/modifier-latch",
-  "media/image-reveal",
-  "crypto/sealed-demo",
-  "crypto/unlock-submit",
-  "brand/cli-banner",
-];
+/** skill (Home/Skills) navRole exception set (default navRole is "component").
+ *  Pure docs domain: the standalone agent skills & machine-readable docs page. */
+export const SKILL_ROUTES: readonly string[] = ["skills/docs"];
 
 const DESIGN_TOKEN_SET = new Set<string>(DESIGN_TOKEN_ROUTES);
 const SKILL_SET = new Set<string>(SKILL_ROUTES);
@@ -701,6 +669,35 @@ export const TIER_OVERRIDES: Readonly<Record<string, PhysicalTier>> = {
   "feedback/status-row": "Element",
   "feedback/chips": "Atom",
   "feedback/card-list": "Domain",
+  "i18n/format": "Domain",
+  "feedback/map": "Domain",
+  "brand/deck-template": "Domain",
+  "paper/tape-physics": "Atom",
+  "markdown/inline": "Domain",
+  "markdown/headings": "Domain",
+  "markdown/lists": "Domain",
+  "markdown/code": "Domain",
+  "markdown/callout": "Domain",
+  "markdown/details": "Domain",
+  "markdown/math": "Domain",
+  "markdown/mermaid": "Domain",
+  "markdown/images": "Domain",
+  "markdown/app-fences": "Domain",
+  "markdown/editor": "Domain",
+  "print/print": "Domain",
+  "brand/favicons": "Domain",
+  "virtual-input/layouts": "Domain",
+  "virtual-input/modifier-latch": "Domain",
+  "media/image-reveal": "Domain",
+  "crypto/sealed-demo": "Matter",
+  "crypto/unlock-submit": "Domain",
+  "brand/cli-banner": "Domain",
+  "paper/materials": "Domain",
+  "paper/photo-frame": "Matter",
+  "paper/ghost-text": "Element",
+  "paper/marker-strip": "Element",
+  "paper/film-number": "Element",
+  "paper/postmark": "Matter",
 };
 
 /**

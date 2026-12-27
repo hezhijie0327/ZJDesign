@@ -30,10 +30,9 @@ function renderTree(currentRoute: string) {
 }
 
 function expandAll(container: HTMLElement) {
-  const btn = Array.from(container.querySelectorAll("button")).find((b) =>
-    b.textContent?.includes(EN["ui.expandAll"]),
-  )!;
-  fireEvent.click(btn);
+  // Small domains start fully expanded and render no "Expand all" control.
+  const btn = Array.from(container.querySelectorAll("button")).find((b) => b.textContent?.includes(EN["ui.expandAll"]));
+  if (btn) fireEvent.click(btn);
 }
 
 function routeLinksIn(container: HTMLElement): string[] {
@@ -43,7 +42,7 @@ function routeLinksIn(container: HTMLElement): string[] {
     .filter((h) => ALL_ROUTES.includes(h));
 }
 
-describe("SidebarNav strict domain scoping (229 component / 13 design-token / 25 skill)", () => {
+describe("SidebarNav strict domain scoping (260 component / 6 design-token / 1 skill)", () => {
   beforeEach(() => {
     localStorage.clear();
     localStorage.setItem("zj-design-lang", "en");
@@ -55,10 +54,10 @@ describe("SidebarNav strict domain scoping (229 component / 13 design-token / 25
     window.location.hash = "";
   });
 
-  it("domain totals are 229 / 13 / 25 and partition all 267 real routes", () => {
-    expect(EXPECTED_BY_ROLE.component).toHaveLength(229);
-    expect(EXPECTED_BY_ROLE["design-token"]).toHaveLength(13);
-    expect(EXPECTED_BY_ROLE.skill).toHaveLength(25);
+  it("domain totals are 260 / 6 / 1 and partition all 267 real routes", () => {
+    expect(EXPECTED_BY_ROLE.component).toHaveLength(260);
+    expect(EXPECTED_BY_ROLE["design-token"]).toHaveLength(6);
+    expect(EXPECTED_BY_ROLE.skill).toHaveLength(1);
     const union = new Set([
       ...EXPECTED_BY_ROLE.component,
       ...EXPECTED_BY_ROLE["design-token"],
@@ -111,7 +110,7 @@ describe("SidebarNav strict domain scoping (229 component / 13 design-token / 25
     const skillTree = renderTree(DEFAULT_SKILL_ROUTE).container;
     fireEvent.change(skillTree.querySelector("input")!, { target: { value: "palette" } });
     expect(skillTree.querySelector('a[href="#/tokens/palette"]')).toBeNull(); // palette is design-token, not skill
-    fireEvent.change(skillTree.querySelector("input")!, { target: { value: "markdown" } });
+    fireEvent.change(skillTree.querySelector("input")!, { target: { value: "agent" } });
     const skillLinks = routeLinksIn(skillTree);
     expect(skillLinks.length).toBeGreaterThan(0);
     for (const l of skillLinks) expect(getRouteNavRole(l)).toBe("skill");
@@ -170,7 +169,7 @@ describe("SidebarNav strict domain scoping (229 component / 13 design-token / 25
   it("ZH domain labels and counts resolve cleanly without raw 267 global labels", () => {
     localStorage.setItem("zj-design-lang", "zh");
     const c = renderTree(DEFAULT_COMPONENT_ROUTE).container;
-    expect(c.textContent).toContain(ZH["ui.componentPageCount"].replace("{n}", "229"));
+    expect(c.textContent).toContain(ZH["ui.componentPageCount"].replace("{n}", "260"));
     expect(c.textContent).toContain("组件");
   });
 });

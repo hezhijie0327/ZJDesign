@@ -102,9 +102,9 @@ describe("Virtual-input DemoDoc metadata and source truth", () => {
     });
   });
 
-  it("leaves skill-role routes virtual-input/layouts and virtual-input/modifier-latch without DemoDoc", () => {
-    expect(getRouteNavRole("virtual-input/layouts")).toBe("skill");
-    expect(getRouteNavRole("virtual-input/modifier-latch")).toBe("skill");
+  it("leaves component specimen routes virtual-input/layouts and virtual-input/modifier-latch without DemoDoc", () => {
+    expect(getRouteNavRole("virtual-input/layouts")).toBe("component");
+    expect(getRouteNavRole("virtual-input/modifier-latch")).toBe("component");
 
     const layouts = renderInDocProviders(<KeyboardLayoutsDemo />);
     expect(layouts.container.querySelector("[data-demo-doc]")).toBeNull();

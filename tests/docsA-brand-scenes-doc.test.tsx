@@ -171,9 +171,9 @@ describe("Batch 4 DemoDoc payloads (brand, dashboard primitives, editor chrome, 
     checkDocsACatalogParity();
   });
 
-  it("leaves brand design-token and skill routes on independent non-DemoDoc layouts", () => {
-    expect(getRouteNavRole("brand/theme-glyphs")).toBe("design-token");
-    expect(getRouteNavRole("brand/favicons")).toBe("skill");
+  it("leaves brand specimen pages on independent non-DemoDoc layouts", () => {
+    expect(getRouteNavRole("brand/theme-glyphs")).toBe("component");
+    expect(getRouteNavRole("brand/favicons")).toBe("component");
     const t = renderInProviders(<ThemeGlyphsDemo />);
     expect(t.container.querySelector("[data-demo-doc]")).toBeNull();
     t.unmount();

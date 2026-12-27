@@ -190,17 +190,13 @@ describe("misc2 + charts DemoDoc payloads (17 component routes) and non-DemoDoc 
   });
 
   it("keeps design-token and skill routes independent (no DemoDoc applied to non-component navRole routes)", () => {
-    for (const route of [
-      "data/token-scales",
-      "brand/theme-glyphs",
-      "tokens/palette",
-      "tokens/phi",
-      "tokens/spacing",
-      "tokens/motion",
-    ]) {
+    for (const route of ["data/token-scales", "tokens/palette", "tokens/phi", "tokens/spacing", "tokens/motion"]) {
       expect(getRouteNavRole(route)).toBe("design-token");
     }
-    for (const route of ["brand/favicons", "i18n/lab"]) expect(getRouteNavRole(route)).toBe("skill");
+    // theme-glyphs, favicons and i18n/lab are component-role specimen pages now.
+    for (const route of ["brand/theme-glyphs", "brand/favicons", "i18n/lab"]) {
+      expect(getRouteNavRole(route)).toBe("component");
+    }
 
     const t1 = renderInProviders(<TokensDemo />);
     expect(t1.container.querySelector("[data-demo-doc]")).toBeNull();

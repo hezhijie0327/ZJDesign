@@ -1,5 +1,4 @@
 import { AgentSkillCard, BareLink, CopyButton, Segmented, Skeleton } from "@hezhijie0327/zjdesign";
-import { Markdown } from "@hezhijie0327/zjdesign/markdown";
 import { CARD, cn, EYEBROW, META } from "@hezhijie0327/zjdesign/styles";
 import { ArrowUpRight, ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -57,9 +56,14 @@ function AgentDocViewer() {
           <Skeleton className="h-28 w-full rounded-card" />
         </div>
       ) : (
-        <article className={cn(CARD, "min-w-0 overflow-x-auto p-4 sm:p-5")}>
-          <Markdown>{text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "")}</Markdown>
-        </article>
+        <pre
+          className={cn(
+            CARD,
+            "max-h-[36rem] min-w-0 overflow-auto p-4 font-mono text-xs leading-relaxed text-code-fg sm:p-5",
+          )}
+        >
+          {text}
+        </pre>
       )}
     </div>
   );

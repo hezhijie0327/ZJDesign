@@ -80,15 +80,15 @@ describe("Playground task taxonomy metadata (267 routes, 10 categories, 3 nav ro
     }
   });
 
-  it("partitions all 267 routes into disjoint nav roles (component 229 / design-token 13 / skill 25)", () => {
+  it("partitions all 267 routes into disjoint nav roles (component 260 / design-token 6 / skill 1)", () => {
     const counts: Record<NavRole, number> = { component: 0, "design-token": 0, skill: 0 };
     for (const routeId of allRouteIds) counts[getRouteNavRole(routeId)]++;
 
-    expect(counts).toEqual({ component: 229, "design-token": 13, skill: 25 });
-    expect(DESIGN_TOKEN_ROUTES).toHaveLength(13);
-    expect(new Set(DESIGN_TOKEN_ROUTES).size).toBe(13);
-    expect(SKILL_ROUTES).toHaveLength(25);
-    expect(new Set(SKILL_ROUTES).size).toBe(25);
+    expect(counts).toEqual({ component: 260, "design-token": 6, skill: 1 });
+    expect(DESIGN_TOKEN_ROUTES).toHaveLength(6);
+    expect(new Set(DESIGN_TOKEN_ROUTES).size).toBe(6);
+    expect(SKILL_ROUTES).toHaveLength(1);
+    expect(new Set(SKILL_ROUTES).size).toBe(1);
 
     const designSet = new Set(DESIGN_TOKEN_ROUTES);
     const skillSet = new Set(SKILL_ROUTES);
@@ -129,11 +129,12 @@ describe("Playground task taxonomy metadata (267 routes, 10 categories, 3 nav ro
     expect(index).toHaveLength(389);
     expect(new Set(index.map((e) => e.token))).toEqual(new Set(publicTokens));
 
-    // Tokens whose canonical routes are design-token or skill roles still live in the A–Z index.
+    // Tokens whose canonical routes used to be token/skill pages: those routes
+    // joined the component domain, the A–Z index entries follow along.
     for (const token of ["LocaleProvider", "ThemeToggle", "LanguageToggle"]) {
       const entry = index.find((e) => e.token === token);
       expect(entry, `${token} canonical index entry`).toBeTruthy();
-      expect(getRouteNavRole(entry!.route)).not.toBe("component");
+      expect(getRouteNavRole(entry!.route)).toBe("component");
     }
     // Spot-check canonical owners untouched.
     expect(DEMO_COMPONENTS["data/qr-code"]).toEqual(["QRCode"]);
