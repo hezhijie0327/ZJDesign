@@ -11,6 +11,11 @@ export interface VKey {
   width?: number; // in key units
   /** Shifted glyph printed at the keycap's top-left corner (MX Keys style) */
   shift?: string;
+  /** Mobile symbol key whose glyph is its US-layout shifted character —
+   *  tapping sends Shift + code as one press (no Shift latch needed). */
+  shifted?: boolean;
+  /** Mobile layer-switch key: renders as a layer button, never sends HID. */
+  layer?: MobileLayer;
   icon?: LucideIcon;
 }
 
@@ -235,8 +240,13 @@ export const MOBILE_BASE: VKey[][] = [
   ],
 ];
 
-/** The 123 layer: digits plus the unshifted punctuation run (shifted glyphs
- *  come from latching Shift on the base layer). */
+/** US-layout shifted symbol key for the mobile number/symbol layers. */
+const MS = (code: string, label: string): VKey => ({ code, label, shifted: true });
+
+/** Mobile layer-switch key (lives inside the key grid, never sent over HID). */
+const LAYER_KEY = (layer: MobileLayer, label: string): VKey => ({ code: `__layer_${layer}`, label, layer });
+
+/** iOS 123 layer: digits / common punctuation / `#+=` + . , ? ! ' + delete. */
 export const MOBILE_NUM: VKey[][] = [
   [
     K("Digit1", "1"),
@@ -253,15 +263,63 @@ export const MOBILE_NUM: VKey[][] = [
   [
     K("Minus", "-"),
     K("Slash", "/"),
+    MS("Semicolon", ":"),
     K("Semicolon", ";"),
-    K("Comma", ","),
-    K("Period", "."),
-    K("Quote", "'"),
-    K("Backslash", "\\"),
-    K("Equal", "="),
-    K("Backquote", "`"),
+    MS("Digit9", "("),
+    MS("Digit0", ")"),
+    MS("Digit4", "$"),
+    MS("Digit7", "&"),
+    MS("Digit2", "@"),
+    MS("Quote", '"'),
   ],
-  [K("Tab", "Tab"), K("BracketLeft", "["), K("BracketRight", "]"), K("Backspace", "⌫")],
+  [
+    LAYER_KEY("sym", "#+="),
+    K("Period", "."),
+    K("Comma", ","),
+    MS("Slash", "?"),
+    MS("Digit1", "!"),
+    K("Quote", "'"),
+    K("Backspace", "⌫"),
+  ],
+];
+
+/** iOS `#+=` symbol layer: brackets/math glyphs / symbols / `123` + . , ? ! ' +
+ *  delete. The iOS currency glyphs (€ £ ¥ •) have no US-layout HID code;
+ *  those four slots carry the remaining injectable ASCII symbols instead. */
+export const MOBILE_SYM: VKey[][] = [
+  [
+    K("BracketLeft", "["),
+    K("BracketRight", "]"),
+    MS("BracketLeft", "{"),
+    MS("BracketRight", "}"),
+    MS("Digit3", "#"),
+    MS("Digit5", "%"),
+    MS("Digit6", "^"),
+    MS("Digit8", "*"),
+    MS("Equal", "+"),
+    K("Equal", "="),
+  ],
+  [
+    MS("Minus", "_"),
+    K("Backslash", "\\"),
+    MS("Backslash", "|"),
+    MS("Backquote", "~"),
+    MS("Comma", "<"),
+    MS("Period", ">"),
+    K("Backquote", "`"),
+    K("Semicolon", ";"),
+    MS("Semicolon", ":"),
+    MS("Quote", '"'),
+  ],
+  [
+    LAYER_KEY("num", "123"),
+    K("Period", "."),
+    K("Comma", ","),
+    MS("Slash", "?"),
+    MS("Digit1", "!"),
+    K("Quote", "'"),
+    K("Backspace", "⌫"),
+  ],
 ];
 
 /** KVM control layer: F-keys, app/lock keys, the modifier strip for BIOS
@@ -290,4 +348,4 @@ export const MOBILE_PAD: VKey[][] = [
   [K("Backspace", "⌫"), K("Digit0", "0"), K("Enter", "⏎")],
 ];
 
-export type MobileLayer = "base" | "fn" | "num";
+export type MobileLayer = "base" | "fn" | "num" | "sym";

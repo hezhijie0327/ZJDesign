@@ -8,6 +8,23 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+function installNarrowViewport(): () => void {
+  const original = window.matchMedia;
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: query === "(max-width: 767px)",
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+  return () => {
+    window.matchMedia = original;
+  };
+}
+
 // The unmount release of one keyboard can land (deferred) inside the next
 // test's act flush, so assertions match the characteristic report payloads
 // rather than call positions.
@@ -64,5 +81,58 @@ describe("VirtualKeyboard", () => {
     render(<VirtualKeyboard onReport={vi.fn()} labels={{ title: "Clavier", close: "Fermer" }} onClose={vi.fn()} />);
     expect(screen.getByRole("group", { name: "Clavier" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Fermer" })).toBeTruthy();
+  });
+
+  it("uses the mobile sheet layout on a narrow fine-pointer viewport", () => {
+    const restore = installNarrowViewport();
+    try {
+      render(<VirtualKeyboard onReport={vi.fn()} />);
+      expect(screen.getByRole("button", { name: "123" })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Num" })).toBeNull();
+    } finally {
+      restore();
+    }
+  });
+
+  it("lays out the 123 and #+= layers with iOS key positions", () => {
+    const restore = installNarrowViewport();
+    try {
+      render(<VirtualKeyboard onReport={vi.fn()} />);
+      fireEvent.click(screen.getByRole("button", { name: "123" }));
+      for (const label of ["-", "/", ":", ";", "(", ")", "$", "&", "@", '"']) {
+        expect(screen.getByRole("button", { name: label })).toBeTruthy();
+      }
+      expect(screen.getByRole("button", { name: "ABC" })).toBeTruthy();
+
+      fireEvent.click(screen.getByRole("button", { name: "#+=" }));
+      for (const label of ["[", "]", "{", "}", "#", "%", "^", "*", "+", "="]) {
+        expect(screen.getByRole("button", { name: label })).toBeTruthy();
+      }
+      expect(screen.getByRole("button", { name: "ABC" })).toBeTruthy();
+
+      // The in-grid 123 key returns to the number layer.
+      fireEvent.click(screen.getByRole("button", { name: "123" }));
+      expect(screen.getByRole("button", { name: "#+=" })).toBeTruthy();
+    } finally {
+      restore();
+    }
+  });
+
+  it("sends Shift + keycode for mobile shifted symbol keys", async () => {
+    const restore = installNarrowViewport();
+    const onReport = vi.fn();
+    try {
+      render(<VirtualKeyboard onReport={onReport} />);
+      fireEvent.click(screen.getByRole("button", { name: "123" }));
+      await act(async () => {
+        fireEvent.pointerDown(screen.getByRole("button", { name: "(" }));
+      });
+      // Shift down + Digit9 down (0x26) — the US-layout "(" glyph.
+      expect(onReport).toHaveBeenCalledWith([2, 0, 0x26, 0, 0, 0, 0, 0]);
+      // The number layer drops back to letters after one tap.
+      expect(screen.getByRole("button", { name: "123" })).toBeTruthy();
+    } finally {
+      restore();
+    }
   });
 });

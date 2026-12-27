@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { type KeyboardEvent as ReactKeyboardEvent, useRef, useState } from "react";
+import { type KeyboardEvent as ReactKeyboardEvent, useRef, useState, useSyncExternalStore } from "react";
 
 import { Button } from "../atoms/Button/Button.tsx";
 import { GripDots } from "../atoms/GripDots/GripDots.tsx";
@@ -13,8 +13,37 @@ import { EYEBROW, GLASS_STRONG, SHEET } from "../styles/fragments.ts";
 import type { KeycapBoard } from "./Keycap.tsx";
 import { KEYCAP_ACTION, KEYCAP_SHELL, KEYCAP_SPECIAL, Keycap } from "./Keycap.tsx";
 import type { MobileLayer, VKey } from "./layouts.ts";
-import { ARROWS, CONTROL_KEYS, K, MOBILE_BASE, MOBILE_FN, MOBILE_NUM, MOBILE_PAD, NUMPAD, ROWS } from "./layouts.ts";
+import {
+  ARROWS,
+  CONTROL_KEYS,
+  K,
+  MOBILE_BASE,
+  MOBILE_FN,
+  MOBILE_NUM,
+  MOBILE_PAD,
+  MOBILE_SYM,
+  NUMPAD,
+  ROWS,
+} from "./layouts.ts";
 import { useModifierLatch } from "./useModifierLatch.ts";
+
+const NARROW_QUERY = "(max-width: 767px)";
+
+function subscribeNarrow(callback: () => void): () => void {
+  const mq = window.matchMedia(NARROW_QUERY);
+  mq.addEventListener("change", callback);
+  return () => mq.removeEventListener("change", callback);
+}
+
+/** Mobile keyboard layout also on narrow fine-pointer viewports (narrow
+ *  desktop/editor panes): the 558px desktop key field cannot fit there. */
+function useNarrowViewport(): boolean {
+  return useSyncExternalStore(
+    subscribeNarrow,
+    () => window.matchMedia(NARROW_QUERY).matches,
+    () => false,
+  );
+}
 
 export type VirtualKeyboardVariant = "full" | "compact" | "numpad";
 
@@ -97,7 +126,9 @@ export function VirtualKeyboard({
   closing = false,
 }: VirtualKeyboardProps) {
   const t = useZjT();
-  const isMobile = useIsMobile();
+  const deviceMobile = useIsMobile();
+  const narrow = useNarrowViewport();
+  const isMobile = deviceMobile || narrow;
   const isMac = isMacProp ?? /Mac|iPhone|iPad/i.test(navigator.userAgent);
   const [layer, setLayer] = useState<MobileLayer>("base");
   const [rovingIdx, setRovingIdx] = useState(0);
@@ -154,7 +185,7 @@ export function VirtualKeyboard({
     const idx = keySeq++;
     return (
       <Keycap
-        key={rawKey.code}
+        key={`${rawKey.code}-${idx}`}
         k={rawKey}
         board={board}
         extraClass={extraClass}
@@ -266,22 +297,61 @@ export function VirtualKeyboard({
             ) : (
               <>
                 <div className="flex flex-col gap-2">
-                  {(layer === "base" ? MOBILE_BASE : layer === "fn" ? MOBILE_FN : MOBILE_NUM).map((row, i) => (
+                  {(layer === "base"
+                    ? MOBILE_BASE
+                    : layer === "fn"
+                      ? MOBILE_FN
+                      : layer === "num"
+                        ? MOBILE_NUM
+                        : MOBILE_SYM
+                  ).map((row, i) => (
                     <div
                       key={row[0]?.code ?? row.length}
                       className={cn("flex gap-1", layer === "base" && i === 1 && "px-3")}
                     >
-                      {row.map((k) => renderKey(k, "min-w-0 flex-1 h-11", false, true))}
+                      {row.map((k) =>
+                        k.layer ? (
+                          <Button
+                            className={cn(
+                              KEYCAP_SHELL,
+                              KEYCAP_SPECIAL,
+                              "h-11 min-w-0 flex-1 font-sans text-base font-medium",
+                            )}
+                            key={k.code}
+                            onClick={() => {
+                              if (k.layer) setLayer(k.layer);
+                            }}
+                            variant="bare"
+                          >
+                            {k.label}
+                          </Button>
+                        ) : (
+                          renderKey(k, "min-w-0 flex-1 h-11", false, true)
+                        ),
+                      )}
                     </div>
                   ))}
                 </div>
                 <div className="mt-2 flex gap-1.5">
                   <Button
+                    aria-pressed={layer === "num" || layer === "sym"}
+                    className={cn(
+                      KEYCAP_SHELL,
+                      KEYCAP_SPECIAL,
+                      "h-11 min-w-0 flex-[1.4] font-sans text-base font-medium",
+                      (layer === "num" || layer === "sym") && KEYCAP_ACTION,
+                    )}
+                    onClick={() => setLayer(layer === "num" || layer === "sym" ? "base" : "num")}
+                    variant="bare"
+                  >
+                    {layer === "num" || layer === "sym" ? "ABC" : "123"}
+                  </Button>
+                  <Button
                     aria-pressed={layer === "fn"}
                     className={cn(
                       KEYCAP_SHELL,
                       KEYCAP_SPECIAL,
-                      "h-11 min-w-0 flex-[1.2] font-sans text-base font-medium",
+                      "h-11 min-w-0 flex-[1.4] font-sans text-base font-medium",
                       layer === "fn" && KEYCAP_ACTION,
                     )}
                     onClick={() => setLayer(layer === "fn" ? "base" : "fn")}
@@ -289,21 +359,8 @@ export function VirtualKeyboard({
                   >
                     Fn
                   </Button>
-                  <Button
-                    aria-pressed={layer !== "base" && layer !== "fn"}
-                    className={cn(
-                      KEYCAP_SHELL,
-                      KEYCAP_SPECIAL,
-                      "h-11 min-w-0 flex-[1.2] font-sans text-base font-medium",
-                      layer !== "base" && layer !== "fn" && KEYCAP_ACTION,
-                    )}
-                    onClick={() => setLayer(layer === "num" ? "base" : "num")}
-                    variant="bare"
-                  >
-                    {layer === "base" || layer === "fn" ? "123" : "ABC"}
-                  </Button>
-                  {renderKey(K("Space", ""), "min-w-0 flex-[3.5] h-11", false, true)}
-                  {renderKey(K("Enter", "⏎"), cn("min-w-0 flex-[1.6] h-11", KEYCAP_ACTION), false, true)}
+                  {renderKey(K("Space", ""), "min-w-0 flex-[4.2] h-11", false, true)}
+                  {renderKey(K("Enter", "⏎"), cn("min-w-0 flex-[2] h-11", KEYCAP_ACTION), false, true)}
                 </div>
               </>
             )}

@@ -104,13 +104,18 @@ export function useModifierLatch(onReport: (report: number[]) => void | Promise<
       armReleaseTimer();
       return;
     }
+    // Mobile shifted symbol keys hold Shift around the tap so the target
+    // receives the US-layout shifted glyph without a separate Shift tap.
+    const mods = key.shifted ? ["ShiftLeft"] : [];
+    for (const mod of mods) await send(reportRef.current.keyDown(mod));
     await send(reportRef.current.keyDown(key.code));
-    // phone-style: Fn/Num layers fall back to letters after one tap. Tap =
+    // phone-style: Fn/Num/Sym layers fall back to letters after one tap. Tap =
     // press AND release right here — switching the layer unmounts this key,
     // so the pointerup would land nowhere and the key would stick down on
     // the target machine.
     if (isMobile && layer !== "base") {
       await send(reportRef.current.keyUp(key.code));
+      for (const mod of [...mods].reverse()) await send(reportRef.current.keyUp(mod));
       visualRelease(key.code);
       toBase();
     }
