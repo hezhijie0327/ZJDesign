@@ -27,8 +27,39 @@ import { CARD_TITLE, CHIP_OUTLINE, CHIP_OUTLINE_ACTIVE, CHIP_OUTLINE_IDLE, cn } 
 import { Children, isValidElement, type ReactNode, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { createFields, type FieldDef } from "../workbench/controls.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
 import { formatJsxProps, formatJsxTextChild, type JsxExpr, jsxExpr } from "../workbench/jsxCode.ts";
 import { Workbench, type WorkbenchRenderContext } from "../workbench/Workbench.tsx";
+import {
+  checkboxDocData,
+  colorPickerDocData,
+  colorSwatchesDocData,
+  comboboxDocData,
+  datePickerDocData,
+  fieldDocData,
+  inputDocData,
+  radioDocData,
+  rateDocData,
+  selectDocData,
+  textareaDocData,
+  toggleGroupDocData,
+  uploadDocData,
+} from "./docs/docsDFormsDocData.ts";
+import {
+  checkboxDocExamples,
+  colorPickerDocExamples,
+  colorSwatchesDocExamples,
+  comboboxDocExamples,
+  datePickerDocExamples,
+  fieldDocExamples,
+  inputDocExamples,
+  radioDocExamples,
+  rateDocExamples,
+  selectDocExamples,
+  textareaDocExamples,
+  toggleGroupDocExamples,
+  uploadDocExamples,
+} from "./docs/docsDFormsExamples.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 /* ── Workbench form studios: shared stateful snippet helpers ─────────────────
@@ -220,7 +251,7 @@ export function CheckboxDemo() {
     { caption: "no label", node: <Checkbox defaultChecked /> },
   ]);
 
-  return (
+  const playground = (
     <Workbench<CheckboxModel, CheckboxProps>
       code={checkboxSnippet}
       codeFilename="Checkbox.tsx"
@@ -239,6 +270,8 @@ export function CheckboxDemo() {
       toProps={toCheckboxProps}
     />
   );
+
+  return <DemoDoc data={checkboxDocData} examples={checkboxDocExamples} playground={playground} />;
 }
 
 export const RADIO_DEMO_OPTIONS = [
@@ -370,7 +403,7 @@ export function RadioDemo() {
     },
   ]);
 
-  return (
+  const playground = (
     <Workbench<RadioModel, RadioGroupProps>
       code={radioSnippet}
       codeFilename="RadioGroup.tsx"
@@ -389,6 +422,8 @@ export function RadioDemo() {
       toProps={toRadioGroupProps}
     />
   );
+
+  return <DemoDoc data={radioDocData} examples={radioDocExamples} playground={playground} />;
 }
 
 export type InputDemoType = "text" | "email" | "password" | "search";
@@ -536,7 +571,7 @@ export function InputDemo() {
     },
   ]);
 
-  return (
+  const playground = (
     <Workbench<InputModel, InputProps>
       code={inputSnippet}
       codeFilename="Input.tsx"
@@ -555,6 +590,8 @@ export function InputDemo() {
       toProps={toInputProps}
     />
   );
+
+  return <DemoDoc data={inputDocData} examples={inputDocExamples} playground={playground} />;
 }
 
 export interface TextareaModel {
@@ -661,7 +698,7 @@ export function TextareaDemo() {
     { caption: "disabled", node: <Textarea aria-label="Gallery disabled" defaultValue="Disabled note" disabled /> },
   ]);
 
-  return (
+  const playground = (
     <Workbench<TextareaModel, TextareaProps>
       code={textareaSnippet}
       codeFilename="Textarea.tsx"
@@ -680,6 +717,8 @@ export function TextareaDemo() {
       toProps={toTextareaProps}
     />
   );
+
+  return <DemoDoc data={textareaDocData} examples={textareaDocExamples} playground={playground} />;
 }
 
 export type SelectOptionSetKey = "languages" | "frameworks" | "long";
@@ -853,7 +892,7 @@ export function SelectDemo() {
     },
   ]);
 
-  return (
+  const playground = (
     <Workbench<SelectModel, SelectProps>
       code={selectSnippet}
       codeFilename="Select.tsx"
@@ -872,12 +911,14 @@ export function SelectDemo() {
       toProps={toSelectProps}
     />
   );
+
+  return <DemoDoc data={selectDocData} examples={selectDocExamples} playground={playground} />;
 }
 
 export function ComboboxDemo() {
   const [value, setValue] = useState("");
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <div className="max-w-xs">
         <Combobox
@@ -891,6 +932,8 @@ export function ComboboxDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={comboboxDocData} examples={comboboxDocExamples} playground={playground} />;
 }
 
 export function DatePickerDemo() {
@@ -898,7 +941,7 @@ export function DatePickerDemo() {
   const [week, setWeek] = useState<{ from: string; to: string } | null>(null);
   const [picked, setPicked] = useState<{ from: string; to: string }>({ from: "", to: "" });
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <div className="max-w-xs space-y-5">
         <DatePicker label={t("demoTitle.forms.datePicker")} onValueChange={setDate} value={date} weekNumbers />
@@ -926,12 +969,14 @@ export function DatePickerDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={datePickerDocData} examples={datePickerDocExamples} playground={playground} />;
 }
 
 export function ColorSwatchesDemo() {
   const [color, setColor] = useState("#f5c84c");
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <DemoRow>
         <ColorSwatches
@@ -953,6 +998,8 @@ export function ColorSwatchesDemo() {
       </DemoRow>
     </DemoCard>
   );
+
+  return <DemoDoc data={colorSwatchesDocData} examples={colorSwatchesDocExamples} playground={playground} />;
 }
 
 export function ColorPickerDemo() {
@@ -969,7 +1016,7 @@ export function ColorPickerDemo() {
     { color: "#dc2626" },
     { color: "#201d17" },
   ];
-  return (
+  const playground = (
     <DemoCard>
       <div className="space-y-6">
         <ColorPicker colors={colors} label={t("demoTitle.forms.colorPicker")} onValueChange={setColor} value={color} />
@@ -989,6 +1036,8 @@ export function ColorPickerDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={colorPickerDocData} examples={colorPickerDocExamples} playground={playground} />;
 }
 
 export type ToggleDemoOptionValue = "bold" | "italic" | "underline";
@@ -1151,7 +1200,7 @@ export function ToggleGroupDemo() {
     </div>
   );
 
-  return (
+  const playground = (
     <Workbench<ToggleGroupModel, ToggleGroupProps>
       code={toggleGroupSnippet}
       codeFilename="ToggleGroup.tsx"
@@ -1173,12 +1222,14 @@ export function ToggleGroupDemo() {
       toProps={toToggleGroupProps}
     />
   );
+
+  return <DemoDoc data={toggleGroupDocData} examples={toggleGroupDocExamples} playground={playground} />;
 }
 
 export function RateDemo() {
   const [stars, setStars] = useState(3);
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <div className="space-y-4">
         <DemoRow>
@@ -1190,11 +1241,13 @@ export function RateDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={rateDocData} examples={rateDocExamples} playground={playground} />;
 }
 
 export function UploadDemo() {
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <div className="max-w-lg">
         <Upload
@@ -1207,11 +1260,13 @@ export function UploadDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={uploadDocData} examples={uploadDocExamples} playground={playground} />;
 }
 
 export function FieldDemo() {
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <div className="grid max-w-lg gap-5">
         <Field hint={t("demo.forms.fieldHint")} label={t("demo.forms.fieldName")} required>
@@ -1223,4 +1278,6 @@ export function FieldDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={fieldDocData} examples={fieldDocExamples} playground={playground} />;
 }
