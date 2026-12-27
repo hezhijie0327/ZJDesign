@@ -237,8 +237,8 @@ describe("Navigation DemoDoc data source truth, purity and related routes", () =
     expect(EN["demo.docsB.treeBehExpand"]).toContain("uncontrolled");
 
     // Registry integrity and canonical component mappings unchanged.
-    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(266);
-    expect(getRegistryRoutes()).toHaveLength(266);
+    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(267);
+    expect(getRegistryRoutes()).toHaveLength(267);
     expect(getPublicComponents()).toHaveLength(389);
     expect(DEMO_COMPONENTS["navigation/tabs"]).toEqual(["TabButton", "Tabs"]);
     expect(DEMO_COMPONENTS["navigation/hotkey"]).toEqual(["Hotkey", "ShortcutLayer"]);

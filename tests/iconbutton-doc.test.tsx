@@ -358,7 +358,7 @@ describe("IconButton doc metadata, pure data and prop exhaustiveness", () => {
     expect(r.stdout).toBe("9");
   });
 
-  it("validates all 5 related routes and preserves 266 routes / 389 components", () => {
+  it("validates all 5 related routes and preserves 267 routes / 389 components", () => {
     expect(iconButtonDocData.related!.map((r) => r.route)).toEqual([
       "controls/button",
       "controls/dropdown",
@@ -371,8 +371,8 @@ describe("IconButton doc metadata, pure data and prop exhaustiveness", () => {
       expect(resolved, `route ${item.route} resolves`).not.toBeNull();
       expect(resolved!.entry.title).toBe(item.label);
     }
-    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(266);
-    expect(getRegistryRoutes()).toHaveLength(266);
+    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(267);
+    expect(getRegistryRoutes()).toHaveLength(267);
     expect(getPublicComponents()).toHaveLength(389);
     expect(DEMO_COMPONENTS["controls/icon-button"]).toEqual(["IconButton"]);
   });

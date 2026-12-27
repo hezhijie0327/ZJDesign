@@ -49,16 +49,15 @@ import {
   Grid3x3,
   Hand,
   Layers,
-  LayoutTemplate,
   MousePointer2,
   Play,
   Plus,
   Search,
-  Shapes,
   Zap,
   ZoomIn,
 } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { REPO_SKILLS } from "./lib/agentSkills.ts";
 import { getComponentIndex } from "./lib/componentIndex.ts";
 import { FLAT_DEMOS, GROUPS } from "./lib/demos.ts";
 import type { StringKey } from "./lib/i18n/en.ts";
@@ -126,26 +125,6 @@ const SERIES_BANK: readonly (readonly number[])[] = [
 ];
 
 const SEEDS = ["zj-paper", "amber-gold", "ink-stamp", "cotton-rag", "warm-desk"] as const;
-
-const GITHUB_SKILLS_ROOT = "https://github.com/hezhijie0327/ZJDesign/blob/main/skills";
-
-/** The two real agent skills shipped in this repository (skills/<name>/SKILL.md). */
-const REPO_SKILLS = [
-  {
-    name: "zj-brand-deck",
-    rawPath: "/skills/zj-brand-deck/SKILL.md",
-    repoUrl: `${GITHUB_SKILLS_ROOT}/zj-brand-deck/SKILL.md`,
-    liveHref: "#/brand/deck-template",
-    Icon: LayoutTemplate,
-  },
-  {
-    name: "zj-brand-favicon",
-    rawPath: "/skills/zj-brand-favicon/SKILL.md",
-    repoUrl: `${GITHUB_SKILLS_ROOT}/zj-brand-favicon/SKILL.md`,
-    liveHref: "#/brand/favicons",
-    Icon: Shapes,
-  },
-] as const;
 
 const QUICK_SNIPPETS = {
   bash: "pnpm add @hezhijie0327/zjdesign",

@@ -139,6 +139,8 @@ export const zhHome = {
   "landing.skills.faviconSummary":
     "仓库真实技能，用于家族 favicon、应用图标与 CLI 横幅：100×100 安全区、琥珀渐变、圆润粗描边与右下角锚点圆点。",
   "landing.skills.liveDemo": "实时演示",
+  "demo.skills.docs":
+    "仓库真实 Agent 技能与机器可读文档的独立页——skills.md、llms.txt 与全量路由参考目录，人与 Agent 共读同一份内容。",
   "landing.directoryEyebrow": "完整组件总目录",
   "landing.directoryTitle": "全部组件、全部子路径，一座总索引。",
   "landing.directoryLead": "支持中英文混合搜索、按组件名直达，或切到 A–Z 索引找到任意组件所在的标本页。",

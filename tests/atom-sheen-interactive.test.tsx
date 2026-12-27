@@ -524,8 +524,8 @@ async function evaluateSnippet(snippet: string): Promise<React.ReactElement> {
 
 describe("IconButton Workbench & snippet truthfulness", () => {
   it("keeps routes/components inventory and canonical mapping intact", () => {
-    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(266);
-    expect(getRegistryRoutes()).toHaveLength(266);
+    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(267);
+    expect(getRegistryRoutes()).toHaveLength(267);
     expect(getPublicComponents()).toHaveLength(389);
     expect(DEMO_COMPONENTS["controls/icon-button"]).toEqual(["IconButton"]);
     expect(DEMO_COMPONENTS["controls/button"]).toEqual(["Button"]);

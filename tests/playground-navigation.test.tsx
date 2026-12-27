@@ -87,7 +87,7 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
     expect(ZH["nav.skills"]).toBe("技能与指南");
     expect(DEFAULT_COMPONENT_ROUTE).toBe("controls/input");
     expect(DEFAULT_TOKEN_ROUTE).toBe("tokens/palette");
-    expect(DEFAULT_SKILL_ROUTE).toBe("markdown/inline");
+    expect(DEFAULT_SKILL_ROUTE).toBe("skills/docs");
 
     const { container } = renderAppAt("");
     const links = desktopTopNavLinks(container);
@@ -95,7 +95,7 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
       "#/",
       "#/tokens/palette",
       "#/controls/input",
-      "#/markdown/inline",
+      "#/skills/docs",
     ]);
     expect(links.map((a) => a.textContent)).toEqual(["Home", "Design Token", "Component List", "Skills & Guides"]);
     expect(links[0]!.getAttribute("aria-current")).toBe("page");
@@ -119,10 +119,10 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
       ["tokens/palette", "#/tokens/palette"],
       ["tokens/phi", "#/tokens/palette"],
       ["paper/materials", "#/tokens/palette"],
-      ["markdown/inline", "#/markdown/inline"],
-      ["markdown/headings", "#/markdown/inline"],
-      ["i18n/lab", "#/markdown/inline"],
-      ["print/print", "#/markdown/inline"],
+      ["markdown/inline", "#/skills/docs"],
+      ["markdown/headings", "#/skills/docs"],
+      ["i18n/lab", "#/skills/docs"],
+      ["print/print", "#/skills/docs"],
     ];
     for (const [routeId, expectedHref] of activeCases) {
       const r = renderAppAt(`#/${routeId}`);
@@ -140,7 +140,7 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
     for (const [defaultRoute, expectedRole, expectedTitleKey] of [
       [DEFAULT_COMPONENT_ROUTE, "component", "demoTitle.forms.input"],
       [DEFAULT_TOKEN_ROUTE, "design-token", "demoTitle.tokens.palette"],
-      [DEFAULT_SKILL_ROUTE, "skill", "demoTitle.markdown.inline"],
+      [DEFAULT_SKILL_ROUTE, "skill", "demoTitle.skills.docs"],
     ] as const) {
       const { container } = renderAppAt(`#/${defaultRoute}`);
       const title = EN[expectedTitleKey as keyof typeof EN];
@@ -191,7 +191,7 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
     await navigateHash("#/tokens/palette");
     await switchTo("tokens/palette", "#/tokens/phi", "demoTitle.tokens.phi", "#/tokens/palette");
     await navigateHash("#/markdown/inline");
-    await switchTo("markdown/inline", "#/markdown/headings", "demoTitle.markdown.headings", "#/markdown/inline");
+    await switchTo("markdown/inline", "#/markdown/headings", "demoTitle.markdown.headings", "#/skills/docs");
   });
 
   it("PostNav and ArrowLeft/ArrowRight stay inside the current navRole domain for all three defaults", async () => {
@@ -206,7 +206,7 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
       await screen.findByRole("heading", {
         level: 1,
         name: EN[
-          ["demoTitle.forms.input", "demoTitle.tokens.palette", "demoTitle.markdown.inline"][
+          ["demoTitle.forms.input", "demoTitle.tokens.palette", "demoTitle.skills.docs"][
             [DEFAULT_COMPONENT_ROUTE, DEFAULT_TOKEN_ROUTE, DEFAULT_SKILL_ROUTE].indexOf(defaultRoute)
           ]! as keyof typeof EN
         ],
@@ -261,7 +261,7 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
 
     // Skill domain drawer
     renderAppAt(`#/${DEFAULT_SKILL_ROUTE}`);
-    await screen.findByRole("heading", { level: 1, name: EN["demoTitle.markdown.inline"] });
+    await screen.findByRole("heading", { level: 1, name: EN["demoTitle.skills.docs"] });
     fireEvent.click(screen.getByRole("button", { name: EN["navRole.skill"] }));
     const dlg3 = await screen.findByRole("dialog", { name: EN["navRole.skill"] });
     expect(dlg3.querySelector('[data-sidebar-domain="skill"]')).not.toBeNull();
@@ -291,8 +291,8 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
       { timeout: 5000 },
     );
     // Palette contains links/items spanning all 3 domains (global index, not scoped tree).
-    expect(DESIGN_TOKEN_ROUTES.length).toBe(15);
-    expect(SKILL_ROUTES.length).toBe(24);
+    expect(DESIGN_TOKEN_ROUTES.length).toBe(13);
+    expect(SKILL_ROUTES.length).toBe(25);
   });
 
   it("detail headers have no legacy catalog shortcut: domain-local links only, no cross-domain Component List link or redundant self-link", async () => {

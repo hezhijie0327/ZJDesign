@@ -38,14 +38,14 @@ describe("ZJDesign agent docs generator", () => {
   const routeFiles = routeFilesOf(generated);
   const registry = parseDemoRegistry(fs.readFileSync(path.join(ROOT, "playground/src/lib/demos.ts"), "utf8"));
 
-  it("parses exactly 266 routes matching getRegistryRoutes and covers all with static .md pages", () => {
-    expect(registry.routes).toHaveLength(266);
+  it("parses exactly 267 routes matching getRegistryRoutes and covers all with static .md pages", () => {
+    expect(registry.routes).toHaveLength(267);
     const parsedRouteKeys = new Set(registry.routes.map((r) => r.route));
-    expect(parsedRouteKeys.size).toBe(266);
+    expect(parsedRouteKeys.size).toBe(267);
     const inventoryRoutes = getRegistryRoutes().map((r) => r.routeKey);
     expect([...parsedRouteKeys].sort()).toEqual([...inventoryRoutes].sort());
 
-    expect(routeFiles).toHaveLength(266);
+    expect(routeFiles).toHaveLength(267);
     expect(new Set(routeFiles.map((f) => f.fileName))).toEqual(
       new Set(registry.routes.map((r) => `skills/${r.route}.md`)),
     );
@@ -108,8 +108,8 @@ describe("ZJDesign agent docs generator", () => {
     }
   });
 
-  it("emits non-empty guides and links all 266 routes + skills + tokens in /skills.md and /llms.txt", () => {
-    expect(AGENT_DOC_CATEGORIES.reduce((sum, c) => sum + c.groups.length, 0)).toBe(19);
+  it("emits non-empty guides and links all 267 routes + skills + tokens in /skills.md and /llms.txt", () => {
+    expect(AGENT_DOC_CATEGORIES.reduce((sum, c) => sum + c.groups.length, 0)).toBe(20);
 
     const skillsMd = generated.find((f) => f.fileName === "skills.md");
     const llmsTxt = generated.find((f) => f.fileName === "llms.txt");
@@ -145,7 +145,7 @@ describe("ZJDesign agent docs generator", () => {
     }
 
     const componentsSection = skillsMd.content.split("\n## Components\n")[1] ?? "";
-    expect(componentsSection.match(/\]\(\/skills\//g)?.length ?? 0).toBe(266);
+    expect(componentsSection.match(/\]\(\/skills\//g)?.length ?? 0).toBe(267);
   });
 
   it("supports optional origin prefix for absolute URLs", () => {
@@ -430,7 +430,7 @@ describe("agentDocsPlugin Vite hooks (middleware GET/HEAD/OPTIONS and emitFile)"
     const emittedRouteFiles = emitted.filter(
       (f) => /^skills\/[^/]+\/[^/]+\.md$/.test(f.fileName) && !f.fileName.endsWith("/SKILL.md"),
     );
-    expect(emittedRouteFiles).toHaveLength(266);
+    expect(emittedRouteFiles).toHaveLength(267);
     expect(emitted.some((f) => f.fileName === "llms.txt")).toBe(true);
     expect(emitted.some((f) => f.fileName === "skills.md")).toBe(true);
     for (const f of emitted) {

@@ -83,7 +83,7 @@ describe("agent docs value-only import extraction (verbatimModuleSyntax safe)", 
     const routeFiles = generated.filter(
       (f) => /^skills\/[^/]+\/[^/]+\.md$/.test(f.fileName) && !f.fileName.endsWith("/SKILL.md"),
     );
-    expect(routeFiles).toHaveLength(266);
+    expect(routeFiles).toHaveLength(267);
 
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "zj-agent-tsc-test-"));
     try {
@@ -109,8 +109,8 @@ describe("agent docs value-only import extraction (verbatimModuleSyntax safe)", 
         routeByBlock.set(outName, f.fileName);
       }
 
-      // All 266 route pages have non-empty import blocks (TSX + CSS).
-      expect(tsxFiles.length + cssBlocks).toBe(266);
+      // All 267 route pages have non-empty import blocks (TSX + CSS).
+      expect(tsxFiles.length + cssBlocks).toBe(267);
       expect(cssBlocks).toBe(4);
 
       const tsconfig = {

@@ -133,13 +133,13 @@ afterEach(() => {
 });
 
 describe("Barcode route extraction and registry integrity", () => {
-  it("keeps 266 routes, canonical ['Barcode'] mapping and data/barcode ids while moving lazy module", () => {
-    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(266);
+  it("keeps 267 routes, canonical ['Barcode'] mapping and data/barcode ids while moving lazy module", () => {
+    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(267);
     expect(DEMO_COMPONENTS["data/barcode"]).toEqual(["Barcode"]);
     expect(resolveRoute("data/barcode")?.entry.title).toBe("Barcode");
     expect(resolveRoute("#/data/barcode")?.entry.id).toBe("barcode");
     const routes = getRegistryRoutes();
-    expect(routes).toHaveLength(266);
+    expect(routes).toHaveLength(267);
     expect(routes.find((r) => r.routeKey === "data/barcode")).toMatchObject({
       file: "barcode",
       exportName: "BarcodeDemo",

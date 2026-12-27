@@ -60,6 +60,7 @@ export const zhChrome = {
   "shortcuts.lang": "切换语言",
   "shortcuts.search": "搜索组件",
   "section.i18n": "多语言与词库",
+  "section.skills": "技能与指南",
   "ui.themeLight": "亮色",
   "ui.themeDark": "暗色",
   "ui.themeBlack": "纯黑",

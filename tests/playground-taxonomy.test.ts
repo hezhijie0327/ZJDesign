@@ -59,18 +59,18 @@ function shuffled<T>(items: readonly T[], seed: number): T[] {
   return out;
 }
 
-describe("Playground task taxonomy metadata (266 routes, 10 categories, 3 nav roles)", () => {
+describe("Playground task taxonomy metadata (267 routes, 10 categories, 3 nav roles)", () => {
   const routes = getRegistryRoutes();
   const allRouteIds = routes.map((r) => r.routeKey);
   const validRouteIds = new Set(allRouteIds);
   const curatedFlat = CATEGORY_ORDER.flatMap((id) => CATEGORY_ROUTE_IDS[id]);
 
-  it("keeps 10 categories whose curated arrays are an exact permutation of all 266 route IDs", () => {
+  it("keeps 10 categories whose curated arrays are an exact permutation of all 267 route IDs", () => {
     expect(TASK_CATEGORIES).toHaveLength(10);
     expect(new Set(CATEGORY_ORDER).size).toBe(10);
-    expect(allRouteIds).toHaveLength(266);
-    expect(curatedFlat).toHaveLength(266);
-    expect(new Set(curatedFlat).size).toBe(266);
+    expect(allRouteIds).toHaveLength(267);
+    expect(curatedFlat).toHaveLength(267);
+    expect(new Set(curatedFlat).size).toBe(267);
     expect(new Set(curatedFlat)).toEqual(validRouteIds);
 
     for (const cat of CATEGORY_ORDER) {
@@ -80,15 +80,15 @@ describe("Playground task taxonomy metadata (266 routes, 10 categories, 3 nav ro
     }
   });
 
-  it("partitions all 266 routes into disjoint nav roles (component 227 / design-token 15 / skill 24)", () => {
+  it("partitions all 267 routes into disjoint nav roles (component 229 / design-token 13 / skill 25)", () => {
     const counts: Record<NavRole, number> = { component: 0, "design-token": 0, skill: 0 };
     for (const routeId of allRouteIds) counts[getRouteNavRole(routeId)]++;
 
-    expect(counts).toEqual({ component: 227, "design-token": 15, skill: 24 });
-    expect(DESIGN_TOKEN_ROUTES).toHaveLength(15);
-    expect(new Set(DESIGN_TOKEN_ROUTES).size).toBe(15);
-    expect(SKILL_ROUTES).toHaveLength(24);
-    expect(new Set(SKILL_ROUTES).size).toBe(24);
+    expect(counts).toEqual({ component: 229, "design-token": 13, skill: 25 });
+    expect(DESIGN_TOKEN_ROUTES).toHaveLength(13);
+    expect(new Set(DESIGN_TOKEN_ROUTES).size).toBe(13);
+    expect(SKILL_ROUTES).toHaveLength(25);
+    expect(new Set(SKILL_ROUTES).size).toBe(25);
 
     const designSet = new Set(DESIGN_TOKEN_ROUTES);
     const skillSet = new Set(SKILL_ROUTES);
@@ -111,7 +111,7 @@ describe("Playground task taxonomy metadata (266 routes, 10 categories, 3 nav ro
     // Three independent domain defaults map to their expected navRoles.
     expect(DEFAULT_COMPONENT_ROUTE).toBe("controls/input");
     expect(DEFAULT_TOKEN_ROUTE).toBe("tokens/palette");
-    expect(DEFAULT_SKILL_ROUTE).toBe("markdown/inline");
+    expect(DEFAULT_SKILL_ROUTE).toBe("skills/docs");
     expect(getRouteNavRole(DEFAULT_COMPONENT_ROUTE)).toBe("component");
     expect(getRouteNavRole(DEFAULT_TOKEN_ROUTE)).toBe("design-token");
     expect(getRouteNavRole(DEFAULT_SKILL_ROUTE)).toBe("skill");
@@ -230,7 +230,7 @@ describe("Playground task taxonomy metadata (266 routes, 10 categories, 3 nav ro
 
     expect(DEFAULT_COMPONENT_ROUTE).toBe("controls/input");
     expect(DEFAULT_TOKEN_ROUTE).toBe("tokens/palette");
-    expect(DEFAULT_SKILL_ROUTE).toBe("markdown/inline");
+    expect(DEFAULT_SKILL_ROUTE).toBe("skills/docs");
   });
 
   it("stays pure (never imports demos.ts, demo modules, or glob loaders) and resolves all label keys", () => {

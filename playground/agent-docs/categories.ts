@@ -18,7 +18,7 @@ export const AGENT_DOC_CATEGORIES: readonly AgentDocCategory[] = [
   { id: "ai", label: "AI, Chat & Results", groups: ["ai", "results"] },
   { id: "brand", label: "Brand & Landing", groups: ["brand"] },
   { id: "virtual", label: "Virtual Input", groups: ["virtual-input"] },
-  { id: "utilities", label: "i18n, Crypto & Utilities", groups: ["i18n", "crypto"] },
+  { id: "utilities", label: "i18n, Crypto & Utilities", groups: ["i18n", "crypto", "skills"] },
 ];
 
 export function categoryForGroup(

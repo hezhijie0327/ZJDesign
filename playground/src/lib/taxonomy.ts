@@ -74,6 +74,7 @@ export const CATEGORY_ROUTE_IDS: Record<TaskCategoryId, readonly string[]> = {
     "tokens/fragments",
     "data/token-scales",
     "brand/theme-glyphs",
+    "skills/docs",
     "i18n/lab",
     "i18n/format",
   ],
@@ -366,8 +367,6 @@ export const DESIGN_TOKEN_ROUTES: readonly string[] = [
   "tokens/fragments",
   "data/token-scales",
   "brand/theme-glyphs",
-  "feedback/chips",
-  "feedback/card-list",
   "paper/materials",
   "paper/photo-frame",
   "paper/ghost-text",
@@ -378,6 +377,7 @@ export const DESIGN_TOKEN_ROUTES: readonly string[] = [
 
 /** skill (Home/Skills) navRole exception set (default navRole is "component"). */
 export const SKILL_ROUTES: readonly string[] = [
+  "skills/docs",
   "i18n/lab",
   "i18n/format",
   "feedback/map",
@@ -699,6 +699,8 @@ export const TIER_OVERRIDES: Readonly<Record<string, PhysicalTier>> = {
   "media/monitor-frame": "Domain",
   "layout/page-frame": "Domain",
   "feedback/status-row": "Element",
+  "feedback/chips": "Atom",
+  "feedback/card-list": "Domain",
 };
 
 /**
@@ -869,4 +871,4 @@ export function getRouteTags(routeId: string): readonly string[] {
 /** Direct top-level defaults — real topic detail routes, never intermediate hubs. */
 export const DEFAULT_COMPONENT_ROUTE = "controls/input";
 export const DEFAULT_TOKEN_ROUTE = "tokens/palette";
-export const DEFAULT_SKILL_ROUTE = "markdown/inline";
+export const DEFAULT_SKILL_ROUTE = "skills/docs";

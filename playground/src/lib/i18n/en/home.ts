@@ -150,6 +150,8 @@ export const enHome = {
   "landing.skills.faviconSummary":
     "Real repo skill for family favicons, app icons and CLI banners: 100x100 safe area, amber gradient, thick rounded strokes and the bottom-right anchor dot.",
   "landing.skills.liveDemo": "Live demo",
+  "demo.skills.docs":
+    "Standalone page for the repo's real agent skills and machine-readable docs — skills.md, llms.txt and the per-route reference catalog, rendered live for humans and agents alike.",
   "landing.directoryEyebrow": "Full component catalog",
   "landing.directoryTitle": "Every component. Every subpath. One index.",
   "landing.directoryLead":

@@ -2,6 +2,7 @@ import type { StringKey } from "../en.ts";
 
 // Domain wordbook module: titles. Composed in zh.ts — do not edit generated counts by hand; add keys here.
 export const zhTitles = {
+  "demoTitle.skills.docs": "Agent 技能与文档",
   "demoTitle.gaps.tooltip": "悬浮提示",
   "demoTitle.gaps.scrollSurfaces": "滚动面",
   "demoTitle.gaps.shareSheet": "分享面板",

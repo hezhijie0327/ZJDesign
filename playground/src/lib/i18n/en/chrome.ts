@@ -60,6 +60,7 @@ export const enChrome = {
   "shortcuts.lang": "Switch language",
   "shortcuts.search": "Search components",
   "section.i18n": "i18n & locales",
+  "section.skills": "Skills & guides",
   "ui.themeLight": "Light",
   "ui.themeDark": "Dark",
   "ui.themeBlack": "OLED",

@@ -45,6 +45,19 @@ export interface DemoGroup {
 
 const RAW_GROUPS: DemoGroup[] = [
   {
+    id: "skills",
+    nameKey: "section.skills",
+    demos: [
+      {
+        id: "docs",
+        title: "Agent docs",
+        titleKey: "demoTitle.skills.docs",
+        descKey: "demo.skills.docs",
+        component: demo("skills", "SkillsDocsDemo"),
+      },
+    ],
+  },
+  {
     id: "tokens",
     nameKey: "section.tokens",
     demos: [

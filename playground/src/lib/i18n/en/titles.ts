@@ -1,5 +1,6 @@
 // Domain wordbook module: titles. Composed in en.ts — do not edit generated counts by hand; add keys here.
 export const enTitles = {
+  "demoTitle.skills.docs": "Agent docs",
   "demoTitle.paper.materials": "Materials",
   "demoTitle.ai.toolViews": "Tool result views",
   "demoTitle.results.flow": "Mixed flow & infinite scroll",
