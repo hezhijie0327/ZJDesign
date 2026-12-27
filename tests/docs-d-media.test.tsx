@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Image } from "@hezhijie0327/zjdesign";
 import { MonitorFrame } from "@hezhijie0327/zjdesign/media";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   audioPlayerDocData,
@@ -535,12 +535,16 @@ describe("Media DemoDoc integration, ZH parity and hash TOC deep links", () => {
     }
   }, 60_000);
 
-  it("renders ZH MonitorFrame notes and cold-loads #/media/monitor-frame?section=api with bounded alignment", () => {
+  it("renders ZH MonitorFrame notes and cold-loads #/media/monitor-frame?section=api with bounded alignment", async () => {
     localStorage.setItem("zj-design-lang", "zh");
     const zhView = renderWithDocProviders(<MonitorFrameDemo />);
-    for (const prop of monitorFrameDocData.api!.props) {
-      expect(zhView.container.querySelector(`[data-doc-prop="${prop.name}"]`)?.textContent).toContain(ZH[prop.noteKey]);
-    }
+    await waitFor(() => {
+      for (const prop of monitorFrameDocData.api!.props) {
+        expect(zhView.container.querySelector(`[data-doc-prop="${prop.name}"]`)?.textContent).toContain(
+          ZH[prop.noteKey],
+        );
+      }
+    });
     zhView.unmount();
 
     localStorage.setItem("zj-design-lang", "en");

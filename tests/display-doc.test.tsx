@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { BookOpen } from "lucide-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { generateAgentDocs } from "../playground/agent-docs/generate.ts";
@@ -604,7 +604,7 @@ describe("Display examples tsc, render parity, Node data import and live routes"
     await assertExamplesRenderParity(ALL_EXAMPLES);
   }, 60_000);
 
-  it("renders all 20 DemoDoc routes in EN and ZH with canonical sections and TOC hash contracts", () => {
+  it("renders all 20 DemoDoc routes in EN and ZH with canonical sections and TOC hash contracts", async () => {
     const cases: Array<[() => React.JSX.Element, (typeof ALL_DOCS)[number], unknown]> = [
       [TableDemo, tableDocData, tableExamples],
       [SortHeaderDemo, sortHeaderDocData, sortHeaderExamples],
@@ -630,12 +630,12 @@ describe("Display examples tsc, render parity, Node data import and live routes"
     for (const [Comp, doc, examples] of cases) {
       const v = renderInDocProviders(<Comp />);
       assertDocShellRendered(doc, examples as never);
-      expect(v.container.textContent).toContain(EN[doc.overview!.whenToUseKey]);
+      await waitFor(() => expect(v.container.textContent).toContain(EN[doc.overview!.whenToUseKey]));
       v.unmount();
 
       localStorage.setItem("zj-design-lang", "zh");
       const zh = renderInDocProviders(<Comp />);
-      expect(zh.container.textContent).toContain(ZH[doc.overview!.whenToUseKey]);
+      await waitFor(() => expect(zh.container.textContent).toContain(ZH[doc.overview!.whenToUseKey]));
       zh.unmount();
       localStorage.setItem("zj-design-lang", "en");
     }

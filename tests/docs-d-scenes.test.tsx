@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buttonExamples } from "../playground/src/demos/docs/buttonExamples.tsx";
 import { inputDocExamples } from "../playground/src/demos/docs/docsDFormsExamples.tsx";
@@ -533,12 +533,14 @@ describe("Scene & showcase DemoDoc integration, section variety and TOC deep lin
     expect(entityCardDocData.api!.props).toHaveLength(1);
   }, 90_000);
 
-  it("renders ZH GuideCard and English EntityCard prop scope cleanly with hash-safe TOC links", () => {
+  it("renders ZH GuideCard and English EntityCard prop scope cleanly with hash-safe TOC links", async () => {
     localStorage.setItem("zj-design-lang", "zh");
     const { container } = renderWithDocProviders(<GuideCardDemo />);
-    for (const prop of guideCardDocData.api!.props) {
-      expect(container.querySelector(`[data-doc-prop="${prop.name}"]`)?.textContent).toContain(ZH[prop.noteKey]);
-    }
+    await waitFor(() => {
+      for (const prop of guideCardDocData.api!.props) {
+        expect(container.querySelector(`[data-doc-prop="${prop.name}"]`)?.textContent).toContain(ZH[prop.noteKey]);
+      }
+    });
     cleanup();
 
     localStorage.setItem("zj-design-lang", "en");

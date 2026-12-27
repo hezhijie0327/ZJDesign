@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buttonExamples } from "../playground/src/demos/docs/buttonExamples.tsx";
 import {
@@ -441,7 +441,7 @@ describe("Forms DemoDoc shell rendering, EN/ZH parity and hash-safe TOC deep lin
     return DEMO_DOC_SECTION_ORDER.filter((id) => has[id]);
   }
 
-  it("renders InputDemo with 1 Workbench inside Playground, examples outside stage/gallery/chrome and accurate API rows", () => {
+  it("renders InputDemo with 1 Workbench inside Playground, examples outside stage/gallery/chrome and accurate API rows", async () => {
     const { container } = renderWithDocProviders(<InputDemo />);
     expect(container.querySelectorAll("[data-demo-doc]")).toHaveLength(1);
     expect(container.querySelectorAll("[data-workbench]")).toHaveLength(1);
@@ -473,11 +473,13 @@ describe("Forms DemoDoc shell rendering, EN/ZH parity and hash-safe TOC deep lin
     }
 
     const apiSection = container.querySelector('[data-doc-section="api"]') as HTMLElement;
-    for (const prop of inputDocData.api!.props) {
-      const row = apiSection.querySelector(`[data-doc-prop="${prop.name}"]`) as HTMLElement;
-      expect(row.textContent).toContain(prop.defaultValue);
-      expect(row.textContent).toContain(EN[prop.noteKey]);
-    }
+    await waitFor(() => {
+      for (const prop of inputDocData.api!.props) {
+        const row = apiSection.querySelector(`[data-doc-prop="${prop.name}"]`) as HTMLElement;
+        expect(row.textContent).toContain(prop.defaultValue);
+        expect(row.textContent).toContain(EN[prop.noteKey]);
+      }
+    });
 
     const related = container.querySelector('[data-doc-section="related"]') as HTMLElement;
     expect([...related.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(
@@ -497,7 +499,7 @@ describe("Forms DemoDoc shell rendering, EN/ZH parity and hash-safe TOC deep lin
     expect(screen.getByText("Checkbox.tsx")).toBeTruthy();
   });
 
-  it("renders ZH catalog with full parity, CJK section headings and language-neutral literals unchanged", () => {
+  it("renders ZH catalog with full parity, CJK section headings and language-neutral literals unchanged", async () => {
     localStorage.setItem("zj-design-lang", "zh");
     const { container } = renderWithDocProviders(<InputDemo />);
     const headings = [...container.querySelectorAll("[data-doc-section] > h2")].map((h) => h.textContent);
@@ -507,15 +509,17 @@ describe("Forms DemoDoc shell rendering, EN/ZH parity and hash-safe TOC deep lin
       ),
     );
     for (const h of headings) expect(h).toMatch(/[\u3400-\u9fff]/);
-    for (const prop of inputDocData.api!.props) {
-      const row = document.querySelector(`[data-doc-prop="${prop.name}"]`) as HTMLElement;
-      expect(row.textContent).toContain(prop.defaultValue);
-      expect(row.textContent).toContain(ZH[prop.noteKey]);
-    }
-    for (const ex of inputDocExamples) {
-      expect(screen.getByText(ZH[ex.titleKey])).toBeTruthy();
-      expect(screen.getByText(ZH[ex.rationaleKey])).toBeTruthy();
-    }
+    await waitFor(() => {
+      for (const prop of inputDocData.api!.props) {
+        const row = document.querySelector(`[data-doc-prop="${prop.name}"]`) as HTMLElement;
+        expect(row.textContent).toContain(prop.defaultValue);
+        expect(row.textContent).toContain(ZH[prop.noteKey]);
+      }
+      for (const ex of inputDocExamples) {
+        expect(screen.getByText(ZH[ex.titleKey])).toBeTruthy();
+        expect(screen.getByText(ZH[ex.rationaleKey])).toBeTruthy();
+      }
+    });
   });
 
   it("builds hash-safe ?section= links and navigates via replaceState without remounting Workbench model", () => {

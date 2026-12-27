@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   keycapDocData,
@@ -218,7 +218,7 @@ describe("Virtual-input examples and live routes", () => {
     await assertExamplesRenderParity(ALL_EXAMPLES);
   }, 60_000);
 
-  it("mounts all 3 virtual-input component routes in EN and ZH with sections, TOC and cold links", () => {
+  it("mounts all 3 virtual-input component routes in EN and ZH with sections, TOC and cold links", async () => {
     const cases: Array<[() => React.JSX.Element, (typeof DOCS)[number], unknown]> = [
       [VirtualKeyboardDemo, virtualKeyboardDocData, undefined],
       [KeycapDemo, keycapDocData, keycapExamples],
@@ -228,12 +228,12 @@ describe("Virtual-input examples and live routes", () => {
       const v = renderInDocProviders(<Comp />);
       const nav = assertDocShellRendered(doc, ex as never);
       assertTocNavigationNoRemount(nav, doc.routeKey);
-      expect(v.container.textContent).toContain(EN[doc.overview!.whenToUseKey]);
+      await waitFor(() => expect(v.container.textContent).toContain(EN[doc.overview!.whenToUseKey]));
       v.unmount();
 
       localStorage.setItem("zj-design-lang", "zh");
       const zh = renderInDocProviders(<Comp />);
-      expect(zh.container.textContent).toContain(ZH[doc.overview!.whenToUseKey]);
+      await waitFor(() => expect(zh.container.textContent).toContain(ZH[doc.overview!.whenToUseKey]));
       zh.unmount();
       localStorage.setItem("zj-design-lang", "en");
     }

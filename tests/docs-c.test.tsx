@@ -849,14 +849,14 @@ describe("Domain C DemoDoc integration, TOC hash safety and no-remount", () => {
     }
   });
 
-  it("preserves EN/ZH language switch and keeps language-neutral prop types/defaults stable", () => {
+  it("preserves EN/ZH language switch and keeps language-neutral prop types/defaults stable", async () => {
     const doc = ALL_DOC_DATA.find((d) => d.routeKey === "feedback/drawer")!;
     const examples = ROUTE_EXAMPLES["feedback/drawer"]!;
     const { unmount } = render(
       withProviders(<DemoDoc data={doc} examples={examples} playground={<div>stage</div>} initialSection={null} />),
     );
     expect(screen.getByRole("heading", { name: EN["workbench.docSectionApi"] })).toBeTruthy();
-    expect(screen.getByText(EN[doc.overview!.whenToUseKey])).toBeTruthy();
+    expect(await screen.findByText(EN[doc.overview!.whenToUseKey])).toBeTruthy();
     unmount();
 
     localStorage.setItem("zj-design-lang", "zh");
@@ -865,7 +865,7 @@ describe("Domain C DemoDoc integration, TOC hash safety and no-remount", () => {
     );
     const zhApiHeading = screen.getByRole("heading", { name: ZH["workbench.docSectionApi"] });
     expect(/[\u3400-\u9fff]/.test(zhApiHeading.textContent ?? "")).toBe(true);
-    expect(screen.getByText(ZH[doc.overview!.whenToUseKey])).toBeTruthy();
+    expect(await screen.findByText(ZH[doc.overview!.whenToUseKey])).toBeTruthy();
     for (const prop of doc.api!.props) {
       const row = document.querySelector(`[data-doc-prop="${prop.name}"]`)!;
       expect(row.textContent).toContain(prop.defaultValue);

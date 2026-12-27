@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadOptionalCuratedDocs } from "../playground/agent-docs/curated.ts";
 import {
@@ -658,7 +658,7 @@ describe("data.tsx route-level DemoDoc integration, TOC hash and EN/ZH", () => {
     }
   });
 
-  it("renders ZH headings and notes for data routes while prop names/defaults stay language-neutral", () => {
+  it("renders ZH headings and notes for data routes while prop names/defaults stay language-neutral", async () => {
     localStorage.setItem("zj-design-lang", "zh");
     window.location.hash = "#/data/descriptions";
     const view = renderInProviders(<DescriptionsDemo />);
@@ -671,6 +671,6 @@ describe("data.tsx route-level DemoDoc integration, TOC hash and EN/ZH", () => {
       const row = view.container.querySelector(`[data-doc-prop="${prop.name}"]`) as HTMLElement;
       expect(row.textContent).toContain(prop.defaultValue);
     }
-    expect(view.container.textContent).toContain(ZH[descriptionsDocData.overview!.whenToUseKey]);
+    await waitFor(() => expect(view.container.textContent).toContain(ZH[descriptionsDocData.overview!.whenToUseKey]));
   });
 });

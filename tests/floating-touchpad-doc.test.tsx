@@ -1,4 +1,4 @@
-import { cleanup, fireEvent } from "@testing-library/react";
+import { cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { floatingTouchpadDocData } from "../playground/src/demos/docs/floatingTouchpadDocData.ts";
 import { FloatingTouchpadShowcaseDemo } from "../playground/src/demos/virtual-extra.tsx";
@@ -111,7 +111,7 @@ describe("FloatingTouchpad DemoDoc metadata and source truth", () => {
     noCb.unmount();
   });
 
-  it("keeps Show/Hide as non-chrome button 0 so playground-live-mount probe i=0 opens FloatingTouchpad", () => {
+  it("keeps Show/Hide as non-chrome button 0 so playground-live-mount probe i=0 opens FloatingTouchpad", async () => {
     const v = renderInDocProviders(<FloatingTouchpadShowcaseDemo />);
     const nav = assertDocShellRendered(floatingTouchpadDocData, undefined);
     expect(v.container.querySelector('[data-doc-section="examples"]')).toBeNull();
@@ -135,7 +135,7 @@ describe("FloatingTouchpad DemoDoc metadata and source truth", () => {
 
     localStorage.setItem("zj-design-lang", "zh");
     const zh = renderInDocProviders(<FloatingTouchpadShowcaseDemo />);
-    expect(zh.container.textContent).toContain(ZH[floatingTouchpadDocData.overview!.whenToUseKey]);
+    await waitFor(() => expect(zh.container.textContent).toContain(ZH[floatingTouchpadDocData.overview!.whenToUseKey]));
     zh.unmount();
     localStorage.setItem("zj-design-lang", "en");
 

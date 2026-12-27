@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AvatarDemo,
@@ -258,7 +258,7 @@ describe("Atoms examples and live DemoDoc integration", () => {
     await assertExamplesRenderParity(ALL_GROUPS.flatMap((g) => g.examples));
   }, 60_000);
 
-  it("keeps Badge Workbench hooks and gallery intact inside DemoDoc and renders all 5 routes EN/ZH", () => {
+  it("keeps Badge Workbench hooks and gallery intact inside DemoDoc and renders all 5 routes EN/ZH", async () => {
     const b = renderInDocProviders(<BadgeDemo />);
     const nav = assertDocShellRendered(badgeDocData, badgeExamples);
     expect(document.querySelectorAll("[data-workbench]")).toHaveLength(1);
@@ -289,7 +289,7 @@ describe("Atoms examples and live DemoDoc integration", () => {
       v.unmount();
       localStorage.setItem("zj-design-lang", "zh");
       const zh = renderInDocProviders(<Comp />);
-      expect(zh.container.textContent).toContain(ZH[doc.overview!.whenToUseKey]);
+      await waitFor(() => expect(zh.container.textContent).toContain(ZH[doc.overview!.whenToUseKey]));
       zh.unmount();
       localStorage.setItem("zj-design-lang", "en");
     }

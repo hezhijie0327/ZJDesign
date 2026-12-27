@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { cleanup, fireEvent } from "@testing-library/react";
+import { cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   anchorDocData,
@@ -290,7 +290,7 @@ describe("Navigation examples tsc, render parity and probe isolation", () => {
 });
 
 describe("Navigation DemoDoc live mount, EN/ZH, TOC hash and probe hooks", () => {
-  it("mounts canonical sections for all 9 routes with examples outside Workbench and preserves EN/ZH labels", () => {
+  it("mounts canonical sections for all 9 routes with examples outside Workbench and preserves EN/ZH labels", async () => {
     const cases: Array<{
       Comp: () => React.JSX.Element;
       doc: (typeof ALL_DOCS)[number];
@@ -318,7 +318,7 @@ describe("Navigation DemoDoc live mount, EN/ZH, TOC hash and probe hooks", () =>
       expect(zhH2.length).toBeGreaterThan(0);
       expect(zhH2).toContain(ZH["workbench.docSectionApi"] ?? ZH["workbench.docSectionPlayground"]);
       expect(zhH2).toContain(ZH["workbench.docSectionRelated"]);
-      expect(zhView.container.textContent).toContain(ZH[doc.overview!.whenToUseKey]);
+      await waitFor(() => expect(zhView.container.textContent).toContain(ZH[doc.overview!.whenToUseKey]));
       zhView.unmount();
       localStorage.setItem("zj-design-lang", "en");
     }

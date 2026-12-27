@@ -4,9 +4,9 @@ import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Home, type LucideIcon, Ro
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type DemoEntry, FLAT_DEMOS } from "./lib/demos.ts";
 import { CATEGORY_ICONS } from "./lib/groupIcons.ts";
+import { BASE_EN } from "./lib/i18n/baseEn.ts";
+import { BASE_ZH } from "./lib/i18n/baseZh.ts";
 import type { StringKey } from "./lib/i18n/en.ts";
-import { EN } from "./lib/i18n/en.ts";
-import { ZH } from "./lib/i18n/zh.ts";
 import { useT } from "./lib/i18n.tsx";
 import {
   CATEGORY_ORDER,
@@ -129,8 +129,8 @@ export function SidebarNav({ currentRoute, variant, onNavigate }: SidebarNavProp
           const hay = [
             item.entry.title,
             t(item.entry.titleKey),
-            EN[item.entry.titleKey] ?? "",
-            ZH[item.entry.titleKey] ?? "",
+            BASE_EN[item.entry.titleKey] ?? "",
+            BASE_ZH[item.entry.titleKey] ?? "",
             t(item.entry.descKey),
             ...(item.entry.components ?? []),
             ...item.tags,

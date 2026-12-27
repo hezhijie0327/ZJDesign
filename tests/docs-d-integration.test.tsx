@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { NoResults } from "@hezhijie0327/zjdesign/results";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { serializeCuratedSections } from "../playground/agent-docs/curated.ts";
 import { CliBannerDemo } from "../playground/src/demos/cli-banner.tsx";
@@ -691,18 +691,20 @@ describe("Integration DemoDoc rendering across all 9 routes and ZH/TOC contracts
     }
   }, 90_000);
 
-  it("renders ZH ExportActions/Dossier catalogs with language-neutral prop names/defaults and validates hash-safe TOC links", () => {
+  it("renders ZH ExportActions/Dossier catalogs with language-neutral prop names/defaults and validates hash-safe TOC links", async () => {
     localStorage.setItem("zj-design-lang", "zh");
     const { container } = renderWithDocProviders(<DossierSheetDemo />);
     const sections = expectedSections(dossierSheetViewDocData);
     expect([...container.querySelectorAll("[data-doc-section] > h2")].map((h) => h.textContent)).toEqual(
       sections.map((id) => ZH[`workbench.docSection${id[0]!.toUpperCase()}${id.slice(1)}` as StringKey]),
     );
-    for (const prop of dossierSheetViewDocData.api!.props) {
-      const row = container.querySelector(`[data-doc-prop="${prop.name}"]`) as HTMLElement;
-      expect(row.textContent).toContain(prop.defaultValue);
-      expect(row.textContent).toContain(ZH[prop.noteKey]);
-    }
+    await waitFor(() => {
+      for (const prop of dossierSheetViewDocData.api!.props) {
+        const row = container.querySelector(`[data-doc-prop="${prop.name}"]`) as HTMLElement;
+        expect(row.textContent).toContain(prop.defaultValue);
+        expect(row.textContent).toContain(ZH[prop.noteKey]);
+      }
+    });
     cleanup();
 
     localStorage.setItem("zj-design-lang", "en");

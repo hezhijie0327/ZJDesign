@@ -135,7 +135,7 @@ describe("TipTapEditor examples and live route", () => {
 
     localStorage.setItem("zj-design-lang", "zh");
     const zh = renderInDocProviders(<TipTapEditorDemo />);
-    expect(zh.container.textContent).toContain(ZH[tipTapEditorDocData.overview!.whenToUseKey]);
+    await waitFor(() => expect(zh.container.textContent).toContain(ZH[tipTapEditorDocData.overview!.whenToUseKey]));
     expect(zh.container.textContent).toContain(ZH["workbench.docSectionApi"]);
     zh.unmount();
     localStorage.setItem("zj-design-lang", "en");

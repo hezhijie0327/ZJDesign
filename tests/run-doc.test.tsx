@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, waitFor } from "@testing-library/react";
 import { ListTodo } from "lucide-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { debugPaneDocData, pingDotDocData, runHeaderDocData } from "../playground/src/demos/docs/runDocData.ts";
@@ -211,7 +211,7 @@ describe("Run-surface examples and DemoDoc routes", () => {
     await assertExamplesRenderParity([...runHeaderExamples, ...pingDotExamples, ...debugPaneExamples]);
   }, 60_000);
 
-  it("mounts all 3 routes in EN/ZH with TOC hash links, no-remount and cold alignment", () => {
+  it("mounts all 3 routes in EN/ZH with TOC hash links, no-remount and cold alignment", async () => {
     for (const [Comp, doc, ex] of [
       [RunHeaderDemo, runHeaderDocData, runHeaderExamples],
       [PingDotDemo, pingDotDocData, pingDotExamples],
@@ -223,7 +223,7 @@ describe("Run-surface examples and DemoDoc routes", () => {
       v.unmount();
       localStorage.setItem("zj-design-lang", "zh");
       const zh = renderInDocProviders(<Comp />);
-      expect(zh.container.textContent).toContain(ZH[doc.overview!.whenToUseKey]);
+      await waitFor(() => expect(zh.container.textContent).toContain(ZH[doc.overview!.whenToUseKey]));
       zh.unmount();
       localStorage.setItem("zj-design-lang", "en");
     }

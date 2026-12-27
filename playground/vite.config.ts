@@ -15,6 +15,25 @@ const src = (p: string) => fileURLToPath(new URL(`../src/${p}`, import.meta.url)
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), giscusThemeAssets(), agentDocsPlugin()],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              // Keep TipTap/ProseMirror, its input wrappers and CommandPalette in
+              // lazy chunks instead of colocating them with shared controls/icons
+              // (Popover, ArrowUpRight) that the landing shell imports statically.
+              name: "tiptap",
+              test: /src[\\/]editor[\\/]|[\\/]SearchBox[\\/]|[\\/]InlineEdit[\\/]|src[\\/]matter[\\/]CommandPalette[\\/]|node_modules[\\/](?:@tiptap|prosemirror|tiptap-markdown)/,
+              includeDependenciesRecursively: false,
+              priority: 20,
+            },
+          ],
+        },
+      },
+    },
+  },
   resolve: {
     alias: [
       { find: "@hezhijie0327/zjdesign/brand", replacement: src("brand/index.ts") },

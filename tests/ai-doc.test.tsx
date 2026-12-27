@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AiCallRowDemo,
@@ -330,7 +330,7 @@ describe("AI examples tsc/render parity and live DemoDoc routes", () => {
     await assertExamplesRenderParity(ALL_EXAMPLES);
   }, 60_000);
 
-  it("mounts all 6 AI routes in EN and ZH with TOC hash navigation and cold deep-link alignment", () => {
+  it("mounts all 6 AI routes in EN and ZH with TOC hash navigation and cold deep-link alignment", async () => {
     for (const [Comp, doc, ex] of [
       [AiOverviewDemo, aiOverviewDocData, undefined],
       [DecisionsCardDemo, decisionsDocData, decisionsExamples],
@@ -346,7 +346,7 @@ describe("AI examples tsc/render parity and live DemoDoc routes", () => {
 
       localStorage.setItem("zj-design-lang", "zh");
       const zh = renderInDocProviders(<Comp />);
-      expect(zh.container.textContent).toContain(ZH[doc.overview!.whenToUseKey]);
+      await waitFor(() => expect(zh.container.textContent).toContain(ZH[doc.overview!.whenToUseKey]));
       zh.unmount();
       localStorage.setItem("zj-design-lang", "en");
     }

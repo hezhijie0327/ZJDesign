@@ -26,8 +26,9 @@ import { ChevronRight, ListTree, RotateCcw, Search } from "lucide-react";
 import { Component, lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from "react";
 import { HomePage } from "./HomePage.tsx";
 import { FLAT_DEMOS, resolveRoute } from "./lib/demos.ts";
-import { EN, type StringKey } from "./lib/i18n/en.ts";
-import { ZH } from "./lib/i18n/zh.ts";
+import { BASE_EN } from "./lib/i18n/baseEn.ts";
+import { BASE_ZH } from "./lib/i18n/baseZh.ts";
+import type { StringKey } from "./lib/i18n/en.ts";
 import { useT } from "./lib/i18n.tsx";
 import {
   compareRouteOrder,
@@ -241,11 +242,11 @@ export function App() {
             ...new Set(
               [
                 entry.title,
-                EN[entry.titleKey],
-                ZH[entry.titleKey],
+                BASE_EN[entry.titleKey],
+                BASE_ZH[entry.titleKey],
                 t(catKey),
-                EN[catKey],
-                ZH[catKey],
+                BASE_EN[catKey],
+                BASE_ZH[catKey],
                 tier ?? "",
                 t(NAV_ROLE_LABEL_KEY[role]),
                 ...getRouteTags(r),

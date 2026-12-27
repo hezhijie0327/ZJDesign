@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { TableOfContents } from "@hezhijie0327/zjdesign/layout";
 import { Markdown, Streamdown } from "@hezhijie0327/zjdesign/markdown";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buttonExamples } from "../playground/src/demos/docs/buttonExamples.tsx";
 import { inputDocExamples } from "../playground/src/demos/docs/docsDFormsExamples.tsx";
@@ -462,16 +462,18 @@ describe("Markdown DemoDoc integration, skill non-regression and hash TOC", () =
     expect(ed.container.querySelector("[data-demo-doc]")).toBeNull();
   }, 60_000);
 
-  it("renders ZH parity on StreamdownDemo and preserves non-remount TOC replaceState behavior", () => {
+  it("renders ZH parity on StreamdownDemo and preserves non-remount TOC replaceState behavior", async () => {
     localStorage.setItem("zj-design-lang", "zh");
     const { container } = renderWithDocProviders(<StreamdownDemo />);
     const sections = expectedSections(streamdownDocData);
     expect([...container.querySelectorAll("[data-doc-section] > h2")].map((h) => h.textContent)).toEqual(
       sections.map((id) => ZH[`workbench.docSection${id[0]!.toUpperCase()}${id.slice(1)}` as StringKey]),
     );
-    for (const prop of streamdownDocData.api!.props) {
-      expect(container.querySelector(`[data-doc-prop="${prop.name}"]`)?.textContent).toContain(ZH[prop.noteKey]);
-    }
+    await waitFor(() => {
+      for (const prop of streamdownDocData.api!.props) {
+        expect(container.querySelector(`[data-doc-prop="${prop.name}"]`)?.textContent).toContain(ZH[prop.noteKey]);
+      }
+    });
     cleanup();
 
     localStorage.setItem("zj-design-lang", "en");

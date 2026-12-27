@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { MapResult } from "@hezhijie0327/zjdesign/results/map";
-import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadOptionalCuratedDocs } from "../playground/agent-docs/curated.ts";
 import { generateAgentDocs } from "../playground/agent-docs/generate.ts";
@@ -502,7 +502,7 @@ describe("Batch 4 route integration, TOC/hash deep links and EN/ZH", () => {
     }
   });
 
-  it("renders ZH headings and notes for lightweight dashboard doc with exact conditional section set", () => {
+  it("renders ZH headings and notes for lightweight dashboard doc with exact conditional section set", async () => {
     localStorage.setItem("zj-design-lang", "zh");
     window.location.hash = "#/data/dashboard-parts";
     const view = renderInProviders(<DashboardPrimitivesDemo />);
@@ -514,6 +514,6 @@ describe("Batch 4 route integration, TOC/hash deep links and EN/ZH", () => {
       ZH[DEMO_DOC_SECTION_TITLE_KEYS.related],
     ]);
     for (const h of h2s) expect(/[\u3400-\u9fff]/.test(h!)).toBe(true);
-    expect(view.container.textContent).toContain(ZH[dashboardPartsDocData.overview!.whenToUseKey]);
+    await waitFor(() => expect(view.container.textContent).toContain(ZH[dashboardPartsDocData.overview!.whenToUseKey]));
   });
 });

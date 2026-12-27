@@ -4,7 +4,7 @@
 
 import { CARD_TITLE, CARD_TITLE_SM, cn } from "@hezhijie0327/zjdesign/styles";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { useT } from "../lib/i18n.tsx";
+import { collectDocDomains, DocCatalogProvider, useT } from "../lib/i18n.tsx";
 import { CodePreview } from "./CodePreview.tsx";
 import { DemoDocToc, type DemoDocTocItem } from "./DemoDocToc.tsx";
 import { demoDocSectionHref, instantScrollToSection, resolveDocSectionFromHash } from "./demoDocSection.ts";
@@ -47,6 +47,28 @@ function DocSection({ id, children, className }: { id: DemoDocSectionId; childre
 }
 
 export function DemoDoc({ data, playground, examples, initialSection, className }: DemoDocProps) {
+  const domains = useMemo(
+    () =>
+      collectDocDomains(
+        data,
+        examples?.map((ex) => [ex.titleKey, ex.rationaleKey]),
+      ),
+    [data, examples],
+  );
+  return (
+    <DocCatalogProvider domains={domains}>
+      <DemoDocBody
+        className={className}
+        data={data}
+        examples={examples}
+        initialSection={initialSection}
+        playground={playground}
+      />
+    </DocCatalogProvider>
+  );
+}
+
+function DemoDocBody({ data, playground, examples, initialSection, className }: DemoDocProps) {
   const { t } = useT();
 
   const availableIds = useMemo<DemoDocSectionId[]>(() => {
