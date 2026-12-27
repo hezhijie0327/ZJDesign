@@ -33,28 +33,57 @@ import { Bell, BookOpen, Box, Compass, Home, MoreHorizontal, Settings } from "lu
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { ColorScales, CssVar } from "../lib/tokenScales.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import {
+  buttonGroupDocData,
+  carouselDocData,
+  chatHeaderDocData,
+  codeEditorDocData,
+  comboboxDocData,
+  consoleShellDocData,
+  imageSelectDocData,
+  serviceIconDocData,
+  tabBarDocData,
+} from "./docs/misc2DocData.ts";
+import {
+  buttonGroupDocExamples,
+  carouselDocExamples,
+  chatBitsDocExamples,
+  codeEditorDocExamples,
+  comboboxDocExamples,
+  consoleShellDocExamples,
+  imageSelectDocExamples,
+  mobileChromeDocExamples,
+  serviceIconDocExamples,
+} from "./docs/misc2Examples.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 export function AutoCompleteDemo() {
   const { t } = useT();
   const [value, setValue] = useState("");
   return (
-    <DemoCard>
-      <div className="max-w-sm">
-        <Combobox
-          label={t("demoTitle.misc2.autoComplete")}
-          onValueChange={(next) => setValue(next ?? undefined)}
-          placeholder={t("demo.misc2.autoCompletePh")}
-          suggestions={(q) =>
-            ["Button", "Breadcrumb", "Bubble", "Carousel", "Checkbox", "Combobox"]
-              .filter((name) => name.toLowerCase().includes(q.toLowerCase()))
-              .map((name) => ({ value: name, label: name }))
-          }
-          value={value ?? undefined}
-        />
-        <p className="mt-2 font-mono text-xs text-ink-3">{value || "—"}</p>
-      </div>
-    </DemoCard>
+    <DemoDoc
+      data={comboboxDocData}
+      examples={comboboxDocExamples}
+      playground={
+        <DemoCard>
+          <div className="max-w-sm">
+            <Combobox
+              label={t("demoTitle.misc2.autoComplete")}
+              onValueChange={(next) => setValue(next ?? undefined)}
+              placeholder={t("demo.misc2.autoCompletePh")}
+              suggestions={(q) =>
+                ["Button", "Breadcrumb", "Bubble", "Carousel", "Checkbox", "Combobox"]
+                  .filter((name) => name.toLowerCase().includes(q.toLowerCase()))
+                  .map((name) => ({ value: name, label: name }))
+              }
+              value={value ?? undefined}
+            />
+            <p className="mt-2 font-mono text-xs text-ink-3">{value || "—"}</p>
+          </div>
+        </DemoCard>
+      }
+    />
   );
 }
 
@@ -62,15 +91,21 @@ export function CodeEditorDemo() {
   const { t } = useT();
   const [code, setCode] = useState("const paper = true;\nconsole.log(paper);");
   return (
-    <DemoCard>
-      <CodeEditor
-        label={t("demoTitle.misc2.codeEditor")}
-        lang="typescript"
-        lineNumbers
-        onChange={setCode}
-        value={code}
-      />
-    </DemoCard>
+    <DemoDoc
+      data={codeEditorDocData}
+      examples={codeEditorDocExamples}
+      playground={
+        <DemoCard>
+          <CodeEditor
+            label={t("demoTitle.misc2.codeEditor")}
+            lang="typescript"
+            lineNumbers
+            onChange={setCode}
+            value={code}
+          />
+        </DemoCard>
+      }
+    />
   );
 }
 
@@ -78,81 +113,99 @@ export function ImageSelectDemo() {
   const { t } = useT();
   const [value, setValue] = useState<string | undefined>(undefined);
   return (
-    <DemoCard>
-      <ImageSelect
-        label={t("demoTitle.misc2.imageSelect")}
-        onValueChange={(next) => setValue(next ?? undefined)}
-        options={["/og-card.jpg", "/avatar.jpg"]}
-        value={value ?? undefined}
-      />
-    </DemoCard>
+    <DemoDoc
+      data={imageSelectDocData}
+      examples={imageSelectDocExamples}
+      playground={
+        <DemoCard>
+          <ImageSelect
+            label={t("demoTitle.misc2.imageSelect")}
+            onValueChange={(next) => setValue(next ?? undefined)}
+            options={["/og-card.jpg", "/avatar.jpg"]}
+            value={value ?? undefined}
+          />
+        </DemoCard>
+      }
+    />
   );
 }
 
 export function GroupsDemo() {
   const { t } = useT();
   return (
-    <DemoCard>
-      <div className="space-y-5">
-        <DemoRow>
-          <ButtonGroup variant="divided">
-            <IconButton label="bell">
-              <Bell className="size-4" />
-            </IconButton>
-            <IconButton label="settings">
-              <Settings className="size-4" />
-            </IconButton>
-            <IconButton label="compass">
-              <Compass className="size-4" />
-            </IconButton>
-          </ButtonGroup>
-        </DemoRow>
-        <DemoRow label={t("demo.misc2.buttonGroup")}>
-          <ButtonGroup>
-            <Button
-              variant="bare"
-              className="rounded-field px-3 py-2 text-control font-medium text-ink"
-              onClick={() => toast("day")}
-              type="button"
-            >
-              {t("demo.misc2.day")}
-            </Button>
-            <Button
-              variant="bare"
-              className="rounded-field px-3 py-2 text-control text-ink-2"
-              onClick={() => toast("week")}
-              type="button"
-            >
-              {t("demo.misc2.week")}
-            </Button>
-            <Button
-              variant="bare"
-              className="rounded-field px-3 py-2 text-control text-ink-2"
-              onClick={() => toast("month")}
-              type="button"
-            >
-              {t("demo.misc2.month")}
-            </Button>
-          </ButtonGroup>
-        </DemoRow>
-      </div>
-    </DemoCard>
+    <DemoDoc
+      data={buttonGroupDocData}
+      examples={buttonGroupDocExamples}
+      playground={
+        <DemoCard>
+          <div className="space-y-5">
+            <DemoRow>
+              <ButtonGroup variant="divided">
+                <IconButton label="bell">
+                  <Bell className="size-4" />
+                </IconButton>
+                <IconButton label="settings">
+                  <Settings className="size-4" />
+                </IconButton>
+                <IconButton label="compass">
+                  <Compass className="size-4" />
+                </IconButton>
+              </ButtonGroup>
+            </DemoRow>
+            <DemoRow label={t("demo.misc2.buttonGroup")}>
+              <ButtonGroup>
+                <Button
+                  variant="bare"
+                  className="rounded-field px-3 py-2 text-control font-medium text-ink"
+                  onClick={() => toast("day")}
+                  type="button"
+                >
+                  {t("demo.misc2.day")}
+                </Button>
+                <Button
+                  variant="bare"
+                  className="rounded-field px-3 py-2 text-control text-ink-2"
+                  onClick={() => toast("week")}
+                  type="button"
+                >
+                  {t("demo.misc2.week")}
+                </Button>
+                <Button
+                  variant="bare"
+                  className="rounded-field px-3 py-2 text-control text-ink-2"
+                  onClick={() => toast("month")}
+                  type="button"
+                >
+                  {t("demo.misc2.month")}
+                </Button>
+              </ButtonGroup>
+            </DemoRow>
+          </div>
+        </DemoCard>
+      }
+    />
   );
 }
 
 export function CarouselDemo() {
   const { t } = useT();
   return (
-    <DemoCard>
-      <Carousel
-        label={t("demoTitle.misc2.carousel")}
-        slides={[
-          <Statistic key="a" label={t("demo.misc2.slide1")} value="1" />,
-          <Statistic key="b" label={t("demo.misc2.slide2")} tone="accent" value="2" />,
-          <Statistic key="c" label={t("demo.misc2.slide3")} value="3" />,
-        ]}
-      />
-    </DemoCard>
+    <DemoDoc
+      data={carouselDocData}
+      examples={carouselDocExamples}
+      playground={
+        <DemoCard>
+          <Carousel
+            label={t("demoTitle.misc2.carousel")}
+            slides={[
+              <Statistic key="a" label={t("demo.misc2.slide1")} value="1" />,
+              <Statistic key="b" label={t("demo.misc2.slide2")} tone="accent" value="2" />,
+              <Statistic key="c" label={t("demo.misc2.slide3")} value="3" />,
+            ]}
+          />
+        </DemoCard>
+      }
+    />
   );
 }
 
@@ -197,16 +250,22 @@ export function TokensDemo() {
 export function ServiceIconDemo() {
   const { t } = useT();
   return (
-    <DemoCard>
-      <div className="flex flex-wrap items-center gap-5">
-        {["github", "wechat", "telegram", "discord", "cloudflare", "qq", "not-a-service"].map((service) => (
-          <span className="flex items-center gap-2 font-mono text-xs text-ink-2" key={service}>
-            <ServiceIcon service={service} /> {service}
-          </span>
-        ))}
-      </div>
-      <p className="mt-3 text-xs text-ink-3">{t("demo.misc2.serviceNote")}</p>
-    </DemoCard>
+    <DemoDoc
+      data={serviceIconDocData}
+      examples={serviceIconDocExamples}
+      playground={
+        <DemoCard>
+          <div className="flex flex-wrap items-center gap-5">
+            {["github", "wechat", "telegram", "discord", "cloudflare", "qq", "not-a-service"].map((service) => (
+              <span className="flex items-center gap-2 font-mono text-xs text-ink-2" key={service}>
+                <ServiceIcon service={service} /> {service}
+              </span>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-ink-3">{t("demo.misc2.serviceNote")}</p>
+        </DemoCard>
+      }
+    />
   );
 }
 
@@ -214,64 +273,76 @@ export function MobileChromeDemo() {
   const { t } = useT();
   const [tab, setTab] = useState("home");
   return (
-    <DemoCard>
-      <div className="mx-auto w-full max-w-sm overflow-hidden rounded-2xl border border-line">
-        <div className="bg-bg p-6">
-          <p className="text-center text-sm text-ink-2">{t("demo.misc2.mobileBody")}</p>
-        </div>
-        <SafeArea edges="bottom">
-          <TabBar
-            activeKey={tab}
-            items={[
-              { icon: <Home />, key: "home", label: t("demo.misc2.tabHome") },
-              { icon: <BookOpen />, key: "blog", label: t("demo.misc2.tabBlog") },
-              { icon: <Box />, key: "apps", label: t("demo.misc2.tabApps") },
-            ]}
-            onPick={setTab}
-          />
-        </SafeArea>
-      </div>
-    </DemoCard>
+    <DemoDoc
+      data={tabBarDocData}
+      examples={mobileChromeDocExamples}
+      playground={
+        <DemoCard>
+          <div className="mx-auto w-full max-w-sm overflow-hidden rounded-2xl border border-line">
+            <div className="bg-bg p-6">
+              <p className="text-center text-sm text-ink-2">{t("demo.misc2.mobileBody")}</p>
+            </div>
+            <SafeArea edges="bottom">
+              <TabBar
+                activeKey={tab}
+                items={[
+                  { icon: <Home />, key: "home", label: t("demo.misc2.tabHome") },
+                  { icon: <BookOpen />, key: "blog", label: t("demo.misc2.tabBlog") },
+                  { icon: <Box />, key: "apps", label: t("demo.misc2.tabApps") },
+                ]}
+                onPick={setTab}
+              />
+            </SafeArea>
+          </div>
+        </DemoCard>
+      }
+    />
   );
 }
 
 export function ConsoleDemo() {
   const { t } = useT();
   return (
-    <DemoCard>
-      <div className="space-y-6">
-        <SectionHeading
-          description={t("demo.misc2.consoleDesc")}
-          eyebrow="console"
-          title={t("demo.misc2.consoleTitle")}
-          variant="plain"
-        />
-        <Tabs
-          ariaLabel={t("demo.misc2.consoleTitle")}
-          onSelect={() => {}}
-          selected="runs"
-          tabs={[
-            { id: "runs", label: t("demo.misc2.tabRuns") },
-            { id: "models", label: t("demo.misc2.tabModels") },
-            { id: "keys", label: t("demo.misc2.tabKeys") },
-          ]}
-        />
-        <LabelWithKey keys={["Ctrl", "K"]} label={t("demo.misc2.consoleSearch")} />
-        <ProgressBar />
-        <div className="max-w-md">
-          <ConsoleShell
-            as="div"
-            activeId="runs"
-            nav={[
-              { icon: <Home className="size-4" />, id: "runs", label: t("demo.misc2.tabRuns") },
-              { icon: <Settings className="size-4" />, id: "keys", label: t("demo.misc2.tabKeys") },
-            ]}
-          >
-            <PageSkeleton />
-          </ConsoleShell>
-        </div>
-      </div>
-    </DemoCard>
+    <DemoDoc
+      data={consoleShellDocData}
+      examples={consoleShellDocExamples}
+      playground={
+        <DemoCard>
+          <div className="space-y-6">
+            <SectionHeading
+              description={t("demo.misc2.consoleDesc")}
+              eyebrow="console"
+              title={t("demo.misc2.consoleTitle")}
+              variant="plain"
+            />
+            <Tabs
+              ariaLabel={t("demo.misc2.consoleTitle")}
+              onSelect={() => {}}
+              selected="runs"
+              tabs={[
+                { id: "runs", label: t("demo.misc2.tabRuns") },
+                { id: "models", label: t("demo.misc2.tabModels") },
+                { id: "keys", label: t("demo.misc2.tabKeys") },
+              ]}
+            />
+            <LabelWithKey keys={["Ctrl", "K"]} label={t("demo.misc2.consoleSearch")} />
+            <ProgressBar />
+            <div className="max-w-md">
+              <ConsoleShell
+                as="div"
+                activeId="runs"
+                nav={[
+                  { icon: <Home className="size-4" />, id: "runs", label: t("demo.misc2.tabRuns") },
+                  { icon: <Settings className="size-4" />, id: "keys", label: t("demo.misc2.tabKeys") },
+                ]}
+              >
+                <PageSkeleton />
+              </ConsoleShell>
+            </div>
+          </div>
+        </DemoCard>
+      }
+    />
   );
 }
 
@@ -394,34 +465,40 @@ export function AwesomeDemo() {
 export function ChatBitsDemo() {
   const { t } = useT();
   return (
-    <DemoCard>
-      <div className="space-y-5">
-        <DemoRow label="LoadingDots">
-          <LoadingDots />
-        </DemoRow>
-        <DemoRow label={t("demo.misc2.chatHeader")}>
-          <div className="overflow-hidden rounded-card border border-line">
-            <ChatHeader
-              icon={
-                <span
-                  aria-hidden="true"
-                  className="grid size-9 place-items-center rounded-full bg-accent-soft text-accent"
-                >
-                  <Box className="size-4" />
-                </span>
-              }
-              status={t("demo.chat.badgeLive")}
-              subtitle="glm-4.7-flash · context 12k"
-              title={t("demo.misc2.chatTitle")}
-              actions={
-                <IconButton label={t("demo.chat.more")}>
-                  <MoreHorizontal aria-hidden="true" className="size-4" />
-                </IconButton>
-              }
-            />
+    <DemoDoc
+      data={chatHeaderDocData}
+      examples={chatBitsDocExamples}
+      playground={
+        <DemoCard>
+          <div className="space-y-5">
+            <DemoRow label="LoadingDots">
+              <LoadingDots />
+            </DemoRow>
+            <DemoRow label={t("demo.misc2.chatHeader")}>
+              <div className="overflow-hidden rounded-card border border-line">
+                <ChatHeader
+                  icon={
+                    <span
+                      aria-hidden="true"
+                      className="grid size-9 place-items-center rounded-full bg-accent-soft text-accent"
+                    >
+                      <Box className="size-4" />
+                    </span>
+                  }
+                  status={t("demo.chat.badgeLive")}
+                  subtitle="glm-4.7-flash · context 12k"
+                  title={t("demo.misc2.chatTitle")}
+                  actions={
+                    <IconButton label={t("demo.chat.more")}>
+                      <MoreHorizontal aria-hidden="true" className="size-4" />
+                    </IconButton>
+                  }
+                />
+              </div>
+            </DemoRow>
           </div>
-        </DemoRow>
-      </div>
-    </DemoCard>
+        </DemoCard>
+      }
+    />
   );
 }

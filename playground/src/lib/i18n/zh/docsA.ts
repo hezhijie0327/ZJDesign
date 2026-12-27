@@ -1187,4 +1187,602 @@ export const zhDocsA = {
   "demo.docsA.dlExVariantPrecedenceTitle": "variant 优先于旧 size 参数",
   "demo.docsA.dlExVariantPrecedenceWhy":
     '同时传 size="solid" 与 variant="outline" 直观验证 face = variant ?? size 采用 outline 皮肤——帮助旧调用迁移到 variant。',
+  "demo.docsA.comboWhen":
+    "本页展示的是 Combobox 通过 suggestions 回调实现的联想输入模式（静态 options 模式的主页在 controls/combobox）。当用户需要在真实原生 <input role=combobox> 中键入并提交候选项（或可选自由文本）时使用 Combobox——注意 onValueChange 在“提交”时触发，而不是每次按键都触发。",
+  "demo.docsA.comboVarSugg":
+    "联想模式：suggestions(text) 以当前键入文本调用，返回值原样作为列表（不再内部二次过滤）——过滤由你的回调完成。不要同时传 options 与 suggestions（列表以 suggestions 为准）。",
+  "demo.docsA.comboVarOptions":
+    "静态模式（不传 suggestions）：Combobox 在 text 非空时自行按 label 不区分大小写包含匹配过滤 options（label 非字符串时按 value）。",
+  "demo.docsA.comboVarFree":
+    "焦点移出输入框与列表时，非空文本（先 trim）作为新值提交；否则未提交的文本在失焦时被丢弃恢复为已提交值。",
+  "demo.docsA.comboVarCache":
+    "labelCache 会记住曾经出现过的选项 label，因此即使后续 suggestions(text) 不再返回该项，已提交的值仍能显示对应文字标签。",
+  "demo.docsA.comboPropLabel":
+    "写入原生 <input role=combobox> 的 aria-label，同时作为弹层 role=listbox 的 aria-label。",
+  "demo.docsA.comboPropOptions": "静态候选列表（由 suggestions 驱动列表时请省略）。同时用于填充 label 缓存。",
+  "demo.docsA.comboPropSuggestions":
+    "以内部键入状态 text 作为 query 调用（注意不是已提交 value）。返回已过滤好的候选项——组件原样渲染不过滤。",
+  "demo.docsA.comboPropValue":
+    "受控已提交值（current = value ?? inner）。外部改变 value 时 useEffect 清空 text 并重置 active——显示时取 labelCache 中的字符串标签。",
+  "demo.docsA.comboPropDefaultValue": '非受控初始已提交值（内部 inner 初始化为 defaultValue ?? ""）。',
+  "demo.docsA.comboPropOnValueChange":
+    "只在 commit(option) 内触发——即点选候选项、回车选中或 allowFreeText 失焦提交时——每次按键不会触发。需要逐键查询回调时请改用 SearchBox。",
+  "demo.docsA.comboPropAllowFreeText": "允许在失焦时提交用户键入的非空自由文本（省略/false 时失焦丢弃未提交输入）。",
+  "demo.docsA.comboPropOnPick":
+    "在 commit 内紧跟 onValueChange 之后调用——候选项选中与自由文本失焦提交两条路径都会经过 commit，因此两者都会触发 onPick。",
+  "demo.docsA.comboPropPlaceholder": "原生 input 的 placeholder 属性。",
+  "demo.docsA.comboPropDisabled": "设置原生 disabled 与 opacity-40 样式，并阻止聚焦展开与键盘交互。",
+  "demo.docsA.comboPropInvalid": "应用 INPUT_INVALID 与聚焦危险边框/光环类，并设置 aria-invalid=true。",
+  "demo.docsA.comboPropId":
+    '原生 input 的 DOM id（默认 useId 生成）；列表 id 派生为 inputId + "-listbox"。可配合 <Field htmlFor> 或原生 <label htmlFor>。',
+  "demo.docsA.comboPropClassName": '通过 cn("relative inline-flex w-full", className) 合并到外层 span 容器。',
+  "demo.docsA.comboInhNativeInput":
+    '输入框是原生 <input type="text" role="combobox" aria-autocomplete="list" aria-haspopup="listbox">——属于包内受许可的原生 input 例外（APG combobox 专用）。',
+  "demo.docsA.comboInhPopover":
+    '下拉列表由 elements/Popover 承载（align="start"、matchAnchorWidth、variant="strong"、max-h-64 p-1），内部 role=listbox 包裹 bare Button role=option 行（MENU_ROW 片段，高亮行 bg-accent-soft text-accent）。',
+  "demo.docsA.comboBehKeyboard":
+    "键盘模型（带 IME 组合态守卫 isComposing || keyCode === 229）：ArrowDown 打开并向下移动高亮（到末项收敛不循环）；ArrowUp 向上退回到 -1（不循环到底部）；Enter 选中 filtered[active]——当 active 为 -1 且处于展开态时选中 filtered[0]（第一项建议！）；Escape 关闭、清空 text 并重置 active。",
+  "demo.docsA.comboBehAriaExpanded":
+    "aria-expanded、aria-controls 与 Popover open 都以 open && filtered.length > 0 为前提——suggestions 返回空数组时列表根本不展开。聚焦时（未禁用）打开列表；选项行 onMouseDown 阻止 blur 并执行提交。",
+  "demo.docsA.comboBehFreeBlur":
+    "blur 处理忽略移入组件根节点或列表内部的焦点移动；其余失焦将 text.trim() 作为 free——allowFreeText 且非空时以 focusBack=false 提交（不把焦点抢回输入框干扰失焦），否则清空 text/active 并关闭。",
+  "demo.docsA.comboMatSummary":
+    "h-10 原生 input 使用 INPUT 内嵌纸面外壳，下拉候选使用强玻璃 Popover 与 MENU_ROW 选项行。",
+  "demo.docsA.comboMatInput":
+    "INPUT h-10 w-full 基础壳加 INPUT_IDLE（invalid 时改 INPUT_INVALID 危险聚焦环），禁用时加 opacity-40。",
+  "demo.docsA.comboMatRow":
+    "选项行使用 MENU_ROW，高亮态为 bg-accent-soft text-accent（与 Dropdown 的 bg-surface-2/60 不同）。",
+  "demo.docsA.comboMatNote": "以上四个片段均由 Combobox.tsx 从 styles/fragments.ts 直接导入。",
+  "demo.docsA.comboRelCombobox": "Combobox 规范主页，讲解基于静态 options 的选择。",
+  "demo.docsA.comboRelDropdown": "用户只能从既有选项中点选（不允许自由键入）时改用按钮触发的 Dropdown。",
+  "demo.docsA.comboRelSearch": "每次键入都回调字符串 onChange、带提交与建议浮层的 TipTap 搜索框。",
+  "demo.docsA.comboRelSelect": "不支持自由键入的标准表单下拉选择 Select。",
+  "demo.docsA.comboExTypeaheadDirectoryTitle": "联想建议与提交回调",
+  "demo.docsA.comboExTypeaheadDirectoryWhy":
+    "suggestions 每次键入过滤名称池，而 onValueChange/onPick 只在选中候选项时触发，输入框显示已提交标签。",
+  "demo.docsA.comboExFreeTextCommitTitle": "失焦提交自由文本",
+  "demo.docsA.comboExFreeTextCommitWhy":
+    "allowFreeText 让输入框在焦点移出控件时把去空格后的文本通过 onValueChange 提交，同时仍提供静态候选项。",
+  "demo.docsA.ceWhen":
+    "用于带等宽字体、可选行号槽和语言标签的轻量纯文本代码缓冲区（配置片段、查询语句、短脚本字段）。底层是原生 <textarea>（不是 TipTap，不支持富文本也不做语法着色）——只读高亮代码用 CodeCard，富文本 Markdown 编辑用 TipTapEditor。",
+  "demo.docsA.ceVarLine":
+    "渲染 aria-hidden 的 w-11 行号列（1..N），通过 translateY 变换跟随 textarea 的 scrollTop 同步滚动。",
+  "demo.docsA.ceVarLang": "可选顶部标签栏，在 CODE_CHIP 徽章中显示 lang——lang 为空时整条头部不渲染。",
+  "demo.docsA.ceVarMinH":
+    "内联 style minHeight 覆盖（CSS 长度字符串）——省略时 textarea 仍有默认 min-h-40（10rem）工具类。",
+  "demo.docsA.ceVarCtrl":
+    '当 value !== undefined 时为受控（忽略内部 inner）；否则为非受控并以 defaultValue ?? "" 初始化。onChange 回传字符串。',
+  "demo.docsA.cePropLabel": "写入原生 <textarea> 的 aria-label——务必提供有语义的字段标签。",
+  "demo.docsA.cePropValue": "受控文本内容（current = value ?? inner）。受控编辑时与 onChange 一起传入。",
+  "demo.docsA.cePropDefaultValue":
+    '非受控初始文本——存入内部 inner 状态（初始 defaultValue ?? ""），textarea 的 value 始终读取 current。',
+  "demo.docsA.cePropOnChange": "每次编辑以 event.target.value 字符串回调；当 value 属性未传时同时更新内部 inner。",
+  "demo.docsA.cePropLang": "顶部标签栏内 CODE_CHIP 显示的文字——纯视觉标识，不触发语法高亮引擎。",
+  "demo.docsA.cePropLineNumbers":
+    '为真值时挂载行号槽——行数为 (current || "\\n").split("\\n").length（空文本也显示第 1 行）。',
+  "demo.docsA.cePropMinHeight": "设置时写入内联 CSS minHeight 样式（内联样式优先级高于 min-h-40 类）。",
+  "demo.docsA.cePropDisabled": "设置 textarea 的原生 disabled 属性。",
+  "demo.docsA.cePropClassName": "通过 cn() 合并到外层容器 div（含圆角描边 bg-code-bg 与 focus-within 边框加深）。",
+  "demo.docsA.cePropRef":
+    "React 19 ref 属性，通过 setTextareaRef 与内部 textareaRef 组合（同时支持回调 ref 和 ref 对象）。",
+  "demo.docsA.ceInhNativeTextarea":
+    'CodeEditor 是包内 3 个受许可原生 <textarea> 实现之一——纯等宽编辑面，固定 spellCheck={false} 与 wrap="off"（关闭软换行）。',
+  "demo.docsA.ceInhTabKey":
+    "CodeEditor 未绑定把 Tab 转为插入空格的自定义处理——按 Tab 遵循浏览器默认行为移动焦点（不同于重型 IDE 编辑器）。",
+  "demo.docsA.ceBehScrollSync":
+    "行号同步滚动不触发 React 重渲染：textarea onScroll 直接写内部行号容器 style.transform 为 translateY(-scrollTop)，外层行号槽以 overflow-hidden 裁剪。",
+  "demo.docsA.ceBehGutterBox":
+    "行号外槽样式为 w-11、不可选中、overflow-hidden、右侧分隔线、右对齐等宽 text-xs leading-6，内层 px-2 py-3——leading-6 与 textarea 行高一致保证逐行对齐。",
+  "demo.docsA.ceMatSummary":
+    "使用随主题档位变化的代码底色令牌（bg-code-bg 与 text-code-fg）与细描边——扁平内嵌代码容器。",
+  "demo.docsA.ceMatChip":
+    "顶部可选标签栏的语言徽章片段：rounded bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-ink-2。",
+  "demo.docsA.ceMatNote": "CODE_CHIP 是 CodeEditor.tsx 唯一引入的片段；输入区与行号字体使用内联 font-mono 工具类。",
+  "demo.docsA.ceRelSearch": "需要富文本序列化或单行提交语义时改用基于 TipTap 的 SearchBox。",
+  "demo.docsA.ceRelTextarea": "普通表单多行文本（非等宽代码场景）请用 Textarea。",
+  "demo.docsA.ceRelCodeCard": "只读语法高亮输出请用 CodeCard（经 markdown 代码块岛屿展示）。",
+  "demo.docsA.ceExControlledGutterTitle": "受控缓冲区配行号槽",
+  "demo.docsA.ceExControlledGutterWhy":
+    "受控 value/onChange 搭配 lineNumbers 与 lang 标签——键入实时更新缓冲文本与外部行数读数。",
+  "demo.docsA.ceExSqlUncontrolledTitle": "非受控 SQL 输入缓冲",
+  "demo.docsA.ceExSqlUncontrolledWhy":
+    '省略 value 传 defaultValue 即为非受控模式，lang="sql" 与 minHeight 自定义行高由组件应用到内联样式。',
+  "demo.docsA.isWhen":
+    "用于在固定预设图片瓦片与上传本地文件瓦片之间选择封面或头像——回调返回所选图片 URL（或本地文件生成的 object URL），并支持一键清空为 null。不需要预设瓦片的纯文件上传表单请用 Upload。",
+  "demo.docsA.isVarOptions":
+    "固定图片 URL 字符串数组，渲染为 64px（size-16）的 radio 瓦片并内嵌 <Image> 缩略图；其后始终跟随上传瓦片。",
+  "demo.docsA.isVarUpload":
+    '虚线上传按钮触发隐藏的 <input type="file" accept="image/*">——选中的文件经 URL.createObjectURL(file) 生成地址传给 onValueChange。',
+  "demo.docsA.isVarClear": "仅当当前值非空时出现——点击调用 pick(null)，回调参数是 null（不是 undefined）。",
+  "demo.docsA.isPropLabel":
+    '根节点 role=radiogroup 的 aria-label，同时用作上传按钮的 aria-label 与 title（label ?? t("imageselect.upload")）。',
+  "demo.docsA.isPropValue":
+    "受控所选图片地址（current = value ?? inner）。受控时 pick() 不改内部 inner——宿主必须在 onValueChange 中回写 value。",
+  "demo.docsA.isPropDefaultValue": "非受控初始选中地址（内部 inner 以 useState(defaultValue) 初始化）。",
+  "demo.docsA.isPropOnValueChange":
+    "选中瓦片或上传文件时回调字符串 src，清空时回调 null——类型为 string | null，处理函数需兼容 null。",
+  "demo.docsA.isPropOptions":
+    "按顺序排列的预设图片地址。URL 应唯一（内部以 src 作 key）。省略或传空数组即为“仅上传”模式（上传瓦片仍显示）。",
+  "demo.docsA.isPropDisabled": "同时禁用选项按钮、上传按钮、文件 input 与清除 IconButton，且 pick() 直接提前返回。",
+  "demo.docsA.isPropClassName": '通过 cn("flex flex-wrap items-center gap-2", className) 合并到外层 radiogroup 容器。',
+  "demo.docsA.isInhImageAtom":
+    '选项瓦片在 bare Button 内渲染包内 <Image alt="" fade={false}> 原子——预设图加载失败时在瓦片内优雅回退，不破坏网格几何。',
+  "demo.docsA.isInhFileInput":
+    '隐藏文件 input 带 sr-only 与 tabIndex={-1}，读取 files[0] 后把 value 重置为 ""——连续选择同一个文件两次也会触发 onChange；上传按钮通过 fileRef.click() 打开文件选择器。',
+  "demo.docsA.isBehRadioKeys":
+    "方向键按选项数取模循环（ArrowRight/Down 前进 1，ArrowLeft/Up 后退 1 并处理负数取模），Home 跳到首项、End 跳到末项——移动时同时调用 pick(src) 选中并聚焦对应 radio 按钮（漫游 tabIndex）。",
+  "demo.docsA.isBehObjectUrls":
+    "Object URL 生命周期提醒：组件用 URL.createObjectURL(file) 创建 blob 地址但自身不调用 revokeObjectURL——频繁上传大图的长驻应用请在宿主侧妥善回收 object URL。",
+  "demo.docsA.isRelUpload": "不带预设图片瓦片、面向通用文件上传的上传控件。",
+  "demo.docsA.isRelInput": "用户手动粘贴图片链接时可搭配普通 URL 输入框。",
+  "demo.docsA.isRelImage": "预设瓦片内部负责缩略图与失败回退的 Image 原子组件。",
+  "demo.docsA.isExPresetMarksTitle": "受控预设封面选择",
+  "demo.docsA.isExPresetMarksWhy":
+    "本地预设 SVG 地址配合受控 value 与 onValueChange；选中瓦片显示琥珀描边光环，方向键支持漫游选择。",
+  "demo.docsA.isExDefaultClearTitle": "非受控默认值与清空回调",
+  "demo.docsA.isExDefaultClearWhy": "只传 defaultValue 为非受控预选；清除按钮移除选择并以 null 回调 onValueChange。",
+  "demo.docsA.bgWhen":
+    "用于把相关按钮在视觉上组合成一条融合胶囊或组合条（工具栏图标组、分段式动作组、裸按钮组）。ButtonGroup 只是纯视觉容器：选中态、点击状态完全由子级 Button/IconButton 的 props 决定。旧名 ActionIconGroup 已退役。",
+  "demo.docsA.bgVarJoined":
+    "默认解析变体：在 GROUP_SHELL 上把子元素融合成一条——清除子级边框、阴影与侧边圆角，只保留首尾外侧大圆角（最适合药丸形 Button）。",
+  "demo.docsA.bgVarDivided":
+    "GROUP_SHELL 描边胶囊配 divide-x 分隔线与子级横向微调内边距——保留内部 IconButton 的圆形外观（适合纯图标按钮组）。",
+  "demo.docsA.bgVarBare": "纯 inline-flex items-center gap-2 行容器，不带 GROUP_SHELL 外框——只做按钮间距分组的裸行。",
+  "demo.docsA.bgVarLegacy":
+    '旧布尔参数 joined 将 joined === false 映射为 "bare"、其余映射为 "joined"——只要传了 variant 就以 variant 为准。',
+  "demo.docsA.bgPropChildren":
+    "按变体排布的子按钮（Button 或 IconButton 原子组件）。ButtonGroup 不通过 cloneElement 注入属性——子元素保留自己的 props 与类。",
+  "demo.docsA.bgPropVariant":
+    '视觉变体——按 variant ?? (joined === false ? "bare" : "joined") 解析，因此省略 variant 时实际生效值为 "joined"。',
+  "demo.docsA.bgPropJoined": "历史布尔别名——新代码请直接用 variant 指定三档外观。",
+  "demo.docsA.bgPropClassName": "合并到对应变体的容器 div 上（同时保留该变体的 GROUP_SHELL 或裸 flex 类）。",
+  "demo.docsA.bgInhNoRole":
+    '渲染普通 <div>（不添加 role="group"，也不做漫游 tabindex）——各子按钮保留原生 button 语义与独立 Tab 停靠位。',
+  "demo.docsA.bgInhChildSelectors":
+    "joined 变体用任意选择器覆盖直接子元素：[&>*]:rounded-none、border-0、shadow-none，并给首尾子元素加 rounded-s-full / rounded-e-full——若子级外包了额外 div，选择器会作用在那个 div 而非内部按钮上。",
+  "demo.docsA.bgBehResolutionOrder":
+    '精确优先级代码为 variant ?? (joined === false ? "bare" : "joined")——即使同时传 joined={false}，只要显式传了 variant 就严格按 variant 渲染。',
+  "demo.docsA.bgBehDivRule":
+    "divided 分支的分隔线来自 GROUP_SHELL 外层上的 Tailwind divide 工具类；由于该分支不加 [&>*]:rounded-none，内部 IconButton 保持原生圆形。",
+  "demo.docsA.bgMatSummary":
+    "joined 与 divided 基于 GROUP_SHELL（rounded-full 描边 bg-surface 胶囊、带 p-0.5 与 shadow-card）；bare 完全不用外壳。",
+  "demo.docsA.bgMatShell": "外壳片段：rounded-full border border-line bg-surface p-0.5 shadow-card。",
+  "demo.docsA.bgMatNote":
+    "GROUP_SHELL 由 ButtonGroup.tsx 从 styles/fragments.ts 导入；bare 变体仅用内联 flex 与 gap-2 工具类。",
+  "demo.docsA.bgRelButton": "放进 joined 或 bare 组合条中的药丸按钮。",
+  "demo.docsA.bgRelIconBtn": '圆形纯图标按钮——搭配 variant="divided" 可保持圆形不被压扁。',
+  "demo.docsA.bgRelSegmented":
+    "当按钮组表达互斥的选中值（需要 role=radiogroup 与 aria-checked 语义）时改用 Segmented。",
+  "demo.docsA.bgExToolbarIconsTitle": "divided 图标工具栏组",
+  "demo.docsA.bgExToolbarIconsWhy":
+    'variant="divided" 在一个 GROUP_SHELL 内排列三个圆形 IconButton 并以细线分隔——每个 IconButton 都需 label 无障碍名。',
+  "demo.docsA.bgExJoinedPillsTitle": "joined 融合动作胶囊",
+  "demo.docsA.bgExJoinedPillsWhy": "省略 variant 默认解析为 joined 并压平子按钮侧边圆角——当前激活项由宿主状态类高亮。",
+  "demo.docsA.carWhen":
+    "用于整宽横向吸附滑动的轮播内容（精选卡片、图集、引导页块）——原生横向滚动吸附加可选悬浮前后箭头。建议保持适量页数，并让单页内容适配整宽格子。",
+  "demo.docsA.carVarSlides":
+    "ReactNode 幻灯片数组——每一页都被包进强制 w-full shrink-0 snap-center 的格子中（每个视口格子放一页）。",
+  "demo.docsA.carVarArrows":
+    '悬浮的前后翻页 IconButton（size="sm"，size-8 圆盘，bg-surface 描边带 shadow-pop）位于首尾两侧垂直居中处。',
+  "demo.docsA.carVarNoArrows":
+    "当 noArrows 为真值或 slides.length < 2 时完全不渲染箭头——只有 1 页的轮播也不会画一对禁用箭头。",
+  "demo.docsA.carPropSlides":
+    "按顺序渲染的幻灯片节点数组（内部以 key={i} 包裹）；数组长度决定末页时下一页按钮的禁用状态。",
+  "demo.docsA.carPropLabel": '外层 role="region" aria-roledescription="carousel" 的无障碍名称——请描述轮播内容主题。',
+  "demo.docsA.carPropNoArrows": "纯滑动/滚动模式：隐藏翻页箭头，但保留滚动吸附与当前页码计算。",
+  "demo.docsA.carPropClassName": "通过 cn() 合并到外层 relative 的轮播 region 容器。",
+  "demo.docsA.carInhRoles":
+    "无障碍结构：外层 div 为 role=region、aria-roledescription=carousel；每页包裹 div 带 aria-roledescription=slide 与 aria-label 为 序号 / 总数。",
+  "demo.docsA.carInhIconsRtl":
+    '箭头图标为 ChevronLeft / ChevronRight 并带 rtl:-scale-x-100 在从右向左语言下镜像翻转；按钮 label 取包内国际化 t("carousel.prev") 与 t("carousel.next")。',
+  "demo.docsA.carBehNearest":
+    "当前页码跟随真实滚动位置：onScroll 调用 nearestIndex 测量各子格子中心到滚动容器中心的距离取最小值，并仅在变化时更新 state（避免无效重渲染）。",
+  "demo.docsA.carBehGoToInstant":
+    '点击箭头调用 goTo(index ± 1)：先把目标页码收敛到 0..slides.length-1 并立即 setIndex，再用 el.scrollTo 以 behavior: "instant" 滚动——跳转是即时的而非平滑动画。到达首尾时对应按钮带原生 disabled 与 opacity-30。',
+  "demo.docsA.carBehCellBox":
+    "滚动容器强制直接子项具备整宽不收缩、snap-center 居中、最小高 min-h-24 与 flex 居中，自身带 snap-x snap-mandatory、gap-4、pb-1 并隐藏滚动条。",
+  "demo.docsA.carMatSummary": "滚动轨道本身不加卡片外框——幻灯片自带内容外观，仅悬浮翻页圆盘浮在画面之上。",
+  "demo.docsA.carMatScroll": "滚动条隐藏片段（[scrollbar-width:none] 及 webkit 伪元素隐藏）应用于横向滚动容器。",
+  "demo.docsA.carMatArrows":
+    "箭头 IconButton 用 bg-surface、border-line、text-ink-2 与 shadow-pop（悬停 bg-surface-2）——纸面圆盘而非玻璃或深色圆盘。",
+  "demo.docsA.carMatNote":
+    "SCROLLBAR_NONE 由 Carousel.tsx 从 styles/fragments.ts 导入；翻页圆盘样式为 IconButton 上的内联工具类。",
+  "demo.docsA.carRelLightbox": "当轮播中的图片缩略图需要打开全屏大图查看器时配合 Lightbox。",
+  "demo.docsA.carRelStat": "适合作为单页幻灯片内容的指标卡片块。",
+  "demo.docsA.carRelTabs": "需要在带文字标签的面板间直接跳转而非滑动翻页时改用 Tabs。",
+  "demo.docsA.carExKpiSlidesTitle": "三页整宽吸附轮播配箭头",
+  "demo.docsA.carExKpiSlidesWhy":
+    "前后悬浮箭头在首尾边界自动收敛：到达最后一页后下一页按钮禁用，离开首页后上一页按钮启用。",
+  "demo.docsA.carExNoArrowsTitle": "纯滑动模式（noArrows）",
+  "demo.docsA.carExNoArrowsWhy": "noArrows 去掉两个箭头按钮，但完整保留滚动吸附以及 region/slide 无障碍标签。",
+  "demo.docsA.svcWhen":
+    "用于按服务 key（如 github、telegram、cloudflare）渲染小型品牌/服务图标（集成列表、服务商标识、引擎来源），不必在业务侧手动引入品牌图标包。未注册的 key 自动回退为通用盒子图标。",
+  "demo.docsA.svcVarKnown":
+    "内置注册表 SERVICES 共 14 个键：auth0、authelia、authentik、cloudflare、discord、gitea、github、google-chat、line、nextauth、qq、telegram、wechat、weibo，使用 simple-icons 品牌图形。",
+  "demo.docsA.svcVarCase":
+    '查找走 SERVICES[service.toLowerCase()]——"GitHub" 与 "github" 命中同一图标，aria-label 保留传入原始字符串。',
+  "demo.docsA.svcVarUnknown":
+    "未注册的 key（如 slack 或自定义服务名）渲染 Lucide Box 图标（带 aria-label={service} 与 text-ink-3），绝不报错或空白。",
+  "demo.docsA.svcPropService": "服务注册表 key（查找时转小写）。已知键映射品牌 SVG，其他值渲染通用 Box 回退。",
+  "demo.docsA.svcPropSize":
+    "像素尺寸：已知品牌图标通过 style={{ width: size, height: size }} 设定；回退 Lucide Box 接收 size={size} 属性。",
+  "demo.docsA.svcPropClassName": "已知图标合并在外层 span 上；未知回退时合并到 Box svg 元素本身的类名中。",
+  "demo.docsA.svcInhSimpleIcons":
+    "品牌图形来自包内部引用的 @icons-pack/react-simple-icons——使用 ServiceIcon 时业务侧无需直接依赖或导入该图标包。",
+  "demo.docsA.svcInhBoxRole":
+    '两种分支的无障碍结构略有不同：已知图标外层包 <span role="img" aria-label={service}>；回退分支直接在 <Box aria-label={service}> svg 上给 aria-label。',
+  "demo.docsA.svcInhLobeNames":
+    "注册表 key 沿用存在 simple-icons 图标的服务命名集合（源码注释说明部分上游缺失品牌如 slack/zitadel 会回退到通用 Box 图标）。",
+  "demo.docsA.svcBehShrinkZero":
+    "两个分支都带 shrink-0——flex 行内文字再长也不会把方形图标压扁，相邻服务名文字可用 truncate 截断。",
+  "demo.docsA.svcRelFavicon": "需要按网站域名渲染任意站点图标而非固定服务品牌时用 Favicon。",
+  "demo.docsA.svcRelBadge": "在集成服务列表行中把服务图标与状态 Badge 搭配使用。",
+  "demo.docsA.svcRelList": "ServiceIcon 非常适合放在 List 行数据的 leading 前置插槽中。",
+  "demo.docsA.svcExKnownBrandsTitle": "已注册的服务品牌图标",
+  "demo.docsA.svcExKnownBrandsWhy": '四个已注册服务键渲染 role="img" 的品牌容器，并通过 size={20} 指定像素尺寸。',
+  "demo.docsA.svcExBoxFallbackTitle": "未注册服务名回退为盒子图标",
+  "demo.docsA.svcExBoxFallbackWhy":
+    "自定义内部名称或不在 SERVICES 表中的 slack 键会安全回退为 Lucide Box 图标而不是空白。",
+  "demo.docsA.chbitsWhen":
+    "本页并列展示两个对话小件：@hezhijie0327/zjdesign/chat 的 ChatHeader 与 LoadingDots。ChatHeader 用作会话面板顶栏（标题、模型/上下文副标题、状态与操作区）；LoadingDots 用作等待回复期间的行内加载指示器（仅在等待时挂载）。",
+  "demo.docsA.chbitsVarLead":
+    "前置插槽按 avatar ?? icon 渲染——传了 avatar 优先显示头像，否则显示 icon；组件不在插槽外再包额外 span。",
+  "demo.docsA.chbitsVarSub":
+    "副标题行在 subtitle 或 status 任一非空时渲染：subtitle 可截断，status 带 shrink-0 防挤压（位于 text-xs text-ink-3 行内 subtitle 之后）。",
+  "demo.docsA.chbitsVarActions":
+    "actions 与 trailing 共用同一个右侧 flex 簇（shrink-0 防压缩、gap-1）——仅当任一非空时渲染该簇，顺序为 actions 在前、trailing 在后。",
+  "demo.docsA.chbitsVarDots":
+    "LoadingDots 在 role=status 容器内渲染三个错拍圆点——组件自身不判断加载状态，需由宿主在 busy 时条件挂载。",
+  "demo.docsA.chbitsPropTitle":
+    "会话标题渲染为带 truncate 的 <h2>（CARD_TITLE_SM 样式）——固定 h2 层级并单行截断。纯操作栏场景可省略。",
+  "demo.docsA.chbitsPropSubtitle":
+    "第二行弱色副标题（模型名、上下文大小等），放在与 status 同一 flex 行中并包裹 truncate 文本节点。",
+  "demo.docsA.chbitsPropStatus": "位于副标题之后的实时状态文本（如“在线”“生成中”）——带 shrink-0 不易被长副标题挤没。",
+  "demo.docsA.chbitsPropAvatar": "前置头像节点——优先级高于 icon 插槽（avatar ?? icon）。头像尺寸由节点自身属性决定。",
+  "demo.docsA.chbitsPropIcon": "前置图标插槽——仅在未传 avatar 时使用；如需琥珀柔光圆底请自行在节点上包一层圆形容器类。",
+  "demo.docsA.chbitsPropActions": "尾部主操作区（关闭、菜单等 IconButton），在右侧 gap-1 簇内排在最前。",
+  "demo.docsA.chbitsPropTrailing": "额外的尾部插槽，排在同一右侧 flex 簇内 actions 之后。",
+  "demo.docsA.chbitsPropClassName": '通过 cn(PANEL_HEADER, "bg-bg py-3", className) 合并到 <header> 根元素上。',
+  "demo.docsA.chbitsInhHeaderTag":
+    "ChatHeader 渲染语义化 <header> 元素——放在不同容器内可能形成 banner 地标，同页多个并列使用时注意 landmark 数量。",
+  "demo.docsA.chbitsInhLoadingDots":
+    'LoadingDots（从主入口或 ./chat 均可导入）渲染 role="status" 且带 aria-label 的 span，内部三个圆点全部 aria-hidden——读屏只朗读一次加载状态标签。',
+  "demo.docsA.chbitsBehDelays":
+    'LoadingDots 的三个圆点使用固定 DELAYS = ["0ms", "150ms", "300ms"] 内联 animationDelay 与 size-1.5 animate-typing 类——波浪延迟固定，动画受全局减少动态 CSS 规则控制。',
+  "demo.docsA.chbitsBehLoadingLabel":
+    "当默认加载文案不够具体时，给 LoadingDots 传自定义 label（如“正在检索资料”）——会直接更新 role=status 元素的 aria-label。",
+  "demo.docsA.chbitsBehTruncate":
+    "ChatHeader 中间文字列（min-w-0 flex-1）中标题与副标题均可截断，status 为 shrink-0 防挤压——保证窄屏下右侧操作按钮始终可见。",
+  "demo.docsA.chbitsMatSummary":
+    "ChatHeader 头部栏位于不透明纸面 bg-bg 上并带 PANEL_HEADER 底部细线——消息列表上方的扁平栏，不用浮动玻璃。",
+  "demo.docsA.chbitsMatHeader": "面板头部行片段（flex 对齐、内边距与底部描边线），组件再叠加 bg-bg py-3。",
+  "demo.docsA.chbitsMatTitle": "标题排版片段（衬线、base 字号、半粗体、编辑感字距）叠加单行截断。",
+  "demo.docsA.chbitsMatNote":
+    "两个片段均由 ChatHeader.tsx 从 styles/fragments.ts 导入。LoadingDots 使用 animate-typing 令牌动画（全局减少动态门控）。",
+  "demo.docsA.chbitsRelKit": "组合会话头部、消息列表与输入框区域的完整 ChatBot Kit 会话套件。",
+  "demo.docsA.chbitsRelParts": "包含 SendButton、ComposerShell 与 Bubble 部件的对话组件页。",
+  "demo.docsA.chbitsRelIconBtn": "放在 ChatHeader 的 actions 插槽中的 IconButton 图标按钮。",
+  "demo.docsA.chbitsRelSpinner": "比三点 LoadingDots 更醒目的加载态可改用 Spinner 或 Skeleton。",
+  "demo.docsA.chbitsExSessionBarTitle": "带完整插槽的会话头部栏",
+  "demo.docsA.chbitsExSessionBarWhy":
+    "通过 icon、title、subtitle、status、actions 与 trailing 展示各插槽优先级与单行截断行为。",
+  "demo.docsA.chbitsExThinkingLineTitle": "LoadingDots 状态指示器",
+  "demo.docsA.chbitsExThinkingLineWhy":
+    "自定义 label 为 role=status 提供明确读屏标签，内部三个圆点以 0/150/300ms 延迟做波浪动画。",
+  "demo.docsA.mobWhen":
+    '手机底部导航使用 TabBar（非 TabBar 的安全区外框场景用 SafeArea）。TabBar 适合手机端常驻的 3–5 个一级目的地底栏——图标在上文字在下，带页面导航语义。组件内部已经包了底部安全区，不要再外层重复包一层 SafeArea edges="bottom"。',
+  "demo.docsA.mobVarActive":
+    '受控选中标签：item.key === activeKey 的项带 aria-current="page" 与 text-accent 琥珀字色；点击标签回调 onPick(item.key)。',
+  "demo.docsA.mobVarLabel":
+    'nav 导航地标的 aria-label——默认取包内国际化 t("nav.mobileNav")，便于读屏区分页面内多个导航区。',
+  "demo.docsA.mobVarSafe":
+    'SafeArea 的 edges（默认 "both"）：edges !== "bottom" 时加 pt-safe，edges !== "top" 时加 pb-safe——"top" 仅顶部内边距，"bottom" 仅底部，"both" 两者都有。',
+  "demo.docsA.mobPropItems":
+    "标签项数组：每项含唯一 key（React key 并与 activeKey 比对）、label 与可选 icon（图标外层 span 通过 [&>svg]:size-5 强制子 svg 为 20px）。",
+  "demo.docsA.mobPropActiveKey": "当前激活标签的 key——与 item.key 比较得出 aria-current 与强调色。",
+  "demo.docsA.mobPropOnPick": "点击某个标签 Button 时以 item.key 回调——TabBar 自身不改 activeKey，需宿主回写状态。",
+  "demo.docsA.mobPropLabel": '<nav> 的 aria-label（解析为 label ?? t("nav.mobileNav")）。',
+  "demo.docsA.mobPropClassName": '在 cn(GLASS, "border-x-0 border-b-0 border-t") 之后合并到 <nav> 元素上。',
+  "demo.docsA.mobInhTabBarSafe":
+    'TabBar 内部已经把标签行包在 <SafeArea edges="bottom"> 中（自动获得 pb-safe）。独立使用 TabBar 直接放即可；外层 SafeArea 只用于不是 TabBar 的自定义底栏。',
+  "demo.docsA.mobInhButtonCells":
+    '每个标签格是 Button variant="bare"，应用 TAB_BAR_ITEM 配方（min-h-14 flex-1 纵向居中、gap-0.5、text-control）——56px 触控友好的标签格高度。',
+  "demo.docsA.mobInhSafePlain":
+    "SafeArea 本身只是一个普通 div 包装器（children + pt-safe / pb-safe 类 + className 经 cn 合并）——不自带导航角色，高度等于子元素高度加安全区 padding。",
+  "demo.docsA.mobBehPress":
+    "标签格组合 PRESS 片段（按压时 active:scale-[0.975] 微缩放），激活态文字为 text-accent、未激活为 text-ink-3 悬停转 text-ink——状态体现在文字色而非整块底色。",
+  "demo.docsA.mobBehIconBox":
+    '图标外层固定为 <span className="[&>svg]:size-5">——即使直接传不带 size 的 <Home /> 图标也会被强制缩放到 20px。',
+  "demo.docsA.mobMatSummary":
+    "底部栏采用玻璃材质外壳（GLASS）加顶部细描边与圆形按压单元格——内容上方的底部浮动外壳玻璃。",
+  "demo.docsA.mobMatGlass": "nav 上的 GLASS 玻璃片段，覆盖 border-x-0 border-b-0 border-t 只保留顶部细线。",
+  "demo.docsA.mobMatPress": "每个标签 Button 上的 PRESS 按压动效（active:scale-[0.975]）。",
+  "demo.docsA.mobMatNote":
+    "GLASS 与 PRESS 由 TabBar.tsx 从 styles/fragments.ts 导入；SafeArea 的 pt-safe/pb-safe 读取 env(safe-area-inset-*) 环境变量。",
+  "demo.docsA.mobRelBtt": "BackToTop 悬浮跳转圆盘与底部 TabBar 共享屏幕底部空间，布局时注意避让。",
+  "demo.docsA.mobRelTabs": "Tabs 用于页面内部切换面板，而 TabBar 用于底部应用级目的地切换。",
+  "demo.docsA.mobRelDrawer": "抽屉与浮层弹窗覆盖在常驻底部导航栏之上时使用 Drawer。",
+  "demo.docsA.mobExBottomTabsTitle": "受控底部标签栏",
+  "demo.docsA.mobExBottomTabsWhy":
+    "在模拟手机框内单独使用 TabBar（不重复外包安全区），点击后更新 aria-current 与琥珀文字色。",
+  "demo.docsA.mobExSafeEdgesTitle": "SafeArea 顶部与底部内边距对照",
+  "demo.docsA.mobExSafeEdgesWhy":
+    'edges="top" 只给自定义头部加 pt-safe，而 edges="bottom" 只加 pb-safe，避免两侧内边距误加。',
+  "demo.docsA.conWhen":
+    'ConsoleShell 是后台/控制台页面的主体框架——左侧吸顶侧栏（lg 及以上显示）加自适应内容列。本页同时展示它与 Tabs、plain 形态 SectionHeading、LabelWithKey、ProgressBar 和 PageSkeleton 的组合。当放在 AppShell 自带的 <main> 内部时，务必传 as="div" 避免嵌套 main 地标。',
+  "demo.docsA.conVarAsDiv":
+    "推荐在 AppShell 内使用（AppShell 已渲染 <main>）：内容容器渲染为普通 <div>，保证整个页面只有一个 <main> 主地标。",
+  "demo.docsA.conVarAsMain":
+    '默认 as="main"：当 ConsoleShell 自身就是页面主内容区时渲染 <main>（不要再与其他 <main> 并存）。',
+  "demo.docsA.conVarFold":
+    "左侧 aside 在 lg 以下隐藏（hidden w-56 lg:block）——ConsoleShell 不内置移动端抽屉或底栏，移动端导航需由宿主另行提供。",
+  "demo.docsA.conPropNav":
+    "桌面侧栏中渲染的 SideNav 导航项——每项含 id、label，以及可选 icon、trailing、href、disabled 与 onClick。",
+  "demo.docsA.conPropActiveId": "透传给 SideNav 的当前激活项 id——命中项获得 bg-surface-2 暖底与 text-accent 字色。",
+  "demo.docsA.conPropChildren": "渲染在侧栏旁 min-w-0 flex-1 内容列中的页面主体内容。",
+  "demo.docsA.conPropClassName": '通过 cn(FRAME, "flex gap-8 py-8", className) 合并到外层框架容器。',
+  "demo.docsA.conPropAs": '内容区元素标签（默认 "main"）——在 AppShell 的 <main> 内使用时按契约传 "div"。',
+  "demo.docsA.conPropLabel":
+    '传给侧栏 <nav> 的无障碍标签（默认 t("nav.mobileNav")）——建议传入如“控制台分区”的具体标签以区分顶部导航。',
+  "demo.docsA.conInhSideNav":
+    '侧栏渲染 <SideNav>：带 href 的项渲染为链接（aria-current="page"），不带 href 的项渲染为 bare Button 行（激活时 aria-current="true"，点击执行 item.onClick）。',
+  "demo.docsA.conInhPageSkeleton":
+    '本页配套的 PageSkeleton 仅接受 className，渲染固定骨架结构（外层带 aria-busy="true"：眉题/标题骨架、4 个指标格子与 h-64 面板骨架）——几何尺寸与加载后的指标+面板布局对齐，用于零跳动骨架切换。',
+  "demo.docsA.conInhLabelKey":
+    "配套 LabelWithKey 接收 { label, keys, className? }——左侧为标签文字，右侧用 Kbd 渲染按键并以 aria-hidden 的 “+” 连接（重复键名自动按计数去重 key）。",
+  "demo.docsA.conBehFrameMeasure":
+    "外层容器使用 FRAME 片段（mx-auto w-full max-w-[var(--frame-measure)] px-4）加 flex gap-8 py-8——自身按框架宽度令牌居中限宽，不会无界拉伸。",
+  "demo.docsA.conBehStickyRail":
+    "桌面 aside 为 sticky top-8、w-56 不收缩——内容列较长时侧栏吸附在距视口顶部 32px 处（注意祖先不要有破坏 sticky 的 overflow-hidden）。",
+  "demo.docsA.conMatSummary":
+    "ConsoleShell 本身只提供 FRAME 布局几何——内部纸面表面来自 CARD_FLAT 面板与骨架卡，不另起一套深色后台主题。",
+  "demo.docsA.conMatFrame": "共享页面限宽容器片段：mx-auto w-full max-w-[var(--frame-measure)] px-4。",
+  "demo.docsA.conMatFlat": "PageSkeleton 底部面板使用 CARD_FLAT 扁平描边纸面与 h-64 占位区域。",
+  "demo.docsA.conMatNote":
+    "FRAME 由 ConsoleShell.tsx 从 styles/fragments.ts 导入；CARD_FLAT 属于 PageSkeleton.tsx（在上方条目中作配套说明）。",
+  "demo.docsA.conRelChassis": 'AppShell 底盘提供外层 main 地标与页头页脚，ConsoleShell 嵌在其中（此时传 as="div"）。',
+  "demo.docsA.conRelPageFrame": "阅读/文档页面的 PageFrame 正文限宽与侧栏布局替代方案。",
+  "demo.docsA.conRelSideNav": "ConsoleShell 桌面侧栏内部渲染的 SideNav 导航轨组件。",
+  "demo.docsA.conRelSkeleton": "PageSkeleton 骨架占位内部使用的 Skeleton 原子组件。",
+  "demo.docsA.conExNavFrameTitle": "带实时侧栏选中的控制台外壳",
+  "demo.docsA.conExNavFrameWhy":
+    'as="div" 避免嵌套 <main>；无 href 的 SideNav 项渲染为按钮，点击更新 activeId——侧栏在 lg 以上显示、窄屏折叠。',
+  "demo.docsA.sparkWhen":
+    '用于指标旁的紧凑趋势上下文（折线、柔和面积或微型柱条），基于固定 100×100 viewBox 绘制。它是无坐标轴/刻度/提示框的微型趋势符号，不是完整图表。旧名 AreaChart 与 DataBars 已归并为 Sparkline 的 variant="area" 与 variant="bars"。',
+  "demo.docsA.sparkVarLine":
+    '默认：单条折线 <polyline fill="none" stroke="var(--chart-gold)" strokeWidth={3}>，圆角端点与接头，非缩放描边。',
+  "demo.docsA.sparkVarArea":
+    '柔和面积：在折线下方加闭合到底部的 <polygon fill="var(--accent-soft)">，折线 strokeWidth 收细到 2.5。',
+  "demo.docsA.sparkVarBars":
+    '微型柱条：每个值一根 <rect fill="var(--accent-strong)">，均分槽宽为 100/n，柱宽取槽宽 62% 与 0.6 的较大值，柱高按满幅比例计算。',
+  "demo.docsA.sparkVarClass":
+    "svg 默认类为 h-12 w-full（高 48px、满容器宽）；可用 className（如 h-24）覆盖高度——cn() 会正确合并替换 h-12。",
+  "demo.docsA.sparkPropData":
+    "数值序列，x 位置按 100 / max(长度-1, 1) 等距分布。折线/面积的取值域 min = min(数据最小值, 0)、max = max(数据最大值, 1)——非负序列基线固定在 0 刻度（40→46 的小幅波动在 0 基线下高度差很小）。",
+  "demo.docsA.sparkPropLabel": '写入 <svg role="img"> 的 aria-label——描述趋势含义（如“周查询量趋势”）。',
+  "demo.docsA.sparkPropVariant": "图形变体：line（默认折线）、area（面积填充）或 bars（柱条）。",
+  "demo.docsA.sparkPropClassName": '通过 cn("h-12 w-full", className) 合并到 <svg>——可覆盖高度工具类。',
+  "demo.docsA.sparkInhScaleBox":
+    'viewBox="0 0 100 100" 配合 preserveAspectRatio="none" 把图形拉伸填满外部 CSS 盒子；折线/面积 y 坐标带上下各 5% 留白（落在 y = 5..95 区间）。',
+  "demo.docsA.sparkInhSpanGuard":
+    "当所有数值相等导致取值跨度为 0 时，span = max - min || 1 兜底避免除零 NaN——画成水平直线；柱高比例限制在 0..1 之间。",
+  "demo.docsA.sparkBehStrokeVars":
+    "令牌驱动配色：折线描边用 CSS 变量 var(--chart-gold)，面积填充用 var(--accent-soft)，柱条填充用 var(--accent-strong)——在 light/dark/black 三档主题下自动换色，无需 JS 读取主题状态。",
+  "demo.docsA.sparkBehBarsGeom":
+    "柱条几何：槽宽 100/n，柱宽取槽宽 62% 与 0.6 较大值并在槽内居中；柱高按 0..100 满幅计算且从 y=100 底部向上绘制（柱高不带 5% 内缩）。",
+  "demo.docsA.sparkBehVectorStroke":
+    '折线设置 vectorEffect="non-scaling-stroke"——即使 0..100 viewBox 被非均匀拉伸进宽扁盒子，描边在屏幕上依然保持 3px（area 为 2.5px）不随宽度变粗。',
+  "demo.docsA.sparkRelStatCard": "当 trend 多于 1 个点时 StatCard 自动嵌入 Sparkline 作为底部趋势条。",
+  "demo.docsA.sparkRelRange": "需要绝对定位覆盖在容器里并自定义线条/面积类名时可对比 RangeLine。",
+  "demo.docsA.sparkRelBarList": "按类目横向比较权重的大标签进度条列表，适合替代纯数值柱条。",
+  "demo.docsA.sparkRelDonut": "部分占整体份额展示用环形图，趋势走向用 Sparkline。",
+  "demo.docsA.sparkExVariantTrioTitle": "折线、面积与柱条三种变体",
+  "demo.docsA.sparkExVariantTrioWhy": "同一组数据并排渲染三种变体，直观对比折线/面积的 0 基线与柱条满幅比例。",
+  "demo.docsA.sparkExCustomHeightTitle": "用 className 覆盖图表高度",
+  "demo.docsA.sparkExCustomHeightWhy":
+    'className="h-24" 通过 cn() 干净覆盖默认 h-12，同时保留满宽和 role=img 无障碍标签。',
+  "demo.docsA.areaWhen":
+    'ZJDesign 中的面积趋势图就是 Sparkline 传 variant="area"——早期独立 AreaChart 组件名已退役并归并进 Sparkline（line | area | bars）。希望趋势线下方带柔和琥珀面积底时选用 variant="area"；多线对比叠加时选 variant="line"。',
+  "demo.docsA.areaVarArea":
+    "面积几何：多边形顶点为底部左角 0,100 加折线点集加右下角 100,100，填充 var(--accent-soft)；上方折线用 var(--chart-gold)，strokeWidth 为 2.5。",
+  "demo.docsA.areaVarLine":
+    "同一投影但不画多边形，折线稍粗为 3px——在同一个 Sparkline 组件上切换 variant 即可，无需单独组件。",
+  "demo.docsA.areaVarScale":
+    "折线与面积共用 0 下界取值域——面积多边形闭合到 y=100 底部（对应数值 0 基线），不会悬空闭合。",
+  "demo.docsA.areaPropData": "数值序列——映射到 0..100 的 x 坐标，并在 min..max 取值域内映射到 y=5..95 区间。",
+  "demo.docsA.areaPropLabel": "svg role=img 的 aria-label——写明指标与时间范围。",
+  "demo.docsA.areaPropVariant":
+    '组件默认是 "line"——必须显式传 variant="area" 才得到面积填充（本路由演示正是这样传的）。',
+  "demo.docsA.areaPropClassName": "合并到 svg 上（默认 h-12 w-full）——可覆盖高度保持满宽。",
+  "demo.docsA.areaInhRetiredName":
+    '不要从包入口 import AreaChart——包已不再导出该符号。请 import { Sparkline } 并传 variant="area"。',
+  "demo.docsA.areaInhPreserve":
+    'svg 使用 preserveAspectRatio="none" 且折线带 vectorEffect="non-scaling-stroke"——面积形状随容器宽拉伸，线宽在屏幕上保持恒定像素。',
+  "demo.docsA.areaBehStrokeWidth":
+    '折线 strokeWidth 精确取值为 area 时 2.5、line 时 3——面积模式线条略细让填充主体承担视觉重量；polyline 自身始终 fill="none"，填充由下层独立 polygon 绘制。',
+  "demo.docsA.areaBehPaintOrder":
+    "svg 内绘制顺序：polygon 在前、polyline 在后——金色描边线始终清晰画在柔和填充层的上边缘之上，不被填充遮住。",
+  "demo.docsA.areaRelSparkline": "Sparkline 规范主页，并列介绍折线、面积与柱条三种变体。",
+  "demo.docsA.areaRelRangeLine": "RangeLine 支持自定义 Tailwind 描边/填充类，并从序列首尾点闭合面积路径。",
+  "demo.docsA.areaRelStatCard": "StatCard 的趋势条在指标数字下方嵌入 Sparkline（默认折线）。",
+  "demo.docsA.areaExAreaTrendTitle": "自定义高度盒子中的面积趋势",
+  "demo.docsA.areaExAreaTrendWhy":
+    'variant="area" 配合 h-16 在 64px 高容器中画出 accent-soft 柔和填充与 2.5px 金色折线。',
+  "demo.docsA.areaExAreaVsLineTitle": "面积与折线并排对照",
+  "demo.docsA.areaExAreaVsLineWhy":
+    "同一份数据并排对比面积与折线，可验证多边形有无、2.5 与 3 的线宽差异以及共用的 0 基线比例。",
+  "demo.docsA.statcWhen":
+    "用于仪表盘指标块——预格式化等宽主数字、带可选图标的标签、带符号的 delta 以及底部可选迷你趋势线。StatCard 只有内容没有卡片边框/底色外壳——请放在你自己的卡片或网格容器里使用。",
+  "demo.docsA.scVarDelta":
+    '颜色完全由符号字符决定：去前导空白后以 "-" 开头则 text-danger，其余一律 text-ok（因此 "0.0%" 或 "+0.8%" 都是绿色——正值“坏指标”也不会自动变红）。',
+  "demo.docsA.scVarTrend":
+    "仅当 trend 非空且长度大于 1 时才渲染底部 <Sparkline>（h-8 高度，负下边距 -mb-1）——0 或 1 个点完全不渲染 svg。",
+  "demo.docsA.scVarValue":
+    'value 必须是预格式化字符串（如 "11,235"、"3.4GB"），以 font-mono text-3xl font-semibold tabular-nums text-ink 展示——千分位与单位格式化由调用方完成。',
+  "demo.docsA.statcPropValue":
+    "字符串形式的主指标数字（请先用 toLocaleString 或固定格式转成字符串——number 类型会被 TS 拒绝）。",
+  "demo.docsA.statcPropLabel":
+    "指标名称，以 text-sm text-ink-2 显示在第二行（未传 trendLabel 时也作为趋势图的默认无障碍标签）。",
+  "demo.docsA.statcPropIcon":
+    "第二行 flex items-center gap-2 行内位于标签前的可选小图标——尺寸通过图标自身 className（如 size-4）给定。",
+  "demo.docsA.statcPropDelta":
+    '环比变化字符串（如 "-12.4%" 或 "+8%"）——trimStart 后以 - 开头用 text-danger，否则用 text-ok；等宽 text-xs 数字。',
+  "demo.docsA.statcPropTrend":
+    "底部趋势条数值数组——传给默认折线 variant 的 Sparkline（高 32px，带 -mb-1 收紧底距）。至少 2 个点才渲染。",
+  "demo.docsA.statcPropTrendLabel":
+    "趋势 Sparkline 的无障碍标签（默认取 label 文本）——多张卡片标签相近时可传更具区分度的描述。",
+  "demo.docsA.statcPropClassName": '通过 cn("flex flex-col gap-2", className) 合并到根 div 容器。',
+  "demo.docsA.scInhNoFrame":
+    "StatCard 根节点只是 flex flex-col gap-2 的 div——虽名为 Card 却不画边框、背景或内边距。按布局自行在外层包卡片或网格容器。",
+  "demo.docsA.scInhInnerSpark":
+    'StatCard 给内部 Sparkline 固定传入 className="-mb-1 h-8"——没有单独的 trend 高度参数；需要自定义趋势高度时可在卡片外直接组合 Sparkline。',
+  "demo.docsA.scBehDeltaOrder":
+    "第二行 DOM 顺序为：可选图标 → label 文本 → 可选 delta 文本——三者排在同一横向 flex（gap-2）内，超长标签在小屏需注意换行。",
+  "demo.docsA.scBehTrendA11y":
+    "趋势 Sparkline 以 role=img 和 aria-label 渲染——它是数值指标的趋势补充，建议通过 trendLabel 给出清晰含义说明。",
+  "demo.docsA.scRelSpark": "StatCard 标签行下方的趋势折线正是由 Sparkline 渲染。",
+  "demo.docsA.scRelStat": "Statistic 使用衬线大数字，并提供更自由的 ReactNode 数值与 delta 插槽。",
+  "demo.docsA.scRelDash": "更紧凑账户/用量面板的 StatTile dt/dd 指标瓦片。",
+  "demo.docsA.statcExDashboardRowTitle": "带正负 delta 与趋势线的指标行",
+  "demo.docsA.statcExDashboardRowWhy":
+    "三张带图标与 delta 的指标卡——两张传 trend 的画出迷你趋势线，未传 trend 的干净省略 svg。",
+  "demo.docsA.statcExDeltaSignTitle": "按符号着色的 delta 规则",
+  "demo.docsA.statcExDeltaSignWhy":
+    '负值 "-2.5%" 染 text-danger，而 "+0.4%" 与 "0.0%" 都是 text-ok——验证只看负号不看业务好坏的着色规则。',
+  "demo.docsA.blWhen":
+    "用于排行横向条形列表（Top 页面、来源域名、类目排名）——把截断标签、按比例绘制的 Meter 进度条与等宽数值读数排成整洁的 <ul>。条形长度按列表中最大非负权重归一化。",
+  "demo.docsA.blVarWeight": "每行权重——条形最大值取列表中最大非负值（全部不大于 0 时兜底为 1）；0 权重行保留行和读数。",
+  "demo.docsA.blVarValueLabel":
+    '可选预格式化读数，覆盖默认的 item.weight.toLocaleString()（如传 "48.2k" 或 "86%" 适配紧凑列宽）。',
+  "demo.docsA.blPropItems":
+    '按传入顺序渲染——BarList 自身不做排序：请先按想要的排行顺序排好数组。内部 key 由 label 字符串（或 "row"）加下标组成。',
+  "demo.docsA.blPropClassName": '通过 cn("space-y-2", className) 合并到外层 <ul> 上——默认行间距 space-y-2。',
+  "demo.docsA.blInhMeter":
+    '每个 BarRow 组合 Meter 原子组件（role="meter"，填充 bg-accent-strong，轨道 h-4 w-full）——填充通过 Meter 的 scaleX 方式绘制，不做宽度布局动画。',
+  "demo.docsA.blInhMeterAria":
+    "仅当 item.label 为字符串时 Meter 才拿到 ariaLabel——若传 JSX 节点作 label，Meter 的 ariaLabel 会是 undefined，需调用方自行保证标签可读。",
+  "demo.docsA.blBehColumns":
+    "固定标签/数值列宽：标签列 w-32（128px）不可收缩、截断、text-sm；中间进度条 min-w-0 flex-1 弹性伸缩；右侧数值列 w-12（48px）右对齐等宽弱色——窄容器优先压缩中间条形而非文字列。",
+  "demo.docsA.blBehValueFallback":
+    '读数取 item.valueLabel ?? item.weight.toLocaleString()——仅 null/undefined 回退默认值（空串 "" 会显示为空）。默认 toLocaleString() 按运行环境区域设置格式化千分位。',
+  "demo.docsA.blRelMeter": "每条横向进度条的轨道与填充条底层使用的 Meter 组件。",
+  "demo.docsA.blRelDonut": "DonutChart 用环扇与图例百分比表达份额占比，而 BarList 突出绝对权重排行。",
+  "demo.docsA.blRelPie": "部分占整体饼图份额视图，适合类别少且重份额的场景。",
+  "demo.docsA.blExSourceWeightsTitle": "域名访问权重排行",
+  "demo.docsA.blExSourceWeightsWhy": "各项按最大权重自动归一化画出比例 Meter 条，右侧默认显示千分位格式化读数。",
+  "demo.docsA.blExCustomLabelsZeroTitle": "自定义读数与 0 权重保留行",
+  "demo.docsA.blExCustomLabelsZeroWhy": "valueLabel 自定义紧凑读数，权重为 0 的项依然完整渲染整行与进度条轨道。",
+  "demo.docsA.donutWhen":
+    "用于一眼看清部分占整体的比例分布（类目构成、存储分配、流量占比）——固定 144px 圆环配中心汇总数字与紧凑百分比图例。类目很多或需要比较趋势走向时请用条形列表或折线类图表。",
+  "demo.docsA.dcVarCenter":
+    "中心文字层仅在 centerValue 非空时渲染——centerLabel 位于 centerValue 下方同一容器内（只传 centerLabel 不传 centerValue 中间不会显示任何字）。",
+  "demo.docsA.dcVarFilter":
+    "value 不大于 0 的切片在计算角度与总和前直接剔除（d.value > 0）——0 或负值不会画出反向扇区或图例行。",
+  "demo.docsA.dcVarRamp":
+    "扇区颜色按 12 槽 CHART_SERIES 色板循环取色（首槽 --chart-gold，其后蓝、青、锈、梅等，按 i % 12 取模）——自动随令牌调色板换色。",
+  "demo.docsA.donutPropData":
+    "按绘制顺序（从 12 点方向 -90° 起顺时针）排列的 label + value 切片数组。label 为纯字符串，用于悬浮 title、图例标签与 key。",
+  "demo.docsA.donutPropLabel":
+    '外层圆环容器 <div role="img" aria-label={label}> 的无障碍名称——内部 <svg> 为 role="presentation"，读屏器只把它作为一个带名称的环形图形播报。',
+  "demo.docsA.donutPropCenterValue":
+    '圆环中心主文字（font-mono text-lg 半粗体等宽数字）——需自行预格式化为字符串（如 "11.1k"）。',
+  "demo.docsA.donutPropCenterLabel":
+    "centerValue 下方的说明文字（text-xs text-ink-3）——仅在 centerValue 块内渲染（必须同时传 centerValue）。",
+  "demo.docsA.donutPropClassName": "合并到包裹圆环与 Legend 的外层横向 flex 容器（flex items-center gap-6）。",
+  "demo.docsA.dcInhSlicePath":
+    "圆环扇区由 describeSlicePath(21, 21, 18.9155, 12.9155, angle, sweep) 生成（42×42 viewBox）——圆心 (21,21)，外半径 18.9155，内半径 12.9155（环厚约占半径 32%）。",
+  "demo.docsA.dcInhLegend":
+    "图例 Legend 接收 label、原始千分位数值、取整百分比 hint 与色板色值——每项展示原始数值加四舍五入的整数百分比。",
+  "demo.docsA.dcBehRounding":
+    "组件刻意用两种精度：每片 SVG <title> 提示显示保留 1 位小数的百分比，而图例 hint 显示取整百分比——取整后各项之和可能是 99% 或 101%，不要把图例整数当成精确总和。",
+  "demo.docsA.dcBehFixedRing":
+    "圆环固定 size-36（144px）不收缩，旁边 Legend 弹性占剩余宽度——窄侧栏（如 320px）中建议使用简短分类名避免图例文字过宽。",
+  "demo.docsA.dcRelPie": "饼图 PieChart 是无中空圆心、无中心文字的全扇区兄弟组件。",
+  "demo.docsA.dcRelBarList": "比较较多细分类目大小时横向排行条比圆环更易读。",
+  "demo.docsA.dcRelSpark": "Sparkline 表达随时间变化的趋势，而非某一时刻的构成占比。",
+  "demo.docsA.donutExTrafficShareTitle": "带中心总量与说明的圆环图",
+  "demo.docsA.donutExTrafficShareWhy": "同时传入 centerValue 与 centerLabel 填充环心文字，正数切片从正上方顺时针绘制。",
+  "demo.docsA.donutExZeroFilterCenterlabelTitle": "非正值剔除与 centerLabel 注意点",
+  "demo.docsA.donutExZeroFilterCenterlabelWhy":
+    "0 与负值切片不出现在环与图例中；只传 centerLabel 不传 centerValue 时不渲染中心文字层。",
+  "demo.docsA.pieWhen":
+    "用于实心扇形（无内孔）更适合的视觉场景——2–6 个分类的占比拆分配侧边图例。需要环心汇总数字用 DonutChart，需要精确大小比较用 BarList。",
+  "demo.docsA.pcVarWedge":
+    "从圆心出发的实心扇形（100×100 viewBox 内内半径为 0）——无内孔，PieChartProps 也完全没有 centerValue/centerLabel 属性。",
+  "demo.docsA.pcVarLabel":
+    '与 DonutChart（外层 div 带 role=img）不同，PieChart 直接把 aria-label 与 role="img" 放在 <svg> 元素自身上（size-36）。',
+  "demo.docsA.pcVarFilter": "与圆环图同为只保留 value > 0 的切片——若过滤后为空则渲染空 svg 与空图例而不抛错。",
+  "demo.docsA.piePropData": "切片的 label 与 value——从顶部 -90° 起顺时针按 (value / total) * 360° 展开扇区。",
+  "demo.docsA.piePropLabel": '直接写在 <svg role="img"> 上的 aria-label（圆饼尺寸固定 size-36 即 144px）。',
+  "demo.docsA.piePropClassName": "合并到包裹 svg 与 Legend 的外层横向 flex 容器。",
+  "demo.docsA.pcInhDonutSiblings":
+    "与 DonutChart 共用切片过滤、色板色序与图例布局——在两者之间替换只需改组件名并去掉 PieChart 不支持的 centerValue/centerLabel 属性。",
+  "demo.docsA.pcInhSliceTitle":
+    "每个扇区 path 内嵌原生 <title> 提示（含数值与一位小数百分比）——饼图自身不挂载自定义浮层 tooltip。",
+  "demo.docsA.pcBehSingleFull": "当只剩一个正数切片时扇区角度为 360°——切片路径函数处理整圆扇区，图例仍正常显示这一项。",
+  "demo.docsA.pcBehLegendHint": "图例项与圆环图一致：数值千分位显示、百分比取整显示，色点与扇区填充色一致。",
+  "demo.docsA.pcRelDonut": "带环心文字层与中空环几何的 DonutChart。",
+  "demo.docsA.pcRelBar": "需要对齐数值列做精确大小排行的 BarList 横向条形图。",
+  "demo.docsA.pcRelSpark": "趋势时间序列请用 Sparkline，静态构成份额用饼图。",
+  "demo.docsA.pieExCategoryWedgesTitle": "实心分类份额扇区",
+  "demo.docsA.pieExCategoryWedgesWhy": "四个正数分类画出实心扇形，svg 自身带 aria-label，图例色点与扇区颜色一一对应。",
+  "demo.docsA.pieExZeroSliceDropTitle": "零值扇区剔除",
+  "demo.docsA.pieExZeroSliceDropWhy": "值为 0 的分类不会生成扇区或图例行，占比只反映非零切片。",
+  "demo.docsA.seglineWhen":
+    "用于按数值高于或低于参考线来给折线分段着色（价格与均线、错误预算与目标线）——跨越参考线处保持连线连续并切换线段颜色。组件是绝对定位（absolute inset-0）的 SVG 覆盖层：必须放在带 relative 和明确高度的父容器内。",
+  "demo.docsA.slVarRef":
+    "分界判断为 v >= reference（恰好等于参考线归入 bullStroke 一侧）；y 轴比例域包含 reference（makeChartScale(series, [reference])），参考值始终在可视域内。",
+  "demo.docsA.slVarStrokes":
+    "默认上方描边类为 stroke-ok、下方为 stroke-danger——红涨绿跌等区域习惯直接对调这两个类名字符串即可。",
+  "demo.docsA.slVarParent":
+    'SVG 固定带 absolute inset-0 h-full w-full 与 aria-hidden="true"——请用类似 <div className="relative h-32"> 的相对定位且有高度的父容器承载。',
+  "demo.docsA.seglinePropSeries": "按从左到右绘制的数值数组（x 坐标按序号等距铺开）。传入长度小于 2 时首个点 x 为 0。",
+  "demo.docsA.seglinePropReference": "决定上下分色区间的参考阈值——通过 extra 参数一并纳入 y 轴取值域计算。",
+  "demo.docsA.seglinePropBullStroke": "位于参考线上方（含等于）段的描边类——可传任意 Tailwind stroke-* 类名。",
+  "demo.docsA.seglinePropBearStroke": "严格低于参考线段的描边类——红涨市场习惯可与 bullStroke 互换。",
+  "demo.docsA.seglinePropClassName": '通过 cn("absolute inset-0 h-full w-full", className) 合并到 SVG 元素。',
+  "demo.docsA.slInhScaleMath":
+    "makeChartScale 在有效数值极值外各加 8% 余量（公式 ((max + span*0.08 - v) / (span*1.16)) * 100），波峰波谷不会贴住 svg 上下边缘。",
+  "demo.docsA.slInhDecorative":
+    'SVG 固定 aria-hidden="true" 纯装饰——请搭配可见数值摘要文本或外层可读文字，为读屏用户提供等价信息。',
+  "demo.docsA.slBehConnectedRuns":
+    "连续拼接技巧：当上下区间翻转时新建 run，其 points 以“上一段的最后一个点”开头（[previous, point]）——相邻双色折线共享同一个端点，颜色分界处绝不会断线。",
+  "demo.docsA.slBehStrokeWidth":
+    '每段折线都是 fill="none"、strokeWidth="1.25" 且带 vectorEffect="non-scaling-stroke"——不同宽高比下视觉线宽恒定 1.25px。',
+  "demo.docsA.slRelRange": "不需要按参考线分色时可用单色描边的 RangeLine 面积折线。",
+  "demo.docsA.slRelSpark": "需要内联在文档/卡片流中的趋势符号时用自带高度的 Sparkline。",
+  "demo.docsA.slRelStatCard": "在指标面板中把按参考线分色的线段放在 KPI 数值下方。",
+  "demo.docsA.seglineExThresholdCrossTitle": "参考线上下分色",
+  "demo.docsA.seglineExThresholdCrossWhy":
+    "跨越 reference=100 的序列被拆分为绿色与红色折线段，端点相连并放在 h-32 相对定位框内。",
+  "demo.docsA.seglineExRedUpLocaleTitle": "红涨习惯颜色对调",
+  "demo.docsA.seglineExRedUpLocaleWhy":
+    '传入 bullStroke="stroke-danger"、bearStroke="stroke-ok" 仅交换颜色类，几何路径完全不变。',
+  "demo.docsA.rangelineWhen":
+    "用于放在有尺寸相对定位容器中的绝对覆盖式面积折线图——仪表盘横幅底纹、指标卡底层趋势条、需要自定义描边/填充类的面积条。需要内联随文高度时请用 Sparkline。",
+  "demo.docsA.rlVarClasses":
+    "描边与填充都通过 className 上的 Tailwind 类着色（默认 stroke-accent 与 fill-accent-soft）——可自由换成其他令牌色 stroke-* / fill-* 工具类。",
+  "demo.docsA.rlVarLen": "当 series.length < 2 时组件直接返回 null——0 或 1 个数据点完全不渲染 svg 元素。",
+  "demo.docsA.rangelinePropSeries":
+    "数值序列——至少 2 个点才渲染；纵向取值域由 makeChartScale(series) 带上下 8% 余量计算。",
+  "demo.docsA.rangelinePropStrokeClass": "应用在折线 polyline 上的 Tailwind 类——令牌色类在明暗/纯黑主题下自动适配。",
+  "demo.docsA.rangelinePropAreaClass": "应用在面积 path 上的 Tailwind 填充类——path 向下闭合到底部边缘 y=100。",
+  "demo.docsA.rangelinePropClassName":
+    '通过 cn("absolute inset-0 h-full w-full", className) 合并到 svg——父容器必须是 relative 且有高度。',
+  "demo.docsA.rlInhAreaPath":
+    "面积路径闭合方式：从末点垂直落到底部右下角 (100,100)、再沿底边回到左下角 (0,100) 闭合——注意与 Sparkline area 的多边形闭合写法细节不同。",
+  "demo.docsA.rlInhAbsolute":
+    "与 SegmentLine 一样，svg 为 absolute inset-0 且 aria-hidden——若父容器未设 relative 或高度为 0，图形会塌缩或相对远端祖先定位。",
+  "demo.docsA.rlBehPolyStroke":
+    '折线 polyline 点集保留两位小数，strokeWidth 固定 "1.5" 并带 vectorEffect="non-scaling-stroke" 与 fill="none"——任意容器尺寸下线宽恒为 1.5px。',
+  "demo.docsA.rlBehFirstLast":
+    "守卫检查 series 首尾元素是否 undefined 及长度 < 2，满足即返回 null——避免单点或空数组生成畸形 SVG 路径。",
+  "demo.docsA.rlRelSegment": "需要按参考线上下分段着色的线段图请用 SegmentLine。",
+  "demo.docsA.rlRelSpark": '需要随文档流内联高度面积图时用 Sparkline variant="area"。',
+  "demo.docsA.rlRelStatCard": "StatCard 自带迷你趋势线；RangeLine 适合自定义卡片底层覆盖。",
+  "demo.docsA.rangelineExDefaultAreaTitle": "有尺寸容器中的覆盖面积线",
+  "demo.docsA.rangelineExDefaultAreaWhy": "放在 relative h-32 父容器内，面积填满容器并画出 1.5px 琥珀色折线。",
+  "demo.docsA.rangelineExSingleNullCustomTitle": "单点不渲染与自定义皮肤对照",
+  "demo.docsA.rangelineExSingleNullCustomWhy":
+    "左侧传单个数据点演示组件返回 null 不画 svg；右侧传多点数据配自定义描边与面积色类。",
 } satisfies Partial<Record<StringKey, string>>;

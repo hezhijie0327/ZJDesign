@@ -1308,4 +1308,687 @@ export const enDocsA = {
   "demo.docsA.dlExVariantPrecedenceTitle": "variant wins over legacy size",
   "demo.docsA.dlExVariantPrecedenceWhy":
     'Passing size="solid" variant="outline" proves face = variant ?? size picks BTN_OUTLINE — migrate legacy size callers to variant.',
+  "demo.docsA.comboWhen":
+    "Type-ahead text entry with suggestions runs through Combobox's suggestions callback mode on this page (the static options mode has its canonical home on controls/combobox). Use Combobox when users type into a real native <input role=combobox> and commit a suggestion or optional free text — onValueChange fires on COMMIT, not on every keystroke.",
+  "demo.docsA.comboVarSugg":
+    "Type-ahead mode: suggestions(text) is called with current typed text and its result used UNFILTERED as the list — your callback does the filtering. Avoid passing both options and suggestions (suggestions wins for list).",
+  "demo.docsA.comboVarOptions":
+    "Static mode (omit suggestions): Combobox filters options itself case-insensitively on label (or value when label is not a string) while text is non-empty.",
+  "demo.docsA.comboVarFree":
+    "On blur outside the input/listbox, non-empty trimmed text commits as a new value via commit({ value: free, label: free }, false) instead of being discarded. Otherwise uncommitted text is cleared on blur.",
+  "demo.docsA.comboVarCache":
+    "Combobox caches labels of options/suggestions ever seen so a committed value keeps displaying its string label even after suggestions(text) no longer includes that row.",
+  "demo.docsA.comboPropLabel":
+    "Sets aria-label on the native <input role=combobox> and aria-label on the role=listbox popup container.",
+  "demo.docsA.comboPropOptions":
+    "Static option list (omit when suggestions drives the list). Also seeds the label cache.",
+  "demo.docsA.comboPropSuggestions":
+    "Called with internal text on render (query = current text input state, NOT committed value). Return already-filtered options — component renders them verbatim.",
+  "demo.docsA.comboPropValue":
+    "Controlled committed value (current = value ?? inner). Changing value from outside resets text and active via useEffect — display resolves cached label for current.",
+  "demo.docsA.comboPropDefaultValue": 'Initial uncontrolled committed value (inner useState(defaultValue ?? "")).',
+  "demo.docsA.comboPropOnValueChange":
+    "Fires ONLY inside commit(option) — i.e. option click, Enter pick, or allowFreeText blur commit — NEVER on each keystroke. If you need per-keystroke query callbacks use SearchBox instead.",
+  "demo.docsA.comboPropAllowFreeText":
+    "Allows committing trimmed free text typed by user on blur (false/omitted discards uncommitted typing on blur).",
+  "demo.docsA.comboPropOnPick":
+    "Called right after onValueChange inside commit — fires on option picks AND on free-text blur commit (since both paths call commit).",
+  "demo.docsA.comboPropPlaceholder": "Native placeholder attribute on the input.",
+  "demo.docsA.comboPropDisabled":
+    "Sets native disabled on input, opacity-40 shell class, and blocks focus open / keyboard handlers.",
+  "demo.docsA.comboPropInvalid":
+    "Applies INPUT_INVALID + focus:border-danger focus:ring-2 focus:ring-danger/20 and aria-invalid=true on input.",
+  "demo.docsA.comboPropId":
+    'DOM id on the native input (defaults to useId); listbox id derives as inputId + "-listbox". Use with <Field htmlFor> or <label htmlFor>.',
+  "demo.docsA.comboPropClassName": 'Merged on outer span wrapper cn("relative inline-flex w-full", className).',
+  "demo.docsA.comboInhNativeInput":
+    'Input is a native <input type="text" role="combobox" aria-autocomplete="list" aria-haspopup="listbox"> — one of the 7 registered native input exceptions in package layering (Combobox is APG combobox exception).',
+  "demo.docsA.comboInhPopover":
+    'Dropdown listbox uses elements/Popover (align="start", matchAnchorWidth, variant="strong", className="max-h-64 p-1") with role=listbox and bare Button role=option rows (MENU_ROW fragment, active row bg-accent-soft text-accent).',
+  "demo.docsA.comboBehKeyboard":
+    "Keyboard model (IME-guarded by event.nativeEvent.isComposing || event.keyCode === 229): ArrowDown opens and advances active clamping at last index (no wrap); ArrowUp retreats down to -1 (no wrap); Enter picks filtered[active] or — when active is -1 and open — filtered[0] (first suggestion!); Escape closes, clears text and resets active.",
+  "demo.docsA.comboBehAriaExpanded":
+    "aria-expanded, aria-controls and Popover open are all gated by open && filtered.length > 0 — when suggestions returns an empty array the listbox does not open at all. Focus opens the list when !disabled; onMouseDown on options prevents blur and commits.",
+  "demo.docsA.comboBehFreeBlur":
+    "Blur handler ignores relatedTarget inside rootRef or the listbox; otherwise trims text into free: allowFreeText && free non-empty commits with focusBack=false (no refocus fighting blur), else clears text/active and closes.",
+  "demo.docsA.comboMatSummary":
+    "INPUT recessed field-optics h-10 native input paired with a strong glass Popover menu of MENU_ROW options.",
+  "demo.docsA.comboMatInput":
+    "INPUT h-10 w-full plus INPUT_IDLE (or INPUT_INVALID danger focus ring when invalid) and opacity-40 when disabled.",
+  "demo.docsA.comboMatRow":
+    "Each option row uses MENU_ROW with active highlight bg-accent-soft text-accent (vs Dropdown's bg-surface-2/60).",
+  "demo.docsA.comboMatNote": "All four fragments are imported directly by Combobox.tsx from styles/fragments.ts.",
+  "demo.docsA.comboRelCombobox": "Canonical Combobox page for static options-driven selection.",
+  "demo.docsA.comboRelDropdown": "Button-triggered picker when the user should choose only from existing options.",
+  "demo.docsA.comboRelSearch":
+    "Per-keystroke onChange string callback with submit and suggestion popover (TipTap based).",
+  "demo.docsA.comboRelSelect": "Form select field without free-text typing.",
+  "demo.docsA.comboExTypeaheadDirectoryTitle": "Type-ahead suggestions and commit",
+  "demo.docsA.comboExTypeaheadDirectoryWhy":
+    "suggestions filters a name pool per keystroke while onValueChange/onPick fire only when a row is picked — input display shows committed label.",
+  "demo.docsA.comboExFreeTextCommitTitle": "Free text commit on blur",
+  "demo.docsA.comboExFreeTextCommitWhy":
+    "allowFreeText commits trimmed typed text on blur outside the control via onValueChange, alongside static options.",
+  "demo.docsA.ceWhen":
+    "Use CodeEditor for a lightweight plain-text code buffer with a mono font, optional line-number gutter and language chip — config snippets, query editors, small script fields. It is a raw <textarea> (not TipTap, no rich text, no syntax token coloring) — for syntax-highlighted read-only output use CodeCard, and for rich markdown editing use TipTapEditor.",
+  "demo.docsA.ceVarLine":
+    "Renders an aria-hidden w-11 gutter column with 1..N line numbers synced to textarea scrollTop via translateY transform.",
+  "demo.docsA.ceVarLang":
+    "Optional top header bar showing lang inside a CODE_CHIP badge — header omitted entirely when lang is falsy.",
+  "demo.docsA.ceVarMinH":
+    "Inline style minHeight override in CSS length units — when omitted textarea still has default min-h-40 (10rem) utility class.",
+  "demo.docsA.ceVarCtrl":
+    'Controlled when value !== undefined (inner state ignored); uncontrolled falls back to defaultValue ?? "". onChange always receives string.',
+  "demo.docsA.cePropLabel": "Applied to aria-label on the native <textarea> — always give a descriptive field label.",
+  "demo.docsA.cePropValue":
+    "Controlled text buffer (current = value ?? inner). Pass together with onChange for controlled editing.",
+  "demo.docsA.cePropDefaultValue":
+    'Initial uncontrolled buffer — stored in inner useState(defaultValue ?? ""), which then feeds textarea value.',
+  "demo.docsA.cePropOnChange":
+    "Called with event.target.value string on every edit; internal setInner runs too when value prop is undefined.",
+  "demo.docsA.cePropLang":
+    "Label text inside top-left CODE_CHIP header bar — purely visual label, does not enable syntax highlighting.",
+  "demo.docsA.cePropLineNumbers":
+    'Truthy mounts the line-number gutter — line count is (current || "\\n").split("\\n").length (empty string still shows line 1).',
+  "demo.docsA.cePropMinHeight":
+    "Inline CSS minHeight style string when set (overrides min-h-40 utility via inline style precedence).",
+  "demo.docsA.cePropDisabled": "Sets native disabled attribute on textarea.",
+  "demo.docsA.cePropClassName":
+    'Merged on outer wrapper div via cn("overflow-hidden rounded-card border border-line bg-code-bg focus-within:border-ink-3/40", className).',
+  "demo.docsA.cePropRef":
+    "React 19 ref prop composed with internal textareaRef via setTextareaRef (supports both callback refs and ref objects).",
+  "demo.docsA.ceInhNativeTextarea":
+    'CodeEditor is one of the 3 registered native <textarea> homes in the package (alongside Textarea.tsx and ChatFieldEditor fallback) — raw mono buffer with spellCheck={false} and wrap="off".',
+  "demo.docsA.ceInhTabKey":
+    "No custom Tab-to-insert-spaces handler is wired in CodeEditor — pressing Tab in the textarea moves focus per native browser behavior (unlike full code IDEs).",
+  "demo.docsA.ceBehScrollSync":
+    'Line-number gutter scrolling avoids React re-renders: textarea onScroll directly writes gutterInnerRef.current.style.transform = "translateY(" + (-scrollTop) + "px)" on the inner gutter div while outer gutter uses overflow-hidden.',
+  "demo.docsA.ceBehGutterBox":
+    "Gutter outer box is w-11 shrink-0 select-none overflow-hidden border-e border-line/60 text-end font-mono text-xs leading-6 text-ink-3 with inner div px-2 py-3 will-change-transform — line-height matches textarea leading-6 for row alignment.",
+  "demo.docsA.ceMatSummary":
+    "Dark-compatible code ground (bg-code-bg, text-code-fg tokens that adapt to theme tier) with hairline borders — flat recessed code box.",
+  "demo.docsA.ceMatChip":
+    "Language chip fragment in the optional header: rounded bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-ink-2.",
+  "demo.docsA.ceMatNote":
+    "CODE_CHIP is the single fragment imported by CodeEditor.tsx; textarea and gutter typography use inline font-mono utilities.",
+  "demo.docsA.ceRelSearch": "TipTap-based text/search field when rich serialization or single-line submit matters.",
+  "demo.docsA.ceRelTextarea": "General form textarea with field label/form ergonomics instead of mono code gutter.",
+  "demo.docsA.ceRelCodeCard": "Read-only syntax-highlighted CodeCard output blocks.",
+  "demo.docsA.ceExControlledGutterTitle": "Controlled buffer with gutter",
+  "demo.docsA.ceExControlledGutterWhy":
+    "Controlled value/onChange with lineNumbers and lang chip — typing updates both buffer and external line count readout.",
+  "demo.docsA.ceExSqlUncontrolledTitle": "Uncontrolled SQL buffer",
+  "demo.docsA.ceExSqlUncontrolledWhy":
+    'defaultValue with lang="sql" and custom minHeight demonstrates uncontrolled state (value omitted) and CSS minHeight inline style.',
+  "demo.docsA.isWhen":
+    "Use ImageSelect to choose a cover/avatar from fixed preset image tiles alongside an optional upload-from-file tile — emits a chosen image URL (or object URL from the picked file) and supports clearing back to null. For plain file upload forms without preset tiles use Upload instead.",
+  "demo.docsA.isVarOptions":
+    "Fixed array of image URL strings rendered as 64px size-16 radio tiles with <Image> thumbnails; upload tile always appears after them.",
+  "demo.docsA.isVarUpload":
+    'Dashed button opens hidden native <input type="file" accept="image/*"> — selected file is turned into URL.createObjectURL(file) and passed to onValueChange.',
+  "demo.docsA.isVarClear":
+    "Appears ONLY when current value is non-empty — clicking calls pick(null) which reports onValueChange(null) (null, not undefined).",
+  "demo.docsA.isPropLabel":
+    'Accessible label for the root role=radiogroup AND fallback label/tooltip for the upload button (label ?? t("imageselect.upload")).',
+  "demo.docsA.isPropValue":
+    "Controlled chosen image URL (current = value ?? inner). When controlled, pick() never mutates inner — host updates value in onValueChange.",
+  "demo.docsA.isPropDefaultValue": "Initial uncontrolled image URL (inner useState(defaultValue)).",
+  "demo.docsA.isPropOnValueChange":
+    "Fires with chosen src string on tile pick/upload, or null on clear — signature is string | null (handle both).",
+  "demo.docsA.isPropOptions":
+    "Preset image URLs in order. Duplicated URLs would collide on key={src} — pass unique option URLs. Omit or pass [] for upload-only mode (upload tile still renders).",
+  "demo.docsA.isPropDisabled":
+    "Disables option buttons, upload button, file input and clear IconButton and makes pick() early-return; upload/clear visuals dim.",
+  "demo.docsA.isPropClassName": 'Merged on outer radiogroup div cn("flex flex-wrap items-center gap-2", className).',
+  "demo.docsA.isInhImageAtom":
+    'Option tiles render the package <Image alt="" fade={false} className="size-full" fallbackClassName="size-full" src={src} /> atom inside a bare Button — failed preset URLs gracefully fall back inside the tile without breaking layout.',
+  "demo.docsA.isInhFileInput":
+    'Hidden file input uses className="sr-only" tabIndex={-1} and resets event.target.value = "" after reading files[0] — selecting the same file twice in a row still fires onChange; file dialog opens via fileRef.click() on upload Button.',
+  "demo.docsA.isBehRadioKeys":
+    "Arrow key navigation wraps modulo optionCount (ArrowRight/ArrowDown +1, ArrowLeft/ArrowUp -1 with modulo), Home jumps to 0 and End to optionCount - 1 — each movement also calls pick(src) and focuses the radio button (roving tabIndex via tabIndexFor).",
+  "demo.docsA.isBehObjectUrls":
+    "Object URL lifecycle note: pick(URL.createObjectURL(file)) creates a blob object URL that ImageSelect does NOT revoke internally — long-lived apps that repeatedly upload large images should manage/revoke object URLs in host state or on unmount.",
+  "demo.docsA.isRelUpload": "Dedicated file upload dropzone/control for general files without preset image tiles.",
+  "demo.docsA.isRelInput": "URL text entry alternative when users paste image links manually.",
+  "demo.docsA.isRelImage": "Underlying Image atom handling thumbnails and failure fallbacks in preset tiles.",
+  "demo.docsA.isExPresetMarksTitle": "Controlled preset cover picker",
+  "demo.docsA.isExPresetMarksWhy":
+    "Local preset SVG URLs drive controlled value with onValueChange; selected tile gets accent ring and arrow keys rove focus.",
+  "demo.docsA.isExDefaultClearTitle": "Uncontrolled default and clear",
+  "demo.docsA.isExDefaultClearWhy":
+    "defaultValue pre-selects a tile without value prop; clear button removes selection and reports null via onValueChange.",
+  "demo.docsA.bgWhen":
+    "Use ButtonGroup to visually bind related buttons into one strip or pill shell — toolbar icon clusters, segmented-feeling action strips, or bare action rows. It is a pure visual container: state (active item, toggling) is owned by your child Button/IconButton props. The older ActionIconGroup component name is retired.",
+  "demo.docsA.bgVarJoined":
+    "Default resolved variant: fuses children into one strip on GROUP_SHELL — strips child border, shadow and side radii, rounding only first-start and last-end outer corners (best for pill Buttons).",
+  "demo.docsA.bgVarDivided":
+    "GROUP_SHELL hairline pill with divide-x divide-line/70 and [&>*]:px-0.5 — keeps child IconButton circles round (use for icon clusters).",
+  "demo.docsA.bgVarBare":
+    "Plain inline-flex items-center gap-2 row with NO GROUP_SHELL frame — simple spacing group of buttons.",
+  "demo.docsA.bgVarLegacy":
+    'Legacy prop joined maps joined === false to "bare" and otherwise "joined" — variant wins whenever passed (variant ?? (joined === false ? "bare" : "joined")).',
+  "demo.docsA.bgPropChildren":
+    "Child buttons (Button or IconButton atoms) laid out according to resolved variant. Not a cloneElement injector — children render with their own props/classes.",
+  "demo.docsA.bgPropVariant":
+    'Visual variant — resolved as variant ?? (joined === false ? "bare" : "joined"), so default effective variant is "joined" even though prop default is undefined.',
+  "demo.docsA.bgPropJoined": 'Legacy boolean alias — prefer variant="joined" | "divided" | "bare" in new code.',
+  "demo.docsA.bgPropClassName":
+    "Merged on the inner variant container div via cn() (outer className also receives GROUP_SHELL or bare flex classes).",
+  "demo.docsA.bgInhNoRole":
+    'Renders a plain <div> (no role="group" and no roving tabindex) — add your own wrapper aria-label/role only if assistive grouping is needed; each child Button/IconButton keeps its native button semantics and tab stops.',
+  "demo.docsA.bgInhChildSelectors":
+    "joined variant applies direct-child CSS overrides via arbitrary selectors: [&>*]:rounded-none [&>*]:border-0 [&>*]:shadow-none plus first:[&>*]:rounded-s-full and last:[&>*]:rounded-e-full — wrap custom non-button wrappers carefully since selectors target direct children.",
+  "demo.docsA.bgBehResolutionOrder":
+    'Exact precedence line: const resolved: ButtonGroupVariant = variant ?? (joined === false ? "bare" : "joined") — passing variant="divided" alongside joined={false} still renders divided.',
+  "demo.docsA.bgBehDivRule":
+    "In divided mode, divide-x divider borders come from Tailwind divide utilities on GROUP_SHELL wrapper and IconButton circles stay unflattened because divided branch does NOT apply [&>*]:rounded-none.",
+  "demo.docsA.bgMatSummary":
+    "joined and divided ride GROUP_SHELL — a rounded-full bordered bg-surface hairline pill with p-0.5 and shadow-card; bare uses no shell.",
+  "demo.docsA.bgMatShell": "Shell fragment: rounded-full border border-line bg-surface p-0.5 shadow-card.",
+  "demo.docsA.bgMatNote":
+    "GROUP_SHELL is imported by ButtonGroup.tsx from styles/fragments.ts; bare variant uses inline flex gap-2 classes only.",
+  "demo.docsA.bgRelButton": "Pill action buttons composed inside joined or bare groups.",
+  "demo.docsA.bgRelIconBtn": 'Circular icon buttons — pair with variant="divided" to preserve circles.',
+  "demo.docsA.bgRelSegmented":
+    "Use Segmented instead when buttons represent one mutually exclusive selected value (role=radiogroup + aria-checked).",
+  "demo.docsA.bgExToolbarIconsTitle": "Divided icon toolbar cluster",
+  "demo.docsA.bgExToolbarIconsWhy":
+    'variant="divided" holds three round IconButtons inside one GROUP_SHELL with hairline dividers — each icon button needs label.',
+  "demo.docsA.bgExJoinedPillsTitle": "Joined pill action strip",
+  "demo.docsA.bgExJoinedPillsWhy":
+    "Omitting variant resolves to joined and flattens child Button side radii — active child tracked by host state classes.",
+  "demo.docsA.carWhen":
+    "Use Carousel for full-width horizontal snap slides — featured cards, gallery slides, onboarding panels — with swipe/scroll snap plus optional overlay prev/next arrows. Keep slide count small and ensure slide content fits a full-width cell.",
+  "demo.docsA.carVarSlides":
+    "Array of ReactNode slides — each is wrapped in a cell forced to w-full shrink-0 snap-center (one slide per viewport cell).",
+  "demo.docsA.carVarArrows":
+    'Overlay prev/next IconButtons (size="sm", size-8 discs on bg-surface with border-line and shadow-pop) float at start-0 and end-0 vertically centered.',
+  "demo.docsA.carVarNoArrows":
+    "Arrows are omitted when noArrows is truthy OR slides.length < 2 — single-slide carousels never render disabled arrow pair.",
+  "demo.docsA.carPropSlides":
+    "Slide nodes rendered in order inside keyed wrapper divs (key={i}); length also determines end-of-deck arrow disabled state.",
+  "demo.docsA.carPropLabel":
+    'Accessible name on outer role=region aria-roledescription="carousel" — describe what the carousel shows.',
+  "demo.docsA.carPropNoArrows":
+    "Swipe/scroll-only mode: hides arrow buttons while keeping snap scrolling and scroll position tracking.",
+  "demo.docsA.carPropClassName": "Merged on outer relative region wrapper via cn().",
+  "demo.docsA.carInhRoles":
+    'Accessibility structure: outer div has role=region and aria-roledescription=carousel; each slide wrapper div carries aria-roledescription=slide and aria-label formatted as "<n> / <total>" (1-based slide index).',
+  "demo.docsA.carInhIconsRtl":
+    'Arrow glyphs are ChevronLeft / ChevronRight with rtl:-scale-x-100 mirroring for RTL locales, and labels come from package i18n t("carousel.prev") and t("carousel.next").',
+  "demo.docsA.carBehNearest":
+    "Active index tracks actual scroll position: onScroll calls nearestIndex(scroller) which measures each child's center distance to scroller center (boxRect.left + width/2) and picks minimum — updating index only when changed (setIndex(prev => prev === next ? prev : next)).",
+  "demo.docsA.carBehGoToInstant":
+    'Arrow click calls goTo(index ± 1): clamps into 0..slides.length-1, calls setIndex immediately and scrolls via el.scrollTo({ left: el.scrollLeft + delta, behavior: "instant" }) — navigation jump is instant, not smooth-animated. Boundary buttons get native disabled (plus disabled:opacity-30).',
+  "demo.docsA.carBehCellBox":
+    "Scroller classes force every direct child into [&>*]:flex [&>*]:w-full [&>*]:shrink-0 [&>*]:snap-center [&>*]:items-center [&>*]:justify-center [&>*]:min-h-24 with snap-x snap-mandatory gap-4 overflow-x-auto pb-1 and SCROLLBAR_NONE.",
+  "demo.docsA.carMatSummary":
+    "Bare scrolling track without outer card frame — slides draw their own content and only floating arrow discs lift above slides.",
+  "demo.docsA.carMatScroll":
+    "Scrollbar-hiding fragment ([scrollbar-width:none] and webkit pseudo hide) on the horizontal scroller.",
+  "demo.docsA.carMatArrows":
+    "Arrow IconButtons use bg-surface border border-line text-ink-2 shadow-pop (hover:bg-surface-2) — paper discs, not glass or dark discs.",
+  "demo.docsA.carMatNote":
+    "SCROLLBAR_NONE is imported by Carousel.tsx from styles/fragments.ts; arrow disc classes are inline utilities on IconButton.",
+  "demo.docsA.carRelLightbox": "Full-screen zoom viewer when slide thumbnails should open a gallery lightbox.",
+  "demo.docsA.carRelStat": "Metric blocks like those stacked inside individual carousel slides.",
+  "demo.docsA.carRelTabs": "Direct jump navigation between labelled panels instead of swipe/scroll paging.",
+  "demo.docsA.carExKpiSlidesTitle": "Three snap slides with arrows",
+  "demo.docsA.carExKpiSlidesWhy":
+    "Prev/next overlay arrows clamp at ends: next disables on last slide while prev enables after leaving first slide.",
+  "demo.docsA.carExNoArrowsTitle": "Swipe-only mode (noArrows)",
+  "demo.docsA.carExNoArrowsWhy":
+    "noArrows omits both arrow buttons while keeping snap scrolling and accessible region/slide labels.",
+  "demo.docsA.svcWhen":
+    "Use ServiceIcon to render a small brand/service glyph by lowercase service key (integrations lists, provider badges, model/search engine sources) without importing brand icon packs into app code yourself. Unknown keys degrade cleanly to a generic Box icon.",
+  "demo.docsA.svcVarKnown":
+    "Built-in registry SERVICES keys (14): auth0, authelia, authentik, cloudflare, discord, gitea, github, google-chat, line, nextauth, qq, telegram, wechat, weibo — simple-icons brand SVGs.",
+  "demo.docsA.svcVarCase":
+    'Lookup runs SERVICES[service.toLowerCase()] — "GitHub" and "github" resolve the same icon, while aria-label uses original service string.',
+  "demo.docsA.svcVarUnknown":
+    "Unregistered keys (e.g. slack, custom names) render Lucide Box icon with aria-label={service} and text-ink-3 instead of crashing or rendering empty.",
+  "demo.docsA.svcPropService":
+    "Service registry key (lowercase lookup via .toLowerCase()). Known keys map to brand SVGs; anything else renders the Box fallback.",
+  "demo.docsA.svcPropSize":
+    "Pixel size: known brand icons receive style={{ width: size, height: size }}; fallback Lucide Box receives size={size} prop.",
+  "demo.docsA.svcPropClassName":
+    'On known icons merged on wrapper span cn("inline-flex shrink-0", className); on unknown Box merged directly via cn("shrink-0 text-ink-3", className) on the svg.',
+  "demo.docsA.svcInhSimpleIcons":
+    "Brand marks come from @icons-pack/react-simple-icons imported inside the package atom — consumers never import that optional/internal icon package directly for ServiceIcon usage.",
+  "demo.docsA.svcInhBoxRole":
+    'Accessibility shape differs by branch: known icons wrap SVG in <span role="img" aria-label={service}> while fallback renders <Box aria-label={service} ... /> svg directly (Lucide sets its own svg attributes).',
+  "demo.docsA.svcInhLobeNames":
+    "Registry keys follow the lobe services naming set where simple-icons coverage exists (JSDoc notes upstream missing brands like slack/zitadel fall back to the generic Box glyph).",
+  "demo.docsA.svcBehShrinkZero":
+    "Both branches carry shrink-0 so flex rows never squeeze the square brand mark narrower than size px — pair with truncate on adjacent service label text.",
+  "demo.docsA.svcRelFavicon":
+    "Favicon renders arbitrary domain/site icons from URL with Tor/globe fallback — better for websites not in SERVICES.",
+  "demo.docsA.svcRelBadge": "Pair a service icon with a status badge on integration list rows.",
+  "demo.docsA.svcRelList": "ServiceIcon fits naturally in ListItem.leading for integration rows.",
+  "demo.docsA.svcExKnownBrandsTitle": "Registered service brand marks",
+  "demo.docsA.svcExKnownBrandsWhy":
+    'Four known SERVICES keys render role="img" brand spans with explicit size={20} pixel geometry.',
+  "demo.docsA.svcExBoxFallbackTitle": "Unregistered keys fall back to Box",
+  "demo.docsA.svcExBoxFallbackWhy":
+    "Unknown keys like custom.internal and slack (not in SERVICES) degrade to Lucide Box glyphs instead of empty slots.",
+  "demo.docsA.chbitsWhen":
+    "ChatHeader (from @hezhijie0327/zjdesign/chat) and LoadingDots share this small-parts page. Use ChatHeader as the top bar of a conversation panel (title, model/context subtitle, status, actions) and LoadingDots as an inline 'assistant is composing' indicator that is rendered only while actively waiting.",
+  "demo.docsA.chbitsVarLead":
+    "Leading slot renders avatar ?? icon — pass avatar (an Avatar node) to take precedence, or icon when no avatar is given; neither renders an extra wrapper span around the slot itself.",
+  "demo.docsA.chbitsVarSub":
+    "Second line renders when either subtitle or status is truthy: subtitle is truncate, status is shrink-0 truncate (status sits after subtitle in text-xs text-ink-3 row).",
+  "demo.docsA.chbitsVarActions":
+    "Both slots share ONE trailing flex cluster (flex shrink-0 items-center gap-1) — cluster renders only when actions || trailing, with actions before trailing.",
+  "demo.docsA.chbitsVarDots":
+    "LoadingDots renders three staggered size-1.5 dots inside a role=status span — mount conditionally only while busy (it does not mount/unmount itself on state).",
+  "demo.docsA.chbitsPropTitle":
+    'Serif conversation title rendered as <h2 className={cn(CARD_TITLE_SM, "truncate")}> — fixed h2 heading level and single-line truncate. Omit for actions-only bars.',
+  "demo.docsA.chbitsPropSubtitle":
+    'Muted second line (model name, token/context info) inside the flex row with status — wrapped in <span className="truncate">.',
+  "demo.docsA.chbitsPropStatus":
+    'Live status text ("Online", "Streaming…") after subtitle — <span className="shrink-0 truncate"> so it resists being squeezed away by subtitle.',
+  "demo.docsA.chbitsPropAvatar":
+    'Leading avatar node — wins over icon slot (avatar ?? icon). Size your Avatar explicitly (e.g. size="sm" or custom class).',
+  "demo.docsA.chbitsPropIcon":
+    "Leading icon slot used only when avatar is undefined — render inside your own disc wrapper if you want an accent-soft circle.",
+  "demo.docsA.chbitsPropActions":
+    "Primary trailing actions (close, menu IconButtons) placed first inside the gap-1 cluster.",
+  "demo.docsA.chbitsPropTrailing":
+    "Extra trailing slot rendered after actions inside the same right-hand flex cluster.",
+  "demo.docsA.chbitsPropClassName": 'Merged on the <header> element via cn(PANEL_HEADER, "bg-bg py-3", className).',
+  "demo.docsA.chbitsInhHeaderTag":
+    "ChatHeader renders a semantic <header> element (not role=banner explicitly — header inside main/dialog gets banner/region semantics per HTML landmark rules; avoid nesting multiple banner landmarks unintentionally).",
+  "demo.docsA.chbitsInhLoadingDots":
+    'LoadingDots (from @hezhijie0327/zjdesign or ./chat) renders <span role="status" aria-label={label ?? t("chat.loadingResponse")}> with three aria-hidden dots — screen readers announce status label once, not three empty dots.',
+  "demo.docsA.chbitsBehDelays":
+    'LoadingDots uses fixed DELAYS = ["0ms", "150ms", "300ms"] inline animationDelay on size-1.5 animate-typing rounded-full bg-ink-3 dots — staggered wave timing is fixed, driven by global motion/reduced-motion CSS gate.',
+  "demo.docsA.chbitsBehLoadingLabel":
+    'Override LoadingDots label prop with context-specific text (e.g. "Waiting for search") when default localized label is too generic; label changes aria-label on the status role element.',
+  "demo.docsA.chbitsBehTruncate":
+    "Inside ChatHeader text column (min-w-0 flex-1): title truncates, subtitle span truncates while status span is shrink-0 truncate — flex-1 column keeps trailing actions visible on narrow widths.",
+  "demo.docsA.chbitsMatSummary":
+    "Header bar sits on opaque paper bg-bg with PANEL_HEADER hairline bottom rule — flat bar above message list, not floating glass.",
+  "demo.docsA.chbitsMatHeader":
+    "Panel header row fragment giving flex alignment, padding and border-b rule; combined with bg-bg py-3.",
+  "demo.docsA.chbitsMatTitle":
+    "Title typography fragment (font-serif text-base font-semibold tracking-editorial text-ink text-pretty) plus truncate.",
+  "demo.docsA.chbitsMatNote":
+    "Both fragments are imported by ChatHeader.tsx from styles/fragments.ts. LoadingDots uses animate-typing token keyframes (motion-gated globally).",
+  "demo.docsA.chbitsRelKit":
+    "Complete ChatBot Kit surfaces combining session chrome, message lists and composer trays.",
+  "demo.docsA.chbitsRelParts":
+    "ChatHeader alongside SendButton, ComposerShell and Bubble parts on the chat parts page.",
+  "demo.docsA.chbitsRelIconBtn": "IconButton primitives placed in ChatHeader's actions slot.",
+  "demo.docsA.chbitsRelSpinner":
+    "Spinner & Skeleton alternatives for larger loading states versus inline three-dot LoadingDots.",
+  "demo.docsA.chbitsExSessionBarTitle": "Session header with slots",
+  "demo.docsA.chbitsExSessionBarWhy":
+    "icon, title, subtitle, status, actions and trailing show slot precedence and truncate behavior in one PANEL_HEADER bar.",
+  "demo.docsA.chbitsExThinkingLineTitle": "LoadingDots status indicator",
+  "demo.docsA.chbitsExThinkingLineWhy":
+    "Custom label names the status role for screen readers while three aria-hidden dots animate with 0/150/300ms delays.",
+  "demo.docsA.mobWhen":
+    'Mobile bottom navigation uses TabBar (with SafeArea wrapping non-TabBar chrome). Use TabBar for a persistent 3–5 destination bottom tab bar on phone viewports — icon over label with page navigation semantics. It already includes bottom safe-area padding internally, so do not double-wrap it in SafeArea edges="bottom".',
+  "demo.docsA.mobVarActive":
+    'Controlled tab selection: item.key === activeKey gets aria-current="page" and text-accent; clicking a tab calls onPick(item.key).',
+  "demo.docsA.mobVarLabel":
+    'Nav landmark accessible label — defaults to package i18n t("nav.mobileNav") so screen readers distinguish this navigation from others on the page.',
+  "demo.docsA.mobVarSafe":
+    'SafeArea prop edges (default "both") applies pt-safe when edges !== "bottom" and pb-safe when edges !== "top" — "top" only pt-safe, "bottom" only pb-safe, "both" both.',
+  "demo.docsA.mobPropItems":
+    "Tab entries with unique key strings (used as React key and compared to activeKey), label ReactNode and optional icon ReactNode (icon wrapper forces direct svg children to size-5 = 20px).",
+  "demo.docsA.mobPropActiveKey":
+    "Currently active item key — compared with item.key to derive aria-current and accent color.",
+  "demo.docsA.mobPropOnPick":
+    "Called with item.key when a tab Button is clicked — TabBar does not update activeKey itself, host drives state.",
+  "demo.docsA.mobPropLabel": 'aria-label on <nav> (label ?? t("nav.mobileNav")).',
+  "demo.docsA.mobPropClassName": 'Merged on <nav> after cn(GLASS, "border-x-0 border-b-0 border-t", className).',
+  "demo.docsA.mobInhTabBarSafe":
+    'TabBar internally wraps its max-w-lg flex row in <SafeArea edges="bottom"> already — inner SafeArea applies pb-safe once. Wrap standalone TabBar directly; use outer SafeArea only for custom bars that are NOT TabBar.',
+  "demo.docsA.mobInhButtonCells":
+    'Each tab cell is a Button variant="bare" with TAB_BAR_ITEM recipe (flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-field text-control) — min-h-14 (56px) touch-friendly tab cell height.',
+  "demo.docsA.mobInhSafePlain":
+    "SafeArea itself is a single div wrapper (children + pt-safe / pb-safe classes + className merged via cn) — no nav role, no height of its own beyond safe-area inset padding and child height.",
+  "demo.docsA.mobBehPress":
+    "Tab cells compose PRESS fragment (press-motion active:scale-[0.975]) so tapping compresses the cell slightly, while active ink stays text-accent and idle ink is text-ink-3 hover:text-ink (state lives on text color, not background block).",
+  "demo.docsA.mobBehIconBox":
+    'Icon markup is <span className="[&>svg]:size-5">{item.icon}</span> — passing a lucide <Home /> without explicit size renders at 20px because child svg selector forces size-5.',
+  "demo.docsA.mobMatSummary":
+    "Floating-grade glass ground on the bottom bar (GLASS) with hairline top border and round pressable tab cells — bottom chrome glass above page content.",
+  "demo.docsA.mobMatGlass":
+    "GLASS fragment on <nav> (with border-x-0 border-b-0 border-t keeping only the top hairline).",
+  "demo.docsA.mobMatPress": "PRESS press-motion + active:scale-[0.975] feedback on each tab Button.",
+  "demo.docsA.mobMatNote":
+    "GLASS and PRESS are imported by TabBar.tsx from styles/fragments.ts; SafeArea pt-safe/pb-safe classes read env(safe-area-inset-*).",
+  "demo.docsA.mobRelBtt":
+    "BackToTop floating jump disc shares bottom viewport space — position it clear of bottom tab chrome.",
+  "demo.docsA.mobRelTabs":
+    "Tabs switch panels in-place in the page header/body rather than navigating app-level destinations at the bottom.",
+  "demo.docsA.mobRelDrawer": "Drawer/modal sheets overlay above persistent bottom bars.",
+  "demo.docsA.mobExBottomTabsTitle": "Controlled bottom tab bar",
+  "demo.docsA.mobExBottomTabsWhy":
+    'Standalone TabBar inside a phone frame (no redundant outer SafeArea) updates aria-current="page" and accent ink on pick.',
+  "demo.docsA.mobExSafeEdgesTitle": "SafeArea top vs bottom edges",
+  "demo.docsA.mobExSafeEdgesWhy":
+    'edges="top" applies only pt-safe to a custom header strip while edges="bottom" applies only pb-safe — never both by mistake.',
+  "demo.docsA.conWhen":
+    'ConsoleShell is the admin/console page frame — a sticky left side rail (on lg+) plus a fluid content column. This page composes it with Tabs, SectionHeading (plain variant), LabelWithKey, ProgressBar and PageSkeleton. Choose as="div" whenever ConsoleShell renders inside AppShell\'s own <main> landmark.',
+  "demo.docsA.conVarAsDiv":
+    'Recommended inside AppShell (AppShell already renders <main>): ContentTag renders a plain <div className="min-w-0 flex-1"> so the document keeps exactly one <main> landmark.',
+  "demo.docsA.conVarAsMain":
+    'Default as="main": renders <main className="min-w-0 flex-1"> when ConsoleShell itself IS the page\'s primary landmark (do not use alongside another <main>).',
+  "demo.docsA.conVarFold":
+    "Left aside is hidden below lg (hidden w-56 lg:block sticky top-8) — ConsoleShell does NOT render a mobile drawer or bottom bar; host provides mobile navigation separately.",
+  "demo.docsA.conPropNav":
+    "SideNav items rendered inside the desktop aside rail — each has id, label, optional icon, trailing, href, disabled and onClick.",
+  "demo.docsA.conPropActiveId":
+    "Active item id forwarded to SideNav — matching item gets warm bg-surface-2 ground and text-accent text.",
+  "demo.docsA.conPropChildren": "Page content rendered inside the min-w-0 flex-1 content column next to the rail.",
+  "demo.docsA.conPropClassName": 'Merged on outer FRAME flex container via cn(FRAME, "flex gap-8 py-8", className).',
+  "demo.docsA.conPropAs":
+    'Content element tag (default "main") — pass "div" inside AppShell\'s <main> per JSDoc contract.',
+  "demo.docsA.conPropLabel":
+    'Accessible label for the sidebar <nav> (label ?? t("nav.mobileNav")) — pass an admin-specific label like "Console sections" to distinguish it from top nav.',
+  "demo.docsA.conInhSideNav":
+    'Sidebar aside renders <SideNav items={nav} activeId={activeId} label={...} /> — items with href render as links (aria-current="page") while items without href render Button variant="bare" rows (aria-current="true" when active, invoking item.onClick).',
+  "demo.docsA.conInhPageSkeleton":
+    'Companion PageSkeleton on this page takes only className and renders a fixed-shape skeleton scaffold (eyebrow + title ghost lines, 4 stat cells on grid-cols-2 sm:grid-cols-4, and a CARD_FLAT h-64 panel ghost) wrapped in a div with aria-busy="true" — its geometry is designed to swap into loaded stat/panel layouts with minimal jump.',
+  "demo.docsA.conInhLabelKey":
+    'Companion LabelWithKey takes { label, keys, className? } — label in text-sm font-medium text-ink on the left, keys rendered as <Kbd> separated by aria-hidden "+" signs on the right (duplicate key names handled via counted keys).',
+  "demo.docsA.conBehFrameMeasure":
+    "Outer container uses FRAME fragment (mx-auto w-full max-w-[var(--frame-measure)] px-4) plus flex gap-8 py-8 — it centers itself to the family frame measure token rather than filling an unlimited ultra-wide row.",
+  "demo.docsA.conBehStickyRail":
+    "Desktop aside is sticky top-8 inside the flex container with w-56 shrink-0 — rail stays pinned 32px from viewport top while long content scrolls (requires no overflow-hidden ancestor clipping sticky positioning).",
+  "demo.docsA.conMatSummary":
+    "ConsoleShell is pure layout geometry on FRAME — paper surfaces inside come from CARD_FLAT panels and PageSkeleton cards, not from a dark admin theme override.",
+  "demo.docsA.conMatFrame": "Shared page measure fragment mx-auto w-full max-w-[var(--frame-measure)] px-4.",
+  "demo.docsA.conMatFlat":
+    "PageSkeleton bottom panel uses CARD_FLAT (rounded-card border border-line bg-surface) with h-64 placeholder area.",
+  "demo.docsA.conMatNote":
+    "ConsoleShell.tsx imports FRAME from styles/fragments.ts; CARD_FLAT belongs to PageSkeleton.tsx and is listed in items above for context.",
+  "demo.docsA.conRelChassis":
+    'AppShell chassis supplies the page <main>, nav and footer that ConsoleShell sits inside (use as="div" there).',
+  "demo.docsA.conRelPageFrame": "PageFrame body measure + rail layout alternative for reading/document pages.",
+  "demo.docsA.conRelSideNav": "SideNav rail primitive rendered inside ConsoleShell's desktop aside.",
+  "demo.docsA.conRelSkeleton": "Skeleton primitives used inside PageSkeleton ghosts.",
+  "demo.docsA.conExNavFrameTitle": "Admin shell with live rail selection",
+  "demo.docsA.conExNavFrameWhy":
+    'as="div" avoids nested <main> and button-form SideNav items with onClick update activeId — aside rail shows at lg+ and folds on narrow viewports.',
+  "demo.docsA.sparkWhen":
+    'Use Sparkline for compact inline trend context beside a metric — polyline, soft area fill or micro bar strip on a fixed 100×100 viewBox. It is a small un-axised trend glyph (no tick labels, tooltips or axes), not a full data chart. The retired AreaChart and DataBars names are absorbed into Sparkline via variant="area" and variant="bars".',
+  "demo.docsA.sparkVarLine":
+    'Default: single <polyline fill="none" stroke="var(--chart-gold)" strokeWidth={3}> with round linecap/linejoin and vectorEffect="non-scaling-stroke".',
+  "demo.docsA.sparkVarArea":
+    'Soft accent fill: adds <polygon fill="var(--accent-soft)"> closed to bottom (0,100 ... 100,100) beneath polyline whose strokeWidth tightens to 2.5.',
+  "demo.docsA.sparkVarBars":
+    'Micro bar strip: one <rect fill="var(--accent-strong)"> per value across slots of 100/n width (bar width = max(62% of slot, 0.6)), full 0–100 bar height scale.',
+  "demo.docsA.sparkVarClass":
+    "Default svg class is h-12 w-full (48px tall, full container width); override height via className (e.g. h-24) — cn() merges h-12 away cleanly.",
+  "demo.docsA.sparkPropData":
+    "Numeric series mapped to 0..100 x positions with step = 100 / max(data.length - 1, 1). Line/area domain uses min = min(...data, 0) and max = max(...data, 1) — baseline is pinned to 0 floor for non-negative series.",
+  "demo.docsA.sparkPropLabel":
+    'Accessible label written to aria-label on <svg role="img"> — describe the metric trend (e.g. "Weekly queries trend").',
+  "demo.docsA.sparkPropVariant": "Shape variant (line default, area soft polygon, bars rect strip).",
+  "demo.docsA.sparkPropClassName":
+    'Merged on <svg> via cn("h-12 w-full", className) — semantic radii/heights merge through cn (extendTailwindMerge).',
+  "demo.docsA.sparkInhScaleBox":
+    'viewBox="0 0 100 100" with preserveAspectRatio="none" stretches the chart to whatever CSS box width/height you give it; line/area y positions use 100 - ((v - min) / span) * 90 - 5 so points stay inset within y = 5..95 (5% top/bottom padding).',
+  "demo.docsA.sparkInhSpanGuard":
+    "Zero-span domain (all values equal) is guarded by span = max - min || 1 so division never produces NaN — flat series draws a straight horizontal polyline; bars use ratio clamped to 0..1.",
+  "demo.docsA.sparkBehStrokeVars":
+    "Token-driven paint: polyline stroke is literal CSS var(--chart-gold) presentation attribute while area fill is var(--accent-soft) and bar fill is var(--accent-strong) — charts recolor automatically across light, dark and black theme tiers with zero JS theme reads.",
+  "demo.docsA.sparkBehBarsGeom":
+    "Bars geometry: n = max(data.length, 1), slot = 100 / n, barW = max(slot * 0.62, 0.6), x = i * slot + (slot - barW) / 2, height h = clampedRatio * 100 and y = 100 - h (bars start at bottom y=100, no 5% inset on bar height).",
+  "demo.docsA.sparkBehVectorStroke":
+    'Polyline sets vectorEffect="non-scaling-stroke" so stroke width stays 3px (or 2.5px for area) in screen pixels even though viewBox 0..100 is stretched non-uniformly into a wide short box.',
+  "demo.docsA.sparkRelStatCard":
+    'StatCard embeds Sparkline className="-mb-1 h-8" automatically when trend has >1 point.',
+  "demo.docsA.sparkRelRange":
+    "RangeLine is an absolute-positioned overlay area+line alternative with configurable stroke/fill Tailwind classes.",
+  "demo.docsA.sparkRelBarList":
+    "Ranked horizontal label + Meter bar + value rows for comparisons across named categories.",
+  "demo.docsA.sparkRelDonut":
+    "Donut ring with legend and optional center total for part-to-whole shares instead of time trends.",
+  "demo.docsA.sparkExVariantTrioTitle": "Line, area and bars variants",
+  "demo.docsA.sparkExVariantTrioWhy":
+    "Same data series rendered in all three variants shows the 0-floor line/area scale versus full-height bar slots.",
+  "demo.docsA.sparkExCustomHeightTitle": "Taller height override via className",
+  "demo.docsA.sparkExCustomHeightWhy":
+    'className="h-24" overrides default h-12 cleanly through cn() while preserving w-full and label role=img.',
+  "demo.docsA.areaWhen":
+    'Area charts in ZJDesign are Sparkline with variant="area" — the earlier standalone AreaChart component name is retired and absorbed into Sparkline (line | area | bars). Use variant="area" when a soft accent fill under the trend line helps volume or cumulative feel; use variant="line" for overlay comparisons.',
+  "demo.docsA.areaVarArea":
+    'Area geometry: polygon points = "0,100 " + linePoints + " 100,100" (closed to bottom corners) filled var(--accent-soft), plus polyline stroke var(--chart-gold) at strokeWidth 2.5.',
+  "demo.docsA.areaVarLine":
+    "Same projection without the polygon and with slightly bolder 3px line — switch variants on the same Sparkline instead of importing a separate AreaChart.",
+  "demo.docsA.areaVarScale":
+    "line and area share min = Math.min(...data, 0), max = Math.max(...data, 1) — area baseline sits at bottom y=100 (value 0 on domain), never a floating baseline.",
+  "demo.docsA.areaPropData":
+    "Numeric series — map to viewBox 0..100 x positions; y maps value within min..max (inset 5..95) above the 0-floor domain.",
+  "demo.docsA.areaPropLabel":
+    'Accessible label on svg role=img — name the metric and period (e.g. "Daily active requests area trend").',
+  "demo.docsA.areaPropVariant":
+    'Component default is "line" — pass variant="area" explicitly on Sparkline to get the area fill (this route\'s demo does exactly that).',
+  "demo.docsA.areaPropClassName":
+    'Merged on svg via cn("h-12 w-full", className) — override height (h-16, h-20 etc.) while keeping default 0..100 box.',
+  "demo.docsA.areaInhRetiredName":
+    'Do NOT import AreaChart from @hezhijie0327/zjdesign — it is not an exported symbol. Import { Sparkline } from "@hezhijie0327/zjdesign" and pass variant="area".',
+  "demo.docsA.areaInhPreserve":
+    'svg uses preserveAspectRatio="none" and vectorEffect="non-scaling-stroke" on polyline — area shape stretches with container width, while line thickness stays constant in px.',
+  "demo.docsA.areaBehStrokeWidth":
+    'Exact strokeWidth literal on polyline is variant === "area" ? 2.5 : 3 — area lines are slightly finer so the filled polygon body visually carries the weight; fill="none" stays on polyline itself (fill lives on separate polygon element beneath).',
+  "demo.docsA.areaBehPaintOrder":
+    "DOM paint order inside svg: optional <polygon> FIRST, then <polyline> SECOND — so the gold stroke line always paints crisply on top of the soft accent fill edge (no fill covering the line).",
+  "demo.docsA.areaRelSparkline": "Canonical Sparkline page covering line, area and bars variants together.",
+  "demo.docsA.areaRelRangeLine":
+    "RangeLine offers Tailwind stroke/area class overrides instead of fixed token vars and closes area from series endpoints.",
+  "demo.docsA.areaRelStatCard": "StatCard trend strip uses Sparkline (default line variant) under KPI numerals.",
+  "demo.docsA.areaExAreaTrendTitle": "Area variant on custom box",
+  "demo.docsA.areaExAreaTrendWhy":
+    'variant="area" with className="h-16" renders soft accent-soft polygon plus 2.5px chart-gold polyline inside a 64px tall box.',
+  "demo.docsA.areaExAreaVsLineTitle": "Area vs line side by side",
+  "demo.docsA.areaExAreaVsLineWhy":
+    "Same dataset in area and line variants proves polygon presence, 2.5 vs 3 strokeWidth and shared zero-floor scale.",
+  "demo.docsA.statcWhen":
+    "Use StatCard for a dashboard metric block — preformatted mono headline value, label with optional icon, signed delta and an optional mini sparkline trend underneath. StatCard is content-only (no card border or background of its own): mount it inside your own card/grid surface.",
+  "demo.docsA.scVarDelta":
+    'Color comes purely from the sign character: delta.trimStart().startsWith("-") → text-danger, EVERYTHING else → text-ok (so "0.0%" or "+0.8%" renders ok, and a positive bad-metric delta still renders ok unless you pass custom label content).',
+  "demo.docsA.scVarTrend":
+    'Renders <Sparkline data={trend} className="-mb-1 h-8" label={trendLabel ?? label} /> ONLY when trend is truthy AND trend.length > 1 — 0 or 1 point renders no svg at all.',
+  "demo.docsA.scVarValue":
+    'value must be a preformatted string ("11,235", "3.4GB", "99.2%") rendered in font-mono text-3xl font-semibold tabular-nums text-ink — formatting (locale grouping/units) is host-owned.',
+  "demo.docsA.statcPropValue":
+    "Headline metric as string (pass number converted via toLocaleString or fixed string yourself — raw number type is rejected by TypeScript).",
+  "demo.docsA.statcPropLabel":
+    'Metric name rendered in <span className="text-sm text-ink-2"> in the second row (also default trendLabel when trendLabel omitted).',
+  "demo.docsA.statcPropIcon":
+    "Optional small glyph before label inside the second row flex items-center gap-2 container — size via icon's own className (e.g. size-4 text-ink-3).",
+  "demo.docsA.statcPropDelta":
+    'Period-over-period change string ("-12.4%" / "+8%") — colored text-danger when starting with "-" after trimStart, otherwise text-ok; rendered in font-mono text-xs tabular-nums.',
+  "demo.docsA.statcPropTrend":
+    'Numeric series for bottom trend strip — passed to Sparkline with className="-mb-1 h-8" (line variant, 32px tall). Needs >= 2 points to mount.',
+  "demo.docsA.statcPropTrendLabel":
+    "Accessible label for the trend Sparkline (defaults to label text) — pass distinct label when multiple cards share similar label phrasing.",
+  "demo.docsA.statcPropClassName": 'Merged on root <div className={cn("flex flex-col gap-2", className)}>.',
+  "demo.docsA.scInhNoFrame":
+    "StatCard root is a flex flex-col gap-2 div — despite its name it does NOT render border, background or padding. Wrap groups in DemoCard/section surfaces or grid cells as needed.",
+  "demo.docsA.scInhInnerSpark":
+    'StatCard passes hardcoded className="-mb-1 h-8" to its inner Sparkline (no per-card trend height prop) — override trend sizing only by composing Sparkline directly outside StatCard.',
+  "demo.docsA.scBehDeltaOrder":
+    "Second row DOM order: optional icon → label span (text-sm text-ink-2) → optional delta span — all three in one horizontal flex row with gap-2, so narrow labels may wrap unless icon/label sized thoughtfully.",
+  "demo.docsA.scBehTrendA11y":
+    "Inner trend Sparkline renders role=img with aria-label={trendLabel ?? label} and vectorEffect non-scaling stroke — since trend is decorative support to numeric delta/value, give trendLabel descriptive or keep concise metric label.",
+  "demo.docsA.scRelSpark": "Sparkline renders the trend line embedded below StatCard's label row.",
+  "demo.docsA.scRelStat":
+    "Statistic offers serif large numerals with accent tone and flexible ReactNode value/delta slots.",
+  "demo.docsA.scRelDash": "StatTile compact dt/dd metric tiles for denser account/usage panels.",
+  "demo.docsA.statcExDashboardRowTitle": "Metric row with signed deltas + trends",
+  "demo.docsA.statcExDashboardRowWhy":
+    "Three cards with icons and deltas — two with trend arrays render mini sparklines while the trendless card omits svg cleanly.",
+  "demo.docsA.statcExDeltaSignTitle": "Sign-based delta colors",
+  "demo.docsA.statcExDeltaSignWhy":
+    'Negative "-2.5%" gets text-danger while "+0.4%" AND "0.0%" both get text-ok — proving sign-only color logic (not direction-goodness semantics).',
+  "demo.docsA.blWhen":
+    "Use BarList for ranked horizontal bar rows — top pages, referrers, categories — pairing a truncated label, a proportional Meter bar and a mono value readout in one clean <ul>. Bars normalize to the largest non-negative weight in the list.",
+  "demo.docsA.blVarWeight":
+    "Numeric weight per row — bar max is Math.max(0, ...items.map(i => Math.max(0, i.weight))) with fallback max=1 when all weights <= 0 (zero weights keep their row and 0 readout).",
+  "demo.docsA.blVarValueLabel":
+    'Optional preformatted ReactNode overriding default item.weight.toLocaleString() readout (pass e.g. "48.2k" or "86%" for compact columns).',
+  "demo.docsA.blPropItems":
+    'Ordered array — BarList does NOT sort items itself: sort your array in the order you want displayed before passing. Keys built from label (or "row") plus index.',
+  "demo.docsA.blPropClassName":
+    'Merged on outer <ul className={cn("space-y-2", className)}> — default vertical spacing space-y-2 between rows.',
+  "demo.docsA.blInhMeter":
+    'Each BarRow composes the Meter atom (role="meter", fillClassName="bg-accent-strong", trackClassName="h-4 w-full") — bar fill rides Meter\'s compositor-friendly scaleX fill (no width layout animation).',
+  "demo.docsA.blInhMeterAria":
+    'Meter receives ariaLabel only when typeof item.label === "string" — if you pass a JSX node as label, wrap BarList with visible text or provide accessible context yourself because Meter\'s ariaLabel becomes undefined.',
+  "demo.docsA.blBehColumns":
+    "Fixed label/value column geometry via BarRow defaults overridden by BarList: label span w-32 (128px) shrink-0 truncate text-sm (overriding BarRow's w-28 and text-xs), flexible min-w-0 flex-1 Meter track in middle, value span w-12 (48px) shrink-0 text-end font-mono text-xs tabular-nums text-ink-3.",
+  "demo.docsA.blBehValueFallback":
+    'Readout uses item.valueLabel ?? item.weight.toLocaleString() — nullish coalescing only falls back on null/undefined (passing empty string valueLabel="" renders blank readout). toLocaleString uses JS runtime locale formatting.',
+  "demo.docsA.blRelMeter": "Meter primitive powering each bar's track and accent-strong fill.",
+  "demo.docsA.blRelDonut":
+    "DonutChart shows share-of-total ring sectors with legend percentages instead of absolute ranked weights.",
+  "demo.docsA.blRelPie": "Pie wedges for part-to-whole category shares rather than labeled horizontal bars.",
+  "demo.docsA.blExSourceWeightsTitle": "Ranked domain weights",
+  "demo.docsA.blExSourceWeightsWhy":
+    "Items normalized to largest weight (48210) draw proportional Meter bars and default locale-formatted readouts.",
+  "demo.docsA.blExCustomLabelsZeroTitle": "Custom value labels and zero row",
+  "demo.docsA.blExCustomLabelsZeroWhy":
+    "valueLabel overrides compact formatting and a zero-weight item still renders its full row and bar track.",
+  "demo.docsA.donutWhen":
+    "Use DonutChart for part-to-whole share breakdowns at a glance — category mix, storage split, traffic share — pairing a fixed 144px ring with center summary text and a compact percentage legend. Use BarList or Line charts when comparing many categories or time trends matters more than shares.",
+  "demo.docsA.dcVarCenter":
+    "Center overlay renders ONLY when centerValue is truthy — and centerLabel sits under centerValue inside that block (passing centerLabel without centerValue shows nothing in the middle!).",
+  "demo.docsA.dcVarFilter":
+    "Slices with value <= 0 are dropped (data.filter(d => d.value > 0)) before angle/total math — zero or negative slices never draw an inverted wedge or legend row.",
+  "demo.docsA.dcVarRamp":
+    "Slice fills cycle the shared 12-slot CHART_SERIES ramp (starting var(--chart-gold), then blue, teal, rust, plum… via i % CHART_SERIES.length) — colors follow palette tokens automatically.",
+  "demo.docsA.donutPropData":
+    "Label + numeric value slices in display order (rendered clockwise starting at 12 o'clock = -90°). Labels are plain strings used in <title>, Legend label and keys.",
+  "demo.docsA.donutPropLabel":
+    'Accessible name on outer ring wrapper <div role="img" aria-label={label}> — inner <svg> has role="presentation" so AT announces the single labelled ring graphic.',
+  "demo.docsA.donutPropCenterValue":
+    'Headline string in ring hole (<p className="font-mono text-lg font-semibold tabular-nums text-ink">) — preformatted string (e.g. "11.1k").',
+  "demo.docsA.donutPropCenterLabel":
+    'Caption line under centerValue (<p className="text-xs text-ink-3">) — ONLY rendered inside centerValue block (requires centerValue truthy).',
+  "demo.docsA.donutPropClassName":
+    'Merged on outer flex row cn("flex items-center gap-6", className) wrapping ring and Legend.',
+  "demo.docsA.dcInhSlicePath":
+    "Ring geometry uses describeSlicePath(21, 21, 18.9155, 12.9155, angle, sweep) on a 42×42 viewBox — center (21,21), outer radius 18.9155, inner radius 12.9155 (ring thickness ≈ 6 units ≈ 32% of radius).",
+  "demo.docsA.dcInhLegend":
+    'Legend component receives items with label, value: slice.value.toLocaleString(), hint: pct.toFixed(0) + "%" and color: CHART_SERIES[i % ...] — legend shows raw formatted value plus rounded whole-percent share.',
+  "demo.docsA.dcBehRounding":
+    "Two percentage precisions exist intentionally: per-slice SVG <title> tooltip shows pct.toFixed(1)% (one decimal), while Legend hint shows pct.toFixed(0)% (whole percent — rounded slices can sum to 99% or 101%, never treat legend hints as exact 100-sum decimals).",
+  "demo.docsA.dcBehFixedRing":
+    "Ring container is fixed size-36 shrink-0 (144×144px) beside Legend with className min-w-0 flex-1 — in a narrow 320px rail with long legend labels give labels short strings so legend text truncates cleanly without pushing ring.",
+  "demo.docsA.dcRelPie": "PieChart is the full-wedge sibling with no hole or center label slots.",
+  "demo.docsA.dcRelBarList": "Horizontal ranked bars scale better than rings when comparing many slices precisely.",
+  "demo.docsA.dcRelSpark": "Sparkline shows change over time rather than composition at one moment.",
+  "demo.docsA.donutExTrafficShareTitle": "Donut with center total & caption",
+  "demo.docsA.donutExTrafficShareWhy":
+    "Both centerValue and centerLabel populate the ring middle while positive slices draw clockwise from top.",
+  "demo.docsA.donutExZeroFilterCenterlabelTitle": "Non-positive filtering & centerLabel gotcha",
+  "demo.docsA.donutExZeroFilterCenterlabelWhy":
+    "0 and negative slices are omitted from ring and legend; centerLabel without centerValue renders no center overlay at all.",
+  "demo.docsA.pieWhen":
+    "Use PieChart for compact part-to-whole share illustrations where solid wedges (no inner hole) fit the visual weight — 2–6 category splits with a side legend. For center totals or storage-free hole labels prefer DonutChart; for precise rankings prefer BarList.",
+  "demo.docsA.pcVarWedge":
+    "Full wedges from center (describeSlicePath innerRadius 0 on viewBox 100×100) — no donut hole, and PieChartProps has NO centerValue/centerLabel props at all.",
+  "demo.docsA.pcVarLabel":
+    'Unlike DonutChart (which puts role=img on wrapper div), PieChart puts aria-label={label} and role="img" directly on the <svg> element (size-36).',
+  "demo.docsA.pcVarFilter":
+    "Same positive-slice rule as DonutChart: value <= 0 dropped before shares and angle sweeps — empty slice lists leave an empty svg + empty legend safely (total || 1).",
+  "demo.docsA.piePropData":
+    "Slice label/value pairs — clockwise from -90° (top) using sweep = (value / total) * 360 degrees.",
+  "demo.docsA.piePropLabel":
+    'Direct aria-label on <svg role="img" className="size-36 shrink-0" viewBox="0 0 100 100">.',
+  "demo.docsA.piePropClassName": 'Merged on outer flex wrapper cn("flex items-center gap-6", className).',
+  "demo.docsA.pcInhDonutSiblings":
+    "Shares slice filtering, CHART_SERIES palette cycle and Legend layout with DonutChart — switching between PieChart and DonutChart requires only changing component tag (drop centerValue/centerLabel props for PieChart).",
+  "demo.docsA.pcInhSliceTitle":
+    "Each wedge <path> embeds <title>{label}: {value.toLocaleString()} ({pct.toFixed(1)}%)</title> for native browser hover tooltip — pie itself draws no custom tooltip overlay.",
+  "demo.docsA.pcBehSingleFull":
+    "Single positive slice (e.g. one category with 100% or others all zero) produces sweep = 360° in describeSlicePath — geometry handles full-circle slice paths and Legend still lists the slice cleanly.",
+  "demo.docsA.pcBehLegendHint":
+    'Legend items mirror DonutChart\'s: value as toLocaleString() and hint as rounded integer percent (pct.toFixed(0) + "%") with swatch color matching its wedge fill.',
+  "demo.docsA.pcRelDonut": "Donut ring variant with centerValue/centerLabel hole overlay and 42×42 ring geometry.",
+  "demo.docsA.pcRelBar": "BarList for ranked comparisons with exact numeric readouts aligned in columns.",
+  "demo.docsA.pcRelSpark": "Sparkline for time-series trends instead of static share composition.",
+  "demo.docsA.pieExCategoryWedgesTitle": "Solid category share wedges",
+  "demo.docsA.pieExCategoryWedgesWhy":
+    "Four positive categories draw solid wedges on a 144px svg labelled directly via aria-label, with matching legend colors.",
+  "demo.docsA.pieExZeroSliceDropTitle": "Zero-slice filtering",
+  "demo.docsA.pieExZeroSliceDropWhy":
+    "A zero-value category is omitted from wedges and legend so percentages only reflect non-zero slices.",
+  "demo.docsA.seglineWhen":
+    "Use SegmentLine to color a compact overlay line by whether values sit above or below a reference threshold (price vs moving average, error budget vs target) — rendering continuous segments split at the reference level. It is an absolute inset-0 SVG overlay: ALWAYS mount inside a relative, sized parent.",
+  "demo.docsA.slVarRef":
+    "above test is v >= reference (equality counts on bullStroke side); scale domain always includes reference via makeChartScale(series, [reference]) so the reference level stays inside plotted range.",
+  "demo.docsA.slVarStrokes":
+    'Defaults are "stroke-ok" (above) and "stroke-danger" (below) Tailwind classes — locale conventions like zh red-up simply swap these two class strings.',
+  "demo.docsA.slVarParent":
+    'SVG has className absolute inset-0 h-full w-full with aria-hidden="true" — wrap in e.g. <div className="relative h-32"> so the line fills a sized box.',
+  "demo.docsA.seglinePropSeries":
+    "Numeric points plotted left-to-right (xPct(i) = i/(length-1)*100, or 0 when length < 2); non-finite values filtered inside makeChartScale domain calc (points themselves map via yPct).",
+  "demo.docsA.seglinePropReference":
+    "Horizontal threshold value determining above/below color runs — included in scale domain via extra=[reference].",
+  "demo.docsA.seglinePropBullStroke":
+    "CSS class for segments at or above reference — any Tailwind stroke-* class (or custom class) string.",
+  "demo.docsA.seglinePropBearStroke":
+    "CSS class for segments strictly below reference — swap with bullStroke for red-up locale conventions.",
+  "demo.docsA.seglinePropClassName": 'Merged on <svg> via cn("absolute inset-0 h-full w-full", className).',
+  "demo.docsA.slInhScaleMath":
+    "makeChartScale computes min/max over finite values, span = max - min || 1 and maps y = ((max + span * 0.08 - value) / (span * 1.16)) * 100 — 8% headroom top and bottom so peaks and troughs never touch viewBox edges.",
+  "demo.docsA.slInhDecorative":
+    'SVG is aria-hidden="true" and purely visual — pair with visible numeric summary text or an accessible table/aria-label on parent region for assistive tech users.',
+  "demo.docsA.slBehConnectedRuns":
+    "Continuity trick: when above/below side flips, a new run object is created whose points START with previous run's last point ([previous, point]) — adjacent bull/bear polylines share that crossover point so the line never breaks at color boundaries.",
+  "demo.docsA.slBehStrokeWidth":
+    'Each run polyline uses fill="none" strokeWidth="1.25" vectorEffect="non-scaling-stroke" — crisp 1.25px line regardless of container aspect ratio; runs are keyed by run.points.join(" ") (comment notes runs alternate above/below strictly).',
+  "demo.docsA.slRelRange": "RangeLine draws one solid-stroke area line without above/below reference coloring.",
+  "demo.docsA.slRelSpark":
+    "Sparkline fits inline metric trend glyphs inside flow layout (h-12) rather than absolute overlay frames.",
+  "demo.docsA.slRelStatCard":
+    "Pair SegmentLine inside a metric panel under a StatCard or KPI header for threshold context.",
+  "demo.docsA.seglineExThresholdCrossTitle": "Above/below reference coloring",
+  "demo.docsA.seglineExThresholdCrossWhy":
+    "Series crossing reference=100 splits into ok and danger runs that share crossover points inside a relative h-32 frame.",
+  "demo.docsA.seglineExRedUpLocaleTitle": "Red-up locale convention swap",
+  "demo.docsA.seglineExRedUpLocaleWhy":
+    'Passing bullStroke="stroke-danger" and bearStroke="stroke-ok" flips above/below colors without touching geometry.',
+  "demo.docsA.rangelineWhen":
+    "Use RangeLine as an absolute-overlay filled line chart inside a sized relative frame — dashboard banner backgrounds, KPI card underlays, spark strips needing custom stroke/fill Tailwind classes. For flow-layout inline SVGs use Sparkline.",
+  "demo.docsA.rlVarClasses":
+    "Both paint via Tailwind classes on className (defaults stroke-accent and fill-accent-soft) — override freely with other token stroke-*/fill-* utilities.",
+  "demo.docsA.rlVarLen":
+    "Returns null when series.length < 2 — single-point or empty arrays render NO <svg> element at all (guarded by first/last check too).",
+  "demo.docsA.rangelinePropSeries":
+    "Numeric series — needs >= 2 points to render; scale domain from makeChartScale(series) (8% vertical headroom, no extra reference values).",
+  "demo.docsA.rangelinePropStrokeClass":
+    "Tailwind class applied to <polyline className={strokeClass}> — token-based so palette tiers update automatically.",
+  "demo.docsA.rangelinePropAreaClass":
+    "Tailwind class applied to area <path className={areaClass}> — path closes down to bottom edge y=100 (L100 100 L0 100 Z).",
+  "demo.docsA.rangelinePropClassName":
+    'Merged on svg via cn("absolute inset-0 h-full w-full", className) — requires relative positioned parent.',
+  "demo.docsA.rlInhAreaPath":
+    'Area path d string is "M0 " + firstY + " L" + points + " L100 " + lastY + " L100 100 L0 100 Z" — closes vertically from last point to bottom-right corner and back to bottom-left (unlike Sparkline area polygon which always closes straight across bottom from last to first without vertical segments).',
+  "demo.docsA.rlInhAbsolute":
+    'Like SegmentLine, RangeLine svg is position:absolute inset-0 with aria-hidden="true" — if mounted inside a non-positioned or zero-height parent it will collapse or position against a distant ancestor.',
+  "demo.docsA.rlBehPolyStroke":
+    'Polyline uses points={line} (space-separated x,y pairs formatted toFixed(2)), strokeWidth="1.5" and vectorEffect="non-scaling-stroke" with fill="none" — line stays 1.5px thick on screen at every container size.',
+  "demo.docsA.rlBehFirstLast":
+    "Guard reads first = series[0], last = series[series.length - 1] and returns null when first === undefined || last === undefined || series.length < 2 — clean null render prevents single-dot NaN/empty paths.",
+  "demo.docsA.rlRelSegment":
+    "SegmentLine splits line color above/below a reference value instead of one continuous stroke.",
+  "demo.docsA.rlRelSpark":
+    'Sparkline variant="area" draws an in-flow h-12 area chart with polygon fill and fixed token var colors.',
+  "demo.docsA.rlRelStatCard":
+    "StatCard composes Sparkline trend strips inside metric blocks — RangeLine suits custom underlays.",
+  "demo.docsA.rangelineExDefaultAreaTitle": "Overlay area in sized frame",
+  "demo.docsA.rangelineExDefaultAreaWhy":
+    "Mounted inside relative h-32 container, RangeLine fills width/height with fill-accent-soft area and 1.5px stroke-accent line.",
+  "demo.docsA.rangelineExSingleNullCustomTitle": "Single-point null vs custom skin",
+  "demo.docsA.rangelineExSingleNullCustomWhy":
+    "Left cell passes a 1-point series (renders nothing inside relative box); right cell passes >=2 points with custom stroke/area classes.",
 } as const;
