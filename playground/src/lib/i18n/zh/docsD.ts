@@ -162,7 +162,7 @@ export const zhDocsD = {
   "demo.docsD.checkbox.behGroup":
     "包内没有 CheckboxGroup 组件：由宿主状态维护选中值数组或 Set 并渲染各个 Checkbox。放进 <form> 后，原生 name 与 value 属性会按浏览器标准表单数据提交已勾选框。",
   "demo.docsD.checkbox.behVisual":
-    "可见方框是 sr-only 原生 input 旁边的独立 aria-hidden <span>。通过 peer-focus-visible:ring-2、peer-focus-visible:ring-accent/25 让不可见原生 input 的键盘焦点映射到方框光环，SVG 描边 dashoffset 以 dur-base ease-spring 动画绘制对勾或横线。",
+    '可见方框是 sr-only 原生 peer <input type="checkbox"> 旁的独立 aria-hidden <span>。键盘焦点落在原生 input 上时通过 peer-focus-visible:ring-2 与 peer-focus-visible:ring-accent/25 点亮方框光环；方框背景与边框色通过 transition-colors dur-base ease-standard 切换（选中或半选时为 bg-accent-strong border-accent-strong，否则为 border-ink-3/50 bg-surface）。内部只有一个 SVG，类名为 text-accent-contrast transition-opacity dur-base ease-spring，在 opacity-0 与 opacity-100 之间切换——对勾与横线的可见显隐是不透明度淡变。path 的 strokeDashoffset={on || indeterminate ? 0 : 20}（固定 strokeDasharray="20"）与 d（勾选为 M3 8.5 L6.5 12 L13 4.5，半选为横线 M3.5 8 L12.5 8）随状态立即切换，因为 path 自身没有任何 transition 类：不存在 stroke-dashoffset 描边绘制动画。',
   "demo.docsD.checkbox.exAllTitle": "带实时半选状态的全选父级",
   "demo.docsD.checkbox.exAllWhy":
     "indeterminate 由部分子项选中推导得出，并在父级的 onCheckedChange 回调中清除，符合原生半选状态的组件契约。",
@@ -435,7 +435,7 @@ export const zhDocsD = {
   "demo.docsD.dossier.propFallbackName":
     "必填兜底姓名：当 letterhead.name 为空字符串等假值时使用（`name = letterhead.name || fallbackName`——用 || 判断空值，非空 name 优先）。渲染在 font-serif text-3xl font-bold 的 `<h1>` 中。",
   "demo.docsD.dossier.propIcons":
-    "可选图标组件映射，覆盖包内置图标表：Partial<Record<DossierIconName, 组件>>，共 12 个 DossierIconName 名称（含 cake、briefcase、map-pin、mail、github、wechat 等）。由于 lucide-react 已不含品牌图标，github 品牌标记需宿主通过 icons={{ github: ... }} 传入（正如本页 Playground 自定义 SVG 的做法）。",
+    "可选的按名覆盖图标映射：Partial<Record<DossierIconName, ComponentType<{ className?: string; 'aria-hidden'?: 'true' }>>>，通过 icons?.[name] ?? DEFAULT_ICONS[name] 逐项覆盖内置默认表（某项为 undefined 时回退到默认图标）。12 个 DossierIconName 名称全部内置默认值：10 个来自 lucide-react 的图标（cake、briefcase、graduation-cap、map-pin、calendar-clock、house、flag、phone、mail、message-circle），外加从 @icons-pack/react-simple-icons 导入的品牌标记 github: SiGithub 与 wechat: SiWechat。宿主无需传入 github 或 wechat 图标即可正常渲染——icons 仅用于覆盖某个具体图标（本页 Playground 的自定义 SVG 是可选覆盖演示，并非必填要求）。",
   "demo.docsD.dossier.propPostmark":
     "可选落款日期字符串（如 '2026.06'）。为真时在文末渲染 `<footer>` 内含 Postmark 邮戳：`decorative={false}` 使其在屏幕上对读屏可读（不输出 aria-hidden），但 Postmark 自带 `zjs-print-hide` 类使其在打印纸上隐藏。省略 postmark 则整个 `<footer>` 不渲染。",
   "demo.docsD.dossier.propPostmarkLabel":
@@ -545,7 +545,7 @@ export const zhDocsD = {
   "demo.docsD.engine.behFenceCustom":
     "默认（无自定义 code/pre 映射）开放围栏渲染为 <CodeCard code={view.code} highlight={false} lang={view.lang} />：保持精确 .code-card 外壳（h-9 头栏、p-3 等宽 text-sm leading-relaxed 正文、bg-code-bg 底）与普通 <pre><code> 文本，绝不每拍做 Shiki 高亮；同时 CodeCard 的副作用在语言受支持时仍在后台预载 createCodeHighlighter()，围栏闭合时直接替换 token 颜色且盒子高度不跳。",
   "demo.docsD.engine.behMathFreeze":
-    "已完成的冻结块在 MemoMarkdownBlock 内经 memo 缓存：当 raw markdown 字符串不变且 components 引用稳定时直接复用缓存的元素树而不重新解析——这就是 DESIGN.md §10 增量冻结反卡顿契约的实现。",
+    "抗卡顿冻结由两个独立层组成（没有模块级语法树缓存，也不缓存元素树）：(1) 按实例分段缓存——src/markdown/blockCache.ts 的 useIncrementalBlocks(content, settled) 通过 useRef 为每个挂载的流式界面各创建一份 StreamBlockCache（createStreamBlockCache 不是模块级单例）。它是追加式行状态机，只扫描 scanPos 之后新完成的行（O(delta) 字符开销，而非每次 tick 对全文做 remarkParse），并以 raw 原文切片加字符偏移 startOffset（{ raw, startOffset }）保存冻结块——块在确认的顶层边界冻结后这两个值不再改变；settled 时仅与精确的 remark splitBlocks 对账一次。(2) 跳过渲染——StreamingMarkdown.tsx 中的 MemoMarkdownBlock 是 React memo 包裹的普通函数组件，直接返回 <Markdown>{raw}</Markdown>，内部没有 useMemo，也没有缓存元素树。React 默认浅比较在 raw（以及 className/components/normalize）属性不变时跳过重渲染，key={block.startOffset} 保持其挂载身份，因此 React 直接复用已渲染的 Markdown（其自身同样经 memo() 包裹）而不再重新解析。",
   "demo.docsD.engine.behReduced":
     "useStreamReveal 的动态旁路矩阵：enabled = !settled && preset !== 'realtime' && motionAllowed（motionAllowed 来自 useMotionAllowed，综合 MotionProvider 上下文与系统 prefers-reduced-motion）。当 MotionProvider enabled={false} 全局关闭动画时揭示立即返回完整原文——对减少动态效果敏感的用户永不逐字播放动画。",
   "demo.docsD.engine.behTailClasses":
@@ -984,9 +984,9 @@ export const zhDocsD = {
   "demo.docsD.markdown.when":
     "使用 Markdown 以组件级 memo 化的方式把 Markdown 字符串渲染为家族编辑排版、表格工具条、Callout、代码卡片与媒体映射。它是基于 react-markdown 与共享 remark 链（GFM 且 singleTilde:false、CJK 强调保护、==高亮==、emoji、Callout、定义列表）的定稿文档渲染器。不可信的模型或用户文本保持默认 htmlMode='escape'；实时 LLM token 流请使用 Streamdown 或 StreamingMarkdown，而不是逐 token 重新解析不断增长的字符串。",
   "demo.docsD.model.behAutoRotateMotion":
-    "动态接线：OrbitControls 初始 autoRotateSpeed=1.2，autoRotate 取 motionAllowed 与 autoRotate 两者同时允许；inView/motionAllowed/autoRotate 变化通过 kickRef 唤醒状态检查（拖动中暂停自转，松手且 motionAllowed 时恢复）。减少动态或 MotionProvider 关闭时模型静止展示，但用户仍可用鼠标拖拽旋转查看。",
+    "动态与自转接线：OrbitControls 在创建时一次性配置 enableDamping=true、dampingFactor=0.08、autoRotateSpeed=1.2，初始 controls.autoRotate = motionAllowedRef.current && autoRotateRef.current。motionAllowedRef.current 为 true 时，tick 设置 controls.autoRotate = autoRotateRef.current（即 prop 值，默认 true），执行 controls.update() 与 renderOnce() 并排下一帧；kick()（在 inView/motionAllowed/autoRotate 变化、重置视角及初始化时调用）设置 controls.autoRotate = motionAllowedRef.current && autoRotateRef.current 并调度加渲染一次。拖拽暂停自转不是靠把 autoRotate 属性在拖动中关掉、松手再恢复——ModelViewer 没有为自转注册 OrbitControls 的 start/end 拖拽监听器。而是由 OrbitControls.update() 用其内部状态自行门控：'if (this.autoRotate && this.state === _STATE.NONE)' 满足才执行 _rotateLeft(...)，因此拖拽期间 this.state 为 ROTATE 等非 NONE 状态时内部直接跳过自转，尽管 controls.autoRotate 仍为 true，松手状态回到 NONE 后恢复。减少动态或 MotionProvider 关闭时，tick 的 !motionAllowedRef.current 分支把 controls.autoRotate 设为 false，执行一次 controls.update() 与 renderOnce() 后直接返回（不再 requestAnimationFrame，循环停驻）；controls 的 change 监听器只在 !motionAllowedRef.current 时调用 renderOnce()，因此手动拖动轨道仍可按需重绘。",
   "demo.docsD.model.behInView":
-    "海报门控之外还有视口挂载门控：useInView({ rootMargin: '200px', once: false })——只有 `(inView || explicitLoad) && activated` 满足时 mounted 才变 true（副作用触发）。因此无海报（autoLoad=true）的模型也要等滚动到视口 200px 范围内才初始化 WebGL；点击海报 Load 会设 explicitLoad=true 立即加载不受视口限制。滚出视口后 rAF 循环停止调度下一帧。",
+    "视口门控与 in-view ref：useInView({ rootMargin: '200px', once: false }) 提供 inView，并在每次渲染时同步进 inViewStateRef（inViewStateRef.current = inView）。副作用在 (inView || explicitLoad) && activated 满足时把 mounted 置 true——一旦为 true 便保持挂载，滚出视口不会卸载 WebGL，暂停发生在 rAF 循环层。带海报且未设 autoLoad 时 activated 初始为 false，点击 Load 才同时设置 explicitLoad=true 与 activated=true；无海报时 autoLoad 默认 true，但 mounted 仍需等到 inView 为真（200px rootMargin 内）才置 true。离屏循环门控读取的是 inViewStateRef.current（不是 visibleRef——ModelViewer 中不存在 visibleRef）：tick 一进入就执行 if (disposed || !inViewStateRef.current) return 提前返回（不渲染也不排帧），schedule() 与 kick() 同样要求 inViewStateRef.current 为真才调用 requestAnimationFrame，因此离屏舞台停止排帧，重新滚入视口时由 kick() 恢复调度。",
   "demo.docsD.model.behLoaderRetry":
     "模型加载在激活副作用内部动态 import three 与对应格式加载器；未就绪（!ready）时盖一层全舞台 Skeleton（pointer-events-none 不挡交互）。加载失败置 failed=true，显示居中失败图标、失败文案与描边重试 Button——点击清 failed 并递增 attempt 计数从干净状态重跑加载，无需刷新页面。副作用清理置 disposed=true 并执行 teardown 释放渲染器/控制器/监听器，卸载时归还 GPU 资源。",
   "demo.docsD.model.exFormatGateTitle": "无扩展名模型 URL 显式指定 format='stl' 与 autoLoad={false}",
@@ -1204,7 +1204,7 @@ export const zhDocsD = {
   "demo.docsD.postmark.propDate":
     "可选元信息日期行（`<span className='block tabular-nums'>`），渲染在标签上方的纵向 flex-col 栈内并使用等宽数字对齐，与标签分行显示。",
   "demo.docsD.postmark.propDecorative":
-    "默认 true（源码 `aria-hidden={decorative || undefined}`：传 false 时表达式结果是 undefined，因此 aria-hidden 属性完全不输出而不是输出 'false'）。设为 false 用于承载实际状态信息的印章（如带日期的已验证状态）。",
+    "默认 true：decorative 只切换 ARIA 隐藏，源码为 aria-hidden={decorative || undefined}——传 false 时表达式结果为 undefined，因此 aria-hidden 属性完全不输出（不会输出字符串 'false'），默认 true 时输出 aria-hidden='true'。它不改变指针事件：.paper-postmark 根 span 仍然可被命中（paper.css 中只有内环 ::before 伪元素带 pointer-events: none，组件根类名不含 pointer-events-none）。若需要点击穿透，请自行通过 className=\"pointer-events-none\" 传入（经 cn 合并到根节点）。当印章承载真实状态或日期信息（如 'PAID'、'VERIFIED'）时设 decorative={false}。",
   "demo.docsD.postmark.propLabel":
     "必填印章文字（字符串），在 inner span 的 uppercase 类下以大写显示（CSS text-transform 不改动源字符串），字号 font-mono text-micro font-semibold tracking-wider（text-micro 令牌保证不小于 10px 字号底线）。圆环内建议 2–10 个字符短词。",
   "demo.docsD.postmark.propTone":
@@ -1217,7 +1217,7 @@ export const zhDocsD = {
   "demo.docsD.postmark.varAnimate":
     "animate（默认 false）在挂载时加上 `animate-stamp` 一次性盖章动画——通过 CSS 动画 transform 规则与 -rotate-12 倾角共存，并受减少动态 CSS 规则门控。",
   "demo.docsD.postmark.varDecorative":
-    "decorative 默认 true：根 span 设置 aria-hidden={decorative || undefined} 即默认输出 aria-hidden='true'，且 .paper-postmark CSS 使装饰印章不响应指针。当印章承载真实日期或状态信息时请设 decorative={false}，使读屏器朗读标签和日期（此时 aria-hidden 属性完全省略而不是写成 'false'）。",
+    "decorative 默认 true，且只切换 aria-hidden：根 span 默认输出 aria-hidden='true'，decorative={false} 时省略该属性（aria-hidden={decorative || undefined}）。CSS 从不关闭印章根节点的指针事件——.paper-postmark 没有 pointer-events 声明，根 span 仍可命中；只有绘制装饰内环的 .paper-postmark::before 伪元素设置 pointer-events: none。若印章叠在链接或按钮上需要点击穿透，请显式传 className=\"pointer-events-none\"。decorative={false} 时读屏器会按文档流朗读内部日期与标签文字。",
   "demo.docsD.postmark.varSizeTilt":
     "根节点默认类为 `paper-postmark size-28 shrink-0 -rotate-12 font-mono`——默认 112px（size-28）尺寸与 -12° 倾角。可通过 className 覆盖（如 size-24、rotate-3、rotate-0），cn() 的 tailwind-merge 会让后传入的同名冲突类覆盖默认值。",
   "demo.docsD.postmark.varTone":
@@ -2032,7 +2032,7 @@ export const zhDocsD = {
   "demo.docsD.tooltip.behClamp":
     "定位通过触发器 getBoundingClientRect 与气泡 offsetWidth/offsetHeight 计算：测量前初始样式 visibility: 'hidden' 避免先闪现在错误位置，随后在 layout effect 中算出整数 left/top 做横向 clampViewportX 与纵向视口边距（FLOAT_MARGIN）钳位后设为 visible。",
   "demo.docsD.tooltip.behIntent":
-    "时序与退出：enter() 清除待执行的关闭计时器并启动 180ms 延迟再 setOpen(true)——鼠标快速划过不会闪出提示。leave() 清除未触发的延迟并立即 setOpen(false)。隐藏经 useExitPresence(show) 默认窗口 DUR.fast（150ms）过渡：关闭中气泡带 inert 与 animate-glass-out 并暂时保留 aria 关联直到移除。当减少动态效果（!motionAllowed）时 useExitPresence 立即卸载不跑退出计时。",
+    "时序、ARIA 解绑与退出：enter() 清除唯一 timer ref 中待执行的计时器并启动 180ms 延迟后再 setOpen(true)，快速划过不会闪出气泡。leave() 清除该计时器并立即 setOpen(false)。由于 show = Boolean(always || open)，且 describedBy 由 show 计算（而非 useExitPresence 的 render 标志），当 open 变为 false 时触发器的 aria-describedby 会在气泡离开 DOM 之前立即解除关联（恢复 childDescribedBy 或省略该属性）。useExitPresence(show)（默认窗口 DUR.fast = 150ms）只推迟气泡 DOM 卸载：关闭阶段气泡仍带 inert 和 animate-glass-out 渲染，但已不再被 aria-describedby 引用。当不允许动画时（prefers-reduced-motion 或 MotionProvider enabled={false}，由 useExitPresence 内部 useMotionAllowed 检测）跳过退出计时器立即卸载。",
   "demo.docsD.tooltip.exPreserveTitle": "富文本提示内容与保留原有 aria-describedby",
   "demo.docsD.tooltip.exPreserveWhy":
     "触发器自身带有指向真实隐藏说明文字的 aria-describedby='doc-tip-existing'。Tooltip 打开时在原值后追加自身 id 而不是覆盖原有描述关联；content 也可传带行内格式的 ReactNode。",
