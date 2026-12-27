@@ -174,7 +174,7 @@ export function DirectLightboxShowcaseDemo() {
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {viewerItems.map((item, index) => (
                 <Button
-                  className="h-auto flex-col items-stretch gap-1.5 p-2 text-left"
+                  className="h-auto flex-col items-stretch gap-1.5 rounded-card p-2 text-left"
                   key={item.src}
                   onClick={() => setViewerIndex(index)}
                   variant="outline"
@@ -222,7 +222,7 @@ export function DirectLightboxShowcaseDemo() {
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {imageResults.map((result, index) => (
                 <Button
-                  className="h-auto flex-col items-stretch gap-1 p-1.5"
+                  className="h-auto flex-col items-stretch gap-1 rounded-card p-1.5"
                   key={result.url}
                   onClick={() => openResultsViewer(index)}
                   variant="outline"
