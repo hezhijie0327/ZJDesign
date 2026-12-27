@@ -42,7 +42,7 @@ export const enHome = {
   "landing.heroTail": " in motion.",
   "landing.heroLead":
     "One versioned source for ZJBlog, ZJSearch, ZJKVM and ZJStudio — tokens, φ geometry, paper physics, built-in i18n and every component, live on the bench.",
-  "landing.ctaDirectory": "Explore the catalog",
+  "landing.ctaDirectory": "Explore components",
   "landing.ctaSearch": "Quick jump (⌘K)",
   "landing.ctaI18n": "Open the i18n lab",
   "landing.themeLabel": "Palette",

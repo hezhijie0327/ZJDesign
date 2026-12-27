@@ -40,7 +40,7 @@ export const zhHome = {
   "landing.heroTail": "皆成章。",
   "landing.heroLead":
     "ZJBlog、ZJSearch、ZJKVM 与 ZJStudio 共用的同一套版本化设计系统——令牌、φ 几何、纸张物理、内置多语言与全部组件，都在这张实验台上实时可玩。",
-  "landing.ctaDirectory": "浏览组件总目录",
+  "landing.ctaDirectory": "浏览组件",
   "landing.ctaSearch": "快速跳转（⌘K）",
   "landing.ctaI18n": "进入 i18n 实验室",
   "landing.themeLabel": "色板档位",

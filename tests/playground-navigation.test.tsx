@@ -295,6 +295,57 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
     expect(SKILL_ROUTES.length).toBe(24);
   });
 
+  it("detail headers have no legacy catalog shortcut: domain-local links only, no cross-domain Component List link or redundant self-link", async () => {
+    expect("ui.backToCatalog" in EN).toBe(false);
+    expect("ui.backToCatalog" in ZH).toBe(false);
+    expect("ui.navCatalog" in EN).toBe(false);
+    expect("ui.navCatalog" in ZH).toBe(false);
+    expect(EN["landing.ctaDirectory"]).toBe("Explore components");
+    expect(ZH["landing.ctaDirectory"]).toBe("浏览组件");
+
+    // Home hero CTA uses the direct component wording and points to Input detail.
+    const home = renderAppAt("");
+    const cta = screen.getByRole("button", { name: "Explore components" });
+    expect(cta.textContent).toContain("Explore components");
+    expect(home.container.querySelectorAll("[data-local-theme]").length).toBe(3);
+    cleanup();
+
+    const cases: Array<[string, NavRole]> = [
+      ["tokens/palette", "design-token"],
+      ["paper/materials", "design-token"],
+      ["markdown/inline", "skill"],
+      ["i18n/lab", "skill"],
+      ["controls/input", "component"],
+      ["controls/button", "component"],
+    ];
+    for (const [routeId, role] of cases) {
+      renderAppAt(`#/${routeId}`);
+      const h1 = await screen.findByRole("heading", { level: 1 });
+      const header = h1.closest("header") as HTMLElement;
+      expect(header, `${routeId} detail header`).not.toBeNull();
+
+      const links = Array.from(header.querySelectorAll("a"));
+      // Every link inside the detail header lives in the breadcrumb nav (zero replacement right-slot controls).
+      for (const a of links) expect(a.closest("nav"), `${routeId} non-breadcrumb link`).not.toBeNull();
+      // Domain-local links only: Home (#/) or a route in the current navRole domain.
+      for (const a of links) {
+        const href = a.getAttribute("href") ?? "";
+        if (href === "#/" || href === "") continue;
+        const target = href.replace(/^#\/?/, "").split("?")[0] ?? "";
+        expect(getRouteNavRole(target), `${routeId} header link ${href} domain role`).toBe(role);
+      }
+
+      if (role !== "component") {
+        expect(header.querySelector(`a[href="#/${DEFAULT_COMPONENT_ROUTE}"]`)).toBeNull();
+      } else if (routeId === "controls/input") {
+        // Domain breadcrumb link preserved once; legacy duplicate self-link removed.
+        expect(links.map((a) => a.getAttribute("href"))).toEqual(["#/", `#/${DEFAULT_COMPONENT_ROUTE}`]);
+      }
+      cleanup();
+      window.location.hash = "";
+    }
+  });
+
   it("search trigger uses canonical Button bare + SEARCH_TRIGGER (text-control) and palette shortcuts work", async () => {
     renderAppAt("#/");
     const btn = screen.getByLabelText(EN["search.title"]);

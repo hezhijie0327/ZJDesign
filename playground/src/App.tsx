@@ -346,12 +346,6 @@ export function App() {
                 <ChevronRight aria-hidden="true" className="size-3.5" />
                 <span>{t(currentCategoryLabelKey)}</span>
               </nav>
-              <a
-                className="text-xs font-medium text-accent hover:text-accent-hover"
-                href={`#/${DEFAULT_COMPONENT_ROUTE}`}
-              >
-                {t("nav.components")}
-              </a>
             </div>
 
             <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-2">
