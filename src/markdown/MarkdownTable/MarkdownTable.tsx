@@ -1,4 +1,13 @@
-import { type CSSProperties, memo, type ReactNode, useRef } from "react";
+import {
+  type CSSProperties,
+  memo,
+  type ReactNode,
+  type UIEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { CopyButton } from "../../elements/CopyButton/CopyButton.tsx";
 import { useZjT } from "../../i18n/context.tsx";
@@ -302,7 +311,10 @@ const COPY_BUTTON_IDLE =
 
 /** Editorial markdown table: wide tables scroll horizontally inside their
  *  own frame (`MD.tableWrap`) instead of widening the page; the copy capsule
- *  lives on the non-scrolling outer wrapper so it never scrolls away. */
+ *  lives on the non-scrolling outer wrapper so it never scrolls away. Cut
+ *  inline edges carry an alpha-only `mask-image` scroll cue (only on edges with
+ *  hidden overflow — zero overlay element or glass on reading text) and a
+ *  token-colored thin scrollbar. */
 export const MarkdownTable = memo(function MarkdownTable({
   children,
   node,
@@ -312,11 +324,50 @@ export const MarkdownTable = memo(function MarkdownTable({
 }: MarkdownTableProps) {
   const t = useZjT();
   const tableRef = useRef<HTMLTableElement | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
   const nodeRef = useRef<unknown>(node);
   nodeRef.current = node;
+  const [edges, setEdges] = useState({ start: false, end: false, rtl: false });
+
+  const readEdges = useCallback((el: HTMLDivElement) => {
+    const offset = Math.abs(el.scrollLeft);
+    const maxOffset = Math.max(0, el.scrollWidth - el.clientWidth);
+    return {
+      start: offset > 4,
+      end: maxOffset - offset > 4,
+      rtl: getComputedStyle(el).direction === "rtl",
+    };
+  }, []);
+
+  const measure = useCallback(() => {
+    const el = wrapRef.current;
+    if (el) setEdges(readEdges(el));
+  }, [readEdges]);
+
+  useEffect(() => {
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    if (wrapRef.current) observer.observe(wrapRef.current);
+    if (tableRef.current) observer.observe(tableRef.current);
+    return () => observer.disconnect();
+  }, [measure]);
+
+  const onScroll = (event: UIEvent<HTMLDivElement>) => {
+    setEdges(readEdges(event.currentTarget));
+  };
 
   const idleLabel = labels?.copyTable ?? t("copy.markdown");
   const doneLabel = labels?.copied ?? t("copy.copied");
+
+  const direction = edges.rtl ? "to left" : "to right";
+  const maskImage =
+    edges.start || edges.end
+      ? `linear-gradient(${direction}, ${
+          edges.start ? "transparent 0, black 18px" : "black 0"
+        }, ${edges.end ? "black calc(100% - 18px), transparent 100%" : "black 100%"})`
+      : undefined;
+  const edgeCue = edges.start ? (edges.end ? "both" : "start") : edges.end ? "end" : undefined;
 
   return (
     <div className="group/table relative">
@@ -332,7 +383,13 @@ export const MarkdownTable = memo(function MarkdownTable({
           return tableRef.current ? domTableToMarkdown(tableRef.current) : "";
         }}
       />
-      <div className={MD.tableWrap}>
+      <div
+        ref={wrapRef}
+        data-edge-cue={edgeCue}
+        className={cn(MD.tableWrap, "[scrollbar-width:thin] [scrollbar-color:var(--line)_transparent]")}
+        onScroll={onScroll}
+        style={{ maskImage, WebkitMaskImage: maskImage }}
+      >
         <table ref={tableRef} className={cn(MD.table, className)} style={style}>
           {children}
         </table>

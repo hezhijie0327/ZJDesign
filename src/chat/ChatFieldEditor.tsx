@@ -171,7 +171,7 @@ export function ChatFieldEditor({
           onKeyDownCapture={(event) => onKeyDownCapture?.(event)}
           placeholder={placeholder}
           ref={fallbackRef}
-          rows={1}
+          rows={singleLine ? 1 : 2}
           style={sizeStyle}
           value={value}
         />

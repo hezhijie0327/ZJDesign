@@ -120,7 +120,10 @@ export function SendButton({
   if (!split) {
     return (
       <IconButton
-        className={className}
+        className={cn(
+          className,
+          disabled && "bg-none! disabled:bg-surface-2 disabled:text-ink-2 disabled:opacity-100 disabled:shadow-none",
+        )}
         disabled={disabled}
         label={sendLabel}
         onClick={onSend}
@@ -141,15 +144,20 @@ export function SendButton({
   return (
     <div
       className={cn(
-        "ink-stamp flex h-9 shrink-0 items-stretch overflow-hidden rounded-full bg-accent-strong text-accent-contrast shadow-card transition-shadow dur-base hover:shadow-pop",
-        disabled && "opacity-50",
+        "flex h-9 shrink-0 items-stretch overflow-hidden rounded-full transition-shadow dur-base",
+        disabled
+          ? "bg-surface-2 text-ink-2 shadow-none ring-1 ring-inset ring-line"
+          : "ink-stamp bg-accent-strong text-accent-contrast shadow-card hover:shadow-pop",
         className,
       )}
       data-popup-open={menuOpen ? "" : undefined}
     >
       <Button
         aria-label={sendLabel}
-        className="grid h-9 w-10 place-items-center bg-transparent text-accent-contrast transition-colors dur-fast hover:bg-accent-strong-hover disabled:pointer-events-none disabled:opacity-40"
+        className={cn(
+          "grid h-9 w-10 place-items-center bg-transparent transition-colors dur-fast disabled:pointer-events-none disabled:opacity-100",
+          disabled ? "text-ink-2" : "text-accent-contrast hover:bg-accent-strong-hover",
+        )}
         disabled={disabled}
         onClick={onSend}
         title={sendLabel}
@@ -157,14 +165,17 @@ export function SendButton({
       >
         <Send aria-hidden="true" className="size-4" />
       </Button>
-      <span aria-hidden="true" className="my-2.5 w-px shrink-0 bg-accent-contrast/20" />
+      <span aria-hidden="true" className={cn("my-2.5 w-px shrink-0", disabled ? "bg-line" : "bg-accent-contrast/20")} />
       <Button
         ref={chevronRef}
         aria-controls={menuOpen ? menuId : undefined}
         aria-expanded={menuOpen}
         aria-haspopup="menu"
         aria-label={t("chat.sendKey.title")}
-        className="grid h-9 w-7 place-items-center bg-transparent text-accent-contrast transition-colors dur-fast hover:bg-accent-strong-hover"
+        className={cn(
+          "grid h-9 w-7 place-items-center bg-transparent transition-colors dur-fast",
+          disabled ? "text-ink-2" : "text-accent-contrast hover:bg-accent-strong-hover",
+        )}
         onClick={() => setMenuOpen((open) => !open)}
         title={t("chat.sendKey.title")}
         variant="bare"

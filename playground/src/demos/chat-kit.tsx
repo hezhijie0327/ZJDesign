@@ -28,11 +28,11 @@ import {
   RunStatusStrip,
   updateNodeData,
 } from "@hezhijie0327/zjdesign/chat";
-import { cn, EYEBROW } from "@hezhijie0327/zjdesign/styles";
+import { cn, EYEBROW, META } from "@hezhijie0327/zjdesign/styles";
 import { BookOpen, Brain, Code2, Globe, Sparkles, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
-import { DemoCard, DemoRow } from "./shared.tsx";
+import { DemoCard } from "./shared.tsx";
 
 type Tree = ChatTreeState<ChatConversationMessage>;
 type TFn = ReturnType<typeof useT>["t"];
@@ -963,12 +963,15 @@ export function ChatKitDemo() {
             />
           </aside>
 
-          <div className="min-w-0 flex-1 overflow-hidden rounded-card border border-line bg-bg shadow-card">
+          <div
+            data-chat-workspace=""
+            className="min-w-0 flex-1 overflow-hidden rounded-card border border-line bg-bg shadow-card"
+          >
             <MotionProvider enabled={motionOn}>
               <ChatConversation
                 allowSendWhileBusy
                 attachments={attachments}
-                className="h-[640px] bg-bg"
+                className="h-[780px] bg-bg sm:h-[680px]"
                 composerModel={composerModel}
                 composerPlusMenuItems={[
                   {
@@ -1122,75 +1125,69 @@ export function ChatKitDemo() {
         }}
         open={standaloneEditOpen}
       />
-      <DemoCard className="mt-6 space-y-2">
-        <DemoRow label={t("demo.ai.kit.toolThink")}>
-          <div className="space-y-4">
-            <RunStatusStrip
-              costLabel="$0.0241"
-              live={false}
-              phaseLabel={t("demo.ai.kit.toolThink")}
-              stepCount={4}
-              totalTokens={12840}
+      <DemoCard className="mt-6 space-y-4">
+        <div data-chat-primitives-gallery="" className="space-y-4">
+          <p className={META}>{t("demo.ai.kit.primitivesGalleryTitle")}</p>
+          <div className="space-y-5">
+            <div className="space-y-3">
+              <RunStatusStrip
+                costLabel="$0.0241"
+                live={false}
+                phaseLabel={t("demo.ai.kit.toolThink")}
+                stepCount={4}
+                totalTokens={12840}
+              />
+              <ContextMeter max={128000} used={48320} />
+            </div>
+            <ChatToolList
+              defaultOpen
+              items={[
+                { id: "spec-t1", label: t("demo.ai.kit.toolReadTokens"), status: "done", metric: "5 hits", ms: 180 },
+                { id: "spec-t2", label: t("demo.ai.kit.toolVerifyContrast"), status: "done", ms: 120 },
+              ]}
             />
-            <ContextMeter max={128000} used={48320} />
+            <PromptStarters
+              items={[
+                {
+                  title: t("demo.ai.kit.starter1Title"),
+                  description: t("demo.ai.kit.starter1Desc"),
+                  prompt: t("demo.ai.kit.starter1Prompt"),
+                },
+                {
+                  title: t("demo.ai.kit.starter3Title"),
+                  description: t("demo.ai.kit.starter3Desc"),
+                  prompt: t("demo.ai.kit.starter3Prompt"),
+                },
+              ]}
+              onSelect={() => {}}
+            />
+            <ChatTodoProgress
+              defaultOpen
+              labels={{ label: t("demo.ai.kit.todoGroupLabel") }}
+              items={[
+                { id: "spec-td1", text: t("demo.ai.kit.todoPlan"), status: "completed" },
+                { id: "spec-td2", text: t("demo.ai.kit.todoGather"), status: "processing" },
+                { id: "spec-td3", text: t("demo.ai.kit.todoSynth"), status: "todo" },
+              ]}
+            />
+            <ChatQueueTray
+              items={[
+                { id: "spec-q1", text: t("demo.ai.kit.starter2Prompt"), timingLabel: t("demo.ai.kit.queueTiming") },
+              ]}
+            />
+            <ChatInterventionBar
+              items={[
+                {
+                  id: "spec-iv1",
+                  toolCallId: "spec-tc1",
+                  title: t("demo.ai.kit.toolWeb"),
+                  subtitle: t("demo.ai.kit.queueTiming"),
+                  canBatchApprove: true,
+                },
+              ]}
+            />
           </div>
-        </DemoRow>
-        <DemoRow label={t("demo.ai.kit.toolWeb")}>
-          <ChatToolList
-            defaultOpen
-            items={[
-              { id: "spec-t1", label: t("demo.ai.kit.toolWeb"), status: "done", metric: "5 hits", ms: 180 },
-              { id: "spec-t2", label: t("demo.ai.kit.toolKb"), status: "done", ms: 120 },
-            ]}
-          />
-        </DemoRow>
-        <DemoRow label={t("demo.ai.kit.starter1Title")}>
-          <PromptStarters
-            items={[
-              {
-                title: t("demo.ai.kit.starter1Title"),
-                description: t("demo.ai.kit.starter1Desc"),
-                prompt: t("demo.ai.kit.starter1Prompt"),
-              },
-              {
-                title: t("demo.ai.kit.starter3Title"),
-                description: t("demo.ai.kit.starter3Desc"),
-                prompt: t("demo.ai.kit.starter3Prompt"),
-              },
-            ]}
-            onSelect={() => {}}
-          />
-        </DemoRow>
-        <DemoRow label={t("demo.ai.kit.todoPlan")}>
-          <ChatTodoProgress
-            defaultOpen
-            items={[
-              { id: "spec-td1", text: t("demo.ai.kit.todoPlan"), status: "completed" },
-              { id: "spec-td2", text: t("demo.ai.kit.todoGather"), status: "processing" },
-              { id: "spec-td3", text: t("demo.ai.kit.todoSynth"), status: "todo" },
-            ]}
-          />
-        </DemoRow>
-        <DemoRow label={t("demo.ai.kit.queueTiming")}>
-          <ChatQueueTray
-            items={[
-              { id: "spec-q1", text: t("demo.ai.kit.starter1Prompt"), timingLabel: t("demo.ai.kit.queueTiming") },
-            ]}
-          />
-        </DemoRow>
-        <DemoRow label={t("demo.ai.kit.toolKb")}>
-          <ChatInterventionBar
-            items={[
-              {
-                id: "spec-iv1",
-                toolCallId: "spec-tc1",
-                title: t("demo.ai.kit.toolWeb"),
-                subtitle: t("demo.ai.kit.queueTiming"),
-                canBatchApprove: true,
-              },
-            ]}
-          />
-        </DemoRow>
+        </div>
       </DemoCard>
     </div>
   );

@@ -64,7 +64,7 @@ export function ChatList({
   const { onScroll, ref, distanceFromBottom, scrollToBottom } = useTailFollow<HTMLDivElement>(active, followOptions);
   const showPill = distanceFromBottom > backToBottomThreshold && entries.length > 0;
   return (
-    <div className={cn("relative flex min-h-0 flex-1 flex-col", className)}>
+    <div className={cn("relative flex min-h-56 flex-1 flex-col", className)}>
       <div ref={ref} className="min-h-0 flex-1 overflow-y-auto overscroll-contain" onScroll={onScroll} tabIndex={-1}>
         <div
           className={cn("flex flex-col gap-3 py-4", contentClassName)}

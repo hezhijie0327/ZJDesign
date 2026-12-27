@@ -183,7 +183,7 @@ export function ModelSelect({
         variant="bare"
       >
         {current?.icon ?? triggerIcon ?? <Cpu aria-hidden="true" className="size-3.5 shrink-0 text-accent" />}
-        <span className="max-w-40 truncate">{current?.label ?? value}</span>
+        <span className="max-w-28 truncate sm:max-w-40">{current?.label ?? value}</span>
         <ChevronDown
           aria-hidden="true"
           className={cn("size-3.5 shrink-0 text-ink-3 transition-transform dur-base", open && "rotate-180")}

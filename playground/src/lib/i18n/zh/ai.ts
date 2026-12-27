@@ -259,6 +259,8 @@ export const zhAi = {
   "demo.ai.kit.phaseCross": "交叉核对中…",
   "demo.ai.kit.phaseDraft": "正在起草回答…",
   "demo.ai.kit.todoPlan": "理解需求并制定计划",
+  "demo.ai.kit.todoGroupLabel": "当前任务",
+  "demo.ai.kit.primitivesGalleryTitle": "工具、状态、提示与托盘组件——同一标签只渲染一次",
   "demo.ai.kit.todoGather": "收集一手来源",
   "demo.ai.kit.todoSynth": "综合来源写回答",
   "demo.ai.kit.scriptN1": "正在收集一手来源与对比度数据…",

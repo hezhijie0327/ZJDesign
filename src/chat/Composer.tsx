@@ -110,6 +110,13 @@ export interface ComposerProps {
   className?: string;
 }
 
+// editor.css renders the empty placeholder as `float:left; height:0`, which
+// collapses the <p> to one line while a 2-line placeholder overflows the editor
+// min-height scrollport and clips half a line. Pull placeholder text back into
+// normal flow on chat fields (pure ::before layout, typed text untouched).
+const PLACEHOLDER_FLOW_CLASSES =
+  "[&_.zjs-editor_p.is-editor-empty:first-child::before]:float-none! [&_.zjs-editor_p.is-editor-empty:first-child::before]:h-auto!";
+
 function isComposingKey(
   keyCode: number,
   nativeKeyCode: number | undefined,
@@ -334,22 +341,6 @@ export function Composer({
     />
   ) : null;
 
-  const toolbarGroups: Array<{ key: string; node: ReactNode }> = [];
-  if (plusMenuNode) toolbarGroups.push({ key: "plus", node: plusMenuNode });
-  if (modelNode) toolbarGroups.push({ key: "model", node: modelNode });
-  if (startAddons) toolbarGroups.push({ key: "addons", node: startAddons });
-
-  const toolbarNode =
-    toolbarGroups.length > 0 ? (
-      <div className="flex flex-wrap items-center gap-1.5" data-popup-open={plusOpen ? "" : undefined}>
-        {toolbarGroups.map((group) => (
-          <span className="inline-flex shrink-0 items-center" key={group.key}>
-            {group.node}
-          </span>
-        ))}
-      </div>
-    ) : undefined;
-
   const paperclipButton = onAttach ? (
     <Tooltip content={labels?.attach ?? t("chat.attach")}>
       <IconButton label={labels?.attach ?? t("chat.attach")} size="sm" title="" onClick={onAttach}>
@@ -357,6 +348,23 @@ export function Composer({
       </IconButton>
     </Tooltip>
   ) : null;
+
+  const toolbarGroups: Array<{ key: string; node: ReactNode }> = [];
+  if (plusMenuNode) toolbarGroups.push({ key: "plus", node: plusMenuNode });
+  if (paperclipButton) toolbarGroups.push({ key: "attach", node: paperclipButton });
+  if (modelNode) toolbarGroups.push({ key: "model", node: modelNode });
+  if (startAddons) toolbarGroups.push({ key: "addons", node: startAddons });
+
+  const toolbarNode =
+    toolbarGroups.length > 0 ? (
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5" data-popup-open={plusOpen ? "" : undefined}>
+        {toolbarGroups.map((group) => (
+          <span className="inline-flex shrink-0 items-center" key={group.key}>
+            {group.node}
+          </span>
+        ))}
+      </div>
+    ) : undefined;
 
   const attachmentsNode =
     attachments && attachments.length > 0 ? (
@@ -380,7 +388,6 @@ export function Composer({
       above={above}
       actions={
         <div className="flex items-center gap-1.5">
-          {paperclipButton}
           {busy ? (
             <div className="flex items-center gap-1.5">
               {busyAddons}
@@ -413,7 +420,10 @@ export function Composer({
       {richText ? (
         <ChatFieldEditor
           autoFocus={autoFocus}
-          className="w-full min-w-0 [&_.zjs-editor_p:last-child]:mb-0 [&_.zjs-editor_p]:mb-1 [&_.zjs-editor]:px-1 [&_.zjs-editor]:py-1 [&_.zjs-editor]:text-base [&_.zjs-editor]:sm:text-base"
+          className={cn(
+            "w-full min-w-0 [&_.zjs-editor_p:last-child]:mb-0 [&_.zjs-editor_p]:mb-1 [&_.zjs-editor]:px-1 [&_.zjs-editor]:py-1 [&_.zjs-editor]:text-base [&_.zjs-editor]:sm:text-base",
+            PLACEHOLDER_FLOW_CLASSES,
+          )}
           compact={false}
           editableRef={setSurfaceRef}
           fallbackClassName="min-h-10 px-1 py-1.5 text-base"
@@ -433,7 +443,10 @@ export function Composer({
         <div className="relative min-w-0 flex-1">
           <ChatFieldEditor
             autoFocus={autoFocus}
-            className="w-full [&_.zjs-editor]:px-1 [&_.zjs-editor]:py-1.5 [&_.zjs-editor]:text-base"
+            className={cn(
+              "w-full [&_.zjs-editor]:px-1 [&_.zjs-editor]:py-1.5 [&_.zjs-editor]:text-base",
+              PLACEHOLDER_FLOW_CLASSES,
+            )}
             fallbackClassName="min-h-10 px-1 py-1.5 text-base"
             format="text"
             label={editorLabel}

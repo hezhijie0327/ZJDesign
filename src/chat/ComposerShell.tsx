@@ -28,7 +28,10 @@ export interface ComposerShellProps {
 }
 
 /** Presentational composer surface: ONE elevated opaque paper card with a
- *  warm accent hairline on focus-within. Docked trays sit inside the card's
+ *  warm accent hairline on focus-within. Bottom bar holds two coherent groups
+ *  (start toolbar vs `status` + `actions` cluster): on narrow widths the whole
+ *  status+send cluster wraps together onto a clean right-aligned second row
+ *  rather than interleaving into a staircase. Docked trays sit inside the card's
  *  top rounded region separated by hairline rules (never overlapping card
  *  shadows or stacked corner seams). Outer overflow stays visible so rich
  *  editor slash palettes anchored inside the surface are never clipped. */
@@ -60,10 +63,14 @@ export function ComposerShell({
       {footer !== undefined ? (
         footer
       ) : toolbar || actions || status ? (
-        <div className="mt-2 flex items-center justify-between gap-2">
-          <div className={cn("flex min-w-0 flex-1 flex-wrap items-center gap-x-1 gap-y-1.5")}>{toolbar}</div>
-          {status ? <div className="flex shrink-0 items-center gap-1.5">{status}</div> : null}
-          {actions ? <div className="flex shrink-0 items-center gap-1.5">{actions}</div> : null}
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
+          {toolbar ? <div className="min-w-0 flex-1 basis-56">{toolbar}</div> : null}
+          {status || actions ? (
+            <div className="ms-auto flex shrink-0 items-center gap-2">
+              {status ? <div className="flex shrink-0 items-center">{status}</div> : null}
+              {actions ? <div className="flex shrink-0 items-center gap-1.5">{actions}</div> : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </>

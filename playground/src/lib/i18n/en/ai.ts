@@ -270,6 +270,8 @@ export const enAi = {
   "demo.ai.kit.phaseCross": "Cross-checking…",
   "demo.ai.kit.phaseDraft": "Drafting answer…",
   "demo.ai.kit.todoPlan": "Understand request & plan",
+  "demo.ai.kit.todoGroupLabel": "Current tasks",
+  "demo.ai.kit.primitivesGalleryTitle": "Tool, status, prompt and tray primitives — each label rendered once",
   "demo.ai.kit.todoGather": "Gather primary sources",
   "demo.ai.kit.todoSynth": "Synthesize cited answer",
   "demo.ai.kit.scriptN1": "Gathering primary sources and contrast measurements…",

@@ -477,7 +477,7 @@ export function ChatConversation({
       ) : null}
       <ChatList
         active={streaming || messages.some((m) => m.streaming === true)}
-        className="flex-1"
+        className="min-h-60 flex-1"
         contentClassName={cn("mx-auto w-full gap-6 px-4 py-5", measureClassName)}
         empty={emptyNode}
         entries={messages}
@@ -545,7 +545,7 @@ export function ChatConversation({
             {pendingInterventions ? (
               <ChatInterventionBar
                 busy={interventionBusy}
-                className="rounded-card border-b shadow-card"
+                className="max-h-60 rounded-card border-b shadow-card"
                 items={interventions}
                 onApproveBatch={onInterventionApproveBatch}
                 onStop={onInterventionStop ?? onStop}
