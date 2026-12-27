@@ -386,4 +386,72 @@ export const enDocsB = {
   "demo.docsB.hkiExStatesTitle": "Empty placeholder and disabled states",
   "demo.docsB.hkiExStatesWhy":
     "With defaultValue omitted and value=[], uncontrolled display shows the label text; disabled prevents entering recording mode.",
+  "demo.docsB.bcCodeWhen":
+    "Barcode renders linear symbologies (Code 128, Code 39, EAN-13, EAN-8, UPC-A) as pure vector SVG bars from a string payload. It is a passive symbol renderer — hosts own payload generation, validation before mount and scan transport.",
+  "demo.docsB.bcCodeVarRetail":
+    "EAN-13, EAN-8 and UPC-A retail symbols carry guard bars that extend 5 narrow modules below the data bars and wear amber guardColor by default (mirroring QRCode's amber eyes).",
+  "demo.docsB.bcCodeVarGeneral":
+    "Code 128 and Code 39 have no guard mask, so all bars use color and guardColor is never painted; Code 128 auto-switches A/B/C sub-codes for compact digit packing.",
+  "demo.docsB.bcCodeVarMargin":
+    "ISO quiet zone defaults per format (10 / 10 / 11 / 7 / 9 narrow modules on all four sides); margin overrides the whole quiet zone in modules.",
+  "demo.docsB.bcCodeVarBench":
+    "The Workbench above is a studio model, not BarcodeProps: BARCODE_DEFAULTS sets showText=true (component default false), toBarcodeProps fixes lightbox=true (component default false), and demo-only extraMargin maps to real margin = ISO quietZone + extraMargin.",
+  "demo.docsB.bcCodePropValue":
+    "Symbol payload string. Non-empty ASCII (charCode <= 127) for Code 128; Code 39 alphabet for Code 39 (case-insensitive input is uppercased); digit-only strings for EAN/UPC. Invalid values THROW inside render — never mount Barcode on unvalidated user text.",
+  "demo.docsB.bcCodePropFormat":
+    'Symbology selector ("code128" | "code39" | "ean13" | "ean8" | "upca"). Changing format re-encodes value with that symbology\'s rules and can throw if value does not satisfy the new format.',
+  "demo.docsB.bcCodePropModuleWidth":
+    "Pixel width of one narrow module (viewBox units). Total SVG width = (pattern modules + 2 * quietZone) * moduleWidth. Font size also scales as max(10, round(moduleWidth * 6)) when showText is on.",
+  "demo.docsB.bcCodePropHeight":
+    "Data bar height in pixels. Retail guard bars draw height + 5 * moduleWidth tall; SVG viewBox height adds vertical quiet zones and optional text band automatically.",
+  "demo.docsB.bcCodePropMargin":
+    "Quiet zone in narrow modules on every side (overrides symbol.quietZone). Defaults to 10 for Code 128/Code 39, 11 for EAN-13, 7 for EAN-8 and 9 for UPC-A. Never set margin to 0 for scannable production codes.",
+  "demo.docsB.bcCodePropColor":
+    "Bar ink fill for non-guard bars (and default text ink). Defaults to token var(--ink) so bars adapt to light/dark/black palettes; pass color to make guard bars monochrome too.",
+  "demo.docsB.bcCodePropGuardColor":
+    "Fill for EAN/UPC guard bars only (start/center/end guards). Defaults to amber var(--accent); ignored by Code 128 and Code 39 because their guards mask is all false.",
+  "demo.docsB.bcCodePropBg":
+    "Background <rect> fill behind bars (and quiet zones). Defaults to cotton paper var(--paper); keep high contrast between bg and color for scanner reliability.",
+  "demo.docsB.bcCodePropBarStyle":
+    '"square" (default) paints crispEdges rectangles; "rounded" sets rx = min(moduleWidth / 2, moduleWidth / (2φ)) on each bar run and drops shapeRendering="crispEdges".',
+  "demo.docsB.bcCodePropShowText":
+    "Renders symbol.text centered below bars in var(--font-mono) mono font. EAN/UPC text always includes the 13/8/12-digit normalized payload (with synthesized or validated check digit); Code 128 text strips non-printable chars from display.",
+  "demo.docsB.bcCodePropTextColor":
+    "Fill color for the human-readable <text> element; falls back to color (textColor ?? color) when undefined. Only visible when showText is true.",
+  "demo.docsB.bcCodePropLightbox":
+    'Wraps the <svg> in a <span role="group" data-zjs-figure aria-label={value}> click target for a surrounding LightboxRoot gallery. Marking alone does not mount a LightboxRoot — the Workbench\'s wrapStage supplies LightboxRoot around Stage + gallery only.',
+  "demo.docsB.bcCodeInheritClass":
+    'className target depends on lightbox: when lightbox=false it merges onto the <svg> after "shrink-0"; when lightbox=true it merges onto the outer wrapper <span> while the <svg> keeps fixed "block h-auto w-full".',
+  "demo.docsB.bcCodeInheritEncode":
+    "Pure encoder encodeBarcode(format, value) is exported from the main entry if you need the binary pattern/guards/text/quietZone without rendering React; it shares the exact same throwing validation rules.",
+  "demo.docsB.bcCodeBehThrow":
+    "Invalid payloads throw Error during render (useMemo → encodeBarcode): Code 128 rejects empty or non-ASCII (>127); Code 39 rejects empty or characters outside 0-9 A-Z - . space $ / + % after uppercasing; EAN/UPC reject non-digits, wrong lengths or wrong check digits.",
+  "demo.docsB.bcCodeBehRetail":
+    'EAN/UPC length convenience: EAN-13 accepts 12 or 13 digits, EAN-8 accepts 7 or 8 and UPC-A accepts 11 or 12. Passing length-1 digits synthesizes the standard Modulo-10 check digit; passing full length verifies it and throws "check digit should be N" on mismatch.',
+  "demo.docsB.bcCodeBehWorkbench":
+    'The Workbench guards Stage with validate + inspectBarcode (non-throwing encoder probe): invalid payloads show inline role="status" validation feedback instead of calling renderStage, and StageBoundary catches residual render throws with a local Reset. Payload copy and PNG/SVG download disable while invalid.',
+  "demo.docsB.bcCodeBehA11y":
+    'The <svg> always carries role="img" and localized aria-label from the package catalog key barcode.label, not value. When lightbox wraps it, the outer span adds aria-label={value} with role="group" and cursor-zoom-in.',
+  "demo.docsB.bcCodeBehSvg":
+    "Pure vector output: adjacent bars in pattern merge into single <rect> runs with x/width computed from module indices and quietZone — no canvas, no raster image, so LightboxRoot cloning keeps sharp vector geometry at any zoom.",
+  "demo.docsB.bcCodeMatGround":
+    "Paper & ink material pairing: ground rect paints bg (var(--paper)), bars paint color (var(--ink)) and EAN/UPC guards accent var(--accent). These are SVG fill tokens, not CSS background-image layers — paper-optics optical paint never sits inside the symbol.",
+  "demo.docsB.bcCodeMatQuiet":
+    "Quiet zone clearance is baked into SVG geometry (ground rect spans full svgWidth × svgHeight including quiet zones) so framing a Barcode in a bordered stage card never eats into scannable quiet space when moduleWidth scales.",
+  "demo.docsB.bcCodeRelQr":
+    "Two-dimensional QR symbol with matching amber-eye default palette, rounded optics and LightboxRoot gallery support.",
+  "demo.docsB.bcCodeRelShareSheet":
+    "Sheet combining shareable links and QR codes for mobile handoff rather than linear SKUs.",
+  "demo.docsB.bcCodeRelColorPicker":
+    "Token-safe color swatches and custom color picker when customizing bar, guard or background ink.",
+  "demo.docsB.bcCodeRelPosterShare": "Poster share sheet scene pairing typography, paper optics and QR codes.",
+  "demo.docsB.bcCodeExFormatsTitle": "Three symbologies side by side",
+  "demo.docsB.bcCodeExFormatsWhy":
+    "Code 128 (all ink bars, ISO quiet zone 10), EAN-13 (amber extended guards, quiet zone 11) and Code 39 (uppercase alphabet, quiet zone 10) with showText enabled and lightbox omitted.",
+  "demo.docsB.bcCodeExRoundedTitle": "φ rounded terminals and custom text ink",
+  "demo.docsB.bcCodeExRoundedWhy":
+    'barStyle="rounded" applies the golden-ratio corner radius (moduleWidth / (2φ)) without crispEdges, paired with custom moduleWidth and a distinct textColor.',
+  "demo.docsB.bcCodeExCheckDigitTitle": "Retail check-digit synthesis from 12 digits",
+  "demo.docsB.bcCodeExCheckDigitWhy":
+    'Passing 12 digits to EAN-13 synthesizes the 13th check digit into both bars and human-readable text — set guardColor="color" for a single-ink retail face.',
 } as const;

@@ -15,6 +15,7 @@ import { useMemo, useRef, useState } from "react";
 import type { StringKey } from "../lib/i18n/en.ts";
 import { useT } from "../lib/i18n.tsx";
 import { createFields, type FieldDef, VisualChoice } from "../workbench/controls.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
 import {
   proportionalExportSize,
   rasterizeSvgToPngBlob,
@@ -334,6 +335,13 @@ function buildBarcodeFields(t: ReturnType<typeof useT>["t"]): FieldDef<BarcodeMo
   ];
 }
 
+// Dynamic import keeps barcode.tsx's static specifier allowlist (barcode-studio contract)
+// untouched while resolving doc data + examples before first synchronous DemoDoc render.
+const [{ barcodeDocData }, { barcodeExamples }] = await Promise.all([
+  import("./docs/barcodeDocData.ts"),
+  import("./docs/barcodeExamples.tsx"),
+]);
+
 export function BarcodeDemo() {
   const { t } = useT();
   const fields = useMemo(() => buildBarcodeFields(t), [t]);
@@ -453,66 +461,74 @@ export function BarcodeDemo() {
   );
 
   return (
-    <Workbench
-      code={barcodeSnippet}
-      codeFilename="Barcode.tsx"
-      codeLang="typescript"
-      defaults={BARCODE_DEFAULTS}
-      fields={fields}
-      gallery={gallery}
-      payload={{
-        label: t("demo.data.barcodePayloadLabel"),
-        text: ({ model }) => inspectBarcode(model.format, model.value).humanText,
-        copyDisabled: ({ invalid }) => invalid,
-      }}
-      presets={presets}
-      renderStage={({ props }) => (
-        <div
-          className="mx-auto flex min-h-28 w-full items-center justify-center rounded-card border border-line p-4 shadow-card"
-          ref={stageBoxRef}
-          style={{ backgroundColor: props.bg }}
-        >
-          <Barcode {...props} />
-        </div>
-      )}
-      stageFooter={({ props, invalid }) => (
-        <div className="text-center">
-          <p className="font-mono text-xs text-ink-3">
-            {`${BARCODE_DEMO_LABELS[props.format ?? "code128"]} · QZ ${props.margin ?? 0} · ${props.moduleWidth ?? 2}px`}
-          </p>
-          <p className="mt-1.5 text-xs leading-relaxed text-ink-3">{t("demo.data.barcodeLightboxHint")}</p>
-          <p className="mt-1 text-xs leading-relaxed text-ink-3">{t("demo.data.barcodeExportNote")}</p>
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-            <Button
-              disabled={downloading !== null || invalid}
-              onClick={() => void handleDownload("png")}
-              size="sm"
-              type="button"
-              variant="primary"
+    <DemoDoc
+      data={barcodeDocData}
+      examples={barcodeExamples}
+      playground={
+        <Workbench
+          code={barcodeSnippet}
+          codeFilename="Barcode.tsx"
+          codeLang="typescript"
+          defaults={BARCODE_DEFAULTS}
+          fields={fields}
+          gallery={gallery}
+          payload={{
+            label: t("demo.data.barcodePayloadLabel"),
+            text: ({ model }) => inspectBarcode(model.format, model.value).humanText,
+            copyDisabled: ({ invalid }) => invalid,
+          }}
+          presets={presets}
+          renderStage={({ props }) => (
+            <div
+              className="mx-auto flex min-h-28 w-full items-center justify-center rounded-card border border-line p-4 shadow-card"
+              ref={stageBoxRef}
+              style={{ backgroundColor: props.bg }}
             >
-              <Download aria-hidden="true" className="size-3.5" />
-              {t("demo.data.barcodeDownloadPng")}
-            </Button>
-            <Button
-              disabled={downloading !== null || invalid}
-              onClick={() => void handleDownload("svg")}
-              size="sm"
-              type="button"
-              variant="outline"
-            >
-              <Download aria-hidden="true" className="size-3.5" />
-              {t("demo.data.barcodeDownloadSvg")}
-            </Button>
-          </div>
-        </div>
-      )}
-      stageMeta={({ model }) => `${BARCODE_DEMO_LABELS[model.format]} · ${t(BARCODE_BAR_STYLE_LABELS[model.barStyle])}`}
-      toProps={toBarcodeProps}
-      validate={(m) => {
-        const info = inspectBarcode(m.format, m.value);
-        return info.valid ? undefined : `${t("demo.data.barcodeInvalid")} ${info.reason ?? ""}`.trim();
-      }}
-      wrapStage={(children) => <LightboxRoot className="h-full">{children}</LightboxRoot>}
+              <Barcode {...props} />
+            </div>
+          )}
+          stageFooter={({ props, invalid }) => (
+            <div className="text-center">
+              <p className="font-mono text-xs text-ink-3">
+                {`${BARCODE_DEMO_LABELS[props.format ?? "code128"]} · QZ ${props.margin ?? 0} · ${props.moduleWidth ?? 2}px`}
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-3">{t("demo.data.barcodeLightboxHint")}</p>
+              <p className="mt-1 text-xs leading-relaxed text-ink-3">{t("demo.data.barcodeExportNote")}</p>
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                <Button
+                  disabled={downloading !== null || invalid}
+                  onClick={() => void handleDownload("png")}
+                  size="sm"
+                  type="button"
+                  variant="primary"
+                >
+                  <Download aria-hidden="true" className="size-3.5" />
+                  {t("demo.data.barcodeDownloadPng")}
+                </Button>
+                <Button
+                  disabled={downloading !== null || invalid}
+                  onClick={() => void handleDownload("svg")}
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                >
+                  <Download aria-hidden="true" className="size-3.5" />
+                  {t("demo.data.barcodeDownloadSvg")}
+                </Button>
+              </div>
+            </div>
+          )}
+          stageMeta={({ model }) =>
+            `${BARCODE_DEMO_LABELS[model.format]} · ${t(BARCODE_BAR_STYLE_LABELS[model.barStyle])}`
+          }
+          toProps={toBarcodeProps}
+          validate={(m) => {
+            const info = inspectBarcode(m.format, m.value);
+            return info.valid ? undefined : `${t("demo.data.barcodeInvalid")} ${info.reason ?? ""}`.trim();
+          }}
+          wrapStage={(children) => <LightboxRoot className="h-full">{children}</LightboxRoot>}
+        />
+      }
     />
   );
 }

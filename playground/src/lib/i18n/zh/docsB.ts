@@ -339,4 +339,71 @@ export const zhDocsB = {
     "传入 value 与 onValueChange 让宿主 state 持有组合键；点击字段后按下例如 Ctrl+Shift+J 即可提交规范化数组。",
   "demo.docsB.hkiExStatesTitle": "空占位与禁用状态",
   "demo.docsB.hkiExStatesWhy": "在非受控默认值为空时显示 label 占位文字；disabled 状态阻止进入录制模式。",
+  "demo.docsB.bcCodeWhen":
+    "Barcode 把线性条码制式（Code 128、Code 39、EAN-13、EAN-8、UPC-A）用字符串负载渲染为纯矢量 SVG 条形。它是被动的符号渲染器 —— 负载生成、挂载前校验和扫码传输都由宿主负责。",
+  "demo.docsB.bcCodeVarRetail":
+    "EAN-13、EAN-8 与 UPC-A 零售条码带护条，护条比数据条向下延伸 5 个窄模块，并默认使用琥珀色 guardColor（呼应 QRCode 的琥珀定位眼）。",
+  "demo.docsB.bcCodeVarGeneral":
+    "Code 128 与 Code 39 没有护条码掩码，所有条统一使用 color，guardColor 不会被绘制；Code 128 会自动切换 A/B/C 子码以紧凑打包连续数字。",
+  "demo.docsB.bcCodeVarMargin":
+    "ISO 静区按制式默认（四边各 10 / 10 / 11 / 7 / 9 个窄模块）；margin 会整体覆盖四边静区模块数。",
+  "demo.docsB.bcCodeVarBench":
+    "上方 Workbench 是演示模型而非 BarcodeProps：BARCODE_DEFAULTS 把 showText 与 lightbox 设为 true（组件默认为 false），演示专用的 extraMargin 由 toBarcodeProps 映射为真实 margin = ISO 静区 + extraMargin。",
+  "demo.docsB.bcCodePropValue":
+    "条码负载字符串。Code 128 要求非空 ASCII（charCode <= 127）；Code 39 要求 Code 39 字符集（小写输入会转大写）；EAN/UPC 只接受数字。无效值会在渲染期间直接抛错 —— 切勿把未校验的用户文本直接挂载给 Barcode。",
+  "demo.docsB.bcCodePropFormat":
+    '制式选择（"code128" | "code39" | "ean13" | "ean8" | "upca"）。切换 format 会按新制式规则重新编码 value，若 value 不符合新制式规则同样会抛错。',
+  "demo.docsB.bcCodePropModuleWidth":
+    "单个窄模块的像素宽度（viewBox 单位）。SVG 总宽 =（编码模块数 + 2 * 静区）* moduleWidth。开启 showText 时字号也按 max(10, round(moduleWidth * 6)) 缩放。",
+  "demo.docsB.bcCodePropHeight":
+    "数据条高度（像素）。零售护条绘制高度为 height + 5 * moduleWidth；SVG viewBox 高度会自动加上下静区与可选文字带高度。",
+  "demo.docsB.bcCodePropMargin":
+    "四边静区宽度（窄模块数，覆盖 symbol.quietZone）。Code 128/Code 39 默认 10、EAN-13 默认 11、EAN-8 默认 7、UPC-A 默认 9 模块。生产可扫描条码切勿把 margin 设为 0。",
+  "demo.docsB.bcCodePropColor":
+    "非护条的条形填充色（也是文字默认墨色）。默认取 token var(--ink) 随浅/深/OLED 主题自适应；把 guardColor 也设为 color 即可获得单色条码。",
+  "demo.docsB.bcCodePropGuardColor":
+    "仅用于 EAN/UPC 护条（起始/中间/结束护条）的填充色，默认琥珀 var(--accent)；Code 128 与 Code 39 的护条掩码全为 false，因此忽略该属性。",
+  "demo.docsB.bcCodePropBg":
+    "条形与静区背后的背景 <rect> 填充色，默认棉纸 var(--paper)；为扫码识别率请始终保持 bg 与 color 的高对比。",
+  "demo.docsB.bcCodePropBarStyle":
+    '"square"（默认）绘制 shapeRendering="crispEdges" 锐利矩形；"rounded" 给每段条设置 rx = min(moduleWidth / 2, moduleWidth / (2φ)) 圆角并去掉 crispEdges。',
+  "demo.docsB.bcCodePropShowText":
+    "在条形下方居中绘制 symbol.text（等宽 var(--font-mono) 字体）。EAN/UPC 文本始终包含补齐/校验后的完整校验位数字；Code 128 的展示文本会剔除不可打印字符。",
+  "demo.docsB.bcCodePropTextColor":
+    "人眼可读 <text> 的填充色；省略时回退到 color（textColor ?? color）。仅在 showText 为 true 时可见。",
+  "demo.docsB.bcCodePropLightbox":
+    '把 <svg> 包进供周围 LightboxRoot 画廊点击接管的 <span role="group" data-zjs-figure aria-label={value}> 中。仅设 lightbox 并不会自动挂载 LightboxRoot —— 上方 Workbench 通过 wrapStage 只在 Stage 与画廊外提供 LightboxRoot。',
+  "demo.docsB.bcCodeInheritClass":
+    'className 的落点取决于 lightbox：lightbox=false 时合并到 <svg> 的 "shrink-0" 之后；lightbox=true 时合并到外层包裹 <span> 上，而 <svg> 固定为 "block h-auto w-full"。',
+  "demo.docsB.bcCodeInheritEncode":
+    "若只需要二进制 pattern/guards/text/quietZone 而不渲染 React，可从主入口导入纯编码器 encodeBarcode(format, value)；它遵循完全相同的抛错校验规则。",
+  "demo.docsB.bcCodeBehThrow":
+    "无效负载会在渲染期间（useMemo → encodeBarcode）抛出 Error：Code 128 拒绝空串或非 ASCII（>127）字符；Code 39 转大写后拒绝空串或 0-9 A-Z - . 空格 $ / + % 之外的字符；EAN/UPC 拒绝非数字、位数错误或校验位不符。",
+  "demo.docsB.bcCodeBehRetail":
+    'EAN/UPC 位数便利规则：EAN-13 接受 12 或 13 位数字，EAN-8 接受 7 或 8 位，UPC-A 接受 11 或 12 位。传少一位时自动计算标准 Modulo-10 校验位；传满位数则严格校验，不符时报错 "check digit should be N"。',
+  "demo.docsB.bcCodeBehWorkbench":
+    '上方 Workbench 用 validate + inspectBarcode（不抛错的编码探针）守住 Stage：无效负载只显示内联 role="status" 校验提示而不调用 renderStage，StageBoundary 再兜底捕获残留渲染异常并提供局部 Reset；无效时禁用文本复制和 PNG/SVG 下载。',
+  "demo.docsB.bcCodeBehA11y":
+    '<svg> 始终带 role="img" 和来自内置目录 barcode.label 的本地化 aria-label（不是 value 内容）。开启 lightbox 时外层 span 还会以 role="group" 携带 aria-label={value} 和 cursor-zoom-in。',
+  "demo.docsB.bcCodeBehSvg":
+    "纯矢量输出：pattern 中相邻的条形合并为单段 <rect>，x 与 width 由模块索引和静区计算 —— 不用 canvas 也不用位图，因此 LightboxRoot 克隆后在任意缩放下都保持矢量锐利度。",
+  "demo.docsB.bcCodeMatGround":
+    "纸与墨的材质配对：底色 <rect> 填 bg（var(--paper)），条形填 color（var(--ink)），EAN/UPC 护条填琥珀 var(--accent)。这些是 SVG fill 颜色 token，不是 CSS background-image 光学层 —— 符号内部绝不叠加 paper-optics 光学涂料。",
+  "demo.docsB.bcCodeMatQuiet":
+    "静区净空直接内建在 SVG 几何尺寸里（背景 rect 覆盖包含静区的完整 svgWidth × svgHeight），因此把 Barcode 放进带边框的舞台卡片时，边框与内边距不会侵占可扫描静区。",
+  "demo.docsB.bcCodeRelQr":
+    "同为二维码/条码家族的二维 QRCode 组件，具有呼应的琥珀定位眼配色、圆角光学与 LightboxRoot 画廊支持。",
+  "demo.docsB.bcCodeRelShareSheet":
+    "组合分享链接与二维码、适合移动端交接的 ShareSheet 分享面板（不同于线性商品条码）。",
+  "demo.docsB.bcCodeRelColorPicker": "自定义条色、护条色或背景色时使用的 token 安全色板与 ColorPicker 取色器。",
+  "demo.docsB.bcCodeRelPosterShare": "组合排版、纸张光学与二维码的海报分享场景 PosterShareSheet。",
+  "demo.docsB.bcCodeExFormatsTitle": "三种制式并排对比",
+  "demo.docsB.bcCodeExFormatsWhy":
+    "并排展示 Code 128（全墨色条、ISO 静区 10）、EAN-13（琥珀延伸护条、静区 11）与 Code 39（大写字符集、静区 10），开启 showText 且不开启 lightbox。",
+  "demo.docsB.bcCodeExRoundedTitle": "φ 圆角端头与自定义文字墨色",
+  "demo.docsB.bcCodeExRoundedWhy":
+    'barStyle="rounded" 使用黄金比例圆角半径（moduleWidth / (2φ)）并关闭 crispEdges，搭配自定义 moduleWidth 与独立 textColor。',
+  "demo.docsB.bcCodeExCheckDigitTitle": "由 12 位数字合成校验位的零售码",
+  "demo.docsB.bcCodeExCheckDigitWhy":
+    "给 EAN-13 传 12 位数字会自动合成第 13 位校验位并同时绘制到条形和人眼可读文字中 —— 把 guardColor 设为与 color 相同可得到纯单色零售条码。",
 } satisfies Partial<Record<StringKey, string>>;
