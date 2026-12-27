@@ -7,10 +7,12 @@
 
    Low-energy, activity-conditional sweep (compositor `transform`, never
    background-position/layout): a narrow warm `--light-specular` band scaled
-   by per-tier scalar `--skeleton-sweep-alpha` crosses the `--surface-2` bed in
-   the first 65% of the token `--animate-shimmer` cycle and rests for the
-   remaining 35% (no frantic continuous strobe, no 255-white glare on light,
-   light lift rather than dark stripe on dark/black). It runs ONLY while active:
+   by per-tier scalar `--skeleton-sweep-alpha` glides at steady linear velocity
+   (from the `--animate-shimmer` token shorthand — heavy ease-out curves crawl
+   to a near-stop tail and read as stuck) across the `--surface-2` bed in the
+   first 72% of the cycle and rests for the remaining 28% (no continuous strobe,
+   no 255-white glare on light, light lift rather than dark stripe on dark).
+   It runs ONLY while loading is active:
    - stops with no residual stripe under `[aria-busy="false"]` (idle/loaded
      region that still mounts placeholders), `prefers-reduced-motion: reduce`,
      and `MotionProvider`'s `<html data-motion="off">` master switch. */
@@ -57,7 +59,6 @@
     background-repeat: no-repeat;
     animation: var(--animate-shimmer);
     animation-name: zjs-skeleton-sweep;
-    animation-timing-function: var(--ease-standard);
   }
 
   .zjs-skeleton[aria-busy="false"]::after,
@@ -79,7 +80,7 @@
     transform: translateX(-50%);
   }
 
-  65%,
+  72%,
   100% {
     transform: translateX(100%);
   }

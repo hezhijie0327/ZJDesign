@@ -519,9 +519,21 @@ describe("real-browser skeleton sweep and Kbd passive depth", () => {
           const activeName = await page.evaluate(() => {
             const el = document.getElementById("sk")!;
             const cs = getComputedStyle(el, "::after");
-            return { name: cs.animationName, opacity: cs.opacity, pointer: cs.pointerEvents };
+            return {
+              name: cs.animationName,
+              opacity: cs.opacity,
+              pointer: cs.pointerEvents,
+              timing: cs.animationTimingFunction,
+              dur: cs.animationDuration,
+            };
           });
-          expect(activeName).toEqual({ name: "zjs-skeleton-sweep", opacity: "1", pointer: "none" });
+          expect(activeName).toEqual({
+            name: "zjs-skeleton-sweep",
+            opacity: "1",
+            pointer: "none",
+            timing: "linear",
+            dur: "1.6s",
+          });
 
           // Idle region [aria-busy="false"] stops animation and hides ::after band completely
           await page.evaluate(() => document.getElementById("region")!.setAttribute("aria-busy", "false"));
