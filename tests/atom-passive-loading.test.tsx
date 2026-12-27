@@ -337,6 +337,26 @@ describe("Skeleton activity-conditional sweep & Spinner verified contract", () =
 
 /* ── Real-browser painted proof: moving low-energy skeleton sweep, static off states, Kbd depth ── */
 
+/** The ::after band fades through a CSS opacity transition when the sweep
+ *  stops; a single sample can catch it mid-fade on slow CI machines. Poll
+ *  the computed state briefly until it holds the expected static values. */
+async function settleSkeletonState(page: {
+  evaluate<R, A extends unknown[]>(fn: string | ((...args: A) => R | Promise<R>), ...args: A): Promise<R>;
+}): Promise<{ name: string; opacity: string }> {
+  const measure = () => {
+    const cs = getComputedStyle(document.getElementById("sk")!, "::after");
+    return { name: cs.animationName, opacity: cs.opacity };
+  };
+  let state = await page.evaluate(measure);
+  const settled = (s: { name: string; opacity: string }) => s.name === "none" && s.opacity === "0";
+  const deadline = Date.now() + 3000;
+  while (!settled(state) && Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 100));
+    state = await page.evaluate(measure);
+  }
+  return state;
+}
+
 interface PageLike {
   setViewport(opts: { width: number; height: number; deviceScaleFactor?: number }): Promise<void>;
   emulateMediaFeatures(features: Array<{ name: string; value: string }>): Promise<void>;
@@ -542,10 +562,7 @@ describe("real-browser skeleton sweep and Kbd passive depth", () => {
 
           // Idle region [aria-busy="false"] stops animation and hides ::after band completely
           await page.evaluate(() => document.getElementById("region")!.setAttribute("aria-busy", "false"));
-          const idleState = await page.evaluate(() => {
-            const cs = getComputedStyle(document.getElementById("sk")!, "::after");
-            return { name: cs.animationName, opacity: cs.opacity };
-          });
+          const idleState = await settleSkeletonState(page);
           expect(idleState).toEqual({ name: "none", opacity: "0" });
           const i1 = await page.screenshot({ encoding: "base64", clip });
           await new Promise((r) => setTimeout(r, 350));
@@ -555,10 +572,7 @@ describe("real-browser skeleton sweep and Kbd passive depth", () => {
           // Reduced motion stops sweep even inside aria-busy="true"
           await page.evaluate(() => document.getElementById("region")!.setAttribute("aria-busy", "true"));
           await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-          const rmState = await page.evaluate(() => {
-            const cs = getComputedStyle(document.getElementById("sk")!, "::after");
-            return { name: cs.animationName, opacity: cs.opacity };
-          });
+          const rmState = await settleSkeletonState(page);
           expect(rmState).toEqual({ name: "none", opacity: "0" });
           const r1 = await page.screenshot({ encoding: "base64", clip });
           await new Promise((r) => setTimeout(r, 350));
@@ -568,10 +582,7 @@ describe("real-browser skeleton sweep and Kbd passive depth", () => {
           // MotionProvider data-motion="off" gate stops sweep with motion allowed in OS
           await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
           await page.evaluate(() => document.documentElement.setAttribute("data-motion", "off"));
-          const offState = await page.evaluate(() => {
-            const cs = getComputedStyle(document.getElementById("sk")!, "::after");
-            return { name: cs.animationName, opacity: cs.opacity };
-          });
+          const offState = await settleSkeletonState(page);
           expect(offState).toEqual({ name: "none", opacity: "0" });
 
           // Restore aria-busy=true after clearing data-motion -> sweep resumes
