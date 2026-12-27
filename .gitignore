@@ -6,3 +6,4 @@ playground/dist/
 
 .lighthouse-archive/
 .zcode
+.wrangler
