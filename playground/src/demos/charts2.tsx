@@ -19,6 +19,28 @@ import {
 } from "@hezhijie0327/zjdesign";
 import { CARD, CARD_TITLE, cn } from "@hezhijie0327/zjdesign/styles";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import {
+  accuracyBarChartDocData,
+  barChartDocData,
+  benchmarkColumnDocData,
+  benchmarkRankingDocData,
+  benchmarkScatterDocData,
+  candlestickChartDocData,
+  composedChartDocData,
+  dataBarsDocData,
+  funnelChartDocData,
+  gaugeChartDocData,
+  heatmapChartDocData,
+  lineChartDocData,
+  radarChartDocData,
+  sankeyChartDocData,
+  scatterChartDocData,
+  stockTickerDocData,
+  trackerChartDocData,
+  treemapChartDocData,
+} from "./docs/charts2DocData.ts";
+import { gaugeChartExamples, lineChartExamples, sparklineExamples } from "./docs/charts2Examples.tsx";
 import { DemoCard } from "./shared.tsx";
 
 function ChartShell({
@@ -48,7 +70,7 @@ function ChartShell({
   );
 }
 
-export function LineChartDemo() {
+function LineChartDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -70,7 +92,7 @@ export function LineChartDemo() {
   );
 }
 
-export function BarChartDemo() {
+function BarChartDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -88,7 +110,7 @@ export function BarChartDemo() {
   );
 }
 
-export function ComposedChartDemo() {
+function ComposedChartDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -104,7 +126,7 @@ export function ComposedChartDemo() {
   );
 }
 
-export function RadarChartDemo() {
+function RadarChartDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -120,7 +142,7 @@ export function RadarChartDemo() {
   );
 }
 
-export function ScatterChartDemo() {
+function ScatterChartDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -150,7 +172,7 @@ export function ScatterChartDemo() {
   );
 }
 
-export function HeatmapChartDemo() {
+function HeatmapChartDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -168,7 +190,7 @@ export function HeatmapChartDemo() {
   );
 }
 
-export function TreemapChartDemo() {
+function TreemapChartDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -185,7 +207,7 @@ export function TreemapChartDemo() {
   );
 }
 
-export function FunnelChartDemo() {
+function FunnelChartDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -202,7 +224,7 @@ export function FunnelChartDemo() {
   );
 }
 
-export function GaugeChartDemo() {
+function GaugeChartDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -214,7 +236,7 @@ export function GaugeChartDemo() {
   );
 }
 
-export function CandlestickChartDemo() {
+function CandlestickChartDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -233,7 +255,7 @@ export function CandlestickChartDemo() {
   );
 }
 
-export function SankeyChartDemo() {
+function SankeyChartDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -257,7 +279,7 @@ export function SankeyChartDemo() {
   );
 }
 
-export function DataBarsDemo() {
+function DataBarsDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -279,7 +301,7 @@ export function DataBarsDemo() {
   );
 }
 
-export function AccuracyBarChartDemo() {
+function AccuracyBarChartDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -295,7 +317,7 @@ export function AccuracyBarChartDemo() {
   );
 }
 
-export function BenchmarkColumnChartDemo() {
+function BenchmarkColumnChartDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -311,7 +333,7 @@ export function BenchmarkColumnChartDemo() {
   );
 }
 
-export function BenchmarkRankingChartDemo() {
+function BenchmarkRankingChartDemoContent() {
   return (
     <DemoCard>
       <BarList
@@ -326,7 +348,7 @@ export function BenchmarkRankingChartDemo() {
   );
 }
 
-export function BenchmarkScatterChartDemo() {
+function BenchmarkScatterChartDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -350,7 +372,7 @@ export function BenchmarkScatterChartDemo() {
   );
 }
 
-export function TrackerDemo() {
+function TrackerDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -366,7 +388,7 @@ export function TrackerDemo() {
   );
 }
 
-export function StockTickerDemo() {
+function StockTickerDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -390,4 +412,76 @@ export function StockTickerDemo() {
       </div>
     </DemoCard>
   );
+}
+
+export function LineChartDemo() {
+  return <DemoDoc data={lineChartDocData} examples={lineChartExamples} playground={<LineChartDemoContent />} />;
+}
+
+export function BarChartDemo() {
+  return <DemoDoc data={barChartDocData} playground={<BarChartDemoContent />} />;
+}
+
+export function ComposedChartDemo() {
+  return <DemoDoc data={composedChartDocData} playground={<ComposedChartDemoContent />} />;
+}
+
+export function RadarChartDemo() {
+  return <DemoDoc data={radarChartDocData} playground={<RadarChartDemoContent />} />;
+}
+
+export function ScatterChartDemo() {
+  return <DemoDoc data={scatterChartDocData} playground={<ScatterChartDemoContent />} />;
+}
+
+export function HeatmapChartDemo() {
+  return <DemoDoc data={heatmapChartDocData} playground={<HeatmapChartDemoContent />} />;
+}
+
+export function TreemapChartDemo() {
+  return <DemoDoc data={treemapChartDocData} playground={<TreemapChartDemoContent />} />;
+}
+
+export function FunnelChartDemo() {
+  return <DemoDoc data={funnelChartDocData} playground={<FunnelChartDemoContent />} />;
+}
+
+export function GaugeChartDemo() {
+  return <DemoDoc data={gaugeChartDocData} examples={gaugeChartExamples} playground={<GaugeChartDemoContent />} />;
+}
+
+export function CandlestickChartDemo() {
+  return <DemoDoc data={candlestickChartDocData} playground={<CandlestickChartDemoContent />} />;
+}
+
+export function SankeyChartDemo() {
+  return <DemoDoc data={sankeyChartDocData} playground={<SankeyChartDemoContent />} />;
+}
+
+export function DataBarsDemo() {
+  return <DemoDoc data={dataBarsDocData} examples={sparklineExamples} playground={<DataBarsDemoContent />} />;
+}
+
+export function AccuracyBarChartDemo() {
+  return <DemoDoc data={accuracyBarChartDocData} playground={<AccuracyBarChartDemoContent />} />;
+}
+
+export function BenchmarkColumnChartDemo() {
+  return <DemoDoc data={benchmarkColumnDocData} playground={<BenchmarkColumnChartDemoContent />} />;
+}
+
+export function BenchmarkRankingChartDemo() {
+  return <DemoDoc data={benchmarkRankingDocData} playground={<BenchmarkRankingChartDemoContent />} />;
+}
+
+export function BenchmarkScatterChartDemo() {
+  return <DemoDoc data={benchmarkScatterDocData} playground={<BenchmarkScatterChartDemoContent />} />;
+}
+
+export function TrackerDemo() {
+  return <DemoDoc data={trackerChartDocData} playground={<TrackerDemoContent />} />;
+}
+
+export function StockTickerDemo() {
+  return <DemoDoc data={stockTickerDocData} playground={<StockTickerDemoContent />} />;
 }
