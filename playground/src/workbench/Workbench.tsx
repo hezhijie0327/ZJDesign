@@ -214,7 +214,7 @@ export function Workbench<S extends object, P extends object>({
         data-workbench-grid=""
         className="grid min-w-0 grid-cols-1 items-start gap-[var(--card-gap)] xl:grid-cols-[1fr_var(--phi-fr)]"
       >
-        <div className="min-w-0">{wrapStage ? wrapStage(stageInner) : stageInner}</div>
+        <div className="min-w-0 xl:self-stretch">{wrapStage ? wrapStage(stageInner) : stageInner}</div>
 
         <div data-workbench-chrome="" className="min-w-0">
           <div className={cn(CARD_FLAT, "min-w-0 overflow-hidden")}>

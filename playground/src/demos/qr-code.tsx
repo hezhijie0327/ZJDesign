@@ -1072,7 +1072,7 @@ export function QRCodeDemo() {
       }
       toProps={toQrProps}
       validate={(m) => (canEncodeQr(qrValueFor(m), effectiveEcc(m)) ? undefined : t("demo.data.qrCodeInvalid"))}
-      wrapStage={(children) => <LightboxRoot>{children}</LightboxRoot>}
+      wrapStage={(children) => <LightboxRoot className="h-full">{children}</LightboxRoot>}
     />
   );
 }

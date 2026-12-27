@@ -467,7 +467,7 @@ export function BarcodeDemo() {
       stageMeta={({ model }) => `${BARCODE_DEMO_LABELS[model.format]} · ${t(BARCODE_BAR_STYLE_LABELS[model.barStyle])}`}
       toProps={toBarcodeProps}
       validate={(m) => (inspectBarcode(m.format, m.value).valid ? undefined : t("demo.data.barcodeInvalid"))}
-      wrapStage={(children) => <LightboxRoot>{children}</LightboxRoot>}
+      wrapStage={(children) => <LightboxRoot className="h-full">{children}</LightboxRoot>}
     />
   );
 }
