@@ -17,6 +17,7 @@ import { Select } from "../src/elements/Select/Select.tsx";
 import { useHotkeys } from "../src/hooks/useHotkeys.ts";
 import { registerOverlayLayer } from "../src/lib/overlayStack.ts";
 import * as fragments from "../src/styles/fragments.ts";
+import { type BrowserDisplay, startBrowserDisplay } from "./browserDisplay.ts";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
 
 const ROOT = process.cwd();
@@ -386,6 +387,7 @@ function findBrowserExecutable(): string | null {
 
 const browserPath = findBrowserExecutable();
 let sharedBrowser: BrowserLike | null = null;
+let browserDisplay: BrowserDisplay | null = null;
 let jsBundle = "";
 let cssBundle = "";
 let httpServer: HttpServer | null = null;
@@ -534,15 +536,18 @@ function App() {
     launch?: (o: Record<string, unknown>) => Promise<BrowserLike>;
   };
   const launcher = mod.default ?? (mod as { launch(o: Record<string, unknown>): Promise<BrowserLike> });
+  browserDisplay = await startBrowserDisplay();
   sharedBrowser = await launcher.launch({
     executablePath: browserPath,
-    headless: true,
+    headless: !browserDisplay.display,
+    ...(browserDisplay.display ? { env: { ...process.env, DISPLAY: browserDisplay.display } } : {}),
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
 }, 120_000);
 
 afterAll(async () => {
   if (sharedBrowser) await sharedBrowser.close();
+  if (browserDisplay) await browserDisplay.stop();
   if (httpServer) await new Promise<void>((r) => httpServer!.close(() => r()));
 }, 30_000);
 
@@ -620,7 +625,7 @@ describe("real-browser recessed field material & intentional scroll behavior", (
           };
         });
         await page.mouse.move(inputBox.x + 10, inputBox.y + inputBox.h / 2, { steps: 3 });
-        await new Promise((r) => setTimeout(r, 250));
+        await new Promise((r) => setTimeout(r, 500));
         const hoverState = await page.evaluate(() => {
           const shell = (document.querySelector('input[placeholder="type here"]') as HTMLInputElement)
             .parentElement as HTMLElement;
@@ -643,7 +648,7 @@ describe("real-browser recessed field material & intentional scroll behavior", (
         await page.evaluate(() =>
           (document.querySelector('input[placeholder="type here"]') as HTMLInputElement).focus(),
         );
-        await new Promise((r) => setTimeout(r, 250));
+        await new Promise((r) => setTimeout(r, 500));
         const focusState = await page.evaluate(() => {
           const shell = (document.querySelector('input[placeholder="type here"]') as HTMLInputElement)
             .parentElement as HTMLElement;
@@ -659,7 +664,7 @@ describe("real-browser recessed field material & intentional scroll behavior", (
         expect(focusState.border).not.toBe(hoverState.border); // focus accent border differs from hover neutral border
         // Even while pointer hovers focused Input, focus border stays accent (hover does not override focus)
         await page.mouse.move(inputBox.x + 10, inputBox.y + inputBox.h / 2, { steps: 3 });
-        await new Promise((r) => setTimeout(r, 250));
+        await new Promise((r) => setTimeout(r, 500));
         const focusStillHover = await page.evaluate(() => {
           const shell = (document.querySelector('input[placeholder="type here"]') as HTMLInputElement)
             .parentElement as HTMLElement;
@@ -724,6 +729,26 @@ describe("real-browser recessed field material & intentional scroll behavior", (
           el.click();
         });
         await new Promise((r) => setTimeout(r, 300));
+        // Let any smooth scroll-into-view settle so wheel lands on the stationary menu, never stale coordinates.
+        await page.evaluate(
+          () =>
+            new Promise<void>((resolve) => {
+              const trig = document.querySelector('[aria-label="LongScroll"]') as HTMLElement;
+              let lastTop = trig.getBoundingClientRect().top;
+              const timer = window.setTimeout(() => resolve(), 3000);
+              const step = () => {
+                const top = trig.getBoundingClientRect().top;
+                if (Math.abs(top - lastTop) < 0.5) {
+                  window.clearTimeout(timer);
+                  resolve();
+                  return;
+                }
+                lastTop = top;
+                requestAnimationFrame(step);
+              };
+              requestAnimationFrame(step);
+            }),
+        );
         const menuGeom = await page.evaluate(() => {
           const menu = document.querySelector('[role="listbox"]') as HTMLElement;
           const r = menu.getBoundingClientRect();

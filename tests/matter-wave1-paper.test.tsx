@@ -41,6 +41,7 @@ import * as matterBarrel from "../src/matter/index.ts";
 import { PolaroidCard } from "../src/matter/PolaroidCard/PolaroidCard.tsx";
 import { ReceiptCard } from "../src/matter/ReceiptCard/ReceiptCard.tsx";
 import * as paperBarrel from "../src/paper/index.ts";
+import { type BrowserDisplay, startBrowserDisplay } from "./browserDisplay.ts";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -697,6 +698,7 @@ const browserPath = findBrowserExecutable();
 const EVIDENCE_DIR = process.env.MATTER_EVIDENCE_DIR;
 
 let sharedBrowser: BrowserLike | null = null;
+let browserDisplay: BrowserDisplay | null = null;
 let httpServer: HttpServer | null = null;
 let harnessUrl = "";
 let jsBundle = "";
@@ -886,7 +888,11 @@ function App() {
   const photoBytes = readFileSync(join(ROOT, "playground/public/media/paper-photo.webp"));
   httpServer = createServer((req, res) => {
     if (req.url?.startsWith("/media/paper-photo.webp")) {
-      res.writeHead(200, { "Content-Type": "image/webp", "Cache-Control": "public, max-age=3600" });
+      res.writeHead(200, {
+        "Content-Type": "image/webp",
+        "Content-Length": photoBytes.byteLength,
+        "Cache-Control": "public, max-age=3600",
+      });
       res.end(photoBytes);
       return;
     }
@@ -905,15 +911,18 @@ function App() {
     launch?: (o: Record<string, unknown>) => Promise<BrowserLike>;
   };
   const launcher = mod.default ?? (mod as { launch(o: Record<string, unknown>): Promise<BrowserLike> });
+  browserDisplay = await startBrowserDisplay();
   sharedBrowser = await launcher.launch({
     executablePath: browserPath,
-    headless: true,
+    headless: !browserDisplay.display,
+    ...(browserDisplay.display ? { env: { ...process.env, DISPLAY: browserDisplay.display } } : {}),
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
 }, 120_000);
 
 afterAll(async () => {
   if (sharedBrowser) await sharedBrowser.close();
+  if (browserDisplay) await browserDisplay.stop();
   if (httpServer) await new Promise<void>((r) => httpServer!.close(() => r()));
 }, 30_000);
 
@@ -976,7 +985,15 @@ async function mountPaperPage(opts: {
     );
   });
   await page.evaluate(async () => {
-    await Promise.all(Array.from(document.images).map((img) => (img.complete ? null : img.decode().catch(() => null))));
+    // Lazy offscreen images decode on scroll; never block mount on them (and bound slow decodes).
+    await Promise.race([
+      Promise.all(
+        Array.from(document.images).map((img) =>
+          img.loading === "lazy" || img.complete ? null : img.decode().catch(() => null),
+        ),
+      ),
+      new Promise<void>((r) => setTimeout(r, 3000)),
+    ]);
     await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
   });
   return { page, errors };

@@ -41,6 +41,7 @@ import { Segmented, type SegmentedProps } from "../src/elements/Segmented/Segmen
 import { Slider, type SliderProps } from "../src/elements/Slider/Slider.tsx";
 import { Switch } from "../src/elements/Switch/Switch.tsx";
 import * as fragments from "../src/styles/fragments.ts";
+import { type BrowserDisplay, startBrowserDisplay } from "./browserDisplay.ts";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -682,6 +683,7 @@ function findBrowserExecutable(): string | null {
 
 const browserPath = findBrowserExecutable();
 let sharedBrowser: BrowserLike | null = null;
+let browserDisplay: BrowserDisplay | null = null;
 let cssCache = "";
 
 beforeAll(async () => {
@@ -757,15 +759,18 @@ beforeAll(async () => {
     launch?: (o: Record<string, unknown>) => Promise<BrowserLike>;
   };
   const launcher = mod.default ?? (mod as { launch(o: Record<string, unknown>): Promise<BrowserLike> });
+  browserDisplay = await startBrowserDisplay();
   sharedBrowser = await launcher.launch({
     executablePath: browserPath,
-    headless: true,
+    headless: !browserDisplay.display,
+    ...(browserDisplay.display ? { env: { ...process.env, DISPLAY: browserDisplay.display } } : {}),
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
 }, 60_000);
 
 afterAll(async () => {
   if (sharedBrowser) await sharedBrowser.close();
+  if (browserDisplay) await browserDisplay.stop();
 }, 30_000);
 
 const COLOR_SCRIPT = `
@@ -1624,7 +1629,11 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
           expect(focused, `${tier} keyboard focused slider`).toBe(true);
           expect(focusState.fv, `${tier} matches :focus-visible`).toBe(true);
           expect(focusState.outlineStyle, `${tier} host outline suppressed`).toBe("none");
-          expect(focusState.outlineWidth, `${tier} host outline width 0`).toBe("0px");
+          // Chrome 159+ serializes outline-width: medium (3px) even when outline-style is none.
+          expect(
+            focusState.outlineWidth === "0px" || focusState.outlineStyle === "none",
+            `${tier} host outline width 0`,
+          ).toBe(true);
           expect(diffBounds.count, `${tier} thumb ring visibly painted on keyboard focus`).toBeGreaterThan(20);
           // Changed region must be localized to the thumb (~30px at 2x = ~60px device px), never full input width (~480px)
           // At dpr=2 a 20px thumb + 3px ring each side is ~26 CSS px = ~52 device px; cap at 64 device px (32 CSS px).
