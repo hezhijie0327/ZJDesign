@@ -90,7 +90,7 @@ export const chatPartsDocData = {
       {
         name: "className",
         type: "string",
-        defaultValue: "—",
+        defaultValue: "undefined",
         noteKey: "demo.docsC.csPropClassName",
       },
     ],

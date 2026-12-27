@@ -814,7 +814,7 @@ export const zhDocsC = {
   "demo.docsC.csPropActions":
     "右侧发送/停止插槽（通常放 <SendButton />），在右集群的 gap-1.5 包装中。当 footer !== undefined 时不渲染。",
   "demo.docsC.csPropChildren":
-    '放在 <div className="flex min-w-0 items-end gap-2"> 内的编辑器插槽——请用包内 Textarea（同示例）、SearchBox 或编辑器组件，并始终给编辑器加 aria-label。',
+    '编辑器插槽，渲染在 <div className="flex min-w-0 items-end gap-2"> 中——放置真实的输入引擎，如 Textarea（见示例）、SearchBox 或 TipTapEditor 编辑面，并加 aria-label。下方默认底栏由 ComposerShell 组织两组结构：左侧 toolbar 组（flex-1 basis-56 可换行的工具控件行）与右侧把 status 和 actions（发送/停止印章）组合在一起的集群；传入 footer（!== undefined）会用自定义页脚栏整体替换该 toolbar/status/actions 底行。',
   "demo.docsC.csPropClassName":
     "合并到外层卡片 <div>（基础类含 rounded-card border bg-surface shadow-card、聚焦 accent 边框与 shadow-pop）之后——外层刻意保持 overflow 可见，避免斜杠/提及浮层菜单被裁切。",
   "demo.docsC.csPropDisabled":

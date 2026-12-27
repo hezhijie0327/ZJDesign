@@ -850,7 +850,7 @@ export const enDocsC = {
   "demo.docsC.csPropActions":
     "Right send/stop slot (typically <SendButton ... />) inside right cluster with gap-1.5 wrapper. Skipped when footer !== undefined.",
   "demo.docsC.csPropChildren":
-    'Editor slot placed in <div className="flex min-w-0 items-end gap-2"> — use package Textarea (as in our example), SearchBox or TipTapComposer field. Always give editors aria-label.',
+    'Editor slot rendered in <div className="flex min-w-0 items-end gap-2"> — compose a real field engine such as Textarea (as in our example), SearchBox or a TipTapEditor surface with aria-label. In the default bottom bar below it, ComposerShell arranges two toolbar groups: the left toolbar group (flex-1 basis-56 wrapping row of toolbar controls) and the right cluster grouping status then actions (send/stop stamps); passing footer (!== undefined) replaces that whole toolbar/status/actions row with your custom footer bar.',
   "demo.docsC.csPropClassName":
     "Merged on outer card <div> after rounded-card border bg-surface shadow-card transition-colors dur-base ease-standard focus-within:border-accent-strong/50 focus-within:shadow-pop — note outer overflow is intentionally visible so slash/mention menus aren't clipped.",
   "demo.docsC.csPropDisabled":

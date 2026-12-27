@@ -52,6 +52,7 @@ import {
 } from "../playground/src/workbench/demoDocTypes.ts";
 import * as zjAi from "../src/ai/index.ts";
 import { seedHash, Tape, tapePhysics } from "../src/atoms/Tape/Tape.tsx";
+import { ComposerShell } from "../src/chat/ComposerShell.tsx";
 import * as zjChat from "../src/chat/index.ts";
 import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import { Popover } from "../src/elements/Popover/Popover.tsx";
@@ -1223,5 +1224,120 @@ describe("Domain C review source-truth regressions (four blocker claims)", () =>
     expect(popMd).toContain("92%");
     expect(accMd).toContain("target={0} DOES render a 0% target marker");
     expect(gridMd).toContain('layout === "strip" ? STRIP_SCROLLER : "@container"');
+  });
+});
+
+describe("Domain C chat-parts metadata review regressions", () => {
+  it("csPropChildren describes real editor slots and toolbar/status/actions/footer composition, never TipTapComposer", () => {
+    // Catalog-wide guard: no invented TipTapComposer symbol in any Domain C EN or ZH copy
+    const offenders: string[] = [];
+    for (const [k, v] of Object.entries(EN)) {
+      if (k.startsWith("demo.docsC.") && v.includes("TipTapComposer")) offenders.push(`EN:${k}`);
+    }
+    for (const [k, v] of Object.entries(ZH)) {
+      if (k.startsWith("demo.docsC.") && v.includes("TipTapComposer")) offenders.push(`ZH:${k}`);
+    }
+    expect(offenders).toEqual([]);
+    expect((zjChat as unknown as Record<string, unknown>).TipTapComposer).toBeUndefined();
+
+    // Source-truth structure from ComposerShell.tsx
+    const src = fs.readFileSync("src/chat/ComposerShell.tsx", "utf8");
+    const compact = src.replace(/\s+/g, " ");
+    expect(compact).toContain('<div className="flex min-w-0 items-end gap-2">{children}</div>');
+    expect(compact).toContain("{footer !== undefined ? (");
+    expect(compact).toContain("toolbar || actions || status");
+    expect(compact).toContain("flex min-w-0 flex-1 basis-56");
+    expect(compact).toContain("ms-auto flex shrink-0 items-center gap-2");
+    expect(compact).toContain("{status ? <div");
+    expect(compact).toContain("TipTapEditor surface");
+    expect(src).not.toContain("TipTapComposer");
+
+    const en = EN["demo.docsC.csPropChildren"];
+    const zh = ZH["demo.docsC.csPropChildren"];
+    for (const text of [en, zh]) {
+      expect(text).toContain("flex min-w-0 items-end gap-2");
+      expect(text).toContain("Textarea");
+      expect(text).toContain("SearchBox");
+      expect(text).toContain("TipTapEditor");
+      expect(text).toContain("basis-56");
+      expect(text).toContain("toolbar");
+      expect(text).toContain("status");
+      expect(text).toContain("actions");
+      expect(text).toContain("footer");
+      expect(text).not.toContain("TipTapComposer");
+    }
+
+    // Real rendered composition: default bottom row has exactly two groups (left toolbar, right status+actions cluster)
+    const d = render(
+      <ComposerShell actions={<span>A</span>} onSubmit={() => {}} status={<span>S</span>} toolbar={<span>T</span>}>
+        <div>E</div>
+      </ComposerShell>,
+    );
+    const form = d.container.querySelector("form")!;
+    expect(form).not.toBeNull();
+    const bottomRow = form.querySelector(".justify-between") as HTMLElement;
+    expect(bottomRow).not.toBeNull();
+    expect(bottomRow.children).toHaveLength(2);
+    expect((bottomRow.children[0] as HTMLElement).className).toContain("basis-56");
+    expect(bottomRow.children[0]!.textContent).toBe("T");
+    expect((bottomRow.children[1] as HTMLElement).className).toContain("ms-auto");
+    expect(bottomRow.children[1]!.textContent).toBe("SA");
+    d.unmount();
+
+    // footer !== undefined replaces that entire bottom row (skips toolbar, status and actions)
+    const f = render(
+      <ComposerShell
+        actions={<span>A</span>}
+        footer={<div data-review-footer="">F</div>}
+        onSubmit={() => {}}
+        status={<span>S</span>}
+        toolbar={<span>T</span>}
+      >
+        <div>E</div>
+      </ComposerShell>,
+    );
+    expect(f.container.querySelector("[data-review-footer]")?.textContent).toBe("F");
+    expect(f.container.querySelector("form .basis-56")).toBeNull();
+    expect(f.container.querySelector("form")?.textContent).toBe("EF");
+    f.unmount();
+
+    // Markdown output resolves updated composition and never leaks TipTapComposer
+    const md = serializeCuratedSections(
+      chatPartsDocs.chatPartsDocData as unknown as Parameters<typeof serializeCuratedSections>[0],
+    );
+    expect(md).not.toContain("TipTapComposer");
+    expect(md).toContain("toolbar group");
+  });
+
+  it("chatPartsDocData optional className uses undefined default matching optional source prop and Markdown", () => {
+    const prop = chatPartsDocs.chatPartsDocData.api!.props.find((p) => p.name === "className");
+    expect(prop).toBeTruthy();
+    expect(prop!.defaultValue).toBe("undefined");
+    expect(Boolean(prop!.required)).toBe(false);
+    expect(prop!.type).toBe("string");
+
+    const src = fs.readFileSync("src/chat/ComposerShell.tsx", "utf8");
+    expect(src).toContain("className?: string;");
+    const fnIdx = src.indexOf("export function ComposerShell({");
+    const destructure = src.slice(fnIdx, src.indexOf("}: ComposerShellProps)", fnIdx));
+    expect(destructure).toMatch(/(?:^|\n)\s*className\s*,/);
+    expect(destructure).not.toContain("className =");
+
+    // Omitting className and passing className={undefined} render byte-identical outer markup
+    const a = render(<ComposerShell>editor</ComposerShell>);
+    const htmlA = a.container.innerHTML;
+    a.unmount();
+    const b = render(<ComposerShell className={undefined}>editor</ComposerShell>);
+    expect(b.container.innerHTML).toBe(htmlA);
+    b.unmount();
+
+    const md = serializeCuratedSections(
+      chatPartsDocs.chatPartsDocData as unknown as Parameters<typeof serializeCuratedSections>[0],
+    );
+    const line = md.split("\n").find((l) => l.startsWith("| `className` |"))!;
+    expect(line).toBeTruthy();
+    const cells = line.split(/(?<!\\)\|/).map((c) => c.trim());
+    // Leading and trailing empty cells around 4 table columns -> cells[3] is Default
+    expect(cells[3]).toBe("`undefined`");
   });
 });
