@@ -167,22 +167,55 @@ function jsImportLinesForTokens(tokens: readonly string[]): string[] {
     .map(([spec, names]) => `import { ${names.sort().join(", ")} } from "${spec}";`);
 }
 
+/** Extract runtime import identifiers from a named import clause, skipping inline
+ *  `type` items. Under verbatimModuleSyntax a type re-emitted as a value import fails
+ *  to compile (TS1484). Supports uppercase components and lowercase runtime helpers. */
+export function valueNamesFromImportClause(clause: string): string[] {
+  const out: string[] = [];
+  for (const rawItem of clause.split(",")) {
+    const trimmed = rawItem.trim();
+    if (!trimmed || /^type\s+/.test(trimmed)) continue;
+    const clean = trimmed.split(/\s+as\s+/)[0]?.trim() ?? "";
+    if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(clean) && !out.includes(clean)) out.push(clean);
+  }
+  return out;
+}
+
+/** Extract runtime exported identifiers from a named export clause, skipping inline
+ *  `type` items and `as type` aliases so barrel fallbacks never emit value imports of types. */
+export function valueNamesFromExportClause(clause: string): string[] {
+  const out: string[] = [];
+  for (const item of clause.split(",")) {
+    const trimmed = item.trim();
+    if (!trimmed || /^type\s+/.test(trimmed) || /\s+as\s+type\s+/.test(trimmed)) continue;
+    const name =
+      trimmed
+        .split(/\s+as\s+/)
+        .at(-1)
+        ?.trim() ?? "";
+    if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name) && name !== "default" && !out.includes(name)) out.push(name);
+  }
+  return out;
+}
+
+function stripComments(source: string): string {
+  return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+}
+
 /** Extract value imports from a demo module's own package imports (used for pages that
  *  demonstrate syntax/materials rather than owning a canonical token). */
-function demoModulePackageImports(repoRoot: string, file: string): Map<string, string[]> {
+export function demoModulePackageImports(repoRoot: string, file: string): Map<string, string[]> {
   const out = new Map<string, string[]>();
   const filePath = path.join(repoRoot, "playground/src/demos", `${file}.tsx`);
   if (!fs.existsSync(filePath)) return out;
-  const src = fs.readFileSync(filePath, "utf8");
+  const src = stripComments(fs.readFileSync(filePath, "utf8"));
   const re = /import\s+(type\s+)?\{([^}]*)\}\s*from\s*["'](@hezhijie0327\/zjdesign(?:\/[^"']*)?)["']/g;
   for (const m of src.matchAll(re)) {
     if (m[1] || !m[2] || !m[3]) continue;
     const spec = m[3];
     const list = out.get(spec) ?? [];
-    for (const rawItem of m[2].split(",")) {
-      const item = rawItem.trim().replace(/^type\s+/, "");
-      const clean = item.split(/\s+as\s+/)[0]?.trim() ?? "";
-      if (/^[A-Z][A-Za-z0-9_$]*$/.test(clean) && !list.includes(clean)) list.push(clean);
+    for (const clean of valueNamesFromImportClause(m[2])) {
+      if (!list.includes(clean)) list.push(clean);
     }
     if (list.length > 0) out.set(spec, list);
   }
@@ -191,24 +224,17 @@ function demoModulePackageImports(repoRoot: string, file: string): Map<string, s
 
 /** Real exported component names from a package subpath barrel (fallback so every route
  *  documents an accurate, real import from its documented subpath). */
-function barrelExportsForSubpath(repoRoot: string, subpath: string): string[] {
+export function barrelExportsForSubpath(repoRoot: string, subpath: string): string[] {
   const rel = subpath === "." ? "src/index.ts" : `src/${subpath.replace(/^\.\//, "")}/index.ts`;
   const full = path.join(repoRoot, rel);
   if (!fs.existsSync(full)) return [];
-  const src = fs.readFileSync(full, "utf8");
+  const src = stripComments(fs.readFileSync(full, "utf8"));
   const names: string[] = [];
   for (const m of src.matchAll(/export\s*\{([^}]*)\}/g)) {
     const body = m[1];
     if (!body) continue;
-    for (const item of body.split(",")) {
-      const name =
-        item
-          .trim()
-          .replace(/^type\s+/, "")
-          .split(/\s+as\s+/)
-          .at(-1)
-          ?.trim() ?? "";
-      if (/^[A-Z][A-Za-z0-9]*$/.test(name) && !names.includes(name)) names.push(name);
+    for (const name of valueNamesFromExportClause(body)) {
+      if (/^[A-Z]/.test(name) && !names.includes(name)) names.push(name);
     }
   }
   return names;
