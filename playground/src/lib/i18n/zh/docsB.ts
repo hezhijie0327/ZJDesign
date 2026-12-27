@@ -1199,26 +1199,42 @@ export const zhDocsB = {
     'BareLink 只提供语义 <a> 与 ARIA 驼峰别名；外观由调用方 className 提供琥珀下划线，ariaCurrent="page" 标记当前链接。',
   "demo.docsB.capPropVariant":
     '"more"（默认在下方显示 Show more/Show less 按钮）或 "count"（在换行流内显示 +N 内联计数胶囊）。',
-  "demo.docsB.bdgWhen": "Badge 是只表达状态、不充当动作触发的状态胶囊原子 —— 用于色调标签、计数、标签和状态的被动圆角文本胶囊。可点击动作请用 Button 或 CHIP_* 按钮配方。",
-  "demo.docsB.bdgVarTone": "tone（5 个值）：neutral、accent、ok、danger、warning —— 映射到各色调专属 Badge 片段的语义色族。",
-  "demo.docsB.bdgVarVariant": "variant（3 个值）：soft（柔和浅色底，默认）、solid（高对比实心印）或 outline（透明底细线描边）。",
-  "demo.docsB.bdgVarSize": "size：\"sm\"（默认 min-h-6 = 24px 胶囊）或 \"xs\"（min-h-5 = 20px 紧凑行内读数，内边距与行高更紧）。",
-  "demo.docsB.bdgVarBench": "Workbench 模型默认 tone 是 \"accent\"（BADGE_DEFAULTS），让 Stage 初始展示琥珀胶囊；而 Badge 组件自身的默认 tone 是 \"neutral\"。badgeSnippet 省略的是组件默认值 neutral / soft / sm / false。",
-  "demo.docsB.bdgPropTone": "语义色调族：BadgeTone = \"neutral\" | \"accent\" | \"ok\" | \"danger\" | \"warning\"。",
-  "demo.docsB.bdgPropVariant": "填充/描边材质变体：BadgeVariant = \"soft\" | \"solid\" | \"outline\"。",
-  "demo.docsB.bdgPropSize": "高度/密度档位：BadgeSize = \"sm\" | \"xs\"（sm 为 min-h-6，xs 为 min-h-5 leading-4）。",
-  "demo.docsB.bdgPropMono": "给文字 span 添加 font-mono 等宽字形用于数字/编码，同时保持完全相同的色调底面、内边距和高度。",
+  "demo.docsB.bdgWhen":
+    "Badge 是只表达状态、不充当动作触发的状态胶囊原子 —— 用于色调标签、计数、标签和状态的被动圆角文本胶囊。可点击动作请用 Button 或 CHIP_* 按钮配方。",
+  "demo.docsB.bdgVarTone":
+    "tone（5 个值）：neutral、accent、ok、danger、warning —— 映射到各色调专属 Badge 片段的语义色族。",
+  "demo.docsB.bdgVarVariant":
+    "variant（3 个值）：soft（柔和浅色底，默认）、solid（高对比实心印）或 outline（透明底细线描边）。",
+  "demo.docsB.bdgVarSize":
+    'size："sm"（默认 min-h-6 = 24px 胶囊）或 "xs"（min-h-5 = 20px 紧凑行内读数，内边距与行高更紧）。',
+  "demo.docsB.bdgVarBench":
+    'Workbench 模型默认 tone 是 "accent"（BADGE_DEFAULTS），让 Stage 初始展示琥珀胶囊；而 Badge 组件自身的默认 tone 是 "neutral"。badgeSnippet 省略的是组件默认值 neutral / soft / sm / false。',
+  "demo.docsB.bdgPropTone": '语义色调族：BadgeTone = "neutral" | "accent" | "ok" | "danger" | "warning"。',
+  "demo.docsB.bdgPropVariant": '填充/描边材质变体：BadgeVariant = "soft" | "solid" | "outline"。',
+  "demo.docsB.bdgPropSize": '高度/密度档位：BadgeSize = "sm" | "xs"（sm 为 min-h-6，xs 为 min-h-5 leading-4）。',
+  "demo.docsB.bdgPropMono":
+    "给文字 span 添加 font-mono 等宽字形用于数字/编码，同时保持完全相同的色调底面、内边距和高度。",
   "demo.docsB.bdgPropChildren": "必填胶囊内容（ReactNode）—— 渲染在 <span> 内的文字、数字或小节点。",
-  "demo.docsB.bdgInheritClass": "className 通过 cn() 最后合并（位于 BADGE 基础类、xs 覆盖、mono 与 TONES[variant][tone] 片段之后）—— 冲突的调用方类名优先生效。",
-  "demo.docsB.bdgBehSpan": "Badge 只渲染被动的 <span>：没有 role、tabindex 或按钮重置样式，BadgeProps 里也没有 onClick 或 disabled 属性。同样没有 dot 属性 —— 需要圆点/图标语义时请显式组合 children 或使用 StatusChip。",
-  "demo.docsB.bdgBehMatrix": "全部 15 种视觉面都来自 fragments.ts 上的静态查表 TONES[variant][tone]（soft / solid / outline × 5 色）—— 绝不拼接生成颜色字符串或内联任意色值。",
-  "demo.docsB.bdgBehXs": "size=\"xs\" 在基础 BADGE（min-h-6 px-2 py-0.5）之后合并 min-h-5 gap-0.5 px-1.5 py-0 leading-4，经 tailwind-merge 干净收紧最小高度、内边距与行高。",
-  "demo.docsB.bdgMatSummary": "Badge 是平面哑光的色调小印章 —— soft 用 *-soft 浅底 token，solid 用实色填充 token 配对应 on-* 文字色，outline 用细线描边配彩色文字。徽章上不用玻璃、阴影或扫光。",
-  "demo.docsB.bdgMatBase": "BADGE = inline-flex min-h-6 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium —— 共享 12px 胶囊几何。",
-  "demo.docsB.bdgMatSoft": "BADGE_SOFT_ACCENT = bg-accent-soft text-accent（soft 家族规律：*-soft 底配对应语义文字色）。",
-  "demo.docsB.bdgMatSolid": "BADGE_SOLID_ACCENT = bg-accent-strong text-accent-contrast —— 琥珀实色面配 accent-contrast 对比墨色。",
-  "demo.docsB.bdgMatOutline": "BADGE_OUTLINE_ACCENT = border border-accent-strong/40 text-accent —— 透明底配同色调细线描边。",
-  "demo.docsB.bdgMatFrag": "全部 15 个 BADGE_* 片段均导出自 src/styles/fragments.ts 并由 Badge.tsx 导入 —— feedback/chips（design-token 页面）直接展示这些原始片段类名。",
+  "demo.docsB.bdgInheritClass":
+    "className 通过 cn() 最后合并（位于 BADGE 基础类、xs 覆盖、mono 与 TONES[variant][tone] 片段之后）—— 冲突的调用方类名优先生效。",
+  "demo.docsB.bdgBehSpan":
+    "Badge 只渲染被动的 <span>：没有 role、tabindex 或按钮重置样式，BadgeProps 里也没有 onClick 或 disabled 属性。同样没有 dot 属性 —— 需要圆点/图标语义时请显式组合 children 或使用 StatusChip。",
+  "demo.docsB.bdgBehMatrix":
+    "全部 15 种视觉面都来自 fragments.ts 上的静态查表 TONES[variant][tone]（soft / solid / outline × 5 色）—— 绝不拼接生成颜色字符串或内联任意色值。",
+  "demo.docsB.bdgBehXs":
+    'size="xs" 在基础 BADGE（min-h-6 px-2 py-0.5）之后合并 min-h-5 gap-0.5 px-1.5 py-0 leading-4，经 tailwind-merge 干净收紧最小高度、内边距与行高。',
+  "demo.docsB.bdgMatSummary":
+    "Badge 是平面哑光的色调小印章 —— soft 用 *-soft 浅底 token，solid 用实色填充 token 配对应 on-* 文字色，outline 用细线描边配彩色文字。徽章上不用玻璃、阴影或扫光。",
+  "demo.docsB.bdgMatBase":
+    "BADGE = inline-flex min-h-6 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium —— 共享 12px 胶囊几何。",
+  "demo.docsB.bdgMatSoft":
+    "BADGE_SOFT_ACCENT = bg-accent-soft text-accent（soft 家族规律：*-soft 底配对应语义文字色）。",
+  "demo.docsB.bdgMatSolid":
+    "BADGE_SOLID_ACCENT = bg-accent-strong text-accent-contrast —— 琥珀实色面配 accent-contrast 对比墨色。",
+  "demo.docsB.bdgMatOutline":
+    "BADGE_OUTLINE_ACCENT = border border-accent-strong/40 text-accent —— 透明底配同色调细线描边。",
+  "demo.docsB.bdgMatFrag":
+    "全部 15 个 BADGE_* 片段均导出自 src/styles/fragments.ts 并由 Badge.tsx 导入 —— feedback/chips（design-token 页面）直接展示这些原始片段类名。",
   "demo.docsB.bdgRelButton": "当元素是触发动作而非显示状态时，请使用 Button（胶囊印或描边按钮）。",
   "demo.docsB.bdgRelTag": "用于分类标签与可移除标签的 Tag 原子。",
   "demo.docsB.bdgRelMeta": "不带胶囊底面、用于日期/计数/安静元信息的 Meta 等宽读数原子。",
@@ -1226,75 +1242,232 @@ export const zhDocsB = {
   "demo.docsB.bdgExMatrixWhy": "纯被动的 Badge span 按语义色调展示 soft 与 outline 皮肤 —— 零按钮零事件处理器。",
   "demo.docsB.bdgExMonoTitle": "等宽数值读数与 xs 紧凑尺寸",
   "demo.docsB.bdgExMonoWhy": "mono={true} 保持原有色调面不变并把字形切为等宽，此处与 20px 高度的 xs 尺寸胶囊并排展示。",
-  "demo.docsB.avWhen": "Avatar 是圆形身份徽章：src 可加载时显示照片，缺失或加载失败时回退到自定义 fallback 节点或 name 的首个字形簇（grapheme），并始终保持自身槽位尺寸。",
-  "demo.docsB.avVarTone": "tone：\"accent\"（默认 —— bg-accent-soft text-accent 暖金首字母）或 \"neutral\"（bg-surface-2 text-ink-2 柔和墨色首字母）。",
-  "demo.docsB.avVarDecorative": "decorative={true}：渲染 aria-hidden=\"true\" 且不带 role（适合旁边已有可见姓名标签的场景）；默认 false 则输出 role=\"img\" aria-label={name}。",
-  "demo.docsB.avVarFallback": "fallback：自定义节点（例如 <Bot/> 图标），优先级高于姓名首字母 —— 取值规则为 fallback !== undefined ? fallback : firstGrapheme(name)。",
-  "demo.docsB.avPropName": "显示名称（默认 \"\"）—— 通过 Intl.Segmenter 提供回退字形簇，并在非装饰模式下作为 aria-label。",
-  "demo.docsB.avPropSrc": "可选图片地址。省略或空 src 直接以回退态渲染（不发起破损 <img> 请求）；加载失败触发 onError → markFailed。",
-  "demo.docsB.avPropSize": "AvatarSize：\"xs\"（size-5、text-micro）、\"sm\"（size-6、text-xs）、\"md\"（默认 size-8、text-sm）或 \"lg\"（size-10、text-base）。",
-  "demo.docsB.avPropTone": "AvatarTone：\"accent\"（默认 bg-accent-soft text-accent）或 \"neutral\"（bg-surface-2 text-ink-2）。",
-  "demo.docsB.avPropFallback": "自定义回退 ReactNode。注意源码判断是 fallback !== undefined：传 undefined 显示姓名首字母，而显式传 null 会渲染一个空圆盘。",
+  "demo.docsB.avWhen":
+    "Avatar 是圆形身份徽章：src 可加载时显示照片，缺失或加载失败时回退到自定义 fallback 节点或 name 的首个字形簇（grapheme），并始终保持自身槽位尺寸。",
+  "demo.docsB.avVarTone":
+    'tone："accent"（默认 —— bg-accent-soft text-accent 暖金首字母）或 "neutral"（bg-surface-2 text-ink-2 柔和墨色首字母）。',
+  "demo.docsB.avVarDecorative":
+    'decorative={true}：渲染 aria-hidden="true" 且不带 role（适合旁边已有可见姓名标签的场景）；默认 false 则输出 role="img" aria-label={name}。',
+  "demo.docsB.avVarFallback":
+    "fallback：自定义节点（例如 <Bot/> 图标），优先级高于姓名首字母 —— 取值规则为 fallback !== undefined ? fallback : firstGrapheme(name)。",
+  "demo.docsB.avPropName":
+    '显示名称（默认 ""）—— 通过 Intl.Segmenter 提供回退字形簇，并在非装饰模式下作为 aria-label。',
+  "demo.docsB.avPropSrc":
+    "可选图片地址。省略或空 src 直接以回退态渲染（不发起破损 <img> 请求）；加载失败触发 onError → markFailed。",
+  "demo.docsB.avPropSize":
+    'AvatarSize："xs"（size-5、text-micro）、"sm"（size-6、text-xs）、"md"（默认 size-8、text-sm）或 "lg"（size-10、text-base）。',
+  "demo.docsB.avPropTone":
+    'AvatarTone："accent"（默认 bg-accent-soft text-accent）或 "neutral"（bg-surface-2 text-ink-2）。',
+  "demo.docsB.avPropFallback":
+    "自定义回退 ReactNode。注意源码判断是 fallback !== undefined：传 undefined 显示姓名首字母，而显式传 null 会渲染一个空圆盘。",
   "demo.docsB.avPropDecorative": "装饰圆盘开关（默认 false）：true 设置 aria-hidden={true} 并省略 role/aria-label。",
-  "demo.docsB.avInheritClassStyle": "AvatarProps 还接受 className 与 style（React.CSSProperties）并应用到外层 <span> —— 尺寸或描边覆盖可通过 className 传入（size-* 类经 cn() 合并）。",
-  "demo.docsB.avBehGrapheme": "firstGrapheme 使用 new Intl.Segmenter(\"und\", { granularity: \"grapheme\" })（异常时回退 Array.from(text)[0]）—— 多码点组合 emoji（如 \"🧑‍💻\"）会作为完整字形簇保留，不会拆断代理对或零宽连接符序列。",
-  "demo.docsB.avBehReset": "内部基于 useImgFallback(src)：failed 初始为 !src，并在 src 变化时自动重置（prevSrc 跟踪），因此换成正确地址后会立即重新加载，不会卡在旧回退态。",
-  "demo.docsB.avBehDom": "根节点 <span> 带 rounded-full overflow-hidden grid place-items-center shrink-0 select-none font-medium。显示图片时内部 <img alt=\"\" className=\"size-full object-cover\"> 固定 alt=\"\"（装饰性），因为外层 <span role=\"img\" aria-label={name}> 已承载无障碍名称。",
+  "demo.docsB.avInheritClassStyle":
+    "AvatarProps 还接受 className 与 style（React.CSSProperties）并应用到外层 <span> —— 尺寸或描边覆盖可通过 className 传入（size-* 类经 cn() 合并）。",
+  "demo.docsB.avBehGrapheme":
+    'firstGrapheme 使用 new Intl.Segmenter("und", { granularity: "grapheme" })（异常时回退 Array.from(text)[0]）—— 多码点组合 emoji（如 "🧑‍💻"）会作为完整字形簇保留，不会拆断代理对或零宽连接符序列。',
+  "demo.docsB.avBehReset":
+    "内部基于 useImgFallback(src)：failed 初始为 !src，并在 src 变化时自动重置（prevSrc 跟踪），因此换成正确地址后会立即重新加载，不会卡在旧回退态。",
+  "demo.docsB.avBehDom":
+    '根节点 <span> 带 rounded-full overflow-hidden grid place-items-center shrink-0 select-none font-medium。显示图片时内部 <img alt="" className="size-full object-cover"> 固定 alt=""（装饰性），因为外层 <span role="img" aria-label={name}> 已承载无障碍名称。',
   "demo.docsB.avRelGroupAvatar": "用于参与人/成员头像堆叠展示的 GroupAvatar 组件。",
   "demo.docsB.avRelFavicon": "用于站点/域名标识而非人物头像的 Favicon 原子。",
   "demo.docsB.avRelProfileCard": "围绕头像组合身份资料信息的 ProfileCard 场景名片。",
   "demo.docsB.avRelServiceIcon": "用于带品牌底板的第三方集成标识的 ServiceIcon。",
   "demo.docsB.avExTitle": "字形簇首字、中性色调与自定义回退图标",
-  "demo.docsB.avExWhy": "不传 src 使回退态同步渲染：ZWJ 组合 emoji 名称保留完整字形簇，neutral 色调切换配色，fallback 图标覆盖首字母。",
-  "demo.docsB.ssWhen": "本页组合 Spinner（用于行内短等待的 token 节奏加载圆环）与 Skeleton（内容几何骨架占位条）。下方 API 表列 Spinner 属性，Skeleton 契约在 behavior 中说明。",
-  "demo.docsB.ssVarLabelled": "传入 label：渲染 <span role=\"status\" aria-label={label}> —— 以 polite status 角色向辅助技术播报。",
-  "demo.docsB.ssVarDeco": "省略 label：渲染 <span aria-hidden=\"true\"> 装饰圆环 —— 由宿主提供可见文字或状态播报。",
-  "demo.docsB.ssVarSizes": "SpinnerSize 数值阶梯：3（size-3 border-[1.5px]）、3.5（默认 size-3.5 border-2）、4（size-4 border-2）、5（size-5 border-2）。",
+  "demo.docsB.avExWhy":
+    "不传 src 使回退态同步渲染：ZWJ 组合 emoji 名称保留完整字形簇，neutral 色调切换配色，fallback 图标覆盖首字母。",
+  "demo.docsB.ssWhen":
+    "本页组合 Spinner（用于行内短等待的 token 节奏加载圆环）与 Skeleton（内容几何骨架占位条）。下方 API 表列 Spinner 属性，Skeleton 契约在 behavior 中说明。",
+  "demo.docsB.ssVarLabelled":
+    '传入 label：渲染 <span role="status" aria-label={label}> —— 以 polite status 角色向辅助技术播报。',
+  "demo.docsB.ssVarDeco": '省略 label：渲染 <span aria-hidden="true"> 装饰圆环 —— 由宿主提供可见文字或状态播报。',
+  "demo.docsB.ssVarSizes":
+    "SpinnerSize 数值阶梯：3（size-3 border-[1.5px]）、3.5（默认 size-3.5 border-2）、4（size-4 border-2）、5（size-5 border-2）。",
   "demo.docsB.ssPropSize": "SpinnerSize 数值键（3 | 3.5 | 4 | 5），同时选择外框尺寸和圆环描边厚度类名。",
-  "demo.docsB.ssPropLabel": "无障碍标签字符串；非空 label 使 Spinner 切换为带 aria-label 的 role=\"status\"。",
-  "demo.docsB.ssInheritClass": "className 合并到圆环 <span> 的 border-current border-t-transparent 和尺寸/描边类之后 —— 用 text-* 工具类给圆环染色（如 text-accent），没有独立 color 属性。",
-  "demo.docsB.ssBehSpin": "圆环通过 animate-spin 旋转，对应家族 token --animate-spin（1.6s 线性 —— 刻意比 Tailwind 默认 1s 更慢更安静以适合流式界面）。圆环由 border-current 和 border-t-transparent 构成。",
-  "demo.docsB.ssBehSkeleton": "Skeleton({ className, children }) 渲染 <span aria-hidden=\"true\" className={cn(\"zjs-skeleton block h-4 w-full\", className)}>。几何由调用方类名决定，皮肤是 tokens/skeleton.css 的 .zjs-skeleton。",
-  "demo.docsB.ssBehBusy": "aria-busy 放在外层区域容器上，不要放在单个 Skeleton span 上（它们始终 aria-hidden）。正如上方 Playground 的开关所示，把区域 aria-busy 切为 false 会停止骨架扫光，同时保留所有骨架节点不卸载（DOM 数量不变）。",
+  "demo.docsB.ssPropLabel": '无障碍标签字符串；非空 label 使 Spinner 切换为带 aria-label 的 role="status"。',
+  "demo.docsB.ssInheritClass":
+    "className 合并到圆环 <span> 的 border-current border-t-transparent 和尺寸/描边类之后 —— 用 text-* 工具类给圆环染色（如 text-accent），没有独立 color 属性。",
+  "demo.docsB.ssBehSpin":
+    "圆环通过 animate-spin 旋转，对应家族 token --animate-spin（1.6s 线性 —— 刻意比 Tailwind 默认 1s 更慢更安静以适合流式界面）。圆环由 border-current 和 border-t-transparent 构成。",
+  "demo.docsB.ssBehSkeleton":
+    'Skeleton({ className, children }) 渲染 <span aria-hidden="true" className={cn("zjs-skeleton block h-4 w-full", className)}>。几何由调用方类名决定，皮肤是 tokens/skeleton.css 的 .zjs-skeleton。',
+  "demo.docsB.ssBehBusy":
+    "aria-busy 放在外层区域容器上，不要放在单个 Skeleton span 上（它们始终 aria-hidden）。正如上方 Playground 的开关所示，把区域 aria-busy 切为 false 会停止骨架扫光，同时保留所有骨架节点不卸载（DOM 数量不变）。",
   "demo.docsB.ssRelSkeleton": "专门的 Skeleton 路由，含 1800ms 加载到完成态的回放演示。",
   "demo.docsB.ssRelProgressBar": "用于页面切换的视口顶部线性进度细条 ProgressBar。",
   "demo.docsB.ssRelElapsed": "在忙碌指示旁显示已耗时时长的 ElapsedTime 实时计时读数。",
-  "demo.docsB.imgWhen": "Image 是家族统一的加载感知图片原子（加载中/已加载渲染裸 <img>，失败时切换为失败槽位），ImageGrid 是用它组成的容器查询方形宫格。宿主不必再手写 onError 布尔切换。",
-  "demo.docsB.imgVarFit": "fit：\"cover\"（默认 object-cover）或 \"contain\"（object-contain）—— 作为类名加在 <img> 上并附带 transition-opacity dur-base。",
-  "demo.docsB.imgVarFade": "fade（默认 true）：<img> 在 onLoad 标记 loaded 前保持 opacity-0，随后过渡到 opacity-100 —— 请给 className 明确尺寸，使透明期间布局空间已被占住。",
-  "demo.docsB.imgVarGridWall": "ImageGrid 被动图片墙（省略 onImageClick）渲染普通 <div> 方块；传入 onImageClick 则升级为可点击的 Button 方块。",
-  "demo.docsB.imgPropSrc": "图片源地址（可选 string，从原生 img 属性重声明）。src 为空或省略时直接以 failed=true 初始渲染。",
-  "demo.docsB.imgPropFit": "\"cover\"（默认）或 \"contain\" object-fit 裁切模式。",
-  "demo.docsB.imgPropCaption": "为 true 且 alt 非空时，在失败槽位的图形下方打印 text-xs 的 alt 说明文字（默认 false）。",
-  "demo.docsB.imgPropFallback": "自定义失败图形节点，替换失败槽位内默认的 <ImageOff className=\"size-4\" /> 图标。",
-  "demo.docsB.imgPropFallbackClass": "失败 <span> 槽位上的类名（默认只有 MEDIA_FAILED —— 没有高度宽度！）。请与 <img> 的 className 配成相同几何（如都写 \"h-28 w-full\" 或 \"size-full\"）以避免布局跳动。",
-  "demo.docsB.imgPropHideOnError": "显式的失败隐藏策略（默认 false）：为 true 时失败直接返回 null 不渲染任何槽位 —— 调用方必须自己保持外层占位尺寸。",
-  "demo.docsB.imgPropGraceMs": "可选的请求挂起宽限时间（毫秒）。省略时不存在默认超时计时器：仅在 graceMs !== undefined 且请求已开始、尚未 loaded/failed 时才启动超时失败计时。",
-  "demo.docsB.imgPropEager": "eager 快捷开关（默认 false）：loading 最终取 loading ?? (eager ? \"eager\" : \"lazy\") —— 显式 loading 优先于 eager。",
-  "demo.docsB.imgPropLoading": "原生 loading=\"eager\" | \"lazy\" 属性覆盖（默认 undefined → 懒加载，除非 eager=true）。",
+  "demo.docsB.imgWhen":
+    "Image 是家族统一的加载感知图片原子（加载中/已加载渲染裸 <img>，失败时切换为失败槽位），ImageGrid 是用它组成的容器查询方形宫格。宿主不必再手写 onError 布尔切换。",
+  "demo.docsB.imgVarFit":
+    'fit："cover"（默认 object-cover）或 "contain"（object-contain）—— 作为类名加在 <img> 上并附带 transition-opacity dur-base。',
+  "demo.docsB.imgVarFade":
+    "fade（默认 true）：<img> 在 onLoad 标记 loaded 前保持 opacity-0，随后过渡到 opacity-100 —— 请给 className 明确尺寸，使透明期间布局空间已被占住。",
+  "demo.docsB.imgVarGridWall":
+    "ImageGrid 被动图片墙（省略 onImageClick）渲染普通 <div> 方块；传入 onImageClick 则升级为可点击的 Button 方块。",
+  "demo.docsB.imgPropSrc":
+    "图片源地址（可选 string，从原生 img 属性重声明）。src 为空或省略时直接以 failed=true 初始渲染。",
+  "demo.docsB.imgPropFit": '"cover"（默认）或 "contain" object-fit 裁切模式。',
+  "demo.docsB.imgPropCaption":
+    "为 true 且 alt 非空时，在失败槽位的图形下方打印 text-xs 的 alt 说明文字（默认 false）。",
+  "demo.docsB.imgPropFallback": '自定义失败图形节点，替换失败槽位内默认的 <ImageOff className="size-4" /> 图标。',
+  "demo.docsB.imgPropFallbackClass":
+    '失败 <span> 槽位上的类名（默认只有 MEDIA_FAILED —— 没有高度宽度！）。请与 <img> 的 className 配成相同几何（如都写 "h-28 w-full" 或 "size-full"）以避免布局跳动。',
+  "demo.docsB.imgPropHideOnError":
+    "显式的失败隐藏策略（默认 false）：为 true 时失败直接返回 null 不渲染任何槽位 —— 调用方必须自己保持外层占位尺寸。",
+  "demo.docsB.imgPropGraceMs":
+    "可选的请求挂起宽限时间（毫秒）。省略时不存在默认超时计时器：仅在 graceMs !== undefined 且请求已开始、尚未 loaded/failed 时才启动超时失败计时。",
+  "demo.docsB.imgPropEager":
+    'eager 快捷开关（默认 false）：loading 最终取 loading ?? (eager ? "eager" : "lazy") —— 显式 loading 优先于 eager。',
+  "demo.docsB.imgPropLoading": '原生 loading="eager" | "lazy" 属性覆盖（默认 undefined → 懒加载，除非 eager=true）。',
   "demo.docsB.imgPropFade": "淡入透明度过渡开关（默认 true）。传 fade={false} 可获得即时显示、无预加载透明态。",
-  "demo.docsB.imgInheritNative": "ImageProps 继承 Omit<ComponentPropsWithRef<\"img\">, \"src\" | \"onLoad\" | \"onError\">：alt（解构默认 \"\"）、width、height、srcSet、sizes、style、data-* 都经 {...rest} 透传给 <img>。ref 通过 mergedRef 组合，使调用方 ref 与内部兜底 ref 同时收到节点。",
-  "demo.docsB.imgInheritClass": "className 作用于 <img>（合并在 object-fit 与透明度类之后），fallbackClassName 作用于失败槽位 span —— 两者互不串用。",
-  "demo.docsB.imgBehHandlers": "调用方的 onLoad 与 onError 回调是链式执行而不会被覆盖：内部 onError 先执行 markFailed() 再执行 onError?.(event)；内部 onLoad 先执行 markLoaded(true) 再执行 onLoad?.(event)。",
-  "demo.docsB.imgBehFailureAria": "失败槽位是 <span data-media-failed className={cn(MEDIA_FAILED, fallbackClassName)}>，无障碍属性按 alt 是否为真值切换 role=\"img\" aria-label={alt} 或 aria-hidden=true —— alt 非空时命名失败图块，为空时为装饰。失败后不再渲染内部 <img>。",
-  "demo.docsB.imgBehGrace": "useImgFallback 在图片加载完成后清除宽限计时（同时在元素 ref 上绑定 load 事件以覆盖缓存/预加载图片，确保缓存图之后也不会过期变成失败槽），并在 src 变化时重置 failed/loaded。decoding 默认 \"async\"。",
-  "demo.docsB.imgBehGrid": "ImageGrid 配套契约（属性见 types）：根节点是 \"@container grid grid-cols-2\"，列数在容器 @sm 断点生效（columns 为 2 → @sm:grid-cols-2、默认 3 → @sm:grid-cols-3、4 → @sm:grid-cols-4 —— 容器宽度低于 @sm 时恒为 2 列！）。方块为正方形 aspect-square overflow-hidden rounded-field bg-surface-2，以 item.src 作为 key（务必保持 src 唯一！）。仅在传入 onImageClick 时才生成可点击按钮并回调索引 i；ImageGrid 自身不挂载灯箱 —— 宿主应在 onImageClick 中打开自己的查看器。",
-  "demo.docsB.imgMatSummary": "失败图片槽位统一使用 MEDIA_FAILED 哑光 surface-2 底面与暗墨图形（绝不用浏览器默认破图标或刺眼红框）；宫格方块落在 bg-surface-2 底上。",
-  "demo.docsB.imgMatFailed": "MEDIA_FAILED = grid place-items-center content-center gap-2 bg-surface-2 text-ink-3 —— 安静内凹底面上的居中图标与可选说明纵向堆叠。",
-  "demo.docsB.imgMatFrag": "MEDIA_FAILED 由 Image.tsx 从 fragments.ts 导入（并与 FailedImage 共享）—— 全家族失败视觉语言一致。",
+  "demo.docsB.imgInheritNative":
+    'ImageProps 继承 Omit<ComponentPropsWithRef<"img">, "src" | "onLoad" | "onError">：alt（解构默认 ""）、width、height、srcSet、sizes、style、data-* 都经 {...rest} 透传给 <img>。ref 通过 mergedRef 组合，使调用方 ref 与内部兜底 ref 同时收到节点。',
+  "demo.docsB.imgInheritClass":
+    "className 作用于 <img>（合并在 object-fit 与透明度类之后），fallbackClassName 作用于失败槽位 span —— 两者互不串用。",
+  "demo.docsB.imgBehHandlers":
+    "调用方的 onLoad 与 onError 回调是链式执行而不会被覆盖：内部 onError 先执行 markFailed() 再执行 onError?.(event)；内部 onLoad 先执行 markLoaded(true) 再执行 onLoad?.(event)。",
+  "demo.docsB.imgBehFailureAria":
+    '失败槽位是 <span data-media-failed className={cn(MEDIA_FAILED, fallbackClassName)}>，无障碍属性按 alt 是否为真值切换 role="img" aria-label={alt} 或 aria-hidden=true —— alt 非空时命名失败图块，为空时为装饰。失败后不再渲染内部 <img>。',
+  "demo.docsB.imgBehGrace":
+    'useImgFallback 在图片加载完成后清除宽限计时（同时在元素 ref 上绑定 load 事件以覆盖缓存/预加载图片，确保缓存图之后也不会过期变成失败槽），并在 src 变化时重置 failed/loaded。decoding 默认 "async"。',
+  "demo.docsB.imgBehGrid":
+    'ImageGrid 配套契约（属性见 types）：根节点是 "@container grid grid-cols-2"，列数在容器 @sm 断点生效（columns 为 2 → @sm:grid-cols-2、默认 3 → @sm:grid-cols-3、4 → @sm:grid-cols-4 —— 容器宽度低于 @sm 时恒为 2 列！）。方块为正方形 aspect-square overflow-hidden rounded-field bg-surface-2，以 item.src 作为 key（务必保持 src 唯一！）。仅在传入 onImageClick 时才生成可点击按钮并回调索引 i；ImageGrid 自身不挂载灯箱 —— 宿主应在 onImageClick 中打开自己的查看器。',
+  "demo.docsB.imgMatSummary":
+    "失败图片槽位统一使用 MEDIA_FAILED 哑光 surface-2 底面与暗墨图形（绝不用浏览器默认破图标或刺眼红框）；宫格方块落在 bg-surface-2 底上。",
+  "demo.docsB.imgMatFailed":
+    "MEDIA_FAILED = grid place-items-center content-center gap-2 bg-surface-2 text-ink-3 —— 安静内凹底面上的居中图标与可选说明纵向堆叠。",
+  "demo.docsB.imgMatFrag":
+    "MEDIA_FAILED 由 Image.tsx 从 fragments.ts 导入（并与 FailedImage 共享）—— 全家族失败视觉语言一致。",
   "demo.docsB.imgRelFailedImage": "失败槽位本身对应的静态图块原语 FailedImage（适合非 React HTML 兜底）。",
   "demo.docsB.imgRelProgressive": "用于 LQIP/模糊渐进加载模式的 ProgressiveImage。",
   "demo.docsB.imgRelFallbackMedia": "展示图片失败槽位与灯箱上下文用法的 Image failure slot 页面。",
   "demo.docsB.imgRelLightbox": "当图片宫格需要点开可缩放画廊时使用的 LightboxRoot / LightboxViewer 家族。",
   "demo.docsB.imgExFailTitle": "带说明与自定义图形的确定性失败槽位",
-  "demo.docsB.imgExFailWhy": "空 src=\"\" 使 failed 初始即为 true（零网络依赖），立即渲染带 role=\"img\" aria-label 的 MEDIA_FAILED 图块与默认/自定义图标。",
+  "demo.docsB.imgExFailWhy":
+    '空 src="" 使 failed 初始即为 true（零网络依赖），立即渲染带 role="img" aria-label 的 MEDIA_FAILED 图块与默认/自定义图标。',
   "demo.docsB.imgExGridTitle": "被动 ImageGrid 图片墙（无按钮方块）",
-  "demo.docsB.imgExGridWhy": "省略 onImageClick 会渲染不可聚焦的普通 <div> 方块；此处用内联 SVG data URI 组成 4 图宫格，无需任何网络请求即可显示图片。",
-  "demo.docsB.roWhen": "Readouts & Text 是一组小型数值、计时、进度与排版原子的组合样张（Statistic、AnimatedNumber、Meter、ElapsedTime、Typewriter、Text），而非单一组件契约。各原子的完整属性请通过下方 Related 链接进入各自专页查看。",
-  "demo.docsB.roVarNumbers": "数值指标组合：Statistic（标签+数值+单位+变化量）、AnimatedNumber（补间动画数值）与 Meter（比例填充）。",
-  "demo.docsB.roVarTimeType": "计时与文字组合：ElapsedTime（实时计时）、Typewriter（逐字显现）与 Text（serif/sans/mono 字轨）。",
+  "demo.docsB.imgExGridWhy":
+    "省略 onImageClick 会渲染不可聚焦的普通 <div> 方块；此处用内联 SVG data URI 组成 4 图宫格，无需任何网络请求即可显示图片。",
+  "demo.docsB.roWhen":
+    "Readouts & Text 是一组小型数值、计时、进度与排版原子的组合样张（Statistic、AnimatedNumber、Meter、ElapsedTime、Typewriter、Text），而非单一组件契约。各原子的完整属性请通过下方 Related 链接进入各自专页查看。",
+  "demo.docsB.roVarNumbers":
+    "数值指标组合：Statistic（标签+数值+单位+变化量）、AnimatedNumber（补间动画数值）与 Meter（比例填充）。",
+  "demo.docsB.roVarTimeType":
+    "计时与文字组合：ElapsedTime（实时计时）、Typewriter（逐字显现）与 Text（serif/sans/mono 字轨）。",
   "demo.docsB.roRelStatistic": "完整的 Statistic 属性（value/label/unit/delta/tone）与示例文档。",
   "demo.docsB.roRelAnimated": "AnimatedNumber 补间 duration/decimals/prefix/suffix 属性契约。",
   "demo.docsB.roRelElapsed": "ElapsedTime 的 from/to/running 计时规则。",
   "demo.docsB.roRelText": "Text 字号/色调/字体轨道的完整说明（Meter 比例条说明见 data/meter）。",
+  "demo.docsB.rhWhen":
+    "本页在同一活页记录运行界面头部家族：RunHeader（标题/计数/尾部行）、PhaseStrip（宏观阶段脊）、RunProcess（可折叠过程时间线壳）与 RunIntentRow（紧凑意图叙述行）。下方 API 表列 RunHeader 属性，其余契约在 types 与 behavior 中详述。",
+  "demo.docsB.rhVarHeader":
+    "RunHeader：组件图标（ComponentType）+ 标题（默认 h3）+ 可选等宽计数 + 尾部插槽组成的一行标题。",
+  "demo.docsB.rhVarSpine":
+    "PhaseStrip 宏观阶段脊：streaming/awaiting 当前项带实时 PingDot 胶囊，done 全绿对勾，stopped/error 前段绿色加当前警告步。",
+  "demo.docsB.rhVarProcess":
+    "RunProcess 过程折叠壳：Waypoints 图标 + 标签 + 中性计数 Badge + 琥珀轮次 Badge，右侧 meta/actions，内部是步骤时间线。",
+  "demo.docsB.rhPropIcon":
+    '组件类型引用（如 icon={ListTodo} 或接收 className/aria-hidden 的自定义函数组件）—— 不要传 ReactNode 元素 icon={<ListTodo/>}。RunHeader 会自己实例化为 <Icon className="size-4 shrink-0 text-ink-3" aria-hidden="true" />。',
+  "demo.docsB.rhPropTitle": "标题内容（必填 ReactNode），以 text-sm font-semibold text-ink 渲染在语义标题标签内。",
+  "demo.docsB.rhPropCount":
+    '可选工具/步骤计数（string | number）。仅当 count !== undefined 且 count !== "" 时以 font-mono text-xs tabular-nums text-ink-3 渲染 —— count={0} 会显示 "0"。',
+  "demo.docsB.rhPropTrailing":
+    "固定在行尾部的额外实时内容（倒计时、状态元信息、胶囊）。直接渲染在 count 之后且无包裹容器 —— 想靠右对齐请在节点自身类名中加 ms-auto。",
+  "demo.docsB.rhPropHeadingLevel":
+    "语义标题标签选择：3（默认 h3，用于 h2 标题卡片内）、2（h2，直接位于页面 h1 下的顶层卡片）或 4（h4，嵌套子节）。永不输出 h1。",
+  "demo.docsB.rhInheritClass":
+    "RunHeader 的 className 合并到外层弹性行 div（flex items-center gap-2 px-1）上；RunProcess/PhaseStrip/RunIntentRow 的 className 各自合并到各自根容器。",
+  "demo.docsB.rhTypesPs":
+    "PhaseStrip 状态机取值：streaming/awaiting 当前段实时闪烁；done 全部变绿；stopped/error 已到达段为绿、当前段为警告色。",
+  "demo.docsB.rhBehPhaseNull":
+    "当 !current 或 segments.length === 0 时 PhaseStrip 返回 null —— 没有阶段事件的运行请省略 current，让下方时间线保持完整记录而不是显示一条死阶段脊。",
+  "demo.docsB.rhBehPhaseStates":
+    'PhaseStrip 状态细节：done 令 active = segments.length 使每段都渲染对勾（text-ok）+ text-ink-2 文字；failed（stopped/error）把索引 < active 的段画为完成，当前索引段用 text-warning 文字配 CircleStop（stopped）或 CircleAlert（error）图标；进行中状态（streaming 和 awaiting 的 live 都为 true）把当前段文字 + PingDot 包在带 -my-0.5 负边距的柔和琥珀 Badge 里，使各行外部行高完全一致。其余段为 text-ink-3 配空心 PingDot state="pending"。',
+  "demo.docsB.rhBehPhaseConnect":
+    "段间连接线是 w-5 h-px 细线（前段落地后 bg-accent-strong，未到达 bg-line，error 阶段右侧紧接的连接线为 bg-warning；transition-colors dur-slow）。active = segments.findIndex(s => s.key === current)：若 current 不匹配任何 segment.key，findIndex 返回 -1，所有段都会画成未到达待办 —— 务必传 segments 中存在的 current key。",
+  "demo.docsB.rhBehPhaseSegmentsOf":
+    './ai 导出的 phaseSegmentsOf(stage, t) 是纯阶段数组构造器：stage 为 "ideate" 时只返回单段 [{ key: "ideate", label }]（单阶段脊，绝不伪造三段）；为 "plan"、"research"、"write" 时返回三段主干 [plan, research, write]；未知或空 stage 返回 []（使 PhaseStrip 渲染 null）。标签通过 t 翻译（传 useZjT() 的 zjT）；省略 t 时回退为原始目录键字符串（如 ai_phase_plan）。',
+  "demo.docsB.rhBehProcessState":
+    "RunProcess 开合生命周期：当 open !== undefined 时为受控（isOpen = open ?? uncontrolledOpen；onOpenChange 在受控与非受控两种模式下点击切换都会触发）。非受控初始开合为 defaultOpen ?? streaming。自动开合 effect 跳过受控模式且跳过首次挂载（prevStreamingRef 初始等于 streaming）：streaming 从 false→true 时重置 manualRef=false 并自动展开非受控面板；从 true→false 时仅当 collapseOnSettle（默认 true）且 !manualRef.current（用户在本次运行中从未手动点过折叠）时才自动收起。手动切换会置 manualRef=true，因此结算时绝不会把读者主动展开的时间线收走。",
+  "demo.docsB.rhBehProcessDom":
+    'RunProcess DOM 细节：根 <section aria-busy={streaming || undefined} className={cn("min-w-0", className)}>（非 streaming 时省略 aria-busy 属性）。折叠开关是 Button variant="bare" aria-expanded={isOpen}，内部有（icon ?? Waypoints —— streaming 时 text-accent 否则 text-ink-3）、truncate 标题与旋转 ChevronDown；callCountLabel（neutral soft Badge）和 roundLabel（accent soft tabular-nums Badge）位于按钮外侧旁边。meta 容器带 ms-auto；actions 容器仅在 !meta 时带 ms-auto。主体包在 rounded-field bg-surface-2/40 p-2 内的 <Collapse open={isOpen} unmountAfterHide={false}> 中：只要被打开过一次，收起后主体仍保留在 DOM 里（以 grid-template-rows 0fr / opacity-0 折叠，且折叠容器带 inert 与 aria-hidden="true"；不同于 CapList 传 unmountAfterHide 在 DUR.base 后卸载尾部）；而自初始挂载起从未打开过的面板，Collapse 在首次打开前直接返回 null。可选 (empty && emptyText) 占位行在 children 之后渲染。',
+  "demo.docsB.rhBehIntent":
+    'RunIntentRow({ children, icon?, muted = false, className })：flex items-start gap-1.5 px-1 py-0.5 行，前置默认 Lightbulb（mt-1 size-3 text-ink-3，muted 时 opacity-50 —— 自定义 icon 节点不会被 muted 自动调暗）与正文 div（min-w-0 flex-1 text-control leading-relaxed dir="auto"，默认 text-ink-2、muted 时 text-ink-3）。text-control 是紧凑 13px token 档，刻意比 16px 正文答案更轻。',
+  "demo.docsB.rhRelPingDot": "嵌在 PhaseStrip 当前段与待办段里的 PingDot 状态指示灯。",
+  "demo.docsB.rhRelRunFooter": "阶段完成后总结模型、token 用量、结束原因和守卫截停的 AiRunFooter 结算尾行。",
+  "demo.docsB.rhRelCallRow": "填充在运行标题下方时间线里的单条工具调用行 CallRow。",
+  "demo.docsB.rhRelSteps": "面向用户操作流程（结账/配置）的竖向 Steps 步骤条，区别于实时流式宏观阶段脊。",
+  "demo.docsB.rhExHeaderTitle": "组件图标 RunHeader 配合 PhaseStrip 阶段脊",
+  "demo.docsB.rhExHeaderWhy":
+    "icon={ListTodo} 传组件引用；headingLevel={4} 让标题层级嵌套在示例卡 h3 之下；trailing 自带 ms-auto 靠右；PhaseStrip 显示 research 阶段进行中。",
+  "demo.docsB.rhExStatesTitle": "诚实截停与完整完成阶段脊对比",
+  "demo.docsB.rhExStatesWhy":
+    "stopped/error 状态把当前段标为警告色、前段保持绿色（绝不全部画绿）；done 把所有段标为已完成。",
+  "demo.docsB.rhExProcessTitle": "内嵌意图叙述行的 RunProcess 过程壳",
+  "demo.docsB.rhExProcessWhy":
+    "defaultOpen 让可折叠时间线初始展开，带中性 callCountLabel Badge 与 RunIntentRow 叙述行（当前想法与 muted 过期笔记对比）。",
+  "demo.docsB.pdWhen":
+    "PingDot 是运行中“正在发生”的指示小圆点 —— 流式期间实心核外扩光圈、稳定后静止的琥珀实心核，以及未到达待办工作的空心灰圈。",
+  "demo.docsB.pdVarActiveLive": 'state="active" + live={true}（默认）：实心琥珀核加扩散光圈（在动效允许时）。',
+  "demo.docsB.pdVarSettled":
+    'state="active" + live={false}：已稳定运行 —— 静止实心琥珀核，DOM 中完全没有光圈节点（绝不残留动画）。',
+  "demo.docsB.pdVarPending":
+    'state="pending"：空心灰边圆点（size-1.5 border border-ink-3 bg-transparent），表示尚未到达的工作。',
+  "demo.docsB.pdPropState": '圆点状态："active"（默认琥珀圆点，可带光圈）或 "pending"（空心灰点）。',
+  "demo.docsB.pdPropLive": "运行是否正在流式输出（默认 true）。只控制 active 圆点的光圈渲染；对 pending 圆点无效。",
+  "demo.docsB.pdInheritClass":
+    "className 合并的根节点尺寸随状态不同：pending 合并在 6px 圆点 span 自身上，active 合并在外层 12px 包裹 span（size-3 relative flex）上。请只用 className 调外边距/间距，切勿用 size-* 覆盖（会破坏内部圆核定位）。",
+  "demo.docsB.pdBehAria":
+    '每个 PingDot 元素都带 aria-hidden="true"（内部嵌套 span 也都是 aria-hidden）—— 纯视觉装饰。务必搭配可见文字标签或父级无障碍名称（如上方 Playground 的行内标签）。',
+  "demo.docsB.pdBehHaloGate":
+    "光圈在 JSX 中条件渲染（live && motionAllowed ? <span animate-ping/> : null），motionAllowed 来自 useMotionAllowed() —— 因此已结算运行（live=false）与减弱动效 / data-motion=off 档位会彻底不渲染光圈 DOM 节点，而不是用 CSS 藏起来。",
+  "demo.docsB.pdBehHaloBox":
+    "源码中的几何细节：animate-ping 会把绘制尺寸放大到 2 倍，若光圈层本身 12px 就会溢出盒子 6px，被 overflow-hidden 行或相邻元素裁掉。PingDot 在 12px（size-3）容器内放 6px（size-1.5）光圈，使峰值扩散时刚好落在 12px 容器边界上而绝不裁切。",
+  "demo.docsB.pdRelRunHeader": "在活跃与待办阶段内嵌 PingDot 的运行标题与 PhaseStrip 家族。",
+  "demo.docsB.pdRelRunFooter": "实时指示灯转为静止后展示结算结局的 AiRunFooter 尾行。",
+  "demo.docsB.pdRelProgressBar": "适合页面级加载而非行级存活指示的 ProgressBar 顶部进度条替代方案。",
+  "demo.docsB.pdExTitle": "并排展示实时、稳定与待办三种圆点",
+  "demo.docsB.pdExWhy":
+    "三种带可见文字标签的状态并排展示（文字在 aria-hidden 圆点外）；只有 live 的 active 状态渲染 animate-ping 光圈。",
+  "demo.docsB.dpWhen":
+    "DebugPane 是用于工具调用参数与执行器原始回执的机器声部滚动面板 —— READ_PANE 盒式底面配悬停/聚焦/触屏可见的 CopyButton 角落按钮，绝不用答案正文的排版样式。",
+  "demo.docsB.dpVarDir":
+    'dir："ltr"（默认，适合代码/JSON 参数）或 "auto"（适合含混排或从右向左文字的自然语言回执 —— 由浏览器双向文本算法决定对齐）。',
+  "demo.docsB.dpVarError":
+    "error={true}：只把正文文字颜色改为 text-danger，底面仍是安静的 surface-2（不加红底也不加红边框）。",
+  "demo.docsB.dpPropLabel":
+    '面板上方的小号暗色说明标签（如 "Arguments" / "Raw feed"），以 text-xs font-medium text-ink-3 的 <div> 渲染（不是标题标签）。',
+  "demo.docsB.dpPropContent":
+    "面板文本字符串（预先格式化好的 JSON 或原始回执文本）。按原样以 whitespace-pre-wrap 显示，复制按钮也复制完全相同的原文。",
+  "demo.docsB.dpPropDir": '滚动面板上的 dir 文本方向属性："ltr"（默认）或 "auto"。',
+  "demo.docsB.dpPropMaxH":
+    '经 cn() 合并的 Tailwind max-height 工具类字符串（默认 "max-h-40"）。请传 "max-h-24" 或 "max-h-96" 这类类名 —— 传 "120px" 这种 CSS 数值不是有效 Tailwind 类，不会生效。',
+  "demo.docsB.dpPropError":
+    "错误样式开关（默认 false），在 READ_PANE 之后追加 text-danger 从而覆盖 READ_PANE 的 text-ink-2。",
+  "demo.docsB.dpPropChildren":
+    '可选附加内容，渲染在面板/复制按钮盒子下方（如 "web.search · 480 ms" 等宽耗时行），位于 group/debug 悬停区域之外。',
+  "demo.docsB.dpInheritClass":
+    'className 合并到最外层 <div className={cn("mt-1", className)}>（同时包裹 label 和 children）上，而不是内部滚动盒上。',
+  "demo.docsB.dpBehPane":
+    '滚动面板类为 cn(READ_PANE, maxH, "overflow-y-auto overscroll-contain", error && "text-danger") 并带 dir={dir}：READ_PANE 提供 rounded-lg bg-surface-2/50 py-2 ps-3 pe-10 text-xs leading-relaxed whitespace-pre-wrap break-words text-ink-2 —— pe-10 预留右端空间使文字不压到角落复制按钮下，overscroll-contain 防止滚到底后滚轮串联滚动整页。',
+  "demo.docsB.dpBehCopy":
+    '角落 CopyButton 绝对定位在 end-2 top-2 z-10，使用不透明 bg-surface rounded-lg shadow-card 小底座，属性 value={content}、variant="icon"、shape="square"、size="sm"、feedback="toast"、label=t("copy.idle")。静止时 opacity-0 且 pointer-events-none，仅在 group-hover/debug、group-focus-within/debug 或 focus-visible 时变为 opacity-100 pointer-events-auto —— 因为它绑定具名 group/debug，悬停外层工具 CallRow 的 group 绝不会误点亮内部调试复制按钮。',
+  "demo.docsB.dpBehTouch":
+    "触屏与键盘可达性：focus-visible / group-focus-within 为键盘用户显示复制按钮，而 [@media(pointer:coarse)] 规则让它在没有悬停能力的触屏/粗指针设备上始终可见可点 —— 绝不制造看不见的悬停陷阱。复制反馈 toast 与失败提示由 CopyButton 内部负责。",
+  "demo.docsB.dpMatSummary":
+    "DebugPane 刻意使用内凹的机器声部视觉：哑光 bg-surface-2/50 READ_PANE 盒配 12px 舒适行高文字，而角落 CopyButton 底座是不透明 bg-surface 纸面，使底下的字符绝不会透过按钮显出来。",
+  "demo.docsB.dpMatReadPane":
+    "READ_PANE = rounded-lg bg-surface-2/50 py-2 ps-3 pe-10 text-xs leading-relaxed whitespace-pre-wrap break-words text-ink-2 —— 与 ThinkPane 共享的家族片段。",
+  "demo.docsB.dpMatFrag":
+    "READ_PANE 由 DebugPane.tsx 从 fragments.ts 导入；复制按钮皮肤由 CopyButton 原子属性与局部工具类覆盖组合。",
+  "demo.docsB.dpRelCallRow":
+    "CallRow 的 debugContent 中常成对放入 DebugArgs/DebugFeed 调试面板与 CallResults 结果单元格。",
+  "demo.docsB.dpRelRunHeader": "在运行时间线中框住调试面板的运行标题家族（RunHeader、PhaseStrip、RunProcess）。",
+  "demo.docsB.dpRelCopyButton": "提供剪贴板写入、反馈 toast 与图标变体的 CopyButton 原子。",
+  "demo.docsB.dpExArgsTitle": "带底部元信息的 LTR JSON 参数面板",
+  "demo.docsB.dpExArgsWhy":
+    'JSON 参数使用默认 dir="ltr"，配 maxH="max-h-28" 限高，并在 children 中放面板下方的等宽耗时行。',
+  "demo.docsB.dpExErrorTitle": "auto 方向的危险色错误回执面板",
+  "demo.docsB.dpExErrorWhy":
+    'error={true} 把文字切换为 text-danger 但保留相同哑光底面，同时 dir="auto" 适应多语种混排的执行器输出。',
 } satisfies Partial<Record<StringKey, string>>;

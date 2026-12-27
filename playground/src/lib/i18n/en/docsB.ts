@@ -1316,102 +1316,294 @@ export const enDocsB = {
     'BareLink supplies semantic <a> and ARIA aliases only; caller className provides accent underline and ariaCurrent="page" marks the active link.',
   "demo.docsB.capPropVariant":
     '"more" (default Show more/Show less button below head) or "count" (inline +N CapChip inside the wrap row).',
-  "demo.docsB.bdgWhen": "Badge is the status chip atom that reads state, not action — a passive rounded-full label for tones, counts, tags and statuses. For clickable actions or interactive pills use Button or the CHIP_* button recipes.",
-  "demo.docsB.bdgVarTone": "tone (5 values): neutral, accent, ok, danger, warning — semantic color families mapped to tone-specific Badge fragments.",
-  "demo.docsB.bdgVarVariant": "variant (3 values): soft (tinted background, default), solid (high-contrast filled stamp) or outline (hairline border on transparent background).",
-  "demo.docsB.bdgVarSize": "size: \"sm\" (default, min-h-6 = 24px pill) or \"xs\" (min-h-5 = 20px compact inline readout with tighter padding and leading-4).",
-  "demo.docsB.bdgVarBench": "Workbench model default tone is \"accent\" (BADGE_DEFAULTS) so the live Stage opens on an amber chip, whereas the Badge component's own default tone is \"neutral\". BadgeComponent defaults badgeSnippet omits are neutral / soft / sm / false.",
-  "demo.docsB.bdgPropTone": "Semantic tone family: BadgeTone = \"neutral\" | \"accent\" | \"ok\" | \"danger\" | \"warning\".",
-  "demo.docsB.bdgPropVariant": "Fill/border material variant: BadgeVariant = \"soft\" | \"solid\" | \"outline\".",
-  "demo.docsB.bdgPropSize": "Height/density tier: BadgeSize = \"sm\" | \"xs\" (sm min-h-6, xs min-h-5 leading-4).",
-  "demo.docsB.bdgPropMono": "Adds font-mono to the label span for numerals/codes while keeping the exact same tone face, padding and height.",
-  "demo.docsB.bdgPropChildren": "Required chip content (ReactNode) — text, number or tiny inline node inside the <span>.",
-  "demo.docsB.bdgInheritClass": "className merges via cn() at the end after BADGE base, xs overrides, mono and TONES[variant][tone] fragment — caller utilities win conflicts (e.g. normal-case or custom px).",
-  "demo.docsB.bdgBehSpan": "Badge renders ONLY a passive <span>: no role, no tabindex, no button reset, no onClick handler or disabled prop in BadgeProps. There is also no dot prop — compose explicit children or use StatusChip when you need icon/dot semantics.",
-  "demo.docsB.bdgBehMatrix": "All 15 visual faces come from static lookup TONES[variant][tone] over fragments.ts (soft / solid / outline × 5 tones) — never generated color strings and never inline arbitrary values.",
-  "demo.docsB.bdgBehXs": "size=\"xs\" merges min-h-5 gap-0.5 px-1.5 py-0 leading-4 AFTER base BADGE (which has min-h-6 px-2 py-0.5), so min-height, padding and line-height all tighten cleanly via tailwind-merge.",
-  "demo.docsB.bdgMatSummary": "Badges are flat matte tonal stamps on paper — soft variants use *-soft tint tokens, solid variants use solid token fills with matching on-color text, outline variants pair hairline borders with colored text. No glass, shadow or sheen on badges.",
-  "demo.docsB.bdgMatBase": "BADGE = inline-flex min-h-6 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium — shared 12px pill geometry.",
-  "demo.docsB.bdgMatSoft": "BADGE_SOFT_ACCENT = bg-accent-soft text-accent (soft family pattern: *-soft ground with matching semantic ink).",
-  "demo.docsB.bdgMatSolid": "BADGE_SOLID_ACCENT = bg-accent-strong text-accent-contrast — solid amber stamp face with accent-contrast ink.",
-  "demo.docsB.bdgMatOutline": "BADGE_OUTLINE_ACCENT = border border-accent-strong/40 text-accent — transparent ground with toned hairline border.",
-  "demo.docsB.bdgMatFrag": "All 15 BADGE_* variants/tone fragments are exported from src/styles/fragments.ts and imported by Badge.tsx — ChipsDemo on feedback/chips showcases these raw fragment classes directly (design-token page).",
-  "demo.docsB.bdgRelButton": "Use Button (CHIP_OUTLINE or pill stamps) when the element triggers an action rather than displaying status.",
+  "demo.docsB.bdgWhen":
+    "Badge is the status chip atom that reads state, not action — a passive rounded-full label for tones, counts, tags and statuses. For clickable actions or interactive pills use Button or the CHIP_* button recipes.",
+  "demo.docsB.bdgVarTone":
+    "tone (5 values): neutral, accent, ok, danger, warning — semantic color families mapped to tone-specific Badge fragments.",
+  "demo.docsB.bdgVarVariant":
+    "variant (3 values): soft (tinted background, default), solid (high-contrast filled stamp) or outline (hairline border on transparent background).",
+  "demo.docsB.bdgVarSize":
+    'size: "sm" (default, min-h-6 = 24px pill) or "xs" (min-h-5 = 20px compact inline readout with tighter padding and leading-4).',
+  "demo.docsB.bdgVarBench":
+    'Workbench model default tone is "accent" (BADGE_DEFAULTS) so the live Stage opens on an amber chip, whereas the Badge component\'s own default tone is "neutral". BadgeComponent defaults badgeSnippet omits are neutral / soft / sm / false.',
+  "demo.docsB.bdgPropTone": 'Semantic tone family: BadgeTone = "neutral" | "accent" | "ok" | "danger" | "warning".',
+  "demo.docsB.bdgPropVariant": 'Fill/border material variant: BadgeVariant = "soft" | "solid" | "outline".',
+  "demo.docsB.bdgPropSize": 'Height/density tier: BadgeSize = "sm" | "xs" (sm min-h-6, xs min-h-5 leading-4).',
+  "demo.docsB.bdgPropMono":
+    "Adds font-mono to the label span for numerals/codes while keeping the exact same tone face, padding and height.",
+  "demo.docsB.bdgPropChildren":
+    "Required chip content (ReactNode) — text, number or tiny inline node inside the <span>.",
+  "demo.docsB.bdgInheritClass":
+    "className merges via cn() at the end after BADGE base, xs overrides, mono and TONES[variant][tone] fragment — caller utilities win conflicts (e.g. normal-case or custom px).",
+  "demo.docsB.bdgBehSpan":
+    "Badge renders ONLY a passive <span>: no role, no tabindex, no button reset, no onClick handler or disabled prop in BadgeProps. There is also no dot prop — compose explicit children or use StatusChip when you need icon/dot semantics.",
+  "demo.docsB.bdgBehMatrix":
+    "All 15 visual faces come from static lookup TONES[variant][tone] over fragments.ts (soft / solid / outline × 5 tones) — never generated color strings and never inline arbitrary values.",
+  "demo.docsB.bdgBehXs":
+    'size="xs" merges min-h-5 gap-0.5 px-1.5 py-0 leading-4 AFTER base BADGE (which has min-h-6 px-2 py-0.5), so min-height, padding and line-height all tighten cleanly via tailwind-merge.',
+  "demo.docsB.bdgMatSummary":
+    "Badges are flat matte tonal stamps on paper — soft variants use *-soft tint tokens, solid variants use solid token fills with matching on-color text, outline variants pair hairline borders with colored text. No glass, shadow or sheen on badges.",
+  "demo.docsB.bdgMatBase":
+    "BADGE = inline-flex min-h-6 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium — shared 12px pill geometry.",
+  "demo.docsB.bdgMatSoft":
+    "BADGE_SOFT_ACCENT = bg-accent-soft text-accent (soft family pattern: *-soft ground with matching semantic ink).",
+  "demo.docsB.bdgMatSolid":
+    "BADGE_SOLID_ACCENT = bg-accent-strong text-accent-contrast — solid amber stamp face with accent-contrast ink.",
+  "demo.docsB.bdgMatOutline":
+    "BADGE_OUTLINE_ACCENT = border border-accent-strong/40 text-accent — transparent ground with toned hairline border.",
+  "demo.docsB.bdgMatFrag":
+    "All 15 BADGE_* variants/tone fragments are exported from src/styles/fragments.ts and imported by Badge.tsx — ChipsDemo on feedback/chips showcases these raw fragment classes directly (design-token page).",
+  "demo.docsB.bdgRelButton":
+    "Use Button (CHIP_OUTLINE or pill stamps) when the element triggers an action rather than displaying status.",
   "demo.docsB.bdgRelTag": "Tag atom for taxonomy labels and removable tag pills.",
   "demo.docsB.bdgRelMeta": "Mono meta readout atom for dates, counts and quiet metadata text without a pill face.",
   "demo.docsB.bdgExMatrixTitle": "Tone faces across soft and outline",
-  "demo.docsB.bdgExMatrixWhy": "Pure passive Badge spans across semantic tones in soft (default component default neutral) and outline skins — zero buttons or handlers.",
+  "demo.docsB.bdgExMatrixWhy":
+    "Pure passive Badge spans across semantic tones in soft (default component default neutral) and outline skins — zero buttons or handlers.",
   "demo.docsB.bdgExMonoTitle": "Mono numeric readouts and xs size",
-  "demo.docsB.bdgExMonoWhy": "mono={true} keeps tone faces while switching glyphs to monospace, paired here with xs 20px height badges.",
-  "demo.docsB.avWhen": "Avatar is the circular identity disc: shows a photo when src loads and falls back to a custom fallback node or the first grapheme of name on missing/failed images, always keeping its slot.",
-  "demo.docsB.avVarTone": "tone: \"accent\" (default — bg-accent-soft text-accent warm gold initial) or \"neutral\" (bg-surface-2 text-ink-2 muted initial).",
-  "demo.docsB.avVarDecorative": "decorative={true}: renders aria-hidden=\"true\" with no role (for avatars adjacent to a visible name label); default false gives role=\"img\" aria-label={name}.",
-  "demo.docsB.avVarFallback": "fallback: custom node (e.g. <Bot/> glyph) replacing the name initial — precedence is fallback !== undefined ? fallback : firstGrapheme(name).",
-  "demo.docsB.avPropName": "Display name (default \"\") — drives the fallback grapheme via Intl.Segmenter and accessible aria-label when non-decorative.",
-  "demo.docsB.avPropSrc": "Optional image URL. Omitted or empty src starts directly in fallback state (no broken <img> request); failures fire onError → markFailed.",
-  "demo.docsB.avPropSize": "AvatarSize: \"xs\" (size-5, text-micro), \"sm\" (size-6, text-xs), \"md\" (default size-8, text-sm) or \"lg\" (size-10, text-base).",
-  "demo.docsB.avPropTone": "AvatarTone: \"accent\" (default bg-accent-soft text-accent) or \"neutral\" (bg-surface-2 text-ink-2).",
-  "demo.docsB.avPropFallback": "Custom fallback ReactNode. Note exact check is fallback !== undefined: passing undefined shows name initial, while explicitly passing null renders an EMPTY disc.",
-  "demo.docsB.avPropDecorative": "Decorative disc flag (default false): true sets aria-hidden={true} and drops role/aria-label.",
-  "demo.docsB.avInheritClassStyle": "AvatarProps also accepts className and style (React.CSSProperties) applied to the outer <span> — pass width/ring overrides via className (size-* classes merge through cn()).",
-  "demo.docsB.avBehGrapheme": "firstGrapheme uses new Intl.Segmenter(\"und\", { granularity: \"grapheme\" }) with fallback Array.from(text)[0] on error — multi-codepoint emoji like \"🧑‍💻\" stay ONE intact glyph instead of splitting surrogate pairs or ZWJ sequences.",
-  "demo.docsB.avBehReset": "Rides useImgFallback(src): failed state starts as !src and resets automatically when src changes (prevSrc tracking), so swapping in a corrected URL retries loading immediately instead of staying stuck in fallback.",
-  "demo.docsB.avBehDom": "Root is <span> with rounded-full overflow-hidden grid place-items-center shrink-0 select-none font-medium. When showing an image, the inner <img alt=\"\" className=\"size-full object-cover\"> is always alt=\"\" (decorative) because the wrapper <span role=\"img\" aria-label={name}> already carries the accessible name.",
+  "demo.docsB.bdgExMonoWhy":
+    "mono={true} keeps tone faces while switching glyphs to monospace, paired here with xs 20px height badges.",
+  "demo.docsB.avWhen":
+    "Avatar is the circular identity disc: shows a photo when src loads and falls back to a custom fallback node or the first grapheme of name on missing/failed images, always keeping its slot.",
+  "demo.docsB.avVarTone":
+    'tone: "accent" (default — bg-accent-soft text-accent warm gold initial) or "neutral" (bg-surface-2 text-ink-2 muted initial).',
+  "demo.docsB.avVarDecorative":
+    'decorative={true}: renders aria-hidden="true" with no role (for avatars adjacent to a visible name label); default false gives role="img" aria-label={name}.',
+  "demo.docsB.avVarFallback":
+    "fallback: custom node (e.g. <Bot/> glyph) replacing the name initial — precedence is fallback !== undefined ? fallback : firstGrapheme(name).",
+  "demo.docsB.avPropName":
+    'Display name (default "") — drives the fallback grapheme via Intl.Segmenter and accessible aria-label when non-decorative.',
+  "demo.docsB.avPropSrc":
+    "Optional image URL. Omitted or empty src starts directly in fallback state (no broken <img> request); failures fire onError → markFailed.",
+  "demo.docsB.avPropSize":
+    'AvatarSize: "xs" (size-5, text-micro), "sm" (size-6, text-xs), "md" (default size-8, text-sm) or "lg" (size-10, text-base).',
+  "demo.docsB.avPropTone":
+    'AvatarTone: "accent" (default bg-accent-soft text-accent) or "neutral" (bg-surface-2 text-ink-2).',
+  "demo.docsB.avPropFallback":
+    "Custom fallback ReactNode. Note exact check is fallback !== undefined: passing undefined shows name initial, while explicitly passing null renders an EMPTY disc.",
+  "demo.docsB.avPropDecorative":
+    "Decorative disc flag (default false): true sets aria-hidden={true} and drops role/aria-label.",
+  "demo.docsB.avInheritClassStyle":
+    "AvatarProps also accepts className and style (React.CSSProperties) applied to the outer <span> — pass width/ring overrides via className (size-* classes merge through cn()).",
+  "demo.docsB.avBehGrapheme":
+    'firstGrapheme uses new Intl.Segmenter("und", { granularity: "grapheme" }) with fallback Array.from(text)[0] on error — multi-codepoint emoji like "🧑‍💻" stay ONE intact glyph instead of splitting surrogate pairs or ZWJ sequences.',
+  "demo.docsB.avBehReset":
+    "Rides useImgFallback(src): failed state starts as !src and resets automatically when src changes (prevSrc tracking), so swapping in a corrected URL retries loading immediately instead of staying stuck in fallback.",
+  "demo.docsB.avBehDom":
+    'Root is <span> with rounded-full overflow-hidden grid place-items-center shrink-0 select-none font-medium. When showing an image, the inner <img alt="" className="size-full object-cover"> is always alt="" (decorative) because the wrapper <span role="img" aria-label={name}> already carries the accessible name.',
   "demo.docsB.avRelGroupAvatar": "Stacked group of overlapping avatars for participants/members rows.",
   "demo.docsB.avRelFavicon": "Favicon atom for site/domain identity marks rather than people avatars.",
   "demo.docsB.avRelProfileCard": "ProfileCard scene card embedding identity header details around an avatar.",
   "demo.docsB.avRelServiceIcon": "ServiceIcon for third-party integration logos with brand backplates.",
   "demo.docsB.avExTitle": "Grapheme initials, neutral tone and custom fallback",
-  "demo.docsB.avExWhy": "Omits src so fallback renders synchronously: emoji ZWJ name keeps full grapheme, neutral tone swaps palette and fallback icon overrides initial.",
-  "demo.docsB.ssWhen": "This page pairs Spinner (token-paced loading ring for small inline waits) with Skeleton (content-geometry ghost bars). Spinner's props are tabled below and Skeleton's class contract is summarized in behavior.",
-  "demo.docsB.ssVarLabelled": "label provided: <span role=\"status\" aria-label={label}> — announced to assistive tech as a polite status.",
-  "demo.docsB.ssVarDeco": "label omitted: <span aria-hidden=\"true\"> decorative ring — host supplies its own visible label or live text.",
-  "demo.docsB.ssVarSizes": "SpinnerSize numeric ladder: 3 (size-3 border-[1.5px]), 3.5 (default size-3.5 border-2), 4 (size-4 border-2), 5 (size-5 border-2).",
-  "demo.docsB.ssPropSize": "Numeric SpinnerSize key (3 | 3.5 | 4 | 5) selecting both box size and ring border thickness classes.",
-  "demo.docsB.ssPropLabel": "Accessible label string; presence of non-empty label switches Spinner to role=\"status\" with aria-label.",
-  "demo.docsB.ssInheritClass": "className merges onto the ring <span> after border-current border-t-transparent and size/border-width classes — tint ring color with text-* utilities (e.g. text-accent), never a color prop.",
-  "demo.docsB.ssBehSpin": "Ring spins via animate-spin which binds the family token --animate-spin (1.6s linear — deliberately calmer than Tailwind's 1s default for streaming UIs). Ring is a border circle with border-current and border-t-transparent.",
-  "demo.docsB.ssBehSkeleton": "Skeleton({ className, children }) renders <span aria-hidden=\"true\" className={cn(\"zjs-skeleton block h-4 w-full\", className)}>. Geometry comes from caller classes; skin is .zjs-skeleton from tokens/skeleton.css.",
-  "demo.docsB.ssBehBusy": "Put aria-busy on the outer region container, never on individual Skeleton spans (they are always aria-hidden). As the live toggle in Playground demonstrates, flipping region aria-busy to false stops the skeleton sweep while KEEPING every skeleton mounted (no DOM count change).",
+  "demo.docsB.avExWhy":
+    "Omits src so fallback renders synchronously: emoji ZWJ name keeps full grapheme, neutral tone swaps palette and fallback icon overrides initial.",
+  "demo.docsB.ssWhen":
+    "This page pairs Spinner (token-paced loading ring for small inline waits) with Skeleton (content-geometry ghost bars). Spinner's props are tabled below and Skeleton's class contract is summarized in behavior.",
+  "demo.docsB.ssVarLabelled":
+    'label provided: <span role="status" aria-label={label}> — announced to assistive tech as a polite status.',
+  "demo.docsB.ssVarDeco":
+    'label omitted: <span aria-hidden="true"> decorative ring — host supplies its own visible label or live text.',
+  "demo.docsB.ssVarSizes":
+    "SpinnerSize numeric ladder: 3 (size-3 border-[1.5px]), 3.5 (default size-3.5 border-2), 4 (size-4 border-2), 5 (size-5 border-2).",
+  "demo.docsB.ssPropSize":
+    "Numeric SpinnerSize key (3 | 3.5 | 4 | 5) selecting both box size and ring border thickness classes.",
+  "demo.docsB.ssPropLabel":
+    'Accessible label string; presence of non-empty label switches Spinner to role="status" with aria-label.',
+  "demo.docsB.ssInheritClass":
+    "className merges onto the ring <span> after border-current border-t-transparent and size/border-width classes — tint ring color with text-* utilities (e.g. text-accent), never a color prop.",
+  "demo.docsB.ssBehSpin":
+    "Ring spins via animate-spin which binds the family token --animate-spin (1.6s linear — deliberately calmer than Tailwind's 1s default for streaming UIs). Ring is a border circle with border-current and border-t-transparent.",
+  "demo.docsB.ssBehSkeleton":
+    'Skeleton({ className, children }) renders <span aria-hidden="true" className={cn("zjs-skeleton block h-4 w-full", className)}>. Geometry comes from caller classes; skin is .zjs-skeleton from tokens/skeleton.css.',
+  "demo.docsB.ssBehBusy":
+    "Put aria-busy on the outer region container, never on individual Skeleton spans (they are always aria-hidden). As the live toggle in Playground demonstrates, flipping region aria-busy to false stops the skeleton sweep while KEEPING every skeleton mounted (no DOM count change).",
   "demo.docsB.ssRelSkeleton": "Dedicated Skeleton timing/story route with the 1800ms load-to-content replay.",
   "demo.docsB.ssRelProgressBar": "Top-of-viewport linear route progress strip for page transitions.",
   "demo.docsB.ssRelElapsed": "ElapsedTime live duration readout for elapsed time beside a busy indicator.",
-  "demo.docsB.imgWhen": "Image is the ONE load-aware image atom (bare <img> while loading/loaded, failure tile on error) and ImageGrid is a container-query square tile wall built from it. Hosts never hand-roll onError boolean swaps.",
-  "demo.docsB.imgVarFit": "fit: \"cover\" (default object-cover) or \"contain\" (object-contain) — applied as class on <img> alongside transition-opacity dur-base.",
-  "demo.docsB.imgVarFade": "fade (default true): <img> stays opacity-0 until onLoad marks loaded then transitions to opacity-100 — give className explicit size so layout space is held while transparent.",
-  "demo.docsB.imgVarGridWall": "ImageGrid passive wall (omit onImageClick) renders plain <div> tiles; supplying onImageClick upgrades tiles to clickable Button tiles.",
-  "demo.docsB.imgPropSrc": "Image source URL (optional string, redeclared from native img props). Falsy/omitted src starts immediately in failed=true state.",
-  "demo.docsB.imgPropFit": "\"cover\" (default) or \"contain\" object-fit preset.",
-  "demo.docsB.imgPropCaption": "When true AND alt is non-empty, prints the alt string as a text-xs line under the failure glyph inside the failed slot (default false).",
-  "demo.docsB.imgPropFallback": "Custom failure node replacing default <ImageOff aria-hidden=\"true\" className=\"size-4\" /> glyph inside the failed tile.",
-  "demo.docsB.imgPropFallbackClass": "Classes on the FAILED <span> tile (default MEDIA_FAILED only — no h/w!). Match geometry with className on <img>, e.g. both \"h-28 w-full\" or \"size-full\", to prevent layout jumps.",
-  "demo.docsB.imgPropHideOnError": "Explicit opt-out failure policy (default false): when true, failed state returns null instead of rendering any tile — caller must preserve outer slot dimensions itself.",
-  "demo.docsB.imgPropGraceMs": "Optional hung-request grace window in milliseconds. NO default timer exists when omitted: timeout failure arms only if graceMs !== undefined once fetch has started and not yet loaded/failed.",
-  "demo.docsB.imgPropEager": "eager shortcut (default false): loading resolves as loading ?? (eager ? \"eager\" : \"lazy\") — explicit loading prop wins over eager.",
-  "demo.docsB.imgPropLoading": "Native loading=\"eager\" | \"lazy\" attribute override (undefined default → lazy unless eager=true).",
-  "demo.docsB.imgPropFade": "Fade-in opacity transition flag (default true). Pass fade={false} for instant opacity with no transparent pre-load state.",
-  "demo.docsB.imgInheritNative": "ImageProps extends Omit<ComponentPropsWithRef<\"img\">, \"src\" | \"onLoad\" | \"onError\">: alt (defaults to \"\" in destructure), width, height, srcSet, sizes, style, data-* all pass via {...rest} to <img>. ref is composed via mergedRef so caller ref AND internal fallback ref both receive the node.",
-  "demo.docsB.imgInheritClass": "className targets the live <img> (merged after fit/object-fit and opacity classes) while fallbackClassName targets the failed span — they never cross over.",
-  "demo.docsB.imgBehHandlers": "Caller onLoad and onError callbacks are CHAINED, never overwritten: internal onError runs markFailed() then onError?.(event); internal onLoad runs markLoaded(true) then onLoad?.(event).",
-  "demo.docsB.imgBehFailureAria": "Failed tile is <span data-media-failed className={cn(MEDIA_FAILED, fallbackClassName)}> with alt ? { role: \"img\", \"aria-label\": alt } : { \"aria-hidden\": true } — non-empty alt names the failure tile, empty alt makes it decorative. It does NOT render an inner <img> once failed.",
-  "demo.docsB.imgBehGrace": "useImgFallback clears the grace timer once loaded (binding load on the element ref as well so cached/pre-loaded images never expire later into fallback) and resets failed/loaded when src changes. decoding defaults to \"async\".",
-  "demo.docsB.imgBehGrid": "ImageGrid companion contract (props in types): root is \"@container grid grid-cols-2\" with columns at @sm: (columns 2 → @sm:grid-cols-2, 3 default → @sm:grid-cols-3, 4 → @sm:grid-cols-4 — below container @sm it is always 2 columns!). Tiles are square aspect-square overflow-hidden rounded-field bg-surface-2 keyed by item.src (keep src values unique!). Tiles get onImageClick(i) only when onImageClick is supplied; ImageGrid never opens a lightbox itself — host opens its own viewer in onImageClick.",
-  "demo.docsB.imgMatSummary": "Failed image slots ride the shared MEDIA_FAILED matte surface-2 ground with muted ink glyph (never a broken-image browser icon or loud red error box); tiles sit on bg-surface-2.",
-  "demo.docsB.imgMatFailed": "MEDIA_FAILED = grid place-items-center content-center gap-2 bg-surface-2 text-ink-3 — centered glyph + optional caption stack on quiet recessed ground.",
-  "demo.docsB.imgMatFrag": "MEDIA_FAILED is imported by Image.tsx from fragments.ts (and shared with FailedImage) — same failure visual language everywhere.",
+  "demo.docsB.imgWhen":
+    "Image is the ONE load-aware image atom (bare <img> while loading/loaded, failure tile on error) and ImageGrid is a container-query square tile wall built from it. Hosts never hand-roll onError boolean swaps.",
+  "demo.docsB.imgVarFit":
+    'fit: "cover" (default object-cover) or "contain" (object-contain) — applied as class on <img> alongside transition-opacity dur-base.',
+  "demo.docsB.imgVarFade":
+    "fade (default true): <img> stays opacity-0 until onLoad marks loaded then transitions to opacity-100 — give className explicit size so layout space is held while transparent.",
+  "demo.docsB.imgVarGridWall":
+    "ImageGrid passive wall (omit onImageClick) renders plain <div> tiles; supplying onImageClick upgrades tiles to clickable Button tiles.",
+  "demo.docsB.imgPropSrc":
+    "Image source URL (optional string, redeclared from native img props). Falsy/omitted src starts immediately in failed=true state.",
+  "demo.docsB.imgPropFit": '"cover" (default) or "contain" object-fit preset.',
+  "demo.docsB.imgPropCaption":
+    "When true AND alt is non-empty, prints the alt string as a text-xs line under the failure glyph inside the failed slot (default false).",
+  "demo.docsB.imgPropFallback":
+    'Custom failure node replacing default <ImageOff aria-hidden="true" className="size-4" /> glyph inside the failed tile.',
+  "demo.docsB.imgPropFallbackClass":
+    'Classes on the FAILED <span> tile (default MEDIA_FAILED only — no h/w!). Match geometry with className on <img>, e.g. both "h-28 w-full" or "size-full", to prevent layout jumps.',
+  "demo.docsB.imgPropHideOnError":
+    "Explicit opt-out failure policy (default false): when true, failed state returns null instead of rendering any tile — caller must preserve outer slot dimensions itself.",
+  "demo.docsB.imgPropGraceMs":
+    "Optional hung-request grace window in milliseconds. NO default timer exists when omitted: timeout failure arms only if graceMs !== undefined once fetch has started and not yet loaded/failed.",
+  "demo.docsB.imgPropEager":
+    'eager shortcut (default false): loading resolves as loading ?? (eager ? "eager" : "lazy") — explicit loading prop wins over eager.',
+  "demo.docsB.imgPropLoading":
+    'Native loading="eager" | "lazy" attribute override (undefined default → lazy unless eager=true).',
+  "demo.docsB.imgPropFade":
+    "Fade-in opacity transition flag (default true). Pass fade={false} for instant opacity with no transparent pre-load state.",
+  "demo.docsB.imgInheritNative":
+    'ImageProps extends Omit<ComponentPropsWithRef<"img">, "src" | "onLoad" | "onError">: alt (defaults to "" in destructure), width, height, srcSet, sizes, style, data-* all pass via {...rest} to <img>. ref is composed via mergedRef so caller ref AND internal fallback ref both receive the node.',
+  "demo.docsB.imgInheritClass":
+    "className targets the live <img> (merged after fit/object-fit and opacity classes) while fallbackClassName targets the failed span — they never cross over.",
+  "demo.docsB.imgBehHandlers":
+    "Caller onLoad and onError callbacks are CHAINED, never overwritten: internal onError runs markFailed() then onError?.(event); internal onLoad runs markLoaded(true) then onLoad?.(event).",
+  "demo.docsB.imgBehFailureAria":
+    'Failed tile is <span data-media-failed className={cn(MEDIA_FAILED, fallbackClassName)}> with alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true } — non-empty alt names the failure tile, empty alt makes it decorative. It does NOT render an inner <img> once failed.',
+  "demo.docsB.imgBehGrace":
+    'useImgFallback clears the grace timer once loaded (binding load on the element ref as well so cached/pre-loaded images never expire later into fallback) and resets failed/loaded when src changes. decoding defaults to "async".',
+  "demo.docsB.imgBehGrid":
+    'ImageGrid companion contract (props in types): root is "@container grid grid-cols-2" with columns at @sm: (columns 2 → @sm:grid-cols-2, 3 default → @sm:grid-cols-3, 4 → @sm:grid-cols-4 — below container @sm it is always 2 columns!). Tiles are square aspect-square overflow-hidden rounded-field bg-surface-2 keyed by item.src (keep src values unique!). Tiles get onImageClick(i) only when onImageClick is supplied; ImageGrid never opens a lightbox itself — host opens its own viewer in onImageClick.',
+  "demo.docsB.imgMatSummary":
+    "Failed image slots ride the shared MEDIA_FAILED matte surface-2 ground with muted ink glyph (never a broken-image browser icon or loud red error box); tiles sit on bg-surface-2.",
+  "demo.docsB.imgMatFailed":
+    "MEDIA_FAILED = grid place-items-center content-center gap-2 bg-surface-2 text-ink-3 — centered glyph + optional caption stack on quiet recessed ground.",
+  "demo.docsB.imgMatFrag":
+    "MEDIA_FAILED is imported by Image.tsx from fragments.ts (and shared with FailedImage) — same failure visual language everywhere.",
   "demo.docsB.imgRelFailedImage": "Static failure tile primitive itself (for non-React HTML fallback slots).",
   "demo.docsB.imgRelProgressive": "ProgressiveImage for LQIP/blur-up progressive loading patterns.",
   "demo.docsB.imgRelFallbackMedia": "Media lightbox / failure-slot gallery showing Image failure handling in context.",
   "demo.docsB.imgRelLightbox": "LightboxRoot/LightboxViewer family when image grids open zoomable galleries.",
   "demo.docsB.imgExFailTitle": "Deterministic failure slot with caption and custom glyph",
-  "demo.docsB.imgExFailWhy": "Empty src=\"\" starts failed=true immediately (zero network dependency), showing MEDIA_FAILED tiles with role=\"img\" aria-label and custom/default glyphs.",
+  "demo.docsB.imgExFailWhy":
+    'Empty src="" starts failed=true immediately (zero network dependency), showing MEDIA_FAILED tiles with role="img" aria-label and custom/default glyphs.',
   "demo.docsB.imgExGridTitle": "Passive ImageGrid wall (no button tiles)",
-  "demo.docsB.imgExGridWhy": "Omitting onImageClick renders non-focusable <div> tiles in a 4-item container-query wall using inline SVG data URIs so no network fetch is needed.",
-  "demo.docsB.roWhen": "Readouts & Text is a sampler gallery of small numeric, time, progress and typographic atoms (Statistic, AnimatedNumber, Meter, ElapsedTime, Typewriter, Text) rather than one single component contract. Use the related links below for each atom's full props and dedicated page.",
-  "demo.docsB.roVarNumbers": "Numeric KPI cluster: Statistic (label + value + unit + delta), AnimatedNumber (tweened value) and Meter (proportion fill).",
-  "demo.docsB.roVarTimeType": "Time & voice cluster: ElapsedTime (live tick duration), Typewriter (character reveal) and Text (serif/sans/mono tracks).",
+  "demo.docsB.imgExGridWhy":
+    "Omitting onImageClick renders non-focusable <div> tiles in a 4-item container-query wall using inline SVG data URIs so no network fetch is needed.",
+  "demo.docsB.roWhen":
+    "Readouts & Text is a sampler gallery of small numeric, time, progress and typographic atoms (Statistic, AnimatedNumber, Meter, ElapsedTime, Typewriter, Text) rather than one single component contract. Use the related links below for each atom's full props and dedicated page.",
+  "demo.docsB.roVarNumbers":
+    "Numeric KPI cluster: Statistic (label + value + unit + delta), AnimatedNumber (tweened value) and Meter (proportion fill).",
+  "demo.docsB.roVarTimeType":
+    "Time & voice cluster: ElapsedTime (live tick duration), Typewriter (character reveal) and Text (serif/sans/mono tracks).",
   "demo.docsB.roRelStatistic": "Full Statistic props (value/label/unit/delta/tone) and examples.",
   "demo.docsB.roRelAnimated": "AnimatedNumber tween duration/decimals/prefix/suffix contract.",
   "demo.docsB.roRelElapsed": "ElapsedTime from/to/running ticking rules.",
   "demo.docsB.roRelText": "Text scale/tone/font tracks (also includes Meter size notes on data/meter).",
+  "demo.docsB.rhWhen":
+    "This page documents the run-surface header family on one live page: RunHeader (section title/count/trailing row), PhaseStrip (macro-stage spine), RunProcess (collapsible process timeline shell) and RunIntentRow (compact intent narration). RunHeader's API is tabled below; the companion contracts are detailed in types and behavior.",
+  "demo.docsB.rhVarHeader":
+    "RunHeader: component icon (ComponentType) + title heading (h3 default) + optional mono count + trailing slot on one baseline.",
+  "demo.docsB.rhVarSpine":
+    "PhaseStrip macro spine: streaming/awaiting current pill with live PingDot, done all-green checks, stopped/error green-up-to-halt plus warning current step.",
+  "demo.docsB.rhVarProcess":
+    "RunProcess process fold: Waypoints icon + label + neutral call-count Badge + accent round Badge, meta/actions right, steps timeline inside.",
+  "demo.docsB.rhPropIcon":
+    'ComponentType reference (e.g. icon={ListTodo} or a custom function component receiving className and aria-hidden) — NOT a ReactNode element like icon={<ListTodo/>}. RunHeader instantiates it itself as <Icon className="size-4 shrink-0 text-ink-3" aria-hidden="true" />.',
+  "demo.docsB.rhPropTitle":
+    "Header title content (ReactNode, required) rendered inside the semantic heading tag in text-sm font-semibold text-ink.",
+  "demo.docsB.rhPropCount":
+    'Optional tool/step count (string | number). Rendered in font-mono text-xs tabular-nums text-ink-3 ONLY when count !== undefined && count !== "" — count={0} renders "0".',
+  "demo.docsB.rhPropTrailing":
+    "Extra live content pinned to the row's end (countdown, status meta, chip). Rendered directly after count with NO wrapper — pass ms-auto on your own node to push it right.",
+  "demo.docsB.rhPropHeadingLevel":
+    "Semantic heading tag selector: 3 (default h3 inside h2-headed cards), 2 (h2 for top-level cards directly under page h1) or 4 (h4 for nested sub-sections). Never emits h1.",
+  "demo.docsB.rhInheritClass":
+    "RunHeader className merges onto the outer flex row div (flex items-center gap-2 px-1); RunProcess/PhaseStrip/RunIntentRow className each merge onto their own root container.",
+  "demo.docsB.rhTypesPs":
+    "PhaseStrip state machine keys: streaming/awaiting = live ping on current segment; done = every segment green; stopped/error = reached segments green + current segment warned.",
+  "demo.docsB.rhBehPhaseNull":
+    "PhaseStrip returns null when !current OR segments.length === 0 — omit current when a run has no phase events so the timeline below remains the full record instead of showing a dead spine.",
+  "demo.docsB.rhBehPhaseStates":
+    'PhaseStrip state details: done sets active = segments.length so every segment renders Check (text-ok) + text-ink-2 label; failed (stopped/error) renders indices < active as done and index === active with text-warning label and CircleStop (stopped) or CircleAlert (error) glyph; live states (streaming AND awaiting both have live = true) wrap current label + PingDot in a soft accent Badge with -my-0.5 so outer line height stays identical across states. Other segments are text-ink-3 with a hollow PingDot state="pending".',
+  "demo.docsB.rhBehPhaseConnect":
+    "Connectors between segments are w-5 h-px hairlines (bg-accent-strong once preceding stage lands, bg-line unreached, bg-warning on segment active + 1 right after an error stage; transition-colors dur-slow). active = segments.findIndex(s => s.key === current): if current does NOT match any segment key, findIndex returns -1 and every segment renders as unreached pending — always pass a current key present in segments.",
+  "demo.docsB.rhBehPhaseSegmentsOf":
+    'phaseSegmentsOf(stage, t) from ./ai is the pure segment builder for PhaseStrip: stage "ideate" yields ONE segment [{ key: "ideate", label }] (single-stage spine, never fake 3 stages); "plan", "research", "write" yield the 3-segment spine [plan, research, write]; unknown/empty stage returns [] (which makes PhaseStrip render null). Labels translate via t (pass useZjT()\'s zjT); omitting t falls back to raw catalog key strings like ai_phase_plan.',
+  "demo.docsB.rhBehProcessState":
+    "RunProcess open lifecycle: controlled when open !== undefined (isOpen = open ?? uncontrolledOpen; onOpenChange(next) fires on toggle in BOTH modes). Initial uncontrolled open = defaultOpen ?? streaming. Auto-open/collapse effect skips controlled mode and skips initial mount (prevStreamingRef starts equal to streaming): on streaming false→true it resets manualRef=false and opens uncontrolled; on streaming true→false it collapses ONLY if collapseOnSettle (default true) AND !manualRef.current (user never manually toggled during the run). Manual toggle sets manualRef=true so settle never folds away a timeline the reader opened.",
+  "demo.docsB.rhBehProcessDom":
+    'RunProcess DOM details: root <section aria-busy={streaming || undefined} className={cn("min-w-0", className)}> (aria-busy omitted when not streaming). Toggle is Button variant="bare" aria-expanded={isOpen} with (icon ?? Waypoints — Waypoints text-accent when streaming else text-ink-3), truncating label and rotating ChevronDown; callCountLabel (neutral soft Badge) and roundLabel (accent soft tabular-nums Badge) sit BESIDE the button. meta wrapper carries ms-auto; actions wrapper carries ms-auto only when !meta. Body uses <Collapse open={isOpen} unmountAfterHide={false}> inside rounded-field bg-surface-2/40 p-2: once opened at least once, collapsing keeps the body mounted in DOM folded at grid-template-rows 0fr / opacity-0 with inert and aria-hidden="true" on the fold container (unlike CapList which passes unmountAfterHide to unmount its tail after DUR.base); a panel closed since initial mount returns null from Collapse until first opened. Optional (empty && emptyText) placeholder renders after children.',
+  "demo.docsB.rhBehIntent":
+    'RunIntentRow({ children, icon?, muted = false, className }): flex items-start gap-1.5 px-1 py-0.5 row with default Lightbulb (mt-1 size-3 text-ink-3, opacity-50 when muted — custom icon nodes are NOT auto-dimmed by muted) and text body min-w-0 flex-1 text-control leading-relaxed dir="auto" (text-ink-2 normal, text-ink-3 when muted). text-control is the compact 13px token tier, intentionally quieter than 16px answer prose.',
+  "demo.docsB.rhRelPingDot": "PingDot liveness indicator embedded inside PhaseStrip's active and pending segments.",
+  "demo.docsB.rhRelRunFooter":
+    "Settled run footer summarizing model, token usage, finish and guard halt after phases complete.",
+  "demo.docsB.rhRelCallRow": "Individual tool-call row entries that populate a run timeline under the header.",
+  "demo.docsB.rhRelSteps":
+    "Vertical non-run user workflow stepper (checkout/setup) rather than live streaming macro stages.",
+  "demo.docsB.rhExHeaderTitle": "RunHeader with icon component and PhaseStrip",
+  "demo.docsB.rhExHeaderWhy":
+    "icon={ListTodo} passes a component reference; headingLevel={4} keeps semantic nesting inside example card h3; trailing supplies its own ms-auto; PhaseStrip shows research streaming.",
+  "demo.docsB.rhExStatesTitle": "Halt honesty vs completion spine",
+  "demo.docsB.rhExStatesWhy":
+    "Stopped/error states warn the current segment and keep earlier ones green (never all green); done marks every segment complete.",
+  "demo.docsB.rhExProcessTitle": "RunProcess shell with intent narration rows",
+  "demo.docsB.rhExProcessWhy":
+    "defaultOpen renders the collapsible timeline open with neutral callCountLabel Badge and RunIntentRow lines (active vs muted superseded note).",
+  "demo.docsB.pdWhen":
+    'PingDot is the run\'s "this is happening" indicator dot — an accent ping halo around a solid core while streaming, a still accent core once settled and a hollow ring for unreached pending work.',
+  "demo.docsB.pdVarActiveLive":
+    'state="active" + live={true} (default): solid accent core plus expanding halo ring while motion is allowed.',
+  "demo.docsB.pdVarSettled":
+    'state="active" + live={false}: settled run — static solid accent core with NO halo element in the DOM (zero lingering animation).',
+  "demo.docsB.pdVarPending":
+    'state="pending": hollow grey border dot (size-1.5 border border-ink-3 bg-transparent) for work not yet reached.',
+  "demo.docsB.pdPropState":
+    'Dot state: "active" (default accent dot with optional ping halo) or "pending" (hollow grey dot).',
+  "demo.docsB.pdPropLive":
+    "Whether the run is currently streaming (default true). Gates ONLY the ping halo on active dots; ignored for pending dots.",
+  "demo.docsB.pdInheritClass":
+    "className merges onto DIFFERENT root sizes by state: pending merges onto the 6px dot span itself, active merges onto the 12px outer wrapper span (size-3 relative flex). Use className for margins/spacing, never size-* overrides (they break inner core alignment).",
+  "demo.docsB.pdBehAria":
+    'Every PingDot element is aria-hidden="true" (and nested spans inside are aria-hidden too) — pure visual decoration. Always pair with a visible text label or parent accessible name (as Playground\'s live/pending rows do).',
+  "demo.docsB.pdBehHaloGate":
+    "Ping halo is rendered conditionally in JSX (live && motionAllowed ? <span animate-ping/> : null) via useMotionAllowed() — so settled runs (live=false) and reduced-motion/data-motion=off tiers omit the halo DOM node entirely rather than hiding it with CSS.",
+  "demo.docsB.pdBehHaloBox":
+    "Geometry detail from source: animate-ping scales paint to 2x, so a 12px halo would spill 6px past its box and get clipped by overflow-hidden rows or neighbours. PingDot uses a 6px (size-1.5) halo inside a 12px (size-3) wrapper so at peak expansion the halo lands exactly on the wrapper's 12px bounds and never clips.",
+  "demo.docsB.pdRelRunHeader": "Run header and PhaseStrip family that embeds PingDot for live and pending phases.",
+  "demo.docsB.pdRelRunFooter": "Settled outcome stamp row after live ping indicators turn static.",
+  "demo.docsB.pdRelProgressBar":
+    "Viewport-top progress strip alternative for route-level loading rather than row-level liveness.",
+  "demo.docsB.pdExTitle": "Live, settled and pending dots side by side",
+  "demo.docsB.pdExWhy":
+    "Three labelled states with text labels outside the aria-hidden dots; only live active renders the animate-ping halo.",
+  "demo.docsB.dpWhen":
+    "DebugPane is the machine-voice scroll pane for tool-call arguments and executor raw feeds — boxed READ_PANE ground with a hover/focus/coarse-pointer CopyButton corner chip, never styled like answer prose.",
+  "demo.docsB.dpVarDir":
+    'dir: "ltr" (default for code/JSON arguments) or "auto" (for prose feeds with mixed or RTL scripts — browser bidi chooses alignment).',
+  "demo.docsB.dpVarError":
+    "error={true}: tints content text text-danger on the same quiet surface-2 ground (no red background or red border — ink only).",
+  "demo.docsB.dpPropLabel":
+    'Muted caption label above the pane (e.g. "Arguments" / "Raw feed") rendered as a text-xs font-medium text-ink-3 <div> (not a heading element).',
+  "demo.docsB.dpPropContent":
+    "Exact pane text string (pre-formatted JSON or raw feed text). Rendered verbatim with whitespace-pre-wrap and copied verbatim by the CopyButton.",
+  "demo.docsB.dpPropDir": 'Text direction attribute on the scroll pane: "ltr" (default) or "auto".',
+  "demo.docsB.dpPropMaxH":
+    'Tailwind max-height utility class string merged via cn() (default "max-h-40"). Pass a class like "max-h-24" or "max-h-96" — a CSS value like "120px" is NOT a valid Tailwind class and will not apply.',
+  "demo.docsB.dpPropError":
+    "Error styling flag (default false) adding text-danger after READ_PANE so it overrides READ_PANE's text-ink-2.",
+  "demo.docsB.dpPropChildren":
+    'Optional extra content rendered BELOW the pane/copy-chip box (e.g. a mono timing line "web.search · 480 ms"), outside the group/debug hover area.',
+  "demo.docsB.dpInheritClass":
+    'className merges onto the outer wrapper <div className={cn("mt-1", className)}> (which also wraps label and children), not onto the inner scrolling box.',
+  "demo.docsB.dpBehPane":
+    'Scroll pane classes are cn(READ_PANE, maxH, "overflow-y-auto overscroll-contain", error && "text-danger") with dir={dir}: READ_PANE gives rounded-lg bg-surface-2/50 py-2 ps-3 pe-10 text-xs leading-relaxed whitespace-pre-wrap break-words text-ink-2 — pe-10 reserves right-end clearance so text never runs under the corner CopyButton, and overscroll-contain prevents wheel chaining to the page at scroll ends.',
+  "demo.docsB.dpBehCopy":
+    'Corner CopyButton is absolute end-2 top-2 z-10 on an opaque bg-surface rounded-lg shadow-card chip with value={content}, variant="icon", shape="square", size="sm", feedback="toast" and label={t("copy.idle")}. At rest it is opacity-0 pointer-events-none and becomes opacity-100 pointer-events-auto ONLY on group-hover/debug, group-focus-within/debug or focus-visible — because it keys on named group/debug, hovering an outer tool CallRow group never reveals inner debug copy chips.',
+  "demo.docsB.dpBehTouch":
+    "Touch & keyboard reachability: focus-visible / group-focus-within reveals the chip for keyboard users, and [@media(pointer:coarse)]:pointer-events-auto [@media(pointer:coarse)]:opacity-100 keeps it ALWAYS visible on touch/coarse pointers where hover does not exist — never an invisible hover-only trap. Feedback toast and copy failure handling live inside CopyButton.",
+  "demo.docsB.dpMatSummary":
+    "DebugPane is deliberately recessed machine voice: matte bg-surface-2/50 READ_PANE box with 12px mono-weight relaxed ink text, while the corner CopyButton chip itself is opaque bg-surface paper so underlying characters never bleed through the button.",
+  "demo.docsB.dpMatReadPane":
+    "READ_PANE = rounded-lg bg-surface-2/50 py-2 ps-3 pe-10 text-xs leading-relaxed whitespace-pre-wrap break-words text-ink-2 — shared family fragment also used by ThinkPane.",
+  "demo.docsB.dpMatFrag":
+    "READ_PANE is imported by DebugPane.tsx from fragments.ts; copy chip skin is composed from CopyButton atom props and scoped utility overrides.",
+  "demo.docsB.dpRelCallRow":
+    "CallRow debugContent hosts paired DebugArgs/DebugFeed panes and CallResults result cells.",
+  "demo.docsB.dpRelRunHeader":
+    "Run header family (RunHeader, PhaseStrip, RunProcess) framing debug panes in run timelines.",
+  "demo.docsB.dpRelCopyButton": "CopyButton atom providing clipboard write, feedback toast and icon variants.",
+  "demo.docsB.dpExArgsTitle": "LTR JSON arguments with footer meta",
+  "demo.docsB.dpExArgsWhy":
+    'Default dir="ltr" for pretty-printed JSON args with a capped maxH="max-h-28" and an optional mono timing line in children below the pane.',
+  "demo.docsB.dpExErrorTitle": "Danger-ink error feed in auto direction",
+  "demo.docsB.dpExErrorWhy":
+    'error={true} switches text to text-danger on the same matte ground while dir="auto" handles mixed-script executor output.',
 } as const;
