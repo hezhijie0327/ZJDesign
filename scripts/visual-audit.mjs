@@ -14,8 +14,8 @@
  *
  * Also runs interactive material & component scenes (computed CSS + geometry):
  * mark-highlight foot placement, hero floating orbit edge clearance & overlap,
- * triptych local palette isolation + .theme-light computed tokens, ivory Switch
- * thumb in all three tiers, pointer sheen tracking & background-only paint,
+ * triptych local palette isolation + .theme-light computed tokens, Switch thumb
+ * (ivory on light, warm stone on dark/black), pointer sheen tracking & background-only paint,
  * AudioPlayer / VideoPlayer theme bars, all three Lightboxes in light/dark/black,
  * and desktop/mobile Keycap clearances and shell geometry.
  *
@@ -805,7 +805,9 @@ async function runSpecialScenes(_browser, baseUrl, routes, outDir) {
               };
             });
         });
-        const expectedThumb = { light: "rgb(255, 254, 251)", dark: "rgb(31, 29, 25)", black: "rgb(42, 38, 31)" }[tier];
+        const expectedThumb = { light: "rgb(255, 254, 251)", dark: "rgb(133, 125, 110)", black: "rgb(133, 125, 110)" }[
+          tier
+        ];
         results.switch[tier] = { knobs, pass: knobs.length > 0 && knobs.every((k) => k.bg === expectedThumb) };
         await specialShot(page, dir, `switch-demo-${tier}-1440`, "main section");
         if (tier === "light") {
