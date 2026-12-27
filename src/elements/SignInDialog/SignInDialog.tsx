@@ -1,4 +1,4 @@
-import { BareLink } from "../../atoms/link.tsx";
+import { BareLink } from "../../atoms/BareLink/BareLink.tsx";
 import { SIGN_IN_BUTTON, SignInNote } from "./SignInNote.tsx";
 
 export interface SignInDialogProps {

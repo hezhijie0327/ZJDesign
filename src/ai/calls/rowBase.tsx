@@ -2,8 +2,8 @@
 
 import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
+import { BareLink } from "../../atoms/BareLink/BareLink.tsx";
 import { Favicon } from "../../atoms/Favicon/Favicon.tsx";
-import { BareLink } from "../../atoms/link.tsx";
 import { Citation } from "../../elements/Citation/Citation.tsx";
 import { CopyButton } from "../../elements/CopyButton/CopyButton.tsx";
 import { Snippet } from "../../elements/Snippet/Snippet.tsx";

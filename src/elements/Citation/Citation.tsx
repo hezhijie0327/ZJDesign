@@ -1,9 +1,8 @@
 import { ExternalLink } from "lucide-react";
 import type { FocusEventHandler, MouseEventHandler, MouseEvent as ReactMouseEvent, ReactNode } from "react";
-
+import { BareLink } from "../../atoms/BareLink/BareLink.tsx";
 import { Button } from "../../atoms/Button/Button.tsx";
 import { Favicon } from "../../atoms/Favicon/Favicon.tsx";
-import { BareLink } from "../../atoms/link.tsx";
 import { useFloatPanel } from "../../hooks/useFloatPanel.ts";
 import { useZjT } from "../../i18n/context.tsx";
 import { citationDomain, safeHttpUrl } from "../../lib/url.ts";

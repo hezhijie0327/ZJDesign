@@ -220,7 +220,6 @@ describe("Convergence architecture, primitive, naming & token contracts", () => 
   it("public component files match their local export name (parts/context allowlist only shrinks) and export Props types", () => {
     // Registered shared-parts & context modules (file name != individual component export name by design).
     const partsAllowlist = new Map<string, string>([
-      ["src/atoms/link.tsx", "BareLink lives in link.tsx per AGENTS atom list"],
       ["src/i18n/context.tsx", "Locale context module (LocaleProvider + hooks)"],
       ["src/results/settingsContext.tsx", "Results settings context module"],
       ["src/ai/mirror/mirrorParts.tsx", "Browser mirror part family"],

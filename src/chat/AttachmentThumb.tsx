@@ -1,4 +1,4 @@
-import { FileTypeIcon } from "../atoms/Favicon/FileTypeIcon.tsx";
+import { FileTypeIcon } from "../atoms/FileTypeIcon/FileTypeIcon.tsx";
 import { Image } from "../atoms/Image/Image.tsx";
 import { cn } from "../styles/cn.ts";
 

@@ -1,9 +1,8 @@
 import { ChevronDown, CircleAlert, ExternalLink, Hourglass, Wrench } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-
+import { BareLink } from "../atoms/BareLink/BareLink.tsx";
 import { Button } from "../atoms/Button/Button.tsx";
 import { Favicon } from "../atoms/Favicon/Favicon.tsx";
-import { BareLink } from "../atoms/link.tsx";
 import { Citation } from "../elements/Citation/Citation.tsx";
 import { Collapse } from "../elements/Collapse/Collapse.tsx";
 import { useZjT } from "../i18n/context.tsx";

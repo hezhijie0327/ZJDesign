@@ -1,8 +1,8 @@
 import { Menu, X } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
+import type { LinkComponent } from "../../atoms/BareLink/BareLink.tsx";
+import { BareLink } from "../../atoms/BareLink/BareLink.tsx";
 import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
-import type { LinkComponent } from "../../atoms/link.tsx";
-import { BareLink } from "../../atoms/link.tsx";
 import { MobileMenu } from "../../elements/MobileMenu/MobileMenu.tsx";
 import { NavBar } from "../../elements/NavBar/NavBar.tsx";
 import { useZjT } from "../../i18n/context.tsx";

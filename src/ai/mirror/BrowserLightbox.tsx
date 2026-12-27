@@ -21,9 +21,9 @@ import {
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Badge } from "../../atoms/Badge/Badge.tsx";
+import { BareLink } from "../../atoms/BareLink/BareLink.tsx";
 import { Button } from "../../atoms/Button/Button.tsx";
 import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
-import { BareLink } from "../../atoms/link.tsx";
 import { StatusChip } from "../../atoms/StatusChip/StatusChip.tsx";
 import { ActionDock } from "../../elements/ActionDock/ActionDock.tsx";
 import { useOverlayPanel } from "../../elements/Drawer/overlayPanel.ts";

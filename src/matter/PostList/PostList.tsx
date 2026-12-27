@@ -1,6 +1,6 @@
 import { ArrowUpRight, Lock, Presentation } from "lucide-react";
-import type { LinkComponent } from "../../atoms/link.tsx";
-import { BareLink } from "../../atoms/link.tsx";
+import type { LinkComponent } from "../../atoms/BareLink/BareLink.tsx";
+import { BareLink } from "../../atoms/BareLink/BareLink.tsx";
 import { Tag } from "../../atoms/Tag/Tag.tsx";
 import { TagList } from "../../elements/TagList/TagList.tsx";
 import { useZjT } from "../../i18n/context.tsx";

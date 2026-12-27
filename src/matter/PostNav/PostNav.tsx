@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import type { LinkComponent } from "../../atoms/link.tsx";
-import { BareLink } from "../../atoms/link.tsx";
+import type { LinkComponent } from "../../atoms/BareLink/BareLink.tsx";
+import { BareLink } from "../../atoms/BareLink/BareLink.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
 import { CARD_HOVER_LIFT, META } from "../../styles/fragments.ts";

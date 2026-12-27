@@ -1,9 +1,8 @@
 import { ArrowUpRight, ExternalLink } from "lucide-react";
-
+import type { LinkComponent } from "../../atoms/BareLink/BareLink.tsx";
+import { BareLink } from "../../atoms/BareLink/BareLink.tsx";
 import { Divider } from "../../atoms/Divider/Divider.tsx";
 import { Image } from "../../atoms/Image/Image.tsx";
-import type { LinkComponent } from "../../atoms/link.tsx";
-import { BareLink } from "../../atoms/link.tsx";
 import { cn } from "../../styles/cn.ts";
 import { CARD_TITLE, META, PAPER_CARD } from "../../styles/fragments.ts";
 

@@ -1,8 +1,8 @@
 import { Compass } from "lucide-react";
 import type { ReactNode } from "react";
+import type { LinkComponent } from "../../atoms/BareLink/BareLink.tsx";
+import { BareLink } from "../../atoms/BareLink/BareLink.tsx";
 import { Button } from "../../atoms/Button/Button.tsx";
-import type { LinkComponent } from "../../atoms/link.tsx";
-import { BareLink } from "../../atoms/link.tsx";
 import { EmptyState } from "../../elements/EmptyState/EmptyState.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";

@@ -1,10 +1,9 @@
 import { ArrowUpRight, ChevronDown, ExternalLink, Search, X } from "lucide-react";
 import { type RefObject, useMemo, useRef, useState } from "react";
-
+import { BareLink } from "../../atoms/BareLink/BareLink.tsx";
 import { Button } from "../../atoms/Button/Button.tsx";
 import { Favicon } from "../../atoms/Favicon/Favicon.tsx";
 import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
-import { BareLink } from "../../atoms/link.tsx";
 import { Citation } from "../../elements/Citation/Citation.tsx";
 import { Popover } from "../../elements/Popover/Popover.tsx";
 import { ScrollShadow } from "../../elements/ScrollShadow/ScrollShadow.tsx";

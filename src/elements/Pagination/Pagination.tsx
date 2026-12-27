@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
+import { BareLink } from "../../atoms/BareLink/BareLink.tsx";
 import { Button } from "../../atoms/Button/Button.tsx";
-import { BareLink } from "../../atoms/link.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
 import { META, OUTLINE_PILL, PAGER_BTN, PAGER_BTN_ON } from "../../styles/fragments.ts";

@@ -3,8 +3,8 @@
 import { ListTree } from "lucide-react";
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { BareLink } from "../../../atoms/BareLink/BareLink.tsx";
 import { IconButton } from "../../../atoms/IconButton/IconButton.tsx";
-import { BareLink } from "../../../atoms/link.tsx";
 import { useOverlayPanel } from "../../../elements/Drawer/overlayPanel.ts";
 import { Popover } from "../../../elements/Popover/Popover.tsx";
 import { scrollIntoViewAnimated } from "../../../hooks/animateScroll.ts";

@@ -2,7 +2,7 @@ import { FileMusic, Film, Play, X } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "../atoms/Button/Button.tsx";
-import { FileTypeIcon } from "../atoms/Favicon/FileTypeIcon.tsx";
+import { FileTypeIcon } from "../atoms/FileTypeIcon/FileTypeIcon.tsx";
 import { IconButton } from "../atoms/IconButton/IconButton.tsx";
 import { Meter } from "../atoms/Meter/Meter.tsx";
 import { useZjT } from "../i18n/context.tsx";

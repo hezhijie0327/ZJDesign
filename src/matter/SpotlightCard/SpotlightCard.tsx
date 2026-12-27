@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
+import { BareLink } from "../../atoms/BareLink/BareLink.tsx";
 import { Button } from "../../atoms/Button/Button.tsx";
-import { BareLink } from "../../atoms/link.tsx";
 import { usePointerSheen } from "../../hooks/usePointerSheen.ts";
 import { cn } from "../../styles/cn.ts";
 import { CARD, CARD_SHEEN } from "../../styles/fragments.ts";
