@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type ReactNode, useRef } from "react";
+import { type CSSProperties, type KeyboardEvent, type ReactNode, useRef } from "react";
 
 import { Button } from "../../atoms/Button/Button.tsx";
 import { cn } from "../../styles/cn.ts";
@@ -14,11 +14,14 @@ export interface SegmentedProps<T extends string | number> {
   className?: string;
 }
 
-/** Family segmented control: warm surface-2 track + gold `accent-strong`
- *  selected pill (`text-accent-contrast`), color-only `dur-base` transitions,
- *  and a full APG radiogroup pattern — one roving Tab stop on the selected
- *  option (first option when none selected) with Arrow keys / Home / End
- *  moving both focus and selection. */
+/** Family segmented control: warm surface-2 track + amber satin `ink-stamp`
+ *  selected pill (`bg-accent-strong` + `text-accent-contrast` — static rest crest
+ *  only, no pointer-tracked sheen over text-dense labels), monotonic non-overshooting
+ *  `dur-fast` `ease-standard` chromatic transitions, and a full APG radiogroup
+ *  pattern — one roving Tab stop on the selected option (first option when none
+ *  selected) with Arrow keys / Home / End moving both focus and selection.
+ *  Each option transitions in place (`flex-wrap` rows never fly a shared pill
+ *  diagonally across wrapped rows). */
 export function Segmented<T extends string | number>({
   value,
   options,
@@ -64,7 +67,7 @@ export function Segmented<T extends string | number>({
       role="radiogroup"
       aria-label={label}
       ref={groupRef}
-      className={cn(SEGMENT, size === "sm" && "p-0.5", className)}
+      className={cn(SEGMENT, "max-w-full flex-wrap", size === "sm" && "p-0.5", className)}
     >
       {options.map((option, index) => {
         const selected = option.value === value;
@@ -75,9 +78,10 @@ export function Segmented<T extends string | number>({
             role="radio"
             aria-checked={selected}
             tabIndex={selected || (!hasSelected && index === 0) ? 0 : -1}
+            style={selected ? ({ "--stamp-sheen": "0", "--sheen-alpha": "0" } as CSSProperties) : undefined}
             className={cn(
-              selected ? SEGMENT_ITEM_ON : SEGMENT_ITEM_OFF,
-              "transition-[background-color,color] dur-base ease-enter",
+              selected ? cn(SEGMENT_ITEM_ON, "ink-stamp shadow-card") : SEGMENT_ITEM_OFF,
+              "transition-[background-color,color,box-shadow] dur-fast ease-standard",
               size === "sm" && "h-6 px-2.5",
             )}
             onClick={() => onChange(option.value)}

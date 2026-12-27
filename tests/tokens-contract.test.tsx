@@ -282,6 +282,7 @@ describe("motion hooks, overlays & scroll lock", () => {
     expect(container.querySelector("button")?.className).not.toContain("dark:");
     expect(thumb.className).toContain("bg-switch-thumb");
     expect(thumb.className).toContain("shadow-switch-thumb");
+    expect(thumb.className).toContain("switch-knob");
     expect(thumb.className).not.toContain("bg-ink-3");
     expect(thumb.className).not.toContain("bg-accent-contrast");
     rerender(<Switch checked label="s" onChange={() => {}} />);
@@ -289,6 +290,32 @@ describe("motion hooks, overlays & scroll lock", () => {
     expect(thumb.className).toContain("bg-switch-thumb");
     expect(thumb.className).not.toContain("bg-accent-contrast");
     expect(thumb.className).not.toContain("dark:");
+  });
+
+  it("Switch dark/black knob luminance sits strictly between off-track and amber on-track (raised knob, never a hole or white cap)", () => {
+    const root = blockVars(extractBlock(tokensCss, ":root {"));
+    for (const [tier, sel] of [
+      ["light", ":root {"],
+      ["dark", ".dark {"],
+      ["black", ".black {"],
+    ] as const) {
+      const pal = { ...root, ...blockVars(extractBlock(tokensCss, sel)) };
+      const offL = lum(pal["--surface-2"]!);
+      const thumbL = lum(pal["--switch-thumb"]!);
+      const onL = lum(pal["--accent-strong"]!);
+      expect(thumbL, `${tier} thumb lighter than off-track`).toBeGreaterThan(offL);
+      if (tier !== "light") {
+        expect(thumbL, `${tier} thumb darker than amber on-track`).toBeLessThan(onL);
+        expect(
+          contrast(pal["--switch-thumb"]!, pal["--surface-2"]!),
+          `${tier} knob/off-track separation`,
+        ).toBeGreaterThanOrEqual(2.5);
+        expect(thumbL, `${tier} no glaring white cap`).toBeLessThan(0.5);
+        // Top rim + contact shadow tokens present per tier
+        expect(pal["--shadow-switch-thumb"]).toContain("inset 0 1px 0");
+        expect(pal["--shadow-switch-thumb"]).toMatch(/^0 [12]px /);
+      }
+    }
   });
 
   it("typography weight/style tokens, .theme-light counter-scope and foot-anchored mark strip stay in sync", () => {
@@ -329,8 +356,8 @@ describe("motion hooks, overlays & scroll lock", () => {
       expect(lightScope[derived], `theme-light ${derived}`).toBe(lightRootVars[derived]);
     }
     expect(extractBlock(tokensCss, ".theme-light {")).toContain("color-scheme: light;");
-    expect(extractBlock(tokensCss, ".dark {")).toContain("--switch-thumb: #1f1d19;");
-    expect(extractBlock(tokensCss, ".black {")).toContain("--switch-thumb: #2a261f;");
+    expect(extractBlock(tokensCss, ".dark {")).toContain("--switch-thumb: #857d6e;");
+    expect(extractBlock(tokensCss, ".black {")).toContain("--switch-thumb: #857d6e;");
     expect(lightScope["--switch-thumb"]).toBe("#fffefb");
 
     for (const css of [proseCss, editorCss, mapCss]) {

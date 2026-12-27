@@ -26,9 +26,21 @@ export const enControls = {
   "demo.actions.iconButtonLabelRequired": "IconButton needs a non-empty accessible label.",
   "demo.actions.iconButtonClickReadout": "Clicks: {count}",
   "demo.actions.iconButtonGalleryTitle": "Variant × state matrix",
-  "demo.actions.segmented": "A two-option segmented control bound to state.",
-  "demo.actions.switch": "Controlled switch with its disabled pair.",
-  "demo.actions.slider": "Slider with live % display; the disabled variant sits at 50% opacity.",
+  "demo.actions.segmented":
+    "Amber satin selected pill with non-overshooting color transitions and in-place APG radio options — wraps on narrow screens without a flying indicator.",
+  "demo.actions.switch":
+    "Raised knob over amber satin on-track or recessed off-track — enabled fine-pointer hover scales only the knob; touch, disabled and reduced motion stay static.",
+  "demo.actions.slider":
+    "Native 1:1 range with token keycap thumb depth and border/shadow hover & focus treatments — disabled keeps its thumb and track legible.",
+  "demo.actions.switchOffLabel": "Off switch",
+  "demo.actions.switchOnLabel": "On switch",
+  "demo.actions.switchMatrixLabel": "State matrix",
+  "demo.actions.segmentedOptionsLabel": "Option set",
+  "demo.actions.segmentedGalleryTitle": "Sizes, wrapping and disabled matrix",
+  "demo.actions.sliderRangeLabel": "Range",
+  "demo.actions.sliderStepLabel": "Step",
+  "demo.actions.sliderDisplayLabel": "Readout",
+  "demo.actions.sliderGalleryTitle": "Endpoints, step, disabled and RTL",
   "demo.actions.dropdown": "A select-style dropdown bound to state.",
   "demo.actions.searchBox": "Search input with suggestion rows; submit fires a toast.",
   "demo.actions.kbd":

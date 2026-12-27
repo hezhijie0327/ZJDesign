@@ -13,7 +13,7 @@ export interface SliderProps
   label: string;
   /** Optional right-side mono readout (e.g. `80%`) */
   display?: string;
-  /** Non-interactive read-only state (the row stays at 50% ink) */
+  /** Non-interactive disabled state (row dims to 70% so thumb/track stay legible) */
   disabled?: boolean;
   /** Committed at the END of a drag (pointer up) / keyboard step — the
    *  heavy-render contract (a 3D canvas or a filter chain re-runs once,
@@ -25,8 +25,10 @@ export interface SliderProps
 }
 
 /** Native range wearing the family skin (.zj-range from base.css: 4px gold
- *  progress track driven by `--range-progress`, 20px paper thumb with
- *  shadow-card) + optional right-side mono tabular readout. Forwards
+ *  progress track driven by `--range-progress`, 20px surface thumb with token
+ *  `shadow-keycap` lip/contact depth and hover/focus ring on border/shadow tracks
+ *  only — never on thumb position, so 1:1 native drag and `--range-progress`
+ *  never lag) + optional right-side mono tabular readout. Forwards
  *  `id`/`name`/`form` and standard native input attributes. */
 export function Slider({
   value,
@@ -45,7 +47,7 @@ export function Slider({
   const handle = (event: ChangeEvent<HTMLInputElement>) => onChange(Number(event.target.value));
   const pct = max > min ? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100)) : 0;
   return (
-    <div className={cn("flex min-w-0 flex-1 items-center gap-3", disabled && "opacity-50", className)}>
+    <div className={cn("flex min-w-0 flex-1 items-center gap-3", disabled && "opacity-70", className)}>
       <input
         {...rest}
         aria-label={label}

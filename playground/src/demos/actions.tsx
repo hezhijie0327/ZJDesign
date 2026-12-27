@@ -13,7 +13,9 @@ import {
   Kbd,
   SearchBox,
   Segmented,
+  type SegmentedProps,
   Slider,
+  type SliderProps,
   Switch,
   toast,
 } from "@hezhijie0327/zjdesign";
@@ -468,65 +470,334 @@ export function IconButtonDemo() {
   );
 }
 
+export const SEGMENTED_OPTION_SETS = {
+  pair: [
+    { value: "quick", label: "Quick" },
+    { value: "pro", label: "Pro" },
+  ],
+  triple: [
+    { value: "classic", label: "Classic" },
+    { value: "balanced", label: "Balanced" },
+    { value: "deep", label: "Deep" },
+  ],
+  wrap: [
+    { value: "news", label: "News & sources" },
+    { value: "community", label: "Community discussions" },
+    { value: "papers", label: "Academic papers" },
+    { value: "repos", label: "Open repositories" },
+  ],
+} as const;
+
+export type SegmentedOptionSetKey = keyof typeof SEGMENTED_OPTION_SETS;
+
+export interface SegmentedModel {
+  label: string;
+  optionSet: SegmentedOptionSetKey;
+  size: "sm" | "md";
+  value: string;
+}
+
+export const SEGMENTED_DEFAULTS: SegmentedModel = {
+  label: "Mode",
+  optionSet: "pair",
+  size: "md",
+  value: "quick",
+};
+
+function segmentedOptionsFor(key: SegmentedOptionSetKey): { value: string; label: string }[] {
+  const set = SEGMENTED_OPTION_SETS[key] ?? SEGMENTED_OPTION_SETS.pair;
+  return set.map((o) => ({ value: o.value, label: o.label }));
+}
+
+/** Pure model -> SegmentedProps mapper (value/options/size/label from model; snippet shares these props). */
+export function toSegmentedProps(model: SegmentedModel, onChange?: (next: string) => void): SegmentedProps<string> {
+  return {
+    label: model.label,
+    value: model.value,
+    size: model.size,
+    options: segmentedOptionsFor(model.optionSet),
+    onChange: (next) => onChange?.(next),
+  };
+}
+
+export function segmentedSnippet({ props }: WorkbenchRenderContext<SegmentedModel, SegmentedProps<string>>): string {
+  const attrs = formatJsxProps(
+    { label: props.label, size: props.size, value: props.value },
+    { defaults: { size: "md" }, order: ["label", "size", "value"] },
+  );
+  const optLines = props.options
+    .map((o) => `    { value: ${JSON.stringify(o.value)}, label: ${JSON.stringify(o.label)} },`)
+    .join("\n");
+  const body = `<Segmented\n${attrs}\n  options={[\n${optLines}\n  ]}\n  onChange={(next) => console.log("Selected", next)}\n/>`;
+  return ['import { Segmented } from "@hezhijie0327/zjdesign";', "", body].join("\n");
+}
+
+const segF = createFields<SegmentedModel>();
+
+function buildSegmentedFields(t: ReturnType<typeof useT>["t"]): FieldDef<SegmentedModel>[] {
+  return [
+    segF.text("label", {
+      label: t("demo.actions.iconButtonLabelLabel"),
+      group: t("demo.actions.buttonSectionContent"),
+      span: 2,
+    }),
+    segF.select("optionSet", {
+      label: t("demo.actions.segmentedOptionsLabel"),
+      group: t("demo.actions.buttonSectionContent"),
+      options: [
+        { value: "pair", label: "pair (2)" },
+        { value: "triple", label: "triple (3)" },
+        { value: "wrap", label: "wrap (4 wide)" },
+      ],
+      toPatch: (optionSet, m) => {
+        const first = segmentedOptionsFor(optionSet as SegmentedOptionSetKey)[0];
+        return { optionSet: optionSet as SegmentedOptionSetKey, value: first?.value ?? m.value };
+      },
+    }),
+    segF.segmented("size", {
+      label: t("demo.actions.buttonSizeLabel"),
+      group: t("demo.actions.buttonSectionStyle"),
+      options: [
+        { value: "sm", label: "sm" },
+        { value: "md", label: "md" },
+      ],
+    }),
+  ];
+}
+
 export function SegmentedDemo() {
   const { t } = useT();
-  const [segment, setSegment] = useState<"quick" | "pro">("quick");
+  const fields = buildSegmentedFields(t);
+  const gallery = (
+    <div className="space-y-3">
+      <p className={CARD_TITLE}>{t("demo.actions.segmentedGalleryTitle")}</p>
+      <div className="space-y-3 rounded-card border border-line p-4">
+        <div className="flex flex-wrap items-center gap-3" data-segment-gallery="md">
+          <Segmented
+            label={`${t("control.mode")} md`}
+            options={segmentedOptionsFor("triple")}
+            value="balanced"
+            onChange={() => {}}
+          />
+          <Segmented
+            label={`${t("control.mode")} sm`}
+            options={segmentedOptionsFor("pair")}
+            size="sm"
+            value="quick"
+            onChange={() => {}}
+          />
+        </div>
+        <div data-segment-gallery="wrap" className="max-w-full">
+          <Segmented
+            label={t("demo.actions.segmentedOptionsLabel")}
+            options={segmentedOptionsFor("wrap")}
+            value="news"
+            onChange={() => {}}
+          />
+        </div>
+        <fieldset disabled className="m-0 min-w-0 border-0 p-0" data-segment-gallery="disabled">
+          <Segmented
+            label={`${t("control.mode")} ${t("button.disabled")}`}
+            options={segmentedOptionsFor("triple")}
+            value="classic"
+            onChange={() => {}}
+          />
+        </fieldset>
+      </div>
+    </div>
+  );
   return (
-    <DemoCard>
-      <Segmented
-        label={t("control.mode")}
-        onChange={setSegment}
-        options={[
-          { value: "quick", label: t("control.quick") },
-          { value: "pro", label: t("control.pro") },
-        ]}
-        value={segment}
-      />
-    </DemoCard>
+    <Workbench<SegmentedModel, SegmentedProps<string>>
+      code={segmentedSnippet}
+      codeFilename="Segmented.tsx"
+      codeLang="typescript"
+      defaults={SEGMENTED_DEFAULTS}
+      fields={fields}
+      gallery={gallery}
+      renderStage={({ props, patch }) => (
+        <div className="flex min-h-32 max-w-full items-center justify-center rounded-card border border-line p-4 sm:p-6">
+          <Segmented {...props} onChange={(next) => patch({ value: next })} />
+        </div>
+      )}
+      toProps={(m) => toSegmentedProps(m)}
+    />
   );
 }
 
 export function SwitchDemo() {
   const { t } = useT();
   const [on, setOn] = useState(true);
+  const [offMatrix, setOffMatrix] = useState(false);
+  const [onMatrix, setOnMatrix] = useState(true);
   return (
-    <DemoCard>
-      <div className="space-y-4">
-        <DemoRow>
-          <Switch checked={on} label={t("demo.actions.switchLabel")} onChange={setOn} />
-        </DemoRow>
-        <DemoRow label={t("demo.actions.stateDisabled")}>
-          <div className="flex flex-wrap items-center gap-6">
-            <Switch checked={false} disabled label={t("demo.actions.switchOff")} onChange={() => {}} />
-            <Switch checked disabled label={t("demo.actions.switchOn")} onChange={() => {}} />
-          </div>
-        </DemoRow>
-      </div>
+    <DemoCard className="space-y-5">
+      <DemoRow label={t("demo.actions.switchLabel")}>
+        <Switch checked={on} label={t("demo.actions.switchLabel")} onChange={setOn} />
+      </DemoRow>
+      <DemoRow label={t("demo.actions.switchMatrixLabel")}>
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+          <Switch
+            checked={offMatrix}
+            data-switch-state="off"
+            label={t("demo.actions.switchOffLabel")}
+            onChange={setOffMatrix}
+          />
+          <Switch
+            checked={onMatrix}
+            data-switch-state="on"
+            label={t("demo.actions.switchOnLabel")}
+            onChange={setOnMatrix}
+          />
+          <Switch
+            checked={false}
+            data-switch-state="disabled-off"
+            disabled
+            label={t("demo.actions.switchOff")}
+            onChange={() => {}}
+          />
+          <Switch
+            checked={true}
+            data-switch-state="disabled-on"
+            disabled
+            label={t("demo.actions.switchOn")}
+            onChange={() => {}}
+          />
+        </div>
+      </DemoRow>
     </DemoCard>
   );
 }
 
+export interface SliderModel {
+  value: number;
+  range: "0-100" | "0-200" | "20-80";
+  step: 1 | 5 | 10;
+  disabled: boolean;
+  showDisplay: boolean;
+}
+
+export const SLIDER_DEFAULTS: SliderModel = {
+  value: 40,
+  range: "0-100",
+  step: 1,
+  disabled: false,
+  showDisplay: true,
+};
+
+const SLIDER_RANGES: Record<SliderModel["range"], { min: number; max: number }> = {
+  "0-100": { min: 0, max: 100 },
+  "0-200": { min: 0, max: 200 },
+  "20-80": { min: 20, max: 80 },
+};
+
+/** Pure model -> SliderProps mapper: value clamped into range; total on all model values. */
+export function toSliderProps(model: SliderModel, onChange?: (next: number) => void): SliderProps {
+  const { min, max } = SLIDER_RANGES[model.range] ?? SLIDER_RANGES["0-100"];
+  const value = Math.min(max, Math.max(min, model.value));
+  return {
+    value,
+    min,
+    max,
+    step: model.step,
+    disabled: model.disabled,
+    label: "Slider",
+    display: model.showDisplay ? `${value}` : undefined,
+    onChange: (next) => onChange?.(next),
+  };
+}
+
+export function sliderSnippet({ props }: WorkbenchRenderContext<SliderModel, SliderProps>): string {
+  const attrs = formatJsxProps(
+    {
+      label: props.label,
+      value: props.value,
+      min: props.min,
+      max: props.max,
+      step: props.step,
+      disabled: props.disabled,
+      display: props.display,
+    },
+    {
+      // min and max are REQUIRED on SliderProps — never omit them from snippets.
+      defaults: { step: 1, disabled: false },
+      order: ["label", "value", "min", "max", "step", "disabled", "display"],
+    },
+  );
+  return [
+    'import { Slider } from "@hezhijie0327/zjdesign";',
+    "",
+    `<Slider\n${attrs}\n  onChange={(next) => console.log("Value", next)}\n/>`,
+  ].join("\n");
+}
+
+const slF = createFields<SliderModel>();
+
+function buildSliderFields(t: ReturnType<typeof useT>["t"]): FieldDef<SliderModel>[] {
+  return [
+    slF.select("range", {
+      label: t("demo.actions.sliderRangeLabel"),
+      group: t("demo.actions.buttonSectionStyle"),
+      options: [
+        { value: "0-100", label: "0 – 100" },
+        { value: "0-200", label: "0 – 200" },
+        { value: "20-80", label: "20 – 80" },
+      ],
+    }),
+    slF.segmented("step", {
+      label: t("demo.actions.sliderStepLabel"),
+      group: t("demo.actions.buttonSectionStyle"),
+      options: [
+        { value: 1, label: "1" },
+        { value: 5, label: "5" },
+        { value: 10, label: "10" },
+      ],
+    }),
+    slF.boolean("showDisplay", {
+      label: t("demo.actions.sliderDisplayLabel"),
+      group: t("demo.actions.buttonSectionContent"),
+    }),
+    slF.boolean("disabled", {
+      label: t("button.disabled"),
+      group: t("demo.actions.buttonSectionStyle"),
+    }),
+  ];
+}
+
 export function SliderDemo() {
   const { t } = useT();
-  const [value, setValue] = useState(72);
-  return (
-    <DemoCard>
-      <div className="space-y-4">
-        <DemoRow>
-          <Slider
-            display={`${value}%`}
-            label={t("control.volume")}
-            max={100}
-            min={0}
-            onChange={setValue}
-            value={value}
-          />
-        </DemoRow>
-        <DemoRow label={t("demo.actions.stateDisabled")}>
-          <Slider disabled display="40%" label={t("control.volume")} max={100} min={0} onChange={() => {}} value={40} />
-        </DemoRow>
+  const fields = buildSliderFields(t);
+  const gallery = (
+    <div className="space-y-3">
+      <p className={CARD_TITLE}>{t("demo.actions.sliderGalleryTitle")}</p>
+      <div className="space-y-3 rounded-card border border-line p-4" data-slider-gallery="">
+        <Slider label="min" max={100} min={0} onChange={() => {}} value={0} display="0" />
+        <Slider label="mid" max={100} min={0} onChange={() => {}} value={50} display="50" />
+        <Slider label="max" max={100} min={0} onChange={() => {}} value={100} display="100" />
+        <Slider label="step 25" max={100} min={0} step={25} onChange={() => {}} value={75} display="75" />
+        <Slider label="disabled" disabled max={100} min={0} onChange={() => {}} value={40} display="40" />
+        <div dir="rtl" data-slider-rtl="">
+          <Slider label="rtl" max={100} min={0} onChange={() => {}} value={60} display="60" />
+        </div>
       </div>
-    </DemoCard>
+    </div>
+  );
+  return (
+    <Workbench<SliderModel, SliderProps>
+      code={sliderSnippet}
+      codeFilename="Slider.tsx"
+      codeLang="typescript"
+      defaults={SLIDER_DEFAULTS}
+      fields={fields}
+      gallery={gallery}
+      renderStage={({ props, patch }) => (
+        <div className="flex min-h-32 max-w-full items-center justify-center rounded-card border border-line p-4 sm:p-6">
+          <div className="w-full max-w-md">
+            <Slider {...props} onChange={(next) => patch({ value: next })} />
+          </div>
+        </div>
+      )}
+      toProps={(m) => toSliderProps(m)}
+    />
   );
 }
 

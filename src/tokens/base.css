@@ -151,13 +151,47 @@ body {
   }
 }
 
+/* ── Switch thumb physical hover & static motion gates ─────────────────────
+   `scale` is independent of the `translate-x-*` travel property, so hover never
+   shifts end stops or lifts the track. `transition-transform` on the thumb
+   already covers `scale` on dur-base ease-spring — no shorthand transition is
+   set here so travel timing is never overridden. Disabled switches do not match
+   the hover rule; reduced motion and data-motion="off" pin static scale 1. */
+@layer utilities {
+  .switch-knob {
+    scale: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [role="switch"]:hover:not(:disabled):not([aria-disabled="true"]) .switch-knob {
+      scale: 1.06;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [role="switch"] .switch-knob {
+      scale: 1 !important;
+    }
+  }
+
+  html[data-motion="off"] [role="switch"] .switch-knob {
+    scale: 1 !important;
+  }
+}
+
 /* ── Range input skin (volume / zoom / speed sliders): token-driven track
-   and thumb. Utilities cannot reach these pseudo-elements, hence a class. */
+   and thumb. Utilities cannot reach these pseudo-elements, hence a class.
+   Thumb transitions animate ONLY border-color / box-shadow (never position,
+   width or transform) so 1:1 native drag and --range-progress never lag. */
 input[type="range"].zj-range {
   -webkit-appearance: none;
   appearance: none;
   height: 1.5rem;
   background: transparent;
+}
+
+input[type="range"].zj-range:disabled {
+  cursor: default;
 }
 
 input[type="range"].zj-range::-webkit-slider-runnable-track {
@@ -205,28 +239,62 @@ input[type="range"].zj-range::-webkit-slider-thumb {
   width: 1.25rem;
   height: 1.25rem;
   border-radius: 9999px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-card);
-  transition: transform var(--dur-press) var(--ease-enter);
+  background: var(--surface);
+  border: 1px solid color-mix(in oklab, var(--ink-3) 45%, var(--surface));
+  box-shadow: var(--shadow-keycap);
+  transition:
+    border-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard);
 }
 
 input[type="range"].zj-range::-moz-range-thumb {
   width: 1.25rem;
   height: 1.25rem;
   border-radius: 9999px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-card);
-  transition: transform var(--dur-press) var(--ease-enter);
+  background: var(--surface);
+  border: 1px solid color-mix(in oklab, var(--ink-3) 45%, var(--surface));
+  box-shadow: var(--shadow-keycap);
+  transition:
+    border-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard);
 }
 
-input[type="range"].zj-range:active::-webkit-slider-thumb {
-  transform: scale(1.1);
+@media (hover: hover) and (pointer: fine) {
+  input[type="range"].zj-range:hover:not(:disabled)::-webkit-slider-thumb {
+    border-color: var(--accent-strong);
+    box-shadow:
+      var(--shadow-keycap),
+      0 0 0 3px color-mix(in oklab, var(--accent-strong) 20%, transparent);
+  }
+
+  input[type="range"].zj-range:hover:not(:disabled)::-moz-range-thumb {
+    border-color: var(--accent-strong);
+    box-shadow:
+      var(--shadow-keycap),
+      0 0 0 3px color-mix(in oklab, var(--accent-strong) 20%, transparent);
+  }
 }
 
-input[type="range"].zj-range:active::-moz-range-thumb {
-  transform: scale(1.1);
+input[type="range"].zj-range:focus-visible:not(:disabled)::-webkit-slider-thumb {
+  border-color: var(--accent-strong);
+  box-shadow:
+    var(--shadow-keycap),
+    0 0 0 3px color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+input[type="range"].zj-range:focus-visible:not(:disabled)::-moz-range-thumb {
+  border-color: var(--accent-strong);
+  box-shadow:
+    var(--shadow-keycap),
+    0 0 0 3px color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+input[type="range"].zj-range:active:not(:disabled)::-webkit-slider-thumb {
+  box-shadow: var(--shadow-pressed);
+}
+
+input[type="range"].zj-range:active:not(:disabled)::-moz-range-thumb {
+  box-shadow: var(--shadow-pressed);
 }
 
 /* Safe-area padding utilities: fixed mobile chrome honoring the notch and

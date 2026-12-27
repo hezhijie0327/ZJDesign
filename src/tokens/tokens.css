@@ -285,7 +285,9 @@
     inset 0 -1px 0 rgb(120 105 75 / 0.08);
   --shadow-keycap-held: inset 0 1px 3px rgb(30 22 10 / 0.18), 0 1px 1px rgb(30 22 10 / 0.08);
   --switch-thumb: #fffefb;
-  --shadow-switch-thumb: 0 1px 2px rgb(30 22 10 / 0.2), 0 2px 5px rgb(30 22 10 / 0.14);
+  --shadow-switch-thumb:
+    0 1px 2px rgb(30 22 10 / 0.18), 0 3px 7px -2px rgb(30 22 10 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(120 105 75 / 0.14);
 
   /* Scrims (physical veils; --scrim is fixed media black, never flips) */
   --scrim: rgb(0 0 0 / 0.6);
@@ -353,8 +355,10 @@
     0 2px 0 rgb(0 0 0 / 0.6), 0 4px 8px rgb(0 0 0 / 0.3), inset 0 1px 0 rgb(255 244 214 / 0.08),
     inset 0 -1px 0 rgb(0 0 0 / 0.3);
   --shadow-keycap-held: inset 0 1px 3px rgb(0 0 0 / 0.5);
-  --switch-thumb: #1f1d19;
-  --shadow-switch-thumb: 0 1px 2px rgb(0 0 0 / 0.5), 0 2px 5px rgb(0 0 0 / 0.4);
+  --switch-thumb: #857d6e;
+  --shadow-switch-thumb:
+    0 2px 4px rgb(0 0 0 / 0.55), 0 1px 1px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 244 214 / 0.24),
+    inset 0 -1px 0 rgb(0 0 0 / 0.25);
 
   --scrim-modal: rgb(0 0 0 / 0.5);
   color-scheme: dark;
@@ -397,8 +401,10 @@
   --shadow-keycap:
     0 2px 0 rgb(0 0 0 / 0.85), inset 0 0 0 1px rgb(255 240 210 / 0.09), inset 0 1px 0 rgb(255 240 210 / 0.08);
   --shadow-keycap-held: inset 0 1px 3px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 240 210 / 0.14);
-  --switch-thumb: #2a261f;
-  --shadow-switch-thumb: 0 1px 2px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 240 210 / 0.12);
+  --switch-thumb: #857d6e;
+  --shadow-switch-thumb:
+    0 2px 5px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 244 214 / 0.26),
+    inset 0 -1px 0 rgb(0 0 0 / 0.3);
 
   --scrim-modal: rgb(0 0 0 / 0.64);
 }
@@ -471,7 +477,9 @@
     inset 0 -1px 0 rgb(120 105 75 / 0.08);
   --shadow-keycap-held: inset 0 1px 3px rgb(30 22 10 / 0.18), 0 1px 1px rgb(30 22 10 / 0.08);
   --switch-thumb: #fffefb;
-  --shadow-switch-thumb: 0 1px 2px rgb(30 22 10 / 0.2), 0 2px 5px rgb(30 22 10 / 0.14);
+  --shadow-switch-thumb:
+    0 1px 2px rgb(30 22 10 / 0.18), 0 3px 7px -2px rgb(30 22 10 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(120 105 75 / 0.14);
   --scrim-modal: rgb(28 22 14 / 0.26);
   color-scheme: light;
 }
