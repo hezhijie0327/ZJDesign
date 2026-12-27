@@ -1554,7 +1554,7 @@ export const enDocsA = {
   "demo.docsA.svcPropClassName":
     'On known icons merged on wrapper span cn("inline-flex shrink-0", className); on unknown Box merged directly via cn("shrink-0 text-ink-3", className) on the svg.',
   "demo.docsA.svcInhSimpleIcons":
-    "Brand marks come from @icons-pack/react-simple-icons imported inside the package atom — consumers never import that optional/internal icon package directly for ServiceIcon usage.",
+    "Brand marks come from the third-party simple-icons package imported inside the package atom — consumers never import that optional/internal icon package directly for ServiceIcon usage.",
   "demo.docsA.svcInhBoxRole":
     'Accessibility shape differs by branch: known icons wrap SVG in <span role="img" aria-label={service}> while fallback renders <Box aria-label={service} ... /> svg directly (Lucide sets its own svg attributes).',
   "demo.docsA.svcInhLobeNames":

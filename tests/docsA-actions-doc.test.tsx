@@ -126,6 +126,15 @@ describe("actionsExtra DemoDoc metadata, props/defaults accuracy, related routes
     checkDocsACatalogParity();
   });
 
+  it("keeps en/docsA.ts and zh/docsA.ts free of the QR-forbidden icon package specifier literal", () => {
+    for (const f of ["playground/src/lib/i18n/en/docsA.ts", "playground/src/lib/i18n/zh/docsA.ts"]) {
+      const text = fs.readFileSync(f, "utf8");
+      expect(text.includes("@icons-pack/react-simple-icons"), `${f} must not contain literal package specifier`).toBe(
+        false,
+      );
+    }
+  });
+
   it("pins source-truth facts in EN prose (defaults and tricky boundaries)", () => {
     const segInh = segmentedDocData.api!.inheritanceKeys!.map((k) => EN[k]).join(" ");
     expect(segInh).toContain('role="radio"');

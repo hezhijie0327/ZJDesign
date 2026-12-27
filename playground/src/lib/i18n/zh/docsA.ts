@@ -1408,7 +1408,7 @@ export const zhDocsA = {
     "像素尺寸：已知品牌图标通过 style={{ width: size, height: size }} 设定；回退 Lucide Box 接收 size={size} 属性。",
   "demo.docsA.svcPropClassName": "已知图标合并在外层 span 上；未知回退时合并到 Box svg 元素本身的类名中。",
   "demo.docsA.svcInhSimpleIcons":
-    "品牌图形来自包内部引用的 @icons-pack/react-simple-icons——使用 ServiceIcon 时业务侧无需直接依赖或导入该图标包。",
+    "品牌图形来自包内部引用的第三方 simple-icons 图标包——使用 ServiceIcon 时业务侧无需直接依赖或导入该图标包。",
   "demo.docsA.svcInhBoxRole":
     '两种分支的无障碍结构略有不同：已知图标外层包 <span role="img" aria-label={service}>；回退分支直接在 <Box aria-label={service}> svg 上给 aria-label。',
   "demo.docsA.svcInhLobeNames":

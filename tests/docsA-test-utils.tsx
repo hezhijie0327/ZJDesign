@@ -163,6 +163,12 @@ export function checkDocsI18nKeys(data: DemoDocData, examples: readonly DemoDocE
 }
 
 export function checkDocsACatalogParity(): void {
+  expect(fs.readFileSync("playground/src/lib/i18n/en/docsA.ts", "utf8")).not.toContain(
+    "@icons-pack/react-simple-icons",
+  );
+  expect(fs.readFileSync("playground/src/lib/i18n/zh/docsA.ts", "utf8")).not.toContain(
+    "@icons-pack/react-simple-icons",
+  );
   const enKeys = Object.keys(enDocsA);
   const zhKeys = Object.keys(zhDocsA);
   expect([...zhKeys].sort()).toEqual([...enKeys].sort());
