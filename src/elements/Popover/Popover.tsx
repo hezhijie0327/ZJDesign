@@ -3,10 +3,17 @@ import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEf
 import { createPortal } from "react-dom";
 import { useExitPresence } from "../../hooks/useExitPresence.ts";
 import { useScrollCue } from "../../hooks/useScrollCue.ts";
-import { clampViewportX, FLOAT_MARGIN, getClippingAncestors, isAnchorInView } from "../../lib/float.ts";
+import {
+  clampViewportX,
+  FLOAT_MARGIN,
+  fixedStyleInContainer,
+  getClippingAncestors,
+  isAnchorInView,
+} from "../../lib/float.ts";
 import { getFocusableElements, useOverlayLayer } from "../../lib/overlayStack.ts";
 import { cn } from "../../styles/cn.ts";
 import { GLASS, MENU } from "../../styles/fragments.ts";
+import { useOverlayMenuHost } from "../Drawer/overlayPanel.ts";
 import { PanelHeader } from "../PanelHeader/PanelHeader.tsx";
 
 export interface PopoverProps {
@@ -79,6 +86,10 @@ export function Popover({
     setPanelEl(el);
   }, []);
   const bodyRef = useRef<HTMLDivElement | null>(null);
+  const overlayMenuHost = useOverlayMenuHost();
+  const portalHost = container ?? overlayMenuHost ?? (typeof document !== "undefined" ? document.body : null);
+  const portalHostRef = useRef<HTMLElement | null>(portalHost);
+  portalHostRef.current = portalHost;
   const { render, closing } = useExitPresence(open);
   const panelCue = useScrollCue(bodyRef, open && !closing);
   const [pos, setPos] = useState<CSSProperties | null>(null);
@@ -146,12 +157,13 @@ export function Popover({
               maxHeight: Math.min(384, Math.max(120, Math.round(roomAbove - 8))),
               visibility: "visible",
             };
-        const key = JSON.stringify([nextPos, nextPinned, below]);
+        const localPos = fixedStyleInContainer(nextPos, portalHostRef.current);
+        const key = JSON.stringify([localPos, nextPinned, below]);
         if (key !== posKeyRef.current) {
           posKeyRef.current = key;
           setPinned(nextPinned);
           setPlacedBelow(below);
-          setPos(nextPos);
+          setPos(localPos);
         }
         return;
       }
@@ -178,12 +190,13 @@ export function Popover({
         width: matchAnchorWidth ? width : undefined,
         visibility: "visible",
       };
-      const key = JSON.stringify([nextPos, nextPinned, below]);
+      const localPos = fixedStyleInContainer(nextPos, portalHostRef.current);
+      const key = JSON.stringify([localPos, nextPinned, below]);
       if (key !== posKeyRef.current) {
         posKeyRef.current = key;
         setPinned(nextPinned);
         setPlacedBelow(below);
-        setPos(nextPos);
+        setPos(localPos);
       }
     },
     [align, anchorRef, matchAnchorWidth, side],
@@ -193,9 +206,10 @@ export function Popover({
   // host refs are attached (child layout effects run before ancestor host refs attach).
   useLayoutEffect(() => {
     if (!open || !render) return;
+    portalHostRef.current = portalHost;
     clippingAncestorsRef.current = getClippingAncestors(anchorRef.current);
     positionPanel(panelEl);
-  }, [open, render, positionPanel, anchorRef, panelEl]);
+  }, [open, render, positionPanel, anchorRef, panelEl, portalHost]);
 
   // Focus return & optional focus-in (remember trigger BEFORE moving focus)
   useEffect(() => {
@@ -295,7 +309,7 @@ export function Popover({
     };
   }, [open, anchorRef, positionPanel, cancelPendingSync]);
 
-  if (!render) return null;
+  if (!render || !portalHost) return null;
 
   const glassStyle = {
     "--glass-in-x": "0px",
@@ -340,6 +354,6 @@ export function Popover({
         ) : null}
       </div>
     </div>,
-    container ?? document.body,
+    portalHost,
   );
 }

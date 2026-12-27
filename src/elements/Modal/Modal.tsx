@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useCallback, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
@@ -9,7 +9,7 @@ import { useScrollLock } from "../../hooks/useScrollLock.ts";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
 import { MODAL_PANEL, MODAL_SCRIM, MODAL_SCRIM_PANEL } from "../../styles/fragments.ts";
-import { useOverlayPanel } from "../Drawer/overlayPanel.ts";
+import { OverlayMenuHostContext, useOverlayPanel } from "../Drawer/overlayPanel.ts";
 
 export interface ModalProps {
   open: boolean;
@@ -48,6 +48,14 @@ export function Modal({
     onEscape: escapeClose,
     escapeEnabled: true,
   });
+  const [panelNode, setPanelNode] = useState<HTMLDivElement | null>(null);
+  const setDialogRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      panelRef.current = node;
+      setPanelNode(node);
+    },
+    [panelRef],
+  );
   useScrollLock(render && !closing);
 
   if (!render) return null;
@@ -69,7 +77,7 @@ export function Modal({
       }}
     >
       <div
-        ref={panelRef}
+        ref={setDialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={label}
@@ -90,7 +98,9 @@ export function Modal({
             <X className="size-4.5" />
           </IconButton>
         ) : null}
-        <div className="min-h-0 overflow-y-auto rounded-[inherit]">{children}</div>
+        <div className="min-h-0 overflow-y-auto rounded-[inherit]">
+          <OverlayMenuHostContext.Provider value={panelNode}>{children}</OverlayMenuHostContext.Provider>
+        </div>
       </div>
     </div>,
     overlayPanel ?? document.body,

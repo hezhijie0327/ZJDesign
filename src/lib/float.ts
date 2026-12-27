@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 /** The floating-layer viewport contract (Popover / Dropdown / FloatPanel):
  *  one margin from the viewport edges and one clamp for a panel of a known
  *  width. Floating engines anchor to the DOM (following the anchor on
@@ -61,4 +63,108 @@ export function isAnchorInView(rect: DOMRect, clippingAncestors: readonly HTMLEl
     }
   }
   return true;
+}
+
+const FIXED_CB_CONTAIN_RE = /\b(?:paint|layout|strict|content)\b/;
+
+function nonNone(value: string | undefined): boolean {
+  return Boolean(value && value !== "none");
+}
+
+function isFixedCbStyle(cs: CSSStyleDeclaration): boolean {
+  if (
+    nonNone(cs.transform) ||
+    nonNone(cs.translate) ||
+    nonNone(cs.scale) ||
+    nonNone(cs.rotate) ||
+    nonNone(cs.perspective) ||
+    nonNone(cs.filter) ||
+    nonNone(cs.backdropFilter)
+  ) {
+    return true;
+  }
+  if (FIXED_CB_CONTAIN_RE.test(cs.contain || "")) return true;
+  return /(?:transform|perspective|filter)/.test(cs.willChange || "");
+}
+
+/** Nearest ancestor of `el` (starting at `el` itself, for portal containers) that
+ *  establishes a non-viewport containing block for `position: fixed` descendants
+ *  (transform / translate / scale / rotate / perspective / filter / backdrop-filter /
+ *  layout-paint containment / will-change). Null when fixed positioning is viewport-relative. */
+export function getFixedContainingBlock(el: HTMLElement | null): HTMLElement | null {
+  if (!el || typeof window === "undefined" || typeof window.getComputedStyle !== "function") {
+    return null;
+  }
+  let node: HTMLElement | null = el;
+  while (node) {
+    try {
+      if (isFixedCbStyle(window.getComputedStyle(node))) return node;
+    } catch {
+      return null;
+    }
+    node = node.parentElement;
+  }
+  return null;
+}
+
+function numericLength(v: CSSProperties[keyof CSSProperties]): number | null {
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  if (typeof v === "string" && v.trim() !== "") {
+    const n = Number.parseFloat(v);
+    return Number.isFinite(n) ? n : null;
+  }
+  return null;
+}
+
+/** Convert viewport-space `fixed` offsets (`left`/`top`/`right`/`bottom` and, when
+ *  scaled, box lengths) into the local CSS coordinate space of a menu portaled
+ *  directly into `host`. When `host` has no non-viewport fixed containing block
+ *  this returns `style` unchanged (identity — body and untransformed portals keep
+ *  exact viewport coordinates and custom-container / native dialog behavior). */
+export function fixedStyleInContainer(style: CSSProperties, host: HTMLElement | null): CSSProperties {
+  const cb = getFixedContainingBlock(host);
+  if (!cb || typeof window === "undefined") return style;
+
+  const cs = window.getComputedStyle(cb);
+  const rect = cb.getBoundingClientRect();
+  const bl = Number.parseFloat(cs.borderLeftWidth) || 0;
+  const br = Number.parseFloat(cs.borderRightWidth) || 0;
+  const bt = Number.parseFloat(cs.borderTopWidth) || 0;
+  const bb = Number.parseFloat(cs.borderBottomWidth) || 0;
+
+  let scaleX = cb.offsetWidth > 0 ? rect.width / cb.offsetWidth : 1;
+  let scaleY = cb.offsetHeight > 0 ? rect.height / cb.offsetHeight : 1;
+  if (!Number.isFinite(scaleX) || scaleX <= 0) scaleX = 1;
+  if (!Number.isFinite(scaleY) || scaleY <= 0) scaleY = 1;
+
+  // Padding-box origin & visual size of the fixed containing block in viewport px.
+  const originX = rect.left + bl * scaleX;
+  const originY = rect.top + bt * scaleY;
+  const cbW = Math.max(0, rect.width - (bl + br) * scaleX);
+  const cbH = Math.max(0, rect.height - (bt + bb) * scaleY);
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const out: CSSProperties = { ...style };
+
+  const left = numericLength(style.left);
+  if (left !== null) out.left = (left - originX) / scaleX;
+  const top = numericLength(style.top);
+  if (top !== null) out.top = (top - originY) / scaleY;
+  const right = numericLength(style.right);
+  if (right !== null) out.right = (right - (vw - (originX + cbW))) / scaleX;
+  const bottom = numericLength(style.bottom);
+  if (bottom !== null) out.bottom = (bottom - (vh - (originY + cbH))) / scaleY;
+
+  if (scaleX !== 1) {
+    for (const key of ["width", "minWidth", "maxWidth"] as const) {
+      const n = numericLength(style[key]);
+      if (n !== null) out[key] = n / scaleX;
+    }
+  }
+  if (scaleY !== 1) {
+    const mh = numericLength(style.maxHeight);
+    if (mh !== null) out.maxHeight = mh / scaleY;
+  }
+  return out;
 }

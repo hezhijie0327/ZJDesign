@@ -11,3 +11,12 @@ export const OverlayPanelContext = createContext<HTMLElement | null>(null);
 export function useOverlayPanel(): HTMLElement | null {
   return useContext(OverlayPanelContext);
 }
+
+/** Internal portal host inside an open Modal's paper dialog panel (`overflow-visible`,
+ *  inside the dialog's own stacking context) for anchored menus (Dropdown / Popover)
+ *  rendered in its React tree. Not exported from package barrels. */
+export const OverlayMenuHostContext = createContext<HTMLElement | null>(null);
+
+export function useOverlayMenuHost(): HTMLElement | null {
+  return useContext(OverlayMenuHostContext);
+}

@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -13,7 +14,13 @@ import { createPortal } from "react-dom";
 import { Button } from "../../atoms/Button/Button.tsx";
 import { useExitPresence } from "../../hooks/useExitPresence.ts";
 import { useScrollCue } from "../../hooks/useScrollCue.ts";
-import { clampViewportX, FLOAT_MARGIN, getClippingAncestors, isAnchorInView } from "../../lib/float.ts";
+import {
+  clampViewportX,
+  FLOAT_MARGIN,
+  fixedStyleInContainer,
+  getClippingAncestors,
+  isAnchorInView,
+} from "../../lib/float.ts";
 import { useOverlayLayer } from "../../lib/overlayStack.ts";
 import { cn } from "../../styles/cn.ts";
 import {
@@ -26,7 +33,7 @@ import {
   MENU_ROW,
   SCROLLBAR_NONE,
 } from "../../styles/fragments.ts";
-import { useOverlayPanel } from "../Drawer/overlayPanel.ts";
+import { useOverlayMenuHost, useOverlayPanel } from "../Drawer/overlayPanel.ts";
 
 export interface DropdownOption {
   value: string;
@@ -117,6 +124,20 @@ function measureMenuPlacement(
   return { style, openUp };
 }
 
+/** Viewport-clamped Wave 1 placement converted into the portal host's local
+ *  coordinate space when the host (or an ancestor) is a transformed/other fixed
+ *  containing block. Identity viewport offsets when fixed CB is the window. */
+function computeMenuPlacement(
+  rect: DOMRect,
+  options: readonly DropdownOption[],
+  minWidth: number | undefined,
+  align: "start" | "end",
+  host: HTMLElement | null,
+): { style: CSSProperties; openUp: boolean } {
+  const base = measureMenuPlacement(rect, options, minWidth, align);
+  return { style: fixedStyleInContainer(base.style, host), openUp: base.openUp };
+}
+
 /** Custom listbox select on the `Button` atom: portaled `MENU` surface,
  *  aria-activedescendant keyboard model (focus stays on trigger), disabled
  *  skipping, Escape owned by the shared overlay stack (never closes a parent
@@ -157,6 +178,11 @@ export function Dropdown({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const overlayPanel = useOverlayPanel();
+  const overlayMenuHost = useOverlayMenuHost();
+  const portalHost =
+    container ?? overlayMenuHost ?? overlayPanel ?? (typeof document !== "undefined" ? document.body : null);
+  const portalHostRef = useRef<HTMLElement | null>(portalHost);
+  portalHostRef.current = portalHost;
   const [menuStyle, setMenuStyle] = useState<CSSProperties | null>(null);
   const [openUp, setOpenUp] = useState(false);
   const { render: renderMenu, closing: menuClosing } = useExitPresence(open);
@@ -166,7 +192,10 @@ export function Dropdown({
     active: Boolean(open && renderMenu && !menuClosing),
     getNode: () => menuRef.current,
     trapFocus: false,
-    onEscape: () => setOpen(false),
+    onEscape: () => {
+      setOpen(false);
+      triggerRef.current?.focus({ preventScroll: true });
+    },
     escapeEnabled: true,
   });
 
@@ -190,15 +219,17 @@ export function Dropdown({
   /** Follow the anchor on programmatic/smooth scrolls instead of detaching or closing.
    *  Returns false (caller closes) only when the anchor is detached, hidden, fully out
    *  of the window viewport or outside its cached clipping ancestors' visible clip
-   *  rects. Zero getComputedStyle tree walks; style updates deduped by key. */
-  const syncMenuToAnchor = useCallback(() => {
+   *  rects. Clipping styles cached on open (rect reads only for clippers); rAF
+   *  scheduled only on outside scroll and deduped by placement key. */
+  const syncMenuToAnchor = useCallback((hostOverride?: HTMLElement | null) => {
     const trigger = triggerRef.current;
     if (!trigger?.isConnected) return false;
     const rect = trigger.getBoundingClientRect();
     if (!isAnchorInView(rect, clippingAncestorsRef.current)) {
       return false;
     }
-    const next = measureMenuPlacement(rect, optionsRef.current, minWidthRef.current, alignRef.current);
+    const host = hostOverride !== undefined ? hostOverride : portalHostRef.current;
+    const next = computeMenuPlacement(rect, optionsRef.current, minWidthRef.current, alignRef.current, host);
     const key = JSON.stringify(next.style);
     if (key !== menuStyleKeyRef.current) {
       menuStyleKeyRef.current = key;
@@ -209,6 +240,29 @@ export function Dropdown({
   }, []);
 
   useEffect(() => cancelPendingSync, [cancelPendingSync]);
+
+  // Re-sync once when menu mounts or portal host context resolves (e.g. Modal dialog
+  // panel node arrives one commit after initial mount). Deduped by placement key.
+  useLayoutEffect(() => {
+    if (!open || !renderMenu) return;
+    syncMenuToAnchor(portalHost);
+  }, [open, renderMenu, portalHost, syncMenuToAnchor]);
+
+  // If focus was inside menu chrome (headerExtra/footer) when menu closes, return it
+  // to the trigger rather than dropping focus to body outside a parent dialog trap.
+  const wasMenuOpenRef = useRef(false);
+  useEffect(() => {
+    if (open) {
+      wasMenuOpenRef.current = true;
+      return;
+    }
+    if (!wasMenuOpenRef.current) return;
+    wasMenuOpenRef.current = false;
+    const menu = menuRef.current;
+    if (menu && document.activeElement && menu.contains(document.activeElement)) {
+      triggerRef.current?.focus({ preventScroll: true });
+    }
+  }, [open]);
 
   // Intentional outside-interaction dismissal:
   // - outside pointerdown / focusin close; Escape stays owned by useOverlayLayer.
@@ -293,7 +347,7 @@ export function Dropdown({
     clippingAncestorsRef.current = getClippingAncestors(triggerRef.current);
     const rect = triggerRef.current?.getBoundingClientRect();
     if (rect) {
-      const next = measureMenuPlacement(rect, options, minWidth, align);
+      const next = computeMenuPlacement(rect, options, minWidth, align, portalHostRef.current);
       menuStyleKeyRef.current = JSON.stringify(next.style);
       setOpenUp(next.openUp);
       setMenuStyle(next.style);
@@ -458,12 +512,12 @@ export function Dropdown({
         />
       </Button>
 
-      {renderMenu && menuStyle
+      {renderMenu && menuStyle && portalHost
         ? createPortal(
             <div
               aria-label={accessibleName}
               className={cn(
-                "fixed z-90 max-h-80 overflow-auto",
+                "fixed z-90 max-h-80 overflow-auto overscroll-contain",
                 MENU,
                 SCROLLBAR_NONE,
                 openUp ? "origin-bottom" : "origin-top",
@@ -533,7 +587,7 @@ export function Dropdown({
                 />
               ) : null}
             </div>,
-            container ?? overlayPanel ?? document.body,
+            portalHost,
           )
         : null}
     </div>
