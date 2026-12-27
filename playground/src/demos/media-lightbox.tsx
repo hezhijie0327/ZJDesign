@@ -10,6 +10,9 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useCallback, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import { lightboxDirectDocData } from "./docs/mediaLightboxDocData.ts";
+import { lightboxDirectExamples } from "./docs/mediaLightboxExamples.tsx";
 import { imageResults } from "./resultsFixtures.ts";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
@@ -19,7 +22,7 @@ const RESULTS_VIEWER_HASH = "#image-viewer";
 const LOCAL_PHOTO = "/media/paper-photo.webp";
 const LOCAL_VIDEO = "/media/flower.mp4";
 
-export function DirectLightboxShowcaseDemo() {
+function DirectLightboxShowcaseDemoContent() {
   const t = useDemoT();
 
   const labels: LightboxLabels = {
@@ -254,5 +257,15 @@ export function DirectLightboxShowcaseDemo() {
         </DemoRow>
       </DemoCard>
     </div>
+  );
+}
+
+export function DirectLightboxShowcaseDemo() {
+  return (
+    <DemoDoc
+      data={lightboxDirectDocData}
+      examples={lightboxDirectExamples}
+      playground={<DirectLightboxShowcaseDemoContent />}
+    />
   );
 }
