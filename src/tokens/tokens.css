@@ -248,8 +248,10 @@
   --paper-shadow-far: rgb(40 29 12 / 0.15);
   --paper-rim: transparent;
 
-  /* Glass material: floating chrome only, live-derived from surface/line */
-  --glass-bg: color-mix(in oklab, var(--surface) 78%, transparent);
+  /* Glass material: floating chrome only, live-derived from surface/line.
+     Normal glass is thinner/clearer (70% surface) while strong text-dense glass
+     stays 92% surface for AA legibility over arbitrary backdrops. */
+  --glass-bg: color-mix(in oklab, var(--surface) 70%, transparent);
   --glass-strong: color-mix(in oklab, var(--surface) 92%, transparent);
   --glass-line: color-mix(in oklab, var(--line) 78%, transparent);
 
@@ -272,10 +274,11 @@
       255 255 255 / 0.78
     );
   --shadow-glass:
-    0 2px 6px -1px rgb(32 24 10 / 0.09), 0 16px 38px -8px rgb(32 24 10 / 0.16), 0 32px 64px -24px rgb(32 24 10 / 0.1), inset 0 1px 0 rgb(
-      255 255 255 / 0.9
-    ), inset 0 -1px 0 rgb(226 177 60 / 0.24), inset 1px 0 0 rgb(255 255 255 / 0.34);
-  --shadow-pressed: inset 0 1px 2px rgb(30 22 10 / 0.09), inset 0 0.5px 1px rgb(30 22 10 / 0.05);
+    0 2px 5px -1px rgb(32 24 10 / 0.08), 0 14px 34px -10px rgb(32 24 10 / 0.14), 0 30px 60px -24px rgb(32 24 10 / 0.09), inset 0 1px 0 rgb(
+      255 255 255 / 0.72
+    ), inset 1px 0 0 rgb(255 255 255 / 0.26), inset 0 -1px 0 rgb(30 22 10 / 0.05);
+  --shadow-pressed:
+    inset 0 2px 4px rgb(30 22 10 / 0.16), inset 0 1px 1px rgb(30 22 10 / 0.1), 0 1px 1px rgb(30 22 10 / 0.04);
   --shadow-tape: 0 1px 2px rgb(40 28 8 / 0.14), 0 2px 5px rgb(40 28 8 / 0.08);
   --shadow-keycap:
     0 2px 0 rgb(120 105 75 / 0.24), 0 4px 8px rgb(30 22 10 / 0.07), inset 0 1px 0 rgb(255 255 255 / 0.9),
@@ -331,7 +334,7 @@
   --paper-shadow-far: rgb(0 0 0 / 0.52);
   --paper-rim: transparent;
 
-  --glass-bg: color-mix(in oklab, var(--surface) 76%, transparent);
+  --glass-bg: color-mix(in oklab, var(--surface) 68%, transparent);
   --glass-strong: color-mix(in oklab, var(--surface) 92%, transparent);
   --glass-line: color-mix(in oklab, var(--line) 78%, transparent);
 
@@ -341,9 +344,9 @@
   --shadow-pop:
     0 4px 10px rgb(0 0 0 / 0.48), 0 20px 44px -10px rgb(0 0 0 / 0.58), inset 0 1px 0 rgb(255 244 214 / 0.07);
   --shadow-glass:
-    0 4px 10px -2px rgb(0 0 0 / 0.5), 0 20px 48px -10px rgb(0 0 0 / 0.62), inset 0 1px 0 rgb(255 246 220 / 0.11), inset 0 -1px 0 rgb(
-      230 185 74 / 0.14
-    ), inset 1px 0 0 rgb(255 246 220 / 0.04);
+    0 4px 10px -2px rgb(0 0 0 / 0.5), 0 20px 48px -10px rgb(0 0 0 / 0.62), inset 0 1px 0 rgb(255 246 220 / 0.1), inset 1px 0 0 rgb(
+      255 246 220 / 0.035
+    ), inset 0 -1px 0 rgb(0 0 0 / 0.28);
   --shadow-pressed: inset 0 1px 3px rgb(0 0 0 / 0.48), inset 0 0.5px 1px rgb(0 0 0 / 0.35);
   --shadow-tape: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-keycap:
@@ -379,7 +382,7 @@
   --paper-shadow-far: rgb(0 0 0 / 0.75);
   --paper-rim: rgb(240 220 175 / 0.16);
 
-  --glass-bg: color-mix(in oklab, var(--surface-2) 82%, transparent);
+  --glass-bg: color-mix(in oklab, var(--surface-2) 76%, transparent);
   --glass-strong: color-mix(in oklab, var(--surface-2) 92%, transparent);
   --glass-line: color-mix(in oklab, var(--line) 95%, transparent);
 
@@ -388,8 +391,8 @@
   --shadow-pop:
     0 12px 32px -8px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 240 210 / 0.11), inset 0 1px 0 rgb(255 240 210 / 0.08);
   --shadow-glass:
-    0 16px 44px -10px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(255 240 210 / 0.12), inset 0 1px 0 rgb(255 246 220 / 0.13),
-    inset 0 -1px 0 rgb(230 185 74 / 0.18);
+    0 16px 44px -10px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(255 240 210 / 0.12), inset 0 1px 0 rgb(255 246 220 / 0.12),
+    inset 0 -1px 0 rgb(0 0 0 / 0.4);
   --shadow-pressed: inset 0 1px 3px rgb(0 0 0 / 0.65);
   --shadow-keycap:
     0 2px 0 rgb(0 0 0 / 0.85), inset 0 0 0 1px rgb(255 240 210 / 0.09), inset 0 1px 0 rgb(255 240 210 / 0.08);
@@ -444,7 +447,7 @@
   --code-bg: #f6f4ee;
   --code-fg: #221e18;
 
-  --glass-bg: color-mix(in oklab, var(--surface) 78%, transparent);
+  --glass-bg: color-mix(in oklab, var(--surface) 70%, transparent);
   --glass-strong: color-mix(in oklab, var(--surface) 92%, transparent);
   --glass-line: color-mix(in oklab, var(--line) 78%, transparent);
   --specular-k: 1;
@@ -457,10 +460,11 @@
       255 255 255 / 0.78
     );
   --shadow-glass:
-    0 2px 6px -1px rgb(32 24 10 / 0.09), 0 16px 38px -8px rgb(32 24 10 / 0.16), 0 32px 64px -24px rgb(32 24 10 / 0.1), inset 0 1px 0 rgb(
-      255 255 255 / 0.9
-    ), inset 0 -1px 0 rgb(226 177 60 / 0.24), inset 1px 0 0 rgb(255 255 255 / 0.34);
-  --shadow-pressed: inset 0 1px 2px rgb(30 22 10 / 0.09), inset 0 0.5px 1px rgb(30 22 10 / 0.05);
+    0 2px 5px -1px rgb(32 24 10 / 0.08), 0 14px 34px -10px rgb(32 24 10 / 0.14), 0 30px 60px -24px rgb(32 24 10 / 0.09), inset 0 1px 0 rgb(
+      255 255 255 / 0.72
+    ), inset 1px 0 0 rgb(255 255 255 / 0.26), inset 0 -1px 0 rgb(30 22 10 / 0.05);
+  --shadow-pressed:
+    inset 0 2px 4px rgb(30 22 10 / 0.16), inset 0 1px 1px rgb(30 22 10 / 0.1), 0 1px 1px rgb(30 22 10 / 0.04);
   --shadow-tape: 0 1px 2px rgb(40 28 8 / 0.14), 0 2px 5px rgb(40 28 8 / 0.08);
   --shadow-keycap:
     0 2px 0 rgb(120 105 75 / 0.24), 0 4px 8px rgb(30 22 10 / 0.07), inset 0 1px 0 rgb(255 255 255 / 0.9),
@@ -576,7 +580,7 @@
   --text-watermark-lg--line-height: 1;
 
   --tracking-editorial: -0.015em;
-  --blur-glass: 1rem;
+  --blur-glass: 0.75rem;
   --blur-scrim: 0.25rem;
   --aspect-phi: 1.618034 / 1;
   --aspect-phi-portrait: 1 / 1.618034;

@@ -153,14 +153,60 @@
     opacity: 1 !important;
   }
 
-  /* Screen-only optical lighting stays off the physical print sheet */
+  /* Screen-only optical lighting, pointer sheen and contour filters stay off
+     the physical print sheet; solid paper grounds remain for legibility. */
   .paper-optics,
   .glass-optics,
   .ink-stamp,
   .field-optics,
   .card-sheen,
-  .glass-sheen {
+  .glass-sheen,
+  .paper-note,
+  .photo-frame,
+  .paper-receipt {
     background-image: none !important;
+    --sheen-alpha: 0 !important;
+    --stamp-sheen: 0 !important;
+  }
+
+  /* Ruled notes keep physical ink rules on paper, minus the optical wash */
+  .paper-note--ruled {
+    background-image: repeating-linear-gradient(
+      transparent 0 calc(var(--prose-size) * var(--prose-leading) - 1px),
+      color-mix(in oklab, var(--line) 70%, transparent) calc(var(--prose-size) * var(--prose-leading) - 1px)
+        calc(var(--prose-size) * var(--prose-leading))
+    ) !important;
+  }
+
+  .paper-contour {
+    filter: none !important;
+  }
+
+  .paper-tape {
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+
+  .glass-optics,
+  .glass-sheen {
+    backdrop-filter: none !important;
+  }
+
+  /* Screen elevation tokens clear on paper from ANY starting palette (light as
+     well as dark/black — never `initial` on unregistered custom properties), and
+     glass chrome grounds become opaque light surface on physical paper (ink is
+     dark on print — never inherit a dark-tier translucent glass fill). */
+  :root {
+    --glass-bg: var(--surface);
+    --glass-strong: var(--surface);
+    --shadow-card: none;
+    --shadow-pop: none;
+    --shadow-glass: none;
+    --shadow-pressed: none;
+    --shadow-tape: none;
+    --shadow-keycap: none;
+    --shadow-keycap-held: none;
+    --shadow-switch-thumb: none;
   }
 
   main article {
@@ -346,6 +392,58 @@
 
 #zjs-print-view-root.zjs-print-deck.zjs-print-preview > * {
   max-width: 1280px;
+}
+
+/* Paper-view hygiene shared by the SCREEN print-preview face (.zjs-print-preview
+   on <html>.dark/.black or light) and @media print: #zjs-print-view-root is hidden
+   on screen unless previewing, and the only visible root in @media print. */
+#zjs-print-view-root {
+  --glass-bg: var(--surface);
+  --glass-strong: var(--surface);
+  --shadow-card: none;
+  --shadow-pop: none;
+  --shadow-glass: none;
+  --shadow-pressed: none;
+  --shadow-tape: none;
+  --shadow-keycap: none;
+  --shadow-keycap-held: none;
+  --shadow-switch-thumb: none;
+}
+
+#zjs-print-view-root .paper-optics,
+#zjs-print-view-root .glass-optics,
+#zjs-print-view-root .ink-stamp,
+#zjs-print-view-root .field-optics,
+#zjs-print-view-root .card-sheen,
+#zjs-print-view-root .glass-sheen,
+#zjs-print-view-root .paper-note,
+#zjs-print-view-root .photo-frame,
+#zjs-print-view-root .paper-receipt {
+  background-image: none !important;
+  --sheen-alpha: 0 !important;
+  --stamp-sheen: 0 !important;
+}
+
+#zjs-print-view-root .paper-note--ruled {
+  background-image: repeating-linear-gradient(
+    transparent 0 calc(var(--prose-size) * var(--prose-leading) - 1px),
+    color-mix(in oklab, var(--line) 70%, transparent) calc(var(--prose-size) * var(--prose-leading) - 1px)
+      calc(var(--prose-size) * var(--prose-leading))
+  ) !important;
+}
+
+#zjs-print-view-root .paper-contour {
+  filter: none !important;
+}
+
+#zjs-print-view-root .paper-tape {
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+#zjs-print-view-root .glass-optics,
+#zjs-print-view-root .glass-sheen {
+  backdrop-filter: none !important;
 }
 
 .dark #zjs-print-view-root.zjs-print-preview,

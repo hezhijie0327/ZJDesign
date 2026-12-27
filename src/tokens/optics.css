@@ -1,76 +1,170 @@
-/* Optical material layer ("museum-grade light transport", DESIGN.md §10).
+/* Natural-optics material layer ("observer under one environmental key light", DESIGN.md §10).
  *
- * One studio key light at top-left (~135°), one warm ambient room, physical
- * absorption shadows. Every skin paints ONLY `background-image` (behind text
- * and children — never overlays, never text clip, never reading prose), never
- * touches `background-color` (so bg-paper / bg-surface / bg-accent-strong
- * classes and contrast contracts stay intact) and never animates layout,
- * filter or backdrop-filter.
+ * One fixed environmental key light at top-left (~135°). Static paper and static
+ * glass carry ONLY broad, low-slope diffuse reflectance / refractive rim light —
+ * never a localized white-hot corner, never a narrow diagonal band, never a yellow
+ * caustic stripe. Pointer movement on wired surfaces represents the observer's
+ * viewpoint response (card-sheen / glass-sheen in paper.css), never a moving sun
+ * and never a flashlight that redirects cast shadows.
  *
- * Composition uses CSS layer-list custom properties: `card-sheen` and
- * `glass-sheen` append these same base layers AFTER their pointer-tracked
- * radial gradients, so combining a sheen class with a material class never
- * drops either layer regardless of cascade order.
+ * Every skin paints ONLY `background-image` (behind text and children — never
+ * overlays, never text clip, never reading prose), never touches
+ * `background-color` (so bg-paper / bg-surface / bg-accent-strong classes and
+ * contrast contracts stay intact) and never animates layout, filter or
+ * backdrop-filter. All tuning knobs below are NON-color custom properties;
+ * the 39 registered <color> tokens stay byte-identical.
+ *
+ * LOCAL EVALUATION SCOPE (critical): layer-list custom properties
+ * (--paper-optical-layers / --glass-optical-layers / --ink-stamp-layers /
+ * --field-optical-layers) are NEVER declared on :root — an inherited custom
+ * property is pre-computed on its declaring element, which would freeze var()
+ * references against :root (wrong tier colors/gains and dead --stamp-sheen).
+ * Instead each layer list is declared directly on the element carrying its
+ * material / sheen utility (or paper surface class that appends it), so every
+ * var(--accent-soft), var(--specular-k), var(--paper-*) and var(--stamp-sheen)
+ * resolves against THAT element's local scope (.dark / .black / .theme-light /
+ * live per-element --stamp-sheen). Only plain scalar gain knobs inherit from
+ * :root / .dark / .black / .theme-light.
+ *
+ * `card-sheen` and `glass-sheen` (in paper.css) append these same locally
+ * evaluated lists AFTER their view-response layers, so `cn()` merging a sheen
+ * class with a material class (one winner in `optical-paint`) never drops either
+ * layer. `.paper-note` / `.paper-receipt` / `.photo-frame` append
+ * `--paper-optical-layers` too and share the same local declaration below.
  *
  * Loaded from paper.css (which every consumer imports directly — ZJSearch
  * imports individual token CSS files rather than tokens/index.css). */
 
+@property --stamp-sheen {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 :root {
-  /* Diffuse cotton / ivory reflectance: broad top-left key-light wash, warm
-     amber-soft bounce from the desk, whisper of falloff at bottom-right. */
-  --paper-optical-layers:
-    radial-gradient(
-      115% 95% at 0% 0%,
-      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 34%), transparent) 0%,
-      color-mix(in oklab, var(--accent-soft) 22%, transparent) 36%,
-      transparent 74%
-    ),
-    linear-gradient(
-      315deg,
-      color-mix(in oklab, var(--light-shadow) calc(var(--specular-k, 1) * 3%), transparent) 0%,
-      transparent 34%
-    );
+  /* Matte paper diffuse gains (non-color scalar knobs, per-tier; no var()
+     references so inheritance across scopes is safe). Light paper gets warm
+     cream diffuse bounce (--accent-soft) + a whisper of neutral diffuse lift,
+     never a white-on-white specular dot; dark/black get tiny low-slope gains so
+     static corner-to-body stays within a few RGB levels (<=8) with zero band. */
+  --paper-diffuse-specular: 5%;
+  --paper-warm-alpha: 22%;
+  --paper-shade-alpha: 2.2%;
+}
 
-  /* Refracted glass: grazing-angle studio reflection band across the upper-left
-     pane + warm refractive caustic line along the lower inner rim. Static
-     (safe on text-dense menus & glass forms — hover sheen is separate). */
-  --glass-optical-layers:
-    linear-gradient(
-      118deg,
-      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 20%), transparent) 0%,
-      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 7%), transparent) 24%,
-      transparent 44%
-    ),
-    linear-gradient(
-      to bottom,
-      transparent 87%,
-      color-mix(in oklab, var(--accent-strong) calc(var(--specular-k, 1) * 8%), transparent) 100%
-    );
+.dark {
+  --paper-diffuse-specular: 3%;
+  --paper-warm-alpha: 13%;
+  --paper-shade-alpha: 1.4%;
+}
 
-  /* Burnished gold ink foil: satin specular crest over the upper-left shoulder,
-     rolling into warm physical shadow at the bottom-right rim. Uses universal
-     light/shadow chromaticity so dark tiers get satin light (not dark smudge)
-     and every tier gets deeper shadow at the shadow side. */
-  --ink-stamp-layers:
-    radial-gradient(
-      135% 120% at 22% 0%,
-      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 32%), transparent) 0%,
-      transparent 64%
-    ),
-    linear-gradient(
-      135deg,
-      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 14%), transparent) 0%,
-      transparent 48%,
-      color-mix(in oklab, var(--light-shadow) 15%, transparent) 100%
-    );
+.black {
+  --paper-diffuse-specular: 1.8%;
+  --paper-warm-alpha: 11%;
+  --paper-shade-alpha: 1%;
+}
+
+/* Local light counter-scope: mirrors :root scalar diffuse paper gains inside
+   dark/black pages (layer lists themselves are declared on the host below). */
+.theme-light {
+  --paper-diffuse-specular: 5%;
+  --paper-warm-alpha: 22%;
+  --paper-shade-alpha: 2.2%;
+}
+
+@layer utilities {
+  /* Declared on each element that consumes --paper-optical-layers (paper-optics
+     utility, card-sheen stack, and paper-note / paper-receipt / photo-frame faces
+     in paper.css) — evaluated against the host's own local theme scope. */
+  .paper-optics,
+  .card-sheen,
+  .paper-note,
+  .paper-receipt,
+  .photo-frame {
+    /* Static matte paper optical field: very broad 170% x 155% corner-reflectance
+       wash (smooth 0 / 38% / 66% / 92% eased stops — no Mach band) + warm rag-paper
+       cream bounce + soft bottom-right ambient absorption. Matte cotton, not plastic. */
+    --paper-optical-layers:
+      radial-gradient(
+        170% 155% at 0% 0%,
+        color-mix(in oklab, var(--light-specular) var(--paper-diffuse-specular), transparent) 0%,
+        color-mix(in oklab, var(--light-specular) calc(var(--paper-diffuse-specular) * 0.55), transparent) 38%,
+        color-mix(in oklab, var(--light-specular) calc(var(--paper-diffuse-specular) * 0.2), transparent) 66%,
+        transparent 92%
+      ),
+      linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--accent-soft) var(--paper-warm-alpha), transparent) 0%,
+        color-mix(in oklab, var(--accent-soft) calc(var(--paper-warm-alpha) * 0.5), transparent) 46%,
+        color-mix(in oklab, var(--accent-soft) 0%, transparent) 100%
+      ),
+      linear-gradient(
+        315deg,
+        color-mix(in oklab, var(--light-shadow) var(--paper-shade-alpha), transparent) 0%,
+        color-mix(in oklab, var(--light-shadow) calc(var(--paper-shade-alpha) * 0.45), transparent) 45%,
+        transparent 88%
+      );
+  }
+
+  /* Thin optical glass refraction: a grazing key-light glint hugging the upper-left
+     rim (decays to 0 by 28% — never a milky band across the pane) + a faint neutral
+     back-surface bounce in the bottom-right corner. Colorless room-light glints
+     only: NO --accent-strong bottom caustic (removes dark/black yellow-green rims). */
+  .glass-optics,
+  .glass-sheen {
+    --glass-optical-layers:
+      linear-gradient(
+        122deg,
+        color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 14%), transparent) 0%,
+        color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 4.5%), transparent) 8%,
+        transparent 28%
+      ),
+      radial-gradient(
+        90% 80% at 100% 100%,
+        color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 7%), transparent) 0%,
+        transparent 62%
+      );
+  }
+
+  /* Burnished amber satin action face (`ink-stamp`): satin specular crest over the
+     upper-left shoulder rolling into warm physical shadow at the bottom-right rim.
+     Declared on the .ink-stamp element so var(--stamp-sheen) resolves against that
+     element's live (transitioning) --stamp-sheen value and var(--specular-k)
+     against its local tier. Carbon ink itself stays absorptive; no foil utility. */
+  .ink-stamp {
+    --ink-stamp-layers:
+      radial-gradient(
+        135% 120% at 22% 0%,
+        color-mix(
+            in oklab,
+            var(--light-specular) calc(var(--specular-k, 1) * (32% + var(--stamp-sheen, 0) * 9%)),
+            transparent
+          )
+          0%,
+        transparent 64%
+      ),
+      linear-gradient(
+        135deg,
+        color-mix(
+            in oklab,
+            var(--light-specular) calc(var(--specular-k, 1) * (14% + var(--stamp-sheen, 0) * 5%)),
+            transparent
+          )
+          0%,
+        transparent 48%,
+        color-mix(in oklab, var(--light-shadow) 15%, transparent) 100%
+      );
+  }
 
   /* Recessed field bed: soft inner occlusion along the top lip where the field
-     sits INTO the desk rather than floating above it. */
-  --field-optical-layers: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--light-shadow) calc(var(--specular-k, 1) * 3.5%), transparent) 0%,
-    transparent 28%
-  );
+     sits INTO the desk rather than floating above it. Evaluated locally. */
+  .field-optics {
+    --field-optical-layers: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--light-shadow) calc(var(--specular-k, 1) * 3.5%), transparent) 0%,
+      transparent 28%
+    );
+  }
 }
 
 @utility paper-optics {
@@ -83,6 +177,17 @@
 
 @utility ink-stamp {
   background-image: var(--ink-stamp-layers);
+  transition: --stamp-sheen var(--dur-base) var(--ease-standard);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled):not([aria-disabled="true"]) {
+      --stamp-sheen: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    --stamp-sheen: 0 !important;
+  }
 }
 
 @utility field-optics {

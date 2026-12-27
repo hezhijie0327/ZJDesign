@@ -151,27 +151,29 @@
   }
 
   /* Torn-edge note face: unruled cotton paper by default (rules are opt-in
-     via .paper-note--ruled on STATIC lists only). The clip-path is on this
+     via .paper-note--ruled on STATIC lists only), sharing the static matte
+     --paper-optical-layers field with cards/sheets. The clip-path is on this
      inner face; Tape is always its sibling inside the shared tilt group. */
   .paper-note {
-    background:
-      linear-gradient(135deg, color-mix(in oklab, var(--accent-soft) 26%, transparent), transparent 46%), var(--paper);
+    background-color: var(--paper);
+    background-image: var(--paper-optical-layers);
     clip-path: var(--torn-note-clip);
   }
 
   .paper-note--ruled {
-    background:
-      linear-gradient(135deg, color-mix(in oklab, var(--accent-soft) 22%, transparent), transparent 46%),
+    background-color: var(--paper);
+    background-image:
       repeating-linear-gradient(
         transparent 0 calc(var(--prose-size) * var(--prose-leading) - 1px),
         color-mix(in oklab, var(--line) 70%, transparent) calc(var(--prose-size) * var(--prose-leading) - 1px)
           calc(var(--prose-size) * var(--prose-leading))
       ),
-      var(--paper);
+      var(--paper-optical-layers);
   }
 
   .paper-note--blank {
-    background: var(--paper);
+    background-color: var(--paper);
+    background-image: var(--paper-optical-layers);
   }
 
   /* Washi tape skin (the TAPE fragment pairs geometry classes with it):
@@ -203,11 +205,13 @@
       linear-gradient(135deg, color-mix(in oklab, var(--accent-soft) 55%, var(--paper)), var(--paper) 65%);
   }
 
-  /* Instant-photo frame: thick-bottom paper mat, token radii, φ display slot. */
+  /* Instant-photo frame: thick-bottom paper mat, token radii, φ display slot,
+     same matte cotton optical field under the mat border. */
   .photo-frame {
     border-radius: var(--radius-md);
     border: 1px solid var(--line);
-    background: var(--paper);
+    background-color: var(--paper);
+    background-image: var(--paper-optical-layers);
     padding: 0.375rem 0.375rem 1.75rem;
     box-shadow: var(--shadow-card);
   }
@@ -327,16 +331,38 @@
 }
 
 /* Sawtooth receipt silhouette (pair with an outer .paper-contour wrapper so
-   the drop-shadow follows the sawtooth alpha, never a rectangular box-shadow). */
+   the drop-shadow follows the sawtooth alpha, never a rectangular box-shadow).
+   Shares --paper-optical-layers on the masked face — mask silhouette unchanged. */
 @utility paper-receipt {
   --receipt-tooth: 10px;
   background-color: var(--paper);
+  background-image: var(--paper-optical-layers);
   mask:
     conic-gradient(from 135deg at 50% 0%, #0000 25%, #000 25%) 50% 0% / var(--receipt-tooth)
     calc(var(--receipt-tooth) / 2) repeat-x,
     conic-gradient(from -45deg at 50% 100%, #0000 25%, #000 25%) 50% 100% / var(--receipt-tooth)
     calc(var(--receipt-tooth) / 2) repeat-x,
     linear-gradient(#000 0 0) 50% calc(var(--receipt-tooth) / 2) / 100% calc(100% - var(--receipt-tooth)) no-repeat;
+}
+
+/* Press motion track separation (DESIGN.md §6/§10): mechanical tracks
+   (transform / scale / translate / box-shadow) and chromatic tracks
+   (background-color / border-color / color) never share one `transition-all`
+   or an overshooting spring curve. Colors always interpolate monotonically
+   on --ease-standard over --dur-fast (zero chromatic overshoot / inversion
+   ringing); mechanical scale keeps the gentle --ease-spring detent on release.
+   On :active, `active:dur-press` sets a single --dur-press duration for every
+   track (crisp 93ms press-in); on release each track returns to its own curve. */
+@utility press-motion {
+  transition:
+    transform var(--dur-base) var(--ease-spring),
+    scale var(--dur-base) var(--ease-spring),
+    translate var(--dur-base) var(--ease-spring),
+    box-shadow var(--dur-base) var(--ease-enter),
+    --stamp-sheen var(--dur-base) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
 }
 
 /* Fine-pointer paper lift: clickable content cards rise ≤2px + shadow on
@@ -355,14 +381,19 @@
   }
 }
 
-/* Optical sheen (DESIGN.md §10): pointer-tracked light painted in the host's
-   background-image — ALWAYS behind every child/text node (zero z-index or
-   overlay hacks). --sheen-alpha interpolates the hover fade; --spot-x / --spot-y
-   come from usePointerSheen (defaults give a calm top bloom without the hook).
-   card-sheen = warm amber/paper reflection on opaque interactive cards;
-   glass-sheen = optical refraction highlight on floating glass chrome.
-   Both scale --light-specular by --specular-k so dark/OLED light text never washes
-   out inside a pure-white hotspot; the warm --accent-soft bloom carries the glow. */
+/* View-dependent optical sheen (DESIGN.md §10): the environmental key light
+   stays fixed at top-left (~135°); the pointer moves the OBSERVER, not the sun.
+   Painted in the host's background-image — ALWAYS behind every child/text node
+   (zero z-index or pseudo-element overlays, never intercepts pointer input).
+   usePointerSheen drives --spot-x / --spot-y (smoothed local px locus) and
+   --view-x / --view-y (normalized -1..1 observer offset across the surface) and
+   sets data-sheen="active" only while a fine pointer is actively over a WIRED
+   element. Unwired card-sheen / glass-sheen elements NEVER get data-sheen, so
+   --sheen-alpha stays 0 and they show their static material layers alone — never
+   a fake default-position hotspot on :hover. On leave, data-sheen clears and
+   --sheen-alpha fades to 0 at the resting spot over the static base layers.
+   Both utilities scale --light-specular by --specular-k so dark/OLED light text
+   keeps AA contrast behind the restrained glint + warm --accent-soft bloom. */
 @property --sheen-alpha {
   syntax: "<number>";
   inherits: false;
@@ -373,28 +404,33 @@
   --sheen-alpha: 0;
   background-image:
     radial-gradient(
-      120px circle at var(--spot-x, 35%) var(--spot-y, 25%),
-      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * var(--sheen-alpha, 0) * 18%), transparent)
+      135% 115% at calc(26% + var(--view-x, 0) * 14%) calc(16% + var(--view-y, 0) * 14%),
+      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * var(--sheen-alpha, 0) * 10%), transparent)
         0%,
-      transparent 68%
+      color-mix(in oklab, var(--accent-soft) calc(var(--sheen-alpha, 0) * 18%), transparent) 44%,
+      transparent 78%
     ),
     radial-gradient(
-      320px circle at var(--spot-x, 35%) var(--spot-y, 25%),
-      color-mix(in oklab, var(--accent-soft) calc(var(--sheen-alpha, 0) * 58%), transparent) 0%,
-      color-mix(in oklab, var(--accent-soft) calc(var(--sheen-alpha, 0) * 40%), transparent) 48%,
-      transparent 80%
+      170px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * var(--sheen-alpha, 0) * 5%), transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      color-mix(in oklab, var(--accent-soft) calc(var(--sheen-alpha, 0) * 32%), transparent) 0%,
+      transparent 82%
     ),
     var(--paper-optical-layers);
   transition:
     --sheen-alpha var(--dur-base) var(--ease-standard),
-    background-color var(--dur-base) var(--ease-enter),
-    border-color var(--dur-base) var(--ease-enter),
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
     box-shadow var(--dur-base) var(--ease-enter),
-    color var(--dur-base) var(--ease-enter),
+    color var(--dur-fast) var(--ease-standard),
     transform var(--dur-base) var(--ease-spring);
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover {
+    &[data-sheen="active"] {
       --sheen-alpha: 1;
     }
   }
@@ -407,29 +443,29 @@
 @utility glass-sheen {
   --sheen-alpha: 0;
   background-image:
-    radial-gradient(
-      100px circle at var(--spot-x, 30%) var(--spot-y, 15%),
-      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * var(--sheen-alpha, 0) * 12%), transparent)
-        0%,
-      transparent 70%
+    linear-gradient(
+      calc(115deg + var(--view-x, 0) * 10deg),
+      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * var(--sheen-alpha, 0) * 8%), transparent) 0%,
+      transparent 58%
     ),
     radial-gradient(
-      280px circle at var(--spot-x, 30%) var(--spot-y, 15%),
-      color-mix(in oklab, var(--accent-soft) calc(var(--sheen-alpha, 0) * 52%), transparent) 0%,
-      color-mix(in oklab, var(--accent-soft) calc(var(--sheen-alpha, 0) * 34%), transparent) 56%,
-      transparent 84%
+      520px 160px at calc(var(--spot-x, 50%) + var(--view-x, 0) * 12px)
+        calc(var(--spot-y, 30%) + var(--view-y, 0) * 8px),
+      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * var(--sheen-alpha, 0) * 8%), transparent) 0%,
+      color-mix(in oklab, var(--accent-soft) calc(var(--sheen-alpha, 0) * 20%), transparent) 45%,
+      transparent 80%
     ),
     var(--glass-optical-layers);
   transition:
     --sheen-alpha var(--dur-base) var(--ease-standard),
-    background-color var(--dur-base) var(--ease-enter),
-    border-color var(--dur-base) var(--ease-enter),
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
     box-shadow var(--dur-base) var(--ease-enter),
-    color var(--dur-base) var(--ease-enter),
+    color var(--dur-fast) var(--ease-standard),
     transform var(--dur-base) var(--ease-spring);
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover {
+    &[data-sheen="active"] {
       --sheen-alpha: 1;
     }
   }
@@ -440,8 +476,8 @@
 }
 
 @layer utilities {
-  html[data-motion="off"] .card-sheen:hover,
-  html[data-motion="off"] .glass-sheen:hover {
+  html[data-motion="off"] .card-sheen,
+  html[data-motion="off"] .glass-sheen {
     --sheen-alpha: 0;
   }
 }

@@ -24,6 +24,7 @@ export function SpotlightCard({ children, className, onClick, href }: SpotlightC
       <BareLink
         className={cn(CARD_SHEEN, "relative block overflow-hidden", className)}
         href={href}
+        onPointerLeave={sheen.onPointerLeave}
         onPointerMove={sheen.onPointerMove}
       >
         {children}
@@ -35,6 +36,7 @@ export function SpotlightCard({ children, className, onClick, href }: SpotlightC
       <Button
         className={cn(CARD_SHEEN, "relative block w-full overflow-hidden text-start", className)}
         onClick={onClick}
+        onPointerLeave={sheen.onPointerLeave}
         onPointerMove={sheen.onPointerMove}
         variant="bare"
       >

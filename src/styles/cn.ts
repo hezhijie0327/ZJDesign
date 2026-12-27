@@ -34,7 +34,9 @@ const twMerge = extendTailwindMerge<"optical-paint">({
       ease: [{ ease: EASE_VOICES }],
       // Custom material utilities must merge with Tailwind's built-ins
       // (backdrop-blur-none overrides backdrop-blur-glass; shadow-none
-      // overrides shadow-glass; one enter/exit animation class at a time).
+      // overrides shadow-glass; one enter/exit animation class at a time;
+      // transition-colors/shadow overrides the shared press-motion track list).
+      transition: ["press-motion"],
       "backdrop-blur": ["backdrop-blur-glass", "backdrop-blur-scrim"],
       shadow: [
         "shadow-card",

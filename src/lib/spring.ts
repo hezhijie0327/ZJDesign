@@ -21,7 +21,8 @@ export interface SpringConfig {
   dampingRatio: number;
 }
 
-/** Material spring voices — none rubbery (overshoot stays within ~1.5% on release). */
+/** Material spring voices — optical `light` is critically damped (zero overshoot);
+ *  mechanical voices stay within ~1.6% gentle detent overshoot. */
 export const SPRING_PRESETS: Record<"press" | "settle" | "lift" | "light" | "boundary", SpringConfig> = {
   /** Ink stamp: crisp press-in / mechanical detent release (~1.1% overshoot). */
   press: { stiffness: 540, mass: 1, dampingRatio: 0.8 },
@@ -29,8 +30,8 @@ export const SPRING_PRESETS: Record<"press" | "settle" | "lift" | "light" | "bou
   settle: { stiffness: 360, mass: 1, dampingRatio: 0.88 },
   /** Opaque paper lift: weighted settle without squash (~1.6% overshoot). */
   lift: { stiffness: 280, mass: 1, dampingRatio: 0.8 },
-  /** Optical light / specular spot: smooth inertia that glides to rest (<0.05% overshoot). */
-  light: { stiffness: 240, mass: 1, dampingRatio: 0.94 },
+  /** Optical observer/view response: critically damped (ζ = 1, zero overshoot). */
+  light: { stiffness: 1080, mass: 1, dampingRatio: 1 },
   /** Boundary rubber-band return (rubber-sheet resistance settles into the stop). */
   boundary: { stiffness: 420, mass: 1, dampingRatio: 0.8 },
 };
@@ -138,6 +139,78 @@ export function createSpring(initial: number, config: SpringConfig = SPRING_PRES
       }
       x = next.value;
       v = next.velocity;
+      return { value: x, velocity: v, settled: false };
+    },
+  };
+}
+
+/** Optical light tracking spring (SPRING_PRESETS.light, critically damped ζ=1):
+ *  1. Critically damped closed-form step toward `target` via `solveSpring`.
+ *  2. Max-lag leash (`maxLag`, default 22px < 32px budget) enforced in `set` as well
+ *     as `advance`: the optical locus never trails (or leads) the pointer by more
+ *     than `maxLag`, even between rAF ticks during an arbitrarily fast sweep.
+ *  3. Critical non-overshoot velocity governor: for critical damping ζ=1, motion
+ *     toward target never crosses target while `|v| <= ω0 * |target - x|`. Keeping
+ *     velocity consistent with actual displacement and bounded by that invariant
+ *     guarantees ZERO overshoot for every dt and velocity history while gliding
+ *     from the leashed offset to exact convergence in ~150–170ms after stop. */
+export function createLightSpring(initial = 0, precision = 0.4, maxLag = 22): Spring {
+  let x = initial;
+  let v = 0;
+  let target = initial;
+  const config = SPRING_PRESETS.light;
+  const omega0 = Math.sqrt(config.stiffness / config.mass);
+  const restSpeed = precision * 24;
+
+  const applyLeash = (value: number) => {
+    if (value < target - maxLag) return target - maxLag;
+    if (value > target + maxLag) return target + maxLag;
+    return value;
+  };
+
+  return {
+    set(nextTarget: number) {
+      target = nextTarget;
+      x = applyLeash(x);
+    },
+    target: () => target,
+    value: () => x,
+    velocity: () => v,
+    snap(nextValue: number) {
+      x = nextValue;
+      target = nextValue;
+      v = 0;
+    },
+    impulse(deltaVelocity: number) {
+      v += deltaVelocity;
+    },
+    advance(dtMs: number): SpringStep {
+      if (dtMs <= 0) {
+        return { value: x, velocity: v, settled: x === target && v === 0 };
+      }
+      const prevX = x;
+      const next = solveSpring(x, v, target, dtMs, config);
+      let nx = applyLeash(next.value);
+      let nv: number;
+
+      // Never step across the target in one frame relative to this step's origin.
+      if ((target - prevX > 0 && nx > target) || (target - prevX < 0 && nx < target)) {
+        nx = target;
+        nv = 0;
+      } else {
+        // Velocity consistent with actual position displacement, bounded by the
+        // critically damped non-overshoot invariant ω0 * remainingDistance.
+        const limit = omega0 * Math.abs(target - nx);
+        nv = Math.min(Math.max((nx - prevX) / (dtMs / 1000), -limit), limit);
+      }
+
+      if (Math.abs(nx - target) <= precision && Math.abs(nv) <= restSpeed) {
+        x = target;
+        v = 0;
+        return { value: x, velocity: v, settled: true };
+      }
+      x = nx;
+      v = nv;
       return { value: x, velocity: v, settled: false };
     },
   };

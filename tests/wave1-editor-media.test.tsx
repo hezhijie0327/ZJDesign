@@ -147,7 +147,8 @@ describe("TipTap view menus & toolbar", () => {
       const bold = screen.getByRole("button", { name: "Bold" });
       expect(bold.getAttribute("aria-pressed")).toBe("false");
       expect(bold.className).toContain("active:scale-[0.975]");
-      expect(bold.className).toContain("dur-base");
+      expect(bold.className).toContain("press-motion");
+      expect(bold.className).toContain("active:dur-press");
       expectNoRawMotionClasses(bold);
       const bar = screen.getByRole("toolbar");
       expect(bar.className).toContain("bg-surface");

@@ -16,10 +16,12 @@ import { cn } from "./cn.ts";
 /* ── Family fragments ────────────────────────────────────────────────────── */
 
 /** The ink stamp press: `active:scale-[0.975]` compressed on `--dur-press`
- *  (93ms) down with `transition-all`, released on the gentle `--ease-spring`
- *  (`--dur-base` 243ms). Shared by BTN_*, ICON_BTN and interactive CHIP_* —
- *  never `transition-colors` alone with a scale class. */
-export const PRESS = "transition-all dur-base ease-spring active:scale-[0.975] active:dur-press";
+ *  (93ms) down, released on the gentle mechanical `--ease-spring` (`--dur-base`
+ *  243ms). `press-motion` separates mechanical tracks (transform / scale /
+ *  translate / box-shadow) from chromatic tracks (background-color / border-color
+ *  / color on `--dur-fast` `--ease-standard` — never `transition-all` or spring
+ *  overshoot on colors). Shared by BTN_*, ICON_BTN and interactive CHIP_*. */
+export const PRESS = "press-motion active:scale-[0.975] active:dur-press";
 
 /** Round icon button (shared by navigation bar / footer / action areas);
  *  `shrink-0` keeps the 36px circle from squashing in tight flex toolbars. */
@@ -57,9 +59,12 @@ export const DIVIDE_LIST = "divide-y divide-line/70";
 export const LIST_ROW =
   "group flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-surface-2 sm:gap-6 sm:px-6";
 
-/** Primary action button (gold pill) */
+/** Primary action button (amber satin stamp): hover LIFTS (`-translate-y-px` +
+ *  `shadow-pop` + brighter `ink-stamp` satin crest on the same `bg-accent-strong`,
+ *  never darkens like a press); active PRESSES (`scale(.975)`, `translate-y-0`,
+ *  inset `shadow-pressed` — outer lift shadow collapses). */
 export const BTN_PRIMARY = cn(
-  "ink-stamp inline-flex h-10 items-center justify-center gap-2 rounded-full bg-accent-strong px-5 text-sm font-semibold text-accent-contrast shadow-card hover:bg-accent-strong-hover hover:shadow-pop disabled:pointer-events-none disabled:opacity-50",
+  "ink-stamp inline-flex h-10 items-center justify-center gap-2 rounded-full bg-accent-strong px-5 text-sm font-semibold text-accent-contrast shadow-card hover:-translate-y-px hover:shadow-pop active:translate-y-0 active:shadow-pressed disabled:pointer-events-none disabled:opacity-50",
   PRESS,
 );
 
@@ -124,11 +129,10 @@ export const INPUT_INVALID = "border-danger/60";
 /** Floating panel (canvas chrome / overlay panels): tighter radius + pop shadow */
 export const PANEL = "rounded-panel border border-line bg-surface shadow-pop";
 
-/** The glass material (DESIGN.md §10): the floating-chrome shell —
- *  translucent surface + blur + hairline + pop shadow. Chrome floats
- *  ABOVE the content; content never rides glass. The blur stays the
- *  backdrop-blur-md utility at the call site when the shell composes
- *  further classes. */
+/** The glass material (DESIGN.md §10): the normal floating-chrome shell —
+ *  thinner translucent surface (`--glass-bg` 70% surface) + optical refraction
+ *  blur (`backdrop-blur-glass` 0.75rem) + hairline + neutral-rim `shadow-glass`.
+ *  Chrome floats ABOVE the content; content never rides glass. */
 export const GLASS =
   "glass-optics border border-glass-line bg-glass shadow-glass backdrop-blur-glass backdrop-saturate-125";
 
@@ -136,13 +140,18 @@ export const GLASS =
 export const GLASS_STRONG =
   "glass-optics border border-glass-line bg-glass-strong shadow-glass backdrop-blur-glass backdrop-saturate-125";
 
-/** Floating glass chrome with optical refraction sheen (no lift/transform of its own). */
-export const GLASS_SHEEN = cn(GLASS, "glass-sheen");
+/** Floating glass chrome with view-dependent refraction sheen (no lift/transform
+ *  of its own). Sits on `GLASS_STRONG` because its wired carrier is NavBar
+ *  (navigation labels need text-dense glass legibility). */
+export const GLASS_SHEEN = cn(GLASS_STRONG, "glass-sheen");
 
-/** Floating glass icon disc over media or stage: 92% frosted surface, top
- *  specular bevel, gold-stamp hover; stays legible on bright or dark pixels. */
-export const GLASS_ICON_BTN =
-  "grid size-9 place-items-center rounded-full border border-glass-line bg-glass-strong text-ink shadow-glass backdrop-blur-glass backdrop-saturate-125 transition-all dur-base ease-spring hover:bg-accent-strong hover:text-accent-contrast active:scale-[0.975] active:dur-press disabled:pointer-events-none disabled:opacity-40";
+/** Floating glass icon disc over media or stage: 92% strong glass + canonical
+ *  static `glass-optics` refraction, amber-tinted tonal hover (text-ink →
+ *  text-accent + warm rim — never inverts fg/bg contrast). */
+export const GLASS_ICON_BTN = cn(
+  "glass-optics grid size-9 place-items-center rounded-full border border-glass-line bg-glass-strong text-ink shadow-glass backdrop-blur-glass backdrop-saturate-125 hover:border-accent-strong/60 hover:text-accent disabled:pointer-events-none disabled:opacity-40",
+  PRESS,
+);
 
 /** Tape (paper-feel decoration): a translucent gold rectangle pressed over
  *  the paper edge; positioning / rotation / opacity come from the caller or
@@ -429,9 +438,11 @@ export const CHIP_SOLID = cn(
   PRESS,
 );
 
-/** The destructive confirm pill: the solid-danger sibling of CHIP_SOLID. */
+/** The destructive confirm pill: the solid-danger sibling of CHIP_SOLID.
+ *  Hover stays in the solid-danger contrast family (`bg-danger` + `text-on-danger`
+ *  unchanged, `on-danger` inner-tint border rim) — never inverts to soft danger. */
 export const CHIP_DANGER = cn(
-  "inline-flex items-center gap-1.5 rounded-full bg-danger px-4 py-1.5 text-control font-medium text-on-danger hover:bg-danger-soft hover:text-danger disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center gap-1.5 rounded-full border border-transparent bg-danger px-4 py-1.5 text-control font-medium text-on-danger hover:border-on-danger/40 disabled:pointer-events-none disabled:opacity-50",
   PRESS,
 );
 
@@ -441,9 +452,11 @@ export const CHIP_ACCENT =
   "inline-flex items-center gap-1.5 rounded-full border border-accent-strong/40 bg-accent-soft px-3 py-1.5 text-control font-medium text-accent transition-colors hover:text-accent-hover";
 
 /** Soft accent action pill without the ring (empty-state actions, card
- *  download chips); hover deepens to the accent-strong fill. */
-export const CHIP_ACCENT_SOFT =
-  "inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 text-control font-medium text-accent transition-all active:scale-[0.97] hover:bg-accent-strong hover:text-accent-contrast";
+ *  download chips); tonal hover deepens amber text within `accent-soft`. */
+export const CHIP_ACCENT_SOFT = cn(
+  "inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 text-control font-medium text-accent hover:text-accent-hover hover:shadow-card",
+  PRESS,
+);
 
 /** Corner badge over media (duration / filesize): the 12px meta floor on a
  *  fixed-dark scrim, tabular numerals so grid rows align. */
@@ -679,11 +692,13 @@ export const CITE_CHIP_PHANTOM =
 export const SEGMENT_TOUCH_SM =
   "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-control transition-colors";
 
-/** Destructive action button: the danger sibling of BTN_OUTLINE — the
- *  outlined pill on the danger ground (h-10 control tier, like
- *  BTN_PRIMARY/OUTLINE/GHOST). */
+/** Destructive action button: soft cinnabar ground + danger text (h-10 tier).
+ *  Hover stays in one contrast family (`bg-danger-soft` + `text-danger` held
+ *  constant ≥4.5:1 on every interpolated frame) while the cinnabar border
+ *  deepens from /50 to solid and a contact shadow grounds the pill — never
+ *  animates foreground/background inversion through unreadable frames. */
 export const BTN_DANGER = cn(
-  "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-danger/50 bg-danger-soft px-5 text-sm font-medium text-danger hover:bg-danger hover:text-on-danger disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-danger/50 bg-danger-soft px-5 text-sm font-medium text-danger hover:border-danger hover:shadow-card active:border-danger active:shadow-pressed disabled:pointer-events-none disabled:opacity-50",
   PRESS,
 );
 
@@ -700,7 +715,10 @@ export const SWITCH_TRACK =
 export const SWITCH_THUMB =
   "size-5 rounded-full bg-switch-thumb shadow-switch-thumb ring-1 ring-inset ring-line/60 transition-transform dur-base ease-spring";
 
-/** Solid gold ink-stamp icon disc (Button/IconButton primary face — Send, play,
- *  gold submit circle). Size comes from IconButton size axis (size-9 default). */
-export const ICON_BTN_PRIMARY =
-  "grid shrink-0 place-items-center rounded-full ink-stamp bg-accent-strong text-accent-contrast shadow-card transition-all dur-base ease-spring hover:bg-accent-strong-hover hover:shadow-pop active:scale-[0.975] active:dur-press disabled:pointer-events-none disabled:opacity-40";
+/** Solid amber ink-stamp icon disc (Button/IconButton primary face — Send, play,
+ *  gold submit circle). Size comes from IconButton size axis (size-9 default).
+ *  Same hover-lift vs active-press separation as BTN_PRIMARY. */
+export const ICON_BTN_PRIMARY = cn(
+  "grid shrink-0 place-items-center rounded-full ink-stamp bg-accent-strong text-accent-contrast shadow-card hover:-translate-y-px hover:shadow-pop active:translate-y-0 active:shadow-pressed disabled:pointer-events-none disabled:opacity-40",
+  PRESS,
+);
