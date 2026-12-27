@@ -862,7 +862,9 @@ export function AiRunFooterDemo() {
                 </button>
               ))}
             </div>
-            <AiRunFooter finish={view.finish} haltReason={view.haltReason} model={view.model} usage={view.usage} />
+            <div className="w-full max-w-full overflow-x-auto">
+              <AiRunFooter finish={view.finish} haltReason={view.haltReason} model={view.model} usage={view.usage} />
+            </div>
           </DemoRow>
         </DemoCard>
       }

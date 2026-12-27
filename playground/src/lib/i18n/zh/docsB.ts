@@ -2390,4 +2390,10 @@ export const zhDocsB = {
   "demo.docsB.ftRelTouchpad": "FloatingTouchpad 内部使用的 Touchpad 手势面板本体、手势阈值与 TouchpadEvent 契约。",
   "demo.docsB.ftRelKeyboard": "共享 useFloatingWindow 定位/拖拽机制的配套屏幕 HID 键盘窗口 VirtualKeyboard。",
   "demo.docsB.ftRelKeycap": "在键盘与触控板浮窗搭配使用时，VirtualKeyboard 内部使用的物理 HID 键帽 Keycap。",
+  "demo.docsB.arfBehNarrowOutcome":
+    "窄屏横向溢出约束（真实浏览器 320px 实测发现）：UsageFooter 把右侧结果徽章放在左侧指标 overflow-x-auto 滚动区之外 —— outcome 是根节点 'flex w-full min-w-0 flex-nowrap items-center justify-between gap-3' 内的 <span class='inline-flex min-h-6 shrink-0 ...'>。英文 ai_finish_length（约 52 字符）渲染约 347px 宽且 shrink-0 不换行的徽章。AiRunFooterProps 没有 className 属性（不向 UsageFooter 转发 className），因此在约 220px 宽的手机卡片内 finish='length' 默认会把页面撑出横向滚动！宿主解决办法：在外层包一个 <div className='overflow-x-auto'>（或给更宽轨道）—— Playground 的演示与 finish 示例均这样包裹，320px 下点 'truncated' 也不会撑宽 documentElement。",
+  "demo.docsB.ufBehOutcomeNowrap":
+    "左侧滚动区与右侧结果徽章的不对称布局：左组（model + segments + halt）放在 'flex min-w-0 flex-1 basis-0 flex-nowrap items-center gap-x-3 overflow-x-auto overscroll-contain whitespace-nowrap' 容器里并带 SCROLLBAR_NONE（隐藏滚动条）—— 它在内部横向滚动绝不撑宽页面。右侧 outcome 徽章位于该滚动区外部，带 shrink-0 且无截断。UsageFooter 本身接受 className（合并在根节点 flex-nowrap 之后），因此窄屏长 outcome 文案可传 className='flex-wrap'（cn 合并会用 flex-wrap 替换 flex-nowrap）或外层包 overflow-x-auto。注意 AiRunFooter 不暴露 className —— 请在 AiRunFooter 外部包裹。",
+  "demo.docsB.tabsBehNarrowScroll":
+    "窄屏外壳换行与滚动差异：Tabs.tsx 的 shellClass 对 'touch' 用 cn(TABLIST, className)，TABLIST = 'flex flex-wrap gap-1.5 ...'（窄屏整格换行）；而 'pill' 是 cn('flex shrink-0 items-center gap-2', className)、'underline' 是 cn('flex shrink-0 items-center', className) —— underline 与 pill 默认既没有 flex-wrap 也没有 overflow-x，多个不收缩的标签文字在 320px 手机上会顶出页面级横向滚动（英文 Results/Images/Knowledge 胶囊行在 262px 卡身内溢出约 6px）。通过 className 解决（经 cn 合并）：传 className='max-w-full overflow-x-auto' —— 同时还能接通 Tabs 内置的选中项滚动跟随（选中变化 effect 从 row 自身向上找 overflowX 为 auto/scroll 的滚动容器并 scrollBy 把选中项滚入视野）—— 或传 className='flex-wrap'。",
 } satisfies Partial<Record<StringKey, string>>;

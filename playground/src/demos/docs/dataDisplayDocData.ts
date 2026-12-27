@@ -434,7 +434,13 @@ export const usageFooterDocData: DemoDocData = {
     ],
     inheritanceKeys: ["demo.docsB.ufInheritClass"],
   },
-  behavior: ["demo.docsB.ufBehScoller", "demo.docsB.ufBehTones", "demo.docsB.ufBehFormat", "demo.docsB.ufBehAdapter"],
+  behavior: [
+    "demo.docsB.ufBehScoller",
+    "demo.docsB.ufBehTones",
+    "demo.docsB.ufBehFormat",
+    "demo.docsB.ufBehAdapter",
+    "demo.docsB.ufBehOutcomeNowrap",
+  ],
   materials: {
     summaryKey: "demo.docsB.ufMatSummary",
     items: [

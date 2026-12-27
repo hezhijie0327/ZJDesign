@@ -305,6 +305,7 @@ export const tabsDocData: DemoDocData = {
     "demo.docsB.tabsBehControls",
     "demo.docsB.tabsBehReveal",
     "demo.docsB.tabsBehTabButton",
+    "demo.docsB.tabsBehNarrowScroll",
   ],
   materials: {
     summaryKey: "demo.docsB.tabsMatSummary",

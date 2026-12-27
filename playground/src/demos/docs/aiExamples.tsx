@@ -204,7 +204,7 @@ export const aiRunFooterExamples: readonly DemoDocExample[] = [
 
 export function AiRunFooterFinishOutcomes() {
   return (
-    <div className="w-full max-w-full space-y-4">
+    <div className="w-full max-w-full space-y-4 overflow-x-auto">
       <AiRunFooter
         finish="stop"
         model="glm-5.3-flash"
@@ -221,7 +221,7 @@ export function AiRunFooterFinishOutcomes() {
 }
 `,
     specimen: (
-      <div className="w-full max-w-full space-y-4">
+      <div className="w-full max-w-full space-y-4 overflow-x-auto">
         <AiRunFooter
           finish="stop"
           model="glm-5.3-flash"

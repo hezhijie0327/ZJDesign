@@ -511,10 +511,23 @@ export function TabsDemo() {
         <DemoCard>
           <div className="space-y-4">
             <DemoRow label={t("demo.display.rowTabUnderline")}>
-              <Tabs ariaLabel="Demo tabs" onSelect={setTab} selected={tab} tabs={tabs} />
+              <Tabs
+                ariaLabel="Demo tabs"
+                className="max-w-full overflow-x-auto"
+                onSelect={setTab}
+                selected={tab}
+                tabs={tabs}
+              />
             </DemoRow>
             <DemoRow label={t("demo.display.rowTabPill")}>
-              <Tabs ariaLabel="Demo pill tabs" onSelect={setTab} selected={tab} tabs={tabs} variant="pill" />
+              <Tabs
+                ariaLabel="Demo pill tabs"
+                className="max-w-full overflow-x-auto"
+                onSelect={setTab}
+                selected={tab}
+                tabs={tabs}
+                variant="pill"
+              />
             </DemoRow>
             <DemoRow label={t("demo.display.rowTabTouch")}>
               <Tabs

@@ -184,6 +184,7 @@ export const aiRunFooterDocData: DemoDocData = {
     "demo.docsB.arfBehSegments",
     "demo.docsB.arfTypesUsage",
     "demo.docsB.arfBehAdapterOnly",
+    "demo.docsB.arfBehNarrowOutcome",
   ],
   related: [
     { route: "feedback/usage-footer", label: "UsageFooter", noteKey: "demo.docsB.arfRelUsageFooter" },
