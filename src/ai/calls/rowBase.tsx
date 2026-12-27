@@ -8,7 +8,7 @@ import { Citation } from "../../elements/Citation/Citation.tsx";
 import { CopyButton } from "../../elements/CopyButton/CopyButton.tsx";
 import { Snippet } from "../../elements/Snippet/Snippet.tsx";
 import { useZjT } from "../../i18n/context.tsx";
-import { escapeHtml } from "../../markdown/escapeHtml.ts";
+import { escapeHtml } from "../../lib/escapeHtml.ts";
 import { Markdown } from "../../markdown/Markdown.tsx";
 import { cn } from "../../styles/cn.ts";
 import { READ_PANE } from "../../styles/fragments.ts";

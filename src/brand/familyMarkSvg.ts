@@ -1,4 +1,4 @@
-import { escapeHtml } from "../markdown/escapeHtml.ts";
+import { escapeHtml } from "../lib/escapeHtml.ts";
 import type { FamilyMarkKey, FamilyMarkShape } from "./familyMarks.ts";
 import { FAMILY_MARK_COLORS, FAMILY_MARK_DOT, FAMILY_MARKS } from "./familyMarks.ts";
 

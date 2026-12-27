@@ -1,4 +1,4 @@
-import { escapeHtml } from "./escapeHtml.ts";
+import { escapeHtml } from "../lib/escapeHtml.ts";
 import { CODE_LANGS, SHIKI_DARK, SHIKI_LIGHT } from "./shikiThemes.ts";
 
 /** WCAG high-contrast dual themes for build-time / static Shiki highlighting

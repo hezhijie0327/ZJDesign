@@ -1,5 +1,8 @@
 /** matter tier of the component tree — explicit physical exports. */
 
+export { useMapZoom } from "../hooks/useMapZoom.ts";
+export type { MapApi, MapControllerOptions } from "../lib/mapController.ts";
+export { attachMapController } from "../lib/mapController.ts";
 export type { AgendaCardProps, AgendaSlot } from "./AgendaCard/AgendaCard.tsx";
 export { AgendaCard } from "./AgendaCard/AgendaCard.tsx";
 export { AgentSkillCard, type AgentSkillCardProps } from "./AgentSkillCard/AgentSkillCard.tsx";
@@ -87,9 +90,6 @@ export { LabelWithKey, type LabelWithKeyProps } from "./LabelWithKey/LabelWithKe
 export type { LockScreenLabels, LockScreenProps } from "./LockScreen/LockScreen.tsx";
 export { LockScreen } from "./LockScreen/LockScreen.tsx";
 export { LogoMarquee, type LogoMarqueeProps } from "./LogoMarquee/LogoMarquee.tsx";
-export type { MapApi, MapControllerOptions } from "./MapShowcase/mapController.ts";
-export { attachMapController } from "./MapShowcase/mapController.ts";
-export { useMapZoom } from "./MapShowcase/useMapZoom.ts";
 export type { NotFoundProps } from "./NotFound/NotFound.tsx";
 export { NotFound } from "./NotFound/NotFound.tsx";
 export { PageSkeleton, type PageSkeletonProps } from "./PageSkeleton/PageSkeleton.tsx";

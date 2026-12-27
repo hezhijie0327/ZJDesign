@@ -13,9 +13,8 @@ import { Marp } from "@marp-team/marp-core";
 import { mark } from "@mdit/plugin-mark";
 import { tasklist } from "@mdit/plugin-tasklist";
 import markdownItDeflist from "markdown-it-deflist";
-
+import { decodeEntities, escapeAttr, escapeHtml } from "../lib/escapeHtml.ts";
 import { deckCallouts } from "./deckCallouts.ts";
-import { decodeEntities, escapeAttr, escapeHtml } from "./escapeHtml.ts";
 import { MARP_THEME_CSS } from "./marp-theme.ts";
 import { translateFlowToMermaid, translateSequenceToMermaid } from "./plugins.ts";
 

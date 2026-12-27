@@ -1,4 +1,5 @@
 export { computeRevealCount, STREAM_REVEAL, useStreamReveal } from "../hooks/useStreamReveal.ts";
+export { decodeEntities, escapeAttr, escapeHtml } from "../lib/escapeHtml.ts";
 export type { StreamBlockCache } from "./blockCache.ts";
 export { createStreamBlockCache, useIncrementalBlocks } from "./blockCache.ts";
 export type { StreamBlock } from "./blockSplit.ts";
@@ -6,7 +7,6 @@ export { splitBlocks } from "./blockSplit.ts";
 export type { CodeCardProps } from "./CodeCard.tsx";
 export { CodeCard } from "./CodeCard.tsx";
 export { deckCallouts } from "./deckCallouts.ts";
-export { decodeEntities, escapeAttr, escapeHtml } from "./escapeHtml.ts";
 export type { GeoBlockProps } from "./GeoBlock.tsx";
 export { GeoBlock } from "./GeoBlock.tsx";
 export { ensureKatexStyles } from "./katex.ts";

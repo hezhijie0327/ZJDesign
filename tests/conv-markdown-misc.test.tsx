@@ -10,14 +10,14 @@ import { OgCard } from "../src/brand/OgCard.tsx";
 import { ensureDeckHostCss, HOST_CSS } from "../src/deck/DeckPlayerChrome.tsx";
 import { DeckViewer } from "../src/deck/DeckViewer.tsx";
 import { LocaleProvider } from "../src/i18n/context.tsx";
+import { escapeHtml as markdownEscapeHtml } from "../src/lib/escapeHtml.ts";
 import { CodeCard } from "../src/markdown/CodeCard.tsx";
-import { escapeHtml as markdownEscapeHtml } from "../src/markdown/escapeHtml.ts";
 import { Markdown } from "../src/markdown/Markdown.tsx";
 import { inlineMdHtml, MD } from "../src/markdown/md.ts";
 import { Prose } from "../src/markdown/Prose.tsx";
 import { Streamdown } from "../src/markdown/Streamdown.tsx";
 import { extractToc } from "../src/markdown/slug.ts";
-import { escapeHtml as printEscapeHtml } from "../src/print/print.ts";
+import { escapeHtml as printEscapeHtml } from "../src/print/index.ts";
 import { CHAT_INLINE_LINK } from "../src/styles/fragments.ts";
 
 afterEach(() => {
