@@ -649,14 +649,14 @@ export function PostNavDemo() {
       playground={
         <DemoCard>
           <PostNav
-            hrefBase="#/display/"
+            hrefBase="#/navigation/"
             labels={{
               nav: t("demo.display.postNav"),
               prev: t("demo.display.postNavPrev"),
               next: t("demo.display.postNavNext"),
             }}
-            next={{ slug: "postnav-demo-next", title: t("demo.display.postNavNextTitle") }}
-            prev={{ slug: "postnav-demo-prev", title: t("demo.display.postNavPrevTitle") }}
+            next={{ slug: "mobile-menu", title: t("demo.display.postNavNextTitle") }}
+            prev={{ slug: "tabs", title: t("demo.display.postNavPrevTitle") }}
           />
         </DemoCard>
       }
@@ -1058,7 +1058,7 @@ export function BareLinkDemo() {
             <p>
               <BareLink
                 className="text-accent underline decoration-line underline-offset-2 transition-colors hover:decoration-accent"
-                href="#/display/"
+                href="#/feedback/bare-link"
               >
                 {t("demo.display.bareLinkPlain")}
               </BareLink>{" "}
@@ -1069,7 +1069,7 @@ export function BareLinkDemo() {
               <BareLink
                 ariaCurrent="page"
                 className="transition-colors hover:text-accent"
-                href="#/display/"
+                href="#/feedback/bare-link"
                 onClick={() => {
                   toast(t("demo.display.bareLinkToast"));
                 }}

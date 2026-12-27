@@ -549,7 +549,7 @@ function SignInDemoContent() {
       </div>
       <SignInDialog
         brand="ZJDesign"
-        ctaHref="#/overlay/signIn"
+        ctaHref="#/feedback/signIn"
         ctaLabel={t("signIn.submit")}
         description={t("signIn.ssoDesc")}
         onClose={() => setOpen(null)}

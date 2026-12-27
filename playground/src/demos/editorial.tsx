@@ -55,17 +55,17 @@ export function PostListDemo() {
           <div className="space-y-6">
             <DemoRow label="BackLink / TagList / ViewAllLink">
               <div className="space-y-4">
-                <BackLink href="#/display/post-list" label={t("demo.editorial.backLink")} />
+                <BackLink href="#/feedback/post-list" label={t("demo.editorial.backLink")} />
                 <TagList
-                  hrefFor={(tag) => `#/display/post-list?tag=${encodeURIComponent(tag)}`}
+                  hrefFor={(tag) => `#/feedback/post-list?tag=${encodeURIComponent(tag)}`}
                   tags={["design-system", "tailwind", "paper-craft", "react"]}
                 />
-                <ViewAllLink className="mt-2" href="#/display/post-list" label={t("demo.editorial.viewAll")} />
+                <ViewAllLink className="mt-2" href="#/feedback/post-list" label={t("demo.editorial.viewAll")} />
               </div>
             </DemoRow>
             <DemoRow label="PostList">
               <PostList
-                hrefFor={(item) => `#/display/post-list?post=${item.slug}`}
+                hrefFor={(item) => `#/feedback/post-list?post=${item.slug}`}
                 items={[
                   {
                     slug: "warm-paper-tokens",
