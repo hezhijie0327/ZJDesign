@@ -613,6 +613,24 @@ function openStageListbox(): HTMLElement {
 }
 
 describe("Select Workbench studio", () => {
+  it("renders Inspector groups as one contiguous Content (01), Options (02), State (03) with no duplicate Content", () => {
+    renderDemo(<SelectDemo />);
+    const inspector = screen
+      .getByText(EN["workbench.inspectorLabel"])
+      .closest("[data-workbench-chrome]") as HTMLElement;
+    const groupList = inspector.querySelector(".divide-y.divide-line") as HTMLElement;
+    const headers = [...groupList.children].map((groupEl) => {
+      const spans = groupEl.querySelector("p")!.querySelectorAll("span");
+      return [spans[0]?.textContent ?? "", spans[1]?.textContent ?? ""] as const;
+    });
+    expect(headers).toEqual([
+      ["01", EN["demo.forms.wbGroupContent"]],
+      ["02", EN["demo.forms.wbGroupOptions"]],
+      ["03", EN["demo.forms.state"]],
+    ]);
+    expect(headers.filter(([, title]) => title === EN["demo.forms.wbGroupContent"])).toHaveLength(1);
+  });
+
   it("opens Stage menu, navigates with keyboard and Escape, and syncs picks to Inspector and code", () => {
     renderDemo(<SelectDemo />);
     const trigger = stageEl().querySelector('[role="combobox"]') as HTMLButtonElement;

@@ -788,6 +788,8 @@ function buildSelectFields(t: ReturnType<typeof useT>["t"]): FieldDef<SelectMode
         </div>
       ),
     }),
+    selF.text("label", { label: t("demo.forms.wbLabel"), group: contentGroup }),
+    selF.text("placeholder", { label: t("demo.forms.wbPlaceholder"), group: contentGroup }),
     selF.select("optionsSet", {
       label: t("demo.forms.wbOptionSet"),
       group: optionsGroup,
@@ -801,8 +803,6 @@ function buildSelectFields(t: ReturnType<typeof useT>["t"]): FieldDef<SelectMode
         return { optionsSet: nextSet, value: firstEnabledValue(opts) };
       },
     }),
-    selF.text("label", { label: t("demo.forms.wbLabel"), group: contentGroup }),
-    selF.text("placeholder", { label: t("demo.forms.wbPlaceholder"), group: contentGroup }),
     selF.boolean("disabled", { label: t("demo.forms.disabled"), group: stateGroup }),
     selF.boolean("invalid", { label: t("demo.forms.stateInvalid"), group: stateGroup }),
   ];
