@@ -9,6 +9,10 @@ import { zhChat } from "./zh/chat.ts";
 import { zhChrome } from "./zh/chrome.ts";
 import { zhControls } from "./zh/controls.ts";
 import { zhDisplay } from "./zh/display.ts";
+import { zhDocsA } from "./zh/docsA.ts";
+import { zhDocsB } from "./zh/docsB.ts";
+import { zhDocsC } from "./zh/docsC.ts";
+import { zhDocsD } from "./zh/docsD.ts";
 import { zhFeedback } from "./zh/feedback.ts";
 import { zhHome } from "./zh/home.ts";
 import { zhI18nLab } from "./zh/i18nLab.ts";
@@ -40,4 +44,8 @@ export const ZH: Record<StringKey, string> = {
   ...zhTools,
   ...zhI18nLab,
   ...zhWorkbench,
+  ...zhDocsA,
+  ...zhDocsB,
+  ...zhDocsC,
+  ...zhDocsD,
 };

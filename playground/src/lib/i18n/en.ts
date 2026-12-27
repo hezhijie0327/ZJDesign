@@ -8,6 +8,10 @@ import { enChat } from "./en/chat.ts";
 import { enChrome } from "./en/chrome.ts";
 import { enControls } from "./en/controls.ts";
 import { enDisplay } from "./en/display.ts";
+import { enDocsA } from "./en/docsA.ts";
+import { enDocsB } from "./en/docsB.ts";
+import { enDocsC } from "./en/docsC.ts";
+import { enDocsD } from "./en/docsD.ts";
 import { enFeedback } from "./en/feedback.ts";
 import { enHome } from "./en/home.ts";
 import { enI18nLab } from "./en/i18nLab.ts";
@@ -39,5 +43,9 @@ export const EN = {
   ...enTools,
   ...enI18nLab,
   ...enWorkbench,
+  ...enDocsA,
+  ...enDocsB,
+  ...enDocsC,
+  ...enDocsD,
 };
 export type StringKey = keyof typeof EN;
