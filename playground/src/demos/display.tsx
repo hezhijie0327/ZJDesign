@@ -307,7 +307,7 @@ export function SectionHeadingDemo() {
         </DemoRow>
         <DemoRow label={t("demo.display.rowEmpty")}>
           <EmptyState
-            icon={<Inbox aria-hidden="true" className="size-5" />}
+            icon={<Inbox aria-hidden="true" />}
             line={t("demo.display.emptyLine")}
             title={t("demo.display.emptyTitle")}
           >
@@ -316,7 +316,7 @@ export function SectionHeadingDemo() {
         </DemoRow>
         <DemoRow label={t("demo.display.rowEmptyProgress")}>
           <EmptyState
-            icon={<Inbox aria-hidden="true" className="size-5" />}
+            icon={<Inbox aria-hidden="true" />}
             line={t("demo.display.emptyLine")}
             progress={{
               cancelLabel: t("demo.display.progressCancel"),

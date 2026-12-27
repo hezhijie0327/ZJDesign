@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { cloneElement, isValidElement, type ReactNode } from "react";
 import { Button } from "../../atoms/Button/Button.tsx";
 import { Meter } from "../../atoms/Meter/Meter.tsx";
 import { cn } from "../../styles/cn.ts";
@@ -57,11 +57,15 @@ export function EmptyState({
   className,
 }: EmptyStateProps) {
   const Heading = heading;
+  const glyph =
+    isValidElement<{ className?: string }>(Icon) && (typeof Icon.type !== "string" || Icon.type === "svg")
+      ? cloneElement(Icon, { className: cn("size-7 shrink-0", Icon.props.className) })
+      : Icon;
   const body = (
     <>
       {Icon ? (
-        <span aria-hidden="true" className={cn(ICON_TILE_SOFT, "mx-auto size-14 [&>svg]:size-7")}>
-          {Icon}
+        <span aria-hidden="true" className={cn(ICON_TILE_SOFT, "mx-auto size-14 text-3xl leading-none")}>
+          {glyph}
         </span>
       ) : null}
       {eyebrow ? <p className={cn(EYEBROW, "mt-3")}>{eyebrow}</p> : null}

@@ -29,7 +29,7 @@ import {
 } from "@hezhijie0327/zjdesign";
 import { CodeCard } from "@hezhijie0327/zjdesign/markdown";
 
-import { Star } from "lucide-react";
+import { RotateCcw, Star } from "lucide-react";
 import { useState } from "react";
 
 import { useT } from "../lib/i18n.tsx";
@@ -436,7 +436,7 @@ export function ResultDemo() {
           </Button>
         }
         bare
-        icon={<span className="font-mono text-lg">⟲</span>}
+        icon={<RotateCcw />}
         line={t("demo.data.resultSub")}
         title={t("demo.data.resultTitle")}
       />
