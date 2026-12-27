@@ -25,6 +25,7 @@ import { CARD, CHIP, cn, EYEBROW, META, SEARCH_TRIGGER } from "@hezhijie0327/zjd
 import { ChevronRight, ListTree, RotateCcw, Search } from "lucide-react";
 import { Component, lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from "react";
 import { HomePage } from "./HomePage.tsx";
+import { runRouteArrowUnlessDeck } from "./lib/deckArrowScope.ts";
 import { FLAT_DEMOS, resolveRoute } from "./lib/demos.ts";
 import { BASE_EN } from "./lib/i18n/baseEn.ts";
 import { BASE_ZH } from "./lib/i18n/baseZh.ts";
@@ -508,16 +509,20 @@ export function App() {
             key: "ArrowLeft",
             display: ["←"],
             label: t("shortcuts.prev"),
-            onFire: () => {
-              if (prevDemo) window.location.hash = `#/${prevDemo.route}`;
+            onFire: (...args: unknown[]) => {
+              runRouteArrowUnlessDeck(args, () => {
+                if (prevDemo) window.location.hash = `#/${prevDemo.route}`;
+              });
             },
           },
           {
             key: "ArrowRight",
             display: ["→"],
             label: t("shortcuts.next"),
-            onFire: () => {
-              if (nextDemo) window.location.hash = `#/${nextDemo.route}`;
+            onFire: (...args: unknown[]) => {
+              runRouteArrowUnlessDeck(args, () => {
+                if (nextDemo) window.location.hash = `#/${nextDemo.route}`;
+              });
             },
           },
           { key: "t", label: t("shortcuts.theme"), onFire: themeCycle },

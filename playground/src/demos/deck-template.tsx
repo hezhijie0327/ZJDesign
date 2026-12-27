@@ -70,7 +70,7 @@ const ThumbnailCard = memo(function ThumbnailCard({
 export function DeckTemplateDemo() {
   const { t } = useT();
   const [model, setModel] = useState<DeckModel>(DEFAULT_MODEL);
-  const [hover, setHover] = useState(false);
+  const hoverRef = useRef(false);
   const [busy, setBusy] = useState(false);
   const printSourceRef = useRef<HTMLDivElement>(null);
   const printDisposeRef = useRef<(() => void) | null>(null);
@@ -103,13 +103,32 @@ export function DeckTemplateDemo() {
     [slides.length],
   );
 
-  // Arrow-key paging while the pointer is over the stage — hover-scoped and
-  // preventDefault so the app shell's route hotkeys never fire concurrently.
+  // Arrow-key paging when hovering the stage OR when stage/thumbnail focus is in
+  // the deck (after a thumbnail click). App's route arrows are separately scoped
+  // away via deckOwnsArrowKey; useHotkeys may have called preventDefault on the
+  // skipped route binding already, so do not gate on e.defaultPrevented here.
   useEffect(() => {
-    if (!hover) return;
+    const inZone = (node: EventTarget | null) =>
+      node instanceof Element && node.closest("[data-deck-stage-box], [data-layout-thumb]") !== null;
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLElement && e.target.closest("input, textarea, [contenteditable='true']")) return;
-      if (e.key === "ArrowRight" || e.key === " ") {
+      if (e.isComposing) return;
+      if (e.target instanceof HTMLElement && e.target.closest("input, textarea, select, [contenteditable='true']")) {
+        return;
+      }
+      const targetInZone = inZone(e.target);
+      const activeInZone = inZone(document.activeElement);
+      const focusOnOtherControl =
+        !targetInZone &&
+        e.target instanceof Element &&
+        e.target.closest("button, input, select, textarea, [role='radio'], [role='tab']") !== null;
+      const ownsKeys = !focusOnOtherControl && (hoverRef.current || targetInZone || activeInZone);
+      if (!ownsKeys) return;
+      const spaceOnControl =
+        e.key === " " &&
+        ((e.target instanceof Element && e.target.closest("button, [role='radio']") !== null) ||
+          (document.activeElement instanceof Element &&
+            document.activeElement.closest("button, [role='radio']") !== null));
+      if (e.key === "ArrowRight" || (e.key === " " && !spaceOnControl)) {
         e.preventDefault();
         stepBy(1);
       } else if (e.key === "ArrowLeft") {
@@ -119,7 +138,7 @@ export function DeckTemplateDemo() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [hover, stepBy]);
+  }, [stepBy]);
 
   const download = async () => {
     setBusy(true);
@@ -209,8 +228,14 @@ export function DeckTemplateDemo() {
                   aria-label={t("demoTitle.brand.deckTemplate")}
                   data-deck-stage-box={slide.layout}
                   className={tierScopeClass(model.tier)}
-                  onMouseEnter={() => setHover(true)}
-                  onMouseLeave={() => setHover(false)}
+                  onMouseEnter={(e) => {
+                    hoverRef.current = true;
+                    e.currentTarget.setAttribute("data-deck-hover", "");
+                  }}
+                  onMouseLeave={(e) => {
+                    hoverRef.current = false;
+                    e.currentTarget.removeAttribute("data-deck-hover");
+                  }}
                 >
                   <div className="overflow-hidden rounded-card border border-line shadow-card">
                     <FitStage slide={slide} />

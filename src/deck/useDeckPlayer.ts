@@ -26,9 +26,15 @@ export interface DeckPlayerOptions {
   /** Localized aria labels (read through a ref — pass a fresh object
    *  freely; they never re-trigger the fit pass) */
   labels: DeckPlayerLabels;
-  /** Follow "#N" deep links: read on mount, follow hashchange, write the
-   *  hash back after the first user interaction (full mode only) */
+  /** Follow deep links: read on mount, follow hashchange, write the URL
+   *  back after the first user interaction via replaceState (full mode only) */
   deepLink?: boolean;
+  /** Deep-link URL format when deepLink is enabled (default "hash", legacy):
+   *  - "hash": bare "#N" (`location.hash = #N`), unchanged for existing hosts.
+   *  - "query": `slide=N` route query — on hash routers (`#/...`) written as
+   *    `#/<route>?slide=N` so the route path and mount state survive reload and
+   *    paging; on pathname hosts written as `?slide=N` in `location.search`. */
+  deepLinkFormat?: "hash" | "query";
 }
 
 export interface DeckPlayer {
@@ -70,6 +76,7 @@ export function useDeckPlayer({
   contentKey,
   labels,
   deepLink = false,
+  deepLinkFormat = "hash",
 }: DeckPlayerOptions): DeckPlayer {
   const [mode, setMode] = useState<DeckMode>("paged");
   const [active, setActive] = useState(0);
@@ -81,9 +88,12 @@ export function useDeckPlayer({
   const [nativeFs, setNativeFs] = useState(false);
   const [pseudoFs, setPseudoFs] = useState(false);
   const touchX = useRef<number | null>(null);
-  // Whether the user has changed slides: the hash is written only after
-  // interaction, so the initial load never stuffs #1 into the URL
+  // Whether the user has changed slides: the URL is written only after
+  // interaction, so the initial load never stuffs #1/?slide=1 into the URL
   const interacted = useRef(false);
+  // Index applied from an external URL read in query mode: consumed once by the
+  // write effect so external navigation is never clobbered back by replaceState
+  const urlSyncIndexRef = useRef<number | null>(null);
   const labelsRef = useRef(labels);
   labelsRef.current = labels;
 
@@ -92,6 +102,7 @@ export function useDeckPlayer({
   const goTo = useCallback(
     (next: number | ((prev: number) => number)) => {
       interacted.current = true;
+      urlSyncIndexRef.current = null;
       setActive((prev) => {
         const target = typeof next === "function" ? next(prev) : next;
         return Math.max(0, Math.min(total - 1, target));
@@ -100,17 +111,19 @@ export function useDeckPlayer({
     [total],
   );
 
-  // #N deep link consumption (full mode): the stage size is fixed, so slide
-  // changes never shift content
+  // Deep-link consumption (full mode): the stage size is fixed, so slide
+  // changes never shift content. Default "hash" keeps bare #N verbatim.
   useEffect(() => {
     if (!deepLink || embedded || total === 0) {
       return;
     }
-    const initial = parseSlideHash(window.location.hash);
+    const initial = deepLinkFormat === "query" ? readQuerySlideLink() : parseSlideHash(window.location.hash);
     if (initial !== null) {
-      setActive(Math.min(initial, total - 1));
+      const target = Math.max(0, Math.min(initial, total - 1));
+      if (deepLinkFormat === "query") urlSyncIndexRef.current = target;
+      setActive(target);
     }
-  }, [deepLink, embedded, total]);
+  }, [deepLink, embedded, total, deepLinkFormat]);
 
   // Slide change = toggling hidden per section on the full DOM (print and
   // preview need every page permanently in the document); display:none ↔
@@ -153,9 +166,9 @@ export function useDeckPlayer({
     return observeLateContent(canvas);
   }, [canvasRef]);
 
-  // Sync the hash after a slide change (deep-link mode): a hash-only
-  // replaceState does not trigger the router's popstate routing; active
-  // values arriving from deep links/hashchange are not written back
+  // Sync the URL after a slide change (deep-link mode): replaceState does not
+  // trigger router hashchange/popstate routing or remount the host view; values
+  // arriving from URL navigation are not written back over the URL.
   useEffect(() => {
     if (!deepLink || embedded) {
       return;
@@ -163,14 +176,40 @@ export function useDeckPlayer({
     if (!interacted.current) {
       return;
     }
+    if (deepLinkFormat === "query") {
+      if (urlSyncIndexRef.current !== null) {
+        const fromUrl = urlSyncIndexRef.current;
+        urlSyncIndexRef.current = null;
+        if (active === fromUrl) return;
+      }
+      const nextUrl = buildQuerySlideUrl(active + 1);
+      const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (nextUrl !== currentUrl) {
+        window.history.replaceState(null, "", nextUrl);
+      }
+      return;
+    }
     window.history.replaceState(null, "", `#${active + 1}`);
-  }, [active, deepLink, embedded]);
+  }, [active, deepLink, embedded, deepLinkFormat]);
 
-  // Follow browser back/forward or manual hash edits (deep-link mode; the
-  // router does not take over hash-only changes)
+  // Follow browser back/forward or manual URL edits (deep-link mode)
   useEffect(() => {
     if (!deepLink || embedded) {
       return;
+    }
+    if (deepLinkFormat === "query") {
+      const onLocationChange = () => {
+        const n = readQuerySlideLink();
+        const target = n === null ? 0 : Math.max(0, Math.min(total - 1, n));
+        urlSyncIndexRef.current = target;
+        setActive(target);
+      };
+      window.addEventListener("hashchange", onLocationChange);
+      window.addEventListener("popstate", onLocationChange);
+      return () => {
+        window.removeEventListener("hashchange", onLocationChange);
+        window.removeEventListener("popstate", onLocationChange);
+      };
     }
     const onHashChange = () => {
       const n = parseSlideHash(window.location.hash);
@@ -180,7 +219,7 @@ export function useDeckPlayer({
     };
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
-  }, [deepLink, embedded, total]);
+  }, [deepLink, embedded, total, deepLinkFormat]);
 
   // Native fullscreen state sync (Esc / system gesture exits must also
   // land the button state)
@@ -333,8 +372,40 @@ export function useDeckPlayer({
   };
 }
 
-/** "#3" / "#slide-3" → the 0-based index; null when the hash is not a
- *  slide reference. */
+function parsePositiveSlideParam(raw: string | null): number | null {
+  if (!raw || !/^\d+$/.test(raw)) return null;
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0 ? n - 1 : null;
+}
+
+/** "query" format reader: hash-router `#/<route>?slide=N` when hash starts with
+ *  `#/`, otherwise `?slide=N` in location.search (pathname-routed hosts). */
+function readQuerySlideLink(): number | null {
+  const hash = window.location.hash;
+  if (hash.startsWith("#/")) {
+    const q = hash.indexOf("?");
+    return parsePositiveSlideParam(new URLSearchParams(q >= 0 ? hash.slice(q + 1) : "").get("slide"));
+  }
+  return parsePositiveSlideParam(new URLSearchParams(window.location.search).get("slide"));
+}
+
+/** Build the route-preserving relative URL for "query" format (preserves route
+ *  path and unrelated query params; merges/overwrites only `slide`). */
+function buildQuerySlideUrl(oneBasedSlide: number): string {
+  const hash = window.location.hash;
+  if (hash.startsWith("#/")) {
+    const q = hash.indexOf("?");
+    const routeHashPath = q >= 0 ? hash.slice(0, q) : hash;
+    const params = new URLSearchParams(q >= 0 ? hash.slice(q + 1) : "");
+    params.set("slide", String(oneBasedSlide));
+    return `${window.location.pathname}${window.location.search}${routeHashPath}?${params.toString()}`;
+  }
+  const url = new URL(window.location.href);
+  url.searchParams.set("slide", String(oneBasedSlide));
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+/** Bare "#N" → the 0-based index; null when the hash is not a slide reference. */
 function parseSlideHash(hash: string): number | null {
   const match = /^#(\d+)$/.exec(hash);
   if (!match) {

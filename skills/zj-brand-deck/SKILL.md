@@ -314,16 +314,24 @@ no `data-deck-fit` shrink (`deckFit` remains the safety net for denser custom de
   on `deck-demo.md` even from a `.dark` page (inline `_color`/`_backgroundColor`
   directives are overridden to white/ink). Family `print.css` hides `<footer>` on
   physical paper (Marpit `_footer` is a `<footer>` element).
-- **Player engine untouched**: `useDeckPlayer.ts` and `deckFit.ts` are unchanged.
-  Full (non-embedded) `useDeckPlayer` mode writes `#N` into `window.location.hash`
-  via `history.replaceState` after slide interaction — on hash-routed hosts such
-  as the playground (`#/markdown/deck-demo`) that replaces the route hash in the
-  address bar (replaceState does not fire `hashchange`, so the mounted view stays,
-  but a reload/bookmark of that URL loses the route). Embedded mode (`embedded`)
-  uses container `onKeyDown` and never touches `location.hash`. Also `printDeckRoot`
-  (the `DeckViewer` `print` prop path) flushes `stacked` mode via `flushSync` before
-  cloning so `deckFit` has measured all slides; calling `printDocument` directly on
-  a paged-mode DOM skips fitting of hidden slides — switch to stacked first.
+- **Player engine compatibility + opt-in route deep links**: `deepLinkFormat` on
+  `DeckViewer` / `useDeckPlayer` is optional and defaults to `"hash"` (legacy bare
+  `#N` via `replaceState`, unchanged for non-playground hosts). Pass
+  `deepLinkFormat="query"` to write `?slide=N` on the current route instead:
+  hash routers get `#/<route>?slide=N` (e.g. `#/markdown/deck-demo?slide=2`),
+  pathname hosts get `?slide=N` in `location.search`. Initial mount resolves
+  `slide` from the URL; external `hashchange`/`popstate` updates `active` without
+  being overwritten back. Playground `DeckDemo` (`deck-page.tsx`) uses
+  `deepLinkFormat="query"`. Embedded mode (`embedded`) uses container `onKeyDown`
+  and never touches `location.hash`. `printDeckRoot` (the `DeckViewer` `print`
+  prop path) flushes `stacked` mode via `flushSync` before cloning so `deckFit`
+  has measured all slides; calling `printDocument` directly on a paged-mode DOM
+  skips fitting of hidden slides — switch to stacked first.
+- **Playground route-arrow scoping**: `App.tsx` route-arrow `onFire` callbacks skip
+  via `runRouteArrowUnlessDeck` (`playground/src/lib/deckArrowScope.ts`) when a deck
+  owns arrows (template stage hover via `data-deck-hover` or `:hover`, stage or
+  thumbnail focus/target, embedded deck focus/target, or a full paged
+  `DeckViewer`), leaving `t`/`l`/`k`, Tabs/Slider arrows and non-deck routes intact.
 
 ## CJK and Locale Boundaries
 

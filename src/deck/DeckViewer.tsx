@@ -42,6 +42,10 @@ export interface DeckViewerProps {
   css?: string;
   /** Embed form: keyboard rides the focused container, no deep links */
   embedded?: boolean;
+  /** Full-mode deep-link URL format (default "hash" = legacy bare `#N`).
+   *  Pass "query" on route-based hosts so paging writes `?slide=N` on the current
+   *  route (e.g. `#/markdown/deck-demo?slide=2`) instead of replacing the hash route. */
+  deepLinkFormat?: "hash" | "query";
   /** Localized labels (defaults are the English forms) */
   labels?: DeckViewerLabels;
   /** The print action (the family deck-paper pipeline); omit to hide the
@@ -83,6 +87,7 @@ export function DeckViewer({
   html,
   css,
   embedded = false,
+  deepLinkFormat = "hash",
   labels,
   print,
   mountExtras,
@@ -138,6 +143,7 @@ export function DeckViewer({
     embedded,
     contentKey: html,
     deepLink: !embedded,
+    deepLinkFormat,
     labels: {
       slide: L.slide,
       slideN: (m: number, n: number) => (L.slideN ? L.slideN(m, n) : `${n} / ${m}`),

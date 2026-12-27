@@ -15,6 +15,7 @@ export function DeckDemo() {
   return (
     <DemoCard>
       <DeckViewer
+        deepLinkFormat="query"
         css={deck.css}
         html={deck.slides.join(String.fromCharCode(10))}
         labels={{
