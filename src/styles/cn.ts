@@ -18,7 +18,15 @@ const twMerge = extendTailwindMerge<"optical-paint">({
       // Optical background-image skins are mutually exclusive on one host:
       // later fragment/class wins so a sheen utility never has its radial
       // layers clobbered by a static paper/glass/ink background-image class.
-      "optical-paint": ["paper-optics", "glass-optics", "ink-stamp", "field-optics", "card-sheen", "glass-sheen"],
+      "optical-paint": [
+        "paper-optics",
+        "glass-optics",
+        "ink-stamp",
+        "field-optics",
+        "card-sheen",
+        "glass-sheen",
+        "glass-disc-sheen",
+      ],
       rounded: [{ rounded: RADIUS_ROLES }],
       "rounded-s": [{ "rounded-s": RADIUS_ROLES }],
       "rounded-e": [{ "rounded-e": RADIUS_ROLES }],

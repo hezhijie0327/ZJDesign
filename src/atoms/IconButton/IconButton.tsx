@@ -1,5 +1,12 @@
-import { type ButtonHTMLAttributes, forwardRef } from "react";
+import {
+  type ButtonHTMLAttributes,
+  forwardRef,
+  type PointerEvent as ReactPointerEvent,
+  useCallback,
+  useEffect,
+} from "react";
 
+import { usePointerSheen } from "../../hooks/usePointerSheen.ts";
 import { cn } from "../../styles/cn.ts";
 import { GLASS_ICON_BTN, ICON_BTN, ICON_BTN_PRIMARY, ICON_BTN_SQUARE, PRESS } from "../../styles/fragments.ts";
 
@@ -34,6 +41,9 @@ const DOT_TONE: Record<IconButtonDotTone, string> = {
   danger: "bg-danger",
 };
 
+/** Icon-only stamp/chrome control. `primary` (narrow amber satin) and `glass`
+ *  (thin rim/reflection) track the observer via `usePointerSheen`; `ghost` and
+ *  `bare` never track the pointer. */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
   {
     label,
@@ -47,17 +57,45 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
     className,
     type = "button",
     children,
+    onPointerMove,
+    onPointerLeave,
+    disabled,
     ...props
   },
   ref,
 ) {
+  const { onPointerMove: trackMove, onPointerLeave: stopSheen } = usePointerSheen<HTMLButtonElement>();
+  const ariaDisabled = props["aria-disabled"];
+  const tracksSheen =
+    (variant === "primary" || variant === "glass") && !disabled && ariaDisabled !== true && ariaDisabled !== "true";
+
+  useEffect(() => {
+    if (!tracksSheen) stopSheen();
+  }, [tracksSheen, stopSheen]);
+
+  const handlePointerMove = useCallback(
+    (event: ReactPointerEvent<HTMLButtonElement>) => {
+      if (tracksSheen && !event.currentTarget.disabled) trackMove(event);
+      onPointerMove?.(event);
+    },
+    [onPointerMove, trackMove, tracksSheen],
+  );
+
+  const handlePointerLeave = useCallback(
+    (event: ReactPointerEvent<HTMLButtonElement>) => {
+      stopSheen();
+      onPointerLeave?.(event);
+    },
+    [onPointerLeave, stopSheen],
+  );
+
   const base =
     variant === "primary"
       ? cn(ICON_BTN_PRIMARY, size === "md" ? "size-9" : size === "sm" ? "size-7" : "size-6")
       : variant === "glass"
         ? cn(
             GLASS_ICON_BTN,
-            "relative shrink-0",
+            "glass-disc-sheen relative shrink-0",
             size === "sm" && "size-7",
             size === "xs" && "size-6",
             shape === "square" && "rounded-field",
@@ -78,15 +116,21 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
   const activeClass =
     active && variant !== "primary" ? "bg-accent-soft text-accent hover:bg-accent-soft hover:text-accent" : undefined;
 
+  const pointerHandlers = tracksSheen
+    ? { onPointerMove: handlePointerMove, onPointerLeave: handlePointerLeave }
+    : { onPointerMove, onPointerLeave };
+
   return (
     <button
       ref={ref}
       type={type}
+      disabled={disabled}
       aria-label={label}
       title={label}
       aria-pressed={expanded === undefined ? active : undefined}
       aria-expanded={expanded}
       className={cn(base, activeClass, className)}
+      {...pointerHandlers}
       {...props}
     >
       {children}

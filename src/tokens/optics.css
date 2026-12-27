@@ -111,7 +111,8 @@
      back-surface bounce in the bottom-right corner. Colorless room-light glints
      only: NO --accent-strong bottom caustic (removes dark/black yellow-green rims). */
   .glass-optics,
-  .glass-sheen {
+  .glass-sheen,
+  .glass-disc-sheen {
     --glass-optical-layers:
       linear-gradient(
         122deg,
@@ -176,17 +177,42 @@
 }
 
 @utility ink-stamp {
-  background-image: var(--ink-stamp-layers);
-  transition: --stamp-sheen var(--dur-base) var(--ease-standard);
+  /* Static/hover burnished crest (--ink-stamp-layers, --stamp-sheen) paints FIRST
+     so its accepted local-scope stops stay the leading background layers. The
+     narrow view-dependent satin band after it is inert (--sheen-alpha: 0) unless
+     a wired fine-pointer hover session sets data-sheen="active" (never a yellow
+     fog: --light-specular only, scaled by --specular-k). */
+  --sheen-alpha: 0;
+  background-image:
+    var(--ink-stamp-layers),
+    linear-gradient(
+      calc(118deg + var(--view-x, 0) * 16deg - var(--view-y, 0) * 8deg),
+      transparent calc(22% + var(--view-x, 0) * 24% + var(--view-y, 0) * 8%),
+      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * var(--sheen-alpha, 0) * 11%), transparent)
+        calc(28% + var(--view-x, 0) * 24% + var(--view-y, 0) * 8%),
+      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * var(--sheen-alpha, 0) * 24%), transparent)
+        calc(34% + var(--view-x, 0) * 24% + var(--view-y, 0) * 8%),
+      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * var(--sheen-alpha, 0) * 11%), transparent)
+        calc(40% + var(--view-x, 0) * 24% + var(--view-y, 0) * 8%),
+      transparent calc(46% + var(--view-x, 0) * 24% + var(--view-y, 0) * 8%)
+    );
+  transition:
+    --stamp-sheen var(--dur-base) var(--ease-standard),
+    --sheen-alpha var(--dur-base) var(--ease-standard);
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled):not([aria-disabled="true"]) {
       --stamp-sheen: 1;
     }
+
+    &[data-sheen="active"]:not(:disabled):not([aria-disabled="true"]) {
+      --sheen-alpha: 1;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     --stamp-sheen: 0 !important;
+    --sheen-alpha: 0 !important;
   }
 }
 

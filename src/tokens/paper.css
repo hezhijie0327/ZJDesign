@@ -360,6 +360,7 @@
     translate var(--dur-base) var(--ease-spring),
     box-shadow var(--dur-base) var(--ease-enter),
     --stamp-sheen var(--dur-base) var(--ease-standard),
+    --sheen-alpha var(--dur-base) var(--ease-standard),
     background-color var(--dur-fast) var(--ease-standard),
     border-color var(--dur-fast) var(--ease-standard),
     color var(--dur-fast) var(--ease-standard);
@@ -475,9 +476,60 @@
   }
 }
 
+/* Atom-scale clear-glass rim/reflection response (IconButton variant="glass"):
+   a thin grazing rim ring hugging the disc bevel on the observer side plus a
+   faint directional glass reflection — colorless --light-specular scaled by
+   --specular-k (no --accent-soft bloom, no milky center wash over the icon),
+   composited over the locally declared static --glass-optical-layers.
+   Activates ONLY on wired data-sheen="active" under fine hover/pointer, fades on
+   --sheen-alpha via press-motion, and prints/screens-preview plain. */
+@utility glass-disc-sheen {
+  --sheen-alpha: 0;
+  background-image:
+    radial-gradient(
+      70% 70% at calc(50% - var(--view-x, 0) * 18%) calc(50% - var(--view-y, 0) * 18%),
+      transparent 60%,
+      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * var(--sheen-alpha, 0) * 38%), transparent)
+        86%,
+      transparent 98%
+    ),
+    linear-gradient(
+      calc(135deg + var(--view-x, 0) * 22deg),
+      transparent 30%,
+      color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * var(--sheen-alpha, 0) * 12%), transparent)
+        78%,
+      transparent 100%
+    ),
+    var(--glass-optical-layers);
+
+  @media (hover: hover) and (pointer: fine) {
+    &[data-sheen="active"]:not(:disabled):not([aria-disabled="true"]) {
+      --sheen-alpha: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    --sheen-alpha: 0 !important;
+  }
+}
+
 @layer utilities {
   html[data-motion="off"] .card-sheen,
-  html[data-motion="off"] .glass-sheen {
-    --sheen-alpha: 0;
+  html[data-motion="off"] .glass-sheen,
+  html[data-motion="off"] .glass-disc-sheen,
+  html[data-motion="off"] .ink-stamp {
+    --sheen-alpha: 0 !important;
+  }
+
+  @media print {
+    .glass-disc-sheen {
+      background-image: none !important;
+      --sheen-alpha: 0 !important;
+    }
+  }
+
+  #zjs-print-view-root .glass-disc-sheen {
+    background-image: none !important;
+    --sheen-alpha: 0 !important;
   }
 }

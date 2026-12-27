@@ -6,6 +6,10 @@ import {
   CopyButton,
   Dropdown,
   IconButton,
+  type IconButtonDotTone,
+  type IconButtonProps,
+  type IconButtonSize,
+  type IconButtonVariant,
   Kbd,
   SearchBox,
   Segmented,
@@ -14,7 +18,7 @@ import {
   toast,
 } from "@hezhijie0327/zjdesign";
 import { CARD_TITLE, cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
-import { Camera, Save, Settings } from "lucide-react";
+import { Camera, Save, Search, Settings } from "lucide-react";
 import { Children, type ComponentType, Fragment, isValidElement, type ReactNode, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { createFields, type FieldDef } from "../workbench/controls.tsx";
@@ -86,6 +90,7 @@ export function toButtonProps(model: ButtonModel, onAction?: (label: string) => 
 
 /** Serialize resolved Button children (icon element + label string) as JSX lines and used icon metadata. */
 function buttonChildrenInfo(children: ReactNode): { code: string; icons: ButtonDemoIconSpec[] } {
+  const allIconSpecs = [...Object.values(BUTTON_DEMO_ICONS), ...Object.values(ICON_BUTTON_DEMO_ICONS)];
   const parts: string[] = [];
   const icons: ButtonDemoIconSpec[] = [];
   const visit = (node: ReactNode) => {
@@ -100,7 +105,7 @@ function buttonChildrenInfo(children: ReactNode): { code: string; icons: ButtonD
         Children.forEach((node.props as { children?: ReactNode }).children, visit);
         return;
       }
-      const spec = Object.values(BUTTON_DEMO_ICONS).find((s) => s.Comp === node.type);
+      const spec = allIconSpecs.find((s) => s.Comp === node.type);
       if (spec) {
         if (!icons.some((s) => s.componentName === spec.componentName)) icons.push(spec);
         const cls = (node.props as { className?: string }).className;
@@ -240,22 +245,226 @@ export function ButtonDemo() {
   );
 }
 
+const ICON_BUTTON_VARIANTS: readonly IconButtonVariant[] = ["ghost", "primary", "glass", "bare"];
+const ICON_BUTTON_SIZES: readonly IconButtonSize[] = ["md", "sm", "xs"];
+const ICON_BUTTON_SHAPES = ["round", "square"] as const;
+const ICON_BUTTON_DOTS: readonly ("none" | IconButtonDotTone)[] = ["none", "accent", "ok", "danger"];
+
+export type IconButtonDemoIconKey = "camera" | "settings" | "search";
+
+export const ICON_BUTTON_DEMO_ICONS: Record<IconButtonDemoIconKey, ButtonDemoIconSpec> = {
+  camera: { Comp: Camera, componentName: "Camera", importFrom: "lucide-react" },
+  settings: { Comp: Settings, componentName: "Settings", importFrom: "lucide-react" },
+  search: { Comp: Search, componentName: "Search", importFrom: "lucide-react" },
+};
+
+export interface IconButtonModel {
+  label: string;
+  iconKey: IconButtonDemoIconKey;
+  variant: IconButtonVariant;
+  size: IconButtonSize;
+  shape: "round" | "square";
+  active: boolean;
+  disabled: boolean;
+  dot: "none" | IconButtonDotTone;
+}
+
+export const ICON_BUTTON_DEFAULTS: IconButtonModel = {
+  label: "Camera",
+  iconKey: "camera",
+  variant: "ghost",
+  size: "md",
+  shape: "round",
+  active: false,
+  disabled: false,
+  dot: "none",
+};
+
+/** Single pure model -> IconButtonProps mapper feeding both Stage and code. */
+export function toIconButtonProps(model: IconButtonModel, onAction?: () => void): IconButtonProps {
+  const iconSpec = ICON_BUTTON_DEMO_ICONS[model.iconKey] ?? ICON_BUTTON_DEMO_ICONS.camera;
+  const IconComp = iconSpec.Comp;
+  return {
+    label: model.label,
+    variant: model.variant,
+    size: model.size,
+    shape: model.shape,
+    active: model.active,
+    disabled: model.disabled,
+    dot: model.dot === "none" ? undefined : model.dot,
+    onClick: () => {
+      if (model.disabled) return;
+      onAction?.();
+    },
+    children: <IconComp aria-hidden="true" className="size-4" />,
+  };
+}
+
+const ICON_BUTTON_COMPONENT_DEFAULTS: Pick<
+  IconButtonProps,
+  "variant" | "size" | "shape" | "active" | "disabled" | "dot"
+> = {
+  variant: "ghost",
+  size: "md",
+  shape: "round",
+  // IconButton active defaults to undefined (non-toggle); explicit false emits aria-pressed="false" and stays in code.
+  active: undefined,
+  disabled: false,
+  dot: undefined,
+};
+
+const ICON_BUTTON_SNIPPET_ORDER = [
+  "label",
+  "variant",
+  "size",
+  "shape",
+  "active",
+  "disabled",
+  "dot",
+  "onClick",
+] as const;
+
+/** Runnable IconButton snippet from the same resolved IconButtonProps as Stage. */
+export function iconButtonSnippet({ props }: WorkbenchRenderContext<IconButtonModel, IconButtonProps>): string {
+  const { code: childCode, icons } = buttonChildrenInfo(props.children);
+  const serializable: Record<string, unknown> = {
+    label: props.label,
+    variant: props.variant,
+    size: props.size,
+    shape: props.shape,
+    active: props.active,
+    disabled: props.disabled,
+    dot: props.dot,
+    onClick: jsxExpr('() => console.log("IconButton clicked")'),
+  };
+  const attrs = formatJsxProps(serializable, {
+    defaults: ICON_BUTTON_COMPONENT_DEFAULTS,
+    order: ICON_BUTTON_SNIPPET_ORDER,
+  });
+  const iconImports = icons.map((s) => `import { ${s.componentName} } from "${s.importFrom}";`);
+  const body = childCode ? `<IconButton\n${attrs}\n>\n  ${childCode}\n</IconButton>` : `<IconButton\n${attrs}\n/>`;
+  return ['import { IconButton } from "@hezhijie0327/zjdesign";', ...iconImports, "", body].join("\n");
+}
+
+const ibF = createFields<IconButtonModel>();
+
+function buildIconButtonFields(t: ReturnType<typeof useT>["t"]): FieldDef<IconButtonModel>[] {
+  const contentGroup = t("demo.actions.buttonSectionContent");
+  const styleGroup = t("demo.actions.buttonSectionStyle");
+  return [
+    ibF.text("label", {
+      label: t("demo.actions.iconButtonLabelLabel"),
+      group: contentGroup,
+      span: 2,
+    }),
+    ibF.segmented("iconKey", {
+      label: t("demo.actions.buttonIconLabel"),
+      group: contentGroup,
+      span: 2,
+      options: [
+        { value: "camera", label: t("demo.actions.camera") },
+        { value: "settings", label: t("demo.actions.settings") },
+        { value: "search", label: t("demo.actions.searchLabel") },
+      ],
+    }),
+    ibF.select("variant", {
+      label: t("demo.actions.buttonVariantLabel"),
+      group: styleGroup,
+      options: ICON_BUTTON_VARIANTS.map((variant) => ({ value: variant, label: variant })),
+    }),
+    ibF.segmented("size", {
+      label: t("demo.actions.buttonSizeLabel"),
+      group: styleGroup,
+      options: ICON_BUTTON_SIZES.map((size) => ({ value: size, label: size })),
+    }),
+    ibF.segmented("shape", {
+      label: t("demo.actions.iconButtonShapeLabel"),
+      group: styleGroup,
+      span: 2,
+      options: ICON_BUTTON_SHAPES.map((shape) => ({ value: shape, label: shape })),
+    }),
+    ibF.select("dot", {
+      label: t("demo.actions.iconButtonDotLabel"),
+      group: styleGroup,
+      options: ICON_BUTTON_DOTS.map((dot) => ({
+        value: dot,
+        label: dot === "none" ? t("demo.actions.iconButtonNone") : dot,
+      })),
+    }),
+    ibF.boolean("active", {
+      label: t("demo.actions.iconButtonActiveLabel"),
+      group: styleGroup,
+    }),
+    ibF.boolean("disabled", {
+      label: t("button.disabled"),
+      group: styleGroup,
+    }),
+  ];
+}
+
 export function IconButtonDemo() {
   const { t } = useT();
-  return (
-    <DemoCard>
-      <div className="flex items-center gap-3">
-        <IconButton label={t("demo.actions.camera")}>
-          <Camera aria-hidden="true" />
-        </IconButton>
-        <IconButton active label={t("demo.actions.settings")}>
-          <Settings aria-hidden="true" />
-        </IconButton>
-        <IconButton disabled label={t("demo.actions.camera")}>
-          <Camera aria-hidden="true" />
-        </IconButton>
+  const [clickCount, setClickCount] = useState(0);
+  const fields = buildIconButtonFields(t);
+
+  const gallery = (
+    <div className="space-y-3">
+      <p className={CARD_TITLE}>{t("demo.actions.iconButtonGalleryTitle")}</p>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        {ICON_BUTTON_VARIANTS.flatMap((variant) =>
+          (
+            [
+              { state: "default", active: false, disabled: false },
+              { state: "active", active: true, disabled: false },
+              { state: "disabled", active: false, disabled: true },
+            ] as const
+          ).map(({ state, active, disabled }) => (
+            <div
+              className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-field border border-line bg-paper paper-optics p-3"
+              key={`${variant}-${state}`}
+            >
+              <IconButton active={active} disabled={disabled} label={`${variant} ${state}`} variant={variant}>
+                <Camera aria-hidden="true" className="size-4" />
+              </IconButton>
+              <span className="font-mono text-xs text-ink-3">
+                {state === "disabled"
+                  ? `${variant} · ${t("button.disabled")}`
+                  : state === "active"
+                    ? `${variant} · ${t("demo.actions.iconButtonActiveLabel")}`
+                    : variant}
+              </span>
+            </div>
+          )),
+        )}
       </div>
-    </DemoCard>
+    </div>
+  );
+
+  return (
+    <Workbench<IconButtonModel, IconButtonProps>
+      code={iconButtonSnippet}
+      codeFilename="IconButton.tsx"
+      codeLang="typescript"
+      defaults={ICON_BUTTON_DEFAULTS}
+      fields={fields}
+      gallery={gallery}
+      renderStage={({ props }) => (
+        <div className="flex min-h-32 items-center justify-center rounded-card border border-line bg-paper paper-optics p-6">
+          <IconButton {...props} />
+        </div>
+      )}
+      stageFooter={() => (
+        <p className="text-center text-xs text-ink-3" data-icon-click-count={clickCount}>
+          {t("demo.actions.iconButtonClickReadout", { count: clickCount })}
+        </p>
+      )}
+      toProps={(m) =>
+        toIconButtonProps(m, () => {
+          setClickCount((n) => n + 1);
+        })
+      }
+      validate={(m) => (m.label.trim() === "" ? t("demo.actions.iconButtonLabelRequired") : undefined)}
+    />
   );
 }
 
