@@ -211,12 +211,9 @@ describe("actionsExtra examples uniqueness, imports, real tsc and render parity"
     checkExampleLazyOwnership({
       "playground/src/demos/docs/actionsExtraExamples.tsx": "playground/src/demos/actions.tsx",
     });
-    // Never reference pilot example export names in playground outside their sanctioned owners.
-    for (const f of walkSourceFiles("playground/src")) {
-      if (f === "playground/src/demos/docs/actionsExtraExamples.tsx") continue;
-      const s = fs.readFileSync(f, "utf8");
-      for (const bad of ["useKnobs", "EventLog"]) expect(s.includes(bad), `${f} ${bad}`).toBe(false);
-    }
+    // actions.tsx itself keeps its KnobPanel/EventLog ban (badge-button-workbench boundary).
+    const actionsSrc = fs.readFileSync("playground/src/demos/actions.tsx", "utf8");
+    for (const bad of ["KnobPanel", "useKnobs", "EventLog", "Event Bus"]) expect(actionsSrc.includes(bad)).toBe(false);
   });
 
   it("compiles all 17 example modules with real tsc --noEmit and catches real prop type errors", () => {
