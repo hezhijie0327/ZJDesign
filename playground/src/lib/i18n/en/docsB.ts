@@ -2352,4 +2352,169 @@ export const enDocsB = {
   "demo.docsB.fiExTitle": "Avatar-disc and figure failure slots",
   "demo.docsB.fiExWhy":
     'Caller supplies geometry via className on MEDIA_FAILED: a 48px circle with custom glyph (decorative alt="") and a wide figure tile with caption and role="img".',
+  "demo.docsB.vkWhen":
+    "VirtualKeyboard is a floating (desktop) or bottom-sheet (mobile/narrow) on-screen keyboard that emits standard 8-byte USB HID boot-protocol keyboard reports through onReport. It is transport-decoupled: serial (ZJKVM WebSerial), WebSocket or demo echo belongs to the host.",
+  "demo.docsB.vkVarFull":
+    'variant="full" (default): main alphanumeric block + control/navigation cluster + numeric numpad — full desktop keyboard.',
+  "demo.docsB.vkVarCompact":
+    'variant="compact": main + control clusters without numpad (tenkeyless TKL) — narrower floating footprint.',
+  "demo.docsB.vkVarNumpad":
+    'variant="numpad": numeric keypad cluster only — compact keypad for PIN/quantity entry on remote machines.',
+  "demo.docsB.vkVarMobile":
+    "Mobile/narrow auto-adaptation: when mobile device (useIsMobile) OR viewport matches (max-width: 767px), switches from fixed glass window to SHEET bottom sheet with mobile symbol layers.",
+  "demo.docsB.vkPropOnReport":
+    "Required HID report sink (report: number[]) => void | Promise<void>. Receives an 8-byte boot-protocol report array per key/latch event — may be synchronous or async (VirtualKeyboard awaits it inside its internal sender).",
+  "demo.docsB.vkPropVariant":
+    'Cluster selection: "full" (default), "compact" (TKL without numpad) or "numpad". Changing variant re-renders different key set and resets roving focus index synchronously.',
+  "demo.docsB.vkPropPosition":
+    "Desktop floating position { x, y } in px (DragPos | null). Controlled when position !== undefined (note: position={null} IS controlled!). Uncontrolled only when omitted (undefined). Ignored in mobile SHEET mode.",
+  "demo.docsB.vkPropOnPosChange":
+    "Position persist callback (pos: DragPos) => void. REQUIRED in practice for controlled position: in controlled mode commitPos ONLY calls onPositionChange and never updates inner state.",
+  "demo.docsB.vkPropLabels":
+    'Optional VirtualKeyboardLabels { title?, close? }: title names the board role="group" aria-label (defaults to package keyboard catalog title); close labels the header close IconButton (defaults to t("keyboard.close")).',
+  "demo.docsB.vkPropTopClearance":
+    "Viewport-top clearance in px for position clamping (default 64) — pass sticky app bar height plus margin so window never hides under fixed header.",
+  "demo.docsB.vkPropIsMac":
+    "macOS target flag — swaps MX modifier legends and positions for macOS. When omitted (undefined) auto-detected via /Mac|iPhone|iPad/i.test(navigator.userAgent).",
+  "demo.docsB.vkPropOnClose":
+    "Close callback () => void: renders header close IconButton when supplied AND automatically enables Escape-to-close (closeOnEscape: Boolean(onClose) passed to useFloatingWindow).",
+  "demo.docsB.vkPropClosing":
+    "Exit-animation flag (default false) from host's useExitPresence: while true plays animate-glass-out, sets inert and pointer-events-none and pauses Escape close.",
+  "demo.docsB.vkInheritNote":
+    "VirtualKeyboardProps has NO className prop (window chrome is fixed GLASS_STRONG on desktop or SHEET on mobile). Adjust outer footprint via variant, and position via position/topClearance.",
+  "demo.docsB.vkTypesDragPos": "Position shape shared with useDragPosition and FloatingTouchpad.",
+  "demo.docsB.vkBehHid8":
+    "HID report format (KeyboardReport in src/keyboard/keyboardReport.ts): 8-byte array [modifierByte, 0, key1..key6] — byte 0 modifier bitmask, byte 1 reserved 0, bytes 2–7 up to SIX simultaneous non-modifier keycodes (6-key rollover; keys beyond 6 are ignored, unknown codes with no keymap entry are skipped). Modifier bits accumulate/clear per modifier bit.",
+  "demo.docsB.vkBehRelease":
+    "Transport rule — forward BOTH press and release reports: keyDown/keyPress emits report with key pressed and keyUp/keyRelease emits updated report with key removed (releasing the last key emits all-zero [0,0,0,0,0,0,0,0]). If a host forwards only press reports, keys stay held down forever on the target machine. VirtualKeyboard never types into an HTML input — it only emits reports to your transport.",
+  "demo.docsB.vkBehMobileSheet":
+    'Responsive split source details: isMobile = deviceMobile || narrow (narrow matches "(max-width: 767px)"). Root div className is cn("z-90 select-none", isMobile ? SHEET : cn(GLASS_STRONG, "fixed flex max-w-[calc(100vw-1rem)] flex-col rounded-panel"), closing ? "pointer-events-none animate-glass-out" : "animate-glass-in") with inert={closing}, role="group", aria-label={title} and style={isMobile ? undefined : windowStyle}. On mobile useFloatingWindow enabled=false so no floating position/drag runs and mobile layer keys switch symbol layers (layer state MobileLayer) instead of sending HID.',
+  "demo.docsB.vkBehPlacement":
+    'Placement & clamp math (useFloatingWindow): useLayoutEffect on mount commits clampToViewport(saved ?? fresh) where fresh = { x: Math.round((innerWidth - offsetWidth) / 2), y: Math.max(8, innerHeight - offsetHeight - 48) } (bottom-center default). clampToViewport returns x = max(8, min(innerWidth - width - 8, pos.x)) and y = max(topClearance, min(innerHeight - height - 8, pos.y)). windowStyle while enabled = { left: pos?.x ?? -9999, top: pos?.y ?? -9999, opacity: pos ? 1 : 0 } — if controlled position is passed without a working onPositionChange, initial placement cannot commit and window stays parked invisible at -9999 / opacity 0! A window "resize" listener re-clamps current position into viewport.',
+  "demo.docsB.vkBehDragInertia":
+    "Header drag handle (cursor-grab touch-none active:cursor-grabbing, GripDots + EYEBROW title label): drives useDragPosition with inertia: true (bounded release momentum coast / friction glide that stops rAF when settled). shouldIgnore blocks non-left buttons (event.button !== 0), pointerdown starting inside ANY nested <button> (close button never drags the window!), missing pos or disabled floating placement. Moves commit clamped position and onEnd always emits final onPositionChange(posRef.current).",
+  "demo.docsB.vkBehEscLatch":
+    "Escape & modifiers overview: VirtualKeyboard passes closeOnEscape: Boolean(onClose) to useFloatingWindow — providing onClose opts into Escape close (document keydown listener active only when closeOnEscape && !closing && onClose; ignores event.defaultPrevented and never calls preventDefault itself — non-swallowing, so host layers that already handled Escape keep priority). Header close button renders ONLY when onClose is supplied (IconButton size='sm' className='size-8' label={close} with X size-4). Modifier latch semantics (one-shot latch on modifier tap, 5s timeout, release-on-combo, unmount/blur all-zero reset report) live in useModifierLatch — detailed in the next note. Default isMac reads navigator.userAgent (/Mac|iPhone|iPad/i) during render — mount on client.",
+  "demo.docsB.vkBehLayoutSpace":
+    'Layout reservation on host pages: because the desktop keyboard is position:fixed, it floats above document flow and does not push surrounding content down — reserve a stage band (Playground renders an aria-hidden h-[380px] spacer div) or place it in a dedicated overlay zone so it never covers its own controls/description. Playground\'s demo starts at variant "full" with controlled position centered near top 320 and displays hex bytes of last onReport in a MONO_CHIP badge.',
+  "demo.docsB.vkMatSummary":
+    "VirtualKeyboard is floating glass chrome above the desktop and a bottom SHEET on mobile — never matte paper content and never glass over reading prose except as an intentional on-screen peripheral window. Keys inside are physical Keycap shells.",
+  "demo.docsB.vkMatGlass":
+    "GLASS_STRONG shell on desktop floating window gives strong glass refraction, backdrop blur and pop shadow for a peripheral control window.",
+  "demo.docsB.vkMatSheet":
+    "SHEET fragment on mobile (< 768px or mobile device) renders bottom sheet chrome anchored to viewport bottom.",
+  "demo.docsB.vkMatEyebrow":
+    "EYEBROW label on the keyboard header (mono uppercase tracked label with GripDots drag affordance).",
+  "demo.docsB.vkMatFrag":
+    "GLASS_STRONG, SHEET and EYEBROW are all imported by VirtualKeyboard.tsx from src/styles/fragments.ts.",
+  "demo.docsB.vkRelKeycap": "Physical sculpted keycap button rendered for every key on this board.",
+  "demo.docsB.vkRelTouchpad": "Pointer gesture surface paired with VirtualKeyboard for remote KVM input.",
+  "demo.docsB.vkRelFloatingTouchpad":
+    "Draggable glass window housing a bare Touchpad for pointer control beside the keyboard.",
+  "demo.docsB.vkRelKbd": "Passive matte Kbd keycap hint atom — visual shortcut label only, never sends HID reports.",
+  "demo.docsB.kcWhen":
+    "Keycap is the physical sculpted PBT-style HID keycap primitive inside VirtualKeyboard — an interactive hardware-like button with 2px key travel, spring return and dual-OS legends. Use passive Kbd instead for non-interactive shortcut hints.",
+  "demo.docsB.kcVarLegends":
+    "Dual legends: modifier caps print symbol + short name stack (Mac vs Win by board.isMac / isMobile); shifted letter pairs stack shift glyph over base glyph; upperActive/capsOn flips letter case.",
+  "demo.docsB.kcVarHeld":
+    "Pressed visual state comes from board.pressed (and CapsLock && capsOn) — NOT internal state. Keycap tells board via onPress/onRelease and host updates pressed Set.",
+  "demo.docsB.kcVarMac":
+    "isMac and isMobile on board control modifier symbol ordering and compact mobile legend typography (font-sans on mobile vs font-mono on desktop).",
+  "demo.docsB.kcPropK":
+    'Key descriptor VKey { code, label, width?, shift?, shifted?, layer?, icon? }: code is physical key code (e.g. "KeyQ", "ShiftLeft") used for pressed Set membership and HID mapping; label base legend; width in key units (default 1 unit geometry when omitted); shift shifted glyph; shifted mobile auto-shift tap flag; layer mobile layer-switch marker (never sends HID); icon optional Lucide icon.',
+  "demo.docsB.kcPropBoard":
+    "Shared board state & callbacks KeycapBoard: { isMac, isMobile, pressed: Set<string>, capsOn, upperActive, onPress(key), onRelease(key) }. All fields required on the board object.",
+  "demo.docsB.kcPropExtraClass":
+    "Extra Tailwind classes merged LAST on the keycap <button> via cn() — KeycapProps has NO className prop, use extraClass for custom skin/layout classes (e.g. KEYCAP_SPECIAL / KEYCAP_ACTION).",
+  "demo.docsB.kcPropFullHeight":
+    'When truthy sets inline style height: "auto", minHeight: "100%" so cap fills spanning grid rows/cells instead of fixed 40px h-10 height.',
+  "demo.docsB.kcPropSkipWidth":
+    "When truthy sets inline minWidth: 0 (removes key.width * 2rem minimum width floor) for tight mobile grids.",
+  "demo.docsB.kcPropGrow":
+    'When truthy sets inline flex: "(key.width ?? 1) 1 0%" and minWidth: 0 so caps distribute proportionally in a flex row.',
+  "demo.docsB.kcPropTabIndex":
+    "Explicit tabIndex number passed to <button tabIndex={tabIndex}> — VirtualKeyboard supplies roving tabIndex (0 on focused key, -1 on others); omit for native button tab stop.",
+  "demo.docsB.kcPropOnFocus":
+    "Optional focus callback () => void on the physical <button> (used by VirtualKeyboard to sync roving focus index).",
+  "demo.docsB.kcInheritRef":
+    "Root element is the physical <button> itself with NO wrapper (KeycapProps has no className prop — pass extraClass instead). ./keyboard also exports three reusable cap-skin string recipes: KEYCAP_SHELL (base physical cap classes), KEYCAP_SPECIAL (matte surface-2 mobile layer-switch cap) and KEYCAP_ACTION (accent-soft action cap like Enter).",
+  "demo.docsB.kcBehDom":
+    "Physical shell: renders raw <button type='button' ref={ref}> (the registered Q2 raw-button exception for HID keycap). Base KEYCAP_SHELL: h-10 (40px cap height) min-w-9 (36px min-width floor) rounded-md border border-line bg-surface px-1 text-ink leading-none whitespace-nowrap shadow-keycap, transition on background/border/color/transform/box-shadow with dur-base ease-spring (spring return), select-none touch-none, hover border-accent-strong/45 bg-paper and data-pressed: variants (data-pressed:translate-y-[2px] data-pressed:dur-press data-pressed:shadow-keycap-held). Typography: font-mono when !isMobile else font-sans; stacked (modifier parts on desktop OR shift pair on desktop) adds KEYCAP_STACK (flex-col gap-1). Inline style (deliberately inline because unlayered CSS min-width would beat the min-w-0 utility): if skipWidth → minWidth: 0; else if key.width (truthy — note key.width 0 is falsy!) → minWidth: {key.width * 2}rem (2rem = 32px per key unit at default root font); else minWidth omitted. grow adds flex: {key.width ?? 1} 1 0% and minWidth: 0; fullHeight adds height: 'auto' and minHeight: '100%'.",
+  "demo.docsB.kcBehHeld":
+    "Held state and visual travel: held = board.pressed.has(key.code) || (key.code === 'CapsLock' && board.capsOn). Sets data-pressed={held || undefined} (attribute present only while held) and merges KEYCAP_HELD (private recipe: 'border-accent-strong bg-accent-strong text-accent-contrast translate-y-[2px] dur-press shadow-keycap-held') on top of KEYCAP_SHELL — cap physically drops 2px into solid amber stamp with tight pressed lip shadow and contrasting ink text (held legend sub-spans switch from text-ink-3 to text-accent-contrast). Remember: Keycap does NOT add to board.pressed itself; host must add key.code in onPress and remove it in onRelease.",
+  "demo.docsB.kcBehChannel":
+    'Anti-double-fire / anti-stick channel guard (heldChannelRef: "pointer" | "keyboard" | null): pressFrom(channel) returns early if another channel already holds the cap; releaseFrom(channel) releases ONLY if that exact channel holds it — touching and pressing Enter simultaneously never double-fires onPress or releases each other early. onBlur releases the active channel so losing focus never leaves a key stuck down on a remote machine.',
+  "demo.docsB.kcBehPointer":
+    'Pointer rules: onPointerDown calls event.preventDefault() then focuses cap with focus({ preventScroll: true }) (tapping keycap never scrolls page) then pressFrom("pointer"); onPointerUp/onPointerCancel release pointer channel; onPointerLeave releases ONLY non-modifier keys (if (!isModifier(key.code)) releaseFrom("pointer")) — sliding finger off a held Shift/Ctrl modifier cap keeps modifier pressed; onContextMenu preventDefault.',
+  "demo.docsB.kcBehKeyboard":
+    "Keyboard rules on focused cap: Enter or Space (' ') onKeyDown calls event.preventDefault() + event.stopPropagation() and ignores event.repeat (holding Enter never auto-repeats onPress!) then pressFrom('keyboard'); onKeyUp ALSO calls preventDefault() + stopPropagation() then releaseFrom('keyboard'). onBlur releases whichever channel (pointer OR keyboard) currently holds heldChannelRef — losing focus never leaves a key stuck down on the remote machine.",
+  "demo.docsB.kcBehLegendsK":
+    "Legends, aria-label and K helper: K(code, label?, width?, shift?) returns { code, label: label ?? code, width, shift }. Inside Keycap, key = macModifierOrder(rawKey, isMac); aria-label primary = key.label || key.code (so K('Space', '', 6) renders a visually BLANK spacebar — key.label === '' renders null — while aria-label falls back to code 'Space'). Modifier desktop legends use MODIFIER_LEGEND_PARTS two-line stack (Mac: macSymbol text-sm over macName text-micro dimmed text-ink-3 unless held; Win: win text-xs font-medium over macSymbol text-xs dimmed unless held) while aria-label uses MODIFIER_LEGENDS (`primary (secondary)`, e.g. symbol (name) pairs) — when isMobile, primary is compact legend and an aria-hidden secondary text-micro line shows underneath when not stacked. Shift pairs (!isMobile && key.shift) render key.shift on top (dimmed when !upperActive && !held) and key.label below (dimmed when upperActive && !held), both text-xs. Else if key.icon (a LucideIcon component in VKey, e.g. ArrowBigUp) renders <key.icon aria-hidden='true' className='size-4' />. Plain label font size tiers: primary.length >= 5 → 'text-micro font-medium', >= 3 → 'text-xs font-medium', else 'text-sm'. ./keyboard exports ROWS, NUMPAD, CONTROL_KEYS, ARROWS, MODIFIER_LEGENDS, MODIFIER_LEGEND_PARTS, MAC_LABELS_COMPACT, macModifierOrder and useModifierLatch too.",
+  "demo.docsB.kcRelKeyboard":
+    "Full VirtualKeyboard board that composes Keycap rows with modifier latch and HID reports.",
+  "demo.docsB.kcRelKbd":
+    "Passive Kbd keycap hint for static shortcut documentation — zero pointer/key handlers and no 2px travel.",
+  "demo.docsB.kcRelButton":
+    "General family Button atom for UI actions (Keycap is specialized physical hardware keycap).",
+  "demo.docsB.kcExHeldTitle": "Interactive keycap board with live pressed state",
+  "demo.docsB.kcExHeldWhy":
+    "Host holds pressed Set in useState and updates it from board.onPress/onRelease so clicking/tapping caps lights KEYCAP_HELD and drops 2px — KeyW starts held.",
+  "demo.docsB.kcExMacTitle": "Mac modifier legends and CapsLock capsOn",
+  "demo.docsB.kcExMacWhy":
+    "board.isMac + board.capsOn + upperActive switches Mac modifier legends and uppercase letters while CapsLock itself renders held via capsOn without pressed membership.",
+  "demo.docsB.tpadWhen":
+    "Touchpad is a laptop-style relative pointer gesture surface — drag moves cursor with left button down, tap left-clicks, two-finger vertical drag scrolls and 800ms long-press right-clicks — emitting typed TouchpadEvent callbacks to your transport.",
+  "demo.docsB.tpadVarGlass":
+    'bare={false} (default): outer GLASS floating glass panel shell with role="group" — standalone trackpad widget.',
+  "demo.docsB.tpadVarBare":
+    'bare={true}: opaque recessed bg-surface-2 matte tray without outer role="group" — for embedding inside an existing glass window like FloatingTouchpad (never glass-on-glass).',
+  "demo.docsB.tpadVarClickBar":
+    "clickBar={true} (default) draws physical left/right click bar buttons under the h-44 pad surface; clickBar={false} hides the bar.",
+  "demo.docsB.tpadPropOnMouse":
+    "Required gesture event sink (event: TouchpadEvent) => void — receives move {dx,dy}, button {button,down} and wheel {deltaY} events. Host owns pointer transport.",
+  "demo.docsB.tpadPropLabels":
+    'Optional TouchpadLabels { title?, leftClick?, rightClick? }: title labels outer group (when !bare) and inner role="application" pad (default t("touchpad.title")); leftClick/rightClick label physical click-bar buttons (defaults t("touchpad.left") / t("touchpad.right")).',
+  "demo.docsB.tpadPropWheelInterval":
+    "Minimum milliseconds between two-finger wheel reports (default 50) — two-finger scroll events faster than this interval are skipped.",
+  "demo.docsB.tpadPropWheelDirection":
+    "Wheel sign multiplier (default 1): +1 means dragging finger down scrolls down; pass -1 for natural/reverse scrolling. Multiplies the ±1 direction unit.",
+  "demo.docsB.tpadPropClickBar":
+    "Render physical left/right click buttons below surface (default true) — when true two ClickBarButton buttons separated by vertical Divider emit button 0 and button 2 press/release.",
+  "demo.docsB.tpadPropBare":
+    'Embedding flag (default false): true removes outer GLASS glass and role="group" and draws rounded-card border bg-surface-2 p-1.5 shadow-pressed matte tray — inner role="application" pad aria-label remains.',
+  "demo.docsB.tpadInheritClass":
+    "className merges onto the OUTER wrapper div (GLASS rounded-panel shell or bare rounded-card tray) after its shell classes.",
+  "demo.docsB.tpadBehEvents":
+    'TouchpadEvent union (exported from ./touchpad): { type: "move"; dx: number; dy: number } (relative per-step deltas from lastPos, never cumulative from touch start) | { type: "button"; button: 0 | 1 | 2; down: boolean } (W3C button numbers: 0 left, 1 middle, 2 right — gestures/clickBar synthesize 0 and 2) | { type: "wheel"; deltaY: number }. Pure recognizer createTouchpadHandlers(state, options) and TOUCHPAD_THRESHOLDS are exported from ./touchpad for non-React reuse.',
+  "demo.docsB.tpadBehThresholds":
+    "Exact TOUCHPAD_THRESHOLDS constants: TAP = 8 (px travel under which a press can count as a tap), DRAG = 10 (px travel that starts a drag), VELOCITY = 0.3 (px/ms — fast movement starts drag when distance > TAP && velocity > VELOCITY), LONG_PRESS = 800 (ms hold for right click). Combined drag start rule: distance > 10 OR (distance > 8 && velocity > 0.3). Move {dx,dy} events are emitted ONLY while isDragging or isLongPress, so tiny finger jitter before a click never moves the remote cursor.",
+  "demo.docsB.tpadBehTapDrag":
+    "Tap vs drag event sequences: clean tap (!hasMoved && !isLongPress && pressedButton === null) emits button { button: 0, down: true } on pointerup followed by button { button: 0, down: false } after a 50ms setTimeout (two separate events 50ms apart!). Drag start (when !isDragging && !isLongPress && pressedButton === null) sets isDragging=true and emits button { button: 0, down: true } (left button held down) before subsequent move steps; release calls releaseHeld() to emit matching button up.",
+  "demo.docsB.tpadBehLongPress":
+    'Long-press right click: 800ms timer sets isLongPress=true, pressedButton=2, calls navigator.vibrate?.(50) (50ms haptic vibration tick on supported devices) and emits { type: "button", button: 2, down: true }; finger moves during long press emit relative move deltas and release emits button 2 up via releaseHeld. Surface onContextMenu is preventDefault so browser context menu never opens over pad.',
+  "demo.docsB.tpadBehWheel":
+    "Two-finger wheel direction units (NOT pixels!) + physical wheel over pad: (a) Two-finger scroll — second finger pointerdown pushes pointerIds, calls clearLongPress() and releaseHeld() (ends any left drag cleanly by emitting button 0 up!), sets scrollPointerId to second finger. Moves on scrollPointerId emit { type: 'wheel', deltaY } ONLY when now - lastScrollTime >= wheelInterval (default 50ms throttle) AND e.clientY !== lastScrollY, where deltaY = (e.clientY - lastScrollY > 0 ? 1 : -1) * wheelDirection — quantized ±1 direction steps scaled by wheelDirection, never raw pixel distance! When scroll pointer lifts, recognizer sets scrollPointerId=null AND pointerIds=[] and resetGesture() — remaining finger must lift and re-press for a fresh gesture (no jump from leftover finger). (b) Physical mouse wheel / trackpad scroll over the pad ALSO scrolls the remote machine: Touchpad attaches a NON-PASSIVE native listener pad.addEventListener('wheel', onWheel, { passive: false }) (because React's onWheel is passive) calling e.preventDefault() (page never scrolls!) and handlers.handleWheel(e.deltaY) which emits deltaY = (deltaY > 0 ? 1 : -1) * wheelDirection (note deltaY === 0 yields -1 * wheelDirection). Host multiplies ±1 by its own HID wheel step.",
+  "demo.docsB.tpadBehDomKeys":
+    "Surface DOM & keyboard control: inner pad is <Button variant='bare' role='application' aria-label={title} tabIndex={0}> (role='application', NOT button role!) with classes 'relative h-44 w-full touch-none select-none bg-surface-2 cursor-grab outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/35' and a decorative center dot (size-1.5 bg-line). Keyboard on focused pad: ArrowLeft/Right/Up/Down emit { type: 'move', dx, dy } of step = event.shiftKey ? 24 : 8 px (preventDefault); Enter or Space emits button { button: 0, down: true } on keydown (guarded by padKeyRef and !event.repeat) and button 0 down:false on keyup; onBlur releases held keyboard button (if padKeyRef) and calls handlers.handlePointerCancel() (cancels drag/long-press and releases held pointer button). Recognizer lifecycle: handlers = useMemo(() => createTouchpadHandlers(stateRef.current, { onEvent: e => onMouseRef.current(e), wheelInterval, wheelDirection }), [wheelInterval, wheelDirection]) — onMouse is read through onMouseRef.current so inline host callbacks never rebuild recognizer or wipe in-flight gesture state; unmount cleanup calls handlers.cleanup() which clears pending long-press timer.",
+  "demo.docsB.tpadMatSummary":
+    "Touchpad material obeys the glass-on-glass ban: standalone Touchpad sits in a GLASS floating chrome shell around an opaque bg-surface-2 matte pad tray; bare Touchpad forgoes glass for a matte bg-surface-2 rounded-card tray with shadow-pressed inset feel.",
+  "demo.docsB.tpadMatGlass":
+    "GLASS fragment (glass background + glass-optics + backdrop-blur-glass + shadow-glass) on outer rounded-panel p-2 wrapper when bare=false.",
+  "demo.docsB.tpadMatBare":
+    'bare=true tray classes: "rounded-card border border-line bg-surface-2 p-1.5 select-none shadow-pressed" — opaque recessed surface, zero backdrop blur.',
+  "demo.docsB.tpadMatFrag": "GLASS is imported by Touchpad.tsx from src/styles/fragments.ts.",
+  "demo.docsB.tpadRelKeyboard": "VirtualKeyboard pairs with Touchpad for full remote keyboard + pointer input.",
+  "demo.docsB.tpadRelFloating": "Draggable glass window that wraps Touchpad with bare={true} inside.",
+  "demo.docsB.tpadRelKeycap": "Physical HID Keycap for keyboard key surfaces.",
+  "demo.docsB.tpadExTitle": "Bare natural-scroll trackpad with live event log",
+  "demo.docsB.tpadExWhy":
+    "bare={true} matte tray inside a borderless card wrapper with wheelDirection={-1} natural scrolling and onMouse appending emitted TouchpadEvent JSON to a rolling log below.",
+  "demo.docsB.kcPropRef":
+    "Optional React ref (Ref<HTMLButtonElement>) attached directly to the keycap <button> element — used by VirtualKeyboard to collect button nodes for arrow-key focus navigation.",
+  "demo.docsB.vkBehLatchMachine":
+    "Exact useModifierLatch state machine (internal to VirtualKeyboard and also exported from ./keyboard): (1) isModifier(code) = code in ModifierMap (only Control/Shift/Alt/Meta Left+Right — CapsLock is NOT a modifier, its HID keycode is 0x39). Modifier press when unlatched adds to latchedRef + visualPress + sends keyDown(mod); pressing an ALREADY latched modifier removes it and sends keyUp(mod) alone; keyRelease on a modifier is a no-op so modifier stays latched after finger lift. (2) Normal key keyPress sends optional ShiftLeft keyDown when key.shifted (mobile US shifted glyph), then keyDown(code) (KeyboardReport merges held modifier bit + keycode in one 8-byte report); keyRelease sends keyUp(code) then releases EVERY latched modifier one by one (keyUp(mod) each) and disarms timer. CapsLock follows this normal-key branch: sends keycode 0x39 down/up to target and flips local capsOn mirror on keyRelease. (3) Anti-stuck 5s timeout: armReleaseTimer resets a 5000ms timer on every modifier latch — if no normal key completes the combo within 5s, all latched modifiers get keyUp and visual release. (4) Unmount & window blur guards: mount-scoped unmount cleanup calls releaseAll({ caps: true }) (KeyboardReport.reset() sends all-zero report + clears latched and capsOn); window 'blur' event calls releaseAll({ visuals: true }) (sends all-zero report + clears latched/pressed visuals, keeps capsOn). (5) Mobile non-base layer auto-return: when isMobile && layer !== 'base', keyPress immediately sends keyUp(code) (+ reversed ShiftLeft up for shifted keys), visualRelease and toBase() inside keyPress — switching layer unmounts the key button so a later pointerup would land nowhere and stick the key down. Callback stability: onReport is read via onReportRef so inline host arrows never re-run mount-scoped release effects.",
+  "demo.docsB.vkBehRovingKeys":
+    "Board-level roving focus (VirtualKeyboard root onKeyDown): every rendered Keycap gets tabIndex={rovingIdx === idx ? 0 : -1} (ONE Tab stop for the whole keyboard) and onFocus={() => setRovingIdx(idx)}. ArrowRight/ArrowLeft move ±1 clamped to [0, len-1] (no wrap); ArrowDown/ArrowUp use verticalNeighbor geometric matching (picks key in adjacent row with closest center-X within rowDelta threshold; jsdom no-rect fallback uses row stride 4); Home → 0, End → last. Handled navigation keys call event.preventDefault() + event.stopPropagation() then setRovingIdx(next) and els[next]?.focus(). Changing shapeKey ({String(isMobile)}-{variant}-{layer}) resets rovingIdx to 0 synchronously during render (derived state). Enter/Space press-release on a focused Keycap is handled inside Keycap itself (not root).",
+  "demo.docsB.vkBehDesktopTray":
+    "Desktop cluster layout inside glass shell: wrapper px-3 pt-1.5 pb-3 contains an opaque recessed matte tray (overflow-x-auto rounded-card border border-line bg-surface-2 p-2.5 shadow-pressed — solid key field bed inside glass chassis so outermost keycaps have a bezel margin). Main ROWS column renders when variant !== 'numpad' (each row w-[34.875rem] flex gap-1.5 with grow Keycaps). Control cluster (CONTROL_KEYS + ARROWS 3-col grid, gap-1.5) renders when variant !== 'numpad' inside hidden md:grid — hidden below 768px even on desktop mode (narrow viewports <768px already use SHEET anyway). Numpad 4-col grid renders when variant !== 'compact' (so full = main+control+numpad, compact = main+control, numpad = numpad only; + and NumpadEnter use fullHeight row-span-2, Numpad0 col-span-2). Mobile (isMobile) tray: rounded-card border bg-surface-2 p-1.5 shadow-pressed — variant 'numpad' renders MOBILE_PAD 3-col grid (h-11 caps) plus a full-width close Button (KEYCAP_SHELL + KEYCAP_ACTION) when onClose is passed; other variants render MOBILE_BASE / MOBILE_FN / MOBILE_NUM / MOBILE_SYM rows (layer-switch keys with k.layer render <Button variant='bare'> with KEYCAP_SHELL + KEYCAP_SPECIAL that call setLayer(k.layer) and NEVER send HID; regular keys render Keycap h-11 flex-1 skipWidth), bottom toggle row has 123/ABC (aria-pressed on num/sym), Fn (aria-pressed on fn), Space (flex-[4.2], label '') and accent Enter '⏎' (KEYCAP_ACTION, flex-[2]).",
 } as const;

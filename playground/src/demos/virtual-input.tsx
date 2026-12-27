@@ -13,6 +13,9 @@ import { cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { Touchpad } from "@hezhijie0327/zjdesign/touchpad";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import { keycapDocData, touchpadDocData, virtualKeyboardDocData } from "./docs/virtualInputDocData.ts";
+import { keycapExamples, touchpadExamples } from "./docs/virtualInputExamples.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 export function VirtualKeyboardDemo() {
@@ -29,47 +32,58 @@ export function VirtualKeyboardDemo() {
     y: 320,
   }));
   return (
-    <DemoCard>
-      <div className="flex flex-wrap items-center gap-3 pb-4">
-        <Segmented
-          label={t("demo.virtualInput.variant")}
-          value={variant}
-          onChange={(v) => setVariant(v as "full" | "compact" | "numpad")}
-          options={[
-            { value: "full", label: t("demo.virtualInput.variantFull") },
-            { value: "compact", label: t("demo.virtualInput.variantCompact") },
-            { value: "numpad", label: t("demo.virtualInput.variantNumpad") },
-          ]}
-        />
-        <span aria-hidden="true" className={cn(MONO_CHIP, "border-line/80 text-ink-2")}>
-          {lastReport}
-        </span>
-      </div>
-      {/* the keyboard is floating chrome (fixed) — reserve a stage band so
-          the demo never covers its own description */}
-      <div aria-hidden="true" className="h-[380px]" />
-      <VirtualKeyboard
-        onPositionChange={setPosition}
-        position={position}
-        variant={variant}
-        onReport={(report) => setLastReport(report.map((b) => b.toString(16).padStart(2, "0")).join(" "))}
-      />
-    </DemoCard>
+    <DemoDoc
+      data={virtualKeyboardDocData}
+      playground={
+        <DemoCard>
+          <div className="flex flex-wrap items-center gap-3 pb-4">
+            <Segmented
+              label={t("demo.virtualInput.variant")}
+              value={variant}
+              onChange={(v) => setVariant(v as "full" | "compact" | "numpad")}
+              options={[
+                { value: "full", label: t("demo.virtualInput.variantFull") },
+                { value: "compact", label: t("demo.virtualInput.variantCompact") },
+                { value: "numpad", label: t("demo.virtualInput.variantNumpad") },
+              ]}
+            />
+            <span aria-hidden="true" className={cn(MONO_CHIP, "border-line/80 text-ink-2")}>
+              {lastReport}
+            </span>
+          </div>
+          {/* the keyboard is floating chrome (fixed) — reserve a stage band so
+              the demo never covers its own description */}
+          <div aria-hidden="true" className="h-[380px]" />
+          <VirtualKeyboard
+            onPositionChange={setPosition}
+            position={position}
+            variant={variant}
+            onReport={(report) => setLastReport(report.map((b) => b.toString(16).padStart(2, "0")).join(" "))}
+          />
+        </DemoCard>
+      }
+    />
   );
 }
 
 export function TouchpadDemo() {
   const [log, setLog] = useState<string[]>([]);
   return (
-    <DemoCard>
-      <Touchpad
-        className="max-w-xl"
-        onMouse={(event) => setLog((prev) => [JSON.stringify(event), ...prev].slice(0, 10))}
-      />
-      <pre className="mt-3 h-28 overflow-y-auto rounded-xl border border-line bg-surface p-3 font-mono text-xs text-ink-2">
-        {log.join("\n") || "—"}
-      </pre>
-    </DemoCard>
+    <DemoDoc
+      data={touchpadDocData}
+      examples={touchpadExamples}
+      playground={
+        <DemoCard>
+          <Touchpad
+            className="max-w-xl"
+            onMouse={(event) => setLog((prev) => [JSON.stringify(event), ...prev].slice(0, 10))}
+          />
+          <pre className="mt-3 h-28 overflow-y-auto rounded-xl border border-line bg-surface p-3 font-mono text-xs text-ink-2">
+            {log.join("\n") || "—"}
+          </pre>
+        </DemoCard>
+      }
+    />
   );
 }
 
@@ -107,27 +121,33 @@ export function KeycapDemo() {
     upperActive: capsOn,
   };
   return (
-    <DemoCard>
-      <div className="space-y-4">
-        <DemoRow>
-          <div className="flex flex-wrap gap-1">
-            {DEMO_KEYCAPS.map((key) => (
-              <Keycap board={board} k={key} key={key.code} />
-            ))}
+    <DemoDoc
+      data={keycapDocData}
+      examples={keycapExamples}
+      playground={
+        <DemoCard>
+          <div className="space-y-4">
+            <DemoRow>
+              <div className="flex flex-wrap gap-1">
+                {DEMO_KEYCAPS.map((key) => (
+                  <Keycap board={board} k={key} key={key.code} />
+                ))}
+              </div>
+            </DemoRow>
+            <DemoRow label={t("demo.virtualInput.boardState")}>
+              <div className="flex flex-wrap items-center gap-3">
+                <Switch checked={capsOn} label={t("demo.virtualInput.capsOn")} onChange={setCapsOn} />
+                <Switch checked={isMac} label={t("demo.virtualInput.macLegends")} onChange={setIsMac} />
+                <span aria-hidden="true" className={cn(MONO_CHIP, "border-line/80 text-ink-2")}>
+                  data-pressed: {[...pressed].join(" ") || "—"}
+                </span>
+              </div>
+            </DemoRow>
+            <p className="text-xs text-ink-3">{t("demo.virtualInput.keycapNote")}</p>
           </div>
-        </DemoRow>
-        <DemoRow label={t("demo.virtualInput.boardState")}>
-          <div className="flex flex-wrap items-center gap-3">
-            <Switch checked={capsOn} label={t("demo.virtualInput.capsOn")} onChange={setCapsOn} />
-            <Switch checked={isMac} label={t("demo.virtualInput.macLegends")} onChange={setIsMac} />
-            <span aria-hidden="true" className={cn(MONO_CHIP, "border-line/80 text-ink-2")}>
-              data-pressed: {[...pressed].join(" ") || "—"}
-            </span>
-          </div>
-        </DemoRow>
-        <p className="text-xs text-ink-3">{t("demo.virtualInput.keycapNote")}</p>
-      </div>
-    </DemoCard>
+        </DemoCard>
+      }
+    />
   );
 }
 

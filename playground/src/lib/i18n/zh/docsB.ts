@@ -2186,4 +2186,158 @@ export const zhDocsB = {
   "demo.docsB.fiExTitle": "圆形头像与文章封面失败图块",
   "demo.docsB.fiExWhy":
     '调用方通过 className 在 MEDIA_FAILED 上给尺寸：48px 圆形自定义图标槽（alt 为空即装饰性）与带说明文字、role="img" 的宽幅封面槽。',
+  "demo.docsB.vkWhen":
+    "VirtualKeyboard 是浮动窗口（桌面）或底部抽屉（移动端/窄屏）屏幕键盘，通过 onReport 发出标准 8 字节 USB HID boot-protocol 键盘报告。它与传输层解耦：串口（如 ZJKVM WebSerial）、WebSocket 或演示回显都由宿主负责。",
+  "demo.docsB.vkVarFull": 'variant="full"（默认）：主键区 + 控制/导航键区 + 数字小键盘 —— 完整桌面键盘。',
+  "demo.docsB.vkVarCompact":
+    'variant="compact"：主键区 + 控制键区，去掉数字小键盘（TKL 无小键盘布局）—— 浮动窗口更窄。',
+  "demo.docsB.vkVarNumpad": 'variant="numpad"：只保留数字小键盘区 —— 适合在远端机器上输入 PIN 或数字的紧凑小键盘。',
+  "demo.docsB.vkVarMobile":
+    "移动端/窄屏自适应：当移动设备（useIsMobile）或视口匹配 (max-width: 767px) 时，从固定玻璃浮窗切换为 SHEET 底部抽屉并启用移动符号层切换。",
+  "demo.docsB.vkPropOnReport":
+    "必填 HID 报告接收函数 (report: number[]) => void | Promise<void>。每次按键/锁定状态变化收到一个 8 字节 boot-protocol 报告数组 —— 可同步也可异步（VirtualKeyboard 内部发送器会 await 它）。",
+  "demo.docsB.vkPropVariant":
+    '键区选择："full"（默认）、"compact"（无小键盘 TKL）或 "numpad"。切换 variant 会渲染不同键集合并同步重置漫游焦点索引。',
+  "demo.docsB.vkPropPosition":
+    "桌面浮动位置 { x, y }（像素，DragPos | null）。当 position !== undefined 时为受控（注意：传 position={null} 也算受控！）。只有省略（undefined）时才非受控。移动 SHEET 模式下忽略。",
+  "demo.docsB.vkPropOnPosChange":
+    "位置持久化回调 (pos: DragPos) => void。受控 position 下实际上必须传：受控模式下 commitPos 只调用 onPositionChange 而绝不更新内部 state。",
+  "demo.docsB.vkPropLabels":
+    '可选 VirtualKeyboardLabels { title?, close? }：title 作为键盘面板 role="group" 的 aria-label（默认取内置键盘目录标题）；close 作为头部关闭 IconButton 的标签（默认取 t("keyboard.close")）。',
+  "demo.docsB.vkPropTopClearance":
+    "位置钳制使用的视口顶部净空高度（像素，默认 64）—— 请传吸顶导航栏高度加余量，确保窗口永远不会藏到固定顶栏下面。",
+  "demo.docsB.vkPropIsMac":
+    "macOS 目标系统标志 —— 切换为 macOS 风格的修饰键图例与排列。省略（undefined）时通过 /Mac|iPhone|iPad/i.test(navigator.userAgent) 自动检测。",
+  "demo.docsB.vkPropOnClose":
+    "关闭回调 () => void：传入时在头部渲染关闭 IconButton，并同时自动开启 Escape 关闭（传给 useFloatingWindow 的 closeOnEscape 为 Boolean(onClose)）。",
+  "demo.docsB.vkPropClosing":
+    "退场动画标志（默认 false），由宿主的 useExitPresence 提供：为 true 时播放 animate-glass-out、设置 inert 与 pointer-events-none 并暂停 Escape 关闭。",
+  "demo.docsB.vkInheritNote":
+    "VirtualKeyboardProps 没有 className 属性（窗口外框固定为桌面 GLASS_STRONG 或移动 SHEET）。调整外框尺寸用 variant，调整位置用 position/topClearance。",
+  "demo.docsB.vkTypesDragPos": "与 useDragPosition 和 FloatingTouchpad 共享的位置坐标结构。",
+  "demo.docsB.vkBehHid8":
+    "HID 报告格式（src/keyboard/keyboardReport.ts 的 KeyboardReport）：8 字节数组 [modifierByte, 0, key1..key6] —— 第 0 字节修饰键位掩码，第 1 字节保留位 0，第 2–7 字节最多 6 个同时按下的非修饰键键码（6 键无冲；超过 6 个的按键被忽略，无键码映射的键跳过）。修饰键位按位累加/清除。",
+  "demo.docsB.vkBehRelease":
+    "传输铁律 —— 按下与释放报告都必须转发：按下发出包含该键的报告，松开发出移除该键后的报告（松开最后一个键时发出全零 [0,0,0,0,0,0,0,0] 报告）。宿主只转发按下报告会导致远端按键永久卡住！VirtualKeyboard 不会向任何 HTML 输入框打字，只把报告发给传输层。",
+  "demo.docsB.vkBehMobileSheet":
+    '响应式分流源码细节：isMobile = deviceMobile || narrow（narrow 匹配 "(max-width: 767px)"）。根 div 类名为 cn("z-90 select-none", isMobile ? SHEET : cn(GLASS_STRONG, "fixed flex max-w-[calc(100vw-1rem)] flex-col rounded-panel"), closing ? "pointer-events-none animate-glass-out" : "animate-glass-in")，带 inert={closing}、role="group"、aria-label={title} 和 style（移动端忽略 windowStyle）。移动端 useFloatingWindow enabled=false 不跑浮动定位/拖拽，移动层切换键切换符号层（layer state MobileLayer）而不直接发送 HID。',
+  "demo.docsB.vkBehPlacement":
+    "初始定位与钳制公式（useFloatingWindow）：挂载时 useLayoutEffect 提交 clampToViewport(saved ?? fresh)，其中 fresh = { x: Math.round((innerWidth - offsetWidth) / 2), y: Math.max(8, innerHeight - offsetHeight - 48) }（默认底部居中）。clampToViewport 返回 x = max(8, min(innerWidth - width - 8, pos.x))、y = max(topClearance, min(innerHeight - height - 8, pos.y))。启用时 windowStyle = { left: pos?.x ?? -9999, top: pos?.y ?? -9999, opacity: pos ? 1 : 0 } —— 若受控传了 position 却没接好 onPositionChange，初始定位无法写回，窗口会一直停在 -9999 / opacity 0 不可见位置！window 的 resize 事件会重新把当前坐标钳制回视口内。",
+  "demo.docsB.vkBehDragInertia":
+    "头部拖拽把手（cursor-grab touch-none active:cursor-grabbing，含 GripDots 与 EYEBROW 标题标签）：驱动带 inertia: true 的 useDragPosition（有限度的松手惯性滑行，静止后 rAF 停止）。shouldIgnore 拦截非左键（event.button !== 0）、起点位于任意内部 <button> 上的按下（点关闭按钮绝不会拖动窗口！）、无坐标或非浮窗启用态。移动时提交钳制后的坐标，onEnd 始终补发一次最终 onPositionChange(posRef.current)。",
+  "demo.docsB.vkBehEscLatch":
+    "Escape 与修饰键概览：VirtualKeyboard 传给 useFloatingWindow 的 closeOnEscape 是 Boolean(onClose) —— 传了 onClose 就自动启用 Escape 关闭（document keydown 监听仅在 closeOnEscape && !closing && onClose 时挂载；忽略 event.defaultPrevented 且自身绝不 preventDefault —— 不吞事件，宿主里已处理过 Escape 的浮层优先）。头部关闭 IconButton（size='sm' className='size-8' label={close} 内放 size-4 的 X 图标）仅在传了 onClose 时渲染。修饰键锁定语义（点按单次锁定、5 秒超时、普通键组合后释放、卸载/失焦发全零复位报告）由 useModifierLatch 实现 —— 详见下一条说明。默认 isMac 在渲染期读取 navigator.userAgent（/Mac|iPhone|iPad/i）—— 请在客户端挂载。",
+  "demo.docsB.vkBehLayoutSpace":
+    '宿主页面空间预留：桌面键盘是 position:fixed 浮层，不占文档流也不推开周围内容 —— 请预留舞台空白带（Playground 渲染了一个 aria-hidden 的 h-[380px] 占位 div）或放在专用浮层区，避免键盘盖住自己的说明文字。Playground 演示默认 variant 为 "full"、受控位置在顶部 320 附近居中，并在 MONO_CHIP 胶囊里显示最近一次 onReport 的十六进制字节。',
+  "demo.docsB.vkMatSummary":
+    "VirtualKeyboard 在桌面是浮于内容上方的玻璃控件，在移动端是底部 SHEET 抽屉 —— 不是纸质内容卡，而是作为外设浮层有意存在。内部按键是物理键帽 Keycap 外壳。",
+  "demo.docsB.vkMatGlass":
+    "桌面浮动窗口使用 GLASS_STRONG 强玻璃壳，提供玻璃折射、背景模糊与浮起阴影，符合外设控制窗定位。",
+  "demo.docsB.vkMatSheet": "移动端（< 768px 或移动设备）使用 SHEET 片段渲染贴视口底部的底部抽屉外壳。",
+  "demo.docsB.vkMatEyebrow": "键盘头部的 EYEBROW 标签（等宽宽字距标签配 GripDots 拖拽把手提示）。",
+  "demo.docsB.vkMatFrag": "GLASS_STRONG、SHEET 和 EYEBROW 均由 VirtualKeyboard.tsx 从 src/styles/fragments.ts 导入。",
+  "demo.docsB.vkRelKeycap": "这块键盘上每一枚按键所渲染的物理立体键帽按钮 Keycap。",
+  "demo.docsB.vkRelTouchpad": "与 VirtualKeyboard 配套实现远端 KVM 输入的指针手势面板 Touchpad。",
+  "demo.docsB.vkRelFloatingTouchpad": "内置 bare Touchpad 的可拖动玻璃浮窗，可与键盘并排实现指针控制。",
+  "demo.docsB.vkRelKbd": "被动哑光键帽提示 Kbd —— 只是快捷键文字外观，从不发送 HID 报告。",
+  "demo.docsB.kcWhen":
+    "Keycap 是 VirtualKeyboard 内部的物理 PBT 质感 HID 键帽原语 —— 带 2px 键程下沉、弹簧回弹和双系统图例的可交互键帽。若只是展示不可点击的快捷键提示，请改用被动的 Kbd。",
+  "demo.docsB.kcVarLegends":
+    "双系统图例：修饰键印符号加短名上下排布（按 board.isMac / isMobile 分 Mac/Win）；带 shift 字符的键上下排印上档与基础字符；upperActive/capsOn 切换字母大小写。",
+  "demo.docsB.kcVarHeld":
+    "按下视觉态取决于 board.pressed（以及 CapsLock 且 capsOn）—— 不是 Keycap 内部 state。Keycap 通过 onPress/onRelease 通知宿主，由宿主更新 pressed 集合。",
+  "demo.docsB.kcVarMac":
+    "board 上的 isMac 与 isMobile 控制修饰键符号顺序与移动端紧凑图例排版（移动端用 font-sans，桌面用 font-mono）。",
+  "demo.docsB.kcPropK":
+    '按键描述 VKey { code, label, width?, shift?, shifted?, layer?, icon? }：code 是物理键码（如 "KeyQ"、"ShiftLeft"），用于 pressed 集合成员判断与 HID 映射；label 基础字符；width 键单位宽度；shift 上档字符；shifted 移动端点按自动组合 Shift 标志；layer 移动端切层标记（不发送 HID）；icon 可选 Lucide 图标。',
+  "demo.docsB.kcPropBoard":
+    "共享板级状态与回调 KeycapBoard：{ isMac, isMobile, pressed: Set<string>, capsOn, upperActive, onPress(key), onRelease(key) }。board 对象上所有字段均必填。",
+  "demo.docsB.kcPropExtraClass":
+    "经 cn() 最后合并到键帽 <button> 上的额外 Tailwind 类 —— KeycapProps 没有 className 属性，自定义皮肤请用 extraClass（例如 KEYCAP_SPECIAL / KEYCAP_ACTION）。",
+  "demo.docsB.kcPropFullHeight":
+    '为真值时设置内联样式 height: "auto"、minHeight: "100%"，使键帽填满跨行网格区域而不是固定 40px 的 h-10 高度。',
+  "demo.docsB.kcPropSkipWidth":
+    "为真值时设置内联 minWidth: 0（去掉 key.width * 2rem 最小宽度下限），用于紧凑移动端键盘网格。",
+  "demo.docsB.kcPropGrow":
+    '为真值时设置内联 flex: "(key.width ?? 1) 1 0%" 与 minWidth: 0，使键帽在 flex 行内按比例分配宽度。',
+  "demo.docsB.kcPropTabIndex":
+    "传给 <button tabIndex={tabIndex}> 的显式 tabIndex 数值 —— VirtualKeyboard 传入漫游 tabIndex（当前键 0，其余 -1）；省略时保持原生按钮 Tab 停靠。",
+  "demo.docsB.kcPropOnFocus": "物理 <button> 的可选聚焦回调 () => void（VirtualKeyboard 用它同步漫游焦点索引）。",
+  "demo.docsB.kcInheritRef":
+    "根元素就是物理 <button> 本身，无额外包裹（KeycapProps 没有 className 属性 —— 请用 extraClass）。./keyboard 还导出三份可复用键帽皮肤配方字符串：KEYCAP_SHELL（基础物理键帽类）、KEYCAP_SPECIAL（哑光 surface-2 移动端切层键皮肤）与 KEYCAP_ACTION（浅琥珀底动作键皮肤，如回车键）。",
+  "demo.docsB.kcBehDom":
+    "物理外壳：直接渲染原生 <button type='button' ref={ref}>（Q2 规则中为 HID 键帽登记的裸 button 特例）。基础 KEYCAP_SHELL：h-10（40px 帽高）、min-w-9（36px 最小宽下限）、rounded-md border border-line bg-surface px-1 shadow-keycap，过渡覆盖背景/边框/颜色/位移/阴影并带 dur-base ease-spring 弹簧回弹，select-none touch-none，悬停 border-accent-strong/45 bg-paper，并自带 data-pressed: 变体（data-pressed:translate-y-[2px] dur-press shadow-keycap-held）。字体：非移动端 font-mono、移动端 font-sans；stacked（桌面修饰键上下排或 shift 上下排）加 KEYCAP_STACK（flex-col gap-1）。内联 style（刻意内联，因为非分层 CSS min-width 会压过 min-w-0 工具类）：skipWidth 为真 → minWidth: 0；否则 key.width 为真值（注意 key.width 为 0 时是假值！）→ minWidth 为 key.width * 2 rem（默认根字号下 2rem = 32px/键单位）；否则不设 minWidth。grow 追加 flex: '<key.width ?? 1> 1 0%' 和 minWidth: 0；fullHeight 追加 height: 'auto' 与 minHeight: '100%'。",
+  "demo.docsB.kcBehHeld":
+    "按下态与键程：held = board.pressed.has(key.code) || (key.code === 'CapsLock' && board.capsOn)。设置 data-pressed={held || undefined}（仅按下时带属性）并在 KEYCAP_SHELL 之上合并私有配方 KEYCAP_HELD（border-accent-strong bg-accent-strong text-accent-contrast translate-y-[2px] dur-press shadow-keycap-held）—— 键帽物理下沉 2px 呈琥珀实色并收紧按压底唇阴影、文字反白（副图例行也从 text-ink-3 切为 text-accent-contrast）。注意：Keycap 自己不会往 board.pressed 里加键，宿主必须在 onPress 里加 key.code、在 onRelease 里删除。",
+  "demo.docsB.kcBehChannel":
+    '防重复触发/防卡键通道保护（heldChannelRef："pointer" | "keyboard" | null）：某通道按住键帽时 pressFrom(另一通道) 直接忽略；releaseFrom(通道) 只释放当前持有者 —— 同时触屏并按 Enter 不会重复触发 onPress 或互相提前松开。onBlur 会释放当前活动通道，焦点丢失绝不会让远端机器按键卡死。',
+  "demo.docsB.kcBehPointer":
+    '指针规则：onPointerDown 先 event.preventDefault()，再以 focus({ preventScroll: true }) 聚焦键帽（点键帽绝不滚动页面）后 pressFrom("pointer")；onPointerUp/onPointerCancel 释放指针通道；onPointerLeave 只释放非修饰键（if (!isModifier(key.code)) releaseFrom("pointer")）—— 手指按住 Shift/Ctrl 滑出键帽不会松开修饰键；onContextMenu 调用 preventDefault。',
+  "demo.docsB.kcBehKeyboard":
+    "聚焦键帽上的键盘规则：Enter 或空格（' '）keydown 调用 event.preventDefault() + event.stopPropagation() 并忽略 event.repeat（按住 Enter 不会自动连发 onPress）后执行 pressFrom('keyboard')；keyup 同样调用 preventDefault() + stopPropagation() 再执行 releaseFrom('keyboard')。onBlur 会释放当前持有 heldChannelRef 的任意通道（pointer 或 keyboard）—— 焦点丢失绝不会让远端机器按键卡死。",
+  "demo.docsB.kcBehLegendsK":
+    "图例、aria-label 与 K 辅助函数：K(code, label?, width?, shift?) 返回 { code, label: label ?? code, width, shift }。Keycap 内部 key = macModifierOrder(rawKey, isMac)；aria-label 的 primary = key.label || key.code（因此 K('Space', '', 6) 渲染视觉全空的空格键 —— key.label === '' 渲染 null —— 而 aria-label 回退为 code 字符串 'Space'）。桌面修饰键可见图例用 MODIFIER_LEGEND_PARTS 两行排布（Mac：上行 macSymbol text-sm、下行 macName text-micro 未按下时 text-ink-3 调暗；Win：上行 win text-xs font-medium、下行 macSymbol text-xs 未按下时调暗），而 aria-label 取自 MODIFIER_LEGENDS 拼成 'primary (secondary)'；移动端 primary 用紧凑图例，非上下排时下方再画一行 aria-hidden 的 text-micro 副图例。Shift 上下档键对（非移动端且 key.shift）上行 key.shift（!upperActive && !held 时调暗）、下行 key.label（upperActive && !held 时调暗），均 text-xs。否则若 key.icon 存在（VKey 的 icon 字段是 LucideIcon 组件，如 ArrowBigUp）渲染 <key.icon className='size-4' />。纯文字字号档位：primary.length >= 5 用 'text-micro font-medium'，>= 3 用 'text-xs font-medium'，其余 'text-sm'。./keyboard 还导出 ROWS、NUMPAD、CONTROL_KEYS、ARROWS、MODIFIER_LEGENDS、MODIFIER_LEGEND_PARTS、MAC_LABELS_COMPACT、macModifierOrder 和 useModifierLatch。",
+  "demo.docsB.kcRelKeyboard": "组合 Keycap 行列、修饰键锁定与 HID 报告的完整 VirtualKeyboard 键盘板。",
+  "demo.docsB.kcRelKbd": "用于静态快捷键说明的被动 Kbd 键帽 —— 无指针/按键事件、无 2px 下沉键程。",
+  "demo.docsB.kcRelButton": "通用界面动作按钮 Button 原子（Keycap 是专用的物理键盘键帽）。",
+  "demo.docsB.kcExHeldTitle": "带实时按下状态的交互键帽组",
+  "demo.docsB.kcExHeldWhy":
+    "宿主用 useState 持有 pressed 集合并通过 board.onPress/onRelease 更新，点击/点按键帽即可点亮 KEYCAP_HELD 并下沉 2px —— KeyW 初始处于按下态。",
+  "demo.docsB.kcExMacTitle": "Mac 修饰键图例与 CapsLock 大写锁定",
+  "demo.docsB.kcExMacWhy":
+    "board.isMac、board.capsOn 与 upperActive 切换 Mac 修饰键图例与大写字母，同时 CapsLock 键无需进入 pressed 集合也会因 capsOn 显示为按下高亮。",
+  "demo.docsB.tpadWhen":
+    "Touchpad 是笔记本风格的相对指针手势面板 —— 拖动手势带左键移动光标、轻点左键点击、双指纵向滚动、800ms 长按右键 —— 把类型化 TouchpadEvent 回调交给宿主传输层。",
+  "demo.docsB.tpadVarGlass": 'bare={false}（默认）：外层 GLASS 浮动玻璃面板壳并带 role="group" —— 独立触控板部件。',
+  "demo.docsB.tpadVarBare":
+    'bare={true}：不透明内凹 bg-surface-2 哑光托盘且不带外层 role="group" —— 用于嵌入 FloatingTouchpad 等已有玻璃窗口内部（绝不玻璃叠玻璃）。',
+  "demo.docsB.tpadVarClickBar":
+    "clickBar={true}（默认）在 176px 触控面板下方画实体左右按键条按钮；clickBar={false} 隐藏该按键条。",
+  "demo.docsB.tpadPropOnMouse":
+    "必填手势事件回调 (event: TouchpadEvent) => void —— 接收 move {dx,dy}、button {button,down} 与 wheel {deltaY} 事件。宿主负责指针传输。",
+  "demo.docsB.tpadPropLabels":
+    '可选 TouchpadLabels { title?, leftClick?, rightClick? }：title 标注外层分组（非 bare 时）与内部 role="application" 面板（默认 t("touchpad.title")）；leftClick/rightClick 标注实体左右按键按钮（默认 t("touchpad.left") / t("touchpad.right")）。',
+  "demo.docsB.tpadPropWheelInterval":
+    "两次双指滚轮报告之间的最小间隔毫秒数（默认 50）—— 间隔小于该值的滚动移动会被跳过。",
+  "demo.docsB.tpadPropWheelDirection":
+    "滚轮方向乘数（默认 1）：+1 表示手指向下拖动即向下滚；传 -1 开启自然反向滚动。乘以 ±1 方向单位值。",
+  "demo.docsB.tpadPropClickBar":
+    "是否在面板下方渲染实体左右按键（默认 true）—— 为 true 时两个 ClickBarButton 按钮（中间竖向 Divider 分隔）分别发出按钮 0 和按钮 2 的按下/抬起事件。",
+  "demo.docsB.tpadPropBare":
+    '内嵌开关（默认 false）：为 true 时去掉外层 GLASS 玻璃与 role="group"，改画 rounded-card border bg-surface-2 p-1.5 shadow-pressed 哑光托盘 —— 内部 role="application" 面板的 aria-label 仍保留。',
+  "demo.docsB.tpadInheritClass":
+    "className 合并到最外层容器 div（GLASS rounded-panel 玻璃壳或 bare rounded-card 托盘）的壳类名之后。",
+  "demo.docsB.tpadBehEvents":
+    'TouchpadEvent 联合类型（从 ./touchpad 导出）：{ type: "move"; dx: number; dy: number }（相对上次的单步位移增量，不是从落指起累计总位移）| { type: "button"; button: 0 | 1 | 2; down: boolean }（W3C 按键编号：0 左键、1 中键、2 右键 —— 手势与按键条实际合成 0 和 2）| { type: "wheel"; deltaY: number }。纯识别器 createTouchpadHandlers(state, options) 与 TOUCHPAD_THRESHOLDS 常量也从 ./touchpad 导出供非 React 场景复用。',
+  "demo.docsB.tpadBehThresholds":
+    "精确 TOUCHPAD_THRESHOLDS 常量：TAP = 8（小于该像素位移可算作轻点）、DRAG = 10（开始拖拽的像素位移）、VELOCITY = 0.3（px/ms 速度阈值 —— 当 distance > 8 且 velocity > 0.3 时提前进入拖拽）、LONG_PRESS = 800（长按右键毫秒数）。组合拖拽触发条件：distance > 10 或（distance > 8 且 velocity > 0.3）。move 位移事件仅在 isDragging 或 isLongPress 期间发出，所以轻点前手指轻微抖动绝不会让远端光标乱跑。",
+  "demo.docsB.tpadBehTapDrag":
+    "轻点与拖拽的事件序列：干净轻点（!hasMoved && !isLongPress && pressedButton === null）在抬指时发出 button { button: 0, down: true }，并在 50ms 的 setTimeout 后发出 button { button: 0, down: false }（间隔 50ms 的两个独立事件！）。拖拽开始（!isDragging && !isLongPress && pressedButton === null）置 isDragging=true 并先发 button { button: 0, down: true }（按住左键拖动）再连续发 move 步进；抬指通过 releaseHeld() 发出对应按键抬起。",
+  "demo.docsB.tpadBehLongPress":
+    '长按右键：800ms 定时器置 isLongPress=true、pressedButton=2，调用 navigator.vibrate?.(50)（支持设备上震动 50ms 触感反馈）并发出 { type: "button", button: 2, down: true }；长按期间手指移动继续发相对 move 增量，抬指经 releaseHeld 发出按钮 2 抬起。面板 onContextMenu 调用 preventDefault，浏览器右键菜单绝不会盖在触控板上弹出。',
+  "demo.docsB.tpadBehWheel":
+    "双指滚轮是方向单位步进而非像素量，面板还支持物理滚轮：(a) 双指滚动 —— 第二根手指落下时 push 进 pointerIds，调用 clearLongPress() 与 releaseHeld()（若正在左键拖拽则先发 button 0 up 干净收尾！），把 scrollPointerId 设为第二指。滚动指的移动仅在 now - lastScrollTime >= wheelInterval（默认 50ms 节流）且 e.clientY !== lastScrollY 时发出 { type: 'wheel', deltaY }，其中 deltaY = (e.clientY - lastScrollY > 0 ? 1 : -1) * wheelDirection —— 量化为 ±1 乘 wheelDirection 的方向步进，绝不是像素距离！滚动指抬起时识别器同时清空 scrollPointerId 和全部 pointerIds 并 resetGesture() —— 剩下的手指需抬起重按才会开始新动作（防止残留手指引起跳变）。(b) 物理鼠标滚轮/触控板在面板上滚动同样控制远端：Touchpad 以非被动方式挂原生监听 pad.addEventListener('wheel', onWheel, { passive: false })（因为 React 的 onWheel 是 passive），回调里 e.preventDefault()（页面自身绝不跟着滚！）并调用 handlers.handleWheel(e.deltaY)，发出 deltaY = (deltaY > 0 ? 1 : -1) * wheelDirection（注意 deltaY 为 0 时会得到 -1 * wheelDirection）。宿主需把 ±1 乘以自己的 HID 滚轮步长。",
+  "demo.docsB.tpadBehDomKeys":
+    "面板 DOM 与键盘操作：内部触控面是 <Button variant='bare' role='application' aria-label={title} tabIndex={0}>（role 为 application 而非 button！），类含 'relative h-44 w-full touch-none select-none bg-surface-2 cursor-grab outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/35'，中央有一颗装饰小圆点（size-1.5 bg-line）。面板聚焦后的键盘控制：方向键 ArrowLeft/Right/Up/Down 发出 { type: 'move', dx, dy }，步长 step = event.shiftKey ? 24 : 8 像素（调用 preventDefault）；Enter 或空格 keydown 发 button { button: 0, down: true }（padKeyRef 与 !event.repeat 防连发），keyup 发 button 0 down: false；onBlur 若按着键盘键则先补发 button 0 up，并调用 handlers.handlePointerCancel()（取消拖拽/长按并释放仍按着的指针按键）。识别器生命周期：handlers 由 useMemo 按 [wheelInterval, wheelDirection] 缓存（onMouse 经 onMouseRef.current 读取）—— 宿主传内联回调绝不会重建识别器或清掉进行中的手势状态；卸载清理调用 handlers.cleanup() 清除未完成的长按定时器。",
+  "demo.docsB.tpadMatSummary":
+    "Touchpad 材质严格遵守不叠玻璃法则：独立 Touchpad 外层是 GLASS 玻璃壳包住不透明 bg-surface-2 哑光触控盘；bare（bare=true）嵌入模式放弃玻璃改用 bg-surface-2 圆角哑光托盘与 shadow-pressed 内凹质感。",
+  "demo.docsB.tpadMatGlass":
+    "bare=false 时外层 rounded-panel p-2 容器使用 GLASS 片段（玻璃底色 + glass-optics + backdrop-blur-glass + shadow-glass）。",
+  "demo.docsB.tpadMatBare":
+    'bare=true 托盘类名："rounded-card border border-line bg-surface-2 p-1.5 select-none shadow-pressed" —— 不透明内凹表面，零背景模糊。',
+  "demo.docsB.tpadMatFrag": "GLASS 由 Touchpad.tsx 从 src/styles/fragments.ts 导入。",
+  "demo.docsB.tpadRelKeyboard": "与 Touchpad 配套实现远端完整键盘加指针输入的 VirtualKeyboard。",
+  "demo.docsB.tpadRelFloating": "内部以 bare={true} 包裹 Touchpad 的可拖动玻璃浮窗 FloatingTouchpad。",
+  "demo.docsB.tpadRelKeycap": "用于键盘按键面的物理 HID Keycap 键帽。",
+  "demo.docsB.tpadExTitle": "带实时事件日志的 bare 自然滚动触控板",
+  "demo.docsB.tpadExWhy":
+    "bare={true} 哑光托盘、wheelDirection={-1} 自然滚动，onMouse 把发出的 TouchpadEvent JSON 实时追加到下方滚动日志里（初始日志为空便于阅读结构）。",
+  "demo.docsB.kcPropRef":
+    "可选 React ref（Ref<HTMLButtonElement>）直接挂到键帽 <button> 元素上 —— VirtualKeyboard 用它收集按钮节点做方向键焦点导航。",
+  "demo.docsB.vkBehLatchMachine":
+    "精确 useModifierLatch 状态机（VirtualKeyboard 内部使用，也从 ./keyboard 导出）：(1) isModifier(code) = code in ModifierMap（仅左右 Control/Shift/Alt/Meta —— CapsLock 不是修饰键，它的 HID 键码是 0x39）。未锁定的修饰键按下：加入 latchedRef、visualPress 并发送 keyDown(mod)；再次点按已锁定修饰键：移出 latchedRef 并单独发送一次 keyUp(mod)；修饰键的 keyRelease 直接 return（手指抬起后修饰键保持锁定）。(2) 普通键 keyPress：若 key.shifted 先发送 ShiftLeft keyDown（移动端上档符号免锁 Shift），再发送 keyDown(code)（KeyboardReport 内部把修饰键位与键码合进同一个 8 字节报告）；keyRelease：发送 keyUp(code)，随后逐个释放所有已锁定修饰键（各发一次 keyUp(mod)）并解除超时计时器。CapsLock 走的是普通键分支：向目标机发送键码 0x39 的按下/抬起，并在 keyRelease 时翻转本地 capsOn 镜像。(3) 防卡死 5 秒超时：每次锁定修饰键都会重置 5000ms 定时器 —— 若 5 秒内没有普通键完成组合，自动对所有锁定修饰键发 keyUp 并清除高亮。(4) 卸载与窗口失焦保护：仅挂载一次的卸载清理调用 releaseAll({ caps: true })（KeyboardReport.reset() 发出全零报告并清空锁定与 capsOn）；window 'blur' 事件调用 releaseAll({ visuals: true })（发出全零报告并清空锁定/按下高亮，但保留 capsOn）。(5) 移动端非基础层自动回退：当 isMobile && layer !== 'base' 时，keyPress 内部立即发送 keyUp(code)（shifted 键再逆向松开 ShiftLeft）、visualRelease 并调用 toBase() —— 因为切层会卸载该键按钮，之后的 pointerup 落不到原按钮上，不立即松开会卡住远端按键。回调稳定性：onReport 通过 onReportRef 读取，宿主传内联箭头函数绝不会重跑挂载级清理 effect。",
+  "demo.docsB.vkBehRovingKeys":
+    "键盘级漫游焦点（VirtualKeyboard 根节点 onKeyDown）：每个渲染的 Keycap 拿到 tabIndex={rovingIdx === idx ? 0 : -1}（整块键盘只占一个 Tab 停靠位）和 onFocus 同步 rovingIdx。ArrowRight/ArrowLeft 移动 ±1 并夹紧在 [0, 末索引]（不循环）；ArrowDown/ArrowUp 用 verticalNeighbor 做几何找邻（在相邻行中找中心 X 最接近的键；jsdom 无布局矩形时回退按行步长 4 估算）；Home 跳 0，End 跳末键。被处理的方向/Home/End 键都会 preventDefault() + stopPropagation() 后执行 setRovingIdx(next) 与 els[next]?.focus()。当 shapeKey（isMobile-variant-layer 拼接串）变化时在渲染期同步把 rovingIdx 归零（派生 state 模式）。聚焦键帽上的 Enter/空格按下抬起由 Keycap 自身处理。",
+  "demo.docsB.vkBehDesktopTray":
+    "桌面玻璃壳内的键区布局：px-3 pt-1.5 pb-3 容器里放不透明内凹哑光托盘（overflow-x-auto rounded-card border border-line bg-surface-2 p-2.5 shadow-pressed —— 玻璃机身里嵌一块实色键床，给最外圈键帽留出边框余量）。主键区 ROWS 在 variant !== 'numpad' 时渲染（每行 w-[34.875rem] flex gap-1.5，键帽 grow 分配宽度）。控制键区（CONTROL_KEYS + ARROWS 3 列网格）在 variant !== 'numpad' 时渲染在 hidden md:grid 里 —— 768px 以下隐藏（窄视口 <768px 本来就切到 SHEET）。小键盘 4 列网格在 variant !== 'compact' 时渲染（因此 full = 主键+控制+小键盘，compact = 主键+控制，numpad = 仅小键盘；小键盘 + 与 NumpadEnter 用 fullHeight 跨 2 行，Numpad0 跨 2 列）。移动端（isMobile）托盘为 rounded-card border bg-surface-2 p-1.5 shadow-pressed：variant 'numpad' 渲染 MOBILE_PAD 3 列网格（h-11 键帽）加全宽关闭 Button（传了 onClose 时，样式 KEYCAP_SHELL + KEYCAP_ACTION）；其余 variant 按当前 layer 渲染 MOBILE_BASE / MOBILE_FN / MOBILE_NUM / MOBILE_SYM 行（带 k.layer 的切层键渲染为 <Button variant='bare'>（KEYCAP_SHELL + KEYCAP_SPECIAL），点击只调 setLayer(k.layer) 绝不发 HID；普通键渲染 Keycap h-11 flex-1 skipWidth），底部切换行包含 123/ABC（num/sym 层时 aria-pressed）、Fn（fn 层时 aria-pressed）、空格 Space（flex-[4.2]，空 label）和琥珀色回车 ⏎（KEYCAP_ACTION，flex-[2]）。",
 } satisfies Partial<Record<StringKey, string>>;
