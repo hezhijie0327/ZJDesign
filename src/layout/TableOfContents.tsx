@@ -24,17 +24,20 @@ export interface TableOfContentsProps {
   items: TocItem[];
   /** The nav's accessible label / eyebrow (defaults to "On this page") */
   label?: string;
-  /** "rail" (default) is the sticky wide-screen sidebar; "collapse" is the
-   *  small-screen floating trigger (docked above BackToTop via FAB_STACK) that
-   *  opens the section list as an anchored panel */
+  /** "rail" (default) is the wide-screen list docked by `PageFrame`'s sticky
+   *  rail track (custom hosts outside PageFrame may pass `sticky top-…` via
+   *  className); "collapse" is the small-screen floating trigger (docked above
+   *  BackToTop via FAB_STACK) that opens the section list as an anchored panel */
   variant?: "rail" | "collapse";
   className?: string;
 }
 
-/** The reading pane's table of contents: a sticky right rail on wide screens;
- *  the active section tracks the shared `useScrollSpy` hook (band + page-bottom
- *  fallback so the last short section highlights). Real `<a href="#id">` links
- *  jump via `jumpToSection`. Empty items render nothing. */
+/** The reading pane's table of contents: a rail list docked by the host's
+ *  sticky rail track (`PageFrame` `aside` owns stickiness and the single
+ *  overflow scroll container, so this nav never nests a second sticky or
+ *  scrollbar); the active section tracks the shared `useScrollSpy` hook (band
+ *  + page-bottom fallback so the last short section highlights). Real
+ *  `<a href="#id">` links jump via `jumpToSection`. Empty items render nothing. */
 export function TableOfContents({ items, label, variant = "rail", className }: TableOfContentsProps) {
   const t = useZjT();
   const heading = label ?? t("toc.label");
@@ -113,13 +116,7 @@ export function TableOfContents({ items, label, variant = "rail", className }: T
   }
 
   return (
-    <nav
-      aria-label={heading}
-      className={cn(
-        "sticky top-[calc(5rem+env(safe-area-inset-top))] max-h-[calc(100dvh-6rem-env(safe-area-inset-top))] overflow-y-auto py-2",
-        className,
-      )}
-    >
+    <nav aria-label={heading} className={cn("py-2", className)}>
       <p className={cn(EYEBROW, "mb-3")}>{heading}</p>
       {list}
     </nav>

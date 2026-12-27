@@ -135,7 +135,7 @@ export function AppShell({
         <>
           {header}
           {menu ? (
-            <div className="relative z-50 flex items-center justify-end border-b border-line/60 bg-surface px-3 py-1.5 lg:hidden">
+            <div className="relative z-50 flex items-center justify-end border-b border-line/60 bg-surface px-4 py-1.5 lg:hidden">
               {burger}
             </div>
           ) : null}
@@ -174,7 +174,7 @@ export function AppShell({
             aria-label={resolvedMenuLabel}
             className={cn(
               GLASS_STRONG,
-              "relative mt-14 flex max-h-[calc(100dvh-3.5rem)] flex-col overflow-hidden border-x-0 border-t-0",
+              "relative mt-[calc(3.5rem+env(safe-area-inset-top))] flex max-h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] flex-col overflow-hidden border-x-0 border-t-0",
               sheetClosing ? "animate-glass-out pointer-events-none" : "animate-glass-in",
             )}
             id={sheetId}

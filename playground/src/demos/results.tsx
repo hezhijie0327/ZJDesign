@@ -5,6 +5,7 @@
 import { Button } from "@hezhijie0327/zjdesign";
 import type {
   AnswerData,
+  AnswerSurfaceData,
   DirectAnswerData,
   GlobalData,
   InfoboxData,
@@ -13,12 +14,12 @@ import type {
   WeatherItem,
 } from "@hezhijie0327/zjdesign/results";
 import {
-  AnswerSurface,
   Answers,
   CalculatorAnswer,
   CardList,
   DebugPanels,
   DefaultCard,
+  DirectAnswerCard,
   entriesOf,
   ImageResultsGrid,
   InfiniteScrollSentinel,
@@ -507,8 +508,17 @@ const UNIT_ANSWER: AnswerData = {
 
 export function AnswersDemo() {
   const { t } = useT();
+  // Answers and CalculatorAnswer own their outer card frames (framed), and
+  // AnswerSurface's frame belongs to DirectAnswerCard — never wrap them in a
+  // padded DemoCard (double framing used to cost 34px of width at 320px).
+  const unitSurface: AnswerSurfaceData = {
+    kind: "unit_conversion",
+    text: "10 km = 6.21371 mi",
+    data: UNIT_DATA,
+    engine: "unit_converter",
+  };
   return (
-    <DemoCard>
+    <div className="min-w-0 space-y-6">
       <DemoRow label={t("demo.results.rowWeather")}>
         <Answers answers={WEATHER_ANSWERS} />
       </DemoRow>
@@ -523,11 +533,11 @@ export function AnswersDemo() {
       </DemoRow>
       <DemoRow label={t("demo.results.rowAnswerCompact")}>
         <div className="grid items-start gap-4 lg:grid-cols-2">
-          <AnswerSurface answer={{ kind: "unit_conversion", text: "10 km = 6.21371 mi", data: UNIT_DATA }} />
-          <AnswerSurface compact answer={{ kind: "unit_conversion", text: "10 km = 6.21371 mi", data: UNIT_DATA }} />
+          <DirectAnswerCard answer={unitSurface} compact={false} />
+          <DirectAnswerCard answer={unitSurface} compact />
         </div>
       </DemoRow>
-    </DemoCard>
+    </div>
   );
 }
 

@@ -8,7 +8,7 @@ export const zhMedia = {
   "demo.layout.backToTop": "浮动回顶按钮（过折后固定在角落）。",
   "demo.layout.footer": "家族页脚：顶部细线分隔横带，居中展示 ink-3 版权信息。",
   "demo.layout.frame":
-    "家族统一的页面框架：导航栏、页脚与 StoryBar 骑在页框上——80rem 以内通栏，之上流式变宽；章节外壳（SECTION）保持 80rem 阅读宽度并在页框内居中。拖动窗口宽度即可走完整个断点阶梯。",
+    "PageFrame 与 NavBar、StoryBar、Footer 共用 MEASURE 列（上限 80rem、内边距 px-4）；`width` 切换主内容宽度上限（reading 48rem、wide 64rem、full 占满轨道），FRAME 仍是工具页可选的更宽轨道。",
   "demo.print.print": "打印管线：克隆 → 打印视图（字标、浅色纸）→ 浏览器对话框。",
   "demo.media.fallbackImage": "失败瓦片阶梯：死源降级为字形瓦片。",
   "demo.media.progressiveImage": "先缩略图，解码后换全图。",
@@ -22,7 +22,47 @@ export const zhMedia = {
   "demo.media.video": "家族外观的视频播放器。",
   "demo.media.embed": "沙箱化的 HTML 嵌入框。",
   "layout.backToTop": "回到顶部",
-  "layout.frameNote": "读数依次为：视口宽度 · 页框宽度 · 页框占屏比。刻度片逐档点亮，最后一片亮起的即当前档位。",
+  "layout.frameNote":
+    "读数依次为：视口宽度 · MEASURE 内层内容轨道 · 可选 FRAME 内层轨道（均由真实盒子实测）。刻度片逐档点亮，最后亮起的即当前断点。",
+  "layout.measureTrackLabel": "MEASURE — 页眉页脚与页面共用的列（max-w-7xl、px-4）",
+  "layout.frameTrackLabel": "FRAME — 工具页可选的宽轨道（--frame-measure）",
+  "layout.edgeAligned": "实测边缘对齐（NavBar 左缘 / 末端侧栏右缘对照 Footer）",
+  "layout.railLabel": "本页目录",
+  "layout.tocItemIntro": "概览",
+  "layout.tocItemMeasure": "度量与侧栏",
+  "layout.tocItemRhythm": "纵向节奏",
+  "layout.intentEditorialTitle": "Editorial：有界阅读轨道",
+  "layout.editorialBody1":
+    '长文需要克制的栏宽：PageFrame `width="reading"` 上限为 48rem，Reader 进一步把正文收窄到 72ch（拉丁文约 65–75 字符、CJK 约 34–40 字一行）。目录侧栏贴合页面末端内容边缘，与正文保持固定的 gap-10 间距。',
+  "layout.editorialBody2":
+    "详情页侧栏留在 4px 网格上（lg 为 15rem、xl+ 为 18rem），不硬套 61.8/38.2 分割。小于 lg 时侧栏收起、正文占满轨道；嵌套在底盘主列里的 PageFrame 直接复用父级轨道，不再叠加第二层 px-4 留白。",
+  "layout.footerTrackLabel": "Footer — 同一条 MEASURE 内层内容轨道",
+  "layout.mainTrackLabel": "主内容列",
+  "layout.intentEditorialLabel": "意图一 · Editorial（阅读 + 目录）",
+  "layout.editorialTitle": "一条阅读列，一个明确的度量",
+  "layout.intentEditorialDesc":
+    '组合方式：AppShell + PageFrame `width="reading" asideSide="end"`（或带 `toc` 的 Reader）。正文使用 `.prose` / Prose 自带的字号、圆角与表格内滚，详情目录不套用 GRID_PHI。',
+  "layout.intentShowcaseLabel": "意图二 · Showcase（真实的 φ 构图）",
+  "layout.showcaseHeroTitle": "让第一屏说出值得读的那句话。",
+  "layout.showcaseHeroLead":
+    "HERO 是真正的首屏陈述带（最小高度 100dvh / φ），不是塞进小卡片里的占位块。这里它承载衬线标题、简短导语与两个真实动作，落在棉纸底上。",
+  "layout.showcasePrimaryCta": "进入工作区",
+  "layout.showcaseSecondaryCta": "阅读手记",
+  "layout.showcaseFeatureCaption":
+    "φ 图版 —— 源 viewBox 1618.034:1000 与 aspect-phi 完全一致，整图缩放，零裁切、零拉伸。",
+  "layout.showcaseFeatureBody": "61.8% 主列承载主视觉作品与图注，位于页面统一的 MEASURE 轨道上。",
+  "layout.showcasePanelTitle": "版本注记",
+  "layout.showcaseSpec1": "lg+ 栏比",
+  "layout.showcaseSpec2": "媒体比例",
+  "layout.showcaseSpec3": "构图方式",
+  "layout.intentShowcaseDesc":
+    "小于 lg 时 GRID_PHI 收为单列；lg 以上扣除 --card-gap 后首列占 61.8%、伴随面板占 38.2%。",
+  "layout.intentInstrumentLabel": "意图三 · Instrument（视口 / 媒体驱动）",
+  "layout.instrumentStageTitle": "全宽工具轨道上的固定 16:9 媒体井",
+  "layout.instrumentOverlayBtn": "三分法参考线",
+  "layout.intentInstrumentDesc":
+    '工具界面由视口几何与源媒体比例（此处 16:9、固定深底媒体井）决定外形——不用 HERO，也不用 GRID_PHI。每条路由只选一种度量：PageFrame `width="full"` 与 MEASURE 页眉页脚一致搭配；沉浸画布用 AppShell `fullBleed` + `header={false}`；宽工具页若选 FRAME 就让页眉、主体、页脚整条带都用 FRAME（切勿主体 FRAME 而页眉页脚 MEASURE）。吸顶偏移保持 NavBar 3.5rem 联动并计入安全区。',
+  "layout.usageLabel": "用法 —— 三种意图，现有 API",
   "layout.backToTopNote": "浮动回顶按钮在过折（400px）后出现——滚动页面即可见到。",
   // map
   "map.zoomIn": "放大",
@@ -44,8 +84,10 @@ export const zhMedia = {
   "print.sheetPoint1": "浏览器打印对话框带着文档预览打开",
   "print.sheetPoint2": "另存为 PDF 得到可选中、系统字体的纸面",
   // ── demo titles（组件名的中文名）──
-  "demo.layout.chassis": "一次 import 的汽车车架：AppShell + PageFrame——页眉、页脚、回顶、移动抽屉与 φ² 侧栏随附。",
-  "layout.chassisNote": "playground 本身就是活的证明：它的页眉、移动抽屉、侧栏与页脚就是下面的底盘。",
+  "demo.layout.chassis":
+    "家族底盘（AppShell + PageFrame）与三种布局意图——Editorial（阅读 + 目录）、Showcase（HERO + GRID_PHI）与 Instrument（视口 / 媒体驱动）——全部用现有原语组合。",
+  "layout.chassisNote":
+    "当前 playground 页面本身就运行在 AppShell 上（SiteNav 页眉、页脚、回顶、跳转链接）。下面用 PageFrame、HERO、GRID_PHI 与 MEASURE 现场组合三种布局意图，不新增平行布局 API。",
   "demo.media.failedImage": "保留原槽位尺寸与可选图注的统一图片失败占位组件（附容器级委托函数）。",
   "demo.layout.siteNav": "整合 NavBar、桌面端激活下划线链接与移动端 MobileMenu 折叠抽屉的导航框架。",
   "demo.layout.storyBar": "吸顶章节导航条，带胶片齿孔编号与 rAF 滚动追踪高亮。",

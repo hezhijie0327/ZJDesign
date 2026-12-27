@@ -19,7 +19,7 @@ import {
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { type ThemeStyle, useTheme } from "@hezhijie0327/zjdesign/hooks";
 import { AppShell, PageFrame } from "@hezhijie0327/zjdesign/layout";
-import { CHIP, cn, EYEBROW, META } from "@hezhijie0327/zjdesign/styles";
+import { CARD, CHIP, cn, EYEBROW, META } from "@hezhijie0327/zjdesign/styles";
 import { ChevronRight, RotateCcw, Search } from "lucide-react";
 import { Component, lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from "react";
 import { ComponentDirectoryPage } from "./ComponentDirectory.tsx";
@@ -380,14 +380,18 @@ export function App() {
             >
               <Suspense
                 fallback={
-                  <div
-                    aria-busy="true"
-                    className="space-y-4 rounded-card border border-line bg-surface p-6"
-                    data-demo-loading=""
-                  >
-                    <Skeleton className="h-6 w-2/5" />
-                    <Skeleton className="h-40 w-full" />
-                    <Skeleton className="h-40 w-full" />
+                  <div aria-busy="true" className={cn(CARD, "min-w-0 p-3 sm:p-6")} data-demo-loading="">
+                    <div>
+                      <div className="mb-3 flex items-center gap-2">
+                        <Skeleton className="h-3 w-0.5 shrink-0 rounded-full" />
+                        <Skeleton className="h-4 w-36 max-w-1/2 rounded" />
+                      </div>
+                      <Skeleton className="h-44 w-full rounded-card" />
+                    </div>
+                    <div className="mt-5 border-t border-line/70 pt-5">
+                      <Skeleton className="mb-3 h-4 w-28 rounded" />
+                      <Skeleton className="h-28 w-full rounded-card" />
+                    </div>
                   </div>
                 }
               >

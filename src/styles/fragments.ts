@@ -168,9 +168,11 @@ export const GHOST_DATE =
   "hollow-text pointer-events-none absolute top-2 right-0 select-none whitespace-nowrap font-mono text-watermark font-bold leading-none sm:text-watermark-lg";
 
 /** The opt-in wide frame for dashboard / full-width tool surfaces that
- *  deliberately span wider than the reading column (`--frame-measure` in
- *  tokens.css). Page chrome (NavBar / StoryBar / Footer) and content shells
- *  both ride MEASURE so they share one left/right edge. */
+ *  deliberately span wider than the 80rem MEASURE column (`--frame-measure`
+ *  in tokens.css). Default page chrome (NavBar / StoryBar / Footer) and
+ *  content shells ride MEASURE so they share one left/right edge; only pair
+ *  FRAME main content with a matching FRAME-width header/footer band when
+ *  the whole route intentionally chooses the wider measure. */
 export const FRAME = "mx-auto w-full max-w-[var(--frame-measure)] px-4";
 
 /** The one page column every chrome container (NavBar, StoryBar, Footer)
@@ -194,9 +196,10 @@ export const SECTION_CHAPTER = cn(MEASURE, " py-14 sm:py-20 paper-chapter scroll
 export const META_ROW = "mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-ink-3";
 
 /** Content + sticky rail layout (list/detail pages, lg+): the main column
- *  composes its max width, the aside is the w-72 rail — 288px against the
- *  48rem reading measure is 1 : 2.67, the φ² split landed on the 4px grid
- *  (DESIGN.md §9.4). The sticky wrapper docks below the app bar. */
+ *  composes its max width, the aside is the w-72 rail (18rem on the 4px grid).
+ *  For the package PageFrame's responsive rail measure use PageFrame itself;
+ *  true 61.8/38.2 golden splits come from GRID_PHI, not from rail widths. The
+ *  sticky wrapper docks below the app bar. */
 export const RAIL_LAYOUT = "mx-auto flex flex-wrap justify-center gap-10";
 export const RAIL_ASIDE = "hidden w-72 shrink-0 lg:block";
 export const RAIL_STICKY = "sticky top-[calc(4.5rem+env(safe-area-inset-top))]";
@@ -234,15 +237,18 @@ export const CARD_TITLE_SM = "font-serif text-base font-semibold tracking-editor
 /** Loose body copy (descriptions under titles, note bodies). */
 export const BODY = "text-sm leading-relaxed text-ink-2";
 
-/** The φ page split (DESIGN.md §9.4): the asymmetric two-column grid —
- *  61.8% / 38.2% at lg+, one column below. `GRID_PHI` puts the heavier
- *  column first (feature + detail, hero + panel); `GRID_PHI_INV` mirrors
- *  it (lead-in + body). */
+/** The φ page split (DESIGN.md §9.4, Showcase intent): the asymmetric two-column
+ *  grid — 61.8% / 38.2% of the track after the card gap at lg+ (viewport
+ *  breakpoint, so give it a wide page track), one column below. `GRID_PHI` puts
+ *  the heavier column first (feature + detail, media + companion panel);
+ *  `GRID_PHI_INV` mirrors it (lead-in + body). Do not apply it to detail TOCs or
+ *  fixed-ratio instrument canvases. */
 export const GRID_PHI = "grid grid-cols-1 gap-[var(--card-gap)] lg:grid-cols-[var(--phi-fr)_1fr]";
 export const GRID_PHI_INV = "grid grid-cols-1 gap-[var(--card-gap)] lg:grid-cols-[1fr_var(--phi-fr)]";
 
-/** The φ hero band: the first viewport golden section — the statement band
- *  that names the page before the scroll starts. */
+/** The φ hero band (Showcase intent): `min-h: 100dvh / φ` (61.8dvh) for a real
+ *  first-viewport statement band that names the page before the scroll starts —
+ *  never a filler spacer inside a small card or preview box. */
 export const HERO = "min-h-[var(--band-phi)]";
 
 /* ── App-panel fragments (ZJKVM additions, now family-wide panel furniture) ── */

@@ -19,12 +19,52 @@ export const enMedia = {
   "demo.layout.backToTop": "The floating back-to-top (the fixed corner button past the fold).",
   "demo.layout.footer": "The family footer: a hairline-topped band with centered ink-3 copyright copy.",
   "demo.layout.frame":
-    "The family page frame: NavBar, Footer and StoryBar ride it — full-bleed up to 80rem, then fluid — while the SECTION shells keep the 80rem reading column, centered in the frame. Resize the window to walk the breakpoint ladder.",
+    "PageFrame rides the shared MEASURE column (capped at 80rem, px-4 inner gutters) that NavBar, StoryBar and Footer already use; width switches the main content cap (reading 48rem, wide 64rem, full track) while FRAME stays the opt-in wider track for tool pages.",
   "demo.print.print": "The print pipeline: clone → print view (wordmark, light paper) → browser dialog.",
   "layout.backToTop": "Back to top",
   "layout.backToTopNote": "The floating back-to-top appears past the fold (400px) — scroll the page to meet it.",
   "layout.frameNote":
-    "Readout: viewport width · frame width · the frame's share of it. The chips light tier by tier; the last lit one is the current floor.",
+    "Readout: viewport · MEASURE inner content track · opt-in FRAME inner track (all measured from live boxes). Chips light tier by tier; the last lit chip is the current breakpoint.",
+  "layout.measureTrackLabel": "MEASURE — shared chrome + page column (max-w-7xl, px-4)",
+  "layout.frameTrackLabel": "FRAME — opt-in wide tool track (--frame-measure)",
+  "layout.edgeAligned": "Live edge alignment (NavBar left / end rail right vs Footer)",
+  "layout.railLabel": "On this page",
+  "layout.tocItemIntro": "Overview",
+  "layout.tocItemMeasure": "Measure & rails",
+  "layout.tocItemRhythm": "Vertical rhythm",
+  "layout.intentEditorialTitle": "Editorial: a bounded reading track",
+  "layout.editorialBody1":
+    'Long-form copy reads best on a bounded column: PageFrame width="reading" caps the track at 48rem, and Reader narrows text to 72ch (roughly 65–75 Latin characters or 34–40 CJK glyphs per line). The table-of-contents rail docks flush with the page\'s end content edge and stays one gap-10 pair with the body.',
+  "layout.editorialBody2":
+    "Detail rails stay on the 4px grid (15rem at lg, 18rem at xl+) rather than a forced 61.8/38.2 split. Below lg the rail hides so the reading column takes the full track, and nested PageFrames inside a shell's main column reuse that track instead of stacking a second px-4 gutter.",
+  "layout.footerTrackLabel": "Footer — same MEASURE inner content track",
+  "layout.mainTrackLabel": "Main column",
+  "layout.intentEditorialLabel": "Intent 1 · Editorial (reading + TOC)",
+  "layout.editorialTitle": "One reading column, one explicit measure",
+  "layout.intentEditorialDesc":
+    'Recipe: AppShell + PageFrame width="reading" asideSide="end" (or Reader with toc). Prose uses .prose / Prose with its own font-size, radius and table scroll; never force TOC rails into GRID_PHI.',
+  "layout.intentShowcaseLabel": "Intent 2 · Showcase (real φ composition)",
+  "layout.showcaseHeroTitle": "Make the first screen say something worth reading.",
+  "layout.showcaseHeroLead":
+    "HERO is a real first-viewport statement band (min-height 100dvh / φ), not a spacer inside a small card. Here it carries a serif statement, a concise lead and two real actions on cotton paper.",
+  "layout.showcasePrimaryCta": "Explore the workspace",
+  "layout.showcaseSecondaryCta": "Read the notes",
+  "layout.showcaseFeatureCaption":
+    "φ figure plate — source viewBox 1618.034:1000 matches aspect-phi exactly, so the figure scales with zero crop or stretch.",
+  "layout.showcaseFeatureBody":
+    "The heavier 61.8% column carries the primary visual feature and its editorial caption on the page's MEASURE track.",
+  "layout.showcasePanelTitle": "Edition notes",
+  "layout.showcaseSpec1": "Column ratio at lg+",
+  "layout.showcaseSpec2": "Media ratio",
+  "layout.showcaseSpec3": "Composition",
+  "layout.intentShowcaseDesc":
+    "Below lg GRID_PHI collapses to one column; above lg it gives the first column 61.8% of the track after --card-gap and the companion panel 38.2%.",
+  "layout.intentInstrumentLabel": "Intent 3 · Instrument (viewport / media-driven)",
+  "layout.instrumentStageTitle": "Fixed 16:9 media well on a full-width tool track",
+  "layout.instrumentOverlayBtn": "Rule-of-thirds overlay",
+  "layout.intentInstrumentDesc":
+    'Instruments let viewport geometry and source media aspect (16:9 here, fixed-dark media well) drive the box — never HERO or GRID_PHI. Choose ONE measure per route: PageFrame width="full" / MEASURE chrome together, AppShell fullBleed with header={false} for immersive canvases, or FRAME for every band of a wide tool page (never FRAME main under MEASURE chrome). Sticky offsets keep NavBar\'s 3.5rem coupling (+ safe-area).',
+  "layout.usageLabel": "Usage — three intents, existing APIs",
   // map
   "map.zoomIn": "Zoom in",
   "map.zoomOut": "Zoom out",
@@ -47,9 +87,9 @@ export const enMedia = {
   // ── demo titles (the component names carry i18n: EN keeps the verbatim
   // name, ZH gets the family name) ──
   "demo.layout.chassis":
-    "The one-import car frame: AppShell + PageFrame — header, footer, back-to-top, mobile sheet, and the phi-squared rail come with it.",
+    "The family chassis (AppShell + PageFrame) and the three approved layout intents — Editorial (reading + TOC), Showcase (HERO + GRID_PHI) and Instrument (viewport/media-driven) — built only from existing primitives.",
   "layout.chassisNote":
-    "The playground itself is the live proof: its header, mobile sheet, rail and footer are the chassis below.",
+    "This playground page already runs on AppShell (SiteNav header, footer, back-to-top, skip link). Below are the three approved layout intents composed with PageFrame, HERO, GRID_PHI and MEASURE — no extra layout API.",
   "demo.media.failedImage":
     "Unified failed-image slot preserving geometry and optional figure caption (plus delegateImgFallback).",
   "demo.layout.siteNav":

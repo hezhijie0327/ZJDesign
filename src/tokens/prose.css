@@ -6,6 +6,8 @@
 
 @layer components {
   .prose {
+    min-width: 0;
+    max-width: 100%;
     font-family: var(--font-serif);
     font-size: var(--prose-size);
     line-height: var(--prose-leading);
@@ -121,6 +123,7 @@
   .prose img,
   .prose video {
     max-width: 100%;
+    height: auto;
     margin-block: 0.75em;
     border-radius: 0.75rem;
     border: 1px solid var(--line);
@@ -407,6 +410,7 @@ details summary {
   background: var(--surface-2);
   border-radius: 4px;
   padding: 0.1em 0.35em;
+  overflow-wrap: anywhere;
 }
 
 .prose :where(a.data-footnote-backref):not(:where([class~="not-prose"] *)) {

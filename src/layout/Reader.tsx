@@ -17,27 +17,29 @@ export interface ReaderProps {
   className?: string;
 }
 
-/** The article reading pane composed over `PageFrame` (`asideSide="end"`,
- *  reading width + `72ch` prose measure): the sticky TOC rail docks on `lg+`
- *  and the `TableOfContents` collapse FAB serves smaller viewports. Without
- *  an outline the body renders as one centered reading column. */
+/** The article reading pane composed over `PageFrame` (`width="reading"`,
+ *  `asideSide="end"` with a 72ch inner text measure so Latin lines stay near
+ *  65–75 characters and CJK lines near 34–40 glyphs, capped by 48rem): the TOC
+ *  rail docks on `lg+` and the `TableOfContents` collapse FAB serves smaller
+ *  viewports. With or without an outline the outer `PageFrame` measure stays
+ *  identical — arriving headings never swap the page shell. */
 export function Reader({ children, toc, tocLabel, className }: ReaderProps) {
-  if (!toc || toc.length === 0) {
-    return <div className={cn("mx-auto w-full min-w-0 max-w-[72ch]", className)}>{children}</div>;
-  }
+  const items = toc ?? [];
+  const hasToc = items.length > 0;
   return (
     <>
       <PageFrame
-        aside={<TableOfContents items={toc} label={tocLabel} />}
+        aside={hasToc ? <TableOfContents items={items} label={tocLabel} /> : undefined}
         asideSide="end"
-        mainClassName="max-w-[72ch]"
         width="reading"
       >
-        <div className={cn("min-w-0", className)}>{children}</div>
+        <div className={cn("w-full min-w-0 max-w-[72ch] lg:ml-auto", className)}>{children}</div>
       </PageFrame>
-      <div className="lg:hidden">
-        <TableOfContents items={toc} label={tocLabel} variant="collapse" />
-      </div>
+      {hasToc ? (
+        <div className="lg:hidden">
+          <TableOfContents items={items} label={tocLabel} variant="collapse" />
+        </div>
+      ) : null}
     </>
   );
 }

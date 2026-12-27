@@ -4,9 +4,13 @@ import type { ReactNode } from "react";
 
 /** One demo per page (the lobehub component-page rhythm): the page header
  *  (title + description) is rendered by the App from the demo registry —
- *  a page's body is just the demo, sitting in a paper card. */
+ *  a page's body is just the demo, sitting in a paper card. Below `sm` the
+ *  card keeps a 12px (p-3) inset on top of the page's px-4 MEASURE gutter so
+ *  nested specimens keep a real 320px work area on the 4px grid. Self-framed
+ *  components (which draw their own CARD frame) should not be re-wrapped in
+ *  a padded DemoCard — use a plain section + DemoRow instead. */
 export function DemoCard({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cn(CARD, "min-w-0 p-4 sm:p-6", className)}>{children}</section>;
+  return <section className={cn(CARD, "min-w-0 p-3 sm:p-6", className)}>{children}</section>;
 }
 
 /** A labelled subsection inside a demo (variant groups, states rows). */
