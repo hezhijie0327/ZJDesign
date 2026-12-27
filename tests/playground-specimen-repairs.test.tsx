@@ -1,13 +1,13 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../playground/src/App.tsx";
-import { ComponentDirectory } from "../playground/src/ComponentDirectory.tsx";
 import { FragmentsLabDemo } from "../playground/src/demos/fragments-lab.tsx";
 import { AwesomeDemo } from "../playground/src/demos/misc2.tsx";
 import { MaterialsDemo } from "../playground/src/demos/paper.tsx";
 import { PhiDemo } from "../playground/src/demos/tokens.tsx";
 import { EN } from "../playground/src/lib/i18n/en.ts";
 import { I18nProvider } from "../playground/src/lib/i18n.tsx";
+import { SidebarNav } from "../playground/src/SidebarNav.tsx";
 
 function renderDemo(node: React.ReactElement) {
   return render(<I18nProvider>{node}</I18nProvider>);
@@ -179,14 +179,19 @@ describe("Playground specimen repairs", () => {
     expect(spotLink?.querySelector("a, button")).toBeNull();
     awesome.unmount();
 
-    renderDemo(<ComponentDirectory />);
-    const search = screen.getByRole("textbox");
-    fireEvent.change(search, { target: { value: "Phi" } });
-    const cardLinks = [...document.querySelectorAll("a.card-sheen")].filter((a) =>
-      a.getAttribute("href")?.startsWith("#/"),
-    );
-    expect(cardLinks.length).toBeGreaterThan(0);
-    for (const link of cardLinks) expect(link.querySelector("a")).toBeNull();
+    // Migrate catalog card-link check to the real discovery tree (SidebarNav links).
+    const tree = renderDemo(<SidebarNav currentRoute="controls/input" variant="rail" />);
+    const expandBtn = [...tree.container.querySelectorAll("button")].find((b) =>
+      b.textContent?.includes(EN["ui.expandAll"]),
+    )!;
+    fireEvent.click(expandBtn);
+    const navLinks = [...tree.container.querySelectorAll("nav a")];
+    expect(navLinks.length).toBeGreaterThan(0);
+    for (const link of navLinks) {
+      expect(link.getAttribute("href")?.startsWith("#/")).toBe(true);
+      expect(link.querySelector("a, button")).toBeNull();
+    }
+    tree.unmount();
   });
 
   it("Bench keeps a visible Motion label, stays in-flow below lg and binds header copy icon into the specifier chip", async () => {

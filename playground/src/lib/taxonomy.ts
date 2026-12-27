@@ -341,8 +341,6 @@ export const CATEGORY_ROUTE_IDS: Record<TaskCategoryId, readonly string[]> = {
   ],
 };
 
-const FLAT_CURATED_ROUTES: readonly string[] = CATEGORY_ORDER.flatMap((id) => CATEGORY_ROUTE_IDS[id]);
-
 const ROUTE_CATEGORY = new Map<string, TaskCategoryId>();
 const ROUTE_INDEX_IN_CATEGORY = new Map<string, number>();
 for (const cat of CATEGORY_ORDER) {
@@ -868,78 +866,7 @@ export function getRouteTags(routeId: string): readonly string[] {
   return ROUTE_TAGS[routeId] ?? [];
 }
 
-export interface DesignTokenHubGroup {
-  id: "color" | "phi" | "motion" | "materials" | "fragments" | "paper-css";
-  labelKey: StringKey;
-  descKey: StringKey;
-  routes: readonly string[];
-}
-
-/** The 6 Design Token hub sections partitioning all 15 design-token routes. */
-export const DESIGN_TOKEN_HUB_GROUPS: readonly DesignTokenHubGroup[] = [
-  {
-    id: "color",
-    labelKey: "hub.colorTitle",
-    descKey: "hub.colorDesc",
-    routes: ["tokens/palette", "data/token-scales"],
-  },
-  {
-    id: "phi",
-    labelKey: "hub.phiTitle",
-    descKey: "hub.phiDesc",
-    routes: ["tokens/phi", "tokens/spacing"],
-  },
-  {
-    id: "motion",
-    labelKey: "hub.motionTitle",
-    descKey: "hub.motionDesc",
-    routes: ["tokens/motion"],
-  },
-  {
-    id: "materials",
-    labelKey: "hub.materialsTitle",
-    descKey: "hub.materialsDesc",
-    routes: ["paper/materials"],
-  },
-  {
-    id: "fragments",
-    labelKey: "hub.fragmentsTitle",
-    descKey: "hub.fragmentsDesc",
-    routes: ["tokens/fragments", "feedback/chips", "feedback/card-list"],
-  },
-  {
-    id: "paper-css",
-    labelKey: "hub.paperCssTitle",
-    descKey: "hub.paperCssDesc",
-    routes: [
-      "paper/photo-frame",
-      "paper/ghost-text",
-      "paper/marker-strip",
-      "paper/film-number",
-      "paper/postmark",
-      "brand/theme-glyphs",
-    ],
-  },
-];
-
-export interface DirectoryHrefFilters {
-  category?: TaskCategoryId | null;
-  tier?: PhysicalTier | null;
-  role?: NavRole | "all" | null;
-  view?: "pages" | "components" | null;
-  q?: string | null;
-}
-
-/** Build a #/components link for filtered-directory deep links (default params omitted). */
-export function buildDirectoryHref(filters: DirectoryHrefFilters = {}): string {
-  const params = new URLSearchParams();
-  if (filters.q) params.set("q", filters.q);
-  if (filters.category) params.set("category", filters.category);
-  if (filters.tier) params.set("tier", filters.tier);
-  if (filters.role && filters.role !== "component") params.set("role", filters.role);
-  if (filters.view && filters.view !== "pages") params.set("view", filters.view);
-  const qs = params.toString();
-  return qs ? `#/components?${qs}` : "#/components";
-}
-
-export const TOTAL_CURATED_ROUTE_COUNT = FLAT_CURATED_ROUTES.length;
+/** Direct top-level defaults — real topic detail routes, never intermediate hubs. */
+export const DEFAULT_COMPONENT_ROUTE = "controls/input";
+export const DEFAULT_TOKEN_ROUTE = "tokens/palette";
+export const DEFAULT_SKILL_ROUTE = "markdown/inline";

@@ -59,10 +59,11 @@ import {
   ZoomIn,
 } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
-import { getComponentIndex } from "./ComponentDirectory.tsx";
+import { getComponentIndex } from "./lib/componentIndex.ts";
 import { FLAT_DEMOS, GROUPS } from "./lib/demos.ts";
 import type { StringKey } from "./lib/i18n/en.ts";
 import { useT } from "./lib/i18n.tsx";
+import { DEFAULT_COMPONENT_ROUTE, DEFAULT_SKILL_ROUTE, DEFAULT_TOKEN_ROUTE } from "./lib/taxonomy.ts";
 
 export interface HomePageProps {
   onOpenSearch: () => void;
@@ -561,7 +562,7 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
               <>
                 <Button
                   onClick={() => {
-                    window.location.hash = "#/components";
+                    window.location.hash = `#/${DEFAULT_COMPONENT_ROUTE}`;
                   }}
                   variant="primary"
                 >
@@ -623,7 +624,7 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
         trailing={
           <a
             className="hidden shrink-0 items-center gap-1 text-xs text-ink-3 transition-colors hover:text-ink lg:flex"
-            href="#/components"
+            href={`#/${DEFAULT_COMPONENT_ROUTE}`}
           >
             {t("nav.components")}
             <ArrowUpRight aria-hidden="true" className="inline size-3.5" />
@@ -642,7 +643,7 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
           variant="plain"
         />
         <FeaturedWorkGrid />
-        <ViewAllLink href="#/components" label={t("landing.viewAllFeatured")} />
+        <ViewAllLink href={`#/${DEFAULT_COMPONENT_ROUTE}`} label={t("landing.viewAllFeatured")} />
       </section>
 
       {/* ── 02 Palette tiers (editorial chapter for tokens nav; keeps #landing-live + data-local-theme for S3) ── */}
@@ -672,7 +673,7 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
             </div>
           </div>
         </SpotlightCard>
-        <ViewAllLink href={groupDemoHref("tokens", "tokens/palette")} label={t("landing.viewAllTokens")} />
+        <ViewAllLink href={`#/${DEFAULT_TOKEN_ROUTE}`} label={t("landing.viewAllTokens")} />
       </section>
 
       {/* ── 03 Paper physics (editorial chapter for paper nav) ── */}
@@ -1071,6 +1072,7 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
             })}
           </div>
         </div>
+        <ViewAllLink href={`#/${DEFAULT_SKILL_ROUTE}`} label={t("nav.skills")} />
       </section>
 
       {/* ── 04 Quick start: CodeShowcase + InstallBanner ── */}

@@ -3,7 +3,7 @@ import { cn, EYEBROW, META } from "@hezhijie0327/zjdesign/styles";
 import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Home, type LucideIcon, RotateCcw, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type DemoEntry, FLAT_DEMOS } from "./lib/demos.ts";
-import { CATEGORY_ICONS, ROLE_ICONS } from "./lib/groupIcons.ts";
+import { CATEGORY_ICONS } from "./lib/groupIcons.ts";
 import type { StringKey } from "./lib/i18n/en.ts";
 import { EN } from "./lib/i18n/en.ts";
 import { ZH } from "./lib/i18n/zh.ts";
@@ -16,6 +16,7 @@ import {
   getRouteNavRole,
   getRouteTags,
   getRouteTier,
+  type NavRole,
   type PhysicalTier,
   type TaskCategoryId,
   TIER_LABEL_KEYS,
@@ -36,7 +37,7 @@ interface SidebarRouteItem {
   category: TaskCategoryId;
 }
 
-interface SidebarSection {
+interface DomainSection {
   key: string;
   icon: LucideIcon;
   labelKey: StringKey;
@@ -51,54 +52,60 @@ const FLAT_SIDEBAR_ITEMS: readonly SidebarRouteItem[] = FLAT_DEMOS.map(({ entry,
   category: getRouteCategory(route) ?? "general",
 }));
 
-// 10 category accordions (navRole=component) + Design Token section + Skills section:
-// every one of the 266 routes lives in exactly ONE section.
-const SIDEBAR_SECTIONS: readonly SidebarSection[] = [
-  ...CATEGORY_ORDER.map(
-    (cat): SidebarSection => ({
-      key: `cat:${cat}`,
-      icon: CATEGORY_ICONS[cat],
-      labelKey: getCategoryLabelKey(cat),
-      items: FLAT_SIDEBAR_ITEMS.filter((i) => i.category === cat && getRouteNavRole(i.routeId) === "component").sort(
-        (a, b) => compareRouteOrder(a.routeId, b.routeId),
-      ),
-    }),
-  ),
-  {
-    key: "role:design-token",
-    icon: ROLE_ICONS["design-token"],
-    labelKey: "navRole.designToken",
-    items: FLAT_SIDEBAR_ITEMS.filter((i) => getRouteNavRole(i.routeId) === "design-token").sort((a, b) =>
-      compareRouteOrder(a.routeId, b.routeId),
-    ),
-  },
-  {
-    key: "role:skill",
-    icon: ROLE_ICONS.skill,
-    labelKey: "navRole.skill",
-    items: FLAT_SIDEBAR_ITEMS.filter((i) => getRouteNavRole(i.routeId) === "skill").sort((a, b) =>
-      compareRouteOrder(a.routeId, b.routeId),
-    ),
-  },
-];
+// Strictly domain-scoped trees: 227 component / 15 design-token / 24 skill routes.
+// A domain tree never renders routes belonging to another navRole.
+const DOMAIN_SECTIONS: Record<NavRole, readonly DomainSection[]> = {
+  component: buildDomainSections("component"),
+  "design-token": buildDomainSections("design-token"),
+  skill: buildDomainSections("skill"),
+};
 
-function activeSectionKeyForRoute(currentRoute: string | null): string | null {
+const DOMAIN_TITLE_KEY: Record<NavRole, StringKey> = {
+  component: "navRole.component",
+  "design-token": "navRole.designToken",
+  skill: "navRole.skill",
+};
+
+const DOMAIN_COUNT_KEY: Record<NavRole, StringKey> = {
+  component: "ui.componentPageCount",
+  "design-token": "ui.tokenPageCount",
+  skill: "ui.skillPageCount",
+};
+
+const DOMAIN_FILTER_PH_KEY: Record<NavRole, StringKey> = {
+  component: "ui.sidebarFilterPh",
+  "design-token": "ui.filterTokensPh",
+  skill: "ui.filterSkillsPh",
+};
+
+function buildDomainSections(role: NavRole): readonly DomainSection[] {
+  const roleItems = FLAT_SIDEBAR_ITEMS.filter((item) => getRouteNavRole(item.routeId) === role);
+  return CATEGORY_ORDER.map((cat) => ({
+    key: `${role}:${cat}`,
+    icon: CATEGORY_ICONS[cat],
+    labelKey: getCategoryLabelKey(cat),
+    items: roleItems.filter((item) => item.category === cat).sort((a, b) => compareRouteOrder(a.routeId, b.routeId)),
+  })).filter((s) => s.items.length > 0);
+}
+
+function activeCategoryKey(role: NavRole, currentRoute: string | null): string | null {
   if (!currentRoute) return null;
-  const role = getRouteNavRole(currentRoute);
-  if (role !== "component") return `role:${role}`;
   const cat = getRouteCategory(currentRoute);
-  return cat ? `cat:${cat}` : null;
+  return cat ? `${role}:${cat}` : null;
 }
 
 export function SidebarNav({ currentRoute, variant, onNavigate }: SidebarNavProps) {
   const { t } = useT();
   const [query, setQuery] = useState("");
-  const activeKey = activeSectionKeyForRoute(currentRoute);
+  const role: NavRole = currentRoute ? getRouteNavRole(currentRoute) : "component";
+  const sections = DOMAIN_SECTIONS[role];
+  const domainTotal = sections.reduce((sum, s) => sum + s.items.length, 0);
+  const activeKey = activeCategoryKey(role, currentRoute);
 
   const [openIds, setOpenIds] = useState<ReadonlySet<string>>(() => new Set(activeKey ? [activeKey] : []));
   const activeLinkRef = useRef<HTMLLIElement>(null);
 
-  // Open the active section without wiping manually expanded/collapsed sections.
+  // Open the active category without wiping manually expanded/collapsed sections.
   useEffect(() => {
     if (!activeKey) return;
     setOpenIds((prev) => {
@@ -115,25 +122,27 @@ export function SidebarNav({ currentRoute, variant, onNavigate }: SidebarNavProp
 
   const groupsWithMatches = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return SIDEBAR_SECTIONS.map((section) => {
-      const items = section.items.filter((item) => {
-        if (!q) return true;
-        const hay = [
-          item.entry.title,
-          t(item.entry.titleKey),
-          EN[item.entry.titleKey as StringKey] ?? "",
-          ZH[item.entry.titleKey as StringKey] ?? "",
-          t(item.entry.descKey),
-          ...(item.entry.components ?? []),
-          ...item.tags,
-          item.tier ? t(TIER_LABEL_KEYS[item.tier]) : "",
-          t(section.labelKey),
-        ].join(" ");
-        return hay.toLowerCase().includes(q);
-      });
-      return { section, items };
-    }).filter((g) => g.items.length > 0);
-  }, [query, t]);
+    return sections
+      .map((section) => {
+        const items = section.items.filter((item) => {
+          if (!q) return true;
+          const hay = [
+            item.entry.title,
+            t(item.entry.titleKey),
+            EN[item.entry.titleKey] ?? "",
+            ZH[item.entry.titleKey] ?? "",
+            t(item.entry.descKey),
+            ...(item.entry.components ?? []),
+            ...item.tags,
+            item.tier ? t(TIER_LABEL_KEYS[item.tier]) : "",
+            t(section.labelKey),
+          ].join(" ");
+          return hay.toLowerCase().includes(q);
+        });
+        return { section, items };
+      })
+      .filter((g) => g.items.length > 0);
+  }, [sections, query, t]);
 
   const matchCount = groupsWithMatches.reduce((sum, g) => sum + g.items.length, 0);
   const allOpen = groupsWithMatches.length > 0 && groupsWithMatches.every((g) => openIds.has(g.section.key));
@@ -149,13 +158,15 @@ export function SidebarNav({ currentRoute, variant, onNavigate }: SidebarNavProp
     });
   };
 
+  const domainTitle = t(DOMAIN_TITLE_KEY[role]);
+
   return (
-    <div className={cn("space-y-4", variant === "rail" && "pr-1")}>
+    <div className={cn("space-y-4", variant === "rail" && "pr-1")} data-sidebar-domain={role}>
       <div className="space-y-2">
         <Input
-          aria-label={t("ui.sidebarFilterPh")}
+          aria-label={t(DOMAIN_FILTER_PH_KEY[role])}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("ui.sidebarFilterPh")}
+          placeholder={t(DOMAIN_FILTER_PH_KEY[role])}
           prefix={<Search aria-hidden="true" className="size-4" />}
           suffix={
             query ? (
@@ -168,9 +179,7 @@ export function SidebarNav({ currentRoute, variant, onNavigate }: SidebarNavProp
         />
         <div className="flex items-center justify-between gap-2 px-1">
           <p className={META}>
-            {query.trim()
-              ? t("ui.matchCount", { n: matchCount })
-              : t("ui.routeCount", { n: FLAT_SIDEBAR_ITEMS.length })}
+            {query.trim() ? t("ui.matchCount", { n: matchCount }) : t(DOMAIN_COUNT_KEY[role], { n: domainTotal })}
           </p>
           <Button onClick={toggleAll} size="sm" variant="ghost">
             {allOpen ? (
@@ -183,7 +192,11 @@ export function SidebarNav({ currentRoute, variant, onNavigate }: SidebarNavProp
         </div>
       </div>
 
-      <nav aria-label={t("nav.components")}>
+      <nav aria-label={domainTitle}>
+        <div className="mb-2 flex items-center justify-between gap-2 rounded-field bg-surface-2/50 px-2.5 py-1.5">
+          <span className="truncate text-xs font-semibold text-ink-2">{domainTitle}</span>
+          <span className="font-mono text-xs text-ink-3">{domainTotal}</span>
+        </div>
         <ul className="mb-3">
           <li>
             <BareLink

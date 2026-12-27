@@ -1,12 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { getComponentIndex } from "../playground/src/ComponentDirectory.tsx";
+import { getComponentIndex } from "../playground/src/lib/componentIndex.ts";
 import { DEMO_COMPONENTS } from "../playground/src/lib/demoComponents.ts";
 import { EN } from "../playground/src/lib/i18n/en.ts";
 import { ZH } from "../playground/src/lib/i18n/zh.ts";
 import {
-  buildDirectoryHref,
   CATEGORY_ORDER,
   CATEGORY_ROUTE_IDS,
   compareCategoryOrder,
@@ -14,7 +13,9 @@ import {
   compareNavRouteOrder,
   compareRouteOrder,
   curatedIndexInCategory,
-  DESIGN_TOKEN_HUB_GROUPS,
+  DEFAULT_COMPONENT_ROUTE,
+  DEFAULT_SKILL_ROUTE,
+  DEFAULT_TOKEN_ROUTE,
   DESIGN_TOKEN_ROUTES,
   getRouteCategory,
   getRouteNavRole,
@@ -107,10 +108,13 @@ describe("Playground task taxonomy metadata (266 routes, 10 categories, 3 nav ro
       expect(inExceptionSets, `${routeId} role override membership`).toBe(role !== "component");
     }
 
-    const hubFlat = DESIGN_TOKEN_HUB_GROUPS.flatMap((g) => g.routes);
-    expect(hubFlat).toHaveLength(15);
-    expect(new Set(hubFlat).size).toBe(15);
-    expect(new Set(hubFlat)).toEqual(designSet);
+    // Three independent domain defaults map to their expected navRoles.
+    expect(DEFAULT_COMPONENT_ROUTE).toBe("controls/input");
+    expect(DEFAULT_TOKEN_ROUTE).toBe("tokens/palette");
+    expect(DEFAULT_SKILL_ROUTE).toBe("markdown/inline");
+    expect(getRouteNavRole(DEFAULT_COMPONENT_ROUTE)).toBe("component");
+    expect(getRouteNavRole(DEFAULT_TOKEN_ROUTE)).toBe("design-token");
+    expect(getRouteNavRole(DEFAULT_SKILL_ROUTE)).toBe("skill");
   });
 
   it("keeps DEMO_COMPONENTS byte-meaning and the 389-token canonical index decoupled from navRole", () => {
@@ -224,13 +228,9 @@ describe("Playground task taxonomy metadata (266 routes, 10 categories, 3 nav ro
     expect(compareNavRoleOrder("design-token", "skill")).toBeLessThan(0);
     expect(curatedIndexInCategory("controls/button")).toBe(0);
 
-    expect(buildDirectoryHref()).toBe("#/components");
-    expect(buildDirectoryHref({ category: "forms-input", role: "component", view: "pages" })).toBe(
-      "#/components?category=forms-input",
-    );
-    expect(
-      buildDirectoryHref({ category: "general", tier: "Atom", role: "design-token", view: "components", q: "phi" }),
-    ).toBe("#/components?q=phi&category=general&tier=Atom&role=design-token&view=components");
+    expect(DEFAULT_COMPONENT_ROUTE).toBe("controls/input");
+    expect(DEFAULT_TOKEN_ROUTE).toBe("tokens/palette");
+    expect(DEFAULT_SKILL_ROUTE).toBe("markdown/inline");
   });
 
   it("stays pure (never imports demos.ts, demo modules, or glob loaders) and resolves all label keys", () => {
@@ -245,12 +245,6 @@ describe("Playground task taxonomy metadata (266 routes, 10 categories, 3 nav ro
     for (const key of Object.values(TIER_LABEL_KEYS)) {
       expect(EN[key as keyof typeof EN]).toBeTruthy();
       expect(ZH[key as keyof typeof ZH]).toBeTruthy();
-    }
-    for (const group of DESIGN_TOKEN_HUB_GROUPS) {
-      expect(EN[group.labelKey as keyof typeof EN]).toBeTruthy();
-      expect(EN[group.descKey as keyof typeof EN]).toBeTruthy();
-      expect(ZH[group.labelKey as keyof typeof ZH]).toBeTruthy();
-      expect(ZH[group.descKey as keyof typeof ZH]).toBeTruthy();
     }
   });
 

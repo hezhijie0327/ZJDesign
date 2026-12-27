@@ -100,43 +100,18 @@ export const enChrome = {
   "tier.Element": "Element",
   "tier.Matter": "Matter",
   "tier.Domain": "Domain",
-  // Design Token hub sections
-  "hub.colorTitle": "Color & token scales",
-  "hub.colorDesc":
-    "The 39 contract color tokens, chart palettes, and CSS variable swatch scales across light, dark and OLED.",
-  "hub.phiTitle": "Golden-ratio & spacing scales",
-  "hub.phiDesc": "Phi-derived type, radius and duration scales alongside the 4px ergonomic spacing grid.",
-  "hub.motionTitle": "Motion tokens",
-  "hub.motionDesc": "Duration and easing tokens, spring presets, and reduced-motion document behavior.",
-  "hub.materialsTitle": "Material optics",
-  "hub.materialsDesc":
-    "Paper, glass, ink and field optical layers — diffuse light, refraction and satin stamp materials.",
-  "hub.fragmentsTitle": "Style fragments",
-  "hub.fragmentsDesc":
-    "Reusable Tailwind class fragments from ./styles: chips, badges, cards, rows and cn() composition.",
-  "hub.paperCssTitle": "Paper & theme CSS classes",
-  "hub.paperCssDesc":
-    "Paper stationery and typographic utility classes (photo-frame, hollow-text, mark, film-number, postmark, theme-icon).",
+  // Domain navigation, badges & domain-scoped tree counts
+  "nav.skills": "Skills & Guides",
   "navRole.component": "Components",
   "navRole.designToken": "Design tokens & styles",
   "navRole.skill": "Skills & guides",
-  "navRole.all": "All pages",
-  "ui.categoryFilterLabel": "Category",
-  "ui.allCategories": "All categories",
-  "ui.tierFilterLabel": "Physical tier",
-  "ui.allTiers": "All tiers",
-  "ui.roleFilterLabel": "Role",
-  "ui.viewTokensIndex": "A–Z ({n})",
-  "ui.categoryOverviewCount": "{groups} categories · {n} component pages",
-  "ui.browseTokensRole": "Browse tokens & styles ({n})",
-  "ui.browseSkillRole": "Browse skills & guides ({n})",
-  "ui.routeCount": "{n} pages",
+  "roleBadge.component": "Component",
+  "roleBadge.designToken": "Design Token",
+  "roleBadge.skill": "Skill",
   "ui.componentTree": "Component tree",
-  "ui.tokenIndexHint":
-    "All 389 public components A–Z, independent of page role filters. Each token opens its canonical specimen route.",
-  "hub.title": "Design tokens, fragments & paper CSS",
-  "hub.lead":
-    "Reference scales, optical materials, Tailwind fragments and paper utility classes. React components live in the Component List.",
-  "hub.filterInDirectory": "Open in directory",
-  "hub.pageCount": "{n} reference pages",
+  "ui.componentPageCount": "{n} component pages",
+  "ui.tokenPageCount": "{n} token pages",
+  "ui.skillPageCount": "{n} guide pages",
+  "ui.filterTokensPh": "Filter tokens & styles…",
+  "ui.filterSkillsPh": "Filter guides…",
 } as const;

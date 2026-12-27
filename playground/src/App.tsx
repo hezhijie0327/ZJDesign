@@ -24,21 +24,22 @@ import { AppShell, PageFrame } from "@hezhijie0327/zjdesign/layout";
 import { CARD, CHIP, cn, EYEBROW, META, SEARCH_TRIGGER } from "@hezhijie0327/zjdesign/styles";
 import { ChevronRight, ListTree, RotateCcw, Search } from "lucide-react";
 import { Component, lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from "react";
-import { ComponentDirectoryPage } from "./ComponentDirectory.tsx";
-import { DesignTokenHub } from "./DesignTokenHub.tsx";
 import { HomePage } from "./HomePage.tsx";
 import { FLAT_DEMOS, resolveRoute } from "./lib/demos.ts";
 import { EN, type StringKey } from "./lib/i18n/en.ts";
 import { ZH } from "./lib/i18n/zh.ts";
 import { useT } from "./lib/i18n.tsx";
 import {
-  buildDirectoryHref,
-  compareNavRouteOrder,
+  compareRouteOrder,
+  DEFAULT_COMPONENT_ROUTE,
+  DEFAULT_SKILL_ROUTE,
+  DEFAULT_TOKEN_ROUTE,
   getCategoryLabelKey,
   getRouteCategory,
   getRouteNavRole,
   getRouteTags,
   getRouteTier,
+  type NavRole,
   TASK_CATEGORIES,
   TIER_LABEL_KEYS,
 } from "./lib/taxonomy.ts";
@@ -79,10 +80,22 @@ function useHashRoute(): string {
   return route;
 }
 
-const NAV_ROLE_LABEL_KEY: Record<"component" | "design-token" | "skill", StringKey> = {
+const NAV_ROLE_LABEL_KEY: Record<NavRole, StringKey> = {
   component: "navRole.component",
   "design-token": "navRole.designToken",
   skill: "navRole.skill",
+};
+
+const ROLE_BADGE_LABEL_KEY: Record<NavRole, StringKey> = {
+  component: "roleBadge.component",
+  "design-token": "roleBadge.designToken",
+  skill: "roleBadge.skill",
+};
+
+const DOMAIN_DEFAULT_ROUTE: Record<NavRole, string> = {
+  component: DEFAULT_COMPONENT_ROUTE,
+  "design-token": DEFAULT_TOKEN_ROUTE,
+  skill: DEFAULT_SKILL_ROUTE,
 };
 
 /** Per-demo error boundary: a broken specimen never takes down the shell or sidebar.
@@ -146,28 +159,24 @@ function SiteNavHashLink({ href, className, children, ariaCurrent, ariaLabel, ti
   );
 }
 
-/** Mobile component tree trigger + Drawer with SidebarNav sheet. Keyed by route in App so route changes reset open state. */
-function MobileComponentTree({ currentRoute, categoryHref }: { currentRoute: string; categoryHref: string }) {
+/** Mobile domain tree trigger + Drawer with domain-scoped SidebarNav sheet. Keyed by route so route changes reset open state. */
+function MobileComponentTree({ currentRoute }: { currentRoute: string }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
-  const category = getRouteCategory(currentRoute) ?? "general";
+  const role = getRouteNavRole(currentRoute);
+  const label = role === "component" ? t("ui.componentTree") : t(NAV_ROLE_LABEL_KEY[role]);
   return (
-    <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 lg:hidden">
-        <Button aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(true)} size="sm" variant="outline">
-          <ListTree aria-hidden="true" className="size-4" />
-          <span>{t("ui.componentTree")}</span>
-        </Button>
-        <BareLink className="truncate text-xs font-medium text-accent hover:underline" href={categoryHref}>
-          {t(getCategoryLabelKey(category))}
-        </BareLink>
-      </div>
-      <Drawer className="max-w-xs" onClose={() => setOpen(false)} open={open} title={t("ui.componentTree")}>
-        <div id="mobile-component-tree-panel">
+    <div className="mb-4 flex flex-wrap items-center gap-2 lg:hidden">
+      <Button aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(true)} size="sm" variant="outline">
+        <ListTree aria-hidden="true" className="size-4" />
+        <span>{label}</span>
+      </Button>
+      <Drawer className="max-w-xs" onClose={() => setOpen(false)} open={open} title={label}>
+        <div id="mobile-domain-tree-panel">
           <SidebarNav currentRoute={currentRoute} onNavigate={() => setOpen(false)} variant="sheet" />
         </div>
       </Drawer>
-    </>
+    </div>
   );
 }
 
@@ -185,22 +194,26 @@ export function App() {
   const [motionEnabled, setMotionEnabled] = useState(true);
   const [demoNonce, setDemoNonce] = useState(0);
 
-  const isCatalogRoute = (route.split("?")[0] ?? "").replace(/\/+$/, "") === "components";
-  const isTokensHubRoute = (route.split("?")[0] ?? "").replace(/\/+$/, "") === "tokens";
-  const current = isCatalogRoute || isTokensHubRoute ? null : resolveRoute(route);
+  const current = resolveRoute(route);
   const currentRoute = current ? `${current.group.id}/${current.entry.id}` : null;
-  const isHomeRoute = !current && !isCatalogRoute && !isTokensHubRoute;
+  const isHomeRoute = !current;
+  const currentNavRole: NavRole | null = currentRoute ? getRouteNavRole(currentRoute) : null;
 
   const orderedDemos = useMemo(
     () =>
       FLAT_DEMOS.map(({ group, entry, route: r }) => ({ group, entry, route: r })).sort((a, b) =>
-        compareNavRouteOrder(a.route, b.route),
+        compareRouteOrder(a.route, b.route),
       ),
     [],
   );
-  const flatIndex = orderedDemos.findIndex((d) => d.route === currentRoute);
-  const prevDemo = flatIndex > 0 ? orderedDemos[flatIndex - 1] : undefined;
-  const nextDemo = flatIndex >= 0 && flatIndex < orderedDemos.length - 1 ? orderedDemos[flatIndex + 1] : undefined;
+  // Prev/Next and arrow navigation stay strictly inside the current navRole domain.
+  const domainDemos = useMemo(
+    () => (currentNavRole ? orderedDemos.filter((d) => getRouteNavRole(d.route) === currentNavRole) : []),
+    [orderedDemos, currentNavRole],
+  );
+  const flatIndex = domainDemos.findIndex((d) => d.route === currentRoute);
+  const prevDemo = flatIndex > 0 ? domainDemos[flatIndex - 1] : undefined;
+  const nextDemo = flatIndex >= 0 && flatIndex < domainDemos.length - 1 ? domainDemos[flatIndex + 1] : undefined;
 
   useEffect(() => {
     const section = sectionFromRoute(route);
@@ -219,8 +232,9 @@ export function App() {
         const cat = getRouteCategory(r) ?? "general";
         const catKey = getCategoryLabelKey(cat);
         const tier = getRouteTier(r, entry.components);
+        const role = getRouteNavRole(r);
         return {
-          badge: t(catKey),
+          badge: t(ROLE_BADGE_LABEL_KEY[role]),
           description: t(entry.descKey),
           id: r,
           tags: [
@@ -233,7 +247,7 @@ export function App() {
                 EN[catKey],
                 ZH[catKey],
                 tier ?? "",
-                getRouteNavRole(r) !== "component" ? t(NAV_ROLE_LABEL_KEY[getRouteNavRole(r)]) : "",
+                t(NAV_ROLE_LABEL_KEY[role]),
                 ...getRouteTags(r),
                 ...(entry.components ?? []).map(tokenDisplayName),
               ].filter((s): s is string => Boolean(s) && s !== t(entry.titleKey)),
@@ -251,12 +265,11 @@ export function App() {
   const importSpecifier = (subpath?: string) =>
     !subpath || subpath === "." ? "@hezhijie0327/zjdesign" : `@hezhijie0327/zjdesign/${subpath.replace(/^\.\//, "")}`;
 
-  const designTokenActive =
-    isTokensHubRoute || (currentRoute !== null && getRouteNavRole(currentRoute) === "design-token");
   const siteNavItems = [
     { href: "#/", label: t("nav.home"), active: isHomeRoute },
-    { href: "#/tokens", label: t("nav.tokens"), active: designTokenActive },
-    { href: "#/components", label: t("nav.components"), active: !isHomeRoute && !designTokenActive },
+    { href: `#/${DEFAULT_TOKEN_ROUTE}`, label: t("nav.tokens"), active: currentNavRole === "design-token" },
+    { href: `#/${DEFAULT_COMPONENT_ROUTE}`, label: t("nav.components"), active: currentNavRole === "component" },
+    { href: `#/${DEFAULT_SKILL_ROUTE}`, label: t("nav.skills"), active: currentNavRole === "skill" },
   ];
 
   const currentCategory = currentRoute ? getRouteCategory(currentRoute) : undefined;
@@ -265,11 +278,8 @@ export function App() {
     ? Math.max(1, TASK_CATEGORIES.findIndex((c) => c.id === currentCategory) + 1)
     : 1;
   const currentTier = currentRoute ? getRouteTier(currentRoute, current?.entry.components) : undefined;
-  const currentNavRole = currentRoute ? getRouteNavRole(currentRoute) : "component";
-  const categoryDirectoryHref = buildDirectoryHref({
-    category: currentCategory ?? null,
-    role: currentNavRole,
-  });
+  const currentDetailRole = currentNavRole ?? "component";
+  const domainDefaultHref = `#/${DOMAIN_DEFAULT_ROUTE[currentDetailRole]}`;
   return (
     <AppShell
       backToTopLabel
@@ -315,17 +325,9 @@ export function App() {
       }
       skipLabel
     >
-      {isCatalogRoute ? (
-        <ComponentDirectoryPage />
-      ) : isTokensHubRoute ? (
-        <DesignTokenHub />
-      ) : current ? (
+      {current ? (
         <PageFrame aside={<SidebarNav currentRoute={currentRoute} variant="rail" />} width="full">
-          <MobileComponentTree
-            categoryHref={categoryDirectoryHref}
-            currentRoute={`${current.group.id}/${current.entry.id}`}
-            key={currentRoute}
-          />
+          <MobileComponentTree currentRoute={`${current.group.id}/${current.entry.id}`} key={currentRoute} />
 
           {/* Editorial page header */}
           <header className="border-b border-line pb-7">
@@ -337,13 +339,18 @@ export function App() {
                 <ChevronRight aria-hidden="true" className="size-3.5" />
                 <BareLink
                   className="font-medium text-accent transition-colors hover:underline"
-                  href={categoryDirectoryHref}
+                  href={domainDefaultHref}
                 >
-                  {t(currentCategoryLabelKey)}
+                  {t(NAV_ROLE_LABEL_KEY[currentDetailRole])}
                 </BareLink>
+                <ChevronRight aria-hidden="true" className="size-3.5" />
+                <span>{t(currentCategoryLabelKey)}</span>
               </nav>
-              <a className="text-xs font-medium text-accent hover:text-accent-hover" href="#/components">
-                {t("ui.backToCatalog")}
+              <a
+                className="text-xs font-medium text-accent hover:text-accent-hover"
+                href={`#/${DEFAULT_COMPONENT_ROUTE}`}
+              >
+                {t("nav.components")}
               </a>
             </div>
 
@@ -356,9 +363,9 @@ export function App() {
                   {t(TIER_LABEL_KEYS[currentTier])}
                 </Badge>
               ) : null}
-              {currentNavRole !== "component" ? (
+              {currentDetailRole !== "component" ? (
                 <Badge size="xs" tone="accent" variant="soft">
-                  {t(NAV_ROLE_LABEL_KEY[currentNavRole])}
+                  {t(NAV_ROLE_LABEL_KEY[currentDetailRole])}
                 </Badge>
               ) : null}
               <span className="inline-flex max-w-full min-w-0 items-center rounded-full border border-line bg-surface py-0.5 ps-2.5 pe-1 font-mono text-xs text-ink-2">
