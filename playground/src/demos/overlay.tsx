@@ -22,37 +22,197 @@ import { cn, DIVIDE_LIST, LIST_ROW, META } from "@hezhijie0327/zjdesign/styles";
 import { Check, ChevronDown, Menu, Send, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { createFields, type FieldDef } from "../workbench/controls.tsx";
+import { formatJsxProps, formatJsxTextChild } from "../workbench/jsxCode.ts";
+import { Workbench, type WorkbenchRenderContext } from "../workbench/Workbench.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
-export function ModalDemo() {
+export interface ModalModel {
+  open: boolean;
+  dismissible: boolean;
+  showClose: boolean;
+  label: string;
+  title: string;
+  body: string;
+}
+
+export const MODAL_DEFAULTS: ModalModel = {
+  open: true,
+  dismissible: true,
+  showClose: true,
+  label: "Family modal",
+  title: "Family modal",
+  body: "Opaque paper dialog on a warm blurred scrim.",
+};
+
+/** Resolved scalar props shared by Stage and snippet (both read toProps(model)). */
+export interface ModalDemoProps {
+  open: boolean;
+  dismissible: boolean;
+  showClose: boolean;
+  label: string;
+  title: string;
+  body: string;
+}
+
+export function toModalProps(model: ModalModel): ModalDemoProps {
+  return {
+    open: model.open,
+    dismissible: model.dismissible,
+    showClose: model.showClose,
+    label: model.label,
+    title: model.title,
+    body: model.body,
+  };
+}
+
+export interface ModalSnippetLabels {
+  open: string;
+  cancel: string;
+  confirm: string;
+}
+
+const MODAL_SNIPPET_DEFAULT_LABELS: ModalSnippetLabels = {
+  open: "Open modal",
+  cancel: "Cancel",
+  confirm: "Confirm",
+};
+
+/** Runnable, closable snippet: owns useState open state and routes trigger, Escape,
+ *  scrim, close button and Cancel/Confirm all through onClose -> setOpen(false). */
+export function modalSnippet(
+  { props }: WorkbenchRenderContext<ModalModel, ModalDemoProps>,
+  labels: ModalSnippetLabels = MODAL_SNIPPET_DEFAULT_LABELS,
+): string {
+  const attrs = formatJsxProps(
+    { label: props.label, dismissible: props.dismissible, showClose: props.showClose },
+    { defaults: { dismissible: true, showClose: false }, order: ["label", "dismissible", "showClose"] },
+  );
+  const modalOpenAttrs = attrs ? `\n${attrs}\n  open={open}` : "\n  open={open}";
+  return [
+    'import { useState } from "react";',
+    'import { Button, Modal } from "@hezhijie0327/zjdesign";',
+    "",
+    "export function ModalExample() {",
+    `  const [open, setOpen] = useState(${props.open ? "true" : "false"});`,
+    "",
+    "  return (",
+    "    <>",
+    '      <Button variant="outline" onClick={() => setOpen(true)}>',
+    `        ${formatJsxTextChild(labels.open)}`,
+    "      </Button>",
+    `      <Modal${modalOpenAttrs}`,
+    "        onClose={() => setOpen(false)}",
+    "      >",
+    '        <div className="p-6">',
+    `          <h3 className="mb-2 font-serif text-xl font-semibold">${formatJsxTextChild(props.title)}</h3>`,
+    `          <p className="text-sm text-ink-2">${formatJsxTextChild(props.body)}</p>`,
+    '          <div className="mt-5 flex justify-end gap-2">',
+    '            <Button variant="ghost" onClick={() => setOpen(false)}>',
+    `              ${formatJsxTextChild(labels.cancel)}`,
+    "            </Button>",
+    '            <Button variant="primary" onClick={() => setOpen(false)}>',
+    `              ${formatJsxTextChild(labels.confirm)}`,
+    "            </Button>",
+    "          </div>",
+    "        </div>",
+    "      </Modal>",
+    "    </>",
+    "  );",
+    "}",
+  ].join("\n");
+}
+
+const mF = createFields<ModalModel>();
+
+function buildModalFields(t: ReturnType<typeof useT>["t"]): FieldDef<ModalModel>[] {
+  const behaviorGroup = t("demo.overlay.modalGroupBehavior");
+  const contentGroup = t("demo.overlay.modalGroupContent");
+  return [
+    mF.boolean("open", { label: t("demo.overlay.modalOpenField"), group: behaviorGroup }),
+    mF.boolean("dismissible", { label: t("demo.overlay.modalDismissibleField"), group: behaviorGroup }),
+    mF.boolean("showClose", { label: t("demo.overlay.modalShowCloseField"), group: behaviorGroup }),
+    mF.text("label", { label: t("demo.overlay.modalLabelField"), group: contentGroup }),
+    mF.text("title", { label: t("demo.overlay.modalTitleField"), group: contentGroup }),
+    mF.text("body", {
+      label: t("demo.overlay.modalBodyField"),
+      group: contentGroup,
+      multiline: true,
+      rows: 3,
+      span: 2,
+    }),
+  ];
+}
+
+function ModalStageSpecimen({
+  props,
+  onOpen,
+  onClose,
+}: {
+  props: ModalDemoProps;
+  onOpen: () => void;
+  onClose: () => void;
+}) {
   const { t } = useT();
-  const [open, setOpen] = useState(false);
+  const [closeCount, setCloseCount] = useState(0);
+  const handleClose = () => {
+    setCloseCount((n) => n + 1);
+    onClose();
+  };
   return (
-    <DemoCard>
-      <Button onClick={() => setOpen(true)} variant="outline">
+    <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-card border border-line bg-surface p-5 text-center">
+      <Button disabled={props.open} onClick={onOpen} variant="outline">
         {t("overlay.openModal")}
       </Button>
-      <Modal label={t("modal.title")} onClose={() => setOpen(false)} open={open}>
+      <p className="text-xs text-ink-3" data-modal-stage-status="">
+        {props.open ? t("demo.overlay.modalStageOpen") : t("demo.overlay.modalStageClosed")} ·{" "}
+        {t("demo.overlay.modalStageCloses")}: <span data-modal-stage-close-count="">{closeCount}</span>
+      </p>
+      <Modal
+        dismissible={props.dismissible}
+        label={props.label}
+        onClose={handleClose}
+        open={props.open}
+        showClose={props.showClose}
+      >
         <div className="p-6">
-          <h3 className="mb-2 font-serif text-xl font-semibold">{t("modal.title")}</h3>
-          <p className="text-sm text-ink-2">{t("modal.body")}</p>
+          <h3 className="mb-2 font-serif text-xl font-semibold">{props.title}</h3>
+          <p className="text-sm text-ink-2">{props.body}</p>
           <div className="mt-5 flex justify-end gap-2">
-            <Button onClick={() => setOpen(false)} variant="ghost">
+            <Button onClick={handleClose} variant="ghost">
               {t("modal.cancel")}
             </Button>
-            <Button
-              onClick={() => {
-                setOpen(false);
-                toast(t("toast.done"));
-              }}
-              variant="primary"
-            >
+            <Button onClick={handleClose} variant="primary">
               {t("modal.confirm")}
             </Button>
           </div>
         </div>
       </Modal>
-    </DemoCard>
+    </div>
+  );
+}
+
+export function ModalDemo() {
+  const { t } = useT();
+  const fields = buildModalFields(t);
+  return (
+    <Workbench<ModalModel, ModalDemoProps>
+      code={(ctx) =>
+        modalSnippet(ctx, {
+          open: t("overlay.openModal"),
+          cancel: t("modal.cancel"),
+          confirm: t("modal.confirm"),
+        })
+      }
+      codeFilename="Modal.tsx"
+      codeLang="typescript"
+      defaults={MODAL_DEFAULTS}
+      fields={fields}
+      renderStage={({ props, patch }) => (
+        <ModalStageSpecimen onClose={() => patch({ open: false })} onOpen={() => patch({ open: true })} props={props} />
+      )}
+      toProps={(m) => toModalProps(m)}
+    />
   );
 }
 

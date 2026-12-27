@@ -299,7 +299,9 @@ export function useOverlayLayer(options: OverlayLayerOptions & { active?: boolea
     if (!el) {
       return;
     }
-    const handle = registerOverlayLayer({ ...current, node: el });
+    // Do not snapshot `node: el` over a live `getNode`/`nodeRef`: portals into a container that
+    // mounts one commit later (e.g. Drawer panelNode state) recreate the inner DOM node.
+    const handle = registerOverlayLayer({ ...current });
     handleRef.current = handle;
     return () => {
       handleRef.current = null;

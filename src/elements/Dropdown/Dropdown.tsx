@@ -13,7 +13,7 @@ import { createPortal } from "react-dom";
 import { Button } from "../../atoms/Button/Button.tsx";
 import { useExitPresence } from "../../hooks/useExitPresence.ts";
 import { useScrollCue } from "../../hooks/useScrollCue.ts";
-import { clampViewportX, FLOAT_MARGIN } from "../../lib/float.ts";
+import { clampViewportX, FLOAT_MARGIN, getClippingAncestors, isAnchorInView } from "../../lib/float.ts";
 import { useOverlayLayer } from "../../lib/overlayStack.ts";
 import { cn } from "../../styles/cn.ts";
 import {
@@ -172,6 +172,13 @@ export function Dropdown({
 
   const menuStyleKeyRef = useRef<string>("");
   const syncRafRef = useRef<number | null>(null);
+  const clippingAncestorsRef = useRef<HTMLElement[]>([]);
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+  const minWidthRef = useRef(minWidth);
+  minWidthRef.current = minWidth;
+  const alignRef = useRef(align);
+  alignRef.current = align;
 
   const cancelPendingSync = useCallback(() => {
     if (syncRafRef.current !== null) {
@@ -181,19 +188,17 @@ export function Dropdown({
   }, []);
 
   /** Follow the anchor on programmatic/smooth scrolls instead of detaching or closing.
-   *  Returns false (caller closes) only when the anchor is detached, hidden or fully out of view. */
+   *  Returns false (caller closes) only when the anchor is detached, hidden, fully out
+   *  of the window viewport or outside its cached clipping ancestors' visible clip
+   *  rects. Zero getComputedStyle tree walks; style updates deduped by key. */
   const syncMenuToAnchor = useCallback(() => {
     const trigger = triggerRef.current;
     if (!trigger?.isConnected) return false;
     const rect = trigger.getBoundingClientRect();
-    if (
-      (rect.width === 0 && rect.height === 0) ||
-      rect.bottom <= FLOAT_MARGIN ||
-      rect.top >= window.innerHeight - FLOAT_MARGIN
-    ) {
+    if (!isAnchorInView(rect, clippingAncestorsRef.current)) {
       return false;
     }
-    const next = measureMenuPlacement(rect, options, minWidth, align);
+    const next = measureMenuPlacement(rect, optionsRef.current, minWidthRef.current, alignRef.current);
     const key = JSON.stringify(next.style);
     if (key !== menuStyleKeyRef.current) {
       menuStyleKeyRef.current = key;
@@ -201,7 +206,7 @@ export function Dropdown({
       setOpenUp(next.openUp);
     }
     return true;
-  }, [align, minWidth, options]);
+  }, []);
 
   useEffect(() => cancelPendingSync, [cancelPendingSync]);
 
@@ -216,6 +221,7 @@ export function Dropdown({
     if (!open) {
       return;
     }
+    clippingAncestorsRef.current = getClippingAncestors(triggerRef.current);
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
       if (!rootRef.current?.contains(target) && !menuRef.current?.contains(target)) {
@@ -284,6 +290,7 @@ export function Dropdown({
     const selectedIdx = options.findIndex((option) => option.value === value);
     const selectedEnabled = selectedIdx >= 0 && !options[selectedIdx]?.disabled;
     setActive(selectedEnabled ? selectedIdx : options.findIndex((option) => !option.disabled));
+    clippingAncestorsRef.current = getClippingAncestors(triggerRef.current);
     const rect = triggerRef.current?.getBoundingClientRect();
     if (rect) {
       const next = measureMenuPlacement(rect, options, minWidth, align);

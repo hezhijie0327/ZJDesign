@@ -1,9 +1,9 @@
 import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from "react";
-import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useExitPresence } from "../../hooks/useExitPresence.ts";
 import { useScrollCue } from "../../hooks/useScrollCue.ts";
-import { clampViewportX, FLOAT_MARGIN } from "../../lib/float.ts";
+import { clampViewportX, FLOAT_MARGIN, getClippingAncestors, isAnchorInView } from "../../lib/float.ts";
 import { getFocusableElements, useOverlayLayer } from "../../lib/overlayStack.ts";
 import { cn } from "../../styles/cn.ts";
 import { GLASS, MENU } from "../../styles/fragments.ts";
@@ -16,7 +16,8 @@ export interface PopoverProps {
    *  above the anchor when there is not enough room below it. */
   side?: "auto" | "bottom" | "top";
   align?: "center" | "start" | "end";
-  /** Glass material: "strong" (92% glass, MENU shell — default) or "glass" (78%). */
+  /** Glass material for headerless menus: "strong" (92% glass, MENU shell — default)
+   *  or "glass" (78%). A titled panel is always opaque `bg-surface` paper. */
   variant?: "glass" | "strong";
   /** Match the panel width to the anchor's live width */
   matchAnchorWidth?: boolean;
@@ -25,7 +26,8 @@ export interface PopoverProps {
   /** Explicit ARIA role on the panel (e.g. "dialog" when trigger uses
    *  aria-haspopup="dialog"); omitted keeps a role-less panel wrapper. */
   role?: string;
-  /** Optional sticky PanelHeader title at the top (renders close button). */
+  /** Optional sticky PanelHeader title at the top (renders close button);
+   *  switches the panel to an opaque surface/paper shell for settings/forms. */
   title?: ReactNode;
   /** Portal host (defaults to document.body; pass a native <dialog> or overlay
    *  panel so the popover shares that stacking / browser top-layer context). */
@@ -43,10 +45,15 @@ export interface PopoverProps {
   onKeyDown?: (event: ReactKeyboardEvent<HTMLDivElement>) => void;
 }
 
-/** Anchored floating panel (strong glass MENU shell by default, glass-in/out).
- *  Escape rides the shared overlay stack so only the topmost open overlay
- *  closes (a popover open over a Modal never closes the Modal behind it).
- *  Closes on outside pointerdown and page scroll/resize. */
+/** Anchored floating panel: headerless menu rides the strong-glass `MENU` shell
+ *  (or `GLASS` for variant="glass"); a `title` settings/form panel rides opaque
+ *  `bg-surface` + matte `paper-optics` with matching header and bottom fade so
+ *  reading text never sits on glass. Escape rides the shared overlay stack so
+ *  only the topmost open overlay closes. Intentional dismissal: outside
+ *  pointerdown, genuine outside wheel/touch pan, resize, or the anchor leaving
+ *  its viewport / clipping-ancestor rect close it; panel-internal scroll and
+ *  programmatic/smooth outer scroll never dismiss on their own (the panel
+ *  tracks its anchor via coalesced rAF and closes only when the anchor leaves). */
 export function Popover({
   open,
   onClose,
@@ -67,11 +74,19 @@ export function Popover({
 }: PopoverProps) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const [panelEl, setPanelEl] = useState<HTMLDivElement | null>(null);
+  const setPanelRef = useCallback((el: HTMLDivElement | null) => {
+    panelRef.current = el;
+    setPanelEl(el);
+  }, []);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
   const { render, closing } = useExitPresence(open);
-  const panelCue = useScrollCue(panelRef, open && !closing);
+  const panelCue = useScrollCue(bodyRef, open && !closing);
   const [pos, setPos] = useState<CSSProperties | null>(null);
   const [pinned, setPinned] = useState(false);
   const [placedBelow, setPlacedBelow] = useState(true);
+  const posKeyRef = useRef<string>("");
+  const clippingAncestorsRef = useRef<HTMLElement[]>([]);
+  const syncRafRef = useRef<number | null>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(false);
   const onCloseRef = useRef(onClose);
@@ -86,28 +101,37 @@ export function Popover({
     escapeEnabled: true,
   });
 
-  useLayoutEffect(() => {
-    if (!open || !render) return;
-    const anchor = anchorRef.current;
-    const panel = panelEl ?? panelRef.current;
-    if (!anchor || !panel) return;
-    const rect = anchor.getBoundingClientRect();
-    const bar = anchor.closest("[data-zj-bar]");
-    const barRect = bar instanceof HTMLElement ? bar.getBoundingClientRect() : null;
-    const baseBottom = barRect ? barRect.bottom : rect.bottom;
-    const baseTop = barRect ? barRect.top : rect.top;
-    const width = matchAnchorWidth ? Math.round(rect.width) : panel.offsetWidth || 304;
-    // Keep one viewport width basis with clampViewportX and CSS 100vw (clientWidth subtracts classic scrollbars).
-    const vw = window.innerWidth;
+  const cancelPendingSync = useCallback(() => {
+    if (syncRafRef.current !== null) {
+      window.cancelAnimationFrame(syncRafRef.current);
+      syncRafRef.current = null;
+    }
+  }, []);
 
-    if (!matchAnchorWidth && width >= vw - FLOAT_MARGIN * 2) {
-      const roomBelow = window.innerHeight - FLOAT_MARGIN - baseBottom;
-      const roomAbove = baseTop - FLOAT_MARGIN;
-      const below = side === "top" ? false : side === "bottom" ? true : roomBelow >= 160 || roomBelow >= roomAbove;
-      setPinned(true);
-      setPlacedBelow(below);
-      setPos(
-        below
+  /** Recompute fixed placement from the live anchor rect, deduped so repeated
+   *  scroll frames with unchanged geometry never re-render. */
+  const positionPanel = useCallback(
+    (panelOverride?: HTMLDivElement | null) => {
+      const anchor = anchorRef.current;
+      const panel = panelOverride ?? panelRef.current;
+      if (!anchor || !panel) return;
+      const rect = anchor.getBoundingClientRect();
+      const bar = anchor.closest("[data-zj-bar]");
+      const barRect = bar instanceof HTMLElement ? bar.getBoundingClientRect() : null;
+      const baseBottom = barRect ? barRect.bottom : rect.bottom;
+      const baseTop = barRect ? barRect.top : rect.top;
+      const width = matchAnchorWidth ? Math.round(rect.width) : panel.offsetWidth || 304;
+      // Keep one viewport width basis with clampViewportX and CSS 100vw (clientWidth subtracts classic scrollbars).
+      const vw = window.innerWidth;
+
+      let nextPos: CSSProperties;
+      let nextPinned = false;
+      if (!matchAnchorWidth && width >= vw - FLOAT_MARGIN * 2) {
+        const roomBelow = window.innerHeight - FLOAT_MARGIN - baseBottom;
+        const roomAbove = baseTop - FLOAT_MARGIN;
+        const below = side === "top" ? false : side === "bottom" ? true : roomBelow >= 160 || roomBelow >= roomAbove;
+        nextPinned = true;
+        nextPos = below
           ? {
               left: FLOAT_MARGIN,
               right: FLOAT_MARGIN,
@@ -121,36 +145,57 @@ export function Popover({
               bottom: Math.round(window.innerHeight - baseTop + 8),
               maxHeight: Math.min(384, Math.max(120, Math.round(roomAbove - 8))),
               visibility: "visible",
-            },
-      );
-      return;
-    }
+            };
+        const key = JSON.stringify([nextPos, nextPinned, below]);
+        if (key !== posKeyRef.current) {
+          posKeyRef.current = key;
+          setPinned(nextPinned);
+          setPlacedBelow(below);
+          setPos(nextPos);
+        }
+        return;
+      }
 
-    setPinned(false);
-    let desired = rect.left;
-    if (!matchAnchorWidth && align === "end") desired = rect.right - width;
-    else if (!matchAnchorWidth && align === "center") desired = rect.left + rect.width / 2 - width / 2;
-    const left = clampViewportX(desired, width);
-    const roomBelow = window.innerHeight - FLOAT_MARGIN - baseBottom;
-    const roomAbove = baseTop - FLOAT_MARGIN;
-    const below =
-      side === "top"
-        ? false
-        : side === "bottom"
-          ? true
-          : roomBelow >= (panel.offsetHeight || 40) + 8 || roomBelow >= roomAbove;
-    setPlacedBelow(below);
-    setPos({
-      left: Math.round(left),
-      top: below ? Math.round(baseBottom + 8) : undefined,
-      bottom: below ? undefined : Math.round(window.innerHeight - baseTop + 8),
-      // Respect the 24rem (384px) design ceiling (style prop below still overrides).
-      maxHeight: Math.min(384, Math.max(120, Math.round((below ? roomBelow : roomAbove) - 8))),
-      maxWidth: vw - FLOAT_MARGIN * 2,
-      width: matchAnchorWidth ? width : undefined,
-      visibility: "visible",
-    });
-  }, [open, render, side, align, anchorRef, matchAnchorWidth, panelEl]);
+      let desired = rect.left;
+      if (!matchAnchorWidth && align === "end") desired = rect.right - width;
+      else if (!matchAnchorWidth && align === "center") desired = rect.left + rect.width / 2 - width / 2;
+      const left = clampViewportX(desired, width);
+      const roomBelow = window.innerHeight - FLOAT_MARGIN - baseBottom;
+      const roomAbove = baseTop - FLOAT_MARGIN;
+      const below =
+        side === "top"
+          ? false
+          : side === "bottom"
+            ? true
+            : roomBelow >= (panel.offsetHeight || 40) + 8 || roomBelow >= roomAbove;
+      nextPos = {
+        left: Math.round(left),
+        top: below ? Math.round(baseBottom + 8) : undefined,
+        bottom: below ? undefined : Math.round(window.innerHeight - baseTop + 8),
+        // Respect the 24rem (384px) design ceiling (style prop below still overrides).
+        maxHeight: Math.min(384, Math.max(120, Math.round((below ? roomBelow : roomAbove) - 8))),
+        maxWidth: vw - FLOAT_MARGIN * 2,
+        width: matchAnchorWidth ? width : undefined,
+        visibility: "visible",
+      };
+      const key = JSON.stringify([nextPos, nextPinned, below]);
+      if (key !== posKeyRef.current) {
+        posKeyRef.current = key;
+        setPinned(nextPinned);
+        setPlacedBelow(below);
+        setPos(nextPos);
+      }
+    },
+    [align, anchorRef, matchAnchorWidth, side],
+  );
+
+  // `panelEl` state guarantees a post-commit layout pass after ancestor anchorRef
+  // host refs are attached (child layout effects run before ancestor host refs attach).
+  useLayoutEffect(() => {
+    if (!open || !render) return;
+    clippingAncestorsRef.current = getClippingAncestors(anchorRef.current);
+    positionPanel(panelEl);
+  }, [open, render, positionPanel, anchorRef, panelEl]);
 
   // Focus return & optional focus-in (remember trigger BEFORE moving focus)
   useEffect(() => {
@@ -175,6 +220,9 @@ export function Popover({
   useEffect(() => {
     if (!open) return;
 
+    clippingAncestorsRef.current = getClippingAncestors(anchorRef.current);
+    positionPanel(); // passive post-ref fallback (deduped by posKeyRef when layout pass already placed it)
+
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
       if (panelRef.current?.contains(target) || anchorRef.current?.contains(target)) {
@@ -193,24 +241,59 @@ export function Popover({
           if (ownedByPanel || ownedByAnchor || ownedByMenuId) return;
         }
       }
+      cancelPendingSync();
       onCloseRef.current();
     };
-    const onMove = (event: Event) => {
+    const scheduleAnchorSync = () => {
+      if (syncRafRef.current !== null) return;
+      syncRafRef.current = window.requestAnimationFrame(() => {
+        syncRafRef.current = null;
+        const anchor = anchorRef.current;
+        if (!anchor?.isConnected || !isAnchorInView(anchor.getBoundingClientRect(), clippingAncestorsRef.current)) {
+          onCloseRef.current();
+          return;
+        }
+        positionPanel();
+      });
+    };
+    const onScroll = (event: Event) => {
       const target = event.target;
       if (target instanceof Node && panelRef.current?.contains(target)) {
-        return;
+        return; // panel/body scrolling inside the popover never closes it
       }
+      scheduleAnchorSync();
+    };
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || (event.deltaX === 0 && event.deltaY === 0)) return; // pinch-zoom / zero-delta noise
+      const target = event.target as Node | null;
+      if (target && panelRef.current?.contains(target)) return; // wheel inside popover body
+      cancelPendingSync();
+      onCloseRef.current();
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      const target = event.target as Node | null;
+      if (target && panelRef.current?.contains(target)) return;
+      cancelPendingSync();
+      onCloseRef.current();
+    };
+    const onResize = () => {
+      cancelPendingSync();
       onCloseRef.current();
     };
     document.addEventListener("pointerdown", onPointerDown, true);
-    window.addEventListener("scroll", onMove, true);
-    window.addEventListener("resize", onMove);
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("resize", onResize);
     return () => {
+      cancelPendingSync();
       document.removeEventListener("pointerdown", onPointerDown, true);
-      window.removeEventListener("scroll", onMove, true);
-      window.removeEventListener("resize", onMove);
+      window.removeEventListener("scroll", onScroll, { capture: true } as EventListenerOptions);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("resize", onResize);
     };
-  }, [open, anchorRef]);
+  }, [open, anchorRef, positionPanel, cancelPendingSync]);
 
   if (!render) return null;
 
@@ -222,10 +305,7 @@ export function Popover({
   return createPortal(
     // biome-ignore lint/a11y/noStaticElementInteractions: optional composite-widget key driver on panel (caller passes role for menu/dialog)
     <div
-      ref={(el) => {
-        panelRef.current = el;
-        setPanelEl(el);
-      }}
+      ref={setPanelRef}
       id={id}
       {...(role ? { role } : {})}
       tabIndex={focusOnOpen ? -1 : undefined}
@@ -233,11 +313,11 @@ export function Popover({
       inert={closing || undefined}
       style={{ ...(pos ?? { visibility: "hidden" }), ...glassStyle, ...style }}
       className={cn(
-        variant === "strong"
-          ? title
-            ? "rounded-menu border border-line bg-surface p-0 shadow-pop"
-            : MENU
-          : cn("rounded-menu", GLASS),
+        title
+          ? "rounded-menu border border-line bg-surface paper-optics p-0 shadow-pop"
+          : variant === "strong"
+            ? MENU
+            : cn("rounded-menu", GLASS),
         "fixed z-90 flex flex-col overflow-hidden overscroll-contain",
         placedBelow ? "origin-top" : "origin-bottom",
         !pinned && !matchAnchorWidth && "w-76",
@@ -247,12 +327,15 @@ export function Popover({
       )}
     >
       {title ? <PanelHeader className="shrink-0" title={title} onClose={onClose} /> : null}
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {children}
         {panelCue ? (
           <span
             aria-hidden="true"
-            className="sticky bottom-0 block h-5 bg-gradient-to-t from-glass-strong via-glass-strong/40 to-transparent"
+            className={cn(
+              "sticky bottom-0 block h-5 bg-gradient-to-t to-transparent",
+              title ? "from-surface via-surface/40" : "from-glass-strong via-glass-strong/40",
+            )}
           />
         ) : null}
       </div>
