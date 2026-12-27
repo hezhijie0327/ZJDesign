@@ -2,6 +2,9 @@ import { ExportActions, PrintButton, printDocument } from "@hezhijie0327/zjdesig
 import { Printer } from "lucide-react";
 import { useRef } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import { exportActionsDocData, printButtonDocData } from "./docs/docsDPrintDocData.ts";
+import { exportActionsDocExamples, printButtonDocExamples } from "./docs/docsDPrintExamples.tsx";
 import { DemoCard } from "./shared.tsx";
 
 export function PrintDemo() {
@@ -52,7 +55,7 @@ export function PrintDemo() {
 
 export function PrintButtonDemo() {
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <div className="flex items-center justify-between gap-3 pb-4">
         <p className="text-xs text-ink-3">
@@ -71,11 +74,13 @@ export function PrintButtonDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={printButtonDocData} examples={printButtonDocExamples} playground={playground} />;
 }
 
 export function ExportActionsDemo() {
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <div className="flex items-start justify-between gap-4">
         <div>
@@ -89,4 +94,6 @@ export function ExportActionsDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={exportActionsDocData} examples={exportActionsDocExamples} playground={playground} />;
 }

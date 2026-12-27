@@ -84,6 +84,56 @@ export const enDocsD = {
     "Default bar shows track title (`truncate text-control font-medium text-ink`) above the seek row.",
   "demo.docsD.audio.when":
     "Use AudioPlayer for a compact theme-following audio track bar with play/pause stamp, Slider seek track and mono elapsed/total clock readouts (podcasts, voice notes, sound effects). It wraps a native <audio preload='metadata' className='sr-only'> and listens to real media events so UI state never drifts from actual playback. Unlike video wells it stays on bg-surface paper across light/dark/OLED — never a fixed dark bar.",
+  "demo.docsD.block.behLayout":
+    "Block's section has `overflow-hidden` — header dividers and body clip to rounded CARD corners cleanly. Because `bare` removes CARD background and radius, keep bare blocks on an existing paper parent or open layout so text contrast remains token-backed.",
+  "demo.docsD.block.behMaterials":
+    "Material preservation law: disabling motion (MotionProvider off, `html[data-motion='off']` or prefers-reduced-motion) stops animations/transitions and JS motion timers, but static optical layers (`paper-optics`, `glass-optics`, `ink-stamp`) remain painted — paper still looks like paper, just still.",
+  "demo.docsD.block.behRefCount":
+    "Reference-counted root attribute (`let motionOffCount = 0`): disabled MotionProvider mount effect calls enterMotionOff() (++count, sets attribute); cleanup calls leaveMotionOff() (decrements clamped >=0 and removes attribute ONLY when count reaches 0). Nested MotionProviders never fight over cleanup — outer disabled stays off even if inner re-enables/unmounts, EXCEPT inner enabled={true} does not decrement count (its context value is true for useMotionAllowed inside it, while document CSS stays off until outer re-enables — document-level CSS follows global motionOffCount not inner context!).",
+  "demo.docsD.block.exMotionTitle":
+    "MotionProvider enabled toggle (starts enabled=true — never disables motion on page view)",
+  "demo.docsD.block.exMotionWhy":
+    "Initial enabled=true leaves <html data-motion> untouched. Clicking toggle sets enabled=false which reference-counts data-motion='off' on <html>; unmounting restores it automatically. Prose and static paper-optics stay intact.",
+  "demo.docsD.block.exShellTitle": "Titled CARD Block with extra slot beside bare EYEBROW Block",
+  "demo.docsD.block.exShellWhy":
+    "Left Block uses default CARD shell and header divider; right passes bare and padding='p-3' so CARD drops away and header switches to EYEBROW without border. Notice both keep body padding independent from header padding.",
+  "demo.docsD.block.inhStandalone":
+    "BlockProps and MotionProviderProps are standalone interfaces with children required; Block className merges on `<section>` root while MotionProvider renders NO DOM wrapper element (context provider only — children render in place with zero layout DOM added).",
+  "demo.docsD.block.matFrag":
+    "CARD and EYEBROW are the two style fragments imported by Block.tsx from src/styles/fragments.ts.",
+  "demo.docsD.block.matSummary":
+    "Block non-bare uses CARD (ivory bg-surface paper-optics shadow-card) — a surface section card, not cotton PAPER_CARD and not a hover-lift card (`CARD` alone has no hover lift/sheen). Bare mode is layout-only (`overflow-hidden`) with no paper paint. MotionProvider is invisible context with zero material paint.",
+  "demo.docsD.block.matTitle":
+    "Non-bare h3 is `text-sm font-medium text-ink` inside a hairline-divided header row (`border-b border-line/70`); bare h3 uses EYEBROW fragment (small tracked uppercase-style eyebrow label) for lighter nested grouping.",
+  "demo.docsD.block.propBare":
+    "Boolean (default undefined/falsy): drops CARD paper shell and switches header/title to compact mb-3 + EYEBROW style. Useful for embedding a sub-block inside an existing paper card without nested double borders.",
+  "demo.docsD.block.propChildren":
+    "Required panel body content rendered inside the body `<div className={cn(padding, !title && !bare && 'pt-5')}>` below the optional header row.",
+  "demo.docsD.block.propExtra":
+    "Optional trailing slot ReactNode (buttons, meta mono text) aligned to end of title row (`flex items-center justify-between gap-3`). Rendered ONLY when `title` is truthy.",
+  "demo.docsD.block.propMotionEnabled":
+    "MotionProvider enabled prop (default true): false gates both React context (`MotionContext.Provider value={enabled}` read by useMotionAllowed) and CSS animations via reference-counted `<html data-motion='off'>`.",
+  "demo.docsD.block.propPadding":
+    "Body wrapper class (default 'p-5' from destructuring): applied as `<div className={cn(padding, !title && !bare && 'pt-5')}>`. It affects ONLY the body div — header row keeps its own fixed `px-5 py-3` (non-bare) or `mb-3` (bare). Pass Tailwind spacing tokens like 'p-3' or 'px-4 py-3', not raw CSS strings.",
+  "demo.docsD.block.propTitle":
+    "Optional section title ReactNode rendered inside `<h3>`; truthiness controls whether header row mounts. Pass a string or inline node; omit for headerless body block (note extra is ignored without title).",
+  "demo.docsD.block.relAlert":
+    "Alert callout surface for status feedback messages rather than neutral titled content blocks.",
+  "demo.docsD.block.relCollapse":
+    "Collapsible content container alternative when section needs expand/collapse rather than a static header panel.",
+  "demo.docsD.block.relFrame": "PageFrame layout shell above Block section cards for page-level rails and measure.",
+  "demo.docsD.block.relSwitch":
+    "Common host UI for toggling a MotionProvider enabled switch or feature panel (pair with host state).",
+  "demo.docsD.block.varBare":
+    "`bare={true}` drops CARD shell completely (section class becomes just `overflow-hidden` + className): title row loses border/padding and gets `mb-3`, `<h3>` switches to `EYEBROW` fragment instead of text-sm font-medium.",
+  "demo.docsD.block.varMotion":
+    "MotionProvider `enabled` defaults to true. Setting enabled={false} provides MotionContext=false AND increments a module-level reference counter setting `<html data-motion='off'>` so CSS enter animations and loops stop document-wide (including portaled overlays).",
+  "demo.docsD.block.varNoTitle":
+    "Omitting `title` skips the ENTIRE header row — including `extra` (because extra renders only inside `title ? ... : null` block!). Also adds `'pt-5'` after padding on body div when !title && !bare (cn merge can make pt-5 win over p-5's top component; pass explicit pt utility if customizing).",
+  "demo.docsD.block.varTitled":
+    "Default non-bare Block renders `<section className={cn(CARD, 'overflow-hidden', className)}>` with a header row (`border-b border-line/70 px-5 py-3`) holding `<h3 className='text-sm font-medium text-ink'>` title on left and `extra` on right, then padded body `<div>`.",
+  "demo.docsD.block.when":
+    "This route pairs Block (titled content section panel on CARD) and MotionProvider (master motion context + document root gate). Use Block as a simple titled panel header/body container in panels and dashboards; use MotionProvider to enable/disable enter/exit animations and JS motion timers for a subtree (or globally) without unmounting children. They are independent components — neither requires the other.",
   "demo.docsD.camera.behLifecycle":
     "Lifecycle cleanup in useEffect (deps `[constraints, onError, onStream]`): returns cleanup setting cancelled=true, stopping every track of resolved stream (`track.stop()`), clearing `video.srcObject = null`. If stream resolves AFTER unmount (`cancelled` true), `.then` stops all tracks immediately and never touches video. Because onStream/onError are in deps, passing fresh inline arrows each render restarts the stream on every render — host must memoize callbacks with useCallback (or stable refs) to prevent repeated camera stop/re-request loops.",
   "demo.docsD.camera.behMediaFailed":
@@ -387,6 +437,62 @@ export const enDocsD = {
     "weekNumbers adds a leading W gutter with ISO week numbers; clicking a week cell selects the displayed Sunday–Saturday row (see onWeekSelect behavior note for exact callbacks per mode).",
   "demo.docsD.datePicker.when":
     "Use DatePicker for day-precision dates and date ranges that should be picked from a visual calendar popover (booking dates, release days, sprint windows, week selection). Values are ISO calendar strings ('YYYY-MM-DD'), never Date objects or timestamps, so serialization and comparisons stay timezone-stable. For time-of-day pair TimePicker, and for year-only or month-only input use a plain Input/Select with explicit formatting.",
+  "demo.docsD.dossier.behContainer":
+    "Cotton sheet `<article className={cn(PAPER_CARD, '@container px-6 pb-8 pt-8 sm:px-10 sm:pb-12 xl:px-14')}>` is a CSS inline-size container (`@container` on non-flex-item block article inside w-full wrapper — the sanctioned container pattern avoiding 0-width flex item trap). Inner stats strip uses `@sm:grid-cols-4` and headings/responsive spacing query ARTICLE's own width, so a dossier rendered in a narrow sidebar column never switches to 4-column stats based on browser window width alone.",
+  "demo.docsD.dossier.behPhotoFacts":
+    "Letterhead anatomy: when `letterhead.photo` present renders framed image container (`w-24 sm:w-36 rounded-field border border-line bg-surface p-1.5 shadow-card` in self-start / sm:row-span-3 grid slot), h1 name, optional headline (`mt-2 text-base text-ink-2 sm:text-lg`), fact chips row with `DossierIcon` per fact.icon and contacts `<ul>` items (`<li key={contact.html}>`) with contact icon and truncate span. Pass icons only from the 12 registered DossierIconName keys (or map custom icons via `icons` prop).",
+  "demo.docsD.dossier.behPrint":
+    "Paper printing hygiene built in: actions wrapper has `zjs-print-hide`, postmark has `zjs-print-hide`, entries carry `print:break-inside-avoid` on compact items, and print.css `[data-dossier-sheet] article *` sets box-shadow none. Pair with PrintButton `wordmark={false}` (as SealedDossier does) or ExportActions to print `[data-dossier-sheet]`? Note PrintButton default selector is `[data-print-source]` NOT `[data-dossier-sheet]` — DossierSheetView root does NOT automatically carry `data-print-source` attribute (SealedDossier adds `data-print-source` on its own outer wrapper div around DossierSheetView!). So standalone DossierSheetView hosts must either add `data-print-source` on their own wrapper or pass getSource to PrintButton.",
+  "demo.docsD.dossier.behTrust":
+    "Trust boundary — raw HTML fields: contact.html, stats label/value and other Inline HTML fields render via dangerouslySetInnerHTML inside DossierSheetView (fact text too where flagged inline HTML), and prose `block.html` passes to host renderProse. DossierSheet is expected to come from host-parsed own/trusted documents (or host-sanitized input); NEVER pass unsanitized untrusted user HTML strings directly into sheet fields — sanitize at parse/host layer or use a sanitizing renderProse like Markdown htmlMode='allow'.",
+  "demo.docsD.dossier.exFallbackTitle": "fallbackName when letterhead.name is empty and no postmark",
+  "demo.docsD.dossier.exFallbackWhy":
+    "letterhead.name='' is falsy so `letterhead.name || fallbackName` displays fallbackName in the h1; postmark omitted removes the closing footer element completely.",
+  "demo.docsD.dossier.exSheetTitle": "Compact DossierSheet with prose + chips bands, actions and postmark",
+  "demo.docsD.dossier.exSheetWhy":
+    "Inline sheet literal satisfies DossierSheet shape; renderProse uses Markdown htmlMode='allow' so prose html renders safely with typography; actions sit inside automatic zjs-print-hide wrapper and postmark renders a decorative={false} Postmark with zjs-print-hide.",
+  "demo.docsD.dossier.inhSheetTypes":
+    "DossierBlock, DossierBand, DossierSection, DossierEntry, DossierIconName types are exported from package main barrel (dossier.ts types); Postmark is rendered internally from package matter/Postmark with decorative={false}. All icon components receive `{ className: 'size-3.5 shrink-0' (or text-ink-3 on contacts), 'aria-hidden': 'true' }` from DossierIcon wrapper (pass aria-hidden='true' or render icons decoratively).",
+  "demo.docsD.dossier.inhStandalone":
+    "DossierSheetViewProps is standalone: className merges on outer `<div className={cn('relative w-full', className)} data-dossier-sheet=''>`. Root always carries `data-dossier-sheet=''` attribute (used by print.css shadow-reset rules and host selectors). No id/DOM rest spread.",
+  "demo.docsD.dossier.matBands":
+    "EYEBROW styles English section eyebrows in compact bands and META styles small mono metadata labels (period/context rows) — shared typographic fragments imported by DossierSheetView.tsx.",
+  "demo.docsD.dossier.matFrag":
+    "EYEBROW, META and PAPER_CARD are the three style fragments imported by DossierSheetView.tsx from src/styles/fragments.ts.",
+  "demo.docsD.dossier.matSummary":
+    "DossierSheetView root article is cotton paper PAPER_CARD (`rounded-card bg-paper paper-optics shadow-card`) with generous editorial margins (px-6 -> sm:px-10 -> xl:px-14), hairline section dividers (`border-t border-line`), EYEBROW English eyebrows and serif h1 — it IS the printable paper sheet itself, distinct from a dashboard widget card. Photograph sits on a small `bg-surface` mat frame for lift.",
+  "demo.docsD.dossier.propActions":
+    "Optional top-right action slot ReactNode. Source ALREADY wraps it in `<div className='zjs-print-hide mb-6 flex flex-wrap items-center justify-end gap-2'>{actions}</div>` — so buttons placed in `actions` are AUTOMATICALLY hidden from paper printing (you do not need to manually add zjs-print-hide inside actions, and shouldn't put content that must print there).",
+  "demo.docsD.dossier.propFallbackName":
+    "Required fallback name string used when letterhead.name is empty/falsy: `name = letterhead.name || fallbackName` (`||` operator so empty string falls back, and non-empty letterhead.name wins). Rendered in `<h1 className='font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl'>`.",
+  "demo.docsD.dossier.propIcons":
+    "Optional brand mark component map merged over built-in dossier icons: `Partial<Record<DossierIconName, ComponentType<{ className?: string; 'aria-hidden'?: 'true' }>>>` — DossierIconName has 12 names ('cake', 'briefcase', 'graduation-cap', 'map-pin', 'calendar-clock', 'house', 'flag', 'phone', 'mail', 'message-circle', 'github', 'wechat'). Pass custom icon for 'github' because lucide-react no longer ships brand icons (exact pattern in this page's Playground GithubIcon).",
+  "demo.docsD.dossier.propPostmark":
+    "Optional closing date string (`'2026.06'`). When truthy renders `<footer className='mt-2 flex justify-end border-t border-line pt-6'>` with `<Postmark className='zjs-print-hide' date={postmark} decorative={false} label={postmarkLabel} />` — on screen it is informational (`decorative={false}` so aria-hidden omitted and screen readers read the date) while class `zjs-print-hide` keeps stamp OFF paper print. Omit/empty postmark removes entire footer element.",
+  "demo.docsD.dossier.propPostmarkLabel":
+    "Label text for closing Postmark (`label={postmarkLabel}`). Default 'RESUME' in destructuring — pass localized term like 'CV' or host brand seal text.",
+  "demo.docsD.dossier.propRenderProse":
+    "Optional `(html: string, needsKatex?: boolean) => ReactNode` renderer for prose blocks. Component adapts it to per-run `(html) => renderProse(html, needsKatex)` passing the top-level needsKatex prop. Omit to use default plain HTML block rendering.",
+  "demo.docsD.dossier.propSheet":
+    "Required `DossierSheet` object (`{ letterhead: DossierLetterhead; bands: DossierBand[] }`). letterhead requires `name: string`, `facts: DossierFact[]`, `contacts: DossierContact[]`, `stats: DossierStat[]` (empty arrays fine) plus optional `photo` ({src, alt, width?, height?}), `headline`, `statement`. Field strings marked inline HTML in types (`contact.html`, `stat.value`, `stat.label`, `entry.title`, `block.html`) are rendered via innerHTML or your renderProse.",
+  "demo.docsD.dossier.propUnits":
+    "Optional unit word overrides `{ age?: string; experience?: string; year?: string }` merged over English defaults `{ age: 'yrs', experience: 'yrs', year: 'years' }` via `{ age: 'yrs', experience: 'yrs', year: 'years', ...unitLabels }` (explicit undefined in unitLabels would overwrite with undefined — pass only defined string fields!). Used in dated chip labels so ages/experience never go stale from fixed strings.",
+  "demo.docsD.dossier.relMarkdown":
+    "Markdown component for host renderProse pipelines (use htmlMode='allow' with host-sanitized or trusted dossier HTML).",
+  "demo.docsD.dossier.relPostmark":
+    "Postmark seal rendered at sheet tail when postmark prop is set (imported from ./paper in library; ./paper route reference here).",
+  "demo.docsD.dossier.relPrint":
+    "PrintButton action paired with DossierSheetView (remember DossierSheetView root has data-dossier-sheet, so wrap with data-print-source or pass getSource).",
+  "demo.docsD.dossier.relSealed":
+    "Encrypted bilingual controller that renders DossierSheetView after envelope unlock (and wraps it in data-print-source).",
+  "demo.docsD.dossier.varBands":
+    "Band union: `{ kind: 'narrative'; index: string; grid: boolean; section: DossierSection }` renders via NarrativeBand (full-width numbered section with period/context entries), while `{ kind: 'compact'; sections: DossierSection[] }` renders via CompactBand (entry-less reference sections side by side in grid). Section type is `{ title: string; en?: string; blocks: DossierBlock[]; entries: DossierEntry[] }`.",
+  "demo.docsD.dossier.varBlocks":
+    "DossierBlock union (3 kinds): `{ kind: 'prose'; html: string }` (rendered through host renderProse), `{ kind: 'defs'; items: { term: string; desc: string[] }[] }` (term/description definition rows), `{ kind: 'chips'; groups: { label?: string; items: string[] }[] }` (tag/chip groups). Section `blocks` render before `entries`; each entry's `blocks` render inside its entry row.",
+  "demo.docsD.dossier.varProse":
+    "`renderProse` host hook is optional: when supplied wraps `(html) => renderProse(html, needsKatex)` and forwards `needsKatex` prop; when omitted falls back to default plain HTML rendering path for prose blocks. Use sanitized Markdown HTML mode (`<Markdown htmlMode='allow'>`) or host prose pipeline for rich typography, links and math.",
+  "demo.docsD.dossier.when":
+    "DossierSheetView is the structured resume/dossier document view component rendering a `DossierSheet` data model (`{ letterhead, bands }`) on cotton paper (`PAPER_CARD`) — letterhead heading/stats/contacts/statement, narrative and compact bands, optional actions, postmark footer and host prose pipeline. Note naming: `DossierSheet` (route title & type) is the DATA TYPE, NOT a component — the component export is `DossierSheetView`. Host parses its own resume HTML (or uses package dossier parser where available) into `DossierSheet` or unlocks via SealedDossier; DossierSheetView never parses HTML strings itself.",
   "demo.docsD.embed.behReferrer":
     "iframe carries `referrerPolicy='strict-origin-when-cross-origin'` (sends origin-only on cross-origin requests, protecting full page paths/query strings). Outer shell uses `bg-black` so unloaded/letterboxed iframe areas read as picture ground rather than flashing white page gaps.",
   "demo.docsD.embed.behThirdParty":
@@ -421,6 +527,58 @@ export const enDocsD = {
     "iframe sandbox is fixed to `allow-scripts allow-same-origin allow-presentation allow-popups` (scripts and player presentation/popups allowed; top-navigation and forms NOT granted). `allow` feature policy grants accelerometer, autoplay, clipboard-write, encrypted-media, gyroscope, picture-in-picture, web-share and allowFullScreen.",
   "demo.docsD.embed.when":
     "MediaEmbed frames an external embeddable player page (YouTube embed URL, bilibili player URL or any iframe src) inside a 16:9 hairline shell with sandbox and native lazy loading. It is for iframe EMBED pages, not direct .mp4/.mp3 file URLs (use VideoPlayer or AudioPlayer for direct media files). `src` is always set — lazy loading uses the browser's native iframe loading attribute, never custom IntersectionObserver src swapping.",
+  "demo.docsD.emptyMeta.behCachePrecedence":
+    "CapChip expansion state comes from `useCapExpand` hook: initial collapsed shows `engines[0]` truncated in min-w-0 Badge and `+hidden` count; expanding renders `engines.slice(1)` in DOM as additional shrink-0 badges and toggles CapChip expanded label. CacheUrlProvider `cacheUrl={undefined}` (or omitted provider) hides cached link cleanly while keeping engine chips intact.",
+  "demo.docsD.emptyMeta.behCacheUrl":
+    "EnginesLine reads `cacheUrl` from `useCacheUrl()` (context from CacheUrlProvider): when truthy it appends an anchor with href = cacheUrl + result.url and new-tab link props. In `compact` mode it renders an icon-only Archive link (aria-label and title = t('cached')), otherwise a labeled cached chip. Early return `if (engines.length === 0 && !leading && !trailing) return null` runs BEFORE JSX so an empty engines array without leading/trailing renders nothing — even when result.score is set.",
+  "demo.docsD.emptyMeta.behGroupHeader":
+    "GroupHeader is controlled (`collapsed` boolean + `onToggle` callback, internal state none) and renders `<h2>` containing a full-width bare Button with `aria-expanded={!collapsed}`, CategoryIcon in text-accent (`size-3.5`), label text (`text-base font-semibold text-ink`), muted result `count` span (`font-normal text-ink-3`) and ChevronDown that gets `rotate-180` class when `collapsed` is true. Note GroupHeader toggles the HEADER button — hiding/showing the group's result rows below is the HOST's job (`!collapsed && rows.map(...)` as this page's Playground does).",
+  "demo.docsD.emptyMeta.behSuggestions":
+    "SuggestionsBox and Corrections both return `null` when their arrays are empty (`data.suggestions.length === 0` / `data.corrections.length === 0`) — they never render empty boxes or leftover headings. Clicking a chip in either calls `onSearch(item.q)` with the query string `q` (NOT display `title`) — host `onSearch` triggers a new search navigation/fetch. Corrections renders `t('try_searching_for')` lead text + Button variant='bare' chips with `CHIP_ACCENT_SOFT` and `dir='auto'` for RTL queries.",
+  "demo.docsD.emptyMeta.behSuggestionsBox":
+    "SuggestionsBox paging: horizontal strip (`overflow-x-auto` + SCROLLBAR_NONE) flanked by two persistent IconButtons (left `disabled={!canLeft}`, right `disabled={!canRight}` — always mounted with fixed `size-9 sm:size-7` so disabled toggling never shifts chips). measure() sets canLeft = scrollLeft > 2 and canRight = scrollLeft < scrollWidth - clientWidth - 2 on scroll, window resize and suggestion data change. Clicking an arrow calls animateScroll(strip, { left: scrollLeft ± clientWidth * 0.8 }) (80% visible width step, motion-safe).",
+  "demo.docsD.emptyMeta.exEnginesTitle": "EnginesLine score, cap-and-expand +3 and cache links",
+  "demo.docsD.emptyMeta.exEnginesWhy":
+    "Inside CacheUrlProvider cacheUrl prefix, five-engine result collapses to first engine plus +3 CapChip and shows a cache link (icon-only in compact row). Clicking CapChip reveals the remaining engine badges; anchor hrefs never auto-fetch.",
+  "demo.docsD.emptyMeta.exNoResultsTitle": "Deep empty page recovery flow (page 3 -> page 2 -> page 1 states)",
+  "demo.docsD.emptyMeta.exNoResultsWhy":
+    "Starting at pageno=3 with both handlers renders Previous page AND Back to first page; stepping down to page 2 leaves only Previous page; reaching page 1 switches to refresh-page branch. Demonstrates branch logic without ever triggering reload in code strings.",
+  "demo.docsD.emptyMeta.matChips":
+    "Corrections chips use CHIP_ACCENT_SOFT (accent-soft background with PRESS press motion) on bare Buttons while EnginesLine metadata uses compact CHIP_META / CHIP_META_IDLE neutral pills — keeping spelling suggestions warm and engine attribution quiet.",
+  "demo.docsD.emptyMeta.matFrag":
+    "Representative fragments above come from @hezhijie0327/zjdesign/results bundle files (NoResults imports CARD_FLAT, Corrections imports CHIP_ACCENT_SOFT, SuggestionsBox imports SCROLLBAR_NONE, cardParts.tsx imports CHIP_META and CHIP_META_IDLE — all exported from @hezhijie0327/zjdesign/styles).",
+  "demo.docsD.emptyMeta.matInfoBar":
+    "CARD_FLAT (`rounded-card border border-line bg-surface`) is a flat border-only info strip (no paper-optics diffuse light or shadow) for the calm 'no web results, infobox answers' notice — quieter than EmptyState.",
+  "demo.docsD.emptyMeta.matSummary":
+    "Bundle material hierarchy mirrors results page semantics: NoResults later/first-empty uses EmptyState on desk (open negative space with icon) while infobox-only case uses CARD_FLAT quiet info strip; Corrections uses warm `CHIP_ACCENT_SOFT` (accent-soft fill with PRESS motion) for 'try this spelling' suggestions; EnginesLine uses tiny meta `CHIP_META` / `CHIP_META_IDLE` badges and neutral mono text (`text-xs text-ink-3`). Never wrap all of these in heavy glass or dark backgrounds.",
+  "demo.docsD.emptyMeta.propHasInfobox":
+    "Required boolean (`hasInfobox: boolean`) telling NoResults whether a sidebar infobox is present. Only affects `pageno === 1`: `hasInfobox && firstPage` shows the calm infobox-present info note; on pages > 1 hasInfobox has no effect on branch selection.",
+  "demo.docsD.emptyMeta.propOnFirstPage":
+    "Optional `() => void` jump-to-page-1 action. Rendered as outline button ONLY when `pageno > 2 && onFirstPage` (on page 2 user is one click from page 1 so outline jump adds clutter; comment cites optimistic hasNext landing on deep empty pages).",
+  "demo.docsD.emptyMeta.propOnPrev":
+    "Optional `() => void` 'previous page' action wired by host ResultsPage. Used on pages > 1 (primary button calling onPrev). On page 1 never called (page 1 button reloads browser).",
+  "demo.docsD.emptyMeta.propPageno":
+    "Required current result page number (`number`). Strict `pageno === 1` decides first-page vs later-page branch (pass integer page number starting at 1).",
+  "demo.docsD.emptyMeta.relCards":
+    "Result card templates dispatched by ResultCard with `result` and `globals` (CardProps).",
+  "demo.docsD.emptyMeta.relFlow":
+    "Search results feed where NoResults (empty page), GroupHeader (grouped blocks) and EnginesLine (card footers) plug in.",
+  "demo.docsD.emptyMeta.relRow":
+    "Result row/card components whose footers render EnginesLine attribution and cache links.",
+  "demo.docsD.emptyMeta.relSidebar":
+    "Sidebar and debug surfaces on results pages alongside infobox (hasInfobox flag reflects sidebar infobox presence).",
+  "demo.docsD.emptyMeta.typesBundle":
+    "Other components on this page use inline parameter types rather than exported `*Props` interfaces (except EnginesLineProps and CardProps which ARE exported from ./results): their exact real signatures are in Types rows below. Import all of them plus CacheUrlProvider from '@hezhijie0327/zjdesign/results'.",
+  "demo.docsD.emptyMeta.varEngines":
+    "EnginesLine cap-and-expand: leads with score Badge (when `typeof result.score === 'number'`, Award icon + formatScore) and FIRST engine Badge only, then `CapChip` `+N` when hidden > 0 (`useCapExpand(count, 1)`) toggling remaining engine badges on click. Optional `leading`/`trailing` nodes surround engine chips. `compact` gives single-line non-wrapping flex row for tile views (`mt-2 flex-nowrap overflow-hidden`), `swipe` uses META_ROW_SWIPE horizontal swipe row (`mt-1.5`), default wraps (`mt-2 flex-wrap gap-y-1`).",
+  "demo.docsD.emptyMeta.varNoResultsFirst":
+    "NoResults first page (`pageno === 1`) WITHOUT infobox: `<EmptyState>` with SearchX icon, `sorry` title, `no_results_found` line, `try_other_query` hint and a primary `refresh_page` button that calls `window.location.reload()` (full browser reload — host onPrev/onFirstPage are NOT used on page 1).",
+  "demo.docsD.emptyMeta.varNoResultsInfobox":
+    "Special branch `hasInfobox && firstPage` (`hasInfobox && pageno === 1`): renders ONLY a compact `CARD_FLAT animate-fade-in p-4 text-sm text-ink-2` info row (Info icon in accent + `no_web_results` text) with NO EmptyState and NO refresh button — because sidebar infobox answers the query even though web results are empty.",
+  "demo.docsD.emptyMeta.varNoResultsLater":
+    "NoResults later empty page (`pageno > 1`, including optimistic `hasNext` landing reader on a deep empty page): renders EmptyState (`no_more_results` title / `go_previous_page` line) with primary `previous_page` button (when `onPrev` given) AND outline `back_to_first_page` button ONLY when `pageno > 2 && onFirstPage` — page 2 offers only 'previous page', page 3+ offers both prev and jump-to-first.",
+  "demo.docsD.emptyMeta.when":
+    "This route is a results-page support bundle (not a single widget): GroupHeader (collapsible result group header with count), SuggestionsBox (horizontal related-search chip strip with paging buttons), Corrections ('did you mean' spelling links), NoResults (empty results state with page-aware recovery actions) and EnginesLine (engine attribution + score + cached link with CacheUrlProvider), alongside ResultCard in groups. Primary documented props below are NoResults; exact parameter/type signatures for every sibling on this page are listed under Types.",
   "demo.docsD.engine.behFenceCustom":
     "Default open fence without custom code/pre maps to <CodeCard code={view.code} highlight={false} lang={view.lang} />: exact .code-card shell (h-9 header, p-3 mono text-sm leading-relaxed body, bg-code-bg) with plain <pre><code> text and no Shiki highlight HTML per tick, while CodeCard's effect still preloads createCodeHighlighter() in the background when lang is supported so closing the fence swaps token colors without box jump.",
   "demo.docsD.engine.behMathFreeze":
@@ -541,6 +699,46 @@ export const enDocsD = {
     "Without onClick the root stays passive CARD (ivory surface, paper-optics, shadow-card) with no role/tabIndex and no cursor-pointer.",
   "demo.docsD.eventCard.when":
     "EventCard presents a calendar event or scheduled release with a paper-postmark date disc on the left, serif title, two-line description and mono meta chips. Use it for event lists, meetup schedules or product launch timelines. Pass onClick only when the whole card is an action target; omit onClick for passive schedule displays so the card never lifts or pretends to be interactive.",
+  "demo.docsD.export.behCopyHook":
+    "Clipboard write goes through CopyButton -> package copy hook/copyText (`CopyValue` resolved by awaiting function if value is function before navigator.clipboard.writeText — exact copyText helper awaits async getters). `markdown` takes precedence over `markdownUrl` even when markdown is `''` (because `??` checks null/undefined, not empty string).",
+  "demo.docsD.export.behNoMountFetch":
+    "Neither fetching markdownUrl nor printing runs on mount: fetch closure is a lazy function passed to CopyButton value, and PrintButton only acts in onClick. Rendering ExportActions in lists or cards causes zero network or print work until user clicks.",
+  "demo.docsD.export.behPrint":
+    "Inner PrintButton uses default sourceSelector (no sourceSelector prop on ExportActionsProps) — so ExportActions printing looks for `[data-print-source]` on `paper='a4'` or `[data-print-deck]` on `paper='deck'` via document.querySelector. Ensure your page marks its printable content with `data-print-source` (or `[data-print-deck]` for deck).",
+  "demo.docsD.export.exInlineTitle": "Inline markdown string — instant copy without network fetch",
+  "demo.docsD.export.exInlineWhy":
+    "markdown prop supplies content directly in session memory (also works offline and in unlocked content flows), while title drives print heading and filename.",
+  "demo.docsD.export.exUrlTitle": "markdownUrl lazy fetch on copy + custom label overrides",
+  "demo.docsD.export.exUrlWhy":
+    "When markdown is omitted the CopyButton value closure fetches markdownUrl on click and checks resp.ok; copyLabel, printLabel, printCloseLabel and printHint customize accessible labels. Nothing fetches during mount.",
+  "demo.docsD.export.inhStandalone":
+    "ExportActionsProps is standalone: className merges on outer action row div (`cn('flex shrink-0 items-center gap-1 pt-1 print-hide', className)`) — `shrink-0` keeps cluster compact in flex headers next to titles. Because it is a flex row with no wrapping class by default, on ultra-narrow 320px headers give parent flex-wrap or wrap cluster yourself via className.",
+  "demo.docsD.export.matNote":
+    "ExportActions chrome is pure layout (`flex items-center gap-1 pt-1 print-hide`): visual materials come from child CopyButton and PrintButton (token IconButton/Button faces on host paper, hidden from print). Uses no glass and no imported style fragments directly.",
+  "demo.docsD.export.propLabels":
+    "Optional localized label overrides: `copyLabel` (CopyButton label; defaults t('post.copyMarkdown') from useZjT()), `printLabel`, `printCloseLabel` and `printHint` (forwarded to PrintButton label/closeLabel/hint which themselves default to package catalog). Note `copyLabel` overrides CopyButton's label prop (not icon-only value unless CopyButton renders text).",
+  "demo.docsD.export.propMarkdown":
+    "Optional CopyValue (`string | (() => string | Promise<string>)`): string copies directly; function resolves synchronously or via Promise at copy time (perfect for unlocked-envelope markdown held in memory). Takes precedence over markdownUrl when non-nullish (`??`).",
+  "demo.docsD.export.propMarkdownUrl":
+    "Optional URL fetched on copy click (contract: `<slug>/index.md` sibling markdown endpoint). Returns Promise<string> from fetch `.text()` after checking `resp.ok`. Network errors or non-OK status reject the CopyButton operation (CopyButton surfaces copy failure feedback rather than showing copied check).",
+  "demo.docsD.export.propPaperWordmark":
+    "`paper` ('a4' default or 'deck') and `wordmark` (true default) are destructured with those defaults and forwarded to inner PrintButton's paper and wordmark.",
+  "demo.docsD.export.propTitleBrand":
+    "`title: string` required — printed heading / PDF filename base passed to inner PrintButton. `brand` optional string forwarded to PrintButton brand (wordmark & lowercase filename prefix).",
+  "demo.docsD.export.relCopy":
+    "CopyButton primitive used by ExportActions for markdown copy feedback and CopyValue resolution.",
+  "demo.docsD.export.relDossier":
+    "DossierSheetView whose `actions` slot commonly hosts ExportActions or PrintButton (DossierSheetView wraps actions in zjs-print-hide).",
+  "demo.docsD.export.relPrint":
+    "Inner print-only action (same PrintButton with all selector/drop/source props exposed).",
+  "demo.docsD.export.varChrome":
+    "Whole cluster root div carries `print-hide` and CopyButton also gets className='print-hide' — export controls never appear on printed paper. `printLabel`, `printCloseLabel` and `printHint` forward to inner PrintButton (not `PrintButton`'s `title` which always receives ExportActions' `title`).",
+  "demo.docsD.export.varMarkdownProp":
+    "`markdown` prop (CopyValue = string | (() => string | Promise<string>)) takes precedence over markdownUrl (`value={markdown ?? (() => fetch(markdownUrl ?? '')...)}`): when `markdown` is provided even as empty string '' it is used and markdownUrl is never fetched. Pass a getter function to defer expensive serialization until user clicks copy.",
+  "demo.docsD.export.varUrlProp":
+    "When `markdown` is omitted, clicking Copy fetches `markdownUrl` on demand and parses text only if `resp.ok` — non-2xx responses THROW `new Error(String(resp.status))` (rejected promise) rather than copying an HTML 404 page into clipboard! One of markdown / markdownUrl should always be supplied (type marks both optional for flexibility but omitting both fetches '' and fails with URL error).",
+  "demo.docsD.export.when":
+    "ExportActions is a compact paired action cluster: a Markdown CopyButton plus a PrintButton side by side (`flex shrink-0 items-center gap-1 pt-1 print-hide`). Use it in article/dossier headers where readers can export markdown text OR print the page. The Copy value supports inline string, lazy async getter (unlocked content never written to disk), or fetched `markdownUrl` (`<slug>/index.md` sibling contract).",
   "demo.docsD.field.behFocus":
     'focusControlFromLabel clicks on label only intervene when event.target is NOT inside `button, a, input, select, textarea` (so interactive elements inside a label still work normally). Fallback query selector is `\'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), [contenteditable="true"]\'` — non-input widgets like Select/Combobox buttons or RadioGroup need their own id/keyboard handling rather than relying on Field label clicks.',
   "demo.docsD.field.behNativeLabel":
@@ -1064,6 +1262,94 @@ export const enDocsD = {
     "qrProps customizes dot/eye/icon styles on both the live QR and hidden poster QR — but value and size stay sheet-controlled and print colors are pinned on the hidden poster source.",
   "demo.docsD.poster.when":
     "PosterShareSheet is a controlled share modal for rich canvas-composed posters (photo collages, receipts, summary posters with a scannable QR): it pairs a fixed-aspect poster preview and live themed QR with Save PNG, Copy link, native link share and native PNG-file share actions. Use it when sharing a designed image artifact (like composePolaroidPoster output); use ShareSheet for its simpler built-in cover-mosaic card template.",
+  "demo.docsD.postmark.behRoles":
+    "Unlike Badge/StatusChip, Postmark is purely visual `<span>` with no interactive role, no button behavior and default aria-hidden. When decorative={false} it remains a plain text span (reads naturally in document flow via inner date/label text, matching DossierSheetView's closing stamp usage).",
+  "demo.docsD.postmark.behScale":
+    "Typography inside ring uses fixed text-micro rather than scaling font size with container — enlarging className (size-36) makes more white space inside double ring rather than bigger text (by design: 'mono caps, ≥10px text-micro floor' so ring labels never blur). If label is long and wraps unexpectedly, shorten label rather than increasing font size.",
+  "demo.docsD.postmark.exInfoTitle": "Informative decorative={false} stamp beside animate stamp",
+  "demo.docsD.postmark.exInfoWhy":
+    "Left stamp sets decorative={false} so aria-hidden is omitted and screen readers read date and VERIFIED label; right adds animate (animate-stamp one-shot press on mount, motion-gated by CSS).",
+  "demo.docsD.postmark.exToneTitle": "Accent and warning tones with date and angle override",
+  "demo.docsD.postmark.exToneWhy":
+    "Left stamp uses default tone='accent' and default size-28 / -rotate-12 classes; right passes tone='warning' and className='size-24 rotate-3' where cn() tailwind-merge overrides size-28 with size-24 and -rotate-12 with rotate-3.",
+  "demo.docsD.postmark.inhSpan":
+    "PostmarkProps is standalone: className merges on the outer `<span>` root (`cn('paper-postmark size-28 ...', TONE[tone], className)`). Inner text wrapper is fixed `relative z-10 flex w-[78%] flex-col items-center justify-center gap-0.5 text-center font-mono text-micro font-semibold uppercase leading-tight tracking-wider` (width 78% of ring diameter keeps text inside inner circle; text lines longer than 78% wrap or overflow — keep words short). id/data-* not forwarded.",
+  "demo.docsD.postmark.matNote":
+    "Postmark is drawn by CSS `.paper-postmark` language class in tokens (double circular ring via border + pseudo-element ring, ink color from TONE border/text classes) on paper/surface — flat ink imprint with no box-shadow or glass blur. Contrast with `ink-stamp` (solid satin crest primary Button material): Postmark is stamped ink ring on light paper, `ink-stamp` is solid amber stamp fill for buttons.",
+  "demo.docsD.postmark.propAnimate":
+    "Default false: when true appends `animate-stamp` class on root span. CSS reduced-motion gate disables stamp animation automatically for motion-sensitive users.",
+  "demo.docsD.postmark.propDate":
+    "Optional metadata date line above label (`<span className='block tabular-nums'>`) inside the flex-col inner stack — keeps date aligned tabular-nums and separate from label line.",
+  "demo.docsD.postmark.propDecorative":
+    "Default true (`aria-hidden={decorative || undefined}` -> decorative false yields undefined, so aria-hidden attribute is NOT rendered at all when false, not 'false' string!). Decorative default also keeps stamp non-interactive (`.paper-postmark` rule). Set false for informational stamps (e.g. status 'PAID'/'VERIFIED' with date).",
+  "demo.docsD.postmark.propLabel":
+    "Required seal text (`label: string`) rendered uppercase (`uppercase` utility on inner span; CSS text-transform, not string mutation) in `font-mono text-micro font-semibold tracking-wider` — text-micro token keeps glyph size at the ≥10px floor. Keep label short (2–10 chars best inside ring).",
+  "demo.docsD.postmark.propTone":
+    "'accent' (default) or 'warning' mapped through TONE record to `border-accent text-accent` or `border-warning text-warning` — drives both ring border color and text ink color from tokens.",
+  "demo.docsD.postmark.relDossier":
+    "DossierSheetView renders Postmark at its closing footer with decorative={false} when postmark date is supplied.",
+  "demo.docsD.postmark.relPaperNote": "Paper stationery family where seals, tape and ruled sheets compose together.",
+  "demo.docsD.postmark.relReceipt":
+    "ReceiptCard stamp slot is a common host for Postmark (pass Postmark inside stamp or a custom span).",
+  "demo.docsD.postmark.relTape":
+    "Washi Tape strips paired with seals on receipts and polaroid mats (seed-driven tape physics).",
+  "demo.docsD.postmark.varAnimate":
+    "animate (default false) adds `animate-stamp` one-shot stamp-press animation on mount — composes with `-rotate-12` transform via CSS animation transform rules and respects reduced-motion CSS gate.",
+  "demo.docsD.postmark.varDecorative":
+    "decorative defaults to true: root span sets `aria-hidden={decorative || undefined}` so aria-hidden='true' is rendered by default, and `.paper-postmark` CSS keeps decorative stamp non-interactive. Set decorative={false} when the stamp carries real date/status information so screen readers read label and date (and aria-hidden attribute is omitted, not 'false').",
+  "demo.docsD.postmark.varSizeTilt":
+    "Root default classes: `paper-postmark size-28 shrink-0 -rotate-12 font-mono` — default 112px size (size-28) and -12deg angle. Override via className (`size-24`, `rotate-3` or `rotate-0`) because cn() tailwind-merge resolves size-* and rotate-* conflicts in favor of later className.",
+  "demo.docsD.postmark.varTone":
+    "tone 'accent' (default from destructuring: border-accent text-accent) or 'warning' (border-warning text-warning). Only two tones exist in PostmarkTone.",
+  "demo.docsD.postmark.when":
+    "Postmark is the unified circular ink stamp seal (`.paper-postmark` double ring: dashed outer ring + solid inner ring via CSS) with mono uppercase text-micro label, optional date line above, default -12deg ink angle and accent ring color. Use it for document seals, receipt stamps and closing marks. IMPORTANT: Postmark is exported ONLY from '@hezhijie0327/zjdesign/paper' — it is intentionally NOT exported from main '.' entry (never re-exported through matter/index.ts so main-entry surface stays unchanged).",
+  "demo.docsD.printButton.behClonePrep":
+    "Clone preparation BEFORE strip steps (so content hidden by UI controls appears on paper): opens all closed `<details>` (`setAttribute('open', '')`), expands `grid-template-rows: 0fr` Collapse tracks to `'1fr'` (removing `aria-hidden` and `inert`), clears `maxHeight` on `[aria-controls]` panels referenced by `button[aria-controls]` and removes `[data-zjs-clamp-scrim]` inside them (ClampReveal expansion!). Also re-renders dark or unrendered Mermaid diagrams (`[data-zjs-mermaid]`) offscreen in light SVG and swaps them into the clone so dark-theme mermaid never prints unreadable dark-on-dark or an empty placeholder box. Finally sets `clone.style.paddingTop = '0'` and `paddingBottom = '0'` on a4 (avoid doubling injected divider spacing) and escapes wordmark/heading/source text (`escapeHtml`).",
+  "demo.docsD.printButton.behPaperIsView":
+    "'THE PAPER IS THE VIEW' model in printDocument: instead of printing invisible DOM, it appends a VISIBLE white `#zjs-print-view-root.zjs-print-sheet` element to `<body>` and adds `body.zjs-print-view` (print.css hides all other `body > *:not(#zjs-print-view-root)` children from display AND paper). `root.classList.add('zjs-print-preview')` shows white paper face with close chip (`[data-zjs-print-close]`, class `zjs-print-close zjs-print-hide`) and hint line on screen — preview furniture hides on paper via @media print. `window.print()` fires via double-rAF OR a 400ms fallback timer (single `printed` flag guards both so it fires only once!). `afterprint` NEVER tears down the sheet — user closes via close chip or Escape, or starting a new print (previous teardown called) or unmounting PrintButton (effect cleanup calls teardownRef.current).",
+  "demo.docsD.printButton.behTitleCleanup":
+    "Teardown function returned by printDocument clears all tracked timers/RAFs, removes afterprint and keydown listeners, removes root node from DOM, removes `zjs-print-view` from body and restores previous `document.title` verbatim. PrintButton stores teardown in ref and runs prior teardown on re-print and current teardown on unmount.",
+  "demo.docsD.printButton.exDeckTitle": "Deck paper PrintButton with custom sourceSelector",
+  "demo.docsD.printButton.exDeckWhy":
+    "paper='deck' switches printDocument to 1280×720 landscape @page rules without wordmark chrome; sourceSelector overrides default selector so it finds [data-doc-slide-sheet] instead of [data-print-deck].",
+  "demo.docsD.printButton.exRefTitle": "Scoped getSource ref with reference rows (icon-only PrintButton)",
+  "demo.docsD.printButton.exRefWhy":
+    "Passing getSource={() => ref.current} prints ONLY this sheet even when other data-print-source blocks exist on the page. Sources append [n] reference rows and Filter button inside the source is stripped from cloned paper.",
+  "demo.docsD.printButton.inhClass":
+    "className merges on the IconButton root (`print-hide` is always included so the PrintButton itself never prints!). Because it renders IconButton you cannot pass `variant` or `children` (IconButton props variant is not exposed on PrintButtonProps — skin fixed).",
+  "demo.docsD.printButton.matNote":
+    "Print sheet is always white paper with theme ink (`#zjs-print-view-root` paper rules: white background, shadows disabled on dossier descendants, `print-color-adjust: exact`, palette tokens reset to light/paper values under print) — screen dark/OLED themes never bleed dark backgrounds onto paper. Interactive PrintButton itself uses `print-hide` and standard IconButton skin on host page.",
+  "demo.docsD.printButton.propBrand":
+    "Optional brand wordmark text and filename prefix (e.g. 'ZJBlog' -> PDF filename prefix 'zjblog_'). Used in wordmark line only when brand && wordmark both truthy, rendered serif with accent-strong dot span.",
+  "demo.docsD.printButton.propDrop":
+    "Selectors removed from CLONED preview (defaults to `DEFAULT_DROP_SELECTORS = ['.print-hide', '.zjs-print-hide', 'aside']` in destructuring). Separate from dropSelectors, printDocument ALWAYS removes `.zjs-print-hide` and `<button>` elements from clone (except buttons inside `.zjs-answer-body` which are citation chips that ARE content on paper!).",
+  "demo.docsD.printButton.propHeadingTag":
+    "`heading?: string | null` optional serif 24px heading line on a4 (passed through to printDocument heading, default null in printDocument; note heading={null} and heading='' both omit heading div); `fileTag` appends '.' + fileTag extension suffix extension suffix to document.title filename base when non-empty (default empty).",
+  "demo.docsD.printButton.propLabelCloseHint":
+    "Optional string overrides for package i18n defaults: `label` (IconButton accessible label & tooltip, defaults t('print.button')), `closeLabel` (preview close chip aria-label/title, defaults t('print.close')), `hint` (preview hint text, defaults t('print.hint') — non-empty default hint renders hint line on preview unless overridden).",
+  "demo.docsD.printButton.propSelector":
+    "`sourceSelector` CSS selector string (default '[data-print-deck]' for deck paper, '[data-print-source]' for a4); `getSource` `() => HTMLElement | null` custom element resolver that OVERRIDES selector when function is truthy (`getSource ? getSource() : document.querySelector(selector)`).",
+  "demo.docsD.printButton.propSources":
+    "Optional `sources: PrintSource[]` (`{ n: number; title: string; netloc: string }`) trailing reference rows and `sourcesLabel` heading above them. Each row renders an anchor target `id='ref-' + n` with `[n] title — netloc` text (exact count as passed, NO cap so paper numbering never desyncs from body citations). Tail block renders only when sources.length > 0 or sourcesLabel !== ''.",
+  "demo.docsD.printButton.propTitle":
+    "Required print heading / PDF filename base string. In printDocument filename becomes `<brandPrefix>_<safeTitle>` (string concatenation) where brandPrefix is `brand.toLowerCase()` (or 'zjs' when brand omitted) and safeTitle replaces characters `/ \\ : * ? \" < > |` with '_' and truncates to 64 chars (empty falls back to brandPrefix).",
+  "demo.docsD.printButton.propWordmark":
+    "Boolean default true: injects brand wordmark line above content (only when brand non-empty too) for a4; note deckPaper branch NEVER injects wordmark or heading even if wordmark=true (deck is pure slides + optional sources tail).",
+  "demo.docsD.printButton.relDossier":
+    "DossierSheetView paper sheet printing with zjs-print-hide actions and PAPER_CARD layout.",
+  "demo.docsD.printButton.relExport": "ExportActions pairs PrintButton with Markdown CopyButton in one header cluster.",
+  "demo.docsD.printButton.relMarkdown":
+    "Markdown article rendering inside a data-print-source region to print editorial pages cleanly.",
+  "demo.docsD.printButton.varIconButton":
+    "Renders `<IconButton className={cn('print-hide', className)} label={text}>` with `<Printer className='size-4'>` — there is NO visible text label! `label` sets accessible label and tooltip (`title` attribute on IconButton), whereas `title` prop is the print sheet heading/PDF filename base (different meanings — do not confuse!).",
+  "demo.docsD.printButton.varMissing":
+    "When neither getSource nor selector finds an element (`!source`), onClick returns early silently — clicking button does nothing and no toast/error is shown. Always ensure a matching source element is mounted (or hide/disable PrintButton in host when source absent).",
+  "demo.docsD.printButton.varPaper":
+    "paper='a4' (default) targets `sourceSelector` default '[data-print-source]' and prepends optional wordmark + heading + hairline divider; paper='deck' targets '[data-print-deck]', omits wordmark/heading chrome (cover slide IS title page), adds `.zjs-print-deck` class and forces landscape `@page { size: 1280px 720px; margin: 0; }` style after print.css.",
+  "demo.docsD.printButton.varSource":
+    "`getSource` callback overrides `sourceSelector` (defaults when omitted to `[data-print-source]` for a4 or `[data-print-deck]` for deck). Default `document.querySelector(selector)` grabs the FIRST matching element in the whole document — when multiple print sources exist on a page, use `getSource={() => ref.current}` for precise scoping.",
+  "demo.docsD.printButton.when":
+    "PrintButton is the compact icon-only print action (an `IconButton` with Printer icon and `print-hide` class) wired to the package print pipeline `printDocument`: it clones a source DOM subtree into a dedicated white paper print view, strips interactive chrome, opens `window.print()` and leaves a dismissible paper sheet on screen. Use it for articles, dossier sheets and slides (paper='deck'); for paired Markdown copy + print action use ExportActions.",
   "demo.docsD.profile.behAvatarInitials":
     "Avatar fallback resolution inside ProfileCard: fallback = icon ?? (nameStr.trim() !== '' ? undefined : <UserRound className='size-5'>). For a non-empty string name and no icon, fallback prop is undefined so Avatar's own name-initials logic applies; for non-string/empty names with no icon, UserRound icon shows instead of blank disc.",
   "demo.docsD.profile.behPassive":
@@ -1357,6 +1643,51 @@ export const enDocsD = {
     "cover omitted renders decorative ruled-paper cover `<div aria-hidden='true' className='project-cover size-full' />` in the same aspect-phi media slot so card heights stay aligned.",
   "demo.docsD.recipe.when":
     "RecipeCard is the kitchen/recipe card scene: a golden-ratio (aspect-phi) cover photo or ruled-paper fallback, an AA-safe opaque label chip over the photo, serif title, prep-time/serving mono meta and ingredient Tag chips. Use it for cooking recipes, menu cards or food-blog grids. Pass onClick for detail navigation (adds card lift and keyboard activation); leave cover empty only when the decorative ruled-paper cover is desired.",
+  "demo.docsD.scroll.behObserver":
+    "ResizeObserver (when available) observes BOTH the scroller element and the inner content box and disconnects on unmount; initial measurement runs on mount and when maxHeight changes. Each scroll event updates edge state (`setEdges`) so inline maskImage reflects current start/end overflow (4px threshold). Keep scrolled list children lightweight because scrolling re-renders the wrapper component on each scroll event.",
+  "demo.docsD.scroll.behRtl":
+    "RTL support: horizontal edge direction string flips between 'to left' (rtl) and 'to right' (ltr) using `getComputedStyle(el).direction === 'rtl'`, and horizontal offset reads `Math.abs(el.scrollLeft)`.",
+  "demo.docsD.scroll.behTouch":
+    "Edge fades use CSS mask-image (alpha channel only) — zero extra positioned overlay elements sit over rows so text selection, links and button clicks inside scrolled content are never intercepted by mask layers.",
+  "demo.docsD.scroll.exHorizTitle": "Horizontal ScrollShadow with fade and hidden scrollbar",
+  "demo.docsD.scroll.exHorizWhy":
+    "orientation='horizontal' puts content in a w-max track with overflow-x-auto overflow-y-hidden on the scroller itself — tags scroll sideways inside the card without ever widening the 320px page. scrollbarNone hides the scrollbar track.",
+  "demo.docsD.scroll.exReachTitle": "Vertical ScrollShadow with onReachBottom callback",
+  "demo.docsD.scroll.exReachWhy":
+    "maxHeight='10rem' caps scroll height while onReachBottom fires when scrollTop + clientHeight comes within 24px of scrollHeight — host guards repeated calls with a state flag.",
+  "demo.docsD.scroll.inhStandalone":
+    "ScrollShadowProps is standalone: className merges on the scroll container div itself (cn overflow classes, scrollbar class, className) — so `rounded-card border border-line` and max-w constraints go straight onto the scrolling box. Inline `style` with maskImage/maxHeight is set by component — do not pass custom `style` (not in props) to avoid conflict.",
+  "demo.docsD.scroll.matFrag":
+    "SCROLLBAR_NONE is imported directly by ScrollShadow.tsx from src/styles/fragments.ts (scrollbar-hiding utility fragment).",
+  "demo.docsD.scroll.matMask":
+    "Inline linear-gradient maskImage fades the CONTENT pixels themselves into transparency at masked edges (alpha mask, not a colored gradient box painted over rows) — works correctly over any card background or dark tier without halo mismatch, and is RTL-direction aware.",
+  "demo.docsD.scroll.matSummary":
+    "ScrollShadow is a pure scroll behavior shell with NO background, border or surface color of its own: resting classes are only overflow + scrollbar classes (`overflow-y-auto` + `THIN_SCROLLBAR`, or `overflow-x-auto overflow-y-hidden` + `SCROLLBAR_NONE`). It relies on host card surface underneath (e.g. wrap in CARD or rounded-card border-line bg-surface).",
+  "demo.docsD.scroll.propChildren":
+    "Scrollable content rendered inside the scroller (wrapped in an inner `<div className='w-max'>` track when horizontal). Keep rows width-constrained by parent (`min-w-0`) so the scroller itself never expands wider than its host card.",
+  "demo.docsD.scroll.propMaxHeight":
+    "CSS length string (e.g. '12rem' or '320px') applied as inline `style.maxHeight` on vertical scroller — provides the height cap that makes content overflow vertically. Optional (`undefined` = no max-height cap unless constrained by host flex parent); effect re-measures when maxHeight changes.",
+  "demo.docsD.scroll.propOnReach":
+    "Optional callback fired on scroll events when user is within 24px of end along active axis: vertical `scrollTop + clientHeight >= scrollHeight - 24`, horizontal `maxOffset - Math.abs(scrollLeft) <= 24`. NO built-in debounce and fires on EVERY qualifying scroll event — host should guard with its own loading/hasMore flag (e.g. only fetch next page if !loading && hasMore).",
+  "demo.docsD.scroll.propOrientation":
+    "'vertical' (default) or 'horizontal' — decides scroller overflow classes, inner wrapper `w-max`, edge measurement along axis (`Math.abs(scrollLeft)` so negative RTL scrollLeft also measures correctly) and mask direction (`to right` or `to left` when RTL, `to bottom` vertical).",
+  "demo.docsD.scroll.propScrollbarNone":
+    "Boolean (default undefined = false): applies SCROLLBAR_NONE instead of THIN_SCROLLBAR class while keeping native overflow scroll behavior.",
+  "demo.docsD.scroll.relFlow":
+    "Infinite/mixed result stream where ScrollShadow or main scroll onReachBottom can drive next-page fetch (host guards loading state).",
+  "demo.docsD.scroll.relList": "List rows inside a bounded scroll panel paired with ScrollShadow fade cues.",
+  "demo.docsD.scroll.relTable":
+    "Data table inside ScrollShadow when a data table sits inside a fixed-height scrolling panel (or MarkdownTable's built-in horizontal scroller).",
+  "demo.docsD.scroll.varEdgeOnly":
+    "Mask applies ONLY on edges that actually have hidden overflow (threshold 4px: start = offset > 4, end = maxOffset - offset > 4): at initial top position top fade is OFF (content starts crisp) and only bottom fade shows; scrolled to bottom bottom fade turns off. When neither end overflows `maskImage` is undefined (no mask at all!).",
+  "demo.docsD.scroll.varFade":
+    "fade is fade edge size in px along active axis (default 14 from destructuring). Mask gradient `linear-gradient(direction, transparent 0, black <fade>px, black calc(100% - <fade>px), transparent 100%)` paints via inline `maskImage` and `WebkitMaskImage`.",
+  "demo.docsD.scroll.varOrientation":
+    "orientation='vertical' (default) scrolls Y (`overflow-y-auto`) and masks along `to bottom` (or rtl=false); orientation='horizontal' sets `overflow-x-auto overflow-y-hidden` and puts children inside an inner `<div className='w-max'>` track so flex/inline items lay on one wide line.",
+  "demo.docsD.scroll.varScrollbar":
+    "scrollbarNone switches scrollbar class from component default thin scrollbar to `SCROLLBAR_NONE` (hides scrollbar track while content still scrolls via wheel/touch/trackpad — never disables scrolling itself).",
+  "demo.docsD.scroll.when":
+    "ScrollShadow wraps an overflowing list, table strip or horizontal chip row with alpha mask-image edge fades (not overlay divs) and optional reach-bottom pagination callback. It owns the scroll container (`overflow-y-auto` or `overflow-x-auto overflow-y-hidden`) and measures overflow via scroll events and ResizeObserver. Use for scrollable panels where partial fade signals more content without hard clipping; use Table/ProTable when you need column headers and pagination controls.",
   "demo.docsD.sealed.behActions":
     "Unlocked sheet action bar (top-right of DossierSheetView, host-supplied actions slot) renders `unlocked?.markdown !== undefined && <CopyButton value={unlocked.markdown} label={labels.copyMarkdown ?? t('copy.markdown')} />` plus `<PrintButton brand={brand} closeLabel={labels.printClose} hint={labels.printHint} label={labels.print} title={post.title} wordmark={false} />` — Markdown copy button appears only when decrypted envelope carries a markdown sibling payload; PrintButton uses the sheet's own `[data-print-source]` container as print source.",
   "demo.docsD.sealed.behCryptoSafety":
@@ -1462,6 +1793,52 @@ export const enDocsD = {
     "Uncontrolled defaultValue seeds Dropdown's starting selection (Select passes value={current ?? ''} with inner state seeded by useState(defaultValue)) and onValueChange reports subsequent picks.",
   "demo.docsD.select.when":
     "Use Select for a single choice from a medium or long option list (typically 5+ options, languages, frameworks, categories) where all options do not need to stay visible. It is the form-control face of the Dropdown engine (variant='field') with a 40px INPUT trigger and a portaled keyboard-navigable menu. Use Combobox when users must type to filter, RadioGroup for 2–5 always-visible choices, and Dropdown directly for chip/bare/boxed non-field triggers.",
+  "demo.docsD.share.behComposeCard":
+    "Hidden QR inside `<div aria-hidden='true' className='sr-only' ref={qrBoxRef}>` uses fixed canvas ink/ground pair QR_INK ('#1e1b16') and QR_BG ('#fffefb') plus alignmentColor=QR_INK (crosshairs pure ink, not green --ok) and `size={120}` — fixed high-contrast light ground makes QR reliably scannable in every app theme including dark/black (canvas cannot read CSS variables). serializeQrSvgForCanvas passes serialized SVG to composeShareCard.",
+  "demo.docsD.share.behPlaceholders":
+    "Preview area shows `<img alt={labels.cardAlt} className='max-h-80 rounded-card border border-line shadow-card'>` once cardUrl Blob URL resolves; before that a fixed `h-80 w-56` placeholder box on `bg-surface-2` shows labels.cardMaking (with animate-pulse while cardMaking true, empty text if compose finished/failed without url). `composeShareCard` is async — failure rejects promise which useComposedShareCard catches and resets making=false without crashing modal.",
+  "demo.docsD.share.behSaveFallback":
+    "Share button calls `navigator.share({ text: shareText ?? cardSubtitle, title: shareTitle ?? cardTitle, url: href }).catch(() => {})` — AbortError from user dismissing native sheet is silently ignored by design, no error toast. Copy uses useCopy(2000) giving a 2000ms 'copied' feedback window on CopyLinkButton.",
+  "demo.docsD.share.exOpenTitle": "Closed-by-default ShareSheet with same-origin covers",
+  "demo.docsD.share.exOpenWhy":
+    "Covers use local same-origin images (safe for canvas toBlob without CORS taint) and memoized array reference. Open starts false so Modal renders nothing and no canvas compose runs until clicking Share.",
+  "demo.docsD.share.inhStandalone":
+    "ShareSheetProps is standalone (no className prop): modal width fixed `max-w-sm`, body padding `p-6`, preview image max-h-80. Because modal portals to body via Modal, page CSS scoping that assumes ancestor selectors won't reach inside; style via props.",
+  "demo.docsD.share.propBrandLines":
+    "Brand/template strings required by ShareSheetProps: `kicker` (mono brand name beside gold dot at card top), `footer` (mono domain/host line at card bottom), `scanLabel` (caption under QR tile on card), `stamp` (seal text stamped in accent on card). All four are plain strings with NO defaults — ShareSheet never renders a card missing its chrome labels unless you pass empty strings explicitly.",
+  "demo.docsD.share.propCardSubtitle":
+    "Required subtitle line on card AND default native-share text (`shareText ?? cardSubtitle`).",
+  "demo.docsD.share.propCardTitle":
+    "Required serif display title on the composed card AND default native-share title (`shareTitle ?? cardTitle` — nullish fallback preserves explicit empty string).",
+  "demo.docsD.share.propCovers":
+    "Cover mosaic image URLs (same-origin/CORS-safe URLs, 1–9 items per contract). Drawn by composeShareCard into offscreen canvas at package fixed W×H — host only supplies URLs, never ImageBitmaps.",
+  "demo.docsD.share.propFileName":
+    "Download filename for Save card (`download={fileName}` on DownloadButton). Default 'share-card.png' from destructuring.",
+  "demo.docsD.share.propHref":
+    "Required absolute share URL string: encoded in hidden QR (`size={120} value={href}`), composed onto card, copied by CopyLinkButton and passed as `url` to navigator.share.",
+  "demo.docsD.share.propLabels":
+    "Required ShareSheetLabels: title (also Modal accessible label), hint, saveCard, copyLink, copied, systemShare, cardMaking, cardAlt are 8 required strings; optional `eyebrow` adds mono flourish above heading via ShareSheetHeading variant='compact'. All labels host-localized (no built-in label defaults inside ShareSheet).",
+  "demo.docsD.share.propOnClose":
+    "Required `() => void` callback passed to Modal (triggered by Escape, scrim click or Modal close control).",
+  "demo.docsD.share.propOpen":
+    "Required boolean controlling Modal visibility; false -> Modal not open and useComposedShareCard clears cardUrl/cardMaking and revokes blob URL.",
+  "demo.docsD.share.propShareMeta":
+    "Optional shareTitle/shareText override native share title/text only; copy-link and QR always use `href`. Pass undefined to inherit cardTitle/cardSubtitle.",
+  "demo.docsD.share.relCopy":
+    "CopyButton primitive powering copy affordances — ShareSheet uses dedicated CopyLinkButton wrapper with copied feedback labels.",
+  "demo.docsD.share.relPoster":
+    "PosterShareSheet for fully custom poster layouts via host compose(qrSvg) callback (wider max-w-3xl layout with live QR face beside poster).",
+  "demo.docsD.share.relPostmark":
+    "Postmark visual cousin: ShareSheet stamps text directly into canvas card via `stamp`, whereas Postmark is a DOM/CSS stamp component.",
+  "demo.docsD.share.relQr": "QRCode component inside ShareSheet's hidden fixed-print QR source (value=href, size=120).",
+  "demo.docsD.share.varActions":
+    "Action strip behavior flips by readiness: before cardUrl exists CopyLinkButton renders as PRIMARY (`primary={!cardUrl}`) and Save DownloadButton is hidden; once cardUrl ready Save DownloadButton appears primary and CopyLink demotes to secondary. System share button appears only when navigator.share is function.",
+  "demo.docsD.share.varCovers":
+    "covers is readonly string[] of cover image URLs (JSDoc contract: full URLs, same-origin, 1–9 images for the mosaic). Pass same-origin local paths or CORS-enabled URLs — cross-origin images without CORS taint canvas and make toBlob composition fail. Keep array reference stable (useMemo/constant) so open card does not re-compose on unrelated parent re-renders.",
+  "demo.docsD.share.varOpen":
+    "Controlled open/onClose over paper Modal. While closed useComposedShareCard does no canvas work and revokes prior object URL. `covers`/text/stamp changes while open re-trigger compose via memoized composeCard deps.",
+  "demo.docsD.share.when":
+    "ShareSheet is a compact controlled share dialog (Modal max-w-sm) that composes a Moments-style cover-mosaic share card with QR, seal stamp and brand lines on canvas, plus Save card PNG, Copy link and native link share. Use it for sharing articles/pages from a standard template (cardTitle, cardSubtitle, covers, stamp). Use PosterShareSheet when you already have a custom poster canvas composer of your own.",
   "demo.docsD.streamdown.behCaret":
     "Caret carrier depends on tail kind (never two at once): StreamingMarkdown passes showCaret={!settled} and StreamingBlocks computes caretOn = (showCaret ?? !settled) && !settled. Text/markdown tails render MemoMarkdownBlock with class zj-streaming-tail whose CSS ::after pseudo-element on the last p/h/blockquote/li draws a 2px × 1.02em bar (margin-inline-start 0.14em, background var(--accent-strong), 1.6s sinusoidal zjs-stream-caret breathe) — no DOM span node. Code and math open tails instead render an explicit <div aria-hidden='true'> below the box containing <span class='zjs-inline-caret'> (2px × 0.95em). When caretOn turns false, useExitPresence keeps it mounted briefly in idle state (.zj-streaming-tail-idle or .zjs-caret-idle sets opacity:0 and animation:none) for a soft fade-out. All caret forms are display:none in @media print.",
   "demo.docsD.streamdown.behFreeze":
@@ -1776,6 +2153,50 @@ export const enDocsD = {
     "Single mode (multiple omitted/false): value is typically a string and clicking an OFF chip emits its option.value string. Clicking the ALREADY-selected chip is a no-op (else if (!on)) — single mode never deselects to an empty string by itself.",
   "demo.docsD.toggle.when":
     "Use ToggleGroup for compact pressed/unpressed choice chips (text formatting bold/italic/underline, view filter pills, one-of or multi-of attribute toggles) that stay inline on paper. It renders a role='group' strip of Button variant='bare' chips styled with CHIP_OUTLINE and aria-pressed. Use Checkbox for form opt-ins with check marks, RadioGroup for round radio semantics with native arrow keys, and Segmented when options should share one continuous tray track.",
+  "demo.docsD.tooltip.behA11y":
+    "Escape closes open tooltip only when `open` is true and `!event.defaultPrevented` (cooperates with inner overlays whose Escape already handled the event — though bubble itself is pointer-events-none so inner overlays usually live on trigger). Bubble carries `role='tooltip'` with `id` and `pointer-events-none`, never traps focus and never receives hover itself. While closed, trigger's aria-describedby reverts to its original value (no dangling id pointing to an unmounted tooltip!).",
+  "demo.docsD.tooltip.behClamp":
+    "Position measured via getBoundingClientRect on wrapper and offsetWidth/offsetHeight on tip; initial style `{ visibility: 'hidden' }` prevents a wrong-position flash before measurement, then sets integer left/top with `visibility: 'visible'` after clamping horizontally via clampViewportX(left, tipW, FLOAT_MARGIN) and vertically within [FLOAT_MARGIN, innerHeight - FLOAT_MARGIN - tipH].",
+  "demo.docsD.tooltip.behIntent":
+    "Timing & exit: enter() clears any pending leave timer and starts a 180ms timeout before setOpen(true) — quick mouse pass-overs never flash tooltips. leave() clears pending enter timer and setOpen(false) immediately. Hiding goes through useExitPresence(show) with default window DUR.fast = 150ms: during closing bubble renders with `inert`, `animate-glass-out` and stays aria-linked until removed. When motion not allowed (`!motionAllowed`) useExitPresence unmounts immediately without exit timer.",
+  "demo.docsD.tooltip.exPreserveTitle": "Rich content node and existing aria-describedby preservation",
+  "demo.docsD.tooltip.exPreserveWhy":
+    "Trigger has aria-describedby='doc-tip-existing' pointing to a real sr-only note. When Tooltip opens it APPENDS tooltip id instead of clobbering the existing description reference, and content renders a ReactNode with inline formatting.",
+  "demo.docsD.tooltip.exSidesTitle": "Four placement sides with hover/focus intent (closed until interaction)",
+  "demo.docsD.tooltip.exSidesWhy":
+    "Examples intentionally omit `always` so no fixed-position bubble covers the page on mount. Hover or Tab-focus a button for 180ms to open; Escape closes immediately with exit fade.",
+  "demo.docsD.tooltip.inhStandalone":
+    "TooltipProps is standalone: className merges on the OUTER trigger wrapper `<span className={cn('relative inline-flex', className)}>` — NOT on the portaled tooltip bubble itself (bubble classes are fixed GLASS_STRONG + size/type utilities, no bubbleClassName prop exists!). No rest spread onto wrapper span (handlers onPointerEnter/Leave, onFocus/BlurCapture and onKeyDown are internal — do not try to override them via props).",
+  "demo.docsD.tooltip.matFrag":
+    "GLASS_STRONG is imported directly by Tooltip.tsx from src/styles/fragments.ts and exported from @hezhijie0327/zjdesign/styles. Bubble base skin is fixed (`pointer-events-none fixed z-90 w-max max-w-64 rounded-field px-2.5 py-1.5 text-xs`).",
+  "demo.docsD.tooltip.matMotion":
+    "Entry/exit animations are `animate-glass-in` / `animate-glass-out` with per-side origin (`ORIGIN[side]`) and `--glass-in-x`/`--glass-in-y` custom vars (±0.25rem directional glide, not scale bounce). Under data-motion='off' or reduced motion CSS gates suppress animation while glass material layers stay painted.",
+  "demo.docsD.tooltip.matSummary":
+    "Tooltip uses GLASS_STRONG (strong glass: glass-optics + bg-glass-strong + backdrop-blur-glass backdrop-saturate-125 shadow-glass) — a textbook floating chrome material above content. It is NOT paper because a tooltip floats over unrelated content without reading prose, and never uses ink-stamp or card lift.",
+  "demo.docsD.tooltip.propAlways":
+    "Optional boolean (`Boolean(always || open)` determines `show`) forcing visible state regardless of hover/focus. Defaults undefined/false. Do not leave always={true} on interactive production controls without host toggle.",
+  "demo.docsD.tooltip.propChildren":
+    "Trigger ReactNode. If `isValidElement(children)` it cloneElements child merging `aria-describedby` (preserving child's own aria-describedby before Tooltip's id while open, restoring child's original aria-describedby when closed); otherwise wraps children in `<span className='inline-flex' aria-describedby={...}>`. Always pass a single focusable element so keyboard focus triggers tip.",
+  "demo.docsD.tooltip.propContainer":
+    "Portal container `HTMLElement | null` (default `document.body` via `container ?? document.body`). Pass a native modal `<dialog>` element to render tooltip inside top layer.",
+  "demo.docsD.tooltip.propContent":
+    "Tip body ReactNode (plain string or formatted nodes) rendered inside `<span role='tooltip' className='... text-xs leading-relaxed text-ink'>`. Keep text short: max width is max-w-64 (256px) and reading long prose inside pointer-events-none glass is discouraged.",
+  "demo.docsD.tooltip.propSide":
+    "'top' (default from destructuring side = 'top') / 'bottom' / 'left' / 'right' (TooltipSide union). Note placement is computed in useLayoutEffect once per open/side change without continuous flip/re-position on window resize or scroll (position is viewport fixed coordinates captured when opening).",
+  "demo.docsD.tooltip.relButton":
+    "Buttons wrapping inside Tooltip trigger — prefer single Button element as direct child so cloneElement can attach aria-describedby cleanly.",
+  "demo.docsD.tooltip.relIconButton":
+    "The classic Tooltip pairing: icon-only action buttons always need label for accessible name and Tooltip for sighted hover hint.",
+  "demo.docsD.tooltip.relPopover":
+    "Use Popover for floating panels containing buttons, links or form fields that users need to click or tab into.",
+  "demo.docsD.tooltip.varAlways":
+    "`always` forces bubble visible without hover/focus (`show = Boolean(always || open)`), mainly for static illustration/testing. Note Escape handler checks state `open` not `show`, so Escape does not override host-controlled `always` — toggle `always` from host to hide.",
+  "demo.docsD.tooltip.varContainer":
+    "`container` overrides portal host (default document.body): pass an open native <dialog> element in the browser TOP LAYER so tooltip renders above a native modal dialog (body-portaled fixed z-90 can never paint above top layer).",
+  "demo.docsD.tooltip.varSides":
+    "side='top' (default) / 'bottom' / 'left' / 'right' places bubble at 8px offset from trigger with matching transform origin (origin-bottom for top, origin-top for bottom, etc.) and directional --glass-in-x/y entry nudge.",
+  "demo.docsD.tooltip.when":
+    "Use Tooltip for short supplementary hints on hover and keyboard focus (icon-only button explanations, truncated label expansion, unfamiliar controls). It portals a strong-glass role='tooltip' bubble to document.body (or `container`) with 180ms intent delay, viewport clamping and `aria-describedby` linking. Do NOT use Tooltip for interactive content, forms or rich cards — use Popover (or Dropdown) when the floating surface itself must receive clicks/focus.",
   "demo.docsD.upload.behHidden":
     "The native <input type='file'> is className='sr-only' tabIndex={-1}: it stays in the DOM for native dialog behavior and form semantics but never creates a duplicate Tab stop. Keyboard users Tab to the dropzone Button and press Enter/Space to open the picker.",
   "demo.docsD.upload.behPhrasing":

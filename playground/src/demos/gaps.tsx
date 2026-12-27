@@ -4,6 +4,21 @@ import { Postmark } from "@hezhijie0327/zjdesign/paper";
 import { cn } from "@hezhijie0327/zjdesign/styles";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import {
+  blockDocData,
+  postmarkDocData,
+  scrollShadowDocData,
+  shareSheetDocData,
+  tooltipDocData,
+} from "./docs/docsDGapsDocData.ts";
+import {
+  blockDocExamples,
+  postmarkDocExamples,
+  scrollShadowDocExamples,
+  shareSheetDocExamples,
+  tooltipDocExamples,
+} from "./docs/docsDGapsExamples.tsx";
 import { CodeSnippet, DemoCard, DemoRow } from "./shared.tsx";
 
 /* The gap pages: components with no playground presence before the 2026-12
@@ -13,7 +28,7 @@ import { CodeSnippet, DemoCard, DemoRow } from "./shared.tsx";
 
 export function TooltipDemo() {
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard className="space-y-6">
       <DemoRow label="sides">
         <div className="flex flex-wrap gap-6 py-6">
@@ -31,11 +46,13 @@ export function TooltipDemo() {
       </DemoRow>
     </DemoCard>
   );
+
+  return <DemoDoc data={tooltipDocData} examples={tooltipDocExamples} playground={playground} />;
 }
 
 export function ScrollSurfacesDemo() {
   const rows = Array.from({ length: 14 }, (_, i) => `Row ${String(i + 1).padStart(2, "0")}`);
-  return (
+  const playground = (
     <DemoCard className="space-y-6">
       <DemoRow label="ScrollShadow (edge masks + optional bottom reach)">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -66,11 +83,13 @@ export function ScrollSurfacesDemo() {
       </DemoRow>
     </DemoCard>
   );
+
+  return <DemoDoc data={scrollShadowDocData} examples={scrollShadowDocExamples} playground={playground} />;
 }
 
 export function ShareSheetDemo() {
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard className="space-y-6">
       <ShareSheetDemoInner label={t("demo.gaps.shareOpen")} />
       <DemoRow label="Usage">
@@ -80,6 +99,8 @@ export function ShareSheetDemo() {
       </DemoRow>
     </DemoCard>
   );
+
+  return <DemoDoc data={shareSheetDocData} examples={shareSheetDocExamples} playground={playground} />;
 }
 
 function ShareSheetDemoInner({ label }: { label: string }) {
@@ -121,7 +142,7 @@ function ShareSheetDemoInner({ label }: { label: string }) {
 export function BlockFamilyDemo() {
   const [motionOn, setMotionOn] = useState(true);
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard className="space-y-6">
       <DemoRow label="Block (titled panel)">
         <Block
@@ -149,6 +170,8 @@ export function BlockFamilyDemo() {
       </DemoRow>
     </DemoCard>
   );
+
+  return <DemoDoc data={blockDocData} examples={blockDocExamples} playground={playground} />;
 }
 
 function MotionProbe() {
@@ -162,7 +185,7 @@ function MotionProbe() {
 }
 
 export function PostmarkComponentDemo() {
-  return (
+  const playground = (
     <DemoCard className="space-y-6">
       <DemoRow label="paper/Postmark (the component)">
         <div className="flex flex-wrap items-center gap-8 py-4">
@@ -177,4 +200,6 @@ export function PostmarkComponentDemo() {
       </DemoRow>
     </DemoCard>
   );
+
+  return <DemoDoc data={postmarkDocData} examples={postmarkDocExamples} playground={playground} />;
 }

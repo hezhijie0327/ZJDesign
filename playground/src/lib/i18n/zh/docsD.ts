@@ -80,6 +80,51 @@ export const zhDocsD = {
   "demo.docsD.audio.varDefault": "默认模式在进度行上方显示截断标题（truncate text-control font-medium text-ink）。",
   "demo.docsD.audio.when":
     "AudioPlayer 是一条跟随主题的单行音频条：金色播放/暂停印章按钮、Slider 进度拖动条和等宽时间读数（播客、语音便签、音效片段）。它内部包装原生 <audio preload='metadata'> 并监听真实媒体事件，UI 状态永远不会和实际播放状态脱节。与视频画面井不同，它始终保持 bg-surface 纸面底，在 light/dark/OLED 下都不变成固定深色条。",
+  "demo.docsD.block.behLayout":
+    "Block 的 section 带 overflow-hidden，让标题分隔线与正文贴合圆角 CARD 边缘裁剪。由于 bare 去掉背景和圆角，裸块应放在已有纸面父容器或开放布局里以保证文字背景对比。",
+  "demo.docsD.block.behMaterials":
+    "材质保留法则：关闭动画（MotionProvider 关闭、html[data-motion='off'] 或系统减少动态）只停止动画/过渡与 JS 动画计时，静态光学层（paper-optics、glass-optics、ink-stamp）照常绘制——纸还是那张纸，只是静止了。",
+  "demo.docsD.block.behRefCount":
+    "根属性采用引用计数（模块级 motionOffCount）：enabled=false 挂载时计数 +1 并设置 data-motion='off'，卸载/变为 true 时清理函数将计数减 1（不小于 0），只有计数归零才移除属性。嵌套 MotionProvider 不会互相覆盖清理，但要注意：内层 enabled={true} 的 React context 可以让其内部 useMotionAllowed 返回 true，而文档级 CSS 仍由外层 disabled 的引用计数保持关闭直到外层恢复——CSS 门控跟随文档引用计数而非局部 context。",
+  "demo.docsD.block.exMotionTitle": "MotionProvider 开关切换（初始 enabled=true，页面打开时不关闭全局动画）",
+  "demo.docsD.block.exMotionWhy":
+    "初始 enabled=true 不会给 <html> 设置 data-motion。点击切换为 enabled=false 会通过引用计数在根节点加上 data-motion='off'；组件卸载时引用计数减回自动移除。静态 paper-optics 与文本内容始终保持。",
+  "demo.docsD.block.exShellTitle": "带 extra 槽的 CARD 标题 Block 与 bare EYEBROW Block 对比",
+  "demo.docsD.block.exShellWhy":
+    "左侧使用默认 CARD 外壳和标题分隔线；右侧传 bare 和 padding='p-3' 后去掉卡片外壳并把标题切换为无边框的 EYEBROW 样式。注意两者的正文内边距都与标题行内边距相互独立。",
+  "demo.docsD.block.inhStandalone":
+    "BlockProps 与 MotionProviderProps 都是 children 必填的独立接口：Block 的 className 合并到 `<section>` 根节点；MotionProvider 不渲染任何包裹 DOM 元素（纯 Context Provider——子元素原地渲染，不增加布局节点）。",
+  "demo.docsD.block.matFrag": "CARD 与 EYEBROW 是 Block.tsx 从 src/styles/fragments.ts 导入的两个样式片段。",
+  "demo.docsD.block.matSummary":
+    "Block 非 bare 模式使用 CARD（象牙色 bg-surface、paper-optics、shadow-card）——是普通分节面板，不用棉纸 PAPER_CARD，也不自带悬停抬起（CARD 本身无 card-lift）。bare 模式只有 overflow-hidden 布局不画纸面。MotionProvider 是透明 Context，无任何材质绘制。",
+  "demo.docsD.block.matTitle":
+    "非 bare 标题 h3 为细分隔线头部行内的 text-sm font-medium text-ink；bare 标题改用 EYEBROW 片段（小号字距眉题）表达更轻的内层分组。",
+  "demo.docsD.block.propBare":
+    "布尔开关（默认 undefined 即假）：去掉 CARD 纸壳并将标题切换为 mb-3 加 EYEBROW 紧凑样式。适合在已有纸卡内部再嵌子区块，避免双重边框。",
+  "demo.docsD.block.propChildren":
+    "必填面板正文内容，渲染在可选标题行下方的正文 div（类名为 cn(padding, 无标题且非 bare 时追加 pt-5)）内。",
+  "demo.docsD.block.propExtra":
+    "可选标题行右侧插槽 ReactNode（按钮、等宽元信息等），通过 flex justify-between 与标题左右分栏。仅在 title 为真时渲染。",
+  "demo.docsD.block.propMotionEnabled":
+    "MotionProvider 的 enabled 属性（默认 true）：为 false 时同时关闭 React context（MotionContext=false，供 useMotionAllowed 读取）以及通过引用计数属性 `<html data-motion='off'>` 控制的全局 CSS 动画。",
+  "demo.docsD.block.propPadding":
+    "正文容器类名（解构默认 'p-5'）：用于 `<div className={cn(padding, !title && !bare && 'pt-5')}>`。只影响正文容器，不影响标题行自身的 px-5 py-3（非 bare）或 mb-3（bare）。传 Tailwind 间距类（如 'p-3'）而非原始 CSS 字符串。",
+  "demo.docsD.block.propTitle":
+    "可选区块标题 ReactNode，渲染在 `<h3>` 内，真值决定标题行是否挂载。省略时整块标题行（含 extra）都不渲染。",
+  "demo.docsD.block.relAlert": "状态反馈提示信息请用 Alert 警示条，而不是中性标题面板 Block。",
+  "demo.docsD.block.relCollapse": "分节区块需要可展开/收起时改用 Collapse 折叠容器而非静态 Block。",
+  "demo.docsD.block.relFrame": "页面级布局骨架 PageFrame 位于 Block 卡片之上负责组织栏宽与轨道。",
+  "demo.docsD.block.relSwitch": "常用于控制 MotionProvider enabled 开关或面板功能启停的 Switch 组件。",
+  "demo.docsD.block.varBare":
+    "`bare={true}` 完全去掉 CARD 外壳（section 只剩 overflow-hidden 和 className）：标题行去掉边框与内边距改为 mb-3，标题 `<h3>` 改用 EYEBROW 眉题样式而不是 text-sm 常规粗体。",
+  "demo.docsD.block.varMotion":
+    "MotionProvider 的 `enabled` 默认 true。设为 enabled={false} 同时下发 MotionContext=false 并递增模块级引用计数设置 `<html data-motion='off'>`，让文档全局 CSS 进出场动画和循环停止（portal 到 body 下的浮层也在 `<html>` 下所以同样生效）。",
+  "demo.docsD.block.varNoTitle":
+    "省略 `title` 会连同整个标题行一起不渲染——连 `extra` 也不会出现（因为 extra 只存在于 title 真值分支内！）。此外无 title 且非 bare 时正文 div 会在 padding 之后追加 pt-5 类（cn 合并时 pt-5 优先级高于 p-* 的顶部部分，自定义上边距请显式传 pt-*）。",
+  "demo.docsD.block.varTitled":
+    "默认非 bare 的 Block 渲染带 CARD 外壳的 `<section>`：顶部标题行（border-b border-line/70 px-5 py-3）左侧放 text-sm font-medium 的 `<h3>`、右侧放 `extra`，下方为带内边距的正文容器。",
+  "demo.docsD.block.when":
+    "本路由组合展示 Block（基于 CARD 的带标题分节面板）与 MotionProvider（总控动画开关与文档根属性门控）。Block 适合作为面板/仪表盘里带标题的内容容器；MotionProvider 用来对某个子树（或全局）启停进出场动画与 JS 动画计时，而不卸载子组件。两者彼此独立，不强制嵌套。",
   "demo.docsD.camera.behLifecycle":
     "useEffect 生命周期（依赖 `[constraints, onError, onStream]`）：清理函数设置 cancelled=true、对已取得的流执行全部 `track.stop()` 并将 `video.srcObject` 置空。若组件卸载后权限才批准（cancelled 为 true），`.then` 会立即停掉全部轨道而不触碰 video。由于 onStream/onError 在依赖数组里，每次渲染传新的行内箭头函数会导致流重启——宿主务必用 useCallback 稳定回调，避免摄像头反复关闭重开。",
   "demo.docsD.camera.behMediaFailed":
@@ -361,6 +406,61 @@ export const zhDocsD = {
     "weekNumbers 在左侧增加 W 周数列显示 ISO 周数；点击周单元格会选中当前显示的周日—周六整行（各模式下触发的回调见 onWeekSelect 说明）。",
   "demo.docsD.datePicker.when":
     "DatePicker 用于需要日历弹层选择的精确到天的日期或日期范围（预订日期、发布日、迭代周期、整周选择）。值一律是 ISO 日历字符串（'YYYY-MM-DD'），不是 Date 对象或时间戳，因此序列化与比较不受时区偏移影响。时分选择搭配 TimePicker；只选年份或月份的输入用普通 Input/Select 并显式格式化。",
+  "demo.docsD.dossier.behContainer":
+    "棉纸 `<article>` 带 @container 查询容器类，且 article 位于 w-full 块级外层 div 内（不是直接作为 flex/grid 子项放 @container，符合家族避免 0 宽度约束塌陷的容器规范）。统计条用 @sm:grid-cols-4 按纸张自身容器宽度而非仅按浏览器视口宽度决定列数——因此把简历放进窄栏时统计格不会被错误拉成四列。",
+  "demo.docsD.dossier.behPhotoFacts":
+    "信头结构：有 photo 时在网格槽位渲染带边框小相框图片（w-24 到 sm:w-36），下方 h1 姓名、可选 headline 副标题、带图标的 facts 胶囊行与 contacts 联系列表。fact.icon 请使用 12 个已注册的 DossierIconName 键名（自定义图标通过 icons 属性映射）以获得准确图标。",
+  "demo.docsD.dossier.behPrint":
+    "打印细节与选择器重要提示：DossierSheetView 自带 actions 的 zjs-print-hide、页脚印章的 zjs-print-hide 与 print.css 阴影清除，但根节点属性是 data-dossier-sheet 而不是 data-print-source（SealedDossier 是在外面自己包了一层带 data-print-source 的 div）！因此单独使用 DossierSheetView 配 PrintButton/ExportActions 时，必须由宿主在外层自己加 `data-print-source` 属性，或给 PrintButton 传 getSource，否则默认选择器找不到这张简历纸！",
+  "demo.docsD.dossier.behTrust":
+    "安全信任边界——内联 HTML 字段：contact.html、统计值/标签等内联 HTML 字符串在组件内通过 dangerouslySetInnerHTML 直接输出，prose 块的 html 也交给宿主 renderProse 处理。DossierSheet 预期来自宿主自行解析的可信文档（或已在宿主层清洗的输入）；绝不要把未消毒的用户输入 HTML 直接塞入 sheet 字段——在解析/宿主入口清洗，或使用带清洗的 renderProse（如 Markdown htmlMode='allow'）。",
+  "demo.docsD.dossier.exFallbackTitle": "letterhead.name 为空时回退 fallbackName 且不渲染邮戳页脚",
+  "demo.docsD.dossier.exFallbackWhy":
+    "letterhead.name 传空字符串为假值，`letterhead.name || fallbackName` 在 h1 显示兜底姓名；省略 postmark 后整个落款 footer 不渲染。",
+  "demo.docsD.dossier.exSheetTitle": "含叙述块与标签带、操作按钮和落款邮戳的精简简历纸",
+  "demo.docsD.dossier.exSheetWhy":
+    "内联 sheet 字面量满足 DossierSheet 结构；renderProse 接 Markdown htmlMode='allow' 让文本排版与清洗兼顾；actions 自动包在 zjs-print-hide 容器内，落款渲染 decorative={false} 且带 zjs-print-hide 的邮戳。",
+  "demo.docsD.dossier.inhSheetTypes":
+    "DossierBlock、DossierBand、DossierSection、DossierEntry、DossierIconName 等类型由包主入口导出。内部图标包装器 DossierIcon 给自定义图标传 `{ className, 'aria-hidden': 'true' }`——自定义图标组件应接受 className 并支持 aria-hidden（纯装饰图标，旁边必有对应文字说明）。",
+  "demo.docsD.dossier.inhStandalone":
+    "DossierSheetViewProps 是独立接口：className 合并到外层 `<div className='relative w-full'>` 上，根节点固定带 `data-dossier-sheet=''` 属性（print.css 用它重置文档阴影，测试和宿主也可按此属性定位）。不支持任意 DOM 属性透传。",
+  "demo.docsD.dossier.matBands":
+    "EYEBROW 用于紧凑分节中的英文眉题，META 用于小号等宽元信息标签（时间段/单位行）——均为 DossierSheetView.tsx 直接导入的共享字排片段。",
+  "demo.docsD.dossier.matFrag":
+    "EYEBROW、META 与 PAPER_CARD 是 DossierSheetView.tsx 从 src/styles/fragments.ts 导入的三个样式片段。",
+  "demo.docsD.dossier.matSummary":
+    "DossierSheetView 内层 article 本身就是棉纸 PAPER_CARD（bg-paper paper-optics shadow-card）配宽裕编辑留白（px-6 到 sm:px-10 到 xl:px-14）、细分隔线与小号英文眉题 EYEBROW——它是可直接打印的纸页本体，而非仪表盘小组件卡。证件照放在浅一号 bg-surface 相纸框内形成轻微层次。",
+  "demo.docsD.dossier.propActions":
+    "可选右上角操作插槽 ReactNode。源码已自动把它包在 `<div className='zjs-print-hide ...'>` 中——放进 actions 的按钮会自动在打印纸上隐藏（无需再手动加 print-hide，也切勿把需要印在纸上的内容放进 actions）。",
+  "demo.docsD.dossier.propFallbackName":
+    "必填兜底姓名：当 letterhead.name 为空字符串等假值时使用（`name = letterhead.name || fallbackName`——用 || 判断空值，非空 name 优先）。渲染在 font-serif text-3xl font-bold 的 `<h1>` 中。",
+  "demo.docsD.dossier.propIcons":
+    "可选图标组件映射，覆盖包内置图标表：Partial<Record<DossierIconName, 组件>>，共 12 个 DossierIconName 名称（含 cake、briefcase、map-pin、mail、github、wechat 等）。由于 lucide-react 已不含品牌图标，github 品牌标记需宿主通过 icons={{ github: ... }} 传入（正如本页 Playground 自定义 SVG 的做法）。",
+  "demo.docsD.dossier.propPostmark":
+    "可选落款日期字符串（如 '2026.06'）。为真时在文末渲染 `<footer>` 内含 Postmark 邮戳：`decorative={false}` 使其在屏幕上对读屏可读（不输出 aria-hidden），但 Postmark 自带 `zjs-print-hide` 类使其在打印纸上隐藏。省略 postmark 则整个 `<footer>` 不渲染。",
+  "demo.docsD.dossier.propPostmarkLabel":
+    "落款邮戳的标签文字（传给 Postmark 的 label）。解构默认 'RESUME'——可传本地化短词或自定义印记词。",
+  "demo.docsD.dossier.propRenderProse":
+    "可选 prose 渲染钩子 `(html, needsKatex?) => ReactNode`：组件把它包装成只收 html 的回调并把顶层 needsKatex 属性作为第二参数转发。省略时使用默认普通 HTML 输出。",
+  "demo.docsD.dossier.propSheet":
+    "必填 DossierSheet 对象（letterhead + bands）。letterhead 必填 name、facts、contacts、stats（数组可为空 []）及可选 photo、headline、statement。类型注释中标为 inline HTML 的字符串字段（contact.html、stat.value/label、entry.title、block.html 等）会通过 innerHTML 或你的 renderProse 输出。",
+  "demo.docsD.dossier.propUnits":
+    "可选单位词覆盖（{ age?, experience?, year? }），展开合并到英文默认值 { age: 'yrs', experience: 'yrs', year: 'years' } 上——若显式传 undefined 值会把对应键覆盖成 undefined，因此只传已定义的字符串字段！用于计算年龄/工作年限的动态标签使文案不随时间过期。",
+  "demo.docsD.dossier.relMarkdown":
+    "宿主 renderProse 管线可接的 Markdown 渲染器（配合可信或已清洗文档使用 htmlMode='allow'）。",
+  "demo.docsD.dossier.relPostmark": "传入 postmark 属性时简历页尾渲染的邮戳组件说明。",
+  "demo.docsD.dossier.relPrint":
+    "与简历配合使用的 PrintButton（注意简历根节点属性是 data-dossier-sheet，需外层补 data-print-source 或给 PrintButton 传 getSource）。",
+  "demo.docsD.dossier.relSealed":
+    "加密双语控制器：信封解锁后内部渲染 DossierSheetView 并在外层加上 data-print-source 打印源标记。",
+  "demo.docsD.dossier.varBands":
+    "分节带是判别联合：`kind: 'narrative'`（带 index 编号、grid 标志与单个 section）走 NarrativeBand 全宽叙述结构；`kind: 'compact'`（带 sections 数组）走 CompactBand 把无条目的参考小节并排成网格。每个 DossierSection 含 title、可选英文眉题 en、前置 blocks 和 entries。",
+  "demo.docsD.dossier.varBlocks":
+    "内容块 DossierBlock 三种结构：`kind: 'prose'`（html 交给宿主 renderProse 渲染）、`kind: 'defs'`（term/desc[] 定义项列表）与 `kind: 'chips'`（标签分组 groups）。section.blocks 渲染在 entries 之前，entry.blocks 渲染在各自条目内。",
+  "demo.docsD.dossier.varProse":
+    "`renderProse` 为可选宿主渲染钩子：传入时组件包装为只传 html 的函数并把 needsKatex 作为第二参数传入；省略时 prose 块走默认普通 HTML 输出路径。推荐传带清洗能力的 Markdown（如 htmlMode='allow'）或宿主文章渲染管线以获得排版、链接与公式支持。",
+  "demo.docsD.dossier.when":
+    "DossierSheetView 是结构化简历/档案文档组件，把 DossierSheet 数据模型（{ letterhead, bands }）渲染在棉纸 PAPER_CARD 上——包含信头标题/统计/联系方式/自述、叙述与紧凑分节带、可选操作栏、落款邮戳与宿主 prose 渲染管线。注意命名：DossierSheet（路由名与类型名）是数据类型不是组件，组件导出名是 DossierSheetView。宿主自行把简历数据解析成 DossierSheet 对象传入，DossierSheetView 本身不解析 HTML 字符串。",
   "demo.docsD.embed.behReferrer":
     "iframe 固定 `referrerPolicy='strict-origin-when-cross-origin'`（跨域请求只发送源 origin 不带完整路径与查询参数，保护页面地址隐私）。外层壳固定 bg-black，iframe 未加载或留黑边区域显示为画面底衬而非突兀白块。",
   "demo.docsD.embed.behThirdParty":
@@ -393,6 +493,55 @@ export const zhDocsD = {
     "iframe sandbox 固定为 `allow-scripts allow-same-origin allow-presentation allow-popups`（允许脚本、演示全屏与弹窗；未授予 top-navigation 和 forms 等权限）。allow 特性策略允许加速度计、自动播放、剪贴板写入、加密媒体、陀螺仪、画中画、web-share 并带 allowFullScreen。",
   "demo.docsD.embed.when":
     "MediaEmbed 用 16:9 细边框壳包装外部可嵌入播放器页面（YouTube 嵌入地址、bilibili 播放器地址或任意 iframe src），带沙箱隔离与原生懒加载。它用于 iframe 嵌入页 URL，不用于 .mp4/.mp3 直链（直链音视频请用 VideoPlayer 或 AudioPlayer）。`src` 始终绑定，`lazy` 映射原生 iframe loading 属性，不依赖自写 IntersectionObserver 换 src。",
+  "demo.docsD.emptyMeta.behCachePrecedence":
+    "展开状态由 useCapExpand 管理：收起时只渲染第一个引擎徽标（min-w-0 截断）和 +N 折叠胶囊，展开时把剩余引擎徽标渲染进 DOM 并切换 CapChip 状态。CacheUrlProvider 传 cacheUrl={undefined}（或不包 Provider）时只隐藏缓存链接，引擎与得分徽标照常显示。",
+  "demo.docsD.emptyMeta.behCacheUrl":
+    "EnginesLine 通过 useCacheUrl() 从 CacheUrlProvider 读取缓存前缀：非空时追加 href 为 cacheUrl + result.url 的新标签页链接（compact 模式为纯 Archive 图标链接，默认显示带文字的缓存入口）。源码中的提前返回 `engines.length === 0 && !leading && !trailing -> null` 位于 JSX 渲染之前——因此无引擎且未传前后插槽时即使给了 score 也什么都不渲染。",
+  "demo.docsD.emptyMeta.behGroupHeader":
+    "GroupHeader 完全受控（传 collapsed 与 onToggle，无内部状态）：在 `<h2>` 里渲染占满整行的 bare Button（aria-expanded 等于 !collapsed），内含 accent 色分类图标 CategoryIcon、标签、弱化数量数字和 ChevronDown（collapsed 为 true 时加 rotate-180 旋转类）。点击只回调 onToggle——是否隐藏下方分组结果行由宿主根据 collapsed 自行条件渲染（如本页 Playground 的 !collapsed 判断）。",
+  "demo.docsD.emptyMeta.behSuggestions":
+    "SuggestionsBox 与 Corrections 在对应数组为空时都直接返回 null（绝不渲染空框或残留标题）。点击其中任何一项都调用 onSearch(item.q)——传的是查询字符串 q 而不是展示标题 title！Corrections 显示 try_searching_for 前缀文案加 CHIP_ACCENT_SOFT 样式 bare 按钮，并带 dir='auto' 适配阿拉伯语等双向文字查询。",
+  "demo.docsD.emptyMeta.behSuggestionsBox":
+    "SuggestionsBox 翻页机制：横向滚动条两侧固定挂着左右两个 IconButton（disabled 随边界切换但按钮永不卸载，尺寸固定 size-9 sm:size-7——切换 disabled 不会挤动后面的搜索词胶囊）。measure 按 scrollLeft 与最大滚动量 ±2px 阈值计算 canLeft/canRight，在滚动、窗口 resize 和建议词更新时测量。点击箭头用 animateScroll 按可见宽度的 80% 平滑翻页。",
+  "demo.docsD.emptyMeta.exEnginesTitle": "EnginesLine 得分、+3 折叠展开与缓存链接",
+  "demo.docsD.emptyMeta.exEnginesWhy":
+    "在 CacheUrlProvider 缓存前缀下，5 引擎结果默认只显示第一个引擎加 +3 折叠胶囊并显示缓存链接（compact 行为纯图标链接）。点击折叠胶囊展开其余引擎徽标；链接 href 不会自动发起请求。",
+  "demo.docsD.emptyMeta.exNoResultsTitle": "深层空页恢复流程（第 3 页 -> 第 2 页 -> 第 1 页状态切换）",
+  "demo.docsD.emptyMeta.exNoResultsWhy":
+    "从 pageno=3 且两个回调齐备起步时同时显示上一页和回第一页；退到第 2 页只剩上一页；退到第 1 页切到刷新整页分支——直观演示分页状态机（示例点击在测试页 3/2 间进行，避免误触整页刷新）。",
+  "demo.docsD.emptyMeta.matChips":
+    "拼写纠错胶囊在 bare Button 上使用 CHIP_ACCENT_SOFT（浅金底加按压动效）显得友好温暖；引擎来源徽标则用紧凑中性的 CHIP_META / CHIP_META_IDLE 保持安静低调。",
+  "demo.docsD.emptyMeta.matFrag":
+    "上方代表性片段分别被 bundle 内文件直接使用（NoResults 用 CARD_FLAT、Corrections 用 CHIP_ACCENT_SOFT、SuggestionsBox 用 SCROLLBAR_NONE、EnginesLine 所在 cardParts 用 CHIP_META / CHIP_META_IDLE），它们全部由 @hezhijie0327/zjdesign/styles 统一导出。",
+  "demo.docsD.emptyMeta.matInfoBar":
+    "CARD_FLAT（rounded-card border border-line bg-surface）是无光效无投影的扁平信息条，用于“没有网页结果但信息框已作答”的安静提示——视觉重量比 EmptyState 更轻。",
+  "demo.docsD.emptyMeta.matSummary":
+    "这组辅助组件的材质层级对应搜索结果页语义：空结果主体用 EmptyState 的开放留白，有信息框的特例用安静的 CARD_FLAT 信息条；拼写纠错建议用暖色 CHIP_ACCENT_SOFT 胶囊（带轻按压反馈）；引擎来源行用小巧的 CHIP_META / CHIP_META_IDLE 徽标与 text-xs text-ink-3 弱化文字。绝不用厚重玻璃或深底把它们包成一团。",
+  "demo.docsD.emptyMeta.propHasInfobox":
+    "必填布尔值，告知组件侧栏信息框是否存在。只在 pageno === 1 时影响分支选择（有信息框时显示温和的提示条而非刷新页）；页码大于 1 时该参数不改变分支。",
+  "demo.docsD.emptyMeta.propOnFirstPage":
+    "可选跳回第 1 页回调：仅在 `pageno > 2` 且传入该函数时渲染为描边按钮（第 2 页离第 1 页只差一步，不重复渲染回首页按钮；专为乐观分页落到深层空页的场景设计）。",
+  "demo.docsD.emptyMeta.propOnPrev":
+    "可选上一页回调，由宿主结果页接入。仅在页码 > 1 时使用；第 1 页不调用它（第 1 页按钮走 window.location.reload）。",
+  "demo.docsD.emptyMeta.propPageno":
+    "必填当前页码数字。组件用严格 `pageno === 1` 区分第一页与后续页分支（传从 1 开始的整数页码）。",
+  "demo.docsD.emptyMeta.relCards": "由 ResultCard 按模板分发的各类结果卡片（使用 CardProps 的 result 与 globals）。",
+  "demo.docsD.emptyMeta.relFlow":
+    "搜索结果主数据流：NoResults 空页态、GroupHeader 分组头与卡片底部 EnginesLine 都接入其中。",
+  "demo.docsD.emptyMeta.relRow": "结果行/卡片组件——卡片底部使用 EnginesLine 展示引擎归属与缓存链接。",
+  "demo.docsD.emptyMeta.relSidebar": "结果页侧栏与调试面板——NoResults 的 hasInfobox 参数即反映侧栏是否有信息框。",
+  "demo.docsD.emptyMeta.typesBundle":
+    "本页除 EnginesLineProps、CardProps（已从 ./results 导出）外的组件参数是内联对象类型而非命名 *Props 接口——下方 Types 给出它们逐字的真实签名（名称旁标注 (props) 表示非导出类型名）。所有这些组件连同 CacheUrlProvider 都从 '@hezhijie0327/zjdesign/results' 导入。",
+  "demo.docsD.emptyMeta.varEngines":
+    "EnginesLine 采用首引擎展示加 N 展开：先显示得分徽标（当 score 为数字时，带 Award 图标与 formatScore）和第一个引擎徽标，剩余引擎折叠进 CapChip（内部 useCapExpand(count, 1)）点击展开/收起。支持 leading/trailing 插槽；compact 用于卡片视图为不换行单行（overflow-hidden），swipe 用横向可滑 META_ROW_SWIPE，默认 flex-wrap 折行。",
+  "demo.docsD.emptyMeta.varNoResultsFirst":
+    "NoResults 第一页（pageno === 1）且无信息框：渲染带 SearchX 图标的 EmptyState（抱歉/无结果标题、尝试其他关键词提示），主按钮为刷新页面——直接调用 window.location.reload()（整页刷新，第 1 页上不使用 onPrev/onFirstPage）。",
+  "demo.docsD.emptyMeta.varNoResultsInfobox":
+    "特殊分支 `hasInfobox && pageno === 1`：只渲染一个紧凑的 CARD_FLAT 信息条（强调色 Info 图标加 no_web_results 提示文字），不渲染 EmptyState 也不显示刷新按钮——因为信息框已经回答了查询，只是没有网页结果。",
+  "demo.docsD.emptyMeta.varNoResultsLater":
+    "靠后空页（pageno > 1，例如乐观 hasNext 把用户带到深处空页）：渲染 EmptyState 主按钮 previous_page（传了 onPrev 时）与 outline 按钮 back_to_first_page（仅当 pageno > 2 且传了 onFirstPage）。第 2 页只给上一页按钮，第 3 页及以上同时给上一页和回第一页。",
+  "demo.docsD.emptyMeta.when":
+    "本路由是一组搜索结果页辅助组件合集而非单个控件：GroupHeader（可折叠分组头含结果数）、SuggestionsBox（横向相关搜索推荐条带分页按钮）、Corrections（拼写纠错建议链接）、NoResults（无结果状态与分页恢复按钮）、EnginesLine（引擎来源徽标、得分与缓存链接，配合 CacheUrlProvider），以及分组内用到的 ResultCard。下方 API 属性表列出主组件 NoResults 的精确参数；页面上其余组件的真实参数/类型签名见 Types 列表。",
   "demo.docsD.engine.behFenceCustom":
     "默认（无自定义 code/pre 映射）开放围栏渲染为 <CodeCard code={view.code} highlight={false} lang={view.lang} />：保持精确 .code-card 外壳（h-9 头栏、p-3 等宽 text-sm leading-relaxed 正文、bg-code-bg 底）与普通 <pre><code> 文本，绝不每拍做 Shiki 高亮；同时 CodeCard 的副作用在语言受支持时仍在后台预载 createCodeHighlighter()，围栏闭合时直接替换 token 颜色且盒子高度不跳。",
   "demo.docsD.engine.behMathFreeze":
@@ -508,6 +657,44 @@ export const zhDocsD = {
     "不传 onClick 时根节点保持被动 CARD（象牙色 surface、paper-optics、shadow-card），无 role/tabIndex 也无 cursor-pointer。",
   "demo.docsD.eventCard.when":
     "EventCard 用左侧邮戳式日期圆章（paper-postmark）加衬线标题、两行简介和等宽 meta 信息呈现日历活动或版本发布。适合活动列表、线下沙龙日程或产品发布时间线。只有整张卡片需要可点击时才传 onClick；被动展示日程时省略 onClick，避免卡片无意义抬起或产生可点击错觉。",
+  "demo.docsD.export.behCopyHook":
+    "剪贴板写入经 CopyButton 走包内 copyText 机制：CopyValue 为函数时先 await 其返回值（支持同步字符串或 Promise）再调用剪贴板写入。markdown 优先级判断用的是 `??`（只判 null/undefined 不判空字符串），因此传 markdown='' 也会优先于 markdownUrl。",
+  "demo.docsD.export.behNoMountFetch":
+    "拉取 markdownUrl 和打印都不会在挂载时发生：fetch 逻辑包在惰性函数里传给 CopyButton，PrintButton 也只在 onClick 中执行——把 ExportActions 放在列表或卡片里不会造成任何后台网络或打印开销。",
+  "demo.docsD.export.behPrint":
+    "内部 PrintButton 使用默认 sourceSelector（ExportActionsProps 不暴露 sourceSelector 属性）——因此 ExportActions 打印在 a4 下查找文档中第一个 `[data-print-source]`，deck 下找 `[data-print-deck]`。请确保可打印正文已标记对应 data 属性。",
+  "demo.docsD.export.exInlineTitle": "内联 Markdown 字符串——零网络请求直接复制",
+  "demo.docsD.export.exInlineWhy":
+    "通过 markdown 直接提供内存中的内容（离线可用，也适合不落盘的解锁内容），title 负责打印标题与文件名。",
+  "demo.docsD.export.exUrlTitle": "点击时才拉取的 markdownUrl 与自定义按钮文案",
+  "demo.docsD.export.exUrlWhy":
+    "省略 markdown 时复制按钮的值闭包在点击时请求 markdownUrl 并校验 resp.ok；copyLabel 等属性定制按钮可访问文案。挂载期间绝不发起 fetch。",
+  "demo.docsD.export.inhStandalone":
+    "ExportActionsProps 是独立接口：className 合并到外层按钮行 div（默认 flex shrink-0 items-center gap-1 pt-1 print-hide）上——shrink-0 保证它在标题旁的弹性头部里不被挤压变形。默认不带 flex-wrap，在 320px 极窄头部并排时给外层父容器加 flex-wrap 或通过 className 自行调整换行。",
+  "demo.docsD.export.matNote":
+    "ExportActions 自身只是纯布局行（flex 间距加 print-hide）：视觉材质来自子级 CopyButton 与 PrintButton（跟随主题令牌的按钮皮肤，且打印时隐藏）。不直接使用玻璃材质也不导入样式片段常量。",
+  "demo.docsD.export.propLabels":
+    "可选本地化文案覆盖：copyLabel（复制按钮文案，默认取包 i18n 的 post.copyMarkdown）与 printLabel、printCloseLabel、printHint（转发给 PrintButton 对应 label/closeLabel/hint，各自再回退到包内置目录）。",
+  "demo.docsD.export.propMarkdown":
+    "可选 CopyValue（字符串或返回字符串/Promise 的函数）：字符串直接复制；函数在复制时执行并支持异步 Promise（最适合内存中刚解锁、没有对应 index.md 文件的内容）。非 nullish 时优先于 markdownUrl。",
+  "demo.docsD.export.propMarkdownUrl":
+    "可选在点击复制时才 fetch 的 Markdown URL（契约约定为 `<slug>/index.md` 同级文件）。检查 resp.ok 通过后返回 resp.text()。网络失败或非 2xx 状态会让复制 Promise 拒绝（由 CopyButton 显示失败反馈而不是误报已复制）。",
+  "demo.docsD.export.propPaperWordmark":
+    "`paper`（默认 'a4' 或 'deck'）与 `wordmark`（默认 true）在解构中带默认值，并原样转发给内部 PrintButton。",
+  "demo.docsD.export.propTitleBrand":
+    "`title`（必填字符串）作为打印标题与 PDF 文件名基础传给内部 PrintButton；`brand`（可选）传给 PrintButton 用作字标与小写文件名前缀。",
+  "demo.docsD.export.relCopy": "ExportActions 内部用于复制反馈与解析 CopyValue 的 CopyButton 原语。",
+  "demo.docsD.export.relDossier":
+    "DossierSheetView 的 actions 插槽常放导出/打印按钮（组件已把 actions 容器设为 zjs-print-hide）。",
+  "demo.docsD.export.relPrint": "只用打印按钮时的内层组件（提供完整选择器、剥离与来源配置）。",
+  "demo.docsD.export.varChrome":
+    "整组外层 div 自带 print-hide 类，内部 CopyButton 也额外传 className='print-hide'——导出按钮组绝不会出现在打印纸上。printLabel、printCloseLabel、printHint 原样转发给内部 PrintButton（内部 PrintButton 的 title 始终接收 ExportActions 的 title）。",
+  "demo.docsD.export.varMarkdownProp":
+    "`markdown` 属性（CopyValue 联合类型）优先于 markdownUrl（源码 value = markdown ?? fetch闭包）：只要传入 markdown（哪怕空字符串 ''）就使用它而绝不请求 markdownUrl。传 getter 函数可以把昂贵的序列化推迟到用户真正点击复制时再做。",
+  "demo.docsD.export.varUrlProp":
+    "当未传 markdown 时，点击复制会按需 fetch(markdownUrl)：只有响应 resp.ok 为真才把正文写入剪贴板——非 2xx 响应直接 throw 状态码 Error（返回 rejected Promise），绝不会把 404 HTML 错误页复制进剪贴板！markdown 与 markdownUrl 务必传其一（类型上两者都标可选，但都不传会去 fetch 空字符串并失败）。",
+  "demo.docsD.export.when":
+    "ExportActions 是一组紧凑并排的导出按钮：Markdown 复制按钮加 PrintButton 打印按钮（外层 flex shrink-0 items-center gap-1 pt-1 print-hide）。适合文章页或简历页头部让读者一键复制 Markdown 或打印。复制内容支持直接传字符串、惰性异步 getter（解锁后内容不落盘成 index.md 的场景）或通过 markdownUrl 拉取。",
   "demo.docsD.field.behFocus":
     'focusControlFromLabel 只在点击目标不在 `button, a, input, select, textarea` 内时才介入（避免干扰 label 内的交互元素）。兜底选择器为 `\'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), [contenteditable="true"]\'`——非 input 类控件（如 Select 触发按钮或 RadioGroup）不要依赖 Field 标签点击聚焦，应使用它们自带的 label/aria-label。',
   "demo.docsD.field.behNativeLabel":
@@ -998,6 +1185,91 @@ export const zhDocsD = {
     "qrProps 可同时定制实时二维码与隐藏海报二维码的点阵/定位眼/图标样式——但 value 与 size 始终由弹窗控制，隐藏海报二维码的打印色也被固定保护。",
   "demo.docsD.poster.when":
     "PosterShareSheet 是用于自定义合成海报（照片拼图、票据风、带二维码的摘要海报）的受控分享弹窗：并列展示固定宽高比的预览图、跟随主题的实时二维码，以及保存 PNG、复制链接、系统链接分享和原生图片文件分享按钮。需要分享自定义设计图片（如 composePolaroidPoster 的输出）时用它；使用内置封面拼图模板时用更简单的 ShareSheet。",
+  "demo.docsD.postmark.behRoles":
+    "与 Badge/StatusChip 不同，Postmark 是纯视觉 `<span>`：无交互角色、无按钮行为且默认 aria-hidden。设 decorative={false} 后它是普通文本 span，按文档流自然朗读内部的日期与标签文字（正如 DossierSheetView 页脚印章用法）。",
+  "demo.docsD.postmark.behScale":
+    "圆环内文字固定使用 text-micro 字号而不随容器放大字体——把 className 调大（如 size-36）增加的是双环内的留白而不是字变大（刻意设计保证印章小字不低于 10px 清晰底线）。标签过长换行时请精简文案而不是加大字号。",
+  "demo.docsD.postmark.exInfoTitle": "可读状态印章（decorative={false}）与盖章动画印章对照",
+  "demo.docsD.postmark.exInfoWhy":
+    "左侧设 decorative={false} 使 aria-hidden 不输出，读屏器可读出日期与已验证标签；右侧开启 animate 加上 animate-stamp 一次性盖章动画类（受减少动态 CSS 规则控制）。",
+  "demo.docsD.postmark.exToneTitle": "accent 与 warning 双色邮戳、日期行与角度覆盖",
+  "demo.docsD.postmark.exToneWhy":
+    "左侧使用默认 tone='accent' 和默认 size-28、-rotate-12 类；右侧传 tone='warning' 与 className='size-24 rotate-3'，cn() 的 tailwind-merge 用 size-24 覆盖 size-28、用 rotate-3 覆盖 -rotate-12。",
+  "demo.docsD.postmark.inhSpan":
+    "PostmarkProps 是独立接口：className 合并在外层 `<span>` 上（位于默认类与 TONE 之后，可覆盖尺寸/旋转角）。内部文字层固定宽度 w-[78%]（圆直径的 78%，保证文字留在内圆环内）配居中 flex 列与 text-micro 行距样式——过长的词会换行，因此标签保持短词。不透传 id/data-* 属性。",
+  "demo.docsD.postmark.matNote":
+    "Postmark 由令牌 CSS 的 `.paper-postmark` 语言类绘制双层圆环（边框加伪元素内环），圆环与文字墨色由 TONE 类提供——是纸面上的平面油墨印记，不带投影或玻璃模糊。它与按钮上的 `ink-stamp`（实心琥珀印章材质）不同：Postmark 是浅纸底上的油墨圆环印记。",
+  "demo.docsD.postmark.propAnimate":
+    "默认 false：为 true 时在根 span 追加 animate-stamp 类。减少动态偏好下由 CSS 门控自动停用盖章动画。",
+  "demo.docsD.postmark.propDate":
+    "可选元信息日期行（`<span className='block tabular-nums'>`），渲染在标签上方的纵向 flex-col 栈内并使用等宽数字对齐，与标签分行显示。",
+  "demo.docsD.postmark.propDecorative":
+    "默认 true（源码 `aria-hidden={decorative || undefined}`：传 false 时表达式结果是 undefined，因此 aria-hidden 属性完全不输出而不是输出 'false'）。设为 false 用于承载实际状态信息的印章（如带日期的已验证状态）。",
+  "demo.docsD.postmark.propLabel":
+    "必填印章文字（字符串），在 inner span 的 uppercase 类下以大写显示（CSS text-transform 不改动源字符串），字号 font-mono text-micro font-semibold tracking-wider（text-micro 令牌保证不小于 10px 字号底线）。圆环内建议 2–10 个字符短词。",
+  "demo.docsD.postmark.propTone":
+    "'accent'（默认）或 'warning'，经 TONE 映射为 border-accent text-accent 或 border-warning text-warning——圆环边框色与文字墨色同时来自令牌色。",
+  "demo.docsD.postmark.relDossier":
+    "DossierSheetView 在传入落款日期时会于文末页脚渲染 decorative={false} 的 Postmark 邮戳。",
+  "demo.docsD.postmark.relPaperNote": "印章、胶带与横线纸共同组成的纸品文具家族路由。",
+  "demo.docsD.postmark.relReceipt": "小票 ReceiptCard 的 stamp 印章插槽常用来放邮戳或印章标记。",
+  "demo.docsD.postmark.relTape": "与印章搭配出现在小票和照片卡托上的和纸胶带 Tape（seed 驱动的确定性胶带纹理物理）。",
+  "demo.docsD.postmark.varAnimate":
+    "animate（默认 false）在挂载时加上 `animate-stamp` 一次性盖章动画——通过 CSS 动画 transform 规则与 -rotate-12 倾角共存，并受减少动态 CSS 规则门控。",
+  "demo.docsD.postmark.varDecorative":
+    "decorative 默认 true：根 span 设置 aria-hidden={decorative || undefined} 即默认输出 aria-hidden='true'，且 .paper-postmark CSS 使装饰印章不响应指针。当印章承载真实日期或状态信息时请设 decorative={false}，使读屏器朗读标签和日期（此时 aria-hidden 属性完全省略而不是写成 'false'）。",
+  "demo.docsD.postmark.varSizeTilt":
+    "根节点默认类为 `paper-postmark size-28 shrink-0 -rotate-12 font-mono`——默认 112px（size-28）尺寸与 -12° 倾角。可通过 className 覆盖（如 size-24、rotate-3、rotate-0），cn() 的 tailwind-merge 会让后传入的同名冲突类覆盖默认值。",
+  "demo.docsD.postmark.varTone":
+    "tone 可选 'accent'（解构默认：border-accent text-accent）或 'warning'（border-warning text-warning），PostmarkTone 只有这两个色值。",
+  "demo.docsD.postmark.when":
+    "Postmark 是统一的圆形油墨邮戳印章（.paper-postmark 双层圆环：外层虚线环加 CSS 绘制的内层实线环），等宽大写 text-micro 标签、可选上方日期行、默认 -12° 倾角与 accent 强调色圆环。适合文件封印、小票盖章与落款。重要：Postmark 只从 '@hezhijie0327/zjdesign/paper' 导出——刻意不从主入口 '.' 导出（不通过 matter/index.ts 再导出，保持主入口表面不变）。",
+  "demo.docsD.printButton.behClonePrep":
+    "在剥离按钮与隐藏元素之前先做内容展开：把所有未 open 的 `<details>` 设为打开，把 `grid-template-rows: 0fr` 的折叠轨道展开为 1fr（并去掉 aria-hidden/inert），清理受控面板的内联 maxHeight 并移除 ClampReveal 遮罩（纸面上内容完整展开！）。还会把深色主题下或未渲染的 Mermaid 图在屏外用浅色 SVG 重绘后替换进克隆体，避免深底黑字或空白占位框印出来。最后 a4 克隆体上下内边距归零避免与注入分隔线双倍叠加，所有注入文本经 escapeHtml 转义防注入。",
+  "demo.docsD.printButton.behPaperIsView":
+    "printDocument 采用“纸面即视图”模型：不是把不可见 DOM 直接送去打印，而是向 `<body>` 追加可见的白纸元素 `#zjs-print-view-root.zjs-print-sheet` 并给 body 加 `zjs-print-view` 类（让其余 body 子节点在屏幕预览与打印中都隐藏）。加上 zjs-print-preview 类后屏幕显示白纸预览、右上角关闭按钮（data-zjs-print-close）和提示行（这两样在打印时用 @media print 隐藏）。window.print() 由双 rAF 或 400ms 兜底定时器触发，用单一 printed 标志保证只触发一次。afterprint 事件不销毁纸面——用户通过关闭按钮或 Escape、再次点击打印（先执行旧 teardown）或卸载 PrintButton（副作用清理）来关闭纸面并恢复原标题。",
+  "demo.docsD.printButton.behTitleCleanup":
+    "printDocument 返回的 teardown 函数会清除所有已登记的定时器与 rAF、移除 afterprint 和 keydown 监听、从 DOM 移除根节点、去掉 body 上的 zjs-print-view 类，并原样恢复之前的 document.title。PrintButton 把它存在 ref 中：再次点击打印前或组件卸载时自动调用清理，不会留下残留样式或改过不还原的页面标题。",
+  "demo.docsD.printButton.exDeckTitle": "deck 纸张模式与自定义 sourceSelector 选择器",
+  "demo.docsD.printButton.exDeckWhy":
+    "paper='deck' 让 printDocument 使用 1280×720 横向 @page 规则且不注入字标抬头；sourceSelector 覆盖默认选择器使按钮寻找自定义的 [data-doc-slide-sheet] 区域。",
+  "demo.docsD.printButton.exRefTitle": "通过 ref 精确指定 getSource 并带来源列表的打印按钮",
+  "demo.docsD.printButton.exRefWhy":
+    "传 getSource={() => ref.current} 后只打印这一块简历/报告区域，不受页面其他 data-print-source 干扰。sources 追加 [n] 参考来源行，而源内容里的筛选按钮会在克隆时被剥除。",
+  "demo.docsD.printButton.inhClass":
+    "className 合并到内部 IconButton 上（永远包含 print-hide 类，所以打印按钮自身绝不会出现在打印纸上）。PrintButtonProps 不暴露 variant 或 children——按钮外观固定为图标按钮样式。",
+  "demo.docsD.printButton.matNote":
+    "打印纸始终是白纸配墨色（print.css 将背景设为纯白、去掉简历内部阴影、print-color-adjust: exact 并在打印环境重置调色板变量为浅色纸值）——屏幕的深色/OLED 背景绝不会染到打印纸上。屏幕上的 PrintButton 本身带 print-hide 类并使用标准 IconButton 外观。",
+  "demo.docsD.printButton.propBrand":
+    "可选品牌字标与文件名前缀（如 'ZJBlog' 对应文件名前缀 'zjblog_'）。仅当 brand 非空且 wordmark 为真时注入衬线字标行（带 accent-strong 圆点）。",
+  "demo.docsD.printButton.propDrop":
+    "克隆体中额外要剥离的选择器数组（解构默认常量 DEFAULT_DROP_SELECTORS，即 ['.print-hide', '.zjs-print-hide', 'aside']）。此外 printDocument 无条件删除克隆体中的 `.zjs-print-hide` 和所有 `<button>` 元素——唯一例外是 `.zjs-answer-body` 内部的按钮（引用角标属于纸面内容，保留可点击跳转的锚点）。",
+  "demo.docsD.printButton.propHeadingTag":
+    "heading 可选 a4 衬线大标题（默认 null/空字符串都不输出标题节点）；fileTag 非空时在文档标题（PDF 文件名基础）后追加 `.后缀`（默认空字符串）。",
+  "demo.docsD.printButton.propLabelCloseHint":
+    "可选文案覆盖包内置 i18n 默认：label（图标按钮可访问名与提示，默认 t('print.button')）、closeLabel（预览关闭按钮 aria-label 与提示，默认 t('print.close')）、hint（预览提示文字，默认 t('print.hint')——默认非空所以预览提示行默认显示）。",
+  "demo.docsD.printButton.propSelector":
+    "sourceSelector CSS 选择器字符串（deck 默认 '[data-print-deck]'，a4 默认 '[data-print-source]'）；getSource 为 `() => HTMLElement | null` 自定义解析函数，一旦传入函数即优先于选择器（源码 getSource ? getSource() : document.querySelector(selector)）。",
+  "demo.docsD.printButton.propSources":
+    "可选尾部参考来源 `sources: PrintSource[]`（{ n: number; title: string; netloc: string }）及上方标题 sourcesLabel。每行渲染 id 为 'ref-' + 序号 的锚点目标（内容为 [n] title — netloc），按传入条数原样输出绝不截断（避免纸面来源编号与正文角标错位）。仅当 sources.length > 0 或 sourcesLabel 非空时渲染来源页尾。",
+  "demo.docsD.printButton.propTitle":
+    "必填打印标题 / PDF 文件名基础字符串。printDocument 会把 document.title 设为 `<brand小写>_<清洗后的标题>`（brand 省略时前缀为 'zjs'）：标题中 `/ \\ : * ? \" < > |` 等字符替换为 '_' 并截断到 64 字符（清洗后为空则回退品牌前缀）。",
+  "demo.docsD.printButton.propWordmark":
+    "布尔值默认 true：为 a4 在正文前注入品牌字标行（还需 brand 非空）。注意 deck 分支即使 wordmark=true 也绝不注入字标或 heading（幻灯片本身就是文档，只可选附来源页尾）。",
+  "demo.docsD.printButton.relDossier": "简历纸页 DossierSheetView 的打印适配（自带隐藏操作栏与纸张排版）。",
+  "demo.docsD.printButton.relExport": "ExportActions 把 PrintButton 与 Markdown 复制按钮组合成一组导出控件。",
+  "demo.docsD.printButton.relMarkdown":
+    "放在带 data-print-source 标记区域内的 Markdown 正文排版——打印文章页的基础组合。",
+  "demo.docsD.printButton.varIconButton":
+    "它渲染的是纯图标 IconButton（带 print-hide 类与 Printer 小图标），没有可见文字标签！`label` 是可访问名称与悬停提示，而 `title` 属性是打印纸标题与 PDF 文件名基础——两者含义完全不同，切勿混用。",
+  "demo.docsD.printButton.varMissing":
+    "当 getSource 和选择器都找不到目标元素（!source）时，点击处理直接静默 return——按钮点了没反应也不弹错误提示。请确保对应源元素已挂载（或在源未就绪时由宿主隐藏/禁用按钮）。",
+  "demo.docsD.printButton.varPaper":
+    "paper='a4'（默认）默认选择器为 [data-print-source]，可前置品牌字标、标题与细分隔线；paper='deck' 默认选择器为 [data-print-deck]，省略字标和标题装饰（封面页即标题页），加 .zjs-print-deck 类并在 print.css 之后追加 @page { size: 1280px 720px; margin: 0; } 横向页面规则。",
+  "demo.docsD.printButton.varSource":
+    "getSource 回调优先于 sourceSelector（未传选择器时默认 a4 用 [data-print-source]、deck 用 [data-print-deck]）。默认 document.querySelector(selector) 只取整个文档中第一个匹配元素——同一页有多个可打印区域时请传 getSource={() => ref.current} 精确指定目标。",
+  "demo.docsD.printButton.when":
+    "PrintButton 是紧凑的纯图标打印按钮（内部是 IconButton 加 Printer 图标并自带 print-hide 类），封装包打印管线 printDocument：克隆源 DOM 子树生成专用白纸打印视图、剥除交互控件、打开 window.print() 并留下可手动关闭的纸面预览。适合文章、简历页和幻灯片（paper='deck'）打印；需要复制 Markdown 加打印并排按钮时用 ExportActions。",
   "demo.docsD.profile.behAvatarInitials":
     "ProfileCard 内 Avatar 回退解析顺序：fallback = icon ??（nameStr 非空时 undefined，空 name 时 <UserRound> 图标）。非空字符串 name 且不传 icon 时 fallback 为 undefined，由 Avatar 自身的姓名首字母逻辑生成；空或非字符串 name 且无 icon 时显示 UserRound 图标而非空白圆盘。",
   "demo.docsD.profile.behPassive":
@@ -1273,6 +1545,49 @@ export const zhDocsD = {
     "省略 cover 时在同一张 aspect-phi 媒体槽里渲染装饰性横线纸封面 `<div aria-hidden='true' className='project-cover size-full' />`，网格卡片高度依然对齐。",
   "demo.docsD.recipe.when":
     "RecipeCard 是食谱/菜品卡片场景：黄金比例（aspect-phi）封面图或横线纸兜底封面、照片上 AA 级可读的不透明标签胶囊、衬线标题、等宽用时/份量元信息与配料 Tag 胶囊。适合菜谱列表、菜单卡或美食博客网格。点击进详情时传 onClick（获得卡片抬起与键盘激活）；封面留空则展示装饰性横线纸封面。",
+  "demo.docsD.scroll.behObserver":
+    "ResizeObserver（可用时）同时监听外层滚动容器与内部内容盒，卸载时断开；挂载和 maxHeight 变化时先测量一次。每次滚动事件都会更新边缘状态以刷新内联 maskImage（4px 阈值决定各端是否渐隐）。由于每次滚动都会重渲染外层组件，滚动列表的子项尽量保持轻量。",
+  "demo.docsD.scroll.behRtl":
+    "RTL 适配：横向渐变方向根据 getComputedStyle(el).direction === 'rtl' 在 to left 与 to right 之间切换，横向滚动偏移使用 Math.abs(el.scrollLeft) 兼容 RTL 负值滚动模型。",
+  "demo.docsD.scroll.behTouch":
+    "边缘渐隐通过 CSS mask-image 作用于容器 alpha 通道——滚动内容上没有任何额外绝对定位遮罩 div，因此内部文字选择、链接与按钮点击绝不会被遮罩层拦截。",
+  "demo.docsD.scroll.exHorizTitle": "横向 ScrollShadow 渐隐与隐藏滚动条",
+  "demo.docsD.scroll.exHorizWhy":
+    "orientation='horizontal' 给内容套上 w-max 轨道并在滚动框自身设置 overflow-x-auto overflow-y-hidden——标签在卡片内部横向滑动而不会撑宽 320px 页面，scrollbarNone 隐藏滚动条轨道。",
+  "demo.docsD.scroll.exReachTitle": "带 onReachBottom 触底回调的纵向 ScrollShadow",
+  "demo.docsD.scroll.exReachWhy":
+    "maxHeight='10rem' 限定可视高度，当 scrollTop + clientHeight 进入 scrollHeight 末端 24px 内触发 onReachBottom——示例用状态标志避免重复触发。",
+  "demo.docsD.scroll.inhStandalone":
+    "ScrollShadowProps 是独立接口：className 直接合并到滚动容器 div 本身（圆角边框等装饰可直接通过 className 加在滚动框上）。内联 style（maskImage、maxHeight 等）由组件控制——props 不支持传 style 以避免与组件内联样式冲突。",
+  "demo.docsD.scroll.matFrag":
+    "SCROLLBAR_NONE 由 ScrollShadow.tsx 直接从 src/styles/fragments.ts 导入（隐藏滚动条的样式片段）。",
+  "demo.docsD.scroll.matMask":
+    "内联 linear-gradient maskImage 是让内容像素自身在边缘透明渐隐（作用于 alpha 通道，而不是在内容上面盖一条渐变色块）——无论底下是什么卡片底色或深色色板都不会出现颜色不匹配的阴影边，并支持 RTL 方向。",
+  "demo.docsD.scroll.matSummary":
+    "ScrollShadow 是纯滚动行为壳，自身没有背景色、边框或表面材质：静止类名只有 overflow 与滚动条类。底色和卡片纸面完全来自下层宿主（例如外包一层带 rounded-card border-line bg-surface 的卡片）。",
+  "demo.docsD.scroll.propChildren":
+    "渲染在滚动容器内的子内容（横向模式下外层再套一层 w-max 轨道 div）。请确保外层宿主容器有宽度约束（如 min-w-0），让溢出发生在滚动框内部而不是把宿主卡片撑宽。",
+  "demo.docsD.scroll.propMaxHeight":
+    "CSS 长度字符串（如 '12rem' 或 '320px'），以内联 `style.maxHeight` 应用到纵向滚动容器上，为纵向溢出提供高度上限。可选（省略则不设 max-height，除非宿主 flex 高度约束）；maxHeight 变化时副作用会重新测量。",
+  "demo.docsD.scroll.propOnReach":
+    "可选触底回调：滚动事件发生时若距当前轴末端不超过 24px 触发（纵向 scrollTop + clientHeight >= scrollHeight - 24，横向 maxOffset - |scrollLeft| <= 24）。组件内部不做防抖，符合条件的每次 scroll 事件都会调用——宿主务必用 loading/hasMore 状态守卫（例如只在 !loading && hasMore 时加载下一页）。",
+  "demo.docsD.scroll.propOrientation":
+    "'vertical'（默认）或 'horizontal'——决定滚动容器 overflow 类、内层是否加 w-max、按哪个轴测量（横向用 Math.abs(scrollLeft) 兼容负值 RTL 滚动位置）以及渐变方向（横向按 direction 为 to right 或 to left，纵向 to bottom）。",
+  "demo.docsD.scroll.propScrollbarNone":
+    "布尔值（默认 undefined 即 false）：应用 SCROLLBAR_NONE 替代默认 THIN_SCROLLBAR，保留原生滚动行为。",
+  "demo.docsD.scroll.relFlow": "无限流/混合结果列表——滚动接近底部加载下一页的场景（宿主控制加载中状态）。",
+  "demo.docsD.scroll.relList": "放在有高度上限的滚动面板内并配 ScrollShadow 渐隐提示的 List 列表。",
+  "demo.docsD.scroll.relTable": "数据表在固定高度滚动容器内的组合参考（文章内 Markdown 表格已自带横向滚动壳）。",
+  "demo.docsD.scroll.varEdgeOnly":
+    "只在确有隐藏溢出的边缘应用渐隐（阈值 4px：起点 offset > 4、终点 maxOffset - offset > 4）：初始位于顶部时起点不渐隐（开头文字锐利）只渐隐底部；滚到底部后底部渐隐消失；完全不需要滚动时 maskImage 为 undefined（完全不遮罩）。",
+  "demo.docsD.scroll.varFade":
+    "fade 为沿滚动轴的渐隐宽度像素数（解构默认 14）。组件把线性渐变（起止按 fade 像素过渡到 black）直接写到内联 style 的 maskImage 与 WebkitMaskImage 上。",
+  "demo.docsD.scroll.varOrientation":
+    "orientation='vertical'（默认）纵向滚动（overflow-y-auto）并沿 to bottom 方向遮罩；orientation='horizontal' 设置 overflow-x-auto overflow-y-hidden，并在内部用一个 w-max 包裹 div 承载子内容使横向元素排在一条宽行内。",
+  "demo.docsD.scroll.varScrollbar":
+    "scrollbarNone 把滚动条样式从默认细滚动条换成 SCROLLBAR_NONE（隐藏滚动条轨道但保留滚轮/触摸/触控板滚动——绝不禁止滚动本身）。",
+  "demo.docsD.scroll.when":
+    "ScrollShadow 为超长列表、横向条或胶囊行加上 alpha mask-image 边缘渐隐（不靠额外遮罩 div），并可选提供触底回调 onReachBottom。组件自身就是滚动容器（纵向 overflow-y-auto，横向 overflow-x-auto overflow-y-hidden），通过 scroll 事件与 ResizeObserver 测量可滚动溢出。适合需要渐隐提示下方/侧方还有内容的滚动面板；需要表头列排序与分页器时请用 Table/ProTable。",
   "demo.docsD.sealed.behActions":
     "解锁后 DossierSheetView 右上角 actions 插槽包含：仅当解密数据带 markdown 源文本时才出现的 Markdown 复制按钮 CopyButton，以及打印按钮 PrintButton（传 brand、closeLabel、hint、label、title=post.title、wordmark=false）。PrintButton 默认按 data-print-source 选择器找到本纸面容器打印。",
   "demo.docsD.sealed.behCryptoSafety":
@@ -1374,6 +1689,50 @@ export const zhDocsD = {
     "非受控 defaultValue 播种初始选择（Select 内部以 useState(defaultValue) 初始化 inner 并传 value={current ?? ''}），onValueChange 上报后续每次选择。",
   "demo.docsD.select.when":
     "Select 用于中长选项列表（通常 5 个以上，如语言、框架、分类）的单选，无需让所有选项常驻可见。它是 Dropdown 引擎的表单字段形态（variant='field'），带 40px INPUT 触发器与 portal 渲染的键盘可导航菜单。需要打字筛选时用 Combobox，2–5 个常驻可见选项用 RadioGroup，非字段外观（chip/bare/boxed）请直接用 Dropdown。",
+  "demo.docsD.share.behComposeCard":
+    "隐藏二维码放在 `<div aria-hidden='true' className='sr-only'>` 中，固定使用高对比打印墨色/底色 QR_INK（#1e1b16）与 QR_BG（#fffefb），alignmentColor 也固定为 QR_INK（定位十字线纯墨而非绿色 ok 令牌），尺寸 size={120}——在深色/OLED 主题下也能被摄像头稳定识别（canvas 光栅化读不到 CSS 变量）。序列化后的 SVG 交给 composeShareCard 绘制。",
+  "demo.docsD.share.behPlaceholders":
+    "预览区在 Blob URL 生成后显示预览图（alt 取 labels.cardAlt，max-h-80 圆角阴影）；生成前显示固定 h-80 w-56 的 bg-surface-2 占位盒（合成中显示 cardMaking 文案并带 animate-pulse，若合成失败未产图则占位盒文字为空）。composeShareCard 为异步函数，失败会被 useComposedShareCard 捕获并把合成中标志复位，不会导致弹窗崩溃。",
+  "demo.docsD.share.behSaveFallback":
+    "系统分享调用 navigator.share({ text: shareText ?? cardSubtitle, title: shareTitle ?? cardTitle, url: href }) 并吞掉拒绝（用户主动取消系统面板的 AbortError 不报错不弹错误提示）。复制链接走 useCopy(2000)，复制后展示 2000ms 的已复制反馈窗口。",
+  "demo.docsD.share.exOpenTitle": "默认关闭并使用同源封面的 ShareSheet",
+  "demo.docsD.share.exOpenWhy":
+    "封面图使用本地同源图片（不会污染 canvas 导致 toBlob 失败）并固定数组引用。open 初始 false 使 Modal 不挂载、不跑 canvas 合成，直到点击分享按钮。",
+  "demo.docsD.share.inhStandalone":
+    "ShareSheetProps 是独立接口（没有 className 属性）：弹窗宽度固定 max-w-sm、内边距 p-6、预览图最大高度 max-h-80。Modal 通过 portal 挂到外层文档，依赖祖先类选择器的页面 CSS 作用不到弹窗内部——请通过属性配置。",
+  "demo.docsD.share.propBrandLines":
+    "卡片模板固定文案（四个均必填字符串、无默认值）：kicker（卡片顶部金点旁的品牌字）、footer（底部域名/站点字）、scanLabel（二维码下方扫码说明）与 stamp（强调色印章文字）。组件不替这些字段编造默认文案——不需要显示时只能显式传空字符串。",
+  "demo.docsD.share.propCardSubtitle":
+    "合成卡片上的副标题文字，同时作为系统分享的默认分享文本（`shareText ?? cardSubtitle`）。",
+  "demo.docsD.share.propCardTitle":
+    "合成卡片上的主标题文字，同时作为系统分享的默认标题（`shareTitle ?? cardTitle`——空值回退，若显式传空字符串则保留空字符串）。",
+  "demo.docsD.share.propCovers":
+    "封面拼图图片 URL 数组（同源/CORS 安全地址，1–9 张）。由 composeShareCard 绘制到离屏 canvas 上——调用方只需传 URL 字符串，不需要传 ImageBitmap。",
+  "demo.docsD.share.propFileName":
+    "保存卡片按钮的下载文件名（DownloadButton 的 download 属性）。解构默认 'share-card.png'。",
+  "demo.docsD.share.propHref":
+    "必填绝对分享链接：编码进隐藏二维码（size=120、value=href）合成到卡片上，供复制链接按钮复制，并作为 url 传给 navigator.share。",
+  "demo.docsD.share.propLabels":
+    "必填 ShareSheetLabels：title（同时作为 Modal 可访问名称）、hint、saveCard、copyLink、copied、systemShare、cardMaking、cardAlt 共 8 个必填字符串；可选 eyebrow 经 ShareSheetHeading compact 形态显示在眉题位置。所有 labels 均由宿主本地化——组件内部不给按钮文案默认回退。",
+  "demo.docsD.share.propOnClose": "必填关闭回调传给 Modal（按 Escape、点击遮罩或弹窗关闭控件触发）。",
+  "demo.docsD.share.propOpen":
+    "必填布尔值控制 Modal 开关；为 false 时 Modal 关闭且 useComposedShareCard 清空 cardUrl/cardMaking 并释放对象 URL。",
+  "demo.docsD.share.propShareMeta":
+    "可选 shareTitle / shareText 只覆盖系统原生分享的标题与正文；复制链接和二维码始终使用 href。省略时回退使用 cardTitle / cardSubtitle。",
+  "demo.docsD.share.relCopy": "复制按钮原语——ShareSheet 内部使用带 copied 反馈标签的 CopyLinkButton 封装。",
+  "demo.docsD.share.relPoster":
+    "支持完全自定义海报合成回调的 PosterShareSheet（max-w-3xl 宽版布局并展示实时二维码面）。",
+  "demo.docsD.share.relPostmark":
+    "邮戳视觉风格关联：ShareSheet 通过 stamp 字符串直接把印章画进 canvas 卡片，而 Postmark 是 DOM/CSS 邮戳组件。",
+  "demo.docsD.share.relQr": "ShareSheet 隐藏固定打印二维码源所用的 QRCode 组件（value=href、size=120）。",
+  "demo.docsD.share.varActions":
+    "底部按钮按卡片就绪状态动态切换主次：未生成 cardUrl 时复制链接按钮为主按钮（primary={!cardUrl}）、保存卡片按钮暂不显示；生成后保存按钮变为主按钮、复制链接降为次按钮。系统分享按钮只在平台支持 navigator.share 时出现。",
+  "demo.docsD.share.varCovers":
+    "covers 是封面图 URL 只读数组（契约：完整 URL、同源、1–9 张拼图）。请传同源路径或开启 CORS 的图片地址——跨域无 CORS 图片会污染 canvas 导致 toBlob 合成失败。同时保持数组引用稳定（用常量或 useMemo），避免父组件无关重渲染导致已打开的卡片反复重新合成。",
+  "demo.docsD.share.varOpen":
+    "在纸质 Modal 上做受控 open/onClose。关闭时 useComposedShareCard 不做合成并释放旧 Object URL；打开期间修改 covers 或文案字段会通过 memo 的 composeCard 依赖重新触发合成。",
+  "demo.docsD.share.when":
+    "ShareSheet 是紧凑的受控分享弹窗（Modal max-w-sm），在 canvas 上合成带封面拼图、二维码、印章和品牌文案的分享小卡，并提供保存卡片 PNG、复制链接和系统分享。适合按标准模板分享文章/页面（传 cardTitle、cardSubtitle、covers、stamp 即可）。如果已有自己的海报合成函数请用 PosterShareSheet。",
   "demo.docsD.streamdown.behCaret":
     "光标载体随尾块类型切换（同一时刻只有一套机制）：StreamingMarkdown 传 showCaret={!settled}，StreamingBlocks 计算 caretOn = (showCaret ?? !settled) && !settled。文本尾块给 MemoMarkdownBlock 加 zj-streaming-tail 类，由 CSS ::after 伪元素落在最后一个 p/h/blockquote/li 后绘制 2px × 1.02em 金色竖条（margin-inline-start 0.14em、背景 var(--accent-strong)、1.6s 正弦呼吸动画）——不产生额外 DOM span。代码与公式开放尾块则在方块下方显式渲染 <div aria-hidden='true'> 内含 <span class='zjs-inline-caret'>（2px × 0.95em）。caretOn 变假时 useExitPresence 短暂保留空闲态（.zj-streaming-tail-idle 或 .zjs-caret-idle 设 opacity:0、animation:none）柔和淡出。所有光标形式在 @media print 下均为 display:none。",
   "demo.docsD.streamdown.behFreeze":
@@ -1668,6 +2027,49 @@ export const zhDocsD = {
     "单选模式（multiple 省略或为 false）：value 通常传字符串，点击未选中胶囊回调 option.value 字符串。点击已选中的胶囊不会触发回调（else if (!on)）——单选模式自身永远不会因点击而清空为 ''。",
   "demo.docsD.toggle.when":
     "ToggleGroup 用于纸面上紧凑排列的按压式选择胶囊（加粗/斜体/下划线格式、视图筛选胶囊、单选或多选属性开关）。它渲染 role='group' 容器，内部是 Button variant='bare' 加 CHIP_OUTLINE 样式与 aria-pressed 的胶囊按钮。表单勾选语义用 Checkbox，需要原生方向键的圆形单选用 RadioGroup，希望选项共享连续滑槽轨道时用 Segmented。",
+  "demo.docsD.tooltip.behA11y":
+    "Escape 仅在内部 open 为真且事件未被 defaultPrevented 时关闭提示。气泡带 role='tooltip' 与独立 id，且 pointer-events-none（不接收鼠标事件、永不抢占焦点）。关闭后触发器的 aria-describedby 恢复为原值，绝不留下指向已卸载气泡 id 的悬空引用。",
+  "demo.docsD.tooltip.behClamp":
+    "定位通过触发器 getBoundingClientRect 与气泡 offsetWidth/offsetHeight 计算：测量前初始样式 visibility: 'hidden' 避免先闪现在错误位置，随后在 layout effect 中算出整数 left/top 做横向 clampViewportX 与纵向视口边距（FLOAT_MARGIN）钳位后设为 visible。",
+  "demo.docsD.tooltip.behIntent":
+    "时序与退出：enter() 清除待执行的关闭计时器并启动 180ms 延迟再 setOpen(true)——鼠标快速划过不会闪出提示。leave() 清除未触发的延迟并立即 setOpen(false)。隐藏经 useExitPresence(show) 默认窗口 DUR.fast（150ms）过渡：关闭中气泡带 inert 与 animate-glass-out 并暂时保留 aria 关联直到移除。当减少动态效果（!motionAllowed）时 useExitPresence 立即卸载不跑退出计时。",
+  "demo.docsD.tooltip.exPreserveTitle": "富文本提示内容与保留原有 aria-describedby",
+  "demo.docsD.tooltip.exPreserveWhy":
+    "触发器自身带有指向真实隐藏说明文字的 aria-describedby='doc-tip-existing'。Tooltip 打开时在原值后追加自身 id 而不是覆盖原有描述关联；content 也可传带行内格式的 ReactNode。",
+  "demo.docsD.tooltip.exSidesTitle": "四个方向的提示位置与悬停/聚焦意图（交互前保持关闭）",
+  "demo.docsD.tooltip.exSidesWhy":
+    "示例刻意不使用 always，因此挂载时没有 fixed 气泡遮挡页面。悬停或 Tab 聚焦按钮 180ms 后气泡打开；按 Escape 立即关闭并播放淡出。",
+  "demo.docsD.tooltip.inhStandalone":
+    "TooltipProps 是独立接口：className 合并在外层触发器包裹 `<span className='relative inline-flex'>` 上——而不是 portal 出去的气泡本体（气泡类名固定为 GLASS_STRONG 加排版类，组件没有 bubbleClassName 之类的气泡样式属性）。不支持向触发器 span 透传额外事件属性（onPointerEnter/Leave、onFocus/BlurCapture、onKeyDown 均为内部管理）。",
+  "demo.docsD.tooltip.matFrag":
+    "GLASS_STRONG 由 Tooltip.tsx 直接从 src/styles/fragments.ts 导入，并从 @hezhijie0327/zjdesign/styles 对外导出。气泡固定类为 pointer-events-none fixed z-90 w-max max-w-64 rounded-field px-2.5 py-1.5 text-xs。",
+  "demo.docsD.tooltip.matMotion":
+    "进出场动画为 animate-glass-in / animate-glass-out，配合各方向 ORIGIN 原点与 `--glass-in-x`/`--glass-in-y` 变量做 ±0.25rem 方向性滑入（而非缩放回弹）。在 motion-off 或减少动态下动画被 CSS 规则关闭，但静态玻璃光学材质层保留绘制。",
+  "demo.docsD.tooltip.matSummary":
+    "Tooltip 使用 GLASS_STRONG 强玻璃材质（glass-optics、bg-glass-strong、backdrop-blur-glass、backdrop-saturate-125、shadow-glass）——悬浮提示是典型的内容上方浮动控件铬层。它不用纸材质也不用印章材质：玻璃只用于浮于内容之上的短促工具层。",
+  "demo.docsD.tooltip.propAlways":
+    "可选布尔值（通过 Boolean(always || open) 计算 show），无视悬停/聚焦强制显示。默认 undefined（即 false 效果）。生产交互控件上不要长期挂 always={true} 而不给宿主开关。",
+  "demo.docsD.tooltip.propChildren":
+    "触发器 ReactNode：是合法 React 元素时通过 cloneElement 合并 aria-describedby（保留子元素原有 aria-describedby 并把 tooltip id 追加在后，关闭后恢复原值）；非元素节点外包一层 inline-flex span 并挂 aria-describedby。请传单个可聚焦元素以保证键盘聚焦也能触发提示。",
+  "demo.docsD.tooltip.propContainer":
+    "Portal 挂载容器（HTMLElement | null，默认通过 container ?? document.body 挂到 body）。需要浮于原生模态 <dialog> 之上时传入该 dialog 元素。",
+  "demo.docsD.tooltip.propContent":
+    "提示正文 ReactNode（纯字符串或富文本节点），渲染在 role='tooltip' 的 span 内。文案保持简短：最大宽度 max-w-64（256px），且气泡 pointer-events-none 不适合放需要选中复制的大段正文。",
+  "demo.docsD.tooltip.propSide":
+    "'top'（解构默认 'top'）/ 'bottom' / 'left' / 'right'（TooltipSide 联合类型）。定位在每次打开或 side 变化时的 useLayoutEffect 中计算一次——打开后滚动窗口或缩放窗口不会持续跟随触发器重算位置（基于打开瞬间的视口 fixed 坐标）。",
+  "demo.docsD.tooltip.relButton":
+    "包在 Tooltip 触发器内的 Button：尽量把单个 Button 作为直接子节点，让 cloneElement 直接挂接 aria-describedby。",
+  "demo.docsD.tooltip.relIconButton":
+    "Tooltip 最经典的搭档：纯图标按钮用 label 提供可访问名称、用 Tooltip 给视力正常用户提供悬停提示。",
+  "demo.docsD.tooltip.relPopover": "浮层内需要点击按钮/链接或 Tab 进入表单字段时改用 Popover。",
+  "demo.docsD.tooltip.varAlways":
+    "`always` 强制无悬停也显示气泡（show = Boolean(always || open)），主要用于静态展示或测试。注意 Escape 判断的是内部状态 open 而非 show，因此 Escape 不会关闭宿主强制开启的 always——隐藏请由宿主改 always。",
+  "demo.docsD.tooltip.varContainer":
+    "`container` 指定 portal 宿主（默认 document.body）：遇到原生模态 <dialog>（处于浏览器顶层 top layer）时传入该 dialog 元素，让气泡也能渲染在对话框上方——挂在 body 下的普通 fixed z-90 永远盖不过浏览器顶层。",
+  "demo.docsD.tooltip.varSides":
+    "side='top'（默认）/ 'bottom' / 'left' / 'right' 让气泡相对触发器偏移 8px 并匹配变换原点（top 对应 origin-bottom，bottom 对应 origin-top 等）以及对应方向的入场位移变量。",
+  "demo.docsD.tooltip.when":
+    "Tooltip 用于悬停与键盘聚焦时的简短补充提示（图标按钮含义、截断文字说明、陌生控件提示）。它以 180ms 意图延迟把带 role='tooltip' 的强玻璃气泡 portal 到 document.body（或指定 container），并自动做视口钳位和 aria-describedby 关联。Tooltip 内绝不能放可交互控件、表单或富卡片——浮层本身需要交互时请改用 Popover 或 Dropdown。",
   "demo.docsD.upload.behHidden":
     "原生 <input type='file'> 类名为 sr-only 且 tabIndex={-1}：保留在 DOM 中承载原生文件对话框能力，但不会产生第二个 Tab 停靠点。键盘用户 Tab 到投放区 Button 后按 Enter/Space 即可打开文件选择器。",
   "demo.docsD.upload.behPhrasing":

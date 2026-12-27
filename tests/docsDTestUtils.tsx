@@ -220,6 +220,40 @@ export function extractInterfacePropMap(
   return map;
 }
 
+/** Extract inline parameter object type `{ ... }` of `export function Name({ ... }: { ... })` for inline-props components like NoResults/GroupHeader. */
+export function extractInlineParamPropMap(
+  sourceRelPath: string,
+  fnName: string,
+): Map<string, { optional: boolean; typeText: string }> {
+  const src = fs.readFileSync(path.join(ROOT, sourceRelPath), "utf8");
+  const sigIdx = src.indexOf(`export function ${fnName}({`);
+  if (sigIdx < 0) throw new Error(`Function ${fnName} with inline object props not found in ${sourceRelPath}`);
+  const typeMarker = "}: {";
+  const markerIdx = src.indexOf(typeMarker, sigIdx);
+  if (markerIdx < 0) throw new Error(`Inline type annotation not found for ${fnName}`);
+  const start = markerIdx + typeMarker.length - 1;
+  let depth = 0;
+  let end = start;
+  for (; end < src.length; end++) {
+    if (src[end] === "{") depth++;
+    else if (src[end] === "}") {
+      depth--;
+      if (depth === 0) break;
+    }
+  }
+  const body = src
+    .slice(start + 1, end)
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\/\/.*$/gm, "");
+  const map = new Map<string, { optional: boolean; typeText: string }>();
+  for (const rawLine of body.split("\n")) {
+    const line = rawLine.trim().replace(/;$/, "");
+    const pm = /^(\w+)(\?)?:\s*([\s\S]+)$/.exec(line);
+    if (pm) map.set(pm[1]!, { optional: Boolean(pm[2]), typeText: pm[3]!.trim() });
+  }
+  return map;
+}
+
 export function assertDocI18nResolved(data: DemoDocData, examples: readonly DemoDocExample[]) {
   const keys = new Set<string>([
     ...collectDocI18nKeys(data),

@@ -1,4 +1,7 @@
 import { type DossierSheet, DossierSheetView } from "@hezhijie0327/zjdesign";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import { dossierSheetViewDocData } from "./docs/docsDDossierDocData.ts";
+import { dossierSheetDocExamples } from "./docs/docsDDossierExamples.tsx";
 import { DemoCard } from "./shared.tsx";
 
 /* lucide no longer ships brand marks — the github contact icon is exactly
@@ -105,7 +108,7 @@ const SAMPLE_SHEET: DossierSheet = {
 };
 
 export function DossierSheetDemo() {
-  return (
+  const playground = (
     <DemoCard>
       <DossierSheetView
         fallbackName="Zhijie He"
@@ -116,4 +119,6 @@ export function DossierSheetDemo() {
       />
     </DemoCard>
   );
+
+  return <DemoDoc data={dossierSheetViewDocData} examples={dossierSheetDocExamples} playground={playground} />;
 }

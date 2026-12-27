@@ -15,6 +15,9 @@ import {
 import { cn, META } from "@hezhijie0327/zjdesign/styles";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import { resultsEmptyMetaDocData } from "./docs/docsDResultsEmptyDocData.ts";
+import { resultsEmptyMetaDocExamples } from "./docs/docsDResultsEmptyExamples.tsx";
 import {
   DEFAULT_CORRECTIONS,
   DEFAULT_SUGGESTIONS,
@@ -104,7 +107,7 @@ export function ResultsEmptyAndMetaDemo() {
     score: 8.6,
   });
 
-  return (
+  const playground = (
     <div className="space-y-6">
       <DemoCard>
         <DemoRow label={t("demo.results.emptyMeta.groupHeaderLabel")}>
@@ -286,4 +289,6 @@ export function ResultsEmptyAndMetaDemo() {
       </DemoCard>
     </div>
   );
+
+  return <DemoDoc data={resultsEmptyMetaDocData} examples={resultsEmptyMetaDocExamples} playground={playground} />;
 }
