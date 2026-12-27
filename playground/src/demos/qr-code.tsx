@@ -25,10 +25,13 @@ import { encode } from "uqr";
 import type { StringKey } from "../lib/i18n/en.ts";
 import { useT } from "../lib/i18n.tsx";
 import { createFields, type FieldDef, VisualChoice } from "../workbench/controls.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
 import { rasterizeSvgToPngBlob, serializeSvgForExport, triggerBlobDownload } from "../workbench/exportSvg.ts";
 import { formatJsxProps, jsxExpr } from "../workbench/jsxCode.ts";
 import { BG_SWATCHES, INK_SWATCHES, tokenSwatches } from "../workbench/swatches.ts";
 import { Workbench, type WorkbenchRenderContext } from "../workbench/Workbench.tsx";
+import { qrCodeDocData } from "./docs/qrCodeDocData.ts";
+import { qrCodeExamples } from "./docs/qrCodeExamples.tsx";
 
 type QrDemoIconKey = "wechat" | "alipay" | "wifi" | "coffee" | "link" | "heart" | "star";
 type QrPlacement = "none" | "center" | "corners";
@@ -1111,69 +1114,75 @@ export function QRCodeDemo() {
   );
 
   return (
-    <Workbench
-      code={qrSnippet}
-      codeFilename="QRCode.tsx"
-      codeLang="typescript"
-      defaults={QR_DEFAULTS}
-      fields={fields}
-      gallery={gallery}
-      payload={{
-        label: t("demo.data.qrCodePayloadLabel"),
-        text: ({ model }) => qrValueFor(model),
-        copyDisabled: ({ invalid }) => invalid,
-      }}
-      presets={presets}
-      renderStage={({ props }) => (
-        <div
-          className="mx-auto aspect-square w-full max-w-72 rounded-card border border-line p-4 shadow-card"
-          ref={stageBoxRef}
-          style={{ backgroundColor: props.bg }}
-        >
-          <QRCode {...props} />
-        </div>
-      )}
-      stageFooter={({ model, props, invalid }) => {
-        const inspection = inspectQrEncoding(model);
-        return (
-          <div className="text-center">
-            <p className="font-mono text-xs text-ink-3">
-              {`ECC ${inspection.ecc} · QZ ${(props.margin ?? 3) + 1} · V${inspection.actualVersion !== undefined ? inspection.actualVersion : "—"}`}
-            </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-ink-3">{t("demo.data.qrCodeScanHint")}</p>
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-              <Button
-                disabled={downloading !== null || invalid}
-                onClick={() => void handleDownload("png")}
-                size="sm"
-                type="button"
-                variant="primary"
-              >
-                <Download aria-hidden="true" className="size-3.5" />
-                {t("demo.data.qrCodeDownloadPng")}
-              </Button>
-              <Button
-                disabled={downloading !== null || invalid}
-                onClick={() => void handleDownload("svg")}
-                size="sm"
-                type="button"
-                variant="outline"
-              >
-                <Download aria-hidden="true" className="size-3.5" />
-                {t("demo.data.qrCodeDownloadSvg")}
-              </Button>
+    <DemoDoc
+      data={qrCodeDocData}
+      examples={qrCodeExamples}
+      playground={
+        <Workbench
+          code={qrSnippet}
+          codeFilename="QRCode.tsx"
+          codeLang="typescript"
+          defaults={QR_DEFAULTS}
+          fields={fields}
+          gallery={gallery}
+          payload={{
+            label: t("demo.data.qrCodePayloadLabel"),
+            text: ({ model }) => qrValueFor(model),
+            copyDisabled: ({ invalid }) => invalid,
+          }}
+          presets={presets}
+          renderStage={({ props }) => (
+            <div
+              className="mx-auto aspect-square w-full max-w-72 rounded-card border border-line p-4 shadow-card"
+              ref={stageBoxRef}
+              style={{ backgroundColor: props.bg }}
+            >
+              <QRCode {...props} />
             </div>
-          </div>
-        );
-      }}
-      stageMeta={({ model }) =>
-        `${t(QR_EYE_LABELS[model.eyeStyle])} · ${t(QR_DOT_LABELS[model.dotStyle])} · ${
-          model.dotFusion ? t("demo.data.qrCodeFusionMerged") : t("demo.data.qrCodeFusionSeparate")
-        }`
+          )}
+          stageFooter={({ model, props, invalid }) => {
+            const inspection = inspectQrEncoding(model);
+            return (
+              <div className="text-center">
+                <p className="font-mono text-xs text-ink-3">
+                  {`ECC ${inspection.ecc} · QZ ${(props.margin ?? 3) + 1} · V${inspection.actualVersion !== undefined ? inspection.actualVersion : "—"}`}
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-ink-3">{t("demo.data.qrCodeScanHint")}</p>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  <Button
+                    disabled={downloading !== null || invalid}
+                    onClick={() => void handleDownload("png")}
+                    size="sm"
+                    type="button"
+                    variant="primary"
+                  >
+                    <Download aria-hidden="true" className="size-3.5" />
+                    {t("demo.data.qrCodeDownloadPng")}
+                  </Button>
+                  <Button
+                    disabled={downloading !== null || invalid}
+                    onClick={() => void handleDownload("svg")}
+                    size="sm"
+                    type="button"
+                    variant="outline"
+                  >
+                    <Download aria-hidden="true" className="size-3.5" />
+                    {t("demo.data.qrCodeDownloadSvg")}
+                  </Button>
+                </div>
+              </div>
+            );
+          }}
+          stageMeta={({ model }) =>
+            `${t(QR_EYE_LABELS[model.eyeStyle])} · ${t(QR_DOT_LABELS[model.dotStyle])} · ${
+              model.dotFusion ? t("demo.data.qrCodeFusionMerged") : t("demo.data.qrCodeFusionSeparate")
+            }`
+          }
+          toProps={toQrProps}
+          validate={(m) => (inspectQrEncoding(m).valid ? undefined : t("demo.data.qrCodeInvalid"))}
+          wrapStage={(children) => <LightboxRoot className="h-full">{children}</LightboxRoot>}
+        />
       }
-      toProps={toQrProps}
-      validate={(m) => (inspectQrEncoding(m).valid ? undefined : t("demo.data.qrCodeInvalid"))}
-      wrapStage={(children) => <LightboxRoot className="h-full">{children}</LightboxRoot>}
     />
   );
 }

@@ -499,4 +499,113 @@ export const zhDisplay = {
   "demo.data.snippetLongHtml":
     "温暖纸感始于<strong>不透明的棉纸底色</strong>与在每种主题下都清晰的墨色文字。<code>CHIP</code> 碎片让标签保持统一节奏，和纸胶带只压在需要固定的位置——不切入正文阅读区，不把动画耗在昂贵的滤镜过渡上，也不让外来界面质感混入纸张肌理。",
   "demo.data.snippetShortHtml": "简短的内联片段，两行以内即可完整呈现。",
+  "demo.data.qrCodeDocWhen":
+    "使用 QRCode 把 URL、短文本或 Wi-Fi 载荷编码为使用家族令牌的纯矢量二维码符号。组件通过 uqr 在内存中同步编码，零网络请求，并把数据模块、定位眼、校正十字和嵌入图标绘制在同一个 SVG 内。通用扫码场景优先用短 URL；需要点击放大查看矢量细节时，给 QRCode 传 lightbox 并在外层包一个 LightboxRoot。",
+  "demo.data.qrCodeDocStyleSquare":
+    "组件默认外观：方形点阵原语加液态融合、直角锐利定位环、棉纸底墨色模块配琥珀/松绿点缀几何。是印刷与屏幕最稳妥的起点。",
+  "demo.data.qrCodeDocStyleRounded":
+    "dotStyle 与 eyeStyle 同为 rounded 且 dotFusion 为 true，同时把 alignmentColor 切到 --accent，让定位环、校正十字与琥珀点线融进同一暖金家族。",
+  "demo.data.qrCodeDocStyleCircle":
+    "dotStyle 与 eyeStyle 为 circle 且 dotFusion 为 false：独立圆形墨点之间留出黄金分割间隙。视觉辨识度强，但最终印刷尺寸务必用真机扫码验证。",
+  "demo.data.qrCodeDocStyleCenter":
+    "中心徽标使用预留整模块口袋与 1/φ² 净空环——绝不是把贴纸直接盖在模块上。省略 ecc 时纠错等级自动从 M（15%）升到 H（30%）。",
+  "demo.data.qrCodeDocStyleCorners":
+    "cornerIcon 图标画在定位眼内核的 2.3 模块方盒内，外环与内核模块完整保留。深色定位眼建议搭配纸色图标并设 strokeWidth 3，让细线条清晰可读。",
+  "demo.data.qrCodeDocStyleWifi":
+    "用 @hezhijie0327/zjdesign 导出的 wifiQrValue 生成 value（WIFI:T:WPA;S:...;P:...;;），自动处理 ZXing 转义与 WPA3 过渡字段。Wi-Fi 字符串更长，version 建议保持自动。",
+  "demo.data.qrCodeDocPropValue":
+    "uqr 编码的载荷字符串（文本、URL 或 wifiQrValue(...) 返回值）。空字符串合法（编码为 V1）。若载荷超出当前纠错等级下 V40 的最大容量，uqr 自动编码会在 React 渲染期间抛错——请限制输入长度或挂载前校验（本页 Workbench 的 validate 守卫会显示行内错误而不挂载超限 QRCode）。",
+  "demo.data.qrCodeDocPropSize":
+    "SVG 的固有 width 与 height 属性（px；viewBox 始终以模块为单位，矢量缩放无损）。lightbox 为 false 时 className 在 shrink-0 之后合并到 svg 上，CSS 尺寸工具类会覆盖 size 属性；lightbox 为 true 时 svg 固定为 block size-full 并填满外层 span——此时最终显示尺寸由外层盒子的布局（className 或 aspect-square 父容器）决定。",
+  "demo.data.qrCodeDocPropMargin":
+    "在 uqr 自带的 1 模块边框之外，每条边额外增加的静区模块数：实际单侧静区 = margin + 1 模块，viewBox 总边长 = (19 + 4·version) + 2·margin。默认 margin 3 正好得到 ISO 最低 4 模块静区（Workbench 底部 QZ 读数即 margin + 1）；即使 margin 0 也仍保留 1 模块。bg 背景矩形会铺满整个静区，排版时切勿裁掉静区。",
+  "demo.data.qrCodeDocPropColor":
+    "数据、格式/版本、时序及功能模块的填充色。它不会改动定位眼（eyeColor）或校正十字（alignmentColor）——后两者仍保留各自的琥珀色与松绿默认色，除非显式设置。建议搭配浅色 bg 使用高对比深色墨。",
+  "demo.data.qrCodeDocPropBg":
+    "铺满整个 viewBox 的底色矩形（覆盖模块间隙、静区以及中心徽标净空区），同时也是 iconBadgeBg ?? bg 的中心徽标默认底色。使用 var(--paper) 或 var(--surface) 等令牌变量可随主题档位切换；请保持底色不透明并与 color、eyeColor 保持足够明度差。",
+  "demo.data.qrCodeDocPropEcc":
+    "纠错等级 L（7%）、M（15%）、Q（25%）或 H（30%）。省略（undefined）时按条件解析：当 icon !== undefined 或 cornerIcon !== undefined 时取 H，否则取 M。显式传入任意等级始终优先（即使带了中心图标）。Workbench 的 QR_DEFAULTS.ecc 使用仅 UI 层的 auto，toQrProps 会把它映射为 undefined——切勿把字符串 auto 传给 QRCode。",
+  "demo.data.qrCodeDocPropVersion":
+    "请求的符号版本 1–40（纯净模块边长 = 17 + 4·version）。只要传了 version，组件就先按 minVersion = maxVersion = version 尝试编码；一旦 uqr 抛错（该版本与纠错等级下容量不足，或版本数值非法），会捕获并回退到相同有效 ECC 下的自动版本。因此代码里的请求版本可能不同于实际渲染版本——可通过 (uqr.size − 19) / 4 或 Workbench 底部 V 读数查看实际版本。传 undefined 表示纯自动。",
+  "demo.data.qrCodeDocPropDotStyle":
+    "数据、格式/版本与时序模块的基础点形原语，也决定校正十字的角部语言（alignmentPathD(dotStyle)）。几何尺寸源自 φ（点缩放 1/√φ ≈ 0.786 模块，面积比 1/φ ≈ 61.8%）。组件默认是 square，而 Workbench 工作室初始模型是 rounded（dotAuto 开启时手动选点前 dotStyle 跟随 eyeStyle——纯 UI 便利行为，组件各属性彼此独立）。",
+  "demo.data.qrCodeDocPropDotFusion":
+    "true 时相邻墨点用 G1 相切的凹颈水滴桥液态融合（桥腰宽 1/φ 模块）；单个点自身的轮廓与尺寸从不改变——融合只添加相邻连接桥。false 绘制彼此独立的墨点。数据、格式与时序模块统一采用这一融合方式。",
+  "demo.data.qrCodeDocPropEyeStyle":
+    "定位眼外环形状（finderPathD(eyeStyle)，以 evenodd 规则填充）。square 还会给三个定位环路径加上 shapeRendering=crispEdges，保证像素级锐利边缘。无论 cornerPositions 传什么，三个定位环始终绘制在左上、右上、左下；cornerPositions 只决定哪些定位眼接收 cornerIcon。",
+  "demo.data.qrCodeDocPropEyeColor":
+    "定位环填充色——默认是琥珀色 var(--accent)，而不是 color。它也是 cornerIcon 图标背后的内核底色，因此角上图标的颜色必须与 eyeColor 形成对比（例如在 var(--ink) 深色定位眼上放 var(--paper) 纸色图标）。做单色二维码时请把 eyeColor 设为与 color 一致。",
+  "demo.data.qrCodeDocPropAlignmentColor":
+    "校正十字填充色——默认是松绿色 var(--ok)，与 color、eyeColor 相互独立。十字保持 ISO 1:1:1:1:1 横竖线序并使用 dotStyle 的角部语言，位于中心图标口袋净空区内的十字会被省略。单色输出请显式设为与 color 相同：与 iconBadgeBg 不同，本工作台的颜色选择器不会把 alignmentColor 自动跟随改写为 color。",
+  "demo.data.qrCodeDocPropIcon":
+    "中心徽标：按 φ 比例绘制的背板叠加在预留净空口袋上。与背板及 1/φ² 模块光晕相交的整模块在生成路径前就被省略（绝不是直接盖上去），同时自动 ecc 从 M 升至 H。禁用请传 undefined 而不是 null：icon={null} 仍满足 icon !== undefined，会清出口袋、切到 H 并画出一个没有字形的空背板。图标绘制在 <g color=var(--accent)> 内，字形盒宽为 badgeSide/√φ。",
+  "demo.data.qrCodeDocPropCornerIcon":
+    "画在指定定位眼内核中心的图标，统一放在 2.3 模块方盒中（CORNER_ICON_BOX）——定位外环与内核模块全部保留、不做裁切。由于图标叠在 eyeColor 内核之上，请给图标显式传入对比色（如深色眼配 color=var(--paper)），Lucide 线条图标建议 strokeWidth={3}；cornerIcon 外层没有 color=var(--accent) 的 g 包裹，currentColor 否则会继承页面文字颜色。传入 cornerIcon 同样会触发自动 ecc H。",
+  "demo.data.qrCodeDocPropCornerPositions":
+    "决定哪些定位眼绘制 cornerIcon：undefined（默认）表示按 QRCODE_CORNER_POSITIONS 顺序的全部三个位置（topLeft、topRight、bottomLeft）。可传 1 或 2 个位置的子集，或传 [] 不画任何角上图标。它只过滤 cornerIcon 的绘制——三个定位环与 eyeColor 照常全部绘制。不存在 bottomRight 位置，因为二维码只有三个定位眼。",
+  "demo.data.qrCodeDocPropIconShape":
+    "中心背板形状：circle（默认）或 roundedSquare——1:1 黄金圆角方形，圆角半径为 badgeSide/(2φ)。两种形状的背板边长都是 pureModules/(2φ²)（约占纯净符号边长的 19.1%）。仅在 icon 有定义时影响渲染。Workbench 模型默认 iconShape 为 roundedSquare，而组件默认为 circle。",
+  "demo.data.qrCodeDocPropIconBadgeBg":
+    "中心图标背后的背板填充色——省略或传 undefined 时按 iconBadgeBg ?? bg 解析，使背板自动匹配当前符号底色（PosterShareSheet 的海报源覆盖 bg 时正是依赖这一默认）。传 transparent 可不画背板填充，同时保留整模块净空口袋与光晕。在 Workbench 中点击 Inherit（继承）会把 iconBadgeBg 重置为 undefined 从而继续跟随后续 bg 改动；手动选色则写入显式值、与 bg 解耦。",
+  "demo.data.qrCodeDocPropLightbox":
+    "把当前二维码标记给外层 LightboxRoot 画廊。为 true 时，QRCode 用 <span data-zjs-figure role=group aria-label={value} className=cursor-zoom-in…> 包裹 svg，点击通过事件委托交给共享的矢量缩放查看器。它自身并不挂载弹窗——外层没有 LightboxRoot 时点击不会有特殊行为。开启后 className 落在该 span 上，svg 固定为 block size-full。本页 Workbench 的 wrapStage 把 Stage 和 4 个画廊标本包在同一个 LightboxRoot 中（Stage 打开时是第 1 / 5 项）。",
+  "demo.data.qrCodeDocPropClassName":
+    "通过 cn() 应用到承载元素的布局类：lightbox 为 false 时合并到 svg 上（在 shrink-0 之后，Tailwind 尺寸类会覆盖 width/height 属性）；lightbox 为 true 时落在包裹 span 上（inline-flex max-w-full cursor-zoom-in）。保持容器为正方形（如 size-32 或 aspect-square w-full），避免 viewBox 出现留白边。",
+  "demo.data.qrCodeDocInheritInterface":
+    "QRCodeProps 是独立接口（不继承 SVGAttributes 或 HTMLAttributes）：只接收并处理这 19 个属性——id、style、onClick、role 和 data-* 等属性不会透传到 svg 或外层 span。需要事件监听或自定义 data 钩子时请在外层包一个 div 或交互控件。svg 自身固定带 role=img，aria-label 取自包内 i18n 的 qrcode.label（英文 QR code、中文 二维码，可通过包内 LocaleProvider 切换）。",
+  "demo.data.qrCodeDocInheritTextColor":
+    "SVG 文字色（currentColor）继承模式：中心图标外层包着 <g color=var(--accent)>，因此 Lucide 描边（stroke=currentColor）和 Simple Icons 填充（fill=currentColor）在图标未自设 color 或 fill 属性时会自动继承琥珀色。而 cornerIcon 外层刻意没有这层包裹——它的 currentColor 来自周围 CSS 文字色，所以给 cornerIcon 传显式 color。",
+  "demo.data.qrCodeDocInheritBadgeBg":
+    "背板底色继承与显式覆盖：QRCode 内部计算 badgeBg = iconBadgeBg ?? bg，省略 iconBadgeBg 即可让背板始终贴合当前 bg。Workbench 中 iconBadgeBg 的 f.color 配置了 allowInherit: true 与 inheritValue 预览 model.bg，且 toQrProps 在 undefined 时省略该键，保证 Stage 属性与代码片段一致。相比之下 alignmentColor 的 allowInherit 为 false、模型默认固定为 var(--ok)；而 dotAuto 只同步 dotStyle 与 eyeStyle，从不动颜色。",
+  "demo.data.qrCodeDocInheritSvg":
+    "纯 SVG 组合（绝不用 foreignObject）：svgIconGroup 通过 cloneElement 把合法的元素子节点改为 width=24、height=24，再放进 <g transform=translate(...) scale(box/24)> 内缩放。如果传纯文本或非元素 ReactNode，不会按图标盒缩放——请始终传 24×24 viewBox 的 SVG 图标组件（Lucide 或品牌图标）。所有内容都在同一个根 svg 内，LightboxRoot 克隆和 PNG/SVG 导出都能完整保留图标，既不会污染画布，也不会把微小 HTML 栅格化出锯齿。",
+  "demo.data.qrCodeDocBehAutoEcc":
+    "有图标时的自动 M 与 H：eccLevel = ecc ?? (icon !== undefined || cornerIcon !== undefined ? H : M)。只要传入中心图标（会挖去部分模块）或传入 cornerIcon（哪怕 cornerPositions={[]} 一个角都不画），只要满足 !== undefined 就会把自动 ECC 从 M 提到 H。显式传 ecc=M 并配大图标仍强制 M、降低纠错余量；除非必须对齐外部固定规范，否则保持 ecc 省略即可。",
+  "demo.data.qrCodeDocBehVersionFallback":
+    "请求版本与实际版本：传 version={v} 时，QRCode 先尝试 encode(value, { ecc, minVersion: v, maxVersion: v })，捕获任何异常后重试 encode(value, { ecc })。实例：value=https://www.zhijie.online、带中心图标（自动 H）且 version={1} 时，会从请求的 V1 回退到实际的 V4——margin 默认 3 时 viewBox 边长为 (19 + 4·4) + 2·3 = 41。代码片段保留请求的 version={1}，而 Workbench 底部 V 读数与 inspectQrEncoding(model).actualVersion 根据 matrixSize = 19 + 4·v 报告真实渲染版本。",
+  "demo.data.qrCodeDocBehQuietZone":
+    "静区尺寸与坐标推导：uqr 返回矩阵尺寸 19 + 4·version（纯净符号 17 + 4·version 加每边 1 模块边框，边框位于 uqr cells 下标 0 处）。QRCode 在每边再外加 margin 个模块，所以单侧静区 = margin + 1，定位环起点落在 viewBox 坐标 margin + 1。请保持 margin >= 3 满足 ISO 规范，切勿把边框、角标或文字压进静区，并记住 bg 会铺满整块边距区域。",
+  "demo.data.qrCodeDocBehMonochrome":
+    "单色输出要点：三组几何分别由三个独立墨水通道填充——color（数据/功能模块路径）、eyeColor（三条定位环路径）和 alignmentColor（校正十字组）。只改 color 会留下琥珀色定位眼和松绿十字。单黑或黑白印刷请把三者设为同一个深色令牌，并搭配浅色不透明 bg（如上方单色示例与 ShareSheet/PosterShareSheet 内部固定印刷四元组的做法）。印刷或未经实测的扫码环境避免用深底浅码反白方案。",
+  "demo.data.qrCodeDocBehLightbox":
+    "Lightbox 画廊组合方式：带 lightbox 的 QRCode 只添加 data-zjs-figure 标记与分组标签——必须由外层共同祖先渲染 <LightboxRoot>（来自 @hezhijie0327/zjdesign）才能在点击委托中打开查看器。同一个 LightboxRoot 内的所有 lightbox 二维码会组成一个连续序列，这正是 Workbench 的 wrapStage 把 Stage 与 4 个画廊标本一起包进 h-full LightboxRoot 的原因：吸顶 Stage 保持完整高度的包含块，5 张图作为一个画廊连续缩放（Stage 为 1 / 5）。除非你想要每张图各自独立弹窗，否则不要给每项单独包一层 LightboxRoot。",
+  "demo.data.qrCodeDocBehWifi":
+    "用 wifiQrValue 构造 Wi-Fi 载荷：从 @hezhijie0327/zjdesign 导入 wifiQrValue，把返回字符串传给 value。encryption 默认在密码非空时为 WPA2/WPA3、为空时为 nopass；个人 WPA 模式输出 T:WPA 及 WPA3 R: 十六进制过渡位图，nopass 省略 T 和 P，企业 *-EAP 模式输出 E、A、I、P、PH2、D 字段。字段采用 ZXing 反斜杠转义（反斜杠、分号、逗号、冒号、双引号）而非百分号编码，因此在遇到这些特殊字符或非 ASCII 字符时与百分号解码扫描器存在差异。iOS/Android 原生相机通常也不会直接扫码加入 802.1X 企业网。切勿把 Wi-Fi 密码写入 URL hash 或查询参数——Workbench 只把它们保存在本地模型状态中。",
+  "demo.data.qrCodeDocBehCapacity":
+    "同步容量上限与错误收容：编码在 useMemo 中针对 [value, eccLevel, version] 同步执行。超过 V40 容量时 uqr 抛出 Data too long（ASCII 字节数上限约为 L 2953、M 2331、Q 1663、H 1273）。只有指定版本的那一次尝试包在 try/catch 里——如果连自动版本回退也超限，异常会直接从渲染阶段抛出。请限制用户输入长度、结合图标遮挡需求谨慎调低 ecc，或用 React 错误边界包裹 QRCode（Workbench 的 Stage validate 与 StageBoundary 已为工作室模型做好了这层保护）。",
+  "demo.data.qrCodeDocMatSummary":
+    "QRCode 只在一个不透明底色矩形内绘制平涂令牌色——自身不带任何渐变、模糊或指针追光。材质质感来自浅色纸面底与深色令牌墨的搭配，以及把二维码放在不透明纸感承载卡上，让静区对比度处处均匀。",
+  "demo.data.qrCodeDocMatGround":
+    "var(--paper)（默认）与 var(--surface) 是为内容设计的棉纸/象牙白不透明令牌底色。避免在照片、玻璃浮窗或纹理壁纸之上使用半透明或透明 bg：模块与静区需要稳定不透明的底才能保证相机对焦与二值化识别。",
+  "demo.data.qrCodeDocMatInks":
+    "默认三色组合（color var(--ink)、eyeColor var(--accent)、alignmentColor var(--ok)）会随浅色、深色、纯黑档位自动重解析，在暗色纸面上也自然协调。若把二维码放在 var(--accent-soft) 等有色浅底上，请检查对比度并优先给数据模块用 --ink 或 --accent-strong，不要用浅色调。",
+  "demo.data.qrCodeDocMatHostCard":
+    "外层承载卡负责纸面立体感与柔和漫射光，使用 PAPER_CARD 或 CARD（paper-optics 的 background-image 落在宿主卡片元素上，绝不在 SVG 内部），让 QRCode 自身的底色矩形保持平涂。带 backdrop 模糊的玻璃卡会让模糊背景渗入静区，不建议作为可扫码二维码的底衬。",
+  "demo.data.qrCodeDocMatPrintSource":
+    "屏幕令牌与画布印刷底色的区别：离屏 <canvas> 绘制时无法自行解析 CSS var() 颜色。因此 ShareSheet 与 PosterShareSheet 都会额外渲染一个隐藏的固定印刷源二维码，把 color、eyeColor、alignmentColor 和 bg 全部钉死为 QR_INK 与 QR_BG（海报源还包在 theme-light 中，让图标的 --accent 解析为印刷琥珀色而非暗色档黄色），再把它的 svg 序列化进画布合成。Workbench 自带的 Download SVG/PNG 则会通过 serializeSvgForExport 内联计算后的颜色。",
+  "demo.data.qrCodeDocMatFragmentNote":
+    "这些片段用于装饰包裹 QRCode 的外层纸感卡片（从 @hezhijie0327/zjdesign/styles 导入并用 cn(FRAGMENT, layoutClasses) 组合）；QRCode 自身使用 SVG fill 属性绘制，不引用样式片段。屏幕展示请不要给二维码属性传写死的十六进制色值——固定印刷色字面量只留给送往 canvas 合成的海报源。",
+  "demo.data.qrCodeDocRelBarcode":
+    "一维线性条码兄弟组件：同样使用纯矢量 SVG、令牌底色、lightbox 委托和琥珀色点缀（guardColor 默认 var(--accent)，类似 QRCode 的 eyeColor；可读文字 textColor 默认跟随 color）。SKU、ISBN 或仅支持一维码的收银扫描枪选 Barcode；URL、Wi-Fi 与高信息密度场景选 QRCode。",
+  "demo.data.qrCodeDocRelShareSheet":
+    "内建组合 QRCode 的分享卡片：同时渲染一个随主题的预览二维码，以及一个隐藏的 sr-only 固定印刷源二维码（color、eyeColor、alignmentColor 统一为 QR_BG 底上的 QR_INK），把它的 svg 画进画布分享图，并附带系统分享、复制链接与保存 PNG。需要完整分享卡工作流时直接用它，不必手写 QRCode 加 canvas 合成。",
+  "demo.data.qrCodeDocRelPosterShare":
+    "基于 QRCode 的海报合成弹层：同时渲染主题预览二维码与包在 theme-light 里的隐藏固定印刷源供画布导出，并支持传入 qrProps（Partial<QRCodeProps>）同时作用到两个面。value 与 size 由组件受控，海报源的 bg/color/eyeColor/alignmentColor 固定为印刷色；只要 qrProps 未显式传 iconBadgeBg，就通过 QRCode 默认回退匹配各自面的 bg。",
+  "demo.data.qrCodeDocRelColorPicker":
+    "本 Workbench 用于 color、bg、eyeColor、alignmentColor 和 iconBadgeBg 的令牌色板选择器。选用令牌色板（var(--ink)、var(--paper)、var(--accent) 等）能让二维码在各主题下保持家族色；注意只有 iconBadgeBg 带 Inherit 按钮（undefined 表示跟随 bg），其余颜色字段保存的都是显式值。",
+  "demo.data.qrCodeDocExampleShapesTitle": "令牌默认与点阵/定位眼造型",
+  "demo.data.qrCodeDocExampleShapesWhy":
+    "第一张码只传了 value——其余属性全部回落到组件默认值（square 融合、size 128、margin 3、--paper 底上的 --ink 模块配 --accent 定位眼与 --ok 十字）。后两张展示统一的琥珀圆角风格（alignmentColor 同步到 --accent）以及通过 dotFusion={false} 得到的独立圆点。",
+  "demo.data.qrCodeDocExampleMonoTitle": "印刷与纯单色",
+  "demo.data.qrCodeDocExampleMonoWhy":
+    "单色印刷必须同时设置三个墨水属性（color、eyeColor、alignmentColor）——漏掉 eyeColor 和 alignmentColor 就会留下琥珀色与松绿痕迹。保持 bg 为 var(--paper)、margin 为 3（默认 4 模块 ISO 静区）；第二张示例展示 dotFusion={false} 方点配合 margin={4}（5 模块静区），让纹理纸面上的识别余量更充足。",
+  "demo.data.qrCodeDocExampleCenterIconTitle": "中心品牌图标与背板底色",
+  "demo.data.qrCodeDocExampleCenterIconWhy":
+    "iconShape=roundedSquare 搭配显式 iconBadgeBg 得到纸色黄金圆角背板，icon={<Link2 color=…>} 显式固定字形颜色。第二张圆形背板传 iconBadgeBg=transparent 不画背板填充但保留模块净空口袋，并且 <Coffee /> 不传 color，让它的 currentColor 描边从背板外层 color 组继承琥珀色。两者都省略 ecc，由自动 H 保护口袋周边模块。",
+  "demo.data.qrCodeDocExampleCornerIconsTitle": "定位眼内核图标",
+  "demo.data.qrCodeDocExampleCornerIconsWhy":
+    "cornerIcon 放在定位眼 2.3 模块内核中——在 eyeColor=var(--ink) 深色定位眼上配 color=var(--paper) 与 strokeWidth={3}，小模块尺寸下依然清晰。省略 cornerPositions 装饰全部三个定位眼（第一张）；传 cornerPositions={['topLeft']} 只装饰左上定位眼（第二张），同时三个定位环完整保留。",
+  "demo.data.qrCodeDocExampleWifiTitle": "Wi-Fi 联网载荷",
+  "demo.data.qrCodeDocExampleWifiWhy":
+    "用从 @hezhijie0327/zjdesign 导入的 wifiQrValue 生成 value，而不是手工拼接 WIFI: 字符串——特殊字符自动反斜杠转义，加密字段遵循 WPA3 配置档。WPA2/WPA3 个人模式输出 T:WPA 与密码；encryption 'nopass' 输出干净的不含 T 和 P 的开放网络载荷。",
 } satisfies Partial<Record<StringKey, string>>;
