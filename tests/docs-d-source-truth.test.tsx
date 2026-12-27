@@ -168,16 +168,15 @@ describe("2. Dossier icons: optional override map over DEFAULT_ICONS (SiGithub/S
   it("states optional override and built-in SiGithub/SiWechat in EN/ZH, never requiring host github icon", () => {
     const en = enOf(K.dossierIcons);
     const zh = zhOf(K.dossierIcons);
-    for (const token of [
-      "DEFAULT_ICONS",
-      "SiGithub",
-      "SiWechat",
-      "@icons-pack/react-simple-icons",
-      "lucide-react",
-      "??",
-    ]) {
+    for (const token of ["DEFAULT_ICONS", "SiGithub", "SiWechat", "simple-icons", "lucide-react", "??"]) {
       expect(en).toContain(token);
       expect(zh).toContain(token);
+    }
+    expect(en).toContain("simple-icons brand package");
+    expect(zh).toContain("simple-icons 品牌图标包");
+    for (const text of [en, zh]) {
+      expect(text).not.toContain("@icons-pack");
+      expect(text).not.toContain("react-simple-icons");
     }
     expect(en).toContain("do NOT need to supply github or wechat");
     expect(zh).toContain("无需传入 github 或 wechat 图标");
@@ -519,7 +518,9 @@ describe("Catalog parity, i18n hygiene and generated Markdown checks for all six
     const dossierMd = serializeCuratedSections(dossierSheetViewDocData);
     expect(dossierMd).toContain("SiGithub");
     expect(dossierMd).toContain("SiWechat");
-    expect(dossierMd).toContain("@icons-pack/react-simple-icons");
+    expect(dossierMd).toContain("simple-icons brand package");
+    expect(dossierMd).not.toContain("@icons-pack");
+    expect(dossierMd).not.toContain("react-simple-icons");
 
     const tipMd = serializeCuratedSections(tooltipDocData);
     expect(tipMd).toContain("only delays bubble unmount");
@@ -571,7 +572,9 @@ describe("Catalog parity, i18n hygiene and generated Markdown checks for all six
     const dossier = byRoute("feedback/dossier");
     expect(dossier).toContain("SiGithub");
     expect(dossier).toContain("SiWechat");
-    expect(dossier).toContain("@icons-pack/react-simple-icons");
+    expect(dossier).toContain("simple-icons brand package");
+    expect(dossier).not.toContain("@icons-pack");
+    expect(dossier).not.toContain("react-simple-icons");
     expect(dossier).toContain("do NOT need to supply github or wechat");
 
     const tip = byRoute("controls/tooltip");
@@ -603,6 +606,8 @@ describe("Catalog parity, i18n hygiene and generated Markdown checks for all six
       "stroke dashoffset animates the tick",
       "if (!visibleRef.current) return",
       "controls autoRotate toggled off during drag",
+      "@icons-pack",
+      "react-simple-icons",
       "demo.docsD.",
     ]) {
       expect(allSix, `generated Markdown contains stale claim: ${stale}`).not.toContain(stale);

@@ -435,7 +435,7 @@ export const zhDocsD = {
   "demo.docsD.dossier.propFallbackName":
     "必填兜底姓名：当 letterhead.name 为空字符串等假值时使用（`name = letterhead.name || fallbackName`——用 || 判断空值，非空 name 优先）。渲染在 font-serif text-3xl font-bold 的 `<h1>` 中。",
   "demo.docsD.dossier.propIcons":
-    "可选的按名覆盖图标映射：Partial<Record<DossierIconName, ComponentType<{ className?: string; 'aria-hidden'?: 'true' }>>>，通过 icons?.[name] ?? DEFAULT_ICONS[name] 逐项覆盖内置默认表（某项为 undefined 时回退到默认图标）。12 个 DossierIconName 名称全部内置默认值：10 个来自 lucide-react 的图标（cake、briefcase、graduation-cap、map-pin、calendar-clock、house、flag、phone、mail、message-circle），外加从 @icons-pack/react-simple-icons 导入的品牌标记 github: SiGithub 与 wechat: SiWechat。宿主无需传入 github 或 wechat 图标即可正常渲染——icons 仅用于覆盖某个具体图标（本页 Playground 的自定义 SVG 是可选覆盖演示，并非必填要求）。",
+    "可选的按名覆盖图标映射：Partial<Record<DossierIconName, ComponentType<{ className?: string; 'aria-hidden'?: 'true' }>>>，通过 icons?.[name] ?? DEFAULT_ICONS[name] 逐项覆盖内置默认表（某项为 undefined 时回退到默认图标）。12 个 DossierIconName 名称全部内置默认值：10 个来自 lucide-react 的图标（cake、briefcase、graduation-cap、map-pin、calendar-clock、house、flag、phone、mail、message-circle），外加由 simple-icons 品牌图标包内置提供的品牌标记 github: SiGithub 与 wechat: SiWechat。宿主无需传入 github 或 wechat 图标即可正常渲染——icons 仅用于覆盖某个具体图标（本页 Playground 的自定义 SVG 是可选覆盖演示，并非必填要求）。",
   "demo.docsD.dossier.propPostmark":
     "可选落款日期字符串（如 '2026.06'）。为真时在文末渲染 `<footer>` 内含 Postmark 邮戳：`decorative={false}` 使其在屏幕上对读屏可读（不输出 aria-hidden），但 Postmark 自带 `zjs-print-hide` 类使其在打印纸上隐藏。省略 postmark 则整个 `<footer>` 不渲染。",
   "demo.docsD.dossier.propPostmarkLabel":

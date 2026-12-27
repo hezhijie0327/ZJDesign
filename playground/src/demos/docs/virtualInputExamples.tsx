@@ -171,11 +171,11 @@ export const touchpadExamples: readonly DemoDocExample[] = [
     id: "touchpad-bare-log",
     titleKey: "demo.docsB.tpadExTitle",
     rationaleKey: "demo.docsB.tpadExWhy",
-    filename: "TouchpadBareEventLog.tsx",
+    filename: "VirtualInputTouchpadLog.tsx",
     code: `import { Touchpad } from "@hezhijie0327/zjdesign/touchpad";
 import { useState } from "react";
 
-export function TouchpadBareEventLog() {
+export function VirtualInputTouchpadLog() {
   const [events, setEvents] = useState<string[]>([]);
   return (
     <div className="w-full max-w-md space-y-3">
