@@ -42,6 +42,21 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import {
+  actionDockDocData,
+  chipActionsDocData,
+  formDialogDocData,
+  panelHeaderDocData,
+  timePickerDocData,
+} from "./docs/controlsExtraDocData.ts";
+import {
+  actionDockExamples,
+  chipActionsExamples,
+  formDialogExamples,
+  panelHeaderExamples,
+  timePickerExamples,
+} from "./docs/controlsExtraExamples.tsx";
 import { DemoCard, DemoRow, VariantGrid } from "./shared.tsx";
 
 const useDemoT = () => useT().t as unknown as (key: string) => string;
@@ -66,7 +81,7 @@ const SCROLL_ROWS = [
 const HEAD_TAGS = ["TypeScript", "React 19", "Tailwind v4", "Biome"];
 const EXTRA_TAGS = ["WebCrypto", "Canvas 2D", "ProseMirror", "Vitest"];
 
-export function TimePickerShowcaseDemo() {
+function TimePickerShowcaseDemoContent() {
   const t = useDemoT();
   const [controlled, setControlled] = useState("09:30");
   const [stepValue, setStepValue] = useState("");
@@ -140,7 +155,7 @@ export function TimePickerShowcaseDemo() {
   );
 }
 
-export function FormDialogShowcaseDemo() {
+function FormDialogShowcaseDemoContent() {
   const t = useDemoT();
   const nameId = useId();
   const notesId = useId();
@@ -301,7 +316,7 @@ export function FormDialogShowcaseDemo() {
 
 type PanelKey = "appearance" | "notifications" | "shortcuts";
 
-export function ActionDockShowcaseDemo() {
+function ActionDockShowcaseDemoContent() {
   const t = useDemoT();
   const [toggleKey, setToggleKey] = useState<string | null>("grid");
   const [panelState, setPanelState] = useState<{ open: boolean; key: PanelKey }>({ open: true, key: "appearance" });
@@ -500,7 +515,7 @@ export function ActionDockShowcaseDemo() {
   );
 }
 
-export function PanelHeaderShowcaseDemo() {
+function PanelHeaderShowcaseDemoContent() {
   const t = useDemoT();
   const zjT = useZjT();
   const { lang, setPref } = useT();
@@ -662,7 +677,7 @@ export function PanelHeaderShowcaseDemo() {
   );
 }
 
-export function ChipActionsShowcaseDemo() {
+function ChipActionsShowcaseDemoContent() {
   const t = useDemoT();
   const [copyFeedback, setCopyFeedback] = useState<"toast" | "swap">("toast");
   const [capExpanded, setCapExpanded] = useState(false);
@@ -894,5 +909,35 @@ export function ChipActionsShowcaseDemo() {
         </DemoCard>
       </section>
     </div>
+  );
+}
+
+export function TimePickerShowcaseDemo() {
+  return (
+    <DemoDoc data={timePickerDocData} examples={timePickerExamples} playground={<TimePickerShowcaseDemoContent />} />
+  );
+}
+
+export function FormDialogShowcaseDemo() {
+  return (
+    <DemoDoc data={formDialogDocData} examples={formDialogExamples} playground={<FormDialogShowcaseDemoContent />} />
+  );
+}
+
+export function ActionDockShowcaseDemo() {
+  return (
+    <DemoDoc data={actionDockDocData} examples={actionDockExamples} playground={<ActionDockShowcaseDemoContent />} />
+  );
+}
+
+export function PanelHeaderShowcaseDemo() {
+  return (
+    <DemoDoc data={panelHeaderDocData} examples={panelHeaderExamples} playground={<PanelHeaderShowcaseDemoContent />} />
+  );
+}
+
+export function ChipActionsShowcaseDemo() {
+  return (
+    <DemoDoc data={chipActionsDocData} examples={chipActionsExamples} playground={<ChipActionsShowcaseDemoContent />} />
   );
 }
