@@ -14,6 +14,9 @@ import {
 import { ChevronUp, Compass, Gauge, Layers } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import { backToTopDocData, chassisDocData, footerDocData, pageFrameDocData } from "./docs/layoutDocData.ts";
+import { footerExamples, pageFrameExamples } from "./docs/layoutExamples.tsx";
 import { CodeSnippet, DemoCard, DemoRow } from "./shared.tsx";
 
 /** The ladder floor by floor. A chip lights once the viewport reaches its
@@ -32,7 +35,7 @@ const LADDER = [
   { lit: "4xl:bg-accent-strong 4xl:text-accent-contrast", tier: "4xl" },
 ] as const;
 
-export function BackToTopDemo() {
+function BackToTopDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -51,7 +54,7 @@ export function BackToTopDemo() {
   );
 }
 
-export function FooterDemo() {
+function FooterDemoContent() {
   return (
     <DemoCard>
       <div className="space-y-4">
@@ -98,7 +101,7 @@ function TocSpecimen({ label, items }: { label: string; items: string[] }) {
  *  track and `--frame-measure` without ever affecting scrollWidth. The boxed
  *  shell then proves NavBar, PageFrame's end rail and Footer share exact content
  *  edges (Δ = 0px), and `width` buttons switch real reading/wide/full tracks. */
-export function FrameDemo() {
+function FrameDemoContent() {
   const { t } = useT();
   const shellRef = useRef<HTMLDivElement>(null);
   const measureProbeRef = useRef<HTMLDivElement>(null);
@@ -305,7 +308,7 @@ function PhiArtwork() {
  *  - Editorial: bounded reading measure + end-docked TOC rail (PageFrame / Reader)
  *  - Showcase: real HERO statement band + GRID_PHI composition preserving media ratio
  *  - Instrument: viewport / media-aspect-driven tool stage on a full or explicit frame track */
-export function ChassisDemo() {
+function ChassisDemoContent() {
   const { t } = useT();
   const [overlayOn, setOverlayOn] = useState(true);
 
@@ -469,4 +472,20 @@ export function ChassisDemo() {
       </section>
     </div>
   );
+}
+
+export function BackToTopDemo() {
+  return <DemoDoc data={backToTopDocData} playground={<BackToTopDemoContent />} />;
+}
+
+export function FooterDemo() {
+  return <DemoDoc data={footerDocData} examples={footerExamples} playground={<FooterDemoContent />} />;
+}
+
+export function FrameDemo() {
+  return <DemoDoc data={pageFrameDocData} examples={pageFrameExamples} playground={<FrameDemoContent />} />;
+}
+
+export function ChassisDemo() {
+  return <DemoDoc data={chassisDocData} playground={<ChassisDemoContent />} />;
 }
