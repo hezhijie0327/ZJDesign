@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { BookMarked, ExternalLink, History } from "lucide-react";
+import { resultHost } from "../../../lib/url.ts";
 import { cn } from "../../../styles/cn.ts";
 import { META, SURFACE_CELL } from "../../../styles/fragments.ts";
-import { resultHost } from "../../url.ts";
 import { SourceFavicon } from "../rowBase.tsx";
 import type { ToolView } from "../types.ts";
 

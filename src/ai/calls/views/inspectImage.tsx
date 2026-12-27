@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { ExternalLink, Eye } from "lucide-react";
+import { hostnameOf } from "../../../lib/url.ts";
 import { ImagePreviewCard } from "../../ImagePreviewCard.tsx";
 import type { AiTranslate } from "../../types.ts";
-import { hostnameOf } from "../../url.ts";
 import type { ToolView } from "../types.ts";
 
 /** The inspect_image body: shared `ImagePreviewCard` plate with origin host

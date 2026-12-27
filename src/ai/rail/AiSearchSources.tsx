@@ -47,6 +47,7 @@ import { Table } from "../../elements/Table/Table.tsx";
 import { useCapExpand } from "../../hooks/useCapExpand.ts";
 import { asAiTranslate, useZjT } from "../../i18n/context.tsx";
 import { formatDate, formatLength, formatScore } from "../../lib/format.ts";
+import { prettyPartsOf } from "../../lib/url.ts";
 import { escapeHtml } from "../../markdown/escapeHtml.ts";
 import { RunHeader } from "../../matter/run/RunHeader.tsx";
 import { AudioPlayer } from "../../media/AudioPlayer.tsx";
@@ -69,7 +70,6 @@ import {
 } from "../../styles/fragments.ts";
 import { categoryLabel } from "../categories.ts";
 import type { AiSearchSource } from "../types.ts";
-import { prettyPartsOf } from "../url.ts";
 
 /**
  * The AI Search sources section (Vane's MessageSources): a compact set of

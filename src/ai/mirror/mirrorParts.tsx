@@ -11,12 +11,12 @@ import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
 import { SearchBox } from "../../elements/SearchBox/SearchBox.tsx";
 import { useMotionAllowed } from "../../hooks/motion.ts";
 import { useZjT } from "../../i18n/context.tsx";
+import { hostnameOf } from "../../lib/url.ts";
 import { cn } from "../../styles/cn.ts";
 import { SCROLLBAR_NONE } from "../../styles/fragments.ts";
 import type { BrowserInputAction, BrowserInputFrame } from "../browserInput.ts";
 import { postBrowserInput, sessionViewport } from "../browserInput.ts";
 import type { AiSearchRun } from "../types.ts";
-import { hostnameOf } from "../url.ts";
 import { httpNavigationUrl } from "../urlSafety.ts";
 import { pageTabLabel } from "./pageTabs.ts";
 

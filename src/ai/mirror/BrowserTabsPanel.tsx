@@ -3,9 +3,9 @@
 import { ExternalLink, Globe, X } from "lucide-react";
 import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
 import { useZjT } from "../../i18n/context.tsx";
+import { hostnameOf } from "../../lib/url.ts";
 import { cn } from "../../styles/cn.ts";
 import { META } from "../../styles/fragments.ts";
-import { hostnameOf } from "../url.ts";
 import type { MirrorSend, MirrorView } from "./mirrorParts.tsx";
 import { BrowserToolbar } from "./mirrorParts.tsx";
 import { pageTabLabel } from "./pageTabs.ts";

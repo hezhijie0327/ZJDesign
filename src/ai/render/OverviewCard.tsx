@@ -9,6 +9,7 @@ import { CopyButton } from "../../elements/CopyButton/CopyButton.tsx";
 import { SearchBox } from "../../elements/SearchBox/SearchBox.tsx";
 import { useMotionAllowed } from "../../hooks/motion.ts";
 import { asAiTranslate, useZjT } from "../../i18n/context.tsx";
+import { buildAnswerMarkdown } from "../../lib/resultExport.ts";
 import { getLatestReasoningLine } from "../../lib/thinkLine.ts";
 import type { CallRowStatus } from "../../matter/run/CallRow.tsx";
 import { PingDot } from "../../matter/run/PingDot.tsx";
@@ -20,7 +21,6 @@ import { ALERT_DANGER, META_TOGGLE, PAPER_CARD, SHIMMER_TEXT } from "../../style
 import { TOOL_VIEWS } from "../calls/registry.ts";
 import { ToolCallRow } from "../calls/ToolCallRow.tsx";
 import { citeToLinks } from "../citations.ts";
-import { buildAnswerMarkdown } from "../export.ts";
 import type { AiHost } from "../host.ts";
 import type { AiSearchCall } from "../types.ts";
 import { AiRunFooter } from "./AiRunFooter.tsx";

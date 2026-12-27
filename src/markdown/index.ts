@@ -4,7 +4,7 @@ export { createStreamBlockCache, useIncrementalBlocks } from "./blockCache.ts";
 export type { StreamBlock } from "./blockSplit.ts";
 export { splitBlocks } from "./blockSplit.ts";
 export type { CodeCardProps } from "./CodeCard.tsx";
-export { CODE_LANGS, CodeCard } from "./CodeCard.tsx";
+export { CodeCard } from "./CodeCard.tsx";
 export { deckCallouts } from "./deckCallouts.ts";
 export { decodeEntities, escapeAttr, escapeHtml } from "./escapeHtml.ts";
 export type { GeoBlockProps } from "./GeoBlock.tsx";
@@ -55,6 +55,7 @@ export type { StreamingBlocksProps, StreamingMarkdownProps } from "./StreamingMa
 export { StreamingBlocks, StreamingMarkdown } from "./StreamingMarkdown.tsx";
 export type { CodeHighlighterOptions } from "./shiki.ts";
 export { createCodeHighlighter, SHIKI_DARK, SHIKI_LIGHT } from "./shiki.ts";
+export { CODE_LANGS } from "./shikiThemes.ts";
 export type { TocItem as SlugTocItem } from "./slug.ts";
 export { createHeadingSlugger, extractToc, rehypeHeadingIds, slugifyHeading, textOfNode } from "./slug.ts";
 export type { SmoothPreset } from "./smoothText.ts";

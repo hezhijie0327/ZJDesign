@@ -3,10 +3,10 @@
 import { BookOpenText, CalendarDays, Clock, SearchCheck } from "lucide-react";
 import { Badge } from "../../../atoms/Badge/Badge.tsx";
 import { CopyButton } from "../../../elements/CopyButton/CopyButton.tsx";
+import { weekdayKey } from "../../../lib/weekdays.ts";
 import { cn } from "../../../styles/cn.ts";
 import { SURFACE_CELL } from "../../../styles/fragments.ts";
 import type { AiCalendarLunar, AiCalendarPayload, AiTranslate } from "../../types.ts";
-import { weekdayKey } from "../../weekdays.ts";
 import { DirectoryGrid } from "../bodyParts.tsx";
 import type { ToolRowProps, ToolView } from "../types.ts";
 

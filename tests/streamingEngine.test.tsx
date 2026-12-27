@@ -3,13 +3,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { MarkdownAnswer } from "../src/ai/render/MarkdownAnswer.tsx";
 import { MotionProvider } from "../src/elements/Block/MotionProvider.tsx";
+import { computeRevealCount, STREAM_REVEAL, useStreamReveal } from "../src/hooks/useStreamReveal.ts";
 import { createStreamBlockCache } from "../src/markdown/blockCache.ts";
 import { splitBlocks } from "../src/markdown/blockSplit.ts";
 import { CodeCard } from "../src/markdown/CodeCard.tsx";
 import { Markdown } from "../src/markdown/Markdown.tsx";
 import { openTailView } from "../src/markdown/openTail.ts";
 import { StreamingMarkdown } from "../src/markdown/StreamingMarkdown.tsx";
-import { computeRevealCount, STREAM_REVEAL, useStreamReveal } from "../src/markdown/streamReveal.ts";
 
 afterEach(() => {
   cleanup();

@@ -12,8 +12,6 @@ import {
 } from "./shiki.ts";
 import { CODE_LANGS } from "./shikiThemes.ts";
 
-export { CODE_LANGS } from "./shikiThemes.ts";
-
 const htmlCache = new Map<string, string>();
 const HTML_CACHE_LIMIT = 240;
 

@@ -3,9 +3,9 @@
 import { Sparkles } from "lucide-react";
 import { Citation } from "../elements/Citation/Citation.tsx";
 import { useZjT } from "../i18n/context.tsx";
+import { hostnameOf } from "../lib/url.ts";
 import { useHostFavicon } from "./favicons.ts";
 import type { AiSourceMeta } from "./render/aiOverview.ts";
-import { hostnameOf } from "./url.ts";
 
 export interface AiCitationMarkerProps {
   n: number;

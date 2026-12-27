@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
+import { resultHost } from "../../lib/url.ts";
 import type { AiUsage, InfoboxData, ResultItem } from "../types.ts";
-import { resultHost } from "../url.ts";
 import type { OverviewSourceSeed } from "./overviewTypes.ts";
 
 export type { AiSearchGallery, AiUsage } from "../types.ts";

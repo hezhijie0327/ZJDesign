@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { hostnameOf } from "../url.ts";
+import { hostnameOf } from "../../lib/url.ts";
 
 /** Shared page tab label: page title, else host, else ordinal slot — ONE
  *  formatter for `PageTabs` and `BrowserTabsPanel`. */

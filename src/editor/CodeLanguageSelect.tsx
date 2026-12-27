@@ -3,7 +3,7 @@
 import type { DropdownOption } from "../elements/Dropdown/Dropdown.tsx";
 import { Dropdown } from "../elements/Dropdown/Dropdown.tsx";
 import { useZjT } from "../i18n/context.tsx";
-import { CODE_LANGS } from "../markdown/CodeCard.tsx";
+import { CODE_LANGS } from "../markdown/shikiThemes.ts";
 import { cn } from "../styles/cn.ts";
 
 export interface CodeLanguageSelectProps {
