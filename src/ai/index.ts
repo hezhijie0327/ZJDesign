@@ -13,6 +13,7 @@ export type { PhaseStripProps, PhaseStripState } from "../matter/run/PhaseStrip.
 export { PhaseStrip } from "../matter/run/PhaseStrip.tsx";
 export type { ThinkPaneProps } from "../matter/run/ThinkPane.tsx";
 export { ThinkPane } from "../matter/run/ThinkPane.tsx";
+export type { AiCapability, InfoboxData, LocaleInfo, ResultItem } from "../results/types.ts";
 export {
   BODY_CELL,
   CHIP_HOVER,
@@ -180,7 +181,6 @@ export type {
   AiCalendarFinding,
   AiCalendarLunar,
   AiCalendarPayload,
-  AiCapability,
   AiDecision,
   AiDecisionItemKind,
   AiDecisionView,
@@ -204,13 +204,10 @@ export type {
   AiUsagePhase,
   DecisionPolarity,
   DecisionStatus,
-  InfoboxData,
   LedgerFact,
   LedgerGap,
   LedgerPlanRow,
-  LocaleInfo,
   ReportTemplate,
   ReportTemplateSection,
-  ResultItem,
   TemplateShape,
 } from "./types.ts";

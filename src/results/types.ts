@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 /** The search-page data contract (the server's macros.html mirror):
-    the results presentation domain's payload types. ResultItem /
-    InfoboxData live in the ai domain's types and are re-exported. */
-
-import type { AiCapability, InfoboxData, ResultItem } from "../ai/types.ts";
+    the results presentation domain's single declaration home for its payload types
+    (`ResultItem`, `InfoboxData`, `LocaleInfo`, `AiCapability`, `GlobalData`, etc.). */
 
 export type { AiTranslate } from "../ai/types.ts";
-export type { AiCapability, InfoboxData, ResultItem };
 
 export interface GlobalData {
   page:
@@ -183,12 +180,152 @@ interface CustomLink {
   url: string;
 }
 
+/**
+ * Data contract between the SearXNG server (searx/templates/zjsearch) and this
+ * React application. Every type mirrors a JSON structure emitted by the
+ * Jinja serialization macros in searx/templates/zjsearch/data/macros.html.
+ */
+
+export interface ResultItem {
+  template: string;
+  url: string;
+  title_html: string;
+  title_text: string;
+  content_html: string;
+  content_text: string;
+  engines: string[];
+  category: string;
+  priority: string;
+  /** relevance score from the backend: sum of engine weight / position */
+  score?: number;
+
+  netloc?: string;
+  favicon?: string;
+  pretty_url?: string[];
+  published_date?: string;
+  length_display?: string;
+  length_seconds?: number;
+  views?: string;
+  author?: string;
+  metadata?: string;
+  img_src?: string;
+  thumbnail?: string;
+  iframe_src?: string;
+  audio_src?: string;
+
+  // images.html
+  thumbnail_src?: string;
+  resolution?: string;
+  img_format?: string;
+  source?: string;
+  /** humanized string when the engine provides one, raw bytes otherwise */
+  filesize?: string | number;
+  formats?: Array<{ url: string; label: string }>;
+
+  // torrent.html
+  magnetlink?: string;
+  torrentfile?: string;
+  seed?: number;
+  leech?: number;
+  files?: number;
+
+  // map.html
+  address?: Partial<{
+    name: string;
+    road: string;
+    house_number: string;
+    postcode: string;
+    locality: string;
+    country: string;
+    country_code: string;
+  }>;
+  map_links?: Array<{ label: string; url: string }>;
+  data?: Array<{ label: string; value: string }>;
+  boundingbox?: number[];
+  longitude?: string;
+  latitude?: string;
+  geojson?: unknown;
+
+  // paper.html
+  comments?: string;
+  tags?: string[];
+  authors?: string[];
+  editor?: string;
+  publisher?: string;
+  journal?: string;
+  volume?: string;
+  number?: string;
+  pages?: string;
+  doi?: string;
+  issn?: string[];
+  isbn?: string[];
+  pdf_url?: string;
+  html_url?: string;
+
+  // packages.html
+  package_name?: string;
+  version?: string;
+  maintainer?: string;
+  popularity?: string;
+  license_name?: string;
+  license_url?: string;
+  homepage?: string;
+  source_code_url?: string;
+  project_links?: Record<string, string>;
+
+  // code.html
+  repository?: string;
+  filename?: string;
+  code_html?: string;
+
+  // file.html
+  abstract_html?: string;
+  size?: string;
+  time?: string;
+  mimetype?: string;
+  embedded?: string;
+  mtype?: string;
+  subtype?: string;
+
+  // keyvalue.html
+  caption?: string;
+  key_title?: string;
+  value_title?: string;
+  kvmap?: Record<string, unknown>;
+
+  // products.html
+  price?: string;
+  shipping?: string;
+  source_country?: string;
+}
+
+export interface InfoboxData {
+  title: string;
+  content_html: string;
+  img_src: string;
+  attributes?: Array<{ label: string; value: string; image_src: string; image_alt: string }>;
+  urls?: Array<{ title: string; url: string }>;
+  related_topics?: Array<{ name: string; suggestions: string[] }>;
+}
+
 export interface LocaleInfo {
   tag: string;
   name: string;
   country: string;
   english: string;
   flag: string;
+}
+
+/** Per-result AI summary capability (zjsearch_ai): HMAC request token + the
+    configured model label.  Absent from globals when the feature is off or
+    unconfigured — the results UI hides its chips entirely then. */
+export interface AiCapability {
+  tk: string;
+  model: string;
+  /** the interactive session's launch viewport (engine WINDOW) -- the
+      takeover's coordinate-math fallback; frames carry their own dims */
+  vw?: string;
+  vh?: string;
 }
 
 export type DirectAnswerData =
