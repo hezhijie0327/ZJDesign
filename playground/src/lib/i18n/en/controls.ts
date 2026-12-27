@@ -285,4 +285,86 @@ export const enControls = {
   "demo.actions.monitorDockLabel": "Canvas tools",
   "demo.actions.monitorLive": "Live feed",
   "demo.actions.monitorAlt": "Monitor preview photograph",
+  "demo.actions.iconButtonDocWhen":
+    "Choose IconButton for icon-only actions where space is tight and one familiar glyph is enough — toolbars, panel headers, media controls and floating viewer chrome. If the action needs explanation, prefer Button with visible text; label stays mandatory either way.",
+  "demo.actions.iconButtonDocVarGhost":
+    "Default quiet chrome on paper/surface: transparent disc with hover:bg-surface-2 wash, no glass blur and no pointer sheen. Honors round and square frames.",
+  "demo.actions.iconButtonDocVarPrimary":
+    'The single decisive action in a cluster (send, submit, play): solid amber ink-stamp disc that always stays round and ignores shape="square". Active wash is skipped because the gold face already carries emphasis.',
+  "demo.actions.iconButtonDocVarGlass":
+    "Floating chrome above media and monitors (viewers, mirrors, lightboxes): optical glass disc with clear-glass optical layers and rim/reflection sheen. Honors round and square.",
+  "demo.actions.iconButtonDocVarBare":
+    "Minimal semantic icon press target for hosts that own layout and skin via className (menu rows, custom toolbars). Always rounded-full and never applies square geometry.",
+  "demo.actions.iconButtonDocPropLabel":
+    'Required accessible name written to both aria-label and default title (hover tooltip). Use concise action verbs ("Save draft", "Copy link"); mark icon children aria-hidden so label is the accessible name. Native title/aria-label passed later via spread can override.',
+  "demo.actions.iconButtonDocPropVariant":
+    "Material role on the four ICON_BTN families: ghost (default surface chrome), primary (solid amber ink stamp), glass (optical floating glass), bare (minimal semantic root).",
+  "demo.actions.iconButtonDocPropSize":
+    "md = 36px (size-9) chrome tier, sm = 28px (size-7) compact in-row, xs = 24px (size-6) inline. Every variant resolves to the same 36/28/24px outer box.",
+  "demo.actions.iconButtonDocPropShape":
+    'Square (rounded-field) applies ONLY to ghost (ICON_BTN_SQUARE) and glass. primary (ICON_BTN_PRIMARY) and bare stay rounded-full circles even when shape="square".',
+  "demo.actions.iconButtonDocPropActive":
+    "Toggle state: explicit true AND explicit false both emit aria-pressed; undefined omits aria-pressed (one-shot action). Non-primary variants add bg-accent-soft wash when true. Workbench model defaults active to false (snippet shows active={false}), unlike the component default undefined.",
+  "demo.actions.iconButtonDocPropExpanded":
+    "aria-expanded passthrough for popover, menu and drawer triggers. Whenever expanded is defined (true or false) it suppresses aria-pressed, so popup triggers never double-announce toggle state.",
+  "demo.actions.iconButtonDocPropDot":
+    'Top-end decorative badge: accent (bg-accent-strong, working/unread), ok (bg-ok, done) or danger (bg-danger, attention) with a surface ring. Rendered aria-hidden="true" and pointer-events-none — always state status in label text too.',
+  "demo.actions.iconButtonDocPropDotPulse":
+    "Adds animate-pulse to the dot for an active background job. Has no effect when dot is unset, because pulse classes are only applied inside the dot branch.",
+  "demo.actions.iconButtonDocPropDisabled":
+    'Native disabled attribute: suppresses activation and dims via variant disabled classes (pointer-events-none). Also stops pointer sheen (as does aria-disabled="true" without native disabling).',
+  "demo.actions.iconButtonDocInheritNative":
+    "Extends ButtonHTMLAttributes<HTMLButtonElement> and forwards ref to the <button> element. Remaining native props (onClick, aria-*, data-*, form, onPointerUp…) pass through via {...props} after internal defaults.",
+  "demo.actions.iconButtonDocInheritType":
+    'type defaults to "button" rather than browser "submit", so IconButton inside forms never submits by accident; pass type="submit" explicitly for form submission.',
+  "demo.actions.iconButtonDocInheritChildrenClass":
+    "children is the icon glyph (ReactNode — typically a lucide icon with size-4 and aria-hidden). className merges through cn() after variant/size/shape classes so conflicting Tailwind utilities resolve cleanly.",
+  "demo.actions.iconButtonDocInheritPointer":
+    "Host onPointerMove and onPointerLeave callbacks are composed with internal sheen tracking rather than replaced — observer effects and consumer handlers both run.",
+  "demo.actions.iconButtonDocBehLabelTitle":
+    "One label prop writes both aria-label and title, giving screen readers a stable accessible name and mouse users a native hover tooltip from the same string.",
+  "demo.actions.iconButtonDocBehToggleTrigger":
+    "Three distinct semantics: plain action (omit active and expanded -> neither aria attribute), toggle (active true/false -> aria-pressed), popup trigger (expanded true/false -> aria-expanded and aria-pressed suppressed even if active is also set).",
+  "demo.actions.iconButtonDocBehActiveTint":
+    'Active tint (bg-accent-soft text-accent) is skipped on variant="primary" (already gold). shape="square" is ignored on primary and bare — verify geometry expectations on ghost/glass instead.',
+  "demo.actions.iconButtonDocBehDecorativeDot":
+    'Because dot and dotPulse are purely visual (aria-hidden="true"), never use a dot as the sole carrier of status — include unread counts or job state in label (for example "Inbox (2 unread)").',
+  "demo.actions.iconButtonDocBehFocusableDisabled":
+    'For triggers that must remain keyboard-focusable while explaining unavailability, use aria-disabled="true" with an onClick guard instead of native disabled; sheen respects both.',
+  "demo.actions.iconButtonDocMatSummary":
+    "Paper and surface own reading chrome, solid ink-stamp amber owns the single primary action, and optical glass is reserved for floating chrome above media — never glass on static reading text or inside dialogs.",
+  "demo.actions.iconButtonDocMatGhostNote":
+    'Ghost composes ICON_BTN (rounded-full) or ICON_BTN_SQUARE (cn(ICON_BTN, "rounded-field")): surface hover wash without backdrop blur.',
+  "demo.actions.iconButtonDocMatPrimaryNote":
+    "ICON_BTN_PRIMARY layers solid bg-accent-strong + text-accent-contrast with ink-stamp static satin crest vars (--ink-stamp-layers). On fine hover, a narrow --light-specular band follows --view-x/--view-y at --specular-k and --sheen-alpha scaled strength — never a yellow fog.",
+  "demo.actions.iconButtonDocMatGlassNote":
+    'GLASS_ICON_BTN starts from glass-optics optical vars (merged into glass-disc-sheen via cn\'s optical-paint group) plus backdrop-blur-glass and shadow-glass: glass-disc-sheen paints var(--glass-optical-layers) beneath a thin colorless rim ring and faint reflection on data-sheen="active", with zero accent bloom over the icon.',
+  "demo.actions.iconButtonDocMatObserverNote":
+    "usePointerSheen drives rAF spring offsets only for enabled primary and glass discs on fine pointers and stops on settle. ghost and bare pass host pointer handlers straight through without tracking.",
+  "demo.actions.iconButtonDocMatReducedNote":
+    'prefers-reduced-motion or <html data-motion="off"> forces --sheen-alpha: 0 and stops tracking while static optical layers (--glass-optical-layers and --ink-stamp-layers) stay painted. Print rules clear optical sheen background images.',
+  "demo.actions.iconButtonDocMatFragmentNote":
+    "All skins come from src/styles/fragments.ts composed with cn() — tokens and optical utilities only, never raw color literals.",
+  "demo.actions.iconButtonDocRelButton":
+    "Use when a visible text label or icon-plus-text fits the space; shares Button's primary/outline/ghost/danger/bare/field stamps.",
+  "demo.actions.iconButtonDocRelDropdown":
+    "Choose for value/menu picking with Dropdown's own field, chip, boxed or bare trigger and listbox wiring instead of hand-wiring an IconButton trigger.",
+  "demo.actions.iconButtonDocRelTooltip":
+    "Add for richer explanatory hover content when native title from label is too brief; avoid duplicating the exact label text in a heavy popover.",
+  "demo.actions.iconButtonDocRelSegmented":
+    "Use for a compact choice of 2–5 mutually exclusive modes where text or clear option pills beat cryptic icon-only toggles.",
+  "demo.actions.iconButtonDocRelCopyButton":
+    "Use instead of a raw copy IconButton when you want built-in clipboard write, copied feedback and accessible copy labels out of the box.",
+  "demo.actions.iconButtonDocExampleMaterialsTitle": "Material roles",
+  "demo.actions.iconButtonDocExampleMaterialsWhy":
+    "Ghost for quiet toolbar chrome, one solid primary disc for the send action, and glass when chrome floats above a preview surface — never three competing stamps for the same priority.",
+  "demo.actions.iconButtonDocExampleToggleTitle": "Toggle vs popup trigger",
+  "demo.actions.iconButtonDocExampleToggleWhy":
+    "Toggle buttons keep a stable label and convey on/off through aria-pressed. A popup trigger passes expanded and announces aria-expanded — expanded suppresses aria-pressed here even though active is also true.",
+  "demo.actions.iconButtonDocExampleDotTitle": "Status dot & pulse",
+  "demo.actions.iconButtonDocExampleDotWhy":
+    "Accent, ok and danger dots mark unread, done and attention states on the corner. Dots are aria-hidden, so counts and running status live inside label text; dotPulse animates only an active job's dot.",
+  "demo.actions.iconButtonDocExampleToolbarTitle": "Sizes & shapes toolbar",
+  "demo.actions.iconButtonDocExampleToolbarWhy":
+    'Compact sm/xs square frames keep a dense tool strip aligned on ghost and glass. The primary Confirm disc still receives shape="square" to demonstrate its contract: primary geometry stays round.',
 } as const;

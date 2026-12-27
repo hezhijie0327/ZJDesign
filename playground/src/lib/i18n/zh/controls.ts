@@ -269,4 +269,85 @@ export const zhControls = {
   "demo.actions.monitorDockLabel": "画布工具坞",
   "demo.actions.monitorLive": "实时画面",
   "demo.actions.monitorAlt": "监视器预览画面",
+  "demo.actions.iconButtonDocWhen":
+    "当空间紧凑且一个通用图形足以表达含义时（工具栏、面板头部、媒体控制、悬浮查看器）使用 IconButton。需要文字解释的动作优先用带可见文本的 Button；无论如何 label 都必填。",
+  "demo.actions.iconButtonDocVarGhost":
+    "纸张/表面上的默认安静外观：透明圆片，hover 呈 hover:bg-surface-2 底色，无玻璃模糊、无指针追光；同时支持圆形与圆角方形。",
+  "demo.actions.iconButtonDocVarPrimary":
+    '一组操作中的唯一主行动（发送、提交、播放）：实心琥珀油墨章圆片，始终保持圆形、忽略 shape="square"；金色底面本身已强调，不再叠加 active 底色。',
+  "demo.actions.iconButtonDocVarGlass":
+    "悬浮在媒体与监看画面之上的控件（查看器、镜像、灯箱）：光学玻璃圆片，带静态玻璃光学层与边缘/反射光泽；支持圆形与圆角方形。",
+  "demo.actions.iconButtonDocVarBare":
+    "供宿主通过 className 提供布局与皮肤的极简语义图标按钮（菜单行、自定义工具条）：始终 rounded-full，不应用方形几何。",
+  "demo.actions.iconButtonDocPropLabel":
+    '写入 aria-label 与默认 title（悬停提示）的必填无障碍名称。用简洁动作动词（"Save draft"、"Copy link"）；图标子元素加 aria-hidden，让 label 成为名称。后展开的同名原生 title/aria-label 可覆盖。',
+  "demo.actions.iconButtonDocPropVariant":
+    "四种 ICON_BTN 家族的材质角色：ghost（默认表面外观）、primary（实心琥珀油墨章）、glass（光学浮窗玻璃）、bare（极简语义根节点）。",
+  "demo.actions.iconButtonDocPropSize":
+    "md = 36px（size-9）常规控件档，sm = 28px（size-7）行内紧凑档，xs = 24px（size-6）内联档；各变体外盒尺寸一致（36/28/24px）。",
+  "demo.actions.iconButtonDocPropShape":
+    '方形（rounded-field）只对 ghost（ICON_BTN_SQUARE）和 glass 生效；primary（ICON_BTN_PRIMARY）与 bare 即使传入 shape="square" 也保持 rounded-full 圆形。',
+  "demo.actions.iconButtonDocPropActive":
+    "开关状态：显式 true 与显式 false 都会输出 aria-pressed；undefined 则不输出 aria-pressed（一次性动作）。非 primary 变体在 true 时加 bg-accent-soft 底色。工作台模型默认 active 为 false（代码中显示 active={false}），不同于组件默认的 undefined。",
+  "demo.actions.iconButtonDocPropExpanded":
+    "为气泡、菜单、抽屉触发器透传 aria-expanded。只要 expanded 有定义（true 或 false）就会抑制 aria-pressed，避免弹层触发器同时播报开关按钮状态。",
+  "demo.actions.iconButtonDocPropDot":
+    '右上角装饰状态点：accent（bg-accent-strong，工作中/未读）、ok（bg-ok，完成）或 danger（bg-danger，注意），带表面色描边环。以 aria-hidden="true" 与 pointer-events-none 渲染——状态文字仍须写进 label。',
+  "demo.actions.iconButtonDocPropDotPulse":
+    "给状态点加 animate-pulse 表示后台任务进行中。dot 未设置时无任何效果，因为脉冲类只挂在 dot 分支内部。",
+  "demo.actions.iconButtonDocPropDisabled":
+    '原生 disabled 属性：阻止交互并通过各变体禁用样式降低不透明度（pointer-events-none）；同时停止追光（aria-disabled="true" 也会停止追光但不走原生禁用）。',
+  "demo.actions.iconButtonDocInheritNative":
+    "继承 ButtonHTMLAttributes<HTMLButtonElement> 并把 ref 转发到底层 <button>。其余原生属性（onClick、aria-*、data-*、form、onPointerUp…）通过 {...props} 在内部默认值之后透传。",
+  "demo.actions.iconButtonDocInheritType":
+    'type 默认 "button" 而非浏览器默认的 "submit"，表单内使用不会误提交；需要提交表单时显式传 type="submit"。',
+  "demo.actions.iconButtonDocInheritChildrenClass":
+    "children 为图标节点（ReactNode，通常是 size-4 且带 aria-hidden 的 lucide 图标）。className 经 cn() 合并在变体/尺寸/形状类之后，冲突的 Tailwind 工具类可正确覆盖。",
+  "demo.actions.iconButtonDocInheritPointer":
+    "宿主的 onPointerMove / onPointerLeave 回调与内部追光处理函数组合执行而非被覆盖——光学观察器与业务回调都会触发。",
+  "demo.actions.iconButtonDocBehLabelTitle":
+    "一个 label 同时写入 aria-label 和 title，让读屏软件获得稳定名称、鼠标用户获得原生悬停提示，来源同一字符串。",
+  "demo.actions.iconButtonDocBehToggleTrigger":
+    "三种语义要分清：普通动作（省略 active 与 expanded -> 不输出对应 ARIA）、开关（active 传 true/false -> aria-pressed）、弹层触发器（expanded 传 true/false -> 输出 aria-expanded，且即使同时传了 active 也抑制 aria-pressed）。",
+  "demo.actions.iconButtonDocBehActiveTint":
+    '激活底色（bg-accent-soft text-accent）在 variant="primary" 上跳过（本身已是琥珀金）。shape="square" 在 primary 与 bare 上被忽略，方形外观请在 ghost/glass 上验证。',
+  "demo.actions.iconButtonDocBehDecorativeDot":
+    'dot 与 dotPulse 纯视觉呈现（aria-hidden="true"），切勿把状态点当作状态的唯一表达——在 label 中写明未读数或任务状态（例如 "Inbox (2 unread)"）。',
+  "demo.actions.iconButtonDocBehFocusableDisabled":
+    '若触发器需要保持键盘可聚焦以说明不可用原因，可用 aria-disabled="true" 配合 onClick 守卫代替原生 disabled；追光对两者都会关闭。',
+  "demo.actions.iconButtonDocMatSummary":
+    "纸张与表面承载阅读界面控件，实心琥珀油墨章承载唯一主行动，光学玻璃只用于媒体上方的浮窗控件——静态阅读文本与对话框内不用玻璃。",
+  "demo.actions.iconButtonDocMatGhostNote":
+    'ghost 组合 ICON_BTN（rounded-full）或 ICON_BTN_SQUARE（cn(ICON_BTN, "rounded-field")）：表面悬停底色，不带 backdrop 模糊。',
+  "demo.actions.iconButtonDocMatPrimaryNote":
+    "ICON_BTN_PRIMARY 叠加实心 bg-accent-strong、text-accent-contrast 与 ink-stamp 静态缎面条层变量（--ink-stamp-layers）。精细指针悬停时，窄条 --light-specular 随 --view-x/--view-y 按 --specular-k 与 --sheen-alpha 缩放移动，绝不形成黄色雾团。",
+  "demo.actions.iconButtonDocMatGlassNote":
+    'GLASS_ICON_BTN 基于 glass-optics 光学变量（经 cn 的 optical-paint 组合进 glass-disc-sheen）加 backdrop-blur-glass 与 shadow-glass：glass-disc-sheen 在 data-sheen="active" 边缘光环与微弱反射之下绘制 var(--glass-optical-layers)，图标上方绝无暖色晕染。',
+  "demo.actions.iconButtonDocMatObserverNote":
+    "usePointerSheen 仅为启用态的 primary 与 glass 圆片在精细指针下驱动 rAF 弹簧偏移，静止即停止。ghost 与 bare 直接透传宿主指针事件，不做追踪。",
+  "demo.actions.iconButtonDocMatReducedNote":
+    'prefers-reduced-motion 或 <html data-motion="off"> 将 --sheen-alpha 置 0 并停止追踪，同时保留静态光学层（--glass-optical-layers 与 --ink-stamp-layers）。打印规则清除追光背景图。',
+  "demo.actions.iconButtonDocMatFragmentNote":
+    "所有外观均来自 src/styles/fragments.ts 中的常量并通过 cn() 组合——只用设计令牌与光学工具类，绝不写死颜色字面量。",
+  "demo.actions.iconButtonDocRelButton": "空间允许展示文字标签或图标加文字时使用；共享 Button 的六种外观。",
+  "demo.actions.iconButtonDocRelDropdown":
+    "需要带选项列表的值/菜单选择时使用——Dropdown 自带 field、chip、boxed 或 bare 触发器与列表连线，无需手工接线 IconButton。",
+  "demo.actions.iconButtonDocRelTooltip":
+    "当 label 产生的原生 title 过于简短、需要更丰富悬停说明时使用；避免在重型浮层里重复同一句 label。",
+  "demo.actions.iconButtonDocRelSegmented":
+    "用于 2–5 个互斥模式的紧凑选择——清晰的文字/胶囊选项往往比含义隐晦的图标开关更好。",
+  "demo.actions.iconButtonDocRelCopyButton":
+    "需要开箱即用的剪贴板写入、已复制反馈与无障碍复制标签时，用它替代手写点击逻辑的复制 IconButton。",
+  "demo.actions.iconButtonDocExampleMaterialsTitle": "材质角色",
+  "demo.actions.iconButtonDocExampleMaterialsWhy":
+    "普通工具栏用安静的 ghost，发送主行动用一个实心琥珀 primary，悬浮在预览画面上时才用 glass——同一层级绝不并排放三个互相争抢的材质章。",
+  "demo.actions.iconButtonDocExampleToggleTitle": "开关与弹层触发器",
+  "demo.actions.iconButtonDocExampleToggleWhy":
+    "开关按钮保持 label 稳定，用 aria-pressed 表达开关状态；弹层触发器传 expanded、播报 aria-expanded——此处即使同时传了 active，expanded 也会抑制 aria-pressed。",
+  "demo.actions.iconButtonDocExampleDotTitle": "状态点与脉冲",
+  "demo.actions.iconButtonDocExampleDotWhy":
+    "accent、ok、danger 状态点分别标记未读、完成与注意状态。状态点本身 aria-hidden，因此数量与运行状态写进 label 文本；dotPulse 只脉冲活跃任务的状态点。",
+  "demo.actions.iconButtonDocExampleToolbarTitle": "尺寸与形状工具栏",
+  "demo.actions.iconButtonDocExampleToolbarWhy":
+    '紧凑的 sm/xs 方形外框让 ghost 与 glass 在密集工具条里整齐对齐。primary 确认圆片同样传了 shape="square"，用实例说明它的契约：primary 几何始终为圆形。',
 } satisfies Partial<Record<StringKey, string>>;

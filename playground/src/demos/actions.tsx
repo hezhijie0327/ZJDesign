@@ -24,8 +24,11 @@ import { Camera, Save, Search, Settings } from "lucide-react";
 import { Children, type ComponentType, Fragment, isValidElement, type ReactNode, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { createFields, type FieldDef } from "../workbench/controls.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
 import { formatJsxProps, formatJsxTextChild, jsxExpr } from "../workbench/jsxCode.ts";
 import { Workbench, type WorkbenchRenderContext } from "../workbench/Workbench.tsx";
+import { iconButtonDocData } from "./docs/iconButtonDocData.ts";
+import { iconButtonExamples } from "./docs/iconButtonExamples.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 const BUTTON_VARIANTS: readonly ButtonVariant[] = ["primary", "outline", "ghost", "danger", "bare", "field"];
@@ -443,29 +446,35 @@ export function IconButtonDemo() {
   );
 
   return (
-    <Workbench<IconButtonModel, IconButtonProps>
-      code={iconButtonSnippet}
-      codeFilename="IconButton.tsx"
-      codeLang="typescript"
-      defaults={ICON_BUTTON_DEFAULTS}
-      fields={fields}
-      gallery={gallery}
-      renderStage={({ props }) => (
-        <div className="flex min-h-32 items-center justify-center rounded-card border border-line bg-paper paper-optics p-6">
-          <IconButton {...props} />
-        </div>
-      )}
-      stageFooter={() => (
-        <p className="text-center text-xs text-ink-3" data-icon-click-count={clickCount}>
-          {t("demo.actions.iconButtonClickReadout", { count: clickCount })}
-        </p>
-      )}
-      toProps={(m) =>
-        toIconButtonProps(m, () => {
-          setClickCount((n) => n + 1);
-        })
+    <DemoDoc
+      data={iconButtonDocData}
+      examples={iconButtonExamples}
+      playground={
+        <Workbench<IconButtonModel, IconButtonProps>
+          code={iconButtonSnippet}
+          codeFilename="IconButton.tsx"
+          codeLang="typescript"
+          defaults={ICON_BUTTON_DEFAULTS}
+          fields={fields}
+          gallery={gallery}
+          renderStage={({ props }) => (
+            <div className="flex min-h-32 items-center justify-center rounded-card border border-line bg-paper paper-optics p-6">
+              <IconButton {...props} />
+            </div>
+          )}
+          stageFooter={() => (
+            <p className="text-center text-xs text-ink-3" data-icon-click-count={clickCount}>
+              {t("demo.actions.iconButtonClickReadout", { count: clickCount })}
+            </p>
+          )}
+          toProps={(m) =>
+            toIconButtonProps(m, () => {
+              setClickCount((n) => n + 1);
+            })
+          }
+          validate={(m) => (m.label.trim() === "" ? t("demo.actions.iconButtonLabelRequired") : undefined)}
+        />
       }
-      validate={(m) => (m.label.trim() === "" ? t("demo.actions.iconButtonLabelRequired") : undefined)}
     />
   );
 }
