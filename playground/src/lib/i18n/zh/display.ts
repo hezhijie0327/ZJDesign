@@ -57,7 +57,10 @@ export const zhDisplay = {
   "demo.atoms.badgePresetDangerOutline": "危险描边",
   "demo.atoms.badgePresetXsNeutralMono": "迷你中性等宽",
   "demo.atoms.avatar": "身份圆盘：尺寸、色调、首字回退。",
-  "demo.atoms.spinnerSkeleton": "加载面：旋转阶梯与骨架占位。",
+  "demo.atoms.spinnerSkeleton":
+    "加载面：旋转阶梯与低能量骨架扫光——切换忙碌态、减少动态或关闭 Motion 可验证扫光无眩光地停止。",
+  "demo.atoms.skeletonActivityLabel": "骨架加载中（aria-busy）",
+  "demo.atoms.skeletonActivityHint": "仅在 aria-busy 为 true 且允许动态效果时扫光",
   "demo.atoms.image": "加载感知的图片原子及其网格，含回退。",
   "demo.atoms.readouts": "数字与文本：统计、动画数字、比例条、耗时、打字机、Text 三元组。",
   "demo.display.postList": "带镂空日期水印的编辑态文章列表、标签行、返回链接与查看全部入口。",

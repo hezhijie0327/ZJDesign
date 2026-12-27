@@ -50,7 +50,7 @@ describe("Markdown atom-first mapping and slug geometry", () => {
     expect(kbd).not.toBeNull();
     expect(kbd?.textContent).toBe("Ctrl");
     expect(kbd?.className).toContain("rounded-field");
-    expect(kbd?.className).toContain("shadow-card");
+    expect(kbd?.className).toContain("shadow-keycap");
 
     const wrap = container.querySelector(".zjs-md-table");
     expect(wrap?.classList.contains("table-scroll")).toBe(true);

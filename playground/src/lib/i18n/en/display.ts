@@ -58,7 +58,10 @@ export const enDisplay = {
   "demo.atoms.badgePresetDangerOutline": "Danger outline",
   "demo.atoms.badgePresetXsNeutralMono": "XS neutral mono",
   "demo.atoms.avatar": "Identity disc: sizes, tones, initial fallback.",
-  "demo.atoms.spinnerSkeleton": "Loading surfaces: spinner ladder and skeleton slots.",
+  "demo.atoms.spinnerSkeleton":
+    "Loading surfaces: spinner ladder and low-energy skeleton sweep — toggle busy state, reduced motion or Motion off to verify the sweep stops without glare.",
+  "demo.atoms.skeletonActivityLabel": "Skeleton loading (aria-busy)",
+  "demo.atoms.skeletonActivityHint": "Sweep runs only while aria-busy is true and motion is allowed",
   "demo.atoms.image": "The load-aware image atom and its grid, with fallbacks.",
   "demo.atoms.readouts": "Numbers and text: statistic, animated number, meter, elapsed, typewriter, the Text triad.",
   "demo.display.postList": "Editorial post list with ghost date watermark, tag rows, back link, and view-all entry.",

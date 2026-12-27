@@ -195,7 +195,7 @@ describe("Atom hygiene: no retired duration-N or dark: classes (spec §2/§6/§9
     }
   });
 
-  it("Kbd renders a physical keycap face and Meta uses solid token text colors", () => {
+  it("Kbd renders a passive keycap face with token edge depth and Meta uses solid token text colors", () => {
     const { container } = render(
       <>
         <Kbd>ESC</Kbd>
@@ -204,8 +204,10 @@ describe("Atom hygiene: no retired duration-N or dark: classes (spec §2/§6/§9
     );
     const kbd = container.querySelector("span") as HTMLElement;
     expect(kbd.className).toContain("rounded-field");
-    expect(kbd.className).toContain("bg-surface-2");
-    expect(kbd.className).toContain("shadow-card");
+    expect(kbd.className.split(" ")).toContain("bg-surface");
+    expect(kbd.className.split(" ")).toContain("shadow-keycap");
+    expect(kbd.className).not.toContain("shadow-card");
+    expect(kbd.className).not.toMatch(/(?:^|\s)(?:hover|active|press-motion):?/);
     expect(kbd.className).toContain("font-mono");
     expect(kbd.className).toContain("text-xs");
     expect(kbd.className).not.toContain("rounded-full");

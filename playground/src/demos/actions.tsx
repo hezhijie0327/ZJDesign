@@ -584,28 +584,40 @@ export function SearchBoxDemo() {
 export function KbdDemo() {
   const { t } = useT();
   return (
-    <DemoCard>
-      <div className="flex flex-wrap items-center gap-3">
-        <span className={cn(MONO_CHIP, "gap-1.5")}>
-          <Kbd bare>Ctrl</Kbd>
-          <span aria-hidden="true" className="text-ink-3/60">
-            +
+    <DemoCard className="space-y-5">
+      <DemoRow label={t("demo.actions.kbdStandalone")}>
+        <div className="flex flex-wrap items-center gap-2.5" data-kbd-standalone="">
+          <Kbd as="kbd">Esc</Kbd>
+          <Kbd as="kbd">⌘</Kbd>
+          <Kbd>K</Kbd>
+          <Kbd>Enter</Kbd>
+          <Kbd as="kbd">←</Kbd>
+          <Kbd as="kbd">→</Kbd>
+        </div>
+      </DemoRow>
+      <DemoRow label={t("demo.actions.kbdCombos")}>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className={cn(MONO_CHIP, "gap-1.5")}>
+            <Kbd bare>Ctrl</Kbd>
+            <span aria-hidden="true" className="text-ink-3/60">
+              +
+            </span>
+            <Kbd bare>K</Kbd>
           </span>
-          <Kbd bare>K</Kbd>
-        </span>
-        <span className={cn(MONO_CHIP, "gap-1.5")}>
-          <Kbd bare>⌘</Kbd>
-          <span aria-hidden="true" className="text-ink-3/60">
-            +
+          <span className={cn(MONO_CHIP, "gap-1.5")}>
+            <Kbd bare>⌘</Kbd>
+            <span aria-hidden="true" className="text-ink-3/60">
+              +
+            </span>
+            <Kbd bare>⇧</Kbd>
+            <span aria-hidden="true" className="text-ink-3/60">
+              +
+            </span>
+            <Kbd bare>P</Kbd>
           </span>
-          <Kbd bare>⇧</Kbd>
-          <span aria-hidden="true" className="text-ink-3/60">
-            +
-          </span>
-          <Kbd bare>P</Kbd>
-        </span>
-        <span className="text-sm text-ink-2">{t("label.keybinds")}</span>
-      </div>
+          <span className="text-sm text-ink-2">{t("label.keybinds")}</span>
+        </div>
+      </DemoRow>
     </DemoCard>
   );
 }

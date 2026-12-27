@@ -31,7 +31,10 @@ export const enControls = {
   "demo.actions.slider": "Slider with live % display; the disabled variant sits at 50% opacity.",
   "demo.actions.dropdown": "A select-style dropdown bound to state.",
   "demo.actions.searchBox": "Search input with suggestion rows; submit fires a toast.",
-  "demo.actions.kbd": "Keyboard keycaps inside mono chips.",
+  "demo.actions.kbd":
+    "Passive matte keycaps: standalone caps with edge depth and bare keys inside mono chips — no press motion.",
+  "demo.actions.kbdStandalone": "Standalone passive keycaps",
+  "demo.actions.kbdCombos": "Bare keys inside mono combo chips",
   "demo.actions.copyButton": "Copy with feedback — default and pill variants.",
   "demo.virtualInput.keycap": "The keycap atom with the held (data-pressed) state.",
   "demo.virtualInput.layouts": "The layout constants rendered as read-only key tables.",

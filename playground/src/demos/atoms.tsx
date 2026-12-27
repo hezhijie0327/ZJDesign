@@ -13,10 +13,12 @@ import {
   Skeleton,
   Spinner,
   Statistic,
+  Switch,
   Text,
   Typewriter,
 } from "@hezhijie0327/zjdesign";
 import { CARD_TITLE } from "@hezhijie0327/zjdesign/styles";
+import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { createFields, type FieldDef } from "../workbench/controls.tsx";
 import { formatJsxProps, formatJsxTextChild } from "../workbench/jsxCode.ts";
@@ -206,6 +208,8 @@ export function AvatarDemo() {
 }
 
 export function SpinnerSkeletonDemo() {
+  const { t } = useT();
+  const [skeletonBusy, setSkeletonBusy] = useState(true);
   return (
     <DemoCard className="space-y-6">
       <DemoRow label="Spinner sizes">
@@ -220,14 +224,20 @@ export function SpinnerSkeletonDemo() {
         />
       </DemoRow>
       <DemoRow label="Skeleton slots">
-        <div className="flex w-full max-w-md flex-col gap-3">
-          <Skeleton className="h-3 w-24" />
-          <Skeleton className="h-16 w-full rounded-2xl" />
-          <div className="flex gap-3">
-            <Skeleton className="size-10 rounded-full" />
-            <div className="flex-1 space-y-2">
-              <Skeleton className="h-3 w-3/4" />
-              <Skeleton className="h-3 w-1/2" />
+        <div className="w-full max-w-md space-y-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <Switch checked={skeletonBusy} label={t("demo.atoms.skeletonActivityLabel")} onChange={setSkeletonBusy} />
+            <span className="text-xs text-ink-3">{t("demo.atoms.skeletonActivityHint")}</span>
+          </div>
+          <div aria-busy={skeletonBusy} className="flex w-full flex-col gap-3" data-skeleton-region="">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-16 w-full rounded-2xl" />
+            <div className="flex gap-3">
+              <Skeleton className="size-10 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-3 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
             </div>
           </div>
         </div>
