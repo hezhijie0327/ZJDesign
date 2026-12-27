@@ -85,4 +85,36 @@ export const enChrome = {
   "ui.demoErrorHint":
     "The shell and navigation are still intact. Retry this demo, reset it from the toolbar, or open another page.",
   "ui.retryDemo": "Retry specimen",
+  // task taxonomy categories (browse layer over stable route ids)
+  "category.general": "General",
+  "category.formsInput": "Forms & Input",
+  "category.navigationLayout": "Navigation & Layout",
+  "category.dataDisplay": "Data Display",
+  "category.chartsVisualization": "Charts & Visualization",
+  "category.feedbackOverlays": "Feedback & Overlays",
+  "category.paperEditorial": "Paper & Editorial",
+  "category.mediaDevices": "Media & Devices",
+  "category.aiConversation": "AI & Conversation",
+  "category.scenesIntegration": "Scenes & Integration",
+  "tier.Atom": "Atom",
+  "tier.Element": "Element",
+  "tier.Matter": "Matter",
+  "tier.Domain": "Domain",
+  // Design Token hub sections
+  "hub.colorTitle": "Color & token scales",
+  "hub.colorDesc":
+    "The 39 contract color tokens, chart palettes, and CSS variable swatch scales across light, dark and OLED.",
+  "hub.phiTitle": "Golden-ratio & spacing scales",
+  "hub.phiDesc": "Phi-derived type, radius and duration scales alongside the 4px ergonomic spacing grid.",
+  "hub.motionTitle": "Motion tokens",
+  "hub.motionDesc": "Duration and easing tokens, spring presets, and reduced-motion document behavior.",
+  "hub.materialsTitle": "Material optics",
+  "hub.materialsDesc":
+    "Paper, glass, ink and field optical layers — diffuse light, refraction and satin stamp materials.",
+  "hub.fragmentsTitle": "Style fragments",
+  "hub.fragmentsDesc":
+    "Reusable Tailwind class fragments from ./styles: chips, badges, cards, rows and cn() composition.",
+  "hub.paperCssTitle": "Paper & theme CSS classes",
+  "hub.paperCssDesc":
+    "Paper stationery and typographic utility classes (photo-frame, hollow-text, mark, film-number, postmark, theme-icon).",
 } as const;
