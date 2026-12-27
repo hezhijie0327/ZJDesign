@@ -12,6 +12,9 @@ import { cn, META, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { Mic, MoreHorizontal, Paperclip, Plus, Settings, Smile, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import { chatPartsDocData } from "./docs/chatPartsDocData.ts";
+import { bubbleExamples, composerShellExamples } from "./docs/chatPartsExamples.tsx";
 import { DemoCard, DemoRow, VariantGrid } from "./shared.tsx";
 
 const useDemoT = () => useT().t as unknown as (key: string) => string;
@@ -42,7 +45,7 @@ const SEED_LINES: ChatLine[] = [
   { id: "seed-user", role: "user", kind: "seedUser", text: "" },
 ];
 
-export function ChatPartsShowcaseDemo() {
+function ChatPartsShowcaseDemoContent() {
   const t = useDemoT();
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState(false);
@@ -471,5 +474,13 @@ export function ChatPartsShowcaseDemo() {
         </div>
       </DemoCard>
     </div>
+  );
+}
+
+const CHAT_PARTS_DOC_EXAMPLES = [...composerShellExamples, ...bubbleExamples];
+
+export function ChatPartsShowcaseDemo() {
+  return (
+    <DemoDoc data={chatPartsDocData} examples={CHAT_PARTS_DOC_EXAMPLES} playground={<ChatPartsShowcaseDemoContent />} />
   );
 }

@@ -38,6 +38,9 @@ import { Markdown } from "@hezhijie0327/zjdesign/markdown";
 import { cn, META, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useMemo, useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import { aiDocumentsDocData, browsePartsDocData, clarifyPartsDocData } from "./docs/aiExtraDocData.ts";
+import { aiDocumentsExamples, browserPartsExamples, clarifyPartsExamples } from "./docs/aiExtraExamples.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 const useDemoT = () => useT().t as unknown as (key: string) => string;
@@ -430,7 +433,7 @@ function SwitchLabel({
 
 /* -- a) Clarify, citations & small AI building parts ---------------------- */
 
-export function AiClarifyPartsDemo() {
+function AiClarifyPartsDemoContent() {
   const t = useDemoT();
   const aiT = asAiTranslate(useZjT());
   const [gateOpen, setGateOpen] = useState(false);
@@ -690,7 +693,7 @@ export function AiClarifyPartsDemo() {
 
 /* -- b) Browse tool bodies, mirror parts & takeover lightbox -------------- */
 
-export function AiBrowsePartsDemo() {
+function AiBrowsePartsDemoContent() {
   const t = useDemoT();
   const aiT = asAiTranslate(useZjT());
   const [sessionId, setSessionId] = useState("lead");
@@ -925,7 +928,7 @@ export function AiBrowsePartsDemo() {
 
 /* -- c) Report paper, markdown answer, document, deck & gallery ----------- */
 
-export function AiDocumentsDemo() {
+function AiDocumentsDemoContent() {
   const t = useDemoT();
   const [paperSettled, setPaperSettled] = useState(true);
   const [answerSettled, setAnswerSettled] = useState(true);
@@ -1124,4 +1127,20 @@ function DemoSessionMenu({
 }) {
   const [open, setOpen] = useState(false);
   return <SessionMenu activeId={activeId} entries={entries} onOpenChange={setOpen} onPick={onPick} open={open} />;
+}
+
+export function AiClarifyPartsDemo() {
+  return (
+    <DemoDoc data={clarifyPartsDocData} examples={clarifyPartsExamples} playground={<AiClarifyPartsDemoContent />} />
+  );
+}
+
+export function AiBrowsePartsDemo() {
+  return (
+    <DemoDoc data={browsePartsDocData} examples={browserPartsExamples} playground={<AiBrowsePartsDemoContent />} />
+  );
+}
+
+export function AiDocumentsDemo() {
+  return <DemoDoc data={aiDocumentsDocData} examples={aiDocumentsExamples} playground={<AiDocumentsDemoContent />} />;
 }
