@@ -21,6 +21,7 @@ import { MonitorFrame } from "../src/media/MonitorFrame.tsx";
 import { RESULT_CARD } from "../src/results/cardParts.tsx";
 import * as resultsBarrel from "../src/results/index.ts";
 import { CARD_FLAT, PAPER_CARD, SURFACE_CELL } from "../src/styles/fragments.ts";
+import { type BrowserDisplay, startBrowserDisplay } from "./browserDisplay.ts";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -309,6 +310,7 @@ const browserPath = findBrowserExecutable();
 const EVIDENCE_DIR = process.env.MATTER_EVIDENCE_DIR;
 
 let sharedBrowser: BrowserLike | null = null;
+let browserDisplay: BrowserDisplay | null = null;
 let httpServer: HttpServer | null = null;
 let harnessUrl = "";
 let jsBundle = "";
@@ -552,15 +554,18 @@ function App() {
     launch?: (o: Record<string, unknown>) => Promise<BrowserLike>;
   };
   const launcher = mod.default ?? (mod as { launch(o: Record<string, unknown>): Promise<BrowserLike> });
+  browserDisplay = await startBrowserDisplay();
   sharedBrowser = await launcher.launch({
     executablePath: browserPath,
-    headless: true,
+    headless: !browserDisplay.display,
+    ...(browserDisplay.display ? { env: { ...process.env, DISPLAY: browserDisplay.display } } : {}),
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
 }, 120_000);
 
 afterAll(async () => {
   if (sharedBrowser) await sharedBrowser.close();
+  if (browserDisplay) await browserDisplay.stop();
   if (httpServer) await new Promise<void>((r) => httpServer!.close(() => r()));
 }, 30_000);
 
@@ -974,7 +979,7 @@ describe("matter wave 1B: real-browser MonitorFrame matte housing, pure-black we
               const s2 = stripEls[2]!.getBoundingClientRect();
               const s3 = stripEls[3]!.getBoundingClientRect();
               const well = fitFrame.querySelector(".bg-black")!.getBoundingClientRect();
-              const x = fitFrame.getBoundingClientRect().left + fitFrame.getBoundingClientRect().width * 0.72;
+              const x = fitFrame.getBoundingClientRect().left + fitFrame.getBoundingClientRect().width * 0.5;
               return {
                 strips: [
                   { x, y: s0.top + s0.height / 2 },

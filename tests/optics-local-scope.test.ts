@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { compile } from "tailwindcss";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { BTN_PRIMARY, CARD, GLASS, INPUT } from "../src/styles/fragments.ts";
+import { type BrowserDisplay, startBrowserDisplay } from "./browserDisplay.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
@@ -220,6 +221,7 @@ function gradientAlphas(bgImage: string): number[] {
 }
 
 let sharedBrowser: BrowserLike | null = null;
+let browserDisplay: BrowserDisplay | null = null;
 
 beforeAll(async () => {
   compiledCssCache = await buildTestCss();
@@ -230,9 +232,11 @@ beforeAll(async () => {
     };
     const launcher =
       puppeteerMod.default ?? (puppeteerMod as { launch(opts: Record<string, unknown>): Promise<BrowserLike> });
+    browserDisplay = await startBrowserDisplay();
     sharedBrowser = await launcher.launch({
       executablePath: browserPath,
-      headless: true,
+      headless: !browserDisplay.display,
+      ...(browserDisplay.display ? { env: { ...process.env, DISPLAY: browserDisplay.display } } : {}),
       args: ["--no-sandbox", "--disable-dev-shm-usage"],
     });
   }
@@ -240,6 +244,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (sharedBrowser) await sharedBrowser.close();
+  if (browserDisplay) await browserDisplay.stop();
 }, 30000);
 
 describe("real-browser local evaluation scope for optical layer lists", () => {
