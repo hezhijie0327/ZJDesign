@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../playground/src/App.tsx";
 import { BarcodeDemo } from "../playground/src/demos/barcode.tsx";
 import * as dataModule from "../playground/src/demos/data.tsx";
+import * as qrModule from "../playground/src/demos/qr-code.tsx";
 import { DEMO_COMPONENTS } from "../playground/src/lib/demoComponents.ts";
 import { GROUPS, resolveRoute } from "../playground/src/lib/demos.ts";
 import { EN } from "../playground/src/lib/i18n/en.ts";
@@ -109,13 +110,15 @@ describe("Barcode route extraction and registry integrity", () => {
     });
 
     expect("BarcodeDemo" in dataModule).toBe(false);
-    expect(typeof dataModule.QRCodeDemo).toBe("function");
+    expect("QRCodeDemo" in dataModule).toBe(false);
+    expect(typeof qrModule.QRCodeDemo).toBe("function");
     expect(typeof dataModule.AccordionDemo).toBe("function");
 
     const dataSrc = fs.readFileSync("playground/src/demos/data.tsx", "utf8");
     expect(dataSrc).not.toContain("BarcodeDemo");
     expect(dataSrc).not.toContain("encodeBarcode");
-    expect(dataSrc).toContain("export function QRCodeDemo()");
+    expect(dataSrc).not.toContain("QRCodeDemo");
+    expect(dataSrc).toContain("export function MathFormulaDemo()");
   });
 
   it("barcode.tsx has no KaTeX, markdown/CodeCard, Shiki, QR/simple-icons, TipTap or data.tsx dependency", () => {

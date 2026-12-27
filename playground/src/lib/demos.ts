@@ -541,7 +541,7 @@ const RAW_GROUPS: DemoGroup[] = [
         title: "QRCode",
         titleKey: `demoTitle.data.qrCode` as StringKey,
         descKey: "demo.data.qrCodeDesc",
-        component: demo("data", "QRCodeDemo"),
+        component: demo("qr-code", "QRCodeDemo"),
       },
       {
         id: "barcode",
