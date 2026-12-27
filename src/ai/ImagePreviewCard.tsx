@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { Button } from "../atoms/Button/Button.tsx";
 import { Image } from "../atoms/Image/Image.tsx";
-import { LightboxViewer } from "../media/Lightbox.tsx";
+import { LightboxViewer } from "../media/LightboxViewer.tsx";
 import { cn } from "../styles/cn.ts";
 import { CARD_FLAT } from "../styles/fragments.ts";
 

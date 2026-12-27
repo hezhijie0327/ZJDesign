@@ -5,8 +5,8 @@ import { Button } from "../../atoms/Button/Button.tsx";
 import { Image } from "../../atoms/Image/Image.tsx";
 import { Citation } from "../../elements/Citation/Citation.tsx";
 import { asAiTranslate, useZjT } from "../../i18n/context.tsx";
-import type { LightboxItem } from "../../media/Lightbox.tsx";
-import { LightboxViewer } from "../../media/Lightbox.tsx";
+import type { LightboxItem } from "../../media/LightboxViewer.tsx";
+import { LightboxViewer } from "../../media/LightboxViewer.tsx";
 import type { AiSearchGallery } from "./aiOverview.ts";
 import { splitGallerySegments } from "./aiOverview.ts";
 

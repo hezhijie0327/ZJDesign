@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { LightboxViewer } from "../src/media/Lightbox.tsx";
 import { LightboxRoot } from "../src/media/LightboxRoot.tsx";
+import { LightboxViewer } from "../src/media/LightboxViewer.tsx";
 import { ModelViewer } from "../src/media/ModelViewer.tsx";
 
 afterEach(() => {

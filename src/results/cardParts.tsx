@@ -28,8 +28,8 @@ import { useZjT } from "../i18n/context.tsx";
 import { formatDate, formatLength, formatScore } from "../lib/format.ts";
 import { newTabLinkProps } from "../lib/url.ts";
 import { AudioPlayer } from "../media/AudioPlayer.tsx";
-import type { LightboxItem } from "../media/Lightbox.tsx";
-import { LightboxViewer } from "../media/Lightbox.tsx";
+import type { LightboxItem } from "../media/LightboxViewer.tsx";
+import { LightboxViewer } from "../media/LightboxViewer.tsx";
 import { MediaEmbed } from "../media/MediaEmbed.tsx";
 import { cn } from "../styles/cn.ts";
 import {

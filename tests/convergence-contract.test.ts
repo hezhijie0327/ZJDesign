@@ -230,7 +230,6 @@ describe("Convergence architecture, primitive, naming & token contracts", () => 
       ["src/ai/calls/rowBase.tsx", "Tool call row shared primitives"],
       ["src/ai/calls/debugPanes.tsx", "DebugArgs/DebugFeed shared debug panes"],
       ["src/ai/rail/ledgerCards.tsx", "FindingsCard/GapsCard ledger pair"],
-      ["src/media/Lightbox.tsx", "Lightbox shell + LightboxViewer pair"],
       ["src/markdown/StreamingMarkdown.tsx", "StreamingMarkdown + StreamingBlocks pair"],
       ["src/results/cardParts.tsx", "Results card part family"],
       ["src/results/tileParts.tsx", "Results tile part family"],

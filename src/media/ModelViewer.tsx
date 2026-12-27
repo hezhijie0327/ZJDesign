@@ -14,7 +14,7 @@ import { useZjT } from "../i18n/context.tsx";
 import { cn } from "../styles/cn.ts";
 import { GLASS } from "../styles/fragments.ts";
 
-const LazyLightboxViewer = lazy(() => import("./Lightbox.tsx").then((mod) => ({ default: mod.LightboxViewer })));
+const LazyLightboxViewer = lazy(() => import("./LightboxViewer.tsx").then((mod) => ({ default: mod.LightboxViewer })));
 
 export type ModelFormat = "glb" | "gltf" | "stl" | "obj";
 
