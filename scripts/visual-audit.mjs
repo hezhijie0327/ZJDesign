@@ -29,6 +29,7 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { LIGHTBOX_OPEN_DIALOG_SELECTOR, LIGHTBOX_SPECIMEN_CARD_SELECTOR } from "./visual-audit-selectors.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -972,22 +973,27 @@ async function runSpecialScenes(_browser, baseUrl, routes, outDir) {
           }, sc.tier);
           await page.goto(`${baseUrl}/#/${lbRoute}`, { waitUntil: "domcontentloaded", timeout: 20000 });
           await page.waitForFunction(
-            () =>
+            (cardSelector) =>
               !document.querySelector("[data-demo-loading]") &&
-              Array.from(document.querySelectorAll("main section")).some((s) => s.querySelector("button")),
+              Array.from(document.querySelectorAll(cardSelector)).some((s) => s.querySelector("button")),
             { timeout: 12000 },
+            LIGHTBOX_SPECIMEN_CARD_SELECTOR,
           );
           await sleep(150);
-          const opened = await page.evaluate((cardIndex) => {
-            const sections = Array.from(document.querySelectorAll("main section")).filter(
-              (s) => s.querySelectorAll("button").length > 0,
-            );
-            const sec = sections[cardIndex];
-            const btn = sec?.querySelector("button");
-            if (!btn) return { ok: false, sectionCount: sections.length };
-            btn.click();
-            return { ok: true, sectionCount: sections.length, label: (btn.textContent ?? "").trim() };
-          }, sc.card);
+          const opened = await page.evaluate(
+            (cardIndex, cardSelector) => {
+              const sections = Array.from(document.querySelectorAll(cardSelector)).filter(
+                (s) => s.querySelectorAll("button").length > 0,
+              );
+              const sec = sections[cardIndex];
+              const btn = sec?.querySelector("button");
+              if (!btn) return { ok: false, sectionCount: sections.length };
+              btn.click();
+              return { ok: true, sectionCount: sections.length, label: (btn.textContent ?? "").trim() };
+            },
+            sc.card,
+            LIGHTBOX_SPECIMEN_CARD_SELECTOR,
+          );
           await sleep(500);
 
           const metrics = await page.evaluate(
@@ -995,7 +1001,7 @@ async function runSpecialScenes(_browser, baseUrl, routes, outDir) {
               const intersects = (a, b) =>
                 !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
               if (info.kind === "results") {
-                const root = Array.from(document.querySelectorAll('[role="dialog"]')).find(
+                const root = Array.from(document.querySelectorAll(info.dialogSelector)).find(
                   (d) => getComputedStyle(d).position === "fixed",
                 );
                 if (!root) return { missing: true, info: info.opened };
@@ -1035,7 +1041,7 @@ async function runSpecialScenes(_browser, baseUrl, routes, outDir) {
                   : null,
               };
             },
-            { kind: sc.kind, opened },
+            { kind: sc.kind, opened, dialogSelector: LIGHTBOX_OPEN_DIALOG_SELECTOR },
           );
 
           const expected =
