@@ -12,7 +12,7 @@ import {
 import { createRequire } from "node:module";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import * as React from "react";
 import { compile } from "tailwindcss";
@@ -743,6 +743,8 @@ beforeAll(async () => {
     "gap-3",
     "rounded-field",
     "rounded-md",
+    "rounded-full",
+    "rounded-[calc(var(--radius-md)-2px)]",
   ]);
   for (const m of combinedHtml.matchAll(/class="([^"]+)"/g)) {
     for (const t of m[1]!.split(/\s+/)) if (t && !t.includes('"')) tokens.add(t);
@@ -1271,40 +1273,39 @@ describe("real-browser tactile computed styles, motion & RTL geometry", () => {
 /* ── REVISE blockers: bounded Segmented tray radius & single Slider focus indicator ── */
 
 describe("REVISE blocker 1 & 2 durable contracts", () => {
-  it("Segmented overrides tray & concentric option radii via local cn() (md rounded-field/rounded-md, sm rounded-md/calc(--radius-md - 2px)) with no rounded-full options and unchanged exports", () => {
+  it("Segmented renders single-row default as full pill (root & options rounded-full) via local cn()/exports while keeping geometry overrides host-overridable", () => {
     const opts = [
       { value: "a", label: "Alpha" },
       { value: "b", label: "Beta" },
     ];
     const { container, rerender } = render(<Segmented value="a" options={opts} onChange={() => {}} label="g" />);
     const mdGroup = container.querySelector('[role="radiogroup"]') as HTMLElement;
-    expect(mdGroup.classList.contains("rounded-field")).toBe(true);
-    expect(mdGroup.classList.contains("rounded-full")).toBe(false);
+    // Unmeasured jsdom layout keeps SSR single-row pill default
+    expect(mdGroup.classList.contains("rounded-full")).toBe(true);
+    expect(mdGroup.classList.contains("rounded-field")).toBe(false);
     expect(mdGroup.classList.contains("rounded-md")).toBe(false);
     expect(mdGroup.classList.contains("p-1")).toBe(true);
     expect(mdGroup.classList.contains("flex-wrap")).toBe(true);
     for (const opt of mdGroup.querySelectorAll('[role="radio"]')) {
-      expect(opt.classList.contains("rounded-md")).toBe(true);
-      expect(opt.classList.contains("rounded-full")).toBe(false);
+      expect(opt.classList.contains("rounded-full")).toBe(true);
+      expect(opt.classList.contains("rounded-md")).toBe(false);
     }
     const selMd = mdGroup.querySelector('[role="radio"]') as HTMLElement;
     expect(selMd.classList.contains("ink-stamp")).toBe(true);
 
     rerender(<Segmented value="a" size="sm" options={opts} onChange={() => {}} label="g" />);
     const smGroup = container.querySelector('[role="radiogroup"]') as HTMLElement;
-    expect(smGroup.classList.contains("rounded-md")).toBe(true);
-    expect(smGroup.classList.contains("rounded-full")).toBe(false);
-    expect(smGroup.classList.contains("rounded-field")).toBe(false);
+    expect(smGroup.classList.contains("rounded-full")).toBe(true);
     expect(smGroup.classList.contains("p-0.5")).toBe(true);
+    expect(smGroup.classList.contains("rounded-md")).toBe(false);
     for (const opt of smGroup.querySelectorAll('[role="radio"]')) {
-      expect(opt.classList.contains("rounded-[calc(var(--radius-md)-2px)]")).toBe(true);
-      expect(opt.classList.contains("rounded-full")).toBe(false);
+      expect(opt.classList.contains("rounded-full")).toBe(true);
     }
 
     rerender(<Segmented value="a" options={opts} onChange={() => {}} label="g" className="rounded-card" />);
     const overrideGroup = container.querySelector('[role="radiogroup"]') as HTMLElement;
     expect(overrideGroup.classList.contains("rounded-card")).toBe(true);
-    expect(overrideGroup.classList.contains("rounded-field")).toBe(false);
+    expect(overrideGroup.classList.contains("rounded-full")).toBe(false);
 
     expect(fragments.SEGMENT).toContain("rounded-full");
     expect(fragments.SEGMENT_ITEM).toContain("rounded-full");
@@ -1326,11 +1327,11 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
   });
 
   it.skipIf(!browserPath)(
-    "every option pill sits inside painted tray background (min clearance >= padding, corners painted with surface-2) on 1/2/4-row tracks in light/dark/black at 390 & desktop Stage",
+    "live Segmented radii & containment: 1-row full pill track + full pill options, 2/4-row bounded concentric tray with >= padding clearance in light/dark/black at 390 & desktop",
     async () => {
       const page = await sharedBrowser!.newPage();
+      const cacheDir = join(ROOT, "node_modules/.cache/zj-tactile-seg-live");
       try {
-        // Build dedicated CSS covering both tray radii and option classes
         const compiler = await compile('@import "tailwindcss";\n@import "./src/tokens/index.css";\n', {
           base: ROOT,
           loadStylesheet: async (id, base) => {
@@ -1346,15 +1347,74 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
         const twoRowLabels = ["News & sources", "Discussions", "Papers", "Repos"];
         const toOpts = (labels: string[]) => labels.map((l) => ({ value: l, label: l }));
         const specs = [
-          { key: "md-1row", size: "md" as const, labels: ["Quick", "Pro"], boxW: 324, rows: 1, radius: 10.5, pad: 4 },
-          { key: "md-2row-324", size: "md" as const, labels: twoRowLabels, boxW: 324, rows: 2, radius: 10.5, pad: 4 },
-          { key: "md-4row", size: "md" as const, labels: wideLabels, boxW: 230, rows: 4, radius: 10.5, pad: 4 },
-          { key: "sm-1row", size: "sm" as const, labels: ["Quick", "Pro"], boxW: 324, rows: 1, radius: 6.5, pad: 2 },
-          { key: "sm-2row-324", size: "sm" as const, labels: twoRowLabels, boxW: 324, rows: 2, radius: 6.5, pad: 2 },
-          { key: "sm-4row", size: "sm" as const, labels: wideLabels, boxW: 230, rows: 4, radius: 6.5, pad: 2 },
+          {
+            key: "md-1row",
+            size: "md" as const,
+            labels: ["Quick", "Pro"],
+            boxW: 324,
+            rows: 1,
+            radius: 0,
+            optRadius: 0,
+            pad: 4,
+          },
+          {
+            key: "md-2row-324",
+            size: "md" as const,
+            labels: twoRowLabels,
+            boxW: 324,
+            rows: 2,
+            radius: 10.5,
+            optRadius: 6.5,
+            pad: 4,
+          },
+          {
+            key: "md-4row",
+            size: "md" as const,
+            labels: wideLabels,
+            boxW: 230,
+            rows: 4,
+            radius: 10.5,
+            optRadius: 6.5,
+            pad: 4,
+          },
+          {
+            key: "sm-1row",
+            size: "sm" as const,
+            labels: ["Quick", "Pro"],
+            boxW: 324,
+            rows: 1,
+            radius: 0,
+            optRadius: 0,
+            pad: 2,
+          },
+          {
+            key: "sm-2row-324",
+            size: "sm" as const,
+            labels: twoRowLabels,
+            boxW: 324,
+            rows: 2,
+            radius: 6.5,
+            optRadius: 4.5,
+            pad: 2,
+          },
+          {
+            key: "sm-4row",
+            size: "sm" as const,
+            labels: wideLabels,
+            boxW: 230,
+            rows: 4,
+            radius: 6.5,
+            optRadius: 4.5,
+            pad: 2,
+          },
         ];
-        const htmlByKey: Record<string, string> = {};
-        const clsSet = new Set<string>(["rounded-field", "rounded-md", "bg-surface-2"]);
+        const clsSet = new Set<string>([
+          "rounded-field",
+          "rounded-md",
+          "rounded-full",
+          "rounded-[calc(var(--radius-md)-2px)]",
+          "bg-surface-2",
+        ]);
         for (const s of specs) {
           const html = render(
             <Segmented
@@ -1366,10 +1426,39 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
             />,
           ).container.innerHTML;
           cleanup();
-          htmlByKey[s.key] = html;
           for (const m of html.matchAll(/class="([^"]+)"/g)) for (const t of m[1]!.split(/\s+/)) clsSet.add(t);
         }
         const testCss = compiler.build([...clsSet]);
+
+        // Real React IIFE bundle so layout effect + local ResizeObserver run in Chrome
+        mkdirSync(cacheDir, { recursive: true });
+        const entryPath = join(cacheDir, "entry.tsx");
+        writeFileSync(
+          entryPath,
+          `import React from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { Segmented } from "${join(ROOT, "src/elements/Segmented/Segmented.tsx")}";
+let root: Root | null = null;
+(window as unknown as Record<string, unknown>).__renderSeg = (key: string, boxW: number, size: "md" | "sm", labels: string[]) => {
+  const el = document.getElementById("root")!;
+  if (!root) root = createRoot(el);
+  root.render(
+    <div style={{ position: "fixed", left: 20, top: 20, width: boxW, background: "var(--surface)" }}>
+      <Segmented value={labels[0]} size={size} options={labels.map((l) => ({ value: l, label: l }))} onChange={() => {}} label={key} />
+    </div>,
+  );
+};
+`,
+        );
+        const { build } = await import(pathToFileURL(createRequire(join(ROOT, "package.json")).resolve("vite")).href);
+        const out = (await build({
+          configFile: false,
+          logLevel: "silent",
+          root: ROOT,
+          define: { "process.env.NODE_ENV": JSON.stringify("development") },
+          build: { write: false, lib: { entry: entryPath, formats: ["iife"], name: "TactileSeg" } },
+        })) as Array<{ output: Array<{ type: string; code?: string }> }>;
+        const segJs = out[0]!.output.find((o) => o.type === "chunk")!.code!;
 
         for (const vp of [
           { width: 390, height: 844, tag: "390" },
@@ -1384,9 +1473,20 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
           ] as const) {
             for (const s of specs) {
               await page.setContent(
-                `<!doctype html><html class="${htmlCls}"><head><style>${testCss}</style></head><body style="margin:0;background:var(--bg)"><div style="position:fixed;left:20px;top:20px;width:${s.boxW}px;background:var(--surface)">${htmlByKey[s.key]}</div></body></html>`,
+                `<!doctype html><html class="${htmlCls}"><head><style>${testCss}</style></head><body style="margin:0;background:var(--bg)"><div id="root"></div><script>${segJs.replace(/<\/script/gi, "<\\/script")}</script></body></html>`,
                 { waitUntil: "load" },
               );
+              await page.evaluate(
+                ({ key, boxW, size, labels }) => {
+                  (
+                    window as unknown as Record<string, unknown> & {
+                      __renderSeg: (a: string, b: number, c: string, d: string[]) => void;
+                    }
+                  ).__renderSeg(key, boxW, size, labels);
+                },
+                { key: s.key, boxW: s.boxW, size: s.size, labels: s.labels },
+              );
+              await sleep(250);
               const trayHandle = (await page.$(`[aria-label="${s.key}"]`))!;
               const geom = await trayHandle.evaluate((tray) => {
                 const tcs = getComputedStyle(tray);
@@ -1398,6 +1498,8 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
                   return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rad;
                 };
                 const opts = [...tray.querySelectorAll('[role="radio"]')] as HTMLElement[];
+                const firstOcs = getComputedStyle(opts[0]!);
+                const firstOptH = opts[0]!.getBoundingClientRect().height;
                 let minClearance = Infinity;
                 for (const o of opts) {
                   const r = o.getBoundingClientRect();
@@ -1407,7 +1509,6 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
                     w = r.width,
                     h = r.height;
                   const rOpt = Math.min(Number.parseFloat(ocs.borderTopLeftRadius) || 0, w / 2, h / 2);
-                  // Straight edge samples
                   for (let k = 0; k <= 40; k++) {
                     const t = k / 40;
                     const xs = [ox + rOpt + (w - 2 * rOpt) * t, ox + w, ox + w - rOpt - (w - 2 * rOpt) * t, ox];
@@ -1417,7 +1518,6 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
                       if (c < minClearance) minClearance = c;
                     }
                   }
-                  // Four corner arcs
                   const arcs: Array<[number, number, number, number]> = [
                     [ox + rOpt, oy + rOpt, Math.PI, Math.PI * 1.5],
                     [ox + w - rOpt, oy + rOpt, Math.PI * 1.5, Math.PI * 2],
@@ -1438,13 +1538,15 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
                   h: tr.height,
                   rows: tops.size,
                   radiusCss: tcs.borderTopLeftRadius,
+                  optRadiusCss: firstOcs.borderTopLeftRadius,
+                  optH: firstOptH,
                   R,
                   borderW: Number.parseFloat(tcs.borderLeftWidth) || 0,
                   minClearance,
                   trayBgColor: tcs.backgroundColor,
                 };
               });
-              // Isolate tray background paint from the selected pill's soft drop-shadow halo in the narrow inset band
+              // Isolate tray background paint from pill shadow/transition for pixel check
               await trayHandle.evaluate((tray) => {
                 for (const o of tray.querySelectorAll<HTMLElement>('[role="radio"]')) {
                   o.style.transition = "none";
@@ -1472,9 +1574,9 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
                   const bg = [...sctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
                   const scaleX = im.width / W,
                     scaleY = im.height / H;
-                  // Midpoint of concentric band between option arc and tray arc along 45deg diagonal
-                  const pad = R > 8 ? 4 : 2;
-                  const off = R - (R - pad / 2) * Math.SQRT1_2;
+                  const pad = R < 15 ? 2 : 4;
+                  const bandR = R - pad / 2;
+                  const off = R - bandR * Math.SQRT1_2;
                   const pts = [
                     [off, off],
                     [W - off, off],
@@ -1500,17 +1602,36 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
                 geom.trayBgColor,
               );
               const label = `${s.key} [${tier}/${vp.tag}]`;
-              expect(Number.parseFloat(geom.radiusCss), `${label} computed tray radius`).toBeCloseTo(s.radius, 2);
-              expect(geom.borderW, `${label} tray border width 0 (bg == border-box)`).toBe(0);
+              if (s.rows === 1) {
+                // Single-row: outer and options are true full pills (stadium border-radius)
+                expect(
+                  Number.parseFloat(geom.radiusCss),
+                  `${label} 1-row outer full pill radius`,
+                ).toBeGreaterThanOrEqual(geom.h / 2);
+                expect(geom.R, `${label} 1-row clamped outer R = h/2`).toBeCloseTo(geom.h / 2, 2);
+                expect(
+                  Number.parseFloat(geom.optRadiusCss),
+                  `${label} 1-row option full pill radius`,
+                ).toBeGreaterThanOrEqual(geom.optH / 2);
+              } else {
+                expect(Number.parseFloat(geom.radiusCss), `${label} multi-row computed tray radius`).toBeCloseTo(
+                  s.radius,
+                  2,
+                );
+                expect(Number.parseFloat(geom.optRadiusCss), `${label} multi-row option concentric radius`).toBeCloseTo(
+                  s.optRadius,
+                  2,
+                );
+              }
+              expect(geom.borderW, `${label} tray border width 0`).toBe(0);
               expect(geom.rows, `${label} exact row count`).toBe(s.rows);
-              expect(
-                geom.minClearance,
-                `${label} min pill-to-tray-background clearance >= padding ${s.pad}px`,
-              ).toBeGreaterThanOrEqual(s.pad - 0.1);
+              expect(geom.minClearance, `${label} min option clearance >= padding ${s.pad}px`).toBeGreaterThanOrEqual(
+                s.pad - 0.1,
+              );
               for (const pc of paintedCornersOk) {
                 expect(
                   pc.maxDelta,
-                  `${label} corner background pixel matches painted --surface-2 (delta ${pc.maxDelta}, px ${pc.d} vs bg ${pc.bg})`,
+                  `${label} corner background pixel painted --surface-2 (delta ${pc.maxDelta})`,
                 ).toBeLessThanOrEqual(6);
               }
             }
@@ -1518,9 +1639,10 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
         }
       } finally {
         await page.close();
+        rmSync(cacheDir, { recursive: true, force: true });
       }
     },
-    60_000,
+    90_000,
   );
 
   it.skipIf(!browserPath)(
