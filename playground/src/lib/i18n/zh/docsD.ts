@@ -43,6 +43,75 @@ export const zhDocsD = {
     "title 可选：省略时不输出 `<h3>` 头部行（首个槽位直接顶到卡片上沿）——AgendaCard 不会自行补默认标题。",
   "demo.docsD.agenda.when":
     "AgendaCard 是按时间轴组织的日程/节目单卡：等宽时间栏、标题加可选次行与标签 meta，过去场次弱化为 ink-3，当前进行场次落在 accent-soft 色带并带 2px 左侧强调色条。适合会议议程、一日时间线、行程站点或排期表。每行是列表项（<ul>/<li>）而非按钮——没有 slot 级 onClick；需要操作链接时请放进 slot.meta。",
+  "demo.docsD.audio.behEvents":
+    "playing、time 与 duration 状态只由原生 audio 事件驱动：play/pause/ended 更新 playing（ended 和 pause 都设为 false），timeupdate 更新 currentTime，loadedmetadata/durationchange 更新 duration（非有限数值兜底为 0）。点击播放按钮只调用 play()/pause()，图标等浏览器真正发出 play/pause 事件后才翻转——系统媒体键暂停或自动播放被拦截都不会导致图标与实际状态相反。",
+  "demo.docsD.audio.behPlayCatch":
+    "safePlay 用 try/catch 包住 audio.play() 并捕获 Promise reject：浏览器拒绝自动播放或 jsdom 无真实播放实现时仅保持暂停，不会产生未处理的 Promise 拒绝错误。",
+  "demo.docsD.audio.behSeek":
+    "进度 Slider 为 min={0}、max 取有效时长或 1、step={0.1}；seek() 只在 audio.duration 为有限数值时才写 currentTime——元数据未加载完时拖动进度不会写入非法时间。读数用包内 formatClock 格式化并配 font-mono tabular-nums 防数字宽度抖动。",
+  "demo.docsD.audio.exCompactTitle": "适合内联/悬浮工具条的 compact 紧凑音频条",
+  "demo.docsD.audio.exCompactWhy":
+    "compact=true 只去掉标题文字行，保留完全相同的播放/暂停按钮、Slider 进度轨道与时间读数。",
+  "demo.docsD.audio.exDefaultTitle": "默认带标题音频条（compact=false、autoPlay=false）",
+  "demo.docsD.audio.exDefaultWhy":
+    "省略 compact 和 autoPlay 走真实默认：标题行显示在进度条上方，且页面打开时绝不自动播放声音。",
+  "demo.docsD.audio.inhStandalone":
+    "AudioPlayerProps 是独立接口：className 经 cn() 合并到固定根条 div 的类名之后。不会把额外属性透传到 <audio> 上（原生元素属性固定）——请用 src/onError 属性或外层容器添加 data 属性。",
+  "demo.docsD.audio.matNote":
+    "独立播放器材质法则：AudioPlayer 根条是跟随主题的 bg-surface、border-line、text-ink、shadow-card、rounded-card 纸面（在 light、dark、OLED 下都自然融入），主播放印章是 variant='primary' 的 IconButton（size-9），进度条用家族 Slider——固定深色只留给画面井，绝不用于音频条。",
+  "demo.docsD.audio.propAutoPlay":
+    "布尔值（解构默认 false）：在依赖 [autoPlay, src] 的 useEffect 中调用 safePlay(audio)。",
+  "demo.docsD.audio.propCompact":
+    "布尔值（解构默认 false）：为 true 时标题节点不渲染，进度条与读数直接紧贴播放印章按钮。",
+  "demo.docsD.audio.propOnError":
+    "可选 `() => void` 回调，在原生 `<audio>` 触发 error 事件（媒体解码或网络失败）时调用，同时内部 playing 置回 false。通过 onErrorRef 保存最新回调，不会因回调引用变化反复解绑/绑定事件，且始终调用最新版本。",
+  "demo.docsD.audio.propSrc":
+    "必填音频源 URL 字符串，传给 `<audio src={src}>`（preload='metadata'）。src 变化时原生元素重新加载元数据；若 autoPlay 为真会再次尝试播放。",
+  "demo.docsD.audio.propTitle":
+    "必填音轨标题字符串，compact 为 false 时显示在进度行上方。注意 compact 只隐藏可见标题行（不额外加 aria-label 到容器上），因此 compact 模式下如需读屏识别整段播放器，请由宿主外层补区域标签。",
+  "demo.docsD.audio.relEmbed": "用于嵌入第三方音视频平台页面（而非直链媒体文件 URL）的沙箱 iframe 播放器。",
+  "demo.docsD.audio.relMonitor": "带状态栏与控制栏的远程画面/音视频会话监视器外框。",
+  "demo.docsD.audio.relSlider": "驱动 AudioPlayer 进度拖动条的家族 Slider 原语。",
+  "demo.docsD.audio.relVideo": "配纸面外框、固定黑画面井和自定义进度条的家族视频播放器。",
+  "demo.docsD.audio.varAutoPlay":
+    "autoPlay 默认 false；设为 true 时在挂载和 src 变化时尝试安全播放（浏览器有声自动播放策略仍可能拦截无用户手势的声音——拦截异常会被静默捕获并保持暂停）。",
+  "demo.docsD.audio.varCompact":
+    "compact={true} 只隐藏标题行以适配紧凑内联/悬浮条——播放按钮、进度 Slider、时间读数与纸面底条材质完全不变。",
+  "demo.docsD.audio.varDefault": "默认模式在进度行上方显示截断标题（truncate text-control font-medium text-ink）。",
+  "demo.docsD.audio.when":
+    "AudioPlayer 是一条跟随主题的单行音频条：金色播放/暂停印章按钮、Slider 进度拖动条和等宽时间读数（播客、语音便签、音效片段）。它内部包装原生 <audio preload='metadata'> 并监听真实媒体事件，UI 状态永远不会和实际播放状态脱节。与视频画面井不同，它始终保持 bg-surface 纸面底，在 light/dark/OLED 下都不变成固定深色条。",
+  "demo.docsD.camera.behLifecycle":
+    "useEffect 生命周期（依赖 `[constraints, onError, onStream]`）：清理函数设置 cancelled=true、对已取得的流执行全部 `track.stop()` 并将 `video.srcObject` 置空。若组件卸载后权限才批准（cancelled 为 true），`.then` 会立即停掉全部轨道而不触碰 video。由于 onStream/onError 在依赖数组里，每次渲染传新的行内箭头函数会导致流重启——宿主务必用 useCallback 稳定回调，避免摄像头反复关闭重开。",
+  "demo.docsD.camera.behMediaFailed":
+    "摄像头访问失败时 CameraPreview 自身不渲染自定义错误面板（画面仍是未接流的黑色 video），只通过 onError 通知宿主。宿主应在 onError 中切换状态渲染错误占位（如本页 Playground 切到带 ImageOff 图标的 MEDIA_FAILED 卡片）并给出本地化说明与重试入口。",
+  "demo.docsD.camera.behVideoDom":
+    "单次挂载期间 `<video>` 元素固定不变（aspect-video w-full rounded-card bg-black object-contain，autoPlay、muted、playsInline），流重挂只替换 srcObject。`video.play()` 的 Promise 拒绝被 `.catch(() => {})` 吞掉——静音自动播放虽符合策略，但测试或无头环境仍可能拒绝播放 Promise。",
+  "demo.docsD.camera.exGateTitle": "用户点击后才开启摄像头的同意门控示例",
+  "demo.docsD.camera.exGateWhy":
+    "CameraPreview 只在 `enabled` 为 true（初始 false）时挂载，因此浏览本章节绝不会自动弹出浏览器权限请求。点击按钮后才请求 getUserMedia，再次关闭即卸载并释放轨道。实际业务中回调请用 useCallback 固定引用。",
+  "demo.docsD.camera.inhStandalone":
+    "CameraPreviewProps 是独立接口：className 通过 cn('aspect-video w-full rounded-card bg-black object-contain', className) 合并到 `<video>` 上。`<video>` 固定带 autoPlay、muted、playsInline 和 aria-label={t('camera.label')}——调用方不能通过属性改这个 aria-label（需要自定义说明时请在外层加 figure/group 标签）。",
+  "demo.docsD.camera.matNote":
+    "摄像头画面底是固定深色的 bg-black 圆角井（默认 aspect-video w-full object-contain）——属于 light/dark/black 三档下合法的固定黑画面底。外层留白边距由宿主控制；错误回退界面使用 MEDIA_FAILED / bg-surface 令牌皮肤（由宿主实现，不在 CameraPreview 内部）。",
+  "demo.docsD.camera.propConstraints":
+    "可选 MediaStreamConstraints，直接传给 navigator.mediaDevices.getUserMedia；省略时源码默认字面量为 `{ video: { facingMode: 'user' }, audio: false }`。默认不带音频，只有用户明确需要收音时才开 audio 约束。",
+  "demo.docsD.camera.propOnError":
+    "可选 `(error: unknown) => void`：当环境无 navigator.mediaDevices?.getUserMedia（非安全上下文或不支持的浏览器）时回调 `new Error('getUserMedia unavailable')`；当 getUserMedia 拒绝（权限被拒 NotAllowedError、无设备 NotFoundError）且组件未卸载时回调原始错误。",
+  "demo.docsD.camera.propOnStream":
+    "可选 `(stream: MediaStream) => void` 回调：权限批准且组件未提前卸载时，在设置 `video.srcObject = media`、调用 `video.play()` 后触发。若在权限弹窗未决期间组件已卸载，则不会回调 onStream，而是立即停掉刚到手的全部轨道。",
+  "demo.docsD.camera.relModel": "另一个需要显式激活与重试门控的硬件相关（WebGL/three）重型组件。",
+  "demo.docsD.camera.relMonitor": "可以把摄像头画面放进画面井并配状态栏的 MonitorFrame 机壳。",
+  "demo.docsD.camera.relSwitch":
+    "用于切换下次开启时的摄像头/镜像设置的 Switch 控件（通过下一次挂载的 constraints 传入）。",
+  "demo.docsD.camera.relTouch": "远程会话中与画面配合使用的触控板或虚拟键盘输入组件。",
+  "demo.docsD.camera.varConsent":
+    "用户同意后挂载（推荐模式）：只在用户点击开始按钮后才条件渲染 CameraPreview——挂载触发 getUserMedia，卸载即停止所有轨道。",
+  "demo.docsD.camera.varConstraints":
+    "constraints 传给 getUserMedia（默认 `{ video: { facingMode: 'user' }, audio: false }`——前置摄像头、默认不开麦克风）。constraints 对象引用变化会重新执行 effect 重启流——请用常量或 useMemo 保持引用稳定，避免每次父组件渲染都重启摄像头！",
+  "demo.docsD.camera.varStreamHandover":
+    "onStream 在流就绪后把 MediaStream 交给调用方用于取帧——但要注意卸载清理始终会调用全部轨道的 `track.stop()`，包括已经通过 onStream 交给调用方的轨道。挂载期间可以读帧，一旦卸载 CameraPreview 这些轨道就会终止。",
+  "demo.docsD.camera.when":
+    "CameraPreview 是轻量摄像头画面原语：挂载一个由 navigator.mediaDevices.getUserMedia 驱动的静音、playsInline `<video autoPlay>`，位于固定黑圆角底上，并在卸载时释放媒体轨道。权限说明、设备枚举、错误文案和用户明确同意都由宿主负责（如本页 Playground 用开始按钮门控挂载）——绝不要在页面加载时静默挂载 CameraPreview 触发摄像头弹窗。",
   "demo.docsD.checkbox.behDisabled":
     "disabled 透传给原生 input（阻止 change 事件与 Tab 聚焦），并在 label 上加 cursor-not-allowed、方框加 opacity-50、文字加 opacity-40。",
   "demo.docsD.checkbox.behGroup":
@@ -292,6 +361,38 @@ export const zhDocsD = {
     "weekNumbers 在左侧增加 W 周数列显示 ISO 周数；点击周单元格会选中当前显示的周日—周六整行（各模式下触发的回调见 onWeekSelect 说明）。",
   "demo.docsD.datePicker.when":
     "DatePicker 用于需要日历弹层选择的精确到天的日期或日期范围（预订日期、发布日、迭代周期、整周选择）。值一律是 ISO 日历字符串（'YYYY-MM-DD'），不是 Date 对象或时间戳，因此序列化与比较不受时区偏移影响。时分选择搭配 TimePicker；只选年份或月份的输入用普通 Input/Select 并显式格式化。",
+  "demo.docsD.embed.behReferrer":
+    "iframe 固定 `referrerPolicy='strict-origin-when-cross-origin'`（跨域请求只发送源 origin 不带完整路径与查询参数，保护页面地址隐私）。外层壳固定 bg-black，iframe 未加载或留黑边区域显示为画面底衬而非突兀白块。",
+  "demo.docsD.embed.behThirdParty":
+    "第三方平台嵌入地址必须自身允许被 iframe 嵌入（平台方的 X-Frame-Options 或 CSP frame-ancestors 限制）。YouTube 请用 youtube.com/embed/<id> 而不是 watch?v= 观看页（后者禁止被嵌框）。sandbox 同时放开 allow-scripts 与 allow-same-origin 是视频播放器的通行要求，但也意味着嵌入源在其沙箱内被当作可信代码——只嵌入可信平台地址。",
+  "demo.docsD.embed.exEagerTitle": "eager 立即加载与直角内框",
+  "demo.docsD.embed.exEagerWhy":
+    "lazy={false} 设置原生 loading='eager'（适合首屏焦点嵌入或本地交互演示），iframeClassName='rounded-none' 让内框直角贴合外框，而 sandbox 与 referrerPolicy 保持固定。示例使用本地同源 HTML 不触碰外部第三方网络。",
+  "demo.docsD.embed.inhStandalone":
+    "MediaEmbedProps 是独立接口：className 经 cn() 合并到外层容器 div（`my-3 aspect-video w-full overflow-hidden rounded-card border border-line bg-black`）。sandbox、allow、referrerPolicy 等安全属性不允许调用方覆盖——包刻意固定安全策略。",
+  "demo.docsD.embed.matNote":
+    "外层壳为 `aspect-video w-full rounded-card border border-line bg-black my-3 overflow-hidden`——固定黑色画面底（同 MONITOR_WELL / 视频井），内层 iframe 圆角用 `calc(var(--radius-card) - 1px)` 扣掉 1px 边框厚度，使内角贴合外边框弧。",
+  "demo.docsD.embed.propIframeClass":
+    "可选附加在 `<iframe>` 上的类名，经 cn() 合并到默认 `h-full w-full rounded-[calc(var(--radius-card)-1px)]` 之后——如传 'rounded-none' 去掉内层圆角与外框贴齐。",
+  "demo.docsD.embed.propLazy":
+    "布尔值默认 true：映射为 `<iframe>` 的原生 `loading={lazy ? 'lazy' : 'eager'}`——由浏览器原生调度加载，无需任何 JS 监听。",
+  "demo.docsD.embed.propSrc":
+    "必填嵌入播放器 URL 字符串，始终绑定在 `<iframe src={src}>` 上——修改 src 会让 iframe 跳转加载新页面。",
+  "demo.docsD.embed.propTitle":
+    "必填 iframe title 字符串（`<iframe title={title}>`）——读屏器依赖它识别嵌入框架内容，iframe 场景必填。",
+  "demo.docsD.embed.relAudio": "用于 mp3/opus/wav 直链音频的主题跟随音频条。",
+  "demo.docsD.embed.relHtmlPreview":
+    "预览原始 HTML 代码片段或生成页（而非外部播放器 URL）时参考沙箱 HtmlPreview 组件。",
+  "demo.docsD.embed.relMonitor": "若嵌入画面周围需要状态页签与控制栏，可参考 MonitorFrame 外框。",
+  "demo.docsD.embed.relVideo": "用于直链 .mp4/.webm 视频文件并配家族控制条的场景（区别于平台 iframe 嵌入页）。",
+  "demo.docsD.embed.varFrame":
+    "iframeClassName 只作用于内层 iframe（默认 `h-full w-full rounded-[calc(var(--radius-card)-1px)]`），例如 MediaEmbed 贴边嵌入其他媒体磁贴浮层时传 'rounded-none'。",
+  "demo.docsD.embed.varLazy":
+    "lazy 默认 true -> iframe 的 loading='lazy'（浏览器在接近视口时原生加载）。lazy={false} 则 loading='eager' 适合首屏主嵌入；两种模式下 src 从首次渲染起都已绑定。",
+  "demo.docsD.embed.varSandbox":
+    "iframe sandbox 固定为 `allow-scripts allow-same-origin allow-presentation allow-popups`（允许脚本、演示全屏与弹窗；未授予 top-navigation 和 forms 等权限）。allow 特性策略允许加速度计、自动播放、剪贴板写入、加密媒体、陀螺仪、画中画、web-share 并带 allowFullScreen。",
+  "demo.docsD.embed.when":
+    "MediaEmbed 用 16:9 细边框壳包装外部可嵌入播放器页面（YouTube 嵌入地址、bilibili 播放器地址或任意 iframe src），带沙箱隔离与原生懒加载。它用于 iframe 嵌入页 URL，不用于 .mp4/.mp3 直链（直链音视频请用 VideoPlayer 或 AudioPlayer）。`src` 始终绑定，`lazy` 映射原生 iframe loading 属性，不依赖自写 IntersectionObserver 换 src。",
   "demo.docsD.engine.behFenceCustom":
     "默认（无自定义 code/pre 映射）开放围栏渲染为 <CodeCard code={view.code} highlight={false} lang={view.lang} />：保持精确 .code-card 外壳（h-9 头栏、p-3 等宽 text-sm leading-relaxed 正文、bg-code-bg 底）与普通 <pre><code> 文本，绝不每拍做 Shiki 高亮；同时 CodeCard 的副作用在语言受支持时仍在后台预载 createCodeHighlighter()，围栏闭合时直接替换 token 颜色且盒子高度不跳。",
   "demo.docsD.engine.behMathFreeze":
@@ -484,6 +585,62 @@ export const zhDocsD = {
     "序号由组件自动生成最小两位补零字符串 `String(num).padStart(2, '0')`（'01'、'02'……），以 aria-hidden 等宽强调色字显示——不要在 step 文案里再手写序号，否则会重复出现。",
   "demo.docsD.guide.when":
     "GuideCard 是落在平整棉纸（PAPER_CARD）上的编号操作指南卡，靠干净留白节奏分步，不用内部横线分隔。适合快速上手步骤、故障排查清单或配置向导。与 AgendaCard 不同，GuideCard 的步骤不带时间栏也没有高亮状态——额外的操作按钮建议放在卡片下方或外部。",
+  "demo.docsD.imgFail.behAria":
+    "失败占位块的可访问性按 alt 自动切换：alt 非空时 `<span>` 带 `role='img' aria-label={alt}`，让读屏器仍把该位置当作那张图片播报其含义；alt 为空时给 `aria-hidden={true}` 保持装饰性沉默。默认 ImageOff 图标本身 aria-hidden 不会重复播报。",
+  "demo.docsD.imgFail.behChained":
+    "正常 `<img>` 回调采用链式调用：onLoad 先执行内部 markLoaded(true)（清宽限计时器并开启淡入），再调调用方 onLoad(event)；onError 先执行内部 markFailed() 再调调用方 onError(event)——调用方自定义回调既不会阻止失败块显示，也不会被吞掉。",
+  "demo.docsD.imgFail.behDelegate":
+    "非 React HTML 场景的兜底入口：对于命令式挂载的 HTML（deck island、Prose 等），包在 ./media 还提供 delegateImgFallback 工具与独立的 FailedImage 组件。React 树内优先直接用 Image 原子，不要在 JSX 里手写内联 onerror 脚本。",
+  "demo.docsD.imgFail.behFadeSlot":
+    "fade 默认 true 时 `<img>` 加载完成前为 opacity-0、加载后变为 opacity-100。opacity-0 只隐藏像素不撑尺寸，因此务必通过 className 给出明确尺寸（如 h-32 w-56、aspect-video w-full 或 size-16）——未加载前既没有固有尺寸也没写宽高属性的 `<img>` 可能塌成 0 尺寸。",
+  "demo.docsD.imgFail.exCaptionHideTitle": "失败显示 alt 说明文字与 hideOnError 完全隐藏对照",
+  "demo.docsD.imgFail.exCaptionHideWhy":
+    "左侧 caption=true 让 alt 文字出现在图标下方且容器带 role='img'；右侧 hideOnError 不渲染任何节点——因此组内只存在一个 data-media-failed 占位块。",
+  "demo.docsD.imgFail.exCustomFailTitle": "自定义失败图标与 alt 对应的 role='img' 标签（空 src 零网络请求）",
+  "demo.docsD.imgFail.exCustomFailWhy":
+    "src 传空字符串立即进入失败态而不发起任何坏链请求，无需等待网络超时就直接展示自定义 fallback 图标与 fallbackClassName 尺寸。",
+  "demo.docsD.imgFail.inhNative":
+    "ImageProps 继承 Omit<ComponentPropsWithRef<'img'>, 'src' | 'onLoad' | 'onError'>：`...rest` 原生属性（width、height、sizes、srcSet、style、id、data-*、aria-* 等）先展开到正常 `<img>` 上，随后 Image 写入自己的 className/loading/onError/onLoad/ref。失败分支的 `<span>` 不展开 rest（只有 alt 对应的 aria 或 aria-hidden 加类名）——因此传给 <Image> 的 data-* 在失败占位块上不会出现，测试请用 data-media-failed 或 className 选择器。",
+  "demo.docsD.imgFail.inhRef":
+    "ref 采用组合而非覆盖：mergedRef 同时执行内部 useImgFallback 的 ref（图片重挂监听、加载开始追踪与清理）与调用方 ref（函数 ref 或 RefObject 都支持，卸载时一并清理）。注意 className 只作用于正常 `<img>`，失败占位块样式必须用 fallbackClassName。",
+  "demo.docsD.imgFail.matFragNote":
+    "MEDIA_FAILED 从 @hezhijie0327/zjdesign/styles 导出，被 Image 与 FailedImage 共同使用。",
+  "demo.docsD.imgFail.matNote":
+    "失败占位块使用 styles 导出的 MEDIA_FAILED 片段（令牌驱动的中性媒体失败底色）加宿主 fallbackClassName——不透明纸面，绝不显示浏览器原生裂图图标。正常 `<img>` 使用 object-cover/contain 与 dur-base 透明度过渡。",
+  "demo.docsD.imgFail.propCaption":
+    "为 true 且 alt 非空时在失败块图标下方显示 alt 文字——适合文章配图（告诉读者哪张图没加载出来）；头像类小占位通常保持 false。",
+  "demo.docsD.imgFail.propEager":
+    "原生加载策略：`<img loading={loading ?? (eager ? 'eager' : 'lazy')} decoding={decoding}>`——显式传 `loading` 优先于 `eager` 布尔值；默认得到 loading='lazy'、decoding='async'（解构默认 eager=false、fade=true、fit='cover'）。首屏 LCP 大图建议传 loading='eager'（或 eager）并加 fetchPriority='high'。",
+  "demo.docsD.imgFail.propFade":
+    "正常 `<img>` 的淡入开关（解构默认 true）：加载完成前为 opacity-0，load 后变 opacity-100 并配 transition-opacity dur-base。不影响失败占位块；传 fade={false} 可立即显示渐进解码中的像素。",
+  "demo.docsD.imgFail.propFallback":
+    "自定义失败占位节点 ReactNode，渲染在失败占位块内（默认回退为 16px 的 ImageOff 图标）。",
+  "demo.docsD.imgFail.propFallbackClass":
+    "合并到失败占位 `<span>` 上的类名（cn(MEDIA_FAILED, fallbackClassName)）。关键实践：把与正常图片 className 相同的宽高/圆角尺寸类同时传给 fallbackClassName（如 `h-32 w-56 rounded-xl`），确保 `<img>` 换成失败占位块后盒子尺寸完全一致、不产生布局位移。",
+  "demo.docsD.imgFail.propFit":
+    "'cover'（默认）给 `<img>` 应用 object-cover，'contain' 应用 object-contain。正常 `<img>` 基础类还包含 transition-opacity dur-base 与淡入透明度类。",
+  "demo.docsD.imgFail.propGrace":
+    "可选的请求挂起宽限毫秒数（传给 useImgFallback 的 graceMs）。计时器只在请求真正开始后启动（started 由 img 上的原生 loadstart 监听、非空 currentSrc 在途请求或 load 事件置真；若图片已命中缓存满足 complete && naturalWidth > 0 且有 src 则直接置已加载，绝不会误超时！）。尚未开始加载的视口外懒加载图片不走计时器；load、失败或卸载都会清除计时器，到期仍未完成则置为失败。默认 undefined 表示关闭超时计时。",
+  "demo.docsD.imgFail.propHideOnError": "为 true 时失败态直接返回 `null` 不渲染占位块；默认 false 渲染失败占位 span。",
+  "demo.docsD.imgFail.propLoading":
+    "显式原生 loading 属性（'eager' | 'lazy'），优先级高于 eager 布尔值（loading ?? (eager ? 'eager' : 'lazy')）。默认 undefined，由 eager 或浏览器默认（lazy）决定。",
+  "demo.docsD.imgFail.propSrc":
+    "可选 `src?: string`（类型上不像原生 img 必填）：为 undefined 或空字符串时立即处于失败态；加载 onError 也会置为失败。当 src 后续变化时，useImgFallback 在渲染期间通过派生状态重置（prevSrc !== src）同步重置失败态为 `!src` 并重新挂载新 `<img>`——换成有效新地址绝不会卡在旧失败占位上。",
+  "demo.docsD.imgFail.relFailedImage":
+    "当已知图片失败或独立于加载状态单独渲染失败块时使用的 ./media FailedImage 原语。",
+  "demo.docsD.imgFail.relImgMedia": "内置 Image 失败处理（方形 data-media-failed 槽）的 MediaTile 磁贴。",
+  "demo.docsD.imgFail.relLightbox": "图片查看与画廊缩放查看相关的 Lightbox 组件。",
+  "demo.docsD.imgFail.relProgressive": "基于 Image 原子并复用其失败占位管线的缩略图→原图两阶段加载器。",
+  "demo.docsD.imgFail.varCustomFail":
+    "`fallback` ReactNode 替换默认图标（例如自定义插画、头像占位符或品牌标志）。`caption={true}` 还会在图标下方渲染 `<span className='px-4 text-center text-xs'>` 显示 alt 文字（仅当 alt 非空时）。",
+  "demo.docsD.imgFail.varDefaultFail":
+    "默认失败占位块（MEDIA_FAILED 片段 + fallbackClassName）在加载出错或 `src` 初始为空/undefined 时渲染 `<ImageOff>` 默认图标（size-4）——src 为空时初始状态即失败，立即渲染占位而无需发起网络请求。",
+  "demo.docsD.imgFail.varFade":
+    "`fit`（默认 'cover' 对应 object-cover，'contain' 对应 object-contain）、`fade`（默认 true：加载完成前 opacity-0、完成后 opacity-100 并 dur-base 过渡）与 `eager`/`loading` 控制正常状态下的 `<img>` 显示。",
+  "demo.docsD.imgFail.varHide":
+    "`hideOnError={true}` 在失败时返回 null——完全从 DOM 移除占位块（显式退出策略）。注意它不留任何占位盒子（避免布局回流需调用方自己保留槽位），默认 false 保留槽位。",
+  "demo.docsD.imgFail.when":
+    "本页说明 Image 的失败占位槽（fallback、fallbackClassName、caption、hideOnError）——旧的 FallbackImage 名称不是包导出（0.12 已硬删除，绝不要 import FallbackImage）。需要带加载状态感知、出错或空 src 自动切换为不透明等尺寸占位块的图片时，从主入口导入 Image 原子；已经明确知道失败、只需要独立占位块本身时用 ./media 导出的 FailedImage。",
   "demo.docsD.input.behControlled":
     "Input 自身不缓存 value：受控用法传 value 并配合 onChange(event.target.value)，非受控用法只传 defaultValue。受控 value 既不传 onChange 也不传 readOnly 会触发 React 标准警告。",
   "demo.docsD.input.behFocus":
@@ -639,6 +796,104 @@ export const zhDocsD = {
     "lightbox={true} 会在渲染主体外包一层组件内置的 LightboxRoot（无需外部再包 Provider），并把正文图片与 [data-zjs-figure] 图块绑成同一文档顺序画廊。",
   "demo.docsD.markdown.when":
     "使用 Markdown 以组件级 memo 化的方式把 Markdown 字符串渲染为家族编辑排版、表格工具条、Callout、代码卡片与媒体映射。它是基于 react-markdown 与共享 remark 链（GFM 且 singleTilde:false、CJK 强调保护、==高亮==、emoji、Callout、定义列表）的定稿文档渲染器。不可信的模型或用户文本保持默认 htmlMode='escape'；实时 LLM token 流请使用 Streamdown 或 StreamingMarkdown，而不是逐 token 重新解析不断增长的字符串。",
+  "demo.docsD.model.behAutoRotateMotion":
+    "动态接线：OrbitControls 初始 autoRotateSpeed=1.2，autoRotate 取 motionAllowed 与 autoRotate 两者同时允许；inView/motionAllowed/autoRotate 变化通过 kickRef 唤醒状态检查（拖动中暂停自转，松手且 motionAllowed 时恢复）。减少动态或 MotionProvider 关闭时模型静止展示，但用户仍可用鼠标拖拽旋转查看。",
+  "demo.docsD.model.behInView":
+    "海报门控之外还有视口挂载门控：useInView({ rootMargin: '200px', once: false })——只有 `(inView || explicitLoad) && activated` 满足时 mounted 才变 true（副作用触发）。因此无海报（autoLoad=true）的模型也要等滚动到视口 200px 范围内才初始化 WebGL；点击海报 Load 会设 explicitLoad=true 立即加载不受视口限制。滚出视口后 rAF 循环停止调度下一帧。",
+  "demo.docsD.model.behLoaderRetry":
+    "模型加载在激活副作用内部动态 import three 与对应格式加载器；未就绪（!ready）时盖一层全舞台 Skeleton（pointer-events-none 不挡交互）。加载失败置 failed=true，显示居中失败图标、失败文案与描边重试 Button——点击清 failed 并递增 attempt 计数从干净状态重跑加载，无需刷新页面。副作用清理置 disposed=true 并执行 teardown 释放渲染器/控制器/监听器，卸载时归还 GPU 资源。",
+  "demo.docsD.model.exFormatGateTitle": "无扩展名模型 URL 显式指定 format='stl' 与 autoLoad={false}",
+  "demo.docsD.model.exFormatGateWhy":
+    "显式 format='stl' 告诉加载器激活后如何解析无扩展名地址；海报门控让首次挂载只加载轻量海报图片，格式选择明确不依赖猜测。",
+  "demo.docsD.model.exPosterGlbTitle": "GLB 海报门控——点击 Load 前零 WebGL 上下文分配",
+  "demo.docsD.model.exPosterGlbWhy":
+    "传入 poster 且省略 autoLoad 时 autoLoad 默认为 false：舞台只渲染海报 Image 和主加载按钮。首次展示页面时既不下载 three.js 也不拉取模型文件。",
+  "demo.docsD.model.inhStandalone":
+    "ModelViewerProps 是独立接口：className 合并到根节点（默认 `relative aspect-video w-full ... bg-surface-2/40`）上——默认舞台比例是 aspect-video（可用 className='aspect-square' 覆盖）。根节点固定带 data-model-viewer 属性便于测试定位。没有 onError 属性（内置失败重试界面）。",
+  "demo.docsD.model.matFrag": "GLASS 是 ModelViewer.tsx 唯一直接导入的样式片段（来自 @hezhijie0327/zjdesign/styles）。",
+  "demo.docsD.model.matSummary":
+    "ModelViewer 的舞台外框严格跟随主题令牌：舞台底为 bg-surface-2/40、border-line、rounded-card（默认 aspect-video，绝不是固定深色底！），海报在底色上展示，就绪工具条使用标准玻璃 GLASS 片段（glass-optics、bg-glass、backdrop-blur-glass）的右下角圆形胶囊配 glass 变体 IconButton（重置与 Maximize2 放大）。切到 dark/black 色板时外框工具条自动换令牌色，切勿手写纯白或纯黑胶囊背景。",
+  "demo.docsD.model.matToolbar":
+    "GLASS 是较轻的标准玻璃浮层材质（区别于 GLASS_STRONG 菜单玻璃），以 rounded-full p-1 胶囊形态浮在画布右下角（bottom-2 end-2 z-10）；内部图标 size-3.5、按钮 variant='glass'。",
+  "demo.docsD.model.propAlt":
+    "可选模型可访问标签，用于海报 Image 的 alt 与 LightboxViewer 条目的 alt：源码精确回退为 `alt ?? t('model_viewer_label')`（取包内置文案，而非像简短注释所说去截取 URL 文件名）。",
+  "demo.docsD.model.propAutoLoad":
+    "激活覆盖参数，解析规则为 autoLoad ?? !poster。源码实测大坑：绝不要在无 poster 时传 autoLoad={false}——海报门控分支只有在 `poster && !activated` 时才显示加载按钮，而激活副作用又要求 activated 为真才加载；两者都落空时既不加载也不给按钮，会永远停在 Skeleton 占位上。正确做法是保持 autoLoad 默认省略，或给 autoLoad=false 配上 poster。",
+  "demo.docsD.model.propAutoRotate":
+    "空闲自转布尔开关（解构默认 true）。在 OrbitControls 层与 motionAllowed 相与（`motionAllowedRef.current && autoRotateRef.current`），因此减少动态偏好或 MotionProvider 关闭时绝不会自动旋转镜头。",
+  "demo.docsD.model.propFormat":
+    "可选显式加载格式 ModelFormat（'glb' | 'gltf' | 'stl' | 'obj'），用于扩展名缺失或不可靠的 URL（缺省从 URL 推断，再兜底 'glb'）。",
+  "demo.docsD.model.propLightbox":
+    "布尔值默认 true：就绪后在 GLASS 浮动工具条上显示放大按钮（Maximize2 图标），点击挂载懒加载的 LightboxViewer（条目 kind='model'，携带 alt、format、src，initialIndex=0）。",
+  "demo.docsD.model.propPoster":
+    "海报缩略图 URL，在分配 WebGL 前与居中加载按钮一起展示（有 poster 使 autoLoad 默认为 false）。海报通过 `<Image fit='contain'>` 铺满居中展示不裁切模型外形。",
+  "demo.docsD.model.propSrc":
+    "必填模型资源 URL（glb/gltf/stl/obj）。src 变化时通过派生状态重置同步把海报激活态重置为 autoLoad ?? !poster——换新模型时带海报的自动回到海报门控，无海报的直接重新加载。",
+  "demo.docsD.model.relHtmlPreview":
+    "用于运行自定义 three/WebGL HTML 片段的沙箱 iframe 预览组件（区别于包内模型加载器）。",
+  "demo.docsD.model.relIslands": "包含 StlBlock 的 Markdown 块级图组件页（同样遵循失败保留原始代码的精神）。",
+  "demo.docsD.model.relLightbox": "支持 kind='model' 三维条目的 Lightbox 大图/模型灯箱查看器。",
+  "demo.docsD.model.relMonitor": "用于包裹交互三维/画布视口并配浮动浮层的 MonitorFrame 机壳。",
+  "demo.docsD.model.varFormat":
+    "format（'glb' | 'gltf' | 'stl' | 'obj'）为无扩展名 URL（如签名 CDN 地址）指定加载器；省略时从 src 扩展名推断，推断不出回退为 'glb'。",
+  "demo.docsD.model.varLightbox":
+    "lightbox 默认 true：舞台就绪后右下角出现 GLASS 浮动圆角工具条（重置视角 IconButton，及 lightbox 为真时的放大 IconButton，点击打开带 kind='model' 条目的 LightboxViewer）。lightbox={false} 则隐藏放大按钮。",
+  "demo.docsD.model.varPosterGate":
+    "海报门控（`autoLoad` 解析规则为 `autoLoad ?? !poster`）：传了 poster 而未传 autoLoad 时 activated 初始为 false，只画海报图与主按钮——用户点击前不分配任何 WebGL 上下文也不下载模型。autoLoad 默认规则是无 poster 时为 true、有 poster 时为 false。",
+  "demo.docsD.model.varRotate":
+    "autoRotate 默认 true——自转只在允许动画（useMotionAllowed 综合系统减少动态与 MotionProvider）且舞台在视口内时运行，拖动模型期间暂停、松手恢复，OrbitControls 自转速度设为 1.2。",
+  "demo.docsD.model.when":
+    "ModelViewer 是懒加载 three.js 的三维模型轨道舞台，支持 glTF/GLB、STL、OBJ 模型 URL，具备海报门控、空闲自转、重置视角和放大到 Lightbox 模型查看器功能。three 是可选 peer 且仅在舞台真正激活后才动态加载——不挂载模型或未安装 three 的消费者在基础包里零字节负担。适合产品/CAD 三维预览；Markdown 内联 STL 围栏用 StlBlock，首屏外模型利用海报门控节省 GPU 上下文。",
+  "demo.docsD.monitor.behFitAttrs":
+    "非拟合根节点带 data-fullscreen 属性与 MONITOR_FRAME 类；拟合模式外层为 data-aspect-box（居中 flex 盒），内层卡片带 data-frame-aspect={aspectRatio}——测试和宿主无需脆弱类选择器即可定位。画面井 MONITOR_WELL 只在测出 fitted 后写内联 style.height。",
+  "demo.docsD.monitor.behFitResize":
+    "拟合通过 useLayoutEffect + ResizeObserver 同时监听父盒和每条已挂载横条（状态、页签、控制、底坞）——当页签折行或徽标文字变长改变横条高度时会自动重新计算井高，绝不溢出机壳。不支持 ResizeObserver 时回退监听 window resize，且 cardW/wellH 没变时不重复 setFitted。",
+  "demo.docsD.monitor.behSeams":
+    "状态栏/底坞分割线来自横条外层的细线边框（border-b 或 border-t border-line），底色透明，因此整条 MONITOR_FRAME 的 paper-optics 背景在所有横条下方连续贯通——绝不给每条横条单独刷 paper-optics（否则会看到一条一条的色阶断层）。",
+  "demo.docsD.monitor.exCompactTitle": "compact 紧凑密度的监视器机壳（含状态栏与控制栏）",
+  "demo.docsD.monitor.exCompactWhy":
+    "density='compact' 选用更窄的横条类名，同时透明横条让一整道连续的 MONITOR_FRAME paper-optics 光学渐变贯通机壳与黑色画面井。",
+  "demo.docsD.monitor.exFitTitle": "整数像素宽高比拟合（aspectRatio={4/3}）",
+  "demo.docsD.monitor.exFitWhy":
+    "在给定高度的 flex 父盒（h-64 flex-col）中，扣除 compact 横条高度后，aspectRatio={4/3} 会把黑色画面井拟合成精确 4:3 宽高比的整数尺寸。外层带 data-aspect-box、内层带 data-frame-aspect。",
+  "demo.docsD.monitor.inhMobileSheet":
+    "本页搭配的 MobileSheet 行为：传入 `title` 会渲染带 `data-dialog-close` 关闭按钮的吸顶 PanelHeader，替代单独的 showClose 行；默认 variant='menu' 使用 SHEET 强玻璃材质（bg-glass-strong），variant='content' 使用棉纸材质（bg-paper rounded-t-sheet）；关闭动画走 useExitPresence，Escape 由 useDialogFocus 按共享浮层栈顶关闭。",
+  "demo.docsD.monitor.inhStandalone":
+    "MonitorFrameProps 是独立接口：className 合并到机壳卡片本体上（非拟合模式的 MONITOR_FRAME；拟合模式下内层被拟合的卡片 div，而不是外层固定类名为 flex min-h-0 flex-1 的 data-aspect-box 容器）。mediaClassName 合并到 MONITOR_WELL 上。children 为画面井内必填 ReactNode。",
+  "demo.docsD.monitor.inhTypesMobile":
+    "本页搭配的 MobileSheetProps 从包主入口导出（真实字段汇总见下方 Types）。完整独立说明见对应抽屉/弹层页；本页演示中 MobileSheet 由控制栏按钮打开。",
+  "demo.docsD.monitor.matFrag":
+    "MONITOR_FRAME、MONITOR_BAR、MONITOR_WELL 是 MonitorFrame.tsx 组合的三个导出样式片段；MobileSheet 在 menu 变体下使用 SCRIM 与 SHEET。",
+  "demo.docsD.monitor.matSummary":
+    "MonitorFrame 材质法则（DESIGN.md）：哑光 paper-optics 机壳落在 bg-surface 上（MONITOR_FRAME），横条接缝透明（MONITOR_BAR），画面井纯黑无光学层（MONITOR_WELL：bg-black、background-image: none、零光学叠层）。画面上绝不铺玻璃；弹窗/抽屉浮层通过 portal 浮在机壳上方。",
+  "demo.docsD.monitor.matWell":
+    "MONITOR_WELL 在 light、dark、black 三档色板下始终是纯黑——黑色信箱是画面底衬，不是深色主题卡片。overlay 节点位于其上 z-20。",
+  "demo.docsD.monitor.propAspectRatio":
+    "目标画面井（不含各横条）的宽高比。开启拟合后，layout effect 测量父盒 clientWidth/clientHeight，扣除机壳边框和横条总高度（chromeY），计算 `wellH = floor(min(maxWellH, maxWellW / ratio))` 与 `wellW = floor(wellH * ratio)`，再把机壳宽度设为 wellW + borderX。宿主父容器必须有明确高度或 flex 高度约束（如 h-64 flex-col），否则 availH 为 0 时无法计算拟合。",
+  "demo.docsD.monitor.propDensity":
+    "'default'（默认）或 'compact'。作用在状态栏（compact 为 min-h-8 py-0.5，默认 min-h-9 py-1）和控制栏（compact 为 min-h-10 py-1，默认 min-h-12）上。",
+  "demo.docsD.monitor.propFlags":
+    "fullscreen（默认 false）与 immersive（默认 false）为解构默认 false 的独立布尔值：fullscreen 去掉圆角边框阴影并关闭比例拟合；immersive 隐藏全部横条。",
+  "demo.docsD.monitor.propOverlay":
+    "媒体画面上方的 overlay ReactNode，放在 MONITOR_WELL 内 z-20 指针穿透容器中。可交互控件请加 pointer-events-auto 恢复点击。",
+  "demo.docsD.monitor.propSlots":
+    "外框插槽：status（状态栏左侧）+ statusActions（状态栏右侧）；tabs（状态栏与控制栏之间的共享页签轨）；controls（控制栏左侧 flex-1 触发器/地址栏）+ controlActions（控制栏右侧图标按钮）；dock（底部接缝栏，如 ActionDock）。每条横条只在对应插槽非空且非 immersive 时挂载——不传就不渲染该横条（拟合计算的 chromeY 也不会多出空条高度）。",
+  "demo.docsD.monitor.relDrawer": "与 MobileSheet 底部接管面板相关的抽屉/弹层模式。",
+  "demo.docsD.monitor.relStatusChip": "放在 MonitorFrame `status` 槽中展示连接/HID 状态的 StatusChip 组件。",
+  "demo.docsD.monitor.relTouchpad": "在远程监视画面下方/上方配合使用的触控板或虚拟输入控制件。",
+  "demo.docsD.monitor.relVideo": "自带播放控制条与全屏管理的独立纸框播放器（与插槽驱动的 MonitorFrame 对照使用）。",
+  "demo.docsD.monitor.varDensity":
+    "density='default' 是完整控制台条高度（状态栏 min-h-9、控制栏 min-h-12）；density='compact' 收紧为窄轨卡片高度（状态栏 min-h-8 py-0.5、控制栏 min-h-10 py-1）。",
+  "demo.docsD.monitor.varFit":
+    "aspectRatio（宽高比数值，如 16/9 或 videoWidth/videoHeight）让黑色画面井在父容器内按精确整数像素尺寸拟合（条件 `aspectRatio > 0 && !fullscreen`）；省略则自适应拉伸填满，全屏态下忽略比例拟合。",
+  "demo.docsD.monitor.varFullscreen":
+    "fullscreen={true} 是纯视觉开关：给 MONITOR_FRAME 加 data-fullscreen（去圆角/边框/阴影）并关闭比例拟合——它自身绝不调用 requestFullscreen。浏览器原生全屏请求与所在元素选择由宿主负责。",
+  "demo.docsD.monitor.varImmersive":
+    "immersive={true} 会隐藏状态、页签、控制与底坞全部横条（即使传入了这些插槽，因为判断带 !immersive），只保留画面井 + overlay——适合以画面为主的沉浸接管模式，把自动隐藏的浮动工具栏交给 overlay。",
+  "demo.docsD.monitor.varOverlay":
+    "overlay 渲染在画面井内 z-20 的 `pointer-events-none absolute inset-0` 穿透壳层里：空白区域不会挡住对下方远程画面的点击，需要交互的浮层子元素自己加 `pointer-events-auto` 恢复指针事件（如 Playground 的 No-signal 遮罩）。",
+  "demo.docsD.monitor.when":
+    "MonitorFrame 是远程桌面、浏览器镜像与 KVM 视频/canvas 信号的哑光纸感机壳：它包裹画面井，并让状态栏、控制栏、页签栏与底坞在透明接缝下共享同一道连续机壳光学渐变。适合给交互视频/canvas 画面配状态标签、面板开关、底坞与浮层。children 应是画面媒体（video/canvas/黑色帧缓冲），不要把阅读正文放进 MONITOR_WELL。本页还搭配了 MobileSheet（其 Props 定义见下方类型表）。",
   "demo.docsD.polaroid.behConcentric":
     "同心圆角相纸几何：相纸内边距 p-3（12px = 0.75rem），内层照片槽圆角为 `rounded-[calc(var(--radius-card)-0.75rem)]`——内圆角半径加内边距恰好等于外层 --radius-card（严格同心圆弧）。照片槽固定 aspect-square 正方形。",
   "demo.docsD.polaroid.behReceiptPair":
@@ -795,6 +1050,41 @@ export const zhDocsD = {
     "align='start'：article 为 p-5 text-start，顶部 <header className='flex items-center gap-3.5'> 放 size='md' 的 Avatar 与 min-w-0 flex-1 标题块（h3 带 truncate），下方各行左对齐。",
   "demo.docsD.profile.when":
     "ProfileCard 用于身份摘要——个人主页名片、品牌/组织简介或实体头部——组合 Avatar 头像圆盘、衬线姓名、强调色角色行、简介、标签、统计与操作按钮。默认 align='center' 是居中的个人名片；align='start' 是横向实体/头部结构（即旧 EntityCard 的布局）。ProfileCard 本身始终是被动的 CARD 容器：交互请放在 actions 槽的按钮/链接上，不要期待整卡悬停抬起。",
+  "demo.docsD.prog.behCleanup":
+    "副作用清理会 clearTimeout 并把预载 Image 的 onload/onerror 置 null——当列表快速滚动回收节点（thumbnail 变化）或组件卸载时，迟到的原图加载事件绝不会把旧原图错换到新内容上。",
+  "demo.docsD.prog.behSelect":
+    "显示中的图片固定带 select-none（禁止文字/图像选中高亮）类，避免在图片网格拖拽多选或灯箱滑动时出现蓝色选区。",
+  "demo.docsD.prog.behSyncSrc":
+    "初始 src 来自 useState(thumbnail)：第一帧就画出缩略图没有空白闪烁。如果连缩略图自身都加载失败，Image 的原生 onError 会切入失败占位块。",
+  "demo.docsD.prog.exEmptyTitle": "空 thumbnail 立即渲染失败块且不拉取 full",
+  "demo.docsD.prog.exEmptyWhy":
+    "thumbnail 传空字符串为假值，因此既不请求 full，又把 undefined 传给内部 Image 立即显示失败占位块——完全离线确定且零裂图请求。",
+  "demo.docsD.prog.exStagedTitle": "两阶段缩略图到原图预载替换（短延迟）",
+  "demo.docsD.prog.exStagedWhy":
+    "thumbnail 作为初始 img src 立即显示；delayMs=200ms 后在 DOM 外预载 full 并在加载完成后无淡入闪烁地替换（内部 Image 固定 fade=false）。示例两个地址均为真实本地资源。",
+  "demo.docsD.prog.inhStandalone":
+    "ProgressiveImageProps 是独立接口：className 与 fallbackClassName 分别传给内部 Image 的正常 img 和失败占位。内部 Image 固定开启 eager 加载与关闭淡入（fade=false），默认 fit='contain' 类但你的 className 在 cn('select-none object-contain', className) 之后可覆盖 object-contain（如需要 object-cover 可传在 className 中）。不支持透传 onLoad/onError 属性。",
+  "demo.docsD.prog.propAlt": "传给内部 Image 原子的替代文本（若进入失败块则作为 aria-label）。解构默认 ''。",
+  "demo.docsD.prog.propDelay":
+    "开始拉取原图前等待缩略图先绘制的毫秒数（解构默认 600）。注意计时结束后才发起原图请求——用户真正看到原图的时间 = delayMs + 网络下载与解码耗时。",
+  "demo.docsD.prog.propFallbackClass":
+    "转发给内部 Image 失败块的 fallbackClassName。请与正常 className 保持相同尺寸类以避免失败时布局跳动。",
+  "demo.docsD.prog.propFull":
+    "原图 URL：只有在 DOM 外预载触发 onload 确认解码成功后才切换显示；预载失败（onerror）保持缩略图不变。",
+  "demo.docsD.prog.propGlyph":
+    "自定义失败图标 ReactNode，传给内部 Image 的 fallback（缺省为 `ImageOff className='size-10'`，40px，比 Image 默认的 16px 图标更大）。",
+  "demo.docsD.prog.propThumbnail":
+    "立即显示的缩略图 URL。thumbnail 引用变化时也会把当前显示 src 重置回新的 thumbnail。",
+  "demo.docsD.prog.relFallbackImage": "带完整 fallback/caption/hideOnError/fade 控制的单图 Image 原子。",
+  "demo.docsD.prog.relImageGrid": "搭配渐进加载缩略图的图片结果网格布局参考。",
+  "demo.docsD.prog.relLightbox": "选中缩略图后进行大图缩放查看的灯箱组件。",
+  "demo.docsD.prog.relMediaTile": "图片网格中带选中态的方形缩略磁贴 MediaTile（直接用 Image 原子）。",
+  "demo.docsD.prog.varSameOrEmpty":
+    "当 thumbnail 等于 full（或 full 为空）时直接跳过预载计时器，单源地址绝不重复拉取。当 thumbnail 为空时传给 Image 的 src 为 undefined 立即渲染失败占位——只传 full 不传 thumbnail 永远不会加载 full！",
+  "demo.docsD.prog.varStaged":
+    "thumbnail 与 full 不同：首帧立即渲染 thumbnail（useState(thumbnail)），delayMs（默认 600ms）后用 DOM 外 `new window.Image()` 预载 full——onload 才换图，onerror 保持缩略图。",
+  "demo.docsD.prog.when":
+    "ProgressiveImage 是缩略图先行、原图后补的两阶段图片（图片结果页灯箱的模式）：先通过 Image 原子立即画出 thumbnail（关闭淡入 fade=false 且 eager 立即加载），延迟 delayMs 后在 DOM 外预加载 full，只有 full 解码成功（onload）才切换 src，全程无白屏闪烁。适合图片搜索网格或灯箱切换（已有低清缩略图在内存中）；单图地址场景直接用 Image 即可。",
   "demo.docsD.radio.behCheckedGate":
     "Radio 的 onChange 有 `if (!event.target.checked) return` 守卫，因此只有变为选中的单选才会回调。在组内 group.onValueChange(value) 优先于 Radio 自身的 onValueChange 属性。",
   "demo.docsD.radio.behDot":
@@ -1256,6 +1546,42 @@ export const zhDocsD = {
     "rows 默认值为 4（四行字段高度）。通过整数 rows 覆盖（紧凑评论用 2，长文便签用 6–8）；rows 直接映射原生 rows 属性，而非像素高度。",
   "demo.docsD.textarea.when":
     "纯文本多行便签、简介、反馈或短评论使用 Textarea，直接落在带手动垂直缩放的 INPUT 纸感字段壳上，渲染真实 <textarea>。不要用于聊天输入框、内联 AI 补全或 Markdown 编辑（这些由 TipTap 驱动的 Composer / TipTapEditor 承担），也不要期望自动增高：旧的 AutoGrowTextarea 名称已移除，Textarea 不会自行改变行数。",
+  "demo.docsD.tile.behButtonA11y":
+    "根节点是 variant='bare' 的 Button 原子，带 aria-label={label} 与 aria-pressed={selected}——按钮上显式 aria-label 决定按钮本身的可访问名称。",
+  "demo.docsD.tile.behSquare":
+    "方形几何在两层都得到保证：Button 是 aspect-square w-full，内部失败块也固定 `fallbackClassName='aspect-square w-full'`——坏图绝不会拉成长方形或破坏选中圆环。",
+  "demo.docsD.tile.exPickerTitle": "支持点选切换的媒体多选网格",
+  "demo.docsD.tile.exPickerWhy":
+    "选中 id 数组由宿主状态维护，MediaTile 通过 selected 同步光环与 aria-pressed。一个视频磁贴用默认 Film 角标，另一个 kind='video' 磁贴传了自定义 badge 胶囊替换掉 Film 图标。",
+  "demo.docsD.tile.exSelectedOmitTitle": "显式 selected={false} 与省略 selected 的可访问差异",
+  "demo.docsD.tile.exSelectedOmitWhy":
+    "左侧传 selected={false}，按钮输出 aria-pressed='false'（读屏播报为切换按钮）；右侧省略 selected，完全不输出 aria-pressed 属性。",
+  "demo.docsD.tile.inhStandalone":
+    "MediaTileProps 是独立接口：className 合并到 bare Button 根节点固定类与 ring 类之后（通过 cn 可覆盖圆角等类）。Button 固定 variant='bare'。",
+  "demo.docsD.tile.matNote":
+    "MediaTile 底色为 bg-surface-2、圆角 rounded-lg（比 rounded-card 更紧凑的网格磁贴几何），静止为细线圆环、选中为 accent-strong 双层圆环。刻意不用玻璃材质；在明亮照片上放自定义 badge 时请自行给角标加不透明纸底。",
+  "demo.docsD.tile.propAlt": "必填图片替代文本，传给内部 Image 原子（失败时 Image 也会用它给失败块命名）。",
+  "demo.docsD.tile.propKind":
+    "'image'（默认）或 'video'——只决定默认角标类型，并不会渲染 `<video>` 元素！MediaTile 始终只渲染静态封面 `<Image>`，绝不作为内联视频播放器使用。",
+  "demo.docsD.tile.propLabel":
+    "必填由调用方本地化的按钮可访问名称（Button 的 aria-label，如 'photo 3 of 12' 或文件名）——它与 alt 分工不同（label 命名操作按钮本身）。",
+  "demo.docsD.tile.propOnClick":
+    "可选点击回调（选中状态完全由宿主通过 selected 驱动）。根节点是真实 Button，原生支持键盘 Enter/Space 触发。",
+  "demo.docsD.tile.propSrc":
+    "必填缩略图 URL（调用方自己选合适尺寸——四列网格请传已缩放好的缩略图地址而非几百万像素原图）。内部经 Image 原子 object-cover 加载，并自带失败回退（size-6 的 ImageOff 图标与 aspect-square 失败块类），坏图磁贴依然保持正方形。",
+  "demo.docsD.tile.relFailedImg": "MediaTile 内部 Image 原子复用的失败占位行为说明。",
+  "demo.docsD.tile.relImageGrid": "图片结果网格与灯箱预览的整体组合参考。",
+  "demo.docsD.tile.relLightbox": "当点击磁贴意图是打开大图预览而非勾选时，可在宿主 onClick 中打开 Lightbox。",
+  "demo.docsD.tile.relProgImage": "单张或灯箱内更高保真两阶段加载用的 ProgressiveImage。",
+  "demo.docsD.tile.varBadge":
+    "`badge` 完全替换默认角标（`badge ?? (kind === 'video' ? <Film /> : null)`），并且原样渲染不加定位包裹层——自定义角标需自己带定位类（如 absolute right-2 bottom-2），因为磁贴根按钮是 relative。",
+  "demo.docsD.tile.varImage": "kind='image'（默认）不画默认角标——不传 badge 就是干净的纯照片磁贴。",
+  "demo.docsD.tile.varSelected":
+    "`selected` 同时控制选中圆环和 Button 上的 aria-pressed。省略 selected（undefined）时 aria-pressed 属性也不输出；作为切换按钮请显式传布尔值 false 让读屏器播报未按下状态。",
+  "demo.docsD.tile.varVideo":
+    "kind='video' 且未传 `badge` 时，在右下角渲染默认的 `<Film>` 图标角标（size-4 text-ink-2）。",
+  "demo.docsD.tile.when":
+    "MediaTile 是媒体选择网格里的方形选择磁贴（图片/视频选择器、相册多选）：基于 bare Button 的方形槽，内置封面 Image、选中光环（选中时 ring-2 ring-accent-strong，未选 ring-1 ring-line）与一个角标插槽（kind='video' 默认显示 Film 图标）。它自带 aria-label={label} 与 aria-pressed={selected} 切换按钮语义。",
   "demo.docsD.toc.behExtract":
     "extractToc(markdown, maxDepth: 2 | 3 = 3) 从 @hezhijie0327/zjdesign/markdown 导出（不在 layout 中）：按行扫描并跳过围栏代码块（``` 或 ~~~ 围栏行切换状态），匹配 ATX # 标题，去掉标题文字中的反引号，用 createHeadingSlugger() 生成 id（与 rehypeHeadingIds 同源的 github-slugger 规则，正文锚点与目录 id 不漂移），只保留 2 级或 3 级且不超过 maxDepth 的标题。",
   "demo.docsD.toc.behJump":
@@ -1383,6 +1709,45 @@ export const zhDocsD = {
     "单文件策略请显式传 multiple={false}：emit() 以 `multiple === false` 判断只返回 [list[0]]，即使用户一次拖入多个文件也只剩一个。若省略 multiple，原生选择框虽是单选，但多文件拖拽仍会把全部文件数组传给 onFiles。",
   "demo.docsD.upload.when":
     "Upload 用于需要拖拽投放区加文件选择触发器的本地文件选择（图片、PDF、附件），交由宿主上传或处理。它渲染一个 Button variant='bare' 虚线投放区按钮和一个隐藏的原生 <input type='file' className='sr-only'>，通过 onFiles 回调 File[]——Upload 自身从不执行网络上传，也不保存文件列表状态。带预览的图片磁贴选择请改用 ImageSelect。",
+  "demo.docsD.video.behControls":
+    "`<video>` 刻意不设置原生 controls 属性：播放/暂停由中央按钮与底部控制条驱动（Slider 进度、formatClock 读数），并含一个空 `<track kind='captions' />`。播放状态由 video 的 play/pause/ended 事件同步（ended 走暂停分支把 playing 置 false）。",
+  "demo.docsD.video.behFsModes":
+    "useMediaFullscreen 分开跟踪原生全屏 nativeFs（通过 fullscreenchange 检查 document.fullscreenElement 是否为根元素）与伪全屏 pseudoFs（`fullscreen = nativeFs || pseudoFs`）：原生 requestFullscreen 成功置 nativeFs 并清 pseudoFs，失败置 pseudoFs(true)，进入原生全屏时也会把 pseudoFs 清掉。退出调用 document.exitFullscreen().catch 并清理伪全屏。",
+  "demo.docsD.video.behPseudoEscape":
+    "伪全屏模式没有浏览器原生全屏会话来吞掉 Escape 键，因此会在 window 的 keydown 捕获阶段（capture: true）拦截 Escape 并调用 preventDefault() 与 stopPropagation()——确保只退出伪全屏而不会连带关闭外层 Modal/Drawer 或触发返回导航。",
+  "demo.docsD.video.exPosterTitle": "带封面海报与明确播放标签的 VideoPlayer",
+  "demo.docsD.video.exPosterWhy":
+    "poster 设置黑色底井中的初始画面，label 命名铺满舞台的播放/暂停按钮（可按 role='button' 与名称查询）。不自动播放，底部控制条与外框跟随主题令牌色。",
+  "demo.docsD.video.inhStandalone":
+    "VideoPlayerProps 是独立接口：className 合并到最外层纸框 div 上（全屏态会被全屏 fixed 类覆盖）。不支持传入原生 `<video>` 的 muted、loop、playsInline 等属性——VideoPlayer 刻意只做精简标准播放控制；需要循环、静音、画中画等高级特性时请直接用原生 `<video>` 自建。",
+  "demo.docsD.video.matConcentric":
+    "外框 p-1.5（6px = 0.375rem）与内层舞台/`<video>` 圆角 `rounded-[calc(var(--radius-card)-0.375rem)]` 配对——与 PolaroidCard 一致的严格同心圆角计算。",
+  "demo.docsD.video.matFrag":
+    "TILE_CENTER_ACTION 从 @hezhijie0327/zjdesign/styles 导入，用于媒体上方居中动作圆盘（已注册的固定深色媒体上方豁免项之一）。",
+  "demo.docsD.video.matSummary":
+    "VideoPlayer 严格遵循 DESIGN.md 媒体材质法则：外层纸框是跟随主题的 bg-surface、border-line、text-ink，配 p-1.5 细边卡托；底部控制条是实色凹陷的 bg-surface-2 rounded-field 纸面条；只有内部画面井（bg-black aspect-video）在包括全屏在内的所有色板下保持固定黑，中央圆盘使用豁免的 TILE_CENTER_ACTION。",
+  "demo.docsD.video.propLabel":
+    "必填可访问标签，应用在铺满舞台的播放/暂停覆盖按钮的 aria-label 上（而不是 `<video>` 本身的标签——`<video>` 没有原生 controls）。请传有语义的视频名称（如 'Flower bloom video'），让读屏器播报清晰的播放按钮名。",
+  "demo.docsD.video.propOnError":
+    "可选 `() => void` 失败回调，直接挂到 `<video onError={onError}>`（React 把事件对象传给 0 参数函数无副作用）；VideoPlayer 自身不内置失败遮罩页，失败后的降级提示由宿主通过 onError 自行处理。",
+  "demo.docsD.video.propPoster":
+    "可选封面图 URL，传给 `<video poster={poster}>`——在首帧加载前显示于同心圆角黑色底井中。",
+  "demo.docsD.video.propSrc":
+    "必填视频源 URL 字符串，绑定到 `<video src={src} preload='metadata'>`（固定 metadata 预加载；组件没有 autoPlay 属性，播放由用户点击触发）。",
+  "demo.docsD.video.relAudio": "无黑色画面井、用于纯音频音轨的主题跟随播放器条。",
+  "demo.docsD.video.relEmbed": "当 src 是第三方平台嵌入页地址（YouTube/bilibili）而非直链视频文件时改用 MediaEmbed。",
+  "demo.docsD.video.relFullscreenIcon":
+    "VideoPlayer 全屏切换所遵循的 Maximize2/Minimize2 图标规范（可查看 Icon 组件页）。",
+  "demo.docsD.video.relMonitor":
+    "MonitorFrame 为视频或 canvas 画面提供状态栏/控制栏/底坞外框，并按比例精确拟合画面井。",
+  "demo.docsD.video.varCenterDisc":
+    "居中覆盖层是一个铺满舞台的透明 `<Button variant='bare'>`（带 aria-label={label} 和 aria-pressed={playing}），中央绘制固定深色的 TILE_CENTER_ACTION 圆盘。播放中圆盘默认隐藏（opacity-0），只有鼠标悬停舞台或键盘焦点进入（group-hover/stage、group-focus-within/stage）时才显现——播放时画面不被遮挡。",
+  "demo.docsD.video.varFullscreen":
+    "全屏切换按钮使用注册图标 Maximize2 / Minimize2（绝不用 Maximize/Minimize），底层走 useMediaFullscreen：优先在外层框架上请求浏览器原生 Fullscreen API，不支持或请求被拒时回退为 fixed 定位的 CSS 伪全屏。",
+  "demo.docsD.video.varPoster":
+    "poster 可选首帧图 URL 传给 `<video poster>`；省略则首帧解码前显示黑色底井。紧贴排列时可用 className 如 my-0 覆盖根节点默认 my-3 外边距。",
+  "demo.docsD.video.when":
+    "VideoPlayer 用于自托管视频文件（mp4/webm URL），希望使用家族纸感外框、居中播放/暂停大圆盘、自定义进度 Slider 与全屏按钮而非浏览器原生 controls 控件条。外层纸框和底部控制条跟随主题令牌，只有画面信箱井保持固定黑（bg-black）。第三方嵌入链接用 MediaEmbed，纯音频用 AudioPlayer。",
   "demo.docsD.weather.behAria":
     "头部图标圆底带 aria-hidden，明细默认的 Droplets 图标也带 aria-hidden——辅助技术只读到语义文本（地点、温度、状况、dt 标签、dd 数值）。`<dl>` 中每组 dt/dd 由独立的 `<div className='flex items-center gap-1.5'>` 包裹成对（符合 HTML 规范允许 dl 用 div 分组包裹 dt/dd 的规则）。",
   "demo.docsD.weather.behUnits":

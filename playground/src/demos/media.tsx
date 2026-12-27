@@ -23,23 +23,50 @@ import { cn, DIVIDE_LIST, MEDIA_FAILED, META, PANEL_ROW } from "@hezhijie0327/zj
 import { Camera, Grid3X3, ImageOff, Keyboard, Maximize2, Monitor, SlidersHorizontal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import {
+  audioPlayerDocData,
+  cameraPreviewDocData,
+  fallbackImageDocData,
+  mediaEmbedDocData,
+  mediaTileDocData,
+  modelViewerDocData,
+  monitorFrameDocData,
+  progressiveImageDocData,
+  videoPlayerDocData,
+} from "./docs/docsDMediaDocData.ts";
+import {
+  audioPlayerDocExamples,
+  cameraPreviewDocExamples,
+  fallbackImageDocExamples,
+  mediaEmbedDocExamples,
+  mediaTileDocExamples,
+  modelViewerDocExamples,
+  monitorFrameDocExamples,
+  progressiveImageDocExamples,
+  videoPlayerDocExamples,
+} from "./docs/docsDMediaExamples.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 export function AudioPlayerDemo() {
-  return (
+  const playground = (
     <DemoCard>
       <AudioPlayer src="/media/t-rex-roar.opus" title="T-Rex roar (demo)" />
     </DemoCard>
   );
+
+  return <DemoDoc data={audioPlayerDocData} examples={audioPlayerDocExamples} playground={playground} />;
 }
 
 export function VideoPlayerDemo() {
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <VideoPlayer label={t("demo.media.videoLabel")} src="/media/flower.mp4" />
     </DemoCard>
   );
+
+  return <DemoDoc data={videoPlayerDocData} examples={videoPlayerDocExamples} playground={playground} />;
 }
 
 export function MonitorFrameDemo() {
@@ -50,7 +77,7 @@ export function MonitorFrameDemo() {
   const [sound, setSound] = useState(true);
   const panelRef = useRef<HTMLButtonElement>(null);
 
-  return (
+  const playground = (
     <div className="space-y-4">
       <DemoCard className="flex flex-col gap-4">
         <div className="flex h-[26rem] flex-col overflow-hidden rounded-card bg-bg ring-1 ring-line">
@@ -143,12 +170,14 @@ export function MonitorFrameDemo() {
       </DemoCard>
     </div>
   );
+
+  return <DemoDoc data={monitorFrameDocData} examples={monitorFrameDocExamples} playground={playground} />;
 }
 
 export function CameraPreviewDemo() {
   const { t } = useT();
   const [state, setState] = useState<"idle" | "live" | "failed">("idle");
-  return (
+  const playground = (
     <DemoCard>
       {state === "idle" && (
         <div className="flex flex-col items-center gap-3">
@@ -179,21 +208,25 @@ export function CameraPreviewDemo() {
       )}
     </DemoCard>
   );
+
+  return <DemoDoc data={cameraPreviewDocData} examples={cameraPreviewDocExamples} playground={playground} />;
 }
 
 export function MediaEmbedDemo() {
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <MediaEmbed src="/media/embed-demo.html" title={t("demo.media.embedTitle")} />
     </DemoCard>
   );
+
+  return <DemoDoc data={mediaEmbedDocData} examples={mediaEmbedDocExamples} playground={playground} />;
 }
 
 export function FallbackImageDemo() {
   const { t } = useT();
   const [broken, setBroken] = useState(false);
-  return (
+  const playground = (
     <DemoCard>
       <div className="space-y-4">
         <DemoRow>
@@ -219,12 +252,14 @@ export function FallbackImageDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={fallbackImageDocData} examples={fallbackImageDocExamples} playground={playground} />;
 }
 
 export function ProgressiveImageDemo() {
   const { t } = useT();
   const [staged, setStaged] = useState(true);
-  return (
+  const playground = (
     <DemoCard>
       <div className="space-y-4">
         <DemoRow>
@@ -243,6 +278,8 @@ export function ProgressiveImageDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={progressiveImageDocData} examples={progressiveImageDocExamples} playground={playground} />;
 }
 
 export function MediaTileDemo() {
@@ -256,7 +293,7 @@ export function MediaTileDemo() {
     { id: "tile-c", kind: "video" as const, src: "/media/paper-photo.webp" },
     { id: "tile-d", kind: "image" as const, src: "/media/dead-tile.jpg" },
   ];
-  return (
+  const playground = (
     <DemoCard>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
         {tiles.map((tile) => (
@@ -276,6 +313,8 @@ export function MediaTileDemo() {
       <p className="mt-3 text-xs text-ink-3">{t("demo.media.tileNote").replace("{n}", String(picked.length))}</p>
     </DemoCard>
   );
+
+  return <DemoDoc data={mediaTileDocData} examples={mediaTileDocExamples} playground={playground} />;
 }
 
 export function ImageRevealDemo() {
@@ -303,7 +342,7 @@ export function ImageRevealDemo() {
 
 export function ModelViewerDemo() {
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <div className="space-y-4">
         <p className="text-xs text-ink-3">{t("demo.media.modelViewerNote")}</p>
@@ -325,4 +364,6 @@ export function ModelViewerDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={modelViewerDocData} examples={modelViewerDocExamples} playground={playground} />;
 }

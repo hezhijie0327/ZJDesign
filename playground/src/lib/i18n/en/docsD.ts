@@ -44,6 +44,81 @@ export const enDocsD = {
     "title is optional: omitting it removes the `<h3>` header row cleanly (first slot starts directly below the card top) — AgendaCard never renders a default title.",
   "demo.docsD.agenda.when":
     "AgendaCard is a schedule/program card with a mono time gutter, title + optional second line and chip meta, where past slots mute to ink-3 and the current (active) slot sits on an accent-soft band with a 2px start accent bar. Use it for conference programs, daily timelines, itinerary stops or production schedules. Rows are list items (<ul>/<li>), not interactive buttons — there is no onClick per slot; add links/buttons via slot.meta if slots need actions.",
+  "demo.docsD.audio.behEvents":
+    "playing and time/duration state are driven ONLY by native audio events: play/pause/ended toggle playing (`ended` and `pause` both set false), timeupdate sets time (currentTime), loadedmetadata/durationchange set duration (guarded Number.isFinite -> 0 otherwise). Clicking play button calls audio.play()/pause() but state updates only when browser confirms via 'play'/'pause' events — OS media-key pauses and autoplay rejections never desync the icon.",
+  "demo.docsD.audio.behPlayCatch":
+    "safePlay wraps audio.play() in try/catch and catches promise rejection (`promise.catch(() => {})`): browsers rejecting autoplay or jsdom lacking media playback simply stay paused with zero unhandled promise rejections.",
+  "demo.docsD.audio.behSeek":
+    "Seek Slider uses min={0} max={duration > 0 ? duration : 1} step={0.1} with value={Math.min(time, maxTime)}; seek() sets audio.currentTime only when Number.isFinite(audio.duration) so scrubbing before metadata loads is safely ignored. Clock readout uses package formatClock(time) / formatClock(duration) with font-mono tabular-nums.",
+  "demo.docsD.audio.exCompactTitle": "Compact bar for inline/overlay toolbars",
+  "demo.docsD.audio.exCompactWhy":
+    "compact=true drops only the title text row while keeping identical play/pause button, Slider seek geometry and mono clock readout.",
+  "demo.docsD.audio.exDefaultTitle": "Default titled bar (compact=false, autoPlay=false)",
+  "demo.docsD.audio.exDefaultWhy":
+    "Omitting compact and autoPlay uses real defaults: title line renders above the seek Slider and nothing plays automatically on page view.",
+  "demo.docsD.audio.inhStandalone":
+    "AudioPlayerProps is standalone: className merges on the root bar div via cn() after `flex w-full items-center gap-3 rounded-card border border-line bg-surface p-2.5 text-ink shadow-card`. No rest spread onto <audio> (controls native attributes fixed) — use src/onError props or wrap in a host container for data attributes.",
+  "demo.docsD.audio.matNote":
+    "Material law for standalone players: AudioPlayer root is theme-token `bg-surface border-line text-ink shadow-card rounded-card` paper (reads naturally on light, dark and OLED), primary play stamp is IconButton variant='primary' (`size-9`), seek rides the family Slider on `min-w-0 flex-1` — fixed dark is reserved only for picture wells, never an audio chrome bar.",
+  "demo.docsD.audio.propAutoPlay":
+    "Boolean (default false from destructuring): triggers safePlay(audio) in a useEffect depending on [autoPlay, src].",
+  "demo.docsD.audio.propCompact":
+    "Boolean (default false from destructuring): when true renders null for the title row so seek Slider and clock sit directly beside the play stamp.",
+  "demo.docsD.audio.propOnError":
+    "Optional `() => void` callback invoked on native `<audio>` 'error' event (media decode/network failure). Also sets internal playing=false. Stored in onErrorRef so listener binding never re-subscribes on callback identity changes and always calls the latest prop.",
+  "demo.docsD.audio.propSrc":
+    "Required audio source URL string passed to `<audio src={src}>` (preload='metadata'). Changing src lets the native element load new metadata; safePlay in autoPlay effect re-triggers if autoPlay is true.",
+  "demo.docsD.audio.propTitle":
+    "Required track title string rendered above seek row when compact is false (announced/displayed beside controls; still passed even when compact=true — host may use it elsewhere or keep for non-compact toggle). Note compact hides the visible title line only, so label your surrounding landmark separately if compact.",
+  "demo.docsD.audio.relEmbed":
+    "Sandboxed 16:9 iframe player for external audio/video platforms (YouTube/bilibili/...) rather than direct media file URLs.",
+  "demo.docsD.audio.relMonitor": "Monitor housing for KVM/remote audio-video sessions with status and control chrome.",
+  "demo.docsD.audio.relSlider": "The family Slider primitive powering AudioPlayer's seek track.",
+  "demo.docsD.audio.relVideo":
+    "Sibling paper-framed video player with fixed-black picture well and custom transport strip.",
+  "demo.docsD.audio.varAutoPlay":
+    "autoPlay defaults to false; setting true attempts safePlay on mount and whenever src changes (browser audible-autoplay policy can still block sound without user gesture — rejection is caught quietly and bar stays paused).",
+  "demo.docsD.audio.varCompact":
+    "compact={true} hides ONLY the title line for tight inline/overlay bars — play IconButton, Slider, clock readout and paper bar material stay identical.",
+  "demo.docsD.audio.varDefault":
+    "Default bar shows track title (`truncate text-control font-medium text-ink`) above the seek row.",
+  "demo.docsD.audio.when":
+    "Use AudioPlayer for a compact theme-following audio track bar with play/pause stamp, Slider seek track and mono elapsed/total clock readouts (podcasts, voice notes, sound effects). It wraps a native <audio preload='metadata' className='sr-only'> and listens to real media events so UI state never drifts from actual playback. Unlike video wells it stays on bg-surface paper across light/dark/OLED — never a fixed dark bar.",
+  "demo.docsD.camera.behLifecycle":
+    "Lifecycle cleanup in useEffect (deps `[constraints, onError, onStream]`): returns cleanup setting cancelled=true, stopping every track of resolved stream (`track.stop()`), clearing `video.srcObject = null`. If stream resolves AFTER unmount (`cancelled` true), `.then` stops all tracks immediately and never touches video. Because onStream/onError are in deps, passing fresh inline arrows each render restarts the stream on every render — host must memoize callbacks with useCallback (or stable refs) to prevent repeated camera stop/re-request loops.",
+  "demo.docsD.camera.behMediaFailed":
+    "CameraPreview itself does NOT render a custom failed panel when getUserMedia fails — it keeps the black video box (no stream) and reports via onError. Host switches state on onError (like this page's Playground switching to `MEDIA_FAILED` slot with ImageOff icon) to show localized error/retry copy.",
+  "demo.docsD.camera.behVideoDom":
+    "Video DOM stays mounted across stream retries within one mount (`videoRef` fixed `<video>` element with `aspect-video w-full rounded-card bg-black object-contain`, autoPlay, muted, playsInline); play() promise rejections are swallowed (`.catch(() => {})`) because muted autoplay is policy-safe but headless environments may still reject.",
+  "demo.docsD.camera.exGateTitle": "Consent-gated camera mount (closed until user clicks)",
+  "demo.docsD.camera.exGateWhy":
+    "CameraPreview mounts ONLY when `enabled` is true (initial false), so viewing this docs section never triggers a browser permission prompt. Clicking the button opens getUserMedia and unmounting again stops tracks. Callbacks use stable useCallback refs in real apps.",
+  "demo.docsD.camera.inhStandalone":
+    "CameraPreviewProps is standalone: className merges on `<video>` via cn('aspect-video w-full rounded-card bg-black object-contain', className). Fixed attributes on `<video>`: autoPlay, muted, playsInline and aria-label={t('camera.label')} — host cannot override aria-label through props (wrap in labelled figure/group if needed).",
+  "demo.docsD.camera.matNote":
+    "Camera picture ground is fixed-dark `bg-black` inside `rounded-card` (`aspect-video w-full object-contain` defaults) — a registered fixed-dark picture ground across light/dark/black tiers. Host's outer wrapper supplies layout spacing and any border; error fallback surfaces use `MEDIA_FAILED` / `bg-surface` token skins (host-owned, not inside CameraPreview).",
+  "demo.docsD.camera.propConstraints":
+    "Optional MediaStreamConstraints passed directly to navigator.mediaDevices.getUserMedia; default when omitted is `{ video: { facingMode: 'user' }, audio: false }` (exact literal in source). Include audio constraints explicitly only with user expectation since default audio is false.",
+  "demo.docsD.camera.propOnError":
+    "Optional `(error: unknown) => void` called with an Error('getUserMedia unavailable') when navigator.mediaDevices?.getUserMedia missing (insecure context / unsupported browser), OR with the rejection reason from getUserMedia (NotAllowedError permission denied, NotFoundError no device) when not cancelled.",
+  "demo.docsD.camera.propOnStream":
+    "Optional `(stream: MediaStream) => void` callback fired inside getUserMedia `.then` after attaching `video.srcObject = media`, `void video.play().catch(() => {})`, when not cancelled. Skip calling when component unmounted before permission resolved (cancelled flag stops tracks instead).",
+  "demo.docsD.camera.relModel":
+    "Another lazy hardware-ish surface (WebGL/three) that uses explicit gates and poster/retry states rather than silent heavy init.",
+  "demo.docsD.camera.relMonitor":
+    "MonitorFrame housing where a camera preview or canvas feed can sit inside the media well alongside status chrome.",
+  "demo.docsD.camera.relSwitch":
+    "Switch control for host settings like mirror mode or audio-enabled next session (passed via constraints on next mount).",
+  "demo.docsD.camera.relTouch":
+    "Touchpad / virtual keyboard controls for remote sessions where camera or screen input pairs together.",
+  "demo.docsD.camera.varConsent":
+    "Consent-gated mount (recommended pattern): render CameraPreview conditionally only after user clicks Start — mount triggers getUserMedia, unmount stops every track.",
+  "demo.docsD.camera.varConstraints":
+    "constraints passes MediaStreamConstraints to getUserMedia (default `{ video: { facingMode: 'user' }, audio: false }` — user-facing front camera, microphone OFF unless explicitly requested). Changing constraints identity re-runs the effect (keep constraints in useMemo/constant to avoid stream restarts on parent renders!).",
+  "demo.docsD.camera.varStreamHandover":
+    "onStream receives the live MediaStream once ready for caller frame access — but note the unmount cleanup always stops every track of the stream (`track.stop()`), even tracks handed to caller via onStream. Borrowing frames is fine while mounted; unmounting CameraPreview ends them.",
+  "demo.docsD.camera.when":
+    "CameraPreview is a thin family camera feed surface: it mounts a muted, playsInline <video autoPlay> fed by navigator.mediaDevices.getUserMedia on a fixed-black rounded-card ground and releases tracks on unmount. Permission UX, device enumeration, error copy and explicit user consent stay with the host (typically gate mounting behind a Start button as this page's Playground does — never mount CameraPreview silently on page load).",
   "demo.docsD.checkbox.behDisabled":
     "disabled forwards to the native input (blocking change events and Tab focus) and applies cursor-not-allowed on the label, opacity-50 on the box and opacity-40 on label text.",
   "demo.docsD.checkbox.behGroup":
@@ -312,6 +387,40 @@ export const enDocsD = {
     "weekNumbers adds a leading W gutter with ISO week numbers; clicking a week cell selects the displayed Sunday–Saturday row (see onWeekSelect behavior note for exact callbacks per mode).",
   "demo.docsD.datePicker.when":
     "Use DatePicker for day-precision dates and date ranges that should be picked from a visual calendar popover (booking dates, release days, sprint windows, week selection). Values are ISO calendar strings ('YYYY-MM-DD'), never Date objects or timestamps, so serialization and comparisons stay timezone-stable. For time-of-day pair TimePicker, and for year-only or month-only input use a plain Input/Select with explicit formatting.",
+  "demo.docsD.embed.behReferrer":
+    "iframe carries `referrerPolicy='strict-origin-when-cross-origin'` (sends origin-only on cross-origin requests, protecting full page paths/query strings). Outer shell uses `bg-black` so unloaded/letterboxed iframe areas read as picture ground rather than flashing white page gaps.",
+  "demo.docsD.embed.behThirdParty":
+    "External provider embed URLs must explicitly allow iframe embedding (X-Frame-Options / frame-ancestors CSP of provider). YouTube URLs should use youtube.com/embed/<id> (not watch?v= pages which block framing). Sandbox allows scripts + same-origin which is standard for video players but means the embedded origin itself is treated as trusted code — embed only reputable provider URLs.",
+  "demo.docsD.embed.exEagerTitle": "Eager loading with flush inner iframe corners",
+  "demo.docsD.embed.exEagerWhy":
+    "lazy={false} sets native loading='eager' (useful for above-the-fold hero embeds or local interactive demos) and iframeClassName='rounded-none' squares inner corners while sandbox/referrerPolicy stay fixed. Uses local same-origin HTML so no external provider network is touched.",
+  "demo.docsD.embed.inhStandalone":
+    "MediaEmbedProps is standalone: className merges on outer wrapper div via cn() (`my-3 aspect-video w-full overflow-hidden rounded-card border border-line bg-black`). Extra props like sandbox/allow/referrerPolicy cannot be overridden — security policy is intentionally fixed by package.",
+  "demo.docsD.embed.matNote":
+    "Outer shell is `aspect-video w-full rounded-card border border-line bg-black my-3 overflow-hidden` — fixed black picture ground (like MONITOR_WELL / VideoPlayer well) with inner iframe radius `calc(var(--radius-card) - 1px)` accounting for 1px border thickness so inner corners hug outer border cleanly.",
+  "demo.docsD.embed.propIframeClass":
+    "Optional extra classes on `<iframe>` merged via cn() after `h-full w-full rounded-[calc(var(--radius-card)-1px)]` — e.g. 'rounded-none' removes inner radius flush to frame.",
+  "demo.docsD.embed.propLazy":
+    "Boolean default true: maps to native `loading={lazy ? 'lazy' : 'eager'}` on `<iframe>` — browser-native scheduling, zero JS observers needed.",
+  "demo.docsD.embed.propSrc":
+    "Required embeddable player URL string always bound to `<iframe src={src}>` — changing src navigates the iframe.",
+  "demo.docsD.embed.propTitle":
+    "Required accessible iframe title string (`<iframe title={title}>`) — required for screen readers to identify an embedded frame's content.",
+  "demo.docsD.embed.relAudio": "Theme-following bar for direct audio file URLs (mp3/opus/wav).",
+  "demo.docsD.embed.relHtmlPreview":
+    "HtmlPreview for sandboxed preview of raw HTML snippets/code output rather than provider player URLs.",
+  "demo.docsD.embed.relMonitor":
+    "MonitorFrame housing if an iframe/video feed needs surrounding status tabs and controls.",
+  "demo.docsD.embed.relVideo":
+    "For direct .mp4/.webm video file URLs with family transport controls instead of provider iframe pages.",
+  "demo.docsD.embed.varFrame":
+    "iframeClassName targets the inner iframe only (default `h-full w-full rounded-[calc(var(--radius-card)-1px)]`), e.g. pass 'rounded-none' when MediaEmbed sits flush inside another media tile overlay.",
+  "demo.docsD.embed.varLazy":
+    "lazy defaults to true -> `loading='lazy'` on iframe (browser loads frame when near viewport natively). lazy={false} -> `loading='eager'` for above-the-fold hero embeds. `src` is bound in both modes from first render.",
+  "demo.docsD.embed.varSandbox":
+    "iframe sandbox is fixed to `allow-scripts allow-same-origin allow-presentation allow-popups` (scripts and player presentation/popups allowed; top-navigation and forms NOT granted). `allow` feature policy grants accelerometer, autoplay, clipboard-write, encrypted-media, gyroscope, picture-in-picture, web-share and allowFullScreen.",
+  "demo.docsD.embed.when":
+    "MediaEmbed frames an external embeddable player page (YouTube embed URL, bilibili player URL or any iframe src) inside a 16:9 hairline shell with sandbox and native lazy loading. It is for iframe EMBED pages, not direct .mp4/.mp3 file URLs (use VideoPlayer or AudioPlayer for direct media files). `src` is always set — lazy loading uses the browser's native iframe loading attribute, never custom IntersectionObserver src swapping.",
   "demo.docsD.engine.behFenceCustom":
     "Default open fence without custom code/pre maps to <CodeCard code={view.code} highlight={false} lang={view.lang} />: exact .code-card shell (h-9 header, p-3 mono text-sm leading-relaxed body, bg-code-bg) with plain <pre><code> text and no Shiki highlight HTML per tick, while CodeCard's effect still preloads createCodeHighlighter() in the background when lang is supported so closing the fence swaps token colors without box jump.",
   "demo.docsD.engine.behMathFreeze":
@@ -514,6 +623,67 @@ export const enDocsD = {
     "Step numbers are auto-generated zero-padded strings `String(num).padStart(2, '0')` ('01', '02', ...) in aria-hidden mono accent text (`font-mono text-xs text-accent`) — never hardcode numbers into step strings or they appear twice.",
   "demo.docsD.guide.when":
     "GuideCard is a numbered how-to / onboarding guide card on straight cotton paper (PAPER_CARD) with clean rhythm and no internal divider rules. Use it for quick-start instructions, troubleshooting steps or recipe/setup checklists where steps are a short ordered sequence. Unlike AgendaCard, GuideCard steps are text/nodes without time gutters or active states — pass any extra controls below or outside the card.",
+  "demo.docsD.imgFail.behAria":
+    "Failed tile accessibility flips by alt: non-empty alt gives `role='img' aria-label={alt}` on the `<span>` so screen readers still announce the image's purpose as an image; empty alt gives `aria-hidden={true}` so decorative broken images stay silent. Default ImageOff child is aria-hidden so label never double-announces.",
+  "demo.docsD.imgFail.behChained":
+    "Live `<img>` handlers chain callbacks: onLoad calls markLoaded(true) (clears grace timer via effect + sets loaded for fade-in) THEN calls caller onLoad(event); onError calls markFailed() THEN caller onError(event) — caller handlers never prevent failure slot from appearing and never get swallowed.",
+  "demo.docsD.imgFail.behDelegate":
+    "Non-React HTML failure door: for vanilla/delegated HTML content (deck islands, Prose islands) package also exports `delegateImgFallback` from `./media` plus `FailedImage` React primitive for non-load-aware tiles. In React trees prefer `<Image>` or `delegateImgFallback` on existing DOM rather than hand-writing onerror inline JS.",
+  "demo.docsD.imgFail.behFadeSlot":
+    "With fade=true (default) live `<img>` starts at `opacity-0` until load event (`loaded`) flips it to `opacity-100`. Because opacity-0 hides pixels without collapsing layout, you MUST give className explicit slot dimensions (h-32 w-56, aspect-video w-full or size-16) — an <img> with no intrinsic size and no width/height attrs before load can collapse unless sized by classes or attrs.",
+  "demo.docsD.imgFail.exCaptionHideTitle": "Caption label on failure beside hideOnError opt-out",
+  "demo.docsD.imgFail.exCaptionHideWhy":
+    "Left tile has caption=true so alt appears under glyph and span carries role='img'; right tile has hideOnError so nothing renders for it — only one [data-media-failed] node exists in the group.",
+  "demo.docsD.imgFail.exCustomFailTitle":
+    "Custom fallback node with role='img' and aria-label from alt (empty src, zero network)",
+  "demo.docsD.imgFail.exCustomFailWhy":
+    "src='' enters failure state immediately without fetching any broken URL, proving custom fallback glyph and fallbackClassName sizing without relying on slow network timeouts.",
+  "demo.docsD.imgFail.inhNative":
+    "ImageProps extends Omit<ComponentPropsWithRef<'img'>, 'src' | 'onLoad' | 'onError'>: `...rest` native attributes (width, height, sizes, srcSet, decoding override, fetchPriority, style, id, data-*, aria-*) spread FIRST onto live `<img>`, then className/loading/onError/onLoad/ref are set by Image. Failed branch spreads NOTHING from rest (only alt/role/aria or aria-hidden + classes) — so data-* attributes on <Image> are NOT present on the failed span unless handled via className/selector.",
+  "demo.docsD.imgFail.inhRef":
+    "ref is composed (not replaced): mergedRef runs internal useImgFallback ref (rearmSettledImage + load-start tracking + cleanup) and also forwards to caller ref (callback or RefObject supported, cleaning both on detach). Use `fallbackClassName` for failed-tile styling since `className` applies only to live `<img>`.",
+  "demo.docsD.imgFail.matFragNote":
+    "MEDIA_FAILED is exported from @hezhijie0327/zjdesign/styles and used by both Image and FailedImage.",
+  "demo.docsD.imgFail.matNote":
+    "Failure tile uses `MEDIA_FAILED` style fragment from styles (token-driven neutral failed media surface) plus host `fallbackClassName` — opaque paper/surface, never a raw browser broken-image icon. Live `<img>` uses token `object-cover`/`object-contain` and opacity transition with dur-base.",
+  "demo.docsD.imgFail.propCaption":
+    "When true and alt is non-empty shows `<span className='px-4 text-center text-xs'>{alt}</span>` inside failed tile below glyph — good for article figures where knowing what failed helps the reader; for icon-only avatar placeholders leave false.",
+  "demo.docsD.imgFail.propEager":
+    "Native loading strategy: `<img loading={loading ?? (eager ? 'eager' : 'lazy')} decoding={decoding}>` — explicit `loading` prop wins over `eager` boolean; defaults yield loading='lazy' and decoding='async' (eager=false, fade=true, fit='cover' all from destructuring). Pass loading='eager' (or eager) + fetchPriority='high' for LCP hero images.",
+  "demo.docsD.imgFail.propFade":
+    "Opacity fade-in on the live `<img>` (default true from destructuring): adds 'opacity-100' when loaded and 'opacity-0' before load with transition-opacity dur-base. Does not affect the failed span. Pass fade={false} to show partially decoded pixels immediately.",
+  "demo.docsD.imgFail.propFallback":
+    "Custom failure glyph/node ReactNode rendered inside failed tile (`fallback ?? <ImageOff aria-hidden='true' className='size-4' />`). Default glyph is 16px ImageOff.",
+  "demo.docsD.imgFail.propFallbackClass":
+    "Classes merged onto the failed tile `<span>` (`cn(MEDIA_FAILED, fallbackClassName)`). CRITICAL: give fallbackClassName the SAME width/height/aspect classes as live img's className (e.g. `h-32 w-56 rounded-xl`) so swapping <img> -> failure span keeps exact box geometry and avoids layout shift.",
+  "demo.docsD.imgFail.propFit":
+    "'cover' (default) applies object-cover on `<img>`; 'contain' applies object-contain. Live `<img>` base classes include `transition-opacity dur-base` and fade classes.",
+  "demo.docsD.imgFail.propGrace":
+    "Optional hung-request grace window in ms passed to useImgFallback (`graceMs`). Timer arms ONLY when a request has started (`started` set by native 'loadstart' listener on the img, non-empty currentSrc already in flight, or load; cached images with complete && naturalWidth > 0 && src short-circuit straight to loaded so they never time out!). Lazy offscreen images that have not started never run the clock; timer clears on load/failure/unmount and fires setFailed(true) at expiry. Default undefined = grace clock DISABLED.",
+  "demo.docsD.imgFail.propHideOnError":
+    "When true returns `null` instead of failure tile on failed state. Default false renders failure span.",
+  "demo.docsD.imgFail.propLoading":
+    "Explicit native loading attribute ('eager' | 'lazy') that takes precedence over the `eager` boolean in `loading ?? (eager ? 'eager' : 'lazy')`. Default undefined so `eager` or browser default ('lazy') decides.",
+  "demo.docsD.imgFail.propSrc":
+    "Optional `src?: string` (unlike native img where src is required): undefined or '' initializes failure state immediately. `onError` native load failure sets failed via markFailed. When `src` changes later, derived-state reset (`prevSrc !== src` inside useImgFallback) synchronously resets failed to `!src` DURING render before commit so a recovered/new URL never stays stuck on the old failure slot.",
+  "demo.docsD.imgFail.relFailedImage":
+    "Standalone FailedImage tile from ./media when failure is already known or rendered outside load-aware Image.",
+  "demo.docsD.imgFail.relImgMedia":
+    "MediaTile square picker tile with built-in Image failure handling (`data-media-failed` square slot).",
+  "demo.docsD.imgFail.relLightbox":
+    "Lightbox viewer components when failed figures need contextual gallery controls or media viewing.",
+  "demo.docsD.imgFail.relProgressive":
+    "Two-stage thumbnail-to-full loader built on Image atom that reuses its failure tile pipeline.",
+  "demo.docsD.imgFail.varCustomFail":
+    "`fallback` ReactNode replaces the default glyph (e.g. custom illustration, avatar UserRound or brand mark). `caption={true}` also prints alt text in `<span className='px-4 text-center text-xs'>` under the glyph (only when alt is non-empty).",
+  "demo.docsD.imgFail.varDefaultFail":
+    "Default failure tile (`MEDIA_FAILED` fragment + fallbackClassName) renders `<ImageOff>` glyph (`size-4`) when error fires OR when `src` is initially empty/undefined (`useState(!src)` — starts failed immediately without network fetch!).",
+  "demo.docsD.imgFail.varFade":
+    "`fit` ('cover' default -> object-cover, 'contain' -> object-contain), `fade` (true default -> opacity-0 until loaded then opacity-100 with dur-base transition) and `eager`/`loading` control live <img> rendering while healthy.",
+  "demo.docsD.imgFail.varHide":
+    "`hideOnError={true}` returns null on failure — explicit opt-out policy that removes the tile from DOM completely. Note it leaves no placeholder box (caller must preserve layout slot itself if avoiding reflow); default false keeps slot.",
+  "demo.docsD.imgFail.when":
+    "This page documents Image's failure slot (`fallback`, `fallbackClassName`, `caption`, `hideOnError`) — the retired `FallbackImage` name is NOT a package export (it was hard-deleted in 0.12; never import FallbackImage). Use the `Image` atom from `@hezhijie0327/zjdesign` for load-aware images that swap to an opaque, layout-preserving failure tile on error or empty src; use `FailedImage` from `@hezhijie0327/zjdesign/media` when you already know the tile failed and want the standalone failure tile primitive.",
   "demo.docsD.input.behControlled":
     "Input adds no internal value cache: pass value with onChange(event.target.value) for controlled use, or defaultValue alone for uncontrolled native state. Controlled value without onChange and without readOnly triggers the standard React warning.",
   "demo.docsD.input.behFocus":
@@ -676,6 +846,112 @@ export const enDocsD = {
     "lightbox={true} wraps the rendered body in a built-in LightboxRoot (no external provider needed) and binds body images plus [data-zjs-figure] figures into one document-order gallery.",
   "demo.docsD.markdown.when":
     "Use Markdown to render a markdown string with the family editorial typography, table chrome, callouts, code cards and media mappings in one memoized component. It is a settled-document renderer built on react-markdown over the shared remark chain (GFM with singleTilde:false, CJK emphasis safety, ==mark==, emoji, callouts and definition lists). For untrusted model or user text keep the default htmlMode='escape'; for live LLM token streams use Streamdown or StreamingMarkdown rather than re-parsing a growing string on every token.",
+  "demo.docsD.model.behAutoRotateMotion":
+    "Motion wiring: OrbitControls created with `autoRotateSpeed = 1.2`, `controls.autoRotate = motionAllowedRef.current && autoRotateRef.current`; `kickRef` nudges loop when [inView, motionAllowed, autoRotate] change (controls autoRotate toggled off during drag and restored on release when motionAllowed). Under reduced motion / MotionProvider off, model renders static with orbit controls still draggable by user.",
+  "demo.docsD.model.behInView":
+    "Viewport mounting gate on top of poster gate: `useInView({ rootMargin: '200px', once: false })` — `mounted` becomes true only when `(inView || explicitLoad) && activated` (useEffect). Without poster (autoLoad true) WebGL setup still waits until stage scrolls within 200px of viewport; clicking Load poster sets explicitLoad=true so user-initiated click activates immediately regardless of viewport position. Offscreen rAF loop stops (`if (!visibleRef.current) return` pauses scheduling).",
+  "demo.docsD.model.behLoaderRetry":
+    "Model loading dynamic-imports three and matching loader format only inside activation effect; while !ready renders a full-stage `Skeleton` overlay (`pointer-events-none absolute inset-0`). On failure sets `failed=true` and shows centered failed icon + `t('model_viewer_failed')` text + outline retry Button (`t('chat.retry')`) that clears failed and increments `attempt` counter (re-running effect from clean state without remounting page). Effect cleanup sets `disposed=true` and tears down renderer/controls/listeners so GPU contexts are disposed on unmount.",
+  "demo.docsD.model.exFormatGateTitle": "Extensionless URL with explicit format='stl' and autoLoad={false}",
+  "demo.docsD.model.exFormatGateWhy":
+    "Explicit format='stl' tells loader how to parse an extensionless URL once activated; poster gate keeps initial mount on a lightweight Image poster while format inference stays deterministic.",
+  "demo.docsD.model.exPosterGlbTitle": "GLB poster gate — no WebGL context until Load is clicked",
+  "demo.docsD.model.exPosterGlbWhy":
+    "poster is set and autoLoad omitted, so autoLoad defaults to false: stage renders poster Image and primary Load button only. Neither three.js nor paper-torus.glb loads during initial page view.",
+  "demo.docsD.model.inhStandalone":
+    "ModelViewerProps is standalone: className merges on root `<div data-model-viewer='' className={cn('relative aspect-video w-full overflow-hidden rounded-card border border-line bg-surface-2/40', className)}>` — default stage ratio is aspect-video (override with aspect-square in className via cn merge). data-model-viewer attribute is always on root for querying. No onError prop exists (failure UI built in).",
+  "demo.docsD.model.matFrag":
+    "GLASS is the single style fragment imported directly by ModelViewer.tsx (from @hezhijie0327/zjdesign/styles).",
+  "demo.docsD.model.matSummary":
+    "ModelViewer follows theme tokens on stage chrome: root stage is `bg-surface-2/40 border-line rounded-card` with aspect-video default (NOT fixed dark!), poster uses `Image` on that ground, and ready toolbar is `GLASS` (standard glass `glass-optics border-glass-line bg-glass backdrop-blur-glass`) rounded-full bottom-end pill with glass-variant IconButtons (reset + Maximize2 expand). Use in dark/black tiers changes chrome tokens automatically — never hand-style white or black pill backgrounds.",
+  "demo.docsD.model.matToolbar":
+    "GLASS is lighter standard glass chrome (not GLASS_STRONG menu glass) with rounded-full p-1 pill shape sitting at bottom-2 end-2 z-10 above the WebGL canvas; icons use size-3.5 and variant='glass'.",
+  "demo.docsD.model.propAlt":
+    "Optional accessible model label used for poster Image alt and LightboxViewer item alt: `label = alt ?? t('model_viewer_label')` — exact code fallback is package i18n label, NOT URL filename extraction (despite terse prop comment).",
+  "demo.docsD.model.propAutoLoad":
+    "Activation override resolved as `autoLoad ?? !poster`. GOTCHA verified in source: NEVER pass autoLoad={false} WITHOUT poster — the poster gate branch renders the Load button only when `poster && !activated`, while activation effect requires `activated` to load. With no poster and autoLoad=false neither branch loads, leaving an untriggerable loading Skeleton. Omit autoLoad (default) or pair autoLoad=false with a poster.",
+  "demo.docsD.model.propAutoRotate":
+    "Idle turntable boolean (default true from destructuring). Combined with motionAllowed at OrbitControls level (`controls.autoRotate = motionAllowedRef.current && autoRotateRef.current`) so prefers-reduced-motion or MotionProvider off never spins the camera.",
+  "demo.docsD.model.propFormat":
+    "Optional explicit ModelFormat ('glb' | 'gltf' | 'stl' | 'obj') for loader selection when URL extension is missing/unreliable (fallback inferred from URL, then 'glb').",
+  "demo.docsD.model.propLightbox":
+    "Boolean default true: shows expand IconButton (Maximize2 icon) in the GLASS floating toolbar once ready and enables mounting LazyLightboxViewer on click with `items={[{ alt: label, format: modelFormat, kind: 'model', src }]}` and `initialIndex={0}`.",
+  "demo.docsD.model.propPoster":
+    "Poster thumbnail URL shown with centered Load button before WebGL is allocated (`poster` present makes autoLoad default false via `autoLoad ?? !poster`). Poster uses `<Image fit='contain'>` absolute inset-0 so model art is never cropped.",
+  "demo.docsD.model.propSrc":
+    "Required model asset URL (glb / gltf / stl / obj). Changing src resets poster activation gate and explicitLoad synchronously via derived-state reset (`prevSrc !== src`) so a new model returns to poster state when poster is set (or auto-loads when posterless).",
+  "demo.docsD.model.relHtmlPreview":
+    "HtmlPreview sandboxed iframe for custom WebGL/three snippets hosted outside the package model loader.",
+  "demo.docsD.model.relIslands":
+    "StlBlock and other Markdown block islands (CodeCard fallback philosophy shared for raw STL source).",
+  "demo.docsD.model.relLightbox":
+    "Lightbox & LightboxViewer supporting kind='model' items for fullscreen model orbit expansion.",
+  "demo.docsD.model.relMonitor":
+    "MonitorFrame for framing interactive 3D/canvas viewports with floating overlays if needed.",
+  "demo.docsD.model.varFormat":
+    "format ('glb' | 'gltf' | 'stl' | 'obj') explicitly selects loader for extensionless URLs (signed CDN URLs); when format omitted it infers from src extension falling back to 'glb'.",
+  "demo.docsD.model.varLightbox":
+    "lightbox defaults to true: once stage is ready a GLASS floating toolbar at bottom-end shows reset IconButton plus expand IconButton (when lightbox) that opens LazyLightboxViewer with a kind='model' item. Set lightbox={false} to hide expand control.",
+  "demo.docsD.model.varPosterGate":
+    "Poster gate (`poster` + autoLoad resolution `autoLoad ?? !poster`): poster present without autoLoad -> `activated` starts false, renders poster Image + primary Load Button and allocates ZERO WebGL contexts or model fetches until clicked. Default `autoLoad` is true WITHOUT poster and false WITH poster.",
+  "demo.docsD.model.varRotate":
+    "autoRotate defaults to true — turntable rotation runs only while motionAllowed (useMotionAllowed combining prefers-reduced-motion and MotionProvider) is true AND stage is in view. Also pauses during user drag and sets OrbitControls autoRotateSpeed=1.2.",
+  "demo.docsD.model.when":
+    "ModelViewer is a lazy three.js orbit stage for glTF/GLB, STL or OBJ model URLs with poster gate, idle turntable rotation, reset control and expand-to-Lightbox model viewer. `three` is an OPTIONAL peer lazy-loaded only when the viewer actually activates — consumers without models or without three installed pay zero bytes in base bundles. Use it for 3D product/cad previews; use StlBlock for inline markdown STL fences and ModelViewer's poster gate for below-fold models to save GPU contexts.",
+  "demo.docsD.monitor.behFitAttrs":
+    "Non-fit root carries `data-fullscreen={fullscreen || undefined}` and className MONITOR_FRAME. Fit root carries `data-aspect-box=''` (`flex min-h-0 flex-1 items-center justify-center`) and inner card carries `data-frame-aspect={aspectRatio}` — hosts/tests can select `[data-aspect-box]` and `[data-frame-aspect]` without brittle class selectors. Well `<div className={cn(MONITOR_WELL, fit && 'flex-none', mediaClassName)}>` gets explicit `style.height = fitted.wellH` only once fitted is measured.",
+  "demo.docsD.monitor.behFitResize":
+    "Fit uses useLayoutEffect + ResizeObserver observing BOTH parent box and each mounted chrome strip (status, tabs, controls, dock) — so wrapped page tabs or longer badge labels that change chrome height re-fit the well height instead of overflowing the card. Falls back to window resize listener when ResizeObserver is unavailable, and avoids redundant setFitted when cardW/wellH are unchanged.",
+  "demo.docsD.monitor.behSeams":
+    "Status/dock borders come from strip wrapper seams (`border-b border-line` or dock `border-t border-line`) on transparent grounds so the single MONITOR_FRAME `paper-optics` background paints continuously underneath all chrome bars — never separate paper-optics gradients per bar (which would create visible stripes).",
+  "demo.docsD.monitor.exCompactTitle": "Compact rail-density MonitorFrame with status and controls",
+  "demo.docsD.monitor.exCompactWhy":
+    "density='compact' selects the narrower 28px/40px bar classes while transparent seam strips let one continuous MONITOR_FRAME paper-optics gradient show across chrome and black well.",
+  "demo.docsD.monitor.exFitTitle": "Integer aspect-ratio well fit (aspectRatio={4/3})",
+  "demo.docsD.monitor.exFitWhy":
+    "Given a bounded flex parent (h-64 flex-col), aspectRatio={4/3} fits a black well whose width/height ratio is exactly 4:3 after subtracting the compact chrome strip heights. Wrapper carries data-aspect-box and card data-frame-aspect.",
+  "demo.docsD.monitor.inhMobileSheet":
+    "MobileSheet companion behavior on this route: `title` renders a sticky PanelHeader with a `data-dialog-close` close button and replaces the `showClose` row; default `variant='menu'` rides SHEET strong-glass (`glass-optics ... bg-glass-strong`), while `variant='content'` rides cotton paper (`bg-paper rounded-t-sheet`); uses `useExitPresence` for closing animation and `useDialogFocus` over shared overlay stack for Escape (topmost layer closes first).",
+  "demo.docsD.monitor.inhStandalone":
+    "MonitorFrameProps is standalone: className merges on the frame card itself (`MONITOR_FRAME`, and in fit mode on inner fitted card, NOT on outer data-aspect-box wrapper which keeps fixed classes `flex min-h-0 flex-1 items-center justify-center`). mediaClassName merges onto MONITOR_WELL div. Children is required ReactNode inside well.",
+  "demo.docsD.monitor.inhTypesMobile":
+    "MobileSheetProps (companion on this page) is exported from package main barrel — its real fields are summarized in Types. Full detail belongs on layout/navigation sheet surfaces; here MobileSheet is triggered from MonitorFrame controlActions.",
+  "demo.docsD.monitor.matFrag":
+    "MONITOR_FRAME, MONITOR_BAR and MONITOR_WELL are the three exported style fragments composed by MonitorFrame.tsx; MobileSheet uses SCRIM + SHEET on menu variant.",
+  "demo.docsD.monitor.matSummary":
+    "MonitorFrame material law (DESIGN.md): matte `paper-optics` housing on `bg-surface` (`MONITOR_FRAME`), transparent seam strips (`MONITOR_BAR`), and pure black optical-free media well (`MONITOR_WELL`: relative min-h-0 flex-1 bg-black — `background-image: none`, zero optical overlays). Glass never belongs on media; floating dialogs/sheets sit above the frame via portals.",
+  "demo.docsD.monitor.matWell":
+    "MONITOR_WELL stays pure black in light, dark and black tiers — black letterbox is picture ground, not a dark theme card. Overlay nodes sit above it at z-20.",
+  "demo.docsD.monitor.propAspectRatio":
+    "Target width/height ratio of the MEDIA WELL (not including chrome bars). With fit active, layout effect measures parent box clientWidth/clientHeight, subtracts card borders (borderX/borderY) and sum of chrome strip heights (chromeY), computes `wellH = floor(min(maxWellH, maxWellW / ratio))` and `wellW = floor(wellH * ratio)` and sets inline card width (wellW + borderX). Requires host parent to have definite height/flex sizing (e.g. h-64 flex-col or flex-1 min-h-0) so availH > 0.",
+  "demo.docsD.monitor.propDensity":
+    "'default' (default) or 'compact'. Applied to status strip (`compact ? 'min-h-8 py-0.5' : 'min-h-9 py-1'`) and controls strip (`compact ? 'min-h-10 py-1' : 'min-h-12'`).",
+  "demo.docsD.monitor.propFlags":
+    "fullscreen (default false) and immersive (default false) independent booleans from destructuring: fullscreen strips frame chrome decorations and disables ratio fit; immersive hides all bars.",
+  "demo.docsD.monitor.propOverlay":
+    "Overlay ReactNode above media inside MONITOR_WELL (z-20 pass-through wrapper). Keep interactive controls on child nodes with pointer-events-auto.",
+  "demo.docsD.monitor.propSlots":
+    "Chrome slots: status (left status strip) + statusActions (right of status strip); tabs (between status and controls); controls (left flex-1 of control bar) + controlActions (right of control bar); dock (bottom bar seam, e.g. ActionDock). Each strip renders ONLY when its relevant slots are truthy and !immersive — passing none omits that bar completely (zero empty strip gap in chromeY).",
+  "demo.docsD.monitor.relDrawer":
+    "Drawer / bottom overlay sheet patterns related to MobileSheet takeover (MobileSheet is in main barrel).",
+  "demo.docsD.monitor.relStatusChip":
+    "StatusChip primitive used in MonitorFrame `status` slot (e.g. compact HID status pill).",
+  "demo.docsD.monitor.relTouchpad":
+    "Touchpad / virtual-input companion controls docked below or above a remote monitor surface.",
+  "demo.docsD.monitor.relVideo":
+    "Standalone paper-framed player that owns its own fullscreen and transport chrome (contrast with slot-driven MonitorFrame).",
+  "demo.docsD.monitor.varDensity":
+    "density='default' (status min-h-9, controls min-h-12) is full console chrome; density='compact' shrinks bars for rail cards (status min-h-8 py-0.5, controls min-h-10 py-1).",
+  "demo.docsD.monitor.varFit":
+    "aspectRatio (number width/height, e.g. 16/9 or videoWidth/videoHeight) fits an integer-pixel media well inside the parent box (`fit = Boolean(aspectRatio && aspectRatio > 0) && !fullscreen`); omit for stretch layout, and ignored when fullscreen.",
+  "demo.docsD.monitor.varFullscreen":
+    "fullscreen={true} is a VISUAL flag: applies data-fullscreen on MONITOR_FRAME removing radius/border/shadow and disables aspectRatio fit — it never calls requestFullscreen itself. Pair with VideoPlayer-style host fullscreen or native element requestFullscreen owned by caller.",
+  "demo.docsD.monitor.varImmersive":
+    "immersive={true} hides status, tabs, controls and dock bars even when those slots are supplied (`showStatus = !immersive && ...`), leaving ONLY media well + overlay — for picture-first takeover with host-supplied auto-hiding floating chrome in `overlay`.",
+  "demo.docsD.monitor.varOverlay":
+    "overlay renders inside the media well at z-20 inside a `pointer-events-none absolute inset-0` pass-through shell: empty overlay areas never intercept clicks on the remote screen below, and interactive overlay cards opt back in via `pointer-events-auto` on the child element (like the Playground's No-signal overlay).",
+  "demo.docsD.monitor.when":
+    "MonitorFrame is the matte paper housing for remote screens, browser mirrors and KVM canvas/video feeds: it wraps the media well and owns one continuous housing optical gradient across transparent status/control/tab/dock seams. Use it when framing an interactive video/canvas surface with status chips, control triggers, dock and overlays. Children inside the well are opaque media (video/canvas/black framebuffer) — never put reading prose directly in MONITOR_WELL. MonitorFrame also appears with MobileSheet on this page (MobileSheet prop types listed below).",
   "demo.docsD.polaroid.behConcentric":
     "Concentric paper mat geometry: mat face has p-3 (12px) padding and inner media box rounds to `rounded-[calc(var(--radius-card)-0.75rem)]` so the inner photo corner radius + mat padding visually equals outer --radius-card (exact concentric corners, no off-center arc). Media box is aspect-square (square slot for prints).",
   "demo.docsD.polaroid.behReceiptPair":
@@ -842,6 +1118,44 @@ export const enDocsD = {
     "align='start': article p-5 text-start, <header className='flex items-center gap-3.5'> with Avatar size='md' beside a min-w-0 flex-1 heading block (h3 gets truncate), left-aligned meta rows.",
   "demo.docsD.profile.when":
     "Use ProfileCard for identity summaries — person profiles, brand/org profiles or entity headers — combining an Avatar disc, serif name, accent role line, bio, tags, stats and actions. Default align='center' is the classic centered personal card; align='start' is the horizontal entity/header anatomy (the layout formerly known as EntityCard). ProfileCard is always a passive CARD container: put actions on the `actions` slot buttons/links rather than expecting card hover lift.",
+  "demo.docsD.prog.behCleanup":
+    "Effect cleanup clears timer (`clearTimeout`) and detaches `image.onload = null; image.onerror = null;` on thumbnail/full/delayMs change or unmount — so rapid thumbnail scrolling never swaps in stale full images after component unmounted or row recycled for a different URL.",
+  "demo.docsD.prog.behSelect":
+    "Live image gets `select-none` class (user-select: none) so image search grids and lightbox thumbnails do not highlight blue text/image selections during drag/multi-select gestures.",
+  "demo.docsD.prog.behSyncSrc":
+    "Initial src comes from useState(thumbnail): thumbnail is rendered on the very first paint with no flash of empty box. If thumbnail itself fails to load, Image's native onError marks failure and shows failed tile.",
+  "demo.docsD.prog.exEmptyTitle": "Empty thumbnail renders failure tile without fetching full",
+  "demo.docsD.prog.exEmptyWhy":
+    "thumbnail='' is falsy so full is never requested and Image receives undefined src -> renders its failed span immediately. Deterministic offline and zero broken-image requests.",
+  "demo.docsD.prog.exStagedTitle": "Two-stage thumbnail-to-full preload swap (short delay)",
+  "demo.docsD.prog.exStagedWhy":
+    "thumbnail paints immediately as initial img src; after delayMs=200ms the full URL preloads off-DOM and swaps on load without fade flash (fade=false on inner Image). Both URLs here are real local assets.",
+  "demo.docsD.prog.inhStandalone":
+    "ProgressiveImageProps is standalone: className and fallbackClassName go to inner Image's `<img>` and failure span respectively. Inner Image is hard-wired with `eager` (loading='eager'), `fade={false}` (no opacity fade) and `fit='contain'` merged with your className (`cn('select-none object-contain', className)` — note className can override fit class if object-cover needed via cn tailwind-merge conflict resolution). No native onLoad/onError props accepted.",
+  "demo.docsD.prog.propAlt":
+    "Alt text string passed to inner Image atom (also used as aria-label if failure tile renders — failure branch uses Image's alt-based aria-label). Default '' in destructuring.",
+  "demo.docsD.prog.propDelay":
+    "Delay in milliseconds before starting off-DOM full-image fetch, giving thumbnail a beat to paint first (default 600 in destructuring). Note timer starts AFTER delayMs — actual swap happens after fetch+decode on top of delayMs (full network decode duration adds to perceived time).",
+  "demo.docsD.prog.propFallbackClass":
+    "Fallback tile classes forwarded to Image `fallbackClassName`. Keep geometry matched to your live className slot so failure does not jump layout.",
+  "demo.docsD.prog.propFull":
+    "Full-resolution image URL swapped in only after off-DOM Image.onload confirms it decoded. Failure (`image.onerror`) falls back to keeping thumbnail.",
+  "demo.docsD.prog.propGlyph":
+    "Custom failure tile glyph ReactNode passed as Image's `fallback` (`children ?? <ImageOff aria-hidden='true' className='size-10' />` — default ImageOff is size-10 = 40px, larger than plain Image's size-4 default).",
+  "demo.docsD.prog.propThumbnail":
+    "Instant placeholder thumbnail URL. Also resets displayed src whenever thumbnail identity changes (`useEffect` calls setSrc(thumbnail) on [thumbnail, full, delayMs] changes).",
+  "demo.docsD.prog.relFallbackImage": "Single-source Image atom with full fallback/caption/hideOnError/fade controls.",
+  "demo.docsD.prog.relImageGrid":
+    "Image grid layout for results pages pairing progressive thumbnails with responsive columns.",
+  "demo.docsD.prog.relLightbox": "Lightbox surfaces for zoomable full-resolution viewing after selecting a thumbnail.",
+  "demo.docsD.prog.relMediaTile":
+    "Picker square tile using Image atom directly for thumbnail grids with selection state.",
+  "demo.docsD.prog.varSameOrEmpty":
+    "When thumbnail equals full (or full is empty) the preload timer is skipped (`!thumbnail || !full || full === thumbnail`), so single-source URLs never double-fetch. When thumbnail is empty/missing, ProgressiveImage passes undefined src to Image which renders the failed tile right away — passing full alone without a thumbnail NEVER loads full.",
+  "demo.docsD.prog.varStaged":
+    "thumbnail and full DIFFER: thumbnail paints on first render (`useState(thumbnail)`), timer starts after delayMs (default 600ms), off-DOM `new window.Image()` loads full — swaps on load, keeps thumbnail on error.",
+  "demo.docsD.prog.when":
+    "ProgressiveImage is the two-stage thumbnail-then-full image (the image-results lightbox pattern): it paints the `thumbnail` immediately through the Image atom (`fade={false}`, `eager`) and after `delayMs` preloads `full` off-DOM, swapping `src` only once full has decoded (`onload`) with zero blank flash. Use it for search image grids or lightbox transitions where a low-res thumbnail is already in memory; use Image directly for single-source images.",
   "demo.docsD.radio.behCheckedGate":
     "Radio's onChange guard `if (!event.target.checked) return` ensures onValueChange and Radio's standalone onValueChange never fire with a stale unchecked click. In group mode group.onValueChange(value) wins over a Radio's own onValueChange prop.",
   "demo.docsD.radio.behDot":
@@ -1330,6 +1644,45 @@ export const enDocsD = {
     "rows={4} is the default four-row field height. Override rows with an integer (2 for compact comments, 6–8 for long-form notes); rows is forwarded to the native rows attribute, never a pixel height.",
   "demo.docsD.textarea.when":
     "Use Textarea for plain multiline notes, descriptions, feedback or short comments that belong on a recessed paper field with manual vertical resize. It renders a real <textarea> directly on the INPUT shell. Do not use it for chat composers, inline AI autocomplete or markdown editing (those ride TipTap via Composer / TipTapEditor), and do not expect auto-grow behavior: the retired AutoGrowTextarea name was removed and Textarea never changes its own rows.",
+  "demo.docsD.tile.behButtonA11y":
+    "Root is Button atom variant='bare' with `aria-label={label}` and `aria-pressed={selected}` — image alt inside button may or may not be announced alongside aria-label depending on SR, since explicit aria-label on button wins accessible-name computation for the button itself.",
+  "demo.docsD.tile.behSquare":
+    "Square geometry is enforced at BOTH levels: Button has `aspect-square w-full` and Image failure fallback uses `fallbackClassName='aspect-square w-full'` with `MEDIA_FAILED` — broken thumbnails never stretch into rectangles and ring-1/ring-2 outlines stay consistent.",
+  "demo.docsD.tile.exPickerTitle": "Multi-select media picker grid (toggle selection with onClick)",
+  "demo.docsD.tile.exPickerWhy":
+    "Host owns selected id array; MediaTile reflects membership via selected + aria-pressed. One video tile uses default Film badge while another kind='video' tile passes custom badge (HD pill) replacing the Film icon.",
+  "demo.docsD.tile.exSelectedOmitTitle": "selected={false} explicit aria-pressed vs omitted selected",
+  "demo.docsD.tile.exSelectedOmitWhy":
+    "Left tile passes selected={false} so Button renders aria-pressed='false' (announced as toggle button); right tile omits selected so aria-pressed is not set at all.",
+  "demo.docsD.tile.inhStandalone":
+    "MediaTileProps is standalone: className merges on Button root after `group relative block aspect-square w-full overflow-hidden rounded-lg bg-surface-2 transition-all` and ring classes (cn tailwind-merge resolves custom ring/rounded overrides). Button variant fixed 'bare'.",
+  "demo.docsD.tile.matNote":
+    "MediaTile surface is `bg-surface-2` rounded-lg (rounded-lg rather than rounded-card — compact media grid tile geometry) with neutral ring hairline and accent-strong selection ring (`ring-2 ring-accent-strong`). It intentionally does NOT use glass; over-media custom badges should bring their own opaque/paper backing if placed on bright photos.",
+  "demo.docsD.tile.propAlt":
+    "Required image alt text passed to inner Image atom (Image carries alt onto failed tile aria-label too).",
+  "demo.docsD.tile.propKind":
+    "'image' (default) or 'video' — controls ONLY the default corner badge (does NOT render `<video>` element itself! MediaTile always renders a still `<Image>` thumbnail — it is a static cover button, never an inline video player!).",
+  "demo.docsD.tile.propLabel":
+    "Required caller-localized accessible button label (`aria-label` on Button, e.g. 'photo 3 of 12' or file name) — distinct from alt (button label names the ACTION control).",
+  "demo.docsD.tile.propOnClick":
+    "Optional () => void click handler on the bare Button (state lives entirely in host via selected). Keyboard Enter/Space works natively because root IS a real Button.",
+  "demo.docsD.tile.propSrc":
+    "Required thumbnail URL string (`src` doc: caller picks size — pass pre-sized thumbnail URLs from your media service rather than multi-megapixel originals for 4-column grids). Loaded inside Image atom with `object-cover` and built-in failure fallback (`fallback={<ImageOff className='size-6'>}` `fallbackClassName='aspect-square w-full'`) so dead tiles keep square shape.",
+  "demo.docsD.tile.relFailedImg": "Image failure behavior shared by MediaTile's internal Image atom.",
+  "demo.docsD.tile.relImageGrid": "Image results grid surface pairing MediaTile-style thumbnails with lightbox.",
+  "demo.docsD.tile.relLightbox":
+    "Lightbox viewer opened when clicking a gallery tile (compose in host onClick when opening preview rather than selecting).",
+  "demo.docsD.tile.relProgImage": "Progressive thumbnail-to-full image for higher-fidelity single tiles or lightboxes.",
+  "demo.docsD.tile.varBadge":
+    "`badge` REPLACES default badge completely (`badge ?? (kind === 'video' ? <Film .../> : null)`) and is rendered AS-IS without positioning wrapper — caller positions the custom node itself (use absolute classes like absolute right-2 bottom-2 inside the relative tile).",
+  "demo.docsD.tile.varImage":
+    "kind='image' (default) renders no default corner badge — clean photo tile unless `badge` is supplied.",
+  "demo.docsD.tile.varSelected":
+    "`selected` drives ring (`ring-2 ring-accent-strong` vs `ring-1 ring-line group-hover:ring-ink-3/50`) and passes `aria-pressed={selected}` to Button. Omitting `selected` (undefined) omits aria-pressed attribute; pass boolean false explicitly for a toggle button that starts unpressed.",
+  "demo.docsD.tile.varVideo":
+    "kind='video' renders default `<Film aria-hidden='true' className='absolute right-2 bottom-2 size-4 text-ink-2' />` badge at bottom-right when `badge` is NOT supplied.",
+  "demo.docsD.tile.when":
+    "MediaTile is a square picker tile for selectable media grids (image/video picker grids, gallery multi-select): a bare `Button` aspect-square surface containing an Image cover, optional selection ring (`ring-2 ring-accent-strong` when selected, `ring-1 ring-line` resting), and one corner badge slot (default Film icon for kind='video'). It carries `aria-label={label}` and `aria-pressed={selected}` for picker toggle semantics.",
   "demo.docsD.toc.behExtract":
     "extractToc(markdown, maxDepth: 2 | 3 = 3) lives in @hezhijie0327/zjdesign/markdown (NOT in layout): it scans lines skipping fenced blocks (``` or ~~~ toggled by fence marker lines), matches ATX # lines, strips backticks from heading text, slugs via createHeadingSlugger() (same github-slugger origin as rehypeHeadingIds so body anchors and TOC ids never drift), and keeps only level 2 or 3 (and level <= maxDepth).",
   "demo.docsD.toc.behJump":
@@ -1467,6 +1820,45 @@ export const enDocsD = {
     "Pass multiple={false} explicitly for single-file policy: emit() checks `multiple === false` to return only [list[0]] even if the user drops several files. Omitting multiple leaves native picker single-select, but multi-file drops would still pass Array.from(list).",
   "demo.docsD.upload.when":
     "Use Upload as the dropzone plus file-picker trigger when users select local files (images, PDFs, attachments) for the host to upload or process. It renders a Button variant='bare' dashed dropzone button and a hidden sr-only native <input type='file'>, invoking onFiles with File[] — Upload NEVER uploads bytes itself and keeps no file list state. For image-only tile selection with previews use ImageSelect instead.",
+  "demo.docsD.video.behControls":
+    "Native `controls` attribute is intentionally NOT set on `<video>`: play/pause is driven by the center Button and bottom transport strip (Slider seek min 0 max duration-or-1 step 0.1, formatClock readout), with `<track kind='captions' />` empty track element satisfying media track hygiene. Playback state syncs from video play/pause/ended events (ended triggers onPause setting playing=false).",
+  "demo.docsD.video.behFsModes":
+    "useMediaFullscreen tracks nativeFs (`fullscreenchange` event checks document.fullscreenElement === root element) and pseudoFs separately (`fullscreen = nativeFs || pseudoFs`): requestFullscreen success sets nativeFs and clears pseudoFs, rejection sets pseudoFs(true), and when native fullscreen activates pseudoFs resets to false. Exit calls document.exitFullscreen().catch(noop) and clears pseudoFs.",
+  "demo.docsD.video.behPseudoEscape":
+    "Pseudo-fullscreen (no browser fullscreen session to swallow Escape) consumes Escape on window keydown CAPTURE phase with event.preventDefault() and event.stopPropagation() — so Escape exits pseudo-fullscreen cleanly without also closing an enclosing Modal/Drawer or navigating back.",
+  "demo.docsD.video.exPosterTitle": "VideoPlayer with poster frame and descriptive play label",
+  "demo.docsD.video.exPosterWhy":
+    "poster sets the initial frame inside the black well and label names the full-stage play/pause button (query by role='button' and name). Auto-play is never attempted; transport bar and paper frame follow theme tokens.",
+  "demo.docsD.video.inhStandalone":
+    "VideoPlayerProps is standalone: className merges on the outer root frame div (`my-3 overflow-hidden rounded-card border border-line bg-surface p-1.5 shadow-card`, overridden by fullscreen fixed classes when in fullscreen). No native `<video>` props (muted, loop, playsInline) are accepted — VideoPlayer is deliberately opinionated basic transport; build custom players on <video> directly when you need loop/mute/PiP.",
+  "demo.docsD.video.matConcentric":
+    "Outer frame p-1.5 (6px = 0.375rem) pairs inner stage and `<video>` radius `rounded-[calc(var(--radius-card)-0.375rem)]` — exact concentric corner math like PolaroidCard.",
+  "demo.docsD.video.matFrag":
+    "TILE_CENTER_ACTION is imported from @hezhijie0327/zjdesign/styles for the over-media center action disc (one of the registered fixed-dark over-media exemptions).",
+  "demo.docsD.video.matSummary":
+    "VideoPlayer follows DESIGN.md media law precisely: outer frame is theme `bg-surface border-line text-ink` paper with p-1.5 hairline mat, bottom transport strip is solid recessed `bg-surface-2 rounded-field` paper, ONLY the inner picture well (`bg-black aspect-video`) stays fixed black in every palette (also in fullscreen), and center disc uses over-media TILE_CENTER_ACTION.",
+  "demo.docsD.video.propLabel":
+    "Required accessible label applied to the full-stage play/pause overlay Button's aria-label (NOT a caption on `<video>` itself — `<video>` has no native controls attribute). Pass a descriptive video name such as 'Flower bloom video' so screen readers announce a meaningful play button.",
+  "demo.docsD.video.propOnError":
+    "Optional `() => void` failure callback attached directly to `<video onError={onError}>` (React passes native SyntheticEvent to a 0-arg handler harmlessly); host decides fallback or error message because VideoPlayer has no built-in failed overlay branch.",
+  "demo.docsD.video.propPoster":
+    "Optional poster frame URL passed to `<video poster={poster}>` — shown before first frame loads, inside the concentric rounded bg-black well.",
+  "demo.docsD.video.propSrc":
+    "Required video source URL string bound to `<video src={src} preload='metadata'>` (always metadata preload, no autoPlay prop exists — playback is user-initiated via toggle).",
+  "demo.docsD.video.relAudio": "Theme-following bar for audio-only tracks without a black picture well.",
+  "demo.docsD.video.relEmbed":
+    "Use MediaEmbed instead when `src` is an external provider embed page URL (YouTube/bilibili) rather than a direct video file.",
+  "demo.docsD.video.relFullscreenIcon": "Maximize2/Minimize2 icon convention shared by VideoPlayer fullscreen toggle.",
+  "demo.docsD.video.relMonitor":
+    "MonitorFrame provides status/control/dock chrome around a video or canvas feed with aspect-ratio well fitting.",
+  "demo.docsD.video.varCenterDisc":
+    "Center overlay is an invisible full-stage `<Button variant='bare'>` carrying aria-label={label} and aria-pressed={playing}, painting a fixed-dark TILE_CENTER_ACTION disc in its center. When playing the disc hides (opacity-0) until group-hover/stage or group-focus-within/stage lights it back — picture stays unobscured while playing.",
+  "demo.docsD.video.varFullscreen":
+    "Fullscreen toggle button (Maximize2 / Minimize2 per registered icon map — never Maximize/Minimize) uses useMediaFullscreen: tries native Fullscreen API on the outer frame and falls back to a fixed CSS pseudo-fullscreen overlay if unavailable or rejected.",
+  "demo.docsD.video.varPoster":
+    "poster is optional first-frame image URL passed to `<video poster>`; omit to start on black well until first frame decodes. Pass `className` override like my-0 if stacking flush (default root carries my-3).",
+  "demo.docsD.video.when":
+    "Use VideoPlayer for local/self-hosted video files (mp4/webm URLs) where you want the family paper player chrome, big center play/pause disc, custom seek Slider and fullscreen control — instead of browser-default native controls. It follows theme tokens on its outer paper frame and transport strip while keeping ONLY the picture letterbox well fixed black (`bg-black`). For YouTube/bilibili embed URLs use MediaEmbed; for audio-only use AudioPlayer.",
   "demo.docsD.weather.behAria":
     "Header icon disc is aria-hidden and the default detail Droplets icon also carries aria-hidden — only semantic text (place, temperature, condition, dt label, dd value) is exposed to assistive tech. Each detail pair sits in its own `<div className='flex items-center gap-1.5'>` wrapping `<dt>` and `<dd>` inside the outer `<dl>` — valid HTML description-list grouping (div children of dl may wrap dt/dd pairs per HTML spec).",
   "demo.docsD.weather.behUnits":
