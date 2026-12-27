@@ -164,7 +164,7 @@ export function Workbench<S extends object, P extends object>({
 
   const stageInner = (
     <>
-      <div className="xl:sticky xl:top-32">
+      <div className="xl:sticky xl:top-32 xl:z-10">
         <div className={cn(PAPER_CARD, "overflow-hidden border border-line")}>
           <div
             data-workbench-chrome=""

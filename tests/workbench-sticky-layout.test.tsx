@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { BarcodeDemo } from "../playground/src/demos/barcode.tsx";
@@ -57,6 +58,40 @@ describe("Workbench sticky Stage containment classes and structure", () => {
     expect(stickyWrap.classList.contains("sticky")).toBe(false);
     expect(stickyWrap.classList.contains("xl:top-32")).toBe(true);
     expect(stickyWrap.contains(container.querySelector("[data-sticky-probe]"))).toBe(true);
+
+    // Stacking regression: sticky z-auto shares stack level 0 with later-in-DOM gallery
+    // stacking contexts (disabled opacity-50 buttons, hover/active translate/scale), which
+    // then paint over the opaque Stage card. Scope z-10 to xl only (below App bench z-30).
+    expect(stickyWrap.classList.contains("xl:z-10")).toBe(true);
+    expect(stickyWrap.classList.contains("z-10")).toBe(false);
+    const stageCard = stickyWrap.firstElementChild as HTMLElement;
+    expect(stageCard.classList.contains("bg-paper")).toBe(true);
+    expect(stageCard.classList.contains("paper-optics")).toBe(true);
+  });
+
+  it("keeps xl sticky Stage z-index strictly below the App bench lg:z-30 ceiling", () => {
+    const appSrc = readFileSync("playground/src/App.tsx", "utf8");
+    const benchMatch = appSrc.match(/lg:sticky lg:top-14 lg:z-(\d+)/);
+    expect(benchMatch, "App bench keeps its lg:sticky lg:top-14 lg:z-* strip").not.toBeNull();
+    const benchZ = Number(benchMatch![1]);
+
+    const { container } = renderWithProviders(
+      <Workbench<StickyModel, { text: string }>
+        code={({ props }) => `<Demo text="${props.text}" />`}
+        defaults={{ text: "hi" }}
+        fields={[f.text("text", { label: "Text", group: "G" })]}
+        gallery={<span data-gallery-probe="">gallery</span>}
+        renderStage={({ props }) => <span data-sticky-probe="">{props.text}</span>}
+        toProps={(m) => ({ text: m.text })}
+      />,
+    );
+    const stickyWrap = container.querySelector(".xl\\:sticky") as HTMLElement;
+    const zMatch = stickyWrap.className.match(/(?:^|\s)xl:z-(\d+)(?:\s|$)/);
+    expect(zMatch, "sticky wrapper declares xl:z-<n>").not.toBeNull();
+    const stageZ = Number(zMatch![1]);
+    expect(stageZ).toBeGreaterThan(0);
+    expect(stageZ).toBeLessThan(benchZ);
+    expect(stickyWrap.nextElementSibling?.getAttribute("data-workbench-gallery")).toBe("");
   });
 
   for (const [name, Comp, expectedCode] of [
