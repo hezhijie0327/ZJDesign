@@ -20,7 +20,7 @@ import type { OverviewState } from "../src/ai/render/overviewTypes.ts";
 import { ReportPaper } from "../src/ai/render/report/ReportPaper.tsx";
 import type { AiDecision } from "../src/ai/types.ts";
 import { SendButton } from "../src/chat/SendButton/SendButton.tsx";
-import { MotionProvider } from "../src/elements/Block/index.ts";
+import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import { LocaleProvider } from "../src/i18n/index.ts";
 import { bodyScrollLockCount } from "../src/lib/scrollLock.ts";
 import { DefaultCard } from "../src/results/cards/DefaultCard.tsx";

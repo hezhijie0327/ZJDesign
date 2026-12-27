@@ -2,12 +2,12 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { Brain, Globe } from "lucide-react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { RingProgress } from "../src/atoms/RingProgress/index.ts";
+import { RingProgress } from "../src/atoms/RingProgress/RingProgress.tsx";
 import { ChatConversation } from "../src/chat/ChatConversation.tsx";
-import { ChatSources } from "../src/chat/ChatSources/index.ts";
+import { ChatSources } from "../src/chat/ChatSources/ChatSources.tsx";
 import { ChatToolList } from "../src/chat/ChatToolList.tsx";
 import { Composer } from "../src/chat/Composer.tsx";
-import { ContextMeterButton } from "../src/chat/ContextMeter/index.ts";
+import { ContextMeterButton } from "../src/chat/ContextMeterButton/ContextMeterButton.tsx";
 import { LocaleProvider, translateZj } from "../src/i18n/index.ts";
 import { RunIntentRow } from "../src/matter/run/RunIntentRow.tsx";
 import { RunProcess } from "../src/matter/run/RunProcess.tsx";

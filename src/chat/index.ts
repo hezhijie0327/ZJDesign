@@ -3,8 +3,8 @@ export { LoadingDots } from "../atoms/LoadingDots/LoadingDots.tsx";
 export { safeHttpUrl } from "../lib/url.ts";
 export type { ThinkBlockLabels, ThinkBlockProps, ThinkStreamingDisplay } from "../matter/run/ThinkBlock.tsx";
 export { getLatestReasoningLine, ThinkBlock } from "../matter/run/ThinkBlock.tsx";
-export type { BranchPagerLabels, BranchPagerProps } from "./BranchPager/index.ts";
-export { BranchPager } from "./BranchPager/index.ts";
+export type { BranchPagerLabels, BranchPagerProps } from "./BranchPager/BranchPager.tsx";
+export { BranchPager } from "./BranchPager/BranchPager.tsx";
 export type { BubblePlacement, BubbleProps, BubbleTone } from "./Bubble.tsx";
 export { Bubble } from "./Bubble.tsx";
 export type { ChatAction, ChatActionsProps } from "./ChatActions.tsx";
@@ -25,24 +25,24 @@ export type {
   ChatInterventionBarProps,
   ChatInterventionChoice,
   ChatInterventionItem,
-} from "./ChatInterventionBar/index.ts";
-export { ChatInterventionBar } from "./ChatInterventionBar/index.ts";
+} from "./ChatInterventionBar/ChatInterventionBar.tsx";
+export { ChatInterventionBar } from "./ChatInterventionBar/ChatInterventionBar.tsx";
 export type { ChatEntry, ChatListLabels, ChatListProps } from "./ChatList.tsx";
 export { ChatList } from "./ChatList.tsx";
-export type { ChatMenuItem, ChatMenuProps } from "./ChatMenu/index.ts";
-export { ChatMenu } from "./ChatMenu/index.ts";
+export type { ChatMenuItem, ChatMenuProps } from "./ChatMenu/ChatMenu.tsx";
+export { ChatMenu } from "./ChatMenu/ChatMenu.tsx";
 export type { ChatMessageProps } from "./ChatMessage.tsx";
 export { ChatMessage } from "./ChatMessage.tsx";
-export type { ChatMessageFooterLabels, ChatMessageFooterProps } from "./ChatMessageFooter/index.ts";
-export { ChatMessageFooter } from "./ChatMessageFooter/index.ts";
-export type { ChatQueueTrayItem, ChatQueueTrayProps } from "./ChatQueueTray/index.ts";
-export { ChatQueueTray } from "./ChatQueueTray/index.ts";
+export type { ChatMessageFooterLabels, ChatMessageFooterProps } from "./ChatMessageFooter/ChatMessageFooter.tsx";
+export { ChatMessageFooter } from "./ChatMessageFooter/ChatMessageFooter.tsx";
+export type { ChatQueueTrayItem, ChatQueueTrayProps } from "./ChatQueueTray/ChatQueueTray.tsx";
+export { ChatQueueTray } from "./ChatQueueTray/ChatQueueTray.tsx";
 export type { ChatSessionItem, ChatSessionListLabels, ChatSessionListProps } from "./ChatSessionList.tsx";
 export { ChatSessionList } from "./ChatSessionList.tsx";
-export type { ChatSourcesLabels, ChatSourcesProps } from "./ChatSources/index.ts";
-export { ChatSources } from "./ChatSources/index.ts";
-export type { ChatTodoItem, ChatTodoProgressProps } from "./ChatTodoProgress/index.ts";
-export { ChatTodoProgress } from "./ChatTodoProgress/index.ts";
+export type { ChatSourcesLabels, ChatSourcesProps } from "./ChatSources/ChatSources.tsx";
+export { ChatSources } from "./ChatSources/ChatSources.tsx";
+export type { ChatTodoItem, ChatTodoProgressProps } from "./ChatTodoProgress/ChatTodoProgress.tsx";
+export { ChatTodoProgress } from "./ChatTodoProgress/ChatTodoProgress.tsx";
 export type {
   ChatToolItem,
   ChatToolListLabels,
@@ -63,13 +63,14 @@ export { Composer } from "./Composer.tsx";
 export type { ComposerShellProps } from "./ComposerShell.tsx";
 export { ComposerShell } from "./ComposerShell.tsx";
 export type {
-  ContextMeterButtonProps,
   ContextMeterGroup,
   ContextMeterLabels,
   ContextMeterProps,
   ContextMeterSegment,
-} from "./ContextMeter/index.ts";
-export { ContextMeter, ContextMeterButton } from "./ContextMeter/index.ts";
+} from "./ContextMeter/ContextMeter.tsx";
+export { ContextMeter } from "./ContextMeter/ContextMeter.tsx";
+export type { ContextMeterButtonProps } from "./ContextMeterButton/ContextMeterButton.tsx";
+export { ContextMeterButton } from "./ContextMeterButton/ContextMeterButton.tsx";
 export type { ChatTreeNode, ChatTreeState } from "./chatTree.ts";
 export {
   deleteBranchTurn,
@@ -84,16 +85,16 @@ export {
   updateNodeData,
 } from "./chatTree.ts";
 export { linkifyCitations } from "./linkifyCitations.ts";
-export type { MessageEditDialogLabels, MessageEditDialogProps } from "./MessageEditDialog/index.ts";
-export { MessageEditDialog } from "./MessageEditDialog/index.ts";
-export type { ModelSelectLabels, ModelSelectOption, ModelSelectProps } from "./ModelSelect/index.ts";
-export { ModelSelect } from "./ModelSelect/index.ts";
+export type { MessageEditDialogLabels, MessageEditDialogProps } from "./MessageEditDialog/MessageEditDialog.tsx";
+export { MessageEditDialog } from "./MessageEditDialog/MessageEditDialog.tsx";
+export type { ModelSelectLabels, ModelSelectOption, ModelSelectProps } from "./ModelSelect/ModelSelect.tsx";
+export { ModelSelect } from "./ModelSelect/ModelSelect.tsx";
 export type { PromptStarterItem, PromptStartersProps } from "./PromptStarters.tsx";
 export { PromptStarters } from "./PromptStarters.tsx";
 export type { PromptTemplateSegment } from "./PromptTemplateText/PromptTemplateText.tsx";
 export { PromptTemplateText, parsePromptTemplate } from "./PromptTemplateText/PromptTemplateText.tsx";
-export type { RunStatusStripProps } from "./RunStatusStrip/index.ts";
-export { RunStatusStrip } from "./RunStatusStrip/index.ts";
+export type { RunStatusStripProps } from "./RunStatusStrip/RunStatusStrip.tsx";
+export { RunStatusStrip } from "./RunStatusStrip/RunStatusStrip.tsx";
 export type { RegeneratePreset, RegeneratePresetLabels } from "./regenerateItems.tsx";
 export type { SendButtonProps, SendKeyBehavior } from "./SendButton/SendButton.tsx";
 export { SendButton } from "./SendButton/SendButton.tsx";

@@ -1,8 +1,8 @@
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Favicon } from "../src/atoms/Favicon/index.ts";
-import { Icon } from "../src/atoms/Icon/index.ts";
-import { Image } from "../src/atoms/Image/index.ts";
+import { Favicon } from "../src/atoms/Favicon/Favicon.tsx";
+import { Icon } from "../src/atoms/Icon/Icon.tsx";
+import { Image } from "../src/atoms/Image/Image.tsx";
 import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import { cn, GLASS, GLASS_STRONG } from "../src/styles/index.ts";
 

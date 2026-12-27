@@ -3,7 +3,10 @@ import { ListTodo } from "lucide-react";
 import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { LocaleProvider } from "../src/i18n/index.ts";
-import { CallRow, PhaseStrip, PingDot, RunHeader } from "../src/matter/run/index.ts";
+import { CallRow } from "../src/matter/run/CallRow.tsx";
+import { PhaseStrip } from "../src/matter/run/PhaseStrip.tsx";
+import { PingDot } from "../src/matter/run/PingDot.tsx";
+import { RunHeader } from "../src/matter/run/RunHeader.tsx";
 
 afterEach(() => {
   cleanup();

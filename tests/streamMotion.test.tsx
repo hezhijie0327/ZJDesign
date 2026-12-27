@@ -1,7 +1,7 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ElapsedTime } from "../src/atoms/ElapsedTime/index.ts";
+import { ElapsedTime } from "../src/atoms/ElapsedTime/ElapsedTime.tsx";
 import { computeRevealCount, computeSmoothRevealStep, STREAM_REVEAL } from "../src/hooks/useStreamReveal.ts";
 import { getLatestReasoningLine } from "../src/lib/thinkLine.ts";
 import { softCloseInlineTail } from "../src/markdown/inlineTail.ts";

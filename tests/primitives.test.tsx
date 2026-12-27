@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Skeleton } from "../src/atoms/Skeleton/index.ts";
+import { Skeleton } from "../src/atoms/Skeleton/Skeleton.tsx";
 import { Pagination } from "../src/elements/Pagination/Pagination.tsx";
 import { Popover } from "../src/elements/Popover/Popover.tsx";
 import { SearchBox } from "../src/elements/SearchBox/SearchBox.tsx";

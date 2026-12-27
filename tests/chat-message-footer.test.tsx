@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ChatConversation } from "../src/chat/ChatConversation.tsx";
-import { ChatMessageFooter } from "../src/chat/ChatMessageFooter/index.ts";
+import { ChatMessageFooter } from "../src/chat/ChatMessageFooter/ChatMessageFooter.tsx";
 import { LocaleProvider } from "../src/i18n/index.ts";
 
 function renderEn(ui: React.ReactElement) {

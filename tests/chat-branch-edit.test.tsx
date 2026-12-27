@@ -4,19 +4,16 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { BranchPager } from "../src/chat/BranchPager/index.ts";
-import { ContextMeter } from "../src/chat/ContextMeter/index.ts";
-import { MessageEditDialog } from "../src/chat/MessageEditDialog/index.ts";
+import { BranchPager } from "../src/chat/BranchPager/BranchPager.tsx";
+import { ContextMeter } from "../src/chat/ContextMeter/ContextMeter.tsx";
+import { MessageEditDialog } from "../src/chat/MessageEditDialog/MessageEditDialog.tsx";
 import { LocaleProvider } from "../src/i18n/index.ts";
 
 const SOURCE_FILES = [
   "src/chat/chatTree.ts",
   "src/chat/BranchPager/BranchPager.tsx",
-  "src/chat/BranchPager/index.ts",
   "src/chat/MessageEditDialog/MessageEditDialog.tsx",
-  "src/chat/MessageEditDialog/index.ts",
   "src/chat/ContextMeter/ContextMeter.tsx",
-  "src/chat/ContextMeter/index.ts",
 ];
 
 const ALL_NEW_FILES = [...SOURCE_FILES, "tests/chat-tree.test.ts", "tests/chat-branch-edit.test.tsx"];

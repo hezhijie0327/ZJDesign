@@ -1,5 +1,5 @@
-export type { WordmarkProps } from "../brand/index.ts";
-export { Wordmark } from "../brand/index.ts";
+export type { WordmarkProps } from "../brand/Wordmark.tsx";
+export { Wordmark } from "../brand/Wordmark.tsx";
 export type { BackToTopProps, ScrollDirection } from "../elements/BackToTop/BackToTop.tsx";
 export { BackToTop } from "../elements/BackToTop/BackToTop.tsx";
 export type { NavBarProps } from "../elements/NavBar/NavBar.tsx";

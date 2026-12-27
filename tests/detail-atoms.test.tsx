@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DetailHeader } from "../src/components/index.ts";
-import { CopyButton } from "../src/elements/CopyButton/index.ts";
+import { CopyButton } from "../src/elements/CopyButton/CopyButton.tsx";
 import { getToasts } from "../src/elements/Toast/toast.ts";
 import { ExportActions } from "../src/print/index.ts";
 

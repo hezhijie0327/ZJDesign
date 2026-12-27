@@ -3,11 +3,11 @@ import { join, resolve } from "node:path";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ChatInterventionItem } from "../src/chat/ChatInterventionBar/index.ts";
-import { ChatInterventionBar } from "../src/chat/ChatInterventionBar/index.ts";
-import { ChatQueueTray } from "../src/chat/ChatQueueTray/index.ts";
-import { ChatTodoProgress } from "../src/chat/ChatTodoProgress/index.ts";
-import { RunStatusStrip } from "../src/chat/RunStatusStrip/index.ts";
+import type { ChatInterventionItem } from "../src/chat/ChatInterventionBar/ChatInterventionBar.tsx";
+import { ChatInterventionBar } from "../src/chat/ChatInterventionBar/ChatInterventionBar.tsx";
+import { ChatQueueTray } from "../src/chat/ChatQueueTray/ChatQueueTray.tsx";
+import { ChatTodoProgress } from "../src/chat/ChatTodoProgress/ChatTodoProgress.tsx";
+import { RunStatusStrip } from "../src/chat/RunStatusStrip/RunStatusStrip.tsx";
 import { LocaleProvider } from "../src/i18n/index.ts";
 
 function withLocale(ui: ReactNode) {
@@ -291,7 +291,8 @@ describe("composer tray static contract", () => {
     for (const dir of dirs) {
       const absDir = resolve(process.cwd(), dir);
       const files = readdirSync(absDir).filter((name) => name.endsWith(".ts") || name.endsWith(".tsx"));
-      expect(files.length).toBeGreaterThanOrEqual(2);
+      const componentFile = `${dir.split("/").at(-1)}.tsx`;
+      expect(files).toContain(componentFile);
       for (const file of files) {
         const content = readFileSync(join(absDir, file), "utf8");
         expect(HAN.test(content), `${file} must not contain Han characters`).toBe(false);

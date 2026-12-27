@@ -6,13 +6,13 @@ import type { KeycapBoard } from "../src/keyboard/index.ts";
 import { K, Keycap, VirtualKeyboard } from "../src/keyboard/index.ts";
 import { BackToTop } from "../src/layout/index.ts";
 import { CHART_SERIES } from "../src/matter/Charts/series.ts";
-import type { DossierSheet } from "../src/matter/DossierSheet/index.ts";
-import { DossierSheetView } from "../src/matter/DossierSheet/index.ts";
-import { LockScreen } from "../src/matter/LockScreen/index.ts";
+import { DossierSheetView } from "../src/matter/DossierSheet/DossierSheetView.tsx";
+import type { DossierSheet } from "../src/matter/DossierSheet/dossier.ts";
+import { LockScreen } from "../src/matter/LockScreen/LockScreen.tsx";
 import { Postmark } from "../src/matter/Postmark/Postmark.tsx";
-import { ProjectCard } from "../src/matter/ProjectCard/index.ts";
-import { ReceiptCard } from "../src/matter/ReceiptCard/index.ts";
-import { PingDot } from "../src/matter/run/index.ts";
+import { ProjectCard } from "../src/matter/ProjectCard/ProjectCard.tsx";
+import { ReceiptCard } from "../src/matter/ReceiptCard/ReceiptCard.tsx";
+import { PingDot } from "../src/matter/run/PingDot.tsx";
 import { FloatingTouchpad, Touchpad } from "../src/touchpad/index.ts";
 
 afterEach(() => {

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ChatToolList } from "../src/chat/ChatToolList.tsx";
-import { RunStatusStrip } from "../src/chat/RunStatusStrip/index.ts";
+import { RunStatusStrip } from "../src/chat/RunStatusStrip/RunStatusStrip.tsx";
 import { LocaleProvider, translateZj } from "../src/i18n/index.ts";
 import { buildTokenUsageView, UsageFooter } from "../src/matter/UsageFooter/UsageFooter.tsx";
 

@@ -3,7 +3,7 @@ import path from "node:path";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { CallResultStrip, CallResults } from "../src/ai/calls/rowBase.tsx";
-import { cardTilt } from "../src/atoms/Tape/index.ts";
+import { cardTilt } from "../src/atoms/Tape/Tape.tsx";
 import { PaperSheet } from "../src/elements/PaperSheet/PaperSheet.tsx";
 
 afterEach(cleanup);

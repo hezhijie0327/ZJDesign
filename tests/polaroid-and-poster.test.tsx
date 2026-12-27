@@ -2,13 +2,13 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { useEffect, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { PosterShareSheet } from "../src/elements/PosterShareSheet/index.ts";
+import { PosterShareSheet } from "../src/elements/PosterShareSheet/PosterShareSheet.tsx";
 import { POLAROID_POSTER_ASPECT } from "../src/elements/PosterShareSheet/polaroidPoster.ts";
 import { QRCode } from "../src/elements/QRCode/QRCode.tsx";
 import { QR_BG, QR_INK } from "../src/elements/ShareSheet/shareCard.ts";
 import { useComposedShareCard } from "../src/elements/ShareSheet/useComposedShareCard.ts";
-import { PolaroidCard } from "../src/matter/PolaroidCard/index.ts";
-import { ReceiptCard } from "../src/matter/ReceiptCard/index.ts";
+import { PolaroidCard } from "../src/matter/PolaroidCard/PolaroidCard.tsx";
+import { ReceiptCard } from "../src/matter/ReceiptCard/ReceiptCard.tsx";
 import { ICON_BTN } from "../src/styles/index.ts";
 
 const createObjectURLMock = vi.fn(() => "blob:mock-poster");

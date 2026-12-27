@@ -9,7 +9,7 @@ import { Collapse } from "../src/elements/Collapse/Collapse.tsx";
 import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import { Slider } from "../src/elements/Slider/Slider.tsx";
 import { Switch } from "../src/elements/Switch/Switch.tsx";
-import { ThemeToggle } from "../src/elements/ThemeToggle/index.ts";
+import { ThemeToggle } from "../src/elements/ThemeToggle/ThemeToggle.tsx";
 import { useMotionAllowed } from "../src/hooks/motion.ts";
 import { THEME_BOOTSTRAP, THEME_COLOR_BLACK, THEME_COLOR_DARK, THEME_COLOR_LIGHT } from "../src/hooks/theme.ts";
 import { useExitPresence } from "../src/hooks/useExitPresence.ts";

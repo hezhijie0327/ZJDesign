@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ChatMenuItem } from "../src/chat/ChatMenu/index.ts";
-import { ChatMenu } from "../src/chat/ChatMenu/index.ts";
+import type { ChatMenuItem } from "../src/chat/ChatMenu/ChatMenu.tsx";
+import { ChatMenu } from "../src/chat/ChatMenu/ChatMenu.tsx";
 import { LocaleProvider } from "../src/i18n/index.ts";
 
 afterEach(cleanup);

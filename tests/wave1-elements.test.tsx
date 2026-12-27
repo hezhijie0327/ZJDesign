@@ -2,18 +2,19 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { Alert } from "../src/elements/Alert/index.ts";
-import { Checkbox } from "../src/elements/Checkbox/index.ts";
-import { Combobox } from "../src/elements/Combobox/index.ts";
-import { ContextMenu } from "../src/elements/ContextMenu/index.ts";
-import { Dropdown } from "../src/elements/Dropdown/index.ts";
-import { EmptyState } from "../src/elements/EmptyState/index.ts";
-import { Popover } from "../src/elements/Popover/index.ts";
-import { Segmented } from "../src/elements/Segmented/index.ts";
-import { Slider } from "../src/elements/Slider/index.ts";
-import { Tabs } from "../src/elements/Tabs/index.ts";
-import { Toaster, toast } from "../src/elements/Toast/index.ts";
-import { Tooltip } from "../src/elements/Tooltip/index.ts";
+import { Alert } from "../src/elements/Alert/Alert.tsx";
+import { Checkbox } from "../src/elements/Checkbox/Checkbox.tsx";
+import { Combobox } from "../src/elements/Combobox/Combobox.tsx";
+import { ContextMenu } from "../src/elements/ContextMenu/ContextMenu.tsx";
+import { Dropdown } from "../src/elements/Dropdown/Dropdown.tsx";
+import { EmptyState } from "../src/elements/EmptyState/EmptyState.tsx";
+import { Popover } from "../src/elements/Popover/Popover.tsx";
+import { Segmented } from "../src/elements/Segmented/Segmented.tsx";
+import { Slider } from "../src/elements/Slider/Slider.tsx";
+import { Tabs } from "../src/elements/Tabs/Tabs.tsx";
+import { Toaster } from "../src/elements/Toast/Toaster.tsx";
+import { toast } from "../src/elements/Toast/toast.ts";
+import { Tooltip } from "../src/elements/Tooltip/Tooltip.tsx";
 import { LocaleProvider } from "../src/i18n/index.ts";
 
 afterEach(() => {

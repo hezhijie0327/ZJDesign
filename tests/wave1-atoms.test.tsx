@@ -1,17 +1,17 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { AnimatedNumber } from "../src/atoms/AnimatedNumber/index.ts";
-import { Badge } from "../src/atoms/Badge/index.ts";
-import { Button } from "../src/atoms/Button/index.ts";
+import { AnimatedNumber } from "../src/atoms/AnimatedNumber/AnimatedNumber.tsx";
+import { Badge } from "../src/atoms/Badge/Badge.tsx";
+import { Button } from "../src/atoms/Button/Button.tsx";
 import type { TextWeight } from "../src/atoms/index.ts";
 import { Text } from "../src/atoms/index.ts";
-import { Kbd } from "../src/atoms/Kbd/index.ts";
-import { Meta } from "../src/atoms/Meta/index.ts";
-import { Meter } from "../src/atoms/Meter/index.ts";
-import { ProgressBar } from "../src/atoms/ProgressBar/index.ts";
-import { Tag } from "../src/atoms/Tag/index.ts";
-import { Typewriter } from "../src/atoms/Typewriter/index.ts";
+import { Kbd } from "../src/atoms/Kbd/Kbd.tsx";
+import { Meta } from "../src/atoms/Meta/Meta.tsx";
+import { Meter } from "../src/atoms/Meter/Meter.tsx";
+import { ProgressBar } from "../src/atoms/ProgressBar/ProgressBar.tsx";
+import { Tag } from "../src/atoms/Tag/Tag.tsx";
+import { Typewriter } from "../src/atoms/Typewriter/Typewriter.tsx";
 import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import { Textarea } from "../src/elements/Textarea/Textarea.tsx";
 
