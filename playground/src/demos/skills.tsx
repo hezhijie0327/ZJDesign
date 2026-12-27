@@ -58,7 +58,7 @@ function AgentDocViewer() {
         </div>
       ) : (
         <article className={cn(CARD, "min-w-0 overflow-x-auto p-4 sm:p-5")}>
-          <Markdown>{text}</Markdown>
+          <Markdown>{text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "")}</Markdown>
         </article>
       )}
     </div>
