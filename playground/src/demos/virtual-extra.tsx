@@ -5,6 +5,8 @@ import { FloatingTouchpad, type TouchpadEvent } from "@hezhijie0327/zjdesign/tou
 import { MousePointer2, RotateCcw } from "lucide-react";
 import { useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import { floatingTouchpadDocData } from "./docs/floatingTouchpadDocData.ts";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 const useDemoT = () => useT().t as unknown as (key: string) => string;
@@ -47,83 +49,88 @@ export function FloatingTouchpadShowcaseDemo() {
   };
 
   return (
-    <DemoCard>
-      <div className="space-y-6">
-        <DemoRow label={t("demo.virtualInput.floatingControlsLabel")}>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={() => setOpen((prev) => !prev)} variant="primary">
-              {open ? t("demo.virtualInput.floatingHide") : t("demo.virtualInput.floatingShow")}
-            </Button>
-            <Button
-              onClick={() => {
-                setPos({ x: INITIAL_POS.x, y: INITIAL_POS.y });
-                setCursor({ x: 320, y: 240 });
-              }}
-            >
-              <RotateCcw aria-hidden="true" className="size-4" />
-              {t("demo.virtualInput.floatingReset")}
-            </Button>
-            <span className={cn(MONO_CHIP, "border-line/80 text-ink-2")}>
-              pos: {pos.x}, {pos.y}
-            </span>
-          </div>
-          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <div className="flex items-center gap-2">
-              <Switch
-                checked={closeOnEscape}
-                label={t("demo.virtualInput.floatingEscLabel")}
-                onChange={setCloseOnEscape}
-              />
-              <span className="text-sm text-ink-2">{t("demo.virtualInput.floatingEscLabel")}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Switch
-                checked={wheelDirection === -1}
-                label={t("demo.virtualInput.floatingNaturalLabel")}
-                onChange={(checked) => setWheelDirection(checked ? -1 : 1)}
-              />
-              <span className="text-sm text-ink-2">{t("demo.virtualInput.floatingNaturalLabel")}</span>
-              <span className={cn(MONO_CHIP, "border-line/80 text-ink-2")}>wheelDirection: {wheelDirection}</span>
-            </div>
-          </div>
-          <p className="mt-3 text-xs leading-relaxed text-ink-3">{t("demo.virtualInput.floatingHint")}</p>
-        </DemoRow>
+    <DemoDoc
+      data={floatingTouchpadDocData}
+      playground={
+        <DemoCard>
+          <div className="space-y-6">
+            <DemoRow label={t("demo.virtualInput.floatingControlsLabel")}>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button onClick={() => setOpen((prev) => !prev)} variant="primary">
+                  {open ? t("demo.virtualInput.floatingHide") : t("demo.virtualInput.floatingShow")}
+                </Button>
+                <Button
+                  onClick={() => {
+                    setPos({ x: INITIAL_POS.x, y: INITIAL_POS.y });
+                    setCursor({ x: 320, y: 240 });
+                  }}
+                >
+                  <RotateCcw aria-hidden="true" className="size-4" />
+                  {t("demo.virtualInput.floatingReset")}
+                </Button>
+                <span className={cn(MONO_CHIP, "border-line/80 text-ink-2")}>
+                  pos: {pos.x}, {pos.y}
+                </span>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <div className="flex items-center gap-2">
+                  <Switch
+                    checked={closeOnEscape}
+                    label={t("demo.virtualInput.floatingEscLabel")}
+                    onChange={setCloseOnEscape}
+                  />
+                  <span className="text-sm text-ink-2">{t("demo.virtualInput.floatingEscLabel")}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Switch
+                    checked={wheelDirection === -1}
+                    label={t("demo.virtualInput.floatingNaturalLabel")}
+                    onChange={(checked) => setWheelDirection(checked ? -1 : 1)}
+                  />
+                  <span className="text-sm text-ink-2">{t("demo.virtualInput.floatingNaturalLabel")}</span>
+                  <span className={cn(MONO_CHIP, "border-line/80 text-ink-2")}>wheelDirection: {wheelDirection}</span>
+                </div>
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-ink-3">{t("demo.virtualInput.floatingHint")}</p>
+            </DemoRow>
 
-        <DemoRow label={t("demo.virtualInput.floatingLogLabel")}>
-          <div className="mb-3 flex flex-wrap items-center gap-2">
-            <MousePointer2 aria-hidden="true" className="size-4 text-accent" />
-            <span className="text-xs text-ink-3">{t("demo.virtualInput.floatingCursorLabel")}</span>
-            <span className={cn(MONO_CHIP, "border-line/80 text-ink")}>
-              x: {cursor.x}, y: {cursor.y}
-            </span>
+            <DemoRow label={t("demo.virtualInput.floatingLogLabel")}>
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <MousePointer2 aria-hidden="true" className="size-4 text-accent" />
+                <span className="text-xs text-ink-3">{t("demo.virtualInput.floatingCursorLabel")}</span>
+                <span className={cn(MONO_CHIP, "border-line/80 text-ink")}>
+                  x: {cursor.x}, y: {cursor.y}
+                </span>
+              </div>
+              <div className="min-h-32 overflow-x-auto rounded-card border border-line bg-bg p-3 font-mono text-xs leading-relaxed text-ink-2">
+                {logs.length === 0 ? (
+                  <p className="m-0 text-ink-3">{t("demo.virtualInput.floatingLogEmpty")}</p>
+                ) : (
+                  logs.map((entry) => (
+                    <p className="m-0 whitespace-pre" key={entry.id}>
+                      {entry.text}
+                    </p>
+                  ))
+                )}
+              </div>
+            </DemoRow>
           </div>
-          <div className="min-h-32 overflow-x-auto rounded-card border border-line bg-bg p-3 font-mono text-xs leading-relaxed text-ink-2">
-            {logs.length === 0 ? (
-              <p className="m-0 text-ink-3">{t("demo.virtualInput.floatingLogEmpty")}</p>
-            ) : (
-              logs.map((entry) => (
-                <p className="m-0 whitespace-pre" key={entry.id}>
-                  {entry.text}
-                </p>
-              ))
-            )}
-          </div>
-        </DemoRow>
-      </div>
 
-      {render ? (
-        <FloatingTouchpad
-          closeOnEscape={closeOnEscape}
-          closing={closing}
-          labels={{ title: t("demo.virtualInput.floatingTitle"), close: t("demo.virtualInput.floatingClose") }}
-          onClose={() => setOpen(false)}
-          onMouse={handleMouse}
-          onPositionChange={setPos}
-          position={pos}
-          topClearance={80}
-          wheelDirection={wheelDirection}
-        />
-      ) : null}
-    </DemoCard>
+          {render ? (
+            <FloatingTouchpad
+              closeOnEscape={closeOnEscape}
+              closing={closing}
+              labels={{ title: t("demo.virtualInput.floatingTitle"), close: t("demo.virtualInput.floatingClose") }}
+              onClose={() => setOpen(false)}
+              onMouse={handleMouse}
+              onPositionChange={setPos}
+              position={pos}
+              topClearance={80}
+              wheelDirection={wheelDirection}
+            />
+          ) : null}
+        </DemoCard>
+      }
+    />
   );
 }

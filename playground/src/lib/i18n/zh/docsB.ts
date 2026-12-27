@@ -2340,4 +2340,54 @@ export const zhDocsB = {
     "键盘级漫游焦点（VirtualKeyboard 根节点 onKeyDown）：每个渲染的 Keycap 拿到 tabIndex={rovingIdx === idx ? 0 : -1}（整块键盘只占一个 Tab 停靠位）和 onFocus 同步 rovingIdx。ArrowRight/ArrowLeft 移动 ±1 并夹紧在 [0, 末索引]（不循环）；ArrowDown/ArrowUp 用 verticalNeighbor 做几何找邻（在相邻行中找中心 X 最接近的键；jsdom 无布局矩形时回退按行步长 4 估算）；Home 跳 0，End 跳末键。被处理的方向/Home/End 键都会 preventDefault() + stopPropagation() 后执行 setRovingIdx(next) 与 els[next]?.focus()。当 shapeKey（isMobile-variant-layer 拼接串）变化时在渲染期同步把 rovingIdx 归零（派生 state 模式）。聚焦键帽上的 Enter/空格按下抬起由 Keycap 自身处理。",
   "demo.docsB.vkBehDesktopTray":
     "桌面玻璃壳内的键区布局：px-3 pt-1.5 pb-3 容器里放不透明内凹哑光托盘（overflow-x-auto rounded-card border border-line bg-surface-2 p-2.5 shadow-pressed —— 玻璃机身里嵌一块实色键床，给最外圈键帽留出边框余量）。主键区 ROWS 在 variant !== 'numpad' 时渲染（每行 w-[34.875rem] flex gap-1.5，键帽 grow 分配宽度）。控制键区（CONTROL_KEYS + ARROWS 3 列网格）在 variant !== 'numpad' 时渲染在 hidden md:grid 里 —— 768px 以下隐藏（窄视口 <768px 本来就切到 SHEET）。小键盘 4 列网格在 variant !== 'compact' 时渲染（因此 full = 主键+控制+小键盘，compact = 主键+控制，numpad = 仅小键盘；小键盘 + 与 NumpadEnter 用 fullHeight 跨 2 行，Numpad0 跨 2 列）。移动端（isMobile）托盘为 rounded-card border bg-surface-2 p-1.5 shadow-pressed：variant 'numpad' 渲染 MOBILE_PAD 3 列网格（h-11 键帽）加全宽关闭 Button（传了 onClose 时，样式 KEYCAP_SHELL + KEYCAP_ACTION）；其余 variant 按当前 layer 渲染 MOBILE_BASE / MOBILE_FN / MOBILE_NUM / MOBILE_SYM 行（带 k.layer 的切层键渲染为 <Button variant='bare'>（KEYCAP_SHELL + KEYCAP_SPECIAL），点击只调 setLayer(k.layer) 绝不发 HID；普通键渲染 Keycap h-11 flex-1 skipWidth），底部切换行包含 123/ABC（num/sym 层时 aria-pressed）、Fn（fn 层时 aria-pressed）、空格 Space（flex-[4.2]，空 label）和琥珀色回车 ⏎（KEYCAP_ACTION，flex-[2]）。",
+  "demo.docsB.ftWhen":
+    "FloatingTouchpad 把一块 bare（去玻璃、内凹哑光）的 Touchpad 包进唯一一个带拖拽把手头部和可选关闭按钮的 GLASS_STRONG 浮动玻璃窗口里 —— 用作悬浮在页面内容上方的远程指针控制面板，且绝不出现玻璃叠玻璃。",
+  "demo.docsB.ftVarWindow":
+    "始终是固定浮窗：根节点为 fixed z-90 w-80（320px 宽）max-w-[calc(100vw-1rem)] rounded-panel —— 与 VirtualKeyboard 不同，窄屏下它绝不切换为底部 SHEET 抽屉；宽度只是上限收敛到视口宽减 16px，位置按视口钳制。",
+  "demo.docsB.ftVarBare":
+    "内部 Touchpad 硬编码 bare={true}：外层窗口是唯一一层玻璃（整个组件恰有一个 .backdrop-blur-glass 和一个 role=group），内部触控床是不透明 bg-surface-2 shadow-pressed 哑光托盘。",
+  "demo.docsB.ftVarEscape":
+    "closeOnEscape 默认 false（主动开启 —— 刻意区别于传了 onClose 就自动启用 Escape 的 VirtualKeyboard），避免与全局快捷键或嵌入宿主冲突；同时必须提供 onClose 才生效。",
+  "demo.docsB.ftPropOnMouse":
+    "必填手势事件回调 (event: TouchpadEvent) => void，原样转发给内部 Touchpad —— 接收 move {dx,dy}、button {button,down} 与 wheel {deltaY} 事件。宿主负责传输与光标位置累计。",
+  "demo.docsB.ftPropPosition":
+    "浮动位置 { x, y }（像素，DragPos | null）。position !== undefined 时为受控 —— 传 position={null} 也算受控。省略（undefined）时非受控并自动初始定位到底部居中。",
+  "demo.docsB.ftPropOnPositionChange":
+    "位置持久化回调 (pos: DragPos) => void —— 受控 position 下实际必传：受控模式下 commitPos 只调用 onPositionChange 而绝不更新内部 state。",
+  "demo.docsB.ftPropLabels":
+    "可选 FloatingTouchpadLabels { title?, close? }：title 同时作为外层窗口分组 aria-label、头部眉标文字与内部触控盘 aria-label；close 作为头部关闭 IconButton 标签（默认 title = t('touchpad.title')、close = t('keyboard.close')）。传给内部 Touchpad 的 labels 只有 { title } —— 内部左右按键条的标签始终使用 Touchpad 自身目录默认文案。",
+  "demo.docsB.ftPropTopClearance":
+    "视口顶部钳制净空高度（像素，默认 64）—— 传吸顶导航栏高度加余量，防止窗口被拖进固定顶栏下方（Playground 传 80）。",
+  "demo.docsB.ftPropOnClose":
+    "关闭回调 () => void：传入时在头部渲染关闭 IconButton（X 图标），也是 closeOnEscape 为真时 Escape 触发的动作。它自身不会卸载 FloatingTouchpad —— 由宿主翻转 open 状态。",
+  "demo.docsB.ftPropWheelDirection":
+    "转发给内部 Touchpad 的滚轮方向符号（+1 表示向下拖动即向下滚）。该 prop 默认为 undefined，从而触发 Touchpad 自身的默认值 1；传 -1 开启自然反向滚动。",
+  "demo.docsB.ftPropWheelInterval":
+    "转发给内部 Touchpad 的两次双指滚轮报告最小间隔毫秒数 —— prop 默认 undefined 回退到 Touchpad 默认的 50ms 节流。",
+  "demo.docsB.ftPropClosing":
+    "来自宿主 useExitPresence 的退场标志（默认 false）：在根节点设置 animate-glass-out、pointer-events-none 和 inert，并在退场动画期间暂停 Escape 关闭。",
+  "demo.docsB.ftPropCloseOnEscape":
+    "主动开启的 Escape 关闭（默认 false）：仅当 closeOnEscape && !closing && onClose 同时满足时在 document 挂 keydown 监听。遇到 event.defaultPrevented 为真会跳过（已被上层处理的 Escape 不会重复触发），自身也不调用 preventDefault。",
+  "demo.docsB.ftInheritNoClass":
+    "FloatingTouchpadProps 没有 className 属性（这一点与有 className 的裸 Touchpad 不同）：外层窗口类名由组件固定（w-80 max-w-[calc(100vw-1rem)] GLASS_STRONG rounded-panel）。位置用 position/topClearance 调整，文案用 labels 调整。",
+  "demo.docsB.ftBehHostExit":
+    "宿主管理的挂载与退场生命周期：FloatingTouchpad 自身没有 open 状态、不用 createPortal、也没有内置卸载定时器 —— 它直接在 React 树所在位置返回 fixed 定位的 div。宿主必须自己持有 open 状态并配合 useExitPresence(open) 条件挂载：const { render, closing } = useExitPresence(open); 当 render 为真时渲染 <FloatingTouchpad closing={closing} onClose={() => setOpen(false)} ... />，否则不渲染。当 open 变 false 时，useExitPresence 会在退出动画期间保持 render=true 且 closing=true，动画结束后才把 render 置 false 完成卸载。由于没有 createPortal，这个 fixed div 位于父级 DOM 子树内（靠 z-90 浮在页面内容上方）。",
+  "demo.docsB.ftBehPlacement":
+    "位置与钳制（useFloatingWindow 的 enabled 恒为 true —— 移动端也启用，这点不同于 VirtualKeyboard —— 且 inertia: true）：非受控 innerPos 初始为 null，布局前 windowStyle = { left: -9999, top: -9999, opacity: 0 } 先隐藏在屏幕外；useLayoutEffect 随后测量 offsetWidth/Height 并在浏览器绘制前提交 clampToViewport(saved ?? { x: round((innerWidth - width)/2), y: max(8, innerHeight - height - 48) })（落到底部居中并把 opacity 变回 1）。受控 position（含 position={null}）若不接好 onPositionChange，pos 一直为 null 无法提交，窗口会一直停在 left/top -9999、opacity 0 不可见 —— 要么两个一起传，要么都不传。clampToViewport 保持 x 在 [8, innerWidth - width - 8]、y 在 [topClearance, innerHeight - height - 8] 内；window resize 监听会把当前位置重新钳回视口。头部拖拽由带 inertia: true 的 useDragPosition 驱动（松手有限惯性滑行，静止后 rAF 停止）；shouldIgnore 拦截非左键（button !== 0）、起点在任意内部 <button> 内的按下（关闭按钮绝不拖动窗口）和坐标未就绪状态。",
+  "demo.docsB.ftBehEscapeClose":
+    "关闭入口精确接线：(1) 头部关闭 IconButton 仅在 onClose 为真值时渲染 —— <IconButton label={close} onClick={onClose} className='size-8' size='sm'> 内放 aria-hidden 的 X（size-4）。(2) Escape document keydown effect 守卫：if (!closeOnEscape || closing || !onClose) return —— 因此只传 closeOnEscape=true 却不传 onClose 时不会注册任何监听器。生效时回调忽略非 Escape 键和 event.defaultPrevented 为真的事件，然后调用 onClose()（不调用 preventDefault）。Playground 的 FloatingTouchpadShowcaseDemo 用 Switch 控制 closeOnEscape（演示默认 true）并配合 useExitPresence，使点关闭或按 Escape 都先播放 glass-out 退场再卸载。",
+  "demo.docsB.ftBehDomInner":
+    "精确 DOM 与转发属性：根节点 <div ref={panelRef} role='group' aria-label={title} inert={closing} style={windowStyle} className 为 fixed z-90 w-80 max-w-[calc(100vw-1rem)] rounded-panel select-none + GLASS_STRONG + (closing ? animate-glass-out pointer-events-none : animate-glass-in)> → 头部 div（'flex cursor-grab touch-none items-center justify-between px-4 pt-2.5 active:cursor-grabbing'，onPointerDown={onHeaderPointerDown}）含 <p> EYEBROW（GripDots 加 title）与可选关闭 IconButton → 内容包裹 div（'px-3 pt-1.5 pb-3'）内放 <Touchpad bare wheelDirection={wheelDirection} wheelInterval={wheelInterval} onMouse={onMouse} labels={{ title }} />。由于没有给内部 Touchpad 传 clickBar，内部 clickBar 取默认 true —— 实体左右按键条（Button 0 和 Button 2 中间夹竖向 Divider）在 FloatingTouchpad 内始终渲染，无法通过 FloatingTouchpad 的 props 关掉。",
+  "demo.docsB.ftBehEventsHost":
+    "事件与传输契约：内部 Touchpad 发出的每个 TouchpadEvent 原样转发给 onMouse —— move { type: 'move', dx, dy }（拖拽或长按期间的单步相对像素增量，以及键盘方向键 8px / Shift+方向键 24px 步进）、button { type: 'button', button: 0 | 2, down }（轻点左键间隔 50ms 的 down/up、拖拽按住左键、800ms 长按右键并 vibrate(50) 触感、按键条按钮 0 和 2），以及 wheel { type: 'wheel', deltaY }（量化为 +1/-1 乘 wheelDirection）。宿主负责把它们映射成自己的 HID 鼠标报告并自行累计 dx/dy（Playground 的 FloatingTouchpadDemo 把 dx/dy 累加到初始为 320,240 的虚拟光标 x/y 徽标上，并保留最新 12 条可读日志）。",
+  "demo.docsB.ftMatSummary":
+    "FloatingTouchpad 是浮于内容上方的外设控制玻璃：唯一一层 GLASS_STRONG 强玻璃圆角面板壳（glass-optics 折射 + 背景模糊 + 浮起阴影）包住不透明 bg-surface-2 shadow-pressed 内凹哑光触控托盘 —— 玻璃壳内嵌哑光井是刻意设计，而玻璃叠玻璃被严格禁止。外设玻璃控件绝不用纸基或胶带。",
+  "demo.docsB.ftMatGlass":
+    "外层固定窗口上的 GLASS_STRONG 提供 bg-glass-strong、glass-optics、backdrop-blur-glass、backdrop-saturate-125 与 shadow-glass —— 全组件只有这一层强玻璃。",
+  "demo.docsB.ftMatEyebrow": "EYEBROW 等宽眉标头部标题样式，搭配 text-ink-3 的 GripDots 握把指示。",
+  "demo.docsB.ftMatFrag":
+    "GLASS_STRONG 与 EYEBROW 由 FloatingTouchpad.tsx 从 src/styles/fragments.ts 导入；内部 Touchpad 走 bare 模式，不使用外层 GLASS。",
+  "demo.docsB.ftRelTouchpad": "FloatingTouchpad 内部使用的 Touchpad 手势面板本体、手势阈值与 TouchpadEvent 契约。",
+  "demo.docsB.ftRelKeyboard": "共享 useFloatingWindow 定位/拖拽机制的配套屏幕 HID 键盘窗口 VirtualKeyboard。",
+  "demo.docsB.ftRelKeycap": "在键盘与触控板浮窗搭配使用时，VirtualKeyboard 内部使用的物理 HID 键帽 Keycap。",
 } satisfies Partial<Record<StringKey, string>>;
