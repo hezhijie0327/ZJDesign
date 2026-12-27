@@ -27,6 +27,22 @@ import { Globe, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import {
+  aiCallRowDocData,
+  aiOverviewDocData,
+  aiRunFooterDocData,
+  aiSourcesDocData,
+  decisionsDocData,
+  thinkScrollDocData,
+} from "./docs/aiDocData.ts";
+import {
+  aiCallRowExamples,
+  aiRunFooterExamples,
+  aiSourcesExamples,
+  decisionsExamples,
+  thinkScrollExamples,
+} from "./docs/aiExamples.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 // ---- fixtures -----------------------------------------------------------
@@ -764,48 +780,59 @@ export function AiOverviewDemo() {
   };
 
   return (
-    <DemoCard>
-      <DemoRow>
-        <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-2 rounded-field bg-surface-2/50 px-2.5 py-1.5">
-          <button className={OUTLINE_PILL} onClick={simulate} type="button">
-            {t("demo.ai.replay")}
-          </button>
-          <button className={OUTLINE_PILL} onClick={fail} type="button">
-            {t("demo.ai.fail")}
-          </button>
-          <button className={OUTLINE_PILL} onClick={reset} type="button">
-            {t("demo.ai.reset")}
-          </button>
-          <OverviewTrigger hasContent={true} onToggle={() => setOpen((v) => !v)} open={open} phase={phase} />
-        </div>
-        <Collapse open={open}>
-          <div className="pt-3">
-            <OverviewCard
-              onCite={(index) => {
-                toast(t("demo.ai.jumpSourceToast").replace("{n}", String(index)), "ok");
-              }}
-              q={OVERVIEW_QUERY}
-              sourceMeta={OVERVIEW_META_SOURCES}
-              state={state}
-            />
-          </div>
-        </Collapse>
-      </DemoRow>
-    </DemoCard>
+    <DemoDoc
+      data={aiOverviewDocData}
+      playground={
+        <DemoCard>
+          <DemoRow>
+            <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-2 rounded-field bg-surface-2/50 px-2.5 py-1.5">
+              <button className={OUTLINE_PILL} onClick={simulate} type="button">
+                {t("demo.ai.replay")}
+              </button>
+              <button className={OUTLINE_PILL} onClick={fail} type="button">
+                {t("demo.ai.fail")}
+              </button>
+              <button className={OUTLINE_PILL} onClick={reset} type="button">
+                {t("demo.ai.reset")}
+              </button>
+              <OverviewTrigger hasContent={true} onToggle={() => setOpen((v) => !v)} open={open} phase={phase} />
+            </div>
+            <Collapse open={open}>
+              <div className="pt-3">
+                <OverviewCard
+                  onCite={(index) => {
+                    toast(t("demo.ai.jumpSourceToast").replace("{n}", String(index)), "ok");
+                  }}
+                  q={OVERVIEW_QUERY}
+                  sourceMeta={OVERVIEW_META_SOURCES}
+                  state={state}
+                />
+              </div>
+            </Collapse>
+          </DemoRow>
+        </DemoCard>
+      }
+    />
   );
 }
 
 export function DecisionsCardDemo() {
   const { t } = useT();
   return (
-    <DemoCard>
-      <DemoRow label="Calibrated threshold gauges (backend view.items + real config thresholds)">
-        <DecisionsCard decisions={CALIBRATED_DECISION_FIXTURES} />
-      </DemoRow>
-      <DemoRow label={t("demo.ai.rowDecisions")}>
-        <DecisionsCard decisions={DECISION_FIXTURES} />
-      </DemoRow>
-    </DemoCard>
+    <DemoDoc
+      data={decisionsDocData}
+      examples={decisionsExamples}
+      playground={
+        <DemoCard>
+          <DemoRow label="Calibrated threshold gauges (backend view.items + real config thresholds)">
+            <DecisionsCard decisions={CALIBRATED_DECISION_FIXTURES} />
+          </DemoRow>
+          <DemoRow label={t("demo.ai.rowDecisions")}>
+            <DecisionsCard decisions={DECISION_FIXTURES} />
+          </DemoRow>
+        </DemoCard>
+      }
+    />
   );
 }
 
@@ -814,26 +841,32 @@ export function AiRunFooterDemo() {
   const [variant, setVariant] = useState<FooterVariant>("settled");
   const view = FOOTER_VIEWS[variant];
   return (
-    <DemoCard>
-      <DemoRow label={t("demo.ai.rowRunFooter")}>
-        <div className="mb-3 flex flex-wrap gap-2">
-          {(Object.keys(FOOTER_VIEWS) as FooterVariant[]).map((key) => (
-            <button
-              aria-pressed={variant === key}
-              className={OUTLINE_PILL}
-              key={key}
-              onClick={() => {
-                setVariant(key);
-              }}
-              type="button"
-            >
-              {key}
-            </button>
-          ))}
-        </div>
-        <AiRunFooter finish={view.finish} haltReason={view.haltReason} model={view.model} usage={view.usage} />
-      </DemoRow>
-    </DemoCard>
+    <DemoDoc
+      data={aiRunFooterDocData}
+      examples={aiRunFooterExamples}
+      playground={
+        <DemoCard>
+          <DemoRow label={t("demo.ai.rowRunFooter")}>
+            <div className="mb-3 flex flex-wrap gap-2">
+              {(Object.keys(FOOTER_VIEWS) as FooterVariant[]).map((key) => (
+                <button
+                  aria-pressed={variant === key}
+                  className={OUTLINE_PILL}
+                  key={key}
+                  onClick={() => {
+                    setVariant(key);
+                  }}
+                  type="button"
+                >
+                  {key}
+                </button>
+              ))}
+            </div>
+            <AiRunFooter finish={view.finish} haltReason={view.haltReason} model={view.model} usage={view.usage} />
+          </DemoRow>
+        </DemoCard>
+      }
+    />
   );
 }
 
@@ -869,22 +902,28 @@ export function ThinkScrollDemo() {
   };
 
   return (
-    <DemoCard>
-      <DemoRow label={t("demo.ai.rowThinkSettled")}>
-        <ThinkPane active={false} text={THINK_SETTLED} />
-      </DemoRow>
-      <DemoRow label={t("demo.ai.rowThinkLive")}>
-        <div className="mb-2">
-          <button className={OUTLINE_PILL} onClick={stream} type="button">
-            {live ? t("demo.ai.streaming") : t("demo.ai.streamReasoning")}
-          </button>
-        </div>
-        <ThinkPane active={live} text={liveText} />
-      </DemoRow>
-      <DemoRow label={t("demo.ai.rowThinkShort")}>
-        <ThinkPane active={false} text={THINK_SHORT} />
-      </DemoRow>
-    </DemoCard>
+    <DemoDoc
+      data={thinkScrollDocData}
+      examples={thinkScrollExamples}
+      playground={
+        <DemoCard>
+          <DemoRow label={t("demo.ai.rowThinkSettled")}>
+            <ThinkPane active={false} text={THINK_SETTLED} />
+          </DemoRow>
+          <DemoRow label={t("demo.ai.rowThinkLive")}>
+            <div className="mb-2">
+              <button className={OUTLINE_PILL} onClick={stream} type="button">
+                {live ? t("demo.ai.streaming") : t("demo.ai.streamReasoning")}
+              </button>
+            </div>
+            <ThinkPane active={live} text={liveText} />
+          </DemoRow>
+          <DemoRow label={t("demo.ai.rowThinkShort")}>
+            <ThinkPane active={false} text={THINK_SHORT} />
+          </DemoRow>
+        </DemoCard>
+      }
+    />
   );
 }
 
@@ -893,74 +932,80 @@ export function AiCallRowDemo() {
   const [openRow, setOpenRow] = useState<"browse" | "search" | null>("search");
   const [debugRow, setDebugRow] = useState<"browse" | "search" | null>(null);
   return (
-    <DemoCard>
-      <DemoRow label={t("demo.ai.rowCallRow")}>
-        <div className="flex flex-col">
-          <CallRow
-            debugContent={
-              <>
-                <DebugPane content={JSON.stringify(SEARCH_CALL.args, null, 2)} label={t("demo.ai.arguments")} />
-                <DebugPane content={SEARCH_CALL.raw ?? ""} label={t("demo.ai.rawResponse")} maxH="max-h-96" />
-              </>
-            }
-            debuggable
-            debugOpen={debugRow === "search"}
-            icon={<Search aria-hidden="true" className="size-3.5 shrink-0" />}
-            label="search_web · paper tokens in the family contract"
-            metric="12 hits"
-            ms={SEARCH_CALL.ms}
-            onToggle={() => {
-              setOpenRow(openRow === "search" ? null : "search");
-            }}
-            onToggleDebug={() => {
-              setDebugRow(debugRow === "search" ? null : "search");
-            }}
-            open={openRow === "search"}
-            status="ok"
-          >
-            <CallResults results={CALL_ROW_SOURCES} />
-          </CallRow>
-          <CallRow
-            debugContent={
-              <>
-                <DebugPane content={JSON.stringify(BROWSE_CALL.args, null, 2)} label={t("demo.ai.arguments")} />
-                <DebugPane
-                  content={BROWSE_CALL.raw ?? ""}
-                  dir="auto"
-                  error
-                  label={t("demo.ai.rawResponse")}
-                  maxH="max-h-40"
-                />
-              </>
-            }
-            debuggable
-            debugOpen={debugRow === "browse"}
-            icon={<Globe aria-hidden="true" className="size-3.5 shrink-0" />}
-            label="browse · zjdesign.dev/changelog"
-            ms={BROWSE_CALL.ms}
-            onToggle={() => {
-              setOpenRow(openRow === "browse" ? null : "browse");
-            }}
-            onToggleDebug={() => {
-              setDebugRow(debugRow === "browse" ? null : "browse");
-            }}
-            open={openRow === "browse"}
-            status="error"
-          >
-            <p className="px-1 py-1 text-xs text-ink-3">{t("demo.ai.browseNote")}</p>
-          </CallRow>
-        </div>
-      </DemoRow>
-      <DemoRow label={t("demo.ai.rowWireDebugPanes")}>
-        <div className="grid gap-4 md:grid-cols-2">
-          <DebugArgs rawArgs={JSON.stringify(SEARCH_CALL.args, null, 2)} />
-          <DebugFeed error feed={BROWSE_CALL.raw ?? ""} />
-        </div>
-      </DemoRow>
-      <DemoRow label={t("demo.ai.rowWireReadMarkdown")}>
-        <ReadMarkdown text="**Receipt digest** — cross-checked `tokens.css` and `fragments.ts` against the spec." />
-      </DemoRow>
-    </DemoCard>
+    <DemoDoc
+      data={aiCallRowDocData}
+      examples={aiCallRowExamples}
+      playground={
+        <DemoCard>
+          <DemoRow label={t("demo.ai.rowCallRow")}>
+            <div className="flex flex-col">
+              <CallRow
+                debugContent={
+                  <>
+                    <DebugPane content={JSON.stringify(SEARCH_CALL.args, null, 2)} label={t("demo.ai.arguments")} />
+                    <DebugPane content={SEARCH_CALL.raw ?? ""} label={t("demo.ai.rawResponse")} maxH="max-h-96" />
+                  </>
+                }
+                debuggable
+                debugOpen={debugRow === "search"}
+                icon={<Search aria-hidden="true" className="size-3.5 shrink-0" />}
+                label="search_web · paper tokens in the family contract"
+                metric="12 hits"
+                ms={SEARCH_CALL.ms}
+                onToggle={() => {
+                  setOpenRow(openRow === "search" ? null : "search");
+                }}
+                onToggleDebug={() => {
+                  setDebugRow(debugRow === "search" ? null : "search");
+                }}
+                open={openRow === "search"}
+                status="ok"
+              >
+                <CallResults results={CALL_ROW_SOURCES} />
+              </CallRow>
+              <CallRow
+                debugContent={
+                  <>
+                    <DebugPane content={JSON.stringify(BROWSE_CALL.args, null, 2)} label={t("demo.ai.arguments")} />
+                    <DebugPane
+                      content={BROWSE_CALL.raw ?? ""}
+                      dir="auto"
+                      error
+                      label={t("demo.ai.rawResponse")}
+                      maxH="max-h-40"
+                    />
+                  </>
+                }
+                debuggable
+                debugOpen={debugRow === "browse"}
+                icon={<Globe aria-hidden="true" className="size-3.5 shrink-0" />}
+                label="browse · zjdesign.dev/changelog"
+                ms={BROWSE_CALL.ms}
+                onToggle={() => {
+                  setOpenRow(openRow === "browse" ? null : "browse");
+                }}
+                onToggleDebug={() => {
+                  setDebugRow(debugRow === "browse" ? null : "browse");
+                }}
+                open={openRow === "browse"}
+                status="error"
+              >
+                <p className="px-1 py-1 text-xs text-ink-3">{t("demo.ai.browseNote")}</p>
+              </CallRow>
+            </div>
+          </DemoRow>
+          <DemoRow label={t("demo.ai.rowWireDebugPanes")}>
+            <div className="grid gap-4 md:grid-cols-2">
+              <DebugArgs rawArgs={JSON.stringify(SEARCH_CALL.args, null, 2)} />
+              <DebugFeed error feed={BROWSE_CALL.raw ?? ""} />
+            </div>
+          </DemoRow>
+          <DemoRow label={t("demo.ai.rowWireReadMarkdown")}>
+            <ReadMarkdown text="**Receipt digest** — cross-checked `tokens.css` and `fragments.ts` against the spec." />
+          </DemoRow>
+        </DemoCard>
+      }
+    />
   );
 }
 
@@ -969,41 +1014,47 @@ export function AiSourcesDemo() {
   const [expanded, setExpanded] = useState(false);
   const [locateN, setLocateN] = useState<number | null>(null);
   return (
-    <DemoCard>
-      <DemoRow label={t("demo.ai.rowSources")}>
-        <div className="mb-2 flex flex-wrap gap-2">
-          <button
-            className={OUTLINE_PILL}
-            onClick={() => {
-              setLocateN(2);
-              setExpanded(true);
-            }}
-            type="button"
-          >
-            {t("demo.ai.jumpCitation")}
-          </button>
-          <button
-            className={OUTLINE_PILL}
-            onClick={() => {
-              setLocateN(null);
-              setExpanded(false);
-            }}
-            type="button"
-          >
-            {t("demo.ai.collapseRail")}
-          </button>
-        </div>
-        <AiSearchSources
-          cited={CITED_N}
-          expanded={expanded}
-          locateN={locateN}
-          onFilter={() => {
-            setLocateN(null);
-          }}
-          onToggleExpanded={setExpanded}
-          sources={RAIL_SOURCES}
-        />
-      </DemoRow>
-    </DemoCard>
+    <DemoDoc
+      data={aiSourcesDocData}
+      examples={aiSourcesExamples}
+      playground={
+        <DemoCard>
+          <DemoRow label={t("demo.ai.rowSources")}>
+            <div className="mb-2 flex flex-wrap gap-2">
+              <button
+                className={OUTLINE_PILL}
+                onClick={() => {
+                  setLocateN(2);
+                  setExpanded(true);
+                }}
+                type="button"
+              >
+                {t("demo.ai.jumpCitation")}
+              </button>
+              <button
+                className={OUTLINE_PILL}
+                onClick={() => {
+                  setLocateN(null);
+                  setExpanded(false);
+                }}
+                type="button"
+              >
+                {t("demo.ai.collapseRail")}
+              </button>
+            </div>
+            <AiSearchSources
+              cited={CITED_N}
+              expanded={expanded}
+              locateN={locateN}
+              onFilter={() => {
+                setLocateN(null);
+              }}
+              onToggleExpanded={setExpanded}
+              sources={RAIL_SOURCES}
+            />
+          </DemoRow>
+        </DemoCard>
+      }
+    />
   );
 }

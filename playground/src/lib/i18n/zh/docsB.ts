@@ -1470,4 +1470,262 @@ export const zhDocsB = {
   "demo.docsB.dpExErrorTitle": "auto 方向的危险色错误回执面板",
   "demo.docsB.dpExErrorWhy":
     'error={true} 把文字切换为 text-danger 但保留相同哑光底面，同时 dir="auto" 适应多语种混排的执行器输出。',
+  "demo.docsB.ovWhen":
+    "OverviewCard 是落在哑光 PAPER_CARD 纸面上的 AI Overview 答案卡 —— 包含流式思考/答案分流、过程 RunProcess 折叠、带引用的答案正文、由尾部元数据哨兵生成的结算尾行与可选追问输入区。OverviewTrigger 是它的展开/收起触发按钮。",
+  "demo.docsB.ovVarPhases":
+    'OverviewPhase 取值为 "idle" | "streaming" | "done" | "error"：streaming 在答案 token 落地前实时展示思考，done 显示结算尾行与追问区，error（或 done 时既无思考也无答案）视为失败。',
+  "demo.docsB.ovVarTrigger":
+    'OverviewTrigger 的 hasContent 决定展开语义：有内容时显示 ChevronDown、aria-expanded 与 aria-controls="ai-answer-card"；无内容时只是普通动作按钮，不带箭头也不带 aria-expanded。',
+  "demo.docsB.ovVarStateShape":
+    "state（OverviewState）是宿主 useOverview 返回的完整受控运行契约 —— 卡片自身从不发起请求或启动运行；state 中的 start/toggle/regenerate/reset 回调全部由宿主拥有。",
+  "demo.docsB.ovPropState":
+    "必填 OverviewState 对象（{ phase, query, text, open, error, threadId, steps, start, toggle, regenerate, reset }）。text 是包含思考标记与尾部元数据哨兵的流式协议文本；steps 驱动 RunProcess 过程折叠。",
+  "demo.docsB.ovPropSourceMeta":
+    "供答案与思考面板中引用角标/链接使用的来源元数据数组 AiSourceMeta[]（省略时默认 []）。",
+  "demo.docsB.ovPropOnCite":
+    "引用点击回调 (index: number) => void，接入正文引用标记与来源胶囊，让宿主滚动定位或打开对应来源卡片。",
+  "demo.docsB.ovPropQ":
+    '原始查询字符串：在 phase === "done" 且 q 为真值时启用答案下方的追问区块（使用 renderFollowup 插槽或内置 SearchBox 表单）。',
+  "demo.docsB.ovPropHost":
+    '可选 Pick<AiHost, "followupThread"> —— 追问提交会调用 host?.followupThread(state.threadId, { q, mode, attachments })（q 已去首尾空格）。不传 host 时内置追问提交不会发出任何后续线程请求。',
+  "demo.docsB.ovPropRenderFollowup":
+    "可选渲染函数 (submit) => ReactNode，用宿主自己的输入区替换内置追问表单，同时复用 OverviewCard 提供的 submit 提交函数。",
+  "demo.docsB.ovInheritClass":
+    "OverviewCardProps 没有 className 属性（根卡片固定为 #ai-answer-card 内的 PAPER_CARD p-4）。OverviewTrigger 同样没有 className 属性 —— 需要调整摆放时请样式化外层容器。",
+  "demo.docsB.ovBehSplit":
+    'OverviewCard 内部的流解析：extractRunMeta(state.text) 把尾部元数据哨兵剥离为 { meta, text: bareText }，使哨兵绝不出现在正文里；随后 splitAnswerStream(bareText) 拆出 { think, answer, thinking }。思考折叠在 thinkLive（streaming && thinking && !hasAnswer）时默认展开，答案开始后收起并显示 getLatestReasoningLine 单行预览；当 phase 再次变为 "streaming" 时，effect 会把手动 thinkForced 重置回 null。',
+  "demo.docsB.ovBehProcess":
+    '过程折叠默认状态 processOpen = processForced ?? (streaming && !hasAnswer)（答案落地前的流式期自动展开，答案出现后让位给答案，除非用户手动切换过）。当 state.steps.length > 0 时渲染 RunProcess，callCountLabel 为 已完成step数/steps.length（status === "done" 的步数），在 streaming && !hasAnswer 期间 meta 位放实时 PingDot，步条目按家族工具视图语法渲染。',
+  "demo.docsB.ovBehFooterFollow":
+    '在 phase === "done" 时：当 !failed 且存在 meta 哨兵，卡片渲染 AiRunFooter 并传入 meta.finish/model/tokensPerSecond/usage（OverviewCard 此处不传 haltReason，只传这四个字段）。仅当 q 为真值时显示追问区块，外层带 zjs-print-hide 与圆角约束（把宿主 rounded-2xl、rounded-3xl 与 rounded-sheet 子类统一收束为 rounded-field 以保持卡片同心圆角）。默认内置表单使用 SearchBox variant="field" format="text" singleLine={false} 并自带捕获阶段 Enter 处理（!shiftKey 且非输入法组合态时 Enter 提交，Shift+Enter 换行）加金色提交按钮。',
+  "demo.docsB.ovBehIdUnique":
+    'OverviewCard 硬编码外层 id="ai-answer-card"，OverviewTrigger 硬编码 aria-controls={hasContent ? "ai-answer-card" : undefined} —— 同一文档只应挂载一个 OverviewCard 以保证 DOM id 唯一和 aria-controls 有效。OverviewTrigger 文字随 phase 切换：streaming 用 t("ai_overview_running")、error 用 t("ai_overview_failed")、其余用 t("ai_overview")。',
+  "demo.docsB.ovBehBench":
+    "上方 Playground 手工构造 OverviewState，用脚本化 OVERVIEW_RUN 定时器模拟流（Replay / Fail / Reset 按钮 + OverviewTrigger + Collapse），并用宿主受控的 Collapse open 包住卡片 —— 说明 OverviewCard 只消费 state，折叠外壳与定时器归宿主管理（OverviewCard 自身输出完整内容主体，外层 Collapse 由宿主控制）。",
+  "demo.docsB.ovMatSummary":
+    "OverviewCard 是棉纸上的阅读内容：平直 PAPER_CARD 纸面光学与接触阴影、编辑部答案排版与 print-hide 控件 —— 绝不在答案文字下垫毛玻璃。",
+  "demo.docsB.ovMatPaper":
+    'PAPER_CARD = rounded-card bg-paper paper-optics shadow-card —— 用于 OverviewCard 内层卡片盒（cn(PAPER_CARD, "p-4")）。',
+  "demo.docsB.ovMatTrigger":
+    'OverviewTrigger 在 Button variant="bare" 上使用 META_TOGGLE（inline-flex min-h-6 items-center gap-1 text-control transition-colors hover:text-ink）—— 安静的元信息行展开按钮。',
+  "demo.docsB.ovMatFrag":
+    "PAPER_CARD 与 META_TOGGLE 均为 src/styles/fragments.ts 导出的真实片段（分别用于 OverviewCard.tsx 与 OverviewTrigger.tsx）。",
+  "demo.docsB.ovRelFooter": "当 OverviewCard 结算且携带尾部运行元数据时，内部挂载的 AiRunFooter 结算尾行。",
+  "demo.docsB.ovRelSources": "与 Overview 来源编号配套的 Sources 来源栏，支持被引过滤与引用定位展开。",
+  "demo.docsB.ovRelDecisions": "运行侧栏中记录校准门禁/评审判断的 DecisionsCard。",
+  "demo.docsB.ovRelRunHeader": "OverviewCard 内部组合使用的 RunHeader、PhaseStrip 与 RunProcess 基础构件。",
+  "demo.docsB.dcWhen":
+    "DecisionsCard 把校准决策/评审判断（循环门禁或 evaluate 工具结果）渲染为最新在前的判断列表，带校准 4px 阈值仪表、结论徽章和可折叠证据正文。",
+  "demo.docsB.dcVarCalibrated":
+    "校准视图（decision.view.items + threshold）：4px ScoreGauge 比例条配墨色阈值刻度线与 pass/warn/fail 填充色。",
+  "demo.docsB.dcVarLegacy":
+    "旧格式/原始答案（无 view 的 answer / record / record_questions）：normalizeDecisionView 归一化 noul/choice/score 原始值，绝不编造分数或阈值。",
+  "demo.docsB.dcPropDecisions":
+    "按时间先后追加顺序（最旧在前）排列的 AiDecision 数组：DecisionsCard 会把映射后的副本反转成最新在前显示（decisions.map(...).reverse()）—— 请传原始时间顺序。空数组直接返回 null。",
+  "demo.docsB.dcPropThreshold":
+    "可选来自真实配置的兜底门禁阈值（0..1）—— 仅作兜底（条目/decision/view 自带阈值优先；ratioOf 负责比例归一）。绝不会默认补成 0.5。",
+  "demo.docsB.dcPropLabels":
+    "可选 { showMore?: string; showLess?: string }，透传给超过 4 条决策时的 CapMoreButton（否则用内置目录文案）。",
+  "demo.docsB.dcPropOnCite":
+    "引用定位处理函数 (n: number) => void：只有传入 onCite 时，Citation 角标才获得 onClick={() => onCite(n)}（否则为被动角标）。",
+  "demo.docsB.dcInheritClass":
+    'className 合并到根 <section aria-label={t("ai_decisions_card")} className={cn("mb-5", className)}> 上 —— 注意默认自带 mb-5 底部外边距。',
+  "demo.docsB.dcBehHeadCap":
+    '头部与封顶：RunHeader 显示 Scale 图标、t("ai_decisions_card") 标题、count={decisions.length}，且当存在受评条目（status 为 pass/warn/fail）时在尾部显示汇总 Badge（failCount > 0 为 danger，否则 warnCount > 0 为 warning，否则 ok；带 ms-auto）展示 通过数/受评数。初始只显示 head = ordered.slice(0, 4)；尾部包在 <Collapse open={expanded} unmountAfterHide>（收起动画后卸载尾部）中，由 useCapExpand(decisions.length, 4) 与 CapMoreButton 驱动。',
+  "demo.docsB.dcBehOpenKey":
+    '单开手风琴行为：内部 openKey state（string | null，初始 null）记录当前展开的那一条决策 —— 点击另一行会收起前一行（open={openKey === key}）。行 key 取 decision.id ?? (decision.purpose + "-" + originalIndex)，反转顺序后 key 依然稳定。',
+  "demo.docsB.dcBehGauge":
+    'ScoreGauge 渲染在折叠按钮 <button> 之外，使 role="meter" 绝不会藏进按钮的表现型子节点中。它把有限数值 score/threshold 钳制到 0..1，仅在两者都缺失时返回 null。轨道为 h-1 w-full bg-surface-2，带 role="meter"、data-decision-gauge、aria-valuemin=0、aria-valuemax=100、aria-valuenow=Math.round(score01*100)、含阈值说明的 aria-valuetext，填充用 scaleX(score01) 变换并按 status 着色（pass bg-ok、warn bg-warning、fail bg-danger、其他 bg-accent-strong）。阈值刻度是位于 left: threshold01 * 100% 处的 aria-hidden data-threshold-marker（w-0.5 bg-ink）。当只有阈值没有分数时，轨道渲染但不带 role="meter"，仅显示阈值文本。',
+  "demo.docsB.dcBehCalibrate":
+    "校准诚实原则（decisionView.ts）：绝不编造协议数据中没有的阈值（绝不默认补 0.5）、极性或数值分数 —— 缺失的 threshold/polarity/score 保持 undefined，UI 因此省略仪表或刻度而不虚构数值。视图级结论（high/mixed/low）仅在同时存在数值分数与真实阈值时计算：delta = score - threshold，VERDICT_MARGIN = 0.1（delta >= 0.1 为 high，delta <= -0.1 为 low，介于中间为 mixed；against 极性反转方向），否则采用生产者显式给出的 verdict 字符串。阈值优先级先取条目/decision/record 自带阈值再取属性兜底 threshold。",
+  "demo.docsB.dcBehBodyImages":
+    "展开的 DecisionBody 渲染问题/目标上下文、结构化或旧格式结论行（传 onCite 时带可点击 Citation 角标），并在 decision.images.length > 0 时通过 DecisionImages 渲染视觉证据缩略图。",
+  "demo.docsB.dcMatSummary":
+    "DecisionsCard 采用运行侧栏纸面控件语言：RunHeader 章节标题、SURFACE_CELL 行底盒与 4px 实色 token 仪表条（bg-ok/bg-warning/bg-danger/bg-accent-strong）配 2px 墨色阈值刻度线 —— 不用玻璃。",
+  "demo.docsB.dcMatCell":
+    "SURFACE_CELL = rounded-field border border-line bg-surface —— DecisionsCard 条目内部使用的实色表面盒。",
+  "demo.docsB.dcMatGauge":
+    "ScoreGauge 4px 轨道 h-1 rounded-full bg-surface-2，填充以 origin-left（rtl:origin-right）scaleX 变换并带 dur-base ease-standard 过渡 —— 纯合成器变换动画。",
+  "demo.docsB.dcMatFrag": "SURFACE_CELL 由 DecisionsCard.tsx 从 fragments.ts 导入；状态色严格映射语义 token。",
+  "demo.docsB.dcRelOverview": "其研究循环可能产出门禁判断的 AI Overview 卡片 OverviewCard。",
+  "demo.docsB.dcRelCallRow": "表示决策背后单次工具调用的工具调用行 CallRow。",
+  "demo.docsB.dcRelRunFooter": "决策与运行结算后总结 token 消耗与结束状态的运行尾行 AiRunFooter。",
+  "demo.docsB.dcRelSources": "DecisionsCard 的引用角标通过 onCite 跳转定位的来源栏 AiSearchSources。",
+  "demo.docsB.dcExCalibratedTitle": "带真实阈值的校准门禁条目",
+  "demo.docsB.dcExCalibratedWhy":
+    '两条带 view.items score/threshold/status 的记录渲染带 data-threshold-marker 刻度与 pass/warn 配色的 role="meter" 仪表（2 条保持在 4 条封顶内不触发更多按钮）。',
+  "demo.docsB.dcExNoThresholdTitle": "省略阈值时不虚构刻度",
+  "demo.docsB.dcExNoThresholdWhy":
+    "有分数但无阈值的条目完全不渲染 data-threshold-marker（阈值绝不默认取 0.5）—— 只有来自真实配置时才传 threshold 属性。",
+  "demo.docsB.arfWhen":
+    "AiRunFooter 是从协议运行字段（finish、model、AiUsage、haltReason、tokensPerSecond）映射到家族 UsageFooter 尾行的 AI 域适配器 —— 负责把协议词汇翻译为本地化文案、图标和结局色调。",
+  "demo.docsB.arfVarFinish":
+    "finish 结局映射：stop 为 ok、length 为 warn、content_filter / refusal 为 danger、tool_calls 为 neutral，其他非 stop 非空字符串带原因显示为 warn。",
+  "demo.docsB.arfVarHalt":
+    "haltReason（如 stalled / time_budget / round_budget / loop_detected）会变成带 Flag 图标的警告守卫提示（完整说明在 Tooltip）—— 即使 finish 为 stop 也绝不静默吞掉。",
+  "demo.docsB.arfPropFinish":
+    '协议结束原因字符串（如 "stop"、"length"、"content_filter"、"refusal"、"tool_calls"，或其他非 stop 字符串映射为警告结局）。',
+  "demo.docsB.arfPropModel":
+    "模型名称字符串，非空时渲染在 UsageFooter 的柔和模型胶囊中（BrainCircuit 图标 + 模型标题提示）。",
+  "demo.docsB.arfPropUsage":
+    "汇总 AiUsage 对象（必填键 input、output、thoughts、cached、cache_write，外加可选 research/write/gates/rerank/decision/embedding 桶）。驱动各 token 指标簇。",
+  "demo.docsB.arfPropTps":
+    "纯生成输出吞吐率（输出 token 数 / 生成窗口秒数），渲染为 N tok/s —— 仅当 tokensPerSecond > 0 时追加（0 或负值会被忽略）。",
+  "demo.docsB.arfPropHalt":
+    "机器截停原因键（stalled / time_budget / round_budget / loop_detected 家族），经 haltLabelText（行内短标签）与 haltReasonText（Tooltip 详情）映射，配 text-warning 的 Flag 图标。",
+  "demo.docsB.arfTypesUsage":
+    "AiUsage 核心结构：input 与 output 为总 token 数；cached 在 input 为真值时附带命中率 % = Math.min(100, round(cached/input*100))；thoughts/cache_write/各桶仅在为真值时渲染。",
+  "demo.docsB.arfInheritClass":
+    "AiRunFooterProps 没有 className 属性（五个属性全是数据字段）。底层 UsageFooter 外层行固定为全宽 min-w-0 且带 zjs-print-hide。",
+  "demo.docsB.arfBehNull":
+    "当 !finish && !usage && !model && !haltReason（四者全缺/为假）时返回 null —— 即使单独传了 tokensPerSecond 也不会渲染（要让 tokensPerSecond 出现必须同时传 model、usage、finish 或 haltReason 之一）。",
+  "demo.docsB.arfBehSegments":
+    "usage 为真值时的指标段顺序：input（ArrowUp + formatTokens）、output（ArrowDown + formatTokens）、thoughts（Brain，真值时）、cached（Database + formatTokens(cached)，当 usage.input 为真值时附加 (X%) —— 命中率分母仅为总输入）、cache_write（DatabaseZap，真值时）、rerank（ArrowUpDown token 数）、decision（Scale token 数，当 decision.output 为真值时附带 +output 后缀）、embedding（Network token 数）；最后当 tokensPerSecond > 0 时追加吞吐段。所有段标签经 asAiTranslate(useZjT()) 取内置 i18n。",
+  "demo.docsB.arfBehAdapterOnly":
+    "AiRunFooter 自身不写任何展示层标记 —— 它只组装 { model, segments, halt, outcome } 并 100% 委托给 <UsageFooter .../>（横向滚动、Tooltip 包裹与 zjs-print-hide 全部集中在同一个共享行组件里）。",
+  "demo.docsB.arfRelUsageFooter": "AiRunFooter 全部渲染所委托给的家族 UsageFooter 行组件。",
+  "demo.docsB.arfRelOverview": "当存在尾部元数据且 phase 为 done 时内嵌 AiRunFooter 的 OverviewCard。",
+  "demo.docsB.arfRelRunHeader": "位于运行尾行上方的运行卡片标题 RunHeader 家族。",
+  "demo.docsB.arfExFinishTitle": "正常 stop 带吞吐对比 length 截断警告",
+  "demo.docsB.arfExFinishWhy":
+    "完整的 AiUsage 对象（含 thoughts/cached/cache_write 必填键）生成 token 指标段，stop 行附带 38.4 tok/s 吞吐，length 行显示警告结局。",
+  "demo.docsB.arfExHaltTitle": "stop 结束旁的守卫截停说明",
+  "demo.docsB.arfExHaltWhy":
+    '即使 finish 为 stop，haltReason="time_budget" 也会叠加警告守卫 Flag 标签（完整句子在 Tooltip），证明截停提示绝不会被吞掉。',
+  "demo.docsB.tpWhen":
+    "ThinkPane 是聊天 ThinkBlock 与 AI ThinkScroll 共享的机器声部推理面板 —— 抖动缓冲平滑显现、会让位于读者滚动的尾跟随、实时渐隐遮罩/光标与悬停显现的复制按钮。",
+  "demo.docsB.tpVarLive":
+    "active={true}：面板上 aria-busy=true、实时渐隐遮罩（zjs-think-live-mask）、细光标（.zj-think-caret），且 autoScroll 为真时开启尾跟随。",
+  "demo.docsB.tpVarSettled":
+    "active={false}：结算模式 —— useStreamReveal 把剩余缓冲平滑追平到最终文本，无光标无遮罩，省略 aria-busy。",
+  "demo.docsB.tpVarMd":
+    "markdown={false}（默认）渲染纯文本 pre-wrap；markdown={true} 渲染 StreamingBlocks 富 markdown 推理，但复制按钮仍复制原始纯文本。",
+  "demo.docsB.tpPropActive": "推理流是否仍在增长 —— 控制 aria-busy、实时遮罩、光标、平滑显现结算标志和尾跟随。",
+  "demo.docsB.tpPropText":
+    "推理文本字符串。组件内部先 trim（const trimmed = text.trim()）—— 平滑显现、复制内容与空值判断都基于去首尾空白后的文本。",
+  "demo.docsB.tpPropMaxH":
+    '滚动面板上的 Tailwind max-height 工具类（默认 "max-h-40"，ZJSearch ThinkScroll 档位）—— 请传 Tailwind max-h-* 类名而非像素数值。',
+  "demo.docsB.tpPropAutoScroll":
+    "尾跟随开关（默认 true）：仅当 active && autoScroll 同时为真时通过 useTailFollow 跟随底部（读者手动滚离底部时会自动让位）。",
+  "demo.docsB.tpPropMarkdown":
+    "通过 StreamingBlocks 把推理文本解析为 markdown（默认 false = 纯文本）。开启时加 whitespace-normal 覆盖 READ_PANE 的 whitespace-pre-wrap。",
+  "demo.docsB.tpPropMdComp":
+    "传给 StreamingBlocks components 的 markdown 渲染器组件覆盖表（与答案正文相同的映射结构 —— 引用、链接、表格、代码）。",
+  "demo.docsB.tpPropTransformMd":
+    "预渲染转换函数 (text: string) => string，在传给 StreamingBlocks 前作用于平滑文本（如引用链接改写）；CopyButton 仍复制未转换的原始 trimmed 文本。",
+  "demo.docsB.tpPropRenderText":
+    "平滑文本的自定义富渲染函数 (text: string) => ReactNode —— 优先级同时高于 markdown 和默认纯文本（renderText ? renderText(smooth) : markdown ? ... : smooth）。",
+  "demo.docsB.tpInheritClass":
+    'className 合并到外层相对定位容器 <div className={cn("group/think relative min-w-0", className)}> 上，而不是滚动面板本身。',
+  "demo.docsB.tpBehReveal":
+    '平滑显现管线：smooth = useStreamReveal(trimmed, !active, "balanced") —— active 时按 balanced 预设平滑释放缓冲增量、限制滞后；!active 时第二参数 immediate=true 立即收敛。settled = !active && smooth === trimmed 传给 StreamingBlocks，使 markdown 增量块冻结只在完全结算后进行。',
+  "demo.docsB.tpBehCopy":
+    'CopyButton 仅在 trimmed 非空时渲染（空文本不挂载任何复制按钮）：位于 end-2 top-2 的 size-7 rounded-lg bg-surface/90 角标，value={trimmed}，label=t("copy")。默认 opacity-0 隐藏，只在具名 group/think 悬停、group-focus-within/think 或 focus-visible 时显现（外层 group 不会误触发）。',
+  "demo.docsB.tpBehPaneClasses":
+    '滚动面板类按 cn(READ_PANE, "overflow-y-auto overscroll-contain ps-3 text-ink-3", markdown && "whitespace-normal", maxHeightClassName, active && "zjs-think-live-mask") 合并并带 dir="auto" —— 文字默认是较浅的 ink-3（比答案墨色更暗一档），落在 READ_PANE 底上。',
+  "demo.docsB.tpMatSummary":
+    "ThinkPane 共享家族机器声部 READ_PANE 底面（bg-surface-2/50、12px 字、pe-10 复制避让）并配更暗的 ink-3 文字，使推理内容在视觉上退到答案正文之后。",
+  "demo.docsB.tpMatRead":
+    "READ_PANE 基础盒加 ThinkPane 覆盖（ps-3 text-ink-3、overflow-y-auto overscroll-contain 与 maxHeightClassName）。",
+  "demo.docsB.tpMatFrag": "READ_PANE 由 ThinkPane.tsx 从 src/styles/fragments.ts 导入 —— 与 DebugPane 使用同一片段。",
+  "demo.docsB.tpRelRunHeader": "用于多步研究的过程折叠壳 RunProcess，ThinkPane 可放在折叠层内显示推理。",
+  "demo.docsB.tpRelOverview": "内部将流文本拆分为思考预览/面板与答案主体的 OverviewCard。",
+  "demo.docsB.tpRelDebugPane": "同样基于 READ_PANE 底面、默认 ltr 用于原始工具参数/JSON 的 DebugPane。",
+  "demo.docsB.tpExTitle": "结算态纯文本推理面板",
+  "demo.docsB.tpExWhy":
+    "active={false} 结算文本配合更紧的 maxHeightClassName 限高 —— 纯文本 pre-wrap 输出，带角落复制按钮且无实时光标。",
+  "demo.docsB.crWhen":
+    "CallRow 是共享的工具调用行骨架：状态图标 + 工具图标、截断标签、右对齐的指标/耗时等宽簇、折叠开关与可选相邻的 BUG 调试按钮。本页的 CallResults/DebugArgs/DebugFeed 补全协议结果展示面。",
+  "demo.docsB.crVarExpandable":
+    "expandable = Boolean(children) && Boolean(onToggle)：只有 children 和 onToggle 同时存在时才渲染带 aria-expanded 和箭头的 Button 及折叠体 —— 否则渲染纯展示 div（绝不做死按钮）。",
+  "demo.docsB.crVarStatus":
+    "status 状态：pending（动效允许时标签带流光）、ok、approval、interrupted、duplicate、error（危险色文字，且未传 metric 时带默认失败尾注）。",
+  "demo.docsB.crVarDebug":
+    "debuggable 在折叠开关旁边（而非内部）显示一个 IconButton 调试虫按钮；debugContent 放在独立的 Collapse 里，与正文折叠互不耦合。",
+  "demo.docsB.crPropStatus":
+    'CallRowStatus 联合类型："pending" | "ok" | "approval" | "interrupted" | "duplicate" | "error"。',
+  "demo.docsB.crPropIcon":
+    '工具自身图标的 ReactNode（如 <Search className="size-3.5 shrink-0" />），渲染在 CallStatusIcon 之后（与 RunHeader 不同，CallRow 的 icon 是节点而不是组件类型）。',
+  "demo.docsB.crPropLabel":
+    '人类可读工具摘要标签（必填 ReactNode）—— 包在 min-w-0 flex-1 truncate text-start dir="auto" 的 span 中（当 status === "pending" 且 motionAllowed 时再套一层 SHIMMER_TEXT 流光 span）。',
+  "demo.docsB.crPropMetric":
+    '右对齐结果指标字符串（"12 hits"、"128×212"）。显式 metric 会覆盖默认结算状态尾注（metric ?? settledText）。',
+  "demo.docsB.crPropMs":
+    "调用耗时毫秒数，经 formatMs 格式化后显示在 min-w-[3.75rem] text-end 等宽 span 中（有 rowMetric 时中间加 · 分隔点）。",
+  "demo.docsB.crPropOpen":
+    "正文折叠展开标志（默认 false）—— 控制正文 Collapse open、箭头 rotate-180 与行 aria-expanded。",
+  "demo.docsB.crPropOnToggle": "正文折叠切换回调 —— 必须与 children 同时提供行才可展开（没有它就不会渲染展开按钮）。",
+  "demo.docsB.crPropChildren": "放在正文 Collapse 里的结果体内容（仅在 expandable 即同时传 onToggle 时渲染）。",
+  "demo.docsB.crPropDebuggable":
+    "显示 BUG 调试 IconButton（默认 false）—— 只要 debuggable 为真就显示，与是否可展开正文无关。",
+  "demo.docsB.crPropDebugOpen":
+    "调试面板可见标志（默认 false）—— 控制调试 IconButton 的 active 态与 debugContent 的 Collapse open。",
+  "demo.docsB.crPropOnToggleDebug": "调试 IconButton 点击回调（在此更新 debugOpen 开关）。",
+  "demo.docsB.crPropDebugContent":
+    "渲染在调试 Collapse 里的调试面板节点 —— 位于正文折叠旁边（标题行之外），绝不在折叠开关按钮内部。",
+  "demo.docsB.crPropLabels":
+    "可选 CallRowLabels 覆盖：debug、interrupted、duplicate、approval、failed —— 省略字段回退到 useZjT() 的内置 run.* 目录文案。",
+  "demo.docsB.crInheritClass":
+    "className 落在 CallRow 最外层根 <div className={className}> 上（包住标题行、调试 Collapse 和正文 Collapse）。",
+  "demo.docsB.crBehMetricTail":
+    '省略 metric 时的默认结算尾注：interrupted 取 labels.interrupted（t("run.settled.interrupted")）、duplicate 取 labels.duplicate、approval 取 labels.approval、error 取 labels.failed（t("run.settled.failed")）；ok/pending 无默认尾注。右侧指标簇在 status === "error" 时统一用 text-danger（连显式 metric 和耗时一起变红！），否则为 text-ink-2/text-ink-3。',
+  "demo.docsB.crBehStructure":
+    '标题行容器带 min-h-6 w-full animate-fade-in items-center gap-1.5 px-1 text-xs 与基础字色（status === "error" 为 text-danger，否则 text-ink-3）。不可展开行把 rowInner 放进普通 <div className="flex min-w-0 flex-1 items-center gap-1.5">（无死按钮无箭头，但保留 aria-hidden 的 size-6 占位块对齐）；可展开行用 Button variant="bare" aria-expanded={open} 包住 rowInner。调试按钮 label 为 L.debug（t("run.debug")），图标是 size-3 的 Bug。',
+  "demo.docsB.crBehCollapses":
+    "debugContent 与正文两个 Collapse 都不传 unmountAfterHide（默认 false）—— 一旦打开过，收起后仍保留挂载（0fr/inert/aria-hidden）以保留内部组件状态。展开时箭头 rotate-180 带 transition-transform dur-base。",
+  "demo.docsB.crBehCompanions":
+    '本页配套导出说明：CallResults（来自 ./ai，属性 { results: AiSearchSource[]; more?: AiSearchResultMore[]; head?: ReactNode[] }，more/head 默认 []）把来源结果渲染为共享结果单元格/网格（more 为仅展示的更多条目不配 [n] 编号；head 在结果前插入前置节点如 infobox 泳道）。DebugArgs（{ rawArgs }）是薄封装 DebugPane，label 为 t("ai.debug.args")（默认 ltr、max-h-40）；DebugFeed（{ feed, error = false }）渲染 dir="auto"、maxH="max-h-40" 的 DebugPane，label 按 error 取 t("ai.debug.error") 或 t("ai.debug.feed") —— 摘要回执绝不冒充原始真值通道（CallDebugPanes 给原始 call.raw 用 max-h-96）。ReadMarkdown 在 READ_PANE 容器内渲染经 foldBrokenLinkText 处理的 Markdown（属性 { text: string; className?: string }）。',
+  "demo.docsB.crMatSummary":
+    "CallRow 在开放的运行纸面上保持极简单层：裸按钮、紧凑 12–13px 等宽耗时字、语义状态图标，且只在动效允许时给 pending 标签加 SHIMMER_TEXT（减弱动效下绝不流光）。",
+  "demo.docsB.crMatShimmer": 'SHIMMER_TEXT = "zjs-shimmer-text" —— 受 motionAllowed 开关控制的家族流式文字流光类。',
+  "demo.docsB.crMatFrag":
+    "SHIMMER_TEXT 由 CallRow.tsx 从 fragments.ts 导入；行交互皮肤由 Button 与 IconButton 原子负责。",
+  "demo.docsB.crRelRunHeader": "组合 CallRow 时间线的运行标题与过程折叠壳（RunHeader 家族）。",
+  "demo.docsB.crRelDebugPane": "构成 debugContent 参数/回执面板底层的 DebugPane。",
+  "demo.docsB.crRelDecisions": "展示工具调用前后门禁判断的决策卡 DecisionsCard。",
+  "demo.docsB.crRelSources": "汇总工具调用全部引用来源的完整来源栏 AiSearchSources。",
+  "demo.docsB.crExTitle": "可展开正常行与不可展开 pending 行对比",
+  "demo.docsB.crExWhy":
+    "第一条 CallRow 同时传 children + onToggle 因此渲染带 aria-expanded 的真实按钮与展开正文；第二条省略二者保持纯展示非按钮行。",
+  "demo.docsB.asWhen":
+    "AiSearchSources 是运行侧栏的被引来源列表 —— 包含 被引/已抓取/全部 过滤胶囊、容器查询网格内封顶 4 条可展开的来源卡、引用定位保护与结构化直答泳道。",
+  "demo.docsB.asVarFilter":
+    "过滤胶囊：cited（初始默认过滤）、crawled 与 all —— 每枚胶囊显示对应计数，激活胶囊使用 CHIP_OUTLINE_SM_ACTIVE 样式。",
+  "demo.docsB.asVarCitedAttr":
+    "被引标记使用 data 属性（data-ai-cited + data-ai-n），虚线被引外框由宿主 CSS 的 [data-ai-cited] 规则绘制 —— 包内负责输出钩子属性。",
+  "demo.docsB.asVarAnswer":
+    '直答来源（kind === "answer"）直接把 DirectAnswerCard 面板本身作为卡片渲染（不在组件上方重复原始标题），优先取 answers 映射里的结构化数据否则用文字兜底。',
+  "demo.docsB.asPropSources":
+    "来源数组 AiSearchSource[]（必填字段 n、runNo、round、callId、title、url、netloc、favicon）。按传入数组顺序渲染 —— 宿主通常按 [n] 升序传入以便答案里的 [n] 角标索引此列表。sources 为空数组时返回 null。",
+  "demo.docsB.asPropCited":
+    "被答案引用的 [n] 编号集合（必填 Set<number>）—— 给对应卡片加 data-ai-cited 属性并计算被引过滤胶囊的 citedCount。",
+  "demo.docsB.asPropExpanded":
+    "受控的外层来源卡列表展开状态（必填 boolean）：控制来源栏 CapList 封顶 4 条的展开/收起 —— 宿主在引用点击时展开它、用户折叠时收起它。",
+  "demo.docsB.asPropOnToggle": "必填回调 (next: boolean) => void，接到 CapList 的 onToggle 上供宿主更新 expanded。",
+  "demo.docsB.asPropLocate":
+    '待定位引用目标 [n]（默认 null）。仅用于计算 hidesTarget，保证当前过滤器不会把目标卡滤掉（强制 effective 过滤器回退为 "all"）—— SourceCard 收不到 locateN，AiSearchSources 自身也不执行滚动或高亮描边；实际滚动由宿主滚动逻辑在目标已保证渲染后执行。',
+  "demo.docsB.asPropOnFilter":
+    "过滤胶囊点击回调 (() => void)，在内部 setFilter(chip.id) 之前调用，供宿主清除 locateN（读者主动改过滤时解除强制全列表）。",
+  "demo.docsB.asPropAnswers":
+    '可选 ReadonlyMap<number, AnswerSurfaceData>，把来源 [n] 映射到结构化直答数据（answers?.get(source.n)）；缺失条目时 kind="answer" 来源回退为 { text: source.content || source.title }，旧记录走文本行兜底。',
+  "demo.docsB.asInheritClass":
+    'AiSearchSources 的 props 没有 className 属性（根节点固定为 <section aria-label={t("ai_search_sources")} className="@container mb-5">）。',
+  "demo.docsB.asBehFilterFallback":
+    '过滤器韧性：本地 filter state 默认 "cited"（useState<SourceFilter>("cited")）；filtered 按 cited.has(s.n) 或 s.crawled 过滤；当 filter !== "all" 且（filtered.length === 0 或 hidesTarget）时，effective 过滤器自动回退为 "all"。因此直答页即使没有引用来源，默认 cited 过滤也不会画出空侧栏；引用定位也绝不会被当前过滤器滤掉。',
+  "demo.docsB.asBehRailCap":
+    '两套不要混淆的封顶逻辑：(1) 外层 RAIL_CAP = 4 传给 <CapList cap={RAIL_CAP} expanded={expanded} onToggle={onToggleExpanded} ...>，超过 4 张来源卡由外层受控 expanded 折叠；(2) 每张 SourceCard 内部的引擎徽章使用自己的局部 useCapExpand(engines.length, 1) —— 先显示第 1 个引擎徽章，其余收在局部 CapChip 切换按钮后（当 typeof score === "number" 时分数也渲染为带 Award 图标的等宽 Badge）。',
+  "demo.docsB.asBehCardVariants":
+    'SourceCard 按来源类型自适应：kind === "answer" 在 rounded-card 容器（带 data-ai-cited={cited || undefined} 与 data-ai-n={source.n}）内渲染 compact DirectAnswerCard 并以 #n 等宽字收尾；普通链接显示地址/favicon 并为外链显示 ExternalLink 图标，较宽容器（@sm:block）显示 aspect-video 缩略图井，有 iframe/audio 地址时支持原位视频播放（MediaEmbed）与音频播放（AudioPlayer）开关，支持经纬度（或 boundingbox 中心）地图预览与文件扩展名徽章。同文件还导出骨架伴侣 AiSearchSourcesSkeleton，提供匹配的 @container、RunHeader 与 4 张卡片骨架轨道。',
+  "demo.docsB.asMatSummary":
+    "AiSearchSources 采用安静的运行侧栏控件语言：按容器宽度自适应的卡布局、CHIP_OUTLINE_SM 过滤胶囊、纸面来源卡与等宽元信息行 —— 纸面内容表面而非玻璃侧栏。",
+  "demo.docsB.asMatChip":
+    'CHIP_OUTLINE_SM 片段家族（激活 CHIP_OUTLINE_SM_ACTIVE 对比未激活 CHIP_OUTLINE_SM_IDLE）在 Button variant="bare" 上构成过滤胶囊的选中/默认面。',
+  "demo.docsB.asMatFrag":
+    "CHIP_OUTLINE_SM、CHIP_OUTLINE_SM_ACTIVE、CHIP_OUTLINE_SM_IDLE、META_ROW_SWIPE 和 CHIP_META_OUTLINE 均由 AiSearchSources.tsx 从 fragments.ts 导入。",
+  "demo.docsB.asRelOverview": "与本来源栏共享来源编号与引用跳转的 AI Overview 卡片。",
+  "demo.docsB.asRelCallRow": "工具调用的内联 CallResults / CallRow 结果单元格（来源栏按全局 [n] 聚合这些来源）。",
+  "demo.docsB.asRelDecisions": "其引用角标可通过 onCite 定位到本侧栏卡片的 DecisionsCard。",
+  "demo.docsB.asExTitle": "默认被引过滤与过滤计数展示",
+  "demo.docsB.asExWhy":
+    "3 个来源中 1 个被引（cited 只含 1）且 2 个已抓取：初始默认 cited 过滤只显示 [1]，读者点击其他过滤胶囊时有防空白回退保护。",
 } satisfies Partial<Record<StringKey, string>>;

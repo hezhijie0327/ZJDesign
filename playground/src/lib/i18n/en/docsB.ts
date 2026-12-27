@@ -1606,4 +1606,273 @@ export const enDocsB = {
   "demo.docsB.dpExErrorTitle": "Danger-ink error feed in auto direction",
   "demo.docsB.dpExErrorWhy":
     'error={true} switches text to text-danger on the same matte ground while dir="auto" handles mixed-script executor output.',
+  "demo.docsB.ovWhen":
+    "OverviewCard is the AI Overview answer card on matte PAPER_CARD stock — streaming think/answer split, process RunProcess fold, cited markdown answer, trailing-meta run footer and optional follow-up composer. OverviewTrigger is its disclosure button.",
+  "demo.docsB.ovVarPhases":
+    'OverviewPhase is "idle" | "streaming" | "done" | "error": streaming reveals think live until answer tokens land, done shows footer/follow-up, and error (or done with neither think nor answer) counts as failed.',
+  "demo.docsB.ovVarTrigger":
+    'OverviewTrigger hasContent gates disclosure affordances: with content it renders chevron + aria-expanded + aria-controls="ai-answer-card"; without content it is a plain action button with neither chevron nor aria-expanded.',
+  "demo.docsB.ovVarStateShape":
+    "state (OverviewState) is the full controlled run contract returned by host useOverview — the card never fetches or starts runs itself; state callbacks start/toggle/regenerate/reset stay host-owned.",
+  "demo.docsB.ovPropState":
+    "Required OverviewState object ({ phase, query, text, open, error, threadId, steps, start, toggle, regenerate, reset }). text is the streamed wire text including think markers and trailing meta sentinel; steps drive the RunProcess fold.",
+  "demo.docsB.ovPropSourceMeta":
+    "Source metadata array AiSourceMeta[] for citation chips/links in the answer and thinking panes (defaults to [] when omitted).",
+  "demo.docsB.ovPropOnCite":
+    "Citation click callback (index: number) => void wired into markdown citation markers and source chips so host can scroll/open matching source card.",
+  "demo.docsB.ovPropQ":
+    'Original query string: when truthy on phase === "done", enables the follow-up block below the answer (either renderFollowup slot or the built-in SearchBox form).',
+  "demo.docsB.ovPropHost":
+    'Optional Pick<AiHost, "followupThread"> — follow-up submissions call host?.followupThread(state.threadId, { q, mode, attachments }) with trimmed q. Omitting host makes built-in follow-up submit a harmless no-op.',
+  "demo.docsB.ovPropRenderFollowup":
+    "Optional render prop (submit: (q: string, mode?: string, attachments?: unknown[]) => void) => ReactNode replacing the built-in follow-up form with host's own composer while reusing OverviewCard's submit helper.",
+  "demo.docsB.ovInheritClass":
+    "OverviewCardProps has NO className prop (root card styling is fixed PAPER_CARD p-4 inside #ai-answer-card). OverviewTrigger also has no className prop — style surrounding wrapper for placement.",
+  "demo.docsB.ovBehSplit":
+    'Stream parsing inside OverviewCard: extractRunMeta(state.text) strips the trailing meta sentinel into { meta, text: bareText } so the sentinel never prints in prose, then splitAnswerStream(bareText) separates { think, answer, thinking }. Think fold opens by default while thinkLive (streaming && thinking && !hasAnswer) and collapses to a one-line getLatestReasoningLine preview once answer starts; manual thinkForced resets to null via effect whenever phase becomes "streaming" again.',
+  "demo.docsB.ovBehProcess":
+    'Process fold uses processOpen = processForced ?? (streaming && !hasAnswer) (auto-opens during pre-answer streaming, yields when answer arrives unless user toggled). When state.steps.length > 0 it renders RunProcess with callCountLabel = stepDone/steps.length (count of steps with status === "done"), live PingDot in meta while streaming && !hasAnswer, and tool step rows driven by family tool view grammar.',
+  "demo.docsB.ovBehFooterFollow":
+    'On phase === "done": when !failed and meta sentinel exists, card renders AiRunFooter with meta.finish/model/tokensPerSecond/usage (haltReason is not passed by OverviewCard — it passes the four listed fields). Follow-up appears only when q is truthy and is wrapped in zjs-print-hide plus radius bounds ([&_.rounded-2xl]/3xl/sheet overridden to rounded-field so host composer never breaks card radius concentricity). Built-in fallback form uses SearchBox variant="field" format="text" singleLine={false} with its own capture Enter handler (Enter submits when !shiftKey && !composing, Shift+Enter newline) plus a gold submit Button.',
+  "demo.docsB.ovBehIdUnique":
+    'OverviewCard hardcodes outer id="ai-answer-card" and OverviewTrigger hardcodes aria-controls={hasContent ? "ai-answer-card" : undefined} — mount ONE OverviewCard per document for unique DOM ids and valid aria-controls. OverviewTrigger label switches by phase: streaming → t("ai_overview_running"), error → t("ai_overview_failed"), otherwise t("ai_overview").',
+  "demo.docsB.ovBehBench":
+    "The Playground above hand-builds OverviewState around a scripted OVERVIEW_RUN timer simulation (Replay / Fail / Reset buttons + OverviewTrigger + Collapse) and wraps the card in host-controlled Collapse open — it demonstrates that OverviewCard consumes state without owning Collapse disclosure or timers (OverviewCard itself renders its full content body; the host controls Collapse around it as in Playground).",
+  "demo.docsB.ovMatSummary":
+    "OverviewCard is reading content on warm cotton paper: straight PAPER_CARD optical paper with contact shadow, serif/answer prose typography and print-hide chrome controls — never frosted glass over answer text.",
+  "demo.docsB.ovMatPaper":
+    'PAPER_CARD = rounded-card bg-paper paper-optics shadow-card — used on OverviewCard\'s inner card box (cn(PAPER_CARD, "p-4")).',
+  "demo.docsB.ovMatTrigger":
+    'META_TOGGLE on OverviewTrigger\'s Button variant="bare" (inline-flex min-h-6 items-center gap-1 text-control transition-colors hover:text-ink) — quiet meta-row disclosure trigger.',
+  "demo.docsB.ovMatFrag":
+    "PAPER_CARD and META_TOGGLE are real fragments exported from src/styles/fragments.ts (used in OverviewCard.tsx and OverviewTrigger.tsx).",
+  "demo.docsB.ovRelFooter": "AiRunFooter mounted by OverviewCard when trailing run meta is present on settle.",
+  "demo.docsB.ovRelSources":
+    "Sources rail with cited filter and citation-locate expansion matching overview source numbering.",
+  "demo.docsB.ovRelDecisions":
+    "DecisionsCard for calibrated gate/referee judgments in the run rail alongside an overview.",
+  "demo.docsB.ovRelRunHeader": "RunHeader, PhaseStrip and RunProcess primitives OverviewCard composes internally.",
+  "demo.docsB.dcWhen":
+    "DecisionsCard renders calibrated decision/referee judgments (loop gates or evaluate tool results) as a newest-first decision list with calibrated 4px threshold gauges, verdict badges and collapsible evidence bodies.",
+  "demo.docsB.dcVarCalibrated":
+    "Calibrated view (decision.view.items + threshold): ScoreGauge 4px bar with ink threshold tick marker and pass/warn/fail fill colors.",
+  "demo.docsB.dcVarLegacy":
+    "Legacy/raw answers (answer / record / record_questions without view): normalizeDecisionView normalizes primitive noul/choice/score payloads without fabricating scores or thresholds.",
+  "demo.docsB.dcPropDecisions":
+    "Array of AiDecision in chronological append order (oldest first): DecisionsCard REVERSES a mapped copy to display NEWEST first (decisions.map(...).reverse()) — pass original chronological order. Empty array returns null.",
+  "demo.docsB.dcPropThreshold":
+    "Optional explicit fallback gate threshold (0..1) from real config — fallback only (item/decision/view thresholds win where present; ratioOf normalizes). Never defaults to 0.5.",
+  "demo.docsB.dcPropLabels":
+    "Optional { showMore?: string; showLess?: string } forwarded to the CapMoreButton for lists beyond 4 decisions (package catalog labels otherwise).",
+  "demo.docsB.dcPropOnCite":
+    "Citation-locate handler (n: number) => void: Citation chips render with onClick={() => onCite(n)} only when onCite is provided (passive chips otherwise).",
+  "demo.docsB.dcInheritClass":
+    'className merges onto the root <section aria-label={t("ai_decisions_card")} className={cn("mb-5", className)}> — note default mb-5 outer bottom margin.',
+  "demo.docsB.dcBehHeadCap":
+    'Header & cap: RunHeader shows Scale icon, title t("ai_decisions_card"), count={decisions.length}, and when judged items exist (status pass/warn/fail) a trailing summary Badge (tone danger if failCount > 0 else warning if warnCount > 0 else ok) showing passTotal/judged.length with ms-auto. Only head = ordered.slice(0, 4) shows initially; tail renders inside <Collapse open={expanded} unmountAfterHide> (unmounts tail after fold) controlled by useCapExpand(decisions.length, 4) and a CapMoreButton.',
+  "demo.docsB.dcBehOpenKey":
+    'Single-open accordion behavior: openKey local state (string | null, initial null) tracks which one decision row is expanded — clicking another row closes the previous one (open={openKey === key}). Row key is decision.id ?? (decision.purpose + "-" + originalIndex) so keys stay stable across reversal.',
+  "demo.docsB.dcBehGauge":
+    'ScoreGauge is rendered OUTSIDE the fold toggle <button> so role="meter" is never hidden inside a button\'s presentational descendants. It clamps finite score/threshold into 0..1 and returns null only when BOTH are undefined. Track is h-1 w-full bg-surface-2 with role="meter", data-decision-gauge, aria-valuemin=0, aria-valuemax=100, aria-valuenow=Math.round(score01*100), aria-valuetext including threshold text when present, and a scaleX(score01) fill colored by status (pass bg-ok, warn bg-warning, fail bg-danger, else bg-accent-strong). Threshold tick is an aria-hidden data-threshold-marker span at left: threshold01 * 100% (w-0.5 bg-ink). If only threshold exists (no score), track renders WITHOUT role="meter" and shows threshold text only.',
+  "demo.docsB.dcBehCalibrate":
+    "Calibration honesty (decisionView.ts): never fabricates thresholds (never defaults to 0.5), polarity or numeric scores absent from wire data — missing threshold/polarity/score stay undefined so UI omits gauges/markers rather than inventing values. View-level verdict (high/mixed/low) computes only when BOTH a numeric score and a real threshold exist: delta = score - threshold with VERDICT_MARGIN = 0.1 (delta >= 0.1 → high, delta <= -0.1 → low, between → mixed; inverted for against polarity), or uses an explicit producer verdict string. Threshold precedence resolves item/decision/record thresholds before prop fallback threshold.",
+  "demo.docsB.dcBehBodyImages":
+    "Expanded DecisionBody renders question/target context, structured or legacy verdict rows (with Citation chips wired to onCite when provided) and decision.images visual evidence via DecisionImages when decision.images.length > 0.",
+  "demo.docsB.dcMatSummary":
+    "DecisionsCard sits on run-rail paper chrome: calm section label via RunHeader, SURFACE_CELL boxes for decision rows and 4px solid token-colored gauge bars (bg-ok/bg-warning/bg-danger/bg-accent-strong) with a 2px ink threshold tick — no glass.",
+  "demo.docsB.dcMatCell":
+    "SURFACE_CELL = rounded-field border border-line bg-surface — solid surface box used inside DecisionsCard item containers.",
+  "demo.docsB.dcMatGauge":
+    "ScoreGauge 4px track h-1 rounded-full bg-surface-2 with origin-left (rtl:origin-right) scaleX transform and dur-base ease-standard transition — compositor-only fill animation.",
+  "demo.docsB.dcMatFrag":
+    "SURFACE_CELL is imported by DecisionsCard.tsx from fragments.ts; status colors map strictly to semantic tokens.",
+  "demo.docsB.dcRelOverview": "AI Overview card whose research loop can produce gate decisions.",
+  "demo.docsB.dcRelCallRow": "Tool-call rows representing the individual tool invocations behind decisions.",
+  "demo.docsB.dcRelRunFooter": "Run footer summarizing token spend and finish state once decisions settle.",
+  "demo.docsB.dcRelSources": "Cited sources rail where citation chips from DecisionsCard jump via onCite.",
+  "demo.docsB.dcExCalibratedTitle": "Calibrated gate items with real thresholds",
+  "demo.docsB.dcExCalibratedWhy":
+    'Two items with view.items score/threshold/status render role="meter" bars with data-threshold-marker ticks and pass/warn colors (2 items stay under cap 4).',
+  "demo.docsB.dcExNoThresholdTitle": "No fabricated threshold when omitted",
+  "demo.docsB.dcExNoThresholdWhy":
+    "Items with scores but no threshold omit data-threshold-marker entirely (threshold never defaults to 0.5) — pass prop threshold only from real config.",
+  "demo.docsB.arfWhen":
+    "AiRunFooter is the AI-domain adapter from wire run fields (finish, model, AiUsage, haltReason, tokensPerSecond) onto the family UsageFooter row — it maps protocol vocabulary to localized labels, glyphs and outcome tones.",
+  "demo.docsB.arfVarFinish":
+    "finish outcomes: stop → ok, length → warn, content_filter / refusal → danger, tool_calls → neutral, any other non-stop non-empty string → warn with reason.",
+  "demo.docsB.arfVarHalt":
+    "haltReason (e.g. stalled / time_budget / round_budget / loop_detected) becomes a warning Flag guard note with full detail in Tooltip — never silently swallowed even when finish is stop.",
+  "demo.docsB.arfPropFinish":
+    'Finish reason string from wire (e.g. "stop", "length", "content_filter", "refusal", "tool_calls", or other non-stop reason → warning outcome).',
+  "demo.docsB.arfPropModel":
+    "Model name string rendered in UsageFooter's soft model pill (BrainCircuit icon + model title tooltip) when truthy.",
+  "demo.docsB.arfPropUsage":
+    "Consolidated AiUsage object (required keys input, output, thoughts, cached, cache_write plus optional research/write/gates/rerank/decision/embedding buckets). Drives the token segment clusters.",
+  "demo.docsB.arfPropTps":
+    'Pure-generation output throughput (output tokens / generation window seconds) rendered as "N tok/s" — appended ONLY when tokensPerSecond > 0 (0 or negative values are omitted).',
+  "demo.docsB.arfPropHalt":
+    "Machine halt reason key (stalled / time_budget / round_budget / loop_detected family) mapped via haltLabelText (short inline label) and haltReasonText (Tooltip detail) with Flag icon in text-warning.",
+  "demo.docsB.arfTypesUsage":
+    "AiUsage core shape: input and output are total token figures; cached renders with hit-rate % = Math.min(100, round(cached/input*100)) only when input truthy; thoughts/cache_write/buckets render only when truthy.",
+  "demo.docsB.arfInheritClass":
+    "AiRunFooterProps has NO className prop (all five props are data fields). UsageFooter outer row is full-width min-w-0 with zjs-print-hide.",
+  "demo.docsB.arfBehNull":
+    "Returns null when !finish && !usage && !model && !haltReason — all four absent/falsy means nothing renders, EVEN IF tokensPerSecond is supplied alone (pass model, usage, finish or haltReason for tokensPerSecond to appear).",
+  "demo.docsB.arfBehSegments":
+    "Usage segment order built when usage truthy: input (ArrowUp + formatTokens), output (ArrowDown + formatTokens), thoughts (Brain, if truthy), cached (Database + formatTokens(cached) plus (X%) when usage.input truthy — hit rate denominator is total input alone), cache_write (DatabaseZap, if truthy), rerank (ArrowUpDown tokens), decision (Scale tokens plus +output suffix when decision.output truthy), embedding (Network tokens); then tokensPerSecond segment when > 0. Every segment label comes from package i18n via asAiTranslate(useZjT()).",
+  "demo.docsB.arfBehAdapterOnly":
+    "AiRunFooter owns NO presentation markup of its own — it builds { model, segments, halt, outcome } and delegates 100% to <UsageFooter .../> (so overflow scrolling, Tooltip wrapping and zjs-print-hide all live in one shared row component).",
+  "demo.docsB.arfRelUsageFooter": "The family UsageFooter row AiRunFooter delegates all rendering to.",
+  "demo.docsB.arfRelOverview": "OverviewCard embeds AiRunFooter on phase done when trailing meta exists.",
+  "demo.docsB.arfRelRunHeader": "RunHeader header family for the run above a run footer.",
+  "demo.docsB.arfExFinishTitle": "Settled stop with throughput vs length truncation",
+  "demo.docsB.arfExFinishWhy":
+    'Complete AiUsage objects (thoughts/cached/cache_write keys included) produce token segments plus "38.4 tok/s" on the stop row and warn outcome on length.',
+  "demo.docsB.arfExHaltTitle": "Guard haltReason beside stop finish",
+  "demo.docsB.arfExHaltWhy":
+    'haltReason="time_budget" adds the warning guard Flag label (full sentence in Tooltip) even though finish is stop, proving halt notes never get swallowed.',
+  "demo.docsB.tpWhen":
+    "ThinkPane is the machine-voice reasoning pane shared by chat ThinkBlock and AI ThinkScroll — jitter-buffered smooth reveal, tail-follow that yields to reader scroll, live fade mask/caret and a hover-reveal CopyButton.",
+  "demo.docsB.tpVarLive":
+    "active={true}: aria-busy=true on pane, live fade mask (zjs-think-live-mask), slim caret (.zj-think-caret) and tail-follow enabled when autoScroll is true.",
+  "demo.docsB.tpVarSettled":
+    "active={false}: settle mode — useStreamReveal drains remaining jitter buffer to final text, no caret and no live mask, aria-busy omitted.",
+  "demo.docsB.tpVarMd":
+    "markdown={false} (default) renders plain pre-wrap text; markdown={true} renders StreamingBlocks (rich markdown reasoning) while CopyButton still copies raw trimmed text.",
+  "demo.docsB.tpPropActive":
+    "True while the reasoning stream is still growing — controls aria-busy, live mask, caret, smooth-reveal settle flag and tail-follow.",
+  "demo.docsB.tpPropText":
+    "Reasoning text string. Trimmed internally (const trimmed = text.trim()) — smooth reveal, copy payload and empty check all operate on trimmed text.",
+  "demo.docsB.tpPropMaxH":
+    'Tailwind max-height utility class on the scroll pane (default "max-h-40", ZJSearch ThinkScroll tier) — pass Tailwind max-h-* classes, not px values.',
+  "demo.docsB.tpPropAutoScroll":
+    "Tail-follow gate (default true): pane tail-follows only when active && autoScroll are both true via useTailFollow (which yields once reader scrolls away from bottom).",
+  "demo.docsB.tpPropMarkdown":
+    "Parse reasoning text as markdown via StreamingBlocks (default false = plain text). Adds whitespace-normal overriding READ_PANE whitespace-pre-wrap.",
+  "demo.docsB.tpPropMdComp":
+    "Component overrides map for markdown renderer (same mapping shape as answer body — citations, links, tables, code) forwarded to StreamingBlocks components.",
+  "demo.docsB.tpPropTransformMd":
+    "Pre-render transform (text: string) => string applied to smoothed text before StreamingBlocks (e.g. citation link rewriting); CopyButton still copies raw untransformed trimmed text.",
+  "demo.docsB.tpPropRenderText":
+    "Custom rich renderer (text: string) => ReactNode for smoothed text — takes precedence over BOTH markdown and default plain rendering (renderText ? renderText(smooth) : markdown ? ... : smooth).",
+  "demo.docsB.tpInheritClass":
+    'className merges onto the outer relative wrapper <div className={cn("group/think relative min-w-0", className)}>, not the scroll pane itself.',
+  "demo.docsB.tpBehReveal":
+    'Smooth reveal pipeline: smooth = useStreamReveal(trimmed, !active, "balanced") — while active it jitters/releases buffered chunks with bounded lag ("balanced" preset); when !active second argument immediate=true settles. settled = !active && smooth === trimmed is passed to StreamingBlocks so markdown incremental blocks freeze only once settled.',
+  "demo.docsB.tpBehCopy":
+    'CopyButton renders ONLY when trimmed is non-empty (empty text mounts zero copy button): absolute end-2 top-2 size-7 rounded-lg bg-surface/90 corner chip with value={trimmed}, label={t("copy")}. Hidden by opacity-0 and revealed on group-hover/think (named group/think scope, so outer groups never reveal it), group-focus-within/think or focus-visible.',
+  "demo.docsB.tpBehPaneClasses":
+    'Scroll pane classes merge cn(READ_PANE, "overflow-y-auto overscroll-contain ps-3 text-ink-3", markdown && "whitespace-normal", maxHeightClassName, active && "zjs-think-live-mask") with dir="auto" on the pane div — text defaults to ink-3 (quieter than answer ink) on READ_PANE ground.',
+  "demo.docsB.tpMatSummary":
+    "ThinkPane shares the family machine-voice READ_PANE ground (bg-surface-2/50, 12px text, pe-10 copy clearance) with muted ink-3 text so reasoning visibly recedes behind the answer prose.",
+  "demo.docsB.tpMatRead":
+    "READ_PANE base box plus ThinkPane overrides (ps-3 text-ink-3, overflow-y-auto overscroll-contain and maxHeightClassName).",
+  "demo.docsB.tpMatFrag":
+    "READ_PANE is imported by ThinkPane.tsx from src/styles/fragments.ts — same fragment as DebugPane.",
+  "demo.docsB.tpRelRunHeader":
+    "Process fold shell (RunProcess) for multi-step research where ThinkPane shows reasoning inside folds.",
+  "demo.docsB.tpRelOverview": "OverviewCard splits stream text into think preview/pane and answer body internally.",
+  "demo.docsB.tpRelDebugPane": "DebugPane for raw tool arguments/JSON on the same READ_PANE ground with ltr defaults.",
+  "demo.docsB.tpExTitle": "Settled plain-text reasoning pane",
+  "demo.docsB.tpExWhy":
+    "active={false} settled text with a tighter maxHeightClassName cap — plain pre-wrap output with corner CopyButton and no live caret.",
+  "demo.docsB.crWhen":
+    "CallRow is the shared tool-call row skeleton: status mark + tool icon, truncating label, right-aligned metric/timing mono cluster, fold disclosure and an optional adjacent debug BUG chip. CallResults/DebugArgs/DebugFeed complete the wire result surfaces on this page.",
+  "demo.docsB.crVarExpandable":
+    "expandable = Boolean(children) && Boolean(onToggle): ONLY when BOTH children and onToggle exist does CallRow render a Button with aria-expanded + chevron and a Collapse body — otherwise a plain non-button div (never a dead button).",
+  "demo.docsB.crVarStatus":
+    "status: pending (shimmer label when motion allowed), ok, approval, interrupted, duplicate, error (danger text and default failed tail when metric omitted).",
+  "demo.docsB.crVarDebug":
+    "debuggable reveals an IconButton bug chip beside (never inside) the fold toggle; debugContent sits in its own Collapse independent of the body fold.",
+  "demo.docsB.crPropStatus":
+    'CallRowStatus union: "pending" | "ok" | "approval" | "interrupted" | "duplicate" | "error".',
+  "demo.docsB.crPropIcon":
+    'Tool\'s own glyph as ReactNode (e.g. <Search className="size-3.5 shrink-0" />) rendered right after CallStatusIcon (unlike RunHeader, CallRow icon is a node, not a component type).',
+  "demo.docsB.crPropLabel":
+    'Human tool summary label (ReactNode, required) — wrapped in min-w-0 flex-1 truncate text-start dir="auto" span (and SHIMMER_TEXT span when status === "pending" && motionAllowed).',
+  "demo.docsB.crPropMetric":
+    'Right-aligned result metric string ("12 hits", "128×212"). Explicit metric overrides default settled status tail (metric ?? settledText).',
+  "demo.docsB.crPropMs":
+    "Call wall time in milliseconds, formatted via formatMs and shown in a min-w-[3.75rem] text-end mono span (with a · separator when rowMetric present).",
+  "demo.docsB.crPropOpen":
+    "Body fold open flag (default false) — controls body Collapse open, chevron rotate-180 and row aria-expanded.",
+  "demo.docsB.crPropOnToggle":
+    "Toggle callback for body fold — REQUIRED together with children to make row expandable (row omits expandable button without it).",
+  "demo.docsB.crPropChildren":
+    "Rendered result body content inside body Collapse (only when expandable — needs onToggle too).",
+  "demo.docsB.crPropDebuggable":
+    "Reveals the BUG debug IconButton (default false) — chip renders whenever debuggable is true regardless of expandability.",
+  "demo.docsB.crPropDebugOpen":
+    "Debug panes visibility flag (default false) — sets debug IconButton active state and debugContent Collapse open.",
+  "demo.docsB.crPropOnToggleDebug": "Callback for debug IconButton click (pass onToggleDebug to open/close debugOpen).",
+  "demo.docsB.crPropDebugContent":
+    "Debug panes node rendered inside debug Collapse — sits BESIDE the body fold (outside header row), never inside the toggle button.",
+  "demo.docsB.crPropLabels":
+    "Optional CallRowLabels overrides: debug, interrupted, duplicate, approval, failed — omitted fields fall back to built-in run.* catalog via useZjT().",
+  "demo.docsB.crInheritClass":
+    "className lands on CallRow's outer root <div className={className}> (wrapping header row, debug Collapse and body Collapse).",
+  "demo.docsB.crBehMetricTail":
+    'Default settled tail labels when metric omitted: interrupted → labels.interrupted (t("run.settled.interrupted")), duplicate → labels.duplicate, approval → labels.approval, error → labels.failed (t("run.settled.failed")); ok/pending have undefined settled tail. Right metric cluster text color is text-danger on status === "error" (even for explicit metric and ms!) else text-ink-2/text-ink-3.',
+  "demo.docsB.crBehStructure":
+    'Header row container has min-h-6 w-full animate-fade-in items-center gap-1.5 px-1 text-xs and base text color (status === "error" ? "text-danger" : "text-ink-3"). Non-expandable rows render rowInner in a plain <div className="flex min-w-0 flex-1 items-center gap-1.5"> (no dead button and no chevron, though an aria-hidden size-6 spacer keeps alignment); expandable rows wrap rowInner in Button variant="bare" aria-expanded={open}. debugIconButton uses label L.debug (t("run.debug")) and icon Bug size-3.',
+  "demo.docsB.crBehCollapses":
+    "Both debugContent and body Collapse use Collapse WITHOUT unmountAfterHide (default false) — once opened they stay mounted folded (0fr/inert/aria-hidden) preserving inner component state. Open chevron adds rotate-180 with transition-transform dur-base.",
+  "demo.docsB.crBehCompanions":
+    'Companion exports on this page: CallResults (from ./ai, props { results: AiSearchSource[]; more?: AiSearchResultMore[]; head?: ReactNode[] } with more/head defaulting to []) maps source results into shared result cells/grids (more items are display-only without [n] numbering; head inserts leading nodes like infobox lane). DebugArgs ({ rawArgs }) is a thin DebugPane with label t("ai.debug.args") (ltr default, max-h-40); DebugFeed ({ feed, error = false }) renders DebugPane dir="auto" maxH="max-h-40" with label error ? t("ai.debug.error") : t("ai.debug.feed") — summary feeds are never mislabeled as raw ground truth (CallDebugPanes gives raw call.raw max-h-96). ReadMarkdown renders Markdown with foldBrokenLinkText in a READ_PANE wrapper (props { text: string; className?: string }).',
+  "demo.docsB.crMatSummary":
+    "CallRow keeps chrome minimal on open run paper: bare buttons, compact 12–13px mono timing tokens, semantic status icons and SHIMMER_TEXT only on pending labels when motion is allowed (never shimmer under reduced motion).",
+  "demo.docsB.crMatShimmer":
+    'SHIMMER_TEXT = "zjs-shimmer-text" — the family streaming shimmer text class gated by motionAllowed.',
+  "demo.docsB.crMatFrag":
+    "SHIMMER_TEXT is imported by CallRow.tsx from fragments.ts; Button and IconButton atoms own row interactivity skins.",
+  "demo.docsB.crRelRunHeader": "Run header and process fold that group CallRow timelines.",
+  "demo.docsB.crRelDebugPane": "DebugPane atom underlying debugContent args/feed panes.",
+  "demo.docsB.crRelDecisions": "Decision/referee card for gate judgments produced around tool calls.",
+  "demo.docsB.crRelSources": "Full sources rail for all cited search sources from tool calls.",
+  "demo.docsB.crExTitle": "Expandable ok row and pending non-expandable row",
+  "demo.docsB.crExWhy":
+    "First CallRow passes children + onToggle so it renders a real aria-expanded button with open body; second omits them so it stays a non-button row.",
+  "demo.docsB.asWhen":
+    "AiSearchSources is the run rail's cited-source list — cited/crawled/all filter chips, cap-4 expandable source cards on a container-query grid, citation-locate protection and structured direct-answer lanes.",
+  "demo.docsB.asVarFilter":
+    "Filter chips: cited (default initial filter), crawled and all — each chip shows its count and active chip wears CHIP_OUTLINE_SM_ACTIVE.",
+  "demo.docsB.asVarCitedAttr":
+    "Cited marking uses data attributes (data-ai-cited + data-ai-n), and the dashed cited outline is drawn by host CSS on [data-ai-cited] — package emits the hook attributes.",
+  "demo.docsB.asVarAnswer":
+    'Direct-answer sources (kind === "answer") render DirectAnswerCard panel itself as the card (no duplicate raw title above widget), using answers map entry or text fallback.',
+  "demo.docsB.asPropSources":
+    "Sources array AiSearchSource[] (required fields n, runNo, round, callId, title, url, netloc, favicon). Rendered in the array order given — host normally passes ascending [n] order so answer [n] chips index this list. Empty sources returns null.",
+  "demo.docsB.asPropCited":
+    "Set of [n] numbers cited by the answer (Set<number>, required) — marks cards with data-ai-cited and counts citedCount for filter chip.",
+  "demo.docsB.asPropExpanded":
+    "CONTROLLED outer card-list open state (boolean, required): controls the CapList cap-4 fold of the source rail — parent expands it on citation click and folds it again on user toggle.",
+  "demo.docsB.asPropOnToggle":
+    "Required callback (next: boolean) => void wired to CapList onToggle so host updates expanded.",
+  "demo.docsB.asPropLocate":
+    'Pending citation-locate target [n] (default null). Used ONLY to compute hidesTarget so the active filter never hides the target card (forces effective filter "all") — SourceCard does NOT receive locateN and AiSearchSources itself does NOT scroll or ring-highlight it. Host\'s scroll effect scrolls to the card once guaranteed in list.',
+  "demo.docsB.asPropOnFilter":
+    "Filter-chip click callback (() => void) called BEFORE internal setFilter(chip.id) so host clears locateN (reader's own filter choice drops forced list).",
+  "demo.docsB.asPropAnswers":
+    'Optional ReadonlyMap<number, AnswerSurfaceData> mapping source [n] to structured direct-answer lane payloads (answers?.get(source.n)); absent entry falls back to { text: source.content || source.title } for kind="answer" sources or text-line fallback for legacy records.',
+  "demo.docsB.asInheritClass":
+    'AiSearchSources props has NO className prop (root is <section aria-label={t("ai_search_sources")} className="@container mb-5"> — fixed mb-5 and @container).',
+  "demo.docsB.asBehFilterFallback":
+    'Filter resilience: local filter state defaults to "cited" (useState<SourceFilter>("cited")); filtered = sources filtered by cited.has(s.n) or s.crawled; effective filter automatically falls back to "all" whenever filter !== "all" AND (filtered.length === 0 OR hidesTarget). So a direct-answer overview citing nothing never renders an empty rail on default cited filter, and a citation locate is never eaten by an active filter.',
+  "demo.docsB.asBehRailCap":
+    'Two separate caps not to confuse: (1) outer RAIL_CAP = 4 passed to <CapList cap={RAIL_CAP} expanded={expanded} onToggle={onToggleExpanded} ...> folds source cards beyond 4 under outer controlled expanded; (2) inside each SourceCard, engine badges use their own local useCapExpand(engines.length, 1) — first engine badge shows plus a CapChip toggle for remaining engines (source score also renders as a mono Award Badge when typeof score === "number").',
+  "demo.docsB.asBehCardVariants":
+    'SourceCard adapts to source content: kind === "answer" renders DirectAnswerCard compact with #n mono trailing inside rounded-card wrapper (carrying data-ai-cited={cited || undefined} and data-ai-n={source.n}); normal links show address/favicon and ExternalLink icon for external URLs, thumbnails in aspect-video wells on wider containers (@sm:block), in-place video play (MediaEmbed) and audio playback (AudioPlayer) toggles when media URLs exist, map previews from latitude/longitude (or boundingbox center) and file extension badges. Skeleton companion AiSearchSourcesSkeleton exports matching @container RunHeader + 4-card ghost tracks for streaming placeholders.',
+  "demo.docsB.asMatSummary":
+    "AiSearchSources uses calm run-rail chrome: @container width-aware card layouts, CHIP_OUTLINE_SM filter chips, SURFACE_CELL / card paper sources and mono META metadata rows — paper content surfaces, not glass rails.",
+  "demo.docsB.asMatChip":
+    'CHIP_OUTLINE_SM family (CHIP_OUTLINE_SM_ACTIVE vs CHIP_OUTLINE_SM_IDLE) drives filter chip selected/idle faces on Button variant="bare".',
+  "demo.docsB.asMatFrag":
+    "CHIP_OUTLINE_SM, CHIP_OUTLINE_SM_ACTIVE, CHIP_OUTLINE_SM_IDLE, META_ROW_SWIPE and CHIP_META_OUTLINE are imported by AiSearchSources.tsx from fragments.ts.",
+  "demo.docsB.asRelOverview": "AI Overview card that shares source numbering and citation jumps with this rail.",
+  "demo.docsB.asRelCallRow":
+    "CallResults / CallRow inline result cells for tool calls (rail aggregates them by global [n]).",
+  "demo.docsB.asRelDecisions": "DecisionsCard whose citation chips can locate cards in this rail via onCite.",
+  "demo.docsB.asExTitle": "Default cited filter and filter counts",
+  "demo.docsB.asExWhy":
+    "With 3 sources (1 cited, 2 crawled) and cited containing only 1, initial cited filter shows just source [1] with zero-count-safe fallbacks if filter chips change.",
 } as const;
