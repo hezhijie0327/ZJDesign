@@ -1,63 +1,152 @@
 import { BareLink, Button, IconButton, Input, Kbd } from "@hezhijie0327/zjdesign";
 import { cn, EYEBROW, META } from "@hezhijie0327/zjdesign/styles";
-import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Home, RotateCcw, Search } from "lucide-react";
+import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Home, type LucideIcon, RotateCcw, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FLAT_DEMOS, GROUPS, sortDemoEntries } from "./lib/demos.ts";
-import { GROUP_ICONS } from "./lib/groupIcons.ts";
+import { type DemoEntry, FLAT_DEMOS } from "./lib/demos.ts";
+import { CATEGORY_ICONS, ROLE_ICONS } from "./lib/groupIcons.ts";
 import type { StringKey } from "./lib/i18n/en.ts";
 import { EN } from "./lib/i18n/en.ts";
 import { ZH } from "./lib/i18n/zh.ts";
 import { useT } from "./lib/i18n.tsx";
+import {
+  CATEGORY_ORDER,
+  compareRouteOrder,
+  getCategoryLabelKey,
+  getRouteCategory,
+  getRouteNavRole,
+  getRouteTags,
+  getRouteTier,
+  type PhysicalTier,
+  type TaskCategoryId,
+  TIER_LABEL_KEYS,
+} from "./lib/taxonomy.ts";
 
 export interface SidebarNavProps {
   currentRoute: string | null;
   variant: "rail" | "sheet";
+  /** Called when a route link is activated (closes mobile sheet/drawer even on same-route clicks). */
+  onNavigate?: () => void;
 }
 
-function matchesQuery(text: string, q: string): boolean {
-  return text.toLowerCase().includes(q);
+interface SidebarRouteItem {
+  routeId: string;
+  entry: DemoEntry;
+  tags: readonly string[];
+  tier: PhysicalTier | undefined;
+  category: TaskCategoryId;
 }
 
-export function SidebarNav({ currentRoute, variant }: SidebarNavProps) {
-  const { t, lang } = useT();
+interface SidebarSection {
+  key: string;
+  icon: LucideIcon;
+  labelKey: StringKey;
+  items: SidebarRouteItem[];
+}
+
+const FLAT_SIDEBAR_ITEMS: readonly SidebarRouteItem[] = FLAT_DEMOS.map(({ entry, route }) => ({
+  routeId: route,
+  entry,
+  tags: getRouteTags(route),
+  tier: getRouteTier(route, entry.components),
+  category: getRouteCategory(route) ?? "general",
+}));
+
+// 10 category accordions (navRole=component) + Design Token section + Skills section:
+// every one of the 266 routes lives in exactly ONE section.
+const SIDEBAR_SECTIONS: readonly SidebarSection[] = [
+  ...CATEGORY_ORDER.map(
+    (cat): SidebarSection => ({
+      key: `cat:${cat}`,
+      icon: CATEGORY_ICONS[cat],
+      labelKey: getCategoryLabelKey(cat),
+      items: FLAT_SIDEBAR_ITEMS.filter((i) => i.category === cat && getRouteNavRole(i.routeId) === "component").sort(
+        (a, b) => compareRouteOrder(a.routeId, b.routeId),
+      ),
+    }),
+  ),
+  {
+    key: "role:design-token",
+    icon: ROLE_ICONS["design-token"],
+    labelKey: "navRole.designToken",
+    items: FLAT_SIDEBAR_ITEMS.filter((i) => getRouteNavRole(i.routeId) === "design-token").sort((a, b) =>
+      compareRouteOrder(a.routeId, b.routeId),
+    ),
+  },
+  {
+    key: "role:skill",
+    icon: ROLE_ICONS.skill,
+    labelKey: "navRole.skill",
+    items: FLAT_SIDEBAR_ITEMS.filter((i) => getRouteNavRole(i.routeId) === "skill").sort((a, b) =>
+      compareRouteOrder(a.routeId, b.routeId),
+    ),
+  },
+];
+
+function activeSectionKeyForRoute(currentRoute: string | null): string | null {
+  if (!currentRoute) return null;
+  const role = getRouteNavRole(currentRoute);
+  if (role !== "component") return `role:${role}`;
+  const cat = getRouteCategory(currentRoute);
+  return cat ? `cat:${cat}` : null;
+}
+
+export function SidebarNav({ currentRoute, variant, onNavigate }: SidebarNavProps) {
+  const { t } = useT();
   const [query, setQuery] = useState("");
-  const currentGroupId = useMemo(() => {
-    const found = FLAT_DEMOS.find((d) => d.route === currentRoute);
-    return found?.group.id ?? null;
-  }, [currentRoute]);
-  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(() => new Set(currentGroupId ? [currentGroupId] : []));
+  const activeKey = activeSectionKeyForRoute(currentRoute);
+
+  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(() => new Set(activeKey ? [activeKey] : []));
   const activeLinkRef = useRef<HTMLLIElement>(null);
 
-  // Accordion rhythm on navigation: the active group is open and scrolled into view.
+  // Open the active section without wiping manually expanded/collapsed sections.
   useEffect(() => {
-    setOpenIds(currentGroupId ? new Set([currentGroupId]) : new Set());
-  }, [currentGroupId]);
+    if (!activeKey) return;
+    setOpenIds((prev) => {
+      if (prev.has(activeKey)) return prev;
+      const next = new Set(prev);
+      next.add(activeKey);
+      return next;
+    });
+  }, [activeKey]);
+
   useEffect(() => {
     activeLinkRef.current?.scrollIntoView({ block: "nearest" });
   }, []);
 
   const groupsWithMatches = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return GROUPS.map((group) => {
-      const demos = group.demos.filter((d) => {
+    return SIDEBAR_SECTIONS.map((section) => {
+      const items = section.items.filter((item) => {
         if (!q) return true;
         const hay = [
-          d.title,
-          t(d.titleKey),
-          EN[d.titleKey as StringKey] ?? "",
-          ZH[d.titleKey as StringKey] ?? "",
-          ...(d.components ?? []),
+          item.entry.title,
+          t(item.entry.titleKey),
+          EN[item.entry.titleKey as StringKey] ?? "",
+          ZH[item.entry.titleKey as StringKey] ?? "",
+          t(item.entry.descKey),
+          ...(item.entry.components ?? []),
+          ...item.tags,
+          item.tier ? t(TIER_LABEL_KEYS[item.tier]) : "",
+          t(section.labelKey),
         ].join(" ");
-        return matchesQuery(hay, q);
+        return hay.toLowerCase().includes(q);
       });
-      return { group, demos: sortDemoEntries(demos, (d) => t(d.titleKey), lang) };
-    }).filter((g) => g.demos.length > 0);
-  }, [query, t, lang]);
+      return { section, items };
+    }).filter((g) => g.items.length > 0);
+  }, [query, t]);
 
-  const matchCount = groupsWithMatches.reduce((sum, g) => sum + g.demos.length, 0);
-  const allOpen = GROUPS.every((g) => openIds.has(g.id));
+  const matchCount = groupsWithMatches.reduce((sum, g) => sum + g.items.length, 0);
+  const allOpen = groupsWithMatches.length > 0 && groupsWithMatches.every((g) => openIds.has(g.section.key));
   const toggleAll = () => {
-    setOpenIds(allOpen ? new Set() : new Set(GROUPS.map((g) => g.id)));
+    setOpenIds(allOpen ? new Set() : new Set(groupsWithMatches.map((g) => g.section.key)));
+  };
+  const toggleSection = (key: string) => {
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
   };
 
   return (
@@ -79,7 +168,9 @@ export function SidebarNav({ currentRoute, variant }: SidebarNavProps) {
         />
         <div className="flex items-center justify-between gap-2 px-1">
           <p className={META}>
-            {query.trim() ? t("ui.matchCount", { n: matchCount }) : t("ui.groupCount", { n: GROUPS.length })}
+            {query.trim()
+              ? t("ui.matchCount", { n: matchCount })
+              : t("ui.routeCount", { n: FLAT_SIDEBAR_ITEMS.length })}
           </p>
           <Button onClick={toggleAll} size="sm" variant="ghost">
             {allOpen ? (
@@ -102,6 +193,7 @@ export function SidebarNav({ currentRoute, variant }: SidebarNavProps) {
                 currentRoute === null ? "bg-accent-soft text-accent" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
               )}
               href="#/"
+              onClick={() => onNavigate?.()}
             >
               <Home aria-hidden="true" className="size-4" />
               {t("nav.home")}
@@ -115,25 +207,18 @@ export function SidebarNav({ currentRoute, variant }: SidebarNavProps) {
           </p>
         ) : null}
 
-        {groupsWithMatches.map(({ group, demos }) => {
-          const open = query.trim() !== "" || openIds.has(group.id);
-          const Icon = GROUP_ICONS[group.id];
+        {groupsWithMatches.map(({ section, items }) => {
+          const Icon = section.icon;
+          const open = query.trim() !== "" || openIds.has(section.key);
           return (
-            <div className="mb-1.5" key={group.id}>
+            <div className="mb-1.5" key={section.key}>
               <Button
                 aria-expanded={open}
                 className={cn(
                   "w-full justify-start rounded-field px-2.5 font-medium",
-                  group.id === currentGroupId && "text-accent",
+                  section.key === activeKey && "text-accent",
                 )}
-                onClick={() =>
-                  setOpenIds((prev) => {
-                    const next = new Set(prev);
-                    if (next.has(group.id)) next.delete(group.id);
-                    else next.add(group.id);
-                    return next;
-                  })
-                }
+                onClick={() => toggleSection(section.key)}
                 size="sm"
                 variant="ghost"
               >
@@ -141,18 +226,17 @@ export function SidebarNav({ currentRoute, variant }: SidebarNavProps) {
                   aria-hidden="true"
                   className={cn("size-3.5 shrink-0 text-ink-3 transition-transform dur-fast", open && "rotate-90")}
                 />
-                {Icon ? <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-3" /> : null}
-                <span className="min-w-0 flex-1 truncate text-left">{t(group.nameKey)}</span>
-                <span className="ml-auto font-mono text-xs font-normal text-ink-3">{demos.length}</span>
+                <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
+                <span className="min-w-0 flex-1 truncate text-left">{t(section.labelKey)}</span>
+                <span className="ml-auto font-mono text-xs font-normal text-ink-3">{items.length}</span>
               </Button>
 
               {open ? (
-                <ul className="mt-0.5 space-y-0.5 border-l border-line/80 pl-3 ml-3.5">
-                  {demos.map((demo) => {
-                    const fullRoute = `${group.id}/${demo.id}`;
-                    const active = currentRoute === fullRoute;
+                <ul className="ml-3.5 mt-0.5 space-y-0.5 border-l border-line/80 pl-3">
+                  {items.map((item) => {
+                    const active = currentRoute === item.routeId;
                     return (
-                      <li key={demo.id} ref={active ? activeLinkRef : undefined}>
+                      <li key={item.routeId} ref={active ? activeLinkRef : undefined}>
                         <BareLink
                           ariaCurrent={active ? "page" : undefined}
                           className={cn(
@@ -161,10 +245,15 @@ export function SidebarNav({ currentRoute, variant }: SidebarNavProps) {
                               ? "bg-accent-soft font-medium text-accent"
                               : "text-ink-2 hover:bg-surface-2 hover:text-ink",
                           )}
-                          href={`#/${fullRoute}`}
-                          title={demo.title === t(demo.titleKey) ? demo.title : `${t(demo.titleKey)} · ${demo.title}`}
+                          href={`#/${item.routeId}`}
+                          onClick={() => onNavigate?.()}
+                          title={
+                            item.entry.title === t(item.entry.titleKey)
+                              ? item.entry.title
+                              : `${t(item.entry.titleKey)} · ${item.entry.title}`
+                          }
                         >
-                          {t(demo.titleKey)}
+                          {t(item.entry.titleKey)}
                         </BareLink>
                       </li>
                     );

@@ -1,7 +1,9 @@
 import {
+  Badge,
   BareLink,
   Button,
   CopyButton,
+  Drawer,
   IconButton,
   InstallAppButton,
   Kbd,
@@ -17,17 +19,29 @@ import {
   ThemeToggle,
 } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
-import { type ThemeStyle, useTheme } from "@hezhijie0327/zjdesign/hooks";
+import { type ThemeStyle, usePointerSheen, useTheme } from "@hezhijie0327/zjdesign/hooks";
 import { AppShell, PageFrame } from "@hezhijie0327/zjdesign/layout";
-import { CARD, CHIP, cn, EYEBROW, META } from "@hezhijie0327/zjdesign/styles";
-import { ChevronRight, RotateCcw, Search } from "lucide-react";
+import { CARD, CHIP, cn, EYEBROW, META, SEARCH_TRIGGER } from "@hezhijie0327/zjdesign/styles";
+import { ChevronRight, ListTree, RotateCcw, Search } from "lucide-react";
 import { Component, lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from "react";
 import { ComponentDirectoryPage } from "./ComponentDirectory.tsx";
+import { DesignTokenHub } from "./DesignTokenHub.tsx";
 import { HomePage } from "./HomePage.tsx";
-import { FLAT_DEMOS, GROUPS, resolveRoute, sortDemoEntries } from "./lib/demos.ts";
-import { EN } from "./lib/i18n/en.ts";
+import { FLAT_DEMOS, resolveRoute } from "./lib/demos.ts";
+import { EN, type StringKey } from "./lib/i18n/en.ts";
 import { ZH } from "./lib/i18n/zh.ts";
 import { useT } from "./lib/i18n.tsx";
+import {
+  buildDirectoryHref,
+  compareNavRouteOrder,
+  getCategoryLabelKey,
+  getRouteCategory,
+  getRouteNavRole,
+  getRouteTags,
+  getRouteTier,
+  TASK_CATEGORIES,
+  TIER_LABEL_KEYS,
+} from "./lib/taxonomy.ts";
 import { SidebarNav } from "./SidebarNav.tsx";
 
 const LazyCommandPalette = lazy(() => import("@hezhijie0327/zjdesign").then((m) => ({ default: m.CommandPalette })));
@@ -65,7 +79,11 @@ function useHashRoute(): string {
   return route;
 }
 
-const groupIndex = (id: string) => String(GROUPS.findIndex((g) => g.id === id) + 1).padStart(2, "0");
+const NAV_ROLE_LABEL_KEY: Record<"component" | "design-token" | "skill", StringKey> = {
+  component: "navRole.component",
+  "design-token": "navRole.designToken",
+  skill: "navRole.skill",
+};
 
 /** Per-demo error boundary: a broken specimen never takes down the shell or sidebar.
  *  Remounted per route + nonce so navigation or the reset button always retries cleanly. */
@@ -128,9 +146,35 @@ function SiteNavHashLink({ href, className, children, ariaCurrent, ariaLabel, ti
   );
 }
 
+/** Mobile component tree trigger + Drawer with SidebarNav sheet. Keyed by route in App so route changes reset open state. */
+function MobileComponentTree({ currentRoute, categoryHref }: { currentRoute: string; categoryHref: string }) {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  const category = getRouteCategory(currentRoute) ?? "general";
+  return (
+    <>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 lg:hidden">
+        <Button aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(true)} size="sm" variant="outline">
+          <ListTree aria-hidden="true" className="size-4" />
+          <span>{t("ui.componentTree")}</span>
+        </Button>
+        <BareLink className="truncate text-xs font-medium text-accent hover:underline" href={categoryHref}>
+          {t(getCategoryLabelKey(category))}
+        </BareLink>
+      </div>
+      <Drawer className="max-w-xs" onClose={() => setOpen(false)} open={open} title={t("ui.componentTree")}>
+        <div id="mobile-component-tree-panel">
+          <SidebarNav currentRoute={currentRoute} onNavigate={() => setOpen(false)} variant="sheet" />
+        </div>
+      </Drawer>
+    </>
+  );
+}
+
 export function App() {
   const { t, pref, lang, setPref, cycle: langCycle } = useT();
   const { style: themeStyle, setStyle: setThemeStyle, cycle: themeCycle } = useTheme();
+  const searchSheen = usePointerSheen<HTMLButtonElement>();
   const route = useHashRoute();
 
   const [searchOpen, setSearchOpen] = useState(false);
@@ -142,19 +186,17 @@ export function App() {
   const [demoNonce, setDemoNonce] = useState(0);
 
   const isCatalogRoute = (route.split("?")[0] ?? "").replace(/\/+$/, "") === "components";
-  const current = isCatalogRoute ? null : resolveRoute(route);
+  const isTokensHubRoute = (route.split("?")[0] ?? "").replace(/\/+$/, "") === "tokens";
+  const current = isCatalogRoute || isTokensHubRoute ? null : resolveRoute(route);
   const currentRoute = current ? `${current.group.id}/${current.entry.id}` : null;
-  const isHomeRoute = !current && !isCatalogRoute;
+  const isHomeRoute = !current && !isCatalogRoute && !isTokensHubRoute;
+
   const orderedDemos = useMemo(
     () =>
-      GROUPS.flatMap((group) =>
-        sortDemoEntries(group.demos, (entry) => t(entry.titleKey), lang).map((entry) => ({
-          group,
-          entry,
-          route: `${group.id}/${entry.id}`,
-        })),
+      FLAT_DEMOS.map(({ group, entry, route: r }) => ({ group, entry, route: r })).sort((a, b) =>
+        compareNavRouteOrder(a.route, b.route),
       ),
-    [t, lang],
+    [],
   );
   const flatIndex = orderedDemos.findIndex((d) => d.route === currentRoute);
   const prevDemo = flatIndex > 0 ? orderedDemos[flatIndex - 1] : undefined;
@@ -170,25 +212,36 @@ export function App() {
     return undefined;
   }, [route]);
 
-  // Cross-language, cross-component search index for CommandPalette.
+  // Cross-language, cross-component search index for CommandPalette (pure metadata, never loads demo chunks).
   const paletteItems = useMemo(
     () =>
-      FLAT_DEMOS.map(({ group, entry, route: r }) => ({
-        badge: t(group.nameKey),
-        description: t(entry.descKey),
-        id: r,
-        tags: [
-          ...new Set(
-            [
-              entry.title,
-              EN[entry.titleKey],
-              ZH[entry.titleKey],
-              ...(entry.components ?? []).map(tokenDisplayName),
-            ].filter((s): s is string => Boolean(s) && s !== t(entry.titleKey)),
-          ),
-        ],
-        title: t(entry.titleKey),
-      })),
+      FLAT_DEMOS.map(({ entry, route: r }) => {
+        const cat = getRouteCategory(r) ?? "general";
+        const catKey = getCategoryLabelKey(cat);
+        const tier = getRouteTier(r, entry.components);
+        return {
+          badge: t(catKey),
+          description: t(entry.descKey),
+          id: r,
+          tags: [
+            ...new Set(
+              [
+                entry.title,
+                EN[entry.titleKey],
+                ZH[entry.titleKey],
+                t(catKey),
+                EN[catKey],
+                ZH[catKey],
+                tier ?? "",
+                getRouteNavRole(r) !== "component" ? t(NAV_ROLE_LABEL_KEY[getRouteNavRole(r)]) : "",
+                ...getRouteTags(r),
+                ...(entry.components ?? []).map(tokenDisplayName),
+              ].filter((s): s is string => Boolean(s) && s !== t(entry.titleKey)),
+            ),
+          ],
+          title: t(entry.titleKey),
+        };
+      }),
     [t],
   );
 
@@ -198,28 +251,25 @@ export function App() {
   const importSpecifier = (subpath?: string) =>
     !subpath || subpath === "." ? "@hezhijie0327/zjdesign" : `@hezhijie0327/zjdesign/${subpath.replace(/^\.\//, "")}`;
 
-  const sectionSet = new Set(["tokens", "paper", "ai", "i18n"]);
-  const componentsActive = isCatalogRoute || (current !== null && !sectionSet.has(current.group.id));
+  const designTokenActive =
+    isTokensHubRoute || (currentRoute !== null && getRouteNavRole(currentRoute) === "design-token");
   const siteNavItems = [
     { href: "#/", label: t("nav.home"), active: isHomeRoute },
-    { href: "#/components", label: t("nav.components"), active: componentsActive },
-    {
-      href: "#/tokens/palette",
-      label: t("nav.tokens"),
-      active: current?.group.id === "tokens",
-    },
-    {
-      href: "#/paper/tape",
-      label: t("nav.paper"),
-      active: current?.group.id === "paper",
-    },
-    { href: "#/ai/chat-kit", label: t("nav.ai"), active: current?.group.id === "ai" },
-    {
-      href: "#/i18n/lab",
-      label: t("nav.i18n"),
-      active: current?.group.id === "i18n",
-    },
+    { href: "#/tokens", label: t("nav.tokens"), active: designTokenActive },
+    { href: "#/components", label: t("nav.components"), active: !isHomeRoute && !designTokenActive },
   ];
+
+  const currentCategory = currentRoute ? getRouteCategory(currentRoute) : undefined;
+  const currentCategoryLabelKey = getCategoryLabelKey(currentCategory ?? "general");
+  const currentCategoryIndex = currentCategory
+    ? Math.max(1, TASK_CATEGORIES.findIndex((c) => c.id === currentCategory) + 1)
+    : 1;
+  const currentTier = currentRoute ? getRouteTier(currentRoute, current?.entry.components) : undefined;
+  const currentNavRole = currentRoute ? getRouteNavRole(currentRoute) : "component";
+  const categoryDirectoryHref = buildDirectoryHref({
+    category: currentCategory ?? null,
+    role: currentNavRole,
+  });
   return (
     <AppShell
       backToTopLabel
@@ -227,12 +277,14 @@ export function App() {
         <SiteNav
           actions={
             <>
-              <button
+              <Button
                 aria-label={t("search.title")}
-                className="inline-flex size-9 shrink-0 items-center justify-center gap-2 rounded-full text-ink-2 transition-all dur-base ease-spring hover:bg-surface-2 hover:text-ink active:scale-[0.975] active:dur-press xl:w-auto xl:border xl:border-line xl:bg-surface xl:px-3.5 xl:shadow-card xl:hover:border-accent-strong/40 xl:hover:text-ink xl:hover:shadow-pop"
+                className={cn(SEARCH_TRIGGER, "w-9 shrink-0 justify-center px-0 xl:w-auto xl:px-3.5")}
                 onClick={() => setSearchOpen(true)}
+                onPointerLeave={searchSheen.onPointerLeave}
+                onPointerMove={searchSheen.onPointerMove}
                 title={t("search.title")}
-                type="button"
+                variant="bare"
               >
                 <Search aria-hidden="true" className="size-4 shrink-0" />
                 <span className="hidden xl:inline">{t("search.title")}</span>
@@ -244,7 +296,7 @@ export function App() {
                   <Kbd>{IS_MAC ? "⌘" : "Ctrl"}</Kbd>
                   <Kbd>K</Kbd>
                 </span>
-              </button>
+              </Button>
               <InstallAppButton />
               <ThemeToggle variant="dynamic" />
               <LanguageToggle label={langLabel} onClick={langCycle} />
@@ -265,17 +317,30 @@ export function App() {
     >
       {isCatalogRoute ? (
         <ComponentDirectoryPage />
+      ) : isTokensHubRoute ? (
+        <DesignTokenHub />
       ) : current ? (
         <PageFrame aside={<SidebarNav currentRoute={currentRoute} variant="rail" />} width="full">
+          <MobileComponentTree
+            categoryHref={categoryDirectoryHref}
+            currentRoute={`${current.group.id}/${current.entry.id}`}
+            key={currentRoute}
+          />
+
           {/* Editorial page header */}
           <header className="border-b border-line pb-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <nav aria-label={t("demo.navLabel")} className="flex items-center gap-1.5 text-xs text-ink-3">
+              <nav aria-label={t("demo.navLabel")} className="flex flex-wrap items-center gap-1.5 text-xs text-ink-3">
                 <BareLink className="transition-colors hover:text-accent" href="#/">
                   {t("nav.home")}
                 </BareLink>
                 <ChevronRight aria-hidden="true" className="size-3.5" />
-                <span>{t(current.group.nameKey)}</span>
+                <BareLink
+                  className="font-medium text-accent transition-colors hover:underline"
+                  href={categoryDirectoryHref}
+                >
+                  {t(currentCategoryLabelKey)}
+                </BareLink>
               </nav>
               <a className="text-xs font-medium text-accent hover:text-accent-hover" href="#/components">
                 {t("ui.backToCatalog")}
@@ -284,8 +349,18 @@ export function App() {
 
             <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-2">
               <span className={EYEBROW}>
-                {groupIndex(current.group.id)} · {t(current.group.nameKey)}
+                {String(currentCategoryIndex).padStart(2, "0")} · {t(currentCategoryLabelKey)}
               </span>
+              {currentTier ? (
+                <Badge size="xs" tone="neutral" variant="outline">
+                  {t(TIER_LABEL_KEYS[currentTier])}
+                </Badge>
+              ) : null}
+              {currentNavRole !== "component" ? (
+                <Badge size="xs" tone="accent" variant="soft">
+                  {t(NAV_ROLE_LABEL_KEY[currentNavRole])}
+                </Badge>
+              ) : null}
               <span className="inline-flex max-w-full min-w-0 items-center rounded-full border border-line bg-surface py-0.5 ps-2.5 pe-1 font-mono text-xs text-ink-2">
                 <span className="min-w-0 truncate">{importSpecifier(current.entry.subpath)}</span>
                 <CopyButton
