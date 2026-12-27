@@ -27,6 +27,22 @@ import { createFields, type FieldDef } from "../workbench/controls.tsx";
 import { DemoDoc } from "../workbench/DemoDoc.tsx";
 import { formatJsxProps, formatJsxTextChild, jsxExpr } from "../workbench/jsxCode.ts";
 import { Workbench, type WorkbenchRenderContext } from "../workbench/Workbench.tsx";
+import {
+  copyButtonDocData,
+  dropdownDocData,
+  kbdDocData,
+  searchBoxDocData,
+  segmentedDocData,
+  sliderDocData,
+} from "./docs/actionsExtraDocData.ts";
+import {
+  copyButtonDocExamples,
+  dropdownDocExamples,
+  kbdDocExamples,
+  searchBoxDocExamples,
+  segmentedDocExamples,
+  sliderDocExamples,
+} from "./docs/actionsExtraExamples.tsx";
 import { buttonDocData } from "./docs/buttonDocData.ts";
 import { buttonExamples } from "./docs/buttonExamples.tsx";
 import { iconButtonDocData } from "./docs/iconButtonDocData.ts";
@@ -626,19 +642,25 @@ export function SegmentedDemo() {
     </div>
   );
   return (
-    <Workbench<SegmentedModel, SegmentedProps<string>>
-      code={segmentedSnippet}
-      codeFilename="Segmented.tsx"
-      codeLang="typescript"
-      defaults={SEGMENTED_DEFAULTS}
-      fields={fields}
-      gallery={gallery}
-      renderStage={({ props, patch }) => (
-        <div className="flex min-h-32 max-w-full items-center justify-center rounded-card border border-line p-4 sm:p-6">
-          <Segmented {...props} onChange={(next) => patch({ value: next })} />
-        </div>
-      )}
-      toProps={(m) => toSegmentedProps(m)}
+    <DemoDoc
+      data={segmentedDocData}
+      examples={segmentedDocExamples}
+      playground={
+        <Workbench<SegmentedModel, SegmentedProps<string>>
+          code={segmentedSnippet}
+          codeFilename="Segmented.tsx"
+          codeLang="typescript"
+          defaults={SEGMENTED_DEFAULTS}
+          fields={fields}
+          gallery={gallery}
+          renderStage={({ props, patch }) => (
+            <div className="flex min-h-32 max-w-full items-center justify-center rounded-card border border-line p-4 sm:p-6">
+              <Segmented {...props} onChange={(next) => patch({ value: next })} />
+            </div>
+          )}
+          toProps={(m) => toSegmentedProps(m)}
+        />
+      }
     />
   );
 }
@@ -807,21 +829,27 @@ export function SliderDemo() {
     </div>
   );
   return (
-    <Workbench<SliderModel, SliderProps>
-      code={sliderSnippet}
-      codeFilename="Slider.tsx"
-      codeLang="typescript"
-      defaults={SLIDER_DEFAULTS}
-      fields={fields}
-      gallery={gallery}
-      renderStage={({ props, patch }) => (
-        <div className="flex min-h-32 max-w-full items-center justify-center rounded-card border border-line p-4 sm:p-6">
-          <div className="w-full max-w-md">
-            <Slider {...props} onChange={(next) => patch({ value: next })} />
-          </div>
-        </div>
-      )}
-      toProps={(m) => toSliderProps(m)}
+    <DemoDoc
+      data={sliderDocData}
+      examples={sliderDocExamples}
+      playground={
+        <Workbench<SliderModel, SliderProps>
+          code={sliderSnippet}
+          codeFilename="Slider.tsx"
+          codeLang="typescript"
+          defaults={SLIDER_DEFAULTS}
+          fields={fields}
+          gallery={gallery}
+          renderStage={({ props, patch }) => (
+            <div className="flex min-h-32 max-w-full items-center justify-center rounded-card border border-line p-4 sm:p-6">
+              <div className="w-full max-w-md">
+                <Slider {...props} onChange={(next) => patch({ value: next })} />
+              </div>
+            </div>
+          )}
+          toProps={(m) => toSliderProps(m)}
+        />
+      }
     />
   );
 }
@@ -835,48 +863,58 @@ export function DropdownDemo() {
     label: `${t("demo.actions.dropdownItemLabel")} ${i + 1}`,
   }));
   return (
-    <DemoCard className="space-y-5">
-      <DemoRow label={t("demo.actions.dropdownBoxedLabel")}>
-        <Dropdown
-          label={t("control.device")}
-          onChange={setDevice}
-          options={[
-            { value: "a", label: t("device.macbook") },
-            { value: "b", label: t("device.display") },
-          ]}
-          value={device}
-        />
-      </DemoRow>
-      <DemoRow label={t("demo.actions.dropdownVariantsLabel")}>
-        <div className="flex max-w-full flex-wrap items-center gap-3">
-          {(["boxed", "field", "chip", "bare"] as const).map((v) => (
-            <div key={v} data-dropdown-variant={v} className={v === "bare" || v === "chip" ? "" : "w-44 max-w-full"}>
+    <DemoDoc
+      data={dropdownDocData}
+      examples={dropdownDocExamples}
+      playground={
+        <DemoCard className="space-y-5">
+          <DemoRow label={t("demo.actions.dropdownBoxedLabel")}>
+            <Dropdown
+              label={t("control.device")}
+              onChange={setDevice}
+              options={[
+                { value: "a", label: t("device.macbook") },
+                { value: "b", label: t("device.display") },
+              ]}
+              value={device}
+            />
+          </DemoRow>
+          <DemoRow label={t("demo.actions.dropdownVariantsLabel")}>
+            <div className="flex max-w-full flex-wrap items-center gap-3">
+              {(["boxed", "field", "chip", "bare"] as const).map((v) => (
+                <div
+                  key={v}
+                  data-dropdown-variant={v}
+                  className={v === "bare" || v === "chip" ? "" : "w-44 max-w-full"}
+                >
+                  <Dropdown
+                    label={`${t("control.device")} ${v}`}
+                    onChange={() => {}}
+                    options={[
+                      { value: "a", label: t("device.macbook") },
+                      { value: "b", label: t("device.display") },
+                    ]}
+                    value="a"
+                    variant={v}
+                  />
+                </div>
+              ))}
+            </div>
+          </DemoRow>
+          <DemoRow label={t("demo.actions.dropdownLongListLabel")}>
+            <div className="max-w-xs" data-dropdown-long-list="">
               <Dropdown
-                label={`${t("control.device")} ${v}`}
-                onChange={() => {}}
-                options={[
-                  { value: "a", label: t("device.macbook") },
-                  { value: "b", label: t("device.display") },
-                ]}
-                value="a"
-                variant={v}
+                label={t("demo.actions.dropdownLongListLabel")}
+                onChange={setScrollPick}
+                options={longOptions}
+                value={scrollPick}
+                variant="field"
               />
             </div>
-          ))}
-        </div>
-      </DemoRow>
-      <DemoRow label={t("demo.actions.dropdownLongListLabel")}>
-        <div className="max-w-xs" data-dropdown-long-list="">
-          <Dropdown
-            label={t("demo.actions.dropdownLongListLabel")}
-            onChange={setScrollPick}
-            options={longOptions}
-            value={scrollPick}
-            variant="field"
-          />
-        </div>
-      </DemoRow>
-    </DemoCard>
+          </DemoRow>
+        </DemoCard>
+      }
+    />
   );
 }
 
@@ -884,90 +922,108 @@ export function SearchBoxDemo() {
   const { t } = useT();
   const [query, setQuery] = useState("");
   return (
-    <DemoCard>
-      <div className="space-y-4">
-        <SearchBox
-          label={t("demo.actions.searchLabel")}
-          onChange={setQuery}
-          onSubmit={(q) => {
-            toast(t("demo.actions.searchedToast").replace("{q}", q));
-          }}
-          placeholder={t("control.device")}
-          suggestions={[
-            { value: "macbook", label: t("device.macbook") },
-            { value: "display", label: t("device.display") },
-          ]}
-          value={query}
-        />
-        <DemoRow label={t("demo.actions.searchPanel")}>
-          <SearchBox
-            label={t("demo.actions.searchLabel")}
-            onChange={setQuery}
-            onClear={() => setQuery("")}
-            value={query}
-            variant="panel"
-          />
-        </DemoRow>
-      </div>
-    </DemoCard>
+    <DemoDoc
+      data={searchBoxDocData}
+      examples={searchBoxDocExamples}
+      playground={
+        <DemoCard>
+          <div className="space-y-4">
+            <SearchBox
+              label={t("demo.actions.searchLabel")}
+              onChange={setQuery}
+              onSubmit={(q) => {
+                toast(t("demo.actions.searchedToast").replace("{q}", q));
+              }}
+              placeholder={t("control.device")}
+              suggestions={[
+                { value: "macbook", label: t("device.macbook") },
+                { value: "display", label: t("device.display") },
+              ]}
+              value={query}
+            />
+            <DemoRow label={t("demo.actions.searchPanel")}>
+              <SearchBox
+                label={t("demo.actions.searchLabel")}
+                onChange={setQuery}
+                onClear={() => setQuery("")}
+                value={query}
+                variant="panel"
+              />
+            </DemoRow>
+          </div>
+        </DemoCard>
+      }
+    />
   );
 }
 
 export function KbdDemo() {
   const { t } = useT();
   return (
-    <DemoCard className="space-y-5">
-      <DemoRow label={t("demo.actions.kbdStandalone")}>
-        <div className="flex flex-wrap items-center gap-2.5" data-kbd-standalone="">
-          <Kbd as="kbd">Esc</Kbd>
-          <Kbd as="kbd">⌘</Kbd>
-          <Kbd>K</Kbd>
-          <Kbd>Enter</Kbd>
-          <Kbd as="kbd">←</Kbd>
-          <Kbd as="kbd">→</Kbd>
-        </div>
-      </DemoRow>
-      <DemoRow label={t("demo.actions.kbdCombos")}>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className={cn(MONO_CHIP, "gap-1.5")}>
-            <Kbd bare>Ctrl</Kbd>
-            <span aria-hidden="true" className="text-ink-3/60">
-              +
-            </span>
-            <Kbd bare>K</Kbd>
-          </span>
-          <span className={cn(MONO_CHIP, "gap-1.5")}>
-            <Kbd bare>⌘</Kbd>
-            <span aria-hidden="true" className="text-ink-3/60">
-              +
-            </span>
-            <Kbd bare>⇧</Kbd>
-            <span aria-hidden="true" className="text-ink-3/60">
-              +
-            </span>
-            <Kbd bare>P</Kbd>
-          </span>
-          <span className="text-sm text-ink-2">{t("label.keybinds")}</span>
-        </div>
-      </DemoRow>
-    </DemoCard>
+    <DemoDoc
+      data={kbdDocData}
+      examples={kbdDocExamples}
+      playground={
+        <DemoCard className="space-y-5">
+          <DemoRow label={t("demo.actions.kbdStandalone")}>
+            <div className="flex flex-wrap items-center gap-2.5" data-kbd-standalone="">
+              <Kbd as="kbd">Esc</Kbd>
+              <Kbd as="kbd">⌘</Kbd>
+              <Kbd>K</Kbd>
+              <Kbd>Enter</Kbd>
+              <Kbd as="kbd">←</Kbd>
+              <Kbd as="kbd">→</Kbd>
+            </div>
+          </DemoRow>
+          <DemoRow label={t("demo.actions.kbdCombos")}>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className={cn(MONO_CHIP, "gap-1.5")}>
+                <Kbd bare>Ctrl</Kbd>
+                <span aria-hidden="true" className="text-ink-3/60">
+                  +
+                </span>
+                <Kbd bare>K</Kbd>
+              </span>
+              <span className={cn(MONO_CHIP, "gap-1.5")}>
+                <Kbd bare>⌘</Kbd>
+                <span aria-hidden="true" className="text-ink-3/60">
+                  +
+                </span>
+                <Kbd bare>⇧</Kbd>
+                <span aria-hidden="true" className="text-ink-3/60">
+                  +
+                </span>
+                <Kbd bare>P</Kbd>
+              </span>
+              <span className="text-sm text-ink-2">{t("label.keybinds")}</span>
+            </div>
+          </DemoRow>
+        </DemoCard>
+      }
+    />
   );
 }
 
 export function CopyButtonDemo() {
   const { t } = useT();
   return (
-    <DemoCard>
-      <div className="flex flex-wrap items-center gap-3">
-        <CopyButton label={t("label.copy")} value="hello zjdesign" />
-        <CopyButton
-          icon={<Save aria-hidden="true" className="size-3.5" />}
-          label={t("label.copy")}
-          text={t("label.copy")}
-          value="npm install @hezhijie0327/zjdesign"
-          variant="pill"
-        />
-      </div>
-    </DemoCard>
+    <DemoDoc
+      data={copyButtonDocData}
+      examples={copyButtonDocExamples}
+      playground={
+        <DemoCard>
+          <div className="flex flex-wrap items-center gap-3">
+            <CopyButton label={t("label.copy")} value="hello zjdesign" />
+            <CopyButton
+              icon={<Save aria-hidden="true" className="size-3.5" />}
+              label={t("label.copy")}
+              text={t("label.copy")}
+              value="npm install @hezhijie0327/zjdesign"
+              variant="pill"
+            />
+          </div>
+        </DemoCard>
+      }
+    />
   );
 }
