@@ -20,7 +20,7 @@ export interface PlanListItemData {
 
 export interface PlanListProps {
   items: PlanListItemData[];
-  /** "rail" = standalone rail list (start-bar cards); "fold" = tool-fold timeline */
+  /** "rail" = standalone rail list (flat hairline cells); "fold" = tool-fold timeline */
   density?: "rail" | "fold";
   /** Run still streaming — gates active PingDot motion */
   live?: boolean;
@@ -201,13 +201,7 @@ function PlanRow({
   }
 
   return (
-    <li
-      className={cn(
-        SURFACE_CELL,
-        "px-2.5 py-1.5 transition-colors dur-fast",
-        status === "active" && "border-s-2 border-s-accent-strong",
-      )}
-    >
+    <li className={cn(SURFACE_CELL, "px-2.5 py-1.5 transition-colors dur-fast")}>
       <div className="flex items-start gap-2 text-xs">
         <span className="sr-only">{statusLabel}</span>
         <PlanStatusIcon density="rail" index={index} live={live} status={status} />

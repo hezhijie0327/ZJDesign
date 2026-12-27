@@ -119,12 +119,14 @@ export function CallRow({
         ) : null}
       </span>
       {expandable ? (
-        <ChevronDown
-          aria-hidden="true"
-          className={cn("size-3 shrink-0 transition-transform dur-base", open && "rotate-180")}
-        />
+        <span className="-my-1 ms-1 grid size-6 shrink-0 place-items-center text-ink-3">
+          <ChevronDown
+            aria-hidden="true"
+            className={cn("size-3.5 transition-transform dur-base", open && "rotate-180")}
+          />
+        </span>
       ) : (
-        <span aria-hidden="true" className="size-3 shrink-0" />
+        <span aria-hidden="true" className="-my-1 ms-1 block size-6 shrink-0" />
       )}
     </>
   );
@@ -133,7 +135,7 @@ export function CallRow({
     <div className={className}>
       <div
         className={cn(
-          "flex min-h-6 w-full animate-fade-in items-center gap-1 px-1 text-xs",
+          "flex min-h-6 w-full animate-fade-in items-center gap-1.5 px-1 text-xs",
           status === "error" ? "text-danger" : "text-ink-3",
         )}
       >
@@ -152,7 +154,10 @@ export function CallRow({
         {debuggable ? (
           <IconButton
             active={debugOpen}
-            className={cn("size-6 rounded-md hover:bg-surface-2/50", status === "error" && "text-danger")}
+            className={cn(
+              "ms-0.5 size-6 rounded-md text-ink-3 hover:bg-surface-2 hover:text-ink",
+              status === "error" && "text-danger hover:text-danger",
+            )}
             label={L.debug}
             onClick={onToggleDebug}
             shape="square"

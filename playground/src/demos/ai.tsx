@@ -765,8 +765,8 @@ export function AiOverviewDemo() {
 
   return (
     <DemoCard>
-      <DemoRow label={t("demo.ai.rowOverview")}>
-        <div className="mb-3 flex flex-wrap gap-2">
+      <DemoRow>
+        <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-2 rounded-field bg-surface-2/50 px-2.5 py-1.5">
           <button className={OUTLINE_PILL} onClick={simulate} type="button">
             {t("demo.ai.replay")}
           </button>
@@ -776,8 +776,8 @@ export function AiOverviewDemo() {
           <button className={OUTLINE_PILL} onClick={reset} type="button">
             {t("demo.ai.reset")}
           </button>
+          <OverviewTrigger hasContent={true} onToggle={() => setOpen((v) => !v)} open={open} phase={phase} />
         </div>
-        <OverviewTrigger hasContent={true} onToggle={() => setOpen((v) => !v)} open={open} phase={phase} />
         <Collapse open={open}>
           <div className="pt-3">
             <OverviewCard

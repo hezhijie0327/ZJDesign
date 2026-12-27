@@ -89,12 +89,12 @@ function decisionRows(decision: AiDecision, payload: Record<string, unknown>) {
   });
 }
 
-function primitiveVerdict(answer: Record<string, unknown>, t: T): Verdict | null {
+function primitiveVerdict(answer: Record<string, unknown>, t: T, includeScore = true): Verdict | null {
   if (answer.type === "noul" || "noul" in answer) {
     const yes = clamp01(answer.noul);
     return yes >= 0.5
-      ? { text: `${t("ai_dec_yes")} ${pctOf(yes)}`, tone: "accent" }
-      : { text: `${t("ai_dec_no")} ${pctOf(1 - yes)}`, tone: "neutral" };
+      ? { text: includeScore ? `${t("ai_dec_yes")} ${pctOf(yes)}` : t("ai_dec_yes"), tone: "accent" }
+      : { text: includeScore ? `${t("ai_dec_no")} ${pctOf(1 - yes)}` : t("ai_dec_no"), tone: "neutral" };
   }
   if (answer.type === "choice") {
     const chosen = String(answer.choice ?? "");
@@ -103,7 +103,10 @@ function primitiveVerdict(answer: Record<string, unknown>, t: T): Verdict | null
     }
     const probabilities = asRecord(answer.probabilities) ?? {};
     const confidence = answer.confidence !== undefined ? clamp01(answer.confidence) : clamp01(probabilities[chosen]);
-    return { text: `${optionLabel(chosen, t)} · ${pctOf(confidence)}`, tone: "accent" };
+    return {
+      text: includeScore ? `${optionLabel(chosen, t)} · ${pctOf(confidence)}` : optionLabel(chosen, t),
+      tone: "accent",
+    };
   }
   if (answer.type === "score") {
     const score = Number(answer.score ?? 0);
@@ -127,6 +130,7 @@ function decisionVerdicts(
   payload: Record<string, unknown> | null,
   t: T,
   items: AiDecisionViewItem[] = [],
+  includeScore = true,
 ): Verdict[] {
   const out: Verdict[] = [];
   const purpose = decision.purpose.startsWith("sub:") ? decision.purpose.slice(4) : decision.purpose;
@@ -156,7 +160,7 @@ function decisionVerdicts(
     return out;
   }
   if (payload && isPrimitiveAnswer(payload)) {
-    const verdict = primitiveVerdict(payload, t);
+    const verdict = primitiveVerdict(payload, t, includeScore);
     if (verdict) {
       out.push(verdict);
     }
@@ -176,7 +180,7 @@ function decisionVerdicts(
       });
     } else if (purpose === "evaluate") {
       if (rows.length === 1 && rows[0]) {
-        const verdict = primitiveVerdict(rows[0].value, t);
+        const verdict = primitiveVerdict(rows[0].value, t, includeScore);
         if (verdict) {
           out.push(verdict);
         }
@@ -221,7 +225,7 @@ function decisionVerdicts(
             tone: pass === total ? "accent" : pass === 0 ? "warning" : "neutral",
           });
         } else if (rows.length === 1) {
-          const verdict = primitiveVerdict(rows[0]?.value ?? {}, t);
+          const verdict = primitiveVerdict(rows[0]?.value ?? {}, t, includeScore);
           if (verdict) {
             out.push(verdict);
           }
@@ -347,6 +351,8 @@ function ScoreGauge({
           aria-valuemax={100}
           aria-valuemin={0}
           aria-valuenow={Math.round(score01 * 100)}
+          aria-label={label}
+          aria-valuetext={thresholdText ? `${pctOf(score01)} · ${thresholdText}` : pctOf(score01)}
           className="relative block h-1 w-full overflow-hidden rounded-full bg-surface-2"
           data-decision-gauge=""
           role="meter"
@@ -384,10 +390,13 @@ function ScoreGauge({
           ) : null}
         </span>
       )}
-      {score01 !== undefined || thresholdText ? (
-        <span className="mt-1 flex items-center justify-between gap-2 font-mono text-xs tabular-nums text-ink-3">
-          {thresholdText ? <span>{thresholdText}</span> : null}
-          {score01 !== undefined ? <span className="ms-auto">{pctOf(score01)}</span> : null}
+      {score01 !== undefined ? (
+        <span className="mt-1 flex items-center justify-end font-mono text-xs tabular-nums text-ink-3">
+          <span>{pctOf(score01)}</span>
+        </span>
+      ) : thresholdText ? (
+        <span className="mt-1 flex items-center font-mono text-xs tabular-nums text-ink-3">
+          <span>{thresholdText}</span>
         </span>
       ) : null}
     </span>
@@ -407,7 +416,24 @@ function StatusGlyph({ status }: { status?: AiDecisionViewItem["status"] }) {
   return null;
 }
 
-function NormalizedItemView({ item, t, onCite }: { item: AiDecisionViewItem; t: T; onCite?: (n: number) => void }) {
+function probabilitiesChosenOf(item: AiDecisionViewItem): number | undefined {
+  const chosen = item.chosen;
+  if (!chosen || !item.probabilities) return undefined;
+  const p = item.probabilities[chosen];
+  return typeof p === "number" && Number.isFinite(p) ? clamp01(p) : undefined;
+}
+
+function NormalizedItemView({
+  item,
+  t,
+  onCite,
+  showPolarityBadge = true,
+}: {
+  item: AiDecisionViewItem;
+  t: T;
+  onCite?: (n: number) => void;
+  showPolarityBadge?: boolean;
+}) {
   const polarity = item.polarity === "positive" ? "for" : item.polarity === "negative" ? "against" : item.polarity;
   const numericScore =
     item.score !== undefined
@@ -415,6 +441,19 @@ function NormalizedItemView({ item, t, onCite }: { item: AiDecisionViewItem; t: 
       : item.kind === "noul" && typeof item.value === "number"
         ? clamp01(item.value)
         : undefined;
+  const rendersGauge = item.kind !== "choice" && item.kind !== "count" && item.kind !== "score" && item.kind !== "noul";
+  const alreadyRenderedPct =
+    item.kind === "noul" && numericScore !== undefined
+      ? numericScore
+      : item.kind === "choice" && probabilitiesChosenOf(item) !== undefined
+        ? probabilitiesChosenOf(item)
+        : rendersGauge
+          ? numericScore
+          : undefined;
+  const showConfidenceText =
+    item.confidence !== undefined &&
+    (alreadyRenderedPct === undefined ||
+      Math.round(clamp01(item.confidence) * 100) !== Math.round(clamp01(alreadyRenderedPct) * 100));
   const probabilities = item.probabilities;
   const maxLevel =
     item.scale_max ??
@@ -451,13 +490,13 @@ function NormalizedItemView({ item, t, onCite }: { item: AiDecisionViewItem; t: 
           {item.detail}
         </p>
       ) : null}
-      {polarity ||
+      {(showPolarityBadge && polarity) ||
       item.status === "warn" ||
-      item.confidence !== undefined ||
+      showConfidenceText ||
       item.ref !== undefined ||
       item.sources?.length ? (
         <div className="flex flex-wrap items-center gap-1.5">
-          {polarity === "for" ? (
+          {showPolarityBadge && polarity === "for" ? (
             <Badge
               size="xs"
               tone={item.status === "fail" ? "danger" : item.status === "warn" ? "warning" : "ok"}
@@ -465,7 +504,7 @@ function NormalizedItemView({ item, t, onCite }: { item: AiDecisionViewItem; t: 
             >
               {t("ai.decision.for")}
             </Badge>
-          ) : polarity === "against" ? (
+          ) : showPolarityBadge && polarity === "against" ? (
             <Badge
               size="xs"
               tone={item.status === "fail" ? "danger" : item.status === "warn" ? "warning" : "neutral"}
@@ -473,7 +512,7 @@ function NormalizedItemView({ item, t, onCite }: { item: AiDecisionViewItem; t: 
             >
               {t("ai.decision.against")}
             </Badge>
-          ) : polarity === "neutral" ? (
+          ) : showPolarityBadge && polarity === "neutral" ? (
             <Badge size="xs" tone="neutral" variant="soft">
               {t("ai.decision.evidence")}
             </Badge>
@@ -483,9 +522,9 @@ function NormalizedItemView({ item, t, onCite }: { item: AiDecisionViewItem; t: 
               {item.verdict ?? t("ai.decision.risks")}
             </Badge>
           ) : null}
-          {item.confidence !== undefined ? (
+          {showConfidenceText ? (
             <span className="font-mono text-xs tabular-nums text-ink-3">
-              {t("ai.decision.confidence")} {pctOf(clamp01(item.confidence))}
+              {t("ai.decision.confidence")} {pctOf(clamp01(item.confidence ?? 0))}
             </span>
           ) : null}
           {refN !== undefined ? <Citation n={refN} onClick={onCite ? () => onCite(refN) : undefined} /> : null}
@@ -557,6 +596,13 @@ function calibratedVerdictTone(verdict: string | undefined): BadgeTone {
   return "accent";
 }
 
+function headerStatusTone(status: AiDecisionViewItem["status"] | undefined, fallback: BadgeTone): BadgeTone {
+  if (status === "pass") return "ok";
+  if (status === "warn") return "warning";
+  if (status === "fail") return "danger";
+  return fallback;
+}
+
 function DecisionRow({
   decision,
   open,
@@ -586,6 +632,7 @@ function DecisionRow({
   );
   const verdicts = decisionVerdicts(decision, payload, t, rowView.items);
   const primaryItem = rowView.items.find((item) => item.score !== undefined) ?? rowView.items[0];
+  const primaryIndex = primaryItem ? rowView.items.indexOf(primaryItem) : -1;
   const primaryScore =
     primaryItem?.score ??
     (primaryItem?.kind === "noul" && typeof primaryItem.value === "number" ? clamp01(primaryItem.value) : undefined);
@@ -596,6 +643,22 @@ function DecisionRow({
       : primaryItem?.polarity === "negative"
         ? "against"
         : primaryItem?.polarity;
+  const hasCollapsedScoreGauge = !open && rowView.items.length <= 1 && primaryScore !== undefined;
+  const bareHeaderVerdict =
+    hasCollapsedScoreGauge && verdicts[0]
+      ? decisionVerdicts(decision, payload, t, rowView.items, false)[0]
+      : verdicts[0];
+  const headerVerdict = bareHeaderVerdict
+    ? {
+        ...bareHeaderVerdict,
+        tone:
+          primaryScore !== undefined
+            ? headerStatusTone(primaryItem?.status, bareHeaderVerdict.tone)
+            : bareHeaderVerdict.tone,
+      }
+    : undefined;
+  const showHeaderVerdict =
+    !open && headerVerdict !== undefined && (primaryPolarity === undefined || !hasCollapsedScoreGauge);
   const structuredItems = Boolean(decision.view?.items?.length) || rowView.items.some((item) => item.kind !== "text");
   const showQuestionLine = rowView.items.some((item) => item.label === item.key);
 
@@ -646,9 +709,9 @@ function DecisionRow({
                 {t("ai.decision.against")}
               </Badge>
             ) : null}
-            {verdicts[0] ? (
-              <Badge className="shrink-0" size="xs" tone={verdicts[0].tone}>
-                {verdicts[0].text}
+            {showHeaderVerdict && headerVerdict ? (
+              <Badge className="shrink-0" size="xs" tone={headerVerdict.tone}>
+                {headerVerdict.text}
               </Badge>
             ) : null}
           </span>
@@ -678,13 +741,15 @@ function DecisionRow({
       ) : null}
       <Collapse open={open} unmountAfterHide>
         <div className="mt-2 space-y-2 border-t border-line/60 pt-2">
-          {verdicts.length > 1 || shiftValid ? (
+          {(!structuredItems && verdicts.length > 1) || shiftValid ? (
             <div className="flex flex-wrap items-center gap-1">
-              {verdicts.map((verdict, index) => (
-                <Badge key={index} size="xs" tone={verdict.tone}>
-                  {verdict.text}
-                </Badge>
-              ))}
+              {!structuredItems
+                ? verdicts.map((verdict, index) => (
+                    <Badge key={index} size="xs" tone={verdict.tone}>
+                      {verdict.text}
+                    </Badge>
+                  ))
+                : null}
               {shiftValid && shift ? (
                 <Badge size="xs" tone="accent" variant="outline">
                   {t(shift.label, { mode: t(`mode_${shift.mode}` as ZjStringKey) })}
@@ -710,7 +775,12 @@ function DecisionRow({
               <div className="divide-y divide-line/60">
                 {rowView.items.map((item, index) => (
                   <div className="py-2.5 first:pt-0 last:pb-0" key={item.id ?? item.key ?? index}>
-                    <NormalizedItemView item={item} onCite={onCite} t={t} />
+                    <NormalizedItemView
+                      item={item}
+                      onCite={onCite}
+                      showPolarityBadge={index !== primaryIndex || primaryPolarity === undefined}
+                      t={t}
+                    />
                   </div>
                 ))}
               </div>

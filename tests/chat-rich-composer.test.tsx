@@ -326,8 +326,8 @@ describe("ChatToolList total tool time on group header", () => {
         ]}
       />,
     );
-    // 140 + 96 + 2500 = 2736ms -> 2s736ms in family formatMs dialect
-    expect(screen.getByText("2s736ms")).not.toBeNull();
+    // 140 + 96 + 2500 = 2736ms -> 2.74s in shared compact formatMs dialect
+    expect(screen.getByText("2.74s")).not.toBeNull();
   });
 
   it("omits total time cleanly when no item carries ms", () => {

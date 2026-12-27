@@ -131,7 +131,7 @@ export function OverviewCard({ host, state, sourceMeta = [], onCite, q, renderFo
           <RunProcess
             bodyClassName="bg-transparent p-0"
             callCountLabel={`${stepDone}/${state.steps.length}`}
-            className="zjs-print-hide mt-2"
+            className="zjs-print-hide mt-2 [&>div:first-child>button]:text-xs [&>div:first-child>button]:font-medium [&>div:first-child>button]:text-ink-2"
             label={t("ai_overview_process")}
             onOpenChange={(next) => setProcessForced(next)}
             open={processOpen}
@@ -228,7 +228,9 @@ export function OverviewCard({ host, state, sourceMeta = [], onCite, q, renderFo
                 ) : null}
                 {q ? (
                   renderFollowup ? (
-                    <div className="zjs-print-hide mt-3">{renderFollowup(submitFollowup)}</div>
+                    <div className="zjs-print-hide mt-3 [&_.rounded-2xl]:rounded-field [&_.rounded-3xl]:rounded-field [&_.rounded-sheet]:rounded-field">
+                      {renderFollowup(submitFollowup)}
+                    </div>
                   ) : (
                     <form
                       className="zjs-print-hide mt-3"

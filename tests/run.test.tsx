@@ -48,7 +48,7 @@ describe("run primitives", () => {
     const row = screen.getByRole("button", { name: /search_web/ });
     expect(row.getAttribute("aria-expanded")).toBe("false");
     expect(row.textContent).toContain("3 hits");
-    expect(row.textContent).toContain("1s234ms");
+    expect(row.textContent).toContain("1.23s");
     // the label takes the flexible middle; the metric/timing token follows it
     // on the right edge (fixed-width right-aligned timing cell)
     const spans = Array.from(row.querySelectorAll("span"));

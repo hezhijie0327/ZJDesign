@@ -119,6 +119,7 @@ export function Citation({
         className={cn(CITE_CHIP, CITE_CHIP_HOVER, className)}
         onClick={onClick}
         type="button"
+        variant="bare"
         {...hoverHandlers}
       >
         {n}

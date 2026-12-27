@@ -19,9 +19,9 @@ export interface FindingsCardProps {
 }
 
 /** Right-rail findings module: transparent `RunHeader` (count = rendered
- *  findings) over shared `FactListItem` cards (opaque `SURFACE_CELL`, gold
- *  start bar on active, warning on retracted, dim without strike on
- *  superseded; line-through only on retracted text, never citation chips). */
+ *  findings) over shared flat `FactListItem` hairline cells (`SURFACE_CELL`,
+ *  status/tag `Badge` chips carry revisions, dim without strike on superseded;
+ *  line-through only on retracted text, never citation chips). */
 export function FindingsCard({ findings, expanded, onToggleExpanded, onCiteN }: FindingsCardProps) {
   const t = useZjT();
   if (findings.length === 0) {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { ExternalLink } from "lucide-react";
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import { BareLink } from "../../atoms/BareLink/BareLink.tsx";
 import { Favicon } from "../../atoms/Favicon/Favicon.tsx";
 import { Citation } from "../../elements/Citation/Citation.tsx";
@@ -96,8 +96,16 @@ export function CallContent({ call }: { call: AiSearchCall }) {
 }
 
 export function CallResultGrid({ children }: { children: ReactNode }) {
+  // Exactly 4 cells on a 3-column auto-fill track orphan the 4th alone (3+1);
+  // give 4-cell result sets a balanced 2x2 above narrow and 1-col stack on phones.
+  const balancedFour = Children.count(children) === 4;
   return (
-    <div className="mt-1.5 grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] items-stretch gap-2 pb-1">
+    <div
+      className={cn(
+        "mt-1.5 grid items-stretch gap-2 pb-1",
+        balancedFour ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]",
+      )}
+    >
       {children}
     </div>
   );

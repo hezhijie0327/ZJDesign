@@ -110,31 +110,37 @@ export function round1(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
-/** A wall-time duration in HUMAN units, composed per tier (Go-style) --
-    tool rows and decision rows show these: 850 -> "850ms",
-    2395 -> "2s395ms", 15000 -> "15s", 90500 -> "1m30s500ms",
-    3661500 -> "1h1m1s500ms".  Zero tiers drop ("15000ms" reading as a
-    digit string helps nobody); all-zero is "0ms". */
+/** Canonical compact wall-time duration shared by tool rows, decision rows
+    and tool-group headers (one duration language, never `10s253ms` run-ons):
+    253 -> "253ms", 2395 -> "2.4s", 10253 -> "10.25s", 15000 -> "15s",
+    90500 -> "1m30s", 3660000 -> "1h1m". Sub-second reads integer ms; seconds
+    below a minute carry at most two decimals (trailing zeros trimmed); minute
+    and hour tiers compose whole minutes/seconds. Monotonic non-decreasing. */
 export function formatMs(ms: number): string {
+  if (!Number.isFinite(ms)) return "0ms";
   const rest = Math.max(0, Math.round(ms));
-  const hours = Math.floor(rest / 3_600_000);
-  const minutes = Math.floor((rest % 3_600_000) / 60_000);
-  const seconds = Math.floor((rest % 60_000) / 1000);
-  const millis = rest % 1000;
+  if (rest < 1000) return `${rest}ms`;
+  if (rest < 60_000) {
+    const centis = Math.min(5999, Math.round(rest / 10));
+    const whole = Math.floor(centis / 100);
+    const frac = centis % 100;
+    const secs =
+      frac === 0
+        ? String(whole)
+        : frac % 10 === 0
+          ? `${whole}.${Math.floor(frac / 10)}`
+          : `${whole}.${String(frac).padStart(2, "0")}`;
+    return `${secs}s`;
+  }
+  const totalSec = Math.floor(rest / 1000);
+  const hours = Math.floor(totalSec / 3600);
+  const minutes = Math.floor((totalSec % 3600) / 60);
+  const seconds = totalSec % 60;
   const parts: string[] = [];
-  if (hours) {
-    parts.push(`${hours}h`);
-  }
-  if (minutes) {
-    parts.push(`${minutes}m`);
-  }
-  if (seconds) {
-    parts.push(`${seconds}s`);
-  }
-  if (millis) {
-    parts.push(`${millis}ms`);
-  }
-  return parts.join("") || "0ms";
+  if (hours) parts.push(`${hours}h`);
+  if (minutes) parts.push(`${minutes}m`);
+  if (seconds) parts.push(`${seconds}s`);
+  return parts.join("") || `${totalSec}s`;
 }
 
 /** Capitalise the first letter (option labels, condition names). */

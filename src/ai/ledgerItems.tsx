@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { Check, RefreshCw, Swords, Undo2 } from "lucide-react";
+import { Check, CircleHelp, RefreshCw, Swords, Undo2 } from "lucide-react";
 import { Badge } from "../atoms/Badge/Badge.tsx";
 import { useZjT } from "../i18n/context.tsx";
 import { cn } from "../styles/cn.ts";
@@ -84,26 +84,15 @@ export interface FactListItemProps {
 }
 
 /** ONE fact item for the rail findings card and the `record_findings` body:
- *  opaque `SURFACE_CELL` ground (never translucent paper), accent/warning
- *  start bar, line-through ONLY on retracted TEXT spans (never on superseded
- *  facts and never on inline citation chips), `Badge` status/tag chips and
- *  code-safe `InlineCiteText`. */
+ *  flat `SURFACE_CELL` hairline ground (no thick decorative start bar),
+ *  line-through ONLY on retracted TEXT spans (never on superseded facts and
+ *  never on inline citation chips), `Badge` status/tag chips and code-safe
+ *  `InlineCiteText`. */
 export function FactListItem({ fact, density = "rail", onCiteN }: FactListItemProps) {
   const t = useZjT();
   const rail = density === "rail";
   return (
-    <li
-      className={cn(
-        SURFACE_CELL,
-        "transition-colors dur-fast",
-        rail ? "py-1.5 ps-2.5 pe-2.5" : "px-3 py-2.5",
-        fact.status === "active"
-          ? "border-s-2 border-s-accent-strong"
-          : fact.status === "retracted"
-            ? "border-s-2 border-s-warning"
-            : "border-s-2 border-s-line",
-      )}
-    >
+    <li className={cn(SURFACE_CELL, "transition-colors dur-fast", rail ? "py-1.5 ps-2.5 pe-2.5" : "px-3 py-2.5")}>
       <InlineCiteText
         className={cn(
           rail ? "text-xs leading-5" : "text-control leading-relaxed",
@@ -171,23 +160,26 @@ export function GapListItem({ gap, density = "rail", onCiteN }: GapListItemProps
   const rail = density === "rail";
   if (!gap.closed) {
     return (
-      <li
-        className={cn(SURFACE_CELL, rail ? "py-2 ps-2.5 pe-2.5" : "px-3 py-2.5", "border-s-2 border-s-accent-strong")}
-      >
-        <p
-          className={cn(
-            "break-words font-medium text-ink",
-            rail ? "text-xs leading-5" : "text-control leading-relaxed",
-          )}
-          dir="auto"
-        >
-          {gap.q}
-        </p>
-        {gap.why ? (
-          <p className="mt-0.5 break-words text-xs leading-relaxed text-ink-3" dir="auto">
-            {gap.why}
-          </p>
-        ) : null}
+      <li className={cn(SURFACE_CELL, rail ? "py-2 ps-2.5 pe-2.5" : "px-3 py-2.5")}>
+        <div className="flex min-w-0 items-start gap-2">
+          <CircleHelp aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-accent" />
+          <div className={cn("min-w-0 flex-1", rail && "leading-5")}>
+            <p
+              className={cn(
+                "break-words font-medium text-ink",
+                rail ? "text-xs leading-5" : "text-control leading-relaxed",
+              )}
+              dir="auto"
+            >
+              {gap.q}
+            </p>
+            {gap.why ? (
+              <p className="mt-0.5 break-words text-xs leading-relaxed text-ink-3" dir="auto">
+                {gap.why}
+              </p>
+            ) : null}
+          </div>
+        </div>
       </li>
     );
   }
