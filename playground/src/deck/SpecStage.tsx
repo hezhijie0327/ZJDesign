@@ -1,380 +1,581 @@
-// React preview of the deck spec: renders the same SlideSpec data the pptx
-// exporter consumes, so the two never drift. Token keys resolve to CSS
-// variables (light/dark/black cross-fade stays live); ink plates are fixed
-// physical values. Geometry is design px scaled to the container width.
+// React renderer for the deck spec: SpecStage renders SlideSpec at fixed
+// 1920×1080 design px, FitStage scales it to a 16:9 container, and
+// SpecDeckPrintRoot renders all 14 slides into fixed 1280×720 print sheets
+// (scale = 2/3) on physical white paper. Same SlideSpec + geometry helpers as
+// lib/deckPptx.ts: text runs, rects, lines, tables, native images and charts.
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { DECK_CSS, DECK_FONT_CSS, DECK_H, DECK_W } from "./tokens.ts";
-import type { DeckColor, DeckEl, DeckRun, ShapeStyle, SlideSpec, TextEl } from "./types.ts";
+import {
+  CHART_TICK_SIZE,
+  CHART_TICKS,
+  cellLineHeight,
+  chartPlot,
+  shapeRotate,
+  tableMetrics,
+  textLineHeight,
+  textWeight,
+} from "./grid.ts";
+import { DECK_IMAGES } from "./plates.ts";
+import { DECK_CSS, DECK_FONT_CSS, DECK_H, DECK_HEX, DECK_W } from "./tokens.ts";
+import type {
+  ChartEl,
+  DeckColor,
+  DeckEl,
+  DeckRun,
+  ImageEl,
+  ShapeStyle,
+  SlideSpec,
+  TableCell,
+  TableEl,
+  TextEl,
+} from "./types.ts";
 
-const css = (c: DeckColor) => DECK_CSS[c];
-const fam = (f: keyof typeof DECK_FONT_CSS) => DECK_FONT_CSS[f];
+const css = (c: DeckColor): string => DECK_CSS[c];
+const fam = (f: keyof typeof DECK_FONT_CSS): string => DECK_FONT_CSS[f];
 
-const paint = (c: DeckColor, alpha?: number) =>
+const paint = (c: DeckColor, alpha?: number): string =>
   alpha === undefined ? css(c) : `color-mix(in srgb, ${css(c)} ${100 - alpha}%, transparent)`;
 
+const PRINT_STAGE_VARS = `
+  --deck-bg: #ffffff;
+  --deck-plate: #ffffff;
+  --deck-plate-ink: var(--ink);
+  --deck-plate-muted: var(--ink-2);
+  --deck-plate-faint: var(--ink-3);
+  --deck-plate-gold: var(--accent);
+  --deck-plate-hairline: var(--line);
+  --deck-ghost: var(--surface-2);
+`;
+
+function paperHygiene(scope: string): string {
+  return `
+${scope} .zj-spec-stage {
+  ${PRINT_STAGE_VARS}
+  background-color: #ffffff !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+${scope} .zj-spec-stage,
+${scope} .zj-spec-stage * {
+  animation: none !important;
+  transition: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+${scope} .zj-spec-stage .paper-optics,
+${scope} .zj-spec-stage .ink-stamp,
+${scope} .zj-spec-stage [data-deck-shape] {
+  background-image: none !important;
+}
+`;
+}
+
+export const SPEC_DECK_STYLE_ID = "zjs-spec-deck-css";
+
+export const SPEC_DECK_CSS = `
+@page zj-spec-deck { size: 1280px 720px; margin: 0; }
+
+.zj-spec-stage {
+  --deck-bg: var(--bg);
+  --deck-plate: #${DECK_HEX.plate};
+  --deck-plate-ink: #${DECK_HEX["plate-ink"]};
+  --deck-plate-muted: #${DECK_HEX["plate-muted"]};
+  --deck-plate-faint: #${DECK_HEX["plate-faint"]};
+  --deck-plate-gold: var(--accent-strong);
+  --deck-plate-hairline: #${DECK_HEX["plate-hairline"]};
+  --deck-ghost: #${DECK_HEX.ghost};
+}
+.zj-spec-stage--plate {
+  background-image: radial-gradient(
+    150% 140% at 0% 0%,
+    color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 3.2%), transparent) 0%,
+    transparent 72%
+  );
+}
+.black .zj-spec-stage--plate {
+  box-shadow: inset 0 0 0 1px var(--paper-rim);
+}
+
+.zj-spec-native-print { margin: 0; padding: 0; background: #ffffff; }
+.zj-spec-sheet {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #ffffff;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  break-after: page;
+  page-break-after: always;
+  page: zj-spec-deck;
+}
+.zj-spec-sheet:last-child { break-after: auto; page-break-after: auto; }
+.zj-spec-sheet-scale {
+  width: 1920px;
+  height: 1080px;
+  transform: scale(0.6666666666666666);
+  transform-origin: top left;
+}
+
+@media screen {
+  .zj-spec-native-print { display: none; }
+}
+@media print {
+  html:has(> body > .zj-spec-native-print),
+  body:has(> .zj-spec-native-print) {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body:has(> .zj-spec-native-print):not(.zjs-print-view) > *:not(.zj-spec-native-print) {
+    display: none !important;
+  }
+${paperHygiene(".zj-spec-native-print")}
+${paperHygiene("#zjs-print-view-root")}
+}
+${paperHygiene(".zjs-print-preview")}
+`;
+
+export function ensureSpecDeckCss(doc?: Document): HTMLStyleElement | null {
+  const target = doc ?? (typeof document !== "undefined" ? document : undefined);
+  if (!target) return null;
+  const existing = target.getElementById(SPEC_DECK_STYLE_ID);
+  if (existing instanceof HTMLStyleElement) return existing;
+  const style = target.createElement("style");
+  style.id = SPEC_DECK_STYLE_ID;
+  style.textContent = SPEC_DECK_CSS;
+  (target.head ?? target.documentElement).appendChild(style);
+  return style;
+}
+
 function Runs({ runs }: { runs: DeckRun[] }) {
+  const items = runs.map((r, i) => ({ key: `run-${i}-${r.text.slice(0, 24)}`, r }));
   return (
     <>
-      {runs.map((r, i) => {
-        const style = {
-          color: r.color ? css(r.color) : undefined,
-          fontWeight: r.bold ? 700 : undefined,
-          fontFamily: r.font ? fam(r.font) : undefined,
-          fontSize: r.size,
-        };
-        const key = `${i}-${r.text}`;
-        const text = (
-          <span key={key} style={style}>
-            {r.text}
-          </span>
-        );
-        const marked = r.highlight ? (
-          <span key={`${key}-mark`} className="mark-highlight" style={style}>
-            {r.text}
-          </span>
-        ) : (
-          text
-        );
-        return r.break ? [marked, <br key={`${key}-br`} />] : marked;
-      })}
+      {items.map(({ key, r }) => (
+        <span
+          key={key}
+          style={{
+            color: r.color ? css(r.color) : undefined,
+            fontWeight: r.weight ?? (r.bold !== undefined ? (r.bold ? 700 : 400) : undefined),
+            fontFamily: r.font ? fam(r.font) : undefined,
+            fontSize: r.size,
+            backgroundColor: r.highlight ? css(r.highlight) : undefined,
+            boxDecorationBreak: r.highlight ? ("clone" as const) : undefined,
+          }}
+        >
+          {r.text}
+          {r.break ? <br /> : null}
+        </span>
+      ))}
     </>
   );
 }
 
-function shapeCss(s: ShapeStyle) {
-  return {
-    background: s.fill ? paint(s.fill, s.alpha) : undefined,
-    border: s.line ? `${s.line.width}px ${s.line.dash ? "dashed" : "solid"} ${css(s.line.color)}` : undefined,
-    borderRadius: s.radius ?? undefined,
-    boxShadow: s.shadow ? "var(--shadow-card)" : undefined,
-    transform: s.rotate ? `rotate(${s.rotate}deg)` : undefined,
-  };
-}
-
-function El({ el }: { el: DeckEl }) {
-  if (el.t === "text") {
-    const e = el as TextEl;
-    return (
+function TextBox({ e }: { e: TextEl }) {
+  const size = e.size ?? 28;
+  const color = e.color ?? "ink";
+  return (
+    <div
+      data-deck-text=""
+      style={{
+        position: "absolute",
+        left: e.x,
+        top: e.y,
+        width: e.w,
+        height: e.h,
+        transform: e.rotate ? `rotate(${e.rotate}deg)` : undefined,
+        transformOrigin: "50% 50%",
+      }}
+    >
       <div
         style={{
-          position: "absolute",
-          left: e.x,
-          top: e.y,
-          width: e.w,
+          width: "100%",
           height: e.h,
           display: "flex",
-          alignItems: e.valign === "middle" ? "center" : "flex-start",
-          transform: e.rotate ? `rotate(${e.rotate}deg)` : undefined,
+          flexDirection: "column",
+          justifyContent: e.valign === "middle" ? "center" : "flex-start",
         }}
       >
         <div
+          data-deck-text-content=""
           style={{
             width: "100%",
             textAlign: e.align ?? "left",
-            fontSize: e.size,
-            fontWeight: e.bold ? 700 : undefined,
+            fontSize: size,
+            fontWeight: textWeight(e),
             fontFamily: fam(e.font ?? "sans"),
-            color: css(e.color ?? "ink"),
-            lineHeight: e.lineHeight ? `${e.lineHeight}px` : 1.35,
-            letterSpacing: e.charSpacing ? `${e.charSpacing}em` : undefined,
-            whiteSpace: "pre-wrap",
+            fontSynthesis: "weight",
+            color: css(color),
+            lineHeight: `${textLineHeight(e)}px`,
+            letterSpacing: e.charSpacing !== undefined ? `${e.charSpacing}em` : undefined,
+            whiteSpace: e.nowrap ? "nowrap" : "pre-wrap",
+            overflowWrap: "break-word",
+            wordBreak: "normal",
+            lineBreak: "strict",
           }}
         >
           <Runs runs={e.runs} />
         </div>
       </div>
-    );
-  }
-  if (el.t === "line") {
-    return (
-      <div
-        style={{
-          position: "absolute",
-          left: el.x,
-          top: el.y,
-          width: el.w || Math.max(el.width, 1),
-          height: el.h || Math.max(el.width, 1),
-          borderTop: el.h === 0 ? `${el.width}px ${el.dash ? "dashed" : "solid"} ${css(el.color)}` : undefined,
-          borderLeft: el.h !== 0 ? `${el.width}px ${el.dash ? "dashed" : "solid"} ${css(el.color)}` : undefined,
-          transform: el.rotate ? `rotate(${el.rotate}deg)` : undefined,
-        }}
-      />
-    );
-  }
-  if (el.t === "chart") {
-    const pad = { l: 64, b: 56, t: 16 };
-    const plotW = el.w - pad.l - 16;
-    const plotH = el.h - pad.t - pad.b;
-    const baseY = pad.t + plotH;
-    const groupW = plotW / el.labels.length;
-    const barW = groupW / (el.series.length + 1);
-    return (
-      <svg style={{ position: "absolute", left: el.x, top: el.y }} width={el.w} height={el.h} role="img">
-        <title>{el.labels.join(" / ")}</title>
-        {[0, 0.25, 0.5, 0.75, 1].map((f) => {
-          const y = baseY - f * plotH;
-          return (
-            <g key={`grid-${f}`}>
-              <line
-                x1={pad.l}
-                x2={pad.l + plotW}
-                y1={y}
-                y2={y}
-                stroke={css("line")}
-                strokeWidth={f === 1 ? 1.5 : 1}
-                strokeDasharray={f === 1 ? undefined : "3 7"}
-              />
-              <text
-                key={`v${f}`}
-                x={pad.l - 12}
-                y={y + 7}
-                textAnchor="end"
-                style={{ fontFamily: fam("mono"), fontSize: 19, fill: css("ink-3") }}
-              >
-                {Math.round(f * el.max)}
-              </text>
-            </g>
-          );
-        })}
-        {el.labels.map((label, g) => (
+    </div>
+  );
+}
+
+function LineBox({ el }: { el: Extract<DeckEl, { t: "line" }> }) {
+  const vertical = el.w === 0 && el.h !== 0;
+  return (
+    <div
+      data-deck-line=""
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        left: vertical ? el.x - el.width / 2 : el.x,
+        top: vertical ? el.y : el.y - el.width / 2,
+        width: vertical ? 0 : el.w,
+        height: vertical ? el.h : 0,
+        borderLeft: vertical ? `${el.width}px ${el.dash ? "dashed" : "solid"} ${css(el.color)}` : undefined,
+        borderTop: vertical ? undefined : `${el.width}px ${el.dash ? "dashed" : "solid"} ${css(el.color)}`,
+        transform: el.rotate ? `rotate(${el.rotate}deg)` : undefined,
+        transformOrigin: "0 0",
+      }}
+    />
+  );
+}
+
+function ChartSvg({ el }: { el: ChartEl }) {
+  const { plotX, plotW, plotH, baseY, groupW } = chartPlot(el);
+  const seriesCount = Math.max(1, el.series.length);
+  const barSlot = groupW / seriesCount;
+  const barW = barSlot * 0.68;
+  const barOffset = (barSlot - barW) / 2;
+  return (
+    <svg
+      data-deck-chart=""
+      style={{ position: "absolute", left: el.x, top: el.y, overflow: "visible" }}
+      width={el.w}
+      height={el.h}
+      role="img"
+      aria-label={el.series.map((s) => s.name).join(" / ")}
+    >
+      {CHART_TICKS.map((f) => {
+        const y = baseY - f * plotH;
+        return (
+          <g key={`grid-${f}`}>
+            <line x1={plotX} x2={plotX + plotW} y1={y} y2={y} stroke={css("line")} strokeWidth={f === 0 ? 2 : 1} />
+            <text
+              x={plotX - 12}
+              y={y + 7}
+              textAnchor="end"
+              style={{ fontFamily: fam("mono"), fontSize: CHART_TICK_SIZE, fill: css("ink-3") }}
+            >
+              {Math.round(f * el.max)}
+            </text>
+          </g>
+        );
+      })}
+      {el.labels
+        .map((label, g) => ({ label, g, key: `axis-${label}-${g}` }))
+        .map(({ label, g, key }) => (
           <text
-            key={label}
-            x={pad.l + groupW * (g + 0.5)}
-            y={baseY + 34}
+            key={key}
+            x={plotX + groupW * (g + 0.5)}
+            y={baseY + 36}
             textAnchor="middle"
-            style={{ fontFamily: fam("mono"), fontSize: 19, fill: css("ink-3") }}
+            style={{ fontFamily: fam("mono"), fontSize: CHART_TICK_SIZE, fill: css("ink-3") }}
           >
             {label}
           </text>
         ))}
-        {el.series.map((s, si) =>
+      {el.series
+        .flatMap((s, si) =>
           s.values.map((v, g) => {
-            const bh = (v / el.max) * plotH;
-            const bx = pad.l + groupW * g + barW * (si + 0.5) + barW * 0.12;
-            return (
-              <rect
-                key={`${s.name}-${v}-${bx}`}
-                x={bx}
-                y={baseY - bh}
-                width={barW * 0.76}
-                height={bh}
-                rx={7}
-                fill={css(s.color)}
-              />
-            );
+            const bh = Math.max(0, Math.min(plotH, (v / el.max) * plotH));
+            const bx = plotX + groupW * g + barOffset + si * barSlot;
+            return { key: `bar-${s.name}-${g}-${v}`, bx, bh, v, fill: css(s.color) };
           }),
-        )}
-      </svg>
+        )
+        .map(({ key, bx, bh, fill }) => (
+          <rect key={key} x={bx} y={baseY - bh} width={barW} height={bh} fill={fill} />
+        ))}
+    </svg>
+  );
+}
+
+function CellText({ cell }: { cell: TableCell }) {
+  const items = cell.runs.map((r, i) => ({ key: `cell-run-${i}-${r.text.slice(0, 24)}`, r }));
+  return (
+    <>
+      {items.map(({ key, r }) => (
+        <span key={key}>
+          <span
+            style={{
+              color: r.color ? css(r.color) : undefined,
+              fontWeight: r.weight ?? (r.bold !== undefined ? (r.bold ? 700 : 400) : undefined),
+              fontFamily: r.font ? fam(r.font) : undefined,
+              fontSize: r.size,
+            }}
+          >
+            {r.text}
+          </span>
+          {r.break ? <br /> : null}
+        </span>
+      ))}
+    </>
+  );
+}
+
+function TableBox({ el }: { el: TableEl }) {
+  const { padX, padY } = tableMetrics(el);
+  const headerRows = el.headerRows ?? 1;
+  const cellStyle = (cell: TableCell) => ({
+    padding: `${padY}px ${padX}px`,
+    verticalAlign: "middle" as const,
+    textAlign: cell.align ?? "left",
+    borderBottom: (cell.border ?? 1) > 0 ? `${cell.border ?? 1}px solid ${css(cell.borderColor ?? "line")}` : "none",
+    backgroundColor: cell.fill ? css(cell.fill) : undefined,
+    color: css(cell.color ?? "ink-2"),
+    fontWeight: cell.weight ?? (cell.bold ? 700 : 400),
+    fontSize: cell.size ?? 24,
+    fontFamily: fam(cell.font ?? "sans"),
+    fontSynthesis: "weight" as const,
+    lineHeight: `${cellLineHeight(cell)}px`,
+    height: el.rowHeight,
+    overflowWrap: "break-word" as const,
+    wordBreak: "normal" as const,
+    lineBreak: "strict" as const,
+    boxSizing: "border-box" as const,
+  });
+  let colAcc = 0;
+  const cols = el.colWidths.map((w) => {
+    const offset = colAcc;
+    colAcc += w;
+    return { key: `col-${offset}-${w}`, w };
+  });
+  const rows = el.cells.map((cells, ri) => ({
+    key: `row-${ri}-${cells.map((c) => c.runs.map((r) => r.text).join("")).join("|")}`,
+    header: ri < headerRows,
+    cells: cells.map((cell, ci) => ({ key: `cell-${ri}-${ci}`, cell })),
+  }));
+  const renderRow = (row: (typeof rows)[number]) =>
+    row.header ? (
+      <tr key={row.key} style={{ height: el.rowHeight }}>
+        {row.cells.map(({ key, cell }) => (
+          <th key={key} scope="col" style={cellStyle(cell)}>
+            <CellText cell={cell} />
+          </th>
+        ))}
+      </tr>
+    ) : (
+      <tr key={row.key} style={{ height: el.rowHeight }}>
+        {row.cells.map(({ key, cell }) => (
+          <td key={key} style={cellStyle(cell)}>
+            <CellText cell={cell} />
+          </td>
+        ))}
+      </tr>
     );
-  }
-  if (el.t === "table") {
-    return (
-      <table
-        style={{
-          position: "absolute",
-          left: el.x,
-          top: el.y,
-          width: el.w,
-          borderCollapse: "collapse",
-          tableLayout: "fixed",
-          fontFamily: fam("sans"),
-          fontSize: 22,
-          textAlign: "left",
-        }}
-      >
-        <colgroup>
-          {el.colWidths.map((w) => (
-            <col key={`col-${w}`} style={{ width: w }} />
-          ))}
-        </colgroup>
-        <tbody>
-          {el.cells.map((row, ri) => (
-            <tr key={row.map((c) => c.runs[0]?.text ?? "").join("|")}>
-              {row.map((cell) => (
-                <td
-                  key={cell.runs[0]?.text ?? ""}
-                  style={{
-                    padding: "18px 30px",
-                    verticalAlign: "top",
-                    borderBottom: `${cell.border ?? 1}px solid ${ri === 0 ? css("ink-3") : css("line")}`,
-                    color: cell.color ? css(cell.color) : undefined,
-                    fontWeight: cell.bold ? 600 : undefined,
-                    fontSize: cell.size,
-                    fontFamily: cell.font ? fam(cell.font) : undefined,
-                    lineHeight: 1.55,
-                  }}
-                >
-                  <Runs runs={cell.runs} />
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    );
-  }
-  // rect / oval — with the paper-language looks (torn note, marker strip)
-  if (el.t === "rect" && el.note) {
-    return (
-      <div
-        className="paper-note paper-note--blank"
-        style={{ position: "absolute", left: el.x, top: el.y, width: el.w, height: el.h, borderRadius: 6 }}
-      />
-    );
-  }
-  if (el.t === "rect" && el.mark) {
-    return (
-      <span
-        className="marker-strip"
-        style={{
-          position: "absolute",
-          display: "block",
-          left: el.x,
-          top: el.y,
-          width: el.w,
-          height: el.h,
-          background: paint(el.fill ?? "soft", el.alpha),
-          transform: `rotate(${el.rotate ?? -0.5}deg)`,
-        }}
-      />
-    );
-  }
-  const s = el as ShapeStyle & { t: string; x: number; y: number; w: number; h: number };
+  return (
+    <table
+      data-deck-table=""
+      style={{
+        position: "absolute",
+        left: el.x,
+        top: el.y,
+        width: el.w,
+        borderCollapse: "separate",
+        borderSpacing: 0,
+        tableLayout: "fixed",
+      }}
+    >
+      <colgroup>
+        {cols.map((c) => (
+          <col key={c.key} style={{ width: c.w }} />
+        ))}
+      </colgroup>
+      <thead>{rows.filter((r) => r.header).map(renderRow)}</thead>
+      <tbody>{rows.filter((r) => !r.header).map(renderRow)}</tbody>
+    </table>
+  );
+}
+
+function ImageBox({ el }: { el: ImageEl }) {
+  const img = DECK_IMAGES[el.asset];
   return (
     <div
+      data-deck-image-box=""
+      style={{
+        position: "absolute",
+        left: el.x,
+        top: el.y,
+        width: el.w,
+        height: el.h,
+        overflow: "hidden",
+        borderRadius: el.radius,
+        border: el.line ? `${el.line.width}px solid ${css(el.line.color)}` : undefined,
+        boxSizing: "border-box",
+        boxShadow: el.shadow ? "var(--shadow-card)" : undefined,
+        backgroundColor: css("surface-2"),
+      }}
+    >
+      <img
+        src={img.src}
+        alt={el.alt}
+        data-deck-image=""
+        draggable={false}
+        style={{
+          display: "block",
+          width: "100%",
+          height: "100%",
+          objectFit: el.fit ?? "cover",
+          objectPosition: "50% 50%",
+        }}
+      />
+    </div>
+  );
+}
+
+function El({ el }: { el: DeckEl }) {
+  if (el.t === "text") return <TextBox e={el} />;
+  if (el.t === "line") return <LineBox el={el} />;
+  if (el.t === "chart") return <ChartSvg el={el} />;
+  if (el.t === "table") return <TableBox el={el} />;
+  if (el.t === "image") return <ImageBox el={el} />;
+
+  const s = el as ShapeStyle & { x: number; y: number; w: number; h: number };
+  const fill = s.fill ? paint(s.fill, s.alpha) : s.note ? css("paper") : undefined;
+  const radius = el.t === "oval" ? 9999 : s.mark ? (s.radius ?? 3) : (s.radius ?? (s.note ? 10 : undefined));
+  const border = s.line
+    ? `${s.line.width}px ${s.line.dash ? "dashed" : "solid"} ${css(s.line.color)}`
+    : s.note
+      ? `1px solid ${css("line")}`
+      : undefined;
+  const classNames = [
+    "zj-spec-shape",
+    s.stamp ? "ink-stamp" : "",
+    (s.optics || s.note) && !s.mark && !s.stamp ? "paper-optics" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return (
+    <div
+      className={classNames || undefined}
+      data-deck-shape={el.t}
+      aria-hidden="true"
       style={{
         position: "absolute",
         left: s.x,
         top: s.y,
         width: s.w,
         height: s.h,
-        ...(el.t === "oval" ? { borderRadius: 9999 } : {}),
-        ...shapeCss(s),
+        backgroundColor: fill,
+        border,
+        borderRadius: radius,
+        boxShadow: s.shadow && !s.mark ? "var(--shadow-card)" : undefined,
+        transform: shapeRotate(s) ? `rotate(${shapeRotate(s)}deg)` : undefined,
+        transformOrigin: "50% 50%",
       }}
     />
   );
 }
 
-function Chrome({ slide, index, total }: { slide: SlideSpec; index: number; total: number }) {
+/** One slide at fixed 1920×1080 design px (wrap in FitStage for fluid screen stages). */
+export function SpecStage({
+  slide,
+  className,
+}: {
+  slide: SlideSpec;
+  index?: number;
+  total?: number;
+  className?: string;
+}) {
+  useLayoutEffect(() => {
+    ensureSpecDeckCss();
+  }, []);
   const plate = slide.surface === "plate";
-  const brandColor = plate ? "plate-ink" : "ink";
-  const dotColor = plate ? "plate-gold" : "gold";
-  const tagColor = plate ? "plate-faint" : "ink-3";
-  const pageColor = plate ? "plate-muted" : "ink-2";
-  const ruleColor = plate ? "plate-hairline" : "line";
-  if (slide.chrome === "none") {
-    return (
-      <div
-        style={{
-          position: "absolute",
-          left: 132,
-          right: 132,
-          bottom: 44,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          fontFamily: fam("mono"),
-          fontSize: 17,
-          color: css(tagColor),
-          pointerEvents: "none",
-        }}
-      >
-        <span>{`LAYOUT · ${slide.layout}`}</span>
-        <span
-          style={{ color: css(pageColor) }}
-        >{`${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`}</span>
-      </div>
-    );
-  }
-  return (
-    <>
-      <div
-        style={{
-          position: "absolute",
-          left: 132,
-          top: 56,
-          whiteSpace: "nowrap",
-          fontFamily: fam("latin-serif"),
-          fontWeight: 600,
-          fontSize: slide.chrome === "cover" ? 30 : 24,
-          color: css(slide.chrome === "cover" ? "plate-ink" : brandColor),
-          letterSpacing: "-0.01em",
-        }}
-      >
-        ZJDesign<span style={{ color: plate ? css(dotColor) : "var(--brand-period)" }}>.</span>
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          left: 132,
-          right: 132,
-          bottom: 44,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          fontFamily: fam("mono"),
-          fontSize: 17,
-          color: css(tagColor),
-          pointerEvents: "none",
-        }}
-      >
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 14, letterSpacing: "0.08em" }}>
-          <span aria-hidden style={{ width: 34, height: 1, background: css(ruleColor) }} />
-          {`LAYOUT · ${slide.layout}`}
-        </span>
-        <span
-          style={{ color: css(pageColor) }}
-        >{`${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`}</span>
-      </div>
-    </>
-  );
-}
-
-/** One slide at fixed 1920×1080 design px (no scaling — wrap in FitStage). */
-export function SpecStage({ slide, index, total }: { slide: SlideSpec; index: number; total: number }) {
-  const plate = slide.surface === "plate";
+  const classes = [plate ? "zj-spec-stage zj-spec-stage--plate" : "zj-spec-stage paper-optics", className]
+    .filter(Boolean)
+    .join(" ");
   return (
     <div
-      data-deck-canvas
-      className={plate ? "slide-plate" : undefined}
+      data-deck-canvas=""
+      data-layout={slide.layout}
+      data-surface={slide.surface}
+      className={classes}
       style={{
         position: "relative",
         width: DECK_W,
         height: DECK_H,
         overflow: "hidden",
-        background: plate ? DECK_CSS.plate : DECK_CSS.bg,
-        color: plate ? DECK_CSS["plate-ink"] : DECK_CSS.ink,
+        backgroundColor: plate ? css("plate") : css("bg"),
+        color: plate ? css("plate-ink") : css("ink"),
         fontFamily: fam("sans"),
       }}
     >
-      <Chrome slide={slide} index={index} total={total} />
-      {slide.els.map((el) => (
-        <El key={`${el.t}-${el.x}-${el.y}`} el={el} />
+      {slide.els.map((el, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: spec elements are z-ordered positional layers
+        <El key={`el-${i}-${el.t}-${el.x}-${el.y}`} el={el} />
       ))}
       {slide.title ? <El el={slide.title} /> : null}
     </div>
   );
 }
 
-/** FitStage: scales the 1920×1080 canvas to its container width (16:9). */
-export function FitStage({ slide, index, total }: { slide: SlideSpec; index: number; total: number }) {
+/** FitStage: scales the 1920×1080 canvas to its container width (always 16:9). */
+export function FitStage({
+  slide,
+  className,
+}: {
+  slide: SlideSpec;
+  index?: number;
+  total?: number;
+  className?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const fit = () => setScale(el.clientWidth / DECK_W);
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => ro.disconnect();
+    const fitStage = () => {
+      const w = el.clientWidth;
+      if (w > 0) setScale(w / DECK_W);
+    };
+    fitStage();
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(fitStage);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener("resize", fitStage);
+    return () => window.removeEventListener("resize", fitStage);
   }, []);
   return (
-    <div ref={ref} className="w-full overflow-hidden" style={{ aspectRatio: "16 / 9", opacity: scale ? 1 : 0 }}>
+    <div
+      ref={ref}
+      className={className ? `w-full overflow-hidden ${className}` : "w-full overflow-hidden"}
+      style={{ aspectRatio: "16 / 9", position: "relative", opacity: scale > 0 ? 1 : 0 }}
+      data-fit-stage={slide.layout}
+    >
       <div style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: DECK_W, height: DECK_H }}>
-        <SpecStage slide={slide} index={index} total={total} />
+        <SpecStage slide={slide} />
       </div>
     </div>
+  );
+}
+
+/** Bare 1280×720 sheet list (no display:none wrapper — safe to clone into printDocument). */
+export function SpecPrintSheetList({ slides }: { slides: readonly SlideSpec[] }) {
+  return (
+    <>
+      {slides.map((slide, i) => (
+        <div className="zj-spec-sheet" data-print-sheet={slide.layout} key={slide.layout}>
+          <div className="zj-spec-sheet-scale">
+            <SpecStage slide={slide} index={i} total={slides.length} />
+          </div>
+        </div>
+      ))}
+    </>
   );
 }

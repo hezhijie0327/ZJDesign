@@ -16,6 +16,84 @@ import type { DeckMode } from "./useDeckPlayer.ts";
  *  shiki dark-theme switching, decoration beyond marpit scoping); colors
  *  are always tokens. Hoisted ONCE per document via `ensureDeckHostCss()`
  *  so an article with N decks never injects N copies of this sheet. */
+const MARP_PAPER_VARS = `
+  --plate-ground: #ffffff;
+  --plate-ink: var(--ink);
+  --plate-muted: var(--ink-2);
+  --plate-faint: var(--ink-3);
+  --plate-accent: var(--accent);
+`;
+
+/** Physical white-paper hygiene for Marp slides: used in BOTH native @media print
+ *  and the on-screen print-preview face (.zjs-print-preview). Registered color
+ *  tokens (--ink, --ink-2, --accent, --code-bg, --shiki-light, --highlight-bg)
+ *  are already reset to their light palette by tokens/print.css in both contexts. */
+function marpPaperRules(scope: string): string {
+  return `
+${scope} .marpit section {
+  ${MARP_PAPER_VARS}
+  background-color: #ffffff !important;
+  background-image: none !important;
+  color: var(--ink) !important;
+}
+${scope} .marpit section,
+${scope} .marpit section * {
+  animation: none !important;
+  transition: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+}
+${scope} .marpit section::before {
+  background: none !important;
+  background-image: none !important;
+  color: var(--ink) !important;
+}
+${scope} .marpit section::after {
+  color: var(--ink-3) !important;
+}
+${scope} .marpit section.lead h1,
+${scope} .marpit section.lead h2,
+${scope} .marpit section.lead h3,
+${scope} .marpit section.lead h4,
+${scope} .marpit section.lead h5,
+${scope} .marpit section.lead strong {
+  color: var(--ink) !important;
+}
+${scope} .marpit section.lead p,
+${scope} .marpit section.lead blockquote p {
+  color: var(--ink-2) !important;
+}
+${scope} .marpit section.lead a,
+${scope} .marpit section a {
+  color: var(--accent) !important;
+}
+${scope} .marpit section blockquote,
+${scope} .marpit section .callout {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  clip-path: none !important;
+}
+${scope} .marpit section blockquote p {
+  color: var(--ink-2) !important;
+}
+${scope} .marpit section pre,
+${scope} .marpit section pre code {
+  background-color: var(--code-bg) !important;
+  background-image: none !important;
+  color: var(--shiki-light, var(--ink)) !important;
+}
+${scope} .marpit section pre span {
+  color: var(--shiki-light, var(--ink)) !important;
+}
+${scope} .marpit section th,
+${scope} .marpit section td {
+  background-color: transparent !important;
+}
+`;
+}
+
 export const HOST_CSS = `
 .deck-root { --deck-canvas-w: 1280px; --deck-slide-dir: 1; }
 .deck-stage {
@@ -90,26 +168,29 @@ export const HOST_CSS = `
 .deck-canvas section[data-slide-hidden] {
   display: none !important;
 }
-/* ── Print / preview paper: **a viewport-independent, uniformly scaled
- * flow**. Desktop Chrome/Edge lays out with marpit's built-in @page 1280×720
- * (landscape), so the scale naturally resolves to 1 and slides fill pages
- * one-to-one; in pipelines that do **not support @page size** (iOS AirPrint
- * and the like), the scale follows the print layout width (cqw adapts),
- * laying out proportionally for the user-selected paper, one slide per page,
- * uncut. So never hardcode width: 1280px — pipelines whose layout width
- * ≠ 1280 (iOS printing is exactly this) would truncate horizontally and
- * produce blank pages. Chrome hidden, hidden pages revealed, blocks kept
- * unsplit; the embed form follows the same rules (zoom's cqw baseline is
- * already the host column width). ── */
+/* ── Print / preview paper: fixed 16:9 white sheets, one slide per page.
+ * Marpit's own print sheet emits break-before: page on EVERY section and
+ * inline <p:bg>/_color overrides on slides; both are neutralized below with
+ * !important so paper is always physical #ffffff with light ink and never
+ * starts with a blank page or merges slides. ── */
 @media print {
   .deck-root [data-deck-chrome] {
     display: none !important;
   }
-  /* Print paper is always light: code highlighting is forced back to the
-     shiki light variables */
-  .dark .deck-root .marpit section pre,
-  .dark .deck-root .marpit section pre span {
-    color: var(--shiki-light) !important;
+  /* Direct browser print of a page containing a deck (not printDocument):
+     strip surrounding site furniture and page padding. */
+  body:not(.zjs-print-view):has(.deck-root) header:not(:has(.deck-root)),
+  body:not(.zjs-print-view):has(.deck-root) footer:not(:has(.deck-root)),
+  body:not(.zjs-print-view):has(.deck-root) aside:not(:has(.deck-root)),
+  body:not(.zjs-print-view):has(.deck-root) [role="toolbar"] {
+    display: none !important;
+  }
+  body:not(.zjs-print-view):has(.deck-root) main,
+  body:not(.zjs-print-view):has(.deck-root) main > div,
+  body:not(.zjs-print-view):has(.deck-root) main .container {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
   .deck-root .deck-stage {
     aspect-ratio: auto !important;
@@ -118,9 +199,7 @@ export const HOST_CSS = `
     border: none;
     box-shadow: none;
     border-radius: 0;
-    /* Center when the scaled slide is narrower than the paper (non-@page
-       layout pipelines) */
-    margin-inline: auto !important;
+    margin: 0 auto !important;
   }
   .deck-root .deck-canvas {
     position: static !important;
@@ -131,17 +210,18 @@ export const HOST_CSS = `
     display: block !important;
   }
   .deck-root .deck-canvas section {
+    break-before: auto !important;
+    page-break-before: auto !important;
     break-inside: avoid;
     page-break-inside: avoid;
-    /* One slide per page: the section's fixed 720px height shares the @page
-       frame, and an explicit break pins the boundary (overflow by even one
-       pixel will not merge pages); the last section's auto avoids a trailing
-       blank page */
     break-after: page;
+    page-break-after: always;
   }
   .deck-root .deck-canvas section:last-child {
     break-after: auto;
+    page-break-after: auto;
   }
+${marpPaperRules(".deck-root")}
 }
 /* The print pipeline's on-screen preview face (the package's
    .zjs-print-preview, print.ts/print.css): the clone rides under it, so the
@@ -156,7 +236,7 @@ export const HOST_CSS = `
   border: none;
   box-shadow: none;
   border-radius: 0;
-  margin-inline: auto !important;
+  margin: 0 auto !important;
 }
 .zjs-print-preview .deck-root .deck-canvas {
   position: static !important;
@@ -167,18 +247,17 @@ export const HOST_CSS = `
   display: block !important;
 }
 .zjs-print-preview .deck-root .deck-canvas section {
+  break-before: auto !important;
+  page-break-before: auto !important;
   break-inside: avoid;
   break-after: page;
+  page-break-after: always;
 }
 .zjs-print-preview .deck-root .deck-canvas section:last-child {
   break-after: auto;
+  page-break-after: auto;
 }
-/* Preview paper is always light: code highlighting is forced back to the
-   shiki light variables */
-.dark .zjs-print-preview .deck-root .marpit section pre,
-.dark .zjs-print-preview .deck-root .marpit section pre span {
-  color: var(--shiki-light) !important;
-}
+${marpPaperRules(".zjs-print-preview .deck-root")}
 `;
 
 export const DECK_HOST_STYLE_ID = "zjs-deck-host-css";

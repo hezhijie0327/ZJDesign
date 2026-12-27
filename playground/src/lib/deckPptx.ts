@@ -1,243 +1,358 @@
-// The pptxgenjs exporter: consumes the SAME SlideSpec data as the React
-// preview, so the downloaded .pptx can never drift from what the demo shows.
-// Geometry: design px -> inches at 144 px/in; font sizes: px -> pt at 2 px/pt.
+// Native PPTX exporter for the 14-layout brand template. Consumes the SAME
+// createSlides() output as SpecStage (geometry templates + content preset +
+// seed physics), so screen preview, print sheets and PPTX share element order,
+// coordinates, fonts, line heights and color roles.
+//
+// Mapping: design px -> inches at 144 px/in (1920×1080 px -> 13.333…×7.5 in) and
+// px -> pt at px/2. Every element (chrome included) is drawn natively ON ITS
+// SLIDE in spec order — non-placeholder shapes placed on slide layouts by
+// defineSlideMaster are dropped by Impress/PowerPoint slide renderers (proven in
+// the 2026-12 audit where cards, buttons, rules and brandlines vanished).
+// Export format is a real .pptx (14 slides, matching the 14 preview layouts),
+// never a .potx with extra kit slides or empty ghost body placeholders.
 
 import JSZip from "jszip";
 import PptxGenJS from "pptxgenjs-plus";
 
-import { SLIDES } from "../deck/slides.ts";
-import { DECK_FONT_PPT, DECK_HEX, DECK_W } from "../deck/tokens.ts";
-import type { DeckEl, DeckRun, ShapeStyle, TextEl } from "../deck/types.ts";
+import {
+  CHART_TICK_SIZE,
+  cellLineHeight,
+  chartPlot,
+  imagePlacement,
+  shapeRotate,
+  TYPE,
+  tableMetrics,
+  textLineHeight,
+  textWeight,
+} from "../deck/grid.ts";
+import { DECK_IMAGES } from "../deck/plates.ts";
+import type { DeckContentPreset } from "../deck/presets.ts";
+import { createSlides } from "../deck/slides.ts";
+import type { DeckColor, DeckTier } from "../deck/tokens.ts";
+import { DECK_FONT_PPT, DECK_H, DECK_HEX_TIERS, DECK_PX_PER_IN, DECK_W, PPT_LATIN_TO_EA } from "../deck/tokens.ts";
+import type {
+  ChartEl,
+  DeckEl,
+  DeckRun,
+  ImageEl,
+  LineEl,
+  ShapeStyle,
+  SlideSpec,
+  TableCell,
+  TableEl,
+  TextEl,
+} from "../deck/types.ts";
 
-const IN = 144; // px per inch
 const pt = (px: number) => px / 2;
-const inch = (px: number) => px / IN;
-const hex = (c: keyof typeof DECK_HEX) => DECK_HEX[c];
+const inch = (px: number) => px / DECK_PX_PER_IN;
 
-function shapeOpts(s: ShapeStyle) {
+/** Built-in OOXML "No Style, No Grid" table style GUID — prevents PowerPoint /
+ *  Impress from applying the default Medium Style 2 header boxes and row bands. */
+const NO_STYLE_NO_GRID = "{2D5ABB26-0587-4C30-8999-92F81FD0307C}";
+
+/** Physical shadow ink from tokens.css shadow components (30 22 10 light, 0 0 0 dark/black). */
+const SHADOW_HEX: Record<DeckTier, string> = { light: "1E160A", dark: "000000", black: "000000" };
+
+export interface DeckExportOptions {
+  /** Color tier baked into the PPTX (matches the inspected screen tier). Default "light". */
+  tier?: DeckTier;
+  /** Content preset. Default "brand". */
+  content?: DeckContentPreset;
+  /** Seed string for deterministic paper physics. Default "golden-matter". */
+  seed?: string;
+}
+
+export interface DeckPptxBuild {
+  data: Uint8Array;
+  filename: string;
+  tier: DeckTier;
+  slides: SlideSpec[];
+}
+
+type HexFn = (c: DeckColor) => string;
+
+function shadowOpt(tier: DeckTier) {
   return {
-    fill: s.fill ? { color: hex(s.fill), transparency: s.alpha } : { type: "none" as const },
-    line: s.line
-      ? {
-          color: hex(s.line.color),
-          width: s.line.width / 2,
-          dashType: s.line.dash ? ("dash" as const) : ("solid" as const),
-        }
-      : ({ type: "none" as const } as const),
-    rectRadius: s.radius !== undefined ? inch(s.radius) : undefined,
-    rotate: s.rotate,
-    shadow: s.shadow
-      ? { type: "outer" as const, color: hex("ink"), blur: 7, offset: 2, angle: 90, opacity: 0.13 }
-      : undefined,
+    type: "outer" as const,
+    color: SHADOW_HEX[tier],
+    blur: 8,
+    offset: 2,
+    angle: 90,
+    opacity: tier === "light" ? 0.14 : 0.32,
   };
 }
 
-function drawEl(pptx: PptxGenJS, slide: ReturnType<PptxGenJS["addSlide"]>, el: DeckEl, onPlate: boolean): void {
-  if (el.t === "text") {
-    const e = el as TextEl;
-    // on the ink plate a highlight run renders as the flat soft wash — the
-    // run text goes accent-contrast so it stays legible on the light strip
-    const runs = e.runs.map((r: DeckRun) => ({
+function shapeFillLine(s: ShapeStyle, hex: HexFn) {
+  const fillKey = s.fill ?? (s.note ? "paper" : s.mark ? "highlight" : undefined);
+  return {
+    fill: fillKey
+      ? { color: hex(fillKey), ...(s.alpha !== undefined ? { transparency: s.alpha } : {}) }
+      : { type: "none" as const },
+    line: s.line
+      ? {
+          color: hex(s.line.color),
+          width: pt(s.line.width),
+          dashType: s.line.dash ? ("dash" as const) : ("solid" as const),
+        }
+      : s.note
+        ? { color: hex("line"), width: pt(1) }
+        : { type: "none" as const },
+  };
+}
+
+function drawLine(pptx: PptxGenJS, slide: ReturnType<PptxGenJS["addSlide"]>, el: LineEl, hex: HexFn): void {
+  slide.addShape(pptx.ShapeType.line, {
+    x: inch(el.x),
+    y: inch(el.y),
+    w: inch(el.w),
+    h: inch(el.h),
+    line: { color: hex(el.color), width: pt(el.width), dashType: el.dash ? "dash" : "solid" },
+    rotate: el.rotate,
+  });
+}
+
+function drawText(slide: ReturnType<PptxGenJS["addSlide"]>, e: TextEl, hex: HexFn, objectName?: string): void {
+  const baseSize = e.size ?? TYPE.body;
+  const baseFont = e.font ?? "sans";
+  const baseWeight = textWeight(e);
+  const runs = e.runs.map((r: DeckRun) => {
+    const rWeight = r.weight ?? (r.bold !== undefined ? (r.bold ? 700 : 400) : baseWeight);
+    return {
       text: r.text,
       options: {
-        breakLine: r.break,
-        color: hex(r.highlight && onPlate ? "contrast" : (r.color ?? e.color ?? "ink")),
-        bold: r.bold ?? e.bold,
-        fontFace: DECK_FONT_PPT[r.font ?? e.font ?? "sans"],
-        fontSize: pt(r.size ?? e.size ?? 26),
+        breakLine: Boolean(r.break),
+        color: hex(r.color ?? e.color ?? "ink"),
+        bold: rWeight >= 600,
+        fontFace: DECK_FONT_PPT[r.font ?? baseFont],
+        fontSize: pt(r.size ?? baseSize),
         highlight: r.highlight ? hex(r.highlight) : undefined,
       },
-    }));
-    slide.addText(runs, {
-      x: inch(e.x),
-      y: inch(e.y),
-      w: inch(e.w),
-      h: inch(e.h),
-      margin: 0,
-      align: e.align ?? "left",
-      valign: e.valign === "middle" ? "middle" : "top",
-      fontFace: DECK_FONT_PPT[e.font ?? "sans"],
-      fontSize: pt(e.size ?? 26),
-      color: hex(e.color ?? "ink"),
-      bold: e.bold,
-      lineSpacing: e.lineHeight ? pt(e.lineHeight) : undefined,
-      charSpacing: e.charSpacing ? e.charSpacing * pt(e.size ?? 26) : undefined,
-      rotate: e.rotate,
-      wrap: true,
+    };
+  });
+  slide.addText(runs, {
+    ...(objectName ? { objectName } : {}),
+    x: inch(e.x),
+    y: inch(e.y),
+    w: inch(e.w),
+    h: inch(e.h),
+    margin: 0,
+    align: e.align ?? "left",
+    valign: e.valign === "middle" ? "middle" : "top",
+    fontFace: DECK_FONT_PPT[baseFont],
+    fontSize: pt(baseSize),
+    color: hex(e.color ?? "ink"),
+    bold: baseWeight >= 600,
+    lineSpacing: pt(textLineHeight(e)),
+    paraSpaceBefore: 0,
+    paraSpaceAfter: 0,
+    charSpacing: e.charSpacing !== undefined ? e.charSpacing * pt(baseSize) : undefined,
+    rotate: e.rotate,
+    wrap: !e.nowrap,
+    fit: "none",
+  });
+}
+
+function drawChart(pptx: PptxGenJS, slide: ReturnType<PptxGenJS["addSlide"]>, el: ChartEl, hex: HexFn): void {
+  const { plotX, plotY, plotW, plotH } = chartPlot(el);
+  const groundHex = hex("bg");
+  slide.addChart(
+    pptx.ChartType.bar,
+    el.series.map((s) => ({
+      name: s.name,
+      // pptxgenjs-plus expects labels as levels: string[][] (single level = one axis)
+      labels: [el.labels],
+      values: [...s.values],
+    })),
+    {
+      x: inch(el.x),
+      y: inch(el.y),
+      w: inch(el.w),
+      h: inch(el.h),
+      // Manual plot box in chart-frame fractions matches SpecStage SVG plot box
+      layout: { x: plotX / el.w, y: plotY / el.h, w: plotW / el.w, h: plotH / el.h },
+      barDir: "col",
+      barGrouping: "clustered",
+      barGapWidthPct: 60,
+      chartColors: el.series.map((s) => hex(s.color)),
+      showLegend: false,
+      showTitle: false,
+      showValue: false,
+      valAxisMaxVal: el.max,
+      valAxisMinVal: 0,
+      valAxisMajorUnit: el.max / 4,
+      valGridLine: { color: hex("line"), size: 0.5 },
+      catGridLine: { style: "none" },
+      catAxisLabelColor: hex("ink-3"),
+      valAxisLabelColor: hex("ink-3"),
+      catAxisLabelFontFace: DECK_FONT_PPT.mono,
+      valAxisLabelFontFace: DECK_FONT_PPT.mono,
+      catAxisLabelFontSize: pt(CHART_TICK_SIZE),
+      valAxisLabelFontSize: pt(CHART_TICK_SIZE),
+      catAxisLineColor: hex("line"),
+      valAxisLineShow: false,
+      chartArea: { fill: { color: groundHex }, border: { type: "none" } },
+      plotArea: { fill: { color: groundHex }, border: { type: "none" } },
+    },
+  );
+}
+
+function tableCellBorder(cell: TableCell, hex: HexFn) {
+  const w = cell.border ?? 1;
+  if (w <= 0) return { type: "none" as const };
+  return { type: "solid" as const, color: hex(cell.borderColor ?? "line"), width: pt(w) };
+}
+
+function drawTable(slide: ReturnType<PptxGenJS["addSlide"]>, el: TableEl, hex: HexFn): void {
+  const { padX, padY } = tableMetrics(el);
+  const size = (cell: TableCell) => cell.size ?? 24;
+  slide.addTable(
+    el.cells.map((row) =>
+      row.map((cell) => ({
+        text: cell.runs.map((r) => ({
+          text: r.text,
+          options: {
+            breakLine: Boolean(r.break),
+            color: hex(r.color ?? cell.color ?? "ink-2"),
+            bold:
+              (r.weight ?? (r.bold !== undefined ? (r.bold ? 700 : 400) : (cell.weight ?? (cell.bold ? 700 : 400)))) >=
+              600,
+            fontFace: DECK_FONT_PPT[r.font ?? cell.font ?? "sans"],
+            fontSize: pt(r.size ?? size(cell)),
+          },
+        })),
+        options: {
+          fontFace: DECK_FONT_PPT[cell.font ?? "sans"],
+          fontSize: pt(size(cell)),
+          color: hex(cell.color ?? "ink-2"),
+          bold: (cell.weight ?? (cell.bold ? 700 : 400)) >= 600,
+          align: cell.align ?? "left",
+          valign: "middle" as const,
+          lineSpacing: pt(cellLineHeight(cell)),
+          paraSpaceBefore: 0,
+          paraSpaceAfter: 0,
+          fill: { color: hex(cell.fill ?? "bg") },
+          // Table margins use TRBL in points when margin[0] >= 1 (source heuristic
+          // in pptxgenjs-plus) — pt(padY) is >= 8 for our >= 4px pads, deterministic.
+          margin: [pt(padY), pt(padX), pt(padY), pt(padX)],
+          border: [
+            { type: "none" as const },
+            { type: "none" as const },
+            tableCellBorder(cell, hex),
+            { type: "none" as const },
+          ],
+        },
+      })),
+    ),
+    {
+      x: inch(el.x),
+      y: inch(el.y),
+      w: inch(el.w),
+      colW: el.colWidths.map(inch),
+      rowH: el.cells.map(() => inch(el.rowHeight)),
+      margin: [pt(padY), pt(padX), pt(padY), pt(padX)],
+      firstRow: false,
+      bandRow: false,
+      tableStyleId: NO_STYLE_NO_GRID,
+    },
+  );
+}
+
+function drawImage(
+  pptx: PptxGenJS,
+  slide: ReturnType<PptxGenJS["addSlide"]>,
+  el: ImageEl,
+  hex: HexFn,
+  tier: DeckTier,
+): void {
+  const p = imagePlacement(el);
+  const round = (n: number) => Math.round(n * 1000) / 1000;
+  // Matte backing / elevation / outer frame rect so contain letterboxes and
+  // rounded cover corners match the preview's framed image box.
+  slide.addShape(pptx.ShapeType.roundRect, {
+    x: inch(el.x),
+    y: inch(el.y),
+    w: inch(el.w),
+    h: inch(el.h),
+    rectRadius: inch(el.radius ?? 4),
+    fill: { color: hex("surface-2") },
+    line: { type: "none" },
+    shadow: el.shadow ? shadowOpt(tier) : undefined,
+  });
+  slide.addImage({
+    data: DECK_IMAGES[el.asset].src,
+    x: inch(p.x),
+    y: inch(p.y),
+    w: inch(p.w),
+    h: inch(p.h),
+    altText: el.alt,
+    crop: p.crop ? { l: round(p.crop.l), r: round(p.crop.r), t: round(p.crop.t), b: round(p.crop.b) } : undefined,
+    rectRadius: inch(el.radius ?? 4),
+    line: { type: "none" },
+  });
+  if (el.line) {
+    slide.addShape(pptx.ShapeType.roundRect, {
+      x: inch(el.x),
+      y: inch(el.y),
+      w: inch(el.w),
+      h: inch(el.h),
+      rectRadius: inch(el.radius ?? 4),
+      fill: { type: "none" },
+      line: { color: hex(el.line.color), width: pt(el.line.width) },
     });
+  }
+}
+
+function drawEl(
+  pptx: PptxGenJS,
+  slide: ReturnType<PptxGenJS["addSlide"]>,
+  el: DeckEl,
+  hex: HexFn,
+  tier: DeckTier,
+): void {
+  if (el.t === "text") {
+    drawText(slide, el, hex);
     return;
   }
   if (el.t === "line") {
-    slide.addShape(pptx.ShapeType.line, {
-      x: inch(el.x),
-      y: inch(el.y),
-      w: inch(el.w),
-      h: inch(el.h),
-      line: { color: hex(el.color), width: el.width / 2, dashType: el.dash ? "dash" : "solid" },
-      rotate: el.rotate,
-    });
+    drawLine(pptx, slide, el, hex);
     return;
   }
   if (el.t === "chart") {
-    slide.addChart(
-      pptx.ChartType.bar,
-      el.series.map((s) => ({
-        name: s.name,
-        // the fork expects labels as levels: string[][] (one level = single axis)
-        labels: [el.labels],
-        values: s.values,
-      })),
-      {
-        x: inch(el.x),
-        y: inch(el.y),
-        w: inch(el.w),
-        h: inch(el.h),
-        barDir: "col",
-        barGapWidthPct: 80,
-        chartColors: el.series.map((s) => hex(s.color)),
-        showLegend: false,
-        showTitle: false,
-        valAxisMaxVal: el.max,
-        valAxisMinVal: 0,
-        valGridLine: { color: DECK_HEX.line, size: 0.5 },
-        catGridLine: { style: "none" },
-        catAxisLabelColor: DECK_HEX["ink-3"],
-        valAxisLabelColor: DECK_HEX["ink-3"],
-        catAxisLabelFontFace: DECK_FONT_PPT.mono,
-        valAxisLabelFontFace: DECK_FONT_PPT.mono,
-        catAxisLabelFontSize: 12,
-        valAxisLabelFontSize: 12,
-        catAxisLineColor: DECK_HEX.line,
-        valAxisLineShow: false,
-      },
-    );
+    drawChart(pptx, slide, el, hex);
     return;
   }
   if (el.t === "table") {
-    slide.addTable(
-      el.cells.map((row, ri) =>
-        row.map((cell) => ({
-          text: cell.runs.map((r) => ({
-            text: r.text,
-            options: { color: hex(r.color ?? cell.color ?? "ink-2"), bold: r.bold ?? cell.bold },
-          })),
-          options: {
-            fontFace: DECK_FONT_PPT[cell.font ?? "sans"],
-            fontSize: pt(cell.size ?? 22),
-            valign: "top" as const,
-            border: [
-              { type: "none" as const },
-              { type: "none" as const },
-              { pt: (cell.border ?? 1) / 2, color: ri === 0 ? DECK_HEX["ink-3"] : DECK_HEX.line },
-              { type: "none" as const },
-            ],
-          },
-        })),
-      ),
-      {
-        x: inch(el.x),
-        y: inch(el.y),
-        w: inch(el.w),
-        colW: el.colWidths.map(inch),
-        rowH: inch(el.rowHeight),
-        margin: [0.14, 0.18, 0.12, 0.18],
-        fill: { color: DECK_HEX.bg },
-      },
-    );
+    drawTable(slide, el, hex);
     return;
   }
-  // rect / oval — with the paper-language looks (torn note, marker strip)
-  if (el.t === "rect" && el.note) {
-    const tooth = 8;
-    const teeth = Math.max(4, Math.round(el.w / 90));
-    const tw = el.w / teeth;
-    const paper = { color: hex(el.fill ?? "surface") };
-    slide.addShape(pptx.ShapeType.roundRect, {
-      x: inch(el.x),
-      y: inch(el.y),
-      w: inch(el.w),
-      h: inch(el.h),
-      rectRadius: inch(6),
-      fill: { color: hex(el.fill ?? "surface") },
-      line: { color: DECK_HEX.line, width: 0.75 },
-      shadow: { type: "outer", color: hex("ink"), blur: 9, offset: 3, angle: 90, opacity: 0.2 },
-    });
-    // serrated top/bottom edges: small paper teeth biting outward
-    for (let k = 0; k < teeth; k++) {
-      slide.addShape(pptx.ShapeType.triangle, {
-        x: inch(el.x + k * tw),
-        y: inch(el.y - tooth + 2),
-        w: inch(tw),
-        h: inch(tooth),
-        fill: paper,
-        line: { type: "none" },
-      });
-      slide.addShape(pptx.ShapeType.triangle, {
-        x: inch(el.x + k * tw),
-        y: inch(el.y + el.h - 2),
-        w: inch(tw),
-        h: inch(tooth),
-        fill: paper,
-        line: { type: "none" },
-        rotate: 180,
-      });
-    }
+  if (el.t === "image") {
+    drawImage(pptx, slide, el, hex, tier);
     return;
   }
-  if (el.t === "rect" && el.mark) {
-    // marker strip: tilted wash with torn nubs at both ends, laid under text
-    const wash = { color: hex(el.fill ?? "soft"), transparency: el.alpha };
-    slide.addShape(pptx.ShapeType.roundRect, {
-      x: inch(el.x),
-      y: inch(el.y),
-      w: inch(el.w),
-      h: inch(el.h),
-      rectRadius: inch(el.h / 6),
-      fill: wash,
-      line: { type: "none" },
-      rotate: el.rotate ?? -0.5,
-    });
-    slide.addShape(pptx.ShapeType.roundRect, {
-      x: inch(el.x - el.h * 0.12),
-      y: inch(el.y + el.h * 0.16),
-      w: inch(el.h * 0.42),
-      h: inch(el.h * 0.62),
-      rectRadius: inch(el.h / 5),
-      fill: wash,
-      line: { type: "none" },
-      rotate: (el.rotate ?? -0.5) + 2.5,
-    });
-    slide.addShape(pptx.ShapeType.roundRect, {
-      x: inch(el.x + el.w - el.h * 0.3),
-      y: inch(el.y + el.h * 0.2),
-      w: inch(el.h * 0.42),
-      h: inch(el.h * 0.6),
-      rectRadius: inch(el.h / 5),
-      fill: wash,
-      line: { type: "none" },
-      rotate: (el.rotate ?? -0.5) - 2.5,
-    });
-    return;
-  }
-  const s = el as ShapeStyle & { t: string; x: number; y: number; w: number; h: number };
-  const shape =
-    el.t === "oval" ? pptx.ShapeType.ellipse : s.radius === undefined ? pptx.ShapeType.rect : pptx.ShapeType.roundRect;
-  slide.addShape(shape, {
+  const s: ShapeStyle & { x: number; y: number; w: number; h: number } = el;
+  const { fill, line } = shapeFillLine(s, hex);
+  const rectRadius = el.t === "oval" ? undefined : (s.radius ?? (s.note ? 10 : s.mark ? 3 : undefined));
+  const useRound = el.t !== "oval" && rectRadius !== undefined;
+  slide.addShape(el.t === "oval" ? pptx.ShapeType.ellipse : useRound ? pptx.ShapeType.roundRect : pptx.ShapeType.rect, {
     x: inch(s.x),
     y: inch(s.y),
     w: inch(s.w),
     h: inch(s.h),
-    ...shapeOpts(s),
+    fill,
+    line,
+    ...(rectRadius !== undefined ? { rectRadius: inch(rectRadius) } : {}),
+    rotate: shapeRotate(s),
+    shadow: s.shadow && !s.mark ? shadowOpt(tier) : undefined,
   });
 }
 
-// pptxgenjs writes one <a:pPr> per run inside a paragraph, which violates the
-// OOXML schema (pPr? (r|br|fld)* endParaRPr?) — LibreOffice shrugs, PowerPoint
-// re-lays-out the paragraph. Keep the first pPr per <a:p>, drop the rest.
-function dedupePPr(xml: string): string {
+// ── OOXML post-processing ─────────────────────────────────────────────────
+
+// Guard against multiple <a:pPr> inside one <a:p> (schema: pPr? (r|br|fld)* endParaRPr?).
+export function dedupePPr(xml: string): string {
   return xml.replace(/<a:p>([\s\S]*?)<\/a:p>/g, (_m, inner: string) => {
     let seen = false;
-    const cleaned = inner.replace(/<a:pPr(?:[^>]*)?(?:\/>|>[\s\S]*?<\/a:pPr>)/g, (p) => {
+    const cleaned = inner.replace(/<a:pPr\b(?:[^>]*)?(?:\/>|>[\s\S]*?<\/a:pPr>)/g, (p) => {
       if (seen) return "";
       seen = true;
       return p;
@@ -246,603 +361,240 @@ function dedupePPr(xml: string): string {
   });
 }
 
-// Decorative elements (shapes only — no text/chart/table) are promoted into
-// the slide master so new slides added inside PowerPoint inherit the full
-// chrome: rules, washes, torn notes, marker strips, rails, frames, teeth.
-type MasterObject = NonNullable<PptxGenJS.SlideMasterProps["objects"]>[number];
+/** Convert breakLine-induced sibling <a:p> blocks back into ONE <a:p> with
+ *  native <a:br/> soft line breaks, matching SpecStage's CSS <br> exactly.
+ *  PowerPoint and LibreOffice give separate <a:p> paragraphs default theme
+ *  spcBef/spcAft spacing (and truthy-only paraSpace* options in pptxgenjs cannot
+ *  pass 0), which pushed second title lines down onto marker strips. Joining
+ *  runs with <a:br/> keeps every <a:r> editable and gives exact line-height pitch.
+ *  Schema for a:p: pPr? (r|br|fld)* endParaRPr? — order preserved. */
+export function normalizeSoftBreaks(xml: string): string {
+  const stripPara = (inner: string): { runs: string; end: string } => {
+    const withoutPPr = inner.replace(/^\s*<a:pPr\b[^>]*\/>/, "").replace(/^\s*<a:pPr\b[^>]*>[\s\S]*?<\/a:pPr>/, "");
+    const endMatch = withoutPPr.match(/<a:endParaRPr\b[^>]*\/>$|<a:endParaRPr\b[^>]*>[\s\S]*?<\/a:endParaRPr>$/);
+    const end = endMatch ? endMatch[0] : "";
+    const runs = endMatch ? withoutPPr.slice(0, endMatch.index) : withoutPPr;
+    return { runs, end };
+  };
 
-function isDecor(el: DeckEl): boolean {
-  // ovals cannot be represented in a pptxgenjs master — they stay on the slide
-  return el.t === "rect" || el.t === "line";
+  const joinBody = (body: string): string => {
+    const paras = [...body.matchAll(/<a:p>([\s\S]*?)<\/a:p>/g)].map((m) => m[1] ?? "");
+    if (paras.length <= 1) return body;
+    const firstIdx = body.indexOf("<a:p>");
+    const lastEndIdx = body.lastIndexOf("</a:p>") + "</a:p>".length;
+    const prefix = body.slice(0, firstIdx);
+    const suffix = body.slice(lastEndIdx);
+    const parts = paras.map(stripPara);
+    const pPrMatch = paras[0]?.match(/<a:pPr\b[^>]*\/>|<a:pPr\b[^>]*>[\s\S]*?<\/a:pPr>/);
+    let pPr = pPrMatch ? pPrMatch[0] : "";
+    // Explicit zero before/after spacing on the single paragraph, placed right
+    // after lnSpc (CT_TextParagraphProperties sequence: lnSpc, spcBef, spcAft, ...).
+    const spcXml = '<a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft>';
+    if (!pPr.includes("<a:spcBef")) {
+      if (/<a:pPr\b[^>]*\/>/.test(pPr)) {
+        pPr = pPr.replace(/\/>$/, `>${spcXml}</a:pPr>`);
+      } else if (pPr.includes("</a:lnSpc>")) {
+        pPr = pPr.replace("</a:lnSpc>", `</a:lnSpc>${spcXml}`);
+      } else if (pPr) {
+        pPr = pPr.replace("</a:pPr>", `${spcXml}</a:pPr>`);
+      } else {
+        pPr = `<a:pPr>${spcXml}</a:pPr>`;
+      }
+    }
+    const runs = parts.map((p) => p.runs).join("<a:br/>");
+    const lastEnd = parts[parts.length - 1]?.end ?? "";
+    return `${prefix}<a:p>${pPr}${runs}${lastEnd}</a:p>${suffix}`;
+  };
+
+  return xml.replace(
+    /<(p:txBody|a:txBody)>([\s\S]*?)<\/\1>/g,
+    (_m, tag: string, body: string) => `<${tag}>${joinBody(body)}</${tag}>`,
+  );
 }
 
-function decorObject(el: DeckEl): MasterObject {
-  const s = el as ShapeStyle & {
-    t: string;
-    x: number;
-    y: number;
-    w: number;
-    h: number;
-    note?: boolean;
-    mark?: boolean;
-  };
-  if (el.t === "line") {
-    return {
-      line: {
-        x: inch(el.x),
-        y: inch(el.y),
-        w: inch(el.w),
-        h: inch(el.h),
-        line: {
-          color: hex(el.color),
-          width: el.width / 2,
-          dashType: el.dash ? "dash" : "solid",
-        },
-        rotate: el.rotate,
-      },
-    };
+function decodeXmlEntities(text: string): string {
+  return text
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
+}
+
+const HAN_RE = /[㐀-䶿一-鿿豈-﫿]/;
+
+/** Rewrite font triplets IN PLACE (preserving CT_TextCharacterProperties child
+ *  order: latin -> ea -> cs) so Latin uses Georgia/Arial/Consolas while Han glyphs
+ *  get a CJK-capable <a:ea> face — pptxgenjs otherwise copies Consolas into <a:ea>
+ *  and Chinese mono comments render as tofu boxes. Also sets lang="zh-CN" on Han
+ *  runs so font fallback on macOS/Windows picks CJK fonts instead of Latin ones. */
+function fixRPrBlock(rPr: string, hasHan: boolean): string {
+  const latinMatch = rPr.match(/<a:latin\b[^>]*\btypeface="([^"]+)"/);
+  const latinFace = latinMatch?.[1] ?? "Arial";
+  const eaFace = PPT_LATIN_TO_EA[latinFace] ?? "Microsoft YaHei";
+  let out = rPr;
+  if (/<a:latin\b[^>]*\/>/.test(out)) {
+    out = out
+      .replace(/<a:latin\b[^>]*\/>/, `<a:latin typeface="${latinFace}"/>`)
+      .replace(/<a:ea\b[^>]*\/>/, `<a:ea typeface="${eaFace}"/>`)
+      .replace(/<a:cs\b[^>]*\/>/, `<a:cs typeface="${latinFace}"/>`);
   }
-  return {
-    rect: {
-      x: inch(s.x),
-      y: inch(s.y),
-      w: inch(s.w),
-      h: inch(s.h),
-      fill: s.fill ? { color: hex(s.fill), transparency: s.alpha } : { type: "none" },
-      line: s.line
-        ? { color: hex(s.line.color), width: s.line.width / 2, dashType: s.line.dash ? "dash" : "solid" }
-        : { type: "none" },
-      rectRadius: s.radius !== undefined ? inch(s.radius) : undefined,
-      rotate: s.rotate,
-      shadow: s.shadow ? { type: "outer", color: hex("ink"), blur: 7, offset: 2, angle: 90, opacity: 0.13 } : undefined,
+  const openMatch = out.match(/^<a:rPr\b[^>]*>/);
+  if (openMatch) {
+    let openTag = openMatch[0].replace(/\s+lang="[^"]*"/, "").replace(/\s+altLang="[^"]*"/, "");
+    openTag = openTag.replace(
+      /^<a:rPr/,
+      `<a:rPr lang="${hasHan ? "zh-CN" : "en-US"}"${hasHan ? ' altLang="en-US"' : ""}`,
+    );
+    out = openTag + out.slice(openMatch[0].length);
+  }
+  return out;
+}
+
+export function fixRunTypography(xml: string): string {
+  let out = xml.replace(
+    /<a:r>(<a:rPr\b[^>]*>[\s\S]*?<\/a:rPr>)<a:t>([\s\S]*?)<\/a:t><\/a:r>/g,
+    (_whole, rPr: string, text: string) => {
+      const fixed = fixRPrBlock(rPr, HAN_RE.test(decodeXmlEntities(text)));
+      return `<a:r>${fixed}<a:t>${text}</a:t></a:r>`;
     },
-  };
+  );
+  out = out.replace(/<a:defRPr\b[^>]*>[\s\S]*?<\/a:defRPr>/g, (block) => fixRPrBlock(block, false));
+  out = out.replace(/<a:endParaRPr\b[^>]*>[\s\S]*?<\/a:endParaRPr>/g, (block) => fixRPrBlock(block, false));
+  return out;
 }
 
-function decorObjects(els: DeckEl[]): MasterObject[] {
-  return els.filter(isDecor).map(decorObject);
-}
-
-// Title placeholder box per layout (design px) — undefined = no placeholder.
-const TITLE_BOX: Record<string, { x: number; y: number; w: number; h: number } | undefined> = {
-  COVER: { x: 132, y: 348, w: 1170, h: 260 },
-  AGENDA: { x: 132, y: 180, w: 1036, h: 92 },
-  CHAPTER: { x: 132, y: 420, w: 1000, h: 116 },
-  CONTENT: { x: 132, y: 180, w: 1036, h: 92 },
-  "TWO-COL": { x: 132, y: 180, w: 1036, h: 92 },
-  CARDS: { x: 132, y: 180, w: 1036, h: 92 },
-  STATS: { x: 132, y: 180, w: 1036, h: 92 },
-  CHART: { x: 132, y: 180, w: 1036, h: 92 },
-  CODE: { x: 132, y: 180, w: 1036, h: 92 },
-  TIMELINE: { x: 132, y: 180, w: 1036, h: 92 },
-  COMPARE: { x: 132, y: 180, w: 1036, h: 92 },
-  QUOTE: { x: 132, y: 352, w: 1584, h: 130 },
-  CTA: { x: 132, y: 352, w: 1584, h: 130 },
-  END: undefined,
-};
-
-// Body placeholder box per layout (design px) — undefined = free-form page
-// (cards grid / end keep no body box over their composed decor).
-const BODY_BOX: Record<string, { x: number; y: number; w: number; h: number } | undefined> = {
-  COVER: { x: 132, y: 648, w: 1090, h: 130 },
-  AGENDA: { x: 132, y: 318, w: 1656, h: 660 },
-  CHAPTER: { x: 132, y: 641, w: 820, h: 110 },
-  CONTENT: { x: 132, y: 322, w: 700, h: 560 },
-  "TWO-COL": { x: 132, y: 330, w: 850, h: 620 },
-  STATS: { x: 132, y: 396, w: 1656, h: 380 },
-  CHART: { x: 1320, y: 358, w: 466, h: 320 },
-  CODE: { x: 132, y: 310, w: 1008, h: 518 },
-  TIMELINE: { x: 132, y: 446, w: 1656, h: 370 },
-  COMPARE: { x: 132, y: 330, w: 1656, h: 520 },
-  QUOTE: { x: 132, y: 514, w: 1510, h: 84 },
-  CTA: { x: 132, y: 518, w: 1330, h: 90 },
-  CARDS: undefined,
-  END: undefined,
-};
-
-/** ZJ palette + type ramp straight into the Office theme, so colors and
- *  fonts picked inside PowerPoint are on-brand by default. */
-function injectTheme(xml: string): string {
+/** Inject ZJ palette + font scheme into Office theme XML (pure string transform). */
+export function injectTheme(xml: string, tier: DeckTier = "light"): string {
+  const hex = (c: DeckColor) => DECK_HEX_TIERS[tier][c];
   const clrScheme =
     '<a:clrScheme name="ZJDesign">' +
-    `<a:dk1><a:srgbClr val="${DECK_HEX.ink}"/></a:dk1>` +
-    `<a:lt1><a:srgbClr val="${DECK_HEX.bg}"/></a:lt1>` +
-    `<a:dk2><a:srgbClr val="${DECK_HEX.ink}"/></a:dk2>` +
-    `<a:lt2><a:srgbClr val="${DECK_HEX["surface-2"]}"/></a:lt2>` +
-    `<a:accent1><a:srgbClr val="${DECK_HEX.gold}"/></a:accent1>` +
-    `<a:accent2><a:srgbClr val="${DECK_HEX.accent}"/></a:accent2>` +
-    `<a:accent3><a:srgbClr val="${DECK_HEX.slate}"/></a:accent3>` +
-    `<a:accent4><a:srgbClr val="${DECK_HEX.ok}"/></a:accent4>` +
-    `<a:accent5><a:srgbClr val="${DECK_HEX.rust}"/></a:accent5>` +
-    `<a:accent6><a:srgbClr val="${DECK_HEX.plum}"/></a:accent6>` +
-    `<a:hlink><a:srgbClr val="${DECK_HEX.accent}"/></a:hlink>` +
-    `<a:folHlink><a:srgbClr val="${DECK_HEX["ink-3"]}"/></a:folHlink>`;
-  ("</a:clrScheme>");
+    `<a:dk1><a:srgbClr val="${hex("ink")}"/></a:dk1>` +
+    `<a:lt1><a:srgbClr val="${hex("bg")}"/></a:lt1>` +
+    `<a:dk2><a:srgbClr val="${hex("ink-2")}"/></a:dk2>` +
+    `<a:lt2><a:srgbClr val="${hex("surface-2")}"/></a:lt2>` +
+    `<a:accent1><a:srgbClr val="${hex("gold")}"/></a:accent1>` +
+    `<a:accent2><a:srgbClr val="${hex("accent")}"/></a:accent2>` +
+    `<a:accent3><a:srgbClr val="${hex("slate")}"/></a:accent3>` +
+    `<a:accent4><a:srgbClr val="${hex("ok")}"/></a:accent4>` +
+    `<a:accent5><a:srgbClr val="${hex("rust")}"/></a:accent5>` +
+    `<a:accent6><a:srgbClr val="${hex("plum")}"/></a:accent6>` +
+    `<a:hlink><a:srgbClr val="${hex("accent")}"/></a:hlink>` +
+    `<a:folHlink><a:srgbClr val="${hex("ink-3")}"/></a:folHlink>` +
+    "</a:clrScheme>";
   const fontScheme =
     '<a:fontScheme name="ZJDesign">' +
-    '<a:majorFont><a:latin typeface="Georgia"/><a:ea typeface="宋体"/><a:cs typeface=""/></a:majorFont>' +
-    '<a:minorFont><a:latin typeface="Microsoft YaHei"/><a:ea typeface="微软雅黑"/><a:cs typeface=""/></a:minorFont>' +
+    '<a:majorFont><a:latin typeface="Georgia"/><a:ea typeface="SimSun"/><a:cs typeface=""/></a:majorFont>' +
+    '<a:minorFont><a:latin typeface="Arial"/><a:ea typeface="Microsoft YaHei"/><a:cs typeface=""/></a:minorFont>' +
     "</a:fontScheme>";
   return xml
     .replace(/<a:clrScheme[\s\S]*?<\/a:clrScheme>/, clrScheme)
     .replace(/<a:fontScheme[\s\S]*?<\/a:fontScheme>/, fontScheme);
 }
 
-/** Build the .pptx from the spec and hand it to the browser as a download.
- *  Every layout is a real slide master (background + brandline + layout tag +
- *  title placeholder), so slides added inside PowerPoint inherit the chrome. */
-export async function downloadDeckPptx(): Promise<void> {
+/** Build the .pptx as bytes — no DOM required (browser, Node or Vitest).
+ *  Produces exactly 14 slides matching the 14 preview layouts and 14 named
+ *  slide layouts (each with ground color + matching title placeholder). */
+export async function buildDeckPptx(options: DeckExportOptions = {}): Promise<DeckPptxBuild> {
+  const tier: DeckTier = options.tier ?? "light";
+  const hexMap = DECK_HEX_TIERS[tier];
+  const hex: HexFn = (c) => hexMap[c];
+  const slides = createSlides({ content: options.content, seed: options.seed });
+
   const pptx = new PptxGenJS();
-  pptx.layout = "LAYOUT_WIDE";
+  // Exact 16:9 canvas at 144 px/in so inch(px) is proportional on every axis.
+  pptx.defineLayout({ name: "ZJ_GOLDEN_WIDE", width: DECK_W / DECK_PX_PER_IN, height: DECK_H / DECK_PX_PER_IN });
+  pptx.layout = "ZJ_GOLDEN_WIDE";
   pptx.author = "ZJDesign";
-  pptx.title = "ZJDesign 演示模板";
+  pptx.company = "ZJDesign";
+  pptx.title = "ZJDesign Golden Matter 演示模板";
+  pptx.subject = "Golden Matter · 14-layout brand presentation template";
 
-  // table frame for the compare layout (native table is added per slide)
-  const compareDecor = SLIDES.find((s2) => s2.layout === "COMPARE");
-  const tableFrame = compareDecor
-    ? [
-        {
-          rect: {
-            x: inch(132 / 144),
-            y: inch(330 / 144),
-            w: inch(1656 / 144),
-            h: inch(524 / 144),
-            fill: { color: DECK_HEX.bg },
-            line: { color: DECK_HEX.line, width: 0.5 },
-          },
-        },
-      ]
-    : [];
-
-  // MEDIA layout: picture + title (pptxgenjs pic placeholder)
-  pptx.defineSlideMaster({
-    title: "MEDIA",
-    background: { color: DECK_HEX.bg },
-    objects: [
-      {
-        text: {
-          text: "ZJDesign",
-          options: {
-            x: inch(132 / 144),
-            y: inch(56 / 144),
-            w: inch(400 / 144),
-            h: inch(44 / 144),
-            margin: 0,
-            fontFace: DECK_FONT_PPT["latin-serif"],
-            fontSize: 12,
-            bold: true,
-            color: DECK_HEX.ink,
-            wrap: false,
-          },
-        },
-      },
-      {
-        text: {
-          text: ".",
-          options: {
-            x: inch(300 / 144),
-            y: inch(58 / 144),
-            w: inch(30 / 144),
-            h: inch(40 / 144),
-            margin: 0,
-            fontFace: DECK_FONT_PPT["latin-serif"],
-            fontSize: 12,
-            bold: true,
-            color: DECK_HEX.gold,
-            wrap: false,
-          },
-        },
-      },
-      {
-        text: {
-          text: "LAYOUT · MEDIA",
-          options: {
-            x: inch(132 / 144),
-            y: inch(1008 / 144),
-            w: inch(600 / 144),
-            h: inch(30 / 144),
-            margin: 0,
-            fontFace: DECK_FONT_PPT.mono,
-            fontSize: 8.5,
-            color: DECK_HEX["ink-3"],
-            charSpacing: 1.2,
-          },
-        },
-      },
-      {
-        placeholder: {
-          options: {
-            name: "pic",
-            type: "pic",
-            x: inch(370 / 144),
-            y: inch(200 / 144),
-            w: inch(1180 / 144),
-            h: inch(620 / 144),
-          },
-          text: "",
-        },
-      },
-      {
-        placeholder: {
-          options: {
-            name: "title",
-            type: "title",
-            x: inch(132 / 144),
-            y: inch(860 / 144),
-            w: inch(1584 / 144),
-            h: inch(110 / 144),
-            align: "left",
-            fontFace: DECK_FONT_PPT.serif,
-            fontSize: 31,
-            color: DECK_HEX.ink,
-          },
-          text: "",
-        },
-      },
-    ],
-  });
-
-  for (const layout of SLIDES) {
-    const plate = layout.surface === "plate";
-    const objects: NonNullable<PptxGenJS.SlideMasterProps["objects"]> = [
-      {
-        text: {
-          text: "ZJDesign",
-          options: {
-            x: inch(132),
-            y: inch(56),
-            w: inch(400),
-            h: inch(44),
-            margin: 0,
-            fontFace: DECK_FONT_PPT["latin-serif"],
-            fontSize: pt(layout.chrome === "cover" ? 30 : 24),
-            bold: true,
-            color: plate ? DECK_HEX["plate-ink"] : DECK_HEX.ink,
-            wrap: false,
-          },
-        },
-      },
-      {
-        text: {
-          text: ".",
-          options: {
-            x: inch(132 + (layout.chrome === "cover" ? 168 : 122)),
-            y: inch(58),
-            w: inch(30),
-            h: inch(40),
-            margin: 0,
-            fontFace: DECK_FONT_PPT["latin-serif"],
-            fontSize: pt(layout.chrome === "cover" ? 30 : 24),
-            bold: true,
-            color: plate ? DECK_HEX["plate-gold"] : DECK_HEX.gold,
-            wrap: false,
-          },
-        },
-      },
-      {
-        text: {
-          text: ".",
-          options: {
-            x: inch(252),
-            y: inch(56),
-            w: inch(30),
-            h: inch(44),
-            margin: 0,
-            fontFace: DECK_FONT_PPT["latin-serif"],
-            fontSize: pt(layout.chrome === "cover" ? 30 : 24),
-            bold: true,
-            color: plate ? DECK_HEX["plate-gold"] : DECK_HEX.gold,
-          },
-        },
-      },
-      {
-        text: {
-          text: `LAYOUT · ${layout.layout}`,
-          options: {
-            x: inch(132),
-            y: inch(1008),
-            w: inch(600),
-            h: inch(30),
-            margin: 0,
-            fontFace: DECK_FONT_PPT.mono,
-            fontSize: pt(17),
-            color: DECK_HEX[plate ? "plate-faint" : "ink-3"],
-            charSpacing: 1.2,
-          },
-        },
-      },
-    ];
-    const body = BODY_BOX[layout.layout];
-    if (body) {
-      objects.push({
-        placeholder: {
-          options: {
-            name: "body",
-            type: "body",
-            x: inch(body.x),
-            y: inch(body.y),
-            w: inch(body.w),
-            h: inch(body.h),
-            fontFace: DECK_FONT_PPT.sans,
-            fontSize: pt(26),
-            color: plate ? DECK_HEX["plate-ink"] : DECK_HEX["ink-2"],
-          },
-          text: "",
-        },
-      });
-    }
-    const box = TITLE_BOX[layout.layout];
-    if (box) {
-      objects.push({
-        placeholder: {
-          options: {
-            name: "title",
-            type: "title",
-            x: inch(box.x),
-            y: inch(box.y),
-            w: inch(box.w),
-            h: inch(box.h),
-            align: "left",
-            fontFace: DECK_FONT_PPT.serif,
-            fontSize: pt(62),
-            color: plate ? DECK_HEX["plate-ink"] : DECK_HEX.ink,
-          },
-          text: "",
-        },
-      });
-    }
+  for (const spec of slides) {
+    const ground = spec.surface === "plate" ? "plate" : "bg";
+    // Layouts carry only the ground color and layout name. Titles are native
+    // slide text boxes (named in the selection pane) so z-order is plain XML
+    // document order and no layout placeholder prompts ever appear on slides.
     pptx.defineSlideMaster({
-      title: layout.layout,
-      background: { color: plate ? DECK_HEX.plate : DECK_HEX.bg },
-      objects: [...objects, ...decorObjects(layout.els), ...(layout.layout === "COMPARE" ? tableFrame : [])],
+      title: spec.layout,
+      background: { color: hex(ground) },
+      objects: [],
     });
   }
 
-  for (const [i, slide] of SLIDES.entries()) {
-    const s = pptx.addSlide({ masterName: slide.layout });
-    for (const el of slide.els) {
-      if (isDecor(el)) continue; // inherited from the layout master
-      drawEl(pptx, s, el, slide.surface === "plate");
+  for (const spec of slides) {
+    const s = pptx.addSlide({ masterName: spec.layout });
+    // Explicit slide-level <p:bg> — Impress ignores layout-level custom <p:bg> on
+    // pptxgenjs masters, which used to turn carbon plates white behind white text.
+    s.background = { color: hex(spec.surface === "plate" ? "plate" : "bg") };
+    for (const el of spec.els) {
+      drawEl(pptx, s, el, hex, tier);
     }
-    if (slide.title) {
-      const e = slide.title;
-      s.addText(
-        e.runs.map((r: DeckRun) => ({
-          text: r.text,
-          options: {
-            breakLine: r.break,
-            color: hex(r.color ?? e.color ?? "ink"),
-            bold: r.bold ?? e.bold,
-            fontFace: DECK_FONT_PPT[r.font ?? e.font ?? "serif"],
-            fontSize: pt(r.size ?? e.size ?? 62),
-          },
-        })),
-        {
-          placeholder: "title",
-          x: inch(e.x),
-          y: inch(e.y),
-          w: inch(e.w),
-          h: inch(e.h),
-          margin: 0,
-          align: e.align ?? "left",
-          fontFace: DECK_FONT_PPT[e.font ?? "serif"],
-          fontSize: pt(e.size ?? 62),
-          color: hex(e.color ?? "ink"),
-          bold: e.bold,
-          lineSpacing: e.lineHeight ? pt(e.lineHeight) : undefined,
-        },
-      );
+    if (spec.title) {
+      drawText(s, spec.title, hex, `Title (${spec.layout})`);
     }
-    s.addText(`${String(i + 1).padStart(2, "0")} / ${String(SLIDES.length).padStart(2, "0")}`, {
-      x: inch(1288),
-      y: inch(1008),
-      w: inch(500),
-      h: inch(30),
-      margin: 0,
-      align: "right",
-      fontFace: DECK_FONT_PPT.mono,
-      fontSize: pt(17),
-      color: DECK_HEX[slide.surface === "plate" ? "plate-muted" : "ink-2"],
-    });
-    s.addNotes(slide.notes);
+    s.addNotes(spec.notes);
   }
-
-  // paper kit: copy-paste source shapes for the paper language (users delete
-  // this page before presenting). polaroid / band / row-dot were added after
-  // the first real deck (2026-12) proved the recipes in production use.
-  pptx.defineSlideMaster({ title: "KIT", background: { color: DECK_HEX.bg } });
-  const kit = pptx.addSlide({ masterName: "KIT" });
-  kit.addText("纸元素库 · 选中复制到需要的页面 · 交付前删除本页", {
-    x: inch(132),
-    y: inch(96),
-    w: inch(1200),
-    h: inch(44),
-    margin: 0,
-    fontFace: DECK_FONT_PPT.mono,
-    fontSize: pt(24),
-    color: DECK_HEX["ink-3"],
-  });
-  const kitEls: DeckEl[] = [
-    { t: "rect", x: 220, y: 300, w: 430, h: 260, note: true },
-    { t: "rect", x: 800, y: 380, w: 400, h: 84, fill: "soft", mark: true, rotate: -0.5 },
-    { t: "rect", x: 1360, y: 350, w: 210, h: 56, fill: "soft", alpha: 10, rotate: -4 },
-    { t: "rect", x: 1400, y: 316, w: 160, h: 48, fill: "soft", alpha: 10, rotate: 3 },
-    { t: "oval", x: 1660, y: 300, w: 190, h: 190, line: { color: "ink-3", width: 1.5, dash: true }, rotate: -8 },
-    { t: "oval", x: 1684, y: 324, w: 142, h: 142, line: { color: "ink-3", width: 1 }, rotate: -8 },
-    {
-      t: "text",
-      x: 1660,
-      y: 300,
-      w: 190,
-      h: 190,
-      runs: [
-        { text: "SEALED", color: "ink-3", size: 18, break: true },
-        { text: "2026.12", color: "ink-3", size: 18 },
-      ],
-      font: "mono",
-      align: "center",
-      valign: "middle",
-      charSpacing: 0.1,
-      rotate: -8,
-    },
-    {
-      t: "text",
-      x: 220,
-      y: 590,
-      w: 430,
-      h: 40,
-      runs: [{ text: "撕边纸 · paper-note", color: "ink-3" }],
-      font: "mono",
-      size: 18,
-    },
-    {
-      t: "text",
-      x: 800,
-      y: 490,
-      w: 400,
-      h: 40,
-      runs: [{ text: "荧光条 · mark-strip", color: "ink-3" }],
-      font: "mono",
-      size: 18,
-    },
-    {
-      t: "text",
-      x: 1360,
-      y: 430,
-      w: 300,
-      h: 40,
-      runs: [{ text: "胶带 · tape", color: "ink-3" }],
-      font: "mono",
-      size: 18,
-    },
-    {
-      t: "text",
-      x: 1660,
-      y: 520,
-      w: 220,
-      h: 40,
-      runs: [{ text: "邮戳 · postmark", color: "ink-3" }],
-      font: "mono",
-      size: 18,
-    },
-    // row 2 — recipes proven in the first real deck: photo polaroid, full-bleed
-    // band, leading gold dot
-    { t: "rect", x: 300, y: 636, w: 130, h: 30, fill: "soft", alpha: 10, rotate: -4 },
-    { t: "rect", x: 220, y: 660, w: 280, h: 280, fill: "surface", shadow: true, rotate: -2 },
-    { t: "rect", x: 242, y: 682, w: 236, h: 200, line: { color: "ink-3", width: 1, dash: true }, rotate: -2 },
-    {
-      t: "text",
-      x: 242,
-      y: 892,
-      w: 236,
-      h: 26,
-      runs: [{ text: "PHOTO · 2026.12", color: "ink-3" }],
-      font: "mono",
-      size: 15,
-      align: "center",
-      rotate: -2,
-    },
-    {
-      t: "text",
-      x: 220,
-      y: 948,
-      w: 480,
-      h: 40,
-      runs: [{ text: "拍立得 · polaroid", color: "ink-3" }],
-      font: "mono",
-      size: 18,
-    },
-    { t: "rect", x: 600, y: 640, w: 560, h: 96, fill: "soft" },
-    {
-      t: "text",
-      x: 600,
-      y: 756,
-      w: 560,
-      h: 40,
-      runs: [{ text: "色带 · band(x:0 · w:1920 通栏)", color: "ink-3" }],
-      font: "mono",
-      size: 18,
-    },
-    { t: "oval", x: 1300, y: 664, w: 12, h: 12, fill: "gold" },
-    {
-      t: "text",
-      x: 1324,
-      y: 646,
-      w: 430,
-      h: 48,
-      runs: [
-        { text: "金色小圆点", color: "ink", bold: true },
-        { text: " + 加粗引导 + 灰正文", color: "ink-2" },
-      ],
-      font: "sans",
-      size: 22,
-    },
-    {
-      t: "text",
-      x: 1300,
-      y: 756,
-      w: 460,
-      h: 40,
-      runs: [{ text: "行首金点 · dot(列表行首)", color: "ink-3" }],
-      font: "mono",
-      size: 18,
-    },
-  ];
-  for (const el of kitEls) drawEl(pptx, kit, el, false);
 
   const buffer = (await pptx.write({ outputType: "arraybuffer" })) as ArrayBuffer;
   const zip = await JSZip.loadAsync(buffer);
-  {
-    const master = zip.file("ppt/slideMasters/slideMaster1.xml");
-    if (master) {
-      zip.file(
-        "ppt/slideMasters/slideMaster1.xml",
-        (await master.async("string")).replace("<p:cSld>", '<p:cSld name="ZJDesign">'),
-      );
-    }
-  }
+
   for (const file of Object.keys(zip.files)) {
-    if (/^ppt\/theme\/theme1\.xml$/.test(file)) {
-      const theme = zip.files[file];
-      if (theme) zip.file(file, injectTheme(await theme.async("string")));
-      continue;
-    }
-    if (/^ppt\/slideLayouts\/slideLayout\d+\.xml$/.test(file)) {
-      // pptxgenjs drops the type from pic placeholders — restore it so the
-      // MEDIA layout shows the picture icon in PowerPoint
-      const layout = zip.files[file];
-      if (!layout) continue;
-      const xml = await layout.async("string");
-      zip.file(
-        file,
-        xml.includes('name="MEDIA"') && !xml.includes('type="pic"')
-          ? xml.replace(/(<p:ph[^>]*idx="103"[^>]*\/>)/, '<p:ph type="pic" idx="103" />')
-          : xml,
-      );
-      continue;
-    }
-    if (!/^ppt\/(slides|notesSlides)\/[^/]+\.xml$/.test(file)) continue;
     const entry = zip.files[file];
-    if (!entry) continue;
-    zip.file(file, dedupePPr(await entry.async("string")));
+    if (!entry || entry.dir) continue;
+    if (/^ppt\/theme\/theme\d+\.xml$/.test(file)) {
+      zip.file(file, injectTheme(await entry.async("string"), tier));
+      continue;
+    }
+    if (file === "ppt/tableStyles.xml") {
+      const xml = await entry.async("string");
+      zip.file(file, xml.replace(/\bdef="[^"]*"/, `def="${NO_STYLE_NO_GRID}"`));
+      continue;
+    }
+    if (file === "ppt/slideMasters/slideMaster1.xml") {
+      const xml = await entry.async("string");
+      zip.file(file, fixRunTypography(xml).replace("<p:cSld>", '<p:cSld name="ZJDesign Golden Matter">'));
+      continue;
+    }
+    if (
+      /^ppt\/(slides|notesSlides|slideLayouts)\/[^/]+\.xml$/.test(file) ||
+      /^ppt\/charts\/chart\d+\.xml$/.test(file)
+    ) {
+      const xml = await entry.async("string");
+      zip.file(file, normalizeSoftBreaks(dedupePPr(fixRunTypography(xml))));
+    }
+    if (/^ppt\/charts\/chart\d+\.xml$/.test(file)) {
+      const xml = await entry.async("string");
+      const fixed = xml.replace(
+        /<a:ln\b[^>]*>\s*<a:solidFill><a:srgbClr val="363636"\/>[\s\S]*?<\/a:ln>/g,
+        "<a:ln><a:noFill/></a:ln>",
+      );
+      zip.file(file, normalizeSoftBreaks(fixRunTypography(fixed)));
+    }
   }
-  // template format (.potx): opening it creates an unnamed copy, never
-  // overwriting the template itself
-  const types = zip.file("[Content_Types].xml");
-  if (types) {
-    zip.file(
-      "[Content_Types].xml",
-      (await types.async("string")).replace("presentationml.presentation.main", "presentationml.template.main"),
-    );
-  }
-  const out = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
-  const url = URL.createObjectURL(out);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "ZJDesign-deck-template.potx";
-  a.click();
-  URL.revokeObjectURL(url);
+
+  const data = await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
+  const filename = tier === "light" ? "ZJDesign-deck-template.pptx" : `ZJDesign-deck-template-${tier}.pptx`;
+  return { data, filename, tier, slides };
 }
 
-// DECK_W is exported for parity checks (spec px canvas vs the pptx inch grid).
+/** Trigger a browser download of the native editable .pptx. Zero-arg call keeps
+ *  its original signature and exports the default light-tier brand template. */
+export async function downloadDeckPptx(options: DeckExportOptions = {}): Promise<void> {
+  const built = await buildDeckPptx(options);
+  const blob = new Blob([built.data as BlobPart], {
+    type: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = built.filename;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Canvas width in design px — exported for parity checks. */
 export const DECK_CANVAS_PX = DECK_W;
