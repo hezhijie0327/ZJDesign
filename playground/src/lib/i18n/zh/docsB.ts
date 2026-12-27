@@ -406,4 +406,797 @@ export const zhDocsB = {
   "demo.docsB.bcCodeExCheckDigitTitle": "由 12 位数字合成校验位的零售码",
   "demo.docsB.bcCodeExCheckDigitWhy":
     "给 EAN-13 传 12 位数字会自动合成第 13 位校验位并同时绘制到条形和人眼可读文字中 —— 把 guardColor 设为与 color 相同可得到纯单色零售条码。",
+  "demo.docsB.tbWhen":
+    "Table 是家族在纸质表面壳内渲染的细线语义数据表格。当数据确实是行×列表格且希望复用统一表头/行节奏、不需要重型数据网格引擎时使用。",
+  "demo.docsB.tbVarPlain": "默认表格（不传 onRowClick）：bg-surface 上的纯静态展示行，无悬停底色也无指针手型。",
+  "demo.docsB.tbVarInteractive":
+    "传入 onRowClick 后：行获得 hover:bg-surface-2 底色、cursor-pointer 手型与行点击回调 —— 请同时在单元格内放链接/按钮以支持键盘操作。",
+  "demo.docsB.tbVarSticky":
+    "stickyHeader 把 <th> 吸顶在 top-0 z-10 并垫不透明 bg-surface（绝不用玻璃覆盖滚动行）—— 请通过 className 给 Table 一个有界 max-h-*，让纵向滚动发生在外壳内部。",
+  "demo.docsB.tbVarRender":
+    "用 TableColumn.render 自定义单元格节点（状态徽章、标签、链接、等宽数字）；仅字符串或数字字段才省略 render。",
+  "demo.docsB.tbPropColumns":
+    "有序列描述数组 { key, label?, title?, render?, className? }。key 标识列，并在省略 render 时作为默认行字段查找键。",
+  "demo.docsB.tbPropRows":
+    "泛型 R 的行记录数组（由 rows/columns 推导 R）。空数组会渲染出没有任何表体行的表格 —— 组件不内置空数据占位。",
+  "demo.docsB.tbPropRowKey":
+    "稳定唯一的行键提取函数 (row) => string。Table 会显式传给 TableBase，因此 React 行 key 永远不会退化为数组下标。",
+  "demo.docsB.tbPropCaption":
+    '无障碍表格标题 —— 渲染为 <caption className="sr-only">，仅供读屏器读取而视觉隐藏，不会在表格上方画出可见标题。',
+  "demo.docsB.tbPropOnRowClick":
+    "行激活回调 (row) => void，挂在 <tr onClick> 上。传入它会开启交互悬停样式，但不会给行添加 tabindex 或 Enter/Space 键处理。",
+  "demo.docsB.tbPropSticky":
+    "透传给 TableBase（其中默认值为 stickyHeader = false），为表头单元格加上 sticky top-0 z-10 bg-surface。",
+  "demo.docsB.tbInheritClass":
+    "className 合并到外层 TABLE_SHELL 容器 div（带 overflow-x-auto 和边框的外壳）上，而不是 <table> 上。适合用它传 max-h-* 滚动高度上限或外边距覆盖。",
+  "demo.docsB.tbBehHeader":
+    '表头内容取 label ?? title（两者都给时 label 优先；title 是 ProColumn 别名）。默认单元格内容取 render(row) 或 String(row[column.key] ?? "") —— 空字段变空串，而未提供 render 的对象字段会显示 "[object Object]"。',
+  "demo.docsB.tbBehColumnClass":
+    'TableColumn.className 同时合并进 thClassName（cn("text-start", className)）与 tdClassName（cn("text-start text-ink", className)）。传入 "text-end tabular-nums" 会让该列的表头和数据单元格一起右对齐并等宽数字。',
+  "demo.docsB.tbBehAria":
+    '在 TableBase 内渲染 <table className="w-full border-collapse text-sm">，表头为 <th scope="col">，表体行用 divide-y divide-line 细线分隔并带 <caption className="sr-only">。TableColumn 不暴露 thProps，因此逐列 aria-sort 不会被透传（需要时请用 SortHeader 或自建 <th>）。',
+  "demo.docsB.tbBehInteractive":
+    "Table 传给 TableBase 的 interactive 等于 Boolean(onRowClick)：只有交互表格才有 hover:bg-surface-2 和 cursor-pointer。由于激活靠 <tr onClick>（鼠标/指针点击行），若键盘用户也需触发操作，请在单元格 render 内放可聚焦的 <a> 或 <button>。",
+  "demo.docsB.tbBehShell":
+    "TABLE_SHELL 带 overflow-x-auto：窄屏下超宽列在外壳内部横向滚动，不会撑破页面横向宽度。由于 CSS 中 overflow-x 为 auto 会让 overflow-y 也计算为 auto，stickyHeader 吸附的是外壳自身的滚动口 —— 请用 className（如 max-h-64）限定这个滚动口高度，而不要指望它相对整页吸顶。",
+  "demo.docsB.tbBehState":
+    "Table 自身不持有排序、筛选、分页或选中状态。状态放在宿主（排序用 useSortState + SortHeader，分页用 Pagination），先把 rows 排好序/切好页再传进来。",
+  "demo.docsB.tbMatSummary":
+    "Table 是细线壳内的哑光纸面数据表面 —— 不透明 bg-surface、柔和的 TABLE_TH 表头层和干净的 text-ink 单元格，绝不用玻璃或厚重阴影。",
+  "demo.docsB.tbMatShell":
+    "overflow-x-auto rounded-card border border-line bg-surface —— 圆角细线外框，裁切圆角并承载内部横向滚动。",
+  "demo.docsB.tbMatHead": "表头行：border-b border-line bg-surface-2/50（柔和浅底带把列名与数据行分开）。",
+  "demo.docsB.tbMatTh":
+    "表头单元格节奏：px-4 py-2.5 text-xs font-medium text-ink-3 —— 12px 中等字重暗墨标签配 16px 左右内边距。",
+  "demo.docsB.tbMatTd":
+    '数据单元格基底：px-4 py-2 align-middle text-ink-2 —— 注意 Table 随后合并 cn("text-start text-ink", className)，因此默认正文颜色最终解析为 text-ink。',
+  "demo.docsB.tbMatFrag":
+    "这四个片段与 TableBase / ProTable / ComparisonTable 共享，使家族所有表格保持一致的单元格节奏。",
+  "demo.docsB.tbRelSortHeader": "配合 useSortState 三态循环使用的列排序按钮内容 SortHeader。",
+  "demo.docsB.tbRelProTable": "需要更丰富工具栏/列能力时使用的更高层 ProTable 数据表组件。",
+  "demo.docsB.tbRelComparison": "基于同一个 TableBase 渲染器的并排特性/方案对比表 ComparisonTable。",
+  "demo.docsB.tbRelDescriptions": "适合单条记录属性表的键值描述列表 Descriptions（多行同构数据请用 Table）。",
+  "demo.docsB.tbExAlignTitle": "自定义单元格渲染与数值右对齐",
+  "demo.docsB.tbExAlignWhy":
+    '数值负载列用 className="text-end tabular-nums" 让 th 和 td 一起右对齐；render 自定义单元格节点；仅写 title 的列演示 label ?? title 别名回退。',
+  "demo.docsB.tbExStickyTitle": "有界滚动口内的吸顶表头",
+  "demo.docsB.tbExStickyWhy":
+    'stickyHeader 配合 className="max-h-40" 限定 TABLE_SHELL 纵向高度，使表头在 8 行数据滚动时吸附在不透明 bg-surface 上。',
+  "demo.docsB.tbExSortTitle": "宿主状态驱动的客户端排序表格",
+  "demo.docsB.tbExSortWhy":
+    "宿主持有排序状态（useSortState）并在传给 Table 前自行排序 rows —— Table 自身从不内部排序。",
+  "demo.docsB.shWhen":
+    "SortHeader 渲染可排序表格 <th> 里的可点击列名与方向箭头。它只负责展示与点击派发；排序状态由 useSortState（或你自己的状态机）持有。",
+  "demo.docsB.shVarActiveAsc":
+    'sort.key === columnKey 且 sort.asc 为真：文字变琥珀 text-accent，显示 ArrowUp 图标，同时你在 <th> 上配 aria-sort="ascending"。',
+  "demo.docsB.shVarActiveDesc":
+    'sort.key === columnKey 且 sort.asc 为假：琥珀色文字配 ArrowDown 图标（调用方在 <th> 上设置 aria-sort="descending"）。',
+  "demo.docsB.shVarIdle":
+    "非当前排序列（sort.key !== columnKey，包括 sort.key 为 null）：text-ink-3 文字、悬停 text-ink，完全不渲染箭头图标。",
+  "demo.docsB.shPropLabel": "按钮内箭头槽之前的可见列名内容（字符串或 ReactNode）。",
+  "demo.docsB.shPropColumnKey":
+    "列标识 K（推荐字符串字面量联合类型），点击时传给 onCycle，并与 sort.key 比较判断是否激活。",
+  "demo.docsB.shPropSort":
+    "当前 SortState<K>（{ key: K | null; asc: boolean }）。所有列的 SortHeader 传同一个 sort 对象，保证只有一列带琥珀色与箭头。",
+  "demo.docsB.shPropOnCycle":
+    "按钮点击时以本列 columnKey 调用的回调 (key: K) => void，通常直接接 useSortState 的 cycleSort。",
+  "demo.docsB.shBehTriCycle":
+    "useSortState 实现可回到自然顺序的三击循环：点击新列得 { key, asc: true }；再点同一升序列得 { key, asc: false }；第三次点击重置为 { key: null, asc: true }（取消排序！）。绝不会强制锁死在排序态。",
+  "demo.docsB.shBehAria":
+    'SortHeader 内部按钮没有也不该有 aria-sort（aria-sort 只对 <th>/columnheader 有效）。必须由你在包裹的 <th> 上写 aria-sort={sort.key === key ? (sort.asc ? "ascending" : "descending") : "none"}。',
+  "demo.docsB.shBehTableLabel":
+    "TableColumn.label 类型是 ReactNode，可以把 <SortHeader> 放进 Table 的 label 槽 —— 但 TableColumn 没有 thProps，Table 也不会给 <th> 设置 aria-sort。需要完整 aria-sort 语义时请像 Playground 那样直接用带 aria-sort 的 <th>，或用 TableBase/ProTable。",
+  "demo.docsB.shBehOnlyProps":
+    "SortHeaderProps 只有上述四个属性 —— 没有 className、size 或 icon 属性。间距与内边距请在父级 <th> 上设置。",
+  "demo.docsB.shBehButtonSkin":
+    '基于 Button variant="bare"（type="button"）和 inline-flex items-center gap-1 text-control font-medium transition-colors —— 放在 form 内也不会误提交。',
+  "demo.docsB.shRelTable": "语义化 Table 表格壳 —— 需要表头带 aria-sort 时配合自定义 <th> 使用。",
+  "demo.docsB.shRelProTable": "当手动表头不够用时，内置排序/列管线的完整 ProTable 表格组件。",
+  "demo.docsB.shRelPagination": "用于排序后数据集分页窗口控制的 Pagination 分页组件。",
+  "demo.docsB.shRelButton": 'SortHeader 内部表头按钮底层的 Button variant="bare" 原子。',
+  "demo.docsB.shExCycleTitle": "带完整 aria-sort 的排序循环",
+  "demo.docsB.shExCycleWhy":
+    "原生 <table> 为每个可排序列设置显式 <th aria-sort>，仅当 sort.key 非空时重排行 —— 连续点击表头三次可回到原始自然顺序。",
+  "demo.docsB.shExTwoColTitle": "多列独立切换排序键",
+  "demo.docsB.shExTwoColWhy": "初始按名称列升序；点击分类列会直接把 key 切到分类并先升序，再点一次才变降序。",
+  "demo.docsB.mtWhen":
+    "Meter 是 surface-2 轨道上的比例条（任务进度或静态仪表），RingProgress 是配套的圆形 SVG 进度环，适合紧凑的上下文用量/待办读数。两者都是纯被动比例展示。",
+  "demo.docsB.mtVarProgressbar":
+    'role="progressbar"（Meter 默认）：朝已知目标推进的任务/流进度。务必传 ariaLabel 给轨道命名。',
+  "demo.docsB.mtVarMeter": 'role="meter"：已知范围内静态标量测量值（配额用量、负载、容量），而非正在推进的任务。',
+  "demo.docsB.mtVarMinFill":
+    "minFill（百分比，默认 0）设定最小可见填充下限 —— 默认 0 画真实的 0%（不画虚假金色细线）；仅在需要最小圆点图样式的图表里传例如 minFill={3}。",
+  "demo.docsB.mtVarRing":
+    "RingProgress 用 pathLength=100 的 SVG 圆弧绘制（stroke-dashoffset 直接等于百分比偏移），经 rotate(-90) 从 12 点钟方向起笔。",
+  "demo.docsB.mtPropValue":
+    "当前数值。计算 aria-valuenow 和填充比例前都会被钳制在 [0, max] 内 —— 负值或超出 max 的值绝不会画出小于 0% 或大于 100% 的比例。",
+  "demo.docsB.mtPropMax":
+    "比例上限分母。当 max <= 0 时 Meter 直接返回 null，连轨道都不渲染（挂载前请自行确保分母有效）。",
+  "demo.docsB.mtPropTrack":
+    '轨道 <span> 的 Tailwind 类：必须带高度和宽度/flex 类 —— 默认 "h-1.5 w-24"（96px 固定宽）；流体行请传 "h-1.5 w-full" 或 "h-1.5 flex-1"。',
+  "demo.docsB.mtPropFill":
+    '内部填充 span 的背景 Tailwind 类（默认 "bg-accent-strong"）。请用 bg-accent、bg-ok、bg-warning、bg-danger 等 token 类，而不是裸十六进制色值（字符串按类名合并）。',
+  "demo.docsB.mtPropAria":
+    "轨道角色的无障碍名称：仅在非空时添加 aria-label。仅在旁边已有文字标签起命名作用时才可省略。",
+  "demo.docsB.mtPropMinFill":
+    "填充比例下限百分比（除以 100 后参与 ratio = max(minFill / 100, clamped / max) 并封顶 1）。不会改变 aria-valuenow —— ARIA 数值保持真实，只有视觉油漆下限被抬高。",
+  "demo.docsB.mtPropRole":
+    '"progressbar"（默认，推进中的任务）或 "meter"（静态仪表）。设置在轨道 span 的 role 上，并始终暴露 aria-valuemin={0}、aria-valuemax={max}、aria-valuenow={clamped}。',
+  "demo.docsB.mtInheritTrack":
+    "MeterProps 没有 className 属性 —— 轨道几何类请通过 trackClassName 传入，填充类通过 fillClassName 传入。",
+  "demo.docsB.mtBehScaleX":
+    "Meter 填充条在满尺寸 span 上做 transform: scaleX(ratio) 变换，起点 origin-left（RTL 下 rtl:origin-right），过渡 transition-transform dur-base ease-standard —— 纯合成器变换动画，零逐帧布局重排。",
+  "demo.docsB.mtBehAriaClamp":
+    "Meter 在带角色的 span 上设置 aria-valuenow 为未四舍五入的钳制值，以及 aria-valuemin={0}/aria-valuemax={max}；外层元素是 block overflow-hidden rounded-full bg-surface-2 的 <span>。",
+  "demo.docsB.mtBehRingProps":
+    'RingProgress 属性：value（必填）、max=100（max<=0 时 safeMax 回退为 1）、size=16（px 宽高属性；className 的 size-* 可覆盖 CSS 尺寸）、strokeWidth=2.5（viewBox 单位；半径 = 11 - strokeWidth/2）、trackClassName="stroke-surface-2"、fillClassName="stroke-accent-strong"、ariaLabel 与 className。',
+  "demo.docsB.mtBehRingCap":
+    'RingProgress 只在 pct > 0 时使用 strokeLinecap="round"，在精确 0% 时用 "butt"（因此 0% 不会画出一个圆点端头）。填充使用 stroke-* 类（不是 bg-*）并带 transition-[stroke-dashoffset] dur-base。',
+  "demo.docsB.mtBehRingA11y":
+    'RingProgress 不传 ariaLabel 时只渲染装饰性 <svg aria-hidden="true">；传入 ariaLabel 时用 <span role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.round(clamped)} aria-label={ariaLabel}> 包裹（内部 svg 仍 aria-hidden）。RingProgress 的 role 固定为 progressbar（没有 meter 选项）。',
+  "demo.docsB.mtRelProgressBar": "固定在视口顶部的 2px 路由/加载细条，而非卡片内嵌比例表。",
+  "demo.docsB.mtRelGauge": "带表盘刻度与刻线、面向仪表盘场景的完整图表级 GaugeChart。",
+  "demo.docsB.mtRelStatistic": "常与 Meter 或 RingProgress 并排展示的 Statistic 大数字读数（含标签/单位/变化量槽）。",
+  "demo.docsB.mtRelSparkline": "当趋势变化比当前比例更重要时使用的 Sparkline 紧凑历史走势线。",
+  "demo.docsB.mtExRolesTitle": "静态 meter 与 progressbar 轨道对比",
+  "demo.docsB.mtExRolesWhy":
+    '同样尺寸的 Meter 分别用于 role="meter"（配额仪表）与 role="progressbar"（同步进度），各自带独立 ariaLabel，minFill 保持默认 0。',
+  "demo.docsB.mtExRingTitle": "RingProgress 描边色阶与尺寸",
+  "demo.docsB.mtExRingWhy":
+    "在 pathLength=100 圆弧上使用 stroke-* 填充类（stroke-accent-strong、stroke-ok、stroke-warning、stroke-danger）—— 独立展示的进度环请传 ariaLabel 获得 progressbar 语义。",
+  "demo.docsB.setWhen":
+    "SettingParts（SettingsCard、SettingRow、SectionLabel）是偏好设置、知识库和统计面板的共享面板构件 —— 在同一张细线分隔纸卡内排布图标块行与右侧/堆叠控件。",
+  "demo.docsB.setVarInline":
+    "默认 SettingRow：sm 及以上是左图标/标题说明、右 shrink-0 控件的横向行；sm 以下自动纵向堆叠成 gap-3 的列。",
+  "demo.docsB.setVarStacked":
+    "stacked：标题行保持横向，children 放到下方 mt-4 sm:ps-14 区块（sm+ 缩进 56px，恰好对齐 40px 图标 + 16px 间距后的标题文字）。",
+  "demo.docsB.setVarCardLabel":
+    "SettingsCard 负责 divide-y 行分隔线；SectionLabel 是 bg-surface-2 色带行，直接作为 SettingsCard 的子节点与 SettingRow 并列摆放。",
+  "demo.docsB.setPropIcon":
+    "必填前置图标节点 —— 渲染在 40px 琥珀浅底圆角 IconTile 内（传 size-4 的 lucide 图标并加 aria-hidden）。",
+  "demo.docsB.setPropTitle": "主设置名称（ReactNode），以 text-sm font-medium text-ink 渲染。",
+  "demo.docsB.setPropDesc": "标题下方的补充说明文字（text-xs leading-relaxed text-ink-3）；仅在为真值时渲染。",
+  "demo.docsB.setPropChildren":
+    "控件槽（Switch、Select、Segmented 或文本读数）—— 内联行放右侧，堆叠模式放标题下方。只读信息行可省略。",
+  "demo.docsB.setPropStacked":
+    "为真值时强制把控件放到标签块下方；省略或为假时使用 sm 以下纵向、sm 及以上横向的响应式布局。",
+  "demo.docsB.setTypes":
+    "同页配套组件的 Props：SettingsCardProps = { children: ReactNode; className?: string }（外层卡片壳）与 SectionLabelProps = { label: string; actions?: ReactNode }（卡内分区色带及右侧槽）。",
+  "demo.docsB.setInheritClass":
+    "SettingRow 没有 className 属性 —— 宽度与间距请放在外层容器调整，或用 SettingsCard 的 className。SettingsCard 的 className 合并于 CARD_FLAT divide-y 类之后。",
+  "demo.docsB.setBehShell":
+    "SettingsCard 是 CARD_FLAT（rounded-card border border-line bg-surface，无投影）加 divide-y divide-line overflow-hidden —— 分隔线来自父卡 divide-y 而非每行 border-t，被动容器不带入场动画。",
+  "demo.docsB.setBehRowPad":
+    "内联 SettingRow 内边距为 px-5 py-5（sm:px-6），带 hover:bg-surface-2/40 悬停过渡和 sm:gap-8 列间距；堆叠变体使用相同的 px/py 节奏并以 mt-4 隔开下方内容。",
+  "demo.docsB.setBehLabel":
+    "SectionLabel 在 bg-surface-2 色带（px-5 py-2.5 sm:px-6）内渲染 <p> 标签（text-xs font-medium text-ink-3）—— 它是视觉色带 <p> 而非 <h3> 标题，自身不额外画分隔线。",
+  "demo.docsB.setMatSummary":
+    "SettingParts 是哑光平面纸面构件：CARD_FLAT 底配 divide-line 细线以及暖色 ICON_TILE_SOFT 琥珀浅底图标圆块 —— 在抽屉和设置页里保持安静克制。",
+  "demo.docsB.setMatCard":
+    "CARD_FLAT = rounded-card border border-line bg-surface —— 适合密集列表和设置分组的免投影平面卡片层。",
+  "demo.docsB.setMatTile":
+    "ICON_TILE_SOFT = grid shrink-0 place-items-center rounded-full bg-accent-soft text-accent，在 IconTile 中覆写为 rounded-xl 方形圆角与 size-10 尺寸。",
+  "demo.docsB.setMatFrag":
+    "两个片段均来自 src/styles/fragments.ts 并在 SettingParts.tsx 内组合 —— 直接复用而勿手写设置行皮肤。",
+  "demo.docsB.setRelSwitch": "SettingRow 右侧子节点里最常用的布尔开关控件 Switch。",
+  "demo.docsB.setRelSegmented": "适合放在堆叠 SettingRow 子节点里的紧凑选项模式选择器 Segmented。",
+  "demo.docsB.setRelSelect": "用于内联或堆叠设置行的下拉选择控件 Select。",
+  "demo.docsB.setRelSlider": "适合音量/亮度类数值滑动的 Slider 控件。",
+  "demo.docsB.setExMixedTitle": "内联行、SectionLabel 与堆叠行组合",
+  "demo.docsB.setExMixedWhy":
+    "一张 SettingsCard 内含 SectionLabel 色带与三行 SettingRow：两行内联（状态元信息与标签胶囊）加一行堆叠行。",
+  "demo.docsB.setExSwitchTitle": "SettingRow 内嵌实时 Switch 开关",
+  "demo.docsB.setExSwitchWhy":
+    "把 SettingRow 的 children 接成受控 Switch，在同一张分隔设置卡里表达即时生效的布尔偏好。",
+  "demo.docsB.pbarWhen":
+    "ProgressBar 是视口顶部 2px 琥珀加载细条，用于路由切换、打印/筛选传输和不确定进度过渡 —— 它不是卡片内嵌进度条（卡内比例请用 Meter）。",
+  "demo.docsB.pbarVarIndet":
+    '省略 value（不确定进度）：role="presentation" aria-hidden，三分之一宽滑块跑 progress 关键帧动画。',
+  "demo.docsB.pbarVarDet": '传入 value（0–100）：确定性 role="progressbar"，宽度按百分比钳制并带平滑宽度过渡。',
+  "demo.docsB.pbarPropValue":
+    "可选 0–100 进度值。以是否传入为准（value !== undefined，包括 value={0}）切换不确定/确定模式。",
+  "demo.docsB.pbarInheritClass":
+    "className 合并到外层固定轨道 div（h-0.5 bg-surface-2）上 —— 默认高度为 2px，可通过 h-* 覆盖；内部填充 span 没有独立类名属性。",
+  "demo.docsB.pbarBehFixed":
+    "两种模式都渲染 fixed inset-x-0 top-0 z-70 h-0.5：ProgressBar 是视口级控件而非文档流子元素 —— 它不会在你的卡片/容器里占据任何空间，永远贴在浏览器视口最顶部。层级 z-70 高于 NavBar（z-50）和 Drawer（z-60），低于 popover/菜单（z-90）。",
+  "demo.docsB.pbarBehAria":
+    '不确定模式对读屏器隐藏（role="presentation"、aria-hidden="true" —— 如有需要请在宿主文案或加载区 aria-busy 上表达忙碌）。确定模式暴露 role="progressbar"，带 aria-valuemin={0}、aria-valuemax={100}、aria-valuenow={Math.round(value)}（整数 ARIA 值，宽度钳制在 0–100%）。',
+  "demo.docsB.pbarBehMotion":
+    '当 useMotionAllowed() 为 false（prefers-reduced-motion、<html data-motion="off"> 或 MotionProvider 关闭动效）时，不确定模式退化为静态整条实心琥珀条（w-full、无 animate-progress），确定模式去掉 transition-[width] dur-base —— 不动也能看见加载状态。',
+  "demo.docsB.pbarMatTokens":
+    "轨道与填充分别只用 bg-surface-2 和 bg-accent-strong token 类 —— 这条 2px 功能指示条不用渐变、玻璃模糊或扫光层。",
+  "demo.docsB.pbarRelMeter": "用于卡片与行内比例的 Meter 内嵌比例表（区别于视口固定细条）。",
+  "demo.docsB.pbarRelSkeleton": "用于首屏内容形状占位、而非全局顶部进度条的 Skeleton 骨架屏。",
+  "demo.docsB.pbarRelPingDot": "紧凑运行/流状态行内使用的 PingDot 在线指示灯。",
+  "demo.docsB.skWhen":
+    "Skeleton 是加载骨架占位条（来自 tokens/skeleton.css 的 .zjs-skeleton CSS 原语），用于在异步文本、卡片或列表到达前占住内容几何尺寸。它的职责就是精确预留布局空间。",
+  "demo.docsB.skVarClass":
+    "className 设定占位几何 —— 默认 block h-4 w-full（1rem 高满宽横条），cn() 会把你的 h-*/w-*/rounded-* 覆盖合并在后（例如 h-5 w-2/3 或 size-10 rounded-full）。",
+  "demo.docsB.skVarChildren":
+    'children 透传进内部 <span>（实心占位条通常不需要）—— 内部所有内容都处于 aria-hidden="true" 装饰节点之内。',
+  "demo.docsB.skInheritClass":
+    "SkeletonProps 只有 className 和 children 两个属性 —— 没有 width、height、radius、variant 或 animated 参数（几何全部用 Tailwind 类表达）。",
+  "demo.docsB.skBehAria":
+    'Skeleton 始终渲染 <span aria-hidden="true" className={cn("zjs-skeleton block h-4 w-full", className)}>。不要去掉 aria-hidden；请在父级区域用 aria-busy="true" 表达忙碌，并在骨架外用真实文本 live region 播报状态。',
+  "demo.docsB.skBehCss":
+    "视觉皮肤来自 skeleton.css 里的 .zjs-skeleton（随 @hezhijie0327/zjdesign/tokens 一起引入），包含 ::after zjs-skeleton-sweep 扫光动画 —— 它不是 fragments.ts 里的片段。不引入 tokens 样式表时 .zjs-skeleton 没有扫光绘制。",
+  "demo.docsB.skBehMotion":
+    "扫光强度与动画遵循家族降级与 MotionProvider 开关（通过 --skeleton-sweep-alpha 控制）：降级档停止扫光但保留静态哑光骨架底面，加载几何绝不消失。",
+  "demo.docsB.skBehBench":
+    "上方 Playground 初始 loading=true，1800ms 定时器到点后自动切为完成态内容并卸载本页所有 .zjs-skeleton —— 点击 Replay 可重新播放。真实宿主应在数据到达后替换骨架，并让骨架轨道尺寸与最终内容对齐以避免 CLS。",
+  "demo.docsB.skRelSpinner":
+    "来自 atoms 骨架与加载页的 Spinner 小圆环（行内短等待）与 Skeleton 块（内容形状占位）搭配说明。",
+  "demo.docsB.skRelProgressBar": "用于页面级导航等待的视口顶部琥珀加载细条。",
+  "demo.docsB.skRelStatistic": "加载完成后呈现的 Statistic 数值读数 —— 骨架占位应对齐它的几何尺寸。",
+  "demo.docsB.ufWhen":
+    "UsageFooter 是家族统一的结算运行尾行：左侧柔和模型胶囊，中间隐藏滚动条的等宽图标指标簇，外加可选的守卫截停提示与固定在右端的结局印章。",
+  "demo.docsB.ufVarModel":
+    'model={{ name, title?, icon? }}：渲染 max-w-56 的中性柔和 Badge 胶囊，默认图标为 BrainCircuit，名称带 dir="auto" 与 truncate。',
+  "demo.docsB.ufVarSegments":
+    "segments：指标簇（图标 + 已格式化数值），各自用 seg.title ?? seg.label 包一层 Tooltip —— 数值直接显示在行内，解释放提示气泡。",
+  "demo.docsB.ufVarHalt":
+    "halt={{ label, detail?, icon? }}：warning 色的守卫提示（默认 Flag 图标）；完整句子 detail 放进 Tooltip，守卫说明绝不会把元信息行撑宽。",
+  "demo.docsB.ufVarOutcome":
+    "outcome={{ tone, text, icon? }}：尾部 shrink-0 固定印章（ok/warn/danger/neutral）—— 每种结束状态都有可见结局，截断与拒答绝不会被静默吞掉。",
+  "demo.docsB.ufPropModel":
+    "模型信息 { name: string; title?: string; icon?: ReactNode } | null。仅当 model?.name 非空时渲染胶囊；model 为 null 或省略则不显示胶囊。",
+  "demo.docsB.ufPropSegments":
+    "UsageSegment[]（{ key?, icon?, title?, label?, value? }），按数组顺序渲染在同一个横向滚动器内。value 需预先格式化（token 数建议用 formatTokens）。",
+  "demo.docsB.ufPropHalt":
+    "{ label: string; detail?: string; icon?: ReactNode } | null —— 仅当 halt.detail 为真值且不等于 halt.label（halt.detail !== halt.label）时才挂 Tooltip。",
+  "demo.docsB.ufPropOutcome":
+    'UsageOutcome { tone: "ok" | "warn" | "danger" | "neutral"; text: string; icon?: ReactNode } | null —— 固定在横向滚动器之外的最右端。',
+  "demo.docsB.ufInheritClass":
+    "className 合并到外层 zjs-print-hide 行容器 div 上。放在 flex 父容器里时请保持 full-width 与 min-w-0，使内部滚动器能正常收缩。",
+  "demo.docsB.ufBehScoller":
+    "整体是一条 flex-nowrap 单行：左侧指标簇为 flex min-w-0 flex-1 basis-0 flex-nowrap overflow-x-auto whitespace-nowrap 并带 SCROLLBAR_NONE（隐藏滚动条但保留触屏横滑，320px 窄屏不换行也不溢出），右侧 outcome 在滚动器外 shrink-0 固定，永不被滚走。",
+  "demo.docsB.ufBehTones":
+    "outcome.tone 只映射文字颜色：ok → text-ok、warn → text-warning、danger → text-danger、neutral → text-ink-3。文字标签始终与可选图标一起显示，颜色从来不是唯一信号。",
+  "demo.docsB.ufBehFormat":
+    'formatTokens(count)：>= 1,000,000 返回 round1(count / 1e6) + "M"；>= 1,000 返回 round1(count / 1e3) + "k"；其余返回 String(count)。round1 最多保留 1 位小数（Math.round(v*10)/10），所以 1,000,000 格式化为 "1M"，128,400 格式化为 "128.4k"。',
+  "demo.docsB.ufBehAdapter":
+    'buildTokenUsageView(input, t) 是纯映射函数，返回 Pick<UsageFooterProps, "model" | "segments" | "outcome">：按内置 i18n 标签（传入 useZjT() 或 translateZj(locale)）组装 输入/输出/速度(tok/s)/成本/缓存/推理/extraMetrics 指标段，缓存命中率优先取 cacheHitPercent 否则由 cachedTokens/inputTokens 计算，并把 status done/interrupted/error 映射为结局色调，支持 formatTokens 与 labels 覆盖。',
+  "demo.docsB.ufMatSummary":
+    "UsageFooter 是运行表面上安静的元信息控件：模型用中性柔和 Badge，token 数字用等宽 tabular 数字，悬停解释用玻璃 Tooltip 气泡，warning/danger 墨色只留给守卫与结局色调。",
+  "demo.docsB.ufMatScroll":
+    "SCROLLBAR_NONE 为左侧指标簇施加 [scrollbar-width:none] 和 webkit 滚动条隐藏，让单行细条不露出滚动条外观但仍可横向滚动。",
+  "demo.docsB.ufMatBadge":
+    '模型胶囊使用 Badge tone="neutral" variant="soft"（bg-surface-2 text-ink-2）—— 元信息绝不用醒目的金色印泥。',
+  "demo.docsB.ufMatFrag":
+    "SCROLLBAR_NONE 由 UsageFooter.tsx 从 fragments.ts 导入；Badge 与 Tooltip 分别组合自规范原子与元素组件。",
+  "demo.docsB.ufRelAiFooter":
+    "把 finish/haltReason/AiUsage 协议字段映射到 UsageFooter 上的 AI 域适配组件 AiRunFooter。",
+  "demo.docsB.ufRelRunHeader": "位于运行卡片与尾部指标上方的 RunHeader 运行标题行（含计数与尾部槽）。",
+  "demo.docsB.ufRelProgressBar": "工作进行中、尾行尚未结算前使用的页面顶部进度条 ProgressBar。",
+  "demo.docsB.ufExTokensTitle": "模型胶囊、token 指标段与正常结局",
+  "demo.docsB.ufExTokensWhy":
+    "在 segments 里传经 formatTokens 格式化的数值并配说明性 Tooltip 标题，右端放正向的 ok 结局印章。",
+  "demo.docsB.ufExHaltTitle": "守卫截停提示与警告结局",
+  "demo.docsB.ufExHaltWhy":
+    "halt.label 保持行内简短，完整守卫说明放在 halt.detail 的 Tooltip 中，并搭配 warn 色调结局。",
+  "demo.docsB.txtWhen":
+    "Text 是组件与行内文案的排版原子，基于 token 驱动的字轨、字号阶梯和墨色语义。用来替代手写 font-size/color 类名组合。",
+  "demo.docsB.txtVarSerif": 'font="serif" 配合 lg 及以上 size：适合引言、卡片副标题与展示行的编辑部衬线声线。',
+  "demo.docsB.txtVarSans":
+    'font="sans"（默认）：UI 正文 —— 常用 size="sm"（默认）或 "base" 搭配 tone="ink" / "ink-2"。',
+  "demo.docsB.txtVarMono":
+    'font="mono" 搭配 tone="ink-3" 与 size="xs"：12px 信息字号下限的机器元信息行（日期、计数、token 读数）。',
+  "demo.docsB.txtVarTone":
+    "tone 只承载语义墨色（ink/ink-2/ink-3、accent/accent-hover、danger/warning/ok）—— 绝不使用裸十六进制色值。",
+  "demo.docsB.txtPropChildren": "文本内容节点（必填 ReactNode），原样渲染在所选标签内部。",
+  "demo.docsB.txtPropSize":
+    "TextSize 字号阶梯档位。源码注释把 xs（12px）标为家族信息字号下限（尽管阶梯里还有 micro/chip 档）。",
+  "demo.docsB.txtPropTone": 'TextTone 语义墨色（默认 "ink"）。accent 色适合强调/纸面链接，不适合大段正文。',
+  "demo.docsB.txtPropWeight":
+    '400/500/600/700 字重阶梯（"normal" | "medium" | "semibold" | "bold"）。省略（undefined）时继承父级字重。',
+  "demo.docsB.txtPropFont": '字体轨道："sans"（UI，默认）、"serif"（编辑部衬线）或 "mono"（元信息与代码）。',
+  "demo.docsB.txtPropItalic":
+    "斜体强调（默认 false）：拉丁文字使用真斜体字形，同时家族 CSS 的 font-synthesis: weight 避免中文伪斜体倾斜。",
+  "demo.docsB.txtPropAs":
+    '渲染标签："span"（默认，行内）、"p"（段落块）或 "div"（块级盒）。不会渲染标题标签（标题请用 SectionHeading）。',
+  "demo.docsB.txtInheritClass":
+    "className 合并到所选标签的尺寸/颜色/字重/字体类之后，便于叠加调用方的布局与间距工具类。",
+  "demo.docsB.txtRelIcon": "用于在 Text 标签旁搭配等尺寸图标的 Icon 包装原子。",
+  "demo.docsB.txtRelStatistic": "带标签/单位/变化量组合的 Statistic 数值读数（区别于普通文字段落）。",
+  "demo.docsB.txtRelSectionHeading": "当文字是章节标题而非正文时使用的语义化 SectionHeading。",
+  "demo.docsB.txtRelProse": "用于构建期 HTML 长文阅读的 Prose 完整文章排版表面。",
+  "demo.docsB.txtExTitle": "四条家族排版声线示例",
+  "demo.docsB.txtExWhy": "在同一组默认语义墨色上展示衬线编辑部声线、无衬线正文、等宽元信息与琥珀强调文字。",
+  "demo.docsB.icnWhen":
+    "Icon 把一个图形（通常是 lucide <svg>）包进固定正方形尺寸盒，并明确区分装饰性与带标签两种无障碍语义。若图标本身需要可点击，请用 IconButton。",
+  "demo.docsB.icnVarDecorative":
+    '省略 label：外层渲染 aria-hidden="true" 且无 role —— 适合放在已经表达含义的可见文字旁边。',
+  "demo.docsB.icnVarLabelled": '传入非空 label：外层渲染 role="img" aria-label={label} 供读屏器识别。',
+  "demo.docsB.icnVarSizes":
+    "五档数值尺寸阶梯：3（12px）、3.5（14px）、4（16px，默认）、4.5（18px）、5（20px），映射到对应 size-* 类。",
+  "demo.docsB.icnPropChildren":
+    "图形节点（ReactNode）—— 传一个 lucide 图标元素即可。直接子元素中的 <svg> 会被 [&>svg]:size-full 约束为填满正方形盒。",
+  "demo.docsB.icnPropSize":
+    "IconSize 数值键（3 | 3.5 | 4 | 4.5 | 5）—— 既不是 Tailwind 字符串类名，也不接受任意像素数字。",
+  "demo.docsB.icnPropLabel":
+    '无障碍名称；非空 label 会把根节点从 aria-hidden 装饰 span 切换为 role="img" 并带 aria-label。',
+  "demo.docsB.icnInheritClass":
+    "className 合并到正方形外层 <span> 的 inline-flex shrink-0 items-center justify-center [&>svg]:size-full 与尺寸类之后。",
+  "demo.docsB.icnBehSquare":
+    "外层类包含 [&>svg]:size-full 与 shrink-0：lucide 默认 24px 的 <svg> 在 flex 行里绝不会被挤扁成非正方形。",
+  "demo.docsB.icnBehInnerAria":
+    'Icon 不修改内部子元素的 props —— 传 label 时建议仍给 lucide 子图标加 aria-hidden="true"，避免读屏器重复播报。',
+  "demo.docsB.icnRelIconButton": "当图形需要触发操作（可点击按钮）时使用的 IconButton。",
+  "demo.docsB.icnRelServiceIcon": "展示第三方服务品牌图标而非通用 UI 图形时使用的 ServiceIcon。",
+  "demo.docsB.icnRelTypography": "与装饰性 Icon 并排搭配的 Text 文本原子。",
+  "demo.docsB.icnExTitle": "带标签与装饰性图标尺寸",
+  "demo.docsB.icnExWhy": '独立状态图标使用 label 获得 role="img"，旁边一排由相邻文字说明的装饰图标使用不同 size 档位。',
+  "demo.docsB.secWhen":
+    "本页组合三个区块构件：SectionHeading（rule/plain 两种章节标题）、EmptyState（空数据卡片或裸通知）与 Typewriter（逐字显现行）。下方 API 表列出 SectionHeading 属性，其余两者的契约在 types 与 behavior 中说明。",
+  "demo.docsB.secVarRule":
+    'variant="rule"（默认）：等宽 META 序号 + 粗衬线标题 + 通到右缘的 flex-1 bg-line 细线 + 可选 META 右侧提示。',
+  "demo.docsB.secVarPlain":
+    'variant="plain"：ZJBlog 列表页标题块 —— 琥珀色等宽 eyebrow、衬线标题、sm 以下隐藏的 en 眉标、description 与右侧 hint/actions。',
+  "demo.docsB.secVarLevels":
+    "level 2（默认）是章节标题；level 1 用页级标题字号与 700 字重 —— 可用 as 独立覆盖 HTML 标签同时保留 level 的视觉样式。",
+  "demo.docsB.secPropTitle":
+    "标题内容节点（必填 ReactNode）。SectionHeading 始终渲染它（需要可选不渲染标题时请看 EmptyState）。",
+  "demo.docsB.secPropLevel": "视觉与默认语义级别：2（默认 h2）或 1（h1）。同时决定两种变体的字号与字重。",
+  "demo.docsB.secPropAs":
+    '显式标签覆盖 "h1" | "h2" | "h3" | "p"：默认 level=1 时取 h1，否则 h2（as="p" 可渲染非标题的装饰性文字）。',
+  "demo.docsB.secPropVariant": '"rule"（默认细线通边的展示节奏）或 "plain"（列表页标题块）。决定哪些插槽真正被渲染。',
+  "demo.docsB.secPropEyebrow":
+    "标题前的小等宽序号/眉标 —— rule 变体用 META 样式，plain 变体用 font-mono text-sm font-medium text-accent 琥珀色。",
+  "demo.docsB.secPropEn": "标题后方的小号英文等宽眉标，使用 EYEBROW 类且在 sm 以下隐藏（传空或省略即不显示）。",
+  "demo.docsB.secPropHint": "右侧暗色 META 元信息节点（计数或读数）—— rule 中位于细线之后，plain 中位于 actions 旁边。",
+  "demo.docsB.secPropDesc":
+    '标题下方的暗色说明行（mt-1 max-w-2xl text-sm text-ink-2）—— 仅在 variant="plain" 中渲染；rule 变体会忽略 description。',
+  "demo.docsB.secPropActions":
+    '尾部按钮/胶囊插槽 —— 仅在 variant="plain" 中与 hint 一起显示在右侧（rule 变体不渲染 actions）。',
+  "demo.docsB.secPropId": "放在 Heading 标签上的 DOM id（适合 aria-labelledby 或锚点跳转目标）。",
+  "demo.docsB.secInheritClass":
+    "className 落点随变体不同：rule 变体合并到 <Heading> 本身（自带 mb-5 scroll-mt-20 mt-[var(--section-gap)]），plain 变体则合并到外层包裹 <div>（mb-10 flex flex-wrap items-end justify-between gap-4）。",
+  "demo.docsB.secBehEmptyProps":
+    'EmptyState 属性：icon?（ReactNode —— 元素/svg 会被克隆为 size-7，放进 56px size-14 ICON_TILE_SOFT 圆盘并 aria-hidden）、eyebrow?、title?（为假值时连标题标签都不渲染，绝不留空标题！）、line?、children?（补充正文，不要放动作按钮）、action?（唯一的居中动作槽）、hint?、heading?（默认 "h2"，整页唯一标题时用 "h1"）、id?、progress?、bare?（默认 false）、className?。',
+  "demo.docsB.secBehEmptyProgress":
+    "EmptyState 外壳与进度：默认用 CARD mx-auto max-w-lg px-6 py-10 text-center 包裹；bare=true 去掉外壳只留 text-center 普通 div 供已有卡片外框的宿主使用（如 NotFound）。progress 在 total > 0 时渲染 label + Meter（max=total、value=done、h-1 w-full），在 total <= 0 时渲染静态 0 值 progressbar 轨道；取消按钮只有在同时提供 progress.cancelLabel 和 progress.onCancel 时才渲染。",
+  "demo.docsB.secBehTypewriter":
+    'Typewriter({ text, interval = 60, className })：渲染 <p className={cn("zj-typewriter", className)}>。每个字符从第一帧就挂载进 DOM，未显示字符包在 visibility: hidden 的内层 span 中 —— text-wrap: balance 的换行位置从初始即锁定，打字过程中绝不重排跳动。data-next="" 在 behaviors.css 中标记琥珀光标位置。动效被禁用时立即显示全部字符，无光标也无定时器。',
+  "demo.docsB.secMatSummary":
+    "SectionHeading 与 EmptyState 组合哑光纸面卡片、bg-line 细线、等宽 META/EYEBROW 眉标和柔和琥珀图标圆盘 —— 典型纸墨章节构件，不用玻璃材质。",
+  "demo.docsB.secMatEyebrow":
+    "EYEBROW = font-mono text-xs uppercase tracking-[0.2em] text-ink-3 —— SectionHeading 英文眉标与 EmptyState 眉标的宽字距等宽标签。",
+  "demo.docsB.secMatMeta":
+    "META = font-mono text-xs text-ink-3 —— rule 变体的序号/hint 与 plain 变体 hint 的字体样式。",
+  "demo.docsB.secMatCard":
+    "CARD = rounded-card border border-line bg-surface paper-optics shadow-card —— EmptyState 在 bare=false 时的默认卡片外壳。",
+  "demo.docsB.secMatTile":
+    "ICON_TILE_SOFT = 柔和琥珀圆盘底（bg-accent-soft text-accent），用于 EmptyState 的 56px 图标圆盘。",
+  "demo.docsB.secMatFrag":
+    "EYEBROW 和 META 由 SectionHeading.tsx 使用；CARD 和 ICON_TILE_SOFT 由 EmptyState.tsx 导入 —— 四个均为真实导出片段。",
+  "demo.docsB.secRelSectionOutline": "用于文档目录大纲的 Reader & TOC 阅读布局（区别于区块标题外观）。",
+  "demo.docsB.secRelNotFound": '在 PAPER_CARD 内使用 bare EmptyState 且 heading="h1" 搭建的 404 页面组合 NotFound。',
+  "demo.docsB.secRelDetailHeader": "带封面/操作/元信息/标签插槽与页面 h1 的完整详情页头部 DetailHeader。",
+  "demo.docsB.secExPlainTitle": "带眉标、右侧提示与 as 覆盖的 plain 标题",
+  "demo.docsB.secExPlainWhy":
+    'level={2} 配合 as="h3" 保留 2xl 衬线视觉样式但输出 h3 标签；hint 与 description 在 plain 变体中正常渲染。',
+  "demo.docsB.secExRuleTitle": "默认 rule 细线通边标题",
+  "demo.docsB.secExRuleWhy":
+    '默认 variant="rule" 输出带 META 序号、text-xl 衬线标题与 flex-1 bg-line 细线的 h2 弹性行 —— 在此变体中传 description/actions 会被忽略。',
+  "demo.docsB.pcWhen":
+    "ProjectCard 是 ZJBlog 精选作品卡片：外层一个完整包裹链接内嵌平直 PAPER_CARD（0° 倾斜、无胶带），组合比例封面、序号/域名元信息、衬线标题与截断描述。",
+  "demo.docsB.pcVarPhi":
+    'mediaAspect="phi"（默认）：封面盒使用 aspect-phi（var(--aspect-phi) = 1.618:1）—— 标准 φ 比例项目封面。',
+  "demo.docsB.pcVarWide":
+    'mediaAspect="wide"：封面盒使用 aspect-[21/9] 横幅 —— 在紧凑网格中替代深层 [&_.aspect-phi] 覆盖的规范方式。',
+  "demo.docsB.pcVarCompact":
+    "compact：更紧凑的内边距（px-2 pt-3 pb-2）、text-base 标题、text-xs 描述和 text-4xl 封面首字母（默认是 text-sm/text-5xl）。",
+  "demo.docsB.pcVarCover":
+    "传入 image 时渲染带加载兜底的 Image 原子（cover 裁切，640×396）；省略 image 时渲染带大首字母与 shortName 的品牌纸面封面。",
+  "demo.docsB.pcPropTitle":
+    '卡片标题字符串（必填）。同时决定封面简称 shortName（" - " 或 " — " 分隔符之前的部分）与品牌封面首字母。',
+  "demo.docsB.pcPropLink": "传给外层包裹链接（linkComponent ?? BareLink）的跳转 href。",
+  "demo.docsB.pcPropIndex":
+    '从 0 开始的卡片序号（必填数值）：在等宽元信息行中格式化为 String(index + 1).padStart(2, "0")（index 为 0 显示 "01"）。',
+  "demo.docsB.pcPropMediaAspect": '"phi"（默认 aspect-phi 1.618:1）或 "wide"（aspect-[21/9] 21:9 横幅）。',
+  "demo.docsB.pcPropHeading": '卡片标题标签："h2"（列表页默认）或 "h3"（放在 h2 区块内时）。',
+  "demo.docsB.pcPropCompact": "紧凑皮肤开关（默认 false），收紧封面字号、内边距以及标题/描述字号。",
+  "demo.docsB.pcPropShowDate": "是否在描述下方打印日期行 —— 仅当 showDate && date 同时成立时渲染（默认 true）。",
+  "demo.docsB.pcPropDescription":
+    "可选摘要文本，用 line-clamp-2 截断为最多两行，外层套 flex-1 容器 div 避免 flex 块化使 -webkit-box 截断失效。",
+  "demo.docsB.pcPropImage":
+    '可选封面图地址，传给 Image 原子并配 size-full/fallbackClassName="size-full"，使加载失败时封面几何尺寸不变。',
+  "demo.docsB.pcPropDomain": "可选域名标签，显示在元信息行竖向 Divider 之后（长域名自动省略号截断）。",
+  "demo.docsB.pcPropDate": "可选日期字符串，显示在描述下方（受 showDate 控制）。纯文本原样渲染，组件不做日期格式化。",
+  "demo.docsB.pcPropLinkComponent":
+    "内部路由的 SPA 链接组件，默认 BareLink。接收 className（group group-lift block h-full rounded-card）与 href。",
+  "demo.docsB.pcInheritClass":
+    "className 合并到外层 Link（<a>）元素上（而不是内部 <article>）—— 适合控制网格项对齐；纸面卡片壳在内层 PAPER_CARD article 上。",
+  "demo.docsB.pcBehIconMap":
+    "图标边界自动区分：link 匹配 /^https?:\\/\\//i 时渲染 lucide ExternalLink（第三方外部 URL），否则渲染 ArrowUpRight（家族内部跳转）—— 不要手工覆盖成相反方向的图标。",
+  "demo.docsB.pcBehLift":
+    "外层 Link 带 group group-lift，内层 article 带 group-lift-face：纸面抬起 + shadow-pop 只在精细指针悬停时触发（不会在 focus-within、触屏或减弱动效下卡住），内层卡片是无胶带的 0° PAPER_CARD。",
+  "demo.docsB.pcBehConcentric":
+    "同心圆角封面：article 内边距为 p-2（8px），封面盒圆角为 rounded-[calc(var(--radius-card)-0.5rem)]，使内圆角 + 内缩等于外卡片圆角（17 - 8 = 9px）。",
+  "demo.docsB.pcBehCoverText":
+    "无图品牌封面取 shortName = title.split(/\\s+[-—]\\s+/)[0]，上方绘制大号衬线琥珀色 shortName.charAt(0) 首字母，下方配宽字距等宽 shortName 文本。",
+  "demo.docsB.pcMatSummary":
+    "ProjectCard 是纯纸面内容卡：平直棉纸 PAPER_CARD 哑光光学与接触阴影、悬停抬起 shadow-pop，衬线 CARD_TITLE 标题声线与等宽 META 元信息。",
+  "demo.docsB.pcMatCard": "PAPER_CARD = rounded-card bg-paper paper-optics shadow-card —— 阅读/展示卡片的棉纸纸基。",
+  "demo.docsB.pcMatTitle":
+    "CARD_TITLE 衬线标题样式（随 compact 调小字号，并带 group-hover:text-accent 链接悬停强调）。",
+  "demo.docsB.pcMatMeta": "补零序号 + 域名行以及可选日期行的 META 等宽字体样式。",
+  "demo.docsB.pcMatFrag": "这三个片段都由 ProjectCard.tsx 直接导入 —— 内容卡片绝不要用玻璃替换 paper-optics。",
+  "demo.docsB.pcRelProfile": "用于人物与组织身份的 ProfileCard 名片（区别于项目卡片）。",
+  "demo.docsB.pcRelScenesProfile": "带更丰富结构化字段的实体资料场景卡。",
+  "demo.docsB.pcRelDetailHeader": "点击 ProjectCard 后进入的详情页头部区块 DetailHeader。",
+  "demo.docsB.pcRelPostList": "适合以文字为主的条目纵向细线列表 PostList（区别于封面卡片网格）。",
+  "demo.docsB.pcExWideCompactTitle": "21:9 宽幅紧凑封面配 h3 标题卡片",
+  "demo.docsB.pcExWideCompactWhy":
+    'mediaAspect="wide" + compact 且不传 image 时，封面在 21:9 横幅上绘制品牌首字母，标题在 h2 区块下保持 h3 语义层级。',
+  "demo.docsB.tabsWhen":
+    "Tabs 在同一表面内切换平级面板或过滤视图。三种皮肤都跑在同一套 APG tablist 实现（经 TabButton）上；若只是原地过滤而不对应 tabpanel 语义，请考虑 Segmented 或 ToggleGroup。",
+  "demo.docsB.tabsVarUnderline":
+    "underline（默认）：裸 TabButton 行（px-4 py-2 text-control）配琥珀色下划线指示条 —— ZJSearch 结果页标签语言。",
+  "demo.docsB.tabsVarPill":
+    "pill：rounded-full 描边胶囊 —— 激活项是实心琥珀金（border-accent-strong bg-accent-strong font-medium text-accent-contrast），未激活项为 border-line。",
+  "demo.docsB.tabsVarTouch":
+    "touch：外层包 TABLIST 壳（rounded-2xl border bg-surface p-2），内部是 SEGMENT_TOUCH 单元，在窄屏下整格换行而不重叠。",
+  "demo.docsB.tabsVarStandalone":
+    '单独使用 TabButton（不传 role="tab"）时渲染为 aria-pressed 切换按钮（过滤胶囊），而不是 role="tab"。',
+  "demo.docsB.tabsPropTabs":
+    "标签描述数组 { id: Id; label: ReactNode; icon?: TabIcon; title?: string; badge?: ReactNode; key?: string; controls?: string }（泛型 Id extends string）。",
+  "demo.docsB.tabsPropSelected":
+    "当前选中的标签 id（受控）。若 selected 不匹配任何 tab.id，则首个标签获得漫游 tabIndex=0 兜底。",
+  "demo.docsB.tabsPropOnSelect":
+    "回调 (id: Id, event: MouseEvent | KeyboardEvent) => void，在鼠标点击以及方向键/Home/End 键盘移动时都会触发（自动激活）。",
+  "demo.docsB.tabsPropVariant": '在同一套 APG 行为内核上的皮肤选择："underline" | "pill" | "touch"。',
+  "demo.docsB.tabsPropIdPrefix": '把每个标签按钮的 id 设为 idPrefix + "-" + tab.id，供对应面板设置 aria-labelledby。',
+  "demo.docsB.tabsPropAriaLabel":
+    '放在 role="tablist" 容器 div 上的 aria-label（Tabs 本身就是 tablist 行）。务必传入 ariaLabel 以便读屏器定位。',
+  "demo.docsB.tabsInheritClass":
+    "className 合并到 tablist 外壳上：underline 是 flex shrink-0 items-center，pill 是 flex shrink-0 items-center gap-2，touch 是 TABLIST —— 默认都不自带 overflow-x-auto。",
+  "demo.docsB.tabsBehKeyboard":
+    "三种变体共用一套 APG 键盘处理：ArrowRight/ArrowDown 循环到下一项，ArrowLeft/ArrowUp 循环到上一项，Home 跳首项、End 跳末项 —— 每次移动都会调用 onSelect(nextId, event)、preventDefault() 并聚焦目标标签（自动激活 + 漫游 tabindex）。",
+  "demo.docsB.tabsBehAria":
+    '在 Tabs 内，TabButton 拿到 role="tab" 因此设置 aria-selected（且不设置 aria-pressed）和 tabIndex={0|-1}；单独使用 TabButton（role 未定义）则不设 aria-selected 而设置 aria-pressed={selected} —— 同一个按钮原语按场景输出正确 ARIA。',
+  "demo.docsB.tabsBehIcon":
+    'TabIcon 既接受组件类型也接受已渲染的 ReactNode：组件类型直接拿到 className={iconClassName}（underline 默认 "mt-[3px] size-3.5 shrink-0"，pill/touch 为 "size-4 shrink-0"）；ReactNode 包在带尺寸的 <span aria-hidden="true"> 里，自定义图标不会被丢弃。',
+  "demo.docsB.tabsBehControls":
+    'tab.controls 透传为标签按钮的 aria-controls；tab.badge 在所有变体中都渲染在文字后（计数或状态点）。配合 idPrefix 与宿主渲染的 <div role="tabpanel" id={tab.controls} aria-labelledby={idPrefix + "-" + tab.id}> 面板使用 —— Tabs 不负责渲染面板。',
+  "demo.docsB.tabsBehReveal":
+    "当选中项或 tabs.length 变化时，Tabs 向上查找计算样式 overflowX 为 auto|scroll 且 scrollWidth > clientWidth 的最近祖先（或自身），调用 scroller.scrollBy({ left }) 把选中标签滚入横向可视区 —— 只横向滚动、绝不动纵向页面滚动，并尊重 motionAllowed（smooth 或 instant）。",
+  "demo.docsB.tabsBehTabButton":
+    'TabButton 除 Tabs 外单独使用的属性：icon、label（必填）、selected=false、badge、indicator=true、iconClassName="mt-[3px] size-3.5 shrink-0"，外加原生 ButtonHTMLAttributes（不含 children，文字请传 label）。指示条是绝对定位 inset-x-4 -bottom-0.5 h-0.5 rounded-full bg-accent-strong，通过 opacity 100/0 切换显隐。',
+  "demo.docsB.tabsMatSummary":
+    "Tabs 在纸面上有三种材质语域：纸面上的细线琥珀下划线、实心琥珀金胶囊印章，以及 surface 底托 TABLIST 里的金色分段单元。",
+  "demo.docsB.tabsMatTablist":
+    "TABLIST = flex flex-wrap gap-1.5 rounded-2xl border border-line bg-surface p-2 —— touch 变体的整格换行底托。",
+  "demo.docsB.tabsMatTouch": "SEGMENT_TOUCH 单元基础几何（按内容基准伸展的单元格），配合 ACTIVE / IDLE 状态皮肤。",
+  "demo.docsB.tabsMatActive":
+    "SEGMENT_TOUCH_ACTIVE：bg-accent-strong font-medium text-accent-contrast —— 选中分段上的实心琥珀印泥填充。",
+  "demo.docsB.tabsMatIdle":
+    "SEGMENT_TOUCH_IDLE：text-ink-2 hover:bg-surface-2 hover:text-ink —— 底托内安静的哑光未选中单元。",
+  "demo.docsB.tabsMatFrag":
+    "这四个片段均由 Tabs.tsx 导入且只用于 touch 变体；underline 和 pill 通过覆盖 TabButton 类名组合。",
+  "demo.docsB.tabsRelSegmented": "不带 tabpanel ARIA、用于选项/模式切换的 Segmented 分段选择器。",
+  "demo.docsB.tabsRelToggleGroup": "用于格式化或单/多筛选控制的 ToggleGroup 按压开关组。",
+  "demo.docsB.tabsRelSideNav": "适合设置/侧边栏的竖向 SideNav 分区导航替代方案。",
+  "demo.docsB.tabsRelDropdown": "当视图数量多到标签条放不下时使用的 Dropdown 下拉菜单替代方案。",
+  "demo.docsB.tabsExPillTitle": "带计数徽章的 pill 标签",
+  "demo.docsB.tabsExPillWhy":
+    '受控 selected 状态配合 variant="pill" 与每个标签的 badge 节点；方向键可循环移动并自动激活。',
+  "demo.docsB.tabsExTouchTitle": "连接真实 tabpanel 的 touch 标签",
+  "demo.docsB.tabsExTouchWhy":
+    '通过 idPrefix 与 tab.controls 把每个 role="tab" 与宿主渲染的 role="tabpanel" 用 id 和 aria-labelledby 双向关联。',
+  "demo.docsB.pnWhen": "PostNav 在文章详情页底部渲染上一篇/下一篇相邻文章卡片，让读者在一个分区内顺序阅读。",
+  "demo.docsB.pnVarPair": "prev 与 next 都提供：sm 及以上为两列网格（sm 以下单列）—— prev 左对齐，next 右对齐。",
+  "demo.docsB.pnVarBoundary":
+    "只给 prev 或只给 next（首篇/末篇边界）：缺 prev 时第 1 列留一个空 <span />，使 next 仍在第 2 列靠右；缺 next 时第 2 列自然留空。",
+  "demo.docsB.pnVarHrefs":
+    "hrefFor 覆盖对比默认 前缀 + slug + 尾斜杠：提供 hrefFor 时优先使用完整构建结果，否则默认在 slug 后自动追加尾部斜杠。",
+  "demo.docsB.pnPropPrev":
+    "上一篇相邻文章 { slug: string; title: string } —— 由宿主查询计算，PostNav 自身不推断相邻关系。",
+  "demo.docsB.pnPropNext": "下一篇相邻文章 { slug: string; title: string }，系列末尾可省略。",
+  "demo.docsB.pnPropHrefBase":
+    '省略 hrefFor 时拼在 slug 前的前缀路径 —— 默认拼接为 hrefBase + slug + "/"，若希望路径分段请确保 hrefBase 以 "/" 结尾。',
+  "demo.docsB.pnPropHrefFor":
+    "可选完整链接构建函数 (item: PostNavLinkItem) => string —— 覆盖默认前缀拼接，适合哈希路由或带参数 URL。",
+  "demo.docsB.pnPropLink": "宿主 SPA 链接组件（LinkComponent），默认 BareLink；接收 href 与卡片 className。",
+  "demo.docsB.pnPropLabels":
+    '可选覆盖 { nav?: string; prev?: string; next?: string } —— 默认取内置目录 t("post.nav")、t("post.prev")、t("post.next")。',
+  "demo.docsB.pnInheritClass":
+    'className 合并到外层 <nav> 上（默认类为 "print-hide mt-12 grid grid-cols-1 gap-3 border-t border-line pt-8 sm:grid-cols-2"）—— 间距紧凑时可用 mt-4 等覆盖 mt-12。',
+  "demo.docsB.pnBehNull": "当 prev 与 next 都未提供时返回 null —— 边界空态不会输出任何 DOM 或空的导航地标。",
+  "demo.docsB.pnBehLabels":
+    "prev 卡片眉行是 META 样式的 ArrowLeft + L.prev（左对齐）；next 卡片眉行是 L.next + ArrowRight 并给链接加 text-end 使标题与箭头右对齐。",
+  "demo.docsB.pnBehPrint": "始终带 print-hide 以及 mt-12 border-t pt-8 —— 相邻文章导航属于交互控件，打印时自动隐藏。",
+  "demo.docsB.pnMatSummary":
+    "PostNav 链接是带悬停抬起效果的纸面内容卡（CARD_HOVER_LIFT），悬停描边偏向琥珀色，眉行文字使用等宽 META。",
+  "demo.docsB.pnMatLift":
+    "CARD_HOVER_LIFT = CARD + transition-shadow dur-base hover:shadow-pop 加 card-lift 纸面抬起行为，本组件内再组合 p-4 hover:border-accent。",
+  "demo.docsB.pnMatMeta": "META 样式用于每张卡片截断标题上方的 prev/next 方向眉行。",
+  "demo.docsB.pnMatFrag": "CARD_HOVER_LIFT 与 META 由 PostNav.tsx 从 fragments.ts 导入。",
+  "demo.docsB.pnRelBreadcrumb": "位于文章顶部、向上返回层级结构的面包屑路径（区别于平级相邻文章）。",
+  "demo.docsB.pnRelPostList": "计算 PostNav 前后相邻项所依据的完整文章列表 PostList。",
+  "demo.docsB.pnRelBareLink": "省略 linkComponent 时 PostNav 链接默认使用的 BareLink 纯锚点组件。",
+  "demo.docsB.pnExTitle": "自定义链接的相邻文章对",
+  "demo.docsB.pnExWhy":
+    "通过 hrefFor 生成哈希安全地址，并用拦截演示点击的 linkComponent 保证点击示例不会跳出当前页面。",
+  "demo.docsB.agWhen":
+    '本页记录 SearchBox 的 variant="field" 且 singleLine={false} 形态 —— 自 AutoGrowTextarea 退役后家族统一的多行自动增长纯文本输入方案。所有文本/搜索/聊天/行内编辑都跑在同一套 TipTap 输入引擎上。',
+  "demo.docsB.agVarField":
+    'variant="field"：基于 INPUT field-optics 圆角字段外壳的通用 TipTap 文本框 —— 不带 role="searchbox"、不带 <form role="search">，也不默认画放大镜图标。',
+  "demo.docsB.agVarGrow":
+    "field 上传 singleLine={false}：外壳从 min-h-10 items-center 变为 min-h-16 items-start，随内容自动增高到 maxHeight 后内部滚动。",
+  "demo.docsB.agVarPlain":
+    'variant="field" 上 format 默认为 "text"：字面 *、#、< 保持纯文本，绝不会被 markdown 转义或按 HTML 解析。',
+  "demo.docsB.agVarVsCapsule":
+    '对比 variant="capsule"（<form role="search"> 内 h-12 搜索胶囊，带放大镜、清除按钮和金色提交圆钮）与 variant="field"（通用输入外壳）。',
+  "demo.docsB.agPropValue": "受控文本值（必填 string）。配合 onChange 更新宿主 state —— 没有 defaultValue 属性。",
+  "demo.docsB.agPropOnChange":
+    '每次编辑器内容更新时触发的回调 (value: string) => void，回传序列化文本（field format="text" 时为纯文本）。',
+  "demo.docsB.agPropVariant":
+    '"capsule"（默认 h-12 搜索胶囊）、"panel"（描边过滤框，无 form）、"bare"（外层卡片承载的无壳输入面）或 "field"（通用文本字段 INPUT 壳）。',
+  "demo.docsB.agPropFormat":
+    '"markdown" | "text"。省略时：variant="field" 默认 "text"，其他变体为 undefined（走 TipTap 默认 "markdown"）。注意 singleLine=true 时无论 format 都输出纯 getText()。',
+  "demo.docsB.agPropSingleLine":
+    '内部解析为 singleLine ?? !isBareVariant —— 因此在 variant="field" 上默认是 TRUE（单行）！多行自动增长必须显式传 singleLine={false}；bare 变体默认 false。',
+  "demo.docsB.agPropMaxHeight":
+    'CSS max-height 字符串（如 "120px" 或 "8rem"），透传给 TipTapEditor 的 maxHeight —— 内容超过后以行内 max-height + overflow-y: auto 内部滚动（是 CSS 长度值，不是 Tailwind 类名）。',
+  "demo.docsB.agPropPlaceholder":
+    '占位提示文字。variant="field" 默认是 ""（空字符串！），其他变体默认 t("search.placeholder") —— 用 field 时请显式传 placeholder。',
+  "demo.docsB.agPropLabel":
+    '可编辑区域上的 aria-label；省略时默认取内置目录 t("search.inputLabel")。它不会在输入框上方画出可见标签。',
+  "demo.docsB.agPropInvalid":
+    '无效态（默认 false）：外壳焦点环切换为 INPUT_INVALID（border-danger/60 focus-within:ring-danger/20），并在编辑器上设置 aria-invalid="true"。',
+  "demo.docsB.agPropDisabled":
+    "禁用状态（默认 false）：将 TipTap 设为 editable=false（不重建编辑器实例），并在外壳上加 pointer-events-none opacity-40。",
+  "demo.docsB.agPropPrefix":
+    'variant="field" 的前置插槽（ReactNode），渲染在 shrink-0 text-ink-3 [&>svg]:size-4 容器里（panel/capsule 变体画默认放大镜而忽略 prefix）。',
+  "demo.docsB.agPropSuffix":
+    "尾部插槽（单位文字或图标，ReactNode），位于清除按钮之前，包在 shrink-0 text-ink-3 [&>svg]:size-4 容器内。",
+  "demo.docsB.agPropHideSubmit":
+    "仅 capsule 使用的开关（默认 false），隐藏金色提交圆钮。field 变体无论如何都不渲染提交圆钮。",
+  "demo.docsB.agInheritClass":
+    'className 合并到 SearchBox 最外层包裹 <div className="w-full relative ...">（包住字段壳与联想 Popover），而不是直接加在内部 INPUT 外壳上。',
+  "demo.docsB.agBehSingleDefault":
+    "field 默认解析：singleLine = singleLine ?? !isBareVariant = true；toolbar = toolbar ?? (isBareVariant && !singleLineFinal) = false；compact = compact ?? !isBareVariant = true。只有传 singleLine={false} 才开启多行增长。",
+  "demo.docsB.agBehTipTap":
+    '底层直接跑 TipTapEditor：format="text" 多行时 onChange 发出 current.getText({ blockSeparator: "\\n" })（换行保留为 \\n，绝不转义 # 或 *）。singleLine=true 会通过 transformPastedText 把粘贴换行压成空格并使用 getText()。',
+  "demo.docsB.agBehClear":
+    '非 panel 变体（含 field）只要 value.length > 0 就显示 X 清除 IconButton。点击执行 clear()：若传了 onClear 属性则只调用 onClear()（你的回调必须自己清空 value！），否则调用 onChange("") 并 setOpen(true)；两条分支结束后都会把焦点还给编辑器。',
+  "demo.docsB.agBehSubmit":
+    "Enter 提交由 SearchBox 的捕获阶段处理器接管（仅在提供 onSubmit、非 disabled、非输入法组合态（isComposing || keyCode !== 229）且 !event.defaultPrevented 时生效）：单行 / panel / capsule 按普通 Enter 提交，多行 field 只在 Ctrl/Cmd+Enter（metaKey || ctrlKey）时提交。Shift+Enter 永不提交（!event.shiftKey）。提交时执行 preventDefault()、setOpen(false) 并调用 onSubmit(value)。",
+  "demo.docsB.agBehFocusOpen":
+    "根容器 onFocus 会触发 setOpen(true)（!isPanel 且非 disabled 时），onBlur 只有在焦点离开根容器和建议浮层（panelDomId）两者时才关闭打开态。建议面板仅在 showPanel（!isPanel && isOpen && (suggestions?.length > 0 || footer)）时显示 —— 不传 suggestions 也不传 footer 时，field 永远不会弹出浮层。",
+  "demo.docsB.agMatSummary":
+    "field 变体落在内凹纸面上：INPUT field-optics 光学内凹层、rounded-field 圆角描边与 surface 纸基，配 INPUT_FOCUS_WITHIN 焦点环 —— 不用玻璃，也不是搜索胶囊轮廓。",
+  "demo.docsB.agMatInput":
+    "INPUT = field-optics rounded-field border bg-surface px-3 text-sm text-ink transition-colors outline-none placeholder:text-ink-3 disabled:pointer-events-none disabled:opacity-40。",
+  "demo.docsB.agMatFocus":
+    "常规聚焦外壳：INPUT_FOCUS_WITHIN = border-line hover:border-ink-3/50 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25（围绕 contenteditable 的 focus-within 焦点环）。",
+  "demo.docsB.agMatInvalid":
+    "错误外壳：INPUT_INVALID border-danger/60 加 focus-within:border-danger focus-within:ring-2 focus-within:ring-danger/20 的危险色光晕。",
+  "demo.docsB.agMatFrag":
+    "这三个 INPUT 片段都在 SearchBox.tsx 内导入并组合 —— 请谨慎用 className 覆盖以免破坏光学外壳。",
+  "demo.docsB.agRelSearchBox": "完整 SearchBox 演示页，包含 capsule、panel、bare 以及 field 全部变体。",
+  "demo.docsB.agRelInput": "同一 INPUT 外壳上的原生单行 <input> 原子 Input，适合简单单行值。",
+  "demo.docsB.agRelTextarea": "明确需要非 TipTap 原生 textarea 语义时使用的 <textarea> 原生原语 Textarea。",
+  "demo.docsB.agRelInlineEdit":
+    '同样基于 INPUT + INPUT_FOCUS_WITHIN 与 TipTap format="text" 构建的行内编辑器 InlineEdit。',
+  "demo.docsB.agExGrowTitle": "多行纯文本自动增长字段",
+  "demo.docsB.agExGrowWhy":
+    '传 singleLine={false} 并使用 field 默认的 format="text" 与 maxHeight="7rem"：可直接输入字面 # 或 *，增高到 maxHeight 后内部滚动。',
+  "demo.docsB.agExSingleTitle": "带前缀与提交回调的单行 field",
+  "demo.docsB.agExSingleWhy":
+    "field 上 singleLine 默认为 true，因此普通 Enter 即可触发 onSubmit（带输入法组合态保护），prefix 展示前置图标。",
+  "demo.docsB.capWhen":
+    "CapList（封顶展开列表）只展示长列表前 cap 项，并把剩余尾部折叠在同一个 flex 容器内的一枚计数胶囊或展开/收起按钮后面。",
+  "demo.docsB.capVarMore":
+    'variant="more"（默认）：独立的 mt-2 满宽行 Show more / Show less 按钮（CapMoreButton），适合竖向列表。',
+  "demo.docsB.capVarCount":
+    'variant="count"：内联 +N 计数胶囊（CapChip），与前排行项共处同一 flex-wrap 流，展开后变为 ChevronLeft + 收起文字。',
+  "demo.docsB.capVarReverse": "reverse：最新在前模式 —— 头部显示数组末尾的 cap 项（倒序），尾部放更早的剩余项。",
+  "demo.docsB.capPropItems":
+    "源数据数组 T[]（签名上为非只读数组类型 —— CapList 绝不修改它；reverse 时用 [...items].reverse() 生成副本）。",
+  "demo.docsB.capPropRenderItem":
+    "行渲染函数 (item: T, index: number) => ReactNode。第二个参数始终是按算式算出的原数组索引（绝不用 items.indexOf），即使 reverse 时也一样。",
+  "demo.docsB.capPropCap": "折叠前在头部展示的项目数量（组件默认 4 —— 注意上方 Playground 示例覆盖成了 3 和 2）。",
+  "demo.docsB.capPropExpanded":
+    "受控展开状态 —— 仅当 expanded !== undefined 时列表才受控。传入布尔值并在 onToggle 里更新它。",
+  "demo.docsB.capPropOnToggle":
+    "切换监听 (next: boolean) => void，点击胶囊/按钮时回调。只传 onToggle 而不传 expanded 并不会把列表冻在关闭态 —— 内部 state 仍会正常更新。",
+  "demo.docsB.capPropReverse": "最新在前开关（默认 false），反转展示顺序同时保留 renderItem 原索引换算。",
+  "demo.docsB.capPropListRole":
+    '为 true 时给唯一的根容器加 role="list"，让首尾两侧的 <li> 子项共享同一个列表父节点（默认 false）。',
+  "demo.docsB.capInheritClass":
+    'headClassName / tailClassName / chipClassName 用法：特别注意 —— headClassName 直接加在最外层根 flex 容器上（没有单独的内层 head 包裹 div！）。当 headClassName 包含 "flex" 字符串时原样作为根类名，否则根类名为 "flex flex-col " + headClassName。tailClassName 加在尾部 Collapse 内的 div 上。',
+  "demo.docsB.capBehOneRow":
+    "头部项、尾部 Collapse 和切换按钮都是这同一个根 flex 容器里的直接兄弟节点 —— 因此在 flex-wrap 布局下，展开的尾部与头部项处于同一弹性换行流中，不会另起一整块行。",
+  "demo.docsB.capBehUnmount":
+    "尾部包在 <Collapse open={open} unmountAfterHide> 里 —— 收起时尾部内容会从 DOM 中卸载（不只是高度折叠），因此收起的项既不可聚焦也无法被 querySelector 查到。",
+  "demo.docsB.capBehChip":
+    'CapChip 在 hidden <= 0 时返回 null；hidden > 0 时渲染 Button variant="bare"（aria-expanded={open}），收起态显示 "+" + hidden，展开态显示 ChevronLeft（rtl:-scale-x-100）+ t("misc.collapse") 文案；chipClassName 未传时使用默认 CAP_CHIP_CLASS。',
+  "demo.docsB.capBehMore":
+    'CapMoreButton（variant="more"）的文字取 labels?.showMore/showLess 或内置目录 t("ai.decision.showMore")/t("ai.decision.showLess")。CapList 不传 labels 也没有 labels 属性 —— 若需完全自定义切换文案请直接用 CapMoreButton 或自定义渲染。',
+  "demo.docsB.capMatSummary":
+    "CapList 自身不带可见外壳 —— 视觉由你的 renderItem 节点和与家族元信息行一致的小型描边切换胶囊/按钮构成。",
+  "demo.docsB.capMatChipOutline":
+    "CHIP_OUTLINE_SM 是 12px 描边胶囊基础片段，参与组成 CapChip 的默认 CAP_CHIP_CLASS（idle 为 border-line text-ink-3）。",
+  "demo.docsB.capMatFrag": 'CHIP_OUTLINE_SM 位于 fragments.ts，由 variant="count" 使用的 CapChip.tsx 组合。',
+  "demo.docsB.capRelClampReveal": "针对单段文字截断与展开而不是列表条目封顶的 ClampReveal。",
+  "demo.docsB.capRelCollapse": "CapList 内部用来包裹尾部的高度过渡 Collapse 底层折叠原语（支持 unmountAfterHide）。",
+  "demo.docsB.capRelTag": "在 CapList renderItem 中常用于标签云场景的 Tag 原子。",
+  "demo.docsB.capExCountTitle": "count 变体内联 +N 计数胶囊",
+  "demo.docsB.capExCountWhy":
+    "6 个条目配 cap={3} 时 hidden=3，一枚 +3 的 CapChip 与前列项同处 flex-wrap 流并原地展开其余 3 项。",
+  "demo.docsB.capExMoreTitle": "受控 reverse 最新在前列表",
+  "demo.docsB.capExMoreWhy":
+    "由宿主 expanded 与 onToggle 持有展开状态，reverse={true} 先展示最新 2 条，并让 renderItem 仍拿到原始索引。",
+  "demo.docsB.dhWhen":
+    "DetailHeader 是长文或项目详情页内容上方的统一头部区块 —— 衬线展示大标题 h1，配封面、操作、导语、元信息、标签与尾部插槽，共享左边缘对齐。",
+  "demo.docsB.dhVarActions":
+    "actions（通常放 ExportActions 或 PrintButton）位于标题右侧的 print-hide 容器内 —— 打印输出时自动隐藏。",
+  "demo.docsB.dhVarMeta":
+    "meta（日期、统计、状态）显示在导语下方的 META_ROW 等宽行；tags 插槽位于 meta 之后，通常放 TagList。",
+  "demo.docsB.dhVarPrint":
+    "打印管线配合：DetailHeader 渲染头部控件，正文区域加 [data-print-source] 标记（见下方 Playground）以便 printDocument 提取可打印正文。",
+  "demo.docsB.dhPropTitle":
+    "必填标题字符串，渲染为页面 <h1>（font-serif text-3xl sm:text-4xl font-bold tracking-editorial text-ink）。同一页面不要再渲染第二个 h1。",
+  "demo.docsB.dhPropCover": "可选封面节点，渲染在 <header> 内、标题行正上方。",
+  "demo.docsB.dhPropActions":
+    "右侧操作簇节点（ReactNode），由 DetailHeader 包进 flex shrink-0 items-center gap-1 pt-1 print-hide 容器。",
+  "demo.docsB.dhPropDesc":
+    "可选导语段落字符串（string 类型，不是 ReactNode），位于标题行下方，样式 max-w-2xl text-base leading-relaxed text-ink-2。",
+  "demo.docsB.dhPropMeta":
+    "可选元信息行节点（ReactNode），包在 META_ROW（mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-ink-3）中。",
+  "demo.docsB.dhPropTags":
+    "可选标签行插槽（ReactNode，如 TagList 或胶囊行），紧跟 meta 之后渲染，自身不加额外外边距容器。",
+  "demo.docsB.dhPropChildren": "可选头部尾部插槽（如主要 CTA 按钮组），渲染在 tags 之后。",
+  "demo.docsB.dhInheritClass":
+    'className 合并到外层 <header className="mb-10 mt-8 border-b border-line pb-8"> 上 —— 放在已有页头下方嵌套时可传 className="mt-0" 去掉顶部外边距。',
+  "demo.docsB.dhBehSlots":
+    "<header> 内固定插槽顺序：{cover} → 行[<h1>{title}</h1>、actions?] → description? → meta? → {tags} → {children}。各插槽按值是否为真值独立渲染（description/meta 做空值判断，空字符串不渲染）。",
+  "demo.docsB.dhBehH1":
+    "标题元素硬编码为 <h1>（没有 level/heading 属性），样式 text-3xl sm:text-4xl tracking-editorial 衬线。header 带底部细线 border-b border-line pb-8 与 mb-10 mt-8 纵向节奏。",
+  "demo.docsB.dhBehExport":
+    "上方 Playground 从 @hezhijie0327/zjdesign/print 引入 ExportActions 放进 actions，并用 <div data-print-source> 包住正文 —— 可交互按钮应放在 [data-print-source] 之外，保证打印正文干净。",
+  "demo.docsB.dhMatSummary":
+    "DetailHeader 是不带卡片外框的编辑部纸面头部：衬线墨色大标题、底部细线与等宽 META_ROW 元信息 —— 让正文自然接在暖纸上。",
+  "demo.docsB.dhMatMetaRow":
+    "META_ROW = mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-ink-3 —— 自动换行不横向溢出的元信息行。",
+  "demo.docsB.dhMatFrag": "META_ROW 由 DetailHeader.tsx 从 fragments.ts 导入；其余插槽保留调用方自己的类名。",
+  "demo.docsB.dhRelExport": "专为 DetailHeader actions 插槽设计的 ExportActions 导出操作组（来自 ./print）。",
+  "demo.docsB.dhRelPrintButton": "只需要单个打印按钮时使用的独立 PrintButton 组件。",
+  "demo.docsB.dhRelBreadcrumb": "位于 DetailHeader 上方、用于深层详情路由的面包屑 Breadcrumb。",
+  "demo.docsB.ieWhen":
+    "InlineEdit 点击后将展示中的标题/名称原地替换为纯文本编辑器 —— 无需弹窗即可改标题、标签与短说明。它只在编辑期间挂载，保存或取消后由宿主卸载。",
+  "demo.docsB.ieVarOneLine":
+    "autoGrow=false（默认）：单行模式（TipTap singleLine，Enter 保存），字段右侧并排确认/取消 IconButton。",
+  "demo.docsB.ieVarAutoGrow": "autoGrow=true：多行文稿草稿 —— Enter 插入换行，Ctrl/Cmd+Enter 保存。",
+  "demo.docsB.ieVarFooter":
+    "footer 渲染函数：用你自己的底部操作区替换默认 Check/X 图标行并堆叠在字段下方，同时保留自动聚焦全选与键盘契约。",
+  "demo.docsB.iePropValue":
+    "初始提交值字符串，通过 useState(value) 初始化内部 draft —— 挂载后再改 value 不会重置正在编辑的草稿。",
+  "demo.docsB.iePropOnSave":
+    "确认时（按钮或快捷键）以去掉首尾空白后的草稿调用 —— 空串或纯空白草稿永远不会触发。宿主应在此回调里卸载 InlineEdit。",
+  "demo.docsB.iePropOnCancel": "按 Escape 或点击取消图标按钮时触发 —— 宿主卸载 InlineEdit 并丢弃草稿。",
+  "demo.docsB.iePropLabel": "必填无障碍标签，同时传给 TipTap 的 label 与编辑器表面的 aria-label（经 editableProps）。",
+  "demo.docsB.iePropPlaceholder": "可选占位提示文字，透传给 TipTapEditor 的 Placeholder 扩展（省略为空）。",
+  "demo.docsB.iePropAutoGrow":
+    "多行模式开关（默认 false）。控制 singleLine={!autoGrow}、字段行/列类名以及 Enter 与 Ctrl/Cmd+Enter 提交分支。",
+  "demo.docsB.iePropMaxLength":
+    "可选最大字符长度，在 handleChange 里用 next.slice(0, maxLength) 截断草稿字符串（而不是原生 input maxlength 属性）。",
+  "demo.docsB.iePropFooter":
+    "渲染函数 (draft: string, commit: () => void) => ReactNode。接收实时 draft 与绑定好的 commit；渲染在字段下方的 flex flex-col gap-2 容器里，替代默认图标按钮。",
+  "demo.docsB.ieInheritClass":
+    "className 合并到最外层容器（有 footer 时为 flex w-full flex-col gap-2，否则为 flex w-full items-start gap-1.5）。",
+  "demo.docsB.ieBehFocus":
+    "可编辑 DOM 节点首次挂载时（由 initializedRef 保证只执行一次），InlineEdit 调用 editorDom.focus() 并用 DOM Range 全选草稿（contenteditable 没有 .select()）。由于挂载会抢占焦点并可能滚动视口，必须只在用户明确触发（点击进入编辑态）后挂载 —— 切勿预挂载隐藏副本。（这也是文档示例不在页面加载时自动挂载 InlineEdit 的原因。）",
+  "demo.docsB.ieBehTrim":
+    "commit 逻辑为 next = draft.trim(); if (!next) return; onSave(next)。空串或纯空白草稿无法保存，onSave 也收不到首尾空格；默认确认图标按钮同时带 disabled={!draft.trim()}（样式 text-accent）。",
+  "demo.docsB.ieBehKeys":
+    "TipTap 的 onKeyDownCapture 先对每个按键调用 event.stopPropagation()，保证打字绝不会触发宿主页快捷键；随后对输入法组合态（isComposing || keyCode === 229）提前 return，使组合确认用的 Enter/Escape 绝不提交或取消。",
+  "demo.docsB.ieBehKeyRules":
+    "精确按键规则（输入法保护之后）：Escape → event.preventDefault() + onCancel()；Enter → 当 (metaKey || ctrlKey || !autoGrow) 且 !shiftKey 时提交（先 preventDefault）—— 即单行 Enter 保存、autoGrow 下 Ctrl/Cmd+Enter 保存，Shift+Enter 永不提交。",
+  "demo.docsB.ieBehFormat":
+    '内部编辑器固定配置 format="text"、toolbar={false}、singleLine={!autoGrow}，editableProps 带 dir="auto" —— 含 * 或 # 的纯文本笔记绝不会被加上 markdown 转义。',
+  "demo.docsB.ieMatSummary":
+    "InlineEdit 把 TipTap 编辑面包在与其他家族文本框完全一致的 INPUT + INPUT_FOCUS_WITHIN 光学字段壳里，使原地编辑体验与全局输入框统一。",
+  "demo.docsB.ieMatInput":
+    '字段外壳类为 cn(INPUT, INPUT_FOCUS_WITHIN, "min-w-0 flex-1 px-2.5 py-1.5", !autoGrow && "flex items-center py-1") —— field-optics 内凹纸面配琥珀焦点环。',
+  "demo.docsB.ieMatIcons":
+    '确认/取消按钮使用 IconButton size="sm" 原子（确认 text-accent、取消默认色），而不是裸文字链接。',
+  "demo.docsB.ieMatFrag": "INPUT 与 INPUT_FOCUS_WITHIN 来自 src/styles/fragments.ts，与 SearchBox、Input 共用。",
+  "demo.docsB.ieRelInput": "不需要查看/编辑形态切换时使用的常驻原生单行 Input。",
+  "demo.docsB.ieRelSearchBox": "用于搜索、数量与常驻提示输入的 SearchBox field 变体。",
+  "demo.docsB.ieRelAutoGrow": '基于 SearchBox variant="field" 的常驻多行纯文本自动增长输入框。',
+  "demo.docsB.ieRelTipTap": "包含幽灵补全、@提及和 markdown 格式的完整 TipTapEditor 引擎文档。",
+  "demo.docsB.grpWhen":
+    "GripDots 是浮动窗口拖拽把手（工具栏胶囊、虚拟键盘标题栏、可拖动面板）上的六点小圆点纹理标记。它只在视觉上提示“此处可拖”，自身并不是拖拽事件处理器。",
+  "demo.docsB.grpVarDots":
+    '固定几何尺寸：<svg width="10" height="14" viewBox="0 0 10 14">，两列（cx 为 2、8）三行（cy 为 2、7、12）共 6 个 r=1.2 圆点。',
+  "demo.docsB.grpVarColor":
+    '颜色只来自 fill="currentColor"，自身没有任何类名 —— 从父级 text-* 文字颜色类继承（如 text-ink-3 或 text-accent）。',
+  "demo.docsB.grpBehZeroProps":
+    "GripDots 声明为 export function GripDots()，没有任何参数，也没有 GripDotsProps 接口：不接受 className、size 或 onPointerDown 等任何属性（传了会报 TS 类型错误且运行时忽略）。请在外层包一个带样式/尺寸的 span 或 div。",
+  "demo.docsB.grpBehAria":
+    '根 <svg> 始终是 aria-hidden="true"（纯装饰）。可访问名称与键盘移动替代方案请在可拖动表面或把手容器上提供。',
+  "demo.docsB.grpBehDrag":
+    "请配合 hooks 里的 useDragPosition 挂在父级元素上，并加 touch-none select-none 使指针拖动顺滑且不被文本选中打断（参考上方可拖动胶囊示例）。",
+  "demo.docsB.grpRelSortable": "完整拖拽排序列表组件 SortableList，行拖拽把手常用 GripDots 作标记。",
+  "demo.docsB.grpRelKeyboard": "标题栏拖拽把手带 GripDots 与关闭按钮的 VirtualKeyboard 浮动窗口。",
+  "demo.docsB.grpRelFloatPanel": "常与 GripDots 拖拽标题栏搭配的浮动浮层 FloatPanel。",
+  "demo.docsB.fpWhen":
+    "FloatPanel 是通过 portal 挂载到 document.body 的锚定悬停/预览浮层，祖先即便 overflow 裁剪或 transform 也不会裁掉它 —— 纸面预览底配 keep/closeSoon 悬停宽限和平滑退场。",
+  "demo.docsB.fpVarRoleGroup": 'role="group"（默认）：内部可含链接/按钮的被动预览容器，配 ariaLabel 给分组命名。',
+  "demo.docsB.fpVarRoleButton":
+    'role="button" 配合 onClick：整块面板作为一个动作激活（如跳转到来源）—— 焦点在根节点自身上按 Enter/Space 触发 onClick。',
+  "demo.docsB.fpVarPortal":
+    "Portal 挂载到 container ?? document.body，使用 fixed z-90 使视口坐标（x, y）与浮层叠放次序保持可预期。",
+  "demo.docsB.fpPropPanel":
+    "FloatPanelState（{ x, y, w }）| null —— 属性键必填（关闭时请显式传 panel={null}；省略该属性会报 TS 类型错误）。",
+  "demo.docsB.fpPropKeep":
+    "必填 () => void 鼠标移入回调（onMouseEnter）—— 取消宿主待执行的关闭计时，使用户从触发器移到面板上时面板保持打开。",
+  "demo.docsB.fpPropCloseSoon":
+    "必填 () => void 鼠标移出回调（onMouseLeave）—— 启动宿主的离开宽限计时（useFloatPanel 的 closeSoon 为 120ms），而非立即关闭。",
+  "demo.docsB.fpPropOnEscape":
+    "Escape 处理函数 —— 传入后同时启用 useOverlayLayer 顶层 Escape 栈与本地 Escape 阻止冒泡。",
+  "demo.docsB.fpPropOnClick":
+    "面板根节点的激活回调 —— 只响应根节点本身或根节点上的 Enter/Space，不会被内部按钮/链接冒泡误触发。",
+  "demo.docsB.fpPropAriaLabel": '面板根节点上的 aria-label（role="button" 或 role="group" 时强烈建议传入）。',
+  "demo.docsB.fpPropRole": '面板根节点 ARIA role："button"（整体可点击）或 "group"（默认）。组件拒绝裸静态 div 用法。',
+  "demo.docsB.fpPropTabIndex":
+    '根节点 tabIndex（默认 -1：可通过 focus() 编程聚焦，不在 Tab 序列里；若 role="button" 需要 Tab 停靠点可传 0）。',
+  "demo.docsB.fpPropContainer":
+    "Portal 目标元素（默认 document.body）。在顶层原生 dialog/浮层容器内部使用时传入对应容器。",
+  "demo.docsB.fpPropChildren": "面板主体内容（ReactNode）—— 预览正文、带手柄头部与关闭控件等。",
+  "demo.docsB.fpInheritClass": 'className 合并到 portal 挂载的 fixed 面板 div 的 "fixed z-90"、PANEL 与动画类之后。',
+  "demo.docsB.fpBehExit":
+    "退场动画期间保留几何位置：lastPanelRef 记录最后一个非空 panel，useExitPresence(Boolean(panel)) 驱动 render/closing。把 panel 设为 null 会先播放 animate-paper-out，期间 pointer-events-none 且 inert，结束后才卸载（仅当 !render || !activePanel 时才返回 null）。",
+  "demo.docsB.fpBehPosition":
+    "FloatPanel 自身不做坐标钳制或计算：直接写 style={{ left: activePanel.x, top: activePanel.y, width: activePanel.w }}（像素数值）。需要锚点自动避让请配 useFloatPanel() 钩子，或像 Playground 拖拽处理函数那样自行把坐标钳制在窗口边界内缩 8px。",
+  "demo.docsB.fpBehHook":
+    "配套钩子 useFloatPanel()（来自 hooks）返回 { panel, openPanel, keepPanel, closeSoon, close } 与 FloatPanelState { x, y, w }：openPanel(anchorEl, width, height) 用 clampViewportX(..., FLOAT_MARGIN) 钳制 x，并把 y 放在锚点下方（rect.bottom + 8）或空间不够时翻到上方（max(8, rect.top - height - 8)）；closeSoon 设 120ms 定时器关闭，keepPanel 清除定时器，close() 立即关闭。触发器与 FloatPanel 上都要接 keepPanel/closeSoon。",
+  "demo.docsB.fpBehClickGuard":
+    "键盘激活保护：仅当存在 onClick 且 event.target === event.currentTarget 时，Enter/Space 才调用 onClick —— 面板内部的按钮、链接绝不会冒泡误触发面板自身的 onClick。",
+  "demo.docsB.fpBehEscape":
+    'Escape 同时走共享浮层栈（useOverlayLayer 仅在 render && panel && !closing && onEscape 时 active，trapFocus 为 false）与本地 onKeyDown（event.key === "Escape" && !event.defaultPrevented 时 stopPropagation 并调用 onEscape）。不启用焦点陷阱，方便焦点在触发器与面板间移动。',
+  "demo.docsB.fpMatSummary":
+    "FloatPanel 是不透明纸质预览卡（PANEL = bg-surface rounded-panel shadow-pop），不是玻璃：文字预览在复杂背景上保持清晰，不靠背景模糊。",
+  "demo.docsB.fpMatPanel":
+    "PANEL = rounded-panel border border-line bg-surface shadow-pop —— 更紧凑圆角与浮起阴影的纸面浮层。",
+  "demo.docsB.fpMatMotion":
+    "进场使用 animate-paper-in，退场使用 animate-paper-out —— 纸页落定的淡入微动而非玻璃折射动画。",
+  "demo.docsB.fpMatFrag": "PANEL 由 FloatPanel.tsx 从 src/styles/fragments.ts 导入。",
+  "demo.docsB.fpRelTooltip": "适合简短非交互提示的 Tooltip 气泡（区别于富内容预览面板）。",
+  "demo.docsB.fpRelPopover": "点击锚定、适合常驻交互内容的 Popover 浮层（区别于悬停宽限面板）。",
+  "demo.docsB.fpRelContextMenu": "按指针坐标打开的右键 ContextMenu（区别于按锚点矩形定位的悬停预览）。",
+  "demo.docsB.blWhen":
+    "BareLink 是家族零默认皮肤的原生 <a> 包装器，打通 LinkProps 契约（驼峰 ariaCurrent/ariaLabel）与完整原生锚点属性。家族导航组件在未传 linkComponent 时默认用它兜底。",
+  "demo.docsB.blVarLinkProps":
+    'LinkProps 简写属性：ariaCurrent（"page" | "location" | "step" | "true"）与 ariaLabel 映射为 aria-current / aria-label 属性。',
+  "demo.docsB.blVarNative":
+    "原生锚点属性透传：target、rel、download、style、data-* 与 aria-* 等属性通过 {...rest} 直接转发。",
+  "demo.docsB.blVarUnstyled": "零默认样式：文字颜色、下划线、字体、内边距与悬停状态 100% 由调用方通过 className 提供。",
+  "demo.docsB.blPropHref":
+    "目标地址（通过 LinkProps 交叉类型要求的必填 string）。BareLink 自身不做 SPA 路由解析，只写原生 href。",
+  "demo.docsB.blPropAriaCurrent":
+    'aria-current 的驼峰别名 —— 以 aria-current={rest["aria-current"] ?? ariaCurrent} 渲染（两者同传时 rest 里的原生属性优先）。',
+  "demo.docsB.blPropAriaLabel": 'aria-label 的驼峰别名 —— 以 aria-label={rest["aria-label"] ?? ariaLabel} 渲染。',
+  "demo.docsB.blPropOnClick":
+    "原生点击处理函数 (event: MouseEvent<HTMLAnchorElement>) => void —— BareLinkProps 刻意 Omit 掉 LinkProps 中较窄的 () => void onClick，让处理器拿到完整 MouseEvent 以便调用 preventDefault()。",
+  "demo.docsB.blInheritClass":
+    "className 原样透传给 <a>（不经过 cn 合并，也没有基础样式 —— BareLink 不自带任何类名）。",
+  "demo.docsB.blBehJsx":
+    '精确输出：<a {...rest} className={className} href={href} onClick={onClick} aria-current={rest["aria-current"] ?? ariaCurrent} aria-label={rest["aria-label"] ?? ariaLabel} title={title}>{children}</a> —— 先展开 rest，再写显式属性。',
+  "demo.docsB.blBehContract":
+    "满足 LinkComponent = (props: LinkProps) => ReactNode 契约：组件内部写 const Link = linkComponent ?? BareLink 并传 LinkProps（href、className、children、ariaCurrent、ariaLabel、title、onClick）—— BareLink 把驼峰字段翻译成真实 DOM aria 属性。",
+  "demo.docsB.blBehSpa":
+    "需要 SPA 拦截（客户端跳转并兼容新标签）时，请给宿主组件传自定义 linkComponent（渲染路由 Link 或在 <a onClick> 中检查 metaKey/ctrlKey/shiftKey/altKey/button）—— BareLink 本身不含任何路由逻辑。",
+  "demo.docsB.blRelButton": "非导航触发动作使用的 Button（能使用纯 href 跳转的地方就不该用按钮模拟导航）。",
+  "demo.docsB.blRelBreadcrumb": "省略 linkComponent 时 Breadcrumb 链接默认使用的底层组件。",
+  "demo.docsB.blRelPostNav": "基于 LinkComponent ?? BareLink 渲染相邻文章链接的 PostNav。",
+  "demo.docsB.blRelSideNav": '通过 LinkComponent 传递 ariaCurrent="page" 的 SideNav 链接行。',
+  "demo.docsB.blExTitle": "调用方自定义字体的无样式锚点",
+  "demo.docsB.blExWhy":
+    'BareLink 只提供语义 <a> 与 ARIA 驼峰别名；外观由调用方 className 提供琥珀下划线，ariaCurrent="page" 标记当前链接。',
+  "demo.docsB.capPropVariant":
+    '"more"（默认在下方显示 Show more/Show less 按钮）或 "count"（在换行流内显示 +N 内联计数胶囊）。',
 } satisfies Partial<Record<StringKey, string>>;

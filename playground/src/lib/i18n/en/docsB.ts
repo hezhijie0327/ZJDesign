@@ -454,4 +454,866 @@ export const enDocsB = {
   "demo.docsB.bcCodeExCheckDigitTitle": "Retail check-digit synthesis from 12 digits",
   "demo.docsB.bcCodeExCheckDigitWhy":
     'Passing 12 digits to EAN-13 synthesizes the 13th check digit into both bars and human-readable text — set guardColor="color" for a single-ink retail face.',
+  "demo.docsB.tbWhen":
+    "Table is the family's semantic hairline data table on a paper surface shell. Use it when data is genuinely row-and-column tabular and you want a shared header/row rhythm without a heavy grid engine.",
+  "demo.docsB.tbVarPlain":
+    "Default table (no onRowClick): pure static readout rows on bg-surface, no hover wash and no pointer cursor.",
+  "demo.docsB.tbVarInteractive":
+    "With onRowClick: rows gain hover:bg-surface-2 wash, cursor-pointer and row click dispatch — pair with inner links/buttons for keyboard access.",
+  "demo.docsB.tbVarSticky":
+    "stickyHeader pins <th> at top-0 z-10 on solid bg-surface (never glass over scrolling rows) — give Table a bounded max-h-* via className so vertical scrolling happens inside the shell.",
+  "demo.docsB.tbVarRender":
+    "TableColumn.render customizes each cell node (chips, badges, links, mono figures); omit it only for plain string/number fields.",
+  "demo.docsB.tbPropColumns":
+    "Ordered column descriptors { key, label?, title?, render?, className? }. key identifies the column and default field lookup key on each row.",
+  "demo.docsB.tbPropRows":
+    "Row records of generic type R (inferred from the rows/columns pair). An empty array renders a table with zero body rows — no built-in empty placeholder.",
+  "demo.docsB.tbPropRowKey":
+    "Stable unique key extractor (row) => string. Table passes it explicitly to TableBase so React row keys never fall back to the array index.",
+  "demo.docsB.tbPropCaption":
+    'Accessible table caption — rendered as <caption className="sr-only">, visually hidden for screen readers rather than drawn as a visible title above the table.',
+  "demo.docsB.tbPropOnRowClick":
+    "Row activation callback (row) => void attached as <tr onClick>. Supplying it turns on interactive hover styling; it does not add row tabindex or Enter/Space handling.",
+  "demo.docsB.tbPropSticky":
+    "Forwards to TableBase (which defaults stickyHeader = false) to add sticky top-0 z-10 bg-surface to header cells.",
+  "demo.docsB.tbInheritClass":
+    "className merges onto the outer TABLE_SHELL div (the overflow-x-auto border shell), NOT onto <table>. Use it for max-h-* scroll bounds or outer margin overrides.",
+  "demo.docsB.tbBehHeader":
+    'Header content resolves label ?? title (label wins when both are set; title is the ProColumn alias). Default cell content resolves render(row) or String(row[column.key] ?? "") — null/undefined fields become "", and object values without render become "[object Object]".',
+  "demo.docsB.tbBehColumnClass":
+    'TableColumn.className is merged into BOTH thClassName (cn("text-start", className)) and tdClassName (cn("text-start text-ink", className)). Passing "text-end tabular-nums" right-aligns both header and body cells of that column.',
+  "demo.docsB.tbBehAria":
+    'Renders <table className="w-full border-collapse text-sm"> inside TableBase with <th scope="col"> column headers, hairline divide-y divide-line body rows and <caption className="sr-only">. TableColumn exposes no thProps, so per-column aria-sort is not forwarded (see SortHeader for custom <th> wiring).',
+  "demo.docsB.tbBehInteractive":
+    "Table passes interactive={Boolean(onRowClick)} to TableBase: hover:bg-surface-2 and cursor-pointer appear only for interactive tables. Because activation is <tr onClick> (mouse/pointer click on the row), include a focusable <a> or <button> inside a cell render prop whenever keyboard users must trigger the action.",
+  "demo.docsB.tbBehShell":
+    "TABLE_SHELL is overflow-x-auto: narrow viewports scroll wide columns horizontally INSIDE the shell so the page never overflows horizontally. Because overflow-x auto makes overflow-y compute to auto, stickyHeader sticks to the shell's own scrollport — bound that scrollport with className (e.g. max-h-64) rather than expecting page-level sticky.",
+  "demo.docsB.tbBehState":
+    "Table owns NO sort, filter, pagination or selection state. Keep state in the host (useSortState + SortHeader for sorting, Pagination for paging) and slice/sort the rows array before passing it in.",
+  "demo.docsB.tbMatSummary":
+    "Table is a matte paper data surface on a hairline shell — opaque bg-surface, muted mono-free TABLE_TH header band and calm text-ink cells, never glass or drop-shadow heavy chrome.",
+  "demo.docsB.tbMatShell":
+    "overflow-x-auto rounded-card border border-line bg-surface — card-corner hairline frame that clips corners cleanly and hosts horizontal scrolling.",
+  "demo.docsB.tbMatHead":
+    "Header row: border-b border-line bg-surface-2/50 (soft tinted band separating column labels from data).",
+  "demo.docsB.tbMatTh":
+    "Header cell rhythm: px-4 py-2.5 text-xs font-medium text-ink-3 — 12px medium muted ink labels with 16px horizontal gutter.",
+  "demo.docsB.tbMatTd":
+    'Body cell base: px-4 py-2 align-middle text-ink-2 — note Table merges cn("text-start text-ink", className) after it, so default body text resolves to text-ink.',
+  "demo.docsB.tbMatFrag":
+    "All four fragments are shared with TableBase / ProTable / ComparisonTable so every family table keeps identical cell rhythm.",
+  "demo.docsB.tbRelSortHeader": "Sort button header cell content with useSortState 3-state cycle for sortable columns.",
+  "demo.docsB.tbRelProTable": "Higher-level data table family surface when richer toolbar/column features are needed.",
+  "demo.docsB.tbRelComparison": "Side-by-side feature/plan comparison table built on the same TableBase renderer.",
+  "demo.docsB.tbRelDescriptions":
+    "Key-value description list for single-record attribute sheets rather than many-row datasets.",
+  "demo.docsB.tbExAlignTitle": "Custom render cells and numeric alignment",
+  "demo.docsB.tbExAlignWhy":
+    'Numeric load column uses className="text-end tabular-nums" so both th and td right-align, render formats custom cell nodes, and a title-only column exercises the label ?? title alias.',
+  "demo.docsB.tbExStickyTitle": "Sticky header inside a bounded scrollport",
+  "demo.docsB.tbExStickyWhy":
+    'stickyHeader plus className="max-h-40" bounds TABLE_SHELL vertically so header cells stick on solid bg-surface while 8 rows scroll underneath.',
+  "demo.docsB.tbExSortTitle": "Client-sorted rows with host state",
+  "demo.docsB.tbExSortWhy":
+    "Host owns sort state (useSortState) and sorts rows before passing them to Table — Table itself never sorts internally.",
+  "demo.docsB.shWhen":
+    "SortHeader renders the clickable label + direction arrow inside a <th> for sortable tables. It owns presentation and click dispatch only; sort state lives in useSortState (or your own state machine).",
+  "demo.docsB.shVarActiveAsc":
+    'sort.key === columnKey and sort.asc: accent label text-accent with ArrowUp glyph and aria-sort="ascending" on your <th>.',
+  "demo.docsB.shVarActiveDesc":
+    'sort.key === columnKey and !sort.asc: accent label with ArrowDown glyph (caller sets aria-sort="descending" on <th>).',
+  "demo.docsB.shVarIdle":
+    "Other columns (sort.key !== columnKey, including null sort): text-ink-3 with hover:text-ink and NO arrow glyph rendered at all.",
+  "demo.docsB.shPropLabel":
+    "Visible header label content (string or ReactNode) rendered inside the button before the arrow slot.",
+  "demo.docsB.shPropColumnKey":
+    "Column identifier K (string literal union recommended) passed back to onCycle on click and compared against sort.key.",
+  "demo.docsB.shPropSort":
+    "Current SortState<K> ({ key: K | null; asc: boolean }). Pass the same sort object to every column's SortHeader so only one wears accent + arrow.",
+  "demo.docsB.shPropOnCycle":
+    "Callback (key: K) => void invoked on button click with this header's columnKey. Pair with useSortState's cycleSort.",
+  "demo.docsB.shBehTriCycle":
+    "useSortState implements the 3-click cycle back to natural order: clicking a NEW column sets { key, asc: true }; clicking the SAME ascending column sets { key, asc: false }; clicking it again resets to { key: null, asc: true } (unsorted!). Never a permanent forced sort.",
+  "demo.docsB.shBehAria":
+    'SortHeader\'s inner Button has no aria-sort (aria-sort is only valid on <th>/columnheader). You MUST put aria-sort={sort.key === key ? (sort.asc ? "ascending" : "descending") : "none"} on the wrapping <th> yourself.',
+  "demo.docsB.shBehTableLabel":
+    'TableColumn.label accepts ReactNode, so <SortHeader> fits in Table\'s label slot — but TableColumn has no thProps and Table never sets aria-sort on its <th>. Use a plain <table> with your own <th aria-sort className="px-4 py-2.5"> (as in the playground) or TableBase/ProTable when aria-sort is required.',
+  "demo.docsB.shBehOnlyProps":
+    "SortHeaderProps has ONLY the four props above — there is no className, size or icon prop. Style layout/padding on the parent <th> and override label styles via label ReactNode if needed.",
+  "demo.docsB.shBehButtonSkin":
+    'Rides Button variant="bare" with type="button" and inline-flex items-center gap-1 text-control font-medium transition-colors — safe inside forms and never submits.',
+  "demo.docsB.shRelTable":
+    "Semantic Table shell — use custom <table> or SortHeader cells when you need aria-sort on headers.",
+  "demo.docsB.shRelProTable":
+    "Full-featured table component with built-in sorting/column pipelines when you outgrow manual headers.",
+  "demo.docsB.shRelPagination":
+    "Page navigation companion for sorted datasets whose page window is controlled by the host.",
+  "demo.docsB.shRelButton": "Bare button atom underlying SortHeader's header button.",
+  "demo.docsB.shExCycleTitle": "Full aria-sort table cycle",
+  "demo.docsB.shExCycleWhy":
+    "Plain <table> with explicit <th aria-sort> on each sortable column and rows re-sorted only while sort.key is non-null — click a header three times to return to natural order.",
+  "demo.docsB.shExTwoColTitle": "Independent column switching",
+  "demo.docsB.shExTwoColWhy":
+    "Starting on the name column ascending; clicking category switches key immediately to ascending category before descending.",
+  "demo.docsB.mtWhen":
+    "Meter is a proportion bar on a surface-2 track (task progress or static gauge) and RingProgress is its circular SVG ring companion for compact context/todo readouts. Both are purely proportional and passive.",
+  "demo.docsB.mtVarProgressbar":
+    'role="progressbar" (Meter default): task/stream completion toward a known target. Always pass ariaLabel to name the track.',
+  "demo.docsB.mtVarMeter":
+    'role="meter": a static scalar measurement within a known range (usage quota, load, capacity) rather than an advancing task.',
+  "demo.docsB.mtVarMinFill":
+    "minFill (percent, default 0) sets a minimum painted fill floor — default 0 paints true 0% with no fake gold sliver; pass e.g. minFill={3} only for minimum-dot chart styling.",
+  "demo.docsB.mtVarRing":
+    "RingProgress draws an SVG arc with pathLength=100 (dashoffset is a plain percentage) starting at 12 o'clock via rotate(-90).",
+  "demo.docsB.mtPropValue":
+    "Current numeric value. Clamped to [0, max] before both aria-valuenow and fill ratio are computed — negative values and overflow values never paint below 0% or above 100%.",
+  "demo.docsB.mtPropMax":
+    "Upper bound denominator. When max <= 0 Meter returns null and renders NO track at all (guard denominators before mounting).",
+  "demo.docsB.mtPropTrack":
+    'Tailwind classes for the track <span>: MUST include height and width/flex classes — default is "h-1.5 w-24" (96px fixed width); use "h-1.5 w-full" or "h-1.5 flex-1" for fluid rows.',
+  "demo.docsB.mtPropFill":
+    'Tailwind background fill class for the inner bar span (default "bg-accent-strong"). Use token classes like bg-accent, bg-ok, bg-warning, bg-danger — never raw hex strings (string is merged as class names).',
+  "demo.docsB.mtPropAria":
+    "Accessible name for the track role: added as aria-label ONLY when non-empty. Omit only when decorative beside an already-labelling text node.",
+  "demo.docsB.mtPropMinFill":
+    "Minimum fill percentage (0–100 scale divided by 100) floor on ratio = max(minFill / 100, clamped / max), then capped at 1. Does NOT change aria-valuenow (ARIA stays truthful while only paint floor lifts).",
+  "demo.docsB.mtPropRole":
+    '"progressbar" (default, advancing task) or "meter" (static gauge). Sets role={role} on the track span and always exposes aria-valuemin={0}, aria-valuemax={max}, aria-valuenow={clamped}.',
+  "demo.docsB.mtInheritTrack":
+    "MeterProps has NO className prop — pass geometry/track classes through trackClassName and fill classes through fillClassName.",
+  "demo.docsB.mtBehScaleX":
+    "Meter fill animates transform: scaleX(ratio) on a full-size span from origin-left (rtl:origin-right in RTL) with transition-transform dur-base ease-standard — compositor-only transform animation with zero per-frame layout reflow.",
+  "demo.docsB.mtBehAriaClamp":
+    "Meter sets aria-valuenow to the raw clamped number (not Math.round) and aria-valuemin={0}/aria-valuemax={max} on the role span; outer element is a block overflow-hidden rounded-full bg-surface-2 <span>.",
+  "demo.docsB.mtBehRingProps":
+    'RingProgress props: value (required), max=100 (max<=0 falls back to safeMax 1), size=16 (px width/height attributes; className size-* overrides CSS box), strokeWidth=2.5 (viewBox units; radius = 11 - strokeWidth/2), trackClassName="stroke-surface-2", fillClassName="stroke-accent-strong", ariaLabel and className.',
+  "demo.docsB.mtBehRingCap":
+    'RingProgress uses strokeLinecap="round" only when pct > 0 and "butt" at exactly 0% (so 0 never paints a round dot cap). Fill uses stroke-* classes (not bg-*) and transition-[stroke-dashoffset] dur-base.',
+  "demo.docsB.mtBehRingA11y":
+    'RingProgress without ariaLabel renders ONLY a decorative <svg aria-hidden="true">; with ariaLabel it wraps that svg in <span role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.round(clamped)} aria-label={ariaLabel}>. RingProgress role is always progressbar (no meter variant prop).',
+  "demo.docsB.mtRelProgressBar": "Top-of-viewport fixed 2px route/loading strip rather than an inline card gauge.",
+  "demo.docsB.mtRelGauge": "Full chart-tier GaugeChart for instrument dashboards with dial scales and ticks.",
+  "demo.docsB.mtRelStatistic":
+    "Headline numeric readout with label/unit/delta slots often paired beside a Meter or RingProgress.",
+  "demo.docsB.mtRelSparkline":
+    "Compact trend history sparkline when direction over time matters more than current ratio.",
+  "demo.docsB.mtExRolesTitle": "Static meter vs progressbar tracks",
+  "demo.docsB.mtExRolesWhy":
+    'Same Meter geometry on role="meter" (quota) and role="progressbar" (sync job), each with its own ariaLabel and minFill=0 default.',
+  "demo.docsB.mtExRingTitle": "RingProgress stroke palette and sizes",
+  "demo.docsB.mtExRingWhy":
+    "strokeClass fills (stroke-accent-strong, stroke-ok, stroke-warning, stroke-danger) on pathLength=100 arcs — pass ariaLabel on standalone rings for progressbar semantics.",
+  "demo.docsB.setWhen":
+    "SettingParts (SettingsCard, SettingRow, SectionLabel) are the shared panel furniture for preferences, knowledge and stats sheets — icon-tile rows with right-hand or stacked controls inside one divided paper card.",
+  "demo.docsB.setVarInline":
+    "Default SettingRow: horizontal row on sm+ with icon + title/description left and shrink-0 control right; below sm it naturally stacks into a column with gap-3.",
+  "demo.docsB.setVarStacked":
+    "stacked: title row stays horizontal while children render below in a mt-4 sm:ps-14 block (indented 56px at sm+ to align with title text past 40px icon + 16px gap).",
+  "demo.docsB.setVarCardLabel":
+    "SettingsCard draws divide-y separators; SectionLabel is a bg-surface-2 band row meant to be placed directly inside SettingsCard alongside SettingRow fragments.",
+  "demo.docsB.setPropIcon":
+    "Required leading glyph node — rendered inside the 40px accent-soft rounded-xl IconTile (pass a size-4 lucide icon with aria-hidden).",
+  "demo.docsB.setPropTitle": "Primary setting name (ReactNode) rendered in text-sm font-medium text-ink.",
+  "demo.docsB.setPropDesc":
+    "Secondary explanatory line under title in text-xs leading-relaxed text-ink-3; rendered only when truthy.",
+  "demo.docsB.setPropChildren":
+    "The control slot (Switch, Select, Segmented or readout) — placed on the right in inline rows or below title in stacked mode. Omit for a read-only info row.",
+  "demo.docsB.setPropStacked":
+    "Truthy forces the control below the label block; omitted/false uses responsive column-below-sm / row-at-sm+ layout.",
+  "demo.docsB.setTypes":
+    "Companion props on the same page: SettingsCardProps = { children: ReactNode; className?: string } (outer card shell) and SectionLabelProps = { label: string; actions?: ReactNode } (in-card section band with right slot).",
+  "demo.docsB.setInheritClass":
+    "SettingRow has NO className prop — style width/spacing on a wrapper or customize SettingsCard via its className. SettingsCard className merges after CARD_FLAT divide-y classes.",
+  "demo.docsB.setBehShell":
+    "SettingsCard is CARD_FLAT (rounded-card border border-line bg-surface, no drop shadow) + divide-y divide-line overflow-hidden — dividers come from the card parent, never per-row border-t, and passive cards carry no entrance animation.",
+  "demo.docsB.setBehRowPad":
+    "Inline SettingRow padding is px-5 py-5 (sm:px-6) with hover:bg-surface-2/40 transition-colors and sm:gap-8 column separation; stacked variant uses the same px/py rhythm with mt-4 child offset.",
+  "demo.docsB.setBehLabel":
+    "SectionLabel renders a <p> label (text-xs font-medium text-ink-3) inside a bg-surface-2 band (px-5 py-2.5 sm:px-6) — it is a visual band <p>, not an <h3> heading, and emits no divider of its own.",
+  "demo.docsB.setMatSummary":
+    "SettingParts are flat matte paper surfaces: CARD_FLAT ground with divide-line hairlines and warm ICON_TILE_SOFT accent-soft icon discs — calm inside drawers and settings sheets.",
+  "demo.docsB.setMatCard":
+    "CARD_FLAT = rounded-card border border-line bg-surface — the shadowless flat card tier for dense lists and settings groups.",
+  "demo.docsB.setMatTile":
+    "ICON_TILE_SOFT = grid shrink-0 place-items-center rounded-full bg-accent-soft text-accent, squared to rounded-xl and size-10 by IconTile.",
+  "demo.docsB.setMatFrag":
+    "Both fragments come from src/styles/fragments.ts and are composed inside SettingParts.tsx — reuse them instead of hand-rolling settings row skins.",
+  "demo.docsB.setRelSwitch": "Standard right-hand boolean control for SettingRow children.",
+  "demo.docsB.setRelSegmented":
+    "Compact mode selector for stacked SettingRow children (e.g. quality/theme tier choice).",
+  "demo.docsB.setRelSelect": "Dropdown choice control for inline or stacked setting rows.",
+  "demo.docsB.setRelSlider": "Numeric range control for volume/brightness-style settings rows.",
+  "demo.docsB.setExMixedTitle": "Inline rows, SectionLabel and stacked row",
+  "demo.docsB.setExMixedWhy":
+    "One SettingsCard with a SectionLabel band and three SettingRow children: two inline (status meta and tag chip) plus one stacked row.",
+  "demo.docsB.setExSwitchTitle": "Live Switch control inside SettingRow",
+  "demo.docsB.setExSwitchWhy":
+    "Wire SettingRow children to a controlled Switch for immediate binary preferences inside one divided SettingsCard.",
+  "demo.docsB.pbarWhen":
+    "ProgressBar is the top-of-viewport 2px amber loading strip for route changes, print/screening transports and indeterminate transitions — not an inline bar for cards (use Meter for inline gauges).",
+  "demo.docsB.pbarVarIndet":
+    'value omitted (indeterminate): role="presentation" aria-hidden sliding third-width chunk riding the progress keyframes.',
+  "demo.docsB.pbarVarDet":
+    'value provided (0–100): determinate role="progressbar" with clamped width percentage and smooth width transition.',
+  "demo.docsB.pbarPropValue":
+    "Optional 0–100 progress value. Presence (value !== undefined, including value={0}) switches from indeterminate to determinate mode.",
+  "demo.docsB.pbarInheritClass":
+    "className merges onto the outer fixed track div (h-0.5 bg-surface-2) — geometry stays 2px tall unless you override h-*; inner fill span has no separate class prop.",
+  "demo.docsB.pbarBehFixed":
+    "Both modes render fixed inset-x-0 top-0 z-70 h-0.5: ProgressBar is viewport chrome, NOT an in-flow child — it never occupies space inside your DemoCard/container and always sits at the top of the browser viewport. z-70 sits above NavBar (z-50) and Drawer (z-60), below popovers/menus (z-90).",
+  "demo.docsB.pbarBehAria":
+    'Indeterminate mode hides the bar from assistive tech (role="presentation", aria-hidden="true" — pair with host text or aria-busy on the loading region if needed). Determinate mode exposes role="progressbar" with aria-valuemin={0}, aria-valuemax={100} and aria-valuenow={Math.round(value)} (rounded integer ARIA value, clamped 0–100 fill width).',
+  "demo.docsB.pbarBehMotion":
+    'When useMotionAllowed() is false (prefers-reduced-motion or <html data-motion="off"> / MotionProvider disabled), indeterminate mode collapses to a static full-width solid accent strip (w-full, no animate-progress) and determinate mode drops transition-[width] dur-base — loading state stays visible without motion.',
+  "demo.docsB.pbarMatTokens":
+    "Track paints bg-surface-2 and fill paints bg-accent-strong via token classes only — no gradients, no glass blur and no sheen layer on this 2px functional indicator.",
+  "demo.docsB.pbarRelMeter": "Inline proportion bar/meter for cards and rows instead of viewport-fixed chrome.",
+  "demo.docsB.pbarRelSkeleton":
+    "Skeleton placeholders for first-load content shape rather than a global top progress strip.",
+  "demo.docsB.pbarRelPingDot": "Inline liveness ping dot for compact run/stream indicators.",
+  "demo.docsB.skWhen":
+    "Skeleton is the loading-ghost bar (the .zjs-skeleton CSS primitive from tokens/skeleton.css) for holding content geometry before async text, cards or lists arrive. Its only job is reserving exact layout space.",
+  "demo.docsB.skVarClass":
+    "className sets slot geometry — default is block h-4 w-full (a 1rem full-width bar) and cn() merges your h-*/w-*/rounded-* overrides on top (e.g. h-5 w-2/3 or size-10 rounded-full).",
+  "demo.docsB.skVarChildren":
+    'children pass through inside the <span> (rarely needed for solid bars) — everything inside stays inside an aria-hidden="true" decorative node.',
+  "demo.docsB.skInheritClass":
+    "Only className and children exist on SkeletonProps — there are no width, height, radius, variant or animated props (geometry is pure Tailwind classes).",
+  "demo.docsB.skBehAria":
+    'Skeleton ALWAYS renders <span aria-hidden="true" className={cn("zjs-skeleton block h-4 w-full", className)}>. Never remove aria-hidden; communicate busy state on the surrounding region via aria-busy="true" and real text live-region status outside the skeleton.',
+  "demo.docsB.skBehCss":
+    "Visual skin comes from .zjs-skeleton in skeleton.css (shipped with @hezhijie0327/zjdesign/tokens), including its ::after zjs-skeleton-sweep shimmer — it is NOT a fragment from fragments.ts. Without the tokens stylesheet imported, .zjs-skeleton has no sweep paint.",
+  "demo.docsB.skBehMotion":
+    "Sweep intensity/motion honors the family reduced-motion and MotionProvider switches via --skeleton-sweep-alpha (off tiers stop the sweep while keeping the static matte skeleton surface so loading geometry never vanishes).",
+  "demo.docsB.skBehBench":
+    "The Playground above starts with loading=true and auto-resolves after an 1800ms timer to settled content, unmounting every .zjs-skeleton on this page (including any below) — press Replay to re-run. Real hosts swap skeleton out once data arrives and must match loaded card tracks to avoid CLS.",
+  "demo.docsB.skRelSpinner":
+    "Pair indeterminate ring Spinner (inline small waits) with Skeleton blocks (content placeholders) from the atoms spinner/skeleton page.",
+  "demo.docsB.skRelProgressBar": "Top-of-viewport thin amber route transport strip for page-level navigation waits.",
+  "demo.docsB.skRelStatistic":
+    "Final numeric readout whose geometry skeleton placeholders should mirror while loading.",
+  "demo.docsB.ufWhen":
+    "UsageFooter is the single settled run footer row shared by LLM/token reports: soft model pill on the left, mono icon metric clusters in a hidden-scrollbar scroller, optional guard halt note and pinned outcome stamp on the right.",
+  "demo.docsB.ufVarModel":
+    'model={{ name, title?, icon? }}: renders a max-w-56 neutral soft Badge pill with BrainCircuit fallback icon and dir="auto" truncate name.',
+  "demo.docsB.ufVarSegments":
+    "segments: metric clusters (icon + pre-formatted value) each wrapped in a Tooltip labeled by seg.title ?? seg.label — numbers themselves stay inline, explanations in tooltips.",
+  "demo.docsB.ufVarHalt":
+    "halt={{ label, detail?, icon? }}: warning-colored guard note with Flag fallback icon; full sentence detail lives in a Tooltip so a guard note never stretches the meta row.",
+  "demo.docsB.ufVarOutcome":
+    "outcome={{ tone, text, icon? }}: trailing shrink-0 stamp (ok/warn/danger/neutral) — every finish state gets a visible stamp and truncation/refusal are never swallowed.",
+  "demo.docsB.ufPropModel":
+    "Model info { name: string; title?: string; icon?: ReactNode } | null. Renders pill only when model?.name is non-empty; model null/omitted hides the pill.",
+  "demo.docsB.ufPropSegments":
+    "UsageSegment[] ({ key?, icon?, title?, label?, value? }) rendered in array order inside the single horizontal scroller. Value is pre-formatted (use formatTokens for token counts).",
+  "demo.docsB.ufPropHalt":
+    "{ label: string; detail?: string; icon?: ReactNode } | null — tooltip only mounts when halt.detail is truthy AND differs from halt.label (halt.detail !== halt.label).",
+  "demo.docsB.ufPropOutcome":
+    'UsageOutcome { tone: "ok" | "warn" | "danger" | "neutral"; text: string; icon?: ReactNode } | null — always pinned to the far end outside the metrics scroller.',
+  "demo.docsB.ufInheritClass":
+    "className merges onto the outer zjs-print-hide row div. Keep it full-width and min-w-0 inside flex parents so the internal scroller can shrink.",
+  "demo.docsB.ufBehScoller":
+    "Layout is one flex-nowrap row: left cluster is flex min-w-0 flex-1 basis-0 flex-nowrap overflow-x-auto whitespace-nowrap with SCROLLBAR_NONE (scrollbar hidden, touch swipe preserved on 320px screens), while outcome sits outside as shrink-0 and never gets scrolled away.",
+  "demo.docsB.ufBehTones":
+    "outcome.tone maps to text color only: ok → text-ok, warn → text-warning, danger → text-danger, neutral → text-ink-3. Text label always renders beside optional icon, so color is never the sole signal.",
+  "demo.docsB.ufBehFormat":
+    'formatTokens(count): >= 1,000,000 returns round1(count / 1e6) + "M"; >= 1,000 returns round1(count / 1e3) + "k"; else String(count). round1 keeps at most 1 decimal (Math.round(v*10)/10), so 1_000_000 formats as "1M" and 128_400 as "128.4k".',
+  "demo.docsB.ufBehAdapter":
+    'buildTokenUsageView(input, t) is the pure mapper returning Pick<UsageFooterProps, "model" | "segments" | "outcome">: builds input/output/thoughts(speed)/cost/cache/reasoning/extraMetrics segments with package i18n labels (via useZjT() or translateZj(locale)), computes cache % from cacheHitPercent or cachedTokens/inputTokens, maps status done/interrupted/error to outcome tone and accepts formatTokens/labels overrides.',
+  "demo.docsB.ufMatSummary":
+    "UsageFooter is quiet metadata chrome on the run surface: soft neutral Badge for model, mono tabular numerals for token figures, glass Tooltip bubbles on hover and warning/danger ink reserved for guard/outcome tones.",
+  "demo.docsB.ufMatScroll":
+    "SCROLLBAR_NONE applies [scrollbar-width:none] and webkit scrollbar hiding to the left metric cluster so the single-line strip has no visible scrollbar chrome while staying scrollable.",
+  "demo.docsB.ufMatBadge":
+    'Model pill uses Badge tone="neutral" variant="soft" (bg-surface-2 text-ink-2) — never a loud gold stamp for metadata.',
+  "demo.docsB.ufMatFrag":
+    "SCROLLBAR_NONE is imported by UsageFooter.tsx from fragments.ts; Badge and Tooltip are composed from their canonical atoms/elements.",
+  "demo.docsB.ufRelAiFooter": "AI-domain adapter mapping finish/haltReason/AiUsage wire fields onto UsageFooter.",
+  "demo.docsB.ufRelRunHeader": "Run header row with count and trailing meta that precedes a run card and its footer.",
+  "demo.docsB.ufRelProgressBar": "Top-of-page active progress strip for in-flight work before the footer settles.",
+  "demo.docsB.ufExTokensTitle": "Model pill, token segments and ok outcome",
+  "demo.docsB.ufExTokensWhy":
+    "Pass formatTokens-formatted figures in segments with descriptive Tooltip titles and a positive ok outcome stamp on the trailing edge.",
+  "demo.docsB.ufExHaltTitle": "Guard halt note and warning outcome",
+  "demo.docsB.ufExHaltWhy":
+    "halt.label stays compact inline while halt.detail carries the full guard explanation in its Tooltip, beside a warn outcome.",
+  "demo.docsB.txtWhen":
+    "Text is the typography atom for inline/component copy on token-driven font tracks, type scales and ink tones. Use it instead of hand-writing font-size/color class strings on spans and paragraphs.",
+  "demo.docsB.txtVarSerif":
+    'font="serif" + size="lg" or larger: editorial voice for pull quotes, card subtitles and display lines.',
+  "demo.docsB.txtVarSans":
+    'font="sans" (default): UI body copy — pair size="sm" (default) or "base" with tone="ink" / "ink-2".',
+  "demo.docsB.txtVarMono":
+    'font="mono" with tone="ink-3" and size="xs": machine meta line (dates, counters, token readouts) at the 12px info floor.',
+  "demo.docsB.txtVarTone":
+    "tone carries semantic color only (ink/ink-2/ink-3, accent/accent-hover, danger/warning/ok) — never raw hex colors.",
+  "demo.docsB.txtPropChildren": "Text content node (ReactNode, required). Rendered as-is inside the chosen tag.",
+  "demo.docsB.txtPropSize":
+    "Type scale rung from TextSize. Source comment marks xs (12px) as the family informational floor even though micro/chip rungs exist in the ladder.",
+  "demo.docsB.txtPropTone":
+    'Semantic text color from TextTone (default "ink"). Accent tone is for emphasis/links-on-paper, not body paragraphs.',
+  "demo.docsB.txtPropWeight":
+    'Font weight on the 400/500/600/700 ladder ("normal" | "medium" | "semibold" | "bold"). Omitted (undefined) leaves weight inherited.',
+  "demo.docsB.txtPropFont": 'Font track: "sans" (UI, default), "serif" (editorial voice), or "mono" (meta and code).',
+  "demo.docsB.txtPropItalic":
+    "Italic emphasis (default false): applies true italic faces on Latin while family CSS font-synthesis: weight keeps CJK from faux-slanting.",
+  "demo.docsB.txtPropAs":
+    'Rendered element tag: "span" (default, inline), "p" (paragraph block) or "div" (block box). Never renders heading tags (use SectionHeading for headings).',
+  "demo.docsB.txtInheritClass":
+    "className merges onto the chosen tag after size/tone/weight/font classes so caller layout/margin utilities compose cleanly.",
+  "demo.docsB.txtRelIcon": "Icon wrapper atom for pairing sized lucide glyphs beside Text labels.",
+  "demo.docsB.txtRelStatistic": "Numeric KPI readout with label/unit/delta composition rather than plain prose.",
+  "demo.docsB.txtRelSectionHeading":
+    "Semantic section title component when the copy is a heading rather than body text.",
+  "demo.docsB.txtRelProse": "Full article typography surface for build-time HTML long-form reading.",
+  "demo.docsB.txtExTitle": "Four family voice tracks",
+  "demo.docsB.txtExWhy":
+    "Serif editorial voice, sans body text, mono meta readout and accent emphasis on default semantic tones.",
+  "demo.docsB.icnWhen":
+    "Icon wraps a glyph (typically a lucide <svg>) in a fixed square sizing box with explicit decorative vs labelled semantics. Prefer IconButton when the icon itself must be clickable.",
+  "demo.docsB.icnVarDecorative":
+    'label omitted: wrapper renders aria-hidden="true" with no role — right next to visible text that already names the meaning.',
+  "demo.docsB.icnVarLabelled":
+    'label provided (non-empty string): wrapper renders role="img" aria-label={label} for screen readers.',
+  "demo.docsB.icnVarSizes":
+    "Five-step numeric size ladder: 3 (12px), 3.5 (14px), 4 (16px, default), 4.5 (18px), 5 (20px) mapped to size-* classes.",
+  "demo.docsB.icnPropChildren":
+    "Glyph node (ReactNode) — pass one lucide icon element. Direct <svg> children are constrained by [&>svg]:size-full so the svg fills the square box.",
+  "demo.docsB.icnPropSize":
+    "IconSize numeric key (3 | 3.5 | 4 | 4.5 | 5) — not a Tailwind string and not arbitrary px numbers.",
+  "demo.docsB.icnPropLabel":
+    'Accessible label; truthy label switches root from aria-hidden decorative span to role="img" with aria-label.',
+  "demo.docsB.icnInheritClass":
+    "className merges onto the square wrapper <span> after inline-flex shrink-0 items-center justify-center [&>svg]:size-full and size class.",
+  "demo.docsB.icnBehSquare":
+    "Wrapper classes include [&>svg]:size-full and shrink-0: a 24px-default lucide <svg> never gets width-squeezed into a non-square glyph inside flex rows.",
+  "demo.docsB.icnBehInnerAria":
+    'Icon does not touch the inner child\'s props — keep aria-hidden="true" on the lucide child when using label (as recommended) or pass decorative svg so screen readers never double-announce.',
+  "demo.docsB.icnRelIconButton": "Interactive clickable icon button when the glyph triggers an action.",
+  "demo.docsB.icnRelServiceIcon":
+    "Brand/service glyph avatar when showing third-party service marks rather than UI icons.",
+  "demo.docsB.icnRelTypography": "Text atom for labels that sit beside decorative Icons.",
+  "demo.docsB.icnExTitle": "Labelled and decorative icon sizes",
+  "demo.docsB.icnExWhy":
+    'Standalone status icon with label=role="img" beside a decorative size row labelled by adjacent text.',
+  "demo.docsB.secWhen":
+    "This page groups three section/composition atoms: SectionHeading (rule/plain section titles), EmptyState (zero-data card or bare notice) and Typewriter (character-reveal line). SectionHeading's API is tabled below; the other two contracts are documented in types and behavior.",
+  "demo.docsB.secVarRule":
+    'variant="rule" (default): mono META index + bold serif title + flex-1 hairline bg-line running to the edge + optional META hint.',
+  "demo.docsB.secVarPlain":
+    'variant="plain": ZJBlog list-page heading block — accent mono eyebrow, serif title, optional hidden-below-sm en EYEBROW, description and right hint/actions.',
+  "demo.docsB.secVarLevels":
+    "level 2 (default) is a section heading; level 1 renders page-title type scale (bold 700) — use as to override the HTML tag independently while keeping level's visual recipe.",
+  "demo.docsB.secPropTitle":
+    "Heading content node (required ReactNode). SectionHeading always renders it (use EmptyState when an optional non-rendered title is desired).",
+  "demo.docsB.secPropLevel":
+    "Visual + default semantic level: 2 (default, h2) or 1 (h1). Drives font size and weight in both variants.",
+  "demo.docsB.secPropAs":
+    'Explicit tag override "h1" | "h2" | "h3" | "p": defaults to h1 when level=1 else h2 (as="p" makes a decorative non-heading title).',
+  "demo.docsB.secPropVariant":
+    '"rule" (default hairline-to-edge showcase rhythm) or "plain" (list-page header block). Controls which slots actually render.',
+  "demo.docsB.secPropEyebrow":
+    "Small mono index/eyebrow before the title — rendered with META in rule variant and with font-mono text-sm font-medium text-accent in plain variant.",
+  "demo.docsB.secPropEn":
+    "Small English mono eyebrow rendered after the title with EYEBROW classes and hidden below sm: (pass empty/omit to hide).",
+  "demo.docsB.secPropHint":
+    "Right-side muted meta node (count or readout) rendered in META — sits after the hairline in rule and beside actions in plain.",
+  "demo.docsB.secPropDesc":
+    'Muted line under title (mt-1 max-w-2xl text-sm text-ink-2) — rendered ONLY in variant="plain"; rule variant ignores description.',
+  "demo.docsB.secPropActions":
+    'Trailing buttons/pills slot — rendered ONLY in variant="plain" on the right with hint (rule variant has no actions slot).',
+  "demo.docsB.secPropId": "DOM id placed on the Heading element (useful for aria-labelledby or anchor targets).",
+  "demo.docsB.secInheritClass":
+    "className target differs by variant: merges onto the <Heading> flex row in rule variant (which has mb-5 scroll-mt-20 mt-[var(--section-gap)]), and onto the outer wrapper <div> in plain variant (mb-10 flex flex-wrap items-end justify-between gap-4).",
+  "demo.docsB.secBehEmptyProps":
+    'EmptyState props: icon? (ReactNode — cloned to size-7 when element/svg, shown in a 56px ICON_TILE_SOFT size-14 disc with aria-hidden), eyebrow?, title? (heading omitted entirely if title falsy — never an empty heading!), line?, children? (supporting body, NOT action buttons), action? (ONE centered action slot), hint?, heading? ("h2" default or "h1" for sole-page-heading scenes), id?, progress?, bare? (false default), className?.',
+  "demo.docsB.secBehEmptyProgress":
+    "EmptyState shells and progress: default wraps content in CARD mx-auto max-w-lg px-6 py-10 text-center; bare=true drops shell to a plain text-center div for hosts that already provide a card (like NotFound). progress renders label + Meter (max=total, value=done, h-1 w-full) when total > 0, a static 0-value progressbar track when total <= 0, and a ghost Cancel Button ONLY when both progress.cancelLabel and progress.onCancel are supplied.",
+  "demo.docsB.secBehTypewriter":
+    'Typewriter({ text, interval = 60, className }): renders <p className={cn("zj-typewriter", className)}>. EVERY character mounts in the DOM from frame one, with unrevealed characters wrapped in an invisible (visibility: hidden) inner span — text-wrap: balance line breaks are locked from the start and never re-balance while typing. data-next="" marks the active caret character in behaviors.css. When motion is disallowed, all characters show immediately with no caret and no timer.',
+  "demo.docsB.secMatSummary":
+    "SectionHeading and EmptyState combine matte paper cards, hairline bg-line rules, mono META/EYEBROW eyebrows and soft gold icon discs — classic paper-and-ink section furniture without glass.",
+  "demo.docsB.secMatEyebrow":
+    "EYEBROW = font-mono text-xs uppercase tracking-[0.2em] text-ink-3 — the tracked mono eyebrow for SectionHeading en labels and EmptyState eyebrows.",
+  "demo.docsB.secMatMeta":
+    "META = font-mono text-xs text-ink-3 — rule variant index/hint and plain variant hint typography.",
+  "demo.docsB.secMatCard":
+    "CARD = rounded-card border border-line bg-surface paper-optics shadow-card — EmptyState's default card shell when bare=false.",
+  "demo.docsB.secMatTile":
+    "ICON_TILE_SOFT = soft accent disc ground (bg-accent-soft text-accent) used by EmptyState's 56px icon disc.",
+  "demo.docsB.secMatFrag":
+    "EYEBROW and META are used by SectionHeading.tsx; CARD and ICON_TILE_SOFT are imported by EmptyState.tsx — all four are real exported fragments.",
+  "demo.docsB.secRelSectionOutline":
+    "Reader & TOC layout surface for document outlines rather than section title chrome.",
+  "demo.docsB.secRelNotFound": '404 page composition built on bare EmptyState inside a PAPER_CARD with heading="h1".',
+  "demo.docsB.secRelDetailHeader": "Full detail-page header block with cover/actions/meta/tag slots and page h1.",
+  "demo.docsB.secExPlainTitle": "Plain heading with eyebrow, hint and as override",
+  "demo.docsB.secExPlainWhy":
+    'level={2} with as="h3" keeps the 2xl serif visual recipe while emitting an h3 tag; hint and description render in plain variant.',
+  "demo.docsB.secExRuleTitle": "Default rule heading with hairline to edge",
+  "demo.docsB.secExRuleWhy":
+    'Default variant="rule" emits an h2 flex row with META eyebrow, text-xl serif title and flex-1 bg-line rule — description/actions would be ignored here.',
+  "demo.docsB.pcWhen":
+    "ProjectCard is the ZJBlog selected-work paper card: a straight PAPER_CARD (0° tilt, no tape) inside one wrapping link, pairing an aspect-controlled cover with index/domain meta, serif title and clamped description.",
+  "demo.docsB.pcVarPhi":
+    'mediaAspect="phi" (default): cover box uses aspect-phi (var(--aspect-phi) = 1.618:1) — canonical portrait-ish project cover.',
+  "demo.docsB.pcVarWide":
+    'mediaAspect="wide": cover box uses aspect-[21/9] banner — the canonical replacement for deep [&_.aspect-phi] overrides in compact grids.',
+  "demo.docsB.pcVarCompact":
+    "compact: tighter body padding (px-2 pt-3 pb-2), text-base title, text-xs description and text-4xl branded initial instead of default text-sm/text-5xl.",
+  "demo.docsB.pcVarCover":
+    "image provided renders load-aware Image atom (fit cover, width 640 height 396); omitted renders branded paper cover with big initial + shortName.",
+  "demo.docsB.pcPropTitle":
+    'Card title string (required). Also drives shortName (text before " - " or " — " separator) used on the branded cover initial.',
+  "demo.docsB.pcPropLink": "Destination href passed to linkComponent ?? BareLink on the outer wrapping <a>.",
+  "demo.docsB.pcPropIndex":
+    '0-based card index (required number): formatted as String(index + 1).padStart(2, "0") in the mono meta line (index 0 renders "01").',
+  "demo.docsB.pcPropMediaAspect": '"phi" (default, aspect-phi 1.618:1) or "wide" (aspect-[21/9] 21:9 banner).',
+  "demo.docsB.pcPropHeading":
+    'Heading tag for the card title: "h2" (default on list pages) or "h3" (inside an h2 section).',
+  "demo.docsB.pcPropCompact":
+    "Compact skin flag (default false) tightening cover type, paddings and title/description sizes.",
+  "demo.docsB.pcPropShowDate":
+    "Whether to print the date line under the description — renders only when showDate && date are both truthy (default true).",
+  "demo.docsB.pcPropDescription":
+    "Optional summary clamped with line-clamp-2 (two lines max) inside a flex-1 wrapper div so -webkit-box clamp is not blockified away.",
+  "demo.docsB.pcPropImage":
+    'Optional cover image src passed to the Image atom with size-full/fallbackClassName="size-full" so failed images keep cover geometry.',
+  "demo.docsB.pcPropDomain":
+    "Optional domain/hostname label in the meta line after the vertical Divider (truncates on long domains).",
+  "demo.docsB.pcPropDate":
+    "Optional date string rendered under the description (respects showDate). Pure date string, not formatted by component.",
+  "demo.docsB.pcPropLinkComponent":
+    "SPA link component for internal routes; defaults to BareLink. Receives className (group group-lift block h-full rounded-card) and href.",
+  "demo.docsB.pcInheritClass":
+    "className merges onto the outer Link (<a>) element (not the inner <article>) — useful for grid item alignment; card paper shell stays on inner PAPER_CARD article.",
+  "demo.docsB.pcBehIconMap":
+    "Icon map boundary is automatic: link matching /^https?:\\/\\//i renders lucide ExternalLink (third-party external URL), otherwise ArrowUpRight (internal family/SPA jump) — never hand-override with the wrong direction glyph.",
+  "demo.docsB.pcBehLift":
+    "Outer Link carries group group-lift and inner article carries group-lift-face: paper lift + shadow-pop run on fine-pointer hover only (never focus-within, touch or reduced-motion traps), and inner card is 0° PAPER_CARD with no tape.",
+  "demo.docsB.pcBehConcentric":
+    "Concentric cover corners: article has p-2 (8px) padding and cover box uses rounded-[calc(var(--radius-card)-0.5rem)] so inner radius + inset equals outer card radius (17 - 8 = 9px).",
+  "demo.docsB.pcBehCoverText":
+    "Branded cover (no image) takes shortName = title.split(/\\s+[-—]\\s+/)[0] and renders shortName.charAt(0) as large serif accent initial above mono tracked shortName text.",
+  "demo.docsB.pcMatSummary":
+    "ProjectCard is pure paper content: straight cotton PAPER_CARD matte optics with contact shadow and lift-on-hover shadow-pop, serif CARD_TITLE voice and mono META metadata.",
+  "demo.docsB.pcMatCard":
+    "PAPER_CARD = rounded-card bg-paper paper-optics shadow-card — cotton paper stock for reading/showcase cards.",
+  "demo.docsB.pcMatTitle":
+    "CARD_TITLE serif typography (with compact size adjustment and group-hover:text-accent link emphasis).",
+  "demo.docsB.pcMatMeta": "META mono typography on the zero-padded index + domain line and the optional date line.",
+  "demo.docsB.pcMatFrag":
+    "All three fragments are imported directly by ProjectCard.tsx — never replace paper-optics with glass on content cards.",
+  "demo.docsB.pcRelProfile":
+    "Person/entity identity card (ProfileCard) for people and organizations rather than projects.",
+  "demo.docsB.pcRelScenesProfile": "Entity profile scene card with richer structured fields.",
+  "demo.docsB.pcRelDetailHeader": "Detail header hero block a ProjectCard grid links through to.",
+  "demo.docsB.pcRelPostList": "Vertical divided article list alternative for text-first editorial entries.",
+  "demo.docsB.pcExWideCompactTitle": "Wide 21:9 compact card with h3 title",
+  "demo.docsB.pcExWideCompactWhy":
+    'mediaAspect="wide" + compact without image renders the branded cover on a 21:9 box and keeps semantic heading at h3 inside an h2 section.',
+  "demo.docsB.tabsWhen":
+    "Tabs switches between sibling panels or filtered views inside one surface. All three skins ride ONE APG tablist implementation via TabButton; use Segmented or ToggleGroup instead when the control filters in-place without tabpanel semantics.",
+  "demo.docsB.tabsVarUnderline":
+    "underline (default): bare TabButton row (px-4 py-2 text-control) with amber indicator bar — the ZJSearch results-tab language.",
+  "demo.docsB.tabsVarPill":
+    "pill: rounded-full bordered pills — active one is solid gold (border-accent-strong bg-accent-strong font-medium text-accent-contrast), idle ones have border-line.",
+  "demo.docsB.tabsVarTouch":
+    "touch: wraps cells in TABLIST shell (rounded-2xl border bg-surface p-2) using SEGMENT_TOUCH cells that wrap whole instead of overlapping on narrow screens.",
+  "demo.docsB.tabsVarStandalone":
+    'TabButton alone (without role="tab") renders an aria-pressed toggle button (filter chips) rather than role="tab".',
+  "demo.docsB.tabsPropTabs":
+    "Tab descriptors { id: Id; label: ReactNode; icon?: TabIcon; title?: string; badge?: ReactNode; key?: string; controls?: string } (generic Id extends string).",
+  "demo.docsB.tabsPropSelected":
+    "Selected tab id (controlled). If selected matches no tab.id, the first tab receives the roving tabIndex=0 fallback.",
+  "demo.docsB.tabsPropOnSelect":
+    "Callback (id: Id, event: MouseEvent | KeyboardEvent) => void fired on click AND on arrow/Home/End key navigation (automatic activation).",
+  "demo.docsB.tabsPropVariant": 'Skin selection across the single APG behavior core: "underline" | "pill" | "touch".',
+  "demo.docsB.tabsPropIdPrefix":
+    'Sets each tab button id to idPrefix + "-" + tab.id so controlled panels can wire aria-labelledby against it.',
+  "demo.docsB.tabsPropAriaLabel":
+    'aria-label placed on the role="tablist" container div (Tabs itself is the tablist row). Always pass ariaLabel for screen-reader context.',
+  "demo.docsB.tabsInheritClass":
+    "className merges onto the tablist shell: underline uses flex shrink-0 items-center, pill uses flex shrink-0 items-center gap-2, and touch uses TABLIST — none adds overflow-x-auto by default.",
+  "demo.docsB.tabsBehKeyboard":
+    "One APG keyboard handler across all variants: ArrowRight/ArrowDown wrap to next tab, ArrowLeft/ArrowUp wrap to previous, Home jumps to first and End to last — every move calls onSelect(nextId, event), preventDefault()s and focuses the target tab (automatic activation, roving tabindex).",
+  "demo.docsB.tabsBehAria":
+    'Inside Tabs, TabButton receives role="tab" so it sets aria-selected (and NEVER aria-pressed) and tabIndex={0|-1}. Standalone TabButton (role undefined) omits aria-selected and sets aria-pressed={selected} — one button primitive, correct ARIA per context.',
+  "demo.docsB.tabsBehIcon":
+    'TabIcon accepts a component type OR a rendered ReactNode: component types receive className={iconClassName} directly (default "mt-[3px] size-3.5 shrink-0" in underline, "size-4 shrink-0" in pill/touch); ReactNodes render inside a sized <span aria-hidden="true"> wrapper so pre-sized custom icons are never dropped.',
+  "demo.docsB.tabsBehControls":
+    'tab.controls forwards to aria-controls on the tab button and tab.badge renders after the label in ALL variants (counts or status dots). Pair with idPrefix + host-rendered <div role="tabpanel" id={tab.controls} aria-labelledby={idPrefix + "-" + tab.id}> panels — panels are rendered by the host, not Tabs.',
+  "demo.docsB.tabsBehReveal":
+    "On selection or tabs.length change, Tabs finds the nearest ancestor (or self) whose computed overflowX is auto|scroll and scrollWidth > clientWidth, then calls scroller.scrollBy({ left }) to bring the selected tab into horizontal view — horizontal-only scrolling that never touches vertical page scroll and respects motionAllowed (smooth vs instant).",
+  "demo.docsB.tabsBehTabButton":
+    'TabButton props beyond Tabs usage: icon, label (required), selected=false, badge, indicator=true, iconClassName="mt-[3px] size-3.5 shrink-0" plus native ButtonHTMLAttributes (children omitted — pass label instead). Indicator bar is absolute inset-x-4 -bottom-0.5 h-0.5 rounded-full bg-accent-strong whose opacity toggles 100/0.',
+  "demo.docsB.tabsMatSummary":
+    "Tabs separates into three material registers on paper: hairline amber underline on bare paper, solid gold stamp pills, and a recessed surface TABLIST tray with gold segment cells.",
+  "demo.docsB.tabsMatTablist":
+    "TABLIST = flex flex-wrap gap-1.5 rounded-2xl border border-line bg-surface p-2 — the touch variant's wrapping tray.",
+  "demo.docsB.tabsMatTouch":
+    "SEGMENT_TOUCH base cell geometry (content-basis growing cells) paired with ACTIVE / IDLE state skins.",
+  "demo.docsB.tabsMatActive":
+    "SEGMENT_TOUCH_ACTIVE: bg-accent-strong font-medium text-accent-contrast — solid gold stamp fill on selected touch segment.",
+  "demo.docsB.tabsMatIdle":
+    "SEGMENT_TOUCH_IDLE: text-ink-2 hover:bg-surface-2 hover:text-ink — quiet matte idle segments in the tray.",
+  "demo.docsB.tabsMatFrag":
+    "All four fragments are imported by Tabs.tsx and applied only on the touch variant; underline and pill compose TabButton class overrides.",
+  "demo.docsB.tabsRelSegmented": "Single-choice segmented control for option/mode switching without tabpanel ARIA.",
+  "demo.docsB.tabsRelToggleGroup": "Pressed-state toggle group for formatting or multi/single filter controls.",
+  "demo.docsB.tabsRelSideNav": "Vertical section navigation rail alternative for settings/sidebars.",
+  "demo.docsB.tabsRelDropdown": "Space-saving dropdown menu alternative when many views exceed a tab strip.",
+  "demo.docsB.tabsExPillTitle": "Pill tabs with badge counts",
+  "demo.docsB.tabsExPillWhy":
+    'Controlled selected state with variant="pill" and per-tab badge nodes; arrow keys wrap and activate automatically.',
+  "demo.docsB.tabsExTouchTitle": "Touch tabs wired to real tabpanels",
+  "demo.docsB.tabsExTouchWhy":
+    'idPrefix and tab.controls pair each role="tab" with its matching host-rendered role="tabpanel" via id and aria-labelledby.',
+  "demo.docsB.pnWhen":
+    "PostNav renders adjacent previous/next article cards at the foot of an editorial detail page so readers can continue linearly inside a section.",
+  "demo.docsB.pnVarPair":
+    "Both prev and next: two cards in a 2-column grid from sm: up (1 column below sm) — prev left-aligned, next right-aligned.",
+  "demo.docsB.pnVarBoundary":
+    "Only prev or only next (first/last post boundary): missing prev leaves an empty <span /> in column 1 so next still aligns right in column 2; missing next simply leaves column 2 empty.",
+  "demo.docsB.pnVarHrefs":
+    "hrefFor override vs default base + slug + trailing slash: full href builder wins whenever provided, otherwise trailing slash after slug is automatic.",
+  "demo.docsB.pnPropPrev":
+    "Previous adjacent post { slug: string; title: string } — computed by the host (adjacent query), never inferred by PostNav.",
+  "demo.docsB.pnPropNext": "Next adjacent post { slug: string; title: string } or omitted at series end.",
+  "demo.docsB.pnPropHrefBase":
+    'Base path prepended before slug when hrefFor is omitted — must end with "/" if you want separation because default href is hrefBase + slug + "/".',
+  "demo.docsB.pnPropHrefFor":
+    "Optional full href builder (item: PostNavLinkItem) => string — overrides hrefBase+slug for hash routers or query URLs.",
+  "demo.docsB.pnPropLink":
+    "Host SPA link component (LinkComponent) defaulting to BareLink; receives href and card className.",
+  "demo.docsB.pnPropLabels":
+    'Partial { nav?: string; prev?: string; next?: string } override — defaults to package catalog t("post.nav"), t("post.prev"), t("post.next").',
+  "demo.docsB.pnInheritClass":
+    'className merges onto the outer <nav> which defaults to "print-hide mt-12 grid grid-cols-1 gap-3 border-t border-line pt-8 sm:grid-cols-2" — override mt-12 for tighter placement.',
+  "demo.docsB.pnBehNull":
+    "Returns null when neither prev nor next is supplied — boundary empty state produces zero DOM output and no empty nav landmark.",
+  "demo.docsB.pnBehLabels":
+    "Prev card eyebrow row pairs ArrowLeft + L.prev in META (left aligned); next card eyebrow row pairs L.next + ArrowRight in META and uses text-end on the link so title and arrow align right.",
+  "demo.docsB.pnBehPrint":
+    "Always carries print-hide plus mt-12 border-t pt-8 — adjacent article navigation is interactive chrome kept off printed pages.",
+  "demo.docsB.pnMatSummary":
+    "PostNav links are paper content cards with paper lift on hover (CARD_HOVER_LIFT) and a warm accent border on hover, with mono META eyebrow labels.",
+  "demo.docsB.pnMatLift":
+    "CARD_HOVER_LIFT = CARD + transition-shadow dur-base hover:shadow-pop + card-lift paper-lift behavior, combined here with p-4 hover:border-accent.",
+  "demo.docsB.pnMatMeta": "META styles the mono prev/next directional eyebrow above each truncated card title.",
+  "demo.docsB.pnMatFrag": "CARD_HOVER_LIFT and META are imported by PostNav.tsx from fragments.ts.",
+  "demo.docsB.pnRelBreadcrumb":
+    "Upward hierarchy trail at the top of an article rather than lateral adjacent articles.",
+  "demo.docsB.pnRelPostList": "Full chronological post list from which PostNav adjacency is computed.",
+  "demo.docsB.pnRelBareLink": "Default plain anchor underlying PostNav links when linkComponent is omitted.",
+  "demo.docsB.pnExTitle": "Adjacent post pair with custom hrefs",
+  "demo.docsB.pnExWhy":
+    "Uses hrefFor for hash-safe URLs and a linkComponent that intercepts demo clicks so inspecting the specimen never navigates away.",
+  "demo.docsB.agWhen":
+    'This page documents SearchBox variant="field" with singleLine={false} — the family\'s multi-line auto-growing plain-text field after AutoGrowTextarea was retired. All editable text/search/chat/inline fields ride the ONE TipTap input engine.',
+  "demo.docsB.agVarField":
+    'variant="field": generic TipTap text field on INPUT field-optics rounded-field shell — NO role="searchbox", NO <form role="search"> and NO default magnifier.',
+  "demo.docsB.agVarGrow":
+    "singleLine={false} on field: shell switches from min-h-10 items-center to min-h-16 items-start and grows with content until maxHeight, then scrolls inside.",
+  "demo.docsB.agVarPlain":
+    'format defaults to "text" on variant="field": literal *, #, < characters stay plain text and are NEVER markdown-escaped or parsed as HTML.',
+  "demo.docsB.agVarVsCapsule":
+    'Compare variant="capsule" (h-12 search pill in <form role="search"> with magnifier, clear and gold submit circle) vs variant="field" (generic input trigger/body shell).',
+  "demo.docsB.agPropValue":
+    "Controlled text value (string, required). Pass through onChange to update state — never use defaultValue (not a prop).",
+  "demo.docsB.agPropOnChange":
+    'Value change callback (value: string) => void fired on every editor update with serialized plain text (for field format="text").',
+  "demo.docsB.agPropVariant":
+    '"capsule" (default h-12 search pill), "panel" (bordered filter field, no form), "bare" (chrome-less composer in wrapping card) or "field" (generic text field INPUT shell).',
+  "demo.docsB.agPropFormat":
+    '"markdown" | "text". Omitted: defaults to "text" on variant="field", otherwise undefined (TipTap default "markdown"). Note singleLine=true always emits plain getText() regardless of format.',
+  "demo.docsB.agPropSingleLine":
+    'Resolved internally as singleLine ?? !isBareVariant — so on variant="field" it defaults to TRUE (one-line)! Pass singleLine={false} explicitly for multi-line auto-grow. On bare it defaults to false.',
+  "demo.docsB.agPropMaxHeight":
+    'CSS max-height string (e.g. "120px" or "8rem") forwarded to TipTapEditor\'s maxHeight — applied as inline max-height with overflow-y: auto once content grows past it (a CSS length, NOT a Tailwind class).',
+  "demo.docsB.agPropPlaceholder":
+    'Placeholder text. Defaults to "" (empty string!) on variant="field" and to t("search.placeholder") on other variants — pass placeholder explicitly for field.',
+  "demo.docsB.agPropLabel":
+    'Accessible aria-label on the editable surface; defaults to package catalog t("search.inputLabel") when omitted. Does not draw a visible label above the box.',
+  "demo.docsB.agPropInvalid":
+    'Invalid state (default false): switches shell focus ring to INPUT_INVALID (border-danger/60 focus-within:ring-danger/20) and sets aria-invalid="true" on editor.',
+  "demo.docsB.agPropDisabled":
+    "Disabled state (default false): sets TipTap editable=false (editor not recreated) and adds pointer-events-none opacity-40 on the field shell.",
+  "demo.docsB.agPropPrefix":
+    'Leading ReactNode slot rendered inside a shrink-0 text-ink-3 [&>svg]:size-4 span on variant="field" (on panel/capsule the default Search magnifier renders instead and prefix is ignored).',
+  "demo.docsB.agPropSuffix":
+    "Trailing ReactNode slot (unit label or icon) before the clear button, rendered in a shrink-0 text-ink-3 [&>svg]:size-4 span.",
+  "demo.docsB.agPropHideSubmit":
+    "Capsule-only flag (default false) hiding the gold submit circle. Field never renders a submit circle regardless of hideSubmit.",
+  "demo.docsB.agInheritClass":
+    'className merges onto SearchBox\'s outer wrapper <div className="w-full relative ..."> (around the field shell and suggestion Popover), NOT directly on the INPUT inner shell.',
+  "demo.docsB.agBehSingleDefault":
+    "Defaults on field: singleLine = singleLine ?? !isBareVariant = true, toolbar = toolbar ?? (isBareVariant && !singleLineFinal) = false, compact = compact ?? !isBareVariant = true. Only singleLine={false} unlocks multi-line growth.",
+  "demo.docsB.agBehTipTap":
+    'Rides TipTapEditor directly: format="text" + multi-line emits current.getText({ blockSeparator: "\\n" }) in onChange (preserves line breaks as \\n, never escapes # or *). singleLine=true flattens pasted newlines to spaces via transformPastedText and uses getText().',
+  "demo.docsB.agBehClear":
+    'On non-panel variants (including field), an IconButton clear (X) button renders whenever value.length > 0. Clicking runs clear(): if onClear prop is provided it calls ONLY onClear() (your handler must clear value!), else calls onChange("") + setOpen(true); both paths re-focus the editor afterwards.',
+  "demo.docsB.agBehSubmit":
+    "Enter submit is owned by SearchBox's capture handler (runs only when onSubmit is provided, !disabled, not composing (isComposing || keyCode !== 229) and !event.defaultPrevented): single-line / panel / capsule submit on plain Enter, while multi-line field submits ONLY on Ctrl/Cmd+Enter (metaKey || ctrlKey). Shift+Enter never submits (!event.shiftKey). On submit it calls preventDefault(), setOpen(false) and onSubmit(value).",
+  "demo.docsB.agBehFocusOpen":
+    "Root wrapper onFocus opens suggestions (if (!isPanel && !disabled) setOpen(true)) and onBlur closes only when focus leaves both root and suggestion popover (panelDomId). Suggestion panel only shows when showPanel (!isPanel && isOpen && (suggestions?.length > 0 || footer)) — without suggestions/footer no popover ever appears on field.",
+  "demo.docsB.agMatSummary":
+    "Field variant sits on recessed paper: INPUT field-optics optical fill, rounded-field border and surface stock with INPUT_FOCUS_WITHIN focus ring — never glass and never a search-pill silhouette.",
+  "demo.docsB.agMatInput":
+    "INPUT = field-optics rounded-field border bg-surface px-3 text-sm text-ink transition-colors outline-none placeholder:text-ink-3 disabled:pointer-events-none disabled:opacity-40.",
+  "demo.docsB.agMatFocus":
+    "Idle focus shell: INPUT_FOCUS_WITHIN = border-line hover:border-ink-3/50 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25 (group focus-within ring around contenteditable).",
+  "demo.docsB.agMatInvalid":
+    "Invalid shell: INPUT_INVALID border-danger/60 plus focus-within:border-danger focus-within:ring-2 focus-within:ring-danger/20 danger halo.",
+  "demo.docsB.agMatFrag":
+    "All three INPUT fragments are imported and combined in SearchBox.tsx — use className overrides sparingly so optical shells stay intact.",
+  "demo.docsB.agRelSearchBox": "Main SearchBox studio covering capsule, panel and bare variants alongside field.",
+  "demo.docsB.agRelInput": "Plain native <input> atom on the same INPUT shell for simple single-line values.",
+  "demo.docsB.agRelTextarea":
+    "Native <textarea> element primitive when non-TipTap plain textarea semantics are explicitly wanted.",
+  "demo.docsB.agRelInlineEdit":
+    'Inline title/note editor also built on TipTap format="text" inside INPUT + INPUT_FOCUS_WITHIN.',
+  "demo.docsB.agExGrowTitle": "Multi-line plain-text auto-grow field",
+  "demo.docsB.agExGrowWhy":
+    'singleLine={false} with format="text" (default on field) and maxHeight="7rem": type # or * literally and grow until maxHeight, then scroll.',
+  "demo.docsB.agExSingleTitle": "Single-line field with prefix and submit",
+  "demo.docsB.agExSingleWhy":
+    "On field, singleLine defaults to true so plain Enter submits via onSubmit (guarded against IME composition) while prefix shows a leading glyph.",
+  "demo.docsB.capWhen":
+    "CapList (cap-and-expand) shows the first cap items of a long list and folds the tail behind one inline chip or Show more/Show less button inside a single flex container.",
+  "demo.docsB.capVarMore":
+    'variant="more" (default): vertical Show more / Show less button (CapMoreButton) on its own mt-2 w-full row.',
+  "demo.docsB.capVarCount":
+    'variant="count": inline +N chip (CapChip) that sits in the same flex-wrap row as head items and morphs into ChevronLeft + collapse label when expanded.',
+  "demo.docsB.capVarReverse":
+    "reverse: newest-first mode — head shows the LAST cap items (reversed) and tail holds the earlier remainder.",
+  "demo.docsB.capPropItems":
+    "Source item array T[] (mutable array type in signature — CapList never mutates it; reverse makes a copy with [...items].reverse()).",
+  "demo.docsB.capPropRenderItem":
+    "Item renderer (item: T, index: number) => ReactNode. The index argument is always the ORIGINAL array index computed arithmetically (never items.indexOf), even when reverse.",
+  "demo.docsB.capPropCap":
+    "Number of items shown in the head before folding (default 4 — note Playground specimens override to 3 and 2).",
+  "demo.docsB.capPropExpanded":
+    "Controlled open flag — list is controlled ONLY when expanded !== undefined. Pass a boolean and update it via onToggle.",
+  "demo.docsB.capPropOnToggle":
+    "Toggle listener (next: boolean) => void called on chip/button click. Passing onToggle ALONE without expanded does NOT freeze the list closed — internal state still updates.",
+  "demo.docsB.capPropReverse":
+    "Newest-first flag (default false) reversing display order while preserving original-index math for renderItem.",
+  "demo.docsB.capPropListRole":
+    'When true adds role="list" to the single root container so child <li> items share ONE list parent across head and tail (default false).',
+  "demo.docsB.capInheritClass":
+    'headClassName and tailClassName + chipClassName: IMPORTANT — headClassName styles the OUTER root flex container (there is no separate inner head wrapper div!). When headClassName includes "flex" it is used verbatim as root className, otherwise root class becomes "flex flex-col " + headClassName. tailClassName goes on the inner div inside tail Collapse.',
+  "demo.docsB.capBehOneRow":
+    "Head items, tail Collapse and the toggle control are ALL direct siblings inside that single root flex container — so in wrap layouts the expanded tail participates in the same flex-wrap flow as head items instead of dropping to a new block row.",
+  "demo.docsB.capBehUnmount":
+    "Tail sits inside <Collapse open={open} unmountAfterHide> — when collapsed, tail content is UNMOUNTED from the DOM (not merely height-collapsed), so collapsed items are neither focusable nor findable by querySelector.",
+  "demo.docsB.capBehChip":
+    'CapChip returns null when hidden <= 0; when hidden > 0 it renders Button variant="bare" aria-expanded={open} with text "+" + hidden when collapsed or ChevronLeft (rtl:-scale-x-100) + t("misc.collapse") when expanded, using CAP_CHIP_CLASS when chipClassName is undefined.',
+  "demo.docsB.capBehMore":
+    'CapMoreButton (variant="more") labels itself from labels?.showMore/showLess or package catalog t("ai.decision.showMore")/t("ai.decision.showLess"). CapList passes NO labels override and exposes no labels prop — use variant or custom rendering if you need fully custom toggle wording.',
+  "demo.docsB.capMatSummary":
+    "CapList stays invisible as chrome — its skin comes from your renderItem nodes plus the small outline toggle chip/buttons that match family meta-row chips.",
+  "demo.docsB.capMatChipOutline":
+    "CHIP_OUTLINE_SM is the 12px outline chip base composed into CapChip's CAP_CHIP_CLASS recipe (idle border-line text-ink-3).",
+  "demo.docsB.capMatFrag":
+    'CHIP_OUTLINE_SM lives in fragments.ts and is composed by CapChip.tsx used for variant="count".',
+  "demo.docsB.capRelClampReveal": "Single-block text clamp with reveal toggle rather than item-list capping.",
+  "demo.docsB.capRelCollapse":
+    "Low-level height Collapse primitive (with unmountAfterHide option) that CapList uses internally for the tail.",
+  "demo.docsB.capRelTag": "Tag chip atom often rendered inside CapList renderItem for tag clouds.",
+  "demo.docsB.capExCountTitle": "Count variant inline +N chip",
+  "demo.docsB.capExCountWhy":
+    "cap={3} on 6 items leaves hidden=3 so a +3 CapChip sits in the same flex-wrap row and unfolds the remaining 3 inline.",
+  "demo.docsB.capExMoreTitle": "Controlled reverse newest-first list",
+  "demo.docsB.capExMoreWhy":
+    "expanded and onToggle hold open state in host while reverse={true} shows the newest 2 entries first and keeps original indices in renderItem.",
+  "demo.docsB.dhWhen":
+    "DetailHeader is the shared detail-page header block above long-form article or project detail content — serif display h1, optional cover/actions/description/meta/tags/CTA slots on one left edge.",
+  "demo.docsB.dhVarActions":
+    "actions (typically ExportActions or PrintButton) sits right of the title in a print-hide flex wrapper — hidden from printed output automatically.",
+  "demo.docsB.dhVarMeta":
+    "meta (dates, stats, chips) renders in the META_ROW mono line under description; tags slot below meta typically holds TagList.",
+  "demo.docsB.dhVarPrint":
+    "Print pipeline pairing: DetailHeader renders header chrome and your content marks [data-print-source] (see playground below) so printDocument extracts the printable body.",
+  "demo.docsB.dhPropTitle":
+    "Required title string rendered as the page <h1> (font-serif text-3xl sm:text-4xl font-bold tracking-editorial text-ink). Never render a second h1 on the same page.",
+  "demo.docsB.dhPropCover": "Optional cover node rendered directly above the title row inside the <header>.",
+  "demo.docsB.dhPropActions":
+    "Right-side action cluster node (ReactNode), wrapped by DetailHeader in flex shrink-0 items-center gap-1 pt-1 print-hide.",
+  "demo.docsB.dhPropDesc":
+    "Optional lede paragraph string (string, not ReactNode) under the title row in max-w-2xl text-base leading-relaxed text-ink-2.",
+  "demo.docsB.dhPropMeta":
+    "Optional meta row ReactNode wrapped in META_ROW (mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-ink-3).",
+  "demo.docsB.dhPropTags":
+    "Optional tag row slot (ReactNode — e.g. TagList or chip row) rendered directly after meta with no extra margin wrapper of its own.",
+  "demo.docsB.dhPropChildren":
+    "Optional trailing slot at the end of the header (e.g. a primary CTA block) rendered after tags.",
+  "demo.docsB.dhInheritClass":
+    'className merges onto the outer <header className="mb-10 mt-8 border-b border-line pb-8"> — pass className="mt-0" when embedding under an existing page header.',
+  "demo.docsB.dhBehSlots":
+    "Fixed slot order inside <header>: {cover} → row[<h1>{title}</h1>, actions?] → description? → meta? → {tags} → {children}. Slots render independently whenever their value is truthy (description/meta check truthiness, so empty string hides them).",
+  "demo.docsB.dhBehH1":
+    "The title element is hardcoded to <h1> (no level/heading prop) and uses text-3xl sm:text-4xl tracking-editorial serif. Header carries a bottom hairline border-b border-line pb-8 and mb-10 mt-8 vertical rhythm.",
+  "demo.docsB.dhBehExport":
+    "The Playground passes ExportActions from @hezhijie0327/zjdesign/print into actions and wraps body copy in <div data-print-source> — keep interactive buttons outside [data-print-source] so print output stays clean.",
+  "demo.docsB.dhMatSummary":
+    "DetailHeader is unframed editorial paper (no card box): serif display ink, hairline bottom rule and mono META_ROW metadata — letting body content follow on warm paper.",
+  "demo.docsB.dhMatMetaRow":
+    "META_ROW = mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-ink-3 — wrapping meta line that never overflows on narrow viewports.",
+  "demo.docsB.dhMatFrag":
+    "META_ROW is imported from fragments.ts by DetailHeader.tsx; every other slot keeps its own caller-supplied classes.",
+  "demo.docsB.dhRelExport":
+    "ExportActions print/export cluster (from ./print) designed for the DetailHeader actions slot.",
+  "demo.docsB.dhRelPrintButton": "Standalone PrintButton atom when a single print action suffices.",
+  "demo.docsB.dhRelBreadcrumb": "Breadcrumb trail placed above DetailHeader on deep detail routes.",
+  "demo.docsB.ieWhen":
+    "InlineEdit swaps a display title/name for an in-place plain-text editor on click — titles, labels and short notes edited without opening a modal. It is mounted only while editing and dropped by the host on save/cancel.",
+  "demo.docsB.ieVarOneLine":
+    "autoGrow=false (default): one-line row (singleLine TipTap, Enter saves) with confirm/cancel IconButtons beside the field.",
+  "demo.docsB.ieVarAutoGrow":
+    "autoGrow=true: multi-line prose draft — Enter inserts a newline and Ctrl/Cmd+Enter saves.",
+  "demo.docsB.ieVarFooter":
+    "footer render prop: replaces default Check/X icon row with your own stacked footer below the field while keeping focus/select and keyboard contract.",
+  "demo.docsB.iePropValue":
+    "Committed initial value string seeding internal draft via useState(value) — later changes to value after mount do NOT reset the in-progress draft.",
+  "demo.docsB.iePropOnSave":
+    "Called with the TRIMMED draft on confirm (button or keyboard) — never called with an empty/whitespace-only draft. Host should unmount InlineEdit here.",
+  "demo.docsB.iePropOnCancel":
+    "Called on Escape or the cancel IconButton — host drops the editor (unmounts InlineEdit) and discards draft.",
+  "demo.docsB.iePropLabel":
+    "Required accessible label applied both to InlineEdit's aria-label on the TipTap surface (via editableProps aria-label) and TipTap label.",
+  "demo.docsB.iePropPlaceholder":
+    "Optional placeholder forwarded to TipTapEditor Placeholder extension (empty when omitted).",
+  "demo.docsB.iePropAutoGrow":
+    "Multi-line mode switch (default false). Controls singleLine={!autoGrow}, field flex row vs column layout classes and Enter vs Ctrl/Cmd+Enter commit.",
+  "demo.docsB.iePropMaxLength":
+    "Optional max character length enforced by slicing incoming draft string in handleChange (next.slice(0, maxLength)) rather than native input maxlength.",
+  "demo.docsB.iePropFooter":
+    "Render prop (draft: string, commit: () => void) => ReactNode. Receives live draft and bound commit; renders under the field in a flex flex-col gap-2 stack instead of default icon buttons.",
+  "demo.docsB.ieInheritClass":
+    "className merges onto the outer wrapper (flex w-full flex-col gap-2 when footer is supplied, else flex w-full items-start gap-1.5).",
+  "demo.docsB.ieBehFocus":
+    "On first mount of the editable DOM node (guarded once by initializedRef), InlineEdit calls editorDom.focus() and selects the whole draft with a DOM Range (contenteditable has no .select()). Because mount steals focus and can scroll the viewport, mount it ONLY on explicit user intent (click-to-edit state) — never pre-mount hidden copies. (This is also why doc examples don't auto-mount InlineEdit on page load.)",
+  "demo.docsB.ieBehTrim":
+    "commit = useCallback: next = draft.trim(); if (!next) return; onSave(next). Save is impossible on empty/whitespace drafts and onSave never receives leading/trailing spaces; default Check IconButton is also disabled={!draft.trim()} (rendered in text-accent).",
+  "demo.docsB.ieBehKeys":
+    "TipTap onKeyDownCapture FIRST calls event.stopPropagation() on every key so typing never triggers host page shortcuts, then returns early on IME composition (event.nativeEvent.isComposing || event.keyCode === 229) so composition Enter/Escape never commits or cancels.",
+  "demo.docsB.ieBehKeyRules":
+    "Exact key rules (after IME guard): Escape → event.preventDefault() + onCancel(); Enter → commits when (event.metaKey || event.ctrlKey || !autoGrow) && !event.shiftKey (preventDefault first) — i.e. Enter saves in one-line mode, Ctrl/Cmd+Enter saves in autoGrow, and Shift+Enter never commits.",
+  "demo.docsB.ieBehFormat":
+    'Inner editor is fixed to format="text" toolbar={false} singleLine={!autoGrow} with dir="auto" on editableProps — plain text notes containing * or # never get markdown escapes.',
+  "demo.docsB.ieMatSummary":
+    "InlineEdit wraps its TipTap surface in the exact shared INPUT + INPUT_FOCUS_WITHIN optical field shell so inline editing feels identical to every other family text field.",
+  "demo.docsB.ieMatInput":
+    'Field shell uses cn(INPUT, INPUT_FOCUS_WITHIN, "min-w-0 flex-1 px-2.5 py-1.5", !autoGrow && "flex items-center py-1") — recessed field-optics paper with accent focus ring.',
+  "demo.docsB.ieMatIcons":
+    'Confirm/cancel ride IconButton size="sm" atoms (save text-accent, cancel default) rather than raw text links.',
+  "demo.docsB.ieMatFrag":
+    "INPUT and INPUT_FOCUS_WITHIN come from src/styles/fragments.ts and are shared with SearchBox and Input.",
+  "demo.docsB.ieRelInput": "Persistent native single-line Input when inline view/edit swap is unnecessary.",
+  "demo.docsB.ieRelSearchBox": "SearchBox field variant for search, quantity and persistent prompt fields.",
+  "demo.docsB.ieRelAutoGrow": 'Persistent multi-line plain-text auto-grow field via SearchBox variant="field".',
+  "demo.docsB.ieRelTipTap":
+    "Full TipTapEditor engine documentation including ghost text, mentions and markdown format.",
+  "demo.docsB.grpWhen":
+    'GripDots is the six-dot tactile grip mark on floating-window drag handles (toolbar pills, virtual keyboard header, draggable panels). It signals "drag here" visually — it is not itself the drag handler.',
+  "demo.docsB.grpVarDots":
+    'Fixed geometry: <svg width="10" height="14" viewBox="0 0 10 14"> with two columns (cx 2 and 8) and three rows (cy 2, 7, 12) of r=1.2 circles.',
+  "demo.docsB.grpVarColor":
+    'Paint uses fill="currentColor" with zero className of its own — inherits color from parent text-* classes (e.g. text-ink-3 or text-accent).',
+  "demo.docsB.grpBehZeroProps":
+    "GripDots is declared as export function GripDots() with NO parameters and NO GripDotsProps interface: it accepts NO className, size or onPointerDown props (passing them is a TS error and ignored at runtime). Wrap it in a sized/styled parent span or div instead.",
+  "demo.docsB.grpBehAria":
+    'Root svg is always aria-hidden="true" (pure decoration). Provide accessible names and keyboard movement alternatives on the draggable surface or its handle container.',
+  "demo.docsB.grpBehDrag":
+    "Pair with useDragPosition (from hooks) on a parent element with touch-none select-none so pointer dragging is smooth and text selection never interferes (see the playground's draggable pill).",
+  "demo.docsB.grpRelSortable": "Full sortable-list interaction surface where row handles often use GripDots.",
+  "demo.docsB.grpRelKeyboard":
+    "VirtualKeyboard floating window whose header grip uses GripDots beside the close button.",
+  "demo.docsB.grpRelFloatPanel": "Floating overlay panel surface often paired with a GripDots drag header.",
+  "demo.docsB.fpWhen":
+    "FloatPanel is an anchored hover/preview overlay panel portalled to document.body so clamped or transformed ancestors never clip it — paper preview surface with keep/closeSoon hover grace and smooth exit.",
+  "demo.docsB.fpVarRoleGroup":
+    'role="group" (default): passive interactive-labelled preview containing links/buttons (with ariaLabel naming the group).',
+  "demo.docsB.fpVarRoleButton":
+    'role="button" + onClick: whole panel activates as one action (e.g. jump to source) — Enter/Space on the root itself triggers onClick.',
+  "demo.docsB.fpVarPortal":
+    "Portals to container ?? document.body at fixed z-90 so viewport coordinates (x, y) and popovers/menus stacking stay predictable.",
+  "demo.docsB.fpPropPanel":
+    "FloatPanelState ({ x, y, w }) | null — REQUIRED prop key (pass panel={null} explicitly to close; omitting the prop fails TypeScript).",
+  "demo.docsB.fpPropKeep":
+    "Required () => void hover-in callback (onMouseEnter) — cancels the host's pending close grace so moving from trigger onto panel keeps it open.",
+  "demo.docsB.fpPropCloseSoon":
+    "Required () => void hover-leave callback (onMouseLeave) — starts the host's leave grace (120ms in useFloatPanel's closeSoon) instead of closing immediately.",
+  "demo.docsB.fpPropOnEscape":
+    "Escape handler — when supplied, activates useOverlayLayer top-layer-only Escape and local Escape stopPropagation.",
+  "demo.docsB.fpPropOnClick":
+    "Activation handler for the panel root — only fires from root itself or root Enter/Space (never bubbled from child buttons/links).",
+  "demo.docsB.fpPropAriaLabel":
+    'Accessible aria-label on the panel root (strongly recommended when role="button" or role="group").',
+  "demo.docsB.fpPropRole":
+    'ARIA role of the panel root: "button" (interactive action preview) or "group" (default). Never bare static div.',
+  "demo.docsB.fpPropTabIndex":
+    'Root tabIndex (default -1: programmatically focusable via focus(), not in Tab order; pass 0 if role="button" needs a Tab stop).',
+  "demo.docsB.fpPropContainer":
+    "Portal target element (defaults to document.body). Pass native dialog/overlay root when floating inside a top-layer container.",
+  "demo.docsB.fpPropChildren":
+    "Panel body content (ReactNode) — your preview card body, header grip and close controls.",
+  "demo.docsB.fpInheritClass":
+    'className merges onto the fixed portalled panel div after "fixed z-90", PANEL and animation classes.',
+  "demo.docsB.fpBehExit":
+    "Exit presence keeps geometry alive: lastPanelRef stores the last non-null panel and useExitPresence(Boolean(panel)) drives render/closing. Setting panel=null plays animate-paper-out with pointer-events-none and inert={true} before unmounting (returns null only when !render || !activePanel).",
+  "demo.docsB.fpBehPosition":
+    "FloatPanel itself does NOT clamp or compute coordinates: it writes style={{ left: activePanel.x, top: activePanel.y, width: activePanel.w }} (px numbers). Use the companion useFloatPanel() hook for anchor-clamped placement or clamp coordinates yourself (as Playground's drag handler clamps to window bounds minus 8px).",
+  "demo.docsB.fpBehHook":
+    "Companion useFloatPanel() from hooks returns { panel, openPanel, keepPanel, closeSoon, close } and FloatPanelState { x, y, w }: openPanel(anchorEl, width, height) clamps x via clampViewportX(..., FLOAT_MARGIN) and places y below anchor (rect.bottom + 8) or flips above (max(8, rect.top - height - 8)); closeSoon sets a 120ms timer to setPanel(null), keepPanel clears it and close() closes immediately. Wire keepPanel/closeSoon on BOTH the trigger and FloatPanel props.",
+  "demo.docsB.fpBehClickGuard":
+    "Keyboard activation guard: Enter/Space calls onClick ONLY when onClick exists AND event.target === event.currentTarget — interactive children (buttons, links) inside the panel never accidentally fire the panel's own onClick.",
+  "demo.docsB.fpBehEscape":
+    'Escape runs on the shared overlay stack (useOverlayLayer active only while render && panel && !closing && onEscape, trapFocus false) AND locally onKeyDown when event.key === "Escape" && !event.defaultPrevented (calls stopPropagation + onEscape). Focus trap is OFF so focus can move between trigger and panel.',
+  "demo.docsB.fpMatSummary":
+    "FloatPanel is an opaque paper preview card (PANEL = bg-surface rounded-panel shadow-pop), NOT glass: reading text previews stay legible over busy backgrounds without backdrop blur.",
+  "demo.docsB.fpMatPanel":
+    "PANEL = rounded-panel border border-line bg-surface shadow-pop — tighter radius + pop shadow for floating paper panels.",
+  "demo.docsB.fpMatMotion":
+    "Uses animate-paper-in on entry and animate-paper-out on exit — paper sheet settle/fade rather than glass refraction.",
+  "demo.docsB.fpMatFrag": "PANEL is imported by FloatPanel.tsx from src/styles/fragments.ts.",
+  "demo.docsB.fpRelTooltip": "Short non-interactive hint bubble for simple labels rather than rich preview cards.",
+  "demo.docsB.fpRelPopover":
+    "Click-anchored Popover for persistent interactive content rather than hover-grace panels.",
+  "demo.docsB.fpRelContextMenu": "Pointer-position right-click menu rather than anchor-rect hover preview.",
+  "demo.docsB.blWhen":
+    "BareLink is the family's zero-skin plain <a> wrapper that bridges the LinkProps contract (camelCase ariaCurrent/ariaLabel) and full native anchor attributes. Family navigation components use it as their default linkComponent fallback.",
+  "demo.docsB.blVarLinkProps":
+    'LinkProps shorthand fields: ariaCurrent ("page" | "location" | "step" | "true") and ariaLabel map onto aria-current / aria-label attributes.',
+  "demo.docsB.blVarNative":
+    "Native anchor passthrough: target, rel, download, style, data-* and aria-* attributes forward directly via {...rest}.",
+  "demo.docsB.blVarUnstyled":
+    "Zero default classes: text color, underline, font, padding and hover states are 100% caller-supplied via className.",
+  "demo.docsB.blPropHref":
+    "Destination URL (string, required via LinkProps intersection). BareLink never resolves SPA routes itself — it sets plain href.",
+  "demo.docsB.blPropAriaCurrent":
+    'CamelCase alias for aria-current — rendered as aria-current={rest["aria-current"] ?? ariaCurrent} (native attribute in rest wins if both given).',
+  "demo.docsB.blPropAriaLabel":
+    'CamelCase alias for aria-label — rendered as aria-label={rest["aria-label"] ?? ariaLabel}.',
+  "demo.docsB.blPropOnClick":
+    "Native click handler (event: MouseEvent<HTMLAnchorElement>) => void — BareLinkProps explicitly omits LinkProps' narrower () => void onClick so handlers receive the full MouseEvent and can call preventDefault().",
+  "demo.docsB.blInheritClass":
+    "className is forwarded verbatim to <a> (no cn merge, no base styles — BareLink adds no classes of its own).",
+  "demo.docsB.blBehJsx":
+    'Exact output: <a {...rest} className={className} href={href} onClick={onClick} aria-current={rest["aria-current"] ?? ariaCurrent} aria-label={rest["aria-label"] ?? ariaLabel} title={title}>{children}</a> — spread first, explicit fields after.',
+  "demo.docsB.blBehContract":
+    "Satisfies LinkComponent = (props: LinkProps) => ReactNode: components do `const Link = linkComponent ?? BareLink` and pass LinkProps (href, className, children, ariaCurrent, ariaLabel, title, onClick) — BareLink translates camelCase fields into real DOM aria attributes.",
+  "demo.docsB.blBehSpa":
+    "For SPA interception (client navigation + new-tab support), pass a linkComponent to host navigation components that renders a router <Link> or an <a onClick> checking metaKey/ctrlKey/shiftKey/altKey/button — BareLink itself has no router logic.",
+  "demo.docsB.blRelButton":
+    "Action Button for non-navigation triggers (never navigate with <button> or click-handler BareLink when a plain href belongs there).",
+  "demo.docsB.blRelBreadcrumb": "Breadcrumb links default to BareLink when linkComponent is omitted.",
+  "demo.docsB.blRelPostNav": "Adjacent post links built on LinkComponent ?? BareLink.",
+  "demo.docsB.blRelSideNav": 'SideNav link rows that pass ariaCurrent="page" through LinkComponent.',
+  "demo.docsB.blExTitle": "Unstyled anchors with caller typography",
+  "demo.docsB.blExWhy":
+    'BareLink supplies semantic <a> and ARIA aliases only; caller className provides accent underline and ariaCurrent="page" marks the active link.',
+  "demo.docsB.capPropVariant":
+    '"more" (default Show more/Show less button below head) or "count" (inline +N CapChip inside the wrap row).',
 } as const;
