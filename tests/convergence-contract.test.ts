@@ -300,8 +300,7 @@ describe("Convergence architecture, primitive, naming & token contracts", () => 
     }
 
     expect(nameViolations).toEqual([]);
-    // Sole pre-existing orphan proved by clause-only lookup; closed to [] by adding FaviconMarkProps on main `.`.
-    expect(orphanProps).toEqual(["FaviconMark: missing FaviconMarkProps on barrel"]);
+    expect(orphanProps).toEqual([]);
   });
 
   it("enforces token-driven styling, motion durations, typography and single useCopyToast definition", () => {

@@ -18,6 +18,7 @@ export type { ElapsedTimeProps } from "./ElapsedTime/ElapsedTime.tsx";
 export { ElapsedTime } from "./ElapsedTime/ElapsedTime.tsx";
 export type { FaviconProps } from "./Favicon/Favicon.tsx";
 export { Favicon } from "./Favicon/Favicon.tsx";
+export type { FaviconMarkProps } from "./Favicon/FaviconMark.tsx";
 export { FaviconMark } from "./Favicon/FaviconMark.tsx";
 export type { FileType, FileTypeIconProps } from "./FileTypeIcon/FileTypeIcon.tsx";
 export { FileTypeIcon, fileTypeOf } from "./FileTypeIcon/FileTypeIcon.tsx";
