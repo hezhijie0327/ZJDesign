@@ -3,13 +3,13 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { type CSSProperties, useEffect, useState } from "react";
 
-import { IconButton } from "../atoms/IconButton/IconButton.tsx";
-import { animateScroll } from "../hooks/animateScroll.ts";
-import { useExitPresence } from "../hooks/useExitPresence.ts";
-import { useZjT } from "../i18n/context.tsx";
-import { cn } from "../styles/cn.ts";
-import { GLASS } from "../styles/fragments.ts";
-import { FAB_STACK } from "./fabStack.ts";
+import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { animateScroll } from "../../hooks/animateScroll.ts";
+import { useExitPresence } from "../../hooks/useExitPresence.ts";
+import { useZjT } from "../../i18n/context.tsx";
+import { FAB_STACK } from "../../lib/fabStack.ts";
+import { cn } from "../../styles/cn.ts";
+import { GLASS } from "../../styles/fragments.ts";
 
 export type ScrollDirection = "top" | "bottom";
 

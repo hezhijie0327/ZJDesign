@@ -8,9 +8,9 @@ import { Tooltip } from "../elements/Tooltip/Tooltip.tsx";
 import { jumpToSection } from "../hooks/animateScroll.ts";
 import { useScrollSpy } from "../hooks/useScrollSpy.ts";
 import { useZjT } from "../i18n/context.tsx";
+import { FAB_STACK } from "../lib/fabStack.ts";
 import { cn } from "../styles/cn.ts";
 import { EYEBROW } from "../styles/fragments.ts";
-import { FAB_STACK } from "./fabStack.ts";
 
 export interface TocItem {
   /** The heading's anchor id (the same origin as rehype-slug anchors) */

@@ -1,11 +1,11 @@
 export type { WordmarkProps } from "../brand/index.ts";
 export { Wordmark } from "../brand/index.ts";
+export type { BackToTopProps, ScrollDirection } from "../elements/BackToTop/BackToTop.tsx";
+export { BackToTop } from "../elements/BackToTop/BackToTop.tsx";
 export type { NavBarProps } from "../elements/NavBar/NavBar.tsx";
 export { NavBar } from "../elements/NavBar/NavBar.tsx";
 export type { AppShellProps } from "./AppShell.tsx";
 export { AppShell } from "./AppShell.tsx";
-export type { BackToTopProps, ScrollDirection } from "./BackToTop.tsx";
-export { BackToTop } from "./BackToTop.tsx";
 export type { FooterProps } from "./Footer.tsx";
 export { Footer } from "./Footer.tsx";
 export type { PageFrameProps } from "./PageFrame.tsx";

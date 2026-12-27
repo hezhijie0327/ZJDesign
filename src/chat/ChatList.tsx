@@ -10,11 +10,10 @@
  */
 
 import type { ReactNode } from "react";
-
+import { BackToTop } from "../elements/BackToTop/BackToTop.tsx";
 import type { TailFollowOptions } from "../hooks/useTailFollow.ts";
 import { useTailFollow } from "../hooks/useTailFollow.ts";
 import { useZjT } from "../i18n/context.tsx";
-import { BackToTop } from "../layout/BackToTop.tsx";
 import { cn } from "../styles/cn.ts";
 
 export interface ChatEntry {

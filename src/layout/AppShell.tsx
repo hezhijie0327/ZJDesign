@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { IconButton } from "../atoms/IconButton/IconButton.tsx";
 import { ProgressBar } from "../atoms/ProgressBar/ProgressBar.tsx";
+import { BackToTop } from "../elements/BackToTop/BackToTop.tsx";
 import { NavBar } from "../elements/NavBar/NavBar.tsx";
 import { useExitPresence } from "../hooks/useExitPresence.ts";
 import { useScrollLock } from "../hooks/useScrollLock.ts";
@@ -10,7 +11,6 @@ import { useZjT } from "../i18n/context.tsx";
 import { useOverlayLayer } from "../lib/overlayStack.ts";
 import { cn } from "../styles/cn.ts";
 import { GLASS_STRONG, SCRIM } from "../styles/fragments.ts";
-import { BackToTop } from "./BackToTop.tsx";
 import { Footer } from "./Footer.tsx";
 
 export interface AppShellProps {
