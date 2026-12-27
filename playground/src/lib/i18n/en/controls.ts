@@ -441,4 +441,73 @@ export const enControls = {
   "demo.actions.buttonDocExMotionTitle": "Press vs hover feedback",
   "demo.actions.buttonDocExMotionWhy":
     "primary lifts slightly on hover with shadow-pop and sheen, then presses down with active:translate-y-0 and scale-[0.975]. outline and field skip lift and pointer sheen, relying on wash/ring and press scale.",
+  "demo.actions.switchDocWhen":
+    "Use Switch for an on/off setting that takes effect immediately when toggled (preferences, live filters, feature switches). If the choice is part of a form that only submits after an explicit Save/Confirm click, prefer Checkbox — or bind Switch to draft state inside a controlled form.",
+  "demo.actions.switchDocConceptChecked":
+    "Controlled boolean with no default: checked drives aria-checked and the knob end position (translate-x-5 on, translate-x-0 off). Switch never holds internal on/off state.",
+  "demo.actions.switchDocConceptOnChange":
+    "Signature is (checked: boolean) => void, receiving the NEXT boolean (!checked), not a DOM ChangeEvent. Wire directly to React state setters like onChange={setChecked}.",
+  "demo.actions.switchDocConceptLabel":
+    "Required accessible string written to both aria-label and title on the track button. The knob span is aria-hidden and there is no text children slot — visible row text lives outside Switch.",
+  "demo.actions.switchDocConceptDisabled":
+    "Native disabled blocks toggling (onChange is not called) and disables the fine-pointer hover scale rule while keeping the checked face visible at opacity-70.",
+  "demo.actions.switchDocPropChecked":
+    'Controlled on/off value. Maps to aria-checked={checked} on role="switch", to knob translate-x-5 (on) vs translate-x-0 (off) and to track face classes (amber ink-stamp on vs recessed surface-2 off).',
+  "demo.actions.switchDocPropOnChange":
+    'Boolean callback (checked: boolean) => void — NOT a ChangeEvent handler. Type is Omit<ButtonHTMLAttributes, "onChange"> replacement, so writing (e) => e.target.checked fails TypeScript checking because e is a boolean.',
+  "demo.actions.switchDocPropLabel":
+    'Sets aria-label and title on the track button. Keep it a concise setting name ("Wi-Fi auto-join", "Dark mode"); if visible label text sits beside Switch in a row, pass the same wording (or use aria-labelledby via native attributes).',
+  "demo.actions.switchDocPropDisabled":
+    "Inherited native button disabled attribute (default undefined = enabled). Adds disabled:cursor-default and disabled:opacity-70 on the track (overriding bare's opacity-50 via cn), blocks click toggles and disables hover scale: 1.06.",
+  "demo.actions.switchDocInheritNative":
+    'SwitchProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onChange">: native button attributes (id, aria-*, data-*, form, name, tabIndex…) spread onto the inner <Button variant="bare">. Note {...rest} comes after internal onClick, so passing native onClick overrides the internal toggle click wiring — prefer onChange for state.',
+  "demo.actions.switchDocInheritRef":
+    "ref is NOT declared on SwitchProps (it extends ButtonHTMLAttributes rather than RefAttributes, and Switch is a plain function component, not forwardRef): passing <Switch ref={...}> is a TypeScript excess-prop error even though runtime spread would pass it down. Native button props without ref (id, aria-*, data-*, disabled, style, className) do pass through {...rest} to Button -> <button>; hosts needing a DOM handle should query [role=switch] from a parent ref or use Button directly.",
+  "demo.actions.switchDocInheritStyle":
+    'Inline style defaults to { "--stamp-sheen": "0", ...style }: Switch pins the stamp crest sheen var to rest 0 so hover never glows the on-track, then merges caller style keys.',
+  "demo.actions.switchDocInheritClass":
+    "className merges via cn() last on the track (after state classes and disabled classes), letting host layout classes adjust placement without breaking thumb state transforms.",
+  "demo.actions.switchDocBehRole":
+    'Rides <Button variant="bare" type="button" role="switch" aria-checked={checked}>: assistive tech announces a switch on/off state, not a checkbox or tri-state mixed control.',
+  "demo.actions.switchDocBehSpace":
+    "Activation rides native <button> keyboard semantics: Tab focuses the track, Space and Enter trigger native button click -> onChange(!checked). Switch registers no custom onKeyDown listener so Space never scrolls the page while focused.",
+  "demo.actions.switchDocBehRtl":
+    'Travel is logical in RTL: off is translate-x-0 and on is translate-x-5 with rtl:-translate-x-5. In LTR the 20px knob inside a 44px track with 2px p-0.5 padding moves from left dx≈2px to right dx≈22px; in dir="rtl" off starts on the right (dx≈22px) and on travels logically left to dx≈2px.',
+  "demo.actions.switchDocBehSpringStop":
+    "SWITCH_THUMB uses transition-transform dur-base ease-spring on translate travel. The spring settles with a tiny controlled overshoot past the 22px end stop — measured in real-browser sweeps to stay above 0.1px and at or below 0.6px in both LTR and RTL — before landing on exact 2px/22px offsets without layout shift.",
+  "demo.actions.switchDocBehStoneThumb":
+    "Knob skin uses bg-switch-thumb and shadow-switch-thumb (--switch-thumb token): ivory #fffefb on light, and warm stone #857d6e on BOTH .dark and .black. On dark/OLED luminance follows off-track < thumb < amber on-track (thumb >=2.5:1 contrast vs off-track), with inset top-rim highlight and contact shadow so the raised knob never reads as a dark hole or a glaring white cap. Track colors use tokens with zero dark: class forks.",
+  "demo.actions.switchDocBehStaticTrack":
+    'The track carries state color and NEVER tracks the pointer: on adds ink-stamp bg-accent-strong shadow-card with --stamp-sheen pinned to "0"; off is bg-surface-2 shadow-keycap-held ring-1 ring-inset ring-line. No usePointerSheen hook runs — enabled or disabled switches schedule zero pointer-tracking rAF loops, and track color transitions use transition-colors dur-base only.',
+  "demo.actions.switchDocBehScaleOnly":
+    'Enabled fine-pointer hover scales ONLY the knob: @media (hover: hover) and (pointer: fine) rule sets CSS scale: 1.06 on .switch-knob. The CSS scale property is independent of translate-x-*, so hovering never shifts end stops or lifts the track. Touch, disabled and aria-disabled switches stay scale: 1; prefers-reduced-motion and <html data-motion="off"> pin .switch-knob scale: 1 !important while static materials remain painted.',
+  "demo.actions.switchDocMatSummary":
+    "The track owns binary state contrast (static satin on vs recessed keycap off) while the raised knob owns a consistent per-tier material skin across light, dark and black.",
+  "demo.actions.switchDocMatTrackOn":
+    "On-track combines bg-accent-strong, ink-stamp static satin layers (--ink-stamp-layers with --stamp-sheen: 0 on hover) and shadow-card — rich warm state without glow.",
+  "demo.actions.switchDocMatTrackOff":
+    "Off-track uses recessed bg-surface-2 with shadow-keycap-held contact shadow and a 1px inset ring-line border — physically depressed into the paper surface.",
+  "demo.actions.switchDocMatKnobNote":
+    "Knob is a 20px size-5 disc using bg-switch-thumb + shadow-switch-thumb + ring-1 ring-inset ring-line/60; scale and translate are both animated via transition-transform on the same spring timing.",
+  "demo.actions.switchDocMatCarrierNote":
+    'Switch mounts on <Button variant="bare"> (type="button") so it inherits native button focus/disabled semantics while SWITCH_TRACK supplies exact h-6 w-11 geometry.',
+  "demo.actions.switchDocMatFragmentNote":
+    "Track and thumb fragments live in src/styles/fragments.ts; .switch-track and .switch-knob are stable styling hooks (including tests and base.css hover scale rules), not state data attributes.",
+  "demo.actions.switchDocRelCheckbox":
+    "Use Checkbox for multi-select lists or choices committed on an explicit form submit rather than instant preference changes.",
+  "demo.actions.switchDocRelSegmented":
+    "For 2–5 named mutually exclusive modes (not binary on/off), Segmented's radio group reads clearer than multiple switches.",
+  "demo.actions.switchDocRelSelect":
+    "When more than a few options must be chosen from a compact trigger, Select's listbox beats a stack of switches.",
+  "demo.actions.switchDocRelButton":
+    'Switch itself rides Button variant="bare"; use Button for commands and form submission rather than state toggles.',
+  "demo.actions.switchDocExRowTitle": "Settings row with visible label",
+  "demo.actions.switchDocExRowWhy":
+    "Switch owns no visible text children: place a two-line title/description block beside the track and pass matching wording to label so row context and accessible name agree.",
+  "demo.actions.switchDocExStatesTitle": "On/off and disabled states",
+  "demo.actions.switchDocExStatesWhy":
+    "Controlled enabled switches toggle via onChange={setState}; disabled switches keep their checked face and aria-checked at opacity-70 while native disabled blocks both toggling and hover scaling.",
+  "demo.actions.switchDocExApplyTitle": "Instant apply vs form submit",
+  "demo.actions.switchDocExApplyWhy":
+    "Top switch commits immediately inside onChange. Bottom switch only updates form draft state until the submit button commits it via onSubmit — same Switch component, different state boundary.",
 } as const;

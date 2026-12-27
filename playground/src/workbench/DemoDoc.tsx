@@ -124,12 +124,12 @@ export function DemoDoc({ data, playground, examples, initialSection, className 
       <div className="order-10 min-w-0 space-y-10 2xl:col-start-1 2xl:row-start-1">
         {data.overview ? (
           <DocSection id="overview">
-            <p className="max-w-3xl text-sm leading-relaxed text-ink-2">{t(data.overview.whenToUseKey)}</p>
+            <p className="max-w-3xl text-sm leading-relaxed text-ink-2 break-words">{t(data.overview.whenToUseKey)}</p>
             <ul className="mt-4 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2">
               {data.overview.variantGuide.map((item) => (
                 <li className="min-w-0 rounded-field border border-line bg-surface p-3.5" key={item.label}>
                   <code className="font-mono text-xs font-semibold text-accent">{item.label}</code>
-                  <p className="mt-1.5 text-xs leading-relaxed text-ink-2">{t(item.noteKey)}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-ink-2 break-words">{t(item.noteKey)}</p>
                 </li>
               ))}
             </ul>
@@ -148,7 +148,7 @@ export function DemoDoc({ data, playground, examples, initialSection, className 
                   key={example.id}
                 >
                   <h3 className={cn(CARD_TITLE_SM, "text-ink")}>{t(example.titleKey)}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-ink-2">{t(example.rationaleKey)}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-ink-2 break-words">{t(example.rationaleKey)}</p>
                   <div
                     className="my-4 rounded-field border border-line bg-paper p-4 paper-optics"
                     data-doc-example-stage={example.id}
@@ -191,7 +191,7 @@ export function DemoDoc({ data, playground, examples, initialSection, className 
                   {prop.typeDetail ? (
                     <code className="mt-1 block font-mono text-xs text-ink-3 break-all">{prop.typeDetail}</code>
                   ) : null}
-                  <p className="mt-2 text-xs leading-relaxed text-ink-2 sm:text-sm">{t(prop.noteKey)}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-ink-2 sm:text-sm break-words">{t(prop.noteKey)}</p>
                 </li>
               ))}
             </ul>
@@ -217,7 +217,7 @@ export function DemoDoc({ data, playground, examples, initialSection, className 
             {data.api.inheritanceKeys && data.api.inheritanceKeys.length > 0 ? (
               <div className="mt-6">
                 <h3 className={cn(CARD_TITLE_SM, "mb-3 text-ink")}>{t("workbench.docInheritanceTitle")}</h3>
-                <ul className="m-0 list-disc space-y-2 ps-5 text-xs leading-relaxed text-ink-2 sm:text-sm">
+                <ul className="m-0 list-disc space-y-2 ps-5 text-xs leading-relaxed text-ink-2 sm:text-sm break-words">
                   {data.api.inheritanceKeys.map((key) => (
                     <li key={key}>{t(key)}</li>
                   ))}
@@ -229,7 +229,7 @@ export function DemoDoc({ data, playground, examples, initialSection, className 
 
         {data.behavior && data.behavior.length > 0 ? (
           <DocSection id="behavior">
-            <ul className="m-0 list-disc space-y-2.5 ps-5 text-xs leading-relaxed text-ink-2 sm:text-sm">
+            <ul className="m-0 list-disc space-y-2.5 ps-5 text-xs leading-relaxed text-ink-2 sm:text-sm break-words">
               {data.behavior.map((key) => (
                 <li key={key}>{t(key)}</li>
               ))}
@@ -239,12 +239,14 @@ export function DemoDoc({ data, playground, examples, initialSection, className 
 
         {data.materials ? (
           <DocSection id="materials">
-            <p className="mb-4 max-w-3xl text-sm leading-relaxed text-ink-2">{t(data.materials.summaryKey)}</p>
+            <p className="mb-4 max-w-3xl text-sm leading-relaxed text-ink-2 break-words">
+              {t(data.materials.summaryKey)}
+            </p>
             <ul className="m-0 list-none space-y-3 p-0">
               {data.materials.items.map((item) => (
                 <li className="min-w-0 rounded-field border border-line bg-surface p-3.5" key={item.label}>
                   <span className="font-mono text-xs font-semibold text-ink">{item.label}</span>
-                  <p className="mt-1.5 text-xs leading-relaxed text-ink-2 sm:text-sm">{t(item.noteKey)}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-ink-2 sm:text-sm break-words">{t(item.noteKey)}</p>
                 </li>
               ))}
             </ul>
@@ -278,7 +280,7 @@ export function DemoDoc({ data, playground, examples, initialSection, className 
                     <a className="font-medium text-accent hover:underline" href={`#/${item.route}`}>
                       {item.label}
                     </a>
-                    <p className="mt-1 text-xs leading-relaxed text-ink-2 sm:text-sm">{t(item.noteKey)}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-ink-2 sm:text-sm break-words">{t(item.noteKey)}</p>
                   </li>
                 ))}
               </ul>

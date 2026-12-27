@@ -424,4 +424,70 @@ export const zhControls = {
   "demo.actions.buttonDocExMotionTitle": "按压与悬停反馈",
   "demo.actions.buttonDocExMotionWhy":
     "primary 悬停微抬并加深 shadow-pop 与缎面追光，按压时回到 active:translate-y-0 并叠加 scale-[0.975]；outline 与 field 不做抬升和追光，只靠底色/聚焦环与按压缩放。",
+  "demo.actions.switchDocWhen":
+    "当开关切换后立即生效的设置（偏好、实时过滤、功能开关）时使用 Switch。如果选项属于显式点击保存/确认后才提交的表单，优先用 Checkbox——或者让 Switch 绑定到受控草稿状态随表单提交。",
+  "demo.actions.switchDocConceptChecked":
+    "受控布尔值且无默认值：checked 驱动 aria-checked 与旋钮终点（开启 translate-x-5、关闭 translate-x-0），Switch 自身不保存开关内部状态。",
+  "demo.actions.switchDocConceptOnChange":
+    "回调签名为 (checked: boolean) => void，参数是下一个布尔值（!checked）而不是 DOM ChangeEvent。可直接接 React 状态更新函数，如 onChange={setChecked}。",
+  "demo.actions.switchDocConceptLabel":
+    "必填的无障碍字符串，同时写入轨道按钮的 aria-label 与 title。旋钮 span 为 aria-hidden，组件没有文字 children 插槽——可见行文字放在 Switch 外部。",
+  "demo.actions.switchDocConceptDisabled":
+    "原生 disabled 阻止切换（不触发 onChange）并关闭精细指针悬停放大规则，同时保持当前开关面色，透明度为 opacity-70。",
+  "demo.actions.switchDocPropChecked":
+    '受控开关值：映射到 role="switch" 上的 aria-checked={checked}、旋钮 translate-x-5（开）或 translate-x-0（关），以及轨道面色（开启为琥珀油墨章、关闭为内凹 surface-2）。',
+  "demo.actions.switchDocPropOnChange":
+    "布尔回调 (checked: boolean) => void，而不是 ChangeEvent 处理函数。类型上替换并省略了原生 onChange，因此写 (e) => e.target.checked 会在 TypeScript 中报错，因为 e 是布尔值。",
+  "demo.actions.switchDocPropLabel":
+    '在轨道按钮上设置 aria-label 与 title。保持简洁的设置名称（如 "Wi-Fi auto-join"、"Dark mode"）；若行内可见文字放在 Switch 旁边，传入一致文案（或通过原生 aria-labelledby 关联）。',
+  "demo.actions.switchDocPropDisabled":
+    "继承的原生按钮 disabled 属性（默认 undefined 即可用）。在轨道上加 disabled:cursor-default 和 disabled:opacity-70（经 cn 覆盖 bare 的 opacity-50），阻止点击切换并禁用悬停 1.06 放大。",
+  "demo.actions.switchDocInheritNative":
+    'SwitchProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onChange">：原生按钮属性（id、aria-*、data-*、form、name、tabIndex…）透传到内部 <Button variant="bare">。注意 {...rest} 位于内部 onClick 之后，若传原生 onClick 会覆盖内部切换点击逻辑——状态变更请优先使用 onChange。',
+  "demo.actions.switchDocInheritRef":
+    "SwitchProps 不声明 ref（它继承 ButtonHTMLAttributes 而非 RefAttributes，且 Switch 是普通函数组件而非 forwardRef）：传 <Switch ref={...}> 在 TypeScript 下属于多余属性错误（运行时展开虽会传下去，但类型不支持）。不含 ref 的原生按钮属性（id、aria-*、data-*、disabled、style、className）会经 {...rest} 透传到 Button 再到 <button>；需要 DOM 句柄时应在父级 ref 下查询 [role=switch]，或直接使用 Button。",
+  "demo.actions.switchDocInheritStyle":
+    '内联 style 默认为 { "--stamp-sheen": "0", ...style }：Switch 先把油墨章追光变量钉在静止 0，保证悬停不让轨道发亮，然后再合入调用者的 style 键。',
+  "demo.actions.switchDocInheritClass":
+    "className 通过 cn() 最后合到轨道上（在状态类与禁用类之后），宿主可用它调整外部布局而不破坏旋钮状态位移类。",
+  "demo.actions.switchDocBehRole":
+    '基于 <Button variant="bare" type="button" role="switch" aria-checked={checked}>：辅助技术播报为开/关切换开关（switch），而不是复选框或三态半选控件。',
+  "demo.actions.switchDocBehSpace":
+    "键盘激活依赖原生 <button> 语义：Tab 聚焦轨道，Space 与 Enter 触发原生按钮 click -> onChange(!checked)。组件不挂自定义 onKeyDown，聚焦时按 Space 不会触发页面滚动。",
+  "demo.actions.switchDocBehRtl":
+    '位移在 RTL 下是逻辑方向：关为 translate-x-0，开为 translate-x-5 加 rtl:-translate-x-5。LTR 中 20px 旋钮在 44px 轨道与 2px p-0.5 内边距内从左侧 dx≈2px 移到右侧 dx≈22px；dir="rtl" 下关从右侧（dx≈22px）起步，开逻辑向左行至 dx≈2px。',
+  "demo.actions.switchDocBehSpringStop":
+    "SWITCH_THUMB 位移使用 transition-transform dur-base ease-spring。弹簧在 22px 终点处带极小的受控过冲再稳定——真实浏览器采样实测在 LTR 与 RTL 下都大于 0.1px 且不超过 0.6px——随后精确停在 2px/22px 偏移，不引发布局位移。",
+  "demo.actions.switchDocBehStoneThumb":
+    "旋钮皮肤使用 bg-switch-thumb 与 shadow-switch-thumb（--switch-thumb 令牌）：浅色主题为象牙白 #fffefb，.dark 与 .black 双暗色主题统一为暖石灰 #857d6e。暗色/OLED 下亮度满足 关轨 < 旋钮 < 琥珀开轨（旋钮与关轨对比度 ≥2.5），并带内嵌顶部高光与接触阴影——抬起旋钮既不呈黑洞也不呈刺眼白盖。轨道颜色用令牌类实现，零 dark: 分叉。",
+  "demo.actions.switchDocBehStaticTrack":
+    '轨道只承载状态色、绝不追踪指针：开启加 ink-stamp bg-accent-strong shadow-card 并把 --stamp-sheen 钉在 "0"；关闭为 bg-surface-2 shadow-keycap-held ring-1 ring-inset ring-line。不运行 usePointerSheen——启用或禁用的 Switch 都不会排指针追踪 rAF，轨道颜色仅以 transition-colors dur-base 过渡。',
+  "demo.actions.switchDocBehScaleOnly":
+    '启用态精细指针悬停只放大旋钮本身：@media (hover: hover) and (pointer: fine) 规则给 .switch-knob 设置 CSS scale: 1.06。CSS scale 属性独立于 translate-x-* 位移，因此悬停绝不移动终点位置或抬起轨道。触屏、disabled 和 aria-disabled 状态保持 scale: 1；prefers-reduced-motion 与 <html data-motion="off"> 将 .switch-knob 钉在 scale: 1 !important，同时保留静态材质。',
+  "demo.actions.switchDocMatSummary":
+    "轨道负责表达开/关状态对比（静态琥珀缎面开轨 vs 内凹按键感关轨），而抬起的旋钮在浅色、暗色与 OLED 下保持一致的分层材质皮肤。",
+  "demo.actions.switchDocMatTrackOn":
+    "开启轨道组合 bg-accent-strong、ink-stamp 静态缎面层（悬停时 --stamp-sheen 保持 0）与 shadow-card——温润状态色但不发光。",
+  "demo.actions.switchDocMatTrackOff":
+    "关闭轨道使用内凹 bg-surface-2 配 shadow-keycap-held 接触阴影与 1px 内嵌 ring-line 边框——像嵌进纸面里的按键槽。",
+  "demo.actions.switchDocMatKnobNote":
+    "旋钮为 20px（size-5）圆片，使用 bg-switch-thumb + shadow-switch-thumb + ring-1 ring-inset ring-line/60；scale 与 translate 共用 transition-transform 弹簧时序。",
+  "demo.actions.switchDocMatCarrierNote":
+    'Switch 挂载在 <Button variant="bare">（type="button"）上，继承原生按钮聚焦与禁用语义，同时由 SWITCH_TRACK 提供精确的 h-6 w-11 几何。',
+  "demo.actions.switchDocMatFragmentNote":
+    "轨道与旋钮片段位于 src/styles/fragments.ts；.switch-track 与 .switch-knob 是稳定的样式钩子（供测试与 base.css 悬停 scale 规则使用），不是状态数据属性。",
+  "demo.actions.switchDocRelCheckbox": "多选列表或随表单显式提交的选择用 Checkbox，而不是即时生效的偏好切换。",
+  "demo.actions.switchDocRelSegmented": "2–5 个有名称的互斥模式（非二元开/关）用 Segmented 单选组比排多个开关更清晰。",
+  "demo.actions.switchDocRelSelect": "当可选项超过几个、需要从紧凑触发器中选择时，Select 的列表优于排布一串开关。",
+  "demo.actions.switchDocRelButton":
+    'Switch 自身基于 Button variant="bare"；执行命令或提交表单的动作请用 Button 而非开关。',
+  "demo.actions.switchDocExRowTitle": "带可见文字的设置行",
+  "demo.actions.switchDocExRowWhy":
+    "Switch 自身没有可见文字子节点：在轨道旁放标题加说明双行文字块，并向 label 传入一致措辞，使行上下文与无障碍名称一致。",
+  "demo.actions.switchDocExStatesTitle": "开/关与禁用状态",
+  "demo.actions.switchDocExStatesWhy":
+    "受控启用开关通过 onChange={setState} 切换；禁用开关保持当前面色与 aria-checked、透明度为 opacity-70，原生 disabled 同时阻止切换和悬停放大。",
+  "demo.actions.switchDocExApplyTitle": "即时生效与表单提交",
+  "demo.actions.switchDocExApplyWhy":
+    "上方开关在 onChange 中立即提交生效；下方开关只更新表单草稿状态，直到提交按钮在 onSubmit 中提交——同一个 Switch 组件，不同的状态边界。",
 } satisfies Partial<Record<StringKey, string>>;

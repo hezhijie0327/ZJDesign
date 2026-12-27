@@ -31,6 +31,8 @@ import { buttonDocData } from "./docs/buttonDocData.ts";
 import { buttonExamples } from "./docs/buttonExamples.tsx";
 import { iconButtonDocData } from "./docs/iconButtonDocData.ts";
 import { iconButtonExamples } from "./docs/iconButtonExamples.tsx";
+import { switchDocData } from "./docs/switchDocData.ts";
+import { switchExamples } from "./docs/switchExamples.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 const BUTTON_VARIANTS: readonly ButtonVariant[] = ["primary", "outline", "ghost", "danger", "bare", "field"];
@@ -647,41 +649,47 @@ export function SwitchDemo() {
   const [offMatrix, setOffMatrix] = useState(false);
   const [onMatrix, setOnMatrix] = useState(true);
   return (
-    <DemoCard className="space-y-5">
-      <DemoRow label={t("demo.actions.switchLabel")}>
-        <Switch checked={on} label={t("demo.actions.switchLabel")} onChange={setOn} />
-      </DemoRow>
-      <DemoRow label={t("demo.actions.switchMatrixLabel")}>
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-          <Switch
-            checked={offMatrix}
-            data-switch-state="off"
-            label={t("demo.actions.switchOffLabel")}
-            onChange={setOffMatrix}
-          />
-          <Switch
-            checked={onMatrix}
-            data-switch-state="on"
-            label={t("demo.actions.switchOnLabel")}
-            onChange={setOnMatrix}
-          />
-          <Switch
-            checked={false}
-            data-switch-state="disabled-off"
-            disabled
-            label={t("demo.actions.switchOff")}
-            onChange={() => {}}
-          />
-          <Switch
-            checked={true}
-            data-switch-state="disabled-on"
-            disabled
-            label={t("demo.actions.switchOn")}
-            onChange={() => {}}
-          />
-        </div>
-      </DemoRow>
-    </DemoCard>
+    <DemoDoc
+      data={switchDocData}
+      examples={switchExamples}
+      playground={
+        <DemoCard className="space-y-5">
+          <DemoRow label={t("demo.actions.switchLabel")}>
+            <Switch checked={on} label={t("demo.actions.switchLabel")} onChange={setOn} />
+          </DemoRow>
+          <DemoRow label={t("demo.actions.switchMatrixLabel")}>
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+              <Switch
+                checked={offMatrix}
+                data-switch-state="off"
+                label={t("demo.actions.switchOffLabel")}
+                onChange={setOffMatrix}
+              />
+              <Switch
+                checked={onMatrix}
+                data-switch-state="on"
+                label={t("demo.actions.switchOnLabel")}
+                onChange={setOnMatrix}
+              />
+              <Switch
+                checked={false}
+                data-switch-state="disabled-off"
+                disabled
+                label={t("demo.actions.switchOff")}
+                onChange={() => {}}
+              />
+              <Switch
+                checked={true}
+                data-switch-state="disabled-on"
+                disabled
+                label={t("demo.actions.switchOn")}
+                onChange={() => {}}
+              />
+            </div>
+          </DemoRow>
+        </DemoCard>
+      }
+    />
   );
 }
 
