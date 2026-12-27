@@ -309,9 +309,15 @@ const TAG_STATES_CODE = buildModule(
   [],
   [
     '<div className="grid w-full min-w-0 gap-4 md:grid-cols-3">',
+    '<div className="min-w-0">',
     '<TagGraphCard graph={null} onSelectTag={() => undefined} title="Loading graph" />',
+    "</div>",
+    '<div className="min-w-0">',
     '<TagGraphCard graph={{ nodes: [], edges: [] }} onSelectTag={() => undefined} title="Empty graph" />',
+    "</div>",
+    '<div className="min-w-0">',
     '<TagGraphCard error graph={null} onSelectTag={() => undefined} title="Error graph" />',
+    "</div>",
     "</div>",
   ],
 );
@@ -460,9 +466,15 @@ export const tagGraphDocExamples: readonly DemoDocExample[] = [
     "demo.docsD.tag.exStatesWhy",
     TAG_STATES_CODE,
     <div className="grid w-full min-w-0 gap-4 md:grid-cols-3">
-      <TagGraphCard graph={null} onSelectTag={() => undefined} title="Loading graph" />
-      <TagGraphCard graph={{ nodes: [], edges: [] }} onSelectTag={() => undefined} title="Empty graph" />
-      <TagGraphCard error graph={null} onSelectTag={() => undefined} title="Error graph" />
+      <div className="min-w-0">
+        <TagGraphCard graph={null} onSelectTag={() => undefined} title="Loading graph" />
+      </div>
+      <div className="min-w-0">
+        <TagGraphCard graph={{ nodes: [], edges: [] }} onSelectTag={() => undefined} title="Empty graph" />
+      </div>
+      <div className="min-w-0">
+        <TagGraphCard error graph={null} onSelectTag={() => undefined} title="Error graph" />
+      </div>
     </div>,
   ),
 ];

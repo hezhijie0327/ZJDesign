@@ -247,7 +247,7 @@ export function PolaroidShowcaseDemo() {
         <SectionHeading className="mt-0" eyebrow="02" title={t("demo.scenes.receiptGroupTitle")} />
         <DemoCard className="space-y-6">
           <div className="grid items-start gap-8 sm:grid-cols-2">
-            <div className="flex flex-col items-center gap-4">
+            <div className="flex min-w-0 flex-col items-center gap-4">
               <div className="w-full max-w-sm">
                 <ReceiptCard
                   className="w-full"
@@ -262,7 +262,7 @@ export function PolaroidShowcaseDemo() {
               <p className={cn(META, "text-center")}>{t("demo.scenes.receiptCapBare")}</p>
             </div>
 
-            <div className="flex flex-col items-center gap-4">
+            <div className="flex min-w-0 flex-col items-center gap-4">
               <div className="w-full max-w-sm">
                 <ReceiptCard
                   className="w-full"
