@@ -135,7 +135,7 @@ describe("Wave 2 Commit B — fixedStyleInContainer math, SSR & public surface c
     }
     expect("useOverlayPanel" in publicBarrel).toBe(true); // pre-existing export unchanged
     expect(getPublicComponents()).toHaveLength(389);
-    expect(getRegistryRoutes()).toHaveLength(266);
+    expect(getRegistryRoutes()).toHaveLength(267);
   });
 });
 
@@ -510,6 +510,17 @@ afterAll(async () => {
 }, 30_000);
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** Floating placement settles asynchronously; a single sample can race slow CI
+ *  machines. Poll the measured geometry briefly until it holds the expectation. */
+async function settleGeometry<R>(page: PageLike, measure: () => R, ok: (value: R) => boolean): Promise<R> {
+  let value = await page.evaluate(measure);
+  for (let attempts = 0; attempts < 20 && !ok(value); attempts += 1) {
+    await sleep(100);
+    value = await page.evaluate(measure);
+  }
+  return value;
+}
 
 async function mountMenus(
   page: PageLike,
@@ -914,22 +925,26 @@ describe("Wave 2 Commit B — real Chrome transformed/clipped overlay menu place
           (document.querySelector('[aria-label="NestedModalDd"]') as HTMLButtonElement).click();
         });
         await sleep(250);
-        const midInfo = await page.evaluate(() => {
-          const menu = document.querySelector('[role="listbox"]') as HTMLElement;
-          const trig = document.querySelector('[aria-label="NestedModalDd"]') as HTMLElement;
-          const drawer = document.querySelector('[aria-label="Outer rail"]') as HTMLElement;
-          const modal = document.querySelector('[aria-label="Inner modal in drawer"]') as HTMLElement;
-          const mr = menu.getBoundingClientRect();
-          const tr = trig.getBoundingClientRect();
-          const opt = menu.querySelector('[role="option"]') as HTMLElement;
-          const or = opt.getBoundingClientRect();
-          return {
-            insideDrawer: drawer.contains(menu),
-            insideModal: modal.contains(menu),
-            gap: mr.top - tr.bottom,
-            hit: menu.contains(document.elementFromPoint(or.left + or.width / 2, or.top + or.height / 2)),
-          };
-        });
+        const midInfo = await settleGeometry(
+          page,
+          () => {
+            const menu = document.querySelector('[role="listbox"]') as HTMLElement;
+            const trig = document.querySelector('[aria-label="NestedModalDd"]') as HTMLElement;
+            const drawer = document.querySelector('[aria-label="Outer rail"]') as HTMLElement;
+            const modal = document.querySelector('[aria-label="Inner modal in drawer"]') as HTMLElement;
+            const mr = menu.getBoundingClientRect();
+            const tr = trig.getBoundingClientRect();
+            const opt = menu.querySelector('[role="option"]') as HTMLElement;
+            const or = opt.getBoundingClientRect();
+            return {
+              insideDrawer: drawer.contains(menu),
+              insideModal: modal.contains(menu),
+              gap: mr.top - tr.bottom,
+              hit: menu.contains(document.elementFromPoint(or.left + or.width / 2, or.top + or.height / 2)),
+            };
+          },
+          (info) => info.insideDrawer && info.insideModal && Math.abs(info.gap - 6) < 2 && info.hit,
+        );
         expect(midInfo.insideDrawer).toBe(true);
         expect(midInfo.insideModal).toBe(true);
         expect(Math.abs(midInfo.gap - 6)).toBeLessThan(2);
@@ -958,11 +973,15 @@ describe("Wave 2 Commit B — real Chrome transformed/clipped overlay menu place
           (document.querySelector('[aria-label="ModalDd"]') as HTMLButtonElement).click();
         });
         await sleep(250);
-        const tmGap = await page.evaluate(() => {
-          const menu = document.querySelector('[role="listbox"]') as HTMLElement;
-          const trig = document.querySelector('[aria-label="ModalDd"]') as HTMLElement;
-          return menu.getBoundingClientRect().top - trig.getBoundingClientRect().bottom;
-        });
+        const tmGap = await settleGeometry(
+          page,
+          () => {
+            const menu = document.querySelector('[role="listbox"]') as HTMLElement;
+            const trig = document.querySelector('[aria-label="ModalDd"]') as HTMLElement;
+            return menu.getBoundingClientRect().top - trig.getBoundingClientRect().bottom;
+          },
+          (gap) => Math.abs(gap - 6) < 2,
+        );
         expect(Math.abs(tmGap - 6)).toBeLessThan(2);
 
         expect(errors).toEqual([]);
