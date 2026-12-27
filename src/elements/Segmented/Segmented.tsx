@@ -23,9 +23,12 @@ export interface SegmentedProps<T extends string | number> {
  *  Each option transitions in place (`flex-wrap` rows never fly a shared pill
  *  diagonally across wrapped rows). Bounded size-aware semantic tray radius
  *  (`rounded-field` 10.5px on md `p-1` 4px inset; `rounded-md` 6.5px on sm `p-0.5`
- *  2px inset) always physically contains the rounded-full option pills with
- *  >= padding clearance on 1-, 2- or multi-row trays (`cn` local override leaves
- *  exported `SEGMENT` fragment string untouched). */
+ *  2px inset) pairs concentrically with bounded option radii on selected AND
+ *  idle/hover faces (`rounded-md` 6.5px on md = 10.5 − 4; exact
+ *  `calc(var(--radius-md) - 2px)` = 4.5px on sm = 6.5 − 2, coincident arc centers)
+ *  so inner and outer curves read as one concentric material family while
+ *  multi-row trays keep >= padding clearance (`cn` local overrides leave exported
+ *  `SEGMENT` / `SEGMENT_ITEM*` fragment strings untouched). */
 export function Segmented<T extends string | number>({
   value,
   options,
@@ -86,7 +89,7 @@ export function Segmented<T extends string | number>({
             className={cn(
               selected ? cn(SEGMENT_ITEM_ON, "ink-stamp shadow-card") : SEGMENT_ITEM_OFF,
               "transition-[background-color,color,box-shadow] dur-fast ease-standard",
-              size === "sm" && "h-6 px-2.5",
+              size === "sm" ? "h-6 rounded-[calc(var(--radius-md)-2px)] px-2.5" : "rounded-md",
             )}
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => onOptionKeyDown(event, index)}

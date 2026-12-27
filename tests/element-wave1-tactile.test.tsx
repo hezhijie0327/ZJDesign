@@ -1271,7 +1271,7 @@ describe("real-browser tactile computed styles, motion & RTL geometry", () => {
 /* ── REVISE blockers: bounded Segmented tray radius & single Slider focus indicator ── */
 
 describe("REVISE blocker 1 & 2 durable contracts", () => {
-  it("Segmented overrides tray radius via local cn() (md rounded-field, sm rounded-md) while pills stay rounded-full and SEGMENT export unchanged", () => {
+  it("Segmented overrides tray & concentric option radii via local cn() (md rounded-field/rounded-md, sm rounded-md/calc(--radius-md - 2px)) with no rounded-full options and unchanged exports", () => {
     const opts = [
       { value: "a", label: "Alpha" },
       { value: "b", label: "Beta" },
@@ -1283,8 +1283,11 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
     expect(mdGroup.classList.contains("rounded-md")).toBe(false);
     expect(mdGroup.classList.contains("p-1")).toBe(true);
     expect(mdGroup.classList.contains("flex-wrap")).toBe(true);
+    for (const opt of mdGroup.querySelectorAll('[role="radio"]')) {
+      expect(opt.classList.contains("rounded-md")).toBe(true);
+      expect(opt.classList.contains("rounded-full")).toBe(false);
+    }
     const selMd = mdGroup.querySelector('[role="radio"]') as HTMLElement;
-    expect(selMd.classList.contains("rounded-full")).toBe(true);
     expect(selMd.classList.contains("ink-stamp")).toBe(true);
 
     rerender(<Segmented value="a" size="sm" options={opts} onChange={() => {}} label="g" />);
@@ -1293,8 +1296,10 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
     expect(smGroup.classList.contains("rounded-full")).toBe(false);
     expect(smGroup.classList.contains("rounded-field")).toBe(false);
     expect(smGroup.classList.contains("p-0.5")).toBe(true);
-    const selSm = smGroup.querySelector('[role="radio"]') as HTMLElement;
-    expect(selSm.classList.contains("rounded-full")).toBe(true);
+    for (const opt of smGroup.querySelectorAll('[role="radio"]')) {
+      expect(opt.classList.contains("rounded-[calc(var(--radius-md)-2px)]")).toBe(true);
+      expect(opt.classList.contains("rounded-full")).toBe(false);
+    }
 
     rerender(<Segmented value="a" options={opts} onChange={() => {}} label="g" className="rounded-card" />);
     const overrideGroup = container.querySelector('[role="radiogroup"]') as HTMLElement;
@@ -1302,6 +1307,7 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
     expect(overrideGroup.classList.contains("rounded-field")).toBe(false);
 
     expect(fragments.SEGMENT).toContain("rounded-full");
+    expect(fragments.SEGMENT_ITEM).toContain("rounded-full");
   });
 
   it("base.css suppresses range host :focus-visible outline while retaining enabled thumb focus ring rules", () => {
@@ -1438,6 +1444,14 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
                   trayBgColor: tcs.backgroundColor,
                 };
               });
+              // Isolate tray background paint from the selected pill's soft drop-shadow halo in the narrow inset band
+              await trayHandle.evaluate((tray) => {
+                for (const o of tray.querySelectorAll<HTMLElement>('[role="radio"]')) {
+                  o.style.transition = "none";
+                  o.style.boxShadow = "none";
+                }
+              });
+              await sleep(60);
               const b64 = (await trayHandle.screenshot({ encoding: "base64" })) as string;
               const paintedCornersOk = await page.evaluate(
                 async (imgData, W, H, R, bgCss) => {
@@ -1458,8 +1472,9 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
                   const bg = [...sctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
                   const scaleX = im.width / W,
                     scaleY = im.height / H;
-                  // Point 1.2px inside tray arc along 45deg diagonal, outside option arc
-                  const off = R - (R - 1.2) * Math.SQRT1_2;
+                  // Midpoint of concentric band between option arc and tray arc along 45deg diagonal
+                  const pad = R > 8 ? 4 : 2;
+                  const off = R - (R - pad / 2) * Math.SQRT1_2;
                   const pts = [
                     [off, off],
                     [W - off, off],
