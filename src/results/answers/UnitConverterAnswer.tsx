@@ -10,14 +10,15 @@
 import { ArrowLeftRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { CopyButton } from "../../elements/CopyButton/CopyButton.tsx";
 import type { DropdownOption } from "../../elements/Dropdown/Dropdown.tsx";
 import { Dropdown } from "../../elements/Dropdown/Dropdown.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
-import { CopyValueRow } from "../CopyValueRow.tsx";
+import { COPY_REVEAL } from "../CopyValueRow.tsx";
 
 import type { DirectAnswerData, UnitEntry } from "../types.ts";
-import { ANSWER_CELL, ANSWER_SIZE_SPECS, answerSizeTier } from "./answerStyles.ts";
+import { ANSWER_CELL } from "./answerStyles.ts";
 
 type UnitConversionData = Extract<DirectAnswerData, { kind: "unit_conversion" }>;
 
@@ -72,7 +73,6 @@ function parseValue(raw: string): number | null {
 
 export function UnitConverterAnswer({ data, compact = false }: { data: UnitConversionData; compact?: boolean }) {
   const t = useZjT();
-  const spec = ANSWER_SIZE_SPECS[answerSizeTier("unit_conversion", compact)];
   const units = useMemo<UnitEntry[]>(
     () => [...(data.units ?? [])].sort((a, b) => a.symbol.localeCompare(b.symbol)),
     [data.units],
@@ -106,18 +106,20 @@ export function UnitConverterAnswer({ data, compact = false }: { data: UnitConve
   // frame; the negative margin lines the trigger up with the value below it
   const unitTrigger = "-ms-2 px-2 text-control font-medium text-ink hover:text-accent";
   const panelClass = cn(ANSWER_CELL, "min-w-0");
-  const valueClass = cn("h-9 truncate text-end font-semibold leading-9 tabular-nums text-ink", spec.unitValue);
+  // text-lg keeps 6.213712 (~88px) inside a true 320px full card's ~91px stacked
+  // inner panel width (text-xl exceeds it even on a dedicated row).
+  const valueClass = "h-9 truncate text-end text-lg font-semibold leading-9 tabular-nums text-ink";
   const rateNoteClass = "mt-2 truncate border-t border-line pt-2 text-xs text-ink-3";
 
   // the Answers list wrapper (or DirectAnswerCard) already draws the accent
   // card — render only the twin panels, no container of our own (a nested
-  // shell reads as rings). Unit label and value share ONE baseline row (never
-  // opposite diagonal corners with a dead middle); value stays single-line.
+  // shell reads as rings). Unit label and value share ONE baseline row when
+  // space allows and wrap onto a full value row before starving the value.
   return (
     <div className="flex min-h-0 flex-1 flex-col justify-center">
       <div className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-2">
         <div className={panelClass}>
-          <div className="flex min-w-0 flex-nowrap items-baseline gap-2">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
             <Dropdown
               align="start"
               ariaLabel={t("unit_from")}
@@ -132,7 +134,7 @@ export function UnitConverterAnswer({ data, compact = false }: { data: UnitConve
               aria-label={t("unit_value")}
               className={cn(
                 valueClass,
-                "w-full min-w-0 flex-1 rounded-md bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-accent/35",
+                "min-w-0 flex-1 basis-18 rounded-md bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-accent/35",
               )}
               dir="ltr"
               type="text"
@@ -156,7 +158,7 @@ export function UnitConverterAnswer({ data, compact = false }: { data: UnitConve
           </IconButton>
         </div>
         <div className={panelClass}>
-          <div className="flex min-w-0 flex-nowrap items-baseline gap-2">
+          <div className="group flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
             <Dropdown
               align="start"
               ariaLabel={t("unit_to")}
@@ -167,13 +169,21 @@ export function UnitConverterAnswer({ data, compact = false }: { data: UnitConve
               value={toUnit}
               variant="bare"
             />
-            <div className="min-w-0 flex-1">
-              <CopyValueRow value={converted === null ? "" : formatValue(converted)} toastText={t("copied")}>
-                <p className={valueClass} dir="ltr" title={converted === null ? undefined : formatValue(converted)}>
-                  {converted === null ? "–" : formatValue(converted, compact ? 4 : 6)}
-                </p>
-              </CopyValueRow>
-            </div>
+            {/* CopyButton orders before value in wrap order so a wrapped value owns its full row (no 3rd line); inline flex order keeps unit first and value growing into free space >= basis. */}
+            <p
+              className={cn(valueClass, "order-2 min-w-0 flex-1", compact ? "basis-18" : "basis-24")}
+              dir="ltr"
+              title={converted === null ? undefined : formatValue(converted)}
+            >
+              {converted === null ? "–" : formatValue(converted, compact ? 4 : 6)}
+            </p>
+            <CopyButton
+              className={cn(COPY_REVEAL, "order-1 ms-auto shrink-0 self-center")}
+              feedback="toast"
+              size="sm"
+              toastText={t("copied")}
+              value={converted === null ? "" : formatValue(converted)}
+            />
           </div>
           {compact ? null : (
             <p className={rateNoteClass} dir="ltr">

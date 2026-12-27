@@ -157,7 +157,7 @@ describe("wave 2A: CallResults grid, unit converter, ledger items and Citation",
     expect(direct.container.firstElementChild?.className).toContain("auto-fill");
   });
 
-  it("UnitConverterAnswer aligns label and value in one nowrap baseline row and keeps live math", () => {
+  it("UnitConverterAnswer wraps value slots with flex-wrap + basis/min-w-0 before starving and keeps live math", () => {
     const data = {
       kind: "unit_conversion" as const,
       from_value: "10",
@@ -166,17 +166,39 @@ describe("wave 2A: CallResults grid, unit converter, ledger items and Citation",
       to_unit: "mi",
       units: [
         { symbol: "km", to_si: 1000 },
-        { symbol: "mi", to_si: 1609.34 },
+        { symbol: "mi", to_si: 1609.344 },
       ],
     };
     const { container } = render(withEn(<UnitConverterAnswer data={data} />));
     const input = container.querySelector('input[inputmode="decimal"]') as HTMLInputElement;
     expect(input).not.toBeNull();
     expect(input.type).toBe("text");
+    expect(input.getAttribute("inputmode")).toBe("decimal");
+    expect(input.dir).toBe("ltr");
     expect(input.className).not.toContain("mt-2");
     const row = input.parentElement as HTMLElement;
     expect(row.classList.contains("items-baseline")).toBe(true);
-    expect(row.classList.contains("flex-nowrap")).toBe(true);
+    expect(row.classList.contains("flex-wrap")).toBe(true);
+    expect(row.classList.contains("flex-nowrap")).toBe(false);
+    expect(input.classList.contains("basis-18")).toBe(true);
+    expect(input.classList.contains("min-w-0")).toBe(true);
+    expect(input.classList.contains("flex-1")).toBe(true);
+
+    const initialResult = Array.from(container.querySelectorAll("p")).find(
+      (p) => p.getAttribute("dir") === "ltr" && p.textContent === "6.213712",
+    ) as HTMLElement;
+    expect(initialResult).toBeTruthy();
+    expect(initialResult.classList.contains("flex-1")).toBe(true);
+    expect(initialResult.classList.contains("min-w-0")).toBe(true);
+    expect(initialResult.classList.contains("basis-24")).toBe(true);
+    expect(initialResult.title).toBe("6.2137119224"); // full-precision copy/title contract unchanged
+    const toRow = initialResult.parentElement as HTMLElement;
+    expect(toRow.classList.contains("flex-wrap")).toBe(true);
+    const copyBtn = toRow.querySelector('button[aria-label="Copy"]') as HTMLButtonElement;
+    expect(copyBtn).not.toBeNull();
+    expect(copyBtn.disabled).toBe(false);
+    expect(copyBtn.classList.contains("shrink-0")).toBe(true);
+
     const combo = row.querySelector('[role="combobox"]') as HTMLElement;
     expect(combo).not.toBeNull();
     expect(row.contains(combo)).toBe(true);
@@ -395,12 +417,22 @@ interface PageLike {
   waitForSelector(selector: string, opts?: { timeout?: number }): Promise<unknown>;
   close(): Promise<void>;
   evaluate<R, A extends unknown[]>(fn: string | ((...args: A) => R | Promise<R>), ...args: A): Promise<R>;
-  screenshot(opts?: { path?: string }): Promise<unknown>;
+  screenshot(opts?: {
+    path?: string;
+    clip?: { x: number; y: number; width: number; height: number };
+    captureBeyondViewport?: boolean;
+  }): Promise<unknown>;
   mouse: {
     move(x: number, y: number, opts?: { steps?: number }): Promise<void>;
     click(x: number, y: number): Promise<void>;
   };
   keyboard: { type(text: string): Promise<void>; press(key: string): Promise<void> };
+  createCDPSession(): Promise<{ send(method: string, params?: Record<string, unknown>): Promise<unknown> }>;
+  $(selector: string): Promise<{
+    evaluate<R>(fn: (el: Element) => R): Promise<R>;
+    screenshot(opts?: { path?: string }): Promise<unknown>;
+    dispose(): Promise<void>;
+  } | null>;
   waitForFunction(
     fn: string | ((...args: never[]) => unknown),
     opts?: { timeout?: number },
@@ -435,6 +467,289 @@ function findBrowserExecutable(): string | null {
 }
 
 const browserPath = findBrowserExecutable();
+
+interface UnitFromGeom {
+  value: string;
+  dir: string;
+  type: string;
+  inputMode: string | null;
+  inputW: number;
+  inputH: number;
+  inputClientW: number;
+  inputScrollW: number;
+  comboW: number;
+  overlapWithCombo: boolean;
+  inline: boolean;
+  centerDelta: number;
+  stackGap: number;
+  valueLeftVsComboRight: number;
+  inputInsidePanel: boolean;
+  panelInsideShell: boolean;
+}
+
+interface UnitToGeom {
+  text: string;
+  title: string | null;
+  pW: number;
+  pClientW: number;
+  pScrollW: number;
+  rangeTextW: number;
+  baselineDelta: number | null;
+  inline: boolean;
+  stackGap: number;
+  valueLeftVsComboRight: number;
+  overlapWithCombo: boolean;
+  overlapWithCopy: boolean;
+  overlapComboCopy: boolean;
+  pInsidePanel: boolean;
+  copyW: number;
+  copyH: number;
+  copyDisabled: boolean;
+  copyInsidePanel: boolean;
+  panelInsideShell: boolean;
+}
+
+interface UnitCaseGeom {
+  id: string;
+  inputIndex: number;
+  containerW: number;
+  expectedCompact: boolean;
+  expectedText: string | null;
+  shellH: number | null;
+  hasFixedShell: boolean;
+  from: UnitFromGeom;
+  to: UnitToGeom;
+}
+
+function collectUnitGeometry(
+  scopeSelector: string,
+  shellSelector: string,
+): { pageOverflowX: boolean; cases: UnitCaseGeom[] } {
+  const overlaps = (a: DOMRect, b: DOMRect) =>
+    !(a.right <= b.left + 0.5 || a.left >= b.right - 0.5 || a.bottom <= b.top + 0.5 || a.top >= b.bottom - 0.5);
+  const textBottom = (el: HTMLElement): number | null => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let n = walker.nextNode();
+    while (n && !n.textContent?.trim()) n = walker.nextNode();
+    if (!n) return null;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    const rects = Array.from(range.getClientRects());
+    return rects.length ? Math.max(...rects.map((r) => r.bottom)) : null;
+  };
+
+  const scopes = Array.from(document.querySelectorAll<HTMLElement>(scopeSelector)).filter((el) =>
+    Boolean(el.querySelector('input[inputmode="decimal"]')),
+  );
+  const allInputs = Array.from(document.querySelectorAll<HTMLInputElement>('input[inputmode="decimal"]'));
+  const seen = new Set<HTMLInputElement>();
+  const cases: UnitCaseGeom[] = [];
+  const pageOverflowX = document.documentElement.scrollWidth > window.innerWidth;
+
+  for (const scope of scopes) {
+    for (const input of Array.from(scope.querySelectorAll<HTMLInputElement>('input[inputmode="decimal"]'))) {
+      if (seen.has(input)) continue;
+      seen.add(input);
+      const ir = input.getBoundingClientRect();
+      const scopeR = scope.getBoundingClientRect();
+      if (scopeR.width <= 0 || scopeR.width > window.innerWidth + 0.5 || ir.width <= 0) continue;
+
+      const fromRow = input.parentElement as HTMLElement;
+      const fromCombo = fromRow.querySelector<HTMLElement>('[role="combobox"]')!;
+      const cr = fromCombo.getBoundingClientRect();
+      const fromPanel = fromRow.parentElement as HTMLElement;
+      const fpr = fromPanel.getBoundingClientRect();
+
+      // Locate this converter's outer twin grid (first ancestor containing a converted <p>) then its result <p>
+      let twin: HTMLElement = fromRow;
+      while (twin.parentElement && !twin.querySelector('p[dir="ltr"].font-semibold')) {
+        twin = twin.parentElement;
+      }
+      const gridRoot = twin.querySelector('p[dir="ltr"].font-semibold') ? twin : fromPanel.parentElement!;
+      const toP = Array.from(gridRoot.querySelectorAll<HTMLElement>('p[dir="ltr"].font-semibold')).find(
+        (p) => !fromPanel.contains(p),
+      )!;
+      let toRow: HTMLElement = toP.parentElement!;
+      while (toRow && !toRow.querySelector('[role="combobox"]')) toRow = toRow.parentElement!;
+      const toCombo = toRow.querySelector<HTMLElement>('[role="combobox"]')!;
+      const tcr = toCombo.getBoundingClientRect();
+      const toPanel = toRow.parentElement as HTMLElement;
+      const tpr = toPanel.getBoundingClientRect();
+      const pr = toP.getBoundingClientRect();
+
+      const copyBtn = Array.from(toRow.children).find(
+        (el) => el.tagName === "BUTTON" && el.getAttribute("role") !== "combobox",
+      ) as HTMLButtonElement | undefined;
+      const cpr = copyBtn ? copyBtn.getBoundingClientRect() : new DOMRect(0, 0, 0, 0);
+
+      const range = document.createRange();
+      range.selectNodeContents(toP);
+      const rangeRects = Array.from(range.getClientRects()).filter((r) => r.width > 0);
+      const rangeTextW = rangeRects.length ? Math.max(...rangeRects.map((r) => r.width)) : 0;
+
+      const shellEl = (input.closest(shellSelector) ?? input.closest("[data-unit-case]")) as HTMLElement | null;
+      const shellR = shellEl ? shellEl.getBoundingClientRect() : null;
+      const hasFixedShell = Boolean(
+        shellEl && (shellEl.hasAttribute("data-direct-answer") || shellEl.hasAttribute("data-ai-source")),
+      );
+      const fromInline = ir.top < cr.bottom - 4 && cr.top < ir.bottom;
+      const toInline = pr.top < tcr.bottom - 4 && tcr.top < pr.bottom;
+      const caseHost = input.closest<HTMLElement>("[data-unit-case]") ?? scope;
+      const expectedCompact =
+        caseHost.getAttribute("data-expected-compact") === "1" ||
+        (!caseHost.hasAttribute("data-expected-compact") && Boolean(shellR && Math.abs(shellR.height - 176) < 1.5));
+
+      cases.push({
+        id: caseHost.getAttribute("data-unit-case") ?? `live-${cases.length}`,
+        inputIndex: allInputs.indexOf(input),
+        containerW: +scopeR.width.toFixed(1),
+        expectedCompact,
+        expectedText: expectedCompact ? "6.2137" : "6.213712",
+        shellH: hasFixedShell && shellR ? +shellR.height.toFixed(1) : null,
+        hasFixedShell,
+        from: {
+          value: input.value,
+          dir: input.dir,
+          type: input.type,
+          inputMode: input.getAttribute("inputmode"),
+          inputW: +ir.width.toFixed(1),
+          inputH: +ir.height.toFixed(1),
+          inputClientW: input.clientWidth,
+          inputScrollW: input.scrollWidth,
+          comboW: +cr.width.toFixed(1),
+          overlapWithCombo: overlaps(ir, cr),
+          inline: fromInline,
+          centerDelta: Math.abs(ir.top + ir.height / 2 - (cr.top + cr.height / 2)),
+          stackGap: +(ir.top - cr.bottom).toFixed(1),
+          valueLeftVsComboRight: +(ir.left - cr.right).toFixed(1),
+          inputInsidePanel: ir.left >= fpr.left - 0.5 && ir.right <= fpr.right + 0.5,
+          panelInsideShell: !shellR || (fpr.bottom <= shellR.bottom + 0.5 && fpr.top >= shellR.top - 0.5),
+        },
+        to: {
+          text: (toP.textContent ?? "").trim(),
+          title: toP.getAttribute("title"),
+          pW: +pr.width.toFixed(1),
+          pClientW: toP.clientWidth,
+          pScrollW: toP.scrollWidth,
+          rangeTextW: +rangeTextW.toFixed(1),
+          baselineDelta:
+            textBottom(toP) !== null && textBottom(toCombo) !== null
+              ? +(textBottom(toP)! - textBottom(toCombo)!).toFixed(2)
+              : null,
+          inline: toInline,
+          stackGap: +(pr.top - tcr.bottom).toFixed(1),
+          valueLeftVsComboRight: +(pr.left - tcr.right).toFixed(1),
+          overlapWithCombo: overlaps(pr, tcr),
+          overlapWithCopy: copyBtn ? overlaps(pr, cpr) : false,
+          overlapComboCopy: copyBtn ? overlaps(tcr, cpr) : false,
+          pInsidePanel: pr.left >= tpr.left - 0.5 && pr.right <= tpr.right + 0.5,
+          copyW: copyBtn ? +cpr.width.toFixed(1) : 0,
+          copyH: copyBtn ? +cpr.height.toFixed(1) : 0,
+          copyDisabled: copyBtn ? copyBtn.disabled : true,
+          copyInsidePanel:
+            !copyBtn ||
+            (cpr.left >= tpr.left - 0.5 &&
+              cpr.right <= tpr.right + 0.5 &&
+              cpr.top >= tpr.top - 0.5 &&
+              cpr.bottom <= tpr.bottom + 0.5),
+          panelInsideShell: !shellR || (tpr.bottom <= shellR.bottom + 0.5 && tpr.top >= shellR.top - 0.5),
+        },
+      });
+    }
+  }
+  return { pageOverflowX, cases };
+}
+
+async function openUnitBenchPage(tier: "light" | "dark" | "black", width: number) {
+  const page = await sharedBrowser!.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (e: unknown) => errors.push(String(e)));
+  page.on("console", (m: unknown) => {
+    const msg = m as { type(): string; text(): string };
+    if (msg.type() === "error") errors.push(`console.error: ${msg.text()}`);
+  });
+  await page.setViewport({ width, height: width < 500 ? 920 : 980, deviceScaleFactor: 1 });
+  await page.goto(`${baseUrl}/__wave2a-harness.html?unitOnly=1`, { waitUntil: "networkidle0" });
+  await page.waitForFunction(
+    () => typeof (window as unknown as Record<string, unknown>).__mountHarness === "function",
+    { timeout: 20000 },
+  );
+  await page.evaluate(async (t) => {
+    const html = document.documentElement;
+    html.classList.remove("dark", "black");
+    if (t === "dark") html.classList.add("dark");
+    if (t === "black") html.classList.add("dark", "black");
+    html.setAttribute("data-theme-mode", t);
+    document.body.style.margin = "0";
+    await (window as unknown as { __mountHarness(el: HTMLElement): void }).__mountHarness(
+      document.getElementById("root")!,
+    );
+  }, tier);
+  await page.waitForSelector('input[inputmode="decimal"]', { timeout: 20000 });
+  await new Promise((r) => setTimeout(r, 300));
+  const cdp = await page.createCDPSession();
+  await cdp.send("Browser.grantPermissions", {
+    origin: baseUrl,
+    permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"],
+  });
+  return { page, errors };
+}
+
+function assertUnitCaseGeometry(
+  c: UnitCaseGeom,
+  label: string,
+  opts: { expectFullLegible: boolean; fixedShell?: number },
+) {
+  expect(c.from.dir, `${label} dir`).toBe("ltr");
+  expect(c.from.type, `${label} type`).toBe("text");
+  expect(c.from.inputMode, `${label} inputmode`).toBe("decimal");
+  expect(c.from.overlapWithCombo, `${label} from overlap`).toBe(false);
+  if (c.from.inline) {
+    expect(c.from.centerDelta, `${label} from inline centerDelta`).toBeLessThanOrEqual(3);
+    expect(c.from.valueLeftVsComboRight, `${label} from inline order`).toBeGreaterThanOrEqual(-0.5);
+  } else {
+    expect(c.from.stackGap, `${label} from stacked below unit`).toBeGreaterThanOrEqual(-1);
+  }
+  expect(c.from.inputInsidePanel, `${label} from inside panel`).toBe(true);
+  expect(c.from.panelInsideShell, `${label} from panel inside shell`).toBe(true);
+  expect(c.from.inputClientW, `${label} from min slot width`).toBeGreaterThanOrEqual(50);
+  expect(c.from.inputScrollW, `${label} from initial scrollWidth`).toBeLessThanOrEqual(c.from.inputClientW + 1);
+
+  expect(c.to.overlapWithCombo, `${label} to/combo overlap`).toBe(false);
+  expect(c.to.overlapWithCopy, `${label} to/copy overlap`).toBe(false);
+  expect(c.to.overlapComboCopy, `${label} combo/copy overlap`).toBe(false);
+  if (c.to.inline) {
+    expect(c.to.baselineDelta, `${label} to baseline delta`).not.toBeNull();
+    expect(Math.abs(c.to.baselineDelta!), `${label} to inline baseline`).toBeLessThanOrEqual(2);
+    expect(c.to.valueLeftVsComboRight, `${label} to inline order`).toBeGreaterThanOrEqual(-0.5);
+  } else {
+    expect(c.to.stackGap, `${label} to stacked below unit`).toBeGreaterThanOrEqual(-1);
+  }
+  expect(c.to.pInsidePanel, `${label} p inside panel`).toBe(true);
+  expect(c.to.copyInsidePanel, `${label} copy inside panel`).toBe(true);
+  expect(c.to.panelInsideShell, `${label} to panel inside shell`).toBe(true);
+  expect(c.to.copyDisabled, `${label} copy enabled`).toBe(false);
+  expect(c.to.copyW, `${label} copy width`).toBeGreaterThanOrEqual(24);
+  expect(c.to.copyH, `${label} copy height`).toBeGreaterThanOrEqual(24);
+
+  if (opts.expectFullLegible) {
+    expect(c.to.pW, `${label} no sliver width`).toBeGreaterThanOrEqual(55);
+    expect(c.to.pScrollW, `${label} p scrollWidth`).toBeLessThanOrEqual(c.to.pClientW + 1);
+    expect(c.to.rangeTextW, `${label} range text width`).toBeLessThanOrEqual(c.to.pClientW + 1);
+    expect(c.to.pW, `${label} slot covers text width`).toBeGreaterThanOrEqual(c.to.rangeTextW - 0.5);
+    expect(c.to.text, `${label} exact converted value`).toBe(c.expectedText);
+  }
+  if (c.hasFixedShell) {
+    if (opts.fixedShell !== undefined) {
+      expect(c.shellH, `${label} fixed shell height`).toBeCloseTo(opts.fixedShell, 0);
+    } else if (c.expectedCompact) {
+      expect(c.shellH, `${label} compact shell height`).toBeCloseTo(176, 0);
+    } else {
+      expect(c.shellH, `${label} full shell height`).toBeCloseTo(224, 0);
+    }
+  }
+}
+
 const EVIDENCE_DIR = process.env.MATTER2_EVIDENCE_DIR;
 
 let viteServer: ViteDevServer | null = null;
@@ -454,6 +769,7 @@ import { OverviewCard } from "${join(ROOT, "src/ai/render/OverviewCard.tsx")}";
 import { InlineCiteText } from "${join(ROOT, "src/ai/InlineCiteText.tsx")}";
 import { Citation } from "${join(ROOT, "src/elements/Citation/Citation.tsx")}";
 import { DirectAnswerCard } from "${join(ROOT, "src/results/answers/DirectAnswerCard.tsx")}";
+import { UnitConverterAnswer } from "${join(ROOT, "src/results/answers/UnitConverterAnswer.tsx")}";
 
 const FOUR_SOURCES = [1, 2, 3, 4].map((n) => ({
   n, callId: 1, round: 1, runNo: 1,
@@ -463,7 +779,7 @@ const FOUR_SOURCES = [1, 2, 3, 4].map((n) => ({
 
 const UNIT_DATA = {
   kind: "unit_conversion", from_value: "10", from_unit: "km", to_value: "6.21371", to_unit: "mi",
-  units: [{ symbol: "km", to_si: 1000 }, { symbol: "mi", to_si: 1609.34 }, { symbol: "m", to_si: 1 }, { symbol: "cm", to_si: 0.01 }],
+  units: [{ symbol: "km", to_si: 1000 }, { symbol: "mi", to_si: 1609.344 }, { symbol: "m", to_si: 1 }, { symbol: "cm", to_si: 0.01 }],
 };
 
 const DECISIONS = [
@@ -555,8 +871,67 @@ function App({ hostFollowup }: { hostFollowup: boolean }) {
   );
 }
 
+function UnitCase({ id, w, compact, aiRow = false, bare = false }) {
+  const inner = bare ? (
+    <div className="rounded-card border border-accent-strong/35 bg-surface p-2">
+      <UnitConverterAnswer data={UNIT_DATA} compact={compact} />
+    </div>
+  ) : (
+    <DirectAnswerCard
+      compact={compact}
+      answer={{ kind: "unit_conversion", text: "10 km = 6.2137 mi", data: UNIT_DATA, engine: "unit_converter" }}
+    />
+  );
+  return (
+    <div data-unit-case={id} data-expected-compact={compact ? "1" : "0"} style={{ width: w + "px", maxWidth: "100%", marginBottom: 16, boxSizing: "border-box" }}>
+      {aiRow ? (
+        <div className="rounded-card border border-line bg-paper p-2" style={{ boxSizing: "border-box" }}>
+          <div className="mb-1.5 text-xs text-ink-3">AI row · compact direct answer</div>
+          {inner}
+        </div>
+      ) : inner}
+    </div>
+  );
+}
+
+function UnitBench() {
+  return (
+    <LocaleProvider locale="en">
+      <MotionProvider enabled>
+        <div style={{ margin: 0, padding: 0, background: "var(--bg)", color: "var(--ink)" }}>
+          <div>
+            <UnitCase id="bare-uc-320" w={320} compact={false} bare />
+            <UnitCase id="bare-uc-390" w={390} compact={false} bare />
+            <UnitCase id="full-320" w={320} compact={false} />
+            <UnitCase id="full-390" w={390} compact={false} />
+            <UnitCase id="compact-320" w={320} compact />
+            <UnitCase id="compact-390" w={390} compact />
+            <UnitCase id="rail-compact-320" w={320} compact aiRow />
+            <UnitCase id="rail-compact-360" w={360} compact aiRow />
+            <UnitCase id="rail-compact-280" w={280} compact aiRow />
+            <div data-unit-case="ai-grid-compact" data-expected-compact="1" data-grid-cols="2" style={{ width: 760, maxWidth: "100%", marginBottom: 16, boxSizing: "border-box" }}>
+              <div className="grid gap-4 md:grid-cols-2">
+                {[0, 1].map((i) => (
+                  <div key={i} data-ai-cell="">
+                    <DirectAnswerCard
+                      compact
+                      answer={{ kind: "unit_conversion", text: "10 km = 6.2137 mi", data: UNIT_DATA, engine: "unit_converter" }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <UnitCase id="full-wide-560" w={560} compact={false} />
+          </div>
+        </div>
+      </MotionProvider>
+    </LocaleProvider>
+  );
+}
+
 let root = null;
-window.__mountHarness = (el) => { root = createRoot(el); root.render(<App hostFollowup={false} />); };
+const UNIT_ONLY = typeof location !== "undefined" && location.search.includes("unitOnly=1");
+window.__mountHarness = (el) => { root = createRoot(el); root.render(UNIT_ONLY ? <UnitBench /> : <App hostFollowup={false} />); };
 window.__setHostFollowup = (v) => { root.render(<App hostFollowup={v} />); };
 `;
 
@@ -941,39 +1316,34 @@ describe("wave 2A: real-browser AI / results information clarity", () => {
             expect(Number.parseFloat(hostRadius.hostR)).toBeLessThan(17);
             expect(Number.parseFloat(hostRadius.hostR)).toBeCloseTo(10.5, 1);
 
-            // Unit converter: label & value on same row, no clipping of fixed-tier card, typing works
-            const unitGeom = await page.evaluate(() => {
-              const wraps = Array.from(document.querySelectorAll<HTMLElement>("[data-unit-wrap]"));
-              return wraps.map((w) => {
-                const shell = w.querySelector("[data-direct-answer]") as HTMLElement;
-                const inputs = Array.from(w.querySelectorAll<HTMLInputElement>('input[inputmode="decimal"]'));
-                const pairs = inputs.map((inp) => {
-                  const row = inp.parentElement as HTMLElement;
-                  const combo = row.querySelector<HTMLElement>('[role="combobox"]')!;
-                  const cr = combo.getBoundingClientRect();
-                  const ir = inp.getBoundingClientRect();
-                  const panel = row.parentElement as HTMLElement;
-                  const pr = panel.getBoundingClientRect();
-                  return {
-                    sameRowOverlap: ir.top < cr.bottom - 4 && cr.top < ir.bottom,
-                    centerDelta: Math.abs(ir.top + ir.height / 2 - (cr.top + cr.height / 2)),
-                    panelInsideShell: pr.bottom <= shell.getBoundingClientRect().bottom + 0.5,
-                    labelX: cr.left,
-                    valueRight: ir.right,
-                  };
-                });
-                return { shellH: shell.getBoundingClientRect().height, pairs };
-              });
-            });
-            for (const g of unitGeom) {
-              for (const p of g.pairs) {
-                expect(p.sameRowOverlap, `${tier}@${width} unit same row`).toBe(true);
+            // Unit converter: inline baseline OR clean stack, never starved/overlapping, fixed shells unchanged
+            const unitGeom = await page.evaluate(collectUnitGeometry, "[data-unit-wrap]", "[data-direct-answer]");
+            for (const g of unitGeom.cases) {
+              const p = g.from;
+              expect(p.overlapWithCombo, `${tier}@${width} unit/value overlap`).toBe(false);
+              if (p.inline) {
                 expect(p.centerDelta).toBeLessThanOrEqual(4);
-                expect(p.panelInsideShell).toBe(true);
+              } else {
+                expect(p.stackGap).toBeGreaterThanOrEqual(-1);
               }
+              expect(p.inputInsidePanel).toBe(true);
+              expect(p.panelInsideShell).toBe(true);
+              expect(p.inputScrollW).toBeLessThanOrEqual(p.inputClientW + 1);
+              const t = g.to;
+              expect(t.overlapWithCombo || t.overlapWithCopy).toBe(false);
+              if (t.inline) {
+                expect(t.baselineDelta).not.toBeNull();
+                expect(Math.abs(t.baselineDelta!)).toBeLessThanOrEqual(2);
+              } else {
+                expect(t.stackGap).toBeGreaterThanOrEqual(-1);
+              }
+              expect(t.pScrollW).toBeLessThanOrEqual(t.pClientW + 1);
+              expect(t.pW).toBeGreaterThanOrEqual(t.rangeTextW - 0.5);
+              expect(t.panelInsideShell).toBe(true);
             }
-            expect(unitGeom[0]!.shellH).toBeCloseTo(224, 0); // h-56 unchanged fixed tier
-            expect(unitGeom[1]!.shellH).toBeCloseTo(176, 0); // h-44 compact unchanged
+            for (const g of unitGeom.cases) {
+              if (g.hasFixedShell) expect(g.shellH, `fixed shell height`).toBeCloseTo(g.expectedCompact ? 176 : 224, 0);
+            }
 
             // Real keyboard typing into converter recomputes live value
             await page.evaluate(() => {
@@ -1133,21 +1503,22 @@ describe("wave 2A: real-browser AI / results information clarity", () => {
           {
             const { page, errors } = await openRoutePage("results/answers", tier, width);
             await page.waitForSelector('input[inputmode="decimal"]', { timeout: 20000 });
-            const unitLive = await page.evaluate(() => {
-              const inputs = Array.from(document.querySelectorAll<HTMLInputElement>('input[inputmode="decimal"]'));
-              return {
-                allSameRow: inputs.every((inp) => {
-                  const row = inp.parentElement as HTMLElement;
-                  const combo = row.querySelector<HTMLElement>('[role="combobox"]')!;
-                  const cr = combo.getBoundingClientRect();
-                  const ir = inp.getBoundingClientRect();
-                  return ir.top < cr.bottom - 4 && cr.top < ir.bottom;
-                }),
-                overflowX: document.documentElement.scrollWidth > window.innerWidth,
-              };
-            });
-            expect(unitLive.allSameRow).toBe(true);
-            expect(unitLive.overflowX).toBe(false);
+            const unitLive = await page.evaluate(
+              collectUnitGeometry,
+              '[data-ai-source^="answer:"]',
+              "[data-ai-source]",
+            );
+            expect(unitLive.pageOverflowX).toBe(false);
+            expect(unitLive.cases.length).toBeGreaterThanOrEqual(1);
+            for (const g of unitLive.cases) {
+              expect(g.from.overlapWithCombo).toBe(false);
+              expect(g.from.inputScrollW).toBeLessThanOrEqual(g.from.inputClientW + 1);
+              expect(g.from.inputInsidePanel).toBe(true);
+              expect(g.to.pScrollW).toBeLessThanOrEqual(g.to.pClientW + 1);
+              expect(g.to.overlapWithCombo || g.to.overlapWithCopy).toBe(false);
+              expect(g.from.panelInsideShell).toBe(true);
+              expect(g.to.panelInsideShell).toBe(true);
+            }
 
             if (EVIDENCE_DIR) {
               mkdirSync(EVIDENCE_DIR, { recursive: true });
@@ -1183,5 +1554,301 @@ describe("wave 2A: real-browser AI / results information clarity", () => {
       }
     },
     240_000,
+  );
+});
+
+describe("wave 2A revise: UnitConverterAnswer narrow blocker regression (real browser)", () => {
+  it.skipIf(!browserPath)(
+    "true 320/390 containers, narrow compact AI-row cards and live 320/390 viewports keep 1000 input and 6.213712/6.2137 unclipped across light/dark/black",
+    async () => {
+      const evidenceDir = EVIDENCE_DIR ? join(EVIDENCE_DIR, "unit-converter-revise") : null;
+      if (evidenceDir) mkdirSync(evidenceDir, { recursive: true });
+      const metricsLog: Record<string, unknown> = {};
+
+      // A. Full-bleed unit bench: exact 320px / 390px container widths at mobile viewports AND fixed containers + narrow compact AI-row cards on desktop
+      for (const width of [1440, 390, 320]) {
+        for (const tier of ["light", "dark", "black"] as const) {
+          const { page, errors } = await openUnitBenchPage(tier, width);
+          try {
+            const g = await page.evaluate(collectUnitGeometry, "[data-unit-case]", "[data-direct-answer]");
+            expect(g.pageOverflowX, `${tier}@${width} page overflow`).toBe(false);
+            expect(g.cases.length).toBeGreaterThanOrEqual(8);
+
+            const byId = (id: string) => g.cases.find((c) => c.id === id)!;
+            // Prove exact container widths where specified
+            if (width === 320) {
+              expect(byId("bare-uc-320").containerW).toBe(320);
+              expect(byId("full-320").containerW).toBe(320);
+              expect(byId("compact-320").containerW).toBe(320);
+            }
+            if (width === 390) {
+              expect(byId("bare-uc-390").containerW).toBe(390);
+              expect(byId("full-390").containerW).toBe(390);
+              expect(byId("compact-390").containerW).toBe(390);
+            }
+            if (width === 1440) {
+              expect(byId("bare-uc-320").containerW).toBe(320);
+              expect(byId("full-320").containerW).toBe(320);
+              expect(byId("compact-320").containerW).toBe(320);
+              expect(byId("bare-uc-390").containerW).toBe(390);
+              expect(byId("full-390").containerW).toBe(390);
+              expect(byId("compact-390").containerW).toBe(390);
+            }
+
+            let sawInline = false;
+            for (const c of g.cases) {
+              const label = `${c.id} ${tier}@${width}`;
+              // Desktop 2-col AI grid cells are compact and need compact legibility too; live narrow compact AI-row cards must be fully legible
+              const strictLegible =
+                c.expectedCompact ||
+                c.id.startsWith("bare-uc-") ||
+                c.id.startsWith("full-") ||
+                c.id === "ai-grid-compact";
+              assertUnitCaseGeometry(c, label, { expectFullLegible: strictLegible });
+              if (c.from.inline || c.to.inline) sawInline = true;
+            }
+            // At least one instance demonstrates inline baseline sharing when space allows
+            if (width >= 390)
+              expect(sawInline, `${tier}@${width} expected at least one inline baseline case`).toBe(true);
+
+            if (evidenceDir) {
+              // Capture each [data-unit-case] wrapper once (clean initial state before any interaction)
+              const caseCount = await page.evaluate(() => document.querySelectorAll("[data-unit-case]").length);
+              for (let i = 0; i < caseCount; i++) {
+                const marked = await page.evaluate((idx) => {
+                  const els = document.querySelectorAll<HTMLElement>("[data-unit-case]");
+                  const el = els[idx];
+                  if (!el) return null;
+                  const r = el.getBoundingClientRect();
+                  if (r.width <= 0 || r.width > window.innerWidth + 0.5) return null;
+                  el.setAttribute("data-shot-idx", String(idx));
+                  return el.getAttribute("data-unit-case");
+                }, i);
+                if (marked) {
+                  const h = await page.$(`[data-shot-idx="${i}"]`);
+                  if (h) {
+                    await h.evaluate((node) =>
+                      (node as HTMLElement).scrollIntoView({ block: "center", behavior: "instant" }),
+                    );
+                    await new Promise((r) => setTimeout(r, 60));
+                    await h.screenshot({ path: join(evidenceDir!, `${marked}-${tier}-vp${width}.png`) });
+                    await h.dispose();
+                  }
+                }
+              }
+            }
+
+            // Phase 2: multi-digit "1000" typed with real keyboard on every visible converter input
+            for (const c of g.cases) {
+              const idx = c.inputIndex;
+              const pt = await page.evaluate((i) => {
+                const all = document.querySelectorAll<HTMLInputElement>('input[inputmode="decimal"]');
+                const inp = all[i]!;
+                inp.scrollIntoView({ block: "center", behavior: "instant" });
+                const r = inp.getBoundingClientRect();
+                return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+              }, idx);
+              await page.mouse.click(pt.x, pt.y);
+              await page.evaluate(
+                (i) => document.querySelectorAll<HTMLInputElement>('input[inputmode="decimal"]')[i]!.select(),
+                idx,
+              );
+              await page.keyboard.type("1000");
+              await new Promise((r) => setTimeout(r, 80));
+              const after = await page.evaluate((i) => {
+                const inp = document.querySelectorAll<HTMLInputElement>('input[inputmode="decimal"]')[i]!;
+                const row = inp.parentElement as HTMLElement;
+                const combo = row.querySelector<HTMLElement>('[role="combobox"]')!;
+                const ir = inp.getBoundingClientRect(),
+                  cr = combo.getBoundingClientRect();
+                const overlap = !(
+                  ir.right <= cr.left + 0.5 ||
+                  ir.left >= cr.right - 0.5 ||
+                  ir.bottom <= cr.top + 0.5 ||
+                  ir.top >= cr.bottom - 0.5
+                );
+                const panel = row.parentElement!.getBoundingClientRect();
+                return {
+                  value: inp.value,
+                  inputW: +ir.width.toFixed(1),
+                  clientW: inp.clientWidth,
+                  scrollW: inp.scrollWidth,
+                  overlap,
+                  insidePanel: ir.left >= panel.left - 0.5 && ir.right <= panel.right + 0.5,
+                  pageOverflowX: document.documentElement.scrollWidth > window.innerWidth,
+                };
+              }, idx);
+              expect(after.value, `${c.id} 1000 typed value`).toBe("1000");
+              expect(after.clientW, `${c.id} 1000 clientW`).toBeGreaterThanOrEqual(50);
+              expect(after.scrollW, `${c.id} 1000 scrollWidth`).toBeLessThanOrEqual(after.clientW + 1);
+              expect(after.overlap, `${c.id} 1000 overlap`).toBe(false);
+              expect(after.insidePanel, `${c.id} 1000 inside panel`).toBe(true);
+              expect(after.pageOverflowX, `${c.id} 1000 page overflow`).toBe(false);
+            }
+
+            // Phase 3: CopyButton hover reveal + real click copies full-precision value; Dropdown open & select works
+            {
+              const targetCase = width === 320 ? "compact-320" : width === 390 ? "compact-390" : "full-wide-560";
+              const info = await page.evaluate((cid) => {
+                const box = document.querySelector<HTMLElement>(`[data-unit-case="${cid}"]`)!;
+                box.scrollIntoView({ block: "center", behavior: "instant" });
+                const toP = Array.from(box.querySelectorAll<HTMLElement>('p[dir="ltr"].font-semibold'))[0]!;
+                const pr = toP.getBoundingClientRect();
+                const copyBtn = box.querySelector<HTMLButtonElement>('button[aria-label="Copy"]')!;
+                copyBtn.scrollIntoView({ block: "center", behavior: "instant" });
+                const br = copyBtn.getBoundingClientRect();
+                const combo = box.querySelector<HTMLElement>('[role="combobox"]')!;
+                const cr = combo.getBoundingClientRect();
+                return {
+                  px: pr.left + pr.width / 2,
+                  py: pr.top + pr.height / 2,
+                  cx: br.left + br.width / 2,
+                  cy: br.top + br.height / 2,
+                  kx: cr.left + cr.width / 2,
+                  ky: cr.top + cr.height / 2,
+                  title: toP.getAttribute("title"),
+                };
+              }, targetCase);
+              await page.mouse.move(info.px, info.py);
+              await new Promise((r) => setTimeout(r, 300));
+              const hoverOpacity = await page.evaluate((cid) => {
+                const box = document.querySelector<HTMLElement>(`[data-unit-case="${cid}"]`)!;
+                const copyBtn = box.querySelector<HTMLButtonElement>('button[aria-label="Copy"]')!;
+                return getComputedStyle(copyBtn).opacity;
+              }, targetCase);
+              expect(Number(hoverOpacity), `${targetCase} copy hover opacity`).toBeGreaterThan(0.95);
+              await page.mouse.click(info.cx, info.cy);
+              await new Promise((r) => setTimeout(r, 200));
+              const clipText = await page.evaluate(async () => navigator.clipboard.readText());
+              expect(clipText, `${targetCase} copied full precision`).toBe(info.title);
+
+              // Dropdown functionality: open listbox and pick m
+              await page.mouse.click(info.kx, info.ky);
+              await page.waitForSelector('[role="listbox"]', { timeout: 5000 });
+              const picked = await page.evaluate(() => {
+                const opts = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]'));
+                const opt = opts.find((o) => o.textContent?.trim() === "m");
+                if (!opt) return null;
+                opt.click();
+                return true;
+              });
+              expect(picked).toBe(true);
+              await new Promise((r) => setTimeout(r, 200));
+              const afterSelect = await page.evaluate((cid) => {
+                const box = document.querySelector<HTMLElement>(`[data-unit-case="${cid}"]`)!;
+                return {
+                  listbox: Boolean(document.querySelector('[role="listbox"]')),
+                  comboText: box.querySelector('[role="combobox"]')!.textContent,
+                  input: (box.querySelector('input[inputmode="decimal"]') as HTMLInputElement).value,
+                };
+              }, targetCase);
+              expect(afterSelect.listbox).toBe(false);
+              expect(afterSelect.comboText).toContain("m");
+              expect(afterSelect.input).toBe("1000"); // swap not clicked, from_value state preserved
+
+              expect(errors, `unit bench ${tier}@${width} errors`).toEqual([]);
+              metricsLog[`harness-${tier}@${width}`] = {
+                cases: g.cases.map((c) => ({
+                  id: c.id,
+                  containerW: c.containerW,
+                  shellH: c.shellH,
+                  fromInW: c.from.inputW,
+                  fromInline: c.from.inline,
+                  toText: c.to.text,
+                  toPW: c.to.pW,
+                  toRangeTextW: c.to.rangeTextW,
+                  toScrollW: c.to.pScrollW,
+                  toClientW: c.to.pClientW,
+                  toInline: c.to.inline,
+                })),
+              };
+            }
+          } finally {
+            await page.close();
+          }
+        }
+      }
+
+      // B. Live #/results/answers route at true viewports 320, 390 and 1440 across all three tiers
+      for (const width of [1440, 390, 320]) {
+        for (const tier of ["light", "dark", "black"] as const) {
+          const { page, errors } = await openRoutePage("results/answers", tier, width);
+          try {
+            await page.waitForSelector('input[inputmode="decimal"]', { timeout: 20000 });
+            const g = await page.evaluate(collectUnitGeometry, '[data-ai-source^="answer:"]', "[data-ai-source]");
+            expect(g.pageOverflowX, `live ${tier}@${width} initial overflow`).toBe(false);
+            expect(g.cases.length).toBeGreaterThanOrEqual(1);
+            for (const c of g.cases) {
+              // At true 320px viewport the playground results column gives cards a 254px container (58px inner panel);
+              // full 320px legibility is asserted on true 320px containers above. Input fit, overlap-free layout,
+              // fixed shells and page containment are always required on the live route.
+              assertUnitCaseGeometry(c, `live ${c.id} ${tier}@${width}`, { expectFullLegible: width >= 390 });
+            }
+
+            // Real keyboard typing "1000" into live input stays unclipped
+            const pt = await page.evaluate(() => {
+              const inp = document.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!;
+              inp.scrollIntoView({ block: "center", behavior: "instant" });
+              const r = inp.getBoundingClientRect();
+              return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+            });
+            await page.mouse.click(pt.x, pt.y);
+            await page.evaluate(() => document.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.select());
+            await page.keyboard.type("1000");
+            await new Promise((r) => setTimeout(r, 150));
+            const live1000 = await page.evaluate(() => {
+              const inp = document.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!;
+              return {
+                value: inp.value,
+                scrollW: inp.scrollWidth,
+                clientW: inp.clientWidth,
+                pageOverflowX: document.documentElement.scrollWidth > window.innerWidth,
+              };
+            });
+            expect(live1000.value).toBe("1000");
+            expect(live1000.scrollW).toBeLessThanOrEqual(live1000.clientW + 1);
+            expect(live1000.pageOverflowX).toBe(false);
+
+            if (evidenceDir) {
+              // Reload clean route for unmodified "10 km" screenshot (goto same hash is same-document)
+              await page.reload({ waitUntil: "networkidle0" });
+              await page.waitForSelector('input[inputmode="decimal"]');
+              await new Promise((r) => setTimeout(r, 250));
+              await page.evaluate(() => {
+                const inp = document.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!;
+                const shell = (inp.closest("[data-ai-source]") || inp.closest(".rounded-card")) as HTMLElement;
+                shell.setAttribute("data-live-unit-shot", "1");
+              });
+              const lh = await page.$("[data-live-unit-shot]");
+              let shellBox = { w: 0, h: 0 };
+              if (lh) {
+                await lh.evaluate((node) =>
+                  (node as HTMLElement).scrollIntoView({ block: "center", behavior: "instant" }),
+                );
+                await new Promise((r) => setTimeout(r, 80));
+                await lh.screenshot({ path: join(evidenceDir, `live-results-answers-${tier}-${width}.png`) });
+                shellBox = await lh.evaluate((node) => {
+                  const r = (node as HTMLElement).getBoundingClientRect();
+                  return { w: r.width, h: r.height };
+                });
+                await lh.dispose();
+              }
+              metricsLog[`live-${tier}@${width}`] = {
+                ...g.cases[0],
+                screenshotCardW: shellBox.w,
+                screenshotCardH: shellBox.h,
+                typed1000: live1000,
+              };
+            }
+            expect(errors, `live results/answers ${tier}@${width} errors`).toEqual([]);
+          } finally {
+            await page.close();
+          }
+        }
+      }
+
+      if (evidenceDir) writeFileSync(join(evidenceDir, "metrics.json"), JSON.stringify(metricsLog, null, 2));
+    },
+    360_000,
   );
 });
