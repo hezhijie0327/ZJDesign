@@ -530,7 +530,7 @@ export const zhDisplay = {
   "demo.data.qrCodeDocPropDotStyle":
     "数据、格式/版本与时序模块的基础点形原语，也决定校正十字的角部语言（alignmentPathD(dotStyle)）。几何尺寸源自 φ（点缩放 1/√φ ≈ 0.786 模块，面积比 1/φ ≈ 61.8%）。组件默认是 square，而 Workbench 工作室初始模型是 rounded（dotAuto 开启时手动选点前 dotStyle 跟随 eyeStyle——纯 UI 便利行为，组件各属性彼此独立）。",
   "demo.data.qrCodeDocPropDotFusion":
-    "true 时相邻墨点用 G1 相切的凹颈水滴桥液态融合（桥腰宽 1/φ 模块）；单个点自身的轮廓与尺寸从不改变——融合只添加相邻连接桥。false 绘制彼此独立的墨点。数据、格式与时序模块统一采用这一融合方式。",
+    "为 true 时融合只在相邻深色模块之间添加连接桥，绝不改变单个点自身的轮廓与尺寸（分离态路径字符串是融合态路径的精确前缀）。连接桥几何取决于 dotStyle：circle 使用 G1 相切的凹颈水滴桥（circleBridgeD）——凹圆弧与半径 1/φ² 的圆外切，桥腰宽 1/φ 模块；square 和 rounded 使用笔直矩形桥（rectD），桥厚 DOT_SCALE = 1/√φ（约 0.786 模块，与点边长一致）、没有凹圆角过渡，并且每个全暗 2×2 方块都会额外填充内部 1×1 十字交汇处方块，避免正交桥围出细小孔洞。false 只输出彼此独立的点子路径，不加任何桥或十字填充。数据、格式与时序模块统一遵循这一规则。",
   "demo.data.qrCodeDocPropEyeStyle":
     "定位眼外环形状（finderPathD(eyeStyle)，以 evenodd 规则填充）。square 还会给三个定位环路径加上 shapeRendering=crispEdges，保证像素级锐利边缘。无论 cornerPositions 传什么，三个定位环始终绘制在左上、右上、左下；cornerPositions 只决定哪些定位眼接收 cornerIcon。",
   "demo.data.qrCodeDocPropEyeColor":
@@ -570,7 +570,7 @@ export const zhDisplay = {
   "demo.data.qrCodeDocBehLightbox":
     "Lightbox 画廊组合方式：带 lightbox 的 QRCode 只添加 data-zjs-figure 标记与分组标签——必须由外层共同祖先渲染 <LightboxRoot>（来自 @hezhijie0327/zjdesign）才能在点击委托中打开查看器。同一个 LightboxRoot 内的所有 lightbox 二维码会组成一个连续序列，这正是 Workbench 的 wrapStage 把 Stage 与 4 个画廊标本一起包进 h-full LightboxRoot 的原因：吸顶 Stage 保持完整高度的包含块，5 张图作为一个画廊连续缩放（Stage 为 1 / 5）。除非你想要每张图各自独立弹窗，否则不要给每项单独包一层 LightboxRoot。",
   "demo.data.qrCodeDocBehWifi":
-    "用 wifiQrValue 构造 Wi-Fi 载荷：从 @hezhijie0327/zjdesign 导入 wifiQrValue，把返回字符串传给 value。encryption 默认在密码非空时为 WPA2/WPA3、为空时为 nopass；个人 WPA 模式输出 T:WPA 及 WPA3 R: 十六进制过渡位图，nopass 省略 T 和 P，企业 *-EAP 模式输出 E、A、I、P、PH2、D 字段。字段采用 ZXing 反斜杠转义（反斜杠、分号、逗号、冒号、双引号）而非百分号编码，因此在遇到这些特殊字符或非 ASCII 字符时与百分号解码扫描器存在差异。iOS/Android 原生相机通常也不会直接扫码加入 802.1X 企业网。切勿把 Wi-Fi 密码写入 URL hash 或查询参数——Workbench 只把它们保存在本地模型状态中。",
+    "用 wifiQrValue 构造 Wi-Fi 载荷：从 @hezhijie0327/zjdesign 导入 wifiQrValue，把返回字符串传给 value。encryption 默认在密码非空时为 WPA2/WPA3、为空时为 nopass。T 字段：WPA2/WPA3 与 WPA3 都输出 T:WPA（WPA3 靠 R 位图标识而非 T），WEP 输出 T:WEP（仅当密码非空时才带 P），WPA2-EAP 与 WPA3-EAP 分别输出 T:WPA2-EAP 与 T:WPA3-EAP，nopass 完全省略 T。R 字段：仅当低 4 位十六进制位图非零时才输出——WPA3 自带位 1（默认 R:1），WPA3-EAP 自带位 4（默认 R:4），显式 transitionDisable 位按位或并入，而默认 WPA2/WPA3 在没有 transitionDisable 时不输出任何 R 字段。隐藏网络在任意模式下都会加 H:true。企业 *-EAP 的各字段分别取决于对应选项非空：E（eapMethod）、A（anonymousIdentity）、I（identity）、P（password 非空字符串）、PH2（phase2Method）和 D（domain）在各自缺失或为空时单独省略，并非固定全量输出。个人 WPA 还仅在非 WEP、非 nopass 且值非空时输出 I（saePasswordIdentifier）与 K（saePkPublicKey）。字段采用 ZXing 反斜杠转义（反斜杠、分号、逗号、冒号、双引号）而非百分号编码，因此在遇到这些特殊字符或非 ASCII 字符时与百分号解码扫描器存在差异。iOS/Android 原生相机通常也不会直接扫码加入 802.1X 企业网。切勿把 Wi-Fi 密码写入 URL hash 或查询参数——Workbench 只把它们保存在本地模型状态中。",
   "demo.data.qrCodeDocBehCapacity":
     "同步容量上限与错误收容：编码在 useMemo 中针对 [value, eccLevel, version] 同步执行。超过 V40 容量时 uqr 抛出 Data too long（ASCII 字节数上限约为 L 2953、M 2331、Q 1663、H 1273）。只有指定版本的那一次尝试包在 try/catch 里——如果连自动版本回退也超限，异常会直接从渲染阶段抛出。请限制用户输入长度、结合图标遮挡需求谨慎调低 ecc，或用 React 错误边界包裹 QRCode（Workbench 的 Stage validate 与 StageBoundary 已为工作室模型做好了这层保护）。",
   "demo.data.qrCodeDocMatSummary":
@@ -604,7 +604,7 @@ export const zhDisplay = {
     "iconShape=roundedSquare 搭配显式 iconBadgeBg 得到纸色黄金圆角背板，icon={<Link2 color=…>} 显式固定字形颜色。第二张圆形背板传 iconBadgeBg=transparent 不画背板填充但保留模块净空口袋，并且 <Coffee /> 不传 color，让它的 currentColor 描边从背板外层 color 组继承琥珀色。两者都省略 ecc，由自动 H 保护口袋周边模块。",
   "demo.data.qrCodeDocExampleCornerIconsTitle": "定位眼内核图标",
   "demo.data.qrCodeDocExampleCornerIconsWhy":
-    "cornerIcon 放在定位眼 2.3 模块内核中——在 eyeColor=var(--ink) 深色定位眼上配 color=var(--paper) 与 strokeWidth={3}，小模块尺寸下依然清晰。省略 cornerPositions 装饰全部三个定位眼（第一张）；传 cornerPositions={['topLeft']} 只装饰左上定位眼（第二张），同时三个定位环完整保留。",
+    "cornerIcon 字形绘制在统一 2.3 模块的字形方盒内，叠在定位眼内核之上——并不替换或改变内核尺寸。内核本身在 eyeStyle 为 square 或 rounded 时是 3×3 模块（rounded 圆角半径 0.5），在 eyeStyle 为 circle 时直径约 2.75 模块（2·φ^(2/3) 圆），外环与内核全部完整保留。请在 eyeColor=var(--ink) 深色定位眼上配 color=var(--paper) 与 strokeWidth={3}，小模块尺寸下依然清晰。省略 cornerPositions 装饰全部三个定位眼（第一张）；传 cornerPositions={['topLeft']} 只装饰左上定位眼（第二张），同时三个定位环完整保留。",
   "demo.data.qrCodeDocExampleWifiTitle": "Wi-Fi 联网载荷",
   "demo.data.qrCodeDocExampleWifiWhy":
     "用从 @hezhijie0327/zjdesign 导入的 wifiQrValue 生成 value，而不是手工拼接 WIFI: 字符串——特殊字符自动反斜杠转义，加密字段遵循 WPA3 配置档。WPA2/WPA3 个人模式输出 T:WPA 与密码；encryption 'nopass' 输出干净的不含 T 和 P 的开放网络载荷。",

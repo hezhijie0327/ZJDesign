@@ -7,7 +7,11 @@ import * as lucide from "lucide-react";
 import * as React from "react";
 import { transformWithOxc } from "vite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { defaultCuratedCandidates, loadOptionalCuratedDocs } from "../playground/agent-docs/curated.ts";
+import {
+  defaultCuratedCandidates,
+  loadOptionalCuratedDocs,
+  serializeCuratedSections,
+} from "../playground/agent-docs/curated.ts";
 import { generateAgentDocs, parseDemoRegistry } from "../playground/agent-docs/generate.ts";
 import { qrCodeDocData } from "../playground/src/demos/docs/qrCodeDocData.ts";
 import { qrCodeExamples } from "../playground/src/demos/docs/qrCodeExamples.tsx";
@@ -21,7 +25,7 @@ import { demoDocSectionHref, sectionParamFromHash } from "../playground/src/work
 import { DEMO_DOC_SECTION_ORDER } from "../playground/src/workbench/demoDocTypes.ts";
 import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import { QRCODE_CORNER_POSITIONS, QRCode, type QRCodeProps } from "../src/elements/QRCode/QRCode.tsx";
-import { QRCODE_DOT_STYLES, QRCODE_EYE_STYLES } from "../src/elements/QRCode/qrShapes.ts";
+import { dotStylePath, finderPathD, QRCODE_DOT_STYLES, QRCODE_EYE_STYLES } from "../src/elements/QRCode/qrShapes.ts";
 import { wifiQrValue } from "../src/lib/wifiQr.ts";
 import { LightboxRoot } from "../src/media/LightboxRoot.tsx";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
@@ -888,4 +892,268 @@ describe("Agent-docs auto-discovery for qrCodeDocData (pure Node data, GFM-safe 
     expect(Object.keys(out)).toEqual(["data/qr-code"]);
     expect(out["data/qr-code"]?.api?.props).toHaveLength(19);
   });
+});
+
+describe("QRCode source-truth regression: bridge geometry, Wi-Fi fields and finder core sizes", () => {
+  it("dotFusion: circle uses G1 droplet necks while square/rounded use DOT_SCALE rect bridges and 1x1 crossroads", () => {
+    const phi = 1.61803398875;
+    const side = 1 / Math.sqrt(phi); // DOT_SCALE = 1/√φ ≈ 0.786
+    const inset = (1 - side) / 2;
+    const fmt = (n: number) => Number(n.toFixed(3)).toString();
+    const expectedHorizRect = `M0.5 ${fmt(inset)}h1v${fmt(side)}h-1Z`;
+    expect(fmt(side)).toBe("0.786");
+
+    // Pair of adjacent modules horizontally: dot subpaths are an exact prefix, bridge suffix is pure rect for square/rounded
+    for (const style of ["square", "rounded"] as const) {
+      const sep = dotStylePath(style, [[true, true]], 0, 0, false);
+      const fused = dotStylePath(style, [[true, true]], 0, 0, true);
+      expect(fused.startsWith(sep)).toBe(true);
+      const bridgeSuffix = fused.slice(sep.length);
+      expect(bridgeSuffix).toBe(expectedHorizRect); // rectD(x+0.5, y+inset, 1, DOT_SCALE)
+      expect(bridgeSuffix).not.toMatch(/[Aa]/); // zero arc commands in rectangular bridges
+
+      // All-dark 2x2 block: 4 dots + 4 rect bridges + ONE 1x1 crossroads square (no pinholes), still zero arcs in connectors
+      const grid22 = [
+        [true, true],
+        [true, true],
+      ];
+      const sep22 = dotStylePath(style, grid22, 0, 0, false);
+      const fused22 = dotStylePath(style, grid22, 0, 0, true);
+      const connectors22 = fused22.slice(sep22.length);
+      expect((fused22.match(/M/g) ?? []).length).toBe(9); // 4 dots + 4 bridges + 1 crossroads
+      expect(connectors22).not.toMatch(/[Aa]/);
+      expect(connectors22.split("M").filter(Boolean)).toContain("0.5 0.5h1v1h-1Z"); // 1×1 crossroads fill
+    }
+
+    // Circle: G1 droplet bridge with 1/φ² radius circle arcs and concave fillet arcs (sweep=0), waist half-width b = 1/(2φ)
+    const circleDotRadius = 1 / (phi * phi);
+    expect(fmt(circleDotRadius)).toBe("0.382");
+    const circleSep = dotStylePath("circle", [[true, true]], 0, 0, false);
+    const circleFused = dotStylePath("circle", [[true, true]], 0, 0, true);
+    expect(circleFused.startsWith(circleSep)).toBe(true);
+    const circleBridge = circleFused.slice(circleSep.length);
+    expect(circleBridge).toContain(`A${fmt(circleDotRadius)} ${fmt(circleDotRadius)} 0 1 1`);
+    expect(circleBridge).toMatch(/A0\.191 0\.191 0 0 0 /); // BRIDGE_FILLET = 1/(2φ²) concave fillets, sweep 0
+    expect(circleBridge).toContain("L1.22 0.191"); // waist edge at my - b where b = 1/(2φ) ≈ 0.309 -> 0.5 - 0.309 = 0.191
+
+    // Circle has NO 1×1 crossroads fill on 2×2 blocks (4 dots + 4 bridges = 8 subpaths)
+    const grid22 = [
+      [true, true],
+      [true, true],
+    ];
+    const circle22 = dotStylePath("circle", grid22, 0, 0, true);
+    expect((circle22.match(/M/g) ?? []).length).toBe(8);
+    expect(circle22).not.toContain("h1v1h-1Z");
+
+    // Separate mode never emits bridges or crossroads
+    expect(dotStylePath("square", grid22, 0, 0, false)).not.toBe(dotStylePath("square", grid22, 0, 0, true));
+    expect((dotStylePath("rounded", grid22, 0, 0, false).match(/M/g) ?? []).length).toBe(4);
+
+    // Curated EN/ZH prose matches the two distinct bridge geometries (no universal droplet claim)
+    const en = EN["demo.data.qrCodeDocPropDotFusion"];
+    const zh = ZH["demo.data.qrCodeDocPropDotFusion"];
+    expect(en).toContain("circleBridgeD");
+    expect(en).toContain("rectD");
+    expect(en).toContain("DOT_SCALE = 1/√φ");
+    expect(en).toContain("1×1 crossroads square");
+    expect(en).toContain("no concave fillets");
+    expect(en).not.toContain("true liquid-fuses adjacent dots with G1-tangent concave droplet bridges");
+    expect(zh).toContain("circleBridgeD");
+    expect(zh).toContain("rectD");
+    expect(zh).toContain("DOT_SCALE = 1/√φ");
+    expect(zh).toContain("1×1 十字交汇处方块");
+    expect(zh).toContain("没有凹圆角过渡");
+  });
+
+  it("wifiQrValue: R only for nonzero bitmap, WEP emits T:WEP, and enterprise/SAE fields are conditional on non-empty values", () => {
+    // Default encryption (password given -> WPA2/WPA3; omitted password -> nopass)
+    expect(wifiQrValue({ ssid: "Net", password: "pw", encryption: "WPA2/WPA3" })).toBe("WIFI:T:WPA;S:Net;P:pw;;");
+    expect(wifiQrValue({ ssid: "Net", password: "pw" })).toBe("WIFI:T:WPA;S:Net;P:pw;;");
+    expect(wifiQrValue({ ssid: "Net" })).toBe("WIFI:S:Net;;");
+
+    // WPA3 keeps T:WPA and signals via R:1; default WPA2/WPA3 emits NO R
+    expect(wifiQrValue({ ssid: "Net", password: "pw", encryption: "WPA3" })).toBe("WIFI:T:WPA;R:1;S:Net;P:pw;;");
+
+    // Minimal enterprise: R only for WPA3-EAP (R:4), NOT WPA2-EAP; E/A/I/P/PH2/D all omitted when unset/empty
+    expect(wifiQrValue({ ssid: "Net", encryption: "WPA3-EAP" })).toBe("WIFI:T:WPA3-EAP;R:4;S:Net;;");
+    expect(wifiQrValue({ ssid: "Net", encryption: "WPA2-EAP" })).toBe("WIFI:T:WPA2-EAP;S:Net;;");
+    expect(
+      wifiQrValue({
+        ssid: "Net",
+        encryption: "WPA2-EAP",
+        eapMethod: "",
+        anonymousIdentity: "",
+        identity: "",
+        password: "",
+        phase2Method: "",
+        domain: "",
+      }),
+    ).toBe("WIFI:T:WPA2-EAP;S:Net;;");
+
+    // Explicit transitionDisable bits OR with implicit bits, masked to 4 bits and uppercase hex
+    expect(wifiQrValue({ ssid: "Net", password: "pw", encryption: "WPA2/WPA3", transitionDisable: 8 })).toContain(
+      "R:8;",
+    );
+    expect(wifiQrValue({ ssid: "Net", password: "pw", encryption: "WPA2/WPA3", transitionDisable: 10 })).toContain(
+      "R:A;",
+    );
+    expect(wifiQrValue({ ssid: "Net", password: "pw", encryption: "WPA3", transitionDisable: 2 })).toContain("R:3;");
+
+    // WEP emits T:WEP and P when password non-empty; SAE I/K skipped for WEP; empty password omits P
+    expect(
+      wifiQrValue({
+        ssid: "Net",
+        password: "secret",
+        encryption: "WEP",
+        saePasswordIdentifier: "sae-id",
+        saePkPublicKey: "pk",
+      }),
+    ).toBe("WIFI:T:WEP;S:Net;P:secret;;");
+    expect(wifiQrValue({ ssid: "Net", password: "", encryption: "WEP" })).toBe("WIFI:T:WEP;S:Net;;");
+
+    // Full enterprise field order E, A, I, P, PH2, D vs single non-empty option emitting only that field
+    expect(
+      wifiQrValue({
+        encryption: "WPA2-EAP",
+        ssid: "Corp",
+        eapMethod: "PEAP",
+        phase2Method: "MSCHAPV2",
+        identity: "alice",
+        anonymousIdentity: "anon",
+        domain: "corp.example",
+        password: "pw",
+      }),
+    ).toBe("WIFI:T:WPA2-EAP;S:Corp;E:PEAP;A:anon;I:alice;P:pw;PH2:MSCHAPV2;D:corp.example;;");
+    expect(wifiQrValue({ encryption: "WPA2-EAP", ssid: "Corp", eapMethod: "PEAP" })).toBe(
+      "WIFI:T:WPA2-EAP;S:Corp;E:PEAP;;",
+    );
+
+    // Personal SAE I/K require non-WEP, non-nopass and non-empty values; H:true works even on nopass
+    expect(wifiQrValue({ ssid: "Net", password: "pw", encryption: "WPA2/WPA3", saePasswordIdentifier: "id1" })).toBe(
+      "WIFI:T:WPA;S:Net;I:id1;P:pw;;",
+    );
+    expect(wifiQrValue({ encryption: "nopass", ssid: "Net", hidden: true })).toBe("WIFI:S:Net;H:true;;");
+
+    // Curated EN/ZH prose states the conditional rules explicitly (no unconditional R / enterprise claims)
+    const en = EN["demo.data.qrCodeDocBehWifi"];
+    const zh = ZH["demo.data.qrCodeDocBehWifi"];
+    expect(en).toContain("T:WEP");
+    expect(en).toContain("R:1");
+    expect(en).toContain("R:4");
+    expect(en).toContain("default WPA2/WPA3 with no transitionDisable emits NO R field");
+    expect(en).toContain("conditional on non-empty options");
+    expect(en).toContain("omitted individually when their value is missing or empty");
+    expect(en).not.toContain("enterprise *-EAP modes emit E, A, I, P, PH2 and D fields.");
+    expect(zh).toContain("T:WEP");
+    expect(zh).toContain("R:1");
+    expect(zh).toContain("R:4");
+    expect(zh).toContain("不输出任何 R 字段");
+    expect(zh).toContain("分别取决于对应选项非空");
+    expect(zh).not.toContain("企业 *-EAP 模式输出 E、A、I、P、PH2、D 字段。");
+  });
+
+  it("finder inner cores are 3x3 (square/rounded) and ~2.75 diameter (circle) while cornerIcon glyph box is uniform 2.3 over them", () => {
+    const phi = 1.61803398875;
+    const fmt = (n: number) => Number(n.toFixed(3)).toString();
+
+    // square inner core = 3x3 rect at (2,2)
+    expect(finderPathD("square")).toBe("M0 0H7V7H0V0ZM1 1H6V6H1V1ZM2 2H5V5H2V2Z");
+    // rounded inner core = 3x3 rounded rect from (2,2) to (5,5) with r = 0.5 (CAPSULE_RADIUS)
+    expect(finderPathD("rounded")).toContain("M2.5 2H4.5A0.5 0.5 0 0 1 5 2.5V4.5A0.5 0.5 0 0 1 4.5 5H2.5");
+    expect(
+      finderPathD("rounded").endsWith(
+        "M2.5 2H4.5A0.5 0.5 0 0 1 5 2.5V4.5A0.5 0.5 0 0 1 4.5 5H2.5A0.5 0.5 0 0 1 2 4.5V2.5A0.5 0.5 0 0 1 2.5 2Z",
+      ),
+    ).toBe(true);
+
+    // circle inner pupil radius = φ^(2/3) -> diameter = 2·φ^(2/3) ≈ 2.751 modules (about 2.75, NOT 2.3)
+    const pupilR = Math.cbrt(phi * phi);
+    expect(Math.abs(2 * pupilR - 2.75)).toBeLessThan(0.01); // 2.7565 is about 2.75 (within 0.007 module), never 2.3
+    expect(2 * pupilR).toBeCloseTo(2.76, 2);
+    const expectedPupil = `M${fmt(3.5 - pupilR)} 3.5a${fmt(pupilR)} ${fmt(pupilR)} 0 1 1 ${fmt(pupilR * 2)} 0a${fmt(pupilR)} ${fmt(pupilR)} 0 1 1 ${fmt(-pupilR * 2)} 0Z`;
+    expect(finderPathD("circle").endsWith(expectedPupil)).toBe(true);
+
+    // Rendered QRCode draws a uniform 2.3-module glyph box (scale(2.3/24) on a 24-unit icon) over every eyeStyle's core
+    const expectedScale = `scale(${2.3 / 24})`;
+    for (const eyeStyle of ["square", "rounded", "circle"] as const) {
+      const { container, unmount } = render(
+        <QRCode
+          cornerIcon={<lucide.Wifi color="var(--paper)" strokeWidth={3} />}
+          eyeStyle={eyeStyle}
+          value={URL_PAYLOAD}
+        />,
+      );
+      const rootSvg = container.querySelector('svg[role="img"]')!;
+      const glyphGroups = [...rootSvg.children].filter(
+        (el) => el.tagName.toLowerCase() === "g" && el.querySelector("svg"),
+      );
+      expect(glyphGroups).toHaveLength(3); // default cornerPositions = all 3 eyes
+      for (const g of glyphGroups) {
+        expect(g.getAttribute("transform")).toContain(expectedScale);
+        expect(g.querySelector("svg")?.getAttribute("width")).toBe("24");
+      }
+      // Finder path data matches the selected eyeStyle unchanged (core NOT replaced by 2.3 box)
+      const finderPaths = [...rootSvg.querySelectorAll("path")].filter(
+        (p) => p.getAttribute("fill") === "var(--accent)",
+      );
+      expect(finderPaths).toHaveLength(3);
+      expect(finderPaths[0]!.getAttribute("d")).toBe(finderPathD(eyeStyle));
+      unmount();
+    }
+
+    const en = EN["demo.data.qrCodeDocExampleCornerIconsWhy"];
+    const zh = ZH["demo.data.qrCodeDocExampleCornerIconsWhy"];
+    expect(en).toContain("uniform 2.3-module glyph box OVER");
+    expect(en).toContain("3×3 modules for square and rounded");
+    expect(en).toContain("2.75 modules");
+    expect(en).not.toContain("2.3-module inner core");
+    expect(zh).toContain("2.3 模块的字形方盒");
+    expect(zh).toContain("叠在定位眼内核之上");
+    expect(zh).toContain("3×3 模块");
+    expect(zh).toContain("2.75 模块");
+    expect(zh).not.toContain("放在定位眼 2.3 模块内核中");
+  });
+
+  it("renders corrected EN and ZH strings on the live QRCodeDemo page", () => {
+    localStorage.setItem("zj-design-lang", "en");
+    renderDoc();
+    expect(screen.getByText(EN["demo.data.qrCodeDocPropDotFusion"])).toBeTruthy();
+    expect(screen.getByText(EN["demo.data.qrCodeDocBehWifi"])).toBeTruthy();
+    expect(screen.getByText(EN["demo.data.qrCodeDocExampleCornerIconsWhy"])).toBeTruthy();
+    cleanup();
+
+    localStorage.setItem("zj-design-lang", "zh");
+    renderDoc();
+    expect(screen.getByText(ZH["demo.data.qrCodeDocPropDotFusion"])).toBeTruthy();
+    expect(screen.getByText(ZH["demo.data.qrCodeDocBehWifi"])).toBeTruthy();
+    expect(screen.getByText(ZH["demo.data.qrCodeDocExampleCornerIconsWhy"])).toBeTruthy();
+  });
+
+  it("updates generated static Markdown automatically via live EN resolution with no registry edits", async () => {
+    const demosSource = fs.readFileSync("playground/src/lib/demos.ts", "utf8");
+    const validRoutes = new Set(parseDemoRegistry(demosSource).routes.map((r) => r.route));
+    const loaded = await loadOptionalCuratedDocs(ROOT, validRoutes);
+    const spec = loaded["data/qr-code"];
+    expect(spec).toBeDefined();
+
+    // Direct curated serializer resolves noteKeys live from EN
+    const sections = serializeCuratedSections(spec!);
+    expect(sections).toContain("circleBridgeD");
+    expect(sections).toContain("DOT_SCALE = 1/√φ");
+    expect(sections).toContain("emits NO R field");
+    expect(sections).toContain("T:WEP");
+    expect(sections).not.toContain("true liquid-fuses adjacent dots with G1-tangent concave droplet bridges");
+    expect(sections).not.toContain("personal WPA modes emit T:WPA plus WPA3 R:");
+
+    // Full route Markdown generator also reflects updated strings automatically and keeps GFM table columns intact
+    const files = generateAgentDocs({ repoRoot: ROOT, curatedDocs: loaded });
+    const md = files.find((f) => f.fileName === "skills/data/qr-code.md")?.content ?? "";
+    expect(md).toContain("circleBridgeD");
+    expect(md).toContain("emits NO R field");
+    expect(md).not.toContain("personal WPA modes emit T:WPA plus WPA3 R:");
+    for (const row of md.split("\n").filter((l) => l.startsWith("| "))) {
+      const segments = row.split(/(?<!\\)\|/).length;
+      expect(segments === 4 || segments === 6).toBe(true);
+    }
+  }, 60_000);
 });
