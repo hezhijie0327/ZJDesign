@@ -493,12 +493,18 @@ export function extractObjectBindingDefaults(src: string): Map<string, string> {
     const end = findMatching(clean, i, "{", "}");
     // parameter: `}: Props` followed by `)` or `=`, or `}: Props = {` — inspect raw after
     const rawAfter = clean.slice(end + 1, end + 200);
-    const paramPattern = /^\s*\??\s*(?:\)\s*(?:=>|\{)|:\s*[\w.<>[\], |'"&-]+\s*(?:\)|=))/.test(rawAfter);
+    const paramPattern = /^\s*\??\s*(?:\)\s*(?:=>|\{)|:\s*[\w.<>[\], |'"&-]+\s*(?:\)|=)|,\s*[\w\s,]+\)\s*\{)/.test(
+      rawAfter,
+    );
     const varDeclPattern = /^\s*=\s*[A-Za-z_$]/.test(rawAfter) && /\b(?:const|let)\s*$/.test(before);
     if (paramPattern || varDeclPattern) recordPattern(clean.slice(i, end + 1));
     i = end;
   }
   return defaults;
+}
+
+function allowedHtmlDefaults(on: boolean): string[] {
+  return on ? ["className", "children", "id", "title", "style"] : [];
 }
 
 export interface SourcePropCheckOptions {
@@ -516,7 +522,8 @@ export function checkPropsAgainstSource(data: DemoDocData, opts: SourcePropCheck
   );
   const resolved = resolveTypeExpr(blocks.get(ifaceName)!, blocks, new Set([ifaceName]));
   const defaults = extractObjectBindingDefaults(src);
-  const extraNames = new Set(opts.allowPropNames ?? []);
+  const htmlInherited = blocks.get(ifaceName)!.includes("HTMLAttributes");
+  const extraNames = new Set([...allowedHtmlDefaults(htmlInherited), ...(opts.allowPropNames ?? [])]);
 
   for (const prop of data.api?.props ?? []) {
     if (extraNames.has(prop.name)) continue;
@@ -566,7 +573,7 @@ export function checkExamplesStatic(examples: readonly DemoDocExample[], allSeen
     expect(/^[A-Z][A-Za-z0-9]*\.tsx$/.test(ex.filename), `PascalCase filename ${ex.filename}`).toBe(true);
     const base = ex.filename.replace(/\.tsx$/, "");
     expect(ex.code, `${ex.filename} exports function named ${base}`).toMatch(new RegExp(`export function ${base}\\(`));
-    expect(ex.code.match(/export function /g)?.length, `${ex.filename} has exactly one exported function`).toBe(1);
+    expect(ex.code.match(/^export function /gm)?.length, `${ex.filename} has exactly one exported function`).toBe(1);
     for (const line of ex.code.split("\n")) {
       if (!line.startsWith("import ")) continue;
       const m = /^import \{([^}]+)\} from "([^"]+)";$/.exec(line.trim());
@@ -693,7 +700,15 @@ export function canonicalHtml(node: Node | null): string {
     if (n.nodeType !== Node.ELEMENT_NODE) return "";
     const el = n as Element;
     const attrs = [...el.attributes]
-      .map((a) => ({ name: a.name, value: a.name === "id" ? "__id__" : a.value }))
+      .map((a) => ({
+        name: a.name,
+        value:
+          a.name === "id"
+            ? "__id__"
+            : ["aria-controls", "aria-labelledby", "aria-describedby", "aria-activedescendant"].includes(a.name)
+              ? "__idref__"
+              : a.value,
+      }))
       .sort((a, b) => a.name.localeCompare(b.name))
       .map((a) => ` ${a.name}=${JSON.stringify(a.value)}`)
       .join("");

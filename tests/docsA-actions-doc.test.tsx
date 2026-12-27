@@ -65,7 +65,7 @@ const ALL_EXAMPLES: readonly DemoDocExample[] = [
   ...copyButtonDocExamples,
 ];
 
-function renderInProviders(ui: React.ReactElement) {
+function renderInProviders(ui: React.ReactNode) {
   return render(
     <I18nProvider>
       <MotionProvider enabled>{ui}</MotionProvider>
