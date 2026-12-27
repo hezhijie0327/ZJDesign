@@ -36,6 +36,8 @@ export interface BaseFieldOptions<S> {
   span?: 1 | 2;
   visible?: (model: S) => boolean;
   disabled?: (model: S) => boolean;
+  /** Visual invalid state on Input/Select/Textarea without requiring a Field error line. */
+  invalid?: (model: S) => boolean;
   /** Localized field error message; also marks Input/Select invalid. */
   error?: (model: S) => string | undefined;
 }
@@ -57,6 +59,7 @@ interface FieldMeta<S> {
   span?: 1 | 2;
   visible?: (model: S) => boolean;
   disabled?: (model: S) => boolean;
+  invalid?: (model: S) => boolean;
   error?: (model: S) => string | undefined;
   read: (model: S) => unknown;
   /** Applies a value commit with latest model state (pure functional setModel updater). */
@@ -141,6 +144,7 @@ function meta<S extends object, K extends keyof S, V>(
     span: opts.span,
     visible: opts.visible,
     disabled: opts.disabled,
+    invalid: opts.invalid,
     error: opts.error,
     read: (model) => model[key],
     apply: (model, value) =>
@@ -276,6 +280,7 @@ export function createFields<S extends object>(): FieldBuilders<S> {
       span: opts.span,
       visible: opts.visible,
       disabled: opts.disabled,
+      invalid: opts.invalid,
       error: opts.error,
       read: () => undefined,
       apply: (model) => model,
@@ -331,6 +336,7 @@ function FieldControl<S extends object>({ field, model, onValue, onPatch }: Fiel
   const rawId = useId();
   const fieldId = `${field.id}-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const isDisabled = field.disabled?.(model) ?? false;
+  const isInvalid = field.invalid?.(model) ?? false;
   const fieldError = field.error?.(model);
 
   let body: ReactNode;
@@ -380,7 +386,7 @@ function FieldControl<S extends object>({ field, model, onValue, onPatch }: Fiel
       body = (
         <Select
           disabled={isDisabled}
-          invalid={fieldError !== undefined}
+          invalid={isInvalid || fieldError !== undefined}
           label={field.label}
           onValueChange={(next) => onValue(field, next)}
           options={field.options}
@@ -414,7 +420,7 @@ function FieldControl<S extends object>({ field, model, onValue, onPatch }: Fiel
           className={field.mono ? "font-mono" : undefined}
           disabled={isDisabled}
           id={fieldId}
-          invalid={fieldError !== undefined}
+          invalid={isInvalid || fieldError !== undefined}
           maxLength={field.maxLength}
           onChange={(e) => onValue(field, e.target.value)}
           placeholder={field.placeholder}
@@ -428,7 +434,7 @@ function FieldControl<S extends object>({ field, model, onValue, onPatch }: Fiel
           disabled={isDisabled}
           id={fieldId}
           inputClassName={field.mono ? "font-mono" : undefined}
-          invalid={fieldError !== undefined}
+          invalid={isInvalid || fieldError !== undefined}
           maxLength={field.maxLength}
           onChange={(e) => onValue(field, e.target.value)}
           placeholder={field.placeholder}
