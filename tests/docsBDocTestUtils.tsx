@@ -522,9 +522,13 @@ export function assertPropsMatchInterface(
   relFile: string,
   interfaceName: string,
   expectedNames: readonly string[],
+  extraInterfaces?: ReadonlyArray<{ relFile: string; interfaceName: string }>,
 ): void {
   expect(doc.api, `${doc.routeKey} has api`).toBeTruthy();
-  const fields = declaredInterfaceFields(relFile, interfaceName);
+  const fields = [
+    ...declaredInterfaceFields(relFile, interfaceName),
+    ...(extraInterfaces ?? []).flatMap((x) => declaredInterfaceFields(x.relFile, x.interfaceName)),
+  ];
   const fieldMap = new Map(fields.map((f) => [f.name, f]));
   const names = doc.api!.props.map((p) => p.name);
   expect(names).toEqual(expectedNames);

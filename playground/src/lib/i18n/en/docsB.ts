@@ -1875,46 +1875,481 @@ export const enDocsB = {
   "demo.docsB.asExTitle": "Default cited filter and filter counts",
   "demo.docsB.asExWhy":
     "With 3 sources (1 cited, 2 crawled) and cited containing only 1, initial cited filter shows just source [1] with zero-count-safe fallbacks if filter chips change.",
-  "demo.docsB.tteWhen": "TipTapEditor is the family's ONE rich-text and plain-text input engine on TipTap 3.x (ProseMirror) — Markdown fields, plain-text fields, search boxes, chat composers and InlineEdit all ride it. Lexical was retired wholesale after persistent IME composition regressions; never build parallel input engines.",
-  "demo.docsB.tteVarMd": "format=\"markdown\" (default) + singleLine=false: typing # , - , > , **bold** converts in place and value round-trips Markdown.",
-  "demo.docsB.tteVarText": "format=\"text\" on multi-line (singleLine=false): plain-text mode (plainMode=true) that keeps literal #, * and < characters and emits newline-joined plain text.",
-  "demo.docsB.tteVarSingle": "singleLine=true: plain getText() output, Enter never splits a paragraph (PM handleKeyDown swallows Enter) and pasted newlines flatten to spaces.",
-  "demo.docsB.tteVarMention": "mentionPeople: non-undefined directory array configures the @ MentionMenu ProseMirror extension and hot-updates people in place via setMentionMenuPeople.",
-  "demo.docsB.tteVarLangSelect": "CodeLanguageSelect (on the same page) is a standalone fence-language Dropdown preset over CODE_LANGS — TipTap code blocks do NOT auto-mount a NodeView language picker.",
-  "demo.docsB.ttePropValue": "Controlled string value: markdown string in format=\"markdown\" (when not singleLine), literal plain text in format=\"text\" or singleLine (initial insertion wraps via plainTextDoc paragraphs so #/* never parse as markdown).",
-  "demo.docsB.ttePropOnChange": "Update callback (value: string) => void invoked in editor onUpdate with the latest serialized value (always through latest onChange ref — never a stale closure).",
-  "demo.docsB.ttePropLabel": "Required accessible label: applied as aria-label on the .zjs-editor contenteditable (unless editableProps aria-label overrides) and passed to label default.",
-  "demo.docsB.ttePropFormat": "\"markdown\" (default) vs \"text\": format=\"text\" emits getText({ blockSeparator: \"\\n\" }) on multi-line and suppresses markdown toolbar/menus via plainMode. singleLine=true always emits plain getText().",
-  "demo.docsB.ttePropSingleLine": "Single-line mode (default false): plain getText() export, Enter swallowed in PM handleKeyDown, transformPastedText flattens \\r?\\n to space, and zjs-editor-single class added. Also forces plainMode=true.",
-  "demo.docsB.ttePropToolbar": "Toolbar/menus master switch (default true): renders TipTapToolbar, TipTapSlashMenu AND TipTapBubbleMenu ONLY when toolbar && !plainMode (so singleLine or format=\"text\" suppresses all three even with toolbar=true).",
-  "demo.docsB.ttePropPlaceholder": "Placeholder text passed to TipTap Placeholder.configure({ placeholder: placeholder ?? \"\" }) (empty string default). Changing placeholder re-creates the editor instance (in useEditor deps).",
-  "demo.docsB.ttePropMentionPeople": "People directory readonly string[] for the @ mention palette: when truthy (note [] is truthy in JS) adds MentionMenu.configure({ people }) extension; updates hot-patch via setMentionMenuPeople without recreating editor.",
-  "demo.docsB.ttePropDisabled": "Live disabled toggle (default false): effect calls editor.setEditable(!disabled, false) (emitUpdate false — never fires onChange) AND outer wrapper adds pointer-events-none opacity-50 plus .zjs-editor aria-disabled=\"true\".",
-  "demo.docsB.ttePropAutoFocus": "Autofocus on editor creation (default false). Changing autoFocus later re-creates the editor instance (in useEditor deps).",
-  "demo.docsB.ttePropMinHeight": "CSS min-height length string (e.g. \"18rem\" or \"120px\") written into inline style on .zjs-editor (min-height:<value>) — a CSS length, NOT a Tailwind class.",
-  "demo.docsB.ttePropMaxHeight": "CSS max-height length string written into inline style on .zjs-editor together with overflow-y:auto (max-height:<value>;overflow-y:auto) once set — CSS length, NOT Tailwind class.",
-  "demo.docsB.ttePropGhostText": "Inline ghost completion string (default null) rendered via PM Decoration.widget at cursor head in a span.zjs-editor-ghost — NEVER inserted into document text or exported markdown/plain text. Plugin state clears to \"\" on any tr.docChanged and hides whenever selection is a non-empty range.",
-  "demo.docsB.ttePropCompact": "Compact type tier (default false): when true .zjs-editor uses text-base (16px) with NO padding class; default false uses p-3 max-sm:text-base sm:text-sm (12px padding, 16px below sm: for iOS zoom-guard, 14px from sm: up).",
-  "demo.docsB.ttePropToolbarClass": "Extra className forwarded to TipTapToolbar on markdown non-plainMode editors (ignored when toolbar is false or plainMode).",
-  "demo.docsB.ttePropEditableRef": "Ref<HTMLDivElement> (callback ref or RefObject) to the live contenteditable HTMLDivElement — focus() works directly; for select-all use a DOM Range with selectNodeContents (as InlineEdit does). Cleared to null on unmount.",
-  "demo.docsB.tteInheritClass": "className merges onto the OUTER wrapper <div className={cn(\"group relative\", disabled && \"pointer-events-none opacity-50\", className)}> around toolbar, editor content and bubble/slash/menus — not directly on .zjs-editor.",
-  "demo.docsB.tteInheritProps": "editableProps (Omit<HTMLAttributes<HTMLDivElement>, \"className\"|\"style\"|\"ref\"|\"children\"|\"defaultValue\"|\"defaultChecked\"|\"suppressContentEditableWarning\">) is split by splitEditableProps into contentAttrs on .zjs-editor and wrapperProps on outer div: combobox attributes (role, aria-* when editableProps.role === \"combobox\", plus aria-label on wrapper) live on the wrapper together; other attributes go on editor. Null/undefined attribute values are stripped before reaching ProseMirror so they never stringify into \"undefined\".",
-  "demo.docsB.tteInheritKeys": "onKeyDownCapture (React.KeyboardEvent<HTMLDivElement> handler) is attached on the outer wrapper in CAPTURE phase — runs BEFORE ProseMirror handleKeyDown and before SearchBox/host handlers; guard IME composition (event.nativeEvent.isComposing || event.keyCode === 229) and check event.defaultPrevented when chaining submits.",
-  "demo.docsB.tteBehPlainDoc": "Plain-text safety bridge: initial/external insertion in plainMode uses plainTextDoc(value) — splits on \\n into ProseMirror paragraph JSON nodes with literal text children (never HTML or markdown parsing, never escapes leading # or *). onUpdate serializes singleLine via getText(), format=\"text\" multi-line via getText({ blockSeparator: \"\\n\" }), and markdown via unescapeHtmlEntities(markdown.getMarkdown() ?? getText()).",
-  "demo.docsB.tteBehBridge": "Controlled bridge with IME safety: lastExport ref records the last locally emitted value, so external value === lastExport.current skips setContent entirely (normal controlled typing round-trip NEVER resets cursor or selection!). When external value genuinely differs from last export: if editor.view.composing is true, update is parked in pending ref until DOM compositionend applies it (setContent with emitUpdate:false then setTextSelection to doc end); when not composing it applies immediately with setContent(emitUpdate:false) + caret to end (no onChange feedback loop).",
-  "demo.docsB.tteBehRebuild": "Which props recreate vs hot-update the editor: useEditor dependency array is [plainMode, singleLine, placeholder, autoFocus] — changing any of those four (including toggling format between \"text\" and \"markdown\" when it flips plainMode) re-creates the TipTap instance and initializes content from current value. By contrast disabled (setEditable), mentionPeople (setMentionMenuPeople), ghostText (meta dispatch on ghostKey), editableProps attributes (reactive setOptions effect because useEditor with deps only refreshes deps) and onChange (ref) update in place WITHOUT recreation.",
-  "demo.docsB.tteBehGhostDetail": "GhostText PM extension mechanics (PluginKey \"zjsGhostText\"): apply(tr, value) returns \"\" whenever tr.docChanged (typing any character dismisses the ghost immediately) else keeps old value; effect dispatches tr.setMeta(ghostKey, ghostText ?? \"\") on ghostText prop changes. Decorations build ONE Decoration.widget($head.pos, span.zjs-editor-ghost, { side: 1, ignoreSelection: true }) only when ghost non-empty AND selection.empty (collapsed cursor); cleared on document change and never part of document JSON.",
-  "demo.docsB.tteBehI18nIme": "Lexical was retired wholesale (2026-12) after cancelled/stuck composition bugs persisted across three pinned versions — TipTap/ProseMirror in src/editor/tiptap/ is the only input engine. Hosts wrapping TipTap fields with their own Enter/Escape shortcuts must guard isComposing/keyCode 229 and call onKeyDownCapture with IME guards (ChatFieldEditor inside ./chat additionally lazy-loads TipTap behind a native textarea Suspense fallback with keyCode 229 guard so static ./chat stays TipTap-free).",
-  "demo.docsB.tteBehLangSelect": "CodeLanguageSelect companion on this page (from @hezhijie0327/zjdesign/editor): props { value, onValueChange } required plus { className, label, disabled } — wraps family Dropdown with options from CODE_LANGS (highlighter whitelist) mapped through LANG_LABELS (friendly labels like TypeScript/C++ or raw lang fallback), ariaLabel = label ?? t(\"editor.codeLanguage\"), h-7 min-w-32 font-mono trigger and font-mono strong-glass menu. TipTap code block nodes do NOT auto-mount a NodeView picker — hosts mount CodeLanguageSelect themselves in code chrome.",
-  "demo.docsB.tteMatSummary": "Editor surface skin is CSS-token driven (.zjs-editor in editor.css: bg-transparent text-ink leading-relaxed) over a group relative wrapper; fixed toolbar and menus compose ZJDesign chrome — toolbar uses opaque bg-surface paper bar (not glass over typing text) and BubbleMenu rides floating chrome.",
-  "demo.docsB.tteMatInput": "INPUT / INPUT_FOCUS_WITHIN fragments (field-optics + focus-within accent ring) are what outer field hosts (SearchBox variant=\"field\", InlineEdit) wrap around TipTapEditor so all family text inputs share one optical field shell.",
-  "demo.docsB.tteMatFrag": "INPUT and INPUT_FOCUS_WITHIN live in src/styles/fragments.ts and dress field hosts around TipTapEditor (which itself applies .zjs-editor classes from editor.css).",
-  "demo.docsB.tteRelSearchBox": "SearchBox wraps TipTapEditor with variant=\"field\" / \"capsule\" / \"bare\" / \"panel\" presets.",
-  "demo.docsB.tteRelInlineEdit": "InlineEdit rides TipTapEditor format=\"text\" with single-line/autoGrow key contracts.",
+  "demo.docsB.tteWhen":
+    "TipTapEditor is the family's ONE rich-text and plain-text input engine on TipTap 3.x (ProseMirror) — Markdown fields, plain-text fields, search boxes, chat composers and InlineEdit all ride it. Lexical was retired wholesale after persistent IME composition regressions; never build parallel input engines.",
+  "demo.docsB.tteVarMd":
+    'format="markdown" (default) + singleLine=false: typing # , - , > , **bold** converts in place and value round-trips Markdown.',
+  "demo.docsB.tteVarText":
+    'format="text" on multi-line (singleLine=false): plain-text mode (plainMode=true) that keeps literal #, * and < characters and emits newline-joined plain text.',
+  "demo.docsB.tteVarSingle":
+    "singleLine=true: plain getText() output, Enter never splits a paragraph (PM handleKeyDown swallows Enter) and pasted newlines flatten to spaces.",
+  "demo.docsB.tteVarMention":
+    "mentionPeople: non-undefined directory array configures the @ MentionMenu ProseMirror extension and hot-updates people in place via setMentionMenuPeople.",
+  "demo.docsB.tteVarLangSelect":
+    "CodeLanguageSelect (on the same page) is a standalone fence-language Dropdown preset over CODE_LANGS — TipTap code blocks do NOT auto-mount a NodeView language picker.",
+  "demo.docsB.ttePropValue":
+    'Controlled string value: markdown string in format="markdown" (when not singleLine), literal plain text in format="text" or singleLine (initial insertion wraps via plainTextDoc paragraphs so #/* never parse as markdown).',
+  "demo.docsB.ttePropOnChange":
+    "Update callback (value: string) => void invoked in editor onUpdate with the latest serialized value (always through latest onChange ref — never a stale closure).",
+  "demo.docsB.ttePropLabel":
+    "Required accessible label: applied as aria-label on the .zjs-editor contenteditable (unless editableProps aria-label overrides) and passed to label default.",
+  "demo.docsB.ttePropFormat":
+    '"markdown" (default) vs "text": format="text" emits getText({ blockSeparator: "\\n" }) on multi-line and suppresses markdown toolbar/menus via plainMode. singleLine=true always emits plain getText().',
+  "demo.docsB.ttePropSingleLine":
+    "Single-line mode (default false): plain getText() export, Enter swallowed in PM handleKeyDown, transformPastedText flattens \\r?\\n to space, and zjs-editor-single class added. Also forces plainMode=true.",
+  "demo.docsB.ttePropToolbar":
+    'Toolbar/menus master switch (default true): renders TipTapToolbar, TipTapSlashMenu AND TipTapBubbleMenu ONLY when toolbar && !plainMode (so singleLine or format="text" suppresses all three even with toolbar=true).',
+  "demo.docsB.ttePropPlaceholder":
+    'Placeholder text passed to TipTap Placeholder.configure({ placeholder: placeholder ?? "" }) (empty string default). Changing placeholder re-creates the editor instance (in useEditor deps).',
+  "demo.docsB.ttePropMentionPeople":
+    "People directory readonly string[] for the @ mention palette: when truthy (note [] is truthy in JS) adds MentionMenu.configure({ people }) extension; updates hot-patch via setMentionMenuPeople without recreating editor.",
+  "demo.docsB.ttePropDisabled":
+    'Live disabled toggle (default false): effect calls editor.setEditable(!disabled, false) (emitUpdate false — never fires onChange) AND outer wrapper adds pointer-events-none opacity-50 plus .zjs-editor aria-disabled="true".',
+  "demo.docsB.ttePropAutoFocus":
+    "Autofocus on editor creation (default false). Changing autoFocus later re-creates the editor instance (in useEditor deps).",
+  "demo.docsB.ttePropMinHeight":
+    'CSS min-height length string (e.g. "18rem" or "120px") written into inline style on .zjs-editor (min-height:<value>) — a CSS length, NOT a Tailwind class.',
+  "demo.docsB.ttePropMaxHeight":
+    "CSS max-height length string written into inline style on .zjs-editor together with overflow-y:auto (max-height:<value>;overflow-y:auto) once set — CSS length, NOT Tailwind class.",
+  "demo.docsB.ttePropGhostText":
+    'Inline ghost completion string (default null) rendered via PM Decoration.widget at cursor head in a span.zjs-editor-ghost — NEVER inserted into document text or exported markdown/plain text. Plugin state clears to "" on any tr.docChanged and hides whenever selection is a non-empty range.',
+  "demo.docsB.ttePropCompact":
+    "Compact type tier (default false): when true .zjs-editor uses text-base (16px) with NO padding class; default false uses p-3 max-sm:text-base sm:text-sm (12px padding, 16px below sm: for iOS zoom-guard, 14px from sm: up).",
+  "demo.docsB.ttePropToolbarClass":
+    "Extra className forwarded to TipTapToolbar on markdown non-plainMode editors (ignored when toolbar is false or plainMode).",
+  "demo.docsB.ttePropEditableRef":
+    "Ref<HTMLDivElement> (callback ref or RefObject) to the live contenteditable HTMLDivElement — focus() works directly; for select-all use a DOM Range with selectNodeContents (as InlineEdit does). Cleared to null on unmount.",
+  "demo.docsB.tteInheritClass":
+    'className merges onto the OUTER wrapper <div className={cn("group relative", disabled && "pointer-events-none opacity-50", className)}> around toolbar, editor content and bubble/slash/menus — not directly on .zjs-editor.',
+  "demo.docsB.tteInheritProps":
+    'editableProps (Omit<HTMLAttributes<HTMLDivElement>, "className"|"style"|"ref"|"children"|"defaultValue"|"defaultChecked"|"suppressContentEditableWarning">) is split by splitEditableProps into contentAttrs on .zjs-editor and wrapperProps on outer div: combobox attributes (role, aria-* when editableProps.role === "combobox", plus aria-label on wrapper) live on the wrapper together; other attributes go on editor. Null/undefined attribute values are stripped before reaching ProseMirror so they never stringify into "undefined".',
+  "demo.docsB.tteInheritKeys":
+    "onKeyDownCapture (React.KeyboardEvent<HTMLDivElement> handler) is attached on the outer wrapper in CAPTURE phase — runs BEFORE ProseMirror handleKeyDown and before SearchBox/host handlers; guard IME composition (event.nativeEvent.isComposing || event.keyCode === 229) and check event.defaultPrevented when chaining submits.",
+  "demo.docsB.tteBehPlainDoc":
+    'Plain-text safety bridge: initial/external insertion in plainMode uses plainTextDoc(value) — splits on \\n into ProseMirror paragraph JSON nodes with literal text children (never HTML or markdown parsing, never escapes leading # or *). onUpdate serializes singleLine via getText(), format="text" multi-line via getText({ blockSeparator: "\\n" }), and markdown via unescapeHtmlEntities(markdown.getMarkdown() ?? getText()).',
+  "demo.docsB.tteBehBridge":
+    "Controlled bridge with IME safety: lastExport ref records the last locally emitted value, so external value === lastExport.current skips setContent entirely (normal controlled typing round-trip NEVER resets cursor or selection!). When external value genuinely differs from last export: if editor.view.composing is true, update is parked in pending ref until DOM compositionend applies it (setContent with emitUpdate:false then setTextSelection to doc end); when not composing it applies immediately with setContent(emitUpdate:false) + caret to end (no onChange feedback loop).",
+  "demo.docsB.tteBehRebuild":
+    'Which props recreate vs hot-update the editor: useEditor dependency array is [plainMode, singleLine, placeholder, autoFocus] — changing any of those four (including toggling format between "text" and "markdown" when it flips plainMode) re-creates the TipTap instance and initializes content from current value. By contrast disabled (setEditable), mentionPeople (setMentionMenuPeople), ghostText (meta dispatch on ghostKey), editableProps attributes (reactive setOptions effect because useEditor with deps only refreshes deps) and onChange (ref) update in place WITHOUT recreation.',
+  "demo.docsB.tteBehGhostDetail":
+    'GhostText PM extension mechanics (PluginKey "zjsGhostText"): apply(tr, value) returns "" whenever tr.docChanged (typing any character dismisses the ghost immediately) else keeps old value; effect dispatches tr.setMeta(ghostKey, ghostText ?? "") on ghostText prop changes. Decorations build ONE Decoration.widget($head.pos, span.zjs-editor-ghost, { side: 1, ignoreSelection: true }) only when ghost non-empty AND selection.empty (collapsed cursor); cleared on document change and never part of document JSON.',
+  "demo.docsB.tteBehI18nIme":
+    "Lexical was retired wholesale (2026-12) after cancelled/stuck composition bugs persisted across three pinned versions — TipTap/ProseMirror in src/editor/tiptap/ is the only input engine. Hosts wrapping TipTap fields with their own Enter/Escape shortcuts must guard isComposing/keyCode 229 and call onKeyDownCapture with IME guards (ChatFieldEditor inside ./chat additionally lazy-loads TipTap behind a native textarea Suspense fallback with keyCode 229 guard so static ./chat stays TipTap-free).",
+  "demo.docsB.tteBehLangSelect":
+    'CodeLanguageSelect companion on this page (from @hezhijie0327/zjdesign/editor): props { value, onValueChange } required plus { className, label, disabled } — wraps family Dropdown with options from CODE_LANGS (highlighter whitelist) mapped through LANG_LABELS (friendly labels like TypeScript/C++ or raw lang fallback), ariaLabel = label ?? t("editor.codeLanguage"), h-7 min-w-32 font-mono trigger and font-mono strong-glass menu. TipTap code block nodes do NOT auto-mount a NodeView picker — hosts mount CodeLanguageSelect themselves in code chrome.',
+  "demo.docsB.tteMatSummary":
+    "Editor surface skin is CSS-token driven (.zjs-editor in editor.css: bg-transparent text-ink leading-relaxed) over a group relative wrapper; fixed toolbar and menus compose ZJDesign chrome — toolbar uses opaque bg-surface paper bar (not glass over typing text) and BubbleMenu rides floating chrome.",
+  "demo.docsB.tteMatInput":
+    'INPUT / INPUT_FOCUS_WITHIN fragments (field-optics + focus-within accent ring) are what outer field hosts (SearchBox variant="field", InlineEdit) wrap around TipTapEditor so all family text inputs share one optical field shell.',
+  "demo.docsB.tteMatFrag":
+    "INPUT and INPUT_FOCUS_WITHIN live in src/styles/fragments.ts and dress field hosts around TipTapEditor (which itself applies .zjs-editor classes from editor.css).",
+  "demo.docsB.tteRelSearchBox":
+    'SearchBox wraps TipTapEditor with variant="field" / "capsule" / "bare" / "panel" presets.',
+  "demo.docsB.tteRelInlineEdit": 'InlineEdit rides TipTapEditor format="text" with single-line/autoGrow key contracts.',
   "demo.docsB.tteRelEditorChrome": "Editor chrome and palettes gallery for toolbar, bubble and mention UI surfaces.",
-  "demo.docsB.tteRelProse": "Read-only build-time HTML Prose surface (rendering counterpart, not the TipTap input engine).",
+  "demo.docsB.tteRelProse":
+    "Read-only build-time HTML Prose surface (rendering counterpart, not the TipTap input engine).",
   "demo.docsB.tteExPlainTitle": "Plain-text multi-line notes (format=text)",
-  "demo.docsB.tteExPlainWhy": "format=\"text\" on a multi-line editor (plainMode=true suppresses toolbar even though toolbar defaults true) keeps # and * literal and emits getText lines joined by newlines.",
+  "demo.docsB.tteExPlainWhy":
+    'format="text" on a multi-line editor (plainMode=true suppresses toolbar even though toolbar defaults true) keeps # and * literal and emits getText lines joined by newlines.',
   "demo.docsB.tteExMentionTitle": "Markdown editor with live @ mentions and ghost hint",
-  "demo.docsB.tteExMentionWhy": "Markdown format (toolbar enabled, minHeight 10rem) with mentionPeople directory and a ghostText suggestion — type characters to watch ghost clear via docChanged.",
+  "demo.docsB.tteExMentionWhy":
+    "Markdown format (toolbar enabled, minHeight 10rem) with mentionPeople directory and a ghostText suggestion — type characters to watch ghost clear via docChanged.",
+  "demo.docsB.plWhen":
+    "PostList renders chronological article rows as divided editorial <article> items (not card boxes) with ghost date watermark, serif h2 title, status badges, meta row and tags. The same page shows its companion link/tag parts BackLink, TagList and ViewAllLink.",
+  "demo.docsB.plVarHref":
+    'Link target priority per item: item.href first, else hrefFor(item), else hrefBase + item.slug + "/" — exact priority chain item.href ?? (hrefFor ? hrefFor(item) : hrefBase + item.slug + "/").',
+  "demo.docsB.plVarStatus":
+    "locked and deck flags add inline lucide Lock / Presentation icons (text-accent-strong) plus an sr-only parenthesized label so screen readers announce status.",
+  "demo.docsB.plVarCompanions":
+    "Companions on this page: BackLink (mono back link with leading ArrowLeft, print-hide), ViewAllLink (right-aligned accent link with trailing ArrowRight) and TagList (#tag row of links or spans).",
+  "demo.docsB.plPropItems":
+    "Array of PostListItem objects. Each item renders an <article key={item.slug}> — keep slug unique across items (slug is the React key).",
+  "demo.docsB.plPropHrefBase":
+    'Base path used ONLY when item.href and hrefFor are both absent (default "/blogs/"). Default concatenation appends "/" after slug: hrefBase + item.slug + "/".',
+  "demo.docsB.plPropHrefFor":
+    "Optional item-level href builder (item: PostListItem) => string — takes precedence over hrefBase but loses to item.href.",
+  "demo.docsB.plPropLink":
+    'Host SPA link component defaulting to BareLink. Outer post link receives className="block" and href; companion tags never pass linkComponent (they are plain spans).',
+  "demo.docsB.plPropLabels":
+    'Screen-reader label override { locked?: string; deck?: string } for status icons — defaults to package catalog t("post.locked") and t("post.deck").',
+  "demo.docsB.plInheritClass":
+    "className on PostList merges onto root <div className={cn(DIVIDE_LIST, className)}> — default dividers come from DIVIDE_LIST (divide-y divide-line/70). Companions accept className too (ViewAllLink root div, BackLink link, TagList outer div).",
+  "demo.docsB.plBehStructure":
+    'Each row is <article className="group relative overflow-x-clip py-8 first:pt-0"> — horizontal clip prevents ghost date watermarks from causing narrow-screen horizontal overflow. Date watermark (displayDate = item.dateLabel ?? item.date) renders only when truthy as aria-hidden GHOST_DATE span. Whole row content wraps in ONE <Link className="block"> containing an <h2> title (font-serif text-xl sm:text-2xl group-hover:text-accent) and a trailing ArrowUpRight icon (family internal jump glyph per icon map rule).',
+  "demo.docsB.plBehMetaTags":
+    'Meta row renders only when displayDate || item.meta || item.category truthy, using META (mono 12px ink-3): semantic <time dateTime={item.date ?? displayDate}>{displayDate}</time> (dateTime prefers raw ISO item.date), optional meta text span and category as <Tag size="xs">. TagList renders below description with exclude={item.category} and hoverable and NO hrefFor — so tags become plain non-link <span> elements and never nest <a> inside the outer post <a>. Description <p> clamps max-w-2xl leading-relaxed.',
+  "demo.docsB.plBehCompanions":
+    'Exact companion contracts (PostListItem = { slug, title, date?, dateLabel?, meta?, category?, description?, tags?, locked?, deck?, href? }): BackLink requires href and label (string), optional linkComponent/className — META mono + print-hide link with leading ArrowLeft size-3.5 and hover:text-ink. ViewAllLink requires href and label — outer div mt-8 text-right wrapping Link with inline-flex text-sm text-accent hover:underline and trailing ArrowRight size-3.5. TagList requires tags: string[], optional exclude, hoverable (default undefined/falsy), hrefFor, linkComponent, className: visible = exclude ? tags.filter(t => t !== exclude) : tags; returns null when visible.length === 0; renders "#" + tag text in flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-3 container — <Link> (hover:text-accent) when hrefFor supplied else <span>, with group-hover:text-ink-2 when hoverable.',
+  "demo.docsB.plMatSummary":
+    "PostList is text-first editorial paper: no boxes around articles, just divide-y hairlines, GHOST_DATE outlined watermark behind serif headings and mono META lines — calm paper rhythm.",
+  "demo.docsB.plMatMeta":
+    "META = font-mono text-xs text-ink-3 — meta row typography and also the base of BackLink's keycap-like mono return label.",
+  "demo.docsB.plMatFrag":
+    "META is imported by BackLink.tsx/PostList.tsx context (PostList.tsx uses META and GHOST_DATE and DIVIDE_LIST from styles/fragments.ts — META, DIVIDE_LIST and GHOST_DATE are all real exported fragments).",
+  "demo.docsB.plRelPostNav": "Adjacent prev/next post navigation at the end of a post from this list.",
+  "demo.docsB.plRelDetailHeader": "Detail header block above a single post opened from PostList.",
+  "demo.docsB.plRelTag": "Single Tag atom used for category pills and tag chips.",
+  "demo.docsB.plRelBareLink": "Default plain anchor behind BackLink, ViewAllLink, PostList and TagList links.",
+  "demo.docsB.plExTitle": "Editorial post rows with locked and deck states",
+  "demo.docsB.plExWhy":
+    "Three PostList items with href links (clicks intercepted in specimen wrapper for hash isolation), category exclusion on tags and ghost date watermarks.",
+  "demo.docsB.acWhen":
+    "AuthorCard is the end-of-article letter-signoff card: a PaperSheet note with corner tape, 48px avatar with glyph fallback, signature title/subtitle and an optional decorative postmark.",
+  "demo.docsB.acVarTape":
+    'Tape and tilt are deterministic: PaperSheet gets tape={{ corner: "end", seed: seed ?? name }} and tilt="auto" (corner-tape auto tilt via cardTilt(seed)).',
+  "demo.docsB.acVarAvatar":
+    "Avatar uses Image atom at 48px with UserRound fallback glyph and matching fallbackClassName so a failed/missing avatar never collapses the circle.",
+  "demo.docsB.acPropName":
+    "Required author/signer name — used as avatar alt text, default title and default tape seed.",
+  "demo.docsB.acPropTitle": "Primary signature line ReactNode — defaults to name (title ?? name) when omitted.",
+  "demo.docsB.acPropSubtitle":
+    "Optional secondary line ReactNode (license link, bio, attribution) in text-xs text-ink-3 — supports links or plain text.",
+  "demo.docsB.acPropAvatar":
+    'Optional avatar image URL passed to Image atom (alt={name}, width/height 48, fit="cover"); omit to show the UserRound fallback immediately.',
+  "demo.docsB.acPropPostmark":
+    "Optional { top: string; bottom: string } postmark lines — NOTE mapping: top is passed as Postmark date={postmark.top} and bottom as Postmark label={postmark.bottom}. Hidden below sm: (hidden sm:grid) and pointer-events-none.",
+  "demo.docsB.acPropSeed":
+    "Deterministic tape seed string (defaults to name via seed ?? name) driving PaperSheet corner tape and auto cardTilt.",
+  "demo.docsB.acInheritClass":
+    'className merges onto outer wrapper div with base "print-hide mt-12" — pass className="mt-0" when placing inside a card with its own spacing (as Playground does). Root is always print-hidden on printed pages.',
+  "demo.docsB.acBehSheet":
+    'Outer structure: wrapper div (print-hide mt-12) → <PaperSheet className="flex items-center gap-4 p-5" tape={{ corner: "end", seed: seed ?? name }} tilt="auto">. PaperSheet\'s tilt="auto" applies cardTilt(firstTapeSeed ?? "paper") when there is exactly 1 non-center tape item — a deterministic corner-tape torque tilt rather than an arbitrary angle. Content flex row has gap-4 and p-5.',
+  "demo.docsB.acBehAvatarText":
+    'Text block: title in text-sm font-medium text-ink (<p>), optional subtitle in text-xs text-ink-3 (<p className="mt-0.5 ...">, only when truthy). Root wrapper of flex row has min-w-0 flex-1 around text so long text wraps without pushing postmark off-screen.',
+  "demo.docsB.acRelPaperNote": "PaperSheet / paper note physical stock used underneath AuthorCard.",
+  "demo.docsB.acRelPostmark": "Standalone physical Postmark stamp component used inside AuthorCard for sm+ screens.",
+  "demo.docsB.acRelAvatar":
+    "Standalone Avatar identity atom when a compact avatar disc without paper signoff suffices.",
+  "demo.docsB.acExTitle": "Signoff with CC license link and postmark",
+  "demo.docsB.acExWhy":
+    "Omits avatar to render the UserRound fallback immediately, overrides mt-0 for card embedding and sets an explicit seed independent of name.",
+  "demo.docsB.nfWhen":
+    "NotFound is the family 404 / missing-route page composition — a centered straight PAPER_CARD carrying a bare EmptyState with the page h1 and one gold-pill action.",
+  "demo.docsB.nfVarAction":
+    'Action mode is chosen by onAction: passing onAction renders <Button variant="primary"> (ignores href); omitting onAction renders Link (linkComponent ?? BareLink) with BTN_PRIMARY classes.',
+  "demo.docsB.nfVarH1":
+    'Owns the page h1 via EmptyState heading="h1": on a dedicated 404 route do NOT render another page h1 alongside it.',
+  "demo.docsB.nfPropTitle": 'Large status heading string (default "404") — passed to EmptyState title.',
+  "demo.docsB.nfPropDescription":
+    'Supporting notice text string — defaults to package catalog t("notFound.description") when undefined.',
+  "demo.docsB.nfPropActionLabel":
+    'Return-home action label string — defaults to t("notFound.action") (used as button text or link text).',
+  "demo.docsB.nfPropHref":
+    'Return destination href (default "/") — IGNORED when onAction is supplied. In hash-router SPAs a plain "/" href navigates away to server root unless linkComponent intercepts.',
+  "demo.docsB.nfPropOnAction":
+    "Optional click handler () => void — supplying onAction switches action from link to primary Button (imperative router navigation / toast).",
+  "demo.docsB.nfPropLinkComponent":
+    "Host SPA link component used ONLY in link mode (linkComponent ?? BareLink) — pass router Link so clicking return link preserves SPA navigation instead of full reload.",
+  "demo.docsB.nfPropIcon":
+    'Custom leading icon ReactNode — defaults to <Compass aria-hidden="true" className="size-7" /> (EmptyState clones element icons to size-7).',
+  "demo.docsB.nfInheritClass":
+    'className merges onto outer centering wrapper (default "mx-auto flex w-full flex-1 flex-col items-center justify-center px-4 pb-24 pt-24 animate-fade-up") — Playground passes className="py-10" to override tall pb-24/pt-24 inside a card.',
+  "demo.docsB.nfBehTree":
+    'Exact structure: outer centering div → <div className={cn(PAPER_CARD, "w-full max-w-xl")}> → <EmptyState action={...} bare className="px-6 py-14 sm:px-10" heading="h1" icon={icon ?? <Compass/>} line={description ?? t("notFound.description")} title={title} />. Because EmptyState is bare it adds NO nested card box of its own — NotFound\'s outer PAPER_CARD is the single paper surface.',
+  "demo.docsB.nfBehHref":
+    'In hash-router hosts (like Playground #/...) either pass onAction with router navigation, or pass linkComponent that maps LinkProps onto SPA links — otherwise default link mode\'s href="/" leaves the hash router entirely and requests "/" from the server.',
+  "demo.docsB.nfMatSummary":
+    "NotFound follows the paper-form law: straight unruled cotton PAPER_CARD (0° tilt, no tape on an action card) and solid amber ink stamp BTN_PRIMARY action — decisive, calm and print-clean (EmptyState bare).",
+  "demo.docsB.nfMatPaper":
+    "PAPER_CARD = rounded-card bg-paper paper-optics shadow-card — cotton paper stock carrying the empty-state content.",
+  "demo.docsB.nfMatPrimary":
+    "BTN_PRIMARY stamp classes applied directly on the <Link> anchor in link mode so the link looks identical to a primary Button stamp.",
+  "demo.docsB.nfMatFrag": "PAPER_CARD and BTN_PRIMARY are imported by NotFound.tsx from src/styles/fragments.ts.",
+  "demo.docsB.nfRelSectionHeading":
+    "EmptyState primitive (documented on SectionHeading / EmptyState page) underlying NotFound.",
+  "demo.docsB.nfRelButton": "Primary Button rendered when onAction is supplied to NotFound.",
+  "demo.docsB.nfRelBreadcrumb":
+    "Breadcrumb trail for optional contextual navigation alongside a custom not-found layout.",
+  "demo.docsB.gcWhen":
+    "GiscusComments embeds GitHub Discussions comments via @giscus/react as a lazy viewport-mounted section — zero comment requests on first paint, placeholder card when config incomplete, and live three-tier theme swap without losing comment drafts.",
+  "demo.docsB.gcVarUnconfigured":
+    "Unconfigured (any of repo, repoId, category, categoryId empty): renders EmptyState bare placeholder card inside the section — zero external iframe/script loads.",
+  "demo.docsB.gcVarLazy":
+    "Configured + in view (useInView { once: true }): once section enters viewport, mounts <Giscus> inside a reserved min-h-32 box and stays mounted afterwards.",
+  "demo.docsB.gcVarTheme":
+    "Theme tiers light / dark / black: watchThemeTier drives theme URL swap without changing React key (iframe draft survives); routeKey changes remount widget for the new discussion.",
+  "demo.docsB.gcPropRepo":
+    'GiscusConfig repo in "owner/name" form or "" — empty string renders placeholder (typed {string}/{string} | ""). All four config fields are required keys in GiscusConfig (pass "" when unset to get the placeholder).',
+  "demo.docsB.gcPropRepoId":
+    "Repository GraphQL node ID from giscus.app (string) — required key; empty string marks config unconfigured.",
+  "demo.docsB.gcPropCategory":
+    'Discussion category name (e.g. "Announcements") — required key; empty string marks config unconfigured.',
+  "demo.docsB.gcPropCategoryId":
+    "Discussion category GraphQL ID from giscus.app — required key; empty string marks config unconfigured.",
+  "demo.docsB.gcPropRouteKey":
+    "Route identity string (e.g. pathname or article slug) — REQUIRED prop. Passed as key={routeKey} to <Giscus>: changing routeKey remounts the widget so SPA navigation loads the matching discussion cleanly.",
+  "demo.docsB.gcPropLang":
+    'UI locale forwarded to giscus (e.g. "zh-CN", "en") — defaults to active locale from package LocaleProvider (lang ?? locale).',
+  "demo.docsB.gcPropMapping":
+    'Discussion mapping strategy: "pathname" (default), "url", "title", "og:title", "specific" or "number".',
+  "demo.docsB.gcPropThemeFor":
+    'Optional custom theme URL resolver (dark: boolean) => string receiving dark = (tier !== "light"). Default builds {window.location.origin}/giscus-{tier}.css (e.g. giscus-light.css, giscus-dark.css, giscus-black.css served by ZJDesign\'s giscusThemeAssets Vite plugin).',
+  "demo.docsB.gcPropLabels":
+    "Optional Partial<GiscusCommentsLabels> overrides for title (heading text), notConfigured and notConfiguredBlurb — defaults come from package i18n catalog (comments.title etc.).",
+  "demo.docsB.gcInheritClass":
+    'className merges onto outer <section className={cn("print-hide mt-14 border-t border-line pt-8", className)}> — pass mt-0 border-t-0 pt-0 when embedding inside DemoCards/panels (as Playground does). Always print-hidden.',
+  "demo.docsB.gcBehConfigured":
+    'configured = Boolean(repo && repoId && category && categoryId) — all four must be non-empty strings to mount Giscus. Outer <section> and <h2> title (CARD_TITLE classes with MessageSquare size-4 icon + L.title) ALWAYS render even when unconfigured, then either the placeholder div (CARD px-6 py-8 wrapping EmptyState bare with line=notConfiguredBlurb title=notConfigured) or the widget inside <div className="min-h-32">.',
+  "demo.docsB.gcBehInView":
+    "Viewport lazy mount via useInView<HTMLElement>({ once: true }) on the section container ref: widget subtree only mounts when visible is true — zero giscus network/script/iframe requests until reader scrolls to comments, and once loaded never unmounts when scrolling back up. Placeholder branch renders immediately without waiting for viewport intersection.",
+  "demo.docsB.gcBehThemeSync":
+    'Three-tier theme without draft loss: tier state initialized from resolveThemeTier() (guarded typeof window !== "undefined" ? ... : "light") and kept live via useEffect(() => watchThemeTier(setTier), []). theme prop passed to <Giscus> is themeFor ? themeFor(dark) : {origin}/giscus-{tier}.css (empty string during SSR); because React key is routeKey (NOT theme), theme changes update @giscus/react props (which relays theme message to iframe) rather than remounting iframe — typed comment drafts survive theme switches! Fixed giscus props: emitMetadata="0", inputPosition="top", reactionsEnabled="1", strict="0".',
+  "demo.docsB.gcBehPeer":
+    "Optional peer & CSS contract: GiscusComments imports @giscus/react (optional peer dependency — host apps using comments must install it) from ./comments subpath and uses three CSS mirrors giscus-light.css / giscus-dark.css / giscus-black.css exported via ./comments/*.css. In Vite apps the giscusThemeAssets() plugin from @hezhijie0327/zjdesign/comments/vite serves all three in dev and emits them at client outDir root (Node/Vite-only — never import from browser comments barrel).",
+  "demo.docsB.gcMatSummary":
+    "GiscusComments section chrome is paper: CARD_TITLE serif heading with muted icon, CARD surface placeholder for unconfigured state and transparent giscus theme stylesheets mirroring warm paper / dark / OLED tiers.",
+  "demo.docsB.gcMatCard":
+    "CARD = rounded-card border border-line bg-surface paper-optics shadow-card — unconfigured placeholder card surface.",
+  "demo.docsB.gcMatTitle":
+    "CARD_TITLE = font-serif text-lg font-semibold tracking-editorial text-ink text-pretty — section h2 title typography.",
+  "demo.docsB.gcMatFrag": "CARD and CARD_TITLE are imported by GiscusComments.tsx from src/styles/fragments.ts.",
+  "demo.docsB.gcRelProse": "Article Prose surface above which comments typically mount at the end of a blog post.",
+  "demo.docsB.gcRelPostList": "Article PostList pages linking into posts that carry GiscusComments at the foot.",
+  "demo.docsB.gcRelReader": "Reader layout shell for long-form articles that place comments after the article body.",
+  "demo.docsB.gcRelFooter": "Page footer below the comments section in site layouts.",
+  "demo.docsB.cpWhen":
+    "CommandPalette is the Ctrl/⌘+K quick-jump command modal: top-anchored scrim, strong-glass combobox panel, TipTap SearchBox input with listbox active-descendant, ranked matching and keyboard-first selection.",
+  "demo.docsB.cpVarStatic":
+    "Static items: pass items array directly — source resolves staticItems ?? loadedItems, and non-empty query ranks items by matchRank.",
+  "demo.docsB.cpVarLazy":
+    "Lazy items via loadItems: ONLY runs when items is OMITTED (staticItems === undefined) — passing items={[]} disables loadItems!",
+  "demo.docsB.cpVarUncontrolled":
+    "Uncontrolled mode (omit open): palette opens itself on Ctrl/⌘+K or window CustomEvent (openEvent). Controlled mode passes open + onOpenChange.",
+  "demo.docsB.cpPropItems":
+    "Static item array T extends CommandPaletteItem (id, title required; description?, tags?, badge?, icon? optional). If undefined and loadItems given, palette lazy-loads on first open.",
+  "demo.docsB.cpPropLoadItems":
+    "Async item loader () => Promise<T[]> invoked ONCE per mounted instance on first open, ONLY when items prop is undefined. Result cached in loadedItems state (never refetched on later opens of the same mounted instance — unmount/remount to refetch).",
+  "demo.docsB.cpPropOnSelect":
+    "Required selection callback (item: T) => void — called AFTER setOpen(false) closes palette in choose(item) (so close state commits before/on select handler).",
+  "demo.docsB.cpPropOpen":
+    "Controlled open flag: controlled when open !== undefined (open = openProp; setOpen only updates internal state when uncontrolled).",
+  "demo.docsB.cpPropOnOpenChange":
+    "Callback (open: boolean) => void fired by setOpen in BOTH controlled and uncontrolled modes — required in controlled mode so host updates open.",
+  "demo.docsB.cpPropHotkey":
+    "Register global Ctrl/⌘+K toggle shortcut on window keydown (default true). Pass hotkey={false} when host shell already provides a global palette so two palettes don't both toggle.",
+  "demo.docsB.cpPropOpenEvent":
+    "Optional window CustomEvent name string that OPENS palette (setOpen(true) on event — never toggles closed; detail payload unused).",
+  "demo.docsB.cpPropLabels":
+    "Optional Partial<CommandPaletteLabels> overrides — each field falls back individually to package search.* catalog labels.",
+  "demo.docsB.cpPropEmptyLimit":
+    "Max items shown when trimmed query is empty (default 8) — plain source.slice(0, emptyLimit) preserving original order.",
+  "demo.docsB.cpPropResultLimit":
+    "Max ranked results shown for non-empty query (default 12) — applied after filtering matchRank !== null and sorting ascending by rank.",
+  "demo.docsB.cpInheritClass":
+    'className merges onto the inner role="dialog" panel box (after MENU, max-w-xl width and animation classes), NOT the outer scrim overlay.',
+  "demo.docsB.cpBehSetOpen":
+    "Controlled/uncontrolled state: internalOpen starts false; open = isControlled ? openProp : internalOpen. setOpen(next) updates internalOpen only when !isControlled and ALWAYS calls onOpenChange?.(next). Escape is owned solely by useDialogFocus (onEscape → setOpen(false)) — palette adds NO window Escape listener so Escape never double-fires or bubbles to page shortcuts.",
+  "demo.docsB.cpBehLazyCatch":
+    "Lazy loader details: effect guard is (!open || staticItems !== undefined || !loadItems || loadedItems !== null) return — so it fetches on first open when items is undefined and loadItems exists, caching result; .catch(...) sets loadedItems = [] (loader failure degrades to empty-state message rather than spinning forever). While source === null (lazy not yet loaded and no staticItems) listbox renders loading label L.loading; when source loaded but 0 matches shows L.noResults (non-empty query) or L.empty (empty query).",
+  "demo.docsB.cpBehRankHighlight":
+    'matchRank is case-insensitive SUBSTRING ranking, not fuzzy: title includes needle → rank 0; else any tag includes needle → rank 1; else description includes needle → rank 2; else null (filtered out). Ties keep original array order (stable sort). Empty trimmed query returns source.slice(0, emptyLimit). Highlight splits hit segments into inline <mark> with classes "inline bg-transparent p-0 font-semibold text-accent before:hidden" — deliberately overriding global <mark> bottom-strip/padding so single-letter hits never break kerning.',
+  "demo.docsB.cpBehKeys":
+    'Input keyboard navigation in SearchBox onKeyDownCapture: FIRST returns early on IME composition (e.nativeEvent.isComposing || e.keyCode === 229) so CJK candidate Enter/Arrows pass through untouched. ArrowDown clamps (Math.min(i+1, results.length-1)) and ArrowUp clamps (Math.max(0, i-1)) — they DO NOT wrap! Home jumps to 0 and End to last when results non-empty. Enter ALWAYS calls preventDefault() (even with 0 results — prevents TipTap newline and SearchBox submit branch because SearchBox checks event.defaultPrevented after capture hook) and only choose()s if results[active] exists. MouseEnter on option also sets activeIndex(i), and active option scrolls into view with scrollIntoView({ block: "nearest" }) on active change.',
+  "demo.docsB.cpBehFocusExit":
+    'Lifecycle & focus: useExitPresence(open) gives render/closing (portal mounts one commit after open flips). Palette focuses the TipTap contenteditable once portal renders (immediate focus() + requestAnimationFrame fallback cancelled on cleanup). Query and activeIndex reset ONLY after exit animation completes (!render effect sets query="", activeIndex=0) so text never flashes blank mid-fade. useScrollLock(render) reference-counts background scroll lock. Closing state sets inert + pointer-events-none + animate-glass-out / scrim animate-fade-out.',
+  "demo.docsB.cpBehDomA11y":
+    'ARIA & portal structure: createPortal into document.body (or overlay panel container via useOverlayPanel) — outer scrim role="presentation" with MODAL_SCRIM (fixed) or MODAL_SCRIM_PANEL (absolute inside overlay panel) + "items-start pt-[12vh]" top-anchored at 12vh; onMouseDown dismisses only when !closing && event.target === event.currentTarget (click on scrim itself, never on panel). Inner dialog role="dialog" aria-modal="true" aria-label={L.title} tabIndex={-1} w-full max-w-xl overflow-hidden + MENU. Input row is SearchBox variant="bare" compact dense singleLine format="text" with editableProps role="combobox", aria-autocomplete="list", aria-expanded: true, aria-controls={listId}, aria-activedescendant={results.length > 0 ? optionPrefix-active : undefined} and trailing <Kbd>ESC</Kbd>; listbox div role="listbox" id={listId} max-h-80 overflow-y-auto with Button role="option" tabIndex={-1} aria-selected options; active option is bg-accent-soft text-accent (badge turns accent soft vs neutral outline); footer shows Kbd hints (↑↓ hintSelect, ↵ hintOpen, ESC hintClose).',
+  "demo.docsB.cpBehShellHotkey":
+    "Playground App shell note: Playground's global header CommandPalette passes hotkey={false} (App.tsx), so on this demo page only the page-level CommandPalette (hotkey default true) responds to Ctrl/⌘+K — avoiding double-toggle. The Playground palette starts closed (open=false) behind its Open button so it never covers page text on load.",
+  "demo.docsB.cpMatSummary":
+    'CommandPalette is floating navigation chrome ABOVE content — strong glass MENU panel with glass-optics refraction and pop shadow on a scrim — while its input uses chrome-less SearchBox variant="bare" so glass sits once, never glass-on-glass.',
+  "demo.docsB.cpMatMenu":
+    "MENU = GLASS_STRONG + rounded-menu p-1 (panel overrides padding via inner input row px-4 py-1.5 and listbox p-2 sections).",
+  "demo.docsB.cpMatScrim":
+    "MODAL_SCRIM / MODAL_SCRIM_PANEL: shared --scrim backdrop with blur-scrim — registered modal scrim surface, never tinted raw black.",
+  "demo.docsB.cpMatMeta":
+    "META mono footer hint row (font-mono text-xs text-ink-3) with Kbd keycaps above a top hairline border-t border-line.",
+  "demo.docsB.cpMatFrag":
+    "MENU, META, MODAL_SCRIM and MODAL_SCRIM_PANEL are all imported by CommandPalette.tsx from src/styles/fragments.ts.",
+  "demo.docsB.cpRelSearchBox": 'SearchBox variant="bare" combobox input nested inside CommandPalette.',
+  "demo.docsB.cpRelHotkey": "Passive Kbd keycap hints displayed in CommandPalette header and footer.",
+  "demo.docsB.cpRelKbd": "Single Kbd keycap atom used for ESC, ↑↓ and ↵ hints inside the palette.",
+  "demo.docsB.cpRelModal":
+    "Modal dialog surface when you need forms/documents on paper rather than a glass command menu.",
+  "demo.docsB.lsWhen":
+    "LockScreen is the sealed-letter passphrase form for unlocking encrypted dossiers/content: native password Input field (never contenteditable), reveal IconButton suffix, primary submit Button and in-flow Postmark seal on straight paper.",
+  "demo.docsB.lsVarSubmit":
+    'Submit lifecycle: pending disables Input and primary Button (label switches to labels.pending); resolving false shows inline role="alert" error and keeps typed password; resolving true leaves success navigation to the host.',
+  "demo.docsB.lsVarReveal":
+    "Reveal toggle switches Input type between password and text via an IconButton suffix (active={reveal}), never re-mounting the input so typed value stays intact.",
+  "demo.docsB.lsPropSeed":
+    "Required string in LockScreenProps for host API compatibility — NOTE source truth: LockScreen function signature destructures ONLY { onSubmit, labels, className } and never reads seed at runtime (straight PAPER_CARD has no tape/tilt needing a seed). Still pass a meaningful content id for type-check compliance.",
+  "demo.docsB.lsPropOnSubmit":
+    "Required async unlock attempt (password: string) => Promise<boolean>: return true on correct passphrase, false on wrong passphrase. IMPORTANT: component uses try/finally with NO catch — if onSubmit rejects, handleSubmit's promise rejects unhandled; host MUST catch its own crypto/network errors inside onSubmit and resolve false.",
+  "demo.docsB.lsPropLabels":
+    "Optional Partial<LockScreenLabels> overrides for all 11 strings (eyebrow, title, description, label, placeholder, show, hide, submit, pending, wrong, stamp) — each independently falls back to package lock.* catalog strings.",
+  "demo.docsB.lsInheritClass":
+    'className merges onto outer <div className={cn("mx-auto mt-2 w-full max-w-md", className)}> wrapping the PAPER_CARD box.',
+  "demo.docsB.lsBehSubmitFlow":
+    'handleSubmit exact flow (form onSubmit, event.preventDefault() first): guard if (pending || password === "") return; (double-submit blocked and empty password never submits); setPending(true); setFailed(false); try { const ok = await onSubmit(password); if (!ok) setFailed(true); } finally { setPending(false); }. Note: password passed to onSubmit is NOT trimmed by LockScreen — exact typed string is passed.',
+  "demo.docsB.lsBehErrorAria":
+    'Error wiring: inputId = useId(), errorId = {inputId}-error; Input gets invalid={failed}, aria-describedby={failed ? errorId : undefined} and disabled={pending}; failed paragraph below has id={errorId} role="alert" text-xs text-danger and L.wrong text. Typing in Input immediately clears failed via onChange (setPassword(value); setFailed(false)). Submit Button disabled={pending || password === ""} shows L.pending when pending else L.submit.',
+  "demo.docsB.lsBehInputQ2":
+    'Passwords NEVER enter contenteditable (Q2 boundary): LockScreen uses the native <input> atom Input with type={reveal ? "text" : "password"}, autoComplete="off", mono tracking font ([&_input]:font-mono [&_input]:tracking-[0.2em]) and suffix revealToggle IconButton (size="xs" variant="bare" active={reveal} label={reveal ? L.hide : L.show}). Input wrapper gets h-9 w-full.',
+  "demo.docsB.lsBehSuccessHost":
+    "LockScreen itself has NO unlocked state and NEVER renders a success screen: when onSubmit resolves true it simply finishes setPending(false) with failed=false (form stays showing the password). The host must react to true by swapping to unlocked content or navigating — as LockScreenDemo does by setting unlocked=true and replacing LockScreen with an unlocked paper note + Seal again button.",
+  "demo.docsB.lsMatSummary":
+    "Sealed form paper material law: unruled cotton PAPER_CARD at 0° (straight form paper — NO torn clip, NO corner tape, NO tilt on a password form), an in-flow pointer-events-none Postmark seal beside heading (never absolute overlay and never a tall footer strip), and ink primary Button stamp.",
+  "demo.docsB.lsMatPaper":
+    'PAPER_CARD inner box uses cn(PAPER_CARD, "p-5 sm:p-6") — cotton paper ground with contact shadow.',
+  "demo.docsB.lsMatEyebrow":
+    "EYEBROW mono tracked labels on the top eyebrow line and form field label (label htmlFor={inputId} linked to native input id).",
+  "demo.docsB.lsMatFrag":
+    "PAPER_CARD and EYEBROW are imported by LockScreen.tsx from src/styles/fragments.ts; Postmark is physical ./paper component.",
+  "demo.docsB.lsRelSealedDossier": "SealedDossier matter scene combining unlock flow with dossier display.",
+  "demo.docsB.lsRelCryptoUnlock":
+    "Unlock submit helper / crypto unlock primitives that pair with LockScreen's onSubmit(password) contract.",
+  "demo.docsB.lsRelInput":
+    "Native Input field shell (FieldShell + Input atom) used inside LockScreen for password text.",
+  "demo.docsB.lsExTitle": "Standalone lock form with demo passphrase",
+  "demo.docsB.lsExWhy":
+    'Passphrase "paper" resolves true (try it in input); any other non-empty string resolves false to show inline error without clearing input. Custom labels avoid colliding with playground button names.',
+  "demo.docsB.sn2When":
+    "SiteNav is the family site header composition: NavBar bar with brand on the left, centered desktop pill links on md+ and hamburger-driven MobileMenu sheet below md, owning sheet open state and auto-folding on navigation.",
+  "demo.docsB.sn2VarDesktop":
+    'Desktop links row is <nav className="hidden items-center gap-1 md:flex"> — hidden below 768px (md breakpoint).',
+  "demo.docsB.sn2VarMobile":
+    'Hamburger IconButton has className="md:hidden" and mobile sheet lists the same items with rounded-field active pills.',
+  "demo.docsB.sn2VarClass":
+    'SiteNav className forwards directly to inner NavBar (which is sticky/fixed chrome by default) — pass className="static" for in-flow embedding inside a page section or card.',
+  "demo.docsB.sn2PropBrand":
+    "Left brand zone ReactNode (typically the host's Wordmark link, e.g. <Wordmark>ZJBlog</Wordmark>) — passed as NavBar children.",
+  "demo.docsB.sn2PropItems":
+    "Nav items array { href: string; label: string; active?: boolean } (all strings except active boolean) — rendered in desktop center nav and mobile sheet (keyed by item.href).",
+  "demo.docsB.sn2PropActions":
+    "Right action cluster ReactNode (search, theme, install buttons…) rendered before the hamburger in NavBar's actions slot (mobile sheet carries page links ONLY — actions already live in top bar).",
+  "demo.docsB.sn2PropLink":
+    "Host SPA link component defaulting to BareLink. Receives LinkProps including camelCase ariaCurrent and onClick on mobile sheet entries.",
+  "demo.docsB.sn2PropLabels":
+    'Optional Partial<SiteNavLabels> { menu?, open?, close? } overrides — defaults to package catalog t("nav.mobileNav"), t("nav.openMenu"), t("nav.closeMenu").',
+  "demo.docsB.sn2PropMenuId":
+    "Element id for the mobile sheet (MobileMenu id={menuId}) matching hamburger's aria-controls={menuId} — pass a stable unique id per page.",
+  "demo.docsB.sn2PropCollapseKey":
+    "Collapse trigger value (pass current SPA route or href): effect setOpen(false) runs whenever collapseKey changes (also runs on mount when non-undefined). Pair with route pathname so sheet folds on back/forward and link navigation.",
+  "demo.docsB.sn2InheritClass":
+    "className is passed straight to NavBar className prop (SiteNav fragment <> wraps <NavBar> and <MobileMenu> — no extra wrapper div!).",
+  "demo.docsB.sn2BehAria":
+    'Desktop link active skin: ariaCurrent={item.active ? "page" : undefined} (BareLink renders aria-current="page") plus relative rounded-full px-3 py-1.5 text-sm font-medium text-accent and a bottom accent hairline span (absolute inset-x-3 bottom-0 h-px rounded-full bg-accent — underline indicator independent of color). Mobile sheet active row uses bg-accent-soft font-medium text-accent rounded-field and closes sheet via onClick.',
+  "demo.docsB.sn2BehHamburger":
+    'Hamburger IconButton props: aria-controls={menuId}, expanded={open} (IconButton maps expanded to aria-expanded), className="md:hidden", label = open ? L.close : L.open, glyph Menu vs X (size-4 aria-hidden). Desktop <nav> center renders Link items via linkComponent ?? BareLink.',
+  "demo.docsB.sn2BehLinkOnClick":
+    "Custom linkComponent MUST call props.onClick (and forward ariaCurrent) for mobile-sheet auto-close to work: SiteNav passes onClick={() => setOpen(false)} to mobile sheet <Link> — a custom linkComponent that ignores onClick prevents both sheet close and link-side behavior (Playground's SiteNavDemo calls onClick?.() before updating active state). Escape and overlay dismissal also close the sheet via MobileMenu onClose.",
+  "demo.docsB.sn2MatSummary":
+    "SiteNav reuses NavBar glass/material chrome above content with matte pill links on desktop and a paper/sheet MobileMenu drawer on mobile — active indicators use amber accent + hairline, never heavy boxes.",
+  "demo.docsB.sn2MatDesktop":
+    "Desktop pill classes rounded-full px-3 py-1.5 text-sm transition-colors (active text-accent font-medium, idle text-ink-2 hover:text-ink).",
+  "demo.docsB.sn2MatMobile":
+    "Mobile sheet item classes rounded-field px-3 py-2 text-sm transition-colors (active bg-accent-soft font-medium text-accent).",
+  "demo.docsB.sn2RelMobileMenu": "MobileMenu sheet drawer component rendered by SiteNav below md.",
+  "demo.docsB.sn2RelLayoutNav": "NavBar chassis bar composed inside SiteNav (brand + center + actions slots).",
+  "demo.docsB.sn2RelWordmark": "Wordmark brand logo component designed for the SiteNav brand slot.",
+  "demo.docsB.sn2ExTitle": "Static inline SiteNav with SPA link adapter",
+  "demo.docsB.sn2ExWhy":
+    'className="static" disables NavBar sticky positioning so it sits cleanly inside the card; custom linkComponent calls onClick and prevents page navigation in the demo.',
+  "demo.docsB.sbWhen":
+    "StoryBar is the sticky horizontal chapter/section bar for long landing pages (01 Projects · 02 Writing · …) with numbered section links, rAF scroll-spy and horizontal scrolling on narrow viewports.",
+  "demo.docsB.sbVarSticky":
+    'Default chrome is sticky below top bar (top: calc(3.5rem + env(safe-area-inset-top))) with GLASS blur on z-40 — pass className="static block" for non-sticky inline preview.',
+  "demo.docsB.sbVarSpy":
+    "Active chapter tracked by shared useScrollSpy: 30%–45% viewport reading band + page-bottom fallback; active link shows bg-surface-2 text-accent and accent film number.",
+  "demo.docsB.sbPropSections":
+    'Chapter descriptors { id: string; no: string; label: string }[] — id is the target element id AND used in href="#" + section.id; no is the mono film number string (e.g. "01"); label is link text. Pass in document order.',
+  "demo.docsB.sbPropLabel":
+    "Required left-hand mono eyebrow text AND <nav aria-label> accessible name (rendered with Clapperboard size-3.5 icon in tracking-[0.18em] mono text-xs text-ink-3).",
+  "demo.docsB.sbPropTrailing":
+    'Optional right-hand trailing slot (e.g. an archive/blog link) — falls back to a decorative <span aria-hidden="true" className="hidden lg:block" /> when omitted.',
+  "demo.docsB.sbPropOnJump":
+    "Custom anchor click handler (event: MouseEvent<HTMLAnchorElement>, id: string) => void — defaults to jumpToSection from hooks/animateScroll. Pass custom handler to control hash updates in hash-routed apps.",
+  "demo.docsB.sbInheritClass":
+    'className merges onto root <nav aria-label={label}> AFTER GLASS sticky classes — cn() resolves sticky vs static conflict (pass static to neutralize sticky, block or appropriate display as needed; demo uses "static block").',
+  "demo.docsB.sbBehSpy":
+    'Scroll-spy comes from shared useScrollSpy(ids) where ids = useMemo(() => sections.map(s => s.id), [sections]): bottom-of-page (scrollY + innerHeight >= scrollHeight - 2) highlights last existing section; otherwise reading band [30% vh, 45% vh] picks lastAbove ?? firstInBand (activeId starts null, so before first heading crosses band NO link is active — StoryBar does not fall back to first item). Active link gets aria-current="location" and bg-surface-2 text-accent (inactive text-ink-3 hover:text-ink); film number span uses film-number font-mono text-micro (text-accent active, text-ink-3 idle).',
+  "demo.docsB.sbBehJumpHash":
+    'Default onJump = jumpToSection (src/hooks/animateScroll.ts): ignores modified or non-left clicks (metaKey/ctrlKey/shiftKey/altKey or button !== 0); if target element exists calls event.preventDefault(), scrollIntoViewAnimated(target, "start"), then window.history.replaceState(null, "", "#" + id) and moves focus (sets tabIndex=-1 if missing, focus({ preventScroll: true })). Note replaceState writes a BARE "#id" hash without firing hashchange: in hash-routed SPAs ("#/...") prefer a custom onJump that prevents default and scrolls without rewriting router hash (Playground demo\'s onJump uses preventDefault + toast, and the example uses preventDefault + scrollIntoView).',
+  "demo.docsB.sbBehOverflow":
+    "Inner bar layout: MEASURE flex h-11 items-center justify-between gap-4 row; left label span is shrink-0; middle section strip is flex min-w-0 items-center gap-1 overflow-x-auto where each <a> is shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-control — on narrow phones chapters scroll horizontally inside the strip and are NEVER dropped or wrapped into overlapping rows.",
+  "demo.docsB.sbMatSummary":
+    "StoryBar is floating chrome above content using GLASS (glass-optics static refraction + backdrop blur) with a hairline bottom border — interactive chapter navigation chrome, while section links themselves are quiet matte text accents.",
+  "demo.docsB.sbMatGlass":
+    "GLASS fragment composes glass ground with glass-optics, backdrop-blur-glass and shadow-glass — StoryBar overrides border-x/t to 0 keeping bottom border.",
+  "demo.docsB.sbMatMeasure":
+    "MEASURE = mx-auto w-full max-w-7xl px-4 — inner content measure aligning StoryBar with page frame gutters.",
+  "demo.docsB.sbMatFrag": "GLASS and MEASURE are imported by StoryBar.tsx from src/styles/fragments.ts.",
+  "demo.docsB.sbRelAnchor": "Vertical Anchor rail alternative using the same useScrollSpy hook for sidebars.",
+  "demo.docsB.sbRelSiteNav": "Top SiteNav global navigation bar above which/below which StoryBar docks on long pages.",
+  "demo.docsB.sbRelLayoutPageFrame":
+    "PageFrame layout measure and chassis structure that StoryBar's MEASURE aligns to.",
+  "demo.docsB.sbExTitle": "Static chapter strip with hash-safe jump",
+  "demo.docsB.sbExWhy":
+    'className="static block" turns off sticky inside card and custom onJump preventDefaults and scrolls locally without touching the router hash.',
+  "demo.docsB.prWhen":
+    "Prose renders PRE-COMPILED article HTML (build-time markdown/deck compiler output or decrypted plaintext) into the family .prose reading surface and progressively hydrates interactive islands (Mermaid, embedded decks, STL, code copy, lightbox gallery, failed images). Pass Markdown strings to Markdown/Streamdown instead — Prose expects HTML.",
+  "demo.docsB.prVarHtml":
+    'html string is injected via dangerouslySetInnerHTML into <div className={cn("prose max-w-none", className)}> — trusted build-time/decrypted HTML ONLY (Prose does not sanitize HTML).',
+  "demo.docsB.prVarKatex":
+    "needsKatex + onNeedsKatex: host injects KaTeX CSS on demand when formula HTML is present — Prose never statically bundles KaTeX stylesheet.",
+  "demo.docsB.prVarIslands":
+    "Islands hydrate into appended child divs under IslandLocale (LocaleProvider syncDocumentLang={false}) so locale switches re-render islands without mutating document lang.",
+  "demo.docsB.prPropHtml":
+    "Required pre-compiled HTML body string (trusted build-time or decrypted content — host owns sanitization before passing!). Changing html re-injects body and re-runs island mount/cleanup effects.",
+  "demo.docsB.prPropNeedsKatex":
+    "Boolean flag telling Prose the article contains math formulas (in island effect deps: changing needsKatex re-runs island mount effect).",
+  "demo.docsB.prPropOnNeedsKatex":
+    "Host callback () => void called inside island effect when needsKatex is true — use it to lazy-load/inject KaTeX stylesheet (e.g. ensureKatexStyles). Stored in a ref so callback identity changes alone do not re-mount islands.",
+  "demo.docsB.prPropLabels":
+    "Optional ProseLabels overrides for copy-code idle/copied labels, night-tier image reveal label, embedded DeckViewer labels and LightboxViewer labels.",
+  "demo.docsB.prPropDeckPrint":
+    'Optional print metadata forwarded as print prop to every embedded DeckViewer island (typed DeckViewerProps["print"]).',
+  "demo.docsB.prInheritClass":
+    'className merges onto the .prose content div (cn("prose max-w-none", className)) — Prose returns a fragment <> with that div plus a sibling LightboxViewer only when preview is open (no extra wrapping section).',
+  "demo.docsB.prBehIslands":
+    'Island mount effect (deps [html, locale, needsKatex]) scans container for: .mermaid-placeholder → MermaidBlock (chart from data-chart, lightbox prop true); .deck-embed → reads style[data-deck-css] textContent as css and [data-deck-content] innerHTML as body (skips when no sourceContent or empty body), sets sourceContent.style.display = "none" and mounts <DeckViewer embedded css html labels deckLabelsRef.current mountExtras={mountDeckIslands} print={deckPrintRef.current} /> into an APPENDED sibling mountEl div so original CSS/content source nodes survive effect cleanups and locale re-mounts; .stl-placeholder → StlBlock (code from data-stl). Each island root mounts into a FRESH mountEl <div> via createRoot and wraps content in <IslandLocale locale> (<LocaleProvider locale syncDocumentLang={false}>).',
+  "demo.docsB.prBehTeardown":
+    'Island cleanup follows React 19 root-safety law: removes every mountEl from DOM SYNCHRONOUSLY first and restores deck sourceContent.style.display = "", then schedules unmountRootAsync(root) (deferred microtask root.unmount() via src/lib/unmountRoot.ts) — never synchronous root.unmount() during host commit phase (avoids React warning and never reuses a container node for a new root before old root unmounted). Changing html or locale intentionally re-mounts islands so embedded UI labels follow locale.',
+  "demo.docsB.prBehCopy":
+    'Delegated .copy-code clipboard door (effect deps [copyLabel, copiedLabel, failedCopyLabel, html]): on effect run, syncs idle button text to copyLabel for every .copy-code <button> EXCEPT those currently having dataset.copied (in-flight Copied labels not clobbered on label/locale switch). Click delegation finds button = target.closest(".copy-code") and code = button?.closest(".code-card")?.querySelector("pre code") — both button instanceof HTMLButtonElement AND code inside .code-card required. Copies code.textContent via copyText (hooks/useCopy) then flash(): sets textContent to labels?.copied ?? t("copy.copied") + data-copied="true" on success, or failedCopyLabel (t("copy.failed")) with data-copied deleted on failure, resetting to copyLabel (labels?.copyCode ?? t("copy.idle")) after COPY_RESET_MS = 1600ms via per-button timers cleared on cleanup.',
+  "demo.docsB.prBehLightbox":
+    'Delegated lightbox gallery (mount-once effect on container click): ignores targets inside .deck-embed or inside any button; handles closest("img") or closest("[data-zjs-figure]") (rendered SVG figures like Mermaid). Collects items across all non-excluded "img, [data-zjs-figure]" in container: HTMLImageElement → { alt: node.alt, kind: "img", src: node.currentSrc || node.src } and SVG figure → { alt: aria-label, html: svg.outerHTML, kind: "svg" }. Calls event.preventDefault(), remembers lastTriggerRef and sets preview { items, index } rendering <LightboxViewer initialIndex items labels={labels?.lightbox} onClose={closePreview} /> (not portalled inside html div — rendered as sibling in fragment). closePreview focuses back the trigger (tabIndex = -1, focus({ preventScroll: true })) and clears preview.',
+  "demo.docsB.prBehFallback":
+    'Night reveal & failed-image doors: mountImageReveal(container, labels?.imageReveal ?? t("lightbox.reveal")) wires night-tier hover reveal chips (effect deps [labels?.imageReveal, t]); delegateImgFallback(container) (effect deps [html]) attaches CAPTURE-phase error listener (image error events do not bubble!), calls rearmSettledImage on existing imgs, measures dead img slot via offsetWidth/Height (or width/height attributes with inline style width) preserving computed margins, and swaps dead <img> via replaceWith a display:contents host mounting a fresh createRoot FailedImage tile (caption shown when measured height >= 96px CAPTION_MIN_HEIGHT, else rounded-field border) — skipping imgs with no parentNode (already swapped by outer door), and unmounting tile roots via unmountRootAsync on teardown.',
+  "demo.docsB.prMatSummary":
+    "Prose typography lives in tokens/prose.css under the .prose class (token-driven serif/sans/mono voices, ink hierarchy, mark em-bottom strip, kbd keycaps and code-card shells) — not class fragments and never glass behind reading text.",
+  "demo.docsB.prRelMarkdown": "Markdown component for rendering a Markdown string rather than pre-compiled HTML.",
+  "demo.docsB.prRelStreamdown": "Streamdown preset for streaming markdown answers in AI surfaces.",
+  "demo.docsB.prRelReader": "Reader layout with measure/TOC for long-form Prose articles.",
+  "demo.docsB.prRelFailedImage": "FailedImage tile swapped into article bodies for dead images.",
+  "demo.docsB.fiWhen":
+    "FailedImage is the static failure slot tile a dead image leaves behind — MEDIA_FAILED ground, glyph, optional alt caption and data-media-failed marker. It is NOT a load-aware <img> (for loading-aware src rendering use Image atom); pair with delegateImgFallback for non-React HTML images.",
+  "demo.docsB.fiVarGlyph":
+    'children custom glyph node — defaults to <ImageOff aria-hidden="true" className="size-6" /> (24px glyph; note Image atom\'s inline fallback uses size-4 while FailedImage tile defaults to size-6).',
+  "demo.docsB.fiVarAria":
+    'alt non-empty → role="img" aria-label={alt}; alt empty/omitted → aria-hidden={true} decorative (caption prints only when caption && alt both truthy).',
+  "demo.docsB.fiPropAlt":
+    'Dead image\'s alt string (default "") — names failure tile when non-empty, or makes tile decorative aria-hidden when empty.',
+  "demo.docsB.fiPropCaption":
+    'Show alt text under glyph flag (default false) — renders <span className="px-4 text-center text-xs">{alt}</span> below icon ONLY when caption && alt.',
+  "demo.docsB.fiPropChildren":
+    "Custom glyph content (ReactNode) — omitted/undefined uses default ImageOff size-6 icon (null renders nothing inside grid).",
+  "demo.docsB.fiInheritClassStyle":
+    "FailedImageProps also accepts className and style (CSSProperties): className merges via cn(MEDIA_FAILED, className) on the root <span> — caller MUST supply box dimensions (size-16 rounded-full, h-32 w-56 etc.) because MEDIA_FAILED itself carries no width or height!",
+  "demo.docsB.fiBehStatic":
+    "Pure stateless static markup: FailedImage renders ONE <span> directly with data-media-failed attribute and NEVER mounts an <img> or listens to error events itself. Render it directly when you ALREADY know the image failed, or via load-aware <Image> atom / delegateImgFallback when you need automatic detection.",
+  "demo.docsB.fiBehDelegate":
+    'Companion non-React door delegateImgFallback(container) from ./media (src/media/FailedImage.tsx, NOT a component): returns teardown () => void. Listens error in CAPTURE phase (addEventListener("error", onError, true) because img error doesn\'t bubble) + calls rearmSettledImage on existing container imgs. Measures slotOf(img) (offsetWidth/Height when >0, else width/height attributes scaled by inline style width, else null) and computed marginBottom/marginTop; replaces img with a display:contents <span> hosting a fresh createRoot mounting FailedImage with className cn("rounded-field border border-line", !slot && "px-4 py-8") and style aspectRatio/maxWidth/width/margins and caption = slot.height >= 96; skips imgs already detached (!img.parentNode). Teardown removes capture listener and calls unmountRootAsync on every mounted root.',
+  "demo.docsB.fiMatSummary":
+    "Failure tiles use recessed matte surface-2 MEDIA_FAILED ground with ink-3 glyph and optional 12px caption — calm placeholder surface, never red error boxes or broken-browser icon chrome.",
+  "demo.docsB.fiMatFailed":
+    "MEDIA_FAILED = grid place-items-center content-center gap-2 bg-surface-2 text-ink-3 — shared failure slot grid with 8px gap centering icon above caption.",
+  "demo.docsB.fiMatFrag":
+    "MEDIA_FAILED is imported by src/atoms/FailedImage/FailedImage.tsx (public barrel @hezhijie0327/zjdesign/media) from src/styles/fragments.ts.",
+  "demo.docsB.fiRelImageAtom":
+    "Load-aware Image atom that swaps to a failure face automatically on error (and supports hideOnError, graceMs).",
+  "demo.docsB.fiRelFallbackMedia": "Image failure slot demo page showing failure handling in media compositions.",
+  "demo.docsB.fiRelProgressive": "ProgressiveImage for progressive loading before failure handling.",
+  "demo.docsB.fiRelProse":
+    "Prose uses delegateImgFallback so build-time HTML images swap into FailedImage tiles automatically.",
+  "demo.docsB.fiExTitle": "Avatar-disc and figure failure slots",
+  "demo.docsB.fiExWhy":
+    'Caller supplies geometry via className on MEDIA_FAILED: a 48px circle with custom glyph (decorative alt="") and a wide figure tile with caption and role="img".',
 } as const;

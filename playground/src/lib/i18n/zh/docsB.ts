@@ -1728,46 +1728,462 @@ export const zhDocsB = {
   "demo.docsB.asExTitle": "默认被引过滤与过滤计数展示",
   "demo.docsB.asExWhy":
     "3 个来源中 1 个被引（cited 只含 1）且 2 个已抓取：初始默认 cited 过滤只显示 [1]，读者点击其他过滤胶囊时有防空白回退保护。",
-  "demo.docsB.tteWhen": "TipTapEditor 是家族唯一的富文本与纯文本输入引擎，基于 TipTap 3.x（ProseMirror）—— Markdown 字段、纯文本字段、搜索框、聊天输入框与 InlineEdit 全部跑在它上面。Lexical 因跨版本反复出现的输入法组合态回归已整体退役；切勿再另起并行输入引擎。",
-  "demo.docsB.tteVarMd": "format=\"markdown\"（默认）且 singleLine=false：输入 # 、- 、> 、**加粗** 等标记即时原地转换，value 输出 Markdown 字符串。",
-  "demo.docsB.tteVarText": "多行 format=\"text\"（singleLine=false）：进入纯文本模式（plainMode=true），字面 #、*、< 保持原样不转义，输出以换行连接的纯文本。",
-  "demo.docsB.tteVarSingle": "singleLine=true：输出纯 getText() 文本，Enter 绝不拆分段落（PM handleKeyDown 吞掉 Enter），粘贴的换行符压成空格。",
-  "demo.docsB.tteVarMention": "mentionPeople：非 undefined 的名字数组会配置 @ MentionMenu ProseMirror 扩展，并通过 setMentionMenuPeople 原地热更新候选名单。",
-  "demo.docsB.tteVarLangSelect": "同页的 CodeLanguageSelect 是基于 CODE_LANGS 白名单的独立代码语言 Dropdown 预设 —— TipTap 代码块目前不会自动挂载 NodeView 语言选择器。",
-  "demo.docsB.ttePropValue": "受控字符串 value：非 singleLine 的 format=\"markdown\" 模式下为 markdown 字符串；format=\"text\" 或 singleLine 下为字面纯文本（初始插入经 plainTextDoc 逐行包成 paragraph，#/* 绝不会被解析为 markdown）。",
-  "demo.docsB.ttePropOnChange": "内容更新回调 (value: string) => void，在编辑器 onUpdate 时以最新序列化值调用（始终读取最新 onChange ref，不会捕获旧闭包）。",
-  "demo.docsB.ttePropLabel": "必填无障碍标签：作为 aria-label 放在 .zjs-editor contenteditable 上（可被 editableProps 中的 aria-label 覆盖）。",
-  "demo.docsB.ttePropFormat": "\"markdown\"（默认）或 \"text\"：多行 format=\"text\" 输出 getText({ blockSeparator: \"\\n\" }) 并通过 plainMode 关闭 markdown 工具栏/菜单。singleLine=true 时始终输出纯 getText()。",
-  "demo.docsB.ttePropSingleLine": "单行模式（默认 false）：纯 getText() 导出、PM handleKeyDown 吞掉 Enter、transformPastedText 把 \\r?\\n 替换为空格，并加 zjs-editor-single 类。同时强制 plainMode=true。",
-  "demo.docsB.ttePropToolbar": "工具栏/菜单总开关（默认 true）：仅当 toolbar && !plainMode 时渲染 TipTapToolbar、TipTapSlashMenu 和 TipTapBubbleMenu 三者（因此 singleLine 或 format=\"text\" 即使传 toolbar=true 也会全部关闭）。",
-  "demo.docsB.ttePropPlaceholder": "占位提示文字，传给 TipTap Placeholder.configure({ placeholder: placeholder ?? \"\" })（默认空串）。修改 placeholder 会重建编辑器实例（位于 useEditor 依赖数组中）。",
-  "demo.docsB.ttePropMentionPeople": "@ 提及面板的名字目录（readonly string[]）：非 undefined（注意 JS 中 [] 也是真值）时挂载 MentionMenu.configure({ people }) 扩展；后续变更通过 setMentionMenuPeople 原地热更新，不重建编辑器。",
-  "demo.docsB.ttePropDisabled": "原地禁用开关（默认 false）：effect 调用 editor.setEditable(!disabled, false)（emitUpdate 为 false —— 绝不触发 onChange），同时外层容器加 pointer-events-none opacity-50 并在 .zjs-editor 上加 aria-disabled=\"true\"。",
-  "demo.docsB.ttePropAutoFocus": "创建编辑器时自动聚焦（默认 false）。后续修改 autoFocus 会重建编辑器实例（在 useEditor 依赖中）。",
-  "demo.docsB.ttePropMinHeight": "写入 .zjs-editor 内联样式（min-height:<值>）的 CSS min-height 长度字符串（如 \"18rem\" 或 \"120px\"）—— 是 CSS 长度而非 Tailwind 类。",
-  "demo.docsB.ttePropMaxHeight": "设置后写入 .zjs-editor 内联样式（max-height:<值>;overflow-y:auto）的 CSS max-height 长度字符串 —— CSS 长度而非 Tailwind 类。",
-  "demo.docsB.ttePropGhostText": "行内幽灵补全字符串（默认 null），通过 PM Decoration.widget 在光标处渲染为 span.zjs-editor-ghost —— 绝不写入文档文本或导出的 markdown/纯文本。插件状态在任何 tr.docChanged 时清空为 \"\"，且当选区为非空范围选区时不显示。",
-  "demo.docsB.ttePropCompact": "紧凑字级（默认 false）：为 true 时 .zjs-editor 使用 text-base（16px）且不带内边距类；默认 false 使用 p-3 max-sm:text-base sm:text-sm（12px 内边距，sm 以下 16px 防 iOS 聚焦缩放，sm 及以上 14px）。",
-  "demo.docsB.ttePropToolbarClass": "透传给 TipTapToolbar 的额外 className（仅对非 plainMode 且 toolbar=true 的 markdown 编辑器生效）。",
-  "demo.docsB.ttePropEditableRef": "指向活动 contenteditable HTMLDivElement 的 Ref<HTMLDivElement>（回调 ref 或 RefObject）—— 可直接调用 focus()；全选请用 DOM Range 的 selectNodeContents（参考 InlineEdit 实现）。卸载时会回传 null。",
-  "demo.docsB.tteInheritClass": "className 合并到包住工具栏、编辑器主体与气泡/斜杠/提及菜单的最外层包裹 <div className={cn(\"group relative\", disabled && \"pointer-events-none opacity-50\", className)}> 上，而不是直接加在 .zjs-editor 上。",
-  "demo.docsB.tteInheritProps": "editableProps（Omit<HTMLAttributes<HTMLDivElement>, \"className\"|\"style\"|\"ref\"|\"children\"|\"defaultValue\"|\"defaultChecked\"|\"suppressContentEditableWarning\">）由 splitEditableProps 拆成编辑器 .zjs-editor 上的 contentAttrs 与外层 div 上的 wrapperProps：combobox 相关属性（当 editableProps.role === \"combobox\" 时的 role、aria-*，以及外层 aria-label）统一落在外层容器上，其他属性落在编辑器上。null/undefined 属性值会在传给 ProseMirror 前剔除，避免被字符串化成 \"undefined\"。",
-  "demo.docsB.tteInheritKeys": "onKeyDownCapture（React.KeyboardEvent<HTMLDivElement> 回调）绑定在最外层容器的捕获阶段 —— 先于 ProseMirror handleKeyDown 和宿主冒泡处理执行；处理 Enter 提交时请自行判断输入法组合态（isComposing || keyCode === 229）与 event.defaultPrevented。",
-  "demo.docsB.tteBehPlainDoc": "纯文本安全桥：plainMode 下初始/外部 value 插入走 plainTextDoc(value) —— 按 \\n 切分成带字面文本节点的 ProseMirror paragraph JSON（绝不走 HTML 或 markdown 解析，绝不给行首 # 或 * 加转义）。onUpdate 序列化：singleLine 用 getText()，多行 format=\"text\" 用 getText({ blockSeparator: \"\\n\" })，markdown 用 unescapeHtmlEntities(markdown.getMarkdown() ?? getText())。",
-  "demo.docsB.tteBehBridge": "带输入法保护的受控桥：lastExport ref 记录最近一次本地发出的值，因此当外部 value === lastExport.current 时直接跳过 setContent（正常受控打字往返绝不会重置光标或选区！）。当外部 value 确实不同于上次本地导出时：若 editor.view.composing 为真则先暂存到 pending ref，等 DOM compositionend 事件后再应用（setContent emitUpdate:false 并把光标移到文末）；非组合态时立即以 setContent(emitUpdate:false) 应用并移动光标到末尾（不触发 onChange 回环）。",
-  "demo.docsB.tteBehRebuild": "哪些属性会重建、哪些原地更新编辑器：useEditor 依赖数组是 [plainMode, singleLine, placeholder, autoFocus] —— 改动这四项之一（包括切换 format 使 plainMode 翻转）会通过 TipTap useEditor 重建实例并以当前 value 初始化内容。相比之下 disabled（setEditable）、mentionPeople（setMentionMenuPeople）、ghostText（向 ghostKey 派发 meta）、editableProps 属性（响应式 setOptions effect，因为带依赖的 useEditor 只刷新 deps 不热更 options）与 onChange（ref）都在原地更新，不重建实例。",
-  "demo.docsB.tteBehGhostDetail": "GhostText ProseMirror 扩展机制（PluginKey \"zjsGhostText\"）：apply(tr, value) 在 tr.docChanged 时返回 \"\"（输入任何字符立即消掉幽灵提示）否则保留原值；effect 在 ghostText 属性变化时派发 tr.setMeta(ghostKey, ghostText ?? \"\")。仅当 ghost 非空且 selection.empty（光标为折叠点而非范围选区）时，Decorations 在 $head.pos 构建一个 span.zjs-editor-ghost 的 Decoration.widget（{ side: 1, ignoreSelection: true }）；文档一变即清空且从不进入文档 JSON。",
-  "demo.docsB.tteBehI18nIme": "Lexical 已于 2026-12 整体退役（连续三个固定版本仍存在取消/卡死输入法组合回归）—— src/editor/tiptap/ 下的 TipTap/ProseMirror 是唯一输入引擎。在 TipTap 字段外自包 Enter/Escape 快捷键的宿主必须判断 isComposing/keyCode 229 并使用捕获阶段 onKeyDownCapture（./chat 内部的 ChatFieldEditor 额外用原生 textarea 做 Suspense 兜底并按 keyCode 229 保护，使静态 ./chat 入口不打包 TipTap）。",
-  "demo.docsB.tteBehLangSelect": "本页配套组件 CodeLanguageSelect（来自 @hezhijie0327/zjdesign/editor）：必填属性 { value, onValueChange } 加可选 { className, label, disabled } —— 包装家族 Dropdown，选项来自高亮器白名单 CODE_LANGS 并经 LANG_LABELS 友好名称映射（如 TypeScript/C++，未收录名回退原名），ariaLabel 取 label ?? t(\"editor.codeLanguage\")，触发按钮为 h-7 min-w-32 font-mono，菜单为等宽字强玻璃面。TipTap 代码块节点不会自动挂载 NodeView 选择器 —— 宿主需在代码块外框自行挂载 CodeLanguageSelect。",
-  "demo.docsB.tteMatSummary": "编辑器主体皮肤由 CSS token 驱动（editor.css 中的 .zjs-editor：bg-transparent text-ink leading-relaxed）落在外层 group relative 容器上；固定工具栏与菜单组合家族控件 —— 固定工具栏用不透明 bg-surface 纸面条（不在打字文字上盖玻璃），BubbleMenu 走浮动控件材质。",
-  "demo.docsB.tteMatInput": "外层字段宿主（SearchBox variant=\"field\"、InlineEdit）在 TipTapEditor 外组合 INPUT / INPUT_FOCUS_WITHIN 片段（field-optics 光学内凹与 focus-within 焦点环），使家族所有文本输入共享同一光学字段壳。",
-  "demo.docsB.tteMatFrag": "INPUT 与 INPUT_FOCUS_WITHIN 位于 src/styles/fragments.ts，用于装饰包裹 TipTapEditor 的字段外壳（TipTapEditor 自身使用 editor.css 的 .zjs-editor 类）。",
-  "demo.docsB.tteRelSearchBox": "通过 variant=\"field\" / \"capsule\" / \"bare\" / \"panel\" 预设封装 TipTapEditor 的 SearchBox。",
-  "demo.docsB.tteRelInlineEdit": "基于 TipTapEditor format=\"text\" 并带单行/自动增长按键契约的 InlineEdit。",
+  "demo.docsB.tteWhen":
+    "TipTapEditor 是家族唯一的富文本与纯文本输入引擎，基于 TipTap 3.x（ProseMirror）—— Markdown 字段、纯文本字段、搜索框、聊天输入框与 InlineEdit 全部跑在它上面。Lexical 因跨版本反复出现的输入法组合态回归已整体退役；切勿再另起并行输入引擎。",
+  "demo.docsB.tteVarMd":
+    'format="markdown"（默认）且 singleLine=false：输入 # 、- 、> 、**加粗** 等标记即时原地转换，value 输出 Markdown 字符串。',
+  "demo.docsB.tteVarText":
+    '多行 format="text"（singleLine=false）：进入纯文本模式（plainMode=true），字面 #、*、< 保持原样不转义，输出以换行连接的纯文本。',
+  "demo.docsB.tteVarSingle":
+    "singleLine=true：输出纯 getText() 文本，Enter 绝不拆分段落（PM handleKeyDown 吞掉 Enter），粘贴的换行符压成空格。",
+  "demo.docsB.tteVarMention":
+    "mentionPeople：非 undefined 的名字数组会配置 @ MentionMenu ProseMirror 扩展，并通过 setMentionMenuPeople 原地热更新候选名单。",
+  "demo.docsB.tteVarLangSelect":
+    "同页的 CodeLanguageSelect 是基于 CODE_LANGS 白名单的独立代码语言 Dropdown 预设 —— TipTap 代码块目前不会自动挂载 NodeView 语言选择器。",
+  "demo.docsB.ttePropValue":
+    '受控字符串 value：非 singleLine 的 format="markdown" 模式下为 markdown 字符串；format="text" 或 singleLine 下为字面纯文本（初始插入经 plainTextDoc 逐行包成 paragraph，#/* 绝不会被解析为 markdown）。',
+  "demo.docsB.ttePropOnChange":
+    "内容更新回调 (value: string) => void，在编辑器 onUpdate 时以最新序列化值调用（始终读取最新 onChange ref，不会捕获旧闭包）。",
+  "demo.docsB.ttePropLabel":
+    "必填无障碍标签：作为 aria-label 放在 .zjs-editor contenteditable 上（可被 editableProps 中的 aria-label 覆盖）。",
+  "demo.docsB.ttePropFormat":
+    '"markdown"（默认）或 "text"：多行 format="text" 输出 getText({ blockSeparator: "\\n" }) 并通过 plainMode 关闭 markdown 工具栏/菜单。singleLine=true 时始终输出纯 getText()。',
+  "demo.docsB.ttePropSingleLine":
+    "单行模式（默认 false）：纯 getText() 导出、PM handleKeyDown 吞掉 Enter、transformPastedText 把 \\r?\\n 替换为空格，并加 zjs-editor-single 类。同时强制 plainMode=true。",
+  "demo.docsB.ttePropToolbar":
+    '工具栏/菜单总开关（默认 true）：仅当 toolbar && !plainMode 时渲染 TipTapToolbar、TipTapSlashMenu 和 TipTapBubbleMenu 三者（因此 singleLine 或 format="text" 即使传 toolbar=true 也会全部关闭）。',
+  "demo.docsB.ttePropPlaceholder":
+    '占位提示文字，传给 TipTap Placeholder.configure({ placeholder: placeholder ?? "" })（默认空串）。修改 placeholder 会重建编辑器实例（位于 useEditor 依赖数组中）。',
+  "demo.docsB.ttePropMentionPeople":
+    "@ 提及面板的名字目录（readonly string[]）：非 undefined（注意 JS 中 [] 也是真值）时挂载 MentionMenu.configure({ people }) 扩展；后续变更通过 setMentionMenuPeople 原地热更新，不重建编辑器。",
+  "demo.docsB.ttePropDisabled":
+    '原地禁用开关（默认 false）：effect 调用 editor.setEditable(!disabled, false)（emitUpdate 为 false —— 绝不触发 onChange），同时外层容器加 pointer-events-none opacity-50 并在 .zjs-editor 上加 aria-disabled="true"。',
+  "demo.docsB.ttePropAutoFocus":
+    "创建编辑器时自动聚焦（默认 false）。后续修改 autoFocus 会重建编辑器实例（在 useEditor 依赖中）。",
+  "demo.docsB.ttePropMinHeight":
+    '写入 .zjs-editor 内联样式（min-height:<值>）的 CSS min-height 长度字符串（如 "18rem" 或 "120px"）—— 是 CSS 长度而非 Tailwind 类。',
+  "demo.docsB.ttePropMaxHeight":
+    "设置后写入 .zjs-editor 内联样式（max-height:<值>;overflow-y:auto）的 CSS max-height 长度字符串 —— CSS 长度而非 Tailwind 类。",
+  "demo.docsB.ttePropGhostText":
+    '行内幽灵补全字符串（默认 null），通过 PM Decoration.widget 在光标处渲染为 span.zjs-editor-ghost —— 绝不写入文档文本或导出的 markdown/纯文本。插件状态在任何 tr.docChanged 时清空为 ""，且当选区为非空范围选区时不显示。',
+  "demo.docsB.ttePropCompact":
+    "紧凑字级（默认 false）：为 true 时 .zjs-editor 使用 text-base（16px）且不带内边距类；默认 false 使用 p-3 max-sm:text-base sm:text-sm（12px 内边距，sm 以下 16px 防 iOS 聚焦缩放，sm 及以上 14px）。",
+  "demo.docsB.ttePropToolbarClass":
+    "透传给 TipTapToolbar 的额外 className（仅对非 plainMode 且 toolbar=true 的 markdown 编辑器生效）。",
+  "demo.docsB.ttePropEditableRef":
+    "指向活动 contenteditable HTMLDivElement 的 Ref<HTMLDivElement>（回调 ref 或 RefObject）—— 可直接调用 focus()；全选请用 DOM Range 的 selectNodeContents（参考 InlineEdit 实现）。卸载时会回传 null。",
+  "demo.docsB.tteInheritClass":
+    'className 合并到包住工具栏、编辑器主体与气泡/斜杠/提及菜单的最外层包裹 <div className={cn("group relative", disabled && "pointer-events-none opacity-50", className)}> 上，而不是直接加在 .zjs-editor 上。',
+  "demo.docsB.tteInheritProps":
+    'editableProps（Omit<HTMLAttributes<HTMLDivElement>, "className"|"style"|"ref"|"children"|"defaultValue"|"defaultChecked"|"suppressContentEditableWarning">）由 splitEditableProps 拆成编辑器 .zjs-editor 上的 contentAttrs 与外层 div 上的 wrapperProps：combobox 相关属性（当 editableProps.role === "combobox" 时的 role、aria-*，以及外层 aria-label）统一落在外层容器上，其他属性落在编辑器上。null/undefined 属性值会在传给 ProseMirror 前剔除，避免被字符串化成 "undefined"。',
+  "demo.docsB.tteInheritKeys":
+    "onKeyDownCapture（React.KeyboardEvent<HTMLDivElement> 回调）绑定在最外层容器的捕获阶段 —— 先于 ProseMirror handleKeyDown 和宿主冒泡处理执行；处理 Enter 提交时请自行判断输入法组合态（isComposing || keyCode === 229）与 event.defaultPrevented。",
+  "demo.docsB.tteBehPlainDoc":
+    '纯文本安全桥：plainMode 下初始/外部 value 插入走 plainTextDoc(value) —— 按 \\n 切分成带字面文本节点的 ProseMirror paragraph JSON（绝不走 HTML 或 markdown 解析，绝不给行首 # 或 * 加转义）。onUpdate 序列化：singleLine 用 getText()，多行 format="text" 用 getText({ blockSeparator: "\\n" })，markdown 用 unescapeHtmlEntities(markdown.getMarkdown() ?? getText())。',
+  "demo.docsB.tteBehBridge":
+    "带输入法保护的受控桥：lastExport ref 记录最近一次本地发出的值，因此当外部 value === lastExport.current 时直接跳过 setContent（正常受控打字往返绝不会重置光标或选区！）。当外部 value 确实不同于上次本地导出时：若 editor.view.composing 为真则先暂存到 pending ref，等 DOM compositionend 事件后再应用（setContent emitUpdate:false 并把光标移到文末）；非组合态时立即以 setContent(emitUpdate:false) 应用并移动光标到末尾（不触发 onChange 回环）。",
+  "demo.docsB.tteBehRebuild":
+    "哪些属性会重建、哪些原地更新编辑器：useEditor 依赖数组是 [plainMode, singleLine, placeholder, autoFocus] —— 改动这四项之一（包括切换 format 使 plainMode 翻转）会通过 TipTap useEditor 重建实例并以当前 value 初始化内容。相比之下 disabled（setEditable）、mentionPeople（setMentionMenuPeople）、ghostText（向 ghostKey 派发 meta）、editableProps 属性（响应式 setOptions effect，因为带依赖的 useEditor 只刷新 deps 不热更 options）与 onChange（ref）都在原地更新，不重建实例。",
+  "demo.docsB.tteBehGhostDetail":
+    'GhostText ProseMirror 扩展机制（PluginKey "zjsGhostText"）：apply(tr, value) 在 tr.docChanged 时返回 ""（输入任何字符立即消掉幽灵提示）否则保留原值；effect 在 ghostText 属性变化时派发 tr.setMeta(ghostKey, ghostText ?? "")。仅当 ghost 非空且 selection.empty（光标为折叠点而非范围选区）时，Decorations 在 $head.pos 构建一个 span.zjs-editor-ghost 的 Decoration.widget（{ side: 1, ignoreSelection: true }）；文档一变即清空且从不进入文档 JSON。',
+  "demo.docsB.tteBehI18nIme":
+    "Lexical 已于 2026-12 整体退役（连续三个固定版本仍存在取消/卡死输入法组合回归）—— src/editor/tiptap/ 下的 TipTap/ProseMirror 是唯一输入引擎。在 TipTap 字段外自包 Enter/Escape 快捷键的宿主必须判断 isComposing/keyCode 229 并使用捕获阶段 onKeyDownCapture（./chat 内部的 ChatFieldEditor 额外用原生 textarea 做 Suspense 兜底并按 keyCode 229 保护，使静态 ./chat 入口不打包 TipTap）。",
+  "demo.docsB.tteBehLangSelect":
+    '本页配套组件 CodeLanguageSelect（来自 @hezhijie0327/zjdesign/editor）：必填属性 { value, onValueChange } 加可选 { className, label, disabled } —— 包装家族 Dropdown，选项来自高亮器白名单 CODE_LANGS 并经 LANG_LABELS 友好名称映射（如 TypeScript/C++，未收录名回退原名），ariaLabel 取 label ?? t("editor.codeLanguage")，触发按钮为 h-7 min-w-32 font-mono，菜单为等宽字强玻璃面。TipTap 代码块节点不会自动挂载 NodeView 选择器 —— 宿主需在代码块外框自行挂载 CodeLanguageSelect。',
+  "demo.docsB.tteMatSummary":
+    "编辑器主体皮肤由 CSS token 驱动（editor.css 中的 .zjs-editor：bg-transparent text-ink leading-relaxed）落在外层 group relative 容器上；固定工具栏与菜单组合家族控件 —— 固定工具栏用不透明 bg-surface 纸面条（不在打字文字上盖玻璃），BubbleMenu 走浮动控件材质。",
+  "demo.docsB.tteMatInput":
+    '外层字段宿主（SearchBox variant="field"、InlineEdit）在 TipTapEditor 外组合 INPUT / INPUT_FOCUS_WITHIN 片段（field-optics 光学内凹与 focus-within 焦点环），使家族所有文本输入共享同一光学字段壳。',
+  "demo.docsB.tteMatFrag":
+    "INPUT 与 INPUT_FOCUS_WITHIN 位于 src/styles/fragments.ts，用于装饰包裹 TipTapEditor 的字段外壳（TipTapEditor 自身使用 editor.css 的 .zjs-editor 类）。",
+  "demo.docsB.tteRelSearchBox":
+    '通过 variant="field" / "capsule" / "bare" / "panel" 预设封装 TipTapEditor 的 SearchBox。',
+  "demo.docsB.tteRelInlineEdit": '基于 TipTapEditor format="text" 并带单行/自动增长按键契约的 InlineEdit。',
   "demo.docsB.tteRelEditorChrome": "展示工具栏、气泡菜单与提及面板 UI 表面的编辑器外框与面板画廊。",
   "demo.docsB.tteRelProse": "只读构建期 HTML 排版表面 Prose（渲染侧对应物，不是 TipTap 输入引擎）。",
   "demo.docsB.tteExPlainTitle": "纯文本多行笔记（format=text）",
-  "demo.docsB.tteExPlainWhy": "多行编辑器使用 format=\"text\"（plainMode=true 即使 toolbar 默认 true 也会关闭工具栏），字面保留 # 与 * 并以换行连接 getText 文本行导出。",
+  "demo.docsB.tteExPlainWhy":
+    '多行编辑器使用 format="text"（plainMode=true 即使 toolbar 默认 true 也会关闭工具栏），字面保留 # 与 * 并以换行连接 getText 文本行导出。',
   "demo.docsB.tteExMentionTitle": "带实时 @ 提及与幽灵提示的 Markdown 编辑器",
-  "demo.docsB.tteExMentionWhy": "Markdown 模式（工具栏开启、minHeight 10rem），传入 mentionPeople 候选名单与 ghostText 提示 —— 输入字符即可观察幽灵提示随 docChanged 自动清空。",
+  "demo.docsB.tteExMentionWhy":
+    "Markdown 模式（工具栏开启、minHeight 10rem），传入 mentionPeople 候选名单与 ghostText 提示 —— 输入字符即可观察幽灵提示随 docChanged 自动清空。",
+  "demo.docsB.plWhen":
+    "PostList 把文章列表渲染为以细线分隔的编辑部 <article> 行（非卡片盒），带幽影日期水印、衬线 h2 标题、状态图标、元信息行与标签。同页还展示配套部件 BackLink、TagList 与 ViewAllLink。",
+  "demo.docsB.plVarHref":
+    '单条链接目标优先级：item.href 优先，其次 hrefFor(item)，最后回退 hrefBase + item.slug + "/" —— 精确逻辑为 item.href ?? (hrefFor ? hrefFor(item) : hrefBase + item.slug + "/")。',
+  "demo.docsB.plVarStatus":
+    "locked 和 deck 标志会在标题后追加行内 lucide Lock / Presentation 图标（text-accent-strong）并附带 sr-only 括号读屏文案。",
+  "demo.docsB.plVarCompanions":
+    "本页配套部件：BackLink（带前导 ArrowLeft、打印隐藏的等宽返回链接）、ViewAllLink（右对齐、带尾部 ArrowRight 的琥珀链接）与 TagList（#tag 链接或文本行）。",
+  "demo.docsB.plPropItems":
+    "PostListItem 对象数组。每项渲染一个 <article key={item.slug}> —— 请保证 slug 在数组内唯一（slug 就是 React key）。",
+  "demo.docsB.plPropHrefBase":
+    '仅在 item.href 与 hrefFor 都缺失时使用的基础路径（默认 "/blogs/"）。默认拼接会在 slug 后追加 "/"：hrefBase + item.slug + "/"。',
+  "demo.docsB.plPropHrefFor":
+    "可选条目级链接构造函数 (item: PostListItem) => string —— 优先级高于 hrefBase，但低于 item.href。",
+  "demo.docsB.plPropLink":
+    '宿主 SPA 链接组件，默认 BareLink。文章外层链接接收 className="block" 与 href；内部标签列表不传 linkComponent（渲染为纯文本 span）。',
+  "demo.docsB.plPropLabels":
+    '状态图标读屏文案覆盖 { locked?: string; deck?: string } —— 默认取内置目录 t("post.locked") 与 t("post.deck")。',
+  "demo.docsB.plInheritClass":
+    "PostList 的 className 合并到根 <div className={cn(DIVIDE_LIST, className)}> 上 —— 默认分隔线来自 DIVIDE_LIST（divide-y divide-line/70）。配套组件也都接受 className（分别加在 ViewAllLink 根 div、BackLink 链接与 TagList 外层 div 上）。",
+  "demo.docsB.plBehStructure":
+    '每行是 <article className="group relative overflow-x-clip py-8 first:pt-0"> —— 横向裁切防止幽影日期水印撑破窄屏宽度。水印日期（displayDate = item.dateLabel ?? item.date）仅在非空时以 aria-hidden 的 GHOST_DATE span 渲染。整行内容包在唯一一个 <Link className="block"> 里，内含 <h2> 标题（font-serif text-xl sm:text-2xl group-hover:text-accent）和尾部 ArrowUpRight 图标（按图标边界规则用于家族内部跳转）。',
+  "demo.docsB.plBehMetaTags":
+    '仅当 displayDate || item.meta || item.category 为真值时渲染元信息行（META 12px 等宽暗墨）：语义化 <time dateTime={item.date ?? displayDate}>（dateTime 优先用原始 ISO item.date）、可选 meta 文本和 <Tag size="xs"> 分类标签。描述下方的 TagList 传入 exclude={item.category} 和 hoverable 但不传 hrefFor —— 因此标签渲染为不带链接的纯 <span>，绝不会在最外层文章 <a> 里嵌套 <a>。',
+  "demo.docsB.plBehCompanions":
+    '配套组件精确契约（PostListItem = { slug, title, date?, dateLabel?, meta?, category?, description?, tags?, locked?, deck?, href? }）：BackLink 必填 href 与 label（string），可选 linkComponent/className —— META 等宽 + print-hide 链接配前导 ArrowLeft size-3.5 与 hover:text-ink。ViewAllLink 必填 href 与 label —— 外层 div 为 mt-8 text-right，内部 Link 为 inline-flex text-sm text-accent hover:underline 并带尾部 ArrowRight size-3.5。TagList 必填 tags: string[]，可选 exclude、hoverable（默认 undefined/假值）、hrefFor、linkComponent、className：visible = exclude ? tags.filter(t => t !== exclude) : tags；visible 为空返回 null；在外层 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-3 容器中渲染 "#" + tag 文本 —— 传 hrefFor 时为 <Link>（hover:text-accent）否则为 <span>，hoverable 时带 group-hover:text-ink-2。',
+  "demo.docsB.plMatSummary":
+    "PostList 是纯文字优先的编辑部纸面：文章外不套卡片盒，只有 divide-y 细线、衬线标题背后的 GHOST_DATE 描边水印和等宽 META 行 —— 安静的纸面阅读节奏。",
+  "demo.docsB.plMatMeta": "META = font-mono text-xs text-ink-3 —— 元信息行字体，也是 BackLink 等宽返回标签的基础样式。",
+  "demo.docsB.plMatFrag":
+    "PostList.tsx 与 BackLink.tsx 使用 styles/fragments.ts 中的 META、DIVIDE_LIST 与 GHOST_DATE —— 这三个都是真实导出的样式片段。",
+  "demo.docsB.plRelPostNav": "从列表点击进入文章后，位于文末的上一篇/下一篇相邻导航 PostNav。",
+  "demo.docsB.plRelDetailHeader": "从 PostList 打开单篇文章后位于正文上方的详情页头部 DetailHeader。",
+  "demo.docsB.plRelTag": "用于分类胶囊与标签块的单个 Tag 原子。",
+  "demo.docsB.plRelBareLink": "BackLink、ViewAllLink、PostList 与 TagList 链接默认底层使用的 BareLink 纯锚点。",
+  "demo.docsB.plExTitle": "带锁定与演示文稿状态的文章行",
+  "demo.docsB.plExWhy":
+    "三个带 href 链接的 PostList 条目（在示例包装层拦截点击以保证哈希路由隔离），演示标签分类去重与幽影日期水印。",
+  "demo.docsB.acWhen":
+    "AuthorCard 是文章结尾的署名信笺卡：带角部胶带的 PaperSheet 信纸、48px 带图标兜底的圆形头像、署名标题/副标题以及可选装饰邮戳。",
+  "demo.docsB.acVarTape":
+    '胶带与倾斜都是确定性的：传给 PaperSheet 的是 tape={{ corner: "end", seed: seed ?? name }} 和 tilt="auto"（单角胶带自动通过 cardTilt(seed) 计算倾角）。',
+  "demo.docsB.acVarAvatar":
+    "头像使用 Image 原子（48px），失败或未传头像时显示 UserRound 图标兜底，fallbackClassName 与头像尺寸一致，保证圆形槽位永不塌陷。",
+  "demo.docsB.acPropName": "必填作者/署名姓名 —— 用作头像 alt 文本、默认标题与默认胶带种子。",
+  "demo.docsB.acPropTitle": "主署名行 ReactNode —— 省略时默认取 name（title ?? name）。",
+  "demo.docsB.acPropSubtitle":
+    "可选副行节点 ReactNode（许可协议链接、简介、版权说明），样式 text-xs text-ink-3 —— 支持放链接或纯文本。",
+  "demo.docsB.acPropAvatar":
+    '可选头像图片 URL，传给 Image 原子（alt={name}、宽高 48、fit="cover"）；省略时直接显示 UserRound 兜底图标。',
+  "demo.docsB.acPropPostmark":
+    "可选 { top: string; bottom: string } 邮戳双行文字 —— 注意映射关系：top 传给 Postmark 的 date={postmark.top}，bottom 传给 label={postmark.bottom}。在 sm 以下隐藏（hidden sm:grid）且 pointer-events-none。",
+  "demo.docsB.acPropSeed":
+    "确定性胶带种子字符串（省略时通过 seed ?? name 默认取 name），驱动 PaperSheet 角部胶带和自动 cardTilt 倾角。",
+  "demo.docsB.acInheritClass":
+    'className 合并到基础类为 "print-hide mt-12" 的外层容器 div 上 —— 放在已有间距的卡片内部时请传 className="mt-0"（如上方 Playground）。根节点在打印输出时始终隐藏。',
+  "demo.docsB.acBehSheet":
+    '外层结构：包裹 div（print-hide mt-12）→ <PaperSheet className="flex items-center gap-4 p-5" tape={{ corner: "end", seed: seed ?? name }} tilt="auto">。PaperSheet 的 tilt="auto" 在恰有 1 个非居中胶带时应用 cardTilt(firstTapeSeed ?? "paper") —— 由胶带种子确定的角部扭矩倾角而非任意角度。内容横向 flex 行带 gap-4 与 p-5。',
+  "demo.docsB.acBehAvatarText":
+    "文字块：标题为 text-sm font-medium text-ink（<p>），可选副行为 text-xs text-ink-3（mt-0.5 的 <p>，仅在为真值时渲染）。文字外层是 min-w-0 flex-1 容器，长文自动换行不会把邮戳挤出屏幕。",
+  "demo.docsB.acRelPaperNote": "AuthorCard 底层使用的 PaperSheet 纸质信笺材料。",
+  "demo.docsB.acRelPostmark": "AuthorCard 内部在 sm 及以上屏幕展示的独立物理邮戳组件 Postmark。",
+  "demo.docsB.acRelAvatar": "当只需要紧凑圆形头像而不需要信笺署名卡时使用的独立 Avatar 原子。",
+  "demo.docsB.acExTitle": "带许可链接与邮戳的署名信笺",
+  "demo.docsB.acExWhy":
+    "不传 avatar 直接展示 UserRound 兜底图标，用 mt-0 适配卡片内嵌，并传显式 seed 使胶带图案独立于姓名。",
+  "demo.docsB.nfWhen":
+    "NotFound 是家族 404 / 未找到页面的标准组合 —— 居中平直 PAPER_CARD 信纸承载一个 bare EmptyState，内含页面 h1 与唯一的金色胶囊动作。",
+  "demo.docsB.nfVarAction":
+    '动作形态由 onAction 决定：传 onAction 渲染 <Button variant="primary">（忽略 href）；不传 onAction 则渲染带 BTN_PRIMARY 类的 Link（linkComponent ?? BareLink）。',
+  "demo.docsB.nfVarH1": '通过 EmptyState heading="h1" 拥有页面 h1：在独立 404 页面上不要再并排渲染第二个页面 h1。',
+  "demo.docsB.nfPropTitle": '大号状态标题字符串（默认 "404"）—— 传给 EmptyState 的 title。',
+  "demo.docsB.nfPropDescription": '说明文字字符串 —— undefined 时默认取内置目录 t("notFound.description")。',
+  "demo.docsB.nfPropActionLabel": '返回首页动作文字字符串 —— 默认取 t("notFound.action")（作为按钮文字或链接文字）。',
+  "demo.docsB.nfPropHref":
+    '返回目标 href（默认 "/"）—— 传入 onAction 时会被忽略。在哈希路由 SPA 中，原生 "/" 链接会直接跳向服务器根路径，除非 linkComponent 做拦截。',
+  "demo.docsB.nfPropOnAction":
+    "可选点击回调 () => void —— 传入 onAction 会把动作从链接切换为主按钮 Button（用于命令式路由跳转或提示反馈）。",
+  "demo.docsB.nfPropLinkComponent":
+    "仅在链接模式下使用的宿主 SPA 链接组件（linkComponent ?? BareLink）—— 传入路由 Link 可让返回链接走 SPA 跳转而不是整页刷新。",
+  "demo.docsB.nfPropIcon":
+    '自定义前导图标 ReactNode —— 默认是 <Compass className="size-7" />（EmptyState 会把元素图标克隆为 size-7）。',
+  "demo.docsB.nfInheritClass":
+    'className 合并到外层居中容器（默认类 "mx-auto flex w-full flex-1 flex-col items-center justify-center px-4 pb-24 pt-24 animate-fade-up"）—— Playground 传入 className="py-10" 以覆盖卡片内过高的 pb-24/pt-24。',
+  "demo.docsB.nfBehTree":
+    '精确结构：外层居中 div → <div className={cn(PAPER_CARD, "w-full max-w-xl")}> → <EmptyState bare heading="h1" className="px-6 py-14 sm:px-10" .../>。由于 EmptyState 设置了 bare，它自身不再输出卡片壳 —— NotFound 外层唯一的 PAPER_CARD 就是唯一的纸面表面。',
+  "demo.docsB.nfBehHref":
+    '在哈希路由宿主（如 Playground 的 #/...）中，要么传带路由跳转的 onAction，要么传把 LinkProps 映射为 SPA 链接的 linkComponent —— 否则默认链接模式的 href="/" 会完全脱离哈希路由并向服务器请求 "/"。',
+  "demo.docsB.nfMatSummary":
+    "NotFound 遵循纸面表单材质法则：平直棉纸 PAPER_CARD（0° 倾角、动作卡上不粘胶带）配实心琥珀印泥按钮 BTN_PRIMARY —— 干净、果断且打印友好。",
+  "demo.docsB.nfMatPaper": "PAPER_CARD = rounded-card bg-paper paper-optics shadow-card —— 承载空态内容的棉纸纸基。",
+  "demo.docsB.nfMatPrimary":
+    "在链接模式下直接把 BTN_PRIMARY 印泥类加在 <Link> 锚点上，使链接外观与主 Button 印泥完全一致。",
+  "demo.docsB.nfMatFrag": "PAPER_CARD 与 BTN_PRIMARY 由 NotFound.tsx 从 src/styles/fragments.ts 导入。",
+  "demo.docsB.nfRelSectionHeading":
+    "构成 NotFound 的底层 EmptyState 原语（在 SectionHeading / EmptyState 页详细记录）。",
+  "demo.docsB.nfRelButton": 'NotFound 传入 onAction 时渲染的 Button variant="primary" 主按钮。',
+  "demo.docsB.nfRelBreadcrumb": "在自定义未找到页面布局中可选搭配的面包屑 Breadcrumb 导航。",
+  "demo.docsB.gcWhen":
+    "GiscusComments 通过 @giscus/react 把 GitHub Discussions 评论区嵌入为视口懒加载区块 —— 首屏零评论请求，配置不完整时显示占位卡片，并在主题切换时不丢失评论草稿地实时切换皮肤。",
+  "demo.docsB.gcVarUnconfigured":
+    "未配置完整（repo、repoId、category、categoryId 任一为空）：在区块内渲染 EmptyState bare 占位卡 —— 完全不加载外部 iframe 或脚本。",
+  "demo.docsB.gcVarLazy":
+    "已配置且进入视口（useInView { once: true }）：区块进入视口后在预留的 min-h-32 容器内挂载 <Giscus>，此后一直保留挂载。",
+  "demo.docsB.gcVarTheme":
+    "主题三档 light / dark / black：watchThemeTier 只切换 theme URL 而不改 React key（iframe 草稿不丢）；routeKey 变化则通过 key={routeKey} 重新挂载到新讨论串。",
+  "demo.docsB.gcPropRepo":
+    'GiscusConfig 的 repo，格式 "owner/name" 或 "" —— 空串渲染占位卡（类型为 owner/name 模板字符串 | ""）。GiscusConfig 四个配置键在类型上均必填（未配置时传 "" 即显示占位卡）。',
+  "demo.docsB.gcPropRepoId": "来自 giscus.app 的仓库 GraphQL node ID（string）—— 类型必填键；空串会被视为未配置完整。",
+  "demo.docsB.gcPropCategory": 'Discussions 分类名称（如 "Announcements"）—— 类型必填键；空串会被视为未配置完整。',
+  "demo.docsB.gcPropCategoryId": "来自 giscus.app 的分类 GraphQL ID —— 类型必填键；空串会被视为未配置完整。",
+  "demo.docsB.gcPropRouteKey":
+    "路由标识字符串（如 pathname 或文章 slug）—— 必填属性。作为 key={routeKey} 传给 <Giscus>：routeKey 改变会重新挂载组件，使 SPA 路由切换干净地加载对应讨论串。",
+  "demo.docsB.gcPropLang":
+    '转发给 giscus 的界面语言代码（如 "zh-CN"、"en"）—— 默认取包内 LocaleProvider 当前 locale（lang ?? locale）。',
+  "demo.docsB.gcPropMapping":
+    '讨论串映射策略："pathname"（默认）、"url"、"title"、"og:title"、"specific" 或 "number"。',
+  "demo.docsB.gcPropThemeFor":
+    '可选自定义主题样式地址函数 (dark: boolean) => string，参数 dark 为 (tier !== "light")。默认拼出 origin + /giscus-{tier}.css（如 giscus-light.css、giscus-dark.css、giscus-black.css，由 ZJDesign 的 giscusThemeAssets Vite 插件提供与构建产物输出）。',
+  "demo.docsB.gcPropLabels":
+    "可选 Partial<GiscusCommentsLabels> 覆盖 title（标题文字）、notConfigured 与 notConfiguredBlurb —— 默认取内置 i18n 目录（如 comments.title）。",
+  "demo.docsB.gcInheritClass":
+    'className 合并到外层 <section className={cn("print-hide mt-14 border-t border-line pt-8", className)}> 上 —— 内嵌进卡片/面板时请传 mt-0 border-t-0 pt-0（如上方 Playground）。打印输出始终隐藏。',
+  "demo.docsB.gcBehConfigured":
+    "configured = Boolean(repo && repoId && category && categoryId) —— 四个字段都非空才会挂载 Giscus。外层 <section> 和 <h2> 标题（CARD_TITLE 类加 size-4 MessageSquare 图标与 L.title）无论是否配置完整都会渲染，随后要么是占位 div（CARD px-6 py-8 内放 line=notConfiguredBlurb、title=notConfigured 的 EmptyState bare），要么是 min-h-32 容器里的评论组件。",
+  "demo.docsB.gcBehInView":
+    "通过容器 ref 上的 useInView<HTMLElement>({ once: true }) 实现视口懒挂载：只有 visible 为真时才挂载评论组件子树 —— 读者滚动到评论区之前没有任何 giscus 网络/脚本/iframe 请求，且加载完成后向上滚回也不会卸载。未配置占位分支立即渲染不等交叉观察。",
+  "demo.docsB.gcBehThemeSync":
+    '不丢草稿的三档主题同步：tier state 初始取 resolveThemeTier()（SSR 下回退 "light"），由 useEffect(() => watchThemeTier(setTier), []) 持续订阅主题档位。传给 <Giscus> 的 theme 是 themeFor ? themeFor(dark) : origin + "/giscus-" + tier + ".css"（SSR 期间为空串）；因为 React key 是 routeKey（不是 theme），主题切换只更新 @giscus/react 的 theme 属性（转发消息给已有 iframe 换 CSS）而不会重建 iframe —— 正在输入的评论草稿在换肤后保留！固定传给 giscus 的参数：emitMetadata="0"、inputPosition="top"、reactionsEnabled="1"、strict="0"。',
+  "demo.docsB.gcBehPeer":
+    "可选 peer 与样式契约：GiscusComments 从 ./comments 子路径引入 @giscus/react（可选 peer 依赖 —— 使用评论的宿主应用必须自行安装），并依赖 ./comments/*.css 导出的三套镜像样式 giscus-light.css / giscus-dark.css / giscus-black.css。在 Vite 应用中，@hezhijie0327/zjdesign/comments/vite 的 giscusThemeAssets() 插件会在开发时提供三个文件并在客户端构建根目录输出它们（仅限 Node/Vite 使用 —— 切勿从浏览器 comments 桶文件导入该插件）。",
+  "demo.docsB.gcMatSummary":
+    "GiscusComments 区块外框采用纸面材质：CARD_TITLE 衬线标题配暗色图标、未配置态用 CARD 纸面占位卡，评论 iframe 内使用镜像暖纸/深色/OLED 三档的专属样式表。",
+  "demo.docsB.gcMatCard":
+    "CARD = rounded-card border border-line bg-surface paper-optics shadow-card —— 未配置占位卡片表面。",
+  "demo.docsB.gcMatTitle":
+    "CARD_TITLE = font-serif text-lg font-semibold tracking-editorial text-ink text-pretty —— 区块 h2 标题排版样式。",
+  "demo.docsB.gcMatFrag": "CARD 与 CARD_TITLE 由 GiscusComments.tsx 从 src/styles/fragments.ts 导入。",
+  "demo.docsB.gcRelProse": "博客正文 Prose 表面 —— 评论区通常挂载在一篇文章正文的下方。",
+  "demo.docsB.gcRelPostList": "包含文章链接的 PostList 列表页，点入的文章页底部挂载评论区。",
+  "demo.docsB.gcRelReader": "在正文之后放置评论区的长文阅读器布局 Reader。",
+  "demo.docsB.gcRelFooter": "网站布局中位于评论区下方的 Footer 页脚。",
+  "demo.docsB.cpWhen":
+    "CommandPalette 是 Ctrl/⌘+K 快速跳转命令面板：顶部对齐遮罩、强玻璃组合框面板、带 listbox aria-activedescendant 的 TipTap SearchBox 输入框、相关性排序与键盘优先选择。",
+  "demo.docsB.cpVarStatic":
+    "静态列表：直接传 items 数组 —— 数据源取 staticItems ?? loadedItems，非空查询时按 matchRank 相关性排序过滤。",
+  "demo.docsB.cpVarLazy":
+    "loadItems 懒加载：仅当 items 被省略（staticItems === undefined）时才触发 —— 传 items={[]} 会禁用 loadItems！",
+  "demo.docsB.cpVarUncontrolled":
+    "非受控模式（省略 open）：面板通过 Ctrl/⌘+K 或 window 自定义事件（openEvent）自行打开。受控模式传 open + onOpenChange。",
+  "demo.docsB.cpPropItems":
+    "静态条目数组 T extends CommandPaletteItem（必填 id、title；可选 description?、tags?、badge?、icon?）。若省略且提供 loadItems，则首次打开时懒加载。",
+  "demo.docsB.cpPropLoadItems":
+    "异步加载函数 () => Promise<T[]>，在首次打开且 items 属性为 undefined 时执行一次（每个挂载实例只加载一次）。结果缓存在 loadedItems state 中（同一挂载实例后续再次打开不会重新请求 —— 重新挂载才会再拉取）。",
+  "demo.docsB.cpPropOnSelect":
+    "必填选中回调 (item: T) => void —— 在 choose(item) 中先执行 setOpen(false) 关闭面板再调用它（关闭与回调在同一次状态批处理中触发）。",
+  "demo.docsB.cpPropOpen":
+    "受控打开状态：当 open !== undefined 时为受控（显示值取 openProp；只有非受控时 setOpen 才更新内部 state）。",
+  "demo.docsB.cpPropOnOpenChange":
+    "setOpen 在受控与非受控模式下都会触发的回调 (open: boolean) => void —— 受控模式下必须传它来更新 open。",
+  "demo.docsB.cpPropHotkey":
+    "是否在 window keydown 上注册全局 Ctrl/⌘+K 切换快捷键（默认 true）。当宿主外壳已有全局命令面板时请传 hotkey={false}，避免两个面板同时响应切换。",
+  "demo.docsB.cpPropOpenEvent":
+    "可选的 window 自定义事件名称字符串：收到该事件时打开面板（setOpen(true)，只打开不关闭；不使用事件 detail 参数）。",
+  "demo.docsB.cpPropLabels":
+    "可选 Partial<CommandPaletteLabels> 字段覆盖 —— 每个字段独立回退到内置 search.* 目录文案。",
+  "demo.docsB.cpPropEmptyLimit":
+    "去除空白后的查询串为空时最多显示的条目数（默认 8）—— 直接 source.slice(0, emptyLimit)，保持原始数组顺序。",
+  "demo.docsB.cpPropResultLimit":
+    "非空查询时最多显示的排序后结果数（默认 12）—— 在过滤掉 matchRank 为 null 的项并按 rank 升序排序后截取。",
+  "demo.docsB.cpInheritClass":
+    'className 合并到内部 role="dialog" 面板盒上（位于 MENU、max-w-xl 宽度与动画类之后），而不是外层遮罩 scrim 上。',
+  "demo.docsB.cpBehSetOpen":
+    "受控/非受控状态：internalOpen 初始 false；open = isControlled ? openProp : internalOpen。setOpen(next) 只在 !isControlled 时更新 internalOpen，并始终调用 onOpenChange?.(next)。Escape 完全交给 useDialogFocus 处理（onEscape → setOpen(false)）—— 面板不加任何 window Escape 监听，因此 Escape 绝不会重复触发或冒泡到页面快捷键。",
+  "demo.docsB.cpBehLazyCatch":
+    "懒加载细节：effect 守卫为 (!open || staticItems !== undefined || !loadItems || loadedItems !== null) 直接返回 —— 因此只在首次打开、items 未传且有 loadItems 时拉取并缓存；.catch 会 setLoadedItems([])（加载失败降级为空列表提示而不是无限转圈）。当 source === null（懒数据尚未返回且无静态列表）时列表框显示 L.loading；source 就绪但匹配数为 0 时显示 L.noResults（查询非空）或 L.empty（查询为空）。",
+  "demo.docsB.cpBehRankHighlight":
+    'matchRank 是不区分大小写的子串匹配排序而非模糊匹配：title 包含关键词 → rank 0；否则任一 tag 包含 → rank 1；否则 description 包含 → rank 2；否则 null（被过滤掉）。同 rank 保持原数组相对顺序（稳定排序）。去空白查询为空时直接返回 source.slice(0, emptyLimit)。命中高亮把命中段包成行内 <mark>，类名 "inline bg-transparent p-0 font-semibold text-accent before:hidden" —— 刻意覆盖全局 <mark> 底部色条/内边距，使单字母命中也不破坏字距。',
+  "demo.docsB.cpBehKeys":
+    '输入框在 SearchBox onKeyDownCapture 中的键盘导航：先对输入法组合态提前 return（isComposing || keyCode === 229），让中文候选 Enter/方向键原样通过。ArrowDown 做夹紧（Math.min(i+1, results.length-1)）、ArrowUp 做夹紧（Math.max(0, i-1)）—— 都不循环首尾！Home 跳到 0，End 在有结果时跳末项。Enter 始终调用 preventDefault()（即使没有匹配项 —— 阻止 TipTap 插入换行和 SearchBox 自身 submit 分支，因为 SearchBox 在捕获钩子后检查 event.defaultPrevented），仅在 results[active] 存在时才 choose。鼠标移入选项（onMouseEnter）也会同步 activeIndex(i)；active 变化时调用 scrollIntoView({ block: "nearest" }) 滚入可视区。',
+  "demo.docsB.cpBehFocusExit":
+    "生命周期与焦点：useExitPresence(open) 提供 render/closing（portal 在 open 变 true 后晚一拍提交挂载）。Portal 渲染完成后聚焦 TipTap contenteditable（立即 focus() 加 requestAnimationFrame 兜底，清理时取消 rAF）。query 与 activeIndex 只在退出动画结束后重置（!render 的 effect 把 query 设为空、activeIndex 设 0），避免淡出中途文字闪白。useScrollLock(render) 引用计数锁定背景滚动。关闭态带 inert、pointer-events-none 与 animate-glass-out / 遮罩 animate-fade-out。",
+  "demo.docsB.cpBehDomA11y":
+    'ARIA 与 Portal 结构：通过 createPortal 挂到 document.body（或通过 useOverlayPanel 挂进 overlay 容器）—— 外层遮罩 role="presentation"，用 MODAL_SCRIM（fixed）或 MODAL_SCRIM_PANEL（绝对定位于浮层内）加 "items-start pt-[12vh]" 顶距 12vh；onMouseDown 仅在 !closing 且 event.target === event.currentTarget（点在遮罩本体而非面板）时关闭。内层对话框 role="dialog" aria-modal="true" aria-label={L.title} tabIndex={-1} w-full max-w-xl overflow-hidden + MENU。输入行是 SearchBox variant="bare" compact dense singleLine format="text"，editableProps 带 role="combobox"、aria-autocomplete="list"、aria-expanded: true、aria-controls={listId}、aria-activedescendant（有结果时指向 option 的 id），尾部放 <Kbd>ESC</Kbd>；结果区 role="listbox" id={listId} max-h-80 overflow-y-auto，选项为 Button role="option" tabIndex={-1} aria-selected；激活项为 bg-accent-soft text-accent（右侧 badge 变为 accent soft，未激活为 neutral outline）；底部显示 Kbd 提示（↑↓ 选择、↵ 打开、ESC 关闭对应 labels）。',
+  "demo.docsB.cpBehShellHotkey":
+    "Playground 外壳快捷键说明：Playground 顶部全局 CommandPalette 传了 hotkey={false}（App.tsx），因此在当前演示页上只有页级 CommandPalette（hotkey 默认 true）响应 Ctrl/⌘+K —— 不会出现两个面板同时开关。演示面板初始关闭（open=false）藏在 Open 按钮后，加载时不会遮挡页面文字。",
+  "demo.docsB.cpMatSummary":
+    'CommandPalette 是浮在内容上方的导航玻璃控件 —— 遮罩上的强玻璃 MENU 面板，带玻璃折射与浮起阴影 —— 内部输入框用无壳的 SearchBox variant="bare"，使玻璃只出现一层，绝不玻璃叠玻璃。',
+  "demo.docsB.cpMatMenu":
+    "MENU = GLASS_STRONG + rounded-menu p-1（面板内部各段用自己的 px-4 py-1.5 输入行与 p-2 列表内边距组织）。",
+  "demo.docsB.cpMatScrim":
+    "MODAL_SCRIM / MODAL_SCRIM_PANEL：共享 --scrim 遮罩色与 blur-scrim 模糊 —— 注册模态遮罩材质，不用裸黑色值。",
+  "demo.docsB.cpMatMeta":
+    "底部快捷键提示行使用 META 等宽小字（font-mono text-xs text-ink-3）配 Kbd 键帽，上方以 border-t border-line 细线分隔。",
+  "demo.docsB.cpMatFrag":
+    "MENU、META、MODAL_SCRIM 和 MODAL_SCRIM_PANEL 均由 CommandPalette.tsx 从 src/styles/fragments.ts 导入。",
+  "demo.docsB.cpRelSearchBox": '嵌在 CommandPalette 内部承担输入的 SearchBox variant="bare" 组合框。',
+  "demo.docsB.cpRelHotkey": "在 CommandPalette 顶部与底部提示区展示的 Kbd 键帽（Hotkey/Kbd 家族）。",
+  "demo.docsB.cpRelKbd": "面板内用于 ESC、↑↓ 与 ↵ 提示的单个 Kbd 键帽原子。",
+  "demo.docsB.cpRelModal": "当需要纸面上的表单/文档对话框（而非玻璃命令菜单）时使用的 Modal 模态对话框。",
+  "demo.docsB.lsWhen":
+    "LockScreen 是用于解锁加密文档/内容的封印信笺密码表单：原生密码 Input 输入框（绝不进 contenteditable）、显示/隐藏图标按钮、主提交按钮，以及纸面信笺上的随行邮戳封印。",
+  "demo.docsB.lsVarSubmit":
+    '提交生命周期：pending 时禁用输入框与主按钮（按钮文字切到 labels.pending）；onSubmit 返回 false 显示内联 role="alert" 错误并保留已输入密码；返回 true 后的解锁视图切换完全由宿主负责。',
+  "demo.docsB.lsVarReveal":
+    "显示/隐藏开关通过后缀 IconButton（active={reveal}）切换 Input 的 type（password / text），不重新挂载输入框因此已输入内容不丢。",
+  "demo.docsB.lsPropSeed":
+    "LockScreenProps 中类型必填的字符串，仅为兼容宿主 API 保留 —— 源码真相：LockScreen 函数签名只解构 { onSubmit, labels, className }，运行时完全不读取 seed（平直 PAPER_CARD 无胶带无倾斜，不需要种子）。为满足 TS 类型仍请传入有意义的内容标识。",
+  "demo.docsB.lsPropOnSubmit":
+    "必填异步解锁函数 (password: string) => Promise<boolean>：密码正确返回 true，密码错误返回 false。重要提示：组件内部用 try/finally 但没有 catch —— 若 onSubmit 抛出 rejected promise，会形成未处理的 Promise 拒绝；宿主务必在 onSubmit 内部自行 catch 解密/网络异常并返回 false。",
+  "demo.docsB.lsPropLabels":
+    "可选 Partial<LockScreenLabels> 覆盖全部 11 个文案（eyebrow、title、description、label、placeholder、show、hide、submit、pending、wrong、stamp）—— 每项独立回退到内置 lock.* 目录文案。",
+  "demo.docsB.lsInheritClass":
+    'className 合并到外层 <div className={cn("mx-auto mt-2 w-full max-w-md", className)}> 容器上（包住 PAPER_CARD 纸卡）。',
+  "demo.docsB.lsBehSubmitFlow":
+    'handleSubmit 精确流程（form onSubmit 首先 event.preventDefault()）：守卫 if (pending || password === "") return;（阻止重复提交且空密码不提交）；setPending(true)；setFailed(false)；try { const ok = await onSubmit(password); if (!ok) setFailed(true); } finally { setPending(false); }。注意：传给 onSubmit 的 password 不会由 LockScreen 去除首尾空格 —— 原样传入用户输入。',
+  "demo.docsB.lsBehErrorAria":
+    '错误关联：inputId = useId()，errorId 为 inputId 加 -error 后缀；Input 收到 invalid={failed}、aria-describedby（仅 failed 时指向 errorId）与 disabled={pending}；下方错误 <p> 带 id={errorId}、role="alert"、text-xs text-danger 显示 L.wrong。在 Input 中输入会立即清除 failed（onChange 同时 setPassword 与 setFailed(false)）。提交按钮 disabled={pending || password === ""}，pending 时显示 L.pending 否则显示 L.submit。',
+  "demo.docsB.lsBehInputQ2":
+    '密码绝不进入 contenteditable（Q2 边界）：LockScreen 使用原生 <input> 原子 Input，type 为 reveal ? "text" : "password"，autoComplete="off"，等宽加宽字距样式（[&_input]:font-mono tracking-[0.2em]），后缀 suffix 放显示切换 IconButton（size="xs" variant="bare" active={reveal} label 取 reveal ? L.hide : L.show）。Input 外层类含 h-9 w-full。',
+  "demo.docsB.lsBehSuccessHost":
+    "LockScreen 自身没有已解锁状态，绝不渲染成功界面：当 onSubmit 返回 true 时它只是正常结束 finally 中的 setPending(false)（failed 保持 false，表单仍显示密码）。宿主必须在拿到 true 后自行切换为已解锁内容或跳转页面 —— 正如 LockScreenDemo 设置 unlocked=true 把 LockScreen 替换为解锁后的纸条与“重新封印”按钮。",
+  "demo.docsB.lsMatSummary":
+    "封印表单纸面材质法则：0° 平直无格棉纸 PAPER_CARD（表单纸保持平直 —— 密码表单上不用撕裂边、不粘角胶带、不加倾角），标题旁是随行而非绝对覆盖的 pointer-events-none 邮戳（也不是高高的页脚横条），配实心墨色主按钮。",
+  "demo.docsB.lsMatPaper": '内层纸卡类为 cn(PAPER_CARD, "p-5 sm:p-6") —— 带接触阴影的棉纸底面。',
+  "demo.docsB.lsMatEyebrow":
+    "顶部眉行与表单字段标签使用 EYEBROW 等宽眉标（<label htmlFor={inputId}> 与原生 input id 关联）。",
+  "demo.docsB.lsMatFrag":
+    "PAPER_CARD 与 EYEBROW 由 LockScreen.tsx 从 src/styles/fragments.ts 导入；Postmark 为 ./paper 物理邮戳组件。",
+  "demo.docsB.lsRelSealedDossier": "组合解锁流程与文档展示的 SealedDossier 加密档案场景组件。",
+  "demo.docsB.lsRelCryptoUnlock": "与 LockScreen 的 onSubmit(password) 契约搭配的 crypto 解锁提交工具函数。",
+  "demo.docsB.lsRelInput": "LockScreen 内部承载密码文本的原生 Input 组件。",
+  "demo.docsB.lsExTitle": "带演示口令的独立密码表单",
+  "demo.docsB.lsExWhy":
+    "输入演示口令 paper 返回 true；其他任意非空字符串返回 false 以展示内联错误且不清空已输入文字。自定义 labels 避免与上方演示按钮名称重复。",
+  "demo.docsB.sn2When":
+    "SiteNav 是家族网站头部组合：NavBar 横条左侧放品牌标识，md 及以上居中放桌面胶囊链接，md 以下由汉堡按钮弹出 MobileMenu 抽屉，自身管理抽屉开合并在导航后自动收起。",
+  "demo.docsB.sn2VarDesktop":
+    '桌面链接行是 <nav className="hidden items-center gap-1 md:flex"> —— 在 768px（md 断点）以下隐藏。',
+  "demo.docsB.sn2VarMobile":
+    '汉堡 IconButton 带 className="md:hidden"，移动抽屉里渲染同一组 items，激活项为 rounded-field 浅琥珀底胶囊。',
+  "demo.docsB.sn2VarClass":
+    'SiteNav 的 className 直接透传给内部 NavBar（默认是吸顶/固定定位导航）—— 在页面区块或卡片内静态嵌入时请传 className="static"。',
+  "demo.docsB.sn2PropBrand":
+    "左侧品牌区 ReactNode（通常放宿主的 Wordmark 文字标识链接，如 <Wordmark>ZJBlog</Wordmark>）—— 作为 children 传给内部 NavBar。",
+  "demo.docsB.sn2PropItems":
+    "导航项数组 { href: string; label: string; active?: boolean } —— 同时用于桌面居中导航和移动抽屉（以 item.href 为 key）。",
+  "demo.docsB.sn2PropActions":
+    "右侧操作簇 ReactNode（搜索、主题、安装按钮等），放在汉堡按钮之前渲染在 NavBar 的 actions 槽 —— 移动抽屉只放页面链接（操作已在顶栏右侧）。",
+  "demo.docsB.sn2PropLink":
+    "宿主 SPA 链接组件，默认 BareLink。接收 LinkProps（包括驼峰 ariaCurrent 以及移动抽屉项上的 onClick）。",
+  "demo.docsB.sn2PropLabels":
+    '可选 Partial<SiteNavLabels> { menu?, open?, close? } 覆盖 —— 默认取内置目录 t("nav.mobileNav")、t("nav.openMenu")、t("nav.closeMenu")。',
+  "demo.docsB.sn2PropMenuId":
+    "移动抽屉的元素 id（传给 MobileMenu id={menuId}），与汉堡按钮的 aria-controls={menuId} 对应 —— 每页传一个稳定唯一的 id。",
+  "demo.docsB.sn2PropCollapseKey":
+    "收起抽屉的变化监听值（传当前 SPA 路由或 href）：effect 在 collapseKey 变化时执行 setOpen(false)（非 undefined 时首次挂载也会执行一次）。传路由路径可让抽屉在浏览器前进/后退与链接跳转后自动收起。",
+  "demo.docsB.sn2InheritClass":
+    "className 原样传给 NavBar 的 className 属性（SiteNav 用 Fragment <> 并列返回 <NavBar> 与 <MobileMenu> —— 外层没有额外包裹 div！）。",
+  "demo.docsB.sn2BehAria":
+    '桌面链接激活样式：ariaCurrent={item.active ? "page" : undefined}（BareLink 渲染为 aria-current="page"）+ relative rounded-full px-3 py-1.5 text-sm font-medium text-accent，并带底部琥珀细线（absolute inset-x-3 bottom-0 h-px rounded-full bg-accent —— 不依赖单一颜色传达激活态）。移动抽屉激活项为 bg-accent-soft font-medium text-accent 的 rounded-field 胶囊，点击时关闭抽屉。',
+  "demo.docsB.sn2BehHamburger":
+    '汉堡 IconButton 属性：aria-controls={menuId}、expanded={open}（IconButton 将 expanded 映射为 aria-expanded）、className="md:hidden"、label 按开合取 L.close 或 L.open，图标为 Menu / X（size-4 aria-hidden）。桌面居中 <nav> 通过 linkComponent ?? BareLink 渲染链接。',
+  "demo.docsB.sn2BehLinkOnClick":
+    "自定义 linkComponent 必须调用 props.onClick（并转发 ariaCurrent）才能让移动抽屉自动收起：SiteNav 给移动抽屉 <Link> 传入 onClick={() => setOpen(false)} —— 若自定义 linkComponent 忽略 onClick，抽屉选中后就不会收起（Playground 的 SiteNavDemo 先调用 onClick?.() 再更新 active）。Escape 与遮罩关闭则通过 MobileMenu 的 onClose 收起抽屉。",
+  "demo.docsB.sn2MatSummary":
+    "SiteNav 复用 NavBar 的浮动导航材质与下方的 MobileMenu 抽屉 —— 桌面链接是干净的胶囊文字配细线激活指示，移动端使用面板抽屉，绝不用笨重色块。",
+  "demo.docsB.sn2MatDesktop":
+    "桌面链接胶囊类 rounded-full px-3 py-1.5 text-sm transition-colors（激活 text-accent font-medium，默认 text-ink-2 hover:text-ink）。",
+  "demo.docsB.sn2MatMobile":
+    "移动抽屉项类 rounded-field px-3 py-2 text-sm transition-colors（激活 bg-accent-soft font-medium text-accent）。",
+  "demo.docsB.sn2RelMobileMenu": "SiteNav 在 md 以下渲染的 MobileMenu 移动抽屉组件。",
+  "demo.docsB.sn2RelLayoutNav": "SiteNav 内部组合的 NavBar 导航条骨架（品牌、居中、actions 三槽位）。",
+  "demo.docsB.sn2RelWordmark": "为 SiteNav brand 品牌插槽设计的 Wordmark 文字标志组件。",
+  "demo.docsB.sn2ExTitle": "静态内嵌并带 SPA 链接适配的 SiteNav",
+  "demo.docsB.sn2ExWhy":
+    'className="static" 关闭 NavBar 吸顶定位，使其在卡片内整齐内嵌；自定义 linkComponent 调用 onClick 并在演示中阻止页面跳转。',
+  "demo.docsB.sbWhen":
+    "StoryBar 是用于长落地页的横向章节吸顶栏（01 项目 · 02 文章 …），带编号章节链接、rAF 滚动侦测以及窄屏横向滚动。",
+  "demo.docsB.sbVarSticky":
+    '默认材质为吸顶在顶栏下方（top: calc(3.5rem + env(safe-area-inset-top))）的 GLASS 模糊栏，层级 z-40 —— 静态内嵌预览时传 className="static block"。',
+  "demo.docsB.sbVarSpy":
+    "激活章节由共享 useScrollSpy 追踪：30%–45% 视口阅读带加页面底部回退；激活链接显示 bg-surface-2 text-accent 与琥珀编号。",
+  "demo.docsB.sbPropSections":
+    '章节描述数组 { id: string; no: string; label: string }[] —— id 是目标元素 id，也用于 href="#" + section.id；no 是等宽胶片编号字符串（如 "01"）；label 是链接文字。请按文档顺序传入。',
+  "demo.docsB.sbPropLabel":
+    "必填左侧等宽眉行文字，同时作为 <nav aria-label> 无障碍名称（与 size-3.5 Clapperboard 图标一起以 tracking-[0.18em] 等宽小字渲染）。",
+  "demo.docsB.sbPropTrailing":
+    '可选右侧尾部插槽（例如归档/博客链接）—— 省略时回退为装饰性占位 <span aria-hidden="true" className="hidden lg:block" />。',
+  "demo.docsB.sbPropOnJump":
+    "自定义锚点点击处理函数 (event, id) => void —— 默认使用 hooks/animateScroll 的 jumpToSection。在哈希路由应用中建议传入自定义处理函数来控制 URL hash 变化。",
+  "demo.docsB.sbInheritClass":
+    'className 合并到根 <nav aria-label={label}> 的 GLASS 吸顶类之后 —— cn() 会消解 sticky 与 static 冲突（传 static 可取消吸顶，演示使用 "static block"）。',
+  "demo.docsB.sbBehSpy":
+    '滚动侦测来自共享 useScrollSpy(ids)（ids = useMemo(() => sections.map(s => s.id), [sections])）：到达页面底部（scrollY + innerHeight >= scrollHeight - 2）时高亮最后一个存在的章节；否则在 [30% 视高, 45% 视高] 阅读带内取 lastAbove ?? firstInBand（activeId 初始为 null，因此在首个标题越过阅读带之前没有任何链接高亮 —— StoryBar 不像 Anchor 那样回退到首项）。激活链接带 aria-current="location" 和 bg-surface-2 text-accent（默认 text-ink-3 hover:text-ink）；编号 span 用 film-number font-mono text-micro（激活 text-accent、默认 text-ink-3）。',
+  "demo.docsB.sbBehJumpHash":
+    '默认 onJump = jumpToSection（src/hooks/animateScroll.ts）：忽略修饰键或非左键点击；目标存在时调用 event.preventDefault()、scrollIntoViewAnimated(target, "start")，然后执行 window.history.replaceState(null, "", "#" + id) 并移动焦点（补 tabIndex=-1 后 focus({ preventScroll: true })）。注意 replaceState 会写入裸 "#id" hash（不触发 hashchange）：在哈希路由 SPA（"#/..."）中建议传自定义 onJump 阻止默认并滚动但不改写路由 hash（Playground 演示用 preventDefault + toast，下方示例用 preventDefault + scrollIntoView）。',
+  "demo.docsB.sbBehOverflow":
+    "内部横条布局：MEASURE 的 flex h-11 items-center justify-between gap-4 行；左侧标签 span 为 shrink-0；中间章节条是 flex min-w-0 items-center gap-1 overflow-x-auto，每个 <a> 为 shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-control —— 窄屏手机下章节在条内横向滚动，绝不丢弃也不换行重叠。",
+  "demo.docsB.sbMatSummary":
+    "StoryBar 是浮在内容上方的浮动玻璃导航条，使用 GLASS（glass-optics 静态折射 + 背景模糊）配底部细线 —— 属于导航控件材质，内部章节链接本身是安静的哑光文字强调。",
+  "demo.docsB.sbMatGlass":
+    "GLASS 片段组合玻璃底、glass-optics、backdrop-blur-glass 与 shadow-glass —— StoryBar 把左右上边框设为 0 只保留底边框。",
+  "demo.docsB.sbMatMeasure":
+    "MEASURE = mx-auto w-full max-w-7xl px-4 —— 内层内容版心宽度，使 StoryBar 与页面版心左右边距对齐。",
+  "demo.docsB.sbMatFrag": "GLASS 与 MEASURE 由 StoryBar.tsx 从 src/styles/fragments.ts 导入。",
+  "demo.docsB.sbRelAnchor": "同样基于 useScrollSpy、适合侧边栏竖向排布的 Anchor 目录替代方案。",
+  "demo.docsB.sbRelSiteNav": "长页顶部 StoryBar 上方/下方的 SiteNav 全局导航栏。",
+  "demo.docsB.sbRelLayoutPageFrame": "StoryBar 的 MEASURE 与之对齐的 PageFrame 版心与布局骨架。",
+  "demo.docsB.sbExTitle": "哈希安全的静态章节横条",
+  "demo.docsB.sbExWhy":
+    'className="static block" 在卡片内关闭吸顶，自定义 onJump 阻止默认跳转并只本地滚动，不改动路由 hash。',
+  "demo.docsB.prWhen":
+    "Prose 把预先编译好的文章 HTML（构建期 markdown/演示文稿编译器产物或解密后的明文）注入家族 .prose 阅读表面，并渐进式挂载交互岛（Mermaid、嵌入幻灯片、STL、代码复制、灯箱画廊与失败图片兜底）。Markdown 字符串请传给 Markdown/Streamdown —— Prose 接收的是 HTML。",
+  "demo.docsB.prVarHtml":
+    'html 字符串通过 dangerouslySetInnerHTML 注入 <div className={cn("prose max-w-none", className)}> —— 仅接收可信的构建期/解密 HTML（Prose 不做 HTML 消毒）。',
+  "demo.docsB.prVarKatex":
+    "needsKatex + onNeedsKatex：当文章含公式时由宿主按需注入 KaTeX CSS —— Prose 绝不静态打包 KaTeX 样式表。",
+  "demo.docsB.prVarIslands":
+    "交互岛挂载在追加的子 div 中并包裹 IslandLocale（LocaleProvider syncDocumentLang={false}），切换语言时重挂交互岛而不修改 document lang。",
+  "demo.docsB.prPropHtml":
+    "必填预编译 HTML 正文（可信构建产物或解密内容 —— 未经消毒的外部 HTML 必须由宿主先消毒）。改变 html 会重新注入 HTML 并重跑交互岛挂载/清理 effect。",
+  "demo.docsB.prPropNeedsKatex":
+    "告知 Prose 文章含数学公式的布尔标志（位于交互岛 effect 依赖中：改变 needsKatex 会重跑交互岛挂载 effect）。",
+  "demo.docsB.prPropOnNeedsKatex":
+    "宿主回调 () => void，当 needsKatex 为真时在交互岛 effect 内调用 —— 用于按需懒加载/注入 KaTeX 样式表（如 ensureKatexStyles）。回调存于 ref 中，单独改变回调引用不会重挂交互岛。",
+  "demo.docsB.prPropLabels":
+    "可选 ProseLabels 覆盖项：代码复制按钮初始/已复制文字、夜间图片查看原图标签、嵌入 DeckViewer 标签和 LightboxViewer 标签。",
+  "demo.docsB.prPropDeckPrint":
+    '可选打印元数据，作为 print 属性转发给每个嵌入式 DeckViewer 交互岛（类型为 DeckViewerProps["print"]）。',
+  "demo.docsB.prInheritClass":
+    'className 合并到 .prose 内容 div 上（cn("prose max-w-none", className)）—— Prose 返回一个 Fragment <>，内含该 div 以及仅在预览打开时出现的同级 LightboxViewer（没有额外包裹 section）。',
+  "demo.docsB.prBehIslands":
+    '交互岛挂载 effect（依赖 [html, locale, needsKatex]）扫描容器内：.mermaid-placeholder → MermaidBlock（chart 取自 data-chart，lightbox 为 true）；.deck-embed → 读取 style[data-deck-css] 的文本作为 css、[data-deck-content] 的 innerHTML 作为 body（找不到源节点或 body 为空则跳过），把 sourceContent.style.display 设为 "none"，并把 <DeckViewer embedded .../> 挂载到追加的同级 mountEl div 中 —— 使原始 CSS/内容源节点在清理与语言切换重挂时存活不被清空；.stl-placeholder → StlBlock（code 取自 data-stl）。每个交互岛都用 createRoot 挂到全新 mountEl <div> 并用 <IslandLocale locale>（LocaleProvider syncDocumentLang={false}）包裹。',
+  "demo.docsB.prBehTeardown":
+    '交互岛清理遵循 React 19 根卸载安全法则：先同步把每个 mountEl 从 DOM 移除并恢复 deck sourceContent.style.display = ""，再调度 unmountRootAsync(root)（在微任务里执行 root.unmount()，来自 src/lib/unmountRoot.ts）—— 绝不在宿主 commit 阶段同步 root.unmount()（避免 React 警告且绝不在旧 root 卸载前复用容器节点）。html 或 locale 变化刻意重挂交互岛，使内嵌 UI 标签跟随语言切换。',
+  "demo.docsB.prBehCopy":
+    '委托式 .copy-code 剪贴板门（effect 依赖 [copyLabel, copiedLabel, failedCopyLabel, html]）：effect 执行时把每个 .copy-code <button> 的文字同步为 copyLabel，但跳过已有 dataset.copied 的按钮（语言/标签切换时不覆盖正在显示的“已复制”文字）。点击委托查找 button = target.closest(".copy-code") 与 code = button?.closest(".code-card")?.querySelector("pre code") —— 必须同时是 HTMLButtonElement 且在 .code-card 内找到代码节点。用 copyText（hooks/useCopy）复制 code.textContent 后执行 flash()：成功时显示 labels?.copied ?? t("copy.copied") 并加 data-copied="true"，失败时显示 t("copy.failed") 并删掉 data-copied；经每个按钮独立的定时器在 COPY_RESET_MS = 1600ms 后恢复初始 copyLabel（labels?.copyCode ?? t("copy.idle")），清理函数统一清除所有定时器。',
+  "demo.docsB.prBehLightbox":
+    '委托式灯箱画廊（挂载一次的容器 click effect）：忽略 .deck-embed 内或任何 button 内的点击；响应最近的 img 或 [data-zjs-figure]（如 Mermaid 渲染出的 SVG 图）。在容器内所有未排除的 img 与 [data-zjs-figure] 上收集 items：HTMLImageElement → { alt, kind: "img", src: currentSrc || src }，SVG 图 → { alt: aria-label, html: svg.outerHTML, kind: "svg" }。调用 event.preventDefault()，记录 lastTriggerRef 并设置 preview 渲染 <LightboxViewer .../>（在 fragment 里作为 .prose div 的同级渲染，不放进 innerHTML 容器内）。closePreview 会把焦点还给触发器（设 tabIndex = -1 后 focus({ preventScroll: true })）并清空预览。',
+  "demo.docsB.prBehFallback":
+    '夜间查看原图与失败图片兜底门：mountImageReveal(container, labels?.imageReveal ?? t("lightbox.reveal")) 挂载夜间悬浮查看原图按钮（effect 依赖 [labels?.imageReveal, t]）；delegateImgFallback(container)（effect 依赖 [html]）在容器上以捕获阶段监听 error（img error 不冒泡！），对已有图片调用 rearmSettledImage 重新检测，按 offsetWidth/Height（或 width/height 属性配合内联宽度）量出原槽位并保留计算后的上下外边距，把失败 <img> replaceWith 为 display:contents 宿主并新建 createRoot 挂载 FailedImage 图块（实测高度 >= 96px 时显示 caption，否则带 rounded-field 边框）；没有 parentNode 的图片跳过（已被外层门替换），清理时对图块 roots 调 unmountRootAsync。',
+  "demo.docsB.prMatSummary":
+    "Prose 排版由 tokens/prose.css 里的 .prose 类承载（token 驱动的衬线/无衬线/等宽字轨、墨色层级、mark 底部色条、kbd 键帽与 code-card 壳）—— 不走类片段，也绝不在阅读文字下垫玻璃。",
+  "demo.docsB.prRelMarkdown": "用于直接渲染 Markdown 字符串（而非预编译 HTML）的 Markdown 组件。",
+  "demo.docsB.prRelStreamdown": "用于 AI 流式 markdown 回答的 Streamdown 预设组件。",
+  "demo.docsB.prRelReader": "为长文 Prose 提供版心与目录的 Reader 阅读布局。",
+  "demo.docsB.prRelFailedImage": "正文图片加载失败时替换进去的 FailedImage 失败图块。",
+  "demo.docsB.fiWhen":
+    "FailedImage 是图片失败后留下的静态失败槽位图块 —— MEDIA_FAILED 底面、图形、可选 alt 说明与 data-media-failed 标记。它本身不是加载感知的 <img>（需要按 src 自动检测加载请用 Image 原子）；处理非 React HTML 图片请配 delegateImgFallback。",
+  "demo.docsB.fiVarGlyph":
+    'children 自定义图形节点 —— 默认是 <ImageOff className="size-6" />（24px 图形；注意 Image 原子内联兜底图形是 size-4，而 FailedImage 默认是 size-6）。',
+  "demo.docsB.fiVarAria":
+    'alt 非空 → role="img" aria-label={alt}；alt 为空或省略 → aria-hidden={true} 装饰节点（仅当 caption && alt 同时为真时才显示文字说明）。',
+  "demo.docsB.fiPropAlt":
+    '原图片的 alt 字符串（默认 ""）—— 非空时作为失败图块无障碍名称，为空时使图块成为 aria-hidden 装饰元素。',
+  "demo.docsB.fiPropCaption":
+    '是否在图标下方显示 alt 文字（默认 false）—— 仅当 caption && alt 同时为真时才渲染 <span className="px-4 text-center text-xs">。',
+  "demo.docsB.fiPropChildren":
+    "自定义图形内容（ReactNode）—— 省略或为 undefined 时使用默认 size-6 ImageOff 图标（传 null 则格内不画图形）。",
+  "demo.docsB.fiInheritClassStyle":
+    "FailedImageProps 还接受 className 和 style（CSSProperties）：className 通过 cn(MEDIA_FAILED, className) 合并到根 <span> —— 必须由调用方提供盒子宽高尺寸（如 size-16 rounded-full、h-32 w-56），因为 MEDIA_FAILED 本身不带任何宽高！",
+  "demo.docsB.fiBehStatic":
+    "纯静态无状态标记：FailedImage 直接渲染单个带 data-media-failed 属性的 <span>，自身绝不挂载 <img> 也不监听 error 事件。已知图片失败时可直接用它；需要自动检测加载失败时请通过 <Image> 原子或 delegateImgFallback 间接使用。",
+  "demo.docsB.fiBehDelegate":
+    '配套非 React 转换门 delegateImgFallback(container)（来自 ./media 子路径，物理在 src/media/FailedImage.tsx，是函数不是组件）：返回清理函数 () => void。它以捕获阶段监听 error（addEventListener("error", onError, true)，因为 img error 不冒泡）并对已有 img 调用 rearmSettledImage。用 slotOf(img) 测量槽位（offsetWidth/Height 大于 0 优先，否则用 width/height 属性按内联宽度换算高度，再否则为 null）并读取计算后的上下外边距；把 img 替换为 display:contents 的 <span> 宿主并新建 createRoot 挂载 FailedImage（className 为 cn("rounded-field border border-line", !slot && "px-4 py-8")，style 带 aspectRatio/maxWidth/width/margins，caption 在槽高 >= 96 时开启）；已脱离文档（!img.parentNode）的 img 跳过。清理函数移除捕获监听并对所有挂载的 root 调 unmountRootAsync。',
+  "demo.docsB.fiMatSummary":
+    "失败图块采用内凹哑光 surface-2 的 MEDIA_FAILED 底面与 ink-3 图形和可选 12px 说明 —— 安静沉稳的占位表面，不用红框也不留浏览器默认裂图图标。",
+  "demo.docsB.fiMatFailed":
+    "MEDIA_FAILED = grid place-items-center content-center gap-2 bg-surface-2 text-ink-3 —— 图标在上说明在下的 8px 间距居中网格，被 Image 与 FailedImage 共享。",
+  "demo.docsB.fiMatFrag":
+    "MEDIA_FAILED 由 src/atoms/FailedImage/FailedImage.tsx（公开导出桶为 @hezhijie0327/zjdesign/media）从 src/styles/fragments.ts 导入。",
+  "demo.docsB.fiRelImageAtom": "加载感知 Image 原子：出错时自动切换到失败面（并支持 hideOnError 与 graceMs）。",
+  "demo.docsB.fiRelFallbackMedia": "展示媒体组合中失败图处理用法的 Image failure slot 页面。",
+  "demo.docsB.fiRelProgressive": "在失败兜底之前先做渐进加载的 ProgressiveImage 组件。",
+  "demo.docsB.fiRelProse": "Prose 内部通过 delegateImgFallback 让构建期 HTML 中的坏图自动替换为 FailedImage 图块。",
+  "demo.docsB.fiExTitle": "圆形头像与文章封面失败图块",
+  "demo.docsB.fiExWhy":
+    '调用方通过 className 在 MEDIA_FAILED 上给尺寸：48px 圆形自定义图标槽（alt 为空即装饰性）与带说明文字、role="img" 的宽幅封面槽。',
 } satisfies Partial<Record<StringKey, string>>;
