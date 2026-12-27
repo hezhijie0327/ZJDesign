@@ -252,6 +252,47 @@ export const zhDocsD = {
     "weekNumbers 在左侧增加 W 周数列显示 ISO 周数；点击周单元格会选中当前显示的周日—周六整行（各模式下触发的回调见 onWeekSelect 说明）。",
   "demo.docsD.datePicker.when":
     "DatePicker 用于需要日历弹层选择的精确到天的日期或日期范围（预订日期、发布日、迭代周期、整周选择）。值一律是 ISO 日历字符串（'YYYY-MM-DD'），不是 Date 对象或时间戳，因此序列化与比较不受时区偏移影响。时分选择搭配 TimePicker；只选年份或月份的输入用普通 Input/Select 并显式格式化。",
+  "demo.docsD.engine.behFenceCustom":
+    "默认（无自定义 code/pre 映射）开放围栏渲染为 <CodeCard code={view.code} highlight={false} lang={view.lang} />：保持精确 .code-card 外壳（h-9 头栏、p-3 等宽 text-sm leading-relaxed 正文、bg-code-bg 底）与普通 <pre><code> 文本，绝不每拍做 Shiki 高亮；同时 CodeCard 的副作用在语言受支持时仍在后台预载 createCodeHighlighter()，围栏闭合时直接替换 token 颜色且盒子高度不跳。",
+  "demo.docsD.engine.behMathFreeze":
+    "已完成的冻结块在 MemoMarkdownBlock 内经 memo 缓存：当 raw markdown 字符串不变且 components 引用稳定时直接复用缓存的元素树而不重新解析——这就是 DESIGN.md §10 增量冻结反卡顿契约的实现。",
+  "demo.docsD.engine.behReduced":
+    "useStreamReveal 的动态旁路矩阵：enabled = !settled && preset !== 'realtime' && motionAllowed（motionAllowed 来自 useMotionAllowed，综合 MotionProvider 上下文与系统 prefers-reduced-motion）。当 MotionProvider enabled={false} 全局关闭动画时揭示立即返回完整原文——对减少动态效果敏感的用户永不逐字播放动画。",
+  "demo.docsD.engine.behTailClasses":
+    "开放尾部容器在 !settled 时带 zjs-stream-tail 类，光标渲染期带 zj-streaming-tail（关闭中/非活跃时再加 zj-streaming-tail-idle）。散文尾部通过 .zj-streaming-tail 最后子元素的 ::after 绘制光标；而代码/公式开放分支提前返回，在 CodeCard/源码框下方的 aria-hidden flex 行里渲染显式 <span class='zjs-inline-caret'>——因此测试代码/公式光标查 .zjs-inline-caret、散文光标查 .zj-streaming-tail。@media print 会同时隐藏伪元素与 span 两种光标。",
+  "demo.docsD.engine.exOpenFenceTitle": "StreamingBlocks 立即渲染未闭合代码围栏",
+  "demo.docsD.engine.exOpenFenceWhy":
+    "content 是已揭示前缀（StreamingBlocks 内部无揭示 Hook）。未闭合的 ts 围栏命中 openTailView 的 code 分支，挂载精确外壳下的 highlight={false} CodeCard 让代码即时可见，并配一颗尾部光标。",
+  "demo.docsD.engine.exRealtimeTitle": "StreamingMarkdown realtime 预设直出完整前缀",
+  "demo.docsD.engine.exRealtimeWhy":
+    "smoothing='realtime' 跳过节流缓冲（揭示延迟 0ms），即使省略 settled（默认 false）也直出完整前缀；由于 settled 为 false，活跃尾部光标在宿主标记流完成前保持显示。",
+  "demo.docsD.engine.inhStandalone":
+    "两者的 Props 接口均为独立接口，均不转发 ref 也不展开 DOM 属性。className 合并到 StreamingBlocks 渲染的外层 <div className={className}> 上（StreamingMarkdown 把自己的 className 直接委托给它）；各冻结 Markdown 分块作为该 div 的直接子节点、以 startOffset 为 key 排列。",
+  "demo.docsD.engine.propComponents":
+    "转发给每个冻结 MemoMarkdownBlock 和开放尾部视图的标签映射覆盖，在各分块内部覆盖家族默认表格映射。提供 code 或 pre 会把开放围栏渲染切换到 customCode 对账路径。",
+  "demo.docsD.engine.propContent":
+    "StreamingMarkdown 接收累计线上全文前缀（不是只有最新增量）；StreamingBlocks 接收已揭示前缀。通过累加新到增量保持前缀关系，平滑揭示才会生效。",
+  "demo.docsD.engine.propNormalize":
+    "传给每个渲染分块的代码外强调规范化开关（解构默认 true）。只有当源 Markdown 必须一字不差渲染、不需要模型强调清理时才传 false。",
+  "demo.docsD.engine.propSettled":
+    "宿主流完成标志（默认 false）。在 StreamingMarkdown 上它同时立即关闭 useStreamReveal 缓冲（settled 使 enabled=false，状态刷到完整原文），而内部 StreamingBlocks 等到 fullyCaughtUp = settled && smooth === content 才按 settled 处理分块。",
+  "demo.docsD.engine.propSmoothing":
+    "传给 useStreamReveal 的 SmoothPreset：'balanced'（默认）/ 'silky' / 'realtime'。非流式或减少动态效果场景传 'realtime' 或直接依赖自动减少动态旁路。",
+  "demo.docsD.engine.relIslands": "冻结块内部与开放围栏降级壳所使用的 CodeCard 与图表/地理图块。",
+  "demo.docsD.engine.relMarkdown": "非流式定稿内容使用的 Markdown 渲染器。",
+  "demo.docsD.engine.relStreamdown": "StreamingMarkdown 的薄预设封装并锁定 normalize 开启——AI 回答气泡的常用入口。",
+  "demo.docsD.engine.typeProps":
+    "StreamingMarkdownProps、StreamingBlocksProps 以及 SmoothPreset 均从 @hezhijie0327/zjdesign/markdown 导出。StreamingBlocksProps 不含 smoothing，但多出 showCaret?: boolean，且 normalize 同样默认 true。",
+  "demo.docsD.engine.varBalanced":
+    "StreamingMarkdown 默认 smoothing='balanced'：目标 80ms 扩散窗口连续释放字符，120ms 硬延迟截止加速兜底（tickMs 16ms）。",
+  "demo.docsD.engine.varBlocks":
+    "StreamingBlocks 的 content 参数就是已揭示前缀：内部不运行 useStreamReveal——适合自定义揭示源，或需要直接观察已揭示分块几何时使用。",
+  "demo.docsD.engine.varCaret":
+    "StreamingBlocks 的 showCaret 默认为 !settled，且 caretOn = (showCaret ?? !settled) && !settled：一旦 settled={true}，即使显式传 showCaret={true} 也不显示光标。StreamingMarkdown 固定传 showCaret={!settled}。",
+  "demo.docsD.engine.varCustomCode":
+    "当宿主在 components 中提供自定义 code 或 pre 映射时（customCode 为真），开放围栏会被合成为闭合围栏字符串交给 MemoMarkdownBlock 原地对账（同一组件类型与 key，零重挂载，流式途中不下载 Shiki）。",
+  "demo.docsD.engine.when":
+    "StreamingMarkdown 与 StreamingBlocks 是 Streamdown 背后的两层引擎：StreamingMarkdown 先对线上原文运行抖动缓冲揭示 Hook（useStreamReveal），再把已揭示前缀交给自身不带揭示 Hook 的 StreamingBlocks（纯分块冻结器 + 开放尾部视图渲染器）。宿主若自行平滑线上文本，可只组合 StreamingBlocks 传入已揭示前缀；开箱即用的 LLM 流式管线用 StreamingMarkdown 或 Streamdown。聊天内实时回答应使用 StreamingMarkdown，而不是每拍开启 Markdown streamChars。",
   "demo.docsD.field.behFocus":
     'focusControlFromLabel 只在点击目标不在 `button, a, input, select, textarea` 内时才介入（避免干扰 label 内的交互元素）。兜底选择器为 `\'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), [contenteditable="true"]\'`——非 input 类控件（如 Select 触发按钮或 RadioGroup）不要依赖 Field 标签点击聚焦，应使用它们自带的 label/aria-label。',
   "demo.docsD.field.behNativeLabel":
@@ -347,6 +388,108 @@ export const zhDocsD = {
     "invalid 将壳层切换为 INPUT_INVALID 加 danger 聚焦环，并在内层 input 上设置 aria-invalid；中性悬停边框不会覆盖错误边框。",
   "demo.docsD.input.when":
     "单行表单输入（姓名、邮箱、域名、API 密钥、数值量等）使用 Input 获得家族 recessed 纸感字段外观。它是在原生 <input> 之外包裹 INPUT（field-optics）壳层，因此表单提交、移动键盘、浏览器自动填充和校验属性都保持原生行为。聊天输入框、带建议列表的搜索框或 Markdown 富文本输入请使用 Composer / SearchBox / TipTapEditor，而非直接使用 Input。",
+  "demo.docsD.islands.behGeometry":
+    "不可变代码壳几何（DESIGN.md §6/§10）：纯文本态与高亮态共用同一个 `.code-card`（rounded-card border-line bg-code-bg）外壳、h-9 头栏与 font-mono text-sm leading-relaxed p-3 正文字体行距内边距——代码绝不消失在空白加载框后，Shiki 就绪时盒子高度也不跳变。高亮 HTML 按 (高亮器、语言、代码) memo 并经 createCodeHighlighter 模块级共享缓存，主题切换靠 prose.css 中 --shiki-dark CSS 变量交叉渐变而无需重新高亮。",
+  "demo.docsD.islands.behHighlighter":
+    "CodeCard 通过 useSyncExternalStore 订阅共享高亮器 store（兼容服务端快照），并在 `supported` 为真时通过副作用触发 createCodeHighlighter()——即使 highlight 当前为 false（开放围栏）也照常后台预热——但只有 highlight 变为 true 后才绘制高亮 token。当 !html（highlight 为 false、语言不受支持或高亮器尚未就绪）时同步渲染纯 `<pre className={bodyCls}><code>{code}</code></pre>`，不使用 dangerouslySetInnerHTML。",
+  "demo.docsD.islands.behMermaidGeo":
+    "MermaidBlock 懒加载可选 peer mermaid：加载中或渲染失败时渲染 `<CodeCard code={chart} highlight={false} lang='mermaid' />` 保留图源可见（绝不给空白框）；根节点始终带 data-zjs-mermaid={chart}，lightbox=true 再加 cursor-zoom-in 和 data-zjs-figure 供祖先 LightboxRoot（或 Markdown lightbox）委托打开。GeoBlock 在本地把数据投影成内联 SVG（geojson/topojson 在坐标属于经纬度地理范围且非 nobasemap 时叠加随包发布的陆地轮廓；*-nobasemap 强制纯矢量无基底，零瓦片网络请求）。",
+  "demo.docsD.islands.behPeer":
+    "Peer 依赖卫生：mermaid（MermaidBlock）与 three（StlBlock 等）都是可选 peer，通过懒加载动态导入隔离在基础包之外——消费者不挂载对应块就零字节负担。GeoBlock 在本地完成投影，本路由不需要引入重型瓦片地图运行时。",
+  "demo.docsD.islands.behPlantStl":
+    "PlantUmlBlock 通过 useInView({ rootMargin: '300px', once: true }) 视口门控：未接近视口时渲染 role='status' 的 Skeleton 占位；接近后才渲染指向外部 PlantUML 服务地址的 <img loading='lazy'>——这依赖网络渲染服务，宿主 CSP connect-src/img-src 必须放行；图片加载失败会如实降级为纯文本 `<CodeCard highlight={false} lang='plantuml'>`。StlBlock 在分配 WebGL 之前先解析 ASCII STL；解析失败或渲染器失败返回纯文本 `<CodeCard highlight={false} lang='stl'>`，离屏暂停 rAF，motionAllowed 为 false 时静止停放不跑连续 rAF。",
+  "demo.docsD.islands.exReadOnlyTitle": "CodeCard 文件名标签、纯文本 highlight={false} 与 noCopy",
+  "demo.docsD.islands.exReadOnlyWhy":
+    "filename 替换 36px 头栏中的语言标签，highlight={false} 固定纯文本 <pre><code> 渲染，noCopy 为只读代码摘录移除复制按钮。",
+  "demo.docsD.islands.exWrapTitle": "对 lang='text' 长行启用 wrap 软换行",
+  "demo.docsD.islands.exWrapWhy":
+    "lang='text' 被明确排除在 Shiki 支持语言之外所以永不着色，而 wrap 把滚动容器改为 overflow-x-hidden 并在 pre 上添加 whitespace-pre-wrap wrap-anywhere。",
+  "demo.docsD.islands.inhStandalone":
+    "CodeCardProps 是独立接口：className 经 cn() 合并到外层 `.code-card my-3 overflow-hidden rounded-card border border-line bg-code-bg` div 上（注意组件默认自带 my-3 上下外边距——紧凑列表或降级块中可用 my-0 覆盖，包内降级块正是这样做的）。不支持任意 DOM 属性透传或 ref 转发。",
+  "demo.docsD.islands.propCode":
+    "要展示的源代码字符串：纯文本态原样渲染，高亮态经 Shiki（语言由 normalizeCodeLang(lang) 映射）生成 HTML。code 变化触发 highlightHtml memo 重算。",
+  "demo.docsD.islands.propFilename":
+    "可选头部标签字符串；左侧截断 span 渲染 filename ?? (norm || 'text')，title 属性为 filename。默认 undefined。",
+  "demo.docsD.islands.propHighlight":
+    "布尔值（默认 true）：html memo 仅在 highlight && supported && highlighter 全部就绪时生成 HTML——因此纯文本壳立即出现，待共享高亮器 store 发布就绪后再替换内部 pre 内容。",
+  "demo.docsD.islands.propLang":
+    "围栏语言标记（默认 ''）：转为小写 norm；只有 CODE_LANGS 包含 norm 且 norm 非 '' 也非 'text' 时才判定 supported（不支持的语言保持纯文本渲染，头部仍显示该标签）。",
+  "demo.docsD.islands.propNoCopy":
+    "为 true 时不渲染 36px（h-9）头栏里的 CopyButton（适合只读引用片段）；默认 false 渲染 size='sm'、文案取 copy.code / copy.copied、value={code} 的复制按钮。",
+  "demo.docsD.islands.propWrap":
+    "软换行开关（默认 false）。关闭时保持单行并通过卡片正文 div 内部横向滚动，不撑破页面宽度。",
+  "demo.docsD.islands.relEngine": "在开放围栏态依赖 CodeCard highlight={false} 保持无抖动几何的流式引擎。",
+  "demo.docsD.islands.relHighlighter": "CodeCard 与高亮语言支持、主题配置相关的专题页面。",
+  "demo.docsD.islands.relMarkdown": "把围栏分发到这些图组件（以及宿主自定义 components 钩子）的 Markdown 渲染器。",
+  "demo.docsD.islands.relModel": "带海报门控、懒加载 three.js 的交互式 glTF/STL/OBJ 三维模型查看器。",
+  "demo.docsD.islands.typeGeo":
+    "GeoBlock 的 lang 按契约取 'geojson' | 'topojson' | 'geojson-nobasemap' | 'topojson-nobasemap' 之一（类型标注为 string）；code 为原始 JSON 围栏体字符串。",
+  "demo.docsD.islands.typeMermaid":
+    "MermaidBlock 懒加载渲染 mermaid 图；lightbox 标记图块供 LightboxRoot 委托缩放，isDark 覆盖暗色色板判断（默认检测 html.dark 或 html.black）。",
+  "demo.docsD.islands.typePlant":
+    "PlantUmlBlock 接收原始 PlantUML 源码与可选 label（当 label 为非空字符串时作为 <img alt>，否则回退包 i18n 的 ai_figure 文案）。",
+  "demo.docsD.islands.typeStl":
+    "StlBlock 只接收原始 ASCII STL 围栏源码（{ code: string }）——StlBlockProps 未声明 className 或 label 属性。",
+  "demo.docsD.islands.varFilename":
+    "filename 覆盖头部标签（默认取小写语言标签 norm，空 lang 显示 'text'）；noCopy 隐藏头部复制按钮。",
+  "demo.docsD.islands.varHighlight":
+    "highlight（默认 true）在 lang 属于 CODE_LANGS 且高亮器已就绪时请求 Shiki token 高亮 HTML；false 在完全相同的外壳里渲染纯文本 <pre><code>（流式开放围栏即用它）。",
+  "demo.docsD.islands.varIslands":
+    "页面中其余图组件由原始围栏体字符串驱动：MermaidBlock 收 chart 与 lightbox，GeoBlock 收 code 与 lang，StlBlock 收 code，PlantUmlBlock 收 code 与 label。它们的准确 Props 接口已列在下方类型表中。",
+  "demo.docsD.islands.varWrap":
+    "wrap（默认 false）把外层滚动容器从 overflow-x-auto 切为 overflow-x-hidden，纯文本 <pre> 加 whitespace-pre-wrap wrap-anywhere（高亮态加 PRE_WRAP_CLASSES）。",
+  "demo.docsD.islands.when":
+    "本页集中展示 Markdown 围栏映射用到的五种块级图组件（CodeCard、MermaidBlock、GeoBlock、StlBlock、PlantUmlBlock），并提供高亮、软换行与 Mermaid lightbox 开关。CodeCard 是基础代码壳组件（也是图组件/3D 组件渲染失败时的统一降级壳）。脱离 Markdown 单独展示代码片段时直接用 CodeCard；混排正文与图块围栏时走 Markdown 渲染。",
+  "demo.docsD.markdown.behMath":
+    "数学管线按需懒加载：仅当 MATH_FENCE.test(text) 命中公式语法时才通过 useMathPlugins 动态导入 remark-math、rehype-katex 和 katex.min.css，并分别把 math[0]、math[1] 展开进 remark 与 rehype 插件链。不含公式的文档不会下载 KaTeX 插件。",
+  "demo.docsD.markdown.behSlug":
+    "rehypeHeadingIds 位于 rehypePlugins 末端（在 allow/math 与 raw HTML 插件之后、可选 streamChars 之前），以与 extractToc / createHeadingSlugger 相同的 github-slugger 规则生成标题 id——因此 extractToc(原文) 得到的目录锚点与 Markdown 渲染出的标题 id 同源一致。",
+  "demo.docsD.markdown.behTableMemo":
+    "Markdown 按原始字符串 labels?.copyTable 与 labels?.copied 而非 labels 对象引用来 memo 表格组件映射，并按 (codeWrap, lightbox) memo familyMap。只要标签字符串不变，传入行内 labels={{ ... }} 不会重建 MarkdownTable 的组件类型；但 components 对象本身每次引用变化仍会重建 mergedComponents——自定义映射建议用模块常量或 useMemo 保持稳定引用。",
+  "demo.docsD.markdown.behTableTd":
+    "表格单元格 th/td 映射为带 MD.th / MD.td 类名的元素并透传 {...rest}（剔除原 className 替换为 MD 类），因此 GFM 对齐与原生 HTML colSpan 都会保留；htmlMode='allow' 下的原生 <table> 同样走 table 组件映射（获得 MarkdownTable 横向滚动壳与复制胶囊）。",
+  "demo.docsD.markdown.exHtmlTitle": "默认转义 HTML 与可信 allow 模式对比",
+  "demo.docsD.markdown.exHtmlWhy":
+    "两列渲染同一个 Markdown 字符串。省略 htmlMode 走默认 escape：行内 <u>、<mark> 只作为可见字面文本显示（绝不执行）。传入 htmlMode='allow' 后经 rehypeRawAllow 的清洗白名单渲染为真实标签——仅用于可信编辑内容。",
+  "demo.docsD.markdown.exTableTitle": "表格复制文案、转义竖线与 codeWrap 软换行",
+  "demo.docsD.markdown.exTableWhy":
+    "labels 定制 MarkdownTable 复制胶囊文案，对齐冒号映射为 GFM 分隔线格式。转义的 \\| 保留在首个单元格文字内而不会被误拆成新列。",
+  "demo.docsD.markdown.inhStandalone":
+    "MarkdownProps 是独立接口，主体渲染在 <div className={className}> 内（lightbox 为 true 时外层再包 LightboxRoot）。不展开额外 DOM 属性（id、data-*、style、onClick），且 Markdown 是 memo(...) 组件未转发 ref——需要 data 钩子或 ref 时请由宿主外包一层 div。",
+  "demo.docsD.markdown.propChildren":
+    "原始 Markdown 源字符串（静态内容或已定稿的流式块）。必须是字符串而非 ReactNode；组件以字符串值 memo 比较变更。",
+  "demo.docsD.markdown.propCodeWrap":
+    "将代码围栏行软换行而非横向滚动（以 codeWrap=true 构建组件映射）。解构默认 false。",
+  "demo.docsD.markdown.propComponents":
+    "额外或覆盖性的组件映射表（Record<string, (props: Record<string, unknown>) => ReactNode>）。以 { ...tableMap, ...components } 浅合并：传入的 key 会替换该标签的家族默认映射（例如覆盖 table 会替换掉 MarkdownTable 的横向滚动与复制胶囊，除非你自行渲染 MarkdownTable）。",
+  "demo.docsD.markdown.propHtmlMode":
+    "原生 HTML 策略：'escape'（默认）交给 remarkHtmlFallback（段落内 html -> text 节点；块级 html -> code 节点），完全不启用 rehype-raw；'allow' 在 sanitize schema 约束下使用 rehypeRawAllow。",
+  "demo.docsD.markdown.propLabels":
+    "可选 MarkdownTableLabels（{ copyTable?: string; copied?: string }）定制表格复制胶囊文案；省略字段回退包 i18n 目录的 copy.markdown 与 copy.copied。",
+  "demo.docsD.markdown.propLightbox":
+    "为真时在 Markdown 主体外包裹 <LightboxRoot labels={lightboxLabels}>{body}</LightboxRoot> 并选用带 lightbox 委托标记的组件映射，使图块可进入画廊。默认 undefined（关闭）。",
+  "demo.docsD.markdown.propLightboxLabels":
+    "转发给内置 LightboxRoot 的可访问文案标签（仅当 lightbox 为 true 时生效）。类型为 Parameters<typeof LightboxRoot>[0]['labels']；省略项由包内置目录兜底。",
+  "demo.docsD.markdown.propNormalize":
+    "解析前对 children 执行 normalizeEmphasisOutsideCode（去除 **...** 强调标记内侧的多余空白，避免模型输出或 CJK 习惯空格导致加粗失效）。代码块与行内代码保持原样。解构默认 true。",
+  "demo.docsD.markdown.propStreamChars":
+    "在 rehypeHeadingIds 后追加 rehypeStreamChars，把正文字符包进独立淡入 span（旧式逐字流式显现；代码与公式保持整体）。定稿块绝不要开启，解构默认 false。生产环境 AI 流式输出应优先用 Streamdown（零逐字 span）。",
+  "demo.docsD.markdown.relProse":
+    "当输入已经是 HTML 而非 Markdown 字符串时，用 Prose 提供编辑排版样式与图块 island 挂载。",
+  "demo.docsD.markdown.relStreamdown": "面向 LLM token 流的家族流式渲染预设（增量块冻结、零逐字 span）。",
+  "demo.docsD.markdown.relTables":
+    "集中查看经 Markdown 渲染的 GFM 对齐、转义竖线、原生 HTML 合并单元格、emoji 与定义列表扩展。",
+  "demo.docsD.markdown.relToc": "用 extractToc 提取大纲并渲染同步的 TableOfContents 目录轨。",
+  "demo.docsD.markdown.varAllow":
+    "htmlMode='allow' 仅用于可信编辑内容：移除 remarkHtmlFallback 并通过包内置 sanitize schema（rehypeRawAllow）让文章 HTML 子集渲染为真实元素。",
+  "demo.docsD.markdown.varEscape":
+    "默认 htmlMode='escape' 保护不可信内容：段落内的行内原生 HTML 变成可见字面文本，块级 HTML 块变成展示源码的普通代码块（绝不执行）。",
+  "demo.docsD.markdown.varLabelsWrap":
+    "labels 定制 MarkdownTable 的复制文案（copyTable、copied），codeWrap 让代码围栏行软换行，components 在家族默认映射之上按标签覆盖渲染。",
+  "demo.docsD.markdown.varLightbox":
+    "lightbox={true} 会在渲染主体外包一层组件内置的 LightboxRoot（无需外部再包 Provider），并把正文图片与 [data-zjs-figure] 图块绑成同一文档顺序画廊。",
+  "demo.docsD.markdown.when":
+    "使用 Markdown 以组件级 memo 化的方式把 Markdown 字符串渲染为家族编辑排版、表格工具条、Callout、代码卡片与媒体映射。它是基于 react-markdown 与共享 remark 链（GFM 且 singleTilde:false、CJK 强调保护、==高亮==、emoji、Callout、定义列表）的定稿文档渲染器。不可信的模型或用户文本保持默认 htmlMode='escape'；实时 LLM token 流请使用 Streamdown 或 StreamingMarkdown，而不是逐 token 重新解析不断增长的字符串。",
   "demo.docsD.radio.behCheckedGate":
     "Radio 的 onChange 有 `if (!event.target.checked) return` 守卫，因此只有变为选中的单选才会回调。在组内 group.onValueChange(value) 优先于 Radio 自身的 onValueChange 属性。",
   "demo.docsD.radio.behDot":
@@ -492,6 +635,87 @@ export const zhDocsD = {
     "非受控 defaultValue 播种初始选择（Select 内部以 useState(defaultValue) 初始化 inner 并传 value={current ?? ''}），onValueChange 上报后续每次选择。",
   "demo.docsD.select.when":
     "Select 用于中长选项列表（通常 5 个以上，如语言、框架、分类）的单选，无需让所有选项常驻可见。它是 Dropdown 引擎的表单字段形态（variant='field'），带 40px INPUT 触发器与 portal 渲染的键盘可导航菜单。需要打字筛选时用 Combobox，2–5 个常驻可见选项用 RadioGroup，非字段外观（chip/bare/boxed）请直接用 Dropdown。",
+  "demo.docsD.streamdown.behCaret":
+    "光标载体随尾块类型切换（同一时刻只有一套机制）：StreamingMarkdown 传 showCaret={!settled}，StreamingBlocks 计算 caretOn = (showCaret ?? !settled) && !settled。文本尾块给 MemoMarkdownBlock 加 zj-streaming-tail 类，由 CSS ::after 伪元素落在最后一个 p/h/blockquote/li 后绘制 2px × 1.02em 金色竖条（margin-inline-start 0.14em、背景 var(--accent-strong)、1.6s 正弦呼吸动画）——不产生额外 DOM span。代码与公式开放尾块则在方块下方显式渲染 <div aria-hidden='true'> 内含 <span class='zjs-inline-caret'>（2px × 0.95em）。caretOn 变假时 useExitPresence 短暂保留空闲态（.zj-streaming-tail-idle 或 .zjs-caret-idle 设 opacity:0、animation:none）柔和淡出。所有光标形式在 @media print 下均为 display:none。",
+  "demo.docsD.streamdown.behFreeze":
+    "StreamingBlocks 通过 useIncrementalBlocks（createStreamBlockCache 增量冻结）工作：已完成块以 block.startOffset 为 key 经 MemoMarkdownBlock 渲染，后续每拍不重解析也不重挂载——没有逐拍全文档 remarkParse，也没有逐字 span。",
+  "demo.docsD.streamdown.behInlineClose":
+    "开放文本尾部在交给 MemoMarkdownBlock 前经过 softCloseInlineTail(view.markdown)：跟踪 ** 粗体、~~ 删除线与反引号代码定界（跳过转义符），只在视图层软闭合不平衡的行内定界符，绝不修改 content 源字符串。定稿块按原文精确渲染。",
+  "demo.docsD.streamdown.behOpenTail":
+    "openTailView（在生产流上取代旧式 holdBackTail 截行——已收到的内容绝不隐藏）：未闭合 ``` 或 ~~~ 围栏把前文散文与纯文本 CodeCard（highlight={false}，lang 取 parseLang 或 'text'）立即渲染，代码从第一个字符就可见并去掉单个末尾换行稳定行高；未闭合 $$ 块先以低调等宽原始文本显示（闭合后才跑一次 KaTeX）；末行未闭合 [label](partial-url 保留前文与 label 文字，只隐藏半截 URL。",
+  "demo.docsD.streamdown.behReveal":
+    "useStreamReveal 初始状态为 useState(() => text.length)：首次挂载立即画出当前已收到前缀，之后仅后续前缀增长（delta > 0）进入 { n, t } 队列。后台/隐藏标签页直接刷到目标进度，定时器节流不会导致回到前台后慢动作追帧。",
+  "demo.docsD.streamdown.exOpenTitle": "软闭合未写完粗体的开放流式尾部与单光标",
+  "demo.docsD.streamdown.exOpenWhy":
+    "尾部故意保留未闭合的 ** 粗体标记。softCloseInlineTail 只在视图层将其闭合而不改动源文本；活跃散文尾部带 zj-streaming-tail 类，由 CSS 通过 ::after 绘制一颗呼吸强调色光标。",
+  "demo.docsD.streamdown.exSettledTitle": "settled 定稿 Streamdown 原样输出且无活跃光标",
+  "demo.docsD.streamdown.exSettledWhy":
+    "settled=true 时 useStreamReveal 跳过节流缓冲，fullyCaughtUp 立即为真，StreamingBlocks 隐藏光标。Streamdown 内部始终开启强调 normalize。",
+  "demo.docsD.streamdown.inhStandalone":
+    "StreamdownProps 剔除了 normalize，也不接受 Markdown 的 htmlMode、lightbox、codeWrap、labels 或 streamChars 属性（传入会报 TS 多余属性错误）。className 合并到外层 StreamingBlocks 的 <div className={className}> 容器（而非每个段落块内部）；不支持任意 DOM 属性透传。",
+  "demo.docsD.streamdown.propComponents":
+    "透传给每个 memo 化 Markdown 块及开放尾部视图的自定义标签覆盖（Record<string, (props: Record<string, unknown>) => ReactNode>）。同时决定开放代码围栏是否走自定义 code/pre 映射分支。",
+  "demo.docsD.streamdown.propContent":
+    "已接收到的线上 Markdown 前缀（不是 React children）。组件对新增的前缀追加增量做平滑释放；非前缀替换或文本变短会立即重置为完整原文显示。",
+  "demo.docsD.streamdown.propSettled":
+    "宿主流完成信号（StreamingMarkdown 解构默认 false）。只有已揭示前缀追平内容（fullyCaughtUp = settled && smooth === content）后才做精确终态对齐。",
+  "demo.docsD.streamdown.propSmoothing":
+    "揭示节奏预设 SmoothPreset（默认 'balanced' / 'silky' / 'realtime'）。当 settled 为真、preset 为 'realtime'、MotionProvider 关闭动画或系统 prefers-reduced-motion 时自动旁路为完整原文直出。",
+  "demo.docsD.streamdown.relCitation": "当宿主通过 components 自定义引文链接或来源角标时参考的引文组件。",
+  "demo.docsD.streamdown.relEngine":
+    "底层引擎实验室，可直接分别驱动 StreamingMarkdown 与 StreamingBlocks 并比较节奏预设与原始分块视图。",
+  "demo.docsD.streamdown.relIslands": "代码卡、Mermaid 图等块级图组件——既出现在定稿冻结块中，也用作流式降级壳。",
+  "demo.docsD.streamdown.relMarkdown": "定稿文档的 Markdown 渲染器，具备完整 HTML 策略、lightbox 与表格文案选项。",
+  "demo.docsD.streamdown.typeSmooth":
+    "SmoothPreset 从 @hezhijie0327/zjdesign/markdown 导出（'realtime' | 'balanced' | 'silky'）；StreamdownProps 本身导出为 Omit<StreamingMarkdownProps, 'normalize'>。",
+  "demo.docsD.streamdown.varBalanced":
+    "默认 smoothing='balanced'：按小数位累积字符速率（80ms 目标扩散窗口）连续释放，并以 120ms 硬性延迟上限加速即将超龄的旧字符块。",
+  "demo.docsD.streamdown.varRealtime":
+    "smoothing='realtime' 关闭抖动缓冲（useStreamReveal 中 enabled=false）：每拍直接原样渲染线上前缀，揭示延迟为 0ms。",
+  "demo.docsD.streamdown.varSettled":
+    "settled={true} 告知管线宿主流已结束：useStreamReveal 跳过节流缓冲立即返回完整原文；当 smooth === content 时 fullyCaughtUp 为真，光标隐藏并按精确 remark 分块对齐。",
+  "demo.docsD.streamdown.varSilky":
+    "smoothing='silky' 使用 96ms 目标窗口放慢基础释放速率让突发更柔和，同时保留 120ms maxLagMs 硬截止保障。",
+  "demo.docsD.streamdown.when":
+    "Streamdown 是家族命名的 AI 流式 Markdown 预设：StreamdownProps = Omit<StreamingMarkdownProps, 'normalize'>，内部仅渲染 <StreamingMarkdown {...props} normalize />——强调规范化永远开启。用于 token 成批到达、要求不卡顿、不重解析已闭合块、不等到闭合才显示代码的实时 LLM 回答、思考正文或工具摘要。定稿静态文档请用 Markdown。",
+  "demo.docsD.table.behCapsule":
+    "复制胶囊挂在不随内容横向滚动的外层容器上（absolute end-2 top-2 z-10），横向滑动表格不会把它带走。COPY_BUTTON_IDLE 默认 opacity-0 pointer-events-none，直到 group-hover/table、group-focus-within/table 或 focus-visible 才显现；并在 [@media(pointer:coarse)] 下强制保持可见可点，触屏设备永不丢失复制入口。",
+  "demo.docsD.table.behCopyLazy":
+    "CopyButton 的 value 是点击时才求值的 getter：优先 hastTableToMarkdown(nodeRef.current)（纯 HAST 序列化：表头取首个 thead tr，多出的 thead 行并入主体行；无 thead 时按首行/directRows/tbody 含 th 规则判定表头），当 node 缺失或非标准 HAST table 时回退 domTableToMarkdown(tableRef.current)。用户不点击就不会做序列化计算。",
+  "demo.docsD.table.behEdgeCue":
+    "宽表格只在 MD.tableWrap 内部横向滚动（细滚动条配令牌色）而不会撑宽页面。只有存在超过 4px 的隐藏溢出时（起点 scrollLeft > 4，终点 maxOffset - offset > 4）才应用纯 alpha 的 18px linear-gradient mask-image 边缘提示（方向随 RTL 翻转），并同步 data-edge-cue='start' | 'end' | 'both'，由包裹层和表格的 ResizeObserver 加 onScroll 更新。单元格文字上不叠任何遮罩元素或玻璃层。",
+  "demo.docsD.table.behEscape":
+    "单元格序列化保留行内 Markdown 语法（**粗体**、*斜体*、~~删除线~~、[文字](链接)、![alt](src)、<br>），行内代码用比内部最长反引号串长 1 的反引号包裹（首尾为反引号时加空格填充），再把 '|' 全部转义为 '\\|'、换行转为 '<br>'。缺列单元格自动补齐使参差行保持矩形表格。",
+  "demo.docsD.table.exMdLabelsTitle": "经 Markdown labels 自动映射到 MarkdownTable",
+  "demo.docsD.table.exMdLabelsWhy":
+    "常规宿主无需手动渲染 MarkdownTable：在 Markdown 上传 labels，GFM 表格会自动获得 MarkdownTable 外壳、边缘提示与复制胶囊。",
+  "demo.docsD.table.exStandaloneTitle": "直接传入行子节点的独立 MarkdownTable 壳",
+  "demo.docsD.table.exStandaloneWhy":
+    "MarkdownTable 把 thead/tbody 子节点放进自身 <table>，并使用自定义复制文案。当 node 省略时，点击复制时的惰性 getter 会回退到序列化渲染后的 DOM 表格。",
+  "demo.docsD.table.inhStandalone":
+    "MarkdownTableProps 是独立接口。className 通过 cn(MD.table, className) 合并到内层 <table>（而非外层 group/table 容器），style 也落在 <table> 上，其余属性不透传。外层结构为 <div className='group/table relative'>，内含 CopyButton 与 MD.tableWrap 滚动容器。",
+  "demo.docsD.table.propChildren":
+    "渲染后的表格行区段（react-markdown 传入的 <thead>、<tbody>、<tr> 或手写行），放在 MarkdownTable 自身的 <table> 内。不要把手写外层 <table> 元素当 children 传入——否则会形成表格套表格。",
+  "demo.docsD.table.propLabels":
+    "MarkdownTableLabels（{ copyTable?: string; copied?: string }），作为 label 与 copiedLabel 传给 CopyButton；未传时用 useZjT() 的 t('copy.markdown') 与 t('copy.copied')。",
+  "demo.docsD.table.propNode":
+    "react-markdown 传下来的 HAST table 元素（通过 passNode 机制传入）。组件用 nodeRef.current 始终保存最新值，点击复制时才惰性调用 hastTableToMarkdown 序列化。",
+  "demo.docsD.table.relComparison": "专为产品/套餐功能矩阵对比设计的并列对比表组件。",
+  "demo.docsD.table.relDataTable":
+    "面向应用数据网格、排序与结构化行的数据表格组件（区别于嵌在文章正文里的 GFM 表格）。",
+  "demo.docsD.table.relMarkdown":
+    "把 GFM 与允许的原生 HTML 表格映射到 MarkdownTable 的上层渲染器，并按原始字符串 memo 化表格标签。",
+  "demo.docsD.table.relProse": "当表格已经是普通 HTML 而非 Markdown/HAST 时的编辑排版容器。",
+  "demo.docsD.table.varExtensions":
+    "本页还展示 EDITORIAL_REMARK_TAIL 插件链效果：remarkEmoji（:smile: 短代码）、remarkDeflist（term / : 说明 定义列表）、remarkMark（==高亮==）与 remarkCallouts，以及 singleTilde:false 的 remarkGfm（删除线需 ~~ 双波浪号，单个 ~ 保持字面）。",
+  "demo.docsD.table.varGfm":
+    "GFM 对齐冒号（:--- 左、:---: 中、---: 右）渲染为 th/td 对齐样式，序列化器读取对齐再写回对应分隔线冒号；单元格内的字面竖线写成 \\|，保证按列拆分不被打断。",
+  "demo.docsD.table.varLabels":
+    "labels={{ copyTable, copied }} 覆盖表格复制胶囊的静止文案与复制后反馈文案；两个字段均可选，默认取包内置 i18n。",
+  "demo.docsD.table.varRawHtml":
+    "在 htmlMode='allow' 下，带 colspan/rowspan 的原生 <table> 经 rehypeRawAllow 渲染且仍走 table 映射（套 MarkdownTable 壳）；th/td 映射仅剔除 node/children/className 并透传 {...rest}，因此 colSpan 生效。默认 htmlMode='escape' 下块级 <table> 会变成可见普通代码块展示源码。",
+  "demo.docsD.table.when":
+    "本组件路由通过 <Markdown> 展示表格与块级扩展管线（GFM 对齐表格、转义竖线、原生 HTML 合并单元格表格、分隔线、emoji 短代码与定义列表），其中所有 GFM/原生 <table> 都会映射到 MarkdownTable 组件。只有构建自定义 react-markdown 映射或独立表格壳时才需要直接渲染 MarkdownTable；常规使用渲染 <Markdown labels={...}> 即可。MarkdownTable 负责横向滚动框、边缘渐隐与复制为 Markdown 胶囊。",
   "demo.docsD.textarea.behControlled":
     "受控 value 必须配合 onChange 更新文本；defaultValue 只在首次渲染播种非受控状态，后续修改被忽略。Textarea 不缓存内部草稿，外部重置 value 立即生效。",
   "demo.docsD.textarea.behDisabled":
@@ -531,6 +755,49 @@ export const zhDocsD = {
     "rows 默认值为 4（四行字段高度）。通过整数 rows 覆盖（紧凑评论用 2，长文便签用 6–8）；rows 直接映射原生 rows 属性，而非像素高度。",
   "demo.docsD.textarea.when":
     "纯文本多行便签、简介、反馈或短评论使用 Textarea，直接落在带手动垂直缩放的 INPUT 纸感字段壳上，渲染真实 <textarea>。不要用于聊天输入框、内联 AI 补全或 Markdown 编辑（这些由 TipTap 驱动的 Composer / TipTapEditor 承担），也不要期望自动增高：旧的 AutoGrowTextarea 名称已移除，Textarea 不会自行改变行数。",
+  "demo.docsD.toc.behExtract":
+    "extractToc(markdown, maxDepth: 2 | 3 = 3) 从 @hezhijie0327/zjdesign/markdown 导出（不在 layout 中）：按行扫描并跳过围栏代码块（``` 或 ~~~ 围栏行切换状态），匹配 ATX # 标题，去掉标题文字中的反引号，用 createHeadingSlugger() 生成 id（与 rehypeHeadingIds 同源的 github-slugger 规则，正文锚点与目录 id 不漂移），只保留 2 级或 3 级且不超过 maxDepth 的标题。",
+  "demo.docsD.toc.behJump":
+    "点击链接调用 jumpToSection(event, item.id)，collapse 变体还会 setTocOpen(false)。当点击带 meta/ctrl/shift/alt 修饰键、非左键或 document.getElementById(id) 不存在时，jumpToSection 直接返回不 preventDefault（走浏览器原生行为）；否则 preventDefault()、执行 scrollIntoViewAnimated(target, 'start')（尊重减少动态效果），并调用 window.history.replaceState(null, '', '#' + id) 写入裸 #id 哈希！在以 '#/...' 为路由状态的 hash 路由壳里，朴素 hashchange 监听会把裸 #id 当路由变化：请把 TableOfContents 用在文章/文档页（如 ZJBlog 或 Reader），hash 路由宿主需自行做路由守卫。",
+  "demo.docsD.toc.behScrollSpy":
+    "当前高亮章节来自 useScrollSpy(ids)（滚动区间相交加页面底部兜底，让最后一个短小节在滚到底部时也能高亮）；ids 通过 useMemo(() => items.map(i => i.id), [items]) 派生——建议在宿主保持 items 数组引用稳定。",
+  "demo.docsD.toc.exExtractTitle": "extractToc 与 Markdown 同源标题锚点联动",
+  "demo.docsD.toc.exExtractWhy":
+    "extractToc(source, 3) 只提取 ## 与 ### 标题（忽略 #### 四级标题与围栏块），生成的 github-slugger ID 与 Markdown 的 rehypeHeadingIds 完全一致——每个目录链接都能对上真实渲染出的标题 id。",
+  "demo.docsD.toc.exRailTitle": "含二三级缩进的 rail 目录",
+  "demo.docsD.toc.exRailWhy":
+    "省略 variant 默认走 'rail'：在自定义 label 下，depth 2 链接用 pl-4、depth 3 用 pl-7 缩进。吸顶定位由宿主或 PageFrame aside 负责。",
+  "demo.docsD.toc.inhStandalone":
+    "TableOfContentsProps 是独立接口：className 经 cn() 合并到两种 variant 的外层 <nav> 上，不透传其他属性（无 id/style/data-*）。rail 的 nav 默认类为 py-2 加 className；吸顶定位与唯一的 overflow-y-auto 滚动容器由 PageFrame 的 aside 负责——自行再叠 sticky 类容易造成嵌套吸顶。",
+  "demo.docsD.toc.matEyebrow": "EYEBROW 片段（组件内附 mb-3 下间距）为目录轨的小号眉题提供与其他导航轨一致的样式。",
+  "demo.docsD.toc.matFrag":
+    "EYEBROW 由 @hezhijie0327/zjdesign/styles 导出，也是 TableOfContents.tsx 唯一直接导入的样式片段常量。",
+  "demo.docsD.toc.matSummary":
+    "TOC 目录轨是纸面上安静的阅读辅助件：1px 左侧竖线（border-l border-line）配 text-ink-3 弱化链接，当前项变为 accent 左边框加 text-accent 文字，不套卡片框也不用玻璃面板。collapse 浮动按钮是唯一使用玻璃材质的部件（浮于内容之上的操作控件）。",
+  "demo.docsD.toc.propItems":
+    "大纲条目数组（{ id, text, depth }[]，depth 严格为 2 | 3）。当 items.length === 0 时组件直接返回 null，不渲染任何空目录外壳。",
+  "demo.docsD.toc.propLabel":
+    "nav 可访问标签、rail 眉题与 FAB 标签。省略时取包内置目录默认值（英文为 'On this page'）。应用语言需显式控制时传入本地化字符串。",
+  "demo.docsD.toc.propVariant":
+    "'rail'（默认）或 'collapse'。按布局槽位选择而不是用 JS 监听视口宽度：宽屏槽放 rail，小屏容器放 collapse——或像 Reader 那样同时渲染 PageFrame aside rail 和一个 lg:hidden 容器中的 collapse。",
+  "demo.docsD.toc.relBackToTop": "位于右下角目录折叠 FAB 下方的回顶工具（FAB_STACK 统一协调它们的纵向叠放次序）。",
+  "demo.docsD.toc.relMarkdown":
+    "用与 extractToc 同源的 slugger 规则生成正文标题锚点（rehypeHeadingIds）的 Markdown 渲染器。",
+  "demo.docsD.toc.relPageFrame": "嵌入 variant='rail' 时负责 aside 轨道宽度、吸顶与滚动容器的页面骨架。",
+  "demo.docsD.toc.relReader":
+    "已经组合好 PageFrame、末端吸顶目录轨、lg:hidden 折叠目录与 72ch 正文宽度的完整阅读视图。",
+  "demo.docsD.toc.typeTocItem":
+    "TocItem 从 @hezhijie0327/zjdesign/layout 导出（{ id: string; text: string; depth: 2 | 3 }）；extractToc 返回的正是同一种结构（./markdown 中也导出类型别名 SlugTocItem）。",
+  "demo.docsD.toc.varCollapse":
+    "variant='collapse' 渲染固定在右下角的浮动按钮（fixed end-6 z-40，FAB_STACK.aboveBottom 使其停在 BackToTop 上方）：Tooltip 包裹的玻璃 IconButton（variant='glass'、size-10 圆形）开关一个 Popover（role='dialog'、向上弹出、右对齐）显示同一份列表，点链接后自动收起弹层。外层 nav 带 print-hide。",
+  "demo.docsD.toc.varExtract":
+    "本页演示分别调用 extractToc(DEMO_BODY, 2)（maxDepth=2 只收 ## 标题）与默认 extractToc（maxDepth=3 收 ## 和 ###）的效果。需要两级大纲时显式调用 extractToc(markdown, 3)。",
+  "demo.docsD.toc.varLabel":
+    "label 为可选字符串；省略时回退包内置 i18n 目录的 t('toc.label')（同时用作 nav 的 aria-label、rail 眉题文字以及 Tooltip/FAB 的可访问名）。",
+  "demo.docsD.toc.varRail":
+    "默认 variant='rail' 渲染 py-2 的 <nav>：EYEBROW 眉题加 border-l border-line 列表，depth 2 左内边距 pl-4、depth 3 缩进到 pl-7；当前项带 border-accent、font-medium、text-accent 与 aria-current='location'。组件自身不加 sticky 也不加内部滚动容器。",
+  "demo.docsD.toc.when":
+    "TableOfContents 用于在文章或长文阅读视图旁渲染由 extractToc（或宿主传入 TocItem[]）生成的大纲。它输出指向标题元素 id 的原生锚点链接，并用 useScrollSpy 跟踪当前章节。宽屏目录轨配 PageFrame 的 aside 槽使用默认 variant='rail'，小屏浮动章节按钮用 variant='collapse'。注意：它链接的是文档元素 id（href='#id'），与 DemoDoc 保路由的 ?section= 链接不是同一套机制。",
   "demo.docsD.toggle.behAria":
     "每个选项是带 aria-pressed={on}（布尔属性）的 Button 而非 role='radio'：读屏器将播报为带组标签的切换按钮组，Tab 按 DOM 顺序依次进入可用胶囊（原生按钮 Tab 行为，而非单选组的漫游 tabindex）。",
   "demo.docsD.toggle.behDisabled":

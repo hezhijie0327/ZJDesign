@@ -13,6 +13,9 @@ import {
 import { cn, META } from "@hezhijie0327/zjdesign/styles";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import { blockIslandsDocData, streamingEngineDocData } from "./docs/docsDMarkdownExtraDocData.ts";
+import { blockIslandsDocExamples, streamingEngineDocExamples } from "./docs/docsDMarkdownExtraExamples.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 const useDemoT = () => useT().t as unknown as (key: string) => string;
@@ -142,7 +145,7 @@ export function StreamingMarkdownLabDemo() {
         : t("demo.markdown.statusIdle");
   const statusTone = settled ? "ok" : playing ? "accent" : "warning";
 
-  return (
+  const playground = (
     <div className="space-y-8">
       <DemoCard>
         <DemoRow label={t("demo.markdown.labControlsLabel")}>
@@ -255,6 +258,8 @@ export function StreamingMarkdownLabDemo() {
       </DemoCard>
     </div>
   );
+
+  return <DemoDoc data={streamingEngineDocData} examples={streamingEngineDocExamples} playground={playground} />;
 }
 
 /* -- Markdown block islands --------------------------------------------- */
@@ -442,7 +447,7 @@ export function MarkdownBlocksDemo() {
   const [wrap, setWrap] = useState(false);
   const [mermaidLightbox, setMermaidLightbox] = useState(true);
 
-  return (
+  const playground = (
     <div className="space-y-8">
       <DemoCard>
         <DemoRow label={t("demo.markdown.codeCardLabel")}>
@@ -536,4 +541,6 @@ export function MarkdownBlocksDemo() {
       </DemoCard>
     </div>
   );
+
+  return <DemoDoc data={blockIslandsDocData} examples={blockIslandsDocExamples} playground={playground} />;
 }

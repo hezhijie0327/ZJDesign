@@ -3,6 +3,14 @@ import { Reader, TableOfContents } from "@hezhijie0327/zjdesign/layout";
 import { extractToc, Markdown, Streamdown } from "@hezhijie0327/zjdesign/markdown";
 import { useEffect, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import { markdownDocData, markdownTableDocData, streamdownDocData, tocDocData } from "./docs/docsDMarkdownDocData.ts";
+import {
+  markdownDocExamples,
+  markdownTableDocExamples,
+  streamdownDocExamples,
+  tocDocExamples,
+} from "./docs/docsDMarkdownExamples.tsx";
 import DEMO_MD_RAW from "./markdown-demo.md?raw";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
@@ -24,7 +32,7 @@ const design = "zjdesign";
 
 export function MarkdownDemo() {
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <Markdown htmlMode="allow" normalize>
         {SAMPLE}
@@ -32,6 +40,8 @@ export function MarkdownDemo() {
       <p className="mt-4 text-xs text-ink-3">{t("demo.markdown.markdownNote")}</p>
     </DemoCard>
   );
+
+  return <DemoDoc data={markdownDocData} examples={markdownDocExamples} playground={playground} />;
 }
 
 const STREAM_SAMPLE = [
@@ -70,7 +80,7 @@ export function StreamdownDemo() {
     return () => window.clearInterval(timer);
   }, [playing]);
 
-  return (
+  const playground = (
     <DemoCard>
       <button
         className="mb-4 inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[13px] hover:border-accent hover:text-accent"
@@ -87,6 +97,8 @@ export function StreamdownDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={streamdownDocData} examples={streamdownDocExamples} playground={playground} />;
 }
 
 const INLINE_SAMPLE = `## 强调与行内元素
@@ -199,13 +211,15 @@ CSR
 : 水合后由 React 接管，站内导航不整页刷新。`;
 
 export function TablesDemo() {
-  return (
+  const playground = (
     <DemoCard>
       <Markdown htmlMode="allow" normalize>
         {TABLES_SAMPLE}
       </Markdown>
     </DemoCard>
   );
+
+  return <DemoDoc data={markdownTableDocData} examples={markdownTableDocExamples} playground={playground} />;
 }
 
 const CODE_SAMPLE = `## 代码块
@@ -413,7 +427,10 @@ export function ImagesDemo() {
 
 /** The full-syntax document (tests/fixtures/markdown-demo.md) through the
  *  Reader: the whole pipeline, TOC beside the prose — the family reading
- *  view, full width. */
+ *  view, full width. Kept WITHOUT DemoDoc wrapper on purpose: Reader returns a
+ *  Fragment whose PageFrame (.max-w-7xl) must stay a direct child of App's
+ *  .zj-page-frame-body for layout-skeleton-geometry's real-browser rail checks,
+ *  and the route is already a complete production-scale reading scene. */
 export function ReaderDemo() {
   const { t } = useT();
   return (
@@ -428,7 +445,7 @@ export function ReaderDemo() {
 export function TocDemo() {
   const { t } = useT();
   const toc = extractToc(DEMO_BODY, 2);
-  return (
+  const playground = (
     <DemoCard>
       <p className="mb-4 text-xs text-ink-3">{t("demo.markdown.tocNote")}</p>
       <div className="max-w-md">
@@ -438,6 +455,8 @@ export function TocDemo() {
       <TableOfContents className="max-w-md" items={toc} variant="collapse" />
     </DemoCard>
   );
+
+  return <DemoDoc data={tocDocData} examples={tocDocExamples} playground={playground} />;
 }
 
 export function EditorDemo() {

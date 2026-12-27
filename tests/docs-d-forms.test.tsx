@@ -263,7 +263,24 @@ describe("Forms DemoDoc metadata, source-truth props and pure-data boundaries", 
     // Every enDocsD key is referenced by current forms docs/examples OR belongs to a later wave category (none yet in forms-only commit).
     const used = new Set<string>();
     for (const doc of DOCS) for (const k of assertDocI18nResolved(doc, EXAMPLES_BY_ROUTE[doc.routeKey]!)) used.add(k);
-    for (const k of Object.keys(enDocsD)) expect(used.has(k), `orphan docsD key ${k}`).toBe(true);
+    const formPrefixes = [
+      "demo.docsD.checkbox.",
+      "demo.docsD.radio.",
+      "demo.docsD.input.",
+      "demo.docsD.textarea.",
+      "demo.docsD.select.",
+      "demo.docsD.combobox.",
+      "demo.docsD.datePicker.",
+      "demo.docsD.colorSwatches.",
+      "demo.docsD.colorPicker.",
+      "demo.docsD.toggle.",
+      "demo.docsD.rate.",
+      "demo.docsD.upload.",
+      "demo.docsD.field.",
+    ];
+    for (const k of Object.keys(enDocsD)) {
+      if (formPrefixes.some((p) => k.startsWith(p))) expect(used.has(k), `orphan forms key ${k}`).toBe(true);
+    }
   });
 
   it("keeps examples in one lazy module imported only by forms.tsx, with unique non-component filenames", () => {

@@ -270,6 +270,49 @@ export const enDocsD = {
     "weekNumbers adds a leading W gutter with ISO week numbers; clicking a week cell selects the displayed Sunday–Saturday row (see onWeekSelect behavior note for exact callbacks per mode).",
   "demo.docsD.datePicker.when":
     "Use DatePicker for day-precision dates and date ranges that should be picked from a visual calendar popover (booking dates, release days, sprint windows, week selection). Values are ISO calendar strings ('YYYY-MM-DD'), never Date objects or timestamps, so serialization and comparisons stay timezone-stable. For time-of-day pair TimePicker, and for year-only or month-only input use a plain Input/Select with explicit formatting.",
+  "demo.docsD.engine.behFenceCustom":
+    "Default open fence without custom code/pre maps to <CodeCard code={view.code} highlight={false} lang={view.lang} />: exact .code-card shell (h-9 header, p-3 mono text-sm leading-relaxed body, bg-code-bg) with plain <pre><code> text and no Shiki highlight HTML per tick, while CodeCard's effect still preloads createCodeHighlighter() in the background when lang is supported so closing the fence swaps token colors without box jump.",
+  "demo.docsD.engine.behMathFreeze":
+    "Frozen completed blocks use useMemo/react memo inside MemoMarkdownBlock and cache module-level block parse results through createStreamBlockCache (referenced by AGENTS/DESIGN §10 streaming law): re-rendering an earlier completed block with identical raw markdown and stable components reference returns the cached element tree without re-parsing.",
+  "demo.docsD.engine.behReduced":
+    "Motion bypass matrix in useStreamReveal: enabled = !settled && preset !== 'realtime' && motionAllowed (motionAllowed from useMotionAllowed combines MotionProvider context and prefers-reduced-motion). When motion is disallowed globally via MotionProvider enabled={false}, reveal returns full verbatim text immediately — streams never animate character-by-character for motion-sensitive users.",
+  "demo.docsD.engine.behTailClasses":
+    "StreamingBlocks tail wrapper gets class 'zjs-stream-tail' while !settled and 'zj-streaming-tail' when caretRender is active (plus 'zj-streaming-tail-idle' while closing/caretOff). Prose tails paint the caret via ::after on the last text child of .zj-streaming-tail, whereas open code/math branches return early and paint <span class='zjs-inline-caret'> inside an aria-hidden flex row below CodeCard/source box — so query .zjs-inline-caret to find code/math carets and .zj-streaming-tail for prose tails. @media print hides both pseudo and span carets.",
+  "demo.docsD.engine.exOpenFenceTitle": "StreamingBlocks renders an open code fence immediately",
+  "demo.docsD.engine.exOpenFenceWhy":
+    "content is already the revealed prefix (no reveal hook inside StreamingBlocks). The unclosed ts fence takes openTailView's code branch and mounts CodeCard highlight={false} in the exact shell with plain code visible plus one tail caret.",
+  "demo.docsD.engine.exRealtimeTitle": "StreamingMarkdown realtime preset renders verbatim prefix",
+  "demo.docsD.engine.exRealtimeWhy":
+    "smoothing='realtime' bypasses jitter buffering (0ms reveal lag) even though settled is omitted/false; because settled is false the active tail caret stays visible until the host marks the stream settled.",
+  "demo.docsD.engine.inhStandalone":
+    "Both props interfaces are standalone and neither forwards ref or rest DOM props. className merges on the outer wrapper <div className={className}> rendered by StreamingBlocks (StreamingMarkdown delegates className to it); individual frozen Markdown blocks sit directly inside that div with keys by startOffset.",
+  "demo.docsD.engine.propComponents":
+    "Tag component overrides forwarded into each frozen MemoMarkdownBlock and open-tail view. Overrides merge over Markdown's family table on a per-block basis; providing code or pre switches open-fence rendering to customCode reconciliation path.",
+  "demo.docsD.engine.propContent":
+    "Wire text for StreamingMarkdown (full received prefix, not just the newest delta); already-revealed prefix for StreamingBlocks. Growing via string concatenation of incoming deltas keeps prefix relationship so reveal smoothing engages.",
+  "demo.docsD.engine.propNormalize":
+    "Emphasis normalization outside code (default true from destructuring) forwarded to each rendered Markdown block. Set false only when source markdown must render byte-for-byte without model emphasis cleanup.",
+  "demo.docsD.engine.propSettled":
+    "Host stream completion flag (default false). On StreamingMarkdown it also disables useStreamReveal buffering immediately (settled -> enabled=false -> verbatim text on next state flush), while inner StreamingBlocks waits for fullyCaughtUp = settled && smooth === content before treating blocks as settled.",
+  "demo.docsD.engine.propSmoothing":
+    "SmoothPreset 'balanced' (default) / 'silky' / 'realtime' forwarded to useStreamReveal. Non-streaming or reduced-motion hosts should pass 'realtime' or rely on automatic motion bypass.",
+  "demo.docsD.engine.relIslands":
+    "CodeCard and diagram/geo islands rendered inside frozen blocks and open-fence fallbacks.",
+  "demo.docsD.engine.relMarkdown": "Settled markdown renderer for non-streaming content.",
+  "demo.docsD.engine.relStreamdown":
+    "Thin preset over StreamingMarkdown with normalize locked on — the usual choice for AI answer bubbles.",
+  "demo.docsD.engine.typeProps":
+    "Both StreamingMarkdownProps and StreamingBlocksProps (and SmoothPreset from smoothText.ts) are exported from @hezhijie0327/zjdesign/markdown. StreamingBlocksProps omits smoothing and adds showCaret?: boolean while defaulting normalize to true.",
+  "demo.docsD.engine.varBalanced":
+    "Default smoothing='balanced' on StreamingMarkdown: continuous character release targeting 80ms spread with hard 120ms maxLagMs deadline boost (tickMs 16ms).",
+  "demo.docsD.engine.varBlocks":
+    "StreamingBlocks content is already the revealed prefix: it never runs useStreamReveal — use it for custom reveal sources or when comparing raw revealed block geometry directly.",
+  "demo.docsD.engine.varCaret":
+    "StreamingBlocks showCaret defaults to !settled and caretOn = (showCaret ?? !settled) && !settled: passing settled={true} always hides the caret even if showCaret={true} is passed. StreamingMarkdown always passes showCaret={!settled}.",
+  "demo.docsD.engine.varCustomCode":
+    "Hosts supplying their own components.code or components.pre mapping get customCode=true on open fences: open fence is synthesized as a closed fence string through MemoMarkdownBlock so it reconciles in place (same component & key, zero remount, zero Shiki download mid-stream).",
+  "demo.docsD.engine.when":
+    "StreamingMarkdown and StreamingBlocks are the two-layer engine behind Streamdown: StreamingMarkdown runs the jitter-buffer reveal hook (useStreamReveal) over incoming wire text, then passes the revealed prefix into StreamingBlocks (pure block splitter/freezer + open-tail view renderer) with no reveal hook of its own. Compose them separately when a host already smooths wire text itself (pass an already-revealed prefix to StreamingBlocks), or use StreamingMarkdown / Streamdown for the batteries-included LLM stream pipeline. Live LLM answers in chat should ride StreamingMarkdown — never Markdown with streamChars on every tick.",
   "demo.docsD.field.behFocus":
     'focusControlFromLabel clicks on label only intervene when event.target is NOT inside `button, a, input, select, textarea` (so interactive elements inside a label still work normally). Fallback query selector is `\'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), [contenteditable="true"]\'` — non-input widgets like Select/Combobox buttons or RadioGroup need their own id/keyboard handling rather than relying on Field label clicks.',
   "demo.docsD.field.behNativeLabel":
@@ -370,6 +413,111 @@ export const enDocsD = {
     "invalid switches the shell to INPUT_INVALID plus danger focus-within ring and sets aria-invalid on the inner input; neutral hover never overrides the error border.",
   "demo.docsD.input.when":
     "Use Input for single-line form values such as names, emails, domains, API keys or quantities that need the family recessed paper field skin. It is the INPUT (field-optics) shell around a real native <input>, so form submission, mobile keyboards, browser autofill and validation attributes keep native behavior. For chat composers, search suggestion boxes or rich markdown input, use Composer / SearchBox / TipTapEditor instead of raw Input.",
+  "demo.docsD.islands.behGeometry":
+    "Immutable code shell geometry (DESIGN.md §6/§10): plain and highlighted states share `.code-card` rounded-card border-line bg-code-bg shell, h-9 header bar and font-mono text-sm leading-relaxed p-3 body — code never disappears behind a blank loading box and box height never jumps when Shiki tokens land. Highlighted HTML is computed once per (highlighter, shikiLang, code) and cached module-wide by createCodeHighlighter, themed via --shiki-dark CSS vars in prose.css so theme switches cross-fade without re-highlighting.",
+  "demo.docsD.islands.behHighlighter":
+    "CodeCard subscribes to the shared highlighter store via useSyncExternalStore (server snapshot supported) and fires createCodeHighlighter() in an effect whenever `supported` is true — even while highlight is false (open fence) — so Shiki warms up in the background without painting highlighted tokens until highlight becomes true. When !html (highlight false, unsupported lang, or highlighter still loading) it renders plain `<pre className={bodyCls}><code>{code}</code></pre>` synchronously with zero dangerouslySetInnerHTML.",
+  "demo.docsD.islands.behMermaidGeo":
+    "MermaidBlock lazy-loads optional peer mermaid: while loading or on render failure it renders `<CodeCard code={chart} highlight={false} lang='mermaid' />` so the chart source stays visible (never a blank box); data-zjs-mermaid={chart} always marks the root, and lightbox=true adds cursor-zoom-in + data-zjs-figure so an ancestor LightboxRoot (or Markdown lightbox) can open it. GeoBlock computes SVG locally into inline <svg class='geo-map'> with packaged land geometry (geojson/topojson support real-earth basemap when coordinates are geographic; *-nobasemap forces vector-only with zero basemap land and zero tile network fetches).",
+  "demo.docsD.islands.behPeer":
+    "Peer dependency hygiene: mermaid (MermaidBlock) and three (StlBlock / ModelViewer / Lightbox model items) are optional peers kept out of base bundles via lazy dynamic imports — consumers without them pay zero bytes until such a block actually mounts. GeoBlock projects locally without shipping a heavy tile map runtime on this route.",
+  "demo.docsD.islands.behPlantStl":
+    "PlantUmlBlock uses useInView({ rootMargin: '300px', once: true }) (IntersectionObserver): before near-viewport it renders a role='status' Skeleton placeholder; once near it renders <img loading='lazy' decoding='async' src={plantumlUrl(code)}> against the external PlantUML server — network-rendering service means host CSP/connect-src must allow it, and load failure degrades honestly to plain `<CodeCard highlight={false} lang='plantuml' code={code}>`. StlBlock parses ASCII STL BEFORE allocating WebGL; invalid STL or renderer failure returns `<CodeCard highlight={false} lang='stl' code={code} />`, stops rAF while offscreen and renders static rest (no continuous rAF) when motionAllowed is false.",
+  "demo.docsD.islands.exReadOnlyTitle": "CodeCard filename label, plain highlight={false} and noCopy",
+  "demo.docsD.islands.exReadOnlyWhy":
+    "filename replaces the language label in the 36px header, highlight={false} pins plain <pre><code> rendering, and noCopy removes the CopyButton for read-only source excerpts.",
+  "demo.docsD.islands.exWrapTitle": "Soft-wrap long lines with wrap on lang='text'",
+  "demo.docsD.islands.exWrapWhy":
+    "lang='text' is deliberately excluded from Shiki supported languages so plain text never tokenizes, while wrap switches scroller overflow to overflow-x-hidden and adds whitespace-pre-wrap wrap-anywhere on the pre.",
+  "demo.docsD.islands.inhStandalone":
+    "CodeCardProps is standalone: className merges via cn() onto the outer `.code-card my-3 overflow-hidden rounded-card border border-line bg-code-bg` div (note default vertical margin my-3 on the card itself — override to my-0 in tight lists like fallback blocks do). No DOM rest spread or ref forwarding.",
+  "demo.docsD.islands.propCode":
+    "Source code string rendered verbatim in plain state or highlighted via Shiki (shikiLang from normalizeCodeLang(lang)). Changing code recomputes highlightHtml memo.",
+  "demo.docsD.islands.propFilename":
+    "Optional header label string; renders filename ?? (norm || 'text') in the left truncate span with title={filename}. Defaults to undefined.",
+  "demo.docsD.islands.propHighlight":
+    "Boolean (default true): html memo returns null unless highlight && supported && highlighter are all ready — so plain shell shows immediately and highlighted HTML replaces inner pre content once shared highlighter store publishes readiness.",
+  "demo.docsD.islands.propLang":
+    "Fence info-string language tag (default ''): normalized lowercase into norm; supported only when CODE_LANGS includes norm and norm is neither '' nor 'text' (unknown languages like cobol stay plain with header label cobol).",
+  "demo.docsD.islands.propNoCopy":
+    "When true omits CopyButton from the 36px (h-9) header (for read-only quotes); default false renders size='sm' CopyButton with copy.code / copy.copied labels and value={code}.",
+  "demo.docsD.islands.propWrap":
+    "Soft-wrap toggle (default false). Off keeps long lines on one line with horizontal scroll inside the card body div (never page overflow).",
+  "demo.docsD.islands.relEngine":
+    "Streaming engine that relies on CodeCard highlight={false} for open-fence anti-stutter geometry.",
+  "demo.docsD.islands.relHighlighter": "CodeCard / highlighter family page with language support and theme details.",
+  "demo.docsD.islands.relMarkdown":
+    "Markdown renderer that dispatches fences to these islands (and app-fence / custom components hooks).",
+  "demo.docsD.islands.relModel": "Lazy three.js orbit stage with poster gate for interactive glTF/STL/OBJ viewing.",
+  "demo.docsD.islands.typeGeo":
+    "GeoBlock lang must be one of 'geojson' | 'topojson' | 'geojson-nobasemap' | 'topojson-nobasemap' (JSDoc union; prop typed string). code is raw JSON fence body.",
+  "demo.docsD.islands.typeMermaid":
+    "MermaidBlock renders a mermaid diagram lazily; lightbox marks figure for LightboxRoot delegation and isDark overrides dark-palette detection (defaults html.dark || html.black).",
+  "demo.docsD.islands.typePlant":
+    "PlantUmlBlock takes raw PlantUML source and optional alt label ReactNode (string label used for <img alt>, fallback to package i18n 'ai_figure' when non-string/empty).",
+  "demo.docsD.islands.typeStl":
+    "StlBlock takes raw ASCII STL fence source only ({ code: string }) — no className/label props are declared on StlBlockProps.",
+  "demo.docsD.islands.varFilename":
+    "filename overrides the header label (defaults to normalized lowercase lang or 'text' when lang is ''), and noCopy hides the header CopyButton.",
+  "demo.docsD.islands.varHighlight":
+    "highlight (default true) asks CodeCard for Shiki token HTML when lang is in CODE_LANGS and highlighter has loaded; false renders plain <pre><code> in the identical shell (used for open streaming fences).",
+  "demo.docsD.islands.varIslands":
+    "The page's other islands are prop-driven by raw fence bodies: MermaidBlock chart + lightbox, GeoBlock code + lang, StlBlock code and PlantUmlBlock code + label. Their exact Props interfaces are listed under Types below.",
+  "demo.docsD.islands.varWrap":
+    "wrap (default false) switches scroller overflow-x-auto to overflow-x-hidden and plain <pre> to whitespace-pre-wrap wrap-anywhere (highlighted HTML gets PRE_WRAP_CLASSES).",
+  "demo.docsD.islands.when":
+    "This page showcases the five fence/block island components rendered by Markdown's fence mapping (CodeCard, MermaidBlock, GeoBlock, StlBlock, PlantUmlBlock) with live controls for highlight, wrap and mermaid lightbox. CodeCard is the foundational code shell island (and the universal fallback shell when a diagram/3D island cannot render). Use CodeCard directly for standalone code snippets outside markdown, and render fence strings through Markdown when content mixes prose and islands.",
+  "demo.docsD.markdown.behMath":
+    "Math pipeline is lazy: useMathPlugins(needsMath) only triggers dynamic imports of remark-math, rehype-katex and katex.min.css when MATH_FENCE.test(text) matches math syntax (math fence or $ delimiters), then spreads math[0] and math[1] separately into remark/rehype chains. Non-math documents never download KaTeX plugins.",
+  "demo.docsD.markdown.behSlug":
+    "rehypeHeadingIds runs last in rehypePlugins (after allow-math and raw HTML plugins, before optional streamChars) and assigns heading IDs with the same github-slugger rules as extractToc/createHeadingSlugger, so TableOfContents anchors from extractToc(Doc) match rendered Markdown heading IDs.",
+  "demo.docsD.markdown.behTableMemo":
+    "Markdown memoizes the table component map on primitive labels?.copyTable and labels?.copied strings rather than the labels object identity, and memoizes familyMap on (codeWrap, lightbox). Passing inline labels={{ ... }} or components literals does not rebuild MarkdownTable's component type when label strings are unchanged (components identity itself still rebuilds mergedComponents — hoist custom components maps when stable).",
+  "demo.docsD.markdown.behTableTd":
+    "Table cells map th/td to MD.th / MD.td with {...rest} forwarded (className dropped and replaced by MD classes), so GFM alignment and raw HTML colSpan pass through; raw <table> rendered under htmlMode='allow' also goes through the table mapping (MarkdownTable shell with horizontal scroll and copy capsule).",
+  "demo.docsD.markdown.exHtmlTitle": "Raw HTML escape default vs trusted allow mode",
+  "demo.docsD.markdown.exHtmlWhy":
+    "Both columns render the same markdown string. Omitting htmlMode uses escape: inline <u> and <mark> tags show as literal visible text (never executed). Passing htmlMode='allow' renders them through rehypeRawAllow's sanitized subset — use only for trusted editorial sources.",
+  "demo.docsD.markdown.exTableTitle": "Table copy labels, escaped pipe and codeWrap",
+  "demo.docsD.markdown.exTableWhy":
+    "labels customizes MarkdownTable's copy capsule while alignment colons map to GFM dividers. Escaped \\| stays inside the first cell text instead of splitting a new column.",
+  "demo.docsD.markdown.inhStandalone":
+    "MarkdownProps is a standalone interface rendered inside <div className={className}> (wrapped by LightboxRoot when lightbox is true). It does NOT spread extra DOM attributes (id, data-*, style, onClick) and Markdown is memo(...) without forwardRef — pass a wrapper div from host when you need data hooks or refs.",
+  "demo.docsD.markdown.propChildren":
+    "The raw markdown source string (static content or a settled stream chunk). Must be a string, not ReactNode; children changes are memo-compared by text value.",
+  "demo.docsD.markdown.propCodeWrap":
+    "Soft-wrap code fence lines instead of horizontal scrolling (builds family map with codeWrap=true). Default false in destructuring.",
+  "demo.docsD.markdown.propComponents":
+    "Extra or override component map (Record<string, (props: Record<string, unknown>) => ReactNode>). Shallow-merged as { ...tableMap, ...components }: keys you pass REPLACE family mappings for those tags (e.g. overriding table replaces MarkdownTable's scroll/copy chrome unless you render MarkdownTable yourself).",
+  "demo.docsD.markdown.propHtmlMode":
+    "Raw-HTML policy: 'escape' (default) routes HTML through remarkHtmlFallback (paragraph inline html -> text node; block html -> code node) with NO rehype-raw execution; 'allow' uses rehypeRawAllow under a sanitize schema.",
+  "demo.docsD.markdown.propLabels":
+    "Optional MarkdownTableLabels ({ copyTable?: string; copied?: string }) for the table copy capsule; omitted fields fall back to package i18n catalog copy.markdown and copy.copied.",
+  "demo.docsD.markdown.propLightbox":
+    "When truthy returns <LightboxRoot labels={lightboxLabels}>{body}</LightboxRoot> around the markdown body and selects the lightbox-aware family map so figures carry lightbox delegation markers. Default undefined (off).",
+  "demo.docsD.markdown.propLightboxLabels":
+    "Accessible labels forwarded to the internal LightboxRoot (only consumed when lightbox is true). Type is Parameters<typeof LightboxRoot>[0]['labels']; package catalog supplies defaults for omitted labels.",
+  "demo.docsD.markdown.propNormalize":
+    "Runs normalizeEmphasisOutsideCode over children before parsing (trims stray whitespace inside **...** pairs outside code so model/CJK spacing does not break bold). Code blocks and inline code stay verbatim. Default true in destructuring.",
+  "demo.docsD.markdown.propStreamChars":
+    "Appends rehypeStreamChars after rehypeHeadingIds so prose characters get individual reveal spans (legacy per-char streamdown fade; code and math stay whole). Never set on settled blocks. Default false. Production AI streams should prefer Streamdown (zero per-char spans).",
+  "demo.docsD.markdown.relProse":
+    "Editorial HTML wrapper (.prose styling + island mounting) when content is already HTML rather than a markdown string.",
+  "demo.docsD.markdown.relStreamdown":
+    "Family streaming renderer preset for LLM token streams (incremental block freeze, zero per-char spans).",
+  "demo.docsD.markdown.relTables":
+    "Deep dive into GFM alignment, escaped pipes, raw HTML colspan tables, emoji and definition lists rendered through Markdown.",
+  "demo.docsD.markdown.relToc": "Build an outline from extractToc and render a synchronized TableOfContents rail.",
+  "demo.docsD.markdown.varAllow":
+    "htmlMode='allow' is for trusted editorial content only: drops remarkHtmlFallback and applies rehype-raw under the package sanitize schema (rehypeRawAllow) so the article HTML subset renders as real elements.",
+  "demo.docsD.markdown.varEscape":
+    "Default htmlMode='escape' keeps untrusted content safe: inline raw HTML inside paragraphs becomes visible literal text, and flow-level HTML blocks become plain code blocks showing their source (never executed).",
+  "demo.docsD.markdown.varLabelsWrap":
+    "labels customizes MarkdownTable copy labels (copyTable, copied), codeWrap soft-wraps code fence lines, and components overrides individual tag mappings on top of the family map.",
+  "demo.docsD.markdown.varLightbox":
+    "lightbox={true} wraps the rendered body in a built-in LightboxRoot (no external provider needed) and binds body images plus [data-zjs-figure] figures into one document-order gallery.",
+  "demo.docsD.markdown.when":
+    "Use Markdown to render a markdown string with the family editorial typography, table chrome, callouts, code cards and media mappings in one memoized component. It is a settled-document renderer built on react-markdown over the shared remark chain (GFM with singleTilde:false, CJK emphasis safety, ==mark==, emoji, callouts and definition lists). For untrusted model or user text keep the default htmlMode='escape'; for live LLM token streams use Streamdown or StreamingMarkdown rather than re-parsing a growing string on every token.",
   "demo.docsD.radio.behCheckedGate":
     "Radio's onChange guard `if (!event.target.checked) return` ensures onValueChange and Radio's standalone onValueChange never fire with a stale unchecked click. In group mode group.onValueChange(value) wins over a Radio's own onValueChange prop.",
   "demo.docsD.radio.behDot":
@@ -524,6 +672,92 @@ export const enDocsD = {
     "Uncontrolled defaultValue seeds Dropdown's starting selection (Select passes value={current ?? ''} with inner state seeded by useState(defaultValue)) and onValueChange reports subsequent picks.",
   "demo.docsD.select.when":
     "Use Select for a single choice from a medium or long option list (typically 5+ options, languages, frameworks, categories) where all options do not need to stay visible. It is the form-control face of the Dropdown engine (variant='field') with a 40px INPUT trigger and a portaled keyboard-navigable menu. Use Combobox when users must type to filter, RadioGroup for 2–5 always-visible choices, and Dropdown directly for chip/bare/boxed non-field triggers.",
+  "demo.docsD.streamdown.behCaret":
+    "Caret carrier depends on tail kind (never two at once): StreamingMarkdown passes showCaret={!settled} and StreamingBlocks computes caretOn = (showCaret ?? !settled) && !settled. Text/markdown tails render MemoMarkdownBlock with class zj-streaming-tail whose CSS ::after pseudo-element on the last p/h/blockquote/li draws a 2px × 1.02em bar (margin-inline-start 0.14em, background var(--accent-strong), 1.6s sinusoidal zjs-stream-caret breathe) — no DOM span node. Code and math open tails instead render an explicit <div aria-hidden='true'> below the box containing <span class='zjs-inline-caret'> (2px × 0.95em). When caretOn turns false, useExitPresence keeps it mounted briefly in idle state (.zj-streaming-tail-idle or .zjs-caret-idle sets opacity:0 and animation:none) for a soft fade-out. All caret forms are display:none in @media print.",
+  "demo.docsD.streamdown.behFreeze":
+    "StreamingBlocks runs useIncrementalBlocks (createStreamBlockCache incremental freeze): completed blocks render via MemoMarkdownBlock keyed by block.startOffset and never re-parse or remount on later ticks — zero full-document remarkParse per tick and zero per-character spans.",
+  "demo.docsD.streamdown.behInlineClose":
+    "Open text tails pass softCloseInlineTail(view.markdown) before MemoMarkdownBlock: it tracks ** bold, ~~ strike and backtick code delimiter runs (skipping escapes) to soft-close unbalanced inline delimiters in the VIEW ONLY, leaving content source untouched. Settled blocks render raw exactly.",
+  "demo.docsD.streamdown.behOpenTail":
+    "openTailView (replaces legacy holdBackTail line-cutting on production streams — nothing already received is hidden): an unclosed ``` or ~~~ fence renders beforeMarkdown prose plus a plain CodeCard (highlight={false}, lang from parseLang or 'text') with code body streamed from the first character and one trailing newline dropped for stable line box height; an unclosed $$ block shows quiet mono raw source until close (then KaTeX runs once); an unclosed [label](partial-url on the last line keeps label text and prior lines visible, hiding only the partial URL.",
+  "demo.docsD.streamdown.behReveal":
+    "useStreamReveal initial state is useState(() => text.length): first mount paints the received prefix immediately, then only subsequent prefix growth (delta > 0) enqueues { n, t: performance.now() } chunks. Background/hidden tabs flush straight to target so timer throttling never causes a slow-motion catch-up replay.",
+  "demo.docsD.streamdown.exOpenTitle": "Open streaming tail with soft-closed bold and single caret",
+  "demo.docsD.streamdown.exOpenWhy":
+    "The tail has an intentionally unclosed ** bold span. softCloseInlineTail closes it only in the view while source stays untouched, and the active prose tail carries zj-streaming-tail so CSS draws one breathing accent caret via ::after.",
+  "demo.docsD.streamdown.exSettledTitle": "Settled Streamdown answer flushes verbatim without caret",
+  "demo.docsD.streamdown.exSettledWhy":
+    "With settled=true, useStreamReveal bypasses jitter buffering, fullyCaughtUp is true immediately and StreamingBlocks hides the caret. Streamdown always enables emphasis normalize internally.",
+  "demo.docsD.streamdown.inhStandalone":
+    "StreamdownProps omits normalize and does NOT accept Markdown's htmlMode, lightbox, codeWrap, labels or streamChars props (TypeScript excess-property errors). className merges on the outer StreamingBlocks <div className={className}> container (not per-block prose wrappers); no DOM rest spread.",
+  "demo.docsD.streamdown.propComponents":
+    "Custom tag component overrides passed down to each memoized Markdown block and open-tail views (Record<string, (props: Record<string, unknown>) => ReactNode>). Also decides open-fence custom code handling (components?.code or components?.pre).",
+  "demo.docsD.streamdown.propContent":
+    "Already-received wire markdown prefix (NOT a React child). StreamingMarkdown slices/reveals this string; only prefix-appending deltas smooth — non-prefix replacement or shorter text resets immediately to full verbatim text.",
+  "demo.docsD.streamdown.propSettled":
+    "Host completion signal (default false in StreamingMarkdown destructuring). Only produces exact final reconciliation once revealed prefix catches up (fullyCaughtUp = settled && smooth === content).",
+  "demo.docsD.streamdown.propSmoothing":
+    "Reveal pacing preset SmoothPreset ('balanced' default / 'silky' / 'realtime'). Ignored (verbatim full text) whenever settled is true, preset is 'realtime', MotionProvider disables motion or prefers-reduced-motion matches.",
+  "demo.docsD.streamdown.relCitation":
+    "Inline source/citation chips when host components maps citation links or host citation renderers.",
+  "demo.docsD.streamdown.relEngine":
+    "The underlying engine lab where StreamingMarkdown and StreamingBlocks can be driven directly with smoothing presets and raw block views.",
+  "demo.docsD.streamdown.relIslands":
+    "CodeCard, MermaidBlock and other block islands used inside completed frozen blocks and fallback shells.",
+  "demo.docsD.streamdown.relMarkdown":
+    "Settled document Markdown renderer with full editorial HTML policy, lightbox and labels options.",
+  "demo.docsD.streamdown.typeSmooth":
+    "SmoothPreset is exported from @hezhijie0327/zjdesign/markdown ('realtime' | 'balanced' | 'silky'); StreamdownProps itself is exported as Omit<StreamingMarkdownProps, 'normalize'>.",
+  "demo.docsD.streamdown.varBalanced":
+    "Default smoothing='balanced': continuous fractional-character rate with carry over an 80ms target window and a 120ms hard lag ceiling that accelerates older chunks before they cross the cap.",
+  "demo.docsD.streamdown.varRealtime":
+    "smoothing='realtime' disables jitter buffering (enabled=false in useStreamReveal): the wire prefix renders verbatim every tick with 0ms reveal lag.",
+  "demo.docsD.streamdown.varSettled":
+    "settled={true} tells the pipeline the host stream finished: useStreamReveal bypasses jitter buffering and returns verbatim content immediately, fullyCaughtUp becomes true once smooth === content, caret hides and exact remark block splitting reconciles.",
+  "demo.docsD.streamdown.varSilky":
+    "smoothing='silky' slows baseline release over a 96ms target window for softer visual bursts while keeping the same 120ms maxLagMs deadline guarantee.",
+  "demo.docsD.streamdown.when":
+    "Streamdown is the family's named AI streaming markdown preset: StreamdownProps = Omit<StreamingMarkdownProps, 'normalize'> and Streamdown simply renders <StreamingMarkdown {...props} normalize /> — emphasis normalization is always on. Use it for live LLM answers, reasoning prose or tool summaries where tokens arrive in bursts and must not stutter, re-parse closed blocks or hide code until a fence closes. Use Markdown for settled static documents and MarkdownTables/HTML allow-list editorial pages.",
+  "demo.docsD.table.behCapsule":
+    "The copy capsule sits on the NON-scrolling outer wrapper (absolute end-2 top-2 z-10) so horizontal scrolling never moves it away. COPY_BUTTON_IDLE hides it by opacity-0 pointer-events-none until group-hover/table, group-focus-within/table or focus-visible — and forces it visible/reachable under [@media(pointer:coarse)] so touch devices never lose copy access.",
+  "demo.docsD.table.behCopyLazy":
+    "CopyButton value is a getter function evaluated on click: tries hastTableToMarkdown(nodeRef.current) first (pure HAST serialization: header from first thead tr, extra thead rows + body/tfoot rows, or first tr containing th in tbody fallback) and falls back to domTableToMarkdown(tableRef.current) when node is absent/not HAST table. Nothing is serialized until the user copies.",
+  "demo.docsD.table.behEdgeCue":
+    "Wide tables scroll inside MD.tableWrap (overflow-x auto with thin scrollbar token colors) instead of widening the page — never wrap reading tables in page-wide overflow. An alpha-only mask-image linear-gradient (18px fade from transparent to black, direction-aware for RTL) applies ONLY on sides where hidden overflow exceeds 4px (start = scrollLeft offset > 4, end = maxOffset - offset > 4), updates data-edge-cue='start' | 'end' | 'both', and measures via ResizeObserver on wrapper + table and onScroll. Zero overlay element or glass is painted over reading cells.",
+  "demo.docsD.table.behEscape":
+    "Cell serializer preserves inline markdown (**bold**, *em*, ~~del~~, [text](href), ![alt](src), <br>) and encodes inline code with a backtick run one longer than the longest backtick run inside (padding with spaces when content starts/ends with `), then escapes every '|' as '\\|' and converts newlines to '<br>'. Columns pad missing cells so ragged rows stay rectangular.",
+  "demo.docsD.table.exMdLabelsTitle": "Automatic MarkdownTable via Markdown labels",
+  "demo.docsD.table.exMdLabelsWhy":
+    "Normal hosts never render MarkdownTable manually: pass labels on Markdown and GFM tables automatically receive the MarkdownTable shell, edge cues and copy capsule.",
+  "demo.docsD.table.exStandaloneTitle": "Standalone MarkdownTable shell with row children",
+  "demo.docsD.table.exStandaloneWhy":
+    "MarkdownTable wraps thead/tbody children inside its own <table> and copy label overrides. With node omitted, the lazy copy getter falls back to serializing the rendered DOM table.",
+  "demo.docsD.table.inhStandalone":
+    "MarkdownTableProps is standalone. className merges onto the inner <table> via cn(MD.table, className) (not the outer group/table wrapper), style goes onto <table style={style}>, and extra props are not spread. The outer wrapper is <div className='group/table relative'> followed by CopyButton and the MD.tableWrap scroll div.",
+  "demo.docsD.table.propChildren":
+    "Rendered table row sections (<thead>, <tbody>, <tr> elements from react-markdown or hand-written in standalone use) placed inside MarkdownTable's own <table>. Do NOT pass an outer <table> element as children — that would nest a table inside a table.",
+  "demo.docsD.table.propLabels":
+    "MarkdownTableLabels ({ copyTable?: string; copied?: string }) forwarded to CopyButton as label and copiedLabel; undefined uses t('copy.markdown') and t('copy.copied') from useZjT().",
+  "demo.docsD.table.propNode":
+    "HAST table element handed down by react-markdown (Markdown's buildFamilyMap maps table with passNode enabled by react-markdown). Stored in nodeRef.current (always fresh on latest render) and read lazily on copy click by hastTableToMarkdown.",
+  "demo.docsD.table.relComparison":
+    "Purpose-built side-by-side comparison table surface for product/plan feature matrices.",
+  "demo.docsD.table.relDataTable":
+    "Interactive data table element/component for app data grids, sorting and structured rows rather than prose-embedded GFM tables.",
+  "demo.docsD.table.relMarkdown":
+    "Renderer that maps GFM and allowed raw HTML tables to MarkdownTable with primitive-label memoization.",
+  "demo.docsD.table.relProse":
+    "Editorial HTML styling wrapper when tables are already plain HTML rather than markdown or HAST tables.",
+  "demo.docsD.table.varExtensions":
+    "Also on this page via EDITORIAL_REMARK_TAIL: remarkEmoji (:smile: shortcodes), remarkDeflist (term / : description lists), remarkMark (==highlight==) and remarkCallouts, plus remarkGfm with singleTilde: false (~~strike~~ needs double tilde so single ~ stays literal).",
+  "demo.docsD.table.varGfm":
+    "GFM alignment colons (:--- left, :---: center, ---: right) become th/td text-align/align styles read back by the serializer into matching divider colons; escape literal pipes inside cells as \\| so row splitting stays intact.",
+  "demo.docsD.table.varLabels":
+    "labels={{ copyTable, copied }} overrides idle and post-copy feedback strings on the MarkdownTable copy capsule; both are optional and default to package i18n.",
+  "demo.docsD.table.varRawHtml":
+    "Under htmlMode='allow' raw HTML <table> with colspan/rowspan renders through rehypeRawAllow AND still hits the table mapping (MarkdownTable shell); colSpan forwards on td through {...rest} because th/td mapping drops only node/children/className. Under default htmlMode='escape' a flow-level <table> block becomes a plain visible code block instead.",
+  "demo.docsD.table.when":
+    "This component-role page shows Markdown's table and block extension pipeline (GFM aligned tables, escaped pipes, raw HTML colspan tables, hr, emoji shortcodes and definition lists) through <Markdown>, which maps every GFM/raw <table> to the MarkdownTable component. Use MarkdownTable directly only when building a custom react-markdown mapping or standalone table shell; normally render <Markdown labels={...}> and customize table behavior via Markdown props. MarkdownTable handles the horizontal scroll frame, edge masks and copy-as-markdown capsule.",
   "demo.docsD.textarea.behControlled":
     "Controlled value must be paired with onChange to update text; defaultValue seeds uncontrolled state and is ignored after first render. Because Textarea keeps no internal draft state, external resets of value apply immediately.",
   "demo.docsD.textarea.behDisabled":
@@ -567,6 +801,52 @@ export const enDocsD = {
     "rows={4} is the default four-row field height. Override rows with an integer (2 for compact comments, 6–8 for long-form notes); rows is forwarded to the native rows attribute, never a pixel height.",
   "demo.docsD.textarea.when":
     "Use Textarea for plain multiline notes, descriptions, feedback or short comments that belong on a recessed paper field with manual vertical resize. It renders a real <textarea> directly on the INPUT shell. Do not use it for chat composers, inline AI autocomplete or markdown editing (those ride TipTap via Composer / TipTapEditor), and do not expect auto-grow behavior: the retired AutoGrowTextarea name was removed and Textarea never changes its own rows.",
+  "demo.docsD.toc.behExtract":
+    "extractToc(markdown, maxDepth: 2 | 3 = 3) lives in @hezhijie0327/zjdesign/markdown (NOT in layout): it scans lines skipping fenced blocks (``` or ~~~ toggled by fence marker lines), matches ATX # lines, strips backticks from heading text, slugs via createHeadingSlugger() (same github-slugger origin as rehypeHeadingIds so body anchors and TOC ids never drift), and keeps only level 2 or 3 (and level <= maxDepth).",
+  "demo.docsD.toc.behJump":
+    "Clicking a link calls jumpToSection(event, item.id) and (for collapse) setTocOpen(false). jumpToSection returns WITHOUT preventDefault on modified clicks (meta/ctrl/shift/alt or non-left button) OR when document.getElementById(id) is missing; otherwise it preventDefault()s, runs scrollIntoViewAnimated(target, 'start') (respects reduced motion) and calls window.history.replaceState(null, '', '#' + id) — writing a BARE #id hash! On hash-routed SPA shells (where '#/...' is the router state) a bare #id replaceState can look like a route change to a naive hash listener: keep TableOfContents on article/document pages (like ZJBlog or Reader) and use hash-safe routing guards in hash-based hosts.",
+  "demo.docsD.toc.behScrollSpy":
+    "Active section comes from useScrollSpy(ids) (band intersection plus page-bottom fallback so the last short section still highlights at page bottom); ids memoizes on items via useMemo(() => items.map(i => i.id), [items]) — keep items array identity stable across renders where possible.",
+  "demo.docsD.toc.exExtractTitle": "extractToc + Markdown with matching heading anchors",
+  "demo.docsD.toc.exExtractWhy":
+    "extractToc(source, 3) extracts only ## and ### headings (ignoring the #### heading and fenced blocks) with github-slugger IDs that match Markdown's rehypeHeadingIds — every TOC link resolves to a real rendered heading ID.",
+  "demo.docsD.toc.exRailTitle": "Rail TOC with depth 2 and depth 3 indentation",
+  "demo.docsD.toc.exRailWhy":
+    "variant omitted defaults to 'rail': depth 2 links use pl-4 and depth 3 links indent to pl-7 under a custom label. The host or PageFrame aside owns sticky positioning.",
+  "demo.docsD.toc.inhStandalone":
+    "TableOfContentsProps is standalone: className merges on the outer <nav> (both variants) via cn(), no rest spread (no id/style/data-* props). The rail variant nav has class 'py-2' merged with className; PageFrame's aside owns sticky positioning and the single overflow-y-auto container — passing extra sticky classes via className can create nested stickies.",
+  "demo.docsD.toc.matEyebrow":
+    "EYEBROW fragment (mb-3 spacing in component) styles the rail's small uppercase-tracked section label consistently with other rail labels.",
+  "demo.docsD.toc.matFrag":
+    "EYEBROW is exported from @hezhijie0327/zjdesign/styles and is the only style fragment imported directly by TableOfContents.tsx.",
+  "demo.docsD.toc.matSummary":
+    "The TOC rail is quiet reading chrome on paper — a 1px left rule (border-l border-line) with ink-3 muted links that pick up an accent left border and text-accent on the active item, never a boxed card or glass panel. The collapse FAB is the only glass piece (floating chrome over content).",
+  "demo.docsD.toc.propItems":
+    "Outline items array ({ id, text, depth }[] where depth is strictly 2 | 3). If items.length === 0 the component returns null immediately — zero empty nav chrome rendered.",
+  "demo.docsD.toc.propLabel":
+    "Accessible nav label, rail eyebrow and FAB label. Omit to use package catalog default ('On this page' in English). Always pass host-localized copy when app UI language differs from package catalog default.",
+  "demo.docsD.toc.propVariant":
+    "'rail' (default) or 'collapse'. Choose by layout slot, NOT by viewport JS condition: render rail inside a desktop rail slot and collapse in a small-screen container, or compose like Reader (renders PageFrame aside rail plus an lg:hidden collapse block).",
+  "demo.docsD.toc.relBackToTop":
+    "Bottom-end scroll utility stacked below the collapse TOC FAB (FAB_STACK coordinates their order).",
+  "demo.docsD.toc.relMarkdown":
+    "Produces heading anchors with rehypeHeadingIds from the exact same slugger origin as extractToc.",
+  "demo.docsD.toc.relPageFrame":
+    "Owns the aside rail track (sticky position and scroll container) when embedding variant='rail'.",
+  "demo.docsD.toc.relReader":
+    "Full reading view composing PageFrame + end-side sticky TOC rail + lg:hidden collapse TOC + 72ch measure automatically.",
+  "demo.docsD.toc.typeTocItem":
+    "TocItem is exported from @hezhijie0327/zjdesign/layout ({ id: string; text: string; depth: 2 | 3 }); extractToc returns the same TocItem shape (re-exported as SlugTocItem type alias from ./markdown).",
+  "demo.docsD.toc.varCollapse":
+    "variant='collapse' renders a fixed bottom-end floating trigger (fixed end-6 z-40 with FAB_STACK.aboveBottom positioned above BackToTop) — a Tooltip-wrapped glass IconButton (variant='glass', size-10 rounded-full) that toggles a Popover (role='dialog', side='top', align='end') holding the same list, closing the Popover on link click. Outer nav carries print-hide.",
+  "demo.docsD.toc.varExtract":
+    "The demo pairs extractToc(DEMO_BODY, 2) (maxDepth=2 keeps only ## headings) with extractToc default (maxDepth=3 keeps ## and ###). Call extractToc(markdown, 3) for two-level outlines.",
+  "demo.docsD.toc.varLabel":
+    "label is optional string; omitted falls back to package i18n catalog t('toc.label') (used as nav aria-label, rail eyebrow text and Tooltip/FAB accessible label).",
+  "demo.docsD.toc.varRail":
+    "Default variant='rail' renders <nav className='py-2 ...'> with an EYEBROW heading and a border-l border-line list: depth 2 links use pl-4, depth 3 links indent to pl-7, active link gets border-accent font-medium text-accent and aria-current='location'. No internal sticky or overflow-y scroll container.",
+  "demo.docsD.toc.when":
+    "Use TableOfContents to render a heading outline from extractToc (or a host-supplied TocItem[]) beside an article or longform reading view. It renders plain anchor links into heading element IDs and tracks the active section with useScrollSpy. Use variant='rail' (default) inside PageFrame's aside rail and variant='collapse' for the small-screen floating section button. Note: links target document element IDs (href='#id'), distinct from DemoDoc's route-safe ?section= links.",
   "demo.docsD.toggle.behAria":
     "Each option is a Button with aria-pressed={on} (true/false boolean attribute) rather than role='radio': assistive tech announces toggle buttons inside a labelled group, and Tab reaches enabled chips in DOM order (native button Tab behavior, not radiogroup roving tabindex).",
   "demo.docsD.toggle.behDisabled":
