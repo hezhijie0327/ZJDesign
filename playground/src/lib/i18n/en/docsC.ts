@@ -217,7 +217,7 @@ export const enDocsC = {
   "demo.docsC.cAccBehRolesAndSlots":
     'Outer is <div role="img" aria-label={label} className="space-y-2.5"> (not svg) so inner role="meter" semantics are flattened by AT; BarRow uses w-28 truncate text-xs text-ink-2 label, h-5 rounded-md track with bg-accent-strong fill, and w-12 font-mono value slot. AccuracyBar interface ({ name, score, target? }) is NOT barrel-exported from root — inline the shape or use ComponentProps.',
   "demo.docsC.cAccBehTargetLine":
-    "When target !== undefined (and truthy — target={0} renders nothing because of conditional check on target!), vertical line renders at insetInlineStart: calc(pct% - 1px), w-0.5 bg-ink-2, aria-hidden. Note target is positioned by percent of track with pct = min(100, max(0, target*100)).",
+    "Marker visibility checks target !== undefined ONLY (not truthiness): target={0} DOES render a 0% target marker, while omitting target (undefined) renders none. BarRow computes targetPct = clamp(0, 100, (target / safeMax) * 100) where safeMax is max > 0 ? max : 1 (max=1 in AccuracyBarChart), and draws an aria-hidden w-0.5 rounded-full bg-ink-2 hairline at insetInlineStart: calc(targetPct% - 1px). Out-of-range targets clamp to 0% or 100%.",
   "demo.docsC.cAccVarReadout": 'Numeric label is (score*100).toFixed(1) WITHOUT "%" suffix.',
   "demo.docsC.cAccVarScore": "score expected 0–1; fill width uses Meter clamped to max=1 but floored at 3%.",
   "demo.docsC.cAccVarTarget": "Optional target hairline at clamped target * 100% position.",
@@ -1118,7 +1118,7 @@ export const enDocsC = {
   "demo.docsC.imgGridBehCaptions":
     "Title caption overlay sits on a bottom scrim gradient over the image (over-media text-white) — revealed on fine-pointer hover and focus-within, and ALWAYS visible on coarse/touch pointers via [@media(pointer:coarse)]:opacity-100 so touch users are never left guessing what an image is. Uses 2-line line-clamp on title_text.",
   "demo.docsC.imgGridBehContainerGrid":
-    'Grid layout wraps in outer <div className={cn("@container", className)}> — @container sits on an outer wrapper (which is NOT itself the grid), obeying the family rule never to put @container directly on a flex/grid item with intrinsic sizing needs. Inner grid: grid-cols-2 gap-2 with @[27rem]:grid-cols-3, @[40rem]:grid-cols-4, @[48rem]:grid-cols-5 and @5xl:grid-cols-6. Tiles are borderless Button variant="bare" aspect-[7/5] rounded-xl bg-surface-2 w-full; first 4 images get loading="eager" fetchPriority="high", the rest loading="lazy"; broken images fall back to ImageOff icon.',
+    'Outer wrapper div className is literally layout === "strip" ? STRIP_SCROLLER : "@container" — in grid mode the outer div has the exact single class "@container" (no cn() merge and no className prop on ImageResultsGridProps), and @container sits on this outer wrapper rather than the grid itself. Inner grid classes: grid grid-cols-2 gap-2 with @[27rem]:grid-cols-3, @[40rem]:grid-cols-4, @[48rem]:grid-cols-5 and @5xl:grid-cols-6. Tiles are borderless Button variant="bare" aspect-[7/5] rounded-xl bg-surface-2 w-full; first 4 images get loading="eager" fetchPriority="high", the rest loading="lazy"; broken images fall back to ImageOff icon.',
   "demo.docsC.imgGridBehFailedCount":
     'Aggregates unique failed tile keys via reportFailed: once failedCount reaches >= 3, a single muted line t("images_thumbs_failed", { n: failedCount }) renders above the grid so a broken host/source is surfaced once instead of N broken-image boxes with no explanation.',
   "demo.docsC.imgGridBehFilterFirst":
@@ -1587,7 +1587,7 @@ export const enDocsC = {
   "demo.docsC.popMatFragNote":
     "Import MENU and GLASS from @hezhijie0327/zjdesign/styles. GLASS_STRONG backs MENU; do not stack another rounded/glass shell inside Popover children.",
   "demo.docsC.popMatGlass":
-    "GLASS = 78% bg-glass + glass-optics + shadow-glass + backdrop blur/saturation. Used with rounded-menu only (no p-1), so children own their own inset spacing.",
+    "GLASS = glass-optics border border-glass-line bg-glass shadow-glass backdrop blur/saturate. Its bg-glass fill is --glass-bg (70% light / 68% dark / 76% black), NOT 78%; 78% on light/dark belongs to the --glass-line hairline (95% on black). By contrast GLASS_STRONG / MENU fill bg-glass-strong is 92% in every tier. Used here with rounded-menu only (no p-1), so children supply their own inset spacing.",
   "demo.docsC.popMatMenu":
     'MENU = cn(GLASS_STRONG, "rounded-menu p-1"): 92% strong glass, glass-optics static refraction, rounded-menu corners and 4px inner padding for rows.',
   "demo.docsC.popMatSummary":
@@ -1627,7 +1627,7 @@ export const enDocsC = {
   "demo.docsC.popPropVariant":
     "Headerless glass recipe only. Ignored when title is provided because titled panels always use the opaque paper surface.",
   "demo.docsC.popVarGlass":
-    'Headerless lighter glass: cn("rounded-menu", GLASS) at 78% bg-glass with glass-optics — no p-1 padding, so supply your own child spacing.',
+    'Headerless lighter glass: cn("rounded-menu", GLASS) using bg-glass (--glass-bg = --surface 70% on light, 68% on dark, --surface-2 76% on black) with glass-optics — no p-1 padding. For stronger 92% bg-glass-strong glass use the default strong/MENU variant.',
   "demo.docsC.popVarMatch":
     "Sets inline width to the anchor's rounded pixel width and skips the default w-76 (304px) width class; align offsets are ignored in this mode.",
   "demo.docsC.popVarStrong":
@@ -2042,7 +2042,7 @@ export const enDocsC = {
   "demo.docsC.tapeVarSeedSide":
     "When corner is omitted, side follows hash parity: even hash -> start with positive rotation, odd hash -> end with negative rotation. Use a stable content identity seed (never list index) so SSR and client match.",
   "demo.docsC.tapeVarSide":
-    "Explicit corner pins that side: insetInlineStart (start) or insetInlineEnd (end) in the 24, 28, 32, 36 or 40px band, with fixed rotation sign (+ for start, − for end).",
+    "Explicit corner only fixes the edge: start sets insetInlineStart and end sets insetInlineEnd (at the 24/28/32/36/40px inset). Rotation sign still comes solely from seed hash parity h % 2 — explicit start can rotate negative and explicit end positive. The side/sign pairing (even hash -> start + positive, odd hash -> end + negative) applies only when corner is omitted.",
   "demo.docsC.tapeWhen":
     "Use Tape to pin a paper slip, photo frame or dossier corner with a deterministic, seed-driven strip of translucent amber masking tape. It is a purely decorative physical detail — never a functional fastener or interactive control.",
   "demo.docsC.timeBehCommitClose":

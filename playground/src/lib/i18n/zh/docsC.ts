@@ -211,7 +211,7 @@ export const zhDocsC = {
   "demo.docsC.cAccBehRolesAndSlots":
     '外层是 <div role="img" aria-label={label} className="space-y-2.5">（非 svg），内部 role="meter" 语义会被读屏压平；BarRow 标签列 w-28 truncate text-xs text-ink-2、轨道 h-5 rounded-md 配 bg-accent-strong、读数列 w-12 font-mono。AccuracyBar 接口（{ name, score, target? }）未从主入口导出——内联该结构或用 ComponentProps 提取。',
   "demo.docsC.cAccBehTargetLine":
-    "当 target 非空且真值时（注意 target={0} 因条件判断为假而不渲染！），竖线画在 insetInlineStart: calc(pct% - 1px)，宽 w-0.5、bg-ink-2、aria-hidden。位置百分比 pct = min(100, max(0, target*100))。",
+    "标记是否显示只判断 target !== undefined（不做真值判断）：target={0} 确实会渲染 0% 目标标记，只有省略 target（undefined）才不渲染。BarRow 计算 targetPct = 把 (target / safeMax) * 100 夹到 0..100（safeMax = max > 0 时取 max 否则取 1，AccuracyBarChart 中 max 为 1），并在 insetInlineStart: calc(targetPct% - 1px) 处画出 aria-hidden 的 w-0.5 rounded-full bg-ink-2 细线。越界 target 会被夹到 0% 或 100%。",
   "demo.docsC.cAccVarReadout": '数值标签为 (score*100).toFixed(1)，不带 "%" 后缀。',
   "demo.docsC.cAccVarScore": "score 预期 0–1；填充宽度按 Meter max=1 夹取，但有 3% 下限。",
   "demo.docsC.cAccVarTarget": "可选目标细线位于夹取后的 target * 100% 位置。",
@@ -1070,7 +1070,7 @@ export const zhDocsC = {
   "demo.docsC.imgGridBehCaptions":
     "标题说明覆盖在图片底部渐变遮罩上（画面上白字）——细指针悬停与键盘 focus-within 时显现，并通过 [@media(pointer:coarse)]:opacity-100 在粗指针/触屏上常驻显示，保证触屏用户看得到图名。title_text 限制两行 line-clamp。",
   "demo.docsC.imgGridBehContainerGrid":
-    '网格布局外层包 <div className={cn("@container", ...)}>——@container 放在外层非网格项包装上，符合族内不要把 @container 放在需要固有尺寸内容的 flex/grid 直接子项上的规则。内层网格 grid-cols-2 gap-2，断点 @[27rem]:3 列、@[40rem]:4 列、@[48rem]:5 列、@5xl:6 列。图块为无边框 Button variant="bare" aspect-[7/5] rounded-xl bg-surface-2 w-full；前 4 张图 loading="eager" fetchPriority="high"，其余 lazy；坏图回退 ImageOff 图标。',
+    '外层包装 div 的 className 原样取自 layout === "strip" ? STRIP_SCROLLER : "@container"——grid 模式下外层 div 的 class 就是唯一的 "@container" 字符串（不走 cn() 合并，ImageResultsGridProps 也没有 className 属性），且 @container 放在这个非网格本体的外层包装上。内层网格类为 grid grid-cols-2 gap-2 加 @[27rem]:grid-cols-3、@[40rem]:grid-cols-4、@[48rem]:grid-cols-5 与 @5xl:grid-cols-6。图块是无边框 Button variant="bare" aspect-[7/5] rounded-xl bg-surface-2 w-full；前 4 张图 loading="eager" fetchPriority="high"，其余 lazy；坏图回退 ImageOff 图标。',
   "demo.docsC.imgGridBehFailedCount":
     '通过 reportFailed 汇总不重复失败图块键：当失败数达到 >= 3 时，在网格上方显示一行弱化的 t("images_thumbs_failed", { n: failedCount }) 汇总提示，让上游图床故障被一次性说明而不是只留一堆坏图块。',
   "demo.docsC.imgGridBehFilterFirst":
@@ -1527,7 +1527,7 @@ export const zhDocsC = {
   "demo.docsC.popMatFragNote":
     "从 @hezhijie0327/zjdesign/styles 引入 MENU 和 GLASS。GLASS_STRONG 是 MENU 的基础；不要在 Popover 子内容里再叠一层圆角玻璃壳。",
   "demo.docsC.popMatGlass":
-    "GLASS = 78% bg-glass + glass-optics + shadow-glass + backdrop 模糊/饱和。此处仅搭配 rounded-menu（无 p-1），内边距由子内容负责。",
+    "GLASS = glass-optics border border-glass-line bg-glass shadow-glass 加 backdrop 模糊/饱和。其 bg-glass 底色来自 --glass-bg（light 70% / dark 68% / black 76%），不是 78%；light/dark 下的 78% 是 --glass-line 细描边（black 下为 95%）。作为对比，GLASS_STRONG / MENU 的 bg-glass-strong 底色在各主题均为 92%。此处只搭配 rounded-menu（无 p-1），内边距由子内容负责。",
   "demo.docsC.popMatMenu":
     'MENU = cn(GLASS_STRONG, "rounded-menu p-1")：92% 强玻璃、glass-optics 静态折射、rounded-menu 圆角与 4px 内边距，适合菜单行。',
   "demo.docsC.popMatSummary":
@@ -1566,7 +1566,7 @@ export const zhDocsC = {
     "通过 <PanelHeader title={title} onClose={onClose} /> 渲染吸顶标题（不透传 closeLabel，因此 X 使用目录 misc.close）。会将材质切换为纸面。",
   "demo.docsC.popPropVariant": "仅作用于无标题面板的玻璃配方。传入 title 时忽略，因为带标题面板固定使用不透明纸面。",
   "demo.docsC.popVarGlass":
-    '更轻的无标题玻璃：cn("rounded-menu", GLASS)，78% bg-glass 加 glass-optics——不带 p-1 内边距，需自行给子内容留白。',
+    '更轻的无标题玻璃：cn("rounded-menu", GLASS) 使用 bg-glass（--glass-bg：light 下为 --surface 的 70%，dark 下为 68%，black 下为 --surface-2 的 76%）并叠加 glass-optics——不带 p-1 内边距。需要 92% bg-glass-strong 强玻璃时请用默认 strong / MENU 变体。',
   "demo.docsC.popVarMatch":
     "将内联 width 设为锚点的整数像素宽度并跳过默认 w-76（304px）宽度类；此模式下忽略 align 偏移。",
   "demo.docsC.popVarStrong":
@@ -1956,7 +1956,7 @@ export const zhDocsC = {
   "demo.docsC.tapeVarSeedSide":
     "省略 corner 时方向由哈希奇偶决定：偶数哈希 -> start 配正角，奇数哈希 -> end 配负角。请用稳定的内容标识作 seed（不要用列表下标），保证 SSR 与客户端一致。",
   "demo.docsC.tapeVarSide":
-    "显式 corner 固定粘贴侧：insetInlineStart（start）或 insetInlineEnd（end），距边 24/28/32/36/40px 之一，旋转方向固定（start 正角，end 负角）。",
+    "显式 corner 只固定粘贴边：start 设 insetInlineStart，end 设 insetInlineEnd（边距取 24/28/32/36/40px）。旋转正负号仍只由种子哈希奇偶 h % 2 决定——显式 start 也可能是负角、显式 end 也可能是正角。边与方向的联动（偶哈希配 start 正角、奇哈希配 end 负角）只在省略 corner 时成立。",
   "demo.docsC.tapeWhen":
     "当需要用一段由种子确定性生成物理姿态的半透明琥珀纸胶带固定纸页、相框或档案角时使用 Tape。它是纯装饰性的物理细节，不承担功能开关或交互职责。",
   "demo.docsC.timeBehCommitClose":

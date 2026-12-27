@@ -7,6 +7,7 @@ import * as lucide from "lucide-react";
 import * as React from "react";
 import { transformWithOxc } from "vite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { serializeCuratedSections } from "../playground/agent-docs/curated.ts";
 import * as aiExtraDemos from "../playground/src/demos/ai-extra.tsx";
 import * as charts2Demos from "../playground/src/demos/charts2.tsx";
 import * as chatPartsDemos from "../playground/src/demos/chat-parts.tsx";
@@ -50,13 +51,20 @@ import {
   type DemoDocExample,
 } from "../playground/src/workbench/demoDocTypes.ts";
 import * as zjAi from "../src/ai/index.ts";
+import { seedHash, Tape, tapePhysics } from "../src/atoms/Tape/Tape.tsx";
 import * as zjChat from "../src/chat/index.ts";
 import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
+import { Popover } from "../src/elements/Popover/Popover.tsx";
 import * as zjMain from "../src/index.ts";
 import * as zjLayout from "../src/layout/index.ts";
+import { AccuracyBarChart } from "../src/matter/Charts/AccuracyBarChart.tsx";
+import { BarRow } from "../src/matter/Charts/BarRow.tsx";
 import * as zjMedia from "../src/media/index.ts";
 import * as zjPaper from "../src/paper/index.ts";
+import { ImageResultsGrid } from "../src/results/image/ImageResultsGrid.tsx";
 import * as zjResults from "../src/results/index.ts";
+import { STRIP_SCROLLER, STRIP_TRACK } from "../src/results/stripLayout.ts";
+import { GLASS, GLASS_STRONG, MENU } from "../src/styles/fragments.ts";
 import * as zjStyles from "../src/styles/index.ts";
 import { getRegistryRoutes } from "./playgroundInventory.ts";
 
@@ -925,5 +933,295 @@ describe("Domain C DemoDoc integration, TOC hash safety and no-remount", () => {
       vi.advanceTimersByTime(1000);
     });
     expect(ids).toHaveLength(0);
+  });
+});
+
+describe("Domain C review source-truth regressions (four blocker claims)", () => {
+  function inlineInset(el: HTMLElement): string {
+    return el.style.getPropertyValue("inset-inline-start") || el.style.insetInlineStart || "";
+  }
+  function inlineInsetEnd(el: HTMLElement): string {
+    return el.style.getPropertyValue("inset-inline-end") || el.style.insetInlineEnd || "";
+  }
+  function angleOf(transform: string | undefined): number {
+    const m = /rotate\((-?[\d.]+)deg\)/.exec(transform ?? "");
+    expect(m, `rotation present in ${transform}`).toBeTruthy();
+    return Number(m![1]);
+  }
+
+  it("1. tapePhysics explicit corner fixes edge only while rotation sign follows h % 2 (Tape.tsx + rendered Tape)", () => {
+    const src = fs.readFileSync("src/atoms/Tape/Tape.tsx", "utf8");
+    const compact = src.replace(/\s+/g, " ");
+    expect(compact).toContain("const rotate = (h % 2 === 0 ? 1 : -1) * (4 + ((h >>> 4) % 4));");
+    expect(compact).toContain('const side = corner ?? (h % 2 === 0 ? "start" : "end");');
+    expect(src.indexOf("const rotate =")).toBeLessThan(src.indexOf("const side ="));
+    // rotate expression itself never reads corner
+    const rotateLine = src.split("\n").find((l) => l.includes("const rotate ="))!;
+    expect(rotateLine).not.toContain("corner");
+
+    const oddSeed = Array.from({ length: 100 }, (_, i) => `odd-candidate-${i}`).find((s) => seedHash(s) % 2 === 1)!;
+    const evenSeed = Array.from({ length: 100 }, (_, i) => `even-candidate-${i}`).find((s) => seedHash(s) % 2 === 0)!;
+    expect(oddSeed).toBeTruthy();
+    expect(evenSeed).toBeTruthy();
+
+    // Explicit start with odd hash -> negative rotation on insetInlineStart; explicit end with even hash -> positive on insetInlineEnd
+    const explicitStartNeg = tapePhysics(oddSeed, "start");
+    expect(explicitStartNeg.insetInlineStart).toBeTruthy();
+    expect(explicitStartNeg.insetInlineEnd).toBeUndefined();
+    expect(angleOf(explicitStartNeg.transform as string)).toBeLessThan(0);
+
+    const explicitEndPos = tapePhysics(evenSeed, "end");
+    expect(explicitEndPos.insetInlineEnd).toBeTruthy();
+    expect(explicitEndPos.insetInlineStart).toBeUndefined();
+    expect(angleOf(explicitEndPos.transform as string)).toBeGreaterThan(0);
+
+    // Only omitted corner couples side and sign to hash parity
+    expect(tapePhysics(oddSeed, undefined).insetInlineEnd).toBeTruthy();
+    expect(angleOf(tapePhysics(oddSeed, undefined).transform as string)).toBeLessThan(0);
+    expect(tapePhysics(evenSeed, undefined).insetInlineStart).toBeTruthy();
+    expect(angleOf(tapePhysics(evenSeed, undefined).transform as string)).toBeGreaterThan(0);
+
+    // Rendered DOM output matches physical styles
+    const rStart = render(<Tape corner="start" seed={oddSeed} />);
+    const spanStart = rStart.container.querySelector("span") as HTMLElement;
+    expect(inlineInset(spanStart)).not.toBe("");
+    expect(inlineInsetEnd(spanStart)).toBe("");
+    expect(angleOf(spanStart.style.transform)).toBeLessThan(0);
+    rStart.unmount();
+
+    const rEnd = render(<Tape corner="end" seed={evenSeed} />);
+    const spanEnd = rEnd.container.querySelector("span") as HTMLElement;
+    expect(inlineInsetEnd(spanEnd)).not.toBe("");
+    expect(angleOf(spanEnd.style.transform)).toBeGreaterThan(0);
+    rEnd.unmount();
+
+    const en = EN["demo.docsC.tapeVarSide"];
+    const zh = ZH["demo.docsC.tapeVarSide"];
+    expect(en).toContain("insetInlineStart");
+    expect(en).toContain("insetInlineEnd");
+    expect(en).toContain("h % 2");
+    expect(en).toContain("corner is omitted");
+    expect(en).not.toContain("+ for start");
+    expect(en).not.toContain("− for end");
+    expect(zh).toContain("insetInlineStart");
+    expect(zh).toContain("insetInlineEnd");
+    expect(zh).toContain("h % 2");
+    expect(zh).toContain("省略 corner");
+    expect(zh).not.toContain("start 正角，end 负角");
+    expect(zh).not.toContain("旋转方向固定");
+  });
+
+  it("2. GLASS bg-glass is 70/68/76% --glass-bg vs 92% --glass-strong (tokens.css + fragments + rendered Popover)", () => {
+    const css = fs.readFileSync("src/tokens/tokens.css", "utf8");
+    const bodies = (pattern: string) => {
+      const re = new RegExp(`(?:^|\\n)\\s*${pattern}\\s*\\{([^{}]*)\\}`, "g");
+      return [...css.matchAll(re)]
+        .map((m) => m[1]!)
+        .join("\n")
+        .replace(/\s+/g, " ");
+    };
+    const rootBody = bodies(":root");
+    const darkBody = bodies("\\.dark");
+    const blackBody = bodies("\\.black");
+    expect(rootBody).toContain("--glass-bg: color-mix(in oklab, var(--surface) 70%, transparent)");
+    expect(darkBody).toContain("--glass-bg: color-mix(in oklab, var(--surface) 68%, transparent)");
+    expect(blackBody).toContain("--glass-bg: color-mix(in oklab, var(--surface-2) 76%, transparent)");
+    expect(rootBody).toContain("--glass-strong: color-mix(in oklab, var(--surface) 92%, transparent)");
+    expect(darkBody).toContain("--glass-strong: color-mix(in oklab, var(--surface) 92%, transparent)");
+    expect(blackBody).toContain("--glass-strong: color-mix(in oklab, var(--surface-2) 92%, transparent)");
+    const compactCss = css.replace(/\s+/g, " ");
+    expect(compactCss).toContain("--color-glass: var(--glass-bg)");
+    expect(compactCss).toContain("--color-glass-strong: var(--glass-strong)");
+
+    // GLASS/GLASS_STRONG/MENU fragment wiring
+    expect(GLASS).toContain("bg-glass");
+    expect(GLASS.split(/\s+/)).not.toContain("bg-glass-strong");
+    expect(GLASS_STRONG).toContain("bg-glass-strong");
+    expect(MENU).toContain("bg-glass-strong");
+    expect(MENU).toContain("rounded-menu");
+    const popSrc = fs.readFileSync("src/elements/Popover/Popover.tsx", "utf8").replace(/\s+/g, " ");
+    expect(popSrc).toContain('cn("rounded-menu", GLASS)');
+    expect(popSrc).toContain("MENU");
+
+    // Rendered Popover classes match glass vs strong recipes
+    const anchor = document.createElement("button");
+    document.body.appendChild(anchor);
+    const anchorRef = { current: anchor as HTMLElement | null };
+    try {
+      render(
+        <>
+          <Popover anchorRef={anchorRef} id="c-reg-glass" onClose={() => {}} open variant="glass">
+            <span>glass panel</span>
+          </Popover>
+          <Popover anchorRef={anchorRef} id="c-reg-strong" onClose={() => {}} open variant="strong">
+            <span>strong panel</span>
+          </Popover>
+        </>,
+      );
+      const glassPanel = document.getElementById("c-reg-glass")!;
+      const strongPanel = document.getElementById("c-reg-strong")!;
+      expect(glassPanel).not.toBeNull();
+      expect(strongPanel).not.toBeNull();
+      expect(glassPanel.classList.contains("bg-glass")).toBe(true);
+      expect(glassPanel.classList.contains("bg-glass-strong")).toBe(false);
+      expect(glassPanel.classList.contains("p-1")).toBe(false);
+      expect(strongPanel.classList.contains("bg-glass-strong")).toBe(true);
+      expect(strongPanel.classList.contains("p-1")).toBe(true);
+      cleanup();
+    } finally {
+      anchor.remove();
+    }
+
+    for (const key of ["demo.docsC.popVarGlass", "demo.docsC.popMatGlass"] as const) {
+      const en = EN[key];
+      const zh = ZH[key];
+      for (const pct of ["70%", "68%", "76%", "92%"]) {
+        expect(en, `${key} EN ${pct}`).toContain(pct);
+        expect(zh, `${key} ZH ${pct}`).toContain(pct);
+      }
+      expect(en).toContain("bg-glass-strong");
+      expect(zh).toContain("bg-glass-strong");
+      for (const stale of ["78% bg-glass", "at 78% bg-glass", "GLASS = 78%"]) {
+        expect(en).not.toContain(stale);
+        expect(zh).not.toContain(stale);
+      }
+      expect(zh).not.toContain("，78% bg-glass");
+      expect(zh).not.toContain("，78%");
+    }
+  });
+
+  it("3. BarRow target={0} renders a 0% marker and only undefined omits it (BarRow.tsx + rendered BarRow & AccuracyBarChart)", () => {
+    const src = fs.readFileSync("src/matter/Charts/BarRow.tsx", "utf8");
+    const compact = src.replace(/\s+/g, " ");
+    expect(compact).toContain(
+      "const targetPct = target !== undefined ? Math.min(100, Math.max(0, (target / safeMax) * 100)) : undefined;",
+    );
+    expect(compact).toContain("{targetPct !== undefined ? (");
+    expect(compact).toContain("insetInlineStart: `calc($" + "{targetPct}%" + " - 1px)`");
+    expect(fs.readFileSync("src/matter/Charts/AccuracyBarChart.tsx", "utf8")).toContain("target={item.target}");
+
+    const markers = (c: HTMLElement) =>
+      [...c.querySelectorAll("span")].filter(
+        (el) => el.style.getPropertyValue("inset-inline-start") || el.style.insetInlineStart,
+      );
+
+    const rZero = render(<BarRow label="m" max={1} target={0} value={0.5} />);
+    const mZero = markers(rZero.container);
+    expect(mZero).toHaveLength(1);
+    expect(mZero[0]!.getAttribute("aria-hidden")).toBe("true");
+    const zeroInset = mZero[0]!.style.getPropertyValue("inset-inline-start") || mZero[0]!.style.insetInlineStart;
+    expect(zeroInset.replace(/\s+/g, "")).toBe("calc(0%-1px)");
+    rZero.unmount();
+
+    const rUndef = render(<BarRow label="m" max={1} target={undefined} value={0.5} />);
+    expect(markers(rUndef.container)).toHaveLength(0);
+    rUndef.unmount();
+
+    // Real AccuracyBarChart item with target: 0 renders marker while omitted target item does not
+    const rAcc = render(
+      <AccuracyBarChart
+        items={[
+          { name: "zero-target", score: 0.5, target: 0 },
+          { name: "no-target", score: 0.4 },
+        ]}
+        label="Accuracy targets"
+      />,
+    );
+    const accMarkers = markers(rAcc.container);
+    expect(accMarkers).toHaveLength(1);
+    expect(accMarkers[0]!.className).toContain("bg-ink-2");
+    expect(accMarkers[0]!.className).toContain("w-0.5");
+    rAcc.unmount();
+
+    const en = EN["demo.docsC.cAccBehTargetLine"];
+    const zh = ZH["demo.docsC.cAccBehTargetLine"];
+    expect(en).toContain("target !== undefined");
+    expect(en).toContain("target={0} DOES render");
+    expect(en).not.toContain("renders nothing");
+    expect(en).not.toContain("and truthy");
+    expect(zh).toContain("target !== undefined");
+    expect(zh).toContain("target={0} 确实会渲染");
+    expect(zh).not.toContain("不渲染！");
+    expect(zh).not.toContain("非空且真值");
+  });
+
+  it("4. ImageResultsGrid outer className is exact conditional literal without cn/className (source + rendered DOM)", () => {
+    const src = fs.readFileSync("src/results/image/ImageResultsGrid.tsx", "utf8");
+    const compact = src.replace(/\s+/g, " ");
+    expect(compact).toContain('<div className={layout === "strip" ? STRIP_SCROLLER : "@container"}>');
+    expect(compact).not.toContain('cn("@container"');
+    const ifaceMatch = /export interface ImageResultsGridProps\s*\{([\s\S]*?)\n\}/.exec(src)!;
+    expect(ifaceMatch).toBeTruthy();
+    expect(ifaceMatch[1]).not.toContain("className");
+
+    const stripLayoutSrc = fs.readFileSync("src/results/stripLayout.ts", "utf8").replace(/\s+/g, " ");
+    expect(stripLayoutSrc).toContain('export const STRIP_SCROLLER = cn("overflow-x-auto pb-2", SCROLLBAR_NONE);');
+
+    const items = [
+      {
+        template: "images",
+        url: "https://commons.example.org/a",
+        title_html: "A",
+        title_text: "A",
+        content_html: "",
+        content_text: "",
+        engines: ["openverse"],
+        category: "images",
+        priority: "0",
+        thumbnail_src: "/media/paper-photo.webp",
+      },
+    ];
+
+    const g = render(<ImageResultsGrid layout="grid" results={items} />);
+    const innerGrid = g.container.querySelector(".grid.grid-cols-2") as HTMLElement;
+    expect(innerGrid).not.toBeNull();
+    const outerGridWrap = innerGrid.parentElement as HTMLElement;
+    expect(outerGridWrap.className).toBe("@container");
+    expect(innerGrid.className).toBe(
+      "grid grid-cols-2 gap-2 @[27rem]:grid-cols-3 @[40rem]:grid-cols-4 @[48rem]:grid-cols-5 @5xl:grid-cols-6",
+    );
+    g.unmount();
+
+    const s = render(<ImageResultsGrid layout="strip" results={items} />);
+    const innerTrack = s.container.querySelector(".flex.w-max") as HTMLElement;
+    expect(innerTrack).not.toBeNull();
+    expect(innerTrack.className).toBe(STRIP_TRACK);
+    const outerStripWrap = innerTrack.parentElement as HTMLElement;
+    expect(outerStripWrap.className).toBe(STRIP_SCROLLER);
+    expect(outerStripWrap.classList.contains("@container")).toBe(false);
+    s.unmount();
+
+    for (const key of ["EN", "ZH"] as const) {
+      const text = key === "EN" ? EN["demo.docsC.imgGridBehContainerGrid"] : ZH["demo.docsC.imgGridBehContainerGrid"];
+      expect(text).toContain('layout === "strip" ? STRIP_SCROLLER : "@container"');
+      expect(text).not.toContain('cn("@container"');
+      expect(text).toContain("className");
+    }
+    expect(EN["demo.docsC.imgGridBehContainerGrid"]).toContain("no className prop");
+    expect(ZH["demo.docsC.imgGridBehContainerGrid"]).toContain("没有 className 属性");
+  });
+
+  it("serializes corrected claims into agent-docs Markdown with resolved notes and zero stale phrases", () => {
+    const mdFor = (routeKey: string) => {
+      const doc = ALL_DOC_DATA.find((d) => d.routeKey === routeKey)!;
+      return serializeCuratedSections(doc as unknown as Parameters<typeof serializeCuratedSections>[0]);
+    };
+    const tapeMd = mdFor("paper/tape");
+    const popMd = mdFor("feedback/popover");
+    const accMd = mdFor("charts/accuracy");
+    const gridMd = mdFor("results/image-grid");
+
+    for (const md of [tapeMd, popMd, accMd, gridMd]) {
+      expect(md).not.toContain("demo.docsC.");
+      expect(md).not.toContain("78% bg-glass");
+      expect(md).not.toContain("renders nothing");
+      expect(md).not.toContain("+ for start");
+      expect(md).not.toContain('cn("@container"');
+    }
+    expect(tapeMd).toContain("Rotation sign still comes solely from seed hash parity h % 2");
+    expect(popMd).toContain("70% light / 68% dark / 76% black");
+    expect(popMd).toContain("92%");
+    expect(accMd).toContain("target={0} DOES render a 0% target marker");
+    expect(gridMd).toContain('layout === "strip" ? STRIP_SCROLLER : "@container"');
   });
 });
