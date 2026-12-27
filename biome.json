@@ -180,7 +180,9 @@
         "src/elements/Upload/**",
         "src/matter/WeatherCard/**",
         "src/editor/**",
-        "src/mobile/**"
+        "src/elements/MobileSheet/**",
+        "src/elements/SafeArea/**",
+        "src/elements/TabBar/**"
       ],
       "linter": {
         "rules": {

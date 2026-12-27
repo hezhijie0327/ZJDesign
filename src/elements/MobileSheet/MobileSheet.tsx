@@ -2,15 +2,15 @@ import { X } from "lucide-react";
 import { type ReactNode, useRef } from "react";
 import { createPortal } from "react-dom";
 
-import { IconButton } from "../atoms/IconButton/IconButton.tsx";
-import { useOverlayPanel } from "../elements/Drawer/overlayPanel.ts";
-import { PanelHeader } from "../elements/PanelHeader/PanelHeader.tsx";
-import { useDialogFocus } from "../hooks/useDialogFocus.ts";
-import { useExitPresence } from "../hooks/useExitPresence.ts";
-import { useScrollLock } from "../hooks/useScrollLock.ts";
-import { useZjT } from "../i18n/context.tsx";
-import { cn } from "../styles/cn.ts";
-import { SCRIM, SHEET } from "../styles/fragments.ts";
+import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { useDialogFocus } from "../../hooks/useDialogFocus.ts";
+import { useExitPresence } from "../../hooks/useExitPresence.ts";
+import { useScrollLock } from "../../hooks/useScrollLock.ts";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { SCRIM, SHEET } from "../../styles/fragments.ts";
+import { useOverlayPanel } from "../Drawer/overlayPanel.ts";
+import { PanelHeader } from "../PanelHeader/PanelHeader.tsx";
 
 export interface MobileSheetProps {
   open: boolean;

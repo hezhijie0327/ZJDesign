@@ -2,11 +2,11 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { IconButton } from "../src/atoms/IconButton/index.ts";
 import { ActionDock } from "../src/elements/ActionDock/index.ts";
+import { MobileSheet } from "../src/elements/MobileSheet/MobileSheet.tsx";
 import { PanelHeader } from "../src/elements/PanelHeader/index.ts";
 import { Popover } from "../src/elements/Popover/index.ts";
 import { LocaleProvider } from "../src/i18n/index.ts";
 import { MonitorFrame } from "../src/media/MonitorFrame.tsx";
-import { MobileSheet } from "../src/mobile/MobileSheet.tsx";
 
 afterEach(() => {
   cleanup();

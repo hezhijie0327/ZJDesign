@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { cn } from "../styles/cn.ts";
+import { cn } from "../../styles/cn.ts";
 
 export interface SafeAreaProps {
   children: ReactNode;

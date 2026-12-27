@@ -8,9 +8,9 @@ import { BrowserLightbox } from "../src/ai/mirror/BrowserLightbox.tsx";
 import { BrowserMirrorSection } from "../src/ai/mirror/BrowserMirrorSection.tsx";
 import type { MirrorView } from "../src/ai/mirror/mirrorParts.tsx";
 import { configureAiTransport } from "../src/ai/transport.ts";
+import { MobileSheet } from "../src/elements/MobileSheet/MobileSheet.tsx";
 import { LocaleProvider } from "../src/i18n/index.ts";
 import { MonitorFrame } from "../src/media/MonitorFrame.tsx";
-import { MobileSheet } from "../src/mobile/MobileSheet.tsx";
 
 const originalMatchMedia = window.matchMedia;
 

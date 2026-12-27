@@ -38,5 +38,4 @@ export type {
 } from "./lib/wifiQr.ts";
 export { wifiQrValue } from "./lib/wifiQr.ts";
 export * from "./media/index.ts";
-export * from "./mobile/index.ts";
 export * from "./motion.ts";

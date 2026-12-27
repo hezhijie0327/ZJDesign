@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
-import { Button } from "../atoms/Button/Button.tsx";
-import { useZjT } from "../i18n/context.tsx";
-import { cn } from "../styles/cn.ts";
-import { GLASS, PRESS } from "../styles/fragments.ts";
-import { SafeArea } from "./SafeArea.tsx";
+import { Button } from "../../atoms/Button/Button.tsx";
+import { useZjT } from "../../i18n/context.tsx";
+import { cn } from "../../styles/cn.ts";
+import { GLASS, PRESS } from "../../styles/fragments.ts";
+import { SafeArea } from "../SafeArea/SafeArea.tsx";
 
 export interface TabBarItem {
   key: string;
