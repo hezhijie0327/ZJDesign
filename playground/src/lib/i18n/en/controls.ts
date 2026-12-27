@@ -398,7 +398,7 @@ export const enControls = {
   "demo.actions.buttonDocBehField":
     "field composes INPUT + INPUT_FOCUS_WITHIN + inline-flex justify-between: it behaves as a button trigger that opens a menu, date grid, time panel or color popover. It never holds editable text (no value/onChange text props).",
   "demo.actions.buttonDocBehSheen":
-    'ONLY enabled variant="primary" runs usePointerSheen (tracksSheen = variant === "primary" && !disabled && aria-disabled !== true). outline, ghost, danger, field and bare never track pointer movement — host pointer handlers pass straight through without rAF.',
+    'ONLY enabled variant="primary" runs usePointerSheen (tracksSheen = variant === "primary" && !disabled && ariaDisabled !== true && ariaDisabled !== "true"). outline, ghost, danger, field and bare never track pointer movement — host pointer handlers pass straight through without rAF.',
   "demo.actions.buttonDocBehDisabled":
     'Native disabled sets the disabled attribute, pointer-events-none and opacity-50, and stops any live primary sheen session via useEffect when toggled on or when leaving primary. By contrast aria-disabled="true" stops sheen while keeping focusability, but native onClick still fires unless your handler guards it.',
   "demo.actions.buttonDocBehSizeField":
@@ -440,7 +440,7 @@ export const enControls = {
     "md, sm and xs step heights from h-10 (40px) to h-9 (36px) and h-8 (32px). Non-md tiers tighten horizontal padding and use 13px text-control labels; bare ignores all of them.",
   "demo.actions.buttonDocExMotionTitle": "Press vs hover feedback",
   "demo.actions.buttonDocExMotionWhy":
-    "primary lifts slightly on hover with shadow-pop and sheen, then presses down with active:translate-y-0 and scale-[0.975]. outline and field skip lift and pointer sheen, relying on wash/ring and press scale.",
+    "primary lifts slightly on hover with shadow-pop and sheen, then presses down with active:translate-y-0 and scale-[0.975]. outline (like ghost and danger) skips hover lift and sheen but shares PRESS active:scale-[0.975] motion; field has no PRESS scale — it relies on INPUT color/border/focus-ring transitions without press scale (bare also has no built-in PRESS).",
   "demo.actions.switchDocWhen":
     "Use Switch for an on/off setting that takes effect immediately when toggled (preferences, live filters, feature switches). If the choice is part of a form that only submits after an explicit Save/Confirm click, prefer Checkbox — or bind Switch to draft state inside a controlled form.",
   "demo.actions.switchDocConceptChecked":

@@ -381,7 +381,7 @@ export const zhControls = {
   "demo.actions.buttonDocBehField":
     "field 组合 INPUT + INPUT_FOCUS_WITHIN + inline-flex justify-between：它是用来打开菜单、日期网格、时间面板或颜色浮层的按钮触发器，不承载可编辑文本（没有 value/onChange 文本语义）。",
   "demo.actions.buttonDocBehSheen":
-    '只有启用态的 variant="primary" 运行 usePointerSheen（tracksSheen 条件为 primary 且未 disabled、未 aria-disabled）。outline、ghost、danger、field、bare 绝不追踪指针移动——宿主指针回调直接透传，不排 rAF。',
+    '只有启用态的 variant="primary" 运行 usePointerSheen（tracksSheen = variant === "primary" && !disabled && ariaDisabled !== true && ariaDisabled !== "true"，同时排除布尔值 aria-disabled={true} 和字符串形式 aria-disabled="true"）。outline、ghost、danger、field、bare 绝不追踪指针移动——宿主指针回调直接透传，不排 rAF。',
   "demo.actions.buttonDocBehDisabled":
     '原生 disabled 设置 disabled 属性、pointer-events-none 和 opacity-50，并在开启禁用或切离 primary 时通过 useEffect 立即终止进行中的追光会话。而 aria-disabled="true" 只停追光、保留可聚焦性，若不加守卫 onClick 仍会触发，需宿主自行判断。',
   "demo.actions.buttonDocBehSizeField":
@@ -423,7 +423,7 @@ export const zhControls = {
     "md、sm、xs 将高度从 h-10（40px）降到 h-9（36px）与 h-8（32px）。非 md 档收紧横向内边距并使用 13px text-control 字号；bare 则完全忽略这些几何类。",
   "demo.actions.buttonDocExMotionTitle": "按压与悬停反馈",
   "demo.actions.buttonDocExMotionWhy":
-    "primary 悬停微抬并加深 shadow-pop 与缎面追光，按压时回到 active:translate-y-0 并叠加 scale-[0.975]；outline 与 field 不做抬升和追光，只靠底色/聚焦环与按压缩放。",
+    "primary 悬停微抬并加深 shadow-pop 与缎面追光，按压时回到 active:translate-y-0 并叠加 scale-[0.975]。outline（与 ghost、danger 一样）不做悬停抬升和追光，但共享 PRESS 的 active:scale-[0.975] 按压缩放；field 则没有 PRESS 缩放——只依靠 INPUT 的颜色、边框与聚焦环过渡（bare 同样不内置 PRESS）。",
   "demo.actions.switchDocWhen":
     "当开关切换后立即生效的设置（偏好、实时过滤、功能开关）时使用 Switch。如果选项属于显式点击保存/确认后才提交的表单，优先用 Checkbox——或者让 Switch 绑定到受控草稿状态随表单提交。",
   "demo.actions.switchDocConceptChecked":

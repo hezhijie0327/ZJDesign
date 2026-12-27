@@ -267,6 +267,84 @@ describe("Button doc metadata, defaults and pure data", () => {
     expect(allNotes).toContain("bare");
   });
 
+  it("pins field INPUT transitions vs stamp PRESS classes and complete ariaDisabled sheen guard from source", () => {
+    const btnSrc = fs.readFileSync("src/atoms/Button/Button.tsx", "utf8");
+    const normalizedSrc = btnSrc.replace(/\s+/g, " ");
+    // Exact source formula must keep both boolean and string ariaDisabled checks
+    expect(normalizedSrc).toContain(
+      'tracksSheen = variant === "primary" && !disabled && ariaDisabled !== true && ariaDisabled !== "true"',
+    );
+
+    // VARIANTS.field block composes INPUT/INPUT_FOCUS_WITHIN and never PRESS or active:scale
+    const fieldBranchStart = btnSrc.indexOf("field: cn(");
+    const fieldBranchEnd = btnSrc.indexOf("),", fieldBranchStart) + 2;
+    expect(fieldBranchEnd).toBeGreaterThan(fieldBranchStart);
+    const fieldBranch = btnSrc.slice(fieldBranchStart, fieldBranchEnd);
+    expect(fieldBranch).toContain("INPUT");
+    expect(fieldBranch).not.toContain("PRESS");
+    expect(fieldBranch).not.toContain("active:scale");
+
+    const renderClass = (props: Partial<ButtonProps>) => {
+      const r = render(<Button {...props}>B</Button>);
+      const clsName = r.container.querySelector("button")!.className;
+      r.unmount();
+      return clsName;
+    };
+
+    for (const variant of ["primary", "outline", "ghost", "danger"] as const) {
+      const clsName = renderClass({ variant });
+      expect(clsName, `${variant} has PRESS`).toContain("press-motion");
+      expect(clsName, `${variant} has active scale`).toContain("active:scale-[0.975]");
+    }
+
+    const fieldCls = renderClass({ variant: "field" });
+    expect(fieldCls).not.toContain("press-motion");
+    expect(fieldCls).not.toContain("active:scale");
+    expect(fieldCls).not.toContain("active:dur-press");
+    expect(fieldCls).toContain("transition-colors"); // INPUT shell transitions colors, not press scale
+    expect(fieldCls).toContain("field-optics");
+    expect(fieldCls).toContain("focus:ring-2");
+
+    const bareCls = renderClass({ variant: "bare" });
+    expect(bareCls).not.toContain("press-motion");
+    expect(bareCls).not.toContain("active:scale");
+
+    // Prose matches source truth (EN and ZH)
+    const enMotion = EN["demo.actions.buttonDocExMotionWhy"];
+    expect(enMotion).toContain("field has no PRESS scale");
+    expect(enMotion).toContain("INPUT");
+    expect(enMotion).not.toContain("wash/ring and press scale");
+    expect(enMotion).toMatch(/outline \(like ghost and danger\).*shares PRESS/);
+
+    const zhMotion = ZH["demo.actions.buttonDocExMotionWhy"];
+    expect(zhMotion).toContain("field 则没有 PRESS 缩放");
+    expect(zhMotion).toContain("INPUT");
+    expect(zhMotion).not.toContain("只靠底色/聚焦环与按压缩放");
+
+    const enSheen = EN["demo.actions.buttonDocBehSheen"];
+    expect(enSheen).toContain("ariaDisabled !== true");
+    expect(enSheen).toContain('ariaDisabled !== "true"');
+    expect(enSheen).toContain("!disabled");
+
+    const zhSheen = ZH["demo.actions.buttonDocBehSheen"];
+    expect(zhSheen).toContain('aria-disabled="true"');
+    expect(zhSheen).toContain("aria-disabled={true}");
+
+    // Both ARIA forms render as aria-disabled="true" attribute on primary button
+    const strAria = render(
+      <Button variant="primary" aria-disabled="true">
+        x
+      </Button>,
+    ).container.querySelector("button")!;
+    const boolAria = render(
+      <Button variant="primary" aria-disabled={true}>
+        x
+      </Button>,
+    ).container.querySelector("button")!;
+    expect(strAria.getAttribute("aria-disabled")).toBe("true");
+    expect(boolAria.getAttribute("aria-disabled")).toBe("true");
+  });
+
   it("is pure JSON serializable, Node-importable and has exact EN/ZH StringKey resolution", () => {
     expect(JSON.parse(JSON.stringify(buttonDocData))).toEqual(buttonDocData);
     const src = fs.readFileSync("playground/src/demos/docs/buttonDocData.ts", "utf8");
