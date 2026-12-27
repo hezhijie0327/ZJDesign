@@ -23,8 +23,37 @@ import { Check, ChevronDown, Menu, Send, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { createFields, type FieldDef } from "../workbench/controls.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
 import { formatJsxProps, formatJsxTextChild } from "../workbench/jsxCode.ts";
 import { Workbench, type WorkbenchRenderContext } from "../workbench/Workbench.tsx";
+import {
+  alertDocData,
+  clampRevealDocData,
+  collapseDocData,
+  confirmDocData,
+  drawerDocData,
+  lightboxRootDocData,
+  mobileMenuDocData,
+  modalDocData,
+  popoverDocData,
+  signInDocData,
+  statusRowDocData,
+  toastDocData,
+} from "./docs/overlayDocData.ts";
+import {
+  alertExamples,
+  clampRevealExamples,
+  collapseExamples,
+  confirmExamples,
+  drawerExamples,
+  lightboxRootExamples,
+  mobileMenuExamples,
+  modalExamples,
+  popoverExamples,
+  signInExamples,
+  statusRowExamples,
+  toastExamples,
+} from "./docs/overlayExamples.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 export interface ModalModel {
@@ -192,7 +221,7 @@ function ModalStageSpecimen({
   );
 }
 
-export function ModalDemo() {
+function ModalDemoContent() {
   const { t } = useT();
   const fields = buildModalFields(t);
   return (
@@ -216,7 +245,7 @@ export function ModalDemo() {
   );
 }
 
-export function PopoverDemo() {
+function PopoverDemoContent() {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const [openTitled, setOpenTitled] = useState(false);
@@ -276,7 +305,7 @@ export function PopoverDemo() {
   );
 }
 
-export function CollapseDemo() {
+function CollapseDemoContent() {
   const { t } = useT();
   const [open, setOpen] = useState(true);
   return (
@@ -309,7 +338,7 @@ export function CollapseDemo() {
   );
 }
 
-export function MobileMenuDemo() {
+function MobileMenuDemoContent() {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const links = [
@@ -353,7 +382,7 @@ export function MobileMenuDemo() {
   );
 }
 
-export function AlertDemo() {
+function AlertDemoContent() {
   const { t } = useT();
   const tones = ["info", "ok", "warning", "danger"] as const;
   return (
@@ -375,7 +404,7 @@ export function AlertDemo() {
   );
 }
 
-export function ToastDemo() {
+function ToastDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -394,7 +423,7 @@ export function ToastDemo() {
   );
 }
 
-export function LightboxDemo() {
+function LightboxDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -409,7 +438,7 @@ export function LightboxDemo() {
   );
 }
 
-export function ClampRevealDemo() {
+function ClampRevealDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -427,7 +456,7 @@ export function ClampRevealDemo() {
   );
 }
 
-export function DrawerDemo() {
+function DrawerDemoContent() {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   // the drawer stays mounted through its slide-out window (useExitPresence)
@@ -455,7 +484,7 @@ const STATUS_FIXTURES: Array<{ label: string; text: string; tone: StatusTone }> 
   { label: "CLIPBOARD", text: "not shared", tone: "idle" },
 ];
 
-export function StatusRowDemo() {
+function StatusRowDemoContent() {
   const { t } = useT();
   const [restarting, setRestarting] = useState(false);
   return (
@@ -505,7 +534,7 @@ export function StatusRowDemo() {
 /** The two sign-in faces share one undismissable pinned shell: the SSO
     pill and the credential form.  The demo passes onClose (a gate does
     not) so the playground can dismiss them. */
-export function SignInDemo() {
+function SignInDemoContent() {
   const { t } = useT();
   const [open, setOpen] = useState<"sso" | "password" | null>(null);
   return (
@@ -549,7 +578,7 @@ export function SignInDemo() {
 
 /** The one confirm shape: a titled modal asking one question, the cancel /
     danger-action pair. */
-export function ConfirmDemo() {
+function ConfirmDemoContent() {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   return (
@@ -571,4 +600,52 @@ export function ConfirmDemo() {
       />
     </DemoCard>
   );
+}
+
+export function ModalDemo() {
+  return <DemoDoc data={modalDocData} examples={modalExamples} playground={<ModalDemoContent />} />;
+}
+
+export function PopoverDemo() {
+  return <DemoDoc data={popoverDocData} examples={popoverExamples} playground={<PopoverDemoContent />} />;
+}
+
+export function CollapseDemo() {
+  return <DemoDoc data={collapseDocData} examples={collapseExamples} playground={<CollapseDemoContent />} />;
+}
+
+export function MobileMenuDemo() {
+  return <DemoDoc data={mobileMenuDocData} examples={mobileMenuExamples} playground={<MobileMenuDemoContent />} />;
+}
+
+export function AlertDemo() {
+  return <DemoDoc data={alertDocData} examples={alertExamples} playground={<AlertDemoContent />} />;
+}
+
+export function ToastDemo() {
+  return <DemoDoc data={toastDocData} examples={toastExamples} playground={<ToastDemoContent />} />;
+}
+
+export function LightboxDemo() {
+  return <DemoDoc data={lightboxRootDocData} examples={lightboxRootExamples} playground={<LightboxDemoContent />} />;
+}
+
+export function ClampRevealDemo() {
+  return <DemoDoc data={clampRevealDocData} examples={clampRevealExamples} playground={<ClampRevealDemoContent />} />;
+}
+
+export function DrawerDemo() {
+  return <DemoDoc data={drawerDocData} examples={drawerExamples} playground={<DrawerDemoContent />} />;
+}
+
+export function StatusRowDemo() {
+  return <DemoDoc data={statusRowDocData} examples={statusRowExamples} playground={<StatusRowDemoContent />} />;
+}
+
+export function SignInDemo() {
+  return <DemoDoc data={signInDocData} examples={signInExamples} playground={<SignInDemoContent />} />;
+}
+
+export function ConfirmDemo() {
+  return <DemoDoc data={confirmDocData} examples={confirmExamples} playground={<ConfirmDemoContent />} />;
 }
