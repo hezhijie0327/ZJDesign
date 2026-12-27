@@ -431,7 +431,7 @@ export function assertDocShellRendered(
       expect(card!.closest("[data-workbench]")).toBeNull();
       const stage = card!.querySelector(`[data-doc-example-stage="${ex.id}"]`) as HTMLElement;
       expect(stage).not.toBeNull();
-      const pre = card!.querySelector("pre") as HTMLElement;
+      const pre = card!.querySelector(":scope > [data-workbench-chrome] pre") as HTMLElement;
       expect(pre.textContent).toBe(ex.code);
       expect(pre.querySelectorAll("code span")).toHaveLength(0);
       expect(document.querySelectorAll(`[data-doc-example="${ex.id}"]`)).toHaveLength(1);
