@@ -1,7 +1,21 @@
 // Domain wordbook module: controls. Composed in en.ts — do not edit generated counts by hand; add keys here.
 export const enControls = {
   "demo.actions.button":
-    "Variants (primary / outline / ghost / danger) and the disabled state — click primary/danger to fire a toast.",
+    "All six button variants, sizes, disabled state and icon choices — click the live Stage button to count clicks; code matches props.",
+  "demo.actions.buttonSectionContent": "Content",
+  "demo.actions.buttonSectionStyle": "Variant & state",
+  "demo.actions.buttonTextLabel": "Label text",
+  "demo.actions.buttonIconLabel": "Icon",
+  "demo.actions.buttonIconNone": "None",
+  "demo.actions.buttonIconSave": "Save",
+  "demo.actions.buttonIconCamera": "Camera",
+  "demo.actions.buttonVariantLabel": "Variant",
+  "demo.actions.buttonVariantHint":
+    "bare keeps only semantic button and disabled behavior; field uses the input-trigger shell.",
+  "demo.actions.buttonSizeLabel": "Size",
+  "demo.actions.buttonClickReadout": "Clicks: {count} · Last label: {label}",
+  "demo.actions.buttonNeverClicked": "none yet",
+  "demo.actions.buttonGalleryTitle": "Variant and disabled matrix",
   "demo.actions.iconButton": "The square icon button: default, active, disabled.",
   "demo.actions.segmented": "A two-option segmented control bound to state.",
   "demo.actions.switch": "Controlled switch with its disabled pair.",

@@ -1,5 +1,8 @@
 import {
   Button,
+  type ButtonProps,
+  type ButtonSize,
+  type ButtonVariant,
   CopyButton,
   Dropdown,
   IconButton,
@@ -10,44 +13,230 @@ import {
   Switch,
   toast,
 } from "@hezhijie0327/zjdesign";
-import { cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
+import { CARD_TITLE, cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { Camera, Save, Settings } from "lucide-react";
-import { useState } from "react";
+import { Children, type ComponentType, Fragment, isValidElement, type ReactNode, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { createFields, type FieldDef } from "../workbench/controls.tsx";
+import { formatJsxProps, formatJsxTextChild, jsxExpr } from "../workbench/jsxCode.ts";
+import { Workbench, type WorkbenchRenderContext } from "../workbench/Workbench.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
+
+const BUTTON_VARIANTS: readonly ButtonVariant[] = ["primary", "outline", "ghost", "danger", "bare", "field"];
+const BUTTON_SIZES: readonly ButtonSize[] = ["md", "sm", "xs"];
+
+export type ButtonDemoIconKey = "none" | "save" | "camera";
+
+export interface ButtonDemoIconSpec {
+  Comp: ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
+  /** Explicit component identifier for snippet JSX and imports — never Function.name. */
+  componentName: string;
+  importFrom: "lucide-react";
+}
+
+export const BUTTON_DEMO_ICONS: Record<Exclude<ButtonDemoIconKey, "none">, ButtonDemoIconSpec> = {
+  save: { Comp: Save, componentName: "Save", importFrom: "lucide-react" },
+  camera: { Comp: Camera, componentName: "Camera", importFrom: "lucide-react" },
+};
+
+export interface ButtonModel {
+  label: string;
+  variant: ButtonVariant;
+  size: ButtonSize;
+  disabled: boolean;
+  iconKey: ButtonDemoIconKey;
+}
+
+export const BUTTON_DEFAULTS: ButtonModel = {
+  label: "Save changes",
+  variant: "outline",
+  size: "md",
+  disabled: false,
+  iconKey: "save",
+};
+
+/** Single pure model -> ButtonProps mapper feeding both Stage <Button {...props}/> and code. */
+export function toButtonProps(model: ButtonModel, onAction?: (label: string) => void): ButtonProps {
+  const iconSpec =
+    model.iconKey === "none"
+      ? undefined
+      : (BUTTON_DEMO_ICONS[model.iconKey as Exclude<ButtonDemoIconKey, "none">] ?? BUTTON_DEMO_ICONS.save);
+  const IconComp = iconSpec?.Comp;
+  const iconNode = IconComp ? <IconComp aria-hidden="true" className="size-4" /> : undefined;
+  const children: ReactNode =
+    iconNode !== undefined ? (
+      <>
+        {iconNode}
+        {model.label === "" ? null : ` ${model.label}`}
+      </>
+    ) : (
+      model.label
+    );
+  return {
+    variant: model.variant,
+    size: model.size,
+    disabled: model.disabled,
+    onClick: () => {
+      if (model.disabled) return;
+      onAction?.(model.label);
+    },
+    children,
+  };
+}
+
+/** Serialize resolved Button children (icon element + label string) as JSX lines and used icon metadata. */
+function buttonChildrenInfo(children: ReactNode): { code: string; icons: ButtonDemoIconSpec[] } {
+  const parts: string[] = [];
+  const icons: ButtonDemoIconSpec[] = [];
+  const visit = (node: ReactNode) => {
+    if (node === null || node === undefined || typeof node === "boolean") return;
+    if (typeof node === "string" || typeof node === "number") {
+      const text = String(node);
+      if (text.length > 0) parts.push(formatJsxTextChild(text));
+      return;
+    }
+    if (isValidElement(node)) {
+      if (node.type === Fragment) {
+        Children.forEach((node.props as { children?: ReactNode }).children, visit);
+        return;
+      }
+      const spec = Object.values(BUTTON_DEMO_ICONS).find((s) => s.Comp === node.type);
+      if (spec) {
+        if (!icons.some((s) => s.componentName === spec.componentName)) icons.push(spec);
+        const cls = (node.props as { className?: string }).className;
+        parts.push(`<${spec.componentName} aria-hidden="true"${cls ? ` className="${cls}"` : ""} />`);
+      }
+    }
+  };
+  visit(children);
+  return { code: parts.join(""), icons };
+}
+
+/** Runnable Button snippet from the same resolved ButtonProps as Stage (children + onClick + props). */
+export function buttonSnippet({ props }: WorkbenchRenderContext<ButtonModel, ButtonProps>): string {
+  const { code: childCode, icons } = buttonChildrenInfo(props.children);
+  const serializable: Record<string, unknown> = {
+    variant: props.variant,
+    size: props.size,
+    disabled: props.disabled,
+    onClick: jsxExpr('() => console.log("Button clicked")'),
+  };
+  const attrs = formatJsxProps(serializable, {
+    defaults: { variant: "outline", size: "md", disabled: false },
+    order: ["variant", "size", "disabled", "onClick"],
+  });
+  const openTag = `<Button\n${attrs}\n>`;
+  const body = childCode ? `${openTag}\n  ${childCode}\n</Button>` : `${openTag}\n</Button>`;
+  const byPackage = new Map<string, string[]>();
+  for (const icon of icons) {
+    const list = byPackage.get(icon.importFrom) ?? [];
+    if (!list.includes(icon.componentName)) list.push(icon.componentName);
+    byPackage.set(icon.importFrom, list);
+  }
+  const iconImports = [...byPackage.entries()].map(([pkg, names]) => `import { ${names.join(", ")} } from "${pkg}";`);
+  return ['import { Button } from "@hezhijie0327/zjdesign";', ...iconImports, "", body].join("\n");
+}
+
+const btnF = createFields<ButtonModel>();
+
+function buildButtonFields(t: ReturnType<typeof useT>["t"]): FieldDef<ButtonModel>[] {
+  const contentGroup = t("demo.actions.buttonSectionContent");
+  const styleGroup = t("demo.actions.buttonSectionStyle");
+  return [
+    btnF.text("label", {
+      label: t("demo.actions.buttonTextLabel"),
+      group: contentGroup,
+      span: 2,
+    }),
+    btnF.segmented("iconKey", {
+      label: t("demo.actions.buttonIconLabel"),
+      group: contentGroup,
+      span: 2,
+      options: [
+        { value: "none", label: t("demo.actions.buttonIconNone") },
+        { value: "save", label: t("demo.actions.buttonIconSave") },
+        { value: "camera", label: t("demo.actions.buttonIconCamera") },
+      ],
+    }),
+    btnF.select("variant", {
+      label: t("demo.actions.buttonVariantLabel"),
+      group: styleGroup,
+      hint: t("demo.actions.buttonVariantHint"),
+      options: BUTTON_VARIANTS.map((variant) => ({ value: variant, label: variant })),
+    }),
+    btnF.segmented("size", {
+      label: t("demo.actions.buttonSizeLabel"),
+      group: styleGroup,
+      options: BUTTON_SIZES.map((size) => ({ value: size, label: size })),
+    }),
+    btnF.boolean("disabled", {
+      label: t("button.disabled"),
+      group: styleGroup,
+    }),
+  ];
+}
 
 export function ButtonDemo() {
   const { t } = useT();
-  return (
-    <DemoCard>
-      <div className="space-y-4">
-        <DemoRow>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={() => toast(t("toast.saved"))} variant="primary">
-              <Save aria-hidden="true" className="size-4" /> {t("button.primary")}
-            </Button>
-            <Button variant="outline">{t("button.outline")}</Button>
-            <Button variant="ghost">{t("button.ghost")}</Button>
-            <Button onClick={() => toast(t("toast.failed"), "danger")} variant="danger">
-              {t("button.danger")}
-            </Button>
-          </div>
-        </DemoRow>
-        <DemoRow label={t("demo.actions.stateDisabled")}>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button disabled variant="primary">
-              {t("button.disabled")}
-            </Button>
-            <Button disabled variant="outline">
-              {t("button.disabled")}
-            </Button>
-            <Button disabled variant="ghost">
-              {t("button.disabled")}
-            </Button>
-          </div>
-        </DemoRow>
+  const [clickCount, setClickCount] = useState(0);
+  const [lastClickLabel, setLastClickLabel] = useState<string | null>(null);
+  const fields = buildButtonFields(t);
+
+  const gallery = (
+    <div className="space-y-3">
+      <p className={CARD_TITLE}>{t("demo.actions.buttonGalleryTitle")}</p>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        {BUTTON_VARIANTS.flatMap((variant) =>
+          [false, true].map((isDisabled) => (
+            <div
+              className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-field border border-line p-3"
+              key={`${variant}-${String(isDisabled)}`}
+            >
+              <Button disabled={isDisabled} size="sm" variant={variant}>
+                {variant}
+              </Button>
+              <span className="font-mono text-xs text-ink-3">
+                {isDisabled ? `${variant} · ${t("button.disabled")}` : variant}
+              </span>
+            </div>
+          )),
+        )}
       </div>
-    </DemoCard>
+    </div>
+  );
+
+  return (
+    <Workbench<ButtonModel, ButtonProps>
+      code={buttonSnippet}
+      codeFilename="Button.tsx"
+      codeLang="typescript"
+      defaults={BUTTON_DEFAULTS}
+      fields={fields}
+      gallery={gallery}
+      renderStage={({ props }) => (
+        <div className="flex min-h-32 items-center justify-center rounded-card border border-line p-6">
+          <Button {...props} />
+        </div>
+      )}
+      stageFooter={() => (
+        <p
+          className="text-center text-xs text-ink-3"
+          data-click-count={clickCount}
+          data-last-click={lastClickLabel ?? ""}
+        >
+          {t("demo.actions.buttonClickReadout", {
+            count: clickCount,
+            label: lastClickLabel ?? t("demo.actions.buttonNeverClicked"),
+          })}
+        </p>
+      )}
+      toProps={(m) =>
+        toButtonProps(m, (label) => {
+          setClickCount((n) => n + 1);
+          setLastClickLabel(label);
+        })
+      }
+    />
   );
 }
 

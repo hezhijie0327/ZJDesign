@@ -2,6 +2,8 @@ import {
   AnimatedNumber,
   Avatar,
   Badge,
+  type BadgeProps,
+  type BadgeSize,
   type BadgeTone,
   type BadgeVariant,
   ElapsedTime,
@@ -14,58 +16,165 @@ import {
   Text,
   Typewriter,
 } from "@hezhijie0327/zjdesign";
+import { CARD_TITLE } from "@hezhijie0327/zjdesign/styles";
 import { useT } from "../lib/i18n.tsx";
-import { CodeSnippet, DemoCard, DemoRow, KnobPanel, useKnobs, VariantGrid } from "./shared.tsx";
+import { createFields, type FieldDef } from "../workbench/controls.tsx";
+import { formatJsxProps, formatJsxTextChild } from "../workbench/jsxCode.ts";
+import { Workbench, type WorkbenchRenderContext } from "../workbench/Workbench.tsx";
+import { CodeSnippet, DemoCard, DemoRow, VariantGrid } from "./shared.tsx";
 
 /* ── The atoms pages: the variant-matrix standard ─────────────────────────
-   Every atom page sweeps its full variant × state space in VariantGrid
-   cells, tunes live knobs, and carries its usage snippet — the pattern the
-   element/scene pages follow. */
+   Badge leads with the Workbench studio (parameter-driven Stage, Inspector,
+   presets and runnable code); remaining atom pages keep VariantGrid matrices. */
 
 const BADGE_TONES: readonly BadgeTone[] = ["neutral", "accent", "ok", "danger", "warning"];
 const BADGE_VARIANTS: readonly BadgeVariant[] = ["soft", "solid", "outline"];
+const BADGE_SIZES: readonly BadgeSize[] = ["sm", "xs"];
+
+export interface BadgeModel {
+  text: string;
+  tone: BadgeTone;
+  variant: BadgeVariant;
+  size: BadgeSize;
+  mono: boolean;
+}
+
+export const BADGE_DEFAULTS: BadgeModel = {
+  text: "Active",
+  tone: "accent",
+  variant: "soft",
+  size: "sm",
+  mono: false,
+};
+
+/** Real Badge component defaults (Badge.tsx) — omitted in snippets only when equal. */
+const BADGE_COMPONENT_DEFAULTS: Pick<BadgeProps, "tone" | "variant" | "size" | "mono"> = {
+  tone: "neutral",
+  variant: "soft",
+  size: "sm",
+  mono: false,
+};
+
+const BADGE_SNIPPET_ORDER = ["tone", "variant", "size", "mono"] as const;
+
+/** Single pure model -> BadgeProps mapper feeding both Stage <Badge {...props}/> and code. */
+export function toBadgeProps(model: BadgeModel): BadgeProps {
+  return {
+    tone: model.tone,
+    variant: model.variant,
+    size: model.size,
+    mono: model.mono,
+    children: model.text,
+  };
+}
+
+/** Runnable Badge snippet from the same resolved BadgeProps as Stage; text children escaped safely. */
+export function badgeSnippet({ props }: WorkbenchRenderContext<BadgeModel, BadgeProps>): string {
+  const { children, ...rest } = props;
+  const attrs = formatJsxProps(rest, { defaults: BADGE_COMPONENT_DEFAULTS, order: BADGE_SNIPPET_ORDER });
+  const label = typeof children === "string" ? children : String(children ?? "");
+  const openTag = attrs ? `<Badge\n${attrs}\n>` : "<Badge>";
+  return [
+    'import { Badge } from "@hezhijie0327/zjdesign";',
+    "",
+    `${openTag}\n  ${formatJsxTextChild(label)}\n</Badge>`,
+  ].join("\n");
+}
+
+const bf = createFields<BadgeModel>();
+
+function buildBadgeFields(t: ReturnType<typeof useT>["t"]): FieldDef<BadgeModel>[] {
+  const contentGroup = t("demo.atoms.badgeSectionContent");
+  const styleGroup = t("demo.atoms.badgeSectionStyle");
+  return [
+    bf.text("text", {
+      label: t("demo.atoms.badgeTextLabel"),
+      group: contentGroup,
+      span: 2,
+    }),
+    bf.select("tone", {
+      label: t("demo.atoms.badgeToneLabel"),
+      group: styleGroup,
+      options: BADGE_TONES.map((tone) => ({ value: tone, label: tone })),
+    }),
+    bf.segmented("variant", {
+      label: t("demo.atoms.badgeVariantLabel"),
+      group: styleGroup,
+      span: 2,
+      options: BADGE_VARIANTS.map((variant) => ({ value: variant, label: variant })),
+    }),
+    bf.segmented("size", {
+      label: t("demo.atoms.badgeSizeLabel"),
+      group: styleGroup,
+      options: BADGE_SIZES.map((size) => ({ value: size, label: size })),
+    }),
+    bf.boolean("mono", {
+      label: t("demo.atoms.badgeMonoLabel"),
+      group: styleGroup,
+    }),
+  ];
+}
 
 export function BadgeDemo() {
   const { t } = useT();
-  const knobs = useKnobs({ text: "Active", dot: false });
+  const fields = buildBadgeFields(t);
+  const presets = [
+    {
+      id: "accent-soft",
+      label: t("demo.atoms.badgePresetAccentSoft"),
+      state: { tone: "accent", variant: "soft", size: "sm", mono: false },
+    },
+    {
+      id: "ok-solid-mono",
+      label: t("demo.atoms.badgePresetOkSolidMono"),
+      state: { tone: "ok", variant: "solid", size: "sm", mono: true },
+    },
+    {
+      id: "danger-outline",
+      label: t("demo.atoms.badgePresetDangerOutline"),
+      state: { tone: "danger", variant: "outline", size: "sm", mono: false },
+    },
+    {
+      id: "xs-neutral-mono",
+      label: t("demo.atoms.badgePresetXsNeutralMono"),
+      state: { tone: "neutral", variant: "soft", size: "xs", mono: true },
+    },
+  ] satisfies readonly { id: string; label: string; state: Partial<BadgeModel> }[];
+
+  const gallery = (
+    <div className="space-y-3">
+      <p className={CARD_TITLE}>{t("demo.atoms.badge.matrix")}</p>
+      <div className="space-y-2.5 rounded-card border border-line p-4">
+        {BADGE_VARIANTS.map((variant) => (
+          <div className="flex flex-wrap items-center gap-2" key={variant}>
+            <span className="w-14 shrink-0 font-mono text-xs text-ink-3">{variant}</span>
+            {BADGE_TONES.map((tone) => (
+              <Badge key={tone} tone={tone} variant={variant}>
+                {tone}
+              </Badge>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
-    <DemoCard className="space-y-6">
-      <DemoRow label={t("demo.atoms.badge.matrix")}>
-        <div className="space-y-3 overflow-x-auto">
-          {BADGE_VARIANTS.map((variant) => (
-            <div className="flex flex-wrap items-center gap-2" key={variant}>
-              <span className="w-16 font-mono text-xs text-ink-3">{variant}</span>
-              {BADGE_TONES.map((tone) => (
-                <Badge key={tone} tone={tone} variant={variant}>
-                  {tone}
-                </Badge>
-              ))}
-            </div>
-          ))}
+    <Workbench<BadgeModel, BadgeProps>
+      code={badgeSnippet}
+      codeFilename="Badge.tsx"
+      codeLang="typescript"
+      defaults={BADGE_DEFAULTS}
+      fields={fields}
+      gallery={gallery}
+      presets={presets}
+      renderStage={({ props }) => (
+        <div className="flex min-h-32 items-center justify-center rounded-card border border-line p-6">
+          <Badge {...props} />
         </div>
-      </DemoRow>
-      <DemoRow label="Knobs">
-        <KnobPanel
-          config={knobs.config}
-          onConfigChange={knobs.setConfig}
-          specs={[
-            { key: "text", label: "text", type: "text" },
-            { key: "dot", label: "dot", type: "boolean" },
-          ]}
-        />
-        <div className="mt-4">
-          <Badge tone="accent" variant="soft">
-            {knobs.bool("dot") ? "● " : ""}
-            {knobs.str("text")}
-          </Badge>
-        </div>
-      </DemoRow>
-      <DemoRow label="Usage">
-        <CodeSnippet
-          code={`import { Badge } from "@hezhijie0327/zjdesign";\n\n<Badge tone="accent" variant="soft">Active</Badge>;`}
-        />
-      </DemoRow>
-    </DemoCard>
+      )}
+      toProps={toBadgeProps}
+    />
   );
 }
 
