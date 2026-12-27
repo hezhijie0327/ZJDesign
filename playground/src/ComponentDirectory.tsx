@@ -293,8 +293,8 @@ export function ComponentDirectory() {
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {(showAllFiltered ? filteredDemos : filteredDemos.slice(0, 24)).map(({ entry, group: g }) => (
-              <SpotlightCard className="h-full p-0" key={`${g.id}/${entry.id}`}>
-                <a className="flex h-full flex-col p-5" href={`#/${g.id}/${entry.id}`}>
+              <SpotlightCard className="h-full p-0" href={`#/${g.id}/${entry.id}`} key={`${g.id}/${entry.id}`}>
+                <div className="flex h-full flex-col p-5">
                   <div className="flex items-center justify-between gap-2">
                     <code className="truncate font-mono text-xs text-accent">{entry.title}</code>
                     <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
@@ -313,7 +313,7 @@ export function ComponentDirectory() {
                       ) : null}
                     </div>
                   ) : null}
-                </a>
+                </div>
               </SpotlightCard>
             ))}
           </div>
@@ -396,7 +396,10 @@ export function ComponentDirectoryPage() {
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-2 sm:text-base">{t("landing.directoryLead")}</p>
         </div>
-        <div className="flex items-center gap-1.5 font-mono text-xs text-ink-3">
+        <div
+          className="hidden items-center gap-1.5 font-mono text-xs text-ink-3 pointer-fine:flex"
+          data-shortcut-hint=""
+        >
           <Kbd>{IS_MAC ? "⌘" : "Ctrl"}</Kbd>
           <Kbd>K</Kbd>
           <span className="ml-1">{t("search.title")}</span>

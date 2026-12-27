@@ -339,8 +339,8 @@ export function AwesomeDemo() {
           </div>
         </DemoRow>
         <DemoRow label="SpotlightCard & AgentSkillCard">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <SpotlightCard className="p-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <SpotlightCard className="p-5" href="#/tokens/fragments">
               <p className="text-sm font-medium text-ink">{t("demo.misc2.spotTitle")}</p>
               <p className="mt-1 text-xs text-ink-2">{t("demo.misc2.spotDesc")}</p>
             </SpotlightCard>

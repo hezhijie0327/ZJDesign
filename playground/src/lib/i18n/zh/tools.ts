@@ -23,9 +23,9 @@ export const zhTools = {
   "crypto.submitHint": "演示信封密码：ZJDesign。重新上锁后再解锁是即时的（bundle 缓存）。",
   // charts
   "demo.tokens.spacingNote": "——布局节奏 token（节内卡片间距 / 节间留白）",
-  "demo.tokens.phiNote": "φ 阶梯——实时计算值与相邻档位比",
+  "demo.tokens.phiNote": "字号 base–6xl 自 16px 基准按 φ^(1/3) 递增，micro–sm 为人体工学档位；圆角与时长按 φ 递增。",
   "demo.tokens.specimen": "暖纸墨金",
-  "demo.tokens.phi": "字号、圆角与时长出自同一 φ 几何（DESIGN.md §9），实时读取文档。",
+  "demo.tokens.phi": "人体工学紧凑字号与 φ 派生的展示字号、圆角、时长阶梯并列对照，实时读取计算样式（DESIGN.md §9）。",
   "demo.tokens.motionNote": "每次运行都重挂芯片（key = nonce），让入场动画重播。",
   "demo.tokens.replay": "▶ 重播",
   // virtual input

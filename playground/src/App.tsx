@@ -19,7 +19,7 @@ import {
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { type ThemeStyle, useTheme } from "@hezhijie0327/zjdesign/hooks";
 import { AppShell, PageFrame } from "@hezhijie0327/zjdesign/layout";
-import { CHIP, cn, EYEBROW, GLASS, META, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
+import { CHIP, cn, EYEBROW, META } from "@hezhijie0327/zjdesign/styles";
 import { ChevronRight, RotateCcw, Search } from "lucide-react";
 import { Component, lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from "react";
 import { ComponentDirectoryPage } from "./ComponentDirectory.tsx";
@@ -236,7 +236,11 @@ export function App() {
               >
                 <Search aria-hidden="true" className="size-4 shrink-0" />
                 <span className="hidden xl:inline">{t("search.title")}</span>
-                <span aria-hidden="true" className="hidden items-center gap-1 xl:inline-flex">
+                <span
+                  aria-hidden="true"
+                  className="hidden items-center gap-1 pointer-fine:xl:inline-flex"
+                  data-shortcut-hint=""
+                >
                   <Kbd>{IS_MAC ? "⌘" : "Ctrl"}</Kbd>
                   <Kbd>K</Kbd>
                 </span>
@@ -278,15 +282,18 @@ export function App() {
               </a>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-2">
+            <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-2">
               <span className={EYEBROW}>
                 {groupIndex(current.group.id)} · {t(current.group.nameKey)}
               </span>
-              <span className={MONO_CHIP}>{importSpecifier(current.entry.subpath)}</span>
-              <CopyButton
-                label={importSpecifier(current.entry.subpath)}
-                value={importSpecifier(current.entry.subpath)}
-              />
+              <span className="inline-flex max-w-full min-w-0 items-center rounded-full border border-line bg-surface py-0.5 ps-2.5 pe-1 font-mono text-xs text-ink-2">
+                <span className="min-w-0 truncate">{importSpecifier(current.entry.subpath)}</span>
+                <CopyButton
+                  className="size-8 shrink-0"
+                  label={t("label.copy")}
+                  value={importSpecifier(current.entry.subpath)}
+                />
+              </span>
             </div>
 
             <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
@@ -312,51 +319,48 @@ export function App() {
             ) : null}
           </header>
 
-          {/* Sticky specimen test bench: locale × theme × motion × reset */}
-          <div className="sticky top-[calc(3.5rem+0.5rem)] z-30 my-6">
+          {/* Specimen test bench: in-flow on narrow screens so it never covers
+              specimens; compact opaque strip flush under NavBar on lg+. */}
+          <div className="my-4 min-w-0 lg:sticky lg:top-14 lg:z-30 lg:my-5">
             <div
               role="toolbar"
               aria-label={t("ui.benchBarLabel")}
-              className={cn(
-                GLASS,
-                "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card px-3 py-2",
-              )}
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card border border-line bg-surface px-3 py-2 shadow-card"
             >
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <div className="flex items-center gap-2">
-                  <span className={META}>{t("landing.langLabel")}</span>
-                  <Segmented
-                    label={t("landing.langLabel")}
-                    onChange={(v) => setPref(v as "en" | "zh")}
-                    options={[
-                      { value: "en", label: "EN" },
-                      { value: "zh", label: t("ui.langZhShort") },
-                    ]}
-                    size="sm"
-                    value={lang}
-                  />
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className={META}>{t("landing.themeLabel")}</span>
-                  <Segmented
-                    label={t("landing.themeLabel")}
-                    onChange={(v) => setThemeStyle(v as ThemeStyle)}
-                    options={[
-                      { value: "light", label: t("ui.themeLight") },
-                      { value: "dark", label: t("ui.themeDark") },
-                      { value: "black", label: t("ui.themeBlack") },
-                      { value: "auto", label: t("ui.themeAuto") },
-                    ]}
-                    size="sm"
-                    value={themeStyle}
-                  />
-                </div>
+              <div className="flex min-w-0 items-center gap-2">
+                <span className={META}>{t("landing.langLabel")}</span>
+                <Segmented
+                  label={t("landing.langLabel")}
+                  onChange={(v) => setPref(v as "en" | "zh")}
+                  options={[
+                    { value: "en", label: "EN" },
+                    { value: "zh", label: t("ui.langZhShort") },
+                  ]}
+                  size="sm"
+                  value={lang}
+                />
+              </div>
+              <div className="flex min-w-0 max-w-full items-center gap-2">
+                <span className={META}>{t("landing.themeLabel")}</span>
+                <Segmented
+                  className="max-w-full flex-wrap rounded-menu"
+                  label={t("landing.themeLabel")}
+                  onChange={(v) => setThemeStyle(v as ThemeStyle)}
+                  options={[
+                    { value: "light", label: t("ui.themeLight") },
+                    { value: "dark", label: t("ui.themeDark") },
+                    { value: "black", label: t("ui.themeBlack") },
+                    { value: "auto", label: t("ui.themeAuto") },
+                  ]}
+                  size="sm"
+                  value={themeStyle}
+                />
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 text-xs text-ink-2">
+                <div className="flex items-center gap-2 text-xs whitespace-nowrap text-ink-2">
+                  <span>{t("ui.motionLabel")}</span>
                   <Switch checked={motionEnabled} label={t("ui.motionLabel")} onChange={setMotionEnabled} />
-                  <span className="hidden sm:inline">{t("ui.motionLabel")}</span>
                 </div>
                 <IconButton
                   label={t("ui.resetDemo")}

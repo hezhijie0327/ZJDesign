@@ -635,7 +635,7 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
               </div>
             </div>
             <p className="text-xs leading-relaxed text-ink-3">{t("landing.themeLocalHint")}</p>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {(["light", "dark", "black"] as const).map((tier) => (
                 <ThemeTriptychCard initialTier={tier} key={tier} />
               ))}
@@ -916,7 +916,7 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
               ]}
             />
           </section>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <AgentSkillCard
               description={t("landing.skillTokensDesc")}
               icon={<Box className="size-4" />}

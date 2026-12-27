@@ -1,5 +1,5 @@
 import { cn } from "@hezhijie0327/zjdesign/styles";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { CodeSnippet, DemoCard, DemoRow } from "./shared.tsx";
 
@@ -79,9 +79,10 @@ export function PaletteDemo() {
   );
 }
 
-/* The φ ladders (DESIGN.md §9): type, radius and durations live off the
-   same golden-ratio geometry — each row shows the token, the computed
-   value, and the step ratio to the previous rung. */
+/* Perceptual φ ladders (DESIGN.md §9): display type (base–6xl) steps by φ^(1/3)
+   from the 1rem anchor while micro–sm stay ergonomic contract tiers; radii and
+   durations step by φ. Values are read live and ratios compare like units only
+   (px against px for type, seconds against seconds for durations). */
 
 const TYPE_STEPS = [
   "micro",
@@ -99,51 +100,119 @@ const TYPE_STEPS = [
   "6xl",
 ] as const;
 const RADIUS_STEPS = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"] as const;
+/* Literal rounded-* utilities keep every @theme --radius-* rung emitted on :root
+   (Tailwind tree-shakes unused theme variables, which otherwise resolves to 0px). */
+const RADIUS_CLASSES: Record<(typeof RADIUS_STEPS)[number], string> = {
+  xs: "rounded-xs",
+  sm: "rounded-sm",
+  md: "rounded-md",
+  lg: "rounded-lg",
+  xl: "rounded-xl",
+  "2xl": "rounded-2xl",
+  "3xl": "rounded-3xl",
+  "4xl": "rounded-4xl",
+};
 const DUR_STEPS = ["press", "fast", "base", "slow", "elaborate"] as const;
+
+const PHI_GRID_TRACKS = "grid-cols-[7rem_3.75rem_2.75rem_minmax(0,1fr)] gap-x-2";
+
+function stepRatios(values: number[]): string[] {
+  return values.map((cur, i) => {
+    if (i === 0) return "base";
+    const prev = values[i - 1] ?? Number.NaN;
+    if (!Number.isFinite(prev) || !Number.isFinite(cur) || prev <= 0) return "—";
+    return `×${(cur / prev).toFixed(2)}`;
+  });
+}
+
+function durationSeconds(computed: string): number {
+  const value = Number.parseFloat(computed);
+  if (Number.isNaN(value)) return Number.NaN;
+  return computed.trim().endsWith("ms") ? value / 1000 : value;
+}
 
 export function PhiDemo() {
   const { t } = useT();
-  const [typeValues, setTypeValues] = useState<string[]>(() => TYPE_STEPS.map(() => "…"));
+  const [typeRaw, setTypeRaw] = useState<string[]>(() => TYPE_STEPS.map(() => ""));
+  const [typePx, setTypePx] = useState<number[]>(() => TYPE_STEPS.map(() => Number.NaN));
   const [radiusValues, setRadiusValues] = useState<string[]>(() => RADIUS_STEPS.map(() => "…"));
-  const [durValues, setDurValues] = useState<string[]>(() => ["fast", "base", "slow", "elaborate"].map(() => "…"));
+  const [durRaw, setDurRaw] = useState<string[]>(() => DUR_STEPS.map(() => ""));
+  const [durSeconds, setDurSeconds] = useState<number[]>(() => DUR_STEPS.map(() => Number.NaN));
   useEffect(() => {
     const style = getComputedStyle(document.documentElement);
-    setTypeValues(TYPE_STEPS.map((step) => style.getPropertyValue(`--text-${step}`).trim() || "—"));
-    setRadiusValues(RADIUS_STEPS.map((step) => style.getPropertyValue(`--radius-${step}`).trim() || "—"));
-    // resolve var() inside --dur-press via a probe's transitionDuration so every row shows seconds
+    // Probe resolves rem/var() to used px and durations through var() chains; inline
+    // !important keeps token durations readable under prefers-reduced-motion overrides.
     const probe = document.createElement("div");
     probe.style.position = "fixed";
     probe.style.visibility = "hidden";
+    probe.style.pointerEvents = "none";
     document.body.appendChild(probe);
-    const seconds = DUR_STEPS.map((step) => {
-      probe.style.transitionDuration = `var(--dur-${step})`;
-      return getComputedStyle(probe).transitionDuration || style.getPropertyValue(`--dur-${step}`).trim() || "—";
-    });
+    // Global theme/palette transitions on the probe otherwise report the
+    // start-of-transition font-size during synchronous reads.
+    probe.style.setProperty("transition-property", "none", "important");
+
+    const nextTypeRaw: string[] = [];
+    const nextTypePx: number[] = [];
+    for (const step of TYPE_STEPS) {
+      const raw = style.getPropertyValue(`--text-${step}`).trim();
+      nextTypeRaw.push(raw || "—");
+      probe.style.fontSize = raw || "";
+      const computedPx = raw ? Number.parseFloat(getComputedStyle(probe).fontSize) : Number.NaN;
+      nextTypePx.push(Number.isNaN(computedPx) ? Number.NaN : computedPx);
+    }
+    probe.style.fontSize = "";
+
+    const nextDurRaw: string[] = [];
+    const nextDurSeconds: number[] = [];
+    probe.style.setProperty("transition-property", "opacity", "important");
+    for (const step of DUR_STEPS) {
+      probe.style.setProperty("transition-duration", `var(--dur-${step})`, "important");
+      const computedDuration = getComputedStyle(probe).transitionDuration;
+      nextDurRaw.push(computedDuration || "—");
+      nextDurSeconds.push(durationSeconds(computedDuration));
+    }
     probe.remove();
-    setDurValues(seconds);
+
+    setTypeRaw(nextTypeRaw);
+    setTypePx(nextTypePx);
+    setRadiusValues(RADIUS_STEPS.map((step) => style.getPropertyValue(`--radius-${step}`).trim() || "—"));
+    setDurRaw(nextDurRaw);
+    setDurSeconds(nextDurSeconds);
   }, []);
-  const ratios = (values: string[]) =>
-    values.map((value, i) => {
-      if (i === 0) return "base";
-      const prev = Number.parseFloat(values[i - 1] ?? "");
-      const cur = Number.parseFloat(value);
-      if (Number.isNaN(prev) || Number.isNaN(cur) || prev === 0) return "—";
-      return `×${(cur / prev).toFixed(2)}`;
-    });
+
+  const typeRatios = stepRatios(typePx);
+  const durRatios = stepRatios(durSeconds);
+  const maxDur = Math.max(...durSeconds.filter((n) => Number.isFinite(n)), 0);
+
   return (
-    <DemoCard className="space-y-6">
-      <DemoRow label={`--text-* · ${t("demo.tokens.phiNote")}`}>
-        <div className="space-y-1.5">
-          {TYPE_STEPS.map((step, i) => (
-            <div className="flex items-baseline gap-4" key={step}>
-              <span className="w-24 font-mono text-xs whitespace-nowrap text-ink-3">--text-{step}</span>
-              <span className="w-14 font-mono text-xs text-ink-2">{typeValues[i]}</span>
-              <span className="w-12 font-mono text-xs text-accent">{ratios(typeValues)[i]}</span>
-              <span className="text-ink" style={{ fontSize: `var(--text-${step})` }}>
-                {t("demo.tokens.specimen")} Ag
-              </span>
-            </div>
-          ))}
+    <DemoCard className="min-w-0 space-y-6">
+      <p className="text-xs leading-relaxed text-ink-2">{t("demo.tokens.phiNote")}</p>
+      <DemoRow label="--text-*">
+        <div className={cn("grid items-baseline", PHI_GRID_TRACKS, "gap-y-2")}>
+          {TYPE_STEPS.map((step, i) => {
+            const px = typePx[i];
+            return (
+              <Fragment key={step}>
+                <span className="min-w-0 font-mono text-xs whitespace-nowrap text-ink-3">--text-{step}</span>
+                <span
+                  className="min-w-0 font-mono text-xs whitespace-nowrap tabular-nums text-ink-2"
+                  title={typeRaw[i]}
+                >
+                  {px !== undefined && Number.isFinite(px) ? `${Number(px.toFixed(2))}px` : "…"}
+                </span>
+                <span className="min-w-0 font-mono text-xs whitespace-nowrap tabular-nums text-accent">
+                  {typeRatios[i]}
+                </span>
+                <span
+                  className="min-w-0 whitespace-nowrap leading-none text-ink"
+                  style={{ fontSize: `var(--text-${step})` }}
+                  title={t("demo.tokens.specimen")}
+                >
+                  Ag
+                </span>
+              </Fragment>
+            );
+          })}
         </div>
       </DemoRow>
       <DemoRow label="--radius-*">
@@ -152,48 +221,54 @@ export function PhiDemo() {
             <div className="flex flex-col items-center gap-1.5" key={step}>
               <div
                 aria-hidden="true"
-                className="size-16 border-2 border-accent-strong/60 bg-accent-soft/40"
-                style={{ borderRadius: `var(--radius-${step})` }}
+                className={cn("size-16 border-2 border-accent-strong/60 bg-accent-soft/40", RADIUS_CLASSES[step])}
               />
-              <span className="font-mono text-xs text-ink-3">{radiusValues[i]}</span>
+              <span className="font-mono text-xs whitespace-nowrap text-ink-3">{radiusValues[i]}</span>
             </div>
           ))}
         </div>
       </DemoRow>
       <DemoRow label="--dur-* / --ease-*">
-        <div className="space-y-1.5">
-          {DUR_STEPS.map((step, i) => {
-            const sec = Number.parseFloat(durValues[i] ?? "0");
-            const pct = Number.isNaN(sec) ? 0 : Math.min(100, Math.round(sec * 140));
-            return (
-              <div className="flex items-center gap-4" key={step}>
-                <span className="w-28 font-mono text-xs text-ink-3">--dur-{step}</span>
-                <span className="w-20 font-mono text-xs text-ink-2">{durValues[i]}</span>
-                <span className="w-14 font-mono text-xs text-accent">{ratios(durValues)[i]}</span>
-                <div className="h-1.5 w-40 overflow-hidden rounded-full bg-surface-2">
-                  <div
-                    className="h-full rounded-full bg-accent-strong transition-all dur-base"
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-              </div>
-            );
-          })}
-          <p className="mt-2 font-mono text-xs text-ink-3">
-            --ease-enter cubic-bezier(0.16, 1, 0.3, 1) · --ease-exit cubic-bezier(0.4, 0, 1, 1) · --ease-spring
-            cubic-bezier(0.32, 1.28, 0.64, 1)
-          </p>
+        <div>
+          <div className={cn("grid items-center", PHI_GRID_TRACKS, "gap-y-2")}>
+            {DUR_STEPS.map((step, i) => {
+              const sec = durSeconds[i] ?? Number.NaN;
+              const pct = Number.isFinite(sec) && maxDur > 0 ? Math.round((sec / maxDur) * 100) : 0;
+              return (
+                <Fragment key={step}>
+                  <span className="min-w-0 font-mono text-xs whitespace-nowrap text-ink-3">--dur-{step}</span>
+                  <span
+                    className="min-w-0 font-mono text-xs whitespace-nowrap tabular-nums text-ink-2"
+                    title={durRaw[i]}
+                  >
+                    {Number.isFinite(sec) ? `${Math.round(sec * 1000)}ms` : "…"}
+                  </span>
+                  <span className="min-w-0 font-mono text-xs whitespace-nowrap tabular-nums text-accent">
+                    {durRatios[i]}
+                  </span>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
+                    <div className="h-full rounded-full bg-accent-strong" style={{ width: `${pct}%` }} />
+                  </div>
+                </Fragment>
+              );
+            })}
+          </div>
+          <div className="mt-3 space-y-0.5 font-mono text-xs leading-relaxed text-ink-3">
+            <p>--ease-enter cubic-bezier(0.16, 1, 0.3, 1)</p>
+            <p>--ease-exit cubic-bezier(0.4, 0, 1, 1)</p>
+            <p>--ease-spring cubic-bezier(0.32, 1.28, 0.64, 1)</p>
+          </div>
         </div>
       </DemoRow>
       <DemoRow label="Usage">
         <CodeSnippet
           lang="css"
-          code={`/* tokens.css @theme — every scale value derives from φ = 1.618 */
---dur-press: calc(var(--dur-fast) / var(--phi)); /* press */
---dur-base: 0.243s;    /* 0.15 x phi */
---radius-card: var(--radius-xl); /* 17px */
+          code={`/* tokens.css @theme — micro–sm are ergonomic tiers; base–6xl step by φ^(1/3) */
+--dur-press: calc(var(--dur-fast) / var(--phi)); /* fast / φ */
+--dur-base: 0.243s;    /* 0.15s x φ */
+--radius-card: var(--radius-xl); /* 17px — radii step by φ */
 --text-base: 1rem;     /* 16px root anchor */
---text-lg: 1.1746rem;  /* 1rem x phi^(1/3) */`}
+--text-lg: 1.1746rem;  /* base x φ^(1/3) */`}
         />
       </DemoRow>
     </DemoCard>

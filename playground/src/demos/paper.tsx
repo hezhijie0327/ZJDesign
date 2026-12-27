@@ -1,6 +1,6 @@
 import { Button, PaperSheet, Switch } from "@hezhijie0327/zjdesign";
 import { NoteRow, Tape, tapePhysics } from "@hezhijie0327/zjdesign/paper";
-import { cn, GHOST_TEXT, META } from "@hezhijie0327/zjdesign/styles";
+import { cn, GHOST_TEXT, GLASS, META } from "@hezhijie0327/zjdesign/styles";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
@@ -20,56 +20,75 @@ export function TapeDemo() {
   );
 }
 
+/* Decorative color fields live ONLY on the stage box behind each specimen;
+   figcaptions sit below the stage in normal flow so no circle ever backs text. */
+const MATERIAL_STAGE_BG = [
+  "radial-gradient(circle at 24% 32%, color-mix(in oklab, var(--accent-strong) 42%, transparent) 0 32px, transparent 33px)",
+  "radial-gradient(circle at 78% 72%, color-mix(in oklab, var(--ok) 26%, transparent) 0 40px, transparent 41px)",
+  "radial-gradient(circle at 70% 24%, color-mix(in oklab, var(--accent) 26%, transparent) 0 18px, transparent 19px)",
+  "linear-gradient(135deg, var(--bg), var(--surface-2))",
+].join(", ");
+
 export function MaterialsDemo() {
   const { t } = useT();
   const [trackOn, setTrackOn] = useState(true);
+  const [inkOn, setInkOn] = useState(true);
   return (
     <DemoCard className="space-y-6">
       <p className="text-xs text-ink-3">{t("paper.materialsNote")}</p>
-      <div
-        className="relative overflow-hidden rounded-panel border border-line p-6"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 47% 38%, color-mix(in oklab, var(--accent-strong) 55%, transparent) 0 52px, transparent 53px), radial-gradient(circle at 55% 66%, color-mix(in oklab, var(--ink-3) 30%, transparent) 0 64px, transparent 65px), radial-gradient(circle at 42% 70%, color-mix(in oklab, var(--accent) 24%, transparent) 0 30px, transparent 31px), linear-gradient(135deg, var(--bg), var(--surface-2))",
-        }}
-      >
-        <div className="grid gap-6 sm:grid-cols-3">
-          <figure className="flex flex-col items-center gap-4 pt-4">
+      <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-3">
+        <figure className="flex min-w-0 flex-col gap-3">
+          <div
+            className="relative flex min-h-44 flex-1 items-center justify-center overflow-hidden rounded-panel border border-line p-4"
+            style={{ backgroundImage: MATERIAL_STAGE_BG }}
+          >
             <PaperSheet
-              className="min-h-32 w-full max-w-56 p-5"
-              tape={{ corner: "center", className: "w-24", seed: "mat-paper" }}
+              className="relative w-full max-w-52 p-4"
+              tape={{ corner: "center", className: "w-20", seed: "mat-paper" }}
             >
               <span className="block font-serif text-base font-semibold text-ink">{t("paper.materialPaper")}</span>
               <span className="mt-1.5 block text-xs text-ink-2">
                 Opaque cotton sheet, sibling tape, contour shadow.
               </span>
             </PaperSheet>
-            <figcaption className="font-mono text-xs text-ink-3">paper — content</figcaption>
-          </figure>
+          </div>
+          <figcaption className="text-center font-mono text-xs text-ink-3">paper — content</figcaption>
+        </figure>
 
-          <figure className="flex flex-col items-center justify-center gap-4">
-            <div className="w-full max-w-60 rounded-menu border border-glass-line bg-glass p-1.5 shadow-glass backdrop-blur-glass backdrop-saturate-125">
-              <p className="px-2.5 py-1.5 text-control font-medium text-ink">{t("paper.materialGlass")}</p>
+        <figure className="flex min-w-0 flex-col gap-3">
+          <div
+            className="relative flex min-h-44 flex-1 items-center justify-center overflow-hidden rounded-panel border border-line p-4"
+            style={{ backgroundImage: MATERIAL_STAGE_BG }}
+          >
+            <div className={cn(GLASS, "w-full max-w-56 rounded-menu p-2")}>
+              <p className="px-2 py-1.5 text-control font-medium text-ink">{t("paper.materialGlass")}</p>
               <div className="space-y-0.5">
-                <div className="flex items-center justify-between rounded-field px-2.5 py-1.5 text-control text-ink transition-colors hover:bg-surface-2/60">
-                  <span>Translucent glass</span>
-                  <Switch checked={trackOn} label="Glass toggle" onChange={setTrackOn} />
+                <div className="flex items-center justify-between gap-2 rounded-field px-2 py-1.5 text-control text-ink transition-colors hover:bg-surface-2/60">
+                  <span className="text-xs">Translucent glass</span>
+                  <Switch checked={trackOn} label={t("home.samplerSwitch")} onChange={setTrackOn} />
                 </div>
-                <div className="rounded-field px-2.5 py-1.5 text-control text-ink-2">Backdrop colors blur through</div>
+                <div className="rounded-field px-2 py-1.5 text-xs text-ink-2">Backdrop colors blur through</div>
               </div>
             </div>
-            <figcaption className="font-mono text-xs text-ink-3">glass — floating chrome</figcaption>
-          </figure>
+          </div>
+          <figcaption className="text-center font-mono text-xs text-ink-3">glass — floating chrome</figcaption>
+        </figure>
 
-          <figure className="flex flex-col items-center justify-center gap-4 pt-4">
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
+        <figure className="flex min-w-0 flex-col gap-3">
+          <div
+            className="relative flex min-h-44 flex-1 items-center justify-center overflow-hidden rounded-panel border border-line p-4"
+            style={{ backgroundImage: MATERIAL_STAGE_BG }}
+          >
+            <div className="flex flex-col items-center gap-3">
               <Button variant="primary">{t("paper.materialInk")}</Button>
-              <Button variant="outline">Outline</Button>
+              <div className={cn(GLASS, "inline-flex items-center gap-2 rounded-full px-3 py-1.5")}>
+                <span className="text-xs text-ink">{t("home.samplerSwitch")}</span>
+                <Switch checked={inkOn} label={t("home.samplerSwitch")} onChange={setInkOn} />
+              </div>
             </div>
-            <span className="text-center text-xs text-ink-2">Gold stamp, dur-press compression, spring release.</span>
-            <figcaption className="font-mono text-xs text-ink-3">ink — the stamp</figcaption>
-          </figure>
-        </div>
+          </div>
+          <figcaption className="text-center font-mono text-xs text-ink-3">ink — amber action + switch</figcaption>
+        </figure>
       </div>
     </DemoCard>
   );

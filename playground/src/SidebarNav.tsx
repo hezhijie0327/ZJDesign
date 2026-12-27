@@ -176,7 +176,13 @@ export function SidebarNav({ currentRoute, variant }: SidebarNavProps) {
         })}
       </nav>
 
-      <div className={cn("rounded-card border border-line bg-surface p-3", variant === "sheet" && "mb-4")}>
+      <div
+        className={cn(
+          "hidden rounded-card border border-line bg-surface p-3 pointer-fine:block",
+          variant === "sheet" && "mb-4",
+        )}
+        data-shortcut-hints=""
+      >
         <p className={cn(EYEBROW, "mb-2")}>{t("ui.shortcutsTitle")}</p>
         <ul className="space-y-1.5 font-mono text-xs text-ink-3">
           <li className="flex items-center justify-between">

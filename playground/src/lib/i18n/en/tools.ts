@@ -23,9 +23,11 @@ export const enTools = {
     "Fixture envelope password: ZJDesign. Re-unlocking after a re-lock is instant (the bundle cache).",
   // charts
   "demo.tokens.spacingNote": "— layout rhythm tokens (cards within a section / sections apart)",
-  "demo.tokens.phiNote": "the φ ladder — live computed values and the step ratio",
+  "demo.tokens.phiNote":
+    "Type base–6xl steps by φ^(1/3) from the 16px base anchor; micro–sm are ergonomic UI tiers. Radii and durations step by φ.",
   "demo.tokens.specimen": "Warm paper",
-  "demo.tokens.phi": "Type, radius and durations off one φ geometry (DESIGN.md §9), read live from the document.",
+  "demo.tokens.phi":
+    "Ergonomic compact type tiers beside the φ-derived display, radius and duration scales, read live from computed CSS (DESIGN.md §9).",
   "demo.tokens.motionNote": "Every run re-mounts the chips (key = nonce) so the entrance animation replays.",
   "demo.tokens.replay": "▶ replay",
   // virtual input
