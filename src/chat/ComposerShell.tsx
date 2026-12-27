@@ -64,7 +64,9 @@ export function ComposerShell({
         footer
       ) : toolbar || actions || status ? (
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
-          {toolbar ? <div className="min-w-0 flex-1 basis-56">{toolbar}</div> : null}
+          {toolbar ? (
+            <div className="flex min-w-0 flex-1 basis-56 flex-row flex-wrap items-center gap-1.5">{toolbar}</div>
+          ) : null}
           {status || actions ? (
             <div className="ms-auto flex shrink-0 items-center gap-2">
               {status ? <div className="flex shrink-0 items-center">{status}</div> : null}
