@@ -4,10 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../playground/src/App.tsx";
 import * as dataModule from "../playground/src/demos/data.tsx";
 import {
+  inspectQrEncoding,
   QR_DEFAULTS,
   QR_DEMO_ICONS,
   QRCodeDemo,
   type QRModel,
+  qrIconImportLines,
   qrValueFor,
   toQrProps,
 } from "../playground/src/demos/qr-code.tsx";
@@ -66,11 +68,74 @@ function passwordInput(): HTMLInputElement {
   return group.querySelector("input") as HTMLInputElement;
 }
 
-function payloadText(): string {
+function payloadCard(): HTMLElement {
   const label = screen.getByText(EN["demo.data.qrCodePayloadLabel"]);
-  const card = label.closest("div")?.parentElement as HTMLElement;
-  return card.querySelector("pre")?.textContent ?? "";
+  return label.closest("div")?.parentElement as HTMLElement;
 }
+
+function payloadText(): string {
+  return payloadCard().querySelector("pre")?.textContent ?? "";
+}
+
+function payloadCopyButton(): HTMLButtonElement {
+  return payloadCard().querySelector("button") as HTMLButtonElement;
+}
+
+function codeCopyButton(): HTMLButtonElement {
+  const codeBox = screen.getByText("QRCode.tsx").closest("[data-workbench-chrome]") as HTMLElement;
+  return codeBox.querySelector("button") as HTMLButtonElement;
+}
+
+function inheritButtonFor(label: string): HTMLButtonElement {
+  let el: HTMLElement | null = screen.getByRole("button", { name: label });
+  while (el) {
+    const buttons = within(el).queryAllByRole("button", { name: EN["workbench.inheritColor"] });
+    if (buttons.length === 1) return buttons[0] as HTMLButtonElement;
+    el = el.parentElement;
+  }
+  throw new Error(`No inherit button found for ${label}`);
+}
+
+/** Derive actual rendered QR version independently from Stage SVG viewBox (total = matrixSize + 2*margin, matrixSize = 19 + 4v). */
+function stageRenderedVersion(margin = 3): number {
+  const svg = stageEl().querySelector("svg[role='img']") as SVGSVGElement;
+  const vb = svg.getAttribute("viewBox")!.trim().split(/\s+/).map(Number);
+  return (vb[2]! - 2 * margin - 19) / 4;
+}
+
+function footerStatusText(): string {
+  return screen.getByText(/^ECC [LMQH] · QZ \d+ · V/).textContent ?? "";
+}
+
+function importLines(): string[] {
+  return codeText()
+    .split("\n")
+    .filter((line) => line.startsWith("import "));
+}
+
+function stageBadgeFill(): string | null {
+  const g = stageEl().querySelector('svg g[color="var(--accent)"]');
+  return g?.querySelector("rect,circle")?.getAttribute("fill") ?? null;
+}
+
+const QR_IMPORT = 'import { QRCode } from "@hezhijie0327/zjdesign";';
+const DEFAULT_QR_SNIPPET = [
+  QR_IMPORT,
+  'import { Link2 } from "lucide-react";',
+  "",
+  '<div className="aspect-square w-full max-w-72">',
+  "  <QRCode",
+  '    value="https://www.zhijie.online"',
+  "    size={256}",
+  '    className="size-full"',
+  '    dotStyle="rounded"',
+  '    eyeStyle="rounded"',
+  '    icon={<Link2 color="var(--accent)" />}',
+  '    iconShape="roundedSquare"',
+  "    lightbox",
+  "  />",
+  "</div>",
+].join("\n");
 
 function codeText(): string {
   const codeBox = screen.getByText("QRCode.tsx").closest("[data-workbench-chrome]") as HTMLElement;
@@ -92,13 +157,15 @@ function customGroup(label: string): HTMLElement {
 }
 
 function pickColorSwatch(label: string, swatchName: string) {
-  fireEvent.click(screen.getByRole("button", { name: label }));
+  const trigger = screen.getByRole("button", { name: label }) as HTMLButtonElement;
+  if (trigger.getAttribute("aria-expanded") !== "true") fireEvent.click(trigger);
   const panels = [...document.querySelectorAll('[role="dialog"]')].filter(
     (el) => el.getAttribute("aria-label") === label && !el.closest("[inert]"),
   );
   const panel = panels.at(-1) as HTMLElement | undefined;
   expect(panel, `open color panel for ${label}`).toBeTruthy();
   fireEvent.click(within(panel!).getByRole("radio", { name: swatchName }));
+  if (trigger.getAttribute("aria-expanded") === "true") fireEvent.click(trigger);
 }
 
 beforeEach(() => {
@@ -192,19 +259,12 @@ describe("QR Studio Stage/gallery/lightbox and initial props/code parity", () =>
     expect(container.querySelectorAll("[data-zjs-figure]")).toHaveLength(5);
     expect(gallery.closest("[data-workbench-chrome]")).toBeNull();
 
-    expect(codeText()).toBe(
-      [
-        "<QRCode",
-        '  value={"https://www.zhijie.online"}',
-        '  dotStyle="rounded"',
-        '  eyeStyle="rounded"',
-        '  icon={<Link2 color="var(--accent)" />}',
-        '  iconShape="roundedSquare"',
-        "  lightbox",
-        "/>",
-      ].join("\n"),
-    );
-    expect(document.body.textContent).toContain("ECC H · QZ 4 · Vauto");
+    expect(codeText()).toBe(DEFAULT_QR_SNIPPET);
+    const initialV = stageRenderedVersion(3);
+    expect(initialV).toBe(4);
+    expect(footerStatusText()).toBe(`ECC H · QZ 4 · V${initialV}`);
+    expect(payloadCopyButton().disabled).toBe(false);
+    expect(codeCopyButton().disabled).toBe(false);
     expect(document.body.textContent).toContain("Rounded · Rounded · Fused");
     expect(payloadText()).toBe("https://www.zhijie.online");
     expect(stageValueProp()).toBe("https://www.zhijie.online");
@@ -236,9 +296,38 @@ describe("QR Studio Stage/gallery/lightbox and initial props/code parity", () =>
       const m = { ...QR_DEFAULTS, ...w };
       expect(() => toQrProps(m)).not.toThrow();
       expect(() => qrValueFor(m)).not.toThrow();
+      expect(() => inspectQrEncoding(m)).not.toThrow();
+      const enc = inspectQrEncoding(m);
+      expect(typeof enc.valid).toBe("boolean");
+      if (enc.valid) {
+        expect(Number.isInteger(enc.actualVersion)).toBe(true);
+        expect(enc.actualVersion!).toBeGreaterThanOrEqual(1);
+        expect(enc.actualVersion!).toBeLessThanOrEqual(40);
+        expect(enc.matrixSize).toBe(19 + 4 * enc.actualVersion!);
+      }
       expect(typeof qrValueFor(m)).toBe("string");
       expect(Number.isFinite(toQrProps(m).margin)).toBe(true);
       expect(Number.isFinite(toQrProps(m).size)).toBe(true);
+    }
+    for (const extra of [
+      { textValue: "x".repeat(20000), version: "40" },
+      { textValue: "x".repeat(20000), version: "auto" },
+      {
+        mode: "wifi" as const,
+        encryption: "WPA2/WPA3-Enterprise" as QRModel["encryption"],
+        ssid: "s".repeat(5000),
+      },
+    ]) {
+      const m: QRModel = { ...QR_DEFAULTS, ...extra };
+      expect(() => inspectQrEncoding(m)).not.toThrow();
+      expect(inspectQrEncoding(m).valid).toBe(false);
+    }
+    // Out-of-range version strings fall back to auto encode of a still-valid payload — valid stays true
+    for (const v of ["0", "99", "bad"]) {
+      const m: QRModel = { ...QR_DEFAULTS, version: v };
+      expect(() => inspectQrEncoding(m)).not.toThrow();
+      expect(inspectQrEncoding(m).valid).toBe(true);
+      expect(inspectQrEncoding(m).actualVersion).toBeGreaterThanOrEqual(1);
     }
   });
 });
@@ -257,7 +346,8 @@ describe("Text/Wi-Fi modes, state retention and Wi-Fi golden payloads", () => {
     setMode("wifi");
     expect(payloadText()).toBe("WIFI:T:WPA;S:ZJDesign;P:ZJDesign;;");
     expect(stageValueProp()).toBe("WIFI:T:WPA;S:ZJDesign;P:ZJDesign;;");
-    expect(codeText()).toContain(`  value={"WIFI:T:WPA;S:ZJDesign;P:ZJDesign;;"}`);
+    expect(codeText()).toContain('value="WIFI:T:WPA;S:ZJDesign;P:ZJDesign;;"');
+    expect(passwordInput().parentElement?.classList.contains("w-full")).toBe(true);
     fireEvent.change(textByLabel("demo.data.qrCodeWifiSsid"), { target: { value: "MyNet" } });
     fireEvent.change(passwordInput(), { target: { value: "pw-123" } });
 
@@ -393,7 +483,7 @@ describe("Eye/dot geometry, dotAuto coupling, placement/icons/corners and colors
     expect(document.body.textContent).toContain("Separate");
   });
 
-  it("couples placement to iconColor and emits icon JSX via explicit componentName/stroke metadata for all 7 icons", () => {
+  it("couples placement to iconColor and emits exact icon JSX + deduplicated imports for all 7 icons", () => {
     renderDemo();
     // Metadata contract: explicit names, import specifiers and stroke flags
     expect(Object.keys(QR_DEMO_ICONS)).toHaveLength(7);
@@ -405,28 +495,54 @@ describe("Eye/dot geometry, dotAuto coupling, placement/icons/corners and colors
     expect(QR_DEMO_ICONS.alipay.stroke).toBeFalsy();
     for (const k of ["wifi", "coffee", "link", "heart", "star"] as const) expect(QR_DEMO_ICONS[k].stroke).toBe(true);
 
-    // Center placement: all 7 icons emit icon={<Name color="..." />} without strokeWidth
+    // Import helper deduplicates names and groups by package
+    expect(qrIconImportLines([])).toEqual([]);
+    expect(
+      qrIconImportLines([
+        QR_DEMO_ICONS.link,
+        QR_DEMO_ICONS.wifi,
+        QR_DEMO_ICONS.link,
+        QR_DEMO_ICONS.wechat,
+        QR_DEMO_ICONS.alipay,
+      ]),
+    ).toEqual([
+      'import { Link2, Wifi } from "lucide-react";',
+      'import { SiWechat, SiAlipay } from "@icons-pack/react-simple-icons";',
+    ]);
+
+    // Center placement: all 7 icons emit icon={<Name color="..." />} (no strokeWidth) and only their package import
     const placementRg = screen.getByRole("radiogroup", { name: EN["demo.data.qrCodeBadgePlacement"] });
     fireEvent.click(within(placementRg).getByRole("radio", { name: EN["demo.data.qrCodePlaceCenter"] }));
     for (const key of ["wechat", "alipay", "wifi", "coffee", "link", "heart", "star"] as const) {
       const spec = QR_DEMO_ICONS[key];
       fireEvent.click(screen.getByRole("button", { name: EN[spec.labelKey] }));
-      expect(codeText()).toContain(`  icon={<${spec.componentName} color="var(--accent)" />}`);
+      expect(codeText()).toContain(`icon={<${spec.componentName} color="var(--accent)" />}`);
       expect(codeText()).not.toContain("cornerIcon");
       expect(codeText()).not.toContain("strokeWidth");
-      expect(codeText()).not.toContain("import ");
+      expect(codeText()).not.toContain(`icon="${key}"`);
+      expect(importLines()).toEqual([QR_IMPORT, `import { ${spec.componentName} } from "${spec.importFrom}";`]);
+      // Stage actually renders an icon inside center badge group
+      expect(stageEl().querySelector('svg g[color="var(--accent)"] svg')).not.toBeNull();
     }
 
-    // Corners placement: iconColor switches to paper and stroke icons get strokeWidth={3} in snippet only
+    // Corners placement: iconColor switches to paper and stroke icons get strokeWidth={3} matching toQrProps
     fireEvent.click(within(placementRg).getByRole("radio", { name: EN["demo.data.qrCodePlaceCorners"] }));
-    expect(document.querySelector("[data-workbench-chrome]")).not.toBeNull();
     expect(codeText()).toContain('cornerIcon={<Star color="var(--paper)" strokeWidth={3} />}');
+    expect(codeText()).not.toMatch(/^\s*icon=/m);
+    expect(importLines()).toEqual([QR_IMPORT, 'import { Star } from "lucide-react";']);
 
     fireEvent.click(screen.getByRole("button", { name: EN["demo.data.qrCodeIconWechat"] }));
     expect(codeText()).toContain('cornerIcon={<SiWechat color="var(--paper)" />}');
     expect(codeText()).not.toContain("strokeWidth");
+    expect(importLines()).toEqual([QR_IMPORT, 'import { SiWechat } from "@icons-pack/react-simple-icons";']);
+
     fireEvent.click(screen.getByRole("button", { name: EN["demo.data.qrCodeIconAlipay"] }));
     expect(codeText()).toContain('cornerIcon={<SiAlipay color="var(--paper)" />}');
+    expect(importLines()).toEqual([QR_IMPORT, 'import { SiAlipay } from "@icons-pack/react-simple-icons";']);
+
+    fireEvent.click(screen.getByRole("button", { name: EN["demo.data.qrCodeIconWifi"] }));
+    expect(codeText()).toContain('cornerIcon={<Wifi color="var(--paper)" strokeWidth={3} />}');
+    expect(importLines()).toEqual([QR_IMPORT, 'import { Wifi } from "lucide-react";']);
 
     // Pure mapper matches icon/cornerIcon elements and props
     const cornersProps = toQrProps({
@@ -441,14 +557,15 @@ describe("Eye/dot geometry, dotAuto coupling, placement/icons/corners and colors
     expect(noneProps.cornerIcon).toBeUndefined();
     expect(noneProps.icon).toBeUndefined();
 
-    // Placement none hides icon chips and iconColor picker
+    // Placement none hides icon chips and iconColor picker and needs zero icon imports
     fireEvent.click(within(placementRg).getByRole("radio", { name: EN["demo.data.qrCodePlaceNone"] }));
     expect(screen.queryByRole("group", { name: EN["demo.data.qrCodeIconLabel"] })).toBeNull();
     expect(screen.queryByRole("button", { name: EN["demo.data.qrCodeIconColorLabel"] })).toBeNull();
-    expect(codeText()).not.toContain("icon=");
+    expect(codeText()).not.toMatch(/^\s*(icon|cornerIcon)=/m);
+    expect(importLines()).toEqual([QR_IMPORT]);
   });
 
-  it("supports spatial corners, canonical order, presets, N/3 count and pins 0-corner behavior (deferred)", () => {
+  it("supports spatial corners, canonical order, presets and enforces 1–3 selected corners (never 0)", () => {
     renderDemo();
     fireEvent.click(screen.getByRole("button", { name: "Star" }));
     fireEvent.click(
@@ -457,51 +574,93 @@ describe("Eye/dot geometry, dotAuto coupling, placement/icons/corners and colors
       }),
     );
     const cg = customGroup(EN["demo.data.qrCodeCornerWhereLabel"]);
+    const tl = () => within(cg).getByRole("button", { name: EN["demo.data.qrCodeCornerTL"] }) as HTMLButtonElement;
+    const bl = () => within(cg).getByRole("button", { name: EN["demo.data.qrCodeCornerBL"] }) as HTMLButtonElement;
+    const tr = () => within(cg).getByRole("button", { name: EN["demo.data.qrCodeCornerTR"] }) as HTMLButtonElement;
     expect(cg.textContent).toContain("3/3");
     expect(codeText()).not.toContain("cornerPositions");
+    expect(tl().disabled).toBe(false);
+    expect(bl().disabled).toBe(false);
 
     fireEvent.click(within(cg).getByRole("button", { name: EN["demo.data.qrCodeCornerPresetTopPair"] }));
     expect(cg.textContent).toContain("2/3");
     expect(codeText()).toContain('cornerPositions={["topLeft", "topRight"]}');
+    expect(tl().disabled).toBe(false);
     expect(
       toQrProps({ ...QR_DEFAULTS, placement: "corners", cornerSelection: ["topLeft", "topRight"] }).cornerPositions,
     ).toEqual(["topLeft", "topRight"]);
 
+    // 1/3 active corner cannot be deselected via UI: tile disabled and click is a no-op
     fireEvent.click(within(cg).getByRole("button", { name: EN["demo.data.qrCodeCornerPresetOne"] }));
     expect(cg.textContent).toContain("1/3");
     expect(codeText()).toContain('cornerPositions={["topLeft"]}');
+    expect(tl().disabled).toBe(true);
+    expect(tl().getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(tl());
+    expect(cg.textContent).toContain("1/3");
+    expect(tl().getAttribute("aria-pressed")).toBe("true");
+    expect(codeText()).toContain("cornerIcon");
+    expect(codeText()).toContain('cornerPositions={["topLeft"]}');
 
-    // Canonical QRCODE_CORNER_POSITIONS ordering even when adding bottomLeft after topLeft
-    fireEvent.click(within(cg).getByRole("button", { name: EN["demo.data.qrCodeCornerBL"] }));
+    // Canonical QRCODE_CORNER_POSITIONS ordering even when adding bottomLeft after topLeft; deselect guard moves to last one
+    fireEvent.click(bl());
     expect(cg.textContent).toContain("2/3");
     expect(codeText()).toContain('cornerPositions={["topLeft", "bottomLeft"]}');
+    expect(tl().disabled).toBe(false);
+    fireEvent.click(tl());
+    expect(cg.textContent).toContain("1/3");
+    expect(bl().disabled).toBe(true);
+    expect(codeText()).toContain('cornerPositions={["bottomLeft"]}');
 
-    // Allow 0 corners (deliberately deferred): count 0/3, icon dropped, eccEffective drops to M
-    fireEvent.click(within(cg).getByRole("button", { name: EN["demo.data.qrCodeCornerTL"] }));
-    fireEvent.click(within(cg).getByRole("button", { name: EN["demo.data.qrCodeCornerBL"] }));
-    expect(cg.textContent).toContain("0/3");
-    const zeroProps = toQrProps({ ...QR_DEFAULTS, placement: "corners", cornerSelection: [] });
-    expect(zeroProps.cornerIcon).toBeUndefined();
-    expect(zeroProps.cornerPositions).toBeUndefined();
-    expect(codeText()).not.toContain("cornerIcon");
-    expect(codeText()).not.toContain("icon=");
-    expect(document.body.textContent).toContain("ECC M · QZ 4 · Vauto");
+    // Add TR back after BL -> canonical [topLeft, topRight, bottomLeft] order (TR before BL), then deselect BL -> single TR protected
+    fireEvent.click(tr());
+    expect(codeText()).toContain('cornerPositions={["topRight", "bottomLeft"]}');
+    fireEvent.click(bl());
+    expect(cg.textContent).toContain("1/3");
+    expect(tr().disabled).toBe(true);
 
-    // All three preset restores 3/3 and omits cornerPositions again
+    // All three preset restores 3/3, enables tiles and omits cornerPositions again
     fireEvent.click(within(cg).getByRole("button", { name: EN["demo.data.qrCodeCornerPresetAll"] }));
     expect(cg.textContent).toContain("3/3");
     expect(codeText()).toContain("cornerIcon");
     expect(codeText()).not.toContain("cornerPositions");
+    expect(tl().disabled).toBe(false);
+    expect(bl().disabled).toBe(false);
+    expect(tr().disabled).toBe(false);
   });
 
-  it("pins iconBadgeBg default state & non-inherit semantics and center iconShape rules (deferred fidelity)", () => {
+  it("aligns iconBadgeBg inheritance with bg on Stage and snippet and keeps explicit overrides independent", () => {
+    expect(QR_DEFAULTS.iconBadgeBg).toBeUndefined();
+    expect("iconBadgeBg" in toQrProps(QR_DEFAULTS)).toBe(false);
+
     renderDemo();
-    // Default iconBadgeBg is "var(--paper)" string, independent of bg; changing bg leaves badge on paper and emits iconBadgeBg in snippet
+    expect(screen.getByText(EN["demo.data.qrCodeBadgeBgHint"])).toBeTruthy();
+    expect(codeText()).not.toContain("iconBadgeBg");
+    expect(inheritButtonFor(EN["demo.data.qrCodeBadgeBgLabel"]).disabled).toBe(true);
+
+    // Inherited badge ground follows bg on both Stage badge fill and snippet (iconBadgeBg omitted -> component uses bg)
     pickColorSwatch(EN["demo.data.qrCodeBgLabel"], "--surface");
-    expect(codeText()).toContain('iconBadgeBg="var(--paper)"');
-    expect(document.querySelector('[data-workbench-stage] g rect[fill="var(--paper)"]')).not.toBeNull();
-    const p = toQrProps({ ...QR_DEFAULTS, bg: "var(--surface)", iconBadgeBg: "var(--paper)" });
-    expect(p.iconBadgeBg).toBe("var(--paper)");
+    expect(stageBadgeFill()).toBe("var(--surface)");
+    expect(codeText()).toContain('bg="var(--surface)"');
+    expect(codeText()).not.toContain("iconBadgeBg");
+
+    // Explicit badge color stays independent when bg changes later
+    pickColorSwatch(EN["demo.data.qrCodeBadgeBgLabel"], "--accent-soft");
+    expect(stageBadgeFill()).toBe("var(--accent-soft)");
+    expect(codeText()).toContain('iconBadgeBg="var(--accent-soft)"');
+    expect(inheritButtonFor(EN["demo.data.qrCodeBadgeBgLabel"]).disabled).toBe(false);
+    expect(toQrProps({ ...QR_DEFAULTS, iconBadgeBg: "var(--accent-soft)" }).iconBadgeBg).toBe("var(--accent-soft)");
+
+    pickColorSwatch(EN["demo.data.qrCodeBgLabel"], "--bg");
+    expect(stageBadgeFill()).toBe("var(--accent-soft)");
+    expect(codeText()).toContain('bg="var(--bg)"');
+    expect(codeText()).toContain('iconBadgeBg="var(--accent-soft)"');
+
+    // Inherit button returns to following bg on Stage and snippet
+    fireEvent.click(inheritButtonFor(EN["demo.data.qrCodeBadgeBgLabel"]));
+    expect(stageBadgeFill()).toBe("var(--bg)");
+    expect(codeText()).not.toContain("iconBadgeBg");
+    expect(inheritButtonFor(EN["demo.data.qrCodeBadgeBgLabel"]).disabled).toBe(true);
 
     // iconShape default roundedSquare is emitted; Circle is omitted (component default circle)
     fireEvent.click(
@@ -510,10 +669,10 @@ describe("Eye/dot geometry, dotAuto coupling, placement/icons/corners and colors
       }),
     );
     expect(codeText()).not.toContain("iconShape=");
-    expect(document.querySelector("[data-workbench-stage] circle")).not.toBeNull();
+    expect(stageEl().querySelector('svg g[color="var(--accent)"] > circle')).not.toBeNull();
   });
 
-  it("preserves exact swatch sets for all 5 token ColorPickers and margin/version/ecc selects with deferred V1 status", () => {
+  it("preserves token ColorPicker swatch sets and reports actual rendered version while snippet keeps forced version", () => {
     renderDemo();
     const swatchLists: Array<[string, string[]]> = [
       [EN["demo.data.qrCodeInkLabel"], ["--ink", "--accent", "--accent-hover", "--ok", "--danger", "--ink-2"]],
@@ -523,6 +682,7 @@ describe("Eye/dot geometry, dotAuto coupling, placement/icons/corners and colors
         ["--ink", "--accent", "--ok", "--chart-iris", "--chart-plum", "--danger", "--ink-2"],
       ],
       [EN["demo.data.qrCodeBgLabel"], ["--paper", "--surface", "--bg", "--accent-soft", "--surface-2"]],
+      [EN["demo.data.qrCodeBadgeBgLabel"], ["--paper", "--surface", "--bg", "--accent-soft", "--surface-2"]],
       [
         EN["demo.data.qrCodeIconColorLabel"],
         ["--accent", "--accent-strong", "--accent-contrast", "--ink", "--paper", "--ok", "--danger"],
@@ -542,23 +702,43 @@ describe("Eye/dot geometry, dotAuto coupling, placement/icons/corners and colors
 
     selectOption(EN["demo.data.qrCodeMarginLabel"], "5");
     expect(codeText()).toContain("margin={5}");
-    expect(document.body.textContent).toContain("ECC H · QZ 6 · Vauto");
+    expect(footerStatusText()).toBe(`ECC H · QZ 6 · V${stageRenderedVersion(5)}`);
+    expect(inspectQrEncoding({ ...QR_DEFAULTS, margin: "5" }).actualVersion).toBe(stageRenderedVersion(5));
 
-    // Forced V1 overflows default URL at H -> QRCode falls back to auto viewBox while status keeps requested V1 (deferred)
+    // Forced V1 overflows default URL at H -> QRCode falls back to larger auto version:
+    // footer reports ACTUAL version from matrix while snippet preserves requested version={1}
     selectOption(EN["demo.data.qrCodeVersionLabel"], "1 (21×21)");
     expect(codeText()).toContain("version={1}");
-    expect(document.body.textContent).toContain("ECC H · QZ 6 · V1");
-    const stageSvg = stageEl().querySelector("svg") as SVGSVGElement;
-    const vb = stageSvg.getAttribute("viewBox")!.trim().split(/\s+/).map(Number);
-    const pureModules = vb[2]! - 2 * 5 - 2;
-    expect(pureModules).toBeGreaterThan(21);
+    const fallbackV = stageRenderedVersion(5);
+    expect(fallbackV).toBeGreaterThan(1);
+    expect(footerStatusText()).toBe(`ECC H · QZ 6 · V${fallbackV}`);
+    expect(footerStatusText()).not.toMatch(/· V1$/);
+    const inspection = inspectQrEncoding({ ...QR_DEFAULTS, version: "1", margin: "5" });
+    expect(inspection.valid).toBe(true);
+    expect(inspection.requestedVersion).toBe(1);
+    expect(inspection.actualVersion).toBe(fallbackV);
+    expect(document.querySelector('[data-workbench-stage-error="validation"]')).toBeNull();
 
+    // Forced version that DOES fit keeps that exact version on Stage and status
+    const fitsModel: QRModel = { ...QR_DEFAULTS, textValue: "A", version: "10", margin: "5" };
+    expect(inspectQrEncoding(fitsModel).actualVersion).toBe(10);
+    expect(inspectQrEncoding(fitsModel).requestedVersion).toBe(10);
+
+    // ECC L switch uses same fallback logic and reports actual version matching viewBox
     selectOption(EN["demo.data.qrCodeEccLabel"], "L (7%)");
     expect(codeText()).toContain('ecc="L"');
-    expect(document.body.textContent).toContain("ECC L · QZ 6 · V1");
+    expect(codeText()).toContain("version={1}");
+    const vL = stageRenderedVersion(5);
+    expect(footerStatusText()).toBe(`ECC L · QZ 6 · V${vL}`);
+    expect(inspectQrEncoding({ ...QR_DEFAULTS, version: "1", margin: "5", ecc: "L" }).actualVersion).toBe(vL);
+
+    // ECC back to auto: snippet omits ecc, keeps requested version={1}, footer still actual version
     selectOption(EN["demo.data.qrCodeEccLabel"], EN["demo.data.qrCodeAuto"]);
     expect(codeText()).not.toContain("ecc=");
-    expect(document.body.textContent).toContain("ECC H · QZ 6 · V1");
+    expect(codeText()).toContain("version={1}");
+    const vAuto = stageRenderedVersion(5);
+    expect(footerStatusText()).toBe(`ECC H · QZ 6 · V${vAuto}`);
+    expect(inspectQrEncoding({ ...QR_DEFAULTS, version: "1", margin: "5", ecc: "auto" }).actualVersion).toBe(vAuto);
   });
 });
 
@@ -581,7 +761,7 @@ describe("Presets, invalid/over-capacity containment, reset and local-only secre
     expect(textByLabel("demo.data.qrCodeWifiSsid").value).toBe("ZJDesign");
     expect(payloadText()).toBe("WIFI:T:WPA;S:ZJDesign;P:ZJDesign;;");
     expect(codeText()).not.toContain('ecc="');
-    expect(document.body.textContent).toContain("ECC M · QZ 4 · Vauto");
+    expect(footerStatusText()).toBe(`ECC M · QZ 4 · V${stageRenderedVersion(3)}`);
 
     // Four gallery-look presets produce matching snippet style props and reset dirty margin to default
     const expectations: Array<{
@@ -636,21 +816,68 @@ describe("Presets, invalid/over-capacity containment, reset and local-only secre
     expect(downloadButtons().png.disabled).toBe(true);
     expect(downloadButtons().svg.disabled).toBe(true);
     expect(payloadText()).toBe(huge);
+    expect(payloadCopyButton().disabled).toBe(true);
+    expect(codeCopyButton().disabled).toBe(false);
     expect(codeText()).toContain("a".repeat(40));
+    expect(inspectQrEncoding({ ...QR_DEFAULTS, textValue: huge }).valid).toBe(false);
+    expect(inspectQrEncoding({ ...QR_DEFAULTS, textValue: huge, version: "1" }).valid).toBe(false);
     expect(window.location.hash).toBe(""); // no URL serialization at all
 
     // Recover by local Reset
     fireEvent.click(screen.getByRole("button", { name: EN["workbench.reset"] }));
     expect(stageEl().querySelectorAll('svg[role="img"]')).toHaveLength(1);
     expect(payloadText()).toBe("https://www.zhijie.online");
+    expect(payloadCopyButton().disabled).toBe(false);
     expect(downloadButtons().png.disabled).toBe(false);
 
     // Recover via preset too after another overflow
     fireEvent.change(textByLabel("demo.data.qrCodeTextLabel"), { target: { value: huge } });
     expect(downloadButtons().svg.disabled).toBe(true);
+    expect(payloadCopyButton().disabled).toBe(true);
     fireEvent.click(presetRadio(EN["demo.data.qrCodeSpecimenDotTitle"]));
     expect(stageEl().querySelectorAll('svg[role="img"]')).toHaveLength(1);
     expect(downloadButtons().svg.disabled).toBe(false);
+    expect(payloadCopyButton().disabled).toBe(false);
+  });
+
+  it("keeps adversarial invalid/over-capacity models inline on App route without route errors and recovers", async () => {
+    window.location.hash = "#/data/qr-code";
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <I18nProvider>
+        <App />
+      </I18nProvider>,
+    );
+    await screen.findByRole("heading", { level: 1, name: "QRCode" }, { timeout: 4000 });
+    await waitFor(() => expect(stageEl().querySelector('svg[role="img"]')).not.toBeNull());
+
+    // Over-capacity text overflows even auto version -> inline error, payload copy disabled, no route error boundary
+    const huge = "z".repeat(4000);
+    fireEvent.change(textByLabel("demo.data.qrCodeTextLabel"), { target: { value: huge } });
+    expect(document.querySelector('[data-workbench-stage-error="validation"]')).not.toBeNull();
+    expect(document.querySelector("[data-specimen-error]")).toBeNull();
+    expect(payloadCopyButton().disabled).toBe(true);
+    expect(payloadText()).toBe(huge);
+    expect(downloadButtons().png.disabled).toBe(true);
+
+    // Over-capacity Wi-Fi SSID also contained inline and recovers by switching back to text
+    fireEvent.change(textByLabel("demo.data.qrCodeTextLabel"), { target: { value: "https://www.zhijie.online" } });
+    expect(payloadCopyButton().disabled).toBe(false);
+    setMode("wifi");
+    fireEvent.change(textByLabel("demo.data.qrCodeWifiSsid"), { target: { value: "网".repeat(3000) } });
+    expect(document.querySelector('[data-workbench-stage-error="validation"]')).not.toBeNull();
+    expect(document.querySelector("[data-specimen-error]")).toBeNull();
+    expect(payloadCopyButton().disabled).toBe(true);
+
+    // Recover via global App reset and verify forced-version fallback renders real larger matrix on Stage
+    fireEvent.click(screen.getByRole("button", { name: EN["ui.resetDemo"] }));
+    await waitFor(() => expect(stageEl().querySelector('svg[role="img"]')).not.toBeNull());
+    selectOption(EN["demo.data.qrCodeVersionLabel"], "1 (21×21)");
+    expect(stageRenderedVersion(3)).toBeGreaterThan(1);
+    expect(footerStatusText()).toBe(`ECC H · QZ 4 · V${stageRenderedVersion(3)}`);
+    expect(payloadCopyButton().disabled).toBe(false);
+    expect(document.querySelector("[data-specimen-error]")).toBeNull();
+    expect(errorSpy).not.toHaveBeenCalled();
   });
 
   it("never writes Wi-Fi secrets to URL and supports global App demoNonce reset (including ephemeral showPassword)", async () => {

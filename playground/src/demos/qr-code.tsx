@@ -20,12 +20,13 @@ import {
 import { CARD_TITLE, CHIP_OUTLINE, CHIP_OUTLINE_ACTIVE, CHIP_OUTLINE_IDLE, cn } from "@hezhijie0327/zjdesign/styles";
 import { SiAlipay, SiWechat } from "@icons-pack/react-simple-icons";
 import { Coffee, Download, Eye, EyeOff, Heart, Link2, Star, Wifi } from "lucide-react";
-import { type ComponentType, useRef, useState } from "react";
+import { type ComponentType, isValidElement, type ReactNode, useRef, useState } from "react";
 import { encode } from "uqr";
 import type { StringKey } from "../lib/i18n/en.ts";
 import { useT } from "../lib/i18n.tsx";
 import { createFields, type FieldDef, VisualChoice } from "../workbench/controls.tsx";
 import { rasterizeSvgToPngBlob, serializeSvgForExport, triggerBlobDownload } from "../workbench/exportSvg.ts";
+import { formatJsxProps, jsxExpr } from "../workbench/jsxCode.ts";
 import { BG_SWATCHES, INK_SWATCHES, tokenSwatches } from "../workbench/swatches.ts";
 import { Workbench, type WorkbenchRenderContext } from "../workbench/Workbench.tsx";
 
@@ -119,7 +120,7 @@ export interface QRModel {
   color: string;
   bg: string;
   iconColor: string;
-  iconBadgeBg: string;
+  iconBadgeBg: string | undefined;
   iconShape: "circle" | "roundedSquare";
   ecc: QrEccSetting;
   dotStyle: QRCodeDotStyle;
@@ -152,7 +153,7 @@ export const QR_DEFAULTS: QRModel = {
   color: "var(--ink)",
   bg: "var(--paper)",
   iconColor: "var(--accent)",
-  iconBadgeBg: "var(--paper)",
+  iconBadgeBg: undefined,
   iconShape: "roundedSquare",
   ecc: "auto",
   dotStyle: "rounded",
@@ -278,13 +279,48 @@ function effectiveEcc(model: QRModel): QrEffectiveEcc {
   return hasCornersFor(model) || hasCenterIconFor(model) ? "H" : "M";
 }
 
-/** Guarded uqr capacity/encoding check (same check basis as legacy studio) — never throws. */
-function canEncodeQr(value: string, ecc: QrEffectiveEcc): boolean {
+export interface QrEncodingInspection {
+  valid: boolean;
+  ecc: QrEffectiveEcc;
+  requestedVersion?: number;
+  actualVersion?: number;
+  matrixSize?: number;
+}
+
+/**
+ * Guarded pure helper mirroring QRCode's encode behavior: try forced version (min=max)
+ * when specified, fall back to auto on overflow, and derive actual version from uqr's
+ * returned matrix size (uqr includes a 1-module border per side: size = (17 + 4v) + 2 = 19 + 4v).
+ * Never throws on capacity overflow or invalid input.
+ */
+export function inspectQrEncoding(model: QRModel): QrEncodingInspection {
+  const ecc = effectiveEcc(model);
+  const value = qrValueFor(model);
+  let requestedVersion: number | undefined;
+  if (model.version !== "auto") {
+    const n = Number(model.version);
+    if (Number.isFinite(n) && n >= 1 && n <= 40) requestedVersion = Math.floor(n);
+  }
   try {
-    encode(value, { ecc });
-    return true;
+    let result: ReturnType<typeof encode>;
+    if (requestedVersion !== undefined) {
+      try {
+        result = encode(value, { ecc, minVersion: requestedVersion, maxVersion: requestedVersion });
+      } catch {
+        result = encode(value, { ecc });
+      }
+    } else {
+      result = encode(value, { ecc });
+    }
+    return {
+      valid: true,
+      ecc,
+      requestedVersion,
+      actualVersion: (result.size - 19) / 4,
+      matrixSize: result.size,
+    };
   } catch {
-    return false;
+    return { valid: false, ecc, requestedVersion };
   }
 }
 
@@ -309,7 +345,7 @@ export function toQrProps(model: QRModel): QRCodeProps {
     eyeColor: model.eyeColor,
     eyeStyle: model.eyeStyle,
     icon: hasCenterIcon ? <IconComp color={model.iconColor} /> : undefined,
-    iconBadgeBg: model.iconBadgeBg,
+    ...(model.iconBadgeBg !== undefined ? { iconBadgeBg: model.iconBadgeBg } : {}),
     iconShape: model.iconShape,
     lightbox: true,
     margin: finiteNumber(model.margin, 3),
@@ -319,40 +355,92 @@ export function toQrProps(model: QRModel): QRCodeProps {
   };
 }
 
-/** Demo-owned snippet derived from resolved QRCodeProps plus explicit icon metadata (legacy omission rules). */
+const QR_SNIPPET_ORDER = [
+  "value",
+  "size",
+  "className",
+  "margin",
+  "bg",
+  "color",
+  "dotStyle",
+  "dotFusion",
+  "eyeStyle",
+  "eyeColor",
+  "alignmentColor",
+  "version",
+  "ecc",
+  "icon",
+  "iconBadgeBg",
+  "iconShape",
+  "cornerIcon",
+  "cornerPositions",
+  "lightbox",
+] as const;
+
+/** Import lines for used icons only, deduplicated by package using explicit metadata names. */
+export function qrIconImportLines(icons: readonly { componentName: string; importFrom: string }[]): string[] {
+  const byPackage = new Map<string, Set<string>>();
+  for (const icon of icons) {
+    let names = byPackage.get(icon.importFrom);
+    if (!names) {
+      names = new Set<string>();
+      byPackage.set(icon.importFrom, names);
+    }
+    names.add(icon.componentName);
+  }
+  return [...byPackage.entries()].map(([pkg, names]) => `import { ${[...names].join(", ")} } from "${pkg}";`);
+}
+
+/** Serialize the exact icon ReactElement props (color, strokeWidth) as JSX with explicit metadata tag name. */
+function iconPropJsxExpr(icon: ReactNode, componentName: string) {
+  const iconProps = isValidElement<{ color?: string; strokeWidth?: number | string }>(icon) ? icon.props : {};
+  const color = iconProps.color ?? "currentColor";
+  const strokeAttr = iconProps.strokeWidth !== undefined ? ` strokeWidth={${iconProps.strokeWidth}}` : "";
+  return jsxExpr(`<${componentName} color="${color}"${strokeAttr} />`);
+}
+
+/** Runnable QR snippet from the same resolved QRCodeProps as Stage, omitting only real component defaults. */
 function qrSnippet({ model, props }: WorkbenchRenderContext<QRModel, QRCodeProps>): string {
   const iconSpec = QR_DEMO_ICONS[model.iconKey] ?? QR_DEMO_ICONS.link;
-  const bg = props.bg ?? "var(--paper)";
-  const color = props.color ?? "var(--ink)";
-  const qrLines = [`  value={${JSON.stringify(props.value)}}`];
-  if (bg !== "var(--paper)") qrLines.push(`  bg="${bg}"`);
-  if (color !== "var(--ink)") qrLines.push(`  color="${color}"`);
-  if (props.margin !== undefined && props.margin !== 3) qrLines.push(`  margin={${props.margin}}`);
-  if (props.dotStyle && props.dotStyle !== "square") qrLines.push(`  dotStyle="${props.dotStyle}"`);
-  if (props.dotFusion === false) qrLines.push("  dotFusion={false}");
-  if (props.eyeStyle && props.eyeStyle !== "square") qrLines.push(`  eyeStyle="${props.eyeStyle}"`);
-  if (props.eyeColor && props.eyeColor !== "var(--accent)") qrLines.push(`  eyeColor="${props.eyeColor}"`);
-  if (props.alignmentColor !== undefined && props.alignmentColor !== "var(--ok)") {
-    qrLines.push(`  alignmentColor="${props.alignmentColor}"`);
+  const defaults = {
+    bg: "var(--paper)",
+    color: "var(--ink)",
+    margin: 3,
+    dotStyle: "square",
+    dotFusion: true,
+    eyeStyle: "square",
+    eyeColor: "var(--accent)",
+    alignmentColor: "var(--ok)",
+    iconShape: "circle",
+    lightbox: false,
+  };
+  const serializable: Record<string, unknown> = {
+    ...props,
+    icon: props.icon !== undefined ? iconPropJsxExpr(props.icon, iconSpec.componentName) : undefined,
+    cornerIcon: props.cornerIcon !== undefined ? iconPropJsxExpr(props.cornerIcon, iconSpec.componentName) : undefined,
+  };
+  const omit: string[] = [];
+  if (!props.cornerPositions || samePositions(props.cornerPositions, QRCODE_CORNER_POSITIONS)) {
+    omit.push("cornerPositions");
   }
-  if (props.version !== undefined) qrLines.push(`  version={${props.version}}`);
-  if (props.ecc !== undefined) qrLines.push(`  ecc="${props.ecc}"`);
-  if (props.cornerIcon !== undefined) {
-    const iconColor = model.iconColor;
-    const cornerIconAttrs = iconSpec.stroke ? `color="${iconColor}" strokeWidth={3}` : `color="${iconColor}"`;
-    qrLines.push(`  cornerIcon={<${iconSpec.componentName} ${cornerIconAttrs} />}`);
-    if (props.cornerPositions && !samePositions(props.cornerPositions, QRCODE_CORNER_POSITIONS)) {
-      qrLines.push(`  cornerPositions={[${props.cornerPositions.map((p) => JSON.stringify(p)).join(", ")}]}`);
-    }
-  } else if (props.icon !== undefined) {
-    qrLines.push(`  icon={<${iconSpec.componentName} color="${model.iconColor}" />}`);
-    if (props.iconBadgeBg !== undefined && props.iconBadgeBg !== bg) {
-      qrLines.push(`  iconBadgeBg="${props.iconBadgeBg}"`);
-    }
-    if (props.iconShape && props.iconShape !== "circle") qrLines.push(`  iconShape="${props.iconShape}"`);
-  }
-  if (props.lightbox) qrLines.push("  lightbox");
-  return `<QRCode\n${qrLines.join("\n")}\n/>`;
+  const attrs = formatJsxProps(serializable, { defaults, order: QR_SNIPPET_ORDER, omit });
+  const indented = attrs
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => `  ${line}`)
+    .join("\n");
+  const usesIcon = props.icon !== undefined || props.cornerIcon !== undefined;
+  const imports = [
+    'import { QRCode } from "@hezhijie0327/zjdesign";',
+    ...qrIconImportLines(usesIcon ? [iconSpec] : []),
+  ];
+  return [
+    ...imports,
+    "",
+    '<div className="aspect-square w-full max-w-72">',
+    `  <QRCode\n${indented}\n  />`,
+    "</div>",
+  ].join("\n");
 }
 
 function DotStylePreview({ dotFusion, dotStyle }: { dotFusion: boolean; dotStyle: QRCodeDotStyle }) {
@@ -487,6 +575,7 @@ function buildQrFields(
           <Input
             aria-label={passwordLabel}
             autoComplete="off"
+            className="w-full"
             disabled={pwDisabled}
             onChange={(event) => patch({ password: event.target.value })}
             suffix={
@@ -703,9 +792,11 @@ function buildQrFields(
           <div className="grid w-full max-w-56 grid-cols-2 gap-2">
             {cornerTiles.map(({ label, pos }) => {
               const active = model.cornerSelection.includes(pos);
+              const lastActive = active && model.cornerSelection.length <= 1;
               return (
                 <Button
                   aria-pressed={active}
+                  disabled={lastActive}
                   className={cn(
                     "flex min-h-11 items-center gap-2 rounded-field border px-2.5 text-left transition-colors dur-fast ease-standard",
                     active
@@ -713,13 +804,17 @@ function buildQrFields(
                       : "border-line bg-surface text-ink-2 hover:bg-surface-2 hover:text-ink",
                   )}
                   key={pos}
-                  onClick={() =>
-                    patch((prev) => ({
-                      cornerSelection: prev.cornerSelection.includes(pos)
-                        ? prev.cornerSelection.filter((p) => p !== pos)
-                        : QRCODE_CORNER_POSITIONS.filter((p) => [...prev.cornerSelection, pos].includes(p)),
-                    }))
-                  }
+                  onClick={() => {
+                    if (lastActive) return;
+                    patch((prev) => {
+                      if (prev.cornerSelection.includes(pos) && prev.cornerSelection.length <= 1) return {};
+                      return {
+                        cornerSelection: prev.cornerSelection.includes(pos)
+                          ? prev.cornerSelection.filter((p) => p !== pos)
+                          : QRCODE_CORNER_POSITIONS.filter((p) => [...prev.cornerSelection, pos].includes(p)),
+                      };
+                    });
+                  }}
                   type="button"
                   variant="bare"
                 >
@@ -776,6 +871,8 @@ function buildQrFields(
       group: brandingGroup,
       hint: t("demo.data.qrCodeBadgeBgHint"),
       swatches: BG_SWATCHES,
+      allowInherit: true,
+      inheritValue: (m) => m.bg,
       visible: (m) => m.placement === "center",
     }),
     f.color("color", {
@@ -1024,6 +1121,7 @@ export function QRCodeDemo() {
       payload={{
         label: t("demo.data.qrCodePayloadLabel"),
         text: ({ model }) => qrValueFor(model),
+        copyDisabled: ({ invalid }) => invalid,
       }}
       presets={presets}
       renderStage={({ props }) => (
@@ -1035,43 +1133,46 @@ export function QRCodeDemo() {
           <QRCode {...props} />
         </div>
       )}
-      stageFooter={({ model, props, invalid }) => (
-        <div className="text-center">
-          <p className="font-mono text-xs text-ink-3">
-            {`ECC ${effectiveEcc(model)} · QZ ${(props.margin ?? 3) + 1} · V${props.version === undefined ? "auto" : props.version}`}
-          </p>
-          <p className="mt-1.5 text-xs leading-relaxed text-ink-3">{t("demo.data.qrCodeScanHint")}</p>
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-            <Button
-              disabled={downloading !== null || invalid}
-              onClick={() => void handleDownload("png")}
-              size="sm"
-              type="button"
-              variant="primary"
-            >
-              <Download aria-hidden="true" className="size-3.5" />
-              {t("demo.data.qrCodeDownloadPng")}
-            </Button>
-            <Button
-              disabled={downloading !== null || invalid}
-              onClick={() => void handleDownload("svg")}
-              size="sm"
-              type="button"
-              variant="outline"
-            >
-              <Download aria-hidden="true" className="size-3.5" />
-              {t("demo.data.qrCodeDownloadSvg")}
-            </Button>
+      stageFooter={({ model, props, invalid }) => {
+        const inspection = inspectQrEncoding(model);
+        return (
+          <div className="text-center">
+            <p className="font-mono text-xs text-ink-3">
+              {`ECC ${inspection.ecc} · QZ ${(props.margin ?? 3) + 1} · V${inspection.actualVersion !== undefined ? inspection.actualVersion : "—"}`}
+            </p>
+            <p className="mt-1.5 text-xs leading-relaxed text-ink-3">{t("demo.data.qrCodeScanHint")}</p>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+              <Button
+                disabled={downloading !== null || invalid}
+                onClick={() => void handleDownload("png")}
+                size="sm"
+                type="button"
+                variant="primary"
+              >
+                <Download aria-hidden="true" className="size-3.5" />
+                {t("demo.data.qrCodeDownloadPng")}
+              </Button>
+              <Button
+                disabled={downloading !== null || invalid}
+                onClick={() => void handleDownload("svg")}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                <Download aria-hidden="true" className="size-3.5" />
+                {t("demo.data.qrCodeDownloadSvg")}
+              </Button>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      }}
       stageMeta={({ model }) =>
         `${t(QR_EYE_LABELS[model.eyeStyle])} · ${t(QR_DOT_LABELS[model.dotStyle])} · ${
           model.dotFusion ? t("demo.data.qrCodeFusionMerged") : t("demo.data.qrCodeFusionSeparate")
         }`
       }
       toProps={toQrProps}
-      validate={(m) => (canEncodeQr(qrValueFor(m), effectiveEcc(m)) ? undefined : t("demo.data.qrCodeInvalid"))}
+      validate={(m) => (inspectQrEncoding(m).valid ? undefined : t("demo.data.qrCodeInvalid"))}
       wrapStage={(children) => <LightboxRoot className="h-full">{children}</LightboxRoot>}
     />
   );

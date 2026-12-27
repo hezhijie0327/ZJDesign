@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../playground/src/App.tsx";
-import { BarcodeDemo } from "../playground/src/demos/barcode.tsx";
+import { BARCODE_DEFAULTS, BarcodeDemo, toBarcodeProps } from "../playground/src/demos/barcode.tsx";
 import * as dataModule from "../playground/src/demos/data.tsx";
 import * as qrModule from "../playground/src/demos/qr-code.tsx";
 import { DEMO_COMPONENTS } from "../playground/src/lib/demoComponents.ts";
@@ -58,10 +58,45 @@ function codeText(): string {
   return codeBox.querySelector("pre")?.textContent ?? "";
 }
 
-function payloadText(): string {
+function payloadCard(): HTMLElement {
   const label = screen.getByText(EN["demo.data.barcodePayloadLabel"]);
-  const card = label.closest("div")?.parentElement as HTMLElement;
-  return card.querySelector("pre")?.textContent ?? "";
+  return label.closest("div")?.parentElement as HTMLElement;
+}
+
+function payloadText(): string {
+  return payloadCard().querySelector("pre")?.textContent ?? "";
+}
+
+function payloadCopyButton(): HTMLButtonElement {
+  return payloadCard().querySelector("button") as HTMLButtonElement;
+}
+
+function codeCopyButton(): HTMLButtonElement {
+  const codeBox = screen.getByText("Barcode.tsx").closest("[data-workbench-chrome]") as HTMLElement;
+  return codeBox.querySelector("button") as HTMLButtonElement;
+}
+
+const DEFAULT_BARCODE_SNIPPET = [
+  'import { Barcode } from "@hezhijie0327/zjdesign";',
+  "",
+  '<div className="w-full">',
+  "  <Barcode",
+  '    value="ZJDesign-2026"',
+  '    className="w-full"',
+  "    showText",
+  "    lightbox",
+  "  />",
+  "</div>",
+].join("\n");
+
+function inheritButtonFor(label: string): HTMLButtonElement {
+  let el: HTMLElement | null = screen.getByRole("button", { name: label });
+  while (el) {
+    const buttons = within(el).queryAllByRole("button", { name: EN["workbench.inheritColor"] });
+    if (buttons.length === 1) return buttons[0] as HTMLButtonElement;
+    el = el.parentElement;
+  }
+  throw new Error(`No inherit button found for ${label}`);
 }
 
 function downloadButtons() {
@@ -71,14 +106,15 @@ function downloadButtons() {
 }
 
 function pickColorSwatch(label: string, swatchName: string) {
-  const trigger = screen.getByRole("button", { name: label });
-  fireEvent.click(trigger);
+  const trigger = screen.getByRole("button", { name: label }) as HTMLButtonElement;
+  if (trigger.getAttribute("aria-expanded") !== "true") fireEvent.click(trigger);
   const panels = [...document.querySelectorAll('[role="dialog"]')].filter(
     (el) => el.getAttribute("aria-label") === label && !el.closest("[inert]"),
   );
   const panel = panels.at(-1) as HTMLElement | undefined;
   expect(panel, `open color panel for ${label}`).toBeTruthy();
   fireEvent.click(within(panel!).getByRole("radio", { name: swatchName }));
+  if (trigger.getAttribute("aria-expanded") === "true") fireEvent.click(trigger);
 }
 
 beforeEach(() => {
@@ -176,7 +212,7 @@ describe("Barcode Workbench studio behavior", () => {
     expect(inspector.querySelectorAll("[data-zjs-figure]")).toHaveLength(0);
     expect(container.querySelectorAll("[data-zjs-figure]")).toHaveLength(5);
 
-    expect(codeText()).toBe('<Barcode\n  value={"ZJDesign-2026"}\n  showText\n  lightbox\n/>');
+    expect(codeText()).toBe(DEFAULT_BARCODE_SNIPPET);
     expect(payloadText()).toBe("ZJDesign-2026");
     const { png, svg } = downloadButtons();
     expect(png.disabled).toBe(false);
@@ -237,13 +273,17 @@ describe("Barcode Workbench studio behavior", () => {
     expect(document.body.textContent).toContain("Code 128 · QZ 12 · 4px");
 
     fireEvent.click(screen.getByRole("button", { name: EN["workbench.reset"] }));
-    expect(codeText()).toBe('<Barcode\n  value={"ZJDesign-2026"}\n  showText\n  lightbox\n/>');
+    expect(codeText()).toBe(DEFAULT_BARCODE_SNIPPET);
   });
 
-  it("keeps conditional guardColor visibility, state retention and deferred textColor behavior unchanged", () => {
+  it("keeps conditional guardColor visibility and aligns inherited vs explicit textColor across Stage and snippet", () => {
+    expect(BARCODE_DEFAULTS.textColor).toBeUndefined();
+    expect("textColor" in toBarcodeProps(BARCODE_DEFAULTS)).toBe(false);
+
     renderDemo();
     const guardLabel = EN["demo.data.barcodeGuardColorLabel"];
     const textLabel = EN["demo.data.barcodeTextColorLabel"];
+    const inkLabel = EN["demo.data.barcodeInkLabel"];
     expect(screen.queryByRole("button", { name: guardLabel })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "EAN-13" }));
@@ -259,53 +299,93 @@ describe("Barcode Workbench studio behavior", () => {
     fireEvent.click(screen.getByRole("button", { name: "EAN-13" }));
     expect(screen.getByRole("button", { name: guardLabel }).textContent).toContain("--danger");
 
-    // Deferred fidelity (next commit): textColor state stays "var(--ink)" so Stage passes textColor="var(--ink)"
-    // while legacy snippet omits textColor when equal to "var(--ink)". Both derive from props in this commit.
-    pickColorSwatch(EN["demo.data.barcodeInkLabel"], "--accent");
-    const stageText = document.querySelector("[data-workbench-stage] svg text") as SVGTextElement;
-    expect(stageText.getAttribute("fill")).toBe("var(--ink)");
+    // Inherited textColor (undefined): Stage text fill follows bar ink AND snippet omits textColor
+    const stageTextFill = () => document.querySelector("[data-workbench-stage] svg text")?.getAttribute("fill");
+    expect(stageTextFill()).toBe("var(--ink)");
+    expect(inheritButtonFor(textLabel).disabled).toBe(true);
+
+    pickColorSwatch(inkLabel, "--accent");
+    expect(stageTextFill()).toBe("var(--accent)");
     expect(codeText()).toContain('color="var(--accent)"');
     expect(codeText()).not.toContain("textColor");
+    expect(toBarcodeProps({ ...BARCODE_DEFAULTS, color: "var(--accent)" }).textColor).toBeUndefined();
 
-    // Also pin className="w-full" on Stage props while legacy snippet omits className/imports (fidelity commit)
-    expect(codeText()).not.toContain("className=");
-    expect(codeText()).not.toContain("import ");
-    expect(screen.getByRole("button", { name: textLabel }).textContent).toBeTruthy();
+    // Explicit override stays independent of later bar ink changes on both Stage and snippet
+    pickColorSwatch(textLabel, "--ok");
+    expect(stageTextFill()).toBe("var(--ok)");
+    expect(codeText()).toContain('color="var(--accent)"');
+    expect(codeText()).toContain('textColor="var(--ok)"');
+    expect(inheritButtonFor(textLabel).disabled).toBe(false);
+
+    pickColorSwatch(inkLabel, "--danger");
+    expect(stageTextFill()).toBe("var(--ok)");
+    expect(codeText()).toContain('color="var(--danger)"');
+    expect(codeText()).toContain('textColor="var(--ok)"');
+
+    // Returning to inherit re-links text ink to bar color in Stage and omits textColor in snippet
+    fireEvent.click(inheritButtonFor(textLabel));
+    expect(stageTextFill()).toBe("var(--danger)");
+    expect(codeText()).toContain('color="var(--danger)"');
+    expect(codeText()).not.toContain("textColor");
+
+    // Runnable snippet imports Barcode and carries Stage sizing class + lightbox
+    expect(codeText()).toContain('import { Barcode } from "@hezhijie0327/zjdesign";');
+    expect(codeText()).toContain('className="w-full"');
+    expect(codeText()).toContain("lightbox");
+    expect(codeText()).toContain("<Barcode");
   });
 
   it("handles invalid empty/non-ASCII/Code39 alphabet/EAN length+check digit without route errors and recovers", () => {
     const { container } = renderDemo();
-    const cases: Array<{ format: BarcodeFormat; bad: string }> = [
-      { format: "code128", bad: "" },
-      { format: "code128", bad: "中文" },
-      { format: "code39", bad: "#" },
-      { format: "ean13", bad: "12345" },
-      { format: "ean13", bad: "5901234123458" },
+    const cases: Array<{ format: BarcodeFormat; bad: string; specific: string }> = [
+      { format: "code128", bad: "", specific: "must not be empty" },
+      { format: "code128", bad: "中文", specific: "ASCII characters only" },
+      { format: "code39", bad: "#", specific: 'cannot encode "#"' },
+      { format: "ean13", bad: "12a45", specific: "accepts digits only" },
+      { format: "ean13", bad: "12345", specific: "expects 12 or 13 digits" },
+      { format: "ean8", bad: "96385075", specific: "check digit should be" },
+      { format: "upca", bad: "036000291453", specific: "check digit should be" },
+      { format: "ean13", bad: "5901234123458", specific: "check digit should be 7" },
     ];
 
-    for (const { format, bad } of cases) {
+    for (const { format, bad, specific } of cases) {
       fireEvent.click(screen.getByRole("button", { name: FORMAT_LABELS[format] }));
       fireEvent.change(valueInput(), { target: { value: bad } });
       expect(valueInput().getAttribute("aria-invalid")).toBe("true");
       expect(document.querySelector("[data-workbench-stage] svg[role='img']")).toBeNull();
       const stageBox = container.querySelector('[data-workbench-stage-error="validation"]');
+      let rawEncoderMessage = "";
+      try {
+        encodeBarcode(format, bad);
+      } catch (err) {
+        rawEncoderMessage = err instanceof Error ? err.message.replace("Barcode: ", "") : "";
+      }
+      expect(rawEncoderMessage).toBeTruthy();
       expect(stageBox?.textContent).toContain(EN["demo.data.barcodeInvalid"]);
+      expect(stageBox?.textContent).toContain(specific);
+      expect(stageBox?.textContent).toContain(rawEncoderMessage);
+      // Sanitized single-line reason — never a stack trace
+      expect(stageBox?.textContent).not.toContain("\n");
+      expect(stageBox?.textContent).not.toContain("    at ");
       expect(document.querySelector("[data-specimen-error]")).toBeNull();
       expect(downloadButtons().png.disabled).toBe(true);
       expect(downloadButtons().svg.disabled).toBe(true);
       expect(valueInput().isConnected).toBe(true);
       expect(codeText()).toContain("<Barcode");
-      // Invalid payload preview retains the entered text like before
+      // Invalid payload preview retains raw text for diagnosis, but payload copy is disabled; code copy stays enabled
       expect(payloadText()).toBe(bad);
+      expect(payloadCopyButton().disabled).toBe(true);
+      expect(codeCopyButton().disabled).toBe(false);
     }
 
-    // Recovery by editing value
+    // Recovery by editing value re-enables payload copy
     fireEvent.change(valueInput(), { target: { value: "590123412345" } });
     expect(valueInput().getAttribute("aria-invalid")).toBeNull();
     expect(payloadText()).toBe("5901234123457"); // 12 digits synthesizes valid check digit 7
-    expect(codeText()).toContain('value={"590123412345"}');
+    expect(codeText()).toContain('value="590123412345"');
     expect(document.querySelector("[data-workbench-stage] svg text")?.textContent).toBe("5901234123457");
     expect(downloadButtons().png.disabled).toBe(false);
+    expect(payloadCopyButton().disabled).toBe(false);
 
     // Recovery by format switch (known-valid default)
     fireEvent.click(screen.getByRole("button", { name: "Code 39" }));
@@ -347,7 +427,7 @@ describe("Barcode Workbench studio behavior", () => {
     expect(localReset.disabled).toBe(false);
     fireEvent.click(localReset);
     expect(valueInput().value).toBe("ZJDesign-2026");
-    expect(codeText()).toBe('<Barcode\n  value={"ZJDesign-2026"}\n  showText\n  lightbox\n/>');
+    expect(codeText()).toBe(DEFAULT_BARCODE_SNIPPET);
     expect(localReset.disabled).toBe(true);
   });
 
@@ -441,16 +521,36 @@ describe("Barcode Workbench studio behavior", () => {
     await screen.findByRole("heading", { level: 1, name: "Barcode" }, { timeout: 4000 });
     await waitFor(() => expect(document.querySelector("[data-workbench-stage] svg[role='img']")).not.toBeNull());
 
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     fireEvent.change(valueInput(), { target: { value: "" } });
     expect(document.querySelector("[data-workbench-stage] svg[role='img']")).toBeNull();
     expect(document.querySelector('[data-workbench-stage-error="validation"]')).not.toBeNull();
     expect(document.querySelector("[data-specimen-error]")).toBeNull();
     expect(downloadButtons().png.disabled).toBe(true);
+    expect(payloadCopyButton().disabled).toBe(true);
+
+    // Adversarial payloads per format stay inside inline validation, never route boundary
+    fireEvent.change(valueInput(), { target: { value: "中文" } });
+    expect(document.querySelector('[data-workbench-stage-error="validation"]')).not.toBeNull();
+    expect(payloadCopyButton().disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "EAN-13" }));
+    for (const bad of ["99999999999999999999", "abc", "12\n34"]) {
+      fireEvent.change(valueInput(), { target: { value: bad } });
+      expect(document.querySelector('[data-workbench-stage-error="validation"]')).not.toBeNull();
+      expect(document.querySelector("[data-specimen-error]")).toBeNull();
+      expect(payloadCopyButton().disabled).toBe(true);
+    }
+    fireEvent.change(valueInput(), { target: { value: "5901234123458" } });
+    expect(document.querySelector('[data-workbench-stage-error="validation"]')?.textContent).toContain(
+      "check digit should be 7",
+    );
 
     fireEvent.click(screen.getByRole("button", { name: EN["ui.resetDemo"] }));
     await waitFor(() => expect(valueInput().value).toBe("ZJDesign-2026"));
     expect(document.querySelector("[data-workbench-stage] svg[role='img']")).not.toBeNull();
     expect(downloadButtons().png.disabled).toBe(false);
+    expect(payloadCopyButton().disabled).toBe(false);
+    expect(errorSpy).not.toHaveBeenCalled();
   });
 });
 

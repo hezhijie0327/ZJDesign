@@ -505,6 +505,57 @@ describe("Workbench presets, local reset, Stage/code contract and recovery", () 
     expect(screen.getByText("Recovered")).toBeTruthy();
   });
 
+  it("supports optional payload copyDisabled without hiding raw payload or disabling code CopyButton", () => {
+    renderWb(
+      <Workbench
+        {...baseProps({
+          validate: (m) => (m.label === "BAD" ? "Invalid label" : undefined),
+          payload: {
+            label: "Payload",
+            text: ({ model }) => `raw:${model.label}`,
+            copyDisabled: ({ invalid }) => invalid,
+          },
+        })}
+      />,
+    );
+    const payloadCard = () => screen.getByText(/^raw:/).parentElement as HTMLElement;
+    const payloadCopy = () => within(payloadCard()).getByRole("button") as HTMLButtonElement;
+    const codeCopy = () => {
+      const pre = document.querySelector("pre") as HTMLElement;
+      return within(pre.closest("[data-workbench-chrome]") as HTMLElement).getByRole("button") as HTMLButtonElement;
+    };
+
+    expect(screen.getByText("raw:Active")).toBeTruthy();
+    expect(payloadCopy().disabled).toBe(false);
+    expect(codeCopy().disabled).toBe(false);
+
+    fireEvent.change(screen.getByLabelText("Label"), { target: { value: "BAD" } });
+    expect(document.querySelector('[data-workbench-stage-error="validation"]')?.textContent).toContain("Invalid label");
+    // Raw invalid payload text stays visible for diagnosis, but its copy button is disabled
+    expect(screen.getByText("raw:BAD")).toBeTruthy();
+    expect(payloadCopy().disabled).toBe(true);
+    // Generated code copy stays enabled
+    expect(codeCopy().disabled).toBe(false);
+
+    fireEvent.change(screen.getByLabelText("Label"), { target: { value: "Recovered" } });
+    expect(payloadCopy().disabled).toBe(false);
+    expect(screen.getByText("raw:Recovered")).toBeTruthy();
+  });
+
+  it("defaults payload CopyButton to enabled when payload.copyDisabled is omitted", () => {
+    renderWb(
+      <Workbench
+        {...baseProps({
+          validate: (m) => (m.label === "BAD" ? "Invalid label" : undefined),
+          payload: { label: "Payload", text: ({ model }) => `raw:${model.label}` },
+        })}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("Label"), { target: { value: "BAD" } });
+    const payloadCard = screen.getByText("raw:BAD").parentElement as HTMLElement;
+    expect((within(payloadCard).getByRole("button") as HTMLButtonElement).disabled).toBe(false);
+  });
+
   it("catches unexpected Stage render errors in an inner boundary and recovers on edit or Reset", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const wideFields = fixtureFields().map((fd) =>

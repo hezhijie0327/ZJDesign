@@ -21,6 +21,7 @@ import {
   serializeSvgForExport,
   triggerBlobDownload,
 } from "../workbench/exportSvg.ts";
+import { formatJsxProps } from "../workbench/jsxCode.ts";
 import { BG_SWATCHES, INK_SWATCHES } from "../workbench/swatches.ts";
 import { Workbench, type WorkbenchRenderContext } from "../workbench/Workbench.tsx";
 
@@ -32,7 +33,7 @@ export interface BarcodeModel {
   color: string;
   bg: string;
   guardColor: string;
-  textColor: string;
+  textColor: string | undefined;
   moduleWidth: string;
   height: string;
   extraMargin: string;
@@ -46,7 +47,7 @@ export const BARCODE_DEFAULTS: BarcodeModel = {
   color: "var(--ink)",
   bg: "var(--paper)",
   guardColor: "var(--accent)",
-  textColor: "var(--ink)",
+  textColor: undefined,
   moduleWidth: "2",
   height: "64",
   extraMargin: "0",
@@ -105,6 +106,18 @@ interface BarcodeInspection {
   valid: boolean;
   baseQuietZone: number;
   humanText: string;
+  reason?: string;
+}
+
+/** Sanitize encoder message into one line (never a stack trace) for inline diagnostics. */
+function singleLineEncoderReason(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err);
+  return raw
+    .replace("Barcode: ", "")
+    .replace(/[\r\n]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 140);
 }
 
 /** Guarded encoder probe shared by validate/toProps/code/payload — never throws. */
@@ -112,11 +125,12 @@ function inspectBarcode(format: BarcodeFormat, value: string): BarcodeInspection
   try {
     const symbol = encodeBarcode(format, value);
     return { valid: true, baseQuietZone: symbol.quietZone, humanText: symbol.text };
-  } catch {
+  } catch (err) {
     return {
       valid: false,
       baseQuietZone: FALLBACK_QUIET_ZONES[format] ?? 10,
       humanText: typeof value === "string" ? value : "",
+      reason: singleLineEncoderReason(err),
     };
   }
 }
@@ -141,34 +155,59 @@ export function toBarcodeProps(model: BarcodeModel): BarcodeProps {
     margin: info.baseQuietZone + finiteNumber(model.extraMargin, 0),
     moduleWidth: finiteNumber(model.moduleWidth, 2),
     showText: model.showText,
-    textColor: model.textColor,
+    ...(model.textColor !== undefined ? { textColor: model.textColor } : {}),
     value: model.value,
   };
 }
 
-/** Demo-owned snippet derived from the resolved BarcodeProps (same object spread on Stage). */
+const BARCODE_SNIPPET_ORDER = [
+  "value",
+  "format",
+  "className",
+  "moduleWidth",
+  "height",
+  "margin",
+  "barStyle",
+  "color",
+  "bg",
+  "guardColor",
+  "showText",
+  "textColor",
+  "lightbox",
+] as const;
+
+/** Demo-owned runnable snippet derived from the resolved BarcodeProps (omits only true component defaults). */
 function barcodeSnippet({ props }: WorkbenchRenderContext<BarcodeModel, BarcodeProps>): string {
   const format = props.format ?? "code128";
   const info = inspectBarcode(format, props.value);
-  const lines: string[] = [`  value={${JSON.stringify(props.value)}}`];
-  if (format !== "code128") lines.push(`  format="${format}"`);
-  const moduleWidth = props.moduleWidth ?? 2;
-  if (moduleWidth !== 2) lines.push(`  moduleWidth={${moduleWidth}}`);
-  const height = props.height ?? 64;
-  if (height !== 64) lines.push(`  height={${height}}`);
-  if (props.margin !== undefined && props.margin !== info.baseQuietZone) lines.push(`  margin={${props.margin}}`);
-  if (props.barStyle && props.barStyle !== "square") lines.push(`  barStyle="${props.barStyle}"`);
-  if (props.color && props.color !== "var(--ink)") lines.push(`  color="${props.color}"`);
-  if (props.bg && props.bg !== "var(--paper)") lines.push(`  bg="${props.bg}"`);
-  if (formatHasGuards(format) && props.guardColor && props.guardColor !== "var(--accent)") {
-    lines.push(`  guardColor="${props.guardColor}"`);
-  }
-  if (props.showText) lines.push("  showText");
-  if (props.showText && props.textColor && props.textColor !== "var(--ink)") {
-    lines.push(`  textColor="${props.textColor}"`);
-  }
-  if (props.lightbox) lines.push("  lightbox");
-  return `<Barcode\n${lines.join("\n")}\n/>`;
+  const defaults = {
+    format: "code128",
+    moduleWidth: 2,
+    height: 64,
+    margin: info.baseQuietZone,
+    barStyle: "square",
+    color: "var(--ink)",
+    bg: "var(--paper)",
+    guardColor: "var(--accent)",
+    showText: false,
+  };
+  const attrs = formatJsxProps(props, {
+    defaults,
+    order: BARCODE_SNIPPET_ORDER,
+    omit: formatHasGuards(format) ? [] : ["guardColor"],
+  });
+  const indented = attrs
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => `  ${line}`)
+    .join("\n");
+  return [
+    'import { Barcode } from "@hezhijie0327/zjdesign";',
+    "",
+    '<div className="w-full">',
+    `  <Barcode\n${indented}\n  />`,
+    "</div>",
+  ].join("\n");
 }
 
 function BarcodeThumb({
@@ -273,6 +312,8 @@ function buildBarcodeFields(t: ReturnType<typeof useT>["t"]): FieldDef<BarcodeMo
       label: t("demo.data.barcodeTextColorLabel"),
       group: t("demo.data.barcodeSectionColor"),
       swatches: INK_SWATCHES,
+      allowInherit: true,
+      inheritValue: (m) => m.color,
       visible: (m) => m.showText,
     }),
     f.select("moduleWidth", {
@@ -422,6 +463,7 @@ export function BarcodeDemo() {
       payload={{
         label: t("demo.data.barcodePayloadLabel"),
         text: ({ model }) => inspectBarcode(model.format, model.value).humanText,
+        copyDisabled: ({ invalid }) => invalid,
       }}
       presets={presets}
       renderStage={({ props }) => (
@@ -466,7 +508,10 @@ export function BarcodeDemo() {
       )}
       stageMeta={({ model }) => `${BARCODE_DEMO_LABELS[model.format]} · ${t(BARCODE_BAR_STYLE_LABELS[model.barStyle])}`}
       toProps={toBarcodeProps}
-      validate={(m) => (inspectBarcode(m.format, m.value).valid ? undefined : t("demo.data.barcodeInvalid"))}
+      validate={(m) => {
+        const info = inspectBarcode(m.format, m.value);
+        return info.valid ? undefined : `${t("demo.data.barcodeInvalid")} ${info.reason ?? ""}`.trim();
+      }}
       wrapStage={(children) => <LightboxRoot className="h-full">{children}</LightboxRoot>}
     />
   );

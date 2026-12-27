@@ -37,7 +37,12 @@ export interface WorkbenchProps<S extends object, P extends object> {
   codeFilename?: string;
   codeLang?: string;
   /** Optional mono payload/preview block beside code (QR payload, human-readable barcode text). */
-  payload?: { label: string; text: (ctx: WorkbenchRenderContext<S, P>) => string };
+  payload?: {
+    label: string;
+    text: (ctx: WorkbenchRenderContext<S, P>) => string;
+    /** Disables payload CopyButton without hiding raw text (e.g. invalid model diagnosis). */
+    copyDisabled?: (ctx: WorkbenchRenderContext<S, P>) => boolean;
+  };
   /** Optional static specimen gallery rendered under the live Stage inside data-workbench-gallery. */
   gallery?: ReactNode;
   /** Wraps live Stage + gallery (e.g. a shared LightboxRoot) without wrapping Inspector chrome. */
@@ -155,6 +160,7 @@ export function Workbench<S extends object, P extends object>({
   const activePreset = presets?.find((p) => sameModel(model, applyPresetModel(defaults, p.state)));
   const codeText = code(renderCtx);
   const payloadText = payload ? payload.text(renderCtx) : undefined;
+  const payloadCopyDisabled = payload ? (payload.copyDisabled?.(renderCtx) ?? false) : false;
 
   const stageInner = (
     <>
@@ -265,7 +271,7 @@ export function Workbench<S extends object, P extends object>({
             <div className="flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-code-bg">
               <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-line/60 px-3 font-mono text-xs">
                 <span className="truncate text-ink-3">{payload.label}</span>
-                <CopyButton size="sm" value={payloadText} />
+                <CopyButton disabled={payloadCopyDisabled} size="sm" value={payloadText} />
               </div>
               <pre className="m-0 max-h-64 min-h-24 overflow-auto p-3 font-mono text-sm leading-relaxed break-all whitespace-pre-wrap text-ink">
                 {payloadText}
