@@ -509,13 +509,15 @@ function allowedHtmlDefaults(on: boolean): string[] {
 
 export interface SourcePropCheckOptions {
   interfaceName?: string;
+  interfaceSourcePath?: string;
   allowPropNames?: readonly string[];
   allowComputedDefaults?: readonly string[];
 }
 
 export function checkPropsAgainstSource(data: DemoDocData, opts: SourcePropCheckOptions = {}): void {
   const src = fs.readFileSync(data.sourcePath!, "utf8");
-  const blocks = extractNamedTypeBlocks(src);
+  const ifaceSrc = opts.interfaceSourcePath ? fs.readFileSync(opts.interfaceSourcePath, "utf8") : src;
+  const blocks = extractNamedTypeBlocks(ifaceSrc);
   const ifaceName = opts.interfaceName ?? `${data.componentName}Props`;
   expect(blocks.has(ifaceName), `${data.componentName} has type/interface ${ifaceName} in ${data.sourcePath}`).toBe(
     true,
@@ -598,7 +600,8 @@ export function checkExamplesStatic(examples: readonly DemoDocExample[], allSeen
       }
     }
     const localFns = new Set([...ex.code.matchAll(/function\s+([A-Z]\w*)/g)].map((m) => m[1]!));
-    for (const tagMatch of ex.code.matchAll(/<([A-Z][A-Za-z0-9]*)\b/g)) {
+    const codeForTags = ex.code.replace(/use(?:Ref|State|Memo|Callback)<[^>]+>/g, "");
+    for (const tagMatch of codeForTags.matchAll(/<([A-Z][A-Za-z0-9]*)\b/g)) {
       const tag = tagMatch[1]!;
       expect(
         importedNames.has(tag) || localFns.has(tag),
@@ -707,7 +710,9 @@ export function canonicalHtml(node: Node | null): string {
             ? "__id__"
             : ["aria-controls", "aria-labelledby", "aria-describedby", "aria-activedescendant"].includes(a.name)
               ? "__idref__"
-              : a.value,
+              : a.value.includes("url(#")
+                ? a.value.replace(/url\(#[^)]+\)/g, "url(#__paint__)")
+                : a.value,
       }))
       .sort((a, b) => a.name.localeCompare(b.name))
       .map((a) => ` ${a.name}=${JSON.stringify(a.value)}`)

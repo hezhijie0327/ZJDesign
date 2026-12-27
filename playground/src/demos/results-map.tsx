@@ -6,6 +6,9 @@ import { MapCard, MapResult } from "@hezhijie0327/zjdesign/results/map";
 import { cn, META } from "@hezhijie0327/zjdesign/styles";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import { mapCardDocData } from "./docs/resultsMapDocData.ts";
+import { mapResultDocExamples } from "./docs/resultsMapExamples.tsx";
 import { GLOBALS, LOCAL_FAVICON, mkResult } from "./resultsFixtures.ts";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
@@ -90,70 +93,76 @@ export function ResultsMapShowcaseDemo() {
   const [standaloneAutoOpen, setStandaloneAutoOpen] = useState(true);
 
   return (
-    <div className="space-y-6">
-      <DemoCard>
-        <DemoRow label={t("demo.results.mapCards.collapsedCardLabel")}>
-          <MapCard autoOpenMap={false} globals={GLOBALS} result={HANGZHOU_MAP} />
-          <p className="mt-2 text-xs text-ink-3">{t("demo.results.mapCards.collapsedNote")}</p>
-        </DemoRow>
-      </DemoCard>
+    <DemoDoc
+      data={mapCardDocData}
+      examples={mapResultDocExamples}
+      playground={
+        <div className="space-y-6">
+          <DemoCard>
+            <DemoRow label={t("demo.results.mapCards.collapsedCardLabel")}>
+              <MapCard autoOpenMap={false} globals={GLOBALS} result={HANGZHOU_MAP} />
+              <p className="mt-2 text-xs text-ink-3">{t("demo.results.mapCards.collapsedNote")}</p>
+            </DemoRow>
+          </DemoCard>
 
-      <DemoCard>
-        <DemoRow label={t("demo.results.mapCards.autoOpenCardLabel")}>
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Switch
-                checked={cardAutoOpen}
-                label={t("demo.results.mapCards.autoOpenToggleLabel")}
-                onChange={setCardAutoOpen}
-              />
-              <span className="text-sm text-ink-2">{t("demo.results.mapCards.autoOpenToggleLabel")}</span>
-              <span className={cn(META, "ms-2")}>autoOpenMap = {String(cardAutoOpen)}</span>
-            </div>
-            <MapCard
-              autoOpenMap={cardAutoOpen}
-              globals={GLOBALS}
-              key={cardAutoOpen ? "auto-open" : "manual-open"}
-              result={SHANGHAI_MAP}
-            />
-            <p className="text-xs text-ink-3">{t("demo.results.mapCards.autoOpenNote")}</p>
-          </div>
-        </DemoRow>
-      </DemoCard>
-
-      <DemoCard>
-        <DemoRow label={t("demo.results.mapCards.standaloneLabel")}>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div>
-              <MapResult
-                autoOpen={false}
-                label={t("demo.results.mapCards.mapResultLabel")}
-                latitude="30.2741"
-                longitude="120.1551"
-              />
-              <p className={cn(META, "mt-2")}>autoOpen = false</p>
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Switch
-                  checked={standaloneAutoOpen}
-                  label={t("demo.results.mapCards.mapResultAutoOpenLabel")}
-                  onChange={setStandaloneAutoOpen}
+          <DemoCard>
+            <DemoRow label={t("demo.results.mapCards.autoOpenCardLabel")}>
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <Switch
+                    checked={cardAutoOpen}
+                    label={t("demo.results.mapCards.autoOpenToggleLabel")}
+                    onChange={setCardAutoOpen}
+                  />
+                  <span className="text-sm text-ink-2">{t("demo.results.mapCards.autoOpenToggleLabel")}</span>
+                  <span className={cn(META, "ms-2")}>autoOpenMap = {String(cardAutoOpen)}</span>
+                </div>
+                <MapCard
+                  autoOpenMap={cardAutoOpen}
+                  globals={GLOBALS}
+                  key={cardAutoOpen ? "auto-open" : "manual-open"}
+                  result={SHANGHAI_MAP}
                 />
-                <span className={META}>autoOpen = {String(standaloneAutoOpen)}</span>
+                <p className="text-xs text-ink-3">{t("demo.results.mapCards.autoOpenNote")}</p>
               </div>
-              <MapResult
-                autoOpen={standaloneAutoOpen}
-                key={standaloneAutoOpen ? "ol-auto" : "ol-manual"}
-                label={t("demo.results.mapCards.mapResultLabel")}
-                latitude="31.2304"
-                longitude="121.4737"
-              />
-            </div>
-          </div>
-          <p className="mt-4 text-xs text-ink-3">{t("demo.results.mapCards.peerNote")}</p>
-        </DemoRow>
-      </DemoCard>
-    </div>
+            </DemoRow>
+          </DemoCard>
+
+          <DemoCard>
+            <DemoRow label={t("demo.results.mapCards.standaloneLabel")}>
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <div>
+                  <MapResult
+                    autoOpen={false}
+                    label={t("demo.results.mapCards.mapResultLabel")}
+                    latitude="30.2741"
+                    longitude="120.1551"
+                  />
+                  <p className={cn(META, "mt-2")}>autoOpen = false</p>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Switch
+                      checked={standaloneAutoOpen}
+                      label={t("demo.results.mapCards.mapResultAutoOpenLabel")}
+                      onChange={setStandaloneAutoOpen}
+                    />
+                    <span className={META}>autoOpen = {String(standaloneAutoOpen)}</span>
+                  </div>
+                  <MapResult
+                    autoOpen={standaloneAutoOpen}
+                    key={standaloneAutoOpen ? "ol-auto" : "ol-manual"}
+                    label={t("demo.results.mapCards.mapResultLabel")}
+                    latitude="31.2304"
+                    longitude="121.4737"
+                  />
+                </div>
+              </div>
+              <p className="mt-4 text-xs text-ink-3">{t("demo.results.mapCards.peerNote")}</p>
+            </DemoRow>
+          </DemoCard>
+        </div>
+      }
+    />
   );
 }

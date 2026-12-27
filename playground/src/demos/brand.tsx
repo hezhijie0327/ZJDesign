@@ -4,19 +4,33 @@ import { cn, META } from "@hezhijie0327/zjdesign/styles";
 import { ChevronDown, Contrast, Moon, Sun, SunMoon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import { backToTopDocData, familyMarkDocData, ogCardDocData, wordmarkDocData } from "./docs/brandDocData.ts";
+import {
+  backToTopDocExamples,
+  familyMarkDocExamples,
+  ogCardDocExamples,
+  wordmarkDocExamples,
+} from "./docs/brandExamples.tsx";
 import { DemoCard, DemoRow, VariantGrid } from "./shared.tsx";
 
 export function WordmarkDemo() {
   return (
-    <DemoCard>
-      <div className="flex flex-wrap items-center gap-10">
-        <Wordmark className="text-xl">ZJBlog</Wordmark>
-        <Wordmark className="text-xl">ZJSearch</Wordmark>
-        <Wordmark className="text-2xl">ZJDesign</Wordmark>
-        <Wordmark className="text-3xl">ZJKVM</Wordmark>
-        <Wordmark className="text-4xl">ZJStudio</Wordmark>
-      </div>
-    </DemoCard>
+    <DemoDoc
+      data={wordmarkDocData}
+      examples={wordmarkDocExamples}
+      playground={
+        <DemoCard>
+          <div className="flex flex-wrap items-center gap-10">
+            <Wordmark className="text-xl">ZJBlog</Wordmark>
+            <Wordmark className="text-xl">ZJSearch</Wordmark>
+            <Wordmark className="text-2xl">ZJDesign</Wordmark>
+            <Wordmark className="text-3xl">ZJKVM</Wordmark>
+            <Wordmark className="text-4xl">ZJStudio</Wordmark>
+          </div>
+        </DemoCard>
+      }
+    />
   );
 }
 
@@ -31,37 +45,43 @@ const PRODUCT_MARKS: readonly { key: FamilyMarkKey; name: string }[] = [
 export function FamilyMarkDemo() {
   const { t } = useT();
   return (
-    <div className="space-y-6">
-      <DemoCard>
-        <DemoRow label={t("demo.brand.familyMarkSet")}>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {PRODUCT_MARKS.map((mark) => (
-              <div
-                className="flex flex-col items-center gap-3 rounded-card border border-line bg-paper p-5 text-center shadow-card"
-                key={mark.key}
-              >
-                <FamilyMark label={`${mark.name} mark`} product={mark.key} size={56} />
-                <div>
-                  <Wordmark className="text-base">{mark.name}</Wordmark>
-                  <p className={cn(META, "mt-1")}>{mark.key}</p>
-                </div>
+    <DemoDoc
+      data={familyMarkDocData}
+      examples={familyMarkDocExamples}
+      playground={
+        <div className="space-y-6">
+          <DemoCard>
+            <DemoRow label={t("demo.brand.familyMarkSet")}>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+                {PRODUCT_MARKS.map((mark) => (
+                  <div
+                    className="flex flex-col items-center gap-3 rounded-card border border-line bg-paper p-5 text-center shadow-card"
+                    key={mark.key}
+                  >
+                    <FamilyMark label={`${mark.name} mark`} product={mark.key} size={56} />
+                    <div>
+                      <Wordmark className="text-base">{mark.name}</Wordmark>
+                      <p className={cn(META, "mt-1")}>{mark.key}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </DemoRow>
-      </DemoCard>
-      <DemoCard>
-        <DemoRow label={t("demo.brand.familyMarkVariants")}>
-          <VariantGrid
-            items={[
-              { caption: "product · size 32", node: <FamilyMark product="design" size={32} /> },
-              { caption: "hideDot · glyph only", node: <FamilyMark hideDot product="blog" size={56} /> },
-              { caption: "product · size 64 · search", node: <FamilyMark product="search" size={64} /> },
-            ]}
-          />
-        </DemoRow>
-      </DemoCard>
-    </div>
+            </DemoRow>
+          </DemoCard>
+          <DemoCard>
+            <DemoRow label={t("demo.brand.familyMarkVariants")}>
+              <VariantGrid
+                items={[
+                  { caption: "product · size 32", node: <FamilyMark product="design" size={32} /> },
+                  { caption: "hideDot · glyph only", node: <FamilyMark hideDot product="blog" size={56} /> },
+                  { caption: "product · size 64 · search", node: <FamilyMark product="search" size={64} /> },
+                ]}
+              />
+            </DemoRow>
+          </DemoCard>
+        </div>
+      }
+    />
   );
 }
 
@@ -85,27 +105,33 @@ export function ThemeGlyphsDemo() {
 export function ScrollToDemo() {
   const { t } = useT();
   return (
-    <DemoCard>
-      <div className="flex flex-col items-center gap-3">
-        <div className="flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="grid size-9 rotate-180 place-items-center rounded-full border border-line bg-surface shadow-pop"
-          >
-            <ChevronDown className="size-4" />
-          </span>
-          <span
-            aria-hidden="true"
-            className="grid size-9 place-items-center rounded-full border border-line bg-surface shadow-pop"
-          >
-            <ChevronDown className="size-4" />
-          </span>
-        </div>
-        <p className="text-xs text-ink-3">{t("brand.jumpNote")}</p>
-      </div>
-      {/* the live pair: appears at the viewport corners once the page scrolls */}
-      <BackToTop direction="bottom" label={t("brand.jumpBottom")} />
-    </DemoCard>
+    <DemoDoc
+      data={backToTopDocData}
+      examples={backToTopDocExamples}
+      playground={
+        <DemoCard>
+          <div className="flex flex-col items-center gap-3">
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="grid size-9 rotate-180 place-items-center rounded-full border border-line bg-surface shadow-pop"
+              >
+                <ChevronDown className="size-4" />
+              </span>
+              <span
+                aria-hidden="true"
+                className="grid size-9 place-items-center rounded-full border border-line bg-surface shadow-pop"
+              >
+                <ChevronDown className="size-4" />
+              </span>
+            </div>
+            <p className="text-xs text-ink-3">{t("brand.jumpNote")}</p>
+          </div>
+          {/* the live pair: appears at the viewport corners once the page scrolls */}
+          <BackToTop direction="bottom" label={t("brand.jumpBottom")} />
+        </DemoCard>
+      }
+    />
   );
 }
 
@@ -151,25 +177,31 @@ export function OgCardDemo() {
   }, []);
 
   return (
-    <DemoCard>
-      <div className="overflow-hidden rounded-xl border border-line bg-bg">
-        <div className="relative aspect-[1200/630] w-full overflow-hidden" ref={wrapRef}>
-          <div
-            className="origin-top-left"
-            ref={canvasRef}
-            style={{ transform: "scale(var(--og-scale, 0.5))", width: 1200, height: 630 }}
-          >
-            <OgCard
-              author="ZHIJIE HE"
-              forceLight={false}
-              host="www.zhijie.online"
-              kicker="WELCOME TO MY CORNER OF THE WEB"
-              motto="Stay Hungry, Stay Foolish."
-              title="ZJDesign"
-            />
+    <DemoDoc
+      data={ogCardDocData}
+      examples={ogCardDocExamples}
+      playground={
+        <DemoCard>
+          <div className="overflow-hidden rounded-xl border border-line bg-bg">
+            <div className="relative aspect-[1200/630] w-full overflow-hidden" ref={wrapRef}>
+              <div
+                className="origin-top-left"
+                ref={canvasRef}
+                style={{ transform: "scale(var(--og-scale, 0.5))", width: 1200, height: 630 }}
+              >
+                <OgCard
+                  author="ZHIJIE HE"
+                  forceLight={false}
+                  host="www.zhijie.online"
+                  kicker="WELCOME TO MY CORNER OF THE WEB"
+                  motto="Stay Hungry, Stay Foolish."
+                  title="ZJDesign"
+                />
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-    </DemoCard>
+        </DemoCard>
+      }
+    />
   );
 }

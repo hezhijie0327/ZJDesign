@@ -1785,4 +1785,262 @@ export const zhDocsA = {
   "demo.docsA.rangelineExSingleNullCustomTitle": "单点不渲染与自定义皮肤对照",
   "demo.docsA.rangelineExSingleNullCustomWhy":
     "左侧传单个数据点演示组件返回 null 不画 svg；右侧传多点数据配自定义描边与面积色类。",
+  "demo.docsA.wmWhen":
+    "用于 ZJ 家族产品的衬线字标组合——半粗体衬线名称加标志性的琥珀句点。从 @hezhijie0327/zjdesign/brand 导入（主入口与 layout 也有再导出）。children 不要自带结尾句点，因为 Wordmark 会自动追加自己的句点节点。",
+  "demo.docsA.wmVarText": '传不带末尾句点的品牌名纯文本（如 "ZJDesign"）——不要自带句点，否则会出现两个句点。',
+  "demo.docsA.wmVarClass":
+    "默认排版为 text-xl 与 sm:text-2xl 等类。仅传无前缀的 text-4xl 不会移除 sm:text-2xl（宽屏下 sm:text-2xl 仍生效）——大尺寸字标需同时覆盖 sm:text-*。",
+  "demo.docsA.wmVarDot": "在 BRAND_DOT 之后合并到 aria-hidden 句点 span 上的类——例如传 bg-ink-3 做单色印刷字标。",
+  "demo.docsA.wmPropChildren": '渲染在句点前的品牌名内容——通常是 "ZJBlog"、"ZJKVM" 等字符串。',
+  "demo.docsA.wmPropClassName":
+    "通过 cn() 在默认配方之后合并——sm:text-2xl 与无前缀 text-* 分属不同变体组，桌面放大时请同时覆盖 sm:text-2xl。",
+  "demo.docsA.wmPropDotClassName":
+    "通过 cn(BRAND_DOT, dotClassName) 合并到句点 span——bg-ink-3 等背景色类会干净覆盖 bg-brand-period。",
+  "demo.docsA.wmInhExports":
+    "Wordmark 可从 ./brand、./layout 或主入口导入；配套做组合标识的 FamilyMark 仅从 ./brand 导出（主入口没有 FamilyMark）。",
+  "demo.docsA.wmInhAriaDot":
+    "句点 span 带 aria-hidden=true，外层是普通 span——读屏器只朗读干净的产品名，不会额外朗读装饰句点。",
+  "demo.docsA.wmBehDotGeometry":
+    "句点几何来自 BRAND_DOT 片段：ms-[0.14em] 间距、size-[0.25em] 尺寸、圆形 bg-brand-period——em 相对单位随字号自动等比缩放。",
+  "demo.docsA.wmBehNoWrap":
+    "外层固定 whitespace-nowrap 品牌名绝不折行——给同行弹性兄弟文本设 min-w-0 让布局围绕字标自适应。",
+  "demo.docsA.wmMatSummary": "纯字体排印字标（无底色、无边框或底板），句点使用 brand-period 颜色令牌。",
+  "demo.docsA.wmMatDot": "品牌句点共享片段——bg-brand-period 对应三档主题中注册的 brand-period 颜色令牌。",
+  "demo.docsA.wmMatNote": "BRAND_DOT 由 Wordmark.tsx 从 styles/fragments.ts 导入。",
+  "demo.docsA.wmRelFamily": "与 Wordmark 搭配组成完整产品标识的 FamilyMark 品牌图标（同在 ./brand 子路径）。",
+  "demo.docsA.wmRelOg": "1200×630 社交分享卡片画布使用大号衬线标题与琥珀点缀视觉语言。",
+  "demo.docsA.wmRelChassis": "AppShell 外壳的品牌插槽是承载产品 Wordmark 的常见位置。",
+  "demo.docsA.wmExFamilyLockupsTitle": "响应式品牌字标尺寸",
+  "demo.docsA.wmExFamilyLockupsWhy":
+    "显式加 sm:text-* 覆盖让字标在 sm 以上断点保持分级字号（不会全部回落成 sm:text-2xl）。",
+  "demo.docsA.wmExDotToneTitle": "单色句点色调覆盖",
+  "demo.docsA.wmExDotToneWhy":
+    "dotClassName 传 bg-ink-3 把句点覆盖为墨色做单色印刷样式，而默认 Wordmark 保留琥珀句点。",
+  "demo.docsA.ogWhen":
+    "用于生成 1200×630 Open Graph 社交分享卡片画布——固定像素海报几何，专为截图导出设计（如 Playwright 捕获节点或静态光栅化），在页面里用缩放预览容器展示。文案属性均为字符串，渲染结果确定性强。",
+  "demo.docsA.ogVarForceLight":
+    "仅在卡片根节点局部施加 .theme-light 反向作用域（绝不改 <html> 类或全局主题状态）——即使页面处于 dark/black 主题，导出的卡片仍是暖白纸面。",
+  "demo.docsA.ogVarFollow":
+    "去掉局部 theme-light 作用域，让卡片继承周围当前主题调色板（纸色、墨色、强调色随当前主题变化）。",
+  "demo.docsA.ogVarFixed":
+    "根节点固定高 630px、宽 1200px、横向内边距 px-24——内部不做流式重排；在页面上预览请在外层用 overflow-hidden 容器配合 CSS transform scale 缩放，而不要改内部字号。",
+  "demo.docsA.ogPropKicker":
+    "标题上方的等宽眉题行，前置一颗 bg-accent-strong 小圆点——样式 font-mono text-[22px] tracking-[0.28em] text-ink-3。",
+  "demo.docsA.ogPropTitle":
+    "大号衬线主标题（<h1> 108px 粗体紧排）——控制在 1200px 宽度可容纳的长度内，过长换行会挤压底部固定绝对定位行。",
+  "demo.docsA.ogPropMotto":
+    "左侧带琥珀粗竖线的标语：text-[34px] text-ink-2 并继承正立衬线字体（无 italic，中文绝不错误倾斜）。",
+  "demo.docsA.ogPropAuthor":
+    "左下角署名——绝对定位 bottom-[72px] left-24，等宽 text-[22px] 宽字距弱色字（物理左侧定位）。",
+  "demo.docsA.ogPropHost": "右下角域名——绝对定位 bottom-[72px] right-24，等宽 text-[26px] 弱色字（物理右侧定位）。",
+  "demo.docsA.ogPropLang":
+    '写在卡片根 div 上的 HTML lang 属性（默认 "zh-CN"）——非中文卡片文案请传入 "en" 或对应 BCP-47 语言标签。',
+  "demo.docsA.ogPropForceLight":
+    "卡片根节点的局部浅色反作用域开关（theme-light 类）——不会修改 documentElement 的主题类名或全局主题上下文。",
+  "demo.docsA.ogPropClassName": "在默认尺寸/排版类（及 forceLight 时的 theme-light）之后通过 cn() 合并到根容器。",
+  "demo.docsA.ogInhSelectorHook":
+    "根节点自带 data-og-card 属性——方便用 Playwright 等元素级截图工具直接定位精确的 1200×630 卡片节点。",
+  "demo.docsA.ogInhSubpath":
+    "OgCard 与 OgCardProps 从 @hezhijie0327/zjdesign/brand 子路径导出（不在主入口——公开令牌为 brand:OgCard）。",
+  "demo.docsA.ogBehPhysicalAnchors":
+    "底部两角使用物理定位 left-24 与 right-24（非逻辑 start/end）——即使 lang 设为从右向左语言，署名仍在左、域名仍在右。",
+  "demo.docsA.ogBehFlexCenter":
+    "正文堆叠（眉题 → mt-8 标题 → mt-7 标语）通过 flex-col justify-center 在 630px 高度内垂直居中，而作者/域名绝对固定在底部——正文换行高度变化会影响居中块位置而不移动底部署名。",
+  "demo.docsA.ogRelWordmark": "Wordmark 衬线半粗体字标与 OgCard 的大号衬线标题同属品牌展示字体系。",
+  "demo.docsA.ogRelFamily": "如需在自定义卡片头部加渐变品牌图形，可搭配 ./brand 的 FamilyMark。",
+  "demo.docsA.ogRelChassis": "外层主题令牌提供 --paper/--ink 变量，forceLight 在卡片局部覆盖它们。",
+  "demo.docsA.ogExLightExportTitle": "缩放框中的浅色 OG 卡片",
+  "demo.docsA.ogExLightExportWhy":
+    "默认 forceLight=true 使卡片始终呈暖白纸面；ResizeObserver 按容器宽度把 1200px 画布等比缩放。",
+  "demo.docsA.ogExThemeFollowTitle": "跟随环境主题（forceLight=false）",
+  "demo.docsA.ogExThemeFollowWhy":
+    '传 forceLight={false} 与 lang="en" 后卡片令牌跟随 dark/black 页面主题变化，外层缩放框依旧无溢出。',
+  "demo.docsA.fmWhen":
+    "用于渲染 ZJ 产品品牌图形——金色斜向渐变上的标准 favicon  artwork 加标志性锚点圆点——适合导航栏、产品卡、关于页等位置。优先传 product 属性而不是手绘路径，确保家族图标与 favicon  artwork 永不走样分叉。",
+  "demo.docsA.fmVarProduct":
+    "首选属性：五个标准 FamilyMarkKey 之一——直接渲染 FAMILY_MARKS[product].shapes 中的精确 favicon 图形（path/circle/line/rect），用渐变 paint 着色。",
+  "demo.docsA.fmVarGlyph":
+    "自定义 SVG path 的 d 字符串，或 FAMILY_GLYPHS 图形令牌（命中的已知 d 会解析成标准产品 artwork）；未识别的 d 渲染单条无填充描边路径并使用 strokeWidth 参数。",
+  "demo.docsA.fmVarHideDot": "隐藏右下角标志性锚点圆（100 视图下 cx=81 cy=81 r=8，实心 #E2A318），只保留主体图形。",
+  "demo.docsA.fmVarLabel": '省略时 svg 纯装饰（aria-hidden=true）；传入后变为无障碍图形（role="img" 加 aria-label）。',
+  "demo.docsA.fmPropProduct": "标准产品键——与 glyph 同时传入时优先采用 product（canonical = product ?? ...）。",
+  "demo.docsA.fmPropGlyph":
+    "自定义 path d 字符串或 FAMILY_GLYPHS 令牌 d（经 KNOWN_GLYPHS 查询解析）。仅在未传 product 时使用。",
+  "demo.docsA.fmPropSize": "渲染的正方形像素边长，写入 svg 的 width 与 height 属性（viewBox 按比例缩放）。",
+  "demo.docsA.fmPropLabel": '无障碍标签：非空时设置 role="img" 与 aria-label；省略时设 aria-hidden="true"。',
+  "demo.docsA.fmPropHideDot": "为 true 时不渲染锚点圆；主体图形（标准或自定义）照常渲染。",
+  "demo.docsA.fmPropStrokeWidth":
+    "只用于自定义非标准 glyph 路径的描边宽度——标准产品图形永远使用 FAMILY_MARKS 各自登记的 strokeWidth，不受此参数覆盖。",
+  "demo.docsA.fmPropClassName": '通过 cn("shrink-0", className) 合并到 svg——自带 shrink-0 防止 flex 挤压变形。',
+  "demo.docsA.fmInhGradientIds":
+    "每个 svg 自带 <linearGradient> 并使用当前实例 useId 生成的后缀（去掉冒号保证 url(#...) 合法）——同页多个 FamilyMark 绝不会串用彼此渐变定义。",
+  "demo.docsA.fmInhColors":
+    '渐变与圆点色来自 familyMarks.ts 的 FAMILY_MARK_COLORS：渐变起止为 #F6C84C → #E2A318（0%,0% 到 100%,100%），锚点圆实心 #E2A318。svg 根 fill="none" 使自定义路径呈纯描边。',
+  "demo.docsA.fmBehCanonicalShapes":
+    "标准图形渲染器支持 5 种图元：path（纯描边圆角接头）、fillPath（填充加描边）、circle、line 与 rect（带 rx 圆角填充）——完整保留各产品 favicon 的笔画特征。",
+  "demo.docsA.fmBehSvgArtwork":
+    "product 品牌图形与 favicons/*.svg、familyMarkSvg 共用 src/brand/familyMarks.ts 单一真源——业务侧不要把产品 Logo 重画成单线近似路径。",
+  "demo.docsA.fmRelWordmark": "与 FamilyMark 并排放在产品标题/卡片头部的衬线 Wordmark 字标。",
+  "demo.docsA.fmRelOg": "同一 ./brand 子路径下的 1200×630 社交分享卡片画布。",
+  "demo.docsA.fmRelFavicon": "Favicon/FaviconMark 面向外部站点域名图标与 Tor/地球回退，而非自有家族品牌标。",
+  "demo.docsA.fmRelService": "按 key 渲染第三方集成品牌图标（github、telegram 等）的 ServiceIcon。",
+  "demo.docsA.fmExProductGridTitle": "带无障碍标签的五款标准产品图形",
+  "demo.docsA.fmExProductGridWhy":
+    "五款产品键分别以 size={40} 和 label 渲染——每个 svg 都带 role=img 且渐变 id 互不冲突。",
+  "demo.docsA.fmExHideDotGlyphTitle": "hideDot 纯净图形与自定义路径",
+  "demo.docsA.fmExHideDotGlyphWhy":
+    "hideDot 去掉锚点圆；未注册的自定义 glyph 路径采用传入的 strokeWidth={6}，而标准产品忽略 strokeWidth 覆盖。",
+  "demo.docsA.bttWhen":
+    '本页展示的悬浮跳转按钮实际渲染的是 BackToTop（从 @hezhijie0327/zjdesign/layout 导入，主入口也有导出）——一枚纯图标圆形玻璃圆盘，可回到页面顶部或跳到底部。长列表用 direction="bottom"；内部滚动容器（如聊天时间线）用 visible + onJump 受控复用。',
+  "demo.docsA.bttVarTop":
+    "默认：ChevronUp 向上箭头，当 window.scrollY > threshold（默认 400）时出现，点击跳回顶部 0（传入 onJump 时改由回调处理）。",
+  "demo.docsA.bttVarBottom":
+    "ChevronDown 向下箭头——仅当页面可滚动距离超过 threshold 且用户尚未接近底部（y < max - threshold）时显示；label 默认取底部跳转国际化文案。",
+  "demo.docsA.bttVarControlled":
+    "传 visible 后完全跳过 window 滚动监听（由宿主控制显隐）；onJump 会完全替代默认的 window 平滑滚动——适合聊天容器内部重新贴底等自定义滚动。",
+  "demo.docsA.bttPropDirection":
+    "跳转方向——决定图标（向上/向下箭头）、默认滚动目标（0 或页面总高）、默认无障碍 label 以及自动显隐公式。",
+  "demo.docsA.bttPropLabel":
+    'IconButton 的无障碍标签与提示——默认按方向取包内文案 t("misc.backToTop") 或 t("misc.jumpToBottom")。',
+  "demo.docsA.bttPropThreshold": "非受控窗口滚动监听的距离阈值（px）——传入受控 visible 后不生效。",
+  "demo.docsA.bttPropPosition":
+    '"fixed" 相对视口固定（end-6 z-40 并带 FAB_STACK 底部偏移类）；"absolute" 相对最近定位祖先（end-6 z-20）且不带默认 bottom 偏移——需用 className（如 bottom-4）或 style 指定底部距离。',
+  "demo.docsA.bttPropVisible": "受控显隐覆盖——传入后不再注册 window 滚动监听，完全按该布尔值显隐。",
+  "demo.docsA.bttPropOnJump": "自定义跳转回调——点击时仅执行 onJump() 并立即返回，不执行默认的 window animateScroll。",
+  "demo.docsA.bttPropStyle": "透传给底层 IconButton 的内联样式对象（可用于补充 bottom 偏移或局部定位参数）。",
+  "demo.docsA.bttPropClassName":
+    '在定位与 GLASS 类之后通过 cn() 合并到 IconButton——如 position="absolute" 时传 bottom-4。',
+  "demo.docsA.bttInhIconButton":
+    '基于 IconButton variant="ghost" 组合类名（定位类、size-10 圆形、GLASS、仅 fixed 模式的底部堆叠偏移、进出动画类）——40px 圆形玻璃圆盘，label 转为无障碍名称。',
+  "demo.docsA.bttInhFabStack":
+    "fixed 模式叠加的 FAB_STACK.baseBottom 与目录折叠悬浮按钮共享底部偏移，避免右下角两个悬浮圆盘互相重叠（仅 fixed 时生效）。",
+  "demo.docsA.bttBehExitPresence":
+    "通过 useExitPresence 管理退出存在性——退出过渡期间按钮暂时保留但带 animate-glass-out、pointer-events-none、inert、aria-hidden=true 与 tabIndex={-1}，键盘不会 Tab 进正在消失的圆盘；进入时用 animate-glass-in。",
+  "demo.docsA.bttBehScrollListener":
+    "非受控监听以 passive: true 挂在 window 上并在挂载时立即执行一次同步初始显隐——组件卸载或转为受控 visible 时移除监听器。",
+  "demo.docsA.bttBehReducedMotion":
+    "默认跳转调用 hooks 的 animateScroll(window, ...)（遵循减少动态偏好：允许动效时平滑滚动，减少动效时立即定位）。",
+  "demo.docsA.bttMatSummary":
+    "浮在正文上方的玻璃圆盘——属于 GLASS 的正当用法（内容上方的浮动外壳，而非阅读文字背后的玻璃）。",
+  "demo.docsA.bttMatGlass": "GLASS 片段为 40px 圆形 IconButton 提供毛玻璃模糊/饱和与半透明描边。",
+  "demo.docsA.bttMatNote":
+    "GLASS 由 BackToTop.tsx 从 styles/fragments.ts 导入；退出态在上方叠加 animate-glass-out 与 pointer-events-none。",
+  "demo.docsA.bttRelCanonical": "layout 域中的 BackToTop 组件规范路由。",
+  "demo.docsA.bttRelChassis": "AppShell 外壳集成了 BackToTop 等页面级悬浮组件。",
+  "demo.docsA.bttRelIconBtn": "渲染圆形按钮与无障碍标签的 IconButton 基元组件。",
+  "demo.docsA.bttRelTooltip": "BackToTop 这类纯图标按钮通过 label 同时获得提示语义。",
+  "demo.docsA.bttExDirectionsLocalTitle": "局部舞台中的上下跳转圆盘",
+  "demo.docsA.bttExDirectionsLocalWhy":
+    '在 relative h-36 容器内用 position="absolute" 配 bottom-4 与 onJump 计数——点击只更新本地状态不滚动整个窗口。',
+  "demo.docsA.bttExControlledVisibleTitle": "受控显隐与退出过渡",
+  "demo.docsA.bttExControlledVisibleWhy":
+    "通过 Button 控制 visible：开启时挂载玻璃圆盘，关闭时不挂载且完全不监听 window 滚动。",
+  "demo.docsA.dashWhen":
+    "仪表盘基础件页面是多组件组合实验台而非单一控件——展示 CARD_FLAT 表面、带提示的 TitleWithTips 标题、LabelWithKey 快捷键行、StatTile 定义列表指标块、CodeCard 片段以及 PageSkeleton 到真实内容的骨架切换。保留下方 Playground 中的组合实况，搭建仪表盘面板时可参考以下精确契约。",
+  "demo.docsA.dashVarStatTile":
+    "每个 StatTile 渲染一个内含 <dt> 标签与 <dd> 值的 <div>——请放在 <dl> 内（如演示里的网格 <dl>）以符合定义列表 HTML 语义。",
+  "demo.docsA.dashVarMono":
+    "mono 让 dd 使用等宽字体显示计数/耗时；dd 默认 truncate 截断——把完整未舍入值传给 title 属性，悬停即可看到精确数字。",
+  "demo.docsA.dashVarTips":
+    "tips 决定是否可交互：非空 tips 在 Tooltip 内包一个 bare Button（带 Info 图标的提示触发器）；省略或空 tips 则渲染带同款 Info 图标的纯 <span>（不可点击）。",
+  "demo.docsA.dashVarSkel":
+    'PageSkeleton 自带 aria-busy="true"，采用 h-64 面板与 4 格指标的固定骨架几何——切到真实内容后宿主状态要把它从 DOM 移除，不要残留 aria-busy=true 容器。',
+  "demo.docsA.dashBehUnitFont":
+    "StatTile 的 unit 节点会把字体从数值行切回 font-sans text-xs 常规体弱色并加 ms-1 间距——单位请传 unit 属性（如 ms、tokens）而不是拼进 value 字符串，以保持统一字重搭配。",
+  "demo.docsA.dashBehLabelWithKey":
+    "LabelWithKey 左侧是标签文字，右侧是一排 <Kbd> 键帽并以 aria-hidden 的 + 分隔——keys 数组里重复的键名会按出现次数生成唯一 key，不会触发 React 重复 key 警告。",
+  "demo.docsA.dashBehCardFlat":
+    "CARD_FLAT 是扁平纸面片段（圆角描边 bg-surface，不带卡片阴影或纸面光学层）——仪表盘设置面板叠在页面底色上不会互相争夺层级阴影。",
+  "demo.docsA.dashBehNoCodeInsideCards":
+    "本页 CodeCard 展示 AppShell 接入与安装命令片段——消费方项目应固定 @hezhijie0327/zjdesign 精确版本号而不是 latest。",
+  "demo.docsA.dashRelStat": "大号衬线数字的 Statistic 指标展示，可作为带边框紧凑 StatTile 的替代。",
+  "demo.docsA.dashRelSkeleton": "PageSkeleton 内部组合使用的 Skeleton 骨架原子组件。",
+  "demo.docsA.dashRelTooltip": "TitleWithTips 在 tips 非空时包裹 bare Button 所用的 Tooltip 提示层。",
+  "demo.docsA.dashRelConsole": "同样在后台框架中组合 LabelWithKey 与 PageSkeleton 的控制台组件页。",
+  "demo.docsA.edWhen":
+    "本页覆盖四件 TipTap 编辑器周边面板——TipTapToolbar、TipTapBubbleMenu、TipTapMentionMenu 与 TipTapSlashMenu——以及 MentionMenu 扩展与完整版 TipTapEditor 的自动接线。自己用 useEditor 拼编辑器外壳时单独挂这些周边件；直接用 TipTapEditor 传 toolbar 与 mentionPeople 时组件内部已全部接好，切勿重复挂载。",
+  "demo.docsA.edVarToolbar":
+    '常驻的不透明纸面格式栏（role="toolbar"，bg-surface 底边描边纸面条——绝不用玻璃）支持横向滚动并隐藏滚动条，放在 <EditorContent> 正上方。',
+  "demo.docsA.edVarBubble":
+    "选中文字浮出的行内格式气泡（粗体、斜体、删除线、行内代码、链接）——仅在选区非空且编辑器或气泡持有焦点（或链接输入框打开）时显示，使用浮动 MENU 玻璃材质。",
+  "demo.docsA.edVarMention":
+    "提及面板配套关系：在 useEditor extensions 中注册 MentionMenu.configure({ people }) ProseMirror 扩展，同时渲染 <TipTapMentionMenu editor people />（people 属性与初始目录分离热更新）。",
+  "demo.docsA.edVarSlash":
+    "斜杠命令列表读取 slashKey 插件状态——TipTapEditor 基础扩展内置 SlashMenu，并在 toolbar 且非纯文本模式时挂载其界面。",
+  "demo.docsA.edPropEditor":
+    "来自 useEditor 的 TipTap Editor 实例——必须传给 <EditorContent editor={editor}> 的同一个实例。useEditor 挂载前可能为 null，请用 {editor ? ... : null} 守卫。",
+  "demo.docsA.edPropClassName":
+    "在基础配方与隐藏滚动条类之后通过 cn() 合并到 role=toolbar 栏上——例如传 rounded-t-card 与圆角编辑器卡片顶部贴合。",
+  "demo.docsA.edInhSameInstance":
+    "四个周边组件都接收同一个共享的 TipTap Editor 实例（来自 @tiptap/core 或 @tiptap/react），并通过 useEditorState 订阅实时状态——绝不要为菜单另建第二个编辑器实例或混用别的编辑器。",
+  "demo.docsA.edInhEditorPropsNote":
+    "各周边组件的 Props 接口精简且封闭（完整字段见上方 Types）：BubbleMenu 和 SlashMenu 仅接收 editor；MentionMenu 接收 editor 和 people；四者中只有 TipTapToolbar 接受 className。",
+  "demo.docsA.edInhLazyNote":
+    "TipTap/ProseMirror 运行时较重，位于 ./editor 域——对首屏体积敏感的应用请懒加载编辑器路由，不要把 TipTapEditor 静态塞进首页外壳。",
+  "demo.docsA.edBehToolbarState":
+    "TipTapToolbar 通过 useEditorState 追踪粗体、斜体、删除线、行内代码、链接、H1/H2 标题、无序/有序列表的激活态；动作统一从 editor.chain().focus() 起链，使点击工具栏后焦点回到正文。",
+  "demo.docsA.edBehBubbleShow":
+    "TipTapBubbleMenu 的 shouldShow 在选区为空时返回 false（链接输入打开期间除外），且要求编辑器有焦点或焦点在气泡容器内部——避免选区失焦后气泡残留。外层使用 z-90 的 <BubbleMenu>。",
+  "demo.docsA.edBehMentionSlashState":
+    "TipTapMentionMenu 读取 mentionKey 插件状态并用 filterPeople 过滤 people——仅当插件状态存在且有匹配项时才展开列表（无匹配不显示空框）。位置由 computeFloatingMenuPos 按 224px 宽与最高 224px 预估高在视口内收敛。",
+  "demo.docsA.edBehSlashLabels":
+    "TipTapSlashMenu 通过包内文案本地化 SLASH_ITEMS 标签并在 useEffect 中经 setSlashMenuLabels 写入插件状态——切换语言无需重建编辑器即可更新命令文字；高亮项变化时滚动列表容器使其保持可见（block nearest 即时滚动）。",
+  "demo.docsA.edBehTipTapEditorInternal":
+    'TipTapEditor 基础扩展数组始终包含 SlashMenu（mentionPeople 非空时追加 MentionMenu.configure）；工具栏、斜杠菜单与气泡菜单的渲染条件是 toolbar && !plainMode（plainMode = singleLine || format === "text"），提及菜单传 people={mentionPeople ?? []}。mentionPeople 数组变化时通过 setMentionMenuPeople 原地热更新，不重建编辑器实例。',
+  "demo.docsA.edMatSummary":
+    "常驻工具栏用不透明纸面（bg-surface 细描边），而选中浮出的气泡与提及菜单用抬升的 MENU/MENU_ROW 浮层——浮动菜单用玻璃、常驻工具栏用纸面，分工清晰。",
+  "demo.docsA.edMatBar":
+    "工具栏容器类为 flex-nowrap 横向滚动、底边框 bg-surface、px-2 py-1.5，带 role=toolbar 与 SCROLLBAR_NONE。",
+  "demo.docsA.edMatMenu": "气泡内层面板与提及/斜杠选项行使用 MENU（强玻璃圆角菜单）和 MENU_ROW 行样式构成浮层菜单。",
+  "demo.docsA.edMatDivider": "工具栏内部格式分组之间的分隔线片段。",
+  "demo.docsA.edMatNote":
+    "TOOLBAR_DIVIDER 与 SCROLLBAR_NONE 来自 TipTapToolbar.tsx，MENU/MENU_ROW 来自气泡与提及菜单模块——四个均为 styles/fragments.ts 的真实导出常量。",
+  "demo.docsA.edRelEditor": "TipTapEditor 规范主页：带内置周边面板接线的受控 Markdown/纯文本编辑器。",
+  "demo.docsA.edRelMarkdown": "与可编辑 TipTapEditor 对应的只读 Markdown 渲染展示。",
+  "demo.docsA.edRelIslands": "文档输出侧渲染的代码卡、公式等 Markdown 块级岛屿。",
+  "demo.docsA.mapcWhen":
+    "地图意图结果组件位于隔离的 @hezhijie0327/zjdesign/results/map 子路径（可选 peer ol / OpenLayers 被外置，不进入主包）。MapCard 把一条搜索结果包装成带地址/参数/摘要和可折叠地图的卡片；MapResult 是可单独按经纬度、bbox 或 GeoJSON 使用的 OpenLayers 地图块。",
+  "demo.docsA.mapcVarAutoMap":
+    "原样转发给 MapResult 的 autoOpen——省略或传 undefined 时触发 MapResult 的默认 autoOpen = false，地图默认折叠在切换按钮下；地图意图页可显式传 autoOpenMap={true} 自动展开。",
+  "demo.docsA.mapcVarAuto":
+    "初始展开状态取自 useState(autoOpen)（默认 false）。收起时播放 Collapse 过渡并在结束后卸载内部子节点（unmountAfterHide），使 OpenLayers 实例干净销毁，下次展开重新挂载。",
+  "demo.docsA.mapcVarHasMap":
+    "hasMap 条件为（longitude 与 latitude 都非空）或有 boundingbox 长度或有 geojson。当 hasMap 为 false 时 MapResult 提前返回，完全不渲染地图开关按钮——只渲染 actions（若有）或 null！",
+  "demo.docsA.mapcVarPeer":
+    "OpenLayers 是可选 peer 依赖：展开真实地图时宿主需安装 ol 包；若动态加载失败会显示带重试按钮的错误 Alert 而不是让卡片崩溃。",
+  "demo.docsA.mapcPropResult":
+    "搜索结果数据对象——MapCard 读取 address、data、map_links、content_html、latitude、longitude、boundingbox、geojson 传给卡片与地图子组件。",
+  "demo.docsA.mapcPropGlobals": "搜索全局配置对象，透传给外层结果卡片容器使用。",
+  "demo.docsA.mapcPropAutoOpenMap":
+    "地图初始展开开关——作为 autoOpen 传给内部 MapResult（undefined 时回落 MapResult 默认 false）。",
+  "demo.docsA.mapcInhLabelOnMapResult":
+    'MapResult 的 label（string 必填）用在收起态切换按钮上（展开后按钮文字变为内置国际化文案 t("hide_map")）。MapCard 内部会自动传入翻译好的 show_map 标签。',
+  "demo.docsA.mapcInhMapCardText":
+    'MapCard 外层组合 TextResultCard：地址行由 [name, road, house_number, postcode, locality, country] 过滤空值后以 ", " 拼接（带 dir=auto），并展示 result.data 参数行与 46px 预览高度的正文摘要，下方接 MapResult。',
+  "demo.docsA.mapcBehLazyOl":
+    "地图挂载节点通过 state ref 回调 setMapEl 绑定——只有 Collapse 真正挂载地图容器 div 时才创建 OpenLayers 实例（分离/卸载时 setTarget(undefined) 释放目标）——ol 的 CSS 与核心模块全部在展开后的 effect 内按需动态 import。",
+  "demo.docsA.mapcBehBboxOrder":
+    "boundingbox 四元素顺序是 [minLon, minLat, maxLon, maxLat]（最小经度、最小纬度、最大经度、最大纬度）——代码按 [minLon, minLat, maxLon, maxLat] 解构。latitude/longitude 本身用字符串传入。",
+  "demo.docsA.mapcBehOverMapControls":
+    "展开地图且经纬度字符串都非空时叠加两个控件：左上附近 start-3 top-18 的玻璃重置视图 IconButton（调用 restoreRef 恢复初始视角）和右上角带 GLASS 的 CopyButton 胶囊（复制经纬度文本并弹 toast）。仅 bbox 或 geojson 的地图不显示这两个坐标覆盖控件。",
+  "demo.docsA.mapcBehMapLinks":
+    "MapCard 把 result.map_links 渲染成带 ExternalLink 小图标的外部链接胶囊（CHIP_META_OUTLINE 类、新标签打开 rel=noreferrer）——遵循家族图标规范：第三方资源 URL 用 ExternalLink 图标。",
+  "demo.docsA.mapcMatSummary":
+    "地图视口使用不透明 bg-surface 边框容器（.zjs-map 类）承载 OpenLayers 画布；地图上的浮动控件与外链胶囊使用共享片段。",
+  "demo.docsA.mapcMatChip":
+    "MapResult 显示/隐藏按钮（前置 MapPin size-3 图标）和 MapCard 外链胶囊共用的描边元信息胶囊皮肤。",
+  "demo.docsA.mapcMatGlass":
+    "叠加在地图画面上的坐标复制胶囊 CopyButton 合并 GLASS 类（地图上方的悬浮控件，非正文阅读面）。",
+  "demo.docsA.mapcMatNote":
+    "CHIP_META_OUTLINE 由 MapCard.tsx 与 MapResult.tsx 共同引用；GLASS 由 MapResult.tsx 用于地图上的坐标复制胶囊——两者均为 fragments.ts 真实导出。",
+  "demo.docsA.mapcRelLayouts": "结果页布局展示：ResultsLayout 携带 autoOpenMap 标志并向列表与 MapCard 传递。",
+  "demo.docsA.mapcRelCards": "围绕搜索结果数据对象渲染的各类特化结果卡片画廊。",
+  "demo.docsA.mapcRelCollapse": "控制 MapResult 地图延迟挂载与收起后卸载的 Collapse 折叠组件。",
+  "demo.docsA.mapcRelCopy": "MapResult 用于复制坐标并弹 toast 反馈的 CopyButton 胶囊形态。",
+  "demo.docsA.mapcExCoordsClosedTitle": "字符串经纬度独立地图块",
+  "demo.docsA.mapcExCoordsClosedWhy":
+    "autoOpen={false} 初始保持地图折叠（用户点开前不下载 OpenLayers）——label 作为展开地图按钮文案。",
+  "demo.docsA.mapcExBboxActionsTitle": "bbox 范围与内联 actions",
+  "demo.docsA.mapcExBboxActionsWhy":
+    "只传四元 boundingbox 也能满足 hasMap 显示开关按钮；actions 节点内联排在切换按钮旁边。",
 } satisfies Partial<Record<StringKey, string>>;

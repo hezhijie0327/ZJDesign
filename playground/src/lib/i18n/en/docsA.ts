@@ -1991,4 +1991,291 @@ export const enDocsA = {
   "demo.docsA.rangelineExSingleNullCustomTitle": "Single-point null vs custom skin",
   "demo.docsA.rangelineExSingleNullCustomWhy":
     "Left cell passes a 1-point series (renders nothing inside relative box); right cell passes >=2 points with custom stroke/area classes.",
+  "demo.docsA.wmWhen":
+    "Use Wordmark for ZJ-family product logotypes — serif semibold name plus the signature amber period lockup. Import from @hezhijie0327/zjdesign/brand (also re-exported via main and layout). Pass product names WITHOUT a trailing period because Wordmark always appends its own period span.",
+  "demo.docsA.wmVarText":
+    'Plain brand name string such as "ZJDesign" — never include a trailing period character or you get two periods (name period + appended BRAND_DOT span).',
+  "demo.docsA.wmVarClass":
+    "Default type recipe is whitespace-nowrap font-serif text-xl font-semibold tracking-tight sm:text-2xl. Unprefixed size overrides (text-4xl) leave base sm:text-2xl active at sm+ widths — pass sm:text-* too for consistently large lockups.",
+  "demo.docsA.wmVarDot":
+    "Extra classes merged onto the aria-hidden period span after BRAND_DOT — e.g. bg-ink-3 for monochrome print lockups.",
+  "demo.docsA.wmPropChildren":
+    'Brand name content rendered before the period span — typically a string like "ZJBlog" or "ZJKVM".',
+  "demo.docsA.wmPropClassName":
+    "Merged via cn() on outer span after default recipe — sm:text-2xl is a separate tailwind-merge variant group from base text-*, so override sm:text-2xl explicitly when enlarging at desktop.",
+  "demo.docsA.wmPropDotClassName":
+    "Merged via cn(BRAND_DOT, dotClassName) on the period span — bg-ink-3 cleanly overrides bg-brand-period through tailwind-merge background-color group.",
+  "demo.docsA.wmInhExports":
+    "Wordmark is exported from ./brand AND ./layout (re-exported) as well as main entry — canonical brand subpath is @hezhijie0327/zjdesign/brand. FamilyMark (for lockups) is exported only from ./brand, not main.",
+  "demo.docsA.wmInhAriaDot":
+    "Period span carries aria-hidden=true and the outer element is a plain span — screen readers read the clean product name without announcing a decorative period.",
+  "demo.docsA.wmBehDotGeometry":
+    "Period geometry comes from BRAND_DOT fragment: ms-[0.14em] inline-block size-[0.25em] rounded-full bg-brand-period — em-relative sizing scales the dot proportionally with inherited font-size automatically.",
+  "demo.docsA.wmBehNoWrap":
+    "Outer span is whitespace-nowrap so brand names never break across lines inside navbars or hero titles — give sibling flex text min-w-0 so layout flexes around the unbreakable wordmark.",
+  "demo.docsA.wmMatSummary":
+    "Pure typographic lockup (no background, border or plate) with token-backed brand-period ink dot.",
+  "demo.docsA.wmMatDot":
+    "Shared fragment for the brand period — bg-brand-period references the registered brand-period color token across all three theme tiers.",
+  "demo.docsA.wmMatNote": "BRAND_DOT is imported by Wordmark.tsx from styles/fragments.ts.",
+  "demo.docsA.wmRelFamily": "Family product mark icon artwork that locks up beside Wordmark (both from ./brand).",
+  "demo.docsA.wmRelOg":
+    "OG share card canvas uses large serif brand display titles and accent dot/period language at 1200×630.",
+  "demo.docsA.wmRelChassis": "AppShell brand area is the standard chassis slot hosting product Wordmark lockups.",
+  "demo.docsA.wmExFamilyLockupsTitle": "Responsive brand lockup sizes",
+  "demo.docsA.wmExFamilyLockupsWhy":
+    "Explicit sm:text-* overrides ensure lockups keep stepped sizes above sm breakpoint (instead of collapsing to base sm:text-2xl).",
+  "demo.docsA.wmExDotToneTitle": "Monochrome dot tone override",
+  "demo.docsA.wmExDotToneWhy":
+    'dotClassName="bg-ink-3" overrides bg-brand-period for monochrome/print lockups while default Wordmark keeps amber period.',
+  "demo.docsA.ogWhen":
+    "Use OgCard as the 1200×630 Open Graph / social share card canvas — fixed-pixel poster geometry designed for screenshot capture (e.g. Playwright/Satori-style rasterization or browser capture), rendered inside a scaled preview frame in the app. Only export props are strings (plus lang/forceLight/className) so copy is deterministic.",
+  "demo.docsA.ogVarForceLight":
+    "Applies local .theme-light counter-scope on the card root ONLY (never touches <html> classes or global theme state) so OG exports stay warm light paper even inside a dark/black themed page.",
+  "demo.docsA.ogVarFollow":
+    "Removes local theme-light scope so OgCard inherits the surrounding active theme palette (paper/ink/accent tokens follow live theme).",
+  "demo.docsA.ogVarFixed":
+    "Root is fixed h-[630px] w-[1200px] px-24 — it never reflows fluidly; scale with CSS transform inside an aspect-[1200/630] overflow-hidden wrapper rather than editing inner typography sizes.",
+  "demo.docsA.ogPropKicker":
+    "Mono eyebrow line above title, preceded by an accent-strong dot span (size-3 rounded-full bg-accent-strong) — rendered in font-mono text-[22px] tracking-[0.28em] text-ink-3.",
+  "demo.docsA.ogPropTitle":
+    'Large serif headline rendered in <h1 className="mt-8 text-[108px] font-bold leading-tight tracking-tight"> — keep titles short enough to fit 1200px width (long headlines wrap and may push fixed bottom lines).',
+  "demo.docsA.ogPropMotto":
+    'Tagline with accent left rule: <p className="mt-7 border-l-5 border-accent-strong pl-5 text-[34px] text-ink-2"> — inherits font-serif upright (no italic so CJK never faux-slants).',
+  "demo.docsA.ogPropAuthor":
+    "Bottom-left signature — absolutely positioned at bottom-[72px] left-24 in mono text-[22px] tracking-[0.2em] text-ink-3 (physical left anchor).",
+  "demo.docsA.ogPropHost":
+    "Bottom-right host domain — absolutely positioned at bottom-[72px] right-24 in mono text-[26px] text-ink-3 (physical right anchor).",
+  "demo.docsA.ogPropLang":
+    'HTML lang attribute on the OgCard root div (defaults to "zh-CN") — set to "en" or matching BCP-47 tag for non-Chinese card copy.',
+  "demo.docsA.ogPropForceLight":
+    "Local light counter-scope toggle via .theme-light on card root only — never mutates documentElement theme classes or context.",
+  "demo.docsA.ogPropClassName":
+    "Merged via cn() on the 1200×630 root container after base classes (and theme-light when forceLight).",
+  "demo.docsA.ogInhSelectorHook":
+    "Root carries data-og-card attribute — convenient stable selector for Playwright/element screenshot capture of the exact 1200×630 node.",
+  "demo.docsA.ogInhSubpath":
+    "OgCard and OgCardProps are exported from @hezhijie0327/zjdesign/brand (not main entry — public token is brand:OgCard).",
+  "demo.docsA.ogBehPhysicalAnchors":
+    "Bottom signature anchors use physical left-24 and right-24 (not logical start/end) — author stays left and host stays right even if lang is set to an RTL locale.",
+  "demo.docsA.ogBehFlexCenter":
+    "Main text stack is vertically centered via flex-col justify-center inside 630px height (kicker → mt-8 h1 → mt-7 motto), while author/host are absolute to bottom so main copy length shifts kicker/title block relative to fixed footer.",
+  "demo.docsA.ogRelWordmark":
+    "Wordmark logotype shares the serif semibold display family used by OgCard's large title.",
+  "demo.docsA.ogRelFamily":
+    "FamilyMark provides the gradient product mark if you compose a custom card header around brand art.",
+  "demo.docsA.ogRelChassis":
+    "Page/chassis tokens supply the --paper/--ink variables that forceLight counter-scopes locally.",
+  "demo.docsA.ogExLightExportTitle": "Light OG export in scaled frame",
+  "demo.docsA.ogExLightExportWhy":
+    "Default forceLight=true keeps card on warm light paper regardless of page theme; ResizeObserver scales 1200px width to fit wrapper.",
+  "demo.docsA.ogExThemeFollowTitle": "Follow ambient theme (forceLight=false)",
+  "demo.docsA.ogExThemeFollowWhy":
+    'forceLight={false} and lang="en" let card tokens follow dark/black page tiers while still scaling cleanly inside overflow-hidden frame.',
+  "demo.docsA.fmWhen":
+    "Use FamilyMark for ZJ product brand marks — canonical favicon artwork on a gold diagonal gradient with the signature anchor dot — inside navbars, product cards, about pages and favicons previews. Prefer product prop over hand-drawn paths so family marks never fork from favicon artwork.",
+  "demo.docsA.fmVarProduct":
+    "Preferred prop: one of the five canonical FamilyMarkKey values — renders FAMILY_MARKS[product].shapes exact favicon geometry (paths/circles/lines/rects) painted with gradient url.",
+  "demo.docsA.fmVarGlyph":
+    "Custom path d OR a FAMILY_GLYPHS token (known glyph d strings resolve to canonical artwork via KNOWN_GLYPHS). Custom non-known d strings draw a single stroke-only path with strokeWidth prop.",
+  "demo.docsA.fmVarHideDot":
+    "Hides the signature anchor dot circle (cx 81, cy 81, r 8 in 100×100 viewBox, solid #E2A318 fill) while keeping the glyph artwork.",
+  "demo.docsA.fmVarLabel":
+    'Omitted → decorative svg (aria-hidden=true). Provided → accessible image (role="img" + aria-label={label}).',
+  "demo.docsA.fmPropProduct":
+    "Canonical product key — wins over glyph when both supplied (canonical = product ?? ...).",
+  "demo.docsA.fmPropGlyph":
+    "Custom path d string, or FAMILY_GLYPHS token d resolved via KNOWN_GLYPHS lookup. Used only when product omitted and glyph not canonical-known for custom path rendering.",
+  "demo.docsA.fmPropSize":
+    "Rendered square px size written to svg width={size} and height={size} attributes (viewBox scales proportionally).",
+  "demo.docsA.fmPropLabel":
+    'Accessible label: when truthy sets role="img" and aria-label on svg; omitted sets aria-hidden="true".',
+  "demo.docsA.fmPropHideDot":
+    "When true skips rendering the anchor circle; canonical glyphs and custom glyph paths are unaffected.",
+  "demo.docsA.fmPropStrokeWidth":
+    "Stroke weight used ONLY for custom non-canonical glyph paths — canonical product shapes always use their own FAMILY_MARKS shape.strokeWidth values (never overridden).",
+  "demo.docsA.fmPropClassName": 'Merged via cn("shrink-0", className) on the svg — shrink-0 prevents flex squishing.',
+  "demo.docsA.fmInhGradientIds":
+    "Each svg defines its own <linearGradient id={gradientId}> with per-instance useId-derived suffix (colons stripped so url(#...) stays valid) — multiple FamilyMarks on one page never reference another instance's gradient def.",
+  "demo.docsA.fmInhColors":
+    'FAMILY_MARK_COLORS in familyMarks.ts is shared with favicon generator: from #F6C84C, to #E2A318 (diagonal 0%,0% → 100%,100% gradient), anchor dot solid #E2A318. SVG root fill="none" so custom glyph paths inherit no-fill stroke rendering.',
+  "demo.docsA.fmBehCanonicalShapes":
+    "renderCanonicalShape supports 5 shape kinds — path (stroke-only round caps/joins), fillPath (filled + stroked), circle, line and rect (filled with rx) — preserving each product favicon's exact strokes and rounded joins.",
+  "demo.docsA.fmBehSvgArtwork":
+    "product marks share artwork source with favicons/*.svg and familyMarkSvg (src/brand/familyMarks.ts) — never redraw family logos as single-stroke approximations in host apps.",
+  "demo.docsA.fmRelWordmark": "Serif Wordmark lockup placed next to FamilyMark in product headers and cards.",
+  "demo.docsA.fmRelOg": "1200×630 OG share card canvas in the same ./brand subpath.",
+  "demo.docsA.fmRelFavicon":
+    "Favicon/FaviconMark handles site-domain icons and Tor/globe fallbacks rather than first-party family marks.",
+  "demo.docsA.fmRelService":
+    "ServiceIcon renders third-party integration brand glyphs (github, telegram…) by service key.",
+  "demo.docsA.fmExProductGridTitle": "Five canonical product marks with labels",
+  "demo.docsA.fmExProductGridWhy":
+    "Each product key rendered at size={40} with descriptive label so each svg gets role=img and unique gradient id.",
+  "demo.docsA.fmExHideDotGlyphTitle": "hideDot lockup and custom path stroke",
+  "demo.docsA.fmExHideDotGlyphWhy":
+    "hideDot omits anchor circle; custom non-canonical glyph d uses caller strokeWidth={6} while canonical product ignores strokeWidth override.",
+  "demo.docsA.bttWhen":
+    'Floating scroll-jump action on this page renders BackToTop (imported from @hezhijie0327/zjdesign/layout, also on main entry) — ONE icon-only round glass disc that jumps back to page top or down to bottom. Use direction="bottom" for long feeds, or visible + onJump for inner scroll containers like chat timelines.',
+  "demo.docsA.bttVarTop":
+    "Default: ChevronUp glyph, appears when window.scrollY > threshold (400px default) and jumps to window top 0 on click (unless onJump override given).",
+  "demo.docsA.bttVarBottom":
+    "ChevronDown glyph — visible only when page is scrollable beyond threshold (max > threshold) AND user is not yet near bottom (y < max - threshold); label defaults to localized jump-to-bottom.",
+  "demo.docsA.bttVarControlled":
+    "Passing visible skips window scroll tracking entirely (controlled by host); onJump overrides default window animateScroll completely — ideal for chat scroll containers re-pinning to tail.",
+  "demo.docsA.bttPropDirection":
+    "Scroll target direction — selects icon (ChevronUp vs ChevronDown), scroll target (0 vs scrollHeight), default label and visibility formula.",
+  "demo.docsA.bttPropLabel":
+    'IconButton accessible label & tooltip — defaults to package i18n t("misc.backToTop") or t("misc.jumpToBottom") by direction.',
+  "demo.docsA.bttPropThreshold":
+    "Scroll threshold in px for uncontrolled visibility tracking (window mode only — ignored when visible prop controlled).",
+  "demo.docsA.bttPropPosition":
+    '"fixed" positions against viewport (end-6 z-40 plus FAB_STACK.baseBottom bottom offset); "absolute" positions against nearest positioned ancestor (end-6 z-20) WITHOUT default bottom offset — add bottom-* via className or style.',
+  "demo.docsA.bttPropVisible":
+    "Controlled visibility override — when !== undefined, window scroll listener is not attached and internal visibility state is bypassed.",
+  "demo.docsA.bttPropOnJump":
+    "Custom jump action override — click calls onJump() and returns immediately without running default window animateScroll.",
+  "demo.docsA.bttPropStyle":
+    "Inline CSSProperties forwarded to the underlying IconButton (useful for bottom offset or container-specific positioning).",
+  "demo.docsA.bttPropClassName":
+    "Merged on IconButton via cn() after GLASS and position classes — e.g. bottom-4 for absolute placement.",
+  "demo.docsA.bttInhIconButton":
+    'Built on IconButton variant="ghost" with class composition [pos classes, size-10 rounded-full, GLASS, fixed-only FAB_STACK.baseBottom, animate-glass-in / closing classes] — circular 40px glass disc with label prop for aria-label.',
+  "demo.docsA.bttInhFabStack":
+    'FAB_STACK.baseBottom shares bottom offset with TOC collapse FAB so back-to-top and TOC collapse buttons never overlap in the bottom-right corner (only applied for position="fixed").',
+  "demo.docsA.bttBehExitPresence":
+    "Uses useExitPresence(effectiveVisible) — closing phase keeps button mounted while applying animate-glass-out, pointer-events-none, inert, aria-hidden=true and tabIndex={-1} so keyboard users never tab into an exiting disc. Visible phase uses animate-glass-in.",
+  "demo.docsA.bttBehScrollListener":
+    "Uncontrolled scroll listener attaches to window with { passive: true } and calls onScroll() immediately on mount to sync initial state — removes listener on cleanup or when visible prop becomes controlled.",
+  "demo.docsA.bttBehReducedMotion":
+    "Default jump uses animateScroll(window, ...) from hooks (respects prefers-reduced-motion per family motion contract — animates scroll smoothly when allowed, jumps instantly under reduced motion).",
+  "demo.docsA.bttMatSummary":
+    "Floating glass disc above page content — one of the legitimate uses of GLASS (floating chrome above reading surfaces, never behind reading text).",
+  "demo.docsA.bttMatGlass":
+    "GLASS fragment gives backdrop blur/saturate and frosted border on the 40px round IconButton shell.",
+  "demo.docsA.bttMatNote":
+    "GLASS is imported by BackToTop.tsx from styles/fragments.ts; closing state adds animate-glass-out/pointer-events-none on top.",
+  "demo.docsA.bttRelCanonical": "Canonical BackToTop component route in the layout domain.",
+  "demo.docsA.bttRelChassis": "AppShell chassis integrates page-level chrome such as BackToTop.",
+  "demo.docsA.bttRelIconBtn": "IconButton primitive rendering the round disc with accessible label.",
+  "demo.docsA.bttRelTooltip": "Icon-only buttons like BackToTop also pair label with tooltip semantics.",
+  "demo.docsA.bttExDirectionsLocalTitle": "Top and bottom discs in contained stages",
+  "demo.docsA.bttExDirectionsLocalWhy":
+    'position="absolute" inside relative h-36 boxes with bottom-4 and onJump counters — clicks update local state without scrolling window.',
+  "demo.docsA.bttExControlledVisibleTitle": "Controlled visible prop and exit presence",
+  "demo.docsA.bttExControlledVisibleWhy":
+    "visible controlled by a Button toggles presence: visible=false unmounts immediately under reduced motion / after exit window while skipping window scroll listeners.",
+  "demo.docsA.dashWhen":
+    "Dashboard primitives page is a composition bench rather than one single widget — it demonstrates CARD_FLAT surfaces, TitleWithTips headings with info tooltips, LabelWithKey shortcut rows, StatTile definition-list tiles, CodeCard snippets and the PageSkeleton → loaded dashboard swap. Keep this existing composition in Playground and use the notes below when wiring dashboard panels.",
+  "demo.docsA.dashVarStatTile":
+    'Each StatTile renders a <div> containing <dt> label and <dd> value — mount inside a <dl> (as the demo\'s <dl className="grid ..."> does) for valid HTML definition-list semantics.',
+  "demo.docsA.dashVarMono":
+    "mono switches dd to font-mono for counters/timings; dd always has truncate — pass title prop with the full unrounded value so hover shows exact figure (demo passes 128,409,931,200 in title).",
+  "demo.docsA.dashVarTips":
+    'tips prop switches element: non-empty tips wraps Button variant="bare" inside Tooltip (interactive trigger with Info icon); omitted/empty tips renders plain non-interactive <span> with the same Info icon.',
+  "demo.docsA.dashVarSkel":
+    'PageSkeleton carries aria-busy="true" and fixed h-64 bottom panel + 4 stat cells matching loaded grid — do not leave any aria-busy=true wrappers mounted after switching to loaded content (host removes them on state toggle).',
+  "demo.docsA.dashBehUnitFont":
+    'StatTile unit span resets typography from the value line to font-sans text-xs font-normal text-ink-3 with ms-1 spacing — put units in unit prop (e.g. "ms", "tokens") rather than concatenating into value string so font pairing stays consistent.',
+  "demo.docsA.dashBehLabelWithKey":
+    'LabelWithKey renders left label (text-sm font-medium text-ink) and right flex row of <Kbd> chips separated by aria-hidden "+" — duplicate keys in keys array (e.g. ["Ctrl", "Ctrl"]) get counted keys so React never warns on duplicate keys.',
+  "demo.docsA.dashBehCardFlat":
+    "CARD_FLAT fragment is flat paper (rounded-card border border-line bg-surface, no shadow-card / paper-optics) — dashboard setting panels stack cleanly on page bg without competing card elevation.",
+  "demo.docsA.dashBehNoCodeInsideCards":
+    "CodeCard snippet cards in this bench show host AppShell wiring and install commands — remember consumer projects pin an exact @hezhijie0327/zjdesign version rather than latest.",
+  "demo.docsA.dashRelStat": "Serif large-numeral Statistic KPI alternative to compact border-box StatTile.",
+  "demo.docsA.dashRelSkeleton": "Skeleton atom primitives that PageSkeleton composes with fixed geometry.",
+  "demo.docsA.dashRelTooltip": "Tooltip surface that TitleWithTips wraps around its bare Button trigger.",
+  "demo.docsA.dashRelConsole":
+    "Console primitives page also composing LabelWithKey and PageSkeleton in an admin frame.",
+  "demo.docsA.edWhen":
+    "Editor chrome page covers the four floating/attached TipTap palettes — TipTapToolbar, TipTapBubbleMenu, TipTapMentionMenu and TipTapSlashMenu — alongside their MentionMenu extension and full TipTapEditor convenience wiring. Use custom chrome pieces when composing your own useEditor surface, or simply set toolbar + mentionPeople on TipTapEditor which already wires all four internally.",
+  "demo.docsA.edVarToolbar":
+    'Persistent opaque paper format bar (role="toolbar" on bg-surface border-b paper bar — never glass) with horizontal overflow scroll and SCROLLBAR_NONE — place directly above <EditorContent>.',
+  "demo.docsA.edVarBubble":
+    "Floating selection bubble for inline marks (bold, italic, strike, code, link) — appears only on non-empty selection while editor or bubble retains focus (or link input open), floating MENU glass above text.",
+  "demo.docsA.edVarMention":
+    "Mention palette pair: register MentionMenu.configure({ people }) PM extension in useEditor extensions AND render <TipTapMentionMenu editor people /> (people prop can hot-update separately from initial directory).",
+  "demo.docsA.edVarSlash":
+    "Slash command listbox reading slashKey plugin state — included inside TipTapEditor base extensions automatically and its UI mounted by TipTapEditor when toolbar && !plainMode.",
+  "demo.docsA.edPropEditor":
+    "TipTap Editor instance from useEditor (or passed editor prop) — pass the SAME editor instance shared with <EditorContent editor={editor}>. Guard with {editor ? ... : null} since useEditor can return null before mount.",
+  "demo.docsA.edPropClassName":
+    "Merged via cn() on the role=toolbar bar after base recipe and SCROLLBAR_NONE — e.g. rounded-t-card to sit flush on top of rounded editor card (as in this page's custom bench).",
+  "demo.docsA.edInhSameInstance":
+    "All four chrome components receive the single shared TipTap Editor instance (from @tiptap/core / @tiptap/react) and read live state via useEditorState — never create a second editor for menus or pass an editor from a different surface.",
+  "demo.docsA.edInhEditorPropsNote":
+    "Sibling chrome props interfaces are small and closed (documented verbatim under Types above): BubbleMenu and SlashMenu take editor only; MentionMenu takes editor + people. Only TipTapToolbar accepts className among these four.",
+  "demo.docsA.edInhLazyNote":
+    "Heavy TipTap/ProseMirror runtime stays in ./editor domain chunks — lazy-load editor routes in apps where bundle budget matters rather than statically importing TipTapEditor into landing shells.",
+  "demo.docsA.edBehToolbarState":
+    "TipTapToolbar selects active states via useEditorState for bold, italic, strike, code, link, heading levels 1/2 (h1, h2), bulletList (ul) and orderedList (ol) — actions chain from editor.chain().focus() so selection returns to content after toolbar click.",
+  "demo.docsA.edBehBubbleShow":
+    'TipTapBubbleMenu shouldShow returns false when editorState.selection.empty (unless link editor linkOpenRef is open) and otherwise requires view.hasFocus() or bubbleEl containing document.activeElement — prevents bubble lingering over non-focused selections. Rendered inside <BubbleMenu className="z-90">.',
+  "demo.docsA.edBehMentionSlashState":
+    "TipTapMentionMenu reads mentionKey.getState(ctx.editor.state) and filters people via filterPeople(state.query, people) — opens listbox only when state exists and items.length > 0 (empty search results do not show an empty box). Position uses computeFloatingMenuPos with 224px width and estimated height capped at 224px (34px rows + 8 padding).",
+  "demo.docsA.edBehSlashLabels":
+    'TipTapSlashMenu localizes slash command labels from SLASH_ITEMS via package t("editor.<id>") and pushes them into plugin state with setSlashMenuLabels in useEffect — labels follow live locale changes without recreating editor. Selected row kept visible by scrolling menu container (scrollIntoView block nearest behavior instant).',
+  "demo.docsA.edBehTipTapEditorInternal":
+    'TipTapEditor extension array always includes SlashMenu (plus MentionMenu.configure({ people }) when mentionPeople is truthy); render gates are toolbar && !plainMode for Toolbar/SlashMenu/BubbleMenu and mentionPeople ?? [] for MentionMenu, where plainMode = singleLine || format === "text". mentionPeople changes hot-update via setMentionMenuPeople without editor recreation.',
+  "demo.docsA.edMatSummary":
+    "Toolbar bar is opaque paper (bg-surface border-line) above content; floating selection/mention menus are elevated MENU/MENU_ROW overlays — glass on floating menus, paper on persistent toolbars.",
+  "demo.docsA.edMatBar":
+    'Toolbar container uses flex flex-nowrap overflow-x-auto border-b border-line bg-surface px-2 py-1.5 with role="toolbar" and scroll-hint-free SCROLLBAR_NONE.',
+  "demo.docsA.edMatMenu":
+    "BubbleMenu inner panel and mention/slash rows use MENU (glass-strong rounded-menu) and MENU_ROW row recipes for floating chrome.",
+  "demo.docsA.edMatDivider": "Toolbar separator fragment separating format groups inside the horizontal strip.",
+  "demo.docsA.edMatNote":
+    "TOOLBAR_DIVIDER and SCROLLBAR_NONE come from TipTapToolbar.tsx; MENU/MENU_ROW from TipTapBubbleMenu.tsx and TipTapMentionMenu.tsx — all four are real exports of styles/fragments.ts.",
+  "demo.docsA.edRelEditor": "Canonical TipTapEditor page for controlled markdown/text editing with built-in chrome.",
+  "demo.docsA.edRelMarkdown": "Read-only Markdown rendering counterpart to TipTapEditor authoring surfaces.",
+  "demo.docsA.edRelIslands": "Markdown block islands (code cards, math, embeds) rendered in document output.",
+  "demo.docsA.mapcWhen":
+    "Map-intent results come from the isolated @hezhijie0327/zjdesign/results/map subpath (optional peer ol / OpenLayers externalized from main bundles). MapCard wraps a result wire item with address/meta chips, text excerpt and inline collapsible map; MapResult is the standalone OpenLayers viewport block for direct coordinates/bbox/GeoJSON.",
+  "demo.docsA.mapcVarAutoMap":
+    "Forwards directly to MapResult autoOpen — when omitted/undefined MapResult's destructuring default autoOpen = false applies, so map stays collapsed behind its toggle button until user opens it (or pass autoOpenMap={true} for map-intent pages).",
+  "demo.docsA.mapcVarAuto":
+    "Initial open state useState(autoOpen) (default false). Closing plays Collapse transition and unmounts children afterward (unmountAfterHide) so OpenLayers tears down cleanly and re-creates on next open.",
+  "demo.docsA.mapcVarHasMap":
+    "hasMap = Boolean(longitude && latitude) || Boolean(boundingbox?.length) || Boolean(geojson). When hasMap is false, MapResult returns early WITHOUT the show/hide map button — rendering only actions (if given) or null!",
+  "demo.docsA.mapcVarPeer":
+    "OpenLayers is an optional peer dependency: host must install ol to render live maps when opened — if dynamic import fails, loadError shows retry Alert instead of crashing.",
+  "demo.docsA.mapcPropResult":
+    "Search result wire item — MapCard reads address, data, map_links, content_html, latitude, longitude, boundingbox, geojson (passed to TextResultCard and child MapResult).",
+  "demo.docsA.mapcPropGlobals":
+    "Search globals configuration object passed through to TextResultCard frame (favicon/cdn/url helpers context).",
+  "demo.docsA.mapcPropAutoOpenMap":
+    "Initial map expansion flag — forwarded as autoOpen to inner MapResult (undefined → MapResult default false).",
+  "demo.docsA.mapcInhLabelOnMapResult":
+    'MapResult requires label: string — used on the toggle Button while closed (when open, button label switches to package i18n t("hide_map")). MapCard passes label={t("show_map")} automatically from its internal label key.',
+  "demo.docsA.mapcInhMapCardText":
+    'MapCard composes TextResultCard with address line built from [name, road, house_number, postcode, locality, country] joined by ", " (skipping empty fields, dir="auto"), result.data label/value bits and a 46px preview collapse of content_html above MapResult.',
+  "demo.docsA.mapcBehLazyOl":
+    "Map mount happens via state ref callback setMapEl so OpenLayers instantiates only when Collapse actually mounts the map div (and setTarget(undefined) + cleanup runs on detach/unmount) — dynamic imports load ol/ol.css, ol/Map.js, ol/View.js, ol/layer/Tile.js, ol/source/OSM.js, ol/proj.js only inside the open effect.",
+  "demo.docsA.mapcBehBboxOrder":
+    'boundingbox array order is [minLon, minLat, maxLon, maxLat] — destructured explicitly as [minLon, minLat, maxLon, maxLat] when length === 4 for extent fitting (4 vertices or view extent). Longitude and latitude props themselves are strings (e.g. "30.2741") parsed when building OL view.',
+  "demo.docsA.mapcBehOverMapControls":
+    'When map open and BOTH longitude and latitude are non-empty, two overlays render on the map well: recenter glass IconButton (variant="glass", Crosshair icon, calls restoreRef current) at start-3 top-18 and a CopyButton pill with GLASS classes copying latitude + ", " + longitude with toast feedback. bbox-only/geojson-only maps omit these two coordinate overlays.',
+  "demo.docsA.mapcBehMapLinks":
+    'MapCard builds mapActions from result.map_links as external <a className={CHIP_META_OUTLINE} href={link.url} rel="noreferrer" target="_blank"> chips with leading ExternalLink size-3 icon — ExternalLink glyph follows family icon rule for third-party resource URLs.',
+  "demo.docsA.mapcMatSummary":
+    "Map well is an opaque bg-surface frame (.zjs-map) with OpenLayers controls token-themed; over-map floating controls and external link chips use registered fragments.",
+  "demo.docsA.mapcMatChip":
+    "Outline meta chip skin used by MapResult show/hide Button (alongside MapPin size-3 icon) and MapCard external map link chips.",
+  "demo.docsA.mapcMatGlass":
+    "GLASS classes merged onto the pill CopyButton over the map well (copy coordinates floating above map imagery — over-map chrome).",
+  "demo.docsA.mapcMatNote":
+    "CHIP_META_OUTLINE is imported by both MapCard.tsx and MapResult.tsx; GLASS is imported by MapResult.tsx for its over-map copy pill. Both are real styles/fragments.ts exports.",
+  "demo.docsA.mapcRelLayouts":
+    "ResultsView & layout detection: ResultsLayout includes autoOpenMap flag passed down to collections and MapCard.",
+  "demo.docsA.mapcRelCards": "Specialized result cards family built around result wire items like MapCard.",
+  "demo.docsA.mapcRelCollapse":
+    "Collapse primitive with unmountAfterHide controlling MapResult map mount/unmount lifecycle.",
+  "demo.docsA.mapcRelCopy": "CopyButton pill used by MapResult for toast-feedback coordinate copying.",
+  "demo.docsA.mapcExCoordsClosedTitle": "Standalone MapResult from string lat/lon",
+  "demo.docsA.mapcExCoordsClosedWhy":
+    "autoOpen={false} starts with map closed (no OpenLayers download until user opens) — label names the show-map toggle.",
+  "demo.docsA.mapcExBboxActionsTitle": "Bounding box extent with inline actions",
+  "demo.docsA.mapcExBboxActionsWhy":
+    "Passing boundingbox=[minLon, minLat, maxLon, maxLat] satisfies hasMap even without lon/lat props; actions render beside the toggle button.",
 } as const;
