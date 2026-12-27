@@ -278,18 +278,27 @@ describe("Markdown DemoDoc scope, source-truth props and pure-data contracts", (
       });
     const allSrcFiles = walk("playground/src");
 
-    for (const [mod, ownFile] of [
-      [mdExamplesModule, "playground/src/demos/docs/docsDMarkdownExamples.tsx"],
-      [mdExtraExamplesModule, "playground/src/demos/docs/docsDMarkdownExtraExamples.tsx"],
+    for (const [mod, ownFile, moduleToken, demoFile] of [
+      [
+        mdExamplesModule,
+        "playground/src/demos/docs/docsDMarkdownExamples.tsx",
+        "docsDMarkdownExamples",
+        "playground/src/demos/markdown.tsx",
+      ],
+      [
+        mdExtraExamplesModule,
+        "playground/src/demos/docs/docsDMarkdownExtraExamples.tsx",
+        "docsDMarkdownExtraExamples",
+        "playground/src/demos/markdown-extra.tsx",
+      ],
     ] as const) {
+      const importers = allSrcFiles
+        .filter((f) => f !== ownFile)
+        .filter((f) => fs.readFileSync(f, "utf8").includes(moduleToken));
+      expect(importers, `importers of module ${moduleToken}`).toEqual([demoFile]);
+      const ownerSrc = fs.readFileSync(demoFile, "utf8");
       for (const exportName of Object.keys(mod)) {
-        const importers = allSrcFiles
-          .filter((f) => f !== ownFile)
-          .filter((f) => fs.readFileSync(f, "utf8").includes(exportName));
-        const expectedDemo = ownFile.includes("Extra")
-          ? ["playground/src/demos/markdown-extra.tsx"]
-          : ["playground/src/demos/markdown.tsx"];
-        expect(importers, `importers of ${exportName}`).toEqual(expectedDemo);
+        expect(ownerSrc.includes(exportName), `${demoFile} uses ${exportName}`).toBe(true);
       }
     }
 

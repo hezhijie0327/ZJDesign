@@ -3,6 +3,46 @@ import type { StringKey } from "../en.ts";
 // Domain wordbook module: docsD — owned exclusively by detail-page agent D.
 // Mirrors en/docsD.ts in exact parity; never edit committed keys.
 export const zhDocsD = {
+  "demo.docsD.agenda.behBar":
+    "当前场次竖条为 aria-hidden 的 `absolute inset-y-0 start-0 w-0.5 bg-accent`，位于 relative 的 `<li>` 内并使用逻辑方向 start（RTL 布局下自动镜像到右侧）。",
+  "demo.docsD.agenda.behStaticList":
+    "每行是 `<ul>` 中由 divide-y 细分隔线分开的语义 `<li>` 列表项，不是 aria-selected 选项也不是按钮。读屏器自然播报列表序号，不误导用户以为整行可点击。",
+  "demo.docsD.agenda.behTime":
+    "时间列固定 w-12 shrink-0 配 font-mono text-xs tabular-nums，等长的 'HH:MM' 字符串跨行严格纵向对齐；超过 48px 的时间标签请精简写法。",
+  "demo.docsD.agenda.exCompactTitle": "无标题紧凑日程（仅时间与标题）",
+  "demo.docsD.agenda.exCompactWhy":
+    "省略 title 去掉 h3 标题栏；省略 description 与 meta 让每行保持单行高度，适合窄侧边栏或紧凑卡片。",
+  "demo.docsD.agenda.exDayTitle": "含过去、当前与未来场次的日程表",
+  "demo.docsD.agenda.exDayWhy":
+    "过去场次标题与说明弱化；当前场次获得 accent-soft 底色、起始色条与自定义 meta 标签；未来场次使用默认墨色文字。",
+  "demo.docsD.agenda.inhStandalone":
+    "AgendaCardProps 是独立接口：className 合并到根 `<article className={cn(CARD, 'overflow-hidden', className)}>`。没有 slot 级 onClick、activeKey 或 onSelect 属性——高亮哪个场次完全由宿主在数据里把哪个 slot 设为 active: true 来控制。",
+  "demo.docsD.agenda.inhTypes":
+    "AgendaSlot 结构：{ time: ReactNode; title: ReactNode; description?: ReactNode; meta?: ReactNode; active?: boolean; past?: boolean }——作为 AgendaSlot 类型从包主入口导出。",
+  "demo.docsD.agenda.matActive":
+    "当前场次的强调由 bg-accent-soft 底色加 2px（w-0.5）实色 bg-accent 起始竖条构成——保持纸面编辑感的标记方式，不牺牲文字对比度又能一眼指出当前时刻。",
+  "demo.docsD.agenda.matFrag":
+    "CARD 与 CARD_TITLE 来自 @hezhijie0327/zjdesign/styles；行分隔线直接使用 Tailwind divide-y divide-line/60。",
+  "demo.docsD.agenda.matSummary":
+    "AgendaCard 是扁平细线分隔的 CARD 面板（overflow-hidden 把 active 浅金色带裁剪在圆角内）：除唯一的当前色带外各行共享同一 bg-surface 纸面，不做浓重斑马纹也不用玻璃。",
+  "demo.docsD.agenda.propSlots":
+    "必填只读 AgendaSlot[] 数组，渲染在 `<ul className='divide-y divide-line/60'>` 中。每行时间列固定 w-12 shrink-0（48px 宽）配等宽 tabular-nums——时间字符串保持简短（如 '09:00'），过长标签会超出 48px 轨道。传 [] 时会渲染一个空 <ul>（AgendaCard 不像目录那样在空数组返回 null——宿主如需隐藏空日程请自行判断）。",
+  "demo.docsD.agenda.propTitle":
+    "可选卡片标题 `<h3 className={cn('border-b border-line/70 px-5 py-3', CARD_TITLE)}>`，底部细分隔线与下方列表分开。",
+  "demo.docsD.agenda.relBadge": "放在 slot.meta 中展示会议室、分会场或讲者标签的 Badge 组件。",
+  "demo.docsD.agenda.relEvent": "适合带邮戳日期章的单场活动卡片（区别于多场次时间轴日程卡）。",
+  "demo.docsD.agenda.relSteps": "当顺序表示流程完成阶段而非具体时刻时参考 Steps 步骤条。",
+  "demo.docsD.agenda.relTag": "适合议程行内紧凑元信息标签的 Tag 组件。",
+  "demo.docsD.agenda.varActive":
+    "active: true 给 `<li>` 加 `bg-accent-soft relative` 以及 `absolute inset-y-0 start-0 w-0.5 bg-accent` 起始色条（aria-hidden），时间与标题均变为 text-accent（时间加 font-medium）。同一 slot 同时设 active 和 past 时标题颜色以 active 优先。",
+  "demo.docsD.agenda.varMeta":
+    "slot.meta 与 slot.description 相互独立、均为可选：description 在上（mt-0.5 text-xs），meta 标签行在下（mt-1.5 flex flex-wrap gap-1.5）。",
+  "demo.docsD.agenda.varPast":
+    "past: true（且非 active）将标题从 text-ink 弱化为 text-ink-3、描述从 text-ink-2 弱化为 text-ink-3；非 active 时时间本来就是 text-ink-3。",
+  "demo.docsD.agenda.varTitle":
+    "title 可选：省略时不输出 `<h3>` 头部行（首个槽位直接顶到卡片上沿）——AgendaCard 不会自行补默认标题。",
+  "demo.docsD.agenda.when":
+    "AgendaCard 是按时间轴组织的日程/节目单卡：等宽时间栏、标题加可选次行与标签 meta，过去场次弱化为 ink-3，当前进行场次落在 accent-soft 色带并带 2px 左侧强调色条。适合会议议程、一日时间线、行程站点或排期表。每行是列表项（<ul>/<li>）而非按钮——没有 slot 级 onClick；需要操作链接时请放进 slot.meta。",
   "demo.docsD.checkbox.behDisabled":
     "disabled 透传给原生 input（阻止 change 事件与 Tab 聚焦），并在 label 上加 cursor-not-allowed、方框加 opacity-50、文字加 opacity-40。",
   "demo.docsD.checkbox.behGroup":
@@ -293,6 +333,80 @@ export const zhDocsD = {
     "当宿主在 components 中提供自定义 code 或 pre 映射时（customCode 为真），开放围栏会被合成为闭合围栏字符串交给 MemoMarkdownBlock 原地对账（同一组件类型与 key，零重挂载，流式途中不下载 Shiki）。",
   "demo.docsD.engine.when":
     "StreamingMarkdown 与 StreamingBlocks 是 Streamdown 背后的两层引擎：StreamingMarkdown 先对线上原文运行抖动缓冲揭示 Hook（useStreamReveal），再把已揭示前缀交给自身不带揭示 Hook 的 StreamingBlocks（纯分块冻结器 + 开放尾部视图渲染器）。宿主若自行平滑线上文本，可只组合 StreamingBlocks 传入已揭示前缀；开箱即用的 LLM 流式管线用 StreamingMarkdown 或 Streamdown。聊天内实时回答应使用 StreamingMarkdown，而不是每拍开启 Markdown streamChars。",
+  "demo.docsD.entity.behAlignLeft":
+    "左对齐节奏：align='start' 时 chips、attributes、stats、actions 行均不添加 justify-center（LTR 下自然左对齐），stats 和 actions 保持标准 mt-4 间距。",
+  "demo.docsD.entity.behAvatarMd":
+    "Avatar 使用 `size='md'` 且不覆盖外圈强调环（区别于 center 模式的 size-16 ring-2 ring-accent-soft），回退首字母或 icon/UserRound 逻辑与标准 Avatar 完全一致。",
+  "demo.docsD.entity.behTruncate":
+    "实体名称 h3 会加上 `truncate`（overflow hidden、ellipsis、nowrap），配合 `min-w-0 flex-1` 弹性子项让过长的组织名或仓库名自动省略而不撑破头部宽度。",
+  "demo.docsD.entity.exCompareTitle": "默认 align='center' 与实体 align='start' 并排对比",
+  "demo.docsD.entity.exCompareWhy":
+    "左卡省略 align（真实默认值 'center'），右卡传 align='start'，使用相同的 name/headline/bio 直观对照几何差异。",
+  "demo.docsD.entity.exStartTitle": "使用 ProfileCard align='start' 的实体头部卡",
+  "demo.docsD.entity.exStartWhy":
+    "只从包导入 ProfileCard（绝不使用退役的 EntityCard 名称）并传 align='start' 加紧凑标签与简介——横向 size='md' 头像头部加左对齐属性标签。",
+  "demo.docsD.entity.inhBoundary":
+    "绝不要写 `import { EntityCard } from '@hezhijie0327/zjdesign'`：EntityCard 在 tests/convergence-contract.test.ts 中被列为 0.12 硬删除兼容名称，导入会直接编译失败。迁移是纯机械替换：`<EntityCard ... />` 改为 `<ProfileCard align='start' ... />`。",
+  "demo.docsD.entity.inhProps":
+    "实际组件是从 '@hezhijie0327/zjdesign' 导入的 ProfileCard，属性类型为 ProfileCardProps。其余所有属性（必填 name、avatar、headline、subtitle、bio、icon、stats、chips、attributes、actions、className）完全遵循 ProfileCardProps——不存在任何额外专有属性。",
+  "demo.docsD.entity.propAlign":
+    "ProfileCard 的对齐开关（源码默认 'center'）：'start' 开启本路由展示的实体/头部版式；省略则回到居中的个人名片版式。",
+  "demo.docsD.entity.relAuthor": "偏署名场景的 AuthorCard（强调角色与关注关系的人物卡片）。",
+  "demo.docsD.entity.relProfile": "ProfileCard 正式路由：完整属性/默认值文档与居中/start 对比示例。",
+  "demo.docsD.entity.relTag": "chips 中每项渲染所用的紧凑 Tag 组件。",
+  "demo.docsD.entity.varChips":
+    "实体属性标签适合用 `chips`（自动包成 `<Tag size='xs'>`）或自定义 `attributes` ReactNode 插槽；两者可同时存在并显示在简介下方。",
+  "demo.docsD.entity.varFullApi":
+    "其余全部属性均为标准 ProfileCardProps——完整 13 个属性的说明与示例请看 ProfileCard 路由，这里不重复编造一套并行 EntityCard API。",
+  "demo.docsD.entity.varStart":
+    "在 ProfileCard 上传 align='start' 即选中实体版式（flex gap-3.5 横向头部、size='md' 的 Avatar、带 truncate 的 h3、p-5 text-start 卡片）。",
+  "demo.docsD.entity.when":
+    "EntityCard 是已退役的历史别名——@hezhijie0327/zjdesign 中并不存在 EntityCard 组件导出（0.12 起已移除，绝不要 import EntityCard）。它的版式就是 align='start' 的 ProfileCard：左侧紧凑头像、右侧截断姓名与角色块的横向 header，下方接简介、标签与可选统计。实体/仓库/主题头部请写 `<ProfileCard align='start' ... />`，经典个人名片用默认的 `<ProfileCard>`（align='center'）。",
+  "demo.docsD.eventCard.behA11y":
+    "交互模式使用 article[role='button']（tabIndex=0）；description/meta 内不要再放嵌套按钮或链接，以免出现 button 套 button 的非法交互嵌套——可点击卡片上保持纯文本或非交互标签。",
+  "demo.docsD.eventCard.behDisc":
+    "日期圆章为真实文本结构：size-14 `.paper-postmark` 容器内放 relative z-10 的 flex 列，让外层虚线环与内层实线环衬在日期与月份文字下方。",
+  "demo.docsD.eventCard.behKeys":
+    "键盘激活内置在 article 的 onKeyDown 中：Enter 或 Space（空格）调用 event.preventDefault() 后再执行 onClick()——聚焦时按空格不会滚动页面。",
+  "demo.docsD.eventCard.exInteractiveTitle": "支持 Enter/Space 激活的可点击 EventCard",
+  "demo.docsD.eventCard.exInteractiveWhy":
+    "传入 onClick 会加上 role='button' 与 tabIndex=0，鼠标点击和 Enter/Space 都会调用回调。下方宿主计数器证明事件确实到达回调。",
+  "demo.docsD.eventCard.exPassiveTitle": "被动 EventCard 组合（无 onClick、极简槽位）",
+  "demo.docsD.eventCard.exPassiveWhy":
+    "不传 onClick 时渲染普通 article 元素（无 role='button'），省略 description/meta 时对应行不渲染也不留空白间距。",
+  "demo.docsD.eventCard.inhStandalone":
+    "EventCardProps 是独立接口：className 经 cn() 合并到根 <article> 上；不透传其他 DOM 属性也不提供 href 属性。需要页面跳转时在 onClick 中调用宿主路由导航，而不要期待它渲染 <a> 标签。",
+  "demo.docsD.eventCard.matFrag":
+    "以上片段均由 @hezhijie0327/zjdesign/styles 导出；日期圆章上的 .paper-postmark 是令牌 CSS 语言类而非片段常量。",
+  "demo.docsD.eventCard.matInteractive":
+    "CARD_HOVER_LIFT 由 CARD 加 card-lift 组成，把悬停拿起反馈留给可点击卡片；减少动态或 motion-off 时抑制位移动画但保留静态纸张光学层。",
+  "demo.docsD.eventCard.matPassive":
+    "CARD 提供 rounded-card、border-line、bg-surface、paper-optics、shadow-card；CARD_TITLE 是共享的卡片标题字排片段。",
+  "demo.docsD.eventCard.matSummary":
+    "EventCard 遵循场景卡片被动与交互分流法则：被动卡片停留在静态 CARD 的 paper-optics 纸面上，只有可执行动作的卡片才获得 CARD_HOVER_LIFT 抬起反馈。",
+  "demo.docsD.eventCard.propDay":
+    "邮戳圆章内的主日期文字（font-serif text-lg font-bold leading-none，如 '24' 或 'DEC'）。必填 ReactNode。",
+  "demo.docsD.eventCard.propDescription":
+    "可选简述，最多两行钳制：`<p className='mt-1 line-clamp-2 text-xs leading-relaxed text-ink-2'>`——稍长的摘要也不会破坏网格卡片对齐。",
+  "demo.docsD.eventCard.propMeta":
+    "可选元信息行（`<div className={cn(META, 'mt-2 flex flex-wrap gap-x-3 gap-y-1')}>`），放时间、地点或标签。",
+  "demo.docsD.eventCard.propMonth":
+    "圆章内日期下方的小号大写等宽标签（font-mono text-micro uppercase text-ink-3、mt-0.5）。可选，传 'DEC' 或本地化短月份文字。",
+  "demo.docsD.eventCard.propOnClick":
+    "可选 () => void 点击回调。传入即切换整套交互结构：role='button'、tabIndex=0、键盘 Enter/Space 触发以及悬停抬起样式。具体动作（打开详情弹窗或跳转）由宿主实现。",
+  "demo.docsD.eventCard.propTitle":
+    "渲染为 <h3 className={cn(CARD_TITLE, 'truncate')}> 的卡片标题——过长时单行省略号截断。建议传简短有意义的标题。",
+  "demo.docsD.eventCard.relAgenda": "按时间轴槽位与过去/当前状态配色组织的日程卡，可作为日历事件的明细视图。",
+  "demo.docsD.eventCard.relModal": "点击交互式 EventCard 触发 onClick 后用于展示活动详情的 Modal 对话框。",
+  "demo.docsD.eventCard.relWeather": "同属场景卡片家族的另一张静态环境快照卡，共享静态 CARD 纸面基底。",
+  "demo.docsD.eventCard.varInteractive":
+    "传入 onClick 时根节点切换为 CARD_HOVER_LIFT 并带 role='button'、tabIndex={0}、cursor-pointer。",
+  "demo.docsD.eventCard.varMinimal":
+    "只有 day 与 title 必填：month、description、meta 均可选，省略时不输出对应节点（第二张演示卡只传 day/month/title）。",
+  "demo.docsD.eventCard.varPassive":
+    "不传 onClick 时根节点保持被动 CARD（象牙色 surface、paper-optics、shadow-card），无 role/tabIndex 也无 cursor-pointer。",
+  "demo.docsD.eventCard.when":
+    "EventCard 用左侧邮戳式日期圆章（paper-postmark）加衬线标题、两行简介和等宽 meta 信息呈现日历活动或版本发布。适合活动列表、线下沙龙日程或产品发布时间线。只有整张卡片需要可点击时才传 onClick；被动展示日程时省略 onClick，避免卡片无意义抬起或产生可点击错觉。",
   "demo.docsD.field.behFocus":
     'focusControlFromLabel 只在点击目标不在 `button, a, input, select, textarea` 内时才介入（避免干扰 label 内的交互元素）。兜底选择器为 `\'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), [contenteditable="true"]\'`——非 input 类控件（如 Select 触发按钮或 RadioGroup）不要依赖 Field 标签点击聚焦，应使用它们自带的 label/aria-label。',
   "demo.docsD.field.behNativeLabel":
@@ -335,6 +449,41 @@ export const zhDocsD = {
     "默认纵向堆叠（flex flex-col gap-1.5）：w-fit 标签在上，控件容器居中，提示或错误文案在下。",
   "demo.docsD.field.when":
     "Field 用于以统一节奏给表单控件加标签与辅助说明（标签在上、控件居中、提示或错误在下），或从 sm: 起把标签放到左侧固定栏（horizontal）。它是展示型标签/控件容器——搭配 Input、Textarea、Select、Combobox（通过 id/htmlFor）或 Upload 使用。左侧描述文字、右侧 Switch 的设置项请用 SettingRow 而非 Field。",
+  "demo.docsD.guide.behKeys":
+    "源码 key 推导：对每个步骤（下标 i）取 label = 字符串本身或 'step-' + i，出现次数 n 为本次渲染 Map 计数（第 1 次为 1），key 由 label 与 #n 拼接、num = i + 1。即使有重复文案，序号也始终按实际顺序从 1 递增。",
+  "demo.docsD.guide.behOrdered":
+    "使用语义 `<ol>` 有序列表（因为步骤先后次序本身有含义）；左侧装饰性等宽序号 span 为 aria-hidden，读屏器直接通过 ol 原生列表语义播报顺序，不会重复朗读两遍数字。",
+  "demo.docsD.guide.exDupTitle": "含重复步骤文案的安全编号列表",
+  "demo.docsD.guide.exDupWhy":
+    "两个完全相同的步骤文案通过内部 Map 生成不同 key（label#2、label#3），4 个步骤全部按 01..04 正常编号渲染且不触发 React 重复 key 警告。",
+  "demo.docsD.guide.exMinimalTitle": "无导语的紧凑棉纸指南卡",
+  "demo.docsD.guide.exMinimalWhy":
+    "省略 lead 时不渲染导语段落；className='p-4' 经 cn() 覆盖默认 p-6，同时完整保留 PAPER_CARD 棉纸光学层。",
+  "demo.docsD.guide.inhStandalone":
+    "GuideCardProps 是独立接口：className 经 cn() 合并到外层 `<article className={cn(PAPER_CARD, 'p-6', className)}>`（需要紧凑内边距时可直接覆盖为 p-4/p-5）。不支持其他 DOM 属性透传或 ref 转发。",
+  "demo.docsD.guide.matFrag":
+    "PAPER_CARD 与 CARD_TITLE 来自 @hezhijie0327/zjdesign/styles；PAPER_CARD 内部已包含 paper-optics 漫反射光层。",
+  "demo.docsD.guide.matSteps":
+    "CARD_TITLE 标题、text-control text-ink-2 导语与 `<ol>` 的 text-sm text-ink 正文配 accent 等宽序号构成安静的纸面说明层级——不加 Callout 彩底、左侧竖条或玻璃。",
+  "demo.docsD.guide.matSummary":
+    "GuideCard 刻意使用棉纸 PAPER_CARD（`rounded-card bg-paper paper-optics shadow-card`）而不是 AgendaCard/ProfileCard/WeatherCard 的象牙色 CARD：棉纸底色把桌面上的说明页与面板小组件区分开，分步之间靠留白而非横线。",
+  "demo.docsD.guide.propLead":
+    "可选导语 `<p className='mt-1 text-control leading-relaxed text-ink-2'>`，为真时渲染在标题与步骤列表之间。",
+  "demo.docsD.guide.propSteps":
+    "必填 `readonly ReactNode[]` 步骤数组，渲染为 `<ol>` 中的 `<li className='flex items-baseline gap-3 text-sm leading-relaxed text-ink'>`（基线对齐的序号 span 加 min-w-0 步骤内容 span）。传字符串可获得按文本去重的 key；传 ReactNode 时序号仍按基线对齐。传 [] 渲染空 <ol>。",
+  "demo.docsD.guide.propTitle": "必填指南标题 `<h3 className={CARD_TITLE}>`。",
+  "demo.docsD.guide.relAgenda": "步骤按具体时刻发生且需要当前/过去状态高亮时改用日程 AgendaCard。",
+  "demo.docsD.guide.relPaperSheet": "需要更大号纸张文具、胶带与横线选项时参考 PaperSheet 纸张族。",
+  "demo.docsD.guide.relSteps": "交互式多阶段流程的进度步骤条（区别于静态编号清单卡）。",
+  "demo.docsD.guide.relTag": "步骤文字旁需要内联小标签时使用的 Tag 原语（包在 step 节点内）。",
+  "demo.docsD.guide.varDefault":
+    "必填 title 与 steps、可选 lead：渲染 PAPER_CARD p-6、CARD_TITLE 标题、可选导语以及带间距的 <ol>（space-y-2.5，无内部横线）。",
+  "demo.docsD.guide.varDuplicates":
+    "重复的字符串步骤完全安全：组件内部用 Map 统计重复文本出现次数生成唯一 React key（label#1、label#2），既避免仅用下标作 key 的隐患，也不会触发 React duplicate-key 警告，重复步骤全部照常渲染。",
+  "demo.docsD.guide.varNumbers":
+    "序号由组件自动生成最小两位补零字符串 `String(num).padStart(2, '0')`（'01'、'02'……），以 aria-hidden 等宽强调色字显示——不要在 step 文案里再手写序号，否则会重复出现。",
+  "demo.docsD.guide.when":
+    "GuideCard 是落在平整棉纸（PAPER_CARD）上的编号操作指南卡，靠干净留白节奏分步，不用内部横线分隔。适合快速上手步骤、故障排查清单或配置向导。与 AgendaCard 不同，GuideCard 的步骤不带时间栏也没有高亮状态——额外的操作按钮建议放在卡片下方或外部。",
   "demo.docsD.input.behControlled":
     "Input 自身不缓存 value：受控用法传 value 并配合 onChange(event.target.value)，非受控用法只传 defaultValue。受控 value 既不传 onChange 也不传 readOnly 会触发 React 标准警告。",
   "demo.docsD.input.behFocus":
@@ -490,6 +639,162 @@ export const zhDocsD = {
     "lightbox={true} 会在渲染主体外包一层组件内置的 LightboxRoot（无需外部再包 Provider），并把正文图片与 [data-zjs-figure] 图块绑成同一文档顺序画廊。",
   "demo.docsD.markdown.when":
     "使用 Markdown 以组件级 memo 化的方式把 Markdown 字符串渲染为家族编辑排版、表格工具条、Callout、代码卡片与媒体映射。它是基于 react-markdown 与共享 remark 链（GFM 且 singleTilde:false、CJK 强调保护、==高亮==、emoji、Callout、定义列表）的定稿文档渲染器。不可信的模型或用户文本保持默认 htmlMode='escape'；实时 LLM token 流请使用 Streamdown 或 StreamingMarkdown，而不是逐 token 重新解析不断增长的字符串。",
+  "demo.docsD.polaroid.behConcentric":
+    "同心圆角相纸几何：相纸内边距 p-3（12px = 0.75rem），内层照片槽圆角为 `rounded-[calc(var(--radius-card)-0.75rem)]`——内圆角半径加内边距恰好等于外层 --radius-card（严格同心圆弧）。照片槽固定 aspect-square 正方形。",
+  "demo.docsD.polaroid.behReceiptPair":
+    "第 02 节搭配的 ReceiptCard 同样支持 `tape`（胶带宽 w-28，宽于 Polaroid 的 w-20），渲染在外层 relative 容器内 `.paper-contour` 之前的兄弟位置使锯齿遮罩永不切到胶带；ReceiptCard 带 `leading` 的行会切换为垂直居中对齐。注意两者宽度与胶带尺寸不同。",
+  "demo.docsD.polaroid.behTiltExact":
+    "精确倾角逻辑：'ccw' 返回 '-rotate-[0.35deg]'，'cw' 返回 'rotate-[0.35deg]'；否则当 'auto' 且只有 1 条胶带且 corner !== 'center' 时调用 cardTilt(firstTapeSeed ?? seed ?? src)。cardTilt(seed) 按 seedHash 奇偶返回 '-rotate-[0.35deg]' 或 'rotate-[0.45deg]'——同一 seed 跨刷新结果完全确定，且在渲染期同步计算无首屏后跳动。",
+  "demo.docsD.polaroid.exOverlaysTitle": "双角胶带组合、contain 适配与三个照片浮层插槽",
+  "demo.docsD.polaroid.exOverlaysWhy":
+    "两条胶带使 items.length 为 2，因此 tilt='auto' 不会让双胶带组合倾斜；fit='contain' 让图标在底色上完整不裁切，badge、badgeEnd 与 photoOverlay 各就各位。",
+  "demo.docsD.polaroid.exTorqueTitle": "扭矩感知 tilt='auto'：起始角胶带微倾、居中胶带保持水平",
+  "demo.docsD.polaroid.exTorqueWhy":
+    "左侧照片只贴起始角胶带，tilt='auto' 按其 seed 施加确定性的 cardTilt 倾角；右侧照片贴 center 居中胶带，同样传 tilt='auto' 仍保持 0° 水平。",
+  "demo.docsD.polaroid.inhSlots":
+    "children 仅在非空时渲染进 `<div className={cn('flex flex-1 flex-col pt-3', bodyClassName)}>`。className 合并到内层 PAPER_CARD 卡面；bodyClassName 合并到正文容器；mediaClassName 合并到方形照片框（aspect-square w-full ... bg-surface-2）；id 落在外层 relative 包裹 div 上。",
+  "demo.docsD.polaroid.matFrag":
+    "PAPER_CARD 从 @hezhijie0327/zjdesign/styles 导出；Tape 来自包内原子组件，group-lift / group-lift-face 是 tokens/paper.css 中的 @utility 样式。",
+  "demo.docsD.polaroid.matSummary":
+    "PolaroidCard 由棉纸相纸托（PAPER_CARD：bg-paper paper-optics shadow-card）加 group-lift / group-lift-face 动效工具组成：悬停时通过 CSS 独立 `translate` 属性上移 2px（与 `rotate` transform 属性互不覆盖，因此倾角与抬起可以同时生效），且只在精细指针且允许动画时把卡面阴影升到 --shadow-pop。",
+  "demo.docsD.polaroid.matTape":
+    "和纸胶带与 PAPER_CARD 卡面是外层 relative 容器内的兄弟节点，探出卡片上沿（像真实胶带一样），不被卡面裁剪。",
+  "demo.docsD.polaroid.propAlt": "传给 Image 原子的替代文本（加载失败的占位块也会继承它）——始终提供有意义的描述文字。",
+  "demo.docsD.polaroid.propBadge":
+    "照片上左上角（start-2.5 top-2.5）绝对定位插槽节点（如 Badge 或状态小签）。徽章自身的底色对比度由调用方保证在照片上清晰可读。",
+  "demo.docsD.polaroid.propBadgeEnd": "照片右上角（end-2.5 top-2.5）绝对定位插槽节点（如 '×3' 数量胶囊或状态标记）。",
+  "demo.docsD.polaroid.propChildren":
+    "照片下方相纸内的图注/正文内容（外层 `<div className='flex flex-1 flex-col pt-3'>`）。可选——不传 children 时该容器完全不渲染。",
+  "demo.docsD.polaroid.propFit": "传给方形照片槽内 Image 原子 fit 的 'cover'（默认）或 'contain'。",
+  "demo.docsD.polaroid.propLoading":
+    "传给 Image 的原生懒加载属性：'lazy'（默认）或 'eager'——首屏 LCP 主图请传 'eager'。",
+  "demo.docsD.polaroid.propPhotoOverlay":
+    "底部居中浮层节点，外层类名为 `pointer-events-none absolute inset-x-2 bottom-2.5 flex justify-center`——pointer-events-none 确保底部横幅浮层绝不拦截点击。",
+  "demo.docsD.polaroid.propSeed":
+    "可选备用 seed 属性：源码仅在 `tilt === 'auto' && items.length === 1 && items[0]?.corner !== 'center'` 分支内计算 cardTilt(firstTapeSeed ?? seed ?? src)——因此完全没有胶带（items.length 为 0）时只传 seed 属性并不会让卡片倾斜（这是源码细节，比简短的属性注释更准确）。",
+  "demo.docsD.polaroid.propSrc":
+    "图片 URL 字符串（建议传完整字面路径以便宿主构建期资源改写识别，如 '/media/paper-photo.webp'）；传给 Image 原子的 src。",
+  "demo.docsD.polaroid.propTape":
+    "单胶带 PaperTapeProps 简写（{ corner?: TapeCorner; seed: string; className?: string }）；胶带基础类为 w-20 bg-accent-soft/80 与 t.className 合并。",
+  "demo.docsD.polaroid.propTapes":
+    "多角胶带数组 `PaperTapeProps[]`（非 null/undefined 时优先于 tape）。React 的 key 取 `t.seed`——务必给 `tapes` 里每条胶带不同的 seed 字符串（切勿重复使用相同 seed），避免 React key 重复。",
+  "demo.docsD.polaroid.propTilt":
+    "'none'（默认）/ 'ccw'（-rotate-[0.35deg]）/ 'cw'（rotate-[0.35deg]）/ 'auto'（cardTilt 按 seedHash 奇偶返回 '-rotate-[0.35deg]' 或 'rotate-[0.45deg]'）。作为 transform 旋转加在外层 group-lift 容器上。",
+  "demo.docsD.polaroid.relImageAtom": "为照片提供加载、cover/contain 与失败占位的底层 Image 原子。",
+  "demo.docsD.polaroid.relPaperSheet": "在大号横线文具纸上使用同一套 tilt/tape/扭矩模型的 PaperSheet。",
+  "demo.docsD.polaroid.relReceipt": "本页搭配的 ReceiptCard 独立路由，查看小票完整 props/defaults。",
+  "demo.docsD.polaroid.relTape": "独立和纸胶带 Tape 原子（tapePhysics 的 seed/角度/位置确定性物理参数）。",
+  "demo.docsD.polaroid.varFit":
+    "fit='cover'（默认）裁切铺满方形照片槽；fit='contain' 保留非正方形贴纸/标志完整不裁切，落在 bg-surface-2 底色上（可通过 mediaClassName 自定义底色）。",
+  "demo.docsD.polaroid.varOverlays":
+    "三个照片浮层槽位于照片上方的媒体框内：badge（左上/起始角）、badgeEnd（右上/末尾角）和 photoOverlay（底部居中，外层带 pointer-events-none 绝不挡住点击）。",
+  "demo.docsD.polaroid.varTape":
+    "tape 是单胶带语法糖：内部 `items = tapes ?? (tape ? [tape] : [])`——同时传 tape 和 tapes 时 `tapes` 优先（即便传 tapes={[]} 也会把 tape 覆盖为无胶带！）。",
+  "demo.docsD.polaroid.varTilt":
+    "tilt='none'（默认 0°）、'ccw'（-0.35°）、'cw'（+0.35°）或 'auto'（扭矩感知的确定性倾角——仅对单张非 center 胶带生效；center 胶带、多胶带组合和无胶带都保持 0°）。",
+  "demo.docsD.polaroid.when":
+    "PolaroidCard 是实体照片冲印卡托：正方形照片槽、棉纸 PAPER_CARD 相纸边框、可选和纸胶带与扭矩感知倾角，并提供徽章与图注正文插槽。适合照片回忆墙、贴纸/插画卡或收藏卡。本展示路由在第 02 节还搭配了 ReceiptCard（贴胶带的小票）；本路由的主组件为 PolaroidCard。",
+  "demo.docsD.poster.behCapabilities":
+    "客户端能力探测只在挂载后的 useEffect 中执行，保证 SSR 与水合首帧一致（初始 canShare=false、canShareFile=false）：canShare 检查 typeof navigator.share === 'function'；canShareFile 在 try/catch 中构造微型探测 File 并调用 navigator.canShare({ files: [probe] })。系统分享抛出的错误（如用户取消的 AbortError）统一由 .catch(() => {}) 吞掉。点击发图片前还会用真实 Blob 文件再校验一次 navigator.canShare。",
+  "demo.docsD.poster.behComposeLifecycle":
+    "useComposedShareCard 先用 serializeQrSvgForCanvas(svg) 序列化 qrBoxRef 内的二维码 <svg> 再交给 compose。若 SVG 尚未出现在 DOM 中，会在 document.body 上挂 MutationObserver（childList+subtree）等待其出现后启动一次并立即断开监听。合成成功后调用 URL.createObjectURL(blob)，先释放旧 URL 再替换，并设置 cardBlob、cardUrl、cardMaking=false。卸载或 [open, compose] 变化时会取消未完成的异步（cancelled 标志阻止过期 setState）并释放 Object URL，杜绝 Blob URL 泄漏。",
+  "demo.docsD.poster.behMobileOrder":
+    "移动端优先的 DOM 顺序利用 order-1 / order-2 调整视觉次序：操作/二维码/摘要列是 `order-1 ... sm:order-2`，海报预览列是 `order-2 ... sm:order-1`——窄屏手机上用户不必翻过一整张长海报就能点到保存/复制按钮；sm 及以上预览回到左列、控件在右列。",
+  "demo.docsD.poster.behSaveStates":
+    "保存按钮按 cardUrl 切换：合成中（cardUrl 为 null）显示禁用态主按钮，文案为 labels.cardMaking；合成完成后切换为可用主按钮 DownloadButton（variant='primary'、download={fileName}、href={cardUrl}）直接下载 PNG。预览框在 Image src={cardUrl} 就绪前同样显示呼吸动画的 labels.cardMaking 占位文字。",
+  "demo.docsD.poster.exOpenTitle": "默认关闭、带记忆化合成器的 PosterShareSheet",
+  "demo.docsD.poster.exOpenWhy":
+    "compose 用 useCallback 包装 composePolaroidPoster，POLAROID_POSTER_ASPECT 锁定预览框宽高比；open 初始为 false，因此 Modal 不挂载内容、在用户点击 Open 前不跑任何 canvas 合成。qrProps 定制圆点造型而 value/size 仍由弹窗控制。",
+  "demo.docsD.poster.inhStandalone":
+    "PosterShareSheetProps 是独立接口（注意它连 className 属性都没有！）：弹窗宽度由内部 Modal 固定的 className='max-w-3xl' 决定，内容内边距固定 p-5 sm:p-7。需要定制内部摘要或二维码样式请通过 summary 与 qrProps 实现，不要去找根 className 属性。",
+  "demo.docsD.poster.inhTypesLabels":
+    "PosterShareSheetLabels 完整定义：{ title: string; eyebrow?: string; hint: string; saveCard: string; copyLink: string; copied: string; systemShare: string; cardMaking: string; cardAlt: string; qrHint?: string; sendImage?: string }——主入口导出该类型。",
+  "demo.docsD.poster.propAspectRatio":
+    "预览框的必填 CSS aspect-ratio 字符串（`style={{ aspectRatio }}`），如包导出的 POLAROID_POSTER_ASPECT（'1080 / 1580'）。应与你的画布合成器像素宽高比一致。",
+  "demo.docsD.poster.propCompose":
+    "必填异步合成函数 (qrSvg: string) => Promise<Blob>。必须用 React.useCallback 记忆化：useComposedShareCard 的副作用依赖数组是 [open, compose]，内联未 memo 的箭头函数每次渲染都是新引用，会导致反复重新合成。compose 抛错或 reject 会被 catch 捕获并把 cardMaking 置回 false（保留占位面而不崩弹窗）。",
+  "demo.docsD.poster.propFileName":
+    "合成 PNG Blob 的下载文件名（用于 DownloadButton 的 download 属性以及原生图片分享时的 `new File([cardBlob], fileName, { type: 'image/png' })`）。解构默认 'share-card.png'。",
+  "demo.docsD.poster.propHref":
+    "必填绝对 URL，三个渠道共用：编码进两个二维码的 value、供“复制链接”复制，并作为 url 传给 navigator.share。",
+  "demo.docsD.poster.propLabels":
+    "必填 PosterShareSheetLabels：title、hint、saveCard、copyLink、copied、systemShare、cardMaking、cardAlt 为必填字符串；eyebrow、qrHint、sendImage 可选。注意 sendImage 除了做按钮文案外还兼作原生图片文件分享按钮的显示开关。",
+  "demo.docsD.poster.propOnClose": "必填关闭回调，由 Modal 的关闭按钮、点击遮罩或按 Escape 触发。",
+  "demo.docsD.poster.propOpen":
+    "必填受控开闭布尔值，直接传给 Modal。打开触发海报合成生命周期；关闭释放 Blob Object URL 并重置状态。",
+  "demo.docsD.poster.propQrProps":
+    "可选 `Partial<QRCodeProps>` 在固定覆盖之前展开到两个二维码上。实时二维码 `<QRCode {...qrProps} size={136} value={href} />` 在展开后强制 size=136 与 value=href；隐藏海报二维码在 `{...qrProps}` 后强制 size、value、bg=QR_BG、color=QR_INK、eyeColor=QR_INK、alignmentColor=QR_INK——qrProps 改不动这些字段。dotStyle、eyeStyle、icon、cornerIcon 等造型字段两边都生效。若未传 iconBadgeBg，QRCode 内部按 iconBadgeBg ?? bg 兜底，因此徽标底色自动匹配各自面的底色。",
+  "demo.docsD.poster.propShare":
+    "可选 shareTitle 与 shareText 原样传给 navigator.share({ url, title: shareTitle, text: shareText }) 和 navigator.share({ files, ... })——与 ShareSheet 不同，PosterShareSheet 没有 cardTitle/cardSubtitle 属性，因此这两个值不做字段回退。",
+  "demo.docsD.poster.propSummary":
+    "可选 ReactNode，渲染在右侧（桌面）/上方（移动端）信息列的二维码卡片之上——通常放说明海报模式、打印张数或导出尺寸的摘要卡（如示例页中的纸张摘要块）。",
+  "demo.docsD.poster.relPolaroid": "PolaroidCard 相纸圆角几何与视觉风格正是 composePolaroidPoster 海报的设计原型。",
+  "demo.docsD.poster.relPrint": "需要走纸张/PDF 打印管线而非导出 PNG 图片与系统分享时参考 PrintButton。",
+  "demo.docsD.poster.relQr": "PosterShareSheet 内实时显示与隐藏打印源所使用的 QRCode 组件（qrProps 作用的目标）。",
+  "demo.docsD.poster.relShareSheet":
+    "模板更固定的 ShareSheet 分享弹窗：内置封面拼图小卡与印章模板（宿主传 cardTitle/cardSubtitle/covers 而无需自写 compose）。",
+  "demo.docsD.poster.varAspect":
+    "aspectRatio CSS 字符串（如 POLAROID_POSTER_ASPECT = '1080 / 1580'）在 Blob 生成前就锁定预览框宽高比，海报合成完成时零布局跳动。",
+  "demo.docsD.poster.varCompose":
+    "compose(qrSvg) 是由宿主提供的异步函数 (qrSvg: string) => Promise<Blob>（例如用 useCallback 绑定 composePolaroidPoster）——入参是序列化后的隐藏打印版二维码 SVG 标记，返回海报 PNG Blob。",
+  "demo.docsD.poster.varOpen":
+    "在纸质 Modal（Modal className='max-w-3xl'、showClose）上做受控 open/onClose。当 open 为 false 时，useComposedShareCard 不做任何 canvas 合成工作并释放已有 Object URL。",
+  "demo.docsD.poster.varQrOverride":
+    "qrProps 可同时定制实时二维码与隐藏海报二维码的点阵/定位眼/图标样式——但 value 与 size 始终由弹窗控制，隐藏海报二维码的打印色也被固定保护。",
+  "demo.docsD.poster.when":
+    "PosterShareSheet 是用于自定义合成海报（照片拼图、票据风、带二维码的摘要海报）的受控分享弹窗：并列展示固定宽高比的预览图、跟随主题的实时二维码，以及保存 PNG、复制链接、系统链接分享和原生图片文件分享按钮。需要分享自定义设计图片（如 composePolaroidPoster 的输出）时用它；使用内置封面拼图模板时用更简单的 ShareSheet。",
+  "demo.docsD.profile.behAvatarInitials":
+    "ProfileCard 内 Avatar 回退解析顺序：fallback = icon ??（nameStr 非空时 undefined，空 name 时 <UserRound> 图标）。非空字符串 name 且不传 icon 时 fallback 为 undefined，由 Avatar 自身的姓名首字母逻辑生成；空或非字符串 name 且无 icon 时显示 UserRound 图标而非空白圆盘。",
+  "demo.docsD.profile.behPassive":
+    "根节点永远是普通 <article>（不是 button 也没有 role='button'）并使用静态 CARD——无悬停抬起、无整卡 onClick。因此嵌套按钮、链接与 Tag 标签都不会有交互角色冲突。",
+  "demo.docsD.profile.exPersonTitle": "带统计与操作按钮的居中个人名片",
+  "demo.docsD.profile.exPersonWhy":
+    "省略 align 使用 'center' 默认值：带 ring-accent-soft 的 size-16 首字母头像、带分隔线的统计 <dl>，以及被动卡片内嵌宿主按钮的 actions 行。",
+  "demo.docsD.profile.exRoleTitle": "headline 优先于 subtitle 与 subtitle 回退对比",
+  "demo.docsD.profile.exRoleWhy":
+    "两张卡共享 name 与 bio，但卡 A 同时传 headline 和 subtitle（DOM 中只出现 headline），卡 B 只传 subtitle（显示 subtitle）。",
+  "demo.docsD.profile.inhStandalone":
+    "ProfileCardProps 是独立接口：className 合并到根 <article className={cn(CARD, ...)}>（p-5 text-start 或 p-6 text-center 在 className 之前，因此 cn() 允许你覆盖内边距或对齐）。不支持任意 DOM 属性透传或 ref 转发。",
+  "demo.docsD.profile.matFrag":
+    "两个片段均来自 @hezhijie0327/zjdesign/styles；仅在特定表面层级需要时用 className 通过 cn() 覆盖背景或边框。",
+  "demo.docsD.profile.matShell":
+    "CARD 提供 rounded-card、border-line、bg-surface、paper-optics、shadow-card；CARD_TITLE 提供共享标题字排（仅 align='start' 时额外追加 truncate）。",
+  "demo.docsD.profile.matSummary":
+    "ProfileCard 是落在 CARD（象牙色 bg-surface、paper-optics，绝不使用棉纸 PAPER_CARD 也不抬起）上的身份卡片：身份视觉点缀来自 center 布局下 Avatar 的 accent-soft 圆环与紧凑 Tag 标签。",
+  "demo.docsD.profile.propActions":
+    "操作按钮行 ReactNode（mt-4 flex flex-wrap gap-2，center 对齐时居中、start 对齐时左对齐），放 Button/链接（如关注、联系）。由于 ProfileCard 根节点是普通 <article>，这里的按钮不存在与整卡按钮角色冲突的问题。",
+  "demo.docsD.profile.propAttributes":
+    "自定义属性/标签插槽 ReactNode，渲染在 chips 行（若有）下方的 mt-3 flex-wrap gap-1.5 容器里——适合不想被 Tag 包裹的自定义徽章、链接等节点。",
+  "demo.docsD.profile.propAvatar":
+    "可选头像图片 URL，传给 Avatar 的 src。未提供时 Avatar 按 name 显示首字母（或回退图标/UserRound）。",
+  "demo.docsD.profile.propBio": "可选一段简介（mt-3 text-sm leading-relaxed text-ink-2）；假值时不渲染。",
+  "demo.docsD.profile.propChips":
+    "可选属性项 `readonly ReactNode[]`，仅在 chips.length > 0 时以紧凑 `<Tag size='xs'>` 胶囊渲染在简介下方的 flex-wrap gap-1.5 行内。chips 与 attributes 若同时传入都会渲染（chips 行在上、attributes 行在下），互不覆盖。",
+  "demo.docsD.profile.propHeadline":
+    "姓名下方的角色/类别行（text-control text-accent），通过 headline ?? subtitle 优先于 subtitle 显示。",
+  "demo.docsD.profile.propIcon":
+    "自定义头像回退节点，传给 Avatar 的 fallback（icon ?? 空 name 时 UserRound 兜底）。适合没有头像图片的组织传品牌图形。",
+  "demo.docsD.profile.propName":
+    "必填名称节点，渲染在 <h3 className={cn(CARD_TITLE, align === 'start' && 'truncate')}> 内。建议传字符串使 Avatar 的 name 也拿到字符串以正确生成首字母（非字符串 name 传给 Avatar 的是空字符串）。",
+  "demo.docsD.profile.propStats":
+    "可选统计键值对 `readonly { label: ReactNode; value: ReactNode }[]`，长度大于 0 时渲染为顶部细分隔线的 <dl> 行（mt-4 flex flex-wrap gap-6 border-t border-line/60 pt-4），dt 大写小号、dd 衬线 text-xl tabular-nums。",
+  "demo.docsD.profile.propSubtitle":
+    "仅在 headline 为 null/undefined 时使用的备用角色行（`headline ?? subtitle`）；当 headline 存在时不在视觉上显示。",
+  "demo.docsD.profile.relAuthor": "当场景是带关注/角色上下文的署名条而非完整简介卡时参考 AuthorCard。",
+  "demo.docsD.profile.relAvatar": "处理图片 src、姓名首字母与回退图标的底层 Avatar 原子。",
+  "demo.docsD.profile.relEntity":
+    "演示 align='start' 实体头部结构的专门页面（组件是 ProfileCard，而非独立的 EntityCard 导出）。",
+  "demo.docsD.profile.relTag": "chips 中每一项使用的紧凑 Tag 原语（size='xs'）。",
+  "demo.docsD.profile.varAvatar":
+    "avatar 接收图片 URL 字符串；省略 avatar 时由 Avatar 从非空字符串 name 生成首字母缩写（name 为空时用 icon 或 UserRound 图标兜底）。建议 name 传字符串以获得干净的首字母与替代文本。",
+  "demo.docsD.profile.varCenter":
+    "align='center'（默认）：article 为 p-6 text-center，Avatar 为 size-16 居中并带 ring-2 ring-accent-soft 外环，标签、统计与操作行均居中。",
+  "demo.docsD.profile.varRoleLine":
+    "headline 优先于 subtitle：角色行 = headline ?? subtitle 只渲染一行强调文字（text-control text-accent），不会两行叠放。省略 headline 时才回退显示 subtitle。",
+  "demo.docsD.profile.varStart":
+    "align='start'：article 为 p-5 text-start，顶部 <header className='flex items-center gap-3.5'> 放 size='md' 的 Avatar 与 min-w-0 flex-1 标题块（h3 带 truncate），下方各行左对齐。",
+  "demo.docsD.profile.when":
+    "ProfileCard 用于身份摘要——个人主页名片、品牌/组织简介或实体头部——组合 Avatar 头像圆盘、衬线姓名、强调色角色行、简介、标签、统计与操作按钮。默认 align='center' 是居中的个人名片；align='start' 是横向实体/头部结构（即旧 EntityCard 的布局）。ProfileCard 本身始终是被动的 CARD 容器：交互请放在 actions 槽的按钮/链接上，不要期待整卡悬停抬起。",
   "demo.docsD.radio.behCheckedGate":
     "Radio 的 onChange 有 `if (!event.target.checked) return` 守卫，因此只有变为选中的单选才会回调。在组内 group.onValueChange(value) 优先于 Radio 自身的 onValueChange 属性。",
   "demo.docsD.radio.behDot":
@@ -580,6 +885,150 @@ export const zhDocsD = {
     "readOnly 将 role 改为 'img'（移除 aria-valuemin/max/now），设置 tabIndex={-1}，忽略悬停、点击与键盘事件，并用 label 作为图片角色的可访问名称。",
   "demo.docsD.rate.when":
     "Rate 用于整数星级评分输入或展示（商品/文章评分、满意度反馈、评分摘要）。它把 count 个星形图标渲染在一个可聚焦的 role='slider' 容器内（只读时为 role='img'），而不是每颗星一个按钮，因此只需一次 Tab 即可聚焦并用键盘操作。不支持半星 0.5 步进（键盘和点击都是整数步进）；超过 10 档的 NPS 量表建议用数字按钮或 Segmented 更清晰。",
+  "demo.docsD.receipt.behMono":
+    "票面基础字体为 font-mono text-sm text-ink，标题用 CARD_TITLE_SM 字排、合计金额用 font-serif text-lg font-bold text-accent 突出；数值统一 tabular-nums 等宽数字让金额列纵向对齐。",
+  "demo.docsD.receipt.behNoCalc":
+    "ReceiptCard 纯展示：内部不做加法也不格式化货币。宿主自行根据 lines（含 muted 折扣行）算出 total，并把格式化好的金额字符串传给每行 value 与 total。",
+  "demo.docsD.receipt.behTruncate":
+    "标签限制在 max-w-[60%] 内并省略截断，避免长标签挤垮点状引导线或把金额挤出票外。数值保持简短，长说明放在小票外的段落里。",
+  "demo.docsD.receipt.exBareTitle": "无胶带、无印章行的小票基础形态",
+  "demo.docsD.receipt.exBareWhy":
+    "省略 tape 时根节点保持 .paper-contour 上的 w-fit 收缩宽度；省略 stamp 和 stampNote 后底部行整块不渲染，只保留 title、lines 与 total 核心信息。",
+  "demo.docsD.receipt.exTapeTitle": "带胶带、前置图标、弱化行与编号印章的小票",
+  "demo.docsD.receipt.exTapeWhy":
+    "传入 tape 后 className 移到了外层 relative 容器，胶带 w-28 渲染在无裁剪轮廓上方；带 leading 的行垂直居中，stampNote 与 stamp 在两端对齐的底部行并排。",
+  "demo.docsD.receipt.inhClassName":
+    "className 落点随 tape 有无而变化：无 tape 时 className 合并在外层 `.paper-contour max-w-full w-fit` 容器上；有 tape 时 className 合并在外层 `<div className={cn('relative w-full', className)}>` 上，而内层 `.paper-contour` 固定为 w-full。内部 <article> 始终保持固定 paper-receipt 类名。",
+  "demo.docsD.receipt.matFrag":
+    "CARD_TITLE_SM 与 RECEIPT_LEADER 来自 @hezhijie0327/zjdesign/styles；.paper-contour 与 .paper-receipt 是 tokens/paper.css 中的纸张物理 CSS 类。",
+  "demo.docsD.receipt.matLines":
+    "页眉与合计之间的虚线分隔（border-line dashed）与每行标签和数值之间的点状引导线（RECEIPT_LEADER：mx-1 min-w-4 flex-1 border-b border-dotted border-line/80）形成票据层级。",
+  "demo.docsD.receipt.matSummary":
+    "ReceiptCard 的材质是锯齿打孔热敏纸而非普通圆角卡片：无裁剪的 `.paper-contour` 承载沿轮廓投影，内层 `.paper-receipt` 带上下锯齿遮罩——投影贴合撕纸轮廓而非矩形外框。刻意不使用 CARD 与 paper-optics。",
+  "demo.docsD.receipt.propLines":
+    "必填只读 ReceiptLine[] 明细数组，渲染在 `<dl>` 内。标签 `<dt>` 在 max-w-[60%] 内截断、字号 text-control；数值 `<dd>` 为 shrink-0 tabular-nums（金额字符串如 '¥1.16' 由宿主格式化好传入，组件不计算货币）；中间放 aria-hidden 的点状引导线（RECEIPT_LEADER）。",
+  "demo.docsD.receipt.propMeta":
+    "可选标题下方辅助行（mt-1 text-xs tracking-[0.15em] text-ink-3），放日期、单号或终端号。",
+  "demo.docsD.receipt.propStamp": "小票尾部印章插槽 ReactNode（例如圆形 PAID 戳、Badge 或 Postmark 组件）。",
+  "demo.docsD.receipt.propStampNote":
+    "印章左侧可选的等宽编号/备注文字（font-mono text-xs tracking-wider text-ink-3，如 'NO. 20261225-0042'）。",
+  "demo.docsD.receipt.propTape":
+    "可选 PaperTapeProps（{ corner?: TapeCorner; seed: string; className?: string }）。在小票上方渲染 `<Tape className={cn('w-28 bg-accent-soft/80', tape.className)} ... />`；seed 必填并决定胶带的确定性纹理/位置。",
+  "demo.docsD.receipt.propTitle":
+    "小票抬头标题（商户名或订单标题），以 `<h3 className={cn(CARD_TITLE_SM, 'tracking-wide')}>` 居中显示在下边框为虚线的 header 中。",
+  "demo.docsD.receipt.propTotal":
+    "必填最终合计 ReactNode，渲染为合计行的 `<span className='font-serif text-lg font-bold tabular-nums text-accent'>`（上方为虚线分隔线）。按原样渲染（需要货币符号时请包含在字符串里）。",
+  "demo.docsD.receipt.propTotalLabel":
+    "合计行左侧可选标签（`<span className='text-control font-medium text-ink'>`，类型可选默认 undefined——建议传入如 'Total' 的文案避免左侧单元格为空）。",
+  "demo.docsD.receipt.relDescriptions": "需要普通对齐键值字段而非锯齿票据隐喻时使用的结构化描述列表。",
+  "demo.docsD.receipt.relPolaroid":
+    "把 PolaroidCard 照片卡托与小票 ReceiptCard 放在一起展示的联合页（含贴胶带小票示例）。",
+  "demo.docsD.receipt.relPostmark": "./paper 子路径的圆形邮戳组件 Postmark——放在 stamp 槽中并决定其装饰性或信息性。",
+  "demo.docsD.receipt.relTable": "明细超出两列键值结构、需要多列数据表时的 Table 组件。",
+  "demo.docsD.receipt.varBare":
+    "省略 tape、stamp、meta 得到干净紧凑的小票（根节点 `.paper-contour w-fit max-w-full` 按内容宽度收缩，需要撑满时传 className='w-full'）。",
+  "demo.docsD.receipt.varLines":
+    "明细行支持 label、value 以及可选 muted（折扣/赠品行文字转 text-ink-3）与 leading（前置缩略图或图标槽——该行对齐从 items-baseline 切换为 items-center）。",
+  "demo.docsD.receipt.varStamp":
+    "印章行仅在 stamp 或 stampNote 至少一个为真时渲染：两者都有时 stampNote 居左、stamp 居右（justify-between）；只有 stamp 时靠右对齐（justify-end）。",
+  "demo.docsD.receipt.varTape":
+    "tape={{ seed, corner? }} 会把和纸胶带作为 `.paper-contour` 的兄弟节点渲染在外层 relative w-full 容器顶部，锯齿遮罩绝不会把胶带裁断。",
+  "demo.docsD.receipt.when":
+    "ReceiptCard 用于明细合计、token 用量费用拆分、订单摘要或票据式收据——等宽数字、点状引导线与锯齿纸边共同表达收银打印小票的语义。它的根本身就是打孔纸（无裁剪 `.paper-contour` 内的 `.paper-receipt` 锯齿遮罩），不是圆角卡片——切勿在外层再套 CARD 片段。普通键值数据展示请用 Descriptions 或 Table，而不是套用票据隐喻。",
+  "demo.docsD.recipe.behA11y":
+    "因为可点击 RecipeCard 在根 article 上设了 role='button'，封面 Badge 与配料 Tag（未传 onClick）都是非交互视觉标签——不要在可点击卡片的 title/ingredients ReactNode 里塞入链接或按钮。",
+  "demo.docsD.recipe.behImageLoad":
+    "封面走家族 Image 原子：加载失败会在相同的 size-full 几何槽位换成不透明失败占位块（封面框不会塌掉）。cover URL 变化时由 Image 内部 useImgFallback 重置加载状态。",
+  "demo.docsD.recipe.exCoverTitle": "带封面、标签、用时份量和配料的可点击食谱卡",
+  "demo.docsD.recipe.exCoverWhy":
+    "字符串 title 同时作为封面 alt；minutes 与 servings 格式化为 25m 与 ×2 并配各自图标，配料映射为 xs 尺寸的 Tag 标签。",
+  "demo.docsD.recipe.exRuledTitle": "无封面被动食谱卡与横线纸兜底封面",
+  "demo.docsD.recipe.exRuledWhy":
+    "省略 cover 使用 project-cover 横线纸 div；省略 minutes/servings 时不渲染 meta 行，title、tag 与配料保持干净间距。",
+  "demo.docsD.recipe.inhStandalone":
+    "RecipeCardProps 是独立接口：className 经 cn() 合并到根 <article>（带 group overflow-hidden）上；无 href 或额外 DOM 属性透传。导航请用 onClick 调路由。",
+  "demo.docsD.recipe.matCover":
+    "媒体槽采用 aspect-phi 黄金比例框；标签胶囊为 bg-surface text-ink 的不透明中性 Badge，标签可读性完全不依赖底层照片明暗。",
+  "demo.docsD.recipe.matFrag":
+    "这三个片段均来自 @hezhijie0327/zjdesign/styles；横线纸 `.project-cover` CSS 语言定义在令牌 CSS 而非 fragments.ts 中。",
+  "demo.docsD.recipe.matLift":
+    "CARD_HOVER_LIFT 与 CARD 的选择完全由是否传 onClick 决定——不要在被动卡片上用 className 硬加悬停抬起类。",
+  "demo.docsD.recipe.matSummary":
+    "RecipeCard 是 overflow-hidden 的 CARD 表面（带 group 类），顶部 aspect-phi 媒体槽裁切整齐：被动卡用静态 CARD，可点击卡用 CARD_HOVER_LIFT 表达拿起反馈，并只在可点击时给标题加悬停变色过渡。",
+  "demo.docsD.recipe.propCover":
+    "封面图片 URL 字符串（经 Image 原子加载，支持宿主资源路径）。省略时渲染横线纸 `.project-cover` div 而非图片。",
+  "demo.docsD.recipe.propIngredients":
+    "可选配料数组（`readonly ReactNode[]`），长度大于 0 时渲染为 `<ul className='mt-2.5 flex flex-wrap gap-1.5'>`，每项包一个 `<Tag size='xs'>`。",
+  "demo.docsD.recipe.propMinutes":
+    "可选数值准备分钟数，旁配 size-3 Clock 图标显示为 `{minutes}m`（原样拼接 m，因此传数字 25 而非字符串 '25 min'）。判断用 !== undefined，所以 minutes={0} 也会显示。",
+  "demo.docsD.recipe.propOnClick":
+    "可选 () => void 回调，使整张卡片可点击并支持 Enter/Space 键盘激活（preventDefault 防空格滚屏）。内部 Tag/Badge 均为非交互元素，不会产生按钮嵌套。",
+  "demo.docsD.recipe.propServings":
+    "可选数值份数，旁配 size-3 Users 图标显示为 `×{servings}`（同样用 !== undefined 判断，servings={0} 也会显示）。",
+  "demo.docsD.recipe.propTag":
+    "可选菜系/分类标签，渲染为绝对定位在封面左上角（start-2.5 top-2.5）的 `<Badge tone='neutral' variant='soft'>` 并固定 bg-surface text-ink——不透明背景保证任何照片上文字对比度达 AA（绝不用半透明玻璃压照片文字）。",
+  "demo.docsD.recipe.propTitle":
+    "必填标题 `<h3 className={cn(CARD_TITLE, onClick && 'transition-colors group-hover:text-accent')}>`，同时当 title 为字符串时作为封面图的 alt（title 为 ReactNode 时封面图 alt 为空串）。",
+  "demo.docsD.recipe.relEvent": "场景家族中同属被动/可点击抬起一致策略的活动卡片。",
+  "demo.docsD.recipe.relImageAtom": "驱动 RecipeCard 封面加载与失败占位的底层 Image 原子。",
+  "demo.docsD.recipe.relProject": "非美食类项目展示可参考具有相似封面与元信息节奏的 ProjectCard。",
+  "demo.docsD.recipe.relTag": "配料项使用的 Tag 原语（size='xs'）。",
+  "demo.docsD.recipe.varCover":
+    "cover URL 渲染带加载状态管理的 Image 原子（fit='cover'、size-full、fallbackClassName='size-full'），alt 取字符串形式的 title（title 为 ReactNode 时取空串）；加载失败回退为家族失败占位块。",
+  "demo.docsD.recipe.varInteractive":
+    "onClick 使 article 变为 role='button'、tabIndex=0 并监听 Enter/Space，同时启用 CARD_HOVER_LIFT（标题在 group-hover 时变为 text-accent）；被动卡片保持静态 CARD。",
+  "demo.docsD.recipe.varMeta":
+    "minutes 与 servings 各自独立按 !== undefined 判断渲染：`{minutes}m` 配 Clock 图标、`×{servings}` 配 Users 图标——可只传其一或同时传；两者都省略时整行 meta 不渲染。",
+  "demo.docsD.recipe.varRuled":
+    "省略 cover 时在同一张 aspect-phi 媒体槽里渲染装饰性横线纸封面 `<div aria-hidden='true' className='project-cover size-full' />`，网格卡片高度依然对齐。",
+  "demo.docsD.recipe.when":
+    "RecipeCard 是食谱/菜品卡片场景：黄金比例（aspect-phi）封面图或横线纸兜底封面、照片上 AA 级可读的不透明标签胶囊、衬线标题、等宽用时/份量元信息与配料 Tag 胶囊。适合菜谱列表、菜单卡或美食博客网格。点击进详情时传 onClick（获得卡片抬起与键盘激活）；封面留空则展示装饰性横线纸封面。",
+  "demo.docsD.sealed.behActions":
+    "解锁后 DossierSheetView 右上角 actions 插槽包含：仅当解密数据带 markdown 源文本时才出现的 Markdown 复制按钮 CopyButton，以及打印按钮 PrintButton（传 brand、closeLabel、hint、label、title=post.title、wordmark=false）。PrintButton 默认按 data-print-source 选择器找到本纸面容器打印。",
+  "demo.docsD.sealed.behCryptoSafety":
+    "解密在浏览器端 WebCrypto 内完成（PBKDF2/AES-GCM 信封经 ./crypto 原语，Node 加密端代码绝不进入浏览器图）。会话解锁缓存把已解锁包保存在页面会话内存中（首次输入密码成功后通过密钥材料缓存供 unlockCachedEnvelope 复用——同密钥加密的姊妹版本切换时无需重新从密码派生即可静默打开）。",
+  "demo.docsD.sealed.behRevealScroll":
+    "通过锁屏提交解锁成功时（createUnlockSubmit 回调）会设置 revealSheet ref 标记并写入 bundle；sheet 变化的副作用检测到纸面顶部被吸顶应用栏（.app-bar 高度 + 40px 余量）遮挡时，才用 animateScroll 平滑滚回标题——减少动态效果下 animateScroll 瞬时到位。从缓存初始挂载或切换语言触发的更新不设 revealSheet，因此来回切换已解锁语言不会突然拽动滚动位置。",
+  "demo.docsD.sealed.behUnlockParse":
+    "解锁包按版本存于 bundles：解密出的 HTML 通过 `parseDossierSheet(unlocked.html)` 解析为结构化 DossierSheet（letterhead + bands）再交给 DossierSheetView；同时传 fallbackName={post.title}、unitLabels（labels.units 与目录默认合并）、postmark（YYYY.MM）、renderProse 与 needsKatex={post.needsKatex}。",
+  "demo.docsD.sealed.exOpenTitle": "公开未加密序言分支（传 contentHtml 不传 locked）",
+  "demo.docsD.sealed.exOpenWhy":
+    "base 传 contentHtml 且不传 locked 信封，因此 SealedDossier 立即渲染 SectionHeading 加 renderProse(contentHtml)，无锁屏、无 PBKDF2 派生、无网络请求。完整的密码解锁与姊妹语言联动流程保留在上方 Playground 中。",
+  "demo.docsD.sealed.inhStandalone":
+    "SealedDossierProps 是独立接口：根节点为 `<div className={className}>`（className 可选合并到该外层 div）。内部第一行永远是 `<SectionHeading className='print-hide' variant='plain'>`，下方根据状态渲染解锁后的 `[data-print-source]` 纸面容器（内嵌 DossierSheetView）或 `<div className='mx-auto max-w-3xl'>` 的锁屏/公开正文容器。",
+  "demo.docsD.sealed.inhVariantTypes":
+    "DossierVariant、SealedDossierLabels 等类型均由包导出；LockScreen 的 labels 属性接收 Partial<LockScreenLabels>——Partial 意味着 lock 里省略的键交给 LockScreen 自身内置文案默认兜底。",
+  "demo.docsD.sealed.propActive":
+    "受控当前语言版本（默认 'base'，有 alt 时可为 'alt'）——宿主把 Segmented/标签页状态接上来切换语言；切换会更新当前标题、日期，并在满足条件时触发静默解锁。",
+  "demo.docsD.sealed.propAlt":
+    "可选的姊妹语言 DossierVariant，需与 base 使用相同密钥材料加密，才能利用会话缓存解锁静默打开。",
+  "demo.docsD.sealed.propBase":
+    "主文档必填 DossierVariant（`{ slug: string; title: string; date?: string; locked?: LockedEnvelope; contentHtml?: string; needsKatex?: boolean }`）。slug 用于缓存键与 LockScreen 种子；title 用作 DossierSheetView 的 fallbackName 与打印标题；date 格式化尾部邮戳。",
+  "demo.docsD.sealed.propBrand":
+    "转发给打印动作的品牌文字与文件名前缀（传给 DossierSheetView 内 PrintButton 的 brand，并固定 wordmark={false}——纯纸打印不重复插入品牌抬头行但保留文件名前缀）。",
+  "demo.docsD.sealed.propLabels":
+    "必填 SealedDossierLabels——严格必填字段只有 `sectionTitle: string`；可选：sectionEn、copyMarkdown（缺省回退 t('copy.markdown')）、print、printClose、printHint、lock（Partial<LockScreenLabels> 传给 LockScreen）与 units（{ age?, experience?, year? }，省略回退包内置 i18n 单位文案）。实际加密场景建议补全本地化 lock 文案以获得完整解锁表单体验。",
+  "demo.docsD.sealed.propNamespace":
+    "会话解锁缓存键的命名空间前缀（解构默认 'dossier'）。同一页面挂多个不同加密文档时请传入各自专属的 namespace，避免缓存键互相覆盖串号。",
+  "demo.docsD.sealed.propPostmarkLabel":
+    "小票/简历尾部邮戳的文字标签（解构默认 'RESUME'）；邮戳日期取 `post.date` 前 7 位把 '-' 换成 '.'（YYYY.MM 格式，来自变体日期 YYYY-MM-DD）。",
+  "demo.docsD.sealed.propRenderProse":
+    "必填渲染函数 `(html: string, needsKatex?: boolean) => ReactNode`：既传给解锁后 DossierSheetView 的 renderProse 渲染内部 HTML 段落，也在公开未加密分支直接调用（入参 post.contentHtml 和 post.needsKatex）。请接宿主的 Markdown/HTML 渲染管线（如 Markdown htmlMode='allow'），当 needsKatex 为真时确保公式渲染就绪。",
+  "demo.docsD.sealed.relDossierSheet":
+    "已持有解析好的 DossierSheet 数据、不需要密码信封层时直接使用的 DossierSheetView 组件路由。",
+  "demo.docsD.sealed.relLockScreen": "SealedDossier 解锁前内嵌的独立 LockScreen 密码锁屏组件。",
+  "demo.docsD.sealed.relMarkdown": "本示例 renderProse 管线中用于渲染文档内 HTML/Markdown 段落的 Markdown 组件。",
+  "demo.docsD.sealed.relPrint": "解锁后简历操作栏中用于纯白纸打印 PDF 的 PrintButton 组件。",
+  "demo.docsD.sealed.varActive":
+    "active（'base' | 'alt'，默认 'base'）按 `lang = active === 'alt' && alt ? 'alt' : 'base'` 解析——即使传了 active='alt' 但忘了传 alt，也会安全回退到 base 而不会渲染 undefined。",
+  "demo.docsD.sealed.varLocked":
+    "加密变体（`base.locked` 为 LockedEnvelope）：解锁前渲染 `<LockScreen>` 密码锁屏；解锁结果缓存在会话内存中，缓存键由 namespace 与 slug 组成（主版本 `namespace:slug`，姊妹版本 `namespace:slug-alt`）。",
+  "demo.docsD.sealed.varOpen":
+    "公开未加密变体（`base` 传 `contentHtml` 且不传 `locked`）：`post.locked` 为假值走直接渲染分支，调用 `renderProse(post.contentHtml ?? '', post.needsKatex)`——零 PBKDF2/AES 密钥派生开销、无密码界面。注意：公开分支是在 SectionHeading 下方直接渲染 renderProse 的结果（不会经过 parseDossierSheet 也不会套 DossierSheetView，因为 DossierSheetView 只在解密密文后挂载）。",
+  "demo.docsD.sealed.varSibling":
+    "姊妹语言切换（传 `alt` 且 `active='alt'`）：当任一变体已在本次会话解锁（bundles 非空）时，切到尚未有解锁包的变体会调用 `unlockCachedEnvelope(cacheKey, target.locked, '', { assetSlug: base.slug })` 利用会话缓存的密钥材料静默打开（失败静默 catch 保持原锁定态）。",
+  "demo.docsD.sealed.when":
+    "SealedDossier 是基于 LockScreen、WebCrypto 信封解锁与 DossierSheetView 的双语加密简历控制器：未解锁前渲染密码输入锁屏；解锁主语言后，同一密钥材料加密的姊妹语言版本可静默解锁；解锁后渲染带 Markdown 复制和纯白纸打印操作的 DossierSheetView。它还支持公开未加密分支（传 contentHtml 而不传 locked 信封），无需密码立即通过宿主 renderProse 渲染——适合公开序言或发布说明。",
   "demo.docsD.select.behKeyboard":
     "键盘行为来自 Dropdown 菜单引擎：方向键在可用选项间移动、Home/End 跳到首尾、Enter 选中、Escape 关闭；disabled: true 的选项按菜单契约不可选中。",
   "demo.docsD.select.behPortal":
@@ -716,6 +1165,58 @@ export const zhDocsD = {
     "在 htmlMode='allow' 下，带 colspan/rowspan 的原生 <table> 经 rehypeRawAllow 渲染且仍走 table 映射（套 MarkdownTable 壳）；th/td 映射仅剔除 node/children/className 并透传 {...rest}，因此 colSpan 生效。默认 htmlMode='escape' 下块级 <table> 会变成可见普通代码块展示源码。",
   "demo.docsD.table.when":
     "本组件路由通过 <Markdown> 展示表格与块级扩展管线（GFM 对齐表格、转义竖线、原生 HTML 合并单元格表格、分隔线、emoji 短代码与定义列表），其中所有 GFM/原生 <table> 都会映射到 MarkdownTable 组件。只有构建自定义 react-markdown 映射或独立表格壳时才需要直接渲染 MarkdownTable；常规使用渲染 <Markdown labels={...}> 即可。MarkdownTable 负责横向滚动框、边缘渐隐与复制为 Markdown 胶囊。",
+  "demo.docsD.tag.behCollapse":
+    "内部维护折叠状态（初始 false——TagGraphCard 不对外暴露 collapsed 受控属性），由右上角折叠 IconButton 切换（带 aria-controls 指向图谱区域 id、expanded 绑定 !collapsed）。内容放在 `<Collapse open={!collapsed} unmountAfterHide={false}>` 中：不销毁隐藏使 canvas 保持挂载，节点位置与用户缩放平移状态在折叠/展开间保留，同时模拟循环在折叠时休眠而不销毁。",
+  "demo.docsD.tag.behFocusMissing":
+    "focusNode(tag) 在模拟节点表中查找该标签：找到时唤醒模拟并把 viewRef 视角平移到该节点居中（zoom 取当前 zoom 与 0.9 的较大值，panX = cw/2 - node.x*zoom）；即使该标签不在当前快照节点里（比如超出 coTagGraph 的前 40 名导致 node 不存在），仍会更新选中态并调用 onSelectTag(tag)，保证宿主过滤照常生效。",
+  "demo.docsD.tag.behNeighbors":
+    "选中标签非空时，下方详情面板显示标签文字（带 dir='auto' 兼容双向文字）与清除按钮 IconButton（onSelectTag(null)）；若存在相连边，筛选与选中标签相连的边并只取前 8 个（slice(0, 8)）渲染为 CHIP_OUTLINE + CHIP_OUTLINE_IDLE 胶囊按钮，点击相邻标签调用 onSelectTag(neighbor)。",
+  "demo.docsD.tag.behReduced":
+    "动态契约：在系统 prefers-reduced-motion 或 MotionProvider enabled={false}（!motionAllowed）下，模拟先预收敛布局再一次性画成静态 canvas 帧——不跑实时力导向迭代也没有连续 requestAnimationFrame 循环；外部 activeTag/query 更新只触发单次重绘而不启动动画循环。",
+  "demo.docsD.tag.behSeed":
+    "力导向模拟使用确定性 mulberry32 种子伪随机数（文件末尾 mulberry32 函数），每轮布局初始节点位置完全一致而非 Math.random 随机抖动。画布命中检测、拖拽固定节点（node.pinned）、滚轮缩放与平移通过 canvas 原生 pointer/wheel 监听实现（`touch-none` 防止浏览器在画布上触发默认触摸滚动）。",
+  "demo.docsD.tag.exFilterTitle": "受控过滤与外部 focusTag 交接选中节点",
+  "demo.docsD.tag.exFilterWhy":
+    "activeTag 初始为 'tokens' 让相邻标签胶囊立即显示；Focus paper node 按钮设置 focusTag，镜头聚焦完成后由 onFocusConsumed 将其清回 null；useMemo 保持 graph 引用稳定避免无关渲染重建布局。",
+  "demo.docsD.tag.exStatesTitle": "graph 为 null（加载中）、空节点数组与 error 优先级对照",
+  "demo.docsD.tag.exStatesWhy":
+    "三个带独立可访问名称的区块并排对比：graph={null} 的骨架屏、空 nodes 的空状态，以及 error 为 true 时覆盖 graph={null} 的错误提示——这三种状态都不会挂载 canvas。",
+  "demo.docsD.tag.inhStandalone":
+    "TagGraphCardProps 是独立接口（注意它没有 className 属性！）——根节点是 `<section aria-label={title ?? t('taggraph.title')}>`，内部类名固定。需要外边距、限宽或最大宽度约束时请在外层自行包一个 div。",
+  "demo.docsD.tag.matChips":
+    "相邻标签胶囊在 Button variant='bare' 上复用 CHIP_OUTLINE + CHIP_OUTLINE_IDLE，与全局标签筛选条的描边胶囊语言一致。",
+  "demo.docsD.tag.matFrag":
+    "CARD、CHIP_OUTLINE、CHIP_OUTLINE_IDLE 与 EYEBROW 是 TagGraphCard.tsx 直接从 @hezhijie0327/zjdesign/styles 导入的四个片段常量。",
+  "demo.docsD.tag.matSummary":
+    "TagGraphCard 的纸面与画布分层干净：眉题标题（EYEBROW）下方是 CARD（bg-surface paper-optics）外壳包裹的 bg-surface 圆角画布底——平面哑光纸面，绝不在节点背后铺玻璃。连线与节点填色在 canvas 中以令牌色配合专门调整的透明度绘制，light/dark/black 三档色板都清晰可读。",
+  "demo.docsD.tag.propActiveTag":
+    "受控当前选中标签字符串或 null（解构默认 null）。非空时显示在画布下方的选中详情面板中（内部 selected = activeTag）。",
+  "demo.docsD.tag.propError":
+    "错误布尔标志（默认 false），为真时优先于 null/空数据/正常图状态渲染错误 EmptyState（文案 t('taggraph.error')）。",
+  "demo.docsD.tag.propFocusTag":
+    "外部交接标签（默认 null）。非空时触发两个副作用：一个立即 setCollapsed(false) 确保即使读者折叠了卡片也会展开露出图谱；另一个（focusTag && graph 时）排一个 0ms 定时器（清理时 clearTimeout），等力导向布局副作用初始化完节点后执行 focusNode(focusTag)，再调用 onFocusConsumed?.()。宿主必须在 onFocusConsumed 中把 focusTag 清回 null。",
+  "demo.docsD.tag.propGraph":
+    "TagGraph（`{ nodes: TagGraphNode[]; edges: TagGraphEdge[] }`）或表示加载态的 null。边里的 a、b 标签名应对应 nodes 中的 tag——模拟的并查集与边循环会检查 parent.has 并跳过不在节点表中的悬空边端点。nodes/edges 是确定性力导向模拟的输入。",
+  "demo.docsD.tag.propOnSelectTag":
+    "必填 `(tag: string | null) => void` 回调。画布点击命中、相邻标签胶囊点击、清除按钮（onSelectTag(null)）以及 focusTag 交接（focusNode 中调用 onSelectTag(tag)）都会触发。请用 useCallback 保持函数引用稳定以免 focusNode 身份频繁变化。",
+  "demo.docsD.tag.propQuery":
+    "宿主搜索文本（解构默认 ''）：副作用把 `query.trim().toLowerCase()` 存入 queryRef 并唤醒重绘，使匹配的标签保持高亮、不匹配的压暗——它只改变高亮而不从布局中删节点。",
+  "demo.docsD.tag.propTitle":
+    "眉题标题文字（默认取包目录 t('taggraph.title')），同时作为根 `<section aria-label>` 的标签。当 graph 非 null 时标题旁还会拼接一段统计信息（节点数/连线数，t('taggraph.stats')）。",
+  "demo.docsD.tag.relInput":
+    "与宿主搜索 Input 配合接到 TagGraphCard 的 `query` 属性实现匹配标签点亮（正如本页 Playground 所示）。",
+  "demo.docsD.tag.relResultsFlow": "把标签选中与结果列表过滤联动时可参考的结果流组合模式。",
+  "demo.docsD.tag.relTag": "在图谱旁以列表展示标签本体的 Tag 原语。",
+  "demo.docsD.tag.varError":
+    "error={true} 优先级高于 graph 状态（在 !graph 和空 nodes 判断之前检查），直接渲染 `<EmptyState bare className='py-8' line={t('taggraph.error')} />`——哪怕 graph 同时是 null 或非空。",
+  "demo.docsD.tag.varFilter":
+    "activeTag 是由宿主控制的当前标签过滤（默认 null）：点击画布节点或相邻标签胶囊会回调 onSelectTag，再次点击已选中的标签会切回 null（取消选中）。外部修改 activeTag 只同步内部引用并重绘，不会回头再触发 onSelectTag 造成死循环。",
+  "demo.docsD.tag.varGraphData":
+    "graph 属性类型为 TagGraph | null：`graph={null}` 表示加载中（渲染 4 行 Skeleton 骨架占位），`{ nodes: [], edges: [] }` 表示空数据（渲染带 Network 图标的 EmptyState），nodes 非空时才挂载 canvas 关系网络。",
+  "demo.docsD.tag.varHandover":
+    "focusTag 用于把外部（如详情检查器里的标签胶囊）选中的标签交接给图谱：若卡片折叠会自动展开，待节点布局初始化后将视角居中到该节点并调用 onFocusConsumed 让宿主清空 focusTag。",
+  "demo.docsD.tag.when":
+    "TagGraphCard 是 GraphRAG / 标签共现关系透镜：用 canvas 绘制按使用频次决定大小的概念标签力导向网络，并配选中标签详情与相邻标签胶囊面板。适合在带标签的数据集（记忆、会话、研究笔记）中探索标签关系并通过 onSelectTag 过滤父级列表。宿主有带标签的行数据时用 coTagGraph(rows) 在客户端构建（按使用次数取前 40 个标签节点，共现行数为边权重），也可直接传服务端聚合好的 TagGraph。",
   "demo.docsD.textarea.behControlled":
     "受控 value 必须配合 onChange 更新文本；defaultValue 只在首次渲染播种非受控状态，后续修改被忽略。Textarea 不缓存内部草稿，外部重置 value 立即生效。",
   "demo.docsD.textarea.behDisabled":
@@ -882,4 +1383,44 @@ export const zhDocsD = {
     "单文件策略请显式传 multiple={false}：emit() 以 `multiple === false` 判断只返回 [list[0]]，即使用户一次拖入多个文件也只剩一个。若省略 multiple，原生选择框虽是单选，但多文件拖拽仍会把全部文件数组传给 onFiles。",
   "demo.docsD.upload.when":
     "Upload 用于需要拖拽投放区加文件选择触发器的本地文件选择（图片、PDF、附件），交由宿主上传或处理。它渲染一个 Button variant='bare' 虚线投放区按钮和一个隐藏的原生 <input type='file' className='sr-only'>，通过 onFiles 回调 File[]——Upload 自身从不执行网络上传，也不保存文件列表状态。带预览的图片磁贴选择请改用 ImageSelect。",
+  "demo.docsD.weather.behAria":
+    "头部图标圆底带 aria-hidden，明细默认的 Droplets 图标也带 aria-hidden——辅助技术只读到语义文本（地点、温度、状况、dt 标签、dd 数值）。`<dl>` 中每组 dt/dd 由独立的 `<div className='flex items-center gap-1.5'>` 包裹成对（符合 HTML 规范允许 dl 用 div 分组包裹 dt/dd 的规则）。",
+  "demo.docsD.weather.behUnits":
+    "temperature 与 detail.value 都是原样渲染的 ReactNode：单位符号、正负号与四舍五入都由宿主格式化好（从天气 API 映射层直接产出 '18°'、'62%'、'12 km/h' 等字符串传入）。",
+  "demo.docsD.weather.exDefaultTitle": "默认太阳图标且无明细行的最简形态",
+  "demo.docsD.weather.exDefaultWhy":
+    "省略 icon 回退到 `<Sun />`；省略 details 时整个 `<dl>` 区块不渲染，只保留干净的头部天气卡片。",
+  "demo.docsD.weather.exDetailsTitle": "自定义天气主图标与混合明细图标",
+  "demo.docsD.weather.exDetailsWhy":
+    "主图标位于 accent-soft 圆形底托内；第一个明细使用显式传入的 Wind 图标，第二个明细省略 icon 从而显示默认的 Droplets 图标。",
+  "demo.docsD.weather.inhStandalone":
+    "WeatherCardProps 是独立接口：className 合并到根 `<article className={cn(CARD, 'relative overflow-hidden p-5', className)}>`；不透传其他属性或转发 ref。传入 icon / details[].icon 的图标都在 aria-hidden 容器内，装饰性 SVG 无需额外标签。",
+  "demo.docsD.weather.matFrag":
+    "CARD、EYEBROW、ICON_TILE_SOFT 三个片段来自 @hezhijie0327/zjdesign/styles，也是 WeatherCard.tsx 的直接导入。",
+  "demo.docsD.weather.matSummary":
+    "WeatherCard 是落在静态 CARD（bg-surface paper-optics）上的哑光快照卡，配浅金底圆形图标托（ICON_TILE_SOFT：bg-accent-soft text-accent 圆形居中网格）——干净一眼可读，不用玻璃也不用浓重渐变天气插画。",
+  "demo.docsD.weather.matType":
+    "字排层级依次是 EYEBROW（地点）→ font-serif text-5xl font-bold tabular-nums text-ink（温度）→ font-serif text-base text-ink-2（状况），明细区以 border-t border-line/60 细分隔线分开。",
+  "demo.docsD.weather.propCondition":
+    "天气状况文字 `<p className='mt-2.5 font-serif text-base text-ink-2'>` 使用正立体衬线（家族 font-synthesis 策略保证 CJK 绝不被伪斜体倾斜）。",
+  "demo.docsD.weather.propDetails":
+    "可选明细指标数组 `readonly { icon?: ReactNode; label: ReactNode; value: ReactNode }[]` 渲染于 `<dl>` 中：每项含前置图标（默认 `<Droplets className='size-3.5'>`）、`<dt>` 标签（text-xs text-ink-3）与 `<dd>` 等宽数值（font-mono tabular-nums text-ink-2）。",
+  "demo.docsD.weather.propIcon":
+    "主天气图标节点，放在 aria-hidden 的 `<span className={cn(ICON_TILE_SOFT, 'size-12 [&>svg]:size-6')}>` 中：外层已 aria-hidden 对读屏隐藏装饰图形，天气含义由 condition 文字表达。省略时默认 `<Sun />`。",
+  "demo.docsD.weather.propPlace":
+    "温度上方的地点行 `<p className={cn(EYEBROW, 'truncate')}>`——小号大写字距眉题，过长时截断省略。",
+  "demo.docsD.weather.propTemperature":
+    "大号温度主读数 `<p className='mt-2 font-serif text-5xl font-bold leading-none tracking-tight tabular-nums text-ink'>` 原样渲染（请传 '18°' 或 '18°C'——组件从不做开尔文/摄氏/华氏换算）。",
+  "demo.docsD.weather.relDetailsComp": "需要更多字段的结构化天气预报表时参考 Descriptions 组件。",
+  "demo.docsD.weather.relEvent": "与天气快照并列展示日程上下文的同属被动 CARD 场景卡。",
+  "demo.docsD.weather.relIcon": "自定义天气图标时参考 Icon 原子对图标尺寸与颜色的封装。",
+  "demo.docsD.weather.relStat": "需要把温湿度放进紧凑指标网格而非独立场景卡时参考 Statistic / StatTile 数值原语。",
+  "demo.docsD.weather.varDefaultIcon":
+    "省略 icon 时默认在 size-12 的 ICON_TILE_SOFT 圆底中渲染 `<Sun />`（通过 [&>svg]:size-6 自动缩放到 24px）。",
+  "demo.docsD.weather.varDetails":
+    "details 仅在长度大于 0 时渲染为顶部带分隔线的 `<dl>` flex-wrap 行；每一项省略 detail.icon 时默认补 `<Droplets className='size-3.5'>` 图标（哪怕不是湿度指标——风速/紫外线等指标请显式传对应图标）。",
+  "demo.docsD.weather.varStatic":
+    "始终保持静态被动 CARD（无悬停抬起、无交互 role）：数值都是 ReactNode，'62%' 或 '12 km/h' 等本地化字符串原样显示。",
+  "demo.docsD.weather.when":
+    "WeatherCard 是紧凑的环境天气快照卡（地点眉题、大号衬线温度、正立体衬线天气状况、可选湿度/风速等明细指标），位于被动 CARD 表面上。适合仪表盘、出行规划小组件或智能家居面板中的只读天气上下文。它完全被动（无 onClick、不做温度单位换算）：'°' 或 '°C' 等单位符号由宿主写在 temperature 字符串里。",
 } satisfies Partial<Record<StringKey, string>>;

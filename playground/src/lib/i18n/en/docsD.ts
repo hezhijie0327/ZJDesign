@@ -2,6 +2,48 @@
 // Append-only entries prefixed demo.docsD.*, composed into EN -> StringKey.
 // Keep exact EN/ZH key parity with zh/docsD.ts.
 export const enDocsD = {
+  "demo.docsD.agenda.behBar":
+    "Active bar is `aria-hidden='true'` positioned `absolute inset-y-0 start-0 w-0.5 bg-accent` on the `relative` `<li>` (logical start side so RTL mirrors correctly to the right edge).",
+  "demo.docsD.agenda.behStaticList":
+    "Rows are semantic `<li>` items in a `<ul>` separated by divide-y hairlines (`divide-line/60`), not aria-selected options or buttons. Screen readers announce list position naturally (e.g. item 2 of 5) without implying clickability.",
+  "demo.docsD.agenda.behTime":
+    "Time column uses w-12 shrink-0 with font-mono text-xs tabular-nums so equal-length 'HH:MM' strings align vertically across all rows; if times exceed 48px pass compact notation or wrap in your own scaled node.",
+  "demo.docsD.agenda.exCompactTitle": "Titleless compact schedule (time + title only)",
+  "demo.docsD.agenda.exCompactWhy":
+    "Omitting title removes the h3 header and omitting description/meta keeps rows single-line, useful for tight sidebars or compact cards.",
+  "demo.docsD.agenda.exDayTitle": "Day schedule with past, active and upcoming slots",
+  "demo.docsD.agenda.exDayWhy":
+    "Past slot mutes its title/description, active slot gets the accent-soft band plus start bar and custom meta chips, and upcoming slot uses default ink text.",
+  "demo.docsD.agenda.inhStandalone":
+    "AgendaCardProps is standalone: className merges on root `<article className={cn(CARD, 'overflow-hidden', className)}>`. There is no slot-level onClick/activeKey/onSelect prop — AgendaCard is controlled purely through which slot has active: true.",
+  "demo.docsD.agenda.inhTypes":
+    "AgendaSlot shape: { time: ReactNode; title: ReactNode; description?: ReactNode; meta?: ReactNode; active?: boolean; past?: boolean } — exported as AgendaSlot from the package barrel.",
+  "demo.docsD.agenda.matActive":
+    "Active highlight uses bg-accent-soft ground plus a 2px solid bg-accent edge tick (2px = w-0.5) — a classic editorial marker that keeps dark/OLED contrast gentle on text while signaling 'now'.",
+  "demo.docsD.agenda.matFrag":
+    "CARD and CARD_TITLE come from @hezhijie0327/zjdesign/styles; slot dividers use Tailwind divide-y divide-line/60 directly.",
+  "demo.docsD.agenda.matSummary":
+    "AgendaCard is a flat hairline-ruled CARD panel (`overflow-hidden` clips the active soft band to card corners): content rows stay on the same bg-surface paper except the single active band — never alternating heavy row fills or glass.",
+  "demo.docsD.agenda.propSlots":
+    "Required readonly AgendaSlot[] rows in `<ul className='divide-y divide-line/60'>`. Each row has fixed w-12 shrink-0 mono tabular-nums time column (12×4=48px wide — keep time strings short like '09:00' or '14:30' so they never wrap awkwardly; longer labels truncate or overflow the 48px track). Passing [] renders an empty <ul> (AgendaCard does NOT return null on empty slots — guard in host if hiding empty schedules is desired).",
+  "demo.docsD.agenda.propTitle":
+    "Optional card heading `<h3 className={cn('border-b border-line/70 px-5 py-3', CARD_TITLE)}>` with bottom hairline separating it from the divided slot list.",
+  "demo.docsD.agenda.relBadge": "Badge chips useful inside slot.meta for room, track or speaker tags.",
+  "demo.docsD.agenda.relEvent":
+    "Single-event card with calendar postmark disc for upcoming dated events rather than a multi-slot day schedule.",
+  "demo.docsD.agenda.relSteps":
+    "Steps progress component when sequence represents completion stages of a flow rather than clock times.",
+  "demo.docsD.agenda.relTag": "Tag primitive for compact meta chips inside agenda rows.",
+  "demo.docsD.agenda.varActive":
+    "active: true gives `<li>` `bg-accent-soft relative` plus an `absolute inset-y-0 start-0 w-0.5 bg-accent` bar (aria-hidden), time `font-medium text-accent` and title `text-accent`. active also wins text color over past if both flags are set on the same slot.",
+  "demo.docsD.agenda.varMeta":
+    "slot.meta and slot.description are independent optional lines: description renders above meta (`mt-0.5 text-xs` description, `mt-1.5 flex flex-wrap gap-1.5` meta row).",
+  "demo.docsD.agenda.varPast":
+    "past: true (when not active) mutes title (`text-ink-3` instead of `text-ink`) and description (`text-ink-3` instead of `text-ink-2`); time is already text-ink-3 unless active.",
+  "demo.docsD.agenda.varTitle":
+    "title is optional: omitting it removes the `<h3>` header row cleanly (first slot starts directly below the card top) — AgendaCard never renders a default title.",
+  "demo.docsD.agenda.when":
+    "AgendaCard is a schedule/program card with a mono time gutter, title + optional second line and chip meta, where past slots mute to ink-3 and the current (active) slot sits on an accent-soft band with a 2px start accent bar. Use it for conference programs, daily timelines, itinerary stops or production schedules. Rows are list items (<ul>/<li>), not interactive buttons — there is no onClick per slot; add links/buttons via slot.meta if slots need actions.",
   "demo.docsD.checkbox.behDisabled":
     "disabled forwards to the native input (blocking change events and Tab focus) and applies cursor-not-allowed on the label, opacity-50 on the box and opacity-40 on label text.",
   "demo.docsD.checkbox.behGroup":
@@ -313,6 +355,83 @@ export const enDocsD = {
     "Hosts supplying their own components.code or components.pre mapping get customCode=true on open fences: open fence is synthesized as a closed fence string through MemoMarkdownBlock so it reconciles in place (same component & key, zero remount, zero Shiki download mid-stream).",
   "demo.docsD.engine.when":
     "StreamingMarkdown and StreamingBlocks are the two-layer engine behind Streamdown: StreamingMarkdown runs the jitter-buffer reveal hook (useStreamReveal) over incoming wire text, then passes the revealed prefix into StreamingBlocks (pure block splitter/freezer + open-tail view renderer) with no reveal hook of its own. Compose them separately when a host already smooths wire text itself (pass an already-revealed prefix to StreamingBlocks), or use StreamingMarkdown / Streamdown for the batteries-included LLM stream pipeline. Live LLM answers in chat should ride StreamingMarkdown — never Markdown with streamChars on every tick.",
+  "demo.docsD.entity.behAlignLeft":
+    "Left-aligned rhythm: on align='start' chips, attributes, stats and actions rows drop `justify-center` (so they align to inline-start / left in LTR) and stats/actions keep their standard mt-4 spacing.",
+  "demo.docsD.entity.behAvatarMd":
+    "Avatar uses `size='md'` with no outer accent ring override (unlike center mode's size-16 ring-2 ring-accent-soft), falling back to name initials or icon/UserRound via the same Avatar atom.",
+  "demo.docsD.entity.behTruncate":
+    "Entity name h3 gains `truncate` (overflow hidden + ellipsis + whitespace-nowrap from Tailwind truncate) inside `min-w-0 flex-1` flex item so long organization/repo names never push header layout wide.",
+  "demo.docsD.entity.exCompareTitle": "Default align='center' beside entity align='start'",
+  "demo.docsD.entity.exCompareWhy":
+    "Left card omits align (real default 'center') and right card passes align='start' with identical name/headline/bio so the geometry difference is explicit.",
+  "demo.docsD.entity.exStartTitle": "Entity header with ProfileCard align='start'",
+  "demo.docsD.entity.exStartWhy":
+    "Imports ProfileCard (never the retired EntityCard name) and sets align='start' with compact chips and bio — horizontal size='md' Avatar header plus left-aligned attribute tags.",
+  "demo.docsD.entity.inhBoundary":
+    "Never write `import { EntityCard } from '@hezhijie0327/zjdesign'`: EntityCard is listed among hard-deleted 0.12 compatibility names in tests/convergence-contract.test.ts and will fail to compile. Migration is mechanical: `<EntityCard x />` -> `<ProfileCard align='start' x />`.",
+  "demo.docsD.entity.inhProps":
+    "Component is ProfileCard from '@hezhijie0327/zjdesign' and props type is ProfileCardProps. All remaining props (name required, avatar, headline, subtitle, bio, icon, stats, chips, attributes, actions, className) follow the exact ProfileCardProps reference — zero extra props exist.",
+  "demo.docsD.entity.propAlign":
+    "ProfileCard's alignment switch (source default 'center'): 'start' enables the entity/header layout used by this route; omitting it returns to centered personal card layout.",
+  "demo.docsD.entity.relAuthor": "AuthorCard for byline-oriented people attribution with role/follow framing.",
+  "demo.docsD.entity.relProfile":
+    "Canonical ProfileCard route with full props/defaults reference, centered vs start comparison and Workbench-level examples.",
+  "demo.docsD.entity.relTag": "Compact Tag primitive rendered for each entry in chips.",
+  "demo.docsD.entity.varChips":
+    "Entity attributes map naturally to `chips` (auto-wrapped in `<Tag size='xs'>`) or a custom `attributes` ReactNode slot; both can coexist and sit below bio.",
+  "demo.docsD.entity.varFullApi":
+    "All other props are the canonical ProfileCardProps — see the ProfileCard route for the full 13-prop reference and shared examples rather than duplicating a parallel EntityCard API.",
+  "demo.docsD.entity.varStart":
+    "align='start' on ProfileCard selects the entity anatomy (horizontal header flex gap-3.5, Avatar size='md', h3 truncate, article p-5 text-start).",
+  "demo.docsD.entity.when":
+    "EntityCard is a RETIRED route alias — there is NO EntityCard component export in @hezhijie0327/zjdesign (the 0.12 EntityCard name was removed and must never be imported). Its anatomy is ProfileCard with align='start': a horizontal header with a compact Avatar on the left and truncated name/role block on the right, followed by bio, chips/attributes and optional stats. Use <ProfileCard align='start' ... /> for organization/repository/topic entity headers and <ProfileCard> (default align='center') for classic personal profile cards.",
+  "demo.docsD.eventCard.behA11y":
+    "Interactive mode uses article[role='button'] with tabIndex 0; nested interactive children inside description/meta would create nested interactive controls (role button containing buttons) — keep description/meta plain text or non-interactive chips on clickable EventCards.",
+  "demo.docsD.eventCard.behDisc":
+    "Date disc is decorative-free structural text: size-14 `.paper-postmark` container with inner relative z-10 flex column so the dashed outer/solid inner ring sits behind day and month text.",
+  "demo.docsD.eventCard.behKeys":
+    "Keyboard activation is built into onKeyDown on the article: Enter or Space (' ') calls event.preventDefault() and then onClick() — Space will not scroll the page when focused.",
+  "demo.docsD.eventCard.exInteractiveTitle": "Clickable EventCard with Enter/Space activation",
+  "demo.docsD.eventCard.exInteractiveWhy":
+    "Passing onClick adds role='button' and tabIndex 0 so mouse click and Enter/Space both invoke the handler. The host counter proves events reach the callback.",
+  "demo.docsD.eventCard.exPassiveTitle": "Passive EventCard pair (no onClick, minimal slots)",
+  "demo.docsD.eventCard.exPassiveWhy":
+    "Without onClick cards render plain article elements on CARD (no role='button'), and omitting description/meta removes those rows without empty margins.",
+  "demo.docsD.eventCard.inhStandalone":
+    "EventCardProps is standalone: className merges on the root <article> via cn(); no DOM rest spread and no href prop. When navigating to another page, pass onClick calling your router navigate rather than expecting an <a> tag.",
+  "demo.docsD.eventCard.matFrag":
+    "Fragments above are exported from @hezhijie0327/zjdesign/styles; .paper-postmark on the date disc is the token CSS language class rather than a fragment constant.",
+  "demo.docsD.eventCard.matInteractive":
+    "CARD_HOVER_LIFT composes CARD + card-lift so hover pickup is reserved for clickable cards and reduced-motion/motion-off gates suppress motion while keeping static paper optics.",
+  "demo.docsD.eventCard.matPassive":
+    "CARD gives rounded-card border-line bg-surface paper-optics shadow-card; CARD_TITLE is the shared card title typography fragment.",
+  "demo.docsD.eventCard.matSummary":
+    "EventCard follows the passive-vs-interactive matter law: passive cards stay grounded on static CARD paper-optics, while only action-target cards receive CARD_HOVER_LIFT (card-lift lift).",
+  "demo.docsD.eventCard.propDay":
+    "Main date face rendered inside the size-14 paper-postmark disc in font-serif text-lg font-bold leading-none (e.g. '24' or 'DEC'). Required ReactNode.",
+  "demo.docsD.eventCard.propDescription":
+    "Optional one muted line that clamps at two lines: `<p className='mt-1 line-clamp-2 text-xs leading-relaxed text-ink-2'>` — safe for longer summaries without breaking grid card alignment.",
+  "demo.docsD.eventCard.propMeta":
+    "Optional meta row (`<div className={cn(META, 'mt-2 flex flex-wrap gap-x-3 gap-y-1')}>`) for time, location or chips.",
+  "demo.docsD.eventCard.propMonth":
+    "Small uppercase mono label under day inside the disc (font-mono text-micro uppercase text-ink-3, mt-0.5). Optional; pass 'DEC' or localized short month text.",
+  "demo.docsD.eventCard.propOnClick":
+    "Optional () => void click handler. Presence toggles interactivity anatomy: role='button', tabIndex=0, keyboard Enter/Space activation and hover lift classes. Host controls the action (e.g. open detail modal/route).",
+  "demo.docsD.eventCard.propTitle":
+    "Card heading rendered as <h3 className={cn(CARD_TITLE, 'truncate')}> — single-line truncated with ellipsis when long. Pass short meaningful titles.",
+  "demo.docsD.eventCard.relAgenda":
+    "Day agenda schedule card pairing time-gutter slots with past/active state coloring.",
+  "demo.docsD.eventCard.relModal":
+    "Modal dialog for showing event details after clicking an interactive EventCard's onClick.",
+  "demo.docsD.eventCard.relWeather": "Companion passive scene card in the matter family sharing static CARD grounding.",
+  "demo.docsD.eventCard.varInteractive":
+    "With onClick the root switches to CARD_HOVER_LIFT plus role='button' tabIndex={0} cursor-pointer and group-free hover lift.",
+  "demo.docsD.eventCard.varMinimal":
+    "Only day and title are required: month, description and meta are optional and omitted cleanly when absent (second demo card shows day/month/title only).",
+  "demo.docsD.eventCard.varPassive":
+    "Without onClick the root stays passive CARD (ivory surface, paper-optics, shadow-card) with no role/tabIndex and no cursor-pointer.",
+  "demo.docsD.eventCard.when":
+    "EventCard presents a calendar event or scheduled release with a paper-postmark date disc on the left, serif title, two-line description and mono meta chips. Use it for event lists, meetup schedules or product launch timelines. Pass onClick only when the whole card is an action target; omit onClick for passive schedule displays so the card never lifts or pretends to be interactive.",
   "demo.docsD.field.behFocus":
     'focusControlFromLabel clicks on label only intervene when event.target is NOT inside `button, a, input, select, textarea` (so interactive elements inside a label still work normally). Fallback query selector is `\'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), [contenteditable="true"]\'` — non-input widgets like Select/Combobox buttons or RadioGroup need their own id/keyboard handling rather than relying on Field label clicks.',
   "demo.docsD.field.behNativeLabel":
@@ -356,6 +475,45 @@ export const enDocsD = {
     "Default vertical stack (flex flex-col gap-1.5): label w-fit above, control wrapper below, then hint or error message underneath.",
   "demo.docsD.field.when":
     "Use Field to label and annotate a form control with one consistent vertical rhythm (label on top, control below, hint or error underneath) or an inline-left label track from sm: upward (horizontal). It is a presentational label/control wrapper — pair with Input, Textarea, Select, Combobox (via id/htmlFor) or Upload. For settings rows with description text on the left and a Switch on the right, use SettingRow instead of Field.",
+  "demo.docsD.guide.behKeys":
+    "Key derivation in source: for each step (index i), label = typeof step === 'string' ? step : 'step-' + i, occurrence count n = (seen.get(label) ?? 0) + 1 stored in a fresh Map per render, key = label + '#' + String(n) (i.e. `<label>#<occurrenceCount>`) and num = i + 1. Numbers always reflect ordinal position (1-based) even with duplicate labels.",
+  "demo.docsD.guide.behOrdered":
+    "Uses semantic `<ol>` (ordered list) rather than ul/div soup because step order is meaningful; the decorative mono number span is aria-hidden while screen readers announce list item order from the native ol semantics (or read numbers as text without breaking flow).",
+  "demo.docsD.guide.exDupTitle": "Numbered steps with duplicate labels handled safely",
+  "demo.docsD.guide.exDupWhy":
+    "Two identical 'Review changes' steps produce keys label#2 and label#3 via the internal seen Map and render all 4 steps numbered 01..04 with no React duplicate-key warning.",
+  "demo.docsD.guide.exMinimalTitle": "Leadless compact cotton-paper guide",
+  "demo.docsD.guide.exMinimalWhy":
+    "Omitting lead skips the intro paragraph and className='p-4' overrides default p-6 through cn() while preserving PAPER_CARD cotton optics.",
+  "demo.docsD.guide.inhStandalone":
+    "GuideCardProps is standalone: className merges on the outer `<article className={cn(PAPER_CARD, 'p-6', className)}>` via cn() (override padding with p-4/p-5 cleanly if needed). No rest spread or ref forwarding.",
+  "demo.docsD.guide.matFrag":
+    "PAPER_CARD and CARD_TITLE come from @hezhijie0327/zjdesign/styles; paper-optics diffuse light layer rides inside PAPER_CARD automatically.",
+  "demo.docsD.guide.matSteps":
+    "CARD_TITLE h3 + text-control text-ink-2 lead + `<ol>` rows at text-sm text-ink with accent mono numbers form a quiet paper-instruction hierarchy — no callout colors, no left accent bars and no glass.",
+  "demo.docsD.guide.matSummary":
+    "GuideCard intentionally sits on PAPER_CARD (`rounded-card bg-paper paper-optics shadow-card` — warm cotton paper) rather than ivory CARD used by AgendaCard/ProfileCard/WeatherCard: cotton stock differentiates an instructional sheet on the desk from a surface widget, with unruled spacing instead of dividers.",
+  "demo.docsD.guide.propLead":
+    "Optional intro line `<p className='mt-1 text-control leading-relaxed text-ink-2'>` rendered between title and step list when truthy.",
+  "demo.docsD.guide.propSteps":
+    "Required `readonly ReactNode[]` steps rendered as `<ol>` `<li className='flex items-baseline gap-3 text-sm leading-relaxed text-ink'>` rows (baseline-aligned number span + min-w-0 step content span). Pass strings for deduplicated key labels or rich nodes (number span still aligned on baseline). Passing [] renders an empty <ol>.",
+  "demo.docsD.guide.propTitle": "Required guide headline `<h3 className={CARD_TITLE}>`.",
+  "demo.docsD.guide.relAgenda":
+    "Time-ordered schedule card when steps happen at specific clock times and have active/past states.",
+  "demo.docsD.guide.relPaperSheet":
+    "PaperSheet physical paper surface family when you need larger stationery sheets with Tape and ruled options.",
+  "demo.docsD.guide.relSteps":
+    "Steps wizard/progress indicator for interactive multi-stage flows rather than a static numbered checklist card.",
+  "demo.docsD.guide.relTag":
+    "Small Tag chips when a step needs an inline badge alongside text (wrap inside the step ReactNode).",
+  "demo.docsD.guide.varDefault":
+    "Required title and steps with optional lead: renders PAPER_CARD p-6, CARD_TITLE h3, optional lead paragraph and a spaced <ol> (space-y-2.5, hairline-free).",
+  "demo.docsD.guide.varDuplicates":
+    "Duplicate string steps are safe: a local Map counts repeated labels to produce unique React keys (`label#1`, `label#2`) without index-only key collisions, so repeating a step never triggers a React duplicate-key error and all steps still render.",
+  "demo.docsD.guide.varNumbers":
+    "Step numbers are auto-generated zero-padded strings `String(num).padStart(2, '0')` ('01', '02', ...) in aria-hidden mono accent text (`font-mono text-xs text-accent`) — never hardcode numbers into step strings or they appear twice.",
+  "demo.docsD.guide.when":
+    "GuideCard is a numbered how-to / onboarding guide card on straight cotton paper (PAPER_CARD) with clean rhythm and no internal divider rules. Use it for quick-start instructions, troubleshooting steps or recipe/setup checklists where steps are a short ordered sequence. Unlike AgendaCard, GuideCard steps are text/nodes without time gutters or active states — pass any extra controls below or outside the card.",
   "demo.docsD.input.behControlled":
     "Input adds no internal value cache: pass value with onChange(event.target.value) for controlled use, or defaultValue alone for uncontrolled native state. Controlled value without onChange and without readOnly triggers the standard React warning.",
   "demo.docsD.input.behFocus":
@@ -518,6 +676,172 @@ export const enDocsD = {
     "lightbox={true} wraps the rendered body in a built-in LightboxRoot (no external provider needed) and binds body images plus [data-zjs-figure] figures into one document-order gallery.",
   "demo.docsD.markdown.when":
     "Use Markdown to render a markdown string with the family editorial typography, table chrome, callouts, code cards and media mappings in one memoized component. It is a settled-document renderer built on react-markdown over the shared remark chain (GFM with singleTilde:false, CJK emphasis safety, ==mark==, emoji, callouts and definition lists). For untrusted model or user text keep the default htmlMode='escape'; for live LLM token streams use Streamdown or StreamingMarkdown rather than re-parsing a growing string on every token.",
+  "demo.docsD.polaroid.behConcentric":
+    "Concentric paper mat geometry: mat face has p-3 (12px) padding and inner media box rounds to `rounded-[calc(var(--radius-card)-0.75rem)]` so the inner photo corner radius + mat padding visually equals outer --radius-card (exact concentric corners, no off-center arc). Media box is aspect-square (square slot for prints).",
+  "demo.docsD.polaroid.behReceiptPair":
+    "Companion on section 02 (ReceiptCard): ReceiptCard also accepts `tape` (width w-28 vs Polaroid's w-20) rendered as a sibling before `.paper-contour` inside an outer relative group so sawtooth mask never clips tape; its `leading` line items switch row alignment to items-center. Do not confuse PolaroidCard's mat width with ReceiptCard's `w-fit` contour width.",
+  "demo.docsD.polaroid.behTiltExact":
+    "Exact tilt math: 'ccw' -> '-rotate-[0.35deg]', 'cw' -> 'rotate-[0.35deg]', else 'auto' && items.length === 1 && items[0]?.corner !== 'center' -> cardTilt(firstTapeSeed ?? seed ?? src). cardTilt(seed) returns seedHash(seed) % 2 === 0 ? '-rotate-[0.35deg]' : 'rotate-[0.45deg]' — deterministic per tape seed across reloads, zero layout shift on mount because it is computed synchronously during render.",
+  "demo.docsD.polaroid.exOverlaysTitle": "Multi-tape pair, contain fit and all three photo overlay slots",
+  "demo.docsD.polaroid.exOverlaysWhy":
+    "Two tapes make items.length === 2 so tilt='auto' never rotates a pair; fit='contain' keeps the icon uncropped on bg-surface-2 and badge/badgeEnd/photoOverlay occupy their dedicated corners.",
+  "demo.docsD.polaroid.exTorqueTitle": "Torque-aware tilt='auto': start-corner tape tilts, center tape stays straight",
+  "demo.docsD.polaroid.exTorqueWhy":
+    "Left print has one start-corner tape so tilt='auto' applies deterministic cardTilt rotation from its seed; right print has a center-corner tape so the same tilt='auto' leaves rotation at 0°.",
+  "demo.docsD.polaroid.inhSlots":
+    "children renders inside `<div className={cn('flex flex-1 flex-col pt-3', bodyClassName)}>` only when children is truthy. className merges on the inner PAPER_CARD mat face; bodyClassName merges on the caption body wrapper; mediaClassName merges on the square media box (`aspect-square w-full ... bg-surface-2`); id goes on the outer relative wrapper div.",
+  "demo.docsD.polaroid.matFrag":
+    "PAPER_CARD is exported from @hezhijie0327/zjdesign/styles; Tape comes from the package atoms and group-lift/group-lift-face are @utility classes in tokens/paper.css.",
+  "demo.docsD.polaroid.matSummary":
+    "PolaroidCard is a cotton-paper mat (PAPER_CARD: bg-paper paper-optics shadow-card) plus group-lift/group-lift-face motion utilities: hover translates the whole print up 2px via CSS `translate` (independent of `rotate` transform, so tilt and lift compose without overriding each other) and lifts face shadow to --shadow-pop only on fine pointers with motion enabled.",
+  "demo.docsD.polaroid.matTape":
+    "Washi Tape strips sit outside the PAPER_CARD mat div as siblings inside the relative outer wrapper (overhanging the top edge like real tape, never clipped by overflow-hidden because mat face does not clip them).",
+  "demo.docsD.polaroid.propAlt":
+    "Accessible alt string passed to the Image atom (also carried to the failed tile so broken images keep an accessible name). Always supply a meaningful description.",
+  "demo.docsD.polaroid.propBadge":
+    "Top-start overlay node inside `<div className='absolute start-2.5 top-2.5'>` over the photo (e.g. Badge or stamp chip). Host styles the badge surface itself so it stays legible over the photo.",
+  "demo.docsD.polaroid.propBadgeEnd":
+    "Top-end overlay node inside `<div className='absolute end-2.5 top-2.5'>` (e.g. a '×3' count pill or status dot).",
+  "demo.docsD.polaroid.propChildren":
+    "Caption/body content below the photo inside the paper mat (`<div className='flex flex-1 flex-col pt-3'>...`). Optional — omitted entirely when children is not passed.",
+  "demo.docsD.polaroid.propFit": "'cover' (default) or 'contain' passed to Image's fit prop on the square mat slot.",
+  "demo.docsD.polaroid.propLoading":
+    "Native lazy loading attribute for Image: 'lazy' (default) or 'eager' — pass 'eager' for above-the-fold LCP prints.",
+  "demo.docsD.polaroid.propPhotoOverlay":
+    "Bottom-center overlay node inside `pointer-events-none absolute inset-x-2 bottom-2.5 flex justify-center` — pointer-events-none guarantees overlay banners never steal clicks from the print below.",
+  "demo.docsD.polaroid.propSeed":
+    "Optional fallback seed prop: source computes cardTilt(firstTapeSeed ?? seed ?? src), and only inside the `tilt === 'auto' && items.length === 1 && items[0]?.corner !== 'center'` branch — so with NO tape (`items.length === 0`) passing seed alone NEVER tilts the card (source-truth detail beyond the terse prop comment).",
+  "demo.docsD.polaroid.propSrc":
+    "Image URL string (pass a complete literal path so host bundler/asset rewriting sees it, e.g. '/media/paper-photo.webp'); forwarded to Image atom src.",
+  "demo.docsD.polaroid.propTape":
+    "Single PaperTapeProps sugar ({ corner?: TapeCorner; seed: string; className?: string }); Tape renders with base w-20 bg-accent-soft/80 merged with t.className.",
+  "demo.docsD.polaroid.propTapes":
+    "Multi-corner tape array `PaperTapeProps[]` (takes precedence over tape when non-nullish). React keys are `t.seed` — always give each tape in `tapes` a distinct seed string (never reuse identical seeds or omit them) to avoid duplicate React keys.",
+  "demo.docsD.polaroid.propTilt":
+    "'none' (default) / 'ccw' (-rotate-[0.35deg]) / 'cw' (rotate-[0.35deg]) / 'auto' (cardTilt hash returns '-rotate-[0.35deg]' or 'rotate-[0.45deg]' depending on seedHash parity). Applied as transform rotation on outer group-lift wrapper.",
+  "demo.docsD.polaroid.relImageAtom": "Image atom powering photo loading, fit cover/contain and failed print tile.",
+  "demo.docsD.polaroid.relPaperSheet":
+    "PaperSheet shares the same tilt/tape/torque model on larger ruled stationery sheets.",
+  "demo.docsD.polaroid.relReceipt":
+    "Direct ReceiptCard route for the full receipt props/defaults reference paired on this page.",
+  "demo.docsD.polaroid.relTape":
+    "Standalone Tape atom physics (tapePhysics seed/corner math and rotation/positioning).",
+  "demo.docsD.polaroid.varFit":
+    "fit='cover' (default) fills the square media slot cropping overflow via Image atom; fit='contain' keeps non-square stickers/logos whole on the bg-surface-2 slot ground (customize slot backing via mediaClassName).",
+  "demo.docsD.polaroid.varOverlays":
+    "Three photo overlay slots sit above the image inside the media box: badge (top-start), badgeEnd (top-end) and photoOverlay (bottom-center, wrapped in pointer-events-none so it never blocks card interaction).",
+  "demo.docsD.polaroid.varTape":
+    "tape is single-tape sugar: internally `items = tapes ?? (tape ? [tape] : [])` — when both tape and tapes are supplied `tapes` wins (even tapes={[]} suppresses tape!).",
+  "demo.docsD.polaroid.varTilt":
+    "tilt='none' (default 0°), 'ccw' (-0.35deg), 'cw' (+0.35deg), or 'auto' (torque-aware deterministic tilt ONLY for a single non-center tape — center tape, tape pairs and bare cards stay 0°).",
+  "demo.docsD.polaroid.when":
+    "PolaroidCard is a physical photo print mat with square media, warm cotton paper frame (PAPER_CARD), optional washi Tape strips and torque-aware rotation, plus overlay badges and a caption body slot. Use it for photo memories, sticker/art cards or collectible prints. This showcase route also pairs PolaroidCard with ReceiptCard in section 02 (taped serrated receipts) — the canonical component token here is PolaroidCard.",
+  "demo.docsD.poster.behCapabilities":
+    "Client-only capability probes run in useEffect after mount so SSR and hydration first paint agree (initial canShare=false, canShareFile=false): canShare checks typeof navigator.share === 'function'; canShareFile builds a tiny probe File in a try/catch and calls navigator.canShare({ files: [probe] }). Native link share and native file share errors (e.g. AbortError on user cancel) are swallowed via .catch(() => {}). Before shareImage it also re-verifies navigator.canShare({ files: [file] }) on the actual Blob file.",
+  "demo.docsD.poster.behComposeLifecycle":
+    "useComposedShareCard serializes the QR `<svg>` inside qrBoxRef via serializeQrSvgForCanvas(svg) before passing to compose. If the SVG is not in DOM yet (lazy render), a MutationObserver on document.body (childList+subtree) waits until it appears and then disconnects on start. Once resolved it calls URL.createObjectURL(blob), revokes the previous URL before replacing, stores cardBlob + cardUrl, and sets cardMaking=false. Unmount or [open, compose] change cancels in-flight work (cancelled flag prevents stale setState) and revokes the URL so blob URLs never leak.",
+  "demo.docsD.poster.behMobileOrder":
+    "Mobile-first DOM order puts the actions/QR/summary column BEFORE the poster preview visually using order-1 / order-2 classes: action column is `<div className='order-1 space-y-4 sm:order-2'>` and preview is `<div className='... order-2 ... sm:order-1'>` — so on narrow phones users reach Save/Copy buttons without scrolling past a tall poster, while on sm+ preview sits on the left and controls on the right.",
+  "demo.docsD.poster.behSaveStates":
+    "Save action toggles by cardUrl: while composing (cardUrl null) a disabled primary Button shows labels.cardMaking; once composed a primary DownloadButton (`variant='primary' className='w-full justify-center' download={fileName} href={cardUrl}`) downloads the PNG directly. Preview box similarly shows labels.cardMaking pulsing text until Image src={cardUrl} renders.",
+  "demo.docsD.poster.exOpenTitle": "Closed-by-default PosterShareSheet with memoized composer",
+  "demo.docsD.poster.exOpenWhy":
+    "compose uses useCallback with composePolaroidPoster and POLAROID_POSTER_ASPECT locks the preview frame ratio; open starts false so Modal mounts nothing and zero canvas composition runs until the visitor clicks Open. qrProps customizes rounded dots while value/size stay sheet-controlled.",
+  "demo.docsD.poster.inhStandalone":
+    "PosterShareSheetProps is standalone (no className prop on PosterShareSheetProps!): modal width comes from fixed `className='max-w-3xl'` on inner Modal and content padding `p-5 sm:p-7`. Customize inner summary/qr areas via summary and qrProps rather than hunting for a root className prop.",
+  "demo.docsD.poster.inhTypesLabels":
+    "PosterShareSheetLabels full shape: { title: string; eyebrow?: string; hint: string; saveCard: string; copyLink: string; copied: string; systemShare: string; cardMaking: string; cardAlt: string; qrHint?: string; sendImage?: string } — exported type from main package barrel.",
+  "demo.docsD.poster.propAspectRatio":
+    "Required CSS aspect-ratio string for the preview frame (`style={{ aspectRatio }}`), e.g. POLAROID_POSTER_ASPECT ('1080 / 1580') from @hezhijie0327/zjdesign. Match it to your composer's canvas pixel ratio.",
+  "demo.docsD.poster.propCompose":
+    "Required async composer (qrSvg: string) => Promise<Blob>. MUST be memoized with React.useCallback: useComposedShareCard's effect depends on [open, compose], so an inline un-memoized arrow creates a new reference each render and re-composes the poster repeatedly. Errors thrown/rejected by compose are caught (setCardMaking(false)) leaving the making placeholder state cleanly.",
+  "demo.docsD.poster.propFileName":
+    "Download filename for the composed PNG Blob (used on DownloadButton download attribute and `new File([cardBlob], fileName, { type: 'image/png' })` for native image share). Default 'share-card.png' in destructuring.",
+  "demo.docsD.poster.propHref":
+    "Required absolute URL shared by all three channels: encoded into QRCode value (both live and print QR), copied by Copy link, and passed as url to navigator.share.",
+  "demo.docsD.poster.propLabels":
+    "Required PosterShareSheetLabels: title, hint, saveCard, copyLink, copied, systemShare, cardMaking, cardAlt are required strings; eyebrow, qrHint, sendImage optional strings. Note sendImage ALSO gates whether the native image-file share button renders.",
+  "demo.docsD.poster.propOnClose": "Required close callback invoked by Modal's close button, scrim click or Escape.",
+  "demo.docsD.poster.propOpen":
+    "Required controlled open boolean passed to Modal. Opening triggers the compose lifecycle; closing revokes blob object URLs and resets state.",
+  "demo.docsD.poster.propQrProps":
+    "Optional `Partial<QRCodeProps>` spread onto BOTH QRCodes before fixed overrides. On live QR `<QRCode {...qrProps} size={136} value={href} />` forces size=136 and value=href after spread. On hidden poster QR, after `{...qrProps}` the sheet forces size=136, value=href, bg=QR_BG, color=QR_INK, eyeColor=QR_INK and alignmentColor=QR_INK — so qrProps cannot override those fields. Style fields like dotStyle, eyeStyle, icon, cornerIcon DO apply to both. If iconBadgeBg is omitted it falls back per QRCode (`iconBadgeBg ?? bg`) so badge backing matches each face's own ground.",
+  "demo.docsD.poster.propShare":
+    "shareTitle and shareText are optional strings passed directly into navigator.share({ url, title: shareTitle, text: shareText }) and navigator.share({ files, title: shareTitle, text: shareText }) — unlike ShareSheet they do NOT default to card title/subtitle fields because PosterShareSheet has none.",
+  "demo.docsD.poster.propSummary":
+    "Optional ReactNode rendered above the QR card in the right-hand (desktop) / top (mobile) column — typically a summary Box explaining poster mode, print count or format dimensions (as in the live demo's paper summary card).",
+  "demo.docsD.poster.relPolaroid":
+    "PolaroidCard physical photo mat whose corner math and print aesthetic match composePolaroidPoster output.",
+  "demo.docsD.poster.relPrint":
+    "PrintButton for paper/PDF printing workflows rather than PNG image export and native file sharing.",
+  "demo.docsD.poster.relQr":
+    "The QRCode component rendered live and in the hidden print source inside PosterShareSheet (qrProps target).",
+  "demo.docsD.poster.relShareSheet":
+    "Simpler ShareSheet modal with built-in cover-mosaic card, stamp and card template (host provides cardTitle/cardSubtitle/covers instead of custom compose).",
+  "demo.docsD.poster.varAspect":
+    "aspectRatio CSS string (such as POLAROID_POSTER_ASPECT = '1080 / 1580') locks the preview box ratio BEFORE the blob arrives, preventing layout jump when the PNG finishes composing.",
+  "demo.docsD.poster.varCompose":
+    "compose(qrSvg) is an async (qrSvg: string) => Promise<Blob> supplied by host (e.g. composePolaroidPoster bound via useCallback) — it receives the serialized hidden print QR SVG markup and returns the poster PNG Blob.",
+  "demo.docsD.poster.varOpen":
+    "Controlled open/onClose over a paper Modal (`Modal className='max-w-3xl' showClose`). When open is false, useComposedShareCard does ZERO canvas work and revokes any cached object URL.",
+  "demo.docsD.poster.varQrOverride":
+    "qrProps customizes dot/eye/icon styles on both the live QR and hidden poster QR — but value and size stay sheet-controlled and print colors are pinned on the hidden poster source.",
+  "demo.docsD.poster.when":
+    "PosterShareSheet is a controlled share modal for rich canvas-composed posters (photo collages, receipts, summary posters with a scannable QR): it pairs a fixed-aspect poster preview and live themed QR with Save PNG, Copy link, native link share and native PNG-file share actions. Use it when sharing a designed image artifact (like composePolaroidPoster output); use ShareSheet for its simpler built-in cover-mosaic card template.",
+  "demo.docsD.profile.behAvatarInitials":
+    "Avatar fallback resolution inside ProfileCard: fallback = icon ?? (nameStr.trim() !== '' ? undefined : <UserRound className='size-5'>). For a non-empty string name and no icon, fallback prop is undefined so Avatar's own name-initials logic applies; for non-string/empty names with no icon, UserRound icon shows instead of blank disc.",
+  "demo.docsD.profile.behPassive":
+    "Root is always <article> (never <button> or role='button') with static CARD — no hover lift and no card-wide onClick. This keeps nested actions, links and Tag chips accessibility-clean.",
+  "demo.docsD.profile.exPersonTitle": "Centered personal profile with stats and actions",
+  "demo.docsD.profile.exPersonWhy":
+    "align omitted uses 'center' default with ring-accent-soft size-16 Avatar initials; stats render a bordered <dl> and actions hold host buttons inside a passive card.",
+  "demo.docsD.profile.exRoleTitle": "headline precedence over subtitle vs subtitle fallback",
+  "demo.docsD.profile.exRoleWhy":
+    "Both cards share name/bio, but card A passes both headline and subtitle (only headline appears in DOM) while card B passes subtitle only (subtitle renders).",
+  "demo.docsD.profile.inhStandalone":
+    "ProfileCardProps is standalone: className merges on the root <article className={cn(CARD, ...)}> (p-5 text-start or p-6 text-center precedes className so cn() resolves p-*/text-* overrides). No DOM rest spread or ref forwarding.",
+  "demo.docsD.profile.matFrag":
+    "Both fragments come from @hezhijie0327/zjdesign/styles; pass className with bg-surface-2 or border overrides via cn() only when a specific surface hierarchy needs it.",
+  "demo.docsD.profile.matShell":
+    "CARD supplies rounded-card border-line bg-surface paper-optics shadow-card; CARD_TITLE supplies shared title typography (with truncate appended only on align='start').",
+  "demo.docsD.profile.matSummary":
+    "ProfileCard is a grounded identity card on CARD (ivory bg-surface paper-optics, never cotton PAPER_CARD and never lifts): identity chrome comes from the Avatar's accent-soft ring on center alignment and compact Tag chips.",
+  "demo.docsD.profile.propActions":
+    "Action row ReactNode (`mt-4 flex flex-wrap gap-2`, centered on align='center' and start-aligned on align='start') for Buttons/links (e.g. Follow, Contact). Because ProfileCard root is a non-interactive <article>, buttons here never conflict with a card-wide button role.",
+  "demo.docsD.profile.propAttributes":
+    "Custom attribute/chip slot ReactNode rendered below the chips row (if any) in a flex-wrap gap-1.5 mt-3 container — use for non-Tag custom chips, links or badges that should not be wrapped in Tag.",
+  "demo.docsD.profile.propAvatar":
+    "Optional avatar image URL string forwarded to Avatar src. Without it, Avatar renders initials from name (or fallback icon/UserRound).",
+  "demo.docsD.profile.propBio":
+    "Optional one-paragraph bio (`mt-3 text-sm leading-relaxed text-ink-2`); omitted when falsy.",
+  "demo.docsD.profile.propChips":
+    "Optional attribute items `readonly ReactNode[]` rendered ONLY when chips.length > 0 as compact `<Tag size='xs'>` pills in a flex-wrap gap-1.5 row below bio. Both chips and attributes render if both are supplied (chips row first, attributes row second).",
+  "demo.docsD.profile.propHeadline":
+    "Primary role/kind line rendered in text-control text-accent under the name (takes precedence over subtitle via headline ?? subtitle).",
+  "demo.docsD.profile.propIcon":
+    "Custom avatar fallback node passed to Avatar's fallback prop (`icon ?? (nameStr.trim() !== '' ? undefined : <UserRound />)`). Useful for brand marks on organizations without avatars.",
+  "demo.docsD.profile.propName":
+    "Required name node rendered inside <h3 className={cn(CARD_TITLE, align === 'start' && 'truncate')}>. Pass a string name so Avatar's name prop also receives a string for initials derivation (non-string names pass '' to Avatar).",
+  "demo.docsD.profile.propStats":
+    "Optional stat pairs `readonly { label: ReactNode; value: ReactNode }[]` rendered only when length > 0 as a bordered-top <dl> row (`mt-4 flex flex-wrap gap-6 border-t border-line/60 pt-4`) with uppercase dt and serif text-xl tabular-nums dd.",
+  "demo.docsD.profile.propSubtitle":
+    "Fallback role line used ONLY when headline is null/undefined (`headline ?? subtitle`); ignored visually when headline is present.",
+  "demo.docsD.profile.relAuthor":
+    "Author attribution card when the surface is a byline with follow/role context rather than a full profile summary.",
+  "demo.docsD.profile.relAvatar": "Underlying Avatar atom handling src image, initials from name and fallback node.",
+  "demo.docsD.profile.relEntity":
+    "Preset page demonstrating align='start' entity-header anatomy (ProfileCard rather than a separate EntityCard export).",
+  "demo.docsD.profile.relTag": "The compact Tag primitive used for each chips entry (size='xs').",
+  "demo.docsD.profile.varAvatar":
+    "avatar takes an image URL string; omit avatar to let Avatar derive initials from a non-empty string name (or icon / UserRound glyph when name is blank). name should be a string for clean initials/alt handling.",
+  "demo.docsD.profile.varCenter":
+    "align='center' (default): article p-6 text-center, Avatar size-16 mx-auto with ring-2 ring-accent-soft ring-offset-2, centered chips/stats/actions rows.",
+  "demo.docsD.profile.varRoleLine":
+    "headline wins over subtitle: roleLine = headline ?? subtitle renders ONE accent line (text-control text-accent), never both stacked. Omit headline to fall back to subtitle.",
+  "demo.docsD.profile.varStart":
+    "align='start': article p-5 text-start, <header className='flex items-center gap-3.5'> with Avatar size='md' beside a min-w-0 flex-1 heading block (h3 gets truncate), left-aligned meta rows.",
+  "demo.docsD.profile.when":
+    "Use ProfileCard for identity summaries — person profiles, brand/org profiles or entity headers — combining an Avatar disc, serif name, accent role line, bio, tags, stats and actions. Default align='center' is the classic centered personal card; align='start' is the horizontal entity/header anatomy (the layout formerly known as EntityCard). ProfileCard is always a passive CARD container: put actions on the `actions` slot buttons/links rather than expecting card hover lift.",
   "demo.docsD.radio.behCheckedGate":
     "Radio's onChange guard `if (!event.target.checked) return` ensures onValueChange and Radio's standalone onValueChange never fire with a stale unchecked click. In group mode group.onValueChange(value) wins over a Radio's own onValueChange prop.",
   "demo.docsD.radio.behDot":
@@ -615,6 +939,158 @@ export const enDocsD = {
     "readOnly switches role to 'img' (removes aria-valuemin/max/now), sets tabIndex={-1}, ignores pointer hover/click and keyboard keys, and uses label as the img accessible name.",
   "demo.docsD.rate.when":
     "Use Rate for integer star-score input or display (product/article rating, satisfaction feedback, score summaries). It renders count star icons inside one focusable role='slider' container (or role='img' when readOnly) rather than per-star buttons, giving clean single-Tab-stop keyboard control. Do not use it for 0.5 half-star precision (keyboard and click steps are whole integers) or for NPS scales > 10 where numeric buttons or Segmented read clearer.",
+  "demo.docsD.receipt.behMono":
+    "The slip base font is font-mono text-sm text-ink, while the title uses CARD_TITLE_SM (font-serif text-base font-semibold) and total uses font-serif text-lg font-bold text-accent; line values stay tabular-nums so decimals align cleanly.",
+  "demo.docsD.receipt.behNoCalc":
+    "ReceiptCard is purely presentational: it sums nothing and formats no currency. Host computes total from lines (including muted discount rows) and passes formatted strings for every value and total.",
+  "demo.docsD.receipt.behTruncate":
+    "Labels are capped at max-w-[60%] with truncate so long labels ellipsize instead of crushing the dotted leader or pushing values out of the slip. Keep values concise or put long details in a preceding paragraph.",
+  "demo.docsD.receipt.exBareTitle": "Bare receipt without tape or stamp footer",
+  "demo.docsD.receipt.exBareWhy":
+    "With tape omitted root stays w-fit (wrap content) on .paper-contour and stamp/stampNote omitted removes the footer row completely — keep title, lines and total focused.",
+  "demo.docsD.receipt.exTapeTitle": "Taped receipt with leading icons, muted line and stampNote",
+  "demo.docsD.receipt.exTapeWhy":
+    "Passing tape moves className to the outer relative group and renders Tape w-28 above the unclipped contour; a leading slot centers that row while stampNote and stamp share a space-between footer.",
+  "demo.docsD.receipt.inhClassName":
+    "className target changes with tape! Without tape, className merges on the outer `.paper-contour max-w-full w-fit` wrapper; WITH tape, className merges on the outer `<div className={cn('relative w-full', className)}>` while inner `.paper-contour` gets fixed 'w-full'. Root <article> itself keeps fixed paper-receipt classes.",
+  "demo.docsD.receipt.matFrag":
+    "CARD_TITLE_SM and RECEIPT_LEADER are exported from @hezhijie0327/zjdesign/styles; .paper-contour and .paper-receipt are token CSS paper-physics classes from tokens/paper.css.",
+  "demo.docsD.receipt.matLines":
+    "Dashed header/total rules (border-line dashed) contrast with the dotted flex-1 leader line (RECEIPT_LEADER: mx-1 min-w-4 flex-1 border-b border-dotted border-line/80) between each label and value.",
+  "demo.docsD.receipt.matSummary":
+    "ReceiptCard's material is punched thermal paper, NOT a standard rounded card: `.paper-contour` (unclipped wrapper carrying drop-shadow contour filter) holds `.paper-receipt` (serrated top/bottom sawtooth mask) so shadow follows the torn-paper silhouette rather than a rectangle. Receipts drop CARD and paper-optics intentionally.",
+  "demo.docsD.receipt.propLines":
+    "Required readonly ReceiptLine[] items in the `<dl>` body. Label `<dt>` truncates at max-w-[60%] with text-control size; value `<dd>` is shrink-0 tabular-nums (formatted money strings like '¥1.16' or '-¥0.12' supplied by host, with currency/unit decided by host); aria-hidden dotted leader span (RECEIPT_LEADER) fills the middle.",
+  "demo.docsD.receipt.propMeta":
+    "Optional mono line under title (`mt-1 text-xs tracking-[0.15em] text-ink-3`) for date, order number or terminal info.",
+  "demo.docsD.receipt.propStamp":
+    "Trailing stamp/seal slot ReactNode at the foot of the receipt (e.g. a circular PAID stamp, Badge or Postmark component).",
+  "demo.docsD.receipt.propStampNote":
+    "Optional mono serial/note line to the left of the stamp (`font-mono text-xs tracking-wider text-ink-3`, e.g. 'NO. 20261225-0042').",
+  "demo.docsD.receipt.propTape":
+    "Optional PaperTapeProps ({ corner?: TapeCorner; seed: string; className?: string }). Renders `<Tape className={cn('w-28 bg-accent-soft/80', tape.className)} corner={tape.corner} seed={tape.seed} />` above the receipt sheet; seed is required and drives deterministic tape placement.",
+  "demo.docsD.receipt.propTitle":
+    "Receipt head title (`merchant` or order label) in `<h3 className={cn(CARD_TITLE_SM, 'tracking-wide')}>` centered inside a bottom-dashed header.",
+  "demo.docsD.receipt.propTotal":
+    "Required final amount ReactNode rendered in `<span className='font-serif text-lg font-bold tabular-nums text-accent'>` on the total row above the dashed top border. Rendered verbatim (pass unit/currency in the string if desired).",
+  "demo.docsD.receipt.propTotalLabel":
+    "Optional label beside total (`<span className='text-control font-medium text-ink'>`, defaults to undefined — pass a string like 'Total' so the left cell is not empty).",
+  "demo.docsD.receipt.relDescriptions":
+    "Structured label/value metadata list when you need plain aligned fields without the serrated paper metaphor.",
+  "demo.docsD.receipt.relPolaroid":
+    "Combined showcase page pairing PolaroidCard print mats with ReceiptCard (and taped receipt examples).",
+  "demo.docsD.receipt.relPostmark":
+    "Circular postmark component (from ./paper) for a stamp slot that is actually decorative vs informational.",
+  "demo.docsD.receipt.relTable": "Multi-column row data table when receipts exceed a two-column label/value slip.",
+  "demo.docsD.receipt.varBare":
+    "Omit tape, stamp and meta for a clean compact till slip (root is `.paper-contour w-fit max-w-full`, sized to content width unless you pass className='w-full').",
+  "demo.docsD.receipt.varLines":
+    "Line items support label, value plus optional muted (discount/gift row in text-ink-3) and leading (thumbnail/icon span — switches row from items-baseline to items-center).",
+  "demo.docsD.receipt.varStamp":
+    "Stamp row renders only when stamp or stampNote is truthy: stampNote sits left and stamp sits right (justify-between) when both present, otherwise stamp aligns end (justify-end).",
+  "demo.docsD.receipt.varTape":
+    "tape={{ seed, corner? }} renders a washi Tape as a SIBLING above `.paper-contour` inside an outer relative w-full wrapper so the sawtooth mask never cuts the tape.",
+  "demo.docsD.receipt.when":
+    "Use ReceiptCard for itemized totals, token-usage cost breakdowns, order summaries or invoice-like receipts where mono figures, dotted leaders and serrated paper communicate a till-printed slip. Its root IS punched paper (`.paper-receipt` sawtooth mask inside unclipped `.paper-contour`), not a rounded card — do not wrap it in CARD fragments. Use Descriptions or Table for general key-value data without a receipt metaphor.",
+  "demo.docsD.recipe.behA11y":
+    "Because clickable RecipeCard sets role='button' on the root article, cover Badge and ingredient Tags are non-interactive visual chips (Tag/Badge without onClick) — never pass interactive links/buttons as title/ingredients ReactNodes on an onClick card.",
+  "demo.docsD.recipe.behImageLoad":
+    "Cover rides the family Image atom: load-failure swaps to the opaque failure tile at the exact same size-full geometry (no collapsed cover box). Pass stable cover URLs; cover changes reset load state through Image's useImgFallback pipeline.",
+  "demo.docsD.recipe.exCoverTitle": "Interactive recipe card with photo, tag, meta and ingredients",
+  "demo.docsD.recipe.exCoverWhy":
+    "String title also names cover alt; minutes and servings format as 25m and ×2 beside their icons, and ingredients map to xs Tag chips.",
+  "demo.docsD.recipe.exRuledTitle": "Passive coverless recipe with ruled-paper fallback cover",
+  "demo.docsD.recipe.exRuledWhy":
+    "Omitting cover uses the project-cover ruled div and omitting minutes/servings removes the meta row while title, tag and ingredients stay cleanly spaced.",
+  "demo.docsD.recipe.inhStandalone":
+    "RecipeCardProps is standalone: className merges on the root <article> (`overflow-hidden group`) via cn() — no href or DOM rest spread. Use onClick for navigation or wrap in a link card only if you restructure interactive roles cleanly (prefer onClick).",
+  "demo.docsD.recipe.matCover":
+    "The media slot is aspect-phi (golden-ratio height/width frame) and tag chip is an opaque neutral Badge on bg-surface text-ink so label legibility never depends on the underlying photo's brightness.",
+  "demo.docsD.recipe.matFrag":
+    "All three fragments are from @hezhijie0327/zjdesign/styles; `.project-cover` ruled-paper CSS language lives in tokens CSS rather than fragments.ts.",
+  "demo.docsD.recipe.matLift":
+    "CARD_HOVER_LIFT vs CARD is selected purely by onClick presence — hosts never toggle hover-lift via className hacks on passive cards.",
+  "demo.docsD.recipe.matSummary":
+    "RecipeCard is an overflow-hidden CARD surface (`group`) with an aspect-phi media header that overflows cleanly: passive cards use CARD (paper-optics surface) while clickable cards use CARD_HOVER_LIFT for pickup on hover, with title color transition only on clickable cards.",
+  "demo.docsD.recipe.propCover":
+    "Cover image URL string (resolved via Image atom so host asset URLs work normally). Omit to render the ruled-paper `.project-cover` div instead of an image.",
+  "demo.docsD.recipe.propIngredients":
+    "Optional ingredient strings/nodes (`readonly ReactNode[]`) rendered as `<ul className='mt-2.5 flex flex-wrap gap-1.5'>` of `<Tag size='xs'>` items when ingredients.length > 0.",
+  "demo.docsD.recipe.propMinutes":
+    "Optional numeric prep minutes rendered as `{minutes}m` beside a size-3 Clock icon (formatted verbatim, so pass 25 not '25 min'). Check uses !== undefined so minutes={0} still renders.",
+  "demo.docsD.recipe.propOnClick":
+    "Optional () => void handler making the whole card clickable and keyboard-activatable (Enter and Space with preventDefault). Keep inner tags/badge non-interactive so there are no nested buttons.",
+  "demo.docsD.recipe.propServings":
+    "Optional numeric serving count rendered as `×{servings}` beside a size-3 Users icon (uses !== undefined check so servings={0} also renders).",
+  "demo.docsD.recipe.propTag":
+    "Optional cuisine/category chip rendered as `<Badge tone='neutral' variant='soft' className='absolute start-2.5 top-2.5 bg-surface text-ink'>` over the top-start corner of the cover — opaque bg-surface keeps contrast AA over any photo (never translucent glass over food photos).",
+  "demo.docsD.recipe.propTitle":
+    "Required card heading `<h3 className={cn(CARD_TITLE, onClick && 'transition-colors group-hover:text-accent')}>` and source of Image alt when title is a string (ReactNode title yields alt='' on cover image).",
+  "demo.docsD.recipe.relEvent":
+    "Companion schedule/event card in the matter scene family with passive vs clickable lift parity.",
+  "demo.docsD.recipe.relImageAtom":
+    "The underlying Image atom powering RecipeCard covers with fallbackClassName and fit.",
+  "demo.docsD.recipe.relProject":
+    "Project portfolio card with similar cover + meta card rhythm for non-food project showcases.",
+  "demo.docsD.recipe.relTag": "The Tag primitive used for ingredient chips (size='xs').",
+  "demo.docsD.recipe.varCover":
+    "cover URL renders load-aware Image atom (`fit='cover'`, size-full, fallbackClassName='size-full') with alt taken from string title (or '' when title is a ReactNode); failed image falls back to family failed tile.",
+  "demo.docsD.recipe.varInteractive":
+    "onClick presence switches article to role='button' tabIndex=0 with Enter/Space key handling and CARD_HOVER_LIFT (plus group-hover:text-accent on title); passive cards stay on CARD.",
+  "demo.docsD.recipe.varMeta":
+    "minutes and servings render conditionally per item: `{minutes}m` with Clock icon and `×{servings}` with Users icon — pass either one alone or both; omitting both removes the whole meta row.",
+  "demo.docsD.recipe.varRuled":
+    "cover omitted renders decorative ruled-paper cover `<div aria-hidden='true' className='project-cover size-full' />` in the same aspect-phi media slot so card heights stay aligned.",
+  "demo.docsD.recipe.when":
+    "RecipeCard is the kitchen/recipe card scene: a golden-ratio (aspect-phi) cover photo or ruled-paper fallback, an AA-safe opaque label chip over the photo, serif title, prep-time/serving mono meta and ingredient Tag chips. Use it for cooking recipes, menu cards or food-blog grids. Pass onClick for detail navigation (adds card lift and keyboard activation); leave cover empty only when the decorative ruled-paper cover is desired.",
+  "demo.docsD.sealed.behActions":
+    "Unlocked sheet action bar (top-right of DossierSheetView, host-supplied actions slot) renders `unlocked?.markdown !== undefined && <CopyButton value={unlocked.markdown} label={labels.copyMarkdown ?? t('copy.markdown')} />` plus `<PrintButton brand={brand} closeLabel={labels.printClose} hint={labels.printHint} label={labels.print} title={post.title} wordmark={false} />` — Markdown copy button appears only when decrypted envelope carries a markdown sibling payload; PrintButton uses the sheet's own `[data-print-source]` container as print source.",
+  "demo.docsD.sealed.behCryptoSafety":
+    "Decryption runs browser-side WebCrypto (PBKDF2/AES-GCM envelope via ./crypto primitives — node seal side is never imported into browser). Session unlock cache stores unlocked bundles in memory for the page session (getCachedUnlock / unlockCachedEnvelope with empty passphrase after first unlock — key material cached so sibling variants sharing key material open silently without re-deriving from passphrase on every switch).",
+  "demo.docsD.sealed.behRevealScroll":
+    "When unlock succeeds via LockScreen onSubmit (`createUnlockSubmit(unlockKeyFor(lang), post.locked, bundle => { revealSheet.current = true; setBundles(...) }, { assetSlug: base.slug })`), it marks revealSheet ref and stores bundle; an effect on `sheet` then checks if sheet top sits above sticky app bar + 40px clearance (`.app-bar` rect height + 40) and smoothly scrolls window via animateScroll only if hidden under header — under reduced motion animateScroll jumps instantly. Language switches from initial cached mounts do NOT set revealSheet so revisiting unlocked variants never yanks scroll.",
+  "demo.docsD.sealed.behUnlockParse":
+    "Unlocked bundles map variant -> UnlockedBundle: `sheet` is memoized `unlocked ? parseDossierSheet(unlocked.html) : null` — decrypted HTML is parsed into the structured DossierSheet model (letterhead + bands) and handed to DossierSheetView with fallbackName={post.title}, unitLabels (labels.units with catalog fallbacks), postmark (YYYY.MM), renderProse and needsKatex={post.needsKatex}.",
+  "demo.docsD.sealed.exOpenTitle": "Unsealed public brief branch (contentHtml without locked envelope)",
+  "demo.docsD.sealed.exOpenWhy":
+    "base carries contentHtml and no locked envelope so SealedDossier renders SectionHeading plus renderProse(contentHtml) immediately with no LockScreen, PBKDF2 work or network call. The encrypted sibling-unlock workflow stays in the interactive Playground above.",
+  "demo.docsD.sealed.inhStandalone":
+    "SealedDossierProps is standalone: root is `<div className={className}>` (optional className merges on that outer div). Inside it always renders `<SectionHeading className='print-hide' en={labels.sectionEn} title={labels.sectionTitle} variant='plain' />` first, followed by either the unlocked `[data-print-source]` sheet div (containing DossierSheetView) or the `<div className='mx-auto max-w-3xl'>` LockScreen/unsealed wrapper.",
+  "demo.docsD.sealed.inhVariantTypes":
+    "DossierVariant, LockedEnvelope (from crypto/types or ./crypto types via package exports) and SealedDossierLabels types are exported; LockScreen labels type LockScreenLabels comes from package main barrel. Use `Partial<LockScreenLabels>` inside labels.lock — partial means omitted keys let LockScreen use its own built-in defaults.",
+  "demo.docsD.sealed.propActive":
+    "Controlled active variant selector ('base' default or 'alt' when alt exists) — host connects Segmented/tab state to switch language; switching updates displayed post/labels date and triggers silent sibling unlock if eligible.",
+  "demo.docsD.sealed.propAlt":
+    "Optional sibling-language DossierVariant sealed with compatible key material so cached session unlock can open it without re-prompting passphrase.",
+  "demo.docsD.sealed.propBase":
+    "Required DossierVariant for primary document (`{ slug: string; title: string; date?: string; locked?: LockedEnvelope; contentHtml?: string; needsKatex?: boolean }`). `slug` identifies variant for cache keys and LockScreen seed; `title` is used for sheet fallbackName and print title; `date` formats closing postmark.",
+  "demo.docsD.sealed.propBrand":
+    "Brand wordmark text & filename prefix forwarded to print actions (DossierSheetView PrintButton gets brand={brand} and wordmark={false} so bare-sheet paper print omits an extra brand header line while keeping filename prefix).",
+  "demo.docsD.sealed.propLabels":
+    "Required SealedDossierLabels — ONLY `sectionTitle: string` is strictly required; optional: sectionEn, copyMarkdown (falls back t('copy.markdown')), print, printClose, printHint, lock (Partial<LockScreenLabels> passed to LockScreen labels), units ({ age?, experience?, year? } defaulting to package i18n dossier unit labels). Always supply complete `lock` labels for a polished localized unlock form.",
+  "demo.docsD.sealed.propNamespace":
+    "Session unlock cache key namespace prefix (default 'dossier' in destructuring). Use a host/slug-specific namespace to avoid cache-key collisions when multiple different sealed dossiers appear on the same page.",
+  "demo.docsD.sealed.propPostmarkLabel":
+    "Label stamped on the sheet's tail postmark (default 'RESUME' in destructuring); stamp date text comes from `post.date?.slice(0, 7).replaceAll('-', '.')` (YYYY.MM format derived from variant date YYYY-MM-DD).",
+  "demo.docsD.sealed.propRenderProse":
+    "Required renderer `(html: string, needsKatex?: boolean) => ReactNode` for HTML prose runs inside unlocked DossierSheetView (passed to DossierSheetView's renderProse) and unsealed fallback branch (called with post.contentHtml and post.needsKatex). Use host's Markdown/HTML pipeline (e.g. Markdown htmlMode='allow') with KaTeX binding when needsKatex is true.",
+  "demo.docsD.sealed.relDossierSheet":
+    "Unencrypted DossierSheetView component for hosts that already hold a parsed DossierSheet object (and custom print/copy header slots).",
+  "demo.docsD.sealed.relLockScreen":
+    "Standalone LockScreen passphrase prompt component embedded by SealedDossier before unlock.",
+  "demo.docsD.sealed.relMarkdown":
+    "Markdown renderer used in this demo's renderProse pipeline for HTML/markdown content inside the sheet.",
+  "demo.docsD.sealed.relPrint": "PrintButton used inside unlocked dossier action bar for bare-sheet PDF printing.",
+  "demo.docsD.sealed.varActive":
+    "active ('base' | 'alt', default 'base') selects `lang = active === 'alt' && alt ? 'alt' : 'base'` — passing active='alt' without alt prop safely falls back to base variant rather than rendering undefined.",
+  "demo.docsD.sealed.varLocked":
+    "Locked variant (`base.locked` LockedEnvelope): before unlock renders `<LockScreen onSubmit={createUnlockSubmit(...)} />`; unlocked bundle caches in session memory via getCachedUnlock/setCachedUnlock namespace keys (`namespace:slug` and `namespace:slug-alt`).",
+  "demo.docsD.sealed.varOpen":
+    "Unsealed public variant (`base` has `contentHtml` and no `locked`): `post.locked` is falsy so fallback branch calls `renderProse(post.contentHtml ?? '', post.needsKatex)` directly — zero WebCrypto PBKDF2/AES work and zero passphrase UI. Note: unsealed branch renders `renderProse` HTML directly under the SectionHeading (it does NOT run `parseDossierSheet` or wrap in DossierSheetView, because DossierSheetView only mounts for decrypted envelopes!).",
+  "demo.docsD.sealed.varSibling":
+    "Sibling language switching (`alt` + `active='alt'`): once either variant is unlocked in this session (`Object.keys(bundles).length > 0`), switching to a sibling variant that still lacks a bundle runs `unlockCachedEnvelope(cacheKey, target.locked, '', { assetSlug: base.slug })` to open it silently from cached key material (rejection caught safely and stays locked).",
+  "demo.docsD.sealed.when":
+    "SealedDossier is the bilingual encrypted-resume controller over LockScreen, WebCrypto envelope unlock and DossierSheetView: it renders a passphrase LockScreen until the active variant is unlocked, silently unlocks a sibling-language variant sealed under the same key material, and once decrypted renders DossierSheetView with Markdown copy + bare-sheet print actions. It also supports a public unsealed branch (`contentHtml` with no `locked` envelope) that renders host `renderProse` immediately without any password prompt — useful for public briefs and prefaces.",
   "demo.docsD.select.behKeyboard":
     "Keyboard behavior comes from Dropdown's menu engine: arrow keys navigate enabled options, Home/End jump to boundaries, Enter selects and Escape closes; option items with disabled: true are skipped/non-pickable by the menu contract.",
   "demo.docsD.select.behPortal":
@@ -758,6 +1234,59 @@ export const enDocsD = {
     "Under htmlMode='allow' raw HTML <table> with colspan/rowspan renders through rehypeRawAllow AND still hits the table mapping (MarkdownTable shell); colSpan forwards on td through {...rest} because th/td mapping drops only node/children/className. Under default htmlMode='escape' a flow-level <table> block becomes a plain visible code block instead.",
   "demo.docsD.table.when":
     "This component-role page shows Markdown's table and block extension pipeline (GFM aligned tables, escaped pipes, raw HTML colspan tables, hr, emoji shortcodes and definition lists) through <Markdown>, which maps every GFM/raw <table> to the MarkdownTable component. Use MarkdownTable directly only when building a custom react-markdown mapping or standalone table shell; normally render <Markdown labels={...}> and customize table behavior via Markdown props. MarkdownTable handles the horizontal scroll frame, edge masks and copy-as-markdown capsule.",
+  "demo.docsD.tag.behCollapse":
+    "Internal collapsed state (starts false — TagGraphCard does NOT accept a collapsed prop) toggled by the header IconButton (`aria-controls={graphRegionId}`, `expanded={!collapsed}`). Content sits inside `<Collapse id={graphRegionId} open={!collapsed} unmountAfterHide={false}>`: unmountAfterHide=false keeps the `<canvas>` mounted so node positions and user pan/zoom survive folding, and simulation loop parks when collapsed without teardown.",
+  "demo.docsD.tag.behFocusMissing":
+    "focusNode(tag) looks up the tag in simRef nodes: if found it wakes simulation and centers viewRef pan on that node (`zoom = Math.max(currentZoom, 0.9)`, panX = cw/2 - node.x*zoom); even when tag is NOT in the current snapshot (outside coTagGraph's top-40 nodes so node undefined), it still updates selection and calls onSelectTag(tag) so host filter applies anyway.",
+  "demo.docsD.tag.behNeighbors":
+    "When selected tag is non-null, panel shows tag label (`dir='auto'` for bidi script safety) + clear IconButton (`onSelectTag(null)`) and, if incident edges exist, neighbor buttons filtered to edges touching selected and sliced to the FIRST 8 (`slice(0, 8)`) with CHIP_OUTLINE + CHIP_OUTLINE_IDLE skin; clicking a neighbor calls onSelectTag(neighbor).",
+  "demo.docsD.tag.behReduced":
+    "Motion contract: under prefers-reduced-motion or MotionProvider enabled={false} (`!motionAllowed`) the simulation computes a pre-settled layout drawn ONCE as a static canvas frame — no live force ticks and no continuous requestAnimationFrame loop; external activeTag/query updates trigger a single redraw without starting an animation loop.",
+  "demo.docsD.tag.behSeed":
+    "Simulation uses a deterministic mulberry32 seeded PRNG (`mulberry32` function at bottom of TagGraphCard.tsx) so initial node positions seed identically per layout pass instead of Math.random jitter. Canvas hit-testing, drag pinning (`node.pinned`), wheel zoom and pan run through native pointer/wheel listeners on the canvas (`touch-none` prevents browser touch scrolling interference on the canvas).",
+  "demo.docsD.tag.exFilterTitle": "Controlled filter with external focusTag handover",
+  "demo.docsD.tag.exFilterWhy":
+    "activeTag starts on 'tokens' showing neighbor chips immediately; Focus paper node sets focusTag and onFocusConsumed clears it back to null after camera focus, while useMemo keeps graph reference stable across state renders.",
+  "demo.docsD.tag.exStatesTitle": "graph null (loading), empty nodes and error precedence",
+  "demo.docsD.tag.exStatesWhy":
+    "Three labeled sections compare skeleton rows for graph={null}, EmptyState for nodes=[], and error winning over graph={null} when error is true — none of these states mounts a canvas.",
+  "demo.docsD.tag.inhStandalone":
+    "TagGraphCardProps is standalone: NO className prop exists on TagGraphCardProps — root is `<section aria-label={title ?? t('taggraph.title')}>` with internal layout classes only. Wrap in an outer layout div if you need margins, width or max-w constraints.",
+  "demo.docsD.tag.matChips":
+    "Neighbor chips reuse CHIP_OUTLINE + CHIP_OUTLINE_IDLE on Button variant='bare' so they match the outline chip language used across tag filter bars.",
+  "demo.docsD.tag.matFrag":
+    "CARD, CHIP_OUTLINE, CHIP_OUTLINE_IDLE and EYEBROW are the four style fragments imported directly by TagGraphCard.tsx from @hezhijie0327/zjdesign/styles.",
+  "demo.docsD.tag.matSummary":
+    "TagGraphCard layers paper card + canvas ground cleanly: section eyebrow header (EYEBROW mono muted) above a CARD (`bg-surface paper-optics`) shell wrapping a `bg-surface` rounded-field canvas ground — flat matte paper surfaces, never glass behind nodes. Co-occurrence links and node fills read theme tokens at canvas-tuned alphas so light/dark/black tiers all stay legible.",
+  "demo.docsD.tag.propActiveTag":
+    "Controlled active tag string or null (default null in destructuring). Displayed as `selected = activeTag` in the selection panel below canvas when truthy.",
+  "demo.docsD.tag.propError":
+    "Error flag (default false) overriding null/empty/graph states to render the error EmptyState line t('taggraph.error').",
+  "demo.docsD.tag.propFocusTag":
+    "External handover tag (default null). Non-null focusTag runs two effects: one immediately calls setCollapsed(false) so the graph surfaces even if folded by the reader; a second effect (when focusTag && graph) sets a 0ms timeout (cleared on cleanup) to run focusNode(focusTag) after the simulation layout effect has initialized nodes, then calls onFocusConsumed?.(). Host MUST clear focusTag in onFocusConsumed.",
+  "demo.docsD.tag.propGraph":
+    "TagGraph (`{ nodes: TagGraphNode[]; edges: TagGraphEdge[] }`) or null for loading state. Expected node tags referenced by edges (a, b) should exist in nodes — simulation union-find/edge pass checks `parent.has(edge.a)`/`parent.has(edge.b)` and skips unknown edge endpoints. Node/edge arrays are inputs to deterministic simulation.",
+  "demo.docsD.tag.propOnSelectTag":
+    "Required `(tag: string | null) => void` callback. Fired with toggled tag or null from canvas hit-testing, neighbor chip clicks, clear button (onSelectTag(null)) and focusTag handover (focusNode calls onSelectTag(tag)). Pass a stable useCallback reference to avoid focusNode identity churn.",
+  "demo.docsD.tag.propQuery":
+    "Search filter string from host (default '' in destructuring): effect stores `query.trim().toLowerCase()` in queryRef and wakes redraw so matching tags stay lit while non-matching dim — it does NOT hide nodes from layout.",
+  "demo.docsD.tag.propTitle":
+    "Eyebrow heading text in `<p className={cn(EYEBROW, 'min-w-0 truncate')}>` (defaults to package catalog t('taggraph.title')) and root `<section aria-label={title ?? t('taggraph.title')}>` label. When graph is non-null a muted stats span `· tags/links counts` (t('taggraph.stats')) appends beside it.",
+  "demo.docsD.tag.relInput":
+    "Pair with a search Input in host state wired to TagGraphCard's `query` prop for lit-tag filtering (as this page's Playground does).",
+  "demo.docsD.tag.relResultsFlow":
+    "Results filter/list integration patterns when combining tag selection with result filtering.",
+  "demo.docsD.tag.relTag": "Tag primitive for listing the underlying tags alongside the graph lens.",
+  "demo.docsD.tag.varError":
+    "error={true} takes precedence over graph states (checked before !graph and empty nodes) and renders `<EmptyState bare className='py-8' line={t('taggraph.error')} />` — even when graph is null or non-null.",
+  "demo.docsD.tag.varFilter":
+    "activeTag is the host-controlled active tag filter (default null): clicking canvas nodes or neighbor chips calls onSelectTag, and clicking an already-selected tag toggles back to null (deselect). External activeTag changes sync internal ref and redraw WITHOUT calling onSelectTag again.",
+  "demo.docsD.tag.varGraphData":
+    "graph prop takes TagGraph | null: `graph={null}` means LOADING (renders 4 Skeleton placeholder rows), `{ nodes: [], edges: [] }` means EMPTY (renders EmptyState with Network icon and empty copy), and non-empty nodes mounts the canvas network.",
+  "demo.docsD.tag.varHandover":
+    "focusTag hands a tag over from elsewhere in the host (like an inspector's tag chip): expands the card if collapsed, centers camera on the node once layout initializes and calls onFocusConsumed so host can clear focusTag.",
+  "demo.docsD.tag.when":
+    "TagGraphCard is the GraphRAG / co-occurrence tag lens: a canvas force-directed network of concept tags sized by use count, paired with an active-tag filter chip/neighbor panel. Use it to explore tag relationships in tagged datasets (memories, threads, research notes) and filter a parent list via onSelectTag. Build graph data client-side from tagged rows with coTagGraph(rows) (top 40 tags by use count, edges weighted by shared rows) or pass server-aggregated TagGraph data.",
   "demo.docsD.textarea.behControlled":
     "Controlled value must be paired with onChange to update text; defaultValue seeds uncontrolled state and is ignored after first render. Because Textarea keeps no internal draft state, external resets of value apply immediately.",
   "demo.docsD.textarea.behDisabled":
@@ -938,4 +1467,47 @@ export const enDocsD = {
     "Pass multiple={false} explicitly for single-file policy: emit() checks `multiple === false` to return only [list[0]] even if the user drops several files. Omitting multiple leaves native picker single-select, but multi-file drops would still pass Array.from(list).",
   "demo.docsD.upload.when":
     "Use Upload as the dropzone plus file-picker trigger when users select local files (images, PDFs, attachments) for the host to upload or process. It renders a Button variant='bare' dashed dropzone button and a hidden sr-only native <input type='file'>, invoking onFiles with File[] — Upload NEVER uploads bytes itself and keeps no file list state. For image-only tile selection with previews use ImageSelect instead.",
+  "demo.docsD.weather.behAria":
+    "Header icon disc is aria-hidden and the default detail Droplets icon also carries aria-hidden — only semantic text (place, temperature, condition, dt label, dd value) is exposed to assistive tech. Each detail pair sits in its own `<div className='flex items-center gap-1.5'>` wrapping `<dt>` and `<dd>` inside the outer `<dl>` — valid HTML description-list grouping (div children of dl may wrap dt/dd pairs per HTML spec).",
+  "demo.docsD.weather.behUnits":
+    "temperature and detail.value are opaque ReactNodes: hosts own unit symbols, sign characters and rounding (pass formatted strings like '18°', '62%', '12 km/h' from your weather API mapper rather than raw numbers expecting formatting).",
+  "demo.docsD.weather.exDefaultTitle": "Default Sun icon with no details row",
+  "demo.docsD.weather.exDefaultWhy":
+    "Omitting icon falls back to `<Sun />` and omitting details skips the `<dl>` block entirely, leaving the clean header-only weather card.",
+  "demo.docsD.weather.exDetailsTitle": "Custom weather glyph with mixed detail icons",
+  "demo.docsD.weather.exDetailsWhy":
+    "Main icon sits in the accent-soft icon tile; first detail uses its explicit Wind icon while the second detail omits icon and gets the default Droplets glyph.",
+  "demo.docsD.weather.inhStandalone":
+    "WeatherCardProps is standalone: className merges on root `<article className={cn(CARD, 'relative overflow-hidden p-5', className)}>`; no rest spread or ref forwarding. Icons passed in `icon`/`details[].icon` sit inside aria-hidden containers so decorative SVGs need no extra labels.",
+  "demo.docsD.weather.matFrag":
+    "Fragments CARD, EYEBROW and ICON_TILE_SOFT come from @hezhijie0327/zjdesign/styles and are the exact imports of WeatherCard.tsx.",
+  "demo.docsD.weather.matSummary":
+    "WeatherCard is a matte passive snapshot on CARD (bg-surface paper-optics) with soft accent-tinted icon disc (ICON_TILE_SOFT: grid shrink-0 place-items-center rounded-full bg-accent-soft text-accent) — quiet, readable at a glance and never glass or heavy gradient weather art.",
+  "demo.docsD.weather.matType":
+    "Typography hierarchy rides EYEBROW (place) -> font-serif text-5xl font-bold tabular-nums text-ink (temperature) -> font-serif text-base text-ink-2 (condition), with details separated by hairline border-t border-line/60.",
+  "demo.docsD.weather.propCondition":
+    "Condition text `<p className='mt-2.5 font-serif text-base text-ink-2'>` in upright serif (font-synthesis weight policy means CJK never faux-italicizes).",
+  "demo.docsD.weather.propDetails":
+    "Optional metric pairs `readonly { icon?: ReactNode; label: ReactNode; value: ReactNode }[]` rendered in `<dl>` where each entry has a leading icon (default `<Droplets className='size-3.5' aria-hidden>`), `<dt>` label (text-xs text-ink-3) and `<dd>` mono tabular value (`font-mono tabular-nums text-ink-2`).",
+  "demo.docsD.weather.propIcon":
+    "Main weather glyph node inside aria-hidden `<span className={cn(ICON_TILE_SOFT, 'size-12 [&>svg]:size-6')}>`: wrapper is aria-hidden so decorative glyph is ignored by screen readers while condition text states the weather in words. Default icon is `<Sun />` when omitted.",
+  "demo.docsD.weather.propPlace":
+    "Location line rendered in `<p className={cn(EYEBROW, 'truncate')}>` above temperature — small tracked muted eyebrow that ellipsizes on overflow.",
+  "demo.docsD.weather.propTemperature":
+    "Hero temperature figure `<p className='mt-2 font-serif text-5xl font-bold leading-none tracking-tight tabular-nums text-ink'>` rendered verbatim (pass '18°' or '18°C' — component never converts Kelvin/Celsius/Fahrenheit).",
+  "demo.docsD.weather.relDetailsComp":
+    "Descriptions component for structured weather forecast tables with more fields.",
+  "demo.docsD.weather.relEvent": "Companion passive CARD scene card for scheduled context beside ambient weather.",
+  "demo.docsD.weather.relIcon":
+    "Lucide icon primitives and Text.Typography.Icon sizing when supplying custom weather glyphs.",
+  "demo.docsD.weather.relStat":
+    "Statistic / StatTile readouts when weather metrics should sit inside a dense metric grid rather than a dedicated scene card.",
+  "demo.docsD.weather.varDefaultIcon":
+    "icon omitted renders `<Sun />` inside the size-12 ICON_TILE_SOFT circle (`[&>svg]:size-6` scales the glyph automatically).",
+  "demo.docsD.weather.varDetails":
+    "details render only when details.length > 0 as a bordered-top `<dl>` flex-wrap row; each item defaults its icon to `<Droplets className='size-3.5'>` when detail.icon is omitted (even for non-humidity metrics — pass explicit icons for wind/UV!).",
+  "demo.docsD.weather.varStatic":
+    "Always static passive CARD (no hover lift, no interactive role): values are ReactNodes so localized strings like '62%' or '12 km/h' render verbatim.",
+  "demo.docsD.weather.when":
+    "WeatherCard is a compact ambient snapshot card (place eyebrow, large serif temperature, upright serif condition, optional detail metrics like humidity/wind) on a passive CARD surface. Use it in dashboards, travel/planning widgets or home automation panels where weather is read-only context. It is purely passive (no onClick, no temperature unit conversion): include '°' or '°C' in the temperature string yourself.",
 } as const;

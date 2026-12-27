@@ -286,16 +286,18 @@ describe("Forms DemoDoc metadata, source-truth props and pure-data boundaries", 
   it("keeps examples in one lazy module imported only by forms.tsx, with unique non-component filenames", () => {
     const expectedExportNames = Object.keys(formExamplesModule);
     expect(expectedExportNames).toHaveLength(13);
+    const walk = (dir: string): string[] =>
+      fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        const p = path.join(dir, entry.name);
+        return entry.isDirectory() ? walk(p) : /\.tsx?$/.test(entry.name) ? [p] : [];
+      });
+    const importers = walk("playground/src")
+      .filter((f) => f !== "playground/src/demos/docs/docsDFormsExamples.tsx")
+      .filter((f) => fs.readFileSync(f, "utf8").includes("docsDFormsExamples"));
+    expect(importers, "docsDFormsExamples module importers").toEqual(["playground/src/demos/forms.tsx"]);
+    const ownerSrc = fs.readFileSync("playground/src/demos/forms.tsx", "utf8");
     for (const exportName of expectedExportNames) {
-      const walk = (dir: string): string[] =>
-        fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-          const p = path.join(dir, entry.name);
-          return entry.isDirectory() ? walk(p) : /\.tsx?$/.test(entry.name) ? [p] : [];
-        });
-      const importers = walk("playground/src")
-        .filter((f) => f !== "playground/src/demos/docs/docsDFormsExamples.tsx")
-        .filter((f) => fs.readFileSync(f, "utf8").includes(exportName));
-      expect(importers, `importers of ${exportName}`).toEqual(["playground/src/demos/forms.tsx"]);
+      expect(ownerSrc.includes(exportName), `forms.tsx uses ${exportName}`).toBe(true);
     }
 
     const allFilenames = ALL_EXAMPLES.map((e) => e.filename);

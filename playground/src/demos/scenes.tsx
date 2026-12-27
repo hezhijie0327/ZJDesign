@@ -9,11 +9,32 @@ import {
 } from "@hezhijie0327/zjdesign";
 import { CloudSun, Droplets, Sun, Wind } from "lucide-react";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import {
+  agendaCardDocData,
+  entityCardDocData,
+  eventCardDocData,
+  guideCardDocData,
+  profileCardDocData,
+  receiptCardDocData,
+  recipeCardDocData,
+  weatherCardDocData,
+} from "./docs/docsDScenesDocData.ts";
+import {
+  agendaCardDocExamples,
+  entityCardDocExamples,
+  eventCardDocExamples,
+  guideCardDocExamples,
+  profileCardDocExamples,
+  receiptCardDocExamples,
+  recipeCardDocExamples,
+  weatherCardDocExamples,
+} from "./docs/docsDScenesExamples.tsx";
 import { DemoCard } from "./shared.tsx";
 
 export function EventCardDemo() {
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <div className="grid gap-4 sm:grid-cols-2">
         <EventCard
@@ -27,11 +48,13 @@ export function EventCardDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={eventCardDocData} examples={eventCardDocExamples} playground={playground} />;
 }
 
 export function ProfileCardDemo() {
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <div className="max-w-sm">
         <ProfileCard
@@ -54,11 +77,13 @@ export function ProfileCardDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={profileCardDocData} examples={profileCardDocExamples} playground={playground} />;
 }
 
 export function ReceiptCardDemo() {
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <div className="max-w-sm">
         <ReceiptCard
@@ -80,11 +105,13 @@ export function ReceiptCardDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={receiptCardDocData} examples={receiptCardDocExamples} playground={playground} />;
 }
 
 export function RecipeCardDemo() {
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <div className="grid gap-4 sm:grid-cols-2">
         <RecipeCard
@@ -98,11 +125,13 @@ export function RecipeCardDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={recipeCardDocData} examples={recipeCardDocExamples} playground={playground} />;
 }
 
 export function WeatherCardDemo() {
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <div className="grid gap-4 sm:grid-cols-2">
         <WeatherCard
@@ -128,11 +157,13 @@ export function WeatherCardDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={weatherCardDocData} examples={weatherCardDocExamples} playground={playground} />;
 }
 
 export function AgendaCardDemo() {
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <div className="max-w-lg">
         <AgendaCard
@@ -146,11 +177,13 @@ export function AgendaCardDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={agendaCardDocData} examples={agendaCardDocExamples} playground={playground} />;
 }
 
 export function GuideCardDemo() {
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <div className="max-w-lg">
         <GuideCard
@@ -161,11 +194,13 @@ export function GuideCardDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={guideCardDocData} examples={guideCardDocExamples} playground={playground} />;
 }
 
 export function EntityCardDemo() {
   const { t } = useT();
-  return (
+  const playground = (
     <DemoCard>
       <div className="max-w-md">
         <ProfileCard
@@ -178,4 +213,6 @@ export function EntityCardDemo() {
       </div>
     </DemoCard>
   );
+
+  return <DemoDoc data={entityCardDocData} examples={entityCardDocExamples} playground={playground} />;
 }

@@ -30,6 +30,19 @@ import {
 import { Crosshair, RotateCcw, Search, Share2, Sparkles, Stamp, Ticket, X } from "lucide-react";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import {
+  polaroidDocData,
+  posterShareDocData,
+  sealedDossierDocData,
+  tagGraphDocData,
+} from "./docs/docsDPaperShowcaseDocData.ts";
+import {
+  polaroidDocExamples,
+  posterShareDocExamples,
+  sealedDossierDocExamples,
+  tagGraphDocExamples,
+} from "./docs/docsDPaperShowcaseExamples.tsx";
 import SEALED_ENVELOPES from "./sealed-dossier.json";
 import { CodeSnippet, DemoCard, DemoRow, VariantGrid } from "./shared.tsx";
 
@@ -93,7 +106,7 @@ function polaroidCaptionRow(label: string, value: string): ReactNode {
 
 export function PolaroidShowcaseDemo() {
   const t = useDemoT();
-  return (
+  const playground = (
     <div className="space-y-8">
       <section className="space-y-4">
         <SectionHeading className="mt-0" eyebrow="01" title={t("demo.scenes.polaroidGroupPrints")} />
@@ -319,6 +332,8 @@ export function PolaroidShowcaseDemo() {
       </section>
     </div>
   );
+
+  return <DemoDoc data={polaroidDocData} examples={polaroidDocExamples} playground={playground} />;
 }
 
 type PosterMode = "slip" | "note";
@@ -407,7 +422,7 @@ export function PosterShareShowcaseDemo() {
     "  compose={compose} aspectRatio={POLAROID_POSTER_ASPECT} labels={labels} summary={summary} />",
   ].join("\n");
 
-  return (
+  const playground = (
     <DemoCard className="space-y-6">
       <DemoRow label={t("demo.scenes.posterControlsLabel")}>
         <div className="flex flex-wrap items-center gap-4">
@@ -462,6 +477,8 @@ export function PosterShareShowcaseDemo() {
       />
     </DemoCard>
   );
+
+  return <DemoDoc data={posterShareDocData} examples={posterShareDocExamples} playground={playground} />;
 }
 
 export function TagGraphShowcaseDemo() {
@@ -496,7 +513,7 @@ export function TagGraphShowcaseDemo() {
 
   const graph = showNullGraph ? null : showEmptyGraph ? EMPTY_TAG_GRAPH : TAG_GRAPH;
 
-  return (
+  const playground = (
     <DemoCard className="space-y-6">
       <DemoRow label={t("demo.data.tagControlsLabel")}>
         <div className="space-y-3">
@@ -628,6 +645,8 @@ export function TagGraphShowcaseDemo() {
       </DemoRow>
     </DemoCard>
   );
+
+  return <DemoDoc data={tagGraphDocData} examples={tagGraphDocExamples} playground={playground} />;
 }
 
 export function SealedDossierShowcaseDemo() {
@@ -709,7 +728,7 @@ export function SealedDossierShowcaseDemo() {
     [t],
   );
 
-  return (
+  const playground = (
     <div className="space-y-8">
       <DemoCard className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -771,4 +790,6 @@ export function SealedDossierShowcaseDemo() {
       </section>
     </div>
   );
+
+  return <DemoDoc data={sealedDossierDocData} examples={sealedDossierDocExamples} playground={playground} />;
 }
