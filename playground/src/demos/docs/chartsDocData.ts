@@ -3,266 +3,6 @@
 
 import type { DemoDocData } from "../../workbench/demoDocTypes.ts";
 
-export const sparklineDocData: DemoDocData = {
-  componentName: "Sparkline",
-  routeKey: "charts/sparkline",
-  sourcePath: "src/matter/Charts/Sparkline.tsx",
-  importFrom: "@hezhijie0327/zjdesign",
-  overview: {
-    whenToUseKey: "demo.docsA.sparkWhen",
-    variantGuide: [
-      {
-        label: 'variant="line"',
-        noteKey: "demo.docsA.sparkVarLine",
-      },
-      {
-        label: 'variant="area"',
-        noteKey: "demo.docsA.sparkVarArea",
-      },
-      {
-        label: 'variant="bars"',
-        noteKey: "demo.docsA.sparkVarBars",
-      },
-      {
-        label: "className",
-        noteKey: "demo.docsA.sparkVarClass",
-      },
-    ],
-  },
-  api: {
-    props: [
-      {
-        name: "data",
-        type: "number[]",
-        defaultValue: "—",
-        required: true,
-        noteKey: "demo.docsA.sparkPropData",
-      },
-      {
-        name: "label",
-        type: "string",
-        defaultValue: "—",
-        required: true,
-        noteKey: "demo.docsA.sparkPropLabel",
-      },
-      {
-        name: "variant",
-        type: "SparklineVariant",
-        typeDetail: '"line" | "area" | "bars"',
-        defaultValue: '"line"',
-        noteKey: "demo.docsA.sparkPropVariant",
-      },
-      {
-        name: "className",
-        type: "string",
-        defaultValue: "undefined",
-        noteKey: "demo.docsA.sparkPropClassName",
-      },
-    ],
-    types: [
-      {
-        name: "SparklineVariant",
-        definition: '"line" | "area" | "bars"',
-      },
-    ],
-    inheritanceKeys: ["demo.docsA.sparkInhScaleBox", "demo.docsA.sparkInhSpanGuard"],
-  },
-  behavior: ["demo.docsA.sparkBehStrokeVars", "demo.docsA.sparkBehBarsGeom", "demo.docsA.sparkBehVectorStroke"],
-  related: [
-    {
-      route: "charts/stat-card",
-      label: "StatCard",
-      noteKey: "demo.docsA.sparkRelStatCard",
-    },
-    {
-      route: "charts/range-line",
-      label: "RangeLine",
-      noteKey: "demo.docsA.sparkRelRange",
-    },
-    {
-      route: "charts/bar-list",
-      label: "BarList",
-      noteKey: "demo.docsA.sparkRelBarList",
-    },
-    {
-      route: "charts/donut-chart",
-      label: "DonutChart",
-      noteKey: "demo.docsA.sparkRelDonut",
-    },
-  ],
-};
-
-export const sparklineAreaDocData: DemoDocData = {
-  componentName: "Sparkline",
-  routeKey: "charts/area-chart",
-  sourcePath: "src/matter/Charts/Sparkline.tsx",
-  importFrom: "@hezhijie0327/zjdesign",
-  overview: {
-    whenToUseKey: "demo.docsA.areaWhen",
-    variantGuide: [
-      {
-        label: 'variant="area"',
-        noteKey: "demo.docsA.areaVarArea",
-      },
-      {
-        label: 'variant="line"',
-        noteKey: "demo.docsA.areaVarLine",
-      },
-      {
-        label: "zero-floor scale",
-        noteKey: "demo.docsA.areaVarScale",
-      },
-    ],
-  },
-  api: {
-    props: [
-      {
-        name: "data",
-        type: "number[]",
-        defaultValue: "—",
-        required: true,
-        noteKey: "demo.docsA.areaPropData",
-      },
-      {
-        name: "label",
-        type: "string",
-        defaultValue: "—",
-        required: true,
-        noteKey: "demo.docsA.areaPropLabel",
-      },
-      {
-        name: "variant",
-        type: "SparklineVariant",
-        typeDetail: '"line" | "area" | "bars"',
-        defaultValue: '"line"',
-        noteKey: "demo.docsA.areaPropVariant",
-      },
-      {
-        name: "className",
-        type: "string",
-        defaultValue: "undefined",
-        noteKey: "demo.docsA.areaPropClassName",
-      },
-    ],
-    types: [
-      {
-        name: "SparklineVariant",
-        definition: '"line" | "area" | "bars"',
-      },
-    ],
-    inheritanceKeys: ["demo.docsA.areaInhRetiredName", "demo.docsA.areaInhPreserve"],
-  },
-  behavior: ["demo.docsA.areaBehStrokeWidth", "demo.docsA.areaBehPaintOrder"],
-  related: [
-    {
-      route: "charts/sparkline",
-      label: "Sparkline",
-      noteKey: "demo.docsA.areaRelSparkline",
-    },
-    {
-      route: "charts/range-line",
-      label: "RangeLine",
-      noteKey: "demo.docsA.areaRelRangeLine",
-    },
-    {
-      route: "charts/stat-card",
-      label: "StatCard",
-      noteKey: "demo.docsA.areaRelStatCard",
-    },
-  ],
-};
-
-export const statCardDocData: DemoDocData = {
-  componentName: "StatCard",
-  routeKey: "charts/stat-card",
-  sourcePath: "src/matter/Charts/StatCard.tsx",
-  importFrom: "@hezhijie0327/zjdesign",
-  overview: {
-    whenToUseKey: "demo.docsA.statcWhen",
-    variantGuide: [
-      {
-        label: "delta sign rule",
-        noteKey: "demo.docsA.scVarDelta",
-      },
-      {
-        label: "trend",
-        noteKey: "demo.docsA.scVarTrend",
-      },
-      {
-        label: "value (string)",
-        noteKey: "demo.docsA.scVarValue",
-      },
-    ],
-  },
-  api: {
-    props: [
-      {
-        name: "value",
-        type: "string",
-        defaultValue: "—",
-        required: true,
-        noteKey: "demo.docsA.statcPropValue",
-      },
-      {
-        name: "label",
-        type: "string",
-        defaultValue: "—",
-        required: true,
-        noteKey: "demo.docsA.statcPropLabel",
-      },
-      {
-        name: "icon",
-        type: "ReactNode",
-        defaultValue: "undefined",
-        noteKey: "demo.docsA.statcPropIcon",
-      },
-      {
-        name: "delta",
-        type: "string",
-        defaultValue: "undefined",
-        noteKey: "demo.docsA.statcPropDelta",
-      },
-      {
-        name: "trend",
-        type: "number[]",
-        defaultValue: "undefined",
-        noteKey: "demo.docsA.statcPropTrend",
-      },
-      {
-        name: "trendLabel",
-        type: "string",
-        defaultValue: "undefined",
-        noteKey: "demo.docsA.statcPropTrendLabel",
-      },
-      {
-        name: "className",
-        type: "string",
-        defaultValue: "undefined",
-        noteKey: "demo.docsA.statcPropClassName",
-      },
-    ],
-    inheritanceKeys: ["demo.docsA.scInhNoFrame", "demo.docsA.scInhInnerSpark"],
-  },
-  behavior: ["demo.docsA.scBehDeltaOrder", "demo.docsA.scBehTrendA11y"],
-  related: [
-    {
-      route: "charts/sparkline",
-      label: "Sparkline",
-      noteKey: "demo.docsA.scRelSpark",
-    },
-    {
-      route: "data/statistic",
-      label: "Statistic",
-      noteKey: "demo.docsA.scRelStat",
-    },
-    {
-      route: "data/dashboard-parts",
-      label: "Dashboard primitives",
-      noteKey: "demo.docsA.scRelDash",
-    },
-  ],
-};
-
 export const barListDocData: DemoDocData = {
   componentName: "BarList",
   routeKey: "charts/bar-list",
@@ -392,7 +132,7 @@ export const donutChartDocData: DemoDocData = {
     ],
     inheritanceKeys: ["demo.docsA.dcInhSlicePath", "demo.docsA.dcInhLegend"],
   },
-  behavior: ["demo.docsA.dcBehRounding", "demo.docsA.dcBehFixedRing"],
+  behavior: ["demo.docsA.dcBehRounding", "demo.docsA.dcBehFixedRing", "demo.docsA.donutBehNarrowStack"],
   related: [
     {
       route: "charts/pie-chart",
@@ -466,7 +206,7 @@ export const pieChartDocData: DemoDocData = {
     ],
     inheritanceKeys: ["demo.docsA.pcInhDonutSiblings", "demo.docsA.pcInhSliceTitle"],
   },
-  behavior: ["demo.docsA.pcBehSingleFull", "demo.docsA.pcBehLegendHint"],
+  behavior: ["demo.docsA.pcBehSingleFull", "demo.docsA.pcBehLegendHint", "demo.docsA.pieBehNarrowStack"],
   related: [
     {
       route: "charts/donut-chart",
@@ -482,6 +222,74 @@ export const pieChartDocData: DemoDocData = {
       route: "charts/sparkline",
       label: "Sparkline",
       noteKey: "demo.docsA.pcRelSpark",
+    },
+  ],
+};
+
+export const rangeLineDocData: DemoDocData = {
+  componentName: "RangeLine",
+  routeKey: "charts/range-line",
+  sourcePath: "src/matter/Charts/RangeLine.tsx",
+  importFrom: "@hezhijie0327/zjdesign",
+  overview: {
+    whenToUseKey: "demo.docsA.rangelineWhen",
+    variantGuide: [
+      {
+        label: "strokeClass / areaClass",
+        noteKey: "demo.docsA.rlVarClasses",
+      },
+      {
+        label: "minimum length",
+        noteKey: "demo.docsA.rlVarLen",
+      },
+    ],
+  },
+  api: {
+    props: [
+      {
+        name: "series",
+        type: "number[]",
+        defaultValue: "—",
+        required: true,
+        noteKey: "demo.docsA.rangelinePropSeries",
+      },
+      {
+        name: "strokeClass",
+        type: "string",
+        defaultValue: '"stroke-accent"',
+        noteKey: "demo.docsA.rangelinePropStrokeClass",
+      },
+      {
+        name: "areaClass",
+        type: "string",
+        defaultValue: '"fill-accent-soft"',
+        noteKey: "demo.docsA.rangelinePropAreaClass",
+      },
+      {
+        name: "className",
+        type: "string",
+        defaultValue: "undefined",
+        noteKey: "demo.docsA.rangelinePropClassName",
+      },
+    ],
+    inheritanceKeys: ["demo.docsA.rlInhAreaPath", "demo.docsA.rlInhAbsolute"],
+  },
+  behavior: ["demo.docsA.rlBehPolyStroke", "demo.docsA.rlBehFirstLast"],
+  related: [
+    {
+      route: "charts/segment-line",
+      label: "SegmentLine",
+      noteKey: "demo.docsA.rlRelSegment",
+    },
+    {
+      route: "charts/sparkline",
+      label: "Sparkline",
+      noteKey: "demo.docsA.rlRelSpark",
+    },
+    {
+      route: "charts/stat-card",
+      label: "StatCard",
+      noteKey: "demo.docsA.rlRelStatCard",
     },
   ],
 };
@@ -572,70 +380,262 @@ export const segmentLineDocData: DemoDocData = {
   ],
 };
 
-export const rangeLineDocData: DemoDocData = {
-  componentName: "RangeLine",
-  routeKey: "charts/range-line",
-  sourcePath: "src/matter/Charts/RangeLine.tsx",
+export const sparklineAreaDocData: DemoDocData = {
+  componentName: "Sparkline",
+  routeKey: "charts/area-chart",
+  sourcePath: "src/matter/Charts/Sparkline.tsx",
   importFrom: "@hezhijie0327/zjdesign",
   overview: {
-    whenToUseKey: "demo.docsA.rangelineWhen",
+    whenToUseKey: "demo.docsA.areaWhen",
     variantGuide: [
       {
-        label: "strokeClass / areaClass",
-        noteKey: "demo.docsA.rlVarClasses",
+        label: 'variant="area"',
+        noteKey: "demo.docsA.areaVarArea",
       },
       {
-        label: "minimum length",
-        noteKey: "demo.docsA.rlVarLen",
+        label: 'variant="line"',
+        noteKey: "demo.docsA.areaVarLine",
+      },
+      {
+        label: "zero-floor scale",
+        noteKey: "demo.docsA.areaVarScale",
       },
     ],
   },
   api: {
     props: [
       {
-        name: "series",
+        name: "data",
         type: "number[]",
         defaultValue: "—",
         required: true,
-        noteKey: "demo.docsA.rangelinePropSeries",
+        noteKey: "demo.docsA.areaPropData",
       },
       {
-        name: "strokeClass",
+        name: "label",
         type: "string",
-        defaultValue: '"stroke-accent"',
-        noteKey: "demo.docsA.rangelinePropStrokeClass",
+        defaultValue: "—",
+        required: true,
+        noteKey: "demo.docsA.areaPropLabel",
       },
       {
-        name: "areaClass",
-        type: "string",
-        defaultValue: '"fill-accent-soft"',
-        noteKey: "demo.docsA.rangelinePropAreaClass",
+        name: "variant",
+        type: "SparklineVariant",
+        typeDetail: '"line" | "area" | "bars"',
+        defaultValue: '"line"',
+        noteKey: "demo.docsA.areaPropVariant",
       },
       {
         name: "className",
         type: "string",
         defaultValue: "undefined",
-        noteKey: "demo.docsA.rangelinePropClassName",
+        noteKey: "demo.docsA.areaPropClassName",
       },
     ],
-    inheritanceKeys: ["demo.docsA.rlInhAreaPath", "demo.docsA.rlInhAbsolute"],
+    types: [
+      {
+        name: "SparklineVariant",
+        definition: '"line" | "area" | "bars"',
+      },
+    ],
+    inheritanceKeys: ["demo.docsA.areaInhRetiredName", "demo.docsA.areaInhPreserve"],
   },
-  behavior: ["demo.docsA.rlBehPolyStroke", "demo.docsA.rlBehFirstLast"],
+  behavior: ["demo.docsA.areaBehStrokeWidth", "demo.docsA.areaBehPaintOrder"],
   related: [
-    {
-      route: "charts/segment-line",
-      label: "SegmentLine",
-      noteKey: "demo.docsA.rlRelSegment",
-    },
     {
       route: "charts/sparkline",
       label: "Sparkline",
-      noteKey: "demo.docsA.rlRelSpark",
+      noteKey: "demo.docsA.areaRelSparkline",
+    },
+    {
+      route: "charts/range-line",
+      label: "RangeLine",
+      noteKey: "demo.docsA.areaRelRangeLine",
     },
     {
       route: "charts/stat-card",
       label: "StatCard",
-      noteKey: "demo.docsA.rlRelStatCard",
+      noteKey: "demo.docsA.areaRelStatCard",
+    },
+  ],
+};
+
+export const sparklineDocData: DemoDocData = {
+  componentName: "Sparkline",
+  routeKey: "charts/sparkline",
+  sourcePath: "src/matter/Charts/Sparkline.tsx",
+  importFrom: "@hezhijie0327/zjdesign",
+  overview: {
+    whenToUseKey: "demo.docsA.sparkWhen",
+    variantGuide: [
+      {
+        label: 'variant="line"',
+        noteKey: "demo.docsA.sparkVarLine",
+      },
+      {
+        label: 'variant="area"',
+        noteKey: "demo.docsA.sparkVarArea",
+      },
+      {
+        label: 'variant="bars"',
+        noteKey: "demo.docsA.sparkVarBars",
+      },
+      {
+        label: "className",
+        noteKey: "demo.docsA.sparkVarClass",
+      },
+    ],
+  },
+  api: {
+    props: [
+      {
+        name: "data",
+        type: "number[]",
+        defaultValue: "—",
+        required: true,
+        noteKey: "demo.docsA.sparkPropData",
+      },
+      {
+        name: "label",
+        type: "string",
+        defaultValue: "—",
+        required: true,
+        noteKey: "demo.docsA.sparkPropLabel",
+      },
+      {
+        name: "variant",
+        type: "SparklineVariant",
+        typeDetail: '"line" | "area" | "bars"',
+        defaultValue: '"line"',
+        noteKey: "demo.docsA.sparkPropVariant",
+      },
+      {
+        name: "className",
+        type: "string",
+        defaultValue: "undefined",
+        noteKey: "demo.docsA.sparkPropClassName",
+      },
+    ],
+    types: [
+      {
+        name: "SparklineVariant",
+        definition: '"line" | "area" | "bars"',
+      },
+    ],
+    inheritanceKeys: ["demo.docsA.sparkInhScaleBox", "demo.docsA.sparkInhSpanGuard"],
+  },
+  behavior: ["demo.docsA.sparkBehStrokeVars", "demo.docsA.sparkBehBarsGeom", "demo.docsA.sparkBehVectorStroke"],
+  related: [
+    {
+      route: "charts/stat-card",
+      label: "StatCard",
+      noteKey: "demo.docsA.sparkRelStatCard",
+    },
+    {
+      route: "charts/range-line",
+      label: "RangeLine",
+      noteKey: "demo.docsA.sparkRelRange",
+    },
+    {
+      route: "charts/bar-list",
+      label: "BarList",
+      noteKey: "demo.docsA.sparkRelBarList",
+    },
+    {
+      route: "charts/donut-chart",
+      label: "DonutChart",
+      noteKey: "demo.docsA.sparkRelDonut",
+    },
+  ],
+};
+
+export const statCardDocData: DemoDocData = {
+  componentName: "StatCard",
+  routeKey: "charts/stat-card",
+  sourcePath: "src/matter/Charts/StatCard.tsx",
+  importFrom: "@hezhijie0327/zjdesign",
+  overview: {
+    whenToUseKey: "demo.docsA.statcWhen",
+    variantGuide: [
+      {
+        label: "delta sign rule",
+        noteKey: "demo.docsA.scVarDelta",
+      },
+      {
+        label: "trend",
+        noteKey: "demo.docsA.scVarTrend",
+      },
+      {
+        label: "value (string)",
+        noteKey: "demo.docsA.scVarValue",
+      },
+    ],
+  },
+  api: {
+    props: [
+      {
+        name: "value",
+        type: "string",
+        defaultValue: "—",
+        required: true,
+        noteKey: "demo.docsA.statcPropValue",
+      },
+      {
+        name: "label",
+        type: "string",
+        defaultValue: "—",
+        required: true,
+        noteKey: "demo.docsA.statcPropLabel",
+      },
+      {
+        name: "icon",
+        type: "ReactNode",
+        defaultValue: "undefined",
+        noteKey: "demo.docsA.statcPropIcon",
+      },
+      {
+        name: "delta",
+        type: "string",
+        defaultValue: "undefined",
+        noteKey: "demo.docsA.statcPropDelta",
+      },
+      {
+        name: "trend",
+        type: "number[]",
+        defaultValue: "undefined",
+        noteKey: "demo.docsA.statcPropTrend",
+      },
+      {
+        name: "trendLabel",
+        type: "string",
+        defaultValue: "undefined",
+        noteKey: "demo.docsA.statcPropTrendLabel",
+      },
+      {
+        name: "className",
+        type: "string",
+        defaultValue: "undefined",
+        noteKey: "demo.docsA.statcPropClassName",
+      },
+    ],
+    inheritanceKeys: ["demo.docsA.scInhNoFrame", "demo.docsA.scInhInnerSpark"],
+  },
+  behavior: ["demo.docsA.scBehDeltaOrder", "demo.docsA.scBehTrendA11y"],
+  related: [
+    {
+      route: "charts/sparkline",
+      label: "Sparkline",
+      noteKey: "demo.docsA.scRelSpark",
+    },
+    {
+      route: "data/statistic",
+      label: "Statistic",
+      noteKey: "demo.docsA.scRelStat",
+    },
+    {
+      route: "data/dashboard-parts",
+      label: "Dashboard primitives",
+      noteKey: "demo.docsA.scRelDash",
     },
   ],
 };

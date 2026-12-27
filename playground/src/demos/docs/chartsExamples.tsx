@@ -318,6 +318,7 @@ export const barListDocExamples: readonly DemoDocExample[] = [
 function DonutTrafficSpecimen() {
   return (
     <DonutChart
+      className="flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6"
       centerLabel="Requests"
       centerValue="11.1k"
       data={[
@@ -336,6 +337,7 @@ const DONUT_TRAFFIC_CODE = `import { DonutChart } from "@hezhijie0327/zjdesign";
 export function DonutChartTrafficShare() {
   return (
     <DonutChart
+      className="flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6"
       centerLabel="Requests"
       centerValue="11.1k"
       data={[
@@ -353,6 +355,7 @@ export function DonutChartTrafficShare() {
 function DonutFilterSpecimen() {
   return (
     <DonutChart
+      className="flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6"
       centerLabel="Should hide"
       data={[
         { label: "Alpha", value: 40 },
@@ -370,6 +373,7 @@ const DONUT_FILTER_CODE = `import { DonutChart } from "@hezhijie0327/zjdesign";
 export function DonutChartZeroFilterCenterLabel() {
   return (
     <DonutChart
+      className="flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6"
       centerLabel="Should hide"
       data={[
         { label: "Alpha", value: 40 },
@@ -407,6 +411,7 @@ export const donutChartDocExamples: readonly DemoDocExample[] = [
 function PieWedgesSpecimen() {
   return (
     <PieChart
+      className="flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6"
       data={[
         { label: "web", value: 52 },
         { label: "api", value: 28 },
@@ -423,6 +428,7 @@ const PIE_WEDGES_CODE = `import { PieChart } from "@hezhijie0327/zjdesign";
 export function PieChartCategoryWedges() {
   return (
     <PieChart
+     className="flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6"
       data={[
         { label: "web", value: 52 },
         { label: "api", value: 28 },
@@ -438,6 +444,7 @@ export function PieChartCategoryWedges() {
 function PieZeroSpecimen() {
   return (
     <PieChart
+      className="flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6"
       data={[
         { label: "Included", value: 30 },
         { label: "ZeroSlice", value: 0 },
@@ -453,6 +460,7 @@ const PIE_ZERO_CODE = `import { PieChart } from "@hezhijie0327/zjdesign";
 export function PieChartZeroSliceDrop() {
   return (
     <PieChart
+     className="flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6"
       data={[
         { label: "Included", value: 30 },
         { label: "ZeroSlice", value: 0 },

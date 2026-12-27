@@ -2043,4 +2043,8 @@ export const zhDocsA = {
   "demo.docsA.mapcExBboxActionsTitle": "bbox 范围与内联 actions",
   "demo.docsA.mapcExBboxActionsWhy":
     "只传四元 boundingbox 也能满足 hasMap 显示开关按钮；actions 节点内联排在切换按钮旁边。",
+  "demo.docsA.donutBehNarrowStack":
+    '窄内边距容器提示：固定 144px（size-36）不收缩圆环加 gap-6（24px）间距，在内部净宽低于约 230px 时只给 Legend 留下很窄的列宽——而 Legend 基础 flex-wrap 与 flex-col 组合会让 li 最小内容宽度超出列宽。可用 className="flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6" 在窄卡片内把圆环与图例上下堆叠、宽屏恢复并排。',
+  "demo.docsA.pieBehNarrowStack":
+    '窄内边距容器提示：与 DonutChart 一样，PieChart 横向 flex 行由固定 144px 不收缩 svg 与弹性 Legend 组成——在窄预览舞台中传 className="flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6"，让图例在手机端占满整行宽度、在 sm 以上回到饼图右侧。',
 } satisfies Partial<Record<StringKey, string>>;

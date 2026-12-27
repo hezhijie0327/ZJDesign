@@ -2278,4 +2278,8 @@ export const enDocsA = {
   "demo.docsA.mapcExBboxActionsTitle": "Bounding box extent with inline actions",
   "demo.docsA.mapcExBboxActionsWhy":
     "Passing boundingbox=[minLon, minLat, maxLon, maxLat] satisfies hasMap even without lon/lat props; actions render beside the toggle button.",
+  "demo.docsA.donutBehNarrowStack":
+    'Narrow padded container tip: the fixed size-36 (144px) shrink-0 ring plus gap-6 (24px) leaves only a narrow Legend column when inner width drops under ~230px — and Legend\'s base flex-wrap + flex-col combo can push li min-content wider than its 52px column. Stack ring above legend with className="flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6" on tight cards.',
+  "demo.docsA.pieBehNarrowStack":
+    'Narrow padded container tip: like DonutChart, PieChart\'s flex row pairs a fixed 144px shrink-0 svg with a min-w-0 flex-1 Legend — in narrow example stages pass className="flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6" so the legend gets full width on mobile and sits beside the pie at sm+.',
 } as const;
