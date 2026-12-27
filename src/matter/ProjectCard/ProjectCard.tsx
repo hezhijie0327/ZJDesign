@@ -35,6 +35,9 @@ export interface ProjectCardProps {
   description?: string;
   /** Cover image path; without one a branded paper cover renders */
   image?: string;
+  /** Cover aspect preset: "phi" (default, --aspect-phi 1.618:1) or "wide" (21:9 banner
+   *  for compact grids — canonical replacement for a deep `[&_.aspect-phi]` override). */
+  mediaAspect?: "phi" | "wide";
   /** The card's destination — rendered through the `link` render prop */
   link: string;
   /** The link wrapper: the host's SPA link (the family LinkComponent contract) */
@@ -54,15 +57,17 @@ export interface ProjectCardProps {
 }
 
 /** The project card (the ZJBlog SELECTED-WORK card, family-wide): a straight
- *  paper content card (`PAPER_CARD`, 0° tilt, no tape) with a concentric
- *  `aspect-phi` cover (load-aware `Image` atom with intrinsic 640×396 dims,
- *  or a branded paper cover with the initial letter) + index/domain + serif
- *  title + description + link arrow. `BareLink` anchors when the host
- *  supplies no SPA link component. */
+ *  paper content card (`PAPER_CARD`, 0° tilt, no tape) on an outer `Link` with
+ *  shared `group-lift` paper lift (fine hover only, never focus-within/touch/
+ *  reduced motion) and inner `article` owning `group-lift-face` shadow-pop. Cover
+ *  rides `mediaAspect` (`aspect-phi` default or 21:9 `"wide"`, load-aware `Image`
+ *  atom or branded paper cover with initial letter) + index/domain + serif title
+ *  + description + link arrow. `BareLink` anchors when no SPA link is given. */
 export function ProjectCard({
   title,
   description,
   image,
+  mediaAspect = "phi",
   link,
   linkComponent,
   domain,
@@ -82,10 +87,15 @@ export function ProjectCard({
   const LinkGlyph = isExternal ? ExternalLink : ArrowUpRight;
 
   return (
-    <Link className={cn("group block h-full rounded-card", className)} href={link}>
-      <article className={cn(PAPER_CARD, "flex h-full flex-col p-2 transition-shadow dur-base group-hover:shadow-pop")}>
+    <Link className={cn("group group-lift block h-full rounded-card", className)} href={link}>
+      <article className={cn(PAPER_CARD, "group-lift-face flex h-full flex-col p-2")}>
         {/* Concentric cover: outer radius 17px inset by p-2 (8px) -> 17 - 8 = 9px */}
-        <div className="relative aspect-phi w-full overflow-hidden rounded-[calc(var(--radius-card)-0.5rem)] bg-paper">
+        <div
+          className={cn(
+            "relative w-full overflow-hidden rounded-[calc(var(--radius-card)-0.5rem)] bg-paper",
+            mediaAspect === "wide" ? "aspect-[21/9]" : "aspect-phi",
+          )}
+        >
           {image ? (
             <Image
               alt={title}

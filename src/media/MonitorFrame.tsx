@@ -43,10 +43,13 @@ export interface MonitorFrameProps {
   children: ReactNode;
 }
 
-/** The flat monitor frame: ONE surface card wrapping optional status / control
- *  strips, a fixed-dark `bg-black` media well and an optional bottom dock.
- *  Chrome lives on the frame's seams instead of floating capsules over the
- *  picture. Slot content and transport state stay with the host. */
+/** Matte paper-housing monitor frame: ONE `MONITOR_FRAME` (`bg-surface` +
+ *  static `paper-optics`) owns the single diffuse optical field across the
+ *  housing and its status / tab / control / dock seams (transparent strip
+ *  grounds — never per-bar gradients or double-painted washes), wrapping a
+ *  fixed-dark `MONITOR_WELL` (`bg-black`, zero optical overlays) and optional
+ *  overlay. Chrome lives on the frame seams; slot content, media geometry,
+ *  bar heights and transport state stay unchanged with the host. */
 export function MonitorFrame({
   status,
   statusActions,
@@ -127,7 +130,7 @@ export function MonitorFrame({
         </div>
       ) : null}
       {showTabs ? (
-        <div ref={tabsRef} className="shrink-0 border-b border-line bg-surface-2/40">
+        <div ref={tabsRef} data-monitor-tabs="" className="shrink-0 border-b border-line">
           {tabs}
         </div>
       ) : null}
@@ -145,7 +148,7 @@ export function MonitorFrame({
         {overlay ? <div className="pointer-events-none absolute inset-0 z-20">{overlay}</div> : null}
       </div>
       {showDock ? (
-        <div ref={dockRef} className="shrink-0 border-t border-line bg-surface">
+        <div ref={dockRef} className="shrink-0 border-t border-line">
           {dock}
         </div>
       ) : null}

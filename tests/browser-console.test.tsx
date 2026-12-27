@@ -107,7 +107,7 @@ describe("browser monitor console (ZJKVM MonitorFrame grammar)", () => {
       this: HTMLElement,
     ) {
       if (this.classList.contains("min-h-9")) return 36;
-      if (this.classList.contains("bg-surface-2/40")) return 40;
+      if (this.hasAttribute("data-monitor-tabs")) return 40;
       if (this.classList.contains("min-h-12")) return 48;
       return 0;
     });

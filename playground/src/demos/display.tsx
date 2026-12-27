@@ -73,7 +73,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
-import { DemoCard, DemoRow } from "./shared.tsx";
+import { CodeSnippet, DemoCard, DemoRow } from "./shared.tsx";
 
 export function TypographyDemo() {
   const { t } = useT();
@@ -339,28 +339,67 @@ export function SectionHeadingDemo() {
   );
 }
 
+const WIDE_PROJECT_SNIPPET = `<ProjectCard
+  compact
+  mediaAspect="wide"
+  title="ZJSearch"
+  description="Self-hosted search: SearXNG metasearch with an AI answer thread."
+  domain="search.hezhijie.dev"
+  index={1}
+  link="https://github.com/hezhijie0327/ZJSearch"
+/>`;
+
 export function ProjectCardDemo() {
   return (
-    <DemoCard>
-      <div className="grid gap-[var(--card-gap)] sm:grid-cols-2">
-        <ProjectCard
-          date="2026-06"
-          description="The family blog — warm paper, ink text, deck posts and a resume dossier."
-          domain="blog.hezhijie.dev"
-          index={0}
-          link="#"
-          title="ZJBlog"
-        />
-        <ProjectCard
-          compact
-          date="2026-09"
-          description="Self-hosted search: SearXNG metasearch with an AI answer thread."
-          domain="search.hezhijie.dev"
-          index={1}
-          link="#"
-          title="ZJSearch"
-        />
-      </div>
+    <DemoCard className="space-y-5">
+      <DemoRow label="mediaAspect='phi' (default · 1.618:1)">
+        <div className="grid gap-[var(--card-gap)] sm:grid-cols-2" data-project-matrix="phi">
+          <ProjectCard
+            date="2026-06"
+            description="The family blog — warm paper, ink text, deck posts and a resume dossier."
+            domain="blog.hezhijie.dev"
+            index={0}
+            link="#/feedback/project-card"
+            title="ZJBlog"
+          />
+          <ProjectCard
+            date="2026-06"
+            description="Paper and studio photography on a concentric φ cover."
+            domain="blog.hezhijie.dev"
+            image="/media/paper-photo.webp"
+            index={1}
+            link="https://blog.hezhijie.dev"
+            title="ZJBlog — Studio"
+          />
+        </div>
+      </DemoRow>
+      <DemoRow label="mediaAspect='wide' (21:9 canonical cover — replaces deep .aspect-phi overrides)">
+        <div className="grid gap-[var(--card-gap)] sm:grid-cols-2" data-project-matrix="wide">
+          <ProjectCard
+            compact
+            date="2026-09"
+            description="Self-hosted search: SearXNG metasearch with an AI answer thread."
+            domain="search.hezhijie.dev"
+            index={2}
+            link="#/feedback/project-card"
+            mediaAspect="wide"
+            title="ZJSearch"
+          />
+          <ProjectCard
+            mediaAspect="wide"
+            date="2026-09"
+            description="Wide studio banner with canonical paper lift and view response."
+            domain="studio.hezhijie.dev"
+            image="/media/paper-photo.webp"
+            index={3}
+            link="https://github.com/hezhijie0327/ZJDesign"
+            title="ZJStudio"
+          />
+        </div>
+      </DemoRow>
+      <DemoRow label="Canonical wide usage snippet">
+        <CodeSnippet code={WIDE_PROJECT_SNIPPET} />
+      </DemoRow>
     </DemoCard>
   );
 }

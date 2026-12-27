@@ -4,7 +4,7 @@ import type { StringKey } from "../en.ts";
 export const zhMedia = {
   "demo.media.camera": "getUserMedia 预览；授权与错误留在调用方。",
   "demo.media.monitorFrame":
-    "一张平面监视器卡承载状态条/控制条、固定黑媒体井、overlay 与 ActionDock 插槽，配方形 IconButton 以及带吸顶标题的 Popover / MobileSheet。",
+    "哑光棉纸壳监视器框在机壳上统一绘制 `paper-optics` 光学场，状态/标签/控制/dock 接缝条透明共享同一场；媒体井保持纯黑无光学层，支持 overlay、ActionDock、方形 IconButton 与带吸顶标题的 Popover / MobileSheet。",
   "demo.layout.backToTop": "浮动回顶按钮（过折后固定在角落）。",
   "demo.layout.footer": "家族页脚：顶部细线分隔横带，居中展示 ink-3 版权信息。",
   "demo.layout.frame":

@@ -292,16 +292,17 @@ export const ICON_BTN_SQUARE = cn(ICON_BTN, "rounded-field");
 export const PANEL_HEADER =
   "flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2.5";
 
-/** Flat monitor frame: ONE surface card around the status strip, optional tab
- *  track, control bar, fixed-dark media well and optional bottom dock — chrome
- *  on the frame seams, never stacked floating capsules over the picture. */
+/** Matte paper-housing monitor frame: ONE surface card owning the single static
+ *  `paper-optics` diffuse field around the status strip, optional tab track,
+ *  control bar, fixed-dark media well and optional bottom dock — chrome on the
+ *  frame seams, never stacked floating capsules or nested gradients over seams. */
 export const MONITOR_FRAME =
-  "flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card data-[fullscreen]:rounded-none data-[fullscreen]:border-0 data-[fullscreen]:shadow-none";
+  "flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-surface paper-optics shadow-card data-[fullscreen]:rounded-none data-[fullscreen]:border-0 data-[fullscreen]:shadow-none";
 
 /** Monitor frame horizontal chrome strip (status strip or control bar):
- *  opaque surface + bottom hairline seam above the media well. */
+ *  transparent ground over the frame's matte surface + bottom hairline seam. */
 export const MONITOR_BAR =
-  "flex shrink-0 items-center justify-between gap-2 border-b border-line bg-surface px-2.5 py-1.5";
+  "flex shrink-0 items-center justify-between gap-2 border-b border-line bg-transparent px-2.5 py-1.5";
 
 /** Monitor media well: fixed-dark `bg-black` ground (registered fixed-dark
  *  letterbox exemption — stays black across light / dark / OLED palettes). */

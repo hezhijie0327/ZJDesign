@@ -5,7 +5,7 @@ import { useMotionAllowed } from "../../../hooks/motion.ts";
 import { useZjT } from "../../../i18n/context.tsx";
 import { Postmark } from "../../../matter/Postmark/Postmark.tsx";
 import { cn } from "../../../styles/cn.ts";
-import { EYEBROW } from "../../../styles/fragments.ts";
+import { EYEBROW, PAPER_CARD } from "../../../styles/fragments.ts";
 
 export interface ReportPaperProps {
   title: string;
@@ -40,7 +40,10 @@ function filingDateOf(stampDate: string | number | null | undefined): string | n
 }
 
 /**
- * Unified report manuscript shell (`bg-paper` straight 0° cotton paper):
+ * Unified report manuscript shell (straight 0° `PAPER_CARD` matte cotton paper:
+ * `bg-paper` + static `paper-optics` + `shadow-card`, no hover lift or sheen on
+ * dense reading prose; `paper-optics` and `--shadow-card` clear to plain white
+ * paper in both `@media print` and the `#zjs-print-view-root` screen preview):
  * cover header (`--prose-h1-size` serif H1), the ONE `.zjs-prose` reading
  * root for the body, and the closing in-flow informational `Postmark`
  * (`decorative={false}`, `size-28` with `text-micro` stamp type) on settle.
@@ -64,9 +67,7 @@ export function ReportPaper({
   const date = filingDateOf(stampDate);
   const showStamp = settled && date !== null;
   return (
-    <article
-      className={cn("zjs-answer-body zjs-prose rounded-card bg-paper p-5 text-ink shadow-card sm:p-8", className)}
-    >
+    <article className={cn(PAPER_CARD, "zjs-answer-body zjs-prose p-5 text-ink sm:p-8", className)}>
       <header className="mb-6 border-b border-line pb-5">
         {eyebrow ? <p className={EYEBROW}>{eyebrow}</p> : null}
         <h1

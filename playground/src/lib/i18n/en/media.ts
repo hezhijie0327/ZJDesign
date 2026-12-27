@@ -13,7 +13,7 @@ export const enMedia = {
   "demo.media.audio": "Paper-styled audio player (opus).",
   "demo.media.video": "Video player with the family chrome.",
   "demo.media.monitorFrame":
-    "One flat monitor card with status/control strips, a fixed-dark media well, overlay and ActionDock slots, square IconButtons, and titled Popover / MobileSheet headers.",
+    "One matte paper-optics monitor housing sharing its optical field with transparent status/tab/control/dock seams, a fixed-black media well with no optical layers, overlay and ActionDock slots, square IconButtons, and titled Popover / MobileSheet headers.",
   "demo.media.embed": "Sandboxed HTML embed frame.",
   "demo.media.camera": "getUserMedia preview; permission and errors stay with the caller.",
   "demo.layout.backToTop": "The floating back-to-top (the fixed corner button past the fold).",

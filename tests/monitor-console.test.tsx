@@ -7,6 +7,7 @@ import { PanelHeader } from "../src/elements/PanelHeader/PanelHeader.tsx";
 import { Popover } from "../src/elements/Popover/Popover.tsx";
 import { LocaleProvider } from "../src/i18n/index.ts";
 import { MonitorFrame } from "../src/media/MonitorFrame.tsx";
+import { MONITOR_WELL } from "../src/styles/fragments.ts";
 
 afterEach(() => {
   cleanup();
@@ -88,26 +89,57 @@ describe("monitor & console chrome bricks", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("MonitorFrame composes slots on one flat frame and switches visual chrome in fullscreen", () => {
+  it("MonitorFrame composes slots on one matte paper-optics housing over transparent seams and switches visual chrome in fullscreen", () => {
     const { container, rerender } = render(
       <MonitorFrame
         status={<span>status</span>}
         statusActions={<span>status-actions</span>}
         controls={<span>controls</span>}
         controlActions={<span>control-actions</span>}
+        tabs={<span>tabs</span>}
         dock={<span>dock</span>}
         overlay={<span>overlay</span>}
       >
         <span>video</span>
       </MonitorFrame>,
     );
-    for (const text of ["status", "status-actions", "controls", "control-actions", "dock", "overlay", "video"]) {
+    for (const text of [
+      "status",
+      "status-actions",
+      "controls",
+      "control-actions",
+      "tabs",
+      "dock",
+      "overlay",
+      "video",
+    ]) {
       expect(screen.getByText(text)).toBeTruthy();
     }
     const root = container.firstElementChild as HTMLElement;
     expect(root.className).toContain("rounded-card");
     expect(root.className).toContain("shadow-card");
-    expect(container.querySelector(".bg-black")).toBeTruthy();
+    expect(root.classList.contains("paper-optics")).toBe(true);
+    expect(root.classList.contains("bg-surface")).toBe(true);
+    expect(root.className).not.toContain("backdrop-blur");
+    expect(root.className).not.toContain("card-sheen");
+    expect(root.className).not.toContain("card-lift");
+
+    // Seam strips never paint their own gradients: they let the one frame field through
+    for (const bar of root.querySelectorAll<HTMLElement>(".bg-transparent")) {
+      expect(bar.classList.contains("paper-optics")).toBe(false);
+    }
+    expect(screen.getByText("controls").closest(".min-h-12")?.classList.contains("bg-transparent")).toBe(true);
+    expect(screen.getByText("status").closest(".min-h-9")?.classList.contains("bg-transparent")).toBe(true);
+    const tabsWrap = root.querySelector("[data-monitor-tabs]") as HTMLElement;
+    expect(tabsWrap.classList.contains("paper-optics")).toBe(false);
+    expect(tabsWrap.classList.contains("bg-surface-2/40")).toBe(false);
+    expect(screen.getByText("dock").parentElement?.classList.contains("bg-surface")).toBe(false);
+
+    const well = container.querySelector(".bg-black") as HTMLElement;
+    expect(well).toBeTruthy();
+    expect(MONITOR_WELL).toBe("relative min-h-0 flex-1 bg-black");
+    expect(well.className).toBe(MONITOR_WELL);
+    expect(well.querySelector("[class*='paper-optics'], [class*='card-sheen'], [class*='glass-optics']")).toBeNull();
 
     rerender(
       <MonitorFrame fullscreen>
