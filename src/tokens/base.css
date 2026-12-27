@@ -194,6 +194,12 @@ input[type="range"].zj-range:disabled {
   cursor: default;
 }
 
+/* Single focus indicator: suppress the global rectangular :focus-visible host
+   outline so ONLY the circular thumb :focus-visible ring below is painted. */
+input[type="range"].zj-range:focus-visible {
+  outline: none;
+}
+
 input[type="range"].zj-range::-webkit-slider-runnable-track {
   height: 0.25rem;
   border-radius: 9999px;

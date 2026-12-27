@@ -21,7 +21,11 @@ export interface SegmentedProps<T extends string | number> {
  *  pattern — one roving Tab stop on the selected option (first option when none
  *  selected) with Arrow keys / Home / End moving both focus and selection.
  *  Each option transitions in place (`flex-wrap` rows never fly a shared pill
- *  diagonally across wrapped rows). */
+ *  diagonally across wrapped rows). Bounded size-aware semantic tray radius
+ *  (`rounded-field` 10.5px on md `p-1` 4px inset; `rounded-md` 6.5px on sm `p-0.5`
+ *  2px inset) always physically contains the rounded-full option pills with
+ *  >= padding clearance on 1-, 2- or multi-row trays (`cn` local override leaves
+ *  exported `SEGMENT` fragment string untouched). */
 export function Segmented<T extends string | number>({
   value,
   options,
@@ -67,7 +71,7 @@ export function Segmented<T extends string | number>({
       role="radiogroup"
       aria-label={label}
       ref={groupRef}
-      className={cn(SEGMENT, "max-w-full flex-wrap", size === "sm" && "p-0.5", className)}
+      className={cn(SEGMENT, "max-w-full flex-wrap", size === "sm" ? "rounded-md p-0.5" : "rounded-field", className)}
     >
       {options.map((option, index) => {
         const selected = option.value === value;

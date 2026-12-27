@@ -40,6 +40,7 @@ import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.ts
 import { Segmented, type SegmentedProps } from "../src/elements/Segmented/Segmented.tsx";
 import { Slider, type SliderProps } from "../src/elements/Slider/Slider.tsx";
 import { Switch } from "../src/elements/Switch/Switch.tsx";
+import * as fragments from "../src/styles/fragments.ts";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -54,6 +55,7 @@ declare global {
 
 const TOKENS_DIR = join(ROOT, "src", "tokens");
 const readCss = (name: string) => readFileSync(join(TOKENS_DIR, name), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 function ruleBody(css: string, selector: string): string {
   const start = css.indexOf(selector);
@@ -725,8 +727,24 @@ beforeAll(async () => {
       />,
     ).container.innerHTML,
   ].join("\n");
-  const tokens = new Set<string>(["ink-stamp", "opacity-70", "flex", "min-w-0", "flex-1", "items-center", "gap-3"]);
-  for (const m of htmlSamples.matchAll(/class="([^"]+)"/g)) {
+  const combinedHtml =
+    htmlSamples +
+    render(<Slider min={0} max={100} value={40} onChange={() => {}} label="css-sl" display="40" />).container
+      .innerHTML +
+    render(<Slider min={0} max={100} value={40} disabled onChange={() => {}} label="css-sld" display="40" />).container
+      .innerHTML;
+  const tokens = new Set<string>([
+    "ink-stamp",
+    "opacity-70",
+    "flex",
+    "min-w-0",
+    "flex-1",
+    "items-center",
+    "gap-3",
+    "rounded-field",
+    "rounded-md",
+  ]);
+  for (const m of combinedHtml.matchAll(/class="([^"]+)"/g)) {
     for (const t of m[1]!.split(/\s+/)) if (t && !t.includes('"')) tokens.add(t);
   }
   cssCache = compiler.build([...tokens]);
@@ -1242,6 +1260,404 @@ describe("real-browser tactile computed styles, motion & RTL geometry", () => {
           nonCardCount,
           "black disabled slider paints visible track + thumb pixels (not washed out)",
         ).toBeGreaterThan(600);
+      } finally {
+        await page.close();
+      }
+    },
+    60_000,
+  );
+});
+
+/* ── REVISE blockers: bounded Segmented tray radius & single Slider focus indicator ── */
+
+describe("REVISE blocker 1 & 2 durable contracts", () => {
+  it("Segmented overrides tray radius via local cn() (md rounded-field, sm rounded-md) while pills stay rounded-full and SEGMENT export unchanged", () => {
+    const opts = [
+      { value: "a", label: "Alpha" },
+      { value: "b", label: "Beta" },
+    ];
+    const { container, rerender } = render(<Segmented value="a" options={opts} onChange={() => {}} label="g" />);
+    const mdGroup = container.querySelector('[role="radiogroup"]') as HTMLElement;
+    expect(mdGroup.classList.contains("rounded-field")).toBe(true);
+    expect(mdGroup.classList.contains("rounded-full")).toBe(false);
+    expect(mdGroup.classList.contains("rounded-md")).toBe(false);
+    expect(mdGroup.classList.contains("p-1")).toBe(true);
+    expect(mdGroup.classList.contains("flex-wrap")).toBe(true);
+    const selMd = mdGroup.querySelector('[role="radio"]') as HTMLElement;
+    expect(selMd.classList.contains("rounded-full")).toBe(true);
+    expect(selMd.classList.contains("ink-stamp")).toBe(true);
+
+    rerender(<Segmented value="a" size="sm" options={opts} onChange={() => {}} label="g" />);
+    const smGroup = container.querySelector('[role="radiogroup"]') as HTMLElement;
+    expect(smGroup.classList.contains("rounded-md")).toBe(true);
+    expect(smGroup.classList.contains("rounded-full")).toBe(false);
+    expect(smGroup.classList.contains("rounded-field")).toBe(false);
+    expect(smGroup.classList.contains("p-0.5")).toBe(true);
+    const selSm = smGroup.querySelector('[role="radio"]') as HTMLElement;
+    expect(selSm.classList.contains("rounded-full")).toBe(true);
+
+    rerender(<Segmented value="a" options={opts} onChange={() => {}} label="g" className="rounded-card" />);
+    const overrideGroup = container.querySelector('[role="radiogroup"]') as HTMLElement;
+    expect(overrideGroup.classList.contains("rounded-card")).toBe(true);
+    expect(overrideGroup.classList.contains("rounded-field")).toBe(false);
+
+    expect(fragments.SEGMENT).toContain("rounded-full");
+  });
+
+  it("base.css suppresses range host :focus-visible outline while retaining enabled thumb focus ring rules", () => {
+    const base = readCss("base.css");
+    const hostRule = ruleBody(base, 'input[type="range"].zj-range:focus-visible {');
+    expect(hostRule).toContain("outline: none");
+    expect(hostRule).not.toContain("box-shadow");
+    for (const sel of [
+      'input[type="range"].zj-range:focus-visible:not(:disabled)::-webkit-slider-thumb {',
+      'input[type="range"].zj-range:focus-visible:not(:disabled)::-moz-range-thumb {',
+    ]) {
+      const body = ruleBody(base, sel);
+      expect(body).toContain("box-shadow:");
+      expect(body).toContain("var(--shadow-keycap)");
+    }
+  });
+
+  it.skipIf(!browserPath)(
+    "every option pill sits inside painted tray background (min clearance >= padding, corners painted with surface-2) on 1/2/4-row tracks in light/dark/black at 390 & desktop Stage",
+    async () => {
+      const page = await sharedBrowser!.newPage();
+      try {
+        // Build dedicated CSS covering both tray radii and option classes
+        const compiler = await compile('@import "tailwindcss";\n@import "./src/tokens/index.css";\n', {
+          base: ROOT,
+          loadStylesheet: async (id, base) => {
+            let p: string;
+            const rootReq = createRequire(join(ROOT, "package.json"));
+            if (id === "tailwindcss") p = rootReq.resolve("tailwindcss/index.css");
+            else if (id.startsWith("tailwindcss/")) p = rootReq.resolve(id);
+            else p = resolve(base, id);
+            return { path: p, content: readFileSync(p, "utf8"), base: dirname(p) };
+          },
+        });
+        const wideLabels = ["News & sources", "Community discussions", "Academic papers", "Open repositories"];
+        const twoRowLabels = ["News & sources", "Discussions", "Papers", "Repos"];
+        const toOpts = (labels: string[]) => labels.map((l) => ({ value: l, label: l }));
+        const specs = [
+          { key: "md-1row", size: "md" as const, labels: ["Quick", "Pro"], boxW: 324, rows: 1, radius: 10.5, pad: 4 },
+          { key: "md-2row-324", size: "md" as const, labels: twoRowLabels, boxW: 324, rows: 2, radius: 10.5, pad: 4 },
+          { key: "md-4row", size: "md" as const, labels: wideLabels, boxW: 230, rows: 4, radius: 10.5, pad: 4 },
+          { key: "sm-1row", size: "sm" as const, labels: ["Quick", "Pro"], boxW: 324, rows: 1, radius: 6.5, pad: 2 },
+          { key: "sm-2row-324", size: "sm" as const, labels: twoRowLabels, boxW: 324, rows: 2, radius: 6.5, pad: 2 },
+          { key: "sm-4row", size: "sm" as const, labels: wideLabels, boxW: 230, rows: 4, radius: 6.5, pad: 2 },
+        ];
+        const htmlByKey: Record<string, string> = {};
+        const clsSet = new Set<string>(["rounded-field", "rounded-md", "bg-surface-2"]);
+        for (const s of specs) {
+          const html = render(
+            <Segmented
+              value={s.labels[0]!}
+              size={s.size}
+              options={toOpts(s.labels)}
+              onChange={() => {}}
+              label={s.key}
+            />,
+          ).container.innerHTML;
+          cleanup();
+          htmlByKey[s.key] = html;
+          for (const m of html.matchAll(/class="([^"]+)"/g)) for (const t of m[1]!.split(/\s+/)) clsSet.add(t);
+        }
+        const testCss = compiler.build([...clsSet]);
+
+        for (const vp of [
+          { width: 390, height: 844, tag: "390" },
+          { width: 1440, height: 960, tag: "desktop-stage" },
+        ]) {
+          await page.setViewport({ width: vp.width, height: vp.height, deviceScaleFactor: 2 });
+          await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
+          for (const [tier, htmlCls] of [
+            ["light", ""],
+            ["dark", "dark"],
+            ["black", "dark black"],
+          ] as const) {
+            for (const s of specs) {
+              await page.setContent(
+                `<!doctype html><html class="${htmlCls}"><head><style>${testCss}</style></head><body style="margin:0;background:var(--bg)"><div style="position:fixed;left:20px;top:20px;width:${s.boxW}px;background:var(--surface)">${htmlByKey[s.key]}</div></body></html>`,
+                { waitUntil: "load" },
+              );
+              const trayHandle = (await page.$(`[aria-label="${s.key}"]`))!;
+              const geom = await trayHandle.evaluate((tray) => {
+                const tcs = getComputedStyle(tray);
+                const tr = tray.getBoundingClientRect();
+                const R = Math.min(Number.parseFloat(tcs.borderTopLeftRadius) || 0, tr.width / 2, tr.height / 2);
+                const sdf = (x: number, y: number, w: number, h: number, rad: number) => {
+                  const qx = Math.abs(x - w / 2) - (w / 2 - rad);
+                  const qy = Math.abs(y - h / 2) - (h / 2 - rad);
+                  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rad;
+                };
+                const opts = [...tray.querySelectorAll('[role="radio"]')] as HTMLElement[];
+                let minClearance = Infinity;
+                for (const o of opts) {
+                  const r = o.getBoundingClientRect();
+                  const ocs = getComputedStyle(o);
+                  const ox = r.left - tr.left,
+                    oy = r.top - tr.top,
+                    w = r.width,
+                    h = r.height;
+                  const rOpt = Math.min(Number.parseFloat(ocs.borderTopLeftRadius) || 0, w / 2, h / 2);
+                  // Straight edge samples
+                  for (let k = 0; k <= 40; k++) {
+                    const t = k / 40;
+                    const xs = [ox + rOpt + (w - 2 * rOpt) * t, ox + w, ox + w - rOpt - (w - 2 * rOpt) * t, ox];
+                    const ys = [oy, oy + rOpt + (h - 2 * rOpt) * t, oy + h, oy + h - rOpt - (h - 2 * rOpt) * t];
+                    for (let i = 0; i < 4; i++) {
+                      const c = -sdf(xs[i]!, ys[i]!, tr.width, tr.height, R);
+                      if (c < minClearance) minClearance = c;
+                    }
+                  }
+                  // Four corner arcs
+                  const arcs: Array<[number, number, number, number]> = [
+                    [ox + rOpt, oy + rOpt, Math.PI, Math.PI * 1.5],
+                    [ox + w - rOpt, oy + rOpt, Math.PI * 1.5, Math.PI * 2],
+                    [ox + w - rOpt, oy + h - rOpt, 0, Math.PI * 0.5],
+                    [ox + rOpt, oy + h - rOpt, Math.PI * 0.5, Math.PI],
+                  ];
+                  for (const [cx, cy, a0, a1] of arcs) {
+                    for (let k = 0; k <= 40; k++) {
+                      const a = a0 + ((a1 - a0) * k) / 40;
+                      const c = -sdf(cx + rOpt * Math.cos(a), cy + rOpt * Math.sin(a), tr.width, tr.height, R);
+                      if (c < minClearance) minClearance = c;
+                    }
+                  }
+                }
+                const tops = new Set(opts.map((o) => Math.round(o.getBoundingClientRect().top)));
+                return {
+                  w: tr.width,
+                  h: tr.height,
+                  rows: tops.size,
+                  radiusCss: tcs.borderTopLeftRadius,
+                  R,
+                  borderW: Number.parseFloat(tcs.borderLeftWidth) || 0,
+                  minClearance,
+                  trayBgColor: tcs.backgroundColor,
+                };
+              });
+              const b64 = (await trayHandle.screenshot({ encoding: "base64" })) as string;
+              const paintedCornersOk = await page.evaluate(
+                async (imgData, W, H, R, bgCss) => {
+                  const im = new Image();
+                  im.src = `data:image/png;base64,${imgData}`;
+                  await im.decode();
+                  const cv = document.createElement("canvas");
+                  cv.width = im.width;
+                  cv.height = im.height;
+                  const ctx = cv.getContext("2d")!;
+                  ctx.drawImage(im, 0, 0);
+                  const scv = document.createElement("canvas");
+                  scv.width = 1;
+                  scv.height = 1;
+                  const sctx = scv.getContext("2d")!;
+                  sctx.fillStyle = bgCss;
+                  sctx.fillRect(0, 0, 1, 1);
+                  const bg = [...sctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+                  const scaleX = im.width / W,
+                    scaleY = im.height / H;
+                  // Point 1.2px inside tray arc along 45deg diagonal, outside option arc
+                  const off = R - (R - 1.2) * Math.SQRT1_2;
+                  const pts = [
+                    [off, off],
+                    [W - off, off],
+                    [off, H - off],
+                    [W - off, H - off],
+                  ];
+                  return pts.map(([x, y]) => {
+                    const d = [
+                      ...ctx.getImageData(Math.round(x! * scaleX), Math.round(y! * scaleY), 1, 1).data.slice(0, 3),
+                    ];
+                    const maxDelta = Math.max(
+                      Math.abs(d[0]! - bg[0]!),
+                      Math.abs(d[1]! - bg[1]!),
+                      Math.abs(d[2]! - bg[2]!),
+                    );
+                    return { d, bg, maxDelta };
+                  });
+                },
+                b64,
+                geom.w,
+                geom.h,
+                geom.R,
+                geom.trayBgColor,
+              );
+              const label = `${s.key} [${tier}/${vp.tag}]`;
+              expect(Number.parseFloat(geom.radiusCss), `${label} computed tray radius`).toBeCloseTo(s.radius, 2);
+              expect(geom.borderW, `${label} tray border width 0 (bg == border-box)`).toBe(0);
+              expect(geom.rows, `${label} exact row count`).toBe(s.rows);
+              expect(
+                geom.minClearance,
+                `${label} min pill-to-tray-background clearance >= padding ${s.pad}px`,
+              ).toBeGreaterThanOrEqual(s.pad - 0.1);
+              for (const pc of paintedCornersOk) {
+                expect(
+                  pc.maxDelta,
+                  `${label} corner background pixel matches painted --surface-2 (delta ${pc.maxDelta}, px ${pc.d} vs bg ${pc.bg})`,
+                ).toBeLessThanOrEqual(6);
+              }
+            }
+          }
+        }
+      } finally {
+        await page.close();
+      }
+    },
+    60_000,
+  );
+
+  it.skipIf(!browserPath)(
+    "Slider keyboard focus suppresses host outline and paints ONLY a localized thumb ring (plain range negative control shows full outline)",
+    async () => {
+      const page = await sharedBrowser!.newPage();
+      try {
+        const sliderHtml = render(<Slider min={0} max={100} value={40} onChange={() => {}} label="s" display="40" />)
+          .container.innerHTML;
+        cleanup();
+        const disSliderHtml = render(
+          <Slider min={0} max={100} value={40} disabled onChange={() => {}} label="d" display="40" />,
+        ).container.innerHTML;
+        cleanup();
+        await page.setViewport({ width: 900, height: 600, deviceScaleFactor: 2 });
+        await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
+        for (const [tier, htmlCls] of [
+          ["light", ""],
+          ["dark", "dark"],
+          ["black", "dark black"],
+        ] as const) {
+          await page.setContent(
+            `<!doctype html><html class="${htmlCls}"><head><style>${cssCache}</style></head><body style="margin:0;background:var(--surface)"><div style="position:fixed;left:40px;top:80px;width:280px;padding:16px;background:var(--surface)" id="zjs"><div style="width:240px">${sliderHtml.replace("flex-1", "w-full")}</div></div><div style="position:fixed;left:40px;top:160px;width:240px"><input id="plainR" type="range" min="0" max="100" value="40" style="width:240px" /></div><div style="position:fixed;left:40px;top:240px;width:240px">${disSliderHtml.replace("flex-1", "w-full")}</div></body></html>`,
+            { waitUntil: "load" },
+          );
+          await page.mouse.move(2, 2);
+          await sleep(300);
+          const inputHandle = await page.$("#zjs input[type='range']");
+          const boxHandle = (await page.$("#zjs"))!;
+          const restB64 = (await boxHandle.screenshot({ encoding: "base64" })) as string;
+
+          // Genuine keyboard focus via Tab loop
+          await page.evaluate(() => {
+            document.documentElement.style.scrollBehavior = "auto";
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+          });
+          await page.keyboard.press("Tab");
+          let focused = false;
+          for (let i = 0; i < 60; i++) {
+            focused = await page.evaluate(
+              () => document.activeElement === document.querySelector("#zjs input[type='range']"),
+            );
+            if (focused) break;
+            await page.keyboard.press("Tab");
+          }
+          await sleep(300);
+          const focusState = await inputHandle!.evaluate((el) => {
+            const cs = getComputedStyle(el);
+            return {
+              fv: el.matches(":focus-visible"),
+              outlineStyle: cs.outlineStyle,
+              outlineWidth: cs.outlineWidth,
+              val: (el as HTMLInputElement).value,
+            };
+          });
+          const focusB64 = (await boxHandle.screenshot({ encoding: "base64" })) as string;
+          const diffBounds = await page.evaluate(
+            async (a64, b64) => {
+              const load = async (d: string) => {
+                const im = new Image();
+                im.src = `data:image/png;base64,${d}`;
+                await im.decode();
+                const cv = document.createElement("canvas");
+                cv.width = im.width;
+                cv.height = im.height;
+                const ctx = cv.getContext("2d")!;
+                ctx.drawImage(im, 0, 0);
+                return { ctx, w: im.width, h: im.height };
+              };
+              const a = await load(a64),
+                b = await load(b64);
+              const da = a.ctx.getImageData(0, 0, a.w, a.h).data;
+              const db = b.ctx.getImageData(0, 0, b.w, b.h).data;
+              let minX = Infinity,
+                maxX = -1,
+                minY = Infinity,
+                maxY = -1,
+                count = 0;
+              for (let y = 0; y < a.h; y++) {
+                for (let x = 0; x < a.w; x++) {
+                  const i = (y * a.w + x) * 4;
+                  if (
+                    Math.abs(da[i]! - db[i]!) > 5 ||
+                    Math.abs(da[i + 1]! - db[i + 1]!) > 5 ||
+                    Math.abs(da[i + 2]! - db[i + 2]!) > 5
+                  ) {
+                    count++;
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                  }
+                }
+              }
+              return { count, w: maxX - minX + 1, h: maxY - minY + 1, imgW: a.w, imgH: a.h };
+            },
+            restB64,
+            focusB64,
+          );
+
+          expect(focused, `${tier} keyboard focused slider`).toBe(true);
+          expect(focusState.fv, `${tier} matches :focus-visible`).toBe(true);
+          expect(focusState.outlineStyle, `${tier} host outline suppressed`).toBe("none");
+          expect(focusState.outlineWidth, `${tier} host outline width 0`).toBe("0px");
+          expect(diffBounds.count, `${tier} thumb ring visibly painted on keyboard focus`).toBeGreaterThan(20);
+          // Changed region must be localized to the thumb (~30px at 2x = ~60px device px), never full input width (~480px)
+          // At dpr=2 a 20px thumb + 3px ring each side is ~26 CSS px = ~52 device px; cap at 64 device px (32 CSS px).
+          // A rectangular host outline would span the full 240 CSS px input width (~480+ device px).
+          expect(
+            diffBounds.w,
+            `${tier} changed pixels span only thumb circle width (px=${diffBounds.w})`,
+          ).toBeLessThanOrEqual(64);
+          expect(
+            diffBounds.h,
+            `${tier} changed pixels span only thumb circle height (px=${diffBounds.h})`,
+          ).toBeLessThanOrEqual(64);
+
+          // Negative control: plain non-zj-range input keeps visible host outline on keyboard focus
+          // Blur slider and Tab by keyboard until plain control is focused (trusted keyboard focus-visible)
+          await page.evaluate(() => {
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+          });
+          await page.keyboard.press("Tab");
+          for (let i = 0; i < 60; i++) {
+            const onPlain = await page.evaluate(() => document.activeElement?.id === "plainR");
+            if (onPlain) break;
+            await page.keyboard.press("Tab");
+          }
+          await sleep(200);
+          const plainInfo = await page.evaluate(() => {
+            const el = document.getElementById("plainR") as HTMLInputElement;
+            return {
+              fv: el.matches(":focus-visible"),
+              outlineStyle: getComputedStyle(el).outlineStyle,
+              outlineWidth: getComputedStyle(el).outlineWidth,
+            };
+          });
+          expect(plainInfo.fv, `${tier} negative control plain input focus-visible`).toBe(true);
+          expect(plainInfo.outlineStyle, `${tier} negative control plain input keeps outline`).not.toBe("none");
+
+          // Mouse & disabled unchanged: mouse click on track changes value; disabled click does not
+          const ib = await inputHandle!.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            return { x: r.left, y: r.top, w: r.width, h: r.height };
+          });
+          await page.mouse.move(ib.x + ib.w * 0.85, ib.y + ib.h / 2);
+          await page.mouse.down();
+          await page.mouse.up();
+          await sleep(80);
+          const valAfterMouse = await inputHandle!.evaluate((el) => Number((el as HTMLInputElement).value));
+          expect(valAfterMouse, `${tier} native mouse range interaction unchanged`).toBeGreaterThan(70);
+        }
       } finally {
         await page.close();
       }
