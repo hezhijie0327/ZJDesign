@@ -33,6 +33,21 @@ import {
 } from "@hezhijie0327/zjdesign/results";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
+import {
+  imageResultsGridDocData,
+  infoboxDocData,
+  resultCardsDocData,
+  resultsAnswersDocData,
+  resultsFlowDocData,
+  resultsRowDocData,
+  resultsSidebarDocData,
+} from "./docs/resultsDocData.ts";
+import {
+  calculatorAnswerExamples,
+  imageResultsGridExamples,
+  infiniteSentinelExamples,
+} from "./docs/resultsExamples.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
 // the demo's fetchable images all ride local /media + /icons assets — no
@@ -350,7 +365,7 @@ const IMAGE_RESULTS: ResultItem[] = IMAGE_SEEDS.map((seed) =>
 
 // ---------------------------------------------------------------------- demos
 
-export function ResultsRowDemo() {
+function ResultsRowDemoContent() {
   const { t } = useT();
   const [selected, setSelected] = useState(0);
   return (
@@ -380,7 +395,7 @@ export function ResultsRowDemo() {
   );
 }
 
-export function ResultCardsDemo() {
+function ResultCardsDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -397,7 +412,7 @@ export function ResultCardsDemo() {
   );
 }
 
-export function InfoboxDemo() {
+function InfoboxDemoContent() {
   const { t } = useT();
   const [searched, setSearched] = useState("");
   return (
@@ -506,7 +521,7 @@ const UNIT_ANSWER: AnswerData = {
   data: UNIT_DATA,
 };
 
-export function AnswersDemo() {
+function AnswersDemoContent() {
   const { t } = useT();
   // Answers and CalculatorAnswer own their outer card frames (framed), and
   // AnswerSurface's frame belongs to DirectAnswerCard — never wrap them in a
@@ -541,7 +556,7 @@ export function AnswersDemo() {
   );
 }
 
-export function ResultsSidebarDemo() {
+function ResultsSidebarDemoContent() {
   const { t } = useT();
   const [searched, setSearched] = useState("");
   return (
@@ -561,7 +576,7 @@ export function ResultsSidebarDemo() {
   );
 }
 
-export function ResultsImageGridDemo() {
+function ResultsImageGridDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -572,7 +587,7 @@ export function ResultsImageGridDemo() {
   );
 }
 
-export function ResultsFlowDemo() {
+function ResultsFlowDemoContent() {
   const { t } = useT();
   const mixed = [
     ROW_RESULTS[0] as ResultItem,
@@ -631,5 +646,43 @@ export function ResultsFlowDemo() {
         </div>
       </DemoRow>
     </DemoCard>
+  );
+}
+
+export function ResultsRowDemo() {
+  return <DemoDoc data={resultsRowDocData} playground={<ResultsRowDemoContent />} />;
+}
+
+export function ResultCardsDemo() {
+  return <DemoDoc data={resultCardsDocData} playground={<ResultCardsDemoContent />} />;
+}
+
+export function InfoboxDemo() {
+  return <DemoDoc data={infoboxDocData} playground={<InfoboxDemoContent />} />;
+}
+
+export function AnswersDemo() {
+  return (
+    <DemoDoc data={resultsAnswersDocData} examples={calculatorAnswerExamples} playground={<AnswersDemoContent />} />
+  );
+}
+
+export function ResultsSidebarDemo() {
+  return <DemoDoc data={resultsSidebarDocData} playground={<ResultsSidebarDemoContent />} />;
+}
+
+export function ResultsImageGridDemo() {
+  return (
+    <DemoDoc
+      data={imageResultsGridDocData}
+      examples={imageResultsGridExamples}
+      playground={<ResultsImageGridDemoContent />}
+    />
+  );
+}
+
+export function ResultsFlowDemo() {
+  return (
+    <DemoDoc data={resultsFlowDocData} examples={infiniteSentinelExamples} playground={<ResultsFlowDemoContent />} />
   );
 }
