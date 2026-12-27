@@ -4,12 +4,15 @@ import { CARD_TITLE, cn, GHOST_TEXT, GLASS, META } from "@hezhijie0327/zjdesign/
 import { Children, isValidElement, type ReactNode, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { createFields, type FieldDef } from "../workbench/controls.tsx";
+import { DemoDoc } from "../workbench/DemoDoc.tsx";
 import { formatJsxProp, formatJsxProps, formatJsxTextChild, jsxExpr } from "../workbench/jsxCode.ts";
 import type { WorkbenchPreset } from "../workbench/model.ts";
 import { Workbench, type WorkbenchRenderContext } from "../workbench/Workbench.tsx";
+import { noteRowDocData, paperSheetDocData, paperTapeDocData } from "./docs/paperDocData.ts";
+import { noteRowExamples, paperSheetExamples, paperTapeExamples } from "./docs/paperExamples.tsx";
 import { DemoCard, DemoRow } from "./shared.tsx";
 
-export function TapeDemo() {
+function TapeDemoContent() {
   return (
     <DemoCard>
       <div className="flex flex-wrap items-start gap-8">
@@ -301,7 +304,7 @@ const TORQUE_GALLERY_CASES = [
   },
 ] as const;
 
-export function PaperNoteDemo() {
+function PaperNoteDemoContent() {
   const { t } = useT();
   const fields = buildPaperNoteFields(t);
   const presets: readonly WorkbenchPreset<PaperNoteModel>[] = [
@@ -431,7 +434,7 @@ export function PostmarkDemo() {
   );
 }
 
-export function NoteSheetDemo() {
+function NoteSheetDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
@@ -478,4 +481,16 @@ export function TapePhysicsDemo() {
       </div>
     </DemoCard>
   );
+}
+
+export function TapeDemo() {
+  return <DemoDoc data={paperTapeDocData} examples={paperTapeExamples} playground={<TapeDemoContent />} />;
+}
+
+export function PaperNoteDemo() {
+  return <DemoDoc data={paperSheetDocData} examples={paperSheetExamples} playground={<PaperNoteDemoContent />} />;
+}
+
+export function NoteSheetDemo() {
+  return <DemoDoc data={noteRowDocData} examples={noteRowExamples} playground={<NoteSheetDemoContent />} />;
 }
