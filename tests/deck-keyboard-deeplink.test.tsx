@@ -254,11 +254,11 @@ describe("Playground shell route arrows vs deck arrow ownership (real App + demo
     fireEvent.mouseEnter(stageBox());
     fireEvent.mouseOver(stageBox());
     fireEvent.keyDown(document.body, { key: "ArrowRight" });
-    expect(stageBox().getAttribute("data-deck-stage-box")).toBe(LAYOUT_IDS[1]);
+    await waitFor(() => expect(stageBox().getAttribute("data-deck-stage-box")).toBe(LAYOUT_IDS[1]));
     expect(window.location.hash).toBe("#/brand/deck-template");
 
     fireEvent.keyDown(document.body, { key: "ArrowLeft" });
-    expect(stageBox().getAttribute("data-deck-stage-box")).toBe(LAYOUT_IDS[0]);
+    await waitFor(() => expect(stageBox().getAttribute("data-deck-stage-box")).toBe(LAYOUT_IDS[0]));
     expect(window.location.hash).toBe("#/brand/deck-template");
 
     // Thumbnail click + arrows (mouse no longer over stage, focus on thumbnail)
@@ -268,14 +268,14 @@ describe("Playground shell route arrows vs deck arrow ownership (real App + demo
     fireEvent.mouseLeave(stageBox());
     fireEvent.click(thumb);
     thumb.focus();
-    expect(stageBox().getAttribute("data-deck-stage-box")).toBe(targetLayout);
+    await waitFor(() => expect(stageBox().getAttribute("data-deck-stage-box")).toBe(targetLayout));
 
     fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(stageBox().getAttribute("data-deck-stage-box")).toBe(LAYOUT_IDS[targetIndex + 1]);
+    await waitFor(() => expect(stageBox().getAttribute("data-deck-stage-box")).toBe(LAYOUT_IDS[targetIndex + 1]));
     expect(window.location.hash).toBe("#/brand/deck-template");
 
     fireEvent.keyDown(thumb, { key: "ArrowLeft" });
-    expect(stageBox().getAttribute("data-deck-stage-box")).toBe(targetLayout);
+    await waitFor(() => expect(stageBox().getAttribute("data-deck-stage-box")).toBe(targetLayout));
     expect(window.location.hash).toBe("#/brand/deck-template");
 
     // t and l global shortcuts still work while deck stage owns arrows
