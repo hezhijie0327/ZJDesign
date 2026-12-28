@@ -10,9 +10,12 @@ export const enTools = {
   "crypto.failed": "Wrong password — the content is unrecoverable",
   "crypto.hint": "Demo password: ZJDesign",
   "demo.crypto.unlockSubmit": "createUnlockSubmit wiring over the sealed envelope fixture.",
-  "demo.tokens.palette": "The color token table across light / dark / black tiers.",
-  "demo.tokens.spacing": "--card-gap and --section-gap — the layout rhythm tokens.",
-  "demo.tokens.motion": "The entrance animation set; replay re-mounts the chips.",
+  "demo.tokens.palette":
+    "Every color token ZJDesign components read, grouped by role with live light and dark values, paired UI scenes and optical materials.",
+  "demo.tokens.spacing":
+    "Layout rhythm, 4px spacing grid and φ frame proportions — read live from computed CSS variables.",
+  "demo.tokens.motion":
+    "Token easing curves, φ duration tracks, material keyframes and JS spring voices — play them side by side.",
   "demo.crypto.lockScreen": "Sealed-letter passphrase gate on torn-edge paper with reveal toggle and SEALED postmark.",
   "crypto.submitWiring":
     "createUnlockSubmit wiring: a wrong password resolves false, the right one unlocks through unlockCachedEnvelope.",

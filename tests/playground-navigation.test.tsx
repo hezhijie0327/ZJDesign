@@ -61,9 +61,10 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
     window.location.hash = "";
   });
 
-  it("has no catalog or hub component files left on disk and no references in App/Home/sidebar sources", () => {
+  it("retired hub and intermediate catalog pages stay deleted with no source references", () => {
     for (const f of [
       "ComponentDirectory.tsx",
+      "ComponentCatalog.tsx",
       "DesignTokenHub.tsx",
       "DesignTokenHubPage.tsx",
       "SkillsHubPage.tsx",
@@ -73,7 +74,7 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
     }
     for (const f of ["App.tsx", "HomePage.tsx", "SidebarNav.tsx"]) {
       const src = fs.readFileSync(path.join(process.cwd(), "playground/src", f), "utf8");
-      expect(src).not.toMatch(/ComponentDirectory|DesignTokenHub|SkillsGuideHub/);
+      expect(src).not.toMatch(/ComponentCatalog|ComponentDirectory|DesignTokenHub|SkillsGuideHub/);
       expect(src).not.toContain('"#/components"');
       expect(src).not.toContain('"#/tokens"');
       expect(src).not.toContain('"#/skills"');
@@ -85,7 +86,7 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
     expect(ZH["nav.components"]).toBe("组件列表");
     expect(EN["nav.skills"]).toBe("Skills & Guides");
     expect(ZH["nav.skills"]).toBe("技能与指南");
-    expect(DEFAULT_COMPONENT_ROUTE).toBe("controls/input");
+    expect(DEFAULT_COMPONENT_ROUTE).toBe("controls/button");
     expect(DEFAULT_TOKEN_ROUTE).toBe("tokens/palette");
     expect(DEFAULT_SKILL_ROUTE).toBe("skills/docs");
 
@@ -94,7 +95,7 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
     expect(links.map((a) => a.getAttribute("href"))).toEqual([
       "#/",
       "#/tokens/palette",
-      "#/controls/input",
+      "#/controls/button",
       "#/skills/docs",
     ]);
     expect(links.map((a) => a.textContent)).toEqual(["Home", "Design Token", "Component List", "Skills & Guides"]);
@@ -113,16 +114,17 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
     cleanup();
 
     const activeCases: Array<[string, string]> = [
-      ["controls/input", "#/controls/input"],
-      ["controls/button", "#/controls/input"],
-      ["data/qr-code", "#/controls/input"],
+      ["controls/button", "#/controls/button"],
+      ["controls/input", "#/controls/button"],
+      ["data/qr-code", "#/controls/button"],
       ["tokens/palette", "#/tokens/palette"],
       ["tokens/phi", "#/tokens/palette"],
-      ["paper/materials", "#/controls/input"],
-      ["markdown/inline", "#/controls/input"],
-      ["markdown/headings", "#/controls/input"],
-      ["i18n/lab", "#/controls/input"],
-      ["print/print", "#/controls/input"],
+      ["paper/materials", "#/controls/button"],
+      ["markdown/inline", "#/controls/button"],
+      ["markdown/headings", "#/controls/button"],
+      ["i18n/lab", "#/controls/button"],
+      ["print/print", "#/controls/button"],
+      ["skills/docs", "#/skills/docs"],
     ];
     for (const [routeId, expectedHref] of activeCases) {
       const r = renderAppAt(`#/${routeId}`);
@@ -137,18 +139,43 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
   });
 
   it("all three defaults render real detail content immediately with domain-scoped trees", async () => {
+    // Component List goes straight into Button detail (first curated tree item), never an intermediate catalog.
+    {
+      const { container } = renderAppAt(`#/${DEFAULT_COMPONENT_ROUTE}`);
+      await screen.findByRole("heading", { level: 1, name: EN["demoTitle.actions.button"] }, { timeout: 8000 });
+      await waitFor(() => expect(container.querySelector("[data-demo-doc]")).not.toBeNull(), { timeout: 8000 });
+      const activeLink = container.querySelector('[data-sidebar-domain="component"] a[href="#/controls/button"]');
+      expect(activeLink?.getAttribute("aria-current")).toBe("page");
+      expect(container.querySelector("[data-component-catalog]")).toBeNull();
+      expect(screen.getByRole("button", { name: EN["ui.resetDemo"] })).toBeTruthy(); // specimen bench present
+      expect(container.querySelectorAll('[data-sidebar-domain="component"]')).toHaveLength(1);
+      cleanup();
+      window.location.hash = "";
+    }
+
+    // Design Token and Skills defaults render reference docs with right TOC (no desktop left rail)
+    // and no specimen reset chrome; mobile drawer closed so no domain tree mounted.
     for (const [defaultRoute, expectedRole, expectedTitleKey] of [
-      [DEFAULT_COMPONENT_ROUTE, "component", "demoTitle.forms.input"],
       [DEFAULT_TOKEN_ROUTE, "design-token", "demoTitle.tokens.palette"],
       [DEFAULT_SKILL_ROUTE, "skill", "demoTitle.skills.docs"],
     ] as const) {
       const { container } = renderAppAt(`#/${defaultRoute}`);
       const title = EN[expectedTitleKey as keyof typeof EN];
       await screen.findByRole("heading", { level: 1, name: title });
-      const domainTrees = container.querySelectorAll(`[data-sidebar-domain="${expectedRole}"]`);
-      expect(domainTrees.length).toBe(1); // only rail mounted when drawer closed
-      expect(container.querySelector('input[aria-label="Search components"]')).toBeNull(); // no catalog search box
-      expect(container.querySelector("[data-local-theme]")).toBeNull(); // not Home
+      expect(container.querySelectorAll(`[data-sidebar-domain="${expectedRole}"]`)).toHaveLength(0);
+      expect(container.querySelector(`nav[aria-label="${EN["docs.onThisPage"]}"]`)).not.toBeNull();
+      if (expectedRole === "design-token") {
+        expect(container.querySelectorAll("[data-token-topics] a")).toHaveLength(6);
+      } else {
+        expect(container.querySelector("[data-token-topics]")).toBeNull();
+      }
+      expect(container.querySelector('input[aria-label="Search components"]')).toBeNull();
+      expect(container.querySelector("[data-local-theme]")).toBeNull();
+      expect(screen.queryByRole("button", { name: EN["ui.resetDemo"] })).toBeNull(); // no specimen reset button
+      const h1 = screen.getByRole("heading", { level: 1 });
+      const header = h1.closest("header") as HTMLElement;
+      expect(header.textContent).not.toContain(EN["ui.coversLabel"]);
+      expect(header.textContent).not.toContain(`01 · ${EN["category.general"]}`);
       cleanup();
       window.location.hash = "";
     }
@@ -159,58 +186,66 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
       const { container } = renderAppAt(short);
       await waitFor(() => expect(container.querySelector("[data-local-theme]")).not.toBeNull()); // normal Home fallback
       expect(window.location.hash).toBe(short); // never rewritten by bespoke compatibility code
+      expect(container.querySelector("[data-component-catalog]")).toBeNull();
       expect(container.querySelector('input[aria-label="Search components"]')).toBeNull();
-      expect(container.querySelector("h1")?.textContent).not.toBe(EN["demoTitle.forms.input"]);
+      expect(container.querySelector("h1")?.textContent).not.toBe(EN["demoTitle.actions.button"]);
       expect(container.querySelectorAll("[data-sidebar-domain]")).toHaveLength(0); // not a detail tree page
       cleanup();
       window.location.hash = "";
     }
   });
 
-  it("sidebar topic switching works within each domain and keeps the domain top-nav item active", async () => {
+  it("topic switching works within component and design-token domains and keeps top nav active", async () => {
     const { container } = renderAppAt("#/controls/input");
     await screen.findByRole("heading", { level: 1, name: EN["demoTitle.forms.input"] });
 
     const switchTo = async (fromHref: string, toHref: string, nextTitleKey: string, activeNavHref: string) => {
-      const treeRoot = container.querySelector("[data-sidebar-domain]") as HTMLElement;
-      const expandBtn = Array.from(treeRoot.querySelectorAll("button")).find((b) =>
-        b.textContent?.trim().includes(EN["ui.expandAll"]),
-      );
-      if (expandBtn) fireEvent.click(expandBtn); // only present when not all open — idempotent expand
-      const link = container.querySelector(`[data-sidebar-domain] a[href="${toHref}"]`);
-      expect(link, `sidebar link ${fromHref} -> ${toHref}`).not.toBeNull();
+      const role = getRouteNavRole(toHref.replace(/^#\//, ""));
+      if (role === "component") {
+        const treeRoot = container.querySelector("[data-sidebar-domain]") as HTMLElement;
+        const expandBtn = Array.from(treeRoot.querySelectorAll("button")).find((b) =>
+          b.textContent?.trim().includes(EN["ui.expandAll"]),
+        );
+        if (expandBtn) fireEvent.click(expandBtn);
+      }
+      const scope = role === "design-token" ? "[data-token-topics]" : "[data-sidebar-domain]";
+      const link = container.querySelector(`${scope} a[href="${toHref}"]`);
+      expect(link, `${role} link ${fromHref} -> ${toHref}`).not.toBeNull();
+      fireEvent.click(link!);
       await navigateHash(toHref);
       await screen.findByRole("heading", { level: 1, name: EN[nextTitleKey as keyof typeof EN] });
       const active = desktopTopNavLinks(container).filter((a) => a.getAttribute("aria-current") === "page");
       expect(active.map((a) => a.getAttribute("href"))).toEqual([activeNavHref]);
-      expect(container.querySelectorAll("[data-sidebar-domain]")).toHaveLength(1);
+      expect(container.querySelectorAll("[data-sidebar-domain]")).toHaveLength(role === "component" ? 1 : 0);
+      if (role === "design-token") {
+        expect(container.querySelector('[data-token-topics] a[aria-current="page"]')?.getAttribute("href")).toBe(
+          toHref,
+        );
+      }
     };
 
-    await switchTo("controls/input", "#/controls/icon-button", "demoTitle.actions.iconButton", "#/controls/input");
-    await switchTo("#/controls/icon-button", "#/data/qr-code", "demoTitle.data.qrCode", "#/controls/input");
+    await switchTo("controls/input", "#/controls/icon-button", "demoTitle.actions.iconButton", "#/controls/button");
+    await switchTo("#/controls/icon-button", "#/data/qr-code", "demoTitle.data.qrCode", "#/controls/button");
     await navigateHash("#/tokens/palette");
     await switchTo("tokens/palette", "#/tokens/phi", "demoTitle.tokens.phi", "#/tokens/palette");
     await navigateHash("#/markdown/inline");
-    await switchTo("markdown/inline", "#/markdown/headings", "demoTitle.markdown.headings", "#/controls/input");
+    await switchTo("markdown/inline", "#/markdown/headings", "demoTitle.markdown.headings", "#/controls/button");
   });
 
-  it("PostNav and ArrowLeft/ArrowRight stay inside the current navRole domain for all three defaults", async () => {
-    for (const defaultRoute of [DEFAULT_COMPONENT_ROUTE, DEFAULT_TOKEN_ROUTE, DEFAULT_SKILL_ROUTE]) {
-      const role = getRouteNavRole(defaultRoute);
+  it("PostNav and ArrowLeft/ArrowRight stay inside detail domains (none on single-page skills)", async () => {
+    for (const [detailRoute, titleKey] of [
+      [DEFAULT_COMPONENT_ROUTE, "demoTitle.actions.button"],
+      [DEFAULT_TOKEN_ROUTE, "demoTitle.tokens.palette"],
+      [DEFAULT_SKILL_ROUTE, "demoTitle.skills.docs"],
+    ] as const) {
+      const role = getRouteNavRole(detailRoute);
       const order = DOMAIN_ORDER[role];
-      const idx = order.indexOf(defaultRoute);
+      const idx = order.indexOf(detailRoute);
       const expectedPrev = idx > 0 ? `#/${order[idx - 1]}` : undefined;
       const expectedNext = idx < order.length - 1 ? `#/${order[idx + 1]}` : undefined;
 
-      const { container } = renderAppAt(`#/${defaultRoute}`);
-      await screen.findByRole("heading", {
-        level: 1,
-        name: EN[
-          ["demoTitle.forms.input", "demoTitle.tokens.palette", "demoTitle.skills.docs"][
-            [DEFAULT_COMPONENT_ROUTE, DEFAULT_TOKEN_ROUTE, DEFAULT_SKILL_ROUTE].indexOf(defaultRoute)
-          ]! as keyof typeof EN
-        ],
-      });
+      const { container } = renderAppAt(`#/${detailRoute}`);
+      await screen.findByRole("heading", { level: 1, name: EN[titleKey] });
       // Single-route domains (the skills docs page) render no PostNav at all.
       if (!expectedPrev && !expectedNext) {
         expect(container.querySelector("nav.print-hide")).toBeNull();
@@ -231,7 +266,7 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
       }
       if (expectedPrev) {
         fireEvent.keyDown(window, { key: "ArrowLeft" });
-        await waitFor(() => expect(window.location.hash).toBe(`#/${defaultRoute}`));
+        await waitFor(() => expect(window.location.hash).toBe(`#/${detailRoute}`));
       }
       cleanup();
       window.location.hash = "";
@@ -241,7 +276,7 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
   it("mobile domain drawer scopes routes to current domain and closes on route change and link click", async () => {
     // Component domain drawer
     renderAppAt(`#/${DEFAULT_COMPONENT_ROUTE}`);
-    await screen.findByRole("heading", { level: 1, name: EN["demoTitle.forms.input"] });
+    await screen.findByRole("heading", { level: 1, name: EN["demoTitle.actions.button"] });
     fireEvent.click(screen.getByRole("button", { name: EN["ui.componentTree"] }));
     const dlg1 = await screen.findByRole("dialog", { name: EN["ui.componentTree"] });
     const tree1 = dlg1.querySelector('[data-sidebar-domain="component"]')!;

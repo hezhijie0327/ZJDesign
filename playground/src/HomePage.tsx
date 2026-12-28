@@ -29,32 +29,21 @@ import { jumpToSection } from "@hezhijie0327/zjdesign/hooks";
 import { LocaleProvider, useZjT, ZJ_EN, type ZjLocale } from "@hezhijie0327/zjdesign/i18n";
 import { StoryBar } from "@hezhijie0327/zjdesign/layout";
 import { PaperSheet } from "@hezhijie0327/zjdesign/paper";
-import {
-  CARD,
-  cn,
-  EYEBROW,
-  GLASS,
-  GLASS_SHEEN,
-  META,
-  PAPER_CARD,
-  SECTION,
-  SECTION_CHAPTER,
-} from "@hezhijie0327/zjdesign/styles";
+import { CARD, cn, EYEBROW, GLASS, META, SECTION, SECTION_CHAPTER } from "@hezhijie0327/zjdesign/styles";
 import {
   ArrowUpRight,
+  BookOpen,
+  Boxes,
   ChevronDown,
   ExternalLink,
   Feather,
-  Globe2,
   Grid3x3,
-  Hand,
   Layers,
-  MousePointer2,
+  Palette,
   Play,
   Plus,
   Search,
   Zap,
-  ZoomIn,
 } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { REPO_SKILLS } from "./lib/agentSkills.ts";
@@ -62,25 +51,24 @@ import { getComponentIndex } from "./lib/componentIndex.ts";
 import { FLAT_DEMOS, GROUPS } from "./lib/demos.ts";
 import type { StringKey } from "./lib/i18n/en.ts";
 import { useT } from "./lib/i18n.tsx";
-import { DEFAULT_COMPONENT_ROUTE, DEFAULT_SKILL_ROUTE, DEFAULT_TOKEN_ROUTE } from "./lib/taxonomy.ts";
+import { DEFAULT_COMPONENT_ROUTE, DEFAULT_SKILL_ROUTE, DEFAULT_TOKEN_ROUTE, getRouteNavRole } from "./lib/taxonomy.ts";
 
 export interface HomePageProps {
   onOpenSearch: () => void;
 }
 
-const FAMILY_CARDS: readonly { key: FamilyMarkKey; name: string; roleKey: StringKey; route: string }[] = [
-  { key: "blog", name: "ZJBlog", roleKey: "landing.prodBlog", route: "markdown/reader" },
-  { key: "search", name: "ZJSearch", roleKey: "landing.prodSearch", route: "results/row" },
-  { key: "kvm", name: "ZJKVM", roleKey: "landing.prodKvm", route: "virtual-input/virtual-keyboard" },
-  { key: "studio", name: "ZJStudio", roleKey: "landing.prodStudio", route: "ai/chat-kit" },
-  { key: "design", name: "ZJDesign", roleKey: "landing.prodDesign", route: "tokens/palette" },
+const FAMILY_CARDS: readonly { key: FamilyMarkKey; name: string; roleKey: StringKey }[] = [
+  { key: "blog", name: "ZJBlog", roleKey: "landing.prodBlog" },
+  { key: "search", name: "ZJSearch", roleKey: "landing.prodSearch" },
+  { key: "kvm", name: "ZJKVM", roleKey: "landing.prodKvm" },
+  { key: "studio", name: "ZJStudio", roleKey: "landing.prodStudio" },
+  { key: "design", name: "ZJDesign", roleKey: "landing.prodDesign" },
 ];
 
 const HERO_ORBIT_MARKS = [
   {
     key: "blog",
     name: "ZJBlog",
-    route: "markdown/reader",
     pos: "left-[max(2rem,calc(50%-38rem))] top-[22%]",
     dx: "-12px",
     dy: "-8px",
@@ -88,7 +76,6 @@ const HERO_ORBIT_MARKS = [
   {
     key: "search",
     name: "ZJSearch",
-    route: "results/row",
     pos: "left-[max(3rem,calc(50%-36rem))] top-[56%]",
     dx: "-10px",
     dy: "10px",
@@ -96,7 +83,6 @@ const HERO_ORBIT_MARKS = [
   {
     key: "kvm",
     name: "ZJKVM",
-    route: "virtual-input/virtual-keyboard",
     pos: "right-[max(2rem,calc(50%-38rem))] top-[24%]",
     dx: "12px",
     dy: "-10px",
@@ -104,7 +90,6 @@ const HERO_ORBIT_MARKS = [
   {
     key: "studio",
     name: "ZJStudio",
-    route: "ai/chat-kit",
     pos: "right-[max(3rem,calc(50%-36rem))] top-[58%]",
     dx: "10px",
     dy: "12px",
@@ -127,7 +112,7 @@ const SERIES_BANK: readonly (readonly number[])[] = [
 const SEEDS = ["zj-paper", "amber-gold", "ink-stamp", "cotton-rag", "warm-desk"] as const;
 
 const QUICK_SNIPPETS = {
-  bash: "pnpm add @hezhijie0327/zjdesign",
+  bash: "pnpm add --save-exact @hezhijie0327/zjdesign",
   css: `@import "tailwindcss";
 @import "@hezhijie0327/zjdesign/tokens";
 
@@ -144,6 +129,21 @@ export function App() {
   );
 }`,
 } as const;
+
+const LOCALE_SCOPE_SNIPPET = `import { LocaleProvider } from "@hezhijie0327/zjdesign/i18n";
+
+export function ScopedToolbar() {
+  return (
+    <LocaleProvider
+      locale="zh-CN"
+      storageKey={false}
+      syncDocumentLang={false}
+    >
+      {/* Only built-in labels inside this subtree switch */}
+      <Toolbar />
+    </LocaleProvider>
+  );
+}`;
 
 function jumpToId(id: string) {
   const el = document.getElementById(id);
@@ -267,9 +267,7 @@ function FeaturedSpecimenTile({
     <SpotlightCard className="flex flex-col">
       <div className="flex h-full flex-col p-5">
         <div className="flex items-center justify-between gap-2">
-          <a className="font-mono text-sm font-semibold text-ink transition-colors hover:text-accent" href={href}>
-            {token}
-          </a>
+          <span className="font-mono text-sm font-semibold text-ink">{token}</span>
           <span className={META}>{groupLabel(groupId, t)}</span>
         </div>
         <div className="my-4 flex min-h-32 flex-1 flex-col items-center justify-center gap-3 rounded-field border border-line/70 bg-bg p-4">
@@ -297,8 +295,22 @@ function FeaturedWorkGrid() {
   const [tone, setTone] = useState<"neutral" | "ok" | "accent">("accent");
   const [sparkVariant, setSparkVariant] = useState<"line" | "area" | "bars">("area");
   const [tags, setTags] = useState<string[]>(["paper", "glass", "ink", "amber"]);
+  const [seriesIdx, setSeriesIdx] = useState(0);
+  const [running, setRunning] = useState(false);
+
+  useEffect(() => {
+    if (!running) return;
+    let step = 0;
+    const timer = window.setInterval(() => {
+      step += 1;
+      setSeriesIdx((i) => (i + 1) % SERIES_BANK.length);
+      if (step >= 5) setRunning(false);
+    }, 240);
+    return () => window.clearInterval(timer);
+  }, [running]);
 
   const sparkOrder: Array<"line" | "area" | "bars"> = ["line", "area", "bars"];
+  const data = [...(SERIES_BANK[seriesIdx] ?? SERIES_BANK[0]!)];
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -352,17 +364,32 @@ function FeaturedWorkGrid() {
       </FeaturedSpecimenTile>
 
       <FeaturedSpecimenTile groupId="charts" href="#/charts/sparkline" token="Sparkline">
-        <Sparkline data={[12, 18, 15, 24, 21, 30, 28, 36]} label={t("landing.dataSignal")} variant={sparkVariant} />
-        <Button
-          onClick={() => {
-            const next = sparkOrder[(sparkOrder.indexOf(sparkVariant) + 1) % sparkOrder.length] ?? "area";
-            setSparkVariant(next);
-          }}
-          size="sm"
-          variant="ghost"
-        >
-          variant=&quot;{sparkVariant}&quot;
-        </Button>
+        <div className="w-full space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-2">
+            <span className="inline-flex items-center gap-1.5">
+              <PingDot live={running} state={running ? "active" : "pending"} />
+              {t("landing.dataSignal")}
+            </span>
+            <span className="font-mono font-semibold tabular-nums text-ink">{data.at(-1)}</span>
+          </div>
+          <Sparkline data={data} label={t("landing.dataSignal")} variant={sparkVariant} />
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Button disabled={running} onClick={() => setRunning(true)} size="xs" variant="outline">
+              <Play aria-hidden="true" className="size-3" />
+              {running ? t("landing.liveRunning") : t("landing.dataReplay")}
+            </Button>
+            <Button
+              onClick={() => {
+                const next = sparkOrder[(sparkOrder.indexOf(sparkVariant) + 1) % sparkOrder.length] ?? "area";
+                setSparkVariant(next);
+              }}
+              size="xs"
+              variant="ghost"
+            >
+              {sparkVariant}
+            </Button>
+          </div>
+        </div>
       </FeaturedSpecimenTile>
 
       <FeaturedSpecimenTile groupId="data" href="#/data/tag" token="Tag">
@@ -392,32 +419,15 @@ function FeaturedWorkGrid() {
 export function HomePage({ onOpenSearch }: HomePageProps) {
   const { t, lang } = useT();
   const heroRef = useRef<HTMLDivElement>(null);
-  const [volume, setVolume] = useState(68);
-  const [autoTune, setAutoTune] = useState(true);
-  const [activeTool, setActiveTool] = useState("cursor");
+  const [lift, setLift] = useState(0);
+  const [material, setMaterial] = useState<"paper" | "glass" | "ink">("paper");
   const [previewLocale, setPreviewLocale] = useState<ZjLocale>(lang === "zh" ? "zh-CN" : "en");
-
-  const [seriesIdx, setSeriesIdx] = useState(0);
-  const [running, setRunning] = useState(false);
   const [seedIdx, setSeedIdx] = useState(0);
-
   const [snippetLang, setSnippetLang] = useState<keyof typeof QUICK_SNIPPETS>("bash");
 
   useEffect(() => {
     setPreviewLocale(lang === "zh" ? "zh-CN" : "en");
   }, [lang]);
-
-  // Bursty demo run — the PingDot loop lives ONLY while running, then settles.
-  useEffect(() => {
-    if (!running) return;
-    let step = 0;
-    const timer = window.setInterval(() => {
-      step += 1;
-      setSeriesIdx((i) => (i + 1) % SERIES_BANK.length);
-      if (step >= 5) setRunning(false);
-    }, 240);
-    return () => window.clearInterval(timer);
-  }, [running]);
 
   const onHeroPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const host = heroRef.current;
@@ -443,21 +453,15 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
   const skillMdUrl = `${liveOrigin}/skills.md`;
   const agentPrompt = `Read ${skillMdUrl} and follow it to build UI with @hezhijie0327/zjdesign.`;
 
+  const tokenTopicCount = FLAT_DEMOS.filter(({ route }) => getRouteNavRole(route) === "design-token").length;
   const storySections = [
-    { id: "landing-featured", no: "01", label: t("landing.featured.title") },
-    { id: "landing-live", no: "02", label: t("landing.palette.title") },
+    { id: "landing-live", no: "01", label: t("landing.palette.title") },
+    { id: "landing-featured", no: "02", label: t("landing.featured.title") },
     { id: "landing-paper", no: "03", label: t("landing.paper.title") },
-    { id: "landing-signal", no: "04", label: t("landing.pulse.title") },
-    { id: "landing-locale", no: "05", label: t("landing.locale.title") },
-    { id: "landing-family", no: "06", label: t("landing.familyChapter.title") },
-    { id: "landing-skills", no: "07", label: t("landing.skills.title") },
-    { id: "landing-start", no: "08", label: t("landing.storyStart") },
-  ];
-
-  const tools = [
-    { key: "cursor", label: t("landing.toolCursor"), icon: <MousePointer2 className="size-4" /> },
-    { key: "pan", label: t("landing.toolPan"), icon: <Hand className="size-4" /> },
-    { key: "zoom", label: t("landing.toolZoom"), icon: <ZoomIn className="size-4" /> },
+    { id: "landing-locale", no: "04", label: t("landing.locale.title") },
+    { id: "landing-family", no: "05", label: t("landing.familyChapter.title") },
+    { id: "landing-skills", no: "06", label: t("nav.skills") },
+    { id: "landing-start", no: "07", label: t("landing.storyStart") },
   ];
 
   return (
@@ -492,13 +496,10 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
           </svg>
         </div>
 
-        {/* Floating optical-glass family orbit: center-relative anchors never hug
-            the viewport edge; parallax transform sits on the outer wrapper so
-            the glass link's own hover/sheen styles never collide with it. */}
-        <nav
-          aria-label={t("landing.familyOrbitLabel")}
-          className="pointer-events-none absolute inset-0 z-10 hidden xl:block"
-        >
+        {/* Decorative optical-glass family orbit: brand badges only, never clickable
+            navigation. Parallax stays on the outer wrapper; pointer-events-none keeps
+            the badges from ever intercepting clicks on the hero. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 hidden xl:block">
           {HERO_ORBIT_MARKS.map((m) => (
             <div
               className={cn("absolute", m.pos)}
@@ -510,19 +511,13 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
                 } as CSSProperties
               }
             >
-              <a
-                className={cn(
-                  GLASS_SHEEN,
-                  "pointer-events-auto flex items-center gap-2 rounded-full py-1.5 pr-3.5 pl-2 transition-transform dur-base ease-spring hover:scale-[1.03] motion-reduce:transition-none",
-                )}
-                href={`#/${m.route}`}
-              >
+              <div className={cn(GLASS, "flex items-center gap-2 rounded-full py-1.5 pr-3.5 pl-2")}>
                 <FamilyMark product={m.key} size={24} />
                 <span className="font-serif text-sm font-semibold text-ink">{m.name}</span>
-              </a>
+              </div>
             </div>
           ))}
-        </nav>
+        </div>
 
         <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4">
           <Hero
@@ -556,20 +551,65 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
             }
           />
 
-          {/* Hero summary stats */}
-          <dl className="mx-auto grid w-full max-w-3xl grid-cols-2 gap-3 pb-4 text-center sm:grid-cols-4">
+          {/* Three main domain gateways — mirror the top-level navigation order */}
+          <div className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-3 pb-4 sm:grid-cols-3">
             {[
-              { value: String(FLAT_DEMOS.length), label: t("landing.statPages") },
-              { value: String(totalCoveredTokens), label: t("landing.statComponents") },
-              { value: String(totalBuiltInKeys), label: t("landing.statLabels") },
-              { value: "4", label: t("landing.statTiers") },
-            ].map((s) => (
-              <div className="rounded-card border border-line/70 bg-surface/90 px-3 py-3" key={s.label}>
-                <dt className="font-mono text-xs text-ink-3">{s.label}</dt>
-                <dd className="mt-0.5 font-serif text-2xl font-semibold tabular-nums text-ink">{s.value}</dd>
-              </div>
-            ))}
-          </dl>
+              {
+                href: `#/${DEFAULT_TOKEN_ROUTE}`,
+                title: t("nav.tokens"),
+                Icon: Palette,
+                stat: String(tokenTopicCount),
+                statLabel: t("landing.gwTokensLabel"),
+                desc: t("landing.gwTokensDesc"),
+              },
+              {
+                href: `#/${DEFAULT_COMPONENT_ROUTE}`,
+                title: t("nav.components"),
+                Icon: Boxes,
+                stat: String(totalCoveredTokens),
+                statLabel: t("landing.statComponents"),
+                desc: t("landing.gwComponentsDesc"),
+              },
+              {
+                href: `#/${DEFAULT_SKILL_ROUTE}`,
+                title: t("nav.skills"),
+                Icon: BookOpen,
+                stat: String(FLAT_DEMOS.length),
+                statLabel: t("landing.gwMdRefLabel"),
+                desc: t("landing.gwSkillsDesc"),
+              },
+            ].map((card) => {
+              const Icon = card.Icon;
+              return (
+                <BareLink
+                  className={cn(
+                    CARD,
+                    "group flex min-w-0 flex-col gap-2.5 p-4 transition-all dur-base ease-standard hover:-translate-y-0.5 hover:border-accent-strong/45 hover:shadow-pop",
+                  )}
+                  href={card.href}
+                  key={card.href}
+                >
+                  <span className="flex min-w-0 items-center justify-between gap-2">
+                    <span className="flex min-w-0 items-center gap-2 font-serif text-base font-semibold text-ink transition-colors group-hover:text-accent">
+                      <span className="grid size-7 shrink-0 place-items-center rounded-field bg-accent-soft text-accent">
+                        <Icon aria-hidden="true" className="size-4" />
+                      </span>
+                      <span className="truncate">{card.title}</span>
+                    </span>
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-accent"
+                    />
+                  </span>
+                  <span className="line-clamp-2 block text-xs leading-relaxed text-ink-2">{card.desc}</span>
+                  <span className="mt-auto flex items-baseline gap-1.5 pt-1">
+                    <span className="font-serif text-xl font-semibold tabular-nums text-ink">{card.stat}</span>
+                    <span className="text-micro text-ink-3">{card.statLabel}</span>
+                  </span>
+                </BareLink>
+              );
+            })}
+          </div>
           <div className="flex justify-center pb-4">
             <Button onClick={() => jumpToId("landing-live")} size="sm" variant="ghost">
               {t("landing.scrollHint")}
@@ -611,26 +651,12 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
         }
       />
 
-      {/* ── 01 Featured components (curated subset for the components nav board) ── */}
-      <section className={SECTION_CHAPTER} id="landing-featured">
-        <SectionHeading
-          description={t("landing.featuredLead")}
-          en={t("landing.featured.en")}
-          eyebrow="01"
-          hint={t("landing.hintCount", { n: totalCoveredTokens })}
-          title={t("landing.featured.title")}
-          variant="plain"
-        />
-        <FeaturedWorkGrid />
-        <ViewAllLink href={`#/${DEFAULT_COMPONENT_ROUTE}`} label={t("landing.viewAllFeatured")} />
-      </section>
-
-      {/* ── 02 Palette tiers (editorial chapter for tokens nav; keeps #landing-live + data-local-theme for S3) ── */}
+      {/* ── 01 Palette tiers (editorial chapter for tokens nav; keeps #landing-live + data-local-theme for S3) ── */}
       <section className={SECTION_CHAPTER} id="landing-live">
         <SectionHeading
           description={t("landing.paletteLead")}
           en={t("landing.palette.en")}
-          eyebrow="02"
+          eyebrow="01"
           hint="tokens.css"
           title={t("landing.palette.title")}
           variant="plain"
@@ -655,6 +681,20 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
         <ViewAllLink href={`#/${DEFAULT_TOKEN_ROUTE}`} label={t("landing.viewAllTokens")} />
       </section>
 
+      {/* ── 02 Featured components (curated subset for the components nav board) ── */}
+      <section className={SECTION_CHAPTER} id="landing-featured">
+        <SectionHeading
+          description={t("landing.featuredLead")}
+          en={t("landing.featured.en")}
+          eyebrow="02"
+          hint={t("landing.hintCount", { n: totalCoveredTokens })}
+          title={t("landing.featured.title")}
+          variant="plain"
+        />
+        <FeaturedWorkGrid />
+        <ViewAllLink href={`#/${DEFAULT_COMPONENT_ROUTE}`} label={t("landing.viewAllFeatured")} />
+      </section>
+
       {/* ── 03 Paper physics (editorial chapter for paper nav) ── */}
       <section className={SECTION_CHAPTER} id="landing-paper">
         <SectionHeading
@@ -672,55 +712,74 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
               <p className={META}>{t("landing.materialsEyebrow")}</p>
               <h3 className="font-serif text-lg font-semibold text-ink">{t("landing.materialsTitle")}</h3>
 
-              {/* Glass floating chrome above cotton paper */}
-              <div className="relative rounded-card border border-line bg-bg p-4 pt-7">
+              <Segmented
+                label={t("landing.materialsTitle")}
+                onChange={(v) => setMaterial(v as "paper" | "glass" | "ink")}
+                options={[
+                  { value: "paper", label: "paper" },
+                  { value: "glass", label: "glass" },
+                  { value: "ink", label: "ink" },
+                ]}
+                size="sm"
+                value={material}
+              />
+
+              <div className="rounded-card border border-line bg-bg p-5 pt-7">
                 <div
                   className={cn(
-                    GLASS,
-                    "absolute -top-0 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full p-1",
+                    "relative rounded-card border p-4 transition-transform dur-base ease-standard",
+                    material === "paper" && "border-line bg-paper paper-optics",
+                    material === "glass" &&
+                      "border-glass-line bg-glass glass-optics backdrop-blur-glass backdrop-saturate-125",
+                    material === "ink" && "ink-stamp border-accent-strong/40 bg-accent-strong",
+                    lift >= 10 ? "shadow-pop" : material === "glass" ? "shadow-glass" : "shadow-card",
                   )}
+                  style={{ transform: lift > 0 ? `translateY(-${lift}px)` : undefined }}
                 >
-                  {tools.map((tool) => (
-                    <IconButton
-                      active={activeTool === tool.key}
-                      key={tool.key}
-                      label={tool.label}
-                      onClick={() => setActiveTool(tool.key)}
-                      size="sm"
-                    >
-                      {tool.icon}
-                    </IconButton>
-                  ))}
-                </div>
-                <div className={cn(PAPER_CARD, "relative border border-line p-4")}>
-                  <Tape corner="start" seed="home-desk-tape" />
+                  {material === "paper" ? <Tape corner="start" seed="home-desk-tape" /> : null}
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="font-serif text-sm font-semibold text-ink">{t("landing.paperTitle")}</p>
-                      <p className="mt-1 text-xs text-ink-2">{t("landing.paperBody")}</p>
+                      <p
+                        className={cn(
+                          "font-serif text-sm font-semibold",
+                          material === "ink" ? "text-accent-contrast" : "text-ink",
+                        )}
+                      >
+                        {t("landing.paperTitle")}
+                      </p>
+                      <p className={cn("mt-1 text-xs", material === "ink" ? "text-accent-contrast" : "text-ink-2")}>
+                        {t("landing.paperBody")}
+                      </p>
                     </div>
-                    <Badge tone={autoTune ? "ok" : "neutral"} variant="soft">
-                      {autoTune ? t("home.samplerOk") : t("ui.paused")}
-                    </Badge>
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full px-2 py-0.5 font-mono text-micro",
+                        material === "ink"
+                          ? "bg-accent-contrast/10 text-accent-contrast"
+                          : "bg-accent-soft text-accent",
+                      )}
+                    >
+                      {material}
+                    </span>
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <Slider
-                  display={`${volume}%`}
-                  label={t("landing.levelLabel")}
-                  max={100}
-                  min={0}
-                  onChange={setVolume}
-                  value={volume}
-                />
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <Switch checked={autoTune} label={t("home.samplerSwitch")} onChange={setAutoTune} />
-                  <Button onClick={() => toast(t("landing.toastPressed"), "ok")} variant="primary">
-                    {t("landing.pressInk")}
-                  </Button>
-                </div>
+              <Slider
+                display={`${lift}px`}
+                label={t("landing.liftLabel")}
+                max={24}
+                min={0}
+                onChange={setLift}
+                value={lift}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <code className="font-mono text-xs text-ink-3">
+                  {material === "paper" ? "PAPER_CARD" : material === "glass" ? "GLASS" : "BTN_PRIMARY"}
+                </code>
+                <Button onClick={() => toast(t("landing.toastPressed"), "ok")} size="sm" variant="primary">
+                  {t("landing.pressInk")}
+                </Button>
               </div>
             </div>
           </SpotlightCard>
@@ -761,70 +820,21 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
         <ViewAllLink href={groupDemoHref("paper", "paper/tape")} label={t("landing.viewAllPaper")} />
       </section>
 
-      {/* ── 04 Live signal pulse (nav AI → editorial chapter) ── */}
-      <section className={SECTION_CHAPTER} id="landing-signal">
-        <SectionHeading
-          description={t("landing.pulseLead")}
-          en={t("landing.pulse.en")}
-          eyebrow="04"
-          hint="PingDot · Sparkline"
-          title={t("landing.pulse.title")}
-          variant="plain"
-        />
-        <SpotlightCard>
-          <div className="grid items-center gap-6 p-5 lg:grid-cols-[1fr_1.2fr]">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <p className={META}>Charts · SVG</p>
-                <Badge tone={running ? "accent" : "ok"} variant="soft">
-                  {running ? t("landing.liveStreaming") : t("landing.liveSettled")}
-                </Badge>
-              </div>
-              <h3 className="font-serif text-lg font-semibold text-ink">{t("landing.dataCardTitle")}</h3>
-              <Button disabled={running} onClick={() => setRunning(true)} variant="outline">
-                <Play aria-hidden="true" className="size-3.5" />
-                {running ? t("landing.liveRunning") : t("landing.dataReplay")}
-              </Button>
-            </div>
-            <div className="rounded-card border border-line bg-bg p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 text-xs text-ink-2">
-                  <PingDot live={running} state={running ? "active" : "pending"} />
-                  {t("landing.dataSignal")}
-                </span>
-                <span className="font-serif text-xl font-semibold tabular-nums text-ink">
-                  {SERIES_BANK[seriesIdx]?.at(-1) ?? 0}
-                  <span className="ml-1 font-sans text-xs font-normal text-ok">↑</span>
-                </span>
-              </div>
-              <Sparkline
-                className="mt-2"
-                data={[...(SERIES_BANK[seriesIdx] ?? [])]}
-                label={t("landing.dataSignal")}
-                variant="area"
-              />
-            </div>
-          </div>
-        </SpotlightCard>
-        <ViewAllLink href={groupDemoHref("ai", "ai/chat-kit")} label={t("landing.viewAllAi")} />
-      </section>
-
       {/* ── 05 Local i18n scope (editorial chapter for locales nav) ── */}
       <section className={SECTION_CHAPTER} id="landing-locale">
         <SectionHeading
           description={t("landing.localeLead")}
           en={t("landing.locale.en")}
-          eyebrow="05"
+          eyebrow="04"
           hint={`${totalBuiltInKeys} keys · en / zh-CN`}
           title={t("landing.locale.title")}
           variant="plain"
         />
-        <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            {/* Local i18n scope preview */}
             <SpotlightCard className="h-full">
               <div className="space-y-4 p-5">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className={META}>LocaleProvider</p>
                   <Segmented
                     label={t("landing.i18nPreviewLabel")}
@@ -848,25 +858,17 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
             </SpotlightCard>
           </div>
           <div className="lg:col-span-5">
-            <SpotlightCard className="h-full">
-              <div className="flex h-full flex-col justify-between gap-4 p-5">
-                <div>
-                  <div className="flex items-center justify-between gap-2 text-accent">
-                    <Globe2 aria-hidden="true" className="size-4" />
-                    <span className="font-mono text-xs">{totalBuiltInKeys} keys</span>
-                  </div>
-                  <h3 className="mt-3 font-serif text-lg font-semibold text-ink">{t("landing.locale.en")}</h3>
-                  <p className="mt-1.5 font-mono text-xs text-ink-3">en / zh-CN · LocaleProvider</p>
-                </div>
-                <a
-                  className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
-                  href={groupDemoHref("i18n", "i18n/lab")}
-                >
-                  {t("landing.viewAllLocale")}
-                  <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                </a>
+            <div className="flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-line bg-code-bg shadow-card">
+              <div className="flex h-10 items-center justify-between gap-2 border-b border-line/60 px-3.5">
+                <span className="font-mono text-xs text-ink-3">
+                  LocaleProvider · locale=&quot;{previewLocale}&quot;
+                </span>
+                <CopyButton label={t("label.copy")} value={LOCALE_SCOPE_SNIPPET} variant="icon" />
               </div>
-            </SpotlightCard>
+              <pre className="m-0 flex-1 overflow-x-auto p-4 font-mono text-xs leading-relaxed text-code-fg">
+                <code>{LOCALE_SCOPE_SNIPPET}</code>
+              </pre>
+            </div>
           </div>
         </div>
         <ViewAllLink href={groupDemoHref("i18n", "i18n/lab")} label={t("landing.viewAllLocale")} />
@@ -877,27 +879,19 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
         <SectionHeading
           description={t("landing.familyLead")}
           en={t("landing.familyChapter.en")}
-          eyebrow="06"
+          eyebrow="05"
           hint={t("landing.familyHint")}
           title={t("landing.familyChapter.title")}
           variant="plain"
         />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FAMILY_CARDS.map((p) => (
-            <div className={cn(CARD, "p-5")} key={p.key}>
-              <a className="group block" href={`#/${p.route}`}>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="flex items-center gap-3">
-                    <FamilyMark product={p.key} size={34} />
-                    <Wordmark className="text-lg">{p.name}</Wordmark>
-                  </span>
-                  <ArrowUpRight
-                    aria-hidden="true"
-                    className="size-4 text-ink-3 transition-transform dur-base group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
-                  />
-                </div>
-                <p className="mt-3 text-sm leading-relaxed text-ink-2">{t(p.roleKey)}</p>
-              </a>
+            <div className={cn(CARD, "flex h-full flex-col gap-3 p-5")} key={p.key}>
+              <span className="flex items-center gap-3">
+                <FamilyMark product={p.key} size={34} />
+                <Wordmark className="text-lg">{p.name}</Wordmark>
+              </span>
+              <p className="text-sm leading-relaxed text-ink-2">{t(p.roleKey)}</p>
             </div>
           ))}
           <div className={cn(CARD, "p-5")}>
@@ -939,14 +933,14 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
         </div>
       </section>
 
-      {/* ── 07 Agent skills & machine-readable docs (real repo skills only) ── */}
+      {/* ── 06 Skills & Guides (real repo skills only) ── */}
       <section className={SECTION_CHAPTER} id="landing-skills">
         <SectionHeading
           description={t("landing.skills.lead")}
           en={t("landing.skills.en")}
-          eyebrow="07"
+          eyebrow="06"
           hint="/skills.md · /llms.txt"
-          title={t("landing.skills.title")}
+          title={t("nav.skills")}
           variant="plain"
         />
         <div className="grid items-start gap-5 lg:grid-cols-12">
@@ -1021,12 +1015,13 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
                   <p className="px-1 text-xs leading-relaxed text-ink-2">{t(summaryKey)}</p>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-1">
                     <BareLink
-                      className="font-mono text-xs text-accent break-all hover:underline"
+                      className="inline-flex items-center gap-1 font-mono text-xs text-accent hover:underline"
                       href={skill.rawPath}
                       rel="noreferrer"
                       target="_blank"
                     >
-                      {skill.rawPath}
+                      SKILL.md
+                      <ExternalLink aria-hidden="true" className="size-3" />
                     </BareLink>
                     <BareLink
                       className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
@@ -1051,7 +1046,7 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
             })}
           </div>
         </div>
-        <ViewAllLink href={`#/${DEFAULT_SKILL_ROUTE}`} label={t("nav.skills")} />
+        <ViewAllLink href={`#/${DEFAULT_SKILL_ROUTE}`} label={t("landing.openFullSkillsGuide")} />
       </section>
 
       {/* ── 04 Quick start: CodeShowcase + InstallBanner ── */}

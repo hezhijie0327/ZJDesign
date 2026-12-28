@@ -357,7 +357,7 @@ export const zhDisplay = {
   "demo.misc2.imageSelectDesc": "瓦片选择:固定选项 + 上传格。",
   "demo.misc2.groupsDesc": "同属一个动作的按钮们。",
   "demo.misc2.carouselDesc": "滚动吸附条带配箭头对。",
-  "demo.misc2.tokensDesc": "token 色阶图与变量芯片。",
+  "demo.misc2.tokensDesc": "ColorScales 色带与行内 CssVar 引用片，带实时色点与一键复制的 var() 值。",
   "demo.misc2.serviceIconDesc": "第三方服务标(simple-icons)。",
   "demo.misc2.mobileChromeDesc": "带安全区内衬的移动端底栏。",
   "demo.misc2.consoleDesc": "管理页家具:页头、页签、骨架、侧轨。",

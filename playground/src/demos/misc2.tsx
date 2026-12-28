@@ -31,6 +31,7 @@ import { CodeCard } from "@hezhijie0327/zjdesign/markdown";
 import { cn } from "@hezhijie0327/zjdesign/styles";
 import { Bell, BookOpen, Box, Compass, Home, MoreHorizontal, Settings } from "lucide-react";
 import { useState } from "react";
+import { RefSection } from "../lib/docsOutline.tsx";
 import { useT } from "../lib/i18n.tsx";
 import { ColorScales, CssVar } from "../lib/tokenScales.tsx";
 import { DemoDoc } from "../workbench/DemoDoc.tsx";
@@ -56,7 +57,7 @@ import {
   mobileChromeDocExamples,
   serviceIconDocExamples,
 } from "./docs/misc2Examples.tsx";
-import { DemoCard, DemoRow } from "./shared.tsx";
+import { CodeSnippet, DemoCard, DemoRow } from "./shared.tsx";
 
 export function AutoCompleteDemo() {
   const { t } = useT();
@@ -210,40 +211,114 @@ export function CarouselDemo() {
 }
 
 export function TokensDemo() {
-  const { t } = useT();
+  const families = [
+    {
+      name: "amber / accent",
+      tokens: [
+        { name: "--accent-soft", value: "var(--accent-soft)" },
+        { name: "--highlight-bg", value: "var(--highlight-bg)" },
+        { name: "--accent-strong", value: "var(--accent-strong)" },
+        { name: "--accent-strong-hover", value: "var(--accent-strong-hover)" },
+        { name: "--accent", value: "var(--accent)" },
+      ],
+    },
+    {
+      name: "paper → ink",
+      tokens: [
+        { name: "--paper", value: "var(--paper)" },
+        { name: "--surface", value: "var(--surface)" },
+        { name: "--bg", value: "var(--bg)" },
+        { name: "--surface-2", value: "var(--surface-2)" },
+        { name: "--line", value: "var(--line)" },
+        { name: "--ink-3", value: "var(--ink-3)" },
+        { name: "--ink-2", value: "var(--ink-2)" },
+        { name: "--ink", value: "var(--ink)" },
+      ],
+    },
+    {
+      name: "status",
+      tokens: [
+        { name: "--accent-soft", value: "var(--accent-soft)" },
+        { name: "--danger-soft", value: "var(--danger-soft)" },
+        { name: "--warning-soft", value: "var(--warning-soft)" },
+        { name: "--ok-soft", value: "var(--ok-soft)" },
+        { name: "--accent", value: "var(--accent)" },
+        { name: "--danger", value: "var(--danger)" },
+        { name: "--warning", value: "var(--warning)" },
+        { name: "--ok", value: "var(--ok)" },
+      ],
+    },
+    {
+      name: "chart ladder",
+      tokens: [
+        { name: "--chart-gold", value: "var(--chart-gold)" },
+        { name: "--chart-blue", value: "var(--chart-blue)" },
+        { name: "--chart-teal", value: "var(--chart-teal)" },
+        { name: "--chart-rust", value: "var(--chart-rust)" },
+        { name: "--chart-plum", value: "var(--chart-plum)" },
+        { name: "--chart-green", value: "var(--chart-green)" },
+        { name: "--chart-slate", value: "var(--chart-slate)" },
+        { name: "--chart-clay", value: "var(--chart-clay)" },
+        { name: "--chart-iris", value: "var(--chart-iris)" },
+      ],
+    },
+  ];
+
+  const cssVarGroups = [
+    {
+      title: "Surface & ink",
+      names: ["--bg", "--paper", "--surface", "--surface-2", "--line", "--ink", "--ink-2", "--ink-3"],
+    },
+    {
+      title: "Amber accent",
+      names: ["--accent", "--accent-strong", "--accent-soft", "--accent-contrast", "--highlight-bg", "--brand-period"],
+    },
+    {
+      title: "Status & chart",
+      names: ["--danger", "--warning", "--ok", "--danger-soft", "--chart-gold", "--chart-blue"],
+    },
+  ];
+
   return (
-    <DemoCard>
-      <div className="space-y-6">
-        <ColorScales
-          families={[
-            {
-              name: "accent",
-              tokens: [
-                { name: "--accent-strong", value: "var(--accent-strong)" },
-                { name: "--accent", value: "var(--accent)" },
-                { name: "--accent-soft", value: "var(--accent-soft)" },
-              ],
-            },
-            {
-              name: "charts",
-              tokens: [
-                { name: "--chart-blue", value: "var(--chart-blue)" },
-                { name: "--chart-teal", value: "var(--chart-teal)" },
-                { name: "--chart-rust", value: "var(--chart-rust)" },
-                { name: "--chart-plum", value: "var(--chart-plum)" },
-              ],
-            },
-          ]}
+    <div className="min-w-0">
+      <RefSection first id="scales" labelKey="tokenRef.secScales" leadKey="tokenRef.leadScales">
+        <div className="rounded-card border border-line bg-paper p-4 paper-optics shadow-card sm:p-5">
+          <ColorScales families={families} />
+        </div>
+        <CodeSnippet
+          code={`// Playground docs helper: playground/src/lib/tokenScales.tsx
+<ColorScales
+  families={[
+    { name: "accent", tokens: [{ name: "--accent", value: "var(--accent)" }] },
+  ]}
+/>`}
+          lang="tsx"
         />
-        <DemoRow label={t("demo.misc2.cssVar")}>
-          <div className="flex flex-wrap gap-4">
-            <CssVar name="--bg" />
-            <CssVar name="--accent" />
-            <CssVar name="--highlight-bg" />
-          </div>
-        </DemoRow>
-      </div>
-    </DemoCard>
+      </RefSection>
+
+      <RefSection id="cssvar" labelKey="tokenRef.secCssVar" leadKey="tokenRef.leadCssVar">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {cssVarGroups.map((group) => (
+            <div className="min-w-0 rounded-card border border-line bg-surface p-3.5" key={group.title}>
+              <p className="mb-2.5 text-xs font-medium text-ink-2">{group.title}</p>
+              <div className="flex flex-wrap gap-2">
+                {group.names.map((name) => (
+                  <CssVar key={name} name={name} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <CodeSnippet
+          code={`// Inline chip with a live swatch dot + mono var name
+<CssVar name="--accent" />
+
+/* Plain CSS */
+color: var(--accent);`}
+          lang="tsx"
+        />
+      </RefSection>
+    </div>
   );
 }
 

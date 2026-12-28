@@ -41,7 +41,7 @@ export const enHome = {
   "landing.heroAccent": "ink & amber",
   "landing.heroTail": " in motion.",
   "landing.heroLead":
-    "One versioned source for ZJBlog, ZJSearch, ZJKVM and ZJStudio — tokens, φ geometry, paper physics, built-in i18n and every component, live on the bench.",
+    "One versioned design system for the whole product family — tokens, φ geometry, paper materials, built-in i18n and every component, defined once and shared everywhere.",
   "landing.ctaDirectory": "Explore components",
   "landing.ctaSearch": "Quick jump (⌘K)",
   "landing.ctaI18n": "Open the i18n lab",
@@ -67,7 +67,7 @@ export const enHome = {
   "landing.themeLocalHint": "Palettes apply to each card only — the page theme never changes.",
   "landing.themeLocalTag": "local",
   "landing.familyTitle": "Four products, one paper language.",
-  "landing.scrollHint": "Scroll to the live bench",
+  "landing.scrollHint": "Scroll to explore the chapters",
   "landing.storybar": "Page sections",
   "landing.featured.title": "Featured Work",
   "landing.featured.en": "Selected Specimens",
@@ -98,8 +98,8 @@ export const enHome = {
   "landing.familyChapter.title": "The Family",
   "landing.familyChapter.en": "Products & Marks",
   "landing.familyLead":
-    "ZJBlog, ZJSearch, ZJKVM, and ZJStudio ship independently on one versioned package of tokens, components, and paper physics.",
-  "landing.familyHint": "4 products",
+    "Each family product evolves independently on one versioned package of tokens, components, and paper physics.",
+  "landing.familyHint": "Family marks",
   "landing.viewAllBrand": "Browse brand & visual assets",
   "landing.openDemo": "Open demo",
   "landing.specimenReset": "Reset tags",
@@ -133,7 +133,7 @@ export const enHome = {
   "landing.prodFragments": "Recurring Tailwind combinations in one typed module — compose with cn().",
   "landing.foundationsTitle": "Four load-bearing rules of the family paper",
   "landing.skills.title": "Agent Skills & llms.txt",
-  "landing.skills.en": "Machine-readable docs",
+  "landing.skills.en": "Skills & Guides",
   "landing.skills.lead":
     "Give your coding agent one URL to learn tokens, fragments, subpaths and every component — plus real ZJ brand skills from this repo.",
   "landing.skills.agentEyebrow": "AGENT ENTRY POINT",
@@ -151,7 +151,7 @@ export const enHome = {
     "Real repo skill for family favicons, app icons and CLI banners: 100x100 safe area, amber gradient, thick rounded strokes and the bottom-right anchor dot.",
   "landing.skills.liveDemo": "Live demo",
   "demo.skills.docs":
-    "Standalone page for the repo's real agent skills and machine-readable docs — skills.md, llms.txt and the per-route reference catalog, rendered live for humans and agents alike.",
+    "Agent skill manifest, core guides, real repo SKILL.md skills and all 267 static Markdown component references — readable in rendered preview or raw verbatim.",
   "landing.directoryEyebrow": "Full component catalog",
   "landing.directoryTitle": "Every component. Every subpath. One index.",
   "landing.directoryLead":
@@ -166,7 +166,7 @@ export const enHome = {
   "landing.resetFilters": "Reset filters",
   "landing.showAllComponents": "Show all {n} components",
   "landing.startTitle": "Three steps onto the family paper",
-  "landing.installBannerTitle": "Take the bench with you — offline-ready PWA",
+  "landing.installBannerTitle": "Take the playground offline — installable PWA",
   "landing.groupOverviewCount": "{groups} groups · {demos} demo pages",
   "landing.browseGroup": "Browse {n} demos",
   "landing.backToGroups": "Back to group overview",
@@ -174,4 +174,11 @@ export const enHome = {
   "landing.toolCursor": "Pointer tool",
   "landing.toolPan": "Pan tool",
   "landing.toolZoom": "Zoom tool",
+  "landing.gwTokensDesc": "Role-grouped token reference with live light/dark values, paired UI scenes and materials.",
+  "landing.gwTokensLabel": "token topics",
+  "landing.gwComponentsDesc": "Browse the component tree, live workbenches and curated API references.",
+  "landing.gwSkillsDesc": "Agent skills, setup guides and static Markdown references for every route.",
+  "landing.gwMdRefLabel": "static .md references",
+  "landing.liftLabel": "Paper elevation",
+  "landing.openFullSkillsGuide": "Open the full Skills & Guides reference",
 } as const;

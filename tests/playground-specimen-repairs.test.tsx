@@ -217,6 +217,9 @@ describe("Playground specimen repairs", () => {
 
     const searchKbdWrap = document.querySelector("header [data-shortcut-hint]");
     expect(searchKbdWrap?.className).toContain("pointer-fine:xl:inline-flex");
-    expect(document.querySelector("[data-shortcut-hints]")?.className).toContain("pointer-fine:block");
+    // Token reference pages have no left sidebar rail; the component tree rail still renders shortcut hints.
+    const sidebar = renderDemo(<SidebarNav currentRoute="controls/input" variant="rail" />);
+    expect(sidebar.container.querySelector("[data-shortcut-hints]")?.className).toContain("pointer-fine:block");
+    sidebar.unmount();
   });
 });

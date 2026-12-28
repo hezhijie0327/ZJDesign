@@ -1,5 +1,5 @@
 import { ListTree } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import { IconButton } from "../atoms/IconButton/IconButton.tsx";
 import { useOverlayPanel } from "../elements/Drawer/overlayPanel.ts";
@@ -18,6 +18,9 @@ export interface TocItem {
   text: string;
   /** 2 = top level, 3 = one indent in */
   depth: 2 | 3;
+  /** Optional full href override (e.g. hash-router deep links "#/route?section=id");
+   *  defaults to "#<id>" */
+  href?: string;
 }
 
 export interface TableOfContentsProps {
@@ -29,6 +32,11 @@ export interface TableOfContentsProps {
    *  className); "collapse" is the small-screen floating trigger (docked above
    *  BackToTop via FAB_STACK) that opens the section list as an anchored panel */
   variant?: "rail" | "collapse";
+  /** Controlled active section override; omit (undefined) for built-in scroll-spy + click tracking */
+  activeId?: string | null;
+  /** Custom unmodified left-click navigation (e.g. hash-router scroll + replaceState);
+   *  called after preventDefault. Omit for default jumpToSection behavior */
+  onSelect?: (id: string, event: MouseEvent<HTMLAnchorElement>) => void;
   className?: string;
 }
 
@@ -38,11 +46,28 @@ export interface TableOfContentsProps {
  *  scrollbar); the active section tracks the shared `useScrollSpy` hook (band
  *  + page-bottom fallback so the last short section highlights). Real
  *  `<a href="#id">` links jump via `jumpToSection`. Empty items render nothing. */
-export function TableOfContents({ items, label, variant = "rail", className }: TableOfContentsProps) {
+export function TableOfContents({
+  items,
+  label,
+  variant = "rail",
+  activeId,
+  onSelect,
+  className,
+}: TableOfContentsProps) {
   const t = useZjT();
   const heading = label ?? t("toc.label");
   const ids = useMemo(() => items.map((item) => item.id), [items]);
-  const { activeId } = useScrollSpy(ids);
+  const { activeId: spyActiveId } = useScrollSpy(ids);
+  const liveSpyId = spyActiveId ?? ids[0] ?? null;
+  const [clickedId, setClickedId] = useState<string | null>(null);
+  const clickTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    return () => {
+      if (clickTimerRef.current !== null) window.clearTimeout(clickTimerRef.current);
+    };
+  }, []);
+  // Keep clicked item lit through the smooth-scroll window, then hand back to live spy.
+  const effectiveActiveId = activeId !== undefined ? activeId : (clickedId ?? liveSpyId);
   const [tocOpen, setTocOpen] = useState(false);
   const tocFabRef = useRef<HTMLButtonElement>(null);
   const overlayPanel = useOverlayPanel();
@@ -54,7 +79,7 @@ export function TableOfContents({ items, label, variant = "rail", className }: T
   const list = (
     <ul className="space-y-1 border-l border-line">
       {items.map((item) => {
-        const active = item.id === activeId;
+        const active = item.id === effectiveActiveId;
         return (
           <li key={item.id}>
             <a
@@ -66,9 +91,27 @@ export function TableOfContents({ items, label, variant = "rail", className }: T
                   ? "border-accent font-medium text-accent"
                   : "border-transparent text-ink-3 hover:border-line hover:text-ink",
               )}
-              href={`#${item.id}`}
+              href={item.href ?? `#${item.id}`}
               onClick={(event) => {
-                jumpToSection(event, item.id);
+                const modified =
+                  event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (event.button ?? 0) !== 0;
+                if (modified) {
+                  return;
+                }
+                if (activeId === undefined) {
+                  setClickedId(item.id);
+                  if (clickTimerRef.current !== null) window.clearTimeout(clickTimerRef.current);
+                  clickTimerRef.current = window.setTimeout(() => {
+                    setClickedId(null);
+                    clickTimerRef.current = null;
+                  }, 800);
+                }
+                if (onSelect) {
+                  event.preventDefault();
+                  onSelect(item.id, event);
+                } else {
+                  jumpToSection(event, item.id);
+                }
                 if (variant === "collapse") {
                   setTocOpen(false);
                 }

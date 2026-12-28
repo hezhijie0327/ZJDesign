@@ -865,7 +865,9 @@ export function getRouteTags(routeId: string): readonly string[] {
   return ROUTE_TAGS[routeId] ?? [];
 }
 
-/** Direct top-level defaults — real topic detail routes, never intermediate hubs. */
-export const DEFAULT_COMPONENT_ROUTE = "controls/input";
+/** Direct top-level defaults: Component List lands on the first curated component
+ *  detail page (controls/button, the first item in the component tree), Design Tokens
+ *  and Skills open their domain reference pages. */
+export const DEFAULT_COMPONENT_ROUTE = "controls/button";
 export const DEFAULT_TOKEN_ROUTE = "tokens/palette";
 export const DEFAULT_SKILL_ROUTE = "skills/docs";

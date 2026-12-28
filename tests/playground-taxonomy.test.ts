@@ -109,7 +109,7 @@ describe("Playground task taxonomy metadata (267 routes, 10 categories, 3 nav ro
     }
 
     // Three independent domain defaults map to their expected navRoles.
-    expect(DEFAULT_COMPONENT_ROUTE).toBe("controls/input");
+    expect(DEFAULT_COMPONENT_ROUTE).toBe("controls/button");
     expect(DEFAULT_TOKEN_ROUTE).toBe("tokens/palette");
     expect(DEFAULT_SKILL_ROUTE).toBe("skills/docs");
     expect(getRouteNavRole(DEFAULT_COMPONENT_ROUTE)).toBe("component");
@@ -229,7 +229,7 @@ describe("Playground task taxonomy metadata (267 routes, 10 categories, 3 nav ro
     expect(compareNavRoleOrder("design-token", "skill")).toBeLessThan(0);
     expect(curatedIndexInCategory("controls/button")).toBe(0);
 
-    expect(DEFAULT_COMPONENT_ROUTE).toBe("controls/input");
+    expect(DEFAULT_COMPONENT_ROUTE).toBe("controls/button");
     expect(DEFAULT_TOKEN_ROUTE).toBe("tokens/palette");
     expect(DEFAULT_SKILL_ROUTE).toBe("skills/docs");
   });

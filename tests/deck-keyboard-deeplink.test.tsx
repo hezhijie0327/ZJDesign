@@ -5,7 +5,6 @@ import { App } from "../playground/src/App.tsx";
 import { LAYOUT_IDS } from "../playground/src/deck/presets.ts";
 import { deckOwnsArrowKey, runRouteArrowUnlessDeck } from "../playground/src/lib/deckArrowScope.ts";
 import { I18nProvider } from "../playground/src/lib/i18n.tsx";
-import { DEFAULT_COMPONENT_ROUTE } from "../playground/src/lib/taxonomy.ts";
 import { DeckViewer } from "../src/deck/DeckViewer.tsx";
 import { useDeckPlayer } from "../src/deck/useDeckPlayer.ts";
 
@@ -353,10 +352,10 @@ describe("Playground shell route arrows vs deck arrow ownership (real App + demo
     expect(window.location.hash).toBe("#/controls/slider");
     sliderView.unmount();
 
-    renderAppAt(`#/${DEFAULT_COMPONENT_ROUTE}`);
+    renderAppAt("#/controls/input");
     await waitFor(() => expect(document.querySelector("[data-workbench], section")).not.toBeNull(), { timeout: 15000 });
     fireEvent.keyDown(window, { key: "ArrowRight" });
-    await waitFor(() => expect(window.location.hash).not.toBe(`#/${DEFAULT_COMPONENT_ROUTE}`), { timeout: 15000 });
+    await waitFor(() => expect(window.location.hash).not.toBe("#/controls/input"), { timeout: 15000 });
     expect(window.location.hash.startsWith("#/")).toBe(true);
   });
 });

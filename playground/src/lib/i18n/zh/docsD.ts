@@ -1857,11 +1857,11 @@ export const zhDocsD = {
   "demo.docsD.tag.relResultsFlow": "把标签选中与结果列表过滤联动时可参考的结果流组合模式。",
   "demo.docsD.tag.relTag": "在图谱旁以列表展示标签本体的 Tag 原语。",
   "demo.docsD.tag.varError":
-    "error={true} 优先级高于 graph 状态（在 !graph 和空 nodes 判断之前检查），直接渲染 `<EmptyState bare className='py-8' line={t('taggraph.error')} />`——哪怕 graph 同时是 null 或非空。",
+    "error={true} 优先级高于 graph 状态（在 !graph 和空 nodes 判断之前检查），在共享的 h-[240px] sm:h-[300px] 舞台盒内居中渲染 `<EmptyState bare className='px-4' line={t('taggraph.error')} />`——哪怕 graph 同时是 null 或非空。",
   "demo.docsD.tag.varFilter":
     "activeTag 是由宿主控制的当前标签过滤（默认 null）：点击画布节点或相邻标签胶囊会回调 onSelectTag，再次点击已选中的标签会切回 null（取消选中）。外部修改 activeTag 只同步内部引用并重绘，不会回头再触发 onSelectTag 造成死循环。",
   "demo.docsD.tag.varGraphData":
-    "graph 属性类型为 TagGraph | null：`graph={null}` 表示加载中（渲染 4 行 Skeleton 骨架占位），`{ nodes: [], edges: [] }` 表示空数据（渲染带 Network 图标的 EmptyState），nodes 非空时才挂载 canvas 关系网络。",
+    "graph 属性类型为 TagGraph | null：`graph={null}` 表示加载中（舞台盒内居中放骨架条），`{ nodes: [], edges: [] }` 表示空数据（舞台盒内居中放带 Network 图标的 EmptyState），nodes 非空时才挂载 canvas 关系网络。四种状态共享同一 p-3 + h-[240px] sm:h-[300px] 舞台槽与提示行轨道，数据落地时卡片外高零跳变。",
   "demo.docsD.tag.varHandover":
     "focusTag 用于把外部（如详情检查器里的标签胶囊）选中的标签交接给图谱：若卡片折叠会自动展开，待节点布局初始化后将视角居中到该节点并调用 onFocusConsumed 让宿主清空 focusTag。",
   "demo.docsD.tag.when":
@@ -1966,6 +1966,10 @@ export const zhDocsD = {
     "nav 可访问标签、rail 眉题与 FAB 标签。省略时取包内置目录默认值（英文为 'On this page'）。应用语言需显式控制时传入本地化字符串。",
   "demo.docsD.toc.propVariant":
     "'rail'（默认）或 'collapse'。按布局槽位选择而不是用 JS 监听视口宽度：宽屏槽放 rail，小屏容器放 collapse——或像 Reader 那样同时渲染 PageFrame aside rail 和一个 lg:hidden 容器中的 collapse。",
+  "demo.docsD.toc.propActiveId":
+    "可选的受控当前节 id（string | null）。省略（undefined）时由内置 useScrollSpy 加点击即时高亮驱动 aria-current；传入后由宿主状态（例如路由 ?section= 参数）接管。",
+  "demo.docsD.toc.propOnSelect":
+    "可选的普通左键点击导航回调（id, event），在 preventDefault 之后调用——hash 路由宿主用它滚动正文并用 replaceState 写入 ?section=，避免裸 #id 劫持路由。省略时用默认 jumpToSection；修饰键点击始终保留浏览器默认行为。",
   "demo.docsD.toc.relBackToTop": "位于右下角目录折叠 FAB 下方的回顶工具（FAB_STACK 统一协调它们的纵向叠放次序）。",
   "demo.docsD.toc.relMarkdown":
     "用与 extractToc 同源的 slugger 规则生成正文标题锚点（rehypeHeadingIds）的 Markdown 渲染器。",

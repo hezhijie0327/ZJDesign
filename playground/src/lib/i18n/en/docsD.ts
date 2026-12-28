@@ -1969,11 +1969,11 @@ export const enDocsD = {
     "Results filter/list integration patterns when combining tag selection with result filtering.",
   "demo.docsD.tag.relTag": "Tag primitive for listing the underlying tags alongside the graph lens.",
   "demo.docsD.tag.varError":
-    "error={true} takes precedence over graph states (checked before !graph and empty nodes) and renders `<EmptyState bare className='py-8' line={t('taggraph.error')} />` — even when graph is null or non-null.",
+    "error={true} takes precedence over graph states (checked before !graph and empty nodes) and renders `<EmptyState bare className='px-4' line={t('taggraph.error')} />` centered inside the shared h-[240px] sm:h-[300px] stage box — even when graph is null or non-null.",
   "demo.docsD.tag.varFilter":
     "activeTag is the host-controlled active tag filter (default null): clicking canvas nodes or neighbor chips calls onSelectTag, and clicking an already-selected tag toggles back to null (deselect). External activeTag changes sync internal ref and redraw WITHOUT calling onSelectTag again.",
   "demo.docsD.tag.varGraphData":
-    "graph prop takes TagGraph | null: `graph={null}` means LOADING (renders 4 Skeleton placeholder rows), `{ nodes: [], edges: [] }` means EMPTY (renders EmptyState with Network icon and empty copy), and non-empty nodes mounts the canvas network.",
+    "graph prop takes TagGraph | null: `graph={null}` means LOADING (skeleton bars centered inside the stage box), `{ nodes: [], edges: [] }` means EMPTY (EmptyState with Network icon and empty copy centered in the stage box), and non-empty nodes mounts the canvas network. All four states share the identical p-3 + h-[240px] sm:h-[300px] stage + hint-line track so card outer height never jumps when data lands.",
   "demo.docsD.tag.varHandover":
     "focusTag hands a tag over from elsewhere in the host (like an inspector's tag chip): expands the card if collapsed, centers camera on the node once layout initializes and calls onFocusConsumed so host can clear focusTag.",
   "demo.docsD.tag.when":
@@ -2086,6 +2086,10 @@ export const enDocsD = {
     "Accessible nav label, rail eyebrow and FAB label. Omit to use package catalog default ('On this page' in English). Always pass host-localized copy when app UI language differs from package catalog default.",
   "demo.docsD.toc.propVariant":
     "'rail' (default) or 'collapse'. Choose by layout slot, NOT by viewport JS condition: render rail inside a desktop rail slot and collapse in a small-screen container, or compose like Reader (renders PageFrame aside rail plus an lg:hidden collapse block).",
+  "demo.docsD.toc.propActiveId":
+    "Optional controlled active section id (string | null). Omit (undefined) to let built-in useScrollSpy plus immediate click tracking drive aria-current; pass a value to override from host state such as a ?section= route parameter.",
+  "demo.docsD.toc.propOnSelect":
+    "Optional custom unmodified left-click navigation callback (id, event) invoked after preventDefault — hash-router hosts use it to scroll and write ?section= via replaceState without bare #id hash jumps. Omit to use default jumpToSection. Modifier clicks always stay native.",
   "demo.docsD.toc.relBackToTop":
     "Bottom-end scroll utility stacked below the collapse TOC FAB (FAB_STACK coordinates their order).",
   "demo.docsD.toc.relMarkdown":

@@ -367,7 +367,8 @@ export const enDisplay = {
   "demo.misc2.imageSelectDesc": "Tile picker: fixed choices + the upload tile.",
   "demo.misc2.groupsDesc": "Buttons that belong to one action.",
   "demo.misc2.carouselDesc": "Snap scroll strip with the arrow pair.",
-  "demo.misc2.tokensDesc": "The token scales chart and the var chip.",
+  "demo.misc2.tokensDesc":
+    "ColorScales strips and inline CssVar reference chips with live swatches and copyable var() values.",
   "demo.misc2.serviceIconDesc": "Third-party service marks (simple-icons).",
   "demo.misc2.mobileChromeDesc": "The mobile bottom bar with safe-area padding.",
   "demo.misc2.consoleDesc": "The admin page furniture: header, tabs, skeleton, rail.",

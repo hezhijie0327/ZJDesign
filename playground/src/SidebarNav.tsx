@@ -120,31 +120,45 @@ export function SidebarNav({ currentRoute, variant, onNavigate }: SidebarNavProp
     activeLinkRef.current?.scrollIntoView({ block: "nearest" });
   }, []);
 
-  const groupsWithMatches = useMemo(() => {
+  const matchesQuery = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return sections
-      .map((section) => {
-        const items = section.items.filter((item) => {
-          if (!q) return true;
-          const hay = [
-            item.entry.title,
-            t(item.entry.titleKey),
-            BASE_EN[item.entry.titleKey] ?? "",
-            BASE_ZH[item.entry.titleKey] ?? "",
-            t(item.entry.descKey),
-            ...(item.entry.components ?? []),
-            ...item.tags,
-            item.tier ? t(TIER_LABEL_KEYS[item.tier]) : "",
-            t(section.labelKey),
-          ].join(" ");
-          return hay.toLowerCase().includes(q);
-        });
-        return { section, items };
-      })
-      .filter((g) => g.items.length > 0);
-  }, [sections, query, t]);
+    return (item: SidebarRouteItem) => {
+      if (!q) return true;
+      const hay = [
+        item.entry.title,
+        t(item.entry.titleKey),
+        BASE_EN[item.entry.titleKey] ?? "",
+        BASE_ZH[item.entry.titleKey] ?? "",
+        t(item.entry.descKey),
+        ...(item.entry.components ?? []),
+        ...item.tags,
+        item.tier ? t(TIER_LABEL_KEYS[item.tier]) : "",
+        t(getCategoryLabelKey(item.category)),
+      ].join(" ");
+      return hay.toLowerCase().includes(q);
+    };
+  }, [query, t]);
 
-  const matchCount = groupsWithMatches.reduce((sum, g) => sum + g.items.length, 0);
+  const groupsWithMatches = useMemo(
+    () =>
+      sections
+        .map((section) => ({ section, items: section.items.filter(matchesQuery) }))
+        .filter((g) => g.items.length > 0),
+    [sections, matchesQuery],
+  );
+
+  // Small non-component domains (6 token topics, 1 skill guide) render a flat
+  // always-open list — never a 1-group accordion or Expand-all chrome.
+  const flatFiltered = useMemo(() => {
+    if (role === "component") return [];
+    return sections
+      .flatMap((s) => s.items)
+      .sort((a, b) => compareRouteOrder(a.routeId, b.routeId))
+      .filter(matchesQuery);
+  }, [role, sections, matchesQuery]);
+
+  const matchCount =
+    role === "component" ? groupsWithMatches.reduce((sum, g) => sum + g.items.length, 0) : flatFiltered.length;
   const allOpen = groupsWithMatches.length > 0 && groupsWithMatches.every((g) => openIds.has(g.section.key));
   const toggleAll = () => {
     setOpenIds(allOpen ? new Set() : new Set(groupsWithMatches.map((g) => g.section.key)));
@@ -181,23 +195,27 @@ export function SidebarNav({ currentRoute, variant, onNavigate }: SidebarNavProp
           <p className={META}>
             {query.trim() ? t("ui.matchCount", { n: matchCount }) : t(DOMAIN_COUNT_KEY[role], { n: domainTotal })}
           </p>
-          <Button onClick={toggleAll} size="sm" variant="ghost">
-            {allOpen ? (
-              <ChevronsDownUp aria-hidden="true" className="size-3.5" />
-            ) : (
-              <ChevronsUpDown aria-hidden="true" className="size-3.5" />
-            )}
-            {allOpen ? t("ui.collapseAll") : t("ui.expandAll")}
-          </Button>
+          {role === "component" ? (
+            <Button onClick={toggleAll} size="sm" variant="ghost">
+              {allOpen ? (
+                <ChevronsDownUp aria-hidden="true" className="size-3.5" />
+              ) : (
+                <ChevronsUpDown aria-hidden="true" className="size-3.5" />
+              )}
+              {allOpen ? t("ui.collapseAll") : t("ui.expandAll")}
+            </Button>
+          ) : null}
         </div>
       </div>
 
       <nav aria-label={domainTitle}>
-        <div className="mb-2 flex items-center justify-between gap-2 rounded-field bg-surface-2/50 px-2.5 py-1.5">
-          <span className="truncate text-xs font-semibold text-ink-2">{domainTitle}</span>
-          <span className="font-mono text-xs text-ink-3">{domainTotal}</span>
-        </div>
-        <ul className="mb-3">
+        {role === "component" ? (
+          <div className="mb-2 flex items-center justify-between gap-2 rounded-field bg-surface-2/50 px-2.5 py-1.5">
+            <span className="truncate text-xs font-semibold text-ink-2">{domainTitle}</span>
+            <span className="font-mono text-xs text-ink-3">{domainTotal}</span>
+          </div>
+        ) : null}
+        <ul className={cn("space-y-0.5", role === "component" ? "mb-3" : "mb-2 border-b border-line/60 pb-3")}>
           <li>
             <BareLink
               ariaCurrent={currentRoute === null ? "page" : undefined}
@@ -214,68 +232,105 @@ export function SidebarNav({ currentRoute, variant, onNavigate }: SidebarNavProp
           </li>
         </ul>
 
-        {groupsWithMatches.length === 0 ? (
+        {role !== "component" ? (
+          flatFiltered.length === 0 ? (
+            <p className="rounded-field bg-surface-2/50 px-3 py-4 text-center text-xs text-ink-3">
+              {t("search.noResults")}
+            </p>
+          ) : (
+            <ul className="space-y-0.5">
+              {flatFiltered.map((item) => {
+                const active = currentRoute === item.routeId;
+                return (
+                  <li key={item.routeId} ref={active ? activeLinkRef : undefined}>
+                    <BareLink
+                      ariaCurrent={active ? "page" : undefined}
+                      className={cn(
+                        "block truncate rounded-field px-2.5 py-1.5 text-control transition-colors dur-fast",
+                        active
+                          ? "bg-accent-soft font-medium text-accent"
+                          : "text-ink-2 hover:bg-surface-2 hover:text-ink",
+                      )}
+                      href={`#/${item.routeId}`}
+                      onClick={() => onNavigate?.()}
+                      title={
+                        item.entry.title === t(item.entry.titleKey)
+                          ? item.entry.title
+                          : `${t(item.entry.titleKey)} · ${item.entry.title}`
+                      }
+                    >
+                      {t(item.entry.titleKey)}
+                    </BareLink>
+                  </li>
+                );
+              })}
+            </ul>
+          )
+        ) : null}
+
+        {role === "component" && groupsWithMatches.length === 0 ? (
           <p className="rounded-field bg-surface-2/50 px-3 py-4 text-center text-xs text-ink-3">
             {t("search.noResults")}
           </p>
         ) : null}
 
-        {groupsWithMatches.map(({ section, items }) => {
-          const Icon = section.icon;
-          const open = query.trim() !== "" || openIds.has(section.key);
-          return (
-            <div className="mb-1.5" key={section.key}>
-              <Button
-                aria-expanded={open}
-                className={cn(
-                  "w-full justify-start rounded-field px-2.5 font-medium",
-                  section.key === activeKey && "text-accent",
-                )}
-                onClick={() => toggleSection(section.key)}
-                size="sm"
-                variant="ghost"
-              >
-                <ChevronRight
-                  aria-hidden="true"
-                  className={cn("size-3.5 shrink-0 text-ink-3 transition-transform dur-fast", open && "rotate-90")}
-                />
-                <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
-                <span className="min-w-0 flex-1 truncate text-left">{t(section.labelKey)}</span>
-                <span className="ml-auto font-mono text-xs font-normal text-ink-3">{items.length}</span>
-              </Button>
+        {role === "component" &&
+          groupsWithMatches.map(({ section, items }) => {
+            const Icon = section.icon;
+            const open = query.trim() !== "" || openIds.has(section.key);
+            return (
+              <div className="mb-1.5" key={section.key}>
+                <Button
+                  aria-expanded={open}
+                  className={cn(
+                    "w-full justify-start rounded-field px-2.5 font-medium",
+                    section.key === activeKey && "text-accent",
+                  )}
+                  onClick={() => toggleSection(section.key)}
+                  size="sm"
+                  variant="ghost"
+                >
+                  <ChevronRight
+                    aria-hidden="true"
+                    className={cn("size-3.5 shrink-0 text-ink-3 transition-transform dur-fast", open && "rotate-90")}
+                  />
+                  <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
+                  <span className="min-w-0 flex-1 truncate text-left">{t(section.labelKey)}</span>
+                  <span className="ml-auto font-mono text-xs font-normal text-ink-3">{items.length}</span>
+                </Button>
 
-              {open ? (
-                <ul className="ml-3.5 mt-0.5 space-y-0.5 border-l border-line/80 pl-3">
-                  {items.map((item) => {
-                    const active = currentRoute === item.routeId;
-                    return (
-                      <li key={item.routeId} ref={active ? activeLinkRef : undefined}>
-                        <BareLink
-                          ariaCurrent={active ? "page" : undefined}
-                          className={cn(
-                            "block truncate rounded-field px-2.5 py-1.5 text-control transition-colors dur-fast",
-                            active
-                              ? "bg-accent-soft font-medium text-accent"
-                              : "text-ink-2 hover:bg-surface-2 hover:text-ink",
-                          )}
-                          href={`#/${item.routeId}`}
-                          onClick={() => onNavigate?.()}
-                          title={
-                            item.entry.title === t(item.entry.titleKey)
-                              ? item.entry.title
-                              : `${t(item.entry.titleKey)} · ${item.entry.title}`
-                          }
-                        >
-                          {t(item.entry.titleKey)}
-                        </BareLink>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : null}
-            </div>
-          );
-        })}
+                {open ? (
+                  <ul className="ml-3.5 mt-0.5 space-y-0.5 border-l border-line/80 pl-3">
+                    {items.map((item) => {
+                      const active = currentRoute === item.routeId;
+                      return (
+                        <li key={item.routeId} ref={active ? activeLinkRef : undefined}>
+                          <BareLink
+                            ariaCurrent={active ? "page" : undefined}
+                            className={cn(
+                              "block truncate rounded-field px-2.5 py-1.5 text-control transition-colors dur-fast",
+                              active
+                                ? "bg-accent-soft font-medium text-accent"
+                                : "text-ink-2 hover:bg-surface-2 hover:text-ink",
+                            )}
+                            href={`#/${item.routeId}`}
+                            onClick={() => onNavigate?.()}
+                            title={
+                              item.entry.title === t(item.entry.titleKey)
+                                ? item.entry.title
+                                : `${t(item.entry.titleKey)} · ${item.entry.title}`
+                            }
+                          >
+                            {t(item.entry.titleKey)}
+                          </BareLink>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
+              </div>
+            );
+          })}
       </nav>
 
       <div

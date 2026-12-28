@@ -654,7 +654,7 @@ async function runSpecialScenes(_browser, baseUrl, routes, outDir) {
           await page.mouse.move(mx, my);
           await sleep(280);
           const report = await page.evaluate(() => {
-            const cards = Array.from(document.querySelectorAll("[data-hero-orbit] a")).map((a) => {
+            const cards = Array.from(document.querySelectorAll("[data-hero-orbit] > div")).map((a) => {
               const r = a.getBoundingClientRect();
               return { name: a.textContent?.trim(), left: r.left, right: r.right, top: r.top, bottom: r.bottom };
             });
@@ -708,7 +708,7 @@ async function runSpecialScenes(_browser, baseUrl, routes, outDir) {
         }
         results.heroOrbit[width] = {
           reports: widthReports,
-          pass: widthReports.every((r) => r.minEdgePx >= 16 && r.overlaps.length === 0),
+          pass: widthReports.every((r) => r.cards.length === 4 && r.minEdgePx >= 16 && r.overlaps.length === 0),
         };
       }
       await page.close();

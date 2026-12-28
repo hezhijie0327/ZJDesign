@@ -27,6 +27,8 @@ import { Component, lazy, type ReactNode, Suspense, useEffect, useMemo, useState
 import { HomePage } from "./HomePage.tsx";
 import { runRouteArrowUnlessDeck } from "./lib/deckArrowScope.ts";
 import { FLAT_DEMOS, resolveRoute } from "./lib/demos.ts";
+import { LazySectionToc } from "./lib/docsOutline.tsx";
+import { SKILL_PAGE_SECTIONS, sectionHashHref, TOKEN_PAGE_SECTIONS } from "./lib/docsSections.ts";
 import { BASE_EN } from "./lib/i18n/baseEn.ts";
 import { BASE_ZH } from "./lib/i18n/baseZh.ts";
 import type { StringKey } from "./lib/i18n/en.ts";
@@ -161,24 +163,34 @@ function SiteNavHashLink({ href, className, children, ariaCurrent, ariaLabel, ti
   );
 }
 
-/** Mobile domain tree trigger + Drawer with domain-scoped SidebarNav sheet. Keyed by route so route changes reset open state. */
+/** Floating glass component-tree FAB (TableOfContents collapse FAB pattern, stacked
+ *  above BackToTop via the shared bottom-20 / bottom-6 slots) + domain Drawer sheet.
+ *  Keyed by route so route changes reset open state. */
 function MobileComponentTree({ currentRoute }: { currentRoute: string }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const role = getRouteNavRole(currentRoute);
   const label = role === "component" ? t("ui.componentTree") : t(NAV_ROLE_LABEL_KEY[role]);
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-2 lg:hidden">
-      <Button aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(true)} size="sm" variant="outline">
-        <ListTree aria-hidden="true" className="size-4" />
-        <span>{label}</span>
-      </Button>
+    <>
+      <div className="fixed end-6 bottom-20 z-40 print-hide lg:hidden">
+        <IconButton
+          aria-haspopup="dialog"
+          className="size-10 rounded-full"
+          expanded={open}
+          label={label}
+          onClick={() => setOpen(true)}
+          variant="glass"
+        >
+          <ListTree aria-hidden="true" className="size-4" />
+        </IconButton>
+      </div>
       <Drawer className="max-w-xs" onClose={() => setOpen(false)} open={open} title={label}>
         <div id="mobile-domain-tree-panel">
           <SidebarNav currentRoute={currentRoute} onNavigate={() => setOpen(false)} variant="sheet" />
         </div>
       </Drawer>
-    </div>
+    </>
   );
 }
 
@@ -200,6 +212,7 @@ export function App() {
   const currentRoute = current ? `${current.group.id}/${current.entry.id}` : null;
   const isHomeRoute = !current;
   const currentNavRole: NavRole | null = currentRoute ? getRouteNavRole(currentRoute) : null;
+  const isReferenceDomain = currentNavRole === "design-token" || currentNavRole === "skill";
 
   const orderedDemos = useMemo(
     () =>
@@ -208,14 +221,37 @@ export function App() {
       ),
     [],
   );
-  // Prev/Next and arrow navigation stay strictly inside the current navRole domain.
+  // Prev/Next and arrow navigation stay strictly inside the current navRole domain
+  // (Home and unknown-route fallbacks never run PostNav or route arrows).
   const domainDemos = useMemo(
-    () => (currentNavRole ? orderedDemos.filter((d) => getRouteNavRole(d.route) === currentNavRole) : []),
-    [orderedDemos, currentNavRole],
+    () =>
+      currentRoute && currentNavRole ? orderedDemos.filter((d) => getRouteNavRole(d.route) === currentNavRole) : [],
+    [orderedDemos, currentRoute, currentNavRole],
   );
   const flatIndex = domainDemos.findIndex((d) => d.route === currentRoute);
   const prevDemo = flatIndex > 0 ? domainDemos[flatIndex - 1] : undefined;
   const nextDemo = flatIndex >= 0 && flatIndex < domainDemos.length - 1 ? domainDemos[flatIndex + 1] : undefined;
+
+  const referenceSections =
+    currentNavRole === "design-token" && currentRoute
+      ? (TOKEN_PAGE_SECTIONS[currentRoute] ?? [])
+      : currentNavRole === "skill"
+        ? SKILL_PAGE_SECTIONS
+        : [];
+  const referenceTocItems = useMemo(
+    () =>
+      referenceSections.map((sec) => ({
+        id: sec.id,
+        text: t(sec.labelKey),
+        depth: 2 as const,
+        href: sectionHashHref(currentRoute ?? "", sec.id),
+      })),
+    [referenceSections, currentRoute, t],
+  );
+  const tokenTopicDemos = useMemo(
+    () => orderedDemos.filter((d) => getRouteNavRole(d.route) === "design-token"),
+    [orderedDemos],
+  );
 
   useEffect(() => {
     const section = sectionFromRoute(route);
@@ -282,6 +318,90 @@ export function App() {
   const currentTier = currentRoute ? getRouteTier(currentRoute, current?.entry.components) : undefined;
   const currentDetailRole = currentNavRole ?? "component";
   const domainDefaultHref = `#/${DOMAIN_DEFAULT_ROUTE[currentDetailRole]}`;
+
+  /** Shared view controls for component benches and token reference bars. */
+  const renderBenchControls = (withReset: boolean) => (
+    <>
+      <div className="flex min-w-0 items-center gap-2">
+        <span className={META}>{t("landing.langLabel")}</span>
+        <Segmented
+          label={t("landing.langLabel")}
+          onChange={(v) => setPref(v as "en" | "zh")}
+          options={[
+            { value: "en", label: "EN" },
+            { value: "zh", label: t("ui.langZhShort") },
+          ]}
+          size="sm"
+          value={lang}
+        />
+      </div>
+      <div className="flex min-w-0 max-w-full items-center gap-2">
+        <span className={META}>{t("landing.themeLabel")}</span>
+        <Segmented
+          className="max-w-full flex-wrap rounded-menu"
+          label={t("landing.themeLabel")}
+          onChange={(v) => setThemeStyle(v as ThemeStyle)}
+          options={[
+            { value: "light", label: t("ui.themeLight") },
+            { value: "dark", label: t("ui.themeDark") },
+            { value: "black", label: t("ui.themeBlack") },
+            { value: "auto", label: t("ui.themeAuto") },
+          ]}
+          size="sm"
+          value={themeStyle}
+        />
+      </div>
+
+      <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 text-xs whitespace-nowrap text-ink-2">
+          <span>{t("ui.motionLabel")}</span>
+          <Switch checked={motionEnabled} label={t("ui.motionLabel")} onChange={setMotionEnabled} />
+        </div>
+        {withReset ? (
+          <IconButton label={t("ui.resetDemo")} onClick={() => setDemoNonce((n) => n + 1)} title={t("ui.resetDemo")}>
+            <RotateCcw aria-hidden="true" className="size-4" />
+          </IconButton>
+        ) : null}
+      </div>
+    </>
+  );
+
+  const renderDemoSuspense = (children: ReactNode) => (
+    <Suspense
+      fallback={
+        <div aria-busy="true" className={cn(CARD, "min-w-0 p-3 sm:p-6")} data-demo-loading="">
+          <div>
+            <div className="mb-3 flex items-center gap-2">
+              <Skeleton className="h-3 w-0.5 shrink-0 rounded-full" />
+              <Skeleton className="h-4 w-36 max-w-1/2 rounded" />
+            </div>
+            <Skeleton className="h-44 w-full rounded-card" />
+          </div>
+          <div className="mt-5 border-t border-line/70 pt-5">
+            <Skeleton className="mb-3 h-4 w-28 rounded" />
+            <Skeleton className="h-28 w-full rounded-card" />
+          </div>
+        </div>
+      }
+    >
+      {children}
+    </Suspense>
+  );
+
+  const renderPostNav = () => (
+    <PostNav
+      className="print-hide"
+      hrefFor={(linked) => `#/${linked.slug}`}
+      labels={{ nav: t("demo.navLabel"), next: t("demo.nextLabel"), prev: t("demo.prevLabel") }}
+      linkComponent={(props) => (
+        <a className={props.className} href={props.href}>
+          {props.children}
+        </a>
+      )}
+      next={nextDemo ? { slug: nextDemo.route, title: t(nextDemo.entry.titleKey) } : undefined}
+      prev={prevDemo ? { slug: prevDemo.route, title: t(prevDemo.entry.titleKey) } : undefined}
+    />
+  );
   return (
     <AppShell
       backToTopLabel
@@ -327,7 +447,131 @@ export function App() {
       }
       skipLabel
     >
-      {current ? (
+      {current && isReferenceDomain ? (
+        <PageFrame width="full">
+          <MobileComponentTree currentRoute={`${current.group.id}/${current.entry.id}`} key={currentRoute} />
+
+          {/* Reference article header — clean documentation masthead, not a specimen bench. */}
+          <header className="border-b border-line pb-6">
+            <nav aria-label={t("demo.navLabel")} className="flex flex-wrap items-center gap-1.5 text-xs text-ink-3">
+              <BareLink className="transition-colors hover:text-accent" href="#/">
+                {t("nav.home")}
+              </BareLink>
+              <ChevronRight aria-hidden="true" className="size-3.5" />
+              {currentNavRole === "design-token" ? (
+                <>
+                  <BareLink
+                    className="font-medium text-accent transition-colors hover:underline"
+                    href={`#/${DEFAULT_TOKEN_ROUTE}`}
+                  >
+                    {t("nav.tokens")}
+                  </BareLink>
+                  <ChevronRight aria-hidden="true" className="size-3.5" />
+                </>
+              ) : null}
+              <span className="text-ink-2">
+                {t(currentNavRole === "skill" ? "nav.skills" : current.entry.titleKey)}
+              </span>
+            </nav>
+
+            <h1 className="mt-4 font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+              {t(current.entry.titleKey)}
+            </h1>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-2 sm:text-base">{t(current.entry.descKey)}</p>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="inline-flex max-w-full min-w-0 items-center rounded-full border border-line bg-surface py-0.5 ps-2.5 pe-1 font-mono text-xs text-ink-2">
+                <span className="min-w-0 truncate">{importSpecifier(current.entry.subpath)}</span>
+                <CopyButton
+                  className="size-8 shrink-0"
+                  label={t("label.copy")}
+                  value={importSpecifier(current.entry.subpath)}
+                />
+              </span>
+            </div>
+          </header>
+
+          {/* Design Token topic switcher — plain unboxed text links across the 6 token pages. */}
+          {currentNavRole === "design-token" ? (
+            <nav
+              aria-label={t("nav.tokens")}
+              className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs"
+              data-token-topics=""
+            >
+              {tokenTopicDemos.map((d) => {
+                const active = currentRoute === d.route;
+                return (
+                  <BareLink
+                    ariaCurrent={active ? "page" : undefined}
+                    className={cn(
+                      "transition-colors dur-fast",
+                      active
+                        ? "font-semibold text-accent underline decoration-accent/60 underline-offset-4"
+                        : "text-ink-3 hover:text-ink",
+                    )}
+                    href={`#/${d.route}`}
+                    key={d.route}
+                  >
+                    {t(d.entry.titleKey)}
+                  </BareLink>
+                );
+              })}
+            </nav>
+          ) : null}
+
+          {/* Token view bar: theme / language / motion controls (live values respond). */}
+          {currentNavRole === "design-token" ? (
+            <div className="my-4 min-w-0 lg:sticky lg:top-14 lg:z-30 lg:my-5">
+              <div
+                role="toolbar"
+                aria-label={t("ui.benchBarLabel")}
+                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card border border-line bg-surface px-3 py-2 shadow-card"
+              >
+                {renderBenchControls(false)}
+              </div>
+            </div>
+          ) : null}
+
+          {referenceSections.length > 0 ? (
+            <div className="mt-6 flex min-w-0 flex-col xl:mt-0 xl:grid xl:grid-cols-[minmax(0,1fr)_12rem] xl:items-start xl:gap-8">
+              <LazySectionToc
+                className="order-first mb-6 min-w-0 xl:order-none xl:sticky xl:top-28 xl:col-start-2 xl:row-start-1 xl:mb-0"
+                items={referenceTocItems}
+                key={`${currentRoute}:toc`}
+                label={t("docs.onThisPage")}
+                routeId={currentRoute ?? ""}
+              />
+              <div className="min-w-0 xl:col-start-1 xl:row-start-1">
+                <SpecimenErrorBoundary
+                  key={`${currentRoute}:${demoNonce}`}
+                  labels={{ title: t("ui.demoErrorTitle"), retry: t("ui.retryDemo"), hint: t("ui.demoErrorHint") }}
+                >
+                  {currentNavRole === "design-token" ? (
+                    <MotionProvider enabled={motionEnabled}>
+                      {renderDemoSuspense(<current.entry.component />)}
+                    </MotionProvider>
+                  ) : (
+                    renderDemoSuspense(<current.entry.component />)
+                  )}
+                </SpecimenErrorBoundary>
+                {currentNavRole === "design-token" ? renderPostNav() : null}
+              </div>
+            </div>
+          ) : (
+            <div className="mt-6 min-w-0">
+              <MotionProvider enabled={motionEnabled}>
+                <SpecimenErrorBoundary
+                  key={`${currentRoute}:${demoNonce}`}
+                  labels={{ title: t("ui.demoErrorTitle"), retry: t("ui.retryDemo"), hint: t("ui.demoErrorHint") }}
+                >
+                  {renderDemoSuspense(<current.entry.component />)}
+                </SpecimenErrorBoundary>
+              </MotionProvider>
+              {currentNavRole === "design-token" ? renderPostNav() : null}
+            </div>
+          )}
+        </PageFrame>
+      ) : current ? (
         <PageFrame aside={<SidebarNav currentRoute={currentRoute} variant="rail" />} width="full">
           <MobileComponentTree currentRoute={`${current.group.id}/${current.entry.id}`} key={currentRoute} />
 
@@ -343,7 +587,7 @@ export function App() {
                   className="font-medium text-accent transition-colors hover:underline"
                   href={domainDefaultHref}
                 >
-                  {t(NAV_ROLE_LABEL_KEY[currentDetailRole])}
+                  {currentDetailRole === "component" ? t("nav.components") : t(NAV_ROLE_LABEL_KEY[currentDetailRole])}
                 </BareLink>
                 <ChevronRight aria-hidden="true" className="size-3.5" />
                 <span>{t(currentCategoryLabelKey)}</span>
@@ -357,11 +601,6 @@ export function App() {
               {currentTier ? (
                 <Badge size="xs" tone="neutral" variant="outline">
                   {t(TIER_LABEL_KEYS[currentTier])}
-                </Badge>
-              ) : null}
-              {currentDetailRole !== "component" ? (
-                <Badge size="xs" tone="accent" variant="soft">
-                  {t(NAV_ROLE_LABEL_KEY[currentDetailRole])}
                 </Badge>
               ) : null}
               <span className="inline-flex max-w-full min-w-0 items-center rounded-full border border-line bg-surface py-0.5 ps-2.5 pe-1 font-mono text-xs text-ink-2">
@@ -405,49 +644,7 @@ export function App() {
               aria-label={t("ui.benchBarLabel")}
               className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card border border-line bg-surface px-3 py-2 shadow-card"
             >
-              <div className="flex min-w-0 items-center gap-2">
-                <span className={META}>{t("landing.langLabel")}</span>
-                <Segmented
-                  label={t("landing.langLabel")}
-                  onChange={(v) => setPref(v as "en" | "zh")}
-                  options={[
-                    { value: "en", label: "EN" },
-                    { value: "zh", label: t("ui.langZhShort") },
-                  ]}
-                  size="sm"
-                  value={lang}
-                />
-              </div>
-              <div className="flex min-w-0 max-w-full items-center gap-2">
-                <span className={META}>{t("landing.themeLabel")}</span>
-                <Segmented
-                  className="max-w-full flex-wrap rounded-menu"
-                  label={t("landing.themeLabel")}
-                  onChange={(v) => setThemeStyle(v as ThemeStyle)}
-                  options={[
-                    { value: "light", label: t("ui.themeLight") },
-                    { value: "dark", label: t("ui.themeDark") },
-                    { value: "black", label: t("ui.themeBlack") },
-                    { value: "auto", label: t("ui.themeAuto") },
-                  ]}
-                  size="sm"
-                  value={themeStyle}
-                />
-              </div>
-
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 text-xs whitespace-nowrap text-ink-2">
-                  <span>{t("ui.motionLabel")}</span>
-                  <Switch checked={motionEnabled} label={t("ui.motionLabel")} onChange={setMotionEnabled} />
-                </div>
-                <IconButton
-                  label={t("ui.resetDemo")}
-                  onClick={() => setDemoNonce((n) => n + 1)}
-                  title={t("ui.resetDemo")}
-                >
-                  <RotateCcw aria-hidden="true" className="size-4" />
-                </IconButton>
-              </div>
+              {renderBenchControls(true)}
             </div>
           </div>
 
@@ -456,40 +653,11 @@ export function App() {
               key={`${currentRoute}:${demoNonce}`}
               labels={{ title: t("ui.demoErrorTitle"), retry: t("ui.retryDemo"), hint: t("ui.demoErrorHint") }}
             >
-              <Suspense
-                fallback={
-                  <div aria-busy="true" className={cn(CARD, "min-w-0 p-3 sm:p-6")} data-demo-loading="">
-                    <div>
-                      <div className="mb-3 flex items-center gap-2">
-                        <Skeleton className="h-3 w-0.5 shrink-0 rounded-full" />
-                        <Skeleton className="h-4 w-36 max-w-1/2 rounded" />
-                      </div>
-                      <Skeleton className="h-44 w-full rounded-card" />
-                    </div>
-                    <div className="mt-5 border-t border-line/70 pt-5">
-                      <Skeleton className="mb-3 h-4 w-28 rounded" />
-                      <Skeleton className="h-28 w-full rounded-card" />
-                    </div>
-                  </div>
-                }
-              >
-                <current.entry.component />
-              </Suspense>
+              {renderDemoSuspense(<current.entry.component />)}
             </SpecimenErrorBoundary>
           </MotionProvider>
 
-          <PostNav
-            className="print-hide"
-            hrefFor={(linked) => `#/${linked.slug}`}
-            labels={{ nav: t("demo.navLabel"), next: t("demo.nextLabel"), prev: t("demo.prevLabel") }}
-            linkComponent={(props) => (
-              <a className={props.className} href={props.href}>
-                {props.children}
-              </a>
-            )}
-            next={nextDemo ? { slug: nextDemo.route, title: t(nextDemo.entry.titleKey) } : undefined}
-            prev={prevDemo ? { slug: prevDemo.route, title: t(prevDemo.entry.titleKey) } : undefined}
-          />
+          {renderPostNav()}
         </PageFrame>
       ) : (
         <HomePage onOpenSearch={() => setSearchOpen(true)} />
