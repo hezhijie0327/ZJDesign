@@ -1,4 +1,4 @@
-import { ArrowBigUp, ChevronUp, Command, CornerDownLeft, Delete, Grid2x2, type LucideIcon, Option } from "lucide-react";
+import { ArrowBigUp, ChevronUp, Command, CornerDownLeft, Delete, type LucideIcon, Option } from "lucide-react";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
@@ -55,10 +55,7 @@ const KEYCAP_HELD =
   "border-accent-strong bg-accent-strong text-accent-contrast translate-y-[2px] dur-press shadow-keycap-held";
 const KEYCAP_STACK = "flex-col gap-1";
 
-type PairPiece =
-  | { kind: "text"; text: string }
-  | { kind: "icon"; Icon: LucideIcon }
-  | { kind: "icon-text"; Icon: LucideIcon; text: string };
+type PairPiece = { kind: "text"; text: string } | { kind: "icon-text"; Icon: LucideIcon; text: string };
 
 type CapFace =
   | { kind: "pair" }
@@ -72,18 +69,15 @@ type CapFace =
 function pairPieceEl(piece: PairPiece, key: string) {
   if (piece.kind === "text") {
     return (
-      <span key={key} className="text-micro font-normal leading-none">
+      <span key={key} className="text-xs font-normal leading-none">
         {piece.text}
       </span>
     );
   }
-  if (piece.kind === "icon") {
-    return <piece.Icon key={key} aria-hidden="true" className="size-3" />;
-  }
   return (
-    <span key={key} className="flex items-center gap-1">
-      <piece.Icon aria-hidden="true" className="size-2.5" />
-      <span className="text-micro font-normal leading-none">{piece.text}</span>
+    <span key={key} className="flex flex-col items-center justify-center gap-0.5">
+      <piece.Icon aria-hidden="true" className="size-3" />
+      <span className="text-xs font-normal leading-none">{piece.text}</span>
     </span>
   );
 }
@@ -97,22 +91,21 @@ function capTextClass(text: string): string {
   return "text-xs font-normal leading-none";
 }
 
-const WIN_ICON_PIECE: PairPiece = { kind: "icon", Icon: Grid2x2 };
+const START_PIECE: PairPiece = { kind: "text", text: "start" };
 const OPT_PIECE: PairPiece = { kind: "icon-text", Icon: Option, text: "opt" };
 const CMD_PIECE: PairPiece = { kind: "icon-text", Icon: Command, text: "cmd" };
 const ALT_PIECE: PairPiece = { kind: "text", text: "alt" };
 const CTRL_PIECE: PairPiece = { kind: "text", text: "ctrl" };
 
-/** Pure legend plan — full MX Keys sync:
- *  - Desktop letters are uppercase and centered; shifted symbol pairs stay two-row.
- *  - Desktop action words (esc/tab/caps lock/shift/backspace/enter) are lowercase
- *    and LEFT-CENTERED (horizontal start, vertical middle).
- *  - Dual-legend modifier caps (MX Keys `opt | start` idiom) carry both OS marks
- *    split by a hairline `|`: the ACTIVE platform's mark sits FIRST (Mac:
- *    `opt | Win`, Win: `Win | opt`; Mac: `cmd | alt`, Win: `alt | cmd`; Mac:
- *    `opt | ctrl`, Win: `ctrl | opt`). `ctrl` on ControlLeft stays plain text.
- *  - Mobile narrow touch caps keep compact centered icons and case-flipping letters.
- *  `aria-label` is always a plain single-platform text label. */
+/** Pure legend plan — full MX Keys desktop keycap style:
+ *  - Letters: uppercase, centered; shifted symbol pairs: centered two rows.
+ *  - Action words (esc/tab/caps lock/shift/backspace/enter): lowercase, left-center
+ *    on one shared start line (horizontal start, vertical middle).
+ *  - Dual-zone modifier caps on the MX Keys `opt | start` pattern: two zones
+ *    split by a tall vertical hairline, ACTIVE platform zone first; Mac zone is
+ *    a small symbol stacked above `opt`/`cmd`, Win zone is `start`/`alt`/`ctrl`.
+ *    ControlLeft is plain `ctrl`. `aria-label` stays a single-platform text label.
+ *  - Mobile narrow touch caps keep compact centered icons and case-flipping letters. */
 function capFace(
   rawKey: VKey,
   key: VKey,
@@ -183,10 +176,10 @@ function capFace(
     return { face: { kind: "text", text: key.label.toUpperCase() }, ariaLabel: baseAria, primary };
   }
 
-  // Dual-legend MX Keys modifier caps — active OS piece first.
+  // Dual-zone MX Keys modifier caps — active OS zone first.
   if (rawKey.code === "MetaLeft") {
     return {
-      face: { kind: "dual-mod", pieces: isMac ? [OPT_PIECE, WIN_ICON_PIECE] : [WIN_ICON_PIECE, OPT_PIECE] },
+      face: { kind: "dual-mod", pieces: isMac ? [OPT_PIECE, START_PIECE] : [START_PIECE, OPT_PIECE] },
       ariaLabel: primary,
       primary,
     };
@@ -213,9 +206,8 @@ function capFace(
   return { face: { kind: "label" }, ariaLabel: baseAria, primary };
 }
 
-/** One keycap on the sculpted PBT shell (`KEYCAP_SHELL`) — full MX Keys
- *  desktop legend sync (lowercase left-center words, dual-legend modifier
- *  caps with active OS first) and compact icon legends on mobile. */
+/** One keycap on the sculpted PBT shell (`KEYCAP_SHELL`) — MX Keys desktop
+ *  legends and compact icon legends on mobile. */
 export function Keycap({
   k: rawKey,
   board,
@@ -324,9 +316,9 @@ export function Keycap({
           </span>
         </>
       ) : face.kind === "dual-mod" ? (
-        <span className="flex items-center justify-center gap-1">
+        <span className="flex items-center justify-center gap-1.5">
           {pairPieceEl(face.pieces[0], "a")}
-          <span aria-hidden="true" className="h-3.5 w-px bg-current/30" />
+          <span aria-hidden="true" className="h-5 w-px bg-current/30" />
           {pairPieceEl(face.pieces[1], "b")}
         </span>
       ) : face.kind === "word-left" || face.kind === "text" ? (
