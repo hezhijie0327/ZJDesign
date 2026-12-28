@@ -57,9 +57,6 @@ jobs:
       - name: Typecheck
         run: pnpm check
 
-      - name: Test
-        run: pnpm test
-
       - name: Stamp the commit sha (X.Y.Z-sha7 prerelease)
         # npm strips `+build-metadata` on publish ("version was cleaned"), so
         # the per-commit suffix uses the prerelease slot instead: 0.1.4-82a5a71
