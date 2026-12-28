@@ -593,7 +593,7 @@ export const enDocsC = {
   "demo.docsC.chassisPropFullBleed":
     "Viewport-owning canvas mode: sets fullBleed={true} to hide footer and the PageNavDock floating capsule; header/loading/skip still render.",
   "demo.docsC.chassisPropPageNav":
-    "Unified floating navigation capsule (TOC + top/bottom in one glass dock): on by default on non-fullBleed shells; false hides it, or pass a PageNavDockProps object to customize. Its TOC button collapses a registered desktop rail in one click and opens the outline popover once hidden or below lg.",
+    "Unified floating navigation capsule (TOC + top/bottom in one glass dock with 8px divider clearance): on by default on non-fullBleed shells; false hides it, or pass a PageNavDockProps object to customize (autoHide default true, idleMs 2500 — fades out after idle so screenshots stay clean and wakes on any scroll). On desktop while a registered rail TOC is visible the dock hides its TOC button and the rail header carries the hide control; once rail hidden the dock TOC button restores the rail directly; below lg or without a rail it opens the outline popover.",
   "demo.docsC.chassisPropHeader":
     "Three-way prop: undefined/null renders built-in NavBar; false renders no header (and NO mobile burger strip even if menu is set); ReactNode renders custom header.",
   "demo.docsC.chassisPropLoading": "Renders an indeterminate top <ProgressBar /> when true (default false).",

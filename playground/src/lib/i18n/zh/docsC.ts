@@ -565,7 +565,7 @@ export const zhDocsC = {
   "demo.docsC.chassisPropFullBleed":
     "占满视口画布模式：fullBleed={true} 隐藏页脚与 PageNavDock 浮动胶囊；头部、加载条与跳转链接仍照常渲染。",
   "demo.docsC.chassisPropPageNav":
-    "统一悬浮导航胶囊（目录 + 一键到顶/到底收进一个玻璃 Dock）：非 fullBleed 外壳默认开启；传 false 隐藏，或传 PageNavDockProps 对象定制。目录按钮在桌面端一键收起已注册的右侧目录轨，侧栏收起后或 lg 以下改为弹出目录浮层。",
+    "统一悬浮导航胶囊（目录 + 一键到顶/到底收进一个玻璃 Dock，分割线上下各 8px 间距）：非 fullBleed 外壳默认开启；传 false 隐藏，或传 PageNavDockProps 对象定制（默认 autoHide=true、idleMs=2500——闲置自动淡出避免遮挡截图，任意滚动立即唤醒，悬停/聚焦/浮层打开时常亮）。桌面端右侧目录轨展开时 Dock 隐去目录按钮、由目录轨标题栏右侧的按钮收起侧栏；侧栏收起后 Dock 目录按钮恢复显示并点击直接还原目录轨；lg 以下或无侧栏页面点目录按钮弹出目录浮层。",
   "demo.docsC.chassisPropHeader":
     "三态属性：undefined/null 渲染内置 NavBar；false 不渲染头部（且即使设置了 menu 也不渲染移动汉堡条）；ReactNode 渲染自定义头部。",
   "demo.docsC.chassisPropLoading": "为 true 时在顶部渲染不定进度 <ProgressBar />（默认 false）。",

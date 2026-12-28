@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, ListTree, PanelRightOpen } from "lucide-react";
+import { ChevronDown, ChevronUp, ListTree } from "lucide-react";
 import {
   type CSSProperties,
   type MouseEvent,
@@ -11,7 +11,6 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
-import { Button } from "../atoms/Button/Button.tsx";
 import { Divider } from "../atoms/Divider/Divider.tsx";
 import { IconButton } from "../atoms/IconButton/IconButton.tsx";
 import { useOverlayPanel } from "../elements/Drawer/overlayPanel.ts";
@@ -53,6 +52,11 @@ export interface PageNavDockProps {
   position?: "fixed" | "absolute";
   /** Extra icon controls rendered above the built-in TOC / jump controls */
   actions?: React.ReactNode;
+  /** Fade the whole capsule out after `idleMs` without scroll/interaction so
+   *  screenshots stay unobstructed; any scroll wakes it immediately (default true). */
+  autoHide?: boolean;
+  /** Idle delay in ms before auto-hide (default 2500). */
+  idleMs?: number;
   style?: CSSProperties;
   className?: string;
 }
@@ -135,11 +139,13 @@ function findActiveScroller(root: HTMLElement): HTMLElement | null {
  *  `[TOC] [↑ top] [↓ bottom]` (+ optional extra `actions`), fixed at the
  *  bottom-end corner of every page (and inside the active overlay panel for
  *  Drawer bodies). Up/down stay mounted in fixed slots and dim at their end of
- *  the scroll track — they never pop in/out at different thresholds. The TOC
- *  button hides the desktop right rail in one click (and reflows the page via
- *  `PageNavContext`); once the rail is hidden — or on viewports below `lg`, or
- *  on pages without a registered rail — the same button opens the opaque paper
- *  TOC Popover, which offers re-pinning to the sidebar when the page has a rail. */
+ *  the scroll track — they never pop in/out at different thresholds, and
+ *  dividers carry `my-1` breathing room inside the `gap-1` stack. When a desktop
+ *  right rail is visible (`isDesktop && railCount > 0 && railOpen`) the dock's
+ *  TOC trigger hides (the rail's own header carries the hide control); once
+ *  rail hidden the dock's TOC button restores it directly. On viewports below
+ *  `lg` or on pages without a registered rail, the TOC button opens the opaque
+ *  paper TOC Popover (pure outline list, no rail pin controls). */
 export function PageNavDock(props: PageNavDockProps) {
   const nav = usePageNav();
   if (!nav) {
@@ -162,6 +168,8 @@ function PageNavDockView({
   scopeRef,
   position,
   actions,
+  autoHide = true,
+  idleMs = 2500,
   style,
   className,
 }: PageNavDockProps) {
@@ -170,21 +178,99 @@ function PageNavDockView({
   const overlayPanel = useOverlayPanel();
   const posMode = position ?? (overlayPanel ? "absolute" : "fixed");
   const heading = label ?? t("toc.label");
+  const railOpen = ctx?.railOpen ?? true;
+  const railCount = ctx?.railCount ?? 0;
+  const popoverOpen = ctx?.popoverOpen ?? false;
+  const setRailOpen = ctx?.setRailOpen;
+  const setPopoverOpen = ctx?.setPopoverOpen;
 
   const [mounted, setMounted] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(false);
+  // Dock renders null until `mounted` so initialising from matchMedia never
+  // causes an SSR hydration mismatch and avoids a first-frame TOC flash.
+  const [isDesktop, setIsDesktop] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia(DESKTOP_QUERY).matches,
+  );
   const [autoBox, setAutoBox] = useState<HTMLElement | null>(null);
   const [autoItems, setAutoItems] = useState<TocItem[]>([]);
   const [pickedId, setPickedId] = useState<string | null>(null);
+  const [idleHidden, setIdleHidden] = useState(false);
   const clickTimerRef = useRef<number | null>(null);
+  const hideTimerRef = useRef<number | null>(null);
+  const hoveredRef = useRef(false);
+  const focusedRef = useRef(false);
   const tocBtnRef = useRef<HTMLButtonElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
     return () => {
       if (clickTimerRef.current !== null) window.clearTimeout(clickTimerRef.current);
+      if (hideTimerRef.current !== null) window.clearTimeout(hideTimerRef.current);
     };
   }, []);
+
+  // Idle auto-hide: (re)arm the timer on wake; never hide while the pointer
+  // hovers the capsule, focus is inside it, or the TOC popover is open.
+  const wakeChrome = useCallback(() => {
+    setIdleHidden(false);
+    if (hideTimerRef.current !== null) {
+      window.clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = null;
+    }
+    if (!autoHide) return;
+    hideTimerRef.current = window.setTimeout(() => {
+      hideTimerRef.current = null;
+      if (hoveredRef.current || focusedRef.current || popoverOpen) return;
+      setIdleHidden(true);
+    }, idleMs);
+  }, [autoHide, idleMs, popoverOpen]);
+
+  useEffect(() => {
+    if (!mounted) return;
+    wakeChrome();
+    return () => {
+      if (hideTimerRef.current !== null) {
+        window.clearTimeout(hideTimerRef.current);
+        hideTimerRef.current = null;
+      }
+    };
+  }, [mounted, wakeChrome]);
+
+  // Any scroll (window or inner scroller via capture) or wheel/touch input wakes it.
+  useEffect(() => {
+    if (!mounted || !autoHide) return;
+    window.addEventListener("scroll", wakeChrome, { passive: true, capture: true });
+    window.addEventListener("wheel", wakeChrome, { passive: true });
+    window.addEventListener("touchstart", wakeChrome, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", wakeChrome, { capture: true } as EventListenerOptions);
+      window.removeEventListener("wheel", wakeChrome);
+      window.removeEventListener("touchstart", wakeChrome);
+    };
+  }, [mounted, autoHide, wakeChrome]);
+
+  // While hidden, approaching the capsule's corner region wakes it too (cached
+  // rect read once per hidden period — zero layout reads on pointermove).
+  useEffect(() => {
+    if (!mounted || !autoHide || !idleHidden) return;
+    const rect = dockRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const onMove = (e: PointerEvent) => {
+      if (
+        e.clientX >= rect.left - 24 &&
+        e.clientX <= rect.right + 24 &&
+        e.clientY >= rect.top - 24 &&
+        e.clientY <= rect.bottom + 24
+      ) {
+        wakeChrome();
+      }
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [mounted, autoHide, idleHidden, wakeChrome]);
 
   useEffect(() => {
     if (typeof window.matchMedia !== "function") return;
@@ -303,18 +389,17 @@ function PageNavDockView({
     };
   }, [mounted, targetBox]);
 
-  const railOpen = ctx?.railOpen ?? true;
-  const railCount = ctx?.railCount ?? 0;
-  const popoverOpen = ctx?.popoverOpen ?? false;
-  const setRailOpen = ctx?.setRailOpen;
-  const setPopoverOpen = ctx?.setPopoverOpen;
   const hasToc = toc !== false && items.length > 0;
+  // Desktop rail already visible -> its own rail TOC suffices and the dock's
+  // TOC trigger hides. Once rail is hidden, the dock button restores it directly.
   const railActive = isDesktop && railCount > 0 && railOpen;
-  const tocTriggerLabel = railActive ? t("toc.hideRail") : heading;
+  const restoresRail = isDesktop && railCount > 0 && !railOpen;
+  const showTocTrigger = hasToc && !railActive;
+  const tocTriggerLabel = restoresRail ? t("toc.showRail") : heading;
 
   const handleTocClick = () => {
-    if (railActive) {
-      setRailOpen?.(false);
+    if (restoresRail) {
+      setRailOpen?.(true);
       setPopoverOpen?.(false);
       return;
     }
@@ -336,6 +421,8 @@ function PageNavDockView({
   // Non-scrolling pages without an outline (short forms, KVM video stages) stay clean.
   if (!bounds.scrollable && !hasToc) return null;
 
+  const chromeHidden = autoHide && idleHidden;
+
   const popoverNode = (
     <Popover
       align="end"
@@ -348,22 +435,6 @@ function PageNavDockView({
       title={heading}
     >
       <div className="p-3 text-sm" data-zj-page-nav-popover="">
-        {isDesktop && railCount > 0 && setRailOpen ? (
-          <div className="mb-3">
-            <Button
-              className="w-full justify-center gap-1.5"
-              onClick={() => {
-                setRailOpen(!railOpen);
-                setPopoverOpen?.(false);
-              }}
-              size="xs"
-              variant="outline"
-            >
-              <PanelRightOpen aria-hidden="true" className="size-3.5" />
-              {railOpen ? t("toc.hideRail") : t("toc.showRail")}
-            </Button>
-          </div>
-        ) : null}
         <nav aria-label={heading}>
           <ul className="space-y-1 border-l border-line">
             {items.map((item) => {
@@ -416,31 +487,53 @@ function PageNavDockView({
   const dockNode = (
     <>
       <div
+        ref={dockRef}
+        aria-hidden={chromeHidden || undefined}
         className={cn(
           GLASS,
-          "flex flex-col items-center gap-0.5 rounded-full p-1.5 print-hide",
+          "flex flex-col items-center gap-1 rounded-full p-1.5 transition-opacity dur-slow print-hide",
           posMode === "fixed" ? "fixed end-6 z-40" : "absolute end-6 z-40",
+          chromeHidden ? "pointer-events-none opacity-0" : "opacity-100",
           className,
         )}
         data-zj-page-nav=""
+        inert={chromeHidden || undefined}
+        onBlurCapture={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            focusedRef.current = false;
+            wakeChrome();
+          }
+        }}
+        onFocusCapture={() => {
+          focusedRef.current = true;
+          wakeChrome();
+        }}
+        onPointerEnter={() => {
+          hoveredRef.current = true;
+          wakeChrome();
+        }}
+        onPointerLeave={() => {
+          hoveredRef.current = false;
+          wakeChrome();
+        }}
         style={{ bottom: DEFAULT_BOTTOM, ...style }}
       >
         {actions ? <div className="flex flex-col items-center gap-0.5">{actions}</div> : null}
-        {actions ? <Divider className="w-5" /> : null}
-        {hasToc ? (
+        {actions ? <Divider className="my-1 w-5" /> : null}
+        {showTocTrigger ? (
           <>
             <IconButton
               ref={tocBtnRef}
-              active={popoverOpen || railActive}
+              active={popoverOpen}
               className="size-10"
-              expanded={popoverOpen || railActive}
+              expanded={popoverOpen}
               label={tocTriggerLabel}
               onClick={handleTocClick}
               variant="ghost"
             >
               <ListTree aria-hidden="true" className="size-4" />
             </IconButton>
-            <Divider className="w-5" />
+            <Divider className="my-1 w-5" />
           </>
         ) : null}
         <IconButton
@@ -462,7 +555,7 @@ function PageNavDockView({
           <ChevronDown aria-hidden="true" className="size-4" />
         </IconButton>
       </div>
-      {hasToc ? popoverNode : null}
+      {showTocTrigger ? popoverNode : null}
     </>
   );
 

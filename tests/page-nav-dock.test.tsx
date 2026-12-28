@@ -53,6 +53,23 @@ function mockBoxMetrics(el: HTMLElement, clientH: number, scrollH: number, initi
   });
 }
 
+function IdleFixture() {
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
+  return (
+    <>
+      <div
+        ref={(node) => {
+          if (node) mockBoxMetrics(node, 400, 1200);
+          setBox(node);
+        }}
+      >
+        <h2 id="alpha">Alpha</h2>
+      </div>
+      {box ? <PageNavDock idleMs={80} scroller={box} toc={TOC} /> : null}
+    </>
+  );
+}
+
 function roleButton(name: string): HTMLButtonElement {
   return screen.getByRole("button", { name }) as HTMLButtonElement;
 }
@@ -71,7 +88,7 @@ function ScrollerFixture() {
         <h2 id="alpha">Alpha</h2>
         <h3 id="beta">Beta</h3>
       </div>
-      {box ? <PageNavDock scroller={box} toc={TOC} /> : null}
+      {box ? <PageNavDock autoHide={false} scroller={box} toc={TOC} /> : null}
     </>
   );
 }
@@ -101,6 +118,8 @@ describe("PageNavDock unified page navigation capsule", () => {
 
     expect(dock.className).toContain("glass-optics");
     expect(dock.className).toContain("rounded-full");
+    expect(dock.className).toContain("gap-1");
+    expect(dock.querySelector('[role="separator"]')?.className).toContain("my-1");
     expect(topBtn.disabled).toBe(true);
     expect(bottomBtn.disabled).toBe(false);
     expect(tocBtn.disabled).toBe(false);
@@ -120,11 +139,11 @@ describe("PageNavDock unified page navigation capsule", () => {
     expect(animateScroll).toHaveBeenCalledWith(targetBox, { top: 0 });
   });
 
-  it("desktop: dock hides the registered Reader rail in one click, reflows main, then opens popover + re-pins", async () => {
+  it("desktop: dock TOC trigger hides while rail shown; rail hide collapses rail and dock button restores it", async () => {
     stubDesktop(true);
     const { container } = render(
       withLocale(
-        <AppShell header={<div data-testid="hd" />}>
+        <AppShell header={<div data-testid="hd" />} pageNav={{ autoHide: false }}>
           <Reader toc={TOC} tocLabel="Contents">
             <div className="prose">
               <h2 id="alpha">Alpha</h2>
@@ -135,35 +154,37 @@ describe("PageNavDock unified page navigation capsule", () => {
       ),
     );
 
+    await waitFor(() => expect(container.querySelector('nav[aria-label="Contents"]')).not.toBeNull());
     await waitFor(() => expect(document.querySelectorAll("[data-zj-page-nav]")).toHaveLength(1));
+    // Rail TOC already visible on desktop -> dock shows ONLY up/down (2 buttons).
+    await waitFor(() => expect(document.querySelectorAll("[data-zj-page-nav] button")).toHaveLength(2));
     const bodyCol = container.querySelector(".zj-page-frame-body") as HTMLElement;
-    expect(container.querySelector('nav[aria-label="Contents"]')).not.toBeNull();
     expect(bodyCol.className).toContain("ml-auto");
 
-    const dock = document.querySelector("[data-zj-page-nav]") as HTMLElement;
-    const tocTrigger = dock.querySelector("button") as HTMLButtonElement;
-    expect(tocTrigger.getAttribute("aria-expanded")).toBe("true");
+    const railNav = container.querySelector('nav[aria-label="Contents"]') as HTMLElement;
+    const railHideBtn = railNav.querySelector("button") as HTMLButtonElement;
+    expect(railHideBtn.getAttribute("aria-label")).toBe("Hide sidebar outline");
 
-    fireEvent.click(tocTrigger);
+    fireEvent.click(railHideBtn);
     await waitFor(() => expect(container.querySelector('nav[aria-label="Contents"]')).toBeNull());
-    expect(document.querySelector("[data-zj-page-nav-popover]")).toBeNull();
     expect(bodyCol.className).toContain("mx-auto");
-    expect(tocTrigger.getAttribute("aria-expanded")).toBe("false");
+    await waitFor(() => expect(document.querySelectorAll("[data-zj-page-nav] button")).toHaveLength(3));
 
-    fireEvent.click(tocTrigger);
-    await waitFor(() => expect(document.querySelector("[data-zj-page-nav-popover]")).not.toBeNull());
-    expect(screen.getByRole("link", { name: "Alpha" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Pin outline to sidebar" }));
+    const dock = document.querySelector("[data-zj-page-nav]") as HTMLElement;
+    const restoreBtn = dock.querySelector("button") as HTMLButtonElement;
+    expect(restoreBtn.getAttribute("aria-label")).toBe("Pin outline to sidebar");
+    fireEvent.click(restoreBtn);
 
     await waitFor(() => expect(container.querySelector('nav[aria-label="Contents"]')).not.toBeNull());
-    await waitFor(() => expect(document.querySelector("[data-zj-page-nav-popover]")).toBeNull());
+    await waitFor(() => expect(document.querySelectorAll("[data-zj-page-nav] button")).toHaveLength(2));
+    expect(document.querySelector("[data-zj-page-nav-popover]")).toBeNull();
   });
 
   it("below lg: dock TOC button opens the popover directly without changing railOpen", async () => {
     stubDesktop(false);
     const { container } = render(
       withLocale(
-        <AppShell header={<div />}>
+        <AppShell header={<div />} pageNav={{ autoHide: false }}>
           <Reader toc={TOC} tocLabel="Contents">
             <h2 id="alpha">Alpha</h2>
             <h2 id="beta">Beta</h2>
@@ -178,6 +199,7 @@ describe("PageNavDock unified page navigation capsule", () => {
     await waitFor(() => expect(document.querySelector("[data-zj-page-nav-popover]")).not.toBeNull());
     expect(container.querySelector('nav[aria-label="Contents"]')).not.toBeNull();
     expect(dock.querySelector("button")?.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.queryByRole("button", { name: "Pin outline to sidebar" })).toBeNull();
 
     const popoverBeta = document.querySelector('[data-zj-page-nav-popover] a[href="#beta"]') as HTMLElement;
     expect(popoverBeta).not.toBeNull();
@@ -194,7 +216,7 @@ describe("PageNavDock unified page navigation capsule", () => {
           <div className="prose">
             <h2 id="alpha">Alpha</h2>
           </div>
-          <PageNavDock toc={TOC} />
+          <PageNavDock autoHide={false} toc={TOC} />
         </Drawer>,
       ),
     );
@@ -238,7 +260,7 @@ describe("PageNavDock unified page navigation capsule", () => {
             </div>
             <h2>Card Title Outside Prose</h2>
           </main>
-          <PageNavDock />
+          <PageNavDock autoHide={false} />
         </PageNavProvider>,
       ),
     );
@@ -264,7 +286,7 @@ describe("PageNavDock unified page navigation capsule", () => {
           <div className="zjs-prose">
             <h2>Archived Section</h2>
           </div>
-          <PageNavDock />
+          <PageNavDock autoHide={false} />
         </Drawer>,
       ),
     );
@@ -278,6 +300,24 @@ describe("PageNavDock unified page navigation capsule", () => {
     await waitFor(() => expect(screen.getByRole("link", { name: "Archived Section" })).toBeTruthy());
     expect(screen.queryByRole("link", { name: "Knowledge" })).toBeNull();
     expect(screen.queryByRole("link", { name: "On this page" })).toBeNull();
+  });
+
+  it("auto-hides after idleMs so screenshots stay clean and wakes immediately on scroll", async () => {
+    stubDesktop(false);
+    const { container } = render(withLocale(<IdleFixture />));
+    const boxEl = container.querySelector("div") as HTMLElement;
+
+    await waitFor(() => expect(document.querySelector("[data-zj-page-nav]")).not.toBeNull());
+    const dock = document.querySelector("[data-zj-page-nav]") as HTMLElement;
+    expect(dock.className).not.toContain("opacity-0");
+
+    await waitFor(() => expect(dock.className).toContain("opacity-0"), { timeout: 1000 });
+    expect(dock.className).toContain("pointer-events-none");
+    expect(dock.hasAttribute("inert")).toBe(true);
+
+    fireEvent.scroll(boxEl);
+    await waitFor(() => expect(dock.className).not.toContain("opacity-0"));
+    expect(dock.hasAttribute("inert")).toBe(false);
   });
 
   it("stays hidden on short non-scrolling pages without outline, and honors pageNav={false} / fullBleed", async () => {

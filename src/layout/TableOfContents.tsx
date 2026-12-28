@@ -1,4 +1,4 @@
-import { ListTree } from "lucide-react";
+import { ListTree, PanelRightClose } from "lucide-react";
 import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import { IconButton } from "../atoms/IconButton/IconButton.tsx";
@@ -12,6 +12,7 @@ import { FAB_STACK } from "../lib/fabStack.ts";
 import { type HeadingInlineLabel, headingInlineLabel, unwrapTocHtml } from "../lib/tocLabel.ts";
 import { cn } from "../styles/cn.ts";
 import { EYEBROW } from "../styles/fragments.ts";
+import { usePageNav } from "./pageNavContext.ts";
 
 export interface TocItem {
   /** The heading's anchor id (the same origin as rehype-slug anchors) */
@@ -61,6 +62,7 @@ export function TableOfContents({
   className,
 }: TableOfContentsProps) {
   const t = useZjT();
+  const nav = usePageNav();
   const heading = label ?? t("toc.label");
   const ids = useMemo(() => items.map((item) => item.id), [items]);
   const { activeId: spyActiveId } = useScrollSpy(ids);
@@ -125,7 +127,7 @@ export function TableOfContents({
     };
   }, [items]);
 
-  if (items.length === 0) {
+  if (items.length === 0 || (variant === "rail" && nav && nav.railCount > 0 && !nav.railOpen)) {
     return null;
   }
 
@@ -224,9 +226,19 @@ export function TableOfContents({
     );
   }
 
+  const showRailHide = Boolean(nav && nav.railCount > 0);
   return (
     <nav aria-label={heading} className={cn("py-2", className)} ref={navRef}>
-      <p className={cn(EYEBROW, "mb-3")}>{heading}</p>
+      {showRailHide ? (
+        <div className="mb-3 flex h-6 items-center justify-between gap-2">
+          <p className={EYEBROW}>{heading}</p>
+          <IconButton label={t("toc.hideRail")} onClick={() => nav?.setRailOpen(false)} size="xs" variant="ghost">
+            <PanelRightClose aria-hidden="true" className="size-3.5" />
+          </IconButton>
+        </div>
+      ) : (
+        <p className={cn(EYEBROW, "mb-3")}>{heading}</p>
+      )}
       {list}
     </nav>
   );
