@@ -92,13 +92,14 @@ export const enControls = {
   "demo.virtualInput.variantFull": "Full",
   "demo.virtualInput.variantCompact": "Compact",
   "demo.virtualInput.variantNumpad": "Numpad",
+  "demo.virtualInput.mobilePreview": "Mobile preview",
   "demo.virtualInput.capsOn": "Caps on",
   "demo.virtualInput.macLegends": "Mac legends",
   "demo.virtualInput.boardState": "board state",
   "demo.virtualInput.rowsLabel": "ROWS — desktop 104-key clusters (read-only)",
   "demo.virtualInput.stateRow": "state",
   "demo.virtualInput.keycapNote":
-    "Hold a cap to see the held skin (data-pressed drives it); the toggles flip the case and the MX dual legends.",
+    "Hold a cap to see the held skin (data-pressed drives it); the toggles flip the case and the platform modifier legends.",
   "demo.virtualInput.latchNote":
     "Tap a modifier to latch it down; the next letter sends modifier+key and releases everything. A latch with no completion auto-releases after 5 s.",
   // brand

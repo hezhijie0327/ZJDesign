@@ -1,8 +1,14 @@
 import { Segmented, Switch } from "@hezhijie0327/zjdesign";
+import { useIsMac } from "@hezhijie0327/zjdesign/hooks";
 import {
   K,
   Keycap,
   type KeycapBoard,
+  MOBILE_BASE,
+  MOBILE_FN,
+  MOBILE_NUM,
+  MOBILE_PAD,
+  MOBILE_SYM,
   NUMPAD,
   ROWS,
   useModifierLatch,
@@ -21,6 +27,7 @@ import { DemoCard, DemoRow } from "./shared.tsx";
 export function VirtualKeyboardDemo() {
   const { t } = useT();
   const [variant, setVariant] = useState<"full" | "compact" | "numpad">("full");
+  const [mobilePreview, setMobilePreview] = useState(false);
   const [lastReport, setLastReport] = useState<string>("—");
   // Controlled position MUST own state + onPositionChange so VirtualKeyboard's
   // mount/resize clamping can actually pull the window back into narrow viewports.
@@ -47,6 +54,7 @@ export function VirtualKeyboardDemo() {
                 { value: "numpad", label: t("demo.virtualInput.variantNumpad") },
               ]}
             />
+            <Switch checked={mobilePreview} label={t("demo.virtualInput.mobilePreview")} onChange={setMobilePreview} />
             <span aria-hidden="true" className={cn(MONO_CHIP, "border-line/80 text-ink-2")}>
               {lastReport}
             </span>
@@ -55,6 +63,7 @@ export function VirtualKeyboardDemo() {
               the demo never covers its own description */}
           <div aria-hidden="true" className="h-[380px]" />
           <VirtualKeyboard
+            mobile={mobilePreview || undefined}
             onPositionChange={setPosition}
             position={position}
             variant={variant}
@@ -151,45 +160,58 @@ export function KeycapDemo() {
   );
 }
 
-function LayoutKey({ k }: { k: VKey }) {
+function LayoutRows({ rows, board, variant }: { rows: VKey[][]; board: KeycapBoard; variant: "desktop" | "mobile" }) {
   return (
-    <span
-      data-keycap
-      className="flex h-7 items-center justify-center overflow-hidden rounded-md border border-line bg-surface px-1 font-mono text-micro text-ink-2"
-      style={{ flex: `${k.width ?? 1} 1 0%`, minWidth: 0 }}
-      title={k.code}
-    >
-      {k.label || k.code}
-    </span>
+    <div className={cn(variant === "desktop" ? "min-w-[42rem]" : "max-w-[24rem]", "space-y-1.5")}>
+      {rows.map((row) => {
+        let keySeq = 0;
+        return (
+          <div className="flex w-full gap-1.5" key={row[0]?.code ?? row.length}>
+            {row.map((key) => (
+              <Keycap board={board} k={key} key={`${key.code}-${keySeq++}`} grow skipWidth tabIndex={-1} />
+            ))}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
 export function KeyboardLayoutsDemo() {
   const { t } = useT();
+  const isMac = useIsMac();
+  const board: KeycapBoard = {
+    isMac,
+    isMobile: false,
+    pressed: new Set(),
+    capsOn: false,
+    upperActive: false,
+    onPress: () => {},
+    onRelease: () => {},
+  };
   return (
     <DemoCard className="overflow-x-auto">
       <div className="space-y-4">
         <DemoRow label={t("demo.virtualInput.rowsLabel")}>
-          <div className="min-w-[42rem] space-y-1">
-            {ROWS.map((row) => (
-              <div className="flex gap-1" key={row[0]?.code ?? "row"}>
-                {row.map((key) => (
-                  <LayoutKey k={key} key={key.code} />
-                ))}
-              </div>
-            ))}
-          </div>
+          <LayoutRows variant="desktop" rows={ROWS} board={board} />
         </DemoRow>
         <DemoRow label="NUMPAD">
-          <div className="max-w-xs space-y-1">
-            {NUMPAD.map((row) => (
-              <div className="flex gap-1" key={row[0]?.code ?? "row"}>
-                {row.map((key) => (
-                  <LayoutKey k={key} key={key.code} />
-                ))}
-              </div>
-            ))}
+          <LayoutRows variant="mobile" rows={NUMPAD} board={board} />
+        </DemoRow>
+        <DemoRow label="MOBILE_BASE">
+          <LayoutRows variant="mobile" rows={MOBILE_BASE} board={board} />
+        </DemoRow>
+        <DemoRow label="MOBILE_NUM + MOBILE_SYM">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <LayoutRows variant="mobile" rows={MOBILE_NUM} board={board} />
+            <LayoutRows variant="mobile" rows={MOBILE_SYM} board={board} />
           </div>
+        </DemoRow>
+        <DemoRow label="MOBILE_FN">
+          <LayoutRows variant="mobile" rows={MOBILE_FN} board={board} />
+        </DemoRow>
+        <DemoRow label="MOBILE_PAD">
+          <LayoutRows variant="mobile" rows={MOBILE_PAD} board={board} />
         </DemoRow>
       </div>
     </DemoCard>

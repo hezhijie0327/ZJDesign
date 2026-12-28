@@ -30,14 +30,15 @@ describe("Theme-following media chrome", () => {
 });
 
 describe("Refined physical keycaps", () => {
-  it("desktop modifier legends split symbol and short name while keeping the accessible name", () => {
+  it("desktop modifier caps print one platform legend with a matching accessible name", () => {
     render(<VirtualKeyboard isMac onReport={() => {}} />);
-    const opt = screen.getByRole("button", { name: "⌥ Opt (Win)" });
-    expect(opt.textContent).not.toContain("⌥ Opt");
-    expect(opt.textContent).toContain("opt");
-    expect(opt.textContent).toContain("⌥");
-    expect(opt.className).toContain("h-10");
-    expect(opt.className).toContain("rounded-md");
+    // The MX mac remap puts ⌥ on the outer two positions and ⌘ on the Alt pair.
+    const opts = screen.getAllByRole("button", { name: "⌥ Opt" });
+    expect(opts).toHaveLength(2);
+    expect(opts[0]!.textContent).toBe("⌥ Opt");
+    expect(opts[0]!.className).toContain("h-10");
+    expect(opts[0]!.className).toContain("rounded-md");
+    expect(screen.getAllByRole("button", { name: "⌘ Cmd" })).toHaveLength(2);
 
     const space = screen.getByRole("button", { name: "Space" });
     expect(space.textContent).toBe("");
@@ -55,8 +56,8 @@ describe("Refined physical keycaps", () => {
     };
     const { container } = render(<Keycap board={board} k={K("MetaLeft", "Win", 1.2)} />);
     const btn = container.querySelector("button")!;
-    expect(btn.getAttribute("aria-label")).toContain("Win");
-    expect(btn.textContent).toContain("⌥");
+    expect(btn.getAttribute("aria-label")).toBe("⌥");
+    expect(btn.textContent).toBe("⌥");
     expect(btn.className).toContain("shadow-keycap");
   });
 });

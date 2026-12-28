@@ -8,7 +8,7 @@ import {
 import { cn } from "../styles/cn.ts";
 import { isModifier } from "./keymap.ts";
 import type { VKey } from "./layouts.ts";
-import { MAC_LABELS_COMPACT, MODIFIER_LEGEND_PARTS, MODIFIER_LEGENDS, macModifierOrder } from "./layouts.ts";
+import { MAC_LABELS_COMPACT, MODIFIER_LEGENDS, macModifierOrder } from "./layouts.ts";
 
 /** The keyboard state + handlers every keycap shares (owned by
  *  VirtualKeyboard, passed down unchanged). */
@@ -53,13 +53,12 @@ export const KEYCAP_ACTION =
 const KEYCAP_HELD =
   "border-accent-strong bg-accent-strong text-accent-contrast translate-y-[2px] dur-press shadow-keycap-held";
 const KEYCAP_STACK = "flex-col gap-1";
-const KEYCAP_STACK_COMPACT = "flex-col gap-0.5";
 
 /** One keycap. Legends leave generous air on all four sides of a 40px cap:
- *  dual-OS modifiers print symbol above short name (never a wide "⌥ Opt"
- *  string), shifted pairs use two 12px rows, 3-4 char words use text-xs,
- *  5+ char words use text-micro (4px+ side air on 40px caps) and letters text-sm. The spacebar stays visually blank with
- *  aria-label="Space". */
+ *  platform detection prints ONE modifier flavor per key (mac "⌘ Cmd" /
+ *  win "Win"), shifted pairs use two 12px rows, 3-4 char words use text-xs,
+ *  5+ char words use text-micro (4px+ side air on 40px caps) and letters
+ *  text-sm. The spacebar stays visually blank with aria-label="Space". */
 export function Keycap({
   k: rawKey,
   board,
@@ -73,21 +72,19 @@ export function Keycap({
 }: KeycapProps) {
   const { isMac, isMobile, pressed, capsOn, upperActive, onPress, onRelease } = board;
   const key = macModifierOrder(rawKey, isMac);
-  // Aria-label derivation keeps the historical flavor strings (tests and
-  // screen readers keep the same names); visible typography is laid out below.
+  // Platform detection picks ONE modifier flavor per key — no dual-OS
+  // legends. The legend stays keyed by the raw position so the MX mac
+  // remap (macModifierOrder) moves the code, not the printed name.
   const legend = MODIFIER_LEGENDS[rawKey.code];
-  const parts = MODIFIER_LEGEND_PARTS[rawKey.code];
-  let primary = key.label || key.code;
-  let secondary: string | undefined;
-  if (legend && !isMobile) {
-    primary = isMac ? legend.mac : legend.win;
-    secondary = isMac ? legend.win : legend.mac;
-  } else if (legend && isMobile) {
-    primary = isMac ? MAC_LABELS_COMPACT[rawKey.code]! : legend.win;
-    secondary = isMac ? legend.win.split(" ")[0]! : legend.mac.split(" ")[0]!;
-  }
+  const primary = legend
+    ? isMac
+      ? isMobile
+        ? MAC_LABELS_COMPACT[rawKey.code]!
+        : legend.mac
+      : legend.win
+    : key.label || key.code;
   const held = pressed.has(key.code) || (key.code === "CapsLock" && capsOn);
-  const stacked = parts ? true : !isMobile && Boolean(key.shift);
+  const stacked = !isMobile && Boolean(key.shift);
   // Tracks which input channel currently holds this cap down so pointer and
   // keyboard releases never double-fire and focus loss never sticks a key.
   const heldChannelRef = useRef<"pointer" | "keyboard" | null>(null);
@@ -132,13 +129,13 @@ export function Keycap({
           releaseFrom(channel);
         }
       }}
-      aria-label={secondary ? `${primary} (${secondary})` : primary}
+      aria-label={primary}
+      data-keycap=""
       data-pressed={held || undefined}
       className={cn(
         KEYCAP_SHELL,
         isMobile ? "font-sans" : "font-mono",
         stacked && KEYCAP_STACK,
-        isMobile && secondary && !stacked && KEYCAP_STACK_COMPACT,
         held && KEYCAP_HELD,
         extraClass,
       )}
@@ -162,23 +159,7 @@ export function Keycap({
       }}
       onContextMenu={(event) => event.preventDefault()}
     >
-      {!isMobile && parts ? (
-        isMac ? (
-          <>
-            <span className="text-sm leading-none">{parts.macSymbol}</span>
-            <span className={cn("text-micro leading-none", held ? "text-accent-contrast" : "text-ink-3")}>
-              {parts.macName}
-            </span>
-          </>
-        ) : (
-          <>
-            <span className="text-xs font-medium leading-none">{parts.win}</span>
-            <span className={cn("text-xs leading-none", held ? "text-accent-contrast" : "text-ink-3")}>
-              {parts.macSymbol}
-            </span>
-          </>
-        )
-      ) : !isMobile && key.shift ? (
+      {!isMobile && key.shift ? (
         // Symmetric MX shift pair: two 12px rows, active flavor bright, other dimmed.
         <>
           <span className={cn("text-xs leading-none", !upperActive && !held ? "text-ink-3" : "font-medium")}>
@@ -205,14 +186,6 @@ export function Keycap({
           }
         >
           {primary}
-        </span>
-      )}
-      {secondary && isMobile && (
-        <span
-          aria-hidden="true"
-          className={cn("text-micro leading-none", held ? "text-accent-contrast" : "text-ink-3")}
-        >
-          {secondary}
         </span>
       )}
     </button>

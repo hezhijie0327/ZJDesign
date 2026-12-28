@@ -59,6 +59,11 @@ export interface VirtualKeyboardProps {
   /** Cluster selection: full = main + control + numpad, compact = main +
    *  control (TKL), numpad = the numeric cluster only. Default "full". */
   variant?: VirtualKeyboardVariant;
+  /** Force the mobile presentation (bottom SHEET + iOS letter/123/#+=/Fn
+   *  layers) regardless of viewport — for demos and embedded previews. Omit
+   *  to auto-detect: coarse-pointer phone-class device or narrow (<768px)
+   *  viewport. */
+  mobile?: boolean;
   /** Floating window position (desktop). Controlled: pass `position` and
    *  persist it from `onPositionChange`; uncontrolled when omitted. */
   position?: DragPos | null;
@@ -117,6 +122,7 @@ function verticalNeighbor(els: HTMLButtonElement[], current: number, dir: -1 | 1
 export function VirtualKeyboard({
   onReport,
   variant = "full",
+  mobile,
   position,
   onPositionChange,
   labels,
@@ -128,7 +134,7 @@ export function VirtualKeyboard({
   const t = useZjT();
   const deviceMobile = useIsMobile();
   const narrow = useNarrowViewport();
-  const isMobile = deviceMobile || narrow;
+  const isMobile = mobile ?? (deviceMobile || narrow);
   const isMac = isMacProp ?? /Mac|iPhone|iPad/i.test(navigator.userAgent);
   const [layer, setLayer] = useState<MobileLayer>("base");
   const [rovingIdx, setRovingIdx] = useState(0);

@@ -2192,7 +2192,7 @@ export const zhDocsB = {
     'variant="compact"：主键区 + 控制键区，去掉数字小键盘（TKL 无小键盘布局）—— 浮动窗口更窄。',
   "demo.docsB.vkVarNumpad": 'variant="numpad"：只保留数字小键盘区 —— 适合在远端机器上输入 PIN 或数字的紧凑小键盘。',
   "demo.docsB.vkVarMobile":
-    "移动端/窄屏自适应：当移动设备（useIsMobile）或视口匹配 (max-width: 767px) 时，从固定玻璃浮窗切换为 SHEET 底部抽屉并启用移动符号层切换。",
+    "移动端/窄屏自适应：当移动设备（useIsMobile）或视口匹配 (max-width: 767px) 时，从固定玻璃浮窗切换为 SHEET 底部抽屉并启用移动符号层切换。传 mobile 可在桌面视口强制该形态（演示与嵌入式预览用），Playground 的「移动端预览」开关即基于此。",
   "demo.docsB.vkPropOnReport":
     "必填 HID 报告接收函数 (report: number[]) => void | Promise<void>。每次按键/锁定状态变化收到一个 8 字节 boot-protocol 报告数组 —— 可同步也可异步（VirtualKeyboard 内部发送器会 await 它）。",
   "demo.docsB.vkPropVariant":
@@ -2275,7 +2275,7 @@ export const zhDocsB = {
   "demo.docsB.kcBehKeyboard":
     "聚焦键帽上的键盘规则：Enter 或空格（' '）keydown 调用 event.preventDefault() + event.stopPropagation() 并忽略 event.repeat（按住 Enter 不会自动连发 onPress）后执行 pressFrom('keyboard')；keyup 同样调用 preventDefault() + stopPropagation() 再执行 releaseFrom('keyboard')。onBlur 会释放当前持有 heldChannelRef 的任意通道（pointer 或 keyboard）—— 焦点丢失绝不会让远端机器按键卡死。",
   "demo.docsB.kcBehLegendsK":
-    "图例、aria-label 与 K 辅助函数：K(code, label?, width?, shift?) 返回 { code, label: label ?? code, width, shift }。Keycap 内部 key = macModifierOrder(rawKey, isMac)；aria-label 的 primary = key.label || key.code（因此 K('Space', '', 6) 渲染视觉全空的空格键 —— key.label === '' 渲染 null —— 而 aria-label 回退为 code 字符串 'Space'）。桌面修饰键可见图例用 MODIFIER_LEGEND_PARTS 两行排布（Mac：上行 macSymbol text-sm、下行 macName text-micro 未按下时 text-ink-3 调暗；Win：上行 win text-xs font-medium、下行 macSymbol text-xs 未按下时调暗），而 aria-label 取自 MODIFIER_LEGENDS 拼成 'primary (secondary)'；移动端 primary 用紧凑图例，非上下排时下方再画一行 aria-hidden 的 text-micro 副图例。Shift 上下档键对（非移动端且 key.shift）上行 key.shift（!upperActive && !held 时调暗）、下行 key.label（upperActive && !held 时调暗），均 text-xs。否则若 key.icon 存在（VKey 的 icon 字段是 LucideIcon 组件，如 ArrowBigUp）渲染 <key.icon className='size-4' />。纯文字字号档位：primary.length >= 5 用 'text-micro font-medium'，>= 3 用 'text-xs font-medium'，其余 'text-sm'。./keyboard 还导出 ROWS、NUMPAD、CONTROL_KEYS、ARROWS、MODIFIER_LEGENDS、MODIFIER_LEGEND_PARTS、MAC_LABELS_COMPACT、macModifierOrder 和 useModifierLatch。",
+    "图例、aria-label 与 K 辅助函数：K(code, label?, width?, shift?) 返回 { code, label: label ?? code, width, shift }。Keycap 内部 key = macModifierOrder(rawKey, isMac)；aria-label 的 primary = key.label || key.code（因此 K('Space', '', 6) 渲染视觉全空的空格键 —— key.label === '' 渲染 null —— 而 aria-label 回退为 code 字符串 'Space'）。修饰键图例按平台只印一种风味、单行渲染，取自 MODIFIER_LEGENDS（桌面 Mac '⌘ Cmd'/'⌥ Opt'、桌面 Win 'Win'/'Alt'/'Ctrl'；移动端 Mac 用 MAC_LABELS_COMPACT 紧凑字形，移动端 Win 仍用 win 词），aria-label 与可见图例一致——不再有双系统双层堆叠。Shift 上下档键对（非移动端且 key.shift）上行 key.shift（!upperActive && !held 时调暗）、下行 key.label（upperActive && !held 时调暗），均 text-xs。否则若 key.icon 存在（VKey 的 icon 字段是 LucideIcon 组件，如 ArrowBigUp）渲染 <key.icon className='size-4' />。纯文字字号档位：primary.length >= 5 用 'text-micro font-medium'，>= 3 用 'text-xs font-medium'，其余 'text-sm'。./keyboard 还导出 ROWS、NUMPAD、CONTROL_KEYS、ARROWS、MODIFIER_LEGENDS、MAC_LABELS_COMPACT、macModifierOrder 和 useModifierLatch。",
   "demo.docsB.kcRelKeyboard": "组合 Keycap 行列、修饰键锁定与 HID 报告的完整 VirtualKeyboard 键盘板。",
   "demo.docsB.kcRelKbd": "用于静态快捷键说明的被动 Kbd 键帽 —— 无指针/按键事件、无 2px 下沉键程。",
   "demo.docsB.kcRelButton": "通用界面动作按钮 Button 原子（Keycap 是专用的物理键盘键帽）。",
