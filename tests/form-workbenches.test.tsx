@@ -239,10 +239,10 @@ function isComponentDomNode(el: Element, component: unknown): boolean {
 }
 
 describe("Form workbench registry, inventory and canonical Stage/gallery coverage", () => {
-  it("keeps 267 routes, 389 components and canonical form route mappings/tokens unchanged", () => {
+  it("keeps 267 routes, 390 components and canonical form route mappings/tokens unchanged", () => {
     expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(267);
     expect(getRegistryRoutes()).toHaveLength(267);
-    expect(getPublicComponents()).toHaveLength(389);
+    expect(getPublicComponents()).toHaveLength(390);
     expect(DEMO_COMPONENTS["controls/input"]).toEqual(["Input"]);
     expect(DEMO_COMPONENTS["controls/textarea"]).toEqual(["Textarea"]);
     expect(DEMO_COMPONENTS["controls/select"]).toEqual(["Select"]);

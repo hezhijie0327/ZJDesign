@@ -15,7 +15,7 @@ export interface ComponentIndexEntry {
 
 let cachedComponentIndex: ComponentIndexEntry[] | null = null;
 
-/** All 389 canonical public component tokens mapped A–Z to their canonical demo route. */
+/** All 390 canonical public component tokens mapped A–Z to their canonical demo route. */
 export function getComponentIndex(): ComponentIndexEntry[] {
   if (cachedComponentIndex) return cachedComponentIndex;
   const seen = new Map<string, ComponentIndexEntry>();

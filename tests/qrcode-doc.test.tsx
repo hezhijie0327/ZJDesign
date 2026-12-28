@@ -472,7 +472,7 @@ describe("QRCode doc metadata, pure data and curated conditional API", () => {
     expect(r.stdout).toBe("19");
   });
 
-  it("validates the 4 related routes and preserves 267 routes / 389 public components", () => {
+  it("validates the 4 related routes and preserves 267 routes / 390 public components", () => {
     expect(qrCodeDocData.related!.map((r) => r.route)).toEqual([
       "data/barcode",
       "feedback/share-sheet",
@@ -486,7 +486,7 @@ describe("QRCode doc metadata, pure data and curated conditional API", () => {
     }
     expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(267);
     expect(getRegistryRoutes()).toHaveLength(267);
-    expect(getPublicComponents()).toHaveLength(389);
+    expect(getPublicComponents()).toHaveLength(390);
     expect(DEMO_COMPONENTS["data/qr-code"]).toEqual(["QRCode"]);
   });
 });

@@ -345,7 +345,7 @@ export const DEMO_COMPONENTS: Record<string, readonly string[]> = {
   "layout/back-to-top": ["BackToTop"],
   "layout/footer": ["Footer"],
   "layout/page-frame": ["NavBar", "PageFrame"],
-  "layout/chassis": ["AppShell"],
+  "layout/chassis": ["AppShell", "PageNavDock"],
   "layout/mobile-chrome": ["SafeArea", "TabBar"],
   "layout/console": ["ConsoleShell", "LabelWithKey", "PageSkeleton"],
   "layout/panel-header": ["PanelHeader"],

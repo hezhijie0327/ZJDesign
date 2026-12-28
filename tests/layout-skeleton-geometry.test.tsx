@@ -148,12 +148,14 @@ describe("layout geometry contracts (unit)", () => {
     const rootWith = container.firstElementChild as HTMLElement;
     expect(rootWith.className).toBe(classWithout);
     expect(container.querySelector('nav[aria-label="Contents"]')).not.toBeNull();
-    const collapseWrap = rootWith.nextElementSibling as HTMLElement;
-    expect(collapseWrap.className).toContain("lg:hidden");
-    expect(collapseWrap.querySelector('button[aria-label="Contents"]')).not.toBeNull();
+    const dock = document.querySelector("[data-zj-page-nav]") as HTMLElement | null;
+    expect(dock).not.toBeNull();
+    expect(dock?.querySelector('button[aria-label="Contents"]')).not.toBeNull();
+    expect(dock?.querySelectorAll("button")).toHaveLength(3);
 
     rerender(<Reader toc={[]}>article</Reader>);
     expect(container.querySelector("nav")).toBeNull();
+    expect(document.querySelector("[data-zj-page-nav]")).toBeNull();
     expect((container.firstElementChild as HTMLElement).className).toBe(classWithout);
   });
 

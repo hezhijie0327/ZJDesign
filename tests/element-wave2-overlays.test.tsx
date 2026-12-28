@@ -691,10 +691,10 @@ const ctxFor = (model: ModalModel) => ({
 });
 
 describe("Wave 2 Commit A — ModalDemo Workbench & runnable snippet", () => {
-  it("preserves 267 routes, 389 public components and canonical feedback/modal mapping", () => {
+  it("preserves 267 routes, 390 public components and canonical feedback/modal mapping", () => {
     expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(267);
     expect(getRegistryRoutes()).toHaveLength(267);
-    expect(getPublicComponents()).toHaveLength(389);
+    expect(getPublicComponents()).toHaveLength(390);
     expect(DEMO_COMPONENTS["feedback/modal"]).toEqual(["Modal"]);
     expect(resolveRoute("feedback/modal")?.entry).toMatchObject({ id: "modal", title: "Modal" });
     const meta = getRegistryRoutes().find((r) => r.routeKey === "feedback/modal");

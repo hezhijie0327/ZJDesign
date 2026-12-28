@@ -338,6 +338,12 @@ export const chassisDocData = {
         noteKey: "demo.docsC.chassisPropBackToTopLabel",
       },
       {
+        name: "pageNav",
+        type: "boolean | PageNavDockProps",
+        defaultValue: "—",
+        noteKey: "demo.docsC.chassisPropPageNav",
+      },
+      {
         name: "fullBleed",
         type: "boolean",
         defaultValue: "false",

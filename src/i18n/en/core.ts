@@ -16,6 +16,8 @@ export const enCore = {
   "misc.jumpToBottom": "Jump to bottom",
   "misc.skipToContent": "Skip to main content",
   "toc.label": "On this page",
+  "toc.hideRail": "Hide sidebar outline",
+  "toc.showRail": "Pin outline to sidebar",
 
   // Copy & print
   open_source: "Open source",

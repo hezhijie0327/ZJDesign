@@ -118,7 +118,9 @@ export function Drawer({
               <X aria-hidden="true" className="size-4.5" />
             </IconButton>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-5">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-5" data-zjs-scroller="">
+            {children}
+          </div>
         </OverlayPanelContext.Provider>
       </div>
     </div>

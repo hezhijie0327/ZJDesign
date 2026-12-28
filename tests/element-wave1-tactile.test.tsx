@@ -439,10 +439,10 @@ function codeTextOfDemo(filename: string): string {
 }
 
 describe("Switch/Segmented/Slider demos and Workbench verification", () => {
-  it("keeps 267 routes, 389 public components and canonical demo mappings", () => {
+  it("keeps 267 routes, 390 public components and canonical demo mappings", () => {
     expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(267);
     expect(getRegistryRoutes()).toHaveLength(267);
-    expect(getPublicComponents()).toHaveLength(389);
+    expect(getPublicComponents()).toHaveLength(390);
     expect(DEMO_COMPONENTS["controls/switch"]).toEqual(["Switch"]);
     expect(DEMO_COMPONENTS["controls/segmented"]).toEqual(["Segmented"]);
     expect(DEMO_COMPONENTS["controls/slider"]).toEqual(["Slider"]);

@@ -148,7 +148,7 @@ describe("SidebarNav strict domain scoping (260 component / 6 design-token / 1 s
     expect(container.querySelector('[data-sidebar-domain="component"]')).toBeNull();
   });
 
-  it("all 267 routes are reachable across their three domain trees and all 389 canonical tokens stay indexed", () => {
+  it("all 267 routes are reachable across their three domain trees and all 390 canonical tokens stay indexed", () => {
     const reached = new Set<string>();
     for (const d of [DEFAULT_COMPONENT_ROUTE, DEFAULT_TOKEN_ROUTE, DEFAULT_SKILL_ROUTE]) {
       const c = renderTree(d).container;
@@ -160,8 +160,8 @@ describe("SidebarNav strict domain scoping (260 component / 6 design-token / 1 s
     expect([...reached].sort()).toEqual([...ALL_ROUTES].sort());
 
     const idx = getComponentIndex();
-    expect(idx).toHaveLength(389);
-    expect(new Set(idx.map((e) => e.token)).size).toBe(389);
+    expect(idx).toHaveLength(390);
+    expect(new Set(idx.map((e) => e.token)).size).toBe(390);
     expect(idx.length).toBe(getPublicComponents().length);
     expect(idx.map((e) => e.name)).toEqual([...idx.map((e) => e.name)].sort((a, b) => a.localeCompare(b, "en")));
   });

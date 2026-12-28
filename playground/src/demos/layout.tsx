@@ -1,5 +1,5 @@
 import { Badge, Button } from "@hezhijie0327/zjdesign";
-import { BackToTop, Footer, NavBar, PageFrame } from "@hezhijie0327/zjdesign/layout";
+import { BackToTop, Footer, NavBar, PageFrame, PageNavDock, type TocItem } from "@hezhijie0327/zjdesign/layout";
 import {
   CARD_FLAT,
   cn,
@@ -12,7 +12,7 @@ import {
   MONITOR_WELL,
 } from "@hezhijie0327/zjdesign/styles";
 import { ChevronUp, Compass, Gauge, Layers } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoDoc } from "../workbench/DemoDoc.tsx";
 import { backToTopDocData, chassisDocData, footerDocData, pageFrameDocData } from "./docs/layoutDocData.ts";
@@ -311,6 +311,15 @@ function PhiArtwork() {
 function ChassisDemoContent() {
   const { t } = useT();
   const [overlayOn, setOverlayOn] = useState(true);
+  const [dockBox, setDockBox] = useState<HTMLDivElement | null>(null);
+  const dockToc = useMemo<TocItem[]>(
+    () => [
+      { id: "chassis-dock-a", text: t("layout.tocItemIntro"), depth: 2 },
+      { id: "chassis-dock-b", text: t("layout.tocItemMeasure"), depth: 2 },
+      { id: "chassis-dock-c", text: t("layout.tocItemRhythm"), depth: 2 },
+    ],
+    [t],
+  );
 
   return (
     <div className="min-w-0 space-y-10">
@@ -340,6 +349,20 @@ function ChassisDemoContent() {
           </PageFrame>
         </div>
         <p className="text-xs text-ink-3">{t("layout.intentEditorialDesc")}</p>
+        {/* the unified PageNavDock capsule over an inner scroll track (TOC + top/bottom) */}
+        <div className="relative h-48 overflow-hidden rounded-field border border-line bg-bg">
+          <div className="h-full overflow-y-auto p-4" ref={setDockBox}>
+            {dockToc.map((item) => (
+              <div className="mb-16 last:mb-0" key={item.id}>
+                <p className="font-medium text-ink text-sm" id={item.id}>
+                  {item.text}
+                </p>
+                <p className="mt-2 text-xs text-ink-3">{t("layout.editorialBody1")}</p>
+              </div>
+            ))}
+          </div>
+          {dockBox ? <PageNavDock position="absolute" scroller={dockBox} style={{ bottom: 12 }} toc={dockToc} /> : null}
+        </div>
       </section>
 
       {/* 2. Showcase — real HERO first-viewport statement band + GRID_PHI with aspect-true media */}

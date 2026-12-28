@@ -123,7 +123,7 @@ describe("Atoms DemoDoc metadata and source truth", () => {
     expect(BADGE_DEFAULTS).toEqual({ text: "Active", tone: "accent", variant: "soft", size: "sm", mono: false });
     expect("dot" in toBadgeProps(BADGE_DEFAULTS)).toBe(false);
     expect(getRegistryRoutes()).toHaveLength(267);
-    expect(getPublicComponents()).toHaveLength(389);
+    expect(getPublicComponents()).toHaveLength(390);
   });
 
   it("verifies Badge, Avatar, Spinner, Image and ImageGrid real DOM contracts documented in prose", () => {

@@ -162,7 +162,7 @@ export const enDocsC = {
   "demo.docsC.bttBehJumpMotion":
     'Default click runs animateScroll(window, { top: direction === "top" ? 0 : document.documentElement.scrollHeight }) — rAF tween of instant scroll steps lasting min(600, max(240, distance*0.45)) ms, collapsing to instant under reduced motion and cancelling on user wheel/touch/key. onJump bypasses all of this.',
   "demo.docsC.bttBehShellAlreadyMounts":
-    "AppShell renders <BackToTop label={resolvedBackToTopLabel} /> when backToTopLabel is truthy (and !fullBleed) — so apps using AppShell should pass backToTopLabel instead of adding another fixed BackToTop (which would overlap at bottom-end-6). That is also why this doc has no extra live BackToTop examples.",
+    "AppShell mounts the unified PageNavDock capsule (TOC + top/bottom) by default on non-fullBleed pages rather than a lone BackToTop disc — use PageNavDock for page chrome and reserve standalone BackToTop for embedded scrollers such as ChatList.",
   "demo.docsC.bttBehThreshold":
     "Passive window scroll listener updates internal state on mount and on scroll: top visible iff scrollY > threshold; bottom computes max = scrollHeight - innerHeight and shows iff max > threshold && y < max - threshold. Controlled visible skips registering that listener.",
   "demo.docsC.bttInherit":
@@ -200,7 +200,7 @@ export const enDocsC = {
   "demo.docsC.bttVarTop":
     'direction="top" (default): ChevronUp icon, uncontrolled visibility when window.scrollY > threshold, default jump targets top: 0.',
   "demo.docsC.bttWhen":
-    "Use BackToTop for long scrolling pages that need a quiet floating jump back to the top (or down to the page end). Mount at most one per viewport — AppShell already renders one automatically when its backToTopLabel prop is set (as the playground shell does).",
+    "Use standalone BackToTop inside inner scroll containers (like chat lists with position='absolute' and visible/onJump). For whole-page navigation (TOC + jump to top + jump to bottom) mount one PageNavDock — AppShell already includes it.",
   "demo.docsC.bubBehCornerRule":
     'Exact placement/corner logic (subtle): cornerClass for neutral tone is ml-auto when placement === "end" and "" when "start" — BUBBLE_END/BUBBLE_START are NOT added, so neutral bubbles keep SYMMETRIC rounded-2xl corners and placement only changes horizontal auto-margin. For non-neutral tones (accent or paper): placement === "end" adds BUBBLE_END (ml-auto rounded-br-md) and otherwise adds BUBBLE_START (rounded-bl-md). Passing tone="accent" alone does NOT right-align — user bubbles need placement="end" explicitly.',
   "demo.docsC.bubBehPureContent":
@@ -551,11 +551,11 @@ export const enDocsC = {
   "demo.docsC.chassisBehClassOnMain":
     'Exact outer vs main classes: outer fixed "flex min-h-dvh flex-col bg-bg text-ink" (never receives className), while <main> gets cn("min-w-0 flex-1", className). The skip link is sr-only until focus, then fixed left-3 top-3 z-100 amber pill.',
   "demo.docsC.chassisBehFooterRules":
-    "Footer body precedence: custom footer prop replaces the copyright <p> inside Footer via children; footerCopyright={null} with footer={null} removes the Footer element completely. BackToTop hidden under fullBleed regardless of backToTopLabel.",
+    "Footer body precedence: custom footer prop replaces the copyright <p> inside Footer via children; footerCopyright={null} with footer={null} removes the Footer element completely. PageNavDock is hidden under fullBleed.",
   "demo.docsC.chassisBehHeaderFalseMenu":
     "Edge case from source: with header={false} AND menu set, NEITHER branch renders a burger trigger (built-in NavBar branch is skipped, custom-header branch is skipped by false), while shell's menuOpen state still exists — host custom chrome must provide its own trigger in that combination (or omit menu).",
   "demo.docsC.chassisBehNoNestedExamples":
-    "No extra live AppShell examples are rendered in the Examples section on purpose: the surrounding playground page is already mounted inside AppShell (with fixed/sticky SiteNav, landmarks and BackToTop), and mounting nested AppShell examples would duplicate main-content landmarks, fixed chrome and mobile sheets. The API and behavior sections above specify every prop instead.",
+    "No extra live AppShell examples are rendered in the Examples section on purpose: the surrounding playground page is already mounted inside AppShell (with fixed/sticky SiteNav, landmarks and PageNavDock), and mounting nested AppShell examples would duplicate main-content landmarks, fixed chrome and mobile sheets. The API and behavior sections above specify every prop instead.",
   "demo.docsC.chassisBehSheetDismiss":
     "Mobile sheet behavior: useScrollLock(menuOpen) locks body; useOverlayLayer registers Escape (escapeEnabled=true, trapFocus=false — topmost layer only); window hashchange listener closes menu on navigation; scrim uses SCRIM fragment (warm --scrim-modal veil) and closes on self-mousedown; inner <nav> uses GLASS_STRONG with animate-glass-in/out (150ms useExitPresence, inert while closing) and max-h calc(100dvh - 3.5rem - safe-area) with internal overflow-y-auto body.",
   "demo.docsC.chassisBehThreeIntents":
@@ -575,7 +575,7 @@ export const enDocsC = {
   "demo.docsC.chassisPropActions":
     "Right action slot of built-in NavBar (theme/language toggles, user menu). Shell appends its own burger IconButton inside actions area when menu is set. Ignored for custom/false header.",
   "demo.docsC.chassisPropBackToTopLabel":
-    'Renders <BackToTop label={resolved} /> iff !fullBleed && resolved label truthy (true -> t("misc.backToTop"), string -> string; omitted/false/"" -> not rendered). Uses default fixed threshold=400 BackToTop.',
+    'Sets the back-to-top label of the built-in PageNavDock: string overrides t("misc.backToTop"), true uses the default, false disables the dock when pageNav is omitted.',
   "demo.docsC.chassisPropBrand":
     "Left zone of the built-in NavBar (e.g. <Wordmark />). Ignored when header is false or a custom ReactNode is supplied.",
   "demo.docsC.chassisPropCenter":
@@ -591,7 +591,9 @@ export const enDocsC = {
   "demo.docsC.chassisPropFooterCopyright":
     'Resolved rule: Footer renders iff !fullBleed && (footer != null || footerCopyright !== null). Default undefined -> family Footer default "Zhijie Online"; footerCopyright={null} with no footer -> NO <Footer> at all.',
   "demo.docsC.chassisPropFullBleed":
-    "Viewport-owning canvas mode: sets fullBleed={true} to hide footer and back-to-top and their default bottom affordances; header/loading/skip still render.",
+    "Viewport-owning canvas mode: sets fullBleed={true} to hide footer and the PageNavDock floating capsule; header/loading/skip still render.",
+  "demo.docsC.chassisPropPageNav":
+    "Unified floating navigation capsule (TOC + top/bottom in one glass dock): on by default on non-fullBleed shells; false hides it, or pass a PageNavDockProps object to customize. Its TOC button collapses a registered desktop rail in one click and opens the outline popover once hidden or below lg.",
   "demo.docsC.chassisPropHeader":
     "Three-way prop: undefined/null renders built-in NavBar; false renders no header (and NO mobile burger strip even if menu is set); ReactNode renders custom header.",
   "demo.docsC.chassisPropLoading": "Renders an indeterminate top <ProgressBar /> when true (default false).",
@@ -604,15 +606,15 @@ export const enDocsC = {
   "demo.docsC.chassisPropSkipLabel":
     'Skip-to-content link control: true -> t("misc.skipToContent"); non-empty string -> that label; omitted/false/"" -> NO skip link rendered (skip link is opt-in, off by default).',
   "demo.docsC.chassisVarChromeLabels":
-    'backToTopLabel and skipLabel accept true (package i18n string) or a custom string; omitted/false/"" renders nothing. footerCopyright controls default copyright band unless footer body is passed.',
+    "skipLabel accepts true (package i18n string) or a custom string (omitted/false renders nothing); backToTopLabel sets or disables the dock's top label; pageNav enables or configures the unified dock. footerCopyright controls the default copyright band unless footer body is passed.",
   "demo.docsC.chassisVarFullBleed":
-    "fullBleed=true (default false) hides Footer and BackToTop for viewport-owning tool/canvas stages; header, loading bar and skip link still render.",
+    "fullBleed=true (default false) hides Footer and PageNavDock for viewport-owning tool/canvas stages; header, loading bar and skip link still render.",
   "demo.docsC.chassisVarHeader":
     "header omitted/null -> built-in NavBar from brand/center/centerClass/actions; header={false} -> no header at all; custom ReactNode -> renders it (plus a mobile burger strip below it on lg:hidden when menu is set).",
   "demo.docsC.chassisVarMenu":
     "When menu is non-null, shell owns menuOpen state and renders a lg:hidden burger button plus a glass mobile nav sheet (z-40 below NavBar z-50) with scroll lock and hashchange close.",
   "demo.docsC.chassisWhen":
-    "Use AppShell once at the root of a family application page. It owns the flex min-h-dvh column, skip link (opt-in), header (built-in NavBar or custom or none), mobile navigation sheet from menu, loading bar, <main> landmark, Footer and BackToTop. On component routes you usually compose PageFrame inside it; this page shows three approved layout intents (Editorial, Showcase, Instrument).",
+    "Use AppShell once at the root of a family application page. It owns the flex min-h-dvh column, skip link (opt-in), header (built-in NavBar or custom or none), mobile navigation sheet from menu, loading bar, <main> landmark, Footer and the unified PageNavDock capsule. On component routes you usually compose PageFrame inside it; this page shows three approved layout intents (Editorial, Showcase, Instrument).",
   "demo.docsC.chatAttachBehSummary":
     'ChatAttachments (used in composer header and message rows in Playground) takes { items: readonly ChatAttachment[]; onRemove?: (item, index) => void; density?: "message" | "composer" (default "message"); className?: string } (types exported on /chat); returns null when items empty. density="composer" is a compact wrap chip strip (max-w-56 chips, size-5 thumbs, uploading inline Meter, error text); density="message" groups images FIRST in a grid (1 image -> grid-cols-1 aspect-phi, multiple -> grid-cols-2 aspect-square) followed by full-width non-image rows. Remove IconButton calls event.stopPropagation() then onRemove(item, ORIGINAL index in items) — index stays original even when message layout reorders images first. ChatAttachment fields: type ("image"|"video"|"audio"|"file") and name required; optional src, url, thumbnail, meta, size, id, onClick, status ("uploading"|"error"), progress (0–100), error.',
   "demo.docsC.chatHeaderBehCanonicalHome":

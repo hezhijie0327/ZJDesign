@@ -192,14 +192,14 @@ describe("matter wave 1B: ReportPaper, MonitorFrame and flat-surface material bo
     }
   });
 
-  it("preserves public runtime barrel identities, 267 routes, 389 components and physical import boundaries", () => {
+  it("preserves public runtime barrel identities, 267 routes, 390 components and physical import boundaries", () => {
     expect(mainBarrel.ProjectCard).toBe(matterBarrel.ProjectCard);
     expect(mainBarrel.ProjectCard).toBe(ProjectCard);
     expect(mainBarrel.MonitorFrame).toBe(mediaBarrel.MonitorFrame);
     expect(mediaBarrel.MonitorFrame).toBe(MonitorFrame);
     expect(aiBarrel.ReportPaper).toBe(ReportPaper);
     expect(resultsBarrel.RESULT_CARD).toBe(RESULT_CARD);
-    expect(getPublicComponents()).toHaveLength(389);
+    expect(getPublicComponents()).toHaveLength(390);
     expect(getRegistryRoutes()).toHaveLength(267);
     expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(267);
 

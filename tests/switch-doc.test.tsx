@@ -306,7 +306,7 @@ describe("Switch doc metadata, props and physical behavior truth", () => {
     }
     expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(267);
     expect(getRegistryRoutes()).toHaveLength(267);
-    expect(getPublicComponents()).toHaveLength(389);
+    expect(getPublicComponents()).toHaveLength(390);
     expect(DEMO_COMPONENTS["controls/switch"]).toEqual(["Switch"]);
   });
 });

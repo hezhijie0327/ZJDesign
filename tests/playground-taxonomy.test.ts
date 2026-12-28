@@ -117,16 +117,16 @@ describe("Playground task taxonomy metadata (267 routes, 10 categories, 3 nav ro
     expect(getRouteNavRole(DEFAULT_SKILL_ROUTE)).toBe("skill");
   });
 
-  it("keeps DEMO_COMPONENTS byte-meaning and the 389-token canonical index decoupled from navRole", () => {
+  it("keeps DEMO_COMPONENTS byte-meaning and the 390-token canonical index decoupled from navRole", () => {
     const publicTokens = getPublicComponents().map((c) => c.token);
-    expect(publicTokens).toHaveLength(389);
+    expect(publicTokens).toHaveLength(390);
 
     const listed = Object.values(DEMO_COMPONENTS).flat();
-    expect(listed).toHaveLength(389);
-    expect(new Set(listed).size).toBe(389);
+    expect(listed).toHaveLength(390);
+    expect(new Set(listed).size).toBe(390);
 
     const index = getComponentIndex();
-    expect(index).toHaveLength(389);
+    expect(index).toHaveLength(390);
     expect(new Set(index.map((e) => e.token))).toEqual(new Set(publicTokens));
 
     // Tokens whose canonical routes used to be token/skill pages: those routes
@@ -159,7 +159,7 @@ describe("Playground task taxonomy metadata (267 routes, 10 categories, 3 nav ro
       for (const tag of tags) expect(tag.trim().length).toBeGreaterThan(0);
     }
 
-    // Physical tier Sets match physical source directories of all 389 public components 1:1.
+    // Physical tier Sets match physical source directories of all 390 public components 1:1.
     const byTier: Record<PhysicalTier, string[]> = { Atom: [], Element: [], Matter: [], Domain: [] };
     for (const c of getPublicComponents()) {
       const seg = c.file.split("/")[1];
@@ -174,7 +174,7 @@ describe("Playground task taxonomy metadata (267 routes, 10 categories, 3 nav ro
     expect(byTier.Atom).toHaveLength(31);
     expect(byTier.Element).toHaveLength(102);
     expect(byTier.Matter).toHaveLength(65);
-    expect(byTier.Domain).toHaveLength(191);
+    expect(byTier.Domain).toHaveLength(192);
 
     const aSet = new Set(PHYSICAL_ATOM_TOKENS);
     const eSet = new Set(PHYSICAL_ELEMENT_TOKENS);

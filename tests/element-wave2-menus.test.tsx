@@ -134,7 +134,7 @@ describe("Wave 2 Commit B — fixedStyleInContainer math, SSR & public surface c
       expect(key in publicBarrel, `${key} must NOT become a new public export`).toBe(false);
     }
     expect("useOverlayPanel" in publicBarrel).toBe(true); // pre-existing export unchanged
-    expect(getPublicComponents()).toHaveLength(389);
+    expect(getPublicComponents()).toHaveLength(390);
     expect(getRegistryRoutes()).toHaveLength(267);
   });
 });

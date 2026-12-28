@@ -276,7 +276,7 @@ describe("Convergence architecture, primitive, naming & token contracts", () => 
 
     expect(partsAllowlist.size).toBe(14);
     const components = getPublicComponents();
-    expect(components.length).toBe(389);
+    expect(components.length).toBe(390);
 
     const nameViolations: string[] = [];
     const orphanProps: string[] = [];

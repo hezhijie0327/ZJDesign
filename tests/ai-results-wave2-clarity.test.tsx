@@ -118,7 +118,7 @@ describe("wave 2A: canonical compact formatMs", () => {
       "direct_answer",
     ]);
     expect(TOOL_VIEWS.clock).toBe(TOOL_VIEWS.calendar);
-    expect(getPublicComponents()).toHaveLength(389);
+    expect(getPublicComponents()).toHaveLength(390);
     expect(getRegistryRoutes()).toHaveLength(267);
   });
 });

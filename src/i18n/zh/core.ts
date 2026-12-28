@@ -18,6 +18,8 @@ export const zhCore = {
   "misc.jumpToBottom": "跳到底部",
   "misc.skipToContent": "跳到正文",
   "toc.label": "本页目录",
+  "toc.hideRail": "收起侧栏目录",
+  "toc.showRail": "固定目录到侧栏",
 
   // Copy & print
   open_source: "打开来源",

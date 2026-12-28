@@ -199,10 +199,10 @@ function runSnippetTsc(files: Record<string, string>): TscRunResult {
 }
 
 describe("Badge/Button pilot routing, inventory and legacy knob retirement", () => {
-  it("keeps 267 routes, 389 public components and canonical Badge/Button mappings unchanged", () => {
+  it("keeps 267 routes, 390 public components and canonical Badge/Button mappings unchanged", () => {
     expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(267);
     expect(getRegistryRoutes()).toHaveLength(267);
-    expect(getPublicComponents()).toHaveLength(389);
+    expect(getPublicComponents()).toHaveLength(390);
     expect(DEMO_COMPONENTS["atoms/badge"]).toEqual(["Badge"]);
     expect(DEMO_COMPONENTS["controls/button"]).toEqual(["Button"]);
     expect(resolveRoute("atoms/badge")?.entry.id).toBe("badge");

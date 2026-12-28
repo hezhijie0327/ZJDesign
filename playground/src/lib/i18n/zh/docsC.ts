@@ -157,7 +157,7 @@ export const zhDocsC = {
   "demo.docsC.bttBehJumpMotion":
     '默认点击执行 animateScroll(window, { top: direction === "top" ? 0 : document.documentElement.scrollHeight })——rAF 补间即时滚动帧，时长 min(600, max(240, distance*0.45)) ms，减弱动效下退化为瞬跳，用户滚轮/触摸/按键会打断。传 onJump 则完全绕过这套逻辑。',
   "demo.docsC.bttBehShellAlreadyMounts":
-    "当 backToTopLabel 为真且非 fullBleed 时，AppShell 内部会渲染 <BackToTop label={resolvedBackToTopLabel} />——因此使用 AppShell 的应用应直接传 backToTopLabel，不要再加一个 fixed BackToTop（会在右下角重叠）。这也是本文档不额外渲染 BackToTop 示例的原因。",
+    "AppShell 在非 fullBleed 页面默认挂载统一的 PageNavDock 胶囊（目录 + 一键到顶/到底），而不再是单独的 BackToTop 圆钮——页面级导航请用 PageNavDock；独立的 BackToTop 保留给 ChatList 等内部滚动容器使用。",
   "demo.docsC.bttBehThreshold":
     "passive window scroll 监听在挂载与滚动时更新内部状态：回顶严格 scrollY > threshold；向下计算 max = scrollHeight - innerHeight 并要求 max > threshold && y < max - threshold。受控 visible 时不注册该监听。",
   "demo.docsC.bttInherit":
@@ -194,7 +194,7 @@ export const zhDocsC = {
   "demo.docsC.bttVarTop":
     'direction="top"（默认）：ChevronUp 图标，非受控可见性条件为 window.scrollY > threshold，默认跳到顶部 0。',
   "demo.docsC.bttWhen":
-    "当长页面需要在滚动一段距离后提供安静的悬浮回顶（或跳到底部）按钮时使用 BackToTop。每个视口最多挂一个——当 AppShell 设置了 backToTopLabel 时它已自动渲染一个（本 Playground 外壳就是如此）。",
+    "独立的 BackToTop 适合放在内部滚动容器里（例如聊天列表配 position='absolute' 与 visible/onJump）。整页导航（目录 + 到顶 + 到底）请挂载一个 PageNavDock——AppShell 已经内置了它。",
   "demo.docsC.bubBehCornerRule":
     '精确的 placement/圆角逻辑（容易误解）：neutral 色调的 cornerClass 在 placement="end" 时为 ml-auto，"start" 时为空——不加 BUBBLE_END/START，因此 neutral 气泡保持左右对称的 rounded-2xl 圆角，placement 只改变水平自动外边距。非 neutral（accent 或 paper）时：end 加 BUBBLE_END（ml-auto rounded-br-md），否则加 BUBBLE_START（rounded-bl-md）。只传 tone="accent" 不会把气泡推到右边——用户气泡要显式传 placement="end"。',
   "demo.docsC.bubBehPureContent":
@@ -524,11 +524,11 @@ export const zhDocsC = {
   "demo.docsC.chassisBehClassOnMain":
     '精确层级：外层固定为 "flex min-h-dvh flex-col bg-bg text-ink"（永不接收 className），<main> 得到 cn("min-w-0 flex-1", className)。跳转链接平时 sr-only，聚焦后变为 fixed left-3 top-3 z-100 琥珀胶囊。',
   "demo.docsC.chassisBehFooterRules":
-    "页脚主体优先级：自定义 footer 通过 children 替换 Footer 内版权 <p>；footerCopyright={null} 且 footer 为空时连 <Footer> 元素一起移除。fullBleed 下无论 backToTopLabel 是什么都不渲染回顶按钮。",
+    "页脚主体优先级：自定义 footer 通过 children 替换 Footer 内版权 <p>；footerCopyright={null} 且 footer 为空时连 <Footer> 元素一起移除。fullBleed 下不渲染 PageNavDock 浮动胶囊。",
   "demo.docsC.chassisBehHeaderFalseMenu":
     "源码边界情况：同时传 header={false} 与 menu 时，两个分支都不会渲染汉堡触发器（内置 NavBar 分支被跳过，自定义头部下方触发条也被 false 跳过），而内部 menuOpen 状态仍存在——这种组合下必须由宿主自定义头部自己提供触发器（或省略 menu）。",
   "demo.docsC.chassisBehNoNestedExamples":
-    "本页刻意不在 Examples 区再挂载额外的 AppShell 示例：外层 Playground 页面本身已经运行在 AppShell 内（带吸顶 SiteNav、地标与 BackToTop），嵌套挂载 AppShell 会产生重复的 main-content 地标、固定铬件和移动抽屉。上方 API 与行为说明已完整给出全部属性契约。",
+    "本页刻意不在 Examples 区再挂载额外的 AppShell 示例：外层 Playground 页面本身已经运行在 AppShell 内（带吸顶 SiteNav、地标与 PageNavDock），嵌套挂载 AppShell 会产生重复的 main-content 地标、固定铬件和移动抽屉。上方 API 与行为说明已完整给出全部属性契约。",
   "demo.docsC.chassisBehSheetDismiss":
     "移动面板行为：useScrollLock(menuOpen) 锁 body 滚动；useOverlayLayer 接管 Escape（escapeEnabled=true、trapFocus=false，只关最顶层）；hashchange 监听在导航时自动关闭；遮罩用 SCRIM 片段（暖色 --scrim-modal 薄纱）并在自身 mousedown 时关闭；内层 <nav> 用 GLASS_STRONG 加 animate-glass-in/out（150ms useExitPresence，退出时 inert）与 max-h calc(100dvh - 3.5rem - safe-area)，正文内部 overflow-y-auto。",
   "demo.docsC.chassisBehThreeIntents":
@@ -548,7 +548,7 @@ export const zhDocsC = {
   "demo.docsC.chassisPropActions":
     "内置 NavBar 右侧操作插槽（主题/语言切换、用户菜单）。设置 menu 时外壳会在该操作区追加自己的汉堡 IconButton。自定义/无头部时忽略。",
   "demo.docsC.chassisPropBackToTopLabel":
-    '仅当 !fullBleed 且解析后的标签非空时渲染 <BackToTop label={resolved} />（true -> t("misc.backToTop")，字符串 -> 该字符串；省略/false/"" -> 不渲染）。使用默认 fixed、threshold=400 的 BackToTop。',
+    '设置内置 PageNavDock 的回顶按钮标签：字符串覆盖 t("misc.backToTop")，true 使用默认文案；未设置 pageNav 时传 false 可关闭整个导航 Dock。',
   "demo.docsC.chassisPropBrand": "内置 NavBar 的左侧品牌区（如 <Wordmark />）。当 header 为 false 或自定义节点时忽略。",
   "demo.docsC.chassisPropCenter":
     "传给内置 NavBar center 属性的中间插槽（默认经 centerClass 在 md 以下隐藏）。自定义/无头部时忽略。",
@@ -563,7 +563,9 @@ export const zhDocsC = {
   "demo.docsC.chassisPropFooterCopyright":
     '精确规则：当且仅当 !fullBleed && (footer != null || footerCopyright !== null) 时渲染 Footer。默认 undefined -> 使用 Footer 默认 "Zhijie Online"；footerCopyright={null} 且不传 footer -> 完全不渲染 <Footer>。',
   "demo.docsC.chassisPropFullBleed":
-    "占满视口画布模式：fullBleed={true} 隐藏页脚与回顶按钮；头部、加载条与跳转链接仍照常渲染。",
+    "占满视口画布模式：fullBleed={true} 隐藏页脚与 PageNavDock 浮动胶囊；头部、加载条与跳转链接仍照常渲染。",
+  "demo.docsC.chassisPropPageNav":
+    "统一悬浮导航胶囊（目录 + 一键到顶/到底收进一个玻璃 Dock）：非 fullBleed 外壳默认开启；传 false 隐藏，或传 PageNavDockProps 对象定制。目录按钮在桌面端一键收起已注册的右侧目录轨，侧栏收起后或 lg 以下改为弹出目录浮层。",
   "demo.docsC.chassisPropHeader":
     "三态属性：undefined/null 渲染内置 NavBar；false 不渲染头部（且即使设置了 menu 也不渲染移动汉堡条）；ReactNode 渲染自定义头部。",
   "demo.docsC.chassisPropLoading": "为 true 时在顶部渲染不定进度 <ProgressBar />（默认 false）。",
@@ -576,15 +578,15 @@ export const zhDocsC = {
   "demo.docsC.chassisPropSkipLabel":
     '跳到正文链接开关：true -> t("misc.skipToContent")；非空字符串 -> 该文案；省略/false/"" -> 不渲染跳转链接（默认关闭，需显式开启）。',
   "demo.docsC.chassisVarChromeLabels":
-    'backToTopLabel 与 skipLabel 接受 true（用包内 i18n 文案）或自定义字符串；省略/false/"" 时不渲染。footerCopyright 在未传 footer 主体时控制版权横带。',
+    "skipLabel 接受 true（用包内 i18n 文案）或自定义字符串（省略/false 不渲染）；backToTopLabel 设置或关闭 Dock 的回顶标签；pageNav 控制统一导航 Dock 的开关与配置。footerCopyright 在未传 footer 主体时控制版权横带。",
   "demo.docsC.chassisVarFullBleed":
-    "fullBleed=true（默认 false）隐藏 Footer 与 BackToTop，适合占满视口的工具画布；头部、加载条与跳转链接仍保留。",
+    "fullBleed=true（默认 false）隐藏 Footer 与 PageNavDock，适合占满视口的工具画布；头部、加载条与跳转链接仍保留。",
   "demo.docsC.chassisVarHeader":
     "header 省略或为 null -> 用 brand/center/centerClass/actions 渲染内置 NavBar；header={false} -> 完全不渲染头部；传自定义节点 -> 渲染它（若同时设置了 menu，还会在其下方渲染一条 lg:hidden 的移动触发条）。",
   "demo.docsC.chassisVarMenu":
     "当 menu 非空时，外壳内部管理 menuOpen 并渲染 lg:hidden 汉堡按钮与玻璃移动导航面板（z-40 低于 NavBar 的 z-50），带滚动锁与 hashchange 自动关闭。",
   "demo.docsC.chassisWhen":
-    "在族应用页面根部挂载一次 AppShell。它负责 min-h-dvh flex 纵列、跳转正文链接（需显式开启）、头部（内置 NavBar/自定义/无头部）、由 menu 驱动的移动导航面板、顶部加载条、<main> 地标、Footer 与 BackToTop。组件页面通常在它内部组合 PageFrame；本页展示三种认可布局意图（Editorial、Showcase、Instrument）。",
+    "在族应用页面根部挂载一次 AppShell。它负责 min-h-dvh flex 纵列、跳转正文链接（需显式开启）、头部（内置 NavBar/自定义/无头部）、由 menu 驱动的移动导航面板、顶部加载条、<main> 地标、Footer 与统一 PageNavDock 导航胶囊。组件页面通常在它内部组合 PageFrame；本页展示三种认可布局意图（Editorial、Showcase、Instrument）。",
   "demo.docsC.chatAttachBehSummary":
     'Playground 中使用的 ChatAttachments 接收 { items; onRemove?; density?: "message" | "composer"（默认 "message"）; className? }（类型从 /chat 导出），items 为空返回 null。composer 密度为紧凑胶囊条；message 密度把图片集中排前面（1 张单栏 aspect-phi、多张两列 aspect-square），非图片随后整行排列。删除按钮先 event.stopPropagation() 再以原数组下标回调 onRemove(item, index)——即使 message 布局把图片重排在前，下标仍是原始位置。ChatAttachment 必填 type（image/video/audio/file）和 name，其余 src/url/thumbnail/meta/onClick/status/progress/error 可选。其规范令牌在 ai/chat-spine 路由，不在本页 DEMO_COMPONENTS。',
   "demo.docsC.chatHeaderBehCanonicalHome":
