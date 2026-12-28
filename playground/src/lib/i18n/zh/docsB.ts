@@ -2104,7 +2104,7 @@ export const zhDocsB = {
   "demo.docsB.sbBehJumpHash":
     '默认 onJump = jumpToSection（src/hooks/animateScroll.ts）：忽略修饰键或非左键点击；目标存在时调用 event.preventDefault()、scrollIntoViewAnimated(target, "start")，然后执行 window.history.replaceState(null, "", "#" + id) 并移动焦点（补 tabIndex=-1 后 focus({ preventScroll: true })）。注意 replaceState 会写入裸 "#id" hash（不触发 hashchange）：在哈希路由 SPA（"#/..."）中建议传自定义 onJump 阻止默认并滚动但不改写路由 hash（Playground 演示用 preventDefault + toast，下方示例用 preventDefault + scrollIntoView）。',
   "demo.docsB.sbBehOverflow":
-    "内部横条布局：MEASURE 的 flex h-11 items-center justify-between gap-4 行；左侧标签 span 为 shrink-0；中间章节条是 flex min-w-0 items-center gap-1 overflow-x-auto，每个 <a> 为 shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-control —— 窄屏手机下章节在条内横向滚动，绝不丢弃也不换行重叠。",
+    "内部横条布局：MEASURE 的 flex h-11 items-center justify-between gap-4 行；左侧标签 span 为 shrink-0；中间章节条是 flex min-w-0 items-center gap-1 overflow-x-auto，每个 <a> 为 shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-control —— 窄屏手机下章节在条内横向滚动，绝不丢弃也不换行重叠。滚动侦测切换激活章节时，章节条会把激活链接重新居中到横条水平中线（直接滚动条内元素，经 animateScroll 并夹取到 [0, scrollWidth - clientWidth]；补间在触摸/滚轮时取消，手动拖动不会被反向拉扯）。",
   "demo.docsB.sbMatSummary":
     "StoryBar 是浮在内容上方的浮动玻璃导航条，使用 GLASS（glass-optics 静态折射 + 背景模糊）配底部细线 —— 属于导航控件材质，内部章节链接本身是安静的哑光文字强调。",
   "demo.docsB.sbMatGlass":

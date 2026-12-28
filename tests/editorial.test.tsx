@@ -207,6 +207,65 @@ describe("editorial atoms & cards", () => {
     expect(screen.getByTestId("gh").tagName.toLowerCase()).toBe("svg");
   });
 
+  it("StoryBar recentres the active section link inside the narrow horizontal row", () => {
+    // Reduced motion makes animateScroll apply its target instantly, so the
+    // recentring offset is assertable without advancing rAF frames.
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === "(prefers-reduced-motion: reduce)",
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+    let rectSpy: ReturnType<typeof vi.spyOn> | null = null;
+    try {
+      const sections = [
+        { id: "sb-s1", no: "01", label: "One" },
+        { id: "sb-s2", no: "02", label: "Two" },
+        { id: "sb-s3", no: "03", label: "Three" },
+      ];
+      // Empty sections first so the row exists before geometry stubbing; the
+      // spy's ids key changes on rerender, which re-runs its effect — all
+      // anchors sit above the reading band (zero rects), so the last wins.
+      const page = (barSections: typeof sections) => (
+        <div>
+          <div id="sb-s1" />
+          <div id="sb-s2" />
+          <div id="sb-s3" />
+          <StoryBar label="CHAPTERS" sections={barSections} />
+        </div>
+      );
+      const { rerender } = render(page([]));
+      const row = screen.getByRole("navigation", { name: "CHAPTERS" }).querySelector(".overflow-x-auto") as HTMLElement;
+      Object.defineProperty(row, "scrollWidth", { configurable: true, value: 800 });
+      Object.defineProperty(row, "clientWidth", { configurable: true, value: 320 });
+      rectSpy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function rectForRecentre(
+        this: HTMLElement,
+      ) {
+        if (this === row) {
+          return new DOMRect(0, 0, 320, 44);
+        }
+        if (this instanceof HTMLAnchorElement) {
+          return new DOMRect(400, 0, 80, 28);
+        }
+        return new DOMRect(0, 0, 0, 0);
+      });
+
+      rerender(page(sections));
+      expect(row.querySelector('a[aria-current="location"]')?.textContent).toContain("Three");
+      // Link centre 440 recentres inside the 320px row: 440 - 160 = 280,
+      // clamped to [0, scrollWidth - clientWidth] = [0, 480].
+      expect(row.scrollLeft).toBe(280);
+    } finally {
+      rectSpy?.mockRestore();
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
   it("renders PrintButton and closes MobileMenu on Escape", () => {
     const onClose = vi.fn();
     render(

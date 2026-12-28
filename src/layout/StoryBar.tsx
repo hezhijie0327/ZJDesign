@@ -1,8 +1,8 @@
 import { Clapperboard } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
-import { jumpToSection } from "../hooks/animateScroll.ts";
+import { animateScroll, jumpToSection } from "../hooks/animateScroll.ts";
 import { useScrollSpy } from "../hooks/useScrollSpy.ts";
 import { cn } from "../styles/cn.ts";
 import { GLASS, MEASURE } from "../styles/fragments.ts";
@@ -27,13 +27,37 @@ export interface StoryBarProps {
 /** Sticky in-flow chapter navigation bar: sits below the top NavBar and
  *  tracks the active section with a rAF-throttled 30%–45% viewport decision
  *  band plus a page-bottom fallback so short trailing sections still
- *  highlight. The section row scrolls horizontally on narrow screens — the
- *  affordance is never dropped (DESIGN.md §8 narrow floor). */
+ *  highlight. The section row scrolls horizontally on narrow screens and
+ *  recentres the active chapter as the spy advances — the affordance is
+ *  never dropped (DESIGN.md §8 narrow floor). */
 export function StoryBar({ sections, label, trailing, onJump, className }: StoryBarProps) {
   const ids = useMemo(() => sections.map((section) => section.id), [sections]);
   const { activeId } = useScrollSpy(ids);
+  const rowRef = useRef<HTMLDivElement>(null);
 
   const handleJump = onJump ?? jumpToSection;
+
+  // Keep the active chapter visible in the horizontally scrolling row on
+  // narrow screens: recentre it whenever the spy promotes another section.
+  // The row itself is scrolled (never `scrollIntoView`, which would walk
+  // vertical page ancestors); `animateScroll` tweens instant scrolls for
+  // mobile webviews that silently drop native smooth scrolling and cancels
+  // on touch/wheel so a manual pan of the row never fights the follow.
+  useEffect(() => {
+    const row = rowRef.current;
+    const link = activeId ? row?.querySelector<HTMLAnchorElement>('a[aria-current="location"]') : null;
+    if (!row || !link) {
+      return;
+    }
+    const rowBox = row.getBoundingClientRect();
+    const linkBox = link.getBoundingClientRect();
+    const delta = linkBox.left + linkBox.width / 2 - (rowBox.left + rowBox.width / 2);
+    const max = row.scrollWidth - row.clientWidth;
+    if (max <= 0 || Math.abs(delta) < 1) {
+      return;
+    }
+    animateScroll(row, { left: Math.max(0, Math.min(max, row.scrollLeft + delta)) });
+  }, [activeId]);
 
   return (
     <nav
@@ -49,7 +73,7 @@ export function StoryBar({ sections, label, trailing, onJump, className }: Story
           <Clapperboard aria-hidden="true" className="size-3.5" />
           {label}
         </span>
-        <div className="flex min-w-0 items-center gap-1 overflow-x-auto">
+        <div className="flex min-w-0 items-center gap-1 overflow-x-auto" ref={rowRef}>
           {sections.map((section) => {
             const active = section.id === activeId;
             return (
