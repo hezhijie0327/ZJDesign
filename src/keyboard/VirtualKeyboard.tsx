@@ -14,16 +14,18 @@ import type { KeycapBoard } from "./Keycap.tsx";
 import { KEYCAP_ACTION, KEYCAP_SHELL, KEYCAP_SPECIAL, Keycap } from "./Keycap.tsx";
 import type { MobileLayer, VKey } from "./layouts.ts";
 import {
-  ARROWS,
-  CONTROL_KEYS,
+  DESKTOP_KEY_GAP,
+  DESKTOP_KEY_HEIGHT,
+  DESKTOP_LAYOUT,
+  DESKTOP_NP_COL_U,
+  DESKTOP_ROW_PITCH,
+  DESKTOP_U_PITCH,
   K,
   MOBILE_BASE,
   MOBILE_FN,
   MOBILE_NUM,
   MOBILE_PAD,
   MOBILE_SYM,
-  NUMPAD,
-  ROWS,
 } from "./layouts.ts";
 import { useModifierLatch } from "./useModifierLatch.ts";
 
@@ -373,61 +375,48 @@ export function VirtualKeyboard({
           </div>
         </div>
       ) : (
-        /* Desktop: opaque recessed matte tray inside the glass chassis gives
-           the outermost keycaps a real bezel margin. */
-        <div className="min-h-0 px-3 pt-1.5 pb-3">
-          <div className="overflow-x-auto rounded-card border border-line bg-surface-2 p-2.5 shadow-pressed">
-            <div className="mx-auto flex w-fit items-start gap-4">
-              {variant !== "numpad" ? (
-                <div className="flex shrink-0 flex-col gap-1.5">
-                  {ROWS.map((row) => (
-                    <div key={row[0]?.code ?? row.length} className="flex w-[34.875rem] gap-1.5">
-                      {row.map((k) => renderKey(k, undefined, false, false, true))}
+        /* Desktop: one unified MX Keys unit grid on a square 46px slot pitch
+           inside an opaque recessed matte tray (scrolls horizontally inside
+           the tray on narrower windows, never overflowing the glass shell). */
+        (() => {
+          const offsetU = variant === "numpad" ? DESKTOP_NP_COL_U[0]! : 0;
+          const rowOffset = variant === "numpad" ? 1 : 0;
+          const items = DESKTOP_LAYOUT.filter((item) =>
+            variant === "numpad" ? item.cluster === "numpad" : variant === "compact" ? item.cluster !== "numpad" : true,
+          )
+            .slice()
+            .sort((a, b) => a.row - b.row || a.u - b.u)
+            .map((item) => {
+              const rs = item.rowSpan ?? 1;
+              return {
+                item,
+                left: (item.u - offsetU) * DESKTOP_U_PITCH,
+                top: (item.row - rowOffset) * DESKTOP_ROW_PITCH,
+                width: item.w * DESKTOP_U_PITCH - DESKTOP_KEY_GAP,
+                height: rs * DESKTOP_KEY_HEIGHT + (rs - 1) * DESKTOP_KEY_GAP,
+              };
+            });
+          const stageWidth = Math.max(...items.map((i) => i.left + i.width));
+          const stageHeight = Math.max(...items.map((i) => i.top + i.height));
+
+          return (
+            <div className="min-h-0 px-3 pt-1.5 pb-3">
+              <div className="overflow-x-auto rounded-card border border-line bg-surface-2 p-2.5 shadow-pressed">
+                <div className="relative mx-auto" style={{ width: stageWidth, height: stageHeight }}>
+                  {items.map(({ item, left, top, width, height }) => (
+                    <div
+                      key={`${item.k.code}-${item.row}-${item.u}`}
+                      className="absolute flex"
+                      style={{ left, top, width, height }}
+                    >
+                      {renderKey(item.k, cn("w-full", item.tallTop && "items-start pt-2.5"), true, true)}
                     </div>
                   ))}
                 </div>
-              ) : null}
-
-              {variant !== "numpad" && (
-                <div className="hidden shrink-0 grid-cols-3 gap-1.5 md:grid" style={{ gridAutoRows: "2.5rem" }}>
-                  {CONTROL_KEYS.map((k) => renderKey(k, "h-10 w-10", false, true))}
-                  {renderKey(ARROWS[0]!, "col-start-2 row-start-5 h-10 w-full", false, true)}
-                  {renderKey(ARROWS[1]!, "col-start-1 row-start-6 h-10 w-full", false, true)}
-                  {renderKey(ARROWS[2]!, "col-start-2 row-start-6 h-10 w-full", false, true)}
-                  {renderKey(ARROWS[3]!, "col-start-3 row-start-6 h-10 w-full", false, true)}
-                </div>
-              )}
-
-              {variant !== "compact" && (
-                <div
-                  className={cn(
-                    "hidden shrink-0 grid-cols-4 gap-1.5 md:grid",
-                    variant === "full" && "md:mt-[2.875rem]",
-                  )}
-                  style={{ gridAutoRows: "2.5rem" }}
-                >
-                  {renderKey(NUMPAD[0]![0]!, "h-10 w-10", false, true)}
-                  {renderKey(NUMPAD[0]![1]!, "h-10 w-10", false, true)}
-                  {renderKey(NUMPAD[0]![2]!, "h-10 w-10", false, true)}
-                  {renderKey(NUMPAD[0]![3]!, "h-10 w-10", false, true)}
-                  {renderKey(NUMPAD[1]![0]!, "h-10 w-10", false, true)}
-                  {renderKey(NUMPAD[1]![1]!, "h-10 w-10", false, true)}
-                  {renderKey(NUMPAD[1]![2]!, "h-10 w-10", false, true)}
-                  {renderKey(NUMPAD[1]![3]!, "row-span-2 w-full", true)}
-                  {renderKey(NUMPAD[2]![0]!, "h-10 w-10", false, true)}
-                  {renderKey(NUMPAD[2]![1]!, "h-10 w-10", false, true)}
-                  {renderKey(NUMPAD[2]![2]!, "h-10 w-10", false, true)}
-                  {renderKey(NUMPAD[3]![0]!, "h-10 w-10", false, true)}
-                  {renderKey(NUMPAD[3]![1]!, "h-10 w-10", false, true)}
-                  {renderKey(NUMPAD[3]![2]!, "h-10 w-10", false, true)}
-                  {renderKey(K("NumpadEnter", "⏎"), "row-span-2 w-full", true)}
-                  {renderKey(NUMPAD[4]![0]!, "col-span-2 h-10 w-full", false, true)}
-                  {renderKey(NUMPAD[4]![1]!, "h-10 w-10", false, true)}
-                </div>
-              )}
+              </div>
             </div>
-          </div>
-        </div>
+          );
+        })()
       )}
     </div>
   );

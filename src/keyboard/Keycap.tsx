@@ -61,6 +61,7 @@ type CapFace =
   | { kind: "pair" }
   | { kind: "dual-mod"; pieces: [PairPiece, PairPiece] }
   | { kind: "word-left"; text: string }
+  | { kind: "word-center"; text: string }
   | { kind: "icon"; Icon: LucideIcon }
   | { kind: "text"; text: string }
   | { kind: "mobile-label" }
@@ -69,27 +70,39 @@ type CapFace =
 function pairPieceEl(piece: PairPiece, key: string) {
   if (piece.kind === "text") {
     return (
-      <span key={key} className="text-xs font-normal leading-none">
+      <span key={key} className="text-micro font-normal leading-none">
         {piece.text}
       </span>
     );
   }
   return (
     <span key={key} className="flex flex-col items-center justify-center gap-0.5">
-      <piece.Icon aria-hidden="true" className="size-3" />
-      <span className="text-xs font-normal leading-none">{piece.text}</span>
+      <piece.Icon aria-hidden="true" className="size-2.5" />
+      <span className="text-micro font-normal leading-none">{piece.text}</span>
     </span>
   );
 }
 
-/** Single desktop keycap text scale (uniform sans family, regular weight):
- *  1–2 glyphs at text-sm, 3–7 char words at text-xs, 8+ char words at
- *  text-micro tracking-tight. */
-function capTextClass(text: string): string {
-  if (text.length <= 2) return "text-sm font-normal leading-none";
-  if (text.length >= 8) return "text-micro font-normal tracking-tight leading-none";
-  return "text-xs font-normal leading-none";
-}
+/** Desktop word-label keys that center a single text-xs word (control keys,
+ *  NumLock, Fn and numpad enter) so all word legends share one size. */
+const WORD_CENTER_CODES = new Set([
+  "Fn",
+  "NumLock",
+  "PrintScreen",
+  "ScrollLock",
+  "Pause",
+  "Insert",
+  "Home",
+  "PageUp",
+  "Delete",
+  "End",
+  "PageDown",
+]);
+
+/** Desktop font scale by key role (never by string length): letters, F-keys
+ *  and numpad labels ride text-sm; every word legend (esc/tab/backspace/enter/
+ *  caps lock/shift/ctrl/control words/fn/numpad enter) rides text-chip (11px),
+ *  one size that fits backspace's 1.6u cap and 1u numpad enter alike. */
 
 const START_PIECE: PairPiece = { kind: "text", text: "start" };
 const OPT_PIECE: PairPiece = { kind: "icon-text", Icon: Option, text: "opt" };
@@ -167,13 +180,22 @@ function capFace(
     return { face: { kind: "word-left", text: "shift" }, ariaLabel: "Shift", primary };
   }
   if (rawKey.code === "Backspace") {
-    return { face: { kind: "word-left", text: "backspace" }, ariaLabel: "Backspace", primary };
+    // MX Keys centers `backspace` on its cap; left-aligning the wide word leaves
+    // a wide left gap and crowds the right lip.
+    return { face: { kind: "word-center", text: "backspace" }, ariaLabel: "Backspace", primary };
   }
-  if (rawKey.code === "Enter" || rawKey.code === "NumpadEnter") {
+  if (rawKey.code === "NumpadEnter") {
+    return { face: { kind: "word-center", text: "enter" }, ariaLabel: "Enter", primary };
+  }
+  if (rawKey.code === "Enter") {
     return { face: { kind: "word-left", text: "enter" }, ariaLabel: "Enter", primary };
   }
   if (/^Key[A-Z]$/.test(rawKey.code)) {
     return { face: { kind: "text", text: key.label.toUpperCase() }, ariaLabel: baseAria, primary };
+  }
+  if (/^F(?:[1-9]|1[0-2])$/.test(rawKey.code)) {
+    // F1–F12 share the exact text-sm legend face of A–Z (F10–F12 never shrink).
+    return { face: { kind: "text", text: primary }, ariaLabel: baseAria, primary };
   }
 
   // Dual-zone MX Keys modifier caps — active OS zone first.
@@ -200,6 +222,9 @@ function capFace(
   }
   if (rawKey.code === "ControlLeft") {
     return { face: { kind: "word-left", text: "ctrl" }, ariaLabel: "Ctrl", primary };
+  }
+  if (WORD_CENTER_CODES.has(rawKey.code)) {
+    return { face: { kind: "word-center", text: key.label }, ariaLabel: baseAria, primary };
   }
 
   if (key.icon) return { face: { kind: "icon", Icon: key.icon }, ariaLabel: baseAria, primary };
@@ -316,13 +341,15 @@ export function Keycap({
           </span>
         </>
       ) : face.kind === "dual-mod" ? (
-        <span className="flex items-center justify-center gap-1.5">
+        <span className="flex items-center justify-center gap-1">
           {pairPieceEl(face.pieces[0], "a")}
           <span aria-hidden="true" className="h-5 w-px bg-current/30" />
           {pairPieceEl(face.pieces[1], "b")}
         </span>
-      ) : face.kind === "word-left" || face.kind === "text" ? (
-        <span className={capTextClass(face.text)}>{face.text}</span>
+      ) : face.kind === "word-left" || face.kind === "word-center" ? (
+        <span className="text-chip font-normal leading-none">{face.text}</span>
+      ) : face.kind === "text" ? (
+        <span className="text-sm font-normal leading-none">{face.text}</span>
       ) : face.kind === "icon" ? (
         <face.Icon aria-hidden="true" className={isMobile ? "size-4.5" : "size-4"} />
       ) : face.kind === "mobile-label" ? (
@@ -330,7 +357,7 @@ export function Keycap({
           {legend ? primary : upperActive && /^[a-z]$/.test(key.label) ? key.label.toUpperCase() : key.label}
         </span>
       ) : key.label === "" ? null : (
-        <span className={capTextClass(primary)}>{primary}</span>
+        <span className="text-sm font-normal leading-none">{primary}</span>
       )}
     </button>
   );

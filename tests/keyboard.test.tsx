@@ -35,11 +35,11 @@ describe("VirtualKeyboard", () => {
 
     // full: a main-block key and a numpad key both exist
     expect(screen.getByRole("button", { name: "q" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Num" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "num" })).toBeTruthy();
 
     rerender(<VirtualKeyboard onReport={onReport} variant="numpad" />);
     expect(screen.queryByRole("button", { name: "q" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Num" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "num" })).toBeTruthy();
   });
 
   it.each<[VirtualKeyboardVariant]>([["full"], ["compact"], ["numpad"]])(
@@ -111,6 +111,131 @@ describe("VirtualKeyboard", () => {
     expect(screen.getByRole("button", { name: "q" }).textContent).toBe("Q");
   });
 
+  it("unifies desktop font sizes by key role (F-keys match A–Z, all word legends match enter/backspace)", () => {
+    render(<VirtualKeyboard mobile={false} isMac onReport={vi.fn()} />);
+    const spanClass = (btn: HTMLElement) => {
+      const span = btn.querySelector(":scope > span");
+      expect(span).not.toBeNull();
+      return span!.className;
+    };
+
+    // F1–F12 use the exact same text-sm face as A–Z letters (including F10–F12).
+    const letterClass = spanClass(screen.getByRole("button", { name: "q" }));
+    expect(letterClass).toContain("text-sm");
+    for (let f = 1; f <= 12; f++) {
+      expect(spanClass(screen.getByRole("button", { name: `F${f}` }))).toBe(letterClass);
+    }
+
+    // enter (main and numpad), backspace, caps lock, esc, tab, shift and control words all share text-chip.
+    const backspaceBtn = screen.getByRole("button", { name: "Backspace" });
+    const backspaceClass = spanClass(backspaceBtn);
+    expect(backspaceClass).toContain("text-chip");
+    // MX Keys centers `backspace` horizontally on its cap (never left-aligned cramping the right lip).
+    expect(backspaceBtn.className).not.toContain("justify-start");
+    expect(backspaceBtn.className).toContain("justify-center");
+    for (const enter of screen.getAllByRole("button", { name: "Enter" })) {
+      expect(spanClass(enter)).toBe(backspaceClass);
+    }
+    for (const label of ["esc", "tab", "Caps", "Shift", "ctrl", "prtsc", "home", "num", "fn"]) {
+      for (const b of screen.queryAllByRole("button", { name: label })) {
+        expect(spanClass(b)).toBe(backspaceClass);
+      }
+    }
+  });
+
+  it("lays out desktop main block and numpad on one shared MX Keys unit grid", () => {
+    render(<VirtualKeyboard mobile={false} isMac onReport={vi.fn()} />);
+    const boxOf = (btn: HTMLElement) => {
+      const box = btn.parentElement as HTMLElement;
+      const left = Number.parseFloat(box.style.left);
+      const top = Number.parseFloat(box.style.top);
+      const width = Number.parseFloat(box.style.width);
+      const height = Number.parseFloat(box.style.height);
+      return { left, top, width, height, right: left + width };
+    };
+    const allGeo = (label: string) =>
+      screen
+        .getAllByRole("button", { name: label })
+        .map(boxOf)
+        .sort((a, b) => a.top - b.top || a.left - b.left);
+
+    // Square 40px 1u letter caps (never squished portrait keys).
+    for (const label of ["q", "w", "a", "s", "z", "x"]) {
+      const g = allGeo(label)[0]!;
+      expect(g.width).toBeCloseTo(40, 5);
+      expect(g.height).toBeCloseTo(40, 5);
+    }
+
+    // Control and NumLock legends print lowercase words on desktop.
+    for (const label of ["prtsc", "scrlk", "pause", "ins", "home", "pgup", "del", "end", "pgdn", "num"]) {
+      expect(screen.getByRole("button", { name: label }).textContent).toBe(label);
+    }
+
+    // Exact MX Keys / ANSI left stagger and backspace slot from `` ` `` left slot.
+    const grave = allGeo("`")[0]!;
+    expect(allGeo("q")[0]!.left - grave.left).toBeCloseTo(1.5 * 46, 5);
+    expect(allGeo("a")[0]!.left - grave.left).toBeCloseTo(1.75 * 46, 5);
+    expect(allGeo("z")[0]!.left - grave.left).toBeCloseTo(2.25 * 46, 5);
+    const backspace = allGeo("Backspace")[0]!;
+    expect(backspace.left - grave.left).toBeCloseTo(13 * 46, 5);
+
+    // backspace, \\, main enter and right shift share one main-block right edge.
+    const mainEnter = screen
+      .getAllByRole("button", { name: "Enter" })
+      .map(boxOf)
+      .sort((a, b) => a.top - b.top)[0]!;
+    expect(allGeo("\\")[0]!.right).toBeCloseTo(backspace.right, 5);
+    expect(mainEnter.right).toBeCloseTo(backspace.right, 5);
+    const shifts = screen.getAllByRole("button", { name: "Shift" }).map(boxOf);
+    expect(shifts[1]!.right).toBeCloseTo(backspace.right, 5);
+
+    // Bottom row asymmetric MX Keys positions: opt|start at 1.5u, Space left aligned with C (4.3u).
+    const optLeft = screen.getAllByRole("button", { name: "⌥ Opt" }).map(boxOf)[0]!;
+    expect(optLeft.left - grave.left).toBeCloseTo(1.5 * 46, 5);
+    const space = allGeo("Space")[0]!;
+    expect(space.left - grave.left).toBeCloseTo(4.3 * 46, 5);
+
+    // fn sits between right cmd|alt and right opt|ctrl on the bottom row.
+    const fn = boxOf(screen.getByRole("button", { name: "fn" }));
+    expect(fn.top).toBeCloseTo(space.top, 5);
+    const opts = screen
+      .getAllByRole("button", { name: "⌥ Opt" })
+      .map(boxOf)
+      .sort((a, b) => a.left - b.left);
+    const cmds = screen
+      .getAllByRole("button", { name: "⌘ Cmd" })
+      .map(boxOf)
+      .sort((a, b) => a.left - b.left);
+    expect(fn.left).toBeGreaterThan(cmds[1]!.left);
+    expect(fn.left).toBeLessThan(opts[1]!.left);
+
+    // Main-block right edge is one straight line including bottom opt|ctrl;
+    // nav/arrow left edges (prtsc/ins/del/←) share one straight column line.
+    expect(opts[1]!.right).toBeCloseTo(backspace.right, 5);
+    const navLeft = allGeo("prtsc")[0]!.left;
+    expect(allGeo("ins")[0]!.left).toBeCloseTo(navLeft, 5);
+    expect(allGeo("del")[0]!.left).toBeCloseTo(navLeft, 5);
+    expect(allGeo("←")[0]!.left).toBeCloseTo(navLeft, 5);
+
+    // Numpad: shared 4-column grid aligned with main rows; + and enter span 2 rows, 0 spans 2 cols.
+    const num = boxOf(screen.getByRole("button", { name: "num" }));
+    expect(num.top).toBeCloseTo(grave.top, 5);
+    for (const label of ["7", "4", "1"]) {
+      const numpadDigit = allGeo(label)[1]!; // second is numpad (lower row than top digit row)
+      expect(numpadDigit.left).toBeCloseTo(num.left, 5);
+    }
+    const plus = boxOf(screen.getByRole("button", { name: "+" }));
+    const npEnter = screen.getAllByRole("button", { name: "Enter" }).map(boxOf)[1]!;
+    expect(npEnter.left).toBeCloseTo(plus.left, 5);
+    expect(npEnter.height).toBeCloseTo(86, 5);
+    expect(npEnter.top).toBeCloseTo(allGeo("1")[1]!.top, 5);
+    const npZero = allGeo("0")[1]!;
+    const npDot = allGeo(".")[1]!;
+    expect(npZero.left).toBeCloseTo(num.left, 5);
+    expect(npDot.left).toBeCloseTo(npZero.right + 6, 5);
+    expect(npZero.right).toBeCloseTo(npDot.left - 6, 5);
+  });
+
   it("uses the provided labels for the title and close affordance", () => {
     render(<VirtualKeyboard onReport={vi.fn()} labels={{ title: "Clavier", close: "Fermer" }} onClose={vi.fn()} />);
     expect(screen.getByRole("group", { name: "Clavier" })).toBeTruthy();
@@ -122,7 +247,7 @@ describe("VirtualKeyboard", () => {
     try {
       render(<VirtualKeyboard onReport={vi.fn()} />);
       expect(screen.getByRole("button", { name: "123" })).toBeTruthy();
-      expect(screen.queryByRole("button", { name: "Num" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "num" })).toBeNull();
     } finally {
       restore();
     }

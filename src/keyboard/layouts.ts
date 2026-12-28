@@ -26,9 +26,14 @@ export const K = (code: string, label?: string, width?: number, shift?: string):
   shift,
 });
 
+/** MX Keys for Mac main-block slot widths (in 1u slot units, measured from the
+ *  physical keyboard): esc 1.75u, tab 1.5u, caps lock 1.75u, left shift 2.25u;
+ *  backspace 1.6u, \\ 1.1u, enter 1.85u, right shift 2.35u and bottom right
+ *  opt|ctrl 1.3u all land on one shared main-block right edge at 14.6u. Bottom
+ *  row carries MX Keys' asymmetric modifier widths plus the fn key before it. */
 export const ROWS: VKey[][] = [
   [
-    K("Escape", "Esc"),
+    K("Escape", "Esc", 1.75),
     K("F1"),
     K("F2"),
     K("F3"),
@@ -56,7 +61,7 @@ export const ROWS: VKey[][] = [
     K("Digit0", "0", undefined, ")"),
     K("Minus", "-", undefined, "_"),
     K("Equal", "=", undefined, "+"),
-    K("Backspace", "⌫", 2),
+    K("Backspace", "⌫", 1.6),
   ],
   [
     K("Tab", "Tab", 1.5),
@@ -72,10 +77,10 @@ export const ROWS: VKey[][] = [
     K("KeyP", "p"),
     K("BracketLeft", "[", undefined, "{"),
     K("BracketRight", "]", undefined, "}"),
-    K("Backslash", "\\", 1.5, "|"),
+    K("Backslash", "\\", 1.1, "|"),
   ],
   [
-    K("CapsLock", "Caps", 1.8),
+    K("CapsLock", "Caps", 1.75),
     K("KeyA", "a"),
     K("KeyS", "s"),
     K("KeyD", "d"),
@@ -87,10 +92,10 @@ export const ROWS: VKey[][] = [
     K("KeyL", "l"),
     K("Semicolon", ";", undefined, ":"),
     K("Quote", "'", undefined, '"'),
-    K("Enter", "⏎", 2.2),
+    K("Enter", "⏎", 1.85),
   ],
   [
-    K("ShiftLeft", "Shift", 2.3),
+    K("ShiftLeft", "Shift", 2.25),
     K("KeyZ", "z"),
     K("KeyX", "x"),
     K("KeyC", "c"),
@@ -101,33 +106,35 @@ export const ROWS: VKey[][] = [
     K("Comma", ",", undefined, "<"),
     K("Period", ".", undefined, ">"),
     K("Slash", "/", undefined, "?"),
-    K("ShiftRight", "Shift", 2.3),
+    K("ShiftRight", "Shift", 2.35),
   ],
   [
-    // Left of Space is PC 104-key order (Ctrl Win Alt); on a macOS target the
-    // inner pair swaps (macModifierOrder) and it reads Ctrl ⌥ ⌘. Right of
-    // Space copies the MX Keys asymmetry minus its fn key (HID cannot inject
-    // fn and a dead keycap teaches nothing): alt/cmd, ctrl/opt, no Win on the
-    // right — Space absorbs the spare width.
-    K("ControlLeft", "Ctrl", 1.9),
-    K("MetaLeft", "Win", 1.9),
-    K("AltLeft", "Alt", 1.9),
-    K("Space", "", 5.5),
-    K("AltRight", "Alt", 1.9),
-    K("ControlRight", "Ctrl", 1.9),
+    // Left of Space physical positions are Ctrl / Win / Alt (MX Keys `ctrl`,
+    // `opt | start`, `cmd | alt` on Mac via macModifierOrder). Right of Space is
+    // MX Keys' three-key group: alt/cmd (AltRight), fn, opt/ctrl (ControlRight).
+    // `fn` anchors the MX Keys bottom-row geometry; boot-protocol HID reports
+    // have no fn usage so KeyboardReport emits no keycode byte for it.
+    K("ControlLeft", "Ctrl", 1.5),
+    K("MetaLeft", "Win", 1.35),
+    K("AltLeft", "Alt", 1.45),
+    K("Space", "", 6.2),
+    K("AltRight", "Alt", 1.4),
+    K("Fn", "fn", 1.4),
+    K("ControlRight", "Ctrl", 1.3),
   ],
 ];
 
+/** Desktop control legends use lowercase words to match esc/tab/caps lock/fn. */
 export const CONTROL_KEYS: VKey[] = [
-  K("PrintScreen", "PrtSc"),
-  K("ScrollLock", "ScrLk"),
-  K("Pause", "Pause"),
-  K("Insert", "Ins"),
-  K("Home", "Home"),
-  K("PageUp", "PgUp"),
-  K("Delete", "Del"),
-  K("End", "End"),
-  K("PageDown", "PgDn"),
+  K("PrintScreen", "prtsc"),
+  K("ScrollLock", "scrlk"),
+  K("Pause", "pause"),
+  K("Insert", "ins"),
+  K("Home", "home"),
+  K("PageUp", "pgup"),
+  K("Delete", "del"),
+  K("End", "end"),
+  K("PageDown", "pgdn"),
 ];
 
 export const ARROWS: VKey[] = [K("ArrowUp", "↑"), K("ArrowLeft", "←"), K("ArrowDown", "↓"), K("ArrowRight", "→")];
@@ -177,11 +184,156 @@ export function macModifierOrder(key: VKey, mac: boolean): VKey {
 
 /** Full numpad cluster: 4-column grid, + and ⏎ span two rows, 0 spans two columns. */
 export const NUMPAD: VKey[][] = [
-  [K("NumLock", "Num"), K("NumpadDivide", "/"), K("NumpadMultiply", "*"), K("NumpadSubtract", "-")],
+  [K("NumLock", "num"), K("NumpadDivide", "/"), K("NumpadMultiply", "*"), K("NumpadSubtract", "-")],
   [K("Numpad7", "7"), K("Numpad8", "8"), K("Numpad9", "9"), K("NumpadAdd", "+")],
   [K("Numpad4", "4"), K("Numpad5", "5"), K("Numpad6", "6")],
   [K("Numpad1", "1"), K("Numpad2", "2"), K("Numpad3", "3")],
-  [K("Numpad0", "0", 2.1), K("NumpadDecimal", ".")],
+  [K("Numpad0", "0", 1.94), K("NumpadDecimal", ".")],
+];
+
+/* ── Unified desktop key field (internal to VirtualKeyboard, not in the public
+ *  ./keyboard barrel). Every keycap sits on ONE shared square-pitch grid instead
+ *  of independent flex rows / grids, so cross-cluster columns (backspace vs
+ *  numpad, arrows vs nav, space vs letter stagger) line up like MX Keys. */
+
+/** Horizontal and vertical slot pitch in px: 40px cap + 6px gap → 40×40px 1u caps. */
+export const DESKTOP_U_PITCH = 46;
+export const DESKTOP_ROW_PITCH = 46;
+export const DESKTOP_KEY_GAP = 6;
+export const DESKTOP_KEY_HEIGHT = 40;
+
+export interface DesktopPlacement {
+  k: VKey;
+  /** Slot start in main-block 1u units from main-block left. */
+  u: number;
+  /** Slot width in units (rendered cap width = w * U_PITCH - KEY_GAP). */
+  w: number;
+  /** Grid row index 0..5 (0 = function row, 1 = number row, …, 5 = bottom row). */
+  row: number;
+  rowSpan?: number;
+  tallTop?: boolean;
+  cluster: "main" | "nav" | "numpad";
+}
+
+/** Nav / arrow 3-column slot starts and column slot width (measured from MX Keys). */
+export const DESKTOP_NAV_COL_U: readonly number[] = [14.85, 15.82, 16.79];
+export const DESKTOP_NAV_COL_W = 0.97;
+/** Numpad 4-column slot starts and column slot width. */
+export const DESKTOP_NP_COL_U: readonly number[] = [17.9, 18.87, 19.84, 20.81];
+export const DESKTOP_NP_COL_W = 0.97;
+
+function mainRowPlacements(keys: VKey[], row: number): DesktopPlacement[] {
+  let u = 0;
+  return keys.map((k) => {
+    const w = k.width ?? 1;
+    const placement: DesktopPlacement = { k, u, w, row, cluster: "main" };
+    u += w;
+    return placement;
+  });
+}
+
+const controlAt = (index: number): VKey => CONTROL_KEYS[index]!;
+const numpadAt = (row: number, col: number): VKey => NUMPAD[row]![col]!;
+const arrowAt = (index: number): VKey => ARROWS[index]!;
+
+export const DESKTOP_LAYOUT: DesktopPlacement[] = [
+  ...ROWS.flatMap((keys, row) => mainRowPlacements(keys, row)),
+  // Top of nav 3-column block (above Ins / Home / PgUp).
+  ...[0, 1, 2].map(
+    (c): DesktopPlacement => ({
+      k: controlAt(c),
+      u: DESKTOP_NAV_COL_U[c]!,
+      w: DESKTOP_NAV_COL_W,
+      row: 0,
+      cluster: "nav",
+    }),
+  ),
+  ...[3, 4, 5].map(
+    (i): DesktopPlacement => ({
+      k: controlAt(i),
+      u: DESKTOP_NAV_COL_U[(i - 3) % 3]!,
+      w: DESKTOP_NAV_COL_W,
+      row: 1,
+      cluster: "nav",
+    }),
+  ),
+  ...[6, 7, 8].map(
+    (i): DesktopPlacement => ({
+      k: controlAt(i),
+      u: DESKTOP_NAV_COL_U[(i - 6) % 3]!,
+      w: DESKTOP_NAV_COL_W,
+      row: 2,
+      cluster: "nav",
+    }),
+  ),
+  // Inverted-T arrows: ↑ directly above ↓ in column 2, ← ↓ → on bottom row.
+  { k: arrowAt(0), u: DESKTOP_NAV_COL_U[1]!, w: DESKTOP_NAV_COL_W, row: 4, cluster: "nav" },
+  { k: arrowAt(1), u: DESKTOP_NAV_COL_U[0]!, w: DESKTOP_NAV_COL_W, row: 5, cluster: "nav" },
+  { k: arrowAt(2), u: DESKTOP_NAV_COL_U[1]!, w: DESKTOP_NAV_COL_W, row: 5, cluster: "nav" },
+  { k: arrowAt(3), u: DESKTOP_NAV_COL_U[2]!, w: DESKTOP_NAV_COL_W, row: 5, cluster: "nav" },
+  // Numpad 4 columns on rows 1..5; + and numpad enter span two rows, 0 spans two columns.
+  ...[0, 1, 2, 3].map(
+    (c): DesktopPlacement => ({
+      k: numpadAt(0, c),
+      u: DESKTOP_NP_COL_U[c]!,
+      w: DESKTOP_NP_COL_W,
+      row: 1,
+      cluster: "numpad",
+    }),
+  ),
+  ...[0, 1, 2].map(
+    (c): DesktopPlacement => ({
+      k: numpadAt(1, c),
+      u: DESKTOP_NP_COL_U[c]!,
+      w: DESKTOP_NP_COL_W,
+      row: 2,
+      cluster: "numpad",
+    }),
+  ),
+  {
+    k: numpadAt(1, 3),
+    u: DESKTOP_NP_COL_U[3]!,
+    w: DESKTOP_NP_COL_W,
+    row: 2,
+    rowSpan: 2,
+    tallTop: true,
+    cluster: "numpad",
+  },
+  ...[0, 1, 2].map(
+    (c): DesktopPlacement => ({
+      k: numpadAt(2, c),
+      u: DESKTOP_NP_COL_U[c]!,
+      w: DESKTOP_NP_COL_W,
+      row: 3,
+      cluster: "numpad",
+    }),
+  ),
+  ...[0, 1, 2].map(
+    (c): DesktopPlacement => ({
+      k: numpadAt(3, c),
+      u: DESKTOP_NP_COL_U[c]!,
+      w: DESKTOP_NP_COL_W,
+      row: 4,
+      cluster: "numpad",
+    }),
+  ),
+  {
+    k: K("NumpadEnter", "⏎"),
+    u: DESKTOP_NP_COL_U[3]!,
+    w: DESKTOP_NP_COL_W,
+    row: 4,
+    rowSpan: 2,
+    tallTop: true,
+    cluster: "numpad",
+  },
+  {
+    k: numpadAt(4, 0),
+    u: DESKTOP_NP_COL_U[0]!,
+    w: DESKTOP_NP_COL_W * 2,
+    row: 5,
+    cluster: "numpad",
+  },
+  { k: numpadAt(4, 1), u: DESKTOP_NP_COL_U[2]!, w: DESKTOP_NP_COL_W, row: 5, cluster: "numpad" },
 ];
 
 /* ── Mobile layers (iOS idiom): staggered letter rows, a numbers layer with
