@@ -1,4 +1,5 @@
 import { BareLink, Button, IconButton, Input, Kbd } from "@hezhijie0327/zjdesign";
+import { useIsMac } from "@hezhijie0327/zjdesign/hooks";
 import { cn, EYEBROW, META } from "@hezhijie0327/zjdesign/styles";
 import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Home, type LucideIcon, RotateCcw, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -96,6 +97,7 @@ function activeCategoryKey(role: NavRole, currentRoute: string | null): string |
 
 export function SidebarNav({ currentRoute, variant, onNavigate }: SidebarNavProps) {
   const { t } = useT();
+  const isMac = useIsMac();
   const [query, setQuery] = useState("");
   const role: NavRole = currentRoute ? getRouteNavRole(currentRoute) : "component";
   const sections = DOMAIN_SECTIONS[role];
@@ -344,7 +346,10 @@ export function SidebarNav({ currentRoute, variant, onNavigate }: SidebarNavProp
         <ul className="space-y-1.5 font-mono text-xs text-ink-3">
           <li className="flex items-center justify-between">
             <span>{t("shortcuts.search")}</span>
-            <Kbd>Ctrl K</Kbd>
+            <span className="flex items-center gap-1">
+              <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
+              <Kbd>K</Kbd>
+            </span>
           </li>
           <li className="flex items-center justify-between">
             <span>{t("shortcuts.theme")}</span>

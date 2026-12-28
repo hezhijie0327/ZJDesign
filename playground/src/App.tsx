@@ -19,7 +19,7 @@ import {
   ThemeToggle,
 } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
-import { type ThemeStyle, usePointerSheen, useTheme } from "@hezhijie0327/zjdesign/hooks";
+import { type ThemeStyle, useIsMac, usePointerSheen, useTheme } from "@hezhijie0327/zjdesign/hooks";
 import { AppShell, PageFrame } from "@hezhijie0327/zjdesign/layout";
 import { CARD, CHIP, cn, EYEBROW, META, SEARCH_TRIGGER } from "@hezhijie0327/zjdesign/styles";
 import { ChevronRight, ListTree, RotateCcw, Search } from "lucide-react";
@@ -50,8 +50,6 @@ import {
 import { SidebarNav } from "./SidebarNav.tsx";
 
 const LazyCommandPalette = lazy(() => import("@hezhijie0327/zjdesign").then((m) => ({ default: m.CommandPalette })));
-
-const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 function tokenDisplayName(token: string): string {
   const at = token.indexOf(":");
@@ -199,6 +197,7 @@ export function App() {
   const { style: themeStyle, setStyle: setThemeStyle, cycle: themeCycle } = useTheme();
   const searchSheen = usePointerSheen<HTMLButtonElement>();
   const route = useHashRoute();
+  const isMac = useIsMac();
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchMounted, setSearchMounted] = useState(false);
@@ -425,7 +424,7 @@ export function App() {
                   className="hidden items-center gap-1 pointer-fine:xl:inline-flex"
                   data-shortcut-hint=""
                 >
-                  <Kbd>{IS_MAC ? "⌘" : "Ctrl"}</Kbd>
+                  <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
                   <Kbd>K</Kbd>
                 </span>
               </Button>
@@ -669,7 +668,7 @@ export function App() {
             key: "k",
             mod: "meta",
             allowInInput: true,
-            display: IS_MAC ? ["⌘", "K"] : ["Ctrl", "K"],
+            display: isMac ? ["⌘", "K"] : ["Ctrl", "K"],
             label: t("shortcuts.search"),
             onFire: () => setSearchOpen((open) => !open),
           },

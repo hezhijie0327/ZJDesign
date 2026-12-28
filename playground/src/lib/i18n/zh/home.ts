@@ -41,7 +41,7 @@ export const zhHome = {
   "landing.heroLead":
     "家族产品共用的同一套版本化设计系统——令牌、φ 几何、纸张材质、内置多语言与全部组件，一处定义，处处同源，实时可读可验。",
   "landing.ctaDirectory": "浏览组件",
-  "landing.ctaSearch": "快速跳转（⌘K）",
+  "landing.ctaSearch": "快速跳转",
   "landing.ctaI18n": "进入 i18n 实验室",
   "landing.themeLabel": "色板档位",
   "landing.langLabel": "界面语言",

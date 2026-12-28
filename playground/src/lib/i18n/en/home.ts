@@ -43,7 +43,7 @@ export const enHome = {
   "landing.heroLead":
     "One versioned design system for the whole product family — tokens, φ geometry, paper materials, built-in i18n and every component, defined once and shared everywhere.",
   "landing.ctaDirectory": "Explore components",
-  "landing.ctaSearch": "Quick jump (⌘K)",
+  "landing.ctaSearch": "Quick jump",
   "landing.ctaI18n": "Open the i18n lab",
   "landing.themeLabel": "Palette",
   "landing.langLabel": "Language",

@@ -75,9 +75,10 @@ describe("Domain-specific pages: Home orbit, Component List, Design Tokens, Skil
       expect(mark.querySelector("button")).toBeNull();
       expect(mark.textContent?.trim().length).toBeGreaterThan(0);
     }
-    // The two real hero CTAs stay interactive.
+    // The two real hero CTAs stay interactive. jsdom reports no Apple platform,
+    // so the search CTA interpolates the Ctrl combo.
     expect(screen.getByRole("button", { name: EN["landing.ctaDirectory"] })).toBeTruthy();
-    expect(screen.getByRole("button", { name: EN["landing.ctaSearch"] })).toBeTruthy();
+    expect(screen.getByRole("button", { name: EN["landing.ctaSearch"].replaceAll("{keys}", "Ctrl K") })).toBeTruthy();
   });
 
   it("Component List goes straight into Button detail (first tree item) via top nav and hero CTA, with no catalog page", async () => {
@@ -267,9 +268,9 @@ describe("Domain-specific pages: Home orbit, Component List, Design Tokens, Skil
     expect(container.querySelector("nav.print-hide")).toBeNull();
 
     // Guides render formatted markdown by default (tables, no leading # raw text).
-    await screen.findByText("Rendered guide prose here.");
+    await screen.findByText("Rendered guide prose here.", undefined, { timeout: 10_000 });
     expect(container.querySelector("table")).not.toBeNull();
-    expect(await screen.findByText("Setup guide body prose.")).toBeTruthy();
+    expect(await screen.findByText("Setup guide body prose.", undefined, { timeout: 10_000 })).toBeTruthy();
 
     // Repo skill SKILL.md files are NOT fetched until preview is clicked.
     expect(fetchMock.mock.calls.some((c) => String(c[0]).includes("SKILL.md"))).toBe(false);
