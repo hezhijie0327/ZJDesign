@@ -1161,7 +1161,7 @@ export const zhDocsC = {
   "demo.docsC.lbDirectVarShell":
     "受控 open + 调用方提供 children + 必填 label。透明原生 <dialog> 舞台配 --scrim 背景，仅带一个全屏玻璃按钮，不内置关闭 X 或图片工具栏——面板与关闭 UI 由调用方渲染。",
   "demo.docsC.lbDirectVarViewer":
-    "自带计数器、缩放、全屏、上一张/下一张与关闭按钮的画廊对话框。省略 open 为挂载驱动（淡出后回调关闭），传 open 则为受控关闭。",
+    "自带计数器、缩放、下载（img/svg）、放大后拖拽平移、全屏、上一张/下一张与关闭按钮的画廊对话框。省略 open 为挂载驱动（淡出后回调关闭），传 open 则为受控关闭。",
   "demo.docsC.lbDirectWhen":
     "本页对比三种容易混淆的灯箱界面。下方 API 记录 LightboxViewer；行为说明同时覆盖 Lightbox（受控外壳）与 results 域 ImageLightbox（搜索桌面查看器）。",
   "demo.docsC.lbRootBehExclusions":
@@ -1189,12 +1189,12 @@ export const zhDocsC = {
     "通过 cn(className) 合并到包装 div（该 div 无其他默认类），因此 grid 或 flex gap 等布局类可直接写在这里。",
   "demo.docsC.lbRootPropFigures": "默认 true。为 true 时 img 和 [data-zjs-figure] 都会参与；为 false 时只匹配 img。",
   "demo.docsC.lbRootPropLabels":
-    "直接作为 LightboxViewer 的 labels 属性传入（键含 close、zoomIn、zoomOut、prev、next、zoomReset、fullscreen、exitFullscreen）。LightboxRoot 没有 label 属性——每张图的 alt 会成为对应幻灯片 dialog 的 aria-label。",
+    "直接作为 LightboxViewer 的 labels 属性传入（键含 close、zoomIn、zoomOut、prev、next、zoomReset、download、fullscreen、exitFullscreen）。LightboxRoot 没有 label 属性——每张图的 alt 会成为对应幻灯片 dialog 的 aria-label。",
   "demo.docsC.lbRootVarFigures":
     '默认选择器为 "img, [data-zjs-figure]"：位图图片和含 SVG 的图块一起按 DOM 顺序进入同一画廊。',
   "demo.docsC.lbRootVarImgsOnly": '将选择器收窄为 "img"——忽略 [data-zjs-figure] SVG 图块，让它们保留自身点击行为。',
   "demo.docsC.lbRootVarLabels":
-    "可选 LightboxLabels 对象，原样转发给内部 LightboxViewer（8 个键均可选，缺省回退到包内 i18n 目录）。",
+    "可选 LightboxLabels 对象，原样转发给内部 LightboxViewer（9 个键均可选，缺省回退到包内 i18n 目录）。",
   "demo.docsC.lbRootWhen":
     "当需要把现有静态文章、Markdown 正文或画廊区块直接变成可点击放大的 LightboxViewer 画廊，而不想逐张图片绑定按钮和状态时使用 LightboxRoot。它在一个普通包装 div 上挂单个 click 委托监听，从内部匹配的图片/图块收集项目并挂载 LightboxViewer。若缩略图必须优先支持键盘激活，请用真实按钮显式打开 LightboxViewer（见相关组件）。",
   "demo.docsC.lbShellBehNoCloseChrome":
@@ -1207,13 +1207,13 @@ export const zhDocsC = {
   "demo.docsC.lbViewerBehControlledVsMount":
     "两种模式不要混用：挂载驱动在 onClose（退出完成后到达）里执行 setIndex(null)；受控 open 模式在 onClose（立即到达）里执行 setOpen(false)。因每次会话关闭回调去重，同时按 Escape 和点 X 也不会重复触发 onClose。",
   "demo.docsC.lbViewerBehModelItem":
-    'kind: "model" 在 bg-surface-2/40 底上渲染 <ModelViewer autoLoad lightbox={false}> 并隐藏缩放按钮、忽略缩放快捷键。仅当 items.length > 1 时 ArrowLeft/ArrowRight 才翻页。format（"glb"|"gltf"|"stl"|"obj"）会转发；当前实现不会把可选 poster 字段转发给 ModelViewer。',
+    'kind: "model" 在 bg-surface-2/40 底上渲染 <ModelViewer autoLoad lightbox={false}> 并隐藏缩放与下载按钮、忽略缩放快捷键。仅当 items.length > 1 时 ArrowLeft/ArrowRight 才翻页。format（"glb"|"gltf"|"stl"|"obj"）会转发；当前实现不会把可选 poster 字段转发给 ModelViewer。',
   "demo.docsC.lbViewerBehNativeShell":
     '两者共用 LightboxDialogShell + useNativeDialog：内联渲染（不 portal）的原生 <dialog>，用 showModal() 进入浏览器顶层以脱离 z-index 竞争。包含 aria-modal=true、tabIndex=-1、初始焦点、卸载恢复焦点、引用计数 body 滚动锁、原生 Fullscreen API（带伪全屏兜底，Escape 先退伪全屏）以及减弱动效时跳过的 150ms（DUR.fast）useExitPresence 淡出。viewer 的遮罩策略为 "outside-rect"（点击对话框矩形外关闭，忽略 0,0 坐标），Lightbox 舞台为 "self"。',
   "demo.docsC.lbViewerBehZoomKeys":
     '非 model 键盘规则：ArrowLeft 后退 1（items.length > 1 时，否则 preventDefault 无操作），ArrowRight 前进 1（items.length > 1 时——注意怪癖：只有 1 张时 ArrowRight 会落到放大逻辑！），"+"/"=" 放大，"-" 缩小，"0" 重置；退出期间全部忽略。前后切换按长度取模并复位缩放；items.length > 1 才渲染左右悬浮圆片按钮。缩放范围 ZOOM_MIN=0.5 到 ZOOM_MAX=5，步进 ZOOM_FACTOR=1.15；工具栏含 {index+1} / {items.length} 计数和 {pct}% 重置按钮。',
   "demo.docsC.lbViewerBehZoomPanScope":
-    "舞台滚轮非被动监听按 1.15 倍步进缩放并 preventDefault；双击复位到 1x。动效由解析弹簧（SPRING_PRESETS.settle）在单个自停 rAF 循环中只驱动 transform，禁用动效时立即吸附。重要边界：LightboxViewer 调用无参 useZoomPan()（默认 clamp=false、cursorAnchor=false），此模式下位移偏移解析为 0,0——拖拽不会让图片在视口内平移。对外说明缩放/滚轮/双击复位即可，不要承诺自由拖拽平移。",
+    "舞台滚轮非被动监听按 1.15 倍步进缩放并 preventDefault，以光标为缩放锚点（cursorAnchor: true）；双击复位到 1x。放大超过 1x（zoom > 1）时按住拖拽可 1:1 平移 img 与 svg 图片：useZoomPan({ clamp: true, cursorAnchor: true }) 挂接 contentRef，支持指针捕获、边界橡皮筋过冲、松手惯性与舞台边缘约束；缩放回 <= 1x、双击、0 键、百分比重置按钮或翻页都会把偏移复位到 0,0。动效由解析弹簧（SPRING_PRESETS.settle）在单个自停 rAF 循环中只驱动 transform，禁用动效时立即吸附。工具栏下载按钮（仅 img 与 svg 条目显示，model 隐藏）按 URL/alt 推导文件名下载 img 链接；对解密后的 blob:/data: 图片（如已解锁加密文章的图片）直接下载其明文字节，文件名取 alt 加 blob MIME 对应扩展名，且绝不回收页面正在引用的共享 blob URL；对 svg 条目的 item.html（Mermaid 图、二维码、内联图块等，缺省时补上 SVG xmlns 命名空间）序列化为 image/svg+xml Blob 保存为 .svg 文件。按钮文案默认取目录 download 键，可通过 labels.download 覆盖。",
   "demo.docsC.lbViewerExTitle": "含 img 与 svg 条目的挂载驱动 LightboxViewer",
   "demo.docsC.lbViewerExWhy":
     "按需挂载 LightboxViewer 并以不同 initialIndex 打开，在退出完成后的 onClose 中清空状态；items 混合 img URL 与内联 svg html，且完全不改动路由哈希。",
@@ -1226,7 +1226,7 @@ export const zhDocsC = {
   "demo.docsC.lbViewerPropItems":
     "按顺序排列的 LightboxItem 数组（必填）。数组为空时舞台无当前项；跨渲染保持稳定引用可避免内部状态不必要地重建。",
   "demo.docsC.lbViewerPropLabels":
-    '部分 LightboxLabels 覆盖；未提供的键经 useZjT 回退到包内文案（lightbox.close、lightbox.zoomIn、lightbox.zoomOut、lightbox.prev、lightbox.next、lightbox.zoomReset、deck.fullscreen、deck.exitFullscreen）。dialog 的 aria-label 取 item.alt || t("image_viewer")。',
+    '部分 LightboxLabels 覆盖；未提供的键经 useZjT 回退到包内文案（lightbox.close、lightbox.zoomIn、lightbox.zoomOut、lightbox.prev、lightbox.next、lightbox.zoomReset、download、deck.fullscreen、deck.exitFullscreen）。dialog 的 aria-label 取 item.alt || t("image_viewer")。',
   "demo.docsC.lbViewerPropOnClose":
     "每个打开周期最多调用一次（ref 去重，重新打开时复位），但时机取决于 open：挂载驱动在退出淡出结束后调用；受控 open 在请求关闭时立即调用。",
   "demo.docsC.lbViewerPropOpen":

@@ -49,7 +49,8 @@ export const lightboxDirectDocData = {
       {
         name: "labels",
         type: "LightboxLabels",
-        typeDetail: "close? · zoomIn? · zoomOut? · prev? · next? · zoomReset? · fullscreen? · exitFullscreen? (string)",
+        typeDetail:
+          "close? · zoomIn? · zoomOut? · prev? · next? · zoomReset? · download? · fullscreen? · exitFullscreen? (string)",
         defaultValue: "—",
         noteKey: "demo.docsC.lbViewerPropLabels",
       },

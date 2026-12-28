@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Minus, Plus, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Maximize2, Minimize2, Minus, Plus, X } from "lucide-react";
 import type { KeyboardEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -22,6 +22,106 @@ export type LightboxItem =
   | { alt: string; html: string; kind: "svg" }
   | { alt: string; format?: ModelFormat; kind: "model"; poster?: string; src: string };
 
+function downloadFilename(item: Extract<LightboxItem, { kind: "img" | "svg" }>): string {
+  if (item.kind === "img") {
+    try {
+      const base = decodeURIComponent(
+        new URL(item.src, "https://local.invalid").pathname.split("/").filter(Boolean).pop() ?? "",
+      );
+      const clean = base.replaceAll(/[/\\]/g, "_").trim();
+      if (clean) return clean;
+    } catch {
+      // fall through to alt-derived name
+    }
+  }
+  const stem = (item.alt.trim() || "image").replaceAll(/[/\\]/g, "_").slice(0, 60);
+  if (item.kind === "svg") {
+    return /\.svg$/i.test(stem) ? stem : `${stem}.svg`;
+  }
+  return /\.[a-z0-9]{2,5}$/i.test(stem) ? stem : `${stem}.jpg`;
+}
+
+const IMAGE_MIME_EXT: Record<string, string> = {
+  "image/avif": ".avif",
+  "image/bmp": ".bmp",
+  "image/gif": ".gif",
+  "image/jpeg": ".jpg",
+  "image/jpg": ".jpg",
+  "image/png": ".png",
+  "image/svg+xml": ".svg",
+  "image/tiff": ".tiff",
+  "image/webp": ".webp",
+  "image/vnd.microsoft.icon": ".ico",
+  "image/x-icon": ".ico",
+};
+
+function extensionForMime(mime: string): string {
+  const norm = (mime.split(";")[0] ?? "").trim().toLowerCase();
+  if (IMAGE_MIME_EXT[norm]) return IMAGE_MIME_EXT[norm];
+  if (norm.startsWith("image/")) {
+    const sub = norm.slice(6).replace(/^x-/, "");
+    if (/^[a-z0-9]{2,5}$/.test(sub)) return `.${sub}`;
+  }
+  return "";
+}
+
+function altImageStem(alt: string): string {
+  const stem = alt
+    .trim()
+    .replaceAll(/[/\\]/g, "_")
+    .replace(/\.(avif|bmp|gif|jpe?g|png|svg|tiff?|webp|ico)$/i, "")
+    .trim()
+    .slice(0, 60);
+  return stem || "image";
+}
+
+function clickDownloadAnchor(href: string, download: string, rel?: string): void {
+  const a = document.createElement("a");
+  a.href = href;
+  a.download = download;
+  if (rel) a.rel = rel;
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
+
+/** Decrypted sealed images are `blob:` URLs holding plaintext bytes (or inline
+ *  `data:` URIs). Their pathname tail is a random UUID without an extension, so
+ *  name the file from `alt` + the blob's MIME type and download those decrypted
+ *  bytes directly — never revoking the shared page blob URL. */
+async function downloadInlineImage(item: { alt: string; kind: "img"; src: string }): Promise<void> {
+  let mime = item.src.startsWith("data:") ? (item.src.slice(5).split(/[;,]/)[0] ?? "") : "";
+  if (!mime) {
+    try {
+      const response = await fetch(item.src);
+      mime = (await response.blob()).type;
+    } catch {
+      // fall through — still download item.src under the alt-derived name
+    }
+  }
+  const ext = extensionForMime(mime);
+  const fallbackName = item.alt.trim().replaceAll(/[/\\]/g, "_").slice(0, 60) || "image";
+  clickDownloadAnchor(item.src, ext ? `${altImageStem(item.alt)}${ext}` : fallbackName);
+}
+
+function triggerDownload(item: Extract<LightboxItem, { kind: "img" | "svg" }>): void {
+  if (item.kind === "img") {
+    if (item.src.startsWith("blob:") || item.src.startsWith("data:")) {
+      void downloadInlineImage(item);
+      return;
+    }
+    clickDownloadAnchor(item.src, downloadFilename(item), "noreferrer");
+    return;
+  }
+  const markup = item.html.includes("xmlns")
+    ? item.html
+    : item.html.replace(/<svg\b/, '<svg xmlns="http://www.w3.org/2000/svg"');
+  const objectUrl = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml;charset=utf-8" }));
+  clickDownloadAnchor(objectUrl, downloadFilename(item));
+  // Defer revoke: revoking synchronously can race the browser's blob fetch and cancel the download.
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+}
+
 export interface LightboxViewerProps {
   items: LightboxItem[];
   initialIndex: number;
@@ -41,8 +141,10 @@ export interface LightboxViewerProps {
  *  opaque `bg-bg` paper mat stage for the artwork, token-ink toolbar buttons
  *  and `IconButton variant="glass"` floating discs on the stage edges.
  *  `--scrim` stays the physical dark page veil so the paper lightbox lifts
- *  cleanly off the dimmed page in every palette. Esc / arrows / +/- / 0 and
- *  `useExitPresence` follow the shared motion & reduced-motion contract. */
+ *  cleanly off the dimmed page in every palette. Wheel zooms at the cursor,
+ *  dragging pans while zoomed past 1x (edge-clamped), and img/svg items carry
+ *  a download button. Esc / arrows / +/- / 0 and `useExitPresence` follow the
+ *  shared motion & reduced-motion contract. */
 export function LightboxViewer({
   items,
   initialIndex,
@@ -55,7 +157,10 @@ export function LightboxViewer({
   const requestedOpen = openProp !== undefined ? openProp : internalOpen;
   const { render, closing } = useExitPresence(requestedOpen);
   const [index, setIndex] = useState(initialIndex);
-  const { contentProps, pct, resetZoom, stageRef, zoom, zoomBy, zoomed } = useZoomPan();
+  const { contentProps, contentRef, pct, resetZoom, stageRef, zoom, zoomBy, zoomed } = useZoomPan({
+    clamp: true,
+    cursorAnchor: true,
+  });
   const zjT = useZjT();
   const t = {
     close: labels?.close ?? zjT("lightbox.close"),
@@ -64,6 +169,7 @@ export function LightboxViewer({
     prev: labels?.prev ?? zjT("lightbox.prev"),
     next: labels?.next ?? zjT("lightbox.next"),
     zoomReset: labels?.zoomReset ?? zjT("lightbox.zoomReset"),
+    download: labels?.download ?? zjT("download"),
     fullscreen: labels?.fullscreen ?? zjT("deck.fullscreen"),
     exitFullscreen: labels?.exitFullscreen ?? zjT("deck.exitFullscreen"),
   };
@@ -183,6 +289,9 @@ export function LightboxViewer({
                 <IconButton label={t.zoomIn} onClick={() => zoomBy(1)} disabled={zoom >= ZOOM_MAX} size="sm">
                   <Plus aria-hidden="true" className="size-4" />
                 </IconButton>
+                <IconButton label={t.download} onClick={() => triggerDownload(item)} size="sm">
+                  <Download aria-hidden="true" className="size-4" />
+                </IconButton>
               </>
             ) : null}
             <IconButton label={fullscreen ? t.exitFullscreen : t.fullscreen} onClick={toggleFullscreen} size="sm">
@@ -217,6 +326,7 @@ export function LightboxViewer({
             ) : (
               <div
                 className={cn("flex h-full w-full items-center justify-center", zoomed && "touch-none")}
+                ref={contentRef}
                 {...contentProps}
               >
                 {item.kind === "img" ? (
@@ -224,6 +334,7 @@ export function LightboxViewer({
                     alt={item.alt}
                     caption
                     className="max-h-full max-w-full select-none rounded-field object-contain shadow-card"
+                    draggable={false}
                     eager
                     fade={false}
                     fallbackClassName="max-h-full max-w-full rounded-field p-6"

@@ -892,7 +892,7 @@ export const lightboxRootDocData = {
       {
         name: "labels",
         type: 'LightboxViewerProps["labels"]',
-        typeDetail: "LightboxLabels — all 8 keys optional string",
+        typeDetail: "LightboxLabels — all 9 keys optional string",
         defaultValue: "—",
         noteKey: "demo.docsC.lbRootPropLabels",
       },

@@ -55,7 +55,10 @@ export function ImageLightbox({ results, index, closing = false, onClose, onNavi
   const settings = useResultsSettings();
   const result = results[index];
   const touchStartX = useRef<number | null>(null);
-  const { contentProps, pct, resetZoom, stageRef, zoom, zoomBy } = useZoomPan();
+  const { contentProps, contentRef, pct, resetZoom, stageRef, zoom, zoomBy } = useZoomPan({
+    clamp: true,
+    cursorAnchor: true,
+  });
 
   // reset whenever another image is opened (resetZoom itself is stable)
   // biome-ignore lint/correctness/useExhaustiveDependencies: index change must re-run the reset
@@ -125,12 +128,13 @@ export function ImageLightbox({ results, index, closing = false, onClose, onNavi
         const start = touchStartX.current;
         const end = event.changedTouches[0]?.clientX ?? null;
         touchStartX.current = null;
-        if (start !== null && end !== null && Math.abs(end - start) > 48) {
+        // Zoomed past 1x horizontal touch travel is panning, not paging.
+        if (zoom <= 1 && start !== null && end !== null && Math.abs(end - start) > 48) {
           nav(end < start ? 1 : -1);
         }
       }}
       onTouchStart={(event) => {
-        touchStartX.current = event.changedTouches[0]?.clientX ?? null;
+        touchStartX.current = zoom > 1 ? null : (event.changedTouches[0]?.clientX ?? null);
       }}
       open={!closing}
       variant="desk"
@@ -190,7 +194,9 @@ export function ImageLightbox({ results, index, closing = false, onClose, onNavi
         <div
           aria-label={result.title_text}
           className={cn("flex h-full w-full items-center justify-center", zoom > 1 && "touch-none")}
+          onDragStart={(event) => event.preventDefault()}
           role="img"
+          ref={contentRef}
           {...contentProps}
         >
           <ProgressiveImage

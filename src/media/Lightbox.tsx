@@ -14,6 +14,7 @@ export interface LightboxLabels {
   prev?: string;
   next?: string;
   zoomReset?: string;
+  download?: string;
   fullscreen?: string;
   exitFullscreen?: string;
 }

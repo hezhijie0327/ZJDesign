@@ -1213,7 +1213,7 @@ export const enDocsC = {
   "demo.docsC.lbDirectVarShell":
     "Controlled open + caller-supplied children + label required. Transparent native <dialog> stage with --scrim backdrop, one fullscreen glass button, and NO built-in close X or image toolbar — caller renders panel and close UI.",
   "demo.docsC.lbDirectVarViewer":
-    "Gallery dialog with built-in counter, zoom controls, fullscreen, prev/next and close. Omit open for mount-driven close-after-fade, or pass open for controlled dismissal.",
+    "Gallery dialog with built-in counter, zoom controls, download (img/svg), drag-to-pan when zoomed, fullscreen, prev/next and close. Omit open for mount-driven close-after-fade, or pass open for controlled dismissal.",
   "demo.docsC.lbDirectWhen":
     "This route compares three distinct lightbox surfaces that must not be confused. API below documents LightboxViewer; Behavior documents Lightbox (controlled shell) and Results ImageLightbox (search desk).",
   "demo.docsC.lbRootBehExclusions":
@@ -1242,13 +1242,13 @@ export const enDocsC = {
   "demo.docsC.lbRootPropFigures":
     "Default true. When true, both img nodes and [data-zjs-figure] nodes are candidates; false listens only for img.",
   "demo.docsC.lbRootPropLabels":
-    "Passed directly as LightboxViewer's labels prop (keys: close, zoomIn, zoomOut, prev, next, zoomReset, fullscreen, exitFullscreen). LightboxRoot itself has no label prop — gallery item alt text becomes each slide's dialog aria-label.",
+    "Passed directly as LightboxViewer's labels prop (keys: close, zoomIn, zoomOut, prev, next, zoomReset, download, fullscreen, exitFullscreen). LightboxRoot itself has no label prop — gallery item alt text becomes each slide's dialog aria-label.",
   "demo.docsC.lbRootVarFigures":
     'Default selector is "img, [data-zjs-figure]": bitmap images and SVG-bearing figure blocks both join one gallery in DOM order.',
   "demo.docsC.lbRootVarImgsOnly":
     'Restricts selector to "img" — [data-zjs-figure] SVG figure cards are ignored and keep their own click behavior.',
   "demo.docsC.lbRootVarLabels":
-    "Optional LightboxLabels object forwarded verbatim to the internal LightboxViewer (all 8 keys optional, falling back to package i18n catalog).",
+    "Optional LightboxLabels object forwarded verbatim to the internal LightboxViewer (all 9 keys optional, falling back to package i18n catalog).",
   "demo.docsC.lbRootWhen":
     "Use LightboxRoot to turn an existing static article, Markdown body or gallery block into a LightboxViewer gallery without wiring per-image buttons or state. It attaches one delegated click listener on a plain wrapper div and opens a mount-driven LightboxViewer from matching images/figures inside it. Prefer explicit LightboxViewer triggers from real buttons (see Related) when keyboard-first gallery tiles are required.",
   "demo.docsC.lbShellBehNoCloseChrome":
@@ -1261,13 +1261,13 @@ export const enDocsC = {
   "demo.docsC.lbViewerBehControlledVsMount":
     "Do not mix patterns: in mount-driven mode call setIndex(null) inside onClose (which arrives after exit), and in controlled open mode set open=false inside onClose (which arrives immediately). Because close is deduplicated per session, Escape + X clicks together never fire onClose twice.",
   "demo.docsC.lbViewerBehModelItem":
-    'kind: "model" renders <ModelViewer autoLoad lightbox={false}> inside a bg-surface-2/40 ground and hides zoom buttons / ignores zoom keys. ArrowLeft/ArrowRight navigate only when items.length > 1. Optional format ("glb"|"gltf"|"stl"|"obj") is forwarded; optional poster field on LightboxItem is NOT forwarded to ModelViewer in the current implementation.',
+    'kind: "model" renders <ModelViewer autoLoad lightbox={false}> inside a bg-surface-2/40 ground and hides zoom and download buttons / ignores zoom keys. ArrowLeft/ArrowRight navigate only when items.length > 1. Optional format ("glb"|"gltf"|"stl"|"obj") is forwarded; optional poster field on LightboxItem is NOT forwarded to ModelViewer in the current implementation.',
   "demo.docsC.lbViewerBehNativeShell":
     'Both share LightboxDialogShell + useNativeDialog: a native <dialog> rendered INLINE (no React portal) opened with showModal() so browser top-layer stacking wins over z-index wars. Includes aria-modal=true, tabIndex=-1, initial focus, focus restore on unmount, reference-counted body scroll lock, native Fullscreen API with pseudo-fullscreen fallback (Escape exits pseudo-fullscreen first), and DUR.fast (150ms) useExitPresence fade skipped under reduced motion. Backdrop click uses "outside-rect" for viewer vs "self" for Lightbox stage.',
   "demo.docsC.lbViewerBehZoomKeys":
     'Non-model keys on dialog: ArrowLeft steps -1 (when items.length > 1, else preventDefault no-op), ArrowRight steps +1 (when items.length > 1 — QUIRK: with 1 item ArrowRight falls through to zoom in!), "+"/"=" zoom in, "-" zoom out, "0" reset zoom; all ignored while closing. Prev/next wrap modulo items.length and reset zoom; edge prev/next discs render only when items.length > 1. Zoom clamp is ZOOM_MIN = 0.5 to ZOOM_MAX = 5, per-step ZOOM_FACTOR = 1.15; toolbar shows {index+1} / {items.length} counter and {pct}% reset button.',
   "demo.docsC.lbViewerBehZoomPanScope":
-    "Non-passive wheel on stage zooms by 1.15 per notch with preventDefault; double-click resets to 1x. Motion uses analytical springs (SPRING_PRESETS.settle) on one self-stopping rAF loop animating transform only, snapping instantly when motion disallowed. Important limit: LightboxViewer calls useZoomPan() with default options (clamp=false, cursorAnchor=false), and in that mode translate offsets resolve to 0,0 — so drag does not translate the picture across the viewport. Document zoom/wheel/double-click reset, not free panning.",
+    "Non-passive wheel on stage zooms by 1.15 per notch with preventDefault, anchored at the cursor (cursorAnchor: true); double-click resets to 1x. While zoomed past 1x (zoom > 1), pointer drag pans both img and svg items 1:1 via useZoomPan({ clamp: true, cursorAnchor: true }) with contentRef attached, including pointer capture, rubber-band overshoot, inertia coast and stage-edge clamping; zooming back to <= 1x, double-click, the 0 key, the percentage reset button or paging items resets offset to 0,0. Motion uses analytical springs (SPRING_PRESETS.settle) on one self-stopping rAF loop animating transform only, snapping instantly when motion disallowed. The toolbar download button (img and svg items only, hidden for model) downloads img URLs with a URL/alt-derived filename, saves decrypted blob:/data: image items (e.g. unlocked sealed-post images) as their plaintext bytes under alt + the blob MIME extension without revoking the page's shared blob URL, and serializes svg item.html (Mermaid diagrams, QR codes, inline figures; adding the SVG xmlns namespace when absent) into an image/svg+xml Blob saved as a .svg file. Its label defaults to catalog key download and overrides via labels.download.",
   "demo.docsC.lbViewerExTitle": "Mount-driven LightboxViewer with img & svg items",
   "demo.docsC.lbViewerExWhy":
     "Opens LightboxViewer at different initialIndex values by mounting on demand and clearing state in onClose after exit; items mix img URLs and inline svg html without any hash mutation.",
@@ -1280,7 +1280,7 @@ export const enDocsC = {
   "demo.docsC.lbViewerPropItems":
     "Ordered gallery array of LightboxItem. Required; when empty the viewer's stage has no current item. Keep stable item identities/keys across renders so internal state isn't needlessly reset.",
   "demo.docsC.lbViewerPropLabels":
-    'Partial LightboxLabels; every omitted key falls back via useZjT to package catalog strings (lightbox.close, lightbox.zoomIn, lightbox.zoomOut, lightbox.prev, lightbox.next, lightbox.zoomReset, deck.fullscreen, deck.exitFullscreen). Dialog aria-label is item.alt || t("image_viewer").',
+    'Partial LightboxLabels; every omitted key falls back via useZjT to package catalog strings (lightbox.close, lightbox.zoomIn, lightbox.zoomOut, lightbox.prev, lightbox.next, lightbox.zoomReset, download, deck.fullscreen, deck.exitFullscreen). Dialog aria-label is item.alt || t("image_viewer").',
   "demo.docsC.lbViewerPropOnClose":
     "Called at most once per open session (guarded by a ref reset on reopen), but TIMING depends on open prop: mount-driven mode calls it once after exit fade completes; controlled open mode calls it immediately on dismissal.",
   "demo.docsC.lbViewerPropOpen":
