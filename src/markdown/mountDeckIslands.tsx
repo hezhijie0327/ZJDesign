@@ -29,7 +29,7 @@ export function mountDeckIslands(canvas: HTMLElement, options?: { locale?: ZjLoc
     const root = createRoot(mountEl);
     root.render(
       <IslandLocale locale={options?.locale ?? "en"}>
-        <MermaidBlock chart={el.dataset.chart ?? ""} />
+        <MermaidBlock bare chart={el.dataset.chart ?? ""} zoomable={false} />
       </IslandLocale>,
     );
     roots.push({ root, mountEl });

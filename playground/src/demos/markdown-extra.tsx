@@ -500,6 +500,8 @@ export function MarkdownBlocksDemo() {
               <div className="min-w-0 overflow-x-auto">
                 <MermaidBlock
                   chart={SEQUENCE_CHART}
+                  fileName="sequence.mmd"
+                  fullFeatured
                   label={t("demo.markdown.mermaidSeqLabel")}
                   lightbox={mermaidLightbox}
                 />

@@ -59,6 +59,13 @@ export const zhSurfaces = {
 
   // Markdown islands
   "mermaid.figure": "Mermaid 图示",
+  "mermaid.collapse": "折叠图表",
+  "mermaid.expand": "展开图表",
+  "mermaid.source": "查看源码",
+  "mermaid.diagram": "查看图表",
+  "mermaid.zoom": "放大查看图表",
+  "mermaid.loading": "正在绘制图表",
+  "mermaid.error": "图表语法错误",
   "geo.figure": "GeoJSON 地图示意",
 
   // Comments (giscus)

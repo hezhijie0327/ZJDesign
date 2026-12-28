@@ -558,6 +558,21 @@ details summary {
     padding-inline: 0;
     color: inherit;
   }
+
+  /* Mermaid figure stage: center figures horizontally (narrow diagrams keep
+     mermaid's inline natural max-width cap) and bound tall canvases on a 4px
+     grid (28rem = 448px); svg is block so margin-inline:auto centers and no
+     baseline descender gap inflates the card bottom. */
+  .zjs-mermaid-stage {
+    direction: ltr;
+  }
+
+  .zjs-mermaid-stage svg {
+    display: block;
+    height: auto;
+    margin-inline: auto;
+    max-height: 28rem;
+  }
 }
 
 .prose .table-scroll {

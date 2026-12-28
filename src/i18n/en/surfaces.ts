@@ -58,6 +58,13 @@ export const enSurfaces = {
 
   // Markdown islands
   "mermaid.figure": "Mermaid diagram",
+  "mermaid.collapse": "Collapse diagram",
+  "mermaid.expand": "Expand diagram",
+  "mermaid.source": "View source",
+  "mermaid.diagram": "View diagram",
+  "mermaid.zoom": "Open diagram viewer",
+  "mermaid.loading": "Rendering diagram",
+  "mermaid.error": "Diagram syntax error",
   "geo.figure": "GeoJSON map",
 
   // Comments (giscus)

@@ -95,7 +95,8 @@ export const blockIslandsDocData: DemoDocData = {
     types: [
       {
         name: "MermaidBlockProps",
-        definition: "{ chart: string; lightbox?: boolean; label?: string; isDark?: () => boolean }",
+        definition:
+          "{ chart: string; lightbox?: boolean; label?: string; isDark?: () => boolean; fileName?: string; copyable?: boolean; fullFeatured?: boolean; defaultExpand?: boolean; zoomable?: boolean; bare?: boolean; className?: string }",
       },
       { name: "GeoBlockProps", definition: "{ code: string; lang: string }" },
       { name: "PlantUmlBlockProps", definition: "{ code: string; label?: ReactNode }" },

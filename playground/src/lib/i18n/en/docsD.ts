@@ -944,7 +944,7 @@ export const enDocsD = {
   "demo.docsD.islands.behHighlighter":
     "CodeCard subscribes to the shared highlighter store via useSyncExternalStore (server snapshot supported) and fires createCodeHighlighter() in an effect whenever `supported` is true — even while highlight is false (open fence) — so Shiki warms up in the background without painting highlighted tokens until highlight becomes true. When !html (highlight false, unsupported lang, or highlighter still loading) it renders plain `<pre className={bodyCls}><code>{code}</code></pre>` synchronously with zero dangerouslySetInnerHTML.",
   "demo.docsD.islands.behMermaidGeo":
-    "MermaidBlock lazy-loads optional peer mermaid: while loading or on render failure it renders `<CodeCard code={chart} highlight={false} lang='mermaid' />` so the chart source stays visible (never a blank box); data-zjs-mermaid={chart} always marks the root, and lightbox=true adds cursor-zoom-in + data-zjs-figure so an ancestor LightboxRoot (or Markdown lightbox) can open it. GeoBlock computes SVG locally into inline <svg class='geo-map'> with packaged land geometry (geojson/topojson support real-earth basemap when coordinates are geographic; *-nobasemap forces vector-only with zero basemap land and zero tile network fetches).",
+    "MermaidBlock lazy-loads optional peer mermaid inside a paper-optics CARD shell (rounded-card φ 17px, hairline, shadow-card): default chrome is a clean paper canvas with hover/focus-revealed floating TOOLBAR frosted glass action capsule (usePointerSheen spring glass-sheen: copy source, source toggle, zoom viewer) and a bottom-end frosted glass mermaid language tag (always visible on coarse touch pointers with stage clearance); fullFeatured swaps in a slim paper header (fileName title + ghost actions + Collapse fold via defaultExpand). While rendering a new edit it keeps the last SVG on screen (throttle, no skeleton flash), and on render failure shows a danger-soft error banner plus `<CodeCard highlight={false} lang='mermaid' noCopy />`. Root carries data-zjs-mermaid={chart}; rendered figures carry data-zjs-figure and join an ancestor LightboxRoot / Prose gallery or open a local lazy LightboxViewer (zoomable). Diagrams are themed via literal token colors + finishMermaidSvg finish (open chevrons on stone shafts, chip edge labels, role tints, φ radii, 600 titles). GeoBlock computes SVG locally into inline <svg class='geo-map'> with packaged land geometry (geojson/topojson support real-earth basemap when coordinates are geographic; *-nobasemap forces vector-only with zero basemap land and zero tile network fetches).",
   "demo.docsD.islands.behPeer":
     "Peer dependency hygiene: mermaid (MermaidBlock) and three (StlBlock / ModelViewer / Lightbox model items) are optional peers kept out of base bundles via lazy dynamic imports — consumers without them pay zero bytes until such a block actually mounts. GeoBlock projects locally without shipping a heavy tile map runtime on this route.",
   "demo.docsD.islands.behPlantStl":
@@ -978,7 +978,7 @@ export const enDocsD = {
   "demo.docsD.islands.typeGeo":
     "GeoBlock lang must be one of 'geojson' | 'topojson' | 'geojson-nobasemap' | 'topojson-nobasemap' (JSDoc union; prop typed string). code is raw JSON fence body.",
   "demo.docsD.islands.typeMermaid":
-    "MermaidBlock renders a mermaid diagram lazily; lightbox marks figure for LightboxRoot delegation and isDark overrides dark-palette detection (defaults html.dark || html.black).",
+    "MermaidBlock takes chart (required fence body) plus optional fileName (fullFeatured header title, defaults to Mermaid), label, lightbox (default false; auto-marked inside LightboxRoot), copyable (true), fullFeatured (false: floating glass chrome when false, paper header + Collapse when true), defaultExpand (true), zoomable (true), bare (slide-deck content-only mode, default false), className and isDark (defaults html.dark || html.black).",
   "demo.docsD.islands.typePlant":
     "PlantUmlBlock takes raw PlantUML source and optional alt label ReactNode (string label used for <img alt>, fallback to package i18n 'ai_figure' when non-string/empty).",
   "demo.docsD.islands.typeStl":
@@ -988,7 +988,7 @@ export const enDocsD = {
   "demo.docsD.islands.varHighlight":
     "highlight (default true) asks CodeCard for Shiki token HTML when lang is in CODE_LANGS and highlighter has loaded; false renders plain <pre><code> in the identical shell (used for open streaming fences).",
   "demo.docsD.islands.varIslands":
-    "The page's other islands are prop-driven by raw fence bodies: MermaidBlock chart + lightbox, GeoBlock code + lang, StlBlock code and PlantUmlBlock code + label. Their exact Props interfaces are listed under Types below.",
+    "The page's other islands are prop-driven by raw fence bodies: MermaidBlock chart (+ optional lightbox/zoomable/fullFeatured etc.), GeoBlock code + lang, StlBlock code and PlantUmlBlock code + label. Their exact Props interfaces are listed under Types below.",
   "demo.docsD.islands.varWrap":
     "wrap (default false) switches scroller overflow-x-auto to overflow-x-hidden and plain <pre> to whitespace-pre-wrap wrap-anywhere (highlighted HTML gets PRE_WRAP_CLASSES).",
   "demo.docsD.islands.when":

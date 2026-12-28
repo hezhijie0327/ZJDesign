@@ -232,7 +232,7 @@ export function DeckView({ outline, sections, meta, onCite, settled, fileTag, br
       const mountEl = document.createElement("div");
       el.appendChild(mountEl);
       const root = createRoot(mountEl);
-      root.render(<MermaidBlock chart={el.dataset.chart ?? ""} />);
+      root.render(<MermaidBlock bare chart={el.dataset.chart ?? ""} zoomable={false} />);
       islands.set(el, { root, mountEl });
     }
   }, [partsHtml]);

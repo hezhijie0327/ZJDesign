@@ -7,7 +7,9 @@
 // applied on the global instance (never a stale component-local key).
 
 import type { ThemeTier } from "../hooks/theme.ts";
-import { tokenValue } from "../hooks/tokenValue.ts";
+import { bestInkOn, contrastRatio, mermaidPaletteForTier, mixHex } from "./mermaidPalette.ts";
+
+export type MermaidThemeVarValue = string | boolean | string[];
 
 export interface MermaidApi {
   initialize(config: Record<string, unknown>): void;
@@ -17,7 +19,7 @@ export interface MermaidApi {
 
 export interface MermaidEngineTheme {
   theme: string;
-  themeVariables?: Record<string, string>;
+  themeVariables?: Record<string, MermaidThemeVarValue>;
   fontFamily?: string;
 }
 
@@ -63,16 +65,27 @@ let appliedKey: string | null = null;
 let appliedFullConfig: Record<string, unknown> | null = null;
 let renderSeq = 0;
 
+function resolvedFontOf(theme: MermaidEngineTheme): string {
+  return theme.fontFamily ?? resolveMermaidFontFamily();
+}
+
 function themeKeyOf(theme: MermaidEngineTheme): string {
-  return JSON.stringify([theme.theme, theme.themeVariables ?? null, theme.fontFamily ?? null]);
+  return JSON.stringify([theme.theme, theme.themeVariables ?? null, resolvedFontOf(theme)]);
 }
 
 function fullConfigOf(theme: MermaidEngineTheme): Record<string, unknown> {
   return {
     startOnLoad: false,
     securityLevel: "strict",
-    fontFamily: theme.fontFamily ?? "var(--font-sans)",
+    fontFamily: resolvedFontOf(theme),
     theme: theme.theme,
+    // Golden-ratio breathing room (Fibonacci pair 34 / 55 -> 55/34 ≈ φ) and
+    // 4px-grid paddings: nodes read as airy paper slips rather than tight boxes.
+    flowchart: { nodeSpacing: 34, rankSpacing: 55, padding: 16 },
+    gantt: { fontSize: 12, sectionFontSize: 12, barHeight: 24, barGap: 6 },
+    packet: { bitWidth: 18, rowHeight: 36 },
+    // Solid destination-hue flows instead of cross-hue muddy gradients.
+    sankey: { linkColor: "target" },
     ...(theme.themeVariables ? { themeVariables: theme.themeVariables } : {}),
   };
 }
@@ -131,137 +144,271 @@ export function withMermaidTheme<T>(theme: MermaidEngineTheme, run: (api: Mermai
   });
 }
 
-interface PaletteFallbacks {
-  surface: string;
-  surface2: string;
-  accentStrong: string;
-  accentSoft: string;
-  ink: string;
-  ink2: string;
-  ink3: string;
-  line: string;
-  danger: string;
-  dangerSoft: string;
-  accent: string;
+/** Literal mirror of tokens.css `--font-sans` (the stack lives in `@theme inline`
+ *  and is inlined into utilities rather than emitted as a custom property). */
+export const MERMAID_FONT_SANS_FALLBACK =
+  'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+
+/** Resolve a LITERAL font-family stack for mermaid. Mermaid 13's theme validator
+ *  drops `var(...)` font families and falls back to Arimo/Arial, and canvas label
+ *  measurement cannot resolve `var()` either — read the live computed body stack
+ *  (base.css wires body to `var(--font-sans)`) and fall back to the token mirror. */
+export function resolveMermaidFontFamily(): string {
+  if (typeof window === "undefined" || typeof document === "undefined" || !document.body) {
+    return MERMAID_FONT_SANS_FALLBACK;
+  }
+  try {
+    const customProp = window.getComputedStyle(document.documentElement).getPropertyValue("--font-sans").trim();
+    const bodyFont = window.getComputedStyle(document.body).fontFamily.trim();
+    const bareGeneric = bodyFont === "sans-serif" || bodyFont === "serif" || bodyFont === "monospace";
+    const raw = customProp && !customProp.includes("var(") ? customProp : bareGeneric ? "" : bodyFont;
+    if (raw && !raw.includes("var(")) return raw.replace(/\s+/g, " ");
+  } catch {
+    // Non-stylesheet environment — use the tokens.css mirror below.
+  }
+  return MERMAID_FONT_SANS_FALLBACK;
 }
 
-// Fallback mirrors of tokens.css `:root` / `.dark` / `.black` hex values for
-// non-stylesheet environments (jsdom where document.styleSheets has no rules).
-const LIGHT_FALLBACKS: PaletteFallbacks = {
-  surface: "#fcfcfa",
-  surface2: "#efede7",
-  accentStrong: "#e2b13c",
-  accentSoft: "#f5eedb",
-  ink: "#1e1b16",
-  ink2: "#5f5a50",
-  ink3: "#686257",
-  line: "#e3e0d8",
-  danger: "#b83b2e",
-  dangerSoft: "#f7e8e4",
-  accent: "#875b06",
-};
+/** Warm paper + carbon ink + burnished amber `themeVariables` derived from family
+ *  color tokens (never stock mermaid blue/purple/cool-gray hexes). Colors are
+ *  resolved to LITERAL hex strings (mermaid 13 rejects `var(--surface)` inside
+ *  `themeVariables` and computes contrast/cScale from literal colors). */
+export function mermaidThemeVariablesForTier(
+  tier: ThemeTier,
+  fontFamily?: string,
+): Record<string, MermaidThemeVarValue> {
+  const p = mermaidPaletteForTier(tier);
+  const borderSoft = p.borderSoft;
+  const dark = tier !== "light";
+  const font = fontFamily ?? resolveMermaidFontFamily();
+  // Role-tinted "colored Tag" fills on the tier's paper ground: soft enough that
+  // one carbon ink color clears AA on every slot, rich enough to tell hues apart.
+  const tintAmt = tier === "light" ? 0.2 : 0.28;
+  const softSeries = p.series.map((c) => mixHex(p.surface, c, tintAmt));
+  const pieSlices = p.series.map((c) => mixHex(p.surface, c, dark ? 0.42 : 0.4));
+  // One slice-label ink chosen to maximize the WORST-case slice contrast.
+  const inkChoices = [p.ink, p.accentContrast, p.paper];
+  const pieText = inkChoices.reduce((best, cand) => {
+    const worst = (col: string) => Math.min(...pieSlices.map((s) => contrastRatio(col, s)));
+    return worst(cand) > worst(best) ? cand : best;
+  }, p.ink);
+  const gitColors = p.series.slice(0, 8);
+  const gitBranchLabel = gitColors.map((g) => bestInkOn(g, [p.accentContrast, p.ink, p.paper]));
 
-const DARK_FALLBACKS: PaletteFallbacks = {
-  surface: "#1f1d19",
-  surface2: "#2a2722",
-  accentStrong: "#e6b94a",
-  accentSoft: "#3b311d",
-  ink: "#eee9de",
-  ink2: "#b4aea1",
-  ink3: "#a39d90",
-  line: "#3c372e",
-  danger: "#ee8575",
-  dangerSoft: "#2e1e1b",
-  accent: "#ebc264",
-};
-
-const BLACK_FALLBACKS: PaletteFallbacks = {
-  ...DARK_FALLBACKS,
-  surface: "#0b0b0c",
-  surface2: "#171614",
-  accentSoft: "#302715",
-  ink: "#eeeae1",
-  ink2: "#aba59a",
-  ink3: "#969084",
-  line: "#2b2822",
-  danger: "#ee8575",
-  dangerSoft: "#261614",
-  accent: "#ebc264",
-};
-
-/** Warm paper + amber `themeVariables` derived from family color tokens (no
- *  stock mermaid blue/purple/cool-gray hexes). `tier` selects exact light /
- *  dark / OLED values via `tokenValue` with tokens.css mirror fallbacks. */
-export function mermaidThemeVariablesForTier(tier: ThemeTier): Record<string, string> {
-  const fb = tier === "black" ? BLACK_FALLBACKS : tier === "dark" ? DARK_FALLBACKS : LIGHT_FALLBACKS;
-  const read = (name: string, fallback: string): string => tokenValue(name, tier) || fallback;
-  const surface = read("--surface", fb.surface);
-  const surface2 = read("--surface-2", fb.surface2);
-  const accentStrong = read("--accent-strong", fb.accentStrong);
-  const accentSoft = read("--accent-soft", fb.accentSoft);
-  const ink = read("--ink", fb.ink);
-  const ink2 = read("--ink-2", fb.ink2);
-  const ink3 = read("--ink-3", fb.ink3);
-  const line = read("--line", fb.line);
-  const danger = read("--danger", fb.danger);
-  const dangerSoft = read("--danger-soft", fb.dangerSoft);
-  const accent = read("--accent", fb.accent);
   return {
-    fontFamily: "var(--font-sans)",
-    primaryColor: surface2,
-    primaryBorderColor: accentStrong,
-    primaryTextColor: ink,
-    secondaryColor: accentSoft,
-    secondaryBorderColor: line,
-    secondaryTextColor: ink,
-    tertiaryColor: surface,
-    tertiaryBorderColor: line,
-    tertiaryTextColor: ink,
-    lineColor: ink3,
-    textColor: ink,
-    mainBkg: surface2,
-    nodeBorder: accentStrong,
-    clusterBkg: surface,
-    clusterBorder: line,
-    edgeLabelBackground: surface,
-    labelTextColor: ink,
-    actorBkg: surface2,
-    actorBorder: accentStrong,
-    actorTextColor: ink,
-    signalColor: ink2,
-    signalTextColor: ink,
-    noteBkgColor: accentSoft,
-    noteTextColor: ink,
-    noteBorderColor: accentStrong,
-    activationBkgColor: accentSoft,
-    activationBorderColor: accentStrong,
-    // Gantt diagram variables — base theme otherwise falls back to stock white task
-    // labels over bright bars in dark tiers. Same node skin as flowchart nodes.
-    taskBkgColor: surface2,
-    taskBorderColor: accentStrong,
-    taskTextColor: ink,
-    taskTextLightColor: ink,
-    taskTextOutsideColor: ink,
-    activeTaskBkgColor: accentSoft,
-    activeTaskBorderColor: accentStrong,
-    activeTaskTextColor: ink,
-    doneTaskBkgColor: accentSoft,
-    doneTaskBorderColor: line,
-    doneTaskTextColor: ink,
-    critBkgColor: dangerSoft,
-    critBorderColor: danger,
-    critTextColor: ink,
-    sectionBkgColor: surface,
-    sectionBkgColor2: surface2,
-    altSectionBkgColor: surface,
-    gridColor: line,
-    todayLineColor: danger,
-    // xychart-beta palette & canvas (mermaid 13 flat xyChart* theme vars): family amber + ink
-    xyChartPlotColorPalette: `${accent},${ink2}`,
-    xyChartBackgroundColor: surface,
-    xyChartTitleColor: ink,
-    xyChartXAxisLabelColor: ink2,
-    xyChartYAxisLabelColor: ink2,
-    xyChartLegendTextColor: ink2,
+    // `darkMode` switches mermaid's base theme to its dark rule/palette branch
+    // (otherwise base's `dark: false` math produces black treemap cells and
+    // light-on-light ER stripes on dark grounds). Boolean works on mermaid 10–13.
+    darkMode: dark,
+    fontFamily: font,
+    fontSize: "14px",
+    background: p.surface,
+    primaryColor: p.paper,
+    primaryBorderColor: borderSoft,
+    primaryTextColor: p.ink,
+    secondaryColor: p.accentSoft,
+    secondaryBorderColor: p.accentStrong,
+    secondaryTextColor: p.ink,
+    tertiaryColor: p.surface2,
+    tertiaryBorderColor: p.line,
+    tertiaryTextColor: p.ink,
+    lineColor: p.ink3,
+    textColor: p.ink,
+    nodeTextColor: p.ink,
+    labelTextColor: p.ink,
+    mainBkg: p.paper,
+    nodeBorder: borderSoft,
+    border1: borderSoft,
+    border2: p.line,
+    clusterBkg: p.surface2,
+    clusterBorder: p.line,
+    edgeLabelBackground: p.paper,
+    titleColor: p.ink,
+    headingTextColor: p.ink,
+    // Two-tone flow craft: muted stone shafts + burnished amber open chevrons.
+    arrowheadColor: p.chevronStroke,
+    defaultLinkColor: p.ink3,
+    canvasBkg: p.surface,
+    canvasLineColor: p.line,
+    canvasTextColor: p.ink,
+    canvasItemBkg: p.surface2,
+    canvasItemBkg3: p.accentSoft,
+    canvasNodeBkg: p.paper,
+    guideLineColor: p.line,
+    scaleLabelColor: p.ink,
+    seriesTextColor: p.ink,
+    mutedBkg: p.surface2,
+    mutedBorder: p.line,
+    softBorder: borderSoft,
+    frameBorder: borderSoft,
+    linkInkColor: p.ink,
+    linkLabelBkg: p.paper,
+    nestedBkg: p.surface2,
+    embedBkg: p.surface2,
+    badgeBkg: p.accentStrong,
+    badgeTextColor: p.accentContrast,
+    calloutBkg: p.accentSoft,
+    calloutTextColor: p.ink,
+    calloutBorder: p.accentStrong,
+    errorBkgColor: p.dangerSoft,
+    errorTextColor: p.danger,
+    actorBkg: p.accentSoft,
+    actorBorder: mixHex(p.accentSoft, p.accentStrong, 0.42),
+    actorTextColor: p.ink,
+    actorLineColor: mixHex(p.surface, p.ink3, 0.42),
+    signalColor: p.ink3,
+    signalTextColor: p.ink,
+    sequenceNumberColor: p.accentContrast,
+    labelBoxBkgColor: p.accentSoft,
+    labelBoxBorderColor: borderSoft,
+    loopTextColor: p.ink,
+    noteBkgColor: p.accentSoft,
+    noteTextColor: p.ink,
+    noteBorderColor: p.accentStrong,
+    activationBkgColor: p.accentSoft,
+    activationBorderColor: p.accent,
+    // cScale drives mindmap sections, timeline slots, treemap cells, kanban and
+    // categorical tags; cScaleInv replaces stock `invert()` (which turned warm
+    // gold into navy blue underlines) with the true series hues.
+    cScale: softSeries,
+    cScaleLabel: Array<string>(12).fill(p.ink),
+    cScaleInv: p.series,
+    git: gitColors,
+    gitInv: softSeries,
+    gitBranchLabel,
+    commitLabelBackground: p.accentSoft,
+    commitLabelColor: p.ink,
+    tagLabelBackground: p.accentStrong,
+    tagLabelColor: p.accentContrast,
+    tagLabelBorder: p.accentStrong,
+    plotColorArray: [p.accentStrong, ...p.series.slice(1)],
+    seriesColorArray: p.series,
+    // Pie slices: tinted series + paper separation strokes (never black rings).
+    ...Object.fromEntries(pieSlices.map((s, i) => [`pie${i + 1}`, s])),
+    pieStrokeColor: p.surface,
+    pieOuterStrokeColor: p.surface,
+    pieTitleTextColor: p.ink,
+    pieSectionTextColor: pieText,
+    pieLegendTextColor: p.ink,
+    // ER / class / flowchart / requirement
+    rowOdd: p.paper,
+    rowEven: p.surface2,
+    rowBkg: p.paper,
+    rowAltBkg: p.surface2,
+    erRowOddTextColor: p.ink,
+    erRowEvenTextColor: p.ink,
+    erMarkerFill: p.surface,
+    erEdgeLabelBackground: p.paper,
+    erEdgeLabelColor: p.ink,
+    classText: p.ink,
+    classEdgeLabelBackground: p.paper,
+    classEdgeLabelColor: p.ink,
+    flowchartEdgeLabelBackground: p.paper,
+    flowchartEdgeLabelColor: p.ink,
+    requirementBackground: p.paper,
+    requirementBorderColor: borderSoft,
+    requirementTextColor: p.ink,
+    relationColor: p.ink3,
+    relationLabelBackground: p.paper,
+    relationLabelColor: p.ink,
+    requirementEdgeLabelBackground: p.paper,
+    requirementEdgeLabelColor: p.ink,
+    // Gantt: --accent-strong fills pair with --accent-contrast text (DESIGN §3).
+    taskBkgColor: p.paper,
+    taskBorderColor: borderSoft,
+    taskTextColor: p.ink,
+    taskTextLightColor: p.ink,
+    taskTextOutsideColor: p.ink,
+    taskTextDarkColor: p.ink,
+    activeTaskBkgColor: p.accentStrong,
+    activeTaskBorderColor: p.accentStrong,
+    activeTaskTextColor: p.accentContrast,
+    doneTaskBkgColor: p.accentSoft,
+    doneTaskBorderColor: p.line,
+    doneTaskTextColor: p.ink,
+    critBkgColor: p.dangerSoft,
+    critBorderColor: p.danger,
+    critTextColor: p.ink,
+    sectionBkgColor: p.surface,
+    sectionBkgColor2: p.surface,
+    altSectionBkgColor: p.surface,
+    gridColor: p.line,
+    todayLineColor: p.danger,
+    // Journey
+    faceColor: p.accentSoft,
+    ...Object.fromEntries(softSeries.slice(0, 8).map((s, i) => [`fillType${i}`, s])),
+    ...Object.fromEntries(p.series.slice(0, 6).map((s, i) => [`actor${i}`, s])),
+    // Quadrant
+    quadrant1Fill: p.accentSoft,
+    quadrant2Fill: p.surface2,
+    quadrant3Fill: p.surface2,
+    quadrant4Fill: softSeries[0]!,
+    quadrant1TextFill: p.ink,
+    quadrant2TextFill: p.ink,
+    quadrant3TextFill: p.ink,
+    quadrant4TextFill: p.ink,
+    quadrantPointFill: p.accent,
+    quadrantPointTextFill: p.ink,
+    quadrantExternalBorderStrokeFill: borderSoft,
+    quadrantInternalBorderStrokeFill: p.line,
+    // C4: paper-tinted architecture cards + colored hairlines (no stock blue).
+    c4PersonBgColor: p.accentSoft,
+    c4PersonBorderColor: p.accentStrong,
+    c4SystemBgColor: softSeries[1]!,
+    c4SystemBorderColor: p.series[1]!,
+    c4ContainerBgColor: softSeries[2]!,
+    c4ContainerBorderColor: p.series[2]!,
+    c4ComponentBgColor: softSeries[4]!,
+    c4ComponentBorderColor: p.series[4]!,
+    c4ExternalPersonBgColor: p.surface2,
+    c4ExternalPersonBorderColor: p.ink3,
+    c4ExternalSystemBgColor: p.surface2,
+    c4ExternalSystemBorderColor: p.ink3,
+    c4ExternalContainerBgColor: p.surface2,
+    c4ExternalContainerBorderColor: p.ink3,
+    c4ExternalComponentBgColor: p.surface2,
+    c4ExternalComponentBorderColor: p.ink3,
+    c4ElementTextColor: p.ink,
+    c4ElementAltTextColor: p.ink2,
+    c4BoundaryColor: p.ink2,
+    c4TitleColor: p.ink,
+    c4RelationColor: p.accent,
+    c4EdgeLabelColor: p.ink,
+    c4EdgeLabelBackground: p.paper,
+    // Packet
+    packetBlockFillColor: p.paper,
+    packetBlockStrokeColor: borderSoft,
+    packetLabelColor: p.ink,
+    packetStartByteColor: p.ink2,
+    packetEndByteColor: p.ink2,
+    packetTitleColor: p.ink,
+    // Kanban
+    ...Object.fromEntries(softSeries.slice(0, 8).map((s, i) => [`kanbanColumn${i + 1}`, s])),
+    ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`kanbanColumnLabel${i + 1}`, p.ink])),
+    // Radar & architecture
+    radarAxisColor: p.ink3,
+    radarGraticuleColor: p.line,
+    archEdgeColor: p.accent,
+    archEdgeArrowColor: p.chevronStroke,
+    archEdgeWidth: "2px",
+    archGroupBorderColor: p.line,
+    archGroupBorderWidth: "1px",
+    // XY chart: fills use --accent-strong (never --accent text ink for bars).
+    xyChartPlotColorPalette: `${p.accentStrong},${p.series[1]},${p.series[2]},${p.ink2}`,
+    xyChartBackgroundColor: p.surface,
+    xyChartTitleColor: p.ink,
+    xyChartXAxisLabelColor: p.ink2,
+    xyChartYAxisLabelColor: p.ink2,
+    xyChartLegendTextColor: p.ink2,
+  };
+}
+
+/** Shared theme for on-screen blocks and print's light pass. */
+export function mermaidEngineThemeForTier(tier: ThemeTier): MermaidEngineTheme {
+  const fontFamily = resolveMermaidFontFamily();
+  return {
+    theme: "base",
+    fontFamily,
+    themeVariables: mermaidThemeVariablesForTier(tier, fontFamily),
   };
 }

@@ -18,7 +18,8 @@
  */
 
 import { escapeHtml } from "../lib/escapeHtml.ts";
-import { mermaidThemeVariablesForTier, withMermaidTheme } from "../markdown/mermaidEngine.ts";
+import { mermaidThemeVariablesForTier, resolveMermaidFontFamily, withMermaidTheme } from "../markdown/mermaidEngine.ts";
+import { finishMermaidSvg } from "../markdown/mermaidFinish.ts";
 
 const CLOSE_ICON_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
@@ -98,7 +99,13 @@ export function printDocument(options: PrintOptions): () => void {
   const mermaidBlocks = [...source.querySelectorAll("[data-zjs-mermaid]")];
   const darkTheme =
     document.documentElement.classList.contains("dark") || document.documentElement.classList.contains("black");
-  const needsDiagramRender = mermaidBlocks.some((el) => darkTheme || el.querySelector("svg") === null);
+  const needsDiagramRender = mermaidBlocks.some((el) => {
+    if (darkTheme) return true;
+    const stage = el.querySelector("[data-zjs-mermaid-stage]");
+    if (stage) return !stage.querySelector("svg");
+    // Folded/unmounted bodies may only have header action icon <svg>s — ignore buttons.
+    return ![...el.querySelectorAll("svg")].some((svg) => !svg.closest("button"));
+  });
   const root = document.createElement("div");
   root.id = "zjs-print-view-root";
   root.className = "zjs-print-sheet";
@@ -167,7 +174,8 @@ export function printDocument(options: PrintOptions): () => void {
       clone.querySelectorAll("[data-zjs-mermaid]").forEach((el) => {
         const svg = lightDiagrams.get(el.getAttribute("data-zjs-mermaid") ?? "");
         if (svg) {
-          el.innerHTML = svg;
+          const target = el.querySelector<HTMLElement>("[data-zjs-mermaid-stage]") ?? el;
+          target.innerHTML = svg;
         }
       });
     }
@@ -363,11 +371,12 @@ async function renderLightDiagrams(blocks: Element[], teardownTimers: number[]):
     return out;
   }
   try {
+    const fontFamily = resolveMermaidFontFamily();
     await withMermaidTheme(
       {
         theme: "neutral",
-        themeVariables: mermaidThemeVariablesForTier("light"),
-        fontFamily: "var(--font-sans)",
+        themeVariables: mermaidThemeVariablesForTier("light", fontFamily),
+        fontFamily,
       },
       async (api) => {
         let timedOut = false;
@@ -388,7 +397,7 @@ async function renderLightDiagrams(blocks: Element[], teardownTimers: number[]):
             try {
               const id = `zjs-print-mmd-${(printRenderSeq++).toString(36)}`;
               const { svg } = await api.render(id, chart);
-              out.set(chart, svg);
+              out.set(chart, finishMermaidSvg(svg, "light"));
             } catch {
               // an unparsable chart keeps whatever the clone carries
             }

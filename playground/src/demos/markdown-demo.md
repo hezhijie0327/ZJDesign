@@ -500,6 +500,7 @@ kanban
 radar-beta
     axis perf, a11y, seo, bp
     curve site{perf: 100, a11y: 100, seo: 100, bp: 100}
+    curve ref{perf: 72, a11y: 85, seo: 68, bp: 80}
     max 100
 ```
 
@@ -507,10 +508,10 @@ radar-beta
 
 ```mermaid
 architecture-beta
-    group edge["Cloudflare"]
-    service worker["Workers"] in edge
-    service assets["Static assets"] in edge
-    worker:T -- B:assets
+    group edge(cloud)["Cloudflare"]
+    service worker(server)["Workers"] in edge
+    service assets(database)["Static"] in edge
+    worker:R -- L:assets
 ```
 
 `treemap` 篇幅占比（缩进即父子，叶子带数值；节点名必须双引号，引号内可含 CJK）：

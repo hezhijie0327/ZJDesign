@@ -312,6 +312,16 @@
   height: auto;
 }
 
+/* Paper figures: lift the screen max-height cap and print collapsed disclosures
+   open (print.ts already expands their 0fr grid track and clears inert). */
+.zjs-print-sheet .zjs-mermaid svg {
+  max-height: none;
+}
+
+.zjs-print-sheet [data-collapse] > div {
+  opacity: 1 !important;
+}
+
 /* any paper: text the clone carries never loses characters to the screen
    ellipsis — narrow sheets (custom/receipt sizes) let it wrap instead */
 .zjs-print-sheet .truncate {

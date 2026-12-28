@@ -886,7 +886,7 @@ export const zhDocsD = {
   "demo.docsD.islands.behHighlighter":
     "CodeCard 通过 useSyncExternalStore 订阅共享高亮器 store（兼容服务端快照），并在 `supported` 为真时通过副作用触发 createCodeHighlighter()——即使 highlight 当前为 false（开放围栏）也照常后台预热——但只有 highlight 变为 true 后才绘制高亮 token。当 !html（highlight 为 false、语言不受支持或高亮器尚未就绪）时同步渲染纯 `<pre className={bodyCls}><code>{code}</code></pre>`，不使用 dangerouslySetInnerHTML。",
   "demo.docsD.islands.behMermaidGeo":
-    "MermaidBlock 懒加载可选 peer mermaid：加载中或渲染失败时渲染 `<CodeCard code={chart} highlight={false} lang='mermaid' />` 保留图源可见（绝不给空白框）；根节点始终带 data-zjs-mermaid={chart}，lightbox=true 再加 cursor-zoom-in 和 data-zjs-figure 供祖先 LightboxRoot（或 Markdown lightbox）委托打开。GeoBlock 在本地把数据投影成内联 SVG（geojson/topojson 在坐标属于经纬度地理范围且非 nobasemap 时叠加随包发布的陆地轮廓；*-nobasemap 强制纯矢量无基底，零瓦片网络请求）。",
+    "MermaidBlock 在纸面光学 CARD 壳（rounded-card φ 17px、发丝线、shadow-card）里懒加载可选 peer mermaid：默认是干净纸面画布 + 悬停/聚焦浮现的浮动 TOOLBAR 磨砂玻璃操作胶囊（usePointerSheen 弹簧玻璃 sheen：复制源码、源码切换、灯箱放大）与右下磨砂玻璃 mermaid 语言标签（粗指针触屏常显并预留画布边距）；fullFeatured 切换为纤细纸面头栏（fileName 标题 + 幽灵按钮 + Collapse 折叠，defaultExpand 控制初态）。重渲染新内容时保留上一张 SVG 不闪骨架屏；失败展示 danger-soft 提示与 `<CodeCard highlight={false} lang='mermaid' noCopy />`。根节点带 data-zjs-mermaid={chart}；已渲染图带 data-zjs-figure，自动加入祖先 LightboxRoot / Prose 画廊或打开本地懒加载 LightboxViewer（zoomable）。图内配色与几何经字面 token 色值与 finishMermaidSvg 精修（石材线轴配琥珀开放箭头、胶囊边标签、角色色纸签、φ 圆角、600 字重标题）。GeoBlock 在本地把数据投影成内联 SVG（geojson/topojson 在坐标属于经纬度地理范围且非 nobasemap 时叠加随包发布的陆地轮廓；*-nobasemap 强制纯矢量无基底，零瓦片网络请求）。",
   "demo.docsD.islands.behPeer":
     "Peer 依赖卫生：mermaid（MermaidBlock）与 three（StlBlock 等）都是可选 peer，通过懒加载动态导入隔离在基础包之外——消费者不挂载对应块就零字节负担。GeoBlock 在本地完成投影，本路由不需要引入重型瓦片地图运行时。",
   "demo.docsD.islands.behPlantStl":
@@ -918,7 +918,7 @@ export const zhDocsD = {
   "demo.docsD.islands.typeGeo":
     "GeoBlock 的 lang 按契约取 'geojson' | 'topojson' | 'geojson-nobasemap' | 'topojson-nobasemap' 之一（类型标注为 string）；code 为原始 JSON 围栏体字符串。",
   "demo.docsD.islands.typeMermaid":
-    "MermaidBlock 懒加载渲染 mermaid 图；lightbox 标记图块供 LightboxRoot 委托缩放，isDark 覆盖暗色色板判断（默认检测 html.dark 或 html.black）。",
+    "MermaidBlock 接收必填 chart（围栏体）与可选 fileName（fullFeatured 头栏标题，默认 Mermaid）、label、lightbox（默认 false；LightboxRoot 内自动标记）、copyable（默认 true）、fullFeatured（默认 false 浮动玻璃操作胶囊；true 纸面头栏 + Collapse 折叠）、defaultExpand（默认 true）、zoomable（默认 true）、bare（幻灯片无壳模式，默认 false）、className 与 isDark（默认 html.dark || html.black）。",
   "demo.docsD.islands.typePlant":
     "PlantUmlBlock 接收原始 PlantUML 源码与可选 label（当 label 为非空字符串时作为 <img alt>，否则回退包 i18n 的 ai_figure 文案）。",
   "demo.docsD.islands.typeStl":
@@ -928,7 +928,7 @@ export const zhDocsD = {
   "demo.docsD.islands.varHighlight":
     "highlight（默认 true）在 lang 属于 CODE_LANGS 且高亮器已就绪时请求 Shiki token 高亮 HTML；false 在完全相同的外壳里渲染纯文本 <pre><code>（流式开放围栏即用它）。",
   "demo.docsD.islands.varIslands":
-    "页面中其余图组件由原始围栏体字符串驱动：MermaidBlock 收 chart 与 lightbox，GeoBlock 收 code 与 lang，StlBlock 收 code，PlantUmlBlock 收 code 与 label。它们的准确 Props 接口已列在下方类型表中。",
+    "页面中其余图组件由原始围栏体字符串驱动：MermaidBlock 收 chart（另有可选 lightbox/zoomable/fullFeatured 等开关），GeoBlock 收 code 与 lang，StlBlock 收 code，PlantUmlBlock 收 code 与 label。它们的准确 Props 接口已列在下方类型表中。",
   "demo.docsD.islands.varWrap":
     "wrap（默认 false）把外层滚动容器从 overflow-x-auto 切为 overflow-x-hidden，纯文本 <pre> 加 whitespace-pre-wrap wrap-anywhere（高亮态加 PRE_WRAP_CLASSES）。",
   "demo.docsD.islands.when":

@@ -10,6 +10,7 @@ import { delegateImgFallback } from "../media/FailedImage.tsx";
 import { mountImageReveal } from "../media/ImageReveal.tsx";
 import type { LightboxItem, LightboxViewerProps } from "../media/LightboxViewer.tsx";
 import { LightboxViewer } from "../media/LightboxViewer.tsx";
+import { LightboxDelegationContext } from "../media/lightboxDelegation.ts";
 import { cn } from "../styles/cn.ts";
 import { MermaidBlock } from "./MermaidBlock.tsx";
 import { mountDeckIslands } from "./mountDeckIslands.tsx";
@@ -103,7 +104,9 @@ export function Prose({ html, needsKatex, onNeedsKatex, labels, deckPrint, class
       mountChild(
         el,
         <IslandLocale locale={locale}>
-          <MermaidBlock chart={el.dataset.chart ?? ""} lightbox />
+          <LightboxDelegationContext.Provider value={true}>
+            <MermaidBlock chart={el.dataset.chart ?? ""} lightbox />
+          </LightboxDelegationContext.Provider>
         </IslandLocale>,
       );
     }
