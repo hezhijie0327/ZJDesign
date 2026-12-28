@@ -409,7 +409,7 @@ export const zhDocsD = {
   "demo.docsD.dossier.behContainer":
     "棉纸 `<article>` 带 @container 查询容器类，且 article 位于 w-full 块级外层 div 内（不是直接作为 flex/grid 子项放 @container，符合家族避免 0 宽度约束塌陷的容器规范）。统计条用 @sm:grid-cols-4 按纸张自身容器宽度而非仅按浏览器视口宽度决定列数——因此把简历放进窄栏时统计格不会被错误拉成四列。",
   "demo.docsD.dossier.behPhotoFacts":
-    "信头是碳墨板（.dossier-plate，内联注入 --deck-plate* 物理墨板变量，与 PPT 模板同源）：上区为相纸托照片（w-24 sm:w-36、bg-paper 相纸框、loading='eager' + decoding='sync' 保证打印出图）、§ 金色眉标、衬线 h1 姓名、headline 副标题、琥珀金条与墨板色调 facts 胶囊（.dossier-plate-chip），下区为细分隔线上的全宽 mono 联系账本带。打印时 print.css 把 --deck-plate-* 重映射为白纸浅墨。fact.icon 请使用已注册的 DossierIconName 键名。",
+    "信头是浅色暖纸面板（.dossier-plate + paper-optics：bg-bg 纸面底、border-line 发丝边、shadow-card，不铺黑底、不注入内联变量）：上区为相纸托照片（w-24 sm:w-36、bg-paper 相纸框、loading='eager' + decoding='sync' 保证打印出图）、§ 琥珀眉标、衬线 h1 姓名、headline 副标题、琥珀金条与象牙纸面 facts 胶囊（.dossier-plate-chip，bg-surface 底 + line 边），下区为细分隔线上的全宽 mono 联系账本带。全部使用标准主题 token（--bg/--surface/--ink/--ink-2/--accent/--line），屏幕与打印同源，直接由 print.css 全局令牌重置生成纸面颜色，无需暗色翻白重映射。fact.icon 请使用已注册的 DossierIconName 键名。",
   "demo.docsD.dossier.behPrint":
     "打印细节与选择器重要提示：DossierSheetView 自带 actions 的 zjs-print-hide、页脚印章的 zjs-print-hide 与 print.css 阴影清除，但根节点属性是 data-dossier-sheet 而不是 data-print-source（SealedDossier 是在外面自己包了一层带 data-print-source 的 div）！因此单独使用 DossierSheetView 配 PrintButton/ExportActions 时，必须由宿主在外层自己加 `data-print-source` 属性，或给 PrintButton 传 getSource，否则默认选择器找不到这张简历纸！",
   "demo.docsD.dossier.behTrust":
@@ -429,9 +429,9 @@ export const zhDocsD = {
   "demo.docsD.dossier.matFrag":
     "EYEBROW 与 PAPER_CARD 是 DossierSheetView.tsx 从 src/styles/fragments.ts 导入的样式片段（META 由内部小节版式组件 DossierSectionLayout 用于 mono 元信息行）。",
   "demo.docsD.dossier.matSummary":
-    "DossierSheetView 遵循材料分工：棉纸 PAPER_CARD（bg-paper paper-optics shadow-card）为内容纸页本体；信头碳墨板（墨）承载静态主光光学漫射层，白纸打印自动转白底墨字；动作工具条（玻璃，SealedDossier 传入带玻璃折射与观察者视角光追的 TOOLBAR 胶囊）悬浮在纸页上方 chrome 层；落款邮戳（墨印）带一次性物理盖章压感。定位语用 paper-optics 棉纸光学便签，内层卡片保持哑光 CARD_FLAT 不叠光层。",
+    "DossierSheetView 遵循材料分工：棉纸 PAPER_CARD（bg-paper paper-optics shadow-card）为内容纸页本体；信头是浅色暖纸面板（bg-bg + paper-optics + surface 纸面胶囊，纯 token 驱动、无黑底，屏幕与打印同源）；动作工具条（玻璃，SealedDossier 传入 TOOLBAR 通透光学玻璃胶囊，与 ExportActions 同一配方）放在纸页上方桌面上的正常文档流右对齐行内（不吸顶、不遮字、不裁切）；落款邮戳（墨印）带一次性物理盖章压感。定位语用 paper-optics 棉纸光学便签，内层卡片保持哑光 CARD_FLAT 不叠光层。",
   "demo.docsD.dossier.propActions":
-    "可选操作插槽 ReactNode，悬浮在纸页上方右上角（sticky 吸顶浮动 chrome 行）。外层容器自带 zjs-print-hide——放进 actions 的按钮会自动在打印纸上隐藏，切勿把需要印在纸上的内容放进 actions。",
+    "可选操作插槽 ReactNode，放在纸页上方桌面上的右对齐文档流行（非 sticky，不遮挡信头也不被吸顶裁切；推荐传 TOOLBAR 玻璃胶囊如 ExportActions）。外层容器自带 zjs-print-hide——放进 actions 的按钮会自动在打印纸上隐藏，切勿把需要印在纸上的内容放进 actions。",
   "demo.docsD.dossier.propFallbackName":
     "必填兜底姓名：当 letterhead.name 为空字符串等假值时使用（`name = letterhead.name || fallbackName`——用 || 判断空值，非空 name 优先）。渲染在 font-serif text-3xl font-bold 的 `<h1>` 中。",
   "demo.docsD.dossier.propIcons":

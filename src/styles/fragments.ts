@@ -278,8 +278,9 @@ export const SEGMENT_ITEM_OFF = cn(SEGMENT_ITEM, " text-ink-2 hover:text-ink");
 export const PANEL_STATE_CHIP =
   "inline-flex h-8 shrink-0 items-center gap-2 rounded-full border border-line px-3 text-sm font-medium";
 
-/** Toolbar shell: floating glass card above a stage */
-export const TOOLBAR = cn(GLASS_STRONG, "glass-sheen flex items-center gap-0.5 rounded-full p-1");
+/** Toolbar shell: floating optical glass capsule above content or a stage
+ *  (70% glass-optics glass + glass-sheen, icon controls inside) */
+export const TOOLBAR = cn(GLASS, "glass-sheen flex items-center gap-0.5 rounded-full p-1");
 
 /** Toolbar divider dot between action groups */
 export const TOOLBAR_DIVIDER = "mx-0.5 h-5 w-px bg-line";

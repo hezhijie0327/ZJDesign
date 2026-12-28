@@ -405,7 +405,7 @@ describe("Dossier segmented MD layouts, ink-plate materials and dynamic viewing 
     expect(renderProse).toHaveBeenCalledWith("<p>Para</p><blockquote><p>Quote</p></blockquote>", undefined);
   });
 
-  it("renders ink-plate letterhead with eager portrait and animated screen-only postmark", () => {
+  it("renders warm paper letterhead with eager portrait and animated screen-only postmark", () => {
     const sheet: DossierSheet = {
       letterhead: {
         name: "Ada",
@@ -419,7 +419,8 @@ describe("Dossier segmented MD layouts, ink-plate materials and dynamic viewing 
     const { container } = render(<DossierSheetView sheet={sheet} fallbackName="Ada" postmark="2026.12.28" />);
     const plate = container.querySelector(".dossier-plate") as HTMLElement;
     expect(plate).not.toBeNull();
-    expect(plate.style.getPropertyValue("--deck-plate")).toContain("#");
+    expect(plate.style.getPropertyValue("--deck-plate")).toBe("");
+    expect(plate.className).toContain("paper-optics");
     const img = container.querySelector("header img") as HTMLImageElement;
     expect(img.getAttribute("loading")).toBe("eager");
     expect(img.getAttribute("decoding")).toBe("sync");

@@ -1041,7 +1041,7 @@ export const zhDocsB = {
     "必填标题字符串，渲染为页面 <h1>（font-serif text-3xl sm:text-4xl font-bold tracking-editorial text-ink）。同一页面不要再渲染第二个 h1。",
   "demo.docsB.dhPropCover": "可选封面节点，渲染在 <header> 内、标题行正上方。",
   "demo.docsB.dhPropActions":
-    "右侧操作簇节点（ReactNode），由 DetailHeader 包进 flex shrink-0 items-center gap-1 pt-1 print-hide 容器。",
+    "右侧操作簇节点（ReactNode——推荐传 TOOLBAR 玻璃胶囊如 ExportActions），由 DetailHeader 包进 flex shrink-0 items-center print-hide 容器。",
   "demo.docsB.dhPropDesc":
     "可选导语段落字符串（string 类型，不是 ReactNode），位于标题行下方，样式 max-w-2xl text-base leading-relaxed text-ink-2。",
   "demo.docsB.dhPropMeta":

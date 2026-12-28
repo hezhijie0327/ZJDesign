@@ -2,6 +2,7 @@ import { CopyButton } from "../elements/CopyButton/CopyButton.tsx";
 import type { CopyValue } from "../hooks/useCopy.ts";
 import { useZjT } from "../i18n/context.tsx";
 import { cn } from "../styles/cn.ts";
+import { TOOLBAR, TOOLBAR_DIVIDER } from "../styles/fragments.ts";
 import { PrintButton } from "./PrintButton.tsx";
 
 export interface ExportActionsProps {
@@ -30,11 +31,12 @@ export interface ExportActionsProps {
   className?: string;
 }
 
-/** Detail-page export group (copy-markdown + print): the copy fetches the
- *  page's markdown sibling and fails loudly on a non-2xx response; print
- *  honours the deck paper switch. Unlocked locked pages pass `markdown`
- *  (read from session memory) instead of the URL — no index.md exists for
- *  them on disk. */
+/** Detail-page export group (copy-markdown + print) in ONE shared floating
+ *  glass `TOOLBAR` capsule with `TOOLBAR_DIVIDER` (the exact recipe SealedDossier
+ *  uses — never bare icon buttons on paper): the copy fetches the page's
+ *  markdown sibling and fails loudly on a non-2xx response; print honours the
+ *  deck paper switch. Unlocked locked pages pass `markdown` (read from session
+ *  memory) instead of the URL — no index.md exists for them on disk. */
 export function ExportActions({
   markdownUrl,
   markdown,
@@ -51,7 +53,7 @@ export function ExportActions({
   const t = useZjT();
 
   return (
-    <div className={cn("flex shrink-0 items-center gap-1 pt-1 print-hide", className)}>
+    <div className={cn(TOOLBAR, "shrink-0 gap-1 px-1.5 py-1 print-hide", className)}>
       <CopyButton
         className="print-hide"
         label={copyLabel ?? t("post.copyMarkdown")}
@@ -66,6 +68,7 @@ export function ExportActions({
             }))
         }
       />
+      <span aria-hidden="true" className={TOOLBAR_DIVIDER} />
       <PrintButton
         brand={brand}
         closeLabel={printCloseLabel}

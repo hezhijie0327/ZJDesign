@@ -1139,7 +1139,7 @@ export const enDocsB = {
     "Required title string rendered as the page <h1> (font-serif text-3xl sm:text-4xl font-bold tracking-editorial text-ink). Never render a second h1 on the same page.",
   "demo.docsB.dhPropCover": "Optional cover node rendered directly above the title row inside the <header>.",
   "demo.docsB.dhPropActions":
-    "Right-side action cluster node (ReactNode), wrapped by DetailHeader in flex shrink-0 items-center gap-1 pt-1 print-hide.",
+    "Right-side action cluster node (ReactNode — pass a TOOLBAR glass capsule such as ExportActions), wrapped by DetailHeader in flex shrink-0 items-center print-hide.",
   "demo.docsB.dhPropDesc":
     "Optional lede paragraph string (string, not ReactNode) under the title row in max-w-2xl text-base leading-relaxed text-ink-2.",
   "demo.docsB.dhPropMeta":

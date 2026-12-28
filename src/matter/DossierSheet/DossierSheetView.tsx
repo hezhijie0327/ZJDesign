@@ -11,11 +11,10 @@ import {
   MessageCircle,
   Phone,
 } from "lucide-react";
-import type { ComponentType, CSSProperties, ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 import { Image } from "../../atoms/Image/Image.tsx";
 import { Statistic } from "../../atoms/Statistic/Statistic.tsx";
-import { DECK_PLATE_VARS_MAP } from "../../lib/brandDeck.ts";
 import { cn } from "../../styles/cn.ts";
 import { EYEBROW, PAPER_CARD } from "../../styles/fragments.ts";
 import { Postmark } from "../Postmark/Postmark.tsx";
@@ -132,24 +131,22 @@ export function DossierSheetView({
   const renderSheetProse = renderProse ? (html: string) => renderProse(html, needsKatex) : undefined;
   return (
     <div className={cn("relative w-full", className)} data-dossier-sheet="">
-      {/* Floating action chrome sits on the desk ABOVE the paper sheet (glass
-          never carries reading prose, never sits on the sheet's text), and is
-          stripped off paper and print preview via zjs-print-hide. */}
-      {actions && (
-        <div className="zjs-print-hide sticky top-20 z-20 mb-4 ms-auto flex w-fit flex-wrap items-center justify-end gap-2">
-          {actions}
-        </div>
-      )}
+      {/* Action chrome rides an in-flow row on the desk ABOVE the paper sheet
+          (never overlaps letterhead text, never gets clipped by sticky track
+          constraints), and is stripped off paper via zjs-print-hide. */}
+      {actions && <div className="zjs-print-hide mb-4 flex flex-wrap items-center justify-end gap-2">{actions}</div>}
 
       {/* the sheet self-marks its containment: the band ladders below key
           off the width the sheet actually gets (it renders inside Modal/
           Drawer shells at arbitrary widths), never off the viewport */}
       <article className={cn(PAPER_CARD, "@container px-5 pb-8 pt-5 sm:px-8 sm:pb-10 sm:pt-8 xl:px-12")}>
-        {/* Carbon ink-plate letterhead: static carbon ground + top-left
-            key-light optical field, portrait on a bright cotton paper mat, PPT
-            eyebrow (§ gold + muted label), gold accent bar and tonal plate chips.
-            Print remaps --deck-plate-* vars to white paper + light ink. */}
-        <header className="dossier-plate rounded-field p-5 sm:p-7" style={{ ...DECK_PLATE_VARS_MAP } as CSSProperties}>
+        {/* Warm paper letterhead: bg-bg paper ground + paper-optics diffuse
+            light + hairline + shadow-card, portrait on a cotton mat, § amber
+            eyebrow, gold accent bar and ivory surface chips. Standard theme
+            tokens only (no dark carbon plate, no inline vars) so screen and
+            print share one source and print.css's global token reset handles
+            paper colors automatically. */}
+        <header className="dossier-plate paper-optics rounded-field p-5 shadow-card sm:p-7">
           <div
             className={cn(
               "grid gap-x-5 gap-y-5 sm:gap-x-8",

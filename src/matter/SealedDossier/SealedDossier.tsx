@@ -140,7 +140,7 @@ export function SealedDossier({
         <div data-print-source="" ref={sheetRef}>
           <DossierSheetView
             actions={
-              // Floating strong optical glass toolbar: glass-optics rim
+              // Floating translucent optical glass toolbar: glass rim
               // refraction + observer-as-view glass-sheen driven by the damped
               // spring in usePointerSheen (never on reading text, never printed).
               <div

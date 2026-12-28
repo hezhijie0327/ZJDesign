@@ -243,22 +243,6 @@
     box-shadow: none !important;
   }
 
-  /* Carbon ink-plate letterhead prints on physical white paper with light ink
-     (remap the five plate vars with !important so inline custom properties
-     yield; every child chip/label/link inherits from them). */
-  .dossier-plate {
-    --deck-plate: #ffffff !important;
-    --deck-plate-ink: var(--ink) !important;
-    --deck-plate-muted: var(--ink-2) !important;
-    --deck-plate-faint: var(--ink-3) !important;
-    --deck-plate-gold: var(--accent) !important;
-    --deck-plate-hairline: var(--line) !important;
-    background-color: transparent !important;
-    background-image: none !important;
-    border-color: var(--line) !important;
-    box-shadow: none !important;
-  }
-
   body {
     padding-bottom: 0 !important;
   }
@@ -478,21 +462,6 @@
 #zjs-print-view-root .glass-optics,
 #zjs-print-view-root .glass-sheen {
   backdrop-filter: none !important;
-}
-
-/* Placed after the canonical optical-clear block above so print hygiene
-   readers slicing that clear block see its exact contiguous selector list. */
-#zjs-print-view-root .dossier-plate {
-  --deck-plate: #ffffff !important;
-  --deck-plate-ink: var(--ink) !important;
-  --deck-plate-muted: var(--ink-2) !important;
-  --deck-plate-faint: var(--ink-3) !important;
-  --deck-plate-gold: var(--accent) !important;
-  --deck-plate-hairline: var(--line) !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  border-color: var(--line) !important;
-  box-shadow: none !important;
 }
 
 .dark #zjs-print-view-root.zjs-print-preview,

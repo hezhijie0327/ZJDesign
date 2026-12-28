@@ -50,11 +50,16 @@ describe("DetailHeader", () => {
 });
 
 describe("ExportActions", () => {
-  it("renders the copy and print buttons in the print-hide group", () => {
+  it("renders the copy and print buttons in one glass TOOLBAR capsule with divider", () => {
     render(<ExportActions brand="ZJBlog" markdownUrl="/blogs/a/index.md" title="Post" />);
     const group = document.querySelector(".print-hide");
     expect(group?.className).toContain("gap-1");
+    expect(group?.className).toContain("glass-sheen");
+    expect(group?.className).toContain("bg-glass");
+    expect(group?.className).not.toContain("bg-glass-strong");
+    expect(group?.className).toContain("rounded-full");
     expect(group?.querySelectorAll("button").length).toBe(2);
+    expect(group?.querySelector("span[aria-hidden='true']")).not.toBeNull();
   });
 
   it("fetches the markdown sibling when the copy button is clicked", async () => {

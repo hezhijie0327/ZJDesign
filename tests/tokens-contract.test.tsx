@@ -244,8 +244,11 @@ describe("φ scales, motion constants, fragments & cn()", () => {
     expect(fragments.CARD_SHEEN).toContain("card-sheen");
     expect(fragments.GLASS_SHEEN).not.toContain("glass-optics");
     expect(fragments.GLASS_SHEEN).toContain("glass-sheen");
-    // Floating toolbars & canvas pills carry labels over video/canvas pixels: 92% strong glass keeps AA contrast.
-    expect(fragments.TOOLBAR).toContain("bg-glass-strong");
+    // TOOLBAR is the icon-action optical glass capsule (70% glass + glass-sheen);
+    // CANVAS_PILL keeps 92% strong glass for direct text labels over canvas.
+    expect(fragments.TOOLBAR).toContain("bg-glass");
+    expect(fragments.TOOLBAR).not.toContain("bg-glass-strong");
+    expect(fragments.TOOLBAR).toContain("glass-sheen");
     expect(fragments.CANVAS_PILL).toContain("bg-glass-strong");
     // touch segmented tabs keep content basis (wrap whole on narrow viewports instead of overlapping)
     expect(fragments.SEGMENT_TOUCH).toContain("flex-auto");
