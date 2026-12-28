@@ -348,7 +348,7 @@ export const enChrome = {
   "skillsPage.hidePreview": "Hide preview",
   "skillsPage.rawMd": "Raw .md",
   "skillsPage.readerLead":
-    "Inspect the exact files served to agents — machine indexes read best verbatim, while guides render cleanly.",
+    "All agent-facing files open in Markdown preview by default — switch to Raw anytime to inspect the exact bytes served verbatim.",
   "skillsPage.loadFailed":
     "Could not load this document. Agent docs are served in dev and emitted at the root of production builds.",
   "skillsPage.indexLead":

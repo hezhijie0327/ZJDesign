@@ -325,7 +325,7 @@ export const zhChrome = {
   "skillsPage.previewSkill": "预览 SKILL.md",
   "skillsPage.hidePreview": "收起预览",
   "skillsPage.rawMd": "原始 .md",
-  "skillsPage.readerLead": "直接查看提供给 Agent 的文件——索引类文件适合逐字查看，指南类文档也可排版阅读。",
+  "skillsPage.readerLead": "所有 Agent 文档默认以 Markdown 排版预览，也可随时切换“原文”逐字核对服务端输出的精确内容。",
   "skillsPage.loadFailed": "文档加载失败。agent-docs 在开发服务器与生产构建根目录提供这些文件。",
   "skillsPage.indexLead":
     "每条路由都在 /skills/<group>/<demo>.md 发布静态 Markdown 参考，包含真实导入语句、覆盖导出与整理后的 API 说明。搜索或筛选后可在线阅读、复制或打开原文。",

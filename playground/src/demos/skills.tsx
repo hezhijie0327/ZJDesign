@@ -70,10 +70,6 @@ function cleanMarkdownForPreview(raw: string, stripTitle = true): string {
   return stripTitle ? withoutFrontmatter.replace(/^\s*# [^\n]*\n+/, "") : withoutFrontmatter;
 }
 
-function defaultModeForPath(path: string): "preview" | "raw" {
-  return path === "/skills.md" || path === "/llms.txt" ? "raw" : "preview";
-}
-
 function MarkdownSkeleton() {
   return (
     <div aria-busy="true" className="space-y-3">
@@ -292,7 +288,7 @@ const INDEX_ITEMS = FLAT_DEMOS.map(({ entry, route }) => ({
 export function SkillsDocsDemo() {
   const { t } = useT();
   const [readerPath, setReaderPath] = useState<string>(AGENT_DOCS[0]!.path);
-  const [readerMode, setReaderMode] = useState<"preview" | "raw">(() => defaultModeForPath(AGENT_DOCS[0]!.path));
+  const [readerMode, setReaderMode] = useState<"preview" | "raw">("preview");
   const { text: readerText, failed: readerFailed } = useMarkdownDocument(readerPath);
 
   const [indexQuery, setIndexQuery] = useState("");
@@ -306,7 +302,7 @@ export function SkillsDocsDemo() {
 
   const openInReader = (path: string) => {
     setReaderPath(path);
-    setReaderMode(defaultModeForPath(path));
+    setReaderMode("preview");
     window.setTimeout(() => scrollToDocsSection("skill-reader"), 0);
   };
 
@@ -469,7 +465,7 @@ export function SkillsDocsDemo() {
                   key={doc.path}
                   onClick={() => {
                     setReaderPath(doc.path);
-                    setReaderMode(defaultModeForPath(doc.path));
+                    setReaderMode("preview");
                   }}
                   size="xs"
                   variant={active ? "outline" : "ghost"}

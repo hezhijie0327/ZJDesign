@@ -241,6 +241,8 @@ describe("Domain-specific pages: Home orbit, Component List, Design Tokens, Skil
   it("Skills & Guides renders formatted guides, lazy SKILL.md previews, reader and searchable .md index", async () => {
     const mdByPath: Record<string, string> = {
       "/skills.md": "---\nname: zjdesign\n---\n# ZJDesign\n\n## Setup\n\nManifest skill body.\n",
+      "/llms.txt":
+        "# ZJDesign Index\n\n## Components\n\n- [Button ref](/skills/controls/button.md): Button markdown reference\n",
       "/skills/design-tokens.md":
         "# Design Tokens Guide\n\nRendered guide prose here.\n\n| Token | Value |\n| --- | --- |\n| --ink | #1e1b16 |\n",
       "/skills/setup-and-styling.md": "# Setup Guide\n\nSetup guide body prose.\n",
@@ -281,16 +283,27 @@ describe("Domain-specific pages: Home orbit, Component List, Design Tokens, Skil
     // Deck skill still unfetched (per-card lazy).
     expect(fetchMock.mock.calls.some((c) => String(c[0]) === "/skills/zj-brand-deck/SKILL.md")).toBe(false);
 
-    // Reader defaults to raw for /skills.md (verbatim frontmatter visible in <pre>).
+    // Reader defaults to Markdown preview for /skills.md too (frontmatter stripped, no raw pre block).
     const readerSection = container.querySelector("#skill-reader") as HTMLElement;
-    await waitFor(() => {
-      expect(readerSection.querySelector("pre")?.textContent).toContain("name: zjdesign");
-    });
-    fireEvent.click(within(readerSection).getByRole("radio", { name: EN["docs.previewMode"] }));
+    expect(
+      within(readerSection).getByRole("radio", { name: EN["docs.previewMode"] }).getAttribute("aria-checked"),
+    ).toBe("true");
     await waitFor(() => {
       expect(readerSection.textContent).toContain("Manifest skill body.");
     });
     expect(readerSection.textContent).not.toContain("name: zjdesign");
+
+    // Switching to Raw still shows verbatim source including frontmatter.
+    fireEvent.click(within(readerSection).getByRole("radio", { name: EN["docs.rawMode"] }));
+    await waitFor(() => {
+      expect(readerSection.querySelector("pre")?.textContent).toContain("name: zjdesign");
+    });
+
+    // /llms.txt also opens in Markdown preview by default when its tab is clicked.
+    fireEvent.click(within(readerSection).getByRole("button", { name: "/llms.txt" }));
+    await within(readerSection).findByRole("link", { name: /Button ref/ });
+    expect(readerSection.textContent).toContain("Button markdown reference");
+    expect(readerSection.textContent).not.toContain("- [Button ref]");
 
     // Component .md index search + Read loads that reference into the reader.
     const search = screen.getByLabelText(EN["skillsPage.indexSearchLabel"]);
