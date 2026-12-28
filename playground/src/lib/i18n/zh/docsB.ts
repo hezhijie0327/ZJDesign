@@ -1493,7 +1493,7 @@ export const zhDocsB = {
   "demo.docsB.ovInheritClass":
     "OverviewCardProps 没有 className 属性（根卡片固定为 #ai-answer-card 内的 PAPER_CARD p-4）。OverviewTrigger 同样没有 className 属性 —— 需要调整摆放时请样式化外层容器。",
   "demo.docsB.ovBehSplit":
-    'OverviewCard 内部的流解析：extractRunMeta(state.text) 把尾部元数据哨兵剥离为 { meta, text: bareText }，使哨兵绝不出现在正文里；随后 splitAnswerStream(bareText) 拆出 { think, answer, thinking }。思考折叠在 thinkLive（streaming && thinking && !hasAnswer）时默认展开，答案开始后收起并显示 getLatestReasoningLine 单行预览；当 phase 再次变为 "streaming" 时，effect 会把手动 thinkForced 重置回 null。',
+    'OverviewCard 内部的流解析：extractRunMeta(state.text) 把尾部元数据哨兵剥离为 { meta, text: bareText }，使哨兵绝不出现在正文里；随后 splitAnswerStream(bareText) 拆出 { think, answer, thinking }。思考折叠在 thinkLive（streaming && thinking && !hasAnswer）时默认展开，思考结束或答案开始后收起为纯 chat.thought 标签（不显示思考内容预览）；getLatestReasoningLine 单行预览仅在 thinkLive 期间被手动收起时出现，当 phase 再次变为 "streaming" 时，effect 会把手动 thinkForced 重置回 null。',
   "demo.docsB.ovBehProcess":
     '过程折叠默认状态 processOpen = processForced ?? (streaming && !hasAnswer)（答案落地前的流式期自动展开，答案出现后让位给答案，除非用户手动切换过）。当 state.steps.length > 0 时渲染 RunProcess，callCountLabel 为 已完成step数/steps.length（status === "done" 的步数），在 streaming && !hasAnswer 期间 meta 位放实时 PingDot，步条目按家族工具视图语法渲染。',
   "demo.docsB.ovBehFooterFollow":

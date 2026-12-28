@@ -440,6 +440,53 @@ describe("conv-ai: DeckView openTailView compile view, url safety, Overview conv
     expect(followupThread.mock.calls[0]?.[1]?.q).not.toContain("\\*");
   });
 
+  it("OverviewCard never previews reasoning text on a folded 已思考 row, only while live-folded", () => {
+    const reasoning = "Word count Chinese: check roughly 250-300 characters which corresponds to ~200 words. Good.";
+    const base: OverviewState = {
+      phase: "done",
+      query: "searxng",
+      text: `<think>${reasoning}</think>SearXNG is open source.`,
+      open: true,
+      error: null,
+      threadId: "thread-think",
+      steps: [],
+      start: vi.fn(),
+      toggle: vi.fn(),
+      regenerate: vi.fn(),
+      reset: vi.fn(),
+    };
+    const { rerender } = renderEn(<OverviewCard state={base} />);
+    const settledToggle = screen.getByRole("button", { expanded: false, name: "Thought" });
+    expect(settledToggle.textContent).not.toContain("Word count Chinese");
+
+    rerender(
+      <OverviewCard
+        state={{
+          ...base,
+          phase: "streaming",
+          text: `<think>${reasoning}</think>SearXNG is open`,
+        }}
+      />,
+    );
+    const answerStreamingToggle = screen.getByRole("button", { expanded: false, name: "Thought" });
+    expect(answerStreamingToggle.textContent).not.toContain("Word count Chinese");
+
+    rerender(
+      <OverviewCard
+        state={{
+          ...base,
+          phase: "streaming",
+          text: `<think>${reasoning}`,
+        }}
+      />,
+    );
+    const liveToggle = screen.getByRole("button", { expanded: true });
+    expect(liveToggle.textContent).not.toContain("Word count Chinese");
+    fireEvent.click(liveToggle);
+    const liveFoldedToggle = screen.getByRole("button", { expanded: false });
+    expect(liveFoldedToggle.textContent).toContain("Word count Chinese");
+  });
+
   it("BrowserKeyboardPanel TipTap plain text round-trips unescaped, Enter submits once with IME guard, special keys localized", () => {
     const send = vi.fn(async () => true);
     renderEn(<BrowserKeyboardPanel send={send} />);

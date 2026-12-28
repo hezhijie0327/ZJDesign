@@ -41,9 +41,9 @@ export interface OverviewCardProps {
 
 /** The Quick Answer card on straight `PAPER_CARD` stock: canonical
  *  `RunProcess` + `ToolCallRow` tool steps (honoring `TOOL_VIEWS` icon/label/
- *  metric/body), shared thinking fold on `ThinkPane` (latest-line preview also
- *  when folded settled; `chat.thought` after settle; shimmer gated on live +
- *  motion), `MarkdownAnswer` stream and TipTap `SearchBox variant="field"`
+ *  metric/body), shared thinking fold on `ThinkPane` (latest-line preview only
+ *  while `thinkLive` and manually folded — settled `chat.thought` shows label
+ *  only, matching `ThinkBlock`; shimmer gated on live + motion), `MarkdownAnswer` stream and TipTap `SearchBox variant="field"`
  *  plain-text follow-up input (IME-guarded Enter submit, `useId` id). */
 export function OverviewCard({ host, state, sourceMeta = [], onCite, q, renderFollowup }: OverviewCardProps) {
   const t = useZjT();
@@ -66,7 +66,7 @@ export function OverviewCard({ host, state, sourceMeta = [], onCite, q, renderFo
   const streaming = state.phase === "streaming";
   const thinkLive = streaming && thinking && !hasAnswer;
   const thinkOpen = thinkForced ?? thinkLive;
-  const thinkPreview = !thinkOpen ? getLatestReasoningLine(think) : "";
+  const thinkPreview = thinkLive && !thinkOpen ? getLatestReasoningLine(think) : "";
   const processOpen = processForced ?? (streaming && !hasAnswer);
   const failed = state.phase === "error" || (state.phase === "done" && !hasAnswer && !hasThink);
 
