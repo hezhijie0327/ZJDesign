@@ -18,7 +18,6 @@ import {
   Link2,
   List,
   type LucideIcon,
-  Printer,
   Rss,
   Timer,
 } from "lucide-react";
@@ -222,16 +221,6 @@ export function DebugPanels({
                   <FileText className="size-3.5 shrink-0 text-ink-3" />
                   MD
                 </a>
-                <Button
-                  className={stripChip}
-                  onClick={() => {
-                    window.print();
-                  }}
-                  variant="bare"
-                >
-                  <Printer aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
-                  {t("print_page")}
-                </Button>
               </div>
             </div>
           ) : null}
