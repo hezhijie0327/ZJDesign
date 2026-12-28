@@ -15,6 +15,7 @@ export const enChat = {
   "chat.sendKey.enter": "Enter sends",
   "chat.sendKey.shiftEnter": "Shift+Enter sends",
   "chat.sendKey.cmdEnter": "Cmd/Ctrl+Enter sends",
+  "chat.sendKey.suffix": "sends",
   "chat.sendKey.newline": "New line",
   "chat.more": "More actions",
   "chat.backToBottom": "Back to bottom",

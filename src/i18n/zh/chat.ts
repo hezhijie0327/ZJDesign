@@ -12,6 +12,7 @@ export const zhChat = {
   "chat.sendKey.enter": "Enter 发送",
   "chat.sendKey.shiftEnter": "Shift+Enter 发送",
   "chat.sendKey.cmdEnter": "⌘/Ctrl + Enter 发送",
+  "chat.sendKey.suffix": "发送",
   "chat.sendKey.newline": "换行",
   "chat.more": "更多操作",
   "chat.backToBottom": "回到底部",

@@ -12,6 +12,8 @@ import { MENU_ROW, SWITCH_THUMB, SWITCH_TRACK } from "../../styles/fragments.ts"
 export interface ChatMenuItem {
   key: string;
   label: string;
+  /** Rich label override for menu rows (keycap chips etc.); wins over `label` when set. */
+  labelNode?: ReactNode;
   icon?: ReactNode;
   onClick?: () => void;
   /** Selected toggle highlight on action rows */
@@ -116,7 +118,7 @@ function MenuItemRow({
           <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
             {item.icon ?? null}
           </span>
-          <span className="truncate">{item.label}</span>
+          <span className="truncate">{item.labelNode ?? item.label}</span>
         </span>
         <span
           aria-hidden="true"
@@ -149,7 +151,7 @@ function MenuItemRow({
           <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
             {item.icon ?? null}
           </span>
-          <span className="min-w-0 flex-1 truncate">{item.label}</span>
+          <span className="min-w-0 flex-1 truncate">{item.labelNode ?? item.label}</span>
           <ChevronRight
             aria-hidden="true"
             className={cn("size-3 shrink-0 text-ink-3 transition-transform dur-base", subOpen && "rotate-90")}
@@ -186,7 +188,7 @@ function MenuItemRow({
       <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
         {item.icon ?? null}
       </span>
-      <span className="min-w-0 flex-1 truncate text-start">{item.label}</span>
+      <span className="min-w-0 flex-1 truncate text-start">{item.labelNode ?? item.label}</span>
       {isRadio ? (
         <Check aria-hidden="true" className={cn("size-3.5 shrink-0 text-accent", !item.selected && "invisible")} />
       ) : null}

@@ -1,8 +1,10 @@
 import { ChevronDown, Send, Square } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 
 import { Button } from "../../atoms/Button/Button.tsx";
 import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
+import { Kbd } from "../../atoms/Kbd/Kbd.tsx";
+import { useIsMac } from "../../hooks/useIsMac.ts";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
 import { SEND_BTN_STOP } from "../../styles/fragments.ts";
@@ -25,6 +27,8 @@ export interface SendButtonProps {
   /** split mode: a chevron rides the button and a menu toggles send-key behavior. */
   sendKey?: SendKeyBehavior;
   onSendKeyChange?: (behavior: SendKeyBehavior) => void;
+  /** Plain-text overrides for the send-key radio rows. Defaults render
+   *  platform-aware keycap chips (⌘/Ctrl + Enter via useIsMac). */
   sendKeyLabels?: { enterSend?: string; shiftEnterSend?: string; modEnterSend?: string };
   sendKeyStorageKey?: string;
   /** false renders a single round Send stamp without the chevron segment. */
@@ -83,6 +87,7 @@ export function SendButton({
   className,
 }: SendButtonProps) {
   const t = useZjT();
+  const isMac = useIsMac();
   const [menuOpen, setMenuOpen] = useState(false);
   const [internalKey, setInternalKey] = useState<SendKeyBehavior>(() => readStoredSendKey(sendKeyStorageKey));
   const chevronRef = useRef<HTMLButtonElement | null>(null);
@@ -135,10 +140,35 @@ export function SendButton({
     );
   }
 
-  const options: Array<{ value: SendKeyBehavior; label: string }> = [
-    { value: "enter-send", label: sendKeyLabels?.enterSend ?? t("chat.sendKey.enter") },
-    { value: "shift-enter-send", label: sendKeyLabels?.shiftEnterSend ?? t("chat.sendKey.shiftEnter") },
-    { value: "mod-enter-send", label: sendKeyLabels?.modEnterSend ?? t("chat.sendKey.cmdEnter") },
+  const sendKeySuffix = t("chat.sendKey.suffix");
+  const options: Array<{ value: SendKeyBehavior; text: string; chips?: ReactNode }> = [
+    {
+      value: "enter-send",
+      text: sendKeyLabels?.enterSend ?? t("chat.sendKey.enter"),
+      chips: sendKeyLabels?.enterSend ? undefined : (
+        <>
+          <Kbd>Enter</Kbd> {sendKeySuffix}
+        </>
+      ),
+    },
+    {
+      value: "shift-enter-send",
+      text: sendKeyLabels?.shiftEnterSend ?? t("chat.sendKey.shiftEnter"),
+      chips: sendKeyLabels?.shiftEnterSend ? undefined : (
+        <>
+          <Kbd>{isMac ? "⇧" : "Shift"}</Kbd>+<Kbd>Enter</Kbd> {sendKeySuffix}
+        </>
+      ),
+    },
+    {
+      value: "mod-enter-send",
+      text: sendKeyLabels?.modEnterSend ?? t("chat.sendKey.cmdEnter"),
+      chips: sendKeyLabels?.modEnterSend ? undefined : (
+        <>
+          <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>+<Kbd>Enter</Kbd> {sendKeySuffix}
+        </>
+      ),
+    },
   ];
 
   return (
@@ -190,7 +220,8 @@ export function SendButton({
         id={menuId}
         items={options.map((option) => ({
           key: option.value,
-          label: option.label,
+          label: option.text,
+          labelNode: option.chips,
           selected: behavior === option.value,
           onClick: () => setBehavior(option.value),
         }))}
