@@ -11,7 +11,7 @@ export const dossierSheetViewDocData: DemoDocData = {
   overview: {
     whenToUseKey: "demo.docsD.dossier.when",
     variantGuide: [
-      { label: "narrative vs compact bands", noteKey: "demo.docsD.dossier.varBands" },
+      { label: "custom / narrative / compact bands", noteKey: "demo.docsD.dossier.varBands" },
       { label: "prose / defs / chips blocks", noteKey: "demo.docsD.dossier.varBlocks" },
       { label: "renderProse hook", noteKey: "demo.docsD.dossier.varProse" },
     ],
@@ -64,7 +64,7 @@ export const dossierSheetViewDocData: DemoDocData = {
       {
         name: "DossierBand",
         definition:
-          "{ kind: 'compact'; sections: DossierSection[] } | { kind: 'narrative'; index: string; section: DossierSection; grid: boolean }",
+          "{ kind: 'compact'; sections: DossierSection[] } | { kind: 'narrative'; index: string; section: DossierSection; grid: boolean } | { kind: 'custom'; index: string; section: DossierSection }",
       },
       {
         name: "DossierBlock",

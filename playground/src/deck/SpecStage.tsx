@@ -5,6 +5,7 @@
 // lib/deckPptx.ts: text runs, rects, lines, tables, native images and charts.
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { DECK_PLATE_PRINT_VARS, DECK_PLATE_SPECULAR_BG, DECK_PLATE_VARS } from "../../../src/lib/brandDeck.ts";
 import {
   CHART_TICK_SIZE,
   CHART_TICKS,
@@ -16,7 +17,7 @@ import {
   textWeight,
 } from "./grid.ts";
 import { DECK_IMAGES } from "./plates.ts";
-import { DECK_CSS, DECK_FONT_CSS, DECK_H, DECK_HEX, DECK_W } from "./tokens.ts";
+import { DECK_CSS, DECK_FONT_CSS, DECK_H, DECK_W } from "./tokens.ts";
 import type {
   ChartEl,
   DeckColor,
@@ -36,16 +37,7 @@ const fam = (f: keyof typeof DECK_FONT_CSS): string => DECK_FONT_CSS[f];
 const paint = (c: DeckColor, alpha?: number): string =>
   alpha === undefined ? css(c) : `color-mix(in srgb, ${css(c)} ${100 - alpha}%, transparent)`;
 
-const PRINT_STAGE_VARS = `
-  --deck-bg: #ffffff;
-  --deck-plate: #ffffff;
-  --deck-plate-ink: var(--ink);
-  --deck-plate-muted: var(--ink-2);
-  --deck-plate-faint: var(--ink-3);
-  --deck-plate-gold: var(--accent);
-  --deck-plate-hairline: var(--line);
-  --deck-ghost: var(--surface-2);
-`;
+const PRINT_STAGE_VARS = DECK_PLATE_PRINT_VARS;
 
 function paperHygiene(scope: string): string {
   return `
@@ -77,20 +69,10 @@ export const SPEC_DECK_CSS = `
 
 .zj-spec-stage {
   --deck-bg: var(--bg);
-  --deck-plate: #${DECK_HEX.plate};
-  --deck-plate-ink: #${DECK_HEX["plate-ink"]};
-  --deck-plate-muted: #${DECK_HEX["plate-muted"]};
-  --deck-plate-faint: #${DECK_HEX["plate-faint"]};
-  --deck-plate-gold: var(--accent-strong);
-  --deck-plate-hairline: #${DECK_HEX["plate-hairline"]};
-  --deck-ghost: #${DECK_HEX.ghost};
+  ${DECK_PLATE_VARS}
 }
 .zj-spec-stage--plate {
-  background-image: radial-gradient(
-    150% 140% at 0% 0%,
-    color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 3.2%), transparent) 0%,
-    transparent 72%
-  );
+  background-image: ${DECK_PLATE_SPECULAR_BG};
 }
 .black .zj-spec-stage--plate {
   box-shadow: inset 0 0 0 1px var(--paper-rim);

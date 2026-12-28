@@ -2,8 +2,7 @@
 
 headingDivider: 1
 paginate: true
-style: |
-strong { color: var(--accent); }
+style: "strong { color: var(--accent); }"
 ---
 
 # 用 Markdown 写幻灯片
@@ -113,7 +112,7 @@ raw HTML 行内标签都有主题样式：<mark>mark 高亮</mark>、<u>下划�
 <!-- _color: "#faf0cf" -->
 
 `_backgroundColor` 与 `_color` 组合出反色页。行内 raw HTML 同样可用：
-<kbd>→</kbd> 键位芯片、<span style="color: var(--accent)">行内 style 上色</span>。
+<kbd>→</kbd> 键位芯片、<span style="color: var(--accent-strong)">行内 style 上色</span>。
 
 # 页眉与页脚
 

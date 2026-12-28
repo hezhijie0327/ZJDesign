@@ -66,8 +66,9 @@ function heading(tag: "h1" | "h2" | "h3" | "h4" | "h5" | "h6", cls: string) {
   return ((props: Record<string, unknown>) => {
     const Tag = tag;
     const id = typeof props.id === "string" && props.id ? props.id : slugifyHeading(textOfNode(props.children));
+    const extra = typeof props.className === "string" ? props.className : undefined;
     return (
-      <Tag className={cls} id={id}>
+      <Tag className={cn(cls, extra)} id={id}>
         {props.children as ReactNode}
       </Tag>
     );
@@ -165,7 +166,11 @@ export const Markdown = memo(function Markdown({
   // passing the tuple itself lands as an empty preset and crashes unified
   const remarkPlugins = useMemo(() => (math ? [...math[0], ...sharedRemark] : sharedRemark), [math, sharedRemark]);
   const rehypePlugins = useMemo<PluggableList>(() => {
-    const base = allowHtml ? [...(math?.[1] ?? []), ...rehypeRawAllow] : [...(math?.[1] ?? [])];
+    // Sanitize author raw HTML BEFORE math renders: rehypeSanitize walks the
+    // whole HAST tree, so running it after rehypeKatex stripped KaTeX's <math> /
+    // <annotation> / inline-style spans (and changed heading slug text). KaTeX
+    // output is trusted katex.renderToString HTML generated after sanitize.
+    const base = allowHtml ? [...rehypeRawAllow, ...(math?.[1] ?? [])] : [...(math?.[1] ?? [])];
     const withIds: PluggableList = [...base, rehypeHeadingIds];
     return streamChars ? [...withIds, rehypeStreamChars] : withIds;
   }, [math, allowHtml, streamChars]);
@@ -269,10 +274,14 @@ export function buildFamilyMap(
   tableLabels?: MarkdownTableLabels,
   codeWrap = false,
 ): Record<string, (props: Record<string, unknown>) => ReactNode> {
+  // Merge (never drop) incoming className: remark-gfm stamps `task-list-item` /
+  // `contains-task-list` and remarkCallouts stamps `callout-title` onto these
+  // tags — dropping props.className silently strips task-list and callout skins.
   const styled = (tag: keyof JSX.IntrinsicElements, cls: string) =>
     ((props: Record<string, unknown>) => {
       const Tag = tag as "p";
-      return <Tag className={cls}>{props.children as ReactNode}</Tag>;
+      const extra = typeof props.className === "string" ? props.className : undefined;
+      return <Tag className={cn(cls, extra)}>{props.children as ReactNode}</Tag>;
     }) as (props: Record<string, unknown>) => ReactNode;
 
   return {
@@ -302,7 +311,18 @@ export function buildFamilyMap(
     ol: styled("ol", MD.ol),
     li: styled("li", MD.li),
     hr: styled("hr", MD.hr),
-    details: styled("details", MD.details ?? ""),
+    details: ((props: Record<string, unknown>) => {
+      const extra = typeof props.className === "string" ? props.className : undefined;
+      const isCallout = extra?.split(/\s+/).includes("callout") ?? false;
+      const open = typeof props.open === "boolean" ? props.open : undefined;
+      // Foldable callouts own their surface in prose.css .callout — do not
+      // layer the generic disclosure box border/background onto them.
+      return (
+        <details className={isCallout ? cn("my-3", extra) : cn(MD.details, extra)} open={open}>
+          {props.children as ReactNode}
+        </details>
+      );
+    }) as (props: Record<string, unknown>) => ReactNode,
     summary: styled("summary", MD.summary ?? ""),
     code: ((props: Record<string, unknown>) => {
       const className = typeof props.className === "string" ? props.className : "";

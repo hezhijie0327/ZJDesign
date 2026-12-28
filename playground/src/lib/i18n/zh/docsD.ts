@@ -409,7 +409,7 @@ export const zhDocsD = {
   "demo.docsD.dossier.behContainer":
     "棉纸 `<article>` 带 @container 查询容器类，且 article 位于 w-full 块级外层 div 内（不是直接作为 flex/grid 子项放 @container，符合家族避免 0 宽度约束塌陷的容器规范）。统计条用 @sm:grid-cols-4 按纸张自身容器宽度而非仅按浏览器视口宽度决定列数——因此把简历放进窄栏时统计格不会被错误拉成四列。",
   "demo.docsD.dossier.behPhotoFacts":
-    "信头结构：有 photo 时在网格槽位渲染带边框小相框图片（w-24 到 sm:w-36），下方 h1 姓名、可选 headline 副标题、带图标的 facts 胶囊行与 contacts 联系列表。fact.icon 请使用 12 个已注册的 DossierIconName 键名（自定义图标通过 icons 属性映射）以获得准确图标。",
+    "信头是碳墨板（.dossier-plate，内联注入 --deck-plate* 物理墨板变量，与 PPT 模板同源）：上区为相纸托照片（w-24 sm:w-36、bg-paper 相纸框、loading='eager' + decoding='sync' 保证打印出图）、§ 金色眉标、衬线 h1 姓名、headline 副标题、琥珀金条与墨板色调 facts 胶囊（.dossier-plate-chip），下区为细分隔线上的全宽 mono 联系账本带。打印时 print.css 把 --deck-plate-* 重映射为白纸浅墨。fact.icon 请使用已注册的 DossierIconName 键名。",
   "demo.docsD.dossier.behPrint":
     "打印细节与选择器重要提示：DossierSheetView 自带 actions 的 zjs-print-hide、页脚印章的 zjs-print-hide 与 print.css 阴影清除，但根节点属性是 data-dossier-sheet 而不是 data-print-source（SealedDossier 是在外面自己包了一层带 data-print-source 的 div）！因此单独使用 DossierSheetView 配 PrintButton/ExportActions 时，必须由宿主在外层自己加 `data-print-source` 属性，或给 PrintButton 传 getSource，否则默认选择器找不到这张简历纸！",
   "demo.docsD.dossier.behTrust":
@@ -425,19 +425,19 @@ export const zhDocsD = {
   "demo.docsD.dossier.inhStandalone":
     "DossierSheetViewProps 是独立接口：className 合并到外层 `<div className='relative w-full'>` 上，根节点固定带 `data-dossier-sheet=''` 属性（print.css 用它重置文档阴影，测试和宿主也可按此属性定位）。不支持任意 DOM 属性透传。",
   "demo.docsD.dossier.matBands":
-    "EYEBROW 用于紧凑分节中的英文眉题，META 用于小号等宽元信息标签（时间段/单位行）——均为 DossierSheetView.tsx 直接导入的共享字排片段。",
+    "EYEBROW 用于信头与小节英文眉题（DossierSheetView.tsx 导入），META 用于小号等宽元信息标签（时间段/单位/日期行，由内部版式组件 DossierSectionLayout.tsx 使用）。",
   "demo.docsD.dossier.matFrag":
-    "EYEBROW、META 与 PAPER_CARD 是 DossierSheetView.tsx 从 src/styles/fragments.ts 导入的三个样式片段。",
+    "EYEBROW 与 PAPER_CARD 是 DossierSheetView.tsx 从 src/styles/fragments.ts 导入的样式片段（META 由内部小节版式组件 DossierSectionLayout 用于 mono 元信息行）。",
   "demo.docsD.dossier.matSummary":
-    "DossierSheetView 内层 article 本身就是棉纸 PAPER_CARD（bg-paper paper-optics shadow-card）配宽裕编辑留白（px-6 到 sm:px-10 到 xl:px-14）、细分隔线与小号英文眉题 EYEBROW——它是可直接打印的纸页本体，而非仪表盘小组件卡。证件照放在浅一号 bg-surface 相纸框内形成轻微层次。",
+    "DossierSheetView 遵循材料分工：棉纸 PAPER_CARD（bg-paper paper-optics shadow-card）为内容纸页本体；信头碳墨板（墨）承载静态主光光学漫射层，白纸打印自动转白底墨字；动作工具条（玻璃，SealedDossier 传入带玻璃折射与观察者视角光追的 TOOLBAR 胶囊）悬浮在纸页上方 chrome 层；落款邮戳（墨印）带一次性物理盖章压感。定位语用 paper-optics 棉纸光学便签，内层卡片保持哑光 CARD_FLAT 不叠光层。",
   "demo.docsD.dossier.propActions":
-    "可选右上角操作插槽 ReactNode。源码已自动把它包在 `<div className='zjs-print-hide ...'>` 中——放进 actions 的按钮会自动在打印纸上隐藏（无需再手动加 print-hide，也切勿把需要印在纸上的内容放进 actions）。",
+    "可选操作插槽 ReactNode，悬浮在纸页上方右上角（sticky 吸顶浮动 chrome 行）。外层容器自带 zjs-print-hide——放进 actions 的按钮会自动在打印纸上隐藏，切勿把需要印在纸上的内容放进 actions。",
   "demo.docsD.dossier.propFallbackName":
     "必填兜底姓名：当 letterhead.name 为空字符串等假值时使用（`name = letterhead.name || fallbackName`——用 || 判断空值，非空 name 优先）。渲染在 font-serif text-3xl font-bold 的 `<h1>` 中。",
   "demo.docsD.dossier.propIcons":
     "可选的按名覆盖图标映射：Partial<Record<DossierIconName, ComponentType<{ className?: string; 'aria-hidden'?: 'true' }>>>，通过 icons?.[name] ?? DEFAULT_ICONS[name] 逐项覆盖内置默认表（某项为 undefined 时回退到默认图标）。12 个 DossierIconName 名称全部内置默认值：10 个来自 lucide-react 的图标（cake、briefcase、graduation-cap、map-pin、calendar-clock、house、flag、phone、mail、message-circle），外加由 simple-icons 品牌图标包内置提供的品牌标记 github: SiGithub 与 wechat: SiWechat。宿主无需传入 github 或 wechat 图标即可正常渲染——icons 仅用于覆盖某个具体图标（本页 Playground 的自定义 SVG 是可选覆盖演示，并非必填要求）。",
   "demo.docsD.dossier.propPostmark":
-    "可选落款日期字符串（如 '2026.06'）。为真时在文末渲染 `<footer>` 内含 Postmark 邮戳：`decorative={false}` 使其在屏幕上对读屏可读（不输出 aria-hidden），但 Postmark 自带 `zjs-print-hide` 类使其在打印纸上隐藏。省略 postmark 则整个 `<footer>` 不渲染。",
+    "可选落款日期字符串（如当前查看日期 '2026.12.28'；SealedDossier 自动按解锁查看当日动态计算传入 YYYY.MM.DD）。为真时在文末 `<footer>` 渲染带一次性盖章压感 animate 的 Postmark：`decorative={false}` 对读屏可读，但自带 `zjs-print-hide` 在打印纸上隐藏。省略 postmark 则整个 `<footer>` 不渲染。",
   "demo.docsD.dossier.propPostmarkLabel":
     "落款邮戳的标签文字（传给 Postmark 的 label）。解构默认 'RESUME'——可传本地化短词或自定义印记词。",
   "demo.docsD.dossier.propRenderProse":
@@ -454,7 +454,7 @@ export const zhDocsD = {
   "demo.docsD.dossier.relSealed":
     "加密双语控制器：信封解锁后内部渲染 DossierSheetView 并在外层加上 data-print-source 打印源标记。",
   "demo.docsD.dossier.varBands":
-    "分节带是判别联合：`kind: 'narrative'`（带 index 编号、grid 标志与单个 section）走 NarrativeBand 全宽叙述结构；`kind: 'compact'`（带 sections 数组）走 CompactBand 把无条目的参考小节并排成网格。每个 DossierSection 含 title、可选英文眉题 en、前置 blocks 和 entries。",
+    "分节带判别联合：显式写了 <!-- layout: kind/variant --> 的小节成为独立 `custom` 带（独立 Markdown 分节渲染，可与同类型其它小节选不同版式）；未写 layout 的有条目节为 `narrative`（entries 按 grid/inline 排布），连续无条目 auto 节最多两两并成 `compact` 带。版式指令类型：cards(grid/list/compact)、timeline(rail/inline)、ledger(rows/grid)、chips(pills/soft/columns)、prose(flow/columns，整节 bodyHtml 走一次 renderProse Markdown 渲染)、quote(banner/bar)。每个节按顺序分配连续 index（01、02…）。",
   "demo.docsD.dossier.varBlocks":
     "内容块 DossierBlock 三种结构：`kind: 'prose'`（html 交给宿主 renderProse 渲染）、`kind: 'defs'`（term/desc[] 定义项列表）与 `kind: 'chips'`（标签分组 groups）。section.blocks 渲染在 entries 之前，entry.blocks 渲染在各自条目内。",
   "demo.docsD.dossier.varProse":
@@ -1595,7 +1595,7 @@ export const zhDocsD = {
   "demo.docsD.sealed.behRevealScroll":
     "通过锁屏提交解锁成功时（createUnlockSubmit 回调）会设置 revealSheet ref 标记并写入 bundle；sheet 变化的副作用检测到纸面顶部被吸顶应用栏（.app-bar 高度 + 40px 余量）遮挡时，才用 animateScroll 平滑滚回标题——减少动态效果下 animateScroll 瞬时到位。从缓存初始挂载或切换语言触发的更新不设 revealSheet，因此来回切换已解锁语言不会突然拽动滚动位置。",
   "demo.docsD.sealed.behUnlockParse":
-    "解锁包按版本存于 bundles：解密出的 HTML 通过 `parseDossierSheet(unlocked.html)` 解析为结构化 DossierSheet（letterhead + bands）再交给 DossierSheetView；同时传 fallbackName={post.title}、unitLabels（labels.units 与目录默认合并）、postmark（YYYY.MM）、renderProse 与 needsKatex={post.needsKatex}。",
+    "解锁包按版本存于 bundles：解密出的 HTML 通过 `parseDossierSheet(unlocked.html)` 解析为结构化 DossierSheet（letterhead + bands）再交给 DossierSheetView；同时传 fallbackName={post.title}、unitLabels（labels.units 与目录默认合并）、postmark（当前查看日期 YYYY.MM.DD）、renderProse 与 needsKatex={post.needsKatex}。",
   "demo.docsD.sealed.exOpenTitle": "公开未加密序言分支（传 contentHtml 不传 locked）",
   "demo.docsD.sealed.exOpenWhy":
     "base 传 contentHtml 且不传 locked 信封，因此 SealedDossier 立即渲染 SectionHeading 加 renderProse(contentHtml)，无锁屏、无 PBKDF2 派生、无网络请求。完整的密码解锁与姊妹语言联动流程保留在上方 Playground 中。",
@@ -1616,7 +1616,7 @@ export const zhDocsD = {
   "demo.docsD.sealed.propNamespace":
     "会话解锁缓存键的命名空间前缀（解构默认 'dossier'）。同一页面挂多个不同加密文档时请传入各自专属的 namespace，避免缓存键互相覆盖串号。",
   "demo.docsD.sealed.propPostmarkLabel":
-    "小票/简历尾部邮戳的文字标签（解构默认 'RESUME'）；邮戳日期取 `post.date` 前 7 位把 '-' 换成 '.'（YYYY.MM 格式，来自变体日期 YYYY-MM-DD）。",
+    "小票/简历尾部邮戳的文字标签（解构默认 'RESUME'）；邮戳日期为当前查看日期（解锁出纸面当日本地日期，YYYY.MM.DD 格式，动态计算而非文档发布日）。",
   "demo.docsD.sealed.propRenderProse":
     "必填渲染函数 `(html: string, needsKatex?: boolean) => ReactNode`：既传给解锁后 DossierSheetView 的 renderProse 渲染内部 HTML 段落，也在公开未加密分支直接调用（入参 post.contentHtml 和 post.needsKatex）。请接宿主的 Markdown/HTML 渲染管线（如 Markdown htmlMode='allow'），当 needsKatex 为真时确保公式渲染就绪。",
   "demo.docsD.sealed.relDossierSheet":

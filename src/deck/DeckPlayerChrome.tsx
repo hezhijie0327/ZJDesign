@@ -6,6 +6,7 @@ import { IconButton } from "../atoms/IconButton/IconButton.tsx";
 import { Collapse } from "../elements/Collapse/Collapse.tsx";
 import { Segmented } from "../elements/Segmented/Segmented.tsx";
 import { useZjT } from "../i18n/context.tsx";
+import { DECK_PLATE_PRINT_VARS, DECK_PLATE_VARS } from "../lib/brandDeck.ts";
 import type { PrintSource } from "../print/print.ts";
 import { cn } from "../styles/cn.ts";
 import { GLASS_STRONG, META } from "../styles/fragments.ts";
@@ -22,6 +23,7 @@ const MARP_PAPER_VARS = `
   --plate-muted: var(--ink-2);
   --plate-faint: var(--ink-3);
   --plate-accent: var(--accent);
+  ${DECK_PLATE_PRINT_VARS}
 `;
 
 /** Physical white-paper hygiene for Marp slides: used in BOTH native @media print
@@ -49,6 +51,7 @@ ${scope} .marpit section::before {
   background: none !important;
   background-image: none !important;
   color: var(--ink) !important;
+  -webkit-text-fill-color: var(--ink) !important;
 }
 ${scope} .marpit section::after {
   color: var(--ink-3) !important;
@@ -95,7 +98,7 @@ ${scope} .marpit section td {
 }
 
 export const HOST_CSS = `
-.deck-root { --deck-canvas-w: 1280px; --deck-slide-dir: 1; }
+.deck-root { --deck-canvas-w: 1280px; --deck-slide-dir: 1; ${DECK_PLATE_VARS} }
 .deck-stage {
   position: relative;
   container-type: inline-size;
@@ -131,8 +134,10 @@ export const HOST_CSS = `
 .deck-root .marpit section .deck-notes { display: none; }
 /* shiki dual theme: light defaults live in the deck theme CSS (marpit scoping
  * cannot write .dark ancestor selectors); dark switching is handled here */
-.dark .deck-root .marpit section pre { color: var(--shiki-dark); }
-.dark .deck-root .marpit section pre span { color: var(--shiki-dark); }
+.dark .deck-root .marpit section pre,
+.black .deck-root .marpit section pre { color: var(--shiki-dark); }
+.dark .deck-root .marpit section pre span,
+.black .deck-root .marpit section pre span { color: var(--shiki-dark); }
 /* Fullscreen show: styles are driven by React state (data-fullscreen) instead
  * of the :fullscreen pseudo-class — in webview/preview environments the
  * native Fullscreen API is often half-broken (DOM state gets set, the view

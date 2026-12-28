@@ -11,6 +11,7 @@ import { scrollIntoViewAnimated } from "../../../hooks/animateScroll.ts";
 import { useMotionAllowed } from "../../../hooks/motion.ts";
 import { useScrollSpy } from "../../../hooks/useScrollSpy.ts";
 import { useZjT } from "../../../i18n/context.tsx";
+import { headingInlineLabel } from "../../../lib/tocLabel.ts";
 import { extractToc, slugifyHeading } from "../../../markdown/slug.ts";
 import { RunHeader } from "../../../matter/run/RunHeader.tsx";
 import { cn } from "../../../styles/cn.ts";
@@ -34,6 +35,8 @@ interface TocRow {
   /** Element the row scrolls to (or null before DOM mount / slug fallback) */
   el: HTMLElement | null;
   text: string;
+  /** Inline HTML cloned from the rendered heading (links unwrapped) — matches body */
+  html?: string;
   depth: 2 | 3;
 }
 
@@ -79,7 +82,8 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
       const next: TocRow[] = [];
       const taken = new Set<string>();
       for (const el of root.querySelectorAll<HTMLElement>("h2, h3")) {
-        const text = (el.textContent ?? "").trim();
+        const label = headingInlineLabel(el);
+        const text = label.text;
         if (!text || el.hasAttribute("data-zjs-pane-title")) {
           continue;
         }
@@ -100,13 +104,19 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
           anchor.id = id;
         }
         taken.add(id);
-        next.push({ id, el: anchor, text, depth: el.tagName === "H3" ? 3 : 2 });
+        next.push({ id, el: anchor, text, html: label.html, depth: el.tagName === "H3" ? 3 : 2 });
       }
       setDomRows((prev) => {
         if (
           prev &&
           prev.length === next.length &&
-          prev.every((row, i) => row.id === next[i]?.id && row.text === next[i]?.text && row.depth === next[i]?.depth)
+          prev.every(
+            (row, i) =>
+              row.id === next[i]?.id &&
+              row.text === next[i]?.text &&
+              row.html === next[i]?.html &&
+              row.depth === next[i]?.depth,
+          )
         ) {
           return prev;
         }
@@ -190,9 +200,18 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
             }}
             title={row.text}
           >
-            <span className="line-clamp-2 break-words" dir="auto">
-              {row.text}
-            </span>
+            {row.html?.includes("<") ? (
+              <span
+                className="zjs-toc-label line-clamp-2 break-words"
+                dir="auto"
+                // biome-ignore lint/security/noDangerouslySetInnerHtml: inline label cloned from the rendered answer heading DOM with nested <a> unwrapped
+                dangerouslySetInnerHTML={{ __html: row.html }}
+              />
+            ) : (
+              <span className="line-clamp-2 break-words" dir="auto">
+                {row.text}
+              </span>
+            )}
           </BareLink>
         </li>
       );

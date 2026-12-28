@@ -9,6 +9,7 @@ import { jumpToSection } from "../hooks/animateScroll.ts";
 import { useScrollSpy } from "../hooks/useScrollSpy.ts";
 import { useZjT } from "../i18n/context.tsx";
 import { FAB_STACK } from "../lib/fabStack.ts";
+import { type HeadingInlineLabel, headingInlineLabel, unwrapTocHtml } from "../lib/tocLabel.ts";
 import { cn } from "../styles/cn.ts";
 import { EYEBROW } from "../styles/fragments.ts";
 
@@ -16,6 +17,11 @@ export interface TocItem {
   /** The heading's anchor id (the same origin as rehype-slug anchors) */
   id: string;
   text: string;
+  /** Optional pre-rendered inline HTML label (from the body renderer, with
+   *  nested `<a>` links unwrapped); when omitted or before mount, the label
+   *  resolves from the live `#id` heading DOM so math/inline formatting match
+   *  the body renderer automatically. */
+  html?: string;
   /** 2 = top level, 3 = one indent in */
   depth: 2 | 3;
   /** Optional full href override (e.g. hash-router deep links "#/route?section=id");
@@ -70,7 +76,54 @@ export function TableOfContents({
   const effectiveActiveId = activeId !== undefined ? activeId : (clickedId ?? liveSpyId);
   const [tocOpen, setTocOpen] = useState(false);
   const tocFabRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement | null>(null);
   const overlayPanel = useOverlayPanel();
+  const [domLabels, setDomLabels] = useState<Record<string, HeadingInlineLabel>>({});
+
+  // Labels come from the rendered body headings themselves — the same renderer
+  // output as the article body (KaTeX formulas once lazy math mounts, inline
+  // code/bold/mark formatting intact). Observe document heading mutations and
+  // ignore mutations inside this nav so label updates never self-trigger.
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    let raf = 0;
+    let disposed = false;
+    const collect = () => {
+      raf = 0;
+      if (disposed) return;
+      const next: Record<string, HeadingInlineLabel> = {};
+      for (const item of items) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        const label = headingInlineLabel(el);
+        if (label.text) next[item.id] = label;
+      }
+      setDomLabels((prev) => {
+        const prevKeys = Object.keys(prev);
+        const nextKeys = Object.keys(next);
+        if (prevKeys.length === nextKeys.length && nextKeys.every((k) => prev[k]?.html === next[k]?.html)) {
+          return prev;
+        }
+        return next;
+      });
+    };
+    const schedule = () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = window.requestAnimationFrame(collect);
+    };
+    collect();
+    const observer = new MutationObserver((records) => {
+      const nav = navRef.current;
+      if (nav && records.every((r) => nav.contains(r.target))) return;
+      schedule();
+    });
+    if (document.body) observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [items]);
 
   if (items.length === 0) {
     return null;
@@ -80,6 +133,10 @@ export function TableOfContents({
     <ul className="space-y-1 border-l border-line">
       {items.map((item) => {
         const active = item.id === effectiveActiveId;
+        const label = domLabels[item.id];
+        const domHtml = label?.html;
+        const labelHtml = domHtml?.includes("<") ? domHtml : item.html ? unwrapTocHtml(item.html) : undefined;
+        const plainText = label?.text || item.text;
         return (
           <li key={item.id}>
             <a
@@ -92,6 +149,7 @@ export function TableOfContents({
                   : "border-transparent text-ink-3 hover:border-line hover:text-ink",
               )}
               href={item.href ?? `#${item.id}`}
+              title={item.text || undefined}
               onClick={(event) => {
                 const modified =
                   event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (event.button ?? 0) !== 0;
@@ -117,7 +175,15 @@ export function TableOfContents({
                 }
               }}
             >
-              {item.text}
+              {labelHtml ? (
+                <span
+                  className="zjs-toc-label"
+                  // biome-ignore lint/security/noDangerouslySetInnerHtml: inline label cloned from the rendered body heading (or host build HTML) with nested <a> links unwrapped
+                  dangerouslySetInnerHTML={{ __html: labelHtml }}
+                />
+              ) : (
+                <span className="zjs-toc-label">{plainText}</span>
+              )}
             </a>
           </li>
         );
@@ -127,7 +193,7 @@ export function TableOfContents({
 
   if (variant === "collapse") {
     return (
-      <nav aria-label={heading} className={cn("print-hide", className)}>
+      <nav aria-label={heading} className={cn("print-hide", className)} ref={navRef}>
         <div className={cn("fixed end-6 z-40 print-hide", FAB_STACK.aboveBottom)}>
           <Tooltip content={heading}>
             <IconButton
@@ -159,7 +225,7 @@ export function TableOfContents({
   }
 
   return (
-    <nav aria-label={heading} className={cn("py-2", className)}>
+    <nav aria-label={heading} className={cn("py-2", className)} ref={navRef}>
       <p className={cn(EYEBROW, "mb-3")}>{heading}</p>
       {list}
     </nav>

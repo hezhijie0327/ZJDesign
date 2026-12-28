@@ -82,6 +82,36 @@ const CALLOUT_CATEGORY: Record<string, string> = {
   cite: "quote",
 };
 
+/** Split a paragraph's inline children at the first soft newline (`\n` inside
+ *  a text node) or hard `break` node so a callout's first line (title line)
+ *  never carries body lines and body lines never vanish. */
+function splitCalloutFirstLine(children: Paragraph["children"]): [Paragraph["children"], Paragraph["children"]] {
+  const line1: Paragraph["children"] = [];
+  const rest: Paragraph["children"] = [];
+  let broke = false;
+  for (const child of children) {
+    if (broke) {
+      rest.push(child);
+      continue;
+    }
+    if (child.type === "break") {
+      broke = true;
+      continue;
+    }
+    if (child.type === "text" && child.value.includes("\n")) {
+      const nl = child.value.indexOf("\n");
+      const before = child.value.slice(0, nl);
+      const after = child.value.slice(nl + 1);
+      if (before) line1.push({ ...child, value: before });
+      if (after) rest.push({ ...child, value: after });
+      broke = true;
+      continue;
+    }
+    line1.push(child);
+  }
+  return [line1, rest];
+}
+
 export const remarkCallouts = function remarkCallouts() {
   return (tree: Node) => {
     visit(tree, "blockquote", (node: Blockquote) => {
@@ -90,11 +120,14 @@ export const remarkCallouts = function remarkCallouts() {
       if (first?.type !== "paragraph") {
         return;
       }
-      const firstChild = first.children[0];
+      const [line1, restLines] = splitCalloutFirstLine(first.children);
+      const firstChild = line1[0];
       if (firstChild?.type !== "text") {
         return;
       }
-      const match = firstChild.value.match(/^\[!([\w-]+)\]([+-])?\s*(.*)/);
+      // `[ \t]*` (not `\s*`) after the marker: a newline after `[!type]` starts
+      // the body on the next line rather than being eaten into the title.
+      const match = firstChild.value.match(/^\[!([\w-]+)\]([+-])?[ \t]*([^\n]*)$/);
       if (!match) {
         return;
       }
@@ -104,8 +137,19 @@ export const remarkCallouts = function remarkCallouts() {
         return;
       }
       const fold = match[2]; // '-' collapsed by default, '+' expanded, absent = not foldable
-      const customTitle = (match[3] ?? "").trim();
-      const title = customTitle || alias.charAt(0).toUpperCase() + alias.slice(1);
+      const rawTitle = match[3] ?? "";
+      const hasCustomTitle = rawTitle.trim() !== "";
+      const defaultTitle = alias.charAt(0).toUpperCase() + alias.slice(1);
+
+      const titleChildren: Paragraph["children"] = hasCustomTitle
+        ? [{ ...firstChild, value: rawTitle }, ...line1.slice(1)]
+        : [{ type: "text", value: defaultTitle }];
+      const lastTitleChild = titleChildren[titleChildren.length - 1];
+      if (lastTitleChild?.type === "text" && hasCustomTitle) {
+        const trimmed = lastTitleChild.value.replace(/\s+$/, "");
+        if (trimmed) titleChildren[titleChildren.length - 1] = { ...lastTitleChild, value: trimmed };
+        else titleChildren.pop();
+      }
 
       const titleNode: Paragraph = {
         type: "paragraph",
@@ -113,14 +157,13 @@ export const remarkCallouts = function remarkCallouts() {
           hName: fold ? "summary" : "p",
           hProperties: { className: ["callout-title"] },
         },
-        children: [{ type: "text", value: title }],
+        children: titleChildren,
       };
 
-      // header marker stripped -- a first paragraph with leftover inline
-      // children stays as a body paragraph
       const body: Blockquote["children"] = [];
-      if (first.children.length > 1) {
-        body.push({ type: "paragraph", children: first.children.slice(1) });
+      const hasRestLine = restLines.some((n) => n.type !== "text" || n.value.trim() !== "");
+      if (hasRestLine) {
+        body.push({ type: "paragraph", children: restLines });
       }
       body.push(...children.slice(1));
 

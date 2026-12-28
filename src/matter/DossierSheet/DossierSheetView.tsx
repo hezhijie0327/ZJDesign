@@ -11,16 +11,16 @@ import {
   MessageCircle,
   Phone,
 } from "lucide-react";
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentType, CSSProperties, ReactNode } from "react";
 
 import { Image } from "../../atoms/Image/Image.tsx";
 import { Statistic } from "../../atoms/Statistic/Statistic.tsx";
-import { Tag } from "../../atoms/Tag/Tag.tsx";
-import { SectionHeading } from "../../elements/SectionHeading/SectionHeading.tsx";
+import { DECK_PLATE_VARS_MAP } from "../../lib/brandDeck.ts";
 import { cn } from "../../styles/cn.ts";
-import { EYEBROW, META, PAPER_CARD } from "../../styles/fragments.ts";
+import { EYEBROW, PAPER_CARD } from "../../styles/fragments.ts";
 import { Postmark } from "../Postmark/Postmark.tsx";
-import type { DossierBand, DossierBlock, DossierEntry, DossierIconName, DossierSheet } from "./dossier.ts";
+import { DossierSectionLayout } from "./DossierSectionLayout.tsx";
+import type { DossierIconName, DossierSheet } from "./dossier.ts";
 
 /** The icons a sheet may name (DOSSIER_ICON_NAMES order); brand marks (`github`,
  *  `wechat`) ride `@icons-pack/react-simple-icons` and can still be overridden
@@ -47,7 +47,8 @@ export interface DossierSheetViewProps {
   /** Top-right action slot (copy / print — the host's own components,
    *  wrapped in `.zjs-print-hide` by the caller if they must stay off paper) */
   actions?: ReactNode;
-  /** The closing postmark stamp ("2026.06" — the sheet's own public date) */
+  /** The closing postmark stamp ("2026.12.28" — SealedDossier passes the live
+   *  viewing date; standalone view renders it only when provided) */
   postmark?: string;
   /** Postmark label ("RESUME") */
   postmarkLabel?: string;
@@ -109,10 +110,10 @@ export function fullYearsSince(text: string, withDay: boolean, roundUp: boolean)
 
 /** The dossier sheet: a straight cotton paper sheet (`PAPER_CARD`, 0°, no
  *  tape) whose letterhead (portrait + name + headline + quick facts +
- *  contacts), positioning statement + figures, reference blocks and numbered
- *  sections read structurally from the parsed sheet (parseDossierSheet). The
- *  chrome the host supplies (actions) rides an in-flow top row; `.zjs-print-hide`
- *  marks the pieces that stay off the paper (the sheet itself is the printout). */
+ *  contacts), positioning statement + figures, and ordered section bands
+ *  render through DossierSectionLayout (each section's own MD segment and
+ *  chosen layout). The chrome the host supplies (actions) rides an in-flow
+ *  top row; `.zjs-print-hide` marks the pieces that stay off the paper. */
 export function DossierSheetView({
   sheet,
   fallbackName,
@@ -131,87 +132,96 @@ export function DossierSheetView({
   const renderSheetProse = renderProse ? (html: string) => renderProse(html, needsKatex) : undefined;
   return (
     <div className={cn("relative w-full", className)} data-dossier-sheet="">
+      {/* Floating action chrome sits on the desk ABOVE the paper sheet (glass
+          never carries reading prose, never sits on the sheet's text), and is
+          stripped off paper and print preview via zjs-print-hide. */}
+      {actions && (
+        <div className="zjs-print-hide sticky top-20 z-20 mb-4 ms-auto flex w-fit flex-wrap items-center justify-end gap-2">
+          {actions}
+        </div>
+      )}
+
       {/* the sheet self-marks its containment: the band ladders below key
           off the width the sheet actually gets (it renders inside Modal/
           Drawer shells at arbitrary widths), never off the viewport */}
-      <article className={cn(PAPER_CARD, "@container px-6 pb-8 pt-8 sm:px-10 sm:pb-12 xl:px-14")}>
-        {/* Host actions (unlocked content only, never on paper) */}
-        {actions && <div className="zjs-print-hide mb-6 flex flex-wrap items-center justify-end gap-2">{actions}</div>}
-
-        {/* Letterhead grid: the portrait lies straight beside the name. From
-            sm up the quick facts and the contact lines sit under the name; on
-            a phone that column is too narrow for them, so they span the full
-            width instead */}
-        <header
-          className={cn(
-            "mb-8 grid gap-x-5 gap-y-5 sm:mb-10 sm:gap-x-10",
-            letterhead.photo ? "grid-cols-[auto_minmax(0,1fr)]" : "grid-cols-1",
-          )}
-        >
-          {letterhead.photo && (
-            <div className="self-start sm:row-span-3">
-              <Image
-                alt={letterhead.photo.alt}
-                className="w-24 rounded-field border border-line bg-surface p-1.5 shadow-card sm:w-36"
-                fallbackClassName="aspect-[3/4] w-24 rounded-field border border-line bg-surface sm:w-36"
-                fit="cover"
-                height={letterhead.photo.height}
-                src={letterhead.photo.src}
-                width={letterhead.photo.width}
-              />
-            </div>
-          )}
-          <div className="min-w-0">
-            <h1 className="font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">{name}</h1>
-            {letterhead.headline && (
-              <p
-                className="mt-2 text-base text-ink-2 sm:mt-3 sm:text-lg"
-                dangerouslySetInnerHTML={{ __html: letterhead.headline }}
-              />
+      <article className={cn(PAPER_CARD, "@container px-5 pb-8 pt-5 sm:px-8 sm:pb-10 sm:pt-8 xl:px-12")}>
+        {/* Carbon ink-plate letterhead: static carbon ground + top-left
+            key-light optical field, portrait on a bright cotton paper mat, PPT
+            eyebrow (§ gold + muted label), gold accent bar and tonal plate chips.
+            Print remaps --deck-plate-* vars to white paper + light ink. */}
+        <header className="dossier-plate rounded-field p-5 sm:p-7" style={{ ...DECK_PLATE_VARS_MAP } as CSSProperties}>
+          <div
+            className={cn(
+              "grid gap-x-5 gap-y-5 sm:gap-x-8",
+              letterhead.photo ? "grid-cols-[auto_minmax(0,1fr)]" : "grid-cols-1",
             )}
-          </div>
-          {letterhead.facts.length > 0 && (
-            <div className={cn("flex flex-wrap gap-2", letterhead.photo && "col-span-2 sm:col-span-1")}>
-              {letterhead.facts.map((fact) => {
-                // Dated chips (cake birthdate, briefcase start month) render the
-                // number computed from today, so the fact never goes stale
-                const icon = fact.icon;
-                const years =
-                  icon === "cake"
-                    ? fullYearsSince(fact.text, true, false)
-                    : icon === "briefcase"
-                      ? fullYearsSince(fact.text, false, true)
-                      : null;
-                const unit = icon === "cake" ? units.age : icon === "briefcase" ? units.experience : "";
-                const text = years === null || unit === "" ? fact.text : `${years} ${unit}`;
-                return (
-                  <Tag
-                    className="gap-1"
-                    icon={
-                      fact.icon ? (
-                        <DossierIcon className="size-3.5 shrink-0" icons={icons} name={fact.icon} />
-                      ) : undefined
-                    }
-                    key={fact.text}
-                    size="xs"
-                  >
-                    <span dangerouslySetInnerHTML={{ __html: text }} />
-                  </Tag>
-                );
-              })}
-            </div>
-          )}
-          {letterhead.contacts.length > 0 && (
-            <ul
-              className={cn(
-                "grid gap-x-8 gap-y-1 font-mono text-xs leading-relaxed text-ink-2 sm:text-sm md:grid-cols-2 [&_a]:underline [&_a]:decoration-line [&_a]:underline-offset-4 [&_a]:transition-colors [&_a]:hover:text-accent",
-                letterhead.photo && "col-span-2 sm:col-span-1",
+          >
+            {letterhead.photo && (
+              <div className="self-start">
+                <Image
+                  alt={letterhead.photo.alt}
+                  className="w-24 rounded-field border border-line bg-paper p-1.5 shadow-card sm:w-36"
+                  decoding="sync"
+                  fade={false}
+                  loading="eager"
+                  fallbackClassName="aspect-[3/4] w-24 rounded-field border border-line bg-surface sm:w-36"
+                  fit="cover"
+                  height={letterhead.photo.height}
+                  src={letterhead.photo.src}
+                  width={letterhead.photo.width}
+                />
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className={cn(EYEBROW, "tracking-[0.14em]")}>
+                <span className="dossier-plate-gold font-semibold">§ </span>
+                <span className="dossier-plate-muted">{postmarkLabel}</span>
+              </p>
+              <h1 className="mt-2 font-serif text-3xl font-bold tracking-editorial sm:text-4xl">{name}</h1>
+              {letterhead.headline && (
+                <p
+                  className="dossier-plate-muted mt-1.5 text-base font-medium sm:text-lg"
+                  dangerouslySetInnerHTML={{ __html: letterhead.headline }}
+                />
               )}
-            >
+              <span aria-hidden="true" className="mt-4 block h-1 w-16 bg-accent-strong" />
+              {letterhead.facts.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {letterhead.facts.map((fact) => {
+                    // Dated chips (cake birthdate, briefcase start month) render the
+                    // number computed from today, so the fact never goes stale
+                    const icon = fact.icon;
+                    const years =
+                      icon === "cake"
+                        ? fullYearsSince(fact.text, true, false)
+                        : icon === "briefcase"
+                          ? fullYearsSince(fact.text, false, true)
+                          : null;
+                    const unit = icon === "cake" ? units.age : icon === "briefcase" ? units.experience : "";
+                    const text = years === null || unit === "" ? fact.text : `${years} ${unit}`;
+                    return (
+                      <span
+                        className="dossier-plate-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs"
+                        key={fact.text}
+                      >
+                        {fact.icon ? (
+                          <DossierIcon className="size-3.5 shrink-0" icons={icons} name={fact.icon} />
+                        ) : null}
+                        <span dangerouslySetInnerHTML={{ __html: text }} />
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {letterhead.contacts.length > 0 && (
+            <ul className="dossier-plate-muted dossier-plate-divider mt-5 grid grid-cols-1 gap-x-8 gap-y-2 pt-4 font-mono text-xs leading-relaxed sm:grid-cols-2 sm:text-sm">
               {letterhead.contacts.map((contact) => (
-                <li className="flex min-w-0 items-center gap-2" key={contact.html}>
+                <li className="flex min-w-0 items-center gap-2.5" key={contact.html}>
                   {contact.icon && (
-                    <DossierIcon className="size-3.5 shrink-0 text-ink-3" icons={icons} name={contact.icon} />
+                    <DossierIcon className="dossier-plate-gold size-3.5 shrink-0" icons={icons} name={contact.icon} />
                   )}
                   <span className="truncate" dangerouslySetInnerHTML={{ __html: contact.html }} />
                 </li>
@@ -220,18 +230,19 @@ export function DossierSheetView({
           )}
         </header>
 
-        {/* Positioning statement + figures: the ten-second read */}
+        {/* Positioning statement + figures: the ten-second read on cotton paper */}
         {(letterhead.statement || letterhead.stats.length > 0) && (
-          <section className="border-t border-line py-8 sm:py-10">
+          <section className="mt-7 border-t border-line pt-7 sm:mt-8 sm:pt-8">
             {letterhead.statement && (
-              // Same voice as the home hero motto: amber bar + upright serif (CJK-safe, no faux italic)
+              // Cotton slip on paper with static paper-optics diffuse field +
+              // amber bar + upright serif (print.css strips optical bg image)
               <p
-                className="border-accent-strong border-s-2 ps-4 font-serif text-base leading-relaxed text-ink-2 sm:text-lg"
+                className="paper-optics rounded-field border-s-2 border-accent-strong bg-surface px-5 py-4 font-serif text-base leading-relaxed text-ink shadow-card sm:text-lg"
                 dangerouslySetInnerHTML={{ __html: letterhead.statement }}
               />
             )}
             {letterhead.stats.length > 0 && (
-              <div className={cn("grid grid-cols-2 gap-x-6 gap-y-8 @sm:grid-cols-4", letterhead.statement && "mt-8")}>
+              <div className={cn("grid grid-cols-2 gap-x-6 gap-y-6 @sm:grid-cols-4", letterhead.statement && "mt-7")}>
                 {letterhead.stats.map((stat, i) => {
                   // A figure cell written as an ISO start date renders the years
                   // computed from today (rounded up), so the strip never goes stale
@@ -256,236 +267,53 @@ export function DossierSheetView({
 
         {bands.map((band) =>
           band.kind === "compact" ? (
-            <CompactBand band={band} key={band.sections[0]?.title} renderProse={renderSheetProse} />
+            <section className="border-t border-line py-7 sm:py-8 print:py-5" key={band.sections[0]?.title}>
+              <ul
+                className={cn(
+                  "grid gap-x-10 gap-y-7",
+                  band.sections.length > 1 ? "grid-cols-1 @sm:grid-cols-2" : "grid-cols-1",
+                )}
+              >
+                {band.sections.map((section) => (
+                  <li className="min-w-0 print:break-inside-avoid" key={section.title}>
+                    <DossierSectionLayout
+                      header="compact"
+                      index={section.index}
+                      layout={section.layout}
+                      renderProse={renderSheetProse}
+                      section={section}
+                      variant={section.variant}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
           ) : (
-            <NarrativeBand band={band} key={band.section.title} renderProse={renderSheetProse} />
+            <section
+              className="border-t border-line py-7 sm:py-8 print:py-5"
+              key={`${band.kind}-${band.index}-${band.section.title}`}
+            >
+              <DossierSectionLayout
+                autoGrid={band.kind === "narrative" && band.grid}
+                header="full"
+                index={band.index}
+                layout={band.section.layout}
+                renderProse={renderSheetProse}
+                section={band.section}
+                variant={band.section.variant}
+              />
+            </section>
           ),
         )}
 
-        {/* Closing postmark: the sheet's own date, stamped in document flow at
-            the end of the file — carries real date/label info, never aria-hidden */}
+        {/* Closing postmark: real viewing date, stamped in document flow at
+            the end of the file — screen-only by family print contract. */}
         {postmark && (
-          <footer className="mt-2 flex justify-end border-t border-line pt-6">
-            <Postmark className="zjs-print-hide" date={postmark} decorative={false} label={postmarkLabel} />
+          <footer className="flex justify-end pt-6">
+            <Postmark animate className="zjs-print-hide" date={postmark} decorative={false} label={postmarkLabel} />
           </footer>
         )}
       </article>
-    </div>
-  );
-}
-
-/** Reference-block bands: as many columns as there are blocks — one block
- *  spans the width, up to four abreast (the class strings stay literal so
- *  Tailwind sees them). Four-abreast bands also carry the `band-wide` hook:
- *  on wide print paper (landscape chosen in the dialog) they keep the
- *  four-column composition */
-const BAND_COLUMNS = [
-  "grid-cols-1",
-  "grid-cols-1",
-  "grid-cols-1 @sm:grid-cols-2",
-  "grid-cols-1 @sm:grid-cols-3",
-  "grid-cols-1 @sm:grid-cols-2 @xl:grid-cols-4",
-] as const;
-
-/** A run of entry-less sections: reference blocks flowing side by side. */
-function CompactBand({
-  band,
-  renderProse,
-}: {
-  band: Extract<DossierBand, { kind: "compact" }>;
-  renderProse?: (html: string) => ReactNode;
-}) {
-  return (
-    <section className="border-t border-line py-8 sm:py-10">
-      <ul
-        className={cn(
-          "grid gap-x-10 gap-y-8",
-          band.sections.length >= 4 && "band-wide",
-          BAND_COLUMNS[Math.min(band.sections.length, 4)],
-        )}
-      >
-        {band.sections.map((section) => (
-          <li className="print:break-inside-avoid" key={section.title}>
-            {section.en && <p className={EYEBROW}>{section.en}</p>}
-            <h3
-              className={cn(
-                "font-serif text-base font-semibold tracking-tight text-ink sm:text-lg",
-                section.en && "mt-1",
-              )}
-            >
-              {section.title}
-            </h3>
-            <DossierBlocks blocks={section.blocks} className="mt-4" renderProse={renderProse} />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-/** A section with entries: numbered, full width. */
-function NarrativeBand({
-  band,
-  renderProse,
-}: {
-  band: Extract<DossierBand, { kind: "narrative" }>;
-  renderProse?: (html: string) => ReactNode;
-}) {
-  const { section } = band;
-  return (
-    <section className="border-t border-line py-8 sm:py-10">
-      {/* The heading never strands at a page bottom on paper */}
-      <SectionHeading
-        as="h3"
-        className="mb-6 print:break-after-avoid"
-        eyebrow={band.index}
-        en={section.en}
-        title={section.title}
-      />
-      <DossierBlocks blocks={section.blocks} className="mb-6" renderProse={renderProse} />
-      {section.entries.length > 0 && (
-        <ul className={band.grid ? "grid gap-x-12 gap-y-8 @sm:grid-cols-2" : "flex flex-col gap-8 sm:gap-10"}>
-          {section.entries.map((entry, i) => (
-            // Grid entries stay whole on paper; the grid itself may break between rows
-            <DossierEntryView
-              className={band.grid ? "print:break-inside-avoid" : undefined}
-              entry={entry}
-              key={`${i}-${entry.title}`}
-              renderProse={renderProse}
-            />
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
-function DossierEntryView({
-  className,
-  entry,
-  renderProse,
-}: {
-  className?: string;
-  entry: DossierEntry;
-  renderProse?: (html: string) => ReactNode;
-}) {
-  return (
-    <li className={cn("flex flex-col gap-2", className)}>
-      {/* Title with the period on the right; never stranded at a page bottom */}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 print:break-after-avoid">
-        <h4
-          className="font-serif text-xl font-semibold tracking-tight text-ink sm:text-2xl"
-          dangerouslySetInnerHTML={{ __html: entry.title }}
-        />
-        {entry.period && <span className={cn(META, "sm:text-sm")}>{entry.period}</span>}
-      </div>
-      {entry.context && <p className="text-sm text-ink-2" dangerouslySetInnerHTML={{ __html: entry.context }} />}
-      <DossierBlocks blocks={entry.blocks} renderProse={renderProse} />
-    </li>
-  );
-}
-
-/** A description that is nothing but a date range (`2025.01 – 2026.03`, an open
- *  end included): the term's period, drawn on
- *  the term's own line (a company with several dated roles). */
-const PERIOD_ONLY = /^\d{4}\.\d{2}\s*[–-]\s*[^·]+$/;
-
-function isPeriodLine(desc: string[]): boolean {
-  const only = desc.length === 1 ? (desc[0] ?? "").replace(/<[^>]+>/g, "").trim() : "";
-  return PERIOD_ONLY.test(only);
-}
-
-/** A description line that is nothing but a date (`2025.12.18`) or a date
- *  range (`2018.09 – 2021.06`): that item's date stamp, drawn small above
- *  the name it belongs to. */
-const DATE_LINE = /^\d{4}\.\d{2}(\.\d{2})?(\s*[–-]\s*(\d{4}\.\d{2}(\.\d{2})?|now|present))?$/;
-
-function isDateLine(desc: string): boolean {
-  return DATE_LINE.test(desc.replace(/<[^>]+>/g, "").trim());
-}
-
-function DossierBlocks({
-  blocks,
-  className,
-  renderProse,
-}: {
-  blocks: DossierBlock[];
-  className?: string;
-  renderProse?: (html: string) => ReactNode;
-}) {
-  if (blocks.length === 0) {
-    return null;
-  }
-  return (
-    <div className={cn("flex flex-col gap-4", className)}>
-      {blocks.map((block, i) => {
-        if (block.kind === "prose") {
-          return renderProse ? (
-            <div key={i}>{renderProse(block.html)}</div>
-          ) : (
-            // the plain drop: the host renderer is preferred — a dossier
-            // body may carry anything the app's prose pipeline styles
-            <div className="prose" dangerouslySetInnerHTML={{ __html: block.html }} key={i} />
-          );
-        }
-        if (block.kind === "defs") {
-          return (
-            <dl className="flex flex-col gap-3" key={i}>
-              {block.items.map((item, j) =>
-                isPeriodLine(item.desc) ? (
-                  // A dated role reads on one line: name left, period right
-                  <div className="flex items-baseline justify-between gap-4" key={`${j}-${item.term}`}>
-                    <dt className="text-sm font-medium text-ink" dangerouslySetInnerHTML={{ __html: item.term }} />
-                    <dd className={cn(META, "shrink-0")} dangerouslySetInnerHTML={{ __html: item.desc[0] ?? "" }} />
-                  </div>
-                ) : (
-                  <div key={`${j}-${item.term}`}>
-                    <dt className="text-sm font-medium text-ink" dangerouslySetInnerHTML={{ __html: item.term }} />
-                    {item.desc.map((desc, k) => {
-                      // One line per description: a school with two dated roles, for
-                      // instance. A date stamp opens a new item (its name follows in
-                      // mono-right-under); a bold-led line opens one unless its stamp
-                      // just did; anything else is a continuation
-                      const dateLine = isDateLine(desc);
-                      const prevDate = k > 0 && isDateLine(item.desc[k - 1] ?? "");
-                      const opens = dateLine || (desc.startsWith("<strong>") && !prevDate);
-                      const spacing = opens ? (k === 0 ? "mt-0.5" : "mt-2.5") : k === 0 ? "mt-0.5" : "mt-1";
-                      return (
-                        <dd
-                          className={cn(
-                            dateLine
-                              ? "font-mono text-xs leading-relaxed text-ink-3"
-                              : "text-sm leading-relaxed text-ink-2",
-                            spacing,
-                          )}
-                          dangerouslySetInnerHTML={{ __html: desc }}
-                          key={`${k}-${desc}`}
-                        />
-                      );
-                    })}
-                  </div>
-                ),
-              )}
-            </dl>
-          );
-        }
-        return (
-          <ul className="flex flex-col gap-3" key={i}>
-            {block.groups.map((group, j) => (
-              <li className="flex flex-col gap-2 sm:flex-row sm:gap-4" key={j}>
-                {group.label && <span className={cn(EYEBROW, "shrink-0 sm:w-10 sm:pt-1.5")}>{group.label}</span>}
-                <div className="flex flex-wrap gap-2">
-                  {group.items.map((item, k) => (
-                    <Tag key={`${k}-${item}`} size="xs">
-                      <span dangerouslySetInnerHTML={{ __html: item }} />
-                    </Tag>
-                  ))}
-                </div>
-              </li>
-            ))}
-          </ul>
-        );
-      })}
     </div>
   );
 }

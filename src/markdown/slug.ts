@@ -3,6 +3,12 @@
  *  a build-pipeline TOC agree): lowercase, trimmed, spaces → hyphens,
  *  punctuation stripped, CJK and word characters kept. */
 
+import remarkParse from "remark-parse";
+import { unified } from "unified";
+import type { Node as UnistNode } from "unist";
+import { visit } from "unist-util-visit";
+import { SHARED_REMARK } from "./plugins.ts";
+
 export function slugifyHeading(text: string): string {
   return text
     .trim()
@@ -11,16 +17,96 @@ export function slugifyHeading(text: string): string {
     .replace(/\s+/g, "-");
 }
 
-/** Plain text of React children or a HAST node (shared by heading slugs and
- *  heading renderers so both read the exact visible label). */
+interface NodeLike {
+  type?: unknown;
+  tagName?: unknown;
+  value?: unknown;
+  alt?: unknown;
+  properties?: { className?: unknown } | Record<string, unknown>;
+  props?: { className?: unknown; children?: unknown } | Record<string, unknown>;
+  children?: unknown[];
+}
+
+function childListOf(obj: NodeLike): unknown {
+  if (obj.props && "children" in obj.props) return (obj.props as { children?: unknown }).children;
+  return obj.children;
+}
+
+function classesOf(obj: NodeLike): string[] {
+  const raw =
+    obj.properties && "className" in obj.properties
+      ? (obj.properties as { className?: unknown }).className
+      : obj.props && "className" in obj.props
+        ? (obj.props as { className?: unknown }).className
+        : undefined;
+  if (Array.isArray(raw)) return raw.filter((c): c is string => typeof c === "string");
+  if (typeof raw === "string") return raw.split(/\s+/);
+  return [];
+}
+
+function tagOf(obj: NodeLike): string {
+  if (typeof obj.tagName === "string") return obj.tagName.toLowerCase();
+  if (typeof obj.type === "string" && obj.type !== "text" && obj.type !== "element") return obj.type.toLowerCase();
+  return "";
+}
+
+/** Raw text concatenation without any math-skip filtering (for <annotation>). */
+function rawTextOf(node: unknown): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(rawTextOf).join("");
+  if (node !== null && typeof node === "object") {
+    const obj = node as NodeLike;
+    if (obj.type === "text" && typeof obj.value === "string") return obj.value;
+    return rawTextOf(childListOf(obj));
+  }
+  return "";
+}
+
+function findAnnotationTex(node: unknown): string | undefined {
+  if (!node || typeof node !== "object") return undefined;
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const found = findAnnotationTex(child);
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  }
+  const obj = node as NodeLike;
+  if (tagOf(obj) === "annotation") {
+    return rawTextOf(obj);
+  }
+  const kids = childListOf(obj);
+  if (Array.isArray(kids)) {
+    for (const child of kids) {
+      const found = findAnnotationTex(child);
+      if (found !== undefined) return found;
+    }
+  } else if (kids !== undefined && kids !== null) {
+    return findAnnotationTex(kids);
+  }
+  return undefined;
+}
+
+/** Plain visible text of React children or a HAST node (shared by heading
+ *  slugs and heading renderers so both read the exact same label).
+ *  KaTeX renders BOTH MathML (with <annotation> TeX) and aria-hidden HTML spans;
+ *  naively concatenating text triples the formula. A `.katex` subtree reads its
+ *  single `<annotation>` TeX source (which is also the exact string present in
+ *  raw markdown before lazy math loads), and stray `.katex-mathml` / `<math>`
+ *  subtrees outside a `.katex` wrapper are skipped. */
 export function textOfNode(node: unknown): string {
   if (typeof node === "string" || typeof node === "number") return String(node);
   if (Array.isArray(node)) return node.map(textOfNode).join("");
   if (node !== null && typeof node === "object") {
-    const obj = node as { props?: { children?: unknown }; children?: unknown; value?: unknown; type?: unknown };
-    if (obj.props && "children" in obj.props) return textOfNode(obj.props.children);
+    const obj = node as NodeLike;
     if (obj.type === "text" && typeof obj.value === "string") return obj.value;
-    if (Array.isArray(obj.children)) return obj.children.map(textOfNode).join("");
+    const classes = classesOf(obj);
+    if (classes.includes("katex")) {
+      const tex = findAnnotationTex(node);
+      if (tex !== undefined) return tex;
+    }
+    if (classes.includes("katex-mathml") || tagOf(obj) === "math") return "";
+    return textOfNode(childListOf(obj));
   }
   return "";
 }
@@ -90,32 +176,65 @@ export interface TocItem {
   depth: 2 | 3;
 }
 
-/** Extract the h2/h3 outline from raw markdown (the reading pane's TOC
- *  source). Fenced blocks are skipped so `#` lines inside code do not
- *  leak in; ids run through the same per-document slugger as the rendered
- *  headings (every h1-h6 consumes its slug slot so colliding ids never
- *  drift from the DOM). `maxDepth` caps the levels collected. */
-export function extractToc(markdown: string, maxDepth: 2 | 3 = 3): TocItem[] {
+/** Plain text of an mdast phrasing subtree mirroring what Markdown renders
+ *  inside a heading (bold/italic/strikethrough/mark unwrap to children, inline
+ *  code uses its literal value, links keep their label without the URL, images
+ *  use alt, breaks become a space). */
+function mdastHeadingText(node: unknown): string {
+  if (!node || typeof node !== "object") return "";
+  const n = node as { type?: string; value?: unknown; alt?: unknown; children?: unknown[] };
+  if (n.type === "text" || n.type === "inlineCode") return typeof n.value === "string" ? n.value : "";
+  if (n.type === "break") return " ";
+  if (n.type === "image") return typeof n.alt === "string" ? n.alt : "";
+  if (Array.isArray(n.children)) return n.children.map(mdastHeadingText).join("");
+  return "";
+}
+
+function buildTocProcessor(htmlMode: "escape" | "allow") {
+  // Same remark chain Markdown.tsx runs on headings (escape mode includes
+  // remarkHtmlFallback so raw HTML stays literal text in both slug and text;
+  // allow mode drops it so tags unwrap to their inner text). Math stays lazy —
+  // slug punctuation rules strip `$`/`\` identically from raw TeX and from
+  // KaTeX <annotation> TeX, so heading ids never drift when math mounts.
+  const remarkTail = htmlMode === "allow" ? SHARED_REMARK.slice(0, -1) : SHARED_REMARK;
+  return unified().use(remarkParse).use(remarkTail).freeze();
+}
+
+const tocProcessors = new Map<"escape" | "allow", ReturnType<typeof buildTocProcessor>>();
+
+function tocProcessor(htmlMode: "escape" | "allow"): ReturnType<typeof buildTocProcessor> {
+  let proc = tocProcessors.get(htmlMode);
+  if (!proc) {
+    proc = buildTocProcessor(htmlMode);
+    tocProcessors.set(htmlMode, proc);
+  }
+  return proc;
+}
+
+/** Extract the h2/h3 outline from raw markdown using the SAME remark parser
+ *  chain and per-document slugger as `<Markdown>` headings (never a regex that
+ *  leaves `**`, backticks or link URLs in labels or drifts on setext headings /
+ *  `#` inside code fences). Every h1–h6 consumes a slug slot in document order
+ *  so ids never drift from the rendered headings. Rich inline labels (KaTeX
+ *  HTML, chips) are resolved from the rendered heading DOM by TableOfContents /
+ *  AnswerToc; `text` is the clean plain-text label and title tooltip. */
+export function extractToc(
+  markdown: string,
+  maxDepth: 2 | 3 = 3,
+  options?: { htmlMode?: "escape" | "allow" },
+): TocItem[] {
+  const htmlMode = options?.htmlMode ?? "escape";
+  const proc = tocProcessor(htmlMode);
+  const tree = proc.runSync(proc.parse(markdown)) as UnistNode;
   const items: TocItem[] = [];
   const slug = createHeadingSlugger();
-  let inFence = false;
-  for (const line of markdown.split("\n")) {
-    if (/^(```|~~~)/.test(line)) {
-      inFence = !inFence;
-      continue;
+  visit(tree, "heading", (node: UnistNode & { depth?: number }) => {
+    const level = node.depth ?? 2;
+    const text = mdastHeadingText(node).replace(/\s+/g, " ").trim();
+    const id = slug(text);
+    if ((level === 2 || level === 3) && level <= maxDepth) {
+      items.push({ depth: level, id, text });
     }
-    if (inFence) {
-      continue;
-    }
-    const match = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line);
-    if (match) {
-      const level = match[1]?.length ?? 2;
-      const text = (match[2] ?? "").replace(/`/g, "");
-      const id = slug(text);
-      if ((level === 2 || level === 3) && level <= maxDepth) {
-        items.push({ depth: level, id, text });
-      }
-    }
-  }
+  });
   return items;
 }

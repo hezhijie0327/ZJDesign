@@ -5,8 +5,11 @@ import { createUnlockSubmit, getCachedUnlock, unlockCachedEnvelope } from "../..
 import { CopyButton } from "../../elements/CopyButton/CopyButton.tsx";
 import { SectionHeading } from "../../elements/SectionHeading/SectionHeading.tsx";
 import { animateScroll } from "../../hooks/animateScroll.ts";
+import { usePointerSheen } from "../../hooks/usePointerSheen.ts";
 import { useZjT } from "../../i18n/context.tsx";
 import { PrintButton } from "../../print/PrintButton.tsx";
+import { cn } from "../../styles/cn.ts";
+import { TOOLBAR, TOOLBAR_DIVIDER } from "../../styles/fragments.ts";
 import { DossierSheetView } from "../DossierSheet/DossierSheetView.tsx";
 import { parseDossierSheet } from "../DossierSheet/dossier.ts";
 import type { LockScreenLabels } from "../LockScreen/LockScreen.tsx";
@@ -67,6 +70,7 @@ export function SealedDossier({
   className,
 }: SealedDossierProps) {
   const t = useZjT();
+  const toolbarSheen = usePointerSheen<HTMLDivElement>();
   type Variant = "base" | "alt";
   const variants: Array<[Variant, DossierVariant]> = alt
     ? [
@@ -92,6 +96,13 @@ export function SealedDossier({
   const post = lang === "alt" && alt ? alt : base;
   const unlocked = bundles[lang] ?? null;
   const sheet = useMemo(() => (unlocked ? parseDossierSheet(unlocked.html) : null), [unlocked]);
+  // The stamp marks when the reader viewed the sheet (not the publish date),
+  // computed once per unlocked sheet instance in local YYYY.MM.DD form.
+  const viewingDate = useMemo(() => {
+    if (!sheet) return undefined;
+    const now = new Date();
+    return `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")}`;
+  }, [sheet]);
   const sheetRef = useRef<HTMLDivElement>(null);
   const revealSheet = useRef(false);
 
@@ -129,10 +140,18 @@ export function SealedDossier({
         <div data-print-source="" ref={sheetRef}>
           <DossierSheetView
             actions={
-              <div className="flex items-center gap-1">
+              // Floating strong optical glass toolbar: glass-optics rim
+              // refraction + observer-as-view glass-sheen driven by the damped
+              // spring in usePointerSheen (never on reading text, never printed).
+              <div
+                className={cn(TOOLBAR, "gap-1 px-1.5 py-1")}
+                onPointerLeave={toolbarSheen.onPointerLeave}
+                onPointerMove={toolbarSheen.onPointerMove}
+              >
                 {unlocked?.markdown !== undefined && (
                   <CopyButton label={labels.copyMarkdown ?? t("copy.markdown")} value={unlocked.markdown} />
                 )}
+                {unlocked?.markdown !== undefined && <span aria-hidden="true" className={TOOLBAR_DIVIDER} />}
                 <PrintButton
                   brand={brand}
                   closeLabel={labels.printClose}
@@ -145,7 +164,7 @@ export function SealedDossier({
             }
             fallbackName={post.title}
             needsKatex={post.needsKatex}
-            postmark={post.date?.slice(0, 7).replaceAll("-", ".")}
+            postmark={viewingDate}
             postmarkLabel={postmarkLabel}
             renderProse={renderProse}
             sheet={sheet}

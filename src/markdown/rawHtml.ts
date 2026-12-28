@@ -37,7 +37,8 @@ const schema = {
   },
 };
 
-/** The htmlMode="allow" rehype tail: raw html → sanitized editorial
- *  elements. Append AFTER the math rehype slot (order: math renders,
- *  then raw html materializes — the two passes never overlap). */
+/** The htmlMode="allow" rehype pass: raw html → sanitized editorial elements.
+ *  Run BEFORE the math rehype slot (`rehypeKatex`) — rehypeSanitize traverses
+ *  the whole HAST tree, so placing it after math would strip KaTeX's MathML /
+ *  `<annotation>` nodes and inline strut styles. */
 export const rehypeRawAllow: PluggableList = [rehypeRaw, [rehypeSanitize, schema]];

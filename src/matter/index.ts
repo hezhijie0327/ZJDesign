@@ -71,6 +71,7 @@ export type {
   DossierEntry,
   DossierFact,
   DossierIconName,
+  DossierLayoutKind,
   DossierLetterhead,
   DossierPhoto,
   DossierSection,

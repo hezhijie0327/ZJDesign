@@ -112,6 +112,19 @@
     border-inline-start: 2px solid var(--accent-strong);
     color: var(--ink-2);
     padding-inline-start: 1rem;
+    /* Override @tailwindcss/typography's italic serif + open-quote marks so
+       HTML-string prose speaks the exact upright voice of MD.blockquote. */
+    font-style: normal;
+    font-weight: var(--font-weight-normal);
+  }
+
+  .prose blockquote p {
+    margin-block: 0;
+  }
+
+  .prose blockquote p:first-of-type::before,
+  .prose blockquote p:last-of-type::after {
+    content: none;
   }
 
   .prose hr {
@@ -195,6 +208,75 @@
     font-size: var(--text-control);
     line-height: 1.4;
   }
+
+  /* Inline HTML runs inside structured dossier terms/titles/chips */
+  /* biome-ignore lint/style/noDescendingSpecificity: scoped dossier inline wrapper outranks generic pre/code reset */
+  .dossier-inline code {
+    border-radius: var(--radius-sm, 4px);
+    background-color: var(--surface-2);
+    padding: 0.05em 0.3em;
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    color: var(--accent-hover);
+  }
+
+  /* biome-ignore lint/style/noDescendingSpecificity: scoped dossier inline link wrapper */
+  .dossier-inline a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Resume / dossier body runs rendered through the host's Markdown prose
+     pipeline: crisp sans facts and bullets at 14px with semibold ink lead-ins
+     (serif stays on titles and quotes — the Golden Matter sans/serif split). */
+  .dossier-body .prose {
+    --prose-size: 0.875rem;
+    --prose-leading: 1.65;
+    font-family: var(--font-sans);
+    font-size: var(--prose-size);
+    line-height: var(--prose-leading);
+    color: var(--ink-2);
+  }
+
+  .dossier-body .prose strong {
+    font-weight: var(--font-weight-semibold);
+    color: var(--ink);
+  }
+
+  .dossier-body .prose p {
+    margin-block: 0.35em;
+  }
+
+  .dossier-body .prose ul,
+  .dossier-body .prose ol {
+    margin-block: 0.35em;
+    padding-inline-start: 1.2em;
+  }
+
+  .dossier-body .prose li {
+    margin-block: 0.3em;
+  }
+
+  .dossier-body .prose li::marker {
+    color: var(--accent);
+  }
+
+  .dossier-body .prose blockquote {
+    margin-block: 0.5em;
+  }
+
+  /* Quote sections render full Markdown inside an upright serif quote face */
+  .dossier-quote .prose {
+    font-family: var(--font-serif);
+    font-size: var(--text-base);
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  .dossier-quote .prose p {
+    margin-block: 0;
+  }
 }
 
 /* ── Callouts (the remarkCallouts output — the family answer/post language) ──
@@ -206,9 +288,14 @@
   --callout-color: var(--accent-strong);
   margin-block: 1.5em;
   padding: 0.75rem 1rem;
+  border: 0;
   border-left: 3px solid var(--callout-color);
   border-radius: 0.25rem 0.75rem 0.25rem 0.75rem;
   background: color-mix(in oklab, var(--callout-color) 7%, var(--surface));
+}
+
+.callout > p {
+  margin-block: 0 0.5em;
 }
 
 .callout > :last-child {
@@ -228,6 +315,10 @@
 details.callout > .callout-title {
   cursor: pointer;
   user-select: none;
+}
+
+details.callout:not([open]) > .callout-title {
+  margin-bottom: 0;
 }
 
 .callout-info,
@@ -419,13 +510,90 @@ details summary {
   margin: -0.45em -0.55em;
 }
 
-.prose :where(.task-list-item):not(:where([class~="not-prose"] *)) {
+/* ── Task lists: ONE family paper checkbox skin across Prose build-time HTML
+   (GFM `.contains-task-list`), React Markdown and Marp slides (mdit
+   `.task-list-container`), mirroring elements/Checkbox's recipe: paper box
+   with an ink outline unchecked, amber stamp fill + accent-contrast pen tick
+   checked. The native input stays in the DOM (semantics preserved) and sits
+   visually transparent over the drawn box. ── */
+ul.contains-task-list,
+ul.task-list-container {
   list-style: none;
-  padding-left: 0;
+  padding-inline-start: 0.25em;
 }
 
-.prose :where(.contains-task-list):not(:where([class~="not-prose"] *)) {
-  padding-left: 0.5rem;
+.task-list-item {
+  position: relative;
+  list-style: none;
+  padding-inline-start: 1.5em;
+}
+
+.task-list-item input[type="checkbox"] {
+  position: absolute;
+  top: 0.3em;
+  inset-inline-start: 0;
+  width: 1.05em;
+  height: 1.05em;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.task-list-item::before {
+  content: "";
+  position: absolute;
+  top: 0.3em;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  width: 1.05em;
+  height: 1.05em;
+  border: 1px solid color-mix(in oklab, var(--ink-3) 50%, transparent);
+  border-radius: var(--radius-sm, 4px);
+  background-color: var(--surface);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.task-list-item::after {
+  content: "";
+  position: absolute;
+  top: 0.3em;
+  inset-inline-start: 0;
+  width: 1.05em;
+  height: 1.05em;
+  background-color: var(--accent-contrast);
+  opacity: 0;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5 L6.5 12 L13 4.5'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5 L6.5 12 L13 4.5'/%3E%3C/svg%3E");
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 76%;
+  mask-size: 76%;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+@supports (top: 1lh) {
+  .task-list-item::before,
+  .task-list-item::after {
+    top: calc((1lh - 1.05em) / 2);
+  }
+}
+
+.task-list-item:has(input[type="checkbox"]:checked)::before {
+  border-color: var(--accent-strong);
+  background-color: var(--accent-strong);
+}
+
+.task-list-item:has(input[type="checkbox"]:checked)::after {
+  opacity: 1;
+}
+
+.task-list-item:has(input[type="checkbox"]:focus-visible)::before {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .prose :where(.blank):not(:where([class~="not-prose"] *)) {
@@ -656,4 +824,31 @@ details summary {
    keyframes live in tokens.css (fade-in). */
 .zjs-stream-char {
   animation: fade-in var(--dur-fast) var(--ease-standard) both;
+}
+
+/* ── TOC inline labels (TableOfContents / AnswerToc): inline label HTML cloned
+   from the rendered body heading (or supplied by a build pipeline) so math,
+   code chips, bold and marks read with the body's voice inside the TOC link.
+   Bare <code> without classes gets the prose code chip; classed code chips
+   keep their own utility classes. Unlayered to outrank KaTeX's 1.21em scale. ── */
+.zjs-toc-label .katex:not(.katex-display > .katex) {
+  font-size: 1.05em;
+}
+
+.zjs-toc-label .katex-display {
+  display: inline-block;
+  margin: 0;
+}
+
+.zjs-toc-label code:not([class]) {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background-color: var(--surface-2);
+  color: var(--accent-hover);
+  border-radius: var(--radius-sm, 4px);
+  padding: 0.05em 0.3em;
+}
+
+.zjs-toc-label strong {
+  font-weight: var(--font-weight-semibold);
 }

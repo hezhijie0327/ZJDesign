@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
-import { isValidElement, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Image } from "../../atoms/Image/Image.tsx";
 import { sourceByAnchor } from "../../lib/citations.ts";
 import { MarkdownTable } from "../../markdown/MarkdownTable/MarkdownTable.tsx";
 import { MD } from "../../markdown/md.ts";
-import { slugifyHeading } from "../../markdown/slug.ts";
+import { slugifyHeading, textOfNode } from "../../markdown/slug.ts";
 import { cn } from "../../styles/cn.ts";
 import { CITE_CHIP_PHANTOM } from "../../styles/fragments.ts";
 import { AiCitationMarker } from "../AiCitationMarker.tsx";
@@ -26,16 +26,6 @@ type MdProps = {
   [key: string]: unknown;
 };
 
-function textOf(node: unknown): string {
-  if (typeof node === "string") return node;
-  if (typeof node === "number") return String(node);
-  if (Array.isArray(node)) return node.map(textOf).join("");
-  if (isValidElement(node)) {
-    return textOf((node.props as { children?: unknown }).children);
-  }
-  return "";
-}
-
 // The family editorial levels (DESIGN.md §5.1) with anchor ids stamped via
 // the shared `slugifyHeading` rule (matches `extractToc` so `AnswerToc` links
 // land). MODULE LEVEL so component identity never rebuilds per render.
@@ -48,7 +38,7 @@ function MdHeading({
   node: _node,
 }: MdProps & { level: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" }) {
   const Tag = level;
-  const slug = slugifyHeading(textOf(children));
+  const slug = slugifyHeading(textOfNode(children));
   const resolvedId = id?.trim() ? id : slug || undefined;
   return (
     <Tag className={cn(MD[level], className)} dir="auto" id={resolvedId}>
@@ -131,8 +121,8 @@ export function markdownComponents(
     h5: (props: MdProps) => <MdHeading {...props} level="h5" />,
     h6: (props: MdProps) => <MdHeading {...props} level="h6" />,
     img: ({ alt, src, node: _node }) => <MdImage alt={alt} src={src} />,
-    li: ({ children }) => (
-      <li className={MD.li} dir="auto">
+    li: ({ children, className }) => (
+      <li className={cn(MD.li, className)} dir="auto">
         {children}
       </li>
     ),

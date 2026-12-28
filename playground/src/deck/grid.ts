@@ -3,11 +3,12 @@
 // pt = px/2) read these constants and helpers so screen, print and PPTX share
 // the exact same boxes, paddings, line heights and plot geometry.
 
+import { PHI, phiTypeStep } from "../../../src/lib/brandDeck.ts";
 import { DECK_IMAGES } from "./plates.ts";
 import { DECK_H, DECK_W } from "./tokens.ts";
 import type { ChartEl, ImageEl, ShapeStyle, TableCell, TableEl } from "./types.ts";
 
-export const PHI = 1.61803398875;
+export { PHI };
 
 /** Outer margin on the 4px grid (33 × 4px). */
 export const M = 132;
@@ -46,7 +47,7 @@ export function phiColumns(inverse = false): { left: { x: number; w: number }; r
 }
 
 /** φ^(1/3) perceptual type ladder anchored at 28px body, snapped to the 4px grid. */
-const phiStep = (step: number): number => Math.round((28 * PHI ** (step / 3)) / 4) * 4;
+const phiStep = (step: number): number => phiTypeStep(28, step);
 
 export const TYPE = {
   /** informational caption / meta floor (10pt in PPTX) */

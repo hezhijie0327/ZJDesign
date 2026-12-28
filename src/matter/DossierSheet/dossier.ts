@@ -13,9 +13,15 @@
 //     today) or, for a contact line, in a leading code span; anything else
 //     stays plain text;
 //   - every h2 opens a section; "Title · LABEL" splits into title + eyebrow;
+//   - an optional HTML comment `<!-- layout: kind[/variant] -->` immediately
+//     before or after a section's h2 picks that section's layout independently
+//     (sections stay separate MD segments — the same content kind can pick
+//     different layouts in two sections). Kinds: cards, timeline, ledger,
+//     chips, prose, quote. Explicit-layout sections never merge into shared
+//     compact bands; unlabelled consecutive entry-less sections still pair up
+//     (at most two per compact band);
 //   - a section holding h3 entries takes the full width (the paragraph right
 //     after an entry heading is its meta line: "role · 2026.05 – now");
-//     consecutive entry-less sections flow side by side as reference blocks;
 //   - inside a section a dl reads as term/description rows, a list of bare
 //     code spans as chips, and a list whose items carry a nested list as
 //     labelled chip groups; anything else is article prose.
@@ -115,6 +121,20 @@ export interface DossierEntry {
   blocks: DossierBlock[];
 }
 
+export type DossierLayoutKind = "cards" | "timeline" | "ledger" | "chips" | "prose" | "quote";
+
+const DOSSIER_LAYOUT_KINDS: readonly string[] = ["cards", "timeline", "ledger", "chips", "prose", "quote"];
+
+/** Parse the payload of a `<!-- layout: kind[/variant] -->` comment (null for
+ *  other comments or unknown kinds — unknown layouts degrade safely to auto). */
+export function parseDossierLayoutComment(text: string): { layout: DossierLayoutKind; variant?: string } | null {
+  const match = /^\s*layout\s*:\s*([a-z]+)(?:\/([\w-]+))?\s*$/i.exec(text);
+  if (!match) return null;
+  const kind = (match[1] ?? "").toLowerCase();
+  if (!DOSSIER_LAYOUT_KINDS.includes(kind)) return null;
+  return { layout: kind as DossierLayoutKind, ...(match[2] ? { variant: match[2] } : {}) };
+}
+
 export interface DossierSection {
   /** Plain text */
   title: string;
@@ -123,14 +143,25 @@ export interface DossierSection {
   /** Blocks before the first entry */
   blocks: DossierBlock[];
   entries: DossierEntry[];
+  /** Explicit layout chosen by `<!-- layout: kind[/variant] -->` (absent = auto) */
+  layout?: DossierLayoutKind;
+  /** Optional variant after `/` in the layout directive */
+  variant?: string;
+  /** Sequential 1-based position label ("01", "02") assigned by the parser */
+  index?: string;
+  /** Raw section-body HTML (before blocks split) — the `prose` layout renders
+   *  this single segment straight through the Markdown/prose renderer */
+  bodyHtml?: string;
 }
 
-/** Layout band: a run of entry-less sections flows side by side (reference
- *  blocks); a section with entries takes the full width. `grid` marks entries
- *  short enough to sit two abreast (principles: a heading and one paragraph). */
+/** Layout band: `custom` is one standalone explicit-layout section; `compact`
+ *  pairs up to two auto entry-less sections side by side; `narrative` is a
+ *  section with entries (or auto full-width section). `grid` marks entries
+ *  short enough to sit two abreast. */
 export type DossierBand =
   | { kind: "compact"; sections: DossierSection[] }
-  | { kind: "narrative"; index: string; section: DossierSection; grid: boolean };
+  | { kind: "narrative"; index: string; section: DossierSection; grid: boolean }
+  | { kind: "custom"; index: string; section: DossierSection };
 
 export interface DossierSheet {
   letterhead: DossierLetterhead;
@@ -337,10 +368,15 @@ export function parseDossierSheet(html: string): DossierSheet {
   // Past the header zone a list/table starts the achievements: the meta line, if any,
   // comes before it (a note such as a blockquote may sit ahead of the meta line)
   let entryHasBlock = false;
+  // Layout comment placement support: `<!-- layout: … -->` either right BEFORE
+  // the target <h2> or immediately AFTER it (before any body element).
+  let afterH2 = false;
+  let pendingLayout: { layout: DossierLayoutKind; variant?: string } | undefined;
 
   const closeLead = (): void => {
     if (section) {
       section.blocks = readBlocks(lead);
+      section.bodyHtml = lead.map((el) => el.outerHTML).join("");
     }
     lead = [];
   };
@@ -353,17 +389,49 @@ export function parseDossierSheet(html: string): DossierSheet {
     entryHasBlock = false;
   };
 
-  for (const node of Array.from(doc.body.children)) {
+  // HTML5 tree construction parks a comment at character 0 (before <html>) on
+  // the Document node outside <body> — include non-body comments (they are
+  // leading comments before the first section) alongside body child nodes.
+  const outerComments: Node[] = [];
+  const commentWalker = doc.createTreeWalker(doc, 128); // NodeFilter.SHOW_COMMENT
+  for (let n = commentWalker.nextNode(); n; n = commentWalker.nextNode()) {
+    if (!doc.body.contains(n)) outerComments.push(n);
+  }
+  const topNodes: Node[] = [...outerComments, ...Array.from(doc.body.childNodes)];
+
+  for (const node of topNodes) {
+    if (node.nodeType === 8) {
+      const parsed = parseDossierLayoutComment((node as { data?: string }).data ?? "");
+      if (parsed) {
+        if (section && afterH2) {
+          section.layout = parsed.layout;
+          section.variant = parsed.variant;
+        } else {
+          pendingLayout = parsed;
+        }
+      }
+      continue;
+    }
+    if (node.nodeType !== 1) continue;
     const el = node as HTMLElement;
     if (el.tagName === "H2") {
       closeEntry();
       closeLead();
       const { title, en } = splitTitle((el.textContent ?? "").trim());
-      section = { title, ...(en ? { en } : {}), blocks: [], entries: [] };
+      section = {
+        title,
+        ...(en ? { en } : {}),
+        blocks: [],
+        entries: [],
+        ...(pendingLayout ? { layout: pendingLayout.layout, variant: pendingLayout.variant } : {}),
+      };
+      pendingLayout = undefined;
+      afterH2 = true;
       sections.push(section);
       entry = null;
       continue;
     }
+    afterH2 = false;
     if (section === null) {
       readLetterhead(el, letterhead);
       continue;
@@ -394,18 +462,26 @@ export function parseDossierSheet(html: string): DossierSheet {
   closeEntry();
   closeLead();
 
-  let narrative = 0;
+  let seq = 0;
   for (const item of sections) {
+    seq += 1;
+    const index = String(seq).padStart(2, "0");
+    item.index = index;
+    // An explicit layout directive gives the section its own standalone MD
+    // band — never folded into a multi-section compact grid with neighbours.
+    if (item.layout) {
+      bands.push({ kind: "custom", index, section: item });
+      continue;
+    }
     if (item.entries.length === 0) {
       const last = bands[bands.length - 1];
-      if (last?.kind === "compact") {
+      if (last?.kind === "compact" && last.sections.length < 2) {
         last.sections.push(item);
       } else {
         bands.push({ kind: "compact", sections: [item] });
       }
       continue;
     }
-    narrative += 1;
     const plain = (entry: DossierEntry): boolean =>
       entry.period === undefined &&
       entry.context === undefined &&
@@ -413,7 +489,7 @@ export function parseDossierSheet(html: string): DossierSheet {
       !RICH_BODY.test(entry.blocks.map((block) => (block.kind === "prose" ? block.html : "")).join(""));
     bands.push({
       kind: "narrative",
-      index: String(narrative).padStart(2, "0"),
+      index,
       section: item,
       grid: item.entries.length > 1 && item.entries.every(plain),
     });

@@ -19,7 +19,9 @@ describe("Golden Matter Marp theme & DeckViewer host print contract", () => {
     expect(MARP_THEME_CSS).toContain("var(--brand-period)");
     expect(MARP_THEME_CSS).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(MARP_THEME_CSS).not.toMatch(/font-weight:\s*\d/);
-    expect(MARP_THEME_CSS).toContain("light-dark(");
+    // Ink plate shares PPT physical plate custom properties (never a flipped light plate)
+    expect(MARP_THEME_CSS).toContain("var(--deck-plate)");
+    expect(MARP_THEME_CSS).toContain("var(--deck-plate-ink)");
     expect(MARP_THEME_CSS).toContain("var(--code-bg)");
     expect(MARP_THEME_CSS).toContain("var(--paper)");
     expect(MARP_THEME_CSS).toContain("line-break: strict");

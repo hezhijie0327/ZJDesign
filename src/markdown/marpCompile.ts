@@ -13,6 +13,7 @@ import { Marp } from "@marp-team/marp-core";
 import { mark } from "@mdit/plugin-mark";
 import { tasklist } from "@mdit/plugin-tasklist";
 import markdownItDeflist from "markdown-it-deflist";
+import { DECK_PLATE_VARS } from "../lib/brandDeck.ts";
 import { decodeEntities, escapeAttr, escapeHtml } from "../lib/escapeHtml.ts";
 import { deckCallouts } from "./deckCallouts.ts";
 import { MARP_THEME_CSS } from "./marp-theme.ts";
@@ -186,18 +187,27 @@ export function compileDeck(markdown: string, options: DeckCompileOptions = {}):
   const marp = getMarp(math, html);
   const rendered = marp.render(source, { htmlAsArray: true }) as unknown as {
     html: string | string[];
+    css: string;
     comments: string[][];
   };
   const pages = Array.isArray(rendered.html) ? rendered.html : [rendered.html];
-  const { css: fullCss } = getMarp(false, html).render("") as unknown as { css: string };
+  // Pack author `style:` / `<style>` directives from THIS source through
+  // Marpit's scoped `after` pack (rendering "" dropped them). With math on,
+  // render the same source on the `math: false` twin so theme CSS stays free of
+  // any math-pass additions; with math off, `rendered.css` is already that pack.
+  const sourceCss = math ? (getMarp(false, html).render(source) as unknown as { css: string }).css : rendered.css;
   const slides = pages.map((page, index) => postProcessSlide(page, index, rendered.comments[index] ?? [], options));
   // Marpit minifies CSS (`content:"ZJDesign."`); JSON.stringify("ZJDesign.")
   // yields the exact same literal so default output stays byte-identical.
-  const brandCss = fullCss.replace(
+  const brandCss = sourceCss.replace(
     'content:"ZJDesign."',
     `content:${JSON.stringify(options.brandLine ?? "ZJDesign.")}`,
   );
-  const css = stripPageRule ? brandCss.replace(/@page\s*\{[^}]*\}\s*/g, "") : brandCss;
+  const scopedCss = stripPageRule ? brandCss.replace(/@page\s*\{[^}]*\}\s*/g, "") : brandCss;
+  // Physical carbon plate custom properties on the .marpit container (shared
+  // with PPT plates) — keeps MARP_THEME_CSS itself var()-only and hex-free and
+  // also works in static no-JS embeds before HOST_CSS is hoisted.
+  const css = `${scopedCss}\ndiv.marpit{${DECK_PLATE_VARS}}\n`;
   return { slides, css, count: slides.length };
 }
 
