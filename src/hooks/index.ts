@@ -15,6 +15,7 @@ export type { HotkeyBinding } from "./useHotkeys.ts";
 export { useHotkeys } from "./useHotkeys.ts";
 export * from "./useImgFallback.ts";
 export * from "./useInView.ts";
+export * from "./useIsMac.ts";
 export * from "./useIsMobile.ts";
 export * from "./useMediaFullscreen.ts";
 export * from "./usePointerSheen.ts";
