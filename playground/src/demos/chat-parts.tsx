@@ -1,4 +1,4 @@
-import { Avatar, Badge, Button, IconButton, Kbd, Textarea } from "@hezhijie0327/zjdesign";
+import { Avatar, Badge, Button, IconButton, Kbd, Textarea, useIsMac } from "@hezhijie0327/zjdesign";
 import {
   Bubble,
   type ChatAttachment,
@@ -47,6 +47,7 @@ const SEED_LINES: ChatLine[] = [
 
 function ChatPartsShowcaseDemoContent() {
   const t = useDemoT();
+  const isMac = useIsMac();
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [sendKey, setSendKey] = useState<SendKeyBehavior>("enter-send");
@@ -451,7 +452,7 @@ function ChatPartsShowcaseDemoContent() {
                         footer={
                           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line/60 pt-2.5">
                             <span className={cn(META, "flex items-center gap-1.5")}>
-                              <Kbd>Ctrl</Kbd>+<Kbd>Enter</Kbd>
+                              <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>+<Kbd>Enter</Kbd>
                             </span>
                             <Button onClick={resetSession} variant="primary">
                               {t("demo.chat.partsNewChat")}

@@ -10,6 +10,7 @@ import {
   SiteNav,
   TagList,
   toast,
+  useIsMac,
   ViewAllLink,
 } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
@@ -229,6 +230,7 @@ const PALETTE_ITEMS = [
 
 export function CommandPaletteDemo() {
   const { t } = useT();
+  const isMac = useIsMac();
   const [open, setOpen] = useState(false);
 
   return (
@@ -242,7 +244,7 @@ export function CommandPaletteDemo() {
               {t("demo.editorial.openPalette")}
             </Button>
             <span className="flex items-center gap-1.5 text-xs text-ink-3">
-              <Kbd>Ctrl</Kbd>+<Kbd>K</Kbd>
+              <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>+<Kbd>K</Kbd>
             </span>
           </div>
           <CommandPalette

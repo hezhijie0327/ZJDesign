@@ -2,7 +2,7 @@
 // imported ONLY by the lazy actions demo chunk. Never include Playground-only
 // data hooks (data-dropdown-variant, data-kbd-standalone, data-slider-gallery).
 
-import { Button, CopyButton, Dropdown, Kbd, SearchBox, Segmented, Slider } from "@hezhijie0327/zjdesign";
+import { Button, CopyButton, Dropdown, Kbd, SearchBox, Segmented, Slider, useIsMac } from "@hezhijie0327/zjdesign";
 import { cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { AtSign, LayoutGrid, List, Lock, Mail, Shield, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
@@ -660,21 +660,22 @@ export function KbdSemanticSequence() {
 `;
 
 function KbdComboSpecimen() {
+  const isMac = useIsMac();
   return (
     <div className="flex flex-wrap items-center gap-3">
       <span className={cn(MONO_CHIP, "gap-1.5")}>
-        <Kbd bare>Ctrl</Kbd>
+        <Kbd bare>{isMac ? "⌘" : "Ctrl"}</Kbd>
         <span aria-hidden="true" className="text-ink-3/60">
           +
         </span>
         <Kbd bare>K</Kbd>
       </span>
       <span className={cn(MONO_CHIP, "gap-1.5")}>
-        <Kbd bare>⌘</Kbd>
+        <Kbd bare>{isMac ? "⌘" : "Ctrl"}</Kbd>
         <span aria-hidden="true" className="text-ink-3/60">
           +
         </span>
-        <Kbd bare>⇧</Kbd>
+        <Kbd bare>{isMac ? "⇧" : "Shift"}</Kbd>
         <span aria-hidden="true" className="text-ink-3/60">
           +
         </span>
@@ -684,25 +685,26 @@ function KbdComboSpecimen() {
   );
 }
 
-const KBD_COMBO_CODE = `import { Kbd } from "@hezhijie0327/zjdesign";
+const KBD_COMBO_CODE = `import { Kbd, useIsMac } from "@hezhijie0327/zjdesign";
 import { cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 
 export function KbdBareComboStrip() {
+  const isMac = useIsMac();
   return (
     <div className="flex flex-wrap items-center gap-3">
       <span className={cn(MONO_CHIP, "gap-1.5")}>
-        <Kbd bare>Ctrl</Kbd>
+        <Kbd bare>{isMac ? "⌘" : "Ctrl"}</Kbd>
         <span aria-hidden="true" className="text-ink-3/60">
           +
         </span>
         <Kbd bare>K</Kbd>
       </span>
       <span className={cn(MONO_CHIP, "gap-1.5")}>
-        <Kbd bare>⌘</Kbd>
+        <Kbd bare>{isMac ? "⌘" : "Ctrl"}</Kbd>
         <span aria-hidden="true" className="text-ink-3/60">
           +
         </span>
-        <Kbd bare>⇧</Kbd>
+        <Kbd bare>{isMac ? "⇧" : "Shift"}</Kbd>
         <span aria-hidden="true" className="text-ink-3/60">
           +
         </span>

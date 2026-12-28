@@ -18,6 +18,7 @@ import {
   type SliderProps,
   Switch,
   toast,
+  useIsMac,
 } from "@hezhijie0327/zjdesign";
 import { CARD_TITLE, cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { Camera, Save, Search, Settings } from "lucide-react";
@@ -959,6 +960,7 @@ export function SearchBoxDemo() {
 
 export function KbdDemo() {
   const { t } = useT();
+  const isMac = useIsMac();
   return (
     <DemoDoc
       data={kbdDocData}
@@ -978,18 +980,18 @@ export function KbdDemo() {
           <DemoRow label={t("demo.actions.kbdCombos")}>
             <div className="flex flex-wrap items-center gap-3">
               <span className={cn(MONO_CHIP, "gap-1.5")}>
-                <Kbd bare>Ctrl</Kbd>
+                <Kbd bare>{isMac ? "⌘" : "Ctrl"}</Kbd>
                 <span aria-hidden="true" className="text-ink-3/60">
                   +
                 </span>
                 <Kbd bare>K</Kbd>
               </span>
               <span className={cn(MONO_CHIP, "gap-1.5")}>
-                <Kbd bare>⌘</Kbd>
+                <Kbd bare>{isMac ? "⌘" : "Ctrl"}</Kbd>
                 <span aria-hidden="true" className="text-ink-3/60">
                   +
                 </span>
-                <Kbd bare>⇧</Kbd>
+                <Kbd bare>{isMac ? "⇧" : "Shift"}</Kbd>
                 <span aria-hidden="true" className="text-ink-3/60">
                   +
                 </span>
