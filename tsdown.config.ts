@@ -37,17 +37,19 @@ export default defineConfig([
     // peer deps stay external — the consumer provides react/lucide/tailwind;
     // the OPTIONAL peers (mermaid / three) stay external too — an app that
     // rides them installs them, the rest never pay the bytes
-    external: [
-      /^react(?:-dom)?(?:\/|$)/,
-      /^lucide-react(?:\/|$)/,
-      /^mermaid$/,
-      /^three(?:\/|$)/,
-      // OpenLayers is an optional peer: never bundle it into ./results chunks
-      /^ol(?:\/|$)/,
-      /^@giscus\/react(?:\/|$)/,
-      // ./comments/vite exports a Vite plugin type — keep "vite" external in JS and dts
-      "vite",
-    ],
+    deps: {
+      neverBundle: [
+        /^react(?:-dom)?(?:\/|$)/,
+        /^lucide-react(?:\/|$)/,
+        /^mermaid$/,
+        /^three(?:\/|$)/,
+        // OpenLayers is an optional peer: never bundle it into ./results chunks
+        /^ol(?:\/|$)/,
+        /^@giscus\/react(?:\/|$)/,
+        // ./comments/vite exports a Vite plugin type — keep "vite" external in JS and dts
+        "vite",
+      ],
+    },
     copy: [
       // tsdown 0.23: `from` is a glob and copies flatten by default — a bare
       // directory `from` now nests the source folder UNDER `to` (dist/tokens/

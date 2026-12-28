@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { ListPlus } from "lucide-react";
-import { CallResults } from "../rowBase.tsx";
 import type { ToolView } from "../types.ts";
 
 /**

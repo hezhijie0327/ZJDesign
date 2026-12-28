@@ -36,7 +36,7 @@ export const paperTapeExamples: readonly DemoDocExample[] = [
         {(["start", "center", "end"] as const).map((corner) => (
           <div className="rounded-field border border-line bg-surface-2/30 p-4 pt-8 text-center" key={corner}>
             <div className="relative">
-              <Tape className="w-20" corner={corner} seed={"preset-" + corner} />
+              <Tape className="w-20" corner={corner} seed={`preset-${corner}`} />
               <span className="font-mono text-xs text-ink-3">{corner}</span>
             </div>
           </div>
