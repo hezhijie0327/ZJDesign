@@ -259,7 +259,7 @@ describe("Media DocData scope, source-truth props, pure data and i18n", () => {
     const walk = (dir: string): string[] =>
       fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const p = path.join(dir, entry.name);
-        return entry.isDirectory() ? walk(p) : /\.tsx?$/.test(entry.name) ? [p] : [];
+        return entry.isDirectory() ? walk(p) : /\.tsx?$/.test(entry.name) ? [p.replaceAll("\\", "/")] : [];
       });
     const importers = walk("playground/src")
       .filter((f) => f !== "playground/src/demos/docs/docsDMediaExamples.tsx")

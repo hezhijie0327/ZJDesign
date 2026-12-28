@@ -27,6 +27,7 @@ import * as markdownBarrel from "../src/markdown/index.ts";
 import * as resultsBarrel from "../src/results/index.ts";
 import * as resultsMapBarrel from "../src/results/map/index.ts";
 import * as stylesBarrel from "../src/styles/index.ts";
+import { spawnTsc } from "./spawnTsc.ts";
 
 const ROOT = process.cwd();
 
@@ -620,7 +621,7 @@ export function checkExamplesStatic(examples: readonly DemoDocExample[], allSeen
 export function runTscOnExampleFiles(files: Record<string, string>): { status: number | null; output: string } {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "zj-docsA-tsc-"));
   try {
-    fs.symlinkSync(path.join(ROOT, "node_modules"), path.join(dir, "node_modules"));
+    fs.symlinkSync(path.join(ROOT, "node_modules"), path.join(dir, "node_modules"), "junction");
     fs.mkdirSync(path.join(dir, "cases"), { recursive: true });
     for (const [name, code] of Object.entries(files)) {
       fs.writeFileSync(path.join(dir, "cases", `${name}.tsx`), code, "utf8");
@@ -648,8 +649,7 @@ export function runTscOnExampleFiles(files: Record<string, string>): { status: n
       include: ["./cases/*.tsx", path.join(ROOT, "src/types")],
     };
     fs.writeFileSync(path.join(dir, "tsconfig.json"), JSON.stringify(tsconfig, null, 2), "utf8");
-    const tscBin = path.join(ROOT, "node_modules/.bin/tsc");
-    const r = spawnSync(tscBin, ["-p", path.join(dir, "tsconfig.json"), "--pretty", "false"], {
+    const r = spawnTsc(["-p", path.join(dir, "tsconfig.json"), "--pretty", "false"], {
       encoding: "utf8",
       maxBuffer: 32 * 1024 * 1024,
     });
@@ -746,7 +746,8 @@ export function walkSourceFiles(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const p = path.join(dir, entry.name);
     if (entry.isDirectory()) return walkSourceFiles(p);
-    return /\.tsx?$/.test(entry.name) ? [p] : [];
+    // Normalize to forward slashes so literal-path comparisons work on Windows too.
+    return /\.tsx?$/.test(entry.name) ? [p.replaceAll("\\", "/")] : [];
   });
 }
 

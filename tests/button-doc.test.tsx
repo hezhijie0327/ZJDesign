@@ -20,6 +20,7 @@ import { DEMO_DOC_SECTION_ORDER } from "../playground/src/workbench/demoDocTypes
 import { Button, type ButtonProps } from "../src/atoms/Button/Button.tsx";
 import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
+import { spawnTsc } from "./spawnTsc.ts";
 
 const ROOT = process.cwd();
 
@@ -85,8 +86,11 @@ async function evaluateExample(code: string): Promise<React.ComponentType> {
 function runTsc(files: Record<string, string>): { status: number | null; output: string } {
   const dir = fs.mkdtempSync(join(tmpdir(), "zj-btn-doc-ex-"));
   try {
-    fs.symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
-    fs.writeFileSync(join(dir, "shim.ts"), `export { Button } from "${join(ROOT, "src/atoms/Button/Button.tsx")}";\n`);
+    fs.symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"), "junction");
+    fs.writeFileSync(
+      join(dir, "shim.ts"),
+      `export { Button } from "${join(ROOT, "src/atoms/Button/Button.tsx").replaceAll("\\", "/")}";\n`,
+    );
     fs.mkdirSync(join(dir, "cases"), { recursive: true });
     for (const [name, code] of Object.entries(files)) fs.writeFileSync(join(dir, "cases", `${name}.tsx`), code);
     fs.writeFileSync(
@@ -101,7 +105,7 @@ function runTsc(files: Record<string, string>): { status: number | null; output:
         2,
       ),
     );
-    const r = spawnSync(join(ROOT, "node_modules/.bin/tsc"), ["-p", join(dir, "tsconfig.json"), "--pretty", "false"], {
+    const r = spawnTsc(["-p", join(dir, "tsconfig.json"), "--pretty", "false"], {
       encoding: "utf8",
     });
     return { status: r.status, output: `${r.stdout ?? ""}${r.stderr ?? ""}` };

@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -39,6 +38,7 @@ import { cn } from "../src/styles/cn.ts";
 import { BTN_PRIMARY, GLASS_ICON_BTN } from "../src/styles/fragments.ts";
 import { type BrowserDisplay, startBrowserDisplay } from "./browserDisplay.ts";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
+import { spawnTsc } from "./spawnTsc.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
@@ -663,10 +663,10 @@ describe("IconButton Workbench & snippet truthfulness", () => {
 
     const dir = mkdtempSync(join(tmpdir(), "zj-ib-snippets-"));
     try {
-      symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+      symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"), "junction");
       writeFileSync(
         join(dir, "shim.ts"),
-        `export { IconButton } from "${join(ROOT, "src/atoms/IconButton/IconButton.tsx")}";\n`,
+        `export { IconButton } from "${join(ROOT, "src/atoms/IconButton/IconButton.tsx").replaceAll("\\", "/")}";\n`,
       );
       mkdirSync(join(dir, "cases"), { recursive: true });
       for (const [name, snippet] of Object.entries(files)) {
@@ -690,13 +690,9 @@ describe("IconButton Workbench & snippet truthfulness", () => {
           include: ["./cases/*.tsx"],
         }),
       );
-      const r = spawnSync(
-        join(ROOT, "node_modules/.bin/tsc"),
-        ["-p", join(dir, "tsconfig.json"), "--pretty", "false"],
-        {
-          encoding: "utf8",
-        },
-      );
+      const r = spawnTsc(["-p", join(dir, "tsconfig.json"), "--pretty", "false"], {
+        encoding: "utf8",
+      });
       expect(`${r.stdout ?? ""}${r.stderr ?? ""}`).toBe("");
       expect(r.status).toBe(0);
     } finally {

@@ -21,6 +21,8 @@ import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.ts
 import { Switch } from "../src/elements/Switch/Switch.tsx";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
 
+import { spawnTsc } from "./spawnTsc.ts";
+
 const ROOT = process.cwd();
 
 function renderDemo() {
@@ -89,12 +91,12 @@ async function evaluateModule(code: string): Promise<React.ComponentType> {
 function runTsc(files: Record<string, string>): { status: number | null; output: string } {
   const dir = fs.mkdtempSync(join(tmpdir(), "zj-switch-doc-ex-"));
   try {
-    fs.symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+    fs.symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"), "junction");
     fs.writeFileSync(
       join(dir, "shim.ts"),
       [
-        `export { Switch } from "${join(ROOT, "src/elements/Switch/Switch.tsx")}";`,
-        `export { Button } from "${join(ROOT, "src/atoms/Button/Button.tsx")}";`,
+        `export { Switch } from "${join(ROOT, "src/elements/Switch/Switch.tsx").replaceAll("\\", "/")}";`,
+        `export { Button } from "${join(ROOT, "src/atoms/Button/Button.tsx").replaceAll("\\", "/")}";`,
         "",
       ].join("\n"),
     );
@@ -112,7 +114,7 @@ function runTsc(files: Record<string, string>): { status: number | null; output:
         2,
       ),
     );
-    const r = spawnSync(join(ROOT, "node_modules/.bin/tsc"), ["-p", join(dir, "tsconfig.json"), "--pretty", "false"], {
+    const r = spawnTsc(["-p", join(dir, "tsconfig.json"), "--pretty", "false"], {
       encoding: "utf8",
     });
     return { status: r.status, output: `${r.stdout ?? ""}${r.stderr ?? ""}` };

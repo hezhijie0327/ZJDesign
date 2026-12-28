@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -43,6 +42,7 @@ import { bodyScrollLockCount } from "../src/lib/scrollLock.ts";
 import * as fragments from "../src/styles/fragments.ts";
 import { type BrowserDisplay, startBrowserDisplay } from "./browserDisplay.ts";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
+import { spawnTsc } from "./spawnTsc.ts";
 
 const ROOT = process.cwd();
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -645,12 +645,12 @@ async function evaluateSnippetComponent(snippet: string): Promise<React.Componen
 function runSnippetTsc(snippets: Record<string, string>) {
   const dir = mkdtempSync(join(tmpdir(), "zj-modal-snippets-"));
   try {
-    symlinkSync(join(REPO, "node_modules"), join(dir, "node_modules"));
+    symlinkSync(join(REPO, "node_modules"), join(dir, "node_modules"), "junction");
     writeFileSync(
       join(dir, "shim.ts"),
       [
-        `export { Button } from "${join(REPO, "src/atoms/Button/Button.tsx")}";`,
-        `export { Modal } from "${join(REPO, "src/elements/Modal/Modal.tsx")}";`,
+        `export { Button } from "${join(REPO, "src/atoms/Button/Button.tsx").replaceAll("\\", "/")}";`,
+        `export { Modal } from "${join(REPO, "src/elements/Modal/Modal.tsx").replaceAll("\\", "/")}";`,
         "",
       ].join("\n"),
     );
@@ -673,7 +673,7 @@ function runSnippetTsc(snippets: Record<string, string>) {
         2,
       ),
     );
-    const r = spawnSync(join(REPO, "node_modules/.bin/tsc"), ["-p", join(dir, "tsconfig.json"), "--pretty", "false"], {
+    const r = spawnTsc(["-p", join(dir, "tsconfig.json"), "--pretty", "false"], {
       encoding: "utf8",
     });
     return { status: r.status, output: `${r.stdout ?? ""}${r.stderr ?? ""}` };
@@ -1059,12 +1059,12 @@ beforeAll(async () => {
     `
 import React, { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Button } from "${join(ROOT, "src/atoms/Button/Button.tsx")}";
-import { Drawer } from "${join(ROOT, "src/elements/Drawer/Drawer.tsx")}";
-import { Dropdown } from "${join(ROOT, "src/elements/Dropdown/Dropdown.tsx")}";
-import { Modal } from "${join(ROOT, "src/elements/Modal/Modal.tsx")}";
-import { Popover } from "${join(ROOT, "src/elements/Popover/Popover.tsx")}";
-import { LocaleProvider } from "${join(ROOT, "src/i18n/context.tsx")}";
+import { Button } from "${join(ROOT, "src/atoms/Button/Button.tsx").replaceAll("\\", "/")}";
+import { Drawer } from "${join(ROOT, "src/elements/Drawer/Drawer.tsx").replaceAll("\\", "/")}";
+import { Dropdown } from "${join(ROOT, "src/elements/Dropdown/Dropdown.tsx").replaceAll("\\", "/")}";
+import { Modal } from "${join(ROOT, "src/elements/Modal/Modal.tsx").replaceAll("\\", "/")}";
+import { Popover } from "${join(ROOT, "src/elements/Popover/Popover.tsx").replaceAll("\\", "/")}";
+import { LocaleProvider } from "${join(ROOT, "src/i18n/context.tsx").replaceAll("\\", "/")}";
 
 const opts = Array.from({ length: 24 }, (_, i) => ({ value: "v" + i, label: "Option " + i }));
 

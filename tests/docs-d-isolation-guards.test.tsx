@@ -14,7 +14,7 @@ import { assertExamplesRenderParity } from "./docsBDocTestUtils.tsx";
 function walkTsFiles(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const p = path.join(dir, entry.name);
-    return entry.isDirectory() ? walkTsFiles(p) : /\.tsx?$/.test(entry.name) ? [p] : [];
+    return entry.isDirectory() ? walkTsFiles(p) : /\.tsx?$/.test(entry.name) ? [p.replaceAll("\\", "/")] : [];
   });
 }
 

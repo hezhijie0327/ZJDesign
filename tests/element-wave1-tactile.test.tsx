@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -43,6 +42,7 @@ import { Switch } from "../src/elements/Switch/Switch.tsx";
 import * as fragments from "../src/styles/fragments.ts";
 import { type BrowserDisplay, startBrowserDisplay } from "./browserDisplay.ts";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
+import { spawnTsc } from "./spawnTsc.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
@@ -399,7 +399,7 @@ async function evaluateSnippet(snippet: string): Promise<React.ReactElement> {
 function runSnippetTsc(files: Record<string, string>, shimBody: string): { status: number | null; output: string } {
   const dir = mkdtempSync(join(tmpdir(), "zj-tactile-snippets-"));
   try {
-    symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+    symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"), "junction");
     writeFileSync(join(dir, "shim.ts"), shimBody);
     mkdirSync(join(dir, "cases"), { recursive: true });
     for (const [name, snippet] of Object.entries(files)) {
@@ -423,7 +423,7 @@ function runSnippetTsc(files: Record<string, string>, shimBody: string): { statu
         include: ["./cases/*.tsx"],
       }),
     );
-    const r = spawnSync(join(ROOT, "node_modules/.bin/tsc"), ["-p", join(dir, "tsconfig.json"), "--pretty", "false"], {
+    const r = spawnTsc(["-p", join(dir, "tsconfig.json"), "--pretty", "false"], {
       encoding: "utf8",
     });
     return { status: r.status, output: `${r.stdout ?? ""}${r.stderr ?? ""}` };
@@ -594,8 +594,8 @@ describe("Switch/Segmented/Slider demos and Workbench verification", () => {
     const tscRes = runSnippetTsc(
       files,
       [
-        `export { Segmented } from "${join(ROOT, "src/elements/Segmented/Segmented.tsx")}";`,
-        `export { Slider } from "${join(ROOT, "src/elements/Slider/Slider.tsx")}";`,
+        `export { Segmented } from "${join(ROOT, "src/elements/Segmented/Segmented.tsx").replaceAll("\\", "/")}";`,
+        `export { Slider } from "${join(ROOT, "src/elements/Slider/Slider.tsx").replaceAll("\\", "/")}";`,
         "",
       ].join("\n"),
     );
@@ -1442,7 +1442,7 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
           entryPath,
           `import React from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { Segmented } from "${join(ROOT, "src/elements/Segmented/Segmented.tsx")}";
+import { Segmented } from "${join(ROOT, "src/elements/Segmented/Segmented.tsx").replaceAll("\\", "/")}";
 let root: Root | null = null;
 (window as unknown as Record<string, unknown>).__renderSeg = (key: string, boxW: number, size: "md" | "sm", labels: string[]) => {
   const el = document.getElementById("root")!;

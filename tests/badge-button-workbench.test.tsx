@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -33,6 +32,7 @@ import { Badge } from "../src/atoms/Badge/Badge.tsx";
 import { Button } from "../src/atoms/Button/Button.tsx";
 import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
+import { spawnTsc } from "./spawnTsc.ts";
 
 const REPO = process.cwd();
 
@@ -148,12 +148,12 @@ interface TscRunResult {
 function runSnippetTsc(files: Record<string, string>): TscRunResult {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "zj-atom-snippets-"));
   try {
-    fs.symlinkSync(path.join(REPO, "node_modules"), path.join(dir, "node_modules"));
+    fs.symlinkSync(path.join(REPO, "node_modules"), path.join(dir, "node_modules"), "junction");
     fs.writeFileSync(
       path.join(dir, "shim.ts"),
       [
-        `export { Badge } from "${path.join(REPO, "src/atoms/Badge/Badge.tsx")}";`,
-        `export { Button } from "${path.join(REPO, "src/atoms/Button/Button.tsx")}";`,
+        `export { Badge } from "${path.join(REPO, "src/atoms/Badge/Badge.tsx").replaceAll("\\", "/")}";`,
+        `export { Button } from "${path.join(REPO, "src/atoms/Button/Button.tsx").replaceAll("\\", "/")}";`,
         "",
       ].join("\n"),
     );
@@ -187,11 +187,7 @@ function runSnippetTsc(files: Record<string, string>): TscRunResult {
         2,
       ),
     );
-    const r = spawnSync(
-      path.join(REPO, "node_modules/.bin/tsc"),
-      ["-p", path.join(dir, "tsconfig.json"), "--pretty", "false"],
-      { encoding: "utf8" },
-    );
+    const r = spawnTsc(["-p", path.join(dir, "tsconfig.json"), "--pretty", "false"], { encoding: "utf8" });
     return { status: r.status, output: `${r.stdout ?? ""}${r.stderr ?? ""}` };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

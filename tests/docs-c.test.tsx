@@ -68,6 +68,7 @@ import { STRIP_SCROLLER, STRIP_TRACK } from "../src/results/stripLayout.ts";
 import { GLASS, GLASS_STRONG, MENU } from "../src/styles/fragments.ts";
 import * as zjStyles from "../src/styles/index.ts";
 import { getRegistryRoutes } from "./playgroundInventory.ts";
+import { spawnTsc } from "./spawnTsc.ts";
 
 const ROOT = process.cwd();
 
@@ -332,7 +333,7 @@ async function evaluateExample(code: string): Promise<React.ComponentType> {
 function runTsc(files: Record<string, string>): { status: number | null; output: string } {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "zj-docs-c-ex-"));
   try {
-    fs.symlinkSync(path.join(ROOT, "node_modules"), path.join(dir, "node_modules"));
+    fs.symlinkSync(path.join(ROOT, "node_modules"), path.join(dir, "node_modules"), "junction");
     fs.mkdirSync(path.join(dir, "cases"), { recursive: true });
     for (const [name, code] of Object.entries(files)) {
       fs.writeFileSync(path.join(dir, "cases", `${name}.tsx`), code);
@@ -349,14 +350,10 @@ function runTsc(files: Record<string, string>): { status: number | null; output:
         2,
       ),
     );
-    const r = spawnSync(
-      path.join(ROOT, "node_modules/.bin/tsc"),
-      ["-p", path.join(dir, "tsconfig.json"), "--pretty", "false"],
-      {
-        encoding: "utf8",
-        maxBuffer: 20 * 1024 * 1024,
-      },
-    );
+    const r = spawnTsc(["-p", path.join(dir, "tsconfig.json"), "--pretty", "false"], {
+      encoding: "utf8",
+      maxBuffer: 20 * 1024 * 1024,
+    });
     return { status: r.status, output: `${r.stdout ?? ""}${r.stderr ?? ""}` };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -711,7 +708,11 @@ describe("Domain C examples: uniqueness, tsc, parity and import isolation", () =
       fs
         .readdirSync(dir, { withFileTypes: true })
         .flatMap((e) =>
-          e.isDirectory() ? walk(path.join(dir, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(dir, e.name)] : [],
+          e.isDirectory()
+            ? walk(path.join(dir, e.name))
+            : /\.tsx?$/.test(e.name)
+              ? [path.join(dir, e.name).replaceAll("\\", "/")]
+              : [],
         );
     const files = walk("playground/src");
     for (const [stem, owner] of Object.entries(EXAMPLE_TO_OWNER)) {

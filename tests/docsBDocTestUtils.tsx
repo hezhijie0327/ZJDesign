@@ -48,7 +48,7 @@ function moduleForPackage(specifier: string): Record<string, unknown> | undefine
 export function runTscExamples(files: Record<string, string>): { status: number | null; output: string } {
   const dir = fs.mkdtempSync(join(tmpdir(), "zj-docsb-tsc-"));
   try {
-    fs.symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+    fs.symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"), "junction");
     fs.mkdirSync(join(dir, "cases"), { recursive: true });
     for (const [name, code] of Object.entries(files)) {
       fs.writeFileSync(join(dir, "cases", `${name}.tsx`), code, "utf8");
@@ -204,10 +204,13 @@ export function assertExamplesRenderParity(examples: readonly DemoDocExample[]):
 
 export function collectAllDocsBExamplesModules(): string[] {
   const docsDir = join(ROOT, "playground/src/demos/docs");
-  return fs
-    .readdirSync(docsDir)
-    .filter((name) => name.endsWith("Examples.tsx"))
-    .map((name) => join(docsDir, name));
+  return (
+    fs
+      .readdirSync(docsDir)
+      .filter((name) => name.endsWith("Examples.tsx"))
+      // Normalize to forward slashes so `.endsWith("/name")` matching works on Windows too.
+      .map((name) => join(docsDir, name).replaceAll("\\", "/"))
+  );
 }
 
 export function assertDocsBDocDataBatch(docs: readonly DemoDocData[], expectedRouteKeys: readonly string[]): void {
@@ -296,7 +299,7 @@ export function assertDocsBExamplesBatch(
 
   const srcFiles = walk(join(ROOT, "playground/src")).map((f) => ({
     abs: f,
-    rel: f.slice(ROOT.length + 1),
+    rel: f.slice(ROOT.length + 1).replaceAll("\\", "/"),
     content: fs.readFileSync(f, "utf8"),
   }));
 

@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -43,6 +42,7 @@ import { ReceiptCard } from "../src/matter/ReceiptCard/ReceiptCard.tsx";
 import * as paperBarrel from "../src/paper/index.ts";
 import { type BrowserDisplay, startBrowserDisplay } from "./browserDisplay.ts";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
+import { spawnTsc } from "./spawnTsc.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -466,10 +466,10 @@ describe("matter wave 1A: PaperNote Workbench model, snippets and live truthfuln
     }
     const dir = mkdtempSync(join(tmpdir(), "zj-paper-snippets-"));
     try {
-      symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+      symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"), "junction");
       writeFileSync(
         join(dir, "shim.ts"),
-        `export { PaperSheet } from "${join(ROOT, "src/elements/PaperSheet/PaperSheet.tsx")}";\n`,
+        `export { PaperSheet } from "${join(ROOT, "src/elements/PaperSheet/PaperSheet.tsx").replaceAll("\\", "/")}";\n`,
       );
       mkdirSync(join(dir, "cases"), { recursive: true });
       cases.forEach((jsx, i) => {
@@ -486,13 +486,9 @@ describe("matter wave 1A: PaperNote Workbench model, snippets and live truthfuln
           include: ["./cases/*.tsx"],
         }),
       );
-      const r = spawnSync(
-        join(ROOT, "node_modules/.bin/tsc"),
-        ["-p", join(dir, "tsconfig.json"), "--pretty", "false"],
-        {
-          encoding: "utf8",
-        },
-      );
+      const r = spawnTsc(["-p", join(dir, "tsconfig.json"), "--pretty", "false"], {
+        encoding: "utf8",
+      });
       expect(`${r.stdout ?? ""}${r.stderr ?? ""}`).toBe("");
       expect(r.status).toBe(0);
     } finally {
@@ -738,9 +734,9 @@ beforeAll(async () => {
     `
 import React from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { PaperSheet } from "${join(ROOT, "src/elements/PaperSheet/PaperSheet.tsx")}";
-import { PolaroidCard } from "${join(ROOT, "src/matter/PolaroidCard/PolaroidCard.tsx")}";
-import { ReceiptCard } from "${join(ROOT, "src/matter/ReceiptCard/ReceiptCard.tsx")}";
+import { PaperSheet } from "${join(ROOT, "src/elements/PaperSheet/PaperSheet.tsx").replaceAll("\\", "/")}";
+import { PolaroidCard } from "${join(ROOT, "src/matter/PolaroidCard/PolaroidCard.tsx").replaceAll("\\", "/")}";
+import { ReceiptCard } from "${join(ROOT, "src/matter/ReceiptCard/ReceiptCard.tsx").replaceAll("\\", "/")}";
 
 let root: Root | null = null;
 

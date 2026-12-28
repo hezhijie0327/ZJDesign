@@ -125,13 +125,13 @@ export function defaultCuratedCandidates(repoRoot: string): string[] {
     "playground/src/demos/docs/iconButtonDocData.ts",
     "playground/src/demos/iconButtonDocData.ts",
     "playground/src/workbench/iconButtonDocData.ts",
-  ].map((rel) => path.join(repoRoot, rel));
+  ].map((rel) => path.join(repoRoot, rel).replaceAll("\\", "/"));
 
   const docsDir = path.join(repoRoot, "playground/src/demos/docs");
   if (fs.existsSync(docsDir) && fs.statSync(docsDir).isDirectory()) {
     for (const name of fs.readdirSync(docsDir).sort()) {
       if (name.endsWith("DocData.ts") || name.endsWith("DocMeta.ts")) {
-        candidates.push(path.join(docsDir, name));
+        candidates.push(path.join(docsDir, name).replaceAll("\\", "/"));
       }
     }
   }

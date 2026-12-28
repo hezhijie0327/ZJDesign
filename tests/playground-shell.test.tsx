@@ -33,10 +33,11 @@ describe("Playground shell & i18n behavior", () => {
     expect(footer?.querySelectorAll("a")).toHaveLength(0);
 
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
-    await waitFor(() => expect(screen.getByRole("dialog")).toBeTruthy());
+    // The palette lazy-loads the TipTap chunk — needs real time under load.
+    await waitFor(() => expect(screen.getByRole("dialog")).toBeTruthy(), { timeout: 10_000 });
 
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), { timeout: 1500 });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), { timeout: 5000 });
   });
 
   it("round-trips UI language between zh and en via the bench toolbar and syncs html[lang]", async () => {

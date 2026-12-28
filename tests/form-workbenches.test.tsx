@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -53,6 +52,7 @@ import { Select } from "../src/elements/Select/Select.tsx";
 import { Textarea } from "../src/elements/Textarea/Textarea.tsx";
 import { ToggleGroup } from "../src/elements/ToggleGroup/ToggleGroup.tsx";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
+import { spawnTsc } from "./spawnTsc.ts";
 
 const REPO = process.cwd();
 const SNIPPET_COMPONENTS: Record<string, unknown> = {
@@ -163,17 +163,17 @@ async function loadSnippetExample(snippet: string): Promise<React.ComponentType>
 function runSnippetTsc(files: Record<string, string>): { status: number | null; output: string } {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "zj-form-snippets-"));
   try {
-    fs.symlinkSync(path.join(REPO, "node_modules"), path.join(dir, "node_modules"));
+    fs.symlinkSync(path.join(REPO, "node_modules"), path.join(dir, "node_modules"), "junction");
     fs.writeFileSync(
       path.join(dir, "shim.ts"),
       [
-        `export { Checkbox } from "${path.join(REPO, "src/elements/Checkbox/Checkbox.tsx")}";`,
-        `export { Input } from "${path.join(REPO, "src/elements/Input/Input.tsx")}";`,
-        `export { Radio } from "${path.join(REPO, "src/elements/Radio/Radio.tsx")}";`,
-        `export { RadioGroup } from "${path.join(REPO, "src/elements/Radio/RadioGroup.tsx")}";`,
-        `export { Select } from "${path.join(REPO, "src/elements/Select/Select.tsx")}";`,
-        `export { Textarea } from "${path.join(REPO, "src/elements/Textarea/Textarea.tsx")}";`,
-        `export { ToggleGroup } from "${path.join(REPO, "src/elements/ToggleGroup/ToggleGroup.tsx")}";`,
+        `export { Checkbox } from "${path.join(REPO, "src/elements/Checkbox/Checkbox.tsx").replaceAll("\\", "/")}";`,
+        `export { Input } from "${path.join(REPO, "src/elements/Input/Input.tsx").replaceAll("\\", "/")}";`,
+        `export { Radio } from "${path.join(REPO, "src/elements/Radio/Radio.tsx").replaceAll("\\", "/")}";`,
+        `export { RadioGroup } from "${path.join(REPO, "src/elements/Radio/RadioGroup.tsx").replaceAll("\\", "/")}";`,
+        `export { Select } from "${path.join(REPO, "src/elements/Select/Select.tsx").replaceAll("\\", "/")}";`,
+        `export { Textarea } from "${path.join(REPO, "src/elements/Textarea/Textarea.tsx").replaceAll("\\", "/")}";`,
+        `export { ToggleGroup } from "${path.join(REPO, "src/elements/ToggleGroup/ToggleGroup.tsx").replaceAll("\\", "/")}";`,
         "",
       ].join("\n"),
     );
@@ -197,11 +197,7 @@ function runSnippetTsc(files: Record<string, string>): { status: number | null; 
         2,
       ),
     );
-    const r = spawnSync(
-      path.join(REPO, "node_modules/.bin/tsc"),
-      ["-p", path.join(dir, "tsconfig.json"), "--pretty", "false"],
-      { encoding: "utf8" },
-    );
+    const r = spawnTsc(["-p", path.join(dir, "tsconfig.json"), "--pretty", "false"], { encoding: "utf8" });
     return { status: r.status, output: `${r.stdout ?? ""}${r.stderr ?? ""}` };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

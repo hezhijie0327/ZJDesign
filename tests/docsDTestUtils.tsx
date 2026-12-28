@@ -1,7 +1,6 @@
 // Shared test utilities for Domain Agent D's curated DemoDoc suites.
 // Not a test file itself (no `.test.` in name).
 
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -22,6 +21,7 @@ import * as mediaBarrel from "../src/media/index.ts";
 import * as paperBarrel from "../src/paper/index.ts";
 import * as printBarrel from "../src/print/index.ts";
 import * as resultsBarrel from "../src/results/index.ts";
+import { spawnTsc } from "./spawnTsc.ts";
 
 export const ROOT = process.cwd();
 
@@ -141,8 +141,7 @@ export function runExamplesTsc(files: Record<string, string>): { status: number 
       ),
       "utf8",
     );
-    const bin = path.join(ROOT, "node_modules/.bin/tsc");
-    const r = spawnSync(bin, ["-p", tsconfigPath, "--pretty", "false"], {
+    const r = spawnTsc(["-p", tsconfigPath, "--pretty", "false"], {
       cwd: ROOT,
       encoding: "utf8",
       timeout: 120_000,

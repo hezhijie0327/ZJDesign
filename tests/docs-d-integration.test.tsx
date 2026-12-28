@@ -329,7 +329,7 @@ describe("Integration DocData source-truth props, editorial skill guards and pur
     const walk = (dir: string): string[] =>
       fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const p = path.join(dir, entry.name);
-        return entry.isDirectory() ? walk(p) : /\.tsx?$/.test(entry.name) ? [p] : [];
+        return entry.isDirectory() ? walk(p) : /\.tsx?$/.test(entry.name) ? [p.replaceAll("\\", "/")] : [];
       });
     const allSrc = walk("playground/src");
     for (const [token, ownFile, ownerFile] of [

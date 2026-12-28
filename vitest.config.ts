@@ -48,5 +48,12 @@ export default defineConfig({
     include: ["tests/**/*.test.{ts,tsx}"],
     setupFiles: ["tests/setup.ts"],
     globals: true,
+    // The registry-inventory tests import every demo barrel; on Windows file
+    // systems they routinely need 6-8s, over the 5s default. 15s still catches
+    // real hangs without punishing slow machines.
+    testTimeout: 15_000,
+    // 183 isolate workers starve the real-tsc harness spawns of CPU (they
+    // blow past their 60s budgets under full-suite load). Cap the pool.
+    maxWorkers: 8,
   },
 });

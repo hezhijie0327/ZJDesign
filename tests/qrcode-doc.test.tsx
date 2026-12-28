@@ -30,6 +30,8 @@ import { wifiQrValue } from "../src/lib/wifiQr.ts";
 import { LightboxRoot } from "../src/media/LightboxRoot.tsx";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
 
+import { spawnTsc } from "./spawnTsc.ts";
+
 const ROOT = process.cwd();
 const URL_PAYLOAD = "https://www.zhijie.online";
 
@@ -140,7 +142,7 @@ async function evaluateExampleModule(code: string): Promise<React.ComponentType>
 function runExampleTsc(files: Record<string, string>): { status: number | null; output: string } {
   const dir = fs.mkdtempSync(join(tmpdir(), "zj-qr-doc-examples-"));
   try {
-    fs.symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+    fs.symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"), "junction");
     fs.writeFileSync(
       join(dir, "shim.ts"),
       [
@@ -165,7 +167,7 @@ function runExampleTsc(files: Record<string, string>): { status: number | null; 
         2,
       ),
     );
-    const r = spawnSync(join(ROOT, "node_modules/.bin/tsc"), ["-p", join(dir, "tsconfig.json"), "--pretty", "false"], {
+    const r = spawnTsc(["-p", join(dir, "tsconfig.json"), "--pretty", "false"], {
       encoding: "utf8",
     });
     return { status: r.status, output: `${r.stdout ?? ""}${r.stderr ?? ""}` };
@@ -838,7 +840,7 @@ describe("QRCode hash-safe TOC deep links and cold section alignment", () => {
 
 describe("Agent-docs auto-discovery for qrCodeDocData (pure Node data, GFM-safe tables)", () => {
   it("discovers qrCodeDocData.ts by convention alongside iconButtonDocData.ts and serializes data/qr-code.md", async () => {
-    const relCandidates = defaultCuratedCandidates(ROOT).map((p) => p.replace(`${ROOT}/`, ""));
+    const relCandidates = defaultCuratedCandidates(ROOT).map((p) => p.slice(ROOT.length + 1));
     expect(relCandidates).toContain("playground/src/demos/docs/qrCodeDocData.ts");
     expect(relCandidates).toContain("playground/src/demos/docs/iconButtonDocData.ts");
 

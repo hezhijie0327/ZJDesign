@@ -22,6 +22,8 @@ import { IconButton, type IconButtonProps } from "../src/atoms/IconButton/IconBu
 import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import { getPublicComponents, getRegistryRoutes } from "./playgroundInventory.ts";
 
+import { spawnTsc } from "./spawnTsc.ts";
+
 const ROOT = process.cwd();
 const EXPECTED_CUSTOM_PROPS = [
   "label",
@@ -108,10 +110,10 @@ async function evaluateExampleModule(code: string): Promise<React.ComponentType>
 function runExampleTsc(files: Record<string, string>): { status: number | null; output: string } {
   const dir = fs.mkdtempSync(join(tmpdir(), "zj-ib-doc-examples-"));
   try {
-    fs.symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+    fs.symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"), "junction");
     fs.writeFileSync(
       join(dir, "shim.ts"),
-      `export { IconButton } from "${join(ROOT, "src/atoms/IconButton/IconButton.tsx")}";\n`,
+      `export { IconButton } from "${join(ROOT, "src/atoms/IconButton/IconButton.tsx").replaceAll("\\", "/")}";\n`,
     );
     fs.mkdirSync(join(dir, "cases"), { recursive: true });
     for (const [name, code] of Object.entries(files)) {
@@ -129,7 +131,7 @@ function runExampleTsc(files: Record<string, string>): { status: number | null; 
         2,
       ),
     );
-    const r = spawnSync(join(ROOT, "node_modules/.bin/tsc"), ["-p", join(dir, "tsconfig.json"), "--pretty", "false"], {
+    const r = spawnTsc(["-p", join(dir, "tsconfig.json"), "--pretty", "false"], {
       encoding: "utf8",
     });
     return { status: r.status, output: `${r.stdout ?? ""}${r.stderr ?? ""}` };
