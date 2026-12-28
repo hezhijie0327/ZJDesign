@@ -1713,9 +1713,9 @@ export const zhDocsB = {
   "demo.docsB.asBehFilterFallback":
     '过滤器韧性：本地 filter state 默认 "cited"（useState<SourceFilter>("cited")）；filtered 按 cited.has(s.n) 或 s.crawled 过滤；当 filter !== "all" 且（filtered.length === 0 或 hidesTarget）时，effective 过滤器自动回退为 "all"。因此直答页即使没有引用来源，默认 cited 过滤也不会画出空侧栏；引用定位也绝不会被当前过滤器滤掉。',
   "demo.docsB.asBehRailCap":
-    '两套不要混淆的封顶逻辑：(1) 外层 RAIL_CAP = 4 传给 <CapList cap={RAIL_CAP} expanded={expanded} onToggle={onToggleExpanded} ...>，超过 4 张来源卡由外层受控 expanded 折叠；(2) 每张 SourceCard 内部的引擎徽章使用自己的局部 useCapExpand(engines.length, 1) —— 先显示第 1 个引擎徽章，其余收在局部 CapChip 切换按钮后（当 typeof score === "number" 时分数也渲染为带 Award 图标的等宽 Badge）。',
+    '两套不要混淆的封顶逻辑：(1) 外层 RAIL_CAP = 4 传给 <CapList cap={RAIL_CAP} expanded={expanded} onToggle={onToggleExpanded} ...>，超过 4 张来源卡由外层受控 expanded 折叠；(2) 每张共享 DefaultCard 内的 EnginesLine 把引擎徽章封顶为首个引擎加 CapChip +N 展开（typeof score === "number" 时分数渲染为 Award Badge，宿主提供 CacheUrlProvider 时还显示缓存页胶囊）。',
   "demo.docsB.asBehCardVariants":
-    'SourceCard 按来源类型自适应：kind === "answer" 在 rounded-card 容器（带 data-ai-cited={cited || undefined} 与 data-ai-n={source.n}）内渲染 compact DirectAnswerCard 并以 #n 等宽字收尾；普通链接显示地址/favicon 并为外链显示 ExternalLink 图标，较宽容器（@sm:block）显示 aspect-video 缩略图井，有 iframe/audio 地址时支持原位视频播放（MediaEmbed）与音频播放（AudioPlayer）开关，支持经纬度（或 boundingbox 中心）地图预览与文件扩展名徽章。同文件还导出骨架伴侣 AiSearchSourcesSkeleton，提供匹配的 @container、RunHeader 与 4 张卡片骨架轨道。',
+    'SourceCard 复用共享 DefaultCard（与 SERP 文本结果卡、资料库来源卡同一组件）映射为 ResultItem，自然内容高度（p-3、无 min-h 下限、2 行 Snippet 且 reserveSpace={false}、分数/引擎/缓存页 EnginesLine、有 source.img 时缩略图放大、有 iframe/audio 时媒体展开开关）：kind === "answer" 保持 compact DirectAnswerCard 加 #n 收尾；每张卡外层为带 data-ai-cited={cited || undefined} 与 data-ai-n={source.n} 的 rounded-card 容器，urlTrailing 放已读/历史/引用次数徽章与 [n] Citation 角标。骨架伴侣 AiSearchSourcesSkeleton 渲染与 DefaultCard 轨道匹配的自然高度 p-3 骨架卡。',
   "demo.docsB.asMatSummary":
     "AiSearchSources 采用安静的运行侧栏控件语言：按容器宽度自适应的卡布局、CHIP_OUTLINE_SM 过滤胶囊、纸面来源卡与等宽元信息行 —— 纸面内容表面而非玻璃侧栏。",
   "demo.docsB.asMatChip":

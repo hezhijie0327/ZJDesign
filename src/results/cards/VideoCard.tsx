@@ -11,21 +11,11 @@ import { MediaEmbed } from "../../media/MediaEmbed.tsx";
 import { cn } from "../../styles/cn.ts";
 import { CHIP_META_OUTLINE, TILE_ACTION_DARK } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
-import {
-  hasResultMeta,
-  MetaLine,
-  PrettyUrl,
-  ResultLink,
-  resultSnippetClamp,
-  TextResultCard,
-  Thumb,
-  Title,
-} from "../cardParts.tsx";
+import { MetaLine, PrettyUrl, ResultLink, TextResultCard, Thumb, Title } from "../cardParts.tsx";
 import { TilePreviewOverlay } from "../TilePreviewOverlay.tsx";
 
 export function VideoCard({ eager, result, globals }: CardProps) {
   const t = useZjT();
-  const snippetClamp = resultSnippetClamp(hasResultMeta(result), Boolean(result.metadata));
   const [previewOpen, setPreviewOpen] = useState(false);
   const hasMedia = Boolean(result.iframe_src);
   const embedSrc = result.iframe_src ?? "";
@@ -59,10 +49,10 @@ export function VideoCard({ eager, result, globals }: CardProps) {
             </TilePreviewOverlay>
           ) : null}
           <Snippet
-            {...snippetClamp}
             chipToggle
             className="mt-1.5"
             contentHtml={result.content_html || t("no_description")}
+            reserveSpace={false}
           />
         </div>
         {result.thumbnail ? (

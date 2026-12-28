@@ -38,7 +38,7 @@ export {
   Title,
 } from "./cardParts.tsx";
 export { CodeResultCard } from "./cards/CodeResultCard.tsx";
-export { DefaultCard } from "./cards/DefaultCard.tsx";
+export { DefaultCard, type DefaultCardProps } from "./cards/DefaultCard.tsx";
 export { DictionaryCard } from "./cards/DictionaryCard.tsx";
 export { FileCard } from "./cards/FileCard.tsx";
 export { KeyValueCard } from "./cards/KeyValueCard.tsx";

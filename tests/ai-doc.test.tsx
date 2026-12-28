@@ -153,7 +153,7 @@ describe("AI DemoDoc metadata, interfaces and pure data", () => {
     const asSrc = fs.readFileSync("src/ai/rail/AiSearchSources.tsx", "utf8");
     for (const p of srcProps) expect(new RegExp(`\\b${p.name}\\??\\s*:`).test(asSrc), p.name).toBe(true);
     expect(asSrc).toContain("locateN?: number | null;");
-    expect(asSrc).toContain("const { expanded, toggle, hidden } = useCapExpand(source.engines?.length ?? 0, 1);");
+    expect(asSrc).toContain("<DefaultCard");
   });
 
   it("imports aiDocData in plain Node and keeps chat-kit untouched by DemoDoc", () => {

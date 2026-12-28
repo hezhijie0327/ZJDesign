@@ -5,8 +5,9 @@ import { hostnameOf, newTabLinkProps } from "../../lib/url.ts";
 import { CopyValueRow } from "../CopyValueRow.tsx";
 import { useResultsSettings } from "../settingsContext.tsx";
 
-/** `md` general text template: scrollable selectable body over a bottom-pinned
- *  source link (`mt-auto` footer shared across the standard tier). */
+/** General text template on the natural-height `auto` tier: selectable body
+ *  with its source link `pt-2` below (scrolls internally only if a fixed-height
+ *  outer shell constrains it). */
 export function GeneralAnswer({ text, url }: { text: string; url?: string; compact?: boolean }) {
   const settings = useResultsSettings();
   const t = useZjT();

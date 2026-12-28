@@ -3,7 +3,7 @@
 import { Snippet } from "../../elements/Snippet/Snippet.tsx";
 import { CODE_CHIP } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
-import { ResultLink, resultSnippetClamp, TextResultCard } from "../cardParts.tsx";
+import { ResultLink, TextResultCard } from "../cardParts.tsx";
 
 /** Dictionary entry card for the dictionaries/define categories: the headword
     is the identity (no URL chrome), a phonetic chip is lifted out of the
@@ -12,7 +12,6 @@ import { ResultLink, resultSnippetClamp, TextResultCard } from "../cardParts.tsx
 export function DictionaryCard({ result, globals }: CardProps) {
   const ipa = /IPA\(key\):\s*\/([^/]+)\//.exec(result.content_html ?? "");
   const content = ipa ? (result.content_html ?? "").replaceAll(ipa[0], "") : result.content_html;
-  const snippetClamp = resultSnippetClamp(false, Boolean(result.metadata));
   return (
     <TextResultCard result={result} priority={result.priority}>
       <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -31,7 +30,9 @@ export function DictionaryCard({ result, globals }: CardProps) {
           </code>
         ) : null}
       </div>
-      {content ? <Snippet {...snippetClamp} chipToggle className="mt-1.5 max-w-prose" contentHtml={content} /> : null}
+      {content ? (
+        <Snippet chipToggle className="mt-1.5 max-w-prose" contentHtml={content} reserveSpace={false} />
+      ) : null}
     </TextResultCard>
   );
 }

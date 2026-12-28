@@ -179,20 +179,25 @@ describe("WeatherAnswer compact top-right meta", () => {
   });
 });
 
-describe("Answer fixed size tiers (Option A: shared width + fixed-height rectangles)", () => {
-  it("maps every kind to its fixed tier and forces sm under compact", async () => {
+describe("Answer size tiers (fixed widget rectangles + natural general text)", () => {
+  it("maps every kind to its tier and forces sm under compact", async () => {
     const { answerSizeTier, ANSWER_SIZE_SPECS } = await import("../src/results/answers/answerStyles.ts");
-    for (const k of ["sm", "md", "lg"] as const) {
+    for (const k of ["sm", "md", "lg", "auto"] as const) {
       expect(ANSWER_SIZE_SPECS[k].width).toBe("w-full");
     }
     expect(ANSWER_SIZE_SPECS.sm.height).toBe("h-44");
     expect(ANSWER_SIZE_SPECS.md.height).toBe("h-56");
     expect(ANSWER_SIZE_SPECS.lg.height).toBe("h-108");
+    expect(ANSWER_SIZE_SPECS.auto.height).toBe("");
+    expect(ANSWER_SIZE_SPECS.auto.frame).toBe("p-3");
     for (const k of ["time", "value", "hash", "stats", "tor_check", "self"]) {
       expect(answerSizeTier(k)).toBe("sm");
     }
-    for (const k of ["general", "translations", "unit_conversion"]) {
+    for (const k of ["translations", "unit_conversion"]) {
       expect(answerSizeTier(k)).toBe("md");
+    }
+    for (const k of ["general", "wikipedia", "unknown_plugin"]) {
+      expect(answerSizeTier(k)).toBe("auto");
     }
     for (const k of ["weather", "stock", "calculator"]) {
       expect(answerSizeTier(k)).toBe("lg");
@@ -200,6 +205,27 @@ describe("Answer fixed size tiers (Option A: shared width + fixed-height rectang
     for (const k of ["time", "general", "translations", "unit_conversion", "weather", "stock"]) {
       expect(answerSizeTier(k, true)).toBe("sm");
     }
+  });
+
+  it("Answers renders general text on natural-height p-3 shell with no fixed h-56 frame", () => {
+    const general: AnswerData = {
+      template: "answer/legacy.html",
+      engine: "wikipedia",
+      answer:
+        "SearXNG is a metasearch engine forked from the discontinued searX. It is free and open-source and does not collect information about users.",
+      url: "https://en.wikipedia.org/wiki/SearXNG",
+    };
+    const { container } = render(
+      <LocaleProvider locale="en">
+        <Answers answers={[general]} />
+      </LocaleProvider>,
+    );
+    const card = container.querySelector("[data-ai-source]") as HTMLElement;
+    expect(card.className).not.toContain("h-56");
+    expect(card.className).not.toContain("min-h-");
+    expect(card.classList.contains("p-3")).toBe(true);
+    expect(card.firstElementChild?.classList.contains("flex-1")).toBe(false);
+    expect(card.textContent).toContain("en.wikipedia.org");
   });
 
   it("wraps mixed kinds at one width with fixed tier heights, zero nested card shells and a fixed body slot", async () => {

@@ -245,7 +245,7 @@ describe("layout geometry contracts (unit)", () => {
     const root = container.firstElementChild as HTMLElement;
     expect(root.getAttribute("aria-busy")).toBe("true");
     expect(root.className).toContain("p-3");
-    expect(root.className).toContain("min-h-[14rem]");
+    expect(root.className).not.toContain("min-h-");
     expect(root.className).toContain("rounded-card");
     const bars = root.querySelectorAll(".zjs-skeleton");
     for (const bar of Array.from(bars).slice(0, 4)) {
@@ -303,12 +303,15 @@ describe("layout geometry contracts (unit)", () => {
     const skCards = skList.children;
     expect(realCards).toHaveLength(4);
     expect(skCards).toHaveLength(4);
-    const sharedShell = "flex min-h-[14rem] flex-col rounded-card border border-line bg-surface px-2.5 py-2";
+    const sharedShell = "flex flex-col rounded-card border border-line bg-surface p-3";
     for (const card of Array.from(skCards)) {
       expect((card as HTMLElement).className).toBe(sharedShell);
-      expect(realCards[0]?.className).toContain(sharedShell);
-      expect(card.querySelector(".aspect-video.w-32.rounded-field")).not.toBeNull();
-      expect(card.querySelector('[class~="@sm:block"]')).not.toBeNull();
+      const realArticle = realCards[0]?.firstElementChild as HTMLElement | undefined;
+      for (const cls of sharedShell.split(" ")) {
+        expect(realArticle?.classList.contains(cls)).toBe(true);
+      }
+      expect(realArticle?.className).not.toContain("min-h-");
+      expect(card.querySelector("div .zjs-skeleton")).not.toBeNull();
     }
   });
 
@@ -1052,7 +1055,7 @@ describe("real-browser layout & skeleton geometry matrix", () => {
               const sec = document.querySelector("[data-bench-sources] section") as HTMLElement;
               const list = sec.lastElementChild as HTMLElement;
               const cards = Array.from(list.children).filter(
-                (c) => c.querySelector("[data-ai-n]") || c.classList.contains("min-h-[14rem]"),
+                (c) => c.querySelector("[data-ai-n]") || c.querySelector(".zjs-skeleton"),
               ) as HTMLElement[];
               const realCards = Array.from(sec.querySelectorAll("[data-ai-n]")) as HTMLElement[];
               const allCards = realCards.length ? realCards : cards;

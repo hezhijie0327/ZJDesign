@@ -9,7 +9,7 @@ import { formatDate } from "../../lib/format.ts";
 import { cn } from "../../styles/cn.ts";
 import { CHIP_META_OUTLINE, META_ROW_SWIPE } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
-import { PrettyUrl, resultSnippetClamp, TextResultCard, Title } from "../cardParts.tsx";
+import { PrettyUrl, TextResultCard, Title } from "../cardParts.tsx";
 
 export function PackageCard({ result, globals }: CardProps) {
   const t = useZjT();
@@ -79,7 +79,6 @@ export function PackageCard({ result, globals }: CardProps) {
     )),
   ];
   const footer = footerChips.length > 0 ? footerChips : null;
-  const snippetClamp = resultSnippetClamp(metaBits.length > 0, Boolean(footer || result.metadata));
   return (
     <TextResultCard footer={footer} result={result} priority={result.priority}>
       <PrettyUrl globals={globals} result={result} />
@@ -97,7 +96,7 @@ export function PackageCard({ result, globals }: CardProps) {
         </div>
       ) : null}
       {result.content_html ? (
-        <Snippet {...snippetClamp} chipToggle className="mt-1.5 max-w-prose" contentHtml={result.content_html} />
+        <Snippet chipToggle className="mt-1.5 max-w-prose" contentHtml={result.content_html} reserveSpace={false} />
       ) : null}
     </TextResultCard>
   );

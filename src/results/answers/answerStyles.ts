@@ -11,11 +11,11 @@ export const ANSWER_CELL = "rounded-field border border-line/80 bg-bg px-3 py-2"
  *  Internal answer shells use `answerShellClass` for fixed tier geometry. */
 export const ANSWER_HIGHLIGHT = "rounded-card border border-accent-strong/35 bg-surface px-4 py-3 text-ink";
 
-/** Fixed answer size tiers ("Option A": one shared width per surface + a small
- *  set of fixed-height templates). Every card in a tier is the SAME rectangle
- *  (`w-full` of its shared column/slot, exact `height`); content lives in a
- *  fixed inner slot and never stretches the outer frame. */
-export type AnswerSizeTier = "sm" | "md" | "lg";
+/** Answer size tiers: fixed rectangles (`sm`/`md`/`lg` — `w-full` + exact
+ *  `height`) for structured widgets, plus `auto` (natural content height at
+ *  `p-3`) for general text prose so short text answers hug content like
+ *  compact result rows instead of stretching over an empty 224px frame. */
+export type AnswerSizeTier = "sm" | "md" | "lg" | "auto";
 
 /** Padding-free outer card base: shell geometry comes only from `answerShellClass`. */
 export const ANSWER_CARD = "rounded-card border border-accent-strong/35 bg-surface text-ink";
@@ -55,9 +55,22 @@ export const ANSWER_SIZE_SPECS = {
     section: "mt-4",
     body: "flex min-h-0 flex-1 flex-col overflow-hidden",
   },
+  /** Natural-height general prose: hugs content at p-3 like compact result cards. */
+  auto: {
+    width: "w-full",
+    height: "",
+    frame: "p-3",
+    hero: "text-2xl",
+    heroMono: "text-xl",
+    unitValue: "text-lg",
+    section: "mt-2",
+    body: "flex flex-col",
+  },
 } as const;
 
-/** The ONE fixed kind -> tier mapping. `compact` always maps to `sm` (176px). */
+/** The ONE kind -> tier mapping, mirroring `AnswerSurface` leaf dispatch (any
+ *  kind that falls back to `GeneralAnswer` gets `auto`). `compact` always maps
+ *  to `sm` (176px). */
 export function answerSizeTier(kind: string, compact = false): AnswerSizeTier {
   if (compact) {
     return "sm";
@@ -74,8 +87,11 @@ export function answerSizeTier(kind: string, compact = false): AnswerSizeTier {
     case "stock":
     case "calculator":
       return "lg";
-    default:
+    case "translations":
+    case "unit_conversion":
       return "md";
+    default:
+      return "auto";
   }
 }
 

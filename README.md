@@ -265,7 +265,7 @@ import { Wordmark } from "@hezhijie0327/zjdesign/brand";
 窄屏与骨架约定：
 
 - **320px 诚实回收留白**：外层 `MEASURE` 保留 `px-4`（16px）可读外边距与页眉页脚对齐；回收的是重复卡片内边距——`Answers`、`CalculatorAnswer`（`framed`）等自带外框的卡片不再外包一层有内边距的 `DemoCard`，`AnswerSurface` 的外框交给 `Answers` 或 `DirectAnswerCard`。`DemoCard` 在 `<sm` 使用 `p-3`（12px，4px 网格），`sm:` 起仍为 `p-6`。`prose.css` 为 `.prose` 提供层内 `min-width: 0; max-width: 100%`、媒体 `height: auto` 与行内代码 `overflow-wrap: anywhere`，长代码 token 不再撑破横向页面。
-- **骨架轨道对齐**：`PageSkeleton` 使用与最终面板相同的 `space-y-4`、56px 标题轨道、60px `StatTile` 结构幽灵格与 `CARD_FLAT h-64` 面板内部轨道（标题 + 40px 动作胶囊 + 三条 30px 进度行），替换加载内容时高度差为 0（320px 下仅有真实标题折行差）；`ResultSkeleton` 在同款 `CARD_FLAT p-3` + `min-h-[14rem]` 壳内对齐 URL / 标题 / 摘要与底部 20px 引擎胶囊（`mt-auto pt-1.5`），短文本条统一 `rounded`（4px）而非默认 8px。骨架扫光只在 `aria-busy` 为真且允许动态效果时运行；`aria-busy="false"`、`prefers-reduced-motion: reduce` 或 `<html data-motion="off">` 下停止扫光并隐藏光带，加载完成后骨架直接卸载。详见 `DESIGN.md` §8.1 / §8.2。
+- **骨架轨道对齐**：`PageSkeleton` 使用与最终面板相同的 `space-y-4`、56px 标题轨道、60px `StatTile` 结构幽灵格与 `CARD_FLAT h-64` 面板内部轨道（标题 + 40px 动作胶囊 + 三条 30px 进度行），替换加载内容时高度差为 0（320px 下仅有真实标题折行差）；`ResultSkeleton` 在同款 `CARD_FLAT p-3` 自然高度壳内（文本结果卡不再设 `min-h` 下限，随内容收紧）对齐 URL / 标题 / 摘要与底部 20px 引擎胶囊（`pt-1.5`），短文本条统一 `rounded`（4px）而非默认 8px。骨架扫光只在 `aria-busy` 为真且允许动态效果时运行；`aria-busy="false"`、`prefers-reduced-motion: reduce` 或 `<html data-motion="off">` 下停止扫光并隐藏光带，加载完成后骨架直接卸载。详见 `DESIGN.md` §8.1 / §8.2。
 
 ## 本地开发
 

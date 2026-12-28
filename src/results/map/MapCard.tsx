@@ -30,16 +30,14 @@ export function MapCard({ result, globals, autoOpenMap }: CardProps) {
     )),
   ].filter(Boolean);
   const mapActions =
-    result.map_links && result.map_links.length > 0 ? (
-      <>
-        {result.map_links.map((link) => (
+    result.map_links && result.map_links.length > 0
+      ? result.map_links.map((link) => (
           <a className={CHIP_META_OUTLINE} href={link.url} key={link.url} rel="noreferrer" target="_blank">
             <ExternalLink className="size-3" />
             {link.label}
           </a>
-        ))}
-      </>
-    ) : undefined;
+        ))
+      : undefined;
   return (
     <TextResultCard result={result} priority={result.priority}>
       <PrettyUrl globals={globals} result={result} />
@@ -54,6 +52,7 @@ export function MapCard({ result, globals, autoOpenMap }: CardProps) {
           clampLines={2}
           contentHtml={result.content_html}
           previewPx={46}
+          reserveSpace={false}
         />
       ) : null}
       <MapResult

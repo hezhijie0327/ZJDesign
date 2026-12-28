@@ -41,4 +41,20 @@ describe("AiSearchSources thumbnail", () => {
     expect(screen.queryByRole("button", { name: SOURCE.title })).toBeNull();
     expect(screen.getByRole("link", { name: SOURCE.title })).toBeTruthy();
   });
+
+  it("reuses the compact DefaultCard anatomy with score, engines and 2-line snippet on a shared source card", () => {
+    const { container } = mount([
+      { ...SOURCE, score: 12.5, engines: ["google cse", "bing"], content: "Snippet body from the source." },
+    ]);
+    const wrapper = container.querySelector('[data-ai-n="28"]') as HTMLElement;
+    expect(wrapper).not.toBeNull();
+    const article = wrapper.querySelector("article") as HTMLElement;
+    expect(article).not.toBeNull();
+    expect(article.className).toContain("bg-surface");
+    expect(article.className).not.toContain("min-h-");
+    expect(article.textContent).toContain("12.5");
+    expect(article.textContent).toContain("google cse");
+    const snippetP = article.querySelector("p") as HTMLElement;
+    expect(snippetP.className).toContain("line-clamp-2");
+  });
 });

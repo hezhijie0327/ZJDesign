@@ -592,6 +592,47 @@ describe("wave1 results: SERP cards, tiles, and knowledge panels", () => {
     expect(article?.querySelector(".lucide-arrow-up-right")).toBeNull();
   });
 
+  it("text result cards hug content (no min-h floor, 2-line snippet, toggle slot only on overflow)", () => {
+    const { container, rerender } = renderEn(
+      <DefaultCard
+        globals={globals}
+        result={resultItem({ content_html: "Short snippet.", engines: ["google cse"], score: 11.4 })}
+      />,
+    );
+    const article = container.querySelector("article") as HTMLElement;
+    expect(article.className).not.toContain("min-h-");
+    const p = article.querySelector("p") as HTMLElement;
+    expect(p.className).toContain("line-clamp-2");
+    expect(p.className).not.toContain("line-clamp-4");
+    expect(p.style.minHeight).toBe("");
+    // reserveSpace={false}: short snippets render neither the button nor a reserved min-h-6 slot
+    expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
+    expect(article.querySelector(".min-h-6")).toBeNull();
+
+    const originalScroll = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollHeight");
+    Object.defineProperty(HTMLElement.prototype, "scrollHeight", {
+      configurable: true,
+      get() {
+        return 200;
+      },
+    });
+    try {
+      rerender(
+        withLocale(
+          <DefaultCard
+            globals={globals}
+            result={resultItem({ content_html: "Longer snippet that overflows.", engines: ["google cse"] })}
+          />,
+        ),
+      );
+      expect(screen.getByRole("button", { name: "Show more" })).toBeTruthy();
+    } finally {
+      if (originalScroll) {
+        Object.defineProperty(HTMLElement.prototype, "scrollHeight", originalScroll);
+      }
+    }
+  });
+
   it("poster grids ride aspect-phi-portrait and knowledge panels use serif tracking-editorial without tape", () => {
     const { container: posterContainer } = renderEn(
       <PosterGrid globals={globals} results={[resultItem({ thumbnail: "/thumb.jpg" })]} />,

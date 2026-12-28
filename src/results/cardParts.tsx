@@ -113,25 +113,6 @@ export function Title({ result, globals }: { result: ResultItem; globals: Global
   );
 }
 
-/** The snippet's collapsed line budget for a fixed-height text card: the
- *  card's own rows (meta / footer) shrink the available body height, so a
- *  taller card shows more lines before exposing the show-more toggle. */
-export function resultSnippetClamp(hasMeta: boolean, hasFooter: boolean): { clampLines: number; previewPx: number } {
-  const clampLines = hasMeta && hasFooter ? 2 : hasMeta || hasFooter ? 3 : 4;
-  return { clampLines, previewPx: clampLines * 23 };
-}
-
-/** Whether `MetaLine` renders anything for this result (cards use it to
- *  keep equal heights via the trailing spacer when the row is absent). */
-export function hasResultMeta(result: ResultItem): boolean {
-  return Boolean(
-    result.published_date ||
-      result.author ||
-      result.views ||
-      formatLength(result.length_display, result.length_seconds),
-  );
-}
-
 export function MetaLine({ result, extra = [] }: { result: ResultItem; extra?: ReactNode[] }) {
   const bits: ReactNode[] = [];
   if (result.published_date) {
@@ -167,9 +148,8 @@ export function MetaLine({ result, extra = [] }: { result: ResultItem; extra?: R
       </span>,
     );
   }
-  // No meta -> no row at all: an empty min-h-5 slot read as a dead gap
-  // between the title and the snippet (cards add a trailing spacer to hold
-  // the text-card height instead).  One-line horizontal swipe: wrapping
+  // No meta -> no row at all: an empty min-h-5 slot reads as a dead gap
+  // between the title and the snippet.  One-line horizontal swipe: wrapping
   // meta would make cards taller than their neighbours.
   const items = [...bits, ...extra].filter(Boolean);
   if (items.length === 0) {
@@ -312,19 +292,17 @@ export function ResultArticle({ children, priority, id }: { children: ReactNode;
   );
 }
 
-/** Collapsed height shared by every text-type result card. */
-export const TEXT_CARD_HEIGHT = "min-h-[14rem]";
-
-/** The uniform text-result card shell: minimum collapsed height, engines row
- *  pinned to the card foot, extra rows folded into the meta row / engines
- *  row (single-line swipe) — only long snippet text grows the card through
- *  its own "show more". */
+/** The uniform text-result card shell: natural content height (no forced
+ *  minimum — compact like knowledge rows so short snippets leave no dead
+ *  space), engines row after the content, extra rows folded into the meta
+ *  row / engines row (single-line swipe) and secondary chips in FoldedChips. */
 export function TextResultCard({
   result,
   priority,
   id,
   footer,
   expansion,
+  enginesTrailing,
   children,
 }: {
   result: ResultItem;
@@ -334,6 +312,8 @@ export function TextResultCard({
   footer?: ReactNode;
   /** Toggled content revealed BELOW the footer button row (media players) */
   expansion?: ReactNode;
+  /** Extra trailing content on the EnginesLine row (e.g. citation count on knowledge sources) */
+  enginesTrailing?: ReactNode;
   children: ReactNode;
 }) {
   const footerItems = [
@@ -348,18 +328,18 @@ export function TextResultCard({
   ];
   return (
     <article
-      className={cn(RESULT_CARD, "flex flex-col p-3", priority === "low" && "bg-surface-2", TEXT_CARD_HEIGHT)}
+      className={cn(RESULT_CARD, "flex flex-col p-3", priority === "low" && "bg-surface-2")}
       data-priority={priority || undefined}
       id={id}
     >
-      <div className="min-h-0 flex-1">{children}</div>
+      <div className="min-w-0">{children}</div>
       {footerItems.length > 0 ? (
         <div className="mt-1.5 min-w-0 text-xs">
           <FoldedChips>{footerItems}</FoldedChips>
         </div>
       ) : null}
       {expansion ? <div className="mt-1.5 min-w-0">{expansion}</div> : null}
-      <EnginesLine result={result} swipe />
+      <EnginesLine result={result} swipe trailing={enginesTrailing} />
     </article>
   );
 }
@@ -478,15 +458,15 @@ export interface CardProps {
   /** first results load their thumbnail eagerly (LCP) */
   eager?: boolean;
 }
-/** Placeholder of a text card, in the loaded card's exact slot rhythm
-    (16px favicon/url line / mt-1 24px title / snippet line ghosts / foot-pinned
-    20px engines pills on mt-1.5 clearance inside the same `TEXT_CARD_HEIGHT`
+/** Placeholder of a text card, in the loaded card's slot rhythm
+    (16px favicon/url line / mt-1 24px title / snippet line ghosts / 20px
+    engines pill on pt-1.5 clearance inside the same natural-height
     `CARD_FLAT` p-3 shell). Text bars use `rounded` (4px) rather than the
     primitive's default 8px so short lines don't read as capsules. The streamed
     server skeleton (skeleton.html) mirrors the outer card track. */
 export function ResultSkeleton() {
   return (
-    <div aria-busy="true" className={cn(CARD_FLAT, "flex min-w-0 flex-col p-3", TEXT_CARD_HEIGHT)}>
+    <div aria-busy="true" className={cn(CARD_FLAT, "flex min-w-0 flex-col p-3")}>
       <Skeleton className="h-4 w-40 max-w-full rounded" />
       <Skeleton className="mt-1 h-6 w-3/4 rounded" />
       <Skeleton className="mt-1.5 h-5.5 w-full rounded" />

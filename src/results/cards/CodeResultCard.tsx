@@ -56,7 +56,7 @@ export function CodeResultCard({ result, globals }: CardProps) {
           </div>
         </ClampReveal>
       ) : result.content_html ? (
-        <Snippet chipToggle className="mt-1.5 max-w-prose" contentHtml={result.content_html} />
+        <Snippet chipToggle className="mt-1.5 max-w-prose" contentHtml={result.content_html} reserveSpace={false} />
       ) : null}
     </TextResultCard>
   );

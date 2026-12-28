@@ -54,7 +54,7 @@ export const zhDocsC = {
   "demo.docsC.alertWhen":
     "当需要在文档流中持续展示某页面区域或动作的状态反馈，直到底层条件改变时使用 Alert。瞬时事件选 Toast，紧凑状态读数选 StatusChip/StatusRow。",
   "demo.docsC.ansBehDirectCardCanonical":
-    'DirectAnswerCard 内联属性：{ answer: AnswerSurfaceData; compact?: boolean（默认 true！）；trailing?: ReactNode; className?: string }——始终自绘带 data-direct-answer 的外壳与标题行（Zap 图标加 text-accent 直答标签、去掉前导 "plugin:" 前缀的 engine MONO_CHIP、末尾 ms-auto 的 trailing）。注意：compact 默认 true，省略时即使是单位换算/天气也强制 sm（h-44）；传 compact={false} 才按 kind 取 sm/md/lg。主体嵌套 <AnswerSurface answer={answer} compact={compact} />。虽然 AnswersDemo 底部也渲染了它，但它在 DEMO_COMPONENTS 的规范令牌是 ai/tool-views 上的 results:DirectAnswerCard（见下方链接），不要改动其归属。',
+    'DirectAnswerCard 内联属性：{ answer: AnswerSurfaceData; compact?: boolean（默认 true！）；trailing?: ReactNode; className?: string }——始终自绘带 data-direct-answer 的外壳与标题行（Zap 图标加 text-accent 直答标签、去掉前导 "plugin:" 前缀的 engine MONO_CHIP、末尾 ms-auto 的 trailing）。注意：compact 默认 true，省略时即使是单位换算/天气也强制 sm（h-44）；传 compact={false} 才按 kind 取 sm/md/lg/auto。主体嵌套 <AnswerSurface answer={answer} compact={compact} />。虽然 AnswersDemo 底部也渲染了它，但它在 DEMO_COMPONENTS 的规范令牌是 ai/tool-views 上的 results:DirectAnswerCard（见下方链接），不要改动其归属。',
   "demo.docsC.ansBehFramingTruth":
     "已核实的外框归属（纠正常见误解）：(a) Answers 没有 framed 属性，始终自绘外壳；(b) DirectAnswerCard 没有 framed，始终自绘外框；(c) AnswerSurface 从不画外框——其叶子只画内部小部件或 ANSWER_CELL 凹槽；(d) CalculatorAnswer 是唯一带 framed 属性（默认 true）的组件。绝不要把 Answers、DirectAnswerCard 或 framed=true 的 CalculatorAnswer 再包进带内边距的卡片——双重边框和固定高度槽会破坏内部布局。",
   "demo.docsC.ansBehStockLocaleAndPercent":
@@ -62,7 +62,7 @@ export const zhDocsC = {
   "demo.docsC.ansBehSurfaceDispatch":
     "Answers 按 template 分发：translations.html -> TranslationsAnswer（md）；weather.html -> WeatherAnswer 带来源（lg）；stock.html 有 data -> StockAnswer（lg），无 data -> 运行时回退通用文本；legacy.html 有 data -> AnswerSurface（kind 取 data.kind），无 data -> GeneralAnswer。AnswerSurface 接收 { answer: AnswerSurfaceData; compact? (默认 false) }，AnswerSurfaceData 为 { text: string（必填）；kind?; data?: Record<string, unknown>; engine?; url? }。answer.data 为空时无视 kind 走 GeneralAnswer；否则 normalizeAnswer 按 kind 分发到 Connectivity/Hash/Stats/Time/Value/UnitConverter/Weather（sources 传 []，且 data.current 需有数值 temp_c 或真值 location_name 或 condition，否则回退 GeneralAnswer）/Stock/Translations（空数组返回 null）等叶子，未知 kind 回退 GeneralAnswer。数值经有限值兜底强制转换，畸形 AI 负载不会抛错而是降级。",
   "demo.docsC.ansBehTierSizes":
-    '固定外壳尺寸（answerStyles.ts 的 ANSWER_SIZE_SPECS）：sm = h-44（176px）p-3 主读数 text-2xl（compact 一律映射到 sm，非 compact 的 time/value/hash/stats/tor_check/self 也是 sm）；md = h-56（224px）p-4 主读数 text-3xl（通用文本、翻译、单位换算）；lg = h-108（432px）p-4 主读数 text-4xl（天气、股票、计算器）。壳类来自本地 ANSWER_CARD = "rounded-card border border-accent-strong/35 bg-surface text-ink" 加 overflow-hidden——超高内容会被裁，务必按档位控制内容密度。',
+    '外壳尺寸档位（answerStyles.ts 的 ANSWER_SIZE_SPECS）：sm = h-44（176px）p-3 主读数 text-2xl（compact 一律映射到 sm，非 compact 的 time/value/hash/stats/tor_check/self 也是 sm）；md = h-56（224px）p-4 主读数 text-3xl（仅翻译、单位换算）；lg = h-108（432px）p-4 主读数 text-4xl（天气、股票、计算器）；auto = 自然内容高度 p-3（通用文本及一切回退渲染 GeneralAnswer 的未知 kind——无固定高度，像紧凑结果卡一样贴合内容）。壳类来自本地 ANSWER_CARD = "rounded-card border border-accent-strong/35 bg-surface text-ink" 加 overflow-hidden——固定 sm/md/lg 高度会裁剪超高内容，组件内容需按档位控制密度。',
   "demo.docsC.ansBehTranslations":
     'TranslationsAnswer 叶子属性：{ answer: Extract<AnswerData, { template: "answer/translations.html" }>; query?; compact? (默认 false) }——translations[0] 不存在时返回 null（用第一条，其余 slice(1) 折叠）。query 会剥离开头 !bang 运算符和语言前缀（xx 或 xx-YY），缺省回退 first.text。语言对芯片从 answer.url 路径 /<from>/<to> 或查询参数（source/target、sl/tl、from/to）解析并以 MONO_CHIP dir="ltr" 展示。非 compact 有 definitions 时显示词头/音标、前 4 条编号释义（<ol>）、最多 2 条例句与最多 6 个同义词 CHIP，剩余部分折叠在 META_TOGGLE（aria-expanded + aria-controls）控制的 Collapse 内；无 definitions 时显示 CopyValueRow 译文加最多 3 条例句与其余译文。compact 直接渲染固定双段摘要。',
   "demo.docsC.ansBehUnitConverter":
@@ -76,7 +76,7 @@ export const zhDocsC = {
   "demo.docsC.ansMatCalcFr":
     "CalculatorAnswer 从 styles 引入 META 与 PRESS 片段用于按键/等宽细节，并用 primary Button 作 = 键；按键底色常量与 ANSWER_CELL 引用为本地定义。",
   "demo.docsC.ansMatCard":
-    'answerShellClass(tier) 由本地 ANSWER_CARD（"rounded-card border border-accent-strong/35 bg-surface text-ink"）加固定高度/内边距/overflow-hidden 组成——属于本地常量，不在 fragments.ts（ANSWER_HIGHLIGHT 是旧兼容字符串，当前 Answers 不使用）。',
+    'answerShellClass(tier) 由本地 ANSWER_CARD（"rounded-card border border-accent-strong/35 bg-surface text-ink"）加档位高度（sm/md/lg 固定高，auto 自然高）/内边距/overflow-hidden 组成——属于本地常量，不在 fragments.ts（ANSWER_HIGHLIGHT 是旧兼容字符串，当前 Answers 不使用）。',
   "demo.docsC.ansMatCell":
     'ANSWER_CELL = "rounded-field border border-line/80 bg-bg px-3 py-2"——从 @hezhijie0327/zjdesign/results 导出（不从 ./styles），专用于成对内凹面板（如单位换算双栏）。单一主读数直接放在卡片纸面上即可。',
   "demo.docsC.ansMatFragNote":
@@ -772,7 +772,7 @@ export const zhDocsC = {
   "demo.docsC.cpBehSourceFaviconCollision":
     '重名陷阱：从 @hezhijie0327/zjdesign/ai 导出的公开 SourceFavicon 定义在 src/ai/calls/rowBase.tsx，属性为 { src: string; host: string }——两个字符串均必填，没有 className 或 size 属性。它渲染 <Favicon address={host} src={src || undefined} ... iconSize={14} />，src="" 时交给 Favicon 按 host 回退地球/Tor 图标，坏图地址也走 Favicon 回退。AiSearchSources.tsx 内部另有一个不导出的同名局部函数 SourceFavicon({ source })——千万不要给公开导出传 source= 属性。',
   "demo.docsC.cpBehSourcesVsSkeleton":
-    'AiSearchSourcesSkeleton() 不接受参数，渲染 aria-busy="true" 区块（RunHeader 骨架胶囊、3 个筛选骨架片与 4 张固定 min-h-[14rem] 骨架卡），其规范令牌在 ai/clarify-parts。AiSearchSources（规范令牌在 ai/sources）内联属性：{ sources; cited: Set<number>; expanded; onToggleExpanded: (next: boolean) => void; locateN?: number | null（默认 null）; answers?; onFilter? }——注意 cited 类型写的是可变 Set<number>（非 ReadonlySet），且无 className 属性。sources 为空返回 null。筛选片（cited / crawled / all 带计数与 aria-pressed）初始为 "cited"，当筛选结果为空或定位目标 locateN 被当前筛选隐藏时自动放宽到 "all"（绝不隐藏正在定位的引用）；点击芯片先调 onFilter?.() 再切筛选。列表通过 CapList cap={4} 受控展开。卡片带 data-ai-cited 与 data-ai-n={source.n} 属性——包只写 data-ai-cited 属性，不在 CSS 里附带样式（留给宿主自定义样式钩子）。source.kind === "answer" 的卡片渲染 compact DirectAnswerCard。',
+    'AiSearchSourcesSkeleton() 不接受参数，渲染 aria-busy="true" 区块（RunHeader 骨架胶囊、3 个筛选骨架片与 4 张自然高度 p-3 DefaultCard 轨道骨架卡，无 min-h 下限），其规范令牌在 ai/clarify-parts。AiSearchSources（规范令牌在 ai/sources）内联属性：{ sources; cited: Set<number>; expanded; onToggleExpanded: (next: boolean) => void; locateN?: number | null（默认 null）; answers?; onFilter? }——注意 cited 类型写的是可变 Set<number>（非 ReadonlySet），且无 className 属性。sources 为空返回 null。筛选片（cited / crawled / all 带计数与 aria-pressed）初始为 "cited"，当筛选结果为空或定位目标 locateN 被当前筛选隐藏时自动放宽到 "all"（绝不隐藏正在定位的引用）；点击芯片先调 onFilter?.() 再切筛选。列表通过 CapList cap={4} 受控展开。卡片带 data-ai-cited 与 data-ai-n={source.n} 属性——包只写 data-ai-cited 属性，不在 CSS 里附带样式（留给宿主自定义样式钩子）。source.kind === "answer" 的卡片渲染 compact DirectAnswerCard。',
   "demo.docsC.cpInherit":
     "/ai 导出的 ClarifyGateProps 只有 ask、open、onSubmit——没有 className、自定义标题或 labels 属性（标题/跳过/确认文案取自包内 i18n 键 ai_clarify_title、ai_clarify_skip、ai_clarify_confirm）。",
   "demo.docsC.cpMatChip":
@@ -1582,7 +1582,7 @@ export const zhDocsC = {
   "demo.docsC.rCardsBehProductMeta":
     "ProductCard 在 MetaLine 中按存在与否追加：price（font-semibold text-ink 加标签图标）、shipping（卡车图标）、source_country（地球图标）。缩略图用 h-28 w-28 ThumbZoomButton。结构克制——不内置购物车或历史价格组件。",
   "demo.docsC.rCardsBehSnippetFallbacks":
-    '摘要回退因卡而异：DefaultCard 和 VideoCard 的 Snippet 传 result.content_html || t("no_description")（空摘要时显示无描述文案），而 PaperCard 只在 content_html 非空时渲染 Snippet，ProductCard 也只在 content_html 非空时渲染。不要再把这些卡片包进另一层卡片——TextResultCard 已画好带 min-h-[14rem] 的 RESULT_CARD。',
+    '摘要回退因卡而异：DefaultCard 和 VideoCard 的 Snippet 传 result.content_html || t("no_description")（空摘要时显示无描述文案），而 PaperCard 只在 content_html 非空时渲染 Snippet，ProductCard 也只在 content_html 非空时渲染。不要再把这些卡片包进另一层卡片——TextResultCard 已画好自然高度的 RESULT_CARD（CARD_FLAT p-3）。',
   "demo.docsC.rCardsBehVideoIframe":
     "内嵌播放必须有 result.iframe_src——只把视频播放页地址填到 url 不会开启预览。iframe_src 挂载 MediaEmbed。仅有普通网页链接没有 iframe_src 的视频按普通链接卡片呈现。",
   "demo.docsC.rCardsBehVideoModes":
@@ -1596,7 +1596,7 @@ export const zhDocsC = {
   "demo.docsC.rCardsMatPlayDisc":
     "TILE_ACTION_DARK 是注册在案的画面上方深色圆盘（bg-scrim text-white，悬停变强调色底），用于视频缩略图上的播放钮——属于被允许的固定深色媒体叠加豁免。",
   "demo.docsC.rCardsMatSummary":
-    "垂直卡片复用平面 CARD_FLAT 结果壳（min-h-[14rem] 内覆盖为 p-3），切换类别时保持统一卡片节奏；用强调/描边元信息芯片区分文献动作与媒体播放圆盘。",
+    "垂直卡片复用平面 CARD_FLAT 结果壳（覆盖为 p-3，自然内容高度、无 min-h 下限），切换类别时保持统一紧凑卡片节奏；用强调/描边元信息芯片区分文献动作与媒体播放圆盘。",
   "demo.docsC.rCardsMatSwipe": "META_ROW_SWIPE 让冗长作者/期刊列表单行横向触摸滑动，避免折行撑高元信息区。",
   "demo.docsC.rCardsPropAutoOpenMap":
     "共享 CardProps 中为地图模板 ResultCard 准备的字段；PaperCard、VideoCard、ProductCard 三者都忽略它。",
@@ -1641,7 +1641,7 @@ export const zhDocsC = {
   "demo.docsC.rRowBehResultItemWire":
     "ResultItem 线路类型有 9 个非可选必填字段：template、url、title_html、title_text、content_html、content_text、engines（string[]）、category、priority（除 engines 外均为 string）。卡片按存在与否读取 score、pretty_url、favicon、thumbnail、published_date、doi/pdf_url/html_url 等。title_html 与 content_html 通过 dangerouslySetInnerHTML 渲染——信任的是上游已消毒的 SearXNG 线路 HTML，切勿传入未消毒用户 HTML。链接打开方式读取 globals.results_on_new_tab。",
   "demo.docsC.rRowBehTextCardShell":
-    'DefaultCard 渲染 TextResultCard：<article> 使用本地常量 RESULT_CARD = cn(CARD_FLAT, "group relative scroll-mt-32 p-4 transition-colors dur-base hover:border-ink-3/40")（内边距覆盖为 p-3），min-h-[14rem]（最小高 224px 随内容增高），result.priority === "low" 时用 bg-surface-2 底色。内部依次是 PrettyUrl（pretty_url 为空返回 null）、Title（title_html）、MetaLine、自适应 Snippet（content_html 为空时回退 t("no_description")）。有缩略图（h-24 w-28 sm:w-40）时文字列上限 max-w-2xl。',
+    'DefaultCard 渲染 TextResultCard：<article> 使用本地常量 RESULT_CARD = cn(CARD_FLAT, "group relative scroll-mt-32 p-4 transition-colors dur-base hover:border-ink-3/40")（内边距覆盖为 p-3），自然内容高度（无 min-h 下限，与资料行一致），result.priority === "low" 时用 bg-surface-2 底色。内部依次是 PrettyUrl（pretty_url 为空返回 null）、Title（title_html）、MetaLine、2 行 Snippet（默认 clampLines=2 且 reserveSpace={false}，仅溢出时显示查看更多，chipToggle；content_html 为空时回退 t("no_description")）。有缩略图（h-24 w-28 sm:w-40）时文字列上限 max-w-2xl。',
   "demo.docsC.rRowBehThumbAndEmbed":
     '当 result.iframe_src 或 result.audio_src 非空时，DefaultCard 在底部渲染展开芯片（CHIP_META_OUTLINE 带 aria-expanded）：iframe_src 展开内联 EmbedFrame，audio_src 挂载 AudioPlayer；音频出错切换为 role="alert" 提示，收起即停止播放/嵌入。缩略图使用 ThumbZoomButton 支持点击放大。本文档不另加 API 示例卡片，因为诚实的 DefaultCard 示例在 TS 下需要完整 40 多个字段的 GlobalData——上方 Playground 已用完整线路夹具挂载了可交互选择的结果行。',
   "demo.docsC.rRowInherit":

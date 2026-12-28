@@ -5,15 +5,7 @@ import { Snippet } from "../../elements/Snippet/Snippet.tsx";
 import { imageAlt } from "../../lib/format.ts";
 import { cn } from "../../styles/cn.ts";
 import type { CardProps } from "../cardParts.tsx";
-import {
-  hasResultMeta,
-  MetaLine,
-  PrettyUrl,
-  resultSnippetClamp,
-  TextResultCard,
-  ThumbZoomButton,
-  Title,
-} from "../cardParts.tsx";
+import { MetaLine, PrettyUrl, TextResultCard, ThumbZoomButton, Title } from "../cardParts.tsx";
 
 export function ProductCard({ result, globals }: CardProps) {
   const priceBit = result.price ? (
@@ -35,7 +27,6 @@ export function ProductCard({ result, globals }: CardProps) {
     </span>
   ) : null;
   const priceBits = [priceBit, shippingBit, countryBit].filter(Boolean);
-  const snippetClamp = resultSnippetClamp(hasResultMeta(result) || priceBits.length > 0, Boolean(result.metadata));
   return (
     <TextResultCard result={result} priority={result.priority}>
       <div className="flex h-full items-center gap-4">
@@ -47,7 +38,7 @@ export function ProductCard({ result, globals }: CardProps) {
           </div>
           <MetaLine extra={priceBits} result={result} />
           {result.content_html ? (
-            <Snippet {...snippetClamp} chipToggle className="mt-1.5" contentHtml={result.content_html} />
+            <Snippet chipToggle className="mt-1.5" contentHtml={result.content_html} reserveSpace={false} />
           ) : null}
         </div>
         {result.thumbnail ? (

@@ -11,7 +11,7 @@ import { VideoPlayer } from "../../media/VideoPlayer.tsx";
 import { cn } from "../../styles/cn.ts";
 import { CHIP_META_OUTLINE, META_ROW_SWIPE } from "../../styles/fragments.ts";
 import type { CardProps } from "../cardParts.tsx";
-import { PrettyUrl, resultSnippetClamp, TextResultCard, Title } from "../cardParts.tsx";
+import { PrettyUrl, TextResultCard, Title } from "../cardParts.tsx";
 
 /** General file-download layout, sharing the transfer-card language of the
     torrent card: type icon tile, compact stat strip, primary action. Media
@@ -45,10 +45,6 @@ export function FileCard({ result, globals }: CardProps) {
     </p>
   ) : null;
 
-  const snippetClamp = resultSnippetClamp(
-    stats.some(([, value]) => Boolean(value)),
-    Boolean((result.embedded && !isMedia) || result.metadata || (result.embedded && isMedia)),
-  );
   const footerChips: ReactNode[] = [];
   if (result.embedded && !isMedia) {
     footerChips.push(
@@ -129,10 +125,15 @@ export function FileCard({ result, globals }: CardProps) {
             </div>
           ) : null}
           {result.abstract_html ? (
-            <Snippet {...snippetClamp} chipToggle className="mt-1.5 max-w-prose" contentHtml={result.abstract_html} />
+            <Snippet
+              chipToggle
+              className="mt-1.5 max-w-prose"
+              contentHtml={result.abstract_html}
+              reserveSpace={false}
+            />
           ) : null}
           {result.content_html ? (
-            <Snippet {...snippetClamp} chipToggle className="mt-1.5 max-w-prose" contentHtml={result.content_html} />
+            <Snippet chipToggle className="mt-1.5 max-w-prose" contentHtml={result.content_html} reserveSpace={false} />
           ) : null}
         </div>
       </div>
