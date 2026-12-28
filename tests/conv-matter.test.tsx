@@ -431,4 +431,38 @@ describe("Dashboard parts on atoms + TagGraphCard atom controls and motion/camer
     fireEvent.click(collapsedToggle);
     expect(screen.getByRole("button", { name: "Show less" }).getAttribute("aria-expanded")).toBe("true");
   });
+
+  it("TagGraphCard loading, empty, error and populated states share one fixed stage track (0px height jump)", () => {
+    const populated = {
+      nodes: [{ tag: "alpha", uses: 3 }],
+      edges: [],
+    };
+    const states = [
+      <TagGraphCard key="loading" graph={null} onSelectTag={vi.fn()} />,
+      <TagGraphCard key="empty" graph={{ nodes: [], edges: [] }} onSelectTag={vi.fn()} />,
+      <TagGraphCard key="error" error graph={null} onSelectTag={vi.fn()} />,
+      <TagGraphCard key="loaded" graph={populated} onSelectTag={vi.fn()} />,
+    ];
+    for (const el of states) {
+      const { container, unmount } = render(
+        <LocaleProvider locale="en" syncDocumentLang={false}>
+          <MotionProvider enabled={false}>{el}</MotionProvider>
+        </LocaleProvider>,
+      );
+      // outer CARD shell contains one p-3 track with fixed h-[240px] sm:h-[300px] stage + mt-1.5 hint line
+      const track = container.querySelector("section .p-3") as HTMLElement;
+      expect(track).not.toBeNull();
+      const stage = track.firstElementChild as HTMLElement;
+      const heightEl = stage.className.includes("h-[240px]") ? stage : (stage.firstElementChild as HTMLElement);
+      expect(stage.className).toContain("overflow-hidden");
+      expect(stage.className).toContain("rounded-field");
+      expect(heightEl.className).toContain("h-[240px]");
+      expect(heightEl.className).toContain("sm:h-[300px]");
+      const hint = track.lastElementChild as HTMLElement;
+      expect(hint.tagName).toBe("P");
+      expect(hint.className).toContain("mt-1.5");
+      expect(hint.textContent?.length).toBeGreaterThan(0);
+      unmount();
+    }
+  });
 });

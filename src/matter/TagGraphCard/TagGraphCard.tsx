@@ -775,16 +775,33 @@ export function TagGraphCard({
       <Collapse id={graphRegionId} open={!collapsed} unmountAfterHide={false}>
         <div className="pt-2">
           <div className={cn(CARD, "overflow-hidden")}>
-            {error ? (
-              <EmptyState bare className="py-8" line={t("taggraph.error")} />
-            ) : !graph ? (
-              <div className="space-y-3 p-3">
-                {["sk-1", "sk-2", "sk-3", "sk-4"].map((k) => (
-                  <Skeleton className="h-6 rounded-field" key={k} />
-                ))}
+            {/* Shared stage geometry (p-3 + h-[240px]/sm:h-[300px] ground + hint
+                line) across loading / empty / error / populated: initial paint
+                reserves the populated graph's exact footprint — 0px height
+                jump when data lands. */}
+            {error || !graph || graph.nodes.length === 0 ? (
+              <div className="p-3">
+                <div className="flex h-[240px] items-center justify-center overflow-hidden rounded-field bg-surface sm:h-[300px]">
+                  {error ? (
+                    <EmptyState bare className="px-4" line={t("taggraph.error")} />
+                  ) : !graph ? (
+                    <div aria-hidden="true" className="w-full space-y-3 px-8">
+                      <Skeleton className="mx-auto h-4 w-2/5 rounded" />
+                      <Skeleton className="mx-auto h-4 w-3/5 rounded" />
+                      <Skeleton className="mx-auto h-4 w-1/3 rounded" />
+                    </div>
+                  ) : (
+                    <EmptyState
+                      bare
+                      className="px-4"
+                      icon={<Network />}
+                      line={t("taggraph.empty_line")}
+                      title={t("taggraph.empty")}
+                    />
+                  )}
+                </div>
+                <p className="mt-1.5 px-1 text-xs text-ink-3">{t("taggraph.hint")}</p>
               </div>
-            ) : graph.nodes.length === 0 ? (
-              <EmptyState bare icon={<Network />} line={t("taggraph.empty_line")} title={t("taggraph.empty")} />
             ) : (
               <>
                 <div className="p-3">
