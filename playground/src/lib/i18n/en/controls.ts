@@ -54,7 +54,8 @@ export const enControls = {
   "demo.actions.kbdCombos": "Bare keys inside mono combo chips",
   "demo.actions.copyButton": "Copy with feedback — default and pill variants.",
   "demo.virtualInput.keycap": "The keycap atom with the held (data-pressed) state.",
-  "demo.virtualInput.layouts": "The layout constants rendered as read-only key tables.",
+  "demo.virtualInput.layouts":
+    "Live VirtualKeyboard layouts: desktop full / compact / numpad plus an inline mobile layout — identical to real component rendering.",
   "demo.virtualInput.modifierLatch": "The modifier latch: the 5s auto-release and the report readout.",
   "button.primary": "Primary",
   "button.outline": "Outline",
@@ -97,7 +98,7 @@ export const enControls = {
   "demo.virtualInput.macLegends": "Mac legends",
   "demo.virtualInput.targetOs": "Target OS layout",
   "demo.virtualInput.boardState": "board state",
-  "demo.virtualInput.rowsLabel": "ROWS — desktop 104-key clusters (read-only)",
+  "demo.virtualInput.rowsLabel": "Desktop layout (live VirtualKeyboard)",
   "demo.virtualInput.stateRow": "state",
   "demo.virtualInput.keycapNote":
     "Hold a cap to see the held skin (data-pressed drives it); the toggles flip the case and the platform modifier legends.",

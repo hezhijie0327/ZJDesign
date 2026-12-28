@@ -93,7 +93,7 @@ describe("VirtualKeyboard", () => {
     for (const ctrl of screen.getAllByRole("button", { name: "Ctrl" })) expect(ctrl.textContent).toContain("ctrl");
     for (const alt of screen.getAllByRole("button", { name: "Alt" })) expect(alt.textContent).toContain("alt");
     const q = screen.getByRole("button", { name: "q" });
-    expect(q.textContent).toBe("Q");
+    expect(q.textContent).toBe("q");
     expect(q.getAttribute("aria-label")).toBe("q");
   });
 
@@ -108,7 +108,73 @@ describe("VirtualKeyboard", () => {
     for (const shift of screen.getAllByRole("button", { name: "Shift" })) expect(shift.textContent).toBe("shift");
     expect(screen.getByRole("button", { name: "Backspace" }).textContent).toBe("backspace");
     for (const enter of screen.getAllByRole("button", { name: "Enter" })) expect(enter.textContent).toBe("enter");
-    expect(screen.getByRole("button", { name: "q" }).textContent).toBe("Q");
+    expect(screen.getByRole("button", { name: "q" }).textContent).toBe("q");
+  });
+
+  it("prints desktop letters lowercase by default and uppercase only on Shift latch or CapsLock", async () => {
+    const onReport = vi.fn();
+    render(<VirtualKeyboard mobile={false} isMac onReport={onReport} />);
+    const q = () => screen.getByRole("button", { name: "q" });
+    expect(q().textContent).toBe("q");
+    expect(screen.getByRole("button", { name: "a" }).textContent).toBe("a");
+    expect(q().querySelector("span")!.className).toContain("text-sm");
+
+    // Tap Shift: latches down -> letters flip to uppercase at the same text-sm size.
+    const shift = screen.getAllByRole("button", { name: "Shift" })[0]!;
+    await act(async () => {
+      fireEvent.pointerDown(shift);
+      fireEvent.pointerUp(shift);
+    });
+    expect(q().textContent).toBe("Q");
+    expect(screen.getByRole("button", { name: "a" }).textContent).toBe("A");
+    expect(q().querySelector("span")!.className).toContain("text-sm");
+
+    // Typing a letter completes and releases the Shift latch -> back to lowercase.
+    await act(async () => {
+      fireEvent.pointerDown(q());
+      fireEvent.pointerUp(q());
+    });
+    expect(onReport).toHaveBeenCalledWith([2, 0, 0x14, 0, 0, 0, 0, 0]);
+    expect(q().textContent).toBe("q");
+
+    // CapsLock toggles capsOn -> uppercase until toggled off again.
+    const caps = screen.getByRole("button", { name: "Caps" });
+    await act(async () => {
+      fireEvent.pointerDown(caps);
+      fireEvent.pointerUp(caps);
+    });
+    expect(q().textContent).toBe("Q");
+    await act(async () => {
+      fireEvent.pointerDown(caps);
+      fireEvent.pointerUp(caps);
+    });
+    expect(q().textContent).toBe("q");
+  });
+
+  it("pins the held modifier fill on hover so hover:bg-paper never darkens a latched cap", async () => {
+    render(<VirtualKeyboard mobile={false} isMac onReport={vi.fn()} />);
+    const caps = screen.getByRole("button", { name: "Caps" });
+    await act(async () => {
+      fireEvent.pointerDown(caps);
+      fireEvent.pointerUp(caps);
+    });
+    expect(caps.getAttribute("data-pressed")).toBe("true");
+    expect(caps.className).toContain("bg-accent-strong");
+    expect(caps.className).toContain("hover:bg-accent-strong");
+    expect(caps.className).toContain("hover:text-accent-contrast");
+    expect(caps.className).not.toContain("hover:bg-paper");
+    for (const sh of screen.getAllByRole("button", { name: "Shift" })) {
+      await act(async () => {
+        fireEvent.pointerDown(sh);
+        fireEvent.pointerUp(sh);
+      });
+      expect(sh.getAttribute("data-pressed")).toBe("true");
+      expect(sh.className).toContain("hover:bg-accent-strong");
+      await act(async () => {
+        fireEvent.pointerDown(sh);
+        fireEvent.pointerUp(sh);
+      });
+    }
   });
 
   it("unifies desktop font sizes by key role (F-keys match A–Z, all word legends match enter/backspace)", () => {
@@ -248,9 +314,26 @@ describe("VirtualKeyboard", () => {
       render(<VirtualKeyboard onReport={vi.fn()} />);
       expect(screen.getByRole("button", { name: "123" })).toBeTruthy();
       expect(screen.queryByRole("button", { name: "num" })).toBeNull();
+      const group = screen.getByRole("group");
+      expect(group.classList.contains("fixed")).toBe(true);
+      expect(group.classList.contains("inset-x-0")).toBe(true);
     } finally {
       restore();
     }
+  });
+
+  it("renders explicit mobile={true} as a contained inline preview instead of viewport-fixed full-width SHEET", () => {
+    render(<VirtualKeyboard mobile isMac={false} onReport={vi.fn()} />);
+    const group = screen.getByRole("group");
+    expect(group.classList.contains("relative")).toBe(true);
+    expect(group.classList.contains("max-w-[24rem]")).toBe(true);
+    expect(group.classList.contains("fixed")).toBe(false);
+    expect(group.classList.contains("inset-x-0")).toBe(false);
+    // Full mobile layer switching still works inside the inline preview.
+    expect(screen.getByRole("button", { name: "123" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "123" }));
+    expect(screen.getByRole("button", { name: "#+=" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "ABC" })).toBeTruthy();
   });
 
   it("lays out the 123 and #+= layers with iOS key positions", () => {

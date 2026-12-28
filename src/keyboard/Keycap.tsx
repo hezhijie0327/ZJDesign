@@ -51,8 +51,11 @@ export const KEYCAP_SPECIAL = "bg-surface-2 text-ink-2 hover:bg-line/60 hover:te
 export const KEYCAP_ACTION =
   "border-accent-strong/50 bg-accent-soft text-accent hover:bg-accent-soft hover:text-accent";
 
+/** Held / latched cap skin. Must pin hover:bg/border/text back to the amber
+ *  fill so KEYCAP_SHELL's hover:bg-paper cannot paint dark paper under the
+ *  dark --accent-contrast text (dark theme caps-on + hover went unreadable). */
 const KEYCAP_HELD =
-  "border-accent-strong bg-accent-strong text-accent-contrast translate-y-[2px] dur-press shadow-keycap-held";
+  "border-accent-strong bg-accent-strong text-accent-contrast hover:border-accent-strong hover:bg-accent-strong hover:text-accent-contrast translate-y-[2px] dur-press shadow-keycap-held";
 const KEYCAP_STACK = "flex-col gap-1";
 
 type PairPiece = { kind: "text"; text: string } | { kind: "icon-text"; Icon: LucideIcon; text: string };
@@ -111,7 +114,8 @@ const ALT_PIECE: PairPiece = { kind: "text", text: "alt" };
 const CTRL_PIECE: PairPiece = { kind: "text", text: "ctrl" };
 
 /** Pure legend plan — full MX Keys desktop keycap style:
- *  - Letters: uppercase, centered; shifted symbol pairs: centered two rows.
+ *  - Letters: lowercase by default on desktop, uppercase only when Shift is
+ *    latched or CapsLock is on (`upperActive`); shifted pairs: two centered rows.
  *  - Action words (esc/tab/caps lock/shift/backspace/enter): lowercase, left-center
  *    on one shared start line (horizontal start, vertical middle).
  *  - Dual-zone modifier caps on the MX Keys `opt | start` pattern: two zones
@@ -124,6 +128,7 @@ function capFace(
   key: VKey,
   isMobile: boolean,
   isMac: boolean,
+  upperActive: boolean,
 ): { face: CapFace; ariaLabel: string; primary: string } {
   const legend = MODIFIER_LEGENDS[rawKey.code];
   const primary = legend
@@ -191,7 +196,14 @@ function capFace(
     return { face: { kind: "word-left", text: "enter" }, ariaLabel: "Enter", primary };
   }
   if (/^Key[A-Z]$/.test(rawKey.code)) {
-    return { face: { kind: "text", text: key.label.toUpperCase() }, ariaLabel: baseAria, primary };
+    // Desktop letters print lowercase by default and flip to uppercase only
+    // while Shift is latched or CapsLock is on (board.upperActive); font size
+    // stays text-sm in both cases so legends never resize on Shift taps.
+    return {
+      face: { kind: "text", text: upperActive ? key.label.toUpperCase() : key.label.toLowerCase() },
+      ariaLabel: baseAria,
+      primary,
+    };
   }
   if (/^F(?:[1-9]|1[0-2])$/.test(rawKey.code)) {
     // F1–F12 share the exact text-sm legend face of A–Z (F10–F12 never shrink).
@@ -247,7 +259,7 @@ export function Keycap({
   const { isMac, isMobile, pressed, capsOn, upperActive, onPress, onRelease } = board;
   const key = macModifierOrder(rawKey, isMac);
   const legend = MODIFIER_LEGENDS[rawKey.code];
-  const { face, ariaLabel, primary } = capFace(rawKey, key, isMobile, isMac);
+  const { face, ariaLabel, primary } = capFace(rawKey, key, isMobile, isMac, upperActive);
   const held = pressed.has(key.code) || (key.code === "CapsLock" && capsOn);
   const stacked = !isMobile && Boolean(key.shift);
   // Tracks which input channel currently holds this cap down so pointer and

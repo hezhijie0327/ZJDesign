@@ -66,7 +66,8 @@ export const zhControls = {
   "demo.actions.kbdCombos": "等宽组合徽章内的 bare 键名",
   "demo.actions.copyButton": "带反馈的复制——默认与 pill 两种变体。",
   "demo.virtualInput.keycap": "键帽原子，含按住（data-pressed）态。",
-  "demo.virtualInput.layouts": "布局常量渲染为只读键位表。",
+  "demo.virtualInput.layouts":
+    "真实 VirtualKeyboard 布局展示：桌面 full / compact / numpad 与内联移动端布局，与组件实际渲染一致。",
   "demo.virtualInput.modifierLatch": "修饰键闩锁：5 秒自动释放与报告读数。",
   "demo.virtualInput.variant": "布局",
   "demo.virtualInput.keyboard":
@@ -93,7 +94,7 @@ export const zhControls = {
   "demo.virtualInput.macLegends": "Mac 键刻",
   "demo.virtualInput.targetOs": "目标系统布局",
   "demo.virtualInput.boardState": "板状态",
-  "demo.virtualInput.rowsLabel": "ROWS——桌面 104 键簇（只读）",
+  "demo.virtualInput.rowsLabel": "桌面布局（真实 VirtualKeyboard）",
   "demo.virtualInput.stateRow": "状态",
   "demo.virtualInput.keycapNote": "按住键帽看按住态皮肤（data-pressed 驱动）；开关切换大小写与平台键刻。",
   "demo.virtualInput.latchNote": "点按修饰键闩住它；下一个字母发送修饰键+按键并全部释放。未完成的闩锁 5 秒后自动释放。",

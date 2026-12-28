@@ -4,15 +4,9 @@ import {
   K,
   Keycap,
   type KeycapBoard,
-  MOBILE_BASE,
-  MOBILE_FN,
-  MOBILE_NUM,
-  MOBILE_PAD,
-  MOBILE_SYM,
-  NUMPAD,
-  ROWS,
   useModifierLatch,
   VirtualKeyboard,
+  type VirtualKeyboardVariant,
   type VKey,
 } from "@hezhijie0327/zjdesign/keyboard";
 import { cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
@@ -71,9 +65,9 @@ export function VirtualKeyboardDemo() {
               {lastReport}
             </span>
           </div>
-          {/* the keyboard is floating chrome (fixed) — reserve a stage band so
-              the demo never covers its own description */}
-          <div aria-hidden="true" className="h-[380px]" />
+          {/* desktop keyboard is floating chrome (fixed) — reserve a stage band
+              only in desktop mode; mobile={true} previews inline in flow */}
+          {!mobilePreview && <div aria-hidden="true" className="h-[380px]" />}
           <VirtualKeyboard
             isMac={isMac}
             mobile={mobilePreview || undefined}
@@ -173,72 +167,57 @@ export function KeycapDemo() {
   );
 }
 
-function LayoutRows({ rows, board, variant }: { rows: VKey[][]; board: KeycapBoard; variant: "desktop" | "mobile" }) {
-  return (
-    <div className={cn(variant === "desktop" ? "min-w-[42rem]" : "max-w-[24rem]", "space-y-1.5")}>
-      {rows.map((row) => {
-        let keySeq = 0;
-        return (
-          <div className="flex w-full gap-1.5" key={row[0]?.code ?? row.length}>
-            {row.map((key) => (
-              <Keycap board={board} k={key} key={`${key.code}-${keySeq++}`} grow skipWidth tabIndex={-1} />
-            ))}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 export function KeyboardLayoutsDemo() {
   const { t } = useT();
   const hostIsMac = useIsMac();
   const [osOverride, setOsOverride] = useState<boolean | null>(null);
   const isMac = osOverride ?? hostIsMac;
-  const board: KeycapBoard = {
-    isMac,
-    isMobile: false,
-    pressed: new Set(),
-    capsOn: false,
-    upperActive: false,
-    onPress: () => {},
-    onRelease: () => {},
-  };
-  const mobileBoard: KeycapBoard = { ...board, isMobile: true };
+  const [variant, setVariant] = useState<VirtualKeyboardVariant>("full");
+  const [position, setPosition] = useState(() => ({
+    x:
+      typeof window === "undefined"
+        ? 16
+        : Math.max(8, Math.round((window.innerWidth - Math.min(1080, window.innerWidth - 16)) / 2)),
+    y: 320,
+  }));
   return (
-    <DemoCard className="overflow-x-auto">
+    <DemoCard>
       <div className="space-y-4">
-        <DemoRow label={t("demo.virtualInput.targetOs")}>
-          <Segmented
-            label={t("demo.virtualInput.targetOs")}
-            value={isMac ? "macos" : "windows"}
-            onChange={(v) => setOsOverride(v === "macos")}
-            options={[
-              { value: "macos", label: "macOS" },
-              { value: "windows", label: "Windows" },
-            ]}
-          />
-        </DemoRow>
-        <DemoRow label={t("demo.virtualInput.rowsLabel")}>
-          <LayoutRows variant="desktop" rows={ROWS} board={board} />
-        </DemoRow>
-        <DemoRow label="NUMPAD">
-          <LayoutRows variant="mobile" rows={NUMPAD} board={board} />
-        </DemoRow>
-        <DemoRow label="MOBILE_BASE">
-          <LayoutRows variant="mobile" rows={MOBILE_BASE} board={mobileBoard} />
-        </DemoRow>
-        <DemoRow label="MOBILE_NUM + MOBILE_SYM">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <LayoutRows variant="mobile" rows={MOBILE_NUM} board={mobileBoard} />
-            <LayoutRows variant="mobile" rows={MOBILE_SYM} board={mobileBoard} />
+        <DemoRow label={t("demo.virtualInput.variant")}>
+          <div className="flex flex-wrap items-center gap-3">
+            <Segmented
+              label={t("demo.virtualInput.variant")}
+              value={variant}
+              onChange={(v) => setVariant(v as VirtualKeyboardVariant)}
+              options={[
+                { value: "full", label: t("demo.virtualInput.variantFull") },
+                { value: "compact", label: t("demo.virtualInput.variantCompact") },
+                { value: "numpad", label: t("demo.virtualInput.variantNumpad") },
+              ]}
+            />
+            <Segmented
+              label={t("demo.virtualInput.targetOs")}
+              value={isMac ? "macos" : "windows"}
+              onChange={(v) => setOsOverride(v === "macos")}
+              options={[
+                { value: "macos", label: "macOS" },
+                { value: "windows", label: "Windows" },
+              ]}
+            />
           </div>
         </DemoRow>
-        <DemoRow label="MOBILE_FN">
-          <LayoutRows variant="mobile" rows={MOBILE_FN} board={mobileBoard} />
-        </DemoRow>
-        <DemoRow label="MOBILE_PAD">
-          <LayoutRows variant="mobile" rows={MOBILE_PAD} board={mobileBoard} />
+        <p className="text-xs text-ink-3">{t("demo.virtualInput.rowsLabel")}</p>
+        <div aria-hidden="true" className="h-[380px]" />
+        <VirtualKeyboard
+          mobile={false}
+          isMac={isMac}
+          variant={variant}
+          position={position}
+          onPositionChange={setPosition}
+          onReport={() => {}}
+        />
+        <DemoRow label={t("demo.virtualInput.mobilePreview")}>
+          <VirtualKeyboard mobile isMac={isMac} variant="full" onReport={() => {}} />
         </DemoRow>
       </div>
     </DemoCard>

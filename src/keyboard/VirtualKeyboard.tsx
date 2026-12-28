@@ -31,6 +31,12 @@ import { useModifierLatch } from "./useModifierLatch.ts";
 
 const NARROW_QUERY = "(max-width: 767px)";
 
+/** Inline phone-width surface for explicit `mobile={true}` demos/embedded
+ *  previews — keeps mobile key layers and bottom bar without SHEET's
+ *  viewport-fixed full-width docking (or production phone SHEET behavior). */
+const MOBILE_PREVIEW_SHELL =
+  "glass-optics relative z-90 mx-auto w-full max-w-[24rem] rounded-panel border border-glass-line bg-glass-strong shadow-glass backdrop-blur-glass backdrop-saturate-125";
+
 function subscribeNarrow(callback: () => void): () => void {
   const mq = window.matchMedia(NARROW_QUERY);
   mq.addEventListener("change", callback);
@@ -61,10 +67,11 @@ export interface VirtualKeyboardProps {
   /** Cluster selection: full = main + control + numpad, compact = main +
    *  control (TKL), numpad = the numeric cluster only. Default "full". */
   variant?: VirtualKeyboardVariant;
-  /** Force the mobile presentation (bottom SHEET + iOS letter/123/#+=/Fn
-   *  layers) regardless of viewport — for demos and embedded previews. Omit
-   *  to auto-detect: coarse-pointer phone-class device or narrow (<768px)
-   *  viewport. */
+  /** Mobile presentation override. Omit to auto-detect (coarse-pointer phone
+   *  or narrow <768px viewport → fixed bottom SHEET). Pass `true` for a
+   *  contained inline phone-width preview (for demos and embedded previews —
+   *  never pins a viewport-wide fixed sheet to the page bottom); `false`
+   *  forces desktop floating chrome. */
   mobile?: boolean;
   /** Floating window position (desktop). Controlled: pass `position` and
    *  persist it from `onPositionChange`; uncontrolled when omitted. */
@@ -137,6 +144,7 @@ export function VirtualKeyboard({
   const deviceMobile = useIsMobile();
   const narrow = useNarrowViewport();
   const isMobile = mobile ?? (deviceMobile || narrow);
+  const inlineMobile = mobile === true;
   const isMac = isMacProp ?? /Mac|iPhone|iPad/i.test(navigator.userAgent);
   const [layer, setLayer] = useState<MobileLayer>("base");
   const [rovingIdx, setRovingIdx] = useState(0);
@@ -252,7 +260,11 @@ export function VirtualKeyboard({
       ref={panelRef}
       className={cn(
         "z-90 select-none",
-        isMobile ? SHEET : cn(GLASS_STRONG, "fixed flex max-w-[calc(100vw-1rem)] flex-col rounded-panel"),
+        isMobile
+          ? inlineMobile
+            ? MOBILE_PREVIEW_SHELL
+            : SHEET
+          : cn(GLASS_STRONG, "fixed flex max-w-[calc(100vw-1rem)] flex-col rounded-panel"),
         closing ? "pointer-events-none animate-glass-out" : "animate-glass-in",
       )}
       inert={closing}
