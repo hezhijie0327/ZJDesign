@@ -579,24 +579,29 @@ describe("Wave 2 Commit B — real Chrome transformed/clipped overlay menu place
           await page.evaluate(() => {
             (document.querySelector('[aria-label="NestedClipDd"]') as HTMLButtonElement).click();
           });
-          await sleep(250);
-          const openGeo = await page.evaluate(() => {
-            const menu = document.querySelector('[role="listbox"]') as HTMLElement;
-            const trig = document.querySelector('[aria-label="NestedClipDd"]') as HTMLElement;
-            const panel = document.querySelector("[data-zjs-overlay-panel]") as HTMLElement;
-            const mr = menu.getBoundingClientRect();
-            const tr = trig.getBoundingClientRect();
-            return {
-              parentIsDrawerPanel: menu.parentElement === panel,
-              gap: mr.top - tr.bottom,
-              left: mr.left,
-              right: mr.right,
-              expectedLeft: Math.min(Math.max(tr.left, 8), window.innerWidth - 8 - Math.max(tr.width, 176)),
-              widthMatchesTrigger: Math.abs(mr.width - tr.width) < 2 || mr.width >= 176,
-              zIndex: getComputedStyle(menu).zIndex,
-              overscrollY: getComputedStyle(menu).overscrollBehaviorY,
-            };
-          });
+          // Poll until the glass-in entry animation has landed — mid-flight
+          // rects carry the animation's -4px translate and skew the math.
+          const openGeo = await settleGeometry(
+            page,
+            () => {
+              const menu = document.querySelector('[role="listbox"]') as HTMLElement;
+              const trig = document.querySelector('[aria-label="NestedClipDd"]') as HTMLElement;
+              const panel = document.querySelector("[data-zjs-overlay-panel]") as HTMLElement;
+              const mr = menu.getBoundingClientRect();
+              const tr = trig.getBoundingClientRect();
+              return {
+                parentIsDrawerPanel: menu.parentElement === panel,
+                gap: mr.top - tr.bottom,
+                left: mr.left,
+                right: mr.right,
+                expectedLeft: Math.min(Math.max(tr.left, 8), window.innerWidth - 8 - Math.max(tr.width, 176)),
+                widthMatchesTrigger: Math.abs(mr.width - tr.width) < 2 || mr.width >= 176,
+                zIndex: getComputedStyle(menu).zIndex,
+                overscrollY: getComputedStyle(menu).overscrollBehaviorY,
+              };
+            },
+            (g) => Math.abs(g.gap - 6) < 2 && Math.abs(g.left - g.expectedLeft) < 2,
+          );
           expect(openGeo.parentIsDrawerPanel).toBe(true); // default container ?? overlayPanel preserved
           expect(Math.abs(openGeo.gap - 6)).toBeLessThan(2);
           expect(Math.abs(openGeo.left - openGeo.expectedLeft)).toBeLessThan(2);
@@ -729,21 +734,24 @@ describe("Wave 2 Commit B — real Chrome transformed/clipped overlay menu place
             await page.evaluate(() => {
               (document.querySelector('[aria-label="ModalDd"]') as HTMLButtonElement).click();
             });
-            await sleep(250);
-            const menuState = await page.evaluate(() => {
-              const menu = document.querySelector('[role="listbox"]') as HTMLElement;
-              const trig = document.querySelector('[aria-label="ModalDd"]') as HTMLElement;
-              const dialog = document.querySelector('[aria-label="Menu host modal"]') as HTMLElement;
-              const opt = menu.querySelector('[role="option"]') as HTMLElement;
-              const r = opt.getBoundingClientRect();
-              const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-              return {
-                insideDialogSubtree: dialog.contains(menu),
-                gap: menu.getBoundingClientRect().top - trig.getBoundingClientRect().bottom,
-                hitInsideMenu: menu.contains(hit),
-                bodyLocked: document.body.style.overflow === "hidden",
-              };
-            });
+            const menuState = await settleGeometry(
+              page,
+              () => {
+                const menu = document.querySelector('[role="listbox"]') as HTMLElement;
+                const trig = document.querySelector('[aria-label="ModalDd"]') as HTMLElement;
+                const dialog = document.querySelector('[aria-label="Menu host modal"]') as HTMLElement;
+                const opt = menu.querySelector('[role="option"]') as HTMLElement;
+                const r = opt.getBoundingClientRect();
+                const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                return {
+                  insideDialogSubtree: dialog.contains(menu),
+                  gap: menu.getBoundingClientRect().top - trig.getBoundingClientRect().bottom,
+                  hitInsideMenu: menu.contains(hit),
+                  bodyLocked: document.body.style.overflow === "hidden",
+                };
+              },
+              (m) => Math.abs(m.gap - 6) < 2 && m.hitInsideMenu,
+            );
             expect(menuState.insideDialogSubtree).toBe(true);
             expect(Math.abs(menuState.gap - 6)).toBeLessThan(2);
             expect(menuState.hitInsideMenu, "menu option hit-tests above Modal scrim").toBe(true);

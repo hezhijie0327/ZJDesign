@@ -1496,7 +1496,13 @@ describe("matter wave 1A: real-browser matte field, whole-assembly lift and supp
             for (const c of ["pol-center", "pol-pair", "pol-bare"]) {
               const pt = await scrollCaseCentered(page, `[data-case="${c}"] .group-lift-face`);
               await page.mouse.move(pt.x, pt.y);
-              await new Promise((r) => setTimeout(r, 300));
+              // The lift transition settles over frames — wait for the resting
+              // value instead of a fixed sleep that races loaded machines.
+              await page.waitForFunction(
+                (sel) => getComputedStyle(document.querySelector(sel)!).translate === "0px -2px",
+                { timeout: 3000 },
+                `[data-case="${c}"] .group-lift`,
+              );
               const st = await page.evaluate((sel) => {
                 const root = document.querySelector(sel)!.parentElement as HTMLElement;
                 return {
