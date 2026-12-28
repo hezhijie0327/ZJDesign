@@ -1,7 +1,7 @@
 import { Printer } from "lucide-react";
 import { useEffect, useRef } from "react";
 
-import { IconButton } from "../atoms/IconButton/IconButton.tsx";
+import { IconButton, type IconButtonSize } from "../atoms/IconButton/IconButton.tsx";
 import { useZjT } from "../i18n/context.tsx";
 import { cn } from "../styles/cn.ts";
 import type { PrintSource } from "./print.ts";
@@ -36,6 +36,9 @@ export interface PrintButtonProps {
   sourcesLabel?: string;
   heading?: string | null;
   fileTag?: string;
+  /** Icon-button size (hosts' action clusters mount this beside their own
+   *  `size="sm"` icon buttons — the overview card's regenerate/copy row) */
+  size?: IconButtonSize;
   className?: string;
 }
 
@@ -57,6 +60,7 @@ export function PrintButton({
   sourcesLabel,
   heading,
   fileTag,
+  size,
   className,
 }: PrintButtonProps) {
   const t = useZjT();
@@ -68,6 +72,7 @@ export function PrintButton({
     <IconButton
       className={cn("print-hide", className)}
       label={text}
+      size={size}
       onClick={() => {
         const selector = sourceSelector ?? (paper === "deck" ? "[data-print-deck]" : "[data-print-source]");
         const source = getSource ? getSource() : document.querySelector<HTMLElement>(selector);

@@ -34,6 +34,7 @@ export const printButtonDocData: DemoDocData = {
     types: [{ name: "PrintSource", definition: "{ n: number; title: string; netloc: string }" }],
     inheritanceKeys: [
       "demo.docsD.printButton.propLabelCloseHint",
+      "demo.docsD.printButton.propSize",
       "demo.docsD.printButton.propSelector",
       "demo.docsD.printButton.propSources",
       "demo.docsD.printButton.propHeadingTag",

@@ -116,7 +116,6 @@ export const enSearch = {
   pressure: "Pressure",
   previous_page: "Previous page",
   back_to_first_page: "Back to page 1",
-  print_page: "Print / Save as PDF",
   refresh_page: "Refresh",
   repository: "Repository",
   resolution: "Resolution",

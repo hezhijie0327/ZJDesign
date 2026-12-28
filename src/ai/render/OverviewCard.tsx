@@ -1,6 +1,6 @@
 import { ArrowUp, Brain, ChevronDown, RefreshCw, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button } from "../../atoms/Button/Button.tsx";
 import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
 import { Spinner } from "../../atoms/Spinner/Spinner.tsx";
@@ -11,11 +11,13 @@ import { useMotionAllowed } from "../../hooks/motion.ts";
 import { asAiTranslate, useZjT } from "../../i18n/context.tsx";
 import { buildAnswerMarkdown } from "../../lib/resultExport.ts";
 import { getLatestReasoningLine } from "../../lib/thinkLine.ts";
+import { hostnameOf } from "../../lib/url.ts";
 import type { CallRowStatus } from "../../matter/run/CallRow.tsx";
 import { PingDot } from "../../matter/run/PingDot.tsx";
 import { RunHeader } from "../../matter/run/RunHeader.tsx";
 import { RunProcess } from "../../matter/run/RunProcess.tsx";
 import { ThinkPane } from "../../matter/run/ThinkPane.tsx";
+import { PrintButton } from "../../print/PrintButton.tsx";
 import { cn } from "../../styles/cn.ts";
 import { ALERT_DANGER, META_TOGGLE, PAPER_CARD, SHIMMER_TEXT } from "../../styles/fragments.ts";
 import { TOOL_VIEWS } from "../calls/registry.ts";
@@ -35,6 +37,9 @@ export interface OverviewCardProps {
   sourceMeta?: AiSourceMeta[];
   onCite?: (index: number) => void;
   q?: string;
+  /** The paper's brand wordmark + filename prefix for the print action
+   *  ("ZJSearch") — the host's instance name, like every printDocument call */
+  brand?: string;
   host?: Pick<AiHost, "followupThread">;
   renderFollowup?: (submit: (q: string, mode?: string, attachments?: unknown[]) => void) => ReactNode;
 }
@@ -45,7 +50,7 @@ export interface OverviewCardProps {
  *  while `thinkLive` and manually folded — settled `chat.thought` shows label
  *  only, matching `ThinkBlock`; shimmer gated on live + motion), `MarkdownAnswer` stream and TipTap `SearchBox variant="field"`
  *  plain-text follow-up input (IME-guarded Enter submit, `useId` id). */
-export function OverviewCard({ host, state, sourceMeta = [], onCite, q, renderFollowup }: OverviewCardProps) {
+export function OverviewCard({ host, state, sourceMeta = [], onCite, q, brand, renderFollowup }: OverviewCardProps) {
   const t = useZjT();
   const aiT = useMemo(() => asAiTranslate(t), [t]);
   const motionAllowed = useMotionAllowed();
@@ -75,6 +80,16 @@ export function OverviewCard({ host, state, sourceMeta = [], onCite, q, renderFo
     () => markdownComponents(sourceMeta, onCite, state.phase !== "streaming", false),
     [sourceMeta, onCite, state.phase],
   );
+  // the print action's sources tail: the CITED set in the body's own [n]
+  // numbers -- the paper's chips and its tail rows agree 1:1
+  const printSources = useMemo(
+    () =>
+      sourceMeta
+        .filter((source): source is AiSourceMeta & { n: number; t: string; u: string } => Number.isInteger(source.n))
+        .map((source) => ({ n: source.n, netloc: source.domain || hostnameOf(source.u), title: source.t })),
+    [sourceMeta],
+  );
+  const answerBodyRef = useRef<HTMLDivElement | null>(null);
 
   const submitFollowup = (question: string, mode?: string, attachments?: unknown[]) => {
     const trimmed = question.trim();
@@ -108,19 +123,36 @@ export function OverviewCard({ host, state, sourceMeta = [], onCite, q, renderFo
                   <RefreshCw aria-hidden="true" className="size-3.5" />
                 </IconButton>
                 {state.phase === "done" && hasAnswer ? (
-                  <CopyButton
-                    className="shrink-0"
-                    feedback="toast"
-                    size="sm"
-                    value={buildAnswerMarkdown(
-                      q || t("ai_overview"),
-                      answer.trim(),
-                      sourceMeta
-                        .filter((source): source is AiSourceMeta & { n: number } => Number.isInteger(source.n))
-                        .map((source) => ({ n: source.n, title: source.t, url: source.u })),
-                      { sources: t("knowledge_inspector_sources") },
-                    )}
-                  />
+                  <>
+                    <CopyButton
+                      className="shrink-0"
+                      feedback="toast"
+                      size="sm"
+                      value={buildAnswerMarkdown(
+                        q || t("ai_overview"),
+                        answer.trim(),
+                        sourceMeta
+                          .filter((source): source is AiSourceMeta & { n: number } => Number.isInteger(source.n))
+                          .map((source) => ({ n: source.n, title: source.t, url: source.u })),
+                        { sources: t("knowledge_inspector_sources") },
+                      )}
+                    />
+                    {/* the overview IS a mini research report: the same
+                        copy+print pair the knowledge inspector's stored
+                        records carry -- the paper opens on the answer body
+                        (chrome, process and think folds never print) with
+                        the query as its injected heading */}
+                    <PrintButton
+                      brand={brand}
+                      className="shrink-0"
+                      getSource={() => answerBodyRef.current}
+                      heading={q ? q.slice(0, 120) : null}
+                      size="sm"
+                      sources={printSources}
+                      sourcesLabel={t("knowledge_inspector_sources")}
+                      title={q || t("ai_overview")}
+                    />
+                  </>
                 ) : null}
               </div>
             ) : null
@@ -206,7 +238,7 @@ export function OverviewCard({ host, state, sourceMeta = [], onCite, q, renderFo
         ) : null}
 
         {hasAnswer ? (
-          <div className="zjs-answer-body zjs-prose-overview mt-2 text-ink">
+          <div className="zjs-answer-body zjs-prose-overview mt-2 text-ink" ref={answerBodyRef}>
             <MarkdownAnswer
               figureLightbox
               markdown={markdown}

@@ -1327,6 +1327,8 @@ export const enDocsD = {
     "`heading?: string | null` optional serif 24px heading line on a4 (passed through to printDocument heading, default null in printDocument; note heading={null} and heading='' both omit heading div); `fileTag` appends '.' + fileTag extension suffix extension suffix to document.title filename base when non-empty (default empty).",
   "demo.docsD.printButton.propLabelCloseHint":
     "Optional string overrides for package i18n defaults: `label` (IconButton accessible label & tooltip, defaults t('print.button')), `closeLabel` (preview close chip aria-label/title, defaults t('print.close')), `hint` (preview hint text, defaults t('print.hint') — non-empty default hint renders hint line on preview unless overridden).",
+  "demo.docsD.printButton.propSize":
+    "`size` passthrough to the rendered IconButton (`'xs' | 'sm' | 'md'`, default `'md'`) — hosts' action clusters mount it beside their own `size=\"sm\"` icon buttons (the overview card's regenerate/copy row).",
   "demo.docsD.printButton.propSelector":
     "`sourceSelector` CSS selector string (default '[data-print-deck]' for deck paper, '[data-print-source]' for a4); `getSource` `() => HTMLElement | null` custom element resolver that OVERRIDES selector when function is truthy (`getSource ? getSource() : document.querySelector(selector)`).",
   "demo.docsD.printButton.propSources":

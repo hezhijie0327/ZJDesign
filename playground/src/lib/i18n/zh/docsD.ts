@@ -1248,6 +1248,8 @@ export const zhDocsD = {
     "heading 可选 a4 衬线大标题（默认 null/空字符串都不输出标题节点）；fileTag 非空时在文档标题（PDF 文件名基础）后追加 `.后缀`（默认空字符串）。",
   "demo.docsD.printButton.propLabelCloseHint":
     "可选文案覆盖包内置 i18n 默认：label（图标按钮可访问名与提示，默认 t('print.button')）、closeLabel（预览关闭按钮 aria-label 与提示，默认 t('print.close')）、hint（预览提示文字，默认 t('print.hint')——默认非空所以预览提示行默认显示）。",
+  "demo.docsD.printButton.propSize":
+    "size 透传给渲染的 IconButton（'xs' | 'sm' | 'md'，默认 'md'）——宿主动作簇把它和自己的 size=\"sm\" 图标按钮并排挂载（概览卡的重新生成/复制行）。",
   "demo.docsD.printButton.propSelector":
     "sourceSelector CSS 选择器字符串（deck 默认 '[data-print-deck]'，a4 默认 '[data-print-source]'）；getSource 为 `() => HTMLElement | null` 自定义解析函数，一旦传入函数即优先于选择器（源码 getSource ? getSource() : document.querySelector(selector)）。",
   "demo.docsD.printButton.propSources":

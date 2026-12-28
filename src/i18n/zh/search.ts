@@ -118,7 +118,6 @@ export const zhSearch = {
   pressure: "气压",
   previous_page: "上一页",
   back_to_first_page: "回到第 1 页",
-  print_page: "打印 / 存为 PDF",
   refresh_page: "刷新页面",
   repository: "代码仓库",
   resolution: "分辨率",
