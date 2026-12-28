@@ -59,7 +59,7 @@ export function Accordion({
     }
   };
   return (
-    <div className={cn(CARD, DIVIDE_LIST, className)}>
+    <div className={cn(CARD, "overflow-hidden", DIVIDE_LIST, className)}>
       {items.map((item) => {
         const on = isOpen(item.id);
         const headerId = `${baseId}-header-${item.id}`;

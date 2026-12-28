@@ -597,10 +597,14 @@ describe("Rate / Accordion / List / SortableList / Carousel / Table / misc", () 
     const first = screen.getByRole("button", { name: /First/ });
     expect(first.getAttribute("aria-controls")).toBeTruthy();
     expect(container.querySelector(`#${CSS.escape(first.getAttribute("aria-controls") ?? "")}`)).not.toBeNull();
+    // Header hover highlights must clip to the rounded CARD shell (the same
+    // overflow-hidden contract as List) — square hover backgrounds would
+    // otherwise poke past the corner radius.
+    expect(container.firstElementChild?.className).toContain("overflow-hidden");
   });
 
   it("List renders interactive rows as native buttons with disabled attr and passive rows as plain divs", () => {
-    render(
+    const { container } = render(
       <List
         items={[
           { id: "1", title: "Clickable", onClick: vi.fn() },
@@ -613,6 +617,7 @@ describe("Rate / Accordion / List / SortableList / Carousel / Table / misc", () 
     expect(buttons).toHaveLength(2);
     expect((buttons[1] as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText("Static").closest("div")?.getAttribute("role")).toBeNull();
+    expect(container.firstElementChild?.className).toContain("overflow-hidden");
   });
 
   it("SortableList syncs items prop changes and reorders deterministically in both directions + button moves", () => {

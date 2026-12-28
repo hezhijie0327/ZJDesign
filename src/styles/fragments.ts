@@ -52,7 +52,10 @@ export const CARD_SHEEN = cn(CARD, "card-sheen hover:border-accent-strong/40 hov
  *  value (flex-1 dotted rule on the text baseline). */
 export const RECEIPT_LEADER = "mx-1 min-w-4 flex-1 border-b border-dotted border-line/80";
 
-/** Divider-row list (no bordered shell; callers compose CARD + DIVIDE_LIST for a card shell) */
+/** Divider-row list (no bordered shell; callers compose CARD + DIVIDE_LIST for
+ *  a card shell). On a rounded shell add `overflow-hidden` so `LIST_ROW`'s
+ *  square `hover:bg-surface-2` highlight clips to the corners instead of
+ *  poking past the radius (see List/Accordion). */
 export const DIVIDE_LIST = "divide-y divide-line/70";
 
 /** Compact list row (callers compose CARD + DIVIDE_LIST for a card shell) */

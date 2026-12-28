@@ -222,7 +222,7 @@ export function CardListDemo() {
           </div>
         </DemoRow>
         <DemoRow label={t("demo.display.rowDivide")}>
-          <div className={cn(DIVIDE_LIST, CARD_HOVER)}>
+          <div className={cn(DIVIDE_LIST, CARD_HOVER, "overflow-hidden")}>
             <div className={LIST_ROW}>
               <span className="text-sm">{t("overlay.popoverRow")}</span>
               <Check aria-hidden="true" className="size-4 text-ink-3" />
