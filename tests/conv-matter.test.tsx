@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-
+import { Hotkey } from "../src/elements/Hotkey/Hotkey.tsx";
 import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
 import { LocaleProvider } from "../src/i18n/context.tsx";
 import { translateZj } from "../src/i18n/index.ts";
@@ -360,6 +360,35 @@ describe("Sparkline variants, AreaChart/DataBars delegates and BarList zero rows
 });
 
 describe("Dashboard parts on atoms + TagGraphCard atom controls and motion/camera laws", () => {
+  it("Hotkey renders adjacent Kbd keycaps with no '+' separator, merges className and keys duplicate labels safely", () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { container } = render(<Hotkey className="mt-1 gap-1" keys={["Ctrl", "Ctrl"]} />);
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.className).toContain("inline-flex");
+    expect(root.className).toContain("mt-1");
+    expect(root.className).toContain("gap-1");
+    expect(root.className).not.toContain("gap-1.5");
+    expect(root.textContent).toBe("CtrlCtrl");
+    expect(root.querySelectorAll("kbd, span.border")).toHaveLength(2);
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  it("Hotkey auto-converts canonical Ctrl/Shift/Alt names to platform legends without caller isMac ternaries", () => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
+    const mac = render(<Hotkey keys={["Ctrl", "Shift", "Alt", "Enter"]} />);
+    const macCaps = [...mac.container.querySelectorAll(".font-mono")].map((el) => el.textContent);
+    expect(macCaps).toEqual(["⌘", "⇧", "⌥", "Enter"]);
+    mac.unmount();
+
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("Win32");
+    const win = render(<Hotkey keys={["Ctrl", "Shift", "Alt", "Enter"]} />);
+    const winCaps = [...win.container.querySelectorAll(".font-mono")].map((el) => el.textContent);
+    expect(winCaps).toEqual(["Ctrl", "Shift", "Alt", "Enter"]);
+    win.unmount();
+    vi.restoreAllMocks();
+  });
+
   it("LabelWithKey renders Kbd atoms, PageSkeleton uses Skeleton atoms, TitleWithTips supports ReactNode tips", () => {
     vi.useFakeTimers();
     const { container } = render(
@@ -370,9 +399,10 @@ describe("Dashboard parts on atoms + TagGraphCard atom controls and motion/camer
       </div>,
     );
     expect(container.querySelectorAll(".zjs-skeleton").length).toBeGreaterThanOrEqual(6);
-    // Two Kbd caps separated by a muted '+'
+    // Two adjacent Kbd caps via Hotkey — spacing only, no '+' separator
     expect(screen.getByText("Cmd")).toBeTruthy();
     expect(screen.getByText("K")).toBeTruthy();
+    expect(screen.getByText("Palette").parentElement?.textContent).toBe("PaletteCmdK");
     expect(screen.getByText("Density")).toBeTruthy();
     const trigger = screen.getByText("Density").parentElement as HTMLElement;
     expect(trigger.tabIndex).toBe(0);

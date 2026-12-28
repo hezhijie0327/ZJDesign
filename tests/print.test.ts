@@ -1,5 +1,7 @@
+import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { translateZj } from "../src/i18n/context.tsx";
 import { printDocument } from "../src/print/print.ts";
 
 // jsdom's window.print is a "not implemented" stub — the pipeline's dialog
@@ -55,5 +57,105 @@ describe("printDocument disclosures", () => {
     const panel = root.querySelector("#zj-clamp-1") as HTMLElement;
     expect(panel?.style.maxHeight).toBe("");
     expect(root.querySelector("[data-zjs-clamp-scrim]")).toBeNull();
+  });
+});
+
+describe("printDocument hint platform shortcut", () => {
+  async function withHint(hint: string, inspect: (hintEl: HTMLElement | null) => void): Promise<void> {
+    const source = document.createElement("div");
+    let dispose = (): void => {};
+    await act(async () => {
+      dispose = printDocument({ brand: "ZJBlog", title: "t", source, sources: [], hint });
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    inspect(document.querySelector<HTMLElement>("#zjs-print-view-root .zjs-print-hint"));
+    await act(async () => {
+      dispose();
+      await new Promise((r) => setTimeout(r, 0));
+    });
+  }
+
+  // Hotkey renders Kbd in its default span form — select the keycap elements by their font-mono recipe
+  const capsOf = (hintEl: HTMLElement | null): HTMLElement[] => [
+    ...(hintEl?.querySelectorAll<HTMLElement>(".font-mono") ?? []),
+  ];
+
+  it("renders {shortcut} as two separate adjacent Kbd keycaps with no + separator: ⌘ P on Mac, Ctrl P elsewhere", async () => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
+    await withHint("菜单「打印」（{shortcut}）", (hintEl) => {
+      const kbds = capsOf(hintEl);
+      expect(kbds.map((k) => k.textContent)).toEqual(["⌘", "P"]);
+      expect(hintEl?.textContent).not.toContain("+");
+      for (const k of kbds) {
+        expect(k.tagName).toBe("SPAN");
+        expect(k.className).toContain("rounded-field");
+        expect(k.className).toContain("border");
+      }
+    });
+
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("Win32");
+    await withHint("菜单「打印」（{shortcut}）", (hintEl) => {
+      const kbds = capsOf(hintEl);
+      expect(kbds.map((k) => k.textContent)).toEqual(["Ctrl", "P"]);
+      expect(hintEl?.textContent).not.toContain("+");
+    });
+  });
+
+  it("resolves built-in print.hint, print_hint_webview and deck.printHint catalog strings without leftover placeholders", async () => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("Win32");
+    for (const key of ["print.hint", "print_hint_webview", "deck.printHint"] as const) {
+      await withHint(translateZj("zh-CN")(key), (hintEl) => {
+        const kbds = capsOf(hintEl);
+        expect(kbds.map((k) => k.textContent)).toEqual(["Ctrl", "P"]);
+        expect(hintEl?.textContent).not.toContain("{shortcut}");
+        expect(hintEl?.textContent).not.toContain("⌘");
+      });
+    }
+  });
+
+  it("keeps custom hints XSS-safe and verbatim when they contain no {shortcut}, and omits empty hints", async () => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
+    await withHint('内嵌 webview 无效。<img src=x onerror="alert(1)">', (hintEl) => {
+      expect(hintEl?.querySelector("img")).toBeNull();
+      expect(capsOf(hintEl)).toHaveLength(0);
+      expect(hintEl?.textContent).toBe('内嵌 webview 无效。<img src=x onerror="alert(1)">');
+    });
+    await withHint("前缀 {shortcut} 后缀 <b>粗体</b>", (hintEl) => {
+      expect(hintEl?.querySelector("b")).toBeNull();
+      expect(capsOf(hintEl).map((k) => k.textContent)).toEqual(["⌘", "P"]);
+      expect(hintEl?.textContent).toBe("前缀 ⌘P 后缀 <b>粗体</b>");
+    });
+    await withHint("", (hintEl) => {
+      expect(hintEl).toBeNull();
+    });
+  });
+});
+
+describe("printDocument preview close icon", () => {
+  it("renders the lucide X icon component and unmounts its root cleanly inside a React commit (no sync-unmount warning)", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const source = document.createElement("div");
+    const dispose = printDocument({ brand: "ZJBlog", title: "t", source, sources: [] });
+    const chip = document.querySelector<HTMLButtonElement>("[data-zjs-print-close]");
+    expect(chip).not.toBeNull();
+    expect(document.getElementById("zjs-print-view-root")?.contains(chip ?? null)).toBe(true);
+
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(chip?.querySelector("svg")).not.toBeNull();
+
+    // Simulate teardown during a host component's effect cleanup (commit phase)
+    act(() => {
+      dispose();
+    });
+    expect(document.getElementById("zjs-print-view-root")).toBeNull();
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    const syncUnmountWarnings = errorSpy.mock.calls.filter((args) =>
+      args.some((a) => typeof a === "string" && a.includes("Attempted to synchronously unmount")),
+    );
+    expect(syncUnmountWarnings).toEqual([]);
   });
 });

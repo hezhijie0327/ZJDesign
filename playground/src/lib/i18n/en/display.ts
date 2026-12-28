@@ -425,7 +425,8 @@ export const enDisplay = {
   "demo.data.dashCodeRow": "CodeShowcase — tsx and bash code panels",
   "demo.data.dashCommandLabel": "Command palette",
   "demo.data.dashCommandPh": "Type a command…",
-  "demo.data.dashLabelKeyRow": "LabelWithKey — label + shortcut hint inside field rows (keys.join(' + '))",
+  "demo.data.dashLabelKeyRow":
+    'LabelWithKey — label + adjacent shortcut keycaps via Hotkey (no "+" separator) inside field rows',
   "demo.data.dashMockAction": "Export",
   "demo.data.dashMockEyebrow": "Overview",
   "demo.data.dashMockPanelTitle": "Traffic by surface",

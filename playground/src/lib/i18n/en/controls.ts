@@ -95,6 +95,7 @@ export const enControls = {
   "demo.virtualInput.mobilePreview": "Mobile preview",
   "demo.virtualInput.capsOn": "Caps on",
   "demo.virtualInput.macLegends": "Mac legends",
+  "demo.virtualInput.targetOs": "Target OS layout",
   "demo.virtualInput.boardState": "board state",
   "demo.virtualInput.rowsLabel": "ROWS — desktop 104-key clusters (read-only)",
   "demo.virtualInput.stateRow": "state",

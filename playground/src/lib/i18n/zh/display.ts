@@ -414,7 +414,7 @@ export const zhDisplay = {
   "demo.data.dashCodeRow": "CodeShowcase — tsx 与 bash 代码面板",
   "demo.data.dashCommandLabel": "命令面板",
   "demo.data.dashCommandPh": "输入命令…",
-  "demo.data.dashLabelKeyRow": "LabelWithKey — 字段行中的标签与快捷键提示（keys.join(' + ')）",
+  "demo.data.dashLabelKeyRow": "LabelWithKey — 字段行中的标签与并排快捷键键帽（Hotkey，无 + 分隔）",
   "demo.data.dashMockAction": "导出报表",
   "demo.data.dashMockEyebrow": "运行概览",
   "demo.data.dashMockPanelTitle": "各场景流量占比",

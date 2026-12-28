@@ -7,7 +7,6 @@ import {
   StatTile,
   Switch,
   TitleWithTips,
-  useIsMac,
 } from "@hezhijie0327/zjdesign";
 import { CodeCard } from "@hezhijie0327/zjdesign/markdown";
 import { CARD_FLAT, cn, EYEBROW, META, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
@@ -38,7 +37,6 @@ pnpm add -D tailwindcss @tailwindcss/vite`;
 
 export function DashboardPrimitivesDemo() {
   const t = useDemoT();
-  const isMac = useIsMac();
   const [digestOn, setDigestOn] = useState(true);
   const [skeletonOn, setSkeletonOn] = useState(true);
 
@@ -111,7 +109,7 @@ export function DashboardPrimitivesDemo() {
               <DemoRow label={t("demo.data.dashLabelKeyRow")}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <LabelWithKey label={t("demo.data.dashPaletteLabel")} keys={isMac ? ["⌘", "K"] : ["Ctrl", "K"]} />
+                    <LabelWithKey label={t("demo.data.dashPaletteLabel")} keys={["Ctrl", "K"]} />
                     <Input
                       aria-label={t("demo.data.dashPaletteLabel")}
                       className="w-full"
@@ -120,10 +118,7 @@ export function DashboardPrimitivesDemo() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <LabelWithKey
-                      label={t("demo.data.dashCommandLabel")}
-                      keys={isMac ? ["⌘", "Shift", "P"] : ["Ctrl", "Shift", "P"]}
-                    />
+                    <LabelWithKey label={t("demo.data.dashCommandLabel")} keys={["Ctrl", "Shift", "P"]} />
                     <Input
                       aria-label={t("demo.data.dashCommandLabel")}
                       className="w-full"

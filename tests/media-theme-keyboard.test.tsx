@@ -35,13 +35,28 @@ describe("Refined physical keycaps", () => {
     // The MX mac remap puts ⌥ on the outer two positions and ⌘ on the Alt pair.
     const opts = screen.getAllByRole("button", { name: "⌥ Opt" });
     expect(opts).toHaveLength(2);
-    expect(opts[0]!.textContent).toBe("⌥ Opt");
+    expect(opts[0]!.textContent).toContain("opt");
+    expect(opts[0]!.querySelector("svg")).not.toBeNull();
     expect(opts[0]!.className).toContain("h-10");
     expect(opts[0]!.className).toContain("rounded-md");
     expect(screen.getAllByRole("button", { name: "⌘ Cmd" })).toHaveLength(2);
 
     const space = screen.getByRole("button", { name: "Space" });
     expect(space.textContent).toBe("");
+  });
+
+  it("desktop Mac modifiers use MX Keys dual cmd/opt legends and ctrl text (mobile stays icon-only)", () => {
+    render(<VirtualKeyboard isMac onReport={() => {}} />);
+    for (const btn of screen.getAllByRole("button", { name: "⌘ Cmd" })) {
+      expect(btn.querySelector("svg")).not.toBeNull();
+      expect(btn.textContent).toContain("cmd");
+    }
+    for (const btn of screen.getAllByRole("button", { name: "⌥ Opt" })) {
+      expect(btn.textContent).toContain("opt");
+    }
+    const ctrl = screen.getByRole("button", { name: "Ctrl" });
+    expect(ctrl.textContent).toBe("ctrl");
+    expect(ctrl.querySelector("svg")).toBeNull();
   });
 
   it("mobile compact modifier caps compose the shared physical shell", () => {
@@ -57,7 +72,8 @@ describe("Refined physical keycaps", () => {
     const { container } = render(<Keycap board={board} k={K("MetaLeft", "Win", 1.2)} />);
     const btn = container.querySelector("button")!;
     expect(btn.getAttribute("aria-label")).toBe("⌥");
-    expect(btn.textContent).toBe("⌥");
+    expect(btn.textContent).toBe("");
+    expect(btn.querySelector("svg")).not.toBeNull();
     expect(btn.className).toContain("shadow-keycap");
   });
 });

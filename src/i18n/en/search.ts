@@ -70,7 +70,7 @@ export const enSearch = {
   knowledge_inspector_sources: "Cited sources",
   print_close: "Close preview",
   print_hint_webview:
-    "No print dialog? This preview is the print content — output it from your browser's Print menu (⌘P / Ctrl+P).",
+    "No print dialog? This preview is the print content — output it from your browser's Print menu ({shortcut}).",
   answers: "Answers",
   author: "Author",
   cached: "Cached",

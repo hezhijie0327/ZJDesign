@@ -4,7 +4,7 @@ import { type ReactNode, useId, useRef, useState } from "react";
 import { Button } from "../../atoms/Button/Button.tsx";
 import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
 import { Kbd } from "../../atoms/Kbd/Kbd.tsx";
-import { useIsMac } from "../../hooks/useIsMac.ts";
+import { Hotkey } from "../../elements/Hotkey/Hotkey.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
 import { SEND_BTN_STOP } from "../../styles/fragments.ts";
@@ -28,7 +28,7 @@ export interface SendButtonProps {
   sendKey?: SendKeyBehavior;
   onSendKeyChange?: (behavior: SendKeyBehavior) => void;
   /** Plain-text overrides for the send-key radio rows. Defaults render
-   *  platform-aware keycap chips (⌘/Ctrl + Enter via useIsMac). */
+   *  platform-aware keycap chips (Hotkey maps Ctrl/Shift to ⌘/⇧ on Apple automatically). */
   sendKeyLabels?: { enterSend?: string; shiftEnterSend?: string; modEnterSend?: string };
   sendKeyStorageKey?: string;
   /** false renders a single round Send stamp without the chevron segment. */
@@ -87,7 +87,6 @@ export function SendButton({
   className,
 }: SendButtonProps) {
   const t = useZjT();
-  const isMac = useIsMac();
   const [menuOpen, setMenuOpen] = useState(false);
   const [internalKey, setInternalKey] = useState<SendKeyBehavior>(() => readStoredSendKey(sendKeyStorageKey));
   const chevronRef = useRef<HTMLButtonElement | null>(null);
@@ -156,7 +155,7 @@ export function SendButton({
       text: sendKeyLabels?.shiftEnterSend ?? t("chat.sendKey.shiftEnter"),
       chips: sendKeyLabels?.shiftEnterSend ? undefined : (
         <>
-          <Kbd>{isMac ? "⇧" : "Shift"}</Kbd>+<Kbd>Enter</Kbd> {sendKeySuffix}
+          <Hotkey keys={["Shift", "Enter"]} /> {sendKeySuffix}
         </>
       ),
     },
@@ -165,7 +164,7 @@ export function SendButton({
       text: sendKeyLabels?.modEnterSend ?? t("chat.sendKey.cmdEnter"),
       chips: sendKeyLabels?.modEnterSend ? undefined : (
         <>
-          <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>+<Kbd>Enter</Kbd> {sendKeySuffix}
+          <Hotkey keys={["Ctrl", "Enter"]} /> {sendKeySuffix}
         </>
       ),
     },

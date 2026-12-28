@@ -274,20 +274,20 @@ export const zhDocsB = {
   "demo.docsB.hkWhen":
     "Hotkey 把一组快捷键渲染成一排被动的 Kbd 键帽提示，适合放在说明文字、按钮或菜单项旁边。录制快捷键请用 HotkeyInput；可交互 HID 实体键帽请用 ./keyboard 里的 Keycap。",
   "demo.docsB.hkVarSeq":
-    '按按下顺序传入按键数组（修饰键在前，如 ["Ctrl", "Shift", "P"] 或 ["⌘", "K"]）；每个字符串渲染成一枚 Kbd 键帽。',
+    '按按下顺序传入按键数组（修饰键在前，统一写 ["Ctrl", "K"] 或 ["Ctrl", "Shift", "P"]）；每个键名渲染成一枚独立 Kbd 键帽。',
   "demo.docsB.hkVarPlatform":
-    'Hotkey 不会自动把 Ctrl 替换成 ⌘ —— 需要区分 Mac 与 Windows 图例时，由宿主传入对应平台的符号（例如 Mac 传 "⌘"）。',
+    "Hotkey 内部通过 useIsMac() 自动转换平台修饰键图例：Ctrl/Control/Mod → Mac 为 ⌘、其他平台为 Ctrl，Shift → Mac 为 ⇧，Alt → Mac 为 ⌥；显式标签（如 Cmd、Option、⌘ 符号）原样保留，宿主无需再写 isMac 三目。",
   "demo.docsB.hkPropKeys":
-    "键帽文字的有序字符串数组。每项渲染为 <Kbd>{key}</Kbd> 且 key={key} —— 同一数组内重复字符串会产生重复 React key 警告。",
+    "跨平台规范键名的有序字符串数组（建议修饰键用 Ctrl/Shift/Alt 规范名）。映射后的每个标签渲染为一枚 <Kbd>，重复标签按键计数生成唯一 React key（数组含重复键也不会告警）。",
   "demo.docsB.hkInheritClass":
-    '外层 <span> 的 className：省略时默认是 "inline-flex items-center gap-1.5"。传入 className 会整体替换默认字符串（不经过 cn 合并），因此请自行保留 inline-flex/items-center。',
+    '外层 <span> 的 className：默认 "inline-flex items-center gap-1.5" 经 cn() 与传入的 className 合并——传入 "gap-1 mt-1" 可干净覆盖间距并追加外边距，inline-flex/items-center 始终保留。',
   "demo.docsB.hkBehPassive":
     "纯展示组件：不渲染 <button>、不注册任何 keydown 监听，也不执行命令。实际快捷键逻辑请在宿主 keydown 监听或 ShortcutLayer 中绑定。",
   "demo.docsB.hkBehKbd":
-    '每枚按键通过默认参数 as="span"、bare=false 的 Kbd 渲染：MONO_CHIP + rounded-field bg-surface px-1.5 shadow-keycap —— 带底部唇边的哑光键帽，没有悬停/按压缩放动效。',
+    '每枚按键通过默认参数 as="span" 的 Kbd 渲染：MONO_CHIP + rounded-field bg-surface px-1.5 shadow-keycap —— 带底部唇边的哑光键帽，没有悬停/按压缩放动效。',
   "demo.docsB.hkBehLayer":
     "在 Playground 的 navigation/hotkey 路由上，规范组件 ShortcutLayer 由全局 App 外壳挂载（用于打开键盘快捷键说明面板），并非由 Hotkey 自身渲染。",
-  "demo.docsB.hkRelKbd": 'Hotkey 底层使用的单键键帽原子 Kbd，支持 bare 与 as="kbd" 参数。',
+  "demo.docsB.hkRelKbd": 'Hotkey 底层使用的单键键帽原子 Kbd，每个物理按键一枚独立键帽，支持 as="kbd" 参数。',
   "demo.docsB.hkRelHotkeyInput": "交互式快捷键录入器：内部用 Hotkey 展示已录制组合键。",
   "demo.docsB.hkRelCommandPalette": "由 Ctrl/⌘+K 打开、并在顶栏/底栏展示快捷键提示的命令面板。",
   "demo.docsB.hkExTitle": "正文旁的快捷键提示",
@@ -2265,7 +2265,7 @@ export const zhDocsB = {
   "demo.docsB.kcInheritRef":
     "根元素就是物理 <button> 本身，无额外包裹（KeycapProps 没有 className 属性 —— 请用 extraClass）。./keyboard 还导出三份可复用键帽皮肤配方字符串：KEYCAP_SHELL（基础物理键帽类）、KEYCAP_SPECIAL（哑光 surface-2 移动端切层键皮肤）与 KEYCAP_ACTION（浅琥珀底动作键皮肤，如回车键）。",
   "demo.docsB.kcBehDom":
-    "物理外壳：直接渲染原生 <button type='button' ref={ref}>（Q2 规则中为 HID 键帽登记的裸 button 特例）。基础 KEYCAP_SHELL：h-10（40px 帽高）、min-w-9（36px 最小宽下限）、rounded-md border border-line bg-surface px-1 shadow-keycap，过渡覆盖背景/边框/颜色/位移/阴影并带 dur-base ease-spring 弹簧回弹，select-none touch-none，悬停 border-accent-strong/45 bg-paper，并自带 data-pressed: 变体（data-pressed:translate-y-[2px] dur-press shadow-keycap-held）。字体：非移动端 font-mono、移动端 font-sans；stacked（桌面修饰键上下排或 shift 上下排）加 KEYCAP_STACK（flex-col gap-1）。内联 style（刻意内联，因为非分层 CSS min-width 会压过 min-w-0 工具类）：skipWidth 为真 → minWidth: 0；否则 key.width 为真值（注意 key.width 为 0 时是假值！）→ minWidth 为 key.width * 2 rem（默认根字号下 2rem = 32px/键单位）；否则不设 minWidth。grow 追加 flex: '<key.width ?? 1> 1 0%' 和 minWidth: 0；fullHeight 追加 height: 'auto' 与 minHeight: '100%'。",
+    "物理外壳：直接渲染原生 <button type='button' ref={ref}>（Q2 规则中为 HID 键帽登记的裸 button 特例）。基础 KEYCAP_SHELL：h-10（40px 帽高）、min-w-9（36px 最小宽下限）、rounded-md border border-line bg-surface px-1 shadow-keycap，过渡覆盖背景/边框/颜色/位移/阴影并带 dur-base ease-spring 弹簧回弹，select-none touch-none，悬停 border-accent-strong/45 bg-paper，并自带 data-pressed: 变体（data-pressed:translate-y-[2px] dur-press shadow-keycap-held）。字体：桌面与移动端统一 font-sans（无衬线键刻，常规字重统一）；stacked（上下档字符对）加 KEYCAP_STACK（flex-col gap-1）。内联 style（刻意内联，因为非分层 CSS min-width 会压过 min-w-0 工具类）：skipWidth 为真 → minWidth: 0；否则 key.width 为真值（注意 key.width 为 0 时是假值！）→ minWidth 为 key.width * 2 rem（默认根字号下 2rem = 32px/键单位）；否则不设 minWidth。grow 追加 flex: '<key.width ?? 1> 1 0%' 和 minWidth: 0；fullHeight 追加 height: 'auto' 与 minHeight: '100%'。",
   "demo.docsB.kcBehHeld":
     "按下态与键程：held = board.pressed.has(key.code) || (key.code === 'CapsLock' && board.capsOn)。设置 data-pressed={held || undefined}（仅按下时带属性）并在 KEYCAP_SHELL 之上合并私有配方 KEYCAP_HELD（border-accent-strong bg-accent-strong text-accent-contrast translate-y-[2px] dur-press shadow-keycap-held）—— 键帽物理下沉 2px 呈琥珀实色并收紧按压底唇阴影、文字反白（副图例行也从 text-ink-3 切为 text-accent-contrast）。注意：Keycap 自己不会往 board.pressed 里加键，宿主必须在 onPress 里加 key.code、在 onRelease 里删除。",
   "demo.docsB.kcBehChannel":
@@ -2275,7 +2275,7 @@ export const zhDocsB = {
   "demo.docsB.kcBehKeyboard":
     "聚焦键帽上的键盘规则：Enter 或空格（' '）keydown 调用 event.preventDefault() + event.stopPropagation() 并忽略 event.repeat（按住 Enter 不会自动连发 onPress）后执行 pressFrom('keyboard')；keyup 同样调用 preventDefault() + stopPropagation() 再执行 releaseFrom('keyboard')。onBlur 会释放当前持有 heldChannelRef 的任意通道（pointer 或 keyboard）—— 焦点丢失绝不会让远端机器按键卡死。",
   "demo.docsB.kcBehLegendsK":
-    "图例、aria-label 与 K 辅助函数：K(code, label?, width?, shift?) 返回 { code, label: label ?? code, width, shift }。Keycap 内部 key = macModifierOrder(rawKey, isMac)；aria-label 的 primary = key.label || key.code（因此 K('Space', '', 6) 渲染视觉全空的空格键 —— key.label === '' 渲染 null —— 而 aria-label 回退为 code 字符串 'Space'）。修饰键图例按平台只印一种风味、单行渲染，取自 MODIFIER_LEGENDS（桌面 Mac '⌘ Cmd'/'⌥ Opt'、桌面 Win 'Win'/'Alt'/'Ctrl'；移动端 Mac 用 MAC_LABELS_COMPACT 紧凑字形，移动端 Win 仍用 win 词），aria-label 与可见图例一致——不再有双系统双层堆叠。Shift 上下档键对（非移动端且 key.shift）上行 key.shift（!upperActive && !held 时调暗）、下行 key.label（upperActive && !held 时调暗），均 text-xs。否则若 key.icon 存在（VKey 的 icon 字段是 LucideIcon 组件，如 ArrowBigUp）渲染 <key.icon className='size-4' />。纯文字字号档位：primary.length >= 5 用 'text-micro font-medium'，>= 3 用 'text-xs font-medium'，其余 'text-sm'。./keyboard 还导出 ROWS、NUMPAD、CONTROL_KEYS、ARROWS、MODIFIER_LEGENDS、MAC_LABELS_COMPACT、macModifierOrder 和 useModifierLatch。",
+    "图例、aria-label 与 K 辅助函数：K(code, label?, width?, shift?) 返回 { code, label: label ?? code, width, shift }。Keycap 内部 key = macModifierOrder(rawKey, isMac)；aria-label 的 primary = key.label || key.code（因此 K('Space', '', 6) 渲染视觉全空的空格键 —— key.label === '' 渲染 null —— 而 aria-label 回退为 code 字符串 'Space'）。纯 capFace 函数按 board.isMobile / board.isMac 三路返回键帽视觉方案，aria-label 始终是纯文本（读屏与测试定位不依赖图标）：非移动端且 key.shift 的上下档字符对最优先渲染双行文字（上行 key.shift、下行 key.label，均 text-xs，非激活行调暗）；移动端（窄键）在动作/修饰键上渲染 size-4.5 矢量图标（ControlLeft 在 Mac 下为 ChevronUp，Mac 修饰键按紧凑图例选 Option/Command，ShiftLeft/ShiftRight 为 ArrowBigUp，Backspace 为 Delete，Enter/NumpadEnter 为 CornerDownLeft，其余回退 key.icon），非图标键走 mobile-label（upperActive 时字母翻转大小写）；桌面同步 MX Keys 键刻：字母居中印大写（aria-label 仍为小写 primary），功能词小写且左居中（按钮 justify-start + paddingInlineStart 0.5rem、垂直由 items-center 居中：esc/tab/caps lock/shift/backspace（aria-label Backspace）/enter（aria-label Enter））；双图例修饰键用 MX Keys 双系统组合 + 细竖线分隔，当前平台的部分排第一（Mac：opt | Win、cmd | alt、opt | ctrl；Windows：Win | opt、alt | cmd、ctrl | opt，Win 部分为 Grid2x2 图标；ControlLeft 为纯文字 ctrl），aria-label 保留单平台文字（Win / ⌥ Opt / ⌘ Cmd / Alt 等）。所有桌面单词文字统一由 capTextClass 定字号与字重（1–2 字符 text-sm、3–7 字符 text-xs、≥8 字符 text-micro 加 tracking-tight，均 font-normal leading-none 常规字重），Space 为空时渲染 null。./keyboard 还导出 ROWS、NUMPAD、CONTROL_KEYS、ARROWS、MODIFIER_LEGENDS、MAC_LABELS_COMPACT、macModifierOrder 和 useModifierLatch。",
   "demo.docsB.kcRelKeyboard": "组合 Keycap 行列、修饰键锁定与 HID 报告的完整 VirtualKeyboard 键盘板。",
   "demo.docsB.kcRelKbd": "用于静态快捷键说明的被动 Kbd 键帽 —— 无指针/按键事件、无 2px 下沉键程。",
   "demo.docsB.kcRelButton": "通用界面动作按钮 Button 原子（Keycap 是专用的物理键盘键帽）。",
@@ -2338,7 +2338,7 @@ export const zhDocsB = {
   "demo.docsB.vkBehRovingKeys":
     "键盘级漫游焦点（VirtualKeyboard 根节点 onKeyDown）：每个渲染的 Keycap 拿到 tabIndex={rovingIdx === idx ? 0 : -1}（整块键盘只占一个 Tab 停靠位）和 onFocus 同步 rovingIdx。ArrowRight/ArrowLeft 移动 ±1 并夹紧在 [0, 末索引]（不循环）；ArrowDown/ArrowUp 用 verticalNeighbor 做几何找邻（在相邻行中找中心 X 最接近的键；jsdom 无布局矩形时回退按行步长 4 估算）；Home 跳 0，End 跳末键。被处理的方向/Home/End 键都会 preventDefault() + stopPropagation() 后执行 setRovingIdx(next) 与 els[next]?.focus()。当 shapeKey（isMobile-variant-layer 拼接串）变化时在渲染期同步把 rovingIdx 归零（派生 state 模式）。聚焦键帽上的 Enter/空格按下抬起由 Keycap 自身处理。",
   "demo.docsB.vkBehDesktopTray":
-    "桌面玻璃壳内的键区布局：px-3 pt-1.5 pb-3 容器里放不透明内凹哑光托盘（overflow-x-auto rounded-card border border-line bg-surface-2 p-2.5 shadow-pressed —— 玻璃机身里嵌一块实色键床，给最外圈键帽留出边框余量）。主键区 ROWS 在 variant !== 'numpad' 时渲染（每行 w-[34.875rem] flex gap-1.5，键帽 grow 分配宽度）。控制键区（CONTROL_KEYS + ARROWS 3 列网格）在 variant !== 'numpad' 时渲染在 hidden md:grid 里 —— 768px 以下隐藏（窄视口 <768px 本来就切到 SHEET）。小键盘 4 列网格在 variant !== 'compact' 时渲染（因此 full = 主键+控制+小键盘，compact = 主键+控制，numpad = 仅小键盘；小键盘 + 与 NumpadEnter 用 fullHeight 跨 2 行，Numpad0 跨 2 列）。移动端（isMobile）托盘为 rounded-card border bg-surface-2 p-1.5 shadow-pressed：variant 'numpad' 渲染 MOBILE_PAD 3 列网格（h-11 键帽）加全宽关闭 Button（传了 onClose 时，样式 KEYCAP_SHELL + KEYCAP_ACTION）；其余 variant 按当前 layer 渲染 MOBILE_BASE / MOBILE_FN / MOBILE_NUM / MOBILE_SYM 行（带 k.layer 的切层键渲染为 <Button variant='bare'>（KEYCAP_SHELL + KEYCAP_SPECIAL），点击只调 setLayer(k.layer) 绝不发 HID；普通键渲染 Keycap h-11 flex-1 skipWidth），底部切换行包含 123/ABC（num/sym 层时 aria-pressed）、Fn（fn 层时 aria-pressed）、空格 Space（flex-[4.2]，空 label）和琥珀色回车 ⏎（KEYCAP_ACTION，flex-[2]）。",
+    "桌面玻璃壳内的键区布局：px-3 pt-1.5 pb-3 容器里放不透明内凹哑光托盘（overflow-x-auto rounded-card border border-line bg-surface-2 p-2.5 shadow-pressed —— 玻璃机身里嵌一块实色键床，给最外圈键帽留出边框余量）。主键区 ROWS 在 variant !== 'numpad' 时渲染（每行 w-[34.875rem] flex gap-1.5，键帽 grow 分配宽度）。控制键区（CONTROL_KEYS + ARROWS 3 列网格）在 variant !== 'numpad' 时渲染在 hidden md:grid 里 —— 768px 以下隐藏（窄视口 <768px 本来就切到 SHEET）。小键盘 4 列网格在 variant !== 'compact' 时渲染（因此 full = 主键+控制+小键盘，compact = 主键+控制，numpad = 仅小键盘；小键盘 + 与 NumpadEnter 用 fullHeight 跨 2 行，Numpad0 跨 2 列）。移动端（isMobile）托盘为 rounded-card border bg-surface-2 p-1.5 shadow-pressed：variant 'numpad' 渲染 MOBILE_PAD 3 列网格（h-11 键帽）加全宽关闭 Button（传了 onClose 时，样式 KEYCAP_SHELL + KEYCAP_ACTION）；其余 variant 按当前 layer 渲染 MOBILE_BASE / MOBILE_FN / MOBILE_NUM / MOBILE_SYM 行（带 k.layer 的切层键渲染为 <Button variant='bare'>（KEYCAP_SHELL + KEYCAP_SPECIAL），点击只调 setLayer(k.layer) 绝不发 HID；普通键渲染 Keycap h-11 flex-1 skipWidth），底部切换行包含 123/ABC（num/sym 层时 aria-pressed）、Fn（fn 层时 aria-pressed）、空格 Space（flex-[4.2]，空 label）和琥珀色回车 Enter（KEYCAP_ACTION，flex-[2]）。",
   "demo.docsB.ftWhen":
     "FloatingTouchpad 把一块 bare（去玻璃、内凹哑光）的 Touchpad 包进唯一一个带拖拽把手头部和可选关闭按钮的 GLASS_STRONG 浮动玻璃窗口里 —— 用作悬浮在页面内容上方的远程指针控制面板，且绝不出现玻璃叠玻璃。",
   "demo.docsB.ftVarWindow":

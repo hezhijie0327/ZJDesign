@@ -10,7 +10,7 @@ export const enSurfaces = {
   "print.button": "Print / Save as PDF",
   "print.close": "Close preview",
   "print.hint":
-    "Dialog didn't open? This preview is the print view — output it via your browser menu's Print (⌘P / Ctrl+P), or open this site in a system browser to print.",
+    "Dialog didn't open? This preview is the print view — output it via your browser menu's Print ({shortcut}), or open this site in a system browser to print.",
 
   // Command palette
   "lock.eyebrow": "Sealed Letter",
@@ -46,7 +46,7 @@ export const enSurfaces = {
   "deck.exitFullscreen": "Exit fullscreen",
   "deck.print": "Print deck (one slide per page)",
   "deck.printHint":
-    "No print dialog? This preview is the print content — output it from your browser's Print menu (⌘P / Ctrl+P).",
+    "No print dialog? This preview is the print content — output it from your browser's Print menu ({shortcut}).",
 
   // Editorial list & navigation
   "post.locked": "Locked",

@@ -119,6 +119,19 @@ describe("Virtual-input DemoDoc metadata and source truth", () => {
     expect(DEMO_COMPONENTS["virtual-input/keycap"]).toContain("keyboard:Keycap");
   });
 
+  it("KeyboardLayoutsDemo toggles between Windows and macOS legends via the target OS switch", () => {
+    const v = renderInDocProviders(<KeyboardLayoutsDemo />);
+    fireEvent.click(v.getByRole("radio", { name: "macOS" }));
+    expect(v.getAllByRole("button", { name: "⌘ Cmd" }).length).toBeGreaterThan(0);
+    expect(v.getAllByRole("button", { name: "⌥ Opt" }).length).toBeGreaterThan(0);
+    expect(v.queryAllByRole("button", { name: "Win" })).toHaveLength(0);
+
+    fireEvent.click(v.getByRole("radio", { name: "Windows" }));
+    expect(v.getAllByRole("button", { name: "Win" }).length).toBeGreaterThan(0);
+    expect(v.queryAllByRole("button", { name: "⌘ Cmd" })).toHaveLength(0);
+    v.unmount();
+  });
+
   it("KeyboardReport emits 8-byte boot-protocol HID press and release reports (6KRO)", () => {
     const r = new KeyboardReport();
     const shiftDown = r.keyDown("ShiftLeft");

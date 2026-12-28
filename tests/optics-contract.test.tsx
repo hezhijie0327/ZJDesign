@@ -333,4 +333,51 @@ describe("print and screen print-preview optical hygiene", () => {
     expect(previewRootRule).toContain("--glass-strong: var(--surface)");
     expect(previewRootRule).toContain("--shadow-card: none");
   });
+
+  it("pins pure #ffffff surface grounds on paper and screen preview from any palette", () => {
+    const css = printCss.replace(/\r\n/g, "\n");
+    const whiteTokens = [
+      "--bg",
+      "--paper",
+      "--surface",
+      "--surface-2",
+      "--accent-soft",
+      "--danger-soft",
+      "--warning-soft",
+      "--ok-soft",
+      "--code-bg",
+    ];
+
+    const mediaStart = css.indexOf("@media print {");
+    const mediaEnd = css.indexOf("@media print and");
+    const printBlock = css.slice(mediaStart, mediaEnd);
+    const rootBody = ruleBody(printBlock, "\n  :root {");
+    // :root must come after the .dark/.black `initial` reset so it wins for surfaces
+    expect(css.indexOf("\n  :root {", mediaStart)).toBeGreaterThan(css.indexOf("  .dark,\n  .black {", mediaStart));
+    for (const token of whiteTokens) {
+      expect(rootBody, `print :root ${token}`).toContain(`${token}: #ffffff;`);
+    }
+    expect(ruleBody(printBlock, ".callout {")).toContain("background-color: #ffffff !important;");
+    expect(ruleBody(printBlock, ".paper-tape {")).toContain("background-image: none !important;");
+    expect(ruleBody(printBlock, "mark::before,\n  .mark-highlight::before {")).toContain("content: none !important;");
+
+    // Screen preview + pipeline print root: the white-ground override must follow
+    // the dark/black preview `initial` reset so .dark preview grounds stay white.
+    const darkPreviewResetIdx = css.indexOf(".dark #zjs-print-view-root.zjs-print-preview,");
+    expect(darkPreviewResetIdx).toBeGreaterThan(0);
+    const previewBody = ruleBody(
+      css,
+      "#zjs-print-view-root,\n.dark #zjs-print-view-root.zjs-print-preview,",
+      darkPreviewResetIdx,
+    );
+    expect(
+      css.indexOf("#zjs-print-view-root,\n.dark #zjs-print-view-root.zjs-print-preview,", darkPreviewResetIdx),
+    ).toBeGreaterThan(darkPreviewResetIdx);
+    for (const token of whiteTokens) {
+      expect(previewBody, `preview root ${token}`).toContain(`${token}: #ffffff;`);
+    }
+    const unscoped = css.slice(css.indexOf("@media screen {"));
+    expect(ruleBody(unscoped, "#zjs-print-view-root .callout {")).toContain("background-color: #ffffff !important;");
+    expect(ruleBody(unscoped, "#zjs-print-view-root .paper-tape {")).toContain("background-image: none !important;");
+  });
 });

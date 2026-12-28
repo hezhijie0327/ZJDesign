@@ -1,14 +1,17 @@
 /* The print pipeline face (src/print/print.ts's document) — family
-   contract DESIGN.md §5.3.  PAPER IS ALWAYS THE LIGHT THEME — a white
-   ground and the warm light palette — but every value stays the theme's
-   own: the color tokens are @property-registered <color>s whose
-   registered initial-value IS the light palette, so neutralizing the
-   dark/black overrides with `initial` restores them from the one source
-   of truth (tokens.css) with no hex duplication to drift (a browser
-   without @property prints plain black-on-white instead — readable,
-   just unaccented).  Special case --bg: on a pure white sheet, the
-   light theme's warm off-white background next to the @page white
-   margin reads as a yellow stain.
+   contract DESIGN.md §5.3.  PAPER IS ALWAYS PURE WHITE (#ffffff) with the
+   light ink palette so printing never wastes toner on tinted grounds:
+   the color tokens are @property-registered <color>s whose registered
+   initial-value IS the light palette, so neutralizing the dark/black
+   text/accent overrides with `initial` restores them from tokens.css
+   with no hex duplication to drift (a browser without @property prints
+   plain black-on-white instead — readable, just unaccented).  Surface
+   and soft-fill tokens (--bg, --paper, --surface, --surface-2,
+   --accent-soft, *-soft, --code-bg) are pinned to #ffffff on :root in
+   @media print and on #zjs-print-view-root (both paper and screen
+   preview): pure #ffffff deposits zero toner, while hairline borders,
+   small amber accents (--accent text/icons/bars/dots) and light Shiki
+   syntax colors stay legible on the white ground.
    This file is the PIPELINE only (the injected document, its preview
    face, its furniture); content rules (chrome lists, prose, sheets,
    clamps, link reveals) stay with each app's print.css. */
@@ -187,6 +190,7 @@
   }
 
   .paper-tape {
+    background-image: none !important;
     backdrop-filter: none !important;
     box-shadow: none !important;
   }
@@ -196,11 +200,39 @@
     backdrop-filter: none !important;
   }
 
+  /* Tinted callout washes and marker strips clear on paper so no colored
+     rectangle or highlight bar consumes toner (emphasis becomes semibold ink) */
+  .callout {
+    background-color: #ffffff !important;
+  }
+
+  mark,
+  .mark-highlight {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  mark::before,
+  .mark-highlight::before {
+    content: none !important;
+  }
+
   /* Screen elevation tokens clear on paper from ANY starting palette (light as
      well as dark/black — never `initial` on unregistered custom properties), and
-     glass chrome grounds become opaque light surface on physical paper (ink is
-     dark on print — never inherit a dark-tier translucent glass fill). */
+     every surface/soft-fill token pins to pure #ffffff (declared AFTER .dark/.black
+     above at equal specificity so light and dark pages both print pure white
+     grounds; remapping the variable also reaches `!important` rules like
+     .code-card pre that read var(--code-bg), with zero cascade-layer fight).
+     Glass fills reference var(--surface) = #ffffff. */
   :root {
+    --bg: #ffffff;
+    --paper: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #ffffff;
+    --accent-soft: #ffffff;
+    --danger-soft: #ffffff;
+    --warning-soft: #ffffff;
+    --ok-soft: #ffffff;
+    --code-bg: #ffffff;
     --glass-bg: var(--surface);
     --glass-strong: var(--surface);
     --shadow-card: none;
@@ -455,6 +487,7 @@
 }
 
 #zjs-print-view-root .paper-tape {
+  background-image: none !important;
   backdrop-filter: none !important;
   box-shadow: none !important;
 }
@@ -514,4 +547,39 @@
   --shadow-keycap-held: none;
   --shadow-switch-thumb: none;
   color-scheme: light;
+}
+
+/* Pure white paper grounds on the injected sheet — applies to BOTH the
+   SCREEN preview face and @media print, placed after the dark/black preview
+   reset above so its `initial` surface tokens never repaint off-white/cream
+   fills inside the preview.  Hairline borders stay; --ink/--accent keep
+   their light values (dark ink + AA bronze accent on #ffffff). */
+#zjs-print-view-root,
+.dark #zjs-print-view-root.zjs-print-preview,
+.black #zjs-print-view-root.zjs-print-preview {
+  --bg: #ffffff;
+  --paper: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --accent-soft: #ffffff;
+  --danger-soft: #ffffff;
+  --warning-soft: #ffffff;
+  --ok-soft: #ffffff;
+  --code-bg: #ffffff;
+  --glass-bg: var(--surface);
+  --glass-strong: var(--surface);
+}
+
+#zjs-print-view-root .callout {
+  background-color: #ffffff !important;
+}
+
+#zjs-print-view-root mark,
+#zjs-print-view-root .mark-highlight {
+  font-weight: var(--font-weight-semibold);
+}
+
+#zjs-print-view-root mark::before,
+#zjs-print-view-root .mark-highlight::before {
+  content: none !important;
 }

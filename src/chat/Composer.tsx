@@ -4,6 +4,7 @@ import { type KeyboardEvent, type ReactNode, type RefObject, useCallback, useId,
 import { IconButton } from "../atoms/IconButton/IconButton.tsx";
 import { Kbd } from "../atoms/Kbd/Kbd.tsx";
 import { Tooltip } from "../elements/Tooltip/Tooltip.tsx";
+import { useIsMac } from "../hooks/useIsMac.ts";
 import { useZjT } from "../i18n/context.tsx";
 import { cn } from "../styles/cn.ts";
 import type { ChatAction } from "./ChatActions.tsx";
@@ -18,6 +19,10 @@ import type { SendKeyBehavior } from "./SendButton/SendButton.tsx";
 import { readStoredSendKey, SEND_KEY_STORAGE, SendButton } from "./SendButton/SendButton.tsx";
 
 /** Lazily mounted rich surface on TipTapEditor — static ./chat stays free of TipTap. */
+
+function keyLabel(key: string, isMac: boolean): string {
+  return key === "Mod" ? (isMac ? "⌘" : "Ctrl") : key;
+}
 
 export interface ComposerLabels {
   send?: string;
@@ -172,6 +177,7 @@ export function Composer({
   className,
 }: ComposerProps) {
   const t = useZjT();
+  const isMac = useIsMac();
   const storageKey = sendKeyStorageKey ?? SEND_KEY_STORAGE;
   const [internalKey, setInternalKey] = useState<SendKeyBehavior>(() => readStoredSendKey(storageKey));
   const effectiveKey = sendKey ?? internalKey;
@@ -190,7 +196,9 @@ export function Composer({
     labels?.placeholder ??
     (placeholderParts
       ? placeholderParts
-          .map((part) => (part.type === "text" ? (part.text ?? "") : (part.keys ?? []).join("+")))
+          .map((part) =>
+            part.type === "text" ? (part.text ?? "") : (part.keys ?? []).map((k) => keyLabel(k, isMac)).join("+"),
+          )
           .join("")
       : t("chat.composerPlaceholder"));
 
@@ -473,10 +481,10 @@ export function Composer({
               {placeholderParts?.map((part, index) => {
                 if (part.type === "text") return <span key={`t-${index}`}>{part.text}</span>;
                 return (
-                  <span className="inline-flex items-center gap-0.5" key={`k-${index}`}>
+                  <span className="inline-flex items-center gap-1" key={`k-${index}`}>
                     {part.keys?.map((key, ki) => (
-                      <Kbd className="px-1 text-xs" key={`${key}-${ki}`}>
-                        {key === "Mod" ? "⌘" : key}
+                      <Kbd className="px-1 text-xs" key={`${keyLabel(key, isMac)}-${ki}`}>
+                        {keyLabel(key, isMac)}
                       </Kbd>
                     ))}
                   </span>

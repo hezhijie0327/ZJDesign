@@ -109,12 +109,12 @@ export const ROWS: VKey[][] = [
     // Space copies the MX Keys asymmetry minus its fn key (HID cannot inject
     // fn and a dead keycap teaches nothing): alt/cmd, ctrl/opt, no Win on the
     // right — Space absorbs the spare width.
-    K("ControlLeft", "Ctrl", 1.5),
-    K("MetaLeft", "Win", 1.5),
-    K("AltLeft", "Alt", 1.2),
-    K("Space", "", 8.1),
-    K("AltRight", "Alt", 1.2),
-    K("ControlRight", "Ctrl", 1.5),
+    K("ControlLeft", "Ctrl", 1.9),
+    K("MetaLeft", "Win", 1.9),
+    K("AltLeft", "Alt", 1.9),
+    K("Space", "", 5.5),
+    K("AltRight", "Alt", 1.9),
+    K("ControlRight", "Ctrl", 1.9),
   ],
 ];
 

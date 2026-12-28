@@ -9,6 +9,7 @@ import {
   CopyButton,
   Field,
   FormDialog,
+  Hotkey,
   IconButton,
   Input,
   Kbd,
@@ -22,7 +23,6 @@ import {
   Textarea,
   TimePicker,
   toast,
-  useIsMac,
   useZjT,
 } from "@hezhijie0327/zjdesign";
 import { CARD, CHIP, cn, EYEBROW, META, PAPER_CARD } from "@hezhijie0327/zjdesign/styles";
@@ -319,7 +319,6 @@ type PanelKey = "appearance" | "notifications" | "shortcuts";
 
 function ActionDockShowcaseDemoContent() {
   const t = useDemoT();
-  const isMac = useIsMac();
   const [toggleKey, setToggleKey] = useState<string | null>("grid");
   const [panelState, setPanelState] = useState<{ open: boolean; key: PanelKey }>({ open: true, key: "appearance" });
   const [density, setDensity] = useState("comfortable");
@@ -458,8 +457,7 @@ function ActionDockShowcaseDemoContent() {
                       <li className="flex items-center justify-between text-sm text-ink-2">
                         <span>{t("demo.actions.dockShortcutPalette")}</span>
                         <span className="flex items-center gap-1">
-                          <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
-                          <Kbd>K</Kbd>
+                          <Hotkey keys={["Ctrl", "K"]} />
                         </span>
                       </li>
                       <li className="flex items-center justify-between text-sm text-ink-2">

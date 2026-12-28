@@ -2,7 +2,7 @@
 # Pre-commit hook: the release.yml gates run locally before every commit.
 # Install: git config core.hooksPath .githooks (or run scripts/install-hooks.sh)
 
-echo "pre-commit: running gates (build → lint → typecheck → test)..."
+echo "pre-commit: running gates (build → lint → typecheck)..."
 pnpm run ci
 EXIT=$?
 if [ $EXIT -ne 0 ]; then

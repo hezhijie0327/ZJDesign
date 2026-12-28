@@ -2,8 +2,7 @@
 // imported ONLY by the lazy actions demo chunk. Never include Playground-only
 // data hooks (data-dropdown-variant, data-kbd-standalone, data-slider-gallery).
 
-import { Button, CopyButton, Dropdown, Kbd, SearchBox, Segmented, Slider, useIsMac } from "@hezhijie0327/zjdesign";
-import { cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
+import { Button, CopyButton, Dropdown, Hotkey, Kbd, SearchBox, Segmented, Slider } from "@hezhijie0327/zjdesign";
 import { AtSign, LayoutGrid, List, Lock, Mail, Shield, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import type { DemoDocExample } from "../../workbench/demoDocTypes.ts";
@@ -660,56 +659,21 @@ export function KbdSemanticSequence() {
 `;
 
 function KbdComboSpecimen() {
-  const isMac = useIsMac();
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <span className={cn(MONO_CHIP, "gap-1.5")}>
-        <Kbd bare>{isMac ? "⌘" : "Ctrl"}</Kbd>
-        <span aria-hidden="true" className="text-ink-3/60">
-          +
-        </span>
-        <Kbd bare>K</Kbd>
-      </span>
-      <span className={cn(MONO_CHIP, "gap-1.5")}>
-        <Kbd bare>{isMac ? "⌘" : "Ctrl"}</Kbd>
-        <span aria-hidden="true" className="text-ink-3/60">
-          +
-        </span>
-        <Kbd bare>{isMac ? "⇧" : "Shift"}</Kbd>
-        <span aria-hidden="true" className="text-ink-3/60">
-          +
-        </span>
-        <Kbd bare>P</Kbd>
-      </span>
+      <Hotkey keys={["Ctrl", "K"]} />
+      <Hotkey keys={["Ctrl", "Shift", "P"]} />
     </div>
   );
 }
 
-const KBD_COMBO_CODE = `import { Kbd, useIsMac } from "@hezhijie0327/zjdesign";
-import { cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
+const HOTKEY_COMBO_CODE = `import { Hotkey } from "@hezhijie0327/zjdesign";
 
-export function KbdBareComboStrip() {
-  const isMac = useIsMac();
+export function KbdHotkeyCombo() {
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <span className={cn(MONO_CHIP, "gap-1.5")}>
-        <Kbd bare>{isMac ? "⌘" : "Ctrl"}</Kbd>
-        <span aria-hidden="true" className="text-ink-3/60">
-          +
-        </span>
-        <Kbd bare>K</Kbd>
-      </span>
-      <span className={cn(MONO_CHIP, "gap-1.5")}>
-        <Kbd bare>{isMac ? "⌘" : "Ctrl"}</Kbd>
-        <span aria-hidden="true" className="text-ink-3/60">
-          +
-        </span>
-        <Kbd bare>{isMac ? "⇧" : "Shift"}</Kbd>
-        <span aria-hidden="true" className="text-ink-3/60">
-          +
-        </span>
-        <Kbd bare>P</Kbd>
-      </span>
+      <Hotkey keys={["Ctrl", "K"]} />
+      <Hotkey keys={["Ctrl", "Shift", "P"]} />
     </div>
   );
 }
@@ -726,10 +690,10 @@ export const kbdDocExamples: readonly DemoDocExample[] = [
   },
   {
     id: "bare-combo-strip",
-    filename: "KbdBareComboStrip.tsx",
+    filename: "KbdHotkeyCombo.tsx",
     titleKey: "demo.docsA.kbdExComboTitle",
     rationaleKey: "demo.docsA.kbdExComboWhy",
-    code: KBD_COMBO_CODE,
+    code: HOTKEY_COMBO_CODE,
     specimen: <KbdComboSpecimen />,
   },
 ];

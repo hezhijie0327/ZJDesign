@@ -72,7 +72,7 @@ export const zhSearch = {
   knowledge_inspector_sources: "引用来源",
   print_close: "关闭预览",
   print_hint_webview:
-    "对话框未弹出？此预览即打印内容——用浏览器菜单的「打印」（⌘P / Ctrl+P）输出，或在系统浏览器中打开后再打印。",
+    "对话框未弹出？此预览即打印内容——用浏览器菜单的「打印」（{shortcut}）输出，或在系统浏览器中打开后再打印。",
   answers: "回答",
   author: "作者",
   cached: "缓存页",

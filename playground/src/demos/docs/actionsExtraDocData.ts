@@ -338,13 +338,11 @@ export const kbdDocData: DemoDocData = {
     variantGuide: [
       { label: 'as="span"', noteKey: "demo.docsA.kbdVarSpan" },
       { label: 'as="kbd"', noteKey: "demo.docsA.kbdVarKbd" },
-      { label: "bare", noteKey: "demo.docsA.kbdVarBare" },
     ],
   },
   api: {
     props: [
       { name: "children", type: "ReactNode", defaultValue: "—", required: true, noteKey: "demo.docsA.kbdPropChildren" },
-      { name: "bare", type: "boolean", defaultValue: "false", noteKey: "demo.docsA.kbdPropBare" },
       { name: "as", type: '"span" | "kbd"', defaultValue: '"span"', noteKey: "demo.docsA.kbdPropAs" },
       { name: "className", type: "string", defaultValue: "undefined", noteKey: "demo.docsA.kbdPropClass" },
     ],
@@ -353,10 +351,7 @@ export const kbdDocData: DemoDocData = {
   behavior: ["demo.docsA.kbdBehShadow", "demo.docsA.kbdBehComboSeparators", "demo.docsA.kbdBehSemantic"],
   materials: {
     summaryKey: "demo.docsA.kbdMatSummary",
-    items: [
-      { label: "MONO_CHIP", noteKey: "demo.docsA.kbdMatMono" },
-      { label: "bare", noteKey: "demo.docsA.kbdMatBare" },
-    ],
+    items: [{ label: "MONO_CHIP", noteKey: "demo.docsA.kbdMatMono" }],
     fragments: ["MONO_CHIP"],
     fragmentsNoteKey: "demo.docsA.kbdMatNote",
   },

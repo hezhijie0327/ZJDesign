@@ -25,7 +25,6 @@ import {
   TabBar,
   Tabs,
   toast,
-  useIsMac,
 } from "@hezhijie0327/zjdesign";
 import { ChatHeader, LoadingDots } from "@hezhijie0327/zjdesign/chat";
 import { CodeCard } from "@hezhijie0327/zjdesign/markdown";
@@ -378,7 +377,6 @@ export function MobileChromeDemo() {
 
 export function ConsoleDemo() {
   const { t } = useT();
-  const isMac = useIsMac();
   return (
     <DemoDoc
       data={consoleShellDocData}
@@ -402,7 +400,7 @@ export function ConsoleDemo() {
                 { id: "keys", label: t("demo.misc2.tabKeys") },
               ]}
             />
-            <LabelWithKey keys={isMac ? ["⌘", "K"] : ["Ctrl", "K"]} label={t("demo.misc2.consoleSearch")} />
+            <LabelWithKey keys={["Ctrl", "K"]} label={t("demo.misc2.consoleSearch")} />
             <ProgressBar />
             <div className="max-w-md">
               <ConsoleShell

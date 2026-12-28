@@ -230,12 +230,6 @@ describe("Kbd passive keycap contract", () => {
 
     rerender(<Kbd as="kbd">⌘</Kbd>);
     expect(container.firstElementChild?.tagName).toBe("KBD");
-
-    rerender(<Kbd bare>Ctrl</Kbd>);
-    const bare = container.firstElementChild as HTMLElement;
-    expect(bare.className).not.toContain("shadow-keycap");
-    expect(bare.className).not.toContain("bg-surface");
-    expect(bare.className).not.toContain("border");
   });
 
   it("keeps text-ink-2 on bg-surface legend contrast well above 4.5 on every tier", () => {
@@ -245,14 +239,19 @@ describe("Kbd passive keycap contract", () => {
     }
   });
 
-  it("KbdDemo mounts standalone non-bare keycaps as well as bare combos", () => {
+  it("KbdDemo mounts every key with the unified keycap shell (standalone and Hotkey combos alike)", () => {
     const { container } = renderWithProviders(<KbdDemo />);
     const standalone = container.querySelector("[data-kbd-standalone]") as HTMLElement;
     expect(standalone).not.toBeNull();
     const caps = [...standalone.querySelectorAll("span, kbd")];
     expect(caps.length).toBeGreaterThanOrEqual(5);
     for (const cap of caps) expect(cap.className).toContain("shadow-keycap");
-    expect(container.querySelectorAll(".font-mono [class*='text-ink-2']").length).toBeGreaterThan(0);
+    // Combo rows also render full keycaps (no bare shell-less keys inside a frame)
+    const allCaps = container.querySelectorAll(
+      "[data-doc-playground] .font-mono.rounded-field, .font-mono.shadow-keycap",
+    );
+    expect(allCaps.length).toBeGreaterThanOrEqual(5);
+    for (const cap of allCaps) expect(cap.className).toContain("shadow-keycap");
   });
 });
 

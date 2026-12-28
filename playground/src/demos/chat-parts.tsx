@@ -1,4 +1,4 @@
-import { Avatar, Badge, Button, IconButton, Kbd, Textarea, useIsMac } from "@hezhijie0327/zjdesign";
+import { Avatar, Badge, Button, Hotkey, IconButton, Textarea } from "@hezhijie0327/zjdesign";
 import {
   Bubble,
   type ChatAttachment,
@@ -47,7 +47,6 @@ const SEED_LINES: ChatLine[] = [
 
 function ChatPartsShowcaseDemoContent() {
   const t = useDemoT();
-  const isMac = useIsMac();
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [sendKey, setSendKey] = useState<SendKeyBehavior>("enter-send");
@@ -259,7 +258,7 @@ function ChatPartsShowcaseDemoContent() {
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-ink-3">
                 <span>{t("demo.chat.partsComposerHint")}</span>
                 <span className="flex items-center gap-1.5">
-                  <Kbd>{sendKey === "enter-send" ? "Enter" : "Shift+Enter"}</Kbd>
+                  <Hotkey keys={sendKey === "enter-send" ? ["Enter"] : ["Shift", "Enter"]} />
                   <span>{t("demo.chat.partsSendHintTail")}</span>
                 </span>
               </div>
@@ -451,9 +450,7 @@ function ChatPartsShowcaseDemoContent() {
                       <ComposerShell
                         footer={
                           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line/60 pt-2.5">
-                            <span className={cn(META, "flex items-center gap-1.5")}>
-                              <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>+<Kbd>Enter</Kbd>
-                            </span>
+                            <Hotkey className={META} keys={["Ctrl", "Enter"]} />
                             <Button onClick={resetSession} variant="primary">
                               {t("demo.chat.partsNewChat")}
                             </Button>

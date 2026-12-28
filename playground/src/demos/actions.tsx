@@ -5,6 +5,7 @@ import {
   type ButtonVariant,
   CopyButton,
   Dropdown,
+  Hotkey,
   IconButton,
   type IconButtonDotTone,
   type IconButtonProps,
@@ -18,9 +19,8 @@ import {
   type SliderProps,
   Switch,
   toast,
-  useIsMac,
 } from "@hezhijie0327/zjdesign";
-import { CARD_TITLE, cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
+import { CARD_TITLE } from "@hezhijie0327/zjdesign/styles";
 import { Camera, Save, Search, Settings } from "lucide-react";
 import { Children, type ComponentType, Fragment, isValidElement, type ReactNode, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
@@ -960,7 +960,6 @@ export function SearchBoxDemo() {
 
 export function KbdDemo() {
   const { t } = useT();
-  const isMac = useIsMac();
   return (
     <DemoDoc
       data={kbdDocData}
@@ -979,24 +978,8 @@ export function KbdDemo() {
           </DemoRow>
           <DemoRow label={t("demo.actions.kbdCombos")}>
             <div className="flex flex-wrap items-center gap-3">
-              <span className={cn(MONO_CHIP, "gap-1.5")}>
-                <Kbd bare>{isMac ? "⌘" : "Ctrl"}</Kbd>
-                <span aria-hidden="true" className="text-ink-3/60">
-                  +
-                </span>
-                <Kbd bare>K</Kbd>
-              </span>
-              <span className={cn(MONO_CHIP, "gap-1.5")}>
-                <Kbd bare>{isMac ? "⌘" : "Ctrl"}</Kbd>
-                <span aria-hidden="true" className="text-ink-3/60">
-                  +
-                </span>
-                <Kbd bare>{isMac ? "⇧" : "Shift"}</Kbd>
-                <span aria-hidden="true" className="text-ink-3/60">
-                  +
-                </span>
-                <Kbd bare>P</Kbd>
-              </span>
+              <Hotkey keys={["Ctrl", "K"]} />
+              <Hotkey keys={["Ctrl", "Shift", "P"]} />
               <span className="text-sm text-ink-2">{t("label.keybinds")}</span>
             </div>
           </DemoRow>

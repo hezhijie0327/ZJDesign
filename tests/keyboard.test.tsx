@@ -77,6 +77,40 @@ describe("VirtualKeyboard", () => {
     expect(onReport).toHaveBeenCalledWith([0, 0, 0, 0, 0, 0, 0, 0]);
   });
 
+  it("desktop Windows uses MX Keys sync (lowercase letters, left-center words, dual modifier legends with Win icon first)", () => {
+    render(<VirtualKeyboard isMac={false} onReport={vi.fn()} />);
+    const win = screen.getByRole("button", { name: "Win" });
+    expect(win.querySelector("svg")).not.toBeNull();
+    expect(win.textContent).toContain("opt");
+    for (const shift of screen.getAllByRole("button", { name: "Shift" })) {
+      expect(shift.textContent).toBe("shift");
+      expect(shift.querySelector("svg")).toBeNull();
+    }
+    expect(screen.getByRole("button", { name: "Backspace" }).textContent).toBe("backspace");
+    for (const enter of screen.getAllByRole("button", { name: "Enter" })) {
+      expect(enter.textContent).toBe("enter");
+    }
+    for (const ctrl of screen.getAllByRole("button", { name: "Ctrl" })) expect(ctrl.textContent).toContain("ctrl");
+    for (const alt of screen.getAllByRole("button", { name: "Alt" })) expect(alt.textContent).toContain("alt");
+    const q = screen.getByRole("button", { name: "q" });
+    expect(q.textContent).toBe("Q");
+    expect(q.getAttribute("aria-label")).toBe("q");
+  });
+
+  it("desktop Mac uses MX Keys dual modifier legends with Mac piece first and lowercase left-center letters/words", () => {
+    render(<VirtualKeyboard isMac onReport={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Ctrl" }).textContent).toBe("ctrl");
+    for (const btn of screen.getAllByRole("button", { name: "⌥ Opt" })) {
+      expect(btn.textContent).toContain("opt");
+      expect(btn.querySelector("svg")).not.toBeNull();
+    }
+    for (const btn of screen.getAllByRole("button", { name: "⌘ Cmd" })) expect(btn.textContent).toContain("cmd");
+    for (const shift of screen.getAllByRole("button", { name: "Shift" })) expect(shift.textContent).toBe("shift");
+    expect(screen.getByRole("button", { name: "Backspace" }).textContent).toBe("backspace");
+    for (const enter of screen.getAllByRole("button", { name: "Enter" })) expect(enter.textContent).toBe("enter");
+    expect(screen.getByRole("button", { name: "q" }).textContent).toBe("Q");
+  });
+
   it("uses the provided labels for the title and close affordance", () => {
     render(<VirtualKeyboard onReport={vi.fn()} labels={{ title: "Clavier", close: "Fermer" }} onClose={vi.fn()} />);
     expect(screen.getByRole("group", { name: "Clavier" })).toBeTruthy();

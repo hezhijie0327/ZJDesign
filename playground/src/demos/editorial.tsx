@@ -3,14 +3,13 @@ import {
   BackLink,
   Button,
   CommandPalette,
-  Kbd,
+  Hotkey,
   LockScreen,
   NotFound,
   PostList,
   SiteNav,
   TagList,
   toast,
-  useIsMac,
   ViewAllLink,
 } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
@@ -230,7 +229,6 @@ const PALETTE_ITEMS = [
 
 export function CommandPaletteDemo() {
   const { t } = useT();
-  const isMac = useIsMac();
   const [open, setOpen] = useState(false);
 
   return (
@@ -243,9 +241,7 @@ export function CommandPaletteDemo() {
               <Search aria-hidden="true" className="size-4" />
               {t("demo.editorial.openPalette")}
             </Button>
-            <span className="flex items-center gap-1.5 text-xs text-ink-3">
-              <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>+<Kbd>K</Kbd>
-            </span>
+            <Hotkey keys={["Ctrl", "K"]} />
           </div>
           <CommandPalette
             items={PALETTE_ITEMS}

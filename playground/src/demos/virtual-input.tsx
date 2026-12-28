@@ -28,6 +28,9 @@ export function VirtualKeyboardDemo() {
   const { t } = useT();
   const [variant, setVariant] = useState<"full" | "compact" | "numpad">("full");
   const [mobilePreview, setMobilePreview] = useState(false);
+  const hostIsMac = useIsMac();
+  const [osOverride, setOsOverride] = useState<boolean | null>(null);
+  const isMac = osOverride ?? hostIsMac;
   const [lastReport, setLastReport] = useState<string>("—");
   // Controlled position MUST own state + onPositionChange so VirtualKeyboard's
   // mount/resize clamping can actually pull the window back into narrow viewports.
@@ -54,6 +57,15 @@ export function VirtualKeyboardDemo() {
                 { value: "numpad", label: t("demo.virtualInput.variantNumpad") },
               ]}
             />
+            <Segmented
+              label={t("demo.virtualInput.targetOs")}
+              value={isMac ? "macos" : "windows"}
+              onChange={(v) => setOsOverride(v === "macos")}
+              options={[
+                { value: "macos", label: "macOS" },
+                { value: "windows", label: "Windows" },
+              ]}
+            />
             <Switch checked={mobilePreview} label={t("demo.virtualInput.mobilePreview")} onChange={setMobilePreview} />
             <span aria-hidden="true" className={cn(MONO_CHIP, "border-line/80 text-ink-2")}>
               {lastReport}
@@ -63,6 +75,7 @@ export function VirtualKeyboardDemo() {
               the demo never covers its own description */}
           <div aria-hidden="true" className="h-[380px]" />
           <VirtualKeyboard
+            isMac={isMac}
             mobile={mobilePreview || undefined}
             onPositionChange={setPosition}
             position={position}
@@ -179,7 +192,9 @@ function LayoutRows({ rows, board, variant }: { rows: VKey[][]; board: KeycapBoa
 
 export function KeyboardLayoutsDemo() {
   const { t } = useT();
-  const isMac = useIsMac();
+  const hostIsMac = useIsMac();
+  const [osOverride, setOsOverride] = useState<boolean | null>(null);
+  const isMac = osOverride ?? hostIsMac;
   const board: KeycapBoard = {
     isMac,
     isMobile: false,
@@ -189,9 +204,21 @@ export function KeyboardLayoutsDemo() {
     onPress: () => {},
     onRelease: () => {},
   };
+  const mobileBoard: KeycapBoard = { ...board, isMobile: true };
   return (
     <DemoCard className="overflow-x-auto">
       <div className="space-y-4">
+        <DemoRow label={t("demo.virtualInput.targetOs")}>
+          <Segmented
+            label={t("demo.virtualInput.targetOs")}
+            value={isMac ? "macos" : "windows"}
+            onChange={(v) => setOsOverride(v === "macos")}
+            options={[
+              { value: "macos", label: "macOS" },
+              { value: "windows", label: "Windows" },
+            ]}
+          />
+        </DemoRow>
         <DemoRow label={t("demo.virtualInput.rowsLabel")}>
           <LayoutRows variant="desktop" rows={ROWS} board={board} />
         </DemoRow>
@@ -199,19 +226,19 @@ export function KeyboardLayoutsDemo() {
           <LayoutRows variant="mobile" rows={NUMPAD} board={board} />
         </DemoRow>
         <DemoRow label="MOBILE_BASE">
-          <LayoutRows variant="mobile" rows={MOBILE_BASE} board={board} />
+          <LayoutRows variant="mobile" rows={MOBILE_BASE} board={mobileBoard} />
         </DemoRow>
         <DemoRow label="MOBILE_NUM + MOBILE_SYM">
           <div className="grid gap-4 sm:grid-cols-2">
-            <LayoutRows variant="mobile" rows={MOBILE_NUM} board={board} />
-            <LayoutRows variant="mobile" rows={MOBILE_SYM} board={board} />
+            <LayoutRows variant="mobile" rows={MOBILE_NUM} board={mobileBoard} />
+            <LayoutRows variant="mobile" rows={MOBILE_SYM} board={mobileBoard} />
           </div>
         </DemoRow>
         <DemoRow label="MOBILE_FN">
-          <LayoutRows variant="mobile" rows={MOBILE_FN} board={board} />
+          <LayoutRows variant="mobile" rows={MOBILE_FN} board={mobileBoard} />
         </DemoRow>
         <DemoRow label="MOBILE_PAD">
-          <LayoutRows variant="mobile" rows={MOBILE_PAD} board={board} />
+          <LayoutRows variant="mobile" rows={MOBILE_PAD} board={mobileBoard} />
         </DemoRow>
       </div>
     </DemoCard>

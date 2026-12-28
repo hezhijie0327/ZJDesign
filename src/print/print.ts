@@ -17,12 +17,36 @@
  * travels / projects / deck).
  */
 
+import { X } from "lucide-react";
+import { createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { Hotkey } from "../elements/Hotkey/Hotkey.tsx";
 import { escapeHtml } from "../lib/escapeHtml.ts";
+import { unmountRootAsync } from "../lib/unmountRoot.ts";
 import { mermaidThemeVariablesForTier, resolveMermaidFontFamily, withMermaidTheme } from "../markdown/mermaidEngine.ts";
 import { finishMermaidSvg } from "../markdown/mermaidFinish.ts";
 
-const CLOSE_ICON_SVG =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+/** Write hint text into the preview hint node, expanding each `{shortcut}`
+ *  placeholder into `<Hotkey keys={["Ctrl", "P"]} />` (Hotkey maps Ctrl → ⌘ on
+ *  Apple platforms via its own useIsMac — zero platform logic here). Each combo
+ *  mounts into its own inline `<span>` slot pushed onto `islands` for async-safe
+ *  teardown; surrounding text is appended as Text nodes so custom host hints
+ *  never inject HTML. Runs at click time: live, never an SSR hydration mismatch. */
+function writePrintHint(hintEl: HTMLElement, hint: string, islands: Array<{ host: HTMLElement; root: Root }>): void {
+  const parts = hint.split("{shortcut}");
+  parts.forEach((part, i) => {
+    if (i > 0) {
+      const slot = document.createElement("span");
+      slot.style.display = "inline-flex";
+      slot.style.verticalAlign = "middle";
+      hintEl.appendChild(slot);
+      const root = createRoot(slot);
+      islands.push({ host: slot, root });
+      root.render(createElement(Hotkey, { keys: ["Ctrl", "P"] }));
+    }
+    if (part) hintEl.appendChild(document.createTextNode(part));
+  });
+}
 
 export interface PrintSource {
   n: number;
@@ -243,6 +267,7 @@ export function printDocument(options: PrintOptions): () => void {
   };
 
   let cancelled = false;
+  const islands: Array<{ host: HTMLElement; root: Root }> = [];
   const timers: number[] = [];
   // THE PAPER IS THE VIEW: embedded browsers cannot open the print
   // dialog -- the observed webview shapes are a silent no-op AND a
@@ -263,6 +288,10 @@ export function printDocument(options: PrintOptions): () => void {
     });
     window.removeEventListener("afterprint", onAfterPrint);
     window.removeEventListener("keydown", onPreviewKey);
+    for (const island of islands.splice(0)) {
+      island.host.remove();
+      unmountRootAsync(island.root);
+    }
     root.remove();
     document.body.classList.remove("zjs-print-view");
     document.title = prevTitle;
@@ -286,17 +315,25 @@ export function printDocument(options: PrintOptions): () => void {
     chip.className = "zjs-print-close zjs-print-hide";
     chip.setAttribute("aria-label", closeLabel);
     chip.title = closeLabel;
-    chip.innerHTML = CLOSE_ICON_SVG;
     chip.setAttribute("data-zjs-print-close", "");
     chip.addEventListener("click", () => {
       teardown();
     });
+    // Real lucide icon component mounted on its own child node (never reuse
+    // chip itself as the React container so the native button stays plain DOM)
+    const iconEl = document.createElement("span");
+    iconEl.style.display = "inline-flex";
+    iconEl.style.pointerEvents = "none";
+    chip.appendChild(iconEl);
     root.appendChild(chip);
+    const reactRoot = createRoot(iconEl);
+    islands.push({ host: iconEl, root: reactRoot });
+    reactRoot.render(createElement(X, { "aria-hidden": "true", size: 16 }));
     if (hint) {
       const hintEl = document.createElement("div");
       hintEl.className = "zjs-print-hint zjs-print-hide";
-      hintEl.textContent = hint;
       root.appendChild(hintEl);
+      writePrintHint(hintEl, hint, islands);
     }
     window.addEventListener("keydown", onPreviewKey);
   };

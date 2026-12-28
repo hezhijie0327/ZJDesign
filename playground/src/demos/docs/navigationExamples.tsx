@@ -620,7 +620,7 @@ export function HotkeyProseHints() {
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-ink-2">
       <span className="inline-flex flex-wrap items-center gap-2">
-        Open palette <Hotkey keys={["⌘", "K"]} />
+        Open palette <Hotkey keys={["Ctrl", "K"]} />
       </span>
       <span className="inline-flex flex-wrap items-center gap-2">
         Command search <Hotkey keys={["Ctrl", "Shift", "P"]} />
@@ -632,7 +632,7 @@ export function HotkeyProseHints() {
     specimen: (
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-ink-2">
         <span className="inline-flex flex-wrap items-center gap-2">
-          Open palette <Hotkey keys={["⌘", "K"]} />
+          Open palette <Hotkey keys={["Ctrl", "K"]} />
         </span>
         <span className="inline-flex flex-wrap items-center gap-2">
           Command search <Hotkey keys={["Ctrl", "Shift", "P"]} />

@@ -91,6 +91,7 @@ export const zhControls = {
   "demo.virtualInput.mobilePreview": "移动端预览",
   "demo.virtualInput.capsOn": "大写锁定开",
   "demo.virtualInput.macLegends": "Mac 键刻",
+  "demo.virtualInput.targetOs": "目标系统布局",
   "demo.virtualInput.boardState": "板状态",
   "demo.virtualInput.rowsLabel": "ROWS——桌面 104 键簇（只读）",
   "demo.virtualInput.stateRow": "状态",

@@ -281,36 +281,32 @@ export const zhDocsA = {
     "在正文、菜单或命令标签中展示按键与快捷键提示时使用 Kbd。它是纯展示、非交互的小胶囊——不要把点击动作挂在它上面（可点击动作请用 Button 或菜单项）。",
   "demo.docsA.kbdVarSpan": "默认元素：内联 <span>——放在按钮、菜单行与标题内都安全，不强制使用语义 <kbd> 标签。",
   "demo.docsA.kbdVarKbd": '通过 as="kbd" 输出语义 <kbd> 元素，视觉配方完全一致——文档正文描述真实键盘输入时优先使用。',
-  "demo.docsA.kbdVarBare":
-    "去掉键帽外壳，只保留 font-mono text-xs text-ink-2——放在共享组合键外框（如 MONO_CHIP）里，让整个组合键共用一个框。",
-  "demo.docsA.kbdPropChildren": "渲染在 span/kbd 元素内的按键符号或文字。",
-  "demo.docsA.kbdPropBare":
-    "为 true 时完全跳过 MONO_CHIP、rounded-field 与 shadow-keycap，仅保留 font-mono text-xs text-ink-2。",
+  "demo.docsA.kbdPropChildren": "渲染在 span/kbd 元素内的按键符号或文字（每个物理按键一个 Kbd）。",
   "demo.docsA.kbdPropAs": '渲染的标签名："span"（默认）或语义 "kbd"——两者类名与样式完全相同。',
-  "demo.docsA.kbdPropClass": "在 shell/bare 类之后通过 cn() 合并——可干净地覆盖内边距、颜色或阴影工具类。",
+  "demo.docsA.kbdPropClass": "在键帽类之后通过 cn() 合并——可干净地覆盖内边距、颜色或阴影工具类。",
   "demo.docsA.kbdInhProps":
-    "KbdProps 是封闭的精简接口（{ children, className?, bare?, as? }）——不继承 HTMLAttributes：onClick、style、title、id 与 aria-* 都会被 TypeScript 拒绝（需要布局属性时请外包一层 span）。",
+    "KbdProps 是封闭的精简接口（{ children, className?, as? }）——不继承 HTMLAttributes：onClick、style、title、id 与 aria-* 都会被 TypeScript 拒绝（需要布局属性时请外包一层 span）。",
   "demo.docsA.kbdInhKeycap":
-    "非 bare 配方组合 MONO_CHIP（描边、font-mono、text-xs、text-ink-2）与 rounded-field bg-surface px-1.5 shadow-keycap：cn() 将语义圆角 rounded-field 覆盖 CHIP 的 rounded-full、px-1.5 覆盖 px-2.5，使外观是方角键帽而非圆形胶囊。",
+    "键帽配方固定组合 MONO_CHIP（描边、font-mono、text-xs、text-ink-2）与 rounded-field bg-surface px-1.5 shadow-keycap：cn() 将语义圆角 rounded-field 覆盖 CHIP 的 rounded-full、px-1.5 覆盖 px-2.5，使外观是方角键帽而非圆形胶囊。",
   "demo.docsA.kbdInhClose":
     "Kbd 是 src/atoms 内受许可的轻量 HTML 封装之一——精简是刻意设计。不要把 Kbd 套进 Kbd，也不要在它周围嵌套交互控件。",
   "demo.docsA.kbdBehShadow":
     "shadow-keycap 是 cn.ts shadow 组合里登记的令牌阴影档（shadow-card、shadow-pop、shadow-keycap、shadow-keycap-held 都能与 className 正确合并覆盖）。",
   "demo.docsA.kbdBehComboSeparators":
-    'Kbd 原样渲染 children，从不自动插入 "+"——组合键的分隔符由调用方提供（装饰性分隔符加 aria-hidden="true"，避免读屏在每个按键间朗读加号）。',
+    'Kbd 原样渲染 children，从不自动插入 "+"；组合快捷键统一用 Hotkey（或相邻 <Kbd> 键帽）以间距分隔，不在键帽之间加 "+"，也不把 "Shift+Enter" 这类组合塞进一个键帽。',
   "demo.docsA.kbdBehSemantic":
     'as="kbd" 只改变 DOM 标签语义（<kbd> 表示用户键盘输入），CSS 类保持不变，因此同一行混用 span 与 kbd 不会造成基线错位。',
   "demo.docsA.kbdMatSummary":
     "键帽使用不透明纸面（bg-surface + border-line）配实体底部键影（shadow-keycap）——实心小键帽，不用半透明玻璃。",
   "demo.docsA.kbdMatMono":
     "MONO_CHIP 提供 font-mono text-xs、border-line 与 rounded-full 基础，Kbd 再用 rounded-field、bg-surface、px-1.5 与 shadow-keycap 收窄成键帽。",
-  "demo.docsA.kbdMatBare": "bare 模式只保留等宽字号与 ink-2 颜色，使其安静嵌入单个外层 MONO_CHIP 组合框内。",
   "demo.docsA.kbdMatNote":
     "MONO_CHIP 由 @hezhijie0327/zjdesign/styles 导出；shadow-keycap 与 rounded-field 是在 cn.ts 登记的令牌工具类。",
   "demo.docsA.kbdExSeqTitle": "正文中的语义 kbd 按键序列",
-  "demo.docsA.kbdExSeqWhy": 'as="kbd" 赋予真实键盘输入正确的语义标签，分隔符号作为普通文本放在各键帽之外。',
-  "demo.docsA.kbdExComboTitle": "共享外框内的 bare 按键",
-  "demo.docsA.kbdExComboWhy": "bare 去掉单键边框，让 Ctrl+K 与 ⌘+Shift+P 读作一个整体组合键帽而非三个独立胶囊。",
+  "demo.docsA.kbdExSeqWhy": 'as="kbd" 赋予真实键盘输入正确的语义标签，各物理按键各占一枚键帽。',
+  "demo.docsA.kbdExComboTitle": "Hotkey 并排组合键帽",
+  "demo.docsA.kbdExComboWhy":
+    "Hotkey 按平台 keys 数组把每个按键渲染为并排的独立 Kbd 键帽（仅间距分隔、无 + 号），按修饰键主键顺序依次排列。",
   "demo.docsA.kbdRelLabelKey": "设置项左侧标签配右侧快捷键组合的 LabelWithKey 组件。",
   "demo.docsA.kbdRelButton": "外观像按键但需要真正响应点击动作时改用 Button。",
   "demo.docsA.kbdRelTooltip": "配合 IconButton 工具提示展示快捷键提示的 Tooltip。",
@@ -1529,7 +1525,7 @@ export const zhDocsA = {
   "demo.docsA.conInhPageSkeleton":
     '本页配套的 PageSkeleton 仅接受 className，渲染固定骨架结构（外层带 aria-busy="true"：眉题/标题骨架、4 个指标格子与 h-64 面板骨架）——几何尺寸与加载后的指标+面板布局对齐，用于零跳动骨架切换。',
   "demo.docsA.conInhLabelKey":
-    "配套 LabelWithKey 接收 { label, keys, className? }——左侧为标签文字，右侧用 Kbd 渲染按键并以 aria-hidden 的 “+” 连接（重复键名自动按计数去重 key）。",
+    "配套 LabelWithKey 接收 { label, keys, className? }——左侧为标签文字，右侧复用 Hotkey 渲染并排的 Kbd 键帽（无 “+” 分隔，重复键名自动按计数去重 key）。",
   "demo.docsA.conBehFrameMeasure":
     "外层容器使用 FRAME 片段（mx-auto w-full max-w-[var(--frame-measure)] px-4）加 flex gap-8 py-8——自身按框架宽度令牌居中限宽，不会无界拉伸。",
   "demo.docsA.conBehStickyRail":
@@ -1948,7 +1944,7 @@ export const zhDocsA = {
   "demo.docsA.dashBehUnitFont":
     "StatTile 的 unit 节点会把字体从数值行切回 font-sans text-xs 常规体弱色并加 ms-1 间距——单位请传 unit 属性（如 ms、tokens）而不是拼进 value 字符串，以保持统一字重搭配。",
   "demo.docsA.dashBehLabelWithKey":
-    "LabelWithKey 左侧是标签文字，右侧是一排 <Kbd> 键帽并以 aria-hidden 的 + 分隔——keys 数组里重复的键名会按出现次数生成唯一 key，不会触发 React 重复 key 警告。",
+    "LabelWithKey 左侧是标签文字，右侧是一排通过 Hotkey 渲染、并排排列的 <Kbd> 键帽（间距分隔、无 + 符号）——keys 数组里重复的键名会按出现次数生成唯一 key，不会触发 React 重复 key 警告。",
   "demo.docsA.dashBehCardFlat":
     "CARD_FLAT 是扁平纸面片段（圆角描边 bg-surface，不带卡片阴影或纸面光学层）——仪表盘设置面板叠在页面底色上不会互相争夺层级阴影。",
   "demo.docsA.dashBehNoCodeInsideCards":

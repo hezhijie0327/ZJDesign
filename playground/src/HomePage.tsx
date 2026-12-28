@@ -7,10 +7,10 @@ import {
   Features,
   GridBackground,
   Hero,
+  Hotkey,
   IconButton,
   InstallAppButton,
   InstallBanner,
-  Kbd,
   LogoMarquee,
   Meter,
   PingDot,
@@ -26,7 +26,7 @@ import {
   ViewAllLink,
 } from "@hezhijie0327/zjdesign";
 import { FamilyMark, type FamilyMarkKey, Wordmark } from "@hezhijie0327/zjdesign/brand";
-import { jumpToSection, useIsMac } from "@hezhijie0327/zjdesign/hooks";
+import { jumpToSection } from "@hezhijie0327/zjdesign/hooks";
 import { LocaleProvider, useZjT, ZJ_EN, type ZjLocale } from "@hezhijie0327/zjdesign/i18n";
 import { StoryBar } from "@hezhijie0327/zjdesign/layout";
 import { PaperSheet } from "@hezhijie0327/zjdesign/paper";
@@ -419,7 +419,6 @@ function FeaturedWorkGrid() {
 
 export function HomePage({ onOpenSearch }: HomePageProps) {
   const { t, lang } = useT();
-  const isMac = useIsMac();
   const heroRef = useRef<HTMLDivElement>(null);
   const [lift, setLift] = useState(0);
   const [material, setMaterial] = useState<"paper" | "glass" | "ink">("paper");
@@ -549,8 +548,7 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
                   <Search aria-hidden="true" className="size-4" />
                   {t("landing.ctaSearch")}
                   <span aria-hidden="true" className="hidden items-center gap-1 pointer-fine:inline-flex">
-                    <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
-                    <Kbd>K</Kbd>
+                    <Hotkey keys={["Ctrl", "K"]} />
                   </span>
                 </Button>
               </>

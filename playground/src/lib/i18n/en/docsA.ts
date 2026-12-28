@@ -304,41 +304,35 @@ export const enDocsA = {
     "Default element: inline <span> — safe inside buttons, menu rows and headings where a <kbd> tag is not required.",
   "demo.docsA.kbdVarKbd":
     'Semantic <kbd> element via as="kbd" with the exact same visual recipe — preferred for literal keyboard input in documentation prose.',
-  "demo.docsA.kbdVarBare":
-    "Drops the keycap shell down to font-mono text-xs text-ink-2 — use inside a shared combo frame (like MONO_CHIP) where one box holds the whole chord.",
-  "demo.docsA.kbdPropChildren": "Key glyph or label text to render inside the span/kbd element.",
-  "demo.docsA.kbdPropBare":
-    "When true skips MONO_CHIP, rounded-field and shadow-keycap classes entirely, applying only font-mono text-xs text-ink-2.",
+  "demo.docsA.kbdPropChildren":
+    "Key glyph or label text to render inside the span/kbd element (one Kbd per physical key).",
   "demo.docsA.kbdPropAs":
     'Rendered tag name: "span" (default) or semantic "kbd" — classes and styling are identical between the two.',
   "demo.docsA.kbdPropClass":
-    "Merged via cn() after the shell/bare classes — overrides spacing, color or shadow utilities cleanly.",
+    "Merged via cn() after the keycap classes — overrides spacing, color or shadow utilities cleanly.",
   "demo.docsA.kbdInhProps":
-    "KbdProps is a small closed interface ({ children, className?, bare?, as? }) — it does NOT extend HTMLAttributes: onClick, style, title, id and aria-* props are rejected by TypeScript (wrap in a span if you need layout attributes).",
+    "KbdProps is a small closed interface ({ children, className?, as? }) — it does NOT extend HTMLAttributes: onClick, style, title, id and aria-* props are rejected by TypeScript (wrap in a span if you need layout attributes).",
   "demo.docsA.kbdInhKeycap":
-    "Non-bare recipe composes MONO_CHIP (border, font-mono, text-xs, text-ink-2) with rounded-field bg-surface px-1.5 shadow-keycap: cn() merges semantic rounded-field over CHIP rounded-full and px-1.5 over px-2.5 so it reads as a keycap, not a round chip.",
+    "The fixed keycap recipe composes MONO_CHIP (border, font-mono, text-xs, text-ink-2) with rounded-field bg-surface px-1.5 shadow-keycap: cn() merges semantic rounded-field over CHIP rounded-full and px-1.5 over px-2.5 so it reads as a keycap, not a round chip.",
   "demo.docsA.kbdInhClose":
     "Kbd is one of the approved raw HTML wrappers inside src/atoms — its simplicity is intentional. Never put Kbd inside Kbd and avoid nesting interactive elements around it.",
   "demo.docsA.kbdBehShadow":
     "shadow-keycap is a registered token shadow tier in cn.ts shadow group (shadow-card, shadow-pop, shadow-keycap, shadow-keycap-held all merge cleanly with className overrides).",
   "demo.docsA.kbdBehComboSeparators":
-    'Kbd renders children verbatim and never inserts "+" between keys — multi-key chords supply their own separator spans (mark decorative separators aria-hidden="true" so screen readers do not announce plus signs between every key).',
+    'Kbd renders children verbatim and never inserts "+" — render shortcut combos via Hotkey (or adjacent <Kbd> keycaps) separated by spacing alone, never "+" signs and never a whole chord like "Shift+Enter" packed into one cap.',
   "demo.docsA.kbdBehSemantic":
     'Choosing as="kbd" changes only the DOM tag for HTML semantics (<kbd> denotes user keyboard input); CSS classes stay identical so mixing span and kbd on one row never misaligns baselines.',
   "demo.docsA.kbdMatSummary":
     "Keycaps sit on opaque paper (bg-surface + border-line) with a physical bottom key shadow (shadow-keycap) — solid mini keycaps, not translucent glass.",
   "demo.docsA.kbdMatMono":
     "MONO_CHIP base supplies font-mono text-xs, border-line and rounded-full, which Kbd then narrows with rounded-field, bg-surface, px-1.5 and shadow-keycap.",
-  "demo.docsA.kbdMatBare":
-    "Bare mode keeps only mono type and ink-2 color so it sits quietly inside a single outer MONO_CHIP frame.",
   "demo.docsA.kbdMatNote":
     "MONO_CHIP is exported from @hezhijie0327/zjdesign/styles; shadow-keycap and rounded-field are token-backed utilities registered in cn.ts.",
   "demo.docsA.kbdExSeqTitle": "Semantic kbd sequence in prose",
-  "demo.docsA.kbdExSeqWhy":
-    'as="kbd" marks real user input semantically while inline separators stay plain text outside each keycap.',
-  "demo.docsA.kbdExComboTitle": "Bare keys inside one combo frame",
+  "demo.docsA.kbdExSeqWhy": 'as="kbd" marks real user input semantically, with each physical key in its own keycap.',
+  "demo.docsA.kbdExComboTitle": "Adjacent combo keycaps via Hotkey",
   "demo.docsA.kbdExComboWhy":
-    "bare removes per-key borders so Ctrl+K and ⌘+Shift+P read as single keycaps with inner labels rather than separate pills.",
+    'Hotkey renders every key in the platform keys array as its own adjacent Kbd keycap (separated by gap alone, never "+"), modifier first.',
   "demo.docsA.kbdRelLabelKey": "Label with right-aligned shortcut keycap pair for settings rows.",
   "demo.docsA.kbdRelButton": "Clickable action control when a key-looking element must actually trigger an action.",
   "demo.docsA.kbdRelTooltip": "Pair keyboard shortcut hints with tooltip content on icon-only toolbar buttons.",
@@ -1694,7 +1688,7 @@ export const enDocsA = {
   "demo.docsA.conInhPageSkeleton":
     'Companion PageSkeleton on this page takes only className and renders a fixed-shape skeleton scaffold (eyebrow + title ghost lines, 4 stat cells on grid-cols-2 sm:grid-cols-4, and a CARD_FLAT h-64 panel ghost) wrapped in a div with aria-busy="true" — its geometry is designed to swap into loaded stat/panel layouts with minimal jump.',
   "demo.docsA.conInhLabelKey":
-    'Companion LabelWithKey takes { label, keys, className? } — label in text-sm font-medium text-ink on the left, keys rendered as <Kbd> separated by aria-hidden "+" signs on the right (duplicate key names handled via counted keys).',
+    'Companion LabelWithKey takes { label, keys, className? } — label in text-sm font-medium text-ink on the left, and a shared Hotkey row of adjacent <Kbd> keycaps on the right (no "+" separators; duplicate key names handled via counted keys).',
   "demo.docsA.conBehFrameMeasure":
     "Outer container uses FRAME fragment (mx-auto w-full max-w-[var(--frame-measure)] px-4) plus flex gap-8 py-8 — it centers itself to the family frame measure token rather than filling an unlimited ultra-wide row.",
   "demo.docsA.conBehStickyRail":
@@ -2178,7 +2172,7 @@ export const enDocsA = {
   "demo.docsA.dashBehUnitFont":
     'StatTile unit span resets typography from the value line to font-sans text-xs font-normal text-ink-3 with ms-1 spacing — put units in unit prop (e.g. "ms", "tokens") rather than concatenating into value string so font pairing stays consistent.',
   "demo.docsA.dashBehLabelWithKey":
-    'LabelWithKey renders left label (text-sm font-medium text-ink) and right flex row of <Kbd> chips separated by aria-hidden "+" — duplicate keys in keys array (e.g. ["Ctrl", "Ctrl"]) get counted keys so React never warns on duplicate keys.',
+    'LabelWithKey renders left label (text-sm font-medium text-ink) and a right Hotkey row of adjacent <Kbd> caps separated by gap alone (no "+" signs) — duplicate keys in keys array (e.g. ["Ctrl", "Ctrl"]) get counted keys so React never warns on duplicate keys.',
   "demo.docsA.dashBehCardFlat":
     "CARD_FLAT fragment is flat paper (rounded-card border border-line bg-surface, no shadow-card / paper-optics) — dashboard setting panels stack cleanly on page bg without competing card elevation.",
   "demo.docsA.dashBehNoCodeInsideCards":

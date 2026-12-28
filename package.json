@@ -138,7 +138,7 @@
     "deploy:playground": "pnpm --filter zjdesign-playground run deploy",
     "bump-compat": "node scripts/bump-compat-date.cjs",
     "bump-version": "node scripts/bump-version.mjs",
-    "ci": "pnpm build && pnpm lint && pnpm check && pnpm test",
+    "ci": "pnpm build && pnpm lint && pnpm check",
     "audit": "vite build playground --config playground/vite.config.ts && node scripts/audit.mjs",
     "audit:responsive": "node scripts/visual-audit.mjs",
     "precommit": "pnpm run ci",

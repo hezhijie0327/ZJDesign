@@ -12,7 +12,7 @@ export const zhSurfaces = {
   "print.button": "打印 / 存为 PDF",
   "print.close": "关闭预览",
   "print.hint":
-    "对话框未弹出？此预览即打印内容——用浏览器菜单的「打印」（⌘P / Ctrl+P）输出，或在系统浏览器中打开后再打印。",
+    "对话框未弹出？此预览即打印内容——用浏览器菜单的「打印」（{shortcut}）输出，或在系统浏览器中打开后再打印。",
 
   // Command palette
   "lock.eyebrow": "加密信件",
@@ -47,7 +47,7 @@ export const zhSurfaces = {
   "deck.fullscreen": "全屏放映",
   "deck.exitFullscreen": "退出全屏",
   "deck.print": "打印幻灯片（每页一页）",
-  "deck.printHint": "对话框没弹出？这份预览就是打印内容——用浏览器菜单的「打印」（⌘P / Ctrl+P）输出即可。",
+  "deck.printHint": "对话框没弹出？这份预览就是打印内容——用浏览器菜单的「打印」（{shortcut}）输出即可。",
 
   // Editorial list & navigation
   "post.locked": "加密文章",
