@@ -3,7 +3,6 @@ import { type ReactNode, useId, useRef, useState } from "react";
 
 import { Button } from "../../atoms/Button/Button.tsx";
 import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
-import { Kbd } from "../../atoms/Kbd/Kbd.tsx";
 import { Hotkey } from "../../elements/Hotkey/Hotkey.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
@@ -27,8 +26,9 @@ export interface SendButtonProps {
   /** split mode: a chevron rides the button and a menu toggles send-key behavior. */
   sendKey?: SendKeyBehavior;
   onSendKeyChange?: (behavior: SendKeyBehavior) => void;
-  /** Plain-text overrides for the send-key radio rows. Defaults render
-   *  platform-aware keycap chips (Hotkey maps Ctrl/Shift to ⌘/⇧ on Apple automatically). */
+  /** Plain-text labels for the send-key radio rows (accessible name).
+   *  Visual rows always render platform-aware keycap chips via Hotkey
+   *  (Ctrl/Shift map to ⌘/⇧ on Apple automatically). */
   sendKeyLabels?: { enterSend?: string; shiftEnterSend?: string; modEnterSend?: string };
   sendKeyStorageKey?: string;
   /** false renders a single round Send stamp without the chevron segment. */
@@ -140,20 +140,20 @@ export function SendButton({
   }
 
   const sendKeySuffix = t("chat.sendKey.suffix");
-  const options: Array<{ value: SendKeyBehavior; text: string; chips?: ReactNode }> = [
+  const options: Array<{ value: SendKeyBehavior; text: string; chips: ReactNode }> = [
     {
       value: "enter-send",
       text: sendKeyLabels?.enterSend ?? t("chat.sendKey.enter"),
-      chips: sendKeyLabels?.enterSend ? undefined : (
+      chips: (
         <>
-          <Kbd>Enter</Kbd> {sendKeySuffix}
+          <Hotkey keys={["Enter"]} /> {sendKeySuffix}
         </>
       ),
     },
     {
       value: "shift-enter-send",
       text: sendKeyLabels?.shiftEnterSend ?? t("chat.sendKey.shiftEnter"),
-      chips: sendKeyLabels?.shiftEnterSend ? undefined : (
+      chips: (
         <>
           <Hotkey keys={["Shift", "Enter"]} /> {sendKeySuffix}
         </>
@@ -162,7 +162,7 @@ export function SendButton({
     {
       value: "mod-enter-send",
       text: sendKeyLabels?.modEnterSend ?? t("chat.sendKey.cmdEnter"),
-      chips: sendKeyLabels?.modEnterSend ? undefined : (
+      chips: (
         <>
           <Hotkey keys={["Ctrl", "Enter"]} /> {sendKeySuffix}
         </>
@@ -215,7 +215,7 @@ export function SendButton({
         align="end"
         anchorRef={chevronRef}
         ariaLabel={t("chat.sendKey.title")}
-        className="w-52"
+        className="w-auto"
         id={menuId}
         items={options.map((option) => ({
           key: option.value,

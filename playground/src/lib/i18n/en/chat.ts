@@ -61,8 +61,6 @@ export const enChat = {
   "demo.chat.partsSendDisabledCap": "idle + disabled",
   "demo.chat.partsSendHintTail": "to send",
   "demo.chat.partsSendIdleCap": "idle (default)",
-  "demo.chat.partsSendKeyEnter": "Enter to send, Shift+Enter for newline",
-  "demo.chat.partsSendKeyShiftEnter": "Shift+Enter to send, Enter for newline",
   "demo.chat.partsSendMatrixLabel": "SendButton matrix — idle / disabled / busy stop / controlled shift-enter-send",
   "demo.chat.partsSendShiftCap": "controlled sendKey (starts shift-enter)",
   "demo.chat.partsSettings": "Settings (toggles sendKey)",

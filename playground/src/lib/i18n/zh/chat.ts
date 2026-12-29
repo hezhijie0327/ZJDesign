@@ -62,8 +62,6 @@ export const zhChat = {
   "demo.chat.partsSendDisabledCap": "空闲 + disabled",
   "demo.chat.partsSendHintTail": "发送",
   "demo.chat.partsSendIdleCap": "空闲（默认）",
-  "demo.chat.partsSendKeyEnter": "Enter 发送，Shift+Enter 换行",
-  "demo.chat.partsSendKeyShiftEnter": "Shift+Enter 发送，Enter 换行",
   "demo.chat.partsSendMatrixLabel": "SendButton 矩阵 — 空闲 / 禁用 / 忙碌停止 / 受控 Shift+Enter 发送",
   "demo.chat.partsSendShiftCap": "受控 sendKey（初始为 Shift+Enter）",
   "demo.chat.partsSettings": "设置（切换 sendKey）",

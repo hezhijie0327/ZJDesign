@@ -14,6 +14,7 @@ import {
   ComposerShell,
   LoadingDots,
   PromptStarters,
+  SendButton,
 } from "../src/chat/index.ts";
 
 const readFieldText = (el: Element | null): string =>
@@ -529,6 +530,16 @@ describe("Supporting chat primitives", () => {
     expect(onSend).toHaveBeenCalledTimes(1);
     fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter", shiftKey: true });
     expect(onSend).toHaveBeenCalledTimes(2);
+  });
+
+  it("SendButton send-key rows share keycap chips even when text labels are provided", () => {
+    render(
+      <SendButton onSend={() => {}} sendKeyLabels={{ enterSend: "Enter 发送", shiftEnterSend: "Shift+Enter 发送" }} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Enter key behavior" }));
+    const rows = screen.getAllByRole("menuitemradio");
+    expect(rows.map((row) => row.querySelectorAll(".shadow-keycap").length)).toEqual([1, 2, 2]);
+    expect(screen.getByRole("menuitemradio", { name: "Enter 发送" })).not.toBeNull();
   });
 });
 

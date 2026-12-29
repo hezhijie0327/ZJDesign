@@ -126,10 +126,6 @@ function ChatPartsShowcaseDemoContent() {
   };
 
   const sendLabels = { send: t("demo.chat.partsSend"), stop: t("demo.chat.partsStop") };
-  const sendKeyLabels = {
-    enterSend: t("demo.chat.partsSendKeyEnter"),
-    shiftEnterSend: t("demo.chat.partsSendKeyShiftEnter"),
-  };
 
   const iconDisc = (
     <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
@@ -232,7 +228,6 @@ function ChatPartsShowcaseDemoContent() {
                     onSendKeyChange={setSendKey}
                     onStop={stopStream}
                     sendKey={sendKey}
-                    sendKeyLabels={sendKeyLabels}
                   />
                 }
               >
@@ -341,24 +336,11 @@ function ChatPartsShowcaseDemoContent() {
               items={[
                 {
                   caption: t("demo.chat.partsSendIdleCap"),
-                  node: (
-                    <SendButton
-                      labels={sendLabels}
-                      sendKeyLabels={sendKeyLabels}
-                      sendKeyStorageKey="zj-demo-sendkey-idle"
-                    />
-                  ),
+                  node: <SendButton labels={sendLabels} sendKeyStorageKey="zj-demo-sendkey-idle" />,
                 },
                 {
                   caption: t("demo.chat.partsSendDisabledCap"),
-                  node: (
-                    <SendButton
-                      disabled
-                      labels={sendLabels}
-                      sendKeyLabels={sendKeyLabels}
-                      sendKeyStorageKey="zj-demo-sendkey-disabled"
-                    />
-                  ),
+                  node: <SendButton disabled labels={sendLabels} sendKeyStorageKey="zj-demo-sendkey-disabled" />,
                 },
                 {
                   caption: t("demo.chat.partsSendBusyCap"),
@@ -371,7 +353,6 @@ function ChatPartsShowcaseDemoContent() {
                       labels={sendLabels}
                       onSendKeyChange={setMatrixSendKey}
                       sendKey={matrixSendKey}
-                      sendKeyLabels={sendKeyLabels}
                       sendKeyStorageKey="zj-demo-sendkey-matrix"
                     />
                   ),

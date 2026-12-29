@@ -89,10 +89,12 @@ function depthIndent(depth: number): string | undefined {
 function MenuItemRow({
   item,
   depth,
+  iconColumn,
   onSelect,
 }: {
   item: ChatMenuItem;
   depth: number;
+  iconColumn: boolean;
   onSelect: (item: ChatMenuItem) => void;
 }) {
   const [subOpen, setSubOpen] = useState(false);
@@ -107,6 +109,7 @@ function MenuItemRow({
     return (
       <Button
         aria-checked={item.checked}
+        aria-label={item.label}
         className={cn(MENU_ROW, indent, "justify-between py-1.5")}
         disabled={item.disabled}
         onClick={() => item.onCheckedChange?.(!item.checked)}
@@ -115,9 +118,11 @@ function MenuItemRow({
         variant="bare"
       >
         <span className="flex min-w-0 items-center gap-2">
-          <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
-            {item.icon ?? null}
-          </span>
+          {iconColumn ? (
+            <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
+              {item.icon ?? null}
+            </span>
+          ) : null}
           <span className="truncate">{item.labelNode ?? item.label}</span>
         </span>
         <span
@@ -136,11 +141,13 @@ function MenuItemRow({
 
   const subItems = item.children ? resolveChatMenuItems(item.children) : [];
   if (subItems.length > 0) {
+    const childIconColumn = subItems.some((sub) => sub.icon != null);
     return (
       <div className="flex flex-col gap-0.5" role="none">
         <Button
           aria-expanded={subOpen}
           aria-haspopup="menu"
+          aria-label={item.label}
           className={cn(MENU_ROW, indent, item.danger && "text-danger hover:bg-danger-soft")}
           disabled={item.disabled}
           onClick={() => setSubOpen((prev) => !prev)}
@@ -148,9 +155,11 @@ function MenuItemRow({
           tabIndex={-1}
           variant="bare"
         >
-          <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
-            {item.icon ?? null}
-          </span>
+          {iconColumn ? (
+            <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
+              {item.icon ?? null}
+            </span>
+          ) : null}
           <span className="min-w-0 flex-1 truncate">{item.labelNode ?? item.label}</span>
           <ChevronRight
             aria-hidden="true"
@@ -160,7 +169,13 @@ function MenuItemRow({
         <Collapse open={subOpen} unmountAfterHide={false}>
           <div className="flex flex-col gap-0.5" role="menu">
             {subItems.map((sub) => (
-              <MenuItemRow depth={depth + 1} item={sub} key={sub.key} onSelect={onSelect} />
+              <MenuItemRow
+                depth={depth + 1}
+                iconColumn={childIconColumn}
+                item={sub}
+                key={sub.key}
+                onSelect={onSelect}
+              />
             ))}
           </div>
         </Collapse>
@@ -173,6 +188,7 @@ function MenuItemRow({
   return (
     <Button
       aria-checked={isRadio ? item.selected : undefined}
+      aria-label={item.label}
       className={cn(
         MENU_ROW,
         indent,
@@ -185,9 +201,11 @@ function MenuItemRow({
       tabIndex={-1}
       variant="bare"
     >
-      <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
-        {item.icon ?? null}
-      </span>
+      {iconColumn ? (
+        <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
+          {item.icon ?? null}
+        </span>
+      ) : null}
       <span className="min-w-0 flex-1 truncate text-start">{item.labelNode ?? item.label}</span>
       {isRadio ? (
         <Check aria-hidden="true" className={cn("size-3.5 shrink-0 text-accent", !item.selected && "invisible")} />
@@ -217,6 +235,7 @@ export function ChatMenu({
   closeOnSelect = true,
 }: ChatMenuProps) {
   const resolved = resolveChatMenuItems(items);
+  const hasIconColumn = resolved.some((item) => item.icon != null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const overlayPanel = useOverlayPanel();
 
@@ -269,7 +288,7 @@ export function ChatMenu({
         tabIndex={-1}
       >
         {resolved.map((item) => (
-          <MenuItemRow depth={0} item={item} key={item.key} onSelect={handleSelect} />
+          <MenuItemRow depth={0} iconColumn={hasIconColumn} item={item} key={item.key} onSelect={handleSelect} />
         ))}
       </div>
       {footer ? (
