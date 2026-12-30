@@ -801,7 +801,7 @@ export const enDocsB = {
   "demo.docsB.secVarRule":
     'variant="rule" (default): mono META index + bold serif title + flex-1 hairline bg-line running to the edge + optional META hint.',
   "demo.docsB.secVarPlain":
-    'variant="plain": ZJBlog list-page heading block — accent mono eyebrow, serif title, optional hidden-below-sm en EYEBROW, description and right hint/actions.',
+    'variant="plain": ZJBlog list-page heading block — accent mono eyebrow, serif title, optional en EYEBROW, description and right hint/actions.',
   "demo.docsB.secVarLevels":
     "level 2 (default) is a section heading; level 1 renders page-title type scale (bold 700) — use as to override the HTML tag independently while keeping level's visual recipe.",
   "demo.docsB.secPropTitle":
@@ -815,7 +815,7 @@ export const enDocsB = {
   "demo.docsB.secPropEyebrow":
     "Small mono index/eyebrow before the title — rendered with META in rule variant and with font-mono text-sm font-medium text-accent in plain variant.",
   "demo.docsB.secPropEn":
-    "Small English mono eyebrow rendered after the title with EYEBROW classes and hidden below sm: (pass empty/omit to hide).",
+    "Small English mono eyebrow rendered after the title with EYEBROW classes (pass empty/omit to hide).",
   "demo.docsB.secPropHint":
     "Right-side muted meta node (count or readout) rendered in META — sits after the hairline in rule and beside actions in plain.",
   "demo.docsB.secPropDesc":

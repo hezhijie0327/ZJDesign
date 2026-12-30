@@ -731,7 +731,7 @@ export const zhDocsB = {
   "demo.docsB.secVarRule":
     'variant="rule"（默认）：等宽 META 序号 + 粗衬线标题 + 通到右缘的 flex-1 bg-line 细线 + 可选 META 右侧提示。',
   "demo.docsB.secVarPlain":
-    'variant="plain"：ZJBlog 列表页标题块 —— 琥珀色等宽 eyebrow、衬线标题、sm 以下隐藏的 en 眉标、description 与右侧 hint/actions。',
+    'variant="plain"：ZJBlog 列表页标题块 —— 琥珀色等宽 eyebrow、衬线标题、可选 en 眉标、description 与右侧 hint/actions。',
   "demo.docsB.secVarLevels":
     "level 2（默认）是章节标题；level 1 用页级标题字号与 700 字重 —— 可用 as 独立覆盖 HTML 标签同时保留 level 的视觉样式。",
   "demo.docsB.secPropTitle":
@@ -742,7 +742,7 @@ export const zhDocsB = {
   "demo.docsB.secPropVariant": '"rule"（默认细线通边的展示节奏）或 "plain"（列表页标题块）。决定哪些插槽真正被渲染。',
   "demo.docsB.secPropEyebrow":
     "标题前的小等宽序号/眉标 —— rule 变体用 META 样式，plain 变体用 font-mono text-sm font-medium text-accent 琥珀色。",
-  "demo.docsB.secPropEn": "标题后方的小号英文等宽眉标，使用 EYEBROW 类且在 sm 以下隐藏（传空或省略即不显示）。",
+  "demo.docsB.secPropEn": "标题后方的小号英文等宽眉标，使用 EYEBROW 类（传空或省略即不显示）。",
   "demo.docsB.secPropHint": "右侧暗色 META 元信息节点（计数或读数）—— rule 中位于细线之后，plain 中位于 actions 旁边。",
   "demo.docsB.secPropDesc":
     '标题下方的暗色说明行（mt-1 max-w-2xl text-sm text-ink-2）—— 仅在 variant="plain" 中渲染；rule 变体会忽略 description。',

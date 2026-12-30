@@ -67,7 +67,7 @@ export function SectionHeading({
             >
               {title}
             </Heading>
-            {en && <span className={cn(EYEBROW, "hidden sm:inline")}>{en}</span>}
+            {en && <span className={EYEBROW}>{en}</span>}
           </div>
           {description && <p className="mt-1 max-w-2xl text-sm text-ink-2">{description}</p>}
         </div>
@@ -87,7 +87,7 @@ export function SectionHeading({
     >
       {eyebrow && <span className={META}>{eyebrow}</span>}
       <span className={cn("font-serif font-bold text-ink", level === 1 ? "text-3xl" : "text-xl")}>{title}</span>
-      {en && <span className={cn(EYEBROW, "hidden sm:inline")}>{en}</span>}
+      {en && <span className={EYEBROW}>{en}</span>}
       <span className="h-px flex-1 bg-line" />
       {hint && <span className={META}>{hint}</span>}
     </Heading>
