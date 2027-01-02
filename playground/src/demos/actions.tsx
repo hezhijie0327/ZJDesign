@@ -603,6 +603,9 @@ function buildSegmentedFields(t: ReturnType<typeof useT>["t"]): FieldDef<Segment
 
 export function SegmentedDemo() {
   const { t } = useT();
+  const [gTriple, setGTriple] = useState("balanced");
+  const [gPair, setGPair] = useState("quick");
+  const [gWide, setGWide] = useState("news");
   const fields = buildSegmentedFields(t);
   const gallery = (
     <div className="space-y-3">
@@ -612,23 +615,23 @@ export function SegmentedDemo() {
           <Segmented
             label={`${t("control.mode")} md`}
             options={segmentedOptionsFor("triple")}
-            value="balanced"
-            onChange={() => {}}
+            value={gTriple}
+            onChange={setGTriple}
           />
           <Segmented
             label={`${t("control.mode")} sm`}
             options={segmentedOptionsFor("pair")}
             size="sm"
-            value="quick"
-            onChange={() => {}}
+            value={gPair}
+            onChange={setGPair}
           />
         </div>
-        <div data-segment-gallery="wrap" className="max-w-full">
+        <div data-segment-gallery="wrap" className="max-w-sm">
           <Segmented
             label={t("demo.actions.segmentedOptionsLabel")}
             options={segmentedOptionsFor("wrap")}
-            value="news"
-            onChange={() => {}}
+            value={gWide}
+            onChange={setGWide}
           />
         </div>
         <fieldset disabled className="m-0 min-w-0 border-0 p-0" data-segment-gallery="disabled">

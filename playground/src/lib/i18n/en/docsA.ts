@@ -12,7 +12,7 @@ export const enDocsA = {
   "demo.docsA.segVarIcon":
     "Optional option icon renders in an aria-hidden span before the label. Size the icon node yourself (for example size-4); label stays a plain string.",
   "demo.docsA.segVarWrap":
-    "When options wrap onto multiple lines on narrow widths, the tray relaxes from rounded-full to rounded-field (sm: rounded-md) with rounded option corners.",
+    "Track stays a single flex-nowrap rounded-full capsule (never relaxes to a boxy rounded-field tray); long labels scroll horizontally inside narrow containers and the selected option reels into view.",
   "demo.docsA.segPropValue":
     "Currently selected option value. Strictly controlled — clicking the already-selected option still emits its value rather than clearing selection.",
   "demo.docsA.segPropOptions":
@@ -34,15 +34,15 @@ export const enDocsA = {
   "demo.docsA.segBehKeyboard":
     "Roving tabIndex: selected option is 0 (first if unmatched), others -1. Arrows cycle modulo count and Home/End jump to ends; each move calls onChange and moves focus.",
   "demo.docsA.segBehWrap":
-    "A ResizeObserver on group and parent re-measures wrapping against one-row height when size or options change, calling setWrapped only when the boolean flips.",
+    "Always uses a flex-nowrap single capsule with hidden-scrollbar overflow-x-auto for narrow containers, reeling the selected option horizontally into view without ever switching to multi-row boxy radii.",
   "demo.docsA.segBehStamp":
-    "Selected pill uses SEGMENT_ITEM_ON with ink-stamp and shadow-card and pins --stamp-sheen: 0 (no pointer sheen). Color and shadow transition at dur-fast ease-standard.",
+    "Selected labels keep their high-contrast ink tone while ONE shared liquid ink-stamp capsule carries the amber face: anime.js springs glide position and width while droplet stretch and lean relax with strict volume conservation (scaleY = 1/scaleX); reduced motion snaps exactly to target.",
   "demo.docsA.segBehNoState":
     "Segmented is fully controlled with no internal selection state; feed value back from onChange. Keep value matching an option when options change dynamically.",
   "demo.docsA.segMatSummary":
-    "A recessed warm surface-2 pill tray holding bare Button radios; only the selected segment rises as an amber ink stamp.",
+    "A recessed surface-2 capsule track where ONE shared liquid amber stamp capsule flows across a single row to carry selection.",
   "demo.docsA.segMatTrack":
-    "SEGMENT track: inline-flex items-center gap-0.5 rounded-full bg-surface-2 p-1, with max-w-full flex-wrap appended by the component.",
+    "SEGMENT track: inline-flex items-center gap-0.5 rounded-full bg-surface-2 p-1, appended with max-w-full flex-nowrap overflow-x-auto and a hidden scrollbar.",
   "demo.docsA.segMatOn":
     "SEGMENT_ITEM_ON builds on SEGMENT_ITEM with accent-strong fill and contrast text, composed with ink-stamp and shadow-card at render time.",
   "demo.docsA.segMatOff":
@@ -55,9 +55,9 @@ export const enDocsA = {
   "demo.docsA.segExCompactTitle": "Compact sm density in a toolbar",
   "demo.docsA.segExCompactWhy":
     'size="sm" tightens option height to h-6 for dense toolbars without shrinking the 13px control font.',
-  "demo.docsA.segExWrapTitle": "Wrapping labels in a narrow rail",
+  "demo.docsA.segExWrapTitle": "Long labels scroll inside a narrow capsule",
   "demo.docsA.segExWrapWhy":
-    "Four wide labels inside a max-w-xs container flex-wrap; the component detects the second row and relaxes pill radii so corners never look clipped.",
+    "Long labels inside a max-w-xs container never wrap into a boxy tray: one rounded-full capsule scrolls internally, and on click or arrow keys the shared liquid stamp thumb glides with the amber face and reels the selection into view.",
   "demo.docsA.segRelSwitch": "An immediate on/off boolean toggle, not one-of-many selection.",
   "demo.docsA.segRelRadio": "Native radio group alternative when options belong inside a form label flow.",
   "demo.docsA.segRelDropdown": "Better when options exceed ~6 items or need long labels and menus.",
@@ -492,35 +492,57 @@ export const enDocsA = {
   "demo.docsA.statExAnimatedValueWhy":
     "value is a ReactNode slot: embedding AnimatedNumber tweens the numeral while keeping Statistic's unit and label typography intact.",
   "demo.docsA.listWhen":
-    "Render compact, uniform vertical rows with optional leading media, title, description and trailing meta. Use SortableList to reorder or ProTable for columns.",
-  "demo.docsA.listVarCard": "Default: wraps rows in a CARD shell with overflow-hidden and DIVIDE_LIST hairlines.",
+    "Render compact, uniform vertical rows with optional leading media, title, description and trailing meta — or an infinite iOS-style wheel picker with loop (used by TimePicker). Use SortableList to reorder or ProTable for columns.",
+  "demo.docsA.listVarCard":
+    "Default: wraps rows in a CARD shell with overflow-hidden (and DIVIDE_LIST hairlines when loop is off).",
   "demo.docsA.listVarNoCard":
-    "Drops the CARD shell and outer className merge wrapper to a plain div — embed inside an already-framed panel without double borders.",
+    "Drops the CARD shell to a plain div with className — embed inside an already-framed panel or as one column of a composite picker without double borders.",
   "demo.docsA.listVarOnClick":
-    'Items carrying onClick render as full-width Button variant="bare" rows; items without onClick render as plain div rows.',
+    'In non-loop mode, items carrying onClick render as full-width Button variant="bare" rows; items without onClick render as plain div rows.',
   "demo.docsA.listVarSlots":
-    "leading and trailing are ReactNode slots flanking the flex-1 title/description stack (avatar, Favicon, Meta, Badge).",
+    "Non-loop leading and trailing are ReactNode slots flanking the flex-1 title/description stack (avatar, Favicon, Meta, Badge).",
+  "demo.docsA.listVarLoop":
+    "Infinite vertical picker wheel: 40px rows on an odd row count (default 5), one shared center accent-soft band and anime.js spring snap. Pair with value or defaultValue, label and onValueChange.",
   "demo.docsA.listPropItems":
-    "Row models keyed by item.id (keys are item.id strings — keep them unique). Title/description truncate to one line.",
+    "Row models with unique id strings. Non-loop rows key by item.id and truncate title/description; loop mode matches value against item.id and renders item.title in 40px wheel rows.",
   "demo.docsA.listPropCard":
-    "When true, wraps rows in a CARD shell with overflow-hidden and merges className; when false, renders a plain div with className only.",
+    "When true, wraps rows (or the loop wheel) in a CARD shell with overflow-hidden and merges className; when false, renders a plain div with className only.",
   "demo.docsA.listPropClassName": "Applied to outer CARD wrapper when card=true, or plain outer div when card=false.",
+  "demo.docsA.listPropLoop":
+    "Switches to the internal LoopList infinite wheel (never exported from barrels) with native vertical scrollTop, 3 copies of items (3N rows), silent modulo wrap and center snap. Non-loop DOM is byte-identical when false.",
+  "demo.docsA.listPropValue":
+    "Controlled selected item.id in loop mode (matched by item.id, not array index). External value changes re-center on the nearest matching slot with an anime.js spring, or instantly when motion is off.",
+  "demo.docsA.listPropDefaultValue":
+    "Uncontrolled initial selected item.id in loop mode, read on mount to center the middle-copy slot before paint. Later internal selection updates state on click, keyboard step and scroll snap commit.",
+  "demo.docsA.listPropOnValueChange":
+    "Loop-mode callback receiving (id, { source }). source is click (emitted synchronously on row click, canonical or clone), keyboard (ArrowUp/ArrowDown/Home/End) or scroll (after 90ms scroll-end debounce and spring settle, deduped against last committed id).",
+  "demo.docsA.listPropLabel":
+    "Accessible aria-label on the loop role=listbox scroller. Canonical option aria-labels become label + space + text, where text is string item.title or item.id (clones are aria-hidden without role=option).",
+  "demo.docsA.listPropVisibleRows":
+    "Visible row count in loop mode (default 5). Non-finite falls back to 5; otherwise floored, clamped to >= 3 and even values rounded up to odd (4 becomes 5). Viewport height is normalizedRows x 40px.",
   "demo.docsA.listInhRowFragment":
-    "Both clickable and non-clickable rows share LIST_ROW, which includes hover:bg-surface-2, so even static div rows show a hover wash.",
+    "Non-loop clickable and static rows share LIST_ROW (with hover:bg-surface-2). Loop rows are separate 40px flex rows (h-10, rounded-none) without LIST_ROW.",
   "demo.docsA.listInhBody":
-    "Rows sit inside a div with the DIVIDE_LIST fragment and render div, span and Button markup rather than ul/li list elements.",
+    "Non-loop rows sit in a DIVIDE_LIST div of div/span/Button markup. Loop mode renders a role=listbox native scroller with one center band and canonical middle-copy role=option buttons.",
   "demo.docsA.listBehTruncate":
-    "Title and description each render in a single-line truncating block inside a flexible min-w-0 container, so long text ellipsizes rather than wraps.",
+    "In non-loop mode, title and description each render in a single-line truncating block inside a flexible min-w-0 container, so long text ellipsizes rather than wraps.",
   "demo.docsA.listBehDisabled":
-    "Clickable disabled rows set native disabled on their Button and omit onClick. Non-clickable disabled rows apply opacity-40, though the row hover wash can still appear.",
+    "Non-loop disabled rows set native disabled (clickable) or opacity-40 (passive). In loop mode item.disabled sets native disabled on the canonical Button and blocks click or keyboard selection of that item.",
+  "demo.docsA.listBehLoopWheel":
+    "Loop scroller uses fixed ROW_H = 40px rows, overflow-y auto, overscroll-behavior contain, touch-action pan-y, top/bottom fade mask-image and one absolute center band (rounded-field bg-accent-soft/80 border-y border-accent/20). Selected text is text-accent font-semibold, near-center text-ink and outer text-ink-3 (solid tokens, no alpha text). On mount scrollTop centers (slot - padRows) * 40 instantly without scrollIntoView.",
+  "demo.docsA.listBehLoopKeyboard":
+    "Loop options keep roving tabIndex (0 on selected/cursor item, -1 elsewhere). ArrowDown/ArrowUp wrap modulo N skipping disabled items, Home/End jump to first/last enabled item; each emits { source: keyboard } and springs to the nearest slot. Escape bubbles untouched. Snap flights use animejs/animation animate with createMotionSpring(MOTION_SPRINGS.settle) and motionSpeedFactor(); when useMotionAllowed() is false, scrollTop jumps instantly.",
   "demo.docsA.listMatSummary":
-    "Opaque paper card option with hairline-divided bare-button rows — no interactive sheen on rows.",
+    "Non-loop mode pairs an opaque paper CARD shell with hairline-divided bare rows; loop mode is clean paper/ink/amber with a flat warm accent-soft center band (no metallic cylinder shading or per-item pill).",
   "demo.docsA.listMatCard":
-    "Default outer card shell (rounded-card border border-line bg-surface paper-optics shadow-card) plus overflow-hidden.",
-  "demo.docsA.listMatDivide": "Inner stack fragment: divide-y divide-line/70 between row wrappers.",
-  "demo.docsA.listMatRow": "Per-row spacing, flex layout and hover wash; clickable rows append w-full text-left.",
+    "Default outer card shell (rounded-card border border-line bg-surface paper-optics shadow-card) plus overflow-hidden, used in both row and loop card modes.",
+  "demo.docsA.listMatDivide": "Non-loop inner stack fragment: divide-y divide-line/70 between row wrappers.",
+  "demo.docsA.listMatRow":
+    "Non-loop per-row spacing, flex layout and hover wash; clickable rows append w-full text-left.",
+  "demo.docsA.listMatScrollbars":
+    "SCROLLBAR_NONE ([scrollbar-width:none] [&::-webkit-scrollbar]:hidden) is applied by LoopList to its native overflow-y scroller so wheel/touch scrolling shows no scrollbar.",
   "demo.docsA.listMatNote":
-    "List.tsx imports these three fragments from styles/fragments.ts. Leading and trailing slots rely on the row's gap-4 for horizontal spacing.",
+    "List.tsx imports CARD, DIVIDE_LIST and LIST_ROW from styles/fragments.ts for non-loop rows; internal LoopList.tsx imports SCROLLBAR_NONE and applies the accent-soft center band with utilities.",
   "demo.docsA.listRelSortable": "Reorderable rows with drag grip and keyboard move buttons.",
   "demo.docsA.listRelDesc": "Key-value label/value pairs instead of title/description rows.",
   "demo.docsA.listRelAvatar": "Common leading slot companion for user rows in List.",
@@ -2075,7 +2097,7 @@ export const enDocsA = {
   "demo.docsA.fmVarGlyph":
     "Custom path d string or a FAMILY_GLYPHS token. Known glyph d values resolve to canonical artwork; unrecognized d values draw one stroked path using strokeWidth.",
   "demo.docsA.fmVarHideDot":
-    "Hides the signature anchor dot circle (cx 81, cy 81, r 8 in 100×100 viewBox, solid #E2A318 fill) while keeping the glyph artwork.",
+    "Hides the signature liquid-droplet anchor dot (cx 81, cy 81, r 8 in 100×100 viewBox, radial specular glint fill) while keeping the glyph artwork.",
   "demo.docsA.fmVarLabel":
     'Omitted → decorative svg (aria-hidden=true). Provided → accessible image (role="img" + aria-label={label}).',
   "demo.docsA.fmPropProduct":
@@ -2094,7 +2116,7 @@ export const enDocsA = {
   "demo.docsA.fmInhGradientIds":
     "Each SVG defines its own linearGradient using a per-instance useId suffix with colons stripped, keeping url(#...) references isolated across multiple FamilyMarks.",
   "demo.docsA.fmInhColors":
-    'FAMILY_MARK_COLORS in familyMarks.ts sets the diagonal gradient (#F6C84C to #E2A318) and anchor dot (#E2A318) shared with favicon files. SVG root has fill="none".',
+    "Material comes from FAMILY_MARK_MATERIAL in familyMarks.ts: φ-position satin gold stops (0% / 38.2% / 61.8% / 100%), a warm contact-shadow filter and a radial droplet-glint anchor dot shared verbatim with favicon files. SVG ground stays transparent.",
   "demo.docsA.fmBehCanonicalShapes":
     "Canonical marks render five shape kinds: stroked path, fillPath, circle, line and rounded rect, preserving each product favicon's stroke caps and joins.",
   "demo.docsA.fmBehSvgArtwork":

@@ -127,6 +127,7 @@ export const enTitles = {
   "demoTitle.tokens.palette": "Palette",
   "demoTitle.tokens.spacing": "Spacing",
   "demoTitle.tokens.motion": "Motion",
+  "demoTitle.tokens.liquid": "Liquid",
   "demoTitle.brand.wordmark": "Wordmark",
   "demoTitle.brand.familyMark": "FamilyMark",
   "demoTitle.brand.themeGlyphs": "Theme glyphs",

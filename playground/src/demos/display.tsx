@@ -21,6 +21,7 @@ import {
   SettingRow,
   SettingsCard,
   Skeleton,
+  Slider,
   SortHeader,
   TabButton,
   type TabItem,
@@ -239,14 +240,66 @@ export function CardListDemo() {
 
 export function ProgressBarDemo() {
   const { t } = useT();
+  const [value, setValue] = useState(64);
+  const rafRef = useRef<number | null>(null);
+
+  const cancelReplay = () => {
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
+  };
+
+  useEffect(
+    () => () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    },
+    [],
+  );
+
+  const replay = () => {
+    cancelReplay();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setValue(100);
+      return;
+    }
+    setValue(0);
+    const t0 = performance.now();
+    const duration = 1000;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / duration);
+      // Smooth ease-out drive feeding the bar's own liquid spring transition
+      setValue(Math.round((1 - (1 - p) ** 3) * 100));
+      if (p < 1) rafRef.current = requestAnimationFrame(tick);
+      else rafRef.current = null;
+    };
+    rafRef.current = requestAnimationFrame(tick);
+  };
+
   return (
     <DemoDoc
       data={progressBarDocData}
       playground={
         <DemoCard>
+          <ProgressBar value={value} />
           <p className="text-sm text-ink-2">{t("demo.display.progressNote")}</p>
-          <div className="mt-4">
-            <ProgressBar />
+          <div className="mt-4 flex items-center gap-3">
+            <Button onClick={replay} size="sm" variant="outline">
+              {t("demo.display.replayStream")}
+            </Button>
+            <Slider
+              className="min-w-0 flex-1"
+              label={t("demo.display.progressBar")}
+              max={100}
+              min={0}
+              onChange={(v) => {
+                cancelReplay();
+                setValue(v);
+              }}
+              value={value}
+            />
+            <span className="w-11 shrink-0 text-right font-mono text-xs tabular-nums text-ink-3">{value}%</span>
+          </div>
+          <div className="mt-4 rounded-field border border-line bg-surface p-3">
+            <Meter ariaLabel={t("demo.display.progressBar")} max={100} trackClassName="h-1.5 w-full" value={value} />
           </div>
         </DemoCard>
       }

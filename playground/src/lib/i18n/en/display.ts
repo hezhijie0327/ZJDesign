@@ -86,7 +86,8 @@ export const enDisplay = {
   "demo.display.badgeSolid": "solid",
   "demo.display.stateOpen": "open (grid-rows 1fr)",
   "demo.display.stateClosed": "closed (grid-rows 0fr)",
-  "demo.display.progressNote": "Top-load progress indicator — animates on navigation and settles when complete.",
+  "demo.display.progressNote":
+    "Viewport-top liquid progress strip on an anime.js spring curve — drag the slider or press replay to watch the determinate meniscus fill spring toward its target.",
   "demo.display.tableCaption": "Demo devices",
   "demo.display.colName": "Name",
   "demo.display.colKind": "Kind",

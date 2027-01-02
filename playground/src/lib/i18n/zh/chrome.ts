@@ -162,7 +162,8 @@ export const zhChrome = {
   "tokenRef.leadRhythm": "节内卡片间距为 --card-gap；节与节之间按 φ² 放大为 --section-gap。",
   "tokenRef.leadGrid": "控件高度与间距工具类落在 4px 人体工学网格上，触控目标不按 φ 推导。",
   "tokenRef.leadFrame": "φ 用于版面比例：画幅比、首屏分带与宽屏画框扩展，不用于触控目标尺寸。",
-  "tokenRef.leadEasing": "四条缓动曲线：果断入场、快速退场、对称过渡与轻柔弹簧回弹。点击播放可在 900ms 内并排对比。",
+  "tokenRef.leadEasing":
+    "五条缓动曲线：果断入场、快速退场、对称过渡、烘焙弹簧 linear() 曲线与 φ 对称 --ease-color。点击并排播放全部五条。",
   "tokenRef.leadMotionDur": "将五档时长与主缓动 --ease-enter 同时播放，对比按压到展开之间的 φ 递进。",
   "tokenRef.leadKeyframes":
     "关键帧令牌对应不同材质：纸面轻柔浮起，玻璃自锚点落定，墨章盖下定位。减弱动效或关闭动效时，动画直接静止。",
@@ -294,6 +295,44 @@ export const zhChrome = {
   "tokenRef.bandPhiRole": "首屏分带高度",
   "tokenRef.aspectPhiRole": "横向 φ 画幅比例",
   "tokenRef.aspectPortraitRole": "纵向 φ 画幅比例",
+
+  "tokenRef.secConstants": "三大比例常数",
+  "tokenRef.leadConstants": "φ 定结构节奏，√2 定对折不变的功能网格，√φ 填补两者之间的半步过渡。",
+  "tokenRef.secTypeRoles": "LEGO 语义字号角色",
+  "tokenRef.leadTypeRoles":
+    "七个组合 text-* 角色把 φ 阶梯字号、按 √2 或 √φ 取整的行高与规范字重打包在一起——一个类替代三条声明。",
+  "tokenRef.secModulor": "Modulor 尺寸与浮层宽度",
+  "tokenRef.leadModulor": "方盒尺寸以 24px 为基准按 √φ 步进并对齐 4px 网格；浮层宽度交替按 √φ 半步与 φ 整步递增。",
+  "tokenRef.secBrandPhi": "黄金网格上的家族徽标",
+  "tokenRef.leadBrandPhi":
+    "每个家族 favicon 都建立在 φ 分割、斐波那契描边/半径对与 50φ 锚点圆之上——并与静态 SVG 文件并排核对。",
+
+  "tokenRef.secLiquidTransfer": "材质之间的液态传递",
+  "tokenRef.leadLiquidTransfer":
+    "共享液态指示条通过 anime.js WAAPI 在 underline Tabs 下滑行——静置材质始终保持纯粹的纸、玻璃或墨。",
+  "tokenRef.secLiquidMeniscus": "弯液面与液滴形变",
+  "tokenRef.leadLiquidMeniscus":
+    "开关拨钮在弹簧定位中如液滴般挤压回弹；Meter 带非色彩弯月高光涨落，数字由 anime.js 滚动。",
+  "tokenRef.secLiquidStream": "anime.js 上的流式与打字机",
+  "tokenRef.leadLiquidStream":
+    "StreamingMarkdown 通过 useStreamReveal 的 anime 引擎时钟揭示网络分块，只保留一支呼吸的弯月光标——绝不产生逐字符 DOM 节点。",
+  "tokenRef.secLiquidCompose": "宿主组合方式",
+  "tokenRef.leadLiquidCompose":
+    "用 MotionProvider 包裹子树即可控制总开关与全局倍速；自定义动画先经 useMotionAllowed() 门控。",
+
+  "tokenRef.chartMineralTitle": "CHART_SERIES 12 槽位顺序",
+  "tokenRef.chartMineralNote":
+    "九个 --chart-* 矿物颜料令牌仍属于 39 个 <color> @property 家族契约。CHART_SERIES 以 gold（槽位 0）领衔，依次排布 iris、green、rust、teal、plum、clay、blue 与 accent-strong（槽位 1–8），再接 ink-3、chart-slate 与 ink-2（槽位 9–11）——用 slate 隔开两个墨色中性槽，使 2–10 序列前缀两两分离，也绝不把仅用于文字的 --accent 用作填充。非文字对比度：浅色底 >=3.8:1，深色底 >=5.4:1。",
+  "tokenRef.chartPrefixTitle": "前缀分离预览",
+  "tokenRef.chartPrefixLabel": "序列数量",
+  "tokenRef.chartSeriesName": "序列 {n}",
+  "tokenRef.chartDonutLabel": "分类占比环图预览",
+  "tokenRef.chartLineLabel": "多序列折线预览",
+  "tokenRef.chartHeatTitle": "φ 热力色带（heatColor）",
+  "tokenRef.chartHeatNote":
+    "heatColor 将密度 t 映射为 color-mix(in oklab, var(--accent-strong) t^φ%, var(--surface-2))：低密度在纸面上只是淡淡暖意，靠近 1 才加深琥珀，不像线性色带在中段就过早烧满。",
+  "tokenRef.chartHeatPhi": "t^φ 曲线",
+  "tokenRef.chartHeatLinear": "t 线性",
 
   // Skills & Guides reference page
   "skillsPage.secOverview": "Agent 快速上手",

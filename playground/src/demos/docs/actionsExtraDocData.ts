@@ -15,7 +15,7 @@ export const segmentedDocData: DemoDocData = {
       { label: 'size="md"', noteKey: "demo.docsA.segVarMd" },
       { label: 'size="sm"', noteKey: "demo.docsA.segVarSm" },
       { label: "options[].icon", noteKey: "demo.docsA.segVarIcon" },
-      { label: "wrap", noteKey: "demo.docsA.segVarWrap" },
+      { label: "nowrap overflow", noteKey: "demo.docsA.segVarWrap" },
     ],
   },
   api: {

@@ -172,7 +172,7 @@ export const enChrome = {
   "tokenRef.leadFrame":
     "φ governs editorial proportion — aspect ratios, hero band splits, and wide-viewport frame growth — not touch geometry.",
   "tokenRef.leadEasing":
-    "Four easing tokens: decisive enter, quick exit, symmetric standard, and a gentle spring. Play to compare all four over 900ms.",
+    "Five easing tokens: decisive enter, quick exit, symmetric standard, a baked spring linear() curve, and φ-symmetric --ease-color. Play to compare all five.",
   "tokenRef.leadMotionDur":
     "Run all five durations with --ease-enter to compare the φ progression across press, fast, base, slow, and elaborate.",
   "tokenRef.leadKeyframes":
@@ -312,6 +312,46 @@ export const enChrome = {
   "tokenRef.bandPhiRole": "Hero band height",
   "tokenRef.aspectPhiRole": "Landscape φ aspect ratio",
   "tokenRef.aspectPortraitRole": "Portrait φ aspect ratio",
+
+  "tokenRef.secConstants": "Three scale constants",
+  "tokenRef.leadConstants":
+    "φ sets structural rhythm, √2 sets fold-invariant functional grids, and √φ supplies the half-step granularity between them.",
+  "tokenRef.secTypeRoles": "LEGO semantic type roles",
+  "tokenRef.leadTypeRoles":
+    "Seven composite text-* roles pair a φ ladder font-size with √2 or √φ rounded line-height and normative weight — one class instead of three.",
+  "tokenRef.secModulor": "Modulor sizes & floating widths",
+  "tokenRef.leadModulor":
+    "Square box sizes step by √φ on a 24px anchor snapped to 4px; floating panel widths alternate √φ half-steps and φ whole steps.",
+  "tokenRef.secBrandPhi": "Family marks on the golden grid",
+  "tokenRef.leadBrandPhi":
+    "Every family favicon is built on φ sectioning, Fibonacci stroke/radius pairs and a 50φ anchor dot — verified side by side with the static SVG files.",
+
+  "tokenRef.secLiquidTransfer": "Liquid transfer between materials",
+  "tokenRef.leadLiquidTransfer":
+    "One shared liquid indicator glides under underline Tabs via anime.js WAAPI — resting materials stay pure paper, glass or ink.",
+  "tokenRef.secLiquidMeniscus": "Meniscus & droplet deformation",
+  "tokenRef.leadLiquidMeniscus":
+    "Switches squash like droplets on a spring detent; Meters swell with a non-color meniscus crest while numbers roll on anime.js.",
+  "tokenRef.secLiquidStream": "Streaming & typewriter on anime.js",
+  "tokenRef.leadLiquidStream":
+    "StreamingMarkdown reveals wire chunks through useStreamReveal's anime engine ticker and one breathing meniscus caret — zero per-character DOM spans.",
+  "tokenRef.secLiquidCompose": "Host composition",
+  "tokenRef.leadLiquidCompose":
+    "Wrap a subtree in MotionProvider for speed and enable controls; gate custom flights on useMotionAllowed().",
+
+  "tokenRef.chartMineralTitle": "CHART_SERIES 12-slot order",
+  "tokenRef.chartMineralNote":
+    "Nine --chart-* mineral pigments remain inside the 39-token <color> @property family contract. CHART_SERIES leads with gold (slot 0) and orders iris, green, rust, teal, plum, clay, blue and accent-strong (slots 1–8) ahead of ink-3, chart-slate and ink-2 (slots 9–11) — slate separates the two ink neutrals so 2–10 series prefixes stay pairwise separated and text-only --accent never fills shapes. Non-text contrast: >=3.8:1 on light grounds, >=5.4:1 on dark.",
+  "tokenRef.chartPrefixTitle": "Prefix separation preview",
+  "tokenRef.chartPrefixLabel": "Active series count",
+  "tokenRef.chartSeriesName": "Series {n}",
+  "tokenRef.chartDonutLabel": "Category share donut preview",
+  "tokenRef.chartLineLabel": "Multi-series line preview",
+  "tokenRef.chartHeatTitle": "φ heat ramp (heatColor)",
+  "tokenRef.chartHeatNote":
+    "heatColor maps density t to color-mix(in oklab, var(--accent-strong) t^φ%, var(--surface-2)): low densities stay whisper-warm on paper and amber deepens near 1, unlike a linear ramp that burns out mid-scale.",
+  "tokenRef.chartHeatPhi": "t^φ curved",
+  "tokenRef.chartHeatLinear": "t linear",
 
   // Skills & Guides reference page
   "skillsPage.secOverview": "Agent quickstart",

@@ -71,6 +71,7 @@ export const CATEGORY_ROUTE_IDS: Record<TaskCategoryId, readonly string[]> = {
     "tokens/spacing",
     "tokens/phi",
     "tokens/motion",
+    "tokens/liquid",
     "tokens/fragments",
     "data/token-scales",
     "brand/theme-glyphs",
@@ -364,6 +365,7 @@ export const DESIGN_TOKEN_ROUTES: readonly string[] = [
   "tokens/spacing",
   "tokens/phi",
   "tokens/motion",
+  "tokens/liquid",
   "tokens/fragments",
   "data/token-scales",
 ];

@@ -130,6 +130,7 @@ export const zhTitles = {
   "demoTitle.tokens.palette": "调色板",
   "demoTitle.tokens.spacing": "间距",
   "demoTitle.tokens.motion": "动效",
+  "demoTitle.tokens.liquid": "液态流体",
   "demoTitle.brand.wordmark": "字标",
   "demoTitle.brand.familyMark": "产品标识",
   "demoTitle.brand.themeGlyphs": "主题图标",

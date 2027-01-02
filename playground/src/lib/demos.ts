@@ -90,6 +90,13 @@ const RAW_GROUPS: DemoGroup[] = [
         component: demo("tokens", "MotionDemo"),
       },
       {
+        id: "liquid",
+        title: "Liquid",
+        titleKey: "demoTitle.tokens.liquid" as StringKey,
+        descKey: "demo.tokens.liquid",
+        component: demo("tokens", "LiquidDemo"),
+      },
+      {
         id: "fragments",
         title: "Fragments (styles)",
         titleKey: "demoTitle.tokens.fragments",

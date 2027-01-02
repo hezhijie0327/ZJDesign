@@ -359,7 +359,7 @@ export const zhDocsC = {
   "demo.docsC.cGaugeWhen":
     "单个有界 0–1 比率（配额占用、磁盘压力、完成率）用径向仪表比纯数字更直观。适合两三个并排或小网格，不适合一次对比几十个指标。",
   "demo.docsC.cHeatBehContinuousMix":
-    "色阶由 heatColor(v) 生成：把有限 v 夹到 [0, 1]（非有限值 -> 0），返回 color-mix(in oklab, var(--accent-strong) <四舍五入百分比>%, var(--surface-2))——从 surface-2 到 accent-strong 连续 101 档取整混色，不是 4 档离散色块。缺失单元格 values[ri]?.[ci] 按 0 处理。",
+    "色阶由 heatColor(v) 生成：把有限 v 夹到 [0, 1]（非有限值 -> 0），按黄金比例曲线 t^φ（φ≈1.618034）映射后返回 color-mix(in oklab, var(--accent-strong) <Math.round(t^φ×100)>%, var(--surface-2))——低值柔和纸感、高值琥珀浓郁，连续混色而非离散色块。缺失单元格 values[ri]?.[ci] 按 0 处理。",
   "demo.docsC.cHeatBehOverflowX":
     "外层 div 带 overflow-x-auto 并在其上合并 className——宽矩阵在卡片内部横向滚动，不会撑宽 document.scrollWidth。",
   "demo.docsC.cHeatBehRawTitle":
@@ -497,7 +497,7 @@ export const zhDocsC = {
   "demo.docsC.cStockWhen":
     "紧凑展示股票代码、最新价与涨跌幅的小横条或纵列（自选头部、行情摘要栏）。带走势图与周期切换的完整股票卡请用 results 的 StockAnswer。",
   "demo.docsC.cTrackBehContinuousHeat":
-    '格子颜色：v > 0 用 heatColor(v)（从 surface-2 到 accent-strong 的连续 oklab 混色按整数百分比取整——最多 101 级而非 4 档离散色）；v <= 0 用 CHART_HEAT[0] = var(--surface-2)。原生 title 在 v > 0 时为 Math.round(v*100)%（用原始 v），v <= 0 时为 "—"。',
+    '格子颜色：v > 0 用 heatColor(v)（从 surface-2 到 accent-strong 按 t^φ 黄金曲线混色取整——低密柔和、高密深邃）；v <= 0 用 CHART_HEAT[0] = var(--surface-2)。原生 title 在 v > 0 时为 Math.round(v*100)%（用原始 v），v <= 0 时为 "—"。',
   "demo.docsC.cTrackBehGridFlowCol":
     "布局：grid grid-flow-col grid-rows-7 gap-[3px]——每列 7 行（一列即一周 7 天），列按 grid-flow-col 依时间向后排列。每格 size-3 rounded-xs（12×12px），间距 3px。",
   "demo.docsC.cTrackBehHardcodedWeekdayLetters":
@@ -1937,17 +1937,17 @@ export const zhDocsC = {
   "demo.docsC.tapeWhen":
     "用种子确定物理姿态的半透明琥珀美纹纸胶带，作为固定纸页、相框或档案角的纯装饰细节。不承担交互功能，也不是真实功能卡扣。",
   "demo.docsC.timeBehCommitClose":
-    "点击小时调用 pickHour(h)：提交 formatTime(h, parsed ? minute : 0)（已解析出分钟则保留），并保持 Popover 打开以便继续选分钟；点击分钟提交 formatTime(hour, m) 并关闭 Popover。",
+    '两列均为 List loop 滚轮。点击小时行同步提交 formatTime(h, parsed ? minute : 0)（已解析出分钟则保留）并保持 Popover 打开；滚轮滚动或方向键步进小时同样只更新数值、不收起面板。分钟列中 detail.source === "click" 提交 formatTime(parsed ? hour : 0, m) 并关闭 Popover，而 "scroll"（滚动吸附落定）与 "keyboard" 来源只提交数值并保持面板打开（iOS 滚轮交互）。',
   "demo.docsC.timeBehFieldTrigger":
-    '触发器为 Button variant="field"（type="button"、带 aria-expanded 与 aria-haspopup="dialog"），等宽字配 INPUT 凹槽质感（h-10）。弹出层为 align="start" 的强玻璃 Popover，宽 w-56（覆盖默认 w-76）。Popover 外层面板无 role，TimePicker 在内部自包一层带 role="dialog" 与 aria-label={label} 的 div，内含两个 listbox 列。',
+    '触发器为 Button variant="field"（type="button"、font-mono、带 aria-expanded 与 aria-haspopup="dialog"），配 INPUT 凹槽质感（h-10）。弹出层为 align="start"、w-56 p-3 的强玻璃 Popover，开启 focusOnOpen。内部 div[role="dialog"]（带 aria-label）内先是一行 grid-cols-2 表头（mb-1 text-xs text-ink-3，显示本地化小时/分钟标签），下方 grid-cols-2 items-start gap-2 网格放两列 List loop card={false} 滚轮。',
   "demo.docsC.timeBehInitialScroll":
-    '面板挂载时（attachPanel ref 回调）查询 DOM 顺序里第一个 \'[aria-selected="true"]\' 并执行 scrollIntoView({ block: "nearest", behavior: "instant" })。由于小时列在分钟列之前，有选中小时时先滚到小时——屏幕外的选中分钟不会在打开时单独滚动。',
+    "每次打开 Popover 时两列 List loop 各自重新挂载，并在绘制前的 useLayoutEffect 里直接写 scroller.scrollTop = (N + selectedIdx - padRows) * 40 居中选中项（中间副本槽位；默认 5 可见行时 padRows = 2）。彻底删除 attachPanel ref 回调与 scrollIntoView，因此两列互不抢占滚动也不带动外层页面——09:30 打开时 09 与 30 精确落在同一水平选中带上。",
   "demo.docsC.timeBehKeyboard":
-    "TimePicker 每个列表列用 roving tabindex：选中项（未解析时为第 0 项）tabIndex 为 0。键盘只处理 ArrowDown 与 ArrowUp，按列长度取模环绕并移动焦点而不提交数值；不支持左右方向键跨列与 Home/End。Enter/Space 触发原生按钮点击，Escape 经覆盖层栈关闭 Popover。",
+    '每个 loop listbox 使用 roving tabindex（选中项为 0，其余为 -1）；只有中间副本按钮带 role="option"，两侧克隆行是 aria-hidden 的普通 div。ArrowDown/ArrowUp 按项数取模环绕并跳过禁用项，Home/End 跳到首/尾可用项；四键均 preventDefault，以 detail.source === "keyboard" 立即提交新值，用 anime.js 弹簧把 scrollTop 滚到最近匹配槽位，并对该中间副本按钮执行 preventScroll 聚焦。分钟键盘步进不收起面板。Enter/Space 触发原生点击；Escape 原样冒泡给覆盖层栈关闭 Popover。',
   "demo.docsC.timeBehOffStepMinute":
-    "分钟列表基础项为小于 60 的 step 倍数。若当前值可解析且分钟不在列表里，会把该精确分钟插入并按数值排序而不取整。例如步长 5、值 09:07 时列表含 07 且选中 07。",
+    "分钟列表基础项为小于 60 的 step 倍数。若当前值可解析且分钟不在列表里，会把该精确分钟插入并按数值排序而不取整（ListItem 的 id 为 String(m)，title 为补零 mm）。例如 minuteStep 5、值 09:07 时列表含 07 且选中 Minute 07。",
   "demo.docsC.timeBehParseDisplay":
-    '触发器可见文字为原始 current || label——不会把未补零输入重新格式化（"9:05" 原样显示 "9:05"，颜色 text-ink）；选中态要求 parseTime 成功（无法解析的字符串不会给任何小时/分钟设 aria-selected）。选中项用实色 bg-accent-strong text-accent-contrast。',
+    '触发器可见文字为原始 current || label——不会把未补零输入重新格式化（"9:05" 原样显示 "9:05"，颜色 text-ink）。两列分别接收来自 parseTime 的 value=String(hour) 与 value=String(minute)（无法解析时回退为 0），由 LoopList 按 ListItem 的 id 匹配选中项。选中标识是一条共享居中色带（rounded-field bg-accent-soft/80、上下 border-accent/20 描边），选中行文字为 text-accent font-semibold——不再使用逐行实色琥珀胶囊。',
   "demo.docsC.timeExOffStepTitle": "非步长分钟保留与非受控默认值",
   "demo.docsC.timeExOffStepWhy":
     '展示 value="09:07" 配 minuteStep={5}（打开可见 07 被追加并选中），旁边并排一个 quarter-hour 步长的非受控 defaultValue。',
@@ -1956,13 +1956,13 @@ export const zhDocsC = {
   "demo.docsC.timeMatField":
     '触发器用 Button variant="field"，即 INPUT 的 field-optics 凹槽边框与 bg-surface 加焦点环与 h-10 高度，TimePicker 另加 font-mono 让数字对齐。',
   "demo.docsC.timeMatFragNote":
-    'TimePicker 在时、分列表直接引入 /styles 的 SCROLLBAR_NONE 隐藏滚动条；同来自 /styles 的 INPUT 与 MENU 则分别经 Button variant="field" 与 Popover variant="strong" 组合生效。',
+    'SCROLLBAR_NONE（来自 /styles）现在由 List loop（LoopList）应用到时分两列原生滚动容器上，不再由 TimePicker.tsx 直接引入；同来自 /styles 的 INPUT 与 MENU 仍分别经 Button variant="field" 与 Popover variant="strong" 组合生效。',
   "demo.docsC.timeMatMenu":
-    '无标题 Popover variant="strong" 组合 MENU（GLASS_STRONG rounded-menu p-1）——glass-optics 强玻璃；TimePicker 再加 w-56 p-3 容纳双列主体。',
+    '无标题 Popover variant="strong" 组合 MENU（GLASS_STRONG rounded-menu p-1）——glass-optics 强玻璃；TimePicker 再加 w-56 p-3 容纳双列 loop 滚轮主体。',
   "demo.docsC.timeMatScrollbars":
-    'SCROLLBAR_NONE = "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden" 隐藏两个 max-h-56（224px）listbox 的滚动条外观，但保留滚轮与触摸滚动能力。',
+    'SCROLLBAR_NONE = "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden" 隐藏两个 200px（5 行 × 40px）loop listbox 的滚动条外观，同时保留原生滚轮/触摸滚动、overscroll-behavior contain 与 touch-action pan-y。',
   "demo.docsC.timeMatSummary":
-    "把内凹 field-optics 字段触发器（收起时的值载体）与浮动的强玻璃选择 Popover 组合，遵循输入用凹槽纸面、临时浮层菜单用玻璃的规则。",
+    "把内凹 field-optics 字段触发器与浮动强玻璃 Popover 组合，内部是两列干净的纸、墨、琥珀 loop 滚轮，每列一条扁平 accent-soft 居中选择带——绝无金属圆筒拟物或 3D 阴影效果，遵循输入用凹槽纸面、临时浮层用玻璃的规则。",
   "demo.docsC.timePropClassName":
     '合并到外层包装 <span className={cn("relative inline-flex w-full", className)}>——w-40 或 max-w-xs 等宽度类可干净覆盖默认 w-full。',
   "demo.docsC.timePropDefaultValue":
@@ -1970,23 +1970,23 @@ export const zhDocsC = {
   "demo.docsC.timePropDisabled":
     "只传给触发 Button 的 disabled 属性（默认 undefined 即可用）。禁用后无法打开；它本身不是原生带表单值的 input。",
   "demo.docsC.timePropLabel":
-    '必填无障碍标签，同时用于四处：触发 Button 的 aria-label、值为空时的可见占位文本、内部 dialog 的 aria-label，以及选项 aria-label 前缀（如 "Hour 05"）。',
+    '必填无障碍标签，用于触发 Button 的 aria-label、值为空时的可见占位文本以及内部 role=dialog 的 aria-label。两列 listbox 标签与选项 aria-label 前缀（如 "Hour 05"、"Minute 30"）由每列 List loop 的 label 属性传入包内 i18n 文案 t("timepicker.hour") / t("timepicker.minute")。',
   "demo.docsC.timePropMinuteStep":
     "minuteStep 经 floor(raw ?? 1) 归一化，非有限值或小于 1 取 1，上限 60。列表项按 i * step < 60 生成（例如步长 7 得到 0、7 直到 56，步长 60 只生成 00 分）。",
   "demo.docsC.timePropOnValueChange":
-    "每次点选小时或分钟时发出，格式为补零后的 HH:MM（formatTime）。受控与非受控模式都会触发（仅当 value === undefined 时内部状态才同步更新）。",
+    "在小时或分钟每次提交时发出补零后的 HH:MM（formatTime）——包括点击行、滚动吸附落定（90ms 防抖加 anime.js 弹簧完成后，每列滚轮按上次提交去重）以及 ArrowUp/ArrowDown/Home/End 步进。受控与非受控模式都会触发（仅当 value === undefined 时内部状态才同步更新）。",
   "demo.docsC.timePropValue":
     '受控 24 小时字符串。解析器 trim 后按 /^\\d{1,2}:\\d{2}$/ 校验小时 0–23、分钟 0–59（"9:05" 可解析，"09:5" 和 "24:00" 不可）。',
   "demo.docsC.timeVarControlled":
     '当 value !== undefined 时为受控模式：绕过内部 inner 状态，通过 onValueChange(next) 发出新 HH:MM 字符串。传 value="" 表示受控空值。',
   "demo.docsC.timeVarLabelDisabled":
-    "label 必填，用于触发器 aria-label（空值时作为浅灰占位文字显示）、内部 role=dialog aria-label 以及小时/分钟列标签前缀。disabled 禁用触发按钮。",
+    "label 必填，用于触发器 aria-label（空值时作为浅灰占位文字显示）与内部 role=dialog 的 aria-label；两列 loop 滚轮则由本地化小时/分钟文案作 listbox 标签。disabled 禁用触发按钮。",
   "demo.docsC.timeVarStep":
-    "分钟列表粒度：默认 1（每分钟）；5/10/15/30 适合整刻间隔。不在步长上的当前分钟会被追加保留，绝不四舍五入。",
+    "分钟滚轮粒度：默认 1（每分钟）；5/10/15/30 适合整刻间隔。不在步长上的当前分钟会被追加保留，绝不四舍五入。",
   "demo.docsC.timeVarUncontrolled":
-    '省略 value 并传 defaultValue：内部状态在挂载时以 defaultValue ?? "" 初始化一次，选择时自行更新并同时发出 onValueChange。',
+    '省略 value 并传 defaultValue：内部状态在挂载时以 defaultValue ?? "" 初始化一次，点击、滚动吸附或键盘步进提交时自行更新并同时发出 onValueChange。',
   "demo.docsC.timeWhen":
-    '表单或排期筛选里选 24 小时制 HH:MM，双列小时/分钟列表比手输更清晰。用 field Button 加 Popover 而非原生 input type="time"，不会按 name 提交表单值。',
+    '表单或排期筛选里选 24 小时制 HH:MM，iOS 风格的双列无限循环滚轮（小时与分钟两列 List loop，共享 accent-soft 居中选择带与 anime.js 弹簧吸附）比手输或普通长列表更顺手。用 field Button 加 Popover 而非原生 input type="time"，不会按 name 提交表单值。',
   "demo.docsC.toastBehLifetimes":
     '计时从入队开始："ok" 与 "accent" 为 3000ms，"danger" 与 "warning" 均为 6000ms。到期后标记 leaving（播放玻璃退出动画并置 inert），再过 150ms 移除，总计约 3.15s 或 6.15s。悬停不会暂停计时。',
   "demo.docsC.toastBehQueueCap":

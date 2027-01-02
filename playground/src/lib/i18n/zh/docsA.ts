@@ -12,7 +12,7 @@ export const zhDocsA = {
   "demo.docsA.segVarIcon":
     "可选前置图标在 aria-hidden 容器中显示于文字前，尺寸由图标节点自己给定（如 size-4）；label 保持纯字符串。",
   "demo.docsA.segVarWrap":
-    "窄容器中选项换行后，托盘圆角从 rounded-full 放宽为 rounded-field（sm 档为 rounded-md），选项胶囊同步带圆角。",
+    "轨道固定为 flex-nowrap 单行胶囊（rounded-full 永不放宽为 rounded-field 方盒）；窄容器中超长标签在胶囊内部横向滑动收纳，并自动把选中项滚入视野。",
   "demo.docsA.segPropValue": "当前选中的选项值。完全受控——点击已选中项仍会回调该值，不会取消选择变为空值。",
   "demo.docsA.segPropOptions":
     "按顺序渲染的选项数组，每项包含字符串 label、类型为 T 的 value 与可选前置 icon；选项类型中不含单项 disabled。",
@@ -30,14 +30,14 @@ export const zhDocsA = {
   "demo.docsA.segBehKeyboard":
     "采用漫游 tabIndex：选中项为 0（无匹配时首项为 0），其余为 -1。方向键按选项数循环移动，Home/End 跳首尾，每次移动都调用 onChange 并转移焦点。",
   "demo.docsA.segBehWrap":
-    "通过容器与父元素上的 ResizeObserver 在尺寸或 options 变化时重测是否超出一行高度，仅在换行布尔值翻转时才更新状态。",
+    "始终采用 flex-nowrap 单行胶囊配 overflow-x-auto 隐藏滚动条承载窄容器；选中项变化时在胶囊内部横向滚入视野，永不切换为多行方角圆角托盘。",
   "demo.docsA.segBehStamp":
-    "选中胶囊使用 SEGMENT_ITEM_ON 并叠加墨章与阴影材质，内联固定 --stamp-sheen: 0 关闭指针追光；背景色、文字色与阴影以 dur-fast 过渡。",
+    "选中项文字保持高对比墨阶，琥珀墨面由一枚共享液态墨章滑块承载：anime.js 弹簧驱动位移与宽度流动，水滴沿运动方向拉伸与倾斜并以体积守恒（scaleY = 1/scaleX）回弹收敛；减弱动效时精确吸附目标。",
   "demo.docsA.segBehNoState":
     "组件完全受控、不保存内部选中态，需在 onChange 中回写 value；动态更换 options 时请确保 value 仍能命中某个选项。",
-  "demo.docsA.segMatSummary": "内嵌的 surface-2 暖色胶囊托盘承载 bare Button 单选项；仅选中段以琥珀油墨印章浮起。",
+  "demo.docsA.segMatSummary": "内嵌的 surface-2 暖色胶囊轨道由一枚共享琥珀液态墨章滑块在单行内流动传递选中态。",
   "demo.docsA.segMatTrack":
-    "SEGMENT 轨道：inline-flex items-center gap-0.5 rounded-full bg-surface-2 p-1，组件额外拼接 max-w-full flex-wrap。",
+    "SEGMENT 轨道：inline-flex items-center gap-0.5 rounded-full bg-surface-2 p-1，组件固定追加 max-w-full flex-nowrap overflow-x-auto 与隐藏滚动条。",
   "demo.docsA.segMatOn":
     "选中胶囊片段 SEGMENT_ITEM_ON 在基础项上叠加琥珀实心底与高对比字色，并在渲染时组合 ink-stamp 与 shadow-card。",
   "demo.docsA.segMatOff":
@@ -48,8 +48,9 @@ export const zhDocsA = {
   "demo.docsA.segExScopeWhy": "图标加文字选项配合受控字符串状态：选项图标仅作装饰，组 label 为单选组提供无障碍名称。",
   "demo.docsA.segExCompactTitle": "工具栏中的 sm 紧凑密度",
   "demo.docsA.segExCompactWhy": 'size="sm" 将选项高度压到 h-6 以适配密集工具栏，同时不缩小 13px 控件字号。',
-  "demo.docsA.segExWrapTitle": "窄侧栏中的长标签换行",
-  "demo.docsA.segExWrapWhy": "max-w-xs 容器内的四个长标签自动换行；组件检测到第二行后放宽胶囊圆角，避免圆角裁切感。",
+  "demo.docsA.segExWrapTitle": "窄侧栏长标签胶囊内横滑",
+  "demo.docsA.segExWrapWhy":
+    "长标签放进 max-w-xs 窄容器时不再换行成方盒：始终保持单行 rounded-full 胶囊，轨道内部横向滑动；点击或方向键切换时共享液态墨章滑块带着琥珀墨面流动滑入并自动滚入视野。",
   "demo.docsA.segRelSwitch": "立即生效的布尔开关切换，而非多选一。",
   "demo.docsA.segRelRadio": "选项需要融入原生表单标签流时的原生 Radio 替代方案。",
   "demo.docsA.segRelDropdown": "当选项超过约 6 个或需要长标签与浮层菜单时更合适。",
@@ -453,31 +454,56 @@ export const zhDocsA = {
   "demo.docsA.statExAnimatedValueWhy":
     "value 是 ReactNode 插槽：嵌入 AnimatedNumber 后数字平滑过渡，同时保留 Statistic 自身的单位与标签排版。",
   "demo.docsA.listWhen":
-    "用于排列结构一致的纵向紧凑行，可带前置图标、标题、描述与尾部信息。需拖拽排序用 SortableList，多列数据表用 ProTable。",
-  "demo.docsA.listVarCard": "默认外观：外层套 CARD 卡片外壳（overflow-hidden）并带 DIVIDE_LIST 细分隔线。",
-  "demo.docsA.listVarNoCard": "去掉 CARD 卡片外壳，只留普通 div 包裹——嵌入已有边框面板时避免双重边框。",
+    "用于排列结构一致的纵向紧凑行，可带前置图标、标题、描述与尾部信息；开启 loop 后变为 iOS 风格的无限循环滚轮选择器（TimePicker 即由它组成）。需拖拽排序用 SortableList，多列数据表用 ProTable。",
+  "demo.docsA.listVarCard":
+    "默认外观：外层套 CARD 卡片外壳（overflow-hidden）；非 loop 模式另带 DIVIDE_LIST 细分隔线。",
+  "demo.docsA.listVarNoCard":
+    "去掉 CARD 卡片外壳，只留带 className 的普通 div——嵌入已有边框面板或作为组合选择器的一列时避免双重边框。",
   "demo.docsA.listVarOnClick":
-    '带 onClick 的项渲染为整宽 Button variant="bare" 行；不带 onClick 的项渲染为普通 div 行。',
+    '非 loop 模式下，带 onClick 的项渲染为整宽 Button variant="bare" 行；不带 onClick 的项渲染为普通 div 行。',
   "demo.docsA.listVarSlots":
-    "leading 与 trailing 是弹性标题/描述区两侧的 ReactNode 插槽（头像、Favicon、Meta、Badge 均可）。",
-  "demo.docsA.listPropItems": "行数据列表，按 item.id 作为 React key（保持 id 唯一）。标题与描述均单行截断。",
+    "非 loop 模式下，leading 与 trailing 是弹性标题/描述区两侧的 ReactNode 插槽（头像、Favicon、Meta、Badge 均可）。",
+  "demo.docsA.listVarLoop":
+    "无限纵向滚轮：40px 行高、奇数可见行数（默认 5 行），一条共享的居中 accent-soft 选择带与 anime.js 弹簧吸附。配合 value 或 defaultValue、label 与 onValueChange 使用。",
+  "demo.docsA.listPropItems":
+    "行模型列表，id 字符串需保持唯一。非 loop 行以 item.id 作 key 并单行截断标题/描述；loop 模式按 item.id 匹配 value，并在 40px 行内渲染 item.title。",
   "demo.docsA.listPropCard":
-    "为 true 时外层包裹带 overflow-hidden 的 CARD 卡片容器并合并 className；为 false 时只渲染带 className 的普通 div。",
+    "为 true 时外层包裹带 overflow-hidden 的 CARD 卡片容器（含 loop 滚轮）并合并 className；为 false 时只渲染带 className 的普通 div。",
   "demo.docsA.listPropClassName": "当 card=true 时加在外层卡片容器上；card=false 时加在外层普通 div 上。",
+  "demo.docsA.listPropLoop":
+    "切换到内部 LoopList 无限滚轮（不进入任何 barrel 导出），使用原生纵向 scrollTop、3 份 items（3N 行 DOM）、跨段无声取模回绕与居中吸附。loop 为 false 时非循环 DOM 与原先完全一致。",
+  "demo.docsA.listPropValue":
+    "loop 模式下的受控选中项 item.id（按 item.id 匹配而非数组下标）。外部修改 value 时用 anime.js 弹簧滚到最近的同模槽位居中，动效关闭时立即落位。",
+  "demo.docsA.listPropDefaultValue":
+    "非受控 loop 模式的初始选中 item.id，挂载时读取一次并在绘制前把中间副本槽位居中。后续点击、键盘步进与滚动吸附落定时更新内部选中态。",
+  "demo.docsA.listPropOnValueChange":
+    "loop 模式回调，参数为 (id, { source })。source 取值：click（点击行时同步发出，含克隆行）、keyboard（ArrowUp/ArrowDown/Home/End）或 scroll（90ms 滚动停止防抖与弹簧落定后发出，相对上次提交 id 去重）。",
+  "demo.docsA.listPropLabel":
+    "loop 模式 role=listbox 滚动容器的无障碍 aria-label。中间副本选项的 aria-label 为 label + 空格 + text（text 取字符串 item.title，否则 item.id）；两侧克隆行带 aria-hidden 且无 role=option。",
+  "demo.docsA.listPropVisibleRows":
+    "loop 模式可见行数（默认 5）。非有限数回退为 5，其余向下取整、最小 3 行、偶数向上取为奇数（4 变 5）。可视区高度为归一化行数 × 40px。",
   "demo.docsA.listInhRowFragment":
-    "可点击与静态行共用 LIST_ROW 片段（含 hover:bg-surface-2），因此不可点击的 div 行在悬停时也会显示底色变化。",
+    "非 loop 的可点击与静态行共用 LIST_ROW（含 hover:bg-surface-2）。loop 行是独立的 40px flex 行（h-10、rounded-none），不使用 LIST_ROW。",
   "demo.docsA.listInhBody":
-    "行列表放在使用 DIVIDE_LIST 片段的 div 内，DOM 结构为 div、span 与 Button 而非 ul/li，因此本身不带原生列表语义。",
+    "非 loop 行放在 DIVIDE_LIST 容器内，由 div/span/Button 组成。loop 模式渲染带一条居中选择带的 role=listbox 原生滚动容器，中间副本为 role=option 按钮。",
   "demo.docsA.listBehTruncate":
-    "标题与描述都放在可收缩的弹性文本容器内并各自单行省略截断，超长内容显示省略号而不换行撑高行高。",
+    "非 loop 模式下，标题与描述都放在可收缩的弹性文本容器内并各自单行省略截断，超长内容显示省略号而不换行撑高行高。",
   "demo.docsA.listBehDisabled":
-    "可点击的禁用行在按钮上设原生 disabled 并移除 onClick；不可点击的禁用行应用透明度弱化，但行自带的悬停底色仍可能显示。",
-  "demo.docsA.listMatSummary": "可选的不透明纸面卡片加发丝分隔的 bare 按钮行——行上不挂指针追光。",
-  "demo.docsA.listMatCard": "默认外层卡片外壳（圆角、描边、纸面背景与光学层、卡片阴影）加 overflow-hidden。",
-  "demo.docsA.listMatDivide": "内部行栈片段：在行容器之间绘制 divide-y divide-line/70 分隔线。",
-  "demo.docsA.listMatRow": "每行的内边距、flex 布局与悬停底色；可点击行额外追加 w-full text-left。",
+    "非 loop 禁用行在按钮上设原生 disabled（可点击）或应用 opacity-40（静态）。loop 模式下 item.disabled 会在中间副本 Button 上设原生 disabled，并阻止该行被点击或键盘选中。",
+  "demo.docsA.listBehLoopWheel":
+    "loop 滚动容器固定行高 ROW_H = 40px、overflow-y auto、overscroll-behavior contain、touch-action pan-y、上下渐隐 mask-image，中央叠加一条共享选择带（rounded-field bg-accent-soft/80、上下 border-accent/20 描边）。选中文字为 text-accent font-semibold，邻近平行行为 text-ink，远端行为 text-ink-3（全部实色 token，不用透明度压字）。挂载时直接设 scrollTop = (slot - padRows) * 40 居中，绝不调用 scrollIntoView。",
+  "demo.docsA.listBehLoopKeyboard":
+    "loop 选项采用 roving tabIndex（当前选中/光标项为 0，其余为 -1）。ArrowDown/ArrowUp 按 N 取模环绕并跳过禁用项，Home/End 跳到首/尾可用项；立即发出 { source: keyboard } 并用弹簧滚到最近槽位。Escape 原样冒泡关闭外层 Popover。吸附动画统一走 animejs/animation 的 animate，配合 createMotionSpring(MOTION_SPRINGS.settle) 与 motionSpeedFactor()；useMotionAllowed() 为 false 时直接写 scrollTop 落位，零补间。",
+  "demo.docsA.listMatSummary":
+    "非 loop 模式为不透明纸面 CARD 外壳加发丝分隔行；loop 模式为干净的纸、墨、琥珀配色，中央平铺暖色 accent-soft 选择带（无金属圆筒拟物、无逐行胶囊）。",
+  "demo.docsA.listMatCard":
+    "默认外层卡片外壳（圆角、描边、纸面背景与光学层、卡片阴影）加 overflow-hidden，行模式与 loop 卡片模式共用。",
+  "demo.docsA.listMatDivide": "非 loop 内部行栈片段：在行容器之间绘制 divide-y divide-line/70 分隔线。",
+  "demo.docsA.listMatRow": "非 loop 每行的内边距、flex 布局与悬停底色；可点击行额外追加 w-full text-left。",
+  "demo.docsA.listMatScrollbars":
+    "SCROLLBAR_NONE（[scrollbar-width:none] [&::-webkit-scrollbar]:hidden）由 LoopList 应用到原生 overflow-y 滚动容器上，滚轮与触摸滚动可用但不显示滚动条。",
   "demo.docsA.listMatNote":
-    "这三个片段由 List.tsx 从 styles/fragments.ts 引入；前置与尾部插槽的水平间距统一由行容器的 gap-4 处理。",
+    "List.tsx 从 styles/fragments.ts 引入 CARD、DIVIDE_LIST、LIST_ROW 用于非 loop 行；内部 LoopList.tsx 引入 SCROLLBAR_NONE，居中 accent-soft 选择带与渐隐全部由工具类与内联样式完成。",
   "demo.docsA.listRelSortable": "支持拖拽手柄和键盘移动按钮的可排序列表。",
   "demo.docsA.listRelDesc": "键值标签/值对展示，而非标题加描述行。",
   "demo.docsA.listRelAvatar": "List 用户行的常用 leading 头像搭档。",
@@ -1849,7 +1875,7 @@ export const zhDocsA = {
     "首选属性，取五个标准 FamilyMarkKey 之一，直接渲染 FAMILY_MARKS 中官方产品图形结构并填充品牌渐变。",
   "demo.docsA.fmVarGlyph":
     "自定义路径 d 或 FAMILY_GLYPHS 令牌。已注册的图形 d 会解析为标准产品路径，未识别的 d 则用 strokeWidth 绘制单条无填充描边路径。",
-  "demo.docsA.fmVarHideDot": "隐藏右下角标志性锚点圆（100 视图下 cx=81 cy=81 r=8，实心 #E2A318），只保留主体图形。",
+  "demo.docsA.fmVarHideDot": "隐藏右下角标志性锚点圆（100 视图下 cx=81 cy=81 r=8，液态水珠高光圆点），只保留主体图形。",
   "demo.docsA.fmVarLabel": '省略时 svg 纯装饰（aria-hidden=true）；传入后变为无障碍图形（role="img" 加 aria-label）。',
   "demo.docsA.fmPropProduct": "标准产品键——与 glyph 同时传入时优先采用 product（canonical = product ?? ...）。",
   "demo.docsA.fmPropGlyph":
@@ -1863,7 +1889,7 @@ export const zhDocsA = {
   "demo.docsA.fmInhGradientIds":
     "每个 SVG 定义独立的 linearGradient，id 使用当前实例 useId 去冒号后的后缀，避免同页多个 FamilyMark 互相串用渐变定义。",
   "demo.docsA.fmInhColors":
-    '配色取自 familyMarks.ts 的 FAMILY_MARK_COLORS：对角渐变 #F6C84C 到 #E2A318，锚点圆点 #E2A318，与 favicon 文件一致。SVG 根节点 fill="none"。',
+    "材质取自 familyMarks.ts 的 FAMILY_MARK_MATERIAL：φ 位置多段缎面琥珀渐变（0% / 38.2% / 61.8% / 100%）、暖色接触阴影滤镜与偏心径向高光液态水珠圆点，与 favicon 文件完全同源；SVG 底面保持透明。",
   "demo.docsA.fmBehCanonicalShapes":
     "品牌图形渲染器支持 5 种图元：纯描边 path、fillPath、circle、line 与圆角 rect，完整保留官方 favicon 的线帽与转角特征。",
   "demo.docsA.fmBehSvgArtwork":

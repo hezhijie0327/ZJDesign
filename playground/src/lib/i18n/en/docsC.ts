@@ -381,7 +381,7 @@ export const enDocsC = {
   "demo.docsC.cGaugeWhen":
     "A single bounded 0–1 ratio (quota usage, disk pressure, completion rate) where a radial dial reads faster than a number. Best in pairs or small grids rather than comparing dozens of metrics.",
   "demo.docsC.cHeatBehContinuousMix":
-    "Color ramp via heatColor(v): clamps finite v to [0, 1] (non-finite -> 0) and returns color-mix(in oklab, var(--accent-strong) <Math.round(clamped*100)>%, var(--surface-2)) — continuous 101 rounded mix stops from surface-2 to accent-strong, not discrete 4-step buckets. Missing cells values[ri]?.[ci] default to 0.",
+    "Color ramp via heatColor(v): clamps finite v to [0, 1] (non-finite -> 0), applies the golden-ratio curve t^φ (φ≈1.618034) and returns color-mix(in oklab, var(--accent-strong) <Math.round(t^φ×100)>%, var(--surface-2)) — gentle paper lows and rich amber highs, continuous rather than discrete buckets. Missing cells values[ri]?.[ci] default to 0.",
   "demo.docsC.cHeatBehOverflowX":
     "Outer div carries overflow-x-auto and merges className there — wide matrices scroll horizontally inside the card rather than widening document.scrollWidth.",
   "demo.docsC.cHeatBehRawTitle":
@@ -526,7 +526,7 @@ export const enDocsC = {
   "demo.docsC.cStockWhen":
     "Compact strips or vertical stacks of ticker symbol, last price and percent change (watchlist headers, market bars). For full stock cards with charts and range switching, use StockAnswer from results.",
   "demo.docsC.cTrackBehContinuousHeat":
-    'Cell color: v > 0 uses heatColor(v) (continuous oklab mix from surface-2 to accent-strong with integer percent rounding — up to 101 steps, not 4 discrete levels); v <= 0 uses CHART_HEAT[0] = var(--surface-2). Native cell title is Math.round(v*100)% for v > 0 (using raw v) and "—" for v <= 0.',
+    'Cell color: v > 0 uses heatColor(v) (oklab mix from surface-2 to accent-strong mapped by the t^φ golden-ratio curve); v <= 0 uses CHART_HEAT[0] = var(--surface-2). Native cell title is Math.round(v*100)% for v > 0 (using raw v) and "—" for v <= 0.',
   "demo.docsC.cTrackBehGridFlowCol":
     "Layout: grid grid-flow-col grid-rows-7 gap-[3px] — 7 rows per column (each column is one 7-day week) and columns advance chronologically with grid-flow-col. Each cell is size-3 rounded-xs (12×12px) separated by 3px gaps.",
   "demo.docsC.cTrackBehHardcodedWeekdayLetters":
@@ -2057,17 +2057,17 @@ export const enDocsC = {
   "demo.docsC.tapeWhen":
     "Decorative, seed-deterministic strips of translucent amber masking tape pinning paper slips, photo frames or dossier corners. Purely a physical accent, never an interactive control or functional fastener.",
   "demo.docsC.timeBehCommitClose":
-    "Clicking an hour commits formatTime(h, parsed ? minute : 0), preserving an already-parsed minute, and keeps the Popover open for minute selection. Clicking a minute commits formatTime(hour, m) and closes the Popover.",
+    'Both columns are List loop wheels. Clicking an hour row commits formatTime(h, parsed ? minute : 0) synchronously and keeps the Popover open; wheel-scrolling or arrow-stepping hours also updates time without closing. On minutes, detail.source === "click" commits formatTime(parsed ? hour : 0, m) AND closes the Popover, whereas "scroll" (snap settle) and "keyboard" sources commit and keep the panel open (iOS wheel behavior).',
   "demo.docsC.timeBehFieldTrigger":
-    'Trigger is a Button variant="field" (type="button", aria-expanded, aria-haspopup="dialog") with monospace text and INPUT field optics (h-10). It opens an align="start" strong glass Popover sized w-56 (overriding default w-76). Popover\'s outer panel has no role; TimePicker wraps its two listbox columns in an inner div with role="dialog" and aria-label={label}.',
+    'Trigger is a Button variant="field" (type="button", font-mono, aria-expanded, aria-haspopup="dialog") with INPUT field optics (h-10). It opens an align="start" strong glass Popover sized w-56 p-3 with focusOnOpen. Inside the inner div[role="dialog"][aria-label=label], a grid-cols-2 header (mb-1 text-xs text-ink-3) shows localized Hour/Minute labels above a grid-cols-2 items-start gap-2 pair of List loop card={false} wheels.',
   "demo.docsC.timeBehInitialScroll":
-    'On panel mount (attachPanel ref callback), it queries the FIRST \'[aria-selected="true"]\' in DOM order and calls scrollIntoView({ block: "nearest", behavior: "instant" }). Because the hour listbox precedes the minute listbox, a selected hour is scrolled to first — an off-screen selected minute is not separately scrolled on open.',
+    "Each List loop column mounts fresh on Popover open and centers its selected item in useLayoutEffect before paint by writing scroller.scrollTop = (N + selectedIdx - padRows) * 40 directly (middle copy slot, padRows = 2 for default 5 visible rows). No attachPanel ref callback and no scrollIntoView are used, so hour and minute never fight or scroll the outer page — for 09:30 both columns open with 09 and 30 on the exact same horizontal center band.",
   "demo.docsC.timeBehKeyboard":
-    "Each TimePicker listbox uses roving tabindex: the selected option (or index 0 when unparsed) gets tabIndex 0. Only ArrowDown and ArrowUp are handled, wrapping modulo option count and moving focus without committing. ArrowLeft/ArrowRight column switching and Home/End are not implemented; Enter/Space clicks natively and Escape closes the Popover.",
+    'Each loop listbox uses roving tabindex (0 on selected item, -1 on others); only middle-copy buttons have role="option" (outer clones are aria-hidden divs). ArrowDown/ArrowUp wrap modulo item count skipping disabled items, and Home/End jump to the first/last enabled item. All four keys preventDefault, emit the new value with detail.source === "keyboard", spring scrollTop to the nearest matching slot and move focus to that canonical button with preventScroll. Minute keyboard steps stay open. Enter/Space clicks natively; Escape bubbles untouched and closes the Popover.',
   "demo.docsC.timeBehOffStepMinute":
-    "Base minute options are multiples of step below 60. If the current value parses and its minute is off-step, that exact minute is added and the list sorted numerically rather than rounded. For example minuteStep 5 with 09:07 includes and selects 07.",
+    "Base minute options are multiples of step below 60. If the current value parses and its minute is off-step, that exact minute is added and the list sorted numerically rather than rounded (ListItem id is String(m), title is padded mm). For example minuteStep 5 with 09:07 includes and selects Minute 07.",
   "demo.docsC.timeBehParseDisplay":
-    'Trigger visible text is raw current || label — it does NOT reformat unpadded input ("9:05" displays as "9:05" in text-ink), while selected state requires successful parseTime (unparseable strings mark neither hour nor minute aria-selected). Selected options use solid bg-accent-strong text-accent-contrast.',
+    'Trigger visible text is raw current || label — it does NOT reformat unpadded input ("9:05" displays as "9:05" in text-ink). Columns receive value=String(hour) and value=String(minute) from parseTime (falling back to 0 when unparsed), matched against ListItem id by LoopList. The selection indicator is one shared center band (rounded-field bg-accent-soft/80 border-y border-accent/20) with selected row text text-accent font-semibold — never per-item solid amber pills.',
   "demo.docsC.timeExOffStepTitle": "Off-step minute preservation & uncontrolled default",
   "demo.docsC.timeExOffStepWhy":
     'Shows value="09:07" with minuteStep={5} — open it to see 07 appended and selected — alongside an uncontrolled defaultValue with quarter-hour steps.',
@@ -2076,13 +2076,13 @@ export const enDocsC = {
   "demo.docsC.timeMatField":
     'Trigger uses Button variant="field", which applies INPUT (field-optics recessed border and bg-surface) plus focus-within ring and h-10 height, with font-mono added so digits align cleanly.',
   "demo.docsC.timeMatFragNote":
-    'SCROLLBAR_NONE (from /styles) hides column scrollbars in TimePicker\'s hour and minute lists. INPUT and MENU also from /styles arrive via composition through Button variant="field" and Popover variant="strong".',
+    'SCROLLBAR_NONE (from /styles) is applied inside List loop (LoopList) on both hour and minute native scrollers rather than imported by TimePicker.tsx. INPUT and MENU also from /styles arrive via composition through Button variant="field" and Popover variant="strong".',
   "demo.docsC.timeMatMenu":
-    'Headerless Popover variant="strong" composes MENU (GLASS_STRONG rounded-menu p-1) — glass-optics strong glass; TimePicker adds w-56 p-3 for the two-column body.',
+    'Headerless Popover variant="strong" composes MENU (GLASS_STRONG rounded-menu p-1) — glass-optics strong glass; TimePicker adds w-56 p-3 for the two-column loop wheel body.',
   "demo.docsC.timeMatScrollbars":
-    'SCROLLBAR_NONE = "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden" hides scrollbars on both max-h-56 (224px) listboxes while keeping wheel/touch scrolling functional.',
+    'SCROLLBAR_NONE = "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden" hides scrollbars on both 200px (5 rows x 40px) loop listboxes while keeping native wheel/touch scrolling, overscroll-behavior contain and touch-action pan-y functional.',
   "demo.docsC.timeMatSummary":
-    "Pairs a recessed field-optics trigger (field value ground) with a floating strong-glass selection Popover, following the rule of paper for inputs and glass for temporary floating menus.",
+    "Pairs a recessed field-optics trigger (field value ground) with a floating strong-glass Popover holding two clean paper/ink/amber loop wheels and one flat accent-soft center band per column — no skeuomorphic metallic cylinder or 3D shadow effects.",
   "demo.docsC.timePropClassName":
     'Merged on the outer wrapper <span className={cn("relative inline-flex w-full", className)}> — width classes such as w-40 or max-w-xs override w-full cleanly.',
   "demo.docsC.timePropDefaultValue":
@@ -2090,23 +2090,23 @@ export const enDocsC = {
   "demo.docsC.timePropDisabled":
     "Forwarded only to the trigger Button's disabled attribute (undefined/falsy by default). Disabling it prevents opening; it does not render a native form-disabled input value.",
   "demo.docsC.timePropLabel":
-    'Required accessible label used in four places: trigger Button aria-label, visible fallback when current is empty, inner dialog aria-label, and option aria-label prefixes ("Hour 05").',
+    'Required accessible label used on the trigger Button aria-label, visible fallback text when current is empty, and inner role=dialog aria-label. Column listbox labels and option aria-label prefixes ("Hour 05", "Minute 30") come from package i18n t("timepicker.hour") / t("timepicker.minute") via each List loop label prop.',
   "demo.docsC.timePropMinuteStep":
     "minuteStep is normalized by floor(raw ?? 1), with non-finite or values < 1 set to 1 and results capped at 60. Entries generate at i * step < 60 (for example step 7 yields 0, 7 up to 56, and 60 yields only minute 0).",
   "demo.docsC.timePropOnValueChange":
-    "Emitted on every hour or minute pick with padded HH:MM formatTime output. Fired for both controlled and uncontrolled modes (internal state updates only when value === undefined).",
+    "Emitted with padded HH:MM formatTime output whenever hour or minute is committed — on row click, on scroll snap settle (90ms debounce plus anime.js spring completion, deduped per wheel), or on ArrowUp/ArrowDown/Home/End step. Fired for both controlled and uncontrolled modes (internal state updates only when value === undefined).",
   "demo.docsC.timePropValue":
     'Controlled 24-hour string. Parser accepts /^\\d{1,2}:\\d{2}$/ with hour 0–23 and minute 0–59 after trimming (so "9:05" parses, "09:5" and "24:00" do not).',
   "demo.docsC.timeVarControlled":
     'Controlled when value !== undefined: internal inner state is bypassed and onValueChange(next) delivers the new HH:MM string. Pass value="" for an empty controlled picker.',
   "demo.docsC.timeVarLabelDisabled":
-    "label is required for trigger aria-label (shown as muted placeholder text when empty), inner role=dialog aria-label, and Hour/Minute column label prefixes. disabled disables the trigger button.",
+    "label is required for trigger aria-label (shown as muted placeholder text when empty) and inner role=dialog aria-label; localized Hour/Minute strings label the two loop columns. disabled disables the trigger button.",
   "demo.docsC.timeVarStep":
     "Minute list granularity: default 1 (every minute); 5/10/15/30 give clean quarter intervals. Off-step current minutes are appended, never rounded.",
   "demo.docsC.timeVarUncontrolled":
     'Omit value and pass defaultValue: inner state initializes from defaultValue ?? "" once on mount and updates itself on picks while also emitting onValueChange.',
   "demo.docsC.timeWhen":
-    '24-hour HH:MM picking in forms or scheduling filters where two hour/minute listbox columns beat manual typing. Uses a field Button plus Popover rather than native input type="time", so it submits no name value by itself.',
+    '24-hour HH:MM picking in forms or scheduling filters where two iOS-style infinite loop wheels (hour and minute List loop columns with a shared center accent-soft band and anime.js spring snap) beat manual typing. Uses a field Button plus Popover rather than native input type="time", so it submits no name value by itself.',
   "demo.docsC.toastBehLifetimes":
     'Timers start on push: 3000ms for "ok" and "accent", and 6000ms for both "danger" and "warning". Expiry marks leaving (starting glass-out and inert) and removes the item after another 150ms, totaling about 3.15s or 6.15s. Hovering does not pause timers.',
   "demo.docsC.toastBehQueueCap":

@@ -27,14 +27,24 @@ export const TOKEN_PAGE_SECTIONS: Readonly<Record<string, readonly DocsSectionIt
   ],
   "tokens/phi": [
     { id: "font", labelKey: "tokenRef.secFont" },
+    { id: "constants", labelKey: "tokenRef.secConstants" },
     { id: "type-scale", labelKey: "tokenRef.secTypeScale" },
+    { id: "type-roles", labelKey: "tokenRef.secTypeRoles" },
+    { id: "modulor", labelKey: "tokenRef.secModulor" },
     { id: "radius", labelKey: "tokenRef.secRadius" },
     { id: "duration", labelKey: "tokenRef.secDuration" },
+    { id: "brand-phi", labelKey: "tokenRef.secBrandPhi" },
   ],
   "tokens/motion": [
     { id: "easing", labelKey: "tokenRef.secEasing" },
     { id: "duration-tracks", labelKey: "tokenRef.secMotionDur" },
     { id: "keyframes", labelKey: "tokenRef.secKeyframes" },
+  ],
+  "tokens/liquid": [
+    { id: "transfer", labelKey: "tokenRef.secLiquidTransfer" },
+    { id: "meniscus", labelKey: "tokenRef.secLiquidMeniscus" },
+    { id: "streaming", labelKey: "tokenRef.secLiquidStream" },
+    { id: "compose", labelKey: "tokenRef.secLiquidCompose" },
   ],
   "tokens/fragments": [],
   "data/token-scales": [

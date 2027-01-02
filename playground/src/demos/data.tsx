@@ -150,6 +150,66 @@ export function StatisticDemo() {
   );
 }
 
+const LOOP_CITY_ITEMS = [
+  { id: "shanghai", title: "Shanghai" },
+  { id: "tokyo", title: "Tokyo" },
+  { id: "seoul", title: "Seoul" },
+  { id: "singapore", title: "Singapore" },
+  { id: "berlin", title: "Berlin" },
+  { id: "paris", title: "Paris" },
+  { id: "london", title: "London" },
+  { id: "new-york", title: "New York" },
+  { id: "sydney", title: "Sydney" },
+];
+
+function ListLoopPlayground() {
+  const { t } = useT();
+  const [city, setCity] = useState("tokyo");
+  const [card, setCard] = useState(true);
+  const [rows, setRows] = useState(5);
+  return (
+    <DemoCard className="space-y-4">
+      <p className="text-sm text-ink-2">{t("demo.docsA.listVarLoop")}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          aria-pressed={!card}
+          onClick={() => setCard((v) => !v)}
+          size="sm"
+          variant={card ? "outline" : "primary"}
+        >
+          {card ? "card=true" : "card=false"}
+        </Button>
+        <div aria-label="visibleRows" className="flex items-center gap-1" role="group">
+          {[3, 5, 7].map((n) => (
+            <Button
+              aria-label={`visibleRows ${n}`}
+              aria-pressed={rows === n}
+              key={n}
+              onClick={() => setRows(n)}
+              size="sm"
+              variant={rows === n ? "primary" : "outline"}
+            >
+              {n}
+            </Button>
+          ))}
+        </div>
+      </div>
+      <div className="max-w-56">
+        <List
+          card={card}
+          items={LOOP_CITY_ITEMS}
+          label="City"
+          loop
+          onValueChange={(id) => setCity(id)}
+          value={city}
+          visibleRows={rows}
+        />
+      </div>
+      <Meta items={[{ label: "value", value: city }]} />
+    </DemoCard>
+  );
+}
+
 export function ListDemo() {
   const { t } = useT();
   return (
@@ -157,25 +217,28 @@ export function ListDemo() {
       data={listDocData}
       examples={listDocExamples}
       playground={
-        <DemoCard>
-          <List
-            items={[
-              {
-                description: t("demo.data.listADesc"),
-                id: "1",
-                title: t("demo.data.listA"),
-                trailing: <Meta items={[{ value: "2h ago" }]} />,
-              },
-              { description: t("demo.data.listBDesc"), id: "2", title: t("demo.data.listB") },
-              {
-                description: t("demo.data.listCDesc"),
-                id: "3",
-                leading: <AgentAvatar size="sm" />,
-                title: t("demo.data.listC"),
-              },
-            ]}
-          />
-        </DemoCard>
+        <div className="space-y-6">
+          <DemoCard>
+            <List
+              items={[
+                {
+                  description: t("demo.data.listADesc"),
+                  id: "1",
+                  title: t("demo.data.listA"),
+                  trailing: <Meta items={[{ value: "2h ago" }]} />,
+                },
+                { description: t("demo.data.listBDesc"), id: "2", title: t("demo.data.listB") },
+                {
+                  description: t("demo.data.listCDesc"),
+                  id: "3",
+                  leading: <AgentAvatar size="sm" />,
+                  title: t("demo.data.listC"),
+                },
+              ]}
+            />
+          </DemoCard>
+          <ListLoopPlayground />
+        </div>
       }
     />
   );

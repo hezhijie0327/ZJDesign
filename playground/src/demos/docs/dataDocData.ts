@@ -230,6 +230,10 @@ export const listDocData: DemoDocData = {
         label: "slots",
         noteKey: "demo.docsA.listVarSlots",
       },
+      {
+        label: "loop",
+        noteKey: "demo.docsA.listVarLoop",
+      },
     ],
   },
   api: {
@@ -253,6 +257,42 @@ export const listDocData: DemoDocData = {
         defaultValue: "undefined",
         noteKey: "demo.docsA.listPropClassName",
       },
+      {
+        name: "loop",
+        type: "boolean",
+        defaultValue: "false",
+        noteKey: "demo.docsA.listPropLoop",
+      },
+      {
+        name: "value",
+        type: "string",
+        defaultValue: "undefined",
+        noteKey: "demo.docsA.listPropValue",
+      },
+      {
+        name: "defaultValue",
+        type: "string",
+        defaultValue: "undefined",
+        noteKey: "demo.docsA.listPropDefaultValue",
+      },
+      {
+        name: "onValueChange",
+        type: '(id: string, detail?: { source: "click" | "scroll" | "keyboard" }) => void',
+        defaultValue: "undefined",
+        noteKey: "demo.docsA.listPropOnValueChange",
+      },
+      {
+        name: "label",
+        type: "string",
+        defaultValue: "undefined",
+        noteKey: "demo.docsA.listPropLabel",
+      },
+      {
+        name: "visibleRows",
+        type: "number",
+        defaultValue: "5",
+        noteKey: "demo.docsA.listPropVisibleRows",
+      },
     ],
     types: [
       {
@@ -263,7 +303,12 @@ export const listDocData: DemoDocData = {
     ],
     inheritanceKeys: ["demo.docsA.listInhRowFragment", "demo.docsA.listInhBody"],
   },
-  behavior: ["demo.docsA.listBehTruncate", "demo.docsA.listBehDisabled"],
+  behavior: [
+    "demo.docsA.listBehTruncate",
+    "demo.docsA.listBehDisabled",
+    "demo.docsA.listBehLoopWheel",
+    "demo.docsA.listBehLoopKeyboard",
+  ],
   materials: {
     summaryKey: "demo.docsA.listMatSummary",
     items: [
@@ -279,8 +324,12 @@ export const listDocData: DemoDocData = {
         label: "LIST_ROW",
         noteKey: "demo.docsA.listMatRow",
       },
+      {
+        label: "SCROLLBAR_NONE",
+        noteKey: "demo.docsA.listMatScrollbars",
+      },
     ],
-    fragments: ["CARD", "DIVIDE_LIST", "LIST_ROW"],
+    fragments: ["CARD", "DIVIDE_LIST", "LIST_ROW", "SCROLLBAR_NONE"],
     fragmentsNoteKey: "demo.docsA.listMatNote",
   },
   related: [

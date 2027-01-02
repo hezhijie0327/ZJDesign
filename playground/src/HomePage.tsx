@@ -20,22 +20,23 @@ import {
   Sparkline,
   SpotlightCard,
   Switch,
+  Tabs,
   Tag,
   Tape,
   toast,
   ViewAllLink,
 } from "@hezhijie0327/zjdesign";
 import { FamilyMark, type FamilyMarkKey, Wordmark } from "@hezhijie0327/zjdesign/brand";
-import { jumpToSection } from "@hezhijie0327/zjdesign/hooks";
+import { jumpToSection, useInView } from "@hezhijie0327/zjdesign/hooks";
 import { LocaleProvider, useZjT, ZJ_EN, type ZjLocale } from "@hezhijie0327/zjdesign/i18n";
 import { StoryBar } from "@hezhijie0327/zjdesign/layout";
 import { PaperSheet } from "@hezhijie0327/zjdesign/paper";
 import { CARD, cn, EYEBROW, GLASS, META, SECTION, SECTION_CHAPTER } from "@hezhijie0327/zjdesign/styles";
 import {
+  ArrowDown,
   ArrowUpRight,
   BookOpen,
   Boxes,
-  ChevronDown,
   ExternalLink,
   Feather,
   Grid3x3,
@@ -47,6 +48,7 @@ import {
   Zap,
 } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { GoldenHeroCurve } from "./GoldenHeroCurve.tsx";
 import { REPO_SKILLS } from "./lib/agentSkills.ts";
 import { getComponentIndex } from "./lib/componentIndex.ts";
 import { FLAT_DEMOS, GROUPS } from "./lib/demos.ts";
@@ -145,13 +147,6 @@ export function ScopedToolbar() {
     </LocaleProvider>
   );
 }`;
-
-function jumpToId(id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  el.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
-}
 
 /** Local-scope bilingual label row — follows previewLocale via LocaleProvider. */
 function LocalizedSampleRow() {
@@ -417,11 +412,39 @@ function FeaturedWorkGrid() {
   );
 }
 
+const LIQUID_TAB_LEVELS = { paper: 34, glass: 68, ink: 88 } as const;
+
+/** Full-width CJK commas carry ~0.5em blank advance on their right; cancelling that blank
+ *  keeps phrases tight and centers trailing punctuation optically (font-independent). */
+function tightHeroPunctuation(text: string, side: "leading" | "trailing") {
+  if (side === "leading") {
+    const m = text.match(/^([，。、；：])([\s\S]*)$/);
+    if (!m) return text;
+    return (
+      <>
+        <span className="mr-[-0.3em]">{m[1]}</span>
+        {m[2]}
+      </>
+    );
+  }
+  const m = text.match(/^([\s\S]*)([，。、；：])$/);
+  if (!m) return text;
+  return (
+    <>
+      {m[1]}
+      <span className="mr-[-0.45em]">{m[2]}</span>
+    </>
+  );
+}
+
 export function HomePage({ onOpenSearch }: HomePageProps) {
   const { t, lang } = useT();
   const heroRef = useRef<HTMLDivElement>(null);
+  const { ref: heroInViewRef, inView: heroInView } = useInView<HTMLDivElement>({ rootMargin: "0px" });
   const [lift, setLift] = useState(0);
-  const [material, setMaterial] = useState<"paper" | "glass" | "ink">("paper");
+  const [material, setMaterial] = useState<"paper" | "glass" | "ink" | "liquid">("paper");
+  const [liquidTab, setLiquidTab] = useState<"paper" | "glass" | "ink">("ink");
+  const [liquidLevel, setLiquidLevel] = useState<number>(LIQUID_TAB_LEVELS.ink);
   const [previewLocale, setPreviewLocale] = useState<ZjLocale>(lang === "zh" ? "zh-CN" : "en");
   const [seedIdx, setSeedIdx] = useState(0);
   const [snippetLang, setSnippetLang] = useState<keyof typeof QUICK_SNIPPETS>("bash");
@@ -470,19 +493,20 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
       {/* ── Hero: brand marks + Awesome GridBackground / Hero + parallax glass chrome ── */}
       <div
         className="relative flex min-h-[calc(100svh-3.5rem-env(safe-area-inset-top))] flex-col overflow-x-clip border-b border-line/70"
-        ref={heroRef}
+        ref={(node) => {
+          heroRef.current = node;
+          heroInViewRef.current = node;
+        }}
         onPointerMove={onHeroPointerMove}
         onPointerLeave={resetHeroPointer}
       >
         <GridBackground className="pointer-events-none absolute inset-0">{null}</GridBackground>
-        {/* architectural halo rings & hollow monogram — token hairlines only, aria-hidden */}
+        {/* paper light pool & hollow monogram — token hairlines only, aria-hidden */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div
             className="absolute -top-40 right-[8%] size-[34rem] rounded-full opacity-50"
             style={{ background: "radial-gradient(closest-side, var(--accent-soft), transparent)" }}
           />
-          <div className="absolute -right-24 top-8 size-[30rem] rounded-full border border-line/80" />
-          <div className="absolute -right-10 top-24 size-[22rem] rounded-full border border-accent-strong/25" />
           <svg
             aria-hidden="true"
             className="absolute bottom-20 left-[3%] h-56 w-auto text-line"
@@ -521,39 +545,44 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
         </div>
 
         <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4">
-          <Hero
-            className="py-12 sm:py-16"
-            title={
-              <>
-                <span className="block">{t("landing.heroLine1")}</span>
-                <span className="mt-1 block">
-                  <span className="mark-highlight">{t("landing.heroAccent")}</span>
-                  {t("landing.heroTail")}
-                </span>
-              </>
-            }
-            lead={t("landing.heroLead")}
-            actions={
-              <>
-                <Button
-                  onClick={() => {
-                    window.location.hash = `#/${DEFAULT_COMPONENT_ROUTE}`;
-                  }}
-                  variant="primary"
-                >
-                  {t("landing.ctaDirectory")}
-                  <ArrowUpRight aria-hidden="true" className="size-4" />
-                </Button>
-                <Button onClick={onOpenSearch}>
-                  <Search aria-hidden="true" className="size-4" />
-                  {t("landing.ctaSearch")}
-                  <span aria-hidden="true" className="hidden items-center gap-1 pointer-fine:inline-flex">
-                    <Hotkey keys={["Ctrl", "K"]} />
-                  </span>
-                </Button>
-              </>
-            }
-          />
+          <div className="relative">
+            <GoldenHeroCurve />
+            <div className="relative z-10">
+              <Hero
+                className="py-12 sm:py-16"
+                title={
+                  <>
+                    <span className="block">{tightHeroPunctuation(t("landing.heroLine1"), "trailing")}</span>
+                    <span className="mt-1 block">
+                      <span className="mark-highlight">{t("landing.heroAccent")}</span>
+                      {tightHeroPunctuation(t("landing.heroTail"), "leading")}
+                    </span>
+                  </>
+                }
+                lead={t("landing.heroLead")}
+                actions={
+                  <>
+                    <Button
+                      onClick={() => {
+                        window.location.hash = `#/${DEFAULT_COMPONENT_ROUTE}`;
+                      }}
+                      variant="primary"
+                    >
+                      {t("landing.ctaDirectory")}
+                      <ArrowUpRight aria-hidden="true" className="size-4" />
+                    </Button>
+                    <Button onClick={onOpenSearch}>
+                      <Search aria-hidden="true" className="size-4" />
+                      {t("landing.ctaSearch")}
+                      <span aria-hidden="true" className="hidden items-center gap-1 pointer-fine:inline-flex">
+                        <Hotkey keys={["Ctrl", "K"]} />
+                      </span>
+                    </Button>
+                  </>
+                }
+              />
+            </div>
+          </div>
 
           {/* Three main domain gateways — mirror the top-level navigation order */}
           <div className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-3 pb-4 sm:grid-cols-3">
@@ -614,12 +643,14 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
               );
             })}
           </div>
-          <div className="flex justify-center pb-4">
-            <Button onClick={() => jumpToId("landing-live")} size="sm" variant="ghost">
-              {t("landing.scrollHint")}
-              <ChevronDown aria-hidden="true" className="size-3.5" />
-            </Button>
-          </div>
+        </div>
+
+        {/* Bottom scroll hint — ZJBlog Hero typography/arrow/bob placed just above our docked LogoMarquee */}
+        <div className="relative z-10 flex justify-center pb-5">
+          <p className="flex items-center justify-center gap-2 font-mono text-xs tracking-[0.2em] text-ink-3">
+            {t("landing.scrollHint")}
+            <ArrowDown aria-hidden="true" className={cn("size-3.5", heroInView && "animate-hint-bob")} />
+          </p>
         </div>
 
         {/* Brand marquee docked at hero bottom so Hero flows straight into StoryBar like ZJBlog */}
@@ -705,12 +736,12 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
           description={t("landing.paperLead")}
           en={t("landing.paper.en")}
           eyebrow="03"
-          hint="paper-optics · tapePhysics"
+          hint="paper · glass · ink · liquid"
           title={t("landing.paper.title")}
           variant="plain"
         />
         <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
-          {/* Material trinity interactive desk */}
+          {/* Four-material interactive desk: paper / glass / ink / liquid */}
           <SpotlightCard className="h-full">
             <div className="space-y-4 p-5">
               <p className={META}>{t("landing.materialsEyebrow")}</p>
@@ -718,71 +749,132 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
 
               <Segmented
                 label={t("landing.materialsTitle")}
-                onChange={(v) => setMaterial(v as "paper" | "glass" | "ink")}
+                onChange={(v) => setMaterial(v as "paper" | "glass" | "ink" | "liquid")}
                 options={[
                   { value: "paper", label: "paper" },
                   { value: "glass", label: "glass" },
                   { value: "ink", label: "ink" },
+                  { value: "liquid", label: "liquid" },
                 ]}
                 size="sm"
                 value={material}
               />
 
               <div className="rounded-card border border-line bg-bg p-5 pt-7">
-                <div
-                  className={cn(
-                    "relative rounded-card border p-4 transition-transform dur-base ease-standard",
-                    material === "paper" && "border-line bg-paper paper-optics",
-                    material === "glass" &&
-                      "border-glass-line bg-glass glass-optics backdrop-blur-glass backdrop-saturate-125",
-                    material === "ink" && "ink-stamp border-accent-strong/40 bg-accent-strong",
-                    lift >= 10 ? "shadow-pop" : material === "glass" ? "shadow-glass" : "shadow-card",
-                  )}
-                  style={{ transform: lift > 0 ? `translateY(-${lift}px)` : undefined }}
-                >
-                  {material === "paper" ? <Tape corner="start" seed="home-desk-tape" /> : null}
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p
+                {material === "liquid" ? (
+                  <div className="rounded-card border border-line bg-paper p-4 paper-optics shadow-card">
+                    <Tabs
+                      ariaLabel={t("landing.liquidTabsLabel")}
+                      onSelect={(id) => {
+                        setLiquidTab(id);
+                        setLiquidLevel(LIQUID_TAB_LEVELS[id]);
+                      }}
+                      selected={liquidTab}
+                      tabs={[
+                        { id: "paper", label: t("landing.matTabPaper") },
+                        { id: "glass", label: t("landing.matTabGlass") },
+                        { id: "ink", label: t("landing.matTabInk") },
+                      ]}
+                      variant="underline"
+                    />
+                    <div className="mt-4 space-y-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-xs text-ink-2">{t("landing.liquidStageNote")}</span>
+                        <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 font-mono text-micro text-accent">
+                          liquid
+                        </span>
+                      </div>
+                      <Meter
+                        ariaLabel={t("landing.liquidMeterLabel")}
+                        max={100}
+                        trackClassName="h-2 w-full"
+                        value={liquidLevel}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    className={cn(
+                      "relative rounded-card border p-4 transition-transform dur-base ease-standard",
+                      material === "paper" && "border-line bg-paper paper-optics",
+                      material === "glass" &&
+                        "border-glass-line bg-glass glass-optics backdrop-blur-glass backdrop-saturate-125",
+                      material === "ink" && "ink-stamp border-accent-strong/40 bg-accent-strong",
+                      lift >= 10 ? "shadow-pop" : material === "glass" ? "shadow-glass" : "shadow-card",
+                    )}
+                    style={{ transform: lift > 0 ? `translateY(-${lift}px)` : undefined }}
+                  >
+                    {material === "paper" ? <Tape corner="start" seed="home-desk-tape" /> : null}
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p
+                          className={cn(
+                            "font-serif text-sm font-semibold",
+                            material === "ink" ? "text-accent-contrast" : "text-ink",
+                          )}
+                        >
+                          {t("landing.paperTitle")}
+                        </p>
+                        <p className={cn("mt-1 text-xs", material === "ink" ? "text-accent-contrast" : "text-ink-2")}>
+                          {t("landing.paperBody")}
+                        </p>
+                      </div>
+                      <span
                         className={cn(
-                          "font-serif text-sm font-semibold",
-                          material === "ink" ? "text-accent-contrast" : "text-ink",
+                          "shrink-0 rounded-full px-2 py-0.5 font-mono text-micro",
+                          material === "ink"
+                            ? "bg-accent-contrast/10 text-accent-contrast"
+                            : "bg-accent-soft text-accent",
                         )}
                       >
-                        {t("landing.paperTitle")}
-                      </p>
-                      <p className={cn("mt-1 text-xs", material === "ink" ? "text-accent-contrast" : "text-ink-2")}>
-                        {t("landing.paperBody")}
-                      </p>
+                        {material}
+                      </span>
                     </div>
-                    <span
-                      className={cn(
-                        "shrink-0 rounded-full px-2 py-0.5 font-mono text-micro",
-                        material === "ink"
-                          ? "bg-accent-contrast/10 text-accent-contrast"
-                          : "bg-accent-soft text-accent",
-                      )}
-                    >
-                      {material}
-                    </span>
                   </div>
-                </div>
+                )}
               </div>
 
-              <Slider
-                display={`${lift}px`}
-                label={t("landing.liftLabel")}
-                max={24}
-                min={0}
-                onChange={setLift}
-                value={lift}
-              />
+              {material === "liquid" ? (
+                <Slider
+                  display={`${liquidLevel}%`}
+                  label={t("landing.liquidFlowLabel")}
+                  max={100}
+                  min={0}
+                  onChange={setLiquidLevel}
+                  value={liquidLevel}
+                />
+              ) : (
+                <Slider
+                  display={`${lift}px`}
+                  label={t("landing.liftLabel")}
+                  max={24}
+                  min={0}
+                  onChange={setLift}
+                  value={lift}
+                />
+              )}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <code className="font-mono text-xs text-ink-3">
-                  {material === "paper" ? "PAPER_CARD" : material === "glass" ? "GLASS" : "BTN_PRIMARY"}
+                  {material === "paper"
+                    ? "PAPER_CARD"
+                    : material === "glass"
+                      ? "GLASS"
+                      : material === "ink"
+                        ? "BTN_PRIMARY"
+                        : "liquid-progress-fill"}
                 </code>
-                <Button onClick={() => toast(t("landing.toastPressed"), "ok")} size="sm" variant="primary">
-                  {t("landing.pressInk")}
+                <Button
+                  onClick={() => {
+                    if (material === "liquid") {
+                      setLiquidLevel((v) => (v > 50 ? 18 : 88));
+                      return;
+                    }
+                    toast(t("landing.toastPressed"), "ok");
+                  }}
+                  size="sm"
+                  variant="primary"
+                >
+                  {material === "liquid" ? t("landing.liquidSurge") : t("landing.pressInk")}
                 </Button>
               </div>
             </div>

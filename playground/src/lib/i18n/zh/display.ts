@@ -82,7 +82,8 @@ export const zhDisplay = {
   "demo.display.badgeSolid": "实底",
   "demo.display.stateOpen": "展开态（grid-rows 1fr）",
   "demo.display.stateClosed": "折叠态（grid-rows 0fr）",
-  "demo.display.progressNote": "顶部加载进度指示——路由跳转时触发，完成后平滑收尾。",
+  "demo.display.progressNote":
+    "视口顶部的液态进度细条（基于统一弹簧曲线）——拖动滑杆或点击重播，观察确定态弯月面填充随弹簧阻尼推进并精确收敛。",
   "demo.display.tableCaption": "演示设备",
   "demo.display.colName": "名称",
   "demo.display.colKind": "类型",
