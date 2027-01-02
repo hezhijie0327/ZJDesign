@@ -42,12 +42,13 @@ function tweenScroll(
   stopTween(key);
   const duration = opts?.durationMs ?? Math.min(600, Math.max(240, distance * 0.45));
   const speed = motionSpeedFactor();
-  let timer = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   let stopped = false;
   let untrack: () => void = () => {};
   let anim: JSAnimation | null = null;
   const onUserScroll = () => stop();
   const removeListeners = () => {
+    if (typeof window === "undefined") return;
     window.removeEventListener("wheel", onUserScroll);
     window.removeEventListener("touchstart", onUserScroll);
     window.removeEventListener("keydown", onUserScroll);
@@ -55,7 +56,7 @@ function tweenScroll(
   const stop = () => {
     if (stopped) return;
     stopped = true;
-    window.clearTimeout(timer);
+    if (timer !== undefined) clearTimeout(timer);
     untrack();
     anim?.cancel();
     removeListeners();
@@ -70,21 +71,21 @@ function tweenScroll(
     ease: "inOutCubic",
     playbackRate: speed,
     onUpdate: () => {
-      if (!stopped) stepAt(proxy.t);
+      if (!stopped && typeof window !== "undefined") stepAt(proxy.t);
     },
     onComplete: () => {
       if (stopped) return;
-      stepAt(1);
+      if (typeof window !== "undefined") stepAt(1);
       stop();
     },
   });
   untrack = registerTweenFlight(anim);
   // a starved anime clock (occluded tab, frozen pipeline) must never strand the
   // scroll mid-way — one-shot safety timer (never an interval) lands exact target
-  timer = window.setTimeout(
+  timer = setTimeout(
     () => {
       if (stopped) return;
-      stepAt(1);
+      if (typeof window !== "undefined") stepAt(1);
       stop();
     },
     duration / speed + 150,
@@ -93,7 +94,7 @@ function tweenScroll(
   // initiating event (a hotkey keydown) would otherwise reach the fresh
   // listener synchronously and cancel its own scroll
   queueMicrotask(() => {
-    if (stopped) {
+    if (stopped || typeof window === "undefined") {
       return;
     }
     window.addEventListener("wheel", onUserScroll, { passive: true });
@@ -110,6 +111,7 @@ export function animateScroll(
   target: ScrollTarget,
   opts?: { durationMs?: number },
 ): void {
+  if (typeof window === "undefined") return;
   if (!(scroller instanceof HTMLElement)) {
     animateWindow(target, opts);
   } else {

@@ -651,17 +651,35 @@ describe("Wave 2 Commit B — real Chrome transformed/clipped overlay menu place
             dd.scrollIntoView({ block: "center", behavior: "instant" });
             dd.click();
           });
-          await sleep(250);
-          const endAlign = await page.evaluate(() => {
-            const menu = document.querySelector('[role="listbox"]') as HTMLElement;
-            const trig = document.querySelector('[aria-label="DrawerEndDd"]') as HTMLElement;
+          // Poll until the glass-in entrance flight settles at its resting anchor
+          // geometry (never measure a fixed 250ms frame under CI CPU load).
+          const readEndAlign = () => {
+            const menu = document.querySelector('[role="listbox"]') as HTMLElement | null;
+            const trig = document.querySelector('[aria-label="DrawerEndDd"]') as HTMLElement | null;
+            if (!menu || !trig) return null;
             return {
               rightDiff: Math.abs(menu.getBoundingClientRect().right - trig.getBoundingClientRect().right),
               gapTop: menu.getBoundingClientRect().top - trig.getBoundingClientRect().bottom,
               openUpGap: trig.getBoundingClientRect().top - menu.getBoundingClientRect().bottom,
               styleBottomUsed: Boolean(menu.style.bottom),
             };
+          };
+          await page.evaluate(async () => {
+            const start = performance.now();
+            while (performance.now() - start < 5000) {
+              const menu = document.querySelector('[role="listbox"]') as HTMLElement | null;
+              const trig = document.querySelector('[aria-label="DrawerEndDd"]') as HTMLElement | null;
+              if (menu && trig) {
+                const rightDiff = Math.abs(menu.getBoundingClientRect().right - trig.getBoundingClientRect().right);
+                const gapTop = menu.getBoundingClientRect().top - trig.getBoundingClientRect().bottom;
+                const openUpGap = trig.getBoundingClientRect().top - menu.getBoundingClientRect().bottom;
+                const gapOk = menu.style.bottom ? Math.abs(openUpGap - 6) < 2 : Math.abs(gapTop - 6) < 2;
+                if (rightDiff < 2 && gapOk) return;
+              }
+              await new Promise((r) => requestAnimationFrame(() => r(null)));
+            }
           });
+          const endAlign = (await page.evaluate(readEndAlign))!;
           expect(endAlign.rightDiff, `align=end right edge match (${JSON.stringify(endAlign)})`).toBeLessThan(2);
           if (endAlign.styleBottomUsed) {
             expect(Math.abs(endAlign.openUpGap - 6)).toBeLessThan(2);

@@ -517,7 +517,13 @@ export function Dropdown({
                 "fixed z-90 max-h-80 overflow-auto overscroll-contain",
                 MENU,
                 SCROLLBAR_NONE,
-                openUp ? "origin-bottom" : "origin-top",
+                align === "end"
+                  ? openUp
+                    ? "origin-bottom-right"
+                    : "origin-top-right"
+                  : openUp
+                    ? "origin-bottom-left"
+                    : "origin-top-left",
                 menuClosing ? "pointer-events-none animate-glass-out" : "animate-glass-in",
                 menuClassName,
               )}

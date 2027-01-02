@@ -374,7 +374,17 @@ export function Popover({
             ? MENU
             : cn("rounded-menu", GLASS),
         "fixed z-90 flex flex-col overflow-hidden overscroll-contain",
-        placedBelow ? "origin-top" : "origin-bottom",
+        align === "end"
+          ? placedBelow
+            ? "origin-top-right"
+            : "origin-bottom-right"
+          : align === "start"
+            ? placedBelow
+              ? "origin-top-left"
+              : "origin-bottom-left"
+            : placedBelow
+              ? "origin-top"
+              : "origin-bottom",
         !pinned && !matchAnchorWidth && "w-76",
         title
           ? closing
