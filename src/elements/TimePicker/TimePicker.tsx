@@ -1,9 +1,9 @@
-import { type KeyboardEvent, useCallback, useId, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 
 import { Button } from "../../atoms/Button/Button.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
-import { SCROLLBAR_NONE } from "../../styles/fragments.ts";
+import { List } from "../List/List.tsx";
 import { Popover } from "../Popover/Popover.tsx";
 
 export interface TimePickerProps {
@@ -44,10 +44,10 @@ function formatTime(hour: number, minute: number): string {
 
 /** Paper time picker: a two-column hour + minute Popover over the `Button
  *  variant="field"` trigger (the same shell and warm accents as DatePicker).
- *  The value is a 24-hour `HH:MM` string; clicking an hour keeps the panel
- *  open so the minute can follow, and clicking a minute commits and closes.
- *  Columns use roving tabindex (selected option or first when none) with
- *  ArrowUp/ArrowDown moving focus without auto-committing minutes. */
+ *  Columns are `<List loop>` infinite wheels with fixed 40px rows, a shared
+ *  center accent-soft band and anime.js spring snap. Clicking or rolling an
+ *  hour keeps the panel open; clicking a minute commits and closes, while
+ *  wheel-scrolling or arrow-stepping minutes updates the value in place. */
 export function TimePicker({
   value,
   defaultValue,
@@ -67,12 +67,18 @@ export function TimePicker({
   const parsed = parseTime(current);
   const hour = parsed?.hour ?? 0;
   const minute = parsed?.minute ?? 0;
+  const parsedMinute = parsed?.minute;
   const step = normalizeStep(minuteStep);
-  const minutes = Array.from({ length: Math.ceil(60 / step) }, (_, i) => i * step);
-  if (parsed && !minutes.includes(parsed.minute)) {
-    minutes.push(parsed.minute);
-    minutes.sort((a, b) => a - b);
-  }
+
+  const hourItems = useMemo(() => HOURS.map((h) => ({ id: String(h), title: pad(h) })), []);
+  const minuteItems = useMemo(() => {
+    const list = Array.from({ length: Math.ceil(60 / step) }, (_, i) => i * step);
+    if (parsedMinute !== undefined && !list.includes(parsedMinute)) {
+      list.push(parsedMinute);
+      list.sort((a, b) => a - b);
+    }
+    return list.map((m) => ({ id: String(m), title: pad(m) }));
+  }, [step, parsedMinute]);
 
   const apply = (next: string) => {
     if (value === undefined) setInner(next);
@@ -81,35 +87,6 @@ export function TimePicker({
 
   const pickHour = (nextHour: number) => {
     apply(formatTime(nextHour, parsed ? minute : 0));
-  };
-
-  const pickMinute = (nextMinute: number) => {
-    apply(formatTime(parsed ? hour : 0, nextMinute));
-    setOpen(false);
-  };
-
-  // Stable ref callback: runs ONCE when the Popover panel mounts on open
-  // (an inline ref function would detach/reattach — and re-scroll — on every render).
-  const attachPanel = useCallback((node: HTMLDivElement | null) => {
-    if (!node) return;
-    const selected = node.querySelector('[aria-selected="true"]');
-    if (selected instanceof HTMLElement) {
-      selected.scrollIntoView({ block: "nearest", behavior: "instant" });
-    }
-  }, []);
-
-  const onOptionKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-    event.preventDefault();
-    const listbox = event.currentTarget.closest('[role="listbox"]');
-    const options = Array.from(listbox?.querySelectorAll<HTMLButtonElement>('[role="option"]:not([disabled])') ?? []);
-    const currentIdx = options.indexOf(event.currentTarget);
-    if (currentIdx < 0 || options.length === 0) return;
-    const nextIdx =
-      event.key === "ArrowDown"
-        ? (currentIdx + 1) % options.length
-        : (currentIdx - 1 + options.length) % options.length;
-    options[nextIdx]?.focus();
   };
 
   return (
@@ -131,74 +108,39 @@ export function TimePicker({
       <Popover
         align="start"
         anchorRef={ref}
-        className="w-56 p-3"
+        className="float-w-xs p-3"
         focusOnOpen
         onClose={() => setOpen(false)}
         open={open}
       >
-        <div aria-label={label} ref={attachPanel} role="dialog">
-          <div className="mb-2 grid grid-cols-2 gap-2 text-center font-mono text-chip text-ink-3">
+        <div aria-label={label} role="dialog">
+          <div className="mb-1 grid grid-cols-2 gap-2 text-center text-xs text-ink-3">
             <span>{t("timepicker.hour")}</span>
             <span>{t("timepicker.minute")}</span>
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <div
-              aria-label={t("timepicker.hour")}
-              className={cn("flex max-h-56 flex-col items-center gap-0.5 overflow-y-auto", SCROLLBAR_NONE)}
-              role="listbox"
-            >
-              {HOURS.map((h) => {
-                const selected = parsed?.hour === h;
-                return (
-                  <Button
-                    variant="bare"
-                    aria-label={`${t("timepicker.hour")} ${pad(h)}`}
-                    aria-selected={selected}
-                    tabIndex={selected || (!parsed && h === 0) ? 0 : -1}
-                    className={cn(
-                      "mx-auto grid size-8 shrink-0 place-items-center rounded-full font-mono text-control transition-colors",
-                      selected ? "bg-accent-strong font-medium text-accent-contrast" : "text-ink hover:bg-surface-2",
-                    )}
-                    key={h}
-                    onClick={() => pickHour(h)}
-                    onKeyDown={onOptionKeyDown}
-                    role="option"
-                    type="button"
-                  >
-                    {pad(h)}
-                  </Button>
-                );
-              })}
-            </div>
-            <div
-              aria-label={t("timepicker.minute")}
-              className={cn("flex max-h-56 flex-col items-center gap-0.5 overflow-y-auto", SCROLLBAR_NONE)}
-              role="listbox"
-            >
-              {minutes.map((m, index) => {
-                const selected = parsed?.minute === m;
-                const firstTabStop = !selected && !minutes.includes(parsed?.minute ?? -1) && index === 0;
-                return (
-                  <Button
-                    variant="bare"
-                    aria-label={`${t("timepicker.minute")} ${pad(m)}`}
-                    aria-selected={selected}
-                    tabIndex={selected || firstTabStop ? 0 : -1}
-                    className={cn(
-                      "mx-auto grid size-8 shrink-0 place-items-center rounded-full font-mono text-control transition-colors",
-                      selected ? "bg-accent-strong font-medium text-accent-contrast" : "text-ink hover:bg-surface-2",
-                    )}
-                    key={m}
-                    onClick={() => pickMinute(m)}
-                    onKeyDown={onOptionKeyDown}
-                    role="option"
-                    type="button"
-                  >
-                    {pad(m)}
-                  </Button>
-                );
-              })}
-            </div>
+          <div className="grid grid-cols-2 items-start gap-2">
+            <List
+              card={false}
+              items={hourItems}
+              label={t("timepicker.hour")}
+              loop
+              onValueChange={(id) => {
+                pickHour(Number(id));
+              }}
+              value={String(hour)}
+            />
+            <List
+              card={false}
+              items={minuteItems}
+              label={t("timepicker.minute")}
+              loop
+              onValueChange={(id, detail) => {
+                const m = Number(id);
+                apply(formatTime(parsed ? hour : 0, m));
+                if (detail?.source === "click") setOpen(false);
+              }}
+              value={String(minute)}
+            />
           </div>
         </div>
       </Popover>

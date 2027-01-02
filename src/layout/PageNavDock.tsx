@@ -140,8 +140,10 @@ function findActiveScroller(root: HTMLElement): HTMLElement | null {
  *  `[TOC] [↑ top] [↓ bottom]` (+ optional extra `actions`), fixed at the
  *  bottom-end corner of every page (and inside the active overlay panel for
  *  Drawer bodies). Up/down stay mounted in fixed slots and dim at their end of
- *  the scroll track — they never pop in/out at different thresholds, and
- *  dividers carry `my-1` breathing room inside the `gap-1` stack. When a desktop
+ *  the scroll track — they never pop in/out at different thresholds. Compact
+ *  Modulor `size-mod-sm` (32px) slots on a `gap-0.5` / `p-1` 40px-wide glass
+ *  capsule with zero-margin 14px hairline dividers keep the dock slim instead
+ *  of covering corner links. When a desktop
  *  right rail is visible (`isDesktop && railCount > 0 && railOpen`) the dock's
  *  TOC trigger hides (the rail's own header carries the hide control); once
  *  rail hidden the dock's TOC button restores it directly. On viewports below
@@ -478,7 +480,7 @@ function PageNavDockView({
         aria-hidden={chromeHidden || undefined}
         className={cn(
           GLASS,
-          "flex flex-col items-center gap-1 rounded-full p-1.5 transition-opacity dur-slow print-hide",
+          "flex flex-col items-center gap-0.5 rounded-full p-1 transition-opacity dur-slow print-hide",
           posMode === "fixed" ? "fixed end-6 z-40" : "absolute end-6 z-40",
           chromeHidden ? "pointer-events-none opacity-0" : "opacity-100",
           className,
@@ -506,13 +508,13 @@ function PageNavDockView({
         style={{ bottom: DEFAULT_BOTTOM, ...style }}
       >
         {actions ? <div className="flex flex-col items-center gap-0.5">{actions}</div> : null}
-        {actions ? <Divider className="my-1 w-5" /> : null}
+        {actions ? <Divider className="my-0 w-3.5" /> : null}
         {showTocTrigger ? (
           <>
             <IconButton
               ref={tocBtnRef}
               active={popoverOpen}
-              className="size-10"
+              className="size-mod-sm"
               expanded={popoverOpen}
               label={tocTriggerLabel}
               onClick={handleTocClick}
@@ -520,11 +522,11 @@ function PageNavDockView({
             >
               <ListTree aria-hidden="true" className="size-4" />
             </IconButton>
-            <Divider className="my-1 w-5" />
+            <Divider className="my-0 w-3.5" />
           </>
         ) : null}
         <IconButton
-          className="size-10"
+          className="size-mod-sm"
           disabled={bounds.atTop}
           label={topLabel ?? t("misc.backToTop")}
           onClick={() => handleJump("top")}
@@ -533,7 +535,7 @@ function PageNavDockView({
           <ChevronUp aria-hidden="true" className="size-4" />
         </IconButton>
         <IconButton
-          className="size-10"
+          className="size-mod-sm"
           disabled={bounds.atBottom}
           label={bottomLabel ?? t("misc.jumpToBottom")}
           onClick={() => handleJump("bottom")}

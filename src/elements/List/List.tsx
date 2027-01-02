@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Button } from "../../atoms/Button/Button.tsx";
 import { cn } from "../../styles/cn.ts";
 import { CARD, DIVIDE_LIST, LIST_ROW } from "../../styles/fragments.ts";
+import { LoopList } from "./LoopList.tsx";
 
 export interface ListItem {
   id: string;
@@ -24,6 +25,18 @@ export interface ListProps {
   /** Card shell (default on) */
   card?: boolean;
   className?: string;
+  /** Loop wheel mode: infinite vertical looping list with a fixed center selection band and anime.js spring snap (iOS picker style). */
+  loop?: boolean;
+  /** Controlled selected item id in `loop` mode */
+  value?: string;
+  /** Uncontrolled initial selected item id in `loop` mode */
+  defaultValue?: string;
+  /** Selection callback in `loop` mode (click / scroll snap settle / keyboard). `detail.source` distinguishes click vs scroll vs keyboard. */
+  onValueChange?: (id: string, detail?: { source: "click" | "scroll" | "keyboard" }) => void;
+  /** Accessible listbox label in `loop` mode (also prefixes option aria-labels as `${label} ${text}`) */
+  label?: string;
+  /** Visible odd row count in `loop` mode (default 5, normalized to odd >= 3) */
+  visibleRows?: number;
 }
 
 /** List: the DIVIDE_LIST rows in the CARD shell — leading slot, title +
@@ -31,7 +44,32 @@ export interface ListProps {
  *  variant="bare">` (real keyboard Enter/Space + `disabled` attribute); passive
  *  rows render plain divs (never `role="button"` without tabindex or a
  *  `cursor-pointer` on disabled rows). */
-export function List({ items, card = true, className }: ListProps) {
+export function List({
+  items,
+  card = true,
+  className,
+  loop = false,
+  value,
+  defaultValue,
+  onValueChange,
+  label,
+  visibleRows = 5,
+}: ListProps) {
+  if (loop) {
+    const wheel = (
+      <LoopList
+        items={items}
+        value={value}
+        defaultValue={defaultValue}
+        onValueChange={onValueChange}
+        label={label}
+        visibleRows={visibleRows}
+      />
+    );
+    if (!card) return <div className={className}>{wheel}</div>;
+    return <div className={cn(CARD, "overflow-hidden", className)}>{wheel}</div>;
+  }
+
   const body = (
     <div className={DIVIDE_LIST}>
       {items.map((item) => {
