@@ -493,7 +493,7 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
     <div>
       {/* ── Hero: brand marks + Awesome GridBackground / Hero + parallax glass chrome ── */}
       <div
-        className="relative flex min-h-[calc(100svh-3.5rem-env(safe-area-inset-top))] flex-col overflow-x-clip border-b border-line/70"
+        className="relative flex min-h-[calc(100svh-3.5rem-env(safe-area-inset-top))] items-center overflow-x-clip pb-14 pt-6 sm:py-16"
         ref={(node) => {
           heroRef.current = node;
           heroInViewRef.current = node;
@@ -545,12 +545,12 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
           ))}
         </div>
 
-        <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4">
+        <div className="relative mx-auto w-full max-w-5xl px-4">
           <div className="relative">
             <GoldenHeroCurve />
             <div className="relative z-10">
               <Hero
-                className="py-8 sm:py-12"
+                className="py-4 sm:py-8"
                 title={
                   <>
                     <span className="block">{tightHeroPunctuation(t("landing.heroLine1"), "trailing")}</span>
@@ -584,32 +584,79 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
               />
             </div>
           </div>
-        </div>
 
-        {/* Bottom scroll hint — ZJBlog Hero typography/arrow/bob placed just above our docked LogoMarquee */}
-        <div className="relative z-10 flex justify-center pb-5">
-          <p className="flex items-center justify-center gap-2 font-mono text-xs tracking-[0.2em] text-ink-3">
-            {zjT("misc.scrollDown")}
-            <ArrowDown aria-hidden="true" className={cn("size-3.5", heroInView && "animate-hint-bob")} />
-          </p>
-        </div>
-
-        {/* Brand marquee docked at hero bottom so Hero flows straight into StoryBar like ZJBlog */}
-        <div className="relative mt-auto w-full border-t border-line/70 bg-surface/60 py-3">
-          <div className="mx-auto max-w-7xl px-4">
-            <LogoMarquee
-              logos={FAMILY_CARDS.map((p) => (
-                <span
-                  className="flex items-center gap-3 rounded-full border border-line bg-surface px-4 py-2 shadow-card"
-                  key={p.key}
+          {/* Three domain gateways as compact 3-up mini tiles INSIDE the one-page Hero —
+              never stacked into tall slabs below StoryBar (which visually merged them into
+              chapter 01). Grid stays grid-cols-3 at every tier so total Hero height never
+              exceeds min-h(100svh - 3.5rem) and nothing leaks below the fold. */}
+          <div className="mt-4 grid w-full grid-cols-3 gap-2 sm:mt-6 sm:gap-3" data-hero-gateways>
+            {[
+              {
+                href: `#/${DEFAULT_TOKEN_ROUTE}`,
+                title: t("nav.tokens"),
+                Icon: Palette,
+                stat: String(tokenTopicCount),
+                statLabel: t("landing.gwTokensLabel"),
+                desc: t("landing.gwTokensDesc"),
+              },
+              {
+                href: `#/${DEFAULT_COMPONENT_ROUTE}`,
+                title: t("nav.components"),
+                Icon: Boxes,
+                stat: String(totalCoveredTokens),
+                statLabel: t("landing.statComponents"),
+                desc: t("landing.gwComponentsDesc"),
+              },
+              {
+                href: `#/${DEFAULT_SKILL_ROUTE}`,
+                title: t("nav.skills"),
+                Icon: BookOpen,
+                stat: String(FLAT_DEMOS.length),
+                statLabel: t("landing.gwMdRefLabel"),
+                desc: t("landing.gwSkillsDesc"),
+              },
+            ].map((card) => {
+              const Icon = card.Icon;
+              return (
+                <BareLink
+                  className={cn(
+                    CARD,
+                    "group flex min-w-0 flex-col gap-1.5 p-2.5 transition-colors dur-base ease-standard hover:border-accent-strong/45 hover:shadow-pop sm:gap-2 sm:p-3.5",
+                  )}
+                  href={card.href}
+                  key={card.href}
                 >
-                  <FamilyMark product={p.key} size={26} />
-                  <Wordmark className="text-base">{p.name}</Wordmark>
-                </span>
-              ))}
-            />
+                  <span className="flex items-center justify-between gap-1">
+                    <span className="grid size-6 shrink-0 place-items-center rounded-field bg-accent-soft text-accent sm:size-7">
+                      <Icon aria-hidden="true" className="size-3.5 sm:size-4" />
+                    </span>
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="size-3.5 shrink-0 text-ink-3 transition-colors group-hover:text-accent sm:size-4"
+                    />
+                  </span>
+                  <span className="truncate text-xs font-semibold text-ink transition-colors group-hover:text-accent sm:text-sm">
+                    {card.title}
+                  </span>
+                  <span className="flex min-w-0 items-baseline gap-1.5">
+                    <span className="font-serif text-base font-semibold tabular-nums text-ink sm:text-xl">
+                      {card.stat}
+                    </span>
+                    <span className="hidden truncate text-micro text-ink-3 sm:inline">{card.statLabel}</span>
+                  </span>
+                  <span className="sr-only">{card.desc}</span>
+                </BareLink>
+              );
+            })}
           </div>
         </div>
+
+        {/* Bottom scroll hint pinned to Hero bottom (ZJBlog Hero parity) — never in flow so
+            it never pushes LogoMarquee or StoryBar into or out of the one-page viewport */}
+        <p className="absolute inset-x-0 bottom-5 z-10 flex items-center justify-center gap-2 font-mono text-xs tracking-[0.2em] text-ink-3">
+          {zjT("misc.scrollDown")}
+          <ArrowDown aria-hidden="true" className={cn("size-3.5", heroInView && "animate-hint-bob")} />
+        </p>
       </div>
 
       <StoryBar
@@ -627,67 +674,20 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
         }
       />
 
-      {/* Domain gateways sit below StoryBar so the Hero itself stays one clean
-          viewport page like ZJBlog (title + lead + CTAs + scroll hint + LogoMarquee). */}
-      <div className="mx-auto w-full max-w-5xl px-4 pt-6 sm:pt-8">
-        <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-3">
-          {[
-            {
-              href: `#/${DEFAULT_TOKEN_ROUTE}`,
-              title: t("nav.tokens"),
-              Icon: Palette,
-              stat: String(tokenTopicCount),
-              statLabel: t("landing.gwTokensLabel"),
-              desc: t("landing.gwTokensDesc"),
-            },
-            {
-              href: `#/${DEFAULT_COMPONENT_ROUTE}`,
-              title: t("nav.components"),
-              Icon: Boxes,
-              stat: String(totalCoveredTokens),
-              statLabel: t("landing.statComponents"),
-              desc: t("landing.gwComponentsDesc"),
-            },
-            {
-              href: `#/${DEFAULT_SKILL_ROUTE}`,
-              title: t("nav.skills"),
-              Icon: BookOpen,
-              stat: String(FLAT_DEMOS.length),
-              statLabel: t("landing.gwMdRefLabel"),
-              desc: t("landing.gwSkillsDesc"),
-            },
-          ].map((card) => {
-            const Icon = card.Icon;
-            return (
-              <BareLink
-                className={cn(
-                  CARD,
-                  "group flex min-w-0 flex-col gap-2.5 p-4 transition-all dur-base ease-standard hover:-translate-y-0.5 hover:border-accent-strong/45 hover:shadow-pop",
-                )}
-                href={card.href}
-                key={card.href}
-              >
-                <span className="flex min-w-0 items-center justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-2 font-serif text-base font-semibold text-ink transition-colors group-hover:text-accent">
-                    <span className="grid size-7 shrink-0 place-items-center rounded-field bg-accent-soft text-accent">
-                      <Icon aria-hidden="true" className="size-4" />
-                    </span>
-                    <span className="truncate">{card.title}</span>
-                  </span>
-                  <ArrowUpRight
-                    aria-hidden="true"
-                    className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-accent"
-                  />
-                </span>
-                <span className="line-clamp-2 block text-xs leading-relaxed text-ink-2">{card.desc}</span>
-                <span className="mt-auto flex items-baseline gap-1.5 pt-1">
-                  <span className="font-serif text-xl font-semibold tabular-nums text-ink">{card.stat}</span>
-                  <span className="text-micro text-ink-3">{card.statLabel}</span>
-                </span>
-              </BareLink>
-            );
-          })}
-        </div>
+      {/* Brand marquee lives below StoryBar so the first viewport contains only the Hero
+          (nothing from the next module peeks into the first screen on iOS Safari). */}
+      <div className="mx-auto w-full max-w-7xl px-4 pt-6 sm:pt-8">
+        <LogoMarquee
+          logos={FAMILY_CARDS.map((p) => (
+            <span
+              className="flex items-center gap-3 rounded-full border border-line bg-surface px-4 py-2 shadow-card"
+              key={p.key}
+            >
+              <FamilyMark product={p.key} size={26} />
+              <Wordmark className="text-base">{p.name}</Wordmark>
+            </span>
+          ))}
+        />
       </div>
 
       {/* ── 01 Palette tiers (editorial chapter for tokens nav; keeps #landing-live + data-local-theme for S3) ── */}

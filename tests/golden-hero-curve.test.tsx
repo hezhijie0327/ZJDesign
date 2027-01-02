@@ -148,5 +148,24 @@ describe("GoldenHeroCurve — single φ golden spiral in controlled medium size"
     expect(p.querySelector("button")).toBeNull();
     expect(p.textContent?.trim()).toContain("Scroll down");
     expect(p.querySelector("svg.lucide-arrow-down, svg")).not.toBeNull();
+    // Pinned to Hero bottom (out of flow), ZJBlog geometry
+    expect(p.classList.contains("absolute")).toBe(true);
+    expect(p.classList.contains("bottom-5")).toBe(true);
+    // One pure Hero page: LogoMarquee never inside Hero, StoryBar immediately follows Hero
+    const heroOuter = p.parentElement as HTMLElement;
+    expect(heroOuter.className).toContain("min-h-[calc(100svh-3.5rem-env(safe-area-inset-top))]");
+    expect(heroOuter.nextElementSibling?.tagName).toBe("NAV");
+    const zkvmWordmark = [...container.querySelectorAll("span")].find(
+      (el) => el.textContent === "ZJKVM" && el.className.includes("text-base"),
+    ) as HTMLElement;
+    expect(zkvmWordmark).toBeTruthy();
+    expect(heroOuter.contains(zkvmWordmark)).toBe(false);
+    expect(Boolean(heroOuter.compareDocumentPosition(zkvmWordmark) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    // Three domain gateways live inside Hero as compact 3-up mini tiles (never tall 1-col slabs under 01)
+    const gwGrid = heroOuter.querySelector("[data-hero-gateways]") as HTMLElement;
+    expect(gwGrid).not.toBeNull();
+    expect(gwGrid.classList.contains("grid-cols-3")).toBe(true);
+    expect(gwGrid.classList.contains("grid-cols-1")).toBe(false);
+    expect(gwGrid.querySelectorAll("a")).toHaveLength(3);
   });
 });
