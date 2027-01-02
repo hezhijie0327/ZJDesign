@@ -227,15 +227,19 @@
     text-underline-offset: 3px;
   }
 
+  .dossier-inline strong {
+    font-weight: var(--font-weight-semibold);
+    color: var(--ink);
+  }
+
   /* Resume / dossier body runs rendered through the host's Markdown prose
      pipeline: crisp sans facts and bullets at 14px with semibold ink lead-ins
-     (serif stays on titles and quotes — the Golden Matter sans/serif split). */
+     (serif stays on titles and quotes — the Golden Matter sans/serif split).
+     font-family lives un-layered below so it outranks the un-layered .prose
+     serif face; --prose-size / --prose-leading flow into .prose's var() reads. */
   .dossier-body .prose {
     --prose-size: var(--text-sm);
-    --prose-leading: 1.65;
-    font-family: var(--font-sans);
-    font-size: var(--prose-size);
-    line-height: var(--prose-leading);
+    --prose-leading: 1.5;
     color: var(--ink-2);
   }
 
@@ -256,6 +260,7 @@
 
   .dossier-body .prose li {
     margin-block: 0.3em;
+    break-inside: avoid;
   }
 
   .dossier-body .prose li::marker {
@@ -263,14 +268,22 @@
   }
 
   .dossier-body .prose blockquote {
-    margin-block: 0.5em;
+    margin-block: 0.35em 0.6em;
+    font-size: var(--text-control);
+  }
+
+  .dossier-body .prose > :first-child {
+    margin-top: 0;
+  }
+
+  .dossier-body .prose > :last-child {
+    margin-bottom: 0;
   }
 
   /* Quote sections render full Markdown inside an upright serif quote face */
   .dossier-quote .prose {
-    font-family: var(--font-serif);
-    font-size: var(--text-base);
-    line-height: 1.7;
+    --prose-size: var(--text-base);
+    --prose-leading: 1.6;
     color: var(--ink);
   }
 
@@ -440,6 +453,12 @@ details summary {
   font-family: var(--font-serif);
   font-size: var(--prose-size);
   line-height: var(--prose-leading);
+}
+
+/* Dossier body runs speak crisp sans — un-layered with (0,2,0) specificity so
+   it beats the un-layered .prose serif face (0,1,0) above. */
+.dossier-body .prose {
+  font-family: var(--font-sans);
 }
 
 .prose :where(a):not(:where([class~="not-prose"] *)) {

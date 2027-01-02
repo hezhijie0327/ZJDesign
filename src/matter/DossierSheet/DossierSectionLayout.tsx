@@ -71,22 +71,22 @@ function JoinedLines({ lines }: { lines: string[] }) {
 
 function FullSectionHead({ index, title, en }: { index?: string; title: string; en?: string }) {
   return (
-    <div className="mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 print:mb-4 print:break-after-avoid">
+    <div className="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 break-after-avoid">
       {index ? <span className={cn(META, "font-medium text-accent")}>{index}</span> : null}
-      <h3 className="font-serif text-xl font-bold tracking-editorial text-ink sm:text-2xl">{title}</h3>
-      {en ? <span className={cn(EYEBROW, "hidden sm:inline")}>{en}</span> : null}
-      <span aria-hidden="true" className="h-px min-w-8 flex-1 bg-line" />
+      <h3 className="font-serif text-title text-ink">{title}</h3>
+      {en ? <span className={cn(EYEBROW, "hidden @sm:inline")}>{en}</span> : null}
+      <span aria-hidden="true" className="h-px min-w-8 flex-1 self-center bg-line" />
     </div>
   );
 }
 
 function CompactSectionHead({ index, title, en }: { index?: string; title: string; en?: string }) {
   return (
-    <div className="print:break-after-avoid">
+    <div className="break-after-avoid">
       {en ? <p className={EYEBROW}>{en}</p> : null}
       <div className={cn("flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5", en && "mt-1")}>
         {index ? <span className={cn(META, "font-medium text-accent")}>{index}</span> : null}
-        <h3 className="font-serif text-lg font-semibold tracking-tight text-ink">{title}</h3>
+        <h3 className="font-serif text-subtitle text-ink">{title}</h3>
       </div>
     </div>
   );
@@ -119,7 +119,7 @@ function ChipGroups({ groups, variant }: { groups: DossierChipGroup[]; variant: 
           <div className="min-w-0 border-t border-line pt-3" key={`${group.label ?? "group"}-${gi}`}>
             {group.label ? (
               <p
-                className="mb-3 font-serif text-base font-semibold text-ink dossier-inline"
+                className="mb-2.5 font-serif text-body font-semibold text-ink dossier-inline"
                 dangerouslySetInnerHTML={{ __html: group.label }}
               />
             ) : null}
@@ -184,9 +184,9 @@ function ChipGroups({ groups, variant }: { groups: DossierChipGroup[]; variant: 
 /** Term/description rows — three clean shapes:
  *  - `roles` (or single pure-period rows): role title left in serif semibold,
  *    mono period right on ONE row (multi-role companies stay aligned);
- *  - `ledger` rows: hairline-separated rows (single-date entries keep their
- *    date on the right and secondary lines muted under the title; multi-date
- *    groups flatten into one row per dated item);
+ *  - `ledger` rows: hairline-separated editorial rows — institution/term in
+ *    serif semibold, secondary lines beside it and date flush end on one
+ *    baseline; multi-date groups list dated items under the group title;
  *  - `grid` ledger: two-up reference blocks. */
 function DefsView({ items, mode }: { items: DossierDef[]; mode: "roles" | "ledger" | "grid" }) {
   if (items.length === 0) return null;
@@ -198,14 +198,14 @@ function DefsView({ items, mode }: { items: DossierDef[]; mode: "roles" | "ledge
         {items.map((item, i) => {
           const segments = descSegments(item.desc);
           return (
-            <dl className="min-w-0 print:break-inside-avoid" key={`${i}-${item.term.slice(0, 12)}`}>
+            <dl className="min-w-0 break-inside-avoid" key={`${i}-${item.term.slice(0, 12)}`}>
               <dt
                 className="dossier-inline text-sm font-semibold text-ink"
                 dangerouslySetInnerHTML={{ __html: item.term }}
               />
               {segments.map((seg, si) => (
                 <dd className="mt-0.5 text-sm text-ink-2 dossier-inline" key={`${si}-${seg.date ?? ""}`}>
-                  {seg.date ? <span className={cn(META, "me-2")}>{seg.date}</span> : null}
+                  {seg.date ? <span className={cn(META, "me-2 text-ink-2")}>{seg.date}</span> : null}
                   {seg.lines.length > 0 ? <JoinedLines lines={seg.lines} /> : null}
                 </dd>
               ))}
@@ -226,11 +226,14 @@ function DefsView({ items, mode }: { items: DossierDef[]; mode: "roles" | "ledge
                 <dt
                   className={cn(
                     "dossier-inline text-ink",
-                    mode === "roles" ? "font-serif text-base font-semibold" : "text-sm font-medium",
+                    mode === "roles" ? "font-serif text-body font-semibold" : "text-sm font-medium",
                   )}
                   dangerouslySetInnerHTML={{ __html: item.term }}
                 />
-                <dd className={cn(META, "shrink-0")} dangerouslySetInnerHTML={{ __html: item.desc[0] ?? "" }} />
+                <dd
+                  className={cn(META, "shrink-0 tabular-nums text-ink-2")}
+                  dangerouslySetInnerHTML={{ __html: item.desc[0] ?? "" }}
+                />
               </div>
             </dl>
           );
@@ -238,20 +241,37 @@ function DefsView({ items, mode }: { items: DossierDef[]; mode: "roles" | "ledge
         const segments = descSegments(item.desc);
         if (segments.length <= 1) {
           const seg = segments[0] ?? { lines: item.desc };
+          if (mode === "ledger") {
+            return (
+              <dl
+                className="min-w-0 break-inside-avoid py-2.5 first:pt-0 last:pb-0"
+                key={`${ii}-${item.term.slice(0, 12)}`}
+              >
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5">
+                  <dt
+                    className="dossier-inline shrink-0 font-serif text-body font-semibold text-ink"
+                    dangerouslySetInnerHTML={{ __html: item.term }}
+                  />
+                  {seg.lines.length > 0 ? (
+                    <dd className="dossier-inline min-w-0 flex-1 text-sm text-ink-2">
+                      <JoinedLines lines={seg.lines} />
+                    </dd>
+                  ) : null}
+                  {seg.date ? (
+                    <dd className={cn(META, "ms-auto shrink-0 tabular-nums text-ink-2")}>{seg.date}</dd>
+                  ) : null}
+                </div>
+              </dl>
+            );
+          }
           return (
-            <dl
-              className={cn("min-w-0", mode === "ledger" && "py-2.5 first:pt-0 last:pb-0")}
-              key={`${ii}-${item.term.slice(0, 12)}`}
-            >
+            <dl className="min-w-0" key={`${ii}-${item.term.slice(0, 12)}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                 <dt
-                  className={cn(
-                    "dossier-inline text-ink",
-                    mode === "roles" ? "font-serif text-base font-semibold" : "text-sm font-medium",
-                  )}
+                  className="dossier-inline font-serif text-body font-semibold text-ink"
                   dangerouslySetInnerHTML={{ __html: item.term }}
                 />
-                {seg.date ? <dd className={cn(META, "shrink-0")}>{seg.date}</dd> : null}
+                {seg.date ? <dd className={cn(META, "shrink-0 tabular-nums text-ink-2")}>{seg.date}</dd> : null}
               </div>
               {seg.lines.length > 0 ? (
                 <dd className="dossier-inline mt-0.5 text-sm text-ink-2">
@@ -262,9 +282,12 @@ function DefsView({ items, mode }: { items: DossierDef[]; mode: "roles" | "ledge
           );
         }
         return (
-          <div className={cn("min-w-0", mode === "ledger" && "py-2.5")} key={`${ii}-${item.term.slice(0, 12)}`}>
+          <div
+            className={cn("min-w-0", mode === "ledger" && "py-2.5 first:pt-0 last:pb-0")}
+            key={`${ii}-${item.term.slice(0, 12)}`}
+          >
             <p
-              className="mb-1.5 text-xs font-medium text-ink-3 dossier-inline"
+              className="mb-2 font-serif text-body font-semibold text-ink dossier-inline"
               dangerouslySetInnerHTML={{ __html: item.term }}
             />
             <dl className="flex flex-col gap-1.5">
@@ -273,10 +296,10 @@ function DefsView({ items, mode }: { items: DossierDef[]; mode: "roles" | "ledge
                   className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-0.5"
                   key={`${si}-${seg.date ?? ""}`}
                 >
-                  <dt className="dossier-inline text-sm text-ink">
+                  <dt className="dossier-inline min-w-0 text-sm text-ink">
                     <JoinedLines lines={seg.lines} />
                   </dt>
-                  {seg.date ? <dd className={cn(META, "shrink-0")}>{seg.date}</dd> : null}
+                  {seg.date ? <dd className={cn(META, "shrink-0 tabular-nums text-ink-2")}>{seg.date}</dd> : null}
                 </div>
               ))}
             </dl>
@@ -287,32 +310,82 @@ function DefsView({ items, mode }: { items: DossierDef[]; mode: "roles" | "ledge
   );
 }
 
-function BlocksFlow({ blocks, renderProse }: { blocks: DossierBlock[]; renderProse?: (html: string) => ReactNode }) {
-  if (blocks.length === 0) return null;
+interface BlockGroup {
+  key: number;
+  role?: DossierBlock;
+  body: DossierBlock[];
+}
+
+/** Pair each pure-period role header with the prose/chip runs that belong to
+ *  it so spacing expresses hierarchy (title close to its bullets, breathing
+ *  room between roles) instead of uniform gaps + heavy cross rules. */
+function groupBlocks(blocks: DossierBlock[]): BlockGroup[] {
+  const groups: BlockGroup[] = [];
+  blocks.forEach((block, i) => {
+    const isRole =
+      block.kind === "defs" && block.items.length > 0 && block.items.every((item) => isPeriodLine(item.desc));
+    if (isRole) {
+      groups.push({ key: i, role: block, body: [] });
+      return;
+    }
+    const last = groups[groups.length - 1];
+    if (last?.role && block.kind !== "defs") {
+      last.body.push(block);
+    } else {
+      groups.push({ key: i, body: [block] });
+    }
+  });
+  return groups;
+}
+
+function BlockRuns({ blocks, renderProse }: { blocks: DossierBlock[]; renderProse?: (html: string) => ReactNode }) {
   return (
     <div className="flex flex-col gap-3">
       {blocks.map((block, i) => {
         if (block.kind === "prose") return <ProseRun html={block.html} key={i} renderProse={renderProse} />;
         if (block.kind === "chips") return <ChipGroups groups={block.groups} key={i} variant="pills" />;
-        const roleOnly = block.items.every((item) => isPeriodLine(item.desc));
-        return (
-          <div className={roleOnly && i > 0 ? "border-t border-line pt-4" : undefined} key={i}>
-            <DefsView items={block.items} mode={roleOnly ? "roles" : "ledger"} />
-          </div>
-        );
+        return <DefsView items={block.items} key={i} mode="ledger" />;
       })}
+    </div>
+  );
+}
+
+function BlocksFlow({ blocks, renderProse }: { blocks: DossierBlock[]; renderProse?: (html: string) => ReactNode }) {
+  if (blocks.length === 0) return null;
+  const groups = groupBlocks(blocks);
+  if (!groups.some((g) => g.role)) {
+    return <BlockRuns blocks={blocks} renderProse={renderProse} />;
+  }
+  return (
+    <div className="flex flex-col gap-5">
+      {groups.map((group) =>
+        group.role ? (
+          <div className="min-w-0" key={group.key}>
+            <div className="break-after-avoid">
+              {group.role.kind === "defs" ? <DefsView items={group.role.items} mode="roles" /> : null}
+            </div>
+            {group.body.length > 0 ? (
+              <div className="mt-2">
+                <BlockRuns blocks={group.body} renderProse={renderProse} />
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <BlockRuns blocks={group.body} key={group.key} renderProse={renderProse} />
+        ),
+      )}
     </div>
   );
 }
 
 function EntryHeader({ entry }: { entry: DossierEntry }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 print:break-after-avoid">
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 break-after-avoid">
       <h4
-        className="font-serif text-lg font-semibold tracking-tight text-ink dossier-inline"
+        className="font-serif text-subtitle text-ink dossier-inline"
         dangerouslySetInnerHTML={{ __html: entry.title }}
       />
-      {entry.period ? <span className={cn(META, "shrink-0")}>{entry.period}</span> : null}
+      {entry.period ? <span className={cn(META, "shrink-0 tabular-nums text-ink-2")}>{entry.period}</span> : null}
     </div>
   );
 }
@@ -332,29 +405,34 @@ function EntriesView({
 
   if (variant === "rail") {
     return (
-      <ul className="flex flex-col gap-8">
+      <ul className="flex flex-col gap-8 @lg:gap-10">
         {entries.map((entry, i) => (
-          <li key={`${i}-${entry.title.slice(0, 12)}`}>
-            <div className="flex flex-col gap-1.5 sm:flex-row sm:gap-6">
+          <li className="min-w-0" key={`${i}-${entry.title.slice(0, 12)}`}>
+            <div className="flex flex-col gap-2 @md:flex-row @md:gap-5 @lg:gap-6">
               {entry.period ? (
-                <div className="shrink-0 sm:w-32 sm:pt-0.5">
-                  <span className={cn(META, "font-medium text-accent")}>{entry.period}</span>
+                <div className="shrink-0 @md:w-28 @md:pt-1 @lg:w-32">
+                  <span className={cn(META, "font-medium tabular-nums text-ink-2")}>{entry.period}</span>
                 </div>
               ) : null}
-              <div className={cn("relative min-w-0 flex-1", entry.period && "sm:border-s sm:border-line sm:ps-5")}>
+              <div
+                className={cn(
+                  "relative min-w-0 flex-1",
+                  entry.period && "@md:border-s @md:border-line @md:ps-5 @lg:ps-6",
+                )}
+              >
                 {entry.period ? (
                   <span
                     aria-hidden="true"
-                    className="absolute top-2.5 -start-[4px] hidden size-2 rounded-full bg-accent-strong sm:block"
+                    className="absolute top-2.5 -start-1 hidden size-2 rounded-full bg-accent-strong @md:block"
                   />
                 ) : null}
                 <h4
-                  className="font-serif text-lg font-semibold tracking-tight text-ink dossier-inline"
+                  className="font-serif text-subtitle text-ink dossier-inline"
                   dangerouslySetInnerHTML={{ __html: entry.title }}
                 />
                 {entry.context ? (
                   <p
-                    className="mt-0.5 text-sm font-medium text-ink-2 dossier-inline"
+                    className="mt-1 text-sm font-medium text-ink-2 dossier-inline"
                     dangerouslySetInnerHTML={{ __html: entry.context }}
                   />
                 ) : null}
@@ -378,22 +456,64 @@ function EntriesView({
         : variant === "compact"
           ? "grid-cols-1 @sm:grid-cols-2 @xl:grid-cols-3"
           : "grid-cols-1 @md:grid-cols-2";
+    if (variant === "compact") {
+      return (
+        <ul className={cn("grid grid-cols-1 gap-4 @md:gap-5", cols)}>
+          {entries.map((entry, i) => (
+            <li
+              className={cn(CARD_FLAT, "flex min-w-0 flex-col p-5 break-inside-avoid")}
+              key={`${i}-${entry.title.slice(0, 12)}`}
+            >
+              <div className="flex items-center justify-between gap-x-3 break-after-avoid">
+                <span className={cn(META, "font-medium text-accent")}>{String(i + 1).padStart(2, "0")}</span>
+                {entry.period ? (
+                  <span className={cn(META, "shrink-0 tabular-nums text-ink-2")}>{entry.period}</span>
+                ) : null}
+              </div>
+              <h4
+                className="mt-2 font-serif text-subtitle text-ink dossier-inline"
+                dangerouslySetInnerHTML={{ __html: entry.title }}
+              />
+              {entry.context ? (
+                <p
+                  className="mt-1 text-sm text-ink-2 dossier-inline"
+                  dangerouslySetInnerHTML={{ __html: entry.context }}
+                />
+              ) : null}
+              {entry.blocks.length > 0 ? (
+                <div className="mt-3">
+                  <BlocksFlow blocks={entry.blocks} renderProse={renderProse} />
+                </div>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      );
+    }
+    // `grid` and `list` ride open hairline columns (same editorial grammar as
+    // chip columns) rather than nested boxes on the cotton sheet
     return (
-      <ul className={cn("grid grid-cols-1 gap-[var(--card-gap)]", cols)}>
+      <ul className={cn("grid grid-cols-1 gap-x-8 gap-y-6", cols)}>
         {entries.map((entry, i) => (
-          <li
-            className={cn(CARD_FLAT, "flex min-w-0 flex-col rounded-field p-5 print:break-inside-avoid")}
-            key={`${i}-${entry.title.slice(0, 12)}`}
-          >
-            <EntryHeader entry={entry} />
+          <li className="min-w-0 border-t border-line pt-4 break-inside-avoid" key={`${i}-${entry.title.slice(0, 12)}`}>
+            <div className="flex items-center justify-between gap-x-3 break-after-avoid">
+              <span className={cn(META, "font-medium text-accent")}>{String(i + 1).padStart(2, "0")}</span>
+              {entry.period ? (
+                <span className={cn(META, "shrink-0 tabular-nums text-ink-2")}>{entry.period}</span>
+              ) : null}
+            </div>
+            <h4
+              className="mt-2 font-serif text-subtitle text-ink dossier-inline"
+              dangerouslySetInnerHTML={{ __html: entry.title }}
+            />
             {entry.context ? (
               <p
-                className="mt-1.5 text-sm text-ink-2 dossier-inline"
+                className="mt-1 text-sm text-ink-2 dossier-inline"
                 dangerouslySetInnerHTML={{ __html: entry.context }}
               />
             ) : null}
             {entry.blocks.length > 0 ? (
-              <div className="mt-3">
+              <div className="mt-2.5">
                 <BlocksFlow blocks={entry.blocks} renderProse={renderProse} />
               </div>
             ) : null}
@@ -405,17 +525,18 @@ function EntriesView({
 
   // `inline` (classic title-left / period-right entries) and unboxed auto flow
   return (
-    <ul className={cn(autoGrid ? "grid grid-cols-1 gap-x-10 gap-y-6 @md:grid-cols-2" : "flex flex-col gap-7")}>
+    <ul className={cn(autoGrid ? "grid grid-cols-1 gap-x-10 gap-y-6 @md:grid-cols-2" : "flex flex-col gap-6")}>
       {entries.map((entry, i) => (
-        <li className="flex min-w-0 flex-col gap-2 print:break-inside-avoid" key={`${i}-${entry.title.slice(0, 12)}`}>
+        <li className="flex min-w-0 flex-col break-inside-avoid" key={`${i}-${entry.title.slice(0, 12)}`}>
           <EntryHeader entry={entry} />
           {entry.context ? (
-            <p
-              className="text-sm font-medium text-ink-2 dossier-inline"
-              dangerouslySetInnerHTML={{ __html: entry.context }}
-            />
+            <p className="mt-1 text-sm text-ink-2 dossier-inline" dangerouslySetInnerHTML={{ __html: entry.context }} />
           ) : null}
-          <BlocksFlow blocks={entry.blocks} renderProse={renderProse} />
+          {entry.blocks.length > 0 ? (
+            <div className="mt-2.5">
+              <BlocksFlow blocks={entry.blocks} renderProse={renderProse} />
+            </div>
+          ) : null}
         </li>
       ))}
     </ul>
@@ -532,7 +653,7 @@ export function DossierSectionLayout({
   return (
     <div className="min-w-0">
       {head}
-      <div className={header === "compact" ? "mt-4" : undefined}>{body}</div>
+      <div className={header === "compact" ? "mt-3" : undefined}>{body}</div>
     </div>
   );
 }

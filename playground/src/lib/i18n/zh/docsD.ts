@@ -382,11 +382,11 @@ export const zhDocsD = {
   "demo.docsD.datePicker.when":
     "适合从日历弹层选日期或区间，输出 YYYY-MM-DD 日历字符串。时分用 TimePicker，仅年或月字段用 Input/Select。",
   "demo.docsD.dossier.behContainer":
-    "棉纸 article 在块级容器内声明 @container，分节网格与统计条（窄于 @sm 两列、否则四列）按纸张实际宽度而非视口宽度响应。",
+    "棉纸 PAPER_CARD article 声明 @container；所有网格、时间线轨道、联系与统计分栏只用容器查询变体（@sm/@md/@lg），桌面、手机与纸面共用同一套响应几何。统计条在 @lg 以下 2 列，@lg 起按实际个数排 3–4 列。",
   "demo.docsD.dossier.behPhotoFacts":
-    "暖纸信头（dossier-plate、bg-bg、paper-optics）组合照片、§ 眉题、衬线 h1、副标题、动态胶囊与等宽联系行，共用主题令牌。",
+    "信头（dossier-plate）直接落在棉纸上、不再套内层面板（paper-optics 光学场由外层 article 统一承担）：行尾 eager Image 证件照、EYEBROW 眉题、text-display 衬线 h1、金色短尺、text-body 职位、text-caption 内联速览事实（年龄/工龄动态计算）与 @md 起的两列等宽联系网格。",
   "demo.docsD.dossier.behPrint":
-    "操作行与邮戳带 zjs-print-hide，print.css 清除纸面阴影。根节点无 data-print-source，配 PrintButton 需外层补属性或传 getSource。",
+    "操作行与邮戳带 zjs-print-hide。纸面版式零 print: 间距覆盖、断页控制不带媒体前缀，预览与纸面几何一致，print.css 在两者上同样清除外层卡片壳。根节点无 data-print-source，配 PrintButton 需外层补属性或传 getSource。",
   "demo.docsD.dossier.behTrust":
     "安全边界：headline、statement、facts 文本、contact.html 与统计文本经 dangerouslySetInnerHTML 输出，不可信 HTML 须在宿主层先清洗。",
   "demo.docsD.dossier.exFallbackTitle": "空姓名回退与无邮戳落款",
@@ -402,7 +402,7 @@ export const zhDocsD = {
   "demo.docsD.dossier.matBands": "EYEBROW 用于信头与紧凑小节眉题，META 用于小节版式内的周期、单位与日期等等宽元信息。",
   "demo.docsD.dossier.matFrag": "PAPER_CARD 与 EYEBROW 由视图直接组合，META 由其内部小节版式用于等宽元信息行。",
   "demo.docsD.dossier.matSummary":
-    "棉纸 PAPER_CARD 承载内容，内层卡片保持哑光；信头为纯令牌暖纸面板，宿主玻璃操作行置于纸上方文档流，落款为一次性墨章。",
+    "棉纸 PAPER_CARD 一张承载全卷，不做盒中盒：开放信头、金线自述引语（text-lead）、用 text-title/text-caption 收敛的 Statistic 数字、Tag 技能标签、细线编号 grid/list 条目（CARD_FLAT 哑光卡仅用于 cards/compact）、时间线轨道与账本 dl 行。字号全部走语义 LEGO 角色（text-display/title/lead/subtitle/body/caption），正文走 .dossier-body 无衬线 --text-sm。宿主操作行在纸上方文档流，落款为墨章。",
   "demo.docsD.dossier.propActions":
     "放在纸页上方右对齐文档流行中的操作节点（非吸顶、不遮信头）；外层自带 zjs-print-hide，放入其中的内容不会打印到纸上。",
   "demo.docsD.dossier.propFallbackName":

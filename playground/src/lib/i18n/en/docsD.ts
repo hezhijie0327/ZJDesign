@@ -436,11 +436,11 @@ export const enDocsD = {
   "demo.docsD.datePicker.when":
     "Use DatePicker for day-precision dates or ranges picked from a calendar popover, emitting timezone-stable YYYY-MM-DD strings. Pair TimePicker for time; month-only or year-only fields use Input or Select.",
   "demo.docsD.dossier.behContainer":
-    "The cotton article sets @container inside a block wrapper so band grids and the stats strip (2 columns below @sm, 4 above) respond to sheet width rather than viewport width.",
+    "The cotton PAPER_CARD article declares @container; every grid, timeline rail and contact/stats split uses container-query variants (@sm/@md/@lg) only, so sheet width drives layout on desktop, phone and paper alike. Stats show 2 columns below @lg and 3–4 columns (matching item count) at @lg and up.",
   "demo.docsD.dossier.behPhotoFacts":
-    "The warm-paper letterhead (dossier-plate, bg-bg, paper-optics) groups an eager portrait, EYEBROW tag, serif h1, headline, accent bar, dated chips and mono contacts on shared theme tokens.",
+    "The letterhead (dossier-plate) sits open on the cotton sheet (no nested panel box; one shared paper-optics field on the article): an eager Image portrait at the inline end, EYEBROW tag, font-serif text-display h1, accent rule, text-body headline, inline icon facts in text-caption with live-computed age/experience, and a 2-column mono contact grid at @md.",
   "demo.docsD.dossier.behPrint":
-    "Action rows and the Postmark carry zjs-print-hide, and print.css removes shadows under [data-dossier-sheet]. Root lacks data-print-source: wrap or pass getSource/sourceSelector for PrintButton.",
+    "Action rows and the Postmark carry zjs-print-hide. The sheet uses container queries and unprefixed break-inside/break-after rules with zero print: spacing overrides, so screen preview and paper render identical geometry; print.css clears outer card chrome on both. Root lacks data-print-source: wrap or pass getSource/sourceSelector for PrintButton.",
   "demo.docsD.dossier.behTrust":
     "Security boundary: headline, statement, facts text, contact html and stat label/value render via dangerouslySetInnerHTML. Sanitize untrusted HTML at the host layer before passing sheet data.",
   "demo.docsD.dossier.exFallbackTitle": "Empty name fallback without postmark",
@@ -458,7 +458,7 @@ export const enDocsD = {
   "demo.docsD.dossier.matFrag":
     "PAPER_CARD and EYEBROW are applied directly by DossierSheetView; META is used by its internal section layout for mono metadata rows.",
   "demo.docsD.dossier.matSummary":
-    "Cotton PAPER_CARD paper holds flat matte inner cards. Letterhead is a token-driven warm-paper panel, host glass actions sit in-flow above, and the closing Postmark is a one-shot ink seal.",
+    "Cotton PAPER_CARD carries the whole dossier with no card-in-card stacking: open editorial letterhead, gold-ruled Statement lede (text-lead), Statistic figures sized with text-title/text-caption, Tag skill chips, hairline-ruled numbered grid/list entries (CARD_FLAT matte cards only on cards/compact), timeline rails and ledger dl rows. Type sizes ride semantic LEGO roles (text-display/title/lead/subtitle/body/caption) and body runs use .dossier-body sans at --text-sm. Host actions sit above in flow; closing Postmark is an ink seal.",
   "demo.docsD.dossier.propActions":
     "Action nodes in an in-flow right-aligned row above the sheet (non-sticky, never overlapping the letterhead). Wrapper already has zjs-print-hide, so content here never prints.",
   "demo.docsD.dossier.propFallbackName":

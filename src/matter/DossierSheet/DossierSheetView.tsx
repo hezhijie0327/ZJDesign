@@ -139,51 +139,31 @@ export function DossierSheetView({
       {/* the sheet self-marks its containment: the band ladders below key
           off the width the sheet actually gets (it renders inside Modal/
           Drawer shells at arbitrary widths), never off the viewport */}
-      <article className={cn(PAPER_CARD, "@container w-full min-w-0 px-5 pb-8 pt-5 sm:px-8 sm:pb-10 sm:pt-8 xl:px-12")}>
-        {/* Warm paper letterhead: bg-bg paper ground + paper-optics diffuse
-            light + hairline + shadow-card, portrait on a cotton mat, § amber
-            eyebrow, gold accent bar and ivory surface chips. Standard theme
-            tokens only (no dark carbon plate, no inline vars) so screen and
-            print share one source and print.css's global token reset handles
-            paper colors automatically. */}
-        <header className="dossier-plate paper-optics rounded-field p-5 shadow-card sm:p-7">
-          <div
-            className={cn(
-              "grid grid-cols-1 gap-x-5 gap-y-5 sm:gap-x-8",
-              letterhead.photo ? "grid-cols-[auto_minmax(0,1fr)]" : "grid-cols-1",
-            )}
-          >
-            {letterhead.photo && (
-              <div className="self-start">
-                <Image
-                  alt={letterhead.photo.alt}
-                  className="w-24 rounded-field border border-line bg-paper p-1.5 shadow-card sm:w-36"
-                  decoding="sync"
-                  fade={false}
-                  loading="eager"
-                  fallbackClassName="aspect-[3/4] w-24 rounded-field border border-line bg-surface sm:w-36"
-                  fit="cover"
-                  height={letterhead.photo.height}
-                  src={letterhead.photo.src}
-                  width={letterhead.photo.width}
-                />
-              </div>
-            )}
-            <div className="min-w-0">
-              <p className={cn(EYEBROW, "tracking-[0.14em]")}>
+      <article
+        className={cn(PAPER_CARD, "@container w-full min-w-0 px-5 pt-6 pb-8 @sm:px-8 @sm:pt-8 @sm:pb-10 @xl:px-10")}
+      >
+        {/* Open editorial masthead directly on the cotton sheet (no nested card
+            box): eager portrait at the inline end, EYEBROW tag, serif h1, amber
+            rule, headline, inline fact metadata and mono contact ledger. Only
+            container-query variants (@sm/@md/@lg) — print.ts strips viewport
+            classes on paper clones, so container queries keep preview == paper. */}
+        <header className="dossier-plate paper-optics rounded-field">
+          <div className="flex items-start justify-between gap-4 @sm:gap-6 @md:gap-8">
+            <div className="min-w-0 flex-1">
+              <p className={cn(EYEBROW, "leading-none tracking-[0.16em]")}>
                 <span className="dossier-plate-gold font-semibold">§ </span>
                 <span className="dossier-plate-muted">{postmarkLabel}</span>
               </p>
-              <h1 className="mt-2 font-serif text-3xl font-bold tracking-editorial sm:text-4xl">{name}</h1>
+              <h1 className="mt-3 font-serif text-display text-ink">{name}</h1>
+              <span aria-hidden="true" className="mt-3.5 block h-0.5 w-12 bg-accent-strong" />
               {letterhead.headline && (
                 <p
-                  className="dossier-plate-muted mt-1.5 text-base font-medium sm:text-lg"
+                  className="dossier-plate-muted mt-3 font-sans text-body font-medium"
                   dangerouslySetInnerHTML={{ __html: letterhead.headline }}
                 />
               )}
-              <span aria-hidden="true" className="mt-4 block h-1 w-16 bg-accent-strong" />
               {letterhead.facts.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-sans text-caption text-ink-2">
                   {letterhead.facts.map((fact) => {
                     // Dated chips (cake birthdate, briefcase start month) render the
                     // number computed from today, so the fact never goes stale
@@ -197,12 +177,13 @@ export function DossierSheetView({
                     const unit = icon === "cake" ? units.age : icon === "briefcase" ? units.experience : "";
                     const text = years === null || unit === "" ? fact.text : `${years} ${unit}`;
                     return (
-                      <span
-                        className="dossier-plate-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs"
-                        key={fact.text}
-                      >
+                      <span className="inline-flex items-center gap-1.5" key={fact.text}>
                         {fact.icon ? (
-                          <DossierIcon className="size-3.5 shrink-0" icons={icons} name={fact.icon} />
+                          <DossierIcon
+                            className="dossier-plate-gold size-3.5 shrink-0"
+                            icons={icons}
+                            name={fact.icon}
+                          />
                         ) : null}
                         <span dangerouslySetInnerHTML={{ __html: text }} />
                       </span>
@@ -211,12 +192,28 @@ export function DossierSheetView({
                 </div>
               )}
             </div>
+            {letterhead.photo && (
+              <div className="shrink-0">
+                <Image
+                  alt={letterhead.photo.alt}
+                  className="w-20 rounded-field border border-line bg-paper p-1 @sm:w-24 @lg:w-28"
+                  decoding="sync"
+                  fade={false}
+                  loading="eager"
+                  fallbackClassName="aspect-[3/4] w-20 rounded-field border border-line bg-surface @sm:w-24 @lg:w-28"
+                  fit="cover"
+                  height={letterhead.photo.height}
+                  src={letterhead.photo.src}
+                  width={letterhead.photo.width}
+                />
+              </div>
+            )}
           </div>
 
           {letterhead.contacts.length > 0 && (
-            <ul className="dossier-plate-muted dossier-plate-divider mt-5 grid grid-cols-1 gap-x-8 gap-y-2 pt-4 font-mono text-xs leading-relaxed sm:grid-cols-2 sm:text-sm">
+            <ul className="dossier-plate-muted dossier-plate-divider mt-5 grid grid-cols-1 gap-x-8 gap-y-2 pt-3.5 font-mono text-xs @md:grid-cols-2 @md:pt-4">
               {letterhead.contacts.map((contact) => (
-                <li className="flex min-w-0 items-center gap-2.5" key={contact.html}>
+                <li className="flex min-w-0 items-center gap-2" key={contact.html}>
                   {contact.icon && (
                     <DossierIcon className="dossier-plate-gold size-3.5 shrink-0" icons={icons} name={contact.icon} />
                   )}
@@ -227,19 +224,29 @@ export function DossierSheetView({
           )}
         </header>
 
-        {/* Positioning statement + figures: the ten-second read on cotton paper */}
+        {/* Positioning statement + figures: open serif lede + flat figure columns */}
         {(letterhead.statement || letterhead.stats.length > 0) && (
-          <section className="mt-7 border-t border-line pt-7 sm:mt-8 sm:pt-8">
+          <section className="mt-6 border-t border-line pt-6 @sm:mt-7 @sm:pt-7">
             {letterhead.statement && (
-              // Cotton slip on paper with static paper-optics diffuse field +
-              // amber bar + upright serif (print.css strips optical bg image)
               <p
-                className="paper-optics rounded-field border-s-2 border-accent-strong bg-surface px-5 py-4 font-serif text-base leading-relaxed text-ink shadow-card sm:text-lg"
+                className="border-s-2 border-accent-strong ps-4 font-serif text-body text-pretty text-ink @md:ps-5 @lg:text-lead"
                 dangerouslySetInnerHTML={{ __html: letterhead.statement }}
               />
             )}
             {letterhead.stats.length > 0 && (
-              <div className={cn("grid grid-cols-2 gap-x-6 gap-y-6 @sm:grid-cols-4", letterhead.statement && "mt-7")}>
+              <div
+                className={cn(
+                  "grid gap-x-6 gap-y-5",
+                  letterhead.stats.length === 1
+                    ? "grid-cols-1"
+                    : letterhead.stats.length === 2
+                      ? "grid-cols-2"
+                      : letterhead.stats.length === 3
+                        ? "grid-cols-2 @lg:grid-cols-3"
+                        : "grid-cols-2 @lg:grid-cols-4",
+                  letterhead.statement && "mt-6 @sm:mt-7",
+                )}
+              >
                 {letterhead.stats.map((stat, i) => {
                   // A figure cell written as an ISO start date renders the years
                   // computed from today (rounded up), so the strip never goes stale
@@ -248,12 +255,15 @@ export function DossierSheetView({
                   const html = dated ? `${fullYearsSince(stat.value, withDay, true)} ${units.year}` : stat.value;
                   return (
                     <Statistic
-                      className={cn(i > 0 && "border-line sm:border-s sm:ps-6")}
+                      className={cn(
+                        i > 0 &&
+                          (letterhead.stats.length <= 2
+                            ? "border-line border-s ps-5"
+                            : "border-line @lg:border-s @lg:ps-5"),
+                      )}
                       key={`${stat.label}-${i}`}
-                      label={
-                        <span className="leading-relaxed sm:text-sm" dangerouslySetInnerHTML={{ __html: stat.label }} />
-                      }
-                      value={<span className="tracking-tight" dangerouslySetInnerHTML={{ __html: html }} />}
+                      label={<span className="text-caption" dangerouslySetInnerHTML={{ __html: stat.label }} />}
+                      value={<span className="text-title" dangerouslySetInnerHTML={{ __html: html }} />}
                     />
                   );
                 })}
@@ -264,15 +274,15 @@ export function DossierSheetView({
 
         {bands.map((band) =>
           band.kind === "compact" ? (
-            <section className="border-t border-line py-7 sm:py-8 print:py-5" key={band.sections[0]?.title}>
+            <section className="border-t border-line py-5 @sm:py-6" key={band.sections[0]?.title}>
               <ul
                 className={cn(
-                  "grid grid-cols-1 gap-x-10 gap-y-7",
-                  band.sections.length > 1 ? "grid-cols-1 @sm:grid-cols-2" : "grid-cols-1",
+                  "grid grid-cols-1 gap-x-10 gap-y-6",
+                  band.sections.length > 1 ? "grid-cols-1 @md:grid-cols-2" : "grid-cols-1",
                 )}
               >
                 {band.sections.map((section) => (
-                  <li className="min-w-0 print:break-inside-avoid" key={section.title}>
+                  <li className="min-w-0 break-inside-avoid" key={section.title}>
                     <DossierSectionLayout
                       header="compact"
                       index={section.index}
@@ -287,7 +297,7 @@ export function DossierSheetView({
             </section>
           ) : (
             <section
-              className="border-t border-line py-7 sm:py-8 print:py-5"
+              className="border-t border-line py-5 @sm:py-6"
               key={`${band.kind}-${band.index}-${band.section.title}`}
             >
               <DossierSectionLayout

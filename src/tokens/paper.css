@@ -246,24 +246,12 @@
     pointer-events: none;
   }
 
-  /* Dossier warm paper letterhead: light paper panel on the cotton sheet using
-     standard family tokens (--bg ground, --surface ivory chips, --ink text,
-     --accent bronze-gold icons, --line hairlines). No dark carbon ground and no
-     custom --deck-plate vars — print.css's global token reset handles paper. */
+  /* Dossier open editorial letterhead on the cotton sheet: transparent ground
+     (the outer PAPER_CARD paper-optics carries the sheet's diffuse light, and
+     paper-optics stays on header for contract; print.css strips optical images
+     and remaps tokens on paper). Accent icons/rules use --accent, text --ink. */
   .dossier-plate {
-    border: 1px solid var(--line);
-    background-color: var(--bg);
     color: var(--ink);
-  }
-
-  .dossier-plate-chip {
-    border: 1px solid var(--line);
-    background-color: var(--surface);
-    color: var(--ink);
-  }
-
-  .dossier-plate-chip svg {
-    color: var(--accent);
   }
 
   .dossier-plate-muted {
@@ -289,6 +277,13 @@
   .dossier-plate a:hover {
     color: var(--accent);
   }
+}
+
+/* One sheet, one optical field: the outer PAPER_CARD already paints paper-optics
+   diffuse light; header keeps the paper-optics class for contract without
+   stacking a second diffuse rectangle over the letterhead. */
+.dossier-plate {
+  background-image: none;
 }
 
 @utility marker-strip {
