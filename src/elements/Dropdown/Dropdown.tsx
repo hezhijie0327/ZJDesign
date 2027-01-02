@@ -457,15 +457,12 @@ export function Dropdown({
         aria-haspopup="listbox"
         aria-label={accessibleName}
         role="combobox"
-        variant="bare"
+        variant={variant === "field" ? "field" : "bare"}
         className={
           variant === "field"
             ? cn(
-                INPUT,
-                "inline-flex h-10 w-full min-w-32 cursor-pointer items-center justify-between gap-2 text-left text-control",
-                invalid
-                  ? cn(INPUT_INVALID, "focus-within:border-danger")
-                  : cn(INPUT_IDLE, "focus:border-accent focus:ring-2 focus:ring-accent/25"),
+                "w-full min-w-32 cursor-pointer text-left",
+                invalid ? cn(INPUT_INVALID, "focus:border-danger focus:ring-2 focus:ring-danger/20") : INPUT_IDLE,
                 open && !invalid && "border-accent ring-2 ring-accent/25",
                 disabled && "opacity-40",
                 triggerClassName,
@@ -487,7 +484,7 @@ export function Dropdown({
                     triggerClassName,
                   )
         }
-        disabled={disabled || options.length === 0}
+        disabled={disabled || (options.length === 0 && !headerExtra && !footer)}
         id={id}
         onClick={() => {
           if (open) {
@@ -528,6 +525,7 @@ export function Dropdown({
               id={menuId}
               ref={menuRef}
               role="listbox"
+              aria-multiselectable={multiple || undefined}
               style={
                 {
                   ...menuStyle,
@@ -538,7 +536,9 @@ export function Dropdown({
             >
               {headerExtra ? <div role="presentation">{headerExtra}</div> : null}
               {options.map((option, index) => {
-                const selected = multiple ? (isSelected?.(option.value) ?? false) : option.value === value;
+                const selected = multiple
+                  ? (isSelected?.(option.value) ?? option.value === value)
+                  : option.value === value;
                 return (
                   <div key={option.value} role="presentation">
                     <Button
@@ -574,7 +574,13 @@ export function Dropdown({
                           ) : null}
                         </span>
                       </span>
-                      {selected ? <Check className="size-4 shrink-0 text-accent" /> : null}
+                      <Check
+                        aria-hidden="true"
+                        className={cn(
+                          "size-4 shrink-0 text-accent transition-opacity dur-fast ease-standard",
+                          selected ? "opacity-100" : "opacity-0",
+                        )}
+                      />
                     </Button>
                   </div>
                 );

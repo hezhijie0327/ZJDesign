@@ -199,6 +199,13 @@ function handleTab(event: KeyboardEvent): void {
 
 function handleKeyDown(event: KeyboardEvent): void {
   if (event.key === "Escape") {
+    // Never steal Escape from an active IME composition (cancel candidates first)
+    // or from a nested widget that owns Escape locally (e.g. InlineEdit / rename
+    // inputs marked with `data-zjs-escape-local`) — let it reach React handlers.
+    if (event.isComposing || event.keyCode === 229) return;
+    if (typeof Element !== "undefined" && event.target instanceof Element) {
+      if (event.target.closest("[data-zjs-escape-local]")) return;
+    }
     handleEscape(event);
   } else if (event.key === "Tab") {
     handleTab(event);

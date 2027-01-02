@@ -91,7 +91,13 @@ export function LanguageToggle({ label, onClick, options, value, onValueChange, 
                 }}
               >
                 <span className="truncate">{option.label}</span>
-                {option.value === value ? <Check aria-hidden="true" className="size-4 shrink-0 text-accent" /> : null}
+                <Check
+                  aria-hidden="true"
+                  className={cn(
+                    "size-4 shrink-0 text-accent transition-opacity dur-fast ease-standard",
+                    option.value === value ? "opacity-100" : "opacity-0",
+                  )}
+                />
               </Button>
             ))}
           </div>

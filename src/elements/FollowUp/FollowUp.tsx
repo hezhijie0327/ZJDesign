@@ -11,18 +11,20 @@ export interface FollowUpProps {
   onPick: (question: string, index: number) => void;
   /** chips = ask-next chip wall (default); list = open hairline related-questions list */
   variant?: "chips" | "list";
-  /** Optional heading above the list (renders Repeat2 icon + title header like RunHeader) */
+  /** Optional heading above either variant (renders Repeat2 icon + h3 title header) */
   title?: ReactNode;
-  /** Custom header icon in list variant (defaults to Repeat2) */
+  /** Custom header icon (defaults to Repeat2; used whenever `title` is shown) */
   icon?: ReactNode;
   disabled?: boolean;
   className?: string;
 }
 
 /** FollowUp: the ask-next / related-questions surface under a settled answer.
- *  `chips` = outline chip wall; `list` = the shared research related-question
- *  design (Repeat2 heading + hairline-separated open rows with CornerDownRight
- *  hooks — research related questions and chat follow-ups share this visual grammar). */
+ *  ONE shared header core (Repeat2 + `h3 text-sm font-semibold text-ink` + optional
+ *  `aria-label`) across BOTH variants; they differ only in body geometry:
+ *  `chips` = outline chip wall, `list` = hairline-separated open rows with
+ *  CornerDownRight hooks (research related questions and chat follow-ups share
+ *  this visual grammar). */
 export function FollowUp({
   questions,
   onPick,
@@ -34,16 +36,19 @@ export function FollowUp({
 }: FollowUpProps) {
   if (questions.length === 0) return null;
 
+  const hasTitle = title !== undefined && title !== null && title !== "";
+  const headerNode = hasTitle ? (
+    <div className="flex items-center gap-2 px-1">
+      {icon ?? <Repeat2 aria-hidden="true" className="size-4 shrink-0 text-ink-3" />}
+      <h3 className="text-sm font-semibold text-ink">{title}</h3>
+    </div>
+  ) : null;
+  const ariaLabel = typeof title === "string" && title !== "" ? title : undefined;
+
   if (variant === "list") {
-    const hasTitle = title !== undefined && title !== null;
     return (
-      <section className={cn("w-full min-w-0", className)} aria-label={typeof title === "string" ? title : undefined}>
-        {hasTitle ? (
-          <div className="flex items-center gap-2 px-1">
-            {icon ?? <Repeat2 aria-hidden="true" className="size-4 shrink-0 text-ink-3" />}
-            <h3 className="text-sm font-semibold text-ink">{title}</h3>
-          </div>
-        ) : null}
+      <section className={cn("w-full min-w-0", className)} aria-label={ariaLabel}>
+        {headerNode}
         <div className={cn(hasTitle && "mt-3")}>
           {questions.map((question, index) => (
             <div key={question}>
@@ -59,10 +64,10 @@ export function FollowUp({
                 <span className="flex min-w-0 items-center gap-2.5">
                   <CornerDownRight
                     aria-hidden="true"
-                    className="size-3.5 shrink-0 text-ink-3 transition-colors group-hover:text-accent"
+                    className="size-3.5 shrink-0 text-ink-3 transition-colors dur-fast ease-standard group-hover:text-accent"
                   />
                   <span
-                    className="min-w-0 truncate text-control leading-relaxed text-ink-2 transition-colors group-hover:text-accent"
+                    className="min-w-0 truncate text-control leading-relaxed text-ink-2 transition-colors dur-fast ease-standard group-hover:text-accent"
                     dir="auto"
                   >
                     {question}
@@ -78,12 +83,15 @@ export function FollowUp({
   }
 
   return (
-    <div className={cn("flex flex-wrap gap-2", className)}>
-      {questions.map((question, index) => (
-        <SuggestionChip disabled={disabled} key={question} onClick={() => onPick(question, index)}>
-          {question}
-        </SuggestionChip>
-      ))}
-    </div>
+    <section className={cn("w-full min-w-0", className)} aria-label={ariaLabel}>
+      {headerNode}
+      <div className={cn("flex flex-wrap gap-2", hasTitle && "mt-3")}>
+        {questions.map((question, index) => (
+          <SuggestionChip disabled={disabled} key={question} onClick={() => onPick(question, index)}>
+            {question}
+          </SuggestionChip>
+        ))}
+      </div>
+    </section>
   );
 }

@@ -72,12 +72,17 @@ export function ContextMenu({ items, children, className, container }: ContextMe
       if (!menuRef.current?.contains(event.target as Node)) setPoint(null);
     };
     const closeOnMove = () => setPoint(null);
+    const onScroll = (event: Event) => {
+      const target = event.target;
+      if (target instanceof Node && menuRef.current?.contains(target)) return;
+      setPoint(null);
+    };
     document.addEventListener("pointerdown", onPointerDown, true);
-    window.addEventListener("scroll", closeOnMove, true);
+    window.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", closeOnMove);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown, true);
-      window.removeEventListener("scroll", closeOnMove, true);
+      window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", closeOnMove);
     };
   }, [open]);
@@ -116,7 +121,7 @@ export function ContextMenu({ items, children, className, container }: ContextMe
               inert={closing || undefined}
               onKeyDown={onMenuKeyDown}
               className={cn(
-                "fixed z-90 w-44 origin-top-left",
+                "fixed z-90 max-h-[min(24rem,calc(100dvh-1rem))] w-44 origin-top-left overflow-y-auto overscroll-contain",
                 MENU,
                 closing ? "pointer-events-none animate-glass-out" : "animate-glass-in",
               )}

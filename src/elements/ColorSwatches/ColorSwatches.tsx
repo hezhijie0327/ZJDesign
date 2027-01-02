@@ -81,8 +81,8 @@ export function ColorSwatches({ colors, value, defaultValue, onValueChange, clas
             aria-label={typeof swatch.name === "string" ? swatch.name : swatch.color}
             tabIndex={tabIndexFor(index)}
             className={cn(
-              "size-7 rounded-full border border-line transition-transform dur-base active:scale-95",
-              selected ? "ring-2 ring-accent ring-offset-2 ring-offset-bg" : "",
+              "size-7 rounded-full border border-line transition-[box-shadow,scale] dur-base ease-enter active:scale-95 active:dur-press",
+              selected ? "ring-2 ring-accent ring-offset-2 ring-offset-surface" : "",
             )}
             key={swatch.color}
             onClick={() => select(swatch.color)}

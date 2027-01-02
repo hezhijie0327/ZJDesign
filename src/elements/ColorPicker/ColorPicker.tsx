@@ -94,7 +94,7 @@ export function ColorPicker({
     if (!currentHex) setTokenSeed(toHexSeed(current, probeRef.current) || DEFAULT_ACCENT_HEX);
   }, [current, currentHex]);
   const hsv = useMemo(() => hexToHsv(currentHex || tokenSeed), [currentHex, tokenSeed]);
-  const hexValid = hexDraft === null || COLOR_INPUT_RE.test(hexDraft.trim());
+  const hexValid = COLOR_INPUT_RE.test((hexDraft ?? current).trim());
   const upperHex = (hexDraft ?? current).trim().startsWith("#");
   const trimmedCurrent = current.trim();
   const triggerText = /^var\(\s*--[\w-]+\s*\)$/.test(trimmedCurrent)
@@ -164,6 +164,7 @@ export function ColorPicker({
         align="start"
         anchorRef={ref}
         className="w-72 space-y-3 p-3"
+        focusOnOpen
         onClose={() => setOpen(false)}
         open={isOpen}
       >

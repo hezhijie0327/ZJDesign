@@ -42,22 +42,45 @@ export function useDialogFocus<T extends HTMLElement>(
     escapeEnabled: escapeEnabled ?? Boolean(onEscape),
   });
 
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+
+  // Track the opener WHILE closed: child autoFocus refs/effects run BEFORE a
+  // parent's passive effect, so reading activeElement after open captures the
+  // dialog's own autofocused child (which unmounts on close -> focus drops to body).
+  useEffect(() => {
+    if (active) return;
+    if (document.activeElement instanceof HTMLElement) {
+      returnFocusRef.current = document.activeElement;
+    }
+    const onFocusIn = (event: FocusEvent) => {
+      if (event.target instanceof HTMLElement) returnFocusRef.current = event.target;
+    };
+    document.addEventListener("focusin", onFocusIn);
+    return () => document.removeEventListener("focusin", onFocusIn);
+  }, [active]);
+
   useEffect(() => {
     if (!active) {
       return;
     }
     const dialog = ref.current;
-    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const close = dialog?.querySelector<HTMLElement>("[data-dialog-close]");
     const activeEl = document.activeElement;
+    const previouslyFocused =
+      returnFocusRef.current ?? (activeEl instanceof HTMLElement && !dialog?.contains(activeEl) ? activeEl : null);
+    const close = dialog?.querySelector<HTMLElement>("[data-dialog-close]");
     const focusAlreadyInside = Boolean(dialog && activeEl instanceof HTMLElement && dialog.contains(activeEl));
     if (!focusAlreadyInside) (close ?? dialog)?.focus();
     return () => {
       // Restore focus only if nothing else has claimed it meanwhile (e.g. a
-      // sibling/child overlay still open above must keep its own focus).
+      // sibling/child overlay still open above must keep its own focus) and the
+      // opener is still connected to the document.
       const current = document.activeElement;
-      if (current === null || current === document.body || dialog?.contains(current)) {
-        previouslyFocused?.focus();
+      if (
+        (current === null || current === document.body || dialog?.contains(current)) &&
+        previouslyFocused &&
+        previouslyFocused.isConnected
+      ) {
+        previouslyFocused.focus({ preventScroll: true });
       }
     };
   }, [active]);

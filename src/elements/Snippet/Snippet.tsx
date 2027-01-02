@@ -154,6 +154,7 @@ export function Snippet({
       <p
         className={cn(
           textClass,
+          animPx !== null && "overflow-hidden",
           motionAllowed && "transition-[max-height] dur-base",
           clamped &&
             animPx === null &&
@@ -163,7 +164,7 @@ export function Snippet({
         dangerouslySetInnerHTML={{ __html: contentHtml }}
         dir="auto"
         onTransitionEnd={(event) => {
-          if (event.propertyName !== "max-height") {
+          if (event.target !== event.currentTarget || event.propertyName !== "max-height") {
             return;
           }
           if (expanded) {
@@ -197,7 +198,10 @@ export function Snippet({
               type="button"
             >
               {expanded ? collapseLabel : expandLabel}
-              <ChevronDown aria-hidden="true" className={cn("size-3 shrink-0", expanded && "rotate-180")} />
+              <ChevronDown
+                aria-hidden="true"
+                className={cn("size-3 shrink-0 transition-transform dur-base ease-standard", expanded && "rotate-180")}
+              />
             </Button>
           ) : null}
         </div>

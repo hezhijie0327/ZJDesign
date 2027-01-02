@@ -118,21 +118,19 @@ export function ClampReveal({
           collapse through the wrapper when expanded); flow-root keeps the
           inner's first-child margin inside the measured box */}
       <div
-        className={cn("relative overflow-hidden", motionAllowed && "transition-[max-height] dur-base", className)}
+        className={cn(
+          "relative overflow-hidden",
+          needsClamp && motionAllowed && "transition-[max-height] dur-base ease-standard",
+          className,
+        )}
         id={contentId}
         onTransitionEnd={(event) => {
-          if (event.propertyName === "max-height" && expanded) {
+          if (event.target === event.currentTarget && event.propertyName === "max-height" && expanded) {
             setCapless(true);
           }
         }}
         style={{
-          maxHeight: needsClamp
-            ? expanded
-              ? capless
-                ? undefined
-                : (contentPx ?? previewPx)
-              : previewPx
-            : (contentPx ?? undefined),
+          maxHeight: needsClamp ? (expanded ? (capless ? undefined : (contentPx ?? previewPx)) : previewPx) : undefined,
         }}
       >
         <div className="relative flow-root" ref={contentRef}>
@@ -159,7 +157,10 @@ export function ClampReveal({
           type="button"
         >
           {expanded ? collapseLabel : expandLabel}
-          <ChevronDown aria-hidden="true" className={cn("size-3.5 transition-transform", expanded && "rotate-180")} />
+          <ChevronDown
+            aria-hidden="true"
+            className={cn("size-3.5 transition-transform dur-base ease-standard", expanded && "rotate-180")}
+          />
         </Button>
       ) : null}
     </>

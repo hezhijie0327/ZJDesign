@@ -161,7 +161,10 @@ export function AppShell({
           </NavBar>
         )}
         {menu && sheetRender ? (
-          <div className="fixed inset-0 z-40 lg:hidden">
+          <div
+            className={cn("fixed inset-0 z-40 lg:hidden", sheetClosing && "pointer-events-none")}
+            inert={sheetClosing || undefined}
+          >
             <div
               aria-hidden="true"
               className={cn(

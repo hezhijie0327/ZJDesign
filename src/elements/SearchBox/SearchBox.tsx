@@ -1,5 +1,5 @@
 import { Search, X } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, useCallback, useId, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "../../atoms/Button/Button.tsx";
 import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
@@ -86,54 +86,59 @@ export interface SearchBoxProps {
  *  Buttons compose `IconButton`/`Button`, thumbnails compose `Image`, and the
  *  suggestion listbox floats in a portaled `Popover` (never clipped by
  *  overflow-hidden cards, never nested inside host `<form>` elements). */
-export function SearchBox({
-  value,
-  onChange,
-  onSubmit,
-  suggestions,
-  onSuggestionSelect,
-  activeIndex = -1,
-  onSuggestionHover,
-  open,
-  onOpenChange,
-  listboxId,
-  suggestionsLabel,
-  placeholder,
-  label,
-  hideSubmit = false,
-  variant = "capsule",
-  prefix,
-  suffix,
-  invalid = false,
-  disabled = false,
-  format,
-  id,
-  onClear,
-  clearLabel,
-  submitLabel,
-  onKeyDown,
-  onKeyDownCapture,
-  editableProps,
-  editableRef,
-  ghostText = null,
-  singleLine,
-  toolbar,
-  compact,
-  dense = false,
-  maxHeight,
-  footer,
-  panelMaxHeight = 384,
-  className,
-}: SearchBoxProps) {
+export function SearchBox(props: SearchBoxProps) {
+  const {
+    value,
+    onChange,
+    onSubmit,
+    suggestions,
+    onSuggestionSelect,
+    activeIndex = -1,
+    onSuggestionHover,
+    open,
+    onOpenChange,
+    listboxId,
+    suggestionsLabel,
+    placeholder,
+    label,
+    hideSubmit = false,
+    variant = "capsule",
+    prefix,
+    suffix,
+    invalid = false,
+    disabled = false,
+    format,
+    id,
+    onClear,
+    clearLabel,
+    submitLabel,
+    onKeyDown,
+    onKeyDownCapture,
+    editableProps,
+    editableRef,
+    ghostText = null,
+    singleLine,
+    toolbar,
+    compact,
+    dense = false,
+    maxHeight,
+    footer,
+    panelMaxHeight = 384,
+    className,
+  } = props;
   const t = useZjT();
   const autoListboxId = useId();
   const listId = listboxId ?? autoListboxId;
   const panelDomId = `${listId}-popover`;
   const overlayPanel = useOverlayPanel();
   const [innerOpen, setInnerOpen] = useState(false);
+  const [innerActive, setInnerActive] = useState(-1);
   const isOpen = open ?? innerOpen;
+  const activeControlled = props.activeIndex !== undefined;
+  const active = activeControlled ? activeIndex : innerActive;
   const setOpen = useCallback(
     (next: boolean) => {
+      if (!next) setInnerActive(-1);
       if (open === undefined) {
         setInnerOpen(next);
       }
@@ -165,18 +170,44 @@ export function SearchBox({
   const resolvedSubmitLabel = submitLabel ?? t("searchbox.submit");
   const resolvedSuggestionsLabel = suggestionsLabel ?? t("searchbox.suggestions");
 
+  const setActive = (next: number) => {
+    if (!activeControlled) setInnerActive(next);
+  };
+
   const pick = (suggestion: SearchSuggestion) => {
+    setActive(-1);
     onChange(suggestion.value);
     setOpen(false);
     onSuggestionSelect?.(suggestion);
   };
 
-  const showPanel = !isPanel && isOpen && ((suggestions?.length ?? 0) > 0 || Boolean(footer));
+  const suggestionCount = suggestions?.length ?? 0;
+  const hasSuggestions = !isField && !isPanel && suggestionCount > 0;
+  const showPanel = !isPanel && isOpen && (suggestionCount > 0 || Boolean(footer));
   const lastSuggestions = useRef<SearchSuggestion[]>(suggestions ?? []);
   if (suggestions && suggestions.length > 0) {
     lastSuggestions.current = suggestions;
   }
   const panelSuggestions = showPanel ? (suggestions ?? []) : lastSuggestions.current;
+
+  const prevSuggestionCountRef = useRef(suggestionCount);
+  useEffect(() => {
+    if (prevSuggestionCountRef.current !== suggestionCount) {
+      prevSuggestionCountRef.current = suggestionCount;
+      setInnerActive(-1);
+    }
+  }, [suggestionCount]);
+
+  const suggestionListProps: TipTapEditorProps["editableProps"] = hasSuggestions
+    ? {
+        role: "combobox",
+        "aria-autocomplete": "list",
+        "aria-controls": listId,
+        "aria-expanded": showPanel,
+        "aria-activedescendant":
+          showPanel && active >= 0 && active < panelSuggestions.length ? `${listId}-${active}` : undefined,
+      }
+    : {};
 
   const clear = () => {
     if (onClear) {
@@ -199,7 +230,34 @@ export function SearchBox({
     onKeyDown?.(event as KeyboardEvent<HTMLElement>);
     onKeyDownCapture?.(event);
     const composing = event.nativeEvent.isComposing || event.keyCode === 229;
-    if (event.defaultPrevented || composing || disabled || !onSubmit) return;
+    if (event.defaultPrevented || composing || disabled) return;
+
+    if (hasSuggestions && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+      event.preventDefault();
+      if (!isOpen) setOpen(true);
+      if (suggestionCount === 0) return;
+      const next =
+        event.key === "ArrowDown"
+          ? active < 0
+            ? 0
+            : (active + 1) % suggestionCount
+          : active < 0
+            ? suggestionCount - 1
+            : (active - 1 + suggestionCount) % suggestionCount;
+      setActive(next);
+      return;
+    }
+
+    if (hasSuggestions && event.key === "Enter" && !event.shiftKey && showPanel && active >= 0) {
+      const suggestion = suggestions?.[active];
+      if (suggestion) {
+        event.preventDefault();
+        pick(suggestion);
+        return;
+      }
+    }
+
+    if (!onSubmit) return;
     const enterSubmits =
       singleLineFinal || isPanel || variant === "capsule"
         ? event.key === "Enter"
@@ -245,6 +303,7 @@ export function SearchBox({
           ...(invalid ? { "aria-invalid": "true" } : {}),
           autoCapitalize: "none",
           spellCheck: false,
+          ...suggestionListProps,
           ...editableProps,
         }}
         editableRef={setEditable}
@@ -367,15 +426,18 @@ export function SearchBox({
             <div aria-label={resolvedSuggestionsLabel} id={listId} role="listbox">
               {panelSuggestions.map((suggestion, index) => (
                 <Button
-                  aria-selected={index === activeIndex}
-                  className={cn(MENU_ROW, "gap-2.5", index === activeIndex && "bg-surface-2/60")}
+                  aria-selected={index === active}
+                  className={cn(MENU_ROW, "gap-2.5", index === active && "bg-surface-2/60")}
                   id={`${listId}-${index}`}
                   key={suggestion.value}
                   onMouseDown={(event) => {
                     event.preventDefault();
                     pick(suggestion);
                   }}
-                  onMouseEnter={() => onSuggestionHover?.(index)}
+                  onMouseEnter={() => {
+                    setActive(index);
+                    onSuggestionHover?.(index);
+                  }}
                   role="option"
                   tabIndex={-1}
                   variant="bare"

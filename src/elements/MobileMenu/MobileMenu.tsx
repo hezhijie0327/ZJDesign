@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 
 import { useExitPresence } from "../../hooks/useExitPresence.ts";
 import { useZjT } from "../../i18n/context.tsx";
@@ -50,30 +50,13 @@ export function MobileMenu({
   const { render, closing } = useExitPresence(open);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const layer = useOverlayLayer({
+  useOverlayLayer({
     active: Boolean(open && render && !closing && onClose),
     getNode: () => rootRef.current,
     trapFocus: false,
     onEscape: onClose ? () => onClose() : undefined,
     escapeEnabled: Boolean(onClose),
   });
-  const layerRef = useRef(layer);
-  layerRef.current = layer;
-
-  useEffect(() => {
-    if (!open || !onClose) return;
-    const onKeydown = (event: KeyboardEvent) => {
-      // Document-targeted Escape is consumed upstream by the document-capture
-      // overlay stack (defaultPrevented=true here). Handle only unconsumed
-      // Escape that reached window bubble while this layer is topmost.
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      if (!layerRef.current.isTopLayer()) return;
-      event.preventDefault();
-      onClose();
-    };
-    window.addEventListener("keydown", onKeydown);
-    return () => window.removeEventListener("keydown", onKeydown);
-  }, [open, onClose]);
 
   if (!render) return null;
 

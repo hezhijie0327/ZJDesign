@@ -60,7 +60,8 @@ export function Combobox({
   id,
 }: ComboboxProps) {
   const [inner, setInner] = useState(defaultValue ?? "");
-  const [text, setText] = useState("");
+  /** null = idle (show committed label); string (including "") = live user draft */
+  const [text, setText] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const ref = useRef<HTMLInputElement>(null);
@@ -70,7 +71,7 @@ export function Combobox({
   const listboxId = `${inputId}-listbox`;
   const current = value ?? inner;
   const source = options ?? [];
-  const list = suggestions ? suggestions(text) : source;
+  const list = suggestions ? suggestions(text ?? "") : source;
   const filtered = suggestions
     ? list
     : text
@@ -96,16 +97,16 @@ export function Combobox({
   useEffect(() => {
     if (value !== undefined && lastPropValueRef.current !== value) {
       lastPropValueRef.current = value;
-      setText("");
+      setText(null);
       setActive(-1);
     }
   }, [value]);
 
   const cachedLabel = labelCacheRef.current.get(current);
-  const display = text || (typeof cachedLabel === "string" ? cachedLabel : current);
+  const display = text ?? (typeof cachedLabel === "string" ? cachedLabel : current);
 
   const commit = (option: ComboboxOption, focusBack = true) => {
-    setText("");
+    setText(null);
     setActive(-1);
     if (value === undefined) setInner(option.value);
     onValueChange?.(option.value);
@@ -143,11 +144,11 @@ export function Combobox({
           ) {
             return;
           }
-          const free = text.trim();
-          if (allowFreeText && free) {
+          const free = (text ?? "").trim();
+          if (allowFreeText && free && text !== null) {
             commit({ value: free, label: free }, false);
           } else {
-            setText("");
+            setText(null);
             setActive(-1);
             setOpen(false);
           }
@@ -165,10 +166,11 @@ export function Combobox({
           if (event.key === "ArrowDown") {
             event.preventDefault();
             setOpen(true);
-            setActive((a) => (filtered.length === 0 ? -1 : Math.min(a + 1, filtered.length - 1)));
+            setActive((a) => (filtered.length === 0 ? -1 : (a + 1) % filtered.length));
           } else if (event.key === "ArrowUp") {
             event.preventDefault();
-            setActive((a) => Math.max(a - 1, -1));
+            setOpen(true);
+            setActive((a) => (filtered.length === 0 ? -1 : a <= 0 ? filtered.length - 1 : a - 1));
           } else if (event.key === "Enter") {
             const option = active >= 0 ? filtered[active] : open ? filtered[0] : undefined;
             if (option) {
@@ -177,7 +179,7 @@ export function Combobox({
             }
           } else if (event.key === "Escape") {
             setOpen(false);
-            setText("");
+            setText(null);
             setActive(-1);
           }
         }}
@@ -191,9 +193,11 @@ export function Combobox({
         anchorRef={ref}
         matchAnchorWidth
         variant="strong"
-        className="max-h-64 p-1"
+        className="p-1"
+        style={{ maxHeight: 256 }}
         onClose={() => {
           setOpen(false);
+          setText(null);
           setActive(-1);
         }}
         open={open && filtered.length > 0}

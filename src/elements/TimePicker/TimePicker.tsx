@@ -128,7 +128,14 @@ export function TimePicker({
       >
         {current || label}
       </Button>
-      <Popover align="start" anchorRef={ref} className="w-56 p-3" onClose={() => setOpen(false)} open={open}>
+      <Popover
+        align="start"
+        anchorRef={ref}
+        className="w-56 p-3"
+        focusOnOpen
+        onClose={() => setOpen(false)}
+        open={open}
+      >
         <div aria-label={label} ref={attachPanel} role="dialog">
           <div className="mb-2 grid grid-cols-2 gap-2 text-center font-mono text-chip text-ink-3">
             <span>{t("timepicker.hour")}</span>

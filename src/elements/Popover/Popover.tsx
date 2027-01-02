@@ -13,7 +13,7 @@ import {
 import { getFocusableElements, useOverlayLayer } from "../../lib/overlayStack.ts";
 import { cn } from "../../styles/cn.ts";
 import { GLASS, MENU } from "../../styles/fragments.ts";
-import { useOverlayMenuHost } from "../Drawer/overlayPanel.ts";
+import { useOverlayMenuHost, useOverlayPanel } from "../Drawer/overlayPanel.ts";
 import { PanelHeader } from "../PanelHeader/PanelHeader.tsx";
 
 export interface PopoverProps {
@@ -87,7 +87,9 @@ export function Popover({
   }, []);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const overlayMenuHost = useOverlayMenuHost();
-  const portalHost = container ?? overlayMenuHost ?? (typeof document !== "undefined" ? document.body : null);
+  const overlayPanel = useOverlayPanel();
+  const portalHost =
+    container ?? overlayMenuHost ?? overlayPanel ?? (typeof document !== "undefined" ? document.body : null);
   const portalHostRef = useRef<HTMLElement | null>(portalHost);
   portalHostRef.current = portalHost;
   const { render, closing } = useExitPresence(open);
@@ -99,6 +101,7 @@ export function Popover({
   const clippingAncestorsRef = useRef<HTMLElement[]>([]);
   const syncRafRef = useRef<number | null>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
+  const preOpenFocusRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -211,25 +214,47 @@ export function Popover({
     positionPanel(panelEl);
   }, [open, render, positionPanel, anchorRef, panelEl, portalHost]);
 
+  // Track the pre-open focused element while closed: child autoFocus (e.g.
+  // ModelSelect's lazy ChatFieldEditor fallback textarea) fires before this
+  // parent's passive effect, and unmounts on close.
+  useEffect(() => {
+    if (open) return;
+    if (document.activeElement instanceof HTMLElement) {
+      preOpenFocusRef.current = document.activeElement;
+    }
+    const onFocusIn = (event: FocusEvent) => {
+      if (event.target instanceof HTMLElement) preOpenFocusRef.current = event.target;
+    };
+    document.addEventListener("focusin", onFocusIn);
+    return () => document.removeEventListener("focusin", onFocusIn);
+  }, [open]);
+
   // Focus return & optional focus-in (remember trigger BEFORE moving focus)
   useEffect(() => {
     if (open && render) {
-      if (!wasOpenRef.current && document.activeElement instanceof HTMLElement) {
-        returnFocusRef.current = document.activeElement;
+      if (!wasOpenRef.current) {
+        const active = document.activeElement;
+        returnFocusRef.current =
+          anchorRef.current ??
+          preOpenFocusRef.current ??
+          (active instanceof HTMLElement && !panelRef.current?.contains(active) ? active : null);
       }
       wasOpenRef.current = true;
       if (focusOnOpen && panelRef.current && !panelRef.current.contains(document.activeElement)) {
         const first = getFocusableElements(panelRef.current)[0];
-        (first ?? panelRef.current).focus();
+        (first ?? panelRef.current).focus({ preventScroll: true });
       }
       return;
     }
+    if (!wasOpenRef.current) return;
     wasOpenRef.current = false;
-    if (returnFocusRef.current) {
-      returnFocusRef.current.focus?.();
-      returnFocusRef.current = null;
+    const target = returnFocusRef.current;
+    returnFocusRef.current = null;
+    const current = document.activeElement;
+    if (target?.isConnected && (current === null || current === document.body || panelRef.current?.contains(current))) {
+      target.focus({ preventScroll: true });
     }
-  }, [open, render, focusOnOpen]);
+  }, [open, render, focusOnOpen, anchorRef]);
 
   useEffect(() => {
     if (!open) return;
@@ -316,6 +341,17 @@ export function Popover({
     "--glass-in-y": placedBelow ? "-0.25rem" : "0.25rem",
   } as CSSProperties;
 
+  // Intersect the viewport-room cap from positioning with caller style.maxHeight
+  // via CSS min() so neither silently drops the other (never exceeds room and
+  // never exceeds caller's cap). In browsers getComputedStyle resolves min() to px.
+  const toCssSize = (v: string | number) => (typeof v === "number" ? `${v}px` : v);
+  const roomCap = pos?.maxHeight;
+  const callerCap = style?.maxHeight;
+  const mergedMaxHeight =
+    roomCap !== undefined && callerCap !== undefined
+      ? `min(${toCssSize(roomCap)}, ${toCssSize(callerCap)})`
+      : (callerCap ?? roomCap);
+
   return createPortal(
     // biome-ignore lint/a11y/noStaticElementInteractions: optional composite-widget key driver on panel (caller passes role for menu/dialog)
     <div
@@ -325,7 +361,12 @@ export function Popover({
       tabIndex={focusOnOpen ? -1 : undefined}
       onKeyDown={onKeyDown}
       inert={closing || undefined}
-      style={{ ...(pos ?? { visibility: "hidden" }), ...glassStyle, ...style }}
+      style={{
+        ...(pos ?? { visibility: "hidden" }),
+        ...glassStyle,
+        ...style,
+        ...(mergedMaxHeight !== undefined ? { maxHeight: mergedMaxHeight } : {}),
+      }}
       className={cn(
         title
           ? "rounded-menu border border-line bg-surface paper-optics p-0 shadow-pop"
@@ -335,7 +376,13 @@ export function Popover({
         "fixed z-90 flex flex-col overflow-hidden overscroll-contain",
         placedBelow ? "origin-top" : "origin-bottom",
         !pinned && !matchAnchorWidth && "w-76",
-        closing ? "pointer-events-none animate-glass-out" : "animate-glass-in",
+        title
+          ? closing
+            ? "pointer-events-none animate-paper-out"
+            : "animate-paper-in"
+          : closing
+            ? "pointer-events-none animate-glass-out"
+            : "animate-glass-in",
         !pinned && "max-h-[min(calc(100dvh-9rem),24rem)]",
         className,
       )}

@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Fragment, useId, useMemo, useRef, useState } from "react";
+import { Fragment, type KeyboardEvent, useId, useMemo, useRef, useState } from "react";
 
 import { Button } from "../../atoms/Button/Button.tsx";
 import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
@@ -85,6 +85,7 @@ export function DatePicker({
     return { y: base.getFullYear(), m: base.getMonth() };
   });
   const ref = useRef<HTMLButtonElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const id = useId();
   const current = value ?? innerDay;
   const today = iso(new Date());
@@ -158,6 +159,46 @@ export function DatePicker({
         : label
     : current || label;
 
+  const rovingIso = (() => {
+    const anchor = range ? selFrom || selTo : current;
+    if (anchor && grid.some((d) => iso(d) === anchor) && !isoOutOfRange(anchor)) return anchor;
+    if (grid.some((d) => iso(d) === today) && !isoOutOfRange(today)) return today;
+    const firstEnabled = grid.find((d) => !outOfRange(d));
+    return firstEnabled ? iso(firstEnabled) : "";
+  })();
+
+  /** Roving day-grid keys: Arrow keys step +-1 / +-7 visual cells (clamped to the
+   *  rendered month grid, skipping disabled days), Home/End jump to the start /
+   *  end of the current Sun-Sat row. Selection stays on click / Enter / Space. */
+  const onDayKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const key = event.key;
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(key)) return;
+    const container = gridRef.current;
+    if (!container) return;
+    const cells = Array.from(container.querySelectorAll<HTMLButtonElement>("button[data-date]"));
+    const currentIdx = cells.indexOf(event.currentTarget);
+    if (currentIdx < 0 || cells.length === 0) return;
+
+    let targetIdx = currentIdx;
+    if (key === "ArrowLeft") targetIdx = currentIdx - 1;
+    else if (key === "ArrowRight") targetIdx = currentIdx + 1;
+    else if (key === "ArrowUp") targetIdx = currentIdx - 7;
+    else if (key === "ArrowDown") targetIdx = currentIdx + 7;
+    else if (key === "Home") targetIdx = Math.floor(currentIdx / 7) * 7;
+    else targetIdx = Math.floor(currentIdx / 7) * 7 + 6;
+    targetIdx = Math.max(0, Math.min(cells.length - 1, targetIdx));
+    event.preventDefault();
+
+    const scanDir = key === "ArrowLeft" || key === "ArrowUp" || key === "End" ? -1 : 1;
+    let cursor = targetIdx;
+    while (cursor >= 0 && cursor < cells.length && cells[cursor]?.disabled) cursor += scanDir;
+    if (cursor < 0 || cursor >= cells.length) {
+      cursor = targetIdx;
+      while (cursor >= 0 && cursor < cells.length && cells[cursor]?.disabled) cursor -= scanDir;
+    }
+    cells[cursor]?.focus();
+  };
+
   const dayCell = (d: Date) => {
     const day = iso(d);
     const outside = d.getMonth() !== view.m;
@@ -169,7 +210,9 @@ export function DatePicker({
         variant="bare"
         aria-current={day === today ? "date" : undefined}
         aria-pressed={isEndpoint}
+        data-date={day}
         disabled={isOut}
+        tabIndex={day === rovingIso ? 0 : -1}
         className={cn(
           "mx-auto grid size-8 place-items-center rounded-full text-control transition-colors",
           isEndpoint
@@ -185,6 +228,7 @@ export function DatePicker({
         )}
         key={day}
         onClick={() => pickDay(day)}
+        onKeyDown={onDayKeyDown}
         type="button"
       >
         {d.getDate()}
@@ -244,7 +288,14 @@ export function DatePicker({
       >
         {triggerText}
       </Button>
-      <Popover align="start" anchorRef={ref} className="w-72 p-3" onClose={() => setOpen(false)} open={open}>
+      <Popover
+        align="start"
+        anchorRef={ref}
+        className="w-72 p-3"
+        focusOnOpen
+        onClose={() => setOpen(false)}
+        open={open}
+      >
         <div aria-label={label} role="dialog">
           <div className="mb-2 flex items-center justify-between">
             <IconButton
@@ -265,7 +316,7 @@ export function DatePicker({
               <ChevronRight aria-hidden="true" className="size-4" />
             </IconButton>
           </div>
-          <div className={cn("grid gap-y-0.5 text-center", weekNumbers ? "grid-cols-8" : "grid-cols-7")}>
+          <div ref={gridRef} className={cn("grid gap-y-0.5 text-center", weekNumbers ? "grid-cols-8" : "grid-cols-7")}>
             {weekNumbers ? (
               <span
                 className="mx-auto grid h-6 w-7 place-items-center font-mono text-micro text-ink-3"

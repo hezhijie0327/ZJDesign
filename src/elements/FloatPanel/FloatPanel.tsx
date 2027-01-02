@@ -70,6 +70,7 @@ export function FloatPanel({
     <div
       ref={panelRef}
       aria-label={ariaLabel}
+      data-zjs-escape-local={panel && onEscape ? "" : undefined}
       className={cn(
         "fixed z-90",
         PANEL,
@@ -80,6 +81,7 @@ export function FloatPanel({
       onClick={onClick}
       onKeyDown={(event) => {
         if (onEscape && event.key === "Escape" && !event.defaultPrevented) {
+          event.preventDefault();
           event.stopPropagation();
           onEscape();
           return;

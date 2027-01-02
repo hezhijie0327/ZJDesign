@@ -159,6 +159,37 @@ export function Pagination({
     for (let n = start; n <= end; n += 1) pages.push(n);
   }
 
+  // ONE numeric-cell core shared by compact and labeled: constant border box
+  // (no layout shift when `current` fills or hover draws a hairline) and the
+  // same amber disc fill; variants differ only in diameter and resting rim.
+  const renderPageCell = (p: number | "gap", i: number) =>
+    p === "gap" ? (
+      <span aria-hidden="true" className={cn(META, "px-1")} key={`gap-${i}`}>
+        …
+      </span>
+    ) : (
+      <PagerItem
+        ariaLabel={`${p}`}
+        className={cn(
+          PAGER_BTN,
+          "border tabular-nums",
+          variant === "labeled" && "size-9",
+          p === page
+            ? cn(PAGER_BTN_ON, "border-accent-strong")
+            : variant === "labeled"
+              ? "border-line bg-surface text-ink-2 hover:border-accent hover:text-accent"
+              : "border-transparent text-ink-2 hover:border-line hover:bg-surface-2 hover:text-ink",
+        )}
+        current={p === page}
+        hrefFor={hrefFor}
+        key={p}
+        onSelect={onPageChange}
+        target={p}
+      >
+        {p}
+      </PagerItem>
+    );
+
   if (variant === "arrows") {
     return (
       <nav
@@ -167,7 +198,10 @@ export function Pagination({
       >
         <PagerItem
           ariaLabel={prev}
-          className={cn(PAGER_BTN, "text-ink-2 hover:bg-surface-2 hover:text-ink")}
+          className={cn(
+            PAGER_BTN,
+            "border border-transparent text-ink-2 hover:border-line hover:bg-surface-2 hover:text-ink",
+          )}
           disabled={!hasPrev}
           hrefFor={hrefFor}
           onSelect={onPageChange}
@@ -180,7 +214,10 @@ export function Pagination({
         </span>
         <PagerItem
           ariaLabel={next}
-          className={cn(PAGER_BTN, "text-ink-2 hover:bg-surface-2 hover:text-ink")}
+          className={cn(
+            PAGER_BTN,
+            "border border-transparent text-ink-2 hover:border-line hover:bg-surface-2 hover:text-ink",
+          )}
           disabled={!more}
           hrefFor={hrefFor}
           onSelect={onPageChange}
@@ -207,31 +244,7 @@ export function Pagination({
             <span className="hidden sm:inline">{prev}</span>
           </PagerItem>
         ) : null}
-        {pages.map((p, i) =>
-          p === "gap" ? (
-            <span aria-hidden="true" className={cn(META, "px-1")} key={`gap-${i}`}>
-              …
-            </span>
-          ) : (
-            <PagerItem
-              ariaLabel={`${p}`}
-              className={cn(
-                PAGER_BTN,
-                "size-9 tabular-nums",
-                p === page
-                  ? PAGER_BTN_ON
-                  : "border border-line bg-surface text-ink-2 hover:border-accent hover:text-accent",
-              )}
-              current={p === page}
-              hrefFor={hrefFor}
-              key={p}
-              onSelect={onPageChange}
-              target={p}
-            >
-              {p}
-            </PagerItem>
-          ),
-        )}
+        {pages.map(renderPageCell)}
         {more ? (
           <PagerItem
             ariaLabel={next}
@@ -251,7 +264,10 @@ export function Pagination({
     <nav aria-label={nav} className={cn("flex flex-wrap items-center justify-center gap-1", className)}>
       <PagerItem
         ariaLabel={prev}
-        className={cn(PAGER_BTN, "text-ink-2 hover:bg-surface-2 hover:text-ink")}
+        className={cn(
+          PAGER_BTN,
+          "border border-transparent text-ink-2 hover:border-line hover:bg-surface-2 hover:text-ink",
+        )}
         disabled={!hasPrev}
         hrefFor={hrefFor}
         onSelect={onPageChange}
@@ -259,32 +275,13 @@ export function Pagination({
       >
         <ChevronLeft aria-hidden="true" className="size-4" />
       </PagerItem>
-      {pages.map((p, i) =>
-        p === "gap" ? (
-          <span aria-hidden="true" className={cn(META, "px-1")} key={`gap-${i}`}>
-            …
-          </span>
-        ) : (
-          <PagerItem
-            ariaLabel={`${p}`}
-            className={cn(
-              PAGER_BTN,
-              "tabular-nums",
-              p === page ? PAGER_BTN_ON : "text-ink-2 hover:bg-surface-2 hover:text-ink",
-            )}
-            current={p === page}
-            hrefFor={hrefFor}
-            key={p}
-            onSelect={onPageChange}
-            target={p}
-          >
-            {p}
-          </PagerItem>
-        ),
-      )}
+      {pages.map(renderPageCell)}
       <PagerItem
         ariaLabel={next}
-        className={cn(PAGER_BTN, "text-ink-2 hover:bg-surface-2 hover:text-ink")}
+        className={cn(
+          PAGER_BTN,
+          "border border-transparent text-ink-2 hover:border-line hover:bg-surface-2 hover:text-ink",
+        )}
         disabled={!more}
         hrefFor={hrefFor}
         onSelect={onPageChange}
