@@ -121,14 +121,22 @@ export function ContextMeter({
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <div className="flex min-w-0 items-center gap-2">
           <RingProgress
-            fillClassName={nearLimit ? "stroke-danger" : "stroke-accent-strong"}
+            fillClassName={cn(
+              "transition-[stroke-dashoffset,stroke] dur-base ease-standard",
+              nearLimit ? "stroke-danger" : "stroke-accent-strong",
+            )}
             max={max}
             size={24}
             strokeWidth={2.6}
             trackClassName="stroke-surface-2"
             value={used}
           />
-          <span className={cn("text-base font-semibold tabular-nums", nearLimit ? "text-danger" : "text-ink")}>
+          <span
+            className={cn(
+              "text-base font-semibold tabular-nums transition-colors dur-base ease-standard",
+              nearLimit ? "text-danger" : "text-ink",
+            )}
+          >
             {percent}%
           </span>
           <span className="font-mono text-xs tabular-nums text-ink-3">
@@ -152,15 +160,21 @@ export function ContextMeter({
             return (
               <span
                 key={seg.key}
-                className={cn("h-full shrink-0", nearLimit ? "bg-danger" : TONE_BG[seg.tone ?? "neutral"])}
+                className={cn(
+                  "h-full shrink-0 transition-colors dur-base ease-standard",
+                  nearLimit ? "bg-danger" : TONE_BG[seg.tone ?? "neutral"],
+                )}
                 style={{ width: `${width}%` }}
               />
             );
           })
         ) : (
           <span
-            className={cn("h-full", nearLimit ? "bg-danger" : "bg-accent-strong")}
-            style={{ width: `${ratio * 100}%` }}
+            className={cn(
+              "h-full w-full origin-left rounded-full transition-transform dur-base ease-standard rtl:origin-right",
+              nearLimit ? "bg-danger" : "bg-accent-strong",
+            )}
+            style={{ transform: `scaleX(${ratio})` }}
           />
         )}
       </div>

@@ -202,7 +202,7 @@ export function BrowserMirrorSection({
             <span
               className={cn(
                 GLASS,
-                "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-ink opacity-0 transition-opacity dur-fast group-hover:bg-accent-soft group-hover:text-accent group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100",
+                "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-ink opacity-0 transition-[opacity,background-color,border-color,color] dur-fast ease-standard group-hover:bg-accent-soft group-hover:text-accent group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100",
               )}
             >
               <Maximize2 aria-hidden="true" className="size-3.5" />

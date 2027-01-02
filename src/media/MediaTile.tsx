@@ -35,8 +35,8 @@ export function MediaTile({ src, alt, label, onClick, kind = "image", badge, sel
       aria-label={label}
       aria-pressed={selected}
       className={cn(
-        "group relative block aspect-square w-full overflow-hidden rounded-lg bg-surface-2 transition-all",
-        selected ? "ring-2 ring-accent-strong" : "ring-1 ring-line group-hover:ring-ink-3/50",
+        "group relative block aspect-square w-full overflow-hidden rounded-lg bg-surface-2 press-motion active:scale-[0.985] active:dur-press",
+        selected ? "ring-2 ring-accent-strong" : "ring-1 ring-line hover:ring-ink-3/50",
         className,
       )}
       onClick={onClick}

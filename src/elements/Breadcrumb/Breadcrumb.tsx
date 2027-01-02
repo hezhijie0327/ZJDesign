@@ -41,7 +41,7 @@ export function Breadcrumb({ items, className, label, linkComponent }: Breadcrum
                 {item.label}
               </span>
             ) : (
-              <Link className="transition-colors hover:text-accent" href={item.href}>
+              <Link className="transition-colors dur-fast ease-standard hover:text-accent" href={item.href}>
                 {item.label}
               </Link>
             )}

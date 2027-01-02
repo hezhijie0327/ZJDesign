@@ -468,7 +468,7 @@ describe("Catalog parity, i18n hygiene and generated Markdown checks for all six
 
   it("keeps exact EN/ZH catalog parity, StringKey resolution, no ${ interpolation or CJK in EN values", () => {
     expect(Object.keys(zhDocsD).sort()).toEqual(Object.keys(enDocsD).sort());
-    expect(Object.keys(enDocsD)).toHaveLength(1230);
+    expect(Object.keys(enDocsD)).toHaveLength(1231);
     for (const key of ALL_EIGHT) {
       expect(enOf(key)).toBe(enDocsD[key as keyof typeof enDocsD]);
       expect(zhOf(key)).toBe(zhDocsD[key as keyof typeof zhDocsD]);

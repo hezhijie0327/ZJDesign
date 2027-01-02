@@ -60,11 +60,12 @@ export function ActiveStructureCard({ deck, outline, live = false }: ActiveStruc
           const done = section.status === "done";
           const isLiveWriting = section.status === "writing" && live;
           const failed = section.status === "failed";
+          const showNumber = !done && !isLiveWriting && !failed;
           return (
             <li className={cn(SURFACE_CELL, "flex items-center gap-2.5 px-2.5 py-1.5")} key={section.id || index}>
               <span
                 className={cn(
-                  "grid size-5 shrink-0 place-items-center rounded-full font-mono text-xs leading-none tabular-nums",
+                  "relative grid size-5 shrink-0 place-items-center rounded-full font-mono text-xs leading-none tabular-nums transition-[background-color,border-color,color] dur-base ease-standard",
                   done
                     ? "bg-ok-soft text-ok"
                     : isLiveWriting
@@ -74,15 +75,36 @@ export function ActiveStructureCard({ deck, outline, live = false }: ActiveStruc
                         : "bg-surface-2 text-ink-3",
                 )}
               >
-                {done ? (
-                  <Check aria-hidden="true" className="size-3" />
-                ) : isLiveWriting ? (
-                  <PingDot live={live} />
-                ) : failed ? (
-                  <CircleAlert aria-hidden="true" className="size-3" />
-                ) : (
-                  index + 1
-                )}
+                <span
+                  className={cn(
+                    "col-start-1 row-start-1 transition-[opacity,scale] dur-base ease-standard",
+                    showNumber ? "scale-100 opacity-100" : "scale-75 opacity-0",
+                  )}
+                >
+                  {index + 1}
+                </span>
+                <Check
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute inset-0 m-auto size-3 transition-[opacity,scale] dur-base ease-standard",
+                    done ? "scale-100 opacity-100" : "scale-50 opacity-0",
+                  )}
+                />
+                <CircleAlert
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute inset-0 m-auto size-3 transition-[opacity,scale] dur-base ease-standard",
+                    failed ? "scale-100 opacity-100" : "scale-50 opacity-0",
+                  )}
+                />
+                <span
+                  className={cn(
+                    "absolute inset-0 grid place-items-center transition-opacity dur-base ease-standard",
+                    isLiveWriting ? "opacity-100" : "opacity-0",
+                  )}
+                >
+                  <PingDot live={isLiveWriting && live} />
+                </span>
               </span>
               <span
                 className={cn(

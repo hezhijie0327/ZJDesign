@@ -18,7 +18,7 @@ import { ImageLightbox } from "./ImageLightbox.tsx";
  *  users, and always visible on coarse (touch) pointers where hover does not
  *  exist before opening the viewer. */
 const CAPTION_REVEAL =
-  "opacity-0 transition-opacity dur-fast group-hover:opacity-100 group-focus-within:opacity-100 [@media(pointer:coarse)]:opacity-100";
+  "opacity-0 transition-opacity dur-fast ease-standard group-hover:opacity-100 group-focus-within:opacity-100 [@media(pointer:coarse)]:opacity-100";
 
 function ImageTile({
   result,
@@ -52,16 +52,18 @@ function ImageTile({
       }}
       variant="bare"
     >
-      <Image
-        alt={alt}
-        className="size-full object-cover"
-        fallback={<ImageOff aria-hidden="true" className="size-8" />}
-        fallbackClassName="size-full rounded-xl"
-        fetchPriority={index < 4 ? "high" : undefined}
-        graceMs={12000}
-        loading={index < 4 ? "eager" : "lazy"}
-        src={thumbSrc || undefined}
-      />
+      <span className="block size-full transition-transform dur-slow ease-enter group-hover:scale-[1.03]">
+        <Image
+          alt={alt}
+          className="size-full object-cover"
+          fallback={<ImageOff aria-hidden="true" className="size-8" />}
+          fallbackClassName="size-full rounded-xl"
+          fetchPriority={index < 4 ? "high" : undefined}
+          graceMs={12000}
+          loading={index < 4 ? "eager" : "lazy"}
+          src={thumbSrc || undefined}
+        />
+      </span>
       <span
         aria-hidden="true"
         className={cn(

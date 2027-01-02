@@ -16,7 +16,7 @@ import { Button } from "../../../atoms/Button/Button.tsx";
 import { Collapse } from "../../../elements/Collapse/Collapse.tsx";
 import { CopyButton } from "../../../elements/CopyButton/CopyButton.tsx";
 import { cn } from "../../../styles/cn.ts";
-import { META } from "../../../styles/fragments.ts";
+import { META, PRESS } from "../../../styles/fragments.ts";
 import { BodyRow } from "../bodyParts.tsx";
 import { ReadMarkdown } from "../rowBase.tsx";
 import type { ToolRowProps } from "../types.ts";
@@ -52,7 +52,7 @@ function StepLanding({ d }: { d: NonNullable<ToolRowProps["call"]["steps"]>[numb
 function StepLinkRow({ g }: { g: { title?: string; url: string } }) {
   return (
     <a
-      className="flex min-w-0 items-center gap-1.5 text-xs text-ink-2 transition-colors hover:text-ink"
+      className="flex min-w-0 items-center gap-1.5 text-xs text-ink-2 transition-colors dur-fast ease-standard hover:text-ink"
       dir="auto"
       href={g.url}
       rel="noopener noreferrer"
@@ -83,7 +83,7 @@ function StepReadRow({
         <BookOpenText aria-hidden="true" className="size-3 shrink-0" />
         <Button
           aria-expanded={open}
-          className="flex min-w-0 flex-1 items-center gap-1.5 text-control transition-colors hover:text-ink"
+          className="flex min-w-0 flex-1 items-center gap-1.5 text-control transition-colors dur-fast ease-standard hover:text-ink"
           onClick={() => setOpen(!open)}
           variant="bare"
         >
@@ -95,7 +95,7 @@ function StepReadRow({
           </span>
           <ChevronDown
             aria-hidden="true"
-            className={cn("size-3 shrink-0 transition-transform dur-base", open && "rotate-180")}
+            className={cn("size-3 shrink-0 transition-transform dur-base ease-standard", open && "rotate-180")}
           />
         </Button>
       </div>
@@ -114,7 +114,10 @@ function StepReadRow({
             {g.url ? (
               <a
                 aria-label={t("open_source")}
-                className="grid size-7 shrink-0 place-items-center rounded-field bg-surface/90 text-ink-3 shadow-card transition-colors hover:text-accent"
+                className={cn(
+                  "grid size-7 shrink-0 place-items-center rounded-field bg-surface/90 text-ink-3 shadow-card hover:text-accent",
+                  PRESS,
+                )}
                 href={g.url}
                 rel="noopener noreferrer"
                 target="_blank"
@@ -233,14 +236,28 @@ export function MultiSteps({ call, t }: { call: ToolRowProps["call"]; t: ToolRow
         const failures = structured ? (d?.errors ?? []) : [];
         return (
           <li className="flex min-w-0 items-start gap-1.5 ps-1 text-xs" key={i}>
-            <span className="mt-px flex w-3 shrink-0 justify-center leading-4">
-              {failed ? (
-                <CircleAlert aria-hidden="true" className="size-3 shrink-0 text-danger" />
-              ) : failures.length ? (
-                <CircleAlert aria-hidden="true" className="size-3 shrink-0 text-warning" />
-              ) : structured ? (
-                <Check aria-hidden="true" className="size-3 shrink-0 text-ok" />
-              ) : null}
+            <span className="relative mt-px block size-3 shrink-0 leading-4">
+              <CircleAlert
+                aria-hidden="true"
+                className={cn(
+                  "absolute inset-0 size-3 text-danger transition-[opacity,scale] dur-base ease-standard",
+                  failed ? "scale-100 opacity-100" : "scale-50 opacity-0",
+                )}
+              />
+              <CircleAlert
+                aria-hidden="true"
+                className={cn(
+                  "absolute inset-0 size-3 text-warning transition-[opacity,scale] dur-base ease-standard",
+                  !failed && failures.length > 0 ? "scale-100 opacity-100" : "scale-50 opacity-0",
+                )}
+              />
+              <Check
+                aria-hidden="true"
+                className={cn(
+                  "absolute inset-0 size-3 text-ok transition-[opacity,scale] dur-base ease-standard",
+                  !failed && failures.length === 0 && structured ? "scale-100 opacity-100" : "scale-50 opacity-0",
+                )}
+              />
             </span>
             <Badge
               className="mt-px min-w-4 shrink-0 px-0.5 leading-4"

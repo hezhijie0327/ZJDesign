@@ -97,7 +97,10 @@ export function LocationLine({ page }: { page: { url: string; title: string } })
       {outbound ? <ExternalLink aria-hidden="true" className="size-3 shrink-0 text-ink-3" /> : null}
     </>
   );
-  const cardClass = cn(SURFACE_CELL, "mt-1 flex min-w-0 items-center gap-2 px-3 py-2 transition-colors dur-base");
+  const cardClass = cn(
+    SURFACE_CELL,
+    "mt-1 flex min-w-0 items-center gap-2 px-3 py-2 transition-colors dur-fast ease-standard",
+  );
   if (!outbound) {
     return <div className={cardClass}>{body}</div>;
   }
@@ -185,7 +188,7 @@ export function BrowserOutline({ snapshot, t }: { snapshot: string; t: ToolRowPr
           return (
             <div
               className={cn(
-                "flex min-w-0 items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-surface/80",
+                "flex min-w-0 items-center gap-2 rounded-md px-1.5 py-1 transition-colors dur-fast ease-standard hover:bg-surface/80",
                 /^f\d+e/.test(ref) && "ms-3 border-s border-line/50 ps-2.5",
               )}
               key={`${ref}-${i}`}

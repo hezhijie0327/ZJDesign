@@ -211,7 +211,7 @@ export function ChatAttachments({ items, onRemove, density = "message", classNam
         return (
           <div
             className={cn(
-              "flex w-full items-center gap-2 rounded-field border border-line bg-surface px-3 py-2 transition-colors dur-fast",
+              "flex w-full items-center gap-2 rounded-field border border-line bg-surface px-3 py-2 transition-colors dur-fast ease-standard",
               item.onClick && "hover:border-accent-strong/40",
               item.status === "error" && "border-danger",
             )}
@@ -219,7 +219,7 @@ export function ChatAttachments({ items, onRemove, density = "message", classNam
           >
             {item.onClick ? (
               <Button
-                className="flex min-w-0 flex-1 items-center gap-2.5 text-left transition-colors hover:text-accent"
+                className="flex min-w-0 flex-1 items-center gap-2.5 text-left transition-colors dur-fast ease-standard hover:text-accent"
                 onClick={item.onClick}
                 variant="bare"
               >

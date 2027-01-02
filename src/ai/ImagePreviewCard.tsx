@@ -58,7 +58,7 @@ export function ImagePreviewCard({
           variant="bare"
         >
           <Image alt={alt} className="size-14" fallbackClassName="size-14 border-0" fit="cover" src={src} />
-          <span className="pointer-events-none absolute end-0.5 top-0.5 grid size-5 place-items-center rounded bg-surface/90 text-ink-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+          <span className="pointer-events-none absolute end-0.5 top-0.5 grid size-5 place-items-center rounded bg-surface/90 text-ink-2 opacity-0 transition-opacity dur-fast ease-standard group-hover:opacity-100 group-focus-visible:opacity-100">
             <Maximize2 aria-hidden="true" className="size-3" />
           </span>
         </Button>
@@ -85,7 +85,7 @@ export function ImagePreviewCard({
             fit="contain"
             src={src}
           />
-          <span className="pointer-events-none absolute end-2 top-2 grid size-7 place-items-center rounded-lg bg-surface/90 text-ink-2 shadow-card transition-colors dur-fast group-hover:bg-accent-soft group-hover:text-accent group-focus-visible:bg-accent-soft group-focus-visible:text-accent">
+          <span className="pointer-events-none absolute end-2 top-2 grid size-7 place-items-center rounded-lg bg-surface/90 text-ink-2 shadow-card transition-colors dur-fast ease-standard group-hover:bg-accent-soft group-hover:text-accent group-focus-visible:bg-accent-soft group-focus-visible:text-accent">
             <Maximize2 aria-hidden="true" className="size-3.5" />
           </span>
         </Button>

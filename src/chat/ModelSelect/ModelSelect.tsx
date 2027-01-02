@@ -51,6 +51,18 @@ function isImeEvent(event: KeyboardEvent<HTMLElement>): boolean {
   return Boolean(event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229);
 }
 
+/** Step `delta` rows from `from` (wrapping modulo `list.length`), skipping
+ *  disabled options; returns `-1` when every option is disabled. */
+function nextEnabledIndex(list: readonly ModelSelectOption[], from: number, delta: number): number {
+  const len = list.length;
+  if (len === 0) return -1;
+  for (let step = 1; step <= len; step++) {
+    const idx = (((from + delta * step) % len) + len) % len;
+    if (!list[idx]?.disabled) return idx;
+  }
+  return -1;
+}
+
 /** LobeHub-style model selector on elements/Popover + atoms/Tag: a quiet
  *  outlined text capsule trigger (`icon Label ⌄`) opening a clean list with
  *  a TipTap single-line `Search` combobox bar on top, single-line model rows
@@ -114,25 +126,37 @@ export function ModelSelect({
     if (event.key === "ArrowDown") {
       event.preventDefault();
       event.stopPropagation();
-      if (filtered.length > 0) setActive((clampedActive + 1) % filtered.length);
+      if (filtered.length > 0) {
+        const next = nextEnabledIndex(filtered, clampedActive, 1);
+        if (next >= 0) setActive(next);
+      }
       return;
     }
     if (event.key === "ArrowUp") {
       event.preventDefault();
       event.stopPropagation();
-      if (filtered.length > 0) setActive((clampedActive - 1 + filtered.length) % filtered.length);
+      if (filtered.length > 0) {
+        const next = nextEnabledIndex(filtered, clampedActive, -1);
+        if (next >= 0) setActive(next);
+      }
       return;
     }
     if (event.key === "Home" && filtered.length > 0) {
       event.preventDefault();
       event.stopPropagation();
-      setActive(0);
+      const firstEnabled = filtered.findIndex((o) => !o.disabled);
+      if (firstEnabled >= 0) setActive(firstEnabled);
       return;
     }
     if (event.key === "End" && filtered.length > 0) {
       event.preventDefault();
       event.stopPropagation();
-      setActive(filtered.length - 1);
+      for (let i = filtered.length - 1; i >= 0; i--) {
+        if (!filtered[i]?.disabled) {
+          setActive(i);
+          break;
+        }
+      }
       return;
     }
     if (event.key === "Enter") {
@@ -150,6 +174,8 @@ export function ModelSelect({
   const handlePopoverKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") {
       setOpen(false);
+      setQuery("");
+      setActive(0);
       return;
     }
     handleNavKey(event);
@@ -159,6 +185,7 @@ export function ModelSelect({
     <div className={cn("inline-flex shrink-0 items-center", className)}>
       <Button
         ref={anchorRef}
+        aria-activedescendant={open && !searchable ? activeOptionId : undefined}
         aria-controls={open ? listboxId : undefined}
         aria-expanded={open}
         aria-haspopup="listbox"
@@ -168,6 +195,25 @@ export function ModelSelect({
           open && "border-accent-strong/40 text-ink",
         )}
         disabled={disabled}
+        onKeyDown={(event) => {
+          if (disabled || isImeEvent(event) || event.defaultPrevented) return;
+          if (!open) {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+              event.preventDefault();
+              event.stopPropagation();
+              setQuery("");
+              setActive(
+                Math.max(
+                  0,
+                  options.findIndex((o) => o.value === current?.value),
+                ),
+              );
+              setOpen(true);
+            }
+            return;
+          }
+          handleNavKey(event);
+        }}
         onClick={() => {
           setOpen((prev) => !prev);
           if (!open) {
@@ -195,7 +241,11 @@ export function ModelSelect({
         anchorRef={anchorRef}
         className="w-72 max-w-[calc(100vw-2rem)] overflow-hidden p-0"
         container={overlayPanel}
-        onClose={() => setOpen(false)}
+        onClose={() => {
+          setOpen(false);
+          setQuery("");
+          setActive(0);
+        }}
         onKeyDown={handlePopoverKeyDown}
         open={open}
         side="auto"

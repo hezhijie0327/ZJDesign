@@ -38,7 +38,13 @@ export function SessionList({ entries, activeId, onPick }: SessionListProps) {
             {item.tabs && item.tabs.length > 1 ? (
               <span className="shrink-0 font-mono text-xs tabular-nums text-ink-3">{item.tabs.length}</span>
             ) : null}
-            {active ? <Check aria-hidden="true" className="size-4 shrink-0 text-accent" /> : null}
+            <Check
+              aria-hidden="true"
+              className={cn(
+                "size-4 shrink-0 text-accent transition-opacity dur-fast ease-standard",
+                active ? "opacity-100" : "opacity-0",
+              )}
+            />
           </SelectableRow>
         );
       })}

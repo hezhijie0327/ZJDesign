@@ -33,10 +33,10 @@ export function Tracker({ values, showWeekdays, className, label }: TrackerProps
       <div className="grid grid-flow-col grid-rows-7 gap-[3px]">
         {cells.map((v, i) => (
           <div
-            className="size-3 rounded-xs"
+            className="size-3 rounded-xs transition-[background-color] dur-base ease-standard"
             key={`day-${i}`}
             style={{
-              background: v > 0 ? heatColor(v) : CHART_HEAT[0],
+              backgroundColor: v > 0 ? heatColor(v) : CHART_HEAT[0],
             }}
             title={v > 0 ? `${Math.round(v * 100)}%` : "—"}
           />

@@ -51,7 +51,7 @@ import type { GlobalData, ResultItem } from "./types.ts";
  *  showcase drop shadow on every hit. Consumed by `ResultArticle`. */
 export const RESULT_CARD = cn(
   CARD_FLAT,
-  "group relative scroll-mt-32 p-4 transition-colors dur-base hover:border-ink-3/40",
+  "group relative scroll-mt-32 p-4 transition-colors dur-fast ease-standard hover:border-ink-3/40",
 );
 
 export function ResultLink({
@@ -79,7 +79,7 @@ export function PrettyUrl({ result, globals }: { result: ResultItem; globals: Gl
   }
   return (
     <ResultLink
-      className="flex min-w-0 items-center gap-1.5 text-xs text-ink-3 group-hover:text-ink-2"
+      className="flex min-w-0 items-center gap-1.5 text-xs text-ink-3 transition-colors dur-fast ease-standard group-hover:text-ink-2"
       globals={globals}
       result={result}
     >
@@ -102,7 +102,7 @@ export function Title({ result, globals }: { result: ResultItem; globals: Global
   return (
     <h2 className="line-clamp-1 font-sans text-base font-medium leading-6">
       <ResultLink
-        className="relative text-ink transition-colors dur-fast hover:text-accent after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:z-10 after:h-px after:bg-current after:opacity-0 after:transition-opacity after:dur-fast hover:after:opacity-100"
+        className="relative text-ink transition-colors dur-fast ease-standard hover:text-accent after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:z-10 after:h-px after:origin-center after:scale-x-0 after:bg-current after:transition-transform after:dur-base after:ease-enter hover:after:scale-x-100"
         globals={globals}
         result={result}
       >
@@ -512,7 +512,7 @@ export function ThumbZoomButton({
       >
         <Thumb
           alt={alt}
-          className={cn(className, "transition-colors group-hover:border-ink-3")}
+          className={cn(className, "transition-colors dur-fast ease-standard group-hover:border-ink-3")}
           eager={eager}
           lengthDisplay={lengthDisplay}
           src={src}

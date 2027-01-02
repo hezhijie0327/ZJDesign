@@ -53,7 +53,7 @@ export function List({ items, card = true, className }: ListProps) {
               variant="bare"
               key={item.id}
               disabled={item.disabled}
-              className={cn(LIST_ROW, "w-full text-left")}
+              className={cn(LIST_ROW, "w-full text-left dur-fast ease-standard")}
               onClick={item.disabled ? undefined : item.onClick}
             >
               {inner}
@@ -61,7 +61,7 @@ export function List({ items, card = true, className }: ListProps) {
           );
         }
         return (
-          <div className={cn(LIST_ROW, item.disabled && "opacity-40")} key={item.id}>
+          <div className={cn(LIST_ROW, "hover:bg-transparent", item.disabled && "opacity-40")} key={item.id}>
             {inner}
           </div>
         );

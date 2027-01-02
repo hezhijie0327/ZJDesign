@@ -360,7 +360,7 @@ function ScoreGauge({
         >
           <span
             className={cn(
-              "block h-full w-full origin-left rounded-full transition-transform dur-base ease-standard rtl:origin-right",
+              "block h-full w-full origin-left rounded-full transition-[transform,background-color] dur-base ease-standard rtl:origin-right",
               fillClass,
             )}
             style={{ transform: `scaleX(${score01})` }}
@@ -404,16 +404,31 @@ function ScoreGauge({
 }
 
 function StatusGlyph({ status }: { status?: AiDecisionViewItem["status"] }) {
-  if (status === "pass") {
-    return <CircleCheck aria-hidden="true" className="size-3.5 shrink-0 text-ok" />;
-  }
-  if (status === "warn") {
-    return <TriangleAlert aria-hidden="true" className="size-3.5 shrink-0 text-warning" />;
-  }
-  if (status === "fail") {
-    return <CircleAlert aria-hidden="true" className="size-3.5 shrink-0 text-danger" />;
-  }
-  return null;
+  return (
+    <span className="relative grid size-3.5 shrink-0">
+      <CircleCheck
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-0 size-3.5 text-ok transition-[opacity,scale] dur-base ease-standard",
+          status === "pass" ? "scale-100 opacity-100" : "scale-50 opacity-0",
+        )}
+      />
+      <TriangleAlert
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-0 size-3.5 text-warning transition-[opacity,scale] dur-base ease-standard",
+          status === "warn" ? "scale-100 opacity-100" : "scale-50 opacity-0",
+        )}
+      />
+      <CircleAlert
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-0 size-3.5 text-danger transition-[opacity,scale] dur-base ease-standard",
+          status === "fail" ? "scale-100 opacity-100" : "scale-50 opacity-0",
+        )}
+      />
+    </span>
+  );
 }
 
 function probabilitiesChosenOf(item: AiDecisionViewItem): number | undefined {
@@ -672,7 +687,13 @@ function DecisionRow({
   const titleText = decision.target || decision.question || decision.purpose;
 
   return (
-    <div className={cn(SURFACE_CELL, "px-2.5 py-2 transition-colors dur-fast", open && "border-accent-strong/40")}>
+    <div
+      className={cn(
+        SURFACE_CELL,
+        "px-2.5 py-2 transition-colors dur-fast ease-standard",
+        open && "border-accent-strong/40",
+      )}
+    >
       {/* Fold toggle wraps ONLY header meta + title; meter and fold body sit
           outside so role="meter" is exposed in the accessibility tree. */}
       <Button
@@ -720,7 +741,10 @@ function DecisionRow({
           ) : null}
           <ChevronDown
             aria-hidden="true"
-            className={cn("size-3.5 shrink-0 text-ink-3 transition-transform dur-base", open && "rotate-180")}
+            className={cn(
+              "size-3.5 shrink-0 text-ink-3 transition-transform dur-base ease-standard",
+              open && "rotate-180",
+            )}
           />
         </span>
         <span

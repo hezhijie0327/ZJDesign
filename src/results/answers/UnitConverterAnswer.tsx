@@ -104,7 +104,8 @@ export function UnitConverterAnswer({ data, compact = false }: { data: UnitConve
   const unitOptions: DropdownOption[] = units.map((unit) => ({ value: unit.symbol, label: unit.symbol }));
   // unit triggers read as text, not as boxed form controls — the panel is the
   // frame; the negative margin lines the trigger up with the value below it
-  const unitTrigger = "-ms-2 px-2 text-control font-medium text-ink hover:text-accent";
+  const unitTrigger =
+    "-ms-2 px-2 text-control font-medium text-ink transition-colors dur-fast ease-standard hover:text-accent";
   const panelClass = cn(ANSWER_CELL, "min-w-0");
   // text-lg keeps 6.213712 (~88px) inside a true 320px full card's ~91px stacked
   // inner panel width (text-xl exceeds it even on a dedicated row).
@@ -134,7 +135,7 @@ export function UnitConverterAnswer({ data, compact = false }: { data: UnitConve
               aria-label={t("unit_value")}
               className={cn(
                 valueClass,
-                "min-w-0 flex-1 basis-18 rounded-md bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-accent/35",
+                "min-w-0 flex-1 basis-18 rounded-md bg-transparent outline-none transition-[box-shadow] dur-fast ease-standard focus-visible:ring-2 focus-visible:ring-accent/35",
               )}
               dir="ltr"
               type="text"

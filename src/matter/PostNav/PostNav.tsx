@@ -53,7 +53,7 @@ export function PostNav({ prev, next, hrefBase = "/", hrefFor, linkComponent, la
             <ArrowLeft aria-hidden="true" className="size-3" />
             {L.prev}
           </span>
-          <span className="mt-1.5 block truncate text-sm font-medium text-ink transition-colors group-hover:text-accent">
+          <span className="mt-1.5 block truncate text-sm font-medium text-ink transition-colors dur-fast ease-standard group-hover:text-accent">
             {prev.title}
           </span>
         </Link>
@@ -66,7 +66,7 @@ export function PostNav({ prev, next, hrefBase = "/", hrefFor, linkComponent, la
             {L.next}
             <ArrowRight aria-hidden="true" className="size-3" />
           </span>
-          <span className="mt-1.5 block truncate text-sm font-medium text-ink transition-colors group-hover:text-accent">
+          <span className="mt-1.5 block truncate text-sm font-medium text-ink transition-colors dur-fast ease-standard group-hover:text-accent">
             {next.title}
           </span>
         </Link>

@@ -77,7 +77,7 @@ export function TableBase<R>({
           {rows.map((row, i) => (
             <tr
               className={cn(
-                "transition-colors last:border-b-0",
+                "transition-colors dur-fast ease-standard last:border-b-0",
                 hover && "hover:bg-surface-2",
                 onRowClick && "cursor-pointer",
                 rowClassName?.(row, i),

@@ -61,7 +61,7 @@ function SectionThink({
         </span>
         <ChevronDown
           aria-hidden="true"
-          className={cn("size-3.5 shrink-0 transition-transform dur-base", open && "rotate-180")}
+          className={cn("size-3.5 shrink-0 transition-transform dur-base ease-standard", open && "rotate-180")}
         />
       </Button>
       <Collapse className={open ? "mt-1" : ""} open={open}>

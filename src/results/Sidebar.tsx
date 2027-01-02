@@ -26,14 +26,14 @@ function Box({ title, children }: { title: string; children: ReactNode }) {
       <Button
         aria-controls={panelId}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left font-serif text-sm font-semibold tracking-editorial text-ink transition-colors dur-fast hover:text-accent select-none"
+        className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left font-serif text-sm font-semibold tracking-editorial text-ink transition-colors dur-fast ease-standard hover:text-accent select-none"
         onClick={() => setOpen((v) => !v)}
         variant="bare"
       >
         {title}
         <ChevronDown
           aria-hidden="true"
-          className={cn("size-3.5 shrink-0 transition-transform dur-base", open && "rotate-180")}
+          className={cn("size-3.5 shrink-0 transition-transform dur-base ease-standard", open && "rotate-180")}
         />
       </Button>
       <Collapse id={panelId} open={open}>

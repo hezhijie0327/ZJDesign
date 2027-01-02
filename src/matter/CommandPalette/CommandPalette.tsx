@@ -356,7 +356,7 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
                 <Button
                   aria-selected={i === active}
                   className={cn(
-                    "group flex w-full items-center gap-3 rounded-field px-3 py-2.5 text-start transition-colors dur-fast",
+                    "group flex w-full items-center gap-3 rounded-field px-3 py-2.5 text-start transition-colors dur-fast ease-standard",
                     i === active ? "bg-accent-soft text-accent" : "bg-transparent hover:bg-surface-2",
                   )}
                   id={`${optionPrefix}-${i}`}
@@ -375,7 +375,7 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
                   <span className="min-w-0 flex-1">
                     <span
                       className={cn(
-                        "block truncate text-sm font-medium transition-colors dur-fast",
+                        "block truncate text-sm font-medium transition-colors dur-fast ease-standard",
                         i === active ? "text-accent" : "text-ink",
                       )}
                     >
@@ -401,7 +401,7 @@ export function CommandPalette<T extends CommandPaletteItem = CommandPaletteItem
                   <ArrowUpRight
                     aria-hidden="true"
                     className={cn(
-                      "size-3.5 shrink-0 transition-colors dur-fast",
+                      "size-3.5 shrink-0 transition-colors dur-fast ease-standard",
                       i === active ? "text-accent" : "text-ink-3 group-hover:text-accent",
                     )}
                   />

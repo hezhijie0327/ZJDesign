@@ -6,7 +6,7 @@ import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
 import { Hotkey } from "../../elements/Hotkey/Hotkey.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
-import { SEND_BTN_STOP } from "../../styles/fragments.ts";
+import { PRESS, SEND_BTN_STOP } from "../../styles/fragments.ts";
 import { ChatMenu } from "../ChatMenu/ChatMenu.tsx";
 
 export interface SendButtonLabels {
@@ -108,7 +108,10 @@ export function SendButton({
         className={cn(
           stopTone === "ink"
             ? SEND_BTN_STOP
-            : "grid size-9 shrink-0 place-items-center rounded-full bg-danger text-on-danger shadow-card hover:shadow-pop active:scale-[0.975] active:dur-press transition-transform dur-base",
+            : cn(
+                "grid size-9 shrink-0 place-items-center rounded-full bg-danger text-on-danger shadow-card hover:shadow-pop",
+                PRESS,
+              ),
           className,
         )}
         onClick={onStop}
@@ -173,7 +176,7 @@ export function SendButton({
   return (
     <div
       className={cn(
-        "flex h-9 shrink-0 items-stretch overflow-hidden rounded-full transition-shadow dur-base",
+        "flex h-9 shrink-0 items-stretch overflow-hidden rounded-full transition-[box-shadow,background-color] dur-base ease-standard",
         disabled
           ? "bg-surface-2 text-ink-2 shadow-none ring-1 ring-inset ring-line"
           : "ink-stamp bg-accent-strong text-accent-contrast shadow-card hover:shadow-pop",
@@ -209,7 +212,10 @@ export function SendButton({
         title={t("chat.sendKey.title")}
         variant="bare"
       >
-        <ChevronDown aria-hidden="true" className="size-3.5" />
+        <ChevronDown
+          aria-hidden="true"
+          className={cn("size-3.5 transition-transform dur-base ease-standard", menuOpen && "rotate-180")}
+        />
       </Button>
       <ChatMenu
         align="end"

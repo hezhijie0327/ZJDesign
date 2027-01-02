@@ -122,12 +122,17 @@ export function Tooltip({ content, side = "top", children, always, container, cl
     <span
       ref={wrapRef}
       className={cn("relative inline-flex", className)}
+      data-zjs-escape-local={open ? "" : undefined}
       onPointerEnter={enter}
       onPointerLeave={leave}
       onFocusCapture={enter}
       onBlurCapture={leave}
       onKeyDown={(event) => {
-        if (event.key === "Escape" && open && !event.defaultPrevented) leave();
+        if (event.key === "Escape" && open && !event.defaultPrevented) {
+          event.preventDefault();
+          event.stopPropagation();
+          leave();
+        }
       }}
     >
       {trigger}

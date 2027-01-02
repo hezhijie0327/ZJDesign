@@ -127,17 +127,19 @@ export function ImageSelect({
         tabIndex={-1}
         type="file"
       />
-      {current ? (
-        <IconButton
-          size="sm"
-          label={t("imageselect.clear")}
-          className="text-ink-3"
-          disabled={disabled}
-          onClick={() => pick(null)}
-        >
-          <X aria-hidden="true" className="size-4" />
-        </IconButton>
-      ) : null}
+      <span className="inline-flex size-7 shrink-0 items-center justify-center">
+        {current ? (
+          <IconButton
+            size="sm"
+            label={t("imageselect.clear")}
+            className="text-ink-3"
+            disabled={disabled}
+            onClick={() => pick(null)}
+          >
+            <X aria-hidden="true" className="size-4" />
+          </IconButton>
+        ) : null}
+      </span>
     </div>
   );
 }

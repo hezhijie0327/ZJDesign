@@ -341,6 +341,11 @@ describe("Display/data DemoDoc metadata matches source interfaces and defaults",
       "autoGrow",
       "maxLength",
       "footer",
+      "surface",
+      "open",
+      "defaultOpen",
+      "onOpenChange",
+      "triggerLabel",
     ]);
     assertPropsMatchInterface(floatPanelDocData, SRC_FP, "FloatPanelProps", [
       "panel",

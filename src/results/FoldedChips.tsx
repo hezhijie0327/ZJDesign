@@ -4,7 +4,7 @@ import { Children, type ReactNode, useLayoutEffect, useRef, useState } from "rea
 
 import { CapChip } from "../elements/CapList/CapChip.tsx";
 import { cn } from "../styles/cn.ts";
-import { CHIP_META_OUTLINE } from "../styles/fragments.ts";
+import { CHIP_META_OUTLINE, PRESS } from "../styles/fragments.ts";
 
 /** Never show more than this many chips on the collapsed row — a long run
  *  folds its tail behind `+N` even when the text would still fit. */
@@ -66,27 +66,16 @@ export function FoldedChips({ children, className }: FoldedChipsProps) {
   }, [items.length]);
 
   const shown = expanded ? items : items.slice(0, visibleCount);
-  const hidden = items.length - shown.length;
   return (
     <div className={cn("relative flex min-w-0 flex-wrap items-center gap-1 text-xs", className)} ref={rowRef}>
       {shown}
-      {hidden > 0 ? (
+      {items.length > visibleCount ? (
         <CapChip
-          className={cn(CHIP_META_OUTLINE, "shrink-0")}
-          expanded={false}
-          hidden={hidden}
-          onToggle={() => {
-            setExpanded(true);
-          }}
-        />
-      ) : null}
-      {expanded && items.length > visibleCount ? (
-        <CapChip
-          className={cn(CHIP_META_OUTLINE, "shrink-0")}
-          expanded
+          className={cn(CHIP_META_OUTLINE, "shrink-0", PRESS)}
+          expanded={expanded}
           hidden={Math.max(1, items.length - visibleCount)}
           onToggle={() => {
-            setExpanded(false);
+            setExpanded((prev) => !prev);
           }}
         />
       ) : null}

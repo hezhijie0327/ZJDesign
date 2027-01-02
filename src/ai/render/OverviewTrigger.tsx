@@ -32,7 +32,9 @@ export function OverviewTrigger({ phase, open, hasContent, onToggle }: OverviewT
         : phase === "error"
           ? t("ai_overview_failed")
           : t("ai_overview")}
-      {hasContent ? <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} /> : null}
+      {hasContent ? (
+        <ChevronDown className={cn("size-3.5 transition-transform dur-base ease-standard", open && "rotate-180")} />
+      ) : null}
     </Button>
   );
 }

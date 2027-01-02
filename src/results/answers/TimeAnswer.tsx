@@ -115,7 +115,7 @@ export function TimeAnswer({ data, compact }: { data: TimeData; compact?: boolea
             />
           ))}
           <line
-            className="transition-transform dur-base"
+            className="transition-transform dur-base ease-standard"
             stroke="var(--ink)"
             strokeLinecap="round"
             strokeWidth="5"
@@ -126,7 +126,7 @@ export function TimeAnswer({ data, compact }: { data: TimeData; compact?: boolea
             y2="28"
           />
           <line
-            className="transition-transform dur-base"
+            className="transition-transform dur-base ease-standard"
             stroke="var(--ink-2)"
             strokeLinecap="round"
             strokeWidth="3.5"
@@ -137,7 +137,7 @@ export function TimeAnswer({ data, compact }: { data: TimeData; compact?: boolea
             y2="18"
           />
           <line
-            className="transition-transform dur-base"
+            className="transition-transform dur-base ease-standard"
             stroke="var(--accent)"
             strokeLinecap="round"
             strokeWidth="2"

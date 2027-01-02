@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
 
 import { Button } from "../../atoms/Button/Button.tsx";
@@ -152,7 +152,7 @@ export function Tree({ nodes, selectedId, onSelect, defaultExpanded, className, 
             tabIndex={tabbable ? 0 : -1}
             data-row-index={flatIndex}
             className={cn(
-              "flex min-h-8 w-full items-center gap-1.5 rounded-lg px-2 text-left text-control transition-colors",
+              "flex min-h-8 w-full items-center gap-1.5 rounded-lg px-2 text-left text-control transition-colors dur-fast ease-standard",
               selected ? "bg-accent-soft font-medium text-accent" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
             )}
             style={{ paddingInlineStart: depth * 16 + 8 }}
@@ -168,11 +168,13 @@ export function Tree({ nodes, selectedId, onSelect, defaultExpanded, className, 
             type="button"
           >
             {branch ? (
-              open ? (
-                <ChevronDown aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
-              ) : (
-                <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-ink-3 rtl:-scale-x-100" />
-              )
+              <ChevronRight
+                aria-hidden="true"
+                className={cn(
+                  "size-3.5 shrink-0 text-ink-3 transition-transform dur-base ease-standard rtl:-scale-x-100",
+                  open && "rotate-90",
+                )}
+              />
             ) : (
               <span aria-hidden="true" className="size-3.5 shrink-0" />
             )}

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { CapChip } from "../elements/CapList/CapChip.tsx";
 import { useCapExpand } from "../hooks/useCapExpand.ts";
 import { cn } from "../styles/cn.ts";
-import { CHIP } from "../styles/fragments.ts";
+import { CHIP, PRESS } from "../styles/fragments.ts";
 
 export interface InlineCapChipsProps<T> {
   items: readonly T[];
@@ -36,7 +36,8 @@ export function InlineCapChips<T>({ items, cap, renderItem, title, className }: 
         <CapChip
           className={cn(
             CHIP,
-            "shrink-0 min-h-5 px-2 py-0 text-ink-3 leading-4 transition-colors hover:border-accent-strong/40 hover:text-ink",
+            "shrink-0 min-h-5 px-2 py-0 text-ink-3 leading-4 hover:border-accent-strong/40 hover:text-ink",
+            PRESS,
           )}
           expanded={expanded}
           hidden={hidden}

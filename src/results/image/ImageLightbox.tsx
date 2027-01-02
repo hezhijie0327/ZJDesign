@@ -153,7 +153,7 @@ export function ImageLightbox({ results, index, closing = false, onClose, onNavi
                 <span className="whitespace-nowrap" key={`${ref.url} ${ref.label}`}>
                   {index > 0 ? <span className="text-ink-3">· </span> : null}
                   <a
-                    className="text-accent transition-colors hover:text-accent-hover hover:underline"
+                    className="text-accent transition-colors dur-fast ease-standard hover:text-accent-hover hover:underline"
                     dir="ltr"
                     href={ref.url}
                     {...linkProps}
@@ -171,7 +171,7 @@ export function ImageLightbox({ results, index, closing = false, onClose, onNavi
           </IconButton>
           <Button
             aria-label={t("lightbox.zoomReset")}
-            className="min-h-7 min-w-11 rounded-full px-1.5 font-mono text-xs tabular-nums text-ink-2 transition-colors dur-fast hover:bg-surface-2 hover:text-ink"
+            className="min-h-7 min-w-11 rounded-full px-1.5 font-mono text-xs tabular-nums text-ink-2 transition-colors dur-fast ease-standard hover:bg-surface-2 hover:text-ink"
             onClick={resetZoom}
             variant="bare"
           >

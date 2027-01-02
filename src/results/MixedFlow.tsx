@@ -146,7 +146,7 @@ function Strip({
           {expanded ? t("misc.collapse") : t("misc.expand")}
           <ChevronDown
             aria-hidden="true"
-            className={cn("size-3 shrink-0 transition-transform dur-base", expanded && "rotate-180")}
+            className={cn("size-3 shrink-0 transition-transform dur-base ease-standard", expanded && "rotate-180")}
           />
         </Button>
       </div>

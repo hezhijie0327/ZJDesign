@@ -313,7 +313,7 @@ export function WeatherAnswer({
             renderItem={(source) =>
               source.url ? (
                 <a
-                  className={cn(CHIP_TOUCH, "text-ink-2 transition-colors hover:text-ink")}
+                  className={cn(CHIP_TOUCH, "text-ink-2 dur-fast ease-standard hover:text-ink")}
                   href={source.url}
                   rel="noreferrer"
                   target="_blank"

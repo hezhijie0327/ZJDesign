@@ -97,16 +97,20 @@ export function SiteNav({
               <Link
                 ariaCurrent={item.active ? "page" : undefined}
                 className={cn(
-                  "relative rounded-full px-3 py-1.5 text-sm transition-colors",
-                  item.active ? "font-medium text-accent" : "text-ink-2 hover:text-ink",
+                  "relative rounded-full px-3 py-1.5 text-sm font-medium transition-colors dur-fast ease-standard",
+                  item.active ? "text-accent" : "text-ink-2 hover:text-ink",
                 )}
                 href={item.href}
                 key={item.href}
               >
                 {item.label}
-                {item.active && (
-                  <span aria-hidden="true" className="absolute inset-x-3 bottom-0 h-px rounded-full bg-accent" />
-                )}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute inset-x-3 bottom-0 h-px origin-left rounded-full bg-accent transition-[opacity,scale] dur-base ease-standard rtl:origin-right",
+                    item.active ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0",
+                  )}
+                />
               </Link>
             ))}
           </nav>

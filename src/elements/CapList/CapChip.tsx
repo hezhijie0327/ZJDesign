@@ -3,13 +3,13 @@ import { ChevronLeft } from "lucide-react";
 import { Button } from "../../atoms/Button/Button.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
-import { CHIP_OUTLINE_SM, CHIP_OUTLINE_SM_IDLE } from "../../styles/fragments.ts";
+import { CHIP_OUTLINE_SM, CHIP_OUTLINE_SM_IDLE, PRESS } from "../../styles/fragments.ts";
 
 /** The cap-chip recipe (the 12px meta-row toggle tier): the CHIP_OUTLINE_SM
  *  chip with its idle colors plus the meta-row placement — the fragment the
  *  callers pass back in, so the "+N ⇄ ‹ show less" toggle never drifts off
  *  the chip family again. */
-export const CAP_CHIP_CLASS = cn(CHIP_OUTLINE_SM, CHIP_OUTLINE_SM_IDLE, "mt-2 ms-1 px-2 hover:text-ink");
+export const CAP_CHIP_CLASS = cn(CHIP_OUTLINE_SM, CHIP_OUTLINE_SM_IDLE, "mt-2 ms-1 px-2 hover:text-ink", PRESS);
 
 export interface CapChipProps {
   className?: string;

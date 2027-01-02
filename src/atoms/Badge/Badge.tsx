@@ -59,7 +59,7 @@ export interface BadgeProps {
   className?: string;
 }
 
-/** The status chip: reads state, not action (interactive pills stay in the
+/** Status label pill: reads state, not action (interactive pills stay in the
  *  Button / CHIP_* families). Tone × variant × size over fragments.ts. */
 export function Badge({
   tone = "neutral",
@@ -73,6 +73,7 @@ export function Badge({
     <span
       className={cn(
         BADGE,
+        "transition-colors dur-fast ease-standard",
         size === "xs" && "min-h-5 gap-0.5 px-1.5 py-0 leading-4",
         mono && "font-mono",
         TONES[variant][tone],

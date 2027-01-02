@@ -222,7 +222,10 @@ export function OverviewCard({ host, state, sourceMeta = [], onCite, q, brand, r
               ) : null}
               <ChevronDown
                 aria-hidden="true"
-                className={cn("size-3.5 shrink-0 transition-transform dur-base", thinkOpen && "rotate-180")}
+                className={cn(
+                  "size-3.5 shrink-0 transition-transform dur-base ease-standard",
+                  thinkOpen && "rotate-180",
+                )}
               />
             </Button>
             <Collapse className={thinkOpen ? "mt-1" : ""} open={thinkOpen}>

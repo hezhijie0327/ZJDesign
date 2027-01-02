@@ -6,7 +6,7 @@ import { Spinner } from "../../atoms/Spinner/Spinner.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { round1 } from "../../lib/format.ts";
 import { cn } from "../../styles/cn.ts";
-import { CHAT_STATUS_LENS } from "../../styles/fragments.ts";
+import { CHAT_STATUS_LENS, PRESS } from "../../styles/fragments.ts";
 
 export interface RunStatusStripProps {
   /** Localized phase label supplied by the host (for example "Thinking deeply") */
@@ -61,7 +61,7 @@ export function RunStatusStrip({
   const rootClassName = cn(
     CHAT_STATUS_LENS,
     "inline-flex max-w-full overflow-hidden",
-    onClick && "transition-colors dur-base hover:text-ink",
+    onClick && cn("hover:text-ink", PRESS),
     className,
   );
 

@@ -156,7 +156,7 @@ function DefaultResultsList({ results }: { results: readonly ChatToolResultItem[
         const key = `${r.n ?? index}-${r.title}`;
         return safeUrl ? (
           <BareLink
-            className={cn(cls, "transition-colors dur-fast hover:bg-surface-2/50 no-underline")}
+            className={cn(cls, "transition-colors dur-fast ease-standard hover:bg-surface-2/50 no-underline")}
             href={safeUrl}
             key={key}
             rel="noreferrer noopener"
@@ -355,13 +355,19 @@ export function ChatToolList({
       <Button
         aria-expanded={groupOpen}
         className={cn(
-          "group/tools flex w-full items-center gap-2 py-0.5 text-left text-control transition-colors dur-base",
+          "group/tools flex w-full items-center gap-2 py-0.5 text-left text-control transition-colors dur-fast ease-standard",
           variant === "card" ? "text-ink-2 hover:text-ink" : "text-ink-3 hover:text-ink",
         )}
         onClick={toggleGroup}
         variant="bare"
       >
-        <Wrench aria-hidden="true" className={cn("size-3.5 shrink-0", anyRunning ? "text-accent" : "text-ink-3")} />
+        <Wrench
+          aria-hidden="true"
+          className={cn(
+            "size-3.5 shrink-0 transition-colors dur-fast ease-standard",
+            anyRunning ? "text-accent" : "text-ink-3",
+          )}
+        />
         <span className="min-w-0 flex-1 truncate">{headerText}</span>
         {hasTotalMs ? (
           <span className="shrink-0 font-mono text-xs tabular-nums text-ink-3">{formatMs(totalMs)}</span>
@@ -386,7 +392,10 @@ export function ChatToolList({
         ) : null}
         <ChevronDown
           aria-hidden="true"
-          className={cn("size-3.5 shrink-0 text-ink-3 transition-transform dur-base", groupOpen && "rotate-180")}
+          className={cn(
+            "size-3.5 shrink-0 text-ink-3 transition-transform dur-base ease-standard",
+            groupOpen && "rotate-180",
+          )}
         />
       </Button>
       <Collapse className={groupOpen ? "mt-1" : ""} open={groupOpen} unmountAfterHide={false}>

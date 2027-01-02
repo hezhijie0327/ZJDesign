@@ -18,7 +18,7 @@ function ViewImageBody({ url, t }: { url: string; t: AiTranslate }) {
             {hostnameOf(url)}
           </span>
           <a
-            className="inline-flex shrink-0 items-center gap-1 text-xs text-ink-3 transition-colors dur-fast hover:text-accent"
+            className="inline-flex shrink-0 items-center gap-1 text-xs text-ink-3 transition-colors dur-fast ease-standard hover:text-accent"
             href={url}
             rel="noopener noreferrer"
             target="_blank"

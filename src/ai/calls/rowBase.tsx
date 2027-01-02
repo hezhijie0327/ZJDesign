@@ -11,7 +11,7 @@ import { useZjT } from "../../i18n/context.tsx";
 import { escapeHtml } from "../../lib/escapeHtml.ts";
 import { Markdown } from "../../markdown/Markdown.tsx";
 import { cn } from "../../styles/cn.ts";
-import { READ_PANE } from "../../styles/fragments.ts";
+import { PRESS, READ_PANE } from "../../styles/fragments.ts";
 import { markdownComponents } from "../render/markdownComponents.tsx";
 import type { AiSearchCall, AiSearchResultMore, AiSearchSource } from "../types.ts";
 
@@ -73,7 +73,10 @@ export function CallContent({ call }: { call: AiSearchCall }) {
         {call.url ? (
           <BareLink
             aria-label={t("open_source")}
-            className="grid size-7 shrink-0 place-items-center rounded-field bg-surface/90 text-ink-3 shadow-card transition-colors dur-fast hover:text-accent"
+            className={cn(
+              "grid size-7 shrink-0 place-items-center rounded-field bg-surface/90 text-ink-3 shadow-card hover:text-accent",
+              PRESS,
+            )}
             href={call.url}
             rel="noopener noreferrer"
             target="_blank"
@@ -124,10 +127,10 @@ export interface ResultCellViewProps {
  *  and optional registry `Citation` chip (card root is a `div`, never `<a>`). */
 export function ResultCellView({ title, summary, url, host, favicon, n }: ResultCellViewProps) {
   return (
-    <div className="flex h-full min-w-0 flex-col rounded-field border border-line bg-surface p-2.5 transition-colors dur-base hover:border-accent-strong/40">
+    <div className="flex h-full min-w-0 flex-col rounded-field border border-line bg-surface p-2.5 transition-colors dur-fast ease-standard hover:border-accent-strong/40">
       {url ? (
         <a
-          className="line-clamp-2 text-control font-medium leading-snug text-ink transition-colors dur-fast hover:text-accent"
+          className="line-clamp-2 text-control font-medium leading-snug text-ink transition-colors dur-fast ease-standard hover:text-accent"
           dir="auto"
           href={url}
           rel="noopener noreferrer"
@@ -155,7 +158,7 @@ export function ResultCellView({ title, summary, url, host, favicon, n }: Result
         {host ? (
           url ? (
             <a
-              className="min-w-0 truncate text-xs text-ink-3 transition-colors dur-fast hover:text-accent"
+              className="min-w-0 truncate text-xs text-ink-3 transition-colors dur-fast ease-standard hover:text-accent"
               href={url}
               rel="noopener noreferrer"
               target="_blank"

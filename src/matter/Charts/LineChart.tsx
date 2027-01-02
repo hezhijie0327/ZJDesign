@@ -83,19 +83,22 @@ export function LineChart({ series, labels, domain, className, label }: LineChar
             );
           })}
           {hover !== null && hover < points ? (
-            <g>
+            <g
+              className="transition-transform dur-fast ease-standard"
+              style={{ transform: `translateX(${xPct(hover)}px)` }}
+            >
               <line
                 stroke="var(--ink-3)"
                 strokeWidth="0.5"
                 vectorEffect="non-scaling-stroke"
-                x1={xPct(hover)}
-                x2={xPct(hover)}
+                x1={0}
+                x2={0}
                 y1="2"
                 y2="98"
               />
               {series.map((s, si) => (
                 <circle
-                  cx={xPct(hover)}
+                  cx={0}
                   cy={scale.yPct(s.values[hover] ?? 0)}
                   fill={CHART_SERIES[si % CHART_SERIES.length]}
                   key={s.name}
@@ -110,7 +113,7 @@ export function LineChart({ series, labels, domain, className, label }: LineChar
         </svg>
         {hover !== null && labels?.[hover] ? (
           <div
-            className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-md border border-line bg-surface px-2 py-1 shadow-pop"
+            className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-md border border-line bg-surface px-2 py-1 shadow-pop transition-[left] dur-fast ease-standard"
             style={{ left: `${xPct(hover)}%` }}
           >
             <p className="font-mono text-micro text-ink-3">{labels[hover]}</p>

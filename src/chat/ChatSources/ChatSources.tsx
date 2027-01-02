@@ -116,7 +116,7 @@ export function ChatSources({
       {compact ? null : (
         <ChevronDown
           aria-hidden="true"
-          className={cn("size-3 text-ink-3 transition-transform dur-base", open && "rotate-180")}
+          className={cn("size-3 text-ink-3 transition-transform dur-base ease-standard", open && "rotate-180")}
         />
       )}
     </Button>

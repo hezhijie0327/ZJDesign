@@ -45,7 +45,10 @@ function Bar({ pct, highlight = false }: { pct: number; highlight?: boolean }) {
   return (
     <Meter
       ariaLabel={`${pctOf(clamp01(pct))}`}
-      fillClassName={highlight ? "bg-accent-strong" : "bg-line"}
+      fillClassName={cn(
+        "transition-[transform,background-color] dur-base ease-standard",
+        highlight ? "bg-accent-strong" : "bg-line",
+      )}
       max={1}
       role="meter"
       trackClassName="h-1 w-14 shrink-0"
@@ -66,13 +69,22 @@ export interface ProbRowProps {
 export function ProbRow({ label, pct, highlight = false, leading }: ProbRowProps) {
   return (
     <div className="flex items-center gap-2 text-xs" title={label}>
-      <span className={cn("min-w-0 flex-1 truncate", highlight ? "font-medium text-accent" : "text-ink-2")} dir="auto">
+      <span
+        className={cn(
+          "min-w-0 flex-1 truncate transition-colors dur-fast ease-standard",
+          highlight ? "font-medium text-accent" : "text-ink-2",
+        )}
+        dir="auto"
+      >
         {leading}
         {label}
       </span>
       <Bar highlight={highlight} pct={pct} />
       <span
-        className={cn("w-9 shrink-0 text-end font-mono text-xs tabular-nums", highlight ? "text-accent" : "text-ink-3")}
+        className={cn(
+          "w-9 shrink-0 text-end font-mono text-xs tabular-nums transition-colors dur-fast ease-standard",
+          highlight ? "text-accent" : "text-ink-3",
+        )}
       >
         {pctOf(pct)}
       </span>
@@ -148,9 +160,15 @@ export function AnswerValue({ answer }: { answer: unknown }) {
               key={option}
               label={optionLabel(option, t)}
               leading={
-                isChosen ? (
-                  <Check aria-hidden="true" className="me-1 inline size-3 align-[-2px] text-accent" />
-                ) : undefined
+                <span className="relative me-1 inline-block size-3 align-[-2px]">
+                  <Check
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute inset-0 size-3 text-accent transition-[opacity,scale] dur-base ease-standard",
+                      isChosen ? "scale-100 opacity-100" : "scale-50 opacity-0",
+                    )}
+                  />
+                </span>
               }
               pct={Number(p) || 0}
             />

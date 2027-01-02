@@ -3,7 +3,7 @@
 import { Button } from "../../atoms/Button/Button.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
-import { CHIP_OUTLINE_SM, CHIP_OUTLINE_SM_IDLE } from "../../styles/fragments.ts";
+import { CHIP_OUTLINE_SM, CHIP_OUTLINE_SM_IDLE, PRESS } from "../../styles/fragments.ts";
 
 export interface CapMoreButtonProps {
   expanded: boolean;
@@ -31,7 +31,7 @@ export function CapMoreButton({ expanded, hidden, onToggle, labels, className, t
     <Button
       variant="bare"
       aria-expanded={expanded}
-      className={cn(CHIP_OUTLINE_SM, CHIP_OUTLINE_SM_IDLE, className)}
+      className={cn(CHIP_OUTLINE_SM, CHIP_OUTLINE_SM_IDLE, PRESS, className)}
       onClick={onToggle}
       title={title}
       type="button"

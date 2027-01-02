@@ -51,7 +51,7 @@ export function SideNav({ items, activeId, className, label, linkComponent }: Si
             <Link
               ariaCurrent={on ? "page" : undefined}
               className={cn(
-                "flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-control transition-colors",
+                "flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-control transition-colors dur-fast ease-standard",
                 on ? "bg-surface-2 font-medium text-accent" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
                 item.disabled && "pointer-events-none opacity-40",
               )}
@@ -68,7 +68,7 @@ export function SideNav({ items, activeId, className, label, linkComponent }: Si
             variant="bare"
             aria-current={on ? "true" : undefined}
             className={cn(
-              "flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-left text-control transition-colors",
+              "flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-left text-control transition-colors dur-fast ease-standard",
               on ? "bg-surface-2 font-medium text-accent" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
               item.disabled && "pointer-events-none opacity-40",
             )}

@@ -179,13 +179,15 @@ export function StockAnswer({
           <div className="flex items-center gap-2">
             <div className="group inline-flex items-center gap-1.5">
               <span className={cn("font-semibold tabular-nums text-ink", spec.hero)}>{d.price ?? "–"}</span>
-              <CopyButton
-                className={COPY_REVEAL}
-                feedback="toast"
-                size="sm"
-                toastText={t("copied")}
-                value={d.price === undefined || d.price === null ? "" : String(d.price)}
-              />
+              <span className={cn(COPY_REVEAL, "inline-flex shrink-0")}>
+                <CopyButton
+                  className="shrink-0"
+                  feedback="toast"
+                  size="sm"
+                  toastText={t("copied")}
+                  value={d.price === undefined || d.price === null ? "" : String(d.price)}
+                />
+              </span>
             </div>
             <span className="text-sm text-ink-3">{d.currency}</span>
           </div>
@@ -279,13 +281,13 @@ export function StockAnswer({
                 <>
                   <div
                     aria-hidden="true"
-                    className="absolute inset-y-0 border-s border-dashed border-ink-3/60"
+                    className="absolute inset-y-0 border-s border-dashed border-ink-3/60 transition-[left] dur-fast ease-standard"
                     style={{ left: `${scale.xPct(hover)}%` }}
                   />
                   <div
                     aria-hidden="true"
                     className={cn(
-                      "absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-line bg-surface",
+                      "absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-line bg-surface transition-[left,top] dur-fast ease-standard",
                       tone,
                     )}
                     style={{ left: `${scale.xPct(hover)}%`, top: `${scale.yPct(hoverClose)}%` }}
@@ -310,7 +312,10 @@ export function StockAnswer({
                 </>
               ) : null}
               {/* price tag: hovered close, else the last one */}
-              <div className="absolute end-0 -translate-y-1/2" style={{ top: `${scale.yPct(hoverClose ?? d.price)}%` }}>
+              <div
+                className="absolute end-0 -translate-y-1/2 transition-[top] dur-fast ease-standard"
+                style={{ top: `${scale.yPct(hoverClose ?? d.price)}%` }}
+              >
                 <span
                   className={cn(
                     "rounded border border-line bg-surface px-1 py-0.5 text-xs font-medium tabular-nums",

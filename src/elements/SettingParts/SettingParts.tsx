@@ -29,7 +29,7 @@ export interface SettingRowProps {
 export function SettingRow({ icon, title, description, children, stacked }: SettingRowProps) {
   if (stacked) {
     return (
-      <div className="px-5 py-5 transition-colors hover:bg-surface-2/40 sm:px-6">
+      <div className="px-5 py-5 transition-colors dur-fast ease-standard hover:bg-surface-2/40 sm:px-6">
         <div className="flex items-center gap-4">
           <IconTile>{icon}</IconTile>
           <div className="min-w-0">
@@ -42,7 +42,7 @@ export function SettingRow({ icon, title, description, children, stacked }: Sett
     );
   }
   return (
-    <div className="flex flex-col gap-3 px-5 py-5 transition-colors hover:bg-surface-2/40 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-6">
+    <div className="flex flex-col gap-3 px-5 py-5 transition-colors dur-fast ease-standard hover:bg-surface-2/40 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-6">
       <div className="flex min-w-0 items-center gap-4">
         <IconTile>{icon}</IconTile>
         <div className="min-w-0">

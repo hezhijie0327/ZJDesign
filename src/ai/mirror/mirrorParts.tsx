@@ -397,7 +397,7 @@ export function PageTabs({ tabs, compact = false, onPick, onClose, className }: 
       {tabs.map((tab) => (
         <div
           className={cn(
-            "group/tab flex h-7 min-w-0 shrink-0 items-center rounded-md text-control transition-colors dur-fast",
+            "group/tab flex h-7 min-w-0 shrink-0 items-center rounded-md text-control transition-colors dur-fast ease-standard",
             compact ? "max-w-40" : "max-w-56",
             tab.active
               ? "bg-surface font-medium text-ink ring-1 ring-line/80"
@@ -414,23 +414,33 @@ export function PageTabs({ tabs, compact = false, onPick, onClose, className }: 
             title={tab.title || tab.url}
             variant="bare"
           >
-            <Globe aria-hidden="true" className={cn("size-3 shrink-0", tab.active ? "text-accent" : "text-ink-3")} />
+            <Globe
+              aria-hidden="true"
+              className={cn(
+                "size-3 shrink-0 transition-colors dur-fast ease-standard",
+                tab.active ? "text-accent" : "text-ink-3",
+              )}
+            />
             <span className="truncate">{pageTabLabel(tab)}</span>
           </Button>
-          <IconButton
+          <span
             className={cn(
-              "me-1 shrink-0 rounded-md hover:bg-danger-soft hover:text-danger",
+              "me-1 flex shrink-0 items-center rounded-md transition-opacity dur-fast ease-standard",
               tab.active
                 ? "opacity-100"
                 : "pointer-events-none opacity-0 group-hover/tab:pointer-events-auto group-hover/tab:opacity-100 group-focus-within/tab:pointer-events-auto group-focus-within/tab:opacity-100 [@media(pointer:coarse)]:pointer-events-auto [@media(pointer:coarse)]:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100",
             )}
-            label={t("ai_browser_tab_close")}
-            onClick={() => onClose(tab.index)}
-            size="xs"
-            variant="bare"
           >
-            <X aria-hidden="true" className="size-3" />
-          </IconButton>
+            <IconButton
+              className="rounded-md hover:bg-danger-soft hover:text-danger"
+              label={t("ai_browser_tab_close")}
+              onClick={() => onClose(tab.index)}
+              size="xs"
+              variant="bare"
+            >
+              <X aria-hidden="true" className="size-3" />
+            </IconButton>
+          </span>
         </div>
       ))}
     </div>

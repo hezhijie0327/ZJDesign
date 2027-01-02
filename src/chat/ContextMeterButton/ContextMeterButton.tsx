@@ -67,7 +67,8 @@ export function ContextMeterButton({
       <Popover
         align="end"
         anchorRef={anchorRef}
-        className={cn("max-h-[min(72vh,30rem)] w-84 max-w-[calc(100vw-2rem)] p-3", popoverClassName)}
+        className={cn("w-84 max-w-[calc(100vw-2rem)] p-3", popoverClassName)}
+        style={{ maxHeight: "min(72vh, 30rem)" }}
         onClose={() => setOpen(false)}
         open={open}
         role="dialog"

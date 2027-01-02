@@ -117,16 +117,20 @@ export function PromptStarters({
     }
 
     return (
-      <div className={cn("flex flex-col gap-2", className)}>
-        {heading ? <h2 className="text-xs font-medium text-ink-3">{heading}</h2> : null}
-        <FollowUp className="gap-1.5" disabled={disabled} onPick={handlePick} questions={questions} variant="chips" />
-      </div>
+      <FollowUp
+        className={className}
+        disabled={disabled}
+        onPick={handlePick}
+        questions={questions}
+        title={heading}
+        variant="chips"
+      />
     );
   }
 
   return (
     <div className={cn("flex flex-col gap-3", className)}>
-      {heading ? <h2 className="text-sm font-medium text-ink-2">{heading}</h2> : null}
+      {heading ? <h2 className="text-sm font-semibold text-ink">{heading}</h2> : null}
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         {items.map((raw, index) => (
           <StarterCard

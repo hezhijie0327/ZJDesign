@@ -38,13 +38,15 @@ function GalleryTile({
         title={item.title || undefined}
         variant="bare"
       >
-        <Image
-          alt={item.title || label}
-          className="size-full"
-          fallbackClassName="size-full bg-surface-2"
-          referrerPolicy="no-referrer"
-          src={item.url}
-        />
+        <span className="block size-full transition-transform dur-slow ease-enter group-hover:scale-[1.04]">
+          <Image
+            alt={item.title || label}
+            className="size-full"
+            fallbackClassName="size-full bg-surface-2"
+            referrerPolicy="no-referrer"
+            src={item.url}
+          />
+        </span>
       </Button>
       <Citation
         className="absolute bottom-1.5 end-1.5"

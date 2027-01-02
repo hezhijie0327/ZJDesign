@@ -29,7 +29,10 @@ function parseLines(text: string): RecallLine[] {
     });
 }
 
-const ROW_CARD = cn(SURFACE_CELL, "flex min-w-0 items-center gap-2.5 px-3 py-2 transition-colors dur-base");
+const ROW_CARD = cn(
+  SURFACE_CELL,
+  "flex min-w-0 items-center gap-2.5 px-3 py-2 transition-colors dur-fast ease-standard",
+);
 
 /** The recall_history view: recalled pages as archive rows (`SURFACE_CELL`)
  *  with `SourceFavicon` (`address` from URL when wire favicon absent). */
@@ -67,7 +70,7 @@ export const recallHistoryView: ToolView = {
             >
               <SourceFavicon host={resultHost(entry.url, undefined, true)} src="" />
               <span
-                className="min-w-0 flex-1 truncate text-control font-medium text-ink group-hover:text-accent"
+                className="min-w-0 flex-1 truncate text-control font-medium text-ink transition-colors dur-fast ease-standard group-hover:text-accent"
                 dir="auto"
               >
                 {entry.title}
@@ -77,7 +80,7 @@ export const recallHistoryView: ToolView = {
               </span>
               <ExternalLink
                 aria-hidden="true"
-                className="size-3.5 shrink-0 text-ink-3 transition-colors group-hover:text-accent"
+                className="size-3.5 shrink-0 text-ink-3 transition-colors dur-fast ease-standard group-hover:text-accent"
               />
             </a>
           ) : (

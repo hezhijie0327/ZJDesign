@@ -259,7 +259,7 @@ export function TranslationsAnswer({
             {t("definitions")}
             <ChevronDown
               aria-hidden="true"
-              className={cn("size-3.5 transition-transform dur-base", defsOpen && "rotate-180")}
+              className={cn("size-3.5 transition-transform dur-base ease-standard", defsOpen && "rotate-180")}
             />
           </Button>
         ) : null}

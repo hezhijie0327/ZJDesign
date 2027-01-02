@@ -34,7 +34,10 @@ export function GroupHeader({
         <span className="font-normal text-ink-3">{count}</span>
         <ChevronDown
           aria-hidden="true"
-          className={cn("size-3.5 shrink-0 text-ink-3 transition-transform dur-base", collapsed && "rotate-180")}
+          className={cn(
+            "size-3.5 shrink-0 text-ink-3 transition-transform dur-base ease-standard",
+            collapsed && "rotate-180",
+          )}
         />
       </Button>
     </h2>

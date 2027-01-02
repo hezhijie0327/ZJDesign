@@ -1,11 +1,12 @@
 import { Check, ChevronRight } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, type RefObject, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject, useId, useRef, useState } from "react";
 
 import { Button } from "../../atoms/Button/Button.tsx";
 import { Divider } from "../../atoms/Divider/Divider.tsx";
 import { Collapse } from "../../elements/Collapse/Collapse.tsx";
 import { useOverlayPanel } from "../../elements/Drawer/overlayPanel.ts";
 import { Popover } from "../../elements/Popover/Popover.tsx";
+import { useLiquidSwitchThumb } from "../../elements/Switch/useLiquidSwitchThumb.ts";
 import { cn } from "../../styles/cn.ts";
 import { MENU_ROW, SWITCH_THUMB, SWITCH_TRACK } from "../../styles/fragments.ts";
 
@@ -86,6 +87,34 @@ function depthIndent(depth: number): string | undefined {
   return undefined;
 }
 
+/** Decorative switch visual for menuitemcheckbox rows (never a nested button
+ *  or role="switch"); shares Switch track/thumb skins + liquid deformation. */
+function MenuSwitchVisual({ checked, disabled }: { checked: boolean; disabled?: boolean }) {
+  const thumbRef = useRef<HTMLSpanElement | null>(null);
+  useLiquidSwitchThumb(thumbRef, checked);
+  return (
+    <span
+      aria-hidden="true"
+      data-checked={checked ? "true" : "false"}
+      style={{ "--stamp-sheen": "0" } as CSSProperties}
+      className={cn(
+        SWITCH_TRACK,
+        "switch-track pointer-events-none transition-[background-color,border-color,color,box-shadow] dur-base ease-standard",
+        checked
+          ? "ink-stamp bg-accent-strong shadow-card"
+          : "bg-surface-2 shadow-keycap-held ring-1 ring-inset ring-line",
+        disabled && "opacity-70",
+      )}
+    >
+      <span
+        ref={thumbRef}
+        data-switch-thumb=""
+        className={cn(SWITCH_THUMB, "switch-knob", checked ? "translate-x-5 rtl:-translate-x-5" : "translate-x-0")}
+      />
+    </span>
+  );
+}
+
 function MenuItemRow({
   item,
   depth,
@@ -98,6 +127,7 @@ function MenuItemRow({
   onSelect: (item: ChatMenuItem) => void;
 }) {
   const [subOpen, setSubOpen] = useState(false);
+  const subId = useId();
   const indent = depthIndent(depth);
 
   if (item.type === "divider") {
@@ -125,16 +155,7 @@ function MenuItemRow({
           ) : null}
           <span className="truncate">{item.labelNode ?? item.label}</span>
         </span>
-        <span
-          aria-hidden="true"
-          className={cn(
-            SWITCH_TRACK,
-            "pointer-events-none",
-            item.checked ? "bg-accent-strong shadow-card" : "bg-surface-2 ring-1 ring-inset ring-line",
-          )}
-        >
-          <span className={cn(SWITCH_THUMB, item.checked ? "translate-x-5 rtl:-translate-x-5" : "translate-x-0")} />
-        </span>
+        <MenuSwitchVisual checked={Boolean(item.checked)} disabled={item.disabled} />
       </Button>
     );
   }
@@ -145,8 +166,8 @@ function MenuItemRow({
     return (
       <div className="flex flex-col gap-0.5" role="none">
         <Button
+          aria-controls={subId}
           aria-expanded={subOpen}
-          aria-haspopup="menu"
           aria-label={item.label}
           className={cn(MENU_ROW, indent, item.danger && "text-danger hover:bg-danger-soft")}
           disabled={item.disabled}
@@ -166,8 +187,8 @@ function MenuItemRow({
             className={cn("size-3 shrink-0 text-ink-3 transition-transform dur-base", subOpen && "rotate-90")}
           />
         </Button>
-        <Collapse open={subOpen} unmountAfterHide={false}>
-          <div className="flex flex-col gap-0.5" role="menu">
+        <Collapse id={subId} role="group" open={subOpen} unmountAfterHide={false}>
+          <div className="flex flex-col gap-0.5">
             {subItems.map((sub) => (
               <MenuItemRow
                 depth={depth + 1}
@@ -272,7 +293,9 @@ export function ChatMenu({
       anchorRef={anchorRef}
       className={cn("w-60 p-1.5", className)}
       container={container ?? overlayPanel ?? undefined}
+      focusOnOpen
       onClose={onClose}
+      onKeyDown={handleMenuKeyDown}
       open={open}
       side={side}
     >

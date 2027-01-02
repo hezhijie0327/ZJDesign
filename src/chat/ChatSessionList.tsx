@@ -147,9 +147,9 @@ export function ChatSessionList({
                   return (
                     <li
                       className={cn(
-                        "group flex min-w-0 items-center gap-0.5 rounded-field transition-colors dur-base",
+                        "group flex min-w-0 items-center gap-0.5 rounded-field px-1.5 py-1 transition-colors dur-base",
                         editing
-                          ? "bg-surface-2/70 px-1.5 py-1 ring-1 ring-inset ring-line"
+                          ? "bg-surface-2/70 ring-1 ring-inset ring-line"
                           : active
                             ? "bg-accent-soft"
                             : "hover:bg-surface-2",
@@ -159,6 +159,7 @@ export function ChatSessionList({
                       {editing ? (
                         <div className="flex w-full min-w-0 items-center gap-1">
                           <div
+                            data-zjs-escape-local=""
                             className={cn(
                               INPUT,
                               INPUT_FOCUS_WITHIN,
@@ -209,7 +210,7 @@ export function ChatSessionList({
                           <Button
                             aria-current={active ? "true" : undefined}
                             className={cn(
-                              "flex min-w-0 flex-1 items-center gap-1.5 rounded-field px-2.5 py-2 text-left text-control transition-colors dur-base",
+                              "flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-field px-2 py-0 text-left text-control transition-colors dur-base",
                               active ? "font-medium text-accent" : "text-ink-2 hover:text-ink",
                             )}
                             onClick={() => onSelect(item.id)}

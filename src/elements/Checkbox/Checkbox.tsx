@@ -14,9 +14,10 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
 }
 
 /** Paper checkbox: a square ink-outlined box whose checked state fills with
- *  the accent gold and draws the tick (stroke-dashoffset animation — the
- *  physical "pen stroke" feel). The native input stays visually hidden and
- *  carries all semantics; focus/keyboard work unchanged. */
+ *  the accent gold while the SVG crossfades opacity and switches tick/dash `d`
+ *  geometry immediately per family doc (no stroke-dashoffset draw animation).
+ *  The native input stays visually hidden and carries all semantics;
+ *  focus/keyboard work unchanged. */
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
   { checked, defaultChecked, onCheckedChange, children, className, disabled, indeterminate, ...rest },
   ref,
@@ -40,7 +41,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
     <span
       aria-hidden="true"
       className={cn(
-        "relative inline-grid size-4.5 shrink-0 place-items-center rounded-sm border transition-colors dur-base ease-standard",
+        "relative inline-grid size-4.5 shrink-0 place-items-center rounded-sm border transition-[background-color,border-color,scale] dur-base ease-standard peer-active:scale-95",
         on || indeterminate ? "border-accent-strong bg-accent-strong" : "border-ink-3/50 bg-surface",
         "peer-focus-visible:ring-2 peer-focus-visible:ring-accent/25",
         disabled && "opacity-50",

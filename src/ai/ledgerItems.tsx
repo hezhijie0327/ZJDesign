@@ -92,7 +92,13 @@ export function FactListItem({ fact, density = "rail", onCiteN }: FactListItemPr
   const t = useZjT();
   const rail = density === "rail";
   return (
-    <li className={cn(SURFACE_CELL, "transition-colors dur-fast", rail ? "py-1.5 ps-2.5 pe-2.5" : "px-3 py-2.5")}>
+    <li
+      className={cn(
+        SURFACE_CELL,
+        "transition-colors dur-fast ease-standard",
+        rail ? "py-1.5 ps-2.5 pe-2.5" : "px-3 py-2.5",
+      )}
+    >
       <InlineCiteText
         className={cn(
           rail ? "text-xs leading-5" : "text-control leading-relaxed",

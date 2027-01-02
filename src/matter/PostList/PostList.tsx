@@ -62,7 +62,7 @@ export function PostList({ items, hrefBase = "/blogs/", hrefFor, linkComponent, 
             <div className="relative">
               <Link className="block" href={hrefOf(item)}>
                 <div className="flex items-baseline justify-between gap-4">
-                  <h2 className="font-serif text-xl font-semibold leading-snug text-ink transition-colors group-hover:text-accent sm:text-2xl">
+                  <h2 className="font-serif text-xl font-semibold leading-snug text-ink transition-colors dur-fast ease-standard group-hover:text-accent sm:text-2xl">
                     {item.title}
                     {item.locked && (
                       <>
@@ -82,7 +82,7 @@ export function PostList({ items, hrefBase = "/blogs/", hrefFor, linkComponent, 
                   </h2>
                   <ArrowUpRight
                     aria-hidden="true"
-                    className="size-5 shrink-0 text-ink-3 transition-[transform,color] dur-base group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+                    className="size-5 shrink-0 text-ink-3 transition-[transform,translate,color] dur-base ease-standard group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
                   />
                 </div>
 

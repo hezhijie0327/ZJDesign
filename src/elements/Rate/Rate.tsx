@@ -93,7 +93,11 @@ export function Rate({
       {Array.from({ length: count }, (_, i) => i + 1).map((n) => (
         <span
           aria-hidden="true"
-          className={cn("inline-flex transition-colors dur-base", !readOnly && "cursor-pointer")}
+          className={cn(
+            "inline-flex transition-transform dur-base ease-spring",
+            !readOnly && "cursor-pointer",
+            !readOnly && n === hover && "scale-110",
+          )}
           key={n}
           onClick={() => {
             if (readOnly) return;
@@ -105,7 +109,7 @@ export function Rate({
         >
           <Star
             className={cn(
-              "size-4 transition-colors dur-base",
+              "size-4 transition-colors dur-base ease-standard",
               n <= shown ? "fill-current text-accent" : "fill-transparent text-ink-3",
             )}
           />

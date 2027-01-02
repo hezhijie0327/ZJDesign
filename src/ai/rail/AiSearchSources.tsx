@@ -231,7 +231,8 @@ export function AiSearchSources({
 /** Streaming placeholder: four source-card ghosts on the compact `DefaultCard`
     tracks (`@container mb-5` section, `RunHeader` + count slot, 24px filter-chip
     row, `mt-2.5 gap-3 px-1` CapList rhythm, natural-height `p-3` `CARD_FLAT` card
-    shells with URL / title / 2-line snippet / 20px engines pill bars — no `min-h` floor). */
+    shells with URL / title / `3.25em` 2-line snippet + fixed 24px `Snippet chipToggle`
+    slot / 20px engines pill bars — matching real card heights without `min-h` floors). */
 export function AiSearchSourcesSkeleton() {
   const t = asAiTranslate(useZjT());
   return (
@@ -250,8 +251,10 @@ export function AiSearchSourcesSkeleton() {
               <Skeleton className="size-4 shrink-0 rounded" />
             </div>
             <Skeleton className="mt-1 h-6 w-3/4 rounded" />
-            <Skeleton className="mt-1.5 h-5.5 w-full rounded" />
-            <Skeleton className="mt-1 h-5.5 w-5/6 rounded" />
+            <Skeleton className="mt-1.5 h-[3.25em] w-full rounded text-sm" />
+            <div className="mt-0.5 flex h-6 items-center">
+              <Skeleton className="h-5 w-14 rounded-full" />
+            </div>
             <div className="mt-1.5 flex h-5 items-center gap-2">
               <Skeleton className="h-5 w-12 rounded-full" />
               <Skeleton className="h-5 w-20 rounded-full" />

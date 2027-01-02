@@ -156,12 +156,13 @@ describe("ChatMenu single-control Switch rows and keyboard navigation", () => {
     expect(screen.getByRole("menu", { name: "Tool switches" })).not.toBeNull();
     expect(screen.getByRole("menuitemcheckbox").getAttribute("aria-checked")).toBe("true");
 
-    // Roving Arrow navigation focuses the next menuitem without scrolling page.
+    // APG menu focus on open lands on first item; ArrowDown/ArrowUp walk enabled items without scrolling page.
     const menu = screen.getByRole("menu", { name: "Tool switches" });
-    fireEvent.keyDown(menu, { key: "ArrowDown" });
     expect(document.activeElement?.getAttribute("role")).toBe("menuitemcheckbox");
-    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    fireEvent.keyDown(document.activeElement ?? menu, { key: "ArrowDown" });
     expect(document.activeElement?.getAttribute("role")).toBe("menuitem");
+    fireEvent.keyDown(document.activeElement ?? menu, { key: "ArrowUp" });
+    expect(document.activeElement?.getAttribute("role")).toBe("menuitemcheckbox");
   });
 });
 

@@ -169,8 +169,8 @@ export function TileCell({
   return (
     <article
       className={cn(
-        "group -m-2 flex flex-col rounded-card p-2",
-        selected === hotkeyIndex ? "bg-surface ring-1 ring-accent-strong" : "",
+        "group -m-2 flex flex-col rounded-card bg-transparent p-2 ring-1 ring-accent-strong/0 transition-[background-color,box-shadow] dur-fast ease-standard",
+        selected === hotkeyIndex && "bg-surface ring-accent-strong",
         className,
       )}
       data-hotkey-index={hotkeyIndex}
@@ -193,7 +193,7 @@ export function TileTitle({
   return (
     <h2 className={cn("line-clamp-2 font-sans text-base font-medium leading-snug", className)}>
       <ResultLink
-        className="text-ink decoration-accent/50 underline-offset-2 hover:text-accent hover:underline"
+        className="text-ink decoration-accent/50 underline-offset-2 transition-colors dur-fast ease-standard hover:text-accent hover:underline"
         globals={globals}
         result={result}
       >

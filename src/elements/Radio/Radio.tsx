@@ -24,7 +24,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
     <span
       aria-hidden="true"
       className={cn(
-        "relative inline-grid size-4.5 shrink-0 place-items-center rounded-full border transition-colors dur-base ease-standard",
+        "relative inline-grid size-4.5 shrink-0 place-items-center rounded-full border transition-[background-color,border-color,scale] dur-base ease-standard peer-active:scale-95",
         resolvedChecked ? "border-accent-strong bg-surface" : "border-ink-3/50 bg-surface",
         "peer-focus-visible:ring-2 peer-focus-visible:ring-accent/25",
         disabled && "opacity-50",

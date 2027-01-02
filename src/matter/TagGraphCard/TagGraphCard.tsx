@@ -765,7 +765,7 @@ export function TagGraphCard({
         >
           <ChevronDown
             aria-hidden="true"
-            className={cn("size-4 transition-transform dur-base", !collapsed && "rotate-180")}
+            className={cn("size-4 transition-transform dur-base ease-standard", !collapsed && "rotate-180")}
           />
         </IconButton>
       </div>

@@ -129,7 +129,7 @@ export function ProjectCard({
             <Heading
               className={cn(
                 CARD_TITLE,
-                "min-w-0 break-words leading-snug transition-colors group-hover:text-accent",
+                "min-w-0 break-words leading-snug transition-colors dur-fast ease-standard group-hover:text-accent",
                 compact && "text-base",
               )}
             >
@@ -137,7 +137,7 @@ export function ProjectCard({
             </Heading>
             <LinkGlyph
               aria-hidden="true"
-              className="mt-1 size-4 shrink-0 text-ink-3 transition-colors group-hover:text-accent"
+              className="mt-1 size-4 shrink-0 text-ink-3 transition-[color,transform,translate] dur-base ease-standard group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
             />
           </div>
           {description && (

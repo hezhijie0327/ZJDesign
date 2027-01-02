@@ -50,31 +50,72 @@ function PlanStatusIcon({
           : status === "missed"
             ? "bg-warning-soft text-warning"
             : "bg-surface-2 text-ink-3";
+    const showNumber = status !== "done" && status !== "missed";
     return (
       <span
-        className={cn("grid size-6 shrink-0 place-items-center rounded-full font-mono text-xs font-medium", discClass)}
-      >
-        {status === "done" ? (
-          <Check aria-hidden="true" className="size-3.5" />
-        ) : status === "missed" ? (
-          <CircleAlert aria-hidden="true" className="size-3.5" />
-        ) : (
-          index + 1
+        className={cn(
+          "relative grid size-6 shrink-0 place-items-center rounded-full font-mono text-xs font-medium transition-[background-color,border-color,color] dur-base ease-standard",
+          discClass,
         )}
+      >
+        <span
+          className={cn(
+            "col-start-1 row-start-1 transition-[opacity,scale] dur-base ease-standard",
+            showNumber ? "scale-100 opacity-100" : "scale-75 opacity-0",
+          )}
+        >
+          {index + 1}
+        </span>
+        <Check
+          aria-hidden="true"
+          className={cn(
+            "absolute inset-0 m-auto size-3.5 transition-[opacity,scale] dur-base ease-standard",
+            status === "done" ? "scale-100 opacity-100" : "scale-50 opacity-0",
+          )}
+        />
+        <CircleAlert
+          aria-hidden="true"
+          className={cn(
+            "absolute inset-0 m-auto size-3.5 transition-[opacity,scale] dur-base ease-standard",
+            status === "missed" ? "scale-100 opacity-100" : "scale-50 opacity-0",
+          )}
+        />
       </span>
     );
   }
+  const isPending = status !== "done" && status !== "active" && status !== "missed";
   return (
-    <span className="mt-0.5 flex shrink-0 items-center justify-center">
-      {status === "done" ? (
-        <Check aria-hidden="true" className="size-3.5 text-ok" />
-      ) : status === "active" ? (
-        <PingDot live={live} />
-      ) : status === "missed" ? (
-        <CircleAlert aria-hidden="true" className="size-3.5 text-warning" />
-      ) : (
+    <span className="relative mt-0.5 grid size-3.5 shrink-0 place-items-center">
+      <Check
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-0 m-auto size-3.5 text-ok transition-[opacity,scale] dur-base ease-standard",
+          status === "done" ? "scale-100 opacity-100" : "scale-50 opacity-0",
+        )}
+      />
+      <CircleAlert
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-0 m-auto size-3.5 text-warning transition-[opacity,scale] dur-base ease-standard",
+          status === "missed" ? "scale-100 opacity-100" : "scale-50 opacity-0",
+        )}
+      />
+      <span
+        className={cn(
+          "absolute inset-0 grid place-items-center transition-opacity dur-fast ease-standard",
+          status === "active" ? "opacity-100" : "opacity-0",
+        )}
+      >
+        <PingDot live={live && status === "active"} />
+      </span>
+      <span
+        className={cn(
+          "absolute inset-0 grid place-items-center transition-opacity dur-fast ease-standard",
+          isPending ? "opacity-100" : "opacity-0",
+        )}
+      >
         <PingDot state="pending" />
-      )}
+      </span>
     </span>
   );
 }
@@ -178,7 +219,7 @@ function PlanRow({
           <div className="flex items-start justify-between gap-2 pt-0.5">
             <p
               className={cn(
-                "min-w-0 flex-1 break-words text-control leading-5",
+                "min-w-0 flex-1 break-words text-control leading-5 transition-colors dur-fast ease-standard",
                 status === "done" || status === "missed"
                   ? "text-ink-3"
                   : status === "active"
@@ -201,13 +242,13 @@ function PlanRow({
   }
 
   return (
-    <li className={cn(SURFACE_CELL, "px-2.5 py-1.5 transition-colors dur-fast")}>
+    <li className={cn(SURFACE_CELL, "px-2.5 py-1.5 transition-colors dur-fast ease-standard")}>
       <div className="flex items-start gap-2 text-xs">
         <span className="sr-only">{statusLabel}</span>
         <PlanStatusIcon density="rail" index={index} live={live} status={status} />
         <p
           className={cn(
-            "min-w-0 flex-1 break-words text-xs leading-5",
+            "min-w-0 flex-1 break-words text-xs leading-5 transition-colors dur-fast ease-standard",
             status === "done" || status === "missed"
               ? "text-ink-3"
               : status === "active"
@@ -236,7 +277,7 @@ function PlanRow({
             {t(sourceCount === 1 ? "ai_task_source_one" : "ai_task_sources", { n: String(sourceCount) })}
             <ChevronDown
               aria-hidden="true"
-              className={cn("size-3 transition-transform dur-fast", sourcesOpen && "rotate-180")}
+              className={cn("size-3 transition-transform dur-fast ease-standard", sourcesOpen && "rotate-180")}
             />
           </Button>
         ) : null}

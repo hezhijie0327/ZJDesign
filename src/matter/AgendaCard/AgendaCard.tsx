@@ -32,13 +32,22 @@ export function AgendaCard({ title, slots, className }: AgendaCardProps) {
       <ul className="divide-y divide-line/60">
         {slots.map((slot, i) => (
           <li
-            className={cn("flex gap-4 px-5 py-3 transition-colors", slot.active && "relative bg-accent-soft")}
+            className={cn(
+              "relative flex gap-4 px-5 py-3 transition-colors dur-base ease-standard",
+              slot.active && "bg-accent-soft",
+            )}
             key={i}
           >
-            {slot.active ? <span aria-hidden="true" className="absolute inset-y-0 start-0 w-0.5 bg-accent" /> : null}
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute inset-y-0 start-0 w-0.5 origin-center bg-accent transition-[scale,opacity] dur-base ease-standard",
+                slot.active ? "scale-y-100 opacity-100" : "scale-y-0 opacity-0",
+              )}
+            />
             <span
               className={cn(
-                "w-12 shrink-0 pt-0.5 font-mono text-xs tabular-nums",
+                "w-12 shrink-0 pt-0.5 font-mono text-xs tabular-nums transition-colors dur-base ease-standard",
                 slot.active ? "font-medium text-accent" : "text-ink-3",
               )}
             >
@@ -47,7 +56,7 @@ export function AgendaCard({ title, slots, className }: AgendaCardProps) {
             <div className="min-w-0 flex-1">
               <p
                 className={cn(
-                  "text-sm font-medium",
+                  "text-sm font-medium transition-colors dur-base ease-standard",
                   slot.active ? "text-accent" : slot.past ? "text-ink-3" : "text-ink",
                 )}
               >

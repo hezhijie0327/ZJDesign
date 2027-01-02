@@ -82,7 +82,10 @@ export function ChatTodoProgress({
         </Badge>
         <ChevronDown
           aria-hidden="true"
-          className={cn("size-3.5 shrink-0 text-ink-3 transition-transform dur-base", isOpen && "rotate-180")}
+          className={cn(
+            "size-3.5 shrink-0 text-ink-3 transition-transform dur-base ease-standard",
+            isOpen && "rotate-180",
+          )}
         />
       </Button>
       <Collapse open={isOpen}>
@@ -93,16 +96,32 @@ export function ChatTodoProgress({
                 className="flex items-center gap-2 border-b border-dashed border-line/60 py-1.5 text-xs last:border-b-0"
                 key={item.id ?? `${item.text}-${index}`}
               >
-                {item.status === "completed" ? (
-                  <CircleCheck aria-hidden="true" className="size-3.5 shrink-0 text-ok" />
-                ) : item.status === "processing" ? (
-                  <CircleArrowRight aria-hidden="true" className="size-3.5 shrink-0 text-accent" />
-                ) : (
-                  <Circle aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
-                )}
+                <span className="relative block size-3.5 shrink-0">
+                  <CircleCheck
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute inset-0 size-3.5 text-ok transition-[opacity,scale] dur-base ease-standard",
+                      item.status === "completed" ? "scale-100 opacity-100" : "scale-50 opacity-0",
+                    )}
+                  />
+                  <CircleArrowRight
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute inset-0 size-3.5 text-accent transition-[opacity,scale] dur-base ease-standard",
+                      item.status === "processing" ? "scale-100 opacity-100" : "scale-50 opacity-0",
+                    )}
+                  />
+                  <Circle
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute inset-0 size-3.5 text-ink-3 transition-[opacity,scale] dur-base ease-standard",
+                      item.status === "todo" ? "scale-100 opacity-100" : "scale-50 opacity-0",
+                    )}
+                  />
+                </span>
                 <span
                   className={cn(
-                    "min-w-0 flex-1",
+                    "min-w-0 flex-1 transition-colors dur-base ease-standard",
                     item.status === "completed" ? "text-ink-3 line-through" : "text-ink-2",
                   )}
                 >

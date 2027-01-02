@@ -10,7 +10,10 @@ import { cn } from "../styles/cn.ts";
 export function ResultRow({ index, selected, children }: { index: number; selected: boolean; children: ReactNode }) {
   return (
     <div
-      className={cn("rounded-card", selected ? "bg-surface ring-1 ring-accent-strong" : "")}
+      className={cn(
+        "rounded-card bg-transparent ring-1 ring-accent-strong/0 transition-[background-color,box-shadow] dur-fast ease-standard",
+        selected && "bg-surface ring-accent-strong",
+      )}
       data-hotkey-index={index}
     >
       {children}

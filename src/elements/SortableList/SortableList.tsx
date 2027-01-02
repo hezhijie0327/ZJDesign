@@ -60,7 +60,10 @@ export function SortableList({ items, onOrderChange, className, labels }: Sortab
     <div className={cn(CARD_FLAT, DIVIDE_LIST, className)}>
       {order.map((item, index) => (
         <div
-          className={cn("flex items-center gap-3 px-4 py-3 transition-opacity", dragging === item.id && "opacity-40")}
+          className={cn(
+            "flex items-center gap-3 px-4 py-3 transition-opacity dur-base ease-standard",
+            dragging === item.id && "opacity-40",
+          )}
           key={item.id}
           onDragOver={(event) => {
             event.preventDefault();

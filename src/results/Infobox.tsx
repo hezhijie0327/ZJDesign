@@ -34,7 +34,7 @@ export function InfoboxImage({ src, title }: { src: string; title: string }) {
       >
         <Image
           alt={title}
-          className="aspect-phi w-32 shrink-0 rounded-field border border-line bg-surface-2 object-cover transition-colors dur-fast hover:border-ink-3 sm:w-36 2xl:w-40"
+          className="aspect-phi w-32 shrink-0 rounded-field border border-line bg-surface-2 object-cover transition-colors dur-fast ease-standard hover:border-ink-3 sm:w-36 2xl:w-40"
           fallback={<ImageOff aria-hidden="true" className="size-6 text-ink-3" />}
           fallbackClassName="aspect-phi w-32 shrink-0 rounded-field border border-line bg-surface-2 sm:w-36 2xl:w-40"
           src={src}
@@ -64,7 +64,7 @@ export function InfoboxFigure({ src, alt }: { src: string; alt: string }) {
       >
         <Image
           alt={alt}
-          className="max-h-56 max-w-full rounded-field border border-line bg-surface-2 object-contain transition-colors dur-fast hover:border-ink-3"
+          className="max-h-56 max-w-full rounded-field border border-line bg-surface-2 object-contain transition-colors dur-fast ease-standard hover:border-ink-3"
           fit="contain"
           hideOnError
           src={src}
@@ -104,7 +104,7 @@ export function Infobox({
       </div>
 
       <ClampReveal
-        buttonClassName="mt-2 flex w-full items-center justify-center gap-1 border-t border-line pt-2.5 text-control text-ink-3 transition-colors dur-fast hover:text-ink"
+        buttonClassName="mt-2 flex w-full items-center justify-center gap-1 border-t border-line pt-2.5 text-control text-ink-3 transition-colors dur-fast ease-standard hover:text-ink"
         className="mt-3"
         labels={{ collapse: t("collapse"), expand: t("expand") }}
         previewPx={INFOBOX_PREVIEW_PX}
@@ -151,7 +151,7 @@ export function Infobox({
             {infobox.urls.map((url) => (
               <li className="min-w-0" key={url.url}>
                 <a
-                  className="flex min-h-6 min-w-0 max-w-full items-center gap-1 text-accent underline decoration-accent/40 underline-offset-2 transition-colors dur-fast hover:text-accent-hover hover:decoration-accent"
+                  className="flex min-h-6 min-w-0 max-w-full items-center gap-1 text-accent underline decoration-accent/40 underline-offset-2 transition-colors dur-fast ease-standard hover:text-accent-hover hover:decoration-accent"
                   {...newTabLinkProps(globals.results_on_new_tab)}
                   href={url.url}
                 >

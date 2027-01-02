@@ -28,16 +28,31 @@ export interface StatusChipProps {
   tone: StatusTone;
   text: string;
   size?: "default" | "compact";
+  /** Optional native tooltip on the readout */
+  title?: string;
+  /** Accessible name override (defaults to `text`) */
+  ariaLabel?: string;
+  /** Extra layout classes merged via cn (default face stays non-interactive — no hover/active) */
+  className?: string;
 }
 
-export function StatusChip({ tone, text, size = "default" }: StatusChipProps) {
+export function StatusChip({ tone, text, size = "default", title, ariaLabel, className }: StatusChipProps) {
   return (
     <span
       role="img"
-      aria-label={text}
-      className={cn(size === "compact" ? STATUS_CHIP : PANEL_STATE_CHIP, CHIP_TONE[tone])}
+      aria-label={ariaLabel ?? text}
+      title={title}
+      className={cn(
+        size === "compact" ? STATUS_CHIP : PANEL_STATE_CHIP,
+        "transition-colors dur-fast ease-standard",
+        CHIP_TONE[tone],
+        className,
+      )}
     >
-      <span aria-hidden="true" className={cn("size-1.5 rounded-full", DOT_TONE[tone])} />
+      <span
+        aria-hidden="true"
+        className={cn("size-1.5 rounded-full transition-colors dur-fast ease-standard", DOT_TONE[tone])}
+      />
       {text}
     </span>
   );

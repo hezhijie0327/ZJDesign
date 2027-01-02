@@ -45,7 +45,7 @@ export function BrowserTabsPanel({
       />
       {view.url ? (
         <a
-          className="flex min-h-10 items-center gap-2 rounded-field px-3 text-control text-ink-2 transition-colors dur-fast hover:bg-surface-2 hover:text-ink"
+          className="flex min-h-10 items-center gap-2 rounded-field px-3 text-control text-ink-2 transition-colors dur-fast ease-standard hover:bg-surface-2 hover:text-ink"
           href={view.url}
           rel="noopener noreferrer"
           target="_blank"
@@ -101,7 +101,10 @@ export function BrowserTabsPanel({
               >
                 <Globe
                   aria-hidden="true"
-                  className={cn("size-4 shrink-0", tab.active ? "text-accent" : "text-ink-3")}
+                  className={cn(
+                    "size-4 shrink-0 transition-colors dur-fast ease-standard",
+                    tab.active ? "text-accent" : "text-ink-3",
+                  )}
                 />
                 <span className="min-w-0 flex-1 truncate font-medium">{pageTabLabel(tab)}</span>
               </SelectableRow>

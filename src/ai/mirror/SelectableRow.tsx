@@ -34,7 +34,7 @@ export function SelectableRow({
     return (
       <div
         className={cn(
-          "flex items-center rounded-field transition-colors dur-fast",
+          "flex items-center rounded-field transition-colors dur-fast ease-standard",
           active ? "bg-accent-soft text-accent" : "bg-surface text-ink-2 hover:bg-surface-2 hover:text-ink",
           className,
         )}
@@ -57,7 +57,7 @@ export function SelectableRow({
     <Button
       aria-pressed={pressed}
       className={cn(
-        "flex min-h-11 w-full items-center gap-2.5 rounded-field px-2.5 py-1.5 text-start text-control transition-colors dur-fast",
+        "flex min-h-11 w-full items-center gap-2.5 rounded-field px-2.5 py-1.5 text-start text-control transition-colors dur-fast ease-standard",
         active ? "bg-accent-soft text-accent" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
         className,
       )}

@@ -7,6 +7,8 @@
 import { ExternalLink, Package as PackageIcon } from "lucide-react";
 import { useZjT } from "../i18n/context.tsx";
 import { formatDate } from "../lib/format.ts";
+import { cn } from "../styles/cn.ts";
+import { PRESS } from "../styles/fragments.ts";
 import { ResultLink } from "./cardParts.tsx";
 import { STRIP_SCROLLER, STRIP_TRACK, stripCellClass } from "./stripLayout.ts";
 import { TileCell, TileEngines, TileFavicon, TileMeta, TileMetaAuthor, TileMetaDate, TileTitle } from "./tileParts.tsx";
@@ -61,7 +63,10 @@ export function PackageGrid({
           {result.homepage ? (
             <a
               aria-label={t("homepage")}
-              className="grid size-7 place-items-center rounded-full bg-accent-soft text-accent transition-colors hover:bg-accent-strong hover:text-accent-contrast"
+              className={cn(
+                "grid size-7 place-items-center rounded-full bg-accent-soft text-accent hover:text-accent-hover hover:shadow-card",
+                PRESS,
+              )}
               href={result.homepage}
               rel="noreferrer"
               target="_blank"
@@ -73,7 +78,10 @@ export function PackageGrid({
           {result.source_code_url ? (
             <a
               aria-label={t("repository")}
-              className="grid size-7 place-items-center rounded-full bg-surface-2 text-ink-2 transition-colors hover:text-ink"
+              className={cn(
+                "grid size-7 place-items-center rounded-full bg-surface-2 text-ink-2 hover:text-ink",
+                PRESS,
+              )}
               href={result.source_code_url}
               rel="noreferrer"
               target="_blank"

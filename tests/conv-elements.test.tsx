@@ -49,34 +49,66 @@ function renderEn(node: ReactElement) {
 }
 
 describe("InlineEdit on TipTap (Q2 pure text)", () => {
-  it("renders a single-line contenteditable surface, focuses and selects all on mount, Enter saves and Escape cancels", () => {
+  it("supports defaultOpen={false} line rest trigger, opens focused single-line editor, saves & closes on Enter and cancels & closes on Escape", () => {
     const onSave = vi.fn();
     const onCancel = vi.fn();
-    renderEn(<InlineEdit label="Rename" value="  Draft title  " onSave={onSave} onCancel={onCancel} />);
+    renderEn(
+      <InlineEdit
+        defaultOpen={false}
+        surface="line"
+        label="Rename"
+        value="  Draft title  "
+        onSave={onSave}
+        onCancel={onCancel}
+      />,
+    );
 
+    expect(screen.queryByRole("textbox")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Rename" }));
     const surface = screen.getByRole("textbox", { name: "Rename" });
     expect(surface.getAttribute("contenteditable")).toBe("true");
     expect(surface.getAttribute("dir")).toBe("auto");
     expect(surface.textContent).toBe("  Draft title  ");
     expect(document.activeElement).toBe(surface);
+    expect(surface.closest(".zjs-editor-line")).not.toBeNull();
     const sel = window.getSelection();
     expect(sel && sel.rangeCount > 0).toBe(true);
 
-    // Single-line Enter saves (trimmed) and never splits the paragraph
+    // Single-line Enter saves (trimmed), closes session back to trigger
     const enterNotPrevented = fireEvent.keyDown(surface, { key: "Enter" });
     expect(enterNotPrevented).toBe(false);
     expect(onSave).toHaveBeenCalledWith("Draft title");
-    expect(surface.querySelectorAll("p").length).toBeLessThanOrEqual(1);
+    expect(screen.queryByRole("textbox")).toBeNull();
 
-    fireEvent.keyDown(surface, { key: "Escape" });
+    // Reopen fresh and Escape cancels back to trigger; onCancel optional omitted also closes cleanly
+    fireEvent.click(screen.getByRole("button", { name: "Rename" }));
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "Rename" }), { key: "Escape" });
     expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("textbox")).toBeNull();
+
+    cleanup();
+    renderEn(<InlineEdit defaultOpen={false} surface="line" label="NoCb" value="Seed" onSave={onSave} />);
+    fireEvent.click(screen.getByRole("button", { name: "NoCb" }));
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "NoCb" }), { key: "Escape" });
+    expect(screen.queryByRole("textbox")).toBeNull();
   });
 
-  it("ignores IME composition Enter/Escape (isComposing and keyCode 229) and Ctrl+Enter saves autoGrow while plain Enter stays newline", () => {
+  it("ignores IME composition Enter/Escape (isComposing and keyCode 229) and Ctrl+Enter saves & closes autoGrow while plain Enter stays newline", () => {
     const onSave = vi.fn();
     const onCancel = vi.fn();
-    renderEn(<InlineEdit autoGrow label="Note" value="line one" onSave={onSave} onCancel={onCancel} />);
+    renderEn(
+      <InlineEdit
+        defaultOpen
+        surface="field"
+        autoGrow
+        label="Note"
+        value="line one"
+        onSave={onSave}
+        onCancel={onCancel}
+      />,
+    );
     const surface = screen.getByRole("textbox", { name: "Note" });
+    expect(surface.closest(".field-optics")).not.toBeNull();
 
     fireEvent.keyDown(surface, { key: "Enter", keyCode: 229 });
     fireEvent.keyDown(surface, { key: "Escape", keyCode: 229 });
@@ -84,6 +116,7 @@ describe("InlineEdit on TipTap (Q2 pure text)", () => {
     surface.dispatchEvent(imeEnter);
     expect(onSave).not.toHaveBeenCalled();
     expect(onCancel).not.toHaveBeenCalled();
+    expect(screen.getByRole("textbox", { name: "Note" })).toBeTruthy();
 
     // autoGrow plain Enter is NOT prevented by our save handler (newline stays)
     const plainPrevented = !fireEvent.keyDown(surface, { key: "Enter" });
@@ -92,17 +125,18 @@ describe("InlineEdit on TipTap (Q2 pure text)", () => {
 
     fireEvent.keyDown(surface, { key: "Enter", ctrlKey: true });
     expect(onSave).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("textbox", { name: "Note" })).toBeNull();
   });
 
   it("enforces maxLength in onChange and supports custom footer commit with literal * and # characters", async () => {
     const onSave = vi.fn();
     renderEn(
       <InlineEdit
+        defaultOpen
         label="Plain"
         value="# *literal*"
         maxLength={6}
         onSave={onSave}
-        onCancel={() => {}}
         footer={(draft, commit) => (
           <button type="button" onClick={commit}>
             Save custom ({draft})

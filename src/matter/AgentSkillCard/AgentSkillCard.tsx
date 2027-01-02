@@ -44,6 +44,7 @@ export function AgentSkillCard({ icon, name, description, usage, onClick, classN
       <Button
         className={cn(CARD_SHEEN, "flex w-full items-start gap-3.5 p-4 text-start", className)}
         onClick={onClick}
+        onPointerLeave={sheen.onPointerLeave}
         onPointerMove={sheen.onPointerMove}
         variant="bare"
       >
