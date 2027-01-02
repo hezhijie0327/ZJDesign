@@ -1,4 +1,3 @@
-import { Maximize2, Minimize2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "../atoms/Button/Button.tsx";
@@ -155,11 +154,10 @@ export function VideoPlayer({ src, poster, label, className, onError }: VideoPla
           {formatClock(time)} / {formatClock(duration)}
         </span>
         <IconButton label={fsLabel} onClick={toggleFullscreen} size="sm" className="size-8 shrink-0">
-          {fullscreen ? (
-            <Minimize2 aria-hidden="true" className="size-3.5" />
-          ) : (
-            <Maximize2 aria-hidden="true" className="size-3.5" />
-          )}
+          <MorphIcon
+            className={fullscreen ? "size-3.5 lucide-minimize-2" : "size-3.5 lucide-maximize-2"}
+            icon={fullscreen ? MORPH_GLYPHS.minimize2 : MORPH_GLYPHS.maximize2}
+          />
         </IconButton>
       </div>
     </div>

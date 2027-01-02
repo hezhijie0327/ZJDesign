@@ -1,10 +1,10 @@
-import { Maximize2, Minimize2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useRef } from "react";
-
 import { IconButton } from "../atoms/IconButton/IconButton.tsx";
+import { MorphIcon } from "../elements/MorphIcon/MorphIcon.tsx";
 import { useExitPresence } from "../hooks/useExitPresence.ts";
 import { useZjT } from "../i18n/context.tsx";
+import { MORPH_GLYPHS } from "../lib/morphGlyphs.ts";
 import { LightboxDialogShell } from "./LightboxDialogShell.tsx";
 
 export interface LightboxLabels {
@@ -76,11 +76,10 @@ export function Lightbox({ open, onClose, label, children, className, labels }: 
             onClick={toggleFullscreen}
             variant="glass"
           >
-            {fullscreen ? (
-              <Minimize2 aria-hidden="true" className="size-4" />
-            ) : (
-              <Maximize2 aria-hidden="true" className="size-4" />
-            )}
+            <MorphIcon
+              className={fullscreen ? "size-4 lucide-minimize-2" : "size-4 lucide-maximize-2"}
+              icon={fullscreen ? MORPH_GLYPHS.minimize2 : MORPH_GLYPHS.maximize2}
+            />
           </IconButton>
         </>
       )}

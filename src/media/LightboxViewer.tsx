@@ -1,13 +1,15 @@
-import { ChevronLeft, ChevronRight, Download, Maximize2, Minimize2, Minus, Plus, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Minus, Plus, X } from "lucide-react";
 import type { KeyboardEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "../atoms/Button/Button.tsx";
 import { IconButton } from "../atoms/IconButton/IconButton.tsx";
 import { Image } from "../atoms/Image/Image.tsx";
+import { MorphIcon } from "../elements/MorphIcon/MorphIcon.tsx";
 import { useExitPresence } from "../hooks/useExitPresence.ts";
 import { useZoomPan, ZOOM_MAX, ZOOM_MIN } from "../hooks/useZoomPan.ts";
 import { useZjT } from "../i18n/context.tsx";
+import { MORPH_GLYPHS } from "../lib/morphGlyphs.ts";
 import { cn } from "../styles/cn.ts";
 import type { LightboxLabels } from "./Lightbox.tsx";
 import { LightboxDialogShell } from "./LightboxDialogShell.tsx";
@@ -295,11 +297,10 @@ export function LightboxViewer({
               </>
             ) : null}
             <IconButton label={fullscreen ? t.exitFullscreen : t.fullscreen} onClick={toggleFullscreen} size="sm">
-              {fullscreen ? (
-                <Minimize2 aria-hidden="true" className="size-4" />
-              ) : (
-                <Maximize2 aria-hidden="true" className="size-4" />
-              )}
+              <MorphIcon
+                className={fullscreen ? "size-4 lucide-minimize-2" : "size-4 lucide-maximize-2"}
+                icon={fullscreen ? MORPH_GLYPHS.minimize2 : MORPH_GLYPHS.maximize2}
+              />
             </IconButton>
             <IconButton label={t.close} onClick={requestClose} size="sm">
               <X aria-hidden="true" className="size-4" />

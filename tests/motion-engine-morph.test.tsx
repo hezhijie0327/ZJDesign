@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MorphIcon } from "../src/elements/MorphIcon/MorphIcon.tsx";
 import { MotionProvider } from "../src/elements/MotionProvider/MotionProvider.tsx";
+import { CopyLinkButton } from "../src/elements/ShareSheet/ShareActionButtons.tsx";
 import { canonicalIconD, createMorphBuffers, morphDAt } from "../src/lib/morphGeometry.ts";
 import { MORPH_GLYPHS } from "../src/lib/morphGlyphs.ts";
 import { animateNumber, playWaaPi, sampleSpringLinear } from "../src/lib/motionEngine.ts";
@@ -14,6 +15,7 @@ import {
 } from "../src/lib/motionGate.ts";
 import { MOTION_SPRINGS } from "../src/lib/motionPresets.ts";
 import { createAnimeEase, formatEaseToken } from "../src/lib/springEase.ts";
+import { LockScreen } from "../src/matter/LockScreen/LockScreen.tsx";
 
 afterEach(() => {
   cleanup();
@@ -158,5 +160,41 @@ describe("Morphicons pure geometry + anime.js spring morphing", () => {
       </MotionProvider>,
     );
     expect(path.getAttribute("d")).toBe(canonicalIconD(MORPH_GLYPHS.check));
+  });
+
+  it("LockScreen eye reveal and CopyLinkButton copy↔check morph on ONE persistent <svg>", () => {
+    const { container, rerender } = render(
+      <MotionProvider enabled={false}>
+        <LockScreen onSubmit={async () => true} seed="test" />
+      </MotionProvider>,
+    );
+    const eyeSvg = container.querySelector("svg.lucide-eye") as SVGSVGElement;
+    expect(eyeSvg).not.toBeNull();
+    const revealBtn = eyeSvg.closest("button")!;
+    expect(eyeSvg.querySelector("path")!.getAttribute("d")).toBe(canonicalIconD(MORPH_GLYPHS.eye));
+
+    fireEvent.click(revealBtn);
+    const afterSvg = revealBtn.querySelector("svg") as SVGSVGElement;
+    expect(afterSvg).toBe(eyeSvg); // same <svg> DOM node, no crossfade/remount
+    expect(afterSvg.classList.contains("lucide-eye-off")).toBe(true);
+    expect(afterSvg.querySelector("path")!.getAttribute("d")).toBe(canonicalIconD(MORPH_GLYPHS.eyeOff));
+
+    rerender(
+      <MotionProvider enabled={false}>
+        <CopyLinkButton copied={false} label="Copy" copiedLabel="Copied" onClick={() => {}} />
+      </MotionProvider>,
+    );
+    const copySvg = container.querySelector("svg.lucide-copy") as SVGSVGElement;
+    expect(copySvg).not.toBeNull();
+    const copyBtn = copySvg.closest("button")!;
+    rerender(
+      <MotionProvider enabled={false}>
+        <CopyLinkButton copied label="Copy" copiedLabel="Copied" onClick={() => {}} />
+      </MotionProvider>,
+    );
+    const checkSvg = copyBtn.querySelector("svg") as SVGSVGElement;
+    expect(checkSvg).toBe(copySvg);
+    expect(checkSvg.classList.contains("lucide-check")).toBe(true);
+    expect(checkSvg.querySelector("path")!.getAttribute("d")).toBe(canonicalIconD(MORPH_GLYPHS.check));
   });
 });

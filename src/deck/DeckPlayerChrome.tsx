@@ -1,12 +1,13 @@
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Printer, StickyNote } from "lucide-react";
+import { ChevronLeft, ChevronRight, Printer, StickyNote } from "lucide-react";
 import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
-
 import { IconButton } from "../atoms/IconButton/IconButton.tsx";
 import { Collapse } from "../elements/Collapse/Collapse.tsx";
+import { MorphIcon } from "../elements/MorphIcon/MorphIcon.tsx";
 import { Segmented } from "../elements/Segmented/Segmented.tsx";
 import { useZjT } from "../i18n/context.tsx";
 import { DECK_PLATE_PRINT_VARS, DECK_PLATE_VARS } from "../lib/brandDeck.ts";
+import { MORPH_GLYPHS } from "../lib/morphGlyphs.ts";
 import type { PrintSource } from "../print/print.ts";
 import { cn } from "../styles/cn.ts";
 import { GLASS_STRONG, META } from "../styles/fragments.ts";
@@ -482,11 +483,10 @@ export function DeckPlayerChrome({
               label={fullscreen ? labels.exitFullscreen : labels.fullscreen}
               onClick={onToggleFullscreen}
             >
-              {fullscreen ? (
-                <Minimize2 aria-hidden="true" className="size-4" />
-              ) : (
-                <Maximize2 aria-hidden="true" className="size-4" />
-              )}
+              <MorphIcon
+                className={fullscreen ? "size-4 lucide-minimize-2" : "size-4 lucide-maximize-2"}
+                icon={fullscreen ? MORPH_GLYPHS.minimize2 : MORPH_GLYPHS.maximize2}
+              />
             </IconButton>
             {toolbarExtra}
           </div>

@@ -7,17 +7,7 @@
  *  Popover closes first on stack, MobileSheet / session panels close before
  *  picture-fullscreen exit and takeover dismissal. */
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  ExternalLink,
-  Keyboard as KeyboardIcon,
-  Layers,
-  Maximize2,
-  Minimize2,
-  RotateCcw,
-  X,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, Keyboard as KeyboardIcon, Layers, RotateCcw, X } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Badge } from "../../atoms/Badge/Badge.tsx";
@@ -28,12 +18,14 @@ import { StatusChip } from "../../atoms/StatusChip/StatusChip.tsx";
 import { ActionDock } from "../../elements/ActionDock/ActionDock.tsx";
 import { useOverlayPanel } from "../../elements/Drawer/overlayPanel.ts";
 import { MobileSheet } from "../../elements/MobileSheet/MobileSheet.tsx";
+import { MorphIcon } from "../../elements/MorphIcon/MorphIcon.tsx";
 import { Popover } from "../../elements/Popover/Popover.tsx";
 import { useDialogFocus } from "../../hooks/useDialogFocus.ts";
 import { useExitPresence } from "../../hooks/useExitPresence.ts";
 import { useIsMobile } from "../../hooks/useIsMobile.ts";
 import { useScrollLock } from "../../hooks/useScrollLock.ts";
 import { useZjT } from "../../i18n/context.tsx";
+import { MORPH_GLYPHS } from "../../lib/morphGlyphs.ts";
 import { MonitorFrame } from "../../media/MonitorFrame.tsx";
 import { cn } from "../../styles/cn.ts";
 import { ICON_BTN, TOOLBAR, TOOLBAR_DIVIDER } from "../../styles/fragments.ts";
@@ -517,11 +509,10 @@ export function BrowserLightbox({ onClose, sessions, tab, onTab, view, open = tr
       onClick={pictureFull ? exitPictureFull : enterPictureFull}
       shape="square"
     >
-      {pictureFull ? (
-        <Minimize2 aria-hidden="true" className="size-4" />
-      ) : (
-        <Maximize2 aria-hidden="true" className="size-4" />
-      )}
+      <MorphIcon
+        className={pictureFull ? "size-4 lucide-minimize-2" : "size-4 lucide-maximize-2"}
+        icon={pictureFull ? MORPH_GLYPHS.minimize2 : MORPH_GLYPHS.maximize2}
+      />
     </IconButton>
   );
 

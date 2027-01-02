@@ -1,8 +1,9 @@
-import { Check, Copy, Share } from "lucide-react";
-
+import { Share } from "lucide-react";
 import { Button } from "../../atoms/Button/Button.tsx";
+import { MORPH_GLYPHS } from "../../lib/morphGlyphs.ts";
 import { cn } from "../../styles/cn.ts";
 import { EYEBROW } from "../../styles/fragments.ts";
+import { MorphIcon } from "../MorphIcon/MorphIcon.tsx";
 
 /** Internal shared heading block for `ShareSheet` (`compact`) and
  *  `PosterShareSheet` (`wide`) — mono eyebrow, serif title, hint line. */
@@ -57,11 +58,10 @@ export function CopyLinkButton({
 }) {
   return (
     <Button variant={primary ? "primary" : "outline"} className={className} onClick={onClick} type="button">
-      {copied ? (
-        <Check aria-hidden="true" className="size-4 shrink-0 text-ok" />
-      ) : (
-        <Copy aria-hidden="true" className="size-4 shrink-0" />
-      )}
+      <MorphIcon
+        className={copied ? "size-4 shrink-0 text-ok lucide-check" : "size-4 shrink-0 lucide-copy"}
+        icon={copied ? MORPH_GLYPHS.check : MORPH_GLYPHS.copy}
+      />
       <span className="truncate">{copied ? copiedLabel : label}</span>
     </Button>
   );

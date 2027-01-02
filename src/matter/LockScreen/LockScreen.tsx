@@ -1,10 +1,10 @@
-import { Eye, EyeOff } from "lucide-react";
 import { type SyntheticEvent, useId, useState } from "react";
-
 import { Button } from "../../atoms/Button/Button.tsx";
 import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
 import { Input } from "../../elements/Input/Input.tsx";
+import { MorphIcon } from "../../elements/MorphIcon/MorphIcon.tsx";
 import { useZjT } from "../../i18n/context.tsx";
+import { MORPH_GLYPHS } from "../../lib/morphGlyphs.ts";
 import { cn } from "../../styles/cn.ts";
 import { EYEBROW, PAPER_CARD } from "../../styles/fragments.ts";
 import { Postmark } from "../Postmark/Postmark.tsx";
@@ -89,7 +89,10 @@ export function LockScreen({ onSubmit, labels, className }: LockScreenProps) {
       size="xs"
       variant="bare"
     >
-      {reveal ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}
+      <MorphIcon
+        className={reveal ? "size-4 lucide-eye-off" : "size-4 lucide-eye"}
+        icon={reveal ? MORPH_GLYPHS.eyeOff : MORPH_GLYPHS.eye}
+      />
     </IconButton>
   );
 

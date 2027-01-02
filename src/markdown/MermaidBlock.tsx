@@ -14,7 +14,7 @@
 // - Ink: carbon-ink labels, neutral stone shafts and burnished amber open chevrons
 //   inside `finishMermaidSvg`-finished self-contained SVG figures.
 
-import { Check, ChevronDown, ChevronRight, Code2, Copy, Maximize2, Workflow } from "lucide-react";
+import { ChevronDown, ChevronRight, Code2, Maximize2, Workflow } from "lucide-react";
 import {
   isValidElement,
   type KeyboardEvent,
@@ -29,11 +29,11 @@ import {
   useRef,
   useState,
 } from "react";
-
 import { Button } from "../atoms/Button/Button.tsx";
 import { IconButton } from "../atoms/IconButton/IconButton.tsx";
 import { Skeleton } from "../atoms/Skeleton/Skeleton.tsx";
 import { Collapse } from "../elements/Collapse/Collapse.tsx";
+import { MorphIcon } from "../elements/MorphIcon/MorphIcon.tsx";
 import { toast } from "../elements/Toast/toast.ts";
 import type { ThemeTier } from "../hooks/theme.ts";
 import { resolveThemeTier, watchThemeTier } from "../hooks/theme.ts";
@@ -41,6 +41,7 @@ import { useCopy } from "../hooks/useCopy.ts";
 import { useInView } from "../hooks/useInView.ts";
 import { usePointerSheen } from "../hooks/usePointerSheen.ts";
 import { useZjT } from "../i18n/context.tsx";
+import { MORPH_GLYPHS } from "../lib/morphGlyphs.ts";
 import { LightboxDelegationContext, stageSvgMarkup } from "../media/lightboxDelegation.ts";
 import { cn } from "../styles/cn.ts";
 import { CARD, GLASS_STRONG, TOOLBAR } from "../styles/fragments.ts";
@@ -261,11 +262,10 @@ export function MermaidBlock({
           size="sm"
           variant="ghost"
         >
-          {copied ? (
-            <Check aria-hidden="true" className="size-3.5 text-ok" />
-          ) : (
-            <Copy aria-hidden="true" className="size-3.5" />
-          )}
+          <MorphIcon
+            className={copied ? "size-3.5 text-ok lucide-check" : "size-3.5 lucide-copy"}
+            icon={copied ? MORPH_GLYPHS.check : MORPH_GLYPHS.copy}
+          />
         </IconButton>
       ) : null}
       {svg !== null && currentError === null ? (
