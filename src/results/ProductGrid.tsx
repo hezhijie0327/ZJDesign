@@ -70,7 +70,7 @@ export function ProductGrid({
   return (
     // self-marked containment: the density ladder keys off the width the
     // grid actually gets, not the viewport (DESIGN.md §8)
-    <div className={layout === "strip" ? STRIP_SCROLLER : "@container"}>
+    <div className={layout === "strip" ? STRIP_SCROLLER : "@container w-full min-w-0"}>
       <div
         className={
           layout === "strip"

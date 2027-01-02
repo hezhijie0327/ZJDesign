@@ -139,7 +139,7 @@ export function MusicGrid({
     );
   });
   return (
-    <div className={layout === "strip" ? STRIP_SCROLLER : "@container"}>
+    <div className={layout === "strip" ? STRIP_SCROLLER : "@container w-full min-w-0"}>
       <div
         className={
           layout === "strip"

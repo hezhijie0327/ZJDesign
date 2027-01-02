@@ -369,9 +369,20 @@ describe("motion hooks, overlays & scroll lock", () => {
     expect(baseCss).toContain("font-synthesis: weight");
     expect(editorCss).toContain("font-synthesis: weight");
 
-    const stripGeometry = "bottom: calc((100% - 1em) / 2 - 0.02em)";
-    expect(baseCss).toContain(stripGeometry);
-    expect(paperCss).toContain(stripGeometry);
+    const stripBottom = "bottom: calc((100% - 1em) / 2 - 0.06em)";
+    const marpThemeSrc = readFileSync(join(TOKENS_DIR, "..", "markdown", "marp-theme.ts"), "utf8");
+    for (const src of [baseCss, paperCss, marpThemeSrc]) {
+      expect(src).toContain(stripBottom);
+      expect(src).toContain("height: 0.52em;");
+      expect(src).not.toContain("height: 0.26em;");
+    }
+    expect(paperCss).not.toContain("bottom: calc((100% - 1em) / 2 - 0.02em)");
+    // single-line TipTap surfaces never soft-wrap (long URLs scroll horizontally)
+    const singleStart = editorCss.indexOf(".zjs-editor.zjs-editor-single {");
+    expect(singleStart).toBeGreaterThanOrEqual(0);
+    const singleBlock = editorCss.slice(singleStart, editorCss.indexOf("}", singleStart));
+    expect(singleBlock).toContain("white-space: nowrap");
+    expect(singleBlock).toContain("overflow-x: auto");
     expect(baseCss).not.toContain("0.45em -0.25em");
     expect(paperCss).not.toContain("0.45em -0.25em");
     expect(paperCss).toContain("@utility card-sheen");
@@ -501,5 +512,17 @@ describe("motion hooks, overlays & scroll lock", () => {
     unlockBodyScroll();
     expect(document.body.style.overflow).toBe(prev);
     expect(bodyScrollLockCount()).toBe(0);
+  });
+});
+
+describe("cn text-wrap vs white-space/truncate conflict contract", () => {
+  it("later argument wins deterministically so text-pretty never silently disables truncate nowrap", () => {
+    expect(cn("text-pretty", "truncate")).toBe("truncate");
+    expect(cn("truncate", "text-pretty")).toBe("text-pretty");
+    expect(cn("text-pretty", "whitespace-nowrap")).toBe("whitespace-nowrap");
+    expect(cn("whitespace-nowrap", "text-balance")).toBe("text-balance");
+    expect(cn(fragments.CARD_TITLE_SM, "truncate")).toBe(
+      `${fragments.CARD_TITLE_SM.replace("text-pretty", "").replace(/\s+/g, " ").trim()} truncate`,
+    );
   });
 });

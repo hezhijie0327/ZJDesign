@@ -96,9 +96,9 @@ export interface StatusRowProps {
  *  the right (SERIAL / VIDEO / PERMISSIONS rows all share this shape). */
 export function StatusRow({ label, tone, text, children }: StatusRowProps) {
   return (
-    <div className={PANEL_ROW}>
+    <div className={cn(PANEL_ROW, "flex-wrap gap-x-3 gap-y-1.5")}>
       <span className={ROW_LABEL}>{label}</span>
-      <span className="flex items-center gap-1.5">
+      <span className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-1.5">
         <StatusChip tone={tone} text={text} />
         {children}
       </span>

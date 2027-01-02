@@ -185,12 +185,12 @@ export function DashboardPrimitivesDemo() {
                   {skeletonOn ? (
                     <PageSkeleton />
                   ) : (
-                    <div className="space-y-4">
+                    <div className="@container space-y-4">
                       <div className="space-y-1">
                         <p className={EYEBROW}>{t("demo.data.dashMockEyebrow")}</p>
                         <h2 className="font-serif text-2xl font-semibold text-ink">{t("demo.data.dashMockTitle")}</h2>
                       </div>
-                      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                      <dl className="grid grid-cols-2 gap-4 @sm:grid-cols-4">
                         <StatTile
                           className="min-w-0"
                           label={t("demo.data.dashStatLatency")}

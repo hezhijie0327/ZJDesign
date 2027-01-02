@@ -219,7 +219,7 @@ describe("layout geometry contracts (unit)", () => {
 
     const statGrid = root.children[1] as HTMLElement;
     expect(statGrid.className).toContain("grid-cols-2");
-    expect(statGrid.className).toContain("sm:grid-cols-4");
+    expect(statGrid.className).toContain("@sm:grid-cols-4");
     expect(statGrid.children).toHaveLength(4);
 
     const statRef = render(<StatTile label="L" value="1" />);
@@ -421,12 +421,12 @@ const TOC = [{ id: "a", text: "Alpha", depth: 2 }, { id: "b", text: "Beta", dept
 
 function DashLoaded() {
   return (
-    <div className="space-y-4">
+    <div className="@container space-y-4">
       <div className="space-y-1">
         <p className={EYEBROW}>Overview</p>
         <h2 className="font-serif text-2xl font-semibold text-ink">Workspace analytics</h2>
       </div>
-      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-4 @sm:grid-cols-4">
         <StatTile label="Latency" value="118" unit="ms" mono />
         <StatTile label="Success" value="99.8" unit="%" />
         <StatTile label="Tokens" value="52.6k" unit="tokens" mono />

@@ -40,17 +40,17 @@ export function PanelHeader({
 }: PanelHeaderProps) {
   const t = useZjT();
   return (
-    <div className={cn(PANEL_HEADER, className)}>
-      <div className="flex min-w-0 items-center gap-3">
+    <div className={cn(PANEL_HEADER, "flex-wrap", className)}>
+      <div className="flex min-w-28 flex-1 items-center gap-3">
         {leading ? <div className="shrink-0">{leading}</div> : null}
-        <div className="min-w-0">
-          {eyebrow ? <p className={cn(EYEBROW, "mb-0.5")}>{eyebrow}</p> : null}
-          <h2 className={CARD_TITLE_SM}>{title}</h2>
+        <div className="min-w-0 flex-1">
+          {eyebrow ? <p className={cn(EYEBROW, "mb-0.5 truncate")}>{eyebrow}</p> : null}
+          <h2 className={cn(CARD_TITLE_SM, "truncate")}>{title}</h2>
           {subtitle ? <p className="mt-0.5 truncate text-xs text-ink-3">{subtitle}</p> : null}
         </div>
       </div>
       {actions || onClose ? (
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="ms-auto flex shrink-0 items-center gap-1">
           {actions}
           {onClose ? (
             <IconButton label={closeLabel ?? t("misc.close")} data-dialog-close="" onClick={onClose}>

@@ -38,6 +38,12 @@ const twMerge = extendTailwindMerge<"optical-paint">({
       ],
       size: [{ size: ["mod-xs", "mod-sm", "mod-md", "mod-lg", "mod-xl", "mod-2xl"] }],
       w: ["float-w-xs", "float-w-sm", "float-w-md", "float-w-lg", "float-w-xl"],
+      // Tailwind v4 `text-pretty`/`text-balance` emit `text-wrap: <style>` shorthand,
+      // which resets `white-space` in Chromium's cascade — and `truncate` expands
+      // to `white-space: nowrap`. Register `truncate` under `whitespace` and mark
+      // the two groups mutually conflicting so LAST argument wins cleanly instead
+      // of leaving `text-pretty truncate` with computed white-space: normal.
+      whitespace: ["truncate"],
       // Optical background-image skins are mutually exclusive on one host:
       // later fragment/class wins so a sheen utility never has its radial
       // layers clobbered by a static paper/glass/ink background-image class.
@@ -98,6 +104,10 @@ const twMerge = extendTailwindMerge<"optical-paint">({
         "animate-slide-out-inline",
         "animate-marquee",
       ],
+    },
+    conflictingClassGroups: {
+      "text-wrap": ["whitespace"],
+      whitespace: ["text-wrap"],
     },
   },
 });

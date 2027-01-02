@@ -139,7 +139,7 @@ export function DossierSheetView({
       {/* the sheet self-marks its containment: the band ladders below key
           off the width the sheet actually gets (it renders inside Modal/
           Drawer shells at arbitrary widths), never off the viewport */}
-      <article className={cn(PAPER_CARD, "@container px-5 pb-8 pt-5 sm:px-8 sm:pb-10 sm:pt-8 xl:px-12")}>
+      <article className={cn(PAPER_CARD, "@container w-full min-w-0 px-5 pb-8 pt-5 sm:px-8 sm:pb-10 sm:pt-8 xl:px-12")}>
         {/* Warm paper letterhead: bg-bg paper ground + paper-optics diffuse
             light + hairline + shadow-card, portrait on a cotton mat, § amber
             eyebrow, gold accent bar and ivory surface chips. Standard theme

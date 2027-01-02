@@ -439,16 +439,20 @@ function NoteSheetDemoContent() {
   return (
     <DemoCard>
       <div className="flex flex-wrap gap-10 pt-4">
-        <PaperSheet className="w-80 p-4" list tape={{ seed: "demo-notesheet" }} tilt="ccw">
-          <p className="font-serif text-lg">Reading notes</p>
-          <NoteRow category="paper" date="2026-11-02" href="#/paper/tape-physics" title="The tape physics spec" />
-          <NoteRow date="2026-10-18" deck href="#/markdown/deck-demo" title="Deck embeds on paper" />
-          <NoteRow date="2026-09-30" href="#/crypto/sealed-demo" locked title="Sealed dossier teardown" />
-        </PaperSheet>
-        <PaperSheet className="w-64 p-4" tape={{ corner: "start", seed: "demo-notesheet-2" }} tilt="cw">
-          <p className="font-serif text-lg">Bare note</p>
-          <p className="mt-2 text-sm text-ink-2">{t("demo.paper.bareNoteBody")}</p>
-        </PaperSheet>
+        <div className="w-full max-w-xs">
+          <PaperSheet className="w-full p-4" list tape={{ seed: "demo-notesheet" }} tilt="ccw">
+            <p className="font-serif text-lg">Reading notes</p>
+            <NoteRow category="paper" date="2026-11-02" href="#/paper/tape-physics" title="The tape physics spec" />
+            <NoteRow date="2026-10-18" deck href="#/markdown/deck-demo" title="Deck embeds on paper" />
+            <NoteRow date="2026-09-30" href="#/crypto/sealed-demo" locked title="Sealed dossier teardown" />
+          </PaperSheet>
+        </div>
+        <div className="w-full max-w-64">
+          <PaperSheet className="w-full p-4" tape={{ corner: "start", seed: "demo-notesheet-2" }} tilt="cw">
+            <p className="font-serif text-lg">Bare note</p>
+            <p className="mt-2 text-sm text-ink-2">{t("demo.paper.bareNoteBody")}</p>
+          </PaperSheet>
+        </div>
       </div>
     </DemoCard>
   );

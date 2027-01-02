@@ -111,16 +111,25 @@ export function CallRow({
           label
         )}
       </span>
-      <span className="ms-2 flex shrink-0 items-center gap-1.5 font-mono text-xs tabular-nums">
-        {rowMetric ? <span className={status === "error" ? "text-danger" : "text-ink-2"}>{rowMetric}</span> : null}
+      <span className="ms-2 flex max-w-[55%] min-w-0 shrink items-center gap-1.5 font-mono text-xs tabular-nums">
+        {rowMetric ? (
+          <span
+            className={cn("min-w-0 truncate", status === "error" ? "text-danger" : "text-ink-2")}
+            title={typeof rowMetric === "string" ? rowMetric : undefined}
+          >
+            {rowMetric}
+          </span>
+        ) : null}
         {ms !== undefined ? (
           <>
             {rowMetric ? (
-              <span aria-hidden="true" className="opacity-40">
+              <span aria-hidden="true" className="shrink-0 opacity-40">
                 ·
               </span>
             ) : null}
-            <span className={cn("min-w-[3.75rem] text-end", status === "error" ? "text-danger" : "text-ink-3")}>
+            <span
+              className={cn("shrink-0 whitespace-nowrap text-end", status === "error" ? "text-danger" : "text-ink-3")}
+            >
               {formatMs(ms)}
             </span>
           </>
@@ -140,7 +149,7 @@ export function CallRow({
   );
 
   return (
-    <div className={className}>
+    <div className={cn("min-w-0 max-w-full", className)}>
       <div
         className={cn(
           "flex min-h-6 w-full animate-fade-in items-center gap-1.5 px-1 text-xs",

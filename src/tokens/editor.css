@@ -32,11 +32,26 @@
   margin: 0;
 }
 
-/* The single-line surfaces (search capsules, filter fields): ONE
-   margin-less paragraph — a bottom margin would off-center the line
-   inside the fixed-height capsule (live-measured 4px high). */
+/* The single-line surfaces (search capsules, filter fields, URL bars):
+   ONE margin-less paragraph that NEVER soft-wraps (`nowrap` overrides
+   ProseMirror's `break-spaces`; long tokens scroll horizontally inside
+   the fixed-height pill instead of stretching it into a tall balloon). */
+.zjs-editor.zjs-editor-single {
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.zjs-editor.zjs-editor-single::-webkit-scrollbar {
+  display: none;
+}
+
 .zjs-editor.zjs-editor-single p {
   margin: 0;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 /* InlineEdit liquid line surface (`surface="line"`): the editor inherits the

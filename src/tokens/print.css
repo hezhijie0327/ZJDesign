@@ -200,6 +200,43 @@
     backdrop-filter: none !important;
   }
 
+  /* Liquid & streaming chrome settle at exact target on paper — hooks write
+     target left/top/width inline and flight offsets in transform, so clearing
+     transform lands on the selected tab/segment even if cloned mid-flight. */
+  .liquid-indicator,
+  [data-stamp-thumb] > span[data-stamp-thumb] {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+
+  .switch-track::before,
+  .switch-knob {
+    background-image: none !important;
+    transition: none !important;
+  }
+
+  /* Sheen text is color: transparent over a clipped gradient — restore solid ink
+     or it would print blank/faint glyphs on white paper. */
+  .zjs-shimmer-text {
+    background-image: none !important;
+    color: var(--ink-2) !important;
+    -webkit-text-fill-color: var(--ink-2) !important;
+    animation: none !important;
+  }
+
+  .zjs-stream-roll {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .zjs-skeleton::after {
+    content: none !important;
+    animation: none !important;
+  }
+
   /* Tinted callout washes and marker strips clear on paper so no colored
      rectangle or highlight bar consumes toner (emphasis becomes semibold ink) */
   .callout {
@@ -243,6 +280,8 @@
     --shadow-keycap: none;
     --shadow-keycap-held: none;
     --shadow-switch-thumb: none;
+    /* Unregistered non-@property color: never `initial` — pin light ivory directly */
+    --switch-thumb: #fffefb;
   }
 
   main article {
@@ -497,6 +536,38 @@
   backdrop-filter: none !important;
 }
 
+#zjs-print-view-root .liquid-indicator,
+#zjs-print-view-root [data-stamp-thumb] > span[data-stamp-thumb] {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+  will-change: auto !important;
+}
+
+#zjs-print-view-root .switch-track::before,
+#zjs-print-view-root .switch-knob {
+  background-image: none !important;
+  transition: none !important;
+}
+
+#zjs-print-view-root .zjs-shimmer-text {
+  background-image: none !important;
+  color: var(--ink-2) !important;
+  -webkit-text-fill-color: var(--ink-2) !important;
+  animation: none !important;
+}
+
+#zjs-print-view-root .zjs-stream-roll {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+#zjs-print-view-root .zjs-skeleton::after {
+  content: none !important;
+  animation: none !important;
+}
+
 .dark #zjs-print-view-root.zjs-print-preview,
 .black #zjs-print-view-root.zjs-print-preview {
   --bg: #ffffff;
@@ -568,6 +639,7 @@
   --code-bg: #ffffff;
   --glass-bg: var(--surface);
   --glass-strong: var(--surface);
+  --switch-thumb: #fffefb;
 }
 
 #zjs-print-view-root .callout {

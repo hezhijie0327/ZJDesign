@@ -381,3 +381,28 @@ describe("print and screen print-preview optical hygiene", () => {
     expect(ruleBody(unscoped, "#zjs-print-view-root .paper-tape {")).toContain("background-image: none !important;");
   });
 });
+
+describe("print.css liquid, switch and streaming paper hygiene", () => {
+  it("settles liquid indicator and stamp thumb offsets and clears switch pseudo crest on both paper and screen preview", () => {
+    const mediaStart = printCss.indexOf("@media print {");
+    const mediaEnd = printCss.indexOf("@media print and");
+    const printBlock = printCss.slice(mediaStart, mediaEnd);
+    const screenScopedIdx = printCss.indexOf("@media screen {");
+    const unscoped = printCss.slice(screenScopedIdx);
+
+    for (const body of [printBlock, unscoped]) {
+      expect(body).toContain("span[data-stamp-thumb]");
+      expect(body).toContain("transform: none !important");
+      expect(body).toContain(".switch-track::before");
+      expect(body).toContain(".zjs-skeleton::after");
+    }
+    expect(ruleBody(printBlock, ".zjs-shimmer-text {")).toContain("color: var(--ink-2) !important");
+    expect(ruleBody(printBlock, ".zjs-shimmer-text {")).toContain("-webkit-text-fill-color: var(--ink-2) !important");
+    expect(ruleBody(unscoped, "#zjs-print-view-root .zjs-shimmer-text {")).toContain(
+      "-webkit-text-fill-color: var(--ink-2) !important",
+    );
+    expect(printBlock).toContain("--switch-thumb: #fffefb;");
+    expect(unscoped).toContain("--switch-thumb: #fffefb;");
+    expect(printCss).not.toMatch(/--switch-thumb:\s*initial/);
+  });
+});

@@ -195,7 +195,7 @@ export function AiSearchSources({
     { id: "all", label: t("ai_sources_filter_all"), count: sources.length },
   ];
   return (
-    <section aria-label={t("ai_search_sources")} className="@container mb-5">
+    <section aria-label={t("ai_search_sources")} className="@container mb-5 w-full min-w-0">
       <RunHeader count={list.length} icon={BookOpen} title={t("ai_search_sources")} />
       <div className="mt-2 flex items-center gap-1.5 px-1">
         {chips.map((chip) => (
@@ -236,7 +236,7 @@ export function AiSearchSources({
 export function AiSearchSourcesSkeleton() {
   const t = asAiTranslate(useZjT());
   return (
-    <section aria-busy="true" aria-label={t("ai_search_sources")} className="@container mb-5">
+    <section aria-busy="true" aria-label={t("ai_search_sources")} className="@container mb-5 w-full min-w-0">
       <RunHeader icon={BookOpen} title={t("ai_search_sources")} trailing={<Skeleton className="h-4 w-3 rounded" />} />
       <div className="mt-2 flex items-center gap-1.5 px-1">
         <Skeleton className="h-6 w-14 rounded-full" />

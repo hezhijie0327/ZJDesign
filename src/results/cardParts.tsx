@@ -383,7 +383,7 @@ export function EmbedFrame({ src }: { src: string }) {
   return (
     // the embed grows with the results column (self-marked containment)
     // instead of capping at the list-text width
-    <div className="@container max-w-3xl @4xl:max-w-4xl @5xl:max-w-5xl">
+    <div className="@container w-full min-w-0 max-w-3xl @4xl:max-w-4xl @5xl:max-w-5xl">
       <MediaEmbed className="my-0" lazy={false} src={src} title={t("embedded_content")} />
     </div>
   );
@@ -410,7 +410,7 @@ export function MediaPane({
   // self-marked wrapper (the pane may render at any column width), so the
   // caller's className (tailwind-merged) drives the wrapper.
   return (
-    <div className={cn("@container max-w-md", className)}>
+    <div className={cn("@container w-full min-w-0 max-w-md", className)}>
       <div className={cn(CARD_FLAT, "mt-2 flex items-center gap-3 px-4 py-3 text-xs", tone)}>
         {icon}
         {children}
@@ -442,7 +442,7 @@ export function MediaPreview({ src, video = false, title }: { src: string; video
     );
   }
   return (
-    <div className="mt-2 @container max-w-md @4xl:max-w-4xl @5xl:max-w-5xl">
+    <div className="mt-2 @container w-full min-w-0 max-w-md @4xl:max-w-4xl @5xl:max-w-5xl">
       <AudioPlayer compact onError={() => setAudioFailed(true)} src={src} title={title ?? t("play")} />
     </div>
   );

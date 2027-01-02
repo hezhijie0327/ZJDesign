@@ -51,7 +51,9 @@ export function VariantGrid({
           className="flex min-w-0 flex-col items-center gap-3 rounded-field border border-line bg-surface-2/35 p-4"
           key={item.caption}
         >
-          <div className="flex min-h-20 w-full flex-1 flex-wrap items-center justify-center gap-2.5">{item.node}</div>
+          <div className="flex min-h-20 w-full flex-1 flex-wrap items-center justify-center gap-2.5 [&>*]:max-w-full">
+            {item.node}
+          </div>
           <figcaption className="rounded-full border border-line/70 bg-surface px-2.5 py-0.5 text-center font-mono text-xs text-ink-3">
             {item.caption}
           </figcaption>

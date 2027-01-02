@@ -116,7 +116,7 @@ function ResultsContextProbe() {
   const cacheUrl = useCacheUrl();
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-field border border-line/60 bg-surface-2/40 px-3 py-2 font-mono text-xs text-ink-2">
-      <span className="inline-flex items-center gap-1.5">
+      <span className="flex max-w-full flex-wrap items-center gap-1.5">
         {t("demo.results.viewLayouts.probeResultsOnNewTab")}:
         <Badge tone={settings.resultsOnNewTab ? "accent" : "neutral"} variant="soft">
           {String(settings.resultsOnNewTab)}

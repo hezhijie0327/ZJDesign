@@ -115,7 +115,7 @@ export function VideoGrid({
   });
   // density keys off the column width (self-marked containment — DESIGN.md §8)
   return (
-    <div className={layout === "strip" ? STRIP_SCROLLER : "@container"}>
+    <div className={layout === "strip" ? STRIP_SCROLLER : "@container w-full min-w-0"}>
       <div
         className={
           layout === "strip"

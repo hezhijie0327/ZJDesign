@@ -107,10 +107,11 @@ export function UnitConverterAnswer({ data, compact = false }: { data: UnitConve
   const unitTrigger =
     "-ms-2 px-2 text-control font-medium text-ink transition-colors dur-fast ease-standard hover:text-accent";
   const panelClass = cn(ANSWER_CELL, "min-w-0");
-  // text-lg keeps 6.213712 (~88px) inside a true 320px full card's ~91px stacked
-  // inner panel width (text-xl exceeds it even on a dedicated row).
-  const valueClass = "h-9 truncate text-end text-lg font-semibold leading-9 tabular-nums text-ink";
-  const rateNoteClass = "mt-2 truncate border-t border-line pt-2 text-xs text-ink-3";
+  // Numeric results never ellipsize (`6.2…` hides precision): text-base on narrow
+  // panels stepping to text-lg at sm+, nowrap with horizontal scroll fallback.
+  const valueClass = "h-9 text-end text-base font-semibold leading-9 tabular-nums text-ink sm:text-lg";
+  const resultValueClass = "overflow-x-auto whitespace-nowrap";
+  const rateNoteClass = "mt-2 break-words border-t border-line pt-2 text-xs leading-5 text-ink-3";
 
   // the Answers list wrapper (or DirectAnswerCard) already draws the accent
   // card — render only the twin panels, no container of our own (a nested
@@ -172,7 +173,7 @@ export function UnitConverterAnswer({ data, compact = false }: { data: UnitConve
             />
             {/* CopyButton orders before value in wrap order so a wrapped value owns its full row (no 3rd line); inline flex order keeps unit first and value growing into free space >= basis. */}
             <p
-              className={cn(valueClass, "order-2 min-w-0 flex-1", compact ? "basis-18" : "basis-24")}
+              className={cn(valueClass, resultValueClass, "order-2 min-w-0 flex-1", compact ? "basis-18" : "basis-24")}
               dir="ltr"
               title={converted === null ? undefined : formatValue(converted)}
             >

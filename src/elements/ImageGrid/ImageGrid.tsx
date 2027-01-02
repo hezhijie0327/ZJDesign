@@ -25,7 +25,7 @@ export interface ImageGridProps {
 export function ImageGrid({ items, columns = 3, gap, className, onImageClick }: ImageGridProps) {
   const cols = columns === 2 ? "@sm:grid-cols-2" : columns === 4 ? "@sm:grid-cols-4" : "@sm:grid-cols-3";
   return (
-    <div className={cn("@container grid grid-cols-2", cols, gap ?? "gap-1.5", className)}>
+    <div className={cn("@container grid w-full min-w-0 grid-cols-2", cols, gap ?? "gap-1.5", className)}>
       {items.map((item, i) => {
         const key = item.src;
         return onImageClick ? (

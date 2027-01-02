@@ -485,8 +485,8 @@ export function BrowserToolbar({
     setError(false);
   }, [view.url]);
 
-  const iconSize = compact ? "size-3.5" : "size-4";
-  const btnSize = compact ? "sm" : "md";
+  const iconSize = compact ? "size-3" : "size-3.5";
+  const btnSize = compact ? "xs" : "sm";
 
   const navigate = async (value: string) => {
     const raw = value.trim();
@@ -525,7 +525,7 @@ export function BrowserToolbar({
           ? "flex min-w-0 flex-1 items-center gap-1"
           : cn(
               "flex shrink-0 items-center border-b border-line bg-surface",
-              compact ? "gap-1 px-2.5 py-2" : "gap-1.5 px-3 py-2.5",
+              compact ? "gap-1 px-2 py-1.5" : "gap-1 px-3 py-2",
             ),
         className,
       )}
@@ -558,8 +558,10 @@ export function BrowserToolbar({
         <div className={cn("min-w-0 flex-1", !bare && "ps-1")}>
           <SearchBox
             className={cn(
-              "[&>div]:rounded-full [&>div]:bg-surface [&>div]:px-3",
-              compact ? "[&>div]:min-h-7 [&>div]:py-0.5" : "[&>div]:min-h-8 [&>div]:py-0.5",
+              "min-w-0 [&>div]:rounded-full [&>div]:bg-surface [&_.zjs-editor]:text-sm [&_.zjs-editor]:leading-5",
+              compact
+                ? "[&>div]:h-7 [&>div]:min-h-7 [&>div]:px-2.5 [&>div]:py-0"
+                : "[&>div]:h-8 [&>div]:min-h-8 [&>div]:px-3 [&>div]:py-0",
             )}
             editableProps={{
               title: view.url,
@@ -590,7 +592,7 @@ export function BrowserToolbar({
         <div
           className={cn(
             "flex min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-surface",
-            compact ? "h-7 px-3" : "h-8 px-3.5",
+            compact ? "h-7 px-2.5" : "h-8 px-3",
             !bare && "ms-1",
           )}
         >

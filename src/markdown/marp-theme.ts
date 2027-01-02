@@ -353,9 +353,9 @@ section mark::before {
   content: "";
   position: absolute;
   z-index: -1;
-  bottom: calc((100% - 1em) / 2 - 0.02em);
+  bottom: calc((100% - 1em) / 2 - 0.06em);
   inset-inline: -0.22em;
-  height: 0.26em;
+  height: 0.52em;
   background: var(--highlight-bg);
   clip-path: polygon(
     0 14%,

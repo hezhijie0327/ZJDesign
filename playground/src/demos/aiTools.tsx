@@ -964,7 +964,7 @@ export function AiToolViewsDemo() {
             takeover chip
           </span>
         </div>
-        <div className="flex w-80 flex-col rounded-card border border-line bg-bg p-3">
+        <div className="flex w-full max-w-80 flex-col rounded-card border border-line bg-bg p-3">
           <BrowserMirrorSection
             autoOpenOnWait={false}
             sessions={{

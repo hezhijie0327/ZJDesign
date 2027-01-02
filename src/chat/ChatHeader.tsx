@@ -26,19 +26,19 @@ export interface ChatHeaderProps {
  *  subtitle/status without injecting a fallback title when title is omitted. */
 export function ChatHeader({ title, subtitle, status, avatar, icon, actions, trailing, className }: ChatHeaderProps) {
   return (
-    <header className={cn(PANEL_HEADER, "bg-bg py-3", className)}>
+    <header className={cn(PANEL_HEADER, "flex-wrap bg-bg py-3", className)}>
       {avatar ?? icon}
-      <div className="min-w-0 flex-1">
+      <div className="min-w-24 flex-1">
         {title ? <h2 className={cn(CARD_TITLE_SM, "truncate")}>{title}</h2> : null}
         {subtitle || status ? (
-          <div className="flex items-center gap-2 text-xs text-ink-3">
-            {subtitle ? <span className="truncate">{subtitle}</span> : null}
+          <div className="flex min-w-0 items-center gap-2 text-xs text-ink-3">
+            {subtitle ? <span className="min-w-0 truncate">{subtitle}</span> : null}
             {status ? <span className="shrink-0 truncate">{status}</span> : null}
           </div>
         ) : null}
       </div>
       {actions || trailing ? (
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="ms-auto flex shrink-0 items-center gap-1">
           {actions}
           {trailing}
         </div>

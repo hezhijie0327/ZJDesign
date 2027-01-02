@@ -52,15 +52,15 @@ export function FamilyMarkDemo() {
         <div className="space-y-6">
           <DemoCard>
             <DemoRow label={t("demo.brand.familyMarkSet")}>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 2xl:grid-cols-5">
                 {PRODUCT_MARKS.map((mark) => (
                   <div
-                    className="flex flex-col items-center gap-3 rounded-card border border-line bg-paper p-5 text-center shadow-card"
+                    className="flex min-w-0 flex-col items-center gap-3 rounded-card border border-line bg-paper p-3 text-center shadow-card sm:p-4"
                     key={mark.key}
                   >
                     <FamilyMark label={`${mark.name} mark`} product={mark.key} size={56} />
-                    <div>
-                      <Wordmark className="text-base">{mark.name}</Wordmark>
+                    <div className="min-w-0 max-w-full">
+                      <Wordmark className="text-sm sm:text-base">{mark.name}</Wordmark>
                       <p className={cn(META, "mt-1")}>{mark.key}</p>
                     </div>
                   </div>
