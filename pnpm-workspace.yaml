@@ -4,14 +4,12 @@ packages:
 
 # Supply-chain overrides (family contract, sync with ZJBlog/ZJSearch):
 # katex ≥ 0.18.2 clears the prototype-pollution advisory; the direct
-# dependency is 0.19.1 so rehype-katex/remark-math ride the same tree
+# dependency is 0.19.x so rehype-katex/remark-math ride the same tree
 # (the katex.min.css import stays version-aligned).
-# image-size 2.0.3 clears both ReDoS advisories (GHSA-5p2g-fcmc-qvqq,
-# GHSA-w3rx-r6r6-pgpr); pptxgenjs pins ^1.2.1 but never touches the
-# package at runtime, so the exact pin is safe.
+# (`image-size` override removed after @marp-team/marp-core 5 dropped that
+# transitive dependency — override matched nothing.)
 overrides:
   katex: ^0.19.1
-  image-size: 2.0.3
 
 allowBuilds:
   esbuild: true
