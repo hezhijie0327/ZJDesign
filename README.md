@@ -21,7 +21,7 @@ ZJ 产品家族的共享设计系统：暖纸底 × 墨色文字 × 琥珀金。
 - **图表库（手绘 SVG，零图表依赖）**：`LineChart` / `BarChart` / `BarList` / `ComposedChart` / `RadarChart` / `ScatterChart` / `HeatmapChart` / `TreemapChart` / `FunnelChart` / `GaugeChart` / `CandlestickChart` / `SankeyChart` / `Sparkline`（`variant="line"|"area"|"bars"` 三合一） / `AccuracyBarChart` / `Legend` / `Tracker` / `StockTicker`——全部骑 `CHART_SERIES` 金色梯，悬停读值；语法高亮代码卡统一用 `./markdown` 的 `CodeCard`
 - **实时文档编辑器**：`TipTapEditor`（TipTap 3.x / ProseMirror——语法就地转换、工具栏、`@` 提及面板、slash 菜单；每个家族输入框都骑这一个输入引擎）
 - **主题层**：`useTheme`（auto / light / dark / black 四态）+ 防闪 `THEME_BOOTSTRAP` + localStorage / cookie 双持久化
-- **材质三界（DESIGN.md §10）**：纸承载内容（`--paper` 棉纸底、`PaperSheet`/`PAPER_CARD`、兄弟位 `Tape` + 未裁剪外层 `.paper-contour` 轮廓投影，内容默认 0° 平直不歪）、玻璃只做悬浮 chrome（`GLASS` / `GLASS_STRONG` 92% 强玻璃 + `backdrop-blur-glass` + `shadow-glass` 光学内缘——NavBar / 菜单 / Toast / 工具条 / 键盘与触控板壳骑它，内容不骑玻璃）、墨盖下动作（主按钮 `bg-accent-strong text-accent-contrast` 金底墨字印章 + `PRESS` 93ms `dur-press` 压缩与 `ease-spring` 回弹）；`ThemeToggle` 单击按 `auto → light → dark → black` 循环切换主题
+- **材质四元：纸 + 墨 + 玻璃 + 液体（DESIGN.md §6/§10）**：纸承载内容（`--paper` 棉纸底、`PaperSheet`/`PAPER_CARD`、兄弟位 `Tape` + 未裁剪外层 `.paper-contour` 轮廓投影，内容默认 0° 平直不歪）、玻璃只做悬浮 chrome（`GLASS` / `GLASS_STRONG` 92% 强玻璃 + `backdrop-blur-glass` + `shadow-glass` 光学内缘——NavBar / 菜单 / Toast / 工具条 / 键盘与触控板壳骑它，内容不骑玻璃）、墨盖下动作（主按钮 `bg-accent-strong text-accent-contrast` 金底墨字印章 + `PRESS` 93ms `dur-press` 压缩与 `ease-spring` 回弹）、**液体负责状态之间的连续传递**（闭式解析弹簧采样烘焙进合成器 WAAPI `transform` 关键帧，打断时从精确位置与速度续接；液桥两端前导/拖尾差动拉伸后归位，体积守恒 `scaleY = 1/scaleX`；不用 SVG gooey 模糊滤镜、不新增颜色 token、不牺牲静态材质肌理）；`ThemeToggle` 单击按 `auto → light → dark → black` 循环切换主题
 - **品牌语言**：`Wordmark` / `FamilyMark`（`product` 与 `favicons/*.svg` 原图元完全同源，另导出 `FAMILY_MARKS` / `familyMarkSvg`）/ `OgCard`
 - **垂直能力子路径**：按需加载的 `./media`、`./markdown`（含 `Prose` / 抗卡顿流式 `StreamingMarkdown` 与 `Streamdown` / `compileDeck` / `createCodeHighlighter`）、`./chat`（完整 ChatBot Kit，静态入口不含 Markdown/TipTap）、`./editor`、`./deck`、`./print`、`./comments`（可选 `@giscus/react`）、`./crypto`、`./crypto/node`、`./keyboard`（虚拟键盘三变体）与 `./touchpad`（手势式虚拟触控板）
 
@@ -219,6 +219,41 @@ export function AssistantPanel() {
 - 承载真实日期或状态信息的 `Postmark` 传 `decorative={false}`（默认装饰态会 `aria-hidden`），放在文档流末尾而非绝对定位压在表单错误上。
 - 拍立得照片卡用 `PolaroidCard`（内建 `useImgFallback` 失败兜底门与同心圆角媒体位，`fit="contain"` 可不裁边展示贴纸插画；`tilt="auto"` 同样只在单角胶带时微倾）。
 - 项目卡 `ProjectCard` 封面默认 `mediaAspect="phi"`（`aspect-phi` ≈ 1.618:1），紧凑网格需要横幅时用规范 `mediaAspect="wide"`（`21:9`），替代宿主深层选择器 `[&_.aspect-phi]:aspect-[21/9]` 覆盖（消费方后续迁移即可）。外层 `Link`（或 `linkComponent`）+ 内层 `article` 语义不变，圆角仍同心（外 `rounded-card` 17px − `p-2` 8px = 内 9px）；外层 `group-lift` 与内层 `group-lift-face` 让细指针悬停时纸面抬升 2px 与 `shadow-pop` 同步发生，触屏、内部聚焦、减弱动效与 `data-motion="off"` 下保持静止。密集型结果/AI/列表行（`CARD_FLAT` / `RESULT_CARD` / `SURFACE_CELL`）保持扁平，不统一加纸光学层。悬停抬升作用于整个外层 `group-lift` 装配组（`translate` 与静态 `rotate` 独立合成），胶带、角标、正文与纸面同步移动 2px；`shadow-card → shadow-pop` 只落在纸面 `group-lift-face` 上，外层不产生矩形投影；细指针悬停且非 `focus-within`、非减弱动效时才触发。小票组件 `ReceiptCard` 支持行首 `leading` 缩略图插槽、`tape` 顶部外置胶带（自动放在锯齿遮罩外）与 `stampNote` 票号位。富海报分享弹窗 `PosterShareSheet` 组合海报预览、当面扫码二维码与可选 `summary` 插槽（保存 PNG / 复制链接 / 系统分享 / 发送图片文件，`compose` 回调配合 `composePolaroidPoster` 使用，所有文案经 `labels` 传入），可选 `qrProps` 自定义二维码样式（`dotStyle`/`eyeStyle`/`icon`/`iconShape` 等同步作用于屏幕码与海报隐藏码源，海报码源仍固定棉纸底墨色）。
+
+### 液体连续性与「步骤条」选型
+
+「纸、墨、玻璃」定义静止时谁承载内容、谁浮在上面、谁盖下动作；「液体」定义状态切换时元素怎样连续地从一个位置/形态流到另一个位置/形态，而不是生硬闪现、换字体或跳宽：
+
+- **`InlineEdit` 展示↔编辑连续与干净单一模型（0.14）**：`InlineEdit` 统一为一套受控/非受控状态逻辑，没有任何双模式分支——非受控用 `defaultOpen`（默认 `true` 直接进编辑器，宿主原有 `{editing && <InlineEdit .../>}` 条件挂载写法升级后照常直接展开），保存或取消组件都会自行关闭会话并回调（`onCancel` 改为可选回调）；受控用标准 `open` + `onOpenChange`。`surface="field"`（默认）保留光学输入框壳用于消息/段落编辑；做标题行内零跳变编辑时传 `defaultOpen={false} surface="line"`：编辑器通过 `.zjs-editor-line` 继承外层文字的字族、字号、字重、行高与字距，与展示触发器共享相同的 `px`/`py` 与常驻 1px 底边线，每次打开都从最新 `value` 初始化全新草稿。
+
+```tsx
+import { InlineEdit } from "@hezhijie0327/zjdesign";
+import { useState } from "react";
+
+function InlineTitle() {
+  const [title, setTitle] = useState("纸面物理札记");
+  return (
+    <InlineEdit
+      defaultOpen={false}
+      surface="line"
+      value={title}
+      label="重命名标题"
+      onSave={setTitle}
+      className="font-serif text-xl font-semibold leading-8 text-ink"
+    />
+  );
+}
+```
+
+- **`Switch` / 菜单开关行**：轨道与滑块片段（`SWITCH_TRACK`/`SWITCH_THUMB`）单一来源；`ChatMenu` 的 `menuitemcheckbox` 行通过共享装饰开关视觉与同一个 `useLiquidSwitchThumb` 驱动液滴拉伸/倾斜形变，不嵌套第二个 `<button>`，也不另画一套开关皮肤。滑块位移仍走 CSS `translate`（保证 RTL、减弱动效与手动类切换契约），液滴形变走 WAAPI `transform` 且从不调度 rAF。
+- **变体同源 DNA 与「变体不改家族基因」原则**：所有变体继承母组件的材质角色、选中色族与字重层级，只改变几何/密度/方向，绝不为了做动画把组件换成另一族皮肤（例如把实心琥珀印章 `bg-accent-strong text-accent-contrast` 改成浅琥珀软胶囊，或把纸面对话框改成玻璃框）。因此：
+  - `Tabs` `variant="underline"`：文字全程保持纸面上的 `text-accent`（每帧对比度安全），所以一条共享液体墨线（`.liquid-indicator` + `useLiquidIndicator`）可以从旧选项真正滑向新选项；跨行折行时不斜飞，按 `dur-fast` 原地柔和淡入。
+  - `Tabs` `pill` / `touch` / `Segmented`：保留家族实心琥珀墨印章脸，用 `PRESS` 印章按压回弹 + `press-motion` 单调色彩过渡表达连续感（暗色主题下深墨字若随琥珀滑出胶囊落上深色轨道会丢对比度，所以让动画迁就材质而不是破坏材质）。
+- **Apple 式到头/到底缓冲**：`Switch` 滑块在 CSS `translate` 位移之上叠加「出发拉伸 → 飞行 → 终点压扁 → 轻微回弹归位」体积守恒形变（`bakeImpactStrain`）；`Carousel` 翻页不再瞬时硬跳，改用闭式弹簧逐帧滑行（滑行期挂起 CSS snap、落定恢复、滚轮/触摸可打断），在首尾边界按方向键还会触发 `rubberBandDistance` 有界橡皮筋拉动与回弹。
+- **流式输出的液体墨流**：正文流式尾光标、代码/公式行内光标与思考光标统一为 2px 琥珀墨线（`--accent-strong`）的毛细弯月面呼吸（以基线为原点做 `scaleY` 轻起伏而非生硬数码闪烁）；流结束经 `useExitPresence` 以 `opacity` + `scaleY(0.35)` 像墨滴回缩一样沉入基线，不使用逐字包裹 `<span>`，不打断抗卡顿流式分块缓存。`PhaseStrip` 当前段胶囊改为绝对定位在文字后方的背景层，各态标签盒恒定，切换阶段不再把后面的文字挤来挤去。
+- **`Steps` 还是 `PhaseStrip`**：`Steps` 是带序号圆盘、标题与描述的流程步骤条，支持 `orientation="vertical"`（默认）与 `"horizontal"`、`size="md" | "sm"`；`PhaseStrip` 才是 ZJSearch 回答页标题下方那条紧凑横条「✓ 规划 — ✓ 检索 — ✓ 撰写」（`segments={phaseSegmentsOf(stage, t)}`），专用于 AI 运行的宏观阶段状态（`streaming` / `awaiting` / `done` / `stopped` / `error`），没有迷你版 `Steps` 之分。Playground 中分别位于 `navigation/steps` 与 `run/run-header`（`RunHeader` 演示页内的 `PhaseStrip` 展区）。
+- **`Collapse` / `Accordion` 双向折叠**：修复了从关闭态首次展开（以及 `unmountAfterHide` 后重新展开）直接以 `1fr` 挂载导致只播收起不播展开的问题；`animateOnMount` 只管初始即开面板是否在挂载时播放展开，之后的每次关闭→打开都在运动允许时完整过渡 `0fr → 1fr`。
+- **减弱动效**：所有液体 JS 驱动统一走 `useMotionAllowed()`（`MotionProvider enabled={false}` 或系统 `prefers-reduced-motion: reduce`），关闭时直接落到精确目标态，静态纸/玻璃/液滴曲率肌理保留。
 
 ## 页面底盘（一次 import 的车架）
 
