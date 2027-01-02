@@ -30,7 +30,7 @@ export interface PrintButtonProps {
   /** Inject the brand wordmark line above the content (default true) */
   wordmark?: boolean;
   /** "a4" for flowing content; "deck" for fixed 16:9 slide sheets */
-  paper?: "a4" | "deck";
+  paper?: "a3" | "a4" | "a5" | "deck";
   /** Optional trailing source reference links */
   sources?: PrintSource[];
   sourcesLabel?: string;

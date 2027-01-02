@@ -86,15 +86,17 @@ export interface PrintOptions {
       window.print() -- the paper face is the terminal state there, so tell
       the user to output the content from the browser's Print menu */
   hint?: string;
-  /** the paper the clone lays out on: "a4" (default -- the injected
-      wordmark/heading chrome, print.css's @page margins, the paper
-      size/orientation following the print dialog) or "deck" (fixed 16:9
-      landscape sheets, one slide per page via the clone's own marpit
-      @page re-asserted AFTER print.css, no injected chrome -- the deck's
-      cover slide IS the title page; the sources tail starts on its own
-      sheet).  Decks printed through the a4 path collapse into
-      portrait pages with half-empty sheets and a near-blank page 1. */
-  paper?: "a4" | "deck";
+  /** the paper family for non-deck content:
+      - "a4" (default): screen preview shows an A4 sheet; real printing keeps
+        `size: auto` in @page so the print dialog's chosen paper (A3/A4/A5/Letter/
+        landscape) wins and cloned content reflows to actual printable width
+        via `zjsp` container queries in print.css.
+      - "a3" / "a5": fixed A3/A5 portrait size for BOTH screen preview sheet and
+        @page size (explicit fixed-size print jobs).
+      - "deck": fixed 16:9 landscape slide sheets via marpit's own @page, no
+        injected wordmark chrome, never wrapped in `.zjs-print-paper` (decks
+        printed on flow paper collapse into half-empty portrait sheets). */
+  paper?: "a3" | "a4" | "a5" | "deck";
 }
 
 /** Returns the view's dispose function (an effect's cleanup): the dialog
@@ -115,6 +117,12 @@ export function printDocument(options: PrintOptions): () => void {
     paper = "a4",
   } = options;
   const deckPaper = paper === "deck";
+  const PAPER_SHEET_SPECS = {
+    a3: { width: "297mm", pad: "20mm", pageRule: "@page { size: A3 portrait; margin: 20mm; }" },
+    a4: { width: "210mm", pad: "16mm 14mm", pageRule: "" },
+    a5: { width: "148mm", pad: "12mm", pageRule: "@page { size: A5 portrait; margin: 12mm; }" },
+  } as const;
+  const sheetSpec = PAPER_SHEET_SPECS[deckPaper ? "a4" : paper];
   const filePrefix = brand ? `${brand.toLowerCase()}` : "zjs";
   // a chart whose live render never ran (below the fold -- the viewport
   // gate) or whose colors are baked dark needs a neutral re-render BEFORE
@@ -133,6 +141,18 @@ export function printDocument(options: PrintOptions): () => void {
   const root = document.createElement("div");
   root.id = "zjs-print-view-root";
   root.className = "zjs-print-sheet";
+  root.dataset.paperSize = paper;
+  if (!deckPaper) {
+    root.style.setProperty("--zjs-paper-w", sheetSpec.width);
+    root.style.setProperty("--zjs-paper-pad", sheetSpec.pad);
+  }
+  // Fixed A3/A5 presets re-assert their own @page size AFTER print.css (a <style>
+  // in <head> survives root.innerHTML rebuilds and is torn down with the view).
+  // Default "a4" injects NO size rule so the print dialog's paper choice stays live.
+  const pageSizeStyle = document.createElement("style");
+  pageSizeStyle.setAttribute("data-zjs-print-page-size", "");
+  pageSizeStyle.textContent = sheetSpec.pageRule;
+  if (!deckPaper && sheetSpec.pageRule) document.head.appendChild(pageSizeStyle);
   document.body.classList.add("zjs-print-view");
   // the saved PDF's filename comes from the document title -- mirror the
   // MD export's naming: <brand>_<safeTitle>.<fileTag>
@@ -212,7 +232,7 @@ export function printDocument(options: PrintOptions): () => void {
         // the row carries the chip's anchor target: the browser's
         // print-to-PDF preserves same-document fragment links, so a [n]
         // on the paper jumps straight to this row in the saved PDF
-        return `<div id="ref-${n}" style="font-size:11.5px;color:var(--ink-2);margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">[${n}] ${escapeHtml(
+        return `<div id="ref-${n}" style="font-size:11.5px;line-height:1.5;color:var(--ink-2);margin-bottom:4px;overflow-wrap:anywhere;word-break:break-word;">[${n}] ${escapeHtml(
           item.title,
         )} — ${escapeHtml(item.netloc)}</div>`;
       })
@@ -237,27 +257,81 @@ export function printDocument(options: PrintOptions): () => void {
         }
       `;
     } else {
-      // the clone's page-shell block padding (SECTION_DETAIL's py-16 etc.)
-      // doubles the injected chrome spacing on paper — the divider's own
-      // bottom margin owns the gap between the rule and the content
+      // Page-shell vertical/horizontal gutters & width caps clear so body aligns flush
+      // with the injected wordmark/divider on ONE paper measure (on @media print too,
+      // where `main article` never matches #zjs-print-view-root outside <main>).
       clone.style.paddingTop = "0";
       clone.style.paddingBottom = "0";
+      clone.style.paddingLeft = "0";
+      clone.style.paddingRight = "0";
+      clone.style.maxWidth = "none";
+      clone.style.marginLeft = "0";
+      clone.style.marginRight = "0";
+      // Tag grids for container-driven paper reflow (print.css `zjsp` queries key off
+      // ACTUAL paper content width, never desktop viewport width):
+      // - Rail shells (fixed rem/px track templates like lg:grid-cols-[minmax(0,1fr)_18rem]
+      //   or col/row-start placement grids): their side `<aside>` is stripped by
+      //   dropSelectors, so tag `data-zjs-print-rail` → CSS renders plain block flow
+      //   (zero phantom rail track on A3/landscape preview too).
+      // - Genuine content grids (`sm:grid-cols-3` etc.): tag `data-zjs-print-cols="N"`
+      //   (declared max column count clamped 1..4) → CSS `repeat(var(--zjs-print-cols),…)`
+      //   adapts columns to paper width (A5 fewer columns, A4 standard, A3 full columns).
+      // - Dossier sheets carry their own anonymous @container band ladder — never tag.
+      for (const el of [clone, ...clone.querySelectorAll<HTMLElement>("[class]")]) {
+        if (el.closest("[data-dossier-sheet]")) continue;
+        const tokens = (el.getAttribute("class") ?? "").split(/\s+/).filter(Boolean);
+        if (!tokens.includes("grid")) continue;
+        const hasFixedTrack = tokens.some(
+          (c) => /^(?:[a-z0-9-]+:)?grid-cols-\[.+\]$/.test(c) && /\d+(?:\.\d+)?(?:rem|px)/.test(c),
+        );
+        const hasPlacementChild = [...el.children].some((c) =>
+          /(?:col|row)-start-/.test(c.getAttribute("class") ?? ""),
+        );
+        if (hasFixedTrack || hasPlacementChild) {
+          el.setAttribute("data-zjs-print-rail", "1");
+        } else {
+          let maxCols = 0;
+          for (const c of tokens) {
+            const m = c.match(/(?:^|:)grid-cols-(\d+)$/);
+            if (m) maxCols = Math.max(maxCols, Number(m[1]));
+          }
+          if (maxCols === 0) {
+            const arb = tokens.find((c) => /(?:^|:)grid-cols-\[.+\]$/.test(c));
+            if (arb) {
+              const inner = arb
+                .slice(arb.indexOf("[") + 1, -1)
+                .replace(/_/g, " ")
+                .trim();
+              maxCols = inner ? inner.split(/\s+/).length : 1;
+            }
+          }
+          el.setAttribute("data-zjs-print-cols", String(Math.min(4, Math.max(1, maxCols || 1))));
+        }
+      }
+      // Chrome divider only when chrome exists — never leave an orphan hairline above
+      // wordmark-less/heading-less sources (e.g. SealedDossier's own letterhead).
+      const topChrome =
+        wordmark || heading
+          ? `${wordmark}${
+              heading
+                ? `<div style="font-family: var(--font-serif, Georgia, serif); font-size:24px;font-weight:var(--font-weight-semibold);color:var(--ink);margin-top:14px;">${escapeHtml(heading)}</div>`
+                : ""
+            }<div style="height:1px;background:var(--line);margin:16px 0 24px;"></div>`
+          : "";
       root.innerHTML = `
-        ${wordmark}
-        ${
-          heading
-            ? `<div style="font-family: var(--font-serif, Georgia, serif); font-size:24px;font-weight:var(--font-weight-semibold);color:var(--ink);margin-top:14px;">${escapeHtml(heading)}</div>`
-            : ""
-        }
-        <div style="height:1px;background:var(--line);margin:16px 0 24px;"></div>
-        ${clone.outerHTML}
-        ${
-          hasTail
-            ? `<div style="height:1px;background:var(--line);margin:28px 0 12px;"></div>
-        ${sourcesLabel ? `<div style="font-size:12px;font-weight:var(--font-weight-semibold);color:var(--ink-2);margin-bottom:6px;">${escapeHtml(sourcesLabel)}</div>` : ""}
-        ${sourceRows}`
-            : ""
-        }
+        <div class="zjs-print-paper">
+          <div class="zjs-print-body">
+          ${topChrome}
+          ${clone.outerHTML}
+          ${
+            hasTail
+              ? `<div style="height:1px;background:var(--line);margin:28px 0 12px;"></div>
+          ${sourcesLabel ? `<div style="font-size:12px;font-weight:var(--font-weight-semibold);color:var(--ink-2);margin-bottom:6px;">${escapeHtml(sourcesLabel)}</div>` : ""}
+          ${sourceRows}`
+              : ""
+          }
+          </div>
+        </div>
       `;
     }
     if (deckPaper) {
@@ -293,6 +367,7 @@ export function printDocument(options: PrintOptions): () => void {
       unmountRootAsync(island.root);
     }
     root.remove();
+    pageSizeStyle.remove();
     document.body.classList.remove("zjs-print-view");
     document.title = prevTitle;
   };

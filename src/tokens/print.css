@@ -116,15 +116,41 @@
     display: block !important;
     background: #ffffff !important;
     color: var(--ink);
-    min-height: 100vh;
-    padding: 40px;
+    min-height: 0;
+    padding: 0;
   }
 
   /* the preview furniture never prints */
   #zjs-print-view-root.zjs-print-preview {
     position: static;
     overflow: visible;
-    padding: 0;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  /* Preview paper card dissolves into the page box on real paper — @page margins
+     own geometry while container-type:inline-size keeps zjsp queries measuring
+     the ACTUAL printable width of whatever paper the dialog selected. */
+  #zjs-print-view-root .zjs-print-paper {
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  /* Direct Ctrl/Cmd+P on wide paper (A3/landscape): aside rails are display:none,
+     collapse fixed-rem rail templates inside print sources to single flow too */
+  [data-print-source] [class*="grid-cols-["][class*="rem"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  [data-print-source] [class*="col-start-"],
+  [data-print-source] [class*="row-start-"] {
+    grid-column: auto !important;
+    grid-row: auto !important;
   }
 
   #zjs-print-view-root .zjs-print-close {
@@ -425,7 +451,11 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     background: #ffffff;
-    padding: 48px 40px 72px;
+    padding: 68px 20px 72px;
+  }
+
+  #zjs-print-view-root.zjs-print-deck.zjs-print-preview {
+    background: #ffffff;
   }
 
   .zjs-print-hint {
@@ -468,15 +498,6 @@
   #zjs-print-view-root .zjs-print-close:hover {
     color: var(--ink);
   }
-}
-
-#zjs-print-view-root.zjs-print-preview > * {
-  max-width: 210mm;
-  margin-inline: auto;
-}
-
-#zjs-print-view-root.zjs-print-deck.zjs-print-preview > * {
-  max-width: 1280px;
 }
 
 /* Paper-view hygiene shared by the SCREEN print-preview face (.zjs-print-preview
@@ -654,4 +675,134 @@
 #zjs-print-view-root mark::before,
 #zjs-print-view-root .mark-highlight::before {
   content: none !important;
+}
+
+/* ── Adaptive paper sheet & paper-width container reflow ─────────────────────
+   Flow paper sheet (non-deck): on screen preview renders as one centered paper card
+   with a hairline outline on pure white ground (`--zjs-paper-w` / `--zjs-paper-pad` set from print.ts preset), and on
+   @media print resets to a zero-chrome container whose inline size IS the printable
+   paper width. `container-type: inline-size` leaves block-axis size free so multi-page
+   PDF fragmentation paginates normally (verified 8-page PDF). */
+
+#zjs-print-view-root article {
+  max-width: none !important;
+}
+
+/* Long code lines wrap on narrow paper (A5) instead of clipping at page edge */
+#zjs-print-view-root pre {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+}
+
+#zjs-print-view-root .zjs-print-paper {
+  box-sizing: border-box;
+  container-type: inline-size;
+  container-name: zjsp;
+  width: var(--zjs-paper-w, 210mm);
+  max-width: 100%;
+  margin-inline: auto;
+  background: #ffffff;
+  padding: var(--zjs-paper-pad, 16mm 14mm);
+  border: 1px solid #e6e1d6;
+  box-shadow: none;
+}
+
+/* Reading-measure caps clear on paper (preview and print alike — host print.css only
+   cleared lg:max-w-* inside @media print, which made preview narrower than paper) */
+#zjs-print-view-root .max-w-xl,
+#zjs-print-view-root .max-w-2xl,
+#zjs-print-view-root .max-w-3xl,
+#zjs-print-view-root .max-w-4xl,
+#zjs-print-view-root .max-w-prose,
+#zjs-print-view-root .lg\:max-w-3xl,
+#zjs-print-view-root .lg\:max-w-prose {
+  max-width: none !important;
+}
+
+/* Screen pull-out negative gutters (-mx-9 / sm:-mx-11 on embedded blocks) never
+   push paper content outside the printable left/right edges */
+#zjs-print-view-root [class*="-mx-"] {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* Rail shells converted to plain vertical flow (aside rail already stripped) */
+#zjs-print-view-root [data-zjs-print-rail="1"] {
+  display: block !important;
+}
+
+#zjs-print-view-root [data-zjs-print-rail="1"] > * {
+  grid-column: auto !important;
+  grid-row: auto !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* Container-driven paper grid ladder on ACTUAL printable width (`zjsp`):
+   - < 380px (very narrow custom paper): 1 column
+   - 380–559px (A5 printable ~124–126mm ≈ 469px): max 2 columns (compact, never 4 slivers)
+   - 560–879px (A4 printable 182mm ≈ 688px): 3-col grids get 3 columns, 4-col grids 2×2
+   - ≥ 880px (A3 printable ~257mm ≈ 970px / landscape sheets): 4-col grids regain 4 columns */
+#zjs-print-view-root [data-zjs-print-cols] {
+  --zjs-print-cols: 1;
+  display: grid !important;
+  grid-template-columns: repeat(var(--zjs-print-cols, 1), minmax(0, 1fr)) !important;
+  column-gap: 16px !important;
+  row-gap: 14px !important;
+}
+
+#zjs-print-view-root [data-zjs-print-cols] > * {
+  grid-column: auto !important;
+  min-width: 0;
+}
+
+@container zjsp (min-width: 380px) {
+  #zjs-print-view-root [data-zjs-print-cols="2"],
+  #zjs-print-view-root [data-zjs-print-cols="3"],
+  #zjs-print-view-root [data-zjs-print-cols="4"] {
+    --zjs-print-cols: 2;
+  }
+}
+
+@container zjsp (min-width: 560px) {
+  #zjs-print-view-root [data-zjs-print-cols="3"] {
+    --zjs-print-cols: 3;
+  }
+}
+
+@container zjsp (min-width: 880px) {
+  #zjs-print-view-root [data-zjs-print-cols="4"] {
+    --zjs-print-cols: 4;
+  }
+}
+
+/* Typography scales with paper width through the single --prose-size root variable
+   (tokens.css derives --prose-h1..h6-size and --prose-code-size from it, and hosts'
+   .zjs-print-sheet rules read var(--prose-size), so prose & host prose stay in sync) */
+@container zjsp (max-width: 539px) {
+  #zjs-print-view-root .zjs-print-body {
+    --prose-size: 0.875rem;
+    --prose-leading: 1.7;
+  }
+}
+
+@container zjsp (min-width: 880px) {
+  #zjs-print-view-root .zjs-print-body {
+    --prose-size: 1.0625rem;
+  }
+}
+
+/* Dossier card chrome strips identically on screen preview and paper (previously
+   only stripped inside @media print, so preview differed from the printed page) */
+#zjs-print-view-root [data-dossier-sheet] article {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Deck preview keeps its exact pre-existing layout (stacked slides at 1280px cap) */
+#zjs-print-view-root.zjs-print-deck.zjs-print-preview > * {
+  max-width: 1280px;
+  margin-inline: auto;
 }

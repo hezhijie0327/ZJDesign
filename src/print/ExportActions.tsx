@@ -16,8 +16,8 @@ export interface ExportActionsProps {
   title: string;
   /** Brand wordmark text & filename prefix */
   brand?: string;
-  /** "a4" (default) for flowing content; "deck" for slide sheets */
-  paper?: "a4" | "deck";
+  /** Paper preset for flowing content: "a4" (default — adapts to dialog paper via container queries), fixed "a3"/"a5", or "deck" for 16:9 slide sheets */
+  paper?: "a3" | "a4" | "a5" | "deck";
   /** Brand wordmark line above the printed content (default true) */
   wordmark?: boolean;
   /** Copy button accessibility label; defaults to the package catalog */

@@ -159,3 +159,120 @@ describe("printDocument preview close icon", () => {
     expect(syncUnmountWarnings).toEqual([]);
   });
 });
+
+describe("printDocument adaptive paper layout & scenario isolation", () => {
+  it("flattens rail shells (aside stripped), tags content grids for zjsp reflow, and clears clone gutters", () => {
+    const source = document.createElement("div");
+    source.className = "mx-auto w-full max-w-7xl px-4 py-12";
+    source.innerHTML = `
+      <div class="grid grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <header class="w-full lg:col-start-1 lg:row-start-1">Header</header>
+        <article class="w-full max-w-2xl lg:col-start-1 lg:row-start-2">
+          Body
+          <div class="grid grid-cols-1 sm:grid-cols-3"><p>a</p><p>b</p><p>c</p></div>
+          <div class="grid grid-cols-4"><p>a</p><p>b</p><p>c</p><p>d</p></div>
+          <div class="grid grid-cols-[1fr_2fr]"><p>a</p><p>b</p></div>
+        </article>
+        <aside>TOC rail</aside>
+      </div>`;
+
+    const dispose = printDocument({
+      brand: "ZJBlog",
+      title: "t",
+      source,
+      sources: [],
+      dropSelectors: ["aside"],
+    });
+    try {
+      const root = document.getElementById("zjs-print-view-root") as HTMLElement;
+      expect(root.dataset.paperSize).toBe("a4");
+      expect(document.head.querySelector("[data-zjs-print-page-size]")).toBeNull();
+      expect(root.style.getPropertyValue("--zjs-paper-w")).toBe("210mm");
+
+      const paper = root.querySelector(".zjs-print-paper") as HTMLElement;
+      expect(paper).not.toBeNull();
+      const clone = paper.querySelector("[class*='max-w-7xl']") as HTMLElement;
+      expect(clone.style.paddingLeft).toBe("0px");
+      expect(clone.style.paddingRight).toBe("0px");
+      expect(clone.style.maxWidth).toBe("none");
+
+      const railGrid = clone.firstElementChild as HTMLElement;
+      expect(railGrid.getAttribute("data-zjs-print-rail")).toBe("1");
+      expect(railGrid.hasAttribute("data-zjs-print-cols")).toBe(false);
+      expect(railGrid.querySelector("aside")).toBeNull();
+
+      const grids = railGrid.querySelectorAll("article [data-zjs-print-cols]");
+      expect(grids[0]!.getAttribute("data-zjs-print-cols")).toBe("3");
+      expect(grids[1]!.getAttribute("data-zjs-print-cols")).toBe("4");
+      expect(grids[2]!.getAttribute("data-zjs-print-cols")).toBe("2");
+    } finally {
+      dispose();
+    }
+    expect(document.head.querySelector("[data-zjs-print-page-size]")).toBeNull();
+  });
+
+  it("explicit a3/a5 presets scope @page size to fixed paper while deck stays unwrapped", () => {
+    const source = document.createElement("div");
+    source.textContent = "body";
+
+    const d3 = printDocument({ brand: "ZJBlog", title: "a3", source, sources: [], paper: "a3" });
+    const root = document.getElementById("zjs-print-view-root") as HTMLElement;
+    expect(root.dataset.paperSize).toBe("a3");
+    expect(root.style.getPropertyValue("--zjs-paper-w")).toBe("297mm");
+    expect(document.head.querySelector("[data-zjs-print-page-size]")?.textContent).toContain("size: A3 portrait");
+    d3();
+    expect(document.head.querySelector("[data-zjs-print-page-size]")).toBeNull();
+
+    const d5 = printDocument({ brand: "ZJBlog", title: "a5", source, sources: [], paper: "a5" });
+    expect(document.getElementById("zjs-print-view-root")!.style.getPropertyValue("--zjs-paper-w")).toBe("148mm");
+    expect(document.head.querySelector("[data-zjs-print-page-size]")?.textContent).toContain("size: A5 portrait");
+    d5();
+    expect(document.head.querySelector("[data-zjs-print-page-size]")).toBeNull();
+
+    const dDeck = printDocument({
+      brand: "ZJBlog",
+      title: "deck",
+      source,
+      sources: [],
+      paper: "deck",
+      wordmark: false,
+    });
+    const deckRoot = document.getElementById("zjs-print-view-root") as HTMLElement;
+    expect(deckRoot.classList.contains("zjs-print-deck")).toBe(true);
+    expect(deckRoot.querySelector(".zjs-print-paper")).toBeNull();
+    dDeck();
+  });
+
+  it("never retags Dossier internal grids or injects an orphan divider above wordmark-less sources, and wraps source tails", () => {
+    const source = document.createElement("div");
+    source.setAttribute("data-dossier-sheet", "");
+    source.innerHTML = `<article class="@container w-full px-8"><div class="grid grid-cols-2 @sm:grid-cols-4"><span>a</span></div></article>`;
+    const dispose = printDocument({
+      brand: "ZJBlog",
+      title: "dossier",
+      source,
+      sources: [
+        {
+          n: 1,
+          title: "A very long source title that must wrap instead of clipping on A5 paper",
+          netloc: "example.com",
+        },
+      ],
+      sourcesLabel: "Sources",
+      wordmark: false,
+    });
+    try {
+      const root = document.getElementById("zjs-print-view-root") as HTMLElement;
+      const paper = root.querySelector(".zjs-print-paper") as HTMLElement;
+      expect(root.querySelector("[data-zjs-print-cols]")).toBeNull();
+      expect(root.querySelector("[data-zjs-print-rail]")).toBeNull();
+      const bodyWrap = paper.querySelector(".zjs-print-body") as HTMLElement;
+      expect(bodyWrap.firstElementChild?.getAttribute("data-dossier-sheet")).toBe("");
+      const refRow = root.querySelector("#ref-1") as HTMLElement;
+      expect(refRow.getAttribute("style")).toContain("overflow-wrap:anywhere");
+      expect(refRow.getAttribute("style")).not.toContain("nowrap");
+    } finally {
+      dispose();
+    }
+  });
+});
