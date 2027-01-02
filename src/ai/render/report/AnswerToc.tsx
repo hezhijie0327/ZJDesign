@@ -1,16 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0 WITH Commons-Clause-1.0
 
 import { ListTree } from "lucide-react";
-import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type MouseEvent as ReactMouseEvent,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
-import { BareLink } from "../../../atoms/BareLink/BareLink.tsx";
 import { IconButton } from "../../../atoms/IconButton/IconButton.tsx";
 import { useOverlayPanel } from "../../../elements/Drawer/overlayPanel.ts";
 import { Popover } from "../../../elements/Popover/Popover.tsx";
+import { TocList } from "../../../elements/TocList/TocList.tsx";
 import { scrollIntoViewAnimated } from "../../../hooks/animateScroll.ts";
 import { useMotionAllowed } from "../../../hooks/motion.ts";
 import { useScrollSpy } from "../../../hooks/useScrollSpy.ts";
 import { useZjT } from "../../../i18n/context.tsx";
+import { FAB_STACK } from "../../../lib/fabStack.ts";
 import { headingInlineLabel } from "../../../lib/tocLabel.ts";
 import { extractToc, slugifyHeading } from "../../../markdown/slug.ts";
 import { RunHeader } from "../../../matter/run/RunHeader.tsx";
@@ -178,51 +187,34 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
     return null;
   }
 
-  const renderRows = (closeAfter: boolean) =>
-    rows.map((row) => {
-      const active = row.id === activeId;
-      return (
-        <li key={row.id}>
-          <BareLink
-            aria-current={active ? "location" : undefined}
-            className={cn(
-              "block w-full cursor-pointer border-s-2 py-1.5 pe-2.5 text-start text-control leading-5 transition-colors dur-fast",
-              row.depth >= 3 ? "ps-6" : "ps-3",
-              active
-                ? "border-accent bg-accent-soft font-medium text-accent"
-                : "border-transparent text-ink-3 hover:border-accent hover:text-ink",
-            )}
-            href={`#${row.id}`}
-            onClick={(event) => {
-              event.preventDefault();
-              if (closeAfter) setFloatingOpen(false);
-              jump(row);
-            }}
-            title={row.text}
-          >
-            {row.html?.includes("<") ? (
-              <span
-                className="zjs-toc-label line-clamp-2 break-words"
-                dir="auto"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: inline label cloned from the rendered answer heading DOM with nested <a> unwrapped
-                dangerouslySetInnerHTML={{ __html: row.html }}
-              />
-            ) : (
-              <span className="line-clamp-2 break-words" dir="auto">
-                {row.text}
-              </span>
-            )}
-          </BareLink>
-        </li>
-      );
-    });
+  const tocItems = rows.map((row) => ({
+    id: row.id,
+    text: row.text,
+    labelHtml: row.html?.includes("<") ? row.html : undefined,
+    href: `#${row.id}`,
+    depth: row.depth,
+  }));
+
+  const onItemSelect = (id: string, event: ReactMouseEvent<HTMLAnchorElement>) => {
+    // Modified / non-primary clicks open #id natively in a new tab — never preventDefault.
+    const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (event.button ?? 0) !== 0;
+    if (modified || event.defaultPrevented) return;
+    const row = rows.find((entry) => entry.id === id);
+    if (!row) return;
+    event.preventDefault();
+    if (variant === "floating") setFloatingOpen(false);
+    jump(row);
+  };
 
   if (variant === "floating") {
     // Portal past transformed host wrappers so the fixed FAB docks to viewport;
-    // Popover rides the SAME container so Drawer top-layer context is kept.
+    // same 40px glass disc + FAB_STACK slot + titled Popover shell as
+    // TableOfContents variant="collapse" (never overlaps BackToTop's base slot).
     return createPortal(
-      <div className={cn("fixed end-6 bottom-6 z-40 print-hide", className)}>
+      <div className={cn("fixed end-6 z-40 print-hide", FAB_STACK.aboveBottom, className)}>
         <IconButton
+          aria-haspopup="dialog"
+          className="size-10 rounded-full"
           expanded={floatingOpen}
           label={label ?? t("toc.label")}
           onClick={() => setFloatingOpen(!floatingOpen)}
@@ -235,11 +227,16 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
           align="end"
           anchorRef={fabRef}
           container={overlayPanel}
+          focusOnOpen
           onClose={() => setFloatingOpen(false)}
           open={floatingOpen}
+          role="dialog"
           side="top"
+          title={label ?? t("toc.label")}
         >
-          <ul className="space-y-0.5 p-3">{renderRows(true)}</ul>
+          <div className="p-3 text-sm">
+            <TocList items={tocItems} activeId={activeId} onItemSelect={onItemSelect} />
+          </div>
         </Popover>
       </div>,
       overlayPanel ?? document.body,
@@ -248,7 +245,9 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
   return (
     <section aria-label={label ?? t("toc.label")} className={cn("mb-5", className)}>
       <RunHeader count={rows.length} icon={ListTree} title={label ?? t("toc.label")} />
-      <ul className="mt-2.5 space-y-1 px-1">{renderRows(false)}</ul>
+      <div className="mt-2.5">
+        <TocList size="sm" items={tocItems} activeId={activeId} onItemSelect={onItemSelect} />
+      </div>
     </section>
   );
 }

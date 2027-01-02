@@ -32,7 +32,7 @@ export function Anchor({ items, className, label }: AnchorProps) {
         <a
           aria-current={item.id === currentId ? "location" : undefined}
           className={cn(
-            "flex items-center gap-2 rounded-lg px-2 py-1.5 text-control transition-colors",
+            "flex items-center gap-2 rounded-lg px-2 py-1.5 text-control transition-colors dur-fast ease-standard",
             item.level === 2 && "ps-5",
             item.level === 3 && "ps-8",
             item.id === currentId
@@ -45,8 +45,8 @@ export function Anchor({ items, className, label }: AnchorProps) {
           <span
             aria-hidden="true"
             className={cn(
-              "h-3.5 w-0.5 rounded-full transition-colors",
-              item.id === currentId ? "bg-accent-strong" : "bg-transparent",
+              "h-3.5 w-0.5 origin-center rounded-full bg-accent-strong transition-[scale,opacity] dur-base ease-standard",
+              item.id === currentId ? "scale-y-100 opacity-100" : "scale-y-0 opacity-0",
             )}
           />
           <span className="truncate">{item.label}</span>

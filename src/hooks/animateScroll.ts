@@ -219,7 +219,9 @@ export function scrollIntoViewAnimated(el: HTMLElement, block: "start" | "center
 
 /** Smooth-scroll to the `#id` section with `replaceState` (keeps router back
     semantics) and focus follow for keyboard / screen-reader users; modified
-    clicks (new tab etc.) are left to browser defaults. */
+    clicks (new tab etc.) are left to browser defaults. Plain left clicks ALWAYS
+    preventDefault (even when target is missing) so a bare `#id` href never
+    overwrites a hash-router route (`#/...`) and unmounts the current page. */
 export function jumpToSection(
   event: {
     metaKey: boolean;
@@ -234,13 +236,17 @@ export function jumpToSection(
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (event.button ?? 0) !== 0) {
     return;
   }
+  event.preventDefault();
   const target = document.getElementById(id);
   if (!target) {
     return;
   }
-  event.preventDefault();
   scrollIntoViewAnimated(target, "start");
-  window.history.replaceState(null, "", `#${id}`);
+  // Under a hash router (`#/<route>`) `location.hash` IS the route — never replace
+  // it with `#id`. History-router / plain document pages keep the `#id` fragment.
+  if (!window.location.hash.startsWith("#/")) {
+    window.history.replaceState(null, "", `#${id}`);
+  }
   if (!target.hasAttribute("tabindex")) {
     target.setAttribute("tabindex", "-1");
   }

@@ -15,6 +15,7 @@ import { Divider } from "../atoms/Divider/Divider.tsx";
 import { IconButton } from "../atoms/IconButton/IconButton.tsx";
 import { useOverlayPanel } from "../elements/Drawer/overlayPanel.ts";
 import { Popover } from "../elements/Popover/Popover.tsx";
+import { TocList } from "../elements/TocList/TocList.tsx";
 import { animateScroll, jumpToSection } from "../hooks/animateScroll.ts";
 import { useScrollSpy } from "../hooks/useScrollSpy.ts";
 import { useZjT } from "../i18n/context.tsx";
@@ -436,49 +437,35 @@ function PageNavDockView({
     >
       <div className="p-3 text-sm" data-zj-page-nav-popover="">
         <nav aria-label={heading}>
-          <ul className="space-y-1 border-l border-line">
-            {items.map((item) => {
-              const active = item.id === effectiveActiveId;
-              return (
-                <li key={item.id}>
-                  <a
-                    aria-current={active ? "location" : undefined}
-                    className={cn(
-                      "-ml-px block border-l py-1 text-sm transition-colors",
-                      item.depth === 3 ? "pl-7" : "pl-4",
-                      active
-                        ? "border-accent font-medium text-accent"
-                        : "border-transparent text-ink-3 hover:border-line hover:text-ink",
-                    )}
-                    href={item.href ?? `#${item.id}`}
-                    onClick={(event) => {
-                      const modified =
-                        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (event.button ?? 0) !== 0;
-                      if (modified) return;
-                      if (event.defaultPrevented) return;
-                      setPickedId(item.id);
-                      if (clickTimerRef.current !== null) window.clearTimeout(clickTimerRef.current);
-                      clickTimerRef.current = window.setTimeout(() => {
-                        setPickedId(null);
-                        clickTimerRef.current = null;
-                      }, 800);
-                      if (onSelect) {
-                        event.preventDefault();
-                        onSelect(item.id, event);
-                      } else if (!item.href || item.href === `#${item.id}`) {
-                        jumpToSection(event, item.id);
-                      }
-                      setPopoverOpen?.(false);
-                    }}
-                  >
-                    <span className="line-clamp-2 break-words" title={item.text}>
-                      {item.text}
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+          <TocList
+            items={items.map((item) => ({
+              id: item.id,
+              text: item.text,
+              href: item.href ?? `#${item.id}`,
+              depth: item.depth,
+            }))}
+            activeId={effectiveActiveId}
+            onItemSelect={(id, event) => {
+              const item = items.find((entry) => entry.id === id);
+              if (!item) return;
+              const modified =
+                event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (event.button ?? 0) !== 0;
+              if (modified || event.defaultPrevented) return;
+              setPickedId(item.id);
+              if (clickTimerRef.current !== null) window.clearTimeout(clickTimerRef.current);
+              clickTimerRef.current = window.setTimeout(() => {
+                setPickedId(null);
+                clickTimerRef.current = null;
+              }, 800);
+              if (onSelect) {
+                event.preventDefault();
+                onSelect(item.id, event);
+              } else if (!item.href || item.href === `#${item.id}`) {
+                jumpToSection(event, item.id);
+              }
+              setPopoverOpen?.(false);
+            }}
+          />
         </nav>
       </div>
     </Popover>

@@ -4,6 +4,7 @@ import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 import { IconButton } from "../atoms/IconButton/IconButton.tsx";
 import { useOverlayPanel } from "../elements/Drawer/overlayPanel.ts";
 import { Popover } from "../elements/Popover/Popover.tsx";
+import { TocList } from "../elements/TocList/TocList.tsx";
 import { Tooltip } from "../elements/Tooltip/Tooltip.tsx";
 import { jumpToSection } from "../hooks/animateScroll.ts";
 import { useScrollSpy } from "../hooks/useScrollSpy.ts";
@@ -131,66 +132,49 @@ export function TableOfContents({
     return null;
   }
 
+  const listItems = items.map((item) => {
+    const label = domLabels[item.id];
+    const domHtml = label?.html;
+    const labelHtml = domHtml?.includes("<") ? domHtml : item.html ? unwrapTocHtml(item.html) : undefined;
+    return {
+      id: item.id,
+      text: label?.text || item.text,
+      labelHtml,
+      href: item.href ?? `#${item.id}`,
+      depth: item.depth,
+    };
+  });
+
   const list = (
-    <ul className="space-y-1 border-l border-line">
-      {items.map((item) => {
-        const active = item.id === effectiveActiveId;
-        const label = domLabels[item.id];
-        const domHtml = label?.html;
-        const labelHtml = domHtml?.includes("<") ? domHtml : item.html ? unwrapTocHtml(item.html) : undefined;
-        const plainText = label?.text || item.text;
-        return (
-          <li key={item.id}>
-            <a
-              aria-current={active ? "location" : undefined}
-              className={cn(
-                "-ml-px block border-l py-1 text-sm transition-colors",
-                item.depth === 3 ? "pl-7" : "pl-4",
-                active
-                  ? "border-accent font-medium text-accent"
-                  : "border-transparent text-ink-3 hover:border-line hover:text-ink",
-              )}
-              href={item.href ?? `#${item.id}`}
-              title={item.text || undefined}
-              onClick={(event) => {
-                const modified =
-                  event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (event.button ?? 0) !== 0;
-                if (modified) {
-                  return;
-                }
-                if (activeId === undefined) {
-                  setClickedId(item.id);
-                  if (clickTimerRef.current !== null) window.clearTimeout(clickTimerRef.current);
-                  clickTimerRef.current = window.setTimeout(() => {
-                    setClickedId(null);
-                    clickTimerRef.current = null;
-                  }, 800);
-                }
-                if (onSelect) {
-                  event.preventDefault();
-                  onSelect(item.id, event);
-                } else {
-                  jumpToSection(event, item.id);
-                }
-                if (variant === "collapse") {
-                  setTocOpen(false);
-                }
-              }}
-            >
-              {labelHtml ? (
-                <span
-                  className="zjs-toc-label"
-                  // biome-ignore lint/security/noDangerouslySetInnerHtml: inline label cloned from the rendered body heading (or host build HTML) with nested <a> links unwrapped
-                  dangerouslySetInnerHTML={{ __html: labelHtml }}
-                />
-              ) : (
-                <span className="zjs-toc-label">{plainText}</span>
-              )}
-            </a>
-          </li>
-        );
-      })}
-    </ul>
+    <TocList
+      items={listItems}
+      activeId={effectiveActiveId}
+      onItemSelect={(id, event) => {
+        const item = items.find((entry) => entry.id === id);
+        if (!item) return;
+        const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (event.button ?? 0) !== 0;
+        if (modified) {
+          return;
+        }
+        if (activeId === undefined) {
+          setClickedId(item.id);
+          if (clickTimerRef.current !== null) window.clearTimeout(clickTimerRef.current);
+          clickTimerRef.current = window.setTimeout(() => {
+            setClickedId(null);
+            clickTimerRef.current = null;
+          }, 800);
+        }
+        if (onSelect) {
+          event.preventDefault();
+          onSelect(item.id, event);
+        } else {
+          jumpToSection(event, item.id);
+        }
+        if (variant === "collapse") {
+          setTocOpen(false);
+        }
+      }}
+    />
   );
 
   if (variant === "collapse") {
@@ -200,6 +184,7 @@ export function TableOfContents({
           <Tooltip content={heading}>
             <IconButton
               ref={tocFabRef}
+              aria-haspopup="dialog"
               className="size-10 rounded-full"
               expanded={tocOpen}
               label={heading}
@@ -214,10 +199,12 @@ export function TableOfContents({
             align="end"
             anchorRef={tocFabRef}
             container={overlayPanel}
+            focusOnOpen
             onClose={() => setTocOpen(false)}
             open={tocOpen}
             role="dialog"
             side="top"
+            title={heading}
           >
             <div className="p-3 text-sm">{list}</div>
           </Popover>

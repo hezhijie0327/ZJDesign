@@ -85,7 +85,10 @@ export function Accordion({
               {item.extra}
               <ChevronDown
                 aria-hidden="true"
-                className={cn("size-4 shrink-0 text-ink-3 transition-transform", on && "rotate-180")}
+                className={cn(
+                  "size-4 shrink-0 text-ink-3 transition-transform dur-base ease-standard",
+                  on && "rotate-180",
+                )}
               />
             </Button>
             <Collapse
