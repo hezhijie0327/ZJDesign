@@ -1039,7 +1039,7 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
           title={t("nav.skills")}
           variant="plain"
         />
-        <div className="grid items-start gap-5 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
           <div className={cn(CARD, "min-w-0 p-5 lg:col-span-5")} data-agent-prompt-box="">
             <p className={META}>{t("landing.skills.agentEyebrow")}</p>
             <h3 className="mt-1 font-serif text-lg font-semibold text-ink">{t("landing.skills.agentTitle")}</h3>
@@ -1092,7 +1092,7 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
             </ul>
           </div>
 
-          <div className="grid min-w-0 gap-5 sm:grid-cols-2 lg:col-span-7">
+          <div className="grid grid-cols-1 min-w-0 gap-5 sm:grid-cols-2 lg:col-span-7">
             {REPO_SKILLS.map((skill) => {
               const Icon = skill.Icon;
               const summaryKey =
@@ -1147,8 +1147,8 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
 
       {/* ── 04 Quick start: CodeShowcase + InstallBanner ── */}
       <section className={cn(SECTION, "scroll-mt-28 border-t border-line/70")} id="landing-start">
-        <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.2fr]">
-          <div className="space-y-6">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+          <div className="min-w-0 space-y-6">
             <p className={EYEBROW}>{t("home.installTitle")}</p>
             <h2 className="font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
               {t("landing.startTitle")}
@@ -1159,11 +1159,11 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
                 { no: "02", title: t("home.installStep2"), desc: "tokens.css + @source" },
                 { no: "03", title: t("home.installStep3"), desc: t("home.installStep3Desc") },
               ].map((s) => (
-                <li className="flex gap-3.5" key={s.no}>
+                <li className="flex min-w-0 gap-3.5" key={s.no}>
                   <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft font-mono text-xs font-medium text-accent">
                     {s.no}
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-sm font-semibold text-ink">{s.title}</p>
                     <p className="mt-1 font-mono text-xs leading-relaxed text-ink-3">{s.desc}</p>
                   </div>
@@ -1172,8 +1172,8 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
             </ol>
           </div>
 
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-col gap-4">
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
               <Segmented
                 label="Code snippet language"
                 onChange={(v) => setSnippetLang(v as keyof typeof QUICK_SNIPPETS)}

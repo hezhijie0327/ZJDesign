@@ -114,7 +114,7 @@ function ChipGroups({ groups, variant }: { groups: DossierChipGroup[]; variant: 
             ? "grid-cols-1 @sm:grid-cols-2 @xl:grid-cols-3"
             : "grid-cols-1 @sm:grid-cols-2 @xl:grid-cols-4";
     return (
-      <div className={cn("grid gap-x-8 gap-y-6", cols)}>
+      <div className={cn("grid grid-cols-1 gap-x-8 gap-y-6", cols)}>
         {clean.map((group, gi) => (
           <div className="min-w-0 border-t border-line pt-3" key={`${group.label ?? "group"}-${gi}`}>
             {group.label ? (
@@ -194,7 +194,7 @@ function DefsView({ items, mode }: { items: DossierDef[]; mode: "roles" | "ledge
   if (mode === "grid") {
     const cols = items.length >= 3 ? "grid-cols-1 @sm:grid-cols-2 @xl:grid-cols-3" : "grid-cols-1 @sm:grid-cols-2";
     return (
-      <div className={cn("grid gap-x-8 gap-y-5", cols)}>
+      <div className={cn("grid grid-cols-1 gap-x-8 gap-y-5", cols)}>
         {items.map((item, i) => {
           const segments = descSegments(item.desc);
           return (
@@ -379,7 +379,7 @@ function EntriesView({
           ? "grid-cols-1 @sm:grid-cols-2 @xl:grid-cols-3"
           : "grid-cols-1 @md:grid-cols-2";
     return (
-      <ul className={cn("grid gap-[var(--card-gap)]", cols)}>
+      <ul className={cn("grid grid-cols-1 gap-[var(--card-gap)]", cols)}>
         {entries.map((entry, i) => (
           <li
             className={cn(CARD_FLAT, "flex min-w-0 flex-col rounded-field p-5 print:break-inside-avoid")}
@@ -405,7 +405,7 @@ function EntriesView({
 
   // `inline` (classic title-left / period-right entries) and unboxed auto flow
   return (
-    <ul className={cn(autoGrid ? "grid gap-x-10 gap-y-6 @md:grid-cols-2" : "flex flex-col gap-7")}>
+    <ul className={cn(autoGrid ? "grid grid-cols-1 gap-x-10 gap-y-6 @md:grid-cols-2" : "flex flex-col gap-7")}>
       {entries.map((entry, i) => (
         <li className="flex min-w-0 flex-col gap-2 print:break-inside-avoid" key={`${i}-${entry.title.slice(0, 12)}`}>
           <EntryHeader entry={entry} />

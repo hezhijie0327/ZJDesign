@@ -2,9 +2,9 @@
 // pages (Design Tokens and Skills & Guides). All TOC rendering delegates to the
 // canonical family TableOfContents from @hezhijie0327/zjdesign/layout.
 
-import { TableOfContents, type TocItem } from "@hezhijie0327/zjdesign/layout";
+import { TableOfContents, type TocItem, usePageNav } from "@hezhijie0327/zjdesign/layout";
 import { cn } from "@hezhijie0327/zjdesign/styles";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { sectionHashHref } from "./docsSections.ts";
 import type { StringKey } from "./i18n/en.ts";
 import { useT } from "./i18n.tsx";
@@ -46,13 +46,48 @@ export function LazySectionToc({
     return () => observer.disconnect();
   }, [items]);
 
-  if (!ready) return <div aria-hidden="true" className={className} />;
+  const nav = usePageNav();
+  const registerRail = nav?.registerRail;
+  const setTocItems = nav?.setTocItems;
+  const setTocOnSelect = nav?.setTocOnSelect;
+  const railOpen = nav?.railOpen ?? true;
+  const itemList = useMemo(() => [...items], [items]);
+  const handleSelect = useCallback(
+    (id: string) => {
+      if (document.getElementById(id)) {
+        scrollToDocsSection(id, routeId);
+      } else {
+        window.history.replaceState(null, "", sectionHashHref(routeId, id));
+        window.setTimeout(() => scrollToDocsSection(id, routeId), 150);
+      }
+    },
+    [routeId],
+  );
+
+  useEffect(() => {
+    if (!ready || itemList.length === 0 || !registerRail) return;
+    return registerRail();
+  }, [ready, itemList.length, registerRail]);
+
+  useEffect(() => {
+    if (itemList.length === 0 || !setTocItems || !setTocOnSelect) return;
+    setTocItems(itemList);
+    setTocOnSelect(handleSelect);
+    return () => {
+      setTocItems(null);
+      setTocOnSelect(undefined);
+    };
+  }, [itemList, handleSelect, setTocItems, setTocOnSelect]);
+
+  // Rail visibility and dock TOC share `PageNavContext` and the exact `lg` breakpoint:
+  // < lg renders ONLY the shell's one PageNavDock capsule (never an inline mobile TOC).
+  if (!ready || !railOpen) return null;
   return (
     <TableOfContents
-      className={className}
-      items={[...items]}
+      className={cn("hidden min-w-0 lg:col-start-2 lg:row-start-1 lg:sticky lg:top-28 lg:block", className)}
+      items={itemList}
       label={label}
-      onSelect={(id) => scrollToDocsSection(id, routeId)}
+      onSelect={handleSelect}
     />
   );
 }

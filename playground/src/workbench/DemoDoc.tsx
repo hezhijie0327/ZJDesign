@@ -2,8 +2,9 @@
 // section; every other section renders only when data/examples supply it. Sections
 // render inside hash-safe deep-link anchors (#/<route>?section=<id>), never bare #hash.
 
+import { usePageNav } from "@hezhijie0327/zjdesign/layout";
 import { CARD_TITLE, CARD_TITLE_SM, cn } from "@hezhijie0327/zjdesign/styles";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { collectDocDomains, DocCatalogProvider, useT } from "../lib/i18n.tsx";
 import { CodePreview } from "./CodePreview.tsx";
 import { DemoDocToc, type DemoDocTocItem } from "./DemoDocToc.tsx";
@@ -121,29 +122,72 @@ function DemoDocBody({ data, playground, examples, initialSection, className }: 
     };
   }, [initialSection, availableIds]);
 
-  const tocItems: DemoDocTocItem[] = availableIds.map((id) => ({
-    id,
-    label: t(DEMO_DOC_SECTION_TITLE_KEYS[id]),
-    href: demoDocSectionHref(data.routeKey, id),
-  }));
+  const nav = usePageNav();
+  const registerRail = nav?.registerRail;
+  const setTocItems = nav?.setTocItems;
+  const setTocOnSelect = nav?.setTocOnSelect;
+  const railOpen = nav?.railOpen ?? true;
+  const tocItems: DemoDocTocItem[] = useMemo(
+    () =>
+      availableIds.map((id) => ({
+        id,
+        label: t(DEMO_DOC_SECTION_TITLE_KEYS[id]),
+        href: demoDocSectionHref(data.routeKey, id),
+      })),
+    [availableIds, data.routeKey, t],
+  );
+
+  const handleDockSelect = useCallback(
+    (id: string) => {
+      const item = tocItems.find((i) => i.id === id);
+      if (!item) return;
+      instantScrollToSection(item.id);
+      const target = document.getElementById(item.id);
+      if (target) {
+        if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
+      }
+      window.history.replaceState(null, "", item.href);
+      setActiveId(id);
+    },
+    [tocItems],
+  );
+
+  useEffect(() => {
+    if (!registerRail || tocItems.length === 0) return;
+    return registerRail();
+  }, [registerRail, tocItems.length]);
+
+  useEffect(() => {
+    if (tocItems.length === 0 || !setTocItems || !setTocOnSelect) return;
+    setTocItems(tocItems.map(({ id, label, href }) => ({ id, text: label, href, depth: 2 as const })));
+    setTocOnSelect(handleDockSelect);
+    return () => {
+      setTocItems(null);
+      setTocOnSelect(undefined);
+    };
+  }, [tocItems, handleDockSelect, setTocItems, setTocOnSelect]);
 
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col 2xl:grid 2xl:grid-cols-[minmax(0,1fr)_10rem] 2xl:items-start 2xl:gap-4",
+        "flex min-w-0 flex-col",
+        railOpen && "lg:grid lg:grid-cols-[minmax(0,1fr)_11rem] lg:items-start lg:gap-6",
         className,
       )}
       data-demo-doc=""
     >
-      <DemoDocToc
-        activeId={activeId}
-        className="order-first mb-6 min-w-0 2xl:order-none 2xl:col-start-2 2xl:row-start-1 2xl:mb-0 2xl:sticky 2xl:top-32 2xl:self-start"
-        items={tocItems}
-        label={t("workbench.docTocLabel")}
-        onNavigate={setActiveId}
-      />
+      {railOpen ? (
+        <DemoDocToc
+          activeId={activeId}
+          className="hidden min-w-0 lg:col-start-2 lg:row-start-1 lg:sticky lg:top-28 lg:block lg:self-start"
+          items={tocItems}
+          label={t("workbench.docTocLabel")}
+          onNavigate={setActiveId}
+        />
+      ) : null}
 
-      <div className="order-10 min-w-0 space-y-10 2xl:col-start-1 2xl:row-start-1">
+      <div className="min-w-0 space-y-10 lg:col-start-1 lg:row-start-1">
         {data.overview ? (
           <DocSection id="overview">
             <p className="max-w-3xl text-sm leading-relaxed text-ink-2 break-words">{t(data.overview.whenToUseKey)}</p>

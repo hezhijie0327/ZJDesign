@@ -3,7 +3,7 @@ import { useId, useMemo, useRef, useState } from "react";
 import { Button } from "../../atoms/Button/Button.tsx";
 import { useZjT } from "../../i18n/context.tsx";
 import { cn } from "../../styles/cn.ts";
-import { List } from "../List/List.tsx";
+import { LoopList } from "../List/LoopList.tsx";
 import { Popover } from "../Popover/Popover.tsx";
 
 export interface TimePickerProps {
@@ -44,8 +44,9 @@ function formatTime(hour: number, minute: number): string {
 
 /** Paper time picker: a two-column hour + minute Popover over the `Button
  *  variant="field"` trigger (the same shell and warm accents as DatePicker).
- *  Columns are `<List loop>` infinite wheels with fixed 40px rows, a shared
- *  center accent-soft band and anime.js spring snap. Clicking or rolling an
+ *  Columns are compact infinite wheels (`LoopList` at 32px rows and `text-control`
+ *  mono digits, matching DatePicker's 32px cell geometry) sharing a center
+ *  accent-soft band and anime.js spring snap. Clicking or rolling an
  *  hour keeps the panel open; clicking a minute commits and closes, while
  *  wheel-scrolling or arrow-stepping minutes updates the value in place. */
 export function TimePicker({
@@ -108,37 +109,37 @@ export function TimePicker({
       <Popover
         align="start"
         anchorRef={ref}
-        className="float-w-xs p-3"
+        className="float-w-xs p-2"
         focusOnOpen
         onClose={() => setOpen(false)}
         open={open}
       >
         <div aria-label={label} role="dialog">
-          <div className="mb-1 grid grid-cols-2 gap-2 text-center text-xs text-ink-3">
+          <div className="mb-1 grid grid-cols-2 gap-2 text-center font-mono text-chip text-ink-3">
             <span>{t("timepicker.hour")}</span>
             <span>{t("timepicker.minute")}</span>
           </div>
           <div className="grid grid-cols-2 items-start gap-2">
-            <List
-              card={false}
+            <LoopList
               items={hourItems}
               label={t("timepicker.hour")}
-              loop
               onValueChange={(id) => {
                 pickHour(Number(id));
               }}
+              rowFontClass="font-mono text-control"
+              rowHeight={32}
               value={String(hour)}
             />
-            <List
-              card={false}
+            <LoopList
               items={minuteItems}
               label={t("timepicker.minute")}
-              loop
               onValueChange={(id, detail) => {
                 const m = Number(id);
                 apply(formatTime(parsed ? hour : 0, m));
                 if (detail?.source === "click") setOpen(false);
               }}
+              rowFontClass="font-mono text-control"
+              rowHeight={32}
               value={String(minute)}
             />
           </div>

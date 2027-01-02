@@ -166,7 +166,7 @@ export const zhDocsC = {
   "demo.docsC.bttMatGlass":
     "按钮以 40px 圆形 ghost IconButton 叠在 GLASS 上（70% bg-glass 光学玻璃加模糊与玻璃阴影），作为浮动页面导航轻盈通透，而非实心墨章。",
   "demo.docsC.bttMatStack":
-    'FAB_STACK（src/lib/fabStack.ts）定义 baseBottom "bottom-6" 与 aboveBottom "bottom-20"，宿主可把第二个悬浮按钮放在回顶上方而避免重叠。',
+    'FAB_STACK（src/lib/fabStack.ts）定义 baseBottom "bottom-6"、aboveBottom "bottom-20"（单 BackToTop 上方）与 abovePageNav "bottom-40"（多钮 PageNavDock 上方），避免悬浮按钮互相重叠。',
   "demo.docsC.bttMatSummary":
     "BackToTop 是浮在页面内容上方的小型铬件——属于允许半透明玻璃模糊的悬浮操作位（与阅读表面不同）。",
   "demo.docsC.bttPropClassName": "在定位与尺寸类之后合并到 IconButton 上，可用来微调 end 或 bottom 偏移。",

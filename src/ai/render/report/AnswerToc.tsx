@@ -211,7 +211,7 @@ export function AnswerToc({ markdown, scopeRef, label, minItems = 3, variant = "
     // same 40px glass disc + FAB_STACK slot + titled Popover shell as
     // TableOfContents variant="collapse" (never overlaps BackToTop's base slot).
     return createPortal(
-      <div className={cn("fixed end-6 z-40 print-hide", FAB_STACK.aboveBottom, className)}>
+      <div className={cn("fixed end-6 z-40 print-hide", FAB_STACK.abovePageNav, className)}>
         <IconButton
           aria-haspopup="dialog"
           className="size-10 rounded-full"

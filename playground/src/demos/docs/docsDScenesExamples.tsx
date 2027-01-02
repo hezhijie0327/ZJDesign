@@ -62,7 +62,7 @@ const EVENT_PASSIVE_CODE = buildModule(
   "EventPassivePairExample",
   [],
   [
-    '<div className="grid w-full min-w-0 gap-4 sm:grid-cols-2">',
+    '<div className="grid grid-cols-1 w-full min-w-0 gap-4 sm:grid-cols-2">',
     '<EventCard day="24" month="DEC" title="Annual gathering" description="Passive schedule display without lift or button role." meta="Shanghai" />',
     '<EventCard day="07" month="JAN" title="Release day" />',
     "</div>",
@@ -93,7 +93,7 @@ const PROFILE_ROLE_CODE = buildModule(
   "ProfileRoleFallbackExample",
   [],
   [
-    '<div className="grid w-full min-w-0 gap-4 sm:grid-cols-2">',
+    '<div className="grid grid-cols-1 w-full min-w-0 gap-4 sm:grid-cols-2">',
     '<ProfileCard name="Entity A" headline="Primary headline" subtitle="Fallback subtitle" bio="Headline wins over subtitle." />',
     '<ProfileCard name="Entity B" subtitle="Fallback subtitle" bio="Only subtitle renders when headline is omitted." />',
     "</div>",
@@ -261,7 +261,7 @@ const ENTITY_COMPARE_CODE = buildModule(
   "ProfileAlignCompareExample",
   [],
   [
-    '<div className="grid w-full min-w-0 items-start gap-4 sm:grid-cols-2">',
+    '<div className="grid grid-cols-1 w-full min-w-0 items-start gap-4 sm:grid-cols-2">',
     '<ProfileCard name="ZJ Studio" headline="Desktop suite" bio="Compare default centered anatomy." />',
     '<ProfileCard align="start" name="ZJ Studio" headline="Desktop suite" bio="Entity header anatomy with align start." />',
     "</div>",
@@ -283,7 +283,7 @@ export const eventCardDocExamples: readonly DemoDocExample[] = [
     "demo.docsD.eventCard.exPassiveTitle",
     "demo.docsD.eventCard.exPassiveWhy",
     EVENT_PASSIVE_CODE,
-    <div className="grid w-full min-w-0 gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 w-full min-w-0 gap-4 sm:grid-cols-2">
       <EventCard
         day="24"
         month="DEC"
@@ -389,7 +389,7 @@ export const profileCardDocExamples: readonly DemoDocExample[] = [
     "demo.docsD.profile.exRoleTitle",
     "demo.docsD.profile.exRoleWhy",
     PROFILE_ROLE_CODE,
-    <div className="grid w-full min-w-0 gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 w-full min-w-0 gap-4 sm:grid-cols-2">
       <ProfileCard
         name="Entity A"
         headline="Primary headline"
@@ -577,7 +577,7 @@ export const entityCardDocExamples: readonly DemoDocExample[] = [
     "demo.docsD.entity.exCompareTitle",
     "demo.docsD.entity.exCompareWhy",
     ENTITY_COMPARE_CODE,
-    <div className="grid w-full min-w-0 items-start gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 w-full min-w-0 items-start gap-4 sm:grid-cols-2">
       <ProfileCard name="ZJ Studio" headline="Desktop suite" bio="Compare default centered anatomy." />
       <ProfileCard
         align="start"

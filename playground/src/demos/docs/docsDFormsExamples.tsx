@@ -221,7 +221,7 @@ const TEXTAREA_GRID_CODE = [
   "",
   "export function TextareaGridExample() {",
   "  return (",
-  '    <div className="grid w-full gap-4 sm:grid-cols-2">',
+  '    <div className="grid grid-cols-1 w-full gap-4 sm:grid-cols-2">',
   '      <Textarea aria-label="Compact note" className="w-full" defaultValue="Compact note on two rows." rows={2} />',
   '      <Textarea aria-label="Long brief" className="w-full" defaultValue="Uncontrolled six-row paper brief with manual resize handle." rows={6} />',
   "    </div>",
@@ -993,7 +993,7 @@ const UPLOAD_STATES_CODE = [
   "",
   "export function UploadStatesExample() {",
   "  return (",
-  '    <div className="grid w-full gap-4 sm:grid-cols-2">',
+  '    <div className="grid grid-cols-1 w-full gap-4 sm:grid-cols-2">',
   '      <Upload accept=".pdf,application/pdf" hint="Multiple PDF reports" label="Upload PDF reports" multiple onFiles={() => undefined} />',
   '      <Upload disabled hint="Uploads paused while archiving" label="Uploads disabled" onFiles={() => undefined} />',
   "    </div>",
@@ -1117,7 +1117,7 @@ export const textareaDocExamples: readonly DemoDocExample[] = [
     "demo.docsD.textarea.exGridTitle",
     "demo.docsD.textarea.exGridWhy",
     TEXTAREA_GRID_CODE,
-    <div className="grid w-full gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 w-full gap-4 sm:grid-cols-2">
       <Textarea aria-label="Compact note" className="w-full" defaultValue="Compact note on two rows." rows={2} />
       <Textarea
         aria-label="Long brief"
@@ -1281,7 +1281,7 @@ export const uploadDocExamples: readonly DemoDocExample[] = [
     "demo.docsD.upload.exDisabledTitle",
     "demo.docsD.upload.exDisabledWhy",
     UPLOAD_STATES_CODE,
-    <div className="grid w-full gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 w-full gap-4 sm:grid-cols-2">
       <Upload
         accept=".pdf,application/pdf"
         hint="Multiple PDF reports"

@@ -20,7 +20,7 @@ import { animateScroll, jumpToSection } from "../hooks/animateScroll.ts";
 import { useScrollSpy } from "../hooks/useScrollSpy.ts";
 import { useZjT } from "../i18n/context.tsx";
 import { cn } from "../styles/cn.ts";
-import { GLASS } from "../styles/fragments.ts";
+import { GLASS_STRONG } from "../styles/fragments.ts";
 import { PageNavProvider, usePageNav } from "./pageNavContext.ts";
 import type { TocItem } from "./TableOfContents.tsx";
 
@@ -51,8 +51,12 @@ export interface PageNavDockProps {
    *  positioned parent / overlay panel. When `absolute` without an overlay panel
    *  the dock renders inline without portaling so the host container anchors it. */
   position?: "fixed" | "absolute";
-  /** Extra icon controls rendered above the built-in TOC / jump controls */
+  /** Extra icon controls rendered above the built-in TOC / jump controls inside
+   *  ONE capsule (never mount a second fixed FAB that overlaps the dock). */
   actions?: React.ReactNode;
+  /** Classes applied to BOTH the `actions` wrapper and its divider (e.g. `"lg:hidden"`
+   *  for mobile-only navigation triggers that must leave zero divider on desktop). */
+  actionsClassName?: string;
   /** Fade the whole capsule out after `idleMs` without scroll/interaction so
    *  screenshots stay unobstructed; any scroll wakes it immediately (default true). */
   autoHide?: boolean;
@@ -141,8 +145,9 @@ function findActiveScroller(root: HTMLElement): HTMLElement | null {
  *  bottom-end corner of every page (and inside the active overlay panel for
  *  Drawer bodies). Up/down stay mounted in fixed slots and dim at their end of
  *  the scroll track — they never pop in/out at different thresholds. Compact
- *  Modulor `size-mod-sm` (32px) slots on a `gap-0.5` / `p-1` 40px-wide glass
- *  capsule with zero-margin 14px hairline dividers keep the dock slim instead
+ *  Modulor `size-mod-sm` (32px) slots on a `gap-0.5` / `p-1` 42px outer strong-glass
+ *  (`GLASS_STRONG`, 92% surface — underlying icons never bleed through) capsule with
+ *  zero-margin 14px hairline dividers keep the dock slim instead
  *  of covering corner links. When a desktop
  *  right rail is visible (`isDesktop && railCount > 0 && railOpen`) the dock's
  *  TOC trigger hides (the rail's own header carries the hide control); once
@@ -171,6 +176,7 @@ function PageNavDockView({
   scopeRef,
   position,
   actions,
+  actionsClassName,
   autoHide = true,
   idleMs = 2500,
   style,
@@ -188,6 +194,11 @@ function PageNavDockView({
   const setPopoverOpen = ctx?.setPopoverOpen;
 
   const [mounted, setMounted] = useState(false);
+  const registerDock = ctx?.registerDock;
+  useEffect(() => {
+    if (!registerDock) return;
+    return registerDock();
+  }, [registerDock]);
   // Dock renders null until `mounted` so initialising from matchMedia never
   // causes an SSR hydration mismatch and avoids a first-frame TOC flash.
   const [isDesktop, setIsDesktop] = useState(
@@ -393,6 +404,7 @@ function PageNavDockView({
   }, [mounted, targetBox]);
 
   const hasToc = toc !== false && items.length > 0;
+  const resolvedOnSelect = onSelect ?? ctx?.tocOnSelect;
   // Desktop rail already visible -> its own rail TOC suffices and the dock's
   // TOC trigger hides. Once rail is hidden, the dock button restores it directly.
   const railActive = isDesktop && railCount > 0 && railOpen;
@@ -422,7 +434,7 @@ function PageNavDockView({
 
   if (!mounted) return null;
   // Non-scrolling pages without an outline (short forms, KVM video stages) stay clean.
-  if (!bounds.scrollable && !hasToc) return null;
+  if (!bounds.scrollable && !hasToc && !actions) return null;
 
   const chromeHidden = autoHide && idleHidden;
 
@@ -459,9 +471,9 @@ function PageNavDockView({
                 setPickedId(null);
                 clickTimerRef.current = null;
               }, 800);
-              if (onSelect) {
+              if (resolvedOnSelect) {
                 event.preventDefault();
-                onSelect(item.id, event);
+                resolvedOnSelect(item.id, event);
               } else if (!item.href || item.href === `#${item.id}`) {
                 jumpToSection(event, item.id);
               }
@@ -479,7 +491,7 @@ function PageNavDockView({
         ref={dockRef}
         aria-hidden={chromeHidden || undefined}
         className={cn(
-          GLASS,
+          GLASS_STRONG,
           "flex flex-col items-center gap-0.5 rounded-full p-1 transition-opacity dur-slow print-hide",
           posMode === "fixed" ? "fixed end-6 z-40" : "absolute end-6 z-40",
           chromeHidden ? "pointer-events-none opacity-0" : "opacity-100",
@@ -507,8 +519,8 @@ function PageNavDockView({
         }}
         style={{ bottom: DEFAULT_BOTTOM, ...style }}
       >
-        {actions ? <div className="flex flex-col items-center gap-0.5">{actions}</div> : null}
-        {actions ? <Divider className="my-0 w-3.5" /> : null}
+        {actions ? <div className={cn("flex flex-col items-center gap-0.5", actionsClassName)}>{actions}</div> : null}
+        {actions ? <Divider className={cn("my-0 w-3.5", actionsClassName)} /> : null}
         {showTocTrigger ? (
           <>
             <IconButton

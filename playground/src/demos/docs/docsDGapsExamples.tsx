@@ -213,7 +213,7 @@ const BLOCK_SHELLS_CODE = buildModule(
   "BlockShellCompareExample",
   [],
   [
-    '<div className="grid w-full min-w-0 items-start gap-4 sm:grid-cols-2">',
+    '<div className="grid grid-cols-1 w-full min-w-0 items-start gap-4 sm:grid-cols-2">',
     '<Block extra={<span className="font-mono text-xs text-ink-3">v0.12</span>} title="Version panel"><p className="text-sm text-ink-2">Card shell with divided header.</p></Block>',
     '<Block bare padding="p-3" title="Bare section"><p className="text-sm text-ink-2">Eyebrow header and no card chrome.</p></Block>',
     "</div>",
@@ -385,7 +385,7 @@ export const blockDocExamples: readonly DemoDocExample[] = [
     "demo.docsD.block.exShellTitle",
     "demo.docsD.block.exShellWhy",
     BLOCK_SHELLS_CODE,
-    <div className="grid w-full min-w-0 items-start gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 w-full min-w-0 items-start gap-4 sm:grid-cols-2">
       <Block extra={<span className="font-mono text-xs text-ink-3">v0.12</span>} title="Version panel">
         <p className="text-sm text-ink-2">Card shell with divided header.</p>
       </Block>

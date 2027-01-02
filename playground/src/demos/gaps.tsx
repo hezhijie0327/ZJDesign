@@ -55,7 +55,7 @@ export function ScrollSurfacesDemo() {
   const playground = (
     <DemoCard className="space-y-6">
       <DemoRow label="ScrollShadow (edge masks + optional bottom reach)">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <ScrollShadow className="rounded-card border border-line" maxHeight="12rem">
             <ul className="divide-y divide-line/70">
               {rows.map((row) => (

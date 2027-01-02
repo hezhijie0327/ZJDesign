@@ -51,7 +51,7 @@ const POLAROID_TORQUE_CODE = buildModule(
   "PolaroidTorqueCompareExample",
   [],
   [
-    '<div className="grid w-full min-w-0 items-start gap-4 sm:grid-cols-2">',
+    '<div className="grid grid-cols-1 w-full min-w-0 items-start gap-4 sm:grid-cols-2">',
     "<PolaroidCard",
     '  alt="Corner taped print"',
     '  src="/media/paper-photo.webp"',
@@ -308,7 +308,7 @@ const TAG_STATES_CODE = buildModule(
   "TagGraphStateMatrixExample",
   [],
   [
-    '<div className="grid w-full min-w-0 gap-4 md:grid-cols-3">',
+    '<div className="grid grid-cols-1 w-full min-w-0 gap-4 md:grid-cols-3">',
     '<div className="min-w-0">',
     '<TagGraphCard graph={null} onSelectTag={() => undefined} title="Loading graph" />',
     "</div>",
@@ -388,7 +388,7 @@ export const polaroidDocExamples: readonly DemoDocExample[] = [
     "demo.docsD.polaroid.exTorqueTitle",
     "demo.docsD.polaroid.exTorqueWhy",
     POLAROID_TORQUE_CODE,
-    <div className="grid w-full min-w-0 items-start gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 w-full min-w-0 items-start gap-4 sm:grid-cols-2">
       <PolaroidCard
         alt="Corner taped print"
         src="/media/paper-photo.webp"
@@ -465,7 +465,7 @@ export const tagGraphDocExamples: readonly DemoDocExample[] = [
     "demo.docsD.tag.exStatesTitle",
     "demo.docsD.tag.exStatesWhy",
     TAG_STATES_CODE,
-    <div className="grid w-full min-w-0 gap-4 md:grid-cols-3">
+    <div className="grid grid-cols-1 w-full min-w-0 gap-4 md:grid-cols-3">
       <div className="min-w-0">
         <TagGraphCard graph={null} onSelectTag={() => undefined} title="Loading graph" />
       </div>

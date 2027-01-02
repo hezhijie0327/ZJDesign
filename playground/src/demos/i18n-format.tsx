@@ -189,7 +189,7 @@ export function LocaleFormatDemo() {
                 value={collationLocale}
               />
             </div>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="rounded-card border border-line bg-surface p-4">
                 <p className={cn(EYEBROW, "m-0 mb-3")}>{t("demo.i18n.originalOrder")}</p>
                 <div className="flex flex-wrap gap-2">

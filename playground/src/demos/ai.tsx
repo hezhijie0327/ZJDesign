@@ -993,7 +993,7 @@ export function AiCallRowDemo() {
             </div>
           </DemoRow>
           <DemoRow label={t("demo.ai.rowWireDebugPanes")}>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <DebugArgs rawArgs={JSON.stringify(SEARCH_CALL.args, null, 2)} />
               <DebugFeed error feed={BROWSE_CALL.raw ?? ""} />
             </div>

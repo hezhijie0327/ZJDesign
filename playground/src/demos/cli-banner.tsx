@@ -14,7 +14,7 @@ export function CliBannerDemo() {
   return (
     <DemoCard>
       <div className="space-y-4">
-        <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
           <Field label={t("brand.cliBanner.name")}>
             <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="ZJDNS" />
           </Field>

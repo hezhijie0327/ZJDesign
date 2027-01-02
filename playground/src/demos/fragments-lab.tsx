@@ -703,79 +703,89 @@ export function FragmentsLabDemo() {
   const activePreset = presets.find((p) => p.key === presetKey) ?? presets[0]!;
 
   return (
-    <div className="min-w-0 space-y-6">
-      <DemoCard className="min-w-0 space-y-5">
-        <DemoRow label={t("fragmentsLab.composerTitle")}>
-          <p className="mb-3 text-sm text-ink-2">{t("fragmentsLab.composerHint")}</p>
+    <div className="min-w-0 space-y-8">
+      <section className="min-w-0 scroll-mt-40 outline-none" id="fragments-composer" tabIndex={-1}>
+        <h2 className="mb-4 font-serif text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+          {t("fragmentsLab.composerTitle")}
+        </h2>
+        <DemoCard className="min-w-0 space-y-5">
+          <DemoRow label={t("fragmentsLab.composerTitle")}>
+            <p className="mb-3 text-sm text-ink-2">{t("fragmentsLab.composerHint")}</p>
+            <div className="min-w-0 max-w-full">
+              <Segmented
+                className="max-w-full"
+                label={t("fragmentsLab.composerTitle")}
+                onChange={setPresetKey}
+                options={presets.map((p) => ({ label: p.label, value: p.key }))}
+                value={activePreset.key}
+              />
+            </div>
+            <div className="mt-4 flex min-h-36 min-w-0 flex-wrap items-center rounded-card border border-line bg-surface-2/35 p-3 sm:p-5">
+              {activePreset.render()}
+            </div>
+            <div className="mt-3 min-w-0">
+              <CodeSnippet code={activePreset.code} lang="ts" />
+            </div>
+          </DemoRow>
+        </DemoCard>
+      </section>
+
+      <section className="min-w-0 scroll-mt-40 outline-none" id="fragments-gallery" tabIndex={-1}>
+        <h2 className="mb-4 font-serif text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+          {t("fragmentsLab.galleryTitle")}
+        </h2>
+        <DemoCard className="min-w-0 space-y-5">
+          <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <Input
+              aria-label={t("fragmentsLab.searchPh")}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("fragmentsLab.searchPh")}
+              prefix={<Search aria-hidden="true" className="size-4" />}
+              value={query}
+              className="min-w-0 lg:max-w-sm"
+            />
+            <p className="font-mono text-xs text-ink-3">
+              {t("fragmentsLab.countLabel", { count: filtered.length, total: FRAGMENTS.length })}
+            </p>
+          </div>
           <div className="min-w-0 max-w-full">
             <Segmented
-              className="w-fit max-w-full flex-wrap rounded-menu"
-              label={t("fragmentsLab.composerTitle")}
-              onChange={setPresetKey}
-              options={presets.map((p) => ({ label: p.label, value: p.key }))}
-              value={activePreset.key}
+              label={t("fragmentsLab.category")}
+              onChange={(v) => setCategory(v as Category)}
+              options={[
+                { value: "all", label: t("fragmentsLab.catAll") },
+                { value: "button", label: t("fragmentsLab.catButton") },
+                { value: "chip", label: t("fragmentsLab.catChip") },
+                { value: "card", label: t("fragmentsLab.catCard") },
+                { value: "layout", label: t("fragmentsLab.catLayout") },
+                { value: "material", label: t("fragmentsLab.catMaterial") },
+              ]}
+              size="sm"
+              value={category}
+              className="max-w-full"
             />
           </div>
-          <div className="mt-4 flex min-h-36 min-w-0 flex-wrap items-center rounded-card border border-line bg-surface-2/35 p-3 sm:p-5">
-            {activePreset.render()}
-          </div>
-          <div className="mt-3 min-w-0">
-            <CodeSnippet code={activePreset.code} lang="ts" />
-          </div>
-        </DemoRow>
-      </DemoCard>
 
-      <DemoCard className="min-w-0 space-y-5">
-        <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <Input
-            aria-label={t("fragmentsLab.searchPh")}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("fragmentsLab.searchPh")}
-            prefix={<Search aria-hidden="true" className="size-4" />}
-            value={query}
-            className="min-w-0 lg:max-w-sm"
-          />
-          <p className="font-mono text-xs text-ink-3">
-            {t("fragmentsLab.countLabel", { count: filtered.length, total: FRAGMENTS.length })}
-          </p>
-        </div>
-        <div className="min-w-0 max-w-full">
-          <Segmented
-            label={t("fragmentsLab.category")}
-            onChange={(v) => setCategory(v as Category)}
-            options={[
-              { value: "all", label: t("fragmentsLab.catAll") },
-              { value: "button", label: t("fragmentsLab.catButton") },
-              { value: "chip", label: t("fragmentsLab.catChip") },
-              { value: "card", label: t("fragmentsLab.catCard") },
-              { value: "layout", label: t("fragmentsLab.catLayout") },
-              { value: "material", label: t("fragmentsLab.catMaterial") },
-            ]}
-            size="sm"
-            value={category}
-            className="w-fit max-w-full flex-wrap rounded-menu"
-          />
-        </div>
-
-        {filtered.length === 0 ? (
-          <p className="py-10 text-center text-sm text-ink-3">{t("fragmentsLab.empty")}</p>
-        ) : (
-          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {filtered.map(([name, value]) => (
-              <div className="flex min-w-0 flex-col gap-3 rounded-card border border-line bg-surface p-4" key={name}>
-                <div className="flex items-center justify-between gap-2">
-                  <code className="min-w-0 truncate font-mono text-xs font-medium text-accent">{name}</code>
-                  <CopyButton label={t("fragmentsLab.copyName")} value={name} />
+          {filtered.length === 0 ? (
+            <p className="py-10 text-center text-sm text-ink-3">{t("fragmentsLab.empty")}</p>
+          ) : (
+            <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {filtered.map(([name, value]) => (
+                <div className="flex min-w-0 flex-col gap-3 rounded-card border border-line bg-surface p-4" key={name}>
+                  <div className="flex items-center justify-between gap-2">
+                    <code className="min-w-0 truncate font-mono text-xs font-medium text-accent">{name}</code>
+                    <CopyButton label={t("fragmentsLab.copyName")} value={name} />
+                  </div>
+                  <div data-fragment-preview data-fragment-name={name} className={CONTAINED}>
+                    <FragmentPreview name={name} value={value} t={t} />
+                  </div>
+                  <p className="line-clamp-3 font-mono text-xs leading-relaxed text-ink-3">{value}</p>
                 </div>
-                <div data-fragment-preview data-fragment-name={name} className={CONTAINED}>
-                  <FragmentPreview name={name} value={value} t={t} />
-                </div>
-                <p className="line-clamp-3 font-mono text-xs leading-relaxed text-ink-3">{value}</p>
-              </div>
-            ))}
-          </div>
-        )}
-      </DemoCard>
+              ))}
+            </div>
+          )}
+        </DemoCard>
+      </section>
     </div>
   );
 }

@@ -220,7 +220,7 @@ function HostOverrideProbe() {
   return (
     <div className="space-y-3 rounded-card border border-line bg-surface-2/40 p-4">
       <p className={META}>{t("demo.i18n.overrideLabel")}</p>
-      <div className="grid gap-2 font-mono text-xs sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 font-mono text-xs sm:grid-cols-2">
         {(["en", "zh-CN"] as const).map((loc) => {
           const tr = translateOverride(loc);
           return (
@@ -290,7 +290,7 @@ export function I18nLabDemo() {
     <div className="space-y-6">
       <DemoCard>
         <DemoRow label={t("demo.i18n.globalTitle")}>
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="space-y-3">
               <p className="text-sm text-ink-2">{t("demo.i18n.prefLabel")}</p>
               <div className="flex flex-wrap gap-2" role="group" aria-label={t("demo.i18n.prefLabel")}>
@@ -326,7 +326,7 @@ export function I18nLabDemo() {
       <DemoCard className="space-y-6">
         <DemoRow label={t("demo.i18n.sideBySideTitle")}>
           <p className="mb-4 text-sm text-ink-2">{t("demo.i18n.sideBySideHint")}</p>
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             {(["en", "zh-CN"] as const).map((loc) => (
               <LocaleProvider key={loc} locale={loc} storageKey={false} syncDocumentLang={false}>
                 <div className="rounded-card border border-line bg-bg p-4">
@@ -359,7 +359,7 @@ export function I18nLabDemo() {
             </LocaleProvider>
           </div>
           <LocaleProvider locale={scopeLocale} storageKey={false} syncDocumentLang={false}>
-            <div className="grid items-start gap-5 lg:grid-cols-2">
+            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
               <div className="rounded-card border border-line bg-bg p-4">
                 <BuiltinLabelStrip />
               </div>
@@ -457,7 +457,7 @@ export function I18nLabDemo() {
 
       <DemoCard className="space-y-5">
         <DemoRow label={t("demo.i18n.hostTitle")}>
-          <div className="grid items-start gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
             <div className="space-y-4 rounded-card border border-line bg-surface-2/40 p-4">
               <div className="flex flex-wrap items-center gap-3">
                 <Languages aria-hidden="true" className="size-4 text-accent" />

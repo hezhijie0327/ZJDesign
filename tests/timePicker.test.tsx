@@ -88,22 +88,22 @@ describe("TimePicker", () => {
     const hourList = screen.getByRole("listbox", { name: "Hour" }) as HTMLDivElement;
     const minuteList = screen.getByRole("listbox", { name: "Minute" }) as HTMLDivElement;
 
-    expect(hourList.style.height).toBe("200px");
-    expect(minuteList.style.height).toBe("200px");
+    expect(hourList.style.height).toBe("160px");
+    expect(minuteList.style.height).toBe("160px");
     expect(within(hourList).getAllByRole("option")).toHaveLength(24);
     expect(within(minuteList).getAllByRole("option")).toHaveLength(60);
 
-    // Centering formula: scrollTop = (middleSlot - padRows) * ROW_H with N=24/60, padRows=2.
-    expect(hourList.scrollTop).toBe((24 + 9 - 2) * 40);
-    expect(minuteList.scrollTop).toBe((60 + 30 - 2) * 40);
+    // Compact 32px pitch: scrollTop = (middleSlot - padRows) * 32 with N=24/60, padRows=2.
+    expect(hourList.scrollTop).toBe((24 + 9 - 2) * 32);
+    expect(minuteList.scrollTop).toBe((60 + 30 - 2) * 32);
 
-    // Visual top of selected canonical row relative to each listbox viewport must be identical (padRows * 40 = 80px).
+    // Visual top of selected canonical row relative to each listbox viewport must be identical (padRows * 32 = 64px).
     const hourSel = within(hourList).getByRole("option", { name: "Hour 09" });
     const minSel = within(minuteList).getByRole("option", { name: "Minute 30" });
-    const hourRowTop = Number(hourSel.getAttribute("data-loop-slot")) * 40 - hourList.scrollTop;
-    const minRowTop = Number(minSel.getAttribute("data-loop-slot")) * 40 - minuteList.scrollTop;
-    expect(hourRowTop).toBe(80);
-    expect(minRowTop).toBe(80);
+    const hourRowTop = Number(hourSel.getAttribute("data-loop-slot")) * 32 - hourList.scrollTop;
+    const minRowTop = Number(minSel.getAttribute("data-loop-slot")) * 32 - minuteList.scrollTop;
+    expect(hourRowTop).toBe(64);
+    expect(minRowTop).toBe(64);
     expect(hourRowTop).toBe(minRowTop);
 
     const hourBand = hourList.previousElementSibling as HTMLElement;
@@ -117,8 +117,8 @@ describe("TimePicker", () => {
     fireEvent.click(trigger);
     expect(screen.queryByRole("dialog")).toBeNull();
     fireEvent.click(trigger);
-    expect((screen.getByRole("listbox", { name: "Hour" }) as HTMLDivElement).scrollTop).toBe((24 + 9 - 2) * 40);
-    expect((screen.getByRole("listbox", { name: "Minute" }) as HTMLDivElement).scrollTop).toBe((60 + 30 - 2) * 40);
+    expect((screen.getByRole("listbox", { name: "Hour" }) as HTMLDivElement).scrollTop).toBe((24 + 9 - 2) * 32);
+    expect((screen.getByRole("listbox", { name: "Minute" }) as HTMLDivElement).scrollTop).toBe((60 + 30 - 2) * 32);
   });
 
   it("rolls minutes via ArrowUp/ArrowDown/Home/End and scroll snap without closing, while click closes", async () => {
@@ -154,7 +154,7 @@ describe("TimePicker", () => {
 
     // Wheel/scroll settle (row-aligned target -> immediate commit once 90ms debounce fires, motion off).
     const minuteTop = minuteList.scrollTop;
-    minuteList.scrollTop = minuteTop + 5 * 40;
+    minuteList.scrollTop = minuteTop + 5 * 32;
     fireEvent.scroll(minuteList);
     await waitFor(() => expect(trigger.textContent).toBe("08:05"));
     expect(screen.getByRole("dialog")).toBeTruthy();
@@ -164,5 +164,18 @@ describe("TimePicker", () => {
     fireEvent.click(within(minuteList).getByRole("option", { name: "Minute 15" }));
     expect(trigger.textContent).toBe("08:15");
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  });
+});
+
+describe("TimePicker compact wheel typography", () => {
+  it("uses 32px pitch with text-control mono digits (never oversized text-base 40px rows)", () => {
+    renderWithLocale(<TimePicker label="Time" value="09:30" />);
+    fireEvent.click(screen.getByRole("button", { name: "Time" }));
+    const hourList = screen.getByRole("listbox", { name: "Hour" }) as HTMLElement;
+    expect(hourList.style.height).toBe("160px");
+    const opt = within(hourList).getByRole("option", { name: "Hour 09" }) as HTMLElement;
+    expect(opt.className).toContain("text-control");
+    expect(opt.className).not.toContain("text-base");
+    expect(opt.style.height).toBe("32px");
   });
 });

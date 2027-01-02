@@ -547,7 +547,7 @@ function AnswersDemoContent() {
         <Answers answers={[UNIT_ANSWER]} />
       </DemoRow>
       <DemoRow label={t("demo.results.rowAnswerCompact")}>
-        <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           <DirectAnswerCard answer={unitSurface} compact={false} />
           <DirectAnswerCard answer={unitSurface} compact />
         </div>
@@ -626,7 +626,7 @@ function ResultsFlowDemoContent() {
         </div>
       </DemoRow>
       <DemoRow label={t("demo.results.rowInfiniteStates")}>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="rounded-card border border-line bg-bg p-3">
             <p className="px-2 text-xs font-medium text-ink-3">idle (auto on view + manual button)</p>
             <InfiniteScrollSentinel error={false} loading={false} onNext={() => {}} />

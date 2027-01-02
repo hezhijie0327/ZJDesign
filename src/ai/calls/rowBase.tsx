@@ -105,8 +105,8 @@ export function CallResultGrid({ children }: { children: ReactNode }) {
   return (
     <div
       className={cn(
-        "mt-1.5 grid items-stretch gap-2 pb-1",
-        balancedFour ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]",
+        "mt-1.5 grid grid-cols-1 items-stretch gap-2 pb-1",
+        balancedFour ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))]",
       )}
     >
       {children}

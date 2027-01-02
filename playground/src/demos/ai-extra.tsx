@@ -605,7 +605,7 @@ function AiClarifyPartsDemoContent() {
         </DemoRow>
 
         <DemoRow label={t("demo.ai.sourcesCardLabel")}>
-          <div className="grid items-start gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
             <div className="max-w-sm space-y-3">
               <SwitchLabel
                 checked={sourcesSettled}
@@ -675,7 +675,7 @@ function AiClarifyPartsDemoContent() {
 
             <div>
               <p className={cn(META, "mb-2")}>{t("demo.ai.answerValueLabel")}</p>
-              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {answerCases.map((item) => (
                   <BodyRow key={item.key}>
                     <span className={META}>{item.caption}</span>
@@ -782,7 +782,7 @@ function AiBrowsePartsDemoContent() {
       <DemoCard>
         <DemoRow label={t("demo.ai.browseBasicsLabel")}>
           <div className="space-y-4">
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div>
                 <p className={cn(META, "mb-1")}>{t("demo.ai.locationHttp")}</p>
                 <LocationLine page={{ url: "https://design.zj.example/tokens/paper", title: "Paper tokens" }} />
@@ -804,7 +804,7 @@ function AiBrowsePartsDemoContent() {
         </DemoRow>
 
         <DemoRow label={t("demo.ai.multiLabel")}>
-          <div className="grid items-start gap-4 xl:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
             <div className="rounded-card border border-line bg-bg p-3">
               <p className={cn(META, "mb-2")}>{t("demo.ai.multiMixed")}</p>
               <MultiSteps call={MULTI_MIXED_CALL} t={aiT} />
@@ -863,7 +863,7 @@ function AiBrowsePartsDemoContent() {
         </DemoRow>
 
         <DemoRow label={t("demo.ai.actionMarkLabel")}>
-          <div className="grid items-start gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
             <div className="space-y-3">
               <Segmented
                 label={t("demo.ai.actionMarkLabel")}
@@ -890,7 +890,7 @@ function AiBrowsePartsDemoContent() {
         </DemoRow>
 
         <DemoRow label={t("demo.ai.frameStatesLabel")}>
-          <div className="grid items-start gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
             <div>
               <p className={cn(META, "mb-2")}>{t("demo.ai.placeholderNormal")}</p>
               <FramePlaceholder className="rounded-card border border-line" view={{ ...BASE_LEAD_VIEW, img: "" }} />

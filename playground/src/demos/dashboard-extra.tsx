@@ -54,7 +54,7 @@ export function DashboardPrimitivesDemo() {
           <DemoCard>
             <div className="space-y-6">
               <DemoRow label={t("demo.data.dashSurfaceRow")}>
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <section className={cn(CARD_FLAT, "p-5")}>
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -87,7 +87,7 @@ export function DashboardPrimitivesDemo() {
               </DemoRow>
 
               <DemoRow label={t("demo.data.dashTipsRow")}>
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div className="flex flex-col justify-between gap-3 rounded-card border border-line/60 bg-surface-2/40 p-4">
                     <h2 className="m-0 font-serif text-lg font-semibold text-ink">{t("demo.data.dashPlainHeading")}</h2>
                     <p className={cn(META, "m-0")}>{t("demo.data.dashPlainHeadingNote")}</p>
@@ -107,7 +107,7 @@ export function DashboardPrimitivesDemo() {
               </DemoRow>
 
               <DemoRow label={t("demo.data.dashLabelKeyRow")}>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
                     <LabelWithKey label={t("demo.data.dashPaletteLabel")} keys={["Ctrl", "K"]} />
                     <Input
@@ -170,7 +170,7 @@ export function DashboardPrimitivesDemo() {
           <DemoCard>
             <div className="space-y-6">
               <DemoRow label={t("demo.data.dashCodeRow")}>
-                <div className="grid gap-4 lg:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                   <CodeCard className="min-w-0" code={APP_SHELL_SNIPPET} lang="tsx" />
                   <CodeCard className="min-w-0" code={INSTALL_SNIPPET} lang="bash" />
                 </div>

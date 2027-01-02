@@ -246,7 +246,7 @@ export function PolaroidShowcaseDemo() {
       <section className="space-y-4">
         <SectionHeading className="mt-0" eyebrow="02" title={t("demo.scenes.receiptGroupTitle")} />
         <DemoCard className="space-y-6">
-          <div className="grid items-start gap-8 sm:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-8 sm:grid-cols-2">
             <div className="flex min-w-0 flex-col items-center gap-4">
               <div className="w-full max-w-sm">
                 <ReceiptCard
@@ -443,7 +443,7 @@ export function PosterShareShowcaseDemo() {
       </DemoRow>
 
       <DemoRow label={t("demo.scenes.posterTargetLabel")}>
-        <div className="grid max-w-xl gap-2">
+        <div className="grid grid-cols-1 max-w-xl gap-2">
           <Input aria-label={t("demo.scenes.posterTargetLabel")} readOnly value={POSTER_HREF} />
           <p className="font-mono text-xs text-ink-3">
             aspectRatio = {POLAROID_POSTER_ASPECT} · fileName = zjdesign-poster.png
@@ -568,7 +568,7 @@ export function TagGraphShowcaseDemo() {
         </div>
       </DemoRow>
 
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-field border border-line bg-surface-2/50 px-3 py-2">
           <p className="text-xs text-ink-3">{t("demo.data.tagActiveReadout")}</p>
           <p className="mt-0.5 truncate font-mono text-sm font-medium text-ink">
@@ -615,7 +615,7 @@ export function TagGraphShowcaseDemo() {
               {t("demo.data.tagNoRows")}
             </p>
           ) : (
-            <ul className="grid gap-2 md:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
               {filteredRows.map((row) => (
                 <li
                   className="flex flex-wrap items-center gap-1.5 rounded-field border border-line/70 bg-surface px-3 py-2"

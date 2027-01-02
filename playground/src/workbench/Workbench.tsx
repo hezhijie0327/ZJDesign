@@ -246,7 +246,7 @@ export function Workbench<S extends object, P extends object>({
                 <div>
                   <p className={cn(META, "mb-2")}>{t("workbench.presetsLabel")}</p>
                   <Segmented
-                    className="max-w-full flex-wrap rounded-menu"
+                    className="max-w-full"
                     label={t("workbench.presetsLabel")}
                     onChange={(id) => {
                       const next = presets.find((p) => p.id === id);

@@ -861,7 +861,7 @@ export function AiToolViewsDemo() {
 
       <section className="space-y-3">
         <h3 className="text-base font-semibold text-ink">Direct Answer cards (compact &amp; regular)</h3>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {DIRECT_ANSWERS.map((answer) => (
             <DirectAnswerCard answer={answer} compact key={answer.kind} />
           ))}
@@ -872,7 +872,7 @@ export function AiToolViewsDemo() {
         <h3 className="text-base font-semibold text-ink">
           Rail cap-and-expand modules (one Show more / Show less language)
         </h3>
-        <div className="grid items-start gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
           <DecisionsCard decisions={RAIL_DECISIONS} />
           <FindingsCard
             expanded={findingsOpen}
@@ -903,7 +903,7 @@ export function AiToolViewsDemo() {
         <h3 className="text-base font-semibold text-ink">
           Full rail composition (TOC · structure · clarify · tasks · attachments · sources)
         </h3>
-        <div className="grid items-start gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
           <div className="rounded-card border border-line bg-bg p-3">
             <AnswerToc
               markdown={"## Release overview\n\n## Latency and throughput\n\n## Cost breakdown\n\n## Recommendations"}

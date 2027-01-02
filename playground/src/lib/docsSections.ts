@@ -46,7 +46,10 @@ export const TOKEN_PAGE_SECTIONS: Readonly<Record<string, readonly DocsSectionIt
     { id: "streaming", labelKey: "tokenRef.secLiquidStream" },
     { id: "compose", labelKey: "tokenRef.secLiquidCompose" },
   ],
-  "tokens/fragments": [],
+  "tokens/fragments": [
+    { id: "fragments-composer", labelKey: "fragmentsLab.composerTitle" },
+    { id: "fragments-gallery", labelKey: "fragmentsLab.galleryTitle" },
+  ],
   "data/token-scales": [
     { id: "scales", labelKey: "tokenRef.secScales" },
     { id: "cssvar", labelKey: "tokenRef.secCssVar" },

@@ -37,7 +37,7 @@ export function Descriptions({ items, columns = 2, bordered = true, className }:
     <div className="w-full min-w-0 @container">
       <dl
         className={cn(
-          "grid gap-x-8",
+          "grid grid-cols-1 gap-x-8",
           columns === 1 && "grid-cols-1",
           columns === 2 && "@sm:grid-cols-2",
           columns === 3 && "@sm:grid-cols-2 @lg:grid-cols-3",

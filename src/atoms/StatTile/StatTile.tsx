@@ -24,7 +24,7 @@ export interface StatTileProps {
 export function StatTile({ label, value, unit, icon, mono, title, className }: StatTileProps) {
   return (
     <div className={cn("rounded-card border border-line bg-surface px-3 py-2.5", className)}>
-      <dt className="flex items-center gap-1 text-xs text-ink-3">
+      <dt className="flex items-center gap-1 truncate text-xs text-ink-3">
         {icon}
         {label}
       </dt>

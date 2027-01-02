@@ -371,7 +371,7 @@ function FieldControl<S extends object>({ field, model, onValue, onPatch }: Fiel
         <fieldset disabled={isDisabled} className={cn("m-0 w-full min-w-0 border-0 p-0", isDisabled && "opacity-50")}>
           <legend className="sr-only">{field.label}</legend>
           <Segmented
-            className="max-w-full flex-wrap rounded-menu"
+            className="max-w-full"
             label={field.label}
             onChange={(next) => onValue(field, next)}
             options={field.options.map((o) => ({ value: o.value, label: o.label, icon: o.icon }))}

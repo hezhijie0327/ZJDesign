@@ -1387,7 +1387,7 @@ export function PhiDemo() {
             <span>{t("tokenRef.colRatio")}</span>
             <span>{t("tokenRef.colSpecimen")}</span>
           </div>
-          <div className={cn("grid items-baseline gap-y-1 py-1", SCALE_GRID_TRACKS)}>
+          <div className={cn("grid grid-cols-1 items-baseline gap-y-1 py-1", SCALE_GRID_TRACKS)}>
             {TYPE_STEPS.map((step, i) => {
               const px = typePx[i];
               return (
@@ -1549,7 +1549,7 @@ export function PhiDemo() {
 
       <RefSection id="duration" labelKey="tokenRef.secDuration" leadKey="tokenRef.leadDuration">
         <div className="rounded-card border border-line bg-surface p-3.5">
-          <div className={cn("grid items-center gap-y-2.5", SCALE_GRID_TRACKS)}>
+          <div className={cn("grid grid-cols-1 items-center gap-y-2.5", SCALE_GRID_TRACKS)}>
             {DUR_STEPS.map((step, i) => {
               const sec = durSeconds[i] ?? Number.NaN;
               const pct = Number.isFinite(sec) && maxDur > 0 ? Math.round((sec / maxDur) * 100) : 0;

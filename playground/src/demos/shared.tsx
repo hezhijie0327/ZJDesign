@@ -45,7 +45,7 @@ export function VariantGrid({
         ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
         : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
   return (
-    <div className={cn("grid gap-4", tier)}>
+    <div className={cn("grid grid-cols-1 gap-4", tier)}>
       {items.map((item) => (
         <figure
           className="flex min-w-0 flex-col items-center gap-3 rounded-field border border-line bg-surface-2/35 p-4"

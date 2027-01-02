@@ -111,7 +111,7 @@ export function PosterShareSheet({
       <div className="p-5 sm:p-7">
         <ShareSheetHeading eyebrow={labels.eyebrow} hint={labels.hint} title={labels.title} variant="wide" />
 
-        <div className="mt-6 grid items-start gap-6 sm:grid-cols-2 sm:gap-7">
+        <div className="mt-6 grid grid-cols-1 items-start gap-6 sm:grid-cols-2 sm:gap-7">
           {/* Poster preview sits after the actions on mobile (actions stay
               above the fold) and on the left from sm upward */}
           <div className="relative order-2 mx-auto w-full max-w-[16rem] sm:order-1 sm:max-w-none">

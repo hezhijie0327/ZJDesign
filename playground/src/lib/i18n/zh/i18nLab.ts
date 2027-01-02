@@ -14,6 +14,7 @@ export const zhI18nLab = {
   "fragmentsLab.catMaterial": "玻璃与菜单",
   "fragmentsLab.countLabel": "共 {total} 个样式片段，当前显示 {count} 个",
   "fragmentsLab.composerTitle": "片段组合实验台",
+  "fragmentsLab.galleryTitle": "片段库",
   "fragmentsLab.composerHint": "选择预设组合：cn() 通过 tailwind-merge 合并样式片段类名并处理冲突。",
   "fragmentsLab.presetHero": "主视觉卡",
   "fragmentsLab.presetAction": "动作组",

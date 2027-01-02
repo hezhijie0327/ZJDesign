@@ -228,7 +228,7 @@ function GaugeChartDemoContent() {
   const { t } = useT();
   return (
     <DemoCard>
-      <div className="grid gap-8 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
         <GaugeChart label={t("demo.charts.gaugeQuota")} value={0.72} />
         <GaugeChart label={t("demo.charts.gaugeDisk")} value={0.94} />
       </div>

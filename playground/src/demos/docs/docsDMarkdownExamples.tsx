@@ -43,7 +43,7 @@ const MARKDOWN_HTML_CODE = buildModule(
   "MarkdownRawHtmlPolicyExample",
   [`const sample = ${JSON.stringify(HTML_POLICY_SAMPLE)};`],
   [
-    '<div className="grid w-full min-w-0 gap-4 sm:grid-cols-2">',
+    '<div className="grid grid-cols-1 w-full min-w-0 gap-4 sm:grid-cols-2">',
     '<div className="min-w-0 rounded-field border border-line bg-paper p-3">',
     '<p className="mb-2 font-mono text-xs text-ink-3">{"htmlMode default: escape"}</p>',
     "<Markdown>{sample}</Markdown>",
@@ -179,7 +179,7 @@ const TOC_EXTRACT_CODE = buildModule(
   "TableOfContentsFromExtractExample",
   [`const source = ${JSON.stringify(TOC_MD_SAMPLE)};`],
   [
-    '<div className="grid w-full min-w-0 items-start gap-4 sm:grid-cols-2">',
+    '<div className="grid grid-cols-1 w-full min-w-0 items-start gap-4 sm:grid-cols-2">',
     "<div>",
     '<TableOfContents items={extractToc(source, 3)} label="Synced outline" />',
     "</div>",
@@ -197,7 +197,7 @@ export const markdownDocExamples: readonly DemoDocExample[] = [
     "demo.docsD.markdown.exHtmlTitle",
     "demo.docsD.markdown.exHtmlWhy",
     MARKDOWN_HTML_CODE,
-    <div className="grid w-full min-w-0 gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 w-full min-w-0 gap-4 sm:grid-cols-2">
       <div className="min-w-0 rounded-field border border-line bg-paper p-3">
         <p className="mb-2 font-mono text-xs text-ink-3">{"htmlMode default: escape"}</p>
         <Markdown>{HTML_POLICY_SAMPLE}</Markdown>
@@ -309,7 +309,7 @@ export const tocDocExamples: readonly DemoDocExample[] = [
     "demo.docsD.toc.exExtractTitle",
     "demo.docsD.toc.exExtractWhy",
     TOC_EXTRACT_CODE,
-    <div className="grid w-full min-w-0 items-start gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 w-full min-w-0 items-start gap-4 sm:grid-cols-2">
       <div>
         <TableOfContents items={extractToc(TOC_MD_SAMPLE, 3)} label="Synced outline" />
       </div>

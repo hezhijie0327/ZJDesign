@@ -1,10 +1,18 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Drawer } from "../src/elements/Drawer/Drawer.tsx";
 import { LocaleProvider } from "../src/i18n/index.ts";
-import { AppShell, PageNavDock, PageNavProvider, Reader, type TocItem } from "../src/layout/index.ts";
+import {
+  AppShell,
+  PageNavDock,
+  PageNavProvider,
+  Reader,
+  TableOfContents,
+  type TocItem,
+  usePageNav,
+} from "../src/layout/index.ts";
 
 vi.mock("../src/hooks/animateScroll.ts", async (importOriginal) => {
   const mod = await importOriginal<typeof import("../src/hooks/animateScroll.ts")>();
@@ -93,9 +101,28 @@ function ScrollerFixture() {
   );
 }
 
+const stableJumpSpy = vi.fn();
+
+function StableRailOwner({ onJump }: { onJump: (id: string, event: unknown) => void }) {
+  const nav = usePageNav();
+  const setTocItems = nav?.setTocItems;
+  const setTocOnSelect = nav?.setTocOnSelect;
+  useEffect(() => {
+    if (!setTocItems || !setTocOnSelect) return;
+    setTocItems([{ id: "doc-a", text: "Doc Alpha", depth: 2, href: "#/x?section=doc-a" }]);
+    setTocOnSelect(onJump);
+    return () => {
+      setTocItems(null);
+      setTocOnSelect(undefined);
+    };
+  }, [setTocItems, setTocOnSelect, onJump]);
+  return null;
+}
+
 beforeEach(() => {
   sessionStorage.clear();
   window.location.hash = "";
+  stableJumpSpy.mockClear();
   vi.mocked(animateScroll).mockClear();
 });
 
@@ -348,5 +375,85 @@ describe("PageNavDock unified page navigation capsule", () => {
       await new Promise((r) => setTimeout(r, 40));
     });
     expect(document.querySelector("[data-zj-page-nav]")).toBeNull();
+  });
+});
+
+describe("PageNavDock unified actions slot and FAB_STACK.abovePageNav contract", () => {
+  it("renders actions + divider inside ONE strong-glass capsule with actionsClassName on both and clicks cleanly", () => {
+    stubDesktop(false);
+    const onAction = vi.fn();
+    render(
+      withLocale(
+        <PageNavDock
+          actions={
+            <button type="button" onClick={onAction}>
+              Tree action
+            </button>
+          }
+          actionsClassName="lg:hidden"
+          autoHide={false}
+          toc={[{ id: "a", text: "Alpha", depth: 2 }]}
+        />,
+      ),
+    );
+    const dock = document.querySelector("[data-zj-page-nav]") as HTMLElement;
+    expect(dock.className).toContain("glass-optics");
+    expect(dock.className).toContain("bg-glass-strong");
+    expect(document.querySelectorAll("[data-zj-page-nav]")).toHaveLength(1);
+    const actionBtn = screen.getByRole("button", { name: "Tree action" });
+    expect(actionBtn.closest("[data-zj-page-nav]")).toBe(dock);
+    const wrapper = actionBtn.parentElement as HTMLElement;
+    expect(wrapper.className).toContain("lg:hidden");
+    const sep = wrapper.nextElementSibling as HTMLElement;
+    expect(sep.getAttribute("role")).toBe("separator");
+    expect(sep.className).toContain("lg:hidden");
+    fireEvent.click(actionBtn);
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  it("TableOfContents collapse is fixed bottom-40 standalone, but inline (zero fixed FAB) when AppShell PageNavDock exists", async () => {
+    stubDesktop(false);
+    const { unmount } = render(
+      withLocale(<TableOfContents items={[{ id: "s1", text: "One", depth: 2 }]} variant="collapse" />),
+    );
+    const wrap = document.querySelector("nav div.fixed.end-6") as HTMLElement;
+    expect(wrap).not.toBeNull();
+    expect(wrap.className).toContain("bottom-40");
+    expect(wrap.className).not.toContain("bottom-20");
+    unmount();
+
+    const { container } = render(
+      withLocale(
+        <AppShell header={<div />} pageNav={{ autoHide: false, toc: [{ id: "s1", text: "Inline item", depth: 2 }] }}>
+          <TableOfContents items={[{ id: "s1", text: "Inline item", depth: 2 }]} variant="collapse" />
+          <div className="h-[200vh]" />
+        </AppShell>,
+      ),
+    );
+    await waitFor(() => expect(document.querySelector("[data-zj-page-nav]")).not.toBeNull());
+    expect(document.querySelectorAll("[data-zj-page-nav]")).toHaveLength(1);
+    const collapseNav = container.querySelector("nav") as HTMLElement;
+    expect(collapseNav.querySelector("div.fixed")).toBeNull();
+    fireEvent.click(collapseNav.querySelector("button") as HTMLButtonElement);
+    expect(await screen.findByRole("link", { name: "Inline item" })).toBeTruthy();
+  });
+
+  it("rail owner registering tocItems + tocOnSelect drives ONE capsule TOC popover and handler", async () => {
+    stubDesktop(false);
+    render(
+      withLocale(
+        <AppShell header={<div />} pageNav={{ autoHide: false }}>
+          <StableRailOwner onJump={stableJumpSpy} />
+          <h2 id="doc-a">Doc Alpha</h2>
+        </AppShell>,
+      ),
+    );
+    await waitFor(() => expect(roleButton("On this page")).toBeTruthy());
+    expect(document.querySelectorAll("[data-zj-page-nav]")).toHaveLength(1);
+    fireEvent.click(roleButton("On this page"));
+    const link = await screen.findByRole("link", { name: "Doc Alpha" });
+    expect(link.getAttribute("href")).toBe("#/x?section=doc-a");
+    fireEvent.click(link);
+    expect(stableJumpSpy).toHaveBeenCalledWith("doc-a", expect.anything());
   });
 });

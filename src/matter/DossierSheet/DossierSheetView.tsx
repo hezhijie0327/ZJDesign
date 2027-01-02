@@ -149,7 +149,7 @@ export function DossierSheetView({
         <header className="dossier-plate paper-optics rounded-field p-5 shadow-card sm:p-7">
           <div
             className={cn(
-              "grid gap-x-5 gap-y-5 sm:gap-x-8",
+              "grid grid-cols-1 gap-x-5 gap-y-5 sm:gap-x-8",
               letterhead.photo ? "grid-cols-[auto_minmax(0,1fr)]" : "grid-cols-1",
             )}
           >
@@ -267,7 +267,7 @@ export function DossierSheetView({
             <section className="border-t border-line py-7 sm:py-8 print:py-5" key={band.sections[0]?.title}>
               <ul
                 className={cn(
-                  "grid gap-x-10 gap-y-7",
+                  "grid grid-cols-1 gap-x-10 gap-y-7",
                   band.sections.length > 1 ? "grid-cols-1 @sm:grid-cols-2" : "grid-cols-1",
                 )}
               >

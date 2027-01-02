@@ -22,7 +22,7 @@ import { Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { type ThemeStyle, usePointerSheen, useTheme } from "@hezhijie0327/zjdesign/hooks";
 import { AppShell, PageFrame } from "@hezhijie0327/zjdesign/layout";
 import { CARD, CHIP, cn, EYEBROW, META, SEARCH_TRIGGER } from "@hezhijie0327/zjdesign/styles";
-import { ChevronRight, ListTree, RotateCcw, Search } from "lucide-react";
+import { ChevronRight, FolderTree, RotateCcw, Search } from "lucide-react";
 import { Component, lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from "react";
 import { HomePage } from "./HomePage.tsx";
 import { runRouteArrowUnlessDeck } from "./lib/deckArrowScope.ts";
@@ -161,35 +161,12 @@ function SiteNavHashLink({ href, className, children, ariaCurrent, ariaLabel, ti
   );
 }
 
-/** Floating glass component-tree FAB (TableOfContents collapse FAB pattern, stacked
- *  above BackToTop via the shared bottom-20 / bottom-6 slots) + domain Drawer sheet.
- *  Keyed by route so route changes reset open state. */
-function MobileComponentTree({ currentRoute }: { currentRoute: string }) {
-  const { t } = useT();
-  const [open, setOpen] = useState(false);
+/** Mobile component/domain tree Drawer opened from the PageNavDock `actions`
+ *  slot (ONE unified bottom-right capsule — never a separate overlapping fixed FAB).
+ *  Trigger label follows the active nav domain. */
+function mobileTreeLabelFor(currentRoute: string, t: (k: StringKey) => string): string {
   const role = getRouteNavRole(currentRoute);
-  const label = role === "component" ? t("ui.componentTree") : t(NAV_ROLE_LABEL_KEY[role]);
-  return (
-    <>
-      <div className="fixed end-6 bottom-20 z-40 print-hide lg:hidden">
-        <IconButton
-          aria-haspopup="dialog"
-          className="size-10 rounded-full"
-          expanded={open}
-          label={label}
-          onClick={() => setOpen(true)}
-          variant="glass"
-        >
-          <ListTree aria-hidden="true" className="size-4" />
-        </IconButton>
-      </div>
-      <Drawer className="max-w-xs" onClose={() => setOpen(false)} open={open} title={label}>
-        <div id="mobile-domain-tree-panel">
-          <SidebarNav currentRoute={currentRoute} onNavigate={() => setOpen(false)} variant="sheet" />
-        </div>
-      </Drawer>
-    </>
-  );
+  return role === "component" ? t("ui.componentTree") : t(NAV_ROLE_LABEL_KEY[role]);
 }
 
 export function App() {
@@ -198,6 +175,7 @@ export function App() {
   const searchSheen = usePointerSheen<HTMLButtonElement>();
   const route = useHashRoute();
 
+  const [mobileTreeOpen, setMobileTreeOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchMounted, setSearchMounted] = useState(false);
   useEffect(() => {
@@ -251,6 +229,12 @@ export function App() {
     () => orderedDemos.filter((d) => getRouteNavRole(d.route) === "design-token"),
     [orderedDemos],
   );
+
+  const [prevRoute, setPrevRoute] = useState(route);
+  if (prevRoute !== route) {
+    setPrevRoute(route);
+    setMobileTreeOpen(false);
+  }
 
   useEffect(() => {
     const section = sectionFromRoute(route);
@@ -337,7 +321,7 @@ export function App() {
       <div className="flex min-w-0 max-w-full items-center gap-2">
         <span className={META}>{t("landing.themeLabel")}</span>
         <Segmented
-          className="max-w-full flex-wrap rounded-menu"
+          className="max-w-full"
           label={t("landing.themeLabel")}
           onChange={(v) => setThemeStyle(v as ThemeStyle)}
           options={[
@@ -417,6 +401,26 @@ export function App() {
   return (
     <AppShell
       backToTopLabel
+      pageNav={
+        currentRoute && currentNavRole
+          ? {
+              label: t("docs.onThisPage"),
+              actions: (
+                <IconButton
+                  aria-haspopup="dialog"
+                  className="size-mod-sm"
+                  expanded={mobileTreeOpen}
+                  label={mobileTreeLabelFor(currentRoute, t)}
+                  onClick={() => setMobileTreeOpen(true)}
+                  variant="ghost"
+                >
+                  <FolderTree aria-hidden="true" className="size-4" />
+                </IconButton>
+              ),
+              actionsClassName: "lg:hidden",
+            }
+          : undefined
+      }
       header={
         <SiteNav
           actions={
@@ -458,10 +462,20 @@ export function App() {
       }
       skipLabel
     >
+      {currentRoute ? (
+        <Drawer
+          className="max-w-xs"
+          onClose={() => setMobileTreeOpen(false)}
+          open={mobileTreeOpen}
+          title={mobileTreeLabelFor(currentRoute, t)}
+        >
+          <div id="mobile-domain-tree-panel">
+            <SidebarNav currentRoute={currentRoute} onNavigate={() => setMobileTreeOpen(false)} variant="sheet" />
+          </div>
+        </Drawer>
+      ) : null}
       {current && isReferenceDomain ? (
         <PageFrame width="full">
-          <MobileComponentTree currentRoute={`${current.group.id}/${current.entry.id}`} key={currentRoute} />
-
           {/* Reference article header — clean documentation masthead, not a specimen bench. */}
           <header className="border-b border-line pb-6">
             <nav aria-label={t("demo.navLabel")} className="flex flex-wrap items-center gap-1.5 text-xs text-ink-3">
@@ -544,15 +558,14 @@ export function App() {
           ) : null}
 
           {referenceSections.length > 0 ? (
-            <div className="mt-6 flex min-w-0 flex-col xl:mt-0 xl:grid xl:grid-cols-[minmax(0,1fr)_12rem] xl:items-start xl:gap-8">
+            <div className="mt-6 flex min-w-0 flex-col lg:mt-0 lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:items-start lg:gap-8">
               <LazySectionToc
-                className="order-first mb-6 min-w-0 xl:order-none xl:sticky xl:top-28 xl:col-start-2 xl:row-start-1 xl:mb-0"
                 items={referenceTocItems}
                 key={`${currentRoute}:toc`}
                 label={t("docs.onThisPage")}
                 routeId={currentRoute ?? ""}
               />
-              <div className="min-w-0 xl:col-start-1 xl:row-start-1">
+              <div className="min-w-0 lg:col-start-1 lg:row-start-1">
                 <SpecimenErrorBoundary
                   key={`${currentRoute}:${demoNonce}`}
                   labels={{ title: t("ui.demoErrorTitle"), retry: t("ui.retryDemo"), hint: t("ui.demoErrorHint") }}
@@ -584,8 +597,6 @@ export function App() {
         </PageFrame>
       ) : current ? (
         <PageFrame aside={<SidebarNav currentRoute={currentRoute} variant="rail" />} width="full">
-          <MobileComponentTree currentRoute={`${current.group.id}/${current.entry.id}`} key={currentRoute} />
-
           {/* Editorial page header */}
           <header className="border-b border-line pb-7">
             <div className="flex flex-wrap items-center justify-between gap-3">

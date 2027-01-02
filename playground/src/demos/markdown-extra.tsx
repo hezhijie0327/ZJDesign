@@ -221,7 +221,7 @@ export function StreamingMarkdownLabDemo() {
 
       <DemoCard>
         <DemoRow label={t("demo.markdown.compareEngineLabel")}>
-          <div className="grid items-start gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
             <div className="min-w-0 rounded-card border border-line bg-paper p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-line/60 pb-2">
                 <span className="font-mono text-xs font-medium text-ink">StreamingMarkdown</span>
@@ -461,7 +461,7 @@ export function MarkdownBlocksDemo() {
               <span className="text-xs text-ink-2">{t("demo.markdown.codeWrapLabel")}</span>
             </span>
           </div>
-          <div className="grid items-start gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
             <div className="min-w-0">
               <p className={META}>{t("demo.markdown.codeTsCaption")}</p>
               <CodeCard code={CODE_TS} highlight={highlight} lang="ts" wrap={wrap} />
@@ -489,7 +489,7 @@ export function MarkdownBlocksDemo() {
             <span className="text-xs text-ink-2">{t("demo.markdown.mermaidLightboxLabel")}</span>
           </div>
           <LightboxRoot>
-            <div className="grid items-start gap-4 xl:grid-cols-2">
+            <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
               <div className="min-w-0 overflow-x-auto">
                 <MermaidBlock
                   chart={FLOW_CHART}
@@ -513,7 +513,7 @@ export function MarkdownBlocksDemo() {
 
       <DemoCard>
         <DemoRow label={t("demo.markdown.geoLabel")}>
-          <div className="grid items-start gap-4 lg:grid-cols-5">
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-5">
             <div className="min-w-0 lg:col-span-3">
               <p className={META}>{t("demo.markdown.geoMapCaption")}</p>
               <GeoBlock code={JSON.stringify(GEO_MAP_DATA, null, 2)} lang="geojson" />

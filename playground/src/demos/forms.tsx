@@ -1301,7 +1301,7 @@ export function FieldDemo() {
   const { t } = useT();
   const playground = (
     <DemoCard>
-      <div className="grid max-w-lg gap-5">
+      <div className="grid grid-cols-1 max-w-lg gap-5">
         <Field hint={t("demo.forms.fieldHint")} label={t("demo.forms.fieldName")} required>
           <Input />
         </Field>

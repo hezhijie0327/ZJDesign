@@ -1,6 +1,7 @@
 import {
   createContext,
   createElement,
+  type MouseEvent,
   type ReactNode,
   useCallback,
   useContext,
@@ -24,6 +25,13 @@ export interface PageNavContextValue {
   /** Explicit outline supplied by the page's rail owner (overrides DOM auto-collection in the shell dock). */
   tocItems: TocItem[] | null;
   setTocItems: (items: TocItem[] | null) => void;
+  /** Custom outline item click handler registered by the rail owner (used by PageNavDock popover). */
+  tocOnSelect: ((id: string, event: MouseEvent<HTMLAnchorElement>) => void) | undefined;
+  setTocOnSelect: (fn: ((id: string, event: MouseEvent<HTMLAnchorElement>) => void) | undefined) => void;
+  /** Mounted PageNavDock count — TableOfContents `collapse` avoids a second fixed FAB when > 0. */
+  dockCount: number;
+  /** Register a mounted PageNavDock; returns its unregister cleanup. */
+  registerDock: () => () => void;
   popoverOpen: boolean;
   setPopoverOpen: (open: boolean) => void;
 }
@@ -37,7 +45,19 @@ export function PageNavProvider({ children }: { children: ReactNode }) {
   const [railOpen, setRailOpenState] = useState(true);
   const [railCount, setRailCount] = useState(0);
   const [tocItems, setTocItems] = useState<TocItem[] | null>(null);
+  const [tocOnSelectState, setTocOnSelectState] = useState<
+    ((id: string, event: MouseEvent<HTMLAnchorElement>) => void) | undefined
+  >(undefined);
+  const [dockCount, setDockCount] = useState(0);
   const [popoverOpen, setPopoverOpen] = useState(false);
+
+  const setTocOnSelect = useCallback((fn: ((id: string, event: MouseEvent<HTMLAnchorElement>) => void) | undefined) => {
+    setTocOnSelectState(() => fn);
+  }, []);
+  const registerDock = useCallback(() => {
+    setDockCount((n) => n + 1);
+    return () => setDockCount((n) => Math.max(0, n - 1));
+  }, []);
 
   // SSR-safe: restore session preference after hydration so server and first
   // client render both render the default open rail.
@@ -71,10 +91,25 @@ export function PageNavProvider({ children }: { children: ReactNode }) {
       registerRail,
       tocItems,
       setTocItems,
+      tocOnSelect: tocOnSelectState,
+      setTocOnSelect,
+      dockCount,
+      registerDock,
       popoverOpen,
       setPopoverOpen,
     }),
-    [railOpen, setRailOpen, railCount, registerRail, tocItems, popoverOpen],
+    [
+      railOpen,
+      setRailOpen,
+      railCount,
+      registerRail,
+      tocItems,
+      tocOnSelectState,
+      setTocOnSelect,
+      dockCount,
+      registerDock,
+      popoverOpen,
+    ],
   );
 
   return createElement(pageNavContext.Provider, { value }, children);

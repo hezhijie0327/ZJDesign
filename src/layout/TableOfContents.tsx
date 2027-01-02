@@ -178,37 +178,54 @@ export function TableOfContents({
   );
 
   if (variant === "collapse") {
+    // One aggregate law: when a shell PageNavDock is mounted, never float a second
+    // fixed TOC button beside the capsule — render an inline anchored trigger instead.
+    // Standalone usage outside a shell dock keeps the FAB_STACK fixed disc.
+    const inShellDock = Boolean(nav && nav.dockCount > 0);
+    const trigger = (
+      <Tooltip content={heading}>
+        <IconButton
+          ref={tocFabRef}
+          aria-haspopup="dialog"
+          className="size-10 rounded-full"
+          expanded={tocOpen}
+          label={heading}
+          onClick={() => setTocOpen(!tocOpen)}
+          title=""
+          variant="glass"
+        >
+          <ListTree aria-hidden="true" className="size-4" />
+        </IconButton>
+      </Tooltip>
+    );
+    const popover = (
+      <Popover
+        align={inShellDock ? "start" : "end"}
+        anchorRef={tocFabRef}
+        container={overlayPanel}
+        focusOnOpen
+        onClose={() => setTocOpen(false)}
+        open={tocOpen}
+        role="dialog"
+        side={inShellDock ? "bottom" : "top"}
+        title={heading}
+      >
+        <div className="p-3 text-sm">{list}</div>
+      </Popover>
+    );
     return (
       <nav aria-label={heading} className={cn("print-hide", className)} ref={navRef}>
-        <div className={cn("fixed end-6 z-40 print-hide", FAB_STACK.aboveBottom)}>
-          <Tooltip content={heading}>
-            <IconButton
-              ref={tocFabRef}
-              aria-haspopup="dialog"
-              className="size-10 rounded-full"
-              expanded={tocOpen}
-              label={heading}
-              onClick={() => setTocOpen(!tocOpen)}
-              title=""
-              variant="glass"
-            >
-              <ListTree aria-hidden="true" className="size-4" />
-            </IconButton>
-          </Tooltip>
-          <Popover
-            align="end"
-            anchorRef={tocFabRef}
-            container={overlayPanel}
-            focusOnOpen
-            onClose={() => setTocOpen(false)}
-            open={tocOpen}
-            role="dialog"
-            side="top"
-            title={heading}
-          >
-            <div className="p-3 text-sm">{list}</div>
-          </Popover>
-        </div>
+        {inShellDock ? (
+          <div className="relative inline-flex">
+            {trigger}
+            {popover}
+          </div>
+        ) : (
+          <div className={cn("fixed end-6 z-40 print-hide", FAB_STACK.abovePageNav)}>
+            {trigger}
+            {popover}
+          </div>
+        )}
       </nav>
     );
   }

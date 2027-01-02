@@ -367,7 +367,7 @@ export function ModelViewerDemo() {
     <DemoCard>
       <div className="space-y-4">
         <p className="text-xs text-ink-3">{t("demo.media.modelViewerNote")}</p>
-        <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           <div className="min-w-0">
             <p className="mb-2 font-mono text-xs text-ink-3">paper-torus.glb · autoRotate</p>
             <ModelViewer alt={t("demoTitle.media.modelViewer")} format="glb" src="/media/paper-torus.glb" />

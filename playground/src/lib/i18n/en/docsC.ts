@@ -174,7 +174,7 @@ export const enDocsC = {
   "demo.docsC.bttMatGlass":
     "Button sits as a 40px round ghost IconButton over GLASS (70% bg-glass optical glass with blur and glass shadow), keeping floating page navigation light and translucent rather than a solid ink stamp.",
   "demo.docsC.bttMatStack":
-    'FAB_STACK (src/lib/fabStack.ts) defines baseBottom "bottom-6" and aboveBottom "bottom-20" so hosts can place a second FAB above BackToTop without collision.',
+    'FAB_STACK (src/lib/fabStack.ts) defines baseBottom "bottom-6", aboveBottom "bottom-20" (above a standalone BackToTop) and abovePageNav "bottom-40" (above the multi-button PageNavDock) so hosts never stack floating buttons on collision.',
   "demo.docsC.bttMatSummary":
     "BackToTop floats above page content as small glass chrome — a classic floating affordance where translucent strong-enough glass blur is permitted (unlike reading surfaces).",
   "demo.docsC.bttPropClassName":

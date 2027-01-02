@@ -294,7 +294,7 @@ export function DeckTemplateDemo() {
               <p className={META}>{t("brand.deckTemplate.contentGroup")}</p>
               <Segmented
                 label={t("brand.deckTemplate.contentGroup")}
-                className="max-w-full flex-wrap rounded-menu"
+                className="max-w-full"
                 size="sm"
                 value={model.content}
                 onChange={(value) => {
@@ -314,7 +314,7 @@ export function DeckTemplateDemo() {
               <p className={META}>{t("brand.deckTemplate.tierGroup")}</p>
               <Segmented
                 label={t("brand.deckTemplate.tierGroup")}
-                className="max-w-full flex-wrap rounded-menu"
+                className="max-w-full"
                 size="sm"
                 value={model.tier}
                 onChange={(value) => {
@@ -334,7 +334,7 @@ export function DeckTemplateDemo() {
               <p className={META}>{t("brand.deckTemplate.seedGroup")}</p>
               <Segmented
                 label={t("brand.deckTemplate.seedGroup")}
-                className="max-w-full flex-wrap rounded-menu"
+                className="max-w-full"
                 size="sm"
                 value={model.seed}
                 onChange={(value) => {

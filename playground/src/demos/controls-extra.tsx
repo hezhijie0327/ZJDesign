@@ -233,7 +233,7 @@ function FormDialogShowcaseDemoContent() {
               <span className={EYEBROW}>{t("demo.overlay.formLastBadge")}</span>
               <span className="font-mono text-xs text-ink-3">#{lastSubmitted.seq}</span>
             </div>
-            <dl className="grid gap-3 sm:grid-cols-3">
+            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
                 <dt className="text-xs text-ink-3">{t("demo.overlay.formLastName")}</dt>
                 <dd className="mt-0.5 text-sm font-medium text-ink">{lastSubmitted.name}</dd>
@@ -530,7 +530,7 @@ function PanelHeaderShowcaseDemoContent() {
   return (
     <DemoCard className="space-y-6">
       <DemoRow label={t("demo.layout.panelMatrixLabel")}>
-        <div className="grid items-start gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <div className={cn(CARD, "overflow-hidden")}>
               <PanelHeader title={t("demo.layout.panelHeaderSimpleTitle")} />
@@ -586,7 +586,7 @@ function PanelHeaderShowcaseDemoContent() {
               misc.close = &quot;{zjT("misc.close")}&quot; · count = {localeCloseCount}
             </span>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className={cn(CARD, "overflow-hidden")}>
               <PanelHeader
                 onClose={() => setLocaleCloseCount((count) => count + 1)}
@@ -721,7 +721,7 @@ function ChipActionsShowcaseDemoContent() {
             <span className="text-xs text-ink-3">{t("demo.data.chipFeedbackHint")}</span>
           </div>
 
-          <div className="grid items-start gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-3 rounded-field border border-line bg-code-bg px-4 py-3 font-mono text-xs text-code-fg">
                 <span className="flex min-w-0 items-center gap-2">

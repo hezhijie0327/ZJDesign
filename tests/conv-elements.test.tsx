@@ -407,6 +407,20 @@ describe("DatePicker / TimePicker / ColorPicker convergence", () => {
     expect(onValueChange).toHaveBeenCalledWith("2026-12-15");
   });
 
+  it("DatePicker weekNumbers column matches header text-chip and day text-control font sizes", () => {
+    const { container } = renderEn(<DatePicker label="Day" weekNumbers value="2026-12-18" />);
+    fireEvent.click(screen.getByRole("button", { name: "Day" }));
+    const wHeader = screen.getByTitle("ISO week") as HTMLElement;
+    expect(wHeader.className).toContain("text-chip");
+    expect(wHeader.className).not.toContain("text-micro");
+    const wBtn =
+      Array.from(container.querySelectorAll("button")).find((b) => b.getAttribute("title") === "W50") ??
+      Array.from(document.querySelectorAll("button")).find((b) => b.getAttribute("title")?.startsWith("W"));
+    expect(wBtn).toBeTruthy();
+    expect(wBtn?.className).toContain("text-control");
+    expect(wBtn?.className).not.toContain("text-micro");
+  });
+
   it("TimePicker options use roving tabindex (selected or first focusable stop)", () => {
     renderEn(<TimePicker label="Time" value="09:30" />);
     fireEvent.click(screen.getByRole("button", { name: "Time" }));

@@ -23,6 +23,10 @@ interface LoopListProps {
   onValueChange?: (id: string, detail?: { source: LoopSource }) => void;
   label?: string;
   visibleRows?: number;
+  /** Internal row pitch override in px (default 40; TimePicker passes 32). */
+  rowHeight?: number;
+  /** Internal row font-size class override (default `text-base`). */
+  rowFontClass?: string;
 }
 
 function normalizeVisibleRows(raw: number): number {
@@ -36,15 +40,26 @@ function positiveModulo(value: number, mod: number): number {
   return ((value % mod) + mod) % mod;
 }
 
-function normalizeWrap(el: HTMLDivElement, count: number): void {
+function normalizeWrap(el: HTMLDivElement, count: number, rowH: number): void {
   if (count <= 0) return;
-  const row = Math.round(el.scrollTop / ROW_H);
-  if (row < count) el.scrollTop += count * ROW_H;
-  else if (row >= 2 * count) el.scrollTop -= count * ROW_H;
+  const row = Math.round(el.scrollTop / rowH);
+  if (row < count) el.scrollTop += count * rowH;
+  else if (row >= 2 * count) el.scrollTop -= count * rowH;
 }
 
-function nearestSlotForIndex(el: HTMLDivElement, itemIndex: number, count: number, padRows: number): number {
-  const currentCenterSlot = Math.round(el.scrollTop / ROW_H) + padRows;
+function normalizeRowHeight(raw?: number): number {
+  if (raw === undefined || !Number.isFinite(raw) || raw < 16) return ROW_H;
+  return Math.round(raw);
+}
+
+function nearestSlotForIndex(
+  el: HTMLDivElement,
+  itemIndex: number,
+  count: number,
+  padRows: number,
+  rowH: number,
+): number {
+  const currentCenterSlot = Math.round(el.scrollTop / rowH) + padRows;
   let best = count + itemIndex;
   let bestDist = Math.abs(best - currentCenterSlot);
   for (const candidate of [itemIndex, count + itemIndex, 2 * count + itemIndex]) {
@@ -62,8 +77,18 @@ function nearestSlotForIndex(el: HTMLDivElement, itemIndex: number, count: numbe
  *  `scrollTop` input, silent modulo-wrap jumps by one copy, a 90ms scroll-end debounce
  *  timer, and anime.js spring flights (`MOTION_SPRINGS.settle`) that land on exact
  *  row multiples. No hand-rolled rAF loop and no `scrollIntoView`. */
-export function LoopList({ items, value, defaultValue, onValueChange, label, visibleRows = 5 }: LoopListProps) {
+export function LoopList({
+  items,
+  value,
+  defaultValue,
+  onValueChange,
+  label,
+  visibleRows = 5,
+  rowHeight,
+  rowFontClass = "text-base",
+}: LoopListProps) {
   const motionAllowed = useMotionAllowed();
+  const rowH = normalizeRowHeight(rowHeight);
   const rows = normalizeVisibleRows(visibleRows);
   const padRows = (rows - 1) / 2;
   const count = items.length;
@@ -122,7 +147,7 @@ export function LoopList({ items, value, defaultValue, onValueChange, label, vis
     const n = itemsRef.current.length;
     if (n <= 0) return;
     const canonicalSlot = n + itemIndex;
-    const top = Math.max(0, (canonicalSlot - padRows) * ROW_H);
+    const top = Math.max(0, (canonicalSlot - padRows) * rowH);
     programmaticTopRef.current = top;
     el.scrollTop = top;
     setCenterSlot(canonicalSlot);
@@ -144,7 +169,7 @@ export function LoopList({ items, value, defaultValue, onValueChange, label, vis
     const settleAtRest = () => {
       const n = itemsRef.current.length;
       if (n <= 0) return;
-      const itemIndex = positiveModulo(Math.round(targetScroll / ROW_H) + padRows, n);
+      const itemIndex = positiveModulo(Math.round(targetScroll / rowH) + padRows, n);
       writeCanonicalRest(el, itemIndex);
       updateCursor(itemIndex);
       if (source === "external") return;
@@ -164,7 +189,7 @@ export function LoopList({ items, value, defaultValue, onValueChange, label, vis
       playbackRate: motionSpeedFactor(),
       onUpdate: () => {
         el.scrollTop = proxy.y;
-        setCenterSlot(Math.round(proxy.y / ROW_H) + padRows);
+        setCenterSlot(Math.round(proxy.y / rowH) + padRows);
       },
       onComplete: () => {
         if (animRef.current !== anim) return;
@@ -180,7 +205,7 @@ export function LoopList({ items, value, defaultValue, onValueChange, label, vis
   const snapToNearest = (source: LoopSource) => {
     const el = scrollerRef.current;
     if (!el || count <= 0) return;
-    scrollToPosition(Math.round(el.scrollTop / ROW_H) * ROW_H, source);
+    scrollToPosition(Math.round(el.scrollTop / rowH) * rowH, source);
   };
 
   const actionsRef = useRef({ scrollToPosition, snapToNearest, cancelFlight, clearDebounce });
@@ -194,7 +219,7 @@ export function LoopList({ items, value, defaultValue, onValueChange, label, vis
       prevSelectedIdRef.current = selectedId;
       if (count > 0) {
         const slot = count + (initialIdxRef.current ?? 0);
-        const top = Math.max(0, (slot - padRows) * ROW_H);
+        const top = Math.max(0, (slot - padRows) * rowH);
         programmaticTopRef.current = top;
         el.scrollTop = top;
         setCenterSlot(slot);
@@ -211,9 +236,9 @@ export function LoopList({ items, value, defaultValue, onValueChange, label, vis
     if (idx < 0) return;
     cursorIdxRef.current = idx;
     setCursorIdx(idx);
-    const targetSlot = nearestSlotForIndex(el, idx, count, padRows);
-    actionsRef.current.scrollToPosition((targetSlot - padRows) * ROW_H, "external");
-  }, [selectedId, count, padRows]);
+    const targetSlot = nearestSlotForIndex(el, idx, count, padRows, rowH);
+    actionsRef.current.scrollToPosition((targetSlot - padRows) * rowH, "external");
+  }, [selectedId, count, padRows, rowH]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -229,12 +254,12 @@ export function LoopList({ items, value, defaultValue, onValueChange, label, vis
     actionsRef.current.cancelFlight();
     const el = scrollerRef.current;
     if (!el || count <= 0) return;
-    const itemIndex = positiveModulo(Math.round(el.scrollTop / ROW_H) + padRows, count);
-    const top = Math.max(0, (count + itemIndex - padRows) * ROW_H);
+    const itemIndex = positiveModulo(Math.round(el.scrollTop / rowH) + padRows, count);
+    const top = Math.max(0, (count + itemIndex - padRows) * rowH);
     programmaticTopRef.current = top;
     el.scrollTop = top;
     setCenterSlot(count + itemIndex);
-  }, [motionAllowed, count, padRows]);
+  }, [motionAllowed, count, padRows, rowH]);
 
   const handleScroll = () => {
     const el = scrollerRef.current;
@@ -244,8 +269,8 @@ export function LoopList({ items, value, defaultValue, onValueChange, label, vis
       programmaticTopRef.current = null;
       if (isProgrammaticEcho) return;
     }
-    normalizeWrap(el, count);
-    const centeredSlot = Math.round(el.scrollTop / ROW_H) + padRows;
+    normalizeWrap(el, count, rowH);
+    const centeredSlot = Math.round(el.scrollTop / rowH) + padRows;
     setCenterSlot((prev) => (prev === centeredSlot ? prev : centeredSlot));
     actionsRef.current.clearDebounce();
     debounceRef.current = window.setTimeout(() => {
@@ -262,8 +287,8 @@ export function LoopList({ items, value, defaultValue, onValueChange, label, vis
     if (!item || item.disabled || n <= 0 || !el) return;
     updateCursor(itemIndex);
     emitValue(item.id, "click");
-    const slot = nearestSlotForIndex(el, itemIndex, n, padRows);
-    actionsRef.current.scrollToPosition((slot - padRows) * ROW_H, "click");
+    const slot = nearestSlotForIndex(el, itemIndex, n, padRows, rowH);
+    actionsRef.current.scrollToPosition((slot - padRows) * rowH, "click");
   };
 
   const findEnabledFrom = (startIdx: number, step: 1 | -1): number => {
@@ -303,9 +328,9 @@ export function LoopList({ items, value, defaultValue, onValueChange, label, vis
     const item = itemsRef.current[nextIdx];
     if (!item || item.disabled) return;
     updateCursor(nextIdx);
-    const slot = nearestSlotForIndex(el, nextIdx, n, padRows);
+    const slot = nearestSlotForIndex(el, nextIdx, n, padRows, rowH);
     emitValue(item.id, "keyboard");
-    actionsRef.current.scrollToPosition((slot - padRows) * ROW_H, "keyboard");
+    actionsRef.current.scrollToPosition((slot - padRows) * rowH, "keyboard");
     const canonical = el.querySelector<HTMLElement>(`[data-loop-option="${nextIdx}"]`);
     canonical?.focus({ preventScroll: true });
   };
@@ -317,7 +342,7 @@ export function LoopList({ items, value, defaultValue, onValueChange, label, vis
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 rounded-field bg-accent-soft/80 border-y border-accent/20"
-        style={{ top: "50%", height: ROW_H, transform: "translateY(-50%)" }}
+        style={{ top: "50%", height: rowH, transform: "translateY(-50%)" }}
       />
       <div
         ref={scrollerRef}
@@ -328,7 +353,7 @@ export function LoopList({ items, value, defaultValue, onValueChange, label, vis
           SCROLLBAR_NONE,
         )}
         style={{
-          height: rows * ROW_H,
+          height: rows * rowH,
           overflowY: "auto",
           overflowX: "hidden",
           overscrollBehavior: "contain",
@@ -354,7 +379,8 @@ export function LoopList({ items, value, defaultValue, onValueChange, label, vis
           const nearCenter = Math.abs(slot - centerSlot) <= 1;
           const toneClass = isSelected ? "text-accent font-semibold" : nearCenter ? "text-ink" : "text-ink-3";
           const rowClass = cn(
-            "flex h-10 w-full shrink-0 items-center justify-center overflow-hidden rounded-none px-2 text-base tabular-nums",
+            "flex w-full shrink-0 items-center justify-center overflow-hidden rounded-none px-2 tabular-nums",
+            rowFontClass,
             toneClass,
           );
           if (slot < count || slot >= 2 * count) {
@@ -364,6 +390,7 @@ export function LoopList({ items, value, defaultValue, onValueChange, label, vis
                 aria-hidden="true"
                 data-loop-slot={slot}
                 className={cn(rowClass, item.disabled && "pointer-events-none")}
+                style={{ height: rowH }}
                 onClick={item.disabled ? undefined : () => handleSlotClick(itemIndex)}
               >
                 {item.title}
@@ -384,6 +411,7 @@ export function LoopList({ items, value, defaultValue, onValueChange, label, vis
               data-loop-option={itemIndex}
               data-loop-slot={slot}
               className={rowClass}
+              style={{ height: rowH }}
               onClick={() => handleSlotClick(itemIndex)}
             >
               {item.title}

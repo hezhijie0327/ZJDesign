@@ -1869,7 +1869,7 @@ export const zhDocsD = {
   "demo.docsD.toc.typeTocItem":
     "TocItem 从 @hezhijie0327/zjdesign/layout 导出（{ id: string; text: string; depth: 2 | 3 }）；extractToc 返回的正是同一种结构（./markdown 中也导出类型别名 SlugTocItem）。",
   "demo.docsD.toc.varCollapse":
-    "variant='collapse' 渲染固定在右下角的悬浮触发钮（fixed end-6 z-40，通过 FAB_STACK.aboveBottom bottom-20 叠在 BackToTop 的 bottom-6 槽位上方）—— Tooltip 包裹的玻璃 IconButton（variant='glass'、size-10 rounded-full）切换带标题的 Popover（title={heading}、role='dialog'、focusOnOpen、side='top'、align='end'），内部 p-3 text-sm 容器渲染同一个 TocList 行内核并在点击链接后关闭。外层 nav 带 print-hide。",
+    "variant='collapse' 渲染固定在右下角的悬浮触发钮（fixed end-6 z-40，通过 FAB_STACK.abovePageNav bottom-40 叠在统一 PageNavDock（bottom-6 槽位）上方）—— Tooltip 包裹的玻璃 IconButton（variant='glass'、size-10 rounded-full）切换带标题的 Popover（title={heading}、role='dialog'、focusOnOpen、side='top'、align='end'），内部 p-3 text-sm 容器渲染同一个 TocList 行内核并在点击链接后关闭。外层 nav 带 print-hide。",
   "demo.docsD.toc.varExtract":
     "本页演示分别调用 extractToc(DEMO_BODY, 2)（maxDepth=2 只收 ## 标题）与默认 extractToc（maxDepth=3 收 ## 和 ###）的效果。需要两级大纲时显式调用 extractToc(markdown, 3)。",
   "demo.docsD.toc.varLabel":

@@ -12,6 +12,7 @@ export const enI18nLab = {
   "fragmentsLab.catMaterial": "Glass & menus",
   "fragmentsLab.countLabel": "{count} of {total} string fragments",
   "fragmentsLab.composerTitle": "Composition bench",
+  "fragmentsLab.galleryTitle": "Fragment library",
   "fragmentsLab.composerHint": "Pick a preset to merge fragment classes with cn() and tailwind-merge.",
   "fragmentsLab.presetHero": "Hero card",
   "fragmentsLab.presetAction": "Action cluster",

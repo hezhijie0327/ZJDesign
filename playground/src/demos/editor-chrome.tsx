@@ -148,7 +148,7 @@ export function EditorChromeShowcaseDemo() {
                   <TipTapBubbleMenu editor={editor} />
                 </div>
               ) : null}
-              <div className="mt-4 grid gap-4 md:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="min-w-0">
                   <p className={META}>{t("demo.editor.htmlOutput")}</p>
                   <pre className="mt-1 max-h-48 overflow-auto rounded-field border border-line bg-code-bg p-3 font-mono text-xs leading-relaxed text-code-fg">

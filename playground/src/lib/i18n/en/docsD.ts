@@ -2062,7 +2062,7 @@ export const enDocsD = {
   "demo.docsD.toc.typeTocItem":
     "TocItem is exported from @hezhijie0327/zjdesign/layout ({ id: string; text: string; depth: 2 | 3 }); extractToc returns the same TocItem shape (re-exported as SlugTocItem type alias from ./markdown).",
   "demo.docsD.toc.varCollapse":
-    "variant='collapse' renders a fixed bottom-end floating trigger (fixed end-6 z-40 with FAB_STACK.aboveBottom bottom-20 positioned above BackToTop's bottom-6 slot) — a Tooltip-wrapped glass IconButton (variant='glass', size-10 rounded-full) toggling a titled Popover (title={heading}, role='dialog', focusOnOpen, side='top', align='end') holding the SAME TocList row core inside p-3 text-sm and closing on link click. Outer nav carries print-hide.",
+    "variant='collapse' renders a fixed bottom-end floating trigger (fixed end-6 z-40 with FAB_STACK.abovePageNav bottom-40 positioned above the unified PageNavDock bottom-6 slot) — a Tooltip-wrapped glass IconButton (variant='glass', size-10 rounded-full) toggling a titled Popover (title={heading}, role='dialog', focusOnOpen, side='top', align='end') holding the SAME TocList row core inside p-3 text-sm and closing on link click. Outer nav carries print-hide.",
   "demo.docsD.toc.varExtract":
     "The demo pairs extractToc(DEMO_BODY, 2) (maxDepth=2 keeps only ## headings) with extractToc default (maxDepth=3 keeps ## and ###). Call extractToc(markdown, 3) for two-level outlines.",
   "demo.docsD.toc.varLabel":

@@ -32,7 +32,7 @@ export function RadarChart({ axes, series, className, label }: RadarChartProps) 
   };
   const rings = [0.25, 0.5, 0.75, 1];
   return (
-    <div className={cn("flex items-center gap-4", className)}>
+    <div className={cn("flex flex-col items-center gap-4 sm:flex-row", className)}>
       <svg aria-label={label} className="h-56 w-56 max-w-full shrink-0" role="img" viewBox="0 0 100 100">
         {rings.map((ring) => (
           <polygon
@@ -73,7 +73,7 @@ export function RadarChart({ axes, series, className, label }: RadarChartProps) 
           </polygon>
         ))}
       </svg>
-      <div className="min-w-24">
+      <div className="w-full max-w-56 min-w-0 sm:w-auto sm:min-w-24">
         <Legend
           className="flex-col items-start"
           items={series.map((s, si) => ({
@@ -81,7 +81,7 @@ export function RadarChart({ axes, series, className, label }: RadarChartProps) 
             color: CHART_SERIES[si % CHART_SERIES.length],
           }))}
         />
-        <p className="mt-2 border-t border-line/60 pt-2 font-mono text-micro leading-relaxed text-ink-3">
+        <p className="mt-2 border-t border-line/60 pt-2 break-words font-mono text-micro leading-relaxed text-ink-3">
           {axes.join(" · ")}
         </p>
       </div>

@@ -246,7 +246,7 @@ export function DatePicker({
         variant="bare"
         aria-label={`${t("datepicker.isoWeek")} ${isoWeek(sunday)}`}
         className={cn(
-          "mx-auto grid h-8 w-7 place-items-center font-mono text-micro transition-colors",
+          "mx-auto grid size-8 place-items-center font-mono text-control transition-colors",
           weekHoldsSelection(sunday, saturday) ? "text-accent" : "text-ink-3 hover:text-accent",
         )}
         key={`w-${keyBase}`}
@@ -319,7 +319,7 @@ export function DatePicker({
           <div ref={gridRef} className={cn("grid gap-y-0.5 text-center", weekNumbers ? "grid-cols-8" : "grid-cols-7")}>
             {weekNumbers ? (
               <span
-                className="mx-auto grid h-6 w-7 place-items-center font-mono text-micro text-ink-3"
+                className="mx-auto grid h-6 w-8 place-items-center font-mono text-chip text-ink-3"
                 title={t("datepicker.isoWeek")}
               >
                 W

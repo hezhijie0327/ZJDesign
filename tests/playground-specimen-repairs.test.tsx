@@ -141,7 +141,11 @@ describe("Playground specimen repairs", () => {
     const presetGroup = screen.getByRole("radiogroup", { name: EN["fragmentsLab.composerTitle"] });
     const categoryGroup = screen.getByRole("radiogroup", { name: EN["fragmentsLab.category"] });
     for (const group of [presetGroup, categoryGroup]) {
-      expect(group.className).toContain("flex-wrap");
+      // Eternal single-row capsule DNA: horizontal scroll inside rounded-full track, never multi-row wrap
+      expect(group.className).toContain("rounded-full");
+      expect(group.className).toContain("flex-nowrap");
+      expect(group.className).toContain("overflow-x-auto");
+      expect(group.className).not.toContain("flex-wrap");
       expect(group.className).toContain("max-w-full");
       expect(group.parentElement?.className).toContain("min-w-0");
     }

@@ -38,7 +38,7 @@ export function EventCardDemo() {
   const { t } = useT();
   const playground = (
     <DemoCard>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <EventCard
           day="24"
           description={t("demo.scenes.eventDesc")}
@@ -113,7 +113,7 @@ export function RecipeCardDemo() {
   const { t } = useT();
   const playground = (
     <DemoCard>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <RecipeCard
           ingredients={t("demo.scenes.recipeIngs").split("、")}
           minutes={25}
@@ -133,7 +133,7 @@ export function WeatherCardDemo() {
   const { t } = useT();
   const playground = (
     <DemoCard>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <WeatherCard
           condition={t("demo.scenes.weatherCond")}
           details={[
