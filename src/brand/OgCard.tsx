@@ -45,14 +45,16 @@ export function OgCard({
       )}
       lang={lang}
     >
-      <p className="flex items-center gap-3.5 font-mono text-[22px] tracking-[0.28em] text-ink-3">
+      <p className="flex items-center gap-3.5 font-mono text-og-meta tracking-[0.28em] text-ink-3">
         <span aria-hidden="true" className="size-3 rounded-full bg-accent-strong" />
         {kicker}
       </p>
-      <h1 className="mt-8 text-[108px] font-bold leading-tight tracking-tight">{title}</h1>
-      <p className="mt-7 border-l-5 border-accent-strong pl-5 text-[34px] text-ink-2">{motto}</p>
-      <span className="absolute bottom-[72px] left-24 font-mono text-[22px] tracking-[0.2em] text-ink-3">{author}</span>
-      <span className="absolute bottom-[72px] right-24 font-mono text-[26px] text-ink-3">{host}</span>
+      <h1 className="mt-8 text-og-title font-bold leading-tight tracking-tight">{title}</h1>
+      <p className="mt-7 border-l-5 border-accent-strong pl-5 text-og-motto text-ink-2">{motto}</p>
+      <span className="absolute bottom-[72px] left-24 font-mono text-og-meta tracking-[0.2em] text-ink-3">
+        {author}
+      </span>
+      <span className="absolute bottom-[72px] right-24 font-mono text-og-host text-ink-3">{host}</span>
     </div>
   );
 }

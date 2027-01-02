@@ -50,7 +50,10 @@ export function subscribeMotionGate(cb: () => void): () => void {
 let speedFactor = 1;
 
 export function setMotionSpeedFactor(speed: number): void {
-  speedFactor = Number.isFinite(speed) && speed > 0 ? speed : 1;
+  const next = Number.isFinite(speed) && speed > 0 ? speed : 1;
+  if (next === speedFactor) return;
+  speedFactor = next;
+  notify();
 }
 
 export function motionSpeedFactor(): number {

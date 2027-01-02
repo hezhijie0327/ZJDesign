@@ -156,32 +156,32 @@
 @property --chart-blue {
   syntax: "<color>";
   inherits: true;
-  initial-value: #5a7ba6;
+  initial-value: #3b72b8;
 }
 @property --chart-teal {
   syntax: "<color>";
   inherits: true;
-  initial-value: #3d8a8a;
+  initial-value: #17898e;
 }
 @property --chart-rust {
   syntax: "<color>";
   inherits: true;
-  initial-value: #b4635a;
+  initial-value: #c24834;
 }
 @property --chart-plum {
   syntax: "<color>";
   inherits: true;
-  initial-value: #8a6a9e;
+  initial-value: #8b4886;
 }
 @property --chart-green {
   syntax: "<color>";
   inherits: true;
-  initial-value: #4d8a5f;
+  initial-value: #377e3b;
 }
 @property --chart-slate {
   syntax: "<color>";
   inherits: true;
-  initial-value: #6e7b8f;
+  initial-value: #5b727e;
 }
 @property --chart-gold {
   syntax: "<color>";
@@ -191,12 +191,12 @@
 @property --chart-clay {
   syntax: "<color>";
   inherits: true;
-  initial-value: #a66b4d;
+  initial-value: #6e3d28;
 }
 @property --chart-iris {
   syntax: "<color>";
   inherits: true;
-  initial-value: #5b6fb8;
+  initial-value: #6f5fc0;
 }
 /* Code palette */
 @property --code-bg {
@@ -214,6 +214,9 @@
 :root {
   --phi: 1.61803398875;
   --phi-fr: 1.618034fr;
+  --sqrt-phi: 1.2720196495;
+  --silver-ratio: 1.4142135624;
+  --silver-fr: 1.414214fr;
 
   --bg: #f6f5f2;
   --surface: #fcfcfa;
@@ -320,15 +323,15 @@
   --on-danger: #21180a;
   --on-warning: #21180a;
   --on-ok: #21180a;
-  --chart-blue: #8fb0d8;
-  --chart-teal: #6cc4c4;
-  --chart-rust: #e0968c;
-  --chart-plum: #b99ccb;
-  --chart-green: #7ab86a;
-  --chart-slate: #9aa8bd;
-  --chart-gold: #d4b34a;
-  --chart-clay: #d09a72;
-  --chart-iris: #8fa0e8;
+  --chart-blue: #6fa8ec;
+  --chart-teal: #5cc6c6;
+  --chart-rust: #f2816d;
+  --chart-plum: #d394d6;
+  --chart-green: #7dc974;
+  --chart-slate: #90aab8;
+  --chart-gold: #c0911d;
+  --chart-clay: #d8a878;
+  --chart-iris: #a99ef7;
   --code-bg: #12110e;
   --code-fg: #e8e1d2;
 
@@ -441,15 +444,15 @@
   --paper-shadow-near: rgb(40 29 12 / 0.11);
   --paper-shadow-far: rgb(40 29 12 / 0.15);
   --paper-rim: transparent;
-  --chart-blue: #5a7ba6;
-  --chart-teal: #3d8a8a;
-  --chart-rust: #b4635a;
-  --chart-plum: #8a6a9e;
-  --chart-green: #4d8a5f;
-  --chart-slate: #6e7b8f;
+  --chart-blue: #3b72b8;
+  --chart-teal: #17898e;
+  --chart-rust: #c24834;
+  --chart-plum: #8b4886;
+  --chart-green: #377e3b;
+  --chart-slate: #5b727e;
   --chart-gold: #866410;
-  --chart-clay: #a66b4d;
-  --chart-iris: #5b6fb8;
+  --chart-clay: #6e3d28;
+  --chart-iris: #6f5fc0;
   --code-bg: #f6f4ee;
   --code-fg: #221e18;
 
@@ -493,7 +496,7 @@
   --band-phi-inv: calc(100dvh - var(--band-phi));
 
   /* Long-form reading root + shared em heading ratios (prose.css, MD, hosts) */
-  --prose-size: 1rem;
+  --prose-size: var(--text-base);
   --prose-leading: 1.75;
   --prose-overview-scale: 0.875;
   --prose-h1-size: calc(var(--prose-size) * 1.9006);
@@ -530,6 +533,7 @@
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --ease-standard: cubic-bezier(0, 0, 0.2, 1);
+  --ease-color: cubic-bezier(0.381966, 0, 0.618034, 1);
   --ease-spring: linear(
     0,
     0.0532,
@@ -639,11 +643,50 @@
   --text-watermark-lg: 5.5rem;
   --text-watermark-lg--line-height: 1;
 
+  /* Semantic LEGO type role presets: exact ladder steps + paired line-height & weight */
+  --text-caption: var(--text-xs);
+  --text-caption--line-height: round(nearest, calc(var(--text-caption) * var(--silver-ratio)), 0.25rem);
+  --text-caption--font-weight: var(--font-weight-normal);
+  --text-label: var(--text-control);
+  --text-label--line-height: round(nearest, calc(var(--text-label) * var(--silver-ratio)), 0.25rem);
+  --text-label--font-weight: var(--font-weight-medium);
+  --text-body: var(--text-base);
+  --text-body--line-height: round(nearest, calc(var(--text-body) * var(--silver-ratio)), 0.25rem);
+  --text-body--font-weight: var(--font-weight-normal);
+  --text-lead: var(--text-lg);
+  --text-lead--line-height: round(nearest, calc(var(--text-lead) * var(--silver-ratio)), 0.25rem);
+  --text-lead--font-weight: var(--font-weight-normal);
+  --text-subtitle: var(--text-lg);
+  --text-subtitle--line-height: round(nearest, calc(var(--text-subtitle) * var(--sqrt-phi)), 0.25rem);
+  --text-subtitle--font-weight: var(--font-weight-semibold);
+  --text-title: var(--text-2xl);
+  --text-title--line-height: round(nearest, calc(var(--text-title) * var(--sqrt-phi)), 0.25rem);
+  --text-title--font-weight: var(--font-weight-semibold);
+  --text-display: var(--text-4xl);
+  --text-display--line-height: round(nearest, calc(var(--text-display) * var(--sqrt-phi)), 0.25rem);
+  --text-display--font-weight: var(--font-weight-bold);
+
+  /* Fixed 1200×630 OG poster canvas sizes (§9.4 fixed-canvas exemption) */
+  --text-og-meta: 22px;
+  --text-og-host: 26px;
+  --text-og-motto: 34px;
+  --text-og-title: 108px;
+
+  /* Modulor box / icon-slot size ladder (4px ergonomic grid, every 2 rungs ≈ φ) */
+  --size-mod-xs: 1.5rem;
+  --size-mod-sm: round(nearest, calc(var(--size-mod-xs) * var(--sqrt-phi)), 0.25rem);
+  --size-mod-md: round(nearest, calc(var(--size-mod-xs) * var(--phi)), 0.25rem);
+  --size-mod-lg: round(nearest, calc(var(--size-mod-xs) * var(--sqrt-phi) * var(--phi)), 0.25rem);
+  --size-mod-xl: round(nearest, calc(var(--size-mod-xs) * var(--phi) * var(--phi)), 0.25rem);
+  --size-mod-2xl: round(nearest, calc(var(--size-mod-xs) * var(--sqrt-phi) * var(--phi) * var(--phi)), 0.25rem);
+
   --tracking-editorial: -0.015em;
   --blur-glass: 0.75rem;
   --blur-scrim: 0.25rem;
   --aspect-phi: 1.618034 / 1;
   --aspect-phi-portrait: 1 / 1.618034;
+  --aspect-silver: 1.414214 / 1;
+  --leading-heading: var(--sqrt-phi);
 }
 
 /* Semantic duration utilities; raw numeric `duration-N` classes are retired */
@@ -669,6 +712,37 @@
 
 @utility font-style-italic {
   font-style: var(--font-style-italic);
+}
+
+/* Floating surface width presets: one class sets width + mobile viewport safety cap */
+@utility float-w-xs {
+  width: var(--width-float-xs);
+  max-width: calc(100vw - 1.5rem);
+}
+@utility float-w-sm {
+  width: var(--width-float-sm);
+  max-width: calc(100vw - 1.5rem);
+}
+@utility float-w-md {
+  width: var(--width-float-md);
+  max-width: calc(100vw - 1.5rem);
+}
+@utility float-w-lg {
+  width: var(--width-float-lg);
+  max-width: calc(100vw - 1.5rem);
+}
+@utility float-w-xl {
+  width: var(--width-float-xl);
+  max-width: calc(100vw - 1.5rem);
+}
+
+/* Silver-ratio fold-invariant column grid: 1:√2 tracks on lg, single column below */
+@utility grid-silver {
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (min-width: 1024px) {
+    grid-template-columns: var(--silver-fr) minmax(0, 1fr);
+  }
 }
 
 @theme inline {
@@ -727,6 +801,13 @@
   /* Layout rhythm (4px ergonomic grid + exact φ² section ratio) */
   --card-gap: 1rem;
   --section-gap: calc(var(--card-gap) * 2.618034);
+
+  /* Modulor floating surface width ladder (every 2 rungs ≈ φ: 23/14≈1.64, 29/18≈1.61, 37/23≈1.61; 1-rem grid) */
+  --width-float-xs: 14rem;
+  --width-float-sm: round(nearest, calc(var(--width-float-xs) * var(--sqrt-phi)), 1rem);
+  --width-float-md: round(nearest, calc(var(--width-float-xs) * var(--phi)), 1rem);
+  --width-float-lg: round(nearest, calc(var(--width-float-xs) * var(--sqrt-phi) * var(--phi)), 1rem);
+  --width-float-xl: round(nearest, calc(var(--width-float-xs) * var(--phi) * var(--phi)), 1rem);
 
   /* Material motion voices (§6) */
   --animate-fade-up: fade-up var(--dur-slow) var(--ease-enter) backwards;

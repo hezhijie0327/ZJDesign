@@ -9,12 +9,35 @@ import { extendTailwindMerge } from "tailwind-merge";
  *  - custom `dur-*` utilities and `ease-*` curves from tokens.css. */
 const RADIUS_ROLES = ["xs", "card", "panel", "menu", "field", "sheet"];
 const DUR_TIERS = ["press", "fast", "base", "slow", "elaborate"];
-const EASE_VOICES = ["enter", "exit", "standard", "spring"];
+const EASE_VOICES = ["enter", "exit", "standard", "spring", "color"];
 
 const twMerge = extendTailwindMerge<"optical-paint">({
   extend: {
     classGroups: {
-      "font-size": [{ text: ["control", "chip", "micro", "watermark", "watermark-lg"] }],
+      "font-size": [
+        {
+          text: [
+            "control",
+            "chip",
+            "micro",
+            "watermark",
+            "watermark-lg",
+            "caption",
+            "label",
+            "body",
+            "lead",
+            "subtitle",
+            "title",
+            "display",
+            "og-meta",
+            "og-host",
+            "og-motto",
+            "og-title",
+          ],
+        },
+      ],
+      size: [{ size: ["mod-xs", "mod-sm", "mod-md", "mod-lg", "mod-xl", "mod-2xl"] }],
+      w: ["float-w-xs", "float-w-sm", "float-w-md", "float-w-lg", "float-w-xl"],
       // Optical background-image skins are mutually exclusive on one host:
       // later fragment/class wins so a sheen utility never has its radial
       // layers clobbered by a static paper/glass/ink background-image class.

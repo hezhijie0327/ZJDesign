@@ -30,4 +30,19 @@ export const MOTION_SPRINGS = {
   light: { stiffness: 1080, mass: 1, dampingRatio: 1, stretchMs: 260 },
   /** Liquid surface flow (meniscus bridge glide). */
   liquid: { stiffness: 370, mass: 1, dampingRatio: 0.88, stretchMs: 460 },
+  /** Streaming open-tail liquid float-up (gentle capillary settle, physical window 420ms). */
+  streamFloat: { stiffness: 280, mass: 1, dampingRatio: 0.86, durationMs: 420 },
 } as const satisfies Record<string, MotionSpringSpec>;
+
+/** Canonical family easing token tuples — single source for CSS `cubic-bezier(...)` tokens
+ *  and anime.js `cubicBezier(...)` easing functions. */
+export const MOTION_EASE_TUPLES = {
+  enter: [0.16, 1, 0.3, 1],
+  exit: [0.4, 0, 1, 1],
+  standard: [0, 0, 0.2, 1],
+  /** φ-symmetric S-curve for <color> crossfades: control x1 = 1/φ², x2 = 1/φ (sum = 1 exact →
+   *  passes through (0.5, 0.5), zero velocity kink at t=0, zero overshoot so colors never ring). */
+  color: [0.381966, 0, 0.618034, 1],
+} as const;
+
+export type MotionEaseName = keyof typeof MOTION_EASE_TUPLES;

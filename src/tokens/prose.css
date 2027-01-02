@@ -231,7 +231,7 @@
      pipeline: crisp sans facts and bullets at 14px with semibold ink lead-ins
      (serif stays on titles and quotes — the Golden Matter sans/serif split). */
   .dossier-body .prose {
-    --prose-size: 0.875rem;
+    --prose-size: var(--text-sm);
     --prose-leading: 1.65;
     font-family: var(--font-sans);
     font-size: var(--prose-size);

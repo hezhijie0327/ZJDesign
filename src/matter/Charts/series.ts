@@ -1,24 +1,27 @@
 /** The family chart internals: the gold ladder and the shared projection.
  *  (Split out of the original Charts.tsx so each chart composes them.) */
 
-/** The series ramp: `chart-gold` leads (slot 0, the primary chart line
- *  color), then the seven muted chart companions in slots 1..7, `accent-strong`
- *  at slot 8, `iris` at slot 9, and the accent + ink neutral for reference
- *  series (slots 10–11). Twelve slots keep multi-series and categorical
- *  charts distinguishable in every palette without a color input. */
+/** The series ramp: 10 chromatic slots then 2 neutral reference slots.
+ *  Slot 0 leads with `chart-gold` (deep antique gold, >5:1 on paper) and slot 8 is
+ *  `accent-strong`; slots 1–7 and 10 draw the remaining mineral pigments in a
+ *  prefix-optimized order so EVERY 2..10 series subset stays pairwise separated
+ *  in OKLab (light & dark) and adjacent slices never collide on pie/donut rings.
+ *  Slots 9–12 (`ink-3`, `slate`, `ink-2` at indices 9, 10, 11) add a muted secondary
+ *  plus two neutral reference tones without placing two grays side by side, and
+ *  never route text-only `--accent` into large fills. */
 export const CHART_SERIES = [
   "var(--chart-gold)",
-  "var(--chart-blue)",
-  "var(--chart-teal)",
-  "var(--chart-rust)",
-  "var(--chart-plum)",
-  "var(--chart-green)",
-  "var(--chart-slate)",
-  "var(--chart-clay)",
-  "var(--accent-strong)",
   "var(--chart-iris)",
-  "var(--accent)",
+  "var(--chart-green)",
+  "var(--chart-rust)",
+  "var(--chart-teal)",
+  "var(--chart-plum)",
+  "var(--chart-clay)",
+  "var(--chart-blue)",
+  "var(--accent-strong)",
   "var(--ink-3)",
+  "var(--chart-slate)",
+  "var(--ink-2)",
 ] as const;
 
 /** The sequential ramp for density surfaces (heatmaps, Tracker cells,
@@ -31,9 +34,13 @@ export const CHART_DIVERGING = { neg: "var(--chart-teal)", pos: "var(--chart-rus
 
 /** Single-step density color on the `CHART_HEAT` sequential ramp (0..1 in,
  *  solid oklab mix out — never layered with extra element opacity). */
+const HEAT_PHI_EXPONENT = 1.618034;
+
 export function heatColor(value: number): string {
   const clamped = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
-  return `color-mix(in oklab, ${CHART_HEAT[1]} ${Math.round(clamped * 100)}%, ${CHART_HEAT[0]})`;
+  // Golden-ratio response curve (t^φ): gentle paper warmth at low densities, rich amber depth near 1
+  const curved = clamped ** HEAT_PHI_EXPONENT;
+  return `color-mix(in oklab, ${CHART_HEAT[1]} ${Math.round(curved * 100)}%, ${CHART_HEAT[0]})`;
 }
 
 /** Shared 0–100 SVG projection for the overlay charts: min→max mapped with
