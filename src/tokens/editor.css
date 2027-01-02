@@ -20,11 +20,55 @@
   min-height: 1.4em;
 }
 
+/* InlineEdit in-place host: paragraph margin collapses to zero so a one-line
+   draft occupies the exact line box of the rest trigger's text span, and font
+   family inherits the host's typography instead of snapping to --font-sans.
+   Unlayered rules beat the base .zjs-editor declarations above. */
+.zjs-editor-inplace .zjs-editor {
+  font-family: inherit;
+}
+
+.zjs-editor-inplace .zjs-editor p {
+  margin: 0;
+}
+
 /* The single-line surfaces (search capsules, filter fields): ONE
    margin-less paragraph — a bottom margin would off-center the line
    inside the fixed-height capsule (live-measured 4px high). */
 .zjs-editor.zjs-editor-single p {
   margin: 0;
+}
+
+/* InlineEdit liquid line surface (`surface="line"`): the editor inherits the
+   surrounding text's exact typography — family, size, weight, line-height,
+   letter-spacing — so read -> edit never swaps serif/sans or shifts baseline.
+   Unlayered rules with (0,2,0)+ specificity beat the base `.zjs-editor` rules. */
+.zjs-editor-line .zjs-editor {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  font-style: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  padding: 0;
+  margin: 0;
+}
+
+.zjs-editor-line .zjs-editor p,
+.zjs-editor-line .zjs-editor.zjs-editor-single p {
+  margin: 0;
+  min-height: 0;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+
+/* Keep iOS 16px focus anti-zoom guard on touch while preserving larger display sizes. */
+@media (pointer: coarse) {
+  .zjs-editor-line .zjs-editor {
+    font-size: max(16px, 1em);
+  }
 }
 
 /* the Placeholder extension: the empty first paragraph's ghost text */

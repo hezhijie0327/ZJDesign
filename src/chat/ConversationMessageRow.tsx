@@ -144,46 +144,55 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
     setEditing(false);
   };
 
+  // In-place bubble editing: the Bubble frame (material, tone, px-4 py-2 and
+  // text-sm leading-relaxed typography) stays mounted — editing happens directly
+  // on the bubble's own line surface (no inner field box) with actions below.
   const editBlock = (
-    <div className="w-full max-w-xl" role="group" aria-label={editLabel}>
+    <div className="w-full min-w-0" role="group" aria-label={editLabel}>
       <Suspense
         fallback={
-          <div className="min-h-16 w-full rounded-field border border-line bg-surface px-2.5 py-1.5 text-sm text-ink-2">
+          <div className="w-full whitespace-pre-wrap text-sm leading-relaxed text-ink-2" dir="auto">
             {editDraft}
           </div>
         }
       >
         <LazyInlineEdit
           autoGrow
-          className="w-full"
-          footer={
-            canForkEdit
-              ? (draft) => (
-                  <div className="flex flex-wrap items-center justify-end gap-2">
-                    <Button onClick={stopEdit} size="sm" variant="ghost">
-                      {cancelLabel}
-                    </Button>
-                    <Button disabled={!draft.trim()} onClick={() => saveDraft(draft)} size="sm" variant="outline">
-                      {saveLabel}
-                    </Button>
-                    <Button
-                      disabled={!draft.trim()}
-                      onClick={() => {
-                        onEdit?.(message.id, draft.trim(), { fork: true });
-                        setEditing(false);
-                      }}
-                      size="sm"
-                      variant="primary"
-                    >
-                      {t("chat.saveAndResend")}
-                    </Button>
-                  </div>
-                )
-              : undefined
-          }
+          className="w-full text-sm leading-relaxed text-ink [&_.zjs-editor-line]:py-0"
+          footer={(draft) => (
+            <div className="flex flex-nowrap items-center justify-end gap-1.5">
+              <Button className="shrink-0" onClick={stopEdit} size="xs" variant="ghost">
+                {cancelLabel}
+              </Button>
+              <Button
+                className="shrink-0"
+                disabled={!draft.trim()}
+                onClick={() => saveDraft(draft)}
+                size="xs"
+                variant={canForkEdit ? "outline" : "primary"}
+              >
+                {saveLabel}
+              </Button>
+              {canForkEdit ? (
+                <Button
+                  className="shrink-0"
+                  disabled={!draft.trim()}
+                  onClick={() => {
+                    onEdit?.(message.id, draft.trim(), { fork: true });
+                    setEditing(false);
+                  }}
+                  size="xs"
+                  variant="primary"
+                >
+                  {t("chat.saveAndResend")}
+                </Button>
+              ) : null}
+            </div>
+          )}
           label={editLabel}
           onCancel={stopEdit}
           onSave={saveDraft}
+          surface="line"
           value={editDraft}
         />
       </Suspense>
@@ -272,14 +281,13 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
               </div>
             ) : undefined
           }
-          bodyClassName={inlineEdit ? "w-full max-w-lg" : "px-4 py-2 leading-relaxed"}
+          bodyClassName={inlineEdit ? "w-full px-4 py-2 leading-relaxed" : "px-4 py-2 leading-relaxed"}
           branch={inlineEdit ? undefined : branchNode}
           branchAlwaysVisible={false}
           editing={inlineEdit}
           edited={message.edited}
           placement="end"
           tone={userBubbleTone}
-          variant={inlineEdit ? "plain" : "bubble"}
         >
           {inlineEdit ? (
             editBlock
