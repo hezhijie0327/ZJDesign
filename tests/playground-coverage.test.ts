@@ -48,6 +48,8 @@ describe("Playground wordbook modules", () => {
     expect(enParts.keys.length).toBe(Object.keys(ZJ_EN).length);
     expect(zhParts.keys.length).toBe(Object.keys(ZJ_ZH_CN).length);
     expect(Object.keys(ZJ_ZH_CN).sort()).toEqual(Object.keys(ZJ_EN).sort());
+    expect(ZJ_ZH_CN["misc.scrollDown"]).toBe("向下滚动");
+    expect(ZJ_EN["misc.scrollDown"]).toBe("Scroll down");
   });
 
   it("every route and group i18n key resolves to non-empty strings in EN and ZH", () => {

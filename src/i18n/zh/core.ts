@@ -16,6 +16,7 @@ export const zhCore = {
   "misc.backToTop": "回到顶部",
   "misc.close": "关闭",
   "misc.jumpToBottom": "跳到底部",
+  "misc.scrollDown": "向下滚动",
   "misc.skipToContent": "跳到正文",
   "toc.label": "本页目录",
   "toc.hideRail": "收起侧栏目录",

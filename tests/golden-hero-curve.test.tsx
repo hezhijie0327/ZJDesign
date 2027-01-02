@@ -8,9 +8,8 @@ import {
   HERO_GOLDEN_PHI,
 } from "../playground/src/GoldenHeroCurve.tsx";
 import { HomePage } from "../playground/src/HomePage.tsx";
-import { EN } from "../playground/src/lib/i18n/en.ts";
-import { ZH } from "../playground/src/lib/i18n/zh.ts";
 import { I18nProvider } from "../playground/src/lib/i18n.tsx";
+import { ZJ_EN, ZJ_ZH_CN } from "../src/i18n/index.ts";
 
 let origGetTotalLength: PropertyDescriptor | undefined;
 let origGetPointAtLength: PropertyDescriptor | undefined;
@@ -112,8 +111,8 @@ describe("GoldenHeroCurve — single φ golden spiral in controlled medium size"
   });
 
   it("HomePage renders ONLY this golden curve (no curve switcher) and ZJBlog-identical bottom scroll hint", () => {
-    expect(ZH["landing.scrollHint"]).toBe("向下滚动");
-    expect(EN["landing.scrollHint"]).toBe("Scroll down");
+    expect(ZJ_ZH_CN["misc.scrollDown"]).toBe("向下滚动");
+    expect(ZJ_EN["misc.scrollDown"]).toBe("Scroll down");
     const { container } = render(
       <I18nProvider>
         <HomePage onOpenSearch={() => {}} />

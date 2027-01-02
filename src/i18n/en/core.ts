@@ -14,6 +14,7 @@ export const enCore = {
   "misc.backToTop": "Back to top",
   "misc.close": "Close",
   "misc.jumpToBottom": "Jump to bottom",
+  "misc.scrollDown": "Scroll down",
   "misc.skipToContent": "Skip to main content",
   "toc.label": "On this page",
   "toc.hideRail": "Hide sidebar outline",

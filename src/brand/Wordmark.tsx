@@ -10,14 +10,28 @@ import { BRAND_DOT } from "../styles/fragments.ts";
 export interface WordmarkProps {
   children: ReactNode;
   /** Extra typography on the logotype; the default is the nav-bar scale
-   *  (`text-xl sm:text-2xl`, non-wrapping) — pass a size class to deviate */
+   *  (`text-xl sm:text-2xl`, non-wrapping) — any font-size class replaces the
+   *  whole default scale at all breakpoints */
   className?: string;
   dotClassName?: string;
 }
 
 export function Wordmark({ children, className, dotClassName }: WordmarkProps) {
+  // Honor the documented override contract: any size class in className replaces
+  // the default `text-xl sm:text-2xl` at EVERY breakpoint (bare `text-base` must not
+  // leave `sm:text-2xl` active on sm+). Color-only overrides keep the default scale.
+  const hasSizeClass =
+    /\b(?:[a-z0-9-]+:)?!?text-(?:xs|sm|base|lg|xl|\d+xl|control|chip|micro|caption|label|body|lead|subtitle|title|display)\b/.test(
+      className ?? "",
+    );
   return (
-    <span className={cn("whitespace-nowrap font-serif text-xl font-semibold tracking-tight sm:text-2xl", className)}>
+    <span
+      className={cn(
+        "whitespace-nowrap font-serif font-semibold tracking-tight",
+        !hasSizeClass && "text-xl sm:text-2xl",
+        className,
+      )}
+    >
       {children}
       <span aria-hidden="true" className={cn(BRAND_DOT, dotClassName)} />
     </span>

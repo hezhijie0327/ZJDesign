@@ -63,7 +63,6 @@ export const zhHome = {
   "landing.themeLocalHint": "主题仅在各自卡片内生效，不改变整页主题。",
   "landing.themeLocalTag": "局部",
   "landing.familyTitle": "四个产品，一套纸面语言。",
-  "landing.scrollHint": "向下滚动",
   "landing.storybar": "页面章节",
   "landing.featured.title": "组件精选",
   "landing.featured.en": "Selected Work",

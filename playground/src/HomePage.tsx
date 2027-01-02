@@ -439,6 +439,7 @@ function tightHeroPunctuation(text: string, side: "leading" | "trailing") {
 
 export function HomePage({ onOpenSearch }: HomePageProps) {
   const { t, lang } = useT();
+  const zjT = useZjT();
   const heroRef = useRef<HTMLDivElement>(null);
   const { ref: heroInViewRef, inView: heroInView } = useInView<HTMLDivElement>({ rootMargin: "0px" });
   const [lift, setLift] = useState(0);
@@ -549,7 +550,7 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
             <GoldenHeroCurve />
             <div className="relative z-10">
               <Hero
-                className="py-12 sm:py-16"
+                className="py-8 sm:py-12"
                 title={
                   <>
                     <span className="block">{tightHeroPunctuation(t("landing.heroLine1"), "trailing")}</span>
@@ -583,72 +584,12 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
               />
             </div>
           </div>
-
-          {/* Three main domain gateways — mirror the top-level navigation order */}
-          <div className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-3 pb-4 sm:grid-cols-3">
-            {[
-              {
-                href: `#/${DEFAULT_TOKEN_ROUTE}`,
-                title: t("nav.tokens"),
-                Icon: Palette,
-                stat: String(tokenTopicCount),
-                statLabel: t("landing.gwTokensLabel"),
-                desc: t("landing.gwTokensDesc"),
-              },
-              {
-                href: `#/${DEFAULT_COMPONENT_ROUTE}`,
-                title: t("nav.components"),
-                Icon: Boxes,
-                stat: String(totalCoveredTokens),
-                statLabel: t("landing.statComponents"),
-                desc: t("landing.gwComponentsDesc"),
-              },
-              {
-                href: `#/${DEFAULT_SKILL_ROUTE}`,
-                title: t("nav.skills"),
-                Icon: BookOpen,
-                stat: String(FLAT_DEMOS.length),
-                statLabel: t("landing.gwMdRefLabel"),
-                desc: t("landing.gwSkillsDesc"),
-              },
-            ].map((card) => {
-              const Icon = card.Icon;
-              return (
-                <BareLink
-                  className={cn(
-                    CARD,
-                    "group flex min-w-0 flex-col gap-2.5 p-4 transition-all dur-base ease-standard hover:-translate-y-0.5 hover:border-accent-strong/45 hover:shadow-pop",
-                  )}
-                  href={card.href}
-                  key={card.href}
-                >
-                  <span className="flex min-w-0 items-center justify-between gap-2">
-                    <span className="flex min-w-0 items-center gap-2 font-serif text-base font-semibold text-ink transition-colors group-hover:text-accent">
-                      <span className="grid size-7 shrink-0 place-items-center rounded-field bg-accent-soft text-accent">
-                        <Icon aria-hidden="true" className="size-4" />
-                      </span>
-                      <span className="truncate">{card.title}</span>
-                    </span>
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-accent"
-                    />
-                  </span>
-                  <span className="line-clamp-2 block text-xs leading-relaxed text-ink-2">{card.desc}</span>
-                  <span className="mt-auto flex items-baseline gap-1.5 pt-1">
-                    <span className="font-serif text-xl font-semibold tabular-nums text-ink">{card.stat}</span>
-                    <span className="text-micro text-ink-3">{card.statLabel}</span>
-                  </span>
-                </BareLink>
-              );
-            })}
-          </div>
         </div>
 
         {/* Bottom scroll hint — ZJBlog Hero typography/arrow/bob placed just above our docked LogoMarquee */}
         <div className="relative z-10 flex justify-center pb-5">
           <p className="flex items-center justify-center gap-2 font-mono text-xs tracking-[0.2em] text-ink-3">
-            {t("landing.scrollHint")}
+            {zjT("misc.scrollDown")}
             <ArrowDown aria-hidden="true" className={cn("size-3.5", heroInView && "animate-hint-bob")} />
           </p>
         </div>
@@ -685,6 +626,69 @@ export function HomePage({ onOpenSearch }: HomePageProps) {
           </a>
         }
       />
+
+      {/* Domain gateways sit below StoryBar so the Hero itself stays one clean
+          viewport page like ZJBlog (title + lead + CTAs + scroll hint + LogoMarquee). */}
+      <div className="mx-auto w-full max-w-5xl px-4 pt-6 sm:pt-8">
+        <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-3">
+          {[
+            {
+              href: `#/${DEFAULT_TOKEN_ROUTE}`,
+              title: t("nav.tokens"),
+              Icon: Palette,
+              stat: String(tokenTopicCount),
+              statLabel: t("landing.gwTokensLabel"),
+              desc: t("landing.gwTokensDesc"),
+            },
+            {
+              href: `#/${DEFAULT_COMPONENT_ROUTE}`,
+              title: t("nav.components"),
+              Icon: Boxes,
+              stat: String(totalCoveredTokens),
+              statLabel: t("landing.statComponents"),
+              desc: t("landing.gwComponentsDesc"),
+            },
+            {
+              href: `#/${DEFAULT_SKILL_ROUTE}`,
+              title: t("nav.skills"),
+              Icon: BookOpen,
+              stat: String(FLAT_DEMOS.length),
+              statLabel: t("landing.gwMdRefLabel"),
+              desc: t("landing.gwSkillsDesc"),
+            },
+          ].map((card) => {
+            const Icon = card.Icon;
+            return (
+              <BareLink
+                className={cn(
+                  CARD,
+                  "group flex min-w-0 flex-col gap-2.5 p-4 transition-all dur-base ease-standard hover:-translate-y-0.5 hover:border-accent-strong/45 hover:shadow-pop",
+                )}
+                href={card.href}
+                key={card.href}
+              >
+                <span className="flex min-w-0 items-center justify-between gap-2">
+                  <span className="flex min-w-0 items-center gap-2 font-serif text-base font-semibold text-ink transition-colors group-hover:text-accent">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-field bg-accent-soft text-accent">
+                      <Icon aria-hidden="true" className="size-4" />
+                    </span>
+                    <span className="truncate">{card.title}</span>
+                  </span>
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-accent"
+                  />
+                </span>
+                <span className="line-clamp-2 block text-xs leading-relaxed text-ink-2">{card.desc}</span>
+                <span className="mt-auto flex items-baseline gap-1.5 pt-1">
+                  <span className="font-serif text-xl font-semibold tabular-nums text-ink">{card.stat}</span>
+                  <span className="text-micro text-ink-3">{card.statLabel}</span>
+                </span>
+              </BareLink>
+            );
+          })}
+        </div>
+      </div>
 
       {/* ── 01 Palette tiers (editorial chapter for tokens nav; keeps #landing-live + data-local-theme for S3) ── */}
       <section className={SECTION_CHAPTER} id="landing-live">

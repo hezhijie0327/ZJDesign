@@ -241,3 +241,22 @@ describe("wave1 Postmark ARIA contract, dossier/lock/receipt paper & chart serie
     expect(container.querySelectorAll(".animate-ping")).toHaveLength(1);
   });
 });
+
+describe("Wordmark className size override contract", () => {
+  it("bare size class replaces both base and sm: default sizes, color-only keeps defaults", () => {
+    const { container, rerender } = render(<Wordmark className="text-base">ZJ</Wordmark>);
+    const span = container.querySelector("span") as HTMLElement;
+    expect(span.className).toContain("text-base");
+    expect(span.className).not.toContain("sm:text-2xl");
+    expect(span.className).not.toContain("text-xl");
+
+    rerender(<Wordmark className="text-ink">ZJ</Wordmark>);
+    expect(span.className).toContain("text-xl");
+    expect(span.className).toContain("sm:text-2xl");
+
+    rerender(<Wordmark className="text-lg sm:text-xl">ZJ</Wordmark>);
+    expect(span.className).toContain("text-lg");
+    expect(span.className).toContain("sm:text-xl");
+    expect(span.className).not.toContain("sm:text-2xl");
+  });
+});

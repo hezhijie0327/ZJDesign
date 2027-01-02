@@ -22,7 +22,7 @@ export interface LightboxDialogShellProps {
   label: string;
   /** Surface recipe:
    *  - "stage": transparent stage dialog (caller owns card skin), backdrop:bg-scrim
-   *  - "viewer": opaque bg-surface paper dialog + bg-bg stage inside
+   *  - "viewer": opaque bg-surface paper dialog + bg-bg stage inside (hugs content size in normal mode, capped by min(92dvh,46rem); fills viewport in fullscreen)
    *  - "desk": full-viewport bg-bg warm paper desk (top/bottom bars owned by caller) */
   variant: LightboxShellVariant;
   className?: string;
@@ -37,7 +37,7 @@ export interface LightboxDialogShellProps {
 const VARIANT_CLASS: Record<LightboxShellVariant, string> = {
   stage: "lightbox z-100 m-auto max-h-[92dvh] max-w-[92vw] bg-transparent p-0 backdrop:bg-scrim",
   viewer:
-    "lightbox fixed inset-0 z-100 m-auto flex h-[min(92dvh,46rem)] w-[min(94vw,60rem)] flex-col overflow-hidden rounded-card border border-line bg-surface p-3 text-ink shadow-pop outline-none sm:p-4 backdrop:bg-scrim",
+    "lightbox fixed z-100 flex h-auto max-h-[min(92dvh,46rem)] w-fit min-w-[min(94vw,18rem)] max-w-[min(94vw,60rem)] flex-col overflow-hidden rounded-card border border-line bg-surface p-3 text-ink shadow-pop outline-none sm:p-4 backdrop:bg-scrim",
   desk: "lightbox fixed inset-0 z-100 m-0 flex h-dvh max-h-none w-screen max-w-none flex-col rounded-none border-0 bg-bg p-0 text-ink backdrop:bg-scrim",
 };
 
@@ -79,7 +79,10 @@ export function LightboxDialogShell({
       aria-modal="true"
       className={cn(
         VARIANT_CLASS[variant],
-        variant === "viewer" && fullscreen && "h-dvh max-h-none w-screen max-w-none rounded-none border-0",
+        variant === "viewer" && !fullscreen && "inset-x-0 top-1/2 bottom-auto mx-auto my-0 -translate-y-1/2",
+        variant === "viewer" &&
+          fullscreen &&
+          "inset-0 top-0 m-0 h-dvh max-h-none w-screen max-w-none translate-y-0 rounded-none border-0",
         closing ? "pointer-events-none animate-fade-out" : "animate-fade-in",
         className,
       )}

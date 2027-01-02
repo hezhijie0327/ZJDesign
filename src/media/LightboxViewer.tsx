@@ -306,10 +306,14 @@ export function LightboxViewer({
             </IconButton>
           </div>
 
-          {/* Stage: theme paper mat with a fixed stage box — image/SVG fit by
-              max-w/max-h inside the h-full wrapper; zoom/pan only transform. */}
+          {/* Stage: theme paper mat hugging the artwork's natural ratio in normal
+              mode (capped by image max-h below min(92dvh,46rem)); fullscreen and 3D
+              models get a full fixed stage. Zoom/pan only transform content. */}
           <div
-            className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-field border border-line/80 bg-bg p-2 sm:p-3"
+            className={cn(
+              "relative flex min-h-20 items-center justify-center overflow-hidden rounded-field border border-line/80 bg-bg p-2 sm:p-3",
+              fullscreen ? "min-h-0 flex-1" : item.kind === "model" && "h-[min(70dvh,40rem)]",
+            )}
             ref={stageRef}
           >
             {item.kind === "model" ? (
@@ -325,7 +329,12 @@ export function LightboxViewer({
               </div>
             ) : (
               <div
-                className={cn("flex h-full w-full items-center justify-center", zoomed && "touch-none")}
+                className={cn(
+                  "flex items-center justify-center",
+                  fullscreen && "h-full w-full",
+                  item.kind === "svg" && !fullscreen && "w-[min(86vw,50rem)]",
+                  zoomed && "touch-none",
+                )}
                 ref={contentRef}
                 {...contentProps}
               >
@@ -333,18 +342,29 @@ export function LightboxViewer({
                   <Image
                     alt={item.alt}
                     caption
-                    className="max-h-full max-w-full select-none rounded-field object-contain shadow-card"
+                    className={cn(
+                      "select-none rounded-field object-contain shadow-card",
+                      fullscreen ? "max-h-full max-w-full" : "max-h-[calc(min(92dvh,46rem)-6rem)] max-w-full",
+                    )}
                     draggable={false}
                     eager
                     fade={false}
-                    fallbackClassName="max-h-full max-w-full rounded-field p-6"
+                    fallbackClassName={cn(
+                      "rounded-field p-6",
+                      fullscreen ? "max-h-full max-w-full" : "min-h-24 max-w-full",
+                    )}
                     fit="contain"
                     src={item.src}
                   />
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="flex h-full w-full select-none items-center justify-center [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-h-full [&_svg]:max-w-full [&_svg]:w-auto"
+                    className={cn(
+                      "flex select-none items-center justify-center [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:w-auto",
+                      fullscreen
+                        ? "h-full w-full [&_svg]:max-h-full [&_svg]:max-w-full"
+                        : "[&_svg]:max-h-[calc(min(92dvh,46rem)-6rem)] [&_svg]:max-w-full",
+                    )}
                     dangerouslySetInnerHTML={{ __html: item.html }}
                   />
                 )}

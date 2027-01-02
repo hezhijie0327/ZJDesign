@@ -67,7 +67,6 @@ export const enHome = {
   "landing.themeLocalHint": "Each theme applies only to its own card and leaves the page theme unchanged.",
   "landing.themeLocalTag": "local",
   "landing.familyTitle": "Four products, one paper language.",
-  "landing.scrollHint": "Scroll down",
   "landing.storybar": "Page sections",
   "landing.featured.title": "Featured Work",
   "landing.featured.en": "Selected Work",
