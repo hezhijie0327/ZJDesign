@@ -1,3 +1,4 @@
+import { Button } from "@hezhijie0327/zjdesign";
 import { TipTapEditor } from "@hezhijie0327/zjdesign/editor";
 import { Reader, TableOfContents } from "@hezhijie0327/zjdesign/layout";
 import { extractToc, Markdown, Streamdown } from "@hezhijie0327/zjdesign/markdown";
@@ -82,16 +83,17 @@ export function StreamdownDemo() {
 
   const playground = (
     <DemoCard>
-      <button
-        className="mb-4 inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[13px] hover:border-accent hover:text-accent"
+      <Button
+        className="mb-4"
         onClick={() => {
           setStreamed("");
           setPlaying(true);
         }}
-        type="button"
+        size="sm"
+        variant="outline"
       >
         {playing ? "…" : t("demo.markdown.streamButton")}
-      </button>
+      </Button>
       <div className="rounded-xl border border-line bg-surface-2/40 p-4">
         <Streamdown content={streamed} settled={!playing} />
       </div>
@@ -442,14 +444,23 @@ export function ReaderDemo() {
   );
 }
 
+const TOC_PREVIEW_MD = DEMO_BODY.slice(0, DEMO_BODY.indexOf("## 数学公式"));
+
 export function TocDemo() {
   const { t } = useT();
-  const toc = extractToc(DEMO_BODY, 2);
+  const toc = extractToc(TOC_PREVIEW_MD, 2);
   const playground = (
     <DemoCard>
       <p className="mb-4 text-xs text-ink-3">{t("demo.markdown.tocNote")}</p>
-      <div className="max-w-md">
-        <TableOfContents items={toc} />
+      <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-[11rem_minmax(0,1fr)]">
+        <div className="sm:sticky sm:top-32">
+          <TableOfContents items={toc} />
+        </div>
+        <article className="min-w-0 rounded-field border border-line bg-bg px-5 py-4 text-sm leading-relaxed text-ink-2">
+          <Markdown htmlMode="allow" normalize>
+            {TOC_PREVIEW_MD}
+          </Markdown>
+        </article>
       </div>
       <p className="mb-4 mt-8 text-xs text-ink-3">{t("demo.markdown.tocCollapseNote")}</p>
       <TableOfContents className="max-w-md" items={toc} variant="collapse" />
@@ -507,9 +518,9 @@ export function EditorDemo() {
               value={ask}
             />
             <div className="px-5 pb-3 text-end">
-              <button className="text-control text-accent hover:underline" type="submit">
+              <Button size="sm" type="submit" variant="ghost">
                 {t("demo.markdown.send")}
-              </button>
+              </Button>
             </div>
           </form>
           {sent.length > 0 && (

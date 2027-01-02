@@ -1,6 +1,12 @@
-import { createUnlockSubmit, UnlockError, type UnlockedBundle, unlockEnvelope } from "@hezhijie0327/zjdesign";
+import {
+  Button,
+  createUnlockSubmit,
+  Input,
+  UnlockError,
+  type UnlockedBundle,
+  unlockEnvelope,
+} from "@hezhijie0327/zjdesign";
 import { Markdown } from "@hezhijie0327/zjdesign/markdown";
-import { cn } from "@hezhijie0327/zjdesign/styles";
 import { LockKeyhole, LockOpen, ShieldX } from "lucide-react";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
@@ -52,16 +58,16 @@ export function CryptoDemo() {
           <Markdown htmlMode="allow" className="text-sm">
             {unlocked.html}
           </Markdown>
-          <button
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[13px] text-ink-2 transition-colors hover:border-accent hover:text-accent"
+          <Button
             onClick={() => {
               setUnlocked(null);
               setPassword("");
             }}
-            type="button"
+            size="sm"
+            variant="outline"
           >
             {t("crypto.relock")}
-          </button>
+          </Button>
         </div>
       ) : (
         <form
@@ -76,26 +82,21 @@ export function CryptoDemo() {
             {t("crypto.prompt")}
           </div>
           <div className="flex gap-2">
-            <input
+            <Input
               aria-label={t("crypto.passwordLabel")}
               autoComplete="off"
-              className={cn(
-                "h-9 flex-1 rounded-lg border bg-surface-2/40 px-3 text-sm text-ink outline-none transition-colors",
-                failed ? "border-danger" : "border-line focus:border-accent",
-              )}
+              className="h-9 min-w-0 flex-1"
+              inputClassName="text-sm"
+              invalid={failed}
               onChange={(event) => setPassword(event.target.value)}
               placeholder={t("crypto.passwordPlaceholder")}
               type="password"
               value={password}
             />
-            <button
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-sm text-ink-2 transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
-              disabled={busy}
-              type="submit"
-            >
+            <Button disabled={busy} size="sm" type="submit" variant="primary">
               <LockKeyhole aria-hidden="true" className="size-4" />
               {t("crypto.unlock")}
-            </button>
+            </Button>
           </div>
           {failed ? (
             <p className="flex items-center gap-1.5 text-xs text-danger" role="alert">
@@ -127,16 +128,16 @@ export function UnlockSubmitDemo() {
           <Markdown htmlMode="allow" className="text-sm">
             {unlocked.html}
           </Markdown>
-          <button
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[13px] text-ink-2 transition-colors hover:border-accent hover:text-accent"
+          <Button
             onClick={() => {
               setUnlocked(null);
               setFailed(false);
             }}
-            type="button"
+            size="sm"
+            variant="outline"
           >
             {t("crypto.submitLockAgain")}
-          </button>
+          </Button>
         </div>
       ) : (
         <form
@@ -164,26 +165,21 @@ export function UnlockSubmitDemo() {
             {t("crypto.submitWiring")}
           </p>
           <div className="flex gap-2">
-            <input
+            <Input
               aria-label={t("crypto.passwordLabel")}
               autoComplete="off"
-              className={cn(
-                "h-9 flex-1 rounded-lg border bg-surface-2/40 px-3 text-sm text-ink outline-none transition-colors",
-                failed ? "border-danger" : "border-line focus:border-accent",
-              )}
+              className="h-9 min-w-0 flex-1"
+              inputClassName="text-sm"
+              invalid={failed}
               onChange={(event) => setPassword(event.target.value)}
               placeholder={t("crypto.passwordPlaceholder")}
               type="password"
               value={password}
             />
-            <button
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-sm text-ink-2 transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
-              disabled={busy}
-              type="submit"
-            >
+            <Button disabled={busy} size="sm" type="submit" variant="primary">
               <LockKeyhole aria-hidden="true" className="size-4" />
               {t("crypto.unlock")}
-            </button>
+            </Button>
           </div>
           {failed ? (
             <p className="flex items-center gap-1.5 text-xs text-danger" role="alert">

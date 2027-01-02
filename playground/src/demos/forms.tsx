@@ -9,6 +9,7 @@ import {
   Field,
   Input,
   type InputProps,
+  Meter,
   Radio,
   RadioGroup,
   type RadioGroupProps,
@@ -20,11 +21,10 @@ import {
   type TextareaProps,
   ToggleGroup,
   type ToggleGroupProps,
-  toast,
   Upload,
 } from "@hezhijie0327/zjdesign";
 import { CARD_TITLE, CHIP_OUTLINE, CHIP_OUTLINE_ACTIVE, CHIP_OUTLINE_IDLE, cn } from "@hezhijie0327/zjdesign/styles";
-import { Children, isValidElement, type ReactNode, useState } from "react";
+import { Children, isValidElement, type ReactNode, useEffect, useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { createFields, type FieldDef } from "../workbench/controls.tsx";
 import { DemoDoc } from "../workbench/DemoDoc.tsx";
@@ -1247,16 +1247,49 @@ export function RateDemo() {
 
 export function UploadDemo() {
   const { t } = useT();
+  const [uploads, setUploads] = useState<Array<{ id: string; name: string; progress: number }>>([]);
+
+  useEffect(() => {
+    if (uploads.length === 0 || uploads.every((u) => u.progress >= 100)) return;
+    const timer = window.setInterval(() => {
+      setUploads((prev) =>
+        prev.map((u, index) => {
+          if (u.progress >= 100) return u;
+          const step = 5 + ((index * 7 + Math.floor(u.progress)) % 13);
+          return { ...u, progress: Math.min(100, u.progress + step) };
+        }),
+      );
+    }, 140);
+    return () => window.clearInterval(timer);
+  }, [uploads]);
+
   const playground = (
     <DemoCard>
-      <div className="max-w-lg">
+      <div className="max-w-lg space-y-4">
         <Upload
           accept="image/*,.pdf"
           hint={t("demo.forms.uploadHint")}
           label={t("demoTitle.forms.upload")}
           multiple
-          onFiles={(files) => toast(`${files.length} file(s) picked`)}
+          onFiles={(files) => {
+            setUploads(
+              files.map((f, index) => ({ id: `${f.name}-${f.lastModified}-${index}`, name: f.name, progress: 6 })),
+            );
+          }}
         />
+        {uploads.length > 0 ? (
+          <div className="space-y-3 rounded-field border border-line bg-surface p-3">
+            {uploads.map((u) => (
+              <div className="space-y-1.5" key={u.id}>
+                <div className="flex items-center justify-between gap-3 text-xs">
+                  <span className="min-w-0 truncate text-ink-2">{u.name}</span>
+                  <span className="shrink-0 font-mono tabular-nums text-ink-3">{u.progress}%</span>
+                </div>
+                <Meter ariaLabel={u.name} max={100} trackClassName="h-1.5 w-full bg-surface-2" value={u.progress} />
+              </div>
+            ))}
+          </div>
+        ) : null}
       </div>
     </DemoCard>
   );

@@ -249,20 +249,24 @@ function PopoverDemoContent() {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const [openTitled, setOpenTitled] = useState(false);
+  const [openGlass, setOpenGlass] = useState(false);
   const anchorRef = useRef<HTMLButtonElement | null>(null);
   const anchorTitledRef = useRef<HTMLButtonElement | null>(null);
+  const anchorGlassRef = useRef<HTMLButtonElement | null>(null);
   return (
     <DemoCard>
       <div className="flex flex-wrap items-start gap-4">
         <div className="relative inline-block">
-          <button
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-control"
+          <Button
+            aria-expanded={open}
+            aria-haspopup="dialog"
             onClick={() => setOpen(true)}
             ref={anchorRef}
-            type="button"
+            size="sm"
+            variant="outline"
           >
             {t("demo.overlay.popoverTrigger")} <Check aria-hidden="true" className="size-3.5" />
-          </button>
+          </Button>
           <Popover anchorRef={anchorRef} onClose={() => setOpen(false)} open={open}>
             <div className={DIVIDE_LIST}>
               <div className={LIST_ROW}>
@@ -273,14 +277,16 @@ function PopoverDemoContent() {
           </Popover>
         </div>
         <div className="relative inline-block">
-          <button
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-control"
+          <Button
+            aria-expanded={openTitled}
+            aria-haspopup="dialog"
             onClick={() => setOpenTitled(true)}
             ref={anchorTitledRef}
-            type="button"
+            size="sm"
+            variant="outline"
           >
             {t("overlay.popoverRow")} <ChevronDown aria-hidden="true" className="size-3.5" />
-          </button>
+          </Button>
           <Popover
             anchorRef={anchorTitledRef}
             className="w-80 max-w-[calc(100vw-1.5rem)]"
@@ -300,6 +306,25 @@ function PopoverDemoContent() {
             </div>
           </Popover>
         </div>
+        <div className="relative inline-block">
+          <Button
+            aria-expanded={openGlass}
+            onClick={() => setOpenGlass(true)}
+            ref={anchorGlassRef}
+            size="sm"
+            variant="outline"
+          >
+            {t("demo.overlay.popoverGlassTrigger")}
+          </Button>
+          <Popover anchorRef={anchorGlassRef} onClose={() => setOpenGlass(false)} open={openGlass} variant="glass">
+            <div className={DIVIDE_LIST}>
+              <div className={LIST_ROW}>
+                <span className="text-sm">{t("overlay.popoverRow")}</span>
+                <Send aria-hidden="true" className="size-4 text-ink-3" />
+              </div>
+            </div>
+          </Popover>
+        </div>
       </div>
     </DemoCard>
   );
@@ -312,9 +337,9 @@ function CollapseDemoContent() {
     <DemoCard>
       <div className="space-y-6">
         <div>
-          <button className={cn(META, "text-control")} onClick={() => setOpen((v) => !v)} type="button">
+          <Button aria-expanded={open} onClick={() => setOpen((v) => !v)} size="xs" variant="ghost">
             {open ? t("overlay.hide") : t("overlay.show")}
-          </button>
+          </Button>
           <Collapse open={open}>
             <p className="pt-2 text-sm text-ink-2">{t("overlay.collapsed")}</p>
           </Collapse>
@@ -504,18 +529,19 @@ function StatusRowDemoContent() {
               text={restarting ? "restarting…" : "live · 1080p60"}
               tone={restarting ? "pending" : "ok"}
             >
-              <button
-                className="inline-flex h-7 items-center rounded-full border border-line px-2.5 text-control text-ink-2 transition-colors hover:border-accent hover:text-accent"
+              <Button
+                disabled={restarting}
                 onClick={() => {
                   setRestarting(true);
                   window.setTimeout(() => {
                     setRestarting(false);
                   }, 1200);
                 }}
-                type="button"
+                size="xs"
+                variant="outline"
               >
                 {t("demo.overlay.restart")}
-              </button>
+              </Button>
             </StatusRow>
           </div>
         </DemoRow>

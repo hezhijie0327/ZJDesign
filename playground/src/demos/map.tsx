@@ -1,5 +1,4 @@
-import { useMapZoom } from "@hezhijie0327/zjdesign";
-import { cn, ICON_BTN } from "@hezhijie0327/zjdesign/styles";
+import { IconButton, useMapZoom } from "@hezhijie0327/zjdesign";
 import { Map as MapIcon, Maximize, ZoomIn, ZoomOut } from "lucide-react";
 import { useRef, useState } from "react";
 import worldGeo from "../../../src/markdown/geo/world-110m.json";
@@ -138,43 +137,19 @@ function MapShowcaseDemo() {
     <DemoCard>
       <div className="flex items-center justify-between gap-2 pb-3">
         <div className="flex items-center gap-1">
-          <button
-            aria-label={t("map.zoomIn")}
-            className={cn(ICON_BTN, "size-8")}
-            onClick={() => zoomBy(mapRef.current, 1.4)}
-            title={t("map.zoomIn")}
-            type="button"
-          >
+          <IconButton className="size-8" label={t("map.zoomIn")} onClick={() => zoomBy(mapRef.current, 1.4)}>
             <ZoomIn aria-hidden="true" className="size-4" />
-          </button>
-          <button
-            aria-label={t("map.zoomOut")}
-            className={cn(ICON_BTN, "size-8")}
-            onClick={() => zoomBy(mapRef.current, 1 / 1.4)}
-            title={t("map.zoomOut")}
-            type="button"
-          >
+          </IconButton>
+          <IconButton className="size-8" label={t("map.zoomOut")} onClick={() => zoomBy(mapRef.current, 1 / 1.4)}>
             <ZoomOut aria-hidden="true" className="size-4" />
-          </button>
-          <button
-            aria-label={t("map.zoomWorld")}
-            className={cn(ICON_BTN, "size-8")}
-            onClick={() => resetWorld(mapRef.current)}
-            title={t("map.zoomWorld")}
-            type="button"
-          >
+          </IconButton>
+          <IconButton className="size-8" label={t("map.zoomWorld")} onClick={() => resetWorld(mapRef.current)}>
             <Maximize aria-hidden="true" className="size-4" />
-          </button>
+          </IconButton>
         </div>
-        <button
-          aria-label={t("map.fly")}
-          className={cn(ICON_BTN, "size-8 border border-line bg-surface")}
-          onClick={replay}
-          title={t("map.fly")}
-          type="button"
-        >
+        <IconButton className="size-8 border border-line bg-surface" label={t("map.fly")} onClick={replay}>
           <MapIcon aria-hidden="true" className="size-4" />
-        </button>
+        </IconButton>
       </div>
       <div
         className="travel-map lit overflow-hidden rounded-xl border border-line"

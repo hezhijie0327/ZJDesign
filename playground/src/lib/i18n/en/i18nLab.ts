@@ -1,6 +1,6 @@
 export const enI18nLab = {
   "demo.i18n.lab":
-    "LocaleProvider, useZjT and the full built-in English / Chinese catalogs with live component labels and host fallback.",
+    "LocaleProvider, useZjT, and the built-in English and Chinese catalogs with live label previews, interpolation, and host fallback.",
   "demo.i18n.format": "format* helpers, setDateFormatLocale and nameCollator / sortByName across English and Chinese.",
   "fragmentsLab.searchPh": "Filter fragments by name or class…",
   "fragmentsLab.category": "Fragment category",
@@ -12,14 +12,13 @@ export const enI18nLab = {
   "fragmentsLab.catMaterial": "Glass & menus",
   "fragmentsLab.countLabel": "{count} of {total} string fragments",
   "fragmentsLab.composerTitle": "Composition bench",
-  "fragmentsLab.composerHint":
-    "Pick a preset — cn() merges the fragment classes through tailwind-merge, keeping one source of truth.",
+  "fragmentsLab.composerHint": "Pick a preset to merge fragment classes with cn() and tailwind-merge.",
   "fragmentsLab.presetHero": "Hero card",
   "fragmentsLab.presetAction": "Action cluster",
   "fragmentsLab.presetMeta": "Meta row",
   "fragmentsLab.presetPanel": "Glass menu",
   "fragmentsLab.presetPaper": "Paper card",
-  "fragmentsLab.sampleTitle": "Warm paper, living ink",
+  "fragmentsLab.sampleTitle": "Warm paper, clear ink",
   "fragmentsLab.sampleBody": "Fragments keep recurring combinations in one versioned source.",
   "fragmentsLab.sampleChip": "Token contract",
   "fragmentsLab.sampleButton": "Press me",
@@ -33,10 +32,10 @@ export const enI18nLab = {
   "demo.i18n.componentLocaleLabel": "LocaleProvider locale",
   "demo.i18n.sideBySideTitle": "Built-in labels side by side (independent LocaleProvider scopes)",
   "demo.i18n.sideBySideHint":
-    "Two sibling LocaleProviders pin en and zh-CN simultaneously — labels inside each scope follow useZjT(), not the page toggle.",
+    "Two sibling LocaleProviders fix en and zh-CN side by side; labels inside each scope use useZjT() and ignore the page toggle.",
   "demo.i18n.interactiveScopeTitle": "Interactive nested scope",
   "demo.i18n.lockHint":
-    "Every string in LockScreen above comes from the built-in catalog — type any passphrase to see the wrong-passphrase copy in this locale.",
+    "Every label in LockScreen above comes from the built-in catalog. Submit any non-empty passphrase to see the localized error message.",
   "demo.i18n.catalogTitle": "Built-in component catalog (ZJ_EN × ZJ_ZH_CN)",
   "demo.i18n.catalogStats": "{total} keys · {translated} differ between locales ({pct}%)",
   "demo.i18n.searchPh": "Search key or label text…",
@@ -53,20 +52,20 @@ export const enI18nLab = {
   "demo.i18n.normalizedLabel": "normalizeLocale()",
   "demo.i18n.overrideLabel": "Host overrides on ZJ_EN baseline",
   "demo.i18n.hostFallbackLabel":
-    "Host business wordbook: zh-CN leaves cart.empty unset, so it falls back to the baseline.",
+    "Host catalog fallback: zh-CN omits cart.empty, so it falls back to the baseline string.",
   "demo.i18n.copyKeyLabel": "Copy key",
   "demo.i18n.colActive": "Active UI",
   "demo.i18n.colFunction": "Helper",
   "demo.i18n.colOpposite": "Opposite locale",
   "demo.i18n.collateLocaleLabel": "Collation locale override",
   "demo.i18n.collateSectionLabel":
-    "Name collation — sortByName(items, nameOf, locale) with locale override (never the browser locale)",
+    "Name collation with sortByName(items, nameOf, locale) using the specified locale, not the browser locale",
   "demo.i18n.collatorLabel": 'nameCollator("en") with numeric + base sensitivity (v2 before v10, case ignored)',
   "demo.i18n.formatNote":
-    "formatDate reads the module-level Intl formatters configured by setDateFormatLocale (this demo switches it per column, then restores activeLocale). Clock, size, duration and token helpers are locale-invariant, so both columns match.",
+    "formatDate reads the module-level Intl formatter set by setDateFormatLocale (switched per column, then restored). Clock, duration, size, and token helpers are locale-invariant, so columns match.",
   "demo.i18n.formatTableLabel": "Side-by-side format* output on shared inputs",
   "demo.i18n.inputRelativeLabel": "now - 5 minutes (ISO)",
   "demo.i18n.originalOrder": "Original order (unsorted)",
   "demo.i18n.sortedOrder": "Sorted output (sortByName)",
-  "demo.i18n.switchLangHint": "Use the header language toggle to swap which column is active.",
+  "demo.i18n.switchLangHint": "Use the header language switch to swap the two locale columns.",
 } as const;

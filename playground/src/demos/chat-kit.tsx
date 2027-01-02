@@ -1,4 +1,4 @@
-import { Button, MotionProvider, toast } from "@hezhijie0327/zjdesign";
+import { Button, MotionProvider, Segmented, Switch, toast } from "@hezhijie0327/zjdesign";
 import {
   type ChatAttachment,
   type ChatBlock,
@@ -830,52 +830,37 @@ export function ChatKitDemo() {
       <DemoCard className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              aria-pressed={motionOn}
-              className={cn(
-                motionOn ? "bg-accent-soft text-accent" : "bg-surface-2 text-ink-2",
-                "rounded-full px-3 py-1.5 text-control transition-colors",
-              )}
-              onClick={() => setMotionOn((v) => !v)}
-              type="button"
-            >
-              {t("demo.ai.kit.motion")}: {motionOn ? t("demo.ai.kit.on") : t("demo.ai.kit.motionOff")}
-            </button>
-            <button
-              aria-pressed={readOnly}
-              className={cn(
-                readOnly ? "bg-accent-soft text-accent" : "bg-surface-2 text-ink-2",
-                "rounded-full px-3 py-1.5 text-control transition-colors",
-              )}
-              onClick={() => setReadOnly((v) => !v)}
-              type="button"
-            >
-              {t("demo.ai.kit.readOnly")}: {readOnly ? t("demo.ai.kit.on") : t("demo.ai.kit.off")}
-            </button>
-            <button
-              aria-pressed={editMode === "dialog"}
-              className={cn(
-                editMode === "dialog" ? "bg-accent-soft text-accent" : "bg-surface-2 text-ink-2",
-                "rounded-full px-3 py-1.5 text-control transition-colors",
-              )}
-              onClick={() => setEditMode((v) => (v === "inline" ? "dialog" : "inline"))}
-              type="button"
-            >
-              {t("demo.ai.kit.edit")}: {editMode === "inline" ? t("demo.ai.kit.inline") : t("demo.ai.kit.dialog")}
-            </button>
-            <Button className="h-8 px-3 text-control" variant="outline" onClick={() => setStandaloneEditOpen(true)}>
+            <span className="inline-flex items-center gap-2 rounded-full bg-surface-2 px-3 py-1.5 text-control text-ink-2">
+              <span>{t("demo.ai.kit.motion")}</span>
+              <Switch checked={motionOn} label={t("demo.ai.kit.motion")} onChange={setMotionOn} />
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full bg-surface-2 px-3 py-1.5 text-control text-ink-2">
+              <span>{t("demo.ai.kit.readOnly")}</span>
+              <Switch checked={readOnly} label={t("demo.ai.kit.readOnly")} onChange={setReadOnly} />
+            </span>
+            <Segmented
+              label={t("demo.ai.kit.edit")}
+              onChange={setEditMode}
+              options={[
+                { value: "inline", label: t("demo.ai.kit.inline") },
+                { value: "dialog", label: t("demo.ai.kit.dialog") },
+              ]}
+              size="sm"
+              value={editMode}
+            />
+            <Button size="xs" variant="outline" onClick={() => setStandaloneEditOpen(true)}>
               {t("demo.ai.kit.editDialogBtn")}
             </Button>
             <Button
               aria-pressed={manySources}
-              className="h-8 px-3 text-control"
+              size="xs"
               variant={manySources ? "primary" : "outline"}
               onClick={() => setManySources((v) => !v)}
             >
               {t("demo.ai.kit.sources")}: {manySources ? 35 : 2}
             </Button>
             <Button
-              className="h-8 px-3 text-control"
+              size="xs"
               variant="outline"
               onClick={() =>
                 setInterventions([
@@ -907,7 +892,7 @@ export function ChatKitDemo() {
               {t("demo.ai.kit.simApproval")}
             </Button>
             <Button
-              className="h-8 px-3 text-control"
+              size="xs"
               variant="ghost"
               onClick={() => {
                 clearAllTimers();
@@ -1097,20 +1082,12 @@ export function ChatKitDemo() {
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-ink-3">
           <span>{t("demo.ai.kit.tplSlots")}</span>
-          <button
-            type="button"
-            className="rounded-field border border-line bg-surface px-2.5 py-1 text-control text-ink-2 transition-colors hover:border-accent-strong/40 hover:text-ink"
-            onClick={() => setDraft(t("demo.ai.kit.tplMaterial"))}
-          >
+          <Button size="xs" variant="outline" onClick={() => setDraft(t("demo.ai.kit.tplMaterial"))}>
             <PromptTemplateText template={t("demo.ai.kit.tplMaterial")} />
-          </button>
-          <button
-            type="button"
-            className="rounded-field border border-line bg-surface px-2.5 py-1 text-control text-ink-2 transition-colors hover:border-accent-strong/40 hover:text-ink"
-            onClick={() => setDraft(t("demo.ai.kit.tplPython"))}
-          >
+          </Button>
+          <Button size="xs" variant="outline" onClick={() => setDraft(t("demo.ai.kit.tplPython"))}>
             <PromptTemplateText template={t("demo.ai.kit.tplPython")} />
-          </button>
+          </Button>
         </div>
         <p className="text-xs text-ink-3">{t("demo.ai.kit.footerTips")}</p>
       </DemoCard>

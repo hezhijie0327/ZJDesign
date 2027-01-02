@@ -120,13 +120,9 @@ export function AnimatedNumberDemo() {
               label={t("demo.data.anLabelPct")}
               value={<AnimatedNumber decimals={1} suffix="%" value={value / 24} />}
             />
-            <button
-              className="text-[13px] text-accent underline"
-              onClick={() => setValue(Math.round(200 + Math.random() * 4000))}
-              type="button"
-            >
+            <Button onClick={() => setValue(Math.round(200 + Math.random() * 4000))} size="sm" variant="ghost">
               {t("demo.data.anShuffle")}
-            </button>
+            </Button>
           </div>
         </DemoCard>
       }

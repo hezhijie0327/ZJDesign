@@ -8,9 +8,9 @@ import {
   formatTokens,
   GripDots,
   Icon,
+  IconButton,
   InlineEdit,
   Meter,
-  Pagination,
   PostNav,
   ProgressBar,
   ProjectCard,
@@ -66,7 +66,6 @@ import {
   Database,
   Inbox,
   ListTodo,
-  Pencil,
   Printer,
   Settings,
   X,
@@ -569,7 +568,6 @@ export function TabsDemo() {
 
 export function SettingsDemo() {
   const { t } = useT();
-  const [page, setPage] = useState(2);
   return (
     <DemoDoc
       data={settingsDocData}
@@ -596,17 +594,6 @@ export function SettingsDemo() {
                 </SettingRow>
                 <SectionLabel actions={<span className={META}>3 / 12</span>} label={t("demo.display.sectionLabel")} />
               </SettingsCard>
-            </DemoRow>
-            <DemoRow label="Pagination (arrows)">
-              <div className="flex justify-center">
-                <Pagination
-                  labels={{ next: t("demo.display.pagerNext"), prev: t("demo.display.pagerPrev") }}
-                  onPageChange={(next) => setPage(next - 1)}
-                  page={page + 1}
-                  pageCount={6}
-                  variant="arrows"
-                />
-              </div>
             </DemoRow>
           </div>
         </DemoCard>
@@ -829,41 +816,52 @@ export function DetailHeaderDemo() {
 
 export function InlineEditDemo() {
   const { t } = useT();
-  const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [footerNote, setFooterNote] = useState<string | null>(null);
   return (
     <DemoDoc
       data={inlineEditDocData}
       playground={
         <DemoCard>
-          <div className="space-y-3">
-            {editing ? (
+          <div className="space-y-5">
+            <div className="space-y-2">
               <InlineEdit
+                className="font-serif text-xl font-semibold leading-8 text-ink"
+                defaultOpen={false}
                 label={t("demo.display.inlineLabel")}
-                onCancel={() => {
-                  setEditing(false);
-                }}
-                onSave={(next) => {
-                  setTitle(next);
-                  setEditing(false);
-                }}
+                onSave={(next) => setTitle(next)}
+                surface="line"
                 value={title ?? t("demo.display.inlineValue")}
               />
-            ) : (
-              <button
-                className="flex w-full items-center gap-2 rounded-lg px-1 py-1 text-left transition-colors hover:bg-surface-2/60"
-                onClick={() => {
-                  setEditing(true);
-                }}
-                type="button"
-              >
-                <span className="font-serif text-xl font-semibold text-ink">
-                  {title ?? t("demo.display.inlineValue")}
-                </span>
-                <Pencil aria-hidden="true" className="size-3.5 text-ink-3" />
-              </button>
-            )}
-            <p className="text-xs text-ink-3">{t("demo.display.inlineNote")}</p>
+              <p className="text-xs text-ink-3">{t("demo.display.inlineNote")}</p>
+            </div>
+            <DemoRow label={t("demo.display.inlineAutoGrowRowLabel")}>
+              <InlineEdit
+                autoGrow
+                defaultOpen={false}
+                label={t("demo.display.inlineAutoGrowLabel")}
+                onSave={setNote}
+                surface="field"
+                value={note ?? t("demo.display.inlineAutoGrowValue")}
+              />
+            </DemoRow>
+            <DemoRow label={t("demo.display.inlineFooterRowLabel")}>
+              <InlineEdit
+                defaultOpen={false}
+                footer={(_draft, commit) => (
+                  <div className="flex justify-end">
+                    <Button onClick={commit} size="xs" variant="outline">
+                      {t("demo.display.inlineFooterApply")}
+                    </Button>
+                  </div>
+                )}
+                label={t("demo.display.inlineFooterLabel")}
+                onSave={setFooterNote}
+                surface="field"
+                value={footerNote ?? t("demo.display.inlineFooterValue")}
+              />
+            </DemoRow>
           </div>
         </DemoCard>
       }
@@ -1026,16 +1024,17 @@ export function FloatPanelDemo() {
               >
                 <GripDots />
                 <span className="text-xs font-medium text-ink-2">{t("demo.display.floatTitle")}</span>
-                <button
-                  aria-label={t("demo.display.floatClose")}
-                  className="ms-auto grid size-6 place-items-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
+                <IconButton
+                  className="ms-auto"
+                  label={t("demo.display.floatClose")}
                   onClick={() => {
                     setPanel(null);
                   }}
-                  type="button"
+                  size="xs"
+                  variant="bare"
                 >
                   <X aria-hidden="true" className="size-3.5" />
-                </button>
+                </IconButton>
               </div>
               <div className="px-3 py-3 text-sm text-ink-2">{t("demo.display.floatBody")}</div>
             </div>

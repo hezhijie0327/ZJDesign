@@ -6,16 +6,16 @@ export const enChrome = {
   "header.themeBlack": "Theme: black (OLED)",
   "header.langSystem": "Language: system",
   "header.langEn": "Language: English",
-  "header.langZh": "Language: 中文",
-  "header.install": "Install the playground as an app",
+  "header.langZh": "Language: Chinese",
+  "header.install": "Install Playground as an app",
   // site
   // search palette (the header's site-wide jump — the ZJBlog wiring)
   "search.title": "Search components",
   "search.placeholder": "Search components…",
   "search.results": "Results",
   "search.loading": "Loading…",
-  "search.noResults": "No matching component.",
-  "search.empty": "Pick a demo to jump straight to it.",
+  "search.noResults": "No matching components.",
+  "search.empty": "Select a component to jump directly to its page.",
   "search.hintSelect": "select",
   "search.hintOpen": "open",
   "search.hintClose": "close",
@@ -23,7 +23,7 @@ export const enChrome = {
   "hero.eyebrow": "PLAYGROUND",
   "hero.title": "Warm paper",
   "hero.subtitle":
-    "The ZJ family design system — warm paper, ink text, amber gold. Tokens, fragments and components in one package.",
+    "ZJ family design system: warm paper, ink text, and amber gold. Tokens, fragments, and components in one package.",
   // sections
   "section.atoms": "Atoms",
   "section.controls": "Controls",
@@ -77,13 +77,12 @@ export const enChrome = {
   "ui.shortcutsTitle": "Keyboard shortcuts",
   "ui.allShortcuts": "All shortcuts",
   "ui.coversLabel": "Components on this page",
-  "ui.benchBarLabel": "Specimen test bench",
+  "ui.benchBarLabel": "Demo workbench",
   "ui.motionLabel": "Motion",
   "ui.resetDemo": "Reset demo state",
-  "ui.demoErrorTitle": "This specimen hit a render error",
-  "ui.demoErrorHint":
-    "The shell and navigation are still intact. Retry this demo, reset it from the toolbar, or open another page.",
-  "ui.retryDemo": "Retry specimen",
+  "ui.demoErrorTitle": "Demo render error",
+  "ui.demoErrorHint": "The shell and navigation are unaffected. Retry, reset from the toolbar, or open another page.",
+  "ui.retryDemo": "Retry demo",
   // task taxonomy categories (browse layer over stable route ids)
   "category.general": "General",
   "category.formsInput": "Forms & Input",
@@ -145,45 +144,43 @@ export const enChrome = {
   "tokenRef.secScales": "Color scales",
   "tokenRef.secCssVar": "CssVar reference chips",
   "tokenRef.leadSurface":
-    "Four opaque paper grounds stack from the desk upward: page desk, cotton paper sheet, ivory card surface and recessed inset ground.",
-  "tokenRef.leadInk":
-    "A three-step carbon ink ladder over paper. Contrast ratios are measured live against each tier's paper ground.",
+    "Four opaque paper grounds stack upward from the desk: page base, cotton sheet, ivory card surface, and recessed inset.",
+  "tokenRef.leadInk": "Three carbon ink steps on paper, with contrast ratios measured live against each paper ground.",
   "tokenRef.leadAccent":
-    "One amber-gold accent family: deep amber for text and links, warm gold fill for stamps and buttons, soft tint for selection and highlight.",
+    "One amber accent family: deep amber for text and links, solid amber for stamps and buttons, and accent-soft for selection and highlight.",
   "tokenRef.leadLine":
-    "Quiet structural hairlines separate paper surfaces; code blocks use their own dedicated paper and ink pair.",
+    "Subtle structural hairlines separate paper surfaces; code blocks use a dedicated background and ink pair.",
   "tokenRef.leadStatus":
-    "Danger, warning and success share one token grammar with accent-as-info: soft ground + status ink for alerts, solid ground + on-color for stamps, and translucent border for outlines.",
+    "Danger, warning, success, and accent-as-info share one token grammar: soft ground with tone ink for alerts, solid ground with on-color for stamps, and tinted borders for outlines.",
   "tokenRef.leadChart":
-    "Nine non-text data colors for series, bars and categories, tuned to stay legible on plot paper in every tier.",
+    "Nine non-text data colors for series, bars, and categories, legible on chart backgrounds across every theme tier.",
   "tokenRef.leadMaterials":
-    "Materials follow physics, not decoration: paper is content, glass is floating chrome above content, ink stamp is action, and fields sit recessed into the desk. One top-left key light drives every optical layer.",
+    "Materials follow physical roles: paper holds content, glass floats above content as UI chrome, ink stamps actions, and fields recess into the desk. One top-left key light drives all optical layers.",
   "tokenRef.leadShadow":
-    "Elevation is light and contact, not heavy drop shadows. Cards rest low, popovers and menus lift higher, glass floats above, and pressed controls sink in.",
+    "Elevation comes from light and contact: cards rest low on paper, popovers and menus lift higher, glass floats above, and pressed controls sink in.",
   "tokenRef.leadFont":
-    "System font stacks only — zero webfont downloads. Serif carries editorial titles, sans carries UI, mono carries code and tabular numbers.",
+    "System font stacks only, with zero webfont downloads. Serif for editorial titles, sans for UI, and mono for code and tabular figures.",
   "tokenRef.leadTypeScale":
     "Micro–sm are ergonomic UI tiers; base–6xl step by φ^(1/3) from the 16px root anchor. Each row shows live px and adjacent step ratio.",
   "tokenRef.leadRadius":
-    "Radii step by φ alongside semantic roles for cards, panels, menus, fields and sheets. Never hand-pick arbitrary corner values.",
+    "Radii step by φ with semantic roles for cards, panels, menus, fields, and sheets; avoid arbitrary corner values.",
   "tokenRef.leadDuration":
-    "Press compresses fastest; exits run at fast; UI transitions run at base; paper and stage reveals take slow and elaborate.",
-  "tokenRef.leadRhythm":
-    "Inside a section cards breathe by --card-gap; between sections the gap opens by φ² (--section-gap).",
+    "Press is fastest, exits use fast, UI transitions use base, and paper or scene entrances use slow and elaborate.",
+  "tokenRef.leadRhythm": "Cards within a section use --card-gap; gaps between sections scale by φ² via --section-gap.",
   "tokenRef.leadGrid":
-    "Control heights and spacing utilities stay on the 4px ergonomic grid — touch targets are never φ-derived.",
+    "Control heights and spacing utilities stay on the 4px ergonomic grid; touch targets do not derive from φ.",
   "tokenRef.leadFrame":
-    "φ governs editorial proportion — aspect ratios, hero band splits and wide-viewport frame growth — never touch geometry.",
+    "φ governs editorial proportion — aspect ratios, hero band splits, and wide-viewport frame growth — not touch geometry.",
   "tokenRef.leadEasing":
-    "Four token curves share one voice: decisive enter, quick exit, symmetric standard and a gentle spring detent. Press play to run all four over the same 900ms.",
+    "Four easing tokens: decisive enter, quick exit, symmetric standard, and a gentle spring. Play to compare all four over 900ms.",
   "tokenRef.leadMotionDur":
-    "Run all five durations together with the signature --ease-enter curve to feel the φ spacing between press, fast, base, slow and elaborate.",
+    "Run all five durations with --ease-enter to compare the φ progression across press, fast, base, slow, and elaborate.",
   "tokenRef.leadKeyframes":
-    "Named keyframe tokens encode the material: paper rises softly, glass settles from its anchor, stamps press into place. Reduced motion or Motion off stills every animation.",
+    "Keyframe tokens match material behavior: paper rises softly, glass settles from its anchor, and stamps land in place. Reduced motion or Motion off stills all animation.",
   "tokenRef.leadScales":
     "ColorScales renders one ordered strip per token family with hover var names and one-click var() copy.",
   "tokenRef.leadCssVar":
-    "CssVar renders an inline reference chip — a live swatch dot beside the mono custom property name.",
+    "CssVar renders an inline reference chip with a live swatch dot and monospace custom property name.",
 
   "tokenRef.rBg": "App desk behind sheets and cards",
   "tokenRef.rPaper": "Cotton paper sheet for long-form reading",
@@ -199,15 +196,15 @@ export const enChrome = {
   "tokenRef.rAccentSoft": "Selected rows, soft badges and info alerts",
   "tokenRef.rAccentContrast": "Ink text on amber stamp fills",
   "tokenRef.rHighlight": "Marker pen highlight strip",
-  "tokenRef.rBrandPeriod": "Fixed wordmark period anchor dot",
+  "tokenRef.rBrandPeriod": "Fixed wordmark anchor dot color",
   "tokenRef.rLine": "Card borders, input outlines and dividers",
   "tokenRef.rCodeBg": "Code block and inline code ground",
   "tokenRef.rCodeFg": "Code block text",
   "tokenRef.rGlassBg": "Floating glass tint (70% surface)",
-  "tokenRef.rGlassStrong": "Dense glass for legible overlays (92% surface)",
+  "tokenRef.rGlassStrong": "Dense glass ground for text-heavy overlays (92% surface)",
   "tokenRef.rGlassLine": "Glass rim hairline",
-  "tokenRef.rScrimModal": "Warm veil behind dialogs and drawers",
-  "tokenRef.rScrim": "Fixed dark veil for media and lightboxes",
+  "tokenRef.rScrimModal": "Modal veil behind dialogs and drawers",
+  "tokenRef.rScrim": "Fixed dark veil for media and lightboxes across all themes",
   "tokenRef.rChartGold": "Primary series / hero metric",
   "tokenRef.rChartBlue": "Secondary comparison series",
   "tokenRef.rChartTeal": "Cool comparison series",
@@ -218,14 +215,16 @@ export const enChrome = {
   "tokenRef.rChartClay": "Warm categorical series",
   "tokenRef.rChartIris": "Accent comparison series",
 
-  "tokenRef.mPaper": "Paper = content. Opaque cotton or ivory with static diffuse key-light layers (paper-optics).",
+  "tokenRef.mPaper":
+    "Paper = content. Opaque cotton or ivory surfaces with static diffuse key-light layers (paper-optics).",
   "tokenRef.mGlass":
-    "Glass = floating chrome above content. Refraction rim + backdrop blur + saturation, never behind prose.",
-  "tokenRef.mInk": "Ink stamp = primary action. Burnished amber satin face over accent-strong and accent-contrast.",
-  "tokenRef.mField": "Recessed field = input bed. Top-lip inner occlusion into the desk (field-optics).",
+    "Glass = floating UI layer above content. Refraction rim plus backdrop blur and saturation; kept clear of body prose.",
+  "tokenRef.mInk": "Ink stamp = primary action. Satin amber sheen over accent-strong fill and accent-contrast text.",
+  "tokenRef.mField":
+    "Recessed field = input container. Inner top-lip shadow gives a recessed inset feel (field-optics).",
   "tokenRef.sheenNote":
-    "Move your pointer across the card — card-sheen tracks the observer's viewpoint spring, never a moving sun.",
-  "tokenRef.optKnobs": "Non-color optical knobs (per tier)",
+    "Move your pointer across the card: card-sheen responds with a viewpoint spring rather than a moving light source.",
+  "tokenRef.optKnobs": "Non-color optical knobs (per theme tier)",
   "tokenRef.specularK": "Specular intensity scale",
 
   "tokenRef.scSettings": "Workspace settings",
@@ -239,10 +238,10 @@ export const enChrome = {
   "tokenRef.scMembers": "Members",
   "tokenRef.scNotifications": "Notifications",
   "tokenRef.scModalTitle": "Delete workspace?",
-  "tokenRef.scModalBody": "Dialogs lift above a warm scrim veil.",
+  "tokenRef.scModalBody": "Dialogs lift above a modal scrim.",
   "tokenRef.scSearchPh": "Search documents…",
   "tokenRef.scProseTitle": "The warmth of paper, the clarity of ink.",
-  "tokenRef.scProseBody": "Body copy rides the base type tier with generous leading; captions and code stay compact.",
+  "tokenRef.scProseBody": "Body text uses the base type tier with generous leading; captions and code stay compact.",
   "tokenRef.scProseCaption": "Caption · updated just now",
   "tokenRef.colRatio": "ratio",
   "tokenRef.colSpecimen": "specimen",
@@ -276,10 +275,10 @@ export const enChrome = {
   "tokenRef.durSlowRole": "Paper and content entrances",
   "tokenRef.durElabRole": "Staged scene reveals",
   "tokenRef.playCurves": "Play curves (900ms)",
-  "tokenRef.playDurations": "Play durations (token ms)",
+  "tokenRef.playDurations": "Play durations (ms)",
   "tokenRef.motionOffHint": "Motion is off or reduced — tracks jump straight to their target.",
   "tokenRef.replayKeyframes": "Replay keyframes",
-  "tokenRef.springTableTitle": "JS spring voices (src/lib/spring.ts)",
+  "tokenRef.springTableTitle": "JS spring presets (src/lib/spring.ts)",
   "tokenRef.springVoice": "Preset",
   "tokenRef.springUse": "Used by",
   "tokenRef.springUsePress": "Ink stamp press & detent",
@@ -321,7 +320,7 @@ export const enChrome = {
   "skillsPage.secReader": "Document reader",
   "skillsPage.secIndex": "Component .md index",
   "skillsPage.agentCardDesc":
-    "One skill manifest plus 267 static Markdown references. Agents fetch exact imports, props and token laws without rendering a browser.",
+    "One skill manifest and 267 static Markdown references give agents exact imports, props, and token rules without a browser.",
   "skillsPage.promptLabel": "Prompt to paste into your agent",
   "skillsPage.installLabel": "Exact-version install",
   "skillsPage.workflowTitle": "Recommended agent workflow",
@@ -332,9 +331,9 @@ export const enChrome = {
     "Open /skills/<group>/<demo>.md before writing code for imports, props, defaults and behavior notes.",
   "skillsPage.wf3Title": "Compose with tokens & fragments",
   "skillsPage.wf3Body":
-    "Use documented props, cn() fragments and tokens.css roles — paper for content, glass for chrome, ink-stamp for actions.",
-  "skillsPage.wf4Title": "Verify on the live bench",
-  "skillsPage.wf4Body": "Every reference links back to its interactive hash bench for visual verification.",
+    "Compose documented props, cn() fragments, and tokens.css roles: paper for content, glass for floating UI, ink stamps for actions.",
+  "skillsPage.wf4Title": "Verify in the live workbench",
+  "skillsPage.wf4Body": "Each reference links to its interactive workbench for visual verification.",
   "skillsPage.endpointLabel": "Agent entry points",
   "skillsPage.epSkillsMd": "Skill manifest with frontmatter, setup, workflow and category index.",
   "skillsPage.epLlmsTxt": "Compact page and outline index for fast discovery.",
@@ -342,15 +341,15 @@ export const enChrome = {
   "skillsPage.epSetupMd": "Exact-version install, subpath table, peer dependencies and styling rules.",
   "skillsPage.readHere": "Read below",
   "skillsPage.guidesLead":
-    "Rendered with the family Markdown typesetter for reading, or switch to Raw to inspect the exact machine payload.",
+    "Rendered with the family Markdown renderer for reading, or switch to Raw to inspect the raw machine payload.",
   "skillsPage.skillFilesNote": "Fetched lazily from the agent-docs server on first preview.",
   "skillsPage.previewSkill": "Preview SKILL.md",
   "skillsPage.hidePreview": "Hide preview",
   "skillsPage.rawMd": "Raw .md",
   "skillsPage.readerLead":
-    "All agent-facing files open in Markdown preview by default — switch to Raw anytime to inspect the exact bytes served verbatim.",
+    "Agent-facing files open in Markdown preview by default; switch to Raw to inspect the exact bytes served.",
   "skillsPage.loadFailed":
-    "Could not load this document. Agent docs are served in dev and emitted at the root of production builds.",
+    "Document failed to load. Agent docs are served by the dev server and emitted to the root in production builds.",
   "skillsPage.indexLead":
     "Every route publishes a static Markdown reference at /skills/<group>/<demo>.md with real import specifiers, covered exports and curated API notes. Search or filter to read, copy or open any reference.",
   "skillsPage.indexSearchLabel": "Search component references",
@@ -362,5 +361,5 @@ export const enChrome = {
   "skillsPage.openRawLabel": "Open {path} in a new tab",
   "skillsPage.resultsCount": "{n} references",
   "skillsPage.servingNote":
-    "Served at root by the agent-docs plugin (dev middleware + build assets), with CORS enabled for external agents.",
+    "Served at root by the agent-docs plugin via dev middleware and build assets, with CORS enabled for external agents.",
 } as const;

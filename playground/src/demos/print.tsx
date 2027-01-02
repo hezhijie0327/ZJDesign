@@ -1,6 +1,7 @@
+import { IconButton } from "@hezhijie0327/zjdesign";
 import { ExportActions, PrintButton, printDocument } from "@hezhijie0327/zjdesign/print";
 import { Printer } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoDoc } from "../workbench/DemoDoc.tsx";
 import { exportActionsDocData, printButtonDocData } from "./docs/docsDPrintDocData.ts";
@@ -11,6 +12,8 @@ export function PrintDemo() {
   const { t } = useT();
   const sheetRef = useRef<HTMLDivElement>(null);
   const teardownRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => teardownRef.current?.(), []);
 
   const print = () => {
     const source = sheetRef.current;
@@ -32,14 +35,9 @@ export function PrintDemo() {
     <DemoCard>
       <div className="flex items-center justify-between gap-3 pb-4">
         <p className="text-xs text-ink-3">{t("print.note")}</p>
-        <button
-          className="inline-flex size-8 items-center justify-center rounded-full border border-line bg-surface text-ink-2 transition-colors hover:text-ink"
-          onClick={print}
-          title={t("print.title")}
-          type="button"
-        >
+        <IconButton className="print-hide" label={t("print.title")} onClick={print}>
           <Printer aria-hidden="true" className="size-4" />
-        </button>
+        </IconButton>
       </div>
       <div ref={sheetRef}>
         <h3 className="font-serif text-xl font-semibold text-ink">{t("print.sheetTitle")}</h3>

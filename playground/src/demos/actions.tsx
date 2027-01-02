@@ -951,6 +951,17 @@ export function SearchBoxDemo() {
                 variant="panel"
               />
             </DemoRow>
+            <DemoRow label={t("demo.actions.searchBare")}>
+              <div className="rounded-card border border-line bg-surface p-3">
+                <SearchBox
+                  label={t("demo.actions.searchLabel")}
+                  onChange={setQuery}
+                  onClear={() => setQuery("")}
+                  value={query}
+                  variant="bare"
+                />
+              </div>
+            </DemoRow>
           </div>
         </DemoCard>
       }

@@ -1,15 +1,14 @@
 // Domain wordbook module: brand. Composed in en.ts — do not edit generated counts by hand; add keys here.
 export const enBrand = {
-  "demo.brand.wordmark": "The serif wordmark with the gold dot, at several sizes.",
+  "demo.brand.wordmark": "Serif wordmark with the gold anchor dot across multiple sizes.",
   "demo.brand.familyMark":
-    "Product marks rendered by FamilyMark from the exact favicon primitives (native stroke widths and fills, gold anchor dot).",
-  "demo.brand.themeGlyphs": "The tri-state theme icons driven by CSS classes.",
-  "demo.brand.scrollTo": "The floating jump pair (decorative stand-ins + the live back-to-top).",
-  "demo.brand.favicons": "The family favicon suite, served from the package's favicons/.",
+    "FamilyMark product marks rendered from original favicon geometry with native strokes, fills, and gold anchor dots.",
+  "demo.brand.themeGlyphs": "Four theme icons (auto, light, dark, black) toggled by data-theme-mode in CSS.",
+  "demo.brand.scrollTo": "Floating jump button pair: decorative stand-ins plus a live back-to-top button.",
+  "demo.brand.favicons": "Family favicon set served from the package's favicons/ directory.",
   "demo.brand.cliBanner":
-    "The family CLI startup banner generator — ANSI Shadow ASCII art with the anchor period, rendered locally.",
-  "demo.brand.deckTemplate":
-    "The family presentation template — preview the 14 layouts, then download the editable PPTX.",
+    "Local generator for family CLI startup banners in ANSI Shadow ASCII art with the anchor period.",
+  "demo.brand.deckTemplate": "Family presentation template: preview 14 layouts and download an editable PPTX.",
   "brand.cliBanner.version": "Version line",
   "brand.cliBanner.name": "Name",
   "brand.cliBanner.tagline": "Tagline",
@@ -20,10 +19,10 @@ export const enBrand = {
   "brand.deckTemplate.grid": "Slide grid",
   "brand.deckTemplate.prev": "Previous slide",
   "brand.deckTemplate.next": "Next slide",
-  "brand.deckTemplate.hint": "Hover the stage and press ← / →, or click any layout below to stage it.",
+  "brand.deckTemplate.hint": "Hover the preview and press ← / →, or click a layout below to display it.",
   "brand.deckTemplate.print": "Print / PDF (white paper)",
   "brand.deckTemplate.closePrint": "Close print preview",
-  "brand.deckTemplate.tierGroup": "Material tier (preview + PPTX)",
+  "brand.deckTemplate.tierGroup": "Theme tier (preview + PPTX)",
   "brand.deckTemplate.contentGroup": "Content preset",
   "brand.deckTemplate.seedGroup": "Seed preset (paper physics)",
   "brand.deckTemplate.light": "Light",
@@ -35,26 +34,26 @@ export const enBrand = {
   "brand.deckTemplate.seedA": "Golden desk",
   "brand.deckTemplate.seedB": "Raking light",
   "brand.deckTemplate.seedC": "Archive",
-  "brand.deckTemplate.galleryLabel": "All 14 layouts — direct previews (click to stage)",
+  "brand.deckTemplate.galleryLabel": "All 14 layouts — click any preview to stage it",
   "brand.deckTemplate.speakerNotes": "Speaker notes",
   "brand.deckTemplate.seedPhysicsLabel": "Derived seed physics",
   "brand.deckTemplate.exportNote":
-    "PPTX follows the selected tier, content preset and seed: 14 native editable slides.",
+    "Exported PPTX uses the selected theme, content preset, and seed across 14 editable slides.",
   "brand.deckTemplate.printNote":
-    "Print / PDF is independent of screen tier: physical white paper, light ink, zero optical layers.",
+    "Print and PDF ignore the screen theme: white paper, light ink, and zero optical layers.",
   "brand.jumpTop": "Back to top",
   "brand.jumpBottom": "Jump to bottom",
   "brand.lightbox": "Open the photo in the lightbox",
   "brand.jumpNote":
-    "Floating jump buttons appear at the viewport corners once the page scrolls (the live pair sits top-right now).",
+    "Floating jump buttons appear at viewport corners after scrolling; a live pair sits at the top right now.",
   // actions
   "brand.wordmark": "ZJDesign",
   "brand.ghost": "ZJ",
   // deck player
-  "demo.brand.ogCard": "Fixed 1200×630 light-baseline OpenGraph share card canvas in the warm-paper voice.",
+  "demo.brand.ogCard": "Fixed 1200×630 OpenGraph share card on the warm-paper light baseline.",
   "demo.brand.markAria": "ZJBlog brand mark",
   "demo.brand.markNote": "blog — the single-stroke Z (the reference glyph)",
   // new component groups (forms / navigation / data / charts-ii / scenes / editor)
-  "demo.brand.familyMarkSet": "Five family marks (FamilyMark product) — identical to favicons/*.svg primitives",
-  "demo.brand.familyMarkVariants": "Sizes, hideDot and strokeWeight",
+  "demo.brand.familyMarkSet": "Five family product marks (FamilyMark product) — identical to favicons/*.svg geometry",
+  "demo.brand.familyMarkVariants": "Sizes, hideDot, and strokeWeight",
 } as const;

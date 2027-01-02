@@ -73,7 +73,10 @@ export function RunHeaderDemo() {
             </DemoRow>
             <DemoRow label={t("demo.run.aiStageStripLabel")}>
               <div className="space-y-3">
-                <PhaseStrip current={aiStage} segments={phaseSegmentsOf(aiStage, zjT)} state={state} />
+                <div className="rounded-panel border border-line bg-surface px-4 py-3">
+                  <PhaseStrip current={aiStage} segments={phaseSegmentsOf(aiStage, zjT)} state={state} />
+                </div>
+                <p className="text-xs text-ink-3">{t("demo.run.phaseStripCompareHint")}</p>
                 <Segmented
                   label={t("demo.run.aiStageStripLabel")}
                   onChange={(value) => setAiStage(value as AiSearchStage)}

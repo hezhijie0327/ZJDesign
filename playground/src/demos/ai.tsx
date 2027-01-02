@@ -4,7 +4,7 @@
 // fixtures (a scripted think → answer → settle stream for the live ones)
 // so the family AI vocabulary can be exercised without a backend.
 
-import { CallRow, Collapse, DebugPane, toast } from "@hezhijie0327/zjdesign";
+import { Button, CallRow, Collapse, DebugPane, Segmented, toast } from "@hezhijie0327/zjdesign";
 import {
   type AiDecision,
   AiRunFooter,
@@ -22,7 +22,6 @@ import {
   ReadMarkdown,
   ThinkPane,
 } from "@hezhijie0327/zjdesign/ai";
-import { OUTLINE_PILL } from "@hezhijie0327/zjdesign/styles";
 import { Globe, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -786,15 +785,15 @@ export function AiOverviewDemo() {
         <DemoCard>
           <DemoRow>
             <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-2 rounded-field bg-surface-2/50 px-2.5 py-1.5">
-              <button className={OUTLINE_PILL} onClick={simulate} type="button">
+              <Button onClick={simulate} size="xs" variant="outline">
                 {t("demo.ai.replay")}
-              </button>
-              <button className={OUTLINE_PILL} onClick={fail} type="button">
+              </Button>
+              <Button onClick={fail} size="xs" variant="outline">
                 {t("demo.ai.fail")}
-              </button>
-              <button className={OUTLINE_PILL} onClick={reset} type="button">
+              </Button>
+              <Button onClick={reset} size="xs" variant="outline">
                 {t("demo.ai.reset")}
-              </button>
+              </Button>
               <OverviewTrigger hasContent={true} onToggle={() => setOpen((v) => !v)} open={open} phase={phase} />
             </div>
             <Collapse open={open}>
@@ -848,19 +847,16 @@ export function AiRunFooterDemo() {
         <DemoCard>
           <DemoRow label={t("demo.ai.rowRunFooter")}>
             <div className="mb-3 flex flex-wrap gap-2">
-              {(Object.keys(FOOTER_VIEWS) as FooterVariant[]).map((key) => (
-                <button
-                  aria-pressed={variant === key}
-                  className={OUTLINE_PILL}
-                  key={key}
-                  onClick={() => {
-                    setVariant(key);
-                  }}
-                  type="button"
-                >
-                  {key}
-                </button>
-              ))}
+              <Segmented
+                label={t("demo.ai.rowRunFooter")}
+                onChange={setVariant}
+                options={(Object.keys(FOOTER_VIEWS) as FooterVariant[]).map((key) => ({
+                  value: key,
+                  label: key,
+                }))}
+                size="sm"
+                value={variant}
+              />
             </div>
             <div className="w-full max-w-full overflow-x-auto">
               <AiRunFooter finish={view.finish} haltReason={view.haltReason} model={view.model} usage={view.usage} />
@@ -914,9 +910,9 @@ export function ThinkScrollDemo() {
           </DemoRow>
           <DemoRow label={t("demo.ai.rowThinkLive")}>
             <div className="mb-2">
-              <button className={OUTLINE_PILL} onClick={stream} type="button">
+              <Button onClick={stream} size="xs" variant="outline">
                 {live ? t("demo.ai.streaming") : t("demo.ai.streamReasoning")}
-              </button>
+              </Button>
             </div>
             <ThinkPane active={live} text={liveText} />
           </DemoRow>
@@ -1023,26 +1019,26 @@ export function AiSourcesDemo() {
         <DemoCard>
           <DemoRow label={t("demo.ai.rowSources")}>
             <div className="mb-2 flex flex-wrap gap-2">
-              <button
-                className={OUTLINE_PILL}
+              <Button
                 onClick={() => {
                   setLocateN(2);
                   setExpanded(true);
                 }}
-                type="button"
+                size="xs"
+                variant="outline"
               >
                 {t("demo.ai.jumpCitation")}
-              </button>
-              <button
-                className={OUTLINE_PILL}
+              </Button>
+              <Button
                 onClick={() => {
                   setLocateN(null);
                   setExpanded(false);
                 }}
-                type="button"
+                size="xs"
+                variant="outline"
               >
                 {t("demo.ai.collapseRail")}
-              </button>
+              </Button>
             </div>
             <AiSearchSources
               cited={CITED_N}

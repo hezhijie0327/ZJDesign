@@ -1,6 +1,7 @@
 import {
   AuthorCard,
   BackLink,
+  BareLink,
   Button,
   CommandPalette,
   Hotkey,
@@ -322,17 +323,18 @@ export function SiteNavDemo() {
             collapseKey={active}
             items={links.map((item) => ({ ...item, active: item.href === active }))}
             linkComponent={({ href, className, ariaCurrent, onClick, children }) => (
-              <button
-                aria-current={ariaCurrent}
+              <BareLink
+                ariaCurrent={ariaCurrent}
                 className={className}
-                onClick={() => {
+                href={href}
+                onClick={(event) => {
+                  event.preventDefault();
                   onClick?.();
                   setActive(href);
                 }}
-                type="button"
               >
                 {children}
-              </button>
+              </BareLink>
             )}
             menuId="demo-site-nav"
           />

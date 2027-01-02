@@ -623,19 +623,19 @@ export function TagGraphShowcaseDemo() {
                 >
                   <span className="me-2 font-mono text-xs font-medium text-ink-3">{row.id}</span>
                   {row.tags.map((tag) => (
-                    <button
+                    <Button
                       className={cn(
                         CHIP_OUTLINE,
                         "h-6 px-2 text-control",
-                        tag === activeTag ? CHIP_OUTLINE_ACTIVE : CHIP_OUTLINE_IDLE,
+                        tag === lastHandover ? CHIP_OUTLINE_ACTIVE : CHIP_OUTLINE_IDLE,
                       )}
                       key={tag}
                       onClick={() => handOver(tag)}
                       title={t("demo.data.tagChipHandoverTitle")}
-                      type="button"
+                      variant="bare"
                     >
                       {tag}
-                    </button>
+                    </Button>
                   ))}
                 </li>
               ))}

@@ -72,6 +72,7 @@ export function VideoPlayerDemo() {
 export function MonitorFrameDemo() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [contentSheetOpen, setContentSheetOpen] = useState(false);
   const [overlayOn, setOverlayOn] = useState(false);
   const [dockKey, setDockKey] = useState("devices");
   const [sound, setSound] = useState(true);
@@ -165,6 +166,26 @@ export function MonitorFrameDemo() {
           <div className="p-4 text-sm text-ink-2">
             This sheet was opened with <code className="font-mono">title</code> — a sticky PanelHeader replaced the
             standalone close row.
+          </div>
+        </MobileSheet>
+        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line/70 pt-4">
+          <Button variant="outline" onClick={() => setContentSheetOpen(true)}>
+            Open content sheet
+          </Button>
+          <span className="text-xs text-ink-3">
+            variant=&quot;content&quot; · paper reading sheet (vs default menu glass)
+          </span>
+        </div>
+        <MobileSheet
+          label="Reading sheet"
+          onClose={() => setContentSheetOpen(false)}
+          open={contentSheetOpen}
+          title="Reading sheet"
+          variant="content"
+        >
+          <div className="p-4 text-sm text-ink-2">
+            Paper reading surface (<code className="font-mono">variant=&quot;content&quot;</code>) for prose rather than
+            menu rows.
           </div>
         </MobileSheet>
       </DemoCard>

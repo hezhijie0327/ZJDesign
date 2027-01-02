@@ -1,23 +1,25 @@
 // Domain wordbook module: paper. Composed in en.ts — do not edit generated counts by hand; add keys here.
 export const enPaper = {
-  "demo.paper.tape": "Seeded physics tape — deterministic rotation per seed, three corners.",
-  "demo.paper.strip": "Torn-edge strip button via the --strip variable.",
+  "demo.paper.tape":
+    "Seeded physics tape — deterministic offset and ±4°–7° rotation per seed, at start, end, or center placement.",
+  "demo.paper.strip": "Torn-edge strip (marker-strip): irregular polygon clip-path cut with a -0.5deg hand-torn tilt.",
   "demo.paper.materials":
-    "The three materials (DESIGN.md §10): paper carries content, glass floats chrome, ink stamps actions.",
+    "The three materials (DESIGN.md §10): paper carries content, glass floats above it as chrome, and ink stamps actions.",
   "paper.materialsNote":
-    "A control is never paper; content is never glass. The torn edge belongs to what stays on the desk, not to what moves when pressed.",
-  "paper.materialPaper": "A note stays put",
+    "Content belongs on paper and floating controls on glass. Torn edges belong to stationary sheets, not to controls that move when pressed.",
+  "paper.materialPaper": "Paper carries content",
   "paper.materialGlass": "Chrome floats above",
   "paper.materialInk": "Press me",
-  "demo.paper.note": "Torn-edge PaperSheet workbench — static tilt/support torque, matte rules and blank stock.",
-  "demo.paper.noteGroupPaper": "Paper & rules",
-  "demo.paper.noteGroupTape": "Tape support",
+  "demo.paper.note":
+    "Torn-edge PaperSheet workbench — static tilt, ruled lines, blank cotton finish, and tape placement.",
+  "demo.paper.noteGroupPaper": "Paper surface & rules",
+  "demo.paper.noteGroupTape": "Tape & seed",
   "demo.paper.noteGroupContent": "Note content",
   "demo.paper.noteTiltField": "Tilt",
   "demo.paper.noteTiltHint":
-    "auto torque applies only to one corner tape; center, pairs and bare sheets stay straight.",
+    "With tilt='auto', cardTilt(seed) tilts only a single non-center tape by -0.35° or +0.45°; center, paired, and zero tapes stay at 0°.",
   "demo.paper.noteRuledField": "Ruled lines",
-  "demo.paper.noteRuledHint": "Blank cotton disables ruled lines.",
+  "demo.paper.noteRuledHint": "Blank finish (blank) disables and hides ruled lines.",
   "demo.paper.noteBlankField": "Blank finish",
   "demo.paper.noteListField": "Divided list",
   "demo.paper.noteTapeField": "Tape preset",
@@ -32,26 +34,29 @@ export const enPaper = {
   "demo.paper.noteMetaField": "Meta line",
   "demo.paper.notePresetAuto": "Corner slip",
   "demo.paper.notePresetRuled": "Ruled list",
-  "demo.paper.notePresetBlank": "Blank center",
-  "demo.paper.noteGalleryTitle": "Support torque under tilt='auto'",
-  "demo.paper.photoFrame": "Instant-photo frame with the caption mat.",
+  "demo.paper.notePresetBlank": "Blank top-center",
+  "demo.paper.noteGalleryTitle": "Tilt response under tilt='auto'",
+  "demo.paper.photoFrame":
+    "Instant-photo mat on cotton paper with a hairline border, φ image slot, and a thick 1.75rem bottom margin.",
   "demo.paper.ghost": "Hollow stroked watermark text (aria-hidden).",
-  "demo.paper.marker": "Marker-pen highlight behind a headline keyword.",
+  "demo.paper.marker":
+    "Marker-style highlight using a torn-strip bar anchored to the em-box bottom, never slicing across glyphs.",
   "demo.paper.film": "Film sprocket numerals — storyboard indices.",
   "demo.paper.postmark": "Round postmark stamp — dashed outer ring, solid inner ring.",
-  "demo.paper.noteSheet": "The note sheet: torn-edge ground, corner tapes and the note rows.",
-  "demo.paper.tapePhysics": "Tape physics across seeds — the djb2 readout proves the determinism.",
+  "demo.paper.noteSheet": "Torn-edge PaperSheet notes with sibling Tape and NoteRow rows.",
+  "demo.paper.tapePhysics":
+    "Tape physics across five seeds — djb2-derived offsets and angles stay identical on every render.",
   "paper.goldStrip": "Gold strip",
   "paper.noteTitle": "Paper note with seeded tape",
   "paper.noteMeta": "deterministic ±4..7° rotation",
 
   // overlay & feedback
-  "demo.paper.markerText": "marker-pen highlight",
-  "demo.paper.markerAfter": ", torn gold strip behind the keyword.",
+  "demo.paper.markerText": "Torn-strip highlight",
+  "demo.paper.markerAfter": " — the bar sits at the bottom of the em box and never covers the letters.",
   "demo.paper.bareNoteBody":
-    "The rotation rides the outer layer — the torn-edge clip-path clips its children, so the tape stays whole.",
+    "Tilt applies to the outer wrapper, while tape renders as a sibling outside the clipped paper-note face — so clip-path never cuts it.",
   "demo.paper.tapePhysicsNote":
-    "Pure djb2 of the seed: same seed, same tape. Placement is stable across re-renders and SSR — never random, never jittering.",
+    "Pure djb2 of the seed sets top offset (-6 to -9px) and rotation (±4°–7°): same seed, same placement. Stable across re-renders and SSR, with no randomness or jitter.",
 
   // print
 } as const;

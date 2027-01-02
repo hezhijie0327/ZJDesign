@@ -1671,7 +1671,7 @@ export const followUpDocData: DemoDocData = {
         noteKey: "demo.docsA.fuVarList",
       },
       {
-        label: "title & icon (list only)",
+        label: "title & icon",
         noteKey: "demo.docsA.fuVarTitle",
       },
     ],
@@ -2056,11 +2056,11 @@ export const downloadButtonDocData: DemoDocData = {
         noteKey: "demo.docsA.dlMatOutline",
       },
       {
-        label: "CHIP_SOLID",
+        label: "SOLID_STAMP (compact)",
         noteKey: "demo.docsA.dlMatSolid",
       },
     ],
-    fragments: ["BTN_OUTLINE", "BTN_PRIMARY", "CHIP_SOLID"],
+    fragments: ["BTN_OUTLINE", "BTN_PRIMARY"],
     fragmentsNoteKey: "demo.docsA.dlMatNote",
   },
   related: [

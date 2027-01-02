@@ -1,5 +1,6 @@
 import {
   AgendaCard,
+  Button,
   EventCard,
   GuideCard,
   ProfileCard,
@@ -8,6 +9,7 @@ import {
   WeatherCard,
 } from "@hezhijie0327/zjdesign";
 import { CloudSun, Droplets, Sun, Wind } from "lucide-react";
+import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoDoc } from "../workbench/DemoDoc.tsx";
 import {
@@ -54,17 +56,15 @@ export function EventCardDemo() {
 
 export function ProfileCardDemo() {
   const { t } = useT();
+  const [following, setFollowing] = useState(false);
   const playground = (
     <DemoCard>
       <div className="max-w-sm">
         <ProfileCard
           actions={
-            <button
-              className="rounded-full bg-accent-strong px-4 py-2 text-[13px] font-medium text-accent-contrast"
-              type="button"
-            >
+            <Button aria-pressed={following} onClick={() => setFollowing((v) => !v)} size="sm" variant="primary">
               {t("demo.scenes.profileFollow")}
-            </button>
+            </Button>
           }
           bio={t("demo.scenes.profileBio")}
           headline={t("demo.scenes.profileHeadline")}

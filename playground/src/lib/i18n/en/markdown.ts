@@ -1,26 +1,29 @@
 // Domain wordbook module: markdown. Composed in en.ts — do not edit generated counts by hand; add keys here.
 export const enMarkdown = {
-  "demo.markdown.markdown": "The renderer on a short mixed document; each syntax family gets its own page below.",
+  "demo.markdown.markdown": "Markdown renderer on a short mixed document; each syntax family has its own page below.",
   "demo.markdown.markdownNote":
-    "Syntax pages: inline, headings, lists, tables, code, callout, details, math, mermaid, images — plus the full document under Reader.",
-  "demo.markdown.inline": "Emphasis, CJK tight emphasis, inline code, HTML subset.",
+    "Syntax pages: inline, headings, lists, tables, code, callouts, details, math, Mermaid and images, plus the full document in Reader.",
+  "demo.markdown.inline": "Emphasis, CJK tight emphasis, inline code and HTML subset.",
   "demo.markdown.headings": "Level hierarchy, anchors and TOC depth, breaks and escapes.",
-  "demo.markdown.lists": "Quotes (nested), ordered/unordered/task lists, links.",
-  "demo.markdown.tables": "GFM tables, raw-HTML colspan, hr, emoji shortcodes, definition lists.",
+  "demo.markdown.lists": "Quotes (nested), ordered/unordered/task lists and links.",
+  "demo.markdown.tables": "GFM tables, raw HTML colspan, horizontal rules, emoji shortcodes and definition lists.",
   "demo.markdown.code": "Shiki dual-theme code cards with copy, the language whitelist, plain fallback.",
   "demo.markdown.callout": "All ten color types, custom titles, fold marker, nesting.",
-  "demo.markdown.details": "Native details (blank line matters) and footnotes.",
+  "demo.markdown.details": "Native details blocks (blank-line spacing matters) and footnotes.",
   "demo.markdown.math": "Inline $…$, block $$…$$ and the math fence (lazy KaTeX).",
   "demo.markdown.mermaid":
-    "Every registered v12 diagram type, verbatim from the contract document (viewport-lazy, theme-following).",
+    "Every registered Mermaid v12 diagram type from the spec document, viewport-lazy and theme-following.",
   "demo.markdown.appFences":
     "geojson / topojson / stl / plantuml fences — app-side runners; the package renders them as code blocks.",
-  "demo.markdown.images": "Local images bound to the zoomable lightbox — Markdown imgs benefit automatically.",
-  "demo.markdown.streamdown": "Streaming markdown: partial fences/links stay hidden until complete.",
-  "demo.markdown.editor": "Write/preview editor with autogrow.",
-  "demo.markdown.deckDemo": "Deck demo (the ZJBlog marp-deck-demo article) — the full player, paged and stacked.",
-  "demo.markdown.reader": "The full-syntax document (markdown-demo.md) through the family reading view.",
-  "demo.markdown.toc": "extractToc over the demo document, depth 2.",
+  "demo.markdown.images": "Markdown lightbox prop binds body images to the zoomable lightbox viewer.",
+  "demo.markdown.streamdown":
+    "StreamingMarkdown preset with emphasis normalization always on: open code fences stream visibly and partial links keep their label text.",
+  "demo.markdown.editor":
+    "TipTapEditor in default Markdown mode, plus a composer-shaped form with Enter-to-send and a sent-message log.",
+  "demo.markdown.deckDemo":
+    "Deck demo (ZJBlog marp-deck-demo article) — full DeckViewer player in paged and stacked modes.",
+  "demo.markdown.reader": "The full-syntax document (markdown-demo.md) rendered in the family Reader view.",
+  "demo.markdown.toc": "extractToc over the demo document (maxDepth 2).",
   "markdown.toc": '"On this page"',
   // brand
   "deck.exitFullscreen": "Exit fullscreen",
@@ -34,21 +37,21 @@ export const enMarkdown = {
   "deck.slideN": "Slide {n} of {m}",
   // usage footer
   "demo.markdown.prose":
-    "Build-time HTML renderer with delegated copy-code, lightbox gallery, mermaid/stl/deck islands, and failed-image fallback.",
+    "Renders build-time HTML with delegated code copy, lightbox gallery, Mermaid/STL/deck islands and failed-image fallback.",
   "demo.markdown.streamButton": "▶ stream",
   "demo.markdown.appFencesNote":
-    "geojson / topojson project to inline SVG (the world-atlas 110m basemap ships with the package), stl renders through the optional three.js peer, plantuml rides the public rendering service — the same maps the ZJBlog build pipeline serves, now at runtime.",
+    "App-side runners: geojson/topojson render to inline SVG on a bundled world-atlas 110m basemap, stl uses the three.js peer, plantuml calls the public server.",
   "demo.markdown.tocNote": "extractToc(source, maxDepth) — the same slugger rules the renderer uses.",
-  "demo.markdown.tocCollapseNote": "The collapse variant: the small-screen disclosure a host places above the body.",
+  "demo.markdown.tocCollapseNote": "Collapse variant: small-screen disclosure that the host places above the body.",
   "demo.markdown.editorLabel": "Demo editor",
   "demo.markdown.editorPlaceholder": "Write markdown…",
-  "demo.markdown.composerRow": "composer shape (autoGrow + Enter-to-send, Shift+Enter newline)",
+  "demo.markdown.composerRow": "Composer shape (auto height up to maxHeight, Enter sends, Shift+Enter newline)",
   "demo.markdown.askLabel": "Ask the demo",
   "demo.markdown.askPlaceholder": "Ask… (Enter sends, Shift+Enter breaks)",
   "demo.markdown.send": "send",
   // media
-  "demo.editor.tiptapDesc": "The realtime markdown surface — syntax converts in place; value stays markdown.",
-  "demo.editor.tiptapPh": "Write markdown; watch it lift…",
+  "demo.editor.tiptapDesc": "Live Markdown editing surface: syntax converts in place while the value stays Markdown.",
+  "demo.editor.tiptapPh": "Write Markdown and watch it render…",
   "demo.editor.exported": "Editor output",
   "editor.codeLanguage": "Code language",
   "demo.editor.langSelect": "CodeLanguageSelect (the fence-language picker)",
@@ -59,7 +62,7 @@ export const enMarkdown = {
   "demo.editor.addPerson": "Add",
   "demo.editor.customCardLabel": "Custom useEditor surface + TipTap chrome parts",
   "demo.editor.customNote":
-    "Built directly with useEditor, StarterKit and MentionMenu.configure({ people }), then dressed with TipTapToolbar, TipTapMentionMenu and TipTapBubbleMenu from /editor.",
+    "Built with useEditor, StarterKit and MentionMenu.configure({ people }), plus TipTapToolbar, TipTapMentionMenu and TipTapBubbleMenu.",
   "demo.editor.fullCardLabel": "Full TipTapEditor specimen (toolbar, SlashMenu, MentionMenu, BubbleMenu)",
   "demo.editor.fullLabel": "Full TipTapEditor specimen",
   "demo.editor.fullPlaceholder": "Type markdown, press / for blocks or @ for people...",
@@ -74,16 +77,16 @@ export const enMarkdown = {
   "demo.editor.markdownOutput": "Controlled markdown value (value / onChange)",
   "demo.editor.peopleCardLabel": "MentionMenu extension options (people directory)",
   "demo.editor.peopleNote":
-    "Removing or adding a Tag updates MentionMenu.configure({ people }): the custom useEditor surface rebuilds on the people dependency and the TipTapEditor specimen remounts with the new list.",
+    "Adding or removing a Tag updates MentionMenu.configure({ people }): the custom surface rebuilds on people, and TipTapEditor remounts with the new list.",
   "demo.editor.personInputLabel": "New person name",
   "demo.editor.personInputPlaceholder": "Add a person, e.g. Linus Torvalds",
   "demo.editor.resetPeople": "Reset list",
   "demo.editor.textOutput": "Plain text (editor.getText())",
   "demo.markdown.codeCardLabel": "CodeCard (Shiki whitelist and plain fallback)",
-  "demo.markdown.codePlainCaption": 'lang="cobol" (outside whitelist - plain)',
+  "demo.markdown.codePlainCaption": 'lang="cobol" (outside whitelist, plain text)',
   "demo.markdown.codePyCaption": 'lang="python"',
   "demo.markdown.codeTsCaption": 'lang="ts"',
-  "demo.markdown.compareEngineLabel": "StreamingMarkdown vs Streamdown (both run the anti-stutter reveal engine)",
+  "demo.markdown.compareEngineLabel": "StreamingMarkdown vs Streamdown — both share the anti-stutter reveal engine",
   "demo.markdown.fenceClosed": "Closed / prose tail",
   "demo.markdown.fenceOpen": "Open code fence",
   "demo.markdown.geoLabel": "GeoBlock (GeoJSON projection on world-atlas basemap and pure vector mode)",
@@ -93,7 +96,7 @@ export const enMarkdown = {
   "demo.markdown.highlightLabel": "Shiki highlight",
   "demo.markdown.labControlsLabel": "Bursty producer controls",
   "demo.markdown.labNote":
-    "The producer emits irregular bursts every 24ms. Watch the open TypeScript fence appear immediately in its final shell, then gain Shiki colors once closed. Settle flushes the full document verbatim.",
+    "Emits irregular bursts every 24 ms. Open fences render in their final CodeCard shell without highlight, then highlight once on close. Settle flushes the full text.",
   "demo.markdown.mermaidFlowLabel": "Flowchart: stream block decision",
   "demo.markdown.mermaidLabel": "MermaidBlock (lazy-loaded diagrams)",
   "demo.markdown.mermaidLightboxLabel": "Figure lightbox (click rendered charts to zoom)",
@@ -102,7 +105,7 @@ export const enMarkdown = {
   "demo.markdown.plantUmlRowLabel": "PlantUmlBlock (external rendering service)",
   "demo.markdown.plantumlLabel": "PlantUML report rendering sequence",
   "demo.markdown.plantumlNetworkNote":
-    "PlantUML diagrams load as an image from the public PlantUML server, so network access to that service is required. If the request fails, the raw @startuml source is shown instead.",
+    "PlantUML diagrams load as images from the public PlantUML server (network access required). On failure, the raw @startuml source is shown.",
   "demo.markdown.play": "Play",
   "demo.markdown.presetBalanced": "Balanced",
   "demo.markdown.presetLabel": "Smoothing preset",
@@ -111,7 +114,7 @@ export const enMarkdown = {
   "demo.markdown.progressLabel": "Stream progress",
   "demo.markdown.rawBlocksLabel": "StreamingBlocks (presentational blocks over raw prefix, no reveal buffer)",
   "demo.markdown.rawBlocksNote":
-    "StreamingBlocks receives the raw wire prefix directly with no useStreamReveal pacing layer - use it when an upstream hook already smooths the text (as MarkdownAnswer does).",
+    "StreamingBlocks renders the raw stream prefix directly with no useStreamReveal pacing. Use it when an upstream hook already smooths text, as MarkdownAnswer does.",
   "demo.markdown.reducedMotionBadge": "Reduced motion: Play renders verbatim",
   "demo.markdown.reset": "Reset",
   "demo.markdown.settleNow": "Settle now",

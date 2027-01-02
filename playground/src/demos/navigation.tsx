@@ -1,6 +1,8 @@
 import {
   Anchor,
+  BareLink,
   Breadcrumb,
+  Button,
   ContextMenu,
   Hotkey,
   HotkeyInput,
@@ -9,7 +11,7 @@ import {
   Steps,
   Tree,
 } from "@hezhijie0327/zjdesign";
-import { FileText, Home, Settings, User } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FileText, Home, Settings, User } from "lucide-react";
 import { useState } from "react";
 import { useT } from "../lib/i18n.tsx";
 import { DemoDoc } from "../workbench/DemoDoc.tsx";
@@ -83,7 +85,14 @@ export function PaginationDemo() {
 
 export function StepsDemo() {
   const [current, setCurrent] = useState(1);
+  const [horizontalCurrent, setHorizontalCurrent] = useState(1);
+  const [compactCurrent, setCompactCurrent] = useState(1);
   const { t } = useT();
+  const items = [
+    { description: t("demo.nav.step1Desc"), title: t("demo.nav.step1") },
+    { description: t("demo.nav.step2Desc"), title: t("demo.nav.step2") },
+    { description: t("demo.nav.step3Desc"), title: t("demo.nav.step3") },
+  ];
   return (
     <DemoDoc
       data={stepsDocData}
@@ -91,21 +100,62 @@ export function StepsDemo() {
       playground={
         <DemoCard>
           <div className="space-y-5">
-            <Steps
-              current={current}
-              items={[
-                { description: t("demo.nav.step1Desc"), title: t("demo.nav.step1") },
-                { description: t("demo.nav.step2Desc"), title: t("demo.nav.step2") },
-                { description: t("demo.nav.step3Desc"), title: t("demo.nav.step3") },
-              ]}
-            />
-            <button
-              className="text-[13px] text-accent underline"
-              onClick={() => setCurrent((c) => (c + 1) % 3)}
-              type="button"
-            >
-              {t("demo.nav.stepAdvance")}
-            </button>
+            <DemoRow label={t("demo.nav.stepVerticalLabel")}>
+              <div className="space-y-4">
+                <Steps current={current} items={items} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button onClick={() => setCurrent((c) => (c + 1) % items.length)} size="sm" variant="outline">
+                    {t("demo.nav.stepAdvanceAction")}
+                    <ArrowRight aria-hidden="true" className="size-3.5" />
+                  </Button>
+                  <Button onClick={() => setCurrent(0)} size="sm" variant="ghost">
+                    {t("demo.nav.stepReset")}
+                  </Button>
+                </div>
+              </div>
+            </DemoRow>
+            <DemoRow label={t("demo.nav.stepHorizontalLabel")}>
+              <div className="space-y-4">
+                <Steps current={horizontalCurrent} items={items} orientation="horizontal" />
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    onClick={() => setHorizontalCurrent((c) => (c + 1) % items.length)}
+                    size="sm"
+                    variant="outline"
+                  >
+                    {t("demo.nav.stepAdvanceAction")}
+                    <ArrowRight aria-hidden="true" className="size-3.5" />
+                  </Button>
+                  <Button onClick={() => setHorizontalCurrent(0)} size="sm" variant="ghost">
+                    {t("demo.nav.stepReset")}
+                  </Button>
+                </div>
+              </div>
+            </DemoRow>
+            <DemoRow label={t("demo.nav.stepCompactLabel")}>
+              <div className="space-y-4">
+                <Steps current={compactCurrent} items={items} size="sm" />
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button onClick={() => setCompactCurrent((c) => (c + 1) % items.length)} size="sm" variant="outline">
+                    {t("demo.nav.stepAdvanceAction")}
+                    <ArrowRight aria-hidden="true" className="size-3.5" />
+                  </Button>
+                  <Button onClick={() => setCompactCurrent(0)} size="sm" variant="ghost">
+                    {t("demo.nav.stepReset")}
+                  </Button>
+                </div>
+              </div>
+            </DemoRow>
+            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-ink-3">
+              <span>{t("demo.nav.stepPhaseStripHint")}</span>
+              <BareLink
+                className="inline-flex items-center gap-0.5 font-medium text-accent underline decoration-line underline-offset-2 transition-colors hover:decoration-accent"
+                href="#/ai/run-header"
+              >
+                {t("demo.nav.stepPhaseStripLink")}
+                <ArrowUpRight aria-hidden="true" className="size-3.5" />
+              </BareLink>
+            </p>
           </div>
         </DemoCard>
       }
