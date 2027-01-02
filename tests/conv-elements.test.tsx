@@ -419,6 +419,15 @@ describe("DatePicker / TimePicker / ColorPicker convergence", () => {
     expect(wBtn).toBeTruthy();
     expect(wBtn?.className).toContain("text-control");
     expect(wBtn?.className).not.toContain("text-micro");
+    // W header shares exact h-6 w-8 grid box with weekday headers; week cells share
+    // day cells' font face (no font-mono override), size-8 box and text-control size.
+    expect(wHeader.className).toContain("h-6");
+    expect(wHeader.className).toContain("w-8");
+    const weekdayHeader = (wHeader.parentElement as HTMLElement).querySelectorAll(":scope > span")[1] as HTMLElement;
+    expect(weekdayHeader.className).toContain("h-6");
+    expect(weekdayHeader.className).toContain("w-8");
+    expect(weekdayHeader.className).toContain("place-items-center");
+    expect(wBtn?.className).not.toContain("font-mono");
   });
 
   it("TimePicker options use roving tabindex (selected or first focusable stop)", () => {

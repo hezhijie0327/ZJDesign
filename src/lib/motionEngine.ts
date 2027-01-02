@@ -196,20 +196,25 @@ export function animateNumber(opts: {
  *  live, and `stop()` pauses the anime instance so idle periods cost zero frames.
  *  `dtMs` passed to `onTick` is engine elapsed time already scaled by playback rate. */
 export function createEngineTicker(onTick: (dtMs: number) => void): MotionTicker {
-  let lastTime = 0;
+  const nowMs = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+  let lastWall = 0;
   let running = false;
   const proxy = { t: 0 };
+  // anime.js drives every tick; dtMs uses real monotonic wall elapsed time (scaled by
+  // anim.speed) rather than anime's per-frame clamped currentTime so starved frames on
+  // slow devices / background returns never strand stream reveal or typewriter buffers.
   const anim: JSAnimation = animate(proxy, {
     t: 1,
     duration: 86_400_000,
     ease: "linear",
     autoplay: false,
     playbackRate: motionSpeedFactor(),
-    onUpdate: (self) => {
+    onUpdate: () => {
       if (!running) return;
-      const now = self.currentTime;
-      const dt = Math.max(0, now - lastTime);
-      lastTime = now;
+      const now = nowMs();
+      const wallDt = lastWall > 0 ? Math.max(0, Math.min(1000, now - lastWall)) : 0;
+      lastWall = now;
+      const dt = wallDt * anim.speed;
       if (dt > 0) onTick(dt);
     },
   });
@@ -229,7 +234,7 @@ export function createEngineTicker(onTick: (dtMs: number) => void): MotionTicker
     start: () => {
       if (running || !isMotionAllowedNow()) return;
       running = true;
-      lastTime = anim.currentTime;
+      lastWall = nowMs();
       anim.speed = motionSpeedFactor();
       anim.play();
     },

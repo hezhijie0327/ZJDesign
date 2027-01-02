@@ -237,7 +237,9 @@ export function DatePicker({
   };
 
   /** The W gutter cell for a row (its own column — never replaces a date
-   *  slot): quiet mono digits, no box. */
+   *  slot): same `size-8` box, `text-control` size and font face as `dayCell`
+   *  (`tabular-nums` alignment, muted `text-ink-3` color), so week numbers and
+   *  day digits share one exact baseline. */
   const weekCell = (rowDays: Date[], fallback: Date, keyBase: string) => {
     const sunday: Date = rowDays[0] ?? fallback;
     const saturday: Date = rowDays[rowDays.length - 1] ?? fallback;
@@ -246,7 +248,7 @@ export function DatePicker({
         variant="bare"
         aria-label={`${t("datepicker.isoWeek")} ${isoWeek(sunday)}`}
         className={cn(
-          "mx-auto grid size-8 place-items-center font-mono text-control transition-colors",
+          "mx-auto grid size-8 place-items-center text-control tabular-nums transition-colors",
           weekHoldsSelection(sunday, saturday) ? "text-accent" : "text-ink-3 hover:text-accent",
         )}
         key={`w-${keyBase}`}
@@ -327,7 +329,10 @@ export function DatePicker({
             ) : null}
             {narrowWeekdays.map((w, i) => (
               <span
-                className={cn("font-mono text-chip text-ink-3", (i === 0 || i === 6) && "text-warning")}
+                className={cn(
+                  "mx-auto grid h-6 w-8 place-items-center font-mono text-chip text-ink-3",
+                  (i === 0 || i === 6) && "text-warning",
+                )}
                 key={`${w}${i}`}
               >
                 {w}

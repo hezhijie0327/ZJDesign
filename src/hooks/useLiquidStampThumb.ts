@@ -186,7 +186,19 @@ export function useLiquidStampThumb({
       thumb.style.opacity = "1";
       writeFrame();
 
+      let done = false;
+      let landTimer: ReturnType<typeof setTimeout> | undefined;
+      const clearLandTimer = () => {
+        if (landTimer !== undefined) {
+          clearTimeout(landTimer);
+          landTimer = undefined;
+        }
+      };
       const finish = () => {
+        if (done) return;
+        done = true;
+        clearLandTimer();
+        anim.cancel();
         untrack();
         if (flightCancelRef.current === cancelThis) flightCancelRef.current = null;
         writeStatic(box);
@@ -203,10 +215,16 @@ export function useLiquidStampThumb({
       });
       const untrack = registerTweenFlight(anim);
       const cancelThis = () => {
+        if (done) return;
+        done = true;
+        clearLandTimer();
         untrack();
         anim.revert(false);
       };
       flightCancelRef.current = cancelThis;
+      // One-shot wall-clock landing guarantee (never an interval): a starved rAF /
+      // occluded tab still lands exact target and clears inline transform on time.
+      landTimer = setTimeout(finish, PHYS_DUR_MS / Math.max(motionSpeedFactor(), 0.05) + 120);
     };
 
     sync(true);

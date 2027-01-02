@@ -54,6 +54,6 @@ export default defineConfig({
     testTimeout: 15_000,
     // 183 isolate workers starve the real-tsc harness spawns of CPU (they
     // blow past their 60s budgets under full-suite load). Cap the pool.
-    maxWorkers: 8,
+    maxWorkers: process.env.CI ? 4 : 8,
   },
 });
