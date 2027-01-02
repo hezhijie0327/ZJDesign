@@ -83,3 +83,21 @@ if (typeof Element !== "undefined" && typeof Element.prototype.scrollTo !== "fun
 // jsdom's window.scrollTo is a stub that logs "Not implemented: Window's scrollTo()"
 // to the virtual console — replace it with a quiet no-op.
 window.scrollTo = () => {};
+
+// jsdom's native rAF passes `now - windowInitialized` (window-relative timestamp) while
+// anime.js and global `performance.now()` read the process clock. After a cold `wake()`,
+// anime sets `_lastTickTime` from `performance.now()` and compares window-relative rAF
+// timestamps against it, returning `NONE` (skipping frames) for `windowInitialized` ms —
+// so tickers fire once and then stall (e.g. jsdom init + heavy imports > 1s on CI).
+// Align rAF callback timestamps to the process `performance.now()` clock like browsers.
+const alignedRaf = (callback: FrameRequestCallback): number => {
+  const id = setTimeout(() => callback(performance.now()), 1000 / 60);
+  return id as unknown as number;
+};
+const alignedCancelRaf = (id: number): void => {
+  clearTimeout(id as unknown as ReturnType<typeof setTimeout>);
+};
+window.requestAnimationFrame = alignedRaf;
+window.cancelAnimationFrame = alignedCancelRaf;
+globalThis.requestAnimationFrame = alignedRaf;
+globalThis.cancelAnimationFrame = alignedCancelRaf;
