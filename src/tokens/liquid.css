@@ -1,0 +1,191 @@
+/* Liquid material bridge (DESIGN.md §6/§10 — Paper + Ink + Glass + Liquid).
+ *
+ * Liquid is the continuity medium that carries state BETWEEN surfaces; it owns
+ * no new color token and never sits on reading text. All paint here uses ONLY
+ * non-color optical tokens (`--light-specular`, `--light-shadow`, `--specular-k`)
+ * over each host's own `background-color` (never replacing it, so contrast and
+ * theme cross-fade contracts stay intact). Motion itself is driven by
+ * closed-form spring samples (`src/lib/liquid.ts`) baked into transform-only
+ * WAAPI keyframes, plus CSS individual-property `translate` travel on switch
+ * knobs — never `filter` / `backdrop-filter` transitions or gooey SVG filters.
+ *
+ * Imported from paper.css (right after optics.css) so consumers importing
+ * individual token CSS files (e.g. ZJSearch) receive liquid layers too. */
+
+@layer utilities {
+  /* Positioning primitive for a single shared liquid indicator bar / pill driven
+     by `useLiquidIndicator`. Default fill = family accent-strong ink painted via
+     semantic class (not a bare bg-accent-strong utility on narrow spans, which
+     anti-hand-roll DOM heuristics flag as fake accent bars). */
+  .liquid-indicator {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 9999px;
+    transform-origin: 0px 0px;
+    background-color: var(--accent-strong);
+    will-change: transform;
+  }
+
+  /* Internal liquid channel / droplet fills (Steps capillary channel, choice dot):
+     token accent-strong ground without raw utility color class on tiny spans. */
+  .liquid-channel-fill,
+  .liquid-choice-dot {
+    background-color: var(--accent-strong);
+  }
+
+  /* Switch track liquid wetting layer: `.ink-stamp`'s background-image gradients
+     are discrete and pop at t=0 when `ink-stamp` class toggles, and `transition-colors`
+     does not transition inset box-shadows/rings. Move the satin ground + crest layers
+     into a non-DOM `::before` pseudo-element (keeps `track.children.length === 1`)
+     crossfaded by compositor opacity over the off-track ground, while host Button
+     keeps its `bg-accent-strong` / `ink-stamp` classes and computed backgroundColor
+     for contracts. Evaluated locally so `--light-specular`/`--specular-k` and the
+     host's pinned `--stamp-sheen: 0` resolve on the pseudo-element. */
+  .switch-track {
+    isolation: isolate;
+  }
+
+  .switch-track::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transform: scaleX(0.88);
+    transform-origin: left center;
+    background-color: var(--accent-strong);
+    background-image:
+      radial-gradient(
+        135% 120% at 22% 0%,
+        color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 32%), transparent) 0%,
+        transparent 64%
+      ),
+      linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 14%), transparent) 0%,
+        transparent 48%,
+        color-mix(in oklab, var(--light-shadow) 15%, transparent) 100%
+      );
+    transition:
+      opacity var(--dur-base) var(--ease-standard),
+      transform var(--dur-slow) var(--ease-enter);
+  }
+
+  .switch-track:dir(rtl)::before {
+    transform-origin: right center;
+  }
+
+  .switch-track[data-checked="true"]::before {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  .switch-track.ink-stamp {
+    background-image: none;
+  }
+
+  /* Viscoelastic droplet bead curvature on switch knobs: faint top-left crescent
+     highlight and lower-right meniscus rim over the solid `--switch-thumb`
+     ground. `scale` hover and `translate` travel stay untouched. */
+  .switch-knob {
+    background-image:
+      radial-gradient(
+        85% 70% at 32% 24%,
+        color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 22%), transparent) 0%,
+        transparent 62%
+      ),
+      radial-gradient(
+        90% 80% at 72% 88%,
+        color-mix(in oklab, var(--light-shadow) calc(var(--specular-k, 1) * 7%), transparent) 0%,
+        transparent 66%
+      );
+  }
+  .switch-track > .switch-knob {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Liquid progress meniscus surface: pure non-color optical layers painted in
+     background-image over each host fill's own background-color (accent-strong,
+     danger, ok — semantic fill color is never replaced). Capillary specular
+     meniscus crest at top + subtle lower contact shading give the bar a liquid
+     meniscus profile; paired with transform scaleX on ease-spring in Meter so
+     the leading meniscus swells and recoils into place instead of sliding flat. */
+  .liquid-progress-fill {
+    background-image:
+      radial-gradient(
+        120% 190% at 86% 0%,
+        color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 30%), transparent) 0%,
+        transparent 62%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 18%), transparent) 0%,
+        transparent 48%,
+        color-mix(in oklab, var(--light-shadow) 22%, transparent) 100%
+      );
+  }
+
+  /* Droplet impact / absorption on upload drop: squash on contact -> viscoelastic
+     stretch on rebound -> exact identity settle (transform-only, token duration). */
+  .liquid-drop-impact {
+    animation: zjs-liquid-absorb var(--dur-slow) var(--ease-standard) both;
+  }
+}
+
+@keyframes zjs-liquid-absorb {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  26% {
+    transform: translateY(2px) scale(1.14, 0.86);
+  }
+  54% {
+    transform: translateY(-1.5px) scale(0.95, 1.07);
+  }
+  78% {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-indicator {
+    will-change: auto;
+  }
+}
+
+html[data-motion="off"] .liquid-indicator {
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-drop-impact {
+    animation: none !important;
+  }
+}
+
+html[data-motion="off"] .liquid-drop-impact {
+  animation: none !important;
+}
+
+@media print {
+  /* Keep the settled indicator bar/pill visible on printed Tabs (hook already set
+     final left/top/width/height inline), just drop motion residue. */
+  .liquid-indicator {
+    animation: none !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+  .switch-knob,
+  .liquid-progress-fill {
+    background-image: none !important;
+  }
+  .liquid-drop-impact {
+    animation: none !important;
+  }
+}

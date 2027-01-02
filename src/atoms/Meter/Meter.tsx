@@ -17,9 +17,11 @@ export interface MeterProps {
   role?: "progressbar" | "meter";
 }
 
-/** Proportion bar on a surface-2 track. Fill animates `transform: scaleX`
- *  (compositor-only, zero per-frame layout reflow) from the logical start edge.
- *  A non-positive max renders nothing unless `allowEmpty` callers handle it. */
+/** Liquid proportion bar on a surface-2 track. Fill animates `transform: scaleX`
+ *  (compositor-only, zero per-frame layout reflow) on `dur-base ease-spring` so the
+ *  meniscus swells and recoils into place; `.liquid-progress-fill` paints a non-color
+ *  capillary sheen over the caller's own fill ground (semantic color unchanged).
+ *  A non-positive max renders nothing. */
 export function Meter({
   value,
   max,
@@ -45,7 +47,7 @@ export function Meter({
     <span {...ariaProps} className={cn("block overflow-hidden rounded-full bg-surface-2", trackClassName)}>
       <span
         className={cn(
-          "block h-full w-full origin-left rounded-full transition-transform dur-base ease-standard rtl:origin-right",
+          "block h-full w-full origin-left rounded-full liquid-progress-fill transition-transform dur-base ease-spring rtl:origin-right",
           fillClassName,
         )}
         style={{ transform: `scaleX(${ratio})` }}

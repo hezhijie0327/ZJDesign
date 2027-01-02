@@ -38,7 +38,7 @@ export function RingProgress({
     <svg aria-hidden="true" className={cn("shrink-0", className)} height={size} viewBox="0 0 24 24" width={size}>
       <circle className={trackClassName} cx="12" cy="12" fill="none" r={radius} strokeWidth={strokeWidth} />
       <circle
-        className={cn("transition-[stroke-dashoffset] dur-base", fillClassName)}
+        className={cn("transition-[stroke-dashoffset] dur-base ease-standard", fillClassName)}
         cx="12"
         cy="12"
         fill="none"

@@ -532,8 +532,10 @@ export const CARD_GLASS = cn("rounded-card", GLASS);
 /** The over-media dark action family (play/close discs on thumbnails):
  *  the fixed-dark disc that stays readable over any image in every
  *  palette — the accent-strong hover lifts it. */
-export const TILE_ACTION_DARK =
-  "grid place-items-center rounded-full bg-scrim text-white transition-all hover:bg-accent-strong hover:text-accent-contrast";
+export const TILE_ACTION_DARK = cn(
+  "grid place-items-center rounded-full bg-scrim text-white hover:bg-accent-strong hover:text-accent-contrast active:scale-95 active:dur-press",
+  PRESS,
+);
 /** Soft-accent icon/chip ground with the mandatory contrast hover lift
  *  (accent-soft -> accent-strong); callers compose their own shape — round
  *  discs, rounded tiles, chips. The chip-shaped halves live as

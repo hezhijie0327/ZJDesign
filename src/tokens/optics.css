@@ -103,7 +103,17 @@
         color-mix(in oklab, var(--light-shadow) var(--paper-shade-alpha), transparent) 0%,
         color-mix(in oklab, var(--light-shadow) calc(var(--paper-shade-alpha) * 0.45), transparent) 45%,
         transparent 88%
-      );
+      ),
+      /* Appended card-stock cut-edge cues (keep first three layers & first slash
+         alpha index untouched): top cut-lip rim sheen decaying by 6% + bottom
+         stack contact absorption — physical paper thickness without grain noise
+         or uniform perimeter ring. */
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 4.5%), transparent) 0%,
+        transparent 6%
+      ),
+      linear-gradient(0deg, color-mix(in oklab, var(--light-shadow) 3%, transparent) 0%, transparent 9%);
   }
 
   /* Thin optical glass refraction: a grazing key-light glint hugging the upper-left
@@ -124,6 +134,19 @@
         90% 80% at 100% 100%,
         color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 7%), transparent) 0%,
         transparent 62%
+      ),
+      /* Optical crystal dual-surface character (appended): faint back-surface
+         internal reflection offset from the front key-light glint + crisp lower
+         lens-thickness edge catch. Neutral specular only — zero amber caustic. */
+      radial-gradient(
+        55% 42% at 14% 10%,
+        color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 5%), transparent) 0%,
+        transparent 72%
+      ),
+      linear-gradient(
+        315deg,
+        color-mix(in oklab, var(--light-specular) calc(var(--specular-k, 1) * 9%), transparent) 0%,
+        transparent 12%
       );
   }
 
@@ -154,17 +177,30 @@
           0%,
         transparent 48%,
         color-mix(in oklab, var(--light-shadow) 15%, transparent) 100%
-      );
+      ),
+      /* Pressed stamp base bevel (appended AFTER the two crest layers so first two
+         slash-alpha indices 0.32/0.14 stay exact): solid bottom ink-pad weight. */
+      linear-gradient(180deg, transparent 56%, color-mix(in oklab, var(--light-shadow) 14%, transparent) 100%);
   }
 
   /* Recessed field bed: soft inner occlusion along the top lip where the field
      sits INTO the desk rather than floating above it. Evaluated locally. */
   .field-optics {
-    --field-optical-layers: linear-gradient(
-      180deg,
-      color-mix(in oklab, var(--light-shadow) calc(var(--specular-k, 1) * 3.5%), transparent) 0%,
-      transparent 28%
-    );
+    --field-optical-layers:
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--light-shadow) calc(var(--specular-k, 1) * 3.5%), transparent) 0%,
+        transparent 28%
+      ),
+      /* Debossed side-wall bevels (static, symmetric in LTR/RTL): field sits carved
+         into the paper stock rather than painted flat on top of it. */
+      linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--light-shadow) calc(var(--specular-k, 1) * 2.4%), transparent) 0%,
+        transparent 8%,
+        transparent 92%,
+        color-mix(in oklab, var(--light-shadow) calc(var(--specular-k, 1) * 1.8%), transparent) 100%
+      );
   }
 }
 

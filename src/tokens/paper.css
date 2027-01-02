@@ -9,6 +9,7 @@
    the exact same paper/ink/glass/field skins as tokens/index.css. */
 
 @import "./optics.css";
+@import "./liquid.css";
 
 :root {
   /* Fine multi-scale deckle edge for torn note paper (deterministic polygon) */

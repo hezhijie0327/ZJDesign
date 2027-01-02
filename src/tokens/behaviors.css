@@ -220,13 +220,17 @@ html.zjs-palette-anim :not(html)::after {
   background: var(--accent-strong);
   border-radius: 2px;
   opacity: 1;
-  transition: opacity var(--dur-fast) var(--ease-exit);
+  transform-origin: 50% 100%;
+  transition:
+    opacity var(--dur-fast) var(--ease-exit),
+    transform var(--dur-fast) var(--ease-exit);
   animation: zjs-stream-caret 1.6s var(--ease-standard) infinite;
 }
 
 .zj-streaming-tail-idle > :is(p, h1, h2, h3, h4, h5, h6, blockquote):last-child::after,
 .zj-streaming-tail-idle > :is(ul, ol):last-child > li:last-child::after {
   opacity: 0;
+  transform: scaleY(0.35);
   animation: none;
 }
 
@@ -237,22 +241,32 @@ html.zjs-palette-anim :not(html)::after {
   border-radius: 2px;
   background: var(--accent-strong);
   opacity: 1;
-  transition: opacity var(--dur-fast) var(--ease-exit);
+  transform-origin: 50% 100%;
+  transition:
+    opacity var(--dur-fast) var(--ease-exit),
+    transform var(--dur-fast) var(--ease-exit);
   animation: zjs-stream-caret 1.6s var(--ease-standard) infinite;
 }
 
 .zjs-caret-idle {
   opacity: 0;
+  transform: scaleY(0.35);
   animation: none;
 }
 
+/* Liquid ink meniscus breathing: the 2px gold ink filament draws up and relaxes
+   from its baseline origin (capillary rise, never a hard digital on/off blink).
+   All three streaming carets (block tail, inline code/math tail, think caret)
+   share this ONE meniscus curve on the token --ease-standard track. */
 @keyframes zjs-stream-caret {
   0%,
   100% {
     opacity: 1;
+    transform: scaleY(1);
   }
   50% {
-    opacity: 0.35;
+    opacity: 0.75;
+    transform: scaleY(0.85);
   }
 }
 
@@ -284,8 +298,13 @@ html.zjs-palette-anim :not(html)::after {
   height: 1em;
   margin-inline-start: 2px;
   vertical-align: -0.14em;
-  border-radius: 1px;
-  background: var(--accent);
+  border-radius: 2px;
+  background: var(--accent-strong);
+  opacity: 1;
+  transform-origin: 50% 100%;
+  transition:
+    opacity var(--dur-fast) var(--ease-exit),
+    transform var(--dur-fast) var(--ease-exit);
   animation: zjs-stream-caret 1.6s var(--ease-standard) infinite;
 }
 

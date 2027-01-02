@@ -78,7 +78,7 @@ export function TabButton({
       aria-pressed={isTab ? undefined : selected}
       aria-selected={isTab ? selected : undefined}
       className={cn(
-        "relative flex min-w-0 shrink-0 items-start gap-1.5 px-4 py-2 text-control transition-colors",
+        "relative flex min-w-0 shrink-0 items-start gap-1.5 px-4 py-2 text-control transition-colors dur-fast ease-standard",
         selected ? "font-medium text-accent" : "text-ink-2 hover:text-ink",
         className,
       )}
@@ -95,7 +95,7 @@ export function TabButton({
         <span
           aria-hidden="true"
           className={cn(
-            "absolute inset-x-4 -bottom-0.5 h-0.5 rounded-full bg-accent-strong transition-opacity",
+            "absolute inset-x-4 -bottom-0.5 h-0.5 rounded-full bg-accent-strong transition-opacity dur-base ease-standard",
             selected ? "opacity-100" : "opacity-0",
           )}
         />

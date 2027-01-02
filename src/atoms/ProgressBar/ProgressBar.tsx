@@ -1,13 +1,15 @@
 import { useMotionAllowed } from "../../hooks/motion.ts";
 import { cn } from "../../styles/cn.ts";
 
-/** Top-of-page loading bar: 2px gold fill strip on a surface-2 track. Without
- *  `value` it rides the `progress` keyframes — a sliding chunk (the route
- *  transport); with `value` (0–100) it is a determinate strip (the
- *  screening/print transports use this form). Reduced motion or
- *  `MotionProvider enabled={false}` collapses the slide to a full-width
- *  solid strip and skips width transitions. Sits on `z-70`: above the
- *  NavBar (z-50) and Drawer (z-60), below popovers/menus (z-90). */
+/** Top-of-page liquid loading bar: 2px gold capillary strip on a surface-2 track.
+ *  With `value` (0–100) it is a determinate strip with a rounded liquid meniscus
+ *  nose (`rounded-r-full` + `.liquid-progress-fill` optical crest) advancing on a
+ *  spring detent (`ease-spring` overshoot/recoil). Without `value` it rides the
+ *  `progress` droplet keyframes — a sliding chunk that stretches mid-glide and
+ *  necks at the ends (the route transport). Reduced motion or `MotionProvider
+ *  enabled={false}` collapses the slide to a full-width solid strip and skips
+ *  transitions. Sits on `z-70`: above NavBar (z-50) and Drawer (z-60), below
+ *  popovers/menus (z-90). */
 export interface ProgressBarProps {
   value?: number;
   className?: string;
@@ -25,7 +27,10 @@ export function ProgressBar({ value, className }: ProgressBarProps) {
         role="progressbar"
       >
         <span
-          className={cn("block h-full bg-accent-strong", motionAllowed && "transition-[width] dur-base")}
+          className={cn(
+            "liquid-progress-fill block h-full rounded-r-full bg-accent-strong",
+            motionAllowed && "transition-[width] dur-base ease-spring",
+          )}
           style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
         />
       </div>
@@ -40,8 +45,8 @@ export function ProgressBar({ value, className }: ProgressBarProps) {
       <span
         className={
           motionAllowed
-            ? "block h-full w-1/3 animate-progress rounded-full bg-accent-strong"
-            : "block h-full w-full bg-accent-strong"
+            ? "liquid-progress-fill block h-full w-1/3 animate-progress rounded-full bg-accent-strong"
+            : "liquid-progress-fill block h-full w-full rounded-r-full bg-accent-strong"
         }
       />
     </div>

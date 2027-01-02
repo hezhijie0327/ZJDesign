@@ -731,12 +731,20 @@
   }
 }
 
+/* Glass forms on its anchor like a liquid droplet settling on a surface:
+   slight compression (scale .965) opens with fast capillary spread, catches a
+   whisper of surface-tension swell (scale 1.006 at 62% — zero color/filter
+   animation), then relaxes into exact scale(1) rest geometry. */
 @keyframes glass-in {
-  from {
+  0% {
     opacity: 0;
-    transform: translate(var(--glass-in-x, 0), var(--glass-in-y, 0.25rem)) scale(0.975);
+    transform: translate(var(--glass-in-x, 0), var(--glass-in-y, 0.25rem)) scale(0.965);
   }
-  to {
+  62% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1.006);
+  }
+  100% {
     opacity: 1;
     transform: translate(0, 0) scale(1);
   }

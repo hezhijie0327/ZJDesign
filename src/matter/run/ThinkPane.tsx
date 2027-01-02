@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { CopyButton } from "../../elements/CopyButton/CopyButton.tsx";
+import { useExitPresence } from "../../hooks/useExitPresence.ts";
 import { useStreamReveal } from "../../hooks/useStreamReveal.ts";
 import { useTailFollow } from "../../hooks/useTailFollow.ts";
 import { useZjT } from "../../i18n/context.tsx";
@@ -48,6 +49,7 @@ export function ThinkPane({
 }: ThinkPaneProps) {
   const t = useZjT();
   const { onScroll, ref } = useTailFollow<HTMLDivElement>(active && autoScroll);
+  const { render: caretRender, closing: caretClosing } = useExitPresence(active);
   const trimmed = text.trim();
   const smooth = useStreamReveal(trimmed, !active, "balanced");
   const settled = !active && smooth === trimmed;
@@ -79,7 +81,9 @@ export function ThinkPane({
         ) : (
           smooth
         )}
-        {active ? <span aria-hidden="true" className="zj-think-caret" /> : null}
+        {caretRender ? (
+          <span aria-hidden="true" className={cn("zj-think-caret", (caretClosing || !active) && "zjs-caret-idle")} />
+        ) : null}
       </div>
       {trimmed ? (
         <CopyButton
