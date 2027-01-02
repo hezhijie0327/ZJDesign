@@ -308,6 +308,16 @@ export function printDocument(options: PrintOptions): () => void {
           el.setAttribute("data-zjs-print-cols", String(Math.min(4, Math.max(1, maxCols || 1))));
         }
       }
+      // Strip viewport-width variant classes (sm:/md:/lg:/xl:/2xl:) AFTER grid tagging
+      // so neither screen preview (window width) nor paper print flips base styles
+      // between faces. Container variants (@sm:/@md: …) stay because they key off
+      // element width, which matches between preview paper and real paper.
+      for (const el of [clone, ...clone.querySelectorAll<HTMLElement>("[class]")]) {
+        const cls = el.getAttribute("class");
+        if (!cls) continue;
+        const kept = cls.split(/\s+/).filter((c) => c && !/^(?:sm|md|lg|xl|2xl):/.test(c));
+        el.setAttribute("class", kept.join(" "));
+      }
       // Chrome divider only when chrome exists — never leave an orphan hairline above
       // wordmark-less/heading-less sources (e.g. SealedDossier's own letterhead).
       const topChrome =
@@ -319,17 +329,19 @@ export function printDocument(options: PrintOptions): () => void {
             }<div style="height:1px;background:var(--line);margin:16px 0 24px;"></div>`
           : "";
       root.innerHTML = `
-        <div class="zjs-print-paper">
-          <div class="zjs-print-body">
-          ${topChrome}
-          ${clone.outerHTML}
-          ${
-            hasTail
-              ? `<div style="height:1px;background:var(--line);margin:28px 0 12px;"></div>
-          ${sourcesLabel ? `<div style="font-size:12px;font-weight:var(--font-weight-semibold);color:var(--ink-2);margin-bottom:6px;">${escapeHtml(sourcesLabel)}</div>` : ""}
-          ${sourceRows}`
-              : ""
-          }
+        <div class="zjs-print-fit">
+          <div class="zjs-print-paper">
+            <div class="zjs-print-body">
+              ${topChrome}
+              ${clone.outerHTML}
+              ${
+                hasTail
+                  ? `<div style="height:1px;background:var(--line);margin:28px 0 12px;"></div>
+              ${sourcesLabel ? `<div style="font-size:12px;font-weight:var(--font-weight-semibold);color:var(--ink-2);margin-bottom:6px;">${escapeHtml(sourcesLabel)}</div>` : ""}
+              ${sourceRows}`
+                  : ""
+              }
+            </div>
           </div>
         </div>
       `;
@@ -342,6 +354,7 @@ export function printDocument(options: PrintOptions): () => void {
 
   let cancelled = false;
   const islands: Array<{ host: HTMLElement; root: Root }> = [];
+  const fitCleanupFns: Array<() => void> = [];
   const timers: number[] = [];
   // THE PAPER IS THE VIEW: embedded browsers cannot open the print
   // dialog -- the observed webview shapes are a silent no-op AND a
@@ -362,6 +375,7 @@ export function printDocument(options: PrintOptions): () => void {
     });
     window.removeEventListener("afterprint", onAfterPrint);
     window.removeEventListener("keydown", onPreviewKey);
+    for (const fn of fitCleanupFns.splice(0)) fn();
     for (const island of islands.splice(0)) {
       island.host.remove();
       unmountRootAsync(island.root);
@@ -411,6 +425,37 @@ export function printDocument(options: PrintOptions): () => void {
       writePrintHint(hintEl, hint, islands);
     }
     window.addEventListener("keydown", onPreviewKey);
+    if (!deckPaper) {
+      // PDF-reader fit-to-width on screen preview: paper keeps true physical width
+      // (e.g. 210mm) so inner layout/container queries never depend on window width;
+      // narrow screens only scale the visual transform while .zjs-print-fit holds
+      // exact scaled box dimensions. ResizeObserver only (no rAF/timer loops).
+      const fitBox = root.querySelector<HTMLElement>(".zjs-print-fit");
+      const paper = root.querySelector<HTMLElement>(".zjs-print-paper");
+      if (fitBox && paper && typeof ResizeObserver !== "undefined") {
+        const updateFit = (): void => {
+          if (!root.classList.contains("zjs-print-preview")) return;
+          const csRoot = getComputedStyle(root);
+          const avail =
+            root.clientWidth -
+            (Number.parseFloat(csRoot.paddingLeft || "0") || 0) -
+            (Number.parseFloat(csRoot.paddingRight || "0") || 0);
+          const pw = paper.offsetWidth;
+          const ph = paper.offsetHeight;
+          if (avail <= 0 || pw <= 0 || ph <= 0) return;
+          const scale = Math.min(1, avail / pw);
+          paper.style.transform = scale < 1 ? `scale(${scale})` : "";
+          paper.style.transformOrigin = "top left";
+          fitBox.style.width = `${Math.round(pw * scale * 100) / 100}px`;
+          fitBox.style.height = `${Math.round(ph * scale * 100) / 100}px`;
+        };
+        updateFit();
+        const ro = new ResizeObserver(updateFit);
+        ro.observe(root);
+        ro.observe(paper);
+        fitCleanupFns.push(() => ro.disconnect());
+      }
+    }
   };
   const openDialog = (): void => {
     // give the injected document a frame to lay out before the call --

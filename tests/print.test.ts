@@ -276,3 +276,48 @@ describe("printDocument adaptive paper layout & scenario isolation", () => {
     }
   });
 });
+
+describe("printDocument WYSIWYG preview == paper parity", () => {
+  it("wraps paper in fit-scaler box and strips viewport variant classes while keeping container variants and pre-computed grid tags", () => {
+    const source = document.createElement("div");
+    source.className = "mx-auto w-full px-4 sm:px-12";
+    source.innerHTML = `
+      <div class="sm:py-6 lg:mt-4">
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl">Title</h1>
+        <div class="grid grid-cols-1 sm:grid-cols-3 @sm:grid-cols-2"><span>a</span><span>b</span></div>
+      </div>`;
+    const dispose = printDocument({ brand: "ZJBlog", title: "t", source, sources: [] });
+    try {
+      const root = document.getElementById("zjs-print-view-root") as HTMLElement;
+      const fit = root.querySelector(".zjs-print-fit") as HTMLElement;
+      const paper = root.querySelector(".zjs-print-paper") as HTMLElement;
+      expect(fit).not.toBeNull();
+      expect(fit.querySelector(".zjs-print-paper")).toBe(paper);
+
+      const h1 = paper.querySelector("h1") as HTMLElement;
+      expect(h1.getAttribute("class")).toBe("text-3xl");
+      const innerWrap = h1.parentElement as HTMLElement;
+      expect(innerWrap.getAttribute("class")).toBe("");
+
+      const grid = paper.querySelector("[data-zjs-print-cols]") as HTMLElement;
+      // sm:grid-cols-3 was read for tag before stripping sm:
+      expect(grid.getAttribute("data-zjs-print-cols")).toBe("3");
+      expect(grid.getAttribute("class")).toBe("grid grid-cols-1 @sm:grid-cols-2");
+    } finally {
+      dispose();
+    }
+  });
+
+  it("deck paper never gets fit wrapper or viewport class stripping", () => {
+    const source = document.createElement("div");
+    source.className = "sm:grid sm:grid-cols-2";
+    const dispose = printDocument({ brand: "ZJBlog", title: "deck", source, sources: [], paper: "deck" });
+    try {
+      const root = document.getElementById("zjs-print-view-root") as HTMLElement;
+      expect(root.querySelector(".zjs-print-fit")).toBeNull();
+      expect(root.querySelector("[class*='sm:grid']")).not.toBeNull();
+    } finally {
+      dispose();
+    }
+  });
+});

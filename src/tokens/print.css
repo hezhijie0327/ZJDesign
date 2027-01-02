@@ -138,8 +138,16 @@
     margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;
+    outline: none !important;
     box-shadow: none !important;
+    transform: none !important;
     background: transparent !important;
+  }
+
+  #zjs-print-view-root .zjs-print-fit {
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
   }
 
   /* Direct Ctrl/Cmd+P on wide paper (A3/landscape): aside rails are display:none,
@@ -449,6 +457,7 @@
     inset: 0;
     z-index: 90;
     overflow-y: auto;
+    scrollbar-gutter: stable;
     overscroll-behavior: contain;
     background: #ffffff;
     padding: 68px 20px 72px;
@@ -699,21 +708,19 @@
   container-type: inline-size;
   container-name: zjsp;
   width: var(--zjs-paper-w, 210mm);
-  max-width: 100%;
-  margin-inline: auto;
+  max-width: none;
+  margin: 0;
   background: #ffffff;
   padding: var(--zjs-paper-pad, 16mm 14mm);
-  border: 1px solid #e6e1d6;
+  border: 0;
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
   box-shadow: none;
 }
 
-/* Narrow screen preview (<= 640px): 18px inner gutters instead of desktop 14mm (~54px)
-   so a 350px paper card on a phone keeps ~314px body measure. Screen-only — @media print
-   resets padding to 0 and @page margins own real paper. */
-@media screen and (max-width: 640px) {
-  #zjs-print-view-root .zjs-print-paper {
-    padding: 20px 18px;
-  }
+/* Fit wrapper reserves scaled paper bounds on preview; reset on paper via @media print */
+#zjs-print-view-root .zjs-print-fit {
+  margin-inline: auto;
 }
 
 /* Reading-measure caps clear on paper (preview and print alike — host print.css only
