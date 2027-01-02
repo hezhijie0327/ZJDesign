@@ -707,6 +707,15 @@
   box-shadow: none;
 }
 
+/* Narrow screen preview (<= 640px): 18px inner gutters instead of desktop 14mm (~54px)
+   so a 350px paper card on a phone keeps ~314px body measure. Screen-only — @media print
+   resets padding to 0 and @page margins own real paper. */
+@media screen and (max-width: 640px) {
+  #zjs-print-view-root .zjs-print-paper {
+    padding: 20px 18px;
+  }
+}
+
 /* Reading-measure caps clear on paper (preview and print alike — host print.css only
    cleared lg:max-w-* inside @media print, which made preview narrower than paper) */
 #zjs-print-view-root .max-w-xl,
