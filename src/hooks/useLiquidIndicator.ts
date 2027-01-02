@@ -1,6 +1,7 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 
 import { LIQUID_PRESETS, type LiquidSpan, sampleLiquidSpanFrames } from "../lib/liquid.ts";
+import { playWaaPi } from "../lib/motionEngine.ts";
 import { type SpringConfig, solveSpring } from "../lib/spring.ts";
 import { DUR, EASE_OUT } from "../motion.ts";
 import { useMotionAllowed } from "./motion.ts";
@@ -231,7 +232,7 @@ export function useLiquidIndicator({
       lastBoxRef.current = next;
 
       if (Math.abs(targetCross - crossFrom) > maxCrossAxisJump) {
-        indicator.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: DUR.fast, easing: EASE_OUT });
+        playWaaPi(indicator, [{ opacity: 0.2 }, { opacity: 1 }], { duration: DUR.fast, easing: EASE_OUT });
         return;
       }
 
@@ -267,7 +268,7 @@ export function useLiquidIndicator({
         return { offset: frame.offset, transform: `translate3d(${dx}px, ${dy}px, 0px) scaleX(${sx})` };
       });
 
-      const anim = indicator.animate(keyframes, { duration: durationMs, easing: "linear", fill: "none" });
+      const anim = playWaaPi(indicator, keyframes, { duration: durationMs, easing: "linear", fill: "none" });
       flightRef.current = {
         t0: now,
         from: fromSpan,

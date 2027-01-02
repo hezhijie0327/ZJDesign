@@ -45,6 +45,9 @@ export default defineConfig([
         /^three(?:\/|$)/,
         // OpenLayers is an optional peer: never bundle it into ./results chunks
         /^ol(?:\/|$)/,
+        // Motion engine (anime.js) and icon geometry core stay external dependencies
+        /^animejs(?:\/|$)/,
+        /^morphicons(?:\/|$)/,
         /^@giscus\/react(?:\/|$)/,
         // ./comments/vite exports a Vite plugin type — keep "vite" external in JS and dts
         "vite",

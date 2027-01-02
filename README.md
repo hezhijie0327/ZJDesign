@@ -220,6 +220,14 @@ export function AssistantPanel() {
 - 拍立得照片卡用 `PolaroidCard`（内建 `useImgFallback` 失败兜底门与同心圆角媒体位，`fit="contain"` 可不裁边展示贴纸插画；`tilt="auto"` 同样只在单角胶带时微倾）。
 - 项目卡 `ProjectCard` 封面默认 `mediaAspect="phi"`（`aspect-phi` ≈ 1.618:1），紧凑网格需要横幅时用规范 `mediaAspect="wide"`（`21:9`），替代宿主深层选择器 `[&_.aspect-phi]:aspect-[21/9]` 覆盖（消费方后续迁移即可）。外层 `Link`（或 `linkComponent`）+ 内层 `article` 语义不变，圆角仍同心（外 `rounded-card` 17px − `p-2` 8px = 内 9px）；外层 `group-lift` 与内层 `group-lift-face` 让细指针悬停时纸面抬升 2px 与 `shadow-pop` 同步发生，触屏、内部聚焦、减弱动效与 `data-motion="off"` 下保持静止。密集型结果/AI/列表行（`CARD_FLAT` / `RESULT_CARD` / `SURFACE_CELL`）保持扁平，不统一加纸光学层。悬停抬升作用于整个外层 `group-lift` 装配组（`translate` 与静态 `rotate` 独立合成），胶带、角标、正文与纸面同步移动 2px；`shadow-card → shadow-pop` 只落在纸面 `group-lift-face` 上，外层不产生矩形投影；细指针悬停且非 `focus-within`、非减弱动效时才触发。小票组件 `ReceiptCard` 支持行首 `leading` 缩略图插槽、`tape` 顶部外置胶带（自动放在锯齿遮罩外）与 `stampNote` 票号位。富海报分享弹窗 `PosterShareSheet` 组合海报预览、当面扫码二维码与可选 `summary` 插槽（保存 PNG / 复制链接 / 系统分享 / 发送图片文件，`compose` 回调配合 `composePolaroidPoster` 使用，所有文案经 `labels` 传入），可选 `qrProps` 自定义二维码样式（`dotStyle`/`eyeStyle`/`icon`/`iconShape` 等同步作用于屏幕码与海报隐藏码源，海报码源仍固定棉纸底墨色）。
 
+### 统一 Anime.js 运动内核与 Snappy 图标形变
+
+全库运动参数收敛到同一个物理弹簧注册表 `MOTION_SPRINGS`（`{ stiffness, mass, dampingRatio }`）：
+
+- **CSS 与 JS 同源曲线**：`--ease-spring` 由 Anime.js `spring` 求解器采样生成 `linear(...)`（仓库脚本 `scripts/sync-motion-spring.mjs` 一键同步、测试钉死零漂移），纯 CSS 悬停/按压过渡与 JS 驱动弹簧跑的是同一条物理曲线。JS 侧统一走内部 `motionEngine`（基于 `animejs/animation`、`animejs/waapi`、`animejs/animatable`），只管理包内创建的动画，不会暂停或改动宿主自己使用的 Anime.js 实例。
+- **一个总开关 + 全局倍速**：`MotionProvider` 的 `enabled` 同时关停 CSS 过渡/动画与包内进行中的弹簧/路径动画并精确落到终态；可选 `speed` 倍率与 Playground 顶栏的 `0.5× / 1× / 2×` 倍速选择器统一控制包内动画播放速率。减弱动效（`prefers-reduced-motion`）下所有形变与过渡立即跳终态。
+- **Snappy 图标形态变形（Morph）**：复制按钮（复制↔对勾）、音频/视频播放键（播放↔暂停）、应用外壳与站点导航菜单钮（菜单↔关闭）在状态切换时，**同一个 `<svg>` 内的同一条 `<path>` 路径直接连续形变**（MorphIcons 纯几何 Procrustes 旋转对齐算法 + Anime.js `k=420, c=30` 物理 snappy 弹簧），不是两个图标交叉淡入淡出；首次挂载与 SSR 直接渲染精确路径，打断时从屏幕当前形状继续形变。依赖 `animejs` 与 `morphicons` 已作为本包普通依赖自动安装，业务方无需额外安装。
+
 ### 液体连续性与「步骤条」选型
 
 「纸、墨、玻璃」定义静止时谁承载内容、谁浮在上面、谁盖下动作；「液体」定义状态切换时元素怎样连续地从一个位置/形态流到另一个位置/形态，而不是生硬闪现、换字体或跳宽：

@@ -1,12 +1,14 @@
-import { Menu, X } from "lucide-react";
+import { X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { IconButton } from "../atoms/IconButton/IconButton.tsx";
 import { ProgressBar } from "../atoms/ProgressBar/ProgressBar.tsx";
+import { MorphIcon } from "../elements/MorphIcon/MorphIcon.tsx";
 import { NavBar } from "../elements/NavBar/NavBar.tsx";
 import { useExitPresence } from "../hooks/useExitPresence.ts";
 import { useScrollLock } from "../hooks/useScrollLock.ts";
 import { useZjT } from "../i18n/context.tsx";
+import { MORPH_GLYPHS } from "../lib/morphGlyphs.ts";
 import { useOverlayLayer } from "../lib/overlayStack.ts";
 import { cn } from "../styles/cn.ts";
 import { GLASS_STRONG, SCRIM } from "../styles/fragments.ts";
@@ -121,7 +123,7 @@ export function AppShell({
         setMenuOpen((v) => !v);
       }}
     >
-      {menuOpen ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
+      <MorphIcon className="size-4" icon={menuOpen ? MORPH_GLYPHS.x : MORPH_GLYPHS.menu} />
     </IconButton>
   ) : null;
 

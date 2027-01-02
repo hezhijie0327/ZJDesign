@@ -1,10 +1,11 @@
-import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { IconButton } from "../atoms/IconButton/IconButton.tsx";
+import { MorphIcon } from "../elements/MorphIcon/MorphIcon.tsx";
 import { Slider } from "../elements/Slider/Slider.tsx";
 import { useZjT } from "../i18n/context.tsx";
 import { formatClock } from "../lib/format.ts";
+import { MORPH_GLYPHS } from "../lib/morphGlyphs.ts";
 import { cn } from "../styles/cn.ts";
 
 export interface AudioPlayerProps {
@@ -109,7 +110,7 @@ export function AudioPlayer({ src, title, className, onError, autoPlay = false, 
       )}
     >
       <IconButton label={toggleLabel} active={playing} className="size-9" onClick={toggle} variant="primary">
-        {playing ? <Pause aria-hidden="true" className="size-4" /> : <Play aria-hidden="true" className="size-4" />}
+        <MorphIcon className="size-4" icon={playing ? MORPH_GLYPHS.pause : MORPH_GLYPHS.play} />
       </IconButton>
       <div className="min-w-0 flex-1">
         {compact ? null : <div className="truncate text-control font-medium text-ink">{title}</div>}

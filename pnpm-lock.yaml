@@ -224,6 +224,9 @@ importers:
       '@tiptap/starter-kit':
         specifier: ^3.35.4
         version: 3.35.4
+      animejs:
+        specifier: ^5.1.0
+        version: 5.1.0(@types/three@0.188.0)(three@0.188.0)
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -248,6 +251,9 @@ importers:
       micromark-extension-mark:
         specifier: ^1.0.2
         version: 1.0.2
+      morphicons:
+        specifier: ^2.0.2
+        version: 2.0.2(react@19.3.1)
       ol:
         specifier: '*'
         version: 10.11.0
@@ -2152,6 +2158,17 @@ packages:
   '@zarrita/storage@0.2.1':
     resolution: {integrity: sha512-IdRYg9hFUXEvZ2KFtJktOMRtzCWIT7In0UU+LFSZejoeUBH/b89Ok9FodLM7Qx9cQGt1ASD9AK9LFogaNzLGhQ==}
 
+  animejs@5.1.0:
+    resolution: {integrity: sha512-T/4rpAwK5rkdZ5qtmMThPm5nW1pkFvPRWN2iU3Inqp4LfJSwGdLCx+keG13hAxbiar9I6EdcIBe7lP5DdzrOsg==}
+    peerDependencies:
+      '@types/three': '>=0.150.0'
+      three: '>=0.150.0'
+    peerDependenciesMeta:
+      '@types/three':
+        optional: true
+      three:
+        optional: true
+
   ansi-colors@4.1.3:
     resolution: {integrity: sha512-/6w/C21Pm1A7aZitlI5Ni/2J6FFQN8i1Cvz3kHABAAbw93v/NlvKdVOqz7CCWz/3iv/JplRSEEZ83XION15ovw==}
     engines: {node: '>=6'}
@@ -3064,6 +3081,26 @@ packages:
   modern-tar@0.8.7:
     resolution: {integrity: sha512-q17gyzLiCw2wf/Rcl5c3EA5ynB2hOHb5+qMpbaILOQBaTiBx9bumfXC5sMk0wQrVoLtlBhW77dJTnLArlczsGg==}
     engines: {node: '>=18.0.0'}
+
+  morphicons@2.0.2:
+    resolution: {integrity: sha512-/GFSrsZDuyZ3a2QK8wXnVpsHzrVIZ8eLhg0QbGxeeOPyOZmtKUC8i0z3QQ3bbIX5DV/LOLYpp/8unJMWQU0Qgw==}
+    peerDependencies:
+      react: '>=18'
+      react-native: '>=0.71'
+      react-native-svg: '>=14'
+      svelte: '>=5'
+      vue: '>=3.3'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-native:
+        optional: true
+      react-native-svg:
+        optional: true
+      svelte:
+        optional: true
+      vue:
+        optional: true
 
   mri@1.2.0:
     resolution: {integrity: sha512-tzzskb3bG8LvYGFF/mDTpq3jpI6Q9wc3LEmBaghu+DdCssd1FakN7Bc0hVNmEyGq1bq3RgfkCb3cmQLpNPOroA==}
@@ -5128,6 +5165,11 @@ snapshots:
       reference-spec-reader: 0.2.0
       unzipit: 2.1.1
 
+  animejs@5.1.0(@types/three@0.188.0)(three@0.188.0):
+    optionalDependencies:
+      '@types/three': 0.188.0
+      three: 0.188.0
+
   ansi-colors@4.1.3: {}
 
   ansi-regex@5.0.1: {}
@@ -6461,6 +6503,10 @@ snapshots:
   mitt@3.0.1: {}
 
   modern-tar@0.8.7: {}
+
+  morphicons@2.0.2(react@19.3.1):
+    optionalDependencies:
+      react: 19.3.1
 
   mri@1.2.0: {}
 

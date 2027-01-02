@@ -1,4 +1,3 @@
-import { Check, Copy } from "lucide-react";
 import type { ReactNode } from "react";
 import type { ButtonProps } from "../../atoms/Button/Button.tsx";
 import { Button } from "../../atoms/Button/Button.tsx";
@@ -7,8 +6,10 @@ import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
 import type { CopyValue } from "../../hooks/useCopy.ts";
 import { useCopy } from "../../hooks/useCopy.ts";
 import { useZjT } from "../../i18n/context.tsx";
+import { MORPH_GLYPHS } from "../../lib/morphGlyphs.ts";
 import { cn } from "../../styles/cn.ts";
 import { OUTLINE_PILL } from "../../styles/fragments.ts";
+import { MorphIcon } from "../MorphIcon/MorphIcon.tsx";
 import { toast } from "../Toast/toast.ts";
 
 export type CopyFeedback = "swap" | "toast";
@@ -90,10 +91,13 @@ export function CopyButton(props: CopyButtonProps) {
         onClick={onCopy}
         {...buttonProps}
       >
-        {copied ? (
-          <Check aria-hidden="true" className="size-4 text-ok" />
+        {icon && !copied ? (
+          icon
         ) : (
-          (icon ?? <Copy aria-hidden="true" className="size-4" />)
+          <MorphIcon
+            className={cn("size-4", copied && "text-ok")}
+            icon={copied ? MORPH_GLYPHS.check : MORPH_GLYPHS.copy}
+          />
         )}
         {activeText}
       </Button>
@@ -113,11 +117,10 @@ export function CopyButton(props: CopyButtonProps) {
   const activeLabel = copied && copiedLabel ? copiedLabel : resolvedLabel;
   return (
     <IconButton {...iconProps} className={className} label={activeLabel} onClick={onCopy}>
-      {copied ? (
-        <Check aria-hidden="true" className="size-4 text-ok" />
-      ) : (
-        <Copy aria-hidden="true" className="size-4" />
-      )}
+      <MorphIcon
+        className={cn("size-4", copied ? "lucide-check text-ok" : "lucide-copy")}
+        icon={copied ? MORPH_GLYPHS.check : MORPH_GLYPHS.copy}
+      />
       {copiedLabel ? <span className="sr-only">{activeLabel}</span> : null}
     </IconButton>
   );

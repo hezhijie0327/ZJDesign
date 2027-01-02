@@ -2,6 +2,7 @@ import { type RefObject, useEffect, useRef } from "react";
 
 import { useMotionAllowed } from "../../hooks/motion.ts";
 import { bakeImpactStrain, bakeSpringCurve, LIQUID_PRESETS, liquidDeformationFromVelocity } from "../../lib/liquid.ts";
+import { playWaaPi } from "../../lib/motionEngine.ts";
 
 export interface SwitchThumbDeformation {
   scaleX: number;
@@ -192,7 +193,7 @@ export function useLiquidSwitchThumb(thumbRef: RefObject<HTMLSpanElement | null>
     previous?.anim.cancel();
 
     const keyframes = buildDeformationKeyframes(thumb, checked, from);
-    const anim = thumb.animate(keyframes, { duration: TOTAL_DURATION_MS, easing: "linear", fill: "none" });
+    const anim = playWaaPi(thumb, keyframes, { duration: TOTAL_DURATION_MS, easing: "linear", fill: "none" });
     activeRef.current = { anim, durationMs: TOTAL_DURATION_MS, startTime: performance.now(), keyframes };
     anim.onfinish = () => {
       if (activeRef.current?.anim === anim) activeRef.current = null;

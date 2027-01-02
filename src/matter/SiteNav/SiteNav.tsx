@@ -1,11 +1,12 @@
-import { Menu, X } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import type { LinkComponent } from "../../atoms/BareLink/BareLink.tsx";
 import { BareLink } from "../../atoms/BareLink/BareLink.tsx";
 import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
 import { MobileMenu } from "../../elements/MobileMenu/MobileMenu.tsx";
+import { MorphIcon } from "../../elements/MorphIcon/MorphIcon.tsx";
 import { NavBar } from "../../elements/NavBar/NavBar.tsx";
 import { useZjT } from "../../i18n/context.tsx";
+import { MORPH_GLYPHS } from "../../lib/morphGlyphs.ts";
 import { cn } from "../../styles/cn.ts";
 
 export interface SiteNavItem {
@@ -87,7 +88,7 @@ export function SiteNav({
                 setOpen(!open);
               }}
             >
-              {open ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
+              <MorphIcon className="size-4" icon={open ? MORPH_GLYPHS.x : MORPH_GLYPHS.menu} />
             </IconButton>
           </>
         }

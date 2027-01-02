@@ -204,6 +204,7 @@ export function App() {
     if (searchOpen) setSearchMounted(true);
   }, [searchOpen]);
   const [motionEnabled, setMotionEnabled] = useState(true);
+  const [motionSpeed, setMotionSpeed] = useState(1);
   const [demoNonce, setDemoNonce] = useState(0);
 
   const current = resolveRoute(route);
@@ -354,6 +355,19 @@ export function App() {
         <div className="flex items-center gap-2 text-xs whitespace-nowrap text-ink-2">
           <span>{t("ui.motionLabel")}</span>
           <Switch checked={motionEnabled} label={t("ui.motionLabel")} onChange={setMotionEnabled} />
+          {motionEnabled ? (
+            <Segmented
+              label={t("ui.motionLabel")}
+              onChange={(v) => setMotionSpeed(Number(v))}
+              options={[
+                { value: "0.5", label: "0.5×" },
+                { value: "1", label: "1×" },
+                { value: "2", label: "2×" },
+              ]}
+              size="sm"
+              value={String(motionSpeed)}
+            />
+          ) : null}
         </div>
         {withReset ? (
           <IconButton label={t("ui.resetDemo")} onClick={() => setDemoNonce((n) => n + 1)} title={t("ui.resetDemo")}>
@@ -544,7 +558,7 @@ export function App() {
                   labels={{ title: t("ui.demoErrorTitle"), retry: t("ui.retryDemo"), hint: t("ui.demoErrorHint") }}
                 >
                   {currentNavRole === "design-token" ? (
-                    <MotionProvider enabled={motionEnabled}>
+                    <MotionProvider enabled={motionEnabled} speed={motionSpeed}>
                       {renderDemoSuspense(<current.entry.component />)}
                     </MotionProvider>
                   ) : (
@@ -556,7 +570,7 @@ export function App() {
             </div>
           ) : (
             <div className="mt-6 min-w-0">
-              <MotionProvider enabled={motionEnabled}>
+              <MotionProvider enabled={motionEnabled} speed={motionSpeed}>
                 <SpecimenErrorBoundary
                   key={`${currentRoute}:${demoNonce}`}
                   labels={{ title: t("ui.demoErrorTitle"), retry: t("ui.retryDemo"), hint: t("ui.demoErrorHint") }}
@@ -645,7 +659,7 @@ export function App() {
             </div>
           </div>
 
-          <MotionProvider enabled={motionEnabled}>
+          <MotionProvider enabled={motionEnabled} speed={motionSpeed}>
             <SpecimenErrorBoundary
               key={`${currentRoute}:${demoNonce}`}
               labels={{ title: t("ui.demoErrorTitle"), retry: t("ui.retryDemo"), hint: t("ui.demoErrorHint") }}

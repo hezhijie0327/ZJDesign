@@ -1,12 +1,14 @@
-import { Maximize2, Minimize2, Pause, Play } from "lucide-react";
+import { Maximize2, Minimize2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "../atoms/Button/Button.tsx";
 import { IconButton } from "../atoms/IconButton/IconButton.tsx";
+import { MorphIcon } from "../elements/MorphIcon/MorphIcon.tsx";
 import { Slider } from "../elements/Slider/Slider.tsx";
 import { useMediaFullscreen } from "../hooks/useMediaFullscreen.ts";
 import { useZjT } from "../i18n/context.tsx";
 import { formatClock } from "../lib/format.ts";
+import { MORPH_GLYPHS } from "../lib/morphGlyphs.ts";
 import { cn } from "../styles/cn.ts";
 import { TILE_CENTER_ACTION } from "../styles/fragments.ts";
 
@@ -134,11 +136,7 @@ export function VideoPlayer({ src, poster, label, className, onError }: VideoPla
               playing && "opacity-0 group-hover/stage:opacity-100 group-focus-within/stage:opacity-100",
             )}
           >
-            {playing ? (
-              <Pause aria-hidden="true" className="size-6" />
-            ) : (
-              <Play aria-hidden="true" className="size-6 translate-x-0.5" />
-            )}
+            <MorphIcon className="size-6" icon={playing ? MORPH_GLYPHS.pause : MORPH_GLYPHS.play} />
           </span>
         </Button>
       </div>
