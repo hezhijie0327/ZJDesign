@@ -6,6 +6,7 @@ import { ElapsedTime } from "../../atoms/ElapsedTime/ElapsedTime.tsx";
 import { LoadingDots } from "../../atoms/LoadingDots/LoadingDots.tsx";
 import { Collapse } from "../../elements/Collapse/Collapse.tsx";
 import { useMotionAllowed } from "../../hooks/motion.ts";
+import { useShimmerRef, useStreamRollRef } from "../../hooks/useStreamEffects.ts";
 import { useZjT } from "../../i18n/context.tsx";
 import { getLatestReasoningLine } from "../../lib/thinkLine.ts";
 import { cn } from "../../styles/cn.ts";
@@ -97,6 +98,8 @@ export function ThinkBlock({
   const phaseRef = useRef<"idle" | "streaming" | "settled" | null>(null);
 
   const reasoningLive = streaming && !legacy;
+  const shimmerRef = useShimmerRef(reasoningLive && motionAllowed);
+  const rollRef = useStreamRollRef(motionAllowed);
 
   useEffect(() => {
     const phase = settled ? "settled" : reasoningLive ? "streaming" : "idle";
@@ -141,7 +144,9 @@ export function ThinkBlock({
       >
         <Brain aria-hidden="true" className="size-3 shrink-0" />
         {agent ? <span className={AGENT_CHIP}>{agent}</span> : null}
-        <span className={cn("shrink-0", reasoningLive && motionAllowed && SHIMMER_TEXT)}>{titleText}</span>
+        <span ref={shimmerRef} className={cn("shrink-0", reasoningLive && motionAllowed && SHIMMER_TEXT)}>
+          {titleText}
+        </span>
         {showPlainDuration ? <span className="font-mono tabular-nums">{duration}</span> : null}
         {!duration && startedAt !== undefined ? (
           reasoningLive && !settled ? (
@@ -154,6 +159,7 @@ export function ThinkBlock({
         {showPreview ? (
           <span className="ml-1 flex h-4 min-w-0 flex-1 items-center overflow-hidden border-l border-line pl-2 text-xs text-ink-3">
             <span
+              ref={rollRef}
               className={motionAllowed ? cn(STREAM_ROLL, "min-w-0 flex-1 truncate") : "min-w-0 flex-1 truncate"}
               dir="auto"
               key={preview}

@@ -91,45 +91,45 @@ details[open]::details-content {
    (0.01ms !important) collapses the fade. */
 html {
   transition:
-    --paper var(--dur-base) var(--ease-standard),
-    --bg var(--dur-base) var(--ease-standard),
-    --surface var(--dur-base) var(--ease-standard),
-    --surface-2 var(--dur-base) var(--ease-standard),
-    --line var(--dur-base) var(--ease-standard),
-    --ink var(--dur-base) var(--ease-standard),
-    --ink-2 var(--dur-base) var(--ease-standard),
-    --ink-3 var(--dur-base) var(--ease-standard),
-    --accent var(--dur-base) var(--ease-standard),
-    --accent-hover var(--dur-base) var(--ease-standard),
-    --accent-strong var(--dur-base) var(--ease-standard),
-    --accent-strong-hover var(--dur-base) var(--ease-standard),
-    --accent-soft var(--dur-base) var(--ease-standard),
-    --accent-contrast var(--dur-base) var(--ease-standard),
-    --highlight-bg var(--dur-base) var(--ease-standard),
-    --danger var(--dur-base) var(--ease-standard),
-    --warning var(--dur-base) var(--ease-standard),
-    --ok var(--dur-base) var(--ease-standard),
-    --danger-soft var(--dur-base) var(--ease-standard),
-    --warning-soft var(--dur-base) var(--ease-standard),
-    --ok-soft var(--dur-base) var(--ease-standard),
-    --on-danger var(--dur-base) var(--ease-standard),
-    --on-warning var(--dur-base) var(--ease-standard),
-    --on-ok var(--dur-base) var(--ease-standard),
-    --brand-period var(--dur-base) var(--ease-standard),
-    --paper-shadow-near var(--dur-base) var(--ease-standard),
-    --paper-shadow-far var(--dur-base) var(--ease-standard),
-    --paper-rim var(--dur-base) var(--ease-standard),
-    --chart-blue var(--dur-base) var(--ease-standard),
-    --chart-teal var(--dur-base) var(--ease-standard),
-    --chart-rust var(--dur-base) var(--ease-standard),
-    --chart-plum var(--dur-base) var(--ease-standard),
-    --chart-green var(--dur-base) var(--ease-standard),
-    --chart-slate var(--dur-base) var(--ease-standard),
-    --chart-gold var(--dur-base) var(--ease-standard),
-    --chart-clay var(--dur-base) var(--ease-standard),
-    --chart-iris var(--dur-base) var(--ease-standard),
-    --code-bg var(--dur-base) var(--ease-standard),
-    --code-fg var(--dur-base) var(--ease-standard);
+    --paper var(--dur-base) var(--ease-color),
+    --bg var(--dur-base) var(--ease-color),
+    --surface var(--dur-base) var(--ease-color),
+    --surface-2 var(--dur-base) var(--ease-color),
+    --line var(--dur-base) var(--ease-color),
+    --ink var(--dur-base) var(--ease-color),
+    --ink-2 var(--dur-base) var(--ease-color),
+    --ink-3 var(--dur-base) var(--ease-color),
+    --accent var(--dur-base) var(--ease-color),
+    --accent-hover var(--dur-base) var(--ease-color),
+    --accent-strong var(--dur-base) var(--ease-color),
+    --accent-strong-hover var(--dur-base) var(--ease-color),
+    --accent-soft var(--dur-base) var(--ease-color),
+    --accent-contrast var(--dur-base) var(--ease-color),
+    --highlight-bg var(--dur-base) var(--ease-color),
+    --danger var(--dur-base) var(--ease-color),
+    --warning var(--dur-base) var(--ease-color),
+    --ok var(--dur-base) var(--ease-color),
+    --danger-soft var(--dur-base) var(--ease-color),
+    --warning-soft var(--dur-base) var(--ease-color),
+    --ok-soft var(--dur-base) var(--ease-color),
+    --on-danger var(--dur-base) var(--ease-color),
+    --on-warning var(--dur-base) var(--ease-color),
+    --on-ok var(--dur-base) var(--ease-color),
+    --brand-period var(--dur-base) var(--ease-color),
+    --paper-shadow-near var(--dur-base) var(--ease-color),
+    --paper-shadow-far var(--dur-base) var(--ease-color),
+    --paper-rim var(--dur-base) var(--ease-color),
+    --chart-blue var(--dur-base) var(--ease-color),
+    --chart-teal var(--dur-base) var(--ease-color),
+    --chart-rust var(--dur-base) var(--ease-color),
+    --chart-plum var(--dur-base) var(--ease-color),
+    --chart-green var(--dur-base) var(--ease-color),
+    --chart-slate var(--dur-base) var(--ease-color),
+    --chart-gold var(--dur-base) var(--ease-color),
+    --chart-clay var(--dur-base) var(--ease-color),
+    --chart-iris var(--dur-base) var(--ease-color),
+    --code-bg var(--dur-base) var(--ease-color),
+    --code-fg var(--dur-base) var(--ease-color);
 }
 
 /* Stand-down window (the theme module adds a ~350ms class around the actual
@@ -142,9 +142,9 @@ html.zjs-palette-anim :not(html)::after {
   transition: none !important;
 }
 
-/* Typewriter caret: the gold bar after the character currently being
-   typed. The attribute disappears once the line completes, so this is an
-   activity-conditional loop; reduced-motion hides it entirely. */
+/* Typewriter caret: slim gold bar after the character currently being typed.
+   Liquid meniscus breathing runs on anime.js (`useStreamCaretRef` vars mode);
+   reduced motion / MotionProvider off omits data-next entirely. */
 .zj-typewriter-char {
   position: relative;
 }
@@ -156,19 +156,11 @@ html.zjs-palette-anim :not(html)::after {
   top: 0.08em;
   width: 0.07em;
   height: 0.82em;
+  border-radius: 2px;
   background: var(--accent-strong);
-  animation: zjs-caret-blink 1s steps(1, end) infinite;
-}
-
-@keyframes zjs-caret-blink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
+  transform-origin: 50% 100%;
+  transform: scaleY(var(--stream-caret-scale, 1));
+  opacity: var(--stream-caret-alpha, 1);
 }
 
 /* Theme toggle button: the three-state icons show/hide by
@@ -206,9 +198,9 @@ html.zjs-palette-anim :not(html)::after {
   animation-delay: 144ms;
 }
 
-/* Streaming tail caret: ONE slim 2px gold bar riding the last block's inline
-   flow — smooth sinusoidal breathing (never a hard blink), soft fade-out on
-   settle via .zj-streaming-tail-idle, hidden on print and reduced motion. */
+/* Streaming tail caret: ONE slim 2px gold bar riding the last block's inline flow.
+   Breathing runs on anime.js (`useStreamingTailMotion` CSS-variable loop); idle
+   class sinks into the baseline via transition after loop revert. */
 .zj-streaming-tail > :is(p, h1, h2, h3, h4, h5, h6, blockquote):last-child::after,
 .zj-streaming-tail > :is(ul, ol):last-child > li:last-child::after {
   content: "";
@@ -219,19 +211,18 @@ html.zjs-palette-anim :not(html)::after {
   vertical-align: -0.15em;
   background: var(--accent-strong);
   border-radius: 2px;
-  opacity: 1;
+  opacity: var(--stream-caret-alpha, 1);
   transform-origin: 50% 100%;
-  transition:
-    opacity var(--dur-fast) var(--ease-exit),
-    transform var(--dur-fast) var(--ease-exit);
-  animation: zjs-stream-caret 1.6s var(--ease-standard) infinite;
+  transform: scaleY(var(--stream-caret-scale, 1));
 }
 
 .zj-streaming-tail-idle > :is(p, h1, h2, h3, h4, h5, h6, blockquote):last-child::after,
 .zj-streaming-tail-idle > :is(ul, ol):last-child > li:last-child::after {
   opacity: 0;
   transform: scaleY(0.35);
-  animation: none;
+  transition:
+    opacity var(--dur-fast) var(--ease-exit),
+    transform var(--dur-fast) var(--ease-exit);
 }
 
 .zjs-inline-caret {
@@ -242,56 +233,12 @@ html.zjs-palette-anim :not(html)::after {
   background: var(--accent-strong);
   opacity: 1;
   transform-origin: 50% 100%;
-  transition:
-    opacity var(--dur-fast) var(--ease-exit),
-    transform var(--dur-fast) var(--ease-exit);
-  animation: zjs-stream-caret 1.6s var(--ease-standard) infinite;
+  transform: scaleY(1);
 }
 
-.zjs-caret-idle {
-  opacity: 0;
-  transform: scaleY(0.35);
-  animation: none;
-}
-
-/* Liquid ink meniscus breathing: the 2px gold ink filament draws up and relaxes
-   from its baseline origin (capillary rise, never a hard digital on/off blink).
-   All three streaming carets (block tail, inline code/math tail, think caret)
-   share this ONE meniscus curve on the token --ease-standard track. */
-@keyframes zjs-stream-caret {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-  50% {
-    opacity: 0.75;
-    transform: scaleY(0.85);
-  }
-}
-
-/* Open-tail newly mounted block entrance: plays ONCE per newly mounted block
-   inside the active tail only (frozen blocks never carry the class and never
-   re-animate). `backwards` fill releases all styles once the run completes. */
-.zjs-stream-tail > :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6, .code-card):only-child,
-.zjs-stream-tail > :last-child:is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6, .code-card) {
-  animation: zjs-stream-block-in var(--dur-base) var(--ease-enter) backwards;
-}
-
-@keyframes zjs-stream-block-in {
-  from {
-    opacity: 0;
-    transform: translateY(3px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Reasoning stream caret + bottom emergence mist: a slim gold bar inside
-   machine-voice thinking text and a soft mask so lines emerge from the paper
-   instead of popping against a hard scroll clip. */
+/* Reasoning stream caret + bottom emergence mist: anime.js drives breathing on
+   `.zj-think-caret` and text sheen on `.zjs-shimmer-text`; reduced motion keeps
+   static legible ink and no caret loop. */
 .zj-think-caret {
   display: inline-block;
   width: 2px;
@@ -302,10 +249,15 @@ html.zjs-palette-anim :not(html)::after {
   background: var(--accent-strong);
   opacity: 1;
   transform-origin: 50% 100%;
+  transform: scaleY(1);
+}
+
+.zjs-caret-idle {
+  opacity: 0;
+  transform: scaleY(0.35);
   transition:
     opacity var(--dur-fast) var(--ease-exit),
     transform var(--dur-fast) var(--ease-exit);
-  animation: zjs-stream-caret 1.6s var(--ease-standard) infinite;
 }
 
 .zjs-think-live-mask {
@@ -313,10 +265,8 @@ html.zjs-palette-anim :not(html)::after {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent 100%);
 }
 
-/* Active status / tool / thinking label sheen: background-clip:text gradient
-   sweep with a coherent wave — no filter, no backdrop-filter, no per-char
-   spans. Start/end stops share the base ink color so reduced-motion static
-   collapse leaves fully legible text (never invisible). */
+/* Active status / tool / thinking label sheen: background-clip:text gradient driven
+   by anime.js (`useShimmerRef`); static end-state is full ink legible. */
 .zjs-shimmer-text {
   background-image: linear-gradient(
     100deg,
@@ -331,34 +281,19 @@ html.zjs-palette-anim :not(html)::after {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: zjs-text-sheen 2.2s linear infinite;
 }
 
-@keyframes zjs-text-sheen {
-  from {
-    background-position: 120% 0;
-  }
-  to {
-    background-position: -120% 0;
-  }
-}
-
-/* Completed-sentence ticker roll (keyed by committed sentence text — plays
-   once per newly committed complete sentence, never on half-sentence ticks). */
+/* Completed-sentence preview roll container (entrance float played via anime.js). */
 .zjs-stream-roll {
   display: inline-block;
-  animation: zjs-stream-roll var(--dur-base) var(--ease-enter) backwards;
 }
 
-@keyframes zjs-stream-roll {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* Shared liquid stamp thumb (`Segmented` / `Tabs` touch): selected option keeps its
+   class and dark text color while ONE shared ink-stamp capsule carries the fill. */
+[data-stamp-thumb="true"] > [role="radio"][aria-checked="true"],
+[data-stamp-thumb="true"] > [role="tab"][aria-selected="true"] {
+  background-color: transparent;
+  background-image: none;
 }
 
 @media print {

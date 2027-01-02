@@ -7,6 +7,7 @@ import { Skeleton } from "../../../atoms/Skeleton/Skeleton.tsx";
 import { Spinner } from "../../../atoms/Spinner/Spinner.tsx";
 import { Collapse } from "../../../elements/Collapse/Collapse.tsx";
 import { useMotionAllowed } from "../../../hooks/motion.ts";
+import { useShimmerRef } from "../../../hooks/useStreamEffects.ts";
 import { useZjT } from "../../../i18n/context.tsx";
 import { ThinkPane } from "../../../matter/run/ThinkPane.tsx";
 import { cn } from "../../../styles/cn.ts";
@@ -43,6 +44,7 @@ function SectionThink({
       setForced(null);
     }
   }, [active]);
+  const shimmerRef = useShimmerRef(active && motionAllowed);
   if (!text.trim()) {
     return null;
   }
@@ -56,7 +58,7 @@ function SectionThink({
         variant="bare"
       >
         <Brain aria-hidden="true" className="size-3 shrink-0" />
-        <span className={cn("shrink-0", active && motionAllowed && SHIMMER_TEXT)}>
+        <span ref={shimmerRef} className={cn("shrink-0", active && motionAllowed && SHIMMER_TEXT)}>
           {active ? t("ai_thinking") : t("chat.thought")}
         </span>
         <ChevronDown

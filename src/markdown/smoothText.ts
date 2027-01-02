@@ -6,13 +6,15 @@
     character pace while the stream is open — `balanced` (default) or the
     softer `silky` — and returns the text verbatim once it has settled (a
     finished answer never keeps typing), or immediately under `realtime`.
-    Timer-driven on purpose: rAF is suspended in occluded tabs and never
-    fires in the in-app webview, so a rAF-only tween would strand the
-    reveal mid-way there. */
+    Driven on the unified anime.js engine clock (`createEngineTicker`) so
+    playback follows package speed/motion gating; pauses instantly when caught
+    up and flushes on tab hide (`visibilitychange`) so background tabs never
+    accumulate slow-motion backlog. */
 
 import { useEffect, useRef, useState } from "react";
 
 import { useMotionAllowed } from "../hooks/motion.ts";
+import { createEngineTicker } from "../lib/motionEngine.ts";
 
 export type SmoothPreset = "realtime" | "balanced" | "silky";
 
@@ -28,7 +30,6 @@ const PACES: Record<Exclude<SmoothPreset, "realtime">, Pace> = {
   silky: { base: 24, max: 150 },
 };
 
-const TICK_MS = 48;
 /** A jump larger than this is not a stream delta (an initial payload, a
     replay, a regenerate): snap to the whole text instead of typing it. */
 const LARGE_APPEND = 160;
@@ -85,7 +86,7 @@ export function settleRevealBound(text: string, n: number): number {
   return out;
 }
 
-/** The smooth streaming reveal.  Returns the visible prefix of `text`. */
+/** The smooth streaming reveal. Returns the visible prefix of `text` (anime.js engine driven). */
 export function useSmoothText(text: string, settled: boolean, preset: SmoothPreset = "balanced"): string {
   const motionAllowed = useMotionAllowed();
   const enabled = !settled && preset !== "realtime" && motionAllowed;
@@ -93,13 +94,11 @@ export function useSmoothText(text: string, settled: boolean, preset: SmoothPres
   const shownRef = useRef(shown);
   const targetRef = useRef(text);
   const prevRef = useRef(text);
-  const lastTsRef = useRef(0);
+  const tickerRef = useRef<ReturnType<typeof createEngineTicker> | null>(null);
 
   shownRef.current = shown;
   targetRef.current = text;
 
-  // a changed text: a stream delta keeps the reveal going; a replaced /
-  // shrunk / oversized text snaps straight to the whole thing
   useEffect(() => {
     const prev = prevRef.current;
     prevRef.current = text;
@@ -111,49 +110,54 @@ export function useSmoothText(text: string, settled: boolean, preset: SmoothPres
     if (!text.startsWith(prev) || text.length < shownRef.current || text.length - shownRef.current > LARGE_APPEND) {
       shownRef.current = text.length;
       setShown(text.length);
-    }
-  }, [text, enabled]);
-
-  // the paced reveal tick (armed only while the stream is open)
-  useEffect(() => {
-    if (!enabled) {
+      tickerRef.current?.stop();
       return;
     }
-    lastTsRef.current = performance.now();
-    const timer = window.setInterval(() => {
+    if (text.length > shownRef.current) tickerRef.current?.start();
+  }, [text, enabled]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const ticker = createEngineTicker((dtMs) => {
       const target = targetRef.current;
       const cur = shownRef.current;
       if (cur >= target.length) {
+        ticker.stop();
         return;
       }
-      const now = performance.now();
-      const dt = Math.min(200, Math.max(16, now - lastTsRef.current));
-      lastTsRef.current = now;
+      const dt = Math.min(200, Math.max(4, dtMs));
       const pace = baselineOfPreset(preset);
       const backlog = target.length - cur;
       const cps = Math.min(pace.max, pace.base + backlog * 2.4);
       let next = Math.min(target.length, cur + Math.max(1, Math.round((cps * dt) / 1000)));
       next = settleRevealBound(target, next);
-      // never split a surrogate pair (a cut emoji renders U+FFFD)
       if (next < target.length) {
         const code = target.charCodeAt(next - 1);
-        if (code >= 0xd800 && code <= 0xdbff) {
-          next += 1;
-        }
+        if (code >= 0xd800 && code <= 0xdbff) next += 1;
       }
-      if (next <= cur) {
-        return;
-      }
+      if (next <= cur) return;
       shownRef.current = next;
       setShown(next);
-    }, TICK_MS);
+      if (next >= target.length) ticker.stop();
+    });
+    tickerRef.current = ticker;
+    if (shownRef.current < targetRef.current.length) ticker.start();
+
+    const onVisibility = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+        shownRef.current = targetRef.current.length;
+        setShown(targetRef.current.length);
+        ticker.stop();
+      }
+    };
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      window.clearInterval(timer);
+      ticker.dispose();
+      tickerRef.current = null;
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [enabled, preset]);
 
-  if (!enabled) {
-    return text;
-  }
+  if (!enabled) return text;
   return shown >= text.length ? text : text.slice(0, shown);
 }

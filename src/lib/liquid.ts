@@ -3,7 +3,7 @@
  * Liquid is the continuity medium between states, never a new color or an SVG
  * gooey filter. Two physical invariants govern every liquid transition:
  *  1. Velocity continuity on interruption: all motion is evaluated from the
- *     closed-form damped harmonic oscillator (`solveSpring`), so cutting a
+ *     closed-form damped harmonic oscillator (`solveAnimeSpring` (anime.js `spring` solver)), so cutting a
  *     transition mid-flight re-targets from exact position AND velocity without
  *     rAF frame loops or Euler drift.
  *  2. Volume conservation: a moving droplet stretches along its velocity vector
@@ -15,7 +15,8 @@
  * CSS individual transform properties) bake these samples into compositor
  * keyframes and stop cleanly at exact target geometry. */
 
-import { type SpringConfig, solveSpring } from "./spring.ts";
+import type { SpringConfig } from "./spring.ts";
+import { solveAnimeSpring } from "./springEase.ts";
 
 export interface LiquidEdgePairConfig {
   lead: SpringConfig;
@@ -102,7 +103,7 @@ export function bakeSpringCurve(
     from === to && initialVelocity === 0
       ? minDurationMs
       : settleDuration(
-          (tMs) => solveSpring(from, initialVelocity, to, tMs, config),
+          (tMs) => solveAnimeSpring(config, from, initialVelocity, to, tMs),
           to,
           minDurationMs,
           maxDurationMs,
@@ -117,7 +118,7 @@ export function bakeSpringCurve(
   return times.map((timeMs, index) => {
     const last = index === times.length - 1;
     if (last) return { timeMs: durationMs, offset: 1, value: to, velocity: 0 };
-    const state = solveSpring(from, initialVelocity, to, timeMs, config);
+    const state = solveAnimeSpring(config, from, initialVelocity, to, timeMs);
     return { timeMs, offset: durationMs > 0 ? timeMs / durationMs : 1, value: state.value, velocity: state.velocity };
   });
 }
@@ -176,7 +177,7 @@ export function sampleLiquidSpanFrames(
 
   const durationMs = settleDuration(
     (tMs) => {
-      const l = solveSpring(fromLeft, fromLeftV, targetStart, tMs, leftConfig);
+      const l = solveAnimeSpring(leftConfig, fromLeft, fromLeftV, targetStart, tMs);
       return { value: l.value, velocity: l.velocity };
     },
     targetStart,
@@ -187,7 +188,7 @@ export function sampleLiquidSpanFrames(
   );
   const bothDuration = settleDuration(
     (tMs) => {
-      const r = solveSpring(fromRight, fromRightV, targetEnd, tMs, rightConfig);
+      const r = solveAnimeSpring(rightConfig, fromRight, fromRightV, targetEnd, tMs);
       return { value: r.value, velocity: r.velocity };
     },
     targetEnd,
@@ -207,8 +208,8 @@ export function sampleLiquidSpanFrames(
       const size = Math.max(minSize, targetEnd - targetStart);
       return { timeMs: spanDuration, offset: 1, x: targetStart, size };
     }
-    const l = solveSpring(fromLeft, fromLeftV, targetStart, timeMs, leftConfig).value;
-    const r = solveSpring(fromRight, fromRightV, targetEnd, timeMs, rightConfig).value;
+    const l = solveAnimeSpring(leftConfig, fromLeft, fromLeftV, targetStart, timeMs).value;
+    const r = solveAnimeSpring(rightConfig, fromRight, fromRightV, targetEnd, timeMs).value;
     const size = Math.max(minSize, r - l);
     const x = (l + r - size) / 2;
     return {

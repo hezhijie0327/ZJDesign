@@ -1,4 +1,6 @@
-import { forwardRef, type InputHTMLAttributes, type ReactNode, useCallback, useState } from "react";
+import { forwardRef, type InputHTMLAttributes, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { useMotionAllowed } from "../../hooks/motion.ts";
+import { animateStampImprint } from "../../lib/signatureMotion.ts";
 
 import { cn } from "../../styles/cn.ts";
 
@@ -22,8 +24,18 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
   { checked, defaultChecked, onCheckedChange, children, className, disabled, indeterminate, ...rest },
   ref,
 ) {
+  const motionAllowed = useMotionAllowed();
   const [inner, setInner] = useState(defaultChecked ?? false);
   const on = checked ?? inner;
+  const boxRef = useRef<HTMLSpanElement>(null);
+  const activeMark = on || Boolean(indeterminate);
+  const prevMarkRef = useRef(activeMark);
+  useEffect(() => {
+    const was = prevMarkRef.current;
+    prevMarkRef.current = activeMark;
+    if (was === activeMark || !motionAllowed) return;
+    return animateStampImprint(boxRef.current, activeMark);
+  }, [activeMark, motionAllowed]);
   const setInputRef = useCallback(
     (node: HTMLInputElement | null) => {
       if (node) node.indeterminate = Boolean(indeterminate);
@@ -39,6 +51,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
   };
   const box = (
     <span
+      ref={boxRef}
       aria-hidden="true"
       className={cn(
         "relative inline-grid size-4.5 shrink-0 place-items-center rounded-sm border transition-[background-color,border-color,scale] dur-base ease-standard peer-active:scale-95",

@@ -1,4 +1,3 @@
-import { createAnimatable } from "animejs/animatable";
 import { animate, type JSAnimation } from "animejs/animation";
 import type { Spring } from "animejs/easings";
 import { type WAAPIAnimation, waapi } from "animejs/waapi";
@@ -9,67 +8,131 @@ import { createMotionSpring } from "./springEase.ts";
 
 export { createMotionSpring, sampleSpringLinear } from "./springEase.ts";
 
-// Narrow structural WAAPI params (`animejs/types` is internal-only in package exports).
-export type MotionWaapiParams = Record<string, unknown> & {
-  ease?: unknown;
+export interface MotionWaapiPlayOptions {
   duration?: number;
-  onComplete?: (self: WAAPIAnimation) => void;
-};
+  easing?: string;
+  onComplete?: () => void;
+}
 
 interface ActiveNumberFlight {
   anim: JSAnimation;
   snapToTarget: () => void;
 }
 
-const activeWaapi = new Set<Animation>();
+const activeWaapiNative = new Set<Animation>();
+const activeWaapiWrappers = new Set<WAAPIAnimation>();
 const activeNumbers = new Set<ActiveNumberFlight>();
+const activeTickers = new Set<{ syncSpeed: () => void; pause: () => void }>();
+const activeLoops = new Set<JSAnimation>();
+const activeTweens = new Set<JSAnimation>();
 
-// Global gate listener for package-owned flights only (never pauses a host's
-// unrelated anime.js engine timers). Disabling motion snaps scalar flights to
-// exact target and cancels WAAPI flights (hooks hold final layout geometry inline).
+function trackNativeWaapi(nativeList: Animation[]): () => void {
+  for (const anim of nativeList) activeWaapiNative.add(anim);
+  return () => {
+    for (const anim of nativeList) activeWaapiNative.delete(anim);
+  };
+}
+
+// Global gate listener for package-owned flights only (never pauses or retunes a
+// host's own anime.js instances). Speed changes update playback rate live on
+// running flights; disabling motion snaps scalar flights to exact target,
+// cancels WAAPI flights, and pauses continuous tickers.
 subscribeMotionGate(() => {
-  if (isMotionAllowedNow()) return;
-  for (const flight of [...activeNumbers]) {
-    flight.anim.revert(false);
-    flight.snapToTarget();
+  if (!isMotionAllowedNow()) {
+    for (const flight of [...activeNumbers]) {
+      flight.anim.revert(false);
+      flight.snapToTarget();
+    }
+    activeNumbers.clear();
+    activeWaapiNative.clear();
+    for (const w of [...activeWaapiWrappers]) w.cancel();
+    activeWaapiWrappers.clear();
+    for (const t of activeTickers) t.pause();
+    for (const anim of [...activeLoops]) anim.revert(false);
+    activeLoops.clear();
+    for (const anim of [...activeTweens]) anim.revert(false);
+    activeTweens.clear();
+    return;
   }
-  activeNumbers.clear();
-  for (const anim of activeWaapi) anim.cancel();
-  activeWaapi.clear();
+  const speed = motionSpeedFactor();
+  for (const anim of activeLoops) anim.speed = speed;
+  for (const anim of activeTweens) anim.speed = speed;
+  for (const flight of activeNumbers) flight.anim.speed = speed;
+  for (const w of activeWaapiWrappers) w.speed = speed;
+  for (const anim of activeWaapiNative) anim.playbackRate = speed;
+  for (const t of activeTickers) t.syncSpeed();
 });
 
 export interface MotionHandle {
   cancel: () => void;
 }
 
-const NOOP_HANDLE: MotionHandle = { cancel() {} };
-
-/** Unified WAAPI playback entry for keyframe drivers (liquid indicators, switch
- *  droplet deformation, overlays). Routes through `target.animate` and tracks
- *  in-flight animations so a global motion-off gate cancels all of them at once. */
-export function playWaaPi(target: HTMLElement, keyframes: Keyframe[], options: KeyframeAnimationOptions): Animation {
-  if (!isMotionAllowedNow() || typeof target.animate !== "function") {
-    return {
-      cancel() {},
-      finish() {},
-      pause() {},
-      play() {},
-    } as unknown as Animation;
-  }
-  const anim = target.animate(keyframes, options);
-  anim.playbackRate = motionSpeedFactor();
-  activeWaapi.add(anim);
-  const cleanup = () => activeWaapi.delete(anim);
-  if (typeof anim.addEventListener === "function") {
-    anim.addEventListener("finish", cleanup, { once: true });
-    anim.addEventListener("cancel", cleanup, { once: true });
-  }
-  return anim;
+export interface MotionTicker {
+  start: () => void;
+  stop: () => void;
+  dispose: () => void;
 }
 
-/** Drive a scalar from -> to on an anime.js spring easing and report values via callback.
- *  Pure DOM-free callbacks (never touches React state directly -> no act warnings).
- *  Motion-off or SSR snaps to exact `to` synchronously with zero timers/rAF. */
+const NOOP_HANDLE: MotionHandle = { cancel() {} };
+
+/** Compositor WAAPI playback through anime.js `waapi.animate` for pre-baked spring
+ *  keyframes (`useLiquidIndicator`, `useLiquidSwitchThumb`). Converts `Keyframe[]`
+ *  into anime's property-keyed form; anime drives native WAAPI on the compositor
+ *  and manages interruption cleanup (`commitStyles` + release on replacement).
+ *  Tracked in the package motion registry so global `MotionProvider` disable cancels
+ *  flights and `MotionProvider` `speed` retunes `playbackRate` live. */
+export function playWaaPi(
+  target: HTMLElement,
+  keyframes: Keyframe[],
+  options: MotionWaapiPlayOptions = {},
+): MotionHandle {
+  const first = keyframes[0];
+  if (!isMotionAllowedNow() || typeof target.animate !== "function" || !first) {
+    options.onComplete?.();
+    return NOOP_HANDLE;
+  }
+  const params: Record<string, unknown> = {
+    duration: options.duration ?? 243,
+    ease: options.easing ?? "linear",
+    playbackRate: motionSpeedFactor(),
+  };
+  for (const key of Object.keys(first)) {
+    if (key === "offset" || key === "easing") continue;
+    params[key] = keyframes.map((frame) => frame[key as keyof Keyframe]);
+  }
+  let wrapper: WAAPIAnimation | null = null;
+  let untrackNative: () => void = () => {};
+  let finished = false;
+  const cleanup = () => {
+    if (finished) return;
+    finished = true;
+    activeWaapiWrappers.delete(wrapper!);
+    untrackNative();
+  };
+  const w = waapi.animate(target, {
+    ...params,
+    onComplete: () => {
+      if (finished) return;
+      cleanup();
+      options.onComplete?.();
+    },
+  } as Parameters<typeof waapi.animate>[1]);
+  wrapper = w;
+  activeWaapiWrappers.add(w);
+  untrackNative = trackNativeWaapi(w.animations);
+
+  return {
+    cancel: () => {
+      if (finished) return;
+      cleanup();
+      w.cancel();
+    },
+  };
+}
+
+/** Scalar spring flight on an anime.js `JSAnimation` (anime `spring` solver).
+ *  Motion-off or SSR snaps to exact `to` synchronously with zero timers/rAF.
+ *  Tracked for live speed updates and global motion-off snap-to-target. */
 export function animateNumber(opts: {
   from: number;
   to: number;
@@ -93,6 +156,8 @@ export function animateNumber(opts: {
   const flight: ActiveNumberFlight = {
     anim: null as unknown as JSAnimation,
     snapToTarget: () => {
+      if (done) return;
+      done = true;
       onUpdate(to);
       onComplete?.();
     },
@@ -125,74 +190,77 @@ export function animateNumber(opts: {
   };
 }
 
-/** Compositor WAAPI flight through anime.js `waapi.animate` with an anime.js spring ease.
- *  Falls back to synchronous `snap()` when motion is off or DOM `animate` is unavailable (jsdom). */
-export function animateWaapi(
-  target: HTMLElement | SVGElement,
-  params: MotionWaapiParams,
-  opts: { spec?: MotionSpringSpec; snap?: () => void; onComplete?: () => void } = {},
-): MotionHandle {
-  const { spec, snap, onComplete } = opts;
-  if (!isMotionAllowedNow() || typeof target.animate !== "function") {
-    snap?.();
-    onComplete?.();
-    return NOOP_HANDLE;
-  }
-  const ease = spec ? createMotionSpring(spec) : ((params.ease as string | undefined) ?? "linear");
-  const anim: WAAPIAnimation = waapi.animate(target, {
-    ...params,
-    ease,
-    onComplete: () => onComplete?.(),
+/** Continuous per-frame ticker on the anime.js unified engine clock (`JSAnimation`
+ *  playhead with `onUpdate`). Replaces hand-rolled `requestAnimationFrame` / `setInterval`
+ *  animation loops: no timers of our own, `playbackRate` follows `MotionProvider` `speed`
+ *  live, and `stop()` pauses the anime instance so idle periods cost zero frames.
+ *  `dtMs` passed to `onTick` is engine elapsed time already scaled by playback rate. */
+export function createEngineTicker(onTick: (dtMs: number) => void): MotionTicker {
+  let lastTime = 0;
+  let running = false;
+  const proxy = { t: 0 };
+  const anim: JSAnimation = animate(proxy, {
+    t: 1,
+    duration: 86_400_000,
+    ease: "linear",
+    autoplay: false,
+    playbackRate: motionSpeedFactor(),
+    onUpdate: (self) => {
+      if (!running) return;
+      const now = self.currentTime;
+      const dt = Math.max(0, now - lastTime);
+      lastTime = now;
+      if (dt > 0) onTick(dt);
+    },
   });
-  let cancelled = false;
+
+  const entry = {
+    syncSpeed: () => {
+      anim.speed = motionSpeedFactor();
+    },
+    pause: () => {
+      running = false;
+      anim.pause();
+    },
+  };
+  activeTickers.add(entry);
+
   return {
-    cancel: () => {
-      if (cancelled) return;
-      cancelled = true;
-      anim.cancel();
+    start: () => {
+      if (running || !isMotionAllowedNow()) return;
+      running = true;
+      lastTime = anim.currentTime;
+      anim.speed = motionSpeedFactor();
+      anim.play();
+    },
+    stop: () => {
+      if (!running) return;
+      entry.pause();
+    },
+    dispose: () => {
+      activeTickers.delete(entry);
+      running = false;
+      anim.revert(false);
     },
   };
 }
 
-export interface ValueAnimatable {
-  set: (to: number) => void;
-  revert: () => void;
-  get: () => number;
+/** Track a continuous anime.js `loop: true` flight in the package motion registry
+ *  so `MotionProvider` `speed` retunes it live and `enabled={false}` reverts its
+ *  inline styles immediately. Returns an unregister function (call on cleanup). */
+export function registerLoopFlight(anim: JSAnimation): () => void {
+  activeLoops.add(anim);
+  return () => {
+    activeLoops.delete(anim);
+  };
 }
 
-/** Continuous single-value setter backed by anime.js `createAnimatable` (spring voice).
- *  Ideal for pointer-chased or rapidly re-targeted values with velocity carry-over. */
-export function createNumberAnimatable(
-  initial: number,
-  spec: MotionSpringSpec,
-  onValue: (v: number) => void,
-): ValueAnimatable {
-  if (!isMotionAllowedNow()) {
-    let cur = initial;
-    return {
-      set(to: number) {
-        cur = to;
-        onValue(to);
-      },
-      revert() {},
-      get: () => cur,
-    };
-  }
-  const proxy = { v: initial };
-  const dur = createMotionSpring(spec).settlingDuration;
-  const ease = createMotionSpring(spec);
-  const anim = createAnimatable(proxy, {
-    v: { unit: "", duration: dur, ease },
-    autoplay: true,
-    onUpdate: () => onValue(proxy.v),
-  } as Parameters<typeof createAnimatable>[1]) as ReturnType<typeof createAnimatable> & { v: (to: number) => unknown };
-  return {
-    set(to: number) {
-      anim.v(to);
-    },
-    revert() {
-      anim.revert();
-    },
-    get: () => proxy.v,
+/** Track a finite anime.js `JSAnimation` in the package motion registry so
+ *  `MotionProvider` `speed` retunes it live and `enabled={false}` reverts inline
+ *  styles immediately (CSS resting state = exact target). Returns unregister. */
+export function registerTweenFlight(anim: JSAnimation): () => void {
+  activeTweens.add(anim);
+  return () => {
+    activeTweens.delete(anim);
   };
 }

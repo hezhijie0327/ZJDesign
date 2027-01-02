@@ -4,8 +4,9 @@
  * StreamingMarkdown — the ONE anti-stutter streaming markdown engine shared by
  * Streamdown, ai's MarkdownAnswer and the ChatBot Kit default renderer.
  *
- * - `useStreamReveal` jitter buffer: ≤120ms hard max lag, fractional-carry smooth
- *   release, flushes on settle / hidden tab, verbatim under reduced motion.
+ * - `useStreamReveal` jitter buffer: ≤120ms hard max lag, anime.js engine ticker
+ *   (`createEngineTicker`) release, flushes on settle / hidden tab, verbatim under
+ *   reduced motion.
  * - Incremental block cache (`useIncrementalBlocks`): O(delta) line scanning,
  *   frozen blocks keep identical `raw` and `startOffset` and NEVER re-render
  *   or re-animate (`Markdown` is memoized).
@@ -15,13 +16,14 @@
  *   wire text and never freezes into the block cache.
  * - Open code fences render immediately via `CodeCard highlight={false}` in
  *   the exact closed `.code-card` shell; Shiki highlights once at fence close.
- * - Zero per-character span churn: newly mounted tail blocks play ONE soft
- *   fade-rise (`zjs-stream-tail` on the open tail block only); the single slim
- *   gold caret breathes softly and fades out on settle.
+ * - Zero per-character span churn: newly mounted open-tail blocks play ONE anime
+ *   liquid float (`useStreamingTailMotion` / `playStreamFloat`); the slim 2px gold
+ *   caret breathes on anime.js and sinks into baseline on settle.
  */
 
-import { memo, type ReactNode } from "react";
+import { memo, type ReactNode, useRef } from "react";
 import { useExitPresence } from "../hooks/useExitPresence.ts";
+import { useStreamCaretRef, useStreamingTailMotion } from "../hooks/useStreamEffects.ts";
 import { useStreamReveal } from "../hooks/useStreamReveal.ts";
 import { cn } from "../styles/cn.ts";
 import { useIncrementalBlocks } from "./blockCache.ts";
@@ -79,9 +81,13 @@ export function StreamingBlocks({
       caretRender && (caretClosing || !caretOn) && "zj-streaming-tail-idle",
       !settled && "zjs-stream-tail",
     ) || undefined;
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const lastBlockKey = !settled && blocks.length > 0 ? (blocks[blocks.length - 1]?.startOffset ?? null) : null;
+  useStreamingTailMotion(rootRef, lastBlockKey, !settled, Boolean(caretRender && !caretClosing && caretOn));
+  const inlineCaretRef = useStreamCaretRef(Boolean(caretRender && !caretClosing && caretOn), "self");
 
   return (
-    <div className={className}>
+    <div className={className} ref={rootRef}>
       {blocks.map((block, i) => {
         const isOpenTail = i === blocks.length - 1 && !settled;
         if (!isOpenTail) {
@@ -114,7 +120,10 @@ export function StreamingBlocks({
               )}
               {caretRender ? (
                 <div aria-hidden="true" className="flex items-center pt-1.5">
-                  <span className={caretClosing || !caretOn ? "zjs-inline-caret zjs-caret-idle" : "zjs-inline-caret"} />
+                  <span
+                    ref={inlineCaretRef}
+                    className={caretClosing || !caretOn ? "zjs-inline-caret zjs-caret-idle" : "zjs-inline-caret"}
+                  />
                 </div>
               ) : null}
             </div>
@@ -131,7 +140,10 @@ export function StreamingBlocks({
               </div>
               {caretRender ? (
                 <div aria-hidden="true" className="flex items-center pt-1.5">
-                  <span className={caretClosing || !caretOn ? "zjs-inline-caret zjs-caret-idle" : "zjs-inline-caret"} />
+                  <span
+                    ref={inlineCaretRef}
+                    className={caretClosing || !caretOn ? "zjs-inline-caret zjs-caret-idle" : "zjs-inline-caret"}
+                  />
                 </div>
               ) : null}
             </div>

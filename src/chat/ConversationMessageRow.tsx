@@ -281,7 +281,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
               </div>
             ) : undefined
           }
-          bodyClassName={inlineEdit ? "w-full px-4 py-2 leading-relaxed" : "px-4 py-2 leading-relaxed"}
+          bodyClassName={inlineEdit ? "w-[min(20rem,70vw)] px-4 py-2 leading-relaxed" : "px-4 py-2 leading-relaxed"}
           branch={inlineEdit ? undefined : branchNode}
           branchAlwaysVisible={false}
           editing={inlineEdit}

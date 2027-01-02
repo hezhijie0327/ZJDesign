@@ -5,6 +5,7 @@ import { Button } from "../../atoms/Button/Button.tsx";
 import { IconButton } from "../../atoms/IconButton/IconButton.tsx";
 import { Collapse } from "../../elements/Collapse/Collapse.tsx";
 import { useMotionAllowed } from "../../hooks/motion.ts";
+import { useShimmerRef } from "../../hooks/useStreamEffects.ts";
 import { useZjT } from "../../i18n/context.tsx";
 import { formatMs } from "../../lib/format.ts";
 import { cn } from "../../styles/cn.ts";
@@ -74,6 +75,7 @@ export function CallRow({
 }: CallRowProps) {
   const t = useZjT();
   const motionAllowed = useMotionAllowed();
+  const shimmerRef = useShimmerRef(status === "pending" && motionAllowed);
   const L = {
     debug: labels?.debug ?? t("run.debug"),
     interrupted: labels?.interrupted ?? t("run.settled.interrupted"),
@@ -101,7 +103,13 @@ export function CallRow({
           sits flush RIGHT before the chevron (the family right-edge
           contract). */}
       <span className="min-w-0 flex-1 truncate text-start" dir="auto">
-        {status === "pending" && motionAllowed ? <span className={SHIMMER_TEXT}>{label}</span> : label}
+        {status === "pending" && motionAllowed ? (
+          <span ref={shimmerRef} className={SHIMMER_TEXT}>
+            {label}
+          </span>
+        ) : (
+          label
+        )}
       </span>
       <span className="ms-2 flex shrink-0 items-center gap-1.5 font-mono text-xs tabular-nums">
         {rowMetric ? <span className={status === "error" ? "text-danger" : "text-ink-2"}>{rowMetric}</span> : null}

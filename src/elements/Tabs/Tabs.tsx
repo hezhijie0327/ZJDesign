@@ -3,6 +3,8 @@ import { useEffect, useRef } from "react";
 
 import { useMotionAllowed } from "../../hooks/motion.ts";
 import { useLiquidIndicator } from "../../hooks/useLiquidIndicator.ts";
+import { useLiquidStampThumb } from "../../hooks/useLiquidStampThumb.ts";
+import { animateChipStamp } from "../../lib/signatureMotion.ts";
 import { cn } from "../../styles/cn.ts";
 import { PRESS, SEGMENT_TOUCH, SEGMENT_TOUCH_ACTIVE, SEGMENT_TOUCH_IDLE, TABLIST } from "../../styles/fragments.ts";
 import type { TabIcon } from "../TabButton/TabButton.tsx";
@@ -67,6 +69,8 @@ export function Tabs<Id extends string>({
   className,
 }: TabsProps<Id>) {
   const rowRef = useRef<HTMLDivElement>(null);
+  const stampThumbRef = useRef<HTMLSpanElement>(null);
+  const prevPillSelRef = useRef<string>(selected);
   const motionAllowed = useMotionAllowed();
   const getSelectedTab = () => rowRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ?? null;
   const underlineIndicatorRef = useLiquidIndicator({
@@ -116,6 +120,23 @@ export function Tabs<Id extends string>({
     }
   }, [selectionKey, motionAllowed]);
 
+  useLiquidStampThumb({
+    containerRef: rowRef,
+    thumbRef: stampThumbRef,
+    targetSelector: '[role="tab"][aria-selected="true"]',
+    valueKey: selected,
+    enabled: variant === "touch",
+    deps: [selected, tabs.length, variant, className],
+  });
+
+  useEffect(() => {
+    const changed = prevPillSelRef.current !== selected;
+    prevPillSelRef.current = selected;
+    if (!changed || variant !== "pill" || !motionAllowed) return;
+    const btn = rowRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ?? null;
+    return animateChipStamp(btn);
+  }, [selected, variant, motionAllowed]);
+
   const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const count = tabs.length;
     if (count === 0) {
@@ -153,13 +174,22 @@ export function Tabs<Id extends string>({
 
   const shellClass =
     variant === "touch"
-      ? cn(TABLIST, className)
+      ? cn(TABLIST, "relative", className)
       : variant === "pill"
         ? cn("relative flex shrink-0 items-center gap-2", className)
         : cn("relative flex shrink-0 items-center", className);
 
   return (
     <div ref={rowRef} aria-label={ariaLabel} className={shellClass} role="tablist">
+      {variant === "touch" ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bg-accent-strong ink-stamp shadow-card"
+          data-stamp-thumb=""
+          ref={stampThumbRef}
+          style={{ opacity: 0, transformOrigin: "50% 50%" }}
+        />
+      ) : null}
       {variant === "underline" ? (
         <span
           aria-hidden="true"
@@ -171,6 +201,7 @@ export function Tabs<Id extends string>({
       {tabs.map((tab, index) => {
         const isSelected = tab.id === selected;
         const itemClass = cn(
+          "relative",
           variant === "touch"
             ? cn(SEGMENT_TOUCH, "whitespace-nowrap", isSelected ? SEGMENT_TOUCH_ACTIVE : SEGMENT_TOUCH_IDLE)
             : variant === "pill"

@@ -17,6 +17,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { createEngineTicker } from "../lib/motionEngine.ts";
+
 import type { SmoothPreset } from "../markdown/smoothText.ts";
 import { useMotionAllowed } from "./motion.ts";
 
@@ -75,7 +77,7 @@ export function computeSmoothRevealStep(
 
 interface ArrivalChunk {
   n: number;
-  t: number;
+  ageMs: number;
 }
 
 export function useStreamReveal(text: string, settled: boolean, preset: SmoothPreset = "balanced"): string {
@@ -87,6 +89,7 @@ export function useStreamReveal(text: string, settled: boolean, preset: SmoothPr
   const prevTextRef = useRef(text);
   const queueRef = useRef<ArrivalChunk[]>([]);
   const carryRef = useRef(0);
+  const tickerRef = useRef<ReturnType<typeof createEngineTicker> | null>(null);
 
   targetRef.current = text;
 
@@ -109,31 +112,27 @@ export function useStreamReveal(text: string, settled: boolean, preset: SmoothPr
     }
     const delta = text.length - prev.length;
     if (delta > 0) {
-      queueRef.current.push({ n: delta, t: performance.now() });
+      queueRef.current.push({ n: delta, ageMs: 0 });
+      if (shownRef.current < text.length) tickerRef.current?.start();
     }
   }, [text, enabled]);
 
   useEffect(() => {
     if (!enabled) return;
-    let stopped = false;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    let raf: number | null = null;
-    let lastTs = performance.now();
-
-    const tick = () => {
-      const now = performance.now();
-      const dt = Math.max(1, now - lastTs);
-      lastTs = now;
+    const ticker = createEngineTicker((dtMs) => {
       const target = targetRef.current;
       const cur = shownRef.current;
       if (cur >= target.length) {
-        if (queueRef.current.length) queueRef.current = [];
+        queueRef.current = [];
         carryRef.current = 0;
+        ticker.stop();
         return;
       }
       const backlog = target.length - cur;
-      const head = queueRef.current[0];
-      const oldestAge = head ? Math.max(0, now - head.t) : STREAM_REVEAL.maxLagMs;
+      const q = queueRef.current;
+      for (const chunk of q) chunk.ageMs += dtMs;
+      const head = q[0];
+      const oldestAge = head ? head.ageMs : STREAM_REVEAL.maxLagMs;
       const pace: Exclude<SmoothPreset, "realtime"> = preset === "silky" ? "silky" : "balanced";
       const hidden = typeof document !== "undefined" && document.visibilityState === "hidden";
       let next: number;
@@ -141,21 +140,18 @@ export function useStreamReveal(text: string, settled: boolean, preset: SmoothPr
         next = target.length;
         carryRef.current = 0;
       } else {
-        const step = computeSmoothRevealStep(backlog, oldestAge, dt, carryRef.current, pace);
+        const step = computeSmoothRevealStep(backlog, oldestAge, dtMs, carryRef.current, pace);
         carryRef.current = step.carry;
         next = Math.min(target.length, cur + step.count);
       }
       // Never split a UTF-16 surrogate pair (a cut emoji renders U+FFFD)
       if (next < target.length && next > 0) {
         const code = target.charCodeAt(next - 1);
-        if (code >= 0xd800 && code <= 0xdbff) {
-          next = Math.min(target.length, next + 1);
-        }
+        if (code >= 0xd800 && code <= 0xdbff) next = Math.min(target.length, next + 1);
       }
       let toConsume = next - cur;
-      const q = queueRef.current;
       while (toConsume > 0 && q.length > 0) {
-        const h = q[0] as ArrivalChunk;
+        const h = q[0]!;
         const take = Math.min(toConsume, h.n);
         h.n -= take;
         toConsume -= take;
@@ -165,33 +161,30 @@ export function useStreamReveal(text: string, settled: boolean, preset: SmoothPr
         shownRef.current = next;
         setShown((prev) => (prev === next ? prev : next));
       }
-    };
-
-    const fire = (fromRaf: boolean) => {
-      if (stopped) return;
-      if (timer !== null) {
-        clearTimeout(timer);
-        timer = null;
+      if (next >= target.length) {
+        queueRef.current = [];
+        carryRef.current = 0;
+        ticker.stop();
       }
-      if (!fromRaf && raf !== null) cancelAnimationFrame(raf);
-      raf = null;
-      tick();
-      schedule();
-    };
+    });
+    tickerRef.current = ticker;
+    if (shownRef.current < targetRef.current.length) ticker.start();
 
-    const schedule = () => {
-      if (stopped) return;
-      timer = setTimeout(() => fire(false), STREAM_REVEAL.tickMs);
-      if (typeof requestAnimationFrame === "function") {
-        raf = requestAnimationFrame(() => fire(true));
+    const onVisibility = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+        queueRef.current = [];
+        carryRef.current = 0;
+        shownRef.current = targetRef.current.length;
+        setShown(targetRef.current.length);
+        ticker.stop();
       }
     };
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisibility);
 
-    schedule();
     return () => {
-      stopped = true;
-      if (timer !== null) clearTimeout(timer);
-      if (raf !== null) cancelAnimationFrame(raf);
+      ticker.dispose();
+      tickerRef.current = null;
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [enabled, preset]);
 

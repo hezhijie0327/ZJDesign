@@ -1,6 +1,7 @@
-import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
-
+import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "../../atoms/Button/Button.tsx";
+import { useMotionAllowed } from "../../hooks/motion.ts";
+import { animateSwatchPick } from "../../lib/signatureMotion.ts";
 import { cn } from "../../styles/cn.ts";
 
 export interface ColorSwatch {
@@ -26,6 +27,15 @@ export function ColorSwatches({ colors, value, defaultValue, onValueChange, clas
   const [inner, setInner] = useState(defaultValue);
   const current = value ?? inner;
   const groupRef = useRef<HTMLDivElement>(null);
+  const motionAllowed = useMotionAllowed();
+  const swatchRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const prevColorRef = useRef<string | undefined>(current);
+  useEffect(() => {
+    const prev = prevColorRef.current;
+    prevColorRef.current = current;
+    if (prev === current || !current || !motionAllowed) return;
+    return animateSwatchPick(swatchRefs.current.get(current) ?? null);
+  }, [current, motionAllowed]);
   const currentIndex = colors.findIndex((swatch) => swatch.color === current);
   const tabIndexFor = (index: number) => (index === Math.max(currentIndex, 0) ? 0 : -1);
 
@@ -76,6 +86,10 @@ export function ColorSwatches({ colors, value, defaultValue, onValueChange, clas
         const selected = swatch.color === current;
         return (
           <Button
+            ref={(node) => {
+              if (node) swatchRefs.current.set(swatch.color, node);
+              else swatchRefs.current.delete(swatch.color);
+            }}
             variant="bare"
             aria-checked={selected}
             aria-label={typeof swatch.name === "string" ? swatch.name : swatch.color}

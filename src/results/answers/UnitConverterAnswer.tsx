@@ -118,7 +118,7 @@ export function UnitConverterAnswer({ data, compact = false }: { data: UnitConve
   // space allows and wrap onto a full value row before starving the value.
   return (
     <div className="flex min-h-0 flex-1 flex-col justify-center">
-      <div className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-2">
+      <div className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-1">
         <div className={panelClass}>
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
             <Dropdown

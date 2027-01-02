@@ -8,6 +8,7 @@ import { Collapse } from "../../elements/Collapse/Collapse.tsx";
 import { CopyButton } from "../../elements/CopyButton/CopyButton.tsx";
 import { SearchBox } from "../../elements/SearchBox/SearchBox.tsx";
 import { useMotionAllowed } from "../../hooks/motion.ts";
+import { useShimmerRef, useStreamRollRef } from "../../hooks/useStreamEffects.ts";
 import { asAiTranslate, useZjT } from "../../i18n/context.tsx";
 import { buildAnswerMarkdown } from "../../lib/resultExport.ts";
 import { getLatestReasoningLine } from "../../lib/thinkLine.ts";
@@ -19,7 +20,7 @@ import { RunProcess } from "../../matter/run/RunProcess.tsx";
 import { ThinkPane } from "../../matter/run/ThinkPane.tsx";
 import { PrintButton } from "../../print/PrintButton.tsx";
 import { cn } from "../../styles/cn.ts";
-import { ALERT_DANGER, META_TOGGLE, PAPER_CARD, SHIMMER_TEXT } from "../../styles/fragments.ts";
+import { ALERT_DANGER, META_TOGGLE, PAPER_CARD, SHIMMER_TEXT, STREAM_ROLL } from "../../styles/fragments.ts";
 import { TOOL_VIEWS } from "../calls/registry.ts";
 import { ToolCallRow } from "../calls/ToolCallRow.tsx";
 import { citeToLinks } from "../citations.ts";
@@ -72,6 +73,8 @@ export function OverviewCard({ host, state, sourceMeta = [], onCite, q, brand, r
   const thinkLive = streaming && thinking && !hasAnswer;
   const thinkOpen = thinkForced ?? thinkLive;
   const thinkPreview = thinkLive && !thinkOpen ? getLatestReasoningLine(think) : "";
+  const thinkShimmerRef = useShimmerRef(thinkLive && motionAllowed);
+  const previewRollRef = useStreamRollRef(motionAllowed);
   const processOpen = processForced ?? (streaming && !hasAnswer);
   const failed = state.phase === "error" || (state.phase === "done" && !hasAnswer && !hasThink);
 
@@ -206,13 +209,14 @@ export function OverviewCard({ host, state, sourceMeta = [], onCite, q, brand, r
               variant="bare"
             >
               <Brain aria-hidden="true" className="size-3 shrink-0" />
-              <span className={cn("shrink-0", thinkLive && motionAllowed && SHIMMER_TEXT)}>
+              <span ref={thinkShimmerRef} className={cn("shrink-0", thinkLive && motionAllowed && SHIMMER_TEXT)}>
                 {thinkLive ? t("ai_thinking") : t("chat.thought")}
               </span>
               {!thinkOpen && thinkPreview ? (
                 <span className="ml-1 flex h-4 min-w-0 flex-1 items-center overflow-hidden border-l border-line pl-2 text-xs text-ink-3">
                   <span
-                    className={motionAllowed ? "zjs-stream-roll min-w-0 flex-1 truncate" : "min-w-0 flex-1 truncate"}
+                    ref={previewRollRef}
+                    className={motionAllowed ? cn(STREAM_ROLL, "min-w-0 flex-1 truncate") : "min-w-0 flex-1 truncate"}
                     dir="auto"
                     key={thinkPreview}
                   >

@@ -1,8 +1,9 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 
 import { LIQUID_PRESETS, type LiquidSpan, sampleLiquidSpanFrames } from "../lib/liquid.ts";
-import { playWaaPi } from "../lib/motionEngine.ts";
-import { type SpringConfig, solveSpring } from "../lib/spring.ts";
+import { type MotionHandle, playWaaPi } from "../lib/motionEngine.ts";
+import type { SpringConfig } from "../lib/spring.ts";
+import { solveAnimeSpring } from "../lib/springEase.ts";
 import { DUR, EASE_OUT } from "../motion.ts";
 import { useMotionAllowed } from "./motion.ts";
 
@@ -51,7 +52,7 @@ interface ActiveFlight {
   crossFrom: number;
   crossVy: number;
   crossTo: number;
-  anim: Animation;
+  anim: MotionHandle;
 }
 
 const CROSS_CONFIG = LIQUID_PRESETS.settle.lead;
@@ -77,6 +78,7 @@ export function useLiquidIndicator({
   const indicatorRef = useRef<HTMLSpanElement | null>(null);
   const motionAllowed = useMotionAllowed();
   const flightRef = useRef<ActiveFlight | null>(null);
+  const flightTokenRef = useRef<object | null>(null);
   const lastBoxRef = useRef<Box | null>(null);
   const lastContainerRef = useRef<HTMLElement | null>(null);
   const hasMeasuredRef = useRef(false);
@@ -168,8 +170,7 @@ export function useLiquidIndicator({
     const sync = (allowAnimate: boolean) => {
       const next = enabled ? readBox() : null;
       const prevBox = lastBoxRef.current;
-      const animate =
-        allowAnimate && hasMeasuredRef.current && motionAllowed && typeof indicator.animate === "function";
+      const animate = allowAnimate && hasMeasuredRef.current && motionAllowed && typeof HTMLElement !== "undefined";
       hasMeasuredRef.current = true;
       if (!animate) {
         snapTo(next);
@@ -188,26 +189,26 @@ export function useLiquidIndicator({
 
       if (prevFlight) {
         const elapsed = Math.max(0, now - prevFlight.t0);
-        const l = solveSpring(
+        const l = solveAnimeSpring(
+          prevFlight.leadEdgeConfig,
           prevFlight.from.start,
           prevFlight.from.startVelocity ?? 0,
           prevFlight.to.start,
           elapsed,
-          prevFlight.leadEdgeConfig,
         );
-        const r = solveSpring(
+        const r = solveAnimeSpring(
+          prevFlight.trailEdgeConfig,
           prevFlight.from.end,
           prevFlight.from.endVelocity ?? 0,
           prevFlight.to.end,
           elapsed,
-          prevFlight.trailEdgeConfig,
         );
-        const crossState = solveSpring(
+        const crossState = solveAnimeSpring(
+          CROSS_CONFIG,
           prevFlight.crossFrom,
           prevFlight.crossVy,
           prevFlight.crossTo,
           elapsed,
-          CROSS_CONFIG,
         );
         fromSpan = { start: l.value, end: r.value, startVelocity: l.velocity, endVelocity: r.velocity };
         crossFrom = crossState.value;
@@ -255,7 +256,7 @@ export function useLiquidIndicator({
             transform: axis === "y" ? "translate3d(0px, 0px, 0px) scaleY(1)" : "translate3d(0px, 0px, 0px) scaleX(1)",
           };
         }
-        const crossNow = solveSpring(crossFrom, crossVy, targetCross, frame.timeMs, CROSS_CONFIG).value;
+        const crossNow = solveAnimeSpring(CROSS_CONFIG, crossFrom, crossVy, targetCross, frame.timeMs).value;
         if (axis === "y") {
           const dy = frame.x - next.y;
           const dx = crossNow - next.x;
@@ -268,7 +269,19 @@ export function useLiquidIndicator({
         return { offset: frame.offset, transform: `translate3d(${dx}px, ${dy}px, 0px) scaleX(${sx})` };
       });
 
-      const anim = playWaaPi(indicator, keyframes, { duration: durationMs, easing: "linear", fill: "none" });
+      const token = {};
+      flightTokenRef.current = token;
+      const anim = playWaaPi(indicator, keyframes, {
+        duration: durationMs,
+        easing: "linear",
+        onComplete: () => {
+          if (flightTokenRef.current === token) {
+            flightTokenRef.current = null;
+            flightRef.current = null;
+            indicator.style.transform = "none";
+          }
+        },
+      });
       flightRef.current = {
         t0: now,
         from: fromSpan,
@@ -279,12 +292,6 @@ export function useLiquidIndicator({
         crossVy,
         crossTo: targetCross,
         anim,
-      };
-      anim.onfinish = () => {
-        if (flightRef.current?.anim === anim) {
-          flightRef.current = null;
-          indicator.style.transform = "none";
-        }
       };
     };
 

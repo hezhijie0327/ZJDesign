@@ -1,4 +1,6 @@
-import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, type InputHTMLAttributes, type ReactNode, useEffect, useRef } from "react";
+import { useMotionAllowed } from "../../hooks/motion.ts";
+import { animateInkDrop } from "../../lib/signatureMotion.ts";
 
 import { cn } from "../../styles/cn.ts";
 import { useRadioGroup } from "./RadioGroup.tsx";
@@ -19,9 +21,21 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
 ) {
   const group = useRadioGroup();
   const value = String(valueProp ?? "");
+  const motionAllowed = useMotionAllowed();
   const resolvedChecked = group ? group.value !== undefined && group.value === value : checked;
+  const checkedBool = Boolean(resolvedChecked);
+  const ringRef = useRef<HTMLSpanElement>(null);
+  const dotInnerRef = useRef<HTMLSpanElement>(null);
+  const prevCheckedRef = useRef(checkedBool);
+  useEffect(() => {
+    const was = prevCheckedRef.current;
+    prevCheckedRef.current = checkedBool;
+    if (!checkedBool || was || !motionAllowed) return;
+    return animateInkDrop(dotInnerRef.current, ringRef.current);
+  }, [checkedBool, motionAllowed]);
   const dot = (
     <span
+      ref={ringRef}
       aria-hidden="true"
       className={cn(
         "relative inline-grid size-4.5 shrink-0 place-items-center rounded-full border transition-[background-color,border-color,scale] dur-base ease-standard peer-active:scale-95",
@@ -31,6 +45,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
       )}
     >
       <span
+        ref={dotInnerRef}
         className={cn(
           "size-2.5 rounded-full bg-accent-strong transition-transform dur-base ease-spring",
           resolvedChecked ? "scale-100" : "scale-0",

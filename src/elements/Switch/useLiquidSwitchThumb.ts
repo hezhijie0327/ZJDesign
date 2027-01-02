@@ -2,7 +2,7 @@ import { type RefObject, useEffect, useRef } from "react";
 
 import { useMotionAllowed } from "../../hooks/motion.ts";
 import { bakeImpactStrain, bakeSpringCurve, LIQUID_PRESETS, liquidDeformationFromVelocity } from "../../lib/liquid.ts";
-import { playWaaPi } from "../../lib/motionEngine.ts";
+import { type MotionHandle, playWaaPi } from "../../lib/motionEngine.ts";
 
 export interface SwitchThumbDeformation {
   scaleX: number;
@@ -11,7 +11,7 @@ export interface SwitchThumbDeformation {
 }
 
 interface ActiveThumbFlight {
-  anim: Animation;
+  anim: MotionHandle;
   durationMs: number;
   startTime: number;
   keyframes: Keyframe[];
@@ -166,6 +166,7 @@ export function useLiquidSwitchThumb(thumbRef: RefObject<HTMLSpanElement | null>
   const motionAllowed = useMotionAllowed();
   const prevCheckedRef = useRef(checked);
   const activeRef = useRef<ActiveThumbFlight | null>(null);
+  const activeTokenRef = useRef<object | null>(null);
 
   useEffect(() => {
     return () => {
@@ -182,7 +183,7 @@ export function useLiquidSwitchThumb(thumbRef: RefObject<HTMLSpanElement | null>
     activeRef.current = null;
 
     const thumb = thumbRef.current;
-    if (!changed || !motionAllowed || !thumb || typeof thumb.animate !== "function") {
+    if (!changed || !motionAllowed || !thumb) {
       previous?.anim.cancel();
       return;
     }
@@ -193,10 +194,18 @@ export function useLiquidSwitchThumb(thumbRef: RefObject<HTMLSpanElement | null>
     previous?.anim.cancel();
 
     const keyframes = buildDeformationKeyframes(thumb, checked, from);
-    const anim = playWaaPi(thumb, keyframes, { duration: TOTAL_DURATION_MS, easing: "linear", fill: "none" });
+    const token = {};
+    activeTokenRef.current = token;
+    const anim = playWaaPi(thumb, keyframes, {
+      duration: TOTAL_DURATION_MS,
+      easing: "linear",
+      onComplete: () => {
+        if (activeTokenRef.current === token) {
+          activeTokenRef.current = null;
+          activeRef.current = null;
+        }
+      },
+    });
     activeRef.current = { anim, durationMs: TOTAL_DURATION_MS, startTime: performance.now(), keyframes };
-    anim.onfinish = () => {
-      if (activeRef.current?.anim === anim) activeRef.current = null;
-    };
   }, [checked, motionAllowed, thumbRef]);
 }

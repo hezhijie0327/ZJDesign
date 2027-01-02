@@ -1,7 +1,8 @@
 import { Star } from "lucide-react";
-import { type KeyboardEvent, useState } from "react";
-
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { useMotionAllowed } from "../../hooks/motion.ts";
 import { useZjT } from "../../i18n/context.tsx";
+import { animateStarWave } from "../../lib/signatureMotion.ts";
 import { cn } from "../../styles/cn.ts";
 
 export interface RateProps {
@@ -41,6 +42,20 @@ export function Rate({
   const [inner, setInner] = useState(defaultValue);
   const [hover, setHover] = useState<number | null>(null);
   const current = value ?? inner;
+  const motionAllowed = useMotionAllowed();
+  const starRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const prevCurrentRef = useRef(current);
+  useEffect(() => {
+    const prev = prevCurrentRef.current;
+    prevCurrentRef.current = current;
+    if (prev === current || !motionAllowed || current <= 0) return;
+    const lit: HTMLElement[] = [];
+    for (let i = 0; i < Math.min(count, Math.round(current)); i++) {
+      const el = starRefs.current[i];
+      if (el) lit.push(el);
+    }
+    return animateStarWave(lit);
+  }, [current, count, motionAllowed]);
   const shown = hover ?? current;
   const accessibleLabel = label ?? t("score");
   const commit = (next: number) => {
@@ -92,6 +107,9 @@ export function Rate({
     >
       {Array.from({ length: count }, (_, i) => i + 1).map((n) => (
         <span
+          ref={(node) => {
+            starRefs.current[n - 1] = node;
+          }}
           aria-hidden="true"
           className={cn(
             "inline-flex transition-transform dur-base ease-spring",
