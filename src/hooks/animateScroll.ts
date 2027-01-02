@@ -9,11 +9,14 @@
  * scroll — `window.scrollTo`, `scrollIntoView` and CSS `scroll-behavior`
  * alike no-op instead of animating or snapping, so the scroll never happens
  * at all.  Every programmatic scroll therefore goes through `animateScroll`
- * / `scrollIntoViewAnimated`, which tween instant scrolls per frame — they
+ * / `scrollIntoViewAnimated`, which tween instant scrolls via anime.js — they
  * work in every engine, give one consistent easing/duration across browsers,
  * and collapse to an instant jump under reduced motion.
  */
 
+import { animate, type JSAnimation } from "animejs/animation";
+import { registerTweenFlight } from "../lib/motionEngine.ts";
+import { isMotionAllowedNow, motionSpeedFactor } from "../lib/motionGate.ts";
 import { reducedMotion } from "./motion.ts";
 
 export { reducedMotion } from "./motion.ts";
@@ -38,35 +41,54 @@ function tweenScroll(
 ): void {
   stopTween(key);
   const duration = opts?.durationMs ?? Math.min(600, Math.max(240, distance * 0.45));
-  const t0 = performance.now();
-  let raf = 0;
+  const speed = motionSpeedFactor();
   let timer = 0;
   let stopped = false;
+  let untrack: () => void = () => {};
+  let anim: JSAnimation | null = null;
   const onUserScroll = () => stop();
-  const stop = () => {
-    stopped = true;
-    cancelAnimationFrame(raf);
-    window.clearTimeout(timer);
+  const removeListeners = () => {
     window.removeEventListener("wheel", onUserScroll);
     window.removeEventListener("touchstart", onUserScroll);
     window.removeEventListener("keydown", onUserScroll);
+  };
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    window.clearTimeout(timer);
+    untrack();
+    anim?.cancel();
+    removeListeners();
     active.delete(key);
   };
-  const step = () => {
-    const t = Math.min(1, (performance.now() - t0) / duration);
-    stepAt(t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-    if (t < 1) {
-      raf = requestAnimationFrame(step);
-    } else {
+  // Anime.js spring family clock (easeInOutCubic = exact former cubic in-out curve);
+  // plain proxy tween — zero hand-rolled requestAnimationFrame loop.
+  const proxy = { t: 0 };
+  anim = animate(proxy, {
+    t: 1,
+    duration,
+    ease: "inOutCubic",
+    playbackRate: speed,
+    onUpdate: () => {
+      if (!stopped) stepAt(proxy.t);
+    },
+    onComplete: () => {
+      if (stopped) return;
+      stepAt(1);
       stop();
-    }
-  };
-  // a starved rAF (occluded tab, frozen pipeline) must never strand the
-  // scroll mid-way — settle at the target instead
-  timer = window.setTimeout(() => {
-    stepAt(1);
-    stop();
-  }, duration + 150);
+    },
+  });
+  untrack = registerTweenFlight(anim);
+  // a starved anime clock (occluded tab, frozen pipeline) must never strand the
+  // scroll mid-way — one-shot safety timer (never an interval) lands exact target
+  timer = window.setTimeout(
+    () => {
+      if (stopped) return;
+      stepAt(1);
+      stop();
+    },
+    duration / speed + 150,
+  );
   // attach the cancel listeners AFTER the current dispatch completes: the
   // initiating event (a hotkey keydown) would otherwise reach the fresh
   // listener synchronously and cancel its own scroll
@@ -78,7 +100,6 @@ function tweenScroll(
     window.addEventListener("touchstart", onUserScroll, { passive: true });
     window.addEventListener("keydown", onUserScroll);
   });
-  raf = requestAnimationFrame(step);
   active.set(key, stop);
 }
 
@@ -102,7 +123,7 @@ function animateWindow(target: ScrollTarget, opts?: { durationMs?: number }): vo
   if ((top === undefined || top === window.scrollY) && (left === undefined || left === window.scrollX)) {
     return;
   }
-  if (reducedMotion()) {
+  if (reducedMotion() || !isMotionAllowedNow()) {
     stopTween(window);
     // behavior: "instant" — the page-level scroll-behavior: smooth would
     // otherwise promote this two-argument form into a nested animation
@@ -146,7 +167,7 @@ function animateBox(box: HTMLElement, target: ScrollTarget, opts?: { durationMs?
       box.scrollLeft = l;
     }
   };
-  if (reducedMotion()) {
+  if (reducedMotion() || !isMotionAllowedNow()) {
     stopTween(box);
     apply(top, left);
     return;
