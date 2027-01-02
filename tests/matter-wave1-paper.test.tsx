@@ -284,13 +284,13 @@ describe("matter wave 1A: deterministic torque, support physics and paper struct
     host.remove();
   });
 
-  it("preserves runtime export surface, PaperSheet reference identity and 267/390 inventory", () => {
+  it("preserves runtime export surface, PaperSheet reference identity and 268/390 inventory", () => {
     expect(mainBarrel.PaperSheet).toBe(paperBarrel.PaperSheet);
     expect(mainBarrel.PolaroidCard).toBe(matterBarrel.PolaroidCard);
     expect(mainBarrel.ReceiptCard).toBe(matterBarrel.ReceiptCard);
     expect(getPublicComponents()).toHaveLength(390);
-    expect(getRegistryRoutes()).toHaveLength(267);
-    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(267);
+    expect(getRegistryRoutes()).toHaveLength(268);
+    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(268);
     expect(DEMO_COMPONENTS["paper/paper-note"]).toEqual(["PaperSheet"]);
   });
 });

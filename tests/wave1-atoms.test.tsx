@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AnimatedNumber } from "../src/atoms/AnimatedNumber/AnimatedNumber.tsx";
@@ -110,14 +110,23 @@ describe("AnimatedNumber & Typewriter motion gate (spec §6)", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("Typewriter still types under default motion when enabled", () => {
-    vi.useFakeTimers();
-    const { container } = render(<Typewriter interval={50} text="abcd" />);
-    expect(container.querySelectorAll(".invisible").length).toBeGreaterThan(0);
-    act(() => {
-      vi.advanceTimersByTime(100);
-    });
-    expect(container.querySelectorAll(".invisible")).toHaveLength(2);
+  it("Typewriter still types under default motion when enabled", async () => {
+    const { container } = render(<Typewriter interval={30} text="abcd" />);
+    expect(container.querySelectorAll(".invisible")).toHaveLength(4);
+    await waitFor(
+      () => {
+        const left = container.querySelectorAll(".invisible").length;
+        expect(left).toBeLessThan(4);
+      },
+      { timeout: 2000 },
+    );
+    await waitFor(
+      () => {
+        expect(container.querySelectorAll(".invisible")).toHaveLength(0);
+        expect(container.querySelectorAll(".zj-typewriter-char[data-next]")).toHaveLength(0);
+      },
+      { timeout: 2000 },
+    );
   });
 });
 

@@ -13,6 +13,7 @@ import {
   motionSpeedFactor,
 } from "../src/lib/motionGate.ts";
 import { MOTION_SPRINGS } from "../src/lib/motionPresets.ts";
+import { createAnimeEase, formatEaseToken } from "../src/lib/springEase.ts";
 
 afterEach(() => {
   cleanup();
@@ -27,6 +28,16 @@ describe("Unified motion engine on anime.js", () => {
     expect(nums(m?.[1] ?? "")).toBe(nums(sampleSpringLinear(MOTION_SPRINGS.press, 50)));
     expect(m?.[1]?.trim()).toMatch(/^linear\(\s*0,/);
     expect(m?.[1]).toContain("1.0111");
+
+    // Canonical cubic-bezier tuples match CSS tokens AND anime.js cubicBezier easing curves
+    for (const name of ["enter", "exit", "standard", "color"] as const) {
+      const tok = css.match(new RegExp(`\\s*--ease-${name}:\\s*([^;]+);`))?.[1]?.trim();
+      expect(tok).toBe(formatEaseToken(name));
+      const fn = createAnimeEase(name);
+      expect(fn(0)).toBeCloseTo(0, 5);
+      expect(fn(1)).toBeCloseTo(1, 5);
+      expect(fn(0.5)).toBeGreaterThan(0);
+    }
   });
 
   it("MotionProvider syncs reference-counted CSS/JS gate and global flight speed factor", () => {
@@ -76,7 +87,15 @@ describe("Unified motion engine on anime.js", () => {
 
   it("playWaaPi cancels all tracked in-flight animations on global motion disable", () => {
     const cancel = vi.fn();
-    const fakeAnim = { cancel, addEventListener: vi.fn(), onfinish: null } as unknown as Animation;
+    const fakeAnim = {
+      cancel,
+      commitStyles: vi.fn(),
+      playState: "running",
+      currentTime: 0,
+      playbackRate: 1,
+      onfinish: null,
+      oncancel: null,
+    } as unknown as Animation;
     Object.defineProperty(HTMLElement.prototype, "animate", {
       configurable: true,
       writable: true,
@@ -88,7 +107,7 @@ describe("Unified motion engine on anime.js", () => {
 
     const el = document.createElement("div");
     document.body.appendChild(el);
-    playWaaPi(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "none" });
+    playWaaPi(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "linear" });
     expect(cancel).not.toHaveBeenCalled();
 
     enterMotionDisabled();

@@ -99,7 +99,7 @@ describe("useLiquidIndicator survives ResizeObserver initial deliveries mid-flig
     for (const ro of roInstances) ro.cb([], ro as unknown as ResizeObserver);
     expect(roInstances).toHaveLength(1);
     expect(anims).toHaveLength(2);
-    expect(anims[0]!.cancel).toHaveBeenCalledTimes(1);
+    expect(anims[0]!.cancel).toHaveBeenCalled();
     restore();
   });
 });

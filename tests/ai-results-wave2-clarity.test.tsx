@@ -119,7 +119,7 @@ describe("wave 2A: canonical compact formatMs", () => {
     ]);
     expect(TOOL_VIEWS.clock).toBe(TOOL_VIEWS.calendar);
     expect(getPublicComponents()).toHaveLength(390);
-    expect(getRegistryRoutes()).toHaveLength(267);
+    expect(getRegistryRoutes()).toHaveLength(268);
   });
 });
 
@@ -1580,16 +1580,17 @@ describe("wave 2A revise: UnitConverterAnswer narrow blocker regression (real br
             expect(g.cases.length).toBeGreaterThanOrEqual(8);
 
             const byId = (id: string) => g.cases.find((c) => c.id === id)!;
-            // Prove exact container widths where specified
+            const bodyW = await page.evaluate(() => document.body.getBoundingClientRect().width);
+            // Prove exact container widths relative to real layout body track (scrollbar-gutter aware)
             if (width === 320) {
-              expect(byId("bare-uc-320").containerW).toBe(320);
-              expect(byId("full-320").containerW).toBe(320);
-              expect(byId("compact-320").containerW).toBe(320);
+              expect(byId("bare-uc-320").containerW).toBeCloseTo(bodyW, 0);
+              expect(byId("full-320").containerW).toBeCloseTo(bodyW, 0);
+              expect(byId("compact-320").containerW).toBeCloseTo(bodyW, 0);
             }
             if (width === 390) {
-              expect(byId("bare-uc-390").containerW).toBe(390);
-              expect(byId("full-390").containerW).toBe(390);
-              expect(byId("compact-390").containerW).toBe(390);
+              expect(byId("bare-uc-390").containerW).toBeCloseTo(bodyW, 0);
+              expect(byId("full-390").containerW).toBeCloseTo(bodyW, 0);
+              expect(byId("compact-390").containerW).toBeCloseTo(bodyW, 0);
             }
             if (width === 1440) {
               expect(byId("bare-uc-320").containerW).toBe(320);

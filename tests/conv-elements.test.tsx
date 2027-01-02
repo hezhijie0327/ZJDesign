@@ -411,6 +411,8 @@ describe("DatePicker / TimePicker / ColorPicker convergence", () => {
     renderEn(<TimePicker label="Time" value="09:30" />);
     fireEvent.click(screen.getByRole("button", { name: "Time" }));
     const hourList = screen.getByRole("listbox", { name: "Hour" });
+    // Loop wheel renders 3 copies in DOM, but only the middle copy exposes role="option".
+    expect(within(hourList).getAllByRole("option")).toHaveLength(24);
     const selectedOption = within(hourList).getByRole("option", { name: "Hour 09" });
     const otherOption = within(hourList).getByRole("option", { name: "Hour 10" });
     expect(selectedOption.getAttribute("tabindex")).toBe("0");

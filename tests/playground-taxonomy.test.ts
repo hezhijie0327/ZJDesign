@@ -59,18 +59,18 @@ function shuffled<T>(items: readonly T[], seed: number): T[] {
   return out;
 }
 
-describe("Playground task taxonomy metadata (267 routes, 10 categories, 3 nav roles)", () => {
+describe("Playground task taxonomy metadata (268 routes, 10 categories, 3 nav roles)", () => {
   const routes = getRegistryRoutes();
   const allRouteIds = routes.map((r) => r.routeKey);
   const validRouteIds = new Set(allRouteIds);
   const curatedFlat = CATEGORY_ORDER.flatMap((id) => CATEGORY_ROUTE_IDS[id]);
 
-  it("keeps 10 categories whose curated arrays are an exact permutation of all 267 route IDs", () => {
+  it("keeps 10 categories whose curated arrays are an exact permutation of all 268 route IDs", () => {
     expect(TASK_CATEGORIES).toHaveLength(10);
     expect(new Set(CATEGORY_ORDER).size).toBe(10);
-    expect(allRouteIds).toHaveLength(267);
-    expect(curatedFlat).toHaveLength(267);
-    expect(new Set(curatedFlat).size).toBe(267);
+    expect(allRouteIds).toHaveLength(268);
+    expect(curatedFlat).toHaveLength(268);
+    expect(new Set(curatedFlat).size).toBe(268);
     expect(new Set(curatedFlat)).toEqual(validRouteIds);
 
     for (const cat of CATEGORY_ORDER) {
@@ -80,13 +80,13 @@ describe("Playground task taxonomy metadata (267 routes, 10 categories, 3 nav ro
     }
   });
 
-  it("partitions all 267 routes into disjoint nav roles (component 260 / design-token 6 / skill 1)", () => {
+  it("partitions all 268 routes into disjoint nav roles (component 260 / design-token 7 / skill 1)", () => {
     const counts: Record<NavRole, number> = { component: 0, "design-token": 0, skill: 0 };
     for (const routeId of allRouteIds) counts[getRouteNavRole(routeId)]++;
 
-    expect(counts).toEqual({ component: 260, "design-token": 6, skill: 1 });
-    expect(DESIGN_TOKEN_ROUTES).toHaveLength(6);
-    expect(new Set(DESIGN_TOKEN_ROUTES).size).toBe(6);
+    expect(counts).toEqual({ component: 260, "design-token": 7, skill: 1 });
+    expect(DESIGN_TOKEN_ROUTES).toHaveLength(7);
+    expect(new Set(DESIGN_TOKEN_ROUTES).size).toBe(7);
     expect(SKILL_ROUTES).toHaveLength(1);
     expect(new Set(SKILL_ROUTES).size).toBe(1);
 

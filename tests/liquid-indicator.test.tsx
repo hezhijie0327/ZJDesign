@@ -11,6 +11,23 @@ interface AnimCall {
 
 let restoreAnimate: (() => void) | null = null;
 
+function expandKeyframes(keyframes: Keyframe[] | PropertyIndexedKeyframes | null): Keyframe[] {
+  if (!keyframes) return [];
+  if (Array.isArray(keyframes)) return keyframes;
+  const keys = Object.keys(keyframes) as (keyof PropertyIndexedKeyframes)[];
+  const firstKey = keys[0];
+  const arr = firstKey ? (keyframes[firstKey] as unknown[] | undefined) : undefined;
+  const len = Array.isArray(arr) ? arr.length : 0;
+  return Array.from({ length: len }, (_, i) => {
+    const frame: Record<string, unknown> = { offset: len > 1 ? i / (len - 1) : 1 };
+    for (const k of keys) {
+      const vals = keyframes[k] as unknown[] | undefined;
+      frame[k] = Array.isArray(vals) ? vals[i] : vals;
+    }
+    return frame as Keyframe;
+  });
+}
+
 function installFakeAnimate() {
   const calls: AnimCall[] = [];
   const hadAnimate = Object.hasOwn(HTMLElement.prototype, "animate");
@@ -21,10 +38,22 @@ function installFakeAnimate() {
     options?: number | KeyframeAnimationOptions,
   ) {
     calls.push({
-      keyframes: (keyframes as Keyframe[]) ?? [],
+      keyframes: expandKeyframes(keyframes),
       options: typeof options === "object" ? options : undefined,
     });
-    return { cancel() {}, onfinish: null, finished: Promise.resolve() } as unknown as Animation;
+    const anim: Record<string, unknown> = {
+      playState: "running",
+      currentTime: 0,
+      playbackRate: 1,
+      onfinish: null,
+      oncancel: null,
+      finished: Promise.resolve(),
+      commitStyles() {},
+      cancel() {
+        anim.playState = "idle";
+      },
+    };
+    return anim as unknown as Animation;
   };
   Object.defineProperty(HTMLElement.prototype, "animate", { configurable: true, writable: true, value: impl });
   restoreAnimate = () => {
@@ -132,7 +161,7 @@ describe("useLiquidIndicator", () => {
     expect(calls.length).toBeGreaterThanOrEqual(1);
     const travel = calls[calls.length - 1]!;
     expect(travel.options?.easing).toBe("linear");
-    expect(travel.options?.fill).toBe("none");
+    expect(travel.options?.fill).toBe("both");
     expect(travel.keyframes[travel.keyframes.length - 1]).toEqual({
       offset: 1,
       transform: "translate3d(0px, 0px, 0px) scaleX(1)",

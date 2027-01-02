@@ -436,8 +436,8 @@ describe("Domain C DemoDoc route coverage & non-component boundary", () => {
         expect(getRouteNavRole(r.routeKey)).toBe("component");
       }
     }
-    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(267);
-    expect(registryRoutes).toHaveLength(267);
+    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(268);
+    expect(registryRoutes).toHaveLength(268);
 
     // Demo modules never mention non-component route DocData or mount DemoDoc on token/skill components.
     expect(fs.readFileSync("playground/src/demos/fragments-lab.tsx", "utf8")).not.toContain("DemoDoc");

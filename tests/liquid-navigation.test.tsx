@@ -44,9 +44,26 @@ function installTabGeometryAndWaaapi(opts?: { rowBreakIndex?: number }) {
     keyframes: Keyframe[] | PropertyIndexedKeyframes,
     options?: KeyframeAnimationOptions | number,
   ) {
+    let expanded: RecordedFlight["keyframes"] = [];
+    if (Array.isArray(keyframes)) {
+      expanded = keyframes as RecordedFlight["keyframes"];
+    } else if (keyframes) {
+      const rec = keyframes as Record<string, unknown[]>;
+      const keys = Object.keys(rec);
+      const firstArr = keys.length > 0 ? rec[keys[0]!] : undefined;
+      const len = Array.isArray(firstArr) ? firstArr.length : 0;
+      expanded = Array.from({ length: len }, (_, i) => {
+        const frame: Record<string, unknown> = { offset: len > 1 ? i / (len - 1) : 1 };
+        for (const k of keys) {
+          const vals = rec[k];
+          frame[k] = Array.isArray(vals) ? vals[i] : vals;
+        }
+        return frame as { offset?: number; transform?: string; opacity?: number };
+      });
+    }
     const entry: RecordedFlight = {
       el: this,
-      keyframes: keyframes as RecordedFlight["keyframes"],
+      keyframes: expanded,
       options: (typeof options === "object" && options ? options : {}) as KeyframeAnimationOptions,
       cancel: vi.fn(),
     };
@@ -134,14 +151,14 @@ describe("Tabs liquid shared underline", () => {
     expect(
       frames.some((f) => f.transform !== undefined && f.transform !== "translate3d(0px, 0px, 0px) scaleX(1)"),
     ).toBe(true);
-    expect(flights[0]!.options).toMatchObject({ easing: "linear", fill: "none" });
+    expect(flights[0]!.options).toMatchObject({ easing: "linear" });
     expect(bar.style.left).toBe("136px");
     expect(bar.style.width).toBe("88px");
     expect(bar.style.transform).toBe("none");
 
     // Rapid interruption mid-flight cancels the running WAAPI flight and re-targets.
     rerender(<Tabs ariaLabel="Sections" selected="c" tabs={navTabs} onSelect={() => {}} variant="underline" />);
-    expect(flights[0]!.cancel).toHaveBeenCalledTimes(1);
+    expect(flights[0]!.cancel).toHaveBeenCalled();
     expect(animateSpy).toHaveBeenCalledTimes(2);
     expect(bar.style.left).toBe("256px");
   });

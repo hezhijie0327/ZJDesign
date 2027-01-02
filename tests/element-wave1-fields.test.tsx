@@ -313,9 +313,9 @@ describe("Dropdown intentional outside-interaction scroll model (unit)", () => {
 });
 
 describe("DropdownDemo & inventory contracts", () => {
-  it("keeps 267 routes, 390 components and mounts boxed/field/chip/bare + long-list specimens outside chrome", () => {
-    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(267);
-    expect(getRegistryRoutes()).toHaveLength(267);
+  it("keeps 268 routes, 390 components and mounts boxed/field/chip/bare + long-list specimens outside chrome", () => {
+    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(268);
+    expect(getRegistryRoutes()).toHaveLength(268);
     expect(getPublicComponents()).toHaveLength(390);
     render(
       <I18nProvider>

@@ -364,17 +364,12 @@ describe("Convergence architecture, primitive, naming & token contracts", () => 
       "src/comments/giscus-light.css": ["1.6s"],
       "src/tokens/behaviors.css": [
         "1.6s", // hint-bob idle nudge keyframe
-        "1s", // zjs-caret-blink
         "0ms", // initial zero animation delay
         "21ms", // Fibonacci stream stagger steps (spec table)
         "34ms",
         "55ms",
         "89ms",
         "144ms",
-        "1.6s", // zjs-stream-caret loop
-        "1.6s",
-        "1.6s",
-        "2.2s", // zjs-text-sheen loop
         "0.45s", // zjs-ripple
       ],
     });

@@ -165,7 +165,7 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
       expect(container.querySelectorAll(`[data-sidebar-domain="${expectedRole}"]`)).toHaveLength(0);
       expect(container.querySelector(`nav[aria-label="${EN["docs.onThisPage"]}"]`)).not.toBeNull();
       if (expectedRole === "design-token") {
-        expect(container.querySelectorAll("[data-token-topics] a")).toHaveLength(6);
+        expect(container.querySelectorAll("[data-token-topics] a")).toHaveLength(7);
       } else {
         expect(container.querySelector("[data-token-topics]")).toBeNull();
       }
@@ -333,7 +333,7 @@ describe("Playground direct defaults, domain navigation & shell behavior", () =>
       { timeout: 5000 },
     );
     // Palette contains links/items spanning all 3 domains (global index, not scoped tree).
-    expect(DESIGN_TOKEN_ROUTES.length).toBe(6);
+    expect(DESIGN_TOKEN_ROUTES.length).toBe(7);
     expect(SKILL_ROUTES.length).toBe(1);
   });
 

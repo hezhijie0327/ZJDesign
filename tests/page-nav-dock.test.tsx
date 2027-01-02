@@ -118,8 +118,8 @@ describe("PageNavDock unified page navigation capsule", () => {
 
     expect(dock.className).toContain("glass-optics");
     expect(dock.className).toContain("rounded-full");
-    expect(dock.className).toContain("gap-1");
-    expect(dock.querySelector('[role="separator"]')?.className).toContain("my-1");
+    expect(dock.className).toContain("gap-0.5");
+    expect(dock.querySelector('[role="separator"]')?.className).toContain("my-0");
     expect(topBtn.disabled).toBe(true);
     expect(bottomBtn.disabled).toBe(false);
     expect(tocBtn.disabled).toBe(false);

@@ -224,12 +224,12 @@ describe("wave 2B unit: chat static barrel graph, MarkdownTable cue base and inv
     expect(scroller.getAttribute("style")?.includes("mask-image") || scroller.style.maskImage !== undefined).toBe(true);
   });
 
-  it("preserves ./chat runtime exports, 390 components and 267 routes", () => {
+  it("preserves ./chat runtime exports, 390 components and 268 routes", () => {
     expect(chatBarrel.ChatConversation).toBe(ChatConversation);
     expect(chatBarrel.Composer).toBe(Composer);
     expect(chatBarrel.SendButton).toBe(SendButton);
     expect(getPublicComponents()).toHaveLength(390);
-    expect(getRegistryRoutes()).toHaveLength(267);
+    expect(getRegistryRoutes()).toHaveLength(268);
     expect(cn("max-h-[50vh]", "max-h-60")).toBe("max-h-60");
   });
 });

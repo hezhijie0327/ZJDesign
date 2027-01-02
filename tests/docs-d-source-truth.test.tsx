@@ -254,7 +254,7 @@ describe("4. Streaming engine: per-instance segmentation cache ({raw, startOffse
     const bcSrc = read("src/markdown/blockCache.ts");
 
     // MemoMarkdownBlock: memo() around plain render returning <Markdown>, NO useMemo anywhere in file
-    expect(smSrc).toContain('import { memo, type ReactNode } from "react"');
+    expect(smSrc).toContain('import { memo, type ReactNode, useRef } from "react"');
     expect(smSrc).not.toContain("useMemo");
     const memoBlockStart = smSrc.indexOf("const MemoMarkdownBlock = memo(function MemoMarkdownBlock(");
     expect(memoBlockStart).toBeGreaterThan(-1);

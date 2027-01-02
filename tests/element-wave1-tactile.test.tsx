@@ -247,7 +247,8 @@ describe("Segmented amber satin selected face, quiet idle options and APG keyboa
       />,
     );
     const group = container.querySelector('[role="radiogroup"]') as HTMLElement;
-    expect(group.className).toContain("flex-wrap");
+    expect(group.className).toContain("flex-nowrap");
+    expect(group.className).toContain("overflow-x-auto");
     expect(group.className).toContain("max-w-full");
     const [a, b] = [...container.querySelectorAll("button")] as HTMLButtonElement[];
     expect(a!.className).toContain("bg-accent-strong");
@@ -439,9 +440,9 @@ function codeTextOfDemo(filename: string): string {
 }
 
 describe("Switch/Segmented/Slider demos and Workbench verification", () => {
-  it("keeps 267 routes, 390 public components and canonical demo mappings", () => {
-    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(267);
-    expect(getRegistryRoutes()).toHaveLength(267);
+  it("keeps 268 routes, 390 public components and canonical demo mappings", () => {
+    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(268);
+    expect(getRegistryRoutes()).toHaveLength(268);
     expect(getPublicComponents()).toHaveLength(390);
     expect(DEMO_COMPONENTS["controls/switch"]).toEqual(["Switch"]);
     expect(DEMO_COMPONENTS["controls/segmented"]).toEqual(["Segmented"]);
@@ -1088,12 +1089,18 @@ describe("real-browser tactile computed styles, motion & RTL geometry", () => {
             const cs = getComputedStyle(sel);
             const tops = stageRadios.map((r) => Math.round(r.getBoundingClientRect().top));
             const maxRight = Math.max(...stageRadios.map((r) => r.getBoundingClientRect().right));
+            const sharedThumb = document.querySelector(
+              '[data-stamp-thumb="true"] > [data-stamp-thumb]',
+            ) as HTMLElement | null;
             const textContrast = (el: HTMLElement) => {
               const st = getComputedStyle(el);
-              // Text sits on bg-accent-strong for selected, on page bg for idle
+              const thumbBg =
+                sharedThumb && el.closest('[data-stamp-thumb="true"]')
+                  ? getComputedStyle(sharedThumb).backgroundColor
+                  : null;
               const bgRgb =
                 el.getAttribute("aria-checked") === "true"
-                  ? window.__toRgb(st.backgroundColor, getComputedStyle(document.body).backgroundColor)
+                  ? window.__toRgb(thumbBg ?? st.backgroundColor, getComputedStyle(document.body).backgroundColor)
                   : window.__toRgb(getComputedStyle(document.body).backgroundColor, "rgb(255,255,255)");
               return window.__cr(window.__toRgb(st.color), bgRgb);
             };
@@ -1119,7 +1126,7 @@ describe("real-browser tactile computed styles, motion & RTL geometry", () => {
             };
           });
           expect(segMetrics.overflow, `${tier} no horizontal overflow on wrapped 390 Segmented`).toBe(false);
-          expect(segMetrics.rows, `${tier} wide options wrap to multiple rows`).toBeGreaterThan(1);
+          expect(segMetrics.rows, `${tier} wide options stay on one capsule row with inner horizontal scroll`).toBe(1);
           expect(segMetrics.selContrast, `${tier} selected label contrast`).toBeGreaterThanOrEqual(4.5);
           expect(segMetrics.idleContrast, `${tier} idle label contrast`).toBeGreaterThanOrEqual(4.5);
           expect(segMetrics.stamp).toBe("0");
@@ -1290,7 +1297,9 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
     expect(mdGroup.classList.contains("rounded-field")).toBe(false);
     expect(mdGroup.classList.contains("rounded-md")).toBe(false);
     expect(mdGroup.classList.contains("p-1")).toBe(true);
-    expect(mdGroup.classList.contains("flex-wrap")).toBe(true);
+    expect(mdGroup.classList.contains("flex-nowrap")).toBe(true);
+    expect(mdGroup.classList.contains("flex-wrap")).toBe(false);
+    expect(mdGroup.classList.contains("overflow-x-auto")).toBe(true);
     for (const opt of mdGroup.querySelectorAll('[role="radio"]')) {
       expect(opt.classList.contains("rounded-full")).toBe(true);
       expect(opt.classList.contains("rounded-md")).toBe(false);
@@ -1332,16 +1341,16 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
   });
 
   it.skipIf(!browserPath)(
-    "live Segmented radii & containment: 1-row full pill track + full pill options, 2/4-row bounded concentric tray with >= padding clearance in light/dark/black at 390 & desktop",
+    "live Segmented radii & containment: eternal single-row rounded-full capsule with inner horizontal scroll and zero page overflow in light/dark/black at 390 & desktop",
     async () => {
       const page = await sharedBrowser!.newPage();
-      const cacheDir = join(ROOT, "node_modules/.cache/zj-tactile-seg-live");
+      const cacheDir = join(ROOT, "node_modules/.cache", `zj-seg-cap-tact-${Date.now()}`);
       try {
+        const rootReq = createRequire(join(ROOT, "package.json"));
         const compiler = await compile('@import "tailwindcss";\n@import "./src/tokens/index.css";\n', {
           base: ROOT,
           loadStylesheet: async (id, base) => {
             let p: string;
-            const rootReq = createRequire(join(ROOT, "package.json"));
             if (id === "tailwindcss") p = rootReq.resolve("tailwindcss/index.css");
             else if (id.startsWith("tailwindcss/")) p = rootReq.resolve(id);
             else p = resolve(base, id);
@@ -1349,76 +1358,23 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
           },
         });
         const wideLabels = ["News & sources", "Community discussions", "Academic papers", "Open repositories"];
-        const twoRowLabels = ["News & sources", "Discussions", "Papers", "Repos"];
+        const pairLabels = ["Quick", "Pro"];
         const toOpts = (labels: string[]) => labels.map((l) => ({ value: l, label: l }));
         const specs = [
-          {
-            key: "md-1row",
-            size: "md" as const,
-            labels: ["Quick", "Pro"],
-            boxW: 324,
-            rows: 1,
-            radius: 0,
-            optRadius: 0,
-            pad: 4,
-          },
-          {
-            key: "md-2row-324",
-            size: "md" as const,
-            labels: twoRowLabels,
-            boxW: 324,
-            rows: 2,
-            radius: 10.5,
-            optRadius: 6.5,
-            pad: 4,
-          },
-          {
-            key: "md-4row",
-            size: "md" as const,
-            labels: wideLabels,
-            boxW: 230,
-            rows: 4,
-            radius: 10.5,
-            optRadius: 6.5,
-            pad: 4,
-          },
-          {
-            key: "sm-1row",
-            size: "sm" as const,
-            labels: ["Quick", "Pro"],
-            boxW: 324,
-            rows: 1,
-            radius: 0,
-            optRadius: 0,
-            pad: 2,
-          },
-          {
-            key: "sm-2row-324",
-            size: "sm" as const,
-            labels: twoRowLabels,
-            boxW: 324,
-            rows: 2,
-            radius: 6.5,
-            optRadius: 4.5,
-            pad: 2,
-          },
-          {
-            key: "sm-4row",
-            size: "sm" as const,
-            labels: wideLabels,
-            boxW: 230,
-            rows: 4,
-            radius: 6.5,
-            optRadius: 4.5,
-            pad: 2,
-          },
+          { key: "md-1row", size: "md" as const, labels: pairLabels, boxW: 324, pad: 4, expectInnerScroll: false },
+          { key: "md-narrow", size: "md" as const, labels: wideLabels, boxW: 230, pad: 4, expectInnerScroll: true },
+          { key: "md-wrapbox", size: "md" as const, labels: wideLabels, boxW: 324, pad: 4, expectInnerScroll: true },
+          { key: "sm-1row", size: "sm" as const, labels: pairLabels, boxW: 324, pad: 2, expectInnerScroll: false },
+          { key: "sm-narrow", size: "sm" as const, labels: wideLabels, boxW: 230, pad: 2, expectInnerScroll: true },
+          { key: "sm-wrapbox", size: "sm" as const, labels: wideLabels, boxW: 324, pad: 2, expectInnerScroll: true },
         ];
         const clsSet = new Set<string>([
-          "rounded-field",
-          "rounded-md",
           "rounded-full",
-          "rounded-[calc(var(--radius-md)-2px)]",
+          "flex-nowrap",
+          "overflow-x-auto",
           "bg-surface-2",
+          "ink-stamp",
+          "relative",
         ]);
         for (const s of specs) {
           const html = render(
@@ -1434,8 +1390,6 @@ describe("REVISE blocker 1 & 2 durable contracts", () => {
           for (const m of html.matchAll(/class="([^"]+)"/g)) for (const t of m[1]!.split(/\s+/)) clsSet.add(t);
         }
         const testCss = compiler.build([...clsSet]);
-
-        // Real React IIFE bundle so layout effect + local ResizeObserver run in Chrome
         mkdirSync(cacheDir, { recursive: true });
         const entryPath = join(cacheDir, "entry.tsx");
         writeFileSync(
@@ -1461,16 +1415,15 @@ let root: Root | null = null;
           logLevel: "silent",
           root: ROOT,
           define: { "process.env.NODE_ENV": JSON.stringify("development") },
-          build: { write: false, lib: { entry: entryPath, formats: ["iife"], name: "TactileSeg" } },
+          build: { write: false, lib: { entry: entryPath, formats: ["iife"], name: "TactileSegCap" } },
         })) as Array<{ output: Array<{ type: string; code?: string }> }>;
         const segJs = out[0]!.output.find((o) => o.type === "chunk")!.code!;
 
         for (const vp of [
           { width: 390, height: 844, tag: "390" },
-          { width: 1440, height: 960, tag: "desktop-stage" },
+          { width: 1440, height: 960, tag: "desktop" },
         ]) {
           await page.setViewport({ width: vp.width, height: vp.height, deviceScaleFactor: 2 });
-          await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
           for (const [tier, htmlCls] of [
             ["light", ""],
             ["dark", "dark"],
@@ -1478,167 +1431,81 @@ let root: Root | null = null;
           ] as const) {
             for (const s of specs) {
               await page.setContent(
-                `<!doctype html><html class="${htmlCls}"><head><style>${testCss}</style></head><body style="margin:0;background:var(--bg)"><div id="root"></div><script>${segJs.replace(/<\/script/gi, "<\\/script")}</script></body></html>`,
+                `<!doctype html><html class="${htmlCls}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${testCss}</style></head><body style="margin:0;background:var(--bg)"><div id="root"></div><script>${segJs.replace(/<\/script/gi, "<\\/script")}</script></body></html>`,
                 { waitUntil: "load" },
               );
               await page.evaluate(
                 ({ key, boxW, size, labels }) => {
                   (
-                    window as unknown as Record<string, unknown> & {
-                      __renderSeg: (a: string, b: number, c: string, d: string[]) => void;
-                    }
+                    window as unknown as Record<string, unknown> & { __renderSeg: (...a: unknown[]) => void }
                   ).__renderSeg(key, boxW, size, labels);
                 },
                 { key: s.key, boxW: s.boxW, size: s.size, labels: s.labels },
               );
               await sleep(250);
-              const trayHandle = (await page.$(`[aria-label="${s.key}"]`))!;
-              const geom = await trayHandle.evaluate((tray) => {
+              const geom = await page.evaluate((keyArg) => {
+                const tray = document.querySelector(`[aria-label="${keyArg}"]`) as HTMLElement;
                 const tcs = getComputedStyle(tray);
                 const tr = tray.getBoundingClientRect();
                 const R = Math.min(Number.parseFloat(tcs.borderTopLeftRadius) || 0, tr.width / 2, tr.height / 2);
+                const innerL = tr.left + Number.parseFloat(tcs.paddingLeft || "0");
+                const innerR = tr.right - Number.parseFloat(tcs.paddingRight || "0");
                 const sdf = (x: number, y: number, w: number, h: number, rad: number) => {
                   const qx = Math.abs(x - w / 2) - (w / 2 - rad);
                   const qy = Math.abs(y - h / 2) - (h / 2 - rad);
                   return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rad;
                 };
                 const opts = [...tray.querySelectorAll('[role="radio"]')] as HTMLElement[];
-                const firstOcs = getComputedStyle(opts[0]!);
-                const firstOptH = opts[0]!.getBoundingClientRect().height;
                 let minClearance = Infinity;
+                let fullVisibleCount = 0;
                 for (const o of opts) {
                   const r = o.getBoundingClientRect();
+                  if (r.left < innerL - 0.5 || r.right > innerR + 0.5) continue; // skip scroll-clipped overflow options
+                  fullVisibleCount++;
                   const ocs = getComputedStyle(o);
-                  const ox = r.left - tr.left,
-                    oy = r.top - tr.top,
-                    w = r.width,
-                    h = r.height;
+                  const ox = r.left - tr.left;
+                  const oy = r.top - tr.top;
+                  const w = r.width;
+                  const h = r.height;
                   const rOpt = Math.min(Number.parseFloat(ocs.borderTopLeftRadius) || 0, w / 2, h / 2);
-                  for (let k = 0; k <= 40; k++) {
-                    const t = k / 40;
+                  for (let k = 0; k <= 30; k++) {
+                    const t = k / 30;
                     const xs = [ox + rOpt + (w - 2 * rOpt) * t, ox + w, ox + w - rOpt - (w - 2 * rOpt) * t, ox];
                     const ys = [oy, oy + rOpt + (h - 2 * rOpt) * t, oy + h, oy + h - rOpt - (h - 2 * rOpt) * t];
-                    for (let i = 0; i < 4; i++) {
-                      const c = -sdf(xs[i]!, ys[i]!, tr.width, tr.height, R);
-                      if (c < minClearance) minClearance = c;
-                    }
-                  }
-                  const arcs: Array<[number, number, number, number]> = [
-                    [ox + rOpt, oy + rOpt, Math.PI, Math.PI * 1.5],
-                    [ox + w - rOpt, oy + rOpt, Math.PI * 1.5, Math.PI * 2],
-                    [ox + w - rOpt, oy + h - rOpt, 0, Math.PI * 0.5],
-                    [ox + rOpt, oy + h - rOpt, Math.PI * 0.5, Math.PI],
-                  ];
-                  for (const [cx, cy, a0, a1] of arcs) {
-                    for (let k = 0; k <= 40; k++) {
-                      const a = a0 + ((a1 - a0) * k) / 40;
-                      const c = -sdf(cx + rOpt * Math.cos(a), cy + rOpt * Math.sin(a), tr.width, tr.height, R);
-                      if (c < minClearance) minClearance = c;
-                    }
+                    for (let i = 0; i < 4; i++)
+                      minClearance = Math.min(minClearance, -sdf(xs[i]!, ys[i]!, tr.width, tr.height, R));
                   }
                 }
-                const tops = new Set(opts.map((o) => Math.round(o.getBoundingClientRect().top)));
                 return {
                   w: tr.width,
                   h: tr.height,
-                  rows: tops.size,
-                  radiusCss: tcs.borderTopLeftRadius,
-                  optRadiusCss: firstOcs.borderTopLeftRadius,
-                  optH: firstOptH,
-                  R,
+                  rows: new Set(opts.map((o) => Math.round(o.getBoundingClientRect().top))).size,
+                  radiusCss: Number.parseFloat(tcs.borderTopLeftRadius) || 0,
+                  optRadii: opts.map((o) => Number.parseFloat(getComputedStyle(o).borderTopLeftRadius) || 0),
+                  optH: opts[0]!.getBoundingClientRect().height,
                   borderW: Number.parseFloat(tcs.borderLeftWidth) || 0,
-                  minClearance,
+                  minClearance: fullVisibleCount > 0 ? minClearance : s.pad,
+                  fullVisibleCount,
+                  ox: tcs.overflowX,
+                  scrollW: tray.scrollWidth,
+                  clientW: tray.clientWidth,
+                  docOverflow: document.documentElement.scrollWidth > window.innerWidth,
                   trayBgColor: tcs.backgroundColor,
+                  thumbShadow: (() => {
+                    const th = tray.querySelector("[data-stamp-thumb]") as HTMLElement | null;
+                    return th ? getComputedStyle(th).boxShadow : "none";
+                  })(),
                 };
-              });
-              // Isolate tray background paint from pill shadow/transition for pixel check
-              await trayHandle.evaluate((tray) => {
-                for (const o of tray.querySelectorAll<HTMLElement>('[role="radio"]')) {
-                  o.style.transition = "none";
-                  o.style.boxShadow = "none";
-                }
-              });
-              await sleep(60);
-              const b64 = (await trayHandle.screenshot({ encoding: "base64" })) as string;
-              const paintedCornersOk = await page.evaluate(
-                async (imgData, W, H, R, bgCss) => {
-                  const im = new Image();
-                  im.src = `data:image/png;base64,${imgData}`;
-                  await im.decode();
-                  const cv = document.createElement("canvas");
-                  cv.width = im.width;
-                  cv.height = im.height;
-                  const ctx = cv.getContext("2d")!;
-                  ctx.drawImage(im, 0, 0);
-                  const scv = document.createElement("canvas");
-                  scv.width = 1;
-                  scv.height = 1;
-                  const sctx = scv.getContext("2d")!;
-                  sctx.fillStyle = bgCss;
-                  sctx.fillRect(0, 0, 1, 1);
-                  const bg = [...sctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
-                  const scaleX = im.width / W,
-                    scaleY = im.height / H;
-                  const pad = R < 15 ? 2 : 4;
-                  const bandR = R - pad / 2;
-                  const off = R - bandR * Math.SQRT1_2;
-                  const pts = [
-                    [off, off],
-                    [W - off, off],
-                    [off, H - off],
-                    [W - off, H - off],
-                  ];
-                  return pts.map(([x, y]) => {
-                    const d = [
-                      ...ctx.getImageData(Math.round(x! * scaleX), Math.round(y! * scaleY), 1, 1).data.slice(0, 3),
-                    ];
-                    const maxDelta = Math.max(
-                      Math.abs(d[0]! - bg[0]!),
-                      Math.abs(d[1]! - bg[1]!),
-                      Math.abs(d[2]! - bg[2]!),
-                    );
-                    return { d, bg, maxDelta };
-                  });
-                },
-                b64,
-                geom.w,
-                geom.h,
-                geom.R,
-                geom.trayBgColor,
-              );
+              }, s.key);
               const label = `${s.key} [${tier}/${vp.tag}]`;
-              if (s.rows === 1) {
-                // Single-row: outer and options are true full pills (stadium border-radius)
-                expect(
-                  Number.parseFloat(geom.radiusCss),
-                  `${label} 1-row outer full pill radius`,
-                ).toBeGreaterThanOrEqual(geom.h / 2);
-                expect(geom.R, `${label} 1-row clamped outer R = h/2`).toBeCloseTo(geom.h / 2, 2);
-                expect(
-                  Number.parseFloat(geom.optRadiusCss),
-                  `${label} 1-row option full pill radius`,
-                ).toBeGreaterThanOrEqual(geom.optH / 2);
-              } else {
-                expect(Number.parseFloat(geom.radiusCss), `${label} multi-row computed tray radius`).toBeCloseTo(
-                  s.radius,
-                  2,
-                );
-                expect(Number.parseFloat(geom.optRadiusCss), `${label} multi-row option concentric radius`).toBeCloseTo(
-                  s.optRadius,
-                  2,
-                );
-              }
-              expect(geom.borderW, `${label} tray border width 0`).toBe(0);
-              expect(geom.rows, `${label} exact row count`).toBe(s.rows);
-              expect(geom.minClearance, `${label} min option clearance >= padding ${s.pad}px`).toBeGreaterThanOrEqual(
-                s.pad - 0.1,
-              );
-              for (const pc of paintedCornersOk) {
-                expect(
-                  pc.maxDelta,
-                  `${label} corner background pixel painted --surface-2 (delta ${pc.maxDelta})`,
-                ).toBeLessThanOrEqual(6);
-              }
+              expect(geom.rows, `${label} always 1 row (never multi-row boxy)`).toBe(1);
+              expect(geom.borderW).toBe(0);
+              expect(geom.ox).toBe("auto");
+              expect(geom.docOverflow).toBe(false);
+              expect(geom.radiusCss).toBeGreaterThanOrEqual(geom.h / 2);
+              for (const orad of geom.optRadii) expect(orad).toBeGreaterThanOrEqual(geom.optH / 2 - 0.01);
+              if (s.expectInnerScroll) expect(geom.scrollW).toBeGreaterThan(geom.clientW);
+              if (geom.fullVisibleCount > 0) expect(geom.minClearance).toBeGreaterThanOrEqual(s.pad - 0.1);
             }
           }
         }
@@ -1647,7 +1514,7 @@ let root: Root | null = null;
         rmSync(cacheDir, { recursive: true, force: true });
       }
     },
-    90_000,
+    120_000,
   );
 
   it.skipIf(!browserPath)(

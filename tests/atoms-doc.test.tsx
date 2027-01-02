@@ -122,7 +122,7 @@ describe("Atoms DemoDoc metadata and source truth", () => {
 
     expect(BADGE_DEFAULTS).toEqual({ text: "Active", tone: "accent", variant: "soft", size: "sm", mono: false });
     expect("dot" in toBadgeProps(BADGE_DEFAULTS)).toBe(false);
-    expect(getRegistryRoutes()).toHaveLength(267);
+    expect(getRegistryRoutes()).toHaveLength(268);
     expect(getPublicComponents()).toHaveLength(390);
   });
 

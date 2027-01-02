@@ -374,7 +374,7 @@ describe("Button doc metadata, defaults and pure data", () => {
     expect(r.stdout).toBe("2:controls/button");
   });
 
-  it("validates related routes and preserves 267 routes / 390 components and canonical mapping", () => {
+  it("validates related routes and preserves 268 routes / 390 components and canonical mapping", () => {
     expect(buttonDocData.related!.map((r) => r.route)).toEqual([
       "controls/icon-button",
       "controls/segmented",
@@ -386,8 +386,8 @@ describe("Button doc metadata, defaults and pure data", () => {
       expect(resolved).not.toBeNull();
       expect(resolved!.entry.title).toBe(item.label);
     }
-    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(267);
-    expect(getRegistryRoutes()).toHaveLength(267);
+    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(268);
+    expect(getRegistryRoutes()).toHaveLength(268);
     expect(getPublicComponents()).toHaveLength(390);
     expect(DEMO_COMPONENTS["controls/button"]).toEqual(["Button"]);
   });

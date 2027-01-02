@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ElapsedTime } from "../src/atoms/ElapsedTime/ElapsedTime.tsx";
@@ -118,10 +118,7 @@ describe("ElapsedTime unit regression (ms vs seconds)", () => {
 });
 
 describe("ThinkBlock streaming elegance", () => {
-  it("buffers thinking text through useStreamReveal and catches up within 150ms, with slim caret and shimmer label", () => {
-    vi.useFakeTimers({
-      toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame", "performance"],
-    });
+  it("buffers thinking text through useStreamReveal on anime ticker and catches up, with slim caret and shimmer label", async () => {
     const { container, rerender } = render(<ThinkBlock streaming text="" />);
     const full = "abcdefghijklmnop";
     rerender(<ThinkBlock streaming text={full} />);
@@ -132,11 +129,13 @@ describe("ThinkBlock streaming elegance", () => {
     expect(container.querySelector(".zj-think-caret")).not.toBeNull();
     expect(container.querySelector(".zjs-shimmer-text")).not.toBeNull();
 
-    act(() => {
-      vi.advanceTimersByTime(150);
-    });
-    const paneAfter = container.querySelector("[aria-busy='true']") as HTMLElement;
-    expect(paneAfter.textContent).toContain(full);
+    await waitFor(
+      () => {
+        const paneAfter = container.querySelector("[aria-busy='true']") as HTMLElement;
+        expect(paneAfter.textContent).toContain(full);
+      },
+      { timeout: 1500 },
+    );
 
     rerender(<ThinkBlock settled text={full} />);
     expect(screen.queryByText("Thinking")).toBeNull();

@@ -716,7 +716,12 @@ describe("real-browser layout & skeleton geometry matrix", () => {
                 if (rt === "markdown/prose") {
                   const prose = document.querySelector("main .prose") as HTMLElement | null;
                   base.prose = prose
-                    ? { ...rectOf(prose), fs: getComputedStyle(prose).fontSize, lh: getComputedStyle(prose).lineHeight }
+                    ? {
+                        ...rectOf(prose),
+                        bodyW: document.body.getBoundingClientRect().width,
+                        fs: getComputedStyle(prose).fontSize,
+                        lh: getComputedStyle(prose).lineHeight,
+                      }
                     : null;
                   base.navContentL = (() => {
                     const navInner = document.querySelector("header > div");
@@ -811,7 +816,7 @@ describe("real-browser layout & skeleton geometry matrix", () => {
                 if (task.width < 1024) {
                   expect(readerText.l).toBeCloseTo(mainBody.l, 0);
                   expect(readerText.w).toBeCloseTo(Math.min(mainBody.w, readerText.maxW), 0);
-                  if (task.width <= 544) expect(readerText.w).toBeCloseTo(task.width - 32, 0);
+                  if (task.width <= 544) expect(readerText.w).toBeCloseTo(mainBody.w, 0);
                 } else {
                   const rail = m.rail as { r: number; w: number };
                   expect(rail.r).toBeCloseTo(mainBody.r, 0);
@@ -819,10 +824,10 @@ describe("real-browser layout & skeleton geometry matrix", () => {
                 }
               }
               if (route === "markdown/prose") {
-                const prose = m.prose as { w: number; fs: string; lh: string };
+                const prose = m.prose as { w: number; fs: string; lh: string; bodyW: number };
                 expect(prose.fs).toBe("16px");
                 expect(prose.lh).toBe("28px");
-                if (task.width === 320) expect(prose.w).toBeCloseTo(262, 0);
+                if (task.width === 320) expect(prose.w).toBeCloseTo(prose.bodyW - 58, 0);
               }
               if (route === "results/answers") {
                 const cases = m.cases as Array<{
@@ -838,12 +843,13 @@ describe("real-browser layout & skeleton geometry matrix", () => {
                   text: string;
                   insideY: boolean;
                 }>;
+                const bodyW = await page.evaluate(() => document.body.getBoundingClientRect().width);
                 expect(cases.length).toBeGreaterThanOrEqual(3);
                 for (const c of cases) {
                   expect(c.inputClientW).toBeGreaterThanOrEqual(50);
                   expect(c.inputScrollW).toBeLessThanOrEqual(c.inputClientW + 1);
                   expect(c.insideY, `rates/value inside shell ${task.tier}@${task.width}`).toBe(true);
-                  expect(c.shellW).toBeLessThanOrEqual(task.width - 32 + 0.5);
+                  expect(c.shellW).toBeLessThanOrEqual(bodyW - 32 + 0.5);
                 }
                 const fullCard = cases[0]!;
                 const compactCard = cases[2]!;
@@ -851,8 +857,8 @@ describe("real-browser layout & skeleton geometry matrix", () => {
                 expect(Math.abs(compactCard.shellH - 176)).toBeLessThanOrEqual(0.5);
                 expect(compactCard.toScrollW).toBeLessThanOrEqual(compactCard.toClientW + 1);
                 if (task.width === 320) {
-                  expect(fullCard.shellW).toBeCloseTo(288, 0);
-                  expect(fullCard.workW).toBeCloseTo(254, 0);
+                  expect(fullCard.shellW).toBeCloseTo(bodyW - 32, 0);
+                  expect(fullCard.workW).toBeCloseTo(fullCard.shellW - 34, 0);
                   expect(fullCard.inputClientW).toBeGreaterThanOrEqual(74);
                   expect(fullCard.shellL).toBeCloseTo(Number(m.navContentL), 0);
                 }
@@ -882,9 +888,9 @@ describe("real-browser layout & skeleton geometry matrix", () => {
                 }
               }
               if (route === "ai/chat-kit" && task.width === 320) {
-                expect((m.ws as { w: number }).w).toBeCloseTo(262, 0);
-                expect((m.composer as { w: number }).w).toBeCloseTo(228, 0);
-                expect((m.editor as { w: number }).w).toBeCloseTo(202, 0);
+                const wsW = (m.ws as { w: number }).w;
+                expect((m.composer as { w: number }).w).toBeCloseTo(wsW - 34, 0);
+                expect((m.editor as { w: number }).w).toBeCloseTo(wsW - 60, 0);
               }
 
               // Live skeleton → loaded swap checks (all tiers for loaded-clean check on one pass)
@@ -1153,6 +1159,7 @@ describe("real-browser layout & skeleton geometry matrix", () => {
             const fr = footerInner.getBoundingClientRect();
             const pr = prose.getBoundingClientRect();
             return {
+              bodyW: document.body.getBoundingClientRect().width,
               proseL: pr.left,
               proseR: pr.right,
               proseW: pr.width,
@@ -1168,7 +1175,7 @@ describe("real-browser layout & skeleton geometry matrix", () => {
           expect(m.pfPL).toBe("16px");
           if (width < 1024) {
             expect(m.proseL).toBeCloseTo(m.footerContentL, 0);
-            expect(m.proseW).toBeCloseTo(width - 32, 0);
+            expect(m.proseW).toBeCloseTo(m.bodyW - 32, 0);
           } else {
             expect(m.railR).toBeCloseTo(m.footerContentR, 0);
             expect(m.railL).not.toBeNull();

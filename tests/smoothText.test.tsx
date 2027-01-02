@@ -4,7 +4,7 @@
 // construct when the text already closes it; the streamChars rehype pass
 // wraps prose characters in fade spans but leaves code/math whole.
 
-import { act, cleanup, render, renderHook } from "@testing-library/react";
+import { cleanup, render, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Markdown } from "../src/markdown/Markdown.tsx";
@@ -60,19 +60,19 @@ describe("useSmoothText (the reveal pacing)", () => {
     expect(result.current).toBe("ab");
   });
 
-  it("paces an appended stream and flushes the rest on settle", () => {
-    vi.useFakeTimers();
+  it("paces an appended stream on anime ticker and flushes the rest on settle", async () => {
     const answer = "hello world, this is a streamed answer.";
     const { result, rerender } = renderHook(({ text, settled }) => useSmoothText(text, settled), {
       initialProps: { text: "", settled: false },
     });
     rerender({ text: answer, settled: false });
-    // the append is held behind the pace — not the whole backlog at once
     expect(result.current.length).toBeLessThan(answer.length);
-    act(() => {
-      vi.advanceTimersByTime(48 * 6);
-    });
-    expect(result.current.length).toBeGreaterThan(0);
+    await waitFor(
+      () => {
+        expect(result.current.length).toBeGreaterThan(0);
+      },
+      { timeout: 2000 },
+    );
     rerender({ text: `${answer} done`, settled: true });
     expect(result.current).toBe(`${answer} done`);
   });

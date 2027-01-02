@@ -135,7 +135,7 @@ describe("Wave 2 Commit B — fixedStyleInContainer math, SSR & public surface c
     }
     expect("useOverlayPanel" in publicBarrel).toBe(true); // pre-existing export unchanged
     expect(getPublicComponents()).toHaveLength(390);
-    expect(getRegistryRoutes()).toHaveLength(267);
+    expect(getRegistryRoutes()).toHaveLength(268);
   });
 });
 

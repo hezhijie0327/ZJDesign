@@ -42,7 +42,7 @@ function routeLinksIn(container: HTMLElement): string[] {
     .filter((h) => ALL_ROUTES.includes(h));
 }
 
-describe("SidebarNav strict domain scoping (260 component / 6 design-token / 1 skill)", () => {
+describe("SidebarNav strict domain scoping (260 component / 7 design-token / 1 skill)", () => {
   beforeEach(() => {
     localStorage.clear();
     localStorage.setItem("zj-design-lang", "en");
@@ -54,16 +54,16 @@ describe("SidebarNav strict domain scoping (260 component / 6 design-token / 1 s
     window.location.hash = "";
   });
 
-  it("domain totals are 260 / 6 / 1 and partition all 267 real routes", () => {
+  it("domain totals are 260 / 7 / 1 and partition all 268 real routes", () => {
     expect(EXPECTED_BY_ROLE.component).toHaveLength(260);
-    expect(EXPECTED_BY_ROLE["design-token"]).toHaveLength(6);
+    expect(EXPECTED_BY_ROLE["design-token"]).toHaveLength(7);
     expect(EXPECTED_BY_ROLE.skill).toHaveLength(1);
     const union = new Set([
       ...EXPECTED_BY_ROLE.component,
       ...EXPECTED_BY_ROLE["design-token"],
       ...EXPECTED_BY_ROLE.skill,
     ]);
-    expect(union.size).toBe(267);
+    expect(union.size).toBe(268);
     expect([...union].sort()).toEqual([...ALL_ROUTES].sort());
   });
 
@@ -77,8 +77,8 @@ describe("SidebarNav strict domain scoping (260 component / 6 design-token / 1 s
       const root = container.querySelector(`[data-sidebar-domain="${role}"]`) as HTMLElement;
       expect(root).not.toBeNull();
       expect(container.textContent).toContain(EN[countLabelKey].replace("{n}", String(EXPECTED_BY_ROLE[role].length)));
-      expect(container.textContent).not.toContain("267 pages");
-      expect(container.textContent).not.toContain("267 个");
+      expect(container.textContent).not.toContain("268 pages");
+      expect(container.textContent).not.toContain("268 个");
 
       // Initially active route's link is present and aria-current="page".
       const activeLink = root.querySelector(`a[href="#/${defaultRoute}"]`);
@@ -148,7 +148,7 @@ describe("SidebarNav strict domain scoping (260 component / 6 design-token / 1 s
     expect(container.querySelector('[data-sidebar-domain="component"]')).toBeNull();
   });
 
-  it("all 267 routes are reachable across their three domain trees and all 390 canonical tokens stay indexed", () => {
+  it("all 268 routes are reachable across their three domain trees and all 390 canonical tokens stay indexed", () => {
     const reached = new Set<string>();
     for (const d of [DEFAULT_COMPONENT_ROUTE, DEFAULT_TOKEN_ROUTE, DEFAULT_SKILL_ROUTE]) {
       const c = renderTree(d).container;
@@ -156,7 +156,7 @@ describe("SidebarNav strict domain scoping (260 component / 6 design-token / 1 s
       for (const r of routeLinksIn(c)) reached.add(r);
       cleanup();
     }
-    expect(reached.size).toBe(267);
+    expect(reached.size).toBe(268);
     expect([...reached].sort()).toEqual([...ALL_ROUTES].sort());
 
     const idx = getComponentIndex();
@@ -166,7 +166,7 @@ describe("SidebarNav strict domain scoping (260 component / 6 design-token / 1 s
     expect(idx.map((e) => e.name)).toEqual([...idx.map((e) => e.name)].sort((a, b) => a.localeCompare(b, "en")));
   });
 
-  it("ZH domain labels and counts resolve cleanly without raw 267 global labels", () => {
+  it("ZH domain labels and counts resolve cleanly without raw 268 global labels", () => {
     localStorage.setItem("zj-design-lang", "zh");
     const c = renderTree(DEFAULT_COMPONENT_ROUTE).container;
     expect(c.textContent).toContain(ZH["ui.componentPageCount"].replace("{n}", "260"));

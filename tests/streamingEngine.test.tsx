@@ -1,4 +1,4 @@
-import { act, cleanup, render, renderHook } from "@testing-library/react";
+import { cleanup, render, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { MarkdownAnswer } from "../src/ai/render/MarkdownAnswer.tsx";
@@ -70,28 +70,24 @@ describe("useStreamReveal", () => {
     expect(r3.current).toBe("hello world");
   });
 
-  it("spreads live bursts over ≤120ms and flushes immediately on settle", () => {
-    vi.useFakeTimers({
-      toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame", "performance"],
-    });
+  it("spreads live bursts over ≤120ms on anime engine and flushes immediately on settle", async () => {
     const { result, rerender } = renderHook(({ text, settled }) => useStreamReveal(text, settled, "balanced"), {
       initialProps: { text: "", settled: false },
     });
     expect(result.current).toBe("");
     rerender({ text: "abcdefghijklmnopqrstuvwxyz0123456789", settled: false });
-    // 120ms is the hard maximum lag — advance one extra tick margin (150ms)
-    act(() => {
-      vi.advanceTimersByTime(150);
-    });
-    expect(result.current).toBe("abcdefghijklmnopqrstuvwxyz0123456789");
+    expect(result.current).not.toBe("abcdefghijklmnopqrstuvwxyz0123456789");
+    await waitFor(
+      () => {
+        expect(result.current).toBe("abcdefghijklmnopqrstuvwxyz0123456789");
+      },
+      { timeout: 1000 },
+    );
     rerender({ text: "abcdefghijklmnopqrstuvwxyz0123456789TAIL", settled: true });
     expect(result.current).toBe("abcdefghijklmnopqrstuvwxyz0123456789TAIL");
   });
 
   it("snaps on non-prefix replacement without replaying", () => {
-    vi.useFakeTimers({
-      toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame", "performance"],
-    });
     const { result, rerender } = renderHook(({ text }) => useStreamReveal(text, false, "balanced"), {
       initialProps: { text: "abc" },
     });

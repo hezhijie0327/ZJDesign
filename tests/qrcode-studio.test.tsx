@@ -184,13 +184,13 @@ afterEach(() => {
 });
 
 describe("QRCode extraction, registry and import boundaries", () => {
-  it("keeps 267 routes, canonical ['QRCode'] and route metadata while moving to flat qr-code.tsx", () => {
-    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(267);
+  it("keeps 268 routes, canonical ['QRCode'] and route metadata while moving to flat qr-code.tsx", () => {
+    expect(GROUPS.reduce((n, g) => n + g.demos.length, 0)).toBe(268);
     expect(DEMO_COMPONENTS["data/qr-code"]).toEqual(["QRCode"]);
     expect(DEMO_COMPONENTS["data/barcode"]).toEqual(["Barcode"]);
     expect(resolveRoute("data/qr-code")?.entry.title).toBe("QRCode");
     const routes = getRegistryRoutes();
-    expect(routes).toHaveLength(267);
+    expect(routes).toHaveLength(268);
     expect(routes.find((r) => r.routeKey === "data/qr-code")).toMatchObject({
       file: "qr-code",
       exportName: "QRCodeDemo",

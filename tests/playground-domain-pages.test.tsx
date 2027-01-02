@@ -191,8 +191,9 @@ describe("Domain-specific pages: Home orbit, Component List, Design Tokens, Skil
   it("every remaining design-token route renders its own reference sections inside the reference shell", async () => {
     const expectedSections: Record<string, string[]> = {
       "tokens/spacing": ["rhythm", "grid", "frame"],
-      "tokens/phi": ["font", "type-scale", "radius", "duration"],
+      "tokens/phi": ["font", "constants", "type-scale", "type-roles", "modulor", "radius", "duration", "brand-phi"],
       "tokens/motion": ["easing", "duration-tracks", "keyframes"],
+      "tokens/liquid": ["transfer", "meniscus", "streaming", "compose"],
       "data/token-scales": ["scales", "cssvar"],
     };
     for (const route of DESIGN_TOKEN_ROUTES) {

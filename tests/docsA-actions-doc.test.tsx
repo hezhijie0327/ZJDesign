@@ -139,7 +139,7 @@ describe("actionsExtra DemoDoc metadata, props/defaults accuracy, related routes
     const segInh = segmentedDocData.api!.inheritanceKeys!.map((k) => EN[k]).join(" ");
     expect(segInh).toContain('role="radio"');
     const segBeh = segmentedDocData.behavior!.map((k) => EN[k]).join(" ");
-    expect(segBeh).toContain("ResizeObserver");
+    expect(segBeh).toContain("flex-nowrap");
     expect(EN[segmentedDocData.api!.props.find((p) => p.name === "size")!.noteKey]).toContain("h-7");
 
     const sbOnClear = searchBoxDocData.api!.props.find((p) => p.name === "onClear")!;

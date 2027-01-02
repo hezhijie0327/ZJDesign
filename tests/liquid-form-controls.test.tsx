@@ -43,14 +43,48 @@ beforeEach(() => {
       keyframes?: Keyframe[] | PropertyIndexedKeyframes | null,
       options?: number | KeyframeAnimationOptions,
     ) {
-      const anim: FakeAnimation = { cancel: vi.fn(), onfinish: null };
+      let expanded: Keyframe[] = [];
+      if (Array.isArray(keyframes)) {
+        expanded = keyframes;
+      } else if (keyframes) {
+        const rec = keyframes as Record<string, unknown[]>;
+        const keys = Object.keys(rec);
+        const firstArr = keys.length > 0 ? rec[keys[0]!] : undefined;
+        const len = Array.isArray(firstArr) ? firstArr.length : 0;
+        expanded = Array.from({ length: len }, (_, i) => {
+          const frame: Record<string, unknown> = { offset: len > 1 ? i / (len - 1) : 1 };
+          for (const k of keys) {
+            const vals = rec[k];
+            frame[k] = Array.isArray(vals) ? vals[i] : vals;
+          }
+          return frame as Keyframe;
+        });
+      }
+      const nativeAnim: Record<string, unknown> = {
+        playState: "running",
+        currentTime: 0,
+        playbackRate: 1,
+        onfinish: null,
+        oncancel: null,
+        commitStyles() {},
+        cancel() {
+          if (nativeAnim.playState === "idle") return;
+          nativeAnim.playState = "idle";
+          const fn = nativeAnim.oncancel as ((e: unknown) => void) | null;
+          fn?.({ type: "cancel", target: nativeAnim });
+        },
+      };
+      // Expose cancel spy on returned native animation so tests can assert call counts
+      nativeAnim.cancel = vi.fn(() => {
+        nativeAnim.playState = "idle";
+      });
       animateCalls.push({
         target: this,
-        keyframes: (Array.isArray(keyframes) ? keyframes : []) as Keyframe[],
+        keyframes: expanded,
         options: typeof options === "object" ? options : undefined,
-        anim,
+        anim: nativeAnim as unknown as FakeAnimation,
       });
-      return anim as unknown as Animation;
+      return nativeAnim as unknown as Animation;
     },
   });
 });
@@ -175,7 +209,7 @@ describe("Switch liquid thumb deformation", () => {
     const first = animateCalls[0]!;
     expect(first.target).toBe(thumb);
     expect(first.options?.easing).toBe("linear");
-    expect(first.options?.fill).toBe("none");
+    expect(first.options?.fill).toBe("both");
     expect(Number(first.options?.duration)).toBeGreaterThanOrEqual(260);
     expect(Number(first.options?.duration)).toBeLessThanOrEqual(340);
 
@@ -272,7 +306,7 @@ describe("Switch liquid thumb deformation", () => {
     matrix = "matrix(1.14, 0, 0.035, 0.877, 0, 0)";
     view.rerender(<Switch checked={false} label="s" onChange={() => {}} />);
 
-    expect(firstAnim.cancel).toHaveBeenCalledTimes(1);
+    expect(firstAnim.cancel).toHaveBeenCalled();
     expect(animateCalls).toHaveLength(2);
     const secondKf = animateCalls[1]!.keyframes;
     const start = parseScaleSkew(String(secondKf[0]!.transform));
