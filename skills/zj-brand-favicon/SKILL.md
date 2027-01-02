@@ -22,14 +22,23 @@ Apply these exact design tokens to keep every icon visually consistent at both l
    - Always use `viewBox="0 0 100 100"` with `width="100" height="100"` and a transparent background.
    - Keep primary artwork within the `15` to `84` coordinate range (roughly 15% outer safe margin) so icons never clip against rounded browser tab masks.
 
-2. **Color & Gradient Tokens**
-   - Define a unique `<linearGradient>` ID per icon (e.g., `id="zj<ProjectName>Grad"`) running diagonally from top-left (`x1="0%" y1="0%"`) to bottom-right (`x2="100%" y2="100%"`).
-   - Start color: `#F6C84C` (warm bright gold).
-   - End color: `#E2A318` (deep amber).
-   - Anchor dot fill: solid `#E2A318` to visually anchor the bottom-right corner.
+2. **Material Layers (Paper + Ink Stamp + Liquid)**
+   - **Transparent ground, always**: keep the `<svg>` canvas transparent (`fill="none"` / no root background rect — never paint a background `<rect>` into glyph SVGs; browser tabs can be dark). Only standalone maskable / `apple-touch-icon` PNG rasters add a solid `#faf9f6` paper ground.
+   - **Burnished satin ink (墨章)** — one `<linearGradient>` with a unique ID per icon (`id="zj<ProjectName>Grad"`, or `familyGradientId(product)`), diagonal top-left to bottom-right (`x1="0%" y1="0%" x2="100%" y2="100%"`), with **φ-golden-section stops** (`1/φ² ≈ 0.381966 → 38.2%`, `1/φ ≈ 0.618034 → 61.8%`) under a fixed top-left ~135° key light:
+     - `0%`: `#FFDC85` (sunlit warm ivory-gold crest)
+     - `38.2%`: `#F6C84C` (warm bright gold)
+     - `61.8%`: `#E2A318` (deep amber)
+     - `100%`: `#B97A0B` (burnished warm rim shadow)
+   - **Paper contact shadow** — a `<filter>` (`id="<gradId>Shadow"`, `x="-20%" y="-20%" width="140%" height="145%"`, `color-interpolation-filters="sRGB"`) containing one `<feDropShadow dx="0" dy="1.4" stdDeviation="1.5" flood-color="#7A4E06" flood-opacity="0.25" />`. Wrap the canonical glyph shapes (and ONLY the glyph shapes — never the dot or custom caller glyph paths) in `<g filter="url(#<gradId>Shadow)">…</g>` so overlapping sub-shapes cast ONE shared outer shadow with no internal seams.
 
-3. **Signature Brand Anchor Dot**
-   - Every icon must include a solid circle at `cx="81" cy="81" r="8"` filled with `#E2A318`.
+3. **Signature Brand Anchor Dot (Liquid Amber Droplet 液体水珠)**
+   - Every icon includes `<circle cx="81" cy="81" r="8" fill="url(#<dotGradId>)" />` where `<dotGradId>` is `${gradId}Dot` (unique per icon/instance), an off-center `<radialGradient>` defined AFTER the body `<linearGradient>` in `<defs>`:
+     - `<radialGradient>` params: `cx="32%" cy="28%" r="75%" fx="30%" fy="26%"`
+     - `0%`: `#FFE9A8` (warm specular glint cap — never stark pure white)
+     - `38.2%`: `#F8CA48` (gold shoulder)
+     - `61.8%`: `#E2A318` (amber core)
+     - `100%`: `#B87B0C` (bottom-right refractive rim shadow)
+   - `hideDot` omits this `<circle>` entirely; `FamilyMark` custom `glyph` paths stay a single unfiltered `<path>` with the caller's `strokeWidth` (still using the satin body gradient).
    - Maintain a clear gap of at least `7` to `10` units between the main subject and the `(81, 81)` dot so they never visually merge when downscaled to `16x16`.
 
 4. **Stroke Weight & Corner Geometry**
@@ -37,9 +46,12 @@ Apply these exact design tokens to keep every icon visually consistent at both l
    - Apply `stroke-linecap="round"` and `stroke-linejoin="round"` to all paths and lines.
    - For filled rectangular blocks, use generous corner radii (`rx="7"` to `9`). Eliminate all sharp 90-degree corners.
 
-5. **Golden Ratio Composition (`0.618`)**
-   - Limit the main subject to at most 1 or 2 geometric primitives.
-   - Extend the main subject's visual weight toward `x/y: 64~68` on the bottom-right side so it forms a balanced diagonal rhythm with the `(81, 81)` anchor dot rather than leaving awkward empty space.
+5. **Golden Ratio Composition (`φ = 1.618034`, `√2 = 1.414214`, `√φ = 1.272020`)**
+   - Anchor dot center `(81, 81)` sits on the exact φ section of the half-diagonal from canvas center: `50 × φ = 80.90` → `81`; radius `r = 8` and primary stroke `13` follow `8 × φ ≈ 12.94` (Fibonacci 8 / 13 pair).
+   - `design` bento pair uses φ rectangle ratio `68 / 42 = 1.619` (main bar `42×68` at `16..58` × `16..84`), companion bar height `42` (`68 / φ = 42.02`), outer envelope width `68` on `16..84` (symmetric 16px margins on all four sides, 15px clear gap to the dot).
+   - `search` lens radius `21` with stroke `13` (`21 / 13 = 1.615 ≈ φ`); handle tip `x = 68` satisfies `68 / φ ≈ 42.0` (lens center).
+   - `kvm` open frame right arm ends at `y = 52` (`52 - 16 ≈ (74 - 16) / φ = 35.85`, golden vertical cut of the frame); chevron span `13`.
+   - `blog` bottom bar `34` vs top bar `54` (`34 / 54 ≈ 0.63`); `studio` star span `62` (`62 / 100 ≈ 1/φ = 0.618`). All sit inside the `16..84` φ safe frame so 16×16 tabs and rounded masks never clip.
 
 ## Workflow
 
@@ -53,15 +65,28 @@ Apply these exact design tokens to keep every icon visually consistent at both l
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <title>ZJBlog</title>
   <defs>
     <linearGradient id="zjBlogGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F6C84C" />
-      <stop offset="100%" stop-color="#E2A318" />
+      <stop offset="0%" stop-color="#FFDC85" />
+      <stop offset="38.2%" stop-color="#F6C84C" />
+      <stop offset="61.8%" stop-color="#E2A318" />
+      <stop offset="100%" stop-color="#B97A0B" />
     </linearGradient>
+    <radialGradient id="zjBlogGradDot" cx="32%" cy="28%" r="75%" fx="30%" fy="26%">
+      <stop offset="0%" stop-color="#FFE9A8" />
+      <stop offset="38.2%" stop-color="#F8CA48" />
+      <stop offset="61.8%" stop-color="#E2A318" />
+      <stop offset="100%" stop-color="#B87B0C" />
+    </radialGradient>
+    <filter id="zjBlogGradShadow" x="-20%" y="-20%" width="140%" height="145%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="1.5" flood-color="#7A4E06" flood-opacity="0.25" />
+    </filter>
   </defs>
-  <path d="M 22 22 H 76 L 22 74 H 56"
-        fill="none" stroke="url(#zjBlogGrad)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
-  <circle cx="81" cy="81" r="8" fill="#E2A318" />
+  <g filter="url(#zjBlogGradShadow)">
+    <path d="M 22 22 H 76 L 22 74 H 56" fill="none" stroke="url(#zjBlogGrad)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <circle cx="81" cy="81" r="8" fill="url(#zjBlogGradDot)" />
 </svg>
 ```
 
@@ -69,17 +94,29 @@ Apply these exact design tokens to keep every icon visually consistent at both l
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <title>ZJKVM</title>
   <defs>
     <linearGradient id="zjKvmGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F6C84C" />
-      <stop offset="100%" stop-color="#E2A318" />
+      <stop offset="0%" stop-color="#FFDC85" />
+      <stop offset="38.2%" stop-color="#F6C84C" />
+      <stop offset="61.8%" stop-color="#E2A318" />
+      <stop offset="100%" stop-color="#B97A0B" />
     </linearGradient>
+    <radialGradient id="zjKvmGradDot" cx="32%" cy="28%" r="75%" fx="30%" fy="26%">
+      <stop offset="0%" stop-color="#FFE9A8" />
+      <stop offset="38.2%" stop-color="#F8CA48" />
+      <stop offset="61.8%" stop-color="#E2A318" />
+      <stop offset="100%" stop-color="#B87B0C" />
+    </radialGradient>
+    <filter id="zjKvmGradShadow" x="-20%" y="-20%" width="140%" height="145%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="1.5" flood-color="#7A4E06" flood-opacity="0.25" />
+    </filter>
   </defs>
-  <path d="M 78 55 V 27 A 11 11 0 0 0 67 16 H 26 A 11 11 0 0 0 15 27 V 63 A 11 11 0 0 0 26 74 H 60"
-        fill="none" stroke="url(#zjKvmGrad)" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M 32 37 L 45 45 L 32 53"
-        fill="none" stroke="url(#zjKvmGrad)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
-  <circle cx="81" cy="81" r="8" fill="#E2A318" />
+  <g filter="url(#zjKvmGradShadow)">
+    <path d="M 78 52 V 27 A 11 11 0 0 0 67 16 H 26 A 11 11 0 0 0 15 27 V 63 A 11 11 0 0 0 26 74 H 60" fill="none" stroke="url(#zjKvmGrad)" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 32 37 L 45 45 L 32 53" fill="none" stroke="url(#zjKvmGrad)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <circle cx="81" cy="81" r="8" fill="url(#zjKvmGradDot)" />
 </svg>
 ```
 
@@ -87,15 +124,29 @@ Apply these exact design tokens to keep every icon visually consistent at both l
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <title>ZJDesign</title>
   <defs>
     <linearGradient id="zjDesignGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F6C84C" />
-      <stop offset="100%" stop-color="#E2A318" />
+      <stop offset="0%" stop-color="#FFDC85" />
+      <stop offset="38.2%" stop-color="#F6C84C" />
+      <stop offset="61.8%" stop-color="#E2A318" />
+      <stop offset="100%" stop-color="#B97A0B" />
     </linearGradient>
+    <radialGradient id="zjDesignGradDot" cx="32%" cy="28%" r="75%" fx="30%" fy="26%">
+      <stop offset="0%" stop-color="#FFE9A8" />
+      <stop offset="38.2%" stop-color="#F8CA48" />
+      <stop offset="61.8%" stop-color="#E2A318" />
+      <stop offset="100%" stop-color="#B87B0C" />
+    </radialGradient>
+    <filter id="zjDesignGradShadow" x="-20%" y="-20%" width="140%" height="145%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="1.5" flood-color="#7A4E06" flood-opacity="0.25" />
+    </filter>
   </defs>
-  <rect x="18" y="18" width="42" height="64" rx="8" fill="url(#zjDesignGrad)" />
-  <rect x="70" y="18" width="14" height="44" rx="7" fill="url(#zjDesignGrad)" />
-  <circle cx="81" cy="81" r="8" fill="#E2A318" />
+  <g filter="url(#zjDesignGradShadow)">
+    <rect x="16" y="16" width="42" height="68" rx="8" fill="url(#zjDesignGrad)" />
+    <rect x="70" y="16" width="14" height="42" rx="7" fill="url(#zjDesignGrad)" />
+  </g>
+  <circle cx="81" cy="81" r="8" fill="url(#zjDesignGradDot)" />
 </svg>
 ```
 
@@ -139,6 +190,7 @@ Render new names with the local generator — the playground's **CLI banner** de
 
 ## Gotchas
 
-- **Duplicate Gradient IDs**: Always assign a project-specific `id` to `<linearGradient>` (such as `zjMonitorGrad` instead of a generic `grad`). If multiple SVGs are inlined on the same page with identical gradient IDs, browsers may fail to render gradients properly.
+- **Duplicate Gradient / Filter IDs**: Always assign a project-specific `id` to `<linearGradient>` (`zjMonitorGrad`), and derive the `<radialGradient>` (`${gradId}Dot`) and `<filter>` (`${gradId}Shadow`) IDs from it. React `FamilyMark` appends `useId()` per mount so every inline instance is unique. If multiple SVGs share identical IDs inline on one page, browsers resolve `url(#…)` to the first matching def.
+- **Filter Scope & Region**: Keep `<g filter="url(#…)">` around canonical glyph shapes only (never the droplet dot), keep `color-interpolation-filters="sRGB"` so the warm umber shadow never darkens into grey mud, and never enlarge `stdDeviation` above `1.5` or `flood-opacity` above `0.25` (muddies `16x16`).
 - **Over-crowded Interiors**: Enclosed shapes (like terminal boxes or frames) look bloated if drawn with `stroke-width="13"`. Drop enclosed frame strokes down to `10` or `10.5` to preserve clean negative space.
 - **Excessive Detail**: Never add more than 2 distinct shapes or thin internal lines; anything thinner than `9` units blurs into noise at `16x16`.

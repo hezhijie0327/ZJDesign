@@ -1,6 +1,6 @@
 import { escapeHtml } from "../lib/escapeHtml.ts";
 import type { FamilyMarkKey, FamilyMarkShape } from "./familyMarks.ts";
-import { FAMILY_MARK_COLORS, FAMILY_MARK_DOT, FAMILY_MARKS } from "./familyMarks.ts";
+import { FAMILY_MARK_DOT, FAMILY_MARK_MATERIAL, FAMILY_MARKS } from "./familyMarks.ts";
 
 export function familyGradientId(product: FamilyMarkKey): string {
   return `zj${product.charAt(0).toUpperCase()}${product.slice(1)}Grad`;
@@ -30,21 +30,29 @@ export function familyMarkSvg(
 ): string {
   const spec = FAMILY_MARKS[product];
   const gradId = options.gradientId ?? familyGradientId(product);
-  const body = spec.shapes.map((shape) => serializeFamilyShape(shape, gradId));
-  if (!options.hideDot) {
-    body.push(
-      `<circle cx="${FAMILY_MARK_DOT.cx}" cy="${FAMILY_MARK_DOT.cy}" r="${FAMILY_MARK_DOT.r}" fill="${FAMILY_MARK_COLORS.dot}" />`,
-    );
-  }
+  const dotGradId = `${gradId}Dot`;
+  const filterId = `${gradId}Shadow`;
+  const { inkStops, dotRadial, dotStops, shadow } = FAMILY_MARK_MATERIAL;
+  const shapes = spec.shapes.map((shape) => `    ${serializeFamilyShape(shape, gradId)}`).join("\n");
+  const dot = options.hideDot
+    ? ""
+    : `\n  <circle cx="${FAMILY_MARK_DOT.cx}" cy="${FAMILY_MARK_DOT.cy}" r="${FAMILY_MARK_DOT.r}" fill="url(#${dotGradId})" />`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
   <title>${escapeHtml(options.label ?? spec.name)}</title>
   <defs>
     <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="${FAMILY_MARK_COLORS.from}" />
-      <stop offset="100%" stop-color="${FAMILY_MARK_COLORS.to}" />
+${inkStops.map((s) => `      <stop offset="${s.offset}" stop-color="${s.color}" />`).join("\n")}
     </linearGradient>
+    <radialGradient id="${dotGradId}" cx="${dotRadial.cx}" cy="${dotRadial.cy}" r="${dotRadial.r}" fx="${dotRadial.fx}" fy="${dotRadial.fy}">
+${dotStops.map((s) => `      <stop offset="${s.offset}" stop-color="${s.color}" />`).join("\n")}
+    </radialGradient>
+    <filter id="${filterId}" x="-20%" y="-20%" width="140%" height="145%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="${shadow.dx}" dy="${shadow.dy}" stdDeviation="${shadow.stdDeviation}" flood-color="${shadow.floodColor}" flood-opacity="${shadow.floodOpacity}" />
+    </filter>
   </defs>
-  ${body.join("\n  ")}
+  <g filter="url(#${filterId})">
+${shapes}
+  </g>${dot}
 </svg>
 `;
 }

@@ -2,11 +2,24 @@
   <title>ZJSearch</title>
   <defs>
     <linearGradient id="zjSearchGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F6C84C" />
-      <stop offset="100%" stop-color="#E2A318" />
+      <stop offset="0%" stop-color="#FFDC85" />
+      <stop offset="38.2%" stop-color="#F6C84C" />
+      <stop offset="61.8%" stop-color="#E2A318" />
+      <stop offset="100%" stop-color="#B97A0B" />
     </linearGradient>
+    <radialGradient id="zjSearchGradDot" cx="32%" cy="28%" r="75%" fx="30%" fy="26%">
+      <stop offset="0%" stop-color="#FFE9A8" />
+      <stop offset="38.2%" stop-color="#F8CA48" />
+      <stop offset="61.8%" stop-color="#E2A318" />
+      <stop offset="100%" stop-color="#B87B0C" />
+    </radialGradient>
+    <filter id="zjSearchGradShadow" x="-20%" y="-20%" width="140%" height="145%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="1.5" flood-color="#7A4E06" flood-opacity="0.25" />
+    </filter>
   </defs>
-  <circle cx="42" cy="42" r="22" fill="none" stroke="url(#zjSearchGrad)" stroke-width="13" />
-  <line x1="58" y1="58" x2="68" y2="68" stroke="url(#zjSearchGrad)" stroke-width="13" stroke-linecap="round" />
-  <circle cx="81" cy="81" r="8" fill="#E2A318" />
+  <g filter="url(#zjSearchGradShadow)">
+    <circle cx="42" cy="42" r="21" fill="none" stroke="url(#zjSearchGrad)" stroke-width="13" />
+    <line x1="58" y1="58" x2="68" y2="68" stroke="url(#zjSearchGrad)" stroke-width="13" stroke-linecap="round" />
+  </g>
+  <circle cx="81" cy="81" r="8" fill="url(#zjSearchGradDot)" />
 </svg>

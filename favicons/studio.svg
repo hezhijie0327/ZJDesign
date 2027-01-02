@@ -2,10 +2,23 @@
   <title>ZJStudio</title>
   <defs>
     <linearGradient id="zjStudioGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F6C84C" />
-      <stop offset="100%" stop-color="#E2A318" />
+      <stop offset="0%" stop-color="#FFDC85" />
+      <stop offset="38.2%" stop-color="#F6C84C" />
+      <stop offset="61.8%" stop-color="#E2A318" />
+      <stop offset="100%" stop-color="#B97A0B" />
     </linearGradient>
+    <radialGradient id="zjStudioGradDot" cx="32%" cy="28%" r="75%" fx="30%" fy="26%">
+      <stop offset="0%" stop-color="#FFE9A8" />
+      <stop offset="38.2%" stop-color="#F8CA48" />
+      <stop offset="61.8%" stop-color="#E2A318" />
+      <stop offset="100%" stop-color="#B87B0C" />
+    </radialGradient>
+    <filter id="zjStudioGradShadow" x="-20%" y="-20%" width="140%" height="145%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="1.5" flood-color="#7A4E06" flood-opacity="0.25" />
+    </filter>
   </defs>
-  <path d="M 45 14 C 48 34, 58 44, 76 45 C 58 48, 48 58, 45 76 C 42 58, 32 48, 14 45 C 32 44, 42 34, 45 14 Z" fill="url(#zjStudioGrad)" stroke="url(#zjStudioGrad)" stroke-width="4" stroke-linejoin="round" />
-  <circle cx="81" cy="81" r="8" fill="#E2A318" />
+  <g filter="url(#zjStudioGradShadow)">
+    <path d="M 45 14 C 48 34, 58 44, 76 45 C 58 48, 48 58, 45 76 C 42 58, 32 48, 14 45 C 32 44, 42 34, 45 14 Z" fill="url(#zjStudioGrad)" stroke="url(#zjStudioGrad)" stroke-width="4" stroke-linejoin="round" />
+  </g>
+  <circle cx="81" cy="81" r="8" fill="url(#zjStudioGradDot)" />
 </svg>

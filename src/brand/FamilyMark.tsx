@@ -3,7 +3,7 @@ import { useId } from "react";
 import { cn } from "../styles/cn.ts";
 import { familyGradientId } from "./familyMarkSvg.ts";
 import type { FamilyMarkKey, FamilyMarkShape } from "./familyMarks.ts";
-import { FAMILY_MARK_COLORS, FAMILY_MARK_DOT, FAMILY_MARKS, familyMarkGlyphD } from "./familyMarks.ts";
+import { FAMILY_MARK_DOT, FAMILY_MARK_MATERIAL, FAMILY_MARKS, familyMarkGlyphD } from "./familyMarks.ts";
 
 /** Complete canonical path `d` per product (compound subpaths derived directly
  *  from `FAMILY_MARKS` — magnifier handle, KVM chevron and both design bars
@@ -33,6 +33,12 @@ const LEGACY_GLYPH_ALIASES: Record<string, FamilyMarkKey> = {
   "M 26 18 H 52 A 8 8 0 0 1 60 26 V 74 A 8 8 0 0 1 52 82 H 26 A 8 8 0 0 1 18 74 V 26 A 8 8 0 0 1 26 18 Z": "design",
   "M18 18 H60 V82 H18 Z M70 18 H84 V62 H70 Z": "design",
 };
+
+// Previous canonical multi-primitive artwork (pre-φ micro-tune: lens r=22, design 42×64 / 14×44) heals here too.
+LEGACY_GLYPH_ALIASES["M 20 42 A 22 22 0 1 1 64 42 A 22 22 0 1 1 20 42 Z M 58 58 L 68 68"] = "search";
+LEGACY_GLYPH_ALIASES[
+  "M 26 18 H 52 A 8 8 0 0 1 60 26 V 74 A 8 8 0 0 1 52 82 H 26 A 8 8 0 0 1 18 74 V 26 A 8 8 0 0 1 26 18 Z M 77 18 H 77 A 7 7 0 0 1 84 25 V 55 A 7 7 0 0 1 77 62 H 77 A 7 7 0 0 1 70 55 V 25 A 7 7 0 0 1 77 18 Z"
+] = "design";
 
 const KNOWN_GLYPHS: Record<string, FamilyMarkKey> = { ...LEGACY_GLYPH_ALIASES };
 for (const key of Object.keys(FAMILY_GLYPHS) as FamilyMarkKey[]) {
@@ -121,9 +127,9 @@ function renderCanonicalShape(shape: FamilyMarkShape, paint: string, index: numb
 }
 
 /** The family product mark on the favicon's exact artwork: `viewBox 0 0 100 100`,
- *  gold diagonal `#F6C84C → #E2A318` gradient, anchor dot at (81,81) r=8.
- *  Pass `product` for the five family marks; custom `glyph` paths still render
- *  as stroke-only paths for one-off artwork. */
+ *  φ-spaced satin ink gradient + warm contact shadow on the glyph group, and a
+ *  liquid amber droplet anchor dot at (81,81) r=8. Pass `product` for the five
+ *  family marks; custom `glyph` paths still render as stroke-only paths. */
 export function FamilyMark({
   product,
   glyph,
@@ -138,7 +144,10 @@ export function FamilyMark({
   const gradientId = canonical
     ? `${familyGradientId(canonical)}-${reactId.replaceAll(":", "")}`
     : `fm-${reactId.replaceAll(":", "")}`;
+  const dotGradientId = `${gradientId}Dot`;
+  const filterId = `${gradientId}Shadow`;
   const paint = `url(#${gradientId})`;
+  const { inkStops, dotRadial, dotStops, shadow } = FAMILY_MARK_MATERIAL;
 
   return (
     <svg
@@ -153,17 +162,41 @@ export function FamilyMark({
     >
       <defs>
         <linearGradient id={gradientId} x1="0%" x2="100%" y1="0%" y2="100%">
-          <stop offset="0%" stopColor={FAMILY_MARK_COLORS.from} />
-          <stop offset="100%" stopColor={FAMILY_MARK_COLORS.to} />
+          {inkStops.map((s) => (
+            <stop key={s.offset} offset={s.offset} stopColor={s.color} />
+          ))}
         </linearGradient>
+        <radialGradient
+          cx={dotRadial.cx}
+          cy={dotRadial.cy}
+          fx={dotRadial.fx}
+          fy={dotRadial.fy}
+          id={dotGradientId}
+          r={dotRadial.r}
+        >
+          {dotStops.map((s) => (
+            <stop key={s.offset} offset={s.offset} stopColor={s.color} />
+          ))}
+        </radialGradient>
+        <filter colorInterpolationFilters="sRGB" height="145%" id={filterId} width="140%" x="-20%" y="-20%">
+          <feDropShadow
+            dx={shadow.dx}
+            dy={shadow.dy}
+            floodColor={shadow.floodColor}
+            floodOpacity={shadow.floodOpacity}
+            stdDeviation={shadow.stdDeviation}
+          />
+        </filter>
       </defs>
       {canonical ? (
-        FAMILY_MARKS[canonical].shapes.map((shape, i) => renderCanonicalShape(shape, paint, i))
+        <g filter={`url(#${filterId})`}>
+          {FAMILY_MARKS[canonical].shapes.map((shape, i) => renderCanonicalShape(shape, paint, i))}
+        </g>
       ) : glyph ? (
         <path d={glyph} stroke={paint} strokeLinecap="round" strokeLinejoin="round" strokeWidth={strokeWidth} />
       ) : null}
       {!hideDot && (
-        <circle cx={FAMILY_MARK_DOT.cx} cy={FAMILY_MARK_DOT.cy} fill={FAMILY_MARK_COLORS.dot} r={FAMILY_MARK_DOT.r} />
+        <circle cx={FAMILY_MARK_DOT.cx} cy={FAMILY_MARK_DOT.cy} fill={`url(#${dotGradientId})`} r={FAMILY_MARK_DOT.r} />
       )}
     </svg>
   );

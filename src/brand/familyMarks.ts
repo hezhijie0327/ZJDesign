@@ -38,11 +38,39 @@ export interface FamilyMarkSpec {
   readonly shapes: readonly FamilyMarkShape[];
 }
 
-/** Fixed brand-asset constants (independent of UI --accent-* retunes). */
-export const FAMILY_MARK_COLORS = {
-  from: "#F6C84C",
-  to: "#E2A318",
-  dot: "#E2A318",
+/** Physical material spec shared by `familyMarkSvg` and `FamilyMark` (paper + ink stamp + liquid).
+ *  Fixed top-left ~135° key light; φ-golden-section stop positions (`1/φ² ≈ 38.2%`, `1/φ ≈ 61.8%`).
+ *  Sibling constant only — never re-export from `src/brand/index.ts` (public export keys pinned). */
+export const FAMILY_MARK_MATERIAL = {
+  /** Burnished satin ink diagonal linearGradient stops. */
+  inkStops: [
+    { offset: "0%", color: "#FFDC85" },
+    { offset: "38.2%", color: "#F6C84C" },
+    { offset: "61.8%", color: "#E2A318" },
+    { offset: "100%", color: "#B97A0B" },
+  ],
+  /** Warm umber contact shadow seating ink on paper (filter region -20%/-20%/140%/145%, sRGB). */
+  shadow: {
+    dx: 0,
+    dy: 1.4,
+    stdDeviation: 1.5,
+    floodColor: "#7A4E06",
+    floodOpacity: 0.25,
+  },
+  /** Liquid amber droplet off-center radialGradient params and φ-spaced stops. */
+  dotRadial: {
+    cx: "32%",
+    cy: "28%",
+    r: "75%",
+    fx: "30%",
+    fy: "26%",
+  },
+  dotStops: [
+    { offset: "0%", color: "#FFE9A8" },
+    { offset: "38.2%", color: "#F8CA48" },
+    { offset: "61.8%", color: "#E2A318" },
+    { offset: "100%", color: "#B87B0C" },
+  ],
 } as const;
 
 export const FAMILY_MARK_DOT = { cx: 81, cy: 81, r: 8 } as const;
@@ -57,7 +85,7 @@ export const FAMILY_MARKS: Record<FamilyMarkKey, FamilyMarkSpec> = {
   search: {
     name: "ZJSearch",
     shapes: [
-      { kind: "circle", cx: 42, cy: 42, r: 22, strokeWidth: 13 },
+      { kind: "circle", cx: 42, cy: 42, r: 21, strokeWidth: 13 },
       { kind: "line", x1: 58, y1: 58, x2: 68, y2: 68, strokeWidth: 13 },
     ],
   },
@@ -66,7 +94,7 @@ export const FAMILY_MARKS: Record<FamilyMarkKey, FamilyMarkSpec> = {
     shapes: [
       {
         kind: "path",
-        d: "M 78 55 V 27 A 11 11 0 0 0 67 16 H 26 A 11 11 0 0 0 15 27 V 63 A 11 11 0 0 0 26 74 H 60",
+        d: "M 78 52 V 27 A 11 11 0 0 0 67 16 H 26 A 11 11 0 0 0 15 27 V 63 A 11 11 0 0 0 26 74 H 60",
         strokeWidth: 10.5,
       },
       { kind: "path", d: "M 32 37 L 45 45 L 32 53", strokeWidth: 10 },
@@ -85,8 +113,8 @@ export const FAMILY_MARKS: Record<FamilyMarkKey, FamilyMarkSpec> = {
   design: {
     name: "ZJDesign",
     shapes: [
-      { kind: "rect", x: 18, y: 18, width: 42, height: 64, rx: 8 },
-      { kind: "rect", x: 70, y: 18, width: 14, height: 44, rx: 7 },
+      { kind: "rect", x: 16, y: 16, width: 42, height: 68, rx: 8 },
+      { kind: "rect", x: 70, y: 16, width: 14, height: 42, rx: 7 },
     ],
   },
 };
